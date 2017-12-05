@@ -953,9 +953,7 @@ protected:
     Velocity                velocity_p;
     casacore::Slicer                  weightSlicer_p;
 
- private:
-    // to not set the tile cache size multiple times
-    static std::set<casacore::String> tableSetTileCacheDone_s;
+
 };
 
 inline casacore::Bool VisibilityIteratorReadImpl::more () const

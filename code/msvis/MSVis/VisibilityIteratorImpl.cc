@@ -61,8 +61,6 @@ using std::make_pair;
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-std::set<casacore::String>  VisibilityIteratorReadImpl::tableSetTileCacheDone_s;
-
 SubChunkPair
 SubChunkPair::noMoreData ()
 {
@@ -779,27 +777,6 @@ VisibilityIteratorReadImpl::setTileCache ()
     columns (6) = MS::columnName (MS::SIGMA);           // float
     columns (7) = MS::columnName (MS::UVW);             // double
 
-    bool needSetConcatCaches = theMs.tableInfo().subType () == "CONCATENATED" &&
-      msIterAtOrigin_p;
-
-    Block<String> refTables;
-    std::vector<MeasurementSet> indivMSs;
-    if (needSetConcatCaches) {
-      // Doing something like 'MeasurementSet elms (refTables[kk])'
-      // inside the loop below is very expensive (> 150-500 times
-      // slower than the rest of the function)
-      refTables = theMs.getPartNames(true);
-      indivMSs.resize(refTables.nelements());
-      const auto mrSubtables = MrsEligibility::defaultEligible();
-      for (uInt idx = 0; idx < refTables.nelements(); ++idx) {
-	if (!tileCacheIsSet_p[idx] && tableSetTileCacheDone_s.end() ==
-	    tableSetTileCacheDone_s.find(refTables[idx])) {
-	    indivMSs[idx] = MeasurementSet(refTables[idx]);
-	    indivMSs[idx].setMemoryResidentSubtables(mrSubtables);
-	}
-      }
-    }
-
     for (uInt k = 0; k < columns.nelements (); ++k) {
 
         if (! cds.isDefined (columns (k)) || ! usesTiledDataManager (columns[k], theMs)){
@@ -812,15 +789,20 @@ VisibilityIteratorReadImpl::setTileCache ()
             //////setting the cache size of hypercube at row 0 of each ms.
             ///will not work if each subms of a virtual ms has multi hypecube being
             ///accessed.
-            if (needSetConcatCaches && ! tileCacheIsSet_p[k]) {
+            if (theMs.tableInfo ().subType () == "CONCATENATED" &&
+                msIterAtOrigin_p &&
+                ! tileCacheIsSet_p[k]) {
+
+                Block<String> refTables = theMs.getPartNames (true);
 
                 for (uInt kk = 0; kk < refTables.nelements (); ++kk) {
-                    const bool done = tableSetTileCacheDone_s.end() !=
-		      tableSetTileCacheDone_s.find(refTables[kk]);
-                    if (done)
-		      continue;
 
-                    ROTiledStManAccessor tacc (indivMSs[kk], columns[k], true);
+                    MeasurementSet elms (refTables[kk]);
+
+                    MrsEligibility mrSubtables = MrsEligibility::defaultEligible();
+                    elms.setMemoryResidentSubtables (mrSubtables);
+
+                    ROTiledStManAccessor tacc (elms, columns[k], true);
 
 		    // Cleverly sense full-row cache size (in tiles)
 		    uInt cacheSizeInTiles(1);
@@ -845,7 +827,7 @@ VisibilityIteratorReadImpl::setTileCache ()
 		    // Now set it
                     tacc.setCacheSize (rRow, cacheSizeInTiles);  
                     tileCacheIsSet_p[k] = true;
-		    tableSetTileCacheDone_s.insert(refTables[kk]);
+                    //cerr << "set cache on kk " << kk << " vol " << columns[k] << "  " << refTables[kk] << endl;
                 }
             }
             else {
