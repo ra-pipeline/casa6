@@ -789,6 +789,7 @@ Bool Calibrater::setsolve (const String& type,
                            const Bool smooth,
                            const Bool zerorates,
                            const Bool globalsolve,
+                           const Int weightfactor,
                            const Vector<Double>& delaywindow, 
                            const Vector<Double>& ratewindow,
 			   const String& solmode,
@@ -820,9 +821,10 @@ Bool Calibrater::setsolve (const String& type,
   solveparDesc.addField ("rmsthresh", TpArrayDouble);
 
   // fringe-fit specific fields
-  solveparDesc.addField ("zerorates", TpBool);
   solveparDesc.addField ("minsnr", TpFloat);
+  solveparDesc.addField ("zerorates", TpBool);
   solveparDesc.addField ("globalsolve", TpBool);
+  solveparDesc.addField ("weightfactor", TpInt);
   solveparDesc.addField ("delaywindow", TpArrayDouble);
   solveparDesc.addField ("ratewindow", TpArrayDouble);
 
@@ -851,6 +853,7 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("minsnr", minsnr);
   solvepar.define ("zerorates", zerorates);
   solvepar.define ("globalsolve", globalsolve);
+  solvepar.define ("weightfactor", weightfactor);
   solvepar.define ("delaywindow", delaywindow);
   solvepar.define ("ratewindow", ratewindow);
   solvepar.define ("solmode", solmode);
