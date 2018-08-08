@@ -315,7 +315,7 @@ public:
 #if QWT_VERSION >= 0x060000
     // Implement QwtSymbol constructor
     QPSymbol(QwtSymbol::Style style, const QBrush & brush, 
-	const QPen & pen, const QSize & sz);
+        const QPen & pen, const QSize & sz);
 #else
     // Copy constructor for QwtSymbol (private in Qwt6)
     QPSymbol(const QwtSymbol& s);
@@ -389,7 +389,11 @@ public:
     // Overrides QwtSymbol::draw().  Assumes pen and brush have been set
     // beforehand.
     void draw(QPainter* p, const QRect& r) const;
-    
+
+#if QWT_VERSION >= 0x060000
+    inline void drawSymbols(QPainter* p, const QPointF* points, int numpoints) const { QwtSymbol::drawSymbols(p, points, numPoints); };
+#endif
+
     // Overrides QwtSymbol::clone().
     //QwtSymbol* clone() const;
     
