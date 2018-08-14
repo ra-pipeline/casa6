@@ -70,7 +70,8 @@ def tclean(
 
     ### PB
     vptable,
-
+    usepointing, #=false
+        
     aterm,#=True,
     psterm,#=True,
     wbawp ,#= True,
@@ -221,7 +222,7 @@ def tclean(
         wprojplanes=wprojplanes,
 
         vptable=vptable,
-
+        usepointing=usepointing,
         ### Gridding....
 
         aterm=aterm,
