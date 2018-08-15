@@ -365,7 +365,7 @@ class test_averaging(plotms_test_base):
         res = plotms(vis=self.ms, plotfile=self.plotfile_jpg, highres=True,
                      showgui=False, avgchannel='7')
         self.assertTrue(res)
-        self.checkPlotfile(self.plotfile_jpg, 170000, 220000)  
+        self.checkPlotfile(self.plotfile_jpg, 160000, 220000)  
         print
 
     def test_averaging_baseline(self):
@@ -387,7 +387,7 @@ class test_averaging(plotms_test_base):
         res = plotms(vis=self.ms, plotfile=self.plotfile_jpg, highres=True,
                      showgui=False, avgantenna=True)
         self.assertTrue(res)
-        self.checkPlotfile(self.plotfile_jpg, 200000, 300000)  
+        self.checkPlotfile(self.plotfile_jpg, 170000, 300000)  
         print
 
     def test_averaging_blnant(self):
@@ -606,7 +606,7 @@ class test_axis(plotms_test_base):
                      plotfile=self.plotfile_jpg, expformat='jpg',
                      highres=True)
         self.assertTrue(res)
-        self.checkPlotfile(self.plotfile_jpg, 247000)      
+        self.checkPlotfile(self.plotfile_jpg, 240000)      
         self.removePlotfile()
         # test ms has no corrected data, should revert to data
         # Plot amp:corrected(->data) vs time and amp:model vs time. 
@@ -655,7 +655,7 @@ class test_calibration(plotms_test_base):
                          ydatacolumn="corrected", xaxis="frequency",
                          showgui=False, callib=callibStr, highres=True)
             self.assertTrue(res)
-            self.checkPlotfile(self.plotfile_jpg, 250000)
+            self.checkPlotfile(self.plotfile_jpg, 180000)
         else:
             print "Skipping test, no path to calibration tables"
         print 
@@ -866,7 +866,7 @@ class test_pageheader(plotms_test_base):
                      antenna='0&2',headeritems='targdir,telescope,targname,observer,ycolumn',
                      showgui=False, highres=True)
         self.assertTrue(res)
-        self.checkPlotfile(self.plotfile_png, 25000)
+        self.checkPlotfile(self.plotfile_png, 24000)
         self.checkPageHeader(expected_rows=3)
 
 # ------------------------------------------------------------------------------
@@ -1204,7 +1204,7 @@ class test_grid(plotms_test_base):
         print 'Added iteration plot, now exporting'
         self.checkPlotfile(plotFiles[0], 190000)
         self.removePlotfile(plotFiles[0])
-        self.checkPlotfile(plotFiles[1], 180000)
+        self.checkPlotfile(plotFiles[1], 160000)
         self.removePlotfile(plotFiles[1])
         self.checkPlotfile(plotFiles[2], 40000)
         self.removePlotfile(plotFiles[2])
@@ -1379,9 +1379,9 @@ class test_iteration(plotms_test_base):
                      gridrows=3, gridcols=2, highres=True,
                      yaxis=['amp'], yaxislocation=['right'])
         self.assertTrue(res)
-        self.checkPlotfile(plotfile1_jpg, 190000)
+        self.checkPlotfile(plotfile1_jpg, 180000)
         self.removePlotfile(plotfile1_jpg)
-        self.checkPlotfile(plotfile2_jpg, 40000)
+        self.checkPlotfile(plotfile2_jpg, 35000)
         self.removePlotfile(plotfile2_jpg) 
         print
 
@@ -1405,7 +1405,7 @@ class test_iteration(plotms_test_base):
         self.assertEqual(fileCount, 3)
         self.checkPlotfile(plotfile1_jpg, 200000)
         self.removePlotfile(plotfile1_jpg)
-        self.checkPlotfile(plotfile2_jpg, 190000)
+        self.checkPlotfile(plotfile2_jpg, 180000)
         self.removePlotfile(plotfile2_jpg)
         self.checkPlotfile(plotfile3_jpg, 170000)
         self.removePlotfile(plotfile3_jpg)
@@ -1745,7 +1745,7 @@ class test_transform(plotms_test_base):
             res = plotms(vis=self.ms, plotfile=plotfile, yaxis='freq', 
                          showgui=False, freqframe=frame, highres=True)
             self.assertTrue(res)
-            self.checkPlotfile(plotfile, 200000)
+            self.checkPlotfile(plotfile, 190000)
             self.removePlotfile(plotfile)
         print
 
@@ -1772,7 +1772,7 @@ class test_transform(plotms_test_base):
             res = plotms(vis=self.ms, plotfile=plotfile, yaxis='freq', 
                          showgui=False, veldef=vel, highres=True)
             self.assertTrue(res)
-            self.checkPlotfile(plotfile, 290000)
+            self.checkPlotfile(plotfile, 270000)
             self.removePlotfile(plotfile)
         print
 
@@ -1784,7 +1784,7 @@ class test_transform(plotms_test_base):
         res = plotms(vis=self.ms, plotfile=self.plotfile_jpg, yaxis='freq', 
                      showgui=False, restfreq='1420', highres=True)
         self.assertTrue(res)
-        self.checkPlotfile(self.plotfile_jpg, 290000)
+        self.checkPlotfile(self.plotfile_jpg, 270000)
         print
         
     def test_transform_shift(self):
