@@ -67,7 +67,7 @@ class ImagerParameters():
                  wprojplanes=1,
 
                  vptable="",
-
+                 usepointing=False,
                  aterm=True,
                  psterm=True,
                  mterm=True,
@@ -178,7 +178,7 @@ class ImagerParameters():
                                    'rotatepastep':rotatepastep, #'mtype':mtype, # 'weightlimit':weightlimit,
                                    'facets':facets,'chanchunks':chanchunks,
                                    'interpolation':interpolation, 'wprojplanes':wprojplanes,
-                                   'deconvolver':deconvolver, 'vptable':vptable,
+                                               'deconvolver':deconvolver, 'vptable':vptable, 'usepointing':usepointing,
                                    ## single-dish specific
                                    'convfunc': gridfunction, 'convsupport': convsupport,
                                    'truncate': truncate, 'gwidth': gwidth, 'jwidth': jwidth,
