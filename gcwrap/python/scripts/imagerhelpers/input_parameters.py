@@ -68,6 +68,7 @@ class ImagerParameters():
 
                  vptable="",
                  usepointing=False,
+                 mosweight=False,
                  aterm=True,
                  psterm=True,
                  mterm=True,
@@ -184,7 +185,7 @@ class ImagerParameters():
                                    'truncate': truncate, 'gwidth': gwidth, 'jwidth': jwidth,
                                    'minweight': minweight, 'clipminmax': clipminmax}     }
         ######### weighting
-        self.weightpars = {'type':weighting,'robust':robust, 'npixels':npixels,'uvtaper':uvtaper}
+        self.weightpars = {'type':weighting,'robust':robust, 'npixels':npixels,'uvtaper':uvtaper, 'multifield': mosweight}
 
         ######### Normalizers ( this is where flat noise, flat sky rules will go... )
         self.allnormpars = { self.defaultKey : {#'mtype': mtype,

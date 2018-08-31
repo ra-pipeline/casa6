@@ -71,7 +71,7 @@ def tclean(
     ### PB
     vptable,
     usepointing, #=false
-        
+    mosweight, #=false
     aterm,#=True,
     psterm,#=True,
     wbawp ,#= True,
@@ -223,6 +223,7 @@ def tclean(
 
         vptable=vptable,
         usepointing=usepointing,
+        mosweight=mosweight,
         ### Gridding....
 
         aterm=aterm,
