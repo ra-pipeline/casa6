@@ -23,7 +23,7 @@ file:///opt/casa/code/xmlcasa/xml/casa.xsd">
             <example>"0~2", or "3C286"</example>
         </param>
         <param type="string" name="spw" subparam="true">
-            <description>Selection based on spectral windows:channels. Default is all.</description>
+            <description>Selection based on spectral windows. Default is all.</description>
             <value/>
             <example>"3"</example>
         </param>
