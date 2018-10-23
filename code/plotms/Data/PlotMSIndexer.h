@@ -59,11 +59,13 @@ public:
     
   // Constructor which takes parent PlotMSCache, x and y axes (non-iteration)
   PlotMSIndexer(PlotMSCacheBase* plotmscache, PMS::Axis xAxis, 
-    PMS::DataColumn xData, PMS::Axis yAxis, PMS::DataColumn yData, int index);
+    PMS::DataColumn xData, PMS::Axis yAxis, PMS::DataColumn yData,
+    casacore::String xconnect, bool timeconnect, int index);
   // Constructor which supports iteration
   PlotMSIndexer(PlotMSCacheBase* plotmscache, PMS::Axis xAxis, 
     PMS::DataColumn xData, PMS::Axis yAxis, PMS::DataColumn yData,
-    PMS::Axis iterAxis, casacore::Int iterValue, int index);
+    PMS::Axis iterAxis, casacore::Int iterValue, 
+    casacore::String xconnect, bool timeconnect, int index);
   
   // Destructor
   ~PlotMSIndexer();
@@ -126,9 +128,9 @@ public:
                     casacore::Bool showUnflagged, casacore::Bool showFlagged,
                     casacore::Bool selectAll = true);
   PlotLogMessage* locateRange(const casacore::Vector<PlotRegion>& regions,
-			      casacore::Bool showUnflagged, casacore::Bool showFlagged);
+      casacore::Bool showUnflagged, casacore::Bool showFlagged);
   PlotLogMessage* flagRange(const PlotMSFlagging& flagging,
-			    const casacore::Vector<PlotRegion>& regions, casacore::Bool flag = true);
+      const casacore::Vector<PlotRegion>& regions, casacore::Bool flag = true);
 
 
   // Report meta info for current value of currChunk_/irel_
@@ -159,8 +161,12 @@ public:
   casacore::Int getIndex0001(casacore::Int ch,casacore::Int irel) { return (irel/nperant_(ch))%iantmax_(ch);};
 
 
-  // 
+  // set colorize and whether binned data has coloraxis;
+  // connected points are binned too
   bool colorize(bool doColorize, PMS::Axis colorizeAxis);
+
+  bool setConnect(casacore::String xconnect, bool timeconnect);
+  virtual bool reverseConnect(unsigned int index) const;
 
   bool plotConjugates() const { return (PMS::axisIsUV(currentX_) && 
           PMS::axisIsUV(currentY_)); }
@@ -170,9 +176,43 @@ private:
   // Forbid copy for now
   PlotMSIndexer(const PlotMSIndexer& mc);
 
-  // get method for data axes depends on column
+  // get method for x and y axes depends on column
   void setMethod(CacheMemPtr& getmethod, PMS::Axis axis, PMS::DataColumn data);
-  void setIndexer(IndexerMethPtr& indexmethod, PMS::Axis axis); 
+
+  // index for iteraxis
+  void setIndexer(IndexerMethPtr& indexmethod, PMS::Axis axis);
+
+  // Reindex for connecting points
+  void reindexForConnect();
+  void getConnectSetsMaps(std::set<casacore::Double>& times, std::set<casacore::Int>& spws,
+    std::set<casacore::Int>& corrs, std::set<casacore::Int>& ant1s,
+    std::map<casacore::Int, casacore::Int>& chansPerSpw);
+  // all points in own bin
+  void setConnectBinsPerPt(casacore::Int npoints);
+  // reindex into one vector, by bin
+  void reindexBins(casacore::uInt npoints, std::vector<casacore::uInt>* chunks,
+    std::vector<casacore::uInt>* offsets);
+  // Bin data by various axes
+  void reindexForAllConnect(std::set<casacore::Double>& times, std::set<casacore::Int>& spws,
+    std::map<casacore::Int, casacore::Int>& chans, std::set<casacore::Int>& corrs,
+    std::set<casacore::Int>& ant1s, casacore::Vector<bool>& itermask);
+  void reindexForTimeConnect(std::set<casacore::Int>& spws,
+    std::map<casacore::Int,casacore::Int>& chans, std::set<casacore::Int>& corrs,
+    std::set<casacore::Int>& ant1s, casacore::Vector<bool>& itermask);
+  // for GSPLINE:
+  void reindexForTimeConnectNoChans(std::set<casacore::Int>& spws,
+    std::set<casacore::Int>& corrs, std::set<casacore::Int>& ant1s, casacore::Vector<bool>& itermask);
+  void reindexForSpwConnect(std::set<casacore::Double>& times, casacore::Int nchans,
+    std::set<casacore::Int>& corrs, std::set<casacore::Int>& ant1s, casacore::Vector<bool>& itermask);
+  void reindexForChannelConnect(std::set<casacore::Double>& times, std::set<casacore::Int>& spws,
+    std::set<casacore::Int>& corrs, std::set<casacore::Int>& ant1s, casacore::Vector<bool>& itermask);
+  void reindexForCorrConnect(std::set<casacore::Double>& times, std::set<casacore::Int>& spws,
+    std::map<casacore::Int, casacore::Int>& chans, std::set<casacore::Int>& ant1s,
+    casacore::Vector<bool>& itermask);
+  void reindexForAnt1Connect(std::set<casacore::Double>& times, std::set<casacore::Int>& spws,
+    std::map<casacore::Int, casacore::Int>& chans, std::set<casacore::Int>& corrs,
+    casacore::Vector<bool>& itermask);
+
   //  void setCollapser(CollapseMethPtr& collmethod, PMS::Axis axis);
 
   // Generate collapsed versions of the plmask 
@@ -194,7 +234,7 @@ private:
   inline casacore::Double refTime() { return plotmscache_->refTime(); };
 
   // Set currChunk_ according to a supplied index
-  void setChunk(casacore::uInt i) const;
+  void setChunk(casacore::uInt i, bool ignoreReindex=false) const;
 
   // Computes the X and Y limits for the currently set axes.  In the future we
   // may want to cache ALL ranges for all loaded values to avoid recomputation.
@@ -253,7 +293,7 @@ private:
   // Current setup/state.
   PMS::Axis currentX_, currentY_;
   PMS::DataColumn currentXdata_, currentYdata_;
-  bool indexerReady_;
+  bool indexerReady_, connectReady_;
 
   // Indexing parameters
   casacore::Vector<casacore::Int> icorrmax_, ichanmax_, ibslnmax_, idatamax_;
@@ -278,7 +318,14 @@ private:
   bool itsColorize_;
   PMS::Axis itsColorizeAxis_;
   // </group>
-  
+
+  // Reindex and bin when connecting points
+  casacore::String itsXConnect_;
+  bool itsTimeConnect_;
+  // map<chunk, decrease> : frequencies decrease with channel in chunk
+  // (for reverseConnect)
+  std::map<casacore::uInt, bool> freqsDecrease_;
+
   // Cope with const-ness in the get methods
   PlotMSIndexer* self;
 
