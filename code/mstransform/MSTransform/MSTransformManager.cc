@@ -3039,6 +3039,20 @@ void MSTransformManager::separateSpwSubtable()
 						spwCols.receiverId().put(rowIndex,spwCols.receiverId()(0));
 					}
 
+                    if (spwTable.tableDesc().isColumn("SDM_WINDOW_FUNCTION") &&
+                            spwTable.tableDesc().columnDescSet().isDefined("SDM_WINDOW_FUNCTION"))
+                    {
+                        ScalarColumn<String> swfCol(spwTable, "SDM_WINDOW_FUNCTION");
+                        swfCol.put(rowIndex, swfCol(0));
+                    }
+
+                    if (spwTable.tableDesc().isColumn("SDM_NUM_BIN") &&
+                            spwTable.tableDesc().columnDescSet().isDefined("SDM_NUM_BIN"))
+                    {
+                        ScalarColumn<Int> snbCol(spwTable, "SDM_NUM_BIN");
+                        snbCol.put(rowIndex, snbCol(0));
+                    }
+
 				}
 
 				if ( (spw_i < nspws_p-1) or (tailOfChansforLastSpw_p == 0) )
