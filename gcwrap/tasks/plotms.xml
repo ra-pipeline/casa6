@@ -424,7 +424,7 @@ MS Parameters
       <any type="variant" limittype='string stringArray'/>
       <value type="string"/>
       <allowed kind="enum" type="string">
-		<value/>
+        <value />
         <value>data</value>
         <value>corrected</value>
         <value>model</value>
@@ -735,12 +735,12 @@ Iteration Parameters
    </param>
    
    <param type="bool" name="xsharedaxis" subparam="true">
-	   <description>Iterated plots on a grid share a common external x-axis per column. Must also set xselfscale=True and gridrows>1.</description>
+       <description>Iterated plots on a grid share a common external x-axis per column. Must also set xselfscale=True and gridrows>1.</description>
        <value>False</value>
    </param>
 
    <param type="bool" name="ysharedaxis" subparam="true">
-	   <description>Iterated plots on a grid share a common external y-axis per row. Must also set yselfscale=True and gridcols>1.</description>
+       <description>Iterated plots on a grid share a common external y-axis per row. Must also set yselfscale=True and gridcols>1.</description>
        <value>False</value>
    </param>
 
@@ -884,6 +884,22 @@ Display Parameters
 
     <param type="any" name="flaggedsymboloutline" subparam="true">
         <description>Selects outlining plotted flagged points</description>
+        <any type="variant" limittype="bool boolArray"/>
+        <value type="bool">False</value>
+    </param>
+
+    <param type="string" name="xconnector">
+        <description>Set connector for data points (blank="none"; "line","step")</description>
+        <value />
+		<allowed kind="enum">
+			<value />
+            <value>none</value>
+            <value>line</value>
+            <value>step</value>
+        </allowed>
+    </param>
+    <param type="any" name="timeconnector" subparam="true">
+        <description>Connect points by time rather than x-axis</description>
         <any type="variant" limittype="bool boolArray"/>
         <value type="bool">False</value>
     </param>
@@ -1056,7 +1072,7 @@ Export plot as image Parameters
             <value>current</value>
             <value>all</value>
         </allowed>
-	</param>
+    </param>
 
      <param type="bool" name="highres" subparam="true">
          <description>Use high resolution</description>
@@ -1496,7 +1512,7 @@ Constraints
     <when param="plotfile">
         <notequals type="string" value="">
             <default param="expformat"><value type="string"/></default>
-			<default param="verbose"><value type="bool">True</value></default>
+            <default param="verbose"><value type="bool">True</value></default>
             <default param="exprange"><value type="string"/></default>
             <default param="highres"><value type="bool">False</value></default>
             <default param="dpi"><value type="int">-1</value></default>
@@ -1530,6 +1546,17 @@ Constraints
         <default param="minorwidth"><value type="int">0</value></default>
         <default param="minorstyle"><value type="string" /></default>
         <default param="minorcolor"><value type="string"></value></default>
+      </equals>
+    </when>
+
+    <when param="xconnector">
+      <equals type="string" value="" />
+      <equals type="string" value="none" />
+      <equals type="string" value="line">
+        <default param="timeconnector"><value type="bool">False</value></default>
+      </equals>
+      <equals type="string" value="step">
+        <default param="timeconnector"><value type="bool">False</value></default>
       </equals>
     </when>
 

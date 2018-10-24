@@ -653,7 +653,34 @@ bool PlotMSPlot::updateDisplay() {
 				String caltype = itsCache_->calType();
 				checkColoraxis(caltype, display);
 				bool colorizeChanged = itsCache_->indexer(row,col).colorize(display->colorizeFlag(), display->colorizeAxis());
-				if (nIter > 0 && colorizeChanged )
+
+				// Set xconnector in indexer and plot;
+				// time connector changes indexer only
+				String xconnector = display->xConnect();
+				bool connectorChanged(false);
+				if (itsCache_->cacheType()==PlotMSCacheBase::CAL) {
+					bool timeconnector = display->timeConnect();
+					connectorChanged = itsCache_->indexer(row,col).setConnect(xconnector, timeconnector);
+					if (xconnector == "none") {
+						plot->setLinesShown(false);
+						plot->setMaskedLinesShown(false);
+					} else {
+						// only connect symbols being plotted
+						if (symbolUnmasked->symbol() != PlotSymbol::NOSYMBOL) {
+							plot->setLinesShown(true);
+							plot->setLine(symbolUnmasked->getColor());
+						}
+						if (symbolMasked->symbol() != PlotSymbol::NOSYMBOL) {
+							plot->setMaskedLinesShown(true);
+							plot->setMaskedLine(symbolMasked->getColor());
+						}
+						bool step = (xconnector == "step");
+						plot->setLinesStep(step);
+						plot->setMaskedLinesStep(step);
+					}
+				}
+
+				if ((nIter > 0) && (colorizeChanged || connectorChanged))
 					plot->dataChanged();
 
 				// Set item axes
@@ -757,6 +784,7 @@ void PlotMSPlot::clearPlotData() {
 bool PlotMSPlot::updateIndexing() {
 	PMS_PP_Iteration *iter = itsParams_.typedGroup<PMS_PP_Iteration>();
 	PMS_PP_Axes* axes = itsParams_.typedGroup<PMS_PP_Axes>();
+	PMS_PP_Display* disp = itsParams_.typedGroup<PMS_PP_Display>();
 	bool globalX = iter->isGlobalScaleX();
 	bool globalY = iter->isGlobalScaleY();
 	PMS::Axis iterAxis = iter->iterationAxis();
@@ -779,8 +807,11 @@ bool PlotMSPlot::updateIndexing() {
 	if ( requiredUpdate ){
 		itsCache_->clearRanges();
 		//Set up the indexer.
-		for ( int i = 0; i < dataCount; i++ )
-			itsCache_->setUpIndexer(iterAxis, globalX, globalY, i);
+		for ( int i = 0; i < dataCount; i++ ) {
+	        String xconnect(disp->xConnect(i));
+			bool timeconnect(disp->timeConnect(i));
+			itsCache_->setUpIndexer(iterAxis, globalX, globalY, xconnect, timeconnect, i);
+        }
 	}
 	return true;
 }
@@ -1760,7 +1791,7 @@ void PlotMSPlot::setCanvasProperties (int row, int col, int numplots, uInt itera
 		if ( axesParams->xRangeSet() ){
 			// Custom axes ranges set by user
 			canvas->setAxisRange(cx, axesParams->xRange());
-		} else if (xPtsToPlot && !iterParams->isGlobalScaleX()) {
+		} else if (xPtsToPlot) {
 			setAxisRange(x, cx, xmin, xmax, canvas);
 			if (PMS::axisIsUV(x)) {
 				xIsUV = true;
@@ -1775,8 +1806,15 @@ void PlotMSPlot::setCanvasProperties (int row, int col, int numplots, uInt itera
 			if ( axesParams->yRangeSet(i) ){
 				// Custom axes ranges set by user
 				canvas->setAxisRange(cy, axesParams->yRange(i));
-			} else if (yPtsToPlot && !iterParams->isGlobalScaleY()) {
+			} else if (yPtsToPlot) {
 				PMS::Axis y = cacheParams->yAxis(i);
+				// add margin if showAtm so overlay doesn't overlap plot
+				if ((cacheParams->showAtm() && y!=PMS::ATM) ||
+					(cacheParams->showTsky() && y!=PMS::TSKY)) {
+					ymax += (ymax-ymin)*0.5;
+					pair<double, double> ybounds = make_pair(ymin, ymax);
+					canvas->setAxisRange(cy, ybounds);
+				}
 				setAxisRange(y, cy, ymin, ymax, canvas);
 				if (PMS::axisIsUV(y) && xIsUV) {
 					// set x and y ranges equally
@@ -1788,7 +1826,13 @@ void PlotMSPlot::setCanvasProperties (int row, int col, int numplots, uInt itera
 					makeSquare = true;
 					if (xIsUVwave && (y==PMS::UWAVE || y==PMS::VWAVE))
 						waveplot=true;
-				}
+                } else if (y==PMS::ATM || y==PMS::TSKY) {
+                    itsCache_->indexer(1,iteration).minsMaxes(xmin, xmax, ymin, ymax);
+                    pair<double,double> atmrange;
+                    if (y==PMS::ATM) atmrange = make_pair(0, min(ymax+1.0, 100.0));
+                    else atmrange = make_pair(0, ymax+0.1);
+                    canvas->setAxisRange(cy, atmrange);
+                }
 			}
 		}
 	}
