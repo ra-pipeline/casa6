@@ -3154,35 +3154,21 @@ image* image::imagecalc(
             "You must provide an expression using the pixels parameter"
         );
         DataType type = ImageExprParse::command(pixels).dataType();
-        if (type == TpFloat || type == TpInt) {
-            return new image(
-                _imagecalc<Float>(outfile, pixels, overwrite, imagemd)
-            );
-        }
-        else if (type == TpComplex) {
+        if (type == TpComplex || type == TpDComplex) {
             return new image(
                 _imagecalc<Complex>(outfile, pixels, overwrite, imagemd)
             );
         }
-        else if (type == TpDouble) {
+        else if (type == TpFloat || type == TpDouble || type == TpInt) {
             return new image(
-                _imagecalc<Double>(outfile, pixels, overwrite, imagemd)
+                _imagecalc<Float>(outfile, pixels, overwrite, imagemd)
             );
         }
-        else if (type == TpDComplex) {
-            return new image(
-                _imagecalc<DComplex>(outfile, pixels, overwrite, imagemd)
-            );
-        }
-        else {
-            ThrowCc("Unsupported data type for resulting image");
-        }
-    }
-    catch (const AipsError& x) {
-        _log << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
-            << LogIO::POST;
+        ThrowCc("Unsupported data type for resulting image");
+    }    
+    catch (const AipsError& x) { 
         RETHROW(x);
-    }
+    }    
     return nullptr;
 }
 
