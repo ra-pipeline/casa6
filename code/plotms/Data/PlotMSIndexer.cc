@@ -26,6 +26,8 @@
 //# $Id: $
 #include <plotms/Data/PlotMSIndexer.h>
 
+#include <casa/Arrays/ArrayLogical.h>
+
 #include <casa/Quanta/MVTime.h>
 #include <casa/Utilities/Sort.h>
 #include <casa/OS/Timer.h>
@@ -34,6 +36,7 @@
 #include <measures/Measures/Stokes.h>
 //#include <QtCore/qmath.h>
 #include <QDebug>
+#include <iomanip>
 
 using namespace casacore;
 namespace casa {
@@ -375,7 +378,7 @@ unsigned int PlotMSIndexer::binAt(unsigned int i) const {
 				(self->*ColIndexer_)(currChunk_,irel_));
 
 		if ( itsColorizeAxis_ != PMS::TIME ){
-			binValue = val % numBins();
+			binValue = val;
 		} else {
 			if ( plotmscache_->averaging_.time() ){
 				double timeInterval= plotmscache_->averaging_.timeValue();
@@ -383,7 +386,7 @@ unsigned int PlotMSIndexer::binAt(unsigned int i) const {
 				Double time = plotmscache_->getTime(currChunk_, 0);
 				Double timeDiff = time - baseTime;
 				int timeIndex = static_cast<int>( timeDiff / timeInterval );
-				binValue = timeIndex % numBins();
+				binValue = timeIndex;
 			} else {
 				int timeIndex = 0;
 				if ( currChunk_ == 0 ){
@@ -391,14 +394,14 @@ unsigned int PlotMSIndexer::binAt(unsigned int i) const {
 				} else {
 					timeIndex = plotmscache_->findColorIndex( currChunk_, false );
 				}
-				binValue = timeIndex % numBins();
+				binValue = timeIndex;
 
 			}
 		}
 	} else if (itsXConnect_ != "none") {
 		for (casacore::Int bin=0; bin<nSegment_; ++bin) {
 			if (i < nCumulPoints_(bin)) {
-				binValue = bin % numBins();
+				binValue = bin;
 				break;
 			}
 		}
@@ -429,7 +432,11 @@ bool PlotMSIndexer::setConnect(String xconnect, bool timeconnect) {
 	bool changed = (xconnect != itsXConnect_ || timeconnect != itsTimeConnect_);
 	itsXConnect_ = xconnect;
 	itsTimeConnect_ = timeconnect;
-	if (changed) setUpIndexing();
+	if (changed) {
+		plotmscache_->logmesg("load_cache", "Updating indexing for connect points.");
+		setUpIndexing();
+		plotmscache_->logmesg("load_cache", "Finished indexing.");
+	}
 	return changed;
 }
 
@@ -703,208 +710,121 @@ void PlotMSIndexer::setUpIndexing() {
 
 void PlotMSIndexer::reindexForConnect() {
 	// Need points reordered for connecting points.
-	// get set of times, spws, corrs, ant1s
-	std::set<casacore::Double> times;
-	std::set<casacore::Int> spws, corrs, ant1s;
-	std::map<casacore::Int, casacore::Int> chansPerSpw;
-	freqsDecrease_.clear();
-	getConnectSetsMaps(times, spws, corrs, ant1s, chansPerSpw);
-
-	// If iteraxis, only use points for current iteration
-	Int npoints(nCumulPoints_(nSegment_-1));
-	Vector<bool> itermask(npoints);
-	itermask.set(true);
-	if (iterAxis_ != PMS::NONE) {
-		if (iterAxis_ == PMS::ANTENNA) {
-			for (Int ipt=0; ipt<npoints; ++ipt) {
-				setChunk(ipt, true);
-				if (plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_)) != iterValue_)
-					itermask(ipt) = false;
-			}
-		} else {
-			CacheMemPtr getIterFromCache;
-			IndexerMethPtr iterIndexer;
-			setMethod(getIterFromCache, iterAxis_, PMS::DEFAULT_DATACOLUMN);
-			setIndexer(iterIndexer, iterAxis_);
-			for (Int ipt=0; ipt<npoints; ++ipt) {
-				setChunk(ipt, true);
-				// use point if correct iteration
-				if (iterAxis_ == PMS::TIME) {
-					if ((plotmscache_->*getIterFromCache)(currChunk_,(self->*iterIndexer)(currChunk_, irel_))
-							!= plotmscache_->time_[iterValue_])
-						itermask(ipt) = false;
-				} else {
-					if ((plotmscache_->*getIterFromCache)(currChunk_,(self->*iterIndexer)(currChunk_, irel_))
-							!= iterValue_)
-						itermask(ipt) = false;
-				}
-			}
-		}
-	}
-
-	casacore::Int totalSpwChans(0), maxChans(0);
-	if (!chansPerSpw.empty()) {  // ******** TBD: what if empty
-		for (auto spwchan : chansPerSpw) {
-			Int nchans = spwchan.second;
-			totalSpwChans += nchans;
-			maxChans = max(maxChans, nchans);
-		}
-	}
-
 	bool doTimeConnect(itsXConnect_ != "none" && itsTimeConnect_),
 		 xIsIter(currentX_ == iterAxis_),
 		 isGSpline(plotmscache_->calType()=="GSPLINE"); // no chan!
 
-	if (doTimeConnect) {
-		if (isGSpline)
-			nSegment_ = (spws.size() * corrs.size() * ant1s.size());
-		else
-			nSegment_ = (totalSpwChans * corrs.size() * ant1s.size());
+	casacore::uInt npoints(nCumulPoints_(nSegment_-1));
+	Vector<Int> points(npoints);
+	indgen(points);
+	casacore::Vector<casacore::Double> timevec(npoints), spwvec(npoints), corrvec(npoints),
+		ant1vec(npoints), chanvec(npoints);
+	for (Int point: points) {
+		setChunk(point, true);
+		corrvec[point] = plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_));
+		ant1vec[point] = plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_));
+		spwvec[point] =  plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_));
+		timevec[point] = plotmscache_->getTime(currChunk_, getIndex0000(currChunk_, irel_));
+		if (!isGSpline)
+			chanvec[point] = plotmscache_->getChan(currChunk_, getIndex0100(currChunk_, irel_));
+    }
+	casacore::Sort sorter(points.data(), npoints);
+
+	// set up sortkeys and sort
+	bool needCorr(true), needAnt1(true), needSpw(true), needChan(true), needTime(true);
+	if (doTimeConnect || (currentX_==PMS::TIME)) {
+		needTime = false;
+		if (isGSpline)  // no chan in cache
+			needChan = false;
 	} else if (xIsIter) {
-		nSegment_ = (times.size() * totalSpwChans * corrs.size() * ant1s.size());
-	} else switch(currentX_) {
-		case PMS::TIME: 
-			if (isGSpline)
-				nSegment_ = (spws.size() * corrs.size() * ant1s.size());
-			else
-				nSegment_ = (totalSpwChans * corrs.size() * ant1s.size());
-			break;
+		// use all sortkeys
+	} else switch (currentX_) {
 		case PMS::SPW:
-			nSegment_ = (times.size() * maxChans * corrs.size() * ant1s.size());
+            needSpw = false;
 			break;
 		case PMS::CHANNEL:
-		case PMS::FREQUENCY: 
-			nSegment_ = (times.size() * spws.size() * corrs.size() * ant1s.size());
+		case PMS::FREQUENCY:
+            needChan = false;
 			break;
 		case PMS::CORR:
-			nSegment_ = (times.size() * totalSpwChans * ant1s.size());
+            needCorr = false;
 			break;
 		case PMS::ANTENNA1:
-			nSegment_ = (times.size() * totalSpwChans * corrs.size());
+            needAnt1 = false;
 			break;
 		default:
-			nSegment_ = (times.size() * totalSpwChans * corrs.size() * ant1s.size());
+			// use all sortkeys
 			break;
 	}
-	nSegPoints_.resize(nSegment_);
-	nSegPoints_.set(0);
-	if (nSegment_ == npoints) {
-		setConnectBinsPerPt(npoints);
-	} else {
-		if (doTimeConnect) {
-			if (isGSpline) reindexForTimeConnectNoChans(spws, corrs, ant1s, itermask);
-			else reindexForTimeConnect(spws, chansPerSpw, corrs, ant1s, itermask);
-		} else if (xIsIter) {
-			reindexForAllConnect(times, spws, chansPerSpw, corrs, ant1s, itermask);
-		} else switch (currentX_) {
-			case PMS::TIME:
-				if (isGSpline) reindexForTimeConnectNoChans(spws, corrs, ant1s, itermask);
-				else reindexForTimeConnect(spws, chansPerSpw, corrs, ant1s, itermask);
-				break;
-			case PMS::SPW:
-				reindexForSpwConnect(times, maxChans, corrs, ant1s, itermask);
-				break;
-			case PMS::CHANNEL:
-			case PMS::FREQUENCY:
-				reindexForChannelConnect(times, spws, corrs, ant1s, itermask);
-				break;
-			case PMS::CORR:
-				reindexForCorrConnect(times, spws, chansPerSpw, ant1s, itermask);
-				break;
-			case PMS::ANTENNA1:
-				reindexForAnt1Connect(times, spws, chansPerSpw, corrs, itermask);
-				break;
-			default:
-				reindexForAllConnect(times, spws, chansPerSpw, corrs, ant1s, itermask);
-				break;
+	if (needCorr) sorter.sortKey(corrvec.data(), TpDouble);
+	if (needAnt1) sorter.sortKey(ant1vec.data(), TpDouble);
+	if (needSpw)  sorter.sortKey(spwvec.data(), TpDouble);
+	if (needChan) sorter.sortKey(chanvec.data(), TpDouble);
+	if (needTime) sorter.sortKey(timevec.data(), TpDouble);
+	Vector<uInt> idx;
+	sorter.sort(idx, npoints);
+
+	// redo chunk, offset for sorted points, find boundaries for nSegment_, nCumulPoints_
+	casacore::Vector<casacore::uInt> chunk(npoints), offset(npoints);
+	casacore::Double thiscorr, thisant1, thisspw, thischan, thistime;
+	casacore::Double lastcorr, lastant1, lastspw, lastchan, lasttime;
+	casacore::Int isegment(0);
+	casacore::Vector<casacore::uInt> nptsPerSeg;
+	for (uInt i=0; i<npoints; ++i) {
+		setChunk(points(idx(i)), true);
+		chunk(i) = currChunk_;
+		offset(i) = irel_;
+
+		thiscorr = plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_));
+		thisant1 = plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_));
+		thisspw =  plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_));
+		thistime = plotmscache_->getTime(currChunk_, getIndex0000(currChunk_, irel_));
+		if (needChan)  // avoid for GSpline
+			thischan = plotmscache_->getChan(currChunk_, getIndex0100(currChunk_, irel_));
+
+		if (i > 0) {  // check if segment changed
+			bool newseg(false);
+			if (needCorr) newseg |= (thiscorr != lastcorr);
+			if (needAnt1) newseg |= (thisant1 != lastant1);
+			if (needSpw)  newseg |= (thisspw != lastspw);
+			if (needChan) newseg |= (thischan != lastchan);
+			if (needTime) newseg |= (thistime != lasttime);
+			if (newseg) {
+				nptsPerSeg.resize(isegment+1, true);
+				nptsPerSeg(isegment) = i;
+				++isegment;
+			}
+		}
+		if (i==npoints-1) { // segment including last point
+			nptsPerSeg.resize(isegment+1, true);
+			nptsPerSeg(isegment) = npoints;
+			++isegment;
+		} else {
+			lastcorr = thiscorr;
+			lastant1 = thisant1;
+			lastspw = thisspw;
+			lastchan = thischan;
+			lasttime = thistime;
+        }
+	}
+
+	nSegment_ = isegment;
+	nCumulPoints_.resize(isegment);
+	nCumulPoints_ = nptsPerSeg;
+	cacheChunk_.resize(npoints);
+	cacheChunk_ = chunk;
+	cacheOffset_.resize(npoints);
+	cacheOffset_ = offset;
+
+	if (currentX_ == PMS::FREQUENCY) {
+		freqsDecrease_.clear();
+		for (uInt chunk : cacheChunk_) {
+			Vector<Double> freqs(plotmscache_->freq(chunk));
+			freqsDecrease_[chunk] = (freqs(0) > freqs(freqs.size()-1));
 		}
 	}
 
-	// Fill cumulative counter
-	nCumulPoints_.resize(nSegment_);
-	nCumulPoints_(0) = nSegPoints_(0);
-	for (Int iseg=1; iseg<nSegment_; ++iseg)
-		nCumulPoints_(iseg) = nCumulPoints_(iseg-1) + nSegPoints_(iseg);
-	nPoints_.reference(nSegPoints_);
-	nCumulative_.reference(nCumulPoints_);
 	connectReady_ = true;
-}
-
-void PlotMSIndexer::getConnectSetsMaps(std::set<Double>& times, std::set<Int>& spws,
-		std::set<Int>& corrs, std::set<Int>& ant1s, 
-		std::map<casacore::Int, casacore::Int>& chansPerSpw) {
-	// We need these values if the axis is not the x-axis, unless it is the iteraxis
-	bool timeconnect(itsXConnect_ != "none" && itsTimeConnect_);
-	bool needTime(true), needSpw(true), needChan(true), needCorr(true), needAnt1(true);
-	PMS::Axis connectAxes[] = { PMS::TIME, PMS::SPW, PMS::CHANNEL, PMS::CORR, PMS::ANTENNA1 };
-	for (PMS::Axis axis : connectAxes) {
-		bool connectX(axis == currentX_), axisIsIter(axis == iterAxis_);
-		if (axis==PMS::CHANNEL)
-			connectX = ((currentX_==PMS::CHANNEL) || (currentX_==PMS::FREQUENCY));
-		if (timeconnect) connectX = false;  // do not connect along X axis
-		switch(axis) {
-			case PMS::TIME: {
-				if (connectX || axisIsIter || timeconnect)
-					needTime = false;
-				if (axisIsIter)  // itervalue is index for time
-					times.insert(plotmscache_->time_[iterValue_]);
-				break;
-			}
-			case PMS::SPW: {
-				if (connectX || axisIsIter)
-					needSpw = false;
-				if (axisIsIter) 
-					spws.insert(iterValue_);
-				break;
-			}
-			case PMS::CHANNEL: {
-				if (connectX || axisIsIter)
-					needChan = false;
-				break;
-			}
-			case PMS::CORR: {
-				if (connectX || axisIsIter)
-					needCorr = false;
-				if (axisIsIter) 
-					corrs.insert(iterValue_);
-				break;
-			}
-			case PMS::ANTENNA1: {
-				if (connectX || (iterAxis_==PMS::ANTENNA))
-					needAnt1 = false;
-				if (iterAxis_==PMS::ANTENNA) 
-					ant1s.insert(iterValue_);
-				break;
-			}
-			default:
-				break;
-		}
-	}
-	if (plotmscache_->calType() == "GSPLINE")
-		needChan = false;  // axis not loaded
-
-	for (uInt chunk : cacheChunk_) {
-		Double time = plotmscache_->time(chunk);
-		casacore::Int spw = plotmscache_->spw(chunk);
-		if (needTime)
-			times.insert(time);
-		if (needSpw)
-			spws.insert(spw);
-		if (needChan)
-			chansPerSpw[spw] = plotmscache_->chan(chunk).size();
-		if (needCorr) {
-			Vector<Int> corr(plotmscache_->corr(chunk));
-			for (Int thiscorr : corr) corrs.insert(thiscorr);
-		}
-		if (needAnt1) {
-			Vector<Int> ant1(plotmscache_->ant1(chunk));
-			for (Int thisant : ant1) ant1s.insert(thisant);
-		}
-		if (currentX_==PMS::FREQUENCY) {
-		    Vector<Double> freqs(plotmscache_->freq(chunk));
-		    freqsDecrease_[chunk] = (freqs(0) > freqs(freqs.size()-1));
-		}
-	}
 }
 
 bool PlotMSIndexer::reverseConnect(unsigned int index) const {
@@ -914,308 +834,6 @@ bool PlotMSIndexer::reverseConnect(unsigned int index) const {
 	} else {
 		return false;
 	}
-}
-
-void PlotMSIndexer::setConnectBinsPerPt(Int npoints) {
-	std::vector<casacore::uInt> newCacheChunk, newCacheOffset;
-	for (Int ipt=0; ipt<npoints; ++ipt) {
-		setChunk(ipt, true);
-		newCacheChunk.push_back(currChunk_);
-		newCacheOffset.push_back(irel_);
-		nSegPoints_(ipt) = 1;
-	}
-	cacheChunk_.resize();
-	cacheChunk_ = newCacheChunk;
-	cacheOffset_.resize();
-	cacheOffset_ = newCacheOffset;
-}
-
-void PlotMSIndexer::reindexBins(uInt npoints, std::vector<uInt>* chunks, std::vector<uInt>* offsets) {
-	cacheChunk_.resize(npoints);
-	cacheOffset_.resize(npoints);
-	uInt npt(-1);
-	for (Int iseg=0; iseg<nSegment_; ++iseg) {
-		for (uInt isegpt=0; isegpt<nSegPoints_(iseg); ++isegpt) {
-			++npt;
-			cacheChunk_[npt] = chunks[iseg][isegpt];
-			cacheOffset_[npt] = offsets[iseg][isegpt];
-		}
-	}
-}
-
-void PlotMSIndexer::reindexForAllConnect(std::set<Double>& times, std::set<Int>& spws, std::map<Int,Int>& chans, 
-		std::set<Int>& corrs, std::set<Int>& ant1s, Vector<bool>& itermask) {
-	// Sort into bins with same times, spws, chans, corrs, ant1s then reindex
-	uInt npoints(itermask.size());
-	std::vector<casacore::uInt> newCacheChunk[nSegment_], newCacheOffset[nSegment_];
-	Int iseg(-1);
-	bool foundbin(false);  // each point goes into one particular bin
-	for (uInt ipt=0; ipt<npoints; ++ipt) {
-		if (itermask(ipt)) { // only use point if correct iteration
-			setChunk(ipt, true);
-			iseg = -1;
-			foundbin = false;
-			for (Double time : times) {
-				if (foundbin) break;
-				for (Int spw : spws) {
-					if (foundbin) break;
-					for (Int chan=0; chan<chans[spw]; ++chan) {
-						if (foundbin) break;
-						for (Int corr : corrs) {
-							if (foundbin) break;
-							for (Int ant1 : ant1s) {
-								++iseg;
-								if ((plotmscache_->getTime(currChunk_, getIndex0000(currChunk_, irel_)) == time) &&
-									(plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_)) == spw) &&
-									(plotmscache_->getChan(currChunk_, getIndex0100(currChunk_, irel_)) == chan) &&
-									(plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_)) == corr) &&
-									(plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_)) == ant1)) {
-										newCacheChunk[iseg].push_back(currChunk_);
-										newCacheOffset[iseg].push_back(irel_);
-										++nSegPoints_(iseg);
-										foundbin = true;
-										break;
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	reindexBins(npoints, &newCacheChunk[0], &newCacheOffset[0]);
-}
-
-void PlotMSIndexer::reindexForTimeConnect(std::set<Int>& spws, std::map<Int,Int>& chans, std::set<Int>& corrs,
-		std::set<Int>& ant1s, Vector<bool>& itermask) {
-	// Sort into bins with same spws, chans, corrs, ant1s then reindex
-	uInt npoints(itermask.size());
-	std::vector<casacore::uInt> newCacheChunk[nSegment_], newCacheOffset[nSegment_];
-	Int iseg(-1);
-	bool foundbin(false);  // each point goes into one particular bin
-	for (uInt ipt=0; ipt<npoints; ++ipt) {
-		if (itermask(ipt)) { // only use point if correct iteration
-			setChunk(ipt, true);
-			iseg = -1;
-			foundbin = false;
-			for (Int spw : spws) {
-				if (foundbin) break;
-				for (Int chan=0; chan<chans[spw]; ++chan) {
-					if (foundbin) break;
-					for (Int corr : corrs) {
-						if (foundbin) break;
-						for (Int ant1 : ant1s) {
-							++iseg;
-							if ((plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_)) == spw) &&
-								(plotmscache_->getChan(currChunk_, getIndex0100(currChunk_, irel_)) == chan) &&
-								(plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_)) == corr) &&
-								(plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_)) == ant1)) {
-									newCacheChunk[iseg].push_back(currChunk_);
-									newCacheOffset[iseg].push_back(irel_);
-									++nSegPoints_(iseg);
-									foundbin = true;
-									break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	reindexBins(npoints, &newCacheChunk[0], &newCacheOffset[0]);
-}
-
-void PlotMSIndexer::reindexForTimeConnectNoChans(std::set<Int>& spws, std::set<Int>& corrs,
-		std::set<Int>& ant1s, Vector<bool>& itermask) {
-	// Sort into bins with same spws, corrs, ant1s then reindex
-	uInt npoints(itermask.size());
-	std::vector<casacore::uInt> newCacheChunk[nSegment_], newCacheOffset[nSegment_];
-	Int iseg(-1);
-	bool foundbin(false);  // each point goes into one particular bin
-	for (uInt ipt=0; ipt<npoints; ++ipt) {
-		if (itermask(ipt)) { // only use point if correct iteration
-			setChunk(ipt, true);
-			iseg = -1;
-			foundbin = false;
-			for (Int spw : spws) {
-				if (foundbin) break;
-				for (Int corr : corrs) {
-					if (foundbin) break;
-					for (Int ant1 : ant1s) {
-						++iseg;
-						if ((plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_)) == spw) &&
-							(plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_)) == corr) &&
-							(plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_)) == ant1)) {
-								newCacheChunk[iseg].push_back(currChunk_);
-								newCacheOffset[iseg].push_back(irel_);
-								++nSegPoints_(iseg);
-								foundbin = true;
-								break;
-						}
-					}
-				}
-			}
-		}
-	}
-	reindexBins(npoints, &newCacheChunk[0], &newCacheOffset[0]);
-}
-
-void PlotMSIndexer::reindexForSpwConnect(std::set<Double>& times, Int nchans, std::set<Int>& corrs,
-		std::set<Int>& ant1s, Vector<bool>& itermask) {
-	// Sort into bins with same times, chans, corrs, ant1s then reindex
-	uInt npoints(itermask.size());
-	std::vector<casacore::uInt> newCacheChunk[nSegment_], newCacheOffset[nSegment_];
-	casacore::Vector<casacore::Int> channums(nchans);
-	indgen(channums);
-	Int iseg(-1);
-	bool foundbin(false);  // each point goes into one particular bin
-	for (uInt ipt=0; ipt<npoints; ++ipt) {
-		if (itermask(ipt)) { // only use point if correct iteration
-			setChunk(ipt, true);
-			iseg = -1;
-			foundbin = false;
-			for (Double time : times) {
-				if (foundbin) break;
-				for (Int chan=0; chan<nchans; ++chan) {
-					if (foundbin) break;
-					for (Int corr : corrs) {
-						if (foundbin) break;
-						for (Int ant1 : ant1s) {
-							++iseg;
-							if ((plotmscache_->getTime(currChunk_, getIndex0000(currChunk_, irel_)) == time) &&
-								(plotmscache_->getChan(currChunk_, getIndex0100(currChunk_, irel_)) == chan) &&
-								(plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_)) == corr) &&
-								(plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_)) == ant1)) {
-									newCacheChunk[iseg].push_back(currChunk_);
-									newCacheOffset[iseg].push_back(irel_);
-									++nSegPoints_(iseg);
-									foundbin = true;
-									break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	reindexBins(npoints, &newCacheChunk[0], &newCacheOffset[0]);
-}
-
-void PlotMSIndexer::reindexForChannelConnect(std::set<Double>& times, std::set<Int>& spws,
-		std::set<Int>& corrs, std::set<Int>& ant1s, Vector<bool>& itermask) {
-	// Sort into bins with same times, spws, corrs, ant1s then reindex
-	uInt npoints(itermask.size());
-	std::vector<casacore::uInt> newCacheChunk[nSegment_], newCacheOffset[nSegment_];
-	Int iseg;
-	bool foundbin(false);  // each point goes into one particular bin
-	for (uInt ipt=0; ipt<npoints; ++ipt) {
-		if (itermask(ipt)) { // only use point if correct iteration
-			setChunk(ipt, true);
-			iseg = -1;
-			foundbin = false;
-			for (Double time : times) {
-				if (foundbin) break;
-				for (Int spw : spws) {
-					if (foundbin) break;
-					for (Int corr : corrs) {
-						if (foundbin) break;
-						for (Int ant1 : ant1s) {
-							++iseg;
-							if ((plotmscache_->getTime(currChunk_, getIndex0000(currChunk_, irel_)) == time) &&
-								(plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_)) == spw) &&
-								(plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_)) == corr) &&
-								(plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_)) == ant1)) {
-									newCacheChunk[iseg].push_back(currChunk_);
-									newCacheOffset[iseg].push_back(irel_);
-									++nSegPoints_(iseg);
-									foundbin = true;
-									break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	reindexBins(npoints, &newCacheChunk[0], &newCacheOffset[0]);
-}
-
-void PlotMSIndexer::reindexForCorrConnect(std::set<Double>& times, std::set<Int>& spws, std::map<Int,Int>& chans, 
-		std::set<Int>& ant1s, Vector<bool>& itermask) {
-	// Sort into bins with same times, spws, chans, ant1s then reindex
-	uInt npoints(itermask.size());
-	std::vector<casacore::uInt> newCacheChunk[nSegment_], newCacheOffset[nSegment_];
-	Int iseg(-1);
-	bool foundbin(false);  // each point goes into one particular bin
-	for (uInt ipt=0; ipt<npoints; ++ipt) {
-		if (itermask(ipt)) { // only use point if correct iteration
-			setChunk(ipt, true);
-			iseg = -1;
-			foundbin = false;
-			for (Double time : times) {
-				if (foundbin) break;
-				for (Int spw : spws) {
-					if (foundbin) break;
-					for (Int chan=0; chan<chans[spw]; ++chan) {
-						if (foundbin) break;
-						for (Int ant1 : ant1s) {
-							++iseg;
-							if ((plotmscache_->getTime(currChunk_, getIndex0000(currChunk_, irel_)) == time) &&
-								(plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_)) == spw) &&
-								(plotmscache_->getChan(currChunk_, getIndex0100(currChunk_, irel_)) == chan) &&
-								(plotmscache_->getAnt1(currChunk_, getIndex0010(currChunk_, irel_)) == ant1)) {
-									newCacheChunk[iseg].push_back(currChunk_);
-									newCacheOffset[iseg].push_back(irel_);
-									++nSegPoints_(iseg);
-									foundbin = true;
-									break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	reindexBins(npoints, &newCacheChunk[0], &newCacheOffset[0]);
-}
-
-void PlotMSIndexer::reindexForAnt1Connect(std::set<Double>& times, std::set<Int>& spws, std::map<Int,Int>& chans,
-		std::set<Int>& corrs, Vector<bool>& itermask) {
-	// Sort into bins with same times, spws, chans, corrs, then reindex
-	uInt npoints(itermask.size());
-	std::vector<casacore::uInt> newCacheChunk[nSegment_], newCacheOffset[nSegment_];
-	Int iseg(-1);
-	bool foundbin(false);  // each point goes into one particular bin
-	for (uInt ipt=0; ipt<npoints; ++ipt) {
-		if (itermask(ipt)) { // only use point if correct iteration
-			setChunk(ipt, true);
-			iseg = -1;
-			foundbin = false;
-			for (Double time : times) {
-				if (foundbin) break;
-				for (Int spw : spws) {
-					if (foundbin) break;
-					for (Int chan=0; chan<chans[spw]; ++chan) {
-						if (foundbin) break;
-						for (Int corr : corrs) {
-							++iseg;
-							if ((plotmscache_->getTime(currChunk_, getIndex0000(currChunk_, irel_)) == time) &&
-								(plotmscache_->getSpw(currChunk_, getIndex0000(currChunk_, irel_)) == spw) &&
-								(plotmscache_->getChan(currChunk_, getIndex0100(currChunk_, irel_)) == chan) &&
-								(plotmscache_->getCorr(currChunk_, getIndex1000(currChunk_, irel_)) == corr)) {
-									newCacheChunk[iseg].push_back(currChunk_);
-									newCacheOffset[iseg].push_back(irel_);
-									++nSegPoints_(iseg);
-									foundbin = true;
-									break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	reindexBins(npoints, &newCacheChunk[0], &newCacheOffset[0]);
 }
 
 bool PlotMSIndexer::isGlobalXRange() const {
@@ -1232,6 +850,7 @@ void PlotMSIndexer::setGlobalMinMax(Bool globalX, Bool globalY ) {
 };
 
 void PlotMSIndexer::setChunk(uInt i, bool ignoreReindex) const {
+	// only ignore xconnector reindex during setup, so default is false
 
 	// NB: this method assumes that i>=lasti, for now
 	if (i==lasti_) {
@@ -1240,7 +859,7 @@ void PlotMSIndexer::setChunk(uInt i, bool ignoreReindex) const {
 		return;
 	}
 
-	if (itsXConnect_=="none" || ignoreReindex) {
+	if ((itsXConnect_=="none" || itsXConnect_=="") || ignoreReindex) {
 		// reset to the first chunk if very first or earlier point requested
 		if (i==0 || i<lasti_) currSeg_=0;
 
