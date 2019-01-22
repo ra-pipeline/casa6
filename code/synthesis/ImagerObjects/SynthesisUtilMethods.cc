@@ -2183,7 +2183,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
            << LogIO::POST;
         os << LogIO::WARN << "Frequency conversion will not work " << LogIO::POST;
       }
-
+    obslocation=obsPosition;
     ObsInfo myobsinfo;
     myobsinfo.setTelescope(telescop);
     myobsinfo.setPointingCenter(mvPhaseCenter);
