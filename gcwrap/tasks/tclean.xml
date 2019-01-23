@@ -974,7 +974,7 @@ HPX HEALPix grid.  -->
                        for a 2:1 bandwidth).
 
 </description>
-	    <value type="bool">True</value>
+	    <value type="bool">False</value>
     </param>
 
     <param type="string" name="cfcache" subparam="true">
@@ -2490,7 +2490,7 @@ HPX HEALPix grid.  -->
 	 <default param="usepointing"><value>False</value></default>
 	 <default param="mosweight"><value>True</value></default>
 	 <default param="pblimit"><value>0.2</value></default>
-	 <default param="conjbeams"><value>True</value></default>
+	 <default param="conjbeams"><value>False</value></default>
        </equals>
        <equals type="string" value="mosaicft">
 	 <default param="normtype"><value>"flatnoise"</value></default>
@@ -2498,7 +2498,7 @@ HPX HEALPix grid.  -->
 	 <default param="usepointing"><value>False</value></default>
 	 <default param="mosweight"><value>True</value></default>
 	 <default param="pblimit"><value>0.2</value></default>
-	 <default param="conjbeams"><value>True</value></default>
+	 <default param="conjbeams"><value>False</value></default>
        </equals>
        <equals type="string" value="ftmosaic">
 	 <default param="normtype"><value>"flatnoise"</value></default>
