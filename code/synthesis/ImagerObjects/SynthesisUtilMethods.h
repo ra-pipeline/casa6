@@ -258,6 +258,7 @@ public:
   casacore::Bool useNCP;
   casacore::MDirection phaseCenter;
   casacore::Int phaseCenterFieldId;
+  casacore::MPosition obslocation;
 
   // Stokes info
   casacore::Bool pseudoi;

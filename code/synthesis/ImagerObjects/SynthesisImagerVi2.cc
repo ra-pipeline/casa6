@@ -316,7 +316,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
           }
 	  if(! (selectionValid && !ignoreframe)){
-	    os << "Did not match spw selection in the selected ms " << LogIO::WARN << LogIO::POST;
+	    //os << "Did not match spw selection in the selected ms " << LogIO::WARN << LogIO::POST;
 	    retval=False;
 	  }
 	    //fselections_p->add(channelSelector);
@@ -488,8 +488,15 @@ void SynthesisImagerVi2::andChanSelection(const Int msId, const Int spwId, const
     }
     Int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
     SpectralCoordinate spectralCoord=cs.spectralCoordinate(spectralIndex);
+    maxFreq+=fabs(spectralCoord.increment()(0))/2.0;
+    minFreq-=fabs(spectralCoord.increment()(0))/2.0;
+    if(minFreq < 0.0) minFreq=0.0;
+
     MFrequency::Types intype=spectralCoord.frequencySystem(True);
-    VisBufferUtil::getFreqRangeFromRange(minFreq, maxFreq,  intype, minFreq,  maxFreq, *vi_p, selFreqFrame_p);
+    if(!VisBufferUtil::getFreqRangeFromRange(minFreq, maxFreq,  intype, minFreq,  maxFreq, *vi_p, selFreqFrame_p)){
+      //Do not retune if conversion did not happen
+      return;
+    }
     maxFreq+=fabs(spectralCoord.increment()(0))/2.0;
     minFreq-=fabs(spectralCoord.increment()(0))/2.0;
     if(minFreq < 0.0) minFreq=0.0;
@@ -522,7 +529,9 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 
     CoordinateSystem csys;
     CountedPtr<refim::FTMachine> ftm, iftm;
-
+    impars_p = impars;
+    gridpars_p = gridpars; 
+    
 
     try
       {
@@ -532,7 +541,8 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 
 	
 	csys = impars.buildCoordinateSystem( *vi_p, channelSelections_p, mss_p );
-
+	//use the location defined for coordinates frame;
+	mLocation_p=impars.obslocation;
 	IPosition imshape = impars.shp();
 
 	os << "Impars : start " << impars.start << LogIO::POST;
@@ -1079,10 +1089,14 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 
 	 SynthesisUtilMethods::getResource("Start Major Cycle for mapper"+String::toString(gmap));
 	 CountedPtr<vi::FrequencySelections> copyFsels=fselections_p->clone();
+	 ///CAS-12132  create a new visiter for each chunk
+	 createVisSet(writeAccess_p);
 	 vi::VisBuffer2* vb=vi_p->getVisBuffer();
+	 /// Careful where tunechunk 
+	 tuneChunk(gmap);
 	 vi_p->originChunks();
 	 vi_p->origin();
-	 tuneChunk(gmap);
+	
 	 Double numcoh=0;
 	 for (uInt k=0; k< mss_p.nelements(); ++k)
 	   numcoh+=Double(mss_p[k]->nrow());
@@ -1155,8 +1169,10 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 	SynthesisUtilMethods::getResource("End Major Cycle for mapper"+String::toString(gmap));
 	fselections_p=copyFsels;
        }// end of mapper loop
-    vi_p->setFrequencySelection(*fselections_p);
-
+     ///CAS-12132  create a new visiter for each chunk
+    createVisSet(writeAccess_p);
+    ////////////////////////
+    //////vi_p->setFrequencySelection(*fselections_p);
     itsMappers.checkOverlappingModels("restore");
 
     unlockMSs();
