@@ -31,7 +31,8 @@
 
 #include <synthesis/TransformMachines2/IlluminationConvFunc.h>
 //#include <synthesis/MeasurementComponents/BeamCalcConstants.h>
-#include <synthesis/TransformMachines/BeamCalc.h>
+//#include <synthesis/TransformMachines/BeamCalc.h>
+#include <synthesis/TransformMachines/ZernikeCalc.h>
 //#include <synthesis/MeasurementComponents/BeamCalcAntenna.h>
 #include <synthesis/MeasurementComponents/CExp.new3.h>
 #include <synthesis/MeasurementComponents/ExpCache.h>

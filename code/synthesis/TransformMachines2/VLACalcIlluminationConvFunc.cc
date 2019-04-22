@@ -271,9 +271,10 @@ namespace casa{
     //cerr << ap.aperture->shape() << " " << inStokes << endl;
 
     // If full-pol. imaging, compute all 4 pols., else only the one given by inStokes.
-    BeamCalc::Instance()->calculateAperture(&ap);// The call in the absence of instokes allows the computation of all
+    //BeamCalc::Instance()->calculateAperture(&ap);// The call in the absence of instokes allows the computation of all
     //BeamCalc::Instance()->calculateAperture(&ap,inStokes);// The call in the absence of instokes allows the computation of all
                                                             // the four jones parameters at one time.
+   ZernikeCalc::Instance()->calculateApertureZ(&ap);
 }
   //
   //--------------------------------------------------------------------------
@@ -401,8 +402,8 @@ namespace casa{
     ap.aperture->setCoordinateInfo(uvCoords);
      if (doSquint==true)
     {
-    //  String name("aperture.im");
-    //  storeImg(name,*(ap.aperture));
+      String name("aperture.im");
+      storeImg(name,*(ap.aperture));
     }
     
     //
@@ -411,8 +412,8 @@ namespace casa{
     ftAperture(*(ap.aperture),muellerTerm);
      if (doSquint==true)
     {
-    //  String name("ftaperture.im");
-    //  storeImg(name,*(ap.aperture));
+     String name("ftaperture.im");
+     storeImg(name,*(ap.aperture));
     }
     
   }

@@ -86,6 +86,7 @@ casa_add_library( synthesis
 #  TransformMachines/ProtoVR.cc
 #  TransformMachines/cDataToGridImpl.cc
   TransformMachines/BeamCalc.cc
+  TransformMachines/ZernikeCalc.cc
   TransformMachines/BeamCalcParams.cc
   TransformMachines/DBeamSkyJones.cc
   TransformMachines/FTMachine.cc
@@ -729,6 +730,7 @@ install (FILES
        )
 install (FILES
 	TransformMachines/BeamCalc.h
+	TransformMachines/ZernikeCalc.h
 	TransformMachines/BeamSkyJones.h
 	TransformMachines/BeamSquint.h
 	TransformMachines/CFCache.h

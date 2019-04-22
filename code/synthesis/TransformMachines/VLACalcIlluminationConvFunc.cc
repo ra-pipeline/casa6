@@ -166,15 +166,15 @@ namespace casa{
     regridAperture(skyCS, skyShape, uvGrid, pa, doSquint, bandID, muellerTerm,freqVal);
     
     pbImage.setCoordinateInfo(skyCS);
-    // {
-    //   string name("aperture.im");
-    //   storeImg(name,*(ap.aperture));
-    // }
+    {
+      string name("aperture.im");
+      storeImg(name,*(ap.aperture));
+    }
     fillPB(*(ap.aperture),pbImage);
-    //{
-    //   string name("apb.im");
-    //   storeImg(name,pbImage);
-    //}
+    {
+      string name("apb.im");
+      storeImg(name,pbImage);
+    }
   }
   //--------------------------------------------------------------------------
   // Write PB^2 to the pbImage
