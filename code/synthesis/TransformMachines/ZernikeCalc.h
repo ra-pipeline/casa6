@@ -49,10 +49,15 @@ namespace casa{
 
       private:
          Vector<double> rcoeff(int m, int n, const Vector<float> &xcoords,
-               const Vector<float> &ycoords, int xsize, int ysize);
+			       const Vector<float> &ycoords, int xsize, int ysize);
 
          Vector<double> ZernikeTerm(int m, int n, const Vector<float> &xcoords,
-               const Vector<float> &ycoords, int xsize, int ysize);
+				    const Vector<float> &ycoords, int xsize, int ysize);
+	 
+	 Vector<double> ZernikeSurf(Vector<double> amp, Vector<int> m,
+						 Vector<int> n, const Vector<float> &xcoords, const Vector<float>
+						 &ycoords, int xsize, int ysize);
+   
 
          static ZernikeCalc* instance_p;
    };

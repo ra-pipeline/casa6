@@ -199,9 +199,11 @@ namespace casa {
    Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap) {
       cerr << "In calculateApertureZ" << endl;
       int nx, ny, os, totpt;
+      double freq;
       os = ap->oversamp;
       nx = ap->nx*os;
       ny = ap->ny*os;
+      freq = ap->freq;
 
       totpt = nx*ny;
 
@@ -257,13 +259,13 @@ namespace casa {
 
       cout << "Done" << endl;
 
-      exit(0);
+      //exit(0);
 
       IPosition shape(ap->aperture->shape());
 
-      Array<Complex> tmpimg(shape);
+      //Array<Complex> tmpimg(shape);
 
-      ap->aperture->get(tmpimg);
+      //ap->aperture->get(tmpimg);
 
 
       return 0;
