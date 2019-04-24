@@ -30,6 +30,8 @@
 #define SYNTHESIS_ZERNIKECALC_H
 
 #include <synthesis/TransformMachines/BeamCalc.h>
+#include <casa/OS/Timer.h>
+#include <boost/math/special_functions/factorials.hpp>
 
 using namespace std;
 using namespace casacore;
@@ -45,19 +47,27 @@ namespace casa{
          ~ZernikeCalc() {}
          ZernikeCalc() {}
 
-         Int calculateApertureZ(ApertureCalcParams *ap);
+         //Int calculateApertureZ(ApertureCalcParams *ap);
+         Int calculateApertureZ(ApertureCalcParams *ap, int nx, int ny, const Vector<float> *xCoords,
+                                                            const Vector<float> *yCoords, FILE *fptr);
+         Int buildApertureZ(ApertureCalcParams *ap);
+
+
+         Int fillAperture(Vector<double> ampR, Vector<double> ampI,
+                              Vector<int> m, Vector<int> n, const Vector<float> *xCoords,
+                              const Vector<float> *yCoords, int xSize, int ySize, Array<Complex> *aperture,
+                              IPosition shape);
 
       private:
-         Vector<double> rcoeff(int m, int n, const Vector<float> &xcoords,
-			       const Vector<float> &ycoords, int xsize, int ysize);
+         Int rcoeff(const int m, const int n, const Vector<float> *xCoords,
+                           const Vector<float> *yCoords, int xSize, int ySize, Vector<double> *R);
 
-         Vector<double> ZernikeTerm(int m, int n, const Vector<float> &xcoords,
-				    const Vector<float> &ycoords, int xsize, int ysize);
-	 
-	 Vector<double> ZernikeSurf(Vector<double> amp, Vector<int> m,
-						 Vector<int> n, const Vector<float> &xcoords, const Vector<float>
-						 &ycoords, int xsize, int ysize);
-   
+         Int zernikeTerm(int m, int n, const Vector<float> *xCoords,
+                              const Vector<float> *yCoords, int xSize, int ySize, Vector<double> *zTerm);
+
+         Int computePixelValues(int nx, int ny, Vector<float> *xCoords, Vector<float> *yCoords);
+         Int readCoeffsFile(FILE *fptr, int pol, float freq, Vector<float> &mVal, Vector<float> &nVal,
+                                                            Vector<float> &ampReal, Vector<float> &ampImag);
 
          static ZernikeCalc* instance_p;
    };

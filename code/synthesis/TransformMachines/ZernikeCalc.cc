@@ -49,36 +49,47 @@ namespace casa {
    ZernikeCalc* ZernikeCalc::instance_p = 0;
 
    ZernikeCalc* ZernikeCalc::Instance(){
-    if(instance_p==0){
-      instance_p = new ZernikeCalc();
-    }
-    return instance_p;
+      if(instance_p==0){
+         instance_p = new ZernikeCalc();
+      }
+      return instance_p;
    }
 
 
+   inline double fastPow(double a, double b) {
+      union {
+         double d;
+         int x[2];
+      } u = { a };
+      u.x[1] = (int)(b * (u.x[1] - 1072632447) + 1072632447);
+      u.x[0] = 0;
+      return u.d;
+   }
 
-   Vector<double> ZernikeCalc::rcoeff(int m, int n, const Vector<float> &xcoords,
-               const Vector<float> &ycoords, int xsize, int ysize)
+
+   Int ZernikeCalc::rcoeff(const int m, const int n, const Vector<float> *xCoords,
+         const Vector<float> *yCoords, int xSize, int ySize,
+         Vector<double> *R)
    {
-      int totpt = xsize * ysize;
+      cout << "rcoeff " << endl;
+      int totpt = xSize * ySize;
 
       Vector<double> rho(totpt);
-      Vector<double> R(totpt);
 
-      fill(R.begin(), R.end(), 0);
+      fill(R->begin(), R->end(), 0);
 
       if (abs(n-m) % 2) {
-         return R;
+         return 0;
       }
 
       Combinatorics *cm;
       cm = new Combinatorics;
 
-      for (int ii = 0; ii < xsize; ii++) {
-         for(int jj = 0; jj < ysize; jj++) {
-            int index = ii*ysize + jj;
-            rho[index] = sqrt(xcoords[index]*xcoords[index] +\
-                  ycoords[index]*ycoords[index]);
+      for (int ii = 0; ii < xSize; ii++) {
+         for(int jj = 0; jj < ySize; jj++) {
+            int index = ii*ySize + jj;
+            rho[index] = sqrt((*xCoords)[index]*(*xCoords)[index] +\
+                  (*yCoords)[index]*(*yCoords)[index]);
 
          }
       }
@@ -86,51 +97,69 @@ namespace casa {
       // Scale such that limits are -1 -> 1
       double maxr = *max_element(rho.begin(), rho.end());
 
-      for (int ii = 0; ii < xsize; ii++) {
-         for(int jj = 0; jj < ysize; jj++) {
-            int index = ii*ysize + jj;
+      for (int ii = 0; ii < xSize; ii++) {
+         for(int jj = 0; jj < ySize; jj++) {
+            int index = ii*ySize + jj;
             rho[index] /= maxr;
          }
       }
 
 
+      double runTime = 0;
+      Timer tim;
+      tim.mark();
+      runTime += tim.user();
       int lim = (int)((n-m)/2) + 1;
-      for (int ii = 0; ii < xsize; ii++) {
-         for(int jj = 0; jj < ysize; jj++) {
-            int index = ii*ysize + jj;
+      double num = 0, den = 0, num2 = 0;
 
-            for(int ll = 0; ll < lim; ll++) {
-               double num = pow(rho[index], n-(2*ll)) * pow(-1.0,ll) * cm->factorial(n-ll);
-               double den = cm->factorial(ll) * cm->factorial((int)((n+m)/2)-ll) * cm->factorial((int)((n-m)/2)-ll);
+      Int Nth=1;
+#ifdef _OPENMP
+      Nth=max(omp_get_max_threads()-2,1);
+#endif
+      //#pragma omp parallel default(none) private(ii) firstprivate(jj,index,ll,num,den) num_threads(Nth)
+#pragma omp parallel for schedule(dynamic)
+      for(int ll = 0; ll < lim; ll++) {
+         den = boost::math::factorial<double>(ll) * boost::math::factorial<double>(((n+m)/2)-ll) * boost::math::factorial<double>(((n-m)/2)-ll);
+         num2 = fastPow(-1.0,ll) * boost::math::factorial<double>(n-ll); // num2 here is to reduce the compute within the i-j loop below
 
-               R[index] += num/den;
+         for (int ii = 0; ii < xSize; ii++) {
+            for(int jj = 0; jj < ySize; jj++) {
+               int index = ii*ySize + jj;
+               num = fastPow(rho[index], n-(2*ll)) * num2;
+               (*R)[index] += num/den;
             }
          }
       }
 
+      runTime += tim.user();
+      // cout << "Runtime " << runTime;
+
       delete cm;
-      return R;
+
+      return 0;
    }
 
 
 
-   Vector<double> ZernikeCalc::ZernikeTerm(int m, int n, const Vector<float> &xcoords,
-         const Vector<float> &ycoords, int xsize, int ysize)
+   Int ZernikeCalc::zernikeTerm(int m, int n, const Vector<float> *xCoords,
+         const Vector<float> *yCoords, int xSize, int ySize, Vector<double> *zTerm)
    {
-      int totpt = xsize * ysize;
+      cout << "zernikeTerm " << endl;
+
+      int totpt = xSize * ySize;
       Vector<double> phi(totpt);
       Vector<double> R(totpt);
 
       fill(R.begin(), R.end(), 0);
 
       if ((n-m) % 2 != 0)
-         return R;
+         return 0;
 
 
-      for (int ii = 0; ii < xsize; ii++) {
-         for(int jj = 0; jj < ysize; jj++) {
-            int index = ii*ysize + jj;
-            phi[index] = atan2(ycoords[index], xcoords[index]);
+      for (int ii = 0; ii < xSize; ii++) {
+         for(int jj = 0; jj < ySize; jj++) {
+            int index = ii*ySize + jj;
+            phi[index] = atan2((*yCoords)[index], (*xCoords)[index]);
          }
       }
 
@@ -141,100 +170,193 @@ namespace casa {
          }
       }
 
-      Vector<double> zernike(totpt);
-
       int nm = m < 1 ? -m : m;
-      R = rcoeff(nm, n, xcoords, ycoords, xsize, ysize);
+      rcoeff(nm, n, xCoords, yCoords, xSize, ySize, &R);
 
-      for (int ii = 0; ii < xsize; ii++) {
-         for(int jj = 0; jj < ysize; jj++) {
-            int index = ii*ysize + jj;
+      for (int ii = 0; ii < xSize; ii++) {
+         for(int jj = 0; jj < ySize; jj++) {
+            int index = ii*ySize + jj;
 
             if (m > 0){
-               zernike[index] = (double)fac * R[index] * cos((double)m*phi[index]);
+               (*zTerm)[index] = fac * R[index] * cos((double)m*phi[index]);
             }
             else if (m < 0){
-               zernike[index] = (double)fac * R[index] * sin(-(double)m*phi[index]);
+               (*zTerm)[index] = fac * R[index] * sin(-(double)m*phi[index]);
             }
             else {
-               zernike[index] = (double)fac * R[index];
+               (*zTerm)[index] = fac * R[index];
             }
          }
       }
 
-      return zernike;
+      return 0;
    }
 
 
-   Vector<double> ZernikeCalc::ZernikeSurf(Vector<double> amp, Vector<int> m,
-         Vector<int> n, const Vector<float> &xcoords, const Vector<float>
-         &ycoords, int xsize, int ysize)
+   Int ZernikeCalc::fillAperture(Vector<double> ampR, Vector<double> ampI,
+         Vector<int> m, Vector<int> n, const Vector<float> *xCoords,
+         const Vector<float> *yCoords, int xSize, int ySize, Array<Complex> *aperture,
+         IPosition shape)
    {
-      int totpt = xsize * ysize;
-      Vector<double> surf(totpt);
-      Vector<double> zernike_term(totpt);
-      fill(surf.begin(), surf.end(), 0);
+      cout << "Entered fillAperture" << endl;
 
-      if ((amp.size() != m.size()) && (m.size() != n.size())) {
+      int totpt = xSize * ySize;
+      Timer tim;
+      double runTime = 0;
+      Vector<double> zTerm(totpt);
+      cout<<"Aperture shape in fillAperture before resize: " << aperture->shape()<<endl;
+      aperture->resize(shape);
+      cout<<"Aperture shape in fillAperture after resize: " << aperture->shape()<<endl;
+      if ((ampR.size() != m.size()) && (m.size() != n.size())) {
          throw length_error("amp, m, and n vectors should be identical length");
       }
 
-      for(uint ii = 0; ii < amp.size(); ii++) {
-         fill(zernike_term.begin(), zernike_term.end(), 0);
+      IPosition idx(4,0,0,0,0);
 
-         if (amp[ii] == 0)
+      //int Nth
+      //#ifdef _OPENMP
+      //Nth=max(omp_get_max_threads()-2,1);
+      //#endif
+      //#if GCC44x
+      //#pragma omp parallel default(none) firstprivate(idx, tt)  private(ii) shared(aperture, zTerm) num_threads(Nth)
+      //#else
+      //#pragma omp parallel default(none) firstprivate(Ex, Ey, nx, ny, localWhichPoln)  private(i,j) shared(ap, a, p, L0) num_threads(Nth)
+      //#endif
+      for(uint tt = 0; tt < ampR.size(); tt++) 
+	{
+	 
+	 tim.mark();
+         cout << "Entered amp loop " << endl;
+
+         fill(zTerm.begin(), zTerm.end(), 0);
+
+         if ((ampR[tt] == 0) && (ampI[tt] == 0))
             continue;
 
-         zernike_term = ZernikeTerm(m[ii], n[ii], xcoords, ycoords, xsize, ysize);
+         zernikeTerm(m[tt], n[tt], xCoords, yCoords, xSize, ySize, &zTerm);
+         Complex az;
+         #pragma omp parallel for
 
-         for(int tt = 0; tt < totpt; tt++){
-            surf[tt] += amp[ii] * zernike_term[tt];
-         }
+         for(int ii=0; ii < shape(3); ii++) 
+	   {
+
+            for(int ij=0; ij < shape(2); ij++) 
+	      {
+
+
+               for(int ik=0; ik < shape(1); ik++) 
+		 {
+
+                  for(int il=0; il < shape(0); il++) 
+		    {
+
+		      int idx2d = ik*shape(0) + il;
+		      // cout << il << " " << ik << " " << ij << " " << ii << " " << idx2d << " " << tt << endl;
+		      az = Complex(ampR[tt]*zTerm[idx2d], ampI[tt]*zTerm[idx2d]);
+		      // (*aperture)[il][ik][ij][ii] =  (*aperture)[il][ik][ij][ii]  + az;
+		      (*aperture)[ii][ij][ik][il] =  (*aperture)[ii][ij][ik][il]  + az;
+
+		    }
+		 }
+
+
+	      }
+	   }
+ 	 runTime += tim.real();
+	 cerr<< "RunTime per plane in realtime is : "<<runTime << endl;
       }
 
-      return surf;
+      return 0;
    }
 
 
-   Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap) {
-      cerr << "In calculateApertureZ" << endl;
-      int nx, ny, os, totpt;
-      double freq;
-      os = ap->oversamp;
-      nx = ap->nx*os;
-      ny = ap->ny*os;
-      freq = ap->freq;
-
-      totpt = nx*ny;
-
-      float deltax, deltay;
-      Vector<float> xcoords(totpt);
-      Vector<float> ycoords(totpt);
+   Int ZernikeCalc::computePixelValues(int nx, int ny,
+         Vector<float> *xCoords, Vector<float> *yCoords)
+   {
+      float dx, dy;
 
       // 2 is the total interval across which the Zernike is defined,
       // i.e., from (-1, 1).
-      deltax = 2./nx;
-      deltay = 2./ny;
+      dx = 2./nx;
+      dy = 2./ny;
 
       // This effectively replicates numpy.meshgrid
       for(int xx = 0; xx < nx; xx++) {
          for(int yy = 0; yy < ny; yy++){
             int index = xx*ny + yy;
 
-            xcoords[index] = -1 + xx*deltax;
-            ycoords[index] = -1 + yy*deltay;
+            (*xCoords)[index] = -1 + xx*dx;
+            (*yCoords)[index] = -1 + yy*dy;
          }
       }
+
+      return 0;
+   }
+
+
+   /* buildApertureZ contructs the aperture image within ApertureCalcParams,
+    * i.e., ap->aperture. The meat of the computation sits within
+    * calculateApertureZ, which reads from a text file that contains the Zernike
+    * powers as a function of frequency and polarization, and fills the
+    * appropriate plane in ap->aperture
+    */
+
+   Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap) {
+      int nx, ny, os, totpt;
+      double freq;
+      os = ap->oversamp;
+      nx = ap->nx;//*os;
+      ny = ap->ny;//*os;
+      freq = ap->freq;
+
+      totpt = nx*ny;
+
+      float deltax, deltay;
+      Vector<float> xCoords(totpt);
+      Vector<float> yCoords(totpt);
+
+      computePixelValues(nx, ny, &xCoords, &yCoords);
+
+      FILE *fptr;
+      fptr = fopen("~/casa/casa/VLA_Lband_ant12_LL_zcoeffs.csv", "r");
+
+      calculateApertureZ(ap, nx, ny, &xCoords, &yCoords, fptr);
+
+      //      fclose(fptr);
+
+      return 0;
+
+   }
+
+
+   Int ZernikeCalc::readCoeffsFile(FILE *fptr, int pol, float freq, Vector<float> &mVal, Vector<float> &nVal,
+         Vector<float> &ampReal, Vector<float> &ampImag)
+   {
+      rewind(fptr);
+      // Count number of lines which are relevant
+      int nline = 0;
+
+      //while()
+
+      return 0;
+   }
+
+
+   Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, int nx, int ny, const Vector<float> *xCoords,
+         const Vector<float> *yCoords, FILE *fptr)
+   {
+      int totpt = nx*ny;
 
       /* Write function to sum individual Zernike surfaces with the
        * appropriate amplitudes */
 
-      Vector<double> amp(1);
+      Vector<double> ampR(1);
+      Vector<double> ampI(1);
       Vector<int> n (1);
       Vector<int> m (1);
 
-      for(int ii = 0; ii < amp.size(); ii++)
-         amp[ii] = 1;
+      fill(ampR.begin(), ampR.end(), 1);
+      fill(ampI.begin(), ampI.end(), 1);
 
       n[0] = 3;
       //n[1] = 1;
@@ -254,19 +376,16 @@ namespace casa {
       //m[1] = -1;
       //m[2] = 1;
 
-      Vector<double> zernike_surf(totpt);
-      zernike_surf = ZernikeSurf(amp, m, n, xcoords, ycoords, nx, ny);
-
-      cout << "Done" << endl;
-
-      //exit(0);
+      Vector<double> zSurfReal(totpt);
+      Vector<double> zSurfImag(totpt);
 
       IPosition shape(ap->aperture->shape());
+      Array<Complex> tmpImg(shape);
+      fillAperture(ampR, ampI, m, n, xCoords, yCoords, nx, ny, &tmpImg, shape);
 
-      //Array<Complex> tmpimg(shape);
+      ap->aperture->put(tmpImg);
 
-      //ap->aperture->get(tmpimg);
-
+      cout << "Done" << endl;
 
       return 0;
    }

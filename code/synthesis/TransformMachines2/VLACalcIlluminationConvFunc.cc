@@ -274,7 +274,7 @@ namespace casa{
     //BeamCalc::Instance()->calculateAperture(&ap);// The call in the absence of instokes allows the computation of all
     //BeamCalc::Instance()->calculateAperture(&ap,inStokes);// The call in the absence of instokes allows the computation of all
                                                             // the four jones parameters at one time.
-   ZernikeCalc::Instance()->calculateApertureZ(&ap);
+   ZernikeCalc::Instance()->buildApertureZ(&ap);
 }
   //
   //--------------------------------------------------------------------------
@@ -412,8 +412,8 @@ namespace casa{
     ftAperture(*(ap.aperture),muellerTerm);
      if (doSquint==true)
     {
-     String name("ftaperture.im");
-     storeImg(name,*(ap.aperture));
+      String name("ftaperture.im");
+      storeImg(name,*(ap.aperture));
     }
     
   }
@@ -799,7 +799,7 @@ namespace casa{
 //      }
       //{
          //skyJones.put(buf);
-	// ostringstream tt;
+	 //ostringstream tt;
          //String name("skyjones.im");
          //tt << name << "_" << inStokes;    
          //storeImg(tt.string(),skyJones);
@@ -854,12 +854,12 @@ namespace casa{
     IPosition t(4,0,0,0,0),n0(4,0,0,0,0),n1(4,0,0,0,0);
     
     skyJones.put(buf);
-//    ostringstream tt;
-//    String name("skyjones.im");
-//    tt << name << "_"<< inStokes;
-//    storeImg(String(tt),skyJones);
+    ostringstream tt;
+    String name("skyjones.im");
+    tt << name << "_"<< inStokes;
+    storeImg(String(tt),skyJones);
 //    skyJones.put(buf);
-//  cout<<"Finished writing the initial sky jones \n";
+  cout<<"Finished writing the initial sky jones \n";
 //    exit(0);
 //    skyMuller(buf,shape, inStokes);
 
