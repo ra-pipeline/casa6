@@ -37,6 +37,25 @@ using namespace std;
 using namespace casacore;
 namespace casa{
 
+   // XXX TODO: Convert n, m, ampR, ampI to vectors to be dynamically sized
+   // given user initialization list
+
+   typedef struct {
+      int spw; // 0...N
+      int antType; // Index to distinguish antenna types for hetero array
+
+      float freq; // In Hz
+      float antDia; // In metres
+
+      int n[145];
+      int m[145];
+
+      double ampR[145];
+      double ampI[145];
+   } ZernikeCalcCoeffs;
+
+   extern ZernikeCalcCoeffs VLA_L0;
+
    class ZernikeCalc : public BeamCalc
    {
       public:
@@ -53,21 +72,20 @@ namespace casa{
          Int buildApertureZ(ApertureCalcParams *ap);
 
 
-         Int fillAperture(Vector<double> ampR, Vector<double> ampI,
-                              Vector<int> m, Vector<int> n, const Vector<float> *xCoords,
-                              const Vector<float> *yCoords, int xSize, int ySize, Array<Complex> *aperture,
-                              IPosition shape);
+         Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,
+                              Vector<int> *m, Vector<int> *n, const Vector<float> *xCoords,
+                              const Vector<float> *yCoords, ApertureCalcParams *ap);
 
       private:
          Int rcoeff(const int m, const int n, const Vector<float> *xCoords,
                            const Vector<float> *yCoords, int xSize, int ySize, Vector<double> *R);
 
-         Int zernikeTerm(int m, int n, const Vector<float> *xCoords,
-                              const Vector<float> *yCoords, int xSize, int ySize, Vector<double> *zTerm);
+
+         Int zernikeTerm(Vector<int> *m, Vector<int> *n, Vector<double> *ampR, Vector<double> *ampI,
+                                                const Vector<float> *xCoords, const Vector<float> *yCoords,
+                                                int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
          Int computePixelValues(int nx, int ny, Vector<float> *xCoords, Vector<float> *yCoords);
-         Int readCoeffsFile(FILE *fptr, int pol, float freq, Vector<float> &mVal, Vector<float> &nVal,
-                                                            Vector<float> &ampReal, Vector<float> &ampImag);
 
          static ZernikeCalc* instance_p;
    };
