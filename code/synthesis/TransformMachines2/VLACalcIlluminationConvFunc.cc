@@ -168,10 +168,10 @@ namespace casa{
     regridAperture(skyCS, skyShape, uvGrid, pa, doSquint, bandID, muellerTerm,freqVal);
     
     pbImage.setCoordinateInfo(skyCS);
-    // {
-    //   string name("aperture.im");
-    //   storeImg(name,*(ap.aperture));
-    // }
+    {
+      string name("aperture.im");
+      storeImg(name,*(ap.aperture));
+    }
     fillPB(*(ap.aperture),pbImage);
     //{
     //   string name("apb.im");
@@ -261,7 +261,7 @@ namespace casa{
   //--------------------------------------------------------------------------
   //
   void VLACalcIlluminationConvFunc::regridApertureEngine(ApertureCalcParams& ap,
-							 const Int& /*inStokes*/)
+							 const Int& inStokes)
   {
     IPosition apertureShape(ap.aperture->shape());
     apertureShape(0) = ap.nx;  apertureShape(1) = ap.ny;
@@ -274,7 +274,7 @@ namespace casa{
     //BeamCalc::Instance()->calculateAperture(&ap);// The call in the absence of instokes allows the computation of all
     //BeamCalc::Instance()->calculateAperture(&ap,inStokes);// The call in the absence of instokes allows the computation of all
                                                             // the four jones parameters at one time.
-   ZernikeCalc::Instance()->buildApertureZ(&ap);
+    ZernikeCalc::Instance()->buildApertureZ(&ap, inStokes);
 }
   //
   //--------------------------------------------------------------------------
@@ -400,21 +400,21 @@ namespace casa{
     uvCoords.replaceCoordinate(spectralCoord,index);
     //logIO << "The Stokes coordinate is", poln(0)<< LogIO::POST;
     ap.aperture->setCoordinateInfo(uvCoords);
-     if (doSquint==true)
-    {
-      String name("aperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    //  if (doSquint==true)
+    // // {
+    // //   String name("aperture.im");
+    // //   storeImg(name,*(ap.aperture));
+    // // }
     
     //
     // Now FT the re-gridded Fourier plane to get the primary beam.
     //
-    ftAperture(*(ap.aperture),muellerTerm);
-     if (doSquint==true)
-    {
-      String name("ftaperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    // ftAperture(*(ap.aperture),muellerTerm);
+    //  if (doSquint==true)
+    // {
+    //   String name("ftaperture.im");
+    //   storeImg(name,*(ap.aperture));
+    //}
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,

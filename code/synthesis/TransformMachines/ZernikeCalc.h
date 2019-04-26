@@ -32,6 +32,7 @@
 #include <synthesis/TransformMachines/BeamCalc.h>
 #include <casa/OS/Timer.h>
 #include <boost/math/special_functions/factorials.hpp>
+#include <measures/Measures/Stokes.h>
 
 using namespace std;
 using namespace casacore;
@@ -41,6 +42,7 @@ namespace casa{
    // given user initialization list
 
    typedef struct {
+     int pol; // polarization enurated type is a temporary fix
       int spw; // 0...N
       int antType; // Index to distinguish antenna types for hetero array
 
@@ -55,7 +57,7 @@ namespace casa{
    } ZernikeCalcCoeffs;
 
    extern ZernikeCalcCoeffs VLA_L0;
-
+   extern ZernikeCalcCoeffs VLA_R0;
    class ZernikeCalc : public BeamCalc
    {
       public:
@@ -68,8 +70,8 @@ namespace casa{
 
          //Int calculateApertureZ(ApertureCalcParams *ap);
          Int calculateApertureZ(ApertureCalcParams *ap, int nx, int ny, const Vector<float> *xCoords,
-                                                            const Vector<float> *yCoords, FILE *fptr);
-         Int buildApertureZ(ApertureCalcParams *ap);
+				const Vector<float> *yCoords, FILE *fptr, int inStokes);
+Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
 
 
          Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,

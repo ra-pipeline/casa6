@@ -101,10 +101,10 @@ namespace casa {
          for(int jj = 0; jj < ySize; jj++) {
             int index = ii*ySize + jj;
 
-            //if (sqrt(ii*ii + jj*jj) > xSize/2.) {
-            //   rho[index] = 0;
-            //   continue;
-            //}
+            if (sqrt(fastPow((ii -xSize/2),2)+ fastPow((jj-ySize/2.),2)) > xSize/2.) {
+              rho[index] = 0;
+              continue;
+            }
 
             rho[index] /= maxr;
 
@@ -237,7 +237,7 @@ namespace casa {
       // aperture
       xSize = round((ap->nx * ap->dx * ap->oversamp) / VLA_L0.antDia);
       ySize = round((ap->ny * ap->dy * ap->oversamp) / VLA_L0.antDia);
-
+      cout << "xSize : "<<xSize << " ySize : "<<ySize <<endl;
       tim.mark();
 #pragma omp parallel for schedule(dynamic)
       for(int ii=0; ii < shape(3); ii++) {
@@ -246,9 +246,9 @@ namespace casa {
             for(int ik=(ap->ny-ySize)/2; ik < (ap->ny + ySize)/2; ik++) {
 #pragma omp simd
                for(int il=(ap->nx-xSize)/2; il < (ap->nx + xSize)/2; il++) {
-//                  cout << "ik " << ik << " il " << il << endl;
-//                  cout << "tmpimg shape " << tmpImg.shape()  << endl;
-//                  cout << "zterm shape " << zTerm.shape()  << endl;
+                 // cout << "ik " << ik << " il " << il << endl;
+                 // cout << "tmpimg shape " << tmpImg.shape()  << endl;
+                 // cout << "zterm shape " << zTerm.shape()  << endl;
 
                   tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[ik][il];
 
@@ -291,30 +291,49 @@ namespace casa {
 
 
    Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, int nx, int ny, const Vector<float> *xCoords,
-         const Vector<float> *yCoords, FILE *fptr)
+				       const Vector<float> *yCoords, FILE *fptr, int inStokes)
    {
       int totpt = nx*ny;
 
       /* Write function to sum individual Zernike surfaces with the
        * appropriate amplitudes */
-
-
-      // The VLA_L0 struct has arrays, convert to vectors since rest of the code
-      // expects vectors. Each vector is small so this is cheap
-      int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
-
+      int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
       Vector<double> ampR(size);
       Vector<double> ampI(size);
       Vector<int> m(size);
       Vector<int> n(size);
 
+      if (inStokes == Stokes::RR) 
+	{
+          // The VLA_?? struct has arrays, convert to vectors since rest of the code
+	  // expects vectors. Each vector is small so this is cheap
+	  int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
+
 #pragma omp simd
-      for(int ii = 0; ii < size; ii++) {
-         ampR[ii] = VLA_L0.ampR[ii];
-         ampI[ii] = VLA_L0.ampI[ii];
-         m[ii] = VLA_L0.m[ii];
-         n[ii] = VLA_L0.n[ii];
-      }
+	  for(int ii = 0; ii < size; ii++) {
+	    ampR[ii] = VLA_R0.ampR[ii];
+	    ampI[ii] = VLA_R0.ampI[ii];
+	    m[ii] = VLA_R0.m[ii];
+	    n[ii] = VLA_R0.n[ii];
+	  }
+
+	}
+
+      else if (inStokes == Stokes::LL) 
+	{
+          // The VLA_?? struct has arrays, convert to vectors since rest of the code
+	  // expects vectors. Each vector is small so this is cheap
+	  int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
+
+#pragma omp simd
+	  for(int ii = 0; ii < size; ii++) {
+	    ampR[ii] = VLA_L0.ampR[ii];
+	    ampI[ii] = VLA_L0.ampI[ii];
+	    m[ii] = VLA_L0.m[ii];
+	    n[ii] = VLA_L0.n[ii];
+	  }
+
+	}
 
       //Vector<double> ampR(VLA_L0.ampR, VLA_L0.ampR + size);
       //Vector<double> ampI(VLA_L0.ampI, VLA_L0.ampI + size);
@@ -339,7 +358,7 @@ namespace casa {
     * appropriate plane in ap->aperture
     */
 
-   Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap) {
+  Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap, int inStokes) {
       int nx, ny, os, totpt;
       double freq;
       os = ap->oversamp;
@@ -358,7 +377,7 @@ namespace casa {
       FILE *fptr;
       fptr = fopen("~/casa/casa/VLA_Lband_ant12_LL_zcoeffs.csv", "r");
 
-      calculateApertureZ(ap, nx, ny, &xCoords, &yCoords, fptr);
+      calculateApertureZ(ap, nx, ny, &xCoords, &yCoords, fptr, inStokes);
 
       //      fclose(fptr);
 
