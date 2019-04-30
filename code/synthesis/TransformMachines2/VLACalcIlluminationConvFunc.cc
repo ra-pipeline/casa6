@@ -168,10 +168,10 @@ namespace casa{
     regridAperture(skyCS, skyShape, uvGrid, pa, doSquint, bandID, muellerTerm,freqVal);
     
     pbImage.setCoordinateInfo(skyCS);
-    {
-      string name("aperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    // {
+    //   string name("aperture.im");
+    //   storeImg(name,*(ap.aperture));
+    // }
     fillPB(*(ap.aperture),pbImage);
     //{
     //   string name("apb.im");
@@ -401,20 +401,20 @@ namespace casa{
     //logIO << "The Stokes coordinate is", poln(0)<< LogIO::POST;
     ap.aperture->setCoordinateInfo(uvCoords);
     //  if (doSquint==true)
-    // // {
-    // //   String name("aperture.im");
-    // //   storeImg(name,*(ap.aperture));
-    // // }
+    {
+      String name("aperture.im");
+      storeImg(name,*(ap.aperture));
+    }
     
     //
     // Now FT the re-gridded Fourier plane to get the primary beam.
     //
-    // ftAperture(*(ap.aperture),muellerTerm);
-    //  if (doSquint==true)
-    // {
-    //   String name("ftaperture.im");
-    //   storeImg(name,*(ap.aperture));
-    //}
+    ftAperture(*(ap.aperture),muellerTerm);
+     if (doSquint==true)
+    {
+      String name("ftaperture.im");
+      storeImg(name,*(ap.aperture));
+    }
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
@@ -854,12 +854,12 @@ namespace casa{
     IPosition t(4,0,0,0,0),n0(4,0,0,0,0),n1(4,0,0,0,0);
     
     skyJones.put(buf);
-    ostringstream tt;
-    String name("skyjones.im");
-    tt << name << "_"<< inStokes;
-    storeImg(String(tt),skyJones);
-//    skyJones.put(buf);
-  cout<<"Finished writing the initial sky jones \n";
+//     ostringstream tt;
+//     String name("skyjones.im");
+//     tt << name << "_"<< inStokes;
+//     storeImg(String(tt),skyJones);
+// //    skyJones.put(buf);
+//   cout<<"Finished writing the initial sky jones \n";
 //    exit(0);
 //    skyMuller(buf,shape, inStokes);
 
@@ -890,15 +890,15 @@ namespace casa{
 	
 //  cout<<"The Jones Matrix has been normalized using:"<< sqrt(Normalizesq)<<"\n";
     skyJones.put(tmp);
-   // ostringstream tt1;
-   // String name1("skyjones_normalized_conj.im");
-   // tt1 << name1 << "_"<< inStokes;
-   // storeImg(String(tt1),skyJones);
-   // // exit(0);
-   // // skyJones.put(tmp);
-   // cout<<"Finished writing the normalized conjugate sky jones \n";
+   ostringstream tt1;
+   String name1("skyjones_normalized_conj.im");
+   tt1 << name1 << "_"<< inStokes;
+   storeImg(String(tt1),skyJones);
+   // exit(0);
+   // skyJones.put(tmp);
+   cout<<"Finished writing the normalized conjugate sky jones \n";
 		
-//    cout<<"Begining the compute of Mueller Matrix term images \n";
+   cout<<"Begining the compute of Mueller Matrix term images \n";
 
     IPosition sliceStart0(4,0,0,0,0),sliceStart1(4,0,0,0,1),sliceLength0(4,shape(0),shape(1),1,1),sliceLength1(4,shape(0),shape(1),1,1);
     IPosition sliceStart2(4,0,0,0,2),sliceStart3(4,0,0,0,3),sliceLength2(4,shape(0),shape(1),1,1),sliceLength3(4,shape(0),shape(1),1,1);

@@ -39,8 +39,10 @@
 //#include <casa/OS/Timer.h>
 //#include <casa/System/AppState.h>
 //#include <casa/OS/Directory.h>
+#include <images/Images/TempImage.h>
 #include <synthesis/TransformMachines/ZernikeCalc.h>
 #include <casacore/scimath/Mathematics/Combinatorics.h>
+#include <synthesis/TransformMachines2/Utils.h>
 
 using namespace std;
 using namespace casacore;
@@ -56,113 +58,97 @@ namespace casa {
    }
 
 
-   inline double fastPow(double a, double b) {
-      union {
-         double d;
-         int x[2];
-      } u = { a };
-      u.x[1] = (int)(b * (u.x[1] - 1072632447) + 1072632447);
-      u.x[0] = 0;
-      return u.d;
-   }
-
-
-   Int ZernikeCalc::rcoeff(const int m, const int n, const Vector<float> *xCoords,
-         const Vector<float> *yCoords, int xSize, int ySize,
-         Vector<double> *R)
+   Int ZernikeCalc::rcoeff(int m, int n, Vector< Vector<float> > *xCoords,
+         Vector< Vector<float> > *yCoords, int xSize, int ySize,
+         Vector< Vector<double> > *R)
    {
-      // XXX TODO convert R to a 2D vector of vectors to be consistent
-      int totpt = xSize * ySize;
-
-      Vector<double> rho(totpt);
-
-      fill(R->begin(), R->end(), 0);
+      // Vector< Vector<double> > rho(xSize, Vector<double>(ySize, 0));
+      Vector< Vector <double> > rho(xSize);
+      for (int ii=0; ii<xSize; ii++){
+         rho[ii].resize(ySize);
+         for (int jj=0; jj<ySize; jj++)
+            rho[ii][jj]=0;
+      }
 
       if (abs(n-m) % 2) {
          return 0;
       }
 
-      Combinatorics *cm;
-      cm = new Combinatorics;
+      // int cx, cy;
+      // cx = xSize/2;
+      // cy = ySize/2;
 
       for (int ii = 0; ii < xSize; ii++) {
          for(int jj = 0; jj < ySize; jj++) {
-            int index = ii*ySize + jj;
-            rho[index] = sqrt((*xCoords)[index]*(*xCoords)[index] +\
-                  (*yCoords)[index]*(*yCoords)[index]);
+
+            rho[ii][jj] = sqrt(pow((*xCoords)[ii][jj],2) + pow((*yCoords)[ii][jj], 2));
 
          }
+
       }
 
-      // Scale such that limits are -1 -> 1
-      double maxr = *max_element(rho.begin(), rho.end());
 
-      for (int ii = 0; ii < xSize; ii++) {
-         for(int jj = 0; jj < ySize; jj++) {
-            int index = ii*ySize + jj;
-
-            if (sqrt(fastPow((ii -xSize/2),2)+ fastPow((jj-ySize/2.),2)) > xSize/2.) {
-              rho[index] = 0;
-              continue;
-            }
-
-            rho[index] /= maxr;
-
-         }
-      }
-
+      // for (int ii = 0; ii < xSize; ii++) {
+      //   for(int jj = 0; jj < ySize; jj++) {
+      //      if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > cx) {
+      //         rho[ii][jj] = 0;
+      //      }
+      //   }
+      // }
 
       int lim = (int)((n-m)/2) + 1;
       double num = 0, den = 0, num2 = 0;
 
-      Int Nth=1;
-#ifdef _OPENMP
-      Nth=max(omp_get_max_threads()-2,1);
-#endif
 #pragma omp parallel for schedule(dynamic)
       for(int ll = 0; ll < lim; ll++) {
-         den = boost::math::factorial<double>(ll) * boost::math::factorial<double>(((n+m)/2)-ll) * boost::math::factorial<double>(((n-m)/2)-ll);
-         num2 = fastPow(-1.0,ll) * boost::math::factorial<double>(n-ll); // num2 here is to reduce the compute within the i-j loop below
+         den = boost::math::factorial<double>(ll) * boost::math::factorial<double>(((n+m)/2)-ll) *\
+               boost::math::factorial<double>(((n-m)/2)-ll);
+         num2 = pow(-1.0,(double)ll) * boost::math::factorial<double>(n-ll); // num2 here is to reduce the compute within the i-j loop below
 
          for (int ii = 0; ii < xSize; ii++) {
             for(int jj = 0; jj < ySize; jj++) {
-               int index = ii*ySize + jj;
-               num = fastPow(rho[index], n-(2*ll)) * num2;
-               (*R)[index] += num/den;
+               num = pow(rho[ii][jj], (double)(n-(2*ll))) * num2;
+               (*R)[ii][jj] += num/den;
             }
          }
       }
-
-      delete cm;
-
       return 0;
    }
 
 
-
    Int ZernikeCalc::zernikeTerm(Vector<int> *m, Vector<int> *n, Vector<double> *ampR, Vector<double> *ampI,
-         const Vector<float> *xCoords, const Vector<float> *yCoords, int xSize, int ySize,
+         Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords, int xSize, int ySize,
          Vector< Vector<Complex> > *zTerm)
    {
-      cout << "zernikeTerm " << endl;
 
-      int totpt = xSize * ySize;
-      Vector<double> phi(totpt);
-      Vector<double> R(totpt);
-
-      fill(R.begin(), R.end(), 0);
+      // Vector< Vector<double>> phi(xSize, Vector<double> (ySize,0));
+      Vector< Vector<double>> phi;
+      phi.resize(xSize);
 
       for (int ii = 0; ii < xSize; ii++) {
+         phi[ii].resize(ySize);
          for(int jj = 0; jj < ySize; jj++) {
-            int index = ii*ySize + jj;
-            phi[index] = atan2((*yCoords)[index], (*xCoords)[index]);
+            phi[ii][jj] = atan2((*yCoords)[ii][jj], (*xCoords)[ii][jj]);
             (*zTerm)[ii][jj] = 0;
          }
       }
 
-      for(int tt = 0; tt < ampR->size(); tt++) {
+
+
+      for(uint tt = 0; tt < ampR->size(); tt++) {
+         //cout << "ampR " << (*ampR)[tt] << " ampI " << (*ampI)[tt] << endl;
+         // Vector< Vector<double>> R(xSize, Vector<double> (ySize,0));
+         // cout << "M value : "<< (*m)[tt] << " n value : " << (*n)[tt] << " tt "<< tt << endl;
+         Vector< Vector<double>> R;
+         R.resize(xSize);
+         for (int ii = 0; ii < xSize; ii++){
+            R[ii].resize(ySize);
+            for (int jj =0; jj < ySize; jj++)
+               R[ii][jj]=0;
+         }
+
          if (((*n)[tt]-(*m)[tt]) % 2 != 0)
-            return 0;
+            continue;
 
          int fac = 1;
          if ((*n)[tt] % 2 == 0) {
@@ -171,32 +157,45 @@ namespace casa {
             }
          }
 
-         int nm = (*m)[tt] < 1 ? -(*m)[tt] : (*m)[tt];
-         rcoeff(nm, (*n)[tt], xCoords, yCoords, xSize, ySize, &R);
+         int M;
+         if ((*m)[tt] < 0) {
+            M = -(*m)[tt];
+         }
+         else {
+            M = (*m)[tt];
+         }
+
+         rcoeff(M, (*n)[tt], xCoords, yCoords, xSize, ySize, &R);
 
          double tmpzern;
+         int cx, cy;
+         cx = xSize/2;
+         cy = ySize/2;
 
-#pragma omp parallel for
+#pragma omp parallel for schedule(dynamic)
          for (int ii = 0; ii < xSize; ii++) {
+
             for(int jj = 0; jj < ySize; jj++) {
-               int index = ii*ySize + jj;
-               if (R[index] == 0)
+               if (R[ii][jj] == 0)
                   continue;
 
                if ((*m)[tt] > 0){
-                  tmpzern = fac * R[index] * cos((*m)[tt]*phi[index]);
-                  //(*zTerm)[ii][jj] = fac * R[index] * cos((double)m*phi[index]);
+                  tmpzern = fac * R[ii][jj] * cos((*m)[tt]*phi[ii][jj]);
                }
                else if ((*m)[tt] < 0){
-                  tmpzern = fac * R[index] * sin(-(*m)[tt]*phi[index]);
-                  //(*zTerm)[ii][jj] = fac * R[index] * sin(-(double)m*phi[index]);
+                  tmpzern = fac * R[ii][jj] * sin(-(*m)[tt]*phi[ii][jj]);
                }
                else {
-                  tmpzern = fac * R[index];
-                  //(*zTerm)[ii][jj] = fac * R[index];
+                  tmpzern = fac * R[ii][jj];
                }
 
                (*zTerm)[ii][jj] += Complex((*ampR)[tt]*tmpzern, (*ampI)[tt]*tmpzern);
+               // cout << "Zernike Array ii ,jj " << ii << " "<< jj << " "<< (*zTerm)[ii][jj]<< endl;
+
+               if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > cx) {
+                  (*zTerm)[ii][jj] = 0;
+
+               }
             }
          }
       }
@@ -206,39 +205,42 @@ namespace casa {
 
 
    Int ZernikeCalc::fillAperture(Vector<double> *ampR, Vector<double> *ampI,
-         Vector<int> *m, Vector<int> *n, const Vector<float> *xCoords,
-         const Vector<float> *yCoords, ApertureCalcParams *ap)
+         Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
+         Vector< Vector<float> > *yCoords, ApertureCalcParams *ap)
    {
 
       IPosition shape(ap->aperture->shape());
       Array<Complex> tmpImg(shape);
       ap->aperture->get(&tmpImg);
 
-      int xSize = ap->nx;
-      int ySize = ap->ny;
+      int xSize = round((ap->nx * ap->dx * ap->oversamp) / VLA_L0.antDia);
+      int ySize = round((ap->ny * ap->dy * ap->oversamp) / VLA_L0.antDia);
 
-      cout << "fillAperture xSize " << xSize << " ySize " << ySize << endl;
-      cout << "ap oversamp " << ap->oversamp << endl;
-      cout << "ap dx " << ap->dx << " ap dy " << ap->dy << endl;
-      cout << "ap nx " << ap->nx << " ap ny " << ap->ny << endl;
 
-      Timer tim;
-      Vector< Vector<Complex> > zTerm(ap->nx, Vector<Complex>(ap->ny,0));
+      // cout << "ap oversamp " << ap->oversamp << endl;
+      // cout << "ap dx " << ap->dx << " ap dy " << ap->dy << endl;
+      // cout << "ap nx " << ap->nx << " ap ny " << ap->ny << endl;
+
+      // Timer tim;
+      // Vector< Vector<Complex> > zTerm(xSize, Vector<Complex>(ySize,0));
+      Vector< Vector <Complex> > zTerm;
+      zTerm.resize(xSize);
+      for (int ii = 0; ii<xSize; ii++){
+         zTerm[ii].resize(ySize);
+         for (int jj = 0; jj<ySize; jj++)
+            zTerm[ii][jj]=0;
+      }
+
 
       if ((ampR->size() != m->size()) && (m->size() != n->size())) {
          throw length_error("amp, m, and n vectors should be identical length");
       }
 
-      tim.mark();
+      // tim.mark();
       zernikeTerm(m, n, ampR, ampI, xCoords, yCoords, xSize, ySize, &zTerm);
-      cout << "Time taken to generate zernike surface " << tim.real() << endl;
+      // cout << "Time taken to generate zernike surface " << tim.real() << endl;
 
-      // Trim the size of zTerm to be the smallest bounding box around the
-      // aperture
-      xSize = round((ap->nx * ap->dx * ap->oversamp) / VLA_L0.antDia);
-      ySize = round((ap->ny * ap->dy * ap->oversamp) / VLA_L0.antDia);
-      cout << "xSize : "<<xSize << " ySize : "<<ySize <<endl;
-      tim.mark();
+      // tim.mark();
 #pragma omp parallel for schedule(dynamic)
       for(int ii=0; ii < shape(3); ii++) {
          for(int ij=0; ij < shape(2); ij++) {
@@ -246,19 +248,16 @@ namespace casa {
             for(int ik=(ap->ny-ySize)/2; ik < (ap->ny + ySize)/2; ik++) {
 #pragma omp simd
                for(int il=(ap->nx-xSize)/2; il < (ap->nx + xSize)/2; il++) {
-                 // cout << "ik " << ik << " il " << il << endl;
-                 // cout << "tmpimg shape " << tmpImg.shape()  << endl;
-                 // cout << "zterm shape " << zTerm.shape()  << endl;
+                  int zk = ik - (ap->ny-ySize)/2;
+                  int zl = il - (ap->nx-xSize)/2;
 
-                  tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[ik][il];
-
-                  //cout << "tmpImg " << tmpImg[ii][ij][ik][il] << endl;
+                  tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zk][zl];
                }
             }
          }
       }
 
-      cout << "Time taken to fill aperture " << tim.real() << endl;
+      // cout << "Time taken to fill aperture " << tim.real() << endl;
 
       ap->aperture->put(tmpImg);
 
@@ -266,8 +265,8 @@ namespace casa {
    }
 
 
-   Int ZernikeCalc::computePixelValues(int nx, int ny,
-         Vector<float> *xCoords, Vector<float> *yCoords)
+   Int ZernikeCalc::computePixelValuesZ(int nx, int ny,
+         Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords)
    {
       float dx, dy;
 
@@ -276,13 +275,13 @@ namespace casa {
       dx = 2./nx;
       dy = 2./ny;
 
+
       // This effectively replicates numpy.meshgrid
       for(int xx = 0; xx < nx; xx++) {
          for(int yy = 0; yy < ny; yy++){
-            int index = xx*ny + yy;
 
-            (*xCoords)[index] = -1 + xx*dx;
-            (*yCoords)[index] = -1 + yy*dy;
+            (*xCoords)[xx][yy] = -1 + xx*dx;
+            (*yCoords)[xx][yy] = -1 + yy*dy;
          }
       }
 
@@ -290,11 +289,9 @@ namespace casa {
    }
 
 
-   Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, int nx, int ny, const Vector<float> *xCoords,
-				       const Vector<float> *yCoords, FILE *fptr, int inStokes)
+   Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
+         Vector< Vector<float> > *yCoords, FILE *fptr, int inStokes)
    {
-      int totpt = nx*ny;
-
       /* Write function to sum individual Zernike surfaces with the
        * appropriate amplitudes */
       int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
@@ -303,53 +300,46 @@ namespace casa {
       Vector<int> m(size);
       Vector<int> n(size);
 
-      if (inStokes == Stokes::RR) 
-	{
-          // The VLA_?? struct has arrays, convert to vectors since rest of the code
-	  // expects vectors. Each vector is small so this is cheap
-	  int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
+
+      if (inStokes == Stokes::RR)
+      {
+         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // expects vectors. Each vector is small so this is cheap
+         int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
 
 #pragma omp simd
-	  for(int ii = 0; ii < size; ii++) {
-	    ampR[ii] = VLA_R0.ampR[ii];
-	    ampI[ii] = VLA_R0.ampI[ii];
-	    m[ii] = VLA_R0.m[ii];
-	    n[ii] = VLA_R0.n[ii];
-	  }
+         for(int ii = 0; ii < size; ii++) {
+            ampR[ii] = VLA_R0.ampR[ii];
+            ampI[ii] = VLA_R0.ampI[ii];
+            m[ii] = VLA_R0.m[ii];
+            n[ii] = VLA_R0.n[ii];
+         }
 
-	}
+      }
 
-      else if (inStokes == Stokes::LL) 
-	{
-          // The VLA_?? struct has arrays, convert to vectors since rest of the code
-	  // expects vectors. Each vector is small so this is cheap
-	  int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
+      else if (inStokes == Stokes::LL)
+      {
+         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // expects vectors. Each vector is small so this is cheap
+         int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
 
 #pragma omp simd
-	  for(int ii = 0; ii < size; ii++) {
-	    ampR[ii] = VLA_L0.ampR[ii];
-	    ampI[ii] = VLA_L0.ampI[ii];
-	    m[ii] = VLA_L0.m[ii];
-	    n[ii] = VLA_L0.n[ii];
-	  }
+         for(int ii = 0; ii < size; ii++) {
+            ampR[ii] = VLA_L0.ampR[ii];
+            ampI[ii] = VLA_L0.ampI[ii];
+            m[ii] = VLA_L0.m[ii];
+            n[ii] = VLA_L0.n[ii];
+         }
 
-	}
+      }
 
-      //Vector<double> ampR(VLA_L0.ampR, VLA_L0.ampR + size);
-      //Vector<double> ampI(VLA_L0.ampI, VLA_L0.ampI + size);
-      //Vector<double> m(VLA_L0.m, VLA_L0.m + size);
-      //Vector<double> n(VLA_L0.n, VLA_L0.n + size);
-
-      //Vector<double> ampR(begin(VLA_L0.ampR), end(VLA_L0.ampR));
-      //Vector<double> ampI(begin(VLA_L0.ampI), end(VLA_L0.ampI));
-      //Vector<int> m(begin(VLA_L0.m), end(VLA_L0.m));
-      //Vector<int> n(begin(VLA_L0.n), end(VLA_L0.n));
 
       fillAperture(&ampR, &ampI, &m, &n, xCoords, yCoords, ap);
 
 
       return 0;
    }
+
 
    /* buildApertureZ contructs the aperture image within ApertureCalcParams,
     * i.e., ap->aperture. The meat of the computation sits within
@@ -358,28 +348,37 @@ namespace casa {
     * appropriate plane in ap->aperture
     */
 
-  Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap, int inStokes) {
-      int nx, ny, os, totpt;
-      double freq;
-      os = ap->oversamp;
-      nx = ap->nx;//*os;
-      ny = ap->ny;//*os;
-      freq = ap->freq;
+   Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap, int inStokes) {
+      int nx, ny;
 
-      totpt = nx*ny;
+      nx = ap->nx;
+      ny = ap->ny;
 
-      float deltax, deltay;
-      Vector<float> xCoords(totpt);
-      Vector<float> yCoords(totpt);
+      ap->oversamp *= ap->oversamp;
 
-      computePixelValues(nx, ny, &xCoords, &yCoords);
+      // Trim the size of zTerm to be the smallest bounding box around the
+      // aperture
+      int xSize = round((nx * ap->dx * ap->oversamp) / VLA_L0.antDia);
+      int ySize = round((ny * ap->dy * ap->oversamp) / VLA_L0.antDia);
+
+      Vector< Vector<float> > xCoords;
+      Vector< Vector<float> > yCoords;
+      xCoords.resize(xSize); yCoords.resize(xSize);
+      for(int i=0;i<xSize;i++)
+      {
+         xCoords[i].resize(ySize);
+         yCoords[i].resize(ySize);
+      }
+
+      computePixelValuesZ(xSize, ySize, &xCoords, &yCoords);
 
       FILE *fptr;
       fptr = fopen("~/casa/casa/VLA_Lband_ant12_LL_zcoeffs.csv", "r");
 
-      calculateApertureZ(ap, nx, ny, &xCoords, &yCoords, fptr, inStokes);
+      calculateApertureZ(ap, &xCoords, &yCoords, fptr, inStokes);
 
-      //      fclose(fptr);
+      ap->dx /= ap->oversamp;
+      ap->dy /= ap->oversamp;
 
       return 0;
 

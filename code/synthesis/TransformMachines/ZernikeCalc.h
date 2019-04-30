@@ -69,25 +69,24 @@ namespace casa{
          ZernikeCalc() {}
 
          //Int calculateApertureZ(ApertureCalcParams *ap);
-         Int calculateApertureZ(ApertureCalcParams *ap, int nx, int ny, const Vector<float> *xCoords,
-				const Vector<float> *yCoords, FILE *fptr, int inStokes);
-Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
-
+         Int calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
+            Vector< Vector<float> > *yCoords, FILE *fptr, int inStokes);
+         Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
 
          Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,
-                              Vector<int> *m, Vector<int> *n, const Vector<float> *xCoords,
-                              const Vector<float> *yCoords, ApertureCalcParams *ap);
+                              Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
+                              Vector< Vector<float> > *yCoords, ApertureCalcParams *ap);
 
       private:
-         Int rcoeff(const int m, const int n, const Vector<float> *xCoords,
-                           const Vector<float> *yCoords, int xSize, int ySize, Vector<double> *R);
+         Int rcoeff(int m, int n, Vector< Vector<float> > *xCoords,
+                           Vector< Vector<float> > *yCoords, int xSize, int ySize, Vector< Vector<double> > *R);
 
 
          Int zernikeTerm(Vector<int> *m, Vector<int> *n, Vector<double> *ampR, Vector<double> *ampI,
-                                                const Vector<float> *xCoords, const Vector<float> *yCoords,
+                                                Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords,
                                                 int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
-         Int computePixelValues(int nx, int ny, Vector<float> *xCoords, Vector<float> *yCoords);
+         Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
 
          static ZernikeCalc* instance_p;
    };
