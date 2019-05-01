@@ -56,7 +56,7 @@ namespace casa{
   {
 
     LogIO logIO(LogOrigin("VLACalcIlluminationConvFunc","ctor"));
-    ap.oversamp = 3;
+    ap.oversamp = 10;
     ap.x0=-13.0; ap.y0=-13.0;
     ap.dx=0.5; ap.dy=0.5;
 

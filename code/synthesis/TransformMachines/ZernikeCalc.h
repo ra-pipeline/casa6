@@ -70,12 +70,13 @@ namespace casa{
 
          //Int calculateApertureZ(ApertureCalcParams *ap);
          Int calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
-            Vector< Vector<float> > *yCoords, FILE *fptr, int inStokes);
+            Vector< Vector<float> > *yCoords, const int xSize, const int ySize, FILE *fptr, int inStokes);
          Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
 
          Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,
                               Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
-                              Vector< Vector<float> > *yCoords, ApertureCalcParams *ap);
+                              Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
+                              ApertureCalcParams *ap);
 
       private:
          Int rcoeff(int m, int n, Vector< Vector<float> > *xCoords,

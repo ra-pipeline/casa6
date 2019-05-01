@@ -401,20 +401,20 @@ namespace casa{
     //logIO << "The Stokes coordinate is", poln(0)<< LogIO::POST;
     ap.aperture->setCoordinateInfo(uvCoords);
     //  if (doSquint==true)
-    {
-      String name("aperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    // {
+    //   String name("aperture.im");
+    //   storeImg(name,*(ap.aperture));
+    // }
     
     //
     // Now FT the re-gridded Fourier plane to get the primary beam.
     //
-    ftAperture(*(ap.aperture),muellerTerm);
-     if (doSquint==true)
-    {
-      String name("ftaperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    ftAperture(*(ap.aperture),muellerTerm); // Do not comment this line out kills mueller production
+    //  if (doSquint==true)
+    // {
+    //   String name("ftaperture.im");
+    //   storeImg(name,*(ap.aperture));
+    // }
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
@@ -889,16 +889,16 @@ namespace casa{
 		   	tmp(t)=conj(tmp(t)/sqrt(Normalizesq));
 	
 //  cout<<"The Jones Matrix has been normalized using:"<< sqrt(Normalizesq)<<"\n";
-    skyJones.put(tmp);
-   ostringstream tt1;
-   String name1("skyjones_normalized_conj.im");
-   tt1 << name1 << "_"<< inStokes;
-   storeImg(String(tt1),skyJones);
+   //  skyJones.put(tmp);
+   // ostringstream tt1;
+   // String name1("skyjones_normalized_conj.im");
+   // tt1 << name1 << "_"<< inStokes;
+   // storeImg(String(tt1),skyJones);
    // exit(0);
    // skyJones.put(tmp);
-   cout<<"Finished writing the normalized conjugate sky jones \n";
+   // cout<<"Finished writing the normalized conjugate sky jones \n";
 		
-   cout<<"Begining the compute of Mueller Matrix term images \n";
+   // cout<<"Begining the compute of Mueller Matrix term images \n";
 
     IPosition sliceStart0(4,0,0,0,0),sliceStart1(4,0,0,0,1),sliceLength0(4,shape(0),shape(1),1,1),sliceLength1(4,shape(0),shape(1),1,1);
     IPosition sliceStart2(4,0,0,0,2),sliceStart3(4,0,0,0,3),sliceLength2(4,shape(0),shape(1),1,1),sliceLength3(4,shape(0),shape(1),1,1);

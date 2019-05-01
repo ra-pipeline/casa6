@@ -44,6 +44,7 @@
 #include <casacore/scimath/Mathematics/Combinatorics.h>
 #include <synthesis/TransformMachines2/Utils.h>
 
+
 using namespace std;
 using namespace casacore;
 namespace casa {
@@ -99,7 +100,7 @@ namespace casa {
       int lim = (int)((n-m)/2) + 1;
       double num = 0, den = 0, num2 = 0;
 
-#pragma omp parallel for schedule(dynamic)
+//#pragma omp parallel for schedule(dynamic)
       for(int ll = 0; ll < lim; ll++) {
          den = boost::math::factorial<double>(ll) * boost::math::factorial<double>(((n+m)/2)-ll) *\
                boost::math::factorial<double>(((n-m)/2)-ll);
@@ -135,11 +136,37 @@ namespace casa {
 
 
 
-      for(uint tt = 0; tt < ampR->size(); tt++) {
+      int NZ=refim::SynthesisUtils::getenv("NZ",145);
+      // cout << "NZ = " << NZ << endl;
+
+      // int CUTOFF=refim::SynthesisUtils::getenv("CUTOFF",1);
+      // cout << "CUTOFF = " << CUTOFF << endl;
+      // float cutoff;
+      // if (CUTOFF > 10)
+      //    cutoff = CUTOFF/100;
+      // else
+      //    cutoff = CUTOFF/10;
+
+      double maxR = 0, maxI = 0;
+      for (uint tt = 0; tt < NZ; tt++) {
+         if ((*ampR)[tt] > maxR)
+            maxR = (*ampR)[tt];
+
+         if ((*ampI)[tt] > maxI)
+            maxI = (*ampI)[tt];
+      }
+
+      for (uint tt = 0; tt < NZ; tt++) {
+            (*ampR)[tt] /= maxR;
+            (*ampI)[tt] /= maxI;
+      }
+
+      for(uint tt = 0; tt < NZ; tt++) {
          //cout << "ampR " << (*ampR)[tt] << " ampI " << (*ampI)[tt] << endl;
          // Vector< Vector<double>> R(xSize, Vector<double> (ySize,0));
          // cout << "M value : "<< (*m)[tt] << " n value : " << (*n)[tt] << " tt "<< tt << endl;
-         Vector< Vector<double>> R;
+
+         Vector<Vector<double>> R;
          R.resize(xSize);
          for (int ii = 0; ii < xSize; ii++){
             R[ii].resize(ySize);
@@ -172,9 +199,8 @@ namespace casa {
          cx = xSize/2;
          cy = ySize/2;
 
-#pragma omp parallel for schedule(dynamic)
+//#pragma omp parallel for schedule(dynamic)
          for (int ii = 0; ii < xSize; ii++) {
-
             for(int jj = 0; jj < ySize; jj++) {
                if (R[ii][jj] == 0)
                   continue;
@@ -190,32 +216,26 @@ namespace casa {
                }
 
                (*zTerm)[ii][jj] += Complex((*ampR)[tt]*tmpzern, (*ampI)[tt]*tmpzern);
-               // cout << "Zernike Array ii ,jj " << ii << " "<< jj << " "<< (*zTerm)[ii][jj]<< endl;
 
-               if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > cx) {
-                  (*zTerm)[ii][jj] = 0;
-
+               if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > 0.7*cx) { // the 0.7 is an arbitrary scaling fix this
+                  (*zTerm)[ii][jj] = Complex(0,0);
                }
             }
          }
       }
-
       return 0;
    }
 
 
    Int ZernikeCalc::fillAperture(Vector<double> *ampR, Vector<double> *ampI,
          Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
-         Vector< Vector<float> > *yCoords, ApertureCalcParams *ap)
+         Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
+         ApertureCalcParams *ap)
    {
 
       IPosition shape(ap->aperture->shape());
       Array<Complex> tmpImg(shape);
       ap->aperture->get(&tmpImg);
-
-      int xSize = round((ap->nx * ap->dx * ap->oversamp) / VLA_L0.antDia);
-      int ySize = round((ap->ny * ap->dy * ap->oversamp) / VLA_L0.antDia);
-
 
       // cout << "ap oversamp " << ap->oversamp << endl;
       // cout << "ap dx " << ap->dx << " ap dy " << ap->dy << endl;
@@ -241,12 +261,12 @@ namespace casa {
       // cout << "Time taken to generate zernike surface " << tim.real() << endl;
 
       // tim.mark();
-#pragma omp parallel for schedule(dynamic)
+//#pragma omp parallel for schedule(dynamic)
       for(int ii=0; ii < shape(3); ii++) {
          for(int ij=0; ij < shape(2); ij++) {
 
             for(int ik=(ap->ny-ySize)/2; ik < (ap->ny + ySize)/2; ik++) {
-#pragma omp simd
+//#pragma omp simd
                for(int il=(ap->nx-xSize)/2; il < (ap->nx + xSize)/2; il++) {
                   int zk = ik - (ap->ny-ySize)/2;
                   int zl = il - (ap->nx-xSize)/2;
@@ -290,7 +310,7 @@ namespace casa {
 
 
    Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
-         Vector< Vector<float> > *yCoords, FILE *fptr, int inStokes)
+         Vector< Vector<float> > *yCoords, const int xSize, const int ySize, FILE *fptr, int inStokes)
    {
       /* Write function to sum individual Zernike surfaces with the
        * appropriate amplitudes */
@@ -307,7 +327,7 @@ namespace casa {
          // expects vectors. Each vector is small so this is cheap
          int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
 
-#pragma omp simd
+//#pragma omp simd
          for(int ii = 0; ii < size; ii++) {
             ampR[ii] = VLA_R0.ampR[ii];
             ampI[ii] = VLA_R0.ampI[ii];
@@ -323,7 +343,7 @@ namespace casa {
          // expects vectors. Each vector is small so this is cheap
          int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
 
-#pragma omp simd
+//#pragma omp simd
          for(int ii = 0; ii < size; ii++) {
             ampR[ii] = VLA_L0.ampR[ii];
             ampI[ii] = VLA_L0.ampI[ii];
@@ -334,7 +354,7 @@ namespace casa {
       }
 
 
-      fillAperture(&ampR, &ampI, &m, &n, xCoords, yCoords, ap);
+      fillAperture(&ampR, &ampI, &m, &n, xCoords, yCoords, xSize, ySize, ap);
 
 
       return 0;
@@ -354,7 +374,7 @@ namespace casa {
       nx = ap->nx;
       ny = ap->ny;
 
-      ap->oversamp *= ap->oversamp;
+      //ap->oversamp *= ap->oversamp;
 
       // Trim the size of zTerm to be the smallest bounding box around the
       // aperture
@@ -375,10 +395,10 @@ namespace casa {
       FILE *fptr;
       fptr = fopen("~/casa/casa/VLA_Lband_ant12_LL_zcoeffs.csv", "r");
 
-      calculateApertureZ(ap, &xCoords, &yCoords, fptr, inStokes);
+      calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, fptr, inStokes);
 
-      ap->dx /= ap->oversamp;
-      ap->dy /= ap->oversamp;
+      //ap->dx /= ap->oversamp;
+      //ap->dy /= ap->oversamp;
 
       return 0;
 
