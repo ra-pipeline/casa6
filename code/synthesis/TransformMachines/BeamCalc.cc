@@ -238,6 +238,20 @@ namespace casa{
 	  //antRespPath_p = fullFileName + "/data/alma/responses";
 	  antRespPath_p = fullFileName + "/alma/responses";
 	}
+	else if(obsName_p=="MeerKAT" && antType_p=="STANDARD"){
+	  os <<  LogIO::NORMAL << "Will use default geometries for MeerKAT STANDARD by spoofing EVLA." << LogIO::POST;
+	  BeamCalc_NumBandCodes_p = EVLABeamCalc_NumBandCodes;
+	  BeamCalcGeometries_p.resize(BeamCalc_NumBandCodes_p);
+	  bandMinFreq_p.resize(BeamCalc_NumBandCodes_p);
+	  bandMaxFreq_p.resize(BeamCalc_NumBandCodes_p);
+	  for(uInt i=0; i<BeamCalc_NumBandCodes_p; i++){
+	    copyBeamCalcGeometry(&BeamCalcGeometries_p[i], &EVLABeamCalcGeometryDefaults[i]);
+	    bandMinFreq_p[i] = EVLABandMinFreqDefaults[i]; 
+	    bandMaxFreq_p[i] = EVLABandMaxFreqDefaults[i]; 
+	  }
+	  //antRespPath_p = fullFileName + "/data/nrao/VLA";
+	  antRespPath_p = fullFileName + "/nrao/VLA";
+	}
 	else{
 	  String mesg="We don't have any antenna ray tracing parameters available for observatory "
 	    +obsName_p+", antenna type "+antType_p;

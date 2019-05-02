@@ -136,16 +136,16 @@ namespace casa {
 
 
 
-      int NZ=refim::SynthesisUtils::getenv("NZ",145);
+      int NZ=refim::SynthesisUtils::getenv("NZ",144);
       // cout << "NZ = " << NZ << endl;
 
-      // int CUTOFF=refim::SynthesisUtils::getenv("CUTOFF",1);
-      // cout << "CUTOFF = " << CUTOFF << endl;
-      // float cutoff;
-      // if (CUTOFF > 10)
-      //    cutoff = CUTOFF/100;
-      // else
-      //    cutoff = CUTOFF/10;
+      //int CUTOFF=refim::SynthesisUtils::getenv("CUTOFF",10);
+      //cout << "CUTOFF = " << CUTOFF << endl;
+      //float cutoff;
+      //if (CUTOFF > 10)
+      //   cutoff = CUTOFF/100;
+      //else
+      //   cutoff = CUTOFF/10.;
 
       double maxR = 0, maxI = 0;
       for (uint tt = 0; tt < NZ; tt++) {
@@ -319,7 +319,11 @@ namespace casa {
       Vector<double> ampI(size);
       Vector<int> m(size);
       Vector<int> n(size);
-
+      
+      fill(ampR.begin(), ampR.end(), 0);
+      fill(ampI.begin(), ampI.end(), 0);
+      fill(m.begin(), m.end(), 0);
+      fill(n.begin(), n.end(), 0);
 
       if (inStokes == Stokes::RR)
       {
@@ -349,6 +353,38 @@ namespace casa {
             ampI[ii] = VLA_L0.ampI[ii];
             m[ii] = VLA_L0.m[ii];
             n[ii] = VLA_L0.n[ii];
+         }
+
+      }
+
+      if (inStokes == Stokes::XX)
+      {
+         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // expects vectors. Each vector is small so this is cheap
+         int size = sizeof(MeerKAT_X0.ampR)/sizeof(MeerKAT_X0.ampR[0]);
+
+//#pragma omp simd
+         for(int ii = 0; ii < size; ii++) {
+            ampR[ii] = MeerKAT_X0.ampR[ii];
+            ampI[ii] = MeerKAT_X0.ampI[ii];
+            m[ii] = MeerKAT_X0.m[ii];
+            n[ii] = MeerKAT_X0.n[ii];
+         }
+
+      }
+
+      else if (inStokes == Stokes::YY)
+      {
+         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // expects vectors. Each vector is small so this is cheap
+         int size = sizeof(MeerKAT_Y0.ampR)/sizeof(MeerKAT_Y0.ampR[0]);
+
+//#pragma omp simd
+         for(int ii = 0; ii < size; ii++) {
+            ampR[ii] = MeerKAT_Y0.ampR[ii];
+            ampI[ii] = MeerKAT_Y0.ampI[ii];
+            m[ii] = MeerKAT_Y0.m[ii];
+            n[ii] = MeerKAT_Y0.n[ii];
          }
 
       }

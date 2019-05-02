@@ -58,6 +58,9 @@ namespace casa{
 
    extern ZernikeCalcCoeffs VLA_L0;
    extern ZernikeCalcCoeffs VLA_R0;
+   extern ZernikeCalcCoeffs MeerKAT_X0;
+   extern ZernikeCalcCoeffs MeerKAT_Y0;
+
    class ZernikeCalc : public BeamCalc
    {
       public:

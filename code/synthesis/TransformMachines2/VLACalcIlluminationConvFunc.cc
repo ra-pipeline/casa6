@@ -267,15 +267,9 @@ namespace casa{
     apertureShape(0) = ap.nx;  apertureShape(1) = ap.ny;
     ap.aperture->resize(apertureShape);
     ap.aperture->set(0.0);
-    //BeamCalc::Instance()->calculateAperture(&ap,inStokes);
-    //cerr << ap.aperture->shape() << " " << inStokes << endl;
 
-    // If full-pol. imaging, compute all 4 pols., else only the one given by inStokes.
-    //BeamCalc::Instance()->calculateAperture(&ap);// The call in the absence of instokes allows the computation of all
-    //BeamCalc::Instance()->calculateAperture(&ap,inStokes);// The call in the absence of instokes allows the computation of all
-                                                            // the four jones parameters at one time.
     ZernikeCalc::Instance()->buildApertureZ(&ap, inStokes);
-}
+  }
   //
   //--------------------------------------------------------------------------
   //
@@ -401,20 +395,21 @@ namespace casa{
     //logIO << "The Stokes coordinate is", poln(0)<< LogIO::POST;
     ap.aperture->setCoordinateInfo(uvCoords);
     //  if (doSquint==true)
-    // {
-    //   String name("aperture.im");
-    //   storeImg(name,*(ap.aperture));
-    // }
+    //{
+    //  String name("aperture.im");
+    //  storeImg(name,*(ap.aperture));
+    //}
     
     //
     // Now FT the re-gridded Fourier plane to get the primary beam.
     //
     ftAperture(*(ap.aperture),muellerTerm); // Do not comment this line out kills mueller production
+    
     //  if (doSquint==true)
-    // {
-    //   String name("ftaperture.im");
-    //   storeImg(name,*(ap.aperture));
-    // }
+    //{
+    //  String name("ftaperture.im");
+    //  storeImg(name,*(ap.aperture));
+    //}
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
@@ -706,10 +701,10 @@ namespace casa{
     //
     // Make SkyJones
     //
-    // {
-       //String name("uvgrid.im");
-       //storeImg(name,uvgrid);
-    // }
+    //{
+    //   String name("uvgrid.im");
+    //   storeImg(name,uvgrid);
+    //}
     LatticeFFT::cfft2d(uvgrid);
 //    {
 //      Int index = uvgrid.coordinates().findCoordinate(Coordinate::STOKES);
@@ -720,10 +715,10 @@ namespace casa{
       //tt << name << "_"<< inStokes;
       //storeImg(String(tt),uvgrid);
 //    }
-    // {
-       //String name("ftuvgrid.im");
-       //storeImg(name,uvgrid);
-    // }
+    //{
+    //   String name("ftuvgrid.im");
+    //   storeImg(name,uvgrid);
+    //}
     
     // Now make SkyMuller
     //
