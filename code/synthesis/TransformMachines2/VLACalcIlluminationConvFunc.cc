@@ -58,8 +58,8 @@ namespace casa{
   {
 
     LogIO logIO(LogOrigin("VLACalcIlluminationConvFunc","ctor"));
-    ap.oversamp = 3;
-    ap.x0=-13.0; ap.y0=-13.0;
+    ap.oversamp = 20;
+    ap.x0=-12.5; ap.y0=-12.5;
     ap.dx=0.5; ap.dy=0.5;
 
     ap.nx=ap.ny=104;
@@ -378,32 +378,37 @@ namespace casa{
 		  ap.aperture->putAt(val*conj(Rval),tndx);
 		}
       }
-//    cout<<"Completed the regrid Aperture step"; 
+
+    //cout<<"Completed the regrid Aperture step"; 
     // Vector<Int> poln(4);
     // poln(0) = Stokes::RR;
     // poln(1) = Stokes::RL;
     // poln(2) = Stokes::LR;
     // poln(3) = Stokes::LL;
+
     Vector<Int> poln(1); poln(0)=inStokes;
     StokesCoordinate polnCoord(poln);
     SpectralCoordinate spectralCoord(MFrequency::TOPO,Freq,1.0,0.0);
-    //    uvCoords.addCoordinate(dirCoord);
+
+    //uvCoords.addCoordinate(dirCoord);
     index = uvCoords.findCoordinate(Coordinate::STOKES);
     uvCoords.replaceCoordinate(polnCoord,index);
     index = uvCoords.findCoordinate(Coordinate::SPECTRAL);
     uvCoords.replaceCoordinate(spectralCoord,index);
+
     //logIO << "The Stokes coordinate is", poln(0)<< LogIO::POST;
     ap.aperture->setCoordinateInfo(uvCoords);
+
     //  if (doSquint==true)
     //{
     //  String name("aperture.im");
     //  storeImg(name,*(ap.aperture));
     //}
+
     
-    //
     // Now FT the re-gridded Fourier plane to get the primary beam.
-    //
-    ftAperture(*(ap.aperture),muellerTerm); // Do not comment this line out kills mueller production
+    // Do not comment this line out kills mueller production
+    ftAperture(*(ap.aperture),muellerTerm);
     
     //  if (doSquint==true)
     //{

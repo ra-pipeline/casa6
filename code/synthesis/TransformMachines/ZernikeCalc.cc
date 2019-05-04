@@ -88,7 +88,6 @@ namespace casa {
 
       }
 
-
       // for (int ii = 0; ii < xSize; ii++) {
       //   for(int jj = 0; jj < ySize; jj++) {
       //      if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > cx) {
@@ -122,7 +121,6 @@ namespace casa {
          Vector< Vector<Complex> > *zTerm)
    {
 
-      // Vector< Vector<double>> phi(xSize, Vector<double> (ySize,0));
       Vector< Vector<double>> phi;
       phi.resize(xSize);
 
@@ -199,7 +197,6 @@ namespace casa {
          cx = xSize/2;
          cy = ySize/2;
 
-//#pragma omp parallel for schedule(dynamic)
          for (int ii = 0; ii < xSize; ii++) {
             for(int jj = 0; jj < ySize; jj++) {
                if (R[ii][jj] == 0)
@@ -217,7 +214,7 @@ namespace casa {
 
                (*zTerm)[ii][jj] += Complex((*ampR)[tt]*tmpzern, (*ampI)[tt]*tmpzern);
 
-               if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > 0.7*cx) { // the 0.7 is an arbitrary scaling fix this
+               if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > 0.68*cx) { // the 0.68 is an scaling fix this
                   (*zTerm)[ii][jj] = Complex(0,0);
                }
             }
@@ -228,9 +225,9 @@ namespace casa {
 
 
    Int ZernikeCalc::fillAperture(Vector<double> *ampR, Vector<double> *ampI,
-         Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
-         Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
-         ApertureCalcParams *ap)
+			Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
+			Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
+			ApertureCalcParams *ap)
    {
 
       IPosition shape(ap->aperture->shape());
@@ -241,7 +238,6 @@ namespace casa {
       // cout << "ap dx " << ap->dx << " ap dy " << ap->dy << endl;
       // cout << "ap nx " << ap->nx << " ap ny " << ap->ny << endl;
 
-      // Timer tim;
       // Vector< Vector<Complex> > zTerm(xSize, Vector<Complex>(ySize,0));
       Vector< Vector <Complex> > zTerm;
       zTerm.resize(xSize);
@@ -256,17 +252,11 @@ namespace casa {
          throw length_error("amp, m, and n vectors should be identical length");
       }
 
-      // tim.mark();
       zernikeTerm(m, n, ampR, ampI, xCoords, yCoords, xSize, ySize, &zTerm);
-      // cout << "Time taken to generate zernike surface " << tim.real() << endl;
 
-      // tim.mark();
-//#pragma omp parallel for schedule(dynamic)
       for(int ii=0; ii < shape(3); ii++) {
          for(int ij=0; ij < shape(2); ij++) {
-
             for(int ik=(ap->ny-ySize)/2; ik < (ap->ny + ySize)/2; ik++) {
-//#pragma omp simd
                for(int il=(ap->nx-xSize)/2; il < (ap->nx + xSize)/2; il++) {
                   int zk = ik - (ap->ny-ySize)/2;
                   int zl = il - (ap->nx-xSize)/2;
@@ -276,8 +266,9 @@ namespace casa {
             }
          }
       }
-
-      // cout << "Time taken to fill aperture " << tim.real() << endl;
+      
+      //ap->dx /= 0.7;
+      //ap->dy /= 0.7;
 
       ap->aperture->put(tmpImg);
 
@@ -294,7 +285,6 @@ namespace casa {
       // i.e., from (-1, 1).
       dx = 2./nx;
       dy = 2./ny;
-
 
       // This effectively replicates numpy.meshgrid
       for(int xx = 0; xx < nx; xx++) {
@@ -327,11 +317,10 @@ namespace casa {
 
       if (inStokes == Stokes::RR)
       {
-         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
          // expects vectors. Each vector is small so this is cheap
          int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
 
-//#pragma omp simd
          for(int ii = 0; ii < size; ii++) {
             ampR[ii] = VLA_R0.ampR[ii];
             ampI[ii] = VLA_R0.ampI[ii];
@@ -343,11 +332,10 @@ namespace casa {
 
       else if (inStokes == Stokes::LL)
       {
-         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
          // expects vectors. Each vector is small so this is cheap
          int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
 
-//#pragma omp simd
          for(int ii = 0; ii < size; ii++) {
             ampR[ii] = VLA_L0.ampR[ii];
             ampI[ii] = VLA_L0.ampI[ii];
@@ -359,11 +347,10 @@ namespace casa {
 
       if (inStokes == Stokes::XX)
       {
-         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
          // expects vectors. Each vector is small so this is cheap
          int size = sizeof(MeerKAT_X0.ampR)/sizeof(MeerKAT_X0.ampR[0]);
 
-//#pragma omp simd
          for(int ii = 0; ii < size; ii++) {
             ampR[ii] = MeerKAT_X0.ampR[ii];
             ampI[ii] = MeerKAT_X0.ampI[ii];
@@ -375,11 +362,10 @@ namespace casa {
 
       else if (inStokes == Stokes::YY)
       {
-         // The VLA_?? struct has arrays, convert to vectors since rest of the code
+         // The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
          // expects vectors. Each vector is small so this is cheap
          int size = sizeof(MeerKAT_Y0.ampR)/sizeof(MeerKAT_Y0.ampR[0]);
 
-//#pragma omp simd
          for(int ii = 0; ii < size; ii++) {
             ampR[ii] = MeerKAT_Y0.ampR[ii];
             ampI[ii] = MeerKAT_Y0.ampI[ii];
@@ -391,7 +377,6 @@ namespace casa {
 
 
       fillAperture(&ampR, &ampI, &m, &n, xCoords, yCoords, xSize, ySize, ap);
-
 
       return 0;
    }
@@ -407,16 +392,15 @@ namespace casa {
    Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap, int inStokes) {
       int nx, ny;
 
-      nx = ap->nx;
-      ny = ap->ny;
-
-      //ap->oversamp *= ap->oversamp;
-
+      float dx = 0.68*ap->dx;
+      float dy = 0.68*ap->dy;
+      
       // Trim the size of zTerm to be the smallest bounding box around the
       // aperture
-      int xSize = round((nx * ap->dx * ap->oversamp) / VLA_L0.antDia);
-      int ySize = round((ny * ap->dy * ap->oversamp) / VLA_L0.antDia);
-
+      // 0.68 is a magic number for scaling based on PB size
+      int xSize = floor(VLA_L0.antDia/dx);
+      int ySize = floor(VLA_L0.antDia/dy);
+    
       Vector< Vector<float> > xCoords;
       Vector< Vector<float> > yCoords;
       xCoords.resize(xSize); yCoords.resize(xSize);
@@ -426,15 +410,12 @@ namespace casa {
          yCoords[i].resize(ySize);
       }
 
-      computePixelValuesZ(xSize, ySize, &xCoords, &yCoords);
-
+      computePixelValuesZ(xSize, ySize, &xCoords, &yCoords);      
+      
       FILE *fptr;
       fptr = fopen("~/casa/casa/VLA_Lband_ant12_LL_zcoeffs.csv", "r");
 
       calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, fptr, inStokes);
-
-      //ap->dx /= ap->oversamp;
-      //ap->dy /= ap->oversamp;
 
       return 0;
 
