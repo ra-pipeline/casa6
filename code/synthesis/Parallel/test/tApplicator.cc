@@ -92,6 +92,12 @@ void TestAlgorithm::task(){
 // the "transports" defined in code/synthesis/Parallel/
 // Not really clear what we want from the Algorithm and Applicator interfaces defined
 // in code/synthesis/Parallel/ (May 2019).
+//
+// To run the test in MPI mode, use mpirun or mpicasa
+// make unit_test_tApplicator
+// mpirun ./tApplicator
+// mpirun -n 32 ./tApplicater
+// etc.
 int main(Int argc, Char *argv[]){
 
    TestAlgorithm testMe(casa::applicator.numProcs() > 1);

@@ -68,11 +68,13 @@ Applicator::~Applicator()
   }
 }
 
-void Applicator::initThreads(Int /*argc*/, Char */*argv*/[]){
+void Applicator::initThreads(Int argc, Char *argv[]){
 
    // A no-op if not using MPI
-#ifdef HasMPI
-
+#ifdef HAVE_MPI
+  if (debug_p) {
+      cerr << "In init threads...\n";
+  }
   // Initialize the MPI transport layer
   try {
      comm = new MPITransport(argc, argv);
@@ -87,6 +89,7 @@ void Applicator::initThreads(Int /*argc*/, Char */*argv*/[]){
      if (isWorker()) {
        loop();
      }
+
   } catch (MPIError x) {
     cerr << x.getMesg() << endl;
     initThreads();
@@ -103,19 +106,27 @@ void Applicator::initThreads(){
   comm = new SerialTransport();
      // Initialize the process status list
   setupProcStatus();
+
+
   return;
 }
 
-void Applicator::init(Int /*argc*/, Char */*argv*/[])
+void Applicator::init(Int argc, Char *argv[])
 {
 // Initialize the process and parallel transport layer
 //
   // Fill the map of known algorithms
   defineAlgorithms();
 
-#ifdef HasMPI
+#ifdef HAVE_MPI
+  if (debug_p) {
+     cerr << "In init threads, HAVE_MPI...\n";
+  }
   initThreads(argc, argv);
 #else
+  if (debug_p) {
+      cerr << "In init threads, not HAVE_MPI...\n";
+  }
 #ifdef PABLO_IO
      PabloIO::init(argc, argv, 0);
 #endif
@@ -161,6 +172,9 @@ void Applicator::loop()
     comm->connectToController();
     comm->setAnyTag();
     comm->get(what);
+    if (debug_p) {
+        cerr << "worker, got what (algID/stop): " << what << endl;
+    }
     switch(what){
     case STOP :
       die = true;
@@ -210,6 +224,20 @@ Bool Applicator::nextAvailProcess(Algorithm &a, Int &rank)
       assigned = false;
     }
   }
+
+
+  if (not isWorker() and numProcs() <= 1){
+      // the first int, algID, is consumed in the loop for the workers when running
+      // in multiprocess mode and there are at least 2 processes. When not multiprocess or a
+      // single process, we need to consume it:
+      // TODO - it could be consumed up here, right after the put()
+      int algID;
+      comm->get(algID);
+      if (debug_p) {
+          cerr << "controller, got algID: " << algID << endl;
+      }
+  }
+
   return assigned;
 }
 

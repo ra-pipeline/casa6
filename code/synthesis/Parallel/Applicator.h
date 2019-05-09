@@ -189,6 +189,8 @@ class Applicator {
   // Utility functions for the current list of processes, and their status
   void setupProcStatus();
   casacore::Int findFreeProc(casacore::Bool &lastOne);
+
+  bool debug_p = false;
 };
 
 

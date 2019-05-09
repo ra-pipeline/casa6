@@ -48,9 +48,6 @@
 #include <synthesis/Parallel/Applicator.h>
 #include <synthesis/MeasurementComponents/ClarkCleanAlgorithm.h>
 
-#ifdef HasMPI
-#include <mpi.h>
-#endif
 #include <errno.h>
 
 #include <casa/namespace.h>
