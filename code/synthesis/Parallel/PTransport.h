@@ -150,11 +150,13 @@ class PTransport {
 
   // Current message tag
   casacore::Int aTag;
+
+  bool debug_p = false;
 };
 
 // Putting in the MPI Transport stuff only makes sense if we have MPI
 
-#ifdef HasMPI
+#ifdef HAVE_MPI
 // <summary>
 // MPI data transport models
 // </summary>
@@ -284,8 +286,7 @@ class MPITransport : public PTransport {
 class SerialTransport : public PTransport {
  public:
   // Default constructor and destructor
-  SerialTransport() : PTransport(), inQue(0), outQue(0), lastInQue(0)
-    {_data.resize(20);}
+  SerialTransport();
   virtual ~SerialTransport(){}
 
   // Default source and message tag values

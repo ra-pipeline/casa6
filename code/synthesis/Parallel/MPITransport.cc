@@ -25,7 +25,7 @@
 //#
 //# $Id$
 
-#ifdef HasMPI
+#ifdef HAVE_MPI
 
 //# Includes
 #include <synthesis/Parallel/PTransport.h>
@@ -50,6 +50,9 @@ MPITransport::MPITransport() : PTransport()
 
 MPITransport::MPITransport(Int argc, Char *argv[]) : PTransport()
 {
+   if (debug_p) {
+       cerr << "constructing MPITransport" << std::endl;
+   }
 // Construct from argc, argv
 //
    if(MPI_Init(&argc, &argv) == MPI_SUCCESS){
@@ -182,12 +185,14 @@ Int MPITransport::put(const Double &d){
 }
 Int MPITransport::put(const Int &i){
    setDestAndTag(sendTo, myOp);
+   // warning: sstat set but not used!
    Int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
 Int MPITransport::put(const Bool &b){
    setDestAndTag(sendTo, myOp);
    Int i(b);
+   // warning: sstat set but not used!
    Int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
    return(0);
 }
@@ -200,6 +205,7 @@ Int MPITransport::put(const Record &r){
    rBuf << r;
    rBuf.putend();
     uInt bytes2send=rBuf.getpos();
+   // warning: sstat set but not used!
    Int sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
    sstat = MPI_Send((void *)buffer.getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp,
                     MPI_COMM_WORLD);
