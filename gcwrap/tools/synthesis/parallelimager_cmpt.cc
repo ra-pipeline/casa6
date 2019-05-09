@@ -58,7 +58,12 @@ parallelimager::clean(
 		               const_cast<int *>(ranks.data()), &task_group.handle);
 		MPI_Comm_group_create(MPI_COMM_WORLD, task_group.handle, 0,
 		                      &task_comm.handle);
-		std::unique_ptr<ParallelImager> imager(
+
+                /*
+                Leaving this out as it produces undefined reference. It must be a an incomplete
+                piece left over from old times.
+
+                std::unique_ptr<ParallelImager> imager(
 			ParallelImagerFactory::make(
 				task_comm.handle,
 				*toRecord(clean_params),
@@ -69,11 +74,14 @@ parallelimager::clean(
 				*toRecord(normalization_params),
 				*toRecord(deconvolution_params),
 				*toRecord(iteration_params)));
+                                */
 		// All MPI group and communicator handles created in this block, as well
 		// as the ParallelImager instance (and consequently its own
 		// communicators...which are not those created here) should be freed on
 		// exit from this block.
-		return fromRecord(imager->clean());
+		// return fromRecord(imager->clean());
+		Record empty;
+		return fromRecord(empty);
 	} else {
 		Record empty;
 		return fromRecord(empty);
