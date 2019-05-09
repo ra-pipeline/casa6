@@ -73,7 +73,7 @@ void Applicator::initThreads(Int argc, Char *argv[]){
    // A no-op if not using MPI
 #ifdef HAVE_MPI
   if (debug_p) {
-      cerr << "In init threads...\n";
+      cerr << "In initThreads. argc: " << argc << ", argv: " << argv << '\n';
   }
   // Initialize the MPI transport layer
   try {
@@ -95,9 +95,11 @@ void Applicator::initThreads(Int argc, Char *argv[]){
     initThreads();
   } 
 
-#endif
+#else
+  (void)argc;
+  (void)argv;
 
-  return;
+#endif
 }
 
    // Serial transport all around.
@@ -106,9 +108,6 @@ void Applicator::initThreads(){
   comm = new SerialTransport();
      // Initialize the process status list
   setupProcStatus();
-
-
-  return;
 }
 
 void Applicator::init(Int argc, Char *argv[])
@@ -130,8 +129,11 @@ void Applicator::init(Int argc, Char *argv[])
 #ifdef PABLO_IO
      PabloIO::init(argc, argv, 0);
 #endif
+  (void)argc;
+  (void)argv;
   initThreads();
 #endif
+
   return;
 }
 
@@ -224,7 +226,6 @@ Bool Applicator::nextAvailProcess(Algorithm &a, Int &rank)
       assigned = false;
     }
   }
-
 
   if (not isWorker() and numProcs() <= 1){
       // the first int, algID, is consumed in the loop for the workers when running
@@ -355,8 +356,8 @@ void Applicator::setupProcStatus()
   procStatus.resize(max(nProcs,1));
   procStatus = FREE;
   // In the parallel case, the controller is never assigned
-  if (!isSerial()) procStatus(comm->controllerRank()) = ASSIGNED;
-  return;
+  if (!isSerial())
+      procStatus(comm->controllerRank()) = ASSIGNED;
 }
 
 Int Applicator::findFreeProc(Bool &lastOne)

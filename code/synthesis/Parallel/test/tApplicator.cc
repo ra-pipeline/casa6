@@ -40,7 +40,16 @@ class TestAlgorithm : public casa::Algorithm {
 
 void TestAlgorithm::get(){
 
-      cout << "In TestAlgorithm::get" << endl;
+      cout << "In TestAlgorithm::get\n";
+
+#ifndef HAVE_MPI
+      if (not m_multiproc) {
+          cout << "not running in multiprocess mode\n";
+          Int algID;
+          casa::applicator.get(algID);
+          cout << "got algorithm ID: " << algID << '\n';
+      }
+#endif
 
       casa::applicator.get(one);
       cout << "got one " << one << endl;

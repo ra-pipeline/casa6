@@ -30,14 +30,14 @@ parallelimager::parallelimager()
 casac::record *
 parallelimager::clean(
 	const std::vector<int> &ranks,
-	const casac::record& clean_params,
-	const casac::record& selection_params,
-	const casac::record& image_params,
-	const casac::record& grid_params,
-	const casac::record& weight_params,
-	const casac::record& normalization_params,
-	const casac::record& deconvolution_params,
-	const casac::record& iteration_params)
+	const casac::record& /*clean_params*/,
+	const casac::record& /*selection_params*/,
+	const casac::record& /*image_params*/,
+	const casac::record& /*grid_params*/,
+	const casac::record& /*weight_params*/,
+	const casac::record& /*normalization_params*/,
+	const casac::record& /*deconvolution_params*/,
+	const casac::record& /*iteration_params*/)
 {
 	// The 'ranks' argument supplies the list of ranks that will be part of the
 	// imager. If the rank of this process in MPI_COMM_WORLD is not in the given
