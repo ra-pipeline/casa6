@@ -9,9 +9,10 @@
 #include <casa/namespace.h>
 extern casa::Applicator casa::applicator;
 
-class TestAlgorithm : public Algorithm {
+class TestAlgorithm : public casa::Algorithm {
    public :
-      TestAlgorithm() : myName(String("Test Algorithm")){}
+    TestAlgorithm(bool multiproc): myName(String("Test Algorithm")),
+                                   m_multiproc(multiproc){}
      ~TestAlgorithm(){};
 
       void get();
@@ -31,13 +32,16 @@ class TestAlgorithm : public Algorithm {
       Vector<Double>   aThree;
       Vector<Complex>  aFour;
       Vector<DComplex> aFive;
+      Record           rec;
       void             task();
       String           myName;
+    Int m_multiproc;
 };
 
 void TestAlgorithm::get(){
 
       cout << "In TestAlgorithm::get" << endl;
+
       casa::applicator.get(one);
       cout << "got one " << one << endl;
       casa::applicator.get(two);
@@ -64,29 +68,42 @@ void TestAlgorithm::get(){
       casa::applicator.get(aFive);
       cout << "got aFive " << endl;
 
-      return;
+      casa::applicator.get(rec);
+      cout << "got record: " << rec << endl;
+
+
+      DComplex val;
+      unsigned int ncx = 100;
+      for(unsigned int idx=0; idx<ncx; idx++) {
+          casa::applicator.get(val);
+      }
+      cout << "got " << ncx << " complex, last val: " << val << endl;
 }
 
 void TestAlgorithm::put(){
       casa::applicator.put(true);
-      return;
 }
 
 void TestAlgorithm::task(){
       cout << "Do work now!" << endl;
-      return;
 }
 
-//  OK the test program
-
+// This serves at the moment as a basic test on the put/get methods of
+// the "transports" defined in code/synthesis/Parallel/
+// Not really clear what we want from the Algorithm and Applicator interfaces defined
+// in code/synthesis/Parallel/ (May 2019).
 int main(Int argc, Char *argv[]){
 
-   TestAlgorithm testMe;
+   TestAlgorithm testMe(casa::applicator.numProcs() > 1);
    casa::applicator.defineAlgorithm(&testMe);
    casa::applicator.init(argc, argv);
+
+   cout << "Number of procs: " << casa::applicator.numProcs() << std::endl;
+
    if(casa::applicator.isController()){
       Int rank(1);
       casa::applicator.nextAvailProcess(testMe, rank);
+      // nextAvailProcess does a put(int)!
 
       Int      one(1);
       Float    two(2.0f);
@@ -110,7 +127,7 @@ int main(Int argc, Char *argv[]){
       casa::applicator.put(five);
       casa::applicator.put(six);
       casa::applicator.put(seven);
-      
+
       Vector<Int>      aOne(3,one);
       Vector<Float>    aTwo(4,two);
       Vector<Double>   aThree(5,three);
@@ -122,6 +139,23 @@ int main(Int argc, Char *argv[]){
       casa::applicator.put(aThree);
       casa::applicator.put(aFour);
       casa::applicator.put(aFive);
+
+      Record rec;
+      rec.define("field_a", "example");
+      rec.define("field_b", 3.45);
+      rec.define("field_c", aFour);
+      Record subrec;
+      subrec.define("fs1", true);
+      subrec.define("fs2", "bla1 bla2");
+      subrec.define("fs3", aOne);
+      rec.defineRecord("field_d", subrec);
+      casa::applicator.put(rec);
+
+      // TODO: excess puts at the moment - do get it!
+      DComplex val(3.4, -5.6);
+      for(int idx=0; idx<100; idx++) {
+          casa::applicator.put(val);
+      }
 
       casa::applicator.apply(testMe);
       Bool status;
