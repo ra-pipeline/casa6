@@ -27,13 +27,14 @@
 
 #ifdef HAVE_MPI
 
-//# Includes
-#include <synthesis/Parallel/PTransport.h>
-#include <synthesis/Parallel/MPIError.h>
-#include <synthesis/Parallel/Algorithm.h>
 #include <casa/Containers/Record.h>
 #include <casa/IO/AipsIO.h>
 #include <casa/IO/MemoryIO.h>
+
+#include <synthesis/Parallel/MPITransport.h>
+#include <synthesis/Parallel/MPIError.h>
+#include <synthesis/Parallel/Algorithm.h>
+
 #include <mpi.h>
 
 using namespace casacore;
@@ -187,6 +188,7 @@ Int MPITransport::put(const Int &i){
    setDestAndTag(sendTo, myOp);
    // warning: sstat set but not used!
    Int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
+   (void) sstat; // warning: unused sstat
    return(0);
 }
 Int MPITransport::put(const Bool &b){
@@ -194,6 +196,7 @@ Int MPITransport::put(const Bool &b){
    Int i(b);
    // warning: sstat set but not used!
    Int sstat = MPI_Send((void *)&i, 1, MPI_INT, sendTo, myOp, MPI_COMM_WORLD);
+   (void) sstat; // warning: unused sstat
    return(0);
 }
 
@@ -209,6 +212,7 @@ Int MPITransport::put(const Record &r){
    Int sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
    sstat = MPI_Send((void *)buffer.getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp,
                     MPI_COMM_WORLD);
+   (void) sstat; // warning: unused sstat
    return(0);
 }
 
@@ -400,7 +404,8 @@ Int MPITransport::get(Int &i){
    Int r_status(1);
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
-   MPI_Recv(&i, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   r_status = MPI_Recv(&i, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   (void) r_status; // warning: unused r_status
    return(status.MPI_SOURCE);
 }
 
@@ -409,7 +414,8 @@ Int MPITransport::get(Bool &b){
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
    Int i;
-   MPI_Recv(&i, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   r_status = MPI_Recv(&i, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   (void) r_status; // warning: unused r_status
    if(i == 0)
       b = false;
    else
@@ -419,6 +425,7 @@ Int MPITransport::get(Bool &b){
 
 Int MPITransport::get(Record &r){
    MPI_Status status;
+   (void) status; // warning: unused status
    setSourceAndTag(getFrom, myOp);
       // Get the size of the record in bytes
    uInt bytesSent;
@@ -428,7 +435,8 @@ Int MPITransport::get(Record &r){
    MPI_Recv(buffer, bytesSent, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
    MemoryIO nBuf(buffer, bytesSent);
    AipsIO rBuf(&nBuf);
-   uInt version=rBuf.getstart("MPIRecord");
+   uInt version = rBuf.getstart("MPIRecord");
+   (void)version; // warning: unused version
    rBuf >> r;
    rBuf.getend();
    return(0);
@@ -436,15 +444,16 @@ Int MPITransport::get(Record &r){
 
 Int MPITransport::get(String &s){
    MPI_Status status;
+   (void) status; // warning: unused status
    setSourceAndTag(getFrom, myOp);
       // Get the length of the string
    uInt i;
    MPI_Recv(&i, 1, MPI_UNSIGNED, getFrom, myOp, MPI_COMM_WORLD, &status);
-      // Send the characters
+   // Send the characters
    Char *theChars = new Char[i+1];
    MPI_Recv(theChars, i, MPI_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
 
-   *(theChars+i) = NULL;
+   *(theChars+i) = 0;
    s = theChars;
    delete theChars;
    return(status.MPI_SOURCE);

@@ -673,8 +673,10 @@ install (FILES
 	Parallel/Algorithm.h
 	Parallel/Applicator.h
 	Parallel/MPIError.h
-	Parallel/PTransport.h
 	Parallel/PabloIO.h
+	Parallel/MPITransport.h
+	Parallel/PTransport.h
+	Parallel/SerialTransport.h
 	DESTINATION include/casacode/synthesis/Parallel
 	)
 install (FILES 
