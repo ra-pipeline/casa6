@@ -85,14 +85,29 @@ Int MPITransport::anySource()
    return MPI_ANY_SOURCE;
 };
 
+// produce a contiguous vector of per-dimension sizes from a shape/Iposition
+const std::vector<uInt> makeContiguousSizes(uInt ndim, const IPosition &ipos) {
+    std::vector<uInt> sizes(ndim);
+    for (uInt idx=0; idx<ndim; ++idx) {
+        sizes[idx] = ipos[idx];
+    }
+    return sizes;
+}
+
 Int MPITransport::put(const Array<Float> &af){
-   Int ndim(af.ndim());
+   uInt ndim(af.ndim());
    setDestAndTag(sendTo, myOp);
    IPosition ipos = af.shape();
       // Send the number of dimensions
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
       // Send the shape vector
-   MPI_Send((void *)ipos.storage(), ndim,  MPI_INT, sendTo, myOp,
+   // Don't feel tempted to send directly (void *)ipos.storage(). That doesn't give you
+   // a contiguous sequence of size integers. You can get for example integers:
+   // dim1, 0, dim2, 0, uninit, ...
+   // etc.
+   // Dangerous: MPI_Send((void *)ipos.storage(), ndim,  MPI_INT, sendTo, myOp,
+   const auto &sizes = makeContiguousSizes(ndim, ipos);
+   MPI_Send((void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
    Bool deleteit;
@@ -102,12 +117,13 @@ Int MPITransport::put(const Array<Float> &af){
 }
 
 Int MPITransport::put(const Array<Double> &af){
-   Int ndim(af.ndim());
-   IPosition ipos = af.shape();
+   uInt ndim(af.ndim());
+   const IPosition ipos = af.shape();
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
       // Send the shape vector
-   MPI_Send((void *)ipos.storage(), ndim,  MPI_INT, sendTo, myOp,
+   const auto &sizes = makeContiguousSizes(ndim, ipos);
+   MPI_Send((const void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
    Bool deleteit;
@@ -117,12 +133,13 @@ Int MPITransport::put(const Array<Double> &af){
 }
 
 Int MPITransport::put(const Array<Int> &af){
-   Int ndim(af.ndim());
+   uInt ndim(af.ndim());
    IPosition ipos = af.shape();
    setDestAndTag(sendTo, myOp);
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
       // Send the shape vector
-   MPI_Send((void *)ipos.storage(), ndim,  MPI_INT, sendTo, myOp,
+   const auto &sizes = makeContiguousSizes(ndim, ipos);
+   MPI_Send((void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
    Bool deleteit;
@@ -132,13 +149,14 @@ Int MPITransport::put(const Array<Int> &af){
 }
 
 Int MPITransport::put(const Array<Complex> &af){
-   Int ndim(af.ndim());
+   uInt ndim(af.ndim());
    setDestAndTag(sendTo, myOp);
    IPosition ipos = af.shape();
       // Send the number of dimensions
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
       // Send the shape vector
-   MPI_Send((void *)ipos.storage(), ndim,  MPI_INT, sendTo, myOp,
+   const auto &sizes = makeContiguousSizes(ndim, ipos);
+   MPI_Send((const void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
    Bool deleteit;
@@ -148,13 +166,14 @@ Int MPITransport::put(const Array<Complex> &af){
 }
 
 Int MPITransport::put(const Array<DComplex> &af){
-   Int ndim(af.ndim());
+   uInt ndim(af.ndim());
    setDestAndTag(sendTo, myOp);
    IPosition ipos = af.shape();
       // Send the number of dimensions
    MPI_Send((void *)&ndim, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
       // Send the shape vector
-   MPI_Send((void *)ipos.storage(), ndim,  MPI_INT, sendTo, myOp,
+   const auto &sizes = makeContiguousSizes(ndim, ipos);
+   MPI_Send((void *)sizes.data(), ndim,  MPI_INT, sendTo, myOp,
             MPI_COMM_WORLD);
       // Send the data
    Bool deleteit;
@@ -231,17 +250,17 @@ Int MPITransport::get(Array<Float> &af){
       // Get the number of dimensions
    setSourceAndTag(getFrom, myOp);
    MPI_Status status;
-   Int ndim;
+   uInt ndim;
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   Int *ashape = new Int[ndim];
-   MPI_Recv(ashape, ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   std::vector<uInt> ashape(ndim);
+   MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
    Int nelements(1);
    {
-   for(int i=0;i<ndim;i++){
+   for(uInt i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
@@ -249,10 +268,10 @@ Int MPITransport::get(Array<Float> &af){
    MPI_Recv(data, nelements, MPI_FLOAT, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(Int i=0;i<ndim;i++)
+   for(uInt i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
-   delete ashape;
+
    return(status.MPI_SOURCE);
 }
 
@@ -260,17 +279,17 @@ Int MPITransport::get(Array<Double> &af){
       // Get the number of dimensions
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
-   Int ndim;
+   uInt ndim;
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   Int *ashape = new Int[ndim];
-   MPI_Recv(ashape, ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   std::vector<uInt> ashape(ndim);
+   MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
    Int nelements(1);
    {
-   for(int i=0;i<ndim;i++){
+   for(uInt i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
@@ -278,10 +297,10 @@ Int MPITransport::get(Array<Double> &af){
    MPI_Recv(data, nelements, MPI_DOUBLE, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(Int i=0;i<ndim;i++)
+   for(uInt i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
-   delete ashape;
+
    return(status.MPI_SOURCE);
 }
 
@@ -289,17 +308,17 @@ Int MPITransport::get(Array<Complex> &af){
       // Get the number of dimensions
    MPI_Status status;
    setSourceAndTag(getFrom, myOp);
-   Int ndim;
+   uInt ndim;
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   Int *ashape = new Int[ndim];
-   MPI_Recv(ashape, ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   std::vector<uInt> ashape(ndim);
+   MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
    Int nelements(1);
    {
-   for(int i=0;i<ndim;i++){
+   for(uInt i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
@@ -307,28 +326,28 @@ Int MPITransport::get(Array<Complex> &af){
    MPI_Recv(data, 2*nelements, MPI_FLOAT, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(Int i=0;i<ndim;i++)
+   for(uInt i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
-   delete ashape;
+
    return(status.MPI_SOURCE);
 }
 
 Int MPITransport::get(Array<DComplex> &af){
       // Get the number of dimensions
    MPI_Status status;
-   Int ndim;
+   uInt ndim;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   Int *ashape = new Int[ndim];
-   MPI_Recv(ashape, ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   std::vector<uInt> ashape(ndim);
+   MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
    Int nelements(1);
    {
-   for(int i=0;i<ndim;i++){
+   for(uInt i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
@@ -336,28 +355,28 @@ Int MPITransport::get(Array<DComplex> &af){
    MPI_Recv(data, 2*nelements, MPI_DOUBLE, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(Int i=0;i<ndim;i++)
+   for(uInt i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
-   delete ashape;
+
    return(status.MPI_SOURCE);
 }
 
 Int MPITransport::get(Array<Int> &af){
       // Get the number of dimensions
    MPI_Status status;
-   Int ndim;
+   uInt ndim;
    setSourceAndTag(getFrom, myOp);
    MPI_Recv(&ndim, 1, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the shape vector
    aTag = myOp = status.MPI_TAG;
    aWorker = getFrom = status.MPI_SOURCE;
-   Int *ashape = new Int[ndim];
-   MPI_Recv(ashape, ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
+   std::vector<uInt> ashape(ndim);
+   MPI_Recv(ashape.data(), ndim, MPI_INT, getFrom, myOp, MPI_COMM_WORLD, &status);
       // Get the data
    Int nelements(1);
    {
-   for(int i=0;i<ndim;i++){
+   for(uInt i=0;i<ndim;i++){
       nelements *= ashape[i];
    }
    }
@@ -365,10 +384,10 @@ Int MPITransport::get(Array<Int> &af){
    MPI_Recv(data, nelements, MPI_INT, getFrom, myOp, MPI_COMM_WORLD,
             &status);
    IPosition ipos(ndim, ndim);
-   for(Int i=0;i<ndim;i++)
+   for(uInt i=0;i<ndim;i++)
       ipos(i) = ashape[i];
    af.takeStorage(ipos, data, TAKE_OVER);
-   delete ashape;
+
    return(status.MPI_SOURCE);
 }
 
