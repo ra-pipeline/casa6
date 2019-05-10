@@ -27,7 +27,7 @@
 
 //# Includes
 
-#include <synthesis/Parallel/PTransport.h>
+#include <synthesis/Parallel/SerialTransport.h>
 #include <casa/Containers/Record.h>
 
 using namespace casacore;
@@ -52,7 +52,10 @@ Int SerialTransport::add2Queue(void *item){
    }
 
    _data[inQue++] = item;
-   outQue = 0;  // eh? only strict put... get supported?
+   // This was here from ancient times. It looks wrong. Applicator/algorithm for example
+   // won't work at all.
+   // outQue = 0;  // eh? only strict put... get sequence supported?
+
    if(inQue >= _data.nelements())
       _data.resize(inQue*2, false, true);
    lastInQue = inQue;
