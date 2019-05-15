@@ -73,7 +73,8 @@ namespace casa{
 
          //Int calculateApertureZ(ApertureCalcParams *ap);
          Int calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
-            Vector< Vector<float> > *yCoords, const int xSize, const int ySize, FILE *fptr, int inStokes);
+            Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes);
+
          Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
 
          Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,
@@ -90,7 +91,10 @@ namespace casa{
                                                 Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords,
                                                 int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
-         Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
+        Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
+	 Int readCoeffsFile(string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m, Vector<int> *n);
+
+	 // getFileName(); // Figure out filename given the antenna name or some other method
 
          static ZernikeCalc* instance_p;
    };
