@@ -468,11 +468,11 @@ namespace casa {
 		}
 
 		if (inStokes == Stokes::XX){
-		  filename="/home/krishna/src/casa/casa-zernike/VLA_Lband_ant12_RR_zcoeffs.csv";
+			filename="ant01_1040MHz_chan_trim_aperture_zernike_power_XX.csv";
 		  fstr.open(filename.c_str());
 		}
 		if (inStokes == Stokes::YY){
-		  filename="/home/krishna/src/casa/casa-zernike/VLA_Lband_ant12_LL_zcoeffs.csv";
+			filename="ant01_1040MHz_chan_trim_aperture_zernike_power_YY.csv";
 		  fstr.open(filename.c_str());
 		}
 
