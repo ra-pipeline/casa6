@@ -124,19 +124,11 @@ namespace casa {
 
 
 
-		int NZ=refim::SynthesisUtils::getenv("NZ",144);
-		// cout << "NZ = " << NZ << endl;
-
-		//int CUTOFF=refim::SynthesisUtils::getenv("CUTOFF",10);
-		//cout << "CUTOFF = " << CUTOFF << endl;
-		//float cutoff;
-		//if (CUTOFF > 10)
-		//   cutoff = CUTOFF/100;
-		//else
-		//   cutoff = CUTOFF/10.;
+		//int NZ=refim::SynthesisUtils::getenv("NZ",144);
+		uint nZern = ampR->size();
 
 		double maxR = 0, maxI = 0;
-		for (uint tt = 0; tt < NZ; tt++) {
+		for (uint tt = 0; tt < nZern; tt++) {
 			if ((*ampR)[tt] > maxR)
 				maxR = (*ampR)[tt];
 
@@ -144,12 +136,12 @@ namespace casa {
 				maxI = (*ampI)[tt];
 		}
 
-		for (uint tt = 0; tt < NZ; tt++) {
+		for (uint tt = 0; tt < nZern; tt++) {
 			(*ampR)[tt] /= maxR;
 			(*ampI)[tt] /= maxI;
 		}
 
-		for(uint tt = 0; tt < NZ; tt++) {
+		for(uint tt = 0; tt < nZern; tt++) {
 			//cout << "ampR " << (*ampR)[tt] << " ampI " << (*ampI)[tt] << endl;
 			// Vector< Vector<double>> R(xSize, Vector<double> (ySize,0));
 			// cout << "M value : "<< (*m)[tt] << " n value : " << (*n)[tt] << " tt "<< tt << endl;
@@ -349,72 +341,72 @@ namespace casa {
 
 		readCoeffsFile(filename, &ampR, &ampI, &m, &n);
 
-		int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
-		
-		fill(ampR.begin(), ampR.end(), 0);
-		fill(ampI.begin(), ampI.end(), 0);
-		fill(m.begin(), m.end(), 0);
-		fill(n.begin(), n.end(), 0);
+		//int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
+		//
+		//fill(ampR.begin(), ampR.end(), 0);
+		//fill(ampI.begin(), ampI.end(), 0);
+		//fill(m.begin(), m.end(), 0);
+		//fill(n.begin(), n.end(), 0);
 
-		if (inStokes == Stokes::RR)
-			{
-				// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-				// expects vectors. Each vector is small so this is cheap
-				int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
+		//if (inStokes == Stokes::RR)
+		//	{
+		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
+		//		// expects vectors. Each vector is small so this is cheap
+		//		int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
 
-				for(int ii = 0; ii < size; ii++) {
-					ampR[ii] = VLA_R0.ampR[ii];
-					ampI[ii] = VLA_R0.ampI[ii];
-					m[ii] = VLA_R0.m[ii];
-					n[ii] = VLA_R0.n[ii];
-				}
+		//		for(int ii = 0; ii < size; ii++) {
+		//			ampR[ii] = VLA_R0.ampR[ii];
+		//			ampI[ii] = VLA_R0.ampI[ii];
+		//			m[ii] = VLA_R0.m[ii];
+		//			n[ii] = VLA_R0.n[ii];
+		//		}
 
-			}
+		//	}
 
-		else if (inStokes == Stokes::LL)
-			{
-				// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-				// expects vectors. Each vector is small so this is cheap
-				int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
+		//else if (inStokes == Stokes::LL)
+		//	{
+		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
+		//		// expects vectors. Each vector is small so this is cheap
+		//		int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
 
-				for(int ii = 0; ii < size; ii++) {
-					ampR[ii] = VLA_L0.ampR[ii];
-					ampI[ii] = VLA_L0.ampI[ii];
-					m[ii] = VLA_L0.m[ii];
-					n[ii] = VLA_L0.n[ii];
-				}
+		//		for(int ii = 0; ii < size; ii++) {
+		//			ampR[ii] = VLA_L0.ampR[ii];
+		//			ampI[ii] = VLA_L0.ampI[ii];
+		//			m[ii] = VLA_L0.m[ii];
+		//			n[ii] = VLA_L0.n[ii];
+		//		}
 
-			}
+		//	}
 
-		if (inStokes == Stokes::XX)
-			{
-				// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-				// expects vectors. Each vector is small so this is cheap
-				int size = sizeof(MeerKAT_X0.ampR)/sizeof(MeerKAT_X0.ampR[0]);
+		//if (inStokes == Stokes::XX)
+		//	{
+		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
+		//		// expects vectors. Each vector is small so this is cheap
+		//		int size = sizeof(MeerKAT_X0.ampR)/sizeof(MeerKAT_X0.ampR[0]);
 
-				for(int ii = 0; ii < size; ii++) {
-					ampR[ii] = MeerKAT_X0.ampR[ii];
-					ampI[ii] = MeerKAT_X0.ampI[ii];
-					m[ii] = MeerKAT_X0.m[ii];
-					n[ii] = MeerKAT_X0.n[ii];
-				}
+		//		for(int ii = 0; ii < size; ii++) {
+		//			ampR[ii] = MeerKAT_X0.ampR[ii];
+		//			ampI[ii] = MeerKAT_X0.ampI[ii];
+		//			m[ii] = MeerKAT_X0.m[ii];
+		//			n[ii] = MeerKAT_X0.n[ii];
+		//		}
 
-			}
+		//	}
 
-		else if (inStokes == Stokes::YY)
-			{
-				// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-				// expects vectors. Each vector is small so this is cheap
-				int size = sizeof(MeerKAT_Y0.ampR)/sizeof(MeerKAT_Y0.ampR[0]);
+		//else if (inStokes == Stokes::YY)
+		//	{
+		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
+		//		// expects vectors. Each vector is small so this is cheap
+		//		int size = sizeof(MeerKAT_Y0.ampR)/sizeof(MeerKAT_Y0.ampR[0]);
 
-				for(int ii = 0; ii < size; ii++) {
-					ampR[ii] = MeerKAT_Y0.ampR[ii];
-					ampI[ii] = MeerKAT_Y0.ampI[ii];
-					m[ii] = MeerKAT_Y0.m[ii];
-					n[ii] = MeerKAT_Y0.n[ii];
-				}
+		//		for(int ii = 0; ii < size; ii++) {
+		//			ampR[ii] = MeerKAT_Y0.ampR[ii];
+		//			ampI[ii] = MeerKAT_Y0.ampI[ii];
+		//			m[ii] = MeerKAT_Y0.m[ii];
+		//			n[ii] = MeerKAT_Y0.n[ii];
+		//		}
 
-			}
+		//	}
 
 
 		fillAperture(&ampR, &ampI, &m, &n, xCoords, yCoords, xSize, ySize, ap);
@@ -468,11 +460,11 @@ namespace casa {
 		}
 
 		if (inStokes == Stokes::XX){
-			filename="ant01_1040MHz_chan_trim_aperture_zernike_power_XX.csv";
+			filename="/home/krishna/src/casa/casa-zernike/MeerKAT_1040MHz_zernike_power_XX.csv";
 		  fstr.open(filename.c_str());
 		}
 		if (inStokes == Stokes::YY){
-			filename="ant01_1040MHz_chan_trim_aperture_zernike_power_YY.csv";
+			filename="/home/krishna/src/casa/casa-zernike/MeerKAT_1040MHz_zernike_power_YY.csv";
 		  fstr.open(filename.c_str());
 		}
 
