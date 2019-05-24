@@ -282,21 +282,25 @@ namespace casa {
 	}
 
 
-	Int ZernikeCalc::readCoeffsFile(string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m, Vector<int> *n)
+	Int ZernikeCalc::readCoeffsFile(string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m, Vector<int> *n,
+											  int inStokes)
 	{
 		ifstream ifs(filename);
 		string inpline;
 		int nterm = 0;
+		int stokes, chan;
 
 		// Assume that any line starting with '#' is part of the "header" of the text file.
 		// Count number of terms in file - at the moment assume all terms are from a single
-		// frequency/SPW. This will be made smarter later if the file is to have multiple freqs/SPWs in
+		// frequency. This will be made smarter later if the file is to have multiple freqs in
 		//it.
 		while(getline(ifs, inpline)) {
 			if (inpline[0] == '#')
 				continue;
 
-			nterm ++;
+			sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*lf, %*lf", &stokes);
+			if (stokes == inStokes)
+				nterm ++;
 		}
 
 		ampR->resize(nterm);
@@ -314,15 +318,19 @@ namespace casa {
 		ifs.seekg(0);
 
 		int idx = 0;
-		int stokes, chan;
 
 		while(getline(ifs, inpline)) {
 			if (inpline[0] == '#')
 				continue;
 
-			sscanf(inpline.c_str(), "%d, %d, %*d, %d, %d, %lf, %lf", &stokes, &chan, &(*m)[idx], &(*n)[idx], &(*ampR)[idx], &(*ampI)[idx]);
-			idx++;
+			// Only read in for the specified Stokes value
+			sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*lf, %*lf", &stokes);
+			if (stokes == inStokes) {
+				sscanf(inpline.c_str(), "%d, %d, %d, %d, %lf, %lf", &stokes, &chan, &(*m)[idx], &(*n)[idx], &(*ampR)[idx], &(*ampI)[idx]);
+				idx++;
+			}
 		}
+
 		return nterm;
 	}
   
@@ -339,7 +347,7 @@ namespace casa {
 		Vector<int> m;
 		Vector<int> n;
 
-		readCoeffsFile(filename, &ampR, &ampI, &m, &n);
+		readCoeffsFile(filename, &ampR, &ampI, &m, &n, inStokes);
 
 		//int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
 		//
@@ -436,37 +444,50 @@ namespace casa {
 	 
 		Vector< Vector<float> > xCoords;
 		Vector< Vector<float> > yCoords;
+
 		xCoords.resize(xSize); yCoords.resize(xSize);
+
 		for(int i=0;i<xSize;i++)
-			{
-				xCoords[i].resize(ySize);
-				yCoords[i].resize(ySize);
-			}
+		{
+			xCoords[i].resize(ySize);
+			yCoords[i].resize(ySize);
+		}
 
 		computePixelValuesZ(xSize, ySize, &xCoords, &yCoords);      
 		
-		string filename;
-		ifstream fstr;
+		string filename, PATH;
 
+		//string PATH=refim::SynthesisUtils::getenv("CASAPATH", NULL);
+		char const *tmp = getenv("CASAPATH");
+
+		if (tmp == NULL) {
+			throw AipsError("$CASAPATH not defined");
+		}
+		else {
+			PATH.assign(tmp);
+		}
+
+		filename.append(PATH);
 		// TODO : Fix file paths
-		if (inStokes == Stokes::LL){
-		  filename="/home/krishna/src/casa/casa-zernike/VLA_Lband_ant12_LL_zcoeffs.csv";
-		  fstr.open(filename.c_str());
+		if (inStokes == Stokes::LL || inStokes == Stokes::RR){
+			filename.append("/VLA_Lband_ant12_zcoeffs.csv");
 		}
 
-		if (inStokes == Stokes::RR){
-		  filename="/home/krishna/src/casa/casa-zernike/VLA_Lband_ant12_RR_zcoeffs.csv";
-		  fstr.open(filename.c_str());
+		//if (inStokes == Stokes::RR){
+		//	//filename="/home/krishna/src/casa/casa-zernike/VLA_Lband_ant12_RR_zcoeffs.csv";
+		//	filename.append("/VLA_Lband_ant12_RR_zcoeffs.csv");
+		//	fstr.open(filename.c_str());
+		//}
+
+		if (inStokes == Stokes::XX || inStokes == Stokes::YY){
+			filename.append("/MeerKAT_1040MHz_zernike_power.csv");
 		}
 
-		if (inStokes == Stokes::XX){
-			filename="/home/krishna/src/casa/casa-zernike/MeerKAT_1040MHz_zernike_power_XX.csv";
-		  fstr.open(filename.c_str());
-		}
-		if (inStokes == Stokes::YY){
-			filename="/home/krishna/src/casa/casa-zernike/MeerKAT_1040MHz_zernike_power_YY.csv";
-		  fstr.open(filename.c_str());
-		}
+		//if (inStokes == Stokes::YY){
+		//	//filename="/home/krishna/src/casa/casa-zernike/MeerKAT_1040MHz_zernike_power_YY.csv";
+		//	filename.append("/MeerKAT_1040MHz_zernike_power_YY.csv");
+		//	fstr.open(filename.c_str());
+		//}
 
 		// Complain if zernike coeff file doesn't exist
 		struct stat buffer;
@@ -481,8 +502,5 @@ namespace casa {
 		calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
 
 		return 0;
-
 	}
-
-
 };
