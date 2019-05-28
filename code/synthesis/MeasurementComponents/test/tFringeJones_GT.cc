@@ -245,35 +245,6 @@ TEST_F(FringeJonesTest, FringeJones_selfSolveOneTest) {
     // Enabled now phase model implemented...
     FJapp.setApplyParCurrSpw(fpar,true,false);  // don't invert
   }
-  FringeJones FJsol(VisCalTestBase::msmc);
-  // FJsol.setPrtlev(7);
-  Record solvePar;
-  solvePar.define("table",String("test.Fringe"));  // not used
-  solvePar.define("solint",String("inf"));
-  solvePar.define("combine",String(""));
-  Array<Int> refant(IPosition(1,3));
-  refant(IPosition(1, 0)) = 12;
-  refant(IPosition(1, 1)) = 0;
-  refant(IPosition(1, 2)) = 1;
-  if (FRINGEJONES_TEST_VERBOSE) {
-      cerr << "Refant " << refant << endl;
-  }
-  solvePar.define("refant",refant);
-  solvePar.define("globalsolve", true);
-  solvePar.define("weightfactor", 2);
-  solvePar.define("maxits", 100);
-  solvePar.define("zerorates", true);
-  Array<Double> delayWindow(IPosition(1, 2));
-  Array<Double> rateWindow(IPosition(1, 2));
-  delayWindow(IPosition(1, 0)) = -100.0;
-  delayWindow(IPosition(1, 1)) = +100.0;
-  rateWindow(IPosition(1, 0)) = -100.0;
-  rateWindow(IPosition(1, 1)) = +100.0;
-  solvePar.define("delaywindow", delayWindow);
-  solvePar.define("ratewindow", rateWindow);
-
-  FJsol.setSolve(solvePar);
-
 
   SDBList sdbs;
   Double reftime;
@@ -310,6 +281,34 @@ TEST_F(FringeJonesTest, FringeJones_selfSolveOneTest) {
   }
 
 
+  Record solvePar;
+  solvePar.define("table",String("test.Fringe"));  // not used
+  solvePar.define("solint",String("inf"));
+  solvePar.define("combine",String(""));
+  Array<Int> refant(IPosition(1,3));
+  refant(IPosition(1, 0)) = 12;
+  refant(IPosition(1, 1)) = 0;
+  refant(IPosition(1, 2)) = 1;
+  if (FRINGEJONES_TEST_VERBOSE) {
+      cerr << "Refant " << refant << endl;
+  }
+  solvePar.define("refant",refant);
+  solvePar.define("globalsolve", true);
+  solvePar.define("weightfactor", 2);
+  solvePar.define("maxits", 100);
+  solvePar.define("zerorates", true);
+  Array<Double> delayWindow(IPosition(1, 2));
+  Array<Double> rateWindow(IPosition(1, 2));
+  delayWindow(IPosition(1, 0)) = -100.0;
+  delayWindow(IPosition(1, 1)) = +100.0;
+  rateWindow(IPosition(1, 0)) = -100.0;
+  rateWindow(IPosition(1, 1)) = +100.0;
+  solvePar.define("delaywindow", delayWindow);
+  solvePar.define("ratewindow", rateWindow);
+
+  FringeJones FJsol(VisCalTestBase::msmc);
+  // FJsol.setPrtlev(7);
+  FJsol.setSolve(solvePar);
   
   // Setup meta & sizes for the solve
   FJsol.setMeta(sdbs.aggregateObsId(),
@@ -342,5 +341,36 @@ TEST_F(FringeJonesTest, FringeJones_selfSolveOneTest) {
   ASSERT_TRUE(allNearAbs(p(5, 1), rate2, 1e-5));
 
   ASSERT_TRUE(FJsol.refant()==0);
+
+  // Simply change weightfactor and try again
+  // We reuse all the bits we don't change
+  solvePar.define("weightfactor", 1);
+  FJsol.setSolve(solvePar);
+  FJsol.selfSolveOne(sdbs);
+
+  // Add comparison tests here
+  p = FJsol.solveRPar().nonDegenerate();
+  delay1 = 2.3;
+  delay2 = -1.7;
+  rate1 = 0.0;
+  rate2 = 0.0;    
+
+  if (FRINGEJONES_TEST_VERBOSE) {
+    cerr << "delay1 results " << p(1,1) << endl;
+    cerr << "delay2 results " << p(4,1) << endl;
+    cerr << "rate1 results " << p(2,1) << endl;
+    cerr << "rate2 results " << p(5,1) << endl;
+    cerr << "Parameters out: " << p << endl;
+  }
+  ASSERT_TRUE(allNearAbs(p(1, 1), delay1, 2e-2));
+  ASSERT_TRUE(allNearAbs(p(4, 1), delay2, 2e-2));
   
+  ASSERT_TRUE(allNearAbs(p(2, 1), rate1, 1e-5));
+  ASSERT_TRUE(allNearAbs(p(5, 1), rate2, 1e-5));
+
+  ASSERT_TRUE(FJsol.refant()==0);
+
 }
+
+
+
