@@ -79,6 +79,7 @@ namespace casa
     casacore::Double pa;			/* Parallactic angle, radians */
     casacore::Double freq;			/* GHz */
     casacore::Int band;
+	 string telescopeName;
   } ApertureCalcParams;
 
   /*

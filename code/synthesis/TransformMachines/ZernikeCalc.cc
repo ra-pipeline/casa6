@@ -467,22 +467,35 @@ namespace casa {
 			PATH.assign(tmp);
 		}
 
+		string telescope_name;
+		char const *name = getenv("TNAME");
+		if (name != NULL){
+			telescope_name.assign(name);
+		}
+
+		ap->telescopeName = telescope_name;
+
 		filename.append(PATH);
-		// TODO : Fix file paths
-		if (inStokes == Stokes::LL || inStokes == Stokes::RR){
+
+		if (ap->telescopeName == "EVLA"){
 			filename.append("/VLA_Lband_ant12_zcoeffs.csv");
 		}
+		else if (ap->telescopeName == "MeerKAT"){
+			filename.append("/MeerKAT_1040MHz_zernike_power.csv");
+		}
+		else {
+			string errmsg;
+			errmsg = "Unknown telescope name " + ap->telescopeName;
+			throw AipsError(errmsg);
+		}
+
+		cout << "FILENAME " << filename << endl;
 
 		//if (inStokes == Stokes::RR){
 		//	//filename="/home/krishna/src/casa/casa-zernike/VLA_Lband_ant12_RR_zcoeffs.csv";
 		//	filename.append("/VLA_Lband_ant12_RR_zcoeffs.csv");
 		//	fstr.open(filename.c_str());
 		//}
-
-		if (inStokes == Stokes::XX || inStokes == Stokes::YY){
-			filename.append("/MeerKAT_1040MHz_zernike_power.csv");
-		}
-
 		//if (inStokes == Stokes::YY){
 		//	//filename="/home/krishna/src/casa/casa-zernike/MeerKAT_1040MHz_zernike_power_YY.csv";
 		//	filename.append("/MeerKAT_1040MHz_zernike_power_YY.csv");
