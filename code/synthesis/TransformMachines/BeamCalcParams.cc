@@ -260,6 +260,5 @@ namespace casa{
 	0.,0.
       }
     };
-
 };
 
