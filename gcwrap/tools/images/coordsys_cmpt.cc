@@ -4350,210 +4350,217 @@ coordsys::checkAbsRel(casac::variant& value, casacore::Bool shouldBeAbs)
   return true;
 }
 
-Record *
-coordsys::coordinateValueToRecord(const ::casac::variant& value, Bool isWorld,
-				  Bool isAbs, Bool first)
-  //
-  // This function looks at the type of value and fills a record
-  // holding 'numeric', 'string', 'quantity', 'measure' with that
-  // value.  The value may itself be a record holding any/all of these
-  // fields (they must all be representations of the same world
-  // coordinate)
-  //
-  // You can choose to return just the first value found (first=T) or
-  // all of them in the case that value is a record
-  //
-  // isWorld says the value has been checked to be a world value, or
-  // user over-ride specifies that it is world and can be converted to
-  // world
-  //
-  // isAbs says the value is expected to be absolute, else relative.
-  //
-  // If value is unset, the reference pixel/value is used.  Otherwise,
-  // missing axes are padded in the C++.
-  //
-{
-	  _setup(__func__);
+Record* coordsys::coordinateValueToRecord(
+    const ::casac::variant& value, Bool isWorld,
+    Bool isAbs, Bool first
+) {
+    // This function looks at the type of value and fills a record
+    // holding 'numeric', 'string', 'quantity', 'measure' with that
+    // value.  The value may itself be a record holding any/all of these
+    // fields (they must all be representations of the same world
+    // coordinate)
+    //
+    // You can choose to return just the first value found (first=T) or
+    // all of them in the case that value is a record
+    //
+    // isWorld says the value has been checked to be a world value, or
+    // user over-ride specifies that it is world and can be converted to
+    // world
+    //
+    // isAbs says the value is expected to be absolute, else relative.
+    //
+    // If value is unset, the reference pixel/value is used.  Otherwise,
+    // missing axes are padded in the C++.
+    _setup(__func__);
+    Record *rec = new Record();
+    if (value.type() == ::casac::variant::BOOLVEC) {
+        // value is unset
+        if (isWorld) {
+            if (isAbs) {
+                Vector<Double> refVal;
+                refVal = _csys->referenceValue();
+                Int c = -1;
+                String format("n");
+                Bool isAbsolute = true;
+                Bool showAsAbsolute = true;
+                *rec = worldVectorToRecord(
+                    refVal, c, format, isAbsolute, showAsAbsolute
+                );
+                rec->define("pw_type", "world");
+                rec->define("ar_type", "absolute");
+            }
+            else {
+                int naxes = _csys->nWorldAxes();
+                Array<Float> arr(IPosition(naxes),0.0);
+                rec->define(RecordFieldId("numeric"), arr);
+            }
+        }
+        else {
+            if (isAbs) {
+                Vector<Double> crpix = _csys->referencePixel();
+                rec->define(RecordFieldId("numeric"), crpix);
+                rec->define("pw_type","pixel");
+                rec->define("ar_type","absolute");
+            }
+            else {
+                int naxes = _csys->nPixelAxes();
+                Array<Float> arr(IPosition(naxes),0.0);
+                rec->define(RecordFieldId("numeric"), arr);
+            }
+        }
+        return rec;
+    }
+    ::casac::variant tmpv(value);
+    if (value.type() == ::casac::variant::DOUBLE) {
+        rec->define(RecordFieldId("numeric"), tmpv.asDouble());
+        return rec;
+    }
+    if (value.type() == ::casac::variant::DOUBLEVEC) {
+        Vector<Double> d = tmpv.asDoubleVec();
+        rec->define(RecordFieldId("numeric"), d);
+        return rec;
+    }
+    if (value.type() == ::casac::variant::INTVEC) {
+        Vector<Double> d = tmpv.asDoubleVec();
+        rec->define(RecordFieldId("numeric"), d);
+        return rec;
+    }
+    if (value.type() == ::casac::variant::STRING) {
+        if (isWorld) {
+            // Don't split e.g. '1 km 20 m' into a vector.
+            String s = tmpv.asString();
+            Int maxn=50;
+            String *sa = new String[maxn];
+            String sep = " ";
+            int n = split(s, sa, maxn, sep);
+            if (n==1) {
+                // quantum string such as '4kHz'
+                rec->define("qstring", s);
+            }
+            else {
+                Vector<String> sarr(n);
+                for (int i=0; i < n; i++) {
+                    sarr[i]=sa[i];
+                }
+                RecordDesc rd;
+                rd.addField("string", TpArrayString, IPosition(1,n));
+                delete rec;
+                rec = new Record(rd);
+                rec->define("string", sarr);
+            }
+            delete [] sa;
+        }
+        else {
+            // Convert to numeric e.g. "1 20" -> [1,20]
+            //tovector(value, 'double');  NEEDS WORK HERE!!!
+            //rec->define(RecordFieldId("numeric"),value);
+        }
+        return rec;
+    }
+    if (value.type() == ::casac::variant::STRINGVEC) {
+        Vector<String> sarr = toVectorString(value.toStringVec());
+        int n = sarr.size();
+        RecordDesc rd;
+        rd.addField("string", TpArrayString, IPosition(1,n));
+        delete rec;
+        rec = new Record(rd);
+        rec->define("string", sarr);
+        return rec;
+    }
+    // variant doesn't support quantity yet
+    //if (value.type() == ::casac::variant::QUANTITY) {
+    //  if (!isWorld) {
+    //    *_log << LogIO::SEVERE
+    //            << "Pixel coordinate must be numeric" << LogIO::POST;
+    //   return rec;
+    //  }
+    //  rec->define(RecordFieldId("quantity"),
+    //    defaultcoordsyssupport.valuetovectorquantum(value, singlevector=T));
+    //  if (is_fail(rec.quantity)) fail;
+    //  return rec;
+    //}
+    if (value.type() == ::casac::variant::RECORD) {
+        // Catch r := cs.toworld (value, 'nqms') style where r is a record
+        // with fields including 'measure'
+        Bool none = true;
+        delete rec;
+        rec = toRecord(tmpv.asRecord());
+        if (rec->isDefined("numeric")) {
+            if (first) return rec;
+            none = false;
+        }
+        if (rec->isDefined("measure")) {
+            if (first) {
+                return rec;
+            }
+            if (!isWorld) {
+                *_log << LogIO::SEVERE << "Pixel coordinate must be numeric "
+                    << "not a measure" << LogIO::POST;
+                delete rec;
+                rec = 0;
+                return rec;
+            }
+            none = false;
+        }
+        if (rec->isDefined("quantity")) {
+            if (first) return rec;
+            if (!isWorld) {
+                *_log << LogIO::SEVERE << "Pixel coordinate must be numeric "
+                    << "not a quantity" << LogIO::POST;
+                delete rec;
+                rec = 0;
+                return rec;
+            }
+            none = false;
+        }
+        if (rec->isDefined("string")) {
+            if (first) {
+                return rec;
+            }
+            if (!isWorld) {
+                //       rec.numeric := dms.tovector(value.string, 'double');
+                // NEEDS WORK HERE
+            }
+            none = false;
+        }
+        // Assumes the record is a measure...
+        if (none) {
+            if (!isWorld) {
+                *_log << LogIO::WARN << "Pixel coordinate must be numeric not "
+                    << "a measure" << LogIO::POST;
+                delete rec;
+                rec = 0;
+                return rec;
+            }
+            RecordDesc rd;
+            rd.addField("measure", TpRecord);
+            delete rec;
+            rec = new Record(rd);
+            std::unique_ptr<Record> tmpRec(toRecord(tmpv.asRecord()));
+            rec->defineRecord("measure", *tmpRec);
+        }
+        return rec;
 
-  Record *rec = new Record();
-
-  if (value.type() == ::casac::variant::BOOLVEC) { // value is unset
-    if (isWorld) {
-      if (isAbs) {
-	Vector<Double> refVal;
-	refVal = _csys->referenceValue();
-	Int c = -1;
-	String format("n");
-	Bool isAbsolute = true;
-	Bool showAsAbsolute = true;
-	*rec = worldVectorToRecord (refVal, c, format, isAbsolute, showAsAbsolute);
-	rec->define("pw_type", "world");
-	rec->define("ar_type", "absolute");
-      } else {
-	int naxes = _csys->nWorldAxes();
-	Array<Float> arr(IPosition(naxes),0.0);
-	rec->define(RecordFieldId("numeric"), arr);
-      }
-    } else {
-      if (isAbs) {
-	Vector<Double> crpix = _csys->referencePixel();
-	rec->define(RecordFieldId("numeric"), crpix);
-	rec->define("pw_type","pixel");
-	rec->define("ar_type","absolute");
-      } else {
-	int naxes = _csys->nPixelAxes();
-	Array<Float> arr(IPosition(naxes),0.0);
-	rec->define(RecordFieldId("numeric"), arr);
-      }
-    }
-    return rec;
-  }
-  ::casac::variant tmpv(value);
-  if (value.type() == ::casac::variant::DOUBLE) {
-    rec->define(RecordFieldId("numeric"), tmpv.asDouble());
-    return rec;
-  }
-  if (value.type() == ::casac::variant::DOUBLEVEC) {
-    Vector<Double> d = tmpv.asDoubleVec();
-    rec->define(RecordFieldId("numeric"), d);
-    return rec;
-  }
-  if (value.type() == ::casac::variant::INTVEC) {
-    Vector<Double> d = tmpv.asDoubleVec();
-    rec->define(RecordFieldId("numeric"), d);
-    return rec;
-  }
-  if (value.type() == ::casac::variant::STRING) {
-    if (isWorld) {
-      // Don't split e.g. '1 km 20 m' into a vector.
-      String s = tmpv.asString();
-      Int maxn=50;
-      String *sa = new String[maxn];
-      String sep = " ";
-      int n = split(s, sa, maxn, sep);
-      if (n==1) {
-	rec->define("qstring", s); // quantum string such as '4kHz'
-      } else {
-	Vector<String> sarr(n);
-	for (int i=0; i < n; i++) sarr[i]=sa[i];
-	RecordDesc rd;
-	rd.addField("string", TpArrayString, IPosition(1,n));
-	delete rec;
-	rec = new Record(rd);
-	rec->define("string", sarr);
-      }
-       delete [] sa;
-    } else {
-      // Convert to numeric e.g. "1 20" -> [1,20]
-      //tovector(value, 'double');  NEEDS WORK HERE!!!
-      //rec->define(RecordFieldId("numeric"),value);
-    }
-    return rec;
-  }
-  if (value.type() == ::casac::variant::STRINGVEC) {
-    Vector<String> sarr = toVectorString(value.toStringVec());
-    int n = sarr.size();
-    RecordDesc rd;
-    rd.addField("string", TpArrayString, IPosition(1,n));
-    delete rec;
-    rec = new Record(rd);
-    rec->define("string", sarr);
-    return rec;
-  }
-  // variant doesn't support quantity yet
-  //if (value.type() == ::casac::variant::QUANTITY) {
-  //  if (!isWorld) {
-  //    *_log << LogIO::SEVERE
-  //            << "Pixel coordinate must be numeric" << LogIO::POST;
-  //   return rec;
-  //  }
-  //  rec->define(RecordFieldId("quantity"),
-  //    defaultcoordsyssupport.valuetovectorquantum(value, singlevector=T));
-  //  if (is_fail(rec.quantity)) fail;
-  //  return rec;
-  //}
-  if (value.type() == ::casac::variant::RECORD) {
-    // Catch r := cs.toworld (value, 'nqms') style where r is a record
-    // with fields including 'measure'
-    Bool none = true;
-    delete rec;
-    rec = toRecord(tmpv.asRecord());
-    if (rec->isDefined("numeric")) {
-      if (first) return rec;
-      none = false;
-    }
-    if (rec->isDefined("measure")) {
-      if (first) return rec;
-      if (!isWorld) {
-	*_log << LogIO::SEVERE
-		<< "Pixel coordinate must be numeric not a measure"
-		<< LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
-      }
-      none = false;
-    }
-    if (rec->isDefined("quantity")) {
-      if (first) return rec;
-      if (!isWorld) {
-	*_log << LogIO::SEVERE
-		<< "Pixel coordinate must be numeric not a quantity"
-		<< LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
-      }
-      none = false;
-    }
-    if (rec->isDefined("string")) {
-      if (first) return rec;
-      if (!isWorld) {
-	//           rec.numeric := dms.tovector(value.string, 'double');
-	// NEEDS WORK HERE
-      }
-      none = false;
-    }
-
-    // Assumes the record is a measure...
-    if (none) {
-      if (!isWorld) {
-	*_log << LogIO::WARN
-		<< "Pixel coordinate must be numeric not a measure"
-		<< LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
-      }
-      RecordDesc rd;
-      rd.addField("measure", TpRecord);
-      delete rec;
-      rec = new Record(rd);
-      std::unique_ptr<Record> tmpRec(toRecord(tmpv.asRecord()));
-      rec->defineRecord("measure", *tmpRec);
-    }
-    return rec;
-
-    /*
-    // Assumes the record is a quantity
-    Record tmpR = *toRecord(tmpv.asRecord());
-    if (none) {
-      if (!isWorld) {
-	*_log << LogIO::SEVERE
+        /*
+        // Assumes the record is a quantity
+        Record tmpR = *toRecord(tmpv.asRecord());
+        if (none) {
+          if (!isWorld) {
+         *_log << LogIO::SEVERE
 		<< "Pixel coordinate must be numeric" << LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
+	    delete rec;
+	    rec = 0;
+	    return rec;
       }
       RecordDesc rd;
       rd.addField("quantum", TpRecord);
       rec = new Record(rd);
       rec->defineRecord("quantum", *toRecord(tmpv.asRecord()));
+        }
+        return rec;
+         */
     }
     return rec;
-    */
-  }
-  return rec;
 }
 
-} // casac namespace
+}
