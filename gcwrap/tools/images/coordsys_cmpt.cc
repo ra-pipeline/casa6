@@ -2701,67 +2701,58 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
   return rstat;
 }
 
-::casac::record *
-coordsys::topixel(const ::casac::variant& value)
-{
-  ::casac::record *rtnrec = 0;
-  std::vector<double> rstat;
-  _setup(__func__);
+::casac::record* coordsys::topixel(const ::casac::variant& value) {
+    ::casac::record *rtnrec = 0;
+    std::vector<double> rstat;
+    _setup(__func__);
+    Bool shouldBeWorld(true);
+    Bool verbose(false);
+    Bool isWorld;
+    ::casac::variant tmpv(value);
+    int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
+    if (rtn == -1) {
+        *_log << LogIO::SEVERE
+            << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
+        return rtnrec;
+    }
+    else {
+        isWorld = (Bool)rtn;
+    }
+    // Check that value is in absolute coordinates
+    Bool shouldBeAbs(true);
+    Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
+    if (!rtn2) {
+        *_log << LogIO::SEVERE
+            << "Should be abs value in coordsys.checkAbsRel" << LogIO::POST;
+        return rtnrec;
+    }
 
-  //
-  Bool shouldBeWorld(true);
-  Bool verbose(false);
-  Bool isWorld;
-  ::casac::variant tmpv(value);
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-	    << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
+    // Convert value to a Record
+    Bool isAbs(true);
+    Bool first(true);
+    Record *rec = coordinateValueToRecord(value, isWorld, isAbs, first);
+    if (!rec) {
+        *_log << LogIO::SEVERE
+            << "Conversion of value to Record failed in coordinateValueToRecord"
+            << LogIO::POST;
+        return rtnrec;
+    }
+    String dummyType;
+    Int c = -1;
+    Vector<Double> world;
+    recordToWorldVector(world, dummyType, c, *rec);
+    trim(world, _csys->referenceValue());
+    Vector<Double> pixel;
+    if (!_csys->toPixel (pixel, world)) {
+        *_log << _csys->errorMessage() << LogIO::EXCEPTION;
+    }
+    delete rec;
+    Record tmpRec;
+    tmpRec.define("numeric",pixel);
+    tmpRec.define("pw_type","pixel");
+    tmpRec.define("ar_type","absolute");
+    rtnrec = fromRecord(tmpRec);
     return rtnrec;
-  } else {
-    isWorld = (Bool)rtn;
-  }
-
-  // Check that value is in absolute coordinates
-  Bool shouldBeAbs(true);
-  Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
-  if (!rtn2) {
-    *_log << LogIO::SEVERE
-	    << "Should be abs value in coordsys.checkAbsRel" << LogIO::POST;
-    return rtnrec;
-  }
-
-  // Convert value to a Record
-  Bool isAbs(true);
-  Bool first(true);
-  Record *rec = coordinateValueToRecord(value, isWorld, isAbs, first);
-  if (!rec) {
-    *_log << LogIO::SEVERE
-	    << "Conversion of value to Record failed in coordinateValueToRecord"
-	    << LogIO::POST;
-    return rtnrec;
-  }
-
-  String dummyType;
-  Int c = -1;
-  Vector<Double> world;
-  recordToWorldVector(world, dummyType, c, *rec);
-  trim(world, _csys->referenceValue());
-  //
-  Vector<Double> pixel;
-  if (!_csys->toPixel (pixel, world)) {
-    *_log << _csys->errorMessage() << LogIO::EXCEPTION;
-  }
-  //
-  delete rec;
-
-  Record tmpRec;
-  tmpRec.define("numeric",pixel);
-  tmpRec.define("pw_type","pixel");
-  tmpRec.define("ar_type","absolute");
-
-  rtnrec = fromRecord(tmpRec);
-  return rtnrec;
 }
 
 std::vector<double>
