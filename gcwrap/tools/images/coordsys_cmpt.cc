@@ -2702,18 +2702,17 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
 }
 
 ::casac::record* coordsys::topixel(const ::casac::variant& value) {
-    ::casac::record *rtnrec = 0;
     std::vector<double> rstat;
     _setup(__func__);
-    Bool shouldBeWorld(true);
-    Bool verbose(false);
+    Bool shouldBeWorld = true;
+    Bool verbose = false;
     Bool isWorld;
     ::casac::variant tmpv(value);
     int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
     if (rtn == -1) {
         *_log << LogIO::SEVERE
             << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
-        return rtnrec;
+        return nullptr;
     }
     else {
         isWorld = (Bool)rtn;
@@ -2724,7 +2723,7 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
     if (!rtn2) {
         *_log << LogIO::SEVERE
             << "Should be abs value in coordsys.checkAbsRel" << LogIO::POST;
-        return rtnrec;
+        return nullptr;
     }
 
     // Convert value to a Record
@@ -2735,7 +2734,7 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
         *_log << LogIO::SEVERE
             << "Conversion of value to Record failed in coordinateValueToRecord"
             << LogIO::POST;
-        return rtnrec;
+        return nullptr;
     }
     String dummyType;
     Int c = -1;
@@ -2751,8 +2750,7 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
     tmpRec.define("numeric",pixel);
     tmpRec.define("pw_type","pixel");
     tmpRec.define("ar_type","absolute");
-    rtnrec = fromRecord(tmpRec);
-    return rtnrec;
+    return fromRecord(tmpRec);
 }
 
 std::vector<double>
