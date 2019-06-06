@@ -61,8 +61,8 @@ coordsys::coordsys() : _log(new LogIO()), _csys(),
 coordsys::~coordsys() {}
 
 void coordsys::_setup(const String& method) {
-	if (! _csys.ptr()) {
-		_csys.set(new CoordinateSystem());
+	if (! _csys) {
+		_csys.reset(new CoordinateSystem());
 		Vector<String> empty(0);
 	    addCoordinate(*_csys, false, false, empty, 0, false);
 
@@ -70,7 +70,6 @@ void coordsys::_setup(const String& method) {
 	    ObsInfo obsInfo;
 	    obsInfo.setTelescope(String("ALMA"));
 	    obsInfo.setObserver(String("Karl Jansky"));
-
 	    // It must be easier than this...  USe 0.0001
 	    // so that roundoff does not tick the 0 to 24
 	    Time time;
@@ -79,11 +78,10 @@ void coordsys::_setup(const String& method) {
 	    MVEpoch time4(time2);
 	    MEpoch date(time4);
 	    obsInfo.setObsDate(date);
-	    //
 	    _csys->setObsInfo(obsInfo);
 	}
-	if (! _log.ptr()) {
-		_log.set(new LogIO());
+	if (! _log) {
+		_log.reset(new LogIO());
 	}
 	*_log << LogOrigin("coordsys", method);
 	if (_imageName.empty()) {
@@ -139,7 +137,7 @@ coordsys::newcoordsys(const bool direction, const bool spectral,
   ::casac::coordsys *newCS = 0;
 
   try {
-    _csys.set(new CoordinateSystem());
+    _csys.reset(new CoordinateSystem());
     _setup(__func__);
     Vector<String> Stokes;
     if (stokes.size()==1) { // just a string
@@ -172,8 +170,10 @@ coordsys::newcoordsys(const bool direction, const bool spectral,
     obsInfo.setObsDate(date);
     //
     _csys->setObsInfo(obsInfo);
-
-    newCS = new ::casac::coordsys(_csys);
+    auto* myClone = dynamic_cast<CoordinateSystem*>(_csys->clone());
+    ThrowIf(! myClone, "Unable to clone coordinate system");
+    std::unique_ptr<CoordinateSystem> upClone(myClone);
+    newCS = new ::casac::coordsys(upClone.get());
   } catch (const AipsError& x) {
     *_log << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
   }
@@ -535,14 +535,12 @@ coordsys::copy()
 }
 
 bool
-coordsys::done()
-{
-	*_log << LogOrigin("coordsys", __func__);
-	_csys.set(0);
-	_log.set(0);
+coordsys::done() {
+    *_log << LogOrigin("coordsys", __FUNCTION__);
+	_csys.reset(nullptr);
+	_log.reset(nullptr);
 	_imageName = "";
 	return true;
-
 }
 
 ::casac::record *
@@ -720,31 +718,27 @@ coordsys::frequencytovelocity(const std::vector<double>& value,
   return rstat;
 }
 
-bool
-coordsys::fromrecord(const ::casac::record& csys_record)
-{
-  try {
-	  _setup(__func__);
-    //    for(::casac::rec_map::const_iterator rec_it = csys_record.begin();
-    //	rec_it != csys_record.end(); rec_it++){
-    //      std::cerr << (*rec_it).first <<  " " << std::endl;
-    //    }
-    std::unique_ptr<Record> csysRecord(toRecord(csys_record));
-    CoordinateSystem* pCS = CoordinateSystem::restore(*csysRecord, "");
-    ThrowIf(
-    	! pCS,
-    	"Failed to create a CoordinateSystem from this record"
-    );
-    _csys.set(pCS);
-    if (csysRecord->isDefined("parentName")) {
-      _imageName = csysRecord->asString("parentName");
+bool coordsys::fromrecord(const ::casac::record& csys_record) {
+    try {
+        _setup(__func__);
+        //    for(::casac::rec_map::const_iterator rec_it = csys_record.begin();
+        //	rec_it != csys_record.end(); rec_it++){
+        //      std::cerr << (*rec_it).first <<  " " << std::endl;
+        //    }
+        std::unique_ptr<Record> csysRecord(toRecord(csys_record));
+        CoordinateSystem* pCS = CoordinateSystem::restore(*csysRecord, "");
+        ThrowIf(! pCS, "Failed to create a CoordinateSystem from this record");
+        _csys.reset(pCS);
+        if (csysRecord->isDefined("parentName")) {
+            _imageName = csysRecord->asString("parentName");
+        }
+        return true;
     }
-    return true;
-  } catch (const AipsError& x) {
-    *_log << LogIO::SEVERE << "exceptions reported: " << x.getMesg()
-	    << LogIO::POST;
-    RETHROW(x);
-  }
+    catch (const AipsError& x) {
+        *_log << LogIO::SEVERE << "exceptions reported: " << x.getMesg()
+	        << LogIO::POST;
+        RETHROW(x);
+    }
 }
 
 ::casac::record*
@@ -2701,13 +2695,13 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
   return rstat;
 }
 
-::casac::record* coordsys::topixel(const ::casac::variant& value) {
+casac::record* coordsys::topixel(const casac::variant& value) {
     std::vector<double> rstat;
-    _setup(__func__);
+    _setup(__FUNCTION__);
     Bool shouldBeWorld = true;
     Bool verbose = false;
     Bool isWorld;
-    ::casac::variant tmpv(value);
+    casac::variant tmpv(value);
     int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
     if (rtn == -1) {
         *_log << LogIO::SEVERE
@@ -2720,7 +2714,7 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
     // Check that value is in absolute coordinates
     Bool shouldBeAbs(true);
     Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
-    if (!rtn2) {
+    if (! rtn2) {
         *_log << LogIO::SEVERE
             << "Should be abs value in coordsys.checkAbsRel" << LogIO::POST;
         return nullptr;
@@ -4351,8 +4345,7 @@ coordsys::checkAbsRel(casac::variant& value, casacore::Bool shouldBeAbs)
 }
 
 Record* coordsys::coordinateValueToRecord(
-    const ::casac::variant& value, Bool isWorld,
-    Bool isAbs, Bool first
+    const ::casac::variant& value, Bool isWorld, Bool isAbs, Bool first
 ) {
     // This function looks at the type of value and fills a record
     // holding 'numeric', 'string', 'quantity', 'measure' with that
