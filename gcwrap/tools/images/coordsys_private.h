@@ -94,8 +94,9 @@ casacore::Record * coordinateValueToRecord(const casac::variant& value,
 				       casacore::Bool isWorld, casacore::Bool isAbs,
 				       casacore::Bool first);
 
-int isValueWorld(casac::variant& value, int shouldBeWorld,
-		 casacore::Bool verbose=true);
+bool _isValueWorld(
+    casac::variant& value, int shouldBeWorld, casacore::Bool verbose=true
+);
 
 std::vector<double> toPixel(const ::casac::variant& value);
 
