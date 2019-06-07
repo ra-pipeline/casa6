@@ -308,7 +308,7 @@ Previous calibrations should be applied on the fly.
                 delaywindow -- Constrain FFT delay search to a window
       ratewindow -- Constrain FFT rate search to a window
       weightfactor -- Choose exponent to apply to weights in
-      least-squares routine. 0 => off, 1 => weight ^ -1, 2 => weight ^ -2
+      least-squares routine. 0 => off, 1 => weight ^ 0.5, 2 => weight 
       
       --- Other calibrations to apply on the fly before determining
       fringe fit solution
