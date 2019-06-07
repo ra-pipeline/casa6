@@ -1221,6 +1221,7 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
     //Vector<Double> freqs = sdbs.freqs();
 
     const Double reffreq0=sdbs(0).freqs()(0);  // First freq in first SDB
+    Double weightExponent = bundle->get_weightExponent();
 
     size_t nobs = 0;
     Double sumwt = 0;
@@ -1284,8 +1285,8 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 Complex vis = v(dcorr, ichan, irow);
                 // Fixme: this isn't a square root.
                 Double w0 = weights(dcorr, ichan, irow);
-                sumwt += w0;
-                Double w = w0;
+                Double w = pow(w0, weightExponent);
+                sumwt += w;
                 nobs++;
                 if (fabs(w) < FLT_EPSILON) continue;
                 
