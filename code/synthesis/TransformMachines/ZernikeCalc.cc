@@ -142,9 +142,6 @@ namespace casa {
 		}
 
 		for(uint tt = 0; tt < nZern; tt++) {
-			//cout << "ampR " << (*ampR)[tt] << " ampI " << (*ampI)[tt] << endl;
-			// Vector< Vector<double>> R(xSize, Vector<double> (ySize,0));
-			// cout << "M value : "<< (*m)[tt] << " n value : " << (*n)[tt] << " tt "<< tt << endl;
 
 			Vector<Vector<double>> R;
 			R.resize(xSize);
@@ -196,7 +193,7 @@ namespace casa {
 
 					(*zTerm)[ii][jj] += Complex((*ampR)[tt]*tmpzern, (*ampI)[tt]*tmpzern);
 
-					if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) > 0.68*cx) { // the 0.68 is an scaling fix this
+					if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) >= 0.60*cx) { // the 0.60 is an scaling fix this
 						(*zTerm)[ii][jj] = Complex(0,0);
 					}
 				}
@@ -293,7 +290,7 @@ namespace casa {
 			if (inpline[0] == '#')
 				continue;
 
-			sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*lf, %*lf", &stokes);
+			sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*f, %*f", &stokes);
 			if (stokes == inStokes)
 				nterm ++;
 		}
@@ -426,13 +423,6 @@ namespace casa {
 	 */
 
 	Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap, int inStokes) {
-		cout << "ap->x0, ap->y0 " << ap->x0 << " " << ap->y0 << endl;
-		cout << "ap->dx, ap->dy " << ap->dx << " " << ap->dy << endl;
-		cout << "ap->nx, ap->ny " << ap->nx << " " << ap->ny << endl;
-		cout << "ap->freq " << ap->freq << endl;
-		cout << "ap->band " << ap->band << endl;
-
-		cout << "VLA Ant Dia " << VLA_L0.antDia << endl;
 
 		string telescope_name;
 		char const *name = getenv("TNAME");
@@ -442,15 +432,13 @@ namespace casa {
 
 		ap->telescopeName = telescope_name;
 
-		// 0.68 is a magic number for scaling based on PB size
-		ap->dx *= 0.68;
-		ap->dy *= 0.68;
+		// 0.60 is a magic number for scaling based on PB size
+		ap->dx *= 0.60;
+		ap->dy *= 0.60;
 
 		float dx = ap->dx;
 		float dy = ap->dy;
 		
-		cout << "New dx, dy " << dx << " " << dy << endl;
-
 		int xSize, ySize;
 
 		string filename, PATH;
@@ -467,22 +455,17 @@ namespace casa {
 
 		filename.append(PATH);
 
-		float dia;
 		// Trim the size of zTerm to be the smallest bounding box around the
 		// aperture
 		if ((ap->telescopeName == "EVLA") || (ap->telescopeName == "VLA")){
 			filename.append("/VLA_Lband_ant12_zcoeffs.csv");
 			xSize = floor(VLA_L0.antDia/dx);
 			ySize = floor(VLA_L0.antDia/dy);
-
-			dia = VLA_L0.antDia;
 		}
 		else if (ap->telescopeName == "MeerKAT"){
 			filename.append("/MeerKAT_1040MHz_zernike_power.csv");
 			xSize = floor(MeerKAT_X0.antDia/dx);
 			ySize = floor(MeerKAT_X0.antDia/dy);
-
-			dia = MeerKAT_X0.antDia;
 		}
 		else {
 			string errmsg;
@@ -490,9 +473,6 @@ namespace casa {
 			throw AipsError(errmsg);
 		}
 
-		cout << "xSize " << xSize << " ySize " << ySize << endl;
-		cout << "Diameter " << dia << " m" << endl;
-	 
 		Vector< Vector<float> > xCoords;
 		Vector< Vector<float> > yCoords;
 
