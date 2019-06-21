@@ -71,9 +71,7 @@ namespace casa {
 
 		for (int ii = 0; ii < xSize; ii++) {
 			for(int jj = 0; jj < ySize; jj++) {
-
 				rho[ii][jj] = sqrt(pow((*xCoords)[ii][jj],2) + pow((*yCoords)[ii][jj], 2));
-
 			}
 		}
 
@@ -121,8 +119,6 @@ namespace casa {
 				(*zTerm)[ii][jj] = 0;
 			}
 		}
-
-
 
 		//int NZ=refim::SynthesisUtils::getenv("NZ",144);
 		uint nZern = ampR->size();
@@ -250,7 +246,6 @@ namespace casa {
 	}
 
 
-
 	Int ZernikeCalc::computePixelValuesZ(int nx, int ny,
 													 Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords)
 	{
@@ -274,24 +269,46 @@ namespace casa {
 	}
 
 
-	Int ZernikeCalc::readCoeffsFile(string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m, Vector<int> *n,
-											  int inStokes)
+	Int ZernikeCalc::readCoeffsFile(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int>
+											  *m, Vector<int> *n, int inStokes)
 	{
 		ifstream ifs(filename);
 		string inpline;
 		int nterm = 0;
-		int stokes, chan;
+		int stokes;
+		float minval, closestFreq, inpFreq;
+
+		// Rewind file
+		ifs.clear();
+		ifs.seekg(0);
 
 		// Assume that any line starting with '#' is part of the "header" of the text file.
-		// Count number of terms in file - at the moment assume all terms are from a single
-		// frequency. This will be made smarter later if the file is to have multiple freqs in
-		//it.
+		// Count number of terms in file which are closest to the input frequency
+
+		// Find the coeffs with the closest frequency to the input freq
+		minval = 1e9; // Some large number
 		while(getline(ifs, inpline)) {
 			if (inpline[0] == '#')
 				continue;
 
-			sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*f, %*f", &stokes);
-			if (stokes == inStokes)
+			sscanf(inpline.c_str(), "%*d, %f, %*d, %*d, %*f, %*f", &inpFreq);
+			if(abs(inpFreq - 1E3*ap->freq) < minval) {
+				minval = abs(inpFreq - 1E3*ap->freq);
+				closestFreq = inpFreq;
+			}
+		}
+
+		// Rewind file
+		ifs.clear();
+		ifs.seekg(0);
+
+		while(getline(ifs, inpline)) {
+			if (inpline[0] == '#')
+				continue;
+
+			//sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*f, %*f", &stokes);
+			sscanf(inpline.c_str(), "%d, %f, %*d, %*d, %*f, %*f", &stokes, &inpFreq);
+			if ((stokes == inStokes) and (inpFreq == closestFreq))
 				nterm ++;
 		}
 
@@ -316,9 +333,9 @@ namespace casa {
 				continue;
 
 			// Only read in for the specified Stokes value
-			sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*lf, %*lf", &stokes);
-			if (stokes == inStokes) {
-				sscanf(inpline.c_str(), "%d, %d, %d, %d, %lf, %lf", &stokes, &chan, &(*m)[idx], &(*n)[idx], &(*ampR)[idx], &(*ampI)[idx]);
+			sscanf(inpline.c_str(), "%d, %f, %*d, %*d, %*f, %*f", &stokes, &inpFreq);
+			if ((stokes == inStokes) and (inpFreq == closestFreq)) {
+				sscanf(inpline.c_str(), "%*d, %*f, %d, %d, %lf, %lf", &(*m)[idx], &(*n)[idx], &(*ampR)[idx], &(*ampI)[idx]);
 				idx++;
 			}
 		}
@@ -339,76 +356,7 @@ namespace casa {
 		Vector<int> m;
 		Vector<int> n;
 
-		readCoeffsFile(filename, &ampR, &ampI, &m, &n, inStokes);
-
-		//int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
-		//
-		//fill(ampR.begin(), ampR.end(), 0);
-		//fill(ampI.begin(), ampI.end(), 0);
-		//fill(m.begin(), m.end(), 0);
-		//fill(n.begin(), n.end(), 0);
-
-		//if (inStokes == Stokes::RR)
-		//	{
-		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-		//		// expects vectors. Each vector is small so this is cheap
-		//		int size = sizeof(VLA_R0.ampR)/sizeof(VLA_R0.ampR[0]);
-
-		//		for(int ii = 0; ii < size; ii++) {
-		//			ampR[ii] = VLA_R0.ampR[ii];
-		//			ampI[ii] = VLA_R0.ampI[ii];
-		//			m[ii] = VLA_R0.m[ii];
-		//			n[ii] = VLA_R0.n[ii];
-		//		}
-
-		//	}
-
-		//else if (inStokes == Stokes::LL)
-		//	{
-		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-		//		// expects vectors. Each vector is small so this is cheap
-		//		int size = sizeof(VLA_L0.ampR)/sizeof(VLA_L0.ampR[0]);
-
-		//		for(int ii = 0; ii < size; ii++) {
-		//			ampR[ii] = VLA_L0.ampR[ii];
-		//			ampI[ii] = VLA_L0.ampI[ii];
-		//			m[ii] = VLA_L0.m[ii];
-		//			n[ii] = VLA_L0.n[ii];
-		//		}
-
-		//	}
-
-		//if (inStokes == Stokes::XX)
-		//	{
-		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-		//		// expects vectors. Each vector is small so this is cheap
-		//		int size = sizeof(MeerKAT_X0.ampR)/sizeof(MeerKAT_X0.ampR[0]);
-
-		//		for(int ii = 0; ii < size; ii++) {
-		//			ampR[ii] = MeerKAT_X0.ampR[ii];
-		//			ampI[ii] = MeerKAT_X0.ampI[ii];
-		//			m[ii] = MeerKAT_X0.m[ii];
-		//			n[ii] = MeerKAT_X0.n[ii];
-		//		}
-
-		//	}
-
-		//else if (inStokes == Stokes::YY)
-		//	{
-		//		// The ZernikeCalcParams struct has arrays, convert to vectors since rest of the code
-		//		// expects vectors. Each vector is small so this is cheap
-		//		int size = sizeof(MeerKAT_Y0.ampR)/sizeof(MeerKAT_Y0.ampR[0]);
-
-		//		for(int ii = 0; ii < size; ii++) {
-		//			ampR[ii] = MeerKAT_Y0.ampR[ii];
-		//			ampI[ii] = MeerKAT_Y0.ampI[ii];
-		//			m[ii] = MeerKAT_Y0.m[ii];
-		//			n[ii] = MeerKAT_Y0.n[ii];
-		//		}
-
-		//	}
-
-
+		readCoeffsFile(ap, filename, &ampR, &ampI, &m, &n, inStokes);
 		fillAperture(&ampR, &ampI, &m, &n, xCoords, yCoords, xSize, ySize, ap);
 
 		return 0;
@@ -458,7 +406,8 @@ namespace casa {
 		// Trim the size of zTerm to be the smallest bounding box around the
 		// aperture
 		if ((ap->telescopeName == "EVLA") || (ap->telescopeName == "VLA")){
-			filename.append("/VLA_Lband_ant12_zcoeffs.csv");
+			//filename.append("/VLA_Lband_ant12_zcoeffs.csv");
+			filename.append("/EVLA_LBand_ant11_broadband_zcoeffs_averaged.csv");
 			xSize = floor(VLA_L0.antDia/dx);
 			ySize = floor(VLA_L0.antDia/dy);
 		}

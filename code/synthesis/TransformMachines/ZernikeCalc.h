@@ -92,7 +92,7 @@ namespace casa{
                                                 int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
         Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
-		  Int readCoeffsFile(string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m, Vector<int> *n,
+		Int readCoeffsFile(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m, Vector<int> *n,
 									int inStokes);
 
 	 // getFileName(); // Figure out filename given the antenna name or some other method
