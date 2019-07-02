@@ -189,13 +189,69 @@ namespace casa {
 
 					(*zTerm)[ii][jj] += Complex((*ampR)[tt]*tmpzern, (*ampI)[tt]*tmpzern);
 
-					if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) >= 0.60*cx) { // the 0.60 is an scaling fix this
-						(*zTerm)[ii][jj] = Complex(0,0);
-					}
+					//if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) >= 0.60*cx) { // the 0.60 is an scaling fix this
+					//	(*zTerm)[ii][jj] = Complex(0,0);
+					//}
 				}
 			}
 		}
+
 		return 0;
+	}
+
+	Int ZernikeCalc::nullAperture(const int xSize, const int ySize, Vector<Vector<Complex>> *zTerm)
+	{
+		// Calculate first radius where value drops below 6% of peak and null after that
+
+		int cx = xSize/2;
+		int cy = ySize/2;
+
+		// Find the minimum in the function - the function blows up after the minimum and then returns to zero
+		// So hunting for the non-zero min will give us the cutoff radius
+		float minValX = 1E8;
+		int minRadX = 0;
+		for (int ii = 0; ii < cx; ii++) {
+			if ((minValX > abs((*zTerm)[cx+ii][cy])) and (abs((*zTerm)[cx+ii][cy]) > 0)){
+				 minValX = abs((*zTerm)[cx+ii][cy]);
+				 minRadX = ii;
+			}
+
+			if ((minValX > abs((*zTerm)[cx-ii][cy])) and (abs((*zTerm)[cx-ii][cy]) > 0)){
+				 minValX = abs((*zTerm)[cx-ii][cy]);
+				 minRadX = ii;
+			}
+		}
+
+		float minValY = 1E8;
+		int minRadY = 0;
+		for (int ii = 0; ii < cy; ii++) {
+			if ((minValY > abs((*zTerm)[cx][cy+ii])) and (abs((*zTerm)[cx][cy+ii]) > 0)){
+				 minValY = abs((*zTerm)[cx][cy+ii]);
+				 minRadY = ii;
+			}
+
+			if ((minValY > abs((*zTerm)[cx][cy-ii])) and (abs((*zTerm)[cx][cy-ii]) > 0)) {
+				 minValY = abs((*zTerm)[cx][cy-ii]);
+				 minRadY = ii;
+			}
+		}
+
+		int minRad = min(minRadX, minRadY);
+
+		cout << "xSize " << xSize << endl;
+		cout << "ySize " << ySize << endl;
+		cout << "minRadX " << minRadX << endl;
+		cout << "minRadY " << minRadY << endl;
+		cout << "minRad " << minRad << endl;
+
+		for(int ii = 0; ii < xSize; ii++){
+			for(int jj = 0; jj < ySize; jj++) {
+				if (sqrt((pow((ii-cx),2)+pow((jj-cy),2))) > minRad)
+					(*zTerm)[ii][jj] = 0;
+			}
+		}
+
+		return minRad;
 	}
 
 
@@ -223,6 +279,10 @@ namespace casa {
 		}
 
 		zernikeTerm(m, n, ampR, ampI, xCoords, yCoords, xSize, ySize, &zTerm);
+
+		// Null aperture and get normalized, fractional radius of nulling
+		// to scale ap->dx and ap->dy
+		nullAperture(xSize, ySize, &zTerm);
 
 		for(int ii=0; ii < shape(3); ii++) {
 			for(int ij=0; ij < shape(2); ij++) {
@@ -334,6 +394,7 @@ namespace casa {
 
 			// Only read in for the specified Stokes value
 			sscanf(inpline.c_str(), "%d, %f, %*d, %*d, %*f, %*f", &stokes, &inpFreq);
+			
 			if ((stokes == inStokes) and (inpFreq == closestFreq)) {
 				sscanf(inpline.c_str(), "%*d, %*f, %d, %d, %lf, %lf", &(*m)[idx], &(*n)[idx], &(*ampR)[idx], &(*ampI)[idx]);
 				idx++;
@@ -342,7 +403,6 @@ namespace casa {
 
 		return nterm;
 	}
-  
 
 	Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
 													Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes)
@@ -380,9 +440,6 @@ namespace casa {
 
 		ap->telescopeName = telescope_name;
 
-		// 0.60 is a magic number for scaling based on PB size
-		ap->dx *= 0.60;
-		ap->dy *= 0.60;
 
 		float dx = ap->dx;
 		float dy = ap->dy;
@@ -447,6 +504,10 @@ namespace casa {
 		}
 
 		calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
+
+		// 0.60 is a magic number for scaling based on PB size
+		//ap->dx *= 0.60;
+		//ap->dy *= 0.60;
 
 		return 0;
 	}

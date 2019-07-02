@@ -38,67 +38,66 @@ using namespace std;
 using namespace casacore;
 namespace casa{
 
-   // XXX TODO: Convert n, m, ampR, ampI to vectors to be dynamically sized
-   // given user initialization list
+	// XXX TODO: Convert n, m, ampR, ampI to vectors to be dynamically sized
+	// given user initialization list
 
-   typedef struct {
-     int pol; // polarization enurated type is a temporary fix
-      int spw; // 0...N
-      int antType; // Index to distinguish antenna types for hetero array
+	typedef struct {
+		int pol; // polarization enurated type is a temporary fix
+		int spw; // 0...N
+		int antType; // Index to distinguish antenna types for hetero array
 
-      float freq; // In Hz
-      float antDia; // In metres
+		float freq; // In Hz
+		float antDia; // In metres
 
-      int n[145];
-      int m[145];
+		int n[145];
+		int m[145];
 
-      double ampR[145];
-      double ampI[145];
-   } ZernikeCalcCoeffs;
+		double ampR[145];
+		double ampI[145];
+	} ZernikeCalcCoeffs;
 
-   extern ZernikeCalcCoeffs VLA_L0;
-   extern ZernikeCalcCoeffs VLA_R0;
-   extern ZernikeCalcCoeffs MeerKAT_X0;
-   extern ZernikeCalcCoeffs MeerKAT_Y0;
+	extern ZernikeCalcCoeffs VLA_L0;
+	extern ZernikeCalcCoeffs VLA_R0;
+	extern ZernikeCalcCoeffs MeerKAT_X0;
+	extern ZernikeCalcCoeffs MeerKAT_Y0;
 
-   class ZernikeCalc : public BeamCalc
-   {
-      public:
+	class ZernikeCalc : public BeamCalc
+	{
+	public:
 
-         // This is a SINGLETON class
-         static ZernikeCalc* Instance();
+		// This is a SINGLETON class
+		static ZernikeCalc* Instance();
 
-         ~ZernikeCalc() {}
-         ZernikeCalc() {}
+		~ZernikeCalc() {}
+		ZernikeCalc() {}
 
-         //Int calculateApertureZ(ApertureCalcParams *ap);
-         Int calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
-            Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes);
+		//Int calculateApertureZ(ApertureCalcParams *ap);
+		Int calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
+									  Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes);
 
-         Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
+		Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
 
-         Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,
-                              Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
-                              Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
-                              ApertureCalcParams *ap);
+		Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,
+							  Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
+							  Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
+							  ApertureCalcParams *ap);
 
-      private:
-         Int rcoeff(int m, int n, Vector< Vector<float> > *xCoords,
-                           Vector< Vector<float> > *yCoords, int xSize, int ySize, Vector< Vector<double> > *R);
+	private:
+		Int rcoeff(int m, int n, Vector< Vector<float> > *xCoords,
+					  Vector< Vector<float> > *yCoords, int xSize, int ySize, Vector< Vector<double> > *R);
 
 
-         Int zernikeTerm(Vector<int> *m, Vector<int> *n, Vector<double> *ampR, Vector<double> *ampI,
-                                                Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords,
-                                                int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
+		Int zernikeTerm(Vector<int> *m, Vector<int> *n, Vector<double> *ampR, Vector<double> *ampI,
+							 Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords,
+							 int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
-        Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
-		Int readCoeffsFile(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m, Vector<int> *n,
-									int inStokes);
+		Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
+		Int readCoeffsFile(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m,
+								 Vector<int> *n, int inStokes);
+		Int nullAperture(const int xSize, const int ySize, Vector<Vector<Complex>> *zTerm);
 
-	 // getFileName(); // Figure out filename given the antenna name or some other method
-
-         static ZernikeCalc* instance_p;
-   };
+		static ZernikeCalc* instance_p;
+	};
 };
 
 #endif
