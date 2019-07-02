@@ -61,32 +61,31 @@ coordsys::coordsys() : _log(new LogIO()), _csys(),
 coordsys::~coordsys() {}
 
 void coordsys::_setup(const String& method) {
-	if (! _csys) {
-		_csys.reset(new CoordinateSystem());
-		Vector<String> empty(0);
-	    addCoordinate(*_csys, false, false, empty, 0, false);
-
-	    // Give it a meaningful ObsInfo
-	    ObsInfo obsInfo;
-	    obsInfo.setTelescope(String("ALMA"));
-	    obsInfo.setObserver(String("Karl Jansky"));
-	    // It must be easier than this...  USe 0.0001
-	    // so that roundoff does not tick the 0 to 24
-	    Time time;
-	    time.now();
-	    MVTime time2(time);
-	    MVEpoch time4(time2);
-	    MEpoch date(time4);
-	    obsInfo.setObsDate(date);
-	    _csys->setObsInfo(obsInfo);
-	}
-	if (! _log) {
-		_log.reset(new LogIO());
-	}
-	*_log << LogOrigin("coordsys", method);
-	if (_imageName.empty()) {
-		_imageName = "unknown";
-	}
+    if (! _csys) {
+        _csys.reset(new CoordinateSystem());
+        Vector<String> empty(0);
+        addCoordinate(*_csys, false, false, empty, 0, false);
+        // Give it a meaningful ObsInfo
+        ObsInfo obsInfo;
+        obsInfo.setTelescope(String("ALMA"));
+        obsInfo.setObserver(String("Karl Jansky"));
+        // It must be easier than this...  USe 0.0001
+        // so that roundoff does not tick the 0 to 24
+        Time time;
+        time.now();
+        MVTime time2(time);
+        MVEpoch time4(time2);
+        MEpoch date(time4);
+        obsInfo.setObsDate(date);
+        _csys->setObsInfo(obsInfo);
+    }
+    if (! _log) {
+        _log.reset(new LogIO());
+    }
+    *_log << LogOrigin("coordsys", method);
+    if (_imageName.empty()) {
+        _imageName = "unknown";
+    }
 }
 
 Bool unset(const ::std::vector<bool> &par) {
@@ -536,8 +535,8 @@ coordsys::copy()
 
 bool
 coordsys::done() {
-    _csys.set(0);
-    _log.set(0);
+    _csys.reset();
+    _log.reset();
     _imageName = "";
     return true;
 }
@@ -4250,9 +4249,8 @@ coordsys::isValueWorld(casac::variant& value, int shouldBeWorld,
 }
 */
 
-bool
-coordsys::_isValueWorld(
-    casac::variant& value, int shouldBeWorld, Bool verbose
+bool coordsys::_isValueWorld(
+    casac::variant& value, bool shouldBeWorld, bool verbose
 ) {
     // value         - the value, may have attribute 'pw_type' to tell us
     //                 whether its world or pixel.  If not, we might be
@@ -4261,13 +4259,14 @@ coordsys::_isValueWorld(
     //                 it means we rely on the attribute
     // Throws exception on failure
     _setup(__FUNCTION__);
-
     if (value.type() == ::casac::variant::BOOLVEC) {
+        /*
         ThrowIf(
             // value is unset
-            shouldBeWorld == -1,
+            ! shouldBeWorld,
             "Cannot discern whether value is pixel or world"
         );
+        */
         return shouldBeWorld;
     }
 
@@ -4275,7 +4274,7 @@ coordsys::_isValueWorld(
     if(value.type() == ::casac::variant::RECORD) {
         rec.reset(toRecord(value.asRecord()));
     }
-    if (shouldBeWorld == -1) {
+    if (! shouldBeWorld) {
         // shouldBeWorld is unset
         if (rec && rec->isDefined("pw_type")) {
             return (rec->asString("pw_type") == "world");
@@ -4298,7 +4297,7 @@ coordsys::_isValueWorld(
             if (sbw && (rec->asString("pw_type") != "world")) {
                 if (verbose) {
                     *_log << LogIO::WARN << "Value appears to be pixel but "
-                        << "world over-ride will be honoured" << LogIO::POST;
+                        << "world override will be honoured" << LogIO::POST;
                 }
             }
             else if (! sbw  && (rec->asString("pw_type")!="pixel")) {
@@ -4312,7 +4311,7 @@ coordsys::_isValueWorld(
             }
         }
         else {
-            if (!sbw) {
+            if (! sbw) {
                 if (value.type() == ::casac::variant::STRING) {
                     // We may be able to convert a string to numeric (as needed
                     // for pixel)
