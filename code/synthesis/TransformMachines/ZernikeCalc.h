@@ -94,7 +94,8 @@ namespace casa{
 		Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
 		Int readCoeffsFile(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m,
 								 Vector<int> *n, int inStokes);
-		Int nullAperture(const int xSize, const int ySize, Vector<Vector<Complex>> *zTerm);
+
+		Int nullAperture(Vector< Vector<double> > *lowOrderZern, int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
 		static ZernikeCalc* instance_p;
 	};

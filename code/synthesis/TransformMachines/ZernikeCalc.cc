@@ -104,23 +104,29 @@ namespace casa {
 	}
 
 
+
+
 	Int ZernikeCalc::zernikeTerm(Vector<int> *m, Vector<int> *n, Vector<double> *ampR, Vector<double> *ampI,
 										  Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords, int xSize, int ySize,
 										  Vector< Vector<Complex> > *zTerm)
 	{
 
-		Vector< Vector<double>> phi;
+		Vector<Vector<double>> phi;
+		// Use terms with N < 3 to identify aperture cutoff
+		Vector<Vector<double>> lowOrderZern;
 		phi.resize(xSize);
+		lowOrderZern.resize(xSize);
 
 		for (int ii = 0; ii < xSize; ii++) {
 			phi[ii].resize(ySize);
+			lowOrderZern[ii].resize(ySize);
 			for(int jj = 0; jj < ySize; jj++) {
 				phi[ii][jj] = atan2((*yCoords)[ii][jj], (*xCoords)[ii][jj]);
 				(*zTerm)[ii][jj] = 0;
+				lowOrderZern[ii][jj] = 0;
 			}
 		}
 
-		//int NZ=refim::SynthesisUtils::getenv("NZ",144);
 		uint nZern = ampR->size();
 
 		double maxR = 0, maxI = 0;
@@ -168,9 +174,6 @@ namespace casa {
 			rcoeff(M, (*n)[tt], xCoords, yCoords, xSize, ySize, &R);
 
 			double tmpzern;
-			int cx, cy;
-			cx = xSize/2;
-			cy = ySize/2;
 
 			for (int ii = 0; ii < xSize; ii++) {
 				for(int jj = 0; jj < ySize; jj++) {
@@ -189,6 +192,10 @@ namespace casa {
 
 					(*zTerm)[ii][jj] += Complex((*ampR)[tt]*tmpzern, (*ampI)[tt]*tmpzern);
 
+					if (((*m)[tt] == 0) and ((*n)[tt] <= 3)) {
+						lowOrderZern[ii][jj] += sqrt(pow((*ampR)[tt]*tmpzern, 2) + pow((*ampI)[tt]*tmpzern,2));
+					}
+
 					//if (sqrt(pow((ii-cx),2)+ pow((jj-cy),2)) >= 0.60*cx) { // the 0.60 is an scaling fix this
 					//	(*zTerm)[ii][jj] = Complex(0,0);
 					//}
@@ -196,63 +203,97 @@ namespace casa {
 			}
 		}
 
+		// Find the natural null in the aperture and trim there
+		nullAperture(&lowOrderZern, xSize, ySize, zTerm);
+
 		return 0;
 	}
 
-	Int ZernikeCalc::nullAperture(const int xSize, const int ySize, Vector<Vector<Complex>> *zTerm)
+
+	Int ZernikeCalc::nullAperture(Vector< Vector<double> > *lowOrderZern, int xSize, int ySize, Vector< Vector<Complex> > *zTerm)
 	{
 		// Calculate first radius where value drops below 6% of peak and null after that
 
 		int cx = xSize/2;
 		int cy = ySize/2;
 
-		// Find the minimum in the function - the function blows up after the minimum and then returns to zero
-		// So hunting for the non-zero min will give us the cutoff radius
-		float minValX = 1E8;
 		int minRadX = 0;
-		for (int ii = 0; ii < cx; ii++) {
-			if ((minValX > abs((*zTerm)[cx+ii][cy])) and (abs((*zTerm)[cx+ii][cy]) > 0)){
-				 minValX = abs((*zTerm)[cx+ii][cy]);
-				 minRadX = ii;
-			}
+		float diff = 1e6; // Find point closest to zero and null from there
+		int minRad = 0;
 
-			if ((minValX > abs((*zTerm)[cx-ii][cy])) and (abs((*zTerm)[cx-ii][cy]) > 0)){
-				 minValX = abs((*zTerm)[cx-ii][cy]);
-				 minRadX = ii;
+		/*
+		Vector<double> diffs;
+		diffs.resize(xSize-1);
+		fill(diffs.begin(), diffs.end(), 0);
+
+		// Find the location on either side of the centre where the slope turns over
+		//for(int ii = 0; ii < xSize; ii++){
+		//	diffs[ii].resize(ySize);
+		//}
+
+		for(int ii = 1; ii < xSize-1; ii++){
+			diffs[ii-1] = fabs((*lowOrderZern)[ii][cy] - (*lowOrderZern)[ii-1][cy]);
+			cout << diffs[ii-1] << endl;
+			//for(int jj = 1; jj < ySize; jj++){
+			//	diffs[ii][jj] = (*lowOrderZern)[ii][jj] - (*lowOrderZern)[ii-1][jj-1];
+			//}
+		}
+		*/
+
+
+		for(int ii = 1; ii < cx; ii++) {
+			double abs1 = fabs((*lowOrderZern)[cx-ii][cy]);
+			double abs2 = fabs((*lowOrderZern)[cx-(ii-1)][cy]);
+
+			//cout << "Abs1 " << abs1 << " Abs2 " << abs2 << endl;
+			//cout << "ii " << ii << endl;
+
+			if (abs2 < abs1){
+				minRad = ii-1;
+				break;
+			}
+				
+			abs1 = fabs((*lowOrderZern)[cx+ii][cy]);
+			abs2 = fabs((*lowOrderZern)[cx+(ii-1)][cy]);
+
+			//cout << "Abs1 " << abs1 << " Abs2 " << abs2 << endl;
+			//cout << "ii " << ii << endl;
+
+			if (abs2 < abs1){
+				minRad = ii-1;
+				break;
 			}
 		}
 
-		float minValY = 1E8;
-		int minRadY = 0;
-		for (int ii = 0; ii < cy; ii++) {
-			if ((minValY > abs((*zTerm)[cx][cy+ii])) and (abs((*zTerm)[cx][cy+ii]) > 0)){
-				 minValY = abs((*zTerm)[cx][cy+ii]);
-				 minRadY = ii;
-			}
+		//for(int ii = 0; ii < cx; ii++) {
+		//	double diffneg = fabs((*lowOrderZern)[cx-ii][cy]);
+		//	double diffpos = fabs((*lowOrderZern)[cx+ii][cy]);
 
-			if ((minValY > abs((*zTerm)[cx][cy-ii])) and (abs((*zTerm)[cx][cy-ii]) > 0)) {
-				 minValY = abs((*zTerm)[cx][cy-ii]);
-				 minRadY = ii;
-			}
-		}
+		//	if(((diffneg <= diff) and (diffneg != 0)) or ((diffpos <= diff) and (diffpos != 0))){
+		//		diff = min(diffneg, diffpos);
+		//		minRadX = ii;
+		//	}
+		//}
 
-		int minRad = min(minRadX, minRadY);
+		// Although the pixels along X and Y don't have any phase-blowups,
+		// typically the pixels along the circumference at a radius of minRad
+		// do have bad phases, so reduce minRad by one to get these as well.
+		//minRad = minRadX;
 
 		cout << "xSize " << xSize << endl;
 		cout << "ySize " << ySize << endl;
-		cout << "minRadX " << minRadX << endl;
-		cout << "minRadY " << minRadY << endl;
 		cout << "minRad " << minRad << endl;
 
 		for(int ii = 0; ii < xSize; ii++){
 			for(int jj = 0; jj < ySize; jj++) {
-				if (sqrt((pow((ii-cx),2)+pow((jj-cy),2))) > minRad)
+				if (sqrt((pow((ii-cx),2)+pow((jj-cy),2))) >= minRad)
 					(*zTerm)[ii][jj] = 0;
 			}
 		}
 
 		return minRad;
 	}
+
 
 
 	Int ZernikeCalc::fillAperture(Vector<double> *ampR, Vector<double> *ampI,
@@ -282,7 +323,7 @@ namespace casa {
 
 		// Null aperture and get normalized, fractional radius of nulling
 		// to scale ap->dx and ap->dy
-		nullAperture(xSize, ySize, &zTerm);
+		//nullAperture(m, n, ampR, ampI, xCoords, yCoords, xSize, ySize, &zTerm);
 
 		for(int ii=0; ii < shape(3); ii++) {
 			for(int ij=0; ij < shape(2); ij++) {
@@ -405,7 +446,7 @@ namespace casa {
 	}
 
 	Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
-													Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes)
+											Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes)
 	{
 		/* Write function to sum individual Zernike surfaces with the
 		 * appropriate amplitudes */
@@ -439,7 +480,6 @@ namespace casa {
 		}
 
 		ap->telescopeName = telescope_name;
-
 
 		float dx = ap->dx;
 		float dy = ap->dy;
