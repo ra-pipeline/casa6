@@ -60,6 +60,7 @@ def tclean(
 #    sysvel,#='',
 #    sysvelframe,#='',
     interpolation,#='',
+    perchanweightdensity, #=''
     ## 
     ####### Gridding parameters
     gridder,#='ft',
@@ -71,15 +72,16 @@ def tclean(
 
     ### PB
     vptable,
-    usepointing, #=false
     mosweight, #=True
     aterm,#=True,
     psterm,#=True,
     wbawp ,#= True,
     conjbeams ,#= True,
     cfcache ,#= "",
+    usepointing, #=false
     computepastep ,#=360.0,
     rotatepastep ,#=360.0,
+    pointingoffsetsigdev ,#=0.0,
 
     pblimit,#=0.01,
     normtype,#='flatnoise',
@@ -101,6 +103,7 @@ def tclean(
     ##### Weighting
     weighting,#='natural',
     robust,#=0.5,
+    noise,#0.0Jy
     npixels,#=0,
 #    uvtaper,#=False,
     uvtaper,#=[],
@@ -188,7 +191,7 @@ def tclean(
     defparm=dict(zip(ImagerParameters.__init__.__func__.__code__.co_varnames[1:], ImagerParameters.__init__.func_defaults))
     ###assign values to the ones passed to tclean and if not defined yet in tclean...
     ###assign them the default value of the constructor
-    bparm={k:  inpparams[k] if inpparams.has_key(k) else defparm[k]  for k in ImagerParameters.__init__.__func__.__code__.co_varnames[1:-1]}
+    bparm={k:  inpparams[k] if inpparams.has_key(k) else defparm[k]  for k in defparm.keys()}
     ###default mosweight=True is tripping other gridders as they are not
     ###expecting it to be true
     if(bparm['mosweight']==True and bparm['gridder'].find("mosaic") == -1):
@@ -200,6 +203,9 @@ def tclean(
         casalog.post(usemask+" is deprecated, will be removed in CASA 5.4.  It is recommended to use auto-multithresh instead", "WARN") 
 
     #paramList.printParameters()
+    
+    if pointingoffsetsigdev!=0.0 and usepointing==False:
+        casalog.post("pointingoffsetsigdev is only revelent when usepointing is True", "WARN") 
 
     pcube=False
     concattype=''
@@ -255,6 +261,9 @@ def tclean(
             t1=time.time();
             casalog.post("***Time for initializing deconvolver(s): "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
 
+        ####now is the time to check estimated memory
+        imager.estimatememory()
+            
         if niter>0:
             t0=time.time();
             imager.initializeIterationControl()

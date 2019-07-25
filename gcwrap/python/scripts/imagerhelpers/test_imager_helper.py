@@ -5,9 +5,10 @@ import shutil
 import string
 import time
 import re;
+import numpy as np
 from taskinit import *
 import copy
-
+import operator
 _ia = iatool( )
 _cb = cbtool( )
 
@@ -91,6 +92,23 @@ class TestHelpers():
           else:
                return apos['mask']
 
+     def check_beam_compare(self, im1, im2, op=operator.le):
+         """Compare all plane of cube beam im1 operator op than im2"""
+         _ia.open(im1)
+         nchan=_ia.shape()[3]
+         beam1=np.zeros(nchan)
+         for k in range(nchan):
+             beam1[k]=_ia.beamarea(k,0)['arcsec2']
+         _ia.close()
+         _ia.open(im2)
+         if(nchan != _ia.shape()[3]):
+             return False
+         beam2=np.zeros(nchan)
+         for k in range(nchan):
+             beam2[k]=_ia.beamarea(k,0)['arcsec2']
+         _ia.close();
+         return np.alltrue(op(beam1, beam2))
+        
      def exists(self,imname):
           """ Image exists """
           return os.path.exists(imname)
@@ -132,8 +150,13 @@ class TestHelpers():
 #          return out, iters
 
      def getpeakres(self,summ):
+          # for cube this gets peakres of the last channel that has been
+          # CLEANed.
+          #print " summ=",summ
+          # print " summ.keys()=", summ.keys()
           if summ.has_key('summaryminor'):
                reslist = summ['summaryminor'][1,:]
+               #print "reslist=",reslist
                peakres = reslist[ len(reslist)-1 ]
           else:
                peakres = None
@@ -210,9 +233,9 @@ class TestHelpers():
           if imexist != None:
                if type(imexist)==list:
                     pstr += self.checkims(imexist, True)
-                    print "pstr after checkims=",pstr
+                    #print "pstr after checkims=",pstr
                     pstr += self.check_keywords(imexist)
-                    print "pstr after check_keywords=",pstr
+                    #print "pstr after check_keywords=",pstr
 
 
           if imexistnot != None:
@@ -720,13 +743,12 @@ class TestHelpers():
              if ret.keys()[0].count('node'):
                  mergedret={}
                  nodenames = ret.keys()
-                 print "ret NOW=",ret
                  # must be parallel cube results
                  if parlist.count('iterdone'):
                      retIterdone = 0
                      for inode in nodenames:
-                         print "ret[",inode,"]=",ret[inode]
-                         print "inode.strip = ", int(inode.strip('node'))
+                         #print "ret[",inode,"]=",ret[inode]
+                         #print "inode.strip = ", int(inode.strip('node'))
                          retIterdone+=ret[inode][int(inode.strip('node'))]['iterdone']
                      mergedret['iterdone']=retIterdone
                  if parlist.count('nmajordone'):
@@ -743,7 +765,15 @@ class TestHelpers():
                          #else: 
                          #    tempresval=0.0
                          #retPeakres = max(tempresval,retPeakres) 
-                     mergedret['summaryminor']=ret['node1'][1]['summaryminor']
+                     #mergedret['summaryminor']=ret['node1'][1]['summaryminor']
+                     if not mergedret.has_key('summaryminor'):
+                         for inode in nodenames:
+                             nodeid = int(inode.strip('node'))
+                             if ret[inode][nodeid]['summaryminor'].size!=0:
+                                 lastnode = inode
+                                 lastid = nodeid
+                            
+                         mergedret['summaryminor']=ret[lastnode][lastid]['summaryminor']
                  if parlist.count('modflux'):
                      #retModflux = 0
                      #for inode in nodenames:
@@ -755,8 +785,14 @@ class TestHelpers():
                      #         tempmodval=0.0
                      #    retModflux += tempmodval
                      #mergedret['modflux']=retModflux
-                    if not mergedret.has_key('summaryminor'):
-                        mergedret['summryminor']=et['node1'][1]['summaryminor']
+                     if not mergedret.has_key('summaryminor'):
+                         for inode in nodenames:
+                             nodeid = int(inode.strip('node'))
+                             if ret[inode][nodeid]['summaryminor'].size!=0:
+                                 lastnode = inode
+                                 lastid = nodeid
+                            
+                         mergedret['summaryminor']=ret[lastnode][lastid]['summaryminor']
                  if parlist.count('stopcode'):
                      mergedret['stopcode']=ret['node1'][1]['stopcode']
              else:

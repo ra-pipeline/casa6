@@ -324,7 +324,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //find max no. channels from the current ms 
       const ROMSSpWindowColumns spwc(thisms.spectralWindow());
       uInt nspw = spwc.nrow();
-      const ROScalarColumn<Int> spwNchans(spwc.numChan());
+      const ScalarColumn<Int> spwNchans(spwc.numChan());
       Vector<Int> nchanvec = spwNchans.getColumn();
       Int maxnchan = 0;
       for (uInt i=0;i<nchanvec.nelements();i++) {
@@ -625,7 +625,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				    const Bool mTermOn,//    = false,
 				    const Bool wbAWP,//      = true,
 				    const String cfCache,//  = "",
-				    const Bool doPointing,// = false,
+				    const Bool usePointing,// = false,
 				    const Bool doPBCorr,//   = true,
 				    const Bool conjBeams,//  = true,
 				    const Float computePAStep,         //=360.0
@@ -677,7 +677,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   gridpars.mTermOn=mTermOn;
   gridpars.wbAWP=wbAWP;
   gridpars.cfCache=cfCache;
-  gridpars.doPointing=doPointing;
+  gridpars.usePointing=usePointing;
   gridpars.doPBCorr=doPBCorr;
   gridpars.conjBeams=conjBeams;
   gridpars.computePAStep=computePAStep;
@@ -754,7 +754,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			gridpars.padding,gridpars.useAutoCorr,gridpars.useDoublePrec,
 			gridpars.convFunc,
 			gridpars.aTermOn,gridpars.psTermOn, gridpars.mTermOn,
-			gridpars.wbAWP,gridpars.cfCache,gridpars.doPointing,
+			gridpars.wbAWP,gridpars.cfCache,gridpars.usePointing,
 			gridpars.doPBCorr,gridpars.conjBeams,
 			gridpars.computePAStep,gridpars.rotatePAStep,
 			gridpars.interpolation, impars.freqFrameValid, 1000000000,  16, impars.stokes,
@@ -782,6 +782,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true;
   }
 
+  Long SynthesisImager::estimateRAM(){
+    Long mem=0;
+    LogIO os( LogOrigin("SynthesisImager","estimateRAM",WHERE) );
+    if(itsMappers.nMappers()==0)
+      os << "SynthesisImage has not been setup to get an estimate of memory usage" << LogIO::WARN << LogIO::POST;
+    mem=itsMappers.estimateRAM();
+    return mem;
+  }
+  
   Bool SynthesisImager::defineImage(CountedPtr<SIImageStore> imstor, 
 				    const String& ftmachine)
   {
@@ -1028,6 +1037,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			       const Quantity& noise, const Double robust,
 			       const Quantity& fieldofview,
 			       const Int npixels, const Bool multiField,
+			       const Bool /*useCubeBriggs*/,
 			       const String& filtertype, const Quantity& filterbmaj,
 			       const Quantity& filterbmin, const Quantity& filterbpa   )
   {
@@ -1662,7 +1672,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					const Bool mTermOn,          //= false,
 					const Bool wbAWP,            //= true,
 					const String cfCache,        //= "",
-					const Bool doPointing,       //= false,
+					const Bool usePointing,       //= false,
 					const Bool doPBCorr,         //= true,
 					const Bool conjBeams,        //= true,
 					const Float computePAStep,         //=360.0
@@ -1715,7 +1725,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       createAWPFTMachine(theFT, theIFT, ftname, facets, wprojplane, 
 			 padding, useAutocorr, useDoublePrec, gridFunction,
 			 aTermOn, psTermOn, mTermOn, wbAWP, cfCache, 
-			 doPointing, doPBCorr, conjBeams, computePAStep,
+			 usePointing, doPBCorr, conjBeams, computePAStep,
 			 rotatePAStep, cache,tile,imageNamePrefix);
     }
     else if ( ftname == "mosaic" || ftname== "mosft" || ftname == "mosaicft" || ftname== "MosaicFT"){
@@ -1799,7 +1809,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					   const Bool mTermOn,          //= false,
 					   const Bool wbAWP,            //= true,
 					   const String cfCache,        //= "",
-					   const Bool doPointing,       //= false,
+					   const Bool usePointing,       //= false,
 					   const Bool doPBCorr,         //= true,
 					   const Bool conjBeams,        //= true,
 					   const Float computePAStep,   //=360.0
@@ -1886,7 +1896,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     theFT = new AWProjectWBFTNew(wprojPlane, cache/2, 
 			      cfCacheObj, awConvFunc, 
 			      visResampler,
-			      /*true */doPointing, doPBCorr, 
+			      /*true */usePointing, doPBCorr, 
 			      tile, computePAStep, pbLimit_l, true,conjBeams,
 			      useDoublePrec);
 
@@ -1914,7 +1924,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // theIFT = new AWProjectWBFT(wprojPlane, cache/2, 
     // 			       cfCacheObj, awConvFunc, 
     // 			       visResampler,
-    // 			       /*true */doPointing, doPBCorr, 
+    // 			       /*true */usePointing, doPBCorr, 
     // 			       tile, computePAStep, pbLimit_l, true,conjBeams,
     // 			       useDoublePrec);
 
@@ -2789,7 +2799,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Bool SynthesisImager::makePBImage(const String telescop){
 
   /*
-  ROScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
+  ScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
   PBMath myPB(recCol(0));
   */
   LogIO os( LogOrigin("SynthesisImager","makePBImage",WHERE) );
@@ -2848,6 +2858,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     movingSource_p=movingSource;
   }
   
+  bool SynthesisImager::isSpectralCube(){
+    bool retval=False;
+    for (Int k=0; k < itsMappers.nMappers(); ++k){
+      //For some reason imstore sometime returns 0 shape
+      //trying to test with with psf size breaks parallel = true in some cases...go figure
+      //if((((itsMappers.imageStore(k))->psf())->shape()[3]) != ((itsMappers.imageStore(k))->getShape()[3])){
+      //cerr << "shapes " << ((itsMappers.imageStore(k))->psf())->shape() << "   " <<  ((itsMappers.imageStore(k))->getShape()) << endl;
+      //throw(AipsError("images shape seem insistent "));
+      if((itsMappers.imageStore(k))->getShape()(3) ==0)
+	return True;
+      //}
+    if((itsMappers.imageStore(k))->getShape()(3) > 1)
+      retval=True;
+    }
+    return retval;
 
+  }
 } //# NAMESPACE CASA - END
 

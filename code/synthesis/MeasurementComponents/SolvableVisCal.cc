@@ -3597,9 +3597,23 @@ void SolvableVisCal::calcPar() {
 
   // Interpolate solution   (CTPatchedInterp)
   if (freqDepPar()) {
-    //    cout << "currFreq() = " << currFreq().shape() << " " << currFreq() << endl;
+
+    //cout << "currFreq() = " << currFreq().shape() << " " << currFreq() << endl;
+
     // Call w/ freq-dep
-    newcal=ci_->interpolate(currObs(),currField(),currSpw(),currTime(),currFreq());
+    if (fInterpType().contains("rel")) {
+      // Relative freq
+      Double freqOff(msmc().centerFreq(currSpw()));
+      Double SBfactor(1.0);
+      if (currFreq().nelements()>1 && currFreq()(0)>currFreq()(1))
+	SBfactor=-1.0f;
+      //cout << "freqOff=" << freqOff << " SBfactor=" << SBfactor << " netSB=" << msmc().msmd().getNetSidebands()[currSpw()] << endl;
+      newcal=ci_->interpolate(currObs(),currField(),currSpw(),currTime(),(currFreq()-freqOff)*SBfactor);
+    }
+    else
+      // absolute freq
+      newcal=ci_->interpolate(currObs(),currField(),currSpw(),currTime(),currFreq());
+
     //    cout.precision(12);
     //    cout << typeName() << " t="<< currTime() << " newcal=" << boolalpha << newcal << endl;
   }
@@ -4904,7 +4918,10 @@ SolvableVisJones::SolvableVisJones(const Int& nAnt) :
 SolvableVisJones::~SolvableVisJones() {
 
   if (prtlev()>2) cout << "SVJ::~SVJ()" << endl;
-
+  if (dJ1_)
+      delete dJ1_;
+  if (dJ2_)
+      delete dJ2_;
 }
 
 void SolvableVisJones::reReference() {
@@ -7279,7 +7296,9 @@ void SolvableVisJones::fluxscale(const String& outfile,
 
       String oFitMsg;
       logSink()<<LogIO::DEBUG1<<"nValidFLux="<<nValidFlux<<LogIO::POST;
-      if (nValidFlux>1) { 
+
+      //if (nValidFlux>1) { 
+      if (nValidFlux>0) { 
 
 	// Make fd and freq lists
 	Vector<Double> fds;
@@ -7296,8 +7315,15 @@ void SolvableVisJones::fluxscale(const String& outfile,
         //
         // calculate spectral index
         // fit the per-spw fluxes to get spectral index
+        if (nValidFlux==1) {
+          fitFluxD(tranidx) = fds(0);  
+          fitRefFreq(tranidx) = freqs(0);  
+        }
+        else {
+          // single spw so no fitting is performed, just fill flux and frequency 
+          // to fit result record
         LinearFit<Double> fitter;
-        uInt myfitorder; 
+        uInt myfitorder = 0; 
         if (fitorder < 0) {
           logSink() << LogIO::WARN
                     << "fitorder=" << fitorder 
@@ -7306,6 +7332,8 @@ void SolvableVisJones::fluxscale(const String& outfile,
           myfitorder = 1;
          }
          else if (nValidFlux==2 && fitorder>1) {
+             // note that myfitorder does not get set in this conditional branch, is that 
+             // the correct thing not to do? (myfitorder was prevously unitialized at this point).
           logSink() << LogIO::WARN
                    << "Not enough number of valid flux density data for the requested fitorder:"<<fitorder
                    << ". Use fitorder=1." <<LogIO::POST;
@@ -7393,6 +7421,7 @@ void SolvableVisJones::fluxscale(const String& outfile,
 	  oStream.close();
         }
         logSink() << oFitMsg << LogIO::POST;
+      }
       }// nValidFlux
       /**
       Int sh1, sh2;
