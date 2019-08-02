@@ -400,10 +400,10 @@ namespace casa{
     ap.aperture->setCoordinateInfo(uvCoords);
 
     //  if (doSquint==true)
-    {
-      String name("aperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    //{
+    //  String name("aperture.im");
+    //  storeImg(name,*(ap.aperture));
+    //}
 
     
     // Now FT the re-gridded Fourier plane to get the primary beam.
@@ -411,10 +411,10 @@ namespace casa{
     ftAperture(*(ap.aperture),muellerTerm);
     
     //  if (doSquint==true)
-    {
-      String name("ftaperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    //{
+    //  String name("ftaperture.im");
+    //  storeImg(name,*(ap.aperture));
+    //}
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
