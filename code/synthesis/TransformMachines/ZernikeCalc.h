@@ -78,7 +78,7 @@ namespace casa{
 		Int buildApertureZ(ApertureCalcParams *ap, int inStokes);
 
 		Int fillAperture(Vector<double> *ampR, Vector<double> *ampI,
-							  Vector<int> *m, Vector<int> *n, Vector< Vector<float> > *xCoords,
+							  Vector<int> *index, Vector< Vector<float> > *xCoords,
 							  Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
 							  ApertureCalcParams *ap);
 
@@ -91,9 +91,17 @@ namespace casa{
 							 Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords,
 							 int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
+		double powl(double base, int exp);
+		Int zernikeTermLookup(Vector<int> *index, Vector<double> *amp,
+										  Vector<Vector<float>> *xCoords, Vector<Vector<float>> *yCoords, int xSize, int ySize,
+										  Vector<Vector<Double>> *surface);
+
 		Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
 		Int readCoeffsFile(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m,
 								 Vector<int> *n, int inStokes);
+
+		Int readCoeffsFileLookup(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int>
+									 *index, int inStokes);
 
 		Int nullAperture(Vector< Vector<double> > *lowOrderZern, int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
 
