@@ -30,7 +30,7 @@
 #include <math.h>
 #include <images/Images/TempImage.h>
 #include <synthesis/TransformMachines/ZernikeCalc.h>
-#include <casacore/scimath/Mathematics/Combinatorics.h>
+//#include <casacore/scimath/Mathematics/Combinatorics.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <sys/stat.h>
 
@@ -245,84 +245,7 @@ namespace casa {
 			}
 		}
 
-
-
 		return 0;
-	}
-
-
-
-
-	Int ZernikeCalc::nullAperture(Vector< Vector<double> > *lowOrderZern, int xSize, int ySize, Vector< Vector<Complex> > *zTerm)
-	{
-		// Calculate first radius where value drops below 6% of peak and null after that
-
-		int cx = xSize/2;
-		int cy = ySize/2;
-
-		int minRad = 0;
-
-		/*
-		Vector<double> diffs;
-		diffs.resize(xSize-1);
-		fill(diffs.begin(), diffs.end(), 0);
-
-		// Find the location on either side of the centre where the slope turns over
-		//for(int ii = 0; ii < xSize; ii++){
-		//	diffs[ii].resize(ySize);
-		//}
-
-		for(int ii = 1; ii < xSize-1; ii++){
-			diffs[ii-1] = fabs((*lowOrderZern)[ii][cy] - (*lowOrderZern)[ii-1][cy]);
-			cout << diffs[ii-1] << endl;
-			//for(int jj = 1; jj < ySize; jj++){
-			//	diffs[ii][jj] = (*lowOrderZern)[ii][jj] - (*lowOrderZern)[ii-1][jj-1];
-			//}
-		}
-		*/
-
-
-		for(int ii = 1; ii < cx; ii++) {
-			double abs1 = (*lowOrderZern)[cx-ii][cy];
-			double abs2 = (*lowOrderZern)[cx-(ii-1)][cy];
-
-			if (abs2 < abs1){
-				minRad = ii-1;
-				break;
-			}
-				
-			abs1 = (*lowOrderZern)[cx+ii][cy];
-			abs2 = (*lowOrderZern)[cx+(ii-1)][cy];
-
-			if (abs2 < abs1){
-				minRad = ii-1;
-				break;
-			}
-		}
-
-		//for(int ii = 0; ii < cx; ii++) {
-		//	double diffneg = fabs((*lowOrderZern)[cx-ii][cy]);
-		//	double diffpos = fabs((*lowOrderZern)[cx+ii][cy]);
-
-		//	if(((diffneg <= diff) and (diffneg != 0)) or ((diffpos <= diff) and (diffpos != 0))){
-		//		diff = min(diffneg, diffpos);
-		//		minRadX = ii;
-		//	}
-		//}
-
-		// Although the pixels along X and Y don't have any phase-blowups,
-		// typically the pixels along the circumference at a radius of minRad
-		// do have bad phases, so reduce minRad by one to get these as well.
-		//minRad = minRadX;
-
-		for(int ii = 0; ii < xSize; ii++){
-			for(int jj = 0; jj < ySize; jj++) {
-				if (sqrt((pow((ii-cx),2)+pow((jj-cy),2))) >= minRad)
-					(*zTerm)[ii][jj] = 0;
-			}
-		}
-
-		return minRad;
 	}
 
 
@@ -341,15 +264,15 @@ namespace casa {
 		Vector< Vector<Double> > zReal;
 		Vector< Vector<Double> > zImag;
 
-		zTerm.resize(xSize);
-		zReal.resize(xSize);
-		zImag.resize(xSize);
-		for (int ii = 0; ii < xSize; ii++){
-			zTerm[ii].resize(ySize);
-			zReal[ii].resize(ySize);
-			zImag[ii].resize(ySize);
+		zTerm.resize(ySize);
+		zReal.resize(ySize);
+		zImag.resize(ySize);
+		for (int ii = 0; ii < ySize; ii++){
+			zTerm[ii].resize(xSize);
+			zReal[ii].resize(xSize);
+			zImag[ii].resize(xSize);
 
-			for(int jj = 0; jj < ySize; jj++){
+			for(int jj = 0; jj < xSize; jj++){
 				zTerm[ii][jj] = 0;
 				zReal[ii][jj] = 0;
 				zImag[ii][jj] = 0;
@@ -363,11 +286,11 @@ namespace casa {
 		}
 
 
-		zernikeTermLookup(index, ampR, xCoords, yCoords, xSize, ySize, &zReal);
-		zernikeTermLookup(index, ampI, xCoords, yCoords, xSize, ySize, &zImag);
+		zernikeTermLookup(index, ampR, xCoords, yCoords, ySize, xSize, &zReal);
+		zernikeTermLookup(index, ampI, xCoords, yCoords, ySize, xSize, &zImag);
 
-		for (int ii = 0; ii < xSize; ii++){
-			for(int jj = 0; jj < ySize; jj++) {
+		for (int ii = 0; ii < ySize; ii++){
+			for(int jj = 0; jj < xSize; jj++) {
 				zTerm[ii][jj] = Complex(zReal[ii][jj], zImag[ii][jj]);
 			}
 		}
@@ -383,15 +306,12 @@ namespace casa {
 						int zk = ik - (ap->ny-ySize)/2;
 						int zl = il - (ap->nx-xSize)/2;
 
-						tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zk][zl];
+						tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zl][zk];
 					}
 				}
 			}
 		}
 		
-		//ap->dx /= 0.7;
-		//ap->dy /= 0.7;
-
 		ap->aperture->put(tmpImg);
 
 		return 0;
@@ -521,10 +441,6 @@ namespace casa {
 		}
 
 		calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
-
-		// 0.60 is a magic number for scaling based on PB size
-		//ap->dx *= 0.60;
-		//ap->dy *= 0.60;
 
 		return 0;
 	}
@@ -771,6 +687,81 @@ namespace casa {
 		return 0;
 	}
 	*/
+
+
+	//Int ZernikeCalc::nullAperture(Vector< Vector<double> > *lowOrderZern, int xSize, int ySize, Vector< Vector<Complex> > *zTerm)
+	//{
+	//	// Calculate first radius where value drops below 6% of peak and null after that
+
+	//	int cx = xSize/2;
+	//	int cy = ySize/2;
+
+	//	int minRad = 0;
+
+	//	/*
+	//	Vector<double> diffs;
+	//	diffs.resize(xSize-1);
+	//	fill(diffs.begin(), diffs.end(), 0);
+
+	//	// Find the location on either side of the centre where the slope turns over
+	//	//for(int ii = 0; ii < xSize; ii++){
+	//	//	diffs[ii].resize(ySize);
+	//	//}
+
+	//	for(int ii = 1; ii < xSize-1; ii++){
+	//		diffs[ii-1] = fabs((*lowOrderZern)[ii][cy] - (*lowOrderZern)[ii-1][cy]);
+	//		cout << diffs[ii-1] << endl;
+	//		//for(int jj = 1; jj < ySize; jj++){
+	//		//	diffs[ii][jj] = (*lowOrderZern)[ii][jj] - (*lowOrderZern)[ii-1][jj-1];
+	//		//}
+	//	}
+	//	*/
+
+
+	//	for(int ii = 1; ii < cx; ii++) {
+	//		double abs1 = (*lowOrderZern)[cx-ii][cy];
+	//		double abs2 = (*lowOrderZern)[cx-(ii-1)][cy];
+
+	//		if (abs2 < abs1){
+	//			minRad = ii-1;
+	//			break;
+	//		}
+	//			
+	//		abs1 = (*lowOrderZern)[cx+ii][cy];
+	//		abs2 = (*lowOrderZern)[cx+(ii-1)][cy];
+
+	//		if (abs2 < abs1){
+	//			minRad = ii-1;
+	//			break;
+	//		}
+	//	}
+
+	//	//for(int ii = 0; ii < cx; ii++) {
+	//	//	double diffneg = fabs((*lowOrderZern)[cx-ii][cy]);
+	//	//	double diffpos = fabs((*lowOrderZern)[cx+ii][cy]);
+
+	//	//	if(((diffneg <= diff) and (diffneg != 0)) or ((diffpos <= diff) and (diffpos != 0))){
+	//	//		diff = min(diffneg, diffpos);
+	//	//		minRadX = ii;
+	//	//	}
+	//	//}
+
+	//	// Although the pixels along X and Y don't have any phase-blowups,
+	//	// typically the pixels along the circumference at a radius of minRad
+	//	// do have bad phases, so reduce minRad by one to get these as well.
+	//	//minRad = minRadX;
+
+	//	for(int ii = 0; ii < xSize; ii++){
+	//		for(int jj = 0; jj < ySize; jj++) {
+	//			if (sqrt((pow((ii-cx),2)+pow((jj-cy),2))) >= minRad)
+	//				(*zTerm)[ii][jj] = 0;
+	//		}
+	//	}
+
+	//	return minRad;
+	//}
+
+
 
 
 };
