@@ -406,7 +406,7 @@ namespace casa {
 			ySize = floor(VLA_L0.antDia/dy);
 		}
 		else if (ap->telescopeName == "MeerKAT"){
-			filename.append("/MeerKAT_1040MHz_zernike_power.csv");
+			filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
 			xSize = floor(MeerKAT_X0.antDia/dx);
 			ySize = floor(MeerKAT_X0.antDia/dy);
 		}

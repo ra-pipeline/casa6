@@ -265,10 +265,30 @@ namespace casa{
   {
     IPosition apertureShape(ap.aperture->shape());
     apertureShape(0) = ap.nx;  apertureShape(1) = ap.ny;
+
     ap.aperture->resize(apertureShape);
     ap.aperture->set(0.0);
 
-    ZernikeCalc::Instance()->buildApertureZ(&ap, inStokes);
+	 char const *wc = getenv("CALCAP");
+	 string whichcalc;
+
+	 if (wc != NULL) {
+		 whichcalc.assign(wc);
+	 }
+	 else {
+			throw AipsError("$CALCAP not defined. Must be BC (beamcalc) or ZC (zernikecalc).");
+	 }
+
+
+	 if (whichcalc == "BC"){
+		  cout << "Using BeamCalc" << endl;
+		  BeamCalc::Instance()->calculateAperture(&ap);
+	 }
+	 else if (whichcalc == "ZC"){
+		  cout << "Using ZernikeCalc" << endl;
+		  ZernikeCalc::Instance()->buildApertureZ(&ap, inStokes);
+	 }
+
   }
   //
   //--------------------------------------------------------------------------
@@ -400,10 +420,10 @@ namespace casa{
     ap.aperture->setCoordinateInfo(uvCoords);
 
     //  if (doSquint==true)
-    //{
-    //  String name("aperture.im");
-    //  storeImg(name,*(ap.aperture));
-    //}
+    {
+      String name("aperture.im");
+      storeImg(name,*(ap.aperture));
+    }
 
     
     // Now FT the re-gridded Fourier plane to get the primary beam.
@@ -411,10 +431,10 @@ namespace casa{
     ftAperture(*(ap.aperture),muellerTerm);
     
     //  if (doSquint==true)
-    //{
-    //  String name("ftaperture.im");
-    //  storeImg(name,*(ap.aperture));
-    //}
+    {
+      String name("ftaperture.im");
+      storeImg(name,*(ap.aperture));
+    }
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
