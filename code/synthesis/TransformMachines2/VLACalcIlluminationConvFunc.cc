@@ -286,7 +286,7 @@ namespace casa{
 	 }
 	 else if (whichcalc == "ZC"){
 		  cout << "Using ZernikeCalc" << endl;
-		  ZernikeCalc::Instance()->buildApertureZ(&ap, inStokes);
+		  ZernikeCalc::Instance()->buildApertureZ(&ap);
 	 }
 
   }

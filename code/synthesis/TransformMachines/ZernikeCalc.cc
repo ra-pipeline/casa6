@@ -48,18 +48,30 @@ namespace casa {
 		return instance_p;
 	}
 
-	Int ZernikeCalc::readCoeffsFileLookup(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int>
-											  *index, int inStokes)
+	Int ZernikeCalc::readCoeffsFileLookup(ApertureCalcParams *ap, string filename, Vector<Vector<double>> *ampR,
+													  Vector<Vector<double>> *ampI, Vector<Vector<int>> *index)
 	{
 		ifstream ifs(filename);
 		string inpline;
-		int nterm = 0;
-		int stokes;
+		Vector<int> nterm(4);
+		int stokes, fac;
 		float minval, closestFreq, inpFreq;
+
+		fill(nterm.begin(), nterm.end(), 0);
 
 		// Rewind file
 		ifs.clear();
 		ifs.seekg(0);
+
+		if ((ap->telescopeName == "EVLA") || (ap->telescopeName == "VLA"))
+			fac = 5;
+		else if (ap->telescopeName == "MeerKAT")
+			fac = 9;
+		else {
+			string errmsg;
+			errmsg = "Unknown telescope name " + ap->telescopeName;
+			throw AipsError(errmsg);
+		}
 
 		// Assume that any line starting with '#' is part of the "header" of the text file.
 		// Count number of terms in file which are closest to the input frequency
@@ -77,7 +89,6 @@ namespace casa {
 			}
 		}
 
-
 		cout << "Requested freq " << ap->freq << endl;
 		cout << "Closest freq " << closestFreq << endl;
 
@@ -91,22 +102,33 @@ namespace casa {
 
 			//sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*f, %*f", &stokes);
 			sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f", &stokes, &inpFreq);
-			if ((stokes == inStokes) and (inpFreq == closestFreq))
-				nterm ++;
-		}
-		ampR->resize(nterm);
-		ampI->resize(nterm);
-		index->resize(nterm);
 
-		fill(ampR->begin(), ampR->end(), 0);
-		fill(ampI->begin(), ampI->end(), 0);
-		fill(index->begin(), index->end(), 0);
+			if (inpFreq == closestFreq)
+				nterm[stokes-fac]++;
+		}
+
+		ampR->resize(4);
+		ampI->resize(4);
+		index->resize(4);
+
+		for(int ss = 0; ss < 4; ss++) {
+			(*ampR)[ss].resize(nterm[ss]);
+			(*ampI)[ss].resize(nterm[ss]);
+			(*index)[ss].resize(nterm[ss]);
+
+			fill((*ampR)[ss].begin(), (*ampR)[ss].end(), 0);
+			fill((*ampI)[ss].begin(), (*ampI)[ss].end(), 0);
+			fill((*index)[ss].begin(), (*index)[ss].end(), 0);
+		}
 
 		// Rewind file
 		ifs.clear();
 		ifs.seekg(0);
 
-		int idx = 0;
+		Vector<int> idx(4);
+		int ss=0;
+
+		fill(idx.begin(), idx.end(), 0);
 
 		while(getline(ifs, inpline)) {
 			if (inpline[0] == '#')
@@ -114,15 +136,19 @@ namespace casa {
 
 			// Only read in for the specified Stokes value
 			sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f", &stokes, &inpFreq);
+
+			ss = stokes - fac;
 			
-			if ((stokes == inStokes) and (inpFreq == closestFreq)) {
-				sscanf(inpline.c_str(), "%*d, %*f, %d, %lf, %lf", &(*index)[idx], &(*ampR)[idx], &(*ampI)[idx]);
-				idx++;
+			if (inpFreq == closestFreq) {
+				sscanf(inpline.c_str(), "%*d, %*f, %d, %lf, %lf", &((*index)[ss][idx[ss]]), &((*ampR)[ss][idx[ss]]),
+																														  &((*ampI)[ss][idx[ss]]));
+				idx[ss]++;
 			}
 		}
 
-		return nterm;
+		return 0;
 	}
+
 
 	double ZernikeCalc::powl(double base, int exp)
 	{
@@ -139,9 +165,8 @@ namespace casa {
 	}
 
 
-	Int ZernikeCalc::zernikeTermLookup(Vector<int> *index, Vector<double> *amp,
-										  Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords, int xSize, int ySize,
-										  Vector< Vector<Double> > *surface)
+	Int ZernikeCalc::zernikeTermLookup(Vector<double> *amp, Vector<Vector<float>> *xCoords, Vector<Vector<float>> *yCoords,
+												  int xSize, int ySize, Vector<Vector<Double>> *surface)
 	{
 
 		Vector<double> z(67);
@@ -250,68 +275,90 @@ namespace casa {
 
 
 
-	Int ZernikeCalc::fillAperture(Vector<double> *ampR, Vector<double> *ampI,
-											Vector<int> *index, Vector< Vector<float> > *xCoords,
+	Int ZernikeCalc::fillAperture(Vector<Vector<double>> *ampR, Vector<Vector<double>> *ampI,
+											Vector<Vector<int>> *index, Vector< Vector<float> > *xCoords,
 											Vector< Vector<float> > *yCoords, const int xSize, const int ySize,
 											ApertureCalcParams *ap)
 	{
 
 		IPosition shape(ap->aperture->shape());
+
 		Array<Complex> tmpImg(shape);
 		ap->aperture->get(&tmpImg);
 
-		Vector< Vector <Complex> > zTerm;
-		Vector< Vector<Double> > zReal;
-		Vector< Vector<Double> > zImag;
+		Vector<Vector<Vector<Complex>>> zTerm;
+		Vector<Vector<Double>> zReal;
+		Vector<Vector<Double>> zImag;
 
-		zTerm.resize(ySize);
-		zReal.resize(ySize);
-		zImag.resize(ySize);
-		for (int ii = 0; ii < ySize; ii++){
-			zTerm[ii].resize(xSize);
-			zReal[ii].resize(xSize);
-			zImag[ii].resize(xSize);
+		zTerm.resize(4);
+		for(int ss = 0; ss < 4; ss++) {
+		  zTerm[ss].resize(xSize);
+		  for (int ii = 0; ii < xSize; ii++){
+				zTerm[ss][ii].resize(ySize);
+				fill(zTerm[ss][ii].begin(), zTerm[ss][ii].end(), 0);
+		  }
+		}
 
-			for(int jj = 0; jj < xSize; jj++){
-				zTerm[ii][jj] = 0;
-				zReal[ii][jj] = 0;
-				zImag[ii][jj] = 0;
+		zReal.resize(xSize);
+		zImag.resize(xSize);
+		for(int ii = 0; ii < xSize; ii++){
+			zReal[ii].resize(ySize);
+			zImag[ii].resize(ySize);
+
+			fill(zReal[ii].begin(), zReal[ii].end(), 0);
+			fill(zImag[ii].begin(), zImag[ii].end(), 0);
+		}
+
+
+		for(int ii = 0; ii < shape(3); ii++) {
+			for(int jj = 0; jj < shape(2); jj++) {
+				for(int kk = 0; kk < shape(1); kk++) {
+					fill(tmpImg[ii][jj][kk].begin(), tmpImg[ii][jj][kk].end(), 0);
+				}
+			}
+		}
+
+
+		for(int ss = 0; ss < 4; ss++) {
+			//if ((ampR->size() != m->size()) && (m->size() != n->size())) {
+			if (((*ampR)[ss].size() != (*index)[ss].size()) && ((*ampI)[ss].size() != (*index)[ss].size())) {
+				throw length_error("ampR, ampI, and index vectors should be identical length");
 			}
 
+			zernikeTermLookup(&(*ampR)[ss], xCoords, yCoords, ySize, xSize, &zReal);
+			zernikeTermLookup(&(*ampI)[ss], xCoords, yCoords, ySize, xSize, &zImag);
+
+			for (int ii = 0; ii < xSize; ii++){
+				for(int jj = 0; jj < ySize; jj++) {
+					zTerm[ss][ii][jj] = Complex(zReal[ii][jj], zImag[ii][jj]);
+				}
+			}
+
+			for(int ii = 0; ii < xSize; ii++){
+				fill(zReal[ii].begin(), zReal[ii].end(), 0);
+				fill(zImag[ii].begin(), zImag[ii].end(), 0);
+			}
 		}
 
-		//if ((ampR->size() != m->size()) && (m->size() != n->size())) {
-		if ((ampR->size() != index->size()) && (ampI->size() != index->size())) {
-			throw length_error("ampR, ampI, and index vectors should be identical length");
-		}
 
+		for(int ii = 0; ii < shape(3); ii++) {
+			for(int ij=0; ij < shape(2); ij++) {
+				for(int ik=(ap->ny-xSize)/2; ik < (ap->ny + xSize)/2; ik++) {
+					for(int il=(ap->nx-ySize)/2; il < (ap->nx + ySize)/2; il++) {
+						int zk = ik - (ap->nx-xSize)/2;
+						int zl = il - (ap->ny-ySize)/2;
 
-		zernikeTermLookup(index, ampR, xCoords, yCoords, ySize, xSize, &zReal);
-		zernikeTermLookup(index, ampI, xCoords, yCoords, ySize, xSize, &zImag);
-
-		for (int ii = 0; ii < ySize; ii++){
-			for(int jj = 0; jj < xSize; jj++) {
-				zTerm[ii][jj] = Complex(zReal[ii][jj], zImag[ii][jj]);
+						//tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zl][zk];
+						tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[ii][zk][zl];
+					}
+				}
 			}
 		}
 
 		// Null aperture and get normalized, fractional radius of nulling
 		// to scale ap->dx and ap->dy
-		//nullAperture(m, n, ampR, ampI, xCoords, yCoords, xSize, ySize, &zTerm);
-
-		for(int ii=0; ii < shape(3); ii++) {
-			for(int ij=0; ij < shape(2); ij++) {
-				for(int ik=(ap->ny-ySize)/2; ik < (ap->ny + ySize)/2; ik++) {
-					for(int il=(ap->nx-xSize)/2; il < (ap->nx + xSize)/2; il++) {
-						int zk = ik - (ap->ny-ySize)/2;
-						int zl = il - (ap->nx-xSize)/2;
-
-						tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zl][zk];
-					}
-				}
-			}
-		}
-		
+		//nullAperture(m, n, ampR, ampI, xCoords, yCoords, ySize, xSize, &zTerm);
+	
 		ap->aperture->put(tmpImg);
 
 		return 0;
@@ -342,24 +389,14 @@ namespace casa {
 
 
 
-	Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
-											Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes)
-	{
-		/* Write function to sum individual Zernike surfaces with the
-		 * appropriate amplitudes */
+	//Int ZernikeCalc::calculateApertureZ(ApertureCalcParams *ap, Vector< Vector<float> > *xCoords,
+	//										Vector< Vector<float> > *yCoords, const int xSize, const int ySize, string filename, int inStokes)
+	//{
+	//	/* Write function to sum individual Zernike surfaces with the
+	//	 * appropriate amplitudes */
 
-
-		Vector<double> ampR;
-		Vector<double> ampI;
-		//Vector<int> m;
-		//Vector<int> n;
-		Vector<int> index;
-
-		readCoeffsFileLookup(ap, filename, &ampR, &ampI, &index, inStokes);
-		fillAperture(&ampR, &ampI, &index, xCoords, yCoords, xSize, ySize, ap);
-
-		return 0;
-	}
+	//	return 0;
+	//}
 
 
 	/* buildApertureZ contructs the aperture image within ApertureCalcParams,
@@ -369,7 +406,7 @@ namespace casa {
 	 * appropriate plane in ap->aperture
 	 */
 
-	Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap, int inStokes) {
+	Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap) {
 
 		string telescope_name;
 		char const *name = getenv("TNAME");
@@ -440,7 +477,17 @@ namespace casa {
 			delete(buff);
 		}
 
-		calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
+
+		Vector<Vector<double>> ampR;
+		Vector<Vector<double>> ampI;
+		//Vector<int> m;
+		//Vector<int> n;
+		Vector<Vector<int>> index;
+
+		readCoeffsFileLookup(ap, filename, &ampR, &ampI, &index);
+		fillAperture(&ampR, &ampI, &index, &xCoords, &yCoords, xSize, ySize, ap);
+
+		//calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
 
 		return 0;
 	}
