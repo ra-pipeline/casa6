@@ -67,7 +67,7 @@ MSCacheVolMeter::MSCacheVolMeter(const MeasurementSet& ms,
 		nCorrPerDDID_(),
 		nAnt_(0) {
 
-	ROMSColumns msCol(ms);
+	MSColumns msCol(ms);
 
 	// Initialize chunks and rows counters
 	nDDID_ = msCol.dataDescription().nrow();
@@ -270,6 +270,7 @@ String MSCacheVolMeter::evalVolume(map<PMS::Axis,Bool> axes, Vector<Bool> axesma
 			case PMS::SNR:
 			case PMS::TEC:
 			case PMS::ANTPOS:
+			case PMS::POLN:
 				break;
 			case PMS::NONE:
 				break;
@@ -461,6 +462,7 @@ String MSCacheVolMeter::evalVolume(std::vector<IPosition> vbShapes,
 			case PMS::SNR:
 			case PMS::TEC:
 			case PMS::ANTPOS:
+			case PMS::POLN:
 			case PMS::NONE:
 				break;
 			} // switch

@@ -877,12 +877,12 @@ void SingleDishSkyCal::calcWtScale()
   map<Int, Matrix<Double> > wtMap;
   if (iter == wtScaleData_.end()) {
     debuglog << "construct weight scaling data for obs " << currObs() << " spw " << currSpw() << debugpost;
-    CTInterface cti(*ct_);
-    MSSelection mss;
-    mss.setObservationExpr(String::toString(currObs()));
-    mss.setSpwExpr(String::toString(currSpw()));
     debuglog << "number of antennas = " << nAnt() << debugpost;
     for (Int iAnt = 0; iAnt < nAnt(); ++iAnt) {
+      CTInterface cti(*ct_);
+      MSSelection mss;
+      mss.setObservationExpr(String::toString(currObs()));
+      mss.setSpwExpr(String::toString(currSpw()));
       mss.setAntennaExpr(String::toString(iAnt) + "&&&");
       TableExprNode ten = mss.toTableExprNode(&cti);
       NewCalTable temp;
@@ -1355,7 +1355,7 @@ MeasurementSet SingleDishOtfCal::selectMS(MeasurementSet const &ms)
 
   // Check the coordinates system type used to store the pointing measurements
   const MSPointing& tbl_pointing = ms.pointing();
-  ROMSPointingColumns pointing_cols(tbl_pointing);
+  MSPointingColumns pointing_cols(tbl_pointing);
   const ROArrayMeasColumn< MDirection >& direction_cols =  pointing_cols.directionMeasCol();
   const MeasRef<MDirection>& direction_ref_frame = direction_cols.getMeasRef();
   uInt ref_frame_type = direction_ref_frame.getType();

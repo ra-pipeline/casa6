@@ -1164,6 +1164,13 @@ Calibrater::correct2(String mode)
       // Ensure apply list non-zero and properly sorted
       ve_p->setapply(vc_p);
 
+      bool forceOldVIByEnv(false);
+      forceOldVIByEnv = (getenv("VI1CAL")!=NULL);
+      if (forceOldVIByEnv && anyEQ(ve_p->listTypes(),VisCal::A)) {
+	logSink() << LogIO::WARN << "Using VI2 calibration apply.  AMueller (uvcontsub) no longer requires VI1 for apply." << LogIO::POST;
+      }
+
+      /*   CAS-12434 (2019Jun07, gmoellen): AMueller works with VB2 in _apply_ (only) context now
       // Trap uvcontsub case, since it does not yet handlg VB2
       if (anyEQ(ve_p->listTypes(),VisCal::A)) {
 
@@ -1175,7 +1182,7 @@ Calibrater::correct2(String mode)
 	else
 	  throw(AipsError("Cannot handle AMueller (uvcontsub) and other types simultaneously."));
       }
-
+      */
       
       // Report the types that will be applied
       applystate();
@@ -1633,8 +1640,8 @@ Bool Calibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 		vi::VisibilityIterator2 vi2(*ms_p, sc, true);
 		vi::VisBuffer2 *vb = vi2.getVisBuffer();
 
-		ROMSColumns mscol(*ms_p);
-		const ROMSSpWindowColumns& msspw(mscol.spectralWindow());
+		MSColumns mscol(*ms_p);
+		const MSSpWindowColumns& msspw(mscol.spectralWindow());
 		uInt nSpw = msspw.nrow();
 		Vector<Double> effChBw(nSpw, 0.0);
 		for (uInt ispw = 0; ispw < nSpw; ++ispw) {
@@ -1950,8 +1957,8 @@ Bool Calibrater::initWeights(String wtmode, Bool dowtsp) {
     vi::VisibilityIterator2 vi2(*ms_p,sc,true);
     vi::VisBuffer2 *vb = vi2.getVisBuffer();
 
-    ROMSColumns mscol(*ms_p);
-    const ROMSSpWindowColumns& msspw(mscol.spectralWindow());
+    MSColumns mscol(*ms_p);
+    const MSSpWindowColumns& msspw(mscol.spectralWindow());
     uInt nSpw=msspw.nrow();
     Vector<Double> effChBw(nSpw,0.0);
     for (uInt ispw=0;ispw<nSpw;++ispw) {
@@ -2171,8 +2178,8 @@ Bool Calibrater::initWeights(Bool doBT, Bool dowtsp) {
     vi::VisibilityIterator2 vi2(*ms_p,sc,true);
     vi::VisBuffer2 *vb = vi2.getVisBuffer();
 
-    ROMSColumns mscol(*ms_p);
-    const ROMSSpWindowColumns& msspw(mscol.spectralWindow());
+    MSColumns mscol(*ms_p);
+    const MSSpWindowColumns& msspw(mscol.spectralWindow());
     uInt nSpw=msspw.nrow();
     Vector<Double> effChBw(nSpw,0.0);
     for (uInt ispw=0;ispw<nSpw;++ispw) {
@@ -2497,7 +2504,7 @@ void Calibrater::fluxscale(const String& infile,
 
       //Bool incremental=false;
       // Make fluxscale calculation
-      Vector<String> fldnames(ROMSFieldColumns(ms_p->field()).name().getColumn());
+      Vector<String> fldnames(MSFieldColumns(ms_p->field()).name().getColumn());
       //fsvj_->fluxscale(refField,tranField,refSpwMap,fldnames,oFluxScaleFactor,
       fsvj_->fluxscale(outfile,refField,tranField,refSpwMap,fldnames,inGainThres,antSel,
         timerangeSel,scanSel,oFluxScaleFactor, oListFile,incremental,fitorder,display);
@@ -3393,7 +3400,8 @@ casacore::Bool Calibrater::genericGatherAndSolve()
       // Size the solvePar arrays inside SVC                                                                                
       //  (smart:  if freqDepPar()=F, uses 1)                                                                               
       //  returns the number of channel solutions to iterate over                                                           
-      Int nChanSol=svc_p->sizeSolveParCurrSpw(sdbs.nChannels());
+      //Int nChanSol=svc_p->sizeSolveParCurrSpw(sdbs.nChannels());
+      Int nChanSol=svc_p->sizeSolveParCurrSpw((svc_p->freqDepPar() ? sdbs.nChannels() : 1));
 
       if (svc_p->useGenericSolveOne()) {
 
@@ -4450,8 +4458,8 @@ Bool OldCalibrater::initWeightsWithTsys(String wtmode, Bool dowtsp,
 		vi::VisibilityIterator2 vi2(*ms_p, sc, true);
 		vi::VisBuffer2 *vb = vi2.getVisBuffer();
 
-		ROMSColumns mscol(*ms_p);
-		const ROMSSpWindowColumns& msspw(mscol.spectralWindow());
+		MSColumns mscol(*ms_p);
+		const MSSpWindowColumns& msspw(mscol.spectralWindow());
 		uInt nSpw = msspw.nrow();
 		Vector<Double> effChBw(nSpw, 0.0);
 		for (uInt ispw = 0; ispw < nSpw; ++ispw) {
@@ -4804,7 +4812,7 @@ void OldCalibrater::fluxscale(const String& infile,
 
       //Bool incremental=false;
       // Make fluxscale calculation
-      Vector<String> fldnames(ROMSFieldColumns(ms_p->field()).name().getColumn());
+      Vector<String> fldnames(MSFieldColumns(ms_p->field()).name().getColumn());
       //fsvj_->fluxscale(refField,tranField,refSpwMap,fldnames,oFluxScaleFactor,
       fsvj_->fluxscale(outfile,refField,tranField,refSpwMap,fldnames,inGainThres,antSel,
         timerangeSel,scanSel,oFluxScaleFactor, oListFile,incremental,fitorder,display);
@@ -5645,7 +5653,7 @@ void OldCalibrater::selectChannel(const String& mode,
   if(dataMode_p=="channel") {
     // *** this bit here is temporary till we unifomize data selection
     //Getting the selected SPWs
-    ROMSMainColumns msc(*mssel_p);
+    MSMainColumns msc(*mssel_p);
     Vector<Int> dataDescID = msc.dataDescId().getColumn();
     Bool dum;
     Sort sort( dataDescID.getStorage(dum),sizeof(Int) );
