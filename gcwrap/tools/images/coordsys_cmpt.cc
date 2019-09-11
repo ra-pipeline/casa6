@@ -2664,10 +2664,10 @@ casac::record* coordsys::topixel(const casac::variant& value) {
     _setup(__FUNCTION__);
     auto shouldBeWorld = True;
     auto verbose = False;
-    casac::variant tmpv(value);
+    casac::variant tmpv = value;
     Bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
     // Check that value is in absolute coordinates
-    Bool shouldBeAbs(true);
+    Bool shouldBeAbs = true;
     Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
     // I think rtn2 will always be True, because checkAbsRel() will throw
     // otherwise, but leave for now.
@@ -2679,7 +2679,7 @@ casac::record* coordsys::topixel(const casac::variant& value) {
     // Convert value to a Record
     auto isAbs = True;
     auto first = True;
-    Record *rec = coordinateValueToRecord(value, isWorld, isAbs, first);
+    unique_ptr<Record> rec(coordinateValueToRecord(value, isWorld, isAbs, first));
     if (! rec) {
         *_log << LogIO::SEVERE
             << "Conversion of value to Record failed in coordinateValueToRecord"
@@ -2695,7 +2695,7 @@ casac::record* coordsys::topixel(const casac::variant& value) {
     if (!_csys->toPixel (pixel, world)) {
         *_log << _csys->errorMessage() << LogIO::EXCEPTION;
     }
-    delete rec;
+    // delete rec;
     Record tmpRec;
     tmpRec.define("numeric",pixel);
     tmpRec.define("pw_type","pixel");
@@ -3563,7 +3563,7 @@ void coordsys::recordToWorldVector (Vector<Double>& out, String& type,
   //
 {
 
-	  *_log << LogOrigin("coordsys", __FUNCTION__);
+	  *_log << LogOrigin("coordsys", __func__);
 
   Bool done = false;
   if (rec.isDefined("numeric")) {
@@ -4336,7 +4336,7 @@ bool coordsys::_isValueWorld(
 Bool coordsys::checkAbsRel(
     casac::variant& value, casacore::Bool shouldBeAbs
 ) {
-    _setup(__FUNCTION__);
+    _setup(__func__);
     if (value.type() == ::casac::variant::RECORD) {
         std::unique_ptr<Record> rec(toRecord(value.asRecord()));
         if(rec->isDefined("ar_type")) {
@@ -4382,7 +4382,7 @@ Record* coordsys::coordinateValueToRecord(
     //
     // If value is unset, the reference pixel/value is used.  Otherwise,
     // missing axes are padded in the C++.
-    _setup(__FUNCTION__);
+    _setup(__func__);
     std::unique_ptr<Record> rec(new Record());
     if (value.type() == ::casac::variant::BOOLVEC) {
         // value is unset
@@ -4446,9 +4446,9 @@ Record* coordsys::coordinateValueToRecord(
             String s = tmpv.asString();
             Int maxn = 50;
             // FIXME no to small chance of memory leak
-            String *sa = new String[maxn];
+            unique_ptr<String> sa(new String[maxn]);
             String sep = " ";
-            int n = split(s, sa, maxn, sep);
+            int n = split(s, sa.get(), maxn, sep);
             if (n == 1) {
                 // quantum string such as '4kHz'
                 rec->define("qstring", s);
@@ -4456,14 +4456,14 @@ Record* coordsys::coordinateValueToRecord(
             else {
                 Vector<String> sarr(n);
                 for (int i=0; i < n; ++i) {
-                    sarr[i] = sa[i];
+                    sarr[i] = sa.get()[i];
                 }
                 RecordDesc rd;
                 rd.addField("string", TpArrayString, IPosition(1, n));
                 rec.reset(new Record(rd));
                 rec->define("string", sarr);
             }
-            delete [] sa;
+            //delete [] sa;
         }
         else {
             // Convert to numeric e.g. "1 20" -> [1,20]
