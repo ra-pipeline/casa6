@@ -2661,7 +2661,7 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
 
 casac::record* coordsys::topixel(const casac::variant& value) {
     std::vector<double> rstat;
-    _setup(__FUNCTION__);
+    _setup(__func__);
     auto shouldBeWorld = True;
     auto verbose = False;
     casac::variant tmpv = value;
@@ -2695,7 +2695,6 @@ casac::record* coordsys::topixel(const casac::variant& value) {
     if (!_csys->toPixel (pixel, world)) {
         *_log << _csys->errorMessage() << LogIO::EXCEPTION;
     }
-    // delete rec;
     Record tmpRec;
     tmpRec.define("numeric",pixel);
     tmpRec.define("pw_type","pixel");
