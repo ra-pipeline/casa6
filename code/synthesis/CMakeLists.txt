@@ -679,8 +679,10 @@ install (FILES
 	Parallel/Algorithm.h
 	Parallel/Applicator.h
 	Parallel/MPIError.h
-	Parallel/PTransport.h
 	Parallel/PabloIO.h
+	Parallel/MPITransport.h
+	Parallel/PTransport.h
+	Parallel/SerialTransport.h
 	DESTINATION include/casacode/synthesis/Parallel
 	)
 install (FILES 
@@ -861,7 +863,6 @@ casa_add_assay( synthesis MeasurementEquations/test/tImager.cc )
 casa_add_assay( synthesis MeasurementEquations/test/tIncCEMemModel.cc )
 casa_add_assay( synthesis MeasurementEquations/test/tLatConvEquation.cc )
 casa_add_assay( synthesis MeasurementEquations/test/tStokesUtil.cc )
-casa_add_assay( synthesis Parallel/test/tApplicator.cc )
 casa_add_assay( synthesis CalTables/test/tCalInterpolation.cc )
 casa_add_assay( synthesis CalTables/test/tCalIntpMatch.cc )
 casa_add_assay( synthesis CalTables/test/tNewCalTable.cc )
@@ -883,6 +884,7 @@ casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tFTMachine
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tGridFT.cc TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tPBMath1DEVLA.cc  ) 
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSynthesisImager.cc  TransformMachines2/test/MakeMS.cc )
+casa_add_unit_test( MODULES synthesis SOURCES Parallel/test/tApplicator.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSynthesisImagerVi2.cc  TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES Utilities/test/tFFT2D.cc  ) 
 casa_add_unit_test( MODULES synthesis SOURCES CalTables/test/tCTPatchedInterp.cc )
