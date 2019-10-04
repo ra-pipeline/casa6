@@ -45,10 +45,8 @@ void WriteMSAlgorithm::get(){
 void WriteMSAlgorithm::put(){
   if(applicator.isSerial())
     applicator.put(-1);
-  status=-1000;
   cerr << "in put " << status << endl;
   applicator.put(status);
-  //applicator.put(Int(-2000));
 
 };
 
