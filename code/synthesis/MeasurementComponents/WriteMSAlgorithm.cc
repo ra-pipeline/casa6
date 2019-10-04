@@ -43,6 +43,9 @@ void WriteMSAlgorithm::get(){
 };
 
 void WriteMSAlgorithm::put(){
+  ///Looks like there is a bug in Serial transport where the
+  //Applicator::done() signal seems to be lost
+  //Manually force sending it here.
   if(applicator.isSerial())
     applicator.put(-1);
   cerr << "in put " << status << endl;
