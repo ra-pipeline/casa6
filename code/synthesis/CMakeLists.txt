@@ -295,6 +295,7 @@ casa_add_library( synthesis
  MeasurementComponents/VisCalSolver.cc
  MeasurementComponents/VisCalSolver2.cc
  MeasurementComponents/VisVector.cc
+ MeasurementComponents/WriteMSAlgorithm.cc
  MeasurementComponents/FiltrationTVI.cc
  MeasurementComponents/SDDoubleCircleFilter.cc
  TransformMachines/VisibilityResamplerBase.cc
@@ -572,6 +573,7 @@ install (FILES
 	MeasurementComponents/WBCleanImageSkyModel.h
 	MeasurementComponents/WFCleanImageSkyModel.h
 	MeasurementComponents/WOnlyProjectFT.h
+        MeasurementComponents/WriteMSAlgorithm.h
 	MeasurementComponents/XCorr.h
 	MeasurementComponents/nPBWProjectFT.h
 	MeasurementComponents/rGridFT.h
@@ -850,6 +852,7 @@ casa_add_assay( synthesis MeasurementComponents/test/tKJones.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tPBMath.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tPBMath2D.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tPBTable.cc )
+casa_add_assay( synthesis MeasurementComponents/test/tWriteParallel.cc )
 #casa_add_assay( synthesis MeasurementComponents/test/tTrVI2.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tVPSkyJones.cc )
 casa_add_demo ( synthesis MeasurementEquations/test/dCEMemModel.cc )
