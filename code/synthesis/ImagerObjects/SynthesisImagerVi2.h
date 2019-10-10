@@ -48,8 +48,10 @@ public:
 
   SynthesisImagerVi2();
   virtual ~SynthesisImagerVi2();
+  using SynthesisImager::selectData;
   virtual casacore::Bool selectData(const SynthesisParamsSelect& selpars);
   virtual casacore::Bool defineImage(SynthesisParamsImage& impars, const SynthesisParamsGrid& gridpars);
+  virtual casacore::Bool defineImage(casacore::CountedPtr<SIImageStore> imstor, const casacore::String& ftmachine);
   virtual casacore::Bool weight(const casacore::String& type="natural", 
 	      const casacore::String& rmode="norm",
 	      const casacore::Quantity& noise=casacore::Quantity(0.0, "Jy"), 

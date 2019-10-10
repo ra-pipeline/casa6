@@ -652,6 +652,34 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
     return true;
   }
 
+Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, 
+				    const String& ftmachine)
+  {
+    CountedPtr<refim::FTMachine> ftm, iftm;
+
+    // The following call to createFTMachine() uses the
+    // following defaults
+    //
+    // facets=1, wprojplane=1, padding=1.0, useAutocorr=false, 
+    // useDoublePrec=true, gridFunction=String("SF")
+    //
+    createFTMachine(ftm, iftm, ftmachine);
+    
+    Int id=itsMappers.nMappers();
+    CoordinateSystem csys =imstor->residual()->coordinates();
+    IPosition imshape=imstor->residual()->shape();
+    Int nx=imshape[0], ny=imshape[1];
+    if( (id==0) || (nx*ny > itsMaxShape[0]*itsMaxShape[1]))
+      {
+	itsMaxShape=imshape;
+	itsMaxCoordSys=csys;
+      }
+
+    itsMappers.addMapper(  createSIMapper( "default", imstor, ftm, iftm, id ) );
+    
+    return true;
+  }
+
 
  Bool SynthesisImagerVi2::weight(const String& type, const String& rmode,
 			       const Quantity& noise, const Double robust,
