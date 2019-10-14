@@ -422,7 +422,7 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 				 const String& timetype,
 				 const String& freqtype,
 				 const String& fieldtype,
-				 const ROMSColumns& mscol,
+				 const MSColumns& mscol,
 				 Vector<Int> spwmap,
 				 const CTTIFactoryPtr cttifactoryptr) :
   ct_(ct),
@@ -1033,12 +1033,12 @@ void CTPatchedInterp::makeInterpolators() {
 
 void CTPatchedInterp::setFldMap(const MSField& msfld) {
   
-  ROMSFieldColumns fcol(msfld);
+  MSFieldColumns fcol(msfld);
   setFldMap(fcol);
 
 }
 
-void CTPatchedInterp::setFldMap(const ROMSFieldColumns& fcol) {
+void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
 
    // Set the default fldmap
    setDefFldMap();
@@ -1184,8 +1184,8 @@ void CTPatchedInterp::setSpwMap(Vector<Int>& spwmap) {
 
 
   // Alert user if too many spws specified
-  //  TBD
-  //  if (spwmap.nelements()>nMSSpw_)
+  if (spwmap.nelements()>uInt(nMSSpw_))
+    throw(AipsError("Specified spwmap has more elements ("+String::toString(spwmap.nelements())+") than the number of spectral windows in the MS ("+String::toString(nMSSpw_)+")."));
     
   // Handle auto-fanout
   if (spwmap(0)==-999) {

@@ -323,7 +323,7 @@ public:
   virtual void setMovingSource(const casacore::MDirection& mdir);
 
   //reset stuff in an FTMachine
-  virtual void reset(){};
+  virtual void reset();
 
   //set frequency interpolation type
   virtual void setFreqInterpolation(const casacore::String& method);
@@ -420,7 +420,7 @@ protected:
 
   casacore::Int lastFieldId_p;
   casacore::Int lastMSId_p;
-  casacore::CountedPtr<casacore::ROMSColumns> romscol_p;
+  casacore::CountedPtr<casacore::MSColumns> romscol_p;
   //Use douple precision grid in gridding process
   casacore::Bool useDoubleGrid_p;
 

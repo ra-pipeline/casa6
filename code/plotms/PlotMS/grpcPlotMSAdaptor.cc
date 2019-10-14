@@ -406,7 +406,7 @@ namespace casa {
         }
         if (y.size( ) > 0) {
             bool ok = false;
-            auto a = PMS::axis(x, &ok);
+            auto a = PMS::axis(y, &ok);
             if (ok) cache->setYAxis(a,dataindex);
         }
         if (xdata.size( ) > 0) {
@@ -517,6 +517,37 @@ namespace casa {
         return grpc::Status::OK;
     }
 
+    // -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----
+    ::grpc::Status grpcPlotMS::setShowImage( ::grpc::ServerContext *context,
+                                             const ::rpc::plotms::SetToggle *req,
+                                             ::google::protobuf::Empty* ) {
+        static const auto debug = getenv("GRPC_DEBUG");
+        if (debug) {
+            std::cout << "received setShowImage( ... ) event... (thread " <<
+                std::this_thread::get_id() << ")" << std::endl;
+            fflush(stdout);
+        }
+
+        int index = req->index( );
+        if ( invalid_index(index) ) {
+            if (debug) std::cout << "ERROR index out of range in setShowImage(" << index << ")" << std::endl;
+            return grpc::Status(grpc::StatusCode::OUT_OF_RANGE, "index out of range");
+        }
+
+        bool show = req->state( );
+        bool update = req->update( );
+        ppcache(index)->setShowImage(show);
+
+        std::promise<bool> prom;
+        qtGO( [&]( ) {
+                  if (update) update_parameters(index);
+                  prom.set_value(true);
+              } );
+        auto fut = prom.get_future( );
+        fut.get( );
+
+        return grpc::Status::OK;
+    }
 
     // -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----  -----
     void grpcPlotMS::populate_selection( const ::rpc::plotms::SetSelection &req, PlotMSSelection &sel ) {
@@ -630,19 +661,19 @@ namespace casa {
 
         bool update = req->update( );
 
-        auto data = ppdata(index);
-        PlotMSTransformations trans(data->transformations( ));
-        trans.setFrame(req->freqframe( ));
-        trans.setVelDef(req->veldef( ));
-        casacore::String err;
-        casacore::QuantumHolder qh;
-        if (qh.fromString(err, req->restfreq( ))) trans.setRestFreq(qh.asQuantity( ));
-        trans.setXpcOffset(req->xshift( ));
-        trans.setYpcOffset(req->yshift( ));
-        data->setTransformations(trans);
-
         std::promise<bool> prom;
         qtGO( [&]( ) {
+                  auto data = ppdata(index);
+                  PlotMSTransformations trans(data->transformations( ));
+                  trans.setFrame(req->freqframe( ));
+                  trans.setVelDef(req->veldef( ));
+                  casacore::String err;
+                  casacore::QuantumHolder qh;
+                  if (qh.fromString(err, req->restfreq( ))) trans.setRestFreq(qh.asQuantity( ));
+                  trans.setXpcOffset(req->xshift( ));
+                  trans.setYpcOffset(req->yshift( ));
+                  data->setTransformations(trans);
+
                   if (update) update_parameters(index);
                   prom.set_value(true);
               } );
@@ -751,23 +782,29 @@ namespace casa {
         bool update = req->update( );
         auto param = ppiter(index);
 
-        PlotMSIterParam iter(param->iterParam( ));
-        iter.setIterAxis(req->iteraxis( ));
-        iter.setGridRow(req->rowindex( ));
-        iter.setGridCol(req->colindex( ) );
-        if (req->iteraxis( ) == "") {
-            iter.setGlobalScaleX(false);
-            iter.setGlobalScaleY(false);
-            iter.setCommonAxisX(false);
-            iter.setCommonAxisY(false);
-        } else {
-            iter.setGlobalScaleX(req->xselfscale( ));
-            iter.setGlobalScaleY(req->yselfscale( ));
-            iter.setCommonAxisX(req->commonaxisx( ));
-            iter.setCommonAxisY(req->commonaxisy( ));
-        }
+        std::promise<bool> prom;
+        qtGO( [&]( ) {
+                  PlotMSIterParam iter(param->iterParam( ));
+                  iter.setIterAxis(req->iteraxis( ));
+                  iter.setGridRow(req->rowindex( ));
+                  iter.setGridCol(req->colindex( ) );
+                  if (req->iteraxis( ) == "") {
+                      iter.setGlobalScaleX(false);
+                      iter.setGlobalScaleY(false);
+                      iter.setCommonAxisX(false);
+                      iter.setCommonAxisY(false);
+                  } else {
+                      iter.setGlobalScaleX(req->xselfscale( ));
+                      iter.setGlobalScaleY(req->yselfscale( ));
+                      iter.setCommonAxisX(req->commonaxisx( ));
+                      iter.setCommonAxisY(req->commonaxisy( ));
+                  }
+                  param->setIterParam(iter);
+                  prom.set_value(true);
+              } );
 
-        param->setIterParam(iter);
+        auto fut = prom.get_future( );
+        fut.get( );
         return grpc::Status::OK;
     }
 
@@ -936,11 +973,11 @@ namespace casa {
         bool update = req->update( );
         string pos = req->position( );
         bool show = req->show( );
-        if ( show && pos == "" ) pos = "upperright";
-		ppcan(index)->showLegend( show, pos, 0);
 
         std::promise<bool> prom;
         qtGO( [&]( ) {
+                  if ( show && pos == "" ) pos = "upperright";
+                  ppcan(index)->showLegend( show, pos, 0);
                   if (update) update_parameters(index);
                   prom.set_value(true);
               } );
@@ -1099,26 +1136,26 @@ namespace casa {
 
         bool update = req->update( );
 
-        auto canvas = ppcan(index);
-        canvas->showGridMajor(req->showmajor( ));
-        canvas->showGridMinor(req->showminor( ));
-        {   PlotLinePtr plp = canvas->gridMajorLine();
-			plp->setColor(req->majorcolor( ));
-			PlotLine::Style style = StyleFromString(req->majorstyle( ));
-			plp->setStyle(style);
-			plp->setWidth(req->majorwidth( ));
-			canvas->setGridMajorLine(plp);
-        }
-        {   PlotLinePtr plp = canvas->gridMinorLine() ;
-			plp->setColor(req->minorcolor( ));
-			PlotLine::Style style = StyleFromString(req->minorstyle( ));
-			plp->setStyle(style);
-			plp->setWidth(req->minorwidth( ));
-			canvas->setGridMinorLine(plp);
-        }
-
         std::promise<bool> prom;
         qtGO( [&]( ) {
+                  auto canvas = ppcan(index);
+                  canvas->showGridMajor(req->showmajor( ));
+                  canvas->showGridMinor(req->showminor( ));
+                  {   PlotLinePtr plp = canvas->gridMajorLine();
+                      plp->setColor(req->majorcolor( ));
+                      PlotLine::Style style = StyleFromString(req->majorstyle( ));
+                      plp->setStyle(style);
+                      plp->setWidth(req->majorwidth( ));
+                      canvas->setGridMajorLine(plp);
+                  }
+                  {   PlotLinePtr plp = canvas->gridMinorLine() ;
+                      plp->setColor(req->minorcolor( ));
+                      PlotLine::Style style = StyleFromString(req->minorstyle( ));
+                      plp->setStyle(style);
+                      plp->setWidth(req->minorwidth( ));
+                      canvas->setGridMinorLine(plp);
+                  }
+
                   if (update) update_parameters(index);
                   prom.set_value(true);
               } );
