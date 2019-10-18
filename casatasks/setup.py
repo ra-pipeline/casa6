@@ -122,7 +122,7 @@ def compute_version( ):
         (major, minor) = args.version.split(".")
         return(int(major), int(minor))
     else:
-        proc = Popen( [ "version" ], stdout=PIPE, stderr=PIPE )
+        proc = Popen( [ "./version" ], stdout=PIPE, stderr=PIPE )
         out,err = pipe_decode(proc.communicate( ))
         (major, minor) = out.split( )[0].split(".")
         print((major,minor))
