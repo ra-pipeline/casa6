@@ -359,6 +359,7 @@ casa_add_library( synthesis
  ImagerObjects/CubeMajorCycleAlgorithm.cc
  ImagerObjects/SIImageStore.cc
  ImagerObjects/SIImageStoreMultiTerm.cc
+ ImagerObjects/SimpleSIImageStore.cc
  ImagerObjects/SIMapperCollection.cc
  ImagerObjects/SIMapper.cc
  ImagerObjects/SIMapperImageMosaic.cc
@@ -639,6 +640,7 @@ install (FILES
         ImagerObjects/CubeMajorCycleAlgorithm.h
 	ImagerObjects/SIImageStore.h
 	ImagerObjects/SIImageStoreMultiTerm.h
+        ImagerObjects/SimpleSIImageStore.h
 	ImagerObjects/SIMapperCollection.h
 	ImagerObjects/SIMapper.h
 	ImagerObjects/SIMapperImageMosaic.h

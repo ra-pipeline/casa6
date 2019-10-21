@@ -41,7 +41,7 @@ int main(Int argc, Char *argv[])
   Bool assigned; //(casa::casa::applicator.nextAvailProcess(pwrite, rank));
   Bool allDone(false);
   if(casa::applicator.isController()){
-    for (int k=0; k < 100; ++k){
+    for (int k=0; k < 4; ++k){
       assigned=casa::applicator.nextAvailProcess(pwrite, rank);
       cerr << "assigned "<< assigned << endl;
       while(!assigned){

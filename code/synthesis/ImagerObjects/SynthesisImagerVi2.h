@@ -190,6 +190,11 @@ public:
 
   // Version of major cycle code with mappers in a loop outside vi/vb.
   virtual void runMajorCycle2(const casacore::Bool dopsf=false, const casacore::Bool savemodel=false);
+  
+  virtual void runCubePSFGridding();
+  
+  virtual void runCubeResidualGridding(casacore::Bool savemodel=false);
+  
  
  void createMosFTMachine(casacore::CountedPtr<casa::refim::FTMachine>& theFT,
                          casacore::CountedPtr<casa::refim::FTMachine>&  theIFT,

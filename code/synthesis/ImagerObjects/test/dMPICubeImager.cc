@@ -50,6 +50,8 @@ int main(int argc, char **argv)
 	Quantity freqBeg;
 	Quantity freqWidth;
 	///Lets make the ms
+	if(casa::applicator.isController())
+ {
 	{
 		MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
 		
@@ -104,13 +106,20 @@ int main(int argc, char **argv)
 	imgr.defineImage(imSel,gridSel);
 	imgr.weight("natural");
 	CountedPtr<SIImageStore> imstor = imgr.imageStore(0);
-	
+	// checking that psf,  residual and sumwt is allDone
+	cerr << "shapes " <<  imstor->residual()->shape() <<  " " <<  imstor->psf()->shape() <<  " " <<  imstor->sumwt()->shape() <<  endl;
+	//imstor->psf()->set(0.0);
+	imstor->psf()->unlock();
+	//imstor->residual()->set(0.0);
+	//imstor->residual()->flush();
+	imstor->residual()->unlock();
+	imstor->sumwt()->unlock();
 	Record gridparsRec = gridSel.toRecord();
 	Record controlRecord;                                      // Dummy for now
 	Int rank(0);
 	Bool assigned; //(casa::casa::applicator.nextAvailProcess(pwrite, rank));
 	Bool allDone(false);
-	if(casa::applicator.isController()) {
+	//if(casa::applicator.isController()) {
         for (Int k=0; k < numchan; ++k) {
             assigned=casa::applicator.nextAvailProcess(*cmc, rank);
             cerr << "assigned "<< assigned << endl;

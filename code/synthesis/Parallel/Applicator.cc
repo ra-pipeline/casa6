@@ -46,7 +46,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 Applicator::Applicator() : comm(0), algorithmIds( ),
   knownAlgorithms( ), LastID(101), usedAllThreads(false),
-  serial(true), nProcs(0), procStatus(0)
+                           serial(true), nProcs(0), procStatus(0), initialized_p(false)
 {
 // Default constructor; requires later init().
 }
@@ -74,9 +74,10 @@ void Applicator::initThreads(Int argc, Char *argv[]){
 
    // A no-op if not using MPI
 #ifdef HAVE_MPI
-  if (debug_p) {
+  //if (debug_p) {
+  if(initialized_p) return;
       cerr << "In initThreads. argc: " << argc << ", argv: " << argv << '\n';
-  }
+      //}
   // Initialize the MPI transport layer
   try {
      comm = new MPITransport(argc, argv);
@@ -93,7 +94,7 @@ void Applicator::initThreads(Int argc, Char *argv[]){
      }
 
   } catch (MPIError x) {
-    cerr << x.getMesg() << endl;
+    cerr << x.getMesg() << " doing serial "<< endl;
     initThreads();
   } 
 
@@ -116,6 +117,8 @@ void Applicator::init(Int argc, Char *argv[])
 {
 // Initialize the process and parallel transport layer
 //
+  cerr <<"Applicatorinit " << initialized_p << endl;
+  if(comm) return;
   // Fill the map of known algorithms
   defineAlgorithms();
 
@@ -135,7 +138,7 @@ void Applicator::init(Int argc, Char *argv[])
   (void)argv;
   initThreads();
 #endif
-
+  initialized_p=true;
   return;
 }
 
@@ -289,7 +292,8 @@ void Applicator::done()
 {
 // Signal that a worker process is done
 //
-  put(DONE);
+  Int donesig=DONE;
+  put(donesig);
   return;
 }
 

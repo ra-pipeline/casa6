@@ -104,14 +104,14 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <iomanip>
-
+#include <synthesis/Parallel/Applicator.h>
 
 using namespace std;
 
 using namespace casacore;
 
 namespace casa { //# NAMESPACE CASA - BEGIN
-
+  extern Applicator applicator;
   SynthesisImagerVi2::SynthesisImagerVi2() : SynthesisImager(), vi_p(0), fselections_p(nullptr) {
 
     mss_p.resize(0);
@@ -657,6 +657,7 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
   {
     CountedPtr<refim::FTMachine> ftm, iftm;
 
+	cerr << "defineImage Type" << imstor->getType() << endl;
     // The following call to createFTMachine() uses the
     // following defaults
     //

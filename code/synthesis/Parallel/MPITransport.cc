@@ -56,14 +56,18 @@ MPITransport::MPITransport(Int argc, Char *argv[]) : PTransport()
    }
 // Construct from argc, argv
 //
-   if(MPI_Init(&argc, &argv) == MPI_SUCCESS){
+   int flag=0;
+   MPI_Initialized(&flag);
+   cerr << "FLAG " << flag << endl;
+   if((flag && isController()) || MPI_Init(&argc, &argv) == MPI_SUCCESS){
+     //if(MPI_Init(&argc, &argv) == MPI_SUCCESS){
       MPI_Comm_rank(MPI_COMM_WORLD, &myCpu);
       MPI_Comm_size(MPI_COMM_WORLD, &numprocs);
       // Set default tag and source/destination
       setAnyTag();
       connectAnySource();
    } else {
-      throw MPIError("MPI Init failed!");
+     throw MPIError("MPI Init failed!");
    }
 }
 

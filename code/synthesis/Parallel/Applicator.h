@@ -191,6 +191,7 @@ class Applicator {
   casacore::Int findFreeProc(casacore::Bool &lastOne);
 
   bool debug_p = false;
+  bool initialized_p;
 };
 
 
