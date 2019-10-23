@@ -27,7 +27,7 @@
 
 //# Includes
 
-#include <synthesis/Parallel/PTransport.h>
+#include <synthesis/Parallel/SerialTransport.h>
 #include <casa/Containers/Record.h>
 
 using namespace casacore;
@@ -37,20 +37,43 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // On the gets check it's nonzero first.  Probably should throw an 
   // exception.
 
+SerialTransport::SerialTransport(): PTransport(), inQue(0), outQue(0), lastInQue(0)
+{
+    if (debug_p) {
+        cerr << "constructing SerialTransport" << std::endl;
+    }
+    _data.resize(20);
+}
 
 Int SerialTransport::add2Queue(void *item){
+   if (debug_p) {
+       cerr << ">add2Queue: " << item << ", " << inQue << ", " << outQue << ", " <<
+           lastInQue << ", " << _data.nelements() << "\n";
+   }
+
    _data[inQue++] = item;
-   outQue = 0;
+   // This was here from ancient times. It looks wrong. Applicator/algorithm for example
+   // won't work at all.
+   // outQue = 0;  // eh? only strict put... get sequence supported?
+
    if(inQue >= _data.nelements())
       _data.resize(inQue*2, false, true);
    lastInQue = inQue;
+
+
    return(0);
 }
 void *SerialTransport::getFromQueue(){
-   inQue = 0;
-   void *ptr2data(0);
+   void *ptr2data(nullptr);
+   if (debug_p) {
+       cerr << ">getFromQueue: " << _data[outQue] << ", " << inQue << ", " <<
+           outQue << ", " << lastInQue << "\n";
+   }
    if(outQue < lastInQue)
       ptr2data = _data[outQue++];
+   else {
+       cerr << "**** inconsistency in SerialTransport::getFromQueue" << std::endl;
+   }
    return(ptr2data);
 }
 
@@ -161,7 +184,9 @@ Int SerialTransport::get(Int &i){
 
 Int SerialTransport::get(String &s){
    Int r_status(1);
-   s = *((String *)getFromQueue());
+   String * val = (String *)getFromQueue();
+   if (val)
+       s = *val;
    return(r_status);
 }
 

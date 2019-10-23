@@ -104,14 +104,14 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <iomanip>
-
+#include <synthesis/Parallel/Applicator.h>
 
 using namespace std;
 
 using namespace casacore;
 
 namespace casa { //# NAMESPACE CASA - BEGIN
-
+  extern Applicator applicator;
   SynthesisImagerVi2::SynthesisImagerVi2() : SynthesisImager(), vi_p(0), fselections_p(nullptr) {
 
     mss_p.resize(0);
@@ -649,6 +649,35 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 	os << "Error in adding Mapper : "+x.getMesg() << LogIO::EXCEPTION;
       }
 
+    return true;
+  }
+
+Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, 
+				    const String& ftmachine)
+  {
+    CountedPtr<refim::FTMachine> ftm, iftm;
+
+	cerr << "defineImage Type" << imstor->getType() << endl;
+    // The following call to createFTMachine() uses the
+    // following defaults
+    //
+    // facets=1, wprojplane=1, padding=1.0, useAutocorr=false, 
+    // useDoublePrec=true, gridFunction=String("SF")
+    //
+    createFTMachine(ftm, iftm, ftmachine);
+    
+    Int id=itsMappers.nMappers();
+    CoordinateSystem csys =imstor->residual()->coordinates();
+    IPosition imshape=imstor->residual()->shape();
+    Int nx=imshape[0], ny=imshape[1];
+    if( (id==0) || (nx*ny > itsMaxShape[0]*itsMaxShape[1]))
+      {
+	itsMaxShape=imshape;
+	itsMaxCoordSys=csys;
+      }
+
+    itsMappers.addMapper(  createSIMapper( "default", imstor, ftm, iftm, id ) );
+    
     return true;
   }
 

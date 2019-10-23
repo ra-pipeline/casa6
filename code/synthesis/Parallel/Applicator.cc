@@ -26,14 +26,16 @@
 //# $Id$
 
 #include <casa/Utilities/Assert.h>
+
 #include <synthesis/Parallel/Applicator.h>
+#include <synthesis/Parallel/MPITransport.h>
+#include <synthesis/Parallel/SerialTransport.h>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/MeasurementComponents/ClarkCleanAlgorithm.h>
 #include <synthesis/MeasurementComponents/ReadMSAlgorithm.h>
 #include <synthesis/MeasurementComponents/MakeApproxPSFAlgorithm.h>
 #include <synthesis/MeasurementComponents/PredictAlgorithm.h>
 #include <synthesis/MeasurementComponents/ResidualAlgorithm.h>
-#include <casa/BasicMath/Math.h>
 #include <synthesis/Parallel/MPIError.h>
 #ifdef PABLO_IO
 #include <synthesis/Parallel/PabloIO.h>
@@ -44,7 +46,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 Applicator::Applicator() : comm(0), algorithmIds( ),
   knownAlgorithms( ), LastID(101), usedAllThreads(false),
-  serial(true), nProcs(0), procStatus(0)
+                           serial(true), nProcs(0), procStatus(0), initialized_p(false)
 {
 // Default constructor; requires later init().
 }
@@ -68,11 +70,14 @@ Applicator::~Applicator()
   }
 }
 
-void Applicator::initThreads(Int /*argc*/, Char */*argv*/[]){
+void Applicator::initThreads(Int argc, Char *argv[]){
 
    // A no-op if not using MPI
-#ifdef HasMPI
-
+#ifdef HAVE_MPI
+  //if (debug_p) {
+  if(initialized_p) return;
+      cerr << "In initThreads. argc: " << argc << ", argv: " << argv << '\n';
+      //}
   // Initialize the MPI transport layer
   try {
      comm = new MPITransport(argc, argv);
@@ -87,14 +92,17 @@ void Applicator::initThreads(Int /*argc*/, Char */*argv*/[]){
      if (isWorker()) {
        loop();
      }
+
   } catch (MPIError x) {
-    cerr << x.getMesg() << endl;
+    cerr << x.getMesg() << " doing serial "<< endl;
     initThreads();
   } 
 
-#endif
+#else
+  (void)argc;
+  (void)argv;
 
-  return;
+#endif
 }
 
    // Serial transport all around.
@@ -103,24 +111,34 @@ void Applicator::initThreads(){
   comm = new SerialTransport();
      // Initialize the process status list
   setupProcStatus();
-  return;
 }
 
-void Applicator::init(Int /*argc*/, Char */*argv*/[])
+void Applicator::init(Int argc, Char *argv[])
 {
 // Initialize the process and parallel transport layer
 //
+  cerr <<"Applicatorinit " << initialized_p << endl;
+  if(comm) return;
   // Fill the map of known algorithms
   defineAlgorithms();
 
-#ifdef HasMPI
+#ifdef HAVE_MPI
+  if (debug_p) {
+     cerr << "In init threads, HAVE_MPI...\n";
+  }
   initThreads(argc, argv);
 #else
+  if (debug_p) {
+      cerr << "In init threads, not HAVE_MPI...\n";
+  }
 #ifdef PABLO_IO
      PabloIO::init(argc, argv, 0);
 #endif
+  (void)argc;
+  (void)argv;
   initThreads();
 #endif
+  initialized_p=true;
   return;
 }
 
@@ -161,6 +179,9 @@ void Applicator::loop()
     comm->connectToController();
     comm->setAnyTag();
     comm->get(what);
+    if (debug_p) {
+        cerr << "worker, got what (algID/stop): " << what << endl;
+    }
     switch(what){
     case STOP :
       die = true;
@@ -210,6 +231,19 @@ Bool Applicator::nextAvailProcess(Algorithm &a, Int &rank)
       assigned = false;
     }
   }
+
+  if (not isWorker() and numProcs() <= 1){
+      // the first int, algID, is consumed in the loop for the workers when running
+      // in multiprocess mode and there are at least 2 processes. When not multiprocess or a
+      // single process, we need to consume it:
+      // TODO - it could be consumed up here, right after the put()
+      int algID;
+      comm->get(algID);
+      if (debug_p) {
+          cerr << "controller, got algID: " << algID << endl;
+      }
+  }
+
   return assigned;
 }
 
@@ -258,7 +292,8 @@ void Applicator::done()
 {
 // Signal that a worker process is done
 //
-  put(DONE);
+  Int donesig=DONE;
+  put(donesig);
   return;
 }
 
@@ -327,8 +362,8 @@ void Applicator::setupProcStatus()
   procStatus.resize(max(nProcs,1));
   procStatus = FREE;
   // In the parallel case, the controller is never assigned
-  if (!isSerial()) procStatus(comm->controllerRank()) = ASSIGNED;
-  return;
+  if (!isSerial())
+      procStatus(comm->controllerRank()) = ASSIGNED;
 }
 
 Int Applicator::findFreeProc(Bool &lastOne)
