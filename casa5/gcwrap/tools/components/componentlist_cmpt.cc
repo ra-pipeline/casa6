@@ -428,14 +428,22 @@ bool componentlist::simulate(const int howmany, const bool /*log*/)
 {
   itsLog->origin(LogOrigin("componentlist", "simulate"));
 
+cout << __FILE__ << " " << __LINE__ << endl;
+  
   bool rstat(false);
   try{
+cout << __FILE__ << " " << __LINE__ << endl;
     if(itsList && itsBin){
+cout << __FILE__ << " " << __LINE__ << endl;
       for (int k=0; k < howmany; ++k){
+cout << __FILE__ << " " << __LINE__ << endl;
         itsList->add(SkyComponent());
+cout << __FILE__ << " " << __LINE__ << endl;
       }	  
+cout << __FILE__ << " " << __LINE__ << endl;
       rstat=true;
     } else {
+cout << __FILE__ << " " << __LINE__ << endl;
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
@@ -462,11 +470,13 @@ bool componentlist::addcomponent(const ::casac::variant& flux,
                                  const std::string& label)
 {
   itsLog->origin(LogOrigin("componentlist", "addcomponent"));
-
+cout << __FILE__ << " " << __LINE__ << endl;
   bool rstat(false);
   try{
     if(itsList && itsBin){
+cout << __FILE__ << " " << __LINE__ << endl;
       simulate(1);
+cout << __FILE__ << " " << __LINE__ << endl;
       int which = itsList->nelements()-1;
       /*	  std::vector<complex> newflux(4, complex(0.0, 0.0));
                   if(flux.size() ==0){
@@ -483,6 +493,7 @@ bool componentlist::addcomponent(const ::casac::variant& flux,
                   throw(AipsError("flux has to have 1 or 4 elements"));
                   }
       */
+cout << __FILE__ << " " << __LINE__ << endl;
       setlabel(which, label, true);
       /*
         std::vector<complex> error(4);
@@ -502,6 +513,7 @@ bool componentlist::addcomponent(const ::casac::variant& flux,
       else{
         tmpdir=new ::casac::variant(dir);
       }
+cout << __FILE__ << " " << __LINE__ << endl;
 
       if(!casaMDirection(*tmpdir, theDir)){
         *itsLog << LogIO::SEVERE 
@@ -520,7 +532,16 @@ bool componentlist::addcomponent(const ::casac::variant& flux,
       ::casac::variant minoraxiserror; 
       ::casac::variant positionangleerror;
       setshape(which, shape, majoraxis, minoraxis, positionangle,
+/*
+//<<<<<<< HEAD
+               // majoraxiserror,minoraxiserror, positionangleerror, optionalparms);
+//cout << __FILE__ << " " << __LINE__ << endl;
+
+=======
+*/
                majoraxiserror,minoraxiserror, positionangleerror);
+//>>>>>>> master
+
       setspectrum(which, spectrumtype, index);
       MFrequency theFreq;
       ::casac::variant *tmpfreq=0;
@@ -1363,12 +1384,23 @@ bool componentlist::setshape(const int which, const std::string& type,
         return false;
       }
       Vector<Int> intVec(1,which);
+/*
+// <<<<<<< HEAD
+      if (type=="limbdarkeneddisk") {
+        shapePtr->setOptParameters(optionalparms);
+        itsList->setOptParms(intVec, *shapePtr);
+      }
+      itsList->setShape(intVec, *shapePtr, True);
+/*
+=======
       // Uncomment when limb darkened disk shape is fully supported 
       //if (type=="limbdarkeneddisk") {
       //  shapePtr->setOptParameters(optionalparms);
       //  itsList->setOptParms(intVec, *shapePtr);
       //}
-      itsList->setShapeParms(intVec, *shapePtr);
+      //itsList->setShapeParams(intVec, *shapePtr);
+//>>>>>>> master
+*/
 
       delete shapePtr;
       rstat = true;

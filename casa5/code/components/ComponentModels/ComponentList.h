@@ -286,11 +286,16 @@ public:
   void setLabel(const casacore::Vector<casacore::Int>& which,
 		const casacore::String& newLabel);
 
+  void setLabel(casacore::Int which,
+          const casacore::String& newLabel);
+
   // get the the flux as a double
   // param: which - the component number (0 based)
   // return The flux as a Quantity
   void getFlux(casacore::Vector<casacore::Quantity>& fluxQuant, const casacore::Int& which) const;
-  void getFlux(casacore::Vector<casacore::Quantum<casacore::Complex> >& fluxQuant, const casacore::Int& which);
+  void getFlux(casacore::Vector<casacore::Quantum<casacore::Complex> >& fluxQuant, const casacore::Int& which) const;
+  void getFlux(casacore::Vector<casacore::Double>& fluxVal, casacore::Int which);
+
 
   // get the associated polarizations as a vector of strings for the
   // specified component. Returned vector always has 4 elements.
@@ -304,6 +309,15 @@ public:
   void setFlux(const casacore::Vector<casacore::Int>& which,
 	       const Flux<casacore::Double>& newFlux);
 
+  void setFlux(casacore::Int which,
+             const Flux<casacore::Double>& newFlux);
+
+  void setFlux(casacore::Int which, casacore::Double value);
+
+  void setFluxErrors(
+      casacore::Int which, const casacore::Vector<std::complex<double> >& errors
+  );
+
   // convert the flux on the specified components to the specified units
   // <thrown>
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
@@ -312,6 +326,9 @@ public:
   void convertFluxUnit(const casacore::Vector<casacore::Int>& which,
 		       const casacore::Unit& unit);
   
+  void convertFluxUnit(const casacore::Int which,
+                 const casacore::Unit& unit);
+
   // convert the flux on the specified components to the specified 
   // polarisation representation
   // <thrown>
@@ -321,6 +338,8 @@ public:
   void convertFluxPol(const casacore::Vector<casacore::Int>& which,
 		      ComponentType::Polarisation pol);
   
+  void convertFluxPol(casacore::Int which, ComponentType::Polarisation pol);
+
   // set the reference direction on the specified components to the specified
   // direction. The reference frame is not changed, use the
   // <src>setRefFrame</src> function to do that.
@@ -330,6 +349,9 @@ public:
   // </thrown>
   void setRefDirection(const casacore::Vector<casacore::Int>& which,
 		       const casacore::MVDirection& newDir);
+
+  void setRefDirection(casacore::Int which,
+                 const casacore::MDirection& newDir);
 
   // set the reference direction frame on the specified components to the
   // specified one. Does not convert the direction values.
@@ -356,12 +378,21 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
-  void setShape(const casacore::Vector<casacore::Int>& which,
-		const ComponentShape& newShape);
+  // if keepCurrentRefDir is True, the reference direction of the sky component
+  // currently in the list is kept, otherwise, it is updated to the reference direction
+  // of newShape
+  void setShape(
+      const casacore::Vector<casacore::Int>& which,
+      const ComponentShape& newShape,
+      casacore::Bool keepCurrentRefDir=casacore::False
+  );
 
   // get the shape of the specified component as a const pointer. No need to
   // delete it, it will be deleted when the variable goes out of scope.
   const ComponentShape* getShape(casacore::Int which) const;
+
+  // set the parameters associated with the shape. Calls comp.shape().setParameters()
+  void setShapeParameters(casacore::Int which, const casacore::Vector<casacore::Double>& parms);
 
   // set the shape on the specified components to the specified one. However
   // this function unlike the previous one does not change the reference
@@ -370,9 +401,10 @@ public:
   // <li> casacore::AipsError - If the index is equal to or larger than the number of
   //                  elements in the list or less than zero
   // </thrown>
+  /*
   void setShapeParms(const casacore::Vector<casacore::Int>& which,
 		     const ComponentShape& newShape);
-
+    */
   
   void setOptParms(const casacore::Vector<casacore::Int>& which,
                    const ComponentShape& newShape);
@@ -430,7 +462,7 @@ public:
   // </thrown>
   // <group>
   const SkyComponent& component(const casacore::uInt& index) const;
-  SkyComponent& component(const casacore::uInt& index);
+  //SkyComponent& component(const casacore::uInt& index);
   // </group>
 
   // Make the ComponentList persistant by supplying a filename. If the
@@ -503,7 +535,16 @@ private:
   casacore::Block<casacore::Bool> itsSelectedFlags;
   casacore::Block<casacore::uInt> itsOrder;
   casacore::Bool itsAddOptCol;
+/// <<<<<<< HEAD
+  SkyComponent& _component(const casacore::uInt& index);
+
+  void _writeNewComponent(const SkyComponent& comp);
+
+  void _writeUpdatedComponent(const SkyComponent& comp, casacore::uInt i);
+
+/// =======
   casacore::Bool itsRewriteTable;
+/// >>>>>>> master
 };
 
 } //# NAMESPACE CASA - END

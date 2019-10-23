@@ -342,23 +342,34 @@ int main() {
        //       image.table().markForDelete();
     }
      {
+         cout << __FILE__ << " " << __LINE__ << endl;
        // Create a model by reading the previous one from disk
        Path path0(String("tComponentList_tmp.model"));
+         cout << __FILE__ << " " << __LINE__ << endl;
        ComponentList model0(path0);
+         cout << __FILE__ << " " << __LINE__ << endl;
        AlwaysAssert(model0.nelements()==6, AipsError);
 //
+         cout << __FILE__ << " " << __LINE__ << endl;
        AlwaysAssert(model0.component(2).shape().type()==ComponentType::POINT, AipsError);
+         cout << __FILE__ << " " << __LINE__ << endl;
        AlwaysAssert(model0.component(3).shape().type()==ComponentType::GAUSSIAN, AipsError);
+         cout << __FILE__ << " " << __LINE__ << endl;
        model0.rename(Path(String("tComponentList_tmp_renamed.model")));
-       model0.component(1).flux().convertUnit("WU");
-       model0.component(2).flux().convertUnit("WU");
-       model0.component(3).flux().convertUnit("WU");
-       model0.component(0).label() = "Component 1";
-       model0.component(2).flux().convertPol(ComponentType::LINEAR);
-       model0.component(3).flux().convertPol(ComponentType::CIRCULAR);
+         cout << __FILE__ << " " << __LINE__ << endl;
+       model0.convertFluxUnit(1, "WU");
+       model0.convertFluxUnit(2, "WU");
+       model0.convertFluxUnit(3, "WU");
+       model0.setLabel(0, "Component 1");
+       model0.convertFluxPol(2, ComponentType::LINEAR);
+       model0.convertFluxPol(3, ComponentType::CIRCULAR);
+         cout << __FILE__ << " " << __LINE__ << endl;
+
+
      }
     {
       // Check that the Table has been renamed and not copied
+         cout << __FILE__ << " " << __LINE__ << endl;
       AlwaysAssert(Table::isWritable(String("tComponentList_tmp.model")) == false,
   		   AipsError);
       AlwaysAssert(Table::isReadable(String("tComponentList_tmp.model")) == false,
@@ -381,9 +392,10 @@ int main() {
  	  return 1;
   	}
       }
+         cout << __FILE__ << " " << __LINE__ << endl;
       ComponentList RW_Model(model0.copy());
       Flux<Double> newFlux(1.0);
-      RW_Model.component(1).flux() = newFlux;
+      RW_Model.setFlux(1, newFlux);
       // I cannot use       
       // RO_Model.component(1).flux(); here because the component(i)
       // function uses the non-const version which checks the RO flag. So I
@@ -439,7 +451,7 @@ int main() {
       ComponentList newList(modified);
       newList.remove(0);
       expectedFlux.setValue(2.0);
-      newList.component(0).flux() = expectedFlux;
+      newList.setFlux(0, expectedFlux);
       AlwaysAssert(!allNear(modified.component(0).flux().value(), 
 			    expectedFlux.value(), C::dbl_epsilon),
 		   AipsError);
@@ -451,7 +463,7 @@ int main() {
       newList.remove(0);
       AlwaysAssert(original.nelements() == 6, AipsError);
       AlwaysAssert(newList.nelements() == 5, AipsError);
-      newList.component(0).flux() = expectedFlux;
+      newList.setFlux(0, expectedFlux);
       AlwaysAssert(!allNear(original.component(0).flux().value(),
 			    expectedFlux.value(), C::dbl_epsilon),
 		   AipsError);

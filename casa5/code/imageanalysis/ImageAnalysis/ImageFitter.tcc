@@ -821,10 +821,20 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         _curConvolvedList.setShape(Vector<Int>(1, i), *newShape);
         Vector<std::complex<double> > errors(4, std::complex<double>(0, 0));
         errors[polnum] = std::complex<double>(_fluxDensityErrors[i].getValue(), 0);
+/// <<<<<<< HEAD:code/imageanalysis/ImageAnalysis/ImageFitter.cc
+        //_curConvolvedList.component(i).flux().setErrors(errors);
+        _curConvolvedList.setFluxErrors(i, errors);
+        if (this->_getImage()->imageInfo().hasBeam()) {
+            //_curDeconvolvedList.component(i).flux().setErrors(errors);
+            _curDeconvolvedList.setFluxErrors(i, errors);
+/*
+=======
         _curConvolvedList.component(i).flux().setErrors(errors);
         _curConvolvedList.component(i).flux().setErrors(errors);
         if (this->_getImage()->imageInfo().hasBeam()) {
             _curDeconvolvedList.component(i).flux().setErrors(errors);
+>>>>>>> master:code/imageanalysis/ImageAnalysis/ImageFitter.tcc
+*/
         }
     }
 }
@@ -1324,8 +1334,9 @@ template <class T> void ImageFitter<T>::_fitsky(
     Vector<SkyComponent> estimate;
     uInt n = _estimates.nelements();
     estimate.resize(n);
+    const auto& constEsts = _estimates;
     for (uInt i = 0; i < n; i++) {
-        estimate(i) = _estimates.component(i);
+        estimate(i) = constEsts.component(i);
     }
     converged = false;
     const uInt nModels = models.nelements();
