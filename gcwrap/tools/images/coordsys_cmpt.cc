@@ -10,29 +10,29 @@
  * @version 
  ***/
 
-#include <casa/Arrays/Matrix.h>
-#include <casa/Containers/Record.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Logging/LogFilter.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogOrigin.h>
-#include <casa/Quanta/MVAngle.h>
-#include <casa/Quanta/MVTime.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Logging/LogFilter.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/casa/Quanta/MVAngle.h>
+#include <casacore/casa/Quanta/MVTime.h>
 #include <casa/Quanta/QuantumHolder.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/CoordinateUtil.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/LinearCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <coordinates/Coordinates/TabularCoordinate.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/CoordinateUtil.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/LinearCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/TabularCoordinate.h>
 #include <coordsys_cmpt.h>
-#include <measures/Measures/MCFrequency.h>
-#include <measures/Measures/MCDirection.h>
+#include <casacore/measures/Measures/MCFrequency.h>
+#include <casacore/measures/Measures/MCDirection.h>
 
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MeasTable.h>
-#include <measures/Measures/MeasureHolder.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MeasTable.h>
+#include <casacore/measures/Measures/MeasureHolder.h>
 
 #include <casa/namespace.h>
 
@@ -46,7 +46,7 @@ namespace casac {
 coordsys::coordsys() : _log(new LogIO()), _csys(),
 	_imageName("unknown") {
   try {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
 
   } catch (const AipsError& x) {
     *_log << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -61,34 +61,31 @@ coordsys::coordsys() : _log(new LogIO()), _csys(),
 coordsys::~coordsys() {}
 
 void coordsys::_setup(const String& method) {
-	if (! _csys.ptr()) {
-		_csys.set(new CoordinateSystem());
-		Vector<String> empty(0);
-	    addCoordinate(*_csys, false, false, empty, 0, false);
-
-	    // Give it a meaningful ObsInfo
-	    ObsInfo obsInfo;
-	    obsInfo.setTelescope(String("ALMA"));
-	    obsInfo.setObserver(String("Karl Jansky"));
-
-	    // It must be easier than this...  USe 0.0001
-	    // so that roundoff does not tick the 0 to 24
-	    Time time;
-	    time.now();
-	    MVTime time2(time);
-	    MVEpoch time4(time2);
-	    MEpoch date(time4);
-	    obsInfo.setObsDate(date);
-	    //
-	    _csys->setObsInfo(obsInfo);
-	}
-	if (! _log.ptr()) {
-		_log.set(new LogIO());
-	}
-	*_log << LogOrigin("coordsys", method);
-	if (_imageName.empty()) {
-		_imageName = "unknown";
-	}
+    if (! _csys) {
+        _csys.reset(new CoordinateSystem());
+        Vector<String> empty(0);
+        addCoordinate(*_csys, false, false, empty, 0, false);
+        // Give it a meaningful ObsInfo
+        ObsInfo obsInfo;
+        obsInfo.setTelescope(String("ALMA"));
+        obsInfo.setObserver(String("Karl Jansky"));
+        // It must be easier than this...  USe 0.0001
+        // so that roundoff does not tick the 0 to 24
+        Time time;
+        time.now();
+        MVTime time2(time);
+        MVEpoch time4(time2);
+        MEpoch date(time4);
+        obsInfo.setObsDate(date);
+        _csys->setObsInfo(obsInfo);
+    }
+    if (! _log) {
+        _log.reset(new LogIO());
+    }
+    *_log << LogOrigin("coordsys", method);
+    if (_imageName.empty()) {
+        _imageName = "unknown";
+    }
 }
 
 Bool unset(const ::std::vector<bool> &par) {
@@ -139,8 +136,8 @@ coordsys::newcoordsys(const bool direction, const bool spectral,
   ::casac::coordsys *newCS = 0;
 
   try {
-    _csys.set(new CoordinateSystem());
-    _setup(__func__);
+    _csys.reset(new CoordinateSystem());
+    _setup(__FUNCTION__);
     Vector<String> Stokes;
     if (stokes.size()==1) { // just a string
       int n = sepCommaEmptyToVectorStrings(Stokes, stokes[0]);
@@ -172,8 +169,10 @@ coordsys::newcoordsys(const bool direction, const bool spectral,
     obsInfo.setObsDate(date);
     //
     _csys->setObsInfo(obsInfo);
-
-    newCS = new ::casac::coordsys(_csys);
+    auto* myClone = dynamic_cast<CoordinateSystem*>(_csys->clone());
+    ThrowIf(! myClone, "Unable to clone coordinate system");
+    std::unique_ptr<CoordinateSystem> upClone(myClone);
+    newCS = new ::casac::coordsys(upClone.get());
   } catch (const AipsError& x) {
     *_log << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
   }
@@ -188,7 +187,7 @@ coordsys::addcoordinate(const bool direction, const bool spectral,
 			const std::vector<std::string>& stokes,
 			const int linear, const bool tabular)
 {
-	_setup(__func__);
+	_setup(__FUNCTION__);
     Vector<String> Stokes;
     if (stokes.size()==1) { // just a string
       int n = sepCommaEmptyToVectorStrings(Stokes, stokes[0]);
@@ -219,7 +218,7 @@ coordsys::setparentname(const std::string& imagename)
 std::vector<int>
 coordsys::axesmap(const bool toWorld)
 {
-	_setup(__func__);
+	_setup(__FUNCTION__);
   std::vector<int> rstat;
   try {
     Vector<Int> map;
@@ -248,7 +247,7 @@ coordsys::axiscoordinatetypes(const bool world)
 {
   std::vector<std::string> rstat;
   try{
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
 
     Int coord;
     Int axisInCoord;
@@ -311,7 +310,7 @@ coordsys::convert(const std::vector<double>& coordin,
 		  const std::vector<int>& in_shape)
 {
   std::vector<double> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   int n = naxes();
 
   Vector<Double> coordIn(coordin);
@@ -366,7 +365,7 @@ coordsys::convert(const std::vector<double>& coordin,
 
 record* coordsys::convertdirection(const string& frame) {
 	try {
-		_setup(__func__);
+		_setup(__FUNCTION__);
 		if (! _csys->hasDirectionCoordinate()) {
 			throw AipsError("The coordinate system does not have a direction coordinate.");
 		}
@@ -403,7 +402,7 @@ coordsys::convertmany(const ::casac::variant& coordin,
 		      const std::vector<int>& in_shape)
 {
   ::casac::variant *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   int n = naxes();
   // form Array<Double> coordIn
   Vector<Int> coord_shape = coordin.arrayshape();
@@ -482,7 +481,7 @@ std::vector<std::string>
 coordsys::coordinatetype(const int which)
 {
   std::vector<std::string> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   const Int n = _csys->nCoordinates();
 
@@ -512,7 +511,7 @@ coordsys::coordinatetype(const int which)
 coordsys::copy()
 {
   ::casac::coordsys *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Record rec;
   if (!_csys->save(rec,"CoordinateSystem")) {
     *_log << "Could not convert to record because "
@@ -535,19 +534,18 @@ coordsys::copy()
 }
 
 bool
-coordsys::done()
-{
-	_csys.set(0);
-	_log.set(0);
-	_imageName = "";
-	return true;
+coordsys::done() {
+    _csys.reset();
+    _log.reset();
+    _imageName = "";
+    return true;
 }
 
 ::casac::record *
 coordsys::epoch()
 {
   ::casac::record *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   const ObsInfo& obsInfo = _csys->obsInfo();
   MEpoch epoch = obsInfo.obsDate();
 
@@ -563,7 +561,7 @@ coordsys::epoch()
 
 int coordsys::findaxisbyname(const string& name, bool allowfriendlynames) {
 	try {
-		_setup(__func__);
+		_setup(__FUNCTION__);
 		Vector<String> names(1, name);
 		return _csys->getWorldAxesOrder(names, false, allowfriendlynames)[0];
 	}
@@ -577,7 +575,7 @@ record* coordsys::findaxis(
 	bool isWorld, int axis
 ) {
 	try {
-		_setup(__func__);
+		_setup(__FUNCTION__);
 		ThrowIf(
 			axis < 0,
 			"Value of axis cannot be negative"
@@ -605,7 +603,7 @@ record* coordsys::findcoordinate(
 	const std::string& coordType, int which
 ) {
 	try {
-		_setup(__func__);
+		_setup(__FUNCTION__);
 		const Coordinate::Type type = stringToType(coordType);
 		Record rec;
 		if (which < 0) {
@@ -643,7 +641,7 @@ coordsys::frequencytofrequency(const std::vector<double>& value,
 			       const ::casac::variant& q_velocity)
 {
   std::vector<double> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Vector<Double> frequency(value);
   String freqUnit(frqUnit);
   if (freqUnit=="") {
@@ -669,7 +667,7 @@ coordsys::frequencytovelocity(const std::vector<double>& value,
 {
   std::vector<double> rstat;
 
-  	  _setup(__func__);
+  	  _setup(__FUNCTION__);
   Vector<Double> frequency(value);
   String freqUnit(frqUnit);
   if (freqUnit=="") {
@@ -718,31 +716,27 @@ coordsys::frequencytovelocity(const std::vector<double>& value,
   return rstat;
 }
 
-bool
-coordsys::fromrecord(const ::casac::record& csys_record)
-{
-  try {
-	  _setup(__func__);
-    //    for(::casac::rec_map::const_iterator rec_it = csys_record.begin();
-    //	rec_it != csys_record.end(); rec_it++){
-    //      std::cerr << (*rec_it).first <<  " " << std::endl;
-    //    }
-    std::unique_ptr<Record> csysRecord(toRecord(csys_record));
-    CoordinateSystem* pCS = CoordinateSystem::restore(*csysRecord, "");
-    ThrowIf(
-    	! pCS,
-    	"Failed to create a CoordinateSystem from this record"
-    );
-    _csys.set(pCS);
-    if (csysRecord->isDefined("parentName")) {
-      _imageName = csysRecord->asString("parentName");
+bool coordsys::fromrecord(const ::casac::record& csys_record) {
+    try {
+        _setup(__FUNCTION__);
+        //    for(::casac::rec_map::const_iterator rec_it = csys_record.begin();
+        //	rec_it != csys_record.end(); rec_it++){
+        //      std::cerr << (*rec_it).first <<  " " << std::endl;
+        //    }
+        std::unique_ptr<Record> csysRecord(toRecord(csys_record));
+        CoordinateSystem* pCS = CoordinateSystem::restore(*csysRecord, "");
+        ThrowIf(! pCS, "Failed to create a CoordinateSystem from this record");
+        _csys.reset(pCS);
+        if (csysRecord->isDefined("parentName")) {
+            _imageName = csysRecord->asString("parentName");
+        }
+        return true;
     }
-    return true;
-  } catch (const AipsError& x) {
-    *_log << LogIO::SEVERE << "exceptions reported: " << x.getMesg()
-	    << LogIO::POST;
-    RETHROW(x);
-  }
+    catch (const AipsError& x) {
+        *_log << LogIO::SEVERE << "exceptions reported: " << x.getMesg()
+	        << LogIO::POST;
+        RETHROW(x);
+    }
 }
 
 ::casac::record*
@@ -751,7 +745,7 @@ coordsys::increment(const std::string& format, const std::string& coordtype)
   ::casac::record* rstat = 0;
 
   try {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
     String type(coordtype);
     Vector<Double> incr;
     Int c = -1;
@@ -788,7 +782,7 @@ coordsys::increment(const std::string& format, const std::string& coordtype)
 coordsys::lineartransform(const std::string& cordtype)
 {
   ::casac::variant *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   String type(cordtype);
   Array<Double> ltarray;
   //
@@ -814,7 +808,7 @@ coordsys::names(const std::string& coordtype)
 {
   std::vector<std::string> rstat;
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Vector<String> out = _csys->worldAxisNames();
   if (coordtype=="") {
     rstat = fromVectorString(out);
@@ -837,7 +831,7 @@ int
 coordsys::naxes(const bool world)
 {
 
-	_setup(__func__);
+	_setup(__FUNCTION__);
   if (world) {
     return _csys->nWorldAxes();
   } else {
@@ -849,7 +843,7 @@ int
 coordsys::ncoordinates()
 {
   int rstat(0);
-  _setup(__func__);
+  _setup(__FUNCTION__);
   rstat = _csys->nCoordinates();
   return rstat;
 }
@@ -857,7 +851,7 @@ coordsys::ncoordinates()
 std::string
 coordsys::observer()
 {
-  _setup(__func__);
+  _setup(__FUNCTION__);
   return _csys->obsInfo().observer();
 }
 
@@ -865,7 +859,7 @@ coordsys::observer()
 coordsys::projection(const std::string& cordtype)
 {
   ::casac::record *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   String name(cordtype);
 
   // Exception if type not found
@@ -910,7 +904,7 @@ std::vector<std::string>
 coordsys::referencecode(const std::string& cordtype, const bool list)
 {
   std::vector<std::string> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
   String coordinateType(cordtype);
 
   if ((coordinateType != "") && (list==true)) {
@@ -999,7 +993,7 @@ coordsys::referencepixel(const std::string& cordtype)
   ::casac::record* rstat = 0;
 
   try {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
     Vector<Double> crpix = _csys->referencePixel();
     Vector<Double> numeric;
     if (cordtype == "") {
@@ -1037,7 +1031,7 @@ coordsys::referencevalue(const std::string& format,
 {
   ::casac::record* rstat = 0;
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   //
   Vector<Double> refVal;
   Int c = -1;
@@ -1066,7 +1060,7 @@ coordsys::reorder(const std::vector<int>& order)
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   //
   // This is pretty dody - if the axes have been reordered this
   // is all rubbish
@@ -1093,7 +1087,7 @@ coordsys::replace(const ::casac::record& csys, const int in,
 		  const int out)
 {
   bool rstat(false);
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   std::unique_ptr<Record> tmp(toRecord(csys));
 
@@ -1138,7 +1132,7 @@ coordsys::restfrequency()
 {
   ::casac::record * rstat=0;
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   // Exception if type not found
   Int c = findCoordinate (Coordinate::SPECTRAL, true);
   //
@@ -1172,7 +1166,7 @@ bool
 coordsys::setconversiontype(const std::string& direction,
 			    const std::string& spectral)
 {
-	_setup(__func__);
+	_setup(__FUNCTION__);
   //
   String errorMsg;
   if (!direction.empty()) {
@@ -1200,7 +1194,7 @@ std::string
 coordsys::getconversiontype(const std::string& type,const bool showconversion)
 {
 
-	_setup(__func__);
+	_setup(__FUNCTION__);
   // 
   Coordinate::Type cType = stringToType(type);
   if (cType==Coordinate::DIRECTION) {
@@ -1241,7 +1235,7 @@ coordsys::setdirection(const std::string& in_ref,
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   //
   // Bail out if coordinate not found
   Int ic = findCoordinate (Coordinate::DIRECTION, true);
@@ -1409,7 +1403,7 @@ coordsys::setepoch(const ::casac::record& value)
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   String error;
   MeasureHolder in;
   std::unique_ptr<Record> inrec(toRecord(value));
@@ -1445,7 +1439,7 @@ coordsys::setincrement(const ::casac::variant& value,
 		       const std::string& coordinateType)
 {
   bool rstat(false);
-  _setup(__func__);
+  _setup(__FUNCTION__);
   /*
  // Kumar's version
  casacore::Vector<casacore::Quantity> values;
@@ -1512,20 +1506,10 @@ coordsys::setincrement(const ::casac::variant& value,
   Record *rec = 0;
 
   // Check that value is in world coordinates
-  Bool isWorld;
-  Bool shouldBeWorld(true);
-  Bool verbose(false);
+  Bool shouldBeWorld = true;
+  Bool verbose = false;
   ::casac::variant tmpv(value);
-  // isWorld := its.isValueWorld (value, shouldBeWorld=T, verbose=F);
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  // if (is_fail(isWorld)) fail;
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-	    << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
-    return rstat;
-  } else {
-    isWorld = (Bool)rtn;
-  }
+  bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
 
   // Check that value is in absolute coordinates
   Bool shouldBeAbs(true);
@@ -1592,7 +1576,7 @@ coordsys::setlineartransform(const std::string& coordinateType,
 			     const ::casac::variant& v_value)
 {
 
-	_setup(__func__);
+	_setup(__FUNCTION__);
   //
   if (coordinateType.empty()) {
     *_log << "You must specify the coordinate type" << LogIO::EXCEPTION;
@@ -1663,7 +1647,7 @@ coordsys::setnames(const std::vector<std::string>& value,
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Vector<String> vnames = toVectorString(value);
   Vector<String> names;
   if (vnames.size()==1) {
@@ -1703,7 +1687,7 @@ coordsys::setnames(const std::vector<std::string>& value,
 bool
 coordsys::setobserver(const std::string& observer)
 {
-	_setup(__func__);
+	_setup(__FUNCTION__);
 	ObsInfo obsInfo = _csys->obsInfo();
   obsInfo.setObserver(observer);
   _csys->setObsInfo(obsInfo);
@@ -1715,7 +1699,7 @@ coordsys::setprojection(const std::string& name,
 			const std::vector<double>& in_parameters)
 {
 
-	_setup(__func__);
+	_setup(__FUNCTION__);
   Vector<Double> parameters;
   if ( !(in_parameters.size()==1 && in_parameters[0]==-1) ) {
     parameters = in_parameters;
@@ -1766,7 +1750,7 @@ coordsys::setreferencecode(const std::string& code,
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   const Coordinate::Type type = stringToType (coordinateType);
   //
   if (type==Coordinate::DIRECTION) {
@@ -1790,7 +1774,7 @@ coordsys::setreferencelocation(const std::vector<int>& pixel,
 
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   //Checks  
   std::vector<double> dpixel;
   if (unset(pixel)) {
@@ -1889,7 +1873,7 @@ coordsys::setreferencepixel(const std::vector<double>& refpix,
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   //
   Vector<Double> refPix2(refpix);
   //   refPix2 = refPix - 1.0;                     // 0-rel
@@ -1927,19 +1911,11 @@ coordsys::setreferencevalue(const ::casac::variant& value,
 {
   bool rstat(false);
 
-  _setup(__func__);
-  Bool isWorld;
+  _setup(__FUNCTION__);
   Bool shouldBeWorld(true);
   Bool verbose(false);
   ::casac::variant tmpv(value);
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-            << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
-    return rstat;
-  } else {
-    isWorld = (Bool)rtn;
-  }
+  Bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
 
   Bool shouldBeAbs(true);
   Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
@@ -1995,7 +1971,7 @@ coordsys::setrestfrequency(const ::casac::variant& vfvalue, const int which,
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Int c = findCoordinate (Coordinate::SPECTRAL, true);
   if (c < 0) return false;  // Avoid exception if type not found
   SpectralCoordinate sc = _csys->spectralCoordinate(c);
@@ -2133,7 +2109,7 @@ coordsys::setspectral(const std::string& ref, const ::casac::variant& restfreq,
 		      const ::casac::variant& v_velocities)
 {
   bool rstat(false);
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   Bool dofreq(false);
   Bool dovel(false);
@@ -2263,7 +2239,7 @@ bool
 coordsys::setstokes(const std::vector<std::string>& in_stokes)
 {
   bool rstat(false);
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Vector<String> vstokes = toVectorString(in_stokes);
   Vector<String> stokes;
   if (vstokes.size()==1) {
@@ -2300,7 +2276,7 @@ coordsys::settabular(const std::vector<double>& in_pixel, const std::vector<doub
 
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Vector<Double> pixel(in_pixel);
   Vector<Double> world(in_world);
   if (in_pixel.size()==1 && in_pixel[0]==-1) {
@@ -2392,7 +2368,7 @@ coordsys::settelescope(const std::string& telescope)
 {
   bool rstat(false);
 
-  _setup(__func__);
+  _setup(__FUNCTION__);
   ObsInfo obsInfo = _csys->obsInfo();
 
   obsInfo.setTelescope(telescope);
@@ -2422,7 +2398,7 @@ coordsys::setunits(const std::vector<std::string>& value,
 		   const int which)
 {
   bool rstat(false);
-  _setup(__func__);
+  _setup(__FUNCTION__);
   Vector<String> vunits = toVectorString(value);
   Vector<String> units;
   if (vunits.size()==1) {
@@ -2484,7 +2460,7 @@ std::vector<std::string>
 coordsys::stokes()
 {
   std::vector<std::string> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   // Exception if type not found
   Int c = findCoordinate (Coordinate::STOKES, true);
@@ -2505,7 +2481,7 @@ std::vector<std::string>
 coordsys::summary(const std::string& dopplerType, const bool list)
 {
   std::vector<std::string> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   casacore::MDoppler::Types velType;
   if (!casacore::MDoppler::getType(velType, dopplerType)) {
@@ -2540,7 +2516,7 @@ std::string
 coordsys::telescope()
 {
   std::string rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   const ObsInfo& obsInfo = _csys->obsInfo();
   rstat = obsInfo.telescope();
@@ -2552,20 +2528,12 @@ coordsys::telescope()
 coordsys::toabs(const ::casac::variant& value, const int isworld)
 {
   ::casac::record *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
-  int shouldBeWorld(isworld);
-  Bool verbose(true);
-  Bool isWorld;
+  int shouldBeWorld = isworld;
+  Bool verbose = true;
   ::casac::variant tmpv(value);
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-	    << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
-    return rstat;
-  } else {
-    isWorld = (Bool)rtn;
-  }
+  Bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
 
   // Check that value is in absolute coordinates
   Bool shouldBeAbs(false);
@@ -2608,21 +2576,13 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
 {
 
   ::casac::record *rstat=0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   int shouldBeWorld(isworld);
   Bool verbose(true);
-  Bool isWorld;
   ::casac::variant tmpv(value);
 
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-	    << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
-    return rstat;
-  } else {
-    isWorld = (Bool)rtn;
-  }
+  Bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
 
   // Check that value is in absolute coordinates
   Bool shouldBeAbs(false);
@@ -2699,91 +2659,62 @@ coordsys::toabsmany(const ::casac::variant& value, const int isworld)
   return rstat;
 }
 
-::casac::record *
-coordsys::topixel(const ::casac::variant& value)
-{
-  ::casac::record *rtnrec = 0;
-  std::vector<double> rstat;
-  _setup(__func__);
-
-  //
-  Bool shouldBeWorld(true);
-  Bool verbose(false);
-  Bool isWorld;
-  ::casac::variant tmpv(value);
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-	    << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
-    return rtnrec;
-  } else {
-    isWorld = (Bool)rtn;
-  }
-
-  // Check that value is in absolute coordinates
-  Bool shouldBeAbs(true);
-  Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
-  if (!rtn2) {
-    *_log << LogIO::SEVERE
-	    << "Should be abs value in coordsys.checkAbsRel" << LogIO::POST;
-    return rtnrec;
-  }
-
-  // Convert value to a Record
-  Bool isAbs(true);
-  Bool first(true);
-  Record *rec = coordinateValueToRecord(value, isWorld, isAbs, first);
-  if (!rec) {
-    *_log << LogIO::SEVERE
-	    << "Conversion of value to Record failed in coordinateValueToRecord"
-	    << LogIO::POST;
-    return rtnrec;
-  }
-
-  String dummyType;
-  Int c = -1;
-  Vector<Double> world;
-  recordToWorldVector(world, dummyType, c, *rec);
-  trim(world, _csys->referenceValue());
-  //
-  Vector<Double> pixel;
-  if (!_csys->toPixel (pixel, world)) {
-    *_log << _csys->errorMessage() << LogIO::EXCEPTION;
-  }
-  //
-  delete rec;
-
-  Record tmpRec;
-  tmpRec.define("numeric",pixel);
-  tmpRec.define("pw_type","pixel");
-  tmpRec.define("ar_type","absolute");
-
-  rtnrec = fromRecord(tmpRec);
-  return rtnrec;
+casac::record* coordsys::topixel(const casac::variant& value) {
+    std::vector<double> rstat;
+    _setup(__func__);
+    auto shouldBeWorld = True;
+    auto verbose = False;
+    casac::variant tmpv = value;
+    Bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
+    // Check that value is in absolute coordinates
+    Bool shouldBeAbs = true;
+    Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
+    // I think rtn2 will always be True, because checkAbsRel() will throw
+    // otherwise, but leave for now.
+    if (! rtn2) {
+        *_log << LogIO::SEVERE
+            << "Should be abs value in coordsys.checkAbsRel" << LogIO::POST;
+        return nullptr;
+    }
+    // Convert value to a Record
+    auto isAbs = True;
+    auto first = True;
+    unique_ptr<Record> rec(coordinateValueToRecord(value, isWorld, isAbs, first));
+    if (! rec) {
+        *_log << LogIO::SEVERE
+            << "Conversion of value to Record failed in coordinateValueToRecord"
+            << LogIO::POST;
+        return nullptr;
+    }
+    String dummyType;
+    Int c = -1;
+    Vector<Double> world;
+    recordToWorldVector(world, dummyType, c, *rec);
+    trim(world, _csys->referenceValue());
+    Vector<Double> pixel;
+    if (!_csys->toPixel (pixel, world)) {
+        *_log << _csys->errorMessage() << LogIO::EXCEPTION;
+    }
+    Record tmpRec;
+    tmpRec.define("numeric",pixel);
+    tmpRec.define("pw_type","pixel");
+    tmpRec.define("ar_type","absolute");
+    return fromRecord(tmpRec);
 }
 
 std::vector<double>
 coordsys::toPixel(const ::casac::variant& value)
 {
   std::vector<double> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
-  //
-  Bool shouldBeWorld(true);
-  Bool verbose(false);
-  Bool isWorld;
+  Bool shouldBeWorld = true;
+  Bool verbose = false;
   ::casac::variant tmpv(value);
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-            << "Should be world value in coordsys.isValueWorld" << LogIO::POST;
-    return rstat;
-  } else {
-    isWorld = (Bool)rtn;
-  }
+  Bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
 
   // Check that value is in absolute coordinates
-  Bool shouldBeAbs(true);
+  Bool shouldBeAbs = true;
   Bool rtn2 = checkAbsRel(tmpv, shouldBeAbs);
   if (!rtn2) {
     *_log << LogIO::SEVERE
@@ -2792,8 +2723,8 @@ coordsys::toPixel(const ::casac::variant& value)
   }
 
   // Convert value to a Record
-  Bool isAbs(true);
-  Bool first(true);
+  Bool isAbs = true;
+  Bool first = true;
   Record *rec = coordinateValueToRecord(value, isWorld, isAbs, first);
   if (!rec) {
     *_log << LogIO::SEVERE
@@ -2827,7 +2758,7 @@ coordsys::toPixel(const ::casac::variant& value)
 coordsys::topixelmany(const ::casac::variant& value)
 {
   ::casac::record *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   //
   Vector<Int> value_shape = value.arrayshape();
@@ -2873,7 +2804,7 @@ coordsys::torecord()
   ::casac::record *rstat = nullptr;
 
   try {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
 
     Record rec;
     if (!_csys->save(rec,"CoordinateSystem")) {
@@ -2899,7 +2830,7 @@ coordsys::subimage(const ::casac::variant& neworigin, const std::vector<int>& ne
   ::casac::record *rstat = new ::casac::record();
 
   try {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
 
     Record rec;
     Int nPixAxes=_csys->nPixelAxes();
@@ -2937,21 +2868,12 @@ coordsys::subimage(const ::casac::variant& neworigin, const std::vector<int>& ne
 coordsys::torel(const ::casac::variant& value, const int isworld)
 {
   ::casac::record *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
-  int shouldBeWorld(isworld);
-  Bool verbose(true);
-  Bool isWorld;
+  int shouldBeWorld = isworld;
+  Bool verbose = true;
   ::casac::variant tmpv(value);
-  int rtn = isValueWorld(tmpv, shouldBeWorld, verbose);
-  if (rtn == -1) {
-    *_log << LogIO::SEVERE
-	    << "Should be world value in coordsys.isValueWorld"
-	    << LogIO::EXCEPTION;
-    return rstat;
-  } else {
-    isWorld = (Bool)rtn;
-  }
+  Bool isWorld = _isValueWorld(tmpv, shouldBeWorld, verbose);
 
   // Check that value is in absolute coordinates
   Bool shouldBeAbs(true);
@@ -2962,8 +2884,8 @@ coordsys::torel(const ::casac::variant& value, const int isworld)
     return rstat;
   }
   // Convert value to a Record
-  Bool isAbs(true);
-  Bool first(false);
+  Bool isAbs = true;
+  Bool first = false;
   Record *rec = coordinateValueToRecord(value, isWorld, isAbs, first);
   if (!rec) {
     *_log << LogIO::SEVERE
@@ -2992,7 +2914,7 @@ coordsys::torel(const ::casac::variant& value, const int isworld)
 coordsys::torelmany(const ::casac::variant& value, const int isWorld)
 {
   ::casac::record *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   // form Array<Double> valueIn
   Vector<Int> value_shape = value.arrayshape();
@@ -3042,7 +2964,7 @@ coordsys::torelmany(const ::casac::variant& value, const int isWorld)
 coordsys::toworld(const ::casac::variant& value, const std::string& format)
 {
   ::casac::record *rstat = 0;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   Vector<Double> pixel;
   if (unset(value)) {
@@ -3086,7 +3008,7 @@ coordsys::toworld(const ::casac::variant& value, const std::string& format)
 
 record* coordsys::toworldmany(const variant& value) {
 	try {
-		  _setup(__func__);
+		  _setup(__FUNCTION__);
 
 		Vector<Int> value_shape = value.arrayshape();
 	    if(value.type() != variant::DOUBLEVEC) {
@@ -3134,7 +3056,7 @@ record* coordsys::toworldmany(const variant& value) {
 
 bool coordsys::transpose(const vector<int>& order) {
 	try {
-		  _setup(__func__);
+		  _setup(__FUNCTION__);
 
 		_csys->transpose(
 			Vector<Int>(order),
@@ -3161,7 +3083,7 @@ std::vector<std::string> coordsys::units(
 ) {
 	try {
 		std::vector<string> rstat;
-		  _setup(__func__);
+		  _setup(__FUNCTION__);
 
 		Vector<String> units = _csys->worldAxisUnits();
 		if (cordtype=="") {
@@ -3195,7 +3117,7 @@ coordsys::velocitytofrequency(const std::vector<double>& value,
 			      const std::string& velUnit)
 {
   std::vector<double> rstat;
-  _setup(__func__);
+  _setup(__FUNCTION__);
 
   Vector<Double> velocity(value);
   String freqUnit(frequnit);
@@ -3227,7 +3149,7 @@ coordsys::velocitytofrequency(const std::vector<double>& value,
     velType = casacore::MDoppler::RADIO;
   }
 
-  *_log << LogOrigin("coordsys", __func__);
+  *_log << LogOrigin("coordsys", __FUNCTION__);
 
   // Convert to fequency
   sc.setVelocity (velUnit, velType);
@@ -3303,7 +3225,7 @@ Coordinate::Type coordsys::stringToType(const String& typeIn) const
   // does not interact with them directly.
   //
 {
-	  *_log << LogOrigin("coordsys", __func__);
+	  *_log << LogOrigin("coordsys", __FUNCTION__);
 
   String ct= upcase(typeIn);
   String ct1(ct.at(0,1));
@@ -3330,7 +3252,7 @@ Record coordsys::worldVectorToRecord (const Vector<Double>& world,
   // format from 'n,q,s,m'
   //
 {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
 
   String ct= upcase(format);
   Vector<String> units;
@@ -3411,7 +3333,7 @@ coordsys::quantumToRecord (LogIO& os, const Quantum<Double>& value) const
 Record coordsys::worldVectorToMeasures(const Vector<Double>& world,
                                        Int c, Bool abs) const
 {
-	  *_log << LogOrigin("coordsys", __func__);
+	  *_log << LogOrigin("coordsys", __FUNCTION__);
 
   //
   uInt directionCount, spectralCount, linearCount, stokesCount, tabularCount;
@@ -3611,7 +3533,7 @@ Record coordsys::worldVectorToMeasures(const Vector<Double>& world,
 Int coordsys::findCoordinate (Coordinate::Type type, Bool warn)
 const
 {
-	  *_log << LogOrigin("coordsys", __func__);
+	  *_log << LogOrigin("coordsys", __FUNCTION__);
 
   Int afterCoord = -1;
   Int c = _csys->findCoordinate(type, afterCoord);
@@ -3739,7 +3661,7 @@ coordsys::quantumVectorRecordToVectorDouble (const RecordInterface& recQ,
   // Convert vector to world double in native units
   //
 {
-	 *_log << LogOrigin("coordsys", __func__);
+	 *_log << LogOrigin("coordsys", __FUNCTION__);
 	Record recQ2;
   QuantumHolder h;
   String error;
@@ -3812,7 +3734,7 @@ coordsys::measuresToWorldVector (const RecordInterface& rec) const
   // Missing values are given the referenceValue
   //
 {
-	  *_log << LogOrigin("coordsys", __func__);
+	  *_log << LogOrigin("coordsys", __FUNCTION__);
 
   // The record will have fields from 'direction', 'spectral',
   // 'stokes', 'linear', 'tabular'
@@ -4032,7 +3954,7 @@ void coordsys::trim (Vector<Double>& inout,
 void coordsys::setDirectionCode(
     const casacore::String& code, casacore::Bool adjust
 ) {
-    _setup(__func__);
+    _setup(__FUNCTION__);
     // Exception if type not found
     auto ic = findCoordinate (Coordinate::DIRECTION, true);
     // Convert type
@@ -4164,7 +4086,7 @@ void coordsys::setSpectralCode (const String& code, Bool adjust)
 Record coordsys::toWorldRecord (const Vector<Double>& pixel,
                                 const String& format)
 {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
   //
   Vector<Double> pixel2 = pixel.copy();
   //  if (pixel2.nelements()>0) pixel2 -= 1.0;        // 0-rel
@@ -4230,6 +4152,7 @@ Record coordsys::absRelRecord (LogIO& os, const RecordInterface& recIn,
   return recIn2;
 }
 
+/*
 int
 coordsys::isValueWorld(casac::variant& value, int shouldBeWorld,
 		       Bool verbose)
@@ -4241,7 +4164,7 @@ coordsys::isValueWorld(casac::variant& value, int shouldBeWorld,
   //                 it means we rely on the attribute
   // return values 1:True, 0:False, -1:Fail
   {
-	  _setup(__func__);
+	  _setup(__FUNCTION__);
 
     int fail = -1;
 
@@ -4324,245 +4247,329 @@ coordsys::isValueWorld(casac::variant& value, int shouldBeWorld,
     }
   }
 }
+*/
 
-Bool
-coordsys::checkAbsRel(casac::variant& value, casacore::Bool shouldBeAbs)
-{
-	  _setup(__func__);
-
-  if (value.type() == ::casac::variant::RECORD) {
-    //    ::casac::record crec = value.asRecord();
-    std::unique_ptr<Record> rec(toRecord(value.asRecord()));
-    if(rec->isDefined("ar_type")) {
-      String s;
-      Int fn = rec->fieldNumber("ar_type");
-      if (rec->dataType(fn) == TpString) {
-	rec->get(fn, s);
-      }
-      if (shouldBeAbs && !s.empty()) {
-	if (s == "relative") {
-	  *_log << LogIO::SEVERE
-		  << "The value is relative, not absolute', origin='coordsys.checkAbsRel"
-		  << LogIO::EXCEPTION;
-	  return false;
-	}
-      } else {
-	if (s == "absolute") {
-	  *_log << LogIO::SEVERE
-		  << "The value is absolute, not relative', origin='coordsys.checkAbsRel"
-		  << LogIO::EXCEPTION;
-	  return false;
-	}
-      }
+bool coordsys::_isValueWorld(
+    casac::variant& value, bool shouldBeWorld, bool verbose
+) {
+    // value         - the value, may have attribute 'pw_type' to tell us
+    //                 whether its world or pixel.  If not, we might be
+    //                 able to work it out from the type
+    // shouldBeWorld - the value is expected to be a world value. if unset (-1)
+    //                 it means we rely on the attribute
+    // Throws exception on failure
+    _setup(__FUNCTION__);
+    if (value.type() == ::casac::variant::BOOLVEC) {
+        /*
+        ThrowIf(
+            // value is unset
+            ! shouldBeWorld,
+            "Cannot discern whether value is pixel or world"
+        );
+        */
+        return shouldBeWorld;
     }
-  }
-  return true;
+
+    std::unique_ptr<Record> rec;
+    if(value.type() == ::casac::variant::RECORD) {
+        rec.reset(toRecord(value.asRecord()));
+    }
+    if (! shouldBeWorld) {
+        // shouldBeWorld is unset
+        if (rec && rec->isDefined("pw_type")) {
+            return (rec->asString("pw_type") == "world");
+        }
+        else {
+            if (
+                value.type() == ::casac::variant::STRING
+                || value.type() == ::casac::variant::RECORD
+            ) {
+                return true;
+            }
+            else {
+                ThrowCc("Cannot discern whether value is pixel or world");
+            }
+        }
+    }
+    else {
+        Bool sbw = shouldBeWorld;
+        if (rec && rec->isDefined("pw_type")) {
+            if (sbw && (rec->asString("pw_type") != "world")) {
+                if (verbose) {
+                    *_log << LogIO::WARN << "Value appears to be pixel but "
+                        << "world override will be honoured" << LogIO::POST;
+                }
+            }
+            else if (! sbw  && (rec->asString("pw_type")!="pixel")) {
+                ThrowIf(
+                    value.type() == ::casac::variant::STRING
+                    || value.type() == ::casac::variant::RECORD,
+                    "Value must be of numeric type to be a pixel coordinate"
+                );
+                *_log << LogIO::WARN << "Value appears to be world but pixel "
+                    << "over-ride will be honoured." << LogIO::POST;
+            }
+        }
+        else {
+            if (! sbw) {
+                if (value.type() == ::casac::variant::STRING) {
+                    // We may be able to convert a string to numeric (as needed
+                    // for pixel)
+                    if (verbose) {
+                        *_log << LogIO::WARN
+                            << "Value appears to be world but pixel over-ride "
+                            << "will be honoured" << LogIO::POST;
+                    }
+                }
+                ThrowIf(
+                    value.type() == ::casac::variant::RECORD,
+                    "Value is a world coordinate (quantity/record), but pixel "
+                    "(numeric) expected"
+                );
+            }
+        }
+        return sbw;
+    }
 }
 
-Record *
-coordsys::coordinateValueToRecord(const ::casac::variant& value, Bool isWorld,
-				  Bool isAbs, Bool first)
-  //
-  // This function looks at the type of value and fills a record
-  // holding 'numeric', 'string', 'quantity', 'measure' with that
-  // value.  The value may itself be a record holding any/all of these
-  // fields (they must all be representations of the same world
-  // coordinate)
-  //
-  // You can choose to return just the first value found (first=T) or
-  // all of them in the case that value is a record
-  //
-  // isWorld says the value has been checked to be a world value, or
-  // user over-ride specifies that it is world and can be converted to
-  // world
-  //
-  // isAbs says the value is expected to be absolute, else relative.
-  //
-  // If value is unset, the reference pixel/value is used.  Otherwise,
-  // missing axes are padded in the C++.
-  //
-{
-	  _setup(__func__);
+Bool coordsys::checkAbsRel(
+    casac::variant& value, casacore::Bool shouldBeAbs
+) {
+    _setup(__func__);
+    if (value.type() == ::casac::variant::RECORD) {
+        std::unique_ptr<Record> rec(toRecord(value.asRecord()));
+        if(rec->isDefined("ar_type")) {
+            String s;
+            Int fn = rec->fieldNumber("ar_type");
+            if (rec->dataType(fn) == TpString) {
+	            rec->get(fn, s);
+            }
+            if (shouldBeAbs && ! s.empty()) {
+	            ThrowIf(
+                    s == "relative",
+	                "The value is relative, not absolute', origin='coordsys.checkAbsRel"
+                );
+            }
+            else {
+	            ThrowIf(
+                    s == "absolute",
+                    "The value is absolute, not relative', origin='coordsys.checkAbsRel"
+                );
+            }
+        }
+    }
+    return True;
+}
 
-  Record *rec = new Record();
+Record* coordsys::coordinateValueToRecord(
+    const ::casac::variant& value, Bool isWorld, Bool isAbs, Bool first
+) {
+    // This function looks at the type of value and fills a record
+    // holding 'numeric', 'string', 'quantity', 'measure' with that
+    // value.  The value may itself be a record holding any/all of these
+    // fields (they must all be representations of the same world
+    // coordinate)
+    //
+    // You can choose to return just the first value found (first=T) or
+    // all of them in the case that value is a record
+    //
+    // isWorld says the value has been checked to be a world value, or
+    // user over-ride specifies that it is world and can be converted to
+    // world
+    //
+    // isAbs says the value is expected to be absolute, else relative.
+    //
+    // If value is unset, the reference pixel/value is used.  Otherwise,
+    // missing axes are padded in the C++.
+    _setup(__func__);
+    std::unique_ptr<Record> rec(new Record());
+    if (value.type() == ::casac::variant::BOOLVEC) {
+        // value is unset
+        if (isWorld) {
+            if (isAbs) {
+                Vector<Double> refVal;
+                refVal = _csys->referenceValue();
+                Int c = -1;
+                String format("n");
+                Bool isAbsolute = true;
+                Bool showAsAbsolute = true;
+                rec.reset(
+                    new Record(
+                        worldVectorToRecord(
+                            refVal, c, format, isAbsolute, showAsAbsolute
+                        )
+                    )
+                );
+                rec->define("pw_type", "world");
+                rec->define("ar_type", "absolute");
+            }
+            else {
+                int naxes = _csys->nWorldAxes();
+                Array<Float> arr(IPosition(naxes),0.0);
+                rec->define(RecordFieldId("numeric"), arr);
+            }
+        }
+        else {
+            if (isAbs) {
+                Vector<Double> crpix = _csys->referencePixel();
+                rec->define(RecordFieldId("numeric"), crpix);
+                rec->define("pw_type","pixel");
+                rec->define("ar_type","absolute");
+            }
+            else {
+                int naxes = _csys->nPixelAxes();
+                Array<Float> arr(IPosition(naxes), 0.0);
+                rec->define(RecordFieldId("numeric"), arr);
+            }
+        }
+        return rec.release();
+    }
+    ::casac::variant tmpv(value);
+    if (value.type() == ::casac::variant::DOUBLE) {
+        rec->define(RecordFieldId("numeric"), tmpv.asDouble());
+        return rec.release();
+    }
+    if (value.type() == ::casac::variant::DOUBLEVEC) {
+        Vector<Double> d = tmpv.asDoubleVec();
+        rec->define(RecordFieldId("numeric"), d);
+        return rec.release();
+    }
+    if (value.type() == ::casac::variant::INTVEC) {
+        Vector<Double> d = tmpv.asDoubleVec();
+        rec->define(RecordFieldId("numeric"), d);
+        return rec.release();
+    }
+    if (value.type() == ::casac::variant::STRING) {
+        if (isWorld) {
+            // Don't split e.g. '1 km 20 m' into a vector.
+            String s = tmpv.asString();
+            Int maxn = 50;
+            // FIXME no to small chance of memory leak
+            unique_ptr<String> sa(new String[maxn]);
+            String sep = " ";
+            int n = split(s, sa.get(), maxn, sep);
+            if (n == 1) {
+                // quantum string such as '4kHz'
+                rec->define("qstring", s);
+            }
+            else {
+                Vector<String> sarr(n);
+                for (int i=0; i < n; ++i) {
+                    sarr[i] = sa.get()[i];
+                }
+                RecordDesc rd;
+                rd.addField("string", TpArrayString, IPosition(1, n));
+                rec.reset(new Record(rd));
+                rec->define("string", sarr);
+            }
+            //delete [] sa;
+        }
+        else {
+            // Convert to numeric e.g. "1 20" -> [1,20]
+            //tovector(value, 'double');  NEEDS WORK HERE!!!
+            //rec->define(RecordFieldId("numeric"),value);
+        }
+        return rec.release();
+    }
+    if (value.type() == ::casac::variant::STRINGVEC) {
+        Vector<String> sarr = toVectorString(value.toStringVec());
+        int n = sarr.size();
+        RecordDesc rd;
+        rd.addField("string", TpArrayString, IPosition(1,n));
+        rec.reset(new Record(rd));
+        rec->define("string", sarr);
+        return rec.release();
+    }
+    // variant doesn't support quantity yet
+    //if (value.type() == ::casac::variant::QUANTITY) {
+    //  if (!isWorld) {
+    //    *_log << LogIO::SEVERE
+    //            << "Pixel coordinate must be numeric" << LogIO::POST;
+    //   return rec;
+    //  }
+    //  rec->define(RecordFieldId("quantity"),
+    //    defaultcoordsyssupport.valuetovectorquantum(value, singlevector=T));
+    //  if (is_fail(rec.quantity)) fail;
+    //  return rec;
+    //}
+    if (value.type() == ::casac::variant::RECORD) {
+        // Catch r := cs.toworld (value, 'nqms') style where r is a record
+        // with fields including 'measure'
+        Bool none = true;
+        rec.reset(toRecord(tmpv.asRecord()));
+        if (rec->isDefined("numeric")) {
+            if (first) { 
+                return rec.release();
+            }
+            none = false;
+        }
+        if (rec->isDefined("measure")) {
+            if (first) {
+                return rec.release();
+            }
+            if (! isWorld) {
+                *_log << LogIO::SEVERE << "Pixel coordinate must be numeric "
+                    << "not a measure" << LogIO::POST;
+                return nullptr;
+            }
+            none = false;
+        }
+        if (rec->isDefined("quantity")) {
+            if (first) {
+                return rec.release();
+            }
+            if (!isWorld) {
+                *_log << LogIO::SEVERE << "Pixel coordinate must be numeric "
+                    << "not a quantity" << LogIO::POST;
+                return nullptr;
+            }
+            none = false;
+        }
+        if (rec->isDefined("string")) {
+            if (first) {
+                return rec.release();
+            }
+            if (! isWorld) {
+                //       rec.numeric := dms.tovector(value.string, 'double');
+                // NEEDS WORK HERE
+            }
+            none = false;
+        }
+        // Assumes the record is a measure...
+        if (none) {
+            if (! isWorld) {
+                *_log << LogIO::WARN << "Pixel coordinate must be numeric not "
+                    << "a measure" << LogIO::POST;
+                return nullptr;
+            }
+            RecordDesc rd;
+            rd.addField("measure", TpRecord);
+            rec.reset(new Record(rd));
+            std::unique_ptr<Record> tmpRec(toRecord(tmpv.asRecord()));
+            rec->defineRecord("measure", *tmpRec);
+        }
+        return rec.release();
 
-  if (value.type() == ::casac::variant::BOOLVEC) { // value is unset
-    if (isWorld) {
-      if (isAbs) {
-	Vector<Double> refVal;
-	refVal = _csys->referenceValue();
-	Int c = -1;
-	String format("n");
-	Bool isAbsolute = true;
-	Bool showAsAbsolute = true;
-	*rec = worldVectorToRecord (refVal, c, format, isAbsolute, showAsAbsolute);
-	rec->define("pw_type", "world");
-	rec->define("ar_type", "absolute");
-      } else {
-	int naxes = _csys->nWorldAxes();
-	Array<Float> arr(IPosition(naxes),0.0);
-	rec->define(RecordFieldId("numeric"), arr);
-      }
-    } else {
-      if (isAbs) {
-	Vector<Double> crpix = _csys->referencePixel();
-	rec->define(RecordFieldId("numeric"), crpix);
-	rec->define("pw_type","pixel");
-	rec->define("ar_type","absolute");
-      } else {
-	int naxes = _csys->nPixelAxes();
-	Array<Float> arr(IPosition(naxes),0.0);
-	rec->define(RecordFieldId("numeric"), arr);
-      }
-    }
-    return rec;
-  }
-  ::casac::variant tmpv(value);
-  if (value.type() == ::casac::variant::DOUBLE) {
-    rec->define(RecordFieldId("numeric"), tmpv.asDouble());
-    return rec;
-  }
-  if (value.type() == ::casac::variant::DOUBLEVEC) {
-    Vector<Double> d = tmpv.asDoubleVec();
-    rec->define(RecordFieldId("numeric"), d);
-    return rec;
-  }
-  if (value.type() == ::casac::variant::INTVEC) {
-    Vector<Double> d = tmpv.asDoubleVec();
-    rec->define(RecordFieldId("numeric"), d);
-    return rec;
-  }
-  if (value.type() == ::casac::variant::STRING) {
-    if (isWorld) {
-      // Don't split e.g. '1 km 20 m' into a vector.
-      String s = tmpv.asString();
-      Int maxn=50;
-      String *sa = new String[maxn];
-      String sep = " ";
-      int n = split(s, sa, maxn, sep);
-      if (n==1) {
-	rec->define("qstring", s); // quantum string such as '4kHz'
-      } else {
-	Vector<String> sarr(n);
-	for (int i=0; i < n; i++) sarr[i]=sa[i];
-	RecordDesc rd;
-	rd.addField("string", TpArrayString, IPosition(1,n));
-	delete rec;
-	rec = new Record(rd);
-	rec->define("string", sarr);
-      }
-       delete [] sa;
-    } else {
-      // Convert to numeric e.g. "1 20" -> [1,20]
-      //tovector(value, 'double');  NEEDS WORK HERE!!!
-      //rec->define(RecordFieldId("numeric"),value);
-    }
-    return rec;
-  }
-  if (value.type() == ::casac::variant::STRINGVEC) {
-    Vector<String> sarr = toVectorString(value.toStringVec());
-    int n = sarr.size();
-    RecordDesc rd;
-    rd.addField("string", TpArrayString, IPosition(1,n));
-    delete rec;
-    rec = new Record(rd);
-    rec->define("string", sarr);
-    return rec;
-  }
-  // variant doesn't support quantity yet
-  //if (value.type() == ::casac::variant::QUANTITY) {
-  //  if (!isWorld) {
-  //    *_log << LogIO::SEVERE
-  //            << "Pixel coordinate must be numeric" << LogIO::POST;
-  //   return rec;
-  //  }
-  //  rec->define(RecordFieldId("quantity"),
-  //    defaultcoordsyssupport.valuetovectorquantum(value, singlevector=T));
-  //  if (is_fail(rec.quantity)) fail;
-  //  return rec;
-  //}
-  if (value.type() == ::casac::variant::RECORD) {
-    // Catch r := cs.toworld (value, 'nqms') style where r is a record
-    // with fields including 'measure'
-    Bool none = true;
-    delete rec;
-    rec = toRecord(tmpv.asRecord());
-    if (rec->isDefined("numeric")) {
-      if (first) return rec;
-      none = false;
-    }
-    if (rec->isDefined("measure")) {
-      if (first) return rec;
-      if (!isWorld) {
-	*_log << LogIO::SEVERE
-		<< "Pixel coordinate must be numeric not a measure"
-		<< LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
-      }
-      none = false;
-    }
-    if (rec->isDefined("quantity")) {
-      if (first) return rec;
-      if (!isWorld) {
-	*_log << LogIO::SEVERE
-		<< "Pixel coordinate must be numeric not a quantity"
-		<< LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
-      }
-      none = false;
-    }
-    if (rec->isDefined("string")) {
-      if (first) return rec;
-      if (!isWorld) {
-	//           rec.numeric := dms.tovector(value.string, 'double');
-	// NEEDS WORK HERE
-      }
-      none = false;
-    }
-
-    // Assumes the record is a measure...
-    if (none) {
-      if (!isWorld) {
-	*_log << LogIO::WARN
-		<< "Pixel coordinate must be numeric not a measure"
-		<< LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
-      }
-      RecordDesc rd;
-      rd.addField("measure", TpRecord);
-      delete rec;
-      rec = new Record(rd);
-      std::unique_ptr<Record> tmpRec(toRecord(tmpv.asRecord()));
-      rec->defineRecord("measure", *tmpRec);
-    }
-    return rec;
-
-    /*
-    // Assumes the record is a quantity
-    Record tmpR = *toRecord(tmpv.asRecord());
-    if (none) {
-      if (!isWorld) {
-	*_log << LogIO::SEVERE
+        /*
+        // Assumes the record is a quantity
+        Record tmpR = *toRecord(tmpv.asRecord());
+        if (none) {
+          if (!isWorld) {
+         *_log << LogIO::SEVERE
 		<< "Pixel coordinate must be numeric" << LogIO::POST;
-	delete rec;
-	rec = 0;
-	return rec;
+	    delete rec;
+	    rec = 0;
+	    return rec;
       }
       RecordDesc rd;
       rd.addField("quantum", TpRecord);
       rec = new Record(rd);
       rec->defineRecord("quantum", *toRecord(tmpv.asRecord()));
+        }
+        return rec;
+         */
     }
-    return rec;
-    */
-  }
-  return rec;
+    return rec.release();
 }
 
-} // casac namespace
+}

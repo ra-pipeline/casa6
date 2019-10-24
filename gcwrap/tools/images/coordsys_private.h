@@ -6,8 +6,8 @@ void setcoordsys(casacore::CoordinateSystem &acsys);
 
 private:
 
-mutable casacore::PtrHolder<casacore::LogIO>  _log;
-casacore::PtrHolder<casacore::CoordinateSystem> _csys;
+mutable std::unique_ptr<casacore::LogIO>  _log;
+std::unique_ptr<casacore::CoordinateSystem> _csys;
 casacore::String _imageName;
 
 // private constructor to make components on the fly
@@ -94,8 +94,9 @@ casacore::Record * coordinateValueToRecord(const casac::variant& value,
 				       casacore::Bool isWorld, casacore::Bool isAbs,
 				       casacore::Bool first);
 
-int isValueWorld(casac::variant& value, int shouldBeWorld,
-		 casacore::Bool verbose=true);
+bool _isValueWorld(
+    casac::variant& value, bool shouldBeWorld, bool verbose=true
+);
 
 std::vector<double> toPixel(const ::casac::variant& value);
 
