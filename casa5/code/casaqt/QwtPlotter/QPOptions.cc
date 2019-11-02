@@ -282,8 +282,8 @@ psize_t QPSymbol::size() const {
 
 void QPSymbol::setSize(double width, double height, bool heightIsPixel) {
     const QSize& s = QwtSymbol::size();
-    if(s.width() != width || s.height() != height || (isCharacter() &&
-       heightIsPixel != m_heightIsPixel)) {
+    if ((s.width() != width) || (s.height() != height) || 
+        (isCharacter() && (heightIsPixel != m_heightIsPixel))) {
         m_heightIsPixel = heightIsPixel;
         QwtSymbol::setSize((int)(width + 0.5), (int)(height + 0.5));
     } else {
