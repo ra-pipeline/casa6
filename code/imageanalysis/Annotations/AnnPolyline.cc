@@ -144,12 +144,30 @@ void AnnPolyline::_init() {
 	}
 	Quantum<Vector<Double> > x(xv, "rad");
 	Quantum<Vector<Double> > y(yv, "rad");
+<<<<<<< HEAD
 	WCPolygon wpoly(
 		x, y, IPosition(_getDirectionAxes()),
 		getCsys(), RegionType::Abs
 	);
 	_setDirectionRegion(wpoly);
 	_extend();
+=======
+	try {
+		WCPolygon wpoly(
+			x, y, IPosition(_getDirectionAxes()),
+			getCsys(), RegionType::Abs
+		);
+		_setDirectionRegion(wpoly);
+		_extend();
+	} catch (ToLCRegionConversionError& err) {
+		if (_requireImageRegion) {
+			throw(err);
+		} else {
+			ImageRegion defaultRegion;
+			_setDirectionRegion(defaultRegion);
+			_imageRegion = _directionRegion;
+		}
+	}
 }
 
 

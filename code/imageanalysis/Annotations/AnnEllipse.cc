@@ -180,6 +180,7 @@ void AnnEllipse::_init(
 	// axis. Astronomers however measure the position angle relative to north (positive y axis usually).
 	Quantity relToXAxis = _convertedPositionAngle + Quantity(90, "deg");
 
+<<<<<<< HEAD
 	WCEllipsoid ellipse(
 		qCenter[0], qCenter[1],
 		_convertedSemiMajorAxis, _convertedSemiMinorAxis, relToXAxis,
@@ -187,6 +188,24 @@ void AnnEllipse::_init(
 	);
 	_setDirectionRegion(ellipse);
 	_extend();
+=======
+	try {
+		WCEllipsoid ellipse(
+			qCenter[0], qCenter[1],
+			_convertedSemiMajorAxis, _convertedSemiMinorAxis, relToXAxis,
+			_getDirectionAxes()[0], _getDirectionAxes()[1], getCsys()
+		);
+		_setDirectionRegion(ellipse);
+		_extend();
+	} catch (ToLCRegionConversionError& err) {
+		if (_requireImageRegion) {
+			throw(err);
+		} else {
+			ImageRegion defaultRegion;
+			_setDirectionRegion(defaultRegion);
+			_imageRegion = _directionRegion;
+		}
+	}
 }
 
 }

@@ -110,12 +110,30 @@ void AnnCircle::_init(const Quantity& xcenter, const Quantity& ycenter) {
 	center[0] = Quantity(coords[0], "rad");
 	center[1] = Quantity(coords[1], "rad");
 
+<<<<<<< HEAD
 	WCEllipsoid circle(
 		center, _convertedRadius, _getDirectionAxes(),
 		getCsys(), RegionType::Abs
 	);
 	_setDirectionRegion(circle);
 	_extend();
+=======
+	try {
+		WCEllipsoid circle(
+			center, _convertedRadius, _getDirectionAxes(),
+			getCsys(), RegionType::Abs
+		);
+		_setDirectionRegion(circle);
+		_extend();
+	} catch (ToLCRegionConversionError& err) {
+		if (_requireImageRegion) {
+			throw(err);
+		} else {
+			ImageRegion defaultRegion;
+			_setDirectionRegion(defaultRegion);
+			_imageRegion = _directionRegion;
+		}
+	}
 }
 
 }

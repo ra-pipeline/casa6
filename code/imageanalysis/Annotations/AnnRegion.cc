@@ -99,6 +99,14 @@ Bool AnnRegion::isAnnotationOnly() const {
 	return _isAnnotationOnly;
 }
 
+Bool AnnRegion::hasDirectionRegion() {
+	return (_directionRegion.isWCRegion() || _directionRegion.isLCRegion() || _directionRegion.isLCSlicer());
+}
+
+Bool AnnRegion::hasImageRegion() const {
+	return (_imageRegion.isWCRegion() || _imageRegion.isLCRegion() || _imageRegion.isLCSlicer());
+}
+
 void AnnRegion::setDifference(const Bool difference) {
 	_isDifference = difference;
 }

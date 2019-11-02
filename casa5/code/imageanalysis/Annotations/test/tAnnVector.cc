@@ -185,7 +185,7 @@ int main () {
 				), AipsError
 			);
 		}
-	} catch (const AipsError& x) {
+	} catch (AipsError x) {
 		log << LogIO::SEVERE
 			<< "Caught exception: " << x.getMesg()
 			<< LogIO::POST;
