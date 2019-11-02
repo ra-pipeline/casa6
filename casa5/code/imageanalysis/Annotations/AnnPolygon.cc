@@ -36,12 +36,11 @@ AnnPolygon::AnnPolygon(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const Bool annotationOnly
 ) : AnnRegion(
 		POLYGON, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
-		restfreq, stokes, annotationOnly, requireImageRegion
+		restfreq, stokes, annotationOnly
 ), _origXPos(xPositions), _origYPos(yPositions) {
 	_init();
 }
@@ -51,9 +50,8 @@ AnnPolygon::AnnPolygon(
 	const Vector<Quantity>& yPositions,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
-	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
-) : AnnRegion(POLYGON, csys, imShape, stokes, requireImageRegion),
+	const Vector<Stokes::StokesTypes>& stokes
+) : AnnRegion(POLYGON, csys, imShape, stokes),
 	_origXPos(xPositions), _origYPos(yPositions) {
 	_init();
 }
@@ -73,12 +71,11 @@ AnnPolygon::AnnPolygon(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const Bool annotationOnly
 ) : AnnRegion(
 		shape, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
-		restfreq, stokes, annotationOnly, requireImageRegion
+		restfreq, stokes, annotationOnly
 ), _origXPos(4), _origYPos(4) {
 	_initCorners(blcx, blcy, trcx, trcy);
 	_init();
@@ -98,9 +95,8 @@ AnnPolygon::AnnPolygon(
 	const Quantity& trcy,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
-	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
-) : AnnRegion(shape, csys, imShape, stokes, requireImageRegion),
+	const Vector<Stokes::StokesTypes>& stokes
+) : AnnRegion(shape, csys, imShape, stokes),
 	_origXPos(4), _origYPos(4) {
 	_initCorners(blcx, blcy, trcx, trcy);
 	_init();
@@ -122,12 +118,11 @@ AnnPolygon::AnnPolygon(
 	const String& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
-	const Bool annotationOnly,
-	const Bool requireImageRegion
+	const Bool annotationOnly
 ) : AnnRegion(
 		shape, dirRefFrameString, csys, imShape, beginFreq,
 		endFreq, freqRefFrameString, dopplerString,
-		restfreq, stokes, annotationOnly, requireImageRegion
+		restfreq, stokes, annotationOnly
 		),
 		_origXPos(4), _origYPos(4) {
 		_initCenterRectCorners(
@@ -146,9 +141,9 @@ AnnPolygon::AnnPolygon(
 	const Quantity& positionAngle,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
-	const Vector<Stokes::StokesTypes>& stokes,
-	const Bool requireImageRegion
-) : AnnRegion(shape, csys, imShape, stokes, requireImageRegion),
+
+	const Vector<Stokes::StokesTypes>& stokes
+) : AnnRegion(shape, csys, imShape, stokes),
 	_origXPos(4), _origYPos(4) {
 	_initCenterRectCorners(
 		centerx, centery, widthx, widthy,
@@ -160,15 +155,15 @@ AnnPolygon::AnnPolygon(
 AnnPolygon& AnnPolygon::operator= (
 	const AnnPolygon& other
 ) {
-	if (this == &other) {
-		return *this;
-	}
-	AnnRegion::operator=(other);
-	_origXPos.resize(other._origXPos.nelements());
-	_origXPos = other._origXPos;
-	_origYPos.resize(other._origYPos.nelements());
-	_origYPos = other._origYPos;
-	return *this;
+    if (this == &other) {
+    	return *this;
+    }
+    AnnRegion::operator=(other);
+    _origXPos.resize(other._origXPos.nelements());
+    _origXPos = other._origXPos;
+    _origYPos.resize(other._origYPos.nelements());
+    _origYPos = other._origYPos;
+    return *this;
 }
 
 Vector<MDirection> AnnPolygon::getCorners() const {
@@ -313,8 +308,8 @@ void AnnPolygon::_initCenterRectCorners(
 	Quantity wy = _lengthToAngle(widthy, dirAxes[1])/2;
 
 	Vector<MDirection> corners(4);
-	MDirection center = _directionFromQuantities(centerx, centery);
-	for (uInt i=0; i<4; i++) {
+    MDirection center = _directionFromQuantities(centerx, centery);
+    for (uInt i=0; i<4; i++) {
 		corners[i] = MDirection(center);
 		Int xsign = i == 0 || i == 3 ? -1 : 1;
 		Int ysign = i == 0 || i == 1 ? -1 : 1;
@@ -356,22 +351,12 @@ void AnnPolygon::_init() {
 	}
 	Quantum<Vector<Double> > x(xv, "rad");
 	Quantum<Vector<Double> > y(yv, "rad");
-	try {
-		WCPolygon wpoly(
-			x, y, IPosition(_getDirectionAxes()),
-			getCsys(), RegionType::Abs
-		);
-		_setDirectionRegion(wpoly);
-		_extend();
-	} catch (const ToLCRegionConversionError& err) {
-		if (_requireImageRegion) {
-			throw(err);
-		} else {
-			ImageRegion defaultRegion;
-			_setDirectionRegion(defaultRegion);
-			_imageRegion = _directionRegion;
-		}
-	}
+	WCPolygon wpoly(
+		x, y, IPosition(_getDirectionAxes()),
+		getCsys(), RegionType::Abs
+	);
+	_setDirectionRegion(wpoly);
+	_extend();
 }
 
 
