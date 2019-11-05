@@ -565,33 +565,30 @@ Bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 
 	// Check for and filter out selected spws that aren't included in DATA_DESCRIPTION.
 	// (See CAS-1673 for an example.)
-	std::set<Int> selectedSpwNotInDD(MSTransformDataHandler::findSpwsNotInDD(ms_p, spw_p));
-	uInt nSelectedSpwNotInDD = selectedSpwNotInDD.size();
-	if (nSelectedSpwNotInDD > 0)
+	std::set<Int> badSelSpwSlots(MSTransformDataHandler::findBadSpws(ms_p, spw_p));
+	uInt nbadSelSpwSlots = badSelSpwSlots.size();
+	if (nbadSelSpwSlots > 0)
 	{
-		os << LogIO::NORMAL << "The following a priori selected input spw(s)\n";
-		for (std::set<Int>::iterator spwit = selectedSpwNotInDD.begin();
-		     spwit != selectedSpwNotInDD.end(); ++spwit)
+		os << LogIO::WARN << "Selected input spw(s)\n";
+		for (std::set<Int>::iterator bbit = badSelSpwSlots.begin(); bbit != badSelSpwSlots.end(); ++bbit)
 		{
-			os << spw_p[*spwit] << " ";
+			os << spw_p[*bbit] << " ";
 		}
-		os << "\nwere not found in DATA_DESCRIPTION (i. e. no rows in the main "
-		      "table reference them) and therefore "
-		      "are not included to the output." << LogIO::POST;
+		os << "\nwere not found in DATA_DESCRIPTION and are being excluded." << LogIO::POST;
 
 		uInt nSelSpw = spw_p.nelements();
-		uInt ngoodSelSpwSlots = nSelSpw - nSelectedSpwNotInDD;
+		uInt ngoodSelSpwSlots = nSelSpw - nbadSelSpwSlots;
 		Vector<Int> spwc(ngoodSelSpwSlots);
 		Vector<Int> chanStartc(ngoodSelSpwSlots);
 		Vector<Int> chanEndc(ngoodSelSpwSlots);
 		Vector<Int> nchanc(ngoodSelSpwSlots);
 		Vector<Int> chanStepc(ngoodSelSpwSlots);
-		std::set<Int>::iterator spwNotDDEnd = selectedSpwNotInDD.end();
+		std::set<Int>::iterator bsend = badSelSpwSlots.end();
 
 		uInt j = 0;
 		for (uInt k = 0; k < nSelSpw; ++k)
 		{
-			if (selectedSpwNotInDD.find(k) == spwNotDDEnd)
+			if (badSelSpwSlots.find(k) == bsend)
 			{
 				spwc[j] = spw_p[k];
 				chanStartc[j] = chanStart_p[k];
@@ -620,7 +617,7 @@ Bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<Int>& s
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-std::set<Int> MSTransformDataHandler::findSpwsNotInDD(MeasurementSet& ms,Vector<Int> spwv)
+std::set<Int> MSTransformDataHandler::findBadSpws(MeasurementSet& ms,Vector<Int> spwv)
 {
 	ScalarColumn<Int> spws_in_dd(	ms.dataDescription(),
 									MSDataDescription::columnName(MSDataDescription::SPECTRAL_WINDOW_ID));
@@ -942,7 +939,7 @@ Bool MSTransformDataHandler::makeSelection()
 	// VisSet/MSIter will check if the SORTED exists
 	// jagonzal (CAS-5327): Commenting this out, since this implies all sorts of memory leaks
 	// Block<Int> sort;
-	// ROVisibilityIterator(ms_p, sort);
+	// VisibilityIterator(ms_p, sort);
 
 	const MeasurementSet *elms;
 	elms = &ms_p;
