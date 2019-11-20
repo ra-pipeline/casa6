@@ -128,7 +128,7 @@ def compute_version( ):
         print((major,minor))
         return(int(major), int(minor))
 
-
+asa5/gcwrap/tasks/
 (casatasks_major,casatasks_minor) = compute_version( )
 casatasks_version = '%d.%d' % (casatasks_major,casatasks_minor)
 
@@ -170,6 +170,7 @@ private_scripts = [ 'src/scripts/userconfig.py',
                     'src/tasks/task_flagmanager.py',
                     'src/tasks/task_mstransform.py',
                     'src/tasks/task_tclean.py',
+                    'src/tasks/task_makepsf.py',
                     'src/tasks/task_immath.py',
                     'src/tasks/task_vishead.py',
                     'src/scripts/vishead_util.py',
@@ -293,6 +294,7 @@ xml_xlate = { 'casa-source/gcwrap/tasks/imhead.xml': 'xml/imhead.xml',
               'casa-source/gcwrap/tasks/flagmanager.xml': 'xml/flagmanager.xml',
               'casa-source/gcwrap/tasks/mstransform.xml': 'xml/mstransform.xml',
               'casa-source/gcwrap/tasks/tclean.xml': 'xml/tclean.xml',
+              'casa-source/gcwrap/tasks/makepsf.xml': 'xml/makepsf.xml',
               'casa-source/gcwrap/tasks/immath.xml': 'xml/immath.xml',
               'casa-source/gcwrap/tasks/vishead.xml': 'xml/vishead.xml',
               'casa-source/gcwrap/tasks/uvsub.xml': 'xml/uvsub.xml',
@@ -400,6 +402,7 @@ xml_files = [ 'xml/imhead.xml',
               'xml/flagmanager.xml',
               'xml/mstransform.xml',
               'xml/tclean.xml',
+              'xml/makepsf.xml',
               'xml/immath.xml',
               'xml/vishead.xml',
               'xml/uvsub.xml',

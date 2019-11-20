@@ -230,7 +230,7 @@ scripts/update_spw.py
 scripts/viewertool.py
 scripts/vishead_util.py
 scripts/rasterutil.py
-)
+scripts/task_makepsf.py)
 
 add_subdirectory( scripts/tests )
 add_subdirectory( scripts/regressions )
