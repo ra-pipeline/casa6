@@ -368,11 +368,15 @@ class PyParallelCubeSynthesisImager():
                     #ret=os.system(cmd)
                     #if ret!=0:
                     #    casalog.post("concatenation of "+concatimname+" failed","WARN")
-                    iatool=imageanalysis()
-                    concattool = iatool.imageconcat(outfile=fullconcatimname, mode=type, infiles=subimliststr.strip("'"), axis=-1, tempclose=False, overwrite=True)
-                    if(len(concattool.shape())==0):
-                        casalog.post("concatenation of "+concatimname+" failed","WARN")
-                    concattool.done()
+                    # special case: n=2 (single node)
+                    if len(self.modifiedListOfNodes) == 1:
+                        shutil.copytree(subimliststr.strip("'").rstrip(), fullconcatimname)
+                    else:
+                        iatool=imageanalysis()
+                        concattool = iatool.imageconcat(outfile=fullconcatimname, mode=type, infiles=subimliststr.strip("'"), axis=-1, tempclose=False, overwrite=True)
+                        if(len(concattool.shape())==0):
+                            casalog.post("concatenation of "+concatimname+" failed","WARN")
+                        concattool.done()
                     
 
     def getSummary(self):
