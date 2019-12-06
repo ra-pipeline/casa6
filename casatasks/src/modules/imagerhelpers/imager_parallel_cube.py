@@ -65,6 +65,7 @@ class PyParallelCubeSynthesisImager():
         self.NN = self.PH.NN
         self.NF = len(allimagepars.keys())
         self.listOfNodes = self.PH.getNodeList();
+
         ## Partition both data and image coords the same way.
         #self.allselpars = self.PH.partitionCubeDataSelection(allselpars)
         #self.allimpars = self.PH.partitionCubeDeconvolution(allimagepars)
