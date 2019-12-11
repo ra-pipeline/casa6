@@ -110,7 +110,7 @@ for arg in sys.argv:
 module_name = 'casatools'
 
 pyversion = float(sys.version_info[0]) + float(sys.version_info[1]) / 10.0
-xml_jar_file = 'xml-casa-assembly-1.33.jar'
+xml_jar_file = 'xml-casa-assembly-1.31.jar'
 real_gnu = None
 
 if pyversion < 3:
