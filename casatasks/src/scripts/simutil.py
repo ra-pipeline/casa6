@@ -2477,6 +2477,7 @@ class simutil:
         in_ia=ia.newimagefromfile(inimage)
         in_shape=in_ia.shape()
         in_csys=in_ia.coordsys()
+        in_summary = in_ia.summary()
 
         # pull data first, since ia.stats doesn't work w/o a CS:
         if outimage!=inimage:
@@ -2575,7 +2576,9 @@ class simutil:
                 axassigned[dirax[1]]=0
                 if self.verbose: self.msg("Direction coordinate (%i,%i) parsed" % (axmap[0],axmap[1]),origin="setup model")
             # move model_refdir to center of image
-            model_refpix=[0.5*in_shape[axmap[0]],0.5*in_shape[axmap[1]]]
+            #model_refpix=[0.5*in_shape[axmap[0]],0.5*in_shape[axmap[1]]]
+            model_refpix=[in_summary['refpix'][axmap[0]], 
+                          in_summary['refpix'][axmap[1]]]
             ra = in_ia.toworld(model_refpix,'q')['quantity']['*'+str(axmap[0]+1)]
             dec = in_ia.toworld(model_refpix,'q')['quantity']['*'+str(axmap[1]+1)]
             model_refdir= in_csys.referencecode(type="direction",list=False)[0]+" "+qa.formxxx(ra,format='hms',prec=5)+" "+qa.formxxx(dec,format='dms',prec=5)
