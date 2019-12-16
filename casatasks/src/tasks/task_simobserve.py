@@ -549,15 +549,19 @@ def simobserve(
 
         ##################################################################
         # set up pointings
-        dir0 = model_refdir
+        pointings = model_refdir
+        pointing0 = pointings
         if is_array_type(direction):
             if len(direction) > 0:
                 if util.isdirection(direction[0],halt=False):
-                    dir0 = direction[0]
-        else:
+                    # if first one is valid, presume all are...
+                    pointings = direction
+                    pointing0 = direction[0]
+        else: # only one
             if util.isdirection(direction,halt=False):
-                dir0 = direction
-        util.direction = dir0
+                pointings = direction
+                pointing0 = direction
+        util.direction = pointing0
 
         # if the integration time is a real time quantity
         # test for weird units
@@ -582,7 +586,7 @@ def simobserve(
 
         if setpointings:
             util.msg("calculating map pointings centered at "+
-                     str(dir0),origin='simobserve')
+                     str(pointing0),origin='simobserve')
 
             if len(pointingspacing) < 1:
                 if uvmode:
@@ -607,7 +611,7 @@ def simobserve(
                     pointingspacing,origin='simobserve')
             pointings = util.calc_pointings2(pointingspacing,
                                              mapsize,maptype=maptype, 
-                                             direction=direction, beam=pb)
+                                             direction=util.direction, beam=pb)
             nfld=len(pointings)
             etime = qa.convert(qa.mul(qa.quantity(integration),scanlength),"s")['value']
             # etime is an array of scan lengths - here they're all the same.
