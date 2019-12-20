@@ -1024,14 +1024,9 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
                 tau = tau2 - tau1;
                 r = r2-r1;
             }
-
                 
-            //Double ref_freq = freqs(0); 
-            //Double wDt = C::_2pi*(t1 - refTime) * ref_freq; 
             Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
-            // cerr << "Dt " << t1 - refTime << " ref_freq " << ref_freq << " wDt " << wDt << endl;
             bool found_data = false;
-            
             for (size_t ichan = 0; ichan != vis.ncolumn(); ichan++) {
                 if (fl(dcorr, ichan, irow)) continue;
                 Double w0 = weights(dcorr, ichan, irow);
@@ -1039,7 +1034,6 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
                 if (fabs(w) < FLT_EPSILON) continue;
                 found_data = true;
                 // Add a 1e-9 factor because tau parameter is in nanoseconds.
-                //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
                 Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
                 //
                 Double mtheta = -(phi0 + tau*wDf + r*wDt);
@@ -1149,19 +1143,6 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
                 bool newBaseline = (baselines.find(antpair) == baselines.end());
                 if (newBaseline) {
                     baselines.insert(antpair);
-                    // cerr << "paramFlagging for antenna "<< ant1 << ": ";
-                    // for (size_t di=0; di<4; di++) {
-                    //     cerr << (bundle->get_param_corr_param_index(ant1, di)>=0) << " ";
-                    // }
-                    // cerr << endl;
-                    // cerr << "indices for antenna "<< ant1 << ": ";
-                    // if (bundle->get_param_corr_param_index(ant1, 0) >= 0) { 
-                    //     for (size_t di=0; di<4; di++) {
-                    //         cerr << bundle->get_param_corr_param_index(ant1, di) << " ";
-                    //     }                    
-                    //     cerr << endl;
-                    // }
-                    // cerr << "phi0 " << phi0 << " tau " << tau << " r " << r << endl;
                 }
             }
         } // loop over rows
@@ -1174,16 +1155,6 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
             cerr << gsl_vector_get(v, i) << " ";
         }
         cerr << endl;
-        // if (JTJ) {
-        //     cerr <<"JTJ " << std::scientific << endl;
-        //     for (size_t i=0; i!=JTJ->size1; i++) {
-        //         for (size_t j=0; j!=JTJ->size2; j++) {
-        //             cerr << gsl_matrix_get(JTJ, i, j) << " ";
-        //         }
-        //         cerr << endl;
-        //     }
-        //     cerr << endl;
-        // }
     }
     return GSL_SUCCESS;
 }
@@ -1191,24 +1162,22 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
 
 
 int
-expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi_squared, gsl_vector *snr_vector, LogIO& logSink)
+expb_hess(gsl_vector *param, gsl_multilarge_nlinear_workspace *w, AuxParamBundle *bundle,
+          gsl_matrix *hess, gsl_vector *snr_vector, LogIO& logSink)
 {
     // We calculate the diagonal for the hessian as used by AIPS for
     // the signal to noise. The AIPS formulation, by Fred Schwab, is a
-    // hand-rolled routine that solves a different problem to ours: by
-    // using a triangular matrix for the Jacobian (requiring antenna i<
-    // antenna j) the J^T * J term vanishes throughout and the Hessian
-    // of the Xi^2 functional *only* includes the second-order
-    // derivative terms, which are usually neglected.
+    // hand-rolled routine that solves a slightly different problem
+    // from ours; here we calculate the SNR using both kinds of
+    // Hessian, the (J^T J) version used by the gsl L-M solver, and the
+    // true Hessian as used by AIPS.
     //
-    // This is very clever, but it also means different covariance and
-    // information matrices, and therefore a different SNR.  Here we
-    // use a generic least squares solver but we cheat slightly and use
-    // the AIPS form for the Hessian and SNR calculations.
-    //
-    // FIXME: Is there any compelling reason to use gsl_vectors for
-    // this, given that we're not really hooked in to the gsl
-    // least squares framework by the time we do this?
+    // Note that the true Hessian isn't guaranteed to be positive
+    // definite away from a converged solution; in the Schwab-Cotton
+    // algorithm they go to some trouble to replace negative
+    // eigenvalues with something nice. The form of the Schwab-Cotton
+    // Hessian used below needs some explaining, but that is probably
+    // better done in a document than in the comments here.
     
     SDBList& sdbs = bundle->sdbs;
     Double refTime = bundle->get_t0();
@@ -1216,14 +1185,23 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
     // Dimensions of (num_antennas); is the same dimension as
     // param vector here.
     gsl_matrix_set_zero(hess);
-    //Vector<Double> freqs = sdbs.freqs();
-
     const Double reffreq0=sdbs(0).freqs()(0);  // First freq in first SDB
 
     size_t nobs = 0;
     Double sumwt = 0;
-    size_t numant3 = param->size;
+    size_t n_param = param->size;
+    
 
+    // VisBuffer.h seems to suggest that a vb.visCube may have shape
+    // (nCorr(), nChannel(), nRow())
+    // We also need to get the right parameters for this,
+    // polarization (icorr is an encoding of the
+    // polarization of the correlation products).
+
+    size_t icorr0 = bundle->get_active_corr();
+    size_t dcorr = bundle->get_data_corr_index(icorr0);
+
+    double residual = 0;
     for (Int ibuf=0; ibuf < sdbs.nSDB(); ibuf++)
     {
         SolveDataBuffer& s (sdbs(ibuf));
@@ -1243,14 +1221,6 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
             if (!bundle->isActive(ant1) || !bundle->isActive(ant2))
                 continue;            
             if (ant1==ant2) continue;
-
-            // VisBuffer.h seems to suggest that a vb.visCube may have shape
-            // (nCorr(), nChannel(), nRow())
-            size_t icorr0 = bundle->get_active_corr();
-            size_t dcorr = bundle->get_data_corr_index(icorr0);
-            // We also need to get the right parameters for this,
-            // polarization (icorr is an encoding of the
-            // polarization of the correlation products).
             
             Double phi0, tau, r;
             {
@@ -1273,32 +1243,30 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
 
             for (size_t ichan = 0; ichan != v.ncolumn(); ichan++) {
                 if (fl(dcorr, ichan, irow)) continue;
-                Complex vis = v(dcorr, ichan, irow);
-                // Fixme: this isn't a square root.
-                Double w0 = weights(dcorr, ichan, irow);
-                sumwt += w0;
-                Double w = w0;
-                nobs++;
+                Double w = weights(dcorr, ichan, irow);
                 if (fabs(w) < FLT_EPSILON) continue;
+                sumwt += w;
+                nobs++;
                 
                 // We have to turn the delay back into seconds from nanoseconds.
                 // Freq difference is in Hz, which comes out typically as 1e6 bands
                 //Double wDf = C::_2pi*(freqs(ichan) - freqs(0))*1e-9;
                 Double wDf = C::_2pi*(freqs(ichan) - reffreq0)*1e-9;
-                //
                 Double t1 = s.time()(0);
-
-                //Double ref_freq = freqs(0);
-                //Double wDt = C::_2pi*(t1 - refTime) * ref_freq; 
                 Double wDt = C::_2pi*(t1 - refTime) * reffreq0; 
                 
-                Double mtheta = -(phi0 + tau*wDf + r*wDt); 
+                Double mtheta = -(phi0 + tau*wDf + r*wDt);
+                Complex vis = v(dcorr, ichan, irow);
                 Double vtheta = arg(vis);
 
-                // Hold on a minute though! 
-                Double cx = w*cos(vtheta - mtheta);
+                Complex ds = exp(Complex(0, vtheta)) - exp(Complex(0, mtheta));
+                residual += w*norm(ds);
+                // This is the form used in AIPS FRING.FOR; it is the correct form for their Hessian and for ours,
+                // but it takes a little work to derive.
+                Double cx = w*cos(vtheta-mtheta); 
 
-                Matrix<Double> dterm(3,3);
+                // FIXME: No dispersion yet!
+                Matrix<Double> dterm(3, 3);
                 dterm(0, 0) = cx;
                 dterm(0, 1) = wDf*cx;
                 dterm(0, 2) = wDt*cx;
@@ -1306,9 +1274,9 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 dterm(1, 2) = wDt*dterm(0, 1);
                 dterm(2, 2) = wDt*dterm(1, 2);
                 // Symmetry terms:
+                dterm(1, 0) = dterm(0, 1);
                 dterm(2, 0) = dterm(0, 2);
                 dterm(2, 1) = dterm(1, 2);
-                dterm(1, 0) = dterm(0, 1);
 
                 for (Int di=0; di<3; di++) {
                     for (Int dj=0; dj<3; dj++) {
@@ -1322,82 +1290,77 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                             ((j = bundle->get_param_corr_param_index(ant2, dj))>=0)) {
                             *gsl_matrix_ptr(hess, i, j) += dterm(di, dj);
                         }
-                    }
-                }
-                // FIXME: Not just diagonal terms any more!
-                // Note that some of these are not in the lower
-                // triangular part, even though they are copied
-                // faithfully from AIPS which thinks it is filling
-                // a triangular matrix and handles symmetry
-                // later. Unless I've missed something (again).
-                for (Int di=0;  di<3; di++) {
-                    for (Int dj=0; dj<3; dj++) {
-                        Int i, j;
                         if (((i = bundle->get_param_corr_param_index(ant1, di))>=0) &&
                             ((j = bundle->get_param_corr_param_index(ant2, dj))>=0)) {
                             *gsl_matrix_ptr(hess, i, j) -= dterm(di, dj);
                             *gsl_matrix_ptr(hess, j, i) -= dterm(dj, di);
-                        } // if
+                        } 
                     } // dj
                 } // di
             } // ichan
         } // irow
     } // ibuff
-    // s is more tricky: it is the xi^2 term from exp_f
-    
-    xi_squared = max(xi_squared, 1e-25);
+    // We use our own residual, because we might be called with a non-converged set of parameters
+    Double xi_squared = max(residual, 1e-25);
 
-    if (DEVDEBUG && 0) {
-        cerr << "The matrix is" << endl;
-        cerr << setprecision(3) << scientific;
-        for (size_t i = 0; i != hess->size1; i++) {
-            for (size_t j = 0; j < hess->size2; j++) {
-                cerr << gsl_matrix_get(hess,i,j) << " ";
-            }
-            cerr << endl;
-        }
-        cerr << endl;
-        // str.unsetf(cerr:floatfield);
-        cerr << std::defaultfloat;
-    }
-    //
     size_t hsize = hess->size1;
     int signum;
     gsl_permutation *perm = gsl_permutation_alloc (hsize);
     gsl_matrix *lu = gsl_matrix_alloc(hsize, hsize);
     gsl_matrix *inv_hess = gsl_matrix_alloc(hsize, hsize);
+    gsl_matrix *covar = gsl_matrix_alloc(hsize, hsize);
 
+    gsl_multilarge_nlinear_covar(covar, w);
     gsl_linalg_LU_decomp(hess, perm, &signum);
     Double det = gsl_linalg_LU_det(hess, signum);
     if ((fabs(det) < GSL_DBL_EPSILON) || std::isnan(det)) {
         logSink << "Hessian matrix singular (determinant=" << det << "); setting signal-to-noise ratio to zero." << LogIO::POST;
-       // Singular matrix; fill snrs with zero.
-        for (size_t i=0; i < hess->size1; i+=4) {
+        // Singular matrix; fill snrs with zero.
+        for (size_t i=0; i != hess->size1; i++) {
             Double snr = 0;
             gsl_vector_set(snr_vector, i, snr);
         }
     }
     else {
-        // cerr << "Determinant of hessian =" << det << endl;
+        // 
         gsl_linalg_LU_invert(hess, perm, inv_hess);
-    
-        Double sigma2 = xi_squared / (nobs - numant3) * nobs / sumwt;
-        // cerr << "xi_squared " << xi_squared << " Nobs " << nobs << " sumwt " << sumwt << " sigma2 " << sigma2 << endl;
-        for (size_t i=0; i < hess->size1; i+=3) {
-            Double h = gsl_matrix_get(inv_hess, i, i);
+        for (size_t iant=0; iant != bundle->get_max_antenna_index()+1; iant++) {
+            Double aips_sigma2 = xi_squared / (nobs - n_param) * nobs / sumwt;
+            Double my_sigma2 = xi_squared/(nobs-n_param);
+            Double sigma2 = my_sigma2;
+            if (!bundle->isActive(iant)) continue;
+            Int i0 = bundle->get_param_corr_param_index(iant, 0);
+            if (i0<0) continue;
+            Double h_hess = gsl_matrix_get(inv_hess, i0, i0);
+            Double h_cov = gsl_matrix_get(covar, i0, i0);
+            Double h = h_hess;
+            // SNR[i], according to aips, is 1/sqrt(sigma2*hess(i1,i1)*0.5);
             Double snr0 = sqrt(sigma2*h*0.5);
             snr0 = min(snr0, 9999.999);
             Double snr = (snr0 > 1e-20) ? 1.0/snr0 : snr0;
-            // cerr << "Antenna " << i/3 << " h " << h << " SNR0 " << snr0 << " SNR  = " << snr << endl;
-            gsl_vector_set(snr_vector, i, snr);
+            if (DEVDEBUG) {
+                logSink << "iant " << iant << " icorr " << icorr0
+                        << " h_hess " << h_hess
+                        << " h_cov " << h_cov
+                        << " SNR_hess  = " << 1/sqrt(my_sigma2*h_hess*0.5)
+                        << " SNR_cov " << 1/sqrt(sigma2*h_cov*0.5)
+                        << " my_sigma2 " << my_sigma2 
+                        << " xi_squared " << xi_squared
+                        << " sumwt " << sumwt 
+                        << LogIO::POST;
+            }
+            for (size_t di=0; di != 4; di++) {
+                Int i;
+                if ((i=bundle->get_param_corr_param_index(iant, di))>=0) {
+                    gsl_vector_set(snr_vector, i, snr);
+                }
+            }
         }
     }
     gsl_matrix_free(lu);
     gsl_matrix_free(inv_hess);
     gsl_permutation_free(perm);
-    // SNR[i], according to aips, is 1/sqrt(sigma2*hess(i1,i1)*0.5);
-    // Note that in AIPS i1 ranges over 1..NANT
-    // We use 1 as a success code.
+    gsl_matrix_free(covar);
     return 1;
 }
 
@@ -1677,29 +1640,22 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         gsl_vector_memcpy (gp_orig, gp);
         // initialise workspace
         gsl_multilarge_nlinear_init(gp, &f, w);
-    
-        // compute initial residual norm */
-        gsl_vector *res_f = gsl_multilarge_nlinear_residual(w);
 
-        int info;
         int status = least_squares_inner_driver(max_iter, w);
-        double chi1 = gsl_blas_dnrm2(res_f);
-        
         gsl_vector_sub(gp_orig, w->x);
-        // diff is not used
-        //gsl_vector *diff = gp_orig;
-        // diffsize is not used
-        //double diffsize = gsl_blas_dnrm2(diff);
-    
         gsl_vector *res = gsl_multilarge_nlinear_position(w);
-        
-        // We transcribe values back from gsl_vector to the param matrix
-        
         gsl_matrix *hess = gsl_matrix_alloc(p,p);
         gsl_vector *snr_vector = gsl_vector_alloc(p);
         gsl_matrix_set_zero(hess);
         gsl_vector_set_zero(snr_vector);
-        expb_hess(gp, &bundle, hess, chi1*chi1, snr_vector, logSink);
+        if (DEVDEBUG) {
+            logSink << "Hessian and SNR before: " << LogIO::POST;
+            expb_hess(gp, w, &bundle, hess, snr_vector, logSink);
+            gsl_matrix_set_zero(hess);
+            gsl_vector_set_zero(snr_vector); 
+            logSink << "Hessian and SNR after: " << LogIO::POST;
+        }
+        expb_hess(res, w, &bundle, hess, snr_vector, logSink);
         
         // Transcribe parameters back into CASA arrays
         for (size_t iant=0; iant != bundle.get_max_antenna_index()+1; iant++) {
@@ -1725,7 +1681,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
                             << ": Angle " << casa_param(4*icor + 0, iant)
                             << " delay " << casa_param(4*icor + 1, iant) << " ns "
                             << " rate " << casa_param(4*icor + 2, iant) << "."
-                            << endl;
+                            << LogIO::POST;
                     logSink << "New values for ant " << iant << " correlation " << icor << ":";
                     if ((i=bundle.get_param_corr_param_index(iant, 0))>=0) {
                         logSink << " Angle " << gsl_vector_get(res, i);
@@ -1749,6 +1705,12 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
                     int i0 = bundle.get_param_corr_param_index(iant, 0);
                     if (i>=0) {
                         casa_param(4*icor + di, iant) = gsl_vector_get(res, i);
+                        if (DEVDEBUG) {
+                            logSink << "iant " << iant << " icor " << icor << " di " << di
+                                    << " replacing snr " << casa_snr(4*icor + di, iant)
+                                    << " with " << gsl_vector_get(snr_vector, i0)
+                                    << LogIO::POST;
+                        }
                         casa_snr(4*icor + di, iant) = gsl_vector_get(snr_vector, i0);
                     } else {
                         casa_param(4*icor + di, iant) = 0.0;
@@ -1756,7 +1718,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
                     }
                 }
             } else { // gsl solver failed; flag data
-                logSink << "Least-squares solver failed to converge; flagging" << endl;
+                logSink << "Least-squares solver failed to converge; flagging" << LogIO::POST;
                 for (size_t di=0; di<4; di++) {
                     casa_flags(4*icor + di, iant) = false;
                 }
@@ -1768,13 +1730,12 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
 
             // << "reason for stopping: " << ((info == 1) ? "small step size" : "small gradient") << endl
             // << "initial |f(x)| = " << chi0 << endl
-            // << "final   |f(x)| = " << chi1 << endl
             // << "final step taken = " << diffsize 
 
         if (DEVDEBUG) {
             cerr << "casa_param " << casa_param << endl;
 
-            switch (info) {
+            switch (status) {
             case 1:
                 logSink << "Small step size." << endl;
                 break;
