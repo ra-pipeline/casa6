@@ -369,7 +369,7 @@ class PyParallelCubeSynthesisImager():
                     #if ret!=0:
                     #    casalog.post("concatenation of "+concatimname+" failed","WARN")
 
-                    # special case: n=2 (single node)
+                    #special case: n=2 (single node)
                     if len(self.modifiedListOfNodes) == 1:
                         shutil.copytree(subimliststr.strip("'").rstrip(), fullconcatimname)
                     else:
