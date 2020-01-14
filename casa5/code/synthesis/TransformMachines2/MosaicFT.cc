@@ -215,8 +215,8 @@ void MosaicFT::init() {
 //  }
   sumWeight.resize(npol, nchan);
   
-  convSupport=0;
-
+  convSupportX_p=0;
+  convSupportY_p=0;
   uvScale.resize(2);
   uvScale=0.0;
   uvScale(0)=Float(nx)*image->coordinates().increment()(0); 
@@ -295,7 +295,7 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
     }
     pbConvFunc_p->setVBUtil(vbutil_p);
   }
-  pbConvFunc_p->findConvFunction(iimage, vb, convSampling, interpVisFreq_p, convFunc, weightConvFunc_p, convSizePlanes_p, convSupportPlanes_p,
+  pbConvFunc_p->findConvFunction(iimage, vb, convSampling, interpVisFreq_p, convFunc, weightConvFunc_p, convSizePlanes_p, convSupportXPlanes_p, convSupportYPlanes_p,
 				 convPolMap_p, convChanMap_p, convRowMap_p, (useConjConvFunc_p && !toVis_p), MVDirection(-(movingDirShift_p.getAngle())), fixMovingSource_p);
 
   // cerr << "MAX of convFunc " << max(abs(convFunc)) << endl;
@@ -304,10 +304,14 @@ void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
     convSize=0;
   else
     convSize=max(convSizePlanes_p);
-  if(convSupportPlanes_p.nelements() ==0)
-    convSupport=0;
-  else
-    convSupport=max(convSupportPlanes_p);
+  if(convSupportXPlanes_p.nelements() ==0 || convSupportYPlanes_p.nelements() ==0){
+    convSupportX_p=0;
+    convSupportY_p=0;
+  }
+  else{
+    convSupportX_p=max(convSupportXPlanes_p);
+    convSupportY_p=max(convSupportYPlanes_p);
+  }
   				 
 }
 
@@ -734,11 +738,11 @@ Array<Complex>* MosaicFT::getDataPointer(const IPosition& centerLoc2D,
 
 #define NEED_UNDERSCORES
 #if defined(NEED_UNDERSCORES)
-#define sectgmoss2 sectgmoss2_
+#define sectgmoss3 sectgmoss3_
 #define gmoss2 gmoss2_
-#define sectgmosd2 sectgmosd2_
+#define sectgmosd3 sectgmosd3_
 #define gmosd2 gmosd2_
-#define sectdmos2 sectdmos2_
+#define sectdmos3 sectdmos3_
 #define dmos2 dmos2_
 #define gmoswgtd gmoswgtd_
 #define gmoswgts gmoswgts_
@@ -751,7 +755,7 @@ extern "C" {
   void gmoswgtd(const Int*/*nvispol*/, const Int*/*nvischan*/,
 		const Int*/*flag*/, const Int*/*rflag*/, const Float*/*weight*/, const Int*/*nrow*/, 
 		const Int*/*nx*/, const Int*/*ny*/, const Int*/*npol*/, const Int*/*nchan*/, 
-		const Int*/*support*/, const Int*/*convsize*/, const Int*/*sampling*/, 
+		const Int*/*supportx*/, const Int*/*supporty*/, const Int*/*convsize*/, const Int*/*sampling*/, 
 		const Int*/*chanmap*/, const Int*/*polmap*/,
 		DComplex* /*weightgrid*/, const Complex*/*convweight*/, const Int*/*convplanemap*/, 
 		const Int*/*convchanmap*/,  const Int*/*convpolmap*/, 
@@ -760,17 +764,17 @@ extern "C" {
  void gmoswgts(const Int*/*nvispol*/, const Int*/*nvischan*/,
 		const Int*/*flag*/, const Int*/*rflag*/, const Float*/*weight*/, const Int*/*nrow*/, 
 		const Int*/*nx*/, const Int*/*ny*/, const Int*/*npol*/, const Int*/*nchan*/, 
-		const Int*/*support*/, const Int*/*convsize*/, const Int*/*sampling*/, 
+		const Int*/*supportx*/, const Int*/*supporty*/, const Int*/*convsize*/, const Int*/*sampling*/, 
 		const Int*/*chanmap*/, const Int*/*polmap*/,
 		Complex* /*weightgrid*/, const Complex*/*convweight*/, const Int*/*convplanemap*/, 
 		const Int*/*convchanmap*/,  const Int*/*convpolmap*/, 
 		const Int*/*nconvplane*/, const Int*/*nconvchan*/, const Int*/*nconvpol*/, const Int*/*rbeg*/, 
 		const Int*/*rend*/, const Int*/*loc*/, const Int*/*off*/, const Complex*/*phasor*/);
-  void sectgmosd2(const Complex* /*values*/,
+  void sectgmosd3(const Complex* /*values*/,
 		  Int* /*nvispol*/, Int* /*nvischan*/,
 		  Int* /*dopsf*/, const Int* /*flag*/, const Int* /*rflag*/, const Float* /*weight*/,
 		  Int* /* nrow*/, DComplex* /*grid*/, Int* /*nx*/, Int* /*ny*/, Int * /*npol*/, Int * /*nchan  */,
-		  Int*/*support*/, Int*/*convsize*/, Int*/*sampling*/, const Complex*/*convfunc*/,
+		  Int*/*supportx*/, Int*/*supporty*/, Int*/*convsize*/, Int*/*sampling*/, const Complex*/*convfunc*/,
 		  const Int*/*chanmap*/, const Int*/*polmap*/,
 		  Double*/*sumwgt*/, const Int*/*convplanemap*/,
 		  const Int*/*convchanmap*/, const Int*/*convpolmap*/, 
@@ -778,11 +782,11 @@ extern "C" {
 		  const Int*/*x0*/,const Int*/*y0*/, const Int*/*nxsub*/, const Int*/*nysub*/, const Int*/*rbeg*/, 
 		  const Int* /*rend*/, const Int*/*loc*/, const Int* /*off*/, const Complex*/*phasor*/);     
 
- void sectgmoss2(const Complex* /*values*/,
+ void sectgmoss3(const Complex* /*values*/,
 		  Int* /*nvispol*/, Int* /*nvischan*/,
 		  Int* /*dopsf*/, const Int* /*flag*/, const Int* /*rflag*/, const Float* /*weight*/,
 		  Int* /* nrow*/, Complex* /*grid*/, Int* /*nx*/, Int* /*ny*/, Int * /*npol*/, Int * /*nchan  */,
-		  Int*/*support*/, Int*/*convsize*/, Int*/*sampling*/, const Complex*/*convfunc*/,
+		  Int*/*supportx*/, Int*/*supporty*/, Int*/*convsize*/, Int*/*sampling*/, const Complex*/*convfunc*/,
 		  const Int*/*chanmap*/, const Int*/*polmap*/,
 		  Double*/*sumwgt*/, const Int*/*convplanemap*/,
 		  const Int*/*convchanmap*/, const Int*/*convpolmap*/, 
@@ -790,160 +794,7 @@ extern "C" {
 		  const Int*/*x0*/,const Int*/*y0*/, const Int*/*nxsub*/, const Int*/*nysub*/, const Int*/*rbeg*/, 
 		  const Int* /*rend*/, const Int*/*loc*/, const Int* /*off*/, const Complex*/*phasor*/);     
 
-
-  void gmosd2(const Double*,
-  	      Double*,
-  	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-  	      const Float*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
-  	      Double*,
-  	      DComplex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-  	      Int *,
-  	      const Double*,
-  	      const Double*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
-  	      DComplex*,
-  	      Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,Int*, Int*, Int*, Int*);
-  /*  void gmoss(const Double*,
-    	      Double*,
-    	      const Complex*,
-    	      Int*,
-    	      Int*,
-    	      Int*,
-    	      const Int*,
-    	      const Int*,
-    	      const Float*,
-    	      Int*,
-    	      Int*,
-    	      Double*,
-    	      Double*,
-    	      Complex*,
-    	      Int*,
-    	      Int*,
-    	      Int *,
-    	      Int *,
-    	      const Double*,
-    	      const Double*,
-    	      Int*,
-    	      Int*,
-    	      Int*,
-    	      const Complex*,
-    	      Int*,
-    	      Int*,
-    	      Double*,
-    	      Complex*,
-    	      Complex*,
-    	      Int*,
-    	      Int*,
-    	      Int*);
-  */
-    void gmoss2(const Double*,
-  	      Double*,
-  	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-  	      const Float*,
-  	      Int*, //10
-  	      Int*,
-  	      Double*,
-  	      Double*,
-  	      Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-  	      Int *,
-  	      const Double*,
-  	      const Double*, //20
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
-  	      Complex*,
-  	      Complex*,
-  	      Int*, //30
-  	      Int*,
-  	      Int*, Int*, Int*, Int*, Int*);
-
-  /* void dmos(const Double*,
-	      Double*,
-	      Complex*,
-	      Int*,
-	      Int*,
-	      const Int*,
-	      const Int*,
-	      Int*,
-	      Int*,
-	    Double*, //10
-	      Double*,
-	      const Complex*,
-	      Int*,
-	      Int*,
-	      Int *,
-	      Int *,
-	      const Double*,
-	      const Double*,
-	      Int*,
-	    Int*,//20
-	      Int*,
-	      const Complex*,
-	      Int*,
-	      Int*,
-              Int*,
-              Int*);
-  */
-
-  void dmos2(const Double*,
-  	      Double*,
-  	      Complex*,
-  	      Int*,
-  	      Int*,
-  	      const Int*,
-  	      const Int*,
-  	      Int*,
-  	      Int*,
-  	      Double*,
-  	      Double*,
-  	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int *,
-  	      Int *,
-  	      const Double*,
-  	      const Double*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      const Complex*,
-  	      Int*,
-  	      Int*,
-  	      Int*,
-  	      Int*, Int*, Int*, Int*, Int*);
-  void sectdmos2(Complex*,
+  void sectdmos3(Complex*,
   	      Int*,
   	      Int*,
   	      const Int*,
@@ -954,6 +805,7 @@ extern "C" {
   	      Int*,
   	      Int *,
 		 Int *,
+                 Int *,
   	      Int*,
   	      Int*,
   	      Int*,
@@ -1047,7 +899,7 @@ void MosaicFT::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
   //Also has to be after rotateuvw in case tracking is on
   findConvFunction(*image, vb);
   //nothing to grid here as the pointing resulted in a zero support convfunc
-  if(convSupport <= 0)
+  if((convSupportX_p <= 0) || (convSupportY_p <=0))
     return;
   
   // Get the pointing positions. This can easily consume a lot 
@@ -1074,9 +926,11 @@ void MosaicFT::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
 
 
   //Tell the gridder to grid the weights too ...need to do that once only
-  //Int doWeightGridding=1;
-  //if(doneWeightImage_p)
-  //  doWeightGridding=-1;
+  /*Int doWeightGridding=1;
+  if(doneWeightImage_p)
+    doWeightGridding=-1;
+  doWeightGridding = doWeightGridding;//Dummy statement to supress silly complier warnings
+  */
   Bool del;
   //    IPosition s(flags.shape());
   const IPosition& fs=flags.shape();
@@ -1184,7 +1038,8 @@ Int  ixsub, iysub, icounter;
   Int csize=convSize;
   const Int * flagstor=flags.getStorage(del);
   const Int * rowflagstor=rowFlags.getStorage(del);
-  Int csupp=convSupport;
+  Int csuppx=convSupportX_p;
+  Int csuppy=convSupportY_p;
   const Int *convrowmapstor=convRowMap_p.getStorage(del);
   const Int *convchanmapstor=convChanMap_p.getStorage(del);
   const Int *convpolmapstor=convPolMap_p.getStorage(del);
@@ -1194,7 +1049,7 @@ Int  ixsub, iysub, icounter;
   if(useDoubleGrid_p) {
     DComplex *gridstor=griddedData2.getStorage(gridcopy);
     
-#pragma omp parallel default(none) private(icounter, del) firstprivate(idopsf, /*doWeightGridding,*/ datStorage, wgtStorage, flagstor, rowflagstor, convstor, wconvstor, pmapstor, cmapstor, gridstor,  csupp, nxp, nyp, np, nc,ixsub, iysub, rend, rbeg, csamp, csize, nvp, nvc, nvisrow, phasorstor, locstor, offstor, convrowmapstor, convchanmapstor, convpolmapstor, nPolConv, nChanConv, nConvFunc,xsect, ysect, nxsect, nysect) shared(swgtptr) 
+#pragma omp parallel default(none) private(icounter, del) firstprivate(idopsf, datStorage, wgtStorage, flagstor, rowflagstor, convstor, wconvstor, pmapstor, cmapstor, gridstor,  csuppx, csuppy, nxp, nyp, np, nc,ixsub, iysub, rend, rbeg, csamp, csize, nvp, nvc, nvisrow, phasorstor, locstor, offstor, convrowmapstor, convchanmapstor, convpolmapstor, nPolConv, nChanConv, nConvFunc,xsect, ysect, nxsect, nysect) shared(swgtptr) 
     {   
 #pragma omp for schedule(dynamic)      
     for(icounter=0; icounter < ixsub*iysub; ++icounter){
@@ -1203,22 +1058,8 @@ Int  ixsub, iysub, icounter;
       Int nxsub=nxsect(icounter);
       Int nysub=nysect(icounter);
       
-      /*
-      ix= (icounter+1)-((icounter)/ixsub)*ixsub;
-      iy=(icounter)/ixsub+1;
-      y0=(nyp/iysub)*(iy-1)+1;
-      nysub=nyp/iysub;
-      if( iy == iysub) {
-	nysub=nyp-(nyp/iysub)*(iy-1);
-      }
-      x0=(nxp/ixsub)*(ix-1)+1;
-      nxsub=nxp/ixsub;
-      if( ix == ixsub){
-	nxsub=nxp-(nxp/ixsub)*(ix-1);
-      } 
-      */
 
-    sectgmosd2(datStorage,
+    sectgmosd3(datStorage,
 	   &nvp,
 	   &nvc,
 	   &idopsf,
@@ -1231,7 +1072,8 @@ Int  ixsub, iysub, icounter;
 	   &nyp,
 	   &np,
 	   &nc,
-	   &csupp, 
+	   &csuppx,
+               &csuppy,
 	   &csize,
 	   &csamp,
 	   convstor,
@@ -1262,7 +1104,7 @@ Int  ixsub, iysub, icounter;
       //and adding it after dooing the gridding
       DComplex *gridwgtstor=griddedWeight2.getStorage(weightcopy);
       gmoswgtd(&nvp, &nvc,flagstor, rowflagstor, wgtStorage, &nvisrow, 
-	       &nxp, &nyp, &np, &nc, &csupp, &csize, &csamp, 
+	       &nxp, &nyp, &np, &nc, &convSupportX_p, &convSupportY_p, &csize, &csamp, 
 	       cmapstor, pmapstor,
 	       gridwgtstor, wconvstor, convrowmapstor, 
 	       convchanmapstor,  convpolmapstor, 
@@ -1277,7 +1119,7 @@ Int  ixsub, iysub, icounter;
     //cerr << "maps "  << convChanMap_p << "   " << chanMap  << endl;
     //cerr << "nchan " << nchan << "  nchanconv " << nChanConv << endl;
     Complex *gridstor=griddedData.getStorage(gridcopy);
-#pragma omp parallel default(none) private(icounter, del) firstprivate(idopsf, /*doWeightGridding,*/ datStorage, wgtStorage, flagstor, rowflagstor, convstor, wconvstor, pmapstor, cmapstor, gridstor, csupp, nxp, nyp, np, nc,ixsub, iysub, rend, rbeg, csamp, csize, nvp, nvc, nvisrow, phasorstor, locstor, offstor, convrowmapstor, convchanmapstor, convpolmapstor, nPolConv, nChanConv, nConvFunc, xsect, ysect, nxsect, nysect)  shared(swgtptr) 
+#pragma omp parallel default(none) private(icounter, del) firstprivate(idopsf, datStorage, wgtStorage, flagstor, rowflagstor, convstor, wconvstor, pmapstor, cmapstor, gridstor, csuppx, csuppy, nxp, nyp, np, nc,ixsub, iysub, rend, rbeg, csamp, csize, nvp, nvc, nvisrow, phasorstor, locstor, offstor, convrowmapstor, convchanmapstor, convpolmapstor, nPolConv, nChanConv, nConvFunc, xsect, ysect, nxsect, nysect)  shared(swgtptr) 
     {   
 #pragma omp for schedule(dynamic)      
       for(icounter=0; icounter < ixsub*iysub; ++icounter){
@@ -1299,7 +1141,7 @@ Int  ixsub, iysub, icounter;
 	Int nxsub=nxsect(icounter);
 	Int nysub=nysect(icounter);
 
-	   sectgmoss2(datStorage,
+	   sectgmoss3(datStorage,
 	   &nvp,
 	   &nvc,
 	   &idopsf,
@@ -1312,7 +1154,8 @@ Int  ixsub, iysub, icounter;
 	   &nyp,
 	   &np,
 	   &nc,
-	   &csupp, 
+	   &csuppx,
+           &csuppy,
 	   &csize,
 	   &csamp,
 	   convstor,
@@ -1342,7 +1185,7 @@ Int  ixsub, iysub, icounter;
     if(!doneWeightImage_p){
       Complex *gridwgtstor=griddedWeight.getStorage(weightcopy);
       gmoswgts(&nvp, &nvc,flagstor, rowflagstor, wgtStorage, &nvisrow, 
-	       &nxp, &nyp, &np, &nc, &csupp, &csize, &csamp, 
+	       &nxp, &nyp, &np, &nc, &convSupportX_p, &convSupportY_p, &csize, &csamp, 
 	       cmapstor, pmapstor,
 	       gridwgtstor, wconvstor, convrowmapstor, 
 	       convchanmapstor,  convpolmapstor, 
@@ -1413,7 +1256,7 @@ void MosaicFT::get(vi::VisBuffer2& vb, Int row)
   //Need to get interpolated freqs
   findConvFunction(*image, vb);
   // no valid pointing in this buffer
-  if(convSupport <= 0)
+  if((convSupportX_p <= 0) || (convSupportY_p <= 0))
     return;
   Complex *datStorage;
   Bool isCopy;
@@ -1433,7 +1276,8 @@ void MosaicFT::get(vi::VisBuffer2& vb, Int row)
   Int nvisrow=data.shape()[2];
   Int csamp=convSampling;
   Int csize=convSize;
-  Int csupp=convSupport;
+  Int csuppx=convSupportX_p;
+  Int csuppy=convSupportY_p;
   Int nc=nchan;
   Int np=npol;
   Int nxp=nx;
@@ -1506,7 +1350,7 @@ void MosaicFT::get(vi::VisBuffer2& vb, Int row)
  Array<Complex> conjConvFunc=conj(convFunc);
  const Complex *convstor=conjConvFunc.getStorage(convcopy);
   Int ix=0;
-#pragma omp parallel default(none) private(ix, rbeg, rend) firstprivate(uvwstor, datStorage, flagstor, rowflagstor, convstor, pmapstor, cmapstor, gridstor, nxp, nyp, np, nc, csamp, csize, csupp, nvp, nvc, nvisrow, phasorstor, locstor, offstor, nPolConv, nChanConv, nConvFunc, convrowmapstor, convpolmapstor, convchanmapstor, npart)  num_threads(npart)
+#pragma omp parallel default(none) private(ix, rbeg, rend) firstprivate(uvwstor, datStorage, flagstor, rowflagstor, convstor, pmapstor, cmapstor, gridstor, nxp, nyp, np, nc, csamp, csize, csuppx, csuppy, nvp, nvc, nvisrow, phasorstor, locstor, offstor, nPolConv, nChanConv, nConvFunc, convrowmapstor, convpolmapstor, convchanmapstor, npart)  num_threads(npart)
   {
     #pragma omp for schedule(dynamic) 
     for (ix=0; ix< npart; ++ix){
@@ -1514,7 +1358,7 @@ void MosaicFT::get(vi::VisBuffer2& vb, Int row)
       rend=(ix != (npart-1)) ? (rbeg+(nvisrow/npart)-1) : (rbeg+(nvisrow/npart)-1+nvisrow%npart) ;
       //cerr << "maps "  << convChanMap_p << "   " << chanMap  << endl;
       //cerr << "nchan " << nchan << "  nchanconv " << nChanConv << " npolconv " << nPolConv << " nRowConv " << nConvFunc << endl;
-     sectdmos2(
+     sectdmos3(
 	       datStorage,
 	       &nvp,
 	       &nvc,
@@ -1526,7 +1370,8 @@ void MosaicFT::get(vi::VisBuffer2& vb, Int row)
 	       &nyp,
 	       &np,
 	       &nc,
-	       &csupp,
+	       &csuppx,
+               &csuppy,
 	       &csize,   
 	       &csamp,
 	       convstor,
@@ -1914,8 +1759,8 @@ Bool MosaicFT::toRecord(String&  error,
   outRec.define("weightconvfunc", weightConvFunc_p);
   outRec.define("convsampling", convSampling);
   outRec.define("convsize", convSize);
-  outRec.define("convsupport", convSupport);
-  outRec.define("convsupportplanes", convSupportPlanes_p);
+  outRec.define("convsupportxplanes", convSupportXPlanes_p);
+  outRec.define("convsupportyplanes", convSupportYPlanes_p);
   outRec.define("convsizeplanes", convSizePlanes_p);
   outRec.define("convRowMap",  convRowMap_p);
   outRec.define("stokes", stokes_p);
@@ -1974,8 +1819,16 @@ Bool MosaicFT::fromRecord(String& error,
   inRec.get("weightconvfunc", weightConvFunc_p);
   inRec.get("convsampling", convSampling);
   inRec.get("convsize", convSize);
-  inRec.get("convsupport", convSupport);
-  inRec.get("convsupportplanes", convSupportPlanes_p);
+  if(inRec.fieldNumber("convsupportplanes") >0) {inRec.get("convsupportplanes", convSupportXPlanes_p);
+    convSupportYPlanes_p.resize();
+    convSupportYPlanes_p=convSupportXPlanes_p;
+  }
+  if(inRec.fieldNumber("convsupportxplanes") >0)
+    inRec.get("convsupportxplanes", convSupportXPlanes_p);
+  if(inRec.fieldNumber("convsupportyplanes") >0)
+    inRec.get("convsupportyplanes", convSupportYPlanes_p);
+  convSupportX_p=max(convSupportXPlanes_p);
+  convSupportY_p=max(convSupportYPlanes_p);
   inRec.get("convsizeplanes", convSizePlanes_p);
   inRec.get("convRowMap",  convRowMap_p);
   inRec.get("stokes", stokes_p);

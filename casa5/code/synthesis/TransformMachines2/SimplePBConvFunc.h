@@ -1,5 +1,5 @@
 //# SimplePBConvFunc.h: Definition for PixelatedConvFunc
-//# Copyright (C) 2007
+//# Copyright (C) 2007-2019
 //# Associated Universities, Inc. Washington DC, USA.
 //#
 //# This library is free software; you can redistribute it and/or modify it
@@ -113,7 +113,8 @@ namespace refim{ //namespace for imaging refactor
 				    casacore::Array<casacore::Complex>& convFunc,
 				    casacore::Array<casacore::Complex>& weightConvFunc,
 				    casacore::Vector<casacore::Int>& convsize,
-				    casacore::Vector<casacore::Int>& convSupport,
+				    casacore::Vector<casacore::Int>& convXSupport,
+                                    casacore::Vector<casacore::Int>& convYSupport,
 				    casacore::Vector<casacore::Int>& polMap, casacore::Vector<casacore::Int>& chanMap, casacore::Vector<casacore::Int>& rowMap, const casacore::Bool getConjFreqConvFunc=false, const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const casacore::Bool useExtraShift=casacore::False);
       virtual casacore::ImageInterface<casacore::Float>&  getFluxScaleImage();
       // slice fluxscale image by npol 
@@ -175,6 +176,16 @@ namespace refim{ //namespace for imaging refactor
       casacore::CountedPtr<casacore::TempImage<casacore::Float> > convWeightImage_p;
       casacore::String bandName_p;
       casacore::CountedPtr<VisBufferUtil> vbutil_p;
+      
+      //These are Arrays of 5 dimension (x, y, npol, nchan, nrow)
+      //Thus every baseline may have its own.
+      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convFunctions_p;
+      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convWeights_p;
+      casacore::Block<casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSizes_p;
+      casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportXBlock_p;
+      casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportYBlock_p;
+      casacore::Int convSupportX_p;
+      casacore::Int convSupportY_p;
       casacore::Bool usePointingTable_p;
     private:
       casacore::Bool checkPBOfField(const vi::VisBuffer2& vb);
@@ -188,13 +199,6 @@ namespace refim{ //namespace for imaging refactor
       casacore::Matrix<casacore::Complex> convSave_p;
       casacore::Matrix<casacore::Complex> weightSave_p;
       casacore::Int convSize_p; 
-      casacore::Int convSupport_p;
-      //These are Arrays of 5 dimension (x, y, npol, nchan, nrow)
-      //Thus every baseline may have its own.
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convFunctions_p;
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convWeights_p;
-      casacore::Block<casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSizes_p;
-      casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
       casacore::Matrix<casacore::Bool> pointingPix_p;
       
     };

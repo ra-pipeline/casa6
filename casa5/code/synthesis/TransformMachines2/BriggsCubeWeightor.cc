@@ -234,7 +234,7 @@ using namespace casa::vi;
   void BriggsCubeWeightor::weightUniform(Matrix<Float>& imweight, const vi::VisBuffer2& vb){
 
     if(multiFieldMap_p.size()==0)
-      throw(AipsError("BroggsCubeWeightor has not been initialized"));
+      throw(AipsError("BriggsCubeWeightor has not been initialized"));
     String key=String::toString(vb.msId())+"_"+String::toString(vb.fieldId()(0));
     Int index=multiFieldMap_p[key];
     Vector<Int> chanMap=ft_p[0]->channelMap(vb);

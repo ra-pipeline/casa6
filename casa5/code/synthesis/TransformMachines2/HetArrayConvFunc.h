@@ -29,6 +29,7 @@
 #define SYNTHESIS_TRANSFORM2_HETARRAYCONVFUNC_H
 
 #include <synthesis/TransformMachines2/SimplePBConvFunc.h>
+#include <array>
 
 namespace casacore{
 
@@ -78,10 +79,11 @@ namespace casa {
 				  const vi::VisBuffer2& vb,
 				    const casacore::Int& convSampling,
 				  const casacore::Vector<casacore::Double>& visFreq,
-				    casacore::Array<casacore::Complex>& convFunc,
-				    casacore::Array<casacore::Complex>& weightConvFunc,
-				    casacore::Vector<casacore::Int>& convsize,
-				    casacore::Vector<casacore::Int>& convSupport,
+                                  casacore::Array<casacore::Complex>& convFunc,
+                                  casacore::Array<casacore::Complex>& weightConvFunc,
+                                  casacore::Vector<casacore::Int>& convsize,
+                                  casacore::Vector<casacore::Int>& convXSupport,
+                                  casacore::Vector<casacore::Int>& convYSupport,
 				    casacore::Vector<casacore::Int>& polMap, casacore::Vector<casacore::Int>& chanMap, casacore::Vector<casacore::Int>& rowMap,
 				  const casacore::Bool getConjConvFuncs=false,
 				  const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const casacore::Bool useExtraShift=casacore::False
@@ -120,6 +122,7 @@ namespace casa {
       casacore::Array<casacore::Complex> resample(const casacore::Array<casacore::Complex>& inarray, const casacore::Double factor);
       casacore::Matrix<casacore::Complex> resample2(const casacore::Matrix<casacore::Complex>& inarray, const casacore::Double factor);
       PBMathInterface::PBClass pbClass_p;
+      void initSincCache();
       //std::map <casacore::String, casacore::Int> convFunctionMap_p;
       casacore::Vector<casacore::Int64> convFunctionMap_p;
       casacore::Int64 nDefined_p;
@@ -134,13 +137,14 @@ namespace casa {
       casacore::Array<casacore::Complex> weightSave_p;
       casacore::Int convSize_p; 
       casacore::String vpTable_p;
-      casacore::Vector<casacore::Int> convSupport_p;
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convFunctions_p;
+      casacore::Vector<casacore::Int> convXSupports_p;
+      casacore::Vector<casacore::Int> convYSupports_p;
       casacore::Block < casacore::CountedPtr<casacore::Array<casacore::Complex> > > convFunctionsConjFreq_p;
-      casacore::Block <casacore::CountedPtr<casacore::Array<casacore::Complex> > > convWeights_p;
-      casacore::Block<casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSizes_p;
-      casacore::Block <casacore::CountedPtr<casacore::Vector<casacore::Int> > > convSupportBlock_p;
-
+     
+      
+      
+      //std::array<casacore::Float,8000> sincCache_p;
+      //casacore::Float *sincCachePtr_p;
     };
 }; //end of namespace refim
 } // end namespace casa

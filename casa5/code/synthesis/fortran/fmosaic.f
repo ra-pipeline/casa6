@@ -33,7 +33,7 @@ C
             subroutine gmosd (uvw, dphase, values, nvispol, nvischan,
      $     dopsf, flag, rflag, weight, nrow, rownum,
      $     scale, offset, grid, nx, ny, npol, nchan, freq, c,
-     $     support, convsize, sampling, convfunc, 
+     $     supp, convsize, sampling, convfunc, 
      $     chanmap, polmap,
      $     sumwt, weightgrid, convweight, doweightgrid, convplanemap, 
      $     nconvplane)
@@ -53,7 +53,7 @@ C
       real weight(nvischan, nrow), phase
       double precision sumwt(npol, nchan)
       integer rownum
-      integer support
+      integer supp
       integer chanmap(nchan), polmap(npol)
       integer dopsf
       double complex weightgrid(nx, ny, npol, nchan)
@@ -69,10 +69,10 @@ C
       integer sampsupp
       
 
-      complex sconv(-sampling*(support+1):sampling*(support+1), 
-     $     -sampling*(support+1):sampling*(support+1), nconvplane)
-      complex sconv2(-sampling*(support+1):sampling*(support+1), 
-     $     -sampling*(support+1):sampling*(support+1), nconvplane)
+      complex sconv(-sampling*(supp+1):sampling*(supp+1), 
+     $     -sampling*(supp+1):sampling*(supp+1), nconvplane)
+      complex sconv2(-sampling*(supp+1):sampling*(supp+1), 
+     $     -sampling*(supp+1):sampling*(supp+1), nconvplane)
       real sumsconv
       real sumsconv2
       real ratioofbeam
@@ -83,7 +83,7 @@ C
       logical omos, doshift
 
       real pos(3)
-      integer loc(2), off(2), iloc(2)
+      integer loc(2), off(2), iloc(2), support(2)
       integer iiloc(2)
       integer rbeg, rend
       integer ix, iy, iz, ipol, ichan
@@ -91,7 +91,9 @@ C
       double precision pi
       data pi/3.14159265358979323846/
       real maxsconv2, minsconv2
-      sampsupp=(support+1)*sampling
+      support(1)=supp
+      support(2)=supp
+      sampsupp=(supp+1)*sampling
       irow=rownum
 
       sumsconv=0
@@ -168,8 +170,8 @@ C     at the phase center. We will want to normalize
 C     the final image by this term.
                            norm=0.0
                            if(sampling.eq.1) then
-                              do iy=-support,support
-                                 do ix=-support,support
+                              do iy=-supp,supp
+                                 do ix=-supp,supp
                                     grid(loc(1)+ix,
      $                                   loc(2)+iy,apol,achan)=
      $                                   grid(loc(1)+ix,
@@ -189,9 +191,9 @@ C     the final image by this term.
                               end do
                            else 
 C                              write(*,*)off
-                              do iy=-support, support
+                              do iy=-supp, supp
                                  iloc(2)=(sampling*iy)+off(2)
-                                 do ix=-support, support
+                                 do ix=-supp, supp
                                     iloc(1)=(sampling*ix)+off(1)
                                     cwt=sconv(iloc(1),
      $                                   iloc(2),aconvplane)
@@ -287,7 +289,7 @@ C
       logical omos, doshift
 
       real pos(3)
-      integer loc(2), off(2), iloc(2)
+      integer loc(2), off(2), iloc(2),supp(2)
       integer iiloc(2)
       integer rbeg, rend
       integer ix, iy, iz, ipol, ichan, xind, yind
@@ -296,6 +298,8 @@ C
       double precision pi
       data pi/3.14159265358979323846/
       real maxsconv2, minsconv2
+      supp(1)=support
+      supp(2)=support
       sampsupp=(support+1)*sampling
       irow=rownum
 
@@ -355,7 +359,7 @@ C     $     convsize
      $              (weight(ichan,irow).ne.0.0)) then
                   call smos(uvw(1,irow), dphase(irow), freq(ichan), c, 
      $                 scale, offset, sampling, pos, loc, off, phasor)
-                  if (omos(nx, ny, loc, support)) then
+                  if (omos(nx, ny, loc, supp)) then
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         aconvpol=convpolmap(ipol)+1
@@ -449,7 +453,7 @@ C
       subroutine gmoswgtd (nvispol, nvischan,
      $     flag, rflag, weight, nrow, 
      $     nx, ny, npol, nchan, 
-     $     support, convsize, sampling, 
+     $     supportx, supporty, convsize, sampling, 
      $     chanmap, polmap,
      $      weightgrid, convweight, convplanemap, 
      $     convchanmap, convpolmap, 
@@ -466,7 +470,7 @@ C
       integer, intent(in) :: flag(nvispol, nvischan, nrow)
       integer, intent(in) ::  rflag(nrow)
       real, intent(in) :: weight(nvischan, nrow)
-      integer, intent(in) :: support
+      integer, intent(in) :: supportx, supporty
       integer, intent(in) ::  chanmap(nchan), polmap(npol)
       double complex, intent(inout) ::  weightgrid(nx, ny, npol, nchan)
 
@@ -486,18 +490,21 @@ C
 
       logical :: onmosgrid
 
-      integer :: iloc(2)
+      integer :: iloc(2), support(2)
       integer :: iiloc(2)
       integer, intent(in) ::  rbeg, rend
       integer :: ix, iy, iz, ipol, ichan, xind, yind
       integer :: apol, achan, aconvplane, irow
       integer :: aconvpol, aconvchan, xind2, yind2
       integer :: posx, posy, msupportx, msupporty, psupportx, psupporty
+      integer :: xbound(2), xbound2(2)
       logical :: centin
-
+      integer, external :: omp_get_max_threads 
+      support(1)=supportx
+      support(2)=supporty
    
 
-
+C      print *, 'max threads', omp_get_max_threads()
       do irow=rbeg, rend
          aconvplane=convplanemap(irow)+1
          if(rflag(irow).eq.0) then 
@@ -509,6 +516,16 @@ C
                   if (onmosgrid(loc(1, ichan, irow), nx, ny, 1, 1, 
      $                 nx, ny, support, msupportx, msupporty,
      $                 psupportx, psupporty, centin)) then
+C                  iloc(1)=loc(1,ichan, irow)
+C                  iloc(2)=loc(2,ichan, irow)
+C       msupportx=merge(-support(1), 1-iloc(1), iloc(1)-support(1) >= 1)
+C       msupporty=merge(-support(2), 1-iloc(2), iloc(2)-support(2) >= 1)
+C       psupportx=merge(support(1), nx-iloc(1) , (iloc(1)+support(1))
+C     $        < (1+nx))
+C      psupporty=merge(support(2), ny-iloc(2) , (iloc(2)+support(2)) 
+C     $      < (1+ny))
+C      if((msupportx .lt. 0) .and. (psupportx .gt. 0) .and.
+C     $ (msupporty .lt. 0) .and. (psupporty .gt. 0)) then 
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         aconvpol=convpolmap(ipol)+1
@@ -517,33 +534,48 @@ C
 C     If we are making a PSF then we don't want to phase
 C     rotate but we do want to reproject uvw
                           
-                           
-                           nweight=cmplx(weight(ichan,irow))
+C        write(*,*) support, msupportx, msupporty, psupportx, psupporty                   
+C                          nweight=cmplx(weight(ichan,irow))
                           
-                           
+                           nweight=cmplx(weight(ichan,irow))
 C     norm will be the value we would get for the peak
 C     at the phase center. We will want to normalize 
 C     the final image by this term.
                            norm=0.0
 C     write(*,*)off
+C        print *, convweight(-30+convsize/2:30+convsize/2:10,convsize/2,
+C     $                   aconvpol, aconvchan, aconvplane)
+C                           call omp_set_nested(.false.)
+C             xbound(1)=msupportx+nx/2+1
+C             xbound(2)=psupportx+nx/2+1
+C             xbound2(1)=msupportx*sampling+convsize/2+1
+C             xbound2(2)=psupportx*sampling+convsize/2+1
+!$OMP PARALLEL DEFAULT(none) PRIVATE(ix, iy, iiloc, cwt, yind2, xind2)
+!$OMP+ shared(msupporty, psupporty,msupportx, psupportx ,convsize,
+!$OMP+ sampling, aconvpol, aconvchan, aconvplane, apol, achan, ichan,
+!$OMP+ irow,nx,ny, convweight, weightgrid, weight, xbound, xbound2)     
+!$OMP DO  schedule(dynamic)
                            do iy=msupporty, psupporty
-                                 do ix=msupportx, psupportx
-                                   
-                                       xind2=sampling*ix+(convsize)/2+1
-                                       yind2=sampling*iy+(convsize)/2+1
-                                       cwt=convweight(xind2, 
+                              yind2=sampling*iy+(convsize)/2+1
+                              iiloc(2)=ny/2+1+iy
+                              do ix=msupportx, psupportx                                  
+                                 xind2=sampling*ix+(convsize)/2+1                                       
+                                 cwt=convweight(xind2, 
      $                        yind2, aconvpol, aconvchan, aconvplane)
-                                       iiloc(1)=nx/2+1+ix
-                                       iiloc(2)=ny/2+1+iy
-                                       weightgrid(iiloc(1),iiloc(2),
+                                 iiloc(1)=nx/2+1+ix
+                                 weightgrid(iiloc(1),iiloc(2),
      $                                      apol,achan)= weightgrid(
      $                                   iiloc(1),iiloc(2),apol,achan)
      $                                + nweight*cwt
-
-                                  
-                                 end do
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCc                              
+C           weightgrid(xbound(1):xbound(2),iiloc(2),apol,achan)=
+C     $   weightgrid(xbound(1):xbound(2),iiloc(2),apol,achan)+                    
+C     $    weight(ichan,irow)*convweight(xbound2(1):xbound2(2):sampling,
+C     $    yind2, aconvpol, aconvchan, aconvplane)  
                               end do
-                           
+                           end do
+!$OMP END  DO
+!$OMP END PARALLEL                 
                         end if
                      end do
                   end if
@@ -558,7 +590,7 @@ C Single precision weight grid image...Damn you fortran...no templates
       subroutine gmoswgts (nvispol, nvischan,
      $     flag, rflag, weight, nrow, 
      $     nx, ny, npol, nchan, 
-     $     support, convsize, sampling, 
+     $     supportx, supporty, convsize, sampling, 
      $     chanmap, polmap,
      $      weightgrid, convweight, convplanemap, 
      $     convchanmap, convpolmap, 
@@ -575,7 +607,7 @@ C Single precision weight grid image...Damn you fortran...no templates
       integer, intent(in) :: flag(nvispol, nvischan, nrow)
       integer, intent(in) ::  rflag(nrow)
       real, intent(in) :: weight(nvischan, nrow)
-      integer, intent(in) :: support
+      integer, intent(in) :: supportx, supporty
       integer, intent(in) ::  chanmap(nchan), polmap(npol)
       complex, intent(inout) ::  weightgrid(nx, ny, npol, nchan)
 
@@ -595,7 +627,7 @@ C Single precision weight grid image...Damn you fortran...no templates
 
       logical :: onmosgrid
 
-      integer :: iloc(2)
+      integer :: iloc(2), support(2)
       integer :: iiloc(2)
       integer, intent(in) ::  rbeg, rend
       integer :: ix, iy, iz, ipol, ichan, xind, yind
@@ -604,7 +636,8 @@ C Single precision weight grid image...Damn you fortran...no templates
       integer :: posx, posy, msupportx, msupporty, psupportx, psupporty
       logical :: centin
 
-   
+      support(1)=supportx
+      support(2)=supporty
 
 
       do irow=rbeg, rend
@@ -667,7 +700,7 @@ C     write(*,*)off
       subroutine sectgmosd2 (values, nvispol, nvischan,
      $     dopsf, flag, rflag, weight, nrow, 
      $     grid, nx, ny, npol, nchan, 
-     $     support, convsize, sampling, convfunc, 
+     $     supp, convsize, sampling, convfunc, 
      $     chanmap, polmap,
      $     sumwt, convplanemap, 
      $     convchanmap, convpolmap, 
@@ -687,7 +720,7 @@ C     write(*,*)off
       integer, intent(in) ::  rflag(nrow)
       real, intent(in) :: weight(nvischan, nrow)
       double precision, intent(inout) ::  sumwt(npol, nchan)
-      integer, intent(in) :: support
+      integer, intent(in) :: supp
       integer, intent(in) ::  chanmap(nchan), polmap(npol)
       integer,  intent(in) :: dopsf
 
@@ -709,6 +742,7 @@ C     write(*,*)off
 
       integer :: iloc(2)
       integer :: iiloc(2)
+      integer :: support(2)
       integer, intent(in) ::  rbeg, rend
       integer :: ix, iy, iz, ipol, ichan, xind, yind
       integer :: apol, achan, aconvplane, irow
@@ -716,7 +750,8 @@ C     write(*,*)off
       integer :: posx, posy, msupportx, msupporty, psupportx, psupporty
       logical :: centin
 
-   
+      support(1)=supp
+      support(2)=supp
 
 
       do irow=rbeg, rend
@@ -786,7 +821,7 @@ C  Single Precision version
       subroutine sectgmoss2 (values, nvispol, nvischan,
      $     dopsf, flag, rflag, weight, nrow, 
      $     grid, nx, ny, npol, nchan, 
-     $     support, convsize, sampling, convfunc, 
+     $     supp, convsize, sampling, convfunc, 
      $     chanmap, polmap,
      $     sumwt, convplanemap, 
      $     convchanmap, convpolmap, 
@@ -806,7 +841,7 @@ C  Single Precision version
       integer, intent(in) ::  rflag(nrow)
       real, intent(in) :: weight(nvischan, nrow)
       double precision, intent(inout) ::  sumwt(npol, nchan)
-      integer, intent(in) :: support
+      integer, intent(in) :: supp
       integer, intent(in) ::  chanmap(nchan), polmap(npol)
       integer,  intent(in) :: dopsf
 
@@ -828,13 +863,16 @@ C  Single Precision version
 
       integer :: iloc(2)
       integer :: iiloc(2)
+      integer :: support(2)
       integer, intent(in) ::  rbeg, rend
       integer :: ix, iy, iz, ipol, ichan, xind, yind
       integer :: apol, achan, aconvplane, irow
       integer :: aconvpol, aconvchan, xind2, yind2
       integer :: posx, posy, msupportx, msupporty, psupportx, psupporty
       logical :: centin
-
+      
+      support(1)=supp
+      support(2)=supp
    
 
 
@@ -954,7 +992,7 @@ C
       logical omos, doshift
 
       real pos(3)
-      integer loc(2), off(2), iloc(2)
+      integer loc(2), off(2), iloc(2), supp(2)
       integer iiloc(2)
       integer rbeg, rend
       integer ix, iy, iz, ipol, ichan
@@ -962,6 +1000,8 @@ C
       double precision pi
       data pi/3.14159265358979323846/
       integer sampsupp
+      supp(1)=support
+      supp(2)=support
       sampsupp=(support+1)*sampling
       irow=rownum
 
@@ -999,7 +1039,7 @@ C
      $              (weight(ichan,irow).ne.0.0)) then
                   call smos(uvw(1,irow), dphase(irow), freq(ichan), c, 
      $                 scale, offset, sampling, pos, loc, off, phasor)
-                  if (omos(nx, ny, loc, support)) then
+                  if (omos(nx, ny, loc, supp)) then
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         if((flag(ipol,ichan,irow).ne.1).and.
@@ -1129,7 +1169,7 @@ C
       logical omos, doshift
 
       real pos(3)
-      integer loc(2), off(2), iloc(2)
+      integer loc(2), off(2), iloc(2), supp(2)
       integer iiloc(2)
       integer rbeg, rend
       integer ix, iy, iz, ipol, ichan, xind, yind
@@ -1139,7 +1179,8 @@ C
       data pi/3.14159265358979323846/
       real maxsconv2, minsconv2
       irow=rownum
-
+      supp(1)=support
+      supp(2)=support
       sumsconv=0
       sumsconv2=0
       ratioofbeam=1.0
@@ -1171,7 +1212,7 @@ C     $     convsize
      $              (weight(ichan,irow).ne.0.0)) then
                   call smos(uvw(1,irow), dphase(irow), freq(ichan), c, 
      $                 scale, offset, sampling, pos, loc, off, phasor)
-                  if (omos(nx, ny, loc, support)) then
+                  if (omos(nx, ny, loc, supp)) then
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         aconvpol=convpolmap(ipol)+1
@@ -1305,14 +1346,15 @@ C
       logical omos, doshift
 
       real pos(2)
-      integer loc(2), off(2), iloc(2)
+      integer loc(2), off(2), iloc(2), supp(2)
       integer rbeg, rend
       integer ix, iy, iz, ipol, ichan
       integer apol, achan, aconvplane, irow
       real wt, wtx, wty
       double precision pi
       data pi/3.14159265358979323846/
-      
+      supp(1)=support
+      supp(2)=support
       sampsupp=(support+1)*sampling
       irow=rownum
 
@@ -1345,7 +1387,7 @@ C
                if((achan.ge.1).and.(achan.le.nchan)) then
                   call smos(uvw(1,irow), dphase(irow), freq(ichan), c,
      $                 scale, offset, sampling, pos, loc, off, phasor)
-                  if (omos(nx, ny, loc, support)) then
+                  if (omos(nx, ny, loc, supp)) then
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         if((flag(ipol,ichan,irow).ne.1).and.
@@ -1430,7 +1472,7 @@ C     $     -(support+1)*sampling:(support+1)*sampling, nconvplane)
       logical omos, doshift
 
       real pos(2)
-      integer loc(2), off(2), iloc(2)
+      integer loc(2), off(2), iloc(2), supp(2)
       integer rbeg, rend
       integer ix, iy, iz, ipol, ichan, xind, yind
       integer apol, achan, aconvplane, irow
@@ -1438,7 +1480,8 @@ C     $     -(support+1)*sampling:(support+1)*sampling, nconvplane)
       real wt, wtx, wty
       double precision pi
       data pi/3.14159265358979323846/
-      
+      supp(1)=support
+      supp(2)=support
       sampsupp=(support+1)*sampling
       irow=rownum
 
@@ -1472,7 +1515,7 @@ C
                if((achan.ge.1).and.(achan.le.nchan)) then
                   call smos(uvw(1,irow), dphase(irow), freq(ichan), c,
      $                 scale, offset, sampling, pos, loc, off, phasor)
-                  if (omos(nx, ny, loc, support)) then
+                  if (omos(nx, ny, loc, supp)) then
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         aconvpol=convpolmap(ipol)+1
@@ -1528,7 +1571,7 @@ C
       subroutine sectdmos2 (values, nvispol, nvischan,
      $     flag, rflag,
      $     nrow, grid, nx, ny, npol, nchan, 
-     $     support, convsize, sampling, convfunc,
+     $     supp, convsize, sampling, convfunc,
      $    chanmap, polmap, convplanemap, convchanmap, convpolmap, 
      $    nconvplane, nconvchan, nconvpol, rbeg,rend,loc,off,phasor)
 
@@ -1540,7 +1583,7 @@ C
       complex, intent(in) :: phasor(nvischan, nrow)
       integer, intent(in) ::  flag(nvispol, nvischan, nrow)
       integer, intent(in) ::  rflag(nrow)
-      integer, intent(in) ::  support
+      integer, intent(in) ::  supp
       integer, intent(in) :: chanmap(nchan), polmap(npol)
       integer, intent(in) :: convplanemap(nrow), convchanmap(nvischan)
       integer, intent(in) ::  convpolmap(nvispol)
@@ -1562,12 +1605,15 @@ C     $     -(support+1)*sampling:(support+1)*sampling, nconvplane)
       integer, intent(in) :: loc(2, nvischan, nrow), 
      $     off(2,nvischan,nrow)
       integer :: iloc(2)
+      integer:: support(2)
       integer, intent(in) ::  rbeg, rend
       integer :: ix, iy, iz, ipol, ichan, xind, yind
       integer :: apol, achan, aconvplane, irow
       integer :: aconvchan, aconvpol
       real :: wt, wtx, wty
-      
+
+      support(1)=supp
+      support(2)=supp
 
       do irow=rbeg, rend
          aconvplane=convplanemap(irow)+1
@@ -1586,11 +1632,11 @@ C          write(*,*) 'aindices', aconvplane, aconvchan, aconvpol
                            nvalue=0.0
                            norm=0.0
                           
-                              do iy=-support,support
+                              do iy=-supp,supp
                                  iloc(2)=sampling*iy+off(2, ichan, irow)
                                  yind=iloc(2)+(convsize)/2+1
 C        write(*,*) 'iloc(2)', iloc(2), off(2), yind
-                                 do ix=-support,support
+                                 do ix=-supp,supp
                                     iloc(1)=ix*sampling
      $                                   +off(1, ichan, irow)
                                     xind=iloc(1)+(convsize)/2+1
@@ -1655,11 +1701,351 @@ C            end if
       return 
       end
 
+      subroutine sectgmosd3 (values, nvispol, nvischan,
+     $     dopsf, flag, rflag, weight, nrow, 
+     $     grid, nx, ny, npol, nchan, 
+     $     supportx,supporty, convsize, sampling, convfunc, 
+     $     chanmap, polmap,
+     $     sumwt, convplanemap, 
+     $     convchanmap, convpolmap, 
+     $     nconvplane, nconvchan, nconvpol, x0, y0, nxsub, nysub, rbeg, 
+     $     rend, loc, off, phasor)
+
+      implicit none
+      integer, intent(in) :: nx,ny,npol,nchan, nvispol, nvischan, nrow
+      complex, intent(in) :: values(nvispol, nvischan, nrow)
+      double complex, intent(inout) ::  grid(nx, ny, npol, nchan)
+      
+      integer, intent(in) :: x0, y0, nxsub, nysub
+      integer, intent(in)  :: loc(2, nvischan, nrow)
+      integer, intent(in) :: off(2, nvischan, nrow) 
+      complex, intent(in) :: phasor(nvischan, nrow)
+      integer, intent(in) :: flag(nvispol, nvischan, nrow)
+      integer, intent(in) ::  rflag(nrow)
+      real, intent(in) :: weight(nvischan, nrow)
+      double precision, intent(inout) ::  sumwt(npol, nchan)
+      integer, intent(in) :: supportx, supporty
+      integer, intent(in) ::  chanmap(nchan), polmap(npol)
+      integer,  intent(in) :: dopsf
+
+      double complex :: nvalue
+      integer, intent(in) :: convsize, sampling
+      integer, intent(in) ::  nconvplane, nconvchan, nconvpol
+      integer, intent(in) ::  convplanemap(nrow)
+      integer, intent(in) ::  convchanmap(nvischan)
+      integer, intent(in) ::  convpolmap(nvispol)
+      complex, intent(in) :: convfunc(convsize, convsize, nconvpol, 
+     $     nconvchan,  nconvplane)
+      complex :: cwt
+      
+
+      real :: norm
+      real ::  wt
+
+      logical :: onmosgrid
+
+      integer :: iloc(2)
+      integer :: iiloc(2)
+      integer ::support(2)
+      integer, intent(in) ::  rbeg, rend
+      integer :: ix, iy, iz, ipol, ichan, xind, yind
+      integer :: apol, achan, aconvplane, irow
+      integer :: aconvpol, aconvchan, xind2, yind2
+      integer :: posx, posy, msupportx, msupporty, psupportx, psupporty
+      logical :: centin
+
+   
+      support(1)=supportx
+      support(2)=supporty
+
+      do irow=rbeg, rend
+         aconvplane=convplanemap(irow)+1
+         if(rflag(irow).eq.0) then 
+            do ichan=1, nvischan
+               achan=chanmap(ichan)+1
+               aconvchan=convchanmap(ichan)+1
+               if((achan.ge.1).and.(achan.le.nchan).and.
+     $              (weight(ichan,irow).ne.0.0)) then
+                  if (onmosgrid(loc(1, ichan, irow), nx, ny, x0, y0, 
+     $                 nxsub, nysub, support, msupportx, msupporty,
+     $                 psupportx, psupporty, centin)) then
+                     do ipol=1, nvispol
+                        apol=polmap(ipol)+1
+                        aconvpol=convpolmap(ipol)+1
+                        if((flag(ipol,ichan,irow).ne.1).and.
+     $                       (apol.ge.1).and.(apol.le.npol)) then
+C     If we are making a PSF then we don't want to phase
+C     rotate but we do want to reproject uvw
+                           if(dopsf.eq.1) then
+                              nvalue=cmplx(weight(ichan,irow))
+                           else
+                              nvalue=weight(ichan,irow)*
+     $                  (values(ipol,ichan,irow)*phasor(ichan, irow))
+                           end if
+                          
+                           
+C     norm will be the value we would get for the peak
+C     at the phase center. We will want to normalize 
+C     the final image by this term.
+                           norm=0.0
+                           do iy=msupporty, psupporty
+                                 iloc(2)=(sampling*iy)+
+     $                                off(2, ichan, irow)
+                                 yind=iloc(2)+(convsize)/2+1
+                                 do ix=msupportx, psupportx
+                                    iloc(1)=(sampling*ix)+
+     $                                   off(1, ichan, irow)
+                                    xind=iloc(1)+(convsize)/2+1
+                                    cwt=convfunc(xind, yind, 
+     $                                  aconvpol, aconvchan, aconvplane)
+C                          write(*,*) support, iloc
+C      write(*,*) loc(1, ichan, irow)+ix,loc(2, ichan, irow)+iy,xind,yind
+                                    grid(loc(1, ichan, irow)+ix,
+     $                           loc(2, ichan, irow)+iy,apol,achan)=
+     $                             grid(loc(1, ichan, irow)+ix,
+     $                           loc(2, ichan, irow)+iy,apol,achan)+
+     $                                   nvalue*cwt
+                                 end do
+                              end do
+                           if(centin) then
+                              sumwt(apol, achan)= sumwt(apol,achan)+
+     $                             weight(ichan,irow)
+                           endif
+                        end if
+                     end do
+C if onmos
+                  end if
+               end if
+            end do
+         end if
+      end do
+      return
+      end
+C  Single Precision version
+      subroutine sectgmoss3 (values, nvispol, nvischan,
+     $     dopsf, flag, rflag, weight, nrow, 
+     $     grid, nx, ny, npol, nchan, 
+     $     supportx, supporty, convsize, sampling, convfunc, 
+     $     chanmap, polmap,
+     $     sumwt, convplanemap, 
+     $     convchanmap, convpolmap, 
+     $     nconvplane, nconvchan, nconvpol, x0, y0, nxsub, nysub, rbeg, 
+     $     rend, loc, off, phasor)
+
+      implicit none
+      integer, intent(in) :: nx,ny,npol,nchan, nvispol, nvischan, nrow
+      complex, intent(in) :: values(nvispol, nvischan, nrow)
+      complex, intent(inout) ::  grid(nx, ny, npol, nchan)
+      
+      integer, intent(in) :: x0, y0, nxsub, nysub
+      integer, intent(in)  :: loc(2, nvischan, nrow)
+      integer, intent(in) :: off(2, nvischan, nrow) 
+      complex, intent(in) :: phasor(nvischan, nrow)
+      integer, intent(in) :: flag(nvispol, nvischan, nrow)
+      integer, intent(in) ::  rflag(nrow)
+      real, intent(in) :: weight(nvischan, nrow)
+      double precision, intent(inout) ::  sumwt(npol, nchan)
+      integer, intent(in) :: supportx, supporty
+      integer, intent(in) ::  chanmap(nchan), polmap(npol)
+      integer,  intent(in) :: dopsf
+
+      complex :: nvalue
+      integer, intent(in) :: convsize, sampling
+      integer, intent(in) ::  nconvplane, nconvchan, nconvpol
+      integer, intent(in) ::  convplanemap(nrow)
+      integer, intent(in) ::  convchanmap(nvischan)
+      integer, intent(in) ::  convpolmap(nvispol)
+      complex, intent(in) :: convfunc(convsize, convsize, nconvpol, 
+     $     nconvchan,  nconvplane)
+      complex :: cwt
+      
+
+      real :: norm
+      real ::  wt
+
+      logical :: onmosgrid
+
+      integer :: iloc(2)
+      integer :: iiloc(2)
+      integer support(2)
+      integer, intent(in) ::  rbeg, rend
+      integer :: ix, iy, iz, ipol, ichan, xind, yind
+      integer :: apol, achan, aconvplane, irow
+      integer :: aconvpol, aconvchan, xind2, yind2
+      integer :: posx, posy, msupportx, msupporty, psupportx, psupporty
+      logical :: centin
+
+      support(1)=supportx
+      support(2)=supporty
+   
+
+
+      do irow=rbeg, rend
+         aconvplane=convplanemap(irow)+1
+         if(rflag(irow).eq.0) then 
+            do ichan=1, nvischan
+               achan=chanmap(ichan)+1
+               aconvchan=convchanmap(ichan)+1
+               if((achan.ge.1).and.(achan.le.nchan).and.
+     $              (weight(ichan,irow).ne.0.0)) then
+                  if (onmosgrid(loc(1, ichan, irow), nx, ny, x0, y0, 
+     $                 nxsub, nysub, support, msupportx, msupporty,
+     $                 psupportx, psupporty, centin)) then
+                     do ipol=1, nvispol
+                        apol=polmap(ipol)+1
+                        aconvpol=convpolmap(ipol)+1
+                        if((flag(ipol,ichan,irow).ne.1).and.
+     $                       (apol.ge.1).and.(apol.le.npol)) then
+C     If we are making a PSF then we don't want to phase
+C     rotate but we do want to reproject uvw
+                           if(dopsf.eq.1) then
+                              nvalue=cmplx(weight(ichan,irow))
+                           else
+                              nvalue=weight(ichan,irow)*
+     $                  (values(ipol,ichan,irow)*phasor(ichan, irow))
+                           end if
+                          
+                           
+C     norm will be the value we would get for the peak
+C     at the phase center. We will want to normalize 
+C     the final image by this term.
+                           norm=0.0
+                           do iy=msupporty, psupporty
+                                 iloc(2)=(sampling*iy)+
+     $                                off(2, ichan, irow)
+                                 yind=iloc(2)+(convsize)/2+1
+                                 do ix=msupportx, psupportx
+                                    iloc(1)=(sampling*ix)+
+     $                                   off(1, ichan, irow)
+                                    xind=iloc(1)+(convsize)/2+1
+                                    cwt=convfunc(xind, yind, 
+     $                                  aconvpol, aconvchan, aconvplane)
+C                          write(*,*) support, iloc 
+                                    grid(loc(1, ichan, irow)+ix,
+     $                           loc(2, ichan, irow)+iy,apol,achan)=
+     $                             grid(loc(1, ichan, irow)+ix,
+     $                           loc(2, ichan, irow)+iy,apol,achan)+
+     $                                   nvalue*cwt
+                                 end do
+                              end do
+                           if(centin) then
+                              sumwt(apol, achan)= sumwt(apol,achan)+
+     $                             weight(ichan,irow)
+                           end if 
+                        end if
+                     end do
+                  end if
+               end if
+            end do
+         end if
+      end do
+      return
+      end
+C
+      subroutine sectdmos3 (values, nvispol, nvischan,
+     $     flag, rflag,
+     $     nrow, grid, nx, ny, npol, nchan, 
+     $     supportx, supporty, convsize, sampling, convfunc,
+     $     chanmap, polmap, convplanemap, convchanmap, convpolmap, 
+     $     nconvplane, nconvchan, nconvpol, rbeg,rend,loc,off,phasor)
+
+      implicit none
+      integer, intent(in) ::  nx, ny,npol,nchan,nvispol, nvischan, nrow
+      integer, intent(in) ::  nconvplane, nconvchan, nconvpol
+      complex, intent(inout) :: values(nvispol, nvischan, nrow)
+      complex, intent(in) :: grid(nx, ny, npol, nchan)
+      complex, intent(in) :: phasor(nvischan, nrow)
+      integer, intent(in) ::  flag(nvispol, nvischan, nrow)
+      integer, intent(in) ::  rflag(nrow)
+      integer, intent(in) ::  supportx, supporty
+      integer, intent(in) :: chanmap(nchan), polmap(npol)
+      integer, intent(in) :: convplanemap(nrow), convchanmap(nvischan)
+      integer, intent(in) ::  convpolmap(nvispol)
+      complex :: nvalue
+
+      integer, intent(in) :: convsize, sampling
+      complex, intent(in) ::  convfunc(convsize, convsize, nconvpol, 
+     $     nconvchan, nconvplane)
+      complex :: cwt, crot
+      
+C      complex sconv(-(support+1)*sampling:(support+1)*sampling, 
+C     $     -(support+1)*sampling:(support+1)*sampling, nconvplane)
+
+      real :: norm, phase
+
+      logical :: omos
+
+    
+      integer, intent(in) :: loc(2, nvischan, nrow), 
+     $     off(2,nvischan,nrow)
+      integer :: iloc(2)
+      integer :: support(2)
+      integer, intent(in) ::  rbeg, rend
+      integer :: ix, iy, iz, ipol, ichan, xind, yind
+      integer :: apol, achan, aconvplane, irow
+      integer :: aconvchan, aconvpol
+      real :: wt, wtx, wty
+      support(1)=supportx
+      support(2)=supporty
+
+      do irow=rbeg, rend
+         aconvplane=convplanemap(irow)+1
+         if(rflag(irow).eq.0) then
+            do ichan=1, nvischan
+               achan=chanmap(ichan)+1
+               aconvchan=convchanmap(ichan)+1
+               if((achan.ge.1).and.(achan.le.nchan)) then
+                  if (omos(nx, ny, loc(1, ichan,irow),support)) then
+                     do ipol=1, nvispol
+                        apol=polmap(ipol)+1
+                        aconvpol=convpolmap(ipol)+1
+                        if((flag(ipol,ichan,irow).ne.1).and.
+     $                       (apol.ge.1).and.(apol.le.npol)) then
+C          write(*,*) 'aindices', aconvplane, aconvchan, aconvpol
+                           nvalue=0.0
+                           norm=0.0
+                          
+                              do iy=-supporty,supporty
+                                 iloc(2)=sampling*iy+off(2, ichan, irow)
+                                 yind=iloc(2)+(convsize)/2+1
+C        write(*,*) 'iloc(2)', iloc(2), off(2), yind
+                                 do ix=-supportx,supportx
+                                    iloc(1)=ix*sampling
+     $                                   +off(1, ichan, irow)
+                                    xind=iloc(1)+(convsize)/2+1
+C        write(*,*) 'iloc(1)', iloc(1), off(1), xind
+                                    cwt=convfunc(xind, yind, aconvpol,
+     $                                   aconvchan,aconvplane)
+                                    nvalue=nvalue+cwt*
+     $                                   grid(loc(1, ichan, irow)+ix,
+     $                                   loc(2, ichan, irow)+iy,
+     $                                   apol,achan)
+                                 end do
+                              end do
+                          
+                           values(ipol,ichan,irow)=nvalue*conjg(
+     $                         phasor(ichan, irow))
+                       end if
+                     end do
+                  end if
+               end if
+            end do
+         end if
+      end do
+      return
+      end
+C
+
+
+
+
+
+      
       logical function omos (nx, ny, loc, support)
       implicit none
-      integer nx, ny, nw, loc(2), support
-      omos=(loc(1)-support.ge.1).and.(loc(1)+support.le.nx).and.
-     $        (loc(2)-support.ge.1).and.(loc(2)+support.le.ny)
+      integer nx, ny, nw, loc(2), support(2)
+      omos=(loc(1)-support(1).ge.1).and.(loc(1)+support(1).le.nx).and.
+     $        (loc(2)-support(2).ge.1).and.(loc(2)+support(2).le.ny)
       return
       end
 
@@ -1669,23 +2055,23 @@ C            end if
      $                 psuppx, psuppy, centerin)
       implicit none
       integer, intent(in) :: nx, ny,  nx0, ny0, nxsub, nysub, loc(2), 
-     $     support
+     $     support(2)
       logical, intent(out) :: centerin
       
       integer, intent(out) :: msuppx, msuppy, psuppx, psuppy
       integer :: loc1sub, loc1plus, loc2sub, loc2plus 
-      msuppx=merge(-support, nx0-loc(1), loc(1)-support >= nx0)
-      msuppy=merge(-support, ny0-loc(2), loc(2)-support >= ny0)
-      psuppx=merge(support, nx0+nxsub-loc(1)-1 , (loc(1)+support) 
+      msuppx=merge(-support(1), nx0-loc(1), loc(1)-support(1) >= nx0)
+      msuppy=merge(-support(2), ny0-loc(2), loc(2)-support(2) >= ny0)
+      psuppx=merge(support(1), nx0+nxsub-loc(1)-1 , (loc(1)+support(1)) 
      $ < (nx0+nxsub))
-      psuppy=merge(support, ny0+nysub-loc(2)-1 , (loc(2)+support) 
+      psuppy=merge(support(2), ny0+nysub-loc(2)-1 , (loc(2)+support(2)) 
      $ < (ny0+nysub))
 C      write(*,*) 'ny0,nysub,loc(2), msuppy',ny0,nysub,loc(2), msuppy,
 C     $ support, ((loc(2)+support) < (ny0+nysub))
-      loc1sub=loc(1)-support
-      loc1plus=loc(1)+support
-      loc2sub=loc(2)-support
-      loc2plus=loc(2)+support
+      loc1sub=loc(1)-support(1)
+      loc1plus=loc(1)+support(1)
+      loc2sub=loc(2)-support(2)
+      loc2plus=loc(2)+support(2)
      
       centerin=(loc(1).ge.nx0) .and. (loc(1).lt. (nx0+nxsub)).and.
      $     (loc(2).ge.ny0).and.(loc(2) .lt. (ny0+nysub))
