@@ -513,19 +513,19 @@ C      print *, 'max threads', omp_get_max_threads()
                aconvchan=convchanmap(ichan)+1
                if((achan.ge.1).and.(achan.le.nchan).and.
      $              (weight(ichan,irow).ne.0.0)) then
-                  if (onmosgrid(loc(1, ichan, irow), nx, ny, 1, 1, 
-     $                 nx, ny, support, msupportx, msupporty,
-     $                 psupportx, psupporty, centin)) then
-C                  iloc(1)=loc(1,ichan, irow)
-C                  iloc(2)=loc(2,ichan, irow)
-C       msupportx=merge(-support(1), 1-iloc(1), iloc(1)-support(1) >= 1)
-C       msupporty=merge(-support(2), 1-iloc(2), iloc(2)-support(2) >= 1)
-C       psupportx=merge(support(1), nx-iloc(1) , (iloc(1)+support(1))
-C     $        < (1+nx))
-C      psupporty=merge(support(2), ny-iloc(2) , (iloc(2)+support(2)) 
-C     $      < (1+ny))
-C      if((msupportx .lt. 0) .and. (psupportx .gt. 0) .and.
-C     $ (msupporty .lt. 0) .and. (psupporty .gt. 0)) then 
+C                  if (onmosgrid(loc(1, ichan, irow), nx, ny, 1, 1, 
+C     $                 nx, ny, support, msupportx, msupporty,
+C     $                 psupportx, psupporty, centin)) then
+                  iloc(1)=loc(1,ichan, irow)
+                  iloc(2)=loc(2,ichan, irow)
+       msupportx=merge(-support(1), 1-iloc(1), iloc(1)-support(1) >= 1)
+       msupporty=merge(-support(2), 1-iloc(2), iloc(2)-support(2) >= 1)
+       psupportx=merge(support(1), nx-iloc(1) , (iloc(1)+support(1))
+     $        < (1+nx))
+      psupporty=merge(support(2), ny-iloc(2) , (iloc(2)+support(2)) 
+     $      < (1+ny))
+      if((msupportx .lt. 0) .and. (psupportx .gt. 0) .and.
+     $ (msupporty .lt. 0) .and. (psupporty .gt. 0)) then 
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         aconvpol=convpolmap(ipol)+1
@@ -537,7 +537,7 @@ C     rotate but we do want to reproject uvw
 C        write(*,*) support, msupportx, msupporty, psupportx, psupporty                   
 C                          nweight=cmplx(weight(ichan,irow))
                           
-                           nweight=cmplx(weight(ichan,irow))
+                           
 C     norm will be the value we would get for the peak
 C     at the phase center. We will want to normalize 
 C     the final image by this term.
@@ -566,7 +566,7 @@ C             xbound2(2)=psupportx*sampling+convsize/2+1
                                  weightgrid(iiloc(1),iiloc(2),
      $                                      apol,achan)= weightgrid(
      $                                   iiloc(1),iiloc(2),apol,achan)
-     $                                + nweight*cwt
+     $                                + weight(ichan,irow)*cwt
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCc                              
 C           weightgrid(xbound(1):xbound(2),iiloc(2),apol,achan)=
 C     $   weightgrid(xbound(1):xbound(2),iiloc(2),apol,achan)+                    
