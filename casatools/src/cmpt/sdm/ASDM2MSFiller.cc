@@ -440,6 +440,15 @@ namespace casac {
                                                   "The position of the station",
                                                   IPosition(1,3),
                                                   ColumnDesc::Direct) );
+            // set this to a proper Measure column for a Position measure
+            TableMeasRefDesc measRef(MPosition::DEFAULT);
+            TableMeasValueDesc measVal(td, "NS_WX_STATION_POSITION");
+            TableMeasDesc<MPosition> measCol(measVal, measRef);
+            measCol.write(td);
+            // with units of "m,m,m"
+            Vector<Unit> vu(3,Unit("m"));
+            TableQuantumDesc tqd(td,"NS_WX_STATION_POSITION",vu);
+            tqd.write(td);
 		 
             SetupNewTable tabSetup(itsMS->weatherTableName(), td, Table::New);
             itsMS->rwKeywordSet().defineTable(MS::keywordName(MS::WEATHER), Table(tabSetup));   
@@ -462,9 +471,21 @@ namespace casac {
             tableDesc_.addColumn(ScalarColumnDesc<Int>("ANTENNA_ID", "Antenna identifier."));
             tableDesc_.addColumn(ScalarColumnDesc<Int>("FEED_ID", "Feed's index."));
             tableDesc_.addColumn(ScalarColumnDesc<Int>("SPECTRAL_WINDOW_ID", "Spectral window identifier."));
+
             tableDesc_.addColumn(ScalarColumnDesc<Double>("TIME", "Midpoint of time measurement."));
+            // make TIME an epoch measure with units of "s"
+            TableMeasRefDesc measRef(MEpoch::DEFAULT);
+            TableMeasValueDesc measVal(tableDesc_, "TIME");
+            TableMeasDesc<MEpoch> measCol(measVal, measRef);
+            measCol.write(tableDesc_);
+            TableQuantumDesc tqdTime(tableDesc_,"TIME",Unit("s"));
+            tqdTime.write(tableDesc_);
+
             tableDesc_.addColumn(ScalarColumnDesc<Double>("INTERVAL", "Interval of measurement."));
-    
+            // make INTERVAL a quantum column with units of "s"
+            TableQuantumDesc tqdInterval(tableDesc_,"INTERVAL",Unit("s"));
+            tqdInterval.write(tableDesc_);
+
             //
             // Data columns.
             //
@@ -491,8 +512,20 @@ namespace casac {
             tableDesc_.addColumn(ScalarColumnDesc<Int>("ANTENNA_ID","Antenna's identifier"));
             tableDesc_.addColumn(ScalarColumnDesc<Int>("FEED_ID", "Feed's index"));
             tableDesc_.addColumn(ScalarColumnDesc<Int>("SPECTRAL_WINDOW_ID", "Spectral window identifier."));
+
             tableDesc_.addColumn(ScalarColumnDesc<Double>("TIME", "Midpoint of time measurement."));
+            // make TIME an epoch measure with units of "s"
+            TableMeasRefDesc measRef(MEpoch::DEFAULT);
+            TableMeasValueDesc measVal(tableDesc_, "TIME");
+            TableMeasDesc<MEpoch> measCol(measVal, measRef);
+            measCol.write(tableDesc_);
+            TableQuantumDesc tqdTime(tableDesc_,"TIME",Unit("s"));
+            tqdTime.write(tableDesc_);
+
             tableDesc_.addColumn(ScalarColumnDesc<Double>("INTERVAL", "Interval of measurement."));
+            // make INTERVAL a quantum column with units of "s"
+            TableQuantumDesc tqdInterval(tableDesc_,"INTERVAL",Unit("s"));
+            tqdInterval.write(tableDesc_);
 
             //
             // Data columns.
