@@ -318,8 +318,10 @@ protected:
   casacore::Array<casacore::Complex> weightConvFunc_p;
   casacore::Int convSampling;
   casacore::Int convSize;
-  casacore::Int convSupport;
-  casacore::Vector<casacore::Int> convSupportPlanes_p;
+  casacore::Int convSupportX_p;
+  casacore::Int convSupportY_p;
+  casacore::Vector<casacore::Int> convSupportXPlanes_p;
+  casacore::Vector<casacore::Int> convSupportYPlanes_p;
   casacore::Vector<casacore::Int> convSizePlanes_p;
   casacore::Vector<casacore::Int> convRowMap_p;
   casacore::Vector<casacore::Int> convChanMap_p;

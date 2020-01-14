@@ -79,9 +79,8 @@ using namespace casa::refim;
 
 SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
         npol_p(-1), pointToPix_p(), directionIndex_p(-1), thePix_p(0),
-        filledFluxScale_p(false),doneMainConv_p(0),
-                                      
-				      calcFluxScale_p(true), usePointingTable_p(False), actualConvIndex_p(-1), convSize_p(0), convSupport_p(0), pointingPix_p()    {
+        filledFluxScale_p(false),doneMainConv_p(0),calcFluxScale_p(true),  actualConvIndex_p(-1), 
+        convSize_p(0), convSupportX_p(0), convSupportY_p(0),pointingPix_p(), usePointingTable_p(False)  {
     //
 
     pbClass_p=PBMathInterface::COMMONPB;
@@ -92,7 +91,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
   SimplePBConvFunc::SimplePBConvFunc(const PBMathInterface::PBClass typeToUse): 
     nchan_p(-1),npol_p(-1),pointToPix_p(),
     directionIndex_p(-1), thePix_p(0), filledFluxScale_p(false),doneMainConv_p(0), 
-    calcFluxScale_p(true), usePointingTable_p(False), actualConvIndex_p(-1), convSize_p(0), convSupport_p(0), pointingPix_p() {
+    calcFluxScale_p(true), actualConvIndex_p(-1), convSize_p(0), convSupportX_p(0), convSupportY_p(0), pointingPix_p(), usePointingTable_p(False) {
     //
     pbClass_p=typeToUse;
     ft_p=FFT2D(true);
@@ -100,8 +99,8 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
   }
   SimplePBConvFunc::SimplePBConvFunc(const RecordInterface& rec, const Bool calcfluxneeded)
   : nchan_p(-1),npol_p(-1),pointToPix_p(), directionIndex_p(-1), thePix_p(0), filledFluxScale_p(false),
-    doneMainConv_p(0), 
-    calcFluxScale_p(calcfluxneeded), usePointingTable_p(False), actualConvIndex_p(-1), convSize_p(0), convSupport_p(0), pointingPix_p() 
+    doneMainConv_p(0), calcFluxScale_p(calcfluxneeded), actualConvIndex_p(-1), convSize_p(0), 
+    convSupportX_p(0), convSupportY_p(0), pointingPix_p(), usePointingTable_p(False)
   {
     String err;
     fromRecord(err, rec, calcfluxneeded);
@@ -137,6 +136,8 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
       }
       imInfo.setTelescope(tel);
       csys_p.setObsInfo(imInfo);
+      
+      //cout << "TELESCOPE " << tel << endl;
       //Store this to build epochs via the time access of visbuffer later
       timeMType_p=MEpoch::castType(mscol.timeMeas()(0).getRef().getType());
       timeUnit_p=Unit(mscol.timeMeas().measDesc().getUnits()(0).getName());
@@ -233,7 +234,8 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
     convFunctions_p.resize(0, true);
     convWeights_p.resize(0, true);
     convSizes_p.resize(0, true);
-    convSupportBlock_p.resize(0, true);
+    convSupportXBlock_p.resize(0, true);
+    convSupportYBlock_p.resize(0, true);
     convFunctionMap_p.clear();
    vbConvIndex_p.clear();
    ft_p=FFT2D(true);
@@ -293,7 +295,8 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 					  Array<Complex>& convFunc, 
 					  Array<Complex>& weightConvFunc, 
 					  Vector<Int>& convsize,
-					  Vector<Int>& convSupport,
+					  Vector<Int>& convXSupport,
+                                        Vector<Int>& convYSupport,
 					  Vector<Int>& convFuncPolMap,
 					  Vector<Int>& convFuncChanMap,
 					  Vector<Int>& convFuncRowMap,
@@ -681,31 +684,45 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       
       Float minAbsConvFunc=min(amplitude(weightConvFunc_p));
       //cerr << "min max " << minAbsConvFunc << "  " <<  maxAbsConvFunc << endl;
-      convSupport_p=-1;
+      convSupportX_p=-1;
+      convSupportY_p=-1;
       Bool found=false;
-      //Bool found2=true;
+      Bool found2=false;
       //Int trial2=0;
-      Int trial=0;
-      for (trial=tempConvSize/2-2;trial>0;trial--) {
+      Int trialX=0;
+      Int trialY=0;
+      for (trialX=tempConvSize/2-2;trialX>0;trialX--) {
 	//Searching down a diagonal
-	if(abs(weightConvFunc_p(tempConvSize/2-trial, tempConvSize/2-trial)) >  (1.0e-3*maxAbsConvFunc)) {
+	if(abs(weightConvFunc_p(tempConvSize/2-trialX, tempConvSize/2)) >  (1.0e-3*maxAbsConvFunc)) {
 	  found=true;
-	  trial=Int(sqrt(2.0*Float(trial*trial)));
 	  break;
 	}
       }
-      if(!found){
-	if((maxAbsConvFunc-minAbsConvFunc) > (1.0e-3*maxAbsConvFunc)) 
+      for (trialY=tempConvSize/2-2;trialY>0;trialY--) {
+	//Searching down a diagonal
+	if(abs(weightConvFunc_p(tempConvSize/2, tempConvSize/2-trialY)) >  (1.0e-3*maxAbsConvFunc)) {
+	  found2=true;
+	  break;
+	}
+      }
+      
+      if(!found && !found2){
+	if((maxAbsConvFunc-minAbsConvFunc) > (1.0e-3*maxAbsConvFunc)) {
 	  found=true;
+          found2=true;
+        }
 	// if it drops by more than 2 magnitudes per pixel
-	trial=( tempConvSize > (10*convSampling)) ? 5*convSampling : (tempConvSize/2 - 4*convSampling);
+	trialX=( tempConvSize > (10*convSampling)) ? 5*convSampling : (tempConvSize/2 - 4*convSampling);
+        trialY=trialX;
       }
 
-      if(trial < 5*convSampling) 
-	trial=( tempConvSize > (10*convSampling)) ? 5*convSampling : (tempConvSize/2 - 4*convSampling);
-      
-      if(found) {
-	convSupport_p=Int(0.5+Float(trial)/Float(convSampling))+1;
+      if(trialX < 5*convSampling) 
+	trialX=( tempConvSize > (10*convSampling)) ? 5*convSampling : (tempConvSize/2 - 4*convSampling);
+       if(trialY < 5*convSampling) 
+	trialY=( tempConvSize > (10*convSampling)) ? 5*convSampling : (tempConvSize/2 - 4*convSampling);
+      if(found && found2) {
+	convSupportX_p=Int(0.5+Float(trialX)/Float(convSampling))+1;
+        convSupportY_p=Int(0.5+Float(trialY)/Float(convSampling))+1;
       }
       else {
 	os << "Convolution function is misbehaved - support seems to be zero\n"
@@ -724,8 +741,8 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       
       
 
-      for (Int iy=-convSupport_p;iy<=convSupport_p;iy++) {
-	for (Int ix=-convSupport_p;ix<=convSupport_p;ix++) {
+      for (Int iy=-convSupportY_p;iy<=convSupportY_p;iy++) {
+	for (Int ix=-convSupportX_p;ix<=convSupportX_p;ix++) {
 	  Complex val=convFunc_p(ix*convSampling+tempConvSize/2,
 				 iy*convSampling+tempConvSize/2);
 	  pbSum+=real(val);
@@ -746,22 +763,25 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
       }
       
       //##########################################
-      os << "Convolution support = " << convSupport_p
-	 << " pixels in Fourier plane"
+      os << "Convolution support = " << convSupportX_p << ", " << convSupportY_p 
+ 	 << " pixels in Fourier plane"
 	 << LogIO::POST;
       
-      convSupportBlock_p.resize(actualConvIndex_p+1);
+      convSupportXBlock_p.resize(actualConvIndex_p+1);
+      convSupportYBlock_p.resize(actualConvIndex_p+1);
       convSizes_p.resize(actualConvIndex_p+1);
       //Only one beam for now...but later this should be able to
       // take all the beams for the different antennas.
-      convSupportBlock_p[actualConvIndex_p]=new Vector<Int>(1);
+      convSupportXBlock_p[actualConvIndex_p]=new Vector<Int>(1);
+      convSupportYBlock_p[actualConvIndex_p]=new Vector<Int>(1);
       convSizes_p[actualConvIndex_p]=new Vector<Int> (1);
-      (*(convSupportBlock_p[actualConvIndex_p]))[0]=convSupport_p;
+      (*(convSupportXBlock_p[actualConvIndex_p]))[0]=convSupportX_p;
+      (*(convSupportYBlock_p[actualConvIndex_p]))[0]=convSupportY_p;
       convFunctions_p.resize(actualConvIndex_p+1);
       convWeights_p.resize(actualConvIndex_p+1);
       convFunctions_p[actualConvIndex_p]= new Array<Complex>();
       convWeights_p[actualConvIndex_p]= new Array<Complex>();
-      Int newConvSize=2*(convSupport_p+2)*convSampling;
+      Int newConvSize=2*(max(convSupportX_p, convSupportY_p)+2)*convSampling;
       //NEED to chop this right ...and in the centre
       if(newConvSize >=tempConvSize)
     	  newConvSize=tempConvSize;
@@ -834,9 +854,10 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     weightConvFunc.putStorage(wcv, copywgt);
     convsize.resize();
     convsize=*(convSizes_p[actualConvIndex_p]);
-    convSupport.resize();
-    convSupport=(*(convSupportBlock_p[actualConvIndex_p]));
-    
+    convXSupport.resize();
+    convYSupport.resize();
+    convXSupport=(*(convSupportXBlock_p[actualConvIndex_p]));
+    convYSupport=(*(convSupportYBlock_p[actualConvIndex_p]));
     
   }
 
@@ -1012,7 +1033,8 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	rec.define("convfunctions"+String::toString(k), *(convFunctions_p[k]));
 	rec.define("convweights"+String::toString(k), *(convWeights_p[k]));
 	rec.define("convsizes"+String::toString(k), *(convSizes_p[k]));
-	rec.define("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
+	rec.define("convsupportxblock"+String::toString(k), *(convSupportXBlock_p[k]));
+        rec.define("convsupportyblock"+String::toString(k), *(convSupportYBlock_p[k]));
 	//cerr << "k " << k << " key " << convFunctionMap_p.getKey(k) << " val " << convFunctionMap_p.getVal(k) << endl;
 	rec.define(String("key")+String::toString(k), it->first);
 	rec.define(String("val")+String::toString(k), it->second);
@@ -1042,7 +1064,8 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	}
        rec.get("numconv", numConv);
        convFunctions_p.resize(numConv, true, false);
-       convSupportBlock_p.resize(numConv, true, false);
+       convSupportXBlock_p.resize(numConv, true, false);
+       convSupportYBlock_p.resize(numConv, true, false);
        convWeights_p.resize(numConv, true, false);
        convSizes_p.resize(numConv, true, false);
        convFunctionMap_p.clear( );
@@ -1051,9 +1074,15 @@ void SimplePBConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 	 convFunctions_p[k]=new Array<Complex>();
 	 convWeights_p[k]=new Array<Complex>();
 	 convSizes_p[k]=new Vector<Int>();
-	 convSupportBlock_p[k]=new Vector<Int>();
+	 convSupportXBlock_p[k]=new Vector<Int>();
+         convSupportYBlock_p[k]=new Vector<Int>();
 	 rec.get("convfunctions"+String::toString(k), *(convFunctions_p[k]));
-	 rec.get("convsupportblock"+String::toString(k), *(convSupportBlock_p[k]));
+         if(rec.fieldNumber("convsupportbloc"+String::toString(k)) >0) rec.get("convsupportblock"+String::toString(k), *(convSupportXBlock_p[k]));
+         if(rec.fieldNumber("convsupportbloc"+String::toString(k)) >0)
+           *(convSupportYBlock_p[k])=*(convSupportXBlock_p[k]);
+         if(rec.fieldNumber("convsupportxbloc"+String::toString(k)) >0) rec.get("convsupportxblock"+String::toString(k), *(convSupportXBlock_p[k]));
+         if(rec.fieldNumber("convsupportybloc"+String::toString(k)) >0) rec.get("convsupportyblock"+String::toString(k), *(convSupportYBlock_p[k]));
+   
 	 rec.get("convweights"+String::toString(k), *(convWeights_p[k]));
 	 rec.get("convsizes"+String::toString(k), *(convSizes_p[k]));
 	 String key;
