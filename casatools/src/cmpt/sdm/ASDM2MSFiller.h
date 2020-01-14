@@ -428,6 +428,9 @@ namespace casac {
                         std::pair<bool, std::vector<float> >& tant_tsys_spectrum_pair,
                         std::pair<bool, bool>&           tant_tsys_flag_pair );
 
+        // remove the SPECTRUM version of the indicated optional column in the MS SYSCAL table
+        string removeSysCalCols(bool tcal, bool trx, bool tsky, bool tsys, bool tant, bool tantTsys);
+
         void addWeather( int				antenna_id_,
                          double			time_,
                          double			interval_,

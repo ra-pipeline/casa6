@@ -1912,6 +1912,60 @@ namespace casac {
         //mssyscal.flush();
     }
 
+    // Removes *SPECTRUM columns from SYSCAL - called after filling SYSCAL
+    // Returns any warnings about inability to remove a column, else an empty string.
+    string ASDM2MSFiller::removeSysCalCols(bool tcal, bool trx, bool tsky, bool tsys, bool tant, bool tantTsys)
+    {
+        string fails;
+        MSSysCal mssyscal = itsMS->sysCal();
+        if (tcal) {
+            if (mssyscal.canRemoveColumn("TCAL_SPECTRUM")) {
+                mssyscal.removeColumn("TCAL_SPECTRUM");
+            } else {
+                fails += "TCAL_SPECTRUM ";
+            }
+        }
+        if (trx) {
+            if (mssyscal.canRemoveColumn("TRX_SPECTRUM")) {
+                mssyscal.removeColumn("TRX_SPECTRUM");
+            } else {
+                fails += "TRX_SPECTRUM ";
+            }
+        }
+        if (tsky) {
+            if (mssyscal.canRemoveColumn("TSKY_SPECTRUM")) {
+                mssyscal.removeColumn("TSKY_SPECTRUM");
+            } else {
+                fails += "TSKY_SPECTRUM ";
+            }
+        }
+        if (tsys) {
+            if (mssyscal.canRemoveColumn("TSYS_SPECTRUM")) {
+                mssyscal.removeColumn("TSYS_SPECTRUM");
+           } else {
+                 fails += "TSYS_SPECTRUM ";
+            }
+        }
+        if (tant) {
+            if (mssyscal.canRemoveColumn("TANT_SPECTRUM")) {
+                mssyscal.removeColumn("TANT_SPECTRUM");
+            } else {
+                fails += "TANT_SPECTRUM ";
+            }
+        }
+        if (tantTsys) {
+            if (mssyscal.canRemoveColumn("TANT_TSYS_SPECTRUM")) {
+                mssyscal.removeColumn("TANT_TSYS_SPECTRUM");
+            } else {
+                fails += "TANT_TSYS_SPECTRUM ";
+            }
+        }
+        if (fails.size() > 0) {
+            fails = "The following columns could not be removed " + string(msPath()) + "/SYSCAL : " + fails;
+        }
+        return fails;
+    }
+
     // Adds a  record weather in the table WEATHER.
     void ASDM2MSFiller::addWeather( int				antenna_id_,
                                     double				time_,

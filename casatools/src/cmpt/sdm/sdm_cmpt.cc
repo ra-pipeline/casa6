@@ -2546,6 +2546,10 @@ namespace casac {
             info(infostream.str());
             int nSysCal = v.size();
 
+            // keep track of which columns are actually filled
+            bool hasTcal, hasTrx, hasTsky, hasTsys, hasTant, hasTantTsys;
+            hasTcal = hasTrx = hasTsky = hasTsys = hasTant = hasTantTsys = false;
+
             for (int i = 0; i < nSysCal; i++) {
                 r = v.at(i);
                 double interval = ((double) r->getTimeInterval().getDuration().get()) / ArrayTime::unitsInASecond ;
@@ -2563,8 +2567,10 @@ namespace casac {
 
                 pair<bool, vector<float> > tcal_spectrum_pair;
                 tcal_spectrum_pair.first  =  r->isTcalSpectrumExists() ;
-                if (tcal_spectrum_pair.first)
+                if (tcal_spectrum_pair.first) {
                     tcal_spectrum_pair.second = FConverter::toVectorF<Temperature>(r->getTcalSpectrum(), true);
+                    hasTcal = true;
+                }
 
                 pair<bool, bool> trx_flag_pair;
                 trx_flag_pair.first   = r->isTrxFlagExists();
@@ -2572,8 +2578,10 @@ namespace casac {
 
                 pair<bool, vector<float> > trx_spectrum_pair;
                 trx_spectrum_pair.first  =  r->isTrxSpectrumExists() ;
-                if (trx_spectrum_pair.first)
+                if (trx_spectrum_pair.first) {
                     trx_spectrum_pair.second = FConverter::toVectorF<Temperature>(r->getTrxSpectrum(), true);
+                    hasTrx = true;
+                }
 
                 pair<bool, bool> tsky_flag_pair;
                 tsky_flag_pair.first   = r->isTskyFlagExists();
@@ -2581,8 +2589,10 @@ namespace casac {
 
                 pair<bool, vector<float> > tsky_spectrum_pair;
                 tsky_spectrum_pair.first  =  r->isTskySpectrumExists() ;
-                if (tsky_spectrum_pair.first)
+                if (tsky_spectrum_pair.first) {
                     tsky_spectrum_pair.second = FConverter::toVectorF<Temperature>(r->getTskySpectrum(), true);
+                    hasTsky = true;
+                }
 
                 pair<bool, bool> tsys_flag_pair;
                 tsys_flag_pair.first   = r->isTsysFlagExists();
@@ -2590,8 +2600,10 @@ namespace casac {
 
                 pair<bool, vector<float> > tsys_spectrum_pair;
                 tsys_spectrum_pair.first  =  r->isTsysSpectrumExists() ;
-                if (tsys_spectrum_pair.first)
+                if (tsys_spectrum_pair.first) {
                     tsys_spectrum_pair.second = FConverter::toVectorF<Temperature>(r->getTsysSpectrum(), true);
+                    hasTsys = true;
+                }
 
                 pair<bool, bool> tant_flag_pair;
                 tant_flag_pair.first   = r->isTantFlagExists();
@@ -2599,8 +2611,10 @@ namespace casac {
 
                 pair<bool, vector<float> > tant_spectrum_pair;
                 tant_spectrum_pair.first  =  r->isTantSpectrumExists() ;
-                if (tant_spectrum_pair.first)
+                if (tant_spectrum_pair.first) {
                     tant_spectrum_pair.second = FConverter::toVectorF(r->getTantSpectrum(), true);
+                    hasTant = true;
+                }
 
                 pair<bool, bool> tant_tsys_flag_pair;
                 tant_tsys_flag_pair.first   = r->isTantTsysFlagExists();
@@ -2608,8 +2622,10 @@ namespace casac {
 
                 pair<bool, vector<float> > tant_tsys_spectrum_pair;
                 tant_tsys_spectrum_pair.first  =  r->isTantTsysSpectrumExists() ;
-                if (tant_tsys_spectrum_pair.first)
+                if (tant_tsys_spectrum_pair.first) {
                     tant_tsys_spectrum_pair.second = FConverter::toVectorF(r->getTantTsysSpectrum(), true);
+                    hasTantTsys = true;
+                }
 
                 for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
                       iter != msFillers.end(); ++iter ) {
@@ -2626,6 +2642,13 @@ namespace casac {
                 infostream.str("");
                 infostream << "converted in " << msFillers.begin()->second->ms()->sysCal().nrow() <<" sysCal(s) in the measurement set(s)." ;
                 info(infostream.str());
+            }
+            if (!hasTcal || !hasTrx || !hasTsky || !hasTsys || !hasTant || !hasTantTsys) {
+                for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
+                      iter != msFillers.end(); ++iter ) {
+                    string ok = iter->second->removeSysCalCols(!hasTcal,!hasTrx,!hasTsky,!hasTsys,!hasTant,!hasTantTsys);
+                    if (ok.size() > 0) warning(ok);
+                }
             }
         } catch (ConversionException e) {
             errstream.str("");

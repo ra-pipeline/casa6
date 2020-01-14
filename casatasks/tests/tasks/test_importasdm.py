@@ -124,6 +124,44 @@ def checktable(themsname, thename, theexpectation):
     print("%s: table %s as expected." % (myname, thename))
     return True
 
+def checkSyscal(themsname):
+    # checks that all of the optional T*_SPECTRUM columns have at least 1 defined value
+    cols = {'TCAL_SPECTRUM':False,'TRX_SPECTRUM':False,'TSKY_SPECTRUM':False,
+            'TSYS_SPECTRUM':False,'TANT_SPECTRUM':False,'TANT_TSYS_SPECTRUM':False}
+    thistb = table()
+    thistb.open(themsname+"/SYSCAL")
+    nrows = thistb.nrows()
+    result = True
+    if nrows > 0:
+        nok = 0
+
+        for col in cols:
+            if not col in thistb.colnames():
+                cols[col] = True
+                nok += 1
+
+        for row in range(nrows):
+            for col in cols:
+                if nok >= len(cols): 
+                    break
+                if not cols[col]:
+                    if thistb.iscelldefined(col,row):
+                        cols[col] = True
+                        nok += 1
+
+        if nok < len(cols):
+            undefined = "";
+            result = False
+            for col in cols:
+                if not cols[col]:
+                    if len(undefined) > 0:
+                        undefined += ", "
+                    undefined += col
+            print("%s: Error in SYSCAL table. Undefined columns exist: %s" % (themsname,undefined))
+            
+    thistb.close()
+    return result
+
 def countlines(txtfile):
     count = 0
     with open(txtfile,'r') as f:
@@ -2076,6 +2114,16 @@ class asdm_import7(test_base):
                 except:
                     retValue['success'] = False
                     print("ERROR checking the value of the SDM_NUM_BIN column in the SPECTRAL_WINDOW table.")
+
+                try:
+                    # test that the SYSCAL T*SPECTRUM columns all have at least 1 defined cell
+                    syscalOK = checkSyscal(themsname)
+                    retValue['success'] = syscalOK and retValue['success']
+                    if not syscalOK:
+                        print("SYSCAL table contains 1 or more undefined columns")
+                except:
+                    retValue['success'] = False
+                    print("ERROR checking for undefined columns in the SYSCAL table.")
 
         os.system("mv moved_"+myasdmname+" "+myasdmname)
                 
