@@ -2783,6 +2783,12 @@ class test_widefield(testref_base):
 
           #do stokes V too..
 
+     def test_widefield_mosaicft_cube_rectangular_image(self):
+          self.prepData("refim_mawproject.ms")
+          ret = tclean(vis=self.msfile,spw='*',field='0',imagename=self.img,imsize=[1024,512],cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
+                       specmode='cube',niter=10,gridder='mosaicft',deconvolver='hogbom',gain=0.1,stokes='I',parallel=self.parallel) #,vptable='evlavp.tab')
+          report=self.th.checkall(imexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imval=[(self.img+'.image',0.7987,[512,256,0,0]),(self.img+'.weight',0.6528,[512,256,0,0]) ] )
+          self.checkfinal(report)
      
 ##############################################
 ##############################################
