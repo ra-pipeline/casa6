@@ -2782,6 +2782,13 @@ class test_widefield(testref_base):
           self.checkfinal(report)
 
           #do stokes V too..
+          
+     def test_widefield_mosaicft_cube_rectangular_image(self):
+          self.prepData("refim_mawproject.ms")
+          ret = tclean(vis=self.msfile,spw='*',field='0',imagename=self.img,imsize=[1024,512],cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
+                       specmode='cube',niter=10,gridder='mosaicft',deconvolver='hogbom',gain=0.1,stokes='I',parallel=self.parallel) #,vptable='evlavp.tab')
+          report=self.th.checkall(imexist=[self.img+'.image', self.img+'.psf', self.img+'.weight'],imval=[(self.img+'.image',0.7987,[512,256,0,0]),(self.img+'.weight',0.6528,[512,256,0,0]) ] )
+          self.checkfinal(report)
 
      
 ##############################################
@@ -3662,6 +3669,8 @@ class test_mosaic_cube(testref_base):
           spectral_index = np.log(source_flux_v0/source_flux_v2)/np.log(v0/v2)
           report4 = self.th.checkval(spectral_index, -0.50087647076, valname='Spectral flux', exact=False)
           self.checkfinal(report1+report2+report3+report4)
+          
+          
 #####################################################  
 
      def test_cube_awproject_cbFalse_mwFalse_onefield(self):
