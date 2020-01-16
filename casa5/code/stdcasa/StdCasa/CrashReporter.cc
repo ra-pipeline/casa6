@@ -21,7 +21,10 @@ using namespace casacore;
 namespace casa {
 
 std::string
-CrashReporter::initialize (const std::string &, const std::string &, const std::string &)
+CrashReporter::initialize (const std::string &, 
+                           const std::string &, 
+                           const std::string &, 
+                           const std::string &)
 {
     return "";
 }
