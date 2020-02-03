@@ -51,6 +51,10 @@ bool hasUncorrectedData(const EnumSet<AtmPhaseCorrectionMod::AtmPhaseCorrection>
 int getNumBin(asdm::SpectralWindowRow *spRow, const std::string &telescopeName);
 
 std::map<int, int> swIdx2Idx ;                       // A map which associates old and new index of Spectral Windows before/after reordering.
+std::map<unsigned int, int> antIdTagAntRow_map ;     // A map which associates asdm antennaId tag value with MS ANTENNA row number
+std::map<unsigned int, int> fieldIdTagFieldRow_map ; // A map which associates asdm fieldId tag value with MS FIELD row number
+std::map<unsigned int, int> procIdTagProcRow_map ;   // A map which associates asdm processorId tag value with MS PROCESSOR row number
+
 void fillSpectralWindow( asdm::ASDM* ds_p, std::map<unsigned int, double>& effectiveBwPerSpwId_m, const std::string &telescopeName );
 void fillEphemeris( asdm::ASDM* ds_p, uint64_t timeStepInNanoSecond, bool interpolate_ephemeris, std::string telescopeName );
 void fillField( asdm::ASDM* ds_p, bool considerEphemeris );
@@ -93,6 +97,16 @@ int sysPowerSpectralWindowId(const asdm::SysPowerRow* row) const;
 int sysPowerFeedId(const asdm::SysPowerRow* row) const;
 double sysPowerMidTimeInSeconds(const asdm::SysPowerRow* row) const;
 double sysPowerIntervalInSeconds(const asdm::SysPowerRow* row) const;
+
+// get MS ANTENNA row number from asdm antennaId tag value, returns -1 if the map does not have a row for that
+int getAntRow(unsigned int antIdTagValue) const;
+
+// get MS FIELD row number from asdm fieldId tag value, throws an exception if the map does not have a row for that
+// The exception is thrown because other code using the ASDM expects the fieldId tag to always exist. Better to throw the exception here.
+int getFieldRow(unsigned int fieldIdTagValue) const;
+
+// get MS PROCESSOR row number from asdm processorId tag value, returns -1 if the map does not have a row for that
+int getProcRow(unsigned int procIdTagValue) const;
 
 void info(const std::string& message) const;
 void error(const std::string& message, int status=1) const;

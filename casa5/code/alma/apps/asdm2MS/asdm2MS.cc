@@ -823,13 +823,80 @@ bool overTheTopExists(PointingRow* row) { return row->isOverTheTopExists(); }
 
 
 map<int, int> swIdx2Idx ;                       // A map which associates old and new index of Spectral Windows before/after reordering.
+std::map<unsigned int, int> antIdTagAntRow_map ;     // A map which associates asdm antennaId tag value with MS ANTENNA row number
+std::map<unsigned int, int> fieldIdTagFieldRow_map ; // A map which associates asdm fieldId tag value with MS FIELD row number
+std::map<unsigned int, int> procIdTagProcRow_map ;   // A map which associates asdm processorId tag value with MS PROCESSOR row number
+
+// used to sort vector of PolarizationRow * : returns true if the polarizationId tag value in row1ptr is < that tag value in row2ptr
+bool polRowPtrComp(const PolarizationRow * row1ptr, const PolarizationRow *row2ptr) {
+    return (row1ptr->getPolarizationId().getTagValue() < row2ptr->getPolarizationId().getTagValue());
+}
+
+// used to sort vector of AntennaRow * : returns true if the antennaId tag value in row1ptr is < that tag value in row2ptr
+bool antRowPtrComp(const AntennaRow * row1ptr, const AntennaRow * row2ptr) {
+    return (row1ptr->getAntennaId().getTagValue() < row2ptr->getAntennaId().getTagValue());
+}
+
+// used to sort vector of ProcessorRow * : returns true if the processorId tag value in row1ptr is < that tag value in row2ptr
+bool procRowPtrComp(const ProcessorRow * row1ptr, const ProcessorRow * row2ptr) {
+    return (row1ptr->getProcessorId().getTagValue() < row2ptr->getProcessorId().getTagValue());
+}
+
+// used to sort vector of FieldRow * : returns true if the fieldId tag value in row1ptr is < that tag value in row2ptr
+bool fieldRowPtrComp(const FieldRow * row1ptr, const FieldRow * row2ptr) {
+    return (row1ptr->getFieldId().getTagValue() < row2ptr->getFieldId().getTagValue());
+}
+
+// antennaId tag value -> MS ANTENNA row
+// returns -1 if that does not exist
+int getAntRow(unsigned int antIdTagValue) {
+    if (antIdTagAntRow_map.count(antIdTagValue) > 0) {
+        return antIdTagAntRow_map.at(antIdTagValue);
+    }
+    return -1;
+}
+
+// fieldId tag value -> MS FIELD row
+// throws an exception if it doesn't exist
+// code used here expects that all fieldId values found anywhere can be looked
+// up in the Field table in the ASDM. If that's the case, this won't throw
+// an exception when used after the MS FIELD table is filled. If that's not the case
+// then there will be a missing row and this is a good place to throw that exception.
+int getFieldRow(unsigned int fieldIdTagValue) {
+    int result = -1;
+         
+    try {
+        result = fieldIdTagFieldRow_map.at(fieldIdTagValue);
+    } catch (std::out_of_range e) {
+        std::ostringstream thisErrstream;
+        thisErrstream.str("");
+        thisErrstream << "Unknown fieldId value, can not continue: " << fieldIdTagValue;
+        error(thisErrstream.str());
+    } catch (...) {
+        std::ostringstream thisErrstream;
+        thisErrstream.str("");
+        thisErrstream << "Unexpected exception looking up the MS FIELD row for a fieldId value: " << fieldIdTagValue;
+        error(thisErrstream.str());
+    }
+    
+    return result;
+}
+
+// processorId tag value -> MS PROCESSOR row
+// returns -1 if that does not exist
+int getProcRow(unsigned int procIdTagValue) {
+    if (procIdTagProcRow_map.count(procIdTagValue) > 0) {
+        return procIdTagProcRow_map.at(procIdTagValue);
+    }
+    return -1;
+}
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Some functions defined for the processing of the SysPower table 
 // with 'functional programming' techniques.
 //
 int sysPowerAntennaId(SysPowerRow* row) {
-  return row->getAntennaId().getTagValue();
+  return getAntRow(row->getAntennaId().getTagValue());
 }
 
 int sysPowerSpectralWindowId(const SysPowerRow* row) {
@@ -1759,23 +1826,27 @@ void fillEphemeris(ASDM* ds_p, uint64_t timeStepInNanoSecond, bool interpolate_e
  */
 void fillField(ASDM* ds_p, bool considerEphemeris) {
   LOGENTER("fillField");
-  vector<pair<int, int> > idxEphemerisId_v;
+  vector<pair<int, int> > idxEphemerisId_v; // pair is row in MS FIELD table and ephemerisId from SDM Field
+
+  // make sure the map starts from a pristine state
+  fieldIdTagFieldRow_map.clear();        
 
   try {
-    FieldTable& fieldT = ds_p->getField();
-    FieldRow* r = 0;
-    int nField = fieldT.size();
+    vector<FieldRow *> fieldRs = ds_p->getField().get();
+
+    //  make sure it's sorted by fieldId tag value
+    sort(fieldRs.begin(),fieldRs.end(),fieldRowPtrComp);
+    
+    int nField = fieldRs.size();
     infostream.str("");
     infostream << "The dataset has " << nField << " field(s)...";
     info(infostream.str());
     
+    // "i" in this loop is also the row of the FIELD table in the output MS because the FIELD table
+    // starts out empty and each i adds to that FIELD table
     for (int i = 0; i < nField; i++) {
-      if ((r=fieldT.getRowByKey(Tag(i, TagType::Field))) == 0) {
-	errstream.str("");
-	(errstream << "Problem while reading the Field table, the row with key = Tag(" << i << ") does not exist.Aborting." << endl);
-	error(errstream.str());
-      }
-      
+      FieldRow * r = fieldRs.at(i);
+     
       /*
        * The field name should not contain any "&" because this character has a specific meaning in the MS SELECTION syntax
        * Any occurrence of character "&" in a field name is replaced by a character "#" and a warning is emitted in the log
@@ -1785,7 +1856,7 @@ void fillField(ASDM* ds_p, bool considerEphemeris) {
       if (fieldName.front()=='&') {
 	replace(fieldName.begin(), fieldName.end(), '&', '#');
 	infostream.str("");
-	infostream << "ATTENTION !!! In row #" << i << " of the Field table, the character '&' has been replaced by the character '#' in the field name." << endl;
+	infostream << "ATTENTION !!! In row #" << i << " of the MS FIELD table, the character '&' has been replaced by the character '#' in the field name." << endl;
 	info(infostream.str());
       }
 
@@ -1804,7 +1875,8 @@ void fillField(ASDM* ds_p, bool considerEphemeris) {
       vector<vector<double> > delayDir     = DConverter::toMatrixD<Angle>(r->getDelayDir());
       vector<vector<double> > phaseDir     = DConverter::toMatrixD<Angle>(r->getPhaseDir());
       vector<vector<double> > referenceDir = DConverter::toMatrixD<Angle>(r->getReferenceDir());
-      
+
+      // i used here as stand-in for the MS FIELD row where this will eventually be written
       if (r->isEphemerisIdExists()) idxEphemerisId_v.push_back(pair<int, int>(i, r->getEphemerisId()));
 
       /*
@@ -1840,6 +1912,10 @@ void fillField(ASDM* ds_p, bool considerEphemeris) {
 	iter->second->addField( fieldName, code, time, r->getNumPoly(), delayDir, phaseDir, referenceDir,
 				directionCode, r->isSourceIdExists()?r->getSourceId():0 );
       }
+
+      // this assumes all msFillers have the same number of MS FIELD rows at all times
+      int thisFieldRow = msFillers.begin()->second->ms()->field().nrow()-1;
+      fieldIdTagFieldRow_map[r->getFieldId().getTagValue()] = thisFieldRow;
     }
     
     if (considerEphemeris && (idxEphemerisId_v.size() > 0)) 
@@ -2501,12 +2577,12 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
        * And then work on the MS Main rows
        */
       ConfigDescriptionRow*	cdR		   = ds_p->getConfigDescription().getRowByKey(mR_p->getConfigDescriptionId());
-      vector<Tag>		antennaIds	   = cdR->getAntennaId();
+      vector<Tag>		antennaIds	   = cdR->getAntennaId(); // these are the antennaId Tags
       vector<Tag>		dataDescriptionIds = cdR->getDataDescriptionId();
       vector<int>		feedIds		   = cdR->getFeedId();
-      int			fieldId		   = mR_p->getFieldId().getTagValue();
+      int			fieldId		   = getFieldRow(mR_p->getFieldId().getTagValue());
       int			observationId	   = mR_p->getExecBlockId().getTagValue();
-      int			processorId	   = cdR->getProcessorId().getTagValue();
+      int			processorId	   = getProcRow(cdR->getProcessorId().getTagValue());
       int			scanNumber	   = mR_p->getScanNumber();
       int			arrayId		   = 0;
             
@@ -2721,8 +2797,8 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 	  for (unsigned int itime = 0; itime < sdosr.numTime(); itime++) {
 	    if (skipFirstIntegration && itime==0) continue;
 	    for (unsigned int iA = 0; iA < antennaIds.size(); iA++) {
-	      antenna1_vv[iDD].push_back(antennaIds[iA].getTagValue());
-	      antenna2_vv[iDD].push_back(antennaIds[iA].getTagValue());
+              antenna1_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
+	      antenna2_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
 	      dataDescId_vv[iDD].push_back(dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()]);
 	      exposure_vv[iDD].push_back(interval);
 	      interval_vv[iDD].push_back(interval);
@@ -2916,8 +2992,8 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 #if !TRANSPOSE_BL_NUM
 	      for (unsigned int iA1 = 0; iA1 < antennaIds.size(); iA1++)
 		for (unsigned int iA2 = iA1+1; iA2 < antennaIds.size(); iA2++) {
-		  cross_antenna1_vv[iDD].push_back(antennaIds[iA1].getTagValue());
-		  cross_antenna2_vv[iDD].push_back(antennaIds[iA2].getTagValue());
+                  cross_antenna1_vv[iDD].push_back(getAntRow(antennaIds[iA1].getTagValue()));
+                  cross_antenna2_vv[iDD].push_back(getAntRow(antennaIds[iA2].getTagValue()));
 		  cross_dataDescId_vv[iDD].push_back(ddIndex);
 		  cross_exposure_vv[iDD].push_back(interval);
 		  cross_interval_vv[iDD].push_back(interval);
@@ -2938,8 +3014,8 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 #else
 	      for (unsigned int iA2 = 1; iA2 < antennaIds.size(); iA2++)
 		for (unsigned int iA1 = 0; iA1 < iA2; iA1++) {
-		  cross_antenna1_vv[iDD].push_back(antennaIds[iA1].getTagValue());
-		  cross_antenna2_vv[iDD].push_back(antennaIds[iA2].getTagValue());
+                  cross_antenna1_vv[iDD].push_back(getAntRow(antennaIds[iA1].getTagValue()));
+                  cross_antenna2_vv[iDD].push_back(getAntRow(antennaIds[iA2].getTagValue()));
 		  cross_dataDescId_vv[iDD].push_back(ddIndex);
 		  cross_exposure_vv[iDD].push_back(interval);
 		  cross_interval_vv[iDD].push_back(interval);
@@ -3008,8 +3084,8 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 
 
 	      for (unsigned int iA = 0; iA < antennaIds.size(); iA++) {
-		auto_antenna1_vv[iDD].push_back(antennaIds[iA].getTagValue());
-		auto_antenna2_vv[iDD].push_back(antennaIds[iA].getTagValue());
+                auto_antenna1_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
+                auto_antenna2_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
 		auto_dataDescId_vv[iDD].push_back(ddIndex);
 		auto_exposure_vv[iDD].push_back(interval);
 		auto_interval_vv[iDD].push_back(interval);
@@ -3388,13 +3464,13 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
       if (skipFirstTime) {
 	// uncorrected values must also be explicitly added here since they can not be put in as entire vectors
 	uncorrectedTime_v.push_back(vmsData_p->v_time.at(msRowReIndex_v[iData]));
-	uncorrectedAntennaId1_v.push_back(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData]));
-	uncorrectedAntennaId2_v.push_back(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData]));
+	uncorrectedAntennaId1_v.push_back(getAntRow(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData])));
+	uncorrectedAntennaId2_v.push_back(getAntRow(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData])));
 	uncorrectedFeedId1_v.push_back(vmsData_p->v_feedId1.at(msRowReIndex_v[iData]));
 	uncorrectedFeedId2_v.push_back(vmsData_p->v_feedId2.at(msRowReIndex_v[iData]));
 	uncorrectedFilteredDD_v.push_back(filteredDD.at(msRowReIndex_v[iData]));
 	uncorrectedFilteredShape_vv.push_back(filteredShape_vv.at(msRowReIndex_v[iData]));
-	uncorrectedFieldId_v.push_back(vmsData_p->v_fieldId.at(msRowReIndex_v[iData]));
+	uncorrectedFieldId_v.push_back(getFieldRow(vmsData_p->v_fieldId.at(msRowReIndex_v[iData])));
 	uncorrectedInterval_v.push_back(vmsData_p->v_interval.at(msRowReIndex_v[iData]));
 	uncorrectedExposure_v.push_back(vmsData_p->v_exposure.at(msRowReIndex_v[iData]));
 	uncorrectedTimeCentroid_v.push_back(vmsData_p->v_timeCentroid.at(msRowReIndex_v[iData]));
@@ -3414,13 +3490,13 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
       if ((iter=vmsData_p->v_m_data.at(msRowReIndex_v[iData]).find(AtmPhaseCorrectionMod::AP_UNCORRECTED)) != vmsData_p->v_m_data.at(msRowReIndex_v[iData]).end()){
 	
 	correctedTime_v.push_back(vmsData_p->v_time.at(msRowReIndex_v[iData]));
-	correctedAntennaId1_v.push_back(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData]));
-	correctedAntennaId2_v.push_back(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData]));
+	correctedAntennaId1_v.push_back(getAntRow(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData])));
+	correctedAntennaId2_v.push_back(getAntRow(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData])));
 	correctedFeedId1_v.push_back(vmsData_p->v_feedId1.at(msRowReIndex_v[iData]));
 	correctedFeedId2_v.push_back(vmsData_p->v_feedId2.at(msRowReIndex_v[iData]));
 	correctedFilteredDD_v.push_back(filteredDD.at(msRowReIndex_v[iData]));
 	correctedFilteredShape_vv.push_back(filteredShape_vv.at(msRowReIndex_v[iData]));
-	correctedFieldId_v.push_back(vmsData_p->v_fieldId.at(msRowReIndex_v[iData]));
+	correctedFieldId_v.push_back(getFieldRow(vmsData_p->v_fieldId.at(msRowReIndex_v[iData])));
 	correctedInterval_v.push_back(vmsData_p->v_interval.at(msRowReIndex_v[iData]));
 	correctedExposure_v.push_back(vmsData_p->v_exposure.at(msRowReIndex_v[iData]));
 	correctedTimeCentroid_v.push_back(vmsData_p->v_timeCentroid.at(msRowReIndex_v[iData]));
@@ -3445,12 +3521,12 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
 	  ** corrected data.
 	  */
 	  correctedTime_v.push_back(vmsData_p->v_time.at(msRowReIndex_v[iData]));
-	  correctedAntennaId1_v.push_back(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData]));
-	  correctedAntennaId2_v.push_back(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData]));
+	  correctedAntennaId1_v.push_back(getAntRow(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData])));
+	  correctedAntennaId2_v.push_back(getAntRow(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData])));
 	  correctedFeedId1_v.push_back(vmsData_p->v_feedId1.at(msRowReIndex_v[iData]));
 	  correctedFeedId2_v.push_back(vmsData_p->v_feedId2.at(msRowReIndex_v[iData]));
 	  correctedFilteredDD_v.push_back(filteredDD.at(msRowReIndex_v[iData]));
-	  correctedFieldId_v.push_back(vmsData_p->v_fieldId.at(msRowReIndex_v[iData]));
+	  correctedFieldId_v.push_back(getFieldRow(vmsData_p->v_fieldId.at(msRowReIndex_v[iData])));
 	  correctedInterval_v.push_back(vmsData_p->v_interval.at(msRowReIndex_v[iData]));
 	  correctedExposure_v.push_back(vmsData_p->v_exposure.at(msRowReIndex_v[iData]));
 	  correctedTimeCentroid_v.push_back(vmsData_p->v_timeCentroid.at(msRowReIndex_v[iData]));
@@ -3473,12 +3549,12 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
 	  ** And now finally the correlation corrected data.
 	  */
 	  correctedTime_v.push_back(vmsData_p->v_time.at(msRowReIndex_v[iData]));
-	  correctedAntennaId1_v.push_back(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData]));
-	  correctedAntennaId2_v.push_back(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData]));
+	  correctedAntennaId1_v.push_back(getAntRow(vmsData_p->v_antennaId1.at(msRowReIndex_v[iData])));
+	  correctedAntennaId2_v.push_back(getAntRow(vmsData_p->v_antennaId2.at(msRowReIndex_v[iData])));
 	  correctedFeedId1_v.push_back(vmsData_p->v_feedId1.at(msRowReIndex_v[iData]));
 	  correctedFeedId2_v.push_back(vmsData_p->v_feedId2.at(msRowReIndex_v[iData]));
 	  correctedFilteredDD_v.push_back(filteredDD.at(msRowReIndex_v[iData]));
-	  correctedFieldId_v.push_back(vmsData_p->v_fieldId.at(msRowReIndex_v[iData]));
+	  correctedFieldId_v.push_back(getFieldRow(vmsData_p->v_fieldId.at(msRowReIndex_v[iData])));
 	  correctedInterval_v.push_back(vmsData_p->v_interval.at(msRowReIndex_v[iData]));
 	  correctedExposure_v.push_back(vmsData_p->v_exposure.at(msRowReIndex_v[iData]));
 	  correctedTimeCentroid_v.push_back(vmsData_p->v_timeCentroid.at(msRowReIndex_v[iData]));
@@ -3517,6 +3593,14 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
 	uncorrectedTimeCentroid_v	  = reorder<double>(vmsData_p->v_timeCentroid, msRowReIndex_v );
 	uncorrectedFlag_v		  = reorder<unsigned int>(vmsData_p->v_flag, msRowReIndex_v );
 	// uvw_v, uncorrectedSigma_v, and uncorrectedWeight_v have all been previously set
+
+        // uncorrectedAntennaId1_v, uncorrectedAntennaId2_v, fieldId_v now contain tag values, which may not be the same as row numbers
+        // need to translate by iterating through each
+        for (unsigned int iv=0; iv<uncorrectedAntennaId1_v.size(); iv++) {
+            uncorrectedAntennaId1_v.at(iv) = getAntRow(uncorrectedAntennaId1_v.at(iv));
+            uncorrectedAntennaId2_v.at(iv) = getAntRow(uncorrectedAntennaId2_v.at(iv));
+            uncorrectedFieldId_v.at(iv) = getFieldRow(uncorrectedFieldId_v.at(iv));
+        }
       }
 
       // Here we make the assumption that the State is the same for all the antennas and let's use the first State found in the vector stateId contained in the ASDM Main Row
@@ -3530,7 +3614,7 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
 					 uncorrectedFeedId1_v,
 					 uncorrectedFeedId2_v,
 					 uncorrectedFilteredDD_v,
-					 (int) vmsData_p->processorId,
+                                         getProcRow(vmsData_p->processorId),
 					 uncorrectedFieldId_v,
 					 uncorrectedInterval_v,
 					 uncorrectedExposure_v,
@@ -3561,7 +3645,7 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
 				       correctedFeedId1_v,
 				       correctedFeedId2_v,
 				       correctedFilteredDD_v,
-				       vmsData_p->processorId,
+                                       getProcRow(vmsData_p->processorId),
 				       correctedFieldId_v,
 				       correctedInterval_v,
 				       correctedExposure_v,
@@ -3817,7 +3901,7 @@ void fillPointingRows(const vector<PointingRow *> &vpr, bool withPointingCorrect
 
     PointingRow* r = 0;
 
-    vector<int>	antenna_id_(numMSPointingRows, 0);
+    vector<int>	ms_antenna_row_(numMSPointingRows, 0);
     vector<double>	time_(numMSPointingRows, 0.0);
     vector<double>	interval_(numMSPointingRows, 0.0);
     vector<double>	direction_(2 * numMSPointingRows, 0.0);
@@ -3846,7 +3930,7 @@ void fillPointingRows(const vector<PointingRow *> &vpr, bool withPointingCorrect
         r = vpr.at(i);
 
         // Let's prepare some values.
-        int antennaId = r->getAntennaId().getTagValue();
+        int msAntennaRow = getAntRow(r->getAntennaId().getTagValue());
       
         double time = 0.0, interval = 0.0;
         if (!r->isSampledTimeIntervalExists()) { // If no sampledTimeInterval then
@@ -3904,7 +3988,7 @@ void fillPointingRows(const vector<PointingRow *> &vpr, bool withPointingCorrect
         
         // Use 'fill' from algorithm for the cases where values remain constant.
         // ANTENNA_ID
-        fill(antenna_id_.begin()+iMSPointingRow, antenna_id_.begin()+iMSPointingRow+numSampleUsed, antennaId);
+        fill(ms_antenna_row_.begin()+iMSPointingRow, ms_antenna_row_.begin()+iMSPointingRow+numSampleUsed, msAntennaRow);
 
         // TRACKING 
         fill(tracking_.begin()+iMSPointingRow, tracking_.begin()+iMSPointingRow+numSampleUsed, pointingTracking);
@@ -3974,18 +4058,10 @@ void fillPointingRows(const vector<PointingRow *> &vpr, bool withPointingCorrect
     for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers_m.begin();
          iter != msFillers_m.end();
          ++iter) {
-        iter->second->addPointingSlice(numMSPointingRows,
-                                       antenna_id_,
-                                       time_,
-                                       interval_,
-                                       direction_,
-                                       target_,
-                                       pointing_offset_,
-                                       encoder_,
-                                       tracking_,
-                                       overTheTopExists4All,
-                                       v_overTheTop_,
-                                       v_s_overTheTop_);
+        iter->second->addPointingSlice( numMSPointingRows, ms_antenna_row_, time_, interval_,
+                                        direction_, target_, pointing_offset_, encoder_,
+                                        tracking_, overTheTopExists4All, v_overTheTop_,
+                                        v_s_overTheTop_);
     }
     LOGEXIT("fillPointingRows");
 }
@@ -4917,11 +4993,12 @@ int main(int argc, char *argv[]) {
   //cout<<"telName="<<telName<<endl;
 
   int maxNumCorr =1;
-  PolarizationTable& temp_polT = ds->getPolarization();
-  PolarizationRow* temp_poltrow;
-  for (unsigned int i=0; i<temp_polT.size(); i++) {
-    temp_poltrow = temp_polT.get()[i];
-    maxNumCorr=max(maxNumCorr, temp_poltrow->getNumCorr());
+  vector<PolarizationRow *> polRs = ds->getPolarization().get();
+  // make sure it's sorted by polarizationId tag value
+  sort(polRs.begin(),polRs.end(),polRowPtrComp);
+
+  for (vector<PolarizationRow *>::const_iterator iter = polRs.begin(); iter != polRs.end(); ++iter) {
+      maxNumCorr=max(maxNumCorr, (*iter)->getNumCorr());
   }
 
   //need to add analysis of max NumChan
@@ -4979,26 +5056,25 @@ int main(int argc, char *argv[]) {
   // 
   // (This part needs the Station table)
   //
-  // At the same time, we populate a map ASDM Station Tag -> MS ANTENNA ID
-  // which will be useful when the Weather table will be converted.
+  // At the same time, we populate a map of antennaId tag value to MS ANTENNA row number
+  // which will be useful when filling other MS tables using antennaId tag values
   //
-  //unsigned int numTrueAntenna
+  // make sure the map starts from a pristine state
+  antIdTagAntRow_map.clear();
   
-  try { 
-    AntennaTable& antennaT = ds->getAntenna();
-    AntennaRow*   r   = 0;
+  try {
+    vector<AntennaRow *> antRs = ds->getAntenna().get();
 
-    int nAntenna = antennaT.size();
+    // make sure it's sorted by antennaId tag value
+    sort(antRs.begin(),antRs.end(),antRowPtrComp);
+            
+    int nAntenna = antRs.size();
     infostream.str("");
     infostream << "The dataset has " << nAntenna << " antenna(s)...";
     info(infostream.str());
-    
+
     for (int i = 0; i < nAntenna; i++) {
-      if ((r = antennaT.getRowByKey(Tag(i, TagType::Antenna))) == 0){
-	errstream.str("");
-	errstream << "Problem while reading the Antenna table, the row with key = Tag(" << i << ") does not exist.Aborting." << endl;
-	error(errstream.str());
-      }
+      AntennaRow *r = antRs.at(i);
 
       // The MS Antenna position is defined as the sum of the ASDM station position and
       // of the ASDM Antenna position after applying to it a coordinate system transformation.
@@ -5113,6 +5189,10 @@ int main(int argc, char *argv[]) {
 						   xPosition, yPosition, zPosition, xOffset, yOffset,
 						   zOffset, (float)r->getDishDiameter().get()));
       }
+      
+      // this assumes all msFillers have the same number of MS ANTENNA rows at all times
+      int thisAntRow = msFillers.begin()->second->ms()->antenna().nrow()-1;
+      antIdTagAntRow_map[r->getAntennaId().getTagValue()] = thisAntRow;
     }
 
     int numTrueAntenna = msFillers.begin()->second->ms()->antenna().nrow();
@@ -5150,24 +5230,20 @@ int main(int argc, char *argv[]) {
   int corrProduct2[] = { 0, 0, 1, 1};
   int corrProduct4[] = { 0, 0, 0, 1, 1, 0, 1, 1 };
 			 
-  vector<int> polarizationIdx2Idx;
+  map<Tag,int> polarizationIdx2Idx;
   int pIdx;
 
   try {
-    PolarizationTable& polT = ds->getPolarization();  
-    PolarizationRow* r = 0;
-    int nPolarization = polT.size();
+    vector<PolarizationRow *> polRs = ds->getPolarization().get();
+    sort(polRs.begin(),polRs.end(),polRowPtrComp);
+            
+    int nPolarization = polRs.size();
     infostream.str("");
     infostream << "The dataset has " << nPolarization << " polarization(s)..."; 
     info(infostream.str());
 
     for (int i = 0; i < nPolarization; i++) {
-      if ((r=polT.getRowByKey(Tag(i, TagType::Polarization))) == 0) {
-	errstream.str("");
-	(errstream << "Problem while reading the Polarization table, the row with key = Tag(" << i << ") does not exist.Aborting." << endl);
-	error(errstream.str());
-      }
-      
+      PolarizationRow *r = polRs.at(i);      
       int numCorr = r->getNumCorr();
       if (numCorr < 1 || numCorr > 4) {
 	ostringstream oss ;
@@ -5214,11 +5290,12 @@ int main(int argc, char *argv[]) {
       }
 
 
+      pIdx = -1;
       for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
 	   iter != msFillers.end(); ++iter) {
 	pIdx = iter->second->addUniquePolarization( numCorr, corrType, corrProduct );
       }
-      polarizationIdx2Idx.push_back(pIdx);
+      polarizationIdx2Idx[r->getPolarizationId()] = pIdx;
     }
     if (nPolarization) {
       infostream.str("");
@@ -5261,7 +5338,7 @@ int main(int argc, char *argv[]) {
       for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
 	   iter != msFillers.end(); ++iter) {
 	ddIdx = iter->second->addUniqueDataDescription(swIdx2Idx[r->getSpectralWindowId().getTagValue()],
-						       polarizationIdx2Idx.at(r->getPolOrHoloId().getTagValue()));
+						       polarizationIdx2Idx.at(r->getPolOrHoloId()) );
       }
       dataDescriptionIdx2Idx.push_back(ddIdx); 
 
@@ -5408,11 +5485,11 @@ int main(int argc, char *argv[]) {
       
       for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
 	   iter != msFillers.end(); ++iter) {
-	iter->second->addFeed( (int) r->getAntennaId().getTagValue(),r->getFeedId(),
-                               swIdx2Idx[r->getSpectralWindowId().getTagValue()],
-                               time, interval, r->getNumReceptor(), -1,  // We ignore the beamId array
-                               beam_offset_, polarization_type_,
-                               polarization_response_, xyzPosition, receptor_angle_);
+          iter->second->addFeed( getAntRow(r->getAntennaId().getTagValue()),r->getFeedId(),
+                                 swIdx2Idx[r->getSpectralWindowId().getTagValue()],
+                                 time, interval, r->getNumReceptor(), -1,  // We ignore the beamId array
+                                 beam_offset_, polarization_type_,
+                                 polarization_response_, xyzPosition, receptor_angle_);
       } 
     }
     if (nFeed) {
@@ -5569,22 +5646,22 @@ int main(int argc, char *argv[]) {
   // Process the processor table.
   //
 
-  try {
-    ProcessorTable& processorT = ds->getProcessor();
-    ProcessorRow* r = 0;
-    int nProcessor = processorT.size();
+  // make sure the map starts from a pristine state
+  procIdTagProcRow_map.clear();
+
+  try {    
+    vector<ProcessorRow *> procRs = ds->getProcessor().get();
+    // make sure it's sorted by processorId tag value
+    sort(procRs.begin(),procRs.end(),procRowPtrComp);
+    int nProcessor = procRs.size();
 
     infostream.str("");
     infostream << "The dataset has " << nProcessor << " processor(s)...";
     info(infostream.str());
     
     for (int i = 0; i < nProcessor; i++) {
-      if ((r=processorT.getRowByKey(Tag(i, TagType::Processor))) == 0) {
-	errstream.str("");
-	(errstream << "Problem while reading the Processor table, the row with key = Tag(" << i << ") does not exist.Aborting." << endl);
-	error(errstream.str());
-      }
-      
+      ProcessorRow *r = procRs.at(i);
+
       string processorType    = CProcessorType::name(r->getProcessorType());
       string processorSubType = CProcessorSubType::name(r->getProcessorSubType());
       
@@ -5594,6 +5671,10 @@ int main(int argc, char *argv[]) {
                                     -1,    // Since there is no typeId in the ASDM.
                                     r->getModeId().getTagValue());
       }  
+    
+      // this assumes all msFillers have the same number of MS PROCESSOR rows at all times
+      int thisProcRow = msFillers.begin()->second->ms()->processor().nrow()-1;
+      procIdTagProcRow_map[r->getProcessorId().getTagValue()] = thisProcRow;
     }
     if (nProcessor) {
       infostream.str("");
@@ -5860,13 +5941,13 @@ int main(int argc, char *argv[]) {
 
       for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
 	   iter != msFillers.end(); ++iter) {
-	iter->second->addSysCal( (int) r->getAntennaId().getTagValue(), (int) r->getFeedId(),
-				 (int) swIdx2Idx[r->getSpectralWindowId().getTagValue()],
-                                 time, interval, r->getNumReceptor(), r->getNumChan(),
-                                 tcal_spectrum_pair, tcal_flag_pair, trx_spectrum_pair,
-                                 trx_flag_pair, tsky_spectrum_pair, tsky_flag_pair,
-                                 tsys_spectrum_pair, tsys_flag_pair, tant_spectrum_pair,
-                                 tant_flag_pair, tant_tsys_spectrum_pair, tant_tsys_flag_pair);				
+          iter->second->addSysCal( getAntRow(r->getAntennaId().getTagValue()), (int) r->getFeedId(),
+                                   (int) swIdx2Idx[r->getSpectralWindowId().getTagValue()],
+                                   time, interval, r->getNumReceptor(), r->getNumChan(),
+                                   tcal_spectrum_pair, tcal_flag_pair, trx_spectrum_pair,
+                                   trx_flag_pair, tsky_spectrum_pair, tsky_flag_pair,
+                                   tsys_spectrum_pair, tsys_flag_pair, tant_spectrum_pair,
+                                   tant_flag_pair, tant_tsys_spectrum_pair, tant_tsys_flag_pair);				
       }
     }
     if (nSysCal) {
@@ -6116,10 +6197,10 @@ int main(int argc, char *argv[]) {
 	
 	for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator msIter = msFillers.begin();
 	     msIter != msFillers.end(); ++msIter) {
-	  msIter->second->addCalDevice( (*iter)->getAntennaId().getTagValue(), (*iter)->getFeedId(),
-                                        swIdx2Idx[(*iter)->getSpectralWindowId().getTagValue()],
-                                        time, interval, numCalload, calLoadNames, numReceptor,
-                                        calEff, coupledNoiseCal, temperatureLoad);
+            msIter->second->addCalDevice( getAntRow((*iter)->getAntennaId().getTagValue()), (*iter)->getFeedId(),
+                                          swIdx2Idx[(*iter)->getSpectralWindowId().getTagValue()],
+                                          time, interval, numCalload, calLoadNames, numReceptor,
+                                          calEff, coupledNoiseCal, temperatureLoad);
 	}      
       }
 
