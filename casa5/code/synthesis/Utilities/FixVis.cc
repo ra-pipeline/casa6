@@ -653,9 +653,8 @@ void FixVis::processSelected(uInt numInSel)
       ////Returning UVW back to MS handedness
       for(uInt i = 0; i < numRows; ++i){
  	for (Int idim=0;idim<2;idim++){
- 	  uvw(idim,i)=-vb.uvw()(i)(idim);
+ 	  uvw(idim,i)=-uvw(idim,i);
  	}
-        uvw(2,i)=vb.uvw()(i)(2);
       }
       
       // write changed UVWs
