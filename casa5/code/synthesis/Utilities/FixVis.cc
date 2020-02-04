@@ -612,10 +612,12 @@ void FixVis::processSelected(uInt numInSel)
       Vector<Double> dphase(numRows);
       dphase=0.0;
 
+      ///converting uvw to handedness that RotateUVW accepts
       for(uInt i = 0; i < numRows; ++i){
- 	for (Int idim=0;idim<3;idim++){
- 	  uvw(idim,i)=vb.uvw()(i)(idim);
+ 	for (Int idim=0;idim<2;idim++){
+ 	  uvw(idim,i)=-vb.uvw()(i)(idim);
  	}
+        uvw(2,i)=vb.uvw()(i)(2); ///towards source
       }
 
       // the following call requires the member variables
@@ -647,6 +649,15 @@ void FixVis::processSelected(uInt numInSel)
       // apply phase center shift to vis buffer
       vb.phaseCenterShift(dphase);
 
+
+      ////Returning UVW back to MS handedness
+      for(uInt i = 0; i < numRows; ++i){
+ 	for (Int idim=0;idim<2;idim++){
+ 	  uvw(idim,i)=-vb.uvw()(i)(idim);
+ 	}
+        uvw(2,i)=vb.uvw()(i)(2);
+      }
+      
       // write changed UVWs
       Vector <uInt> origRows = vb.rowIds();
       for(uInt row = 0; row < numRows; row++){
