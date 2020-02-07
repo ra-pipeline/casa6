@@ -1,19 +1,37 @@
 #!/usr/bin/perl
 
 use POSIX;
+use File::Fetch;
 use File::Basename;
 use Cwd qw(abs_path getcwd);
+use File::Path qw(make_path remove_tree);
+
+###
+### avoid: "Fetch failed! HTTP response: 500 Internal Server Error [500 Can’t verify SSL peers without knowing which Certificate Authorities to trust]"
+###
+$ENV{PERL_LWP_SSL_VERIFY_HOSTNAME} = 0;
+###
+### avoid: TLSv1.0 backends...
+###
+$File::Fetch::BLACKLIST = [qw|lwp httptiny httplite|];
 
 $name = basename($0);
 $exe = abs_path($0);
 $path = abs_path(dirname($exe));
 $java = '/usr/bin/java';
-$jarfile_name = "xml-casa-assembly-1.38.jar";
+$jarfile_name = "xml-casa-assembly-1.42.jar";
 
 ### install path
 $jarfile = "$path/java/$jarfile_name";
 ### development path
 if ( ! -e $jarfile ) { $jarfile = "$path/../target/scala-2.12/$jarfile_name" }
+if ( ! -e $jarfile ) {
+    make_path("$path/java");
+    $jarfile = "$path/java/$jarfile_name";
+    ### pull from download url
+    my $ff = File::Fetch->new(uri => "http://casa.nrao.edu/download/devel/xml-casa/java/$jarfile_name");
+    my $where = $ff->fetch( to => "$path/java" );
+}
 die "configuration error, cannot find jar file ($jarfile_name)" unless -e $jarfile;
 
 @flags = ( );
