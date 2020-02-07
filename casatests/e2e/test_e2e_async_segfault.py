@@ -24,7 +24,7 @@ if CASA6:
 else:
     pass
 
-class regression_alma_m100_test(unittest.TestCase):
+class regression_async_segfault_test(unittest.TestCase):
 
     def setUp(self):
         my_ms = "test.ms"
@@ -62,4 +62,10 @@ class regression_alma_m100_test(unittest.TestCase):
             casalog.post("Exception running regression: %s" % str(formatted_traceback),"WARN") 
         self.assertTrue(passed, msg=failmsg)
 
+def suite():
+    return [regression_async_segfault_test]
 
+from casatasks.private.casa_transition import is_CASA6
+if is_CASA6:
+    if __name__ == '__main__':
+        unittest.main()

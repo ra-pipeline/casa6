@@ -1203,4 +1203,11 @@ class regression_alma_m100_test(unittest.TestCase):
             casalog.post("Exception running regression: %s" % str(formatted_traceback),"WARN") 
             self.assertTrue(False, msg="Exception running regression: %s" % str(formatted_traceback))
 
+def suite():
+    return [regression_alma_m100_test]
+
+from casatasks.private.casa_transition import is_CASA6
+if is_CASA6:
+    if __name__ == '__main__':
+        unittest.main()
 

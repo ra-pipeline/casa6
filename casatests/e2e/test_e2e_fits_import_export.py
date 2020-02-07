@@ -604,4 +604,10 @@ class regression_fits_import_export(test_base):
             self.assertTrue(True)
 
 
+def suite():
+    return [regression_fits_import_export]
 
+from casatasks.private.casa_transition import is_CASA6
+if is_CASA6:
+    if __name__ == '__main__':
+        unittest.main()
