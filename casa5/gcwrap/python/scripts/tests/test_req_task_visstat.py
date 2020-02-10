@@ -690,7 +690,7 @@ class visstat_test(unittest.TestCase):
 
         self.assertTrue(retValue['success'],retValue['error_msgs'])
         
-    def test04(self):
+    def test_special_cases(self):
         '''Visstat 04: Test of special cases'''
         retValue = {'success': True, 'msgs': "", 'error_msgs': '' }
 
@@ -760,8 +760,10 @@ class visstat_test(unittest.TestCase):
                         if num_tt==3:
                             break
 
-        f=open('visstat2_test5.txt','r').read()
+        with open('visstat2_test5.txt','r') as fout:
+            f = fout.read()
         self.compare(np.array(result_list), np.array(f[:-1].split(' ')))
+        
 
 
 
@@ -800,8 +802,10 @@ class visstat_test(unittest.TestCase):
                                     for check in check_list:
                                         ax_amp.append(check+':'+str(v2['FIELD_ID='+ fd][check]))
 
-        f_scan=open('visstat2_test6_scan.txt','r').read()
-        f_amp=open('visstat2_test6_amp.txt','r').read()
+        with open('visstat2_test6_scan.txt','r') as fout:
+            f_scan = fout.read()
+        with open('visstat2_test6_amp.txt','r') as fout:
+            f_amp = fout.read()
 
         #check when ax=scan
         self.compare(np.array(ax_scan),np.array(f_scan[:-1].split(' ')))
@@ -905,7 +909,8 @@ class visstat_test(unittest.TestCase):
                     if num_tt==10:
                         break
 
-        f=open('visstat2_test8.txt','r').read()
+        with open('visstat2_test8.txt','r') as fout:
+            f = fout.read()
         self.compare(np.array(result_list), np.array(f[:-1].split(' ')))
 
 
@@ -944,7 +949,8 @@ class visstat_test(unittest.TestCase):
                         if num_tt==3:
                             break
 
-        f=open('visstat2_test7.txt','r').read()
+        with open('visstat2_test7.txt','r') as fout:
+            f = fout.read()
         self.compare(np.array(result_list), np.array(f[:-1].split(' ')))
 
 
@@ -982,11 +988,13 @@ class visstat_test(unittest.TestCase):
                             intent_on.append(check+':'+str(v2_intent_on['FIELD_ID='+ fd][check]))
                             intent_off.append(check+':'+str(v2_intent_off['FIELD_ID='+ fd][check]))
 
-        f_intent_on=open('visstat2_test10_check_on.txt','r').read()
+        with open('visstat2_test10_check_on.txt','r') as fout:
+            f_intent_on = fout.read()
         f_on_split=f_intent_on[:-1].split(' ')
         self.compare(np.array(f_on_split), np.array(intent_on))
 
-        f_intent_off=open('visstat2_test10_check_off.txt','r').read()
+        with open('visstat2_test10_check_off.txt','r') as fout:
+            f_intent_off = fout.read()
         f_off_split=f_intent_off[:-1].split(' ')
         self.compare(np.array(f_off_split), np.array(intent_off))
 
