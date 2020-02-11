@@ -407,89 +407,86 @@ namespace casa {
 	 */
 
 	Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap) {
-
-		string telescope_name;
-		char const *name = getenv("TNAME");
-		if (name != NULL){
-			telescope_name.assign(name);
-		}
-
-		ap->telescopeName = telescope_name;
-
-		float dx = ap->dx;
-		float dy = ap->dy;
+	  
+	  const string tname = "EVLA";
+	  string telescope_name = refim::SynthesisUtils::getenv("TNAME", tname);
 		
-		int xSize, ySize;
+	  ap->telescopeName = telescope_name;
 
-		string filename, PATH;
-
-		//string PATH=refim::SynthesisUtils::getenv("CASAPATH", NULL);
-		char const *tmp = getenv("CASAPATH");
-
-		if (tmp == NULL) {
-			throw AipsError("$CASAPATH not defined");
-		}
-		else {
-			PATH.assign(tmp);
-		}
-
-		filename.append(PATH);
-
-		// Trim the size of zTerm to be the smallest bounding box around the
-		// aperture
-		if ((ap->telescopeName == "EVLA") || (ap->telescopeName == "VLA")){
-			filename.append("/EVLA_avg_zcoeffs_LBand_lookup.csv");
-			xSize = floor(VLA_L0.antDia/dx);
-			ySize = floor(VLA_L0.antDia/dy);
-		}
-		else if (ap->telescopeName == "MeerKAT"){
-			filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
-			xSize = floor(MeerKAT_X0.antDia/dx);
-			ySize = floor(MeerKAT_X0.antDia/dy);
-		}
-		else {
-			string errmsg;
-			errmsg = "Unknown telescope name " + ap->telescopeName;
-			throw AipsError(errmsg);
-		}
-
-		Vector< Vector<float> > xCoords;
-		Vector< Vector<float> > yCoords;
-
-		xCoords.resize(xSize);
-		yCoords.resize(xSize);
-
-		for(int i=0;i<xSize;i++)
-		{
-			xCoords[i].resize(ySize);
-			yCoords[i].resize(ySize);
-		}
-
-		computePixelValuesZ(xSize, ySize, &xCoords, &yCoords);      
+	  float dx = ap->dx;
+	  float dy = ap->dy;
 		
-		// Complain if zernike coeff file doesn't exist
-		struct stat buffer;
-		if (stat(filename.c_str(), &buffer)){
-			//if (!boost::filesystem::exists(boost::filesystem::path(filename))) {
-			char *buff = new char(1000);
-			snprintf(buff, sizeof(buff), "File %s does not exist.\n", filename);
-			throw(AipsError(buff));
-			delete(buff);
-		}
+	  int xSize, ySize;
+
+	  string filename, PATH;
+
+	  //string PATH=refim::SynthesisUtils::getenv("CASAPATH", NULL);
+	  char const *tmp = getenv("CASAPATH");
+
+	  if (tmp == NULL) {
+	    throw AipsError("$CASAPATH not defined");
+	  }
+	  else {
+	    PATH.assign(tmp);
+	  }
+
+	  filename.append(PATH);
+
+	  // Trim the size of zTerm to be the smallest bounding box around the
+	  // aperture
+	  if ((ap->telescopeName == "EVLA") || (ap->telescopeName == "VLA")){
+	    filename.append("/EVLA_avg_zcoeffs_LBand_lookup.csv");
+	    xSize = floor(VLA_L0.antDia/dx);
+	    ySize = floor(VLA_L0.antDia/dy);
+	  }
+	  else if (ap->telescopeName == "MeerKAT"){
+	    filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
+	    xSize = floor(MeerKAT_X0.antDia/dx);
+	    ySize = floor(MeerKAT_X0.antDia/dy);
+	  }
+	  else {
+	    string errmsg;
+	    errmsg = "Unknown telescope name " + ap->telescopeName;
+	    throw AipsError(errmsg);
+	  }
+
+	  Vector< Vector<float> > xCoords;
+	  Vector< Vector<float> > yCoords;
+
+	  xCoords.resize(xSize);
+	  yCoords.resize(xSize);
+
+	  for(int i=0;i<xSize;i++)
+	    {
+	      xCoords[i].resize(ySize);
+	      yCoords[i].resize(ySize);
+	    }
+
+	  computePixelValuesZ(xSize, ySize, &xCoords, &yCoords);      
+		
+	  // Complain if zernike coeff file doesn't exist
+	  struct stat buffer;
+	  if (stat(filename.c_str(), &buffer)){
+	    //if (!boost::filesystem::exists(boost::filesystem::path(filename))) {
+	    char *buff = new char(1000);
+	    snprintf(buff, sizeof(buff), "File %s does not exist.\n", filename);
+	    throw(AipsError(buff));
+	    delete(buff);
+	  }
 
 
-		Vector<Vector<double>> ampR;
-		Vector<Vector<double>> ampI;
-		//Vector<int> m;
-		//Vector<int> n;
-		Vector<Vector<int>> index;
+	  Vector<Vector<double>> ampR;
+	  Vector<Vector<double>> ampI;
+	  //Vector<int> m;
+	  //Vector<int> n;
+	  Vector<Vector<int>> index;
 
-		readCoeffsFileLookup(ap, filename, &ampR, &ampI, &index);
-		fillAperture(&ampR, &ampI, &index, &xCoords, &yCoords, xSize, ySize, ap);
+	  readCoeffsFileLookup(ap, filename, &ampR, &ampI, &index);
+	  fillAperture(&ampR, &ampI, &index, &xCoords, &yCoords, xSize, ySize, ap);
 
-		//calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
+	  //calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
 
-		return 0;
+	  return 0;
 	}
 
 

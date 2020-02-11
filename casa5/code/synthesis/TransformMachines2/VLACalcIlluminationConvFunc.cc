@@ -268,26 +268,23 @@ namespace casa{
 
     ap.aperture->resize(apertureShape);
     ap.aperture->set(0.0);
+    const string wc = "ZC";
+    string whichcalc = SynthesisUtils::getenv("CALCAP",wc);
 
-	 char const *wc = getenv("CALCAP");
-	 string whichcalc;
+    // if (whichcalc == NULL) {
 
-	 if (wc != NULL) {
-		 whichcalc.assign(wc);
-	 }
-	 else {
-			throw AipsError("$CALCAP not defined. Must be BC (beamcalc) or ZC (zernikecalc).");
-	 }
+    //   throw AipsError("$CALCAP not defined. Must be BC (beamcalc) or ZC (zernikecalc).");
+    // }
 
 
-	 if (whichcalc == "BC"){
-		  cout << "Using BeamCalc" << endl;
-		  BeamCalc::Instance()->calculateAperture(&ap);
-	 }
-	 else if (whichcalc == "ZC"){
-		  cout << "Using ZernikeCalc" << endl;
-		  ZernikeCalc::Instance()->buildApertureZ(&ap);
-	 }
+    if (whichcalc == "BC"){
+      cout << "Using BeamCalc" << endl;
+      BeamCalc::Instance()->calculateAperture(&ap);
+    }
+    else if (whichcalc == "ZC"){
+      cout << "Using ZernikeCalc" << endl;
+      ZernikeCalc::Instance()->buildApertureZ(&ap);
+    }
 
   }
   //
