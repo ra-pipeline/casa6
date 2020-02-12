@@ -1455,7 +1455,12 @@ void VisBuffer::phaseCenterShift(const Vector<Double>& phase)
 
   for (Int irow = 0; irow < nRow(); ++irow){
 
-    udx = phase(irow) * -2.0 * C::pi/C::c; // in radian/Hz
+    //udx = phase(irow) * -2.0 * C::pi/C::c; // in radian/Hz
+
+    // reverse sign convention to test whether dphase recalculated in
+    // FixVis by FTMachine::rotateUVW - using (-u,-v,w) convention -
+    // will fix that code
+    udx = phase(irow) * 2.0 * C::pi/C::c; // in radian/Hz
 
     for (Int ichn = 0; ichn < nChannel(); ++ichn) {
       // Calculate the Complex factor for this row and channel
