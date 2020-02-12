@@ -111,12 +111,13 @@ HetArrayConvFunc::~HetArrayConvFunc() {
     //
 }
 
+
 void HetArrayConvFunc::init(const PBMathInterface::PBClass typeTouse) {
     doneMainConv_p=false;
     filledFluxScale_p=false;
     pbClass_p=typeTouse;
     ///Generate the sincCache now as inside the multithread  part it may have race issues
-    initSincCache();
+    //initSincCache();
 }
 
 
@@ -1109,7 +1110,7 @@ Bool HetArrayConvFunc::fromRecord(String& err, const RecordInterface& rec, Bool 
         pbClass_p=static_cast<PBMathInterface::PBClass>(rec.asInt("pbclass"));
         calcFluxScale_p=calcfluxscale;
         ///Generate the sincCache now as inside the multithread  part it may have race issues
-	initSincCache();
+	//initSincCache();
     }
     catch(AipsError& x) {
         err=x.getMesg();
@@ -1641,14 +1642,15 @@ Matrix <Complex> HetArrayConvFunc::resample2(const Matrix<Complex>& inarray, con
     }
     return outMat;
 }
-  /*Float HetArrayConvFunc::sinc(const Float x)  {
+
+Float HetArrayConvFunc::sinc(const Float x)  {
     if (x == 0) {
         return 1;
     }
     return sin(C::pi * x) / (C::pi * x);
 }
-  */
-
+  
+/*
 Float HetArrayConvFunc::sinc(const Float x)  {
   Int index=x*1000+4000;
  
@@ -1658,7 +1660,7 @@ Float HetArrayConvFunc::sinc(const Float x)  {
   
 
   
-}
+}*/
   void HetArrayConvFunc::initSincCache(){
     for (Float u=-4000; u<4000; ++u){ 
       Float ux=u/1000.0;
