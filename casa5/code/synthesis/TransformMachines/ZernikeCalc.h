@@ -96,7 +96,7 @@ namespace casa{
 										  Vector<Vector<float>> *xCoords, Vector<Vector<float>> *yCoords, int xSize, int ySize,
 										  Vector<Vector<Double>> *surface);
 
-		Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords);
+		Int computePixelValuesZ(int nx, int ny, Vector< Vector<float> > *xCoords, Vector< Vector<float> > *yCoords, float posang);
 		Int readCoeffsFile(ApertureCalcParams *ap, string filename, Vector<double> *ampR, Vector<double> *ampI, Vector<int> *m,
 								 Vector<int> *n, int inStokes);
 
