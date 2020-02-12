@@ -68,18 +68,19 @@ try:
     from almatasks import wvrgcal
     # imview, plotcal
     CASA6 = True
-    # Parallelization control
-        #TODO
+    from casampi.MPIEnvironment import MPIEnvironment
+    from casampi.MPICommandClient import MPICommandClient
 except ImportError:
     from __main__ import *
     from tasks import *
     from taskinit import *
     from mpi4casa.MPICommandClient import MPICommandClient, MPIEnvironment
-    # Parallelization control
-    if MPIEnvironment.is_mpi_enabled:
-        casalog.post('MPI environment detected')
-        mms = True
-        parallelImaging = True
+
+# Parallelization control
+if MPIEnvironment.is_mpi_enabled:
+    casalog.post('MPI environment detected')
+    mms = True
+    parallelImaging = True
 
 import os
 import shutil
