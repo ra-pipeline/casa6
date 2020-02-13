@@ -1157,7 +1157,8 @@ namespace casa{
   {
     try
       {
-	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName);
+	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName,TableLock(TableLock::AutoNoReadLocking));
+	thisCF.unlock();
 	return thisCF.get();
       }
     catch (AipsError &x)
@@ -1173,7 +1174,8 @@ namespace casa{
   {
     try
       {
-	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName);
+	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName,TableLock(TableLock::AutoNoReadLocking));
+	thisCF.unlock();
 	return thisCF.shape();
       }
     catch (AipsError &x)
@@ -1198,7 +1200,8 @@ namespace casa{
   {
     try
       {
-	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName);
+	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName,TableLock(TableLock::AutoNoReadLocking));
+	thisCF.unlock();
 	if (loadPixels) pixelBuffer.assign(thisCF.get());
 	casacore::TableRecord miscinfo;
 	if (loadMiscInfo)
