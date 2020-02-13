@@ -833,6 +833,11 @@ static bool fieldRowPtrComp(const FieldRow * row1ptr, const FieldRow * row2ptr) 
     return (row1ptr->getFieldId().getTagValue() < row2ptr->getFieldId().getTagValue());
 }
 
+// used to sort vector of DataDescriptionRow * : returns true if the dataDescriptionId tag value in row1ptr is < that tag value in row2ptr
+static bool ddRowPtrComp(const DataDescriptionRow * row1ptr, const DataDescriptionRow * row2ptr) {
+    return (row1ptr->getDataDescriptionId().getTagValue() < row2ptr->getDataDescriptionId().getTagValue());
+}
+
 static void deleteEphemeris(map<AtmPhaseCorrectionMod::AtmPhaseCorrection, casacore::Table*>& apc2EphemTable_m) {
     for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, casacore::Table*>::iterator iter = apc2EphemTable_m.begin(); iter!=apc2EphemTable_m.end(); ++iter)
         if (apc2EphemTable_m[iter->first] != NULL) delete apc2EphemTable_m[iter->first];
@@ -901,8 +906,6 @@ const vector<string>& MSMainRowsInSubscanChecker::report() const { return report
 
 
 namespace casac {
-
-    static vector<int>	dataDescriptionIdx2Idx;
 
     sdm::sdm( const std::string &path ) {
         sdm_path = path;
@@ -1792,26 +1795,30 @@ namespace casac {
         static int ddIdx;      // not sure if this really needs to be static or not, but
                                // it was made static to be consistent with asdm2MS.cc usage
         std::map<unsigned int, double> effectiveBwPerDD_m;
+
+        // make sure the map starts from a pristine state
+        ddIdTagDDRow_map.clear();
+
         try {
-            DataDescriptionTable& ddT = ds->getDataDescription();
-            DataDescriptionRow* r = 0;
-            int nDataDescription = ddT.size();
+            vector<DataDescriptionRow *> dataDescRs = ds->getDataDescription().get();
+
+            // make sure it's sorted by dataDescriptionId tag value
+            sort(dataDescRs.begin(), dataDescRs.end(), ddRowPtrComp);
+
+            int nDataDescription = dataDescRs.size();
             infostream.str("");
             infostream << "The dataset has " << nDataDescription << " data description(s)...";
             info(infostream.str());
 
             for (int i = 0; i < nDataDescription; i++) {
-                if ((r=ddT.getRowByKey(Tag(i, TagType::DataDescription))) == 0) {
-                    errstream.str("");
-                    (errstream << "Problem while reading the DataDescription table, the row with key = Tag(" << i << ") does not exist.Aborting." << endl);
-                    error(errstream.str());
-                }
+                DataDescriptionRow *r = dataDescRs.at(i);
+
                 for ( map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
                       iter != msFillers.end(); ++iter ) {
                     ddIdx = iter->second->addUniqueDataDescription( swIdx2Idx[r->getSpectralWindowId().getTagValue()],
                                                                     polarizationIdx2Idx.at(r->getPolOrHoloId()) );
                 }
-                dataDescriptionIdx2Idx.push_back(ddIdx); 
+                ddIdTagDDRow_map[r->getDataDescriptionId().getTagValue()] = ddIdx;
 
                 effectiveBwPerDD_m[ddIdx] = effectiveBwPerSpwId_m[r->getSpectralWindowId().getTagValue()];
             }
@@ -5457,7 +5464,7 @@ namespace casac {
                         //
                         // Compute weight and sigma which depend on the data description id and on the interval
                         //
-                        double	weight = 1.0 * effectiveBwPerDD_m[dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()]] * interval;
+                        double	weight = 1.0 * effectiveBwPerDD_m[ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue())] * interval;
                         weight	       = (weight == 0.0) ? 1.0 : weight;
                         double	sigma  = 1./sqrt(weight);
 
@@ -5466,7 +5473,7 @@ namespace casac {
                             for (unsigned int iA = 0; iA < antennaIds.size(); iA++) {
                                 antenna1_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
                                 antenna2_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
-                                dataDescId_vv[iDD].push_back(dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()]);
+                                dataDescId_vv[iDD].push_back(ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue()));
                                 exposure_vv[iDD].push_back(interval);
                                 interval_vv[iDD].push_back(interval);
                                 time_vv[iDD].push_back(ArrayTime(startTime + itime * deltaTime).getMJD() * 86400.0);
@@ -5642,7 +5649,7 @@ namespace casac {
                         if (hasCrossData) {
                             for (unsigned int iDD = 0; iDD < dataDescriptionIds.size(); iDD++) {
                                 unsigned int uvwIndex = uvwIndexBase + iDD;
-                                unsigned int ddIndex = dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()];
+                                unsigned int ddIndex = ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue());
 
                                 //
                                 // Prepare a pair<int, int> to transport the shape of some cells
@@ -5652,7 +5659,7 @@ namespace casac {
                                 //
                                 // Compute weight and sigma which depend on interval and iDD.
                                 //
-                                double weight = 2.0*interval*effectiveBwPerDD_m[dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()]];
+                                double weight = 2.0*interval*effectiveBwPerDD_m[ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue())];
                                 weight = (weight == 0.0) ? 1.0 : weight;
                                 double sigma = 1.0 / sqrt (weight);
 
@@ -5735,7 +5742,7 @@ namespace casac {
 
                         if (hasAutoData) {
                             for (unsigned int iDD = 0; iDD < dataDescriptionIds.size(); iDD++) {
-                                unsigned int ddIndex = dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()];
+                                unsigned int ddIndex = ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue());
                                 //
                                 // Prepare a pair<int, int> to transport the shape of some cells
                                 //
@@ -6064,7 +6071,7 @@ namespace casac {
 
         vector<int> filteredDD;
         for (unsigned int idd = 0; idd < vmsData_p->v_dataDescId.size(); idd++){
-            filteredDD.push_back(dataDescriptionIdx2Idx.at(vmsData_p->v_dataDescId.at(idd)));
+            filteredDD.push_back(ddIdTagDDRow_map.at(vmsData_p->v_dataDescId.at(idd)));
         }
 
         vector<float *> uncorrectedData_v;

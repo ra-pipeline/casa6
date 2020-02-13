@@ -40,7 +40,6 @@ EnumSet<AtmPhaseCorrectionMod::AtmPhaseCorrection> apcLiterals(const asdm::ASDM&
 // 
 bool                             withCompression = false;
 
-std::vector<int> dataDescriptionIdx2Idx;
 std::map<asdm::MainRow*, int> stateIdx2Idx;
 std::map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*> msFillers; // There will be one filler per value of the axis APC.
 ASDM2MSFiller* msFiller;
@@ -54,6 +53,7 @@ std::map<int, int> swIdx2Idx ;                       // A map which associates o
 std::map<unsigned int, int> antIdTagAntRow_map ;     // A map which associates asdm antennaId tag value with MS ANTENNA row number
 std::map<unsigned int, int> fieldIdTagFieldRow_map ; // A map which associates asdm fieldId tag value with MS FIELD row number
 std::map<unsigned int, int> procIdTagProcRow_map ;   // A map which associates asdm processorId tag value with MS PROCESSOR row number
+std::map<unsigned int, int> ddIdTagDDRow_map ;       // A map which associates asdm dataDescriptionId tag value with MS DATA_DESCRIPTION row number
 
 void fillSpectralWindow( asdm::ASDM* ds_p, std::map<unsigned int, double>& effectiveBwPerSpwId_m, const std::string &telescopeName );
 void fillEphemeris( asdm::ASDM* ds_p, uint64_t timeStepInNanoSecond, bool interpolate_ephemeris, std::string telescopeName );

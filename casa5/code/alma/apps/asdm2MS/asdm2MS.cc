@@ -826,6 +826,7 @@ map<int, int> swIdx2Idx ;                       // A map which associates old an
 std::map<unsigned int, int> antIdTagAntRow_map ;     // A map which associates asdm antennaId tag value with MS ANTENNA row number
 std::map<unsigned int, int> fieldIdTagFieldRow_map ; // A map which associates asdm fieldId tag value with MS FIELD row number
 std::map<unsigned int, int> procIdTagProcRow_map ;   // A map which associates asdm processorId tag value with MS PROCESSOR row number
+std::map<unsigned int, int> ddIdTagDDRow_map ;       // A map which associates asdm dataDescriptionId tag value with MS DATA_DESCRIPTION row number
 
 // used to sort vector of PolarizationRow * : returns true if the polarizationId tag value in row1ptr is < that tag value in row2ptr
 bool polRowPtrComp(const PolarizationRow * row1ptr, const PolarizationRow *row2ptr) {
@@ -845,6 +846,11 @@ bool procRowPtrComp(const ProcessorRow * row1ptr, const ProcessorRow * row2ptr) 
 // used to sort vector of FieldRow * : returns true if the fieldId tag value in row1ptr is < that tag value in row2ptr
 bool fieldRowPtrComp(const FieldRow * row1ptr, const FieldRow * row2ptr) {
     return (row1ptr->getFieldId().getTagValue() < row2ptr->getFieldId().getTagValue());
+}
+
+// used to sort vector of DataDescriptionRow * : returns true if the dataDescriptionId tag value in row1ptr is < that tag value in row2ptr
+bool ddRowPtrComp(const DataDescriptionRow * row1ptr, const DataDescriptionRow * row2ptr) {
+    return (row1ptr->getDataDescriptionId().getTagValue() < row2ptr->getDataDescriptionId().getTagValue());
 }
 
 // antennaId tag value -> MS ANTENNA row
@@ -1006,7 +1012,6 @@ vector<map<AtmPhaseCorrectionMod::AtmPhaseCorrection,ASDM2MSFiller*> >  msFiller
 
 map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*> msFillers; // There will be one filler per value of the axis APC.
 
-vector<int>	dataDescriptionIdx2Idx;
 int		ddIdx;
 map<MainRow*, int>     stateIdx2Idx;
 
@@ -2790,7 +2795,7 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 	  //
 	  // Compute weight and sigma which depend on the data description id and on the interval
 	  //
-	  double	weight = 1.0 * effectiveBwPerDD_m[dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()]] * interval;
+	  double	weight = 1.0 * effectiveBwPerDD_m[ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue())] * interval;
 	  weight	       = (weight == 0.0) ? 1.0 : weight;
 	  double	sigma  = 1./sqrt(weight);
 
@@ -2799,7 +2804,7 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 	    for (unsigned int iA = 0; iA < antennaIds.size(); iA++) {
               antenna1_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
 	      antenna2_vv[iDD].push_back(getAntRow(antennaIds[iA].getTagValue()));
-	      dataDescId_vv[iDD].push_back(dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()]);
+	      dataDescId_vv[iDD].push_back(ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue()));
 	      exposure_vv[iDD].push_back(interval);
 	      interval_vv[iDD].push_back(interval);
 	      time_vv[iDD].push_back(ArrayTime(startTime + itime * deltaTime).getMJD() * 86400.0);
@@ -2975,7 +2980,7 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 	  if (hasCrossData) {
 	    for (unsigned int iDD = 0; iDD < dataDescriptionIds.size(); iDD++) {
 	      unsigned int uvwIndex = uvwIndexBase + iDD;
-	      unsigned int ddIndex = dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()];
+	      unsigned int ddIndex = ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue());
 
 	      //
 	      // Prepare a pair<int, int> to transport the shape of some cells
@@ -2985,7 +2990,7 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 	      //
 	      // Compute weight and sigma which depend on interval and iDD.
 	      //
-	      double weight = 2.0*interval*effectiveBwPerDD_m[dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()]];
+	      double weight = 2.0*interval*effectiveBwPerDD_m[ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue())];
 	      weight = (weight == 0.0) ? 1.0 : weight;
 	      double sigma = 1.0 / sqrt (weight);
 
@@ -3068,7 +3073,7 @@ void fillMainLazily( const string& dsName, ASDM* ds_p,
 	  
 	  if (hasAutoData) {
 	    for (unsigned int iDD = 0; iDD < dataDescriptionIds.size(); iDD++) {
-	      unsigned int ddIndex = dataDescriptionIdx2Idx[dataDescriptionIds[iDD].getTagValue()];
+              unsigned int ddIndex = ddIdTagDDRow_map.at(dataDescriptionIds[iDD].getTagValue());
 	      //
 	      // Prepare a pair<int, int> to transport the shape of some cells
 	      //
@@ -3346,7 +3351,7 @@ void fillMain( MainRow* r_p, SDMBinData& sdmBinData, const VMSData* vmsData_p, U
 
   vector<int> filteredDD;
   for (unsigned int idd = 0; idd < vmsData_p->v_dataDescId.size(); idd++){
-    filteredDD.push_back(dataDescriptionIdx2Idx.at(vmsData_p->v_dataDescId.at(idd)));
+    filteredDD.push_back(ddIdTagDDRow_map.at(vmsData_p->v_dataDescId.at(idd)));
   }
 
   vector<float *> uncorrectedData_v;
@@ -5321,26 +5326,30 @@ int main(int argc, char *argv[]) {
   //
 
   std::map<unsigned int, double> effectiveBwPerDD_m;
+
+  // make sure the mape starts from a pristine state
+  ddIdTagDDRow_map.clear();
+
   try {
-    DataDescriptionTable& ddT = ds->getDataDescription();
-    DataDescriptionRow* r = 0;
-    int nDataDescription = ddT.size();
+    vector<DataDescriptionRow *> dataDescRs = ds->getDataDescription().get();
+
+    // make sure it's sorted by dataDescriptionId tag value
+    sort(dataDescRs.begin(), dataDescRs.end(), ddRowPtrComp);
+
+    int nDataDescription = dataDescRs.size();
     infostream.str("");
     infostream << "The dataset has " << nDataDescription << " data description(s)...";
     info(infostream.str());
 
     for (int i = 0; i < nDataDescription; i++) {
-      if ((r=ddT.getRowByKey(Tag(i, TagType::DataDescription))) == 0) {
-	errstream.str("");
-	(errstream << "Problem while reading the DataDescription table, the row with key = Tag(" << i << ") does not exist.Aborting." << endl);
-	error(errstream.str());
-      }
+      DataDescriptionRow *r = dataDescRs.at(i);
+
       for (map<AtmPhaseCorrectionMod::AtmPhaseCorrection, ASDM2MSFiller*>::iterator iter = msFillers.begin();
 	   iter != msFillers.end(); ++iter) {
 	ddIdx = iter->second->addUniqueDataDescription(swIdx2Idx[r->getSpectralWindowId().getTagValue()],
 						       polarizationIdx2Idx.at(r->getPolOrHoloId()) );
       }
-      dataDescriptionIdx2Idx.push_back(ddIdx); 
+      ddIdTagDDRow_map[r->getDataDescriptionId().getTagValue()] = ddIdx; 
 
       effectiveBwPerDD_m[ddIdx] = effectiveBwPerSpwId_m[r->getSpectralWindowId().getTagValue()];
     }
