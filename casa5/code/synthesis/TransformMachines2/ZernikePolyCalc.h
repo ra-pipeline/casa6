@@ -29,7 +29,7 @@
 #ifndef SYNTHESIS_ZERNIKEPOLYCALC_H
 #define SYNTHESIS_ZERNIKEPOLYCALC_H
 
-#include <synthesis/TransformMachines/BeamCalc.h>
+// #include <synthesis/TransformMachines/BeamCalc.h>
 #include <casa/OS/Timer.h>
 #include <boost/math/special_functions/factorials.hpp>
 #include <measures/Measures/Stokes.h>
@@ -41,7 +41,8 @@ namespace casa{
   class ZernikePolyCalc
   {
   public:
-    ZernikePolyCalc();
+    ZernikePolyCalc():Z_p(),C_p()
+    {};
 
     ~ZernikePolyCalc(){};
 
@@ -52,11 +53,9 @@ namespace casa{
 						    casacore::Vector<casacore::Vector<float>>& yCoords, int xSize, int ySize,
 						    casacore::Vector<casacore::Vector<double>>& surface);
 
-    /* int computePixelValues(int nx, int ny, Vector< Vector<float> > xCoords,  */
-    /* 			      Vector< Vector<float> > yCoords); */
-
-    inline int ncoeffs() {return Z_p.size();};
-    inline Vector<double> getcoeffs() {return C_p;};
+    inline int ncoeffs() {return C_p.size();};
+    inline vector<float> getCoeffs() {return C_p;};
+    inline vector<float> getZPolyvals() {return C_p;};
 
 
     vector<float> Z_p, C_p; // The _p is meant to represent the private variables in this class.

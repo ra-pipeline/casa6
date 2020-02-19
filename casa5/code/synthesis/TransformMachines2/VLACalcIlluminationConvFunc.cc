@@ -54,7 +54,7 @@ namespace casa{
   //------------------------------------------------------------------------
   //
   VLACalcIlluminationConvFunc::VLACalcIlluminationConvFunc():
-    IlluminationConvFunc(),convFunc_p(),resolution(),pbRead_p(false),freq_p(0),lastPA(0),ap()
+    IlluminationConvFunc(),convFunc_p(),resolution(),pbRead_p(false),freq_p(0),lastPA(0),ap(), ZC_p()
   {
 
     LogIO logIO(LogOrigin("VLACalcIlluminationConvFunc","ctor"));
@@ -74,6 +74,7 @@ namespace casa{
     ap.aperture = new TempImage<Complex>();
     if (maximumCacheSize() > 0) ap.aperture->setMaximumCacheSize(maximumCacheSize());
     ap.aperture->resize(shape);
+    ZC_p = new ZernikeCalc2 ;
 
   }
 
@@ -270,7 +271,7 @@ namespace casa{
     ap.aperture->set(0.0);
     const string wc = "ZC";
     string whichcalc = SynthesisUtils::getenv("CALCAP",wc);
-
+    
     // if (whichcalc == NULL) {
 
     //   throw AipsError("$CALCAP not defined. Must be BC (beamcalc) or ZC (zernikecalc).");
@@ -285,7 +286,10 @@ namespace casa{
       cout << "Using ZernikeCalc" << endl;
       ZernikeCalc::Instance()->buildApertureZ(&ap);
     }
-
+    else if (whichcalc == "ZC2"){
+      cout<<"Using ZernikeCalc2" << endl;
+      ZC_p->buildAperture(ap);
+    }
   }
   //
   //--------------------------------------------------------------------------

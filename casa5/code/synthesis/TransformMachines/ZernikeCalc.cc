@@ -7,7 +7,7 @@
 //# the Free Software Foundation; either version 2 of the License, or (at your
 //# option) any later version.
 //#
-//# This library is distributed in the hope that it will be useful, but WITHOUT
+//# This library is distributed in the hope that it  useful, but WITHOUT
 //# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 //# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
 //# License for more details.
@@ -62,7 +62,15 @@ namespace casa {
     // Rewind file
     ifs.clear();
     ifs.seekg(0);
+    string telescope_name = "EVLA";
+    string name = refim::SynthesisUtils::getenv("TNAME",telescope_name);
+    if (name != ""){
+      telescope_name = name;
+    }
 
+    ap->telescopeName = telescope_name;
+
+    
     if ((ap->telescopeName == "EVLA") || (ap->telescopeName == "VLA"))
       fac = 5;
     else if (ap->telescopeName == "MeerKAT")
@@ -426,10 +434,11 @@ namespace casa {
 
   Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap) {
 
-    string telescope_name;
-    char const *name = getenv("TNAME");
-    if (name != NULL){
-      telescope_name.assign(name);
+
+    string telescope_name = "EVLA";
+    string name = refim::SynthesisUtils::getenv("TNAME",telescope_name);
+    if (name != ""){
+      telescope_name = name;
     }
 
     ap->telescopeName = telescope_name;

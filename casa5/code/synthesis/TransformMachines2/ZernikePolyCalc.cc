@@ -38,17 +38,6 @@ using namespace std;
 using namespace casacore;
 namespace casa {
 
-  ZernikePolyCalc::ZernikePolyCalc():Z_p(), C_p(){};
-
-  // ZernikePolyCalc& ZernikePolyCalc::operator = (const ZernikePolyCalc& other)
-  // {
-  //   if (this!=other)
-  //     {
-  // 	Z_p = other.Z_p;
-  // 	C_p = other.C_p;
-  //     }
-  //   return *this;
-  // }
 
   double ZernikePolyCalc::powl(double base, int exp)
   {
@@ -74,7 +63,7 @@ namespace casa {
 	
     // Copy input ampR and ampI into cR and cI. In case all 64 terms are not required.
     copy(amp.begin(), amp.end(), C_p.begin());
-
+    
     // summon cthulhu
     for(int ii = 0; ii < xSize; ii++) {
       for(int jj = 0; jj < ySize; jj++) {
