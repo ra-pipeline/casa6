@@ -65,6 +65,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	       const casacore::CountedPtr<PSTerm> psTerm,
 	       const casacore::CountedPtr<WTerm> wTerm,
 	       const casacore::Bool wbAWP=false,
+	       const casacore::Bool fmAWP=false,
 	       const casacore::Bool conjPB=casacore::True);
 
     ~AWConvFunc() {};
@@ -176,7 +177,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Vector<casacore::Double> thePix_p;
     casacore::Vector<casacore::Vector<casacore::Double> >pixFieldGrad_p;
     casacore::Double imRefFreq_p;
-    casacore::Bool wbAWP_p, conjPB_p;
+    casacore::Bool wbAWP_p, fmAWP_p, conjPB_p ;
     casacore::CountedPtr<CFBuffer> baseCFB_p;
   };
   //

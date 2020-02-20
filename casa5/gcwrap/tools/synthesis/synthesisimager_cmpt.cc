@@ -305,6 +305,7 @@ synthesisimager::setimage(const std::string& imagename,
 			     const bool psterm,//   = true,
 			     const bool mterm,//    = false,
 			     const bool wbawp,//      = true,
+			     const bool fmawp,//      = false,
 			     const std::string& cfcache,//  = "",
 			     const bool usepointing,// = false,
 			     const bool dopbcorr,//   = true,
@@ -408,7 +409,7 @@ synthesisimager::setimage(const std::string& imagename,
 			      ntaylorterms, refFreq, 
 			      imageprojection, cdistance, freqframetype, tracksource, trackDir, overwrite,
 			      padding, useautocorr, usedoubleprec, wprojplanes, convfunc, startmodel, aterm,
-			      psterm, mterm,wbawp, cfcache,usepointing,dopbcorr,conjbeams,computepastep,rotatepastep);
+				    psterm, mterm,wbawp, fmawp, cfcache,usepointing,dopbcorr,conjbeams,computepastep,rotatepastep);
     } 
   catch  (AipsError x) 
     {

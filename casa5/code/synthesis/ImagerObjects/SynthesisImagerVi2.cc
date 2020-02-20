@@ -620,7 +620,7 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 			gridpars.padding,gridpars.useAutoCorr,gridpars.useDoublePrec,
 			gridpars.convFunc,
 			gridpars.aTermOn,gridpars.psTermOn, gridpars.mTermOn,
-			gridpars.wbAWP,gridpars.cfCache,gridpars.usePointing,
+			gridpars.wbAWP,gridpars.fmAWP, gridpars.cfCache,gridpars.usePointing,
 			gridpars.doPBCorr,gridpars.conjBeams,
 			gridpars.computePAStep,gridpars.rotatePAStep,
 			gridpars.interpolation, impars.freqFrameValid, 1000000000,  16, impars.stokes,
@@ -1540,7 +1540,8 @@ void SynthesisImagerVi2::unlockMSs()
 					   const Bool aTermOn,          //= true,
 					   const Bool psTermOn,         //= true,
 					   const Bool mTermOn,          //= false,
-					const Bool wbAWP,            //= true,
+					   const Bool wbAWP,            //= true,
+					   const Bool fmAWP,            //= false,
 					   const String cfCache,        //= "",
 					   const Bool usePointing,       //= false,
 					   const Bool doPBCorr,         //= true,
@@ -1604,7 +1605,7 @@ void SynthesisImagerVi2::unlockMSs()
     else if ((ftname == "awprojectft") || (ftname== "mawprojectft") || (ftname == "protoft")) {
       createAWPFTMachine(theFT, theIFT, ftname, facets, wprojplane, 
 			 padding, useAutocorr, useDoublePrec, gridFunction,
-			 aTermOn, psTermOn, mTermOn, wbAWP, cfCache, 
+			 aTermOn, psTermOn, mTermOn, wbAWP, fmAWP, cfCache, 
 			 usePointing, doPBCorr, conjBeams, computePAStep,
 			 rotatePAStep, cache,tile,imageNamePrefix);
     }
@@ -1706,6 +1707,7 @@ void SynthesisImagerVi2::unlockMSs()
 					   const Bool psTermOn,         //= true,
 					   const Bool mTermOn,          //= false,
 					   const Bool wbAWP,            //= true,
+					   const Bool fmAWP,            //= false,
 					   const String cfCache,        //= "",
 					   const Bool usePointing,       //= false,
 					   const Bool doPBCorr,         //= true,
@@ -1762,7 +1764,7 @@ void SynthesisImagerVi2::unlockMSs()
     CountedPtr<refim::ConvolutionFunction> awConvFunc = refim::AWProjectFT::makeCFObject(telescopeName, 
 									   aTermOn,
 									   psTermOn, (wprojPlane > 1),
-									   mTermOn, wbAWP, conjBeams);
+											 mTermOn, wbAWP, fmAWP, conjBeams);
 
     CountedPtr<refim::PointingOffsets> po = new refim::PointingOffsets(awConvFunc->getOversampling());
     awConvFunc->setPointingOffsets(po);

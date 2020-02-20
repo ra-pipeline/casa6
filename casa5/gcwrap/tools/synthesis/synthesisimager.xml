@@ -376,6 +376,11 @@ Define the image coordinate systems and shapes.
      <value>true</value>
      </param>
 
+     <param type="bool" name="fmawp">
+     <description>Set usage of the Full Mueller A-Projection algorithm</description>
+     <value>true</value>
+     </param>
+
      <param type="string" name="cfcache">
      <description>Name of convolution function disk cache</description>
      <value></value>

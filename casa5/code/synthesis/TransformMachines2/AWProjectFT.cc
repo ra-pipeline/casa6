@@ -137,6 +137,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 							    const Bool wTermOn,
 							    const Bool,// mTermOn,
 							    const Bool wbAWP,
+							    const Bool fmAWP,
 							    const Bool conjBeams)
   {
     (void)wTermOn;//Unused
@@ -157,7 +158,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP);
     //if ((ftmName=="mawprojectft") || (mTermOn))
 
-    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP, conjBeams);
+    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP,fmAWP, conjBeams);
     return awConvFunc;
   }
   //

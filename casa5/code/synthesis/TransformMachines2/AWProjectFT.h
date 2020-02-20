@@ -160,7 +160,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 								  const casacore::Bool psTermOn,
 								  const casacore::Bool wTermOn,
 								  const casacore::Bool mTermOn,
-								  const casacore::Bool wBAWP,
+								  const casacore::Bool wbAWP,
+								  const casacore::Bool fmAWP,
 								  const casacore::Bool conjBeams);
     AWProjectFT();
     
