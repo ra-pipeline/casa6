@@ -114,6 +114,7 @@ $hdr_dir = "binding/include";
                'simulator' => 'casa-source/gcwrap/tools/synthesis/simulator.xml',
                'miriadfiller' => 'casa-source/gcwrap/tools/miriad/miriadfiller.xml',
                'synthesismaskhandler' => 'casa-source/gcwrap/tools/synthesis/synthesismaskhandler.xml',
+               'telemetryhelper' => 'casa-source/gcwrap/tools/casa/telemetryhelper.xml',
              );
 %src_files = ( 'utils' => [ 'casa-source/gcwrap/tools/utils/utils_cmpt.cc',
                             'casa-source/gcwrap/tools/utils/utils_private.h',
@@ -261,6 +262,7 @@ $hdr_dir = "binding/include";
                'synthesismaskhandler' => [ 'casa-source/gcwrap/tools/synthesis/synthesismaskhandler_cmpt.cc',
                                            'casa-source/gcwrap/tools/synthesis/synthesismaskhandler_forward.h',
                                            'casa-source/gcwrap/tools/synthesis/synthesismaskhandler_private.h', ],
+               'telemetryhelper' => [ 'casa-source/gcwrap/tools/casa/telemetryhelper_cmpt.cc', ],
              );
 
 print "configuring CASAtools... this may take a little while...\n";
