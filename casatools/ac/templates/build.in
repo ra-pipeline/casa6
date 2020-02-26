@@ -37,4 +37,4 @@ build.flags.compile.openmp=@OPENMP_CXXFLAGS@
 build.flags.link.openmp=@OPENMP_CXXFLAGS@
 build.compiler.xml_casa=@PWD@/scripts/xml-casa
 build.compiler.swig=@SWIG@
-build.flags.link.breakpad=/Users/vsuorant/casa6/casa5/code/build/breakpad/breakpad-distro/src/client/mac/build/Release/breakpadUtilities.dylib
+build.flags.link.breakpad=./build/breakpad/breakpad-distro/src/client/mac/build/Release/breakpadUtilities.dylib
