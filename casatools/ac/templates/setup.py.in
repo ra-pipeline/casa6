@@ -88,6 +88,7 @@ from os import listdir
 from os.path import isfile, join, islink
 from itertools import chain
 import argparse
+import shutil
 
 parser=argparse.ArgumentParser()
 
@@ -2355,8 +2356,8 @@ def install_breakpad():
 
     def configure_breakpad():
         print("Configuring breakpad")
-        c_compiler = "blah"
-        cxx_compiler = "blah"
+        c_compiler = props['build.compiler.cc']
+        cxx_compiler = props['build.compiler.cxx']
         config_command = ["./configure", "CC=" + c_compiler, "CXX=" + cxx_compiler]
         if sys.platform == 'darwin':
             config_command = ["./configure"]
@@ -2376,9 +2377,9 @@ def install_breakpad():
             run_process(cmd, err='make failed', dir=breakpad_root + "/breakpad-distro/src/tools/mac/dump_syms", env=bp_env)
             print("Extract full paths for the libraries.")
             run_process(['perl', './fixbreakpadframeworkrefs.pl', binary_dir], err='make failed', dir=".", env=bp_env)
-        else:
-            print("Copy libbreakpad_client.a here")
-            shutil.copyfile('./breakpad-distro/src/client/linux/libbreakpad_client.a', '.')
+        #else:
+        #    print("Copy libbreakpad_client.a here")
+        #    shutil.copyfile('./build/breakpad/breakpad-distro/src/client/linux/libbreakpad_client.a', '.')
 
     if sys.platform == 'darwin':
         breakpad_dylib = breakpad_root + "/breakpad-distro/src/client/mac/build/Release/Breakpad.framework/Versions/A/Resources/breakpadUtilities.dylib"
@@ -2420,12 +2421,15 @@ if __name__ == '__main__':
     download_breakpad()
     install_breakpad()
 
+    
     a_priori_directory_exclusions += [ 'casadbus/session', 'casadbus/plotserver', 'casadbus/synthesis', 
                                        'casadbus/utilities', 'casadbus/viewer', 
-                                       'linux/md2core', 'linux/core2md','linux/dump_syms''linux/minidump_writer',
                                        'windows/symupload','windows/binaries','windows/converter','windows/dump_syms',
                                        'solaris/dump_syms']
     a_priori_exclusions += [ 'FlagAgentDisplay.cc', 'DistributedSynthesisIterBot.cc', 'DistSIIterBot.cc', 'InteractiveMasking.cc', 'SynthesisIterBot.cc' ]
+    if sys.platform == 'darwin':
+        a_priori_exclusions += [ 'linux/md2core', 'linux/core2md','linux/dump_syms''linux/minidump_writer', ]
+
 
     CASACORE_YACC = source_files("casacore",file_suffix_filter=".yy")
     CODE_YACC = source_files("casa-source/code",file_suffix_filter=".yy",subdir_filter=['tests','test','apps','display','plotms','guitools','display3d','demo','casaqt','Filling'])
