@@ -4,13 +4,16 @@ import os
 import sys
 import shutil
 import unittest
+import numpy as np
 
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
-    from casatools import ctsys, table, quanta
+    from casatools import ctsys, table, quanta, image, ms
     from casatasks import fixvis, imstat, tclean, split
 
     _tb = table()
+    _ia = image()
+    _ms = ms()
     _qa = quanta()
 
     ctsys_resolve = ctsys.resolve
@@ -21,11 +24,32 @@ else:
 
     # not local tools
     _tb = tb
+    _ia = ia
+    _ms = ms
     _qa = qa
 
     def ctsys_resolve(apath):
         dataPath = os.path.join(os.environ['CASAPATH'].split()[0],'data')
         return os.path.join(dataPath,apath)
+
+### Data ###
+datacopy = 'datacopy.ms'
+output = 'fixvisshiftout.ms'
+if CASA6:
+    datapath = casatools.ctsys.resolve('visibilities/vla/refim_twopoints_twochan.ms')
+else:
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/refim_twopoints_twochan.ms'
+    else:
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/refim_twopoints_twochan.ms'
+
+def change_perms(path):
+    os.chmod(path, 0o777)
+    for root, dirs, files in os.walk(path):
+        for d in dirs:
+            os.chmod(os.path.join(root,d), 0o777)
+        for f in files:
+            os.chmod(os.path.join(root,f), 0o777)
 
 '''
 Unit tests for task fixvis.
@@ -466,8 +490,115 @@ class fixvis_test1(unittest.TestCase):
             self.assertTrue(mystats['maxposf'] == '18:00:02.309, -29.59.29.999, I, 2.26e+11Hz' and
                             (mystats['maxpos'] == [64, 64, 0, 0]).all())
 
+class fixvis_test_usecases(unittest.TestCase):
+
+    def setUp(self):
+        if not CASA6:
+            default(fixvis)
+        shutil.copytree(datapath, datacopy)
+        change_perms(datacopy)
+
+    def tearDown(self):
+        shutil.rmtree(datacopy)
+        if os.path.exists('post_phaseshift.ms'):
+            shutil.rmtree('post_phaseshift.ms')
+        if os.path.exists(output):
+            shutil.rmtree(output)
+
+    def test_takesVis(self):
+        ''' Check that the task requires a valid input MS '''
+        result = fixvis(datacopy, outputvis=output, phasecenter='J2000 19h53m50 40d06m00')
+        self.assertTrue(result)
+        
+    def test_outvis(self):
+        ''' Check that the outvis parameter specifies the name of the output '''
+        fixvis(datacopy, outputvis=output, phasecenter='J2000 19h53m50 40d06m00')
+        self.assertTrue(os.path.exists(output))
+
+    def test_shiftAndCompare(self):
+        ''' Check that changing the phasecenter with fixvis and reverting with tclean results in the correct flux values at selected pixel locations '''
+        ### Run fixvis to shift the MS phasecenter to a new location.
+
+        post_vis = ''
+        post_vis = 'post_fixvis.ms'
+        os.system('rm -rf ' + post_vis)
+        # this is the key
+        fixvis(vis=datacopy, outputvis=post_vis, 
+               phasecenter='J2000 19h53m50 40d06m00')
+
+        ### (1) Imaging on the original dataset
+        os.system('rm -rf im2_pre*')
+        tclean(vis=datacopy, imagename='im2_pre',
+               imsize=2048,cell='5arcsec',niter=0,
+               gridder='wproject', wprojplanes=128,pblimit=-0.1,
+               phasecenter='J2000 19h59m28.449 40d44m01.199')
+
+        ### (2) Image the fixvis'd dataset w/ new phasecenter as image center.
+        post_image=''
+        post_image='im2_post_fixvis'
+        os.system('rm -rf im2_post_fixvis*')
+
+        tclean(vis=post_vis,imagename='im2_post_fixvis',
+               imsize=2048,cell='5arcsec',niter=0,
+               gridder='wproject', wprojplanes=128,pblimit=-0.1 )
+     
+        ### (3) Imaging on fixvis'd dataset, with the imaging phasecenter set.
+        ###  If this is working correctly, it should shift back 
+        ###  to the same source positions as the previous tclean result.
+        post_image=''
+        post_image='im2_post_fixvis_tclean_phasecenter'
+        os.system('rm -rf im2_post_fixvis_tclean_phasecenter*')
+
+        tclean(vis=post_vis,imagename=post_image,
+               imsize=2048,cell='5arcsec',niter=0,
+               gridder='wproject', wprojplanes=128,pblimit=-0.1,
+               phasecenter='J2000 19h59m28.449 40d44m01.199' )
+
+        ### In the above 3 images, (1) has the correct locations.  
+
+        # case 1.) 
+        ia.open('im2_pre.image')
+        # reiterating that these are the correct source locations
+        src1_pre = ia.pixelvalue([ 1024, 1024, 0, 0 ] )['value']
+        src2_pre = ia.pixelvalue([ 1132, 1168, 0, 0 ] )['value']
+        ia.close()
+
+        # case 2.)
+        ia.open('im2_post_fixvis.image')
+        # the following pixels track the _new_ pixel coordinate 
+        # of previous source peak locations
+        src1_pre = ia.pixelvalue([ 255, 1486, 0, 0 ] )['value']
+        src2_pre = ia.pixelvalue([ 365, 1629, 0, 0 ] )['value']
+        # the following pixels track the _new_ peak source value
+        src1_post = ia.pixelvalue([ 236, 1475, 0, 0 ] )['value']
+        src2_post = ia.pixelvalue([ 342, 1620, 0, 0 ] )['value']
+        ia.close()
+
+        # case 3.)
+        ia.open(post_image+'.image')
+        # the following pixels track the _new_ pixel coordinate 
+        # of previous source peak locations
+        src1_pre = ia.pixelvalue([ 1024, 1024, 0, 0 ] )['value']
+        src2_pre = ia.pixelvalue([ 1132, 1168, 0, 0 ] )['value']
+        # the following pixels track the _new_ peak source value
+        src1_post = ia.pixelvalue([ 1006, 1012, 0, 0 ] )['value']
+        src2_post = ia.pixelvalue([ 1109, 1159, 0, 0 ] )['value']
+        ia.close()
+        
+        os.system('rm -rf im2_pre*')
+        os.system('rm -rf im2_post_fixvis*')
+        os.system('rm -rf im2_post_fixvis_tclean_phasecenter*')
+        
+        self.assertTrue(np.isclose(src1_pre['value'], 
+                                   src1_post['value'], 
+                                   rtol=0.36)) # rtol = ciel(1-(0.6676/1.0387))
+        self.assertTrue(np.isclose(src2_pre['value'], 
+                                   src2_post['value'], 
+                                   rtol=0.33)) # rtol = ciel(1-(3.7755/5.5913))
+
+
 def suite():
-    return [fixvis_test1]        
+    return [fixvis_test1, fixvis_test_usecases]
 
 if is_CASA6:
     if __name__ == '__main__':
