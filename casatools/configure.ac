@@ -60,6 +60,16 @@ AC_LANG(C++)
 AX_CXX11($PATH)
 AC_SUBST(OPENMP_CXXFLAGS)
 
+case $host_osname in
+    linux)
+        BREAKPADCLIENT=`pwd`/build/breakpad/breakpad-distro/src/client/linux/libbreakpad_client.a
+        ;;
+    darwin)
+        BREAKPADCLIENT=`pwd`/build/breakpad/breakpad-distro/src/client/mac/build/Release/breakpadUtilities.dylib
+        ;;
+esac
+AC_SUBST(BREAKPADCLIENT)
+
 if [[ "${ac_success}" = "no" ]]; then
     dnl#############################################################################################
     dnl###  could not find a C++ compiler that supported C++11 in user's PATH                    ###
