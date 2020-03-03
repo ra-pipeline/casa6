@@ -499,7 +499,7 @@ C
       integer :: posx, posy, msupportx, msupporty, psupportx, psupporty
       integer :: xbound(2), xbound2(2)
       logical :: centin
-      integer, external :: omp_get_max_threads 
+C      integer, external :: omp_get_max_threads 
       support(1)=supportx
       support(2)=supporty
    
@@ -513,19 +513,10 @@ C      print *, 'max threads', omp_get_max_threads()
                aconvchan=convchanmap(ichan)+1
                if((achan.ge.1).and.(achan.le.nchan).and.
      $              (weight(ichan,irow).ne.0.0)) then
-C                  if (onmosgrid(loc(1, ichan, irow), nx, ny, 1, 1, 
-C     $                 nx, ny, support, msupportx, msupporty,
-C     $                 psupportx, psupporty, centin)) then
-                  iloc(1)=loc(1,ichan, irow)
-                  iloc(2)=loc(2,ichan, irow)
-       msupportx=merge(-support(1), 1-iloc(1), iloc(1)-support(1) >= 1)
-       msupporty=merge(-support(2), 1-iloc(2), iloc(2)-support(2) >= 1)
-       psupportx=merge(support(1), nx-iloc(1) , (iloc(1)+support(1))
-     $        < (1+nx))
-      psupporty=merge(support(2), ny-iloc(2) , (iloc(2)+support(2)) 
-     $      < (1+ny))
-      if((msupportx .lt. 0) .and. (psupportx .gt. 0) .and.
-     $ (msupporty .lt. 0) .and. (psupporty .gt. 0)) then 
+                  if (onmosgrid(loc(1, ichan, irow), nx, ny, 1, 1, 
+     $                 nx, ny, support, msupportx, msupporty,
+     $                 psupportx, psupporty, centin)) then
+		  
                      do ipol=1, nvispol
                         apol=polmap(ipol)+1
                         aconvpol=convpolmap(ipol)+1
@@ -533,28 +524,14 @@ C     $                 psupportx, psupporty, centin)) then
      $                       (apol.ge.1).and.(apol.le.npol)) then
 C     If we are making a PSF then we don't want to phase
 C     rotate but we do want to reproject uvw
-                          
-C        write(*,*) support, msupportx, msupporty, psupportx, psupporty                   
-C                          nweight=cmplx(weight(ichan,irow))
-                          
+                           
+                           nweight=cmplx(weight(ichan,irow))
                            
 C     norm will be the value we would get for the peak
 C     at the phase center. We will want to normalize 
 C     the final image by this term.
                            norm=0.0
 C     write(*,*)off
-C        print *, convweight(-30+convsize/2:30+convsize/2:10,convsize/2,
-C     $                   aconvpol, aconvchan, aconvplane)
-C                           call omp_set_nested(.false.)
-C             xbound(1)=msupportx+nx/2+1
-C             xbound(2)=psupportx+nx/2+1
-C             xbound2(1)=msupportx*sampling+convsize/2+1
-C             xbound2(2)=psupportx*sampling+convsize/2+1
-!$OMP PARALLEL DEFAULT(none) PRIVATE(ix, iy, iiloc, cwt, yind2, xind2)
-!$OMP+ shared(msupporty, psupporty,msupportx, psupportx ,convsize,
-!$OMP+ sampling, aconvpol, aconvchan, aconvplane, apol, achan, ichan,
-!$OMP+ irow,nx,ny, convweight, weightgrid, weight, xbound, xbound2)     
-!$OMP DO  schedule(dynamic)
                            do iy=msupporty, psupporty
                               yind2=sampling*iy+(convsize)/2+1
                               iiloc(2)=ny/2+1+iy
@@ -566,16 +543,10 @@ C             xbound2(2)=psupportx*sampling+convsize/2+1
                                  weightgrid(iiloc(1),iiloc(2),
      $                                      apol,achan)= weightgrid(
      $                                   iiloc(1),iiloc(2),apol,achan)
-     $                                + weight(ichan,irow)*cwt
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCc                              
-C           weightgrid(xbound(1):xbound(2),iiloc(2),apol,achan)=
-C     $   weightgrid(xbound(1):xbound(2),iiloc(2),apol,achan)+                    
-C     $    weight(ichan,irow)*convweight(xbound2(1):xbound2(2):sampling,
-C     $    yind2, aconvpol, aconvchan, aconvplane)  
+     $                                + nweight*cwt
                               end do
                            end do
-!$OMP END  DO
-!$OMP END PARALLEL                 
+                           
                         end if
                      end do
                   end if
