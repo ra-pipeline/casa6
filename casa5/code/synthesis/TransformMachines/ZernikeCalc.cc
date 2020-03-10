@@ -489,6 +489,10 @@ namespace casa {
       (*xCoords)[nx-1][yy] = 1;
     }
 
+    // Coeffs are modelled in numpy but generated in CASA. This causes a rotation of pi/2 which
+    // needs to be taken out before doing the PA rotate.
+    posang += M_PI/2.;
+
     cerr << "Position Angle of ZC CF is : "<< posang*180/3.14 << " degrees  or " << posang << " radians"<<endl;
     if(posang != 0) {
       double c = cos(posang);
@@ -556,15 +560,15 @@ namespace casa {
 
     float dx;
     float dy;
+
+    double lambda = 299792458/(ap->freq * 1e9);
+    double dxl = ap->dx/lambda; // get dx in lambda
+
     // Trim the size of zTerm to be the smallest bounding box around the
     // aperture
     if ((ap->telescopeName == "EVLA") || (ap->telescopeName == "VLA")){
-
       // Each pixel from holograhy is 1.166' over a 128x128 grid
       // Therefore in UV space each pixel is 23.0337 lambda
-
-      double lambda = 299792458/(ap->freq * 1e9);
-      double dxl = ap->dx/lambda; // get dx in lambda
       double dx_ratio = (23.0337/ap->oversamp)/dxl; // Each pixel should be oversampled
 
       cout << "Old ap->dx " << ap->dx << " " << ap->dy << endl;
@@ -582,8 +586,17 @@ namespace casa {
       ySize = floor(VLA_L0.antDia/dy);
     }
     else if (ap->telescopeName == "MeerKAT"){
+      // Each pixel from holograhy is 4.651' over a 128x128 grid
+      // Therefore in UV space each pixel is 5.7746 lambda
+
+      double dx_ratio = (5.7746/ap->oversamp)/dxl; // Each pixel should be oversampled
+
+      cout << "Old ap->dx " << ap->dx << " " << ap->dy << endl;
+
       dx = ap->dx;
       dy = ap->dy;
+
+      cout << "New ap->dx " << ap->dx << " " << ap->dy << endl;
 
       filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
       xSize = floor(MeerKAT_X0.antDia/dx);

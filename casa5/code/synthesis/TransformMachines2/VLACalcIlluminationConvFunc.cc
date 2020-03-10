@@ -874,14 +874,15 @@ namespace casa{
     
     IPosition t(4,0,0,0,0),n0(4,0,0,0,0),n1(4,0,0,0,0);
     
+    /* XXX Jones buffer here - write out aperture.im and ftaperture.im */
     skyJones.put(buf);
-//     ostringstream tt;
-//     String name("skyjones.im");
-//     tt << name << "_"<< inStokes;
-//     storeImg(String(tt),skyJones);
-// //    skyJones.put(buf);
-//   cout<<"Finished writing the initial sky jones \n";
-//    exit(0);
+  ostringstream tt;
+  String name("skyjones.im");
+  tt << name << "_"<< inStokes;
+  storeImg(String(tt),skyJones);
+    skyJones.put(buf);
+cout<<"Finished writing the initial sky jones \n";
+ //exit(-1);
 //    skyMuller(buf,shape, inStokes);
 
     Float Normalizesq,pqscale=100.0;
@@ -910,14 +911,14 @@ namespace casa{
 		   	tmp(t)=conj(tmp(t)/sqrt(Normalizesq));
 	
 //  cout<<"The Jones Matrix has been normalized using:"<< sqrt(Normalizesq)<<"\n";
-   //  skyJones.put(tmp);
-   // ostringstream tt1;
-   // String name1("skyjones_normalized_conj.im");
-   // tt1 << name1 << "_"<< inStokes;
-   // storeImg(String(tt1),skyJones);
-   // exit(0);
-   // skyJones.put(tmp);
-   // cout<<"Finished writing the normalized conjugate sky jones \n";
+  //   skyJones.put(tmp);
+  //  ostringstream tt1;
+  //  String name1("skyjones_normalized_conj.im");
+  //  tt1 << name1 << "_"<< inStokes;
+  //  storeImg(String(tt1),skyJones);
+  //  exit(0);
+  //  skyJones.put(tmp);
+  //  cout<<"Finished writing the normalized conjugate sky jones \n";
 		
    // cout<<"Begining the compute of Mueller Matrix term images \n";
 
