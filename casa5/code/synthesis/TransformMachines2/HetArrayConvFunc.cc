@@ -1332,6 +1332,17 @@ void HetArrayConvFunc::supportAndNormalizeLatt(Int plane, Int convSampling, Temp
       }
     }
     */
+    
+    //Increasing shorter convolutional support so that 1% change at the 0.2 of Primary beam criteria is met.
+    if(convSupportY < convSupportX){
+        convSupportY =  ceil((convSupportY + convSupportX)/2.0);
+    }
+    
+    if(convSupportX < convSupportY){
+        convSupportX =  ceil((convSupportY + convSupportX)/2.0);
+    }
+    
+    
     convXSupports_p(plane)=convSupportX;
     convYSupports_p(plane)=convSupportY;
     Double pbSum=0.0;
