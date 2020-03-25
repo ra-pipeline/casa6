@@ -22,6 +22,10 @@ elif os.name == 'nt':                   # Contributed by Jeff Bauer
 taskrc = os.path.join(home, ".casa/taskrc.py")
 print("taskrc" + taskrc)
 try:
+    from casataskrc import *
+ except:
+    pass
+try:
     exec(open(taskrc).read())
 except:
-    print("No taskrc available")
+    print("No ~/.casa/taskrc available")
