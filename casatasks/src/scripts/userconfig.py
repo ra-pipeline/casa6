@@ -20,18 +20,8 @@ elif os.name == 'nt':                   # Contributed by Jeff Bauer
             home = os.environ['HOMEPATH']
 
 taskrc = os.path.join(home, ".casa/taskrc.py")
+print("taskrc" + taskrc)
 try:
-    from casataskrc import *
+    exec(open(taskrc).read())
 except:
-    try:
-        f = open(taskrc)
-    except IOError:
-        pass
-    else:
-        f.close()
-        try:
-            exec(open(taskrc).read())
-        except:
-            import sys
-            sys.stderr.write("error: evaluation of %s failed\n" % taskrc)
-
+    print("No taskrc available")
