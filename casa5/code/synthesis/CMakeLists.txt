@@ -69,6 +69,7 @@ casa_add_library( synthesis
   TransformMachines2/VB2CFBMap.cc
  TransformMachines2/ZernikePolyCalc.cc
   TransformMachines2/ZernikeCalc.cc	
+  TransformMachines2/BaselineType.cc
  TransformMachines2/VisibilityResamplerBase.cc
  TransformMachines2/VisibilityResampler.cc
   TransformMachines2/SDGrid.cc
@@ -731,6 +732,7 @@ install (FILES
 	TransformMachines2/VB2CFBMap.h
 	TransformMachines2/ZernikePolyCalc.h
 	TransformMachines2/ZernikeCalc.h	
+	TransformMachines2/BaselineType.h
 	TransformMachines2/VisibilityResamplerBase.h
 	TransformMachines2/VisibilityResampler.h
 	TransformMachines2/VisModelData.h
