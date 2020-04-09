@@ -529,34 +529,65 @@ namespace casa {
    * powers as a function of frequency and polarization, and fills the
    * appropriate plane in ap->aperture
    */
+   string ZernikeCalc::checkCsvExistence(string telescopeName) {
+     // First check in CWD, then in the "default" CASA path
+
+     string casaPath = getenv("CASAPATH");
+     string cwdPath = getenv("PWD");
+
+     string fileName;
+     string csvName;
+
+     fileName.clear();
+     csvName.clear();
+
+     if ((telescopeName == "EVLA") || (telescopeName == "VLA"))
+       csvName.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
+     else if (telescopeName == "MeerKAT")
+       csvName.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
+
+     // First check if it's in CWD
+     fileName.append(cwdPath);
+     fileName.append(csvName);
+     struct stat buffer;
+
+     if(stat(fileName.c_str(), &buffer) == 0){
+       return fileName;
+     }
+     else {
+       // Else check in default location
+       fileName.clear();
+       fileName.append(casaPath);
+       fileName.append(csvName);
+
+       struct stat buffer;
+       if(stat(fileName.c_str(), &buffer) == 0) {
+         return fileName;
+       }
+       else {
+         // Else complain
+         string errmsg;
+         errmsg = "CSV file " + csvName + " does not exist.";
+           throw AipsError(errmsg);
+       }
+     }
+  }
 
   Int ZernikeCalc::buildApertureZ(ApertureCalcParams *ap) {
 
 
     string telescope_name = "EVLA";
     string name = refim::SynthesisUtils::getenv("TNAME",telescope_name);
+
     if (name != ""){
       telescope_name = name;
     }
-
     ap->telescopeName = telescope_name;
 
-
     int xSize, ySize;
+    string filename;
 
-    string filename, PATH;
-
-    //string PATH=refim::SynthesisUtils::getenv("CASAPATH", NULL);
-    char const *tmp = getenv("CASAPATH");
-
-    if (tmp == NULL) {
-      throw AipsError("$CASAPATH not defined");
-    }
-    else {
-      PATH.assign(tmp);
-    }
-
-    filename.append(PATH);
+    filename = checkCsvExistence(ap->telescopeName);
 
     float dx;
     float dy;
@@ -581,7 +612,7 @@ namespace casa {
       dx = ap->dx;
       dy = ap->dy;
 
-      filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
+      //filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
       xSize = floor(VLA_L0.antDia/dx);
       ySize = floor(VLA_L0.antDia/dy);
     }
@@ -598,7 +629,7 @@ namespace casa {
 
       cout << "New ap->dx " << ap->dx << " " << ap->dy << endl;
 
-      filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
+      //filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
       xSize = floor(MeerKAT_X0.antDia/dx);
       ySize = floor(MeerKAT_X0.antDia/dy);
     }

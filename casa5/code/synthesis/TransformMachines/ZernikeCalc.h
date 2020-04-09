@@ -103,6 +103,8 @@ namespace casa{
 		Int readCoeffsFileLookup(ApertureCalcParams *ap, string filename, Vector<Vector<double>> *ampR, Vector<Vector<double>> *ampI,
 										 Vector<Vector<int>> *index);
 
+        string checkCsvExistence(string telescopeName);
+
 		//Int nullAperture(Vector< Vector<double> > *lowOrderZern, int xSize, int ySize, Vector< Vector<Complex> > *zTerm);
     Int nullAperture(Vector<Vector<double>> *surface, int xSize, int ySize);
     float traversePerimeter(const double threshold, double R, Vector<Vector<double>> *surface, int xSize, int ySize);
