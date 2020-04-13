@@ -74,7 +74,7 @@ namespace casa{
   Vector<Double> AWConvFuncEPJones::findPointingOffset(const ImageInterface<Complex>& image,
 						       const VisBuffer2& vb)
   {
-    return po_p->findMosaicPointingOffset(image,vb);
+    return pointingOffsets_p->findMosaicPointingOffset(image,vb);
     //return po_p->findAntennaPointingOffset(image,vb);
   }
   //

@@ -74,7 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      					    const VisBuffer2& vb, const casacore::Quantity& dPA,
      					    const casacore::Vector<casacore::Int>& dataChan2ImChanMap,
      					    const casacore::Vector<casacore::Int>& dataPol2ImPolMap,
-     					    const casacore::CountedPtr<PointingOffsets>& po_p);
+     					    const casacore::CountedPtr<PointingOffsets>& pointingOffsets_p);
      /* void setPhaseGradPerRow(const casacore::CountedPtr<PointingOffsets>& po_p, */
      /* 			     const casacore::CountedPtr<CFBuffer>& cfb, */
      /* 			     const vi::VisBuffer2& vb, */

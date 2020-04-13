@@ -176,7 +176,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false), paNdxProcessed_p(),
       visResampler_p(), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
     rotatedConvFunc_p(),
-    runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), po_p()
+    runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), pointingOffsets_p()
   {
     //    convSize=0;
     tangentSpecified_p=false;
@@ -208,8 +208,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    rotatedConvFunc_p.data=new Array<Complex>();    
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
-    po_p->setOverSampling(convSampling);
+    pointingOffsets_p = new PointingOffsets();
+    pointingOffsets_p->setOverSampling(convSampling);
   }
   //
   //---------------------------------------------------------------
@@ -239,7 +239,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
       visResampler_p(visResampler), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
-    rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), po_p()
+    rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), pointingOffsets_p()
   {
     //convSize=0;
     tangentSpecified_p=false;
@@ -276,15 +276,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     muellerType_p = muellerType;
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
-    po_p->setOverSampling(convSampling);
+    pointingOffsets_p = new PointingOffsets();
+    pointingOffsets_p->setOverSampling(convSampling);
     vb2CFBMap_p->setPOSigmaDev(pointingOffsetSigDev);
   }
   //
   //---------------------------------------------------------------
   //
   AWProjectFT::AWProjectFT(const RecordInterface& stateRec)
-    : FTMachine(),Second("s"),Radian("rad"),Day("d"),visResampler_p(), self_p(), vb2CFBMap_p(), po_p()
+    : FTMachine(),Second("s"),Radian("rad"),Day("d"),visResampler_p(), self_p(), vb2CFBMap_p(), pointingOffsets_p()
   {
     //
     // Construct from the input state record
@@ -308,8 +308,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     pop_p->init();
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
-    po_p->setOverSampling(convSampling);
+    pointingOffsets_p = new PointingOffsets();
+    pointingOffsets_p->setOverSampling(convSampling);
   }
   //
   //----------------------------------------------------------------------
@@ -425,7 +425,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	muellerType_p = other.muellerType_p;
 	previousSPWID_p = other.previousSPWID_p;
 	vb2CFBMap_p = other.vb2CFBMap_p;
-	po_p = other.po_p;
+	pointingOffsets_p = other.pointingOffsets_p;
 	//	self_p = other.self_p;
       };
     return *this;
@@ -1185,11 +1185,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // ATerm_OVERSAMPLING env. variable, (2) ATERM.OVERSAMPLING in
     // ~/.casa and (3) from existing CFCache.  This setting in the AWP
     // constructor will only get the default value from ATerm.h
-    po_p->setOverSampling(convFuncCtor_p->getOversampling());
+    pointingOffsets_p->setOverSampling(convFuncCtor_p->getOversampling());
     // PO::fetchPointingOffset() only updates the internal cache in PO
     // class.  PO::pullPointingOffset() is required to extract in the
     // calling class.
-    po_p->fetchPointingOffset(image,vb, doPointing);
+    pointingOffsets_p->fetchPointingOffset(image,vb, doPointing);
 
     Float dPA = paChangeDetector.getParAngleTolerance().getValue("rad");
     Quantity dPAQuant = Quantity(paChangeDetector.getParAngleTolerance());
@@ -1202,7 +1202,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p,
 						vb,
 						dPAQuant,
-						chanMap,polMap,po_p);
+						chanMap,polMap,pointingOffsets_p);
 
     if (cfSource == CFDefs::NOTCACHED)
       {
@@ -2486,14 +2486,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //timer_p.mark();
 
-    po_p->fetchPointingOffset(*image, vb, doPointing);
+    pointingOffsets_p->fetchPointingOffset(*image, vb, doPointing);
     if (makingPSF){
       cfwts2_p->invokeGC(vbs.spwID_p);
       vb2CFBMap_p->setDoPointing(doPointing);
       vb2CFBMap_p->makeVBRow2CFBMap(*cfwts2_p,
 				      vb,
 				      paChangeDetector.getParAngleTolerance(),
-				      chanMap,polMap,po_p);
+				      chanMap,polMap,pointingOffsets_p);
       // visResampler_p->makeVBRow2CFBMap(*cfwts2_p,*convFuncCtor_p, vb,
       // 				      paChangeDetector.getParAngleTolerance(),
       // 				      chanMap,polMap,pointingOffset);
@@ -2520,7 +2520,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	vb2CFBMap_p->setDoPointing(doPointing);
 	vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p, vb,
 				       paChangeDetector.getParAngleTolerance(),
-				       chanMap,polMap,po_p);
+				       chanMap,polMap,pointingOffsets_p);
 
       // visResampler_p->makeVBRow2CFBMap(*cfs2_p,*convFuncCtor_p, vb,
       // 				      paChangeDetector.getParAngleTolerance(),
