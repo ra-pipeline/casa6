@@ -100,8 +100,9 @@ namespace casa{
     //============================= casacore::Functional Parts ============================
     //------------------------------------------------------------------
     //
-    void init(MuellerType type=DIAGONAL)
+    void init(MuellerType type=DIAGONAL, casacore::Bool fmAWP=false)
     {
+      std::cerr << "MuellerType in POP init is : "<<type <<std::endl;
       muellerType_p = type;
       makeMap();
       nelement_p=countNElements();

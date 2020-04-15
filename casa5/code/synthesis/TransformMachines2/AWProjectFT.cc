@@ -157,7 +157,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP);
     //if ((ftmName=="mawprojectft") || (mTermOn))
 
-
+    cerr<<"FMAWP in AWP:makeCFObject : "<<fmAWP << endl;
     awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP,fmAWP, conjBeams);
     return awConvFunc;
   }
@@ -171,7 +171,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
       pointingToImage(0), usezero_p(false),
       epJ_p(),
-      doPBCorrection(true), conjBeams_p(true),/*cfCache_p(cfcache),*/ paChangeDetector(),
+      doPBCorrection(true), conjBeams_p(true),fmAWP_p(false),/*cfCache_p(cfcache),*/ paChangeDetector(),
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false), paNdxProcessed_p(),
       visResampler_p(), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
@@ -203,7 +203,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     canComputeResiduals_p=DORES;
     // cfs2_p = &cfCache_p->memCache2_p[0];//new CFStore2;
     // cfwts2_p =  &cfCache_p->memCacheWt2_p[0];//new CFStore2;
+
     pop_p->init();
+
     CFBuffer::initCFBStruct(cfbst_pub);
     //    rotatedConvFunc_p.data=new Array<Complex>();    
     //    self_p.reset(this);
@@ -225,20 +227,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   Float pbLimit,
 			   Bool usezero,
 			   Bool conjBeams,
+			   Bool fmAWP,
 			   Bool doublePrecGrid,
 			   PolOuterProduct::MuellerType muellerType)
     : FTMachine(cfcache,cf), padding_p(1.0), nWPlanes_p(nWPlanes),
-      imageCache(0), cachesize(icachesize), tilesize(itilesize),
-      gridder(0), isTiled(false), arrayLattice( ), lattice( ), 
-      maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
-      pointingToImage(0), usezero_p(usezero),
-      // convFunc_p(), convWeights_p(),
-      epJ_p(),
-      doPBCorrection(doPBCorr), conjBeams_p(conjBeams), 
-      /*cfCache_p(cfcache),*/ paChangeDetector(),
-      rotateOTFPAIncr_p(0.1),
-      Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
-      visResampler_p(visResampler), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
+    imageCache(0), cachesize(icachesize), tilesize(itilesize),
+    gridder(0), isTiled(false), arrayLattice( ), lattice( ), 
+    maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
+    pointingToImage(0), usezero_p(usezero),
+    // convFunc_p(), convWeights_p(),
+    epJ_p(),
+    doPBCorrection(doPBCorr), conjBeams_p(conjBeams), fmAWP_p(fmAWP),
+    /*cfCache_p(cfcache),*/ paChangeDetector(),
+    rotateOTFPAIncr_p(0.1),
+    Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
+    visResampler_p(visResampler), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
     rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), pointingOffsets_p()
   {
     //convSize=0;
@@ -269,11 +272,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cfs2_p = CountedPtr<CFStore2>(&(cfCache_p->memCache2_p)[0],false);//new CFStore2;
 	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
       }
-    pop_p->init();
+    muellerType_p = muellerType;
+    if (fmAWP_p) {
+	pop_p->init(muellerType_p, fmAWP_p);
+      }
+    else{
+      pop_p->init();
+    }
     useDoubleGrid_p=doublePrecGrid;
     //    rotatedConvFunc_p.data=new Array<Complex>();
     CFBuffer::initCFBStruct(cfbst_pub);
-    muellerType_p = muellerType;
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
     pointingOffsets_p = new PointingOffsets();
@@ -419,6 +427,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	paNdxProcessed_p = other.paNdxProcessed_p;
 	imRefFreq_p = other.imRefFreq_p;
 	conjBeams_p = other.conjBeams_p;
+	fmAWP_p = other.fmAWP_p;
 	rotateOTFPAIncr_p=other.rotateOTFPAIncr_p;
 	computePAIncr_p=other.computePAIncr_p;
 	runTime1_p = other.runTime1_p;

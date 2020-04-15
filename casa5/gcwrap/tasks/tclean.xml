@@ -1047,7 +1047,7 @@ HPX HEALPix grid.  -->
  </description>
       <value type="bool">True</value>
     </param>
-    <param type="bool" name="fmawp" subparam="false">
+    <param type="bool" name="fmawp" subparam="true">
            <shortdescription>Use Full Mueller A-terms</shortdescription>
 <description>Use polarization dependent A-terms
                       Generates aperture illuminaion functions for the entire Mueller matrix
