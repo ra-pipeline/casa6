@@ -421,10 +421,10 @@ namespace casa{
     ap.aperture->setCoordinateInfo(uvCoords);
 
     //  if (doSquint==true)
-    {
-      String name("aperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    //{
+    //  String name("aperture.im");
+    //  storeImg(name,*(ap.aperture));
+    //}
 
     
     // Now FT the re-gridded Fourier plane to get the primary beam.
@@ -432,10 +432,10 @@ namespace casa{
     ftAperture(*(ap.aperture),muellerTerm);
     
     //  if (doSquint==true)
-    {
-      String name("ftaperture.im");
-      storeImg(name,*(ap.aperture));
-    }
+    //{
+    //  String name("ftaperture.im");
+    //  storeImg(name,*(ap.aperture));
+    //}
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
@@ -876,12 +876,12 @@ namespace casa{
     
     /* XXX Jones buffer here - write out aperture.im and ftaperture.im */
     skyJones.put(buf);
-  ostringstream tt;
-  String name("skyjones.im");
-  tt << name << "_"<< inStokes;
-  storeImg(String(tt),skyJones);
-    skyJones.put(buf);
-cout<<"Finished writing the initial sky jones \n";
+//  ostringstream tt;
+//  String name("skyjones.im");
+//  tt << name << "_"<< inStokes;
+//  storeImg(String(tt),skyJones);
+//    skyJones.put(buf);
+//cout<<"Finished writing the initial sky jones \n";
  //exit(-1);
 //    skyMuller(buf,shape, inStokes);
 
