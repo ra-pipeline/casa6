@@ -185,6 +185,8 @@ namespace casa
   extern BeamCalcGeometry VLABeamCalcGeometryDefaults[VLABeamCalc_NumBandCodes];
   extern casacore::Double EVLABandMinFreqDefaults[EVLABeamCalc_NumBandCodes];
   extern casacore::Double EVLABandMaxFreqDefaults[EVLABeamCalc_NumBandCodes];
+  extern casacore::Double MeerKATBandMinFreqDefaults[EVLABeamCalc_NumBandCodes];
+  extern casacore::Double MeerKATBandMaxFreqDefaults[EVLABeamCalc_NumBandCodes];
   extern BeamCalcGeometry EVLABeamCalcGeometryDefaults[EVLABeamCalc_NumBandCodes];
   extern casacore::Double ALMABandMinFreqDefaults[ALMABeamCalc_NumBandCodes];
   extern casacore::Double ALMABandMaxFreqDefaults[ALMABeamCalc_NumBandCodes];

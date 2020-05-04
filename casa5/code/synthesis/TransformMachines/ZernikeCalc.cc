@@ -296,21 +296,37 @@ namespace casa {
       }
     }
 
+    // I think this part of the code can be disabled safely.
+    // The improvements we made to mdeling the apertures, i.e., calculating the
+    // cutoffs for the apertures during the modeling stage by looking for the
+    // radius where the first null appears in the real part
+    // along with making sure the pixel scales match between holography and
+    // ap->aperture means that the generated apertures are identical in scale
+    // and shape to what we model. Therefore we only have to trim out the unit
+    // circle and forget about hunting for a threshold since we already did that
+    // during the initial modeling.
+    // -- Krishna
+
     // Define as fraction of maximum
-    double threshold = maxval * 1e-3;
+    //double threshold = maxval * 1e-3;
 
-    for(uint rr = xSize-1; rr > (int)xSize/2; rr--) {
-      rad = traversePerimeter(threshold, rr, surface, xSize, ySize);
-      if (rad > 0)
-        break;
-    }
+    //for(uint rr = xSize-1; rr > (int)xSize/2; rr--) {
+    //  rad = traversePerimeter(threshold, rr, surface, xSize, ySize);
+    //  if (rad > 0)
+    //    break;
+    //}
+    //if (rad <= 0) {
+    //   cout << "maxval " << maxval << endl;
+    //   cout << "threshold " << threshold << endl;
+    //   //throw AipsError("Nulling radius is zero. No nulling done");
+    //}
 
-    for(int ii = 0; ii < xSize; ii++){
-      for(int jj = 0; jj < ySize; jj++) {
-        if (sqrt((pow((ii-cx),2)+pow((jj-cy),2))) >= rad)
-          (*surface)[ii][jj] = 0;
-      }
-    }
+    //for(int ii = 0; ii < xSize; ii++){
+    //  for(int jj = 0; jj < ySize; jj++) {
+    //    if (sqrt((pow((ii-cx),2)+pow((jj-cy),2))) >= rad)
+    //      (*surface)[ii][jj] = 0;
+    //  }
+    //}
   }
 
 

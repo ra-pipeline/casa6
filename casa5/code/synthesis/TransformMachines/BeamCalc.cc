@@ -246,8 +246,8 @@ namespace casa{
 	  bandMaxFreq_p.resize(BeamCalc_NumBandCodes_p);
 	  for(uInt i=0; i<BeamCalc_NumBandCodes_p; i++){
 	    copyBeamCalcGeometry(&BeamCalcGeometries_p[i], &EVLABeamCalcGeometryDefaults[i]);
-	    bandMinFreq_p[i] = EVLABandMinFreqDefaults[i]; 
-	    bandMaxFreq_p[i] = EVLABandMaxFreqDefaults[i]; 
+	    bandMinFreq_p[i] = MeerKATBandMinFreqDefaults[i]; 
+	    bandMaxFreq_p[i] = MeerKATBandMaxFreqDefaults[i]; 
 	  }
 	  //antRespPath_p = fullFileName + "/data/nrao/VLA";
 	  antRespPath_p = fullFileName + "/nrao/VLA";
@@ -1638,7 +1638,7 @@ namespace casa{
        eps = dx/4.0;
        pac = cos(ap->pa+M_PI/2);
        pas = sin(ap->pa+M_PI/2);
-      
+
       x = pac*(x0 + i*dx) - pas*(y0 + j*dy);
       y = pas*(x0 + i*dx) + pac*(y0 + j*dy);
       x = -x;
