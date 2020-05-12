@@ -2265,7 +2265,7 @@ class create_makefile_ia(Command):
         """
         my_targets = [yacc_target, lex_target, cpp_target, fortran_target, libcasatools]
         write_makefile_begin(my_targets, "ia")
-        casacore_filters = ["derivedmscal", "ms", "msfits"]
+        casacore_filters = ["ms", "msfits"]
         casacode_filters = [
             "asdmstman", "alma", "atca", "calanalysis", "casa_sakura", "casadbus", "flagging", "graphics", "mstransform", "msvis", "nrao",
             "parallel", "singledish", "singledishfiller", "spectrallines", "synthesis"
