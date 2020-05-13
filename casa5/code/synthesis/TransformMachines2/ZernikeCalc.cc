@@ -256,7 +256,6 @@ namespace casa {
       }
     }
 
-
     for(int ii = 0; ii < shape(3); ii++) {
       for(int ij=0; ij < shape(2); ij++) {
 	for(int ik=(ap.ny-xSize)/2; ik < (ap.ny + xSize)/2; ik++) {
@@ -327,44 +326,63 @@ namespace casa {
    * appropriate plane in ap.aperture
    */
 
+
   int ZernikeCalc2::buildAperture(ApertureCalcParams& ap) {
 
     string telescope_name = "EVLA";
     string name = refim::SynthesisUtils::getenv("TNAME",telescope_name);
+
     if (name != ""){
       telescope_name = name;
     }
-
     ap.telescopeName = telescope_name;
 
-    float dx = ap.dx;
-    float dy = ap.dy;
-		
     int xSize, ySize;
+    string filename;
 
-    string filename, PATH;
+    filename = checkCsvExistence(ap.telescopeName);
 
-    //string PATH=refim::SynthesisUtils::getenv("CASAPATH", NULL);
-    char const *tmp = getenv("CASAPATH");
+    float dx;
+    float dy;
 
-    if (tmp == NULL) {
-      throw AipsError("$CASAPATH not defined");
-    }
-    else {
-      PATH.assign(tmp);
-    }
-
-    filename.append(PATH);
+    double lambda = 299792458/(ap.freq * 1e9);
+    double dxl = ap.dx/lambda; // get dx in lambda
 
     // Trim the size of zTerm to be the smallest bounding box around the
     // aperture
     if ((ap.telescopeName == "EVLA") || (ap.telescopeName == "VLA")){
-      filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
+      // Each pixel from holograhy is 1.166' over a 128x128 grid
+      // Therefore in UV space each pixel is 23.0337 lambda
+      double dx_ratio = (23.0337/ap.oversamp)/dxl; // Each pixel should be oversampled
+
+      cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
+
+      ap.dx = ap.dx * dx_ratio;
+      ap.dy = ap.dy * dx_ratio;
+
+      cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
+
+      dx = ap.dx;
+      dy = ap.dy;
+
+      //filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
       xSize = floor(VLA_L0.antDia/dx);
       ySize = floor(VLA_L0.antDia/dy);
     }
     else if (ap.telescopeName == "MeerKAT"){
-      filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
+      // Each pixel from holograhy is 4.651' over a 128x128 grid
+      // Therefore in UV space each pixel is 5.7746 lambda
+
+      double dx_ratio = (5.7746/ap.oversamp)/dxl; // Each pixel should be oversampled
+
+      cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
+
+      dx = ap.dx;
+      dy = ap.dy;
+
+      cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
+
+      //filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
       xSize = floor(MeerKAT_X0.antDia/dx);
       ySize = floor(MeerKAT_X0.antDia/dy);
     }
@@ -380,24 +398,22 @@ namespace casa {
     xCoords.resize(xSize);
     yCoords.resize(xSize);
 
-    for(int i=0;i<xSize;i++)
-      {
-	xCoords[i].resize(ySize);
-	yCoords[i].resize(ySize);
-      }
-
-    computePixelValues(xSize, ySize, xCoords, yCoords, ap.pa);      
-		
-    // Complain if zernike coeff file doesn't exist
-    struct stat buffer;
-    if (stat(filename.c_str(), &buffer)){
-      //if (!boost::filesystem::exists(boost::filesystem::path(filename))) {
-      char *buff = new char(1000);
-      snprintf(buff, sizeof(buff), "File %s does not exist.\n", filename);
-      throw(AipsError(buff));
-      delete(buff);
+    for(int ii=0; ii < xSize; ii++) {
+        xCoords[ii].resize(ySize);
+        yCoords[ii].resize(ySize);
     }
 
+    computePixelValues(xSize, ySize, xCoords, yCoords, ap.pa);
+
+    // Complain if zernike coeff file doesn't exist
+    //struct stat buffer;
+    //if (stat(filename.c_str(), &buffer)){
+    //  //if (!boost::filesystem::exists(boost::filesystem::path(filename))) {
+    //  char *buff = new char(1000);
+    //  snprintf(buff, sizeof(buff), "File %s does not exist.\n", filename);
+    //  throw(AipsError(buff));
+    //  delete(buff);
+    //}
 
     Vector<Vector<double>> ampR;
     Vector<Vector<double>> ampI;
@@ -412,4 +428,91 @@ namespace casa {
 
     return 0;
   }
+
+
+  //int ZernikeCalc2::buildAperture(ApertureCalcParams& ap) {
+
+  //  string telescope_name = "EVLA";
+  //  string name = refim::SynthesisUtils::getenv("TNAME",telescope_name);
+  //  if (name != ""){
+  //    telescope_name = name;
+  //  }
+
+  //  ap.telescopeName = telescope_name;
+
+  //  float dx = ap.dx;
+  //  float dy = ap.dy;
+  //      	
+  //  int xSize, ySize;
+
+  //  string filename, PATH;
+
+  //  //string PATH=refim::SynthesisUtils::getenv("CASAPATH", NULL);
+  //  char const *tmp = getenv("CASAPATH");
+
+  //  if (tmp == NULL) {
+  //    throw AipsError("$CASAPATH not defined");
+  //  }
+  //  else {
+  //    PATH.assign(tmp);
+  //  }
+
+  //  filename.append(PATH);
+
+  //  // Trim the size of zTerm to be the smallest bounding box around the
+  //  // aperture
+  //  if ((ap.telescopeName == "EVLA") || (ap.telescopeName == "VLA")){
+  //    filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
+  //    xSize = floor(VLA_L0.antDia/dx);
+  //    ySize = floor(VLA_L0.antDia/dy);
+  //  }
+  //  else if (ap.telescopeName == "MeerKAT"){
+  //    filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
+  //    xSize = floor(MeerKAT_X0.antDia/dx);
+  //    ySize = floor(MeerKAT_X0.antDia/dy);
+  //  }
+  //  else {
+  //    string errmsg;
+  //    errmsg = "Unknown telescope name " + ap.telescopeName;
+  //    throw AipsError(errmsg);
+  //  }
+
+  //  Vector< Vector<float> > xCoords;
+  //  Vector< Vector<float> > yCoords;
+
+  //  xCoords.resize(xSize);
+  //  yCoords.resize(xSize);
+
+  //  for(int i=0;i<xSize;i++)
+  //    {
+  //      xCoords[i].resize(ySize);
+  //      yCoords[i].resize(ySize);
+  //    }
+
+  //  computePixelValues(xSize, ySize, xCoords, yCoords, ap.pa);      
+  //      	
+  //  // Complain if zernike coeff file doesn't exist
+  //  struct stat buffer;
+  //  if (stat(filename.c_str(), &buffer)){
+  //    //if (!boost::filesystem::exists(boost::filesystem::path(filename))) {
+  //    char *buff = new char(1000);
+  //    snprintf(buff, sizeof(buff), "File %s does not exist.\n", filename);
+  //    throw(AipsError(buff));
+  //    delete(buff);
+  //  }
+
+
+  //  Vector<Vector<double>> ampR;
+  //  Vector<Vector<double>> ampI;
+  //  //Vector<int> m;
+  //  //Vector<int> n;
+  //  Vector<Vector<int>> index;
+
+  //  readCoeffsFileLookup(ap, filename, ampR, ampI, index);
+  //  fillAperture(ampR, ampI, index, xCoords, yCoords, xSize, ySize, ap);
+
+  //  //calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
+
+  //  return 0;
+  //}
 }
