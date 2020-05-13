@@ -161,7 +161,7 @@ namespace casa{
   class ReadCoeffCSV
   {
   public:
-    ReadCoeffCSV(string fileName):fileName(), stokesVal(0), nearestFreq(0), zIdx(0), coeffReal(0), coeffImag(0) 
+    ReadCoeffCSV(string fileName):fileName(), stokesVal(0), zIdx(0), nearestFreq(0), coeffReal(0), coeffImag(0) 
     {
       ifstream fptr;
       
@@ -201,9 +201,10 @@ namespace casa{
      
     };
     ~ReadCoeffCSV(){};
+    string fileName;
     vector<int> stokesVal, zIdx;
     vector<float> nearestFreq, coeffReal, coeffImag;
-    string fileName;
+
   };
   
   class ZernikeCalc2 

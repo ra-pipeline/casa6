@@ -49,7 +49,7 @@ namespace casa{
     ZernikePolyCalc& operator=(const ZernikePolyCalc& other);
 
     double powl(double base, int exp);
-    int nullAperture(casacore::Vector<casacore::Vector<double>>& surface, int xSize, int ySize);
+    void nullAperture(casacore::Vector<casacore::Vector<double>>& surface, int xSize, int ySize);
     casacore::Vector<Vector<double>> zernikeSurface(casacore::Vector<double>& amp, casacore::Vector<casacore::Vector<float>>& xCoords, 
 						    casacore::Vector<casacore::Vector<float>>& yCoords, int xSize, int ySize,
 						    casacore::Vector<casacore::Vector<double>>& surface);

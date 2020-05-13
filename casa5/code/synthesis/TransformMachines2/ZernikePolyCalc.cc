@@ -53,11 +53,11 @@ namespace casa {
       return pow(base*base, floor(exp/2));
   }
 
-  Int ZernikePolyCalc::nullAperture(Vector<Vector<Double>>& surface, int xSize, int ySize)
+  void ZernikePolyCalc::nullAperture(Vector<Vector<Double>>& surface, int xSize, int ySize)
   {
     int cx = xSize/2;
     int cy = ySize/2;
-    int rad = 0;
+    // int rad = 0;
 
 
     for(int ii = 0; ii < xSize; ii++){
@@ -317,7 +317,7 @@ namespace casa {
 			     - 45*(powl(x,2))*(powl(y,8)) + powl(y,10)); //m = 10   n = 10
 
 
-	 for(int kk = 0; kk < Z_p.size(); kk++) {
+	 for(unsigned int kk = 0; kk < Z_p.size(); kk++) {
 	      surface[ii][jj] += Z_p[kk]; //accumulate(Z_p.begin(),Z_p.end(),0);
          }
 
@@ -329,8 +329,8 @@ namespace casa {
 
     nullAperture(surface, xSize, ySize);
 
-    int cx = xSize/2;
-    int cy = ySize/2;
+    // int cx = xSize/2;
+    // int cy = ySize/2;
 
     //for(int ii = 0; ii < xSize; ii++){
     //  for(int jj = 0; jj < ySize; jj++) {

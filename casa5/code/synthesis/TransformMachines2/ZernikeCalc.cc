@@ -373,7 +373,7 @@ namespace casa {
       // Each pixel from holograhy is 4.651' over a 128x128 grid
       // Therefore in UV space each pixel is 5.7746 lambda
 
-      double dx_ratio = (5.7746/ap.oversamp)/dxl; // Each pixel should be oversampled
+      // double dx_ratio = (5.7746/ap.oversamp)/dxl; // Each pixel should be oversampled
 
       cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
 

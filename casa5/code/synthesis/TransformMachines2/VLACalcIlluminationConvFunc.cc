@@ -262,7 +262,7 @@ namespace casa{
   //--------------------------------------------------------------------------
   //
   void VLACalcIlluminationConvFunc::regridApertureEngine(ApertureCalcParams& ap,
-							 const Int& inStokes)
+							 const Int& /*inStokes*/)
   {
     IPosition apertureShape(ap.aperture->shape());
     apertureShape(0) = ap.nx;  apertureShape(1) = ap.ny;
@@ -421,10 +421,10 @@ namespace casa{
     ap.aperture->setCoordinateInfo(uvCoords);
 
     //  if (doSquint==true)
-    //{
+    // {
     //  String name("aperture.im");
     //  storeImg(name,*(ap.aperture));
-    //}
+    // }
 
     
     // Now FT the re-gridded Fourier plane to get the primary beam.
@@ -432,10 +432,10 @@ namespace casa{
     ftAperture(*(ap.aperture),muellerTerm);
     
     //  if (doSquint==true)
-    //{
+    // {
     //  String name("ftaperture.im");
     //  storeImg(name,*(ap.aperture));
-    //}
+    // }
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
