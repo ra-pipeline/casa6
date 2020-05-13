@@ -39,8 +39,52 @@ using namespace std;
 using namespace casacore;
 namespace casa {
 
+  string ZernikeCalc2::checkCsvExistence(string telescopeName) {
+    // First check in CWD, then in the "default" CASA path
+
+    string casaPath = getenv("CASAPATH");
+    string cwdPath = getenv("PWD");
+
+    string fileName;
+    string csvName;
+
+    fileName.clear();
+    csvName.clear();
+
+    if ((telescopeName == "EVLA") || (telescopeName == "VLA"))
+      csvName.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
+    else if (telescopeName == "MeerKAT")
+      csvName.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
+
+    // First check if it's in CWD
+    fileName.append(cwdPath);
+    fileName.append(csvName);
+    struct stat buffer;
+
+    if(stat(fileName.c_str(), &buffer) == 0){
+      return fileName;
+    }
+    else {
+      // Else check in default location
+      fileName.clear();
+      fileName.append(casaPath);
+      fileName.append(csvName);
+
+      struct stat buffer;
+      if(stat(fileName.c_str(), &buffer) == 0) {
+	return fileName;
+      }
+      else {
+	// Else complain
+	string errmsg;
+	errmsg = "CSV file " + csvName + " does not exist.";
+	throw AipsError(errmsg);
+      }
+    }
+  }
+
   int ZernikeCalc2::readCoeffsFileLookup(ApertureCalcParams& ap, string filename, Vector<Vector<double>>& ampR,
-					Vector<Vector<double>>& ampI, Vector<Vector<int>>& index)
+                                        Vector<Vector<double>>& ampI, Vector<Vector<int>>& index)
   {
     ifstream ifs(filename);
     string inpline;
@@ -53,13 +97,14 @@ namespace casa {
     // Rewind file
     ifs.clear();
     ifs.seekg(0);
-    
     string telescope_name = "EVLA";
     string name = refim::SynthesisUtils::getenv("TNAME",telescope_name);
     if (name != ""){
       telescope_name = name;
     }
+
     ap.telescopeName = telescope_name;
+
     if ((ap.telescopeName == "EVLA") || (ap.telescopeName == "VLA"))
       fac = 5;
     else if (ap.telescopeName == "MeerKAT")
@@ -77,12 +122,12 @@ namespace casa {
     minval = 1e9; // Some large number
     while(getline(ifs, inpline)) {
       if (inpline[0] == '#')
-	continue;
+        continue;
 
       sscanf(inpline.c_str(), "%*d, %f, %*d, %*f, %*f", &inpFreq);
       if(abs(inpFreq - 1E3*ap.freq) < minval) {
-	minval = abs(inpFreq - 1E3*ap.freq);
-	closestFreq = inpFreq;
+        minval = abs(inpFreq - 1E3*ap.freq);
+        closestFreq = inpFreq;
       }
     }
 
@@ -95,13 +140,13 @@ namespace casa {
 
     while(getline(ifs, inpline)) {
       if (inpline[0] == '#')
-	continue;
+        continue;
 
       //sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*f, %*f", &stokes);
-      sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f", &stokes, &inpFreq);	
+      sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f", &stokes, &inpFreq);
       // fac will always be the lowest allowed stokes for the antenna, so either RR or XX.
       if (inpFreq == closestFreq){
-	nterm[stokes-fac] ++;
+        nterm[stokes-fac] ++;
       }
     }
 
@@ -130,21 +175,22 @@ namespace casa {
 
     while(getline(ifs, inpline)) {
       if (inpline[0] == '#')
-	continue;
+        continue;
 
       // Only read in for the specified Stokes value
       sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f", &stokes, &inpFreq);
 
       ss = stokes - fac;
-			
+
       if (inpFreq == closestFreq) {
-	sscanf(inpline.c_str(), "%*d, %*f, %d, %lf, %lf", &index[ss][idx[ss]], &ampR[ss][idx[ss]], &ampI[ss][idx[ss]]);
-	idx[ss]++;
+        sscanf(inpline.c_str(), "%*d, %*f, %d, %lf, %lf", &(index[ss][idx[ss]]), &(ampR[ss][idx[ss]]), &(ampI[ss][idx[ss]]));
+        idx[ss]++;
       }
     }
 
     return 0;
   }
+
 
   int ZernikeCalc2::fillAperture(Vector<Vector<double>>& ampR, Vector<Vector<double>>& ampI,
 				Vector<Vector<int>>& index, Vector< Vector<float> >& xCoords,
@@ -275,10 +321,10 @@ namespace casa {
 
 
   /* buildApertureZ contructs the aperture image within ApertureCalcParams,
-   * i.e., ap->aperture. The meat of the computation sits within
+   * i.e., ap.aperture. The meat of the computation sits within
    * calculateApertureZ, which reads from a text file that contains the Zernike
    * powers as a function of frequency and polarization, and fills the
-   * appropriate plane in ap->aperture
+   * appropriate plane in ap.aperture
    */
 
   int ZernikeCalc2::buildAperture(ApertureCalcParams& ap) {

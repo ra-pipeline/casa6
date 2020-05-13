@@ -31,7 +31,6 @@
 
 
 #include <casa/OS/Timer.h>
-#include <boost/math/special_functions/factorials.hpp>
 #include <synthesis/TransformMachines2/ZernikePolyCalc.h>
 #include <synthesis/TransformMachines/BeamCalc.h>
 #include <measures/Measures/Stokes.h>
@@ -236,7 +235,7 @@ namespace casa{
 
     int readCoeffsFileLookup(ApertureCalcParams& ap, string filename, Vector<Vector<double>>& ampR, Vector<Vector<double>>& ampI,
 			     Vector<Vector<int>>& index);
-
+    string checkCsvExistence(string telescopeName);
     // int nullAperture(Vector< Vector<double> >& lowOrderZern, int xSize, int ySize, Vector< Vector<complex> >& zTerm);
 
 
