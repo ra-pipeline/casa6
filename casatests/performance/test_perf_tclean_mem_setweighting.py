@@ -70,6 +70,10 @@ import re
 
 from casatestutils.imagerhelpers import TestHelpers
 th = TestHelpers()
+from casatestutils import generate_weblog
+from casatestutils import add_to_dict
+from casatestutils import stats_dict
+
 
 CASA6 = False
  
@@ -98,6 +102,7 @@ datapath = dataroot + input_ms
 logpath = casalog.logfile()
  
 ####    Tests     ####
+test_dict = {} 
 class TestTcleanMemProf(unittest.TestCase):
     ### Set Up
     @classmethod
@@ -108,6 +113,7 @@ class TestTcleanMemProf(unittest.TestCase):
     def setUp(self):
         '''Method called to prepare the test fixture.  This is called immediately before calling the test method'''
         # This test is currently disabled in parallel from the parameter in tclean
+        generate_weblog("tclean_ALMA_pipeline",test_dict)
         self.parallel = False
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
@@ -121,15 +127,40 @@ class TestTcleanMemProf(unittest.TestCase):
         os.unlink(input_ms)        
         casalog.setlogfile(str(logpath))
         os.system('rm -rf tclean_memprofile.log')
-#        os.system('rm -rf casa.synthesis.imager.memprofile*') 
-
+        os.system('rm -rf casa.synthesis.imager.memprofile*') 
  
     @classmethod
     def tearDownClass(cls):
         '''A class method called after tests in an individual class have run'''
         # remove all the generated data
-        os.system('rm -rf memtest_*')
- 
+#        os.system('rm -rf memtest_*')
+
+    def image_list(self, image, mode):
+        """ function used to return expected imaging output files """
+        standard = [image+'.psf', image+'.residual', image+'.image', \
+            image+'.image.pbcor', image+'.mask', image+'.pb', image+'.model', \
+            image+'.sumwt']
+        mosaic = [image+'.weight']
+        mtmfs = [image+'.alpha', image+'.alpha.error', image+'.alpha.pbcor', \
+           image+'.psf.tt0', image+'.psf.tt1', image+'.psf.tt2', \
+           image+'.residual.tt0', image+'.residual.tt1', image+'.image.tt0',\
+           image+'.image.tt1', image+'.image.tt0.pbcor', image+'.image.tt1.pbcor', \
+           image+'.mask', image+'.pb.tt0', image+'.model.tt0', image+'.model.tt1', \
+           image+'.sumwt.tt0', image+'.sumwt.tt1', image+'.sumwt.tt2']
+        mos_mtmfs = [image+'.weight.tt0', image+'.weight.tt1', image+'.weight.tt2']
+
+        if mode == 'standard':
+            img_list = standard
+        if mode == 'mosaic':
+            img_list = standard+mosaic
+        if mode == 'mtmfs':
+            img_list = mtmfs
+        if mode == 'mos_mtmfs':
+            img_list = mtmfs+mos_mtmfs
+
+        return img_list
+
+    @stats_dict(test_dict)
     def test_tclean_alma_mem_cubemode_mosaic_briggs(self):
         '''Test memory usage in stages of tclean and check against reference values'''
         
@@ -150,6 +181,11 @@ class TestTcleanMemProf(unittest.TestCase):
                npixels=0, niter=0, pblimit=0.2, restoringbeam=[], cell=['0.94arcsec'],
                start='230.490186515GHz', outframe='LSRK', specmode='cube', chanchunks=-1,
                width='0.0610478663509MHz', gridder='mosaic', interactive=False, parallel=False)
+        
+        print("Starting the memory checks")
+        # Check that all images are created
+        report0 = th.checkall([imagename+'.psf',imagename+'.residual',imagename+'.pb',imagename+'.model',imagename+'.sumwt',imagename+'.weight'])
+
 
         # Check that memory profile file is created
         # Usual name of profile file is composed of: casa.synthesis.imager.memprofile.PID.HOSTNAME.DATE_TIME_when_test_started.txt
@@ -157,13 +193,13 @@ class TestTcleanMemProf(unittest.TestCase):
         # Check if mem profile was created by checking the casa log
         with open(templogfile) as mylog:
             for line in mylog:
-                match = re.search('casa.synthesis.imager.memprofile',line)                
-                if match:
-                    str_match = match.string
+                a_match = re.search('casa.synthesis.imager.memprofile',line)                
+                if a_match:
+                    str_match = a_match.string
                     break
                 
         mylog.close()
-        self.assertTrue(match, 'Memory profile filename is not found in casalog. Please, check if ~/.casa/rc has a setting synthesis.imager.memprofile.enable: 1')
+        self.assertTrue(a_match, 'Memory profile filename is not found in casalog. Please, check if ~/.casa/rc has a setting synthesis.imager.memprofile.enable: 1')
         
         # Get name of memprofile created by tclean    
         (start,middle,end)=str_match.partition('casa.synthesis.imager.memprofile')
@@ -174,42 +210,47 @@ class TestTcleanMemProf(unittest.TestCase):
         from collections import OrderedDict
         with open(mem_profile,'r') as mfile:
             memdict = OrderedDict()
-            for line in mfile:
+            maxFDSize = 0
+            for myrow in mfile:
                 linelist = []
-                print(line.rstrip())
-                if line.startswith('#'):
+                print(myrow.rstrip())
+                if myrow.startswith('#'):
                     continue
                  
-                linelist = line.split(',')
+                linelist = myrow.split(',')
                 tclean_step = str(linelist[-1].rstrip())
                 memdict[tclean_step.strip('[]')] = int(linelist[1])
-  
-        # For information, print the memory profile
-        
+                maxFDSize = max(maxFDSize, int(linelist[7]))
+          
  
         # Compare memory at [Set Weighting] step
         mfile.close()
         max_ref_memory = 300
-        (out, msg) = th.check_val_less_than(val=memdict['Set Weighting'], bound=max_ref_memory, valname='Memory at [Set Weigthing] step',
-                               testname ="check_val_less_than")    
+        (out,report1) = th.check_val_less_than(val=memdict['Set Weighting'], bound=max_ref_memory, valname='Memory at [Set Weigthing] step',
+                               testname ="check_val_less_than")  
         
-        # print out memory profile for information
-        self.assertTrue(out, msg)
         
         # Compare memory at [End SynthesisNormalizer] step
         # It will check for leaked memory in last step
         max_ref_memory = 500
-        (out, msg) = th.check_val_less_than(val=memdict['End SynthesisNormalizer'], bound=max_ref_memory, valname='Memory at [End SynthesisNormalizer] step')        
-        self.assertTrue(out, msg)
+        (out,report2) = th.check_val_less_than(val=memdict['End SynthesisNormalizer'], bound=max_ref_memory, valname='Memory at [End SynthesisNormalizer] step')        
         
         # Compare maximum memory in whole tclean run
         import operator
         step_max_mem = max(memdict.items(), key=operator.itemgetter(1))[1]
         step_name = max(memdict.items(), key=operator.itemgetter(1))[0]
         max_ref_memory = 1500
-        (out, msg) = th.check_val_less_than(val=step_max_mem, bound=max_ref_memory, valname='Memory at ['+step_name+'] step')        
-        self.assertTrue(out, msg)
-        
+        (out,report3) = th.check_val_less_than(val=step_max_mem, bound=max_ref_memory, valname='Memory at ['+step_name+'] step') 
+
+        # compare the maximum FDSize in the whole tclean run, expected to peak at 512 here, until CAS-8755 is fixed
+        (out, report4) = th.check_val_less_than(val=maxFDSize, bound=513, valname='FDSize')
+
+        # Send the full report
+        report = report0 + report1 + report2 + report3 + report4
+        add_to_dict(self, output = test_dict, dataset = input_ms)
+        test_dict['test_tclean_alma_mem_cubemode_mosaic_briggs']['report'] = report
+        self.assertTrue(th.check_final(pstr = report), msg = report)
+       
  
 ####    Suite: Required for CASA5     ####
 def suite():
