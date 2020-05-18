@@ -205,6 +205,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // cfwts2_p =  &cfCache_p->memCacheWt2_p[0];//new CFStore2;
 
     pop_p->init();
+    pop_p->setFMAWP(fmAWP_p);
 
     CFBuffer::initCFBStruct(cfbst_pub);
     //    rotatedConvFunc_p.data=new Array<Complex>();    
@@ -273,12 +274,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
       }
     muellerType_p = muellerType;
-    if (fmAWP_p) {
-	pop_p->init(muellerType_p, fmAWP_p);
-      }
-    else{
-      pop_p->init();
-    }
+    pop_p->init();
+    pop_p->setFMAWP(fmAWP_p);
     useDoubleGrid_p=doublePrecGrid;
     //    rotatedConvFunc_p.data=new Array<Complex>();
     CFBuffer::initCFBStruct(cfbst_pub);
@@ -314,6 +311,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
       }
     pop_p->init();
+    pop_p->setFMAWP(fmAWP_p);
+
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
     pointingOffsets_p = new PointingOffsets();

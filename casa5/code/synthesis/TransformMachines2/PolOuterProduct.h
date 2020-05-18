@@ -100,12 +100,18 @@ namespace casa{
     //============================= casacore::Functional Parts ============================
     //------------------------------------------------------------------
     //
-    void init(MuellerType type=DIAGONAL, casacore::Bool fmAWP=false)
+    void init(MuellerType type=DIAGONAL)
     {
-      std::cerr << "MuellerType in POP init is : "<<type <<std::endl;
-      muellerType_p = type;
+      if(fmAWP_p){
+	muellerType_p = FULL;
+	polMap_p=0;
+      }
+      else{
+	muellerType_p = type;
+      }
       makeMap();
       nelement_p=countNElements();
+
     };
     //
     //------------------------------------------------------------------
@@ -169,7 +175,7 @@ namespace casa{
     PolMapType& makeConjPolMat(const casacore::Vector<casacore::Int>& vbPol, const casacore::Vector<casacore::Int>& vbPol2ImMap);
     PolMapType& makeConjPol2CFMat(const casacore::Vector<casacore::Int>& vbPol, const casacore::Vector<casacore::Int>& vbPol2ImMap);
     void initCFMaps(const casacore::Vector<casacore::Int>& visPol, const casacore::Vector<casacore::Int>& visPolsUsed);
-
+    inline void setFMAWP(casacore::Bool fmawp = false){fmAWP_p = fmawp;}
     inline PolMapType& getPolMat() {return outerProduct2VBPolMap_p;};
     inline PolMapType& getConjPolMat() {return conjOuterProduct2VBPolMap_p;};
     inline PolMapType& getPol2CFMat() {return outerProductIndex2VBPolMap_p;};
@@ -180,6 +186,7 @@ namespace casa{
   protected:
     // casacore::LogIO& logIO() {return logIO_p;}
     // casacore::LogIO logIO_p;
+    bool fmAWP_p;
     casacore::RigidVector<casacore::RigidVector<casacore::Int, 4>, 4> muellerRows_p, conjMuellerRows_p;
     casacore::Matrix<casacore::Int> polMap_p, invIndexMap_p;
     casacore::Vector<casacore::RigidVector<casacore::Int,2> > indexMap_p;
