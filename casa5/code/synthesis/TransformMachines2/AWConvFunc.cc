@@ -65,13 +65,14 @@ namespace casa{
 using namespace casacore;
 using namespace casa::vi;
 
-AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
-			 const casacore::CountedPtr<PSTerm> psTerm,
-			 const casacore::CountedPtr<WTerm> wTerm,
-			 const casacore::Bool wbAWP,
-			 const casacore::Bool conjPB):
+    AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
+			   const casacore::CountedPtr<PSTerm> psTerm,
+			   const casacore::CountedPtr<WTerm> wTerm,
+			   const casacore::Bool wbAWP,
+			   const casacore::Bool fmAWP,
+			   const casacore::Bool conjPB):
     ConvolutionFunction(),aTerm_p(aTerm),psTerm_p(psTerm), wTerm_p(wTerm), pixFieldGrad_p(), 
-    wbAWP_p(wbAWP), conjPB_p(conjPB), baseCFB_p()
+    wbAWP_p(wbAWP), fmAWP_p(fmAWP), conjPB_p(conjPB), baseCFB_p()
   {
     if (psTerm->isNoOp() && aTerm->isNoOp())
       {
@@ -82,6 +83,11 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
       {
 	//log_l << "wbawp=True is ineffective when aterm is OFF.  Setting wbawp to False." << LogIO::NORMAL1;
 	wbAWP_p=false;
+      }
+    if (fmAWP && aTerm->isNoOp())
+      {
+	// log_l << "fmawp=True is ineffective when aterm is OFF.  Setting wbawp to False." << LogIO::NORMAL1;
+	// fmAWP_p=false;
       }
     
     pixFieldGrad_p.resize(2);pixFieldGrad_p(0)=0.0; pixFieldGrad_p(1)=0.0;
@@ -310,11 +316,11 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 
 		//tt=max(ftATermSq_l.get()); ftATermSq_l.put(abs(ftATermSq_l.get()/tt));
 
-		//{
-		//   ostringstream name;
-		//   name << "ftTermSq" << "_" << muellerElements(imx)(imy) <<".im";
-		//   storeImg(name,ftATermSq_l);
-		//}
+		{
+		  ostringstream name;
+		  name << "ftTermSq" << "_" << muellerElements(imx)(imy) <<".im";
+		  storeImg(name,ftATermSq_l);
+		}
 		// TempImage<Complex> ftATermSq_l(pbshp,cs_l);
 		// ftATermSq_l.set(Complex(1.0,0.0));
 		// aTerm.applySky(ftATermSq_l, vb, false, 0);
@@ -459,14 +465,14 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     		    Vector<Double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
     		    SpCS.setReferenceValue(refValue);
     		    cs.replaceCoordinate(SpCS,index);
-		    //tim.show("CSStuff:");
-    		    // {
+		    // tim.show("CSStuff:");
+    		    {
 		    // ostringstream name;
 		    //   name << "twoDPB.before" << iw << "_" << inu << "_" << muellerElements(imx)(imy) <<".im";
     		    //   storeImg(name,twoDPB_l);
-		      // name << "twoDPBSq.before" << iw << "_" << inu << "_" << muellerElements(imx)(imy) <<".im";
-    		      // storeImg(name,twoDPBSq_l);
-    		    // }
+		    //   name << "twoDPBSq.before" << iw << "_" << inu << "_" << muellerElements(imx)(imy) <<".im";
+    		    //   storeImg(name,twoDPBSq_l);
+    		    }
 		    //
 		    // Now FT the function and copy the data from
 		    // TempImages back to the CFBuffer buffers
@@ -510,8 +516,8 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		    Int supportBuffer = (Int)(getOversampling(psTerm, wTerm, aTerm)*2.0);
 		    if (!isDryRun)
 		      {
-			if (iw==0) wtcpeak = max(cfWtBuf);
-			cfWtBuf /= wtcpeak;
+			// if (iw==0) wtcpeak = max(cfWtBuf);
+			// cfWtBuf /= wtcpeak;
 		      }
 		    //tim.show("Norm");
 
@@ -558,16 +564,16 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 
 		    if (!isDryRun)
 		      {
-			cpeak = max(cfBuf);
-			cfBuf /= cpeak;
+			// cpeak = max(cfBuf);
+			// cfBuf /= cpeak;
 		      }
-		    //tim.show("Peaknorm:");
+		    // tim.show("Peaknorm:");
     		    // {
     		    //   ostringstream name;
     		    //   name << "twoDPB.after" << iw << "_" << inu << "_" << muellerElements(imx)(imy) << ".im";
     		    //   storeImg(name,twoDPB_l);
-    		    //   // name << "twoDPBSq.after" << iw << "_" << inu << "_" << muellerElements(imx)(imy) << ".im";
-    		    //   // storeImg(name,twoDPBSq_l);
+    		    //   name << "twoDPBSq.after" << iw << "_" << inu << "_" << muellerElements(imx)(imy) << ".im";
+    		    //   storeImg(name,twoDPBSq_l);
     		    // }
 
 		    if (!isDryRun)
@@ -591,14 +597,14 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		    if (!isDryRun)
 		      {
 			cfNorm=0; cfWtNorm=0;
-			cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
-			cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
+			// cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
+			// cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
 		      }
 		    //tim.show("Area*2:");
 
 		    //tim.mark();
-		    if (cfNorm != Complex(0.0)) cfBuf /= cfNorm;
-		    if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
+		    // if (cfNorm != Complex(0.0)) cfBuf /= cfNorm;
+		    // if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
 
 		    //tim.show("cfNorm*2:");
 
@@ -947,7 +953,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     conjPolMap = pop->getConjPolMat();
     conjPolIndexMap = pop->getConjPol2CFMat();
 
-    //cerr << "AWCF: " << polMap << endl << polIndexMap << endl << conjPolMap << endl << conjPolIndexMap << endl;
+    cerr << "AWCF: " << polMap << endl << polIndexMap << endl << conjPolMap << endl << conjPolIndexMap << endl;
     
     // for(uInt ip=0;ip<pp.nelements();ip++)
     // 	pp(ip)=translateStokesToCrossPol(skyStokes(ip));
@@ -1799,7 +1805,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 	//tim.mark();
 	// if (!isDryRun)
 	  {
-	    LatticeFFT::cfft2d(twoDPB_l);
+	    LatticeFFT::cfft2d(twoDPB_l); // Conversion back to CF from PB.
 	    LatticeFFT::cfft2d(twoDPBSq_l);
 	  }
 	//tim.show("FFT*2:");
@@ -1851,10 +1857,10 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 
 	//tim.mark();
 	// if (!isDryRun)
-	  {
-	    cpeak = max(cfBuf);
-	    cfBuf /= cpeak;
-	  }
+	  // {
+	  //   cpeak = max(cfBuf);
+	  //   cfBuf /= cpeak;
+	  // }
 	//tim.show("Peaknorm:");
 
 	// if (!isDryRun) 
@@ -1869,16 +1875,16 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 	//cfNorm=cfWtNorm=1.0;
 	// if ((wValue == 0) && (!isDryRun))
 	//if (miscInfo.wValue == 0)
-	  {
-	    cfNorm=0; cfWtNorm=0;
-	    cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
-	    cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
-	  }
-	//tim.show("Area*2:");
+	//   {
+	//     cfNorm=0; cfWtNorm=0;
+	//     cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
+	//     cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
+	//   }
+	// //tim.show("Area*2:");
 	
-	//tim.mark();
-	  if (cfNorm != Complex(0.0))    cfBuf /= cfNorm;
-	  if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
+	// //tim.mark();
+	//   if (cfNorm != Complex(0.0))    cfBuf /= cfNorm;
+	//   if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
 	//tim.show("cfNorm*2:");
 
 	//tim.mark();
@@ -1939,7 +1945,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     IPosition wCFStShape = cfwts2.getShape();
 
     //Matrix<Int> uniqueBaselineTypeList=makeBaselineList(aTerm_p->getAntTypeList());
-    Bool wbAWP, wTermOn;
+    Bool wbAWP, wTermOn, fmAWP;
 
     for (int iPA=0; iPA<cfsShape[0]; iPA++)
       for (int iB=0; iB<cfsShape[1]; iB++)
@@ -1974,10 +1980,11 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 			   skyMinFreq = casa::EVLABandMinFreqDefaults[bandID];
 			 }
 			 wbAWP=True; // Always true since the Freq. value is got from the coord. sys.
+			 fmAWP=False; // Follow up the fm pipes for it to be declared properly.
 			 wTermOn=(miscInfo.wValue > 0.0);
 
 			 CountedPtr<ConvolutionFunction> awCF = AWProjectFT::makeCFObject(miscInfo.telescopeName,
-											  aTermOn, psTermOn, wTermOn, True, wbAWP, conjBeams);
+											  aTermOn, psTermOn, wTermOn, True, wbAWP, fmAWP, conjBeams);
 			 (static_cast<AWConvFunc &>(*awCF)).aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 			 //aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 

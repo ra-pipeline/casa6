@@ -338,7 +338,7 @@ public:
   casacore::String movingSource;
   
   // For wb-aprojection ftm.
-  casacore::Bool aTermOn, psTermOn,mTermOn,wbAWP,usePointing, doPBCorr, conjBeams;
+  casacore::Bool aTermOn, psTermOn,mTermOn,wbAWP,fmAWP,usePointing, doPBCorr, conjBeams;
   casacore::String cfCache;
   casacore::Float computePAStep, rotatePAStep;
 

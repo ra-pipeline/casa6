@@ -119,6 +119,7 @@ public:
 		       const casacore::Bool psTermOn   = true,
 		       const casacore::Bool mTermOn    = false,
 		       const casacore::Bool wbAWP      = true,
+		       const casacore::Bool fmAWP      = false,
 		       const casacore::String cfCache  = "",
 		       const casacore::Bool usePointing = false,
 		       /* const casacore::Vector<casacore::Float> pointingOffsetSigDev=std::vector<casacore::Float>({10,10}), */
@@ -156,7 +157,8 @@ public:
 			  const casacore::Bool aTermOn,      
 			  const casacore::Bool psTermOn,     
 			  const casacore::Bool mTermOn,      
-			  const casacore::Bool wbAWP,        
+			  const casacore::Bool wbAWP,
+			  const casacore::Bool fmAWP,
 			  const casacore::String cfCache,    
 			  const casacore::Bool usePointing,
 			  /* const casacore::Vector<casacore::Float> pointingOffsetSigDev, */

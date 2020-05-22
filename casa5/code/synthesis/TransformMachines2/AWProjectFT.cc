@@ -136,6 +136,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 							    const Bool wTermOn,
 							    const Bool,// mTermOn,
 							    const Bool wbAWP,
+							    const Bool fmAWP,
 							    const Bool conjBeams)
   {
     (void)wTermOn;//Unused
@@ -156,8 +157,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP);
     //if ((ftmName=="mawprojectft") || (mTermOn))
 
-    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP, conjBeams);
-
+    cerr<<"FMAWP in AWP:makeCFObject : "<<fmAWP << endl;
+    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP,fmAWP, conjBeams);
     return awConvFunc;
   }
   //
@@ -170,12 +171,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
       pointingToImage(0), usezero_p(false),
       epJ_p(),
-      doPBCorrection(true), conjBeams_p(true),/*cfCache_p(cfcache),*/ paChangeDetector(),
+      doPBCorrection(true), conjBeams_p(true),fmAWP_p(false),/*cfCache_p(cfcache),*/ paChangeDetector(),
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false), paNdxProcessed_p(),
       visResampler_p(), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
     rotatedConvFunc_p(),
-    runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), po_p()
+    runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), pointingOffsets_p()
   {
     //    convSize=0;
     tangentSpecified_p=false;
@@ -202,13 +203,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     canComputeResiduals_p=DORES;
     // cfs2_p = &cfCache_p->memCache2_p[0];//new CFStore2;
     // cfwts2_p =  &cfCache_p->memCacheWt2_p[0];//new CFStore2;
+
     pop_p->init();
+    pop_p->setFMAWP(fmAWP_p);
+
     CFBuffer::initCFBStruct(cfbst_pub);
     //    rotatedConvFunc_p.data=new Array<Complex>();    
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
-    po_p->setOverSampling(convSampling);
+    pointingOffsets_p = new PointingOffsets();
+    pointingOffsets_p->setOverSampling(convSampling);
   }
   //
   //---------------------------------------------------------------
@@ -224,21 +228,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   Float pbLimit,
 			   Bool usezero,
 			   Bool conjBeams,
+			   Bool fmAWP,
 			   Bool doublePrecGrid,
 			   PolOuterProduct::MuellerType muellerType)
     : FTMachine(cfcache,cf), padding_p(1.0), nWPlanes_p(nWPlanes),
-      imageCache(0), cachesize(icachesize), tilesize(itilesize),
-      gridder(0), isTiled(false), arrayLattice( ), lattice( ), 
-      maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
-      pointingToImage(0), usezero_p(usezero),
-      // convFunc_p(), convWeights_p(),
-      epJ_p(),
-      doPBCorrection(doPBCorr), conjBeams_p(conjBeams), 
-      /*cfCache_p(cfcache),*/ paChangeDetector(),
-      rotateOTFPAIncr_p(0.1),
-      Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
-      visResampler_p(visResampler), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
-    rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), po_p()
+    imageCache(0), cachesize(icachesize), tilesize(itilesize),
+    gridder(0), isTiled(false), arrayLattice( ), lattice( ), 
+    maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
+    pointingToImage(0), usezero_p(usezero),
+    // convFunc_p(), convWeights_p(),
+    epJ_p(),
+    doPBCorrection(doPBCorr), conjBeams_p(conjBeams), fmAWP_p(fmAWP),
+    /*cfCache_p(cfcache),*/ paChangeDetector(),
+    rotateOTFPAIncr_p(0.1),
+    Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
+    visResampler_p(visResampler), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
+    rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), pointingOffsets_p()
   {
     //convSize=0;
     tangentSpecified_p=false;
@@ -268,22 +273,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cfs2_p = CountedPtr<CFStore2>(&(cfCache_p->memCache2_p)[0],false);//new CFStore2;
 	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
       }
+    muellerType_p = muellerType;
     pop_p->init();
+    pop_p->setFMAWP(fmAWP_p);
     useDoubleGrid_p=doublePrecGrid;
     //    rotatedConvFunc_p.data=new Array<Complex>();
     CFBuffer::initCFBStruct(cfbst_pub);
-    muellerType_p = muellerType;
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
-    po_p->setOverSampling(convSampling);
+    pointingOffsets_p = new PointingOffsets();
+    pointingOffsets_p->setOverSampling(convSampling);
     vb2CFBMap_p->setPOSigmaDev(pointingOffsetSigDev);
   }
   //
   //---------------------------------------------------------------
   //
   AWProjectFT::AWProjectFT(const RecordInterface& stateRec)
-    : FTMachine(),Second("s"),Radian("rad"),Day("d"),visResampler_p(), self_p(), vb2CFBMap_p(), po_p()
+    : FTMachine(),Second("s"),Radian("rad"),Day("d"),visResampler_p(), self_p(), vb2CFBMap_p(), pointingOffsets_p()
   {
     //
     // Construct from the input state record
@@ -305,10 +311,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
       }
     pop_p->init();
+    pop_p->setFMAWP(fmAWP_p);
+
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
-    po_p = new PointingOffsets();
-    po_p->setOverSampling(convSampling);
+    pointingOffsets_p = new PointingOffsets();
+    pointingOffsets_p->setOverSampling(convSampling);
   }
   //
   //----------------------------------------------------------------------
@@ -418,13 +426,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	paNdxProcessed_p = other.paNdxProcessed_p;
 	imRefFreq_p = other.imRefFreq_p;
 	conjBeams_p = other.conjBeams_p;
+	fmAWP_p = other.fmAWP_p;
 	rotateOTFPAIncr_p=other.rotateOTFPAIncr_p;
 	computePAIncr_p=other.computePAIncr_p;
 	runTime1_p = other.runTime1_p;
 	muellerType_p = other.muellerType_p;
 	previousSPWID_p = other.previousSPWID_p;
 	vb2CFBMap_p = other.vb2CFBMap_p;
-	po_p = other.po_p;
+	pointingOffsets_p = other.pointingOffsets_p;
 	//	self_p = other.self_p;
       };
     return *this;
@@ -1184,11 +1193,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // ATerm_OVERSAMPLING env. variable, (2) ATERM.OVERSAMPLING in
     // ~/.casa and (3) from existing CFCache.  This setting in the AWP
     // constructor will only get the default value from ATerm.h
-    po_p->setOverSampling(convFuncCtor_p->getOversampling());
+    pointingOffsets_p->setOverSampling(convFuncCtor_p->getOversampling());
     // PO::fetchPointingOffset() only updates the internal cache in PO
     // class.  PO::pullPointingOffset() is required to extract in the
     // calling class.
-    po_p->fetchPointingOffset(image,vb, doPointing);
+    pointingOffsets_p->fetchPointingOffset(image,vb, doPointing);
 
     Float dPA = paChangeDetector.getParAngleTolerance().getValue("rad");
     Quantity dPAQuant = Quantity(paChangeDetector.getParAngleTolerance());
@@ -1201,7 +1210,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p,
 						vb,
 						dPAQuant,
-						chanMap,polMap,po_p);
+						chanMap,polMap,pointingOffsets_p);
 
     if (cfSource == CFDefs::NOTCACHED)
       {
@@ -2485,14 +2494,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //timer_p.mark();
 
-    po_p->fetchPointingOffset(*image, vb, doPointing);
+    pointingOffsets_p->fetchPointingOffset(*image, vb, doPointing);
     if (makingPSF){
       cfwts2_p->invokeGC(vbs.spwID_p);
       vb2CFBMap_p->setDoPointing(doPointing);
       vb2CFBMap_p->makeVBRow2CFBMap(*cfwts2_p,
 				      vb,
 				      paChangeDetector.getParAngleTolerance(),
-				      chanMap,polMap,po_p);
+				      chanMap,polMap,pointingOffsets_p);
       // visResampler_p->makeVBRow2CFBMap(*cfwts2_p,*convFuncCtor_p, vb,
       // 				      paChangeDetector.getParAngleTolerance(),
       // 				      chanMap,polMap,pointingOffset);
@@ -2519,7 +2528,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	vb2CFBMap_p->setDoPointing(doPointing);
 	vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p, vb,
 				       paChangeDetector.getParAngleTolerance(),
-				       chanMap,polMap,po_p);
+				       chanMap,polMap,pointingOffsets_p);
 
       // visResampler_p->makeVBRow2CFBMap(*cfs2_p,*convFuncCtor_p, vb,
       // 				      paChangeDetector.getParAngleTolerance(),

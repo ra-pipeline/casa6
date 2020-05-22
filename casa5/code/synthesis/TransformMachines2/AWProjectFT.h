@@ -160,7 +160,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 								  const casacore::Bool psTermOn,
 								  const casacore::Bool wTermOn,
 								  const casacore::Bool mTermOn,
-								  const casacore::Bool wBAWP,
+								  const casacore::Bool wbAWP,
+								  const casacore::Bool fmAWP,
 								  const casacore::Bool conjBeams);
     AWProjectFT();
     
@@ -181,6 +182,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		casacore::Float pbLimit=5e-4,
 		casacore::Bool usezero=false,
 		casacore::Bool conjBeams_p=true,
+		casacore::Bool fmAWP_p=true,
 		casacore::Bool doublePrecGrid=false,
 		PolOuterProduct::MuellerType muellerType=PolOuterProduct::FULL);
     // </group>
@@ -203,6 +205,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual casacore::Bool getDOPBCorrection() {return doPBCorrection;};
     virtual void setConjBeams(casacore::Bool useit=true) {conjBeams_p=useit;};
     virtual casacore::Bool getConjBeams() {return conjBeams_p;};
+    virtual void setFMAWP(casacore::Bool useit=true) {fmAWP_p=useit;};
+    virtual casacore::Bool getFMAWP() {return fmAWP_p;};
 
     virtual casacore::Float getPBLimit() {return pbLimit_p;};
     // Initialize transform to Visibility plane using the image
@@ -511,7 +515,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::CountedPtr<SolvableVisJones> epJ_p;
     casacore::Double sigma;
     casacore::Int Nant_p, doPointing;
-    casacore::Bool doPBCorrection, makingPSF, conjBeams_p;
+    casacore::Bool doPBCorrection, makingPSF, conjBeams_p, fmAWP_p;
     
     //    casacore::CountedPtr<CFCache> cfCache_p;
     ParAngleChangeDetector paChangeDetector;
@@ -566,7 +570,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     casacore::CountedPtr<refim::FTMachine> self_p;
     casacore::CountedPtr<refim::VB2CFBMap> vb2CFBMap_p;
-    casacore::CountedPtr<refim::PointingOffsets> po_p;
+    casacore::CountedPtr<refim::PointingOffsets> pointingOffsets_p;
 
 #include "AWProjectFT.FORTRANSTUFF.INC"
   };

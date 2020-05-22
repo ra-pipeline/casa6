@@ -3161,7 +3161,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    mType="imagemosaic";
 	    if (wprojplanes>1 || wprojplanes==-1){ ftmachine="wprojectft"; }
 	  }
-	if(gridder=="awproject" || gridder=="awprojectft" || gridder=="awp")
+	if(gridder=="awproject" || gridder=="awprojectft" || gridder=="awp" || gridder=="fmawproject" || gridder=="fmawprojectft")
 	  {ftmachine="awprojectft";}
 	if(gridder=="singledish") {
 	  ftmachine="sd";
@@ -3189,6 +3189,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	err += readVal( inrec, String("psterm"), psTermOn );
 	err += readVal( inrec, String("mterm"), mTermOn );
  	err += readVal( inrec, String("wbawp"), wbAWP );
+	err += readVal( inrec, String("fmawp"), fmAWP );
 	err += readVal( inrec, String("cfcache"), cfCache );
 	err += readVal( inrec, String("usepointing"), usePointing );
 	err += readVal( inrec, String("pointingoffsetsigdev"), pointingOffsetSigDev );
@@ -3327,6 +3328,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     psTermOn   = true;
     mTermOn    = false;
     wbAWP      = true;
+    fmAWP      = true;
     cfCache  = "";
     usePointing = false;
     pointingOffsetSigDev.resize(0);
@@ -3376,6 +3378,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     gridpar.define("psterm",psTermOn );
     gridpar.define("mterm",mTermOn );
     gridpar.define("wbawp", wbAWP);
+    gridpar.define("fmawp", fmAWP);
     gridpar.define("cfcache", cfCache);
     gridpar.define("usepointing",usePointing );
     gridpar.define("pointingoffsetsigdev", pointingOffsetSigDev);

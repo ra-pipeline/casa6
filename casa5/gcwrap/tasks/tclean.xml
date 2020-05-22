@@ -1047,6 +1047,14 @@ HPX HEALPix grid.  -->
  </description>
       <value type="bool">True</value>
     </param>
+    <param type="bool" name="fmawp" subparam="true">
+           <shortdescription>Use Full Mueller A-terms</shortdescription>
+<description>Use polarization dependent A-terms
+                      Generates aperture illuminaion functions for the entire Mueller matrix
+		      to account for the off-axis polarization leakages at the time of gridding.
+ </description>
+      <value type="bool">True</value>
+    </param>
 
     <param type="bool" name="conjbeams" subparam="true">
            <shortdescription>Use conjugate frequency for wideband A-terms</shortdescription>
@@ -2738,6 +2746,7 @@ to use the correct direction in which the antenna is pointing with respect to th
 	 <default param="rotatepastep"><value>360.0</value></default>
          <default param="pointingoffsetsigdev"><value type="doubleArray"></value></default>
 	 <default param="wbawp"><value>True</value></default>
+	 <default param="fmawp"><value>False</value></default>
 	 <default param="mosweight"><value>False</value></default>
 	 <!--	 <default param="vptable"><value>""</value></default> -->
 	 <default param="pblimit"><value>0.2</value></default>
@@ -2755,6 +2764,7 @@ to use the correct direction in which the antenna is pointing with respect to th
 	 <default param="rotatepastep"><value>360.0</value></default>
          <default param="pointingoffsetsigdev"><value type="doubleArray"></value></default>
 	 <default param="wbawp"><value>True</value></default>
+	 <default param="fmawp"><value>False</value></default>
 	 <default param="mosweight"><value>False</value></default>
 <!--	 <default param="vptable"><value>""</value></default> -->
 	 <default param="pblimit"><value>0.2</value></default>

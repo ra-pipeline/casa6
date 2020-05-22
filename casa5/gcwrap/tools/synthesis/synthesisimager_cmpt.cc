@@ -304,6 +304,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 			    const bool psterm,//   = true,
 			    const bool mterm,//    = false,
 			    const bool wbawp,//      = true,
+			    const bool fmawp,//      = false,
 			    const std::string& cfcache,//  = "",
 			    const bool usepointing,// = false,
 			    const ::casac::variant& pointingoffsetsigdev,//=10.0,
@@ -408,7 +409,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 				    ntaylorterms, refFreq, 
 				    imageprojection, cdistance, freqframetype, tracksource, trackDir, overwrite,
 				    padding, useautocorr, usedoubleprec, wprojplanes, convfunc, startmodel, aterm,
-				    psterm, mterm,wbawp, cfcache,usepointing,dopbcorr,conjbeams,computepastep,rotatepastep);
+				    psterm, mterm,wbawp, fmawp, cfcache,usepointing,dopbcorr,conjbeams,computepastep,rotatepastep);
     } 
   catch  (AipsError x) 
     {

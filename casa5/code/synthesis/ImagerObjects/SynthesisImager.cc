@@ -624,6 +624,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				    const Bool psTermOn,//   = true,
 				    const Bool mTermOn,//    = false,
 				    const Bool wbAWP,//      = true,
+				    const Bool fmAWP,//      = false,
 				    const String cfCache,//  = "",
 				    const Bool usePointing,// = false,
 				    const Bool doPBCorr,//   = true,
@@ -676,6 +677,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   gridpars.psTermOn=psTermOn;
   gridpars.mTermOn=mTermOn;
   gridpars.wbAWP=wbAWP;
+  gridpars.fmAWP=fmAWP;
   gridpars.cfCache=cfCache;
   gridpars.usePointing=usePointing;
   gridpars.doPBCorr=doPBCorr;
@@ -754,7 +756,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			gridpars.padding,gridpars.useAutoCorr,gridpars.useDoublePrec,
 			gridpars.convFunc,
 			gridpars.aTermOn,gridpars.psTermOn, gridpars.mTermOn,
-			gridpars.wbAWP,gridpars.cfCache,gridpars.usePointing,
+			gridpars.wbAWP,gridpars.fmAWP,gridpars.cfCache,gridpars.usePointing,
 			gridpars.doPBCorr,gridpars.conjBeams,
 			gridpars.computePAStep,gridpars.rotatePAStep,
 			gridpars.interpolation, impars.freqFrameValid, 1000000000,  16, impars.stokes,
@@ -1681,6 +1683,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					const Bool psTermOn,         //= true,
 					const Bool mTermOn,          //= false,
 					const Bool wbAWP,            //= true,
+					const Bool fmAWP,            //= false,
 					const String cfCache,        //= "",
 					const Bool usePointing,       //= false,
 					const Bool doPBCorr,         //= true,
@@ -1734,7 +1737,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if ((ftname == "awprojectft") || (ftname== "mawprojectft") || (ftname == "protoft")) {
       createAWPFTMachine(theFT, theIFT, ftname, facets, wprojplane, 
 			 padding, useAutocorr, useDoublePrec, gridFunction,
-			 aTermOn, psTermOn, mTermOn, wbAWP, cfCache, 
+			 aTermOn, psTermOn, mTermOn, wbAWP, fmAWP, cfCache, 
 			 usePointing, doPBCorr, conjBeams, computePAStep,
 			 rotatePAStep, cache,tile,imageNamePrefix);
     }
@@ -1818,6 +1821,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					   const Bool psTermOn,         //= true,
 					   const Bool mTermOn,          //= false,
 					   const Bool wbAWP,            //= true,
+					   const Bool,// fmAWP,            //= false,
 					   const String cfCache,        //= "",
 					   const Bool usePointing,       //= false,
 					   const Bool doPBCorr,         //= true,
