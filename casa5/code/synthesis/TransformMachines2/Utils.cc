@@ -783,12 +783,15 @@ namespace casa{
     }
     template 
     Int SynthesisUtils::getenv(const char *name, const Int defaultVal);
-  template 
+    template 
     Bool SynthesisUtils::getenv(const char *name, const Bool defaultVal);
-  template 
+    template 
     Float SynthesisUtils::getenv(const char *name, const Float defaultVal);
-  template 
+    template 
+    string SynthesisUtils::getenv(const char *name, const string defaultVal);
+    template 
     double SynthesisUtils::getenv(const char *name, const double defaultVal);
+
 
   Float SynthesisUtils::libreSpheroidal(Float nu) 
   {

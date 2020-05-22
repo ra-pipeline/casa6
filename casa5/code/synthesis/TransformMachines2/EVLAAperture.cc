@@ -90,6 +90,11 @@ namespace casa{
 	  else if ((refFreq >=26.5E9) && (refFreq <=40.8E9))  return BeamCalc_EVLA_A;
 	  else if ((refFreq >=40.0E9) && (refFreq <=50.0E9))  return BeamCalc_EVLA_Q;
 	}
+      else
+	if (telescopeName == "MeerKAT")
+	  {
+	    if      ((refFreq >= 0.8E9) && (refFreq <= 2.1E9))  return BeamCalc_EVLA_L;
+	  }
     ostringstream mesg;
     log_l << telescopeName << "/" << refFreq << "(Hz) combination not recognized." << LogIO::EXCEPTION;
     return -1;
@@ -108,7 +113,7 @@ namespace casa{
       .observation().telescopeName().getColumn();
     for(uInt nt=0;nt<telescopeNames.nelements();nt++)
       {
-	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
+	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA") && (telescopeNames(nt) != "MeerKAT"))
 	  {
 	    String mesg="We can handle only (E)VLA antennas for now.\n";
 	    mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";

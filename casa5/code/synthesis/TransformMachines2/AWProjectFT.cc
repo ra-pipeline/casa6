@@ -117,7 +117,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // MSObservationColumns msoc(ms.observation());
     // String ObsName=msoc.telescopeName()(0);
-    if ((telescopeName == "EVLA") || (telescopeName == "VLA"))
+    if ((telescopeName == "EVLA") || (telescopeName == "VLA") || (telescopeName == "MeerKAT"))
       return new EVLAAperture();
     else
       {

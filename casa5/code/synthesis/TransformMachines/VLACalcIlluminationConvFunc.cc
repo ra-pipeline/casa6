@@ -56,7 +56,7 @@ namespace casa{
   {
 
     LogIO logIO(LogOrigin("VLACalcIlluminationConvFunc","ctor"));
-    ap.oversamp = 3;
+    ap.oversamp = 10;
     ap.x0=-13.0; ap.y0=-13.0;
     ap.dx=0.5; ap.dy=0.5;
 
@@ -166,15 +166,15 @@ namespace casa{
     regridAperture(skyCS, skyShape, uvGrid, pa, doSquint, bandID, muellerTerm,freqVal);
     
     pbImage.setCoordinateInfo(skyCS);
-    // {
-    //   string name("aperture.im");
-    //   storeImg(name,*(ap.aperture));
-    // }
+    {
+      string name("aperture.im");
+      storeImg(name,*(ap.aperture));
+    }
     fillPB(*(ap.aperture),pbImage);
-    //{
-    //   string name("apb.im");
-    //   storeImg(name,pbImage);
-    //}
+    {
+      string name("apb.im");
+      storeImg(name,pbImage);
+    }
   }
   //--------------------------------------------------------------------------
   // Write PB^2 to the pbImage

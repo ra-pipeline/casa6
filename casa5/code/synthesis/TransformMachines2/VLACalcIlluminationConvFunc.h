@@ -31,7 +31,9 @@
 
 #include <synthesis/TransformMachines2/IlluminationConvFunc.h>
 //#include <synthesis/MeasurementComponents/BeamCalcConstants.h>
-#include <synthesis/TransformMachines/BeamCalc.h>
+//#include <synthesis/TransformMachines/BeamCalc.h>
+#include <synthesis/TransformMachines/ZernikeCalc.h>
+#include <synthesis/TransformMachines2/ZernikeCalc.h>
 //#include <synthesis/MeasurementComponents/BeamCalcAntenna.h>
 #include <synthesis/MeasurementComponents/CExp.new3.h>
 #include <synthesis/MeasurementComponents/ExpCache.h>
@@ -51,8 +53,11 @@ namespace casa{
     VLACalcIlluminationConvFunc();
     VLACalcIlluminationConvFunc(casacore::Int n):
       IlluminationConvFunc(n),
-      convFunc_p(),resolution(),pbRead_p(false),freq_p(0),lastPA(0),ap()
-    {pbRead_p=false;};
+      convFunc_p(),resolution(),pbRead_p(false),freq_p(0),lastPA(0),ap(),ZC_p()
+    {
+      pbRead_p=false;
+      ZC_p = new ZernikeCalc2;
+    };
     ~VLACalcIlluminationConvFunc() {delete ap.aperture;};
 
     void setBandID(casacore::Int bandID) {ap.band=bandID;}
@@ -132,6 +137,7 @@ namespace casa{
     casacore::Bool pbRead_p;
     casacore::Float freq_p,lastPA;
     ApertureCalcParams ap;
+    casacore::CountedPtr<ZernikeCalc2> ZC_p;
   };
   };
 };

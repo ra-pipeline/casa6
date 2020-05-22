@@ -54,12 +54,12 @@ namespace casa{
   //------------------------------------------------------------------------
   //
   VLACalcIlluminationConvFunc::VLACalcIlluminationConvFunc():
-    IlluminationConvFunc(),convFunc_p(),resolution(),pbRead_p(false),freq_p(0),lastPA(0),ap()
+    IlluminationConvFunc(),convFunc_p(),resolution(),pbRead_p(false),freq_p(0),lastPA(0),ap(), ZC_p()
   {
 
     LogIO logIO(LogOrigin("VLACalcIlluminationConvFunc","ctor"));
-    ap.oversamp = 3;
-    ap.x0=-13.0; ap.y0=-13.0;
+    ap.oversamp = 20;
+    ap.x0=-12.5; ap.y0=-12.5;
     ap.dx=0.5; ap.dy=0.5;
 
     ap.nx=ap.ny=104;
@@ -74,6 +74,7 @@ namespace casa{
     ap.aperture = new TempImage<Complex>();
     if (maximumCacheSize() > 0) ap.aperture->setMaximumCacheSize(maximumCacheSize());
     ap.aperture->resize(shape);
+    ZC_p = new ZernikeCalc2 ;
 
   }
 
@@ -265,16 +266,31 @@ namespace casa{
   {
     IPosition apertureShape(ap.aperture->shape());
     apertureShape(0) = ap.nx;  apertureShape(1) = ap.ny;
+
     ap.aperture->resize(apertureShape);
     ap.aperture->set(0.0);
-    //BeamCalc::Instance()->calculateAperture(&ap,inStokes);
-    //cerr << ap.aperture->shape() << " " << inStokes << endl;
+    const string wc = "ZC";
+    string whichcalc = SynthesisUtils::getenv("CALCAP",wc);
+    
+    // if (whichcalc == NULL) {
 
-    // If full-pol. imaging, compute all 4 pols., else only the one given by inStokes.
-    BeamCalc::Instance()->calculateAperture(&ap);// The call in the absence of instokes allows the computation of all
-    //BeamCalc::Instance()->calculateAperture(&ap,inStokes);// The call in the absence of instokes allows the computation of all
-                                                            // the four jones parameters at one time.
-}
+    //   throw AipsError("$CALCAP not defined. Must be BC (beamcalc) or ZC (zernikecalc).");
+    // }
+
+
+    if (whichcalc == "BC"){
+      cout << "Using BeamCalc" << endl;
+      BeamCalc::Instance()->calculateAperture(&ap);
+    }
+    else if (whichcalc == "ZC"){
+      cout << "Using ZernikeCalc" << endl;
+      ZernikeCalc::Instance()->buildApertureZ(&ap);
+    }
+    else if (whichcalc == "ZC2"){
+      cout<<"Using ZernikeCalc2" << endl;
+      ZC_p->buildAperture(ap);
+    }
+  }
   //
   //--------------------------------------------------------------------------
   //
@@ -383,37 +399,43 @@ namespace casa{
 		  ap.aperture->putAt(val*conj(Rval),tndx);
 		}
       }
-//    cout<<"Completed the regrid Aperture step"; 
+
+    //cout<<"Completed the regrid Aperture step"; 
     // Vector<Int> poln(4);
     // poln(0) = Stokes::RR;
     // poln(1) = Stokes::RL;
     // poln(2) = Stokes::LR;
     // poln(3) = Stokes::LL;
+
     Vector<Int> poln(1); poln(0)=inStokes;
     StokesCoordinate polnCoord(poln);
     SpectralCoordinate spectralCoord(MFrequency::TOPO,Freq,1.0,0.0);
-    //    uvCoords.addCoordinate(dirCoord);
+
+    //uvCoords.addCoordinate(dirCoord);
     index = uvCoords.findCoordinate(Coordinate::STOKES);
     uvCoords.replaceCoordinate(polnCoord,index);
     index = uvCoords.findCoordinate(Coordinate::SPECTRAL);
     uvCoords.replaceCoordinate(spectralCoord,index);
+
     //logIO << "The Stokes coordinate is", poln(0)<< LogIO::POST;
     ap.aperture->setCoordinateInfo(uvCoords);
-     if (doSquint==true)
-    {
+
+    //  if (doSquint==true)
+    // {
     //  String name("aperture.im");
     //  storeImg(name,*(ap.aperture));
-    }
+    // }
+
     
-    //
     // Now FT the re-gridded Fourier plane to get the primary beam.
-    //
+    // Do not comment this line out kills mueller production
     ftAperture(*(ap.aperture),muellerTerm);
-     if (doSquint==true)
-    {
+    
+    //  if (doSquint==true)
+    // {
     //  String name("ftaperture.im");
     //  storeImg(name,*(ap.aperture));
-    }
+    // }
     
   }
   void VLACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
@@ -705,10 +727,10 @@ namespace casa{
     //
     // Make SkyJones
     //
-    // {
-       //String name("uvgrid.im");
-       //storeImg(name,uvgrid);
-    // }
+    //{
+    //   String name("uvgrid.im");
+    //   storeImg(name,uvgrid);
+    //}
     LatticeFFT::cfft2d(uvgrid);
 //    {
 //      Int index = uvgrid.coordinates().findCoordinate(Coordinate::STOKES);
@@ -719,10 +741,10 @@ namespace casa{
       //tt << name << "_"<< inStokes;
       //storeImg(String(tt),uvgrid);
 //    }
-    // {
-       //String name("ftuvgrid.im");
-       //storeImg(name,uvgrid);
-    // }
+    //{
+    //   String name("ftuvgrid.im");
+    //   storeImg(name,uvgrid);
+    //}
     
     // Now make SkyMuller
     //
@@ -798,7 +820,7 @@ namespace casa{
 //      }
       //{
          //skyJones.put(buf);
-	// ostringstream tt;
+	 //ostringstream tt;
          //String name("skyjones.im");
          //tt << name << "_" << inStokes;    
          //storeImg(tt.string(),skyJones);
@@ -852,14 +874,15 @@ namespace casa{
     
     IPosition t(4,0,0,0,0),n0(4,0,0,0,0),n1(4,0,0,0,0);
     
+    /* XXX Jones buffer here - write out aperture.im and ftaperture.im */
     skyJones.put(buf);
-//    ostringstream tt;
-//    String name("skyjones.im");
-//    tt << name << "_"<< inStokes;
-//    storeImg(String(tt),skyJones);
+//  ostringstream tt;
+//  String name("skyjones.im");
+//  tt << name << "_"<< inStokes;
+//  storeImg(String(tt),skyJones);
 //    skyJones.put(buf);
-//  cout<<"Finished writing the initial sky jones \n";
-//    exit(0);
+//cout<<"Finished writing the initial sky jones \n";
+ //exit(-1);
 //    skyMuller(buf,shape, inStokes);
 
     Float Normalizesq,pqscale=1.0;
@@ -888,6 +911,7 @@ namespace casa{
 		   // else
 		  tmp(t)= conj(tmp(t)/(sqrt(Normalizesq)));
 	
+
   // cout<<"The Jones Matrix has been normalized using:"<< sqrt(Normalizesq)<<"\n";
     skyJones.put(tmp);
    // ostringstream tt1;
@@ -896,8 +920,7 @@ namespace casa{
    // storeImg(String(tt1),skyJones);
    // // exit(0);
    // // skyJones.put(tmp);
-   // cout<<"Finished writing the normalized conjugate sky jones \n";
-		
+   // cout<<"Finished writing the normalized conjugate sky jones \n";		
    // cout<<"Begining the compute of Mueller Matrix term images \n";
 
     IPosition sliceStart0(4,0,0,0,0),sliceStart1(4,0,0,0,1),sliceLength0(4,shape(0),shape(1),1,1),sliceLength1(4,shape(0),shape(1),1,1);

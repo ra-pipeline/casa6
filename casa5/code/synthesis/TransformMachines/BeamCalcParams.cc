@@ -20,6 +20,15 @@ namespace casa{
       2.0E9, 4.0E9, 8.0E9, 12.0E9, 18.0E9, 26.5E9, 40.0E9, 50.0E9
     };
 
+  Double MeerKATBandMinFreqDefaults[EVLABeamCalc_NumBandCodes] = 
+    {
+      0.8E9, 2.0E9, 4.0E9, 8.0E9, 12.0E9, 18.0E9, 26.5E9, 40.0E9 
+    };
+  Double MeerKATBandMaxFreqDefaults[EVLABeamCalc_NumBandCodes] = 
+    {
+      2.0E9, 4.0E9, 8.0E9, 12.0E9, 18.0E9, 26.5E9, 40.0E9, 50.0E9
+    };
+
   BeamCalcGeometry VLABeamCalcGeometryDefaults[VLABeamCalc_NumBandCodes] = 
     {
       /* Format of each entry:
@@ -260,6 +269,5 @@ namespace casa{
 	0.,0.
       }
     };
-
 };
 
