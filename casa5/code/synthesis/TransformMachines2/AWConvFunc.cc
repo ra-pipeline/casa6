@@ -316,11 +316,11 @@ using namespace casa::vi;
 
 		//tt=max(ftATermSq_l.get()); ftATermSq_l.put(abs(ftATermSq_l.get()/tt));
 
-		//{
-		//   ostringstream name;
-		//   name << "ftTermSq" << "_" << muellerElements(imx)(imy) <<".im";
-		//   storeImg(name,ftATermSq_l);
-		//}
+		{
+		  ostringstream name;
+		  name << "ftTermSq" << "_" << muellerElements(imx)(imy) <<".im";
+		  storeImg(name,ftATermSq_l);
+		}
 		// TempImage<Complex> ftATermSq_l(pbshp,cs_l);
 		// ftATermSq_l.set(Complex(1.0,0.0));
 		// aTerm.applySky(ftATermSq_l, vb, false, 0);
@@ -465,14 +465,14 @@ using namespace casa::vi;
     		    Vector<Double> refValue; refValue.resize(1); refValue(0)=cfRefFreq;
     		    SpCS.setReferenceValue(refValue);
     		    cs.replaceCoordinate(SpCS,index);
-		    //tim.show("CSStuff:");
-    		    // {
+		    // tim.show("CSStuff:");
+    		    {
 		    // ostringstream name;
 		    //   name << "twoDPB.before" << iw << "_" << inu << "_" << muellerElements(imx)(imy) <<".im";
     		    //   storeImg(name,twoDPB_l);
-		      // name << "twoDPBSq.before" << iw << "_" << inu << "_" << muellerElements(imx)(imy) <<".im";
-    		      // storeImg(name,twoDPBSq_l);
-    		    // }
+		    //   name << "twoDPBSq.before" << iw << "_" << inu << "_" << muellerElements(imx)(imy) <<".im";
+    		    //   storeImg(name,twoDPBSq_l);
+    		    }
 		    //
 		    // Now FT the function and copy the data from
 		    // TempImages back to the CFBuffer buffers
@@ -516,8 +516,8 @@ using namespace casa::vi;
 		    Int supportBuffer = (Int)(getOversampling(psTerm, wTerm, aTerm)*2.0);
 		    if (!isDryRun)
 		      {
-			if (iw==0) wtcpeak = max(cfWtBuf);
-			cfWtBuf /= wtcpeak;
+			// if (iw==0) wtcpeak = max(cfWtBuf);
+			// cfWtBuf /= wtcpeak;
 		      }
 		    //tim.show("Norm");
 
@@ -564,16 +564,16 @@ using namespace casa::vi;
 
 		    if (!isDryRun)
 		      {
-			cpeak = max(cfBuf);
-			cfBuf /= cpeak;
+			// cpeak = max(cfBuf);
+			// cfBuf /= cpeak;
 		      }
-		    //tim.show("Peaknorm:");
+		    // tim.show("Peaknorm:");
     		    // {
     		    //   ostringstream name;
     		    //   name << "twoDPB.after" << iw << "_" << inu << "_" << muellerElements(imx)(imy) << ".im";
     		    //   storeImg(name,twoDPB_l);
-    		    //   // name << "twoDPBSq.after" << iw << "_" << inu << "_" << muellerElements(imx)(imy) << ".im";
-    		    //   // storeImg(name,twoDPBSq_l);
+    		    //   name << "twoDPBSq.after" << iw << "_" << inu << "_" << muellerElements(imx)(imy) << ".im";
+    		    //   storeImg(name,twoDPBSq_l);
     		    // }
 
 		    if (!isDryRun)
@@ -597,14 +597,14 @@ using namespace casa::vi;
 		    if (!isDryRun)
 		      {
 			cfNorm=0; cfWtNorm=0;
-			cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
-			cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
+			// cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
+			// cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
 		      }
 		    //tim.show("Area*2:");
 
 		    //tim.mark();
-		    if (cfNorm != Complex(0.0)) cfBuf /= cfNorm;
-		    if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
+		    // if (cfNorm != Complex(0.0)) cfBuf /= cfNorm;
+		    // if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
 
 		    //tim.show("cfNorm*2:");
 
@@ -1805,7 +1805,7 @@ using namespace casa::vi;
 	//tim.mark();
 	// if (!isDryRun)
 	  {
-	    LatticeFFT::cfft2d(twoDPB_l);
+	    LatticeFFT::cfft2d(twoDPB_l); // Conversion back to CF from PB.
 	    LatticeFFT::cfft2d(twoDPBSq_l);
 	  }
 	//tim.show("FFT*2:");
@@ -1857,10 +1857,10 @@ using namespace casa::vi;
 
 	//tim.mark();
 	// if (!isDryRun)
-	  {
-	    cpeak = max(cfBuf);
-	    cfBuf /= cpeak;
-	  }
+	  // {
+	  //   cpeak = max(cfBuf);
+	  //   cfBuf /= cpeak;
+	  // }
 	//tim.show("Peaknorm:");
 
 	// if (!isDryRun) 
@@ -1875,16 +1875,16 @@ using namespace casa::vi;
 	//cfNorm=cfWtNorm=1.0;
 	// if ((wValue == 0) && (!isDryRun))
 	//if (miscInfo.wValue == 0)
-	  {
-	    cfNorm=0; cfWtNorm=0;
-	    cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
-	    cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
-	  }
-	//tim.show("Area*2:");
+	//   {
+	//     cfNorm=0; cfWtNorm=0;
+	//     cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
+	//     cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
+	//   }
+	// //tim.show("Area*2:");
 	
-	//tim.mark();
-	  if (cfNorm != Complex(0.0))    cfBuf /= cfNorm;
-	  if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
+	// //tim.mark();
+	//   if (cfNorm != Complex(0.0))    cfBuf /= cfNorm;
+	//   if (cfWtNorm != Complex(0.0)) cfWtBuf /= cfWtNorm;
 	//tim.show("cfNorm*2:");
 
 	//tim.mark();

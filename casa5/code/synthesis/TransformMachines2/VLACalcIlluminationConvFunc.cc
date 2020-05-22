@@ -862,7 +862,7 @@ namespace casa{
 //    exit(0);
 //    skyMuller(buf,shape, inStokes);
 
-    Float Normalizesq,pqscale=100.0;
+    Float Normalizesq,pqscale=1.0;
     Int midx,midy;
     Normalizesq=0;
     midx = shape(0)/2; // This gives the central pixel(not the peak) of RR and LL.
@@ -873,21 +873,22 @@ namespace casa{
 	for(t(3)=0;t(3)<shape(3);t(3)++) // The freq axis each one of 4 chans contains a jones element
 	    for(t(1)=0;t(1)<shape(1);t(1)++)
 		for(t(0)=0;t(0)<shape(0);t(0)++)
-		    if((t(0)== midx)&&(t(1)==midy))
-			Normalizesq = Normalizesq + abs(buf(t)*buf(t))/2.0; // This needs to be changed so that Normalizesq stays complex 
-
-
+		  if((t(0)== midx)&&(t(1)==midy)){
+		    // cerr << "Jones element " << t(3)<< " " << buf(t)*conj(buf(t)) << endl;
+		    Normalizesq = Normalizesq + abs(buf(t)*conj(buf(t)))/2.0; // This needs to be changed so that Normalizesq stays complex 
+		  }
+    
     for(t(2)=0;t(2)<shape(2);t(2)++)
 	 for(t(3)=0;t(3)<shape(3);t(3)++)
 	    for(t(1)=0;t(1)<shape(1);t(1)++)
 	  	for(t(0)=0;t(0)<shape(0);t(0)++)
-		   if((t(3)==1)||(t(3)==2))
-		   	tmp(t)=pqscale*conj(tmp(t)/sqrt(Normalizesq)); // This is the crosshand scale factor to be determined and hardcoded, currently is arbitrary.
+		   // if((t(3)==1)||(t(3)==2))
+		   // 	// tmp(t)=pqscale*conj(tmp(t)/sqrt(Normalizesq)); // This is the crosshand scale factor to be determined and hardcoded, currently is arbitrary.
 		   
-		   else
-		   	tmp(t)=conj(tmp(t)/sqrt(Normalizesq));
+		   // else
+		  tmp(t)= conj(tmp(t)/(sqrt(Normalizesq)));
 	
-//  cout<<"The Jones Matrix has been normalized using:"<< sqrt(Normalizesq)<<"\n";
+  // cout<<"The Jones Matrix has been normalized using:"<< sqrt(Normalizesq)<<"\n";
     skyJones.put(tmp);
    // ostringstream tt1;
    // String name1("skyjones_normalized_conj.im");
@@ -897,7 +898,7 @@ namespace casa{
    // // skyJones.put(tmp);
    // cout<<"Finished writing the normalized conjugate sky jones \n";
 		
-//    cout<<"Begining the compute of Mueller Matrix term images \n";
+   // cout<<"Begining the compute of Mueller Matrix term images \n";
 
     IPosition sliceStart0(4,0,0,0,0),sliceStart1(4,0,0,0,1),sliceLength0(4,shape(0),shape(1),1,1),sliceLength1(4,shape(0),shape(1),1,1);
     IPosition sliceStart2(4,0,0,0,2),sliceStart3(4,0,0,0,3),sliceLength2(4,shape(0),shape(1),1,1),sliceLength3(4,shape(0),shape(1),1,1);
@@ -921,10 +922,10 @@ namespace casa{
     M0=M1=M2=M3=tmp;
 //  We will initialize the Mueller rows to zero as per need and then slice and return with only the first slice with written values
       
-    M0(s0)=Jp*conj(Jp); M0(s1)=Jp*conj(Jpq); M0(s2)=Jpq*conj(Jp); M0(s3)=Jpq*conj(Jpq);
-    M1(s0)=Jp*conj(Jqp); M1(s1)=Jp*conj(Jq); M1(s2)=Jpq*conj(Jqp); M1(s3)=Jpq*conj(Jq);
-    M2(s0)=Jqp*conj(Jp); M2(s1)=Jqp*conj(Jpq); M2(s2)=Jq*conj(Jq); M2(s3)=Jq*conj(Jpq);
-    M3(s0)=Jqp*conj(Jqp); M3(s1)=Jqp*conj(Jq); M3(s2)=Jq*conj(Jqp); M3(s3)=Jq*conj(Jq);
+    // M0(s0)=Jp*conj(Jp); M0(s1)=Jp*conj(Jpq); M0(s2)=Jpq*conj(Jp); M0(s3)=Jpq*conj(Jpq);
+    // M1(s0)=Jp*conj(Jqp); M1(s1)=Jp*conj(Jq); M1(s2)=Jpq*conj(Jqp); M1(s3)=Jpq*conj(Jq);
+    // M2(s0)=Jqp*conj(Jp); M2(s1)=Jqp*conj(Jpq); M2(s2)=Jq*conj(Jq); M2(s3)=Jq*conj(Jpq);
+    // M3(s0)=Jqp*conj(Jqp); M3(s1)=Jqp*conj(Jq); M3(s2)=Jq*conj(Jqp); M3(s3)=Jq*conj(Jq);
 //  cout<<"Slicing Complete"<<"\n";
 //    cout<<"Mueller row selection in place is :" << muellerTerm << "\n";
     if (muellerTerm <= 3)
