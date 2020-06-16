@@ -310,11 +310,11 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 
 		//tt=max(ftATermSq_l.get()); ftATermSq_l.put(abs(ftATermSq_l.get()/tt));
 
-		//{
-		//   ostringstream name;
-		//   name << "ftTermSq" << "_" << muellerElements(imx)(imy) <<".im";
-		//   storeImg(name,ftATermSq_l);
-		//}
+		{
+		  // ostringstream name;
+		  // name << "ftTermSq" << "_" << muellerElements(imx)(imy) <<".im";
+		  // storeImg(name,ftATermSq_l);
+		}
 		// TempImage<Complex> ftATermSq_l(pbshp,cs_l);
 		// ftATermSq_l.set(Complex(1.0,0.0));
 		// aTerm.applySky(ftATermSq_l, vb, false, 0);
@@ -1191,10 +1191,10 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     if ((xSupport*sampling + int(sampling/2.0+0.5)) > convFuncOrigin)
       {
 	LogIO log_l(LogOrigin("AWConvFunc2", "setUpCFSupport[R&D]"));
-
-	log_l << "Convolution function support size > N/2.  Limiting it to N/2 "
-	      << "(threshold = " << threshold << ")."
-	      << LogIO::WARN;
+	ostringstream msg;
+	msg << "Convolution function support size > N/2.  Limiting it to N/2 "
+	    << "(threshold = " << threshold << ").";// << LogIO::WARN;
+	throw(CFBufferLimitHit(msg.str().c_str()));
 	xSupport = ySupport = (Int)(convFuncOrigin/sampling-1);
       }
 
@@ -1994,46 +1994,64 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 			 // disk space and i/o -- the CFs are supposed
 			 // to be empty anyway at this stage!)
 			 convSize=xSupport; 
+			 Bool retryCF=false;
+			 do
+			   {
+			     try
+			       {
+				 IPosition start(4, 0, 0, 0, 0);
+				 IPosition pbSlice(4, convSize, convSize, 1, 1);
+			 
+				 Matrix<Complex> screen(convSize, convSize);
+			 
+				 {
+				   // Set up the anti-aliasing operator (psTerm_p) for this CF.
+				   Int inner=convSize/(convSampling);
 
-			 IPosition start(4, 0, 0, 0, 0);
-			 IPosition pbSlice(4, convSize, convSize, 1, 1);
+				   //Float psScale = (2*coords.increment()(0))/(nx*image.coordinates().increment()(0));
+				   Float innerQuaterFraction=1.0;
+				   innerQuaterFraction=refim::SynthesisUtils::getenv("AWCF.FUDGE",innerQuaterFraction);
 			 
-			 Matrix<Complex> screen(convSize, convSize);
-			 
-			 {
-			   // Set up the anti-aliasing operator (psTerm_p) for this CF.
-			   Int inner=convSize/(convSampling);
+				   Double lambdaByD = innerQuaterFraction*1.22*C::c/skyMinFreq/miscInfo.diameter;
+				   Double FoV_x = fabs(skyNX*skyIncr(0));
+				   Double FoV_y = fabs(skyNY*skyIncr(1));
+				   Vector<Double> uvScale_l(3);
+				   uvScale_l(0) = (FoV_x < lambdaByD) ? FoV_x : lambdaByD;
+				   uvScale_l(1) = (FoV_y < lambdaByD) ? FoV_y : lambdaByD;
+				   uvScale_l(2) = 0.0;
 
-			   //Float psScale = (2*coords.increment()(0))/(nx*image.coordinates().increment()(0));
-			   Float innerQuaterFraction=1.0;
-			   innerQuaterFraction=refim::SynthesisUtils::getenv("AWCF.FUDGE",innerQuaterFraction);
+				   Float psScale = 2.0/(innerQuaterFraction*convSize/convSampling);// nx*image.coordinates().increment()(0)*convSampling/2;
+				   ((static_cast<AWConvFunc &>(*awCF)).psTerm_p)->init(IPosition(2,inner,inner), uvScale_l, uvOffset,psScale);
+				 }
 			 
-			   Double lambdaByD = innerQuaterFraction*1.22*C::c/skyMinFreq/miscInfo.diameter;
-			   Double FoV_x = fabs(skyNX*skyIncr(0));
-			   Double FoV_y = fabs(skyNY*skyIncr(1));
-			   Vector<Double> uvScale_l(3);
-			   uvScale_l(0) = (FoV_x < lambdaByD) ? FoV_x : lambdaByD;
-			   uvScale_l(1) = (FoV_y < lambdaByD) ? FoV_y : lambdaByD;
-			   uvScale_l(2) = 0.0;
+				 //
+				 // By this point, the all the 4 axis (Time/PA, Freq, Pol,
+				 // Baseline) of the CFBuffer objects have been setup.  The CFs
+				 // will now be filled using the supplied PS-, W- ad A-term objects.
+				 //
+			 
+				 AWConvFunc::fillConvFuncBuffer2(*cfb_p, *cfwtb_p, convSize, convSize, 
+								 skyImage_l,
+								 miscInfo,
+								 *((static_cast<AWConvFunc &>(*awCF)).psTerm_p),
+								 *((static_cast<AWConvFunc &>(*awCF)).wTerm_p),
+								 *((static_cast<AWConvFunc &>(*awCF)).aTerm_p),
+								 conjBeams);
+				 retryCF=false;
+			       }					     
+			     catch (AipsError& e)
+			       {
+				 LogIO log_l(LogOrigin("AWConvFunc2", "makeConvFuncBuffer2[R&D]"));
+				 retryCF=true;
+				 convSize *= 2;
+				 ostringstream msg;
+				 msg << "N/2 limit hit. Doubling the convsize to: " << convSize;
+				 log_l << msg << LogIO::WARN;
 
-			   Float psScale = 2.0/(innerQuaterFraction*convSize/convSampling);// nx*image.coordinates().increment()(0)*convSampling/2;
-			   ((static_cast<AWConvFunc &>(*awCF)).psTerm_p)->init(IPosition(2,inner,inner), uvScale_l, uvOffset,psScale);
-			 }
+			       }
+			   }
+			 while(retryCF);
 			 
-			 //
-			 // By this point, the all the 4 axis (Time/PA, Freq, Pol,
-			 // Baseline) of the CFBuffer objects have been setup.  The CFs
-			 // will now be filled using the supplied PS-, W- ad A-term objects.
-			 //
-			 
-			 AWConvFunc::fillConvFuncBuffer2(*cfb_p, *cfwtb_p, convSize, convSize, 
-							 skyImage_l,
-							 miscInfo,
-							 *((static_cast<AWConvFunc &>(*awCF)).psTerm_p),
-							 *((static_cast<AWConvFunc &>(*awCF)).wTerm_p),
-							 *((static_cast<AWConvFunc &>(*awCF)).aTerm_p),
-							 conjBeams);
-					     
 			 //				     *psTerm_p, *wTerm_p, *aTerm_p);
 			 //cfb_p->show(NULL,cerr);
 			 //

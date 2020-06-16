@@ -104,6 +104,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFNotCached(const casacore::String& message, Category c=GENERAL);
     ~CFNotCached() throw();
   };
+
+  class CFBufferLimitHit: public SynthesisError{
+  public:
+    CFBufferLimitHit(const casacore::String& message, Category c=GENERAL);
+    ~CFBufferLimitHit() throw();
+  };
 } //# NAMESPACE CASA - END
 
 #endif
