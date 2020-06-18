@@ -116,9 +116,10 @@ class solar_system_setjy:
 
         RAD2ASEC = 2.0626480624710e5
         AU = 1.4959787066e11
+        # TT 2020.06.18 Removed Hygeia from the list and added Lutetia
         SUPPORTED_BODIES = [ 'Venus', 'Mars', 'Jupiter', 'Uranus', 'Neptune',
                              'Io', 'Europa', 'Ganymede', 'Callisto', 'Titan',
-                             'Ceres', 'Juno', 'Pallas', 'Vesta', 'Hygeia' ]
+                             'Ceres', 'Juno', 'Pallas', 'Vesta', 'Lutetia' ]
 # those which have Tb (or f.d.) that is tabulated vs. time and frequency
         TIME_VARIABLE_BODIES = [ 'Mars', 'Ceres', 'Pallas', 'Vesta', 'Lutetia' ]
 # those which are tabulations of flux density
