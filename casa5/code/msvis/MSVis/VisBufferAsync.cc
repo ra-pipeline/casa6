@@ -7,6 +7,7 @@
 
 #include "UtilJ.h"
 using namespace casacore;
+#include <regex>
 using namespace casa::utilj;
 
 #include <casa/Containers/Record.h>
