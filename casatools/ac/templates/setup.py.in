@@ -117,7 +117,7 @@ for arg in sys.argv:
 module_name = 'casatools'
 
 pyversion = float(sys.version_info[0]) + float(sys.version_info[1]) / 10.0
-xml_jar_file = 'xml-casa-assembly-1.51.jar'
+xml_jar_file = 'xml-casa-assembly-1.52.jar'
 real_gnu = None
 
 if pyversion < 3:
@@ -611,7 +611,7 @@ exec { '%s' } '%s', '%s', @ARGV;
         with open(join(dir,os.path.basename(compiler)), "w") as f:
             f.write(ccache_wrapper % (compiler,ccache,ccache,compiler))
 
-    os.chmod(join(dir,os.path.basename(compiler)), 0o0755)
+        os.chmod(join(dir,os.path.basename(compiler)), 0o0755)
 
 ######################################################################################################
 ## gRPC depends on a few other packages, some of which use libtool and automake. The problem
@@ -1140,7 +1140,7 @@ def do_cerberus():
 
 def generate_casac_init_py():
     ### this generates the __init__.py for the __casac__ submodule...
-    imports = "\n".join([ "from %s.__casac__.%s import %s" % (module_name,t,t) for t in TOOLS ])
+    imports = "\n".join([ "from .%s import %s" % (t,t) for t in TOOLS ])
     alllist = ",\n            ".join([ "'%s'" % t for t in TOOLS ])
     with open(os.path.join(casacdir,'__init__.py'),"w") as fd:
         fd.write("from __future__ import absolute_import\n")
@@ -2222,7 +2222,7 @@ class create_makefile(Command):
         copy_to_dirs = {}
         files_to_copy.append(xml_casa)
         copy_to_dirs[os.path.basename(xml_casa)] = bindir
-        assembly_jar = "xml-casa-assembly-1.51.jar"
+        assembly_jar = "xml-casa-assembly-1.52.jar"
         files_to_copy.append("scripts" + os.sep + "java" + os.sep + assembly_jar)
         copy_to_dirs[assembly_jar] = bindir + os.sep + "java"
         copy_to_list = []

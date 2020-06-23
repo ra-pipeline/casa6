@@ -3,7 +3,6 @@
 ##
 from __future__ import absolute_import
 import sys as _sys
-import numpy as _numpy
 
 pyversion = float(_sys.version_info[0]) + float(_sys.version_info[1]) / 10
 
@@ -104,6 +103,7 @@ def isiterable(v):
         return False
     
 def encode(v):
+    import numpy as _numpy
     if isinstance(v,str):
         return str_encode(v)
     elif isinstance(v,dict):
@@ -121,6 +121,7 @@ def encode(v):
         return v
 
 def decode(v):
+    import numpy as _numpy
     if isinstance(v,bytearray) or isinstance(v,bytes):
         return str_decode(v)
     elif isinstance(v,dict):

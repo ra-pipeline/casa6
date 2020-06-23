@@ -5,7 +5,6 @@ from __future__ import absolute_import
 from .platform import str_encode
 import sys
 import os
-import numpy
 
 class CasaCoerce:
 
@@ -25,30 +24,34 @@ class CasaCoerce:
             return value
 
     def to_int(self,value):
-        if isinstance(value,numpy.int32):
+        import numpy as np
+        if isinstance(value,np.int32):
             return int(value)
         return value
 
     def to_float(self,value):
-        if isinstance(value,int) or isinstance(value,numpy.int32) or isinstance(value,numpy.int64) or \
-           isinstance(value,numpy.float64) or isinstance(value,numpy.float32):
+        import numpy as np
+        if isinstance(value,int) or isinstance(value,np.int32) or isinstance(value,np.int64) or \
+           isinstance(value,np.float64) or isinstance(value,np.float32):
             return float(value)
         return value
 
     def to_intvec(self,value):
-        if isinstance(value,int) or isinstance(value,numpy.int32):
+        import numpy as np
+        if isinstance(value,int) or isinstance(value,np.int32):
             return [int(value)]
         return value
 
     def to_floatvec(self,value):
-        if type(value) in [float,int,numpy.int32,numpy.int64,numpy.float32,numpy.float64]:
+        import numpy as np
+        if type(value) in [float,int,np.int32,np.int64,np.float32,np.float64]:
             return [float(value)]
         if isinstance(value,list):
-            if all( [ isinstance(v,float) or isinstance(v,numpy.float64) or isinstance(v,numpy.float32) or \
-                      isinstance(v,int) or isinstance(v,numpy.int32) or isinstance(v,numpy.int64) for v in value]):
+            if all( [ isinstance(v,float) or isinstance(v,np.float64) or isinstance(v,np.float32) or \
+                      isinstance(v,int) or isinstance(v,np.int32) or isinstance(v,np.int64) for v in value]):
                 return [float(v) for v in value]
-        if isinstance(value,numpy.ndarray) and len(value.shape) <= 1:
-            if value.dtype.type in [ numpy.float32, numpy.float64, numpy.int32, numpy.int64, int ]:
+        if isinstance(value,np.ndarray) and len(value.shape) <= 1:
+            if value.dtype.type in [ np.float32, np.float64, np.int32, np.int64, int ]:
                 return [float(v) for v in value]
         return value
 
@@ -58,7 +61,8 @@ class CasaCoerce:
         return value
 
     def to_str(self,value):
-        if isinstance(value,numpy.str_):
+        import numpy as np
+        if isinstance(value,np.str_):
             return str(value)
         return value
 
@@ -68,47 +72,51 @@ class CasaCoerce:
         return value
 
     def to_intarray(self,value):
-        if isinstance(value,numpy.ndarray) and value.size == 0:
-            return value.astype(numpy.integer)
-        if isinstance(value,int) or isinstance(value,numpy.int32):
-            return numpy.array([int(value)])
-        result = numpy.array(value)
-        if issubclass(result.dtype.type,numpy.integer):
+        import numpy as np
+        if isinstance(value,np.ndarray) and value.size == 0:
+            return value.astype(np.integer)
+        if isinstance(value,int) or isinstance(value,np.int32):
+            return np.array([int(value)])
+        result = np.array(value)
+        if issubclass(result.dtype.type,np.integer):
             return result
         return value
 
     def to_floatarray(self,value):
-        if isinstance(value,numpy.ndarray) and (value.size == 0 or issubclass(value.dtype.type,numpy.integer)):
-            return value.astype(numpy.float)
-        if type(value) in [float,int,numpy.int32,numpy.int64]:
-            return numpy.array([float(value)])
+        import numpy as np
+        if isinstance(value,np.ndarray) and (value.size == 0 or issubclass(value.dtype.type,np.integer)):
+            return value.astype(np.float)
+        if type(value) in [float,int,np.int32,np.int64]:
+            return np.array([float(value)])
         if isinstance(value,list):
-            if all([isinstance(v,int) or isinstance(v,numpy.int32) or isinstance(v,numpy.int64) for v in value]):
-                return numpy.array([float(v) for v in value])
-        if isinstance(value,numpy.ndarray):
-            if value.dtype.type in [ numpy.float32, numpy.float64, numpy.int32, numpy.int64, int ]:
-                return value.astype(numpy.float64)
-        result = numpy.array(value)
-        if issubclass(result.dtype.type,numpy.float):
+            if all([isinstance(v,int) or isinstance(v,np.int32) or isinstance(v,np.int64) for v in value]):
+                return np.array([float(v) for v in value])
+        if isinstance(value,np.ndarray):
+            if value.dtype.type in [ np.float32, np.float64, np.int32, np.int64, int ]:
+                return value.astype(np.float64)
+        result = np.array(value)
+        if issubclass(result.dtype.type,np.float):
             return result
-        if issubclass(result.dtype.type,numpy.integer):
-            return result.astype(numpy.float)
+        if issubclass(result.dtype.type,np.integer):
+            return result.astype(np.float)
         return value
 
     def to_strarray(self,value):
+        import numpy as np
         if isinstance(value,str):
-            return numpy.array([value])
+            return np.array([value])
         if isinstance(value,list):
             if all([isinstance(v,str) for v in value]):
-                return numpy.array(value)
+                return np.array(value)
         return value
 
     def to_variant(self,value):
-        if isinstance(value,numpy.int32):
+        import numpy as np
+        if isinstance(value,np.int32):
             return int(value)
-        if isinstance(value,numpy.int64):
+        if isinstance(value,np.int64):
             return float(value)
-        if isinstance(value,numpy.float32) or isinstance(value,numpy.float64):
+        if isinstance(value,np.float32) or isinstance(value,np.float64):
             return float(value)
         return value
 
