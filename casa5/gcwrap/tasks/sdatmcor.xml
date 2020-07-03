@@ -1,34 +1,83 @@
-<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://casa.nrao.edu/schema/psetTypes.html">
 
-<task type="function" name="sdatmcor" category="single dish">
+<task category="single dish" name="sdatmcor" type="function">
      <shortdescription>Average SD data, perform time averaging</shortdescription>
 
 <description>
     
-    The task sdatmcor is an SD task for ATM Correction.
+    The task sdatmcor is an SD task for averaging spectral data
+    over specified time range.    
     
 </description>
 
 <input>
 
-    <param type="string" name="spw"><shortdescription>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</shortdescription><description>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</description>
+    <param mustexist="true" name="infile" type="string"><shortdescription>name of input SD dataset</shortdescription><description>name of input SD dataset</description>
         
         <value/>
     </param>
     
+    <param ignorecase="true" name="datacolumn" type="string"><shortdescription>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</shortdescription><description>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</description>
+        
+        <value>float_data</value>
+        <allowed kind="enum">
+            <value>data</value>
+            <value>float_data</value>
+            <value>corrected</value>
+        </allowed>
+    </param>
+
+    <param name="field" type="string"><shortdescription>select data by field IDs and names, e.g. &quot;3C2*&quot; (&quot;&quot;=all)</shortdescription><description>select data by field IDs and names, e.g. &quot;3C2*&quot; (&quot;&quot;=all)</description>
+        
+        <value/>
+    </param>
+
+    <param name="spw" type="string"><shortdescription>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</shortdescription><description>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</description>
+        
+        <value/>
+    </param>
+    
+    <param name="timerange" type="string"><shortdescription>select data by time range, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot;=all) (see examples in help)</shortdescription><description>select data by time range, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot;=all) (see examples in help)</description>
+        
+        <value/>
+    </param>
+    
+    <param name="scan" type="string"><shortdescription>select data by scan numbers, e.g. &quot;21~23&quot; (&quot;&quot;=all)</shortdescription><description>select data by scan numbers, e.g. &quot;21~23&quot; (&quot;&quot;=all)</description>
+        
+        <value/>
+    </param>
+
+    <param name="antenna" type="string"><shortdescription>antenna IDs to be averaged over, e.g. &quot;PM03&quot; (&quot;&quot;=all)</shortdescription><description>antenna IDs to be averaged over, e.g. &quot;PM03&quot; (&quot;&quot;=all)</description>
+        
+        <value/>
+    </param>
+
+    <param name="timebin" type="string"><shortdescription>bin width for time averaging.</shortdescription><description>bin width for time averaging.</description>
+             
+        <value type="string">all</value>
+    </param>
+
+    <param type="string" name="timespan"><shortdescription>span across scan, state or both.</shortdescription><description>span across scan, state or both.</description>
+        
+        <value type="string">scan</value>
+    </param>
+
+    <param name="outfile" type="string"><shortdescription>name of output file</shortdescription><description>name of output file</description>
+        
+        <value/>
+    </param>
 </input>
 
 <example>  
 -----------------
 Keyword arguments
 -----------------
-** THIS IS DEAD COPY , make no sense. **
 infile -- name of input SD dataset
 datacolumn -- name of data column to be used
         options: 'data', 'float_data', or 'corrected_data'
         default: 'float_data'
         In case the column 'float_data' does not exists on the specified MS,
-        sdtimeaverage alternatively attempt to use 'data' column.  
+        sdatmcor alternatively attempt to use 'data' column.  
             
 field -- select data by field IDs and names
         default: '' (use all fields)
@@ -81,5 +130,5 @@ timespan -- Let the timebin span across scan, state or both.
 outfile -- name of output file
 
 </example>
-<returns>void</returns></task>
+</task>
 </casaxml>
