@@ -11,15 +11,68 @@ from update_spw import update_spwchan
 def sdatmcor(
         infile,
         datacolumn,
+        outfile,      # moved from #
         field,
         spw,
-        timerange,
         scan,
         antenna,
-        timebin,
-        timespan,
-        outfile):
+        correlation,  # NEW #
+        timerange,    # moved from #
+        timebin,    # to be DELETED #
+        timespan,   # to be DELETED #
+        intent,       # NEW #
+        observation,  # NEW #
+        feed,         # NEW #
+        msselect,     # NEW # 
+        outputspw,
+        dtem_dh,
+        h0,
+        atmtype,
+        atmdetail,
+        altitude,
+        temperature,
+        pressure,
+        humidty,
+        PWV,
+        dp,
+        dpm,
+        layerboundaries,
+        layertemperature ):
+
+    # TENTATIVE (to stop warning)
+    print( 'infile=',infile )
+    print( 'datacolumn=', datacolumn )
+    print( 'outfile=', outfile )
+    print( 'field=', field )
+    print( 'spw=', spw )
+    print( 'scan=', scan )
+    print( 'antenna=', antenna )
+    print( '[N] correlation=', correlation )
+    print( 'timerange=', timerange )
+    print( '[D] timebin=', timebin )
+    print( '[D] timespan=', timespan )
+    print( '[N] intent=', intent )
+    print( '[N] observation=', observation )
+    print( '[N] feed=', feed )
+    print( '[N] msselect=', msselect )
+
+    print( '[A] outputspw=', outputspw ) 
+    print( '[A] dtem_dh=', dtem_dh )
+    print( '[A] h0=', h0 )
+    print( '[A] atmtype=', atmtype )
+    print( '[A] atmdetail (BOOL)=', atmdetail )
+    print( '[A] altitude=', altitude )
+    print( '[A] temperature=', temperature )
+    print( '[A] pressure=', pressure )
+    print( '[A] humidty (FLOAT)=', humidty )
+    print( '[A] PWV=', PWV )
+    print( '[A] dp =', dp )
+    print( '[A] dpm=', dpm )
+    print( '[A-array] layerboundaries  =', layerboundaries ) 
+    print( '[A-Array] layertemperature =', layertemperature )
+  
     #  When 'all'(default) or '' is specified, make timebin to cover all the data.
+
     if timebin.upper() in ['ALL', '']:
         timebin = set_timebin_all() + 's'
 
@@ -89,6 +142,7 @@ def sdatmcor(
             timebin=timebin,
             timespan=timespan,
             antenna=antenna,
+            correlation=correlation,   ## ADDED ##
             outfile=outfile)
 
     except Exception as e:
@@ -385,6 +439,7 @@ def add_history(
         timebin,
         timespan,
         antenna,
+        correlation,   ## ADDED ##
         outfile):
     mslocal = mstool()
     # Write history to output MS, not the input ms.
