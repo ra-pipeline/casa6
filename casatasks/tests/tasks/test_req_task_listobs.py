@@ -50,8 +50,6 @@ import sys
 import os
 import unittest
 import hashlib
-import subprocess
-import shutil
 try:
     import casatools
     from casatasks import partition, split, listobs, casalog

@@ -7,6 +7,8 @@ import string
 import hashlib
 import unittest
 
+from casatestutils import listing as lt
+
 # is_CASA6 and is_python3
 from casatasks.private.casa_transition import *
 if is_CASA6:
@@ -23,15 +25,9 @@ else:
 
     def ctsys_resolve(apath):
         return os.path.join(dataRoot,apath)
-        
-if is_python3:
-    ### for listing import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import listing as lt
-else:
-    import listing as lt
+  
 
-    '''
+'''
 Unit tests for task listobs. It tests the following parameters:
     vis:        wrong and correct values
     selectdata: several data selection parameters

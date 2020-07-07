@@ -21,6 +21,12 @@
 #
 #
 ##########################################################################
+import sys
+import os
+import unittest
+import shutil
+import numpy as np
+import pylab as pl
 
 CASA6 = False
 try:
@@ -28,19 +34,12 @@ try:
     from casatasks import gaincal, mstransform, casalog
     CASA6 = True
     tb = casatools.table()
-
 except ImportError:
     from __main__ import default
     from tasks import *
     from taskinit import *
 
-import sys
-import os
-import testhelper as th
-import unittest
-import shutil
-import numpy as np
-import pylab as pl
+from casatestutils import testhelper as th
 
 if CASA6:
     datapath = casatools.ctsys.resolve('visibilities/vla/gaincaltest2.ms')
@@ -62,7 +61,6 @@ if CASA6:
     merged_dataset2 = casatools.ctsys.resolve('visibilities/vla/ngc4826.ms')
     merged_refcal3 = casatools.ctsys.resolve('caltables/ngc4826.ref1b.gcal')
     
-    
 else:
     if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
         datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/gaincaltest2.ms'
@@ -83,8 +81,7 @@ else:
         merged_refcal2 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.ref2a.gcal'
         merged_dataset2 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc4826.ms'
         merged_refcal3 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc4826.ref1b.gcal'
-        
-        
+                
     else:
         datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/gaincaltest2.ms'
         compCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaincaltest2.ms.G0'

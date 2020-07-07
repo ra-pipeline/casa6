@@ -16,10 +16,6 @@ if is_CASA6:
     from casatasks import sdgaincal, mstransform, sdcal
     from casatasks.private import sdutil
 
-    ### for testhelper import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    from testhelper import copytree_ignore_subversion
-
     # this distinction doesn't exist in casatasks
     mstransform_cli = mstransform
     sdcal_cli = sdcal
@@ -31,10 +27,8 @@ else:
     from sdcal_cli import sdcal_cli
     import sdutil
 
-    try:
-        from .testutils import copytree_ignore_subversion
-    except:
-        from tests.testutils import copytree_ignore_subversion
+from casatestutils import testhelper
+copytree_ignore_subversion = testhelper.copytree_ignore_subversion
 
 
 class sdgaincal_test_base(unittest.TestCase):

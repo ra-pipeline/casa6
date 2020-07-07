@@ -15,10 +15,10 @@ if is_CASA6:
     from casatasks import sdimaging, flagdata
     from casatasks.private.sdutil import tbmanager, toolmanager, table_selector
 
-    ### for selection_syntax import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import selection_syntax
-    from testhelper import copytree_ignore_subversion, TableCacheValidator
+#     ### for selection_syntax import
+#     sys.path.append(os.path.abspath(os.path.dirname(__file__)))
+#     import selection_syntax
+#     from testhelper import copytree_ignore_subversion, TableCacheValidator
 
     # default isn't used in casatasks
     def default(atask):
@@ -37,15 +37,15 @@ else:
     from taskinit import rgtool as regionmanager
     from taskinit import msmdtool as msmetadata
 
-    try:
-        from . import selection_syntax
-    except:
-        import tests.selection_syntax as selection_syntax
-
-    try:
-        from . import testutils
-    except:
-        from tests.testutils import copytree_ignore_subversion, TableCacheValidator
+#     try:
+#         from . import selection_syntax
+#     except:
+#         import tests.selection_syntax as selection_syntax
+# 
+#     try:
+#         from . import testutils
+#     except:
+#         from tests.testutils import copytree_ignore_subversion, TableCacheValidator
 
     from sdimaging import sdimaging
     from sdutil import tbmanager, toolmanager, table_selector
@@ -53,6 +53,9 @@ else:
     dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'data')
     def ctsys_resolve(apath):
         return os.path.join(dataRoot,apath)
+
+from casatestutils import copytree_ignore_subversion, TableCacheValidator, selection_syntax
+
 
 _ia = image()
 _rg = regionmanager()

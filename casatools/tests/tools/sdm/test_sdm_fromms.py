@@ -5,8 +5,11 @@ import sys
 import shutil
 import unittest
 
+from casatestutils import testhelper as th
+
 try:
     from casatools import ctsys, sdm, ms
+    from casatasks import exportasdm
     ctsys_resolve = ctsys.resolve
 except ImportError:
     from __main__ import default
@@ -16,9 +19,6 @@ except ImportError:
         dataPath = os.path.join(os.environ['CASAPATH'].split()[0],'data')
         return os.path.join(dataPath,apath)    
 
-### for testhelper import
-sys.path.append(os.path.dirname(os.path.abspath(os.path.dirname(__file__))))
-import testhelper as th
 
 datapath = ctsys_resolve('regression/')
 

@@ -1,12 +1,13 @@
 from __future__ import absolute_import
 from __future__ import print_function
 import os
-import sys
 import shutil
 import unittest
 import numpy
 import math
 import copy
+
+from casatestutils import testhelper, selection_syntax, restfreqtool
 
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
@@ -17,11 +18,6 @@ if is_CASA6:
     from casatasks import tsdimaging as sdimaging
     from casatasks.private.sdutil import tbmanager, toolmanager, table_selector
 
-    ### for selection_syntax import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import selection_syntax
-    from testhelper import copytree_ignore_subversion, TableCacheValidator
-
     # default isn't used in casatasks
     def default(atask):
         pass
@@ -29,8 +25,6 @@ if is_CASA6:
     ctsys_resolve = ctsys.resolve
 
     from casatasks.private.task_tsdimaging import image_suffix
-
-    from casatasks.private import restfreqtool
 
 else:
     from __main__ import default
@@ -44,16 +38,6 @@ else:
     from taskinit import rgtool as regionmanager
     from taskinit import msmdtool as msmetadata
 
-    try:
-        from . import selection_syntax
-    except:
-        import tests.selection_syntax as selection_syntax
-
-    try:
-        from . import testutils
-    except:
-        from tests.testutils import copytree_ignore_subversion, TableCacheValidator
-
     from tsdimaging import tsdimaging as sdimaging
     from sdutil import tbmanager, toolmanager, table_selector
 
@@ -63,7 +47,10 @@ else:
 
     from task_tsdimaging import image_suffix
 
-    import restfreqtool
+
+TableCacheValidator = testhelper.TableCacheValidator
+copytree_ignore_subversion = testhelper.copytree_ignore_subversion
+
 
 _ia = image()
 _rg = regionmanager()

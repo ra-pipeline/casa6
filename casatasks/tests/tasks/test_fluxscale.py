@@ -2,7 +2,6 @@ from __future__ import absolute_import
 from __future__ import print_function
 import os
 import shutil
-import testhelper as th
 import numpy as np
 import unittest
 
@@ -25,6 +24,8 @@ else:
     
     datapath = os.environ.get('CASAPATH').split()[0] +\
         '/data/regression/unittest/fluxscale/'
+
+from casatestutils import testhelper as th
 
 ''' Python unit tests for the fluxscale task
 

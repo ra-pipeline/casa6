@@ -7,6 +7,9 @@ import shutil
 import numpy
 import unittest
 from numpy import array
+
+from casatestutils import selection_syntax
+
 #
 #import listing
 
@@ -15,10 +18,6 @@ if is_CASA6:
     from casatools import ctsys, table
     from casatasks import sdbaseline
     from casatasks.private.sdutil import tbmanager
-
-    ### for selection_syntax import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import selection_syntax
 
     tb = table( )
 
@@ -35,14 +34,11 @@ else:
     from sdutil import tbmanager
     # the global tb tool is used here as is
 
-    try:
-        from . import selection_syntax
-    except:
-        import tests.selection_syntax as selection_syntax
 
     dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'data')
     def ctsys_resolve(apath):
         return os.path.join(dataRoot,apath)
+
 
 ### Utilities for reading blparam file
 class FileReader(object):
