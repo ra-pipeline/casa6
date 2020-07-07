@@ -1,6 +1,6 @@
-<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://casa.nrao.edu/schema/psetTypes.html">
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
-<task category="single dish" name="sdatmcor" type="function">
+<task type="function" name="sdatmcor" category="single dish">
      <shortdescription>Average SD data, perform time averaging</shortdescription>
 
 <description>
@@ -12,13 +12,13 @@
 
 <input>
 
-    <param mustexist="true" name="infile" type="string">
+    <param type="path" name="infile" mustexist="true">
         <shortdescription>name of input SD dataset</shortdescription>
         <description>name of input SD dataset</description>
         <value/>
     </param>
     
-    <param ignorecase="true" name="datacolumn" type="string">
+    <param type="string" name="datacolumn" ignorecase="true">
         <shortdescription>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</shortdescription>
         <description>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</description>
         
@@ -30,166 +30,166 @@
         </allowed>
     </param>
 
-    <param name="outfile" type="string">
+    <param type="string" name="outfile">
         <shortdescription>name of output file</shortdescription>
         <description>name of output file</description>
         <value/>
     </param>
 
-    <param name="field" type="string">
+    <param type="string" name="field">
         <shortdescription>select data by field IDs and names, e.g. &quot;3C2*&quot; (&quot;&quot;=all)</shortdescription>
         <description>select data by field IDs and names, e.g. &quot;3C2*&quot; (&quot;&quot;=all)</description>
         <value/>
     </param>
 
-    <param name="spw" type="string">
+    <param type="string" name="spw">
         <shortdescription>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</shortdescription>
         <description>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</description>
         <value/>
     </param>
     
-    <param name="scan" type="string">
+    <param type="string" name="scan">
         <shortdescription>select data by scan numbers, e.g. &quot;21~23&quot; (&quot;&quot;=all)</shortdescription>
         <description>select data by scan numbers, e.g. &quot;21~23&quot; (&quot;&quot;=all)</description>
         <value/>
     </param>
 
-    <param name="antenna" type="string">
+    <param type="string" name="antenna">
         <shortdescription>antenna IDs to be averaged over, e.g. &quot;PM03&quot; (&quot;&quot;=all)</shortdescription>
         <description>antenna IDs to be averaged over, e.g. &quot;PM03&quot; (&quot;&quot;=all)</description>
         <value/>
     </param>
 
-    <param type="string" name="correlation">
+    <param name="correlation" type="string">
         <shortdescription>correlation.</shortdescription>
         <description>correlation.</description>
         <value type="string">correlation DEFAULT</value>
     </param>
 
-    <param name="timerange" type="string">
+    <param type="string" name="timerange">
         <shortdescription>select data by time range, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot;=all) (see examples in help)</shortdescription>
         <description>select data by time range, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot;=all) (see examples in help)</description>
         <value/>
     </param>
 
-    <param name="timebin" type="string">
+    <param type="string" name="timebin">
         <shortdescription>bin width for time averaging.</shortdescription>
         <description>bin width for time averaging.</description>
         <value type="string">all</value>
     </param>
 
-    <param type="string" name="timespan">
+    <param name="timespan" type="string">
         <shortdescription>span across scan, state or both.</shortdescription>
         <description>span across scan, state or both.</description>
         <value type="string">scan</value>
     </param>
 
-    <param type="string" name="intent">
+    <param name="intent" type="string">
         <shortdescription>dp.</shortdescription>
         <description>dp.</description>
         <value type="string">intent DEFAULT</value>
     </param>
 
-    <param type="string" name="observation">
+    <param name="observation" type="string">
         <shortdescription>dp.</shortdescription>
         <description>dp.</description>
         <value type="string">observation DEFAULT</value>
     </param>
 
-    <param type="string" name="feed">
+    <param name="feed" type="string">
         <shortdescription>dp.</shortdescription>
         <description>dp.</description>
         <value type="string">feed DEFAULT</value>
     </param>
 
-    <param type="string" name="msselect">
+    <param name="msselect" type="string">
         <shortdescription>dp.</shortdescription>
         <description>dp.</description>
         <value type="string">msselect DEFAULT</value>
     </param>
 
-    <param type="string" name="outputspw">
+    <param name="outputspw" type="string">
         <shortdescription>outputspw.</shortdescription>
         <description>output spw.</description>
         <value type="string">outputspw DEFAULT</value>
     </param>
 
-    <param type="string" name="dtem_dh">
+    <param name="dtem_dh" type="double">
         <shortdescription>dtem_dh.</shortdescription>
         <description>dtem_dh.</description>
-        <value type="string">dtem_dh DEFAULT</value>
+        <value type="string"> -5.6</value>
     </param>
 
-    <param type="string" name="h0">
+    <param name="h0" type="double">
         <shortdescription>h0.</shortdescription>
         <description>h0.</description>
-        <value type="string">h0 DEFAULT</value>
+        <value type="double">2.0</value>
     </param>
 
-    <param type="string" name="atmtype">
-        <shortdescription>atmtype.</shortdescription>
-        <description>atmtype.</description>
-        <value type="string">atmtype DEFAULT</value>
+    <param name="atmtype" type="int">
+        <shortdescription>atmtype. (1: tropical, 2: mid lat summer, 3: mid lat winter, etc)</shortdescription>
+        <description>atmtype.(1: tropical, 2: mid lat summer, 3: mid lat winter, etc)</description>
+        <value type="int">2</value>
     </param>
 
-    <param type="bool" name="atmdetail">
+    <param name="atmdetail" type="bool">
         <shortdescription>atm detail.</shortdescription>
         <description>atm detail.</description>
         <value type="bool">False</value>
     </param>
 
-    <param type="string" name="altitude">
-        <shortdescription>altitude.</shortdescription>
-        <description>altitude.</description>
-        <value type="string">altitude DEFAULT</value>
+    <param name="altitude" type="double">
+        <shortdescription>altitude (km).</shortdescription>
+        <description>altitude (km).</description>
+        <value type="double">5073</value>
     </param>
 
-    <param type="string" name="temperature">
-        <shortdescription>temperature.</shortdescription>
-        <description>temperature.</description>
-        <value type="string">temperature DEFAULT</value>
+    <param name="temperature" type="double">
+        <shortdescription>temperature (K).</shortdescription>
+        <description>temperature (K).</description>
+        <value type="double">298.15</value>
     </param>
 
-    <param type="string" name="presure">
-        <shortdescription>pressure.</shortdescription>
+    <param name="presure" type="double">
+        <shortdescription>pressure. (Pa)</shortdescription>
         <description>pressure.</description>
-        <value type="string">pressure DEFAULT</value>
+        <value type="double">101325</value>
     </param>
 
-    <param type="string" name="humidty">
+    <param name="humidty" type="double">
         <shortdescription>humidty.</shortdescription>
         <description>humidty.</description>
-        <value type="string">-1</value>
+        <value type="double">-1</value>
     </param>
 
-    <param type="string" name="PWV">
+    <param name="PWV" type="double">
         <shortdescription>PWV.</shortdescription>
         <description>PWV.</description>
-        <value type="string">PWV DEFAULT</value>
+        <value type="string">0.0</value>
     </param>
 
-    <param type="string" name="dp">
+    <param name="dp" type="string">
         <shortdescription>dp.</shortdescription>
         <description>dp.</description>
         <value type="string">dp DEFAULT</value>
     </param>
 
-    <param type="string" name="dpm">
+    <param name="dpm" type="double">
         <shortdescription>dpm.</shortdescription>
         <description>dpm.</description>
-        <value type="string">-1.0</value>
+        <value type="double">-1.0</value>
     </param>
 
-    <param type="string" name="layerboundaries">
+    <param name="layerboundaries" type="doubleArray">
         <shortdescription>layerboundaries.</shortdescription>
         <description>layerboundaries.</description>
-        <value type="string">layerboundaries DEFAULT</value>
+        <value></value>
     </param>
 
-    <param type="string" name="layertemperature">
+    <param name="layertemperature" type="doubleArray">
         <shortdescription>layertemperature.</shortdescription>
         <description>layertemperature.</description>
-        <value type="string">layertemperature DEFAULT</value>
+        <value></value>
     </param>
 
 </input>
@@ -256,5 +256,5 @@ timespan -- Let the timebin span across scan, state or both.
 outfile -- name of output file
 
 </example>
-</task>
+<returns>void</returns></task>
 </casaxml>
