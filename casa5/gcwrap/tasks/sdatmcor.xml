@@ -12,12 +12,12 @@
 
 <input>
 
-    <param type="path" name="infile" mustexist="true">
+    <param mustexist="true" name="infile" type="string">
         <shortdescription>name of input SD dataset</shortdescription>
         <description>name of input SD dataset</description>
         <value/>
     </param>
-    
+
     <param type="string" name="datacolumn" ignorecase="true">
         <shortdescription>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</shortdescription>
         <description>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</description>
