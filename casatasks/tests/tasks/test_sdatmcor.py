@@ -98,8 +98,7 @@ class test_sdatmcor(unittest.TestCase):
         # default Args (based on CASR-424)
         self.args = {'infile': defInputMs,
                      'outfile': defOutputMs,
-                     'datacolumn': 'float_data',
-                     'timespan': 'scan'
+                     'datacolumn': 'float_data'
                      }
 
         #
@@ -562,66 +561,34 @@ class test_sdatmcor(unittest.TestCase):
 # TEST FIXTURE
 ############################
 
+
 #
-# TIME RANGE
+# SPW
 #
 
-    def test_param00(self):
-        '''sdatmcor::00:: timerange = 00:00:00~01:04:03 NORMAL (3843s same as in MS)'''
+    def test_param30(self):
+        '''sdatmcor::30:: spw = '0' (exist)'''
 
-        # set timebin string and private outputMS name.
-        privateOutfile, dmy = self._set_outfile_timebin(0, nRow)
-        # Time string (justify to interval and row counts)
-        td = datetime.timedelta(seconds=testInterval * nRow)
-        timerangeString = '00:00:00~' + str(td)  # '01:04:03' =3848 #
-        # Run Task
-        prm = {'timerange': timerangeString,
-               'timebin': '',
-               'infile': defWorkMsBasic,
-               'outfile': privateOutfile}  # Specify Full-Range #
-        self._run_task(prm)
-        # Check Result (zerosum check)
-        self._get_spectra(privateOutfile, 0)   # row=0
-        self._checkZero(self.data)
-        self._checkOutputRec(privateOutfile, 1)
+        prm = {'spw': '0'}
+        # Run Task and check
+        self.assertTrue(self._run_task(prm))
+        self._checkOutputRec(defOutputMs, 1)
 
-    def test_param01E(self):
-        '''sdatmcor::01E:: timerange = 00:00:00~01:00:00 ERROR case(3600s INSUFFICIENT)'''
+    def test_param32(self):
+        '''sdatmcor::32:: spw = '' (default)'''
 
-        # set timebin string and private outputMS name.
-        privateOutfile, dmy = self._set_outfile_timebin(1, nRow)
-        # Time string (justify to interval and row counts)
-        td = datetime.timedelta(
-            seconds=nRow *
-            testInterval /
-            10)   # relatively very short
-        timerangeString = '00:00:00~' + str(td)
-        # Run Task
-        prm = {'timerange': timerangeString,  # orig set up = '00:00:00~00:4:00',
-               'timebin': '',
-               'infile': defWorkMsBasic,
-               'outfile': privateOutfile}  # Specify Full-Range #
-        self._run_task(prm)
-        # Check Result (zerosum check)
-        self._get_spectra(privateOutfile, 0)   # row=0
-        self._checkNonZero(self.data)
-        self._checkOutputRec(privateOutfile, 1)
+        prm = {'spw': ''}
+        # Run Task and check
+        self.assertTrue(self._run_task(prm))
+        self._checkOutputRec(defOutputMs, 1)
 
-    def test_param02(self):
-        '''sdatmcor::02:: timerange = "" (dafault) '''
+    def test_param33(self):
+        '''sdatmcor::33:: spw = '*' (OK: Wildcard)'''
 
-        # set timebin string and private outputMS name.
-        privateOutfile, dmy = self._set_outfile_timebin(2, nRow + 1)
-        # Run Task
-        prm = {'timerange': '',
-               'timebin': '',
-               'infile': defWorkMsBasic,
-               'outfile': privateOutfile}  # Specify Full-Range #
-        self._run_task(prm)
-        # Check Result (zerosum check)
-        self._get_spectra(privateOutfile, 0)   # row=0
-        self._checkZero(self.data)
-        self._checkOutputRec(privateOutfile, 1)
+        prm = {'spw': ''}
+        # Run Task and check
+        self.assertTrue(self._run_task(prm))
+        self._checkOutputRec(defOutputMs, 1)
 
 
 def suite():
