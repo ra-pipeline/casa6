@@ -31,8 +31,8 @@ def sdatmcor(
         antenna,
         correlation,  # NEW #
         timerange,    # moved from #
-        timebin,    # to be DELETED #
-        timespan,   # to be DELETED #
+#        timebin,    # to be DELETED #
+#        timespan,   # to be DELETED #
         intent,       # NEW #
         observation,  # NEW #
         feed,         # NEW #
@@ -52,6 +52,8 @@ def sdatmcor(
         layerboundaries, 
         layertemperature ):
 
+    timebin = 'all'
+    timespan='scan'
 
     # TENTATIVE (to stop warning)
     print( '[s] infile=',infile )

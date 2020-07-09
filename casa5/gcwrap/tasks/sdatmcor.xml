@@ -72,6 +72,7 @@
         <value/>
     </param>
 
+    <!--
     <param type="string" name="timebin">
         <shortdescription>bin width for time averaging.</shortdescription>
         <description>bin width for time averaging.</description>
@@ -83,6 +84,7 @@
         <description>span across scan, state or both.</description>
         <value type="string">scan</value>
     </param>
+    -->
 
     <param name="intent" type="string">
         <shortdescription>dp.</shortdescription>

@@ -18,8 +18,8 @@ def sdatmcor(
         antenna,
         correlation,  # NEW #
         timerange,    # moved from #
-        timebin,    # to be DELETED #
-        timespan,   # to be DELETED #
+#        timebin,    # to be DELETED #
+#        timespan,   # to be DELETED #
         intent,       # NEW #
         observation,  # NEW #
         feed,         # NEW #
@@ -38,6 +38,9 @@ def sdatmcor(
         dpm,
         layerboundaries,
         layertemperature ):
+
+    timebin = 'all'
+    timespan='scan'
 
     # TENTATIVE (to stop warning)
     print( 'infile=',infile )
@@ -444,6 +447,10 @@ def add_history(
         timespan,
         antenna,
         correlation,   ## ADDED ##
+        intent,        ## ADDED ## 
+        observation,   ## ADDED ## 
+#        feed,          ## ADDED ##
+#        msselect,      ## ADDED ## 
         outfile):
     mslocal = mstool()
     # Write history to output MS, not the input ms.

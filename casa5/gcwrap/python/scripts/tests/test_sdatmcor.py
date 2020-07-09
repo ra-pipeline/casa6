@@ -145,6 +145,9 @@ class test_sdatmcor(unittest.TestCase):
         os.system('rm -rf ' + defInputMs)
         os.system('rm -rf ' + defOutputMs)  # Comment out , for DEBUG ##
 
+        # CAS-13088 TENTATIVE #
+        os.system('rm -rf ' + "atm*.ms")
+
 # private function #
     def _copy_remote_file(self, infile, outfile):
         os.system('cp -RL ' + os.path.join(datapath, infile) + ' ' + outfile)
@@ -569,27 +572,22 @@ class test_sdatmcor(unittest.TestCase):
     def test_param30(self):
         '''sdatmcor::30:: spw = '0' (exist)'''
 
-        prm = {'spw': '0'}
+        outfile = 'atmTest30.ms'
+        prm = {'spw': '0',
+               'outfile': outfile}
         # Run Task and check
         self.assertTrue(self._run_task(prm))
-        self._checkOutputRec(defOutputMs, 1)
+        self._checkOutputRec(outfile, 1)
 
-    def test_param32(self):
-        '''sdatmcor::32:: spw = '' (default)'''
+    def test_param41(self):
+        '''sdtimeaverage::41:: antenna = 'GBT&&&' (Fully given)'''
 
-        prm = {'spw': ''}
+        outfile = 'atmTest41.ms'
+        prm = {'antenna': 'GBT&&&',
+               'outfile': outfile}
         # Run Task and check
         self.assertTrue(self._run_task(prm))
-        self._checkOutputRec(defOutputMs, 1)
-
-    def test_param33(self):
-        '''sdatmcor::33:: spw = '*' (OK: Wildcard)'''
-
-        prm = {'spw': ''}
-        # Run Task and check
-        self.assertTrue(self._run_task(prm))
-        self._checkOutputRec(defOutputMs, 1)
-
+        self._checkOutputRec(outfile, 1)
 
 def suite():
     return [test_sdatmcor]
