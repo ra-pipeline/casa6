@@ -43,13 +43,13 @@ import unittest
 import shutil
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('caltables/ggtau.1mm.amp.gcal')
+    datapath = casatools.ctsys.resolve('table/ggtau.1mm.amp.gcal')
     #filepath = casatools.ctsys.resolve('testlog.log')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ggtau.1mm.amp.gcal'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ggtau.1mm.amp.gcal'
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ggtau.1mm.amp.gcal'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ggtau.1mm.amp.gcal'
     #filepath = os.environ.get('CASAPATH').split()[0] + '/bin/nosedir/testlog.log'
         
 logpath = casalog.logfile()
@@ -88,9 +88,9 @@ class calstat_test(unittest.TestCase):
         # No type checking for CASA 6, but some for CASA 5
         if CASA6:
             with self.assertRaises(RuntimeError, msg='Fails to recognize non-caltable'):
-                calstat(casatools.ctsys.resolve('visibilities/'))
+                calstat(casatools.ctsys.resolve('measurementset/'))
         else:
-            self.assertFalse(calstat(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/'), msg='Fails to recognize non-caltable')
+            self.assertFalse(calstat(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/'), msg='Fails to recognize non-caltable')
             self.assertFalse(calstat(1), msg='Fails to refuse int type')
             self.assertFalse(calstat([]), msg='Fails to refuse a list')
             

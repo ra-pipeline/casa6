@@ -43,67 +43,66 @@ import numpy as np
 import pylab as pl
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/vla/gaincaltest2.ms')
-    compCal = casatools.ctsys.resolve('caltables/gaincaltest2.ms.G0')
-    tCal = casatools.ctsys.resolve('caltables/gaincaltest2.ms.T0')
+    datapath = casatools.ctsys.resolve('measurementset/alma/gaincaltest2.ms')
+    compCal = casatools.ctsys.resolve('table/gaincaltest2.ms.G0')
+    tCal = casatools.ctsys.resolve('table/gaincaltest2.ms.T0')
     # Reference Cals
-    combinedRef = casatools.ctsys.resolve('caltables/genDataCombine.G0')
-    preTRef = casatools.ctsys.resolve('caltables/genDataPreT.G0')
-    preGRef = casatools.ctsys.resolve('caltables/genDataPreG.T0')
-    calModeP = casatools.ctsys.resolve('caltables/calModeTest.G0')
-    calModeA = casatools.ctsys.resolve('caltables/calModeTest.G1')
-    typeCalK = casatools.ctsys.resolve('caltables/gaintypek.G0')
-    typeCalSpline = casatools.ctsys.resolve('caltables/gaintypeSpline.G0')
-    spwMapCal = casatools.ctsys.resolve('caltables/spwMap.G0')
+    combinedRef = casatools.ctsys.resolve('table/genDataCombine.G0')
+    preTRef = casatools.ctsys.resolve('table/genDataPreT.G0')
+    preGRef = casatools.ctsys.resolve('table/genDataPreG.T0')
+    calModeP = casatools.ctsys.resolve('table/calModeTest.G0')
+    calModeA = casatools.ctsys.resolve('table/calModeTest.G1')
+    typeCalK = casatools.ctsys.resolve('table/gaintypek.G0')
+    typeCalSpline = casatools.ctsys.resolve('table/gaintypeSpline.G0')
+    spwMapCal = casatools.ctsys.resolve('table/spwMap.G0')
     # From merged test
-    merged_dataset1 = casatools.ctsys.resolve('visibilities/vla/ngc5921.ms')
-    merged_refcal1 = casatools.ctsys.resolve('caltables/ngc5921.ref1a.gcal')
-    merged_refcal2 = casatools.ctsys.resolve('caltables/ngc5921.ref2a.gcal')
-    merged_dataset2 = casatools.ctsys.resolve('visibilities/vla/ngc4826.ms')
-    merged_refcal3 = casatools.ctsys.resolve('caltables/ngc4826.ref1b.gcal')
-    
+    merged_dataset1 = casatools.ctsys.resolve('measurementset/vla/ngc5921.ms')
+    merged_refcal1 = casatools.ctsys.resolve('table/ngc5921.ref1a.gcal')
+    merged_refcal2 = casatools.ctsys.resolve('table/ngc5921.ref2a.gcal')
+    merged_dataset2 = casatools.ctsys.resolve('measurementset/other/ngc4826.ms')
+    merged_refcal3 = casatools.ctsys.resolve('table/ngc4826.ref1b.gcal')
     
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/gaincaltest2.ms'
-        compCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaincaltest2.ms.G0'
-        tCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaincaltest2.ms.T0'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/gaincaltest2.ms'
+        compCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/gaincaltest2.ms.G0'
+        tCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/gaincaltest2.ms.T0'
         
-        combinedRef = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/genDataCombine.G0'
-        preTRef = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/genDataPreT.G0'
-        preGRef = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/genDataPreG.T0'
-        calModeP = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/calModeTest.G0'
-        calModeA = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/calModeTest.G1'
-        typeCalK = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaintypek.G0'
-        typeCalSpline = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaintypeSpline.G0'
-        spwMapCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/spwMap.G0'
+        combinedRef = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/genDataCombine.G0'
+        preTRef = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/genDataPreT.G0'
+        preGRef = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/genDataPreG.T0'
+        calModeP = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/calModeTest.G0'
+        calModeA = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/calModeTest.G1'
+        typeCalK = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/gaintypek.G0'
+        typeCalSpline = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/gaintypeSpline.G0'
+        spwMapCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/spwMap.G0'
         # From merged test
-        merged_dataset1 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc5921.ms'
-        merged_refcal1 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.ref1a.gcal'
-        merged_refcal2 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.ref2a.gcal'
-        merged_dataset2 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc4826.ms'
-        merged_refcal3 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc4826.ref1b.gcal'
+        merged_dataset1 = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/vla/ngc5921.ms'
+        merged_refcal1 = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngc5921.ref1a.gcal'
+        merged_refcal2 = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngc5921.ref2a.gcal'
+        merged_dataset2 = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/other/ngc4826.ms'
+        merged_refcal3 = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngc4826.ref1b.gcal'
         
         
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/gaincaltest2.ms'
-        compCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaincaltest2.ms.G0'
-        tCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaincaltest2.ms.T0'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/gaincaltest2.ms'
+        compCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/gaincaltest2.ms.G0'
+        tCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/gaincaltest2.ms.T0'
         
-        combinedRef = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/genDataCombine.G0'
-        preTRef = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/genDataPreT.G0'
-        preGRef = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/genDataPreG.T0'
-        calModeP = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/calModeTest.G0'
-        calModeA = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/calModeTest.G1'
-        typeCalK = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaintypek.G0'
-        typeCalSpline = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaintypeSpline.G0'
-        spwMapCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/spwMap.G0'
+        combinedRef = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/genDataCombine.G0'
+        preTRef = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/genDataPreT.G0'
+        preGRef = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/genDataPreG.T0'
+        calModeP = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/calModeTest.G0'
+        calModeA = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/calModeTest.G1'
+        typeCalK = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/gaintypek.G0'
+        typeCalSpline = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/gaintypeSpline.G0'
+        spwMapCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/spwMap.G0'
         # From merged test
-        merged_dataset1 = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc5921.ms/'
-        merged_refcal1 = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.ref1a.gcal'
-        merged_refcal2 = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.ref2a.gcal'
-        merged_dataset2 = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc4826.ms'
-        merged_refcal3 = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc4826.ref1b.gcal'
+        merged_dataset1 = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/vla/ngc5921.ms/'
+        merged_refcal1 = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngc5921.ref1a.gcal'
+        merged_refcal2 = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngc5921.ref2a.gcal'
+        merged_dataset2 = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/other/ngc4826.ms'
+        merged_refcal3 = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngc4826.ref1b.gcal'
         
         
 fullRangeCal = 'testgaincal.cal'

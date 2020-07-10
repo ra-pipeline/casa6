@@ -41,17 +41,17 @@ import numpy as np
 ### DATA ###
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/alma/Itziar.ms/')
-    spwpath = casatools.ctsys.resolve('visibilities/vla/ngc7538_ut.ms/')
+    datapath = casatools.ctsys.resolve('measurementset/alma/Itziar.ms/')
+    spwpath = casatools.ctsys.resolve('measurementset/vla/ngc7538_ut.ms/')
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/Itziar.ms/'
-        spwpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc7538_ut.ms/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/Itziar.ms/'
+        spwpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/vla/ngc7538_ut.ms/'
         
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/Itziar.ms/'
-        spwpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc7538_ut.ms/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/Itziar.ms/'
+        spwpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/vla/ngc7538_ut.ms/'
         
 datacopy = 'test.ms'
 spwcopy = 'testspw.ms'

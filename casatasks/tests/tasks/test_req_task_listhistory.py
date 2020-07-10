@@ -44,18 +44,18 @@ import shutil
 logpath = casalog.logfile()
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/alma/Itziar.ms')
-    fakepath = casatools.ctsys.resolve('visibilities/')
+    datapath = casatools.ctsys.resolve('measurementset/alma/Itziar.ms')
+    fakepath = casatools.ctsys.resolve('measurementset/')
     #filepath = casatools.ctsys.resolve('testlog.log')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
         dataroot = os.environ.get('CASAPATH').split()[0] + '/'
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/Itziar.ms'
-        fakepath = dataroot + 'data/casa-data-req/visibilities/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/Itziar.ms'
+        fakepath = dataroot + 'data/casatestdata/measurementset/'
     else:
         dataroot = os.environ.get('CASAPATH').split()[0] + '/'
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/Itziar.ms'
-        fakepath = dataroot + 'casa-data-req/visibilities/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/Itziar.ms'
+        fakepath = dataroot + 'casatestdata/measurementset/'
     #filepath = 'testlog.log'
     
 class listhistory_test(unittest.TestCase):

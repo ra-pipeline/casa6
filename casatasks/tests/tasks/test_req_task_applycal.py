@@ -46,47 +46,47 @@ import numpy as np
 
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/vla/gaincaltest2.ms')
-    tCal = casatools.ctsys.resolve('caltables/gaincaltest2.ms.T0')
-    gCal = casatools.ctsys.resolve('caltables/gaincaltest2.ms.G0')
+    datapath = casatools.ctsys.resolve('measurementset/alma/gaincaltest2.ms')
+    tCal = casatools.ctsys.resolve('table/gaincaltest2.ms.T0')
+    gCal = casatools.ctsys.resolve('table/gaincaltest2.ms.G0')
 
-    altdata = casatools.ctsys.resolve('visibilities/vla/ngc5921.ms/')
-    altCal = casatools.ctsys.resolve('caltables/ngc5921.ref1a.gcal')
+    altdata = casatools.ctsys.resolve('measurementset/vla/ngc5921.ms/')
+    altCal = casatools.ctsys.resolve('table/ngc5921.ref1a.gcal')
     callibfile = casatools.ctsys.resolve('text/refcallib.txt')
     #Data from merged task test
-    mmspath = casatools.ctsys.resolve('visibilities/vla/ngc5921.applycal.mms')
-    mmsbcalpath = casatools.ctsys.resolve('caltables/ngc5921.bcal')
-    mmsgcalpath = casatools.ctsys.resolve('caltables/ngc5921.gcal')
-    mmsfluxpath = casatools.ctsys.resolve('caltables/ngc5921.fluxscale')
+    mmspath = casatools.ctsys.resolve('measurementset/vla/ngc5921.applycal.mms')
+    mmsbcalpath = casatools.ctsys.resolve('table/ngc5921.bcal')
+    mmsgcalpath = casatools.ctsys.resolve('table/ngc5921.gcal')
+    mmsfluxpath = casatools.ctsys.resolve('table/ngc5921.fluxscale')
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/gaincaltest2.ms/'
-        tCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaincaltest2.ms.T0'
-        gCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaincaltest2.ms.G0'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/gaincaltest2.ms/'
+        tCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/gaincaltest2.ms.T0'
+        gCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/gaincaltest2.ms.G0'
 
-        altdata = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc5921.ms/'
-        altCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.ref1a.gcal/'
-        callibfile = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/text/refcallib.txt'
+        altdata = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/vla/ngc5921.ms/'
+        altCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngc5921.ref1a.gcal/'
+        callibfile = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/text/refcallib.txt'
         #Data from merged task test
-        mmspath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc5921.applycal.mms'
-        mmsbcalpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.bcal'
-        mmsgcalpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.gcal'
-        mmsfluxpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.fluxscale'
+        mmspath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/vla/ngc5921.applycal.mms'
+        mmsbcalpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngc5921.bcal'
+        mmsgcalpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngc5921.gcal'
+        mmsfluxpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngc5921.fluxscale'
 
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/gaincaltest2.ms/'
-        tCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaincaltest2.ms.T0'
-        gCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaincaltest2.ms.G0'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/vla/gaincaltest2.ms/'
+        tCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/gaincaltest2.ms.T0'
+        gCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/gaincaltest2.ms.G0'
 
-        altdata = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc5921.ms/'
-        altCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.ref1a.gcal/'
-        callibfile = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/text/refcallib.txt'
+        altdata = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/vla/ngc5921.ms/'
+        altCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngc5921.ref1a.gcal/'
+        callibfile = os.environ.get('CASAPATH').split()[0] + '/casatestdata/text/refcallib.txt'
         #Data from merged task test
-        mmspath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc5921.applycal.mms'
-        mmsbcalpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.bcal'
-        mmsgcalpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.gcal'
-        mmsfluxpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.fluxscale'
+        mmspath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/vla/ngc5921.applycal.mms'
+        mmsbcalpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngc5921.bcal'
+        mmsgcalpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngc5921.gcal'
+        mmsfluxpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngc5921.fluxscale'
 
 
 def getparam(caltable, colname='CPARAM'):

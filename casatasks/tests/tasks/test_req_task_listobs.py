@@ -74,10 +74,10 @@ else:
     # Generate the test data
 
 if CASA6:
-    mesSet = casatools.ctsys.resolve('visibilities/alma/uid___X02_X3d737_X1_01_small.ms')
+    mesSet = casatools.ctsys.resolve('measurementset/alma/uid___X02_X3d737_X1_01_small.ms')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms'):
-        mesSet = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms'):
+        mesSet = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms'
     else:
         mesSet = datapath + 'uid___X02_X3d737_X1_01_small.ms'
 
@@ -774,12 +774,12 @@ class test_listobs(listobs_test_base):
     def test_CAS_6733(self):
         """Verify listobs runs to completion on data set in CAS-6733. This was an infinite loop bugfix"""
         if CASA6:
-            vis = casatools.ctsys.resolve('visibilities/evla/CAS-6733.ms')
+            vis = casatools.ctsys.resolve('measurementset/evla/CAS-6733.ms')
 
-        elif os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-            vis = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/evla/CAS-6733.ms'
+        elif os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+            vis = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/evla/CAS-6733.ms'
         else:
-            vis = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/evla/CAS-6733.ms'
+            vis = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/evla/CAS-6733.ms'
             
         self.assertTrue(listobs(vis=vis))
 

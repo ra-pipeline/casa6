@@ -57,7 +57,7 @@ import numpy as np
 
 if CASA6:
     vlapath = ctsys.resolve('uvfits/3C219D_CAL.UVFITS')
-    path = ctsys.resolve('visibilities/evla/refim_Cband.G37line.ms')
+    path = ctsys.resolve('measurementset/evla/refim_Cband.G37line.ms')
 
     exportuvfits(vis=path, fitsfile='EVLAUV.UVFITS')
     evlapath = ctsys.resolve('EVLAUV.UVFITS')
@@ -69,15 +69,15 @@ if CASA6:
 else:
     dataroot = os.environ.get('CASAPATH').split()[0] + '/'
     #cwd = os.getcwd()
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/uvfits/3C219D_CAL.UVFITS'):
-        vlapath = dataroot + 'data/casa-data-req/uvfits/3C219D_CAL.UVFITS'
-        carmapath = dataroot + 'data/casa-data-req/uvfits/mirsplit.UVFITS'
-        exportuvfits(vis=dataroot + 'data/casa-data-req/visibilities/evla/refim_Cband.G37line.ms', fitsfile='EVLAUV.UVFITS')
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/uvfits/3C219D_CAL.UVFITS'):
+        vlapath = dataroot + 'data/casatestdata/uvfits/3C219D_CAL.UVFITS'
+        carmapath = dataroot + 'data/casatestdata/uvfits/mirsplit.UVFITS'
+        exportuvfits(vis=dataroot + 'data/casatestdata/measurementset/evla/refim_Cband.G37line.ms', fitsfile='EVLAUV.UVFITS')
         
     else:
-        vlapath = dataroot + 'casa-data-req/uvfits/3C219D_CAL.UVFITS'
-        carmapath = dataroot + 'casa-data-req/uvfits/mirsplit.UVFITS'
-        exportuvfits(vis=dataroot + 'casa-data-req/visibilities/evla/refim_Cband.G37line.ms', fitsfile='EVLAUV.UVFITS')
+        vlapath = dataroot + 'casatestdata/uvfits/3C219D_CAL.UVFITS'
+        carmapath = dataroot + 'casatestdata/uvfits/mirsplit.UVFITS'
+        exportuvfits(vis=dataroot + 'casatestdata/measurementset/evla/refim_Cband.G37line.ms', fitsfile='EVLAUV.UVFITS')
 
     evlapath = 'EVLAUV.UVFITS'
 

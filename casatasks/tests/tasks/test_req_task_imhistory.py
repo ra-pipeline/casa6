@@ -48,12 +48,12 @@ if CASA6:
     fitspath = casatools.ctsys.resolve('fits/1904-66_AIR.fits')
     #miriadpath = casatools.ctsys.resolve('visibilities/other/compact.vis')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        casaimagepath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image/ngc5921.clean.image'
-        fitspath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/fits/1904-66_AIR.fits'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        casaimagepath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image/ngc5921.clean.image'
+        fitspath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/fits/1904-66_AIR.fits'
     else:
-        casaimagepath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image/ngc5921.clean.image'
-        fitspath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/fits/1904-66_AIR.fits'
+        casaimagepath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image/ngc5921.clean.image'
+        fitspath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/fits/1904-66_AIR.fits'
         
 def change_perms(path):
     os.chmod(path, 0o777)

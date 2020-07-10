@@ -44,16 +44,16 @@ import unittest
 import shutil
 
 if CASA6:
-    mesSet = casatools.ctsys.resolve('visibilities/vla/ngc7538_ut.ms')
-    calTab = casatools.ctsys.resolve('caltables/anpos.manual.cal')
+    mesSet = casatools.ctsys.resolve('measurementset/vla/ngc7538_ut.ms')
+    calTab = casatools.ctsys.resolve('table/anpos.manual.cal')
     imfile = casatools.ctsys.resolve('image/ngc5921.clean.image')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/'
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/'
-    mesSet = datapath + 'visibilities/vla/ngc7538_ut.ms'
-    calTab = datapath + 'caltables/anpos.manual.cal/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/'
+    mesSet = datapath + 'measurementset/vla/ngc7538_ut.ms'
+    calTab = datapath + 'table/anpos.manual.cal/'
     imfile = datapath + 'image/ngc5921.clean.image/'
     
 mesCopy = 'ngc7538_ut.ms'

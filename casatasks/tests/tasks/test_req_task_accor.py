@@ -42,19 +42,19 @@ import numpy
 ### DATA ###
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/alma/uid___X02_X3d737_X1_01_small.ms/')
+    datapath = casatools.ctsys.resolve('measurementset/alma/uid___X02_X3d737_X1_01_small.ms/')
     libpath = casatools.ctsys.resolve('text/testcallib.txt')
-    vladata = casatools.ctsys.resolve('visibilities/vla/ngc5921.ms/')
+    vladata = casatools.ctsys.resolve('measurementset/vla/ngc5921.ms/')
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'
-        libpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/text/testcallib.txt'
-        vladata = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc5921.ms/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'
+        libpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/text/testcallib.txt'
+        vladata = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/vla/ngc5921.ms/'
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'
-        libpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/text/testcallib.txt'
-        vladata = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc5921.ms/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'
+        libpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/text/testcallib.txt'
+        vladata = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/vla/ngc5921.ms/'
 
 
 caltab = 'cal.A'

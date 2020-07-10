@@ -56,15 +56,15 @@ from filecmp import dircmp
 
 # DATA #
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/alma/uid___X02_X3d737_X1_01_small.ms/')
+    datapath = casatools.ctsys.resolve('measurementset/alma/uid___X02_X3d737_X1_01_small.ms/')
     datacopy = casatools.ctsys.resolve('uid___X02_X3d737_X1_01_small.ms/')
     calpath = casatools.ctsys.resolve('nrao/VLA/CalModels/3C138_K.im')
     filepath = casatools.ctsys.resolve('testlog.log')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'
     
     datacopy = 'uid___X02_X3d737_X1_01_small.ms/'
     

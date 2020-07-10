@@ -45,20 +45,20 @@ import numpy
 
 # DATA #
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/vla/ngc5921.ms/')
-    caldata = casatools.ctsys.resolve('caltables/ngcgain.G0/')
-    refcal = casatools.ctsys.resolve('caltables/polfromgainCalCompare.cal')
+    datapath = casatools.ctsys.resolve('measurementset/vla/ngc5921.ms/')
+    caldata = casatools.ctsys.resolve('table/ngcgain.G0/')
+    refcal = casatools.ctsys.resolve('table/polfromgainCalCompare.cal')
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc5921.ms/'
-        caldata = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngcgain.G0/'
-        refcal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/polfromgainCalCompare.cal'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/vla/ngc5921.ms/'
+        caldata = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ngcgain.G0/'
+        refcal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/polfromgainCalCompare.cal'
 
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc5921.ms/'
-        caldata = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngcgain.G0/'
-        refcal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/polfromgainCalCompare.cal'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/vla/ngc5921.ms/'
+        caldata = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ngcgain.G0/'
+        refcal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/polfromgainCalCompare.cal'
         
 datacopy = 'gaincopy.ms'
 calpath = 'polfromgainout.cal'

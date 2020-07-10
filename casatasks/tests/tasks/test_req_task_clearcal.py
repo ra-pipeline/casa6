@@ -47,14 +47,14 @@ import shutil
 
 # DATA #
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/alma/nep2-shrunk.ms/')
+    datapath = casatools.ctsys.resolve('measurementset/alma/nep2-shrunk.ms/')
     workingdir = casatools.ctsys.resolve('nep2-shrunk.ms')
     filepath = casatools.ctsys.resolve('testlog.log')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/nep2-shrunk.ms'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/nep2-shrunk.ms'
-    else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/regression/unittest/listobs/nep2-shrunk.ms'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/nep2-shrunk.ms'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/nep2-shrunk.ms'
+#    else:
+#        datapath = os.environ.get('CASAPATH').split()[0] + '/data/regression/unittest/listobs/nep2-shrunk.ms'
     workingdir = 'nep2-shrunk.ms'
     filepath = 'testlog.log'
     
@@ -90,7 +90,7 @@ class clearcal_test(unittest.TestCase):
         shutil.rmtree('fake.ms')
     
     def test_takesMS(self):
-        '''test takeMS: Checks that a MS is accepeted and invalid inputs are refused by clearcal'''
+        '''test takeMS: Checks that a MS is accepted and invalid inputs are refused by clearcal'''
         casalog.setlogfile('testlog.log')
         clearcal(clearMS)
         print(os.path.exists('nep2_shrunk.ms'))

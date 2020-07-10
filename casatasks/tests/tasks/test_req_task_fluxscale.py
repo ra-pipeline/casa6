@@ -41,22 +41,22 @@ import numpy as np
 ### DATA ###
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/vla/CalMSwithModel.ms')
-    datapath2 = casatools.ctsys.resolve('visibilities/vla/nepModel.ms')
-    gCal = casatools.ctsys.resolve('caltables/ModelGcal.G0')
-    nepCal = casatools.ctsys.resolve('caltables/nepModel.G0')
+    datapath = casatools.ctsys.resolve('measurementset/alma/CalMSwithModel.ms')
+    datapath2 = casatools.ctsys.resolve('measurementset/alma/nepModel.ms')
+    gCal = casatools.ctsys.resolve('table/ModelGcal.G0')
+    nepCal = casatools.ctsys.resolve('table/nepModel.G0')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/CalMSwithModel.ms/'
-        datapath2 = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/nepModel.ms/'
-        gCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ModelGcal.G0/'
-        nepCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/nepModel.G0/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/CalMSwithModel.ms/'
+        datapath2 = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/nepModel.ms/'
+        gCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/ModelGcal.G0/'
+        nepCal = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/nepModel.G0/'
         
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/CalMSwithModel.ms/'
-        datapath2 = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/nepModel.ms/'
-        gCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ModelGcal.G0/'
-        nepCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/nepModel.G0/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/CalMSwithModel.ms/'
+        datapath2 = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/nepModel.ms/'
+        gCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/ModelGcal.G0/'
+        nepCal = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/nepModel.G0/'
         
 def getParam(data):
     tb.open(data)

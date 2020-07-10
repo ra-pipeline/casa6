@@ -49,13 +49,13 @@ import time
 
 # Define paths to sample data files used for tests.
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/vla/gaincaltest2.ms')
+    datapath = casatools.ctsys.resolve('measurementset/alma/gaincaltest2.ms')
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/gaincaltest2.ms'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/gaincaltest2.ms'
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/gaincaltest2.ms'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/gaincaltest2.ms'
 
 logpath = casalog.logfile()
 

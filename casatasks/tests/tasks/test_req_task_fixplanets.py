@@ -41,23 +41,23 @@ import numpy as np
 ### DATA ###
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/vla/gaincaltest2.ms/')
-    refpath = casatools.ctsys.resolve('visibilities/alma/nep2-shrunk.ms/')
-    ephem = casatools.ctsys.resolve('caltables/Titan_55197-59214dUTC_J2000.tab/')
+    datapath = casatools.ctsys.resolve('measurementset/alma/gaincaltest2.ms/')
+    refpath = casatools.ctsys.resolve('measurementset/alma/nep2-shrunk.ms/')
+    ephem = casatools.ctsys.resolve('table/Titan_55197-59214dUTC_J2000.tab/')
     fakefile = casatools.ctsys.resolve('text/fake.txt/')
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/gaincaltest2.ms/'
-        refpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/nep2-shrunk.ms/'
-        ephem = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/Titan_55197-59214dUTC_J2000.tab/'
-        fakefile = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/text/fake.txt/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/gaincaltest2.ms/'
+        refpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/nep2-shrunk.ms/'
+        ephem = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/table/Titan_55197-59214dUTC_J2000.tab/'
+        fakefile = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/text/fake.txt/'
         
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/gaincaltest2.ms/'
-        refpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/nep2-shrunk.ms/'
-        ephem = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/Titan_55197-59214dUTC_J2000.tab/'
-        fakefile = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/text/fake.txt/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/gaincaltest2.ms/'
+        refpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/nep2-shrunk.ms/'
+        ephem = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/Titan_55197-59214dUTC_J2000.tab/'
+        fakefile = os.environ.get('CASAPATH').split()[0] + '/casatestdata/text/fake.txt/'
     
 dataSOURCE = datapath + 'SOURCE'
 dataFIELD = datapath + 'FIELD'
