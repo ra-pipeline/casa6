@@ -31,8 +31,6 @@ def sdatmcor(
         antenna,
         correlation,  # NEW #
         timerange,    # moved from #
-#        timebin,    # to be DELETED #
-#        timespan,   # to be DELETED #
         intent,       # NEW #
         observation,  # NEW #
         feed,         # NEW #
@@ -56,15 +54,15 @@ def sdatmcor(
     timespan='scan'
 
     # TENTATIVE (to stop warning)
-    print( '[s] infile=',infile )
-    print( '[s] datacolumn=', datacolumn )
-    print( '[s] outfile=', outfile )
-    print( '[s] field=', field )
-    print( '[s] spw=', spw )
-    print( '[s] scan=', scan )
-    print( '[s] antenna=', antenna )
+    print( 'infile=',infile )
+    print( 'datacolumn=', datacolumn )
+    print( 'outfile=', outfile )
+    print( 'field=', field )
+    print( 'spw=', spw )
+    print( 'scan=', scan )
+    print( 'antenna=', antenna )
     print( '[N] correlation=', correlation )
-    print( '[s] timerange=', timerange )
+    print( 'timerange=', timerange )
     print( '[D] timebin=', timebin )
     print( '[D] timespan=', timespan )
     print( '[N] intent=', intent )
@@ -73,17 +71,17 @@ def sdatmcor(
     print( '[N] msselect=', msselect )
 
     print( '[A] outputspw=', outputspw )
-    print( '[A] dtem_dh (double)=', dtem_dh )
-    print( '[A] h0 (double)=', h0 )
-    print( '[A] atmtype (int)=', atmtype )
-    print( '[A] atmdetail (bool)=', atmdetail )
-    print( '[A] altitude (double)=', altitude )
-    print( '[A] temperature (double)=', temperature )
-    print( '[A] pressure (double)=', pressure )
-    print( '[A] humidty (double)=', humidty )
-    print( '[A] PWV (double)=', PWV )
-    print( '[A] dp (double)=', dp )
-    print( '[A] dpmi (double)=', dpm )
+    print( '[A] dtem_dh =', dtem_dh )
+    print( '[A] h0 =', h0 )
+    print( '[A] atmtype =', atmtype )
+    print( '[A] atmdetail =', atmdetail )
+    print( '[A] altitude =', altitude )
+    print( '[A] temperature =', temperature )
+    print( '[A] pressure =', pressure )
+    print( '[A] humidty =', humidty )
+    print( '[A] PWV =', PWV )
+    print( '[A] dp =', dp )
+    print( '[A] dpmi =', dpm )
     print( '[A] layerboundaries (doubleArray)  =', layerboundaries )
     print( '[A] layertemperature (doubleArray) =', layertemperature )
 

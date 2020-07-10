@@ -1,20 +1,20 @@
 <casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
 <task type="function" name="sdatmcor" category="single dish">
-     <shortdescription>Average SD data, perform time averaging</shortdescription>
+     <shortdescription>Offline Atomospheric Lines Correction </shortdescription>
 
 <description>
     
-    The task sdatmcor is an SD task for averaging spectral data
-    over specified time range.    
+    The task sdatmcor is an SD task for providing Offline Atmosphere Correction
+    over specified time range on selected data set. 
     
 </description>
 
 <input>
 
     <param mustexist="true" name="infile" type="string">
-        <shortdescription>name of input SD dataset</shortdescription>
-        <description>name of input SD dataset</description>
+        <shortdescription>name of input MS.</shortdescription>
+        <description>name of input MS.</description>
         <value/>
     </param>
 
@@ -22,7 +22,7 @@
         <shortdescription>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</shortdescription>
         <description>name of data column to be used [&quot;data&quot;, &quot;float_data&quot;, or &quot;corrected_data&quot;]</description>
         
-        <value>float_data</value>
+        <value>data</value>
         <allowed kind="enum">
             <value>data</value>
             <value>float_data</value>
@@ -31,167 +31,153 @@
     </param>
 
     <param type="string" name="outfile">
-        <shortdescription>name of output file</shortdescription>
-        <description>name of output file</description>
+        <shortdescription>name of output MS.</shortdescription>
+        <description>name of output MS.</description>
         <value/>
     </param>
 
     <param type="string" name="field">
-        <shortdescription>select data by field IDs and names, e.g. &quot;3C2*&quot; (&quot;&quot;=all)</shortdescription>
-        <description>select data by field IDs and names, e.g. &quot;3C2*&quot; (&quot;&quot;=all)</description>
+        <shortdescription>field selection. (&quot;&quot; = all)</shortdescription>
+        <description>field selection. (&quot;&quot; = all)</description>
         <value/>
     </param>
 
     <param type="string" name="spw">
-        <shortdescription>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</shortdescription>
-        <description>select data by spectral windows and channels, e.g. &quot;3,5,7&quot; (&quot;&quot;=all)</description>
+        <shortdescription>spw selection. (&quot;&quot; = all)</shortdescription>
+        <description>spw selection (&quot;&quot; = all)</description>
         <value/>
     </param>
     
     <param type="string" name="scan">
-        <shortdescription>select data by scan numbers, e.g. &quot;21~23&quot; (&quot;&quot;=all)</shortdescription>
-        <description>select data by scan numbers, e.g. &quot;21~23&quot; (&quot;&quot;=all)</description>
+        <shortdescription>scan selection. (&quot;&quot; = all)</shortdescription>
+        <description>scan selection. (&quot;&quot; = all)</description>
         <value/>
     </param>
 
     <param type="string" name="antenna">
-        <shortdescription>antenna IDs to be averaged over, e.g. &quot;PM03&quot; (&quot;&quot;=all)</shortdescription>
-        <description>antenna IDs to be averaged over, e.g. &quot;PM03&quot; (&quot;&quot;=all)</description>
-        <value/>
+        <shortdescription>antenna selection. (&quot;&quot; = all)</shortdescription>
+        <description>antenna selection. (&quot;&quot; = all)</description>
+        <value type="string"></value>
     </param>
 
-    <param name="correlation" type="string">
-        <shortdescription>correlation.</shortdescription>
-        <description>correlation.</description>
-        <value type="string">correlation DEFAULT</value>
+    <param  type="string" name="correlation">
+        <shortdescription>correlation (polalization) selection. (&quot;&quot; = all)</shortdescription>
+        <description>correlation (polalization) selection. (&quot;&quot; = all)</description>
+        <value type="string"></value>
     </param>
 
     <param type="string" name="timerange">
-        <shortdescription>select data by time range, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot;=all) (see examples in help)</shortdescription>
-        <description>select data by time range, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot;=all) (see examples in help)</description>
+        <shortdescription>timerange selection, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot; = all) (see examples in help)</shortdescription>
+        <description>timerange selection, e.g. &quot;09:14:0~09:54:0&quot; (&quot;&quot; = all) (see examples in help)</description>
         <value/>
     </param>
 
-    <!--
-    <param type="string" name="timebin">
-        <shortdescription>bin width for time averaging.</shortdescription>
-        <description>bin width for time averaging.</description>
-        <value type="string">all</value>
-    </param>
-
-    <param name="timespan" type="string">
-        <shortdescription>span across scan, state or both.</shortdescription>
-        <description>span across scan, state or both.</description>
-        <value type="string">scan</value>
-    </param>
-    -->
-
     <param name="intent" type="string">
-        <shortdescription>dp.</shortdescription>
-        <description>dp.</description>
-        <value type="string">intent DEFAULT</value>
+        <shortdescription>intent selection. (&quot;&quot; = all)</shortdescription>
+        <description>intent selection. (&quot;&quot; = all)</description>
+        <value type="string"></value>
     </param>
 
     <param name="observation" type="string">
-        <shortdescription>dp.</shortdescription>
-        <description>dp.</description>
-        <value type="string">observation DEFAULT</value>
+        <shortdescription>observation selection. (&quot;&quot; = all)</shortdescription>
+        <description>observation selection. (&quot;&quot; = all)</description>
+        <value type="string"></value>
     </param>
 
     <param name="feed" type="string">
-        <shortdescription>dp.</shortdescription>
-        <description>dp.</description>
-        <value type="string">feed DEFAULT</value>
+        <shortdescription>feed selection. (&quot;&quot; = all)</shortdescription>
+        <description>feed selection. (&quot;&quot; = all)</description>
+        <value type="string"></value>
     </param>
 
     <param name="msselect" type="string">
-        <shortdescription>dp.</shortdescription>
-        <description>dp.</description>
-        <value type="string">msselect DEFAULT</value>
+        <shortdescription>taql selection. (&quot;&quot; = all)</shortdescription>
+        <description>taql selection. (&quot;&quot; = all)</description>
+        <value type="string"></value>
     </param>
 
     <param name="outputspw" type="string">
-        <shortdescription>outputspw.</shortdescription>
-        <description>output spw.</description>
-        <value type="string">outputspw DEFAULT</value>
+        <shortdescription>select spws to output, same syntax of spw.(&quot;&quot; = all)</shortdescription>
+        <description>select spws to output, same syntax of spw.(&quot;&quot; = all)</description>
+        <value type="string"></value>
     </param>
 
-    <param name="dtem_dh" type="double">
-        <shortdescription>dtem_dh.</shortdescription>
-        <description>dtem_dh.</description>
-        <value type="string"> -5.6</value>
+    <param name="dtem_dh" type="string">
+        <shortdescription>temperature gradient. (K/km), e.g. -5.6 ,(&quot;&quot; = Tool default) </shortdescription>
+        <description>temperature gradient. (K/km), e.g. -5.6 ,(&quot;&quot; = Tool default)</description>
+        <value type="double">ToolDefault</value>
     </param>
 
-    <param name="h0" type="double">
-        <shortdescription>h0.</shortdescription>
-        <description>h0.</description>
-        <value type="double">2.0</value>
+    <param name="h0" type="string">
+        <shortdescription>scale height for water. (km) e.g. 2.0 ,(&quot;&quot; = Tool default)</shortdescription>
+        <description>scale height for water. (km) e.g. 2.0 ,(&quot;&quot; = Tool default)</description>
+        <value type="string">ToolDefault</value>
     </param>
 
-    <param name="atmtype" type="int">
+    <param name="atmtype" type="string">
         <shortdescription>atmtype. (1: tropical, 2: mid lat summer, 3: mid lat winter, etc)</shortdescription>
         <description>atmtype.(1: tropical, 2: mid lat summer, 3: mid lat winter, etc)</description>
-        <value type="int">2</value>
+        <value type="string">ToolDefault</value>
     </param>
 
     <param name="atmdetail" type="bool">
-        <shortdescription>atm detail.</shortdescription>
-        <description>atm detail.</description>
+        <shortdescription>expose sub-parameters, if True.</shortdescription>
+        <description>expose sub-parameters, if True.</description>
         <value type="bool">False</value>
     </param>
 
-    <param name="altitude" type="double">
-        <shortdescription>altitude (km).</shortdescription>
-        <description>altitude (km).</description>
-        <value type="double">5073</value>
+    <param name="altitude" type="string">
+        <shortdescription>altitude (km). (&quot;&quot; = value from MS.)</shortdescription>
+        <description>altitude (km). (&quot;&quot; = value from MS.)</description>
+        <value type="string">FromMS</value>
     </param>
 
-    <param name="temperature" type="double">
-        <shortdescription>temperature (K).</shortdescription>
-        <description>temperature (K).</description>
-        <value type="double">298.15</value>
+    <param name="temperature" type="string">
+        <shortdescription>ambient temperature (K). (&quot;&quot; = value from MS.)</shortdescription>
+        <description>ambient temperature (K). (&quot;&quot; = value from MS.)</description>
+        <value type="string">FromMS</value>
     </param>
 
-    <param name="presure" type="double">
-        <shortdescription>pressure. (Pa)</shortdescription>
-        <description>pressure.</description>
-        <value type="double">101325</value>
+    <param name="presure" type="string">
+        <shortdescription>ambient pressure (mb). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</shortdescription>
+        <description>ambient pressure (mb). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</description>
+        <value type="string">FromMS</value>
     </param>
 
-    <param name="humidty" type="double">
-        <shortdescription>humidty.</shortdescription>
-        <description>humidty.</description>
-        <value type="double">-1</value>
+    <param name="humidty" type="string">
+        <shortdescription>humidty [percent]. -1 or the value (0.0 - 100.0) (&quot;&quot; = Tool default(-1))</shortdescription>
+        <description>humidty [percent]. -1 or the value (0.0 - 100.0) (&quot;&quot; = Tool default(-1))</description>
+        <value type="string">ToolDefault(-1)</value>
     </param>
 
-    <param name="PWV" type="double">
-        <shortdescription>PWV.</shortdescription>
-        <description>PWV.</description>
-        <value type="string">0.0</value>
+    <param name="PWV" type="string">
+        <shortdescription>zenith water vapor [mm]. (&quot;&quot; = Tool default)</shortdescription>
+        <description>zenith water vapor [mm]. (&quot;&quot; = Tool default)</description>
+        <value type="string">FromMS</value>
     </param>
 
     <param name="dp" type="string">
-        <shortdescription>dp.</shortdescription>
-        <description>dp.</description>
-        <value type="string">dp DEFAULT</value>
+        <shortdescription>initial pressure step [mb].(&quot;&quot; = Tool default)</shortdescription>
+        <description>initial pressure step [mb].(&quot;&quot; = Tool default)</description>
+        <value type="string">ToolDefault</value>
     </param>
 
     <param name="dpm" type="double">
-        <shortdescription>dpm.</shortdescription>
-        <description>dpm.</description>
-        <value type="double">-1.0</value>
+        <shortdescription>pressure multiplicative factor for steps. (&quot;&quot; = Tool default(-1))</shortdescription>
+        <description>pressure multiplicative factor for steps. (&quot;&quot; = Tool default(-1))</description>
+        <value type="double">-1</value>
     </param>
 
-    <param name="layerboundaries" type="doubleArray">
-        <shortdescription>layerboundaries.</shortdescription>
-        <description>layerboundaries.</description>
-        <value></value>
+    <param name="layerboundaries" type="stringArray">
+        <shortdescription>altitude of user-defined temperature profile [m]. (&quot;&quot; = Tool default)</shortdescription>
+        <description>altitude of user-defined temperature profile [m]. (&quot;&quot; = Tool default)</description>
+        <value>ToolDefault</value>
     </param>
 
-    <param name="layertemperature" type="doubleArray">
-        <shortdescription>layertemperature.</shortdescription>
-        <description>layertemperature.</description>
-        <value></value>
+    <param name="layertemperature" type="stringArray">
+        <shortdescription>user-defined temperature profile [K]. (&quot;&quot; = Tool default)</shortdescription>
+        <description>user-defined temperature profile [K]. (&quot;&quot; = Tool default)</description>
+        <value>ToolDefault</value>
     </param>
 
 </input>

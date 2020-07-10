@@ -18,8 +18,6 @@ def sdatmcor(
         antenna,
         correlation,  # NEW #
         timerange,    # moved from #
-#        timebin,    # to be DELETED #
-#        timespan,   # to be DELETED #
         intent,       # NEW #
         observation,  # NEW #
         feed,         # NEW #
@@ -60,17 +58,17 @@ def sdatmcor(
     print( '[N] msselect=', msselect )
 
     print( '[A] outputspw=', outputspw )
-    print( '[A] dtem_dh (double)=', dtem_dh )
-    print( '[A] h0 (double)=', h0 )
-    print( '[A] atmtype (int)=', atmtype )
-    print( '[A] atmdetail (bool)=', atmdetail )
-    print( '[A] altitude (double)=', altitude )
-    print( '[A] temperature (double)=', temperature )
-    print( '[A] pressure (double)=', pressure )
-    print( '[A] humidty (double)=', humidty )
-    print( '[A] PWV (double)=', PWV )
-    print( '[A] dp (double)=', dp )
-    print( '[A] dpmi (double)=', dpm )
+    print( '[A] dtem_dh =', dtem_dh )
+    print( '[A] h0 =', h0 )
+    print( '[A] atmtype =', atmtype )
+    print( '[A] atmdetail =', atmdetail )
+    print( '[A] altitude =', altitude )
+    print( '[A] temperature =', temperature )
+    print( '[A] pressure =', pressure )
+    print( '[A] humidty =', humidty )
+    print( '[A] PWV =', PWV )
+    print( '[A] dp =', dp )
+    print( '[A] dpmi =', dpm )
     print( '[A] layerboundaries (doubleArray)  =', layerboundaries )
     print( '[A] layertemperature (doubleArray) =', layertemperature )
 
