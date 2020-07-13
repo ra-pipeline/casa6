@@ -28,10 +28,12 @@ not full unit tests for the bandpass task.
 '''
 
 if is_CASA6:
-    datapath = ctsys.resolve('regression/unittest/bandpass')
+#    datapath = ctsys.resolve('regression/unittest/bandpass')
+    datapath = ctsys.resolve()
 else:
-    datapath = os.environ.get('CASAPATH').split()[0] +\
-               '/data/regression/unittest/bandpass/'
+#    datapath = os.environ.get('CASAPATH').split()[0] +\
+#               '/data/regression/unittest/bandpass/'
+    datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/'
 
 # Pick up alternative data directory to run tests on MMSs
 testmms = False
@@ -61,10 +63,10 @@ class test_base(unittest.TestCase):
 #        if testmms:
 #            self.msfile = prefix + '.mms'
 
-        self.reffile = os.path.join(datapath, prefix)
+        self.reffile = os.path.join(datapath+'table/', prefix)
         self.cleanUp()
         
-        fpath = os.path.join(datapath,self.msfile)
+        fpath = os.path.join(datapath+'measurementset/vla/',self.msfile)
         if os.path.lexists(fpath):        
             shutil.copytree(fpath, self.msfile)
         else:
@@ -82,10 +84,10 @@ class test_base(unittest.TestCase):
 #        if testmms:
 #            self.msfile = prefix + '.mms'
 
-        self.reffile = os.path.join(datapath, prefix)
+        self.reffile = os.path.join(datapath+'table/', prefix)
         self.cleanUp()
         
-        fpath = os.path.join(datapath,self.msfile)
+        fpath = os.path.join(datapath+'measurementset/other/',self.msfile)
         if os.path.lexists(fpath):
             shutil.copytree(fpath, self.msfile)
         else:

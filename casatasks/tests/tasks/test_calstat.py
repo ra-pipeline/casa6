@@ -1,8 +1,15 @@
 import os
 import unittest
-from casatools import table,ctsys
-from casatasks import calstat
 
+CASA6 = True
+try:
+    from casatools import table,ctsys
+    from casatasks import calstat
+except ImportError:
+    from tasks import *
+    from taskinit import *
+    CASA6 = False
+    
 epsilon = 0.0001
 
 class calstat_test(unittest.TestCase):
@@ -25,7 +32,11 @@ class calstat_test(unittest.TestCase):
         self.tb.done( )
 
     def data(self):
-        return map( lambda x: ctsys.resolve("regression/calstat/" + x), self.caltables )
+        if CASA6:
+            return map( lambda x: ctsys.resolve("table/" + x), self.caltables )
+        else:
+            datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/table/'
+            return map( lambda x: datapath + x, self.caltables )
 
     def test_cs(self):
         expected = {'ggtau.3mm.ph.gcal0':

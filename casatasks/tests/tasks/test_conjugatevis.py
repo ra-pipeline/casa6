@@ -20,14 +20,14 @@ if is_CASA6:
 
     _tb = table( )
     _ms = ms( )
-    datapath=ctsys.resolve('regression/unittest/concat/input')
+    datapath=ctsys.resolve('measurementset/alma/')
 else:
     from __main__ import default
     from tasks import *
     from taskinit import *
     _tb = tb
     _ms = ms
-    datapath=os.environ.get('CASAPATH').split()[0]+'/data/regression/unittest/concat/input/'
+    datapath=os.environ.get('CASAPATH').split()[0]+'/casatestdata/measurementset/alma/'
 
 myname = 'test_conjugatevis'
 
@@ -92,14 +92,15 @@ class test_conjugatevis(unittest.TestCase):
         res = None
 
 #        datapath=os.environ.get('CASAPATH').split()[0]+'/data/regression/unittest/concat/input/'
-        cpath = os.path.abspath(os.curdir)
-        filespresent = sorted(glob.glob("*.ms"))
-        os.chdir(datapath)
+ #       cpath = os.path.abspath(os.curdir)
+ #       filespresent = sorted(glob.glob("*.ms"))
+ #       os.chdir(datapath)
         mymsname = 'shortpart1.ms'
-        if not mymsname in filespresent:
+#        if not mymsname in filespresent:
+        if not os.path.exists(mymsname):
             print("Copying %s" % mymsname)
-            shutil.copytree(mymsname, cpath+'/'+mymsname)
-        os.chdir(cpath)
+            shutil.copytree(datapath + mymsname, mymsname)
+#        os.chdir(cpath)
 
         if not is_CASA6:
             default(conjugatevis)
