@@ -15,7 +15,7 @@ if is_CASA6:
     def default(atask):
         pass
 
-    datapath = ctsys.resolve('regression/unittest/fluxscale')
+    datapath = ctsys.resolve()
 else:
     from __main__ import default
     from tasks import fluxscale
@@ -23,8 +23,7 @@ else:
 
     table = tbtool
     
-    datapath = os.environ.get('CASAPATH').split()[0] +\
-        '/data/regression/unittest/fluxscale/'
+    datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/'
 
 ''' Python unit tests for the fluxscale task
 
@@ -59,14 +58,14 @@ class fluxscale1_test(unittest.TestCase):
         self.reffile2 = self.prefix + '.def.inc.fcal'
         self.tearDown()
         
-        fpath = os.path.join(datapath,self.msfile)
+        fpath = os.path.join(datapath+'measurementset/vla',self.msfile)
         if os.path.lexists(fpath):        
             shutil.copytree(fpath, self.msfile, symlinks=True)
-            fpath = os.path.join(datapath,self.gtable)
+            fpath = os.path.join(datapath+'table',self.gtable)
             shutil.copytree(fpath, self.gtable, symlinks=True)
-            fpath = os.path.join(datapath,self.reffile)
+            fpath = os.path.join(datapath+'table',self.reffile)
             shutil.copytree(fpath, self.reffile, symlinks=True)
-            fpath = os.path.join(datapath,self.reffile2)
+            fpath = os.path.join(datapath+'table',self.reffile2)
             shutil.copytree(fpath, self.reffile2, symlinks=True)
         else:
             self.fail('Data does not exist -> %s' % fpath)
@@ -235,7 +234,7 @@ class fluxscale1_test(unittest.TestCase):
         # Output(append)
         outtable = self.msfile + '.test1.8.fcal'
 
-        fpath = os.path.join(datapath,self.reffile)
+        fpath = os.path.join(datapath+'table',self.reffile)
         if os.path.lexists(fpath):        
             shutil.copytree(fpath, outtable, symlinks=True)
             tblocal.open(outtable)
@@ -269,12 +268,12 @@ class fluxscale2_test(unittest.TestCase):
         self.gtable = prefix + '.spw.gcal'
         self.reffile = prefix + '.spw.fcal'
 
-        fpath = os.path.join(datapath,self.msfile)
+        fpath = os.path.join(datapath+'measurementset/other',self.msfile)
         if os.path.lexists(fpath):
             shutil.copytree(fpath, self.msfile, symlinks=True)
-            fpath = os.path.join(datapath,self.gtable)
+            fpath = os.path.join(datapath+'table',self.gtable)
             shutil.copytree(fpath, self.gtable, symlinks=True)
-            fpath = os.path.join(datapath,self.reffile)
+            fpath = os.path.join(datapath+'table',self.reffile)
             shutil.copytree(fpath, self.reffile, symlinks=True)
         else:
             self.fail('Data does not exist -> '+fpath)
@@ -372,16 +371,16 @@ class fluxscale3_test(unittest.TestCase):
         self.gtable2 = prefix + '.flagPartFld3.gcal'
         self.reffile2 = prefix + '.flagPartFld3.ref.fcal'
 
-        fpath = os.path.join(datapath,self.msfile)
+        fpath = os.path.join(datapath+'measurementset/vla',self.msfile)
         if os.path.lexists(fpath):
             shutil.copytree(fpath, self.msfile, symlinks=True)
-            fpath = os.path.join(datapath,self.gtable)
+            fpath = os.path.join(datapath+'table',self.gtable)
             shutil.copytree(fpath, self.gtable, symlinks=True)
-            fpath = os.path.join(datapath,self.reffile)
+            fpath = os.path.join(datapath+'table',self.reffile)
             shutil.copytree(fpath, self.reffile, symlinks=True)
-            fpath = os.path.join(datapath,self.gtable2)
+            fpath = os.path.join(datapath+'table',self.gtable2)
             shutil.copytree(fpath, self.gtable2, symlinks=True)
-            fpath = os.path.join(datapath,self.reffile2)
+            fpath = os.path.join(datapath+'table',self.reffile2)
             shutil.copytree(fpath, self.reffile2, symlinks=True)
         else:
             self.fail('Data does not exist -> '+fpath)
@@ -483,12 +482,12 @@ class fluxscale_fit_test(unittest.TestCase):
         self.gtable = prefix + '.fittest.gcal'
         self.reffile = prefix + '.fittest.ref.fcal'
 
-        fpath = os.path.join(datapath,self.msfile)
+        fpath = os.path.join(datapath+'measurementset/alma',self.msfile)
         if os.path.lexists(fpath):
             shutil.copytree(fpath, self.msfile, symlinks=True)
-            fpath = os.path.join(datapath,self.gtable)
+            fpath = os.path.join(datapath+'table',self.gtable)
             shutil.copytree(fpath, self.gtable, symlinks=True)
-            fpath = os.path.join(datapath,self.reffile)
+            fpath = os.path.join(datapath+'table',self.reffile)
             shutil.copytree(fpath, self.reffile, symlinks=True)
         else:
             self.fail('Data does not exist -> '+fpath)

@@ -24,7 +24,7 @@ else:
     from tasks import *
     from taskinit import tbtool
 
-    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'data')
+    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'casatestdata')
     tblocal = tbtool()
 
     def ctsys_resolve(apath):
@@ -37,14 +37,14 @@ if is_python3:
 else:
     import testhelper as th
 
-datapath = ctsys_resolve('regression/evn')
+datapath = ctsys_resolve()
 
 class Fringefit_tests(unittest.TestCase):
     prefix = 'n08c1'
     msfile = prefix + '.ms'
 
     def setUp(self):
-        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+        shutil.copytree(os.path.join(datapath+'measurementset/other', self.msfile), self.msfile)
 
     def tearDown(self):
         shutil.rmtree(self.msfile)
@@ -55,7 +55,7 @@ class Fringefit_tests(unittest.TestCase):
     def test_sbd(self):
         sbdcal = self.prefix + '.sbdcal'
         fringefit(vis=self.msfile, caltable=sbdcal, refant='EF')
-        reference = os.path.join(datapath, sbdcal)
+        reference = os.path.join(datapath+'table', sbdcal)
         self.assertTrue(th.compTables(sbdcal, reference, ['WEIGHT', 'SNR']))
 
     def test_mbd(self):
@@ -65,7 +65,7 @@ class Fringefit_tests(unittest.TestCase):
                   refant='EF', zerorates=True)
         fringefit(vis=self.msfile, caltable=mbdcal, field='J0916+3854',
                    combine='spw', gaintable=[sbdcal], refant='EF')
-        reference = os.path.join(datapath, mbdcal)
+        reference = os.path.join(datapath+'table', mbdcal)
         self.assertTrue(th.compTables(mbdcal, reference, ['WEIGHT', 'SNR']))
 
 
@@ -74,7 +74,7 @@ class Fringefit_single_tests(unittest.TestCase):
     msfile = prefix + '.ms'
 
     def setUp(self):
-        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+        shutil.copytree(os.path.join(datapath+'measurementset/other', self.msfile), self.msfile)
 
     def tearDown(self):
         shutil.rmtree(self.msfile)
@@ -144,7 +144,7 @@ class Fringefit_dispersive_tests(unittest.TestCase):
     msfile = prefix+'.ms'
     
     def setUp(self):
-        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+        shutil.copytree(os.path.join(datapath+'measurementset/other', self.msfile), self.msfile)
         flagdata(self.prefix + '.ms', mode='manual', spw='*:0~2;29~31')
 
     def tearDown(self):
@@ -160,7 +160,7 @@ class Fringefit_dispersive_tests(unittest.TestCase):
                   globalsolve=True, niter=100, gaintable=[],
                   parang=True)
         mpcal = self.prefix + '.mpc'
-        reference = os.path.join(datapath, mpcal)
+        reference = os.path.join(datapath+'table', mpcal)
         self.assertTrue(th.compTables(mpcal, reference, ['WEIGHT', 'SNR']))
         fringefit(vis=self.prefix + '.ms',
                   caltable='n14p1.disp', refant="WB",
@@ -171,7 +171,7 @@ class Fringefit_dispersive_tests(unittest.TestCase):
                   gaintable=['n14p1.mpc'],
                   parang=True)
         dispcal = self.prefix + '.disp'
-        reference = os.path.join(datapath, dispcal)
+        reference = os.path.join(datapath+'table', dispcal)
         self.assertTrue(th.compTables(dispcal, reference, ['WEIGHT', 'SNR']))
 
     
