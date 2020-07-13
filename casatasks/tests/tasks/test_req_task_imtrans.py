@@ -27,6 +27,7 @@ from __future__ import print_function
 import os
 import shutil
 import unittest
+from tokenize import Ignore
 
 try:
     from casatools import ctsys, image, table
@@ -43,14 +44,15 @@ except ImportError:
     # not a local tool
     _tb = tb
     is_CASA6 = False
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        data_root = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        data_root = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'
     else:
-        data_root = os.environ.get('CASAPATH').split()[0] + '/casa-data-req'
+        data_root = os.environ.get('CASAPATH').split()[0] + '/casatestdata'
     def ctsys_resolve(apath):
         return os.path.join(data_root, apath)
 
-datapath = 'image'
+datafits = 'fits'
+dataim = 'image'
 
 good_image = "reorder_in.fits"
 cas_2364im = "CAS-2364.im"
@@ -61,23 +63,20 @@ def run_imtrans(imagename, outfile, order):
 class imtrans_test(unittest.TestCase):
     
     def setUp(self):
-        shutil.copy(ctsys_resolve(os.path.join(datapath,good_image)), good_image)
+        shutil.copy(ctsys_resolve(os.path.join(datafits,good_image)), good_image)
+        self.outfile = ''
+        self.imname = ''
     
     def tearDown(self):
         self.assertTrue(len(_tb.showcache()) == 0)
-        # make sure directory is clean as per verification test requirement
-        cwd = os.getcwd()
-        for filename in os.listdir(cwd):
-            file_path = os.path.join(cwd, filename)
-            try:
-                if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path)
-                elif os.path.isdir(file_path):
-                    # CASA 5 tests need this directory
-                    if filename != 'xml':
-                        shutil.rmtree(file_path)
-            except Exception as e:
-                print('Failed to delete %s. Reason: %s' % (file_path, e))
+        # Remove only the data created by this test script
+        os.system('rm -rf '+good_image)
+        shutil.rmtree(cas_2364im, ignore_errors=True)
+        shutil.rmtree(self.outfile, ignore_errors=True)
+        shutil.rmtree(self.imname, ignore_errors=True)
+        os.system('rm -rf straight_copy_*')
+        os.system('rm -rf transpose_*')
+
 
     def test_exceptions(self):
         """imtrans: Test various exception cases"""
@@ -117,9 +116,9 @@ class imtrans_test(unittest.TestCase):
         myia.close()
         count = 0
         for order in ["012", 12, ['r', 'd', 'f'], ["righ", "declin", "freq"]]:
-            outfile = "straight_copy_" + str(count)
-            self.assertTrue(run_imtrans(imagename, outfile, order))
-            myia.open(outfile)
+            outname = "straight_copy_" + str(count)
+            self.assertTrue(run_imtrans(imagename, outname, order))
+            myia.open(outname)
             gotdata = myia.getchunk()
             gotnames = myia.coordsys().names()
             myia.done()
@@ -155,46 +154,46 @@ class imtrans_test(unittest.TestCase):
 
     def test_cas_2364(self):
         "test CAS-2364 fix"
-        shutil.copytree(ctsys_resolve(os.path.join(datapath, cas_2364im)), cas_2364im)
+        shutil.copytree(ctsys_resolve(os.path.join(dataim, cas_2364im)), cas_2364im)
         order = "0132"
-        out1 = "blah2.im"
-        self.assertTrue(imtrans(imagename=cas_2364im, outfile=out1, order=order))
+        self.outfile = "blah2.im"
+        self.assertTrue(imtrans(imagename=cas_2364im, outfile=self.outfile, order=order))
         myia = image()
         # to verify fix, just open the image. bug was that exception was thrown when opening output from reorder
-        myia.open(out1)
+        myia.open(self.outfile)
         self.assertTrue(myia)
         myia.done()
 
     def test_history(self):
         """Test history records are written"""
         myia = image()
-        imagename = "zz.im"
-        myia.fromshape(imagename, [10,10,4,10])
+        self.imname = "zz.im"
+        myia.fromshape(self.imname, [10,10,4,10])
         order = "3210"
-        outfile = "zz_out.im"
+        self.outfile = "zz_out.im"
         self.assertTrue(
-            imtrans(imagename=imagename, outfile=outfile, order=order)
+            imtrans(imagename=self.imname, outfile=self.outfile, order=order)
         )
-        myia.open(outfile)
+        myia.open(self.outfile)
         msgs = myia.history()
         myia.done()
         teststr = "version"
         self.assertTrue(teststr in msgs[-2], "'" + teststr + "' not found")
         teststr = "imtrans"
         self.assertTrue(teststr in msgs[-1], "'" + teststr + "' not found")
-        myia.open(imagename)
+        myia.open(self.imname)
         myia.done()
 
     def test_imageinfo(self):
         """Verify image info is copied"""
         myia = image()
-        imname = "imageinfo_test.im"
-        myia.fromshape(imname, [10,20,30])
+        self.imname = "imageinfo_test.im"
+        myia.fromshape(self.imname, [10,20,30])
         myia.setbrightnessunit("Jy/beam")
         myia.setrestoringbeam("4arcmin", "3arcmin", "0deg")
-        outfile = "imageinfo_test_out.im"
-        self.assertTrue(imtrans(imname, outfile, "201"))
-        myia.open(outfile)
+        self.outfile = "imageinfo_test_out.im"
+        self.assertTrue(imtrans(self.imname, self.outfile, "201"))
+        myia.open(self.outfile)
         self.assertEqual(
             myia.brightnessunit(), "Jy/beam",
             "brightness unit not copied"
@@ -203,7 +202,7 @@ class imtrans_test(unittest.TestCase):
             myia.restoringbeam(), "restoring beam not copied"
         )
         myia.done()
-        myia.open(imname)
+        myia.open(self.imname)
         myia.done()
 
 def suite():

@@ -45,13 +45,13 @@ if CASA6:
     sdpath = casatools.ctsys.resolve('image/orion_tsdmem.image/')
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        interpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image/orion_tfeather.im/'
-        sdpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image/orion_tsdmem.image/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        interpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image/orion_tfeather.im/'
+        sdpath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image/orion_tsdmem.image/'
         
     else:
-        interpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image/orion_tfeather.im/'
-        sdpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image/orion_tsdmem.image/'
+        interpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image/orion_tfeather.im/'
+        sdpath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image/orion_tsdmem.image/'
 
 output = 'feathered.im'
 output2 = 'feathered2.im'

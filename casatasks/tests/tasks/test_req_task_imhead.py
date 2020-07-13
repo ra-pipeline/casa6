@@ -41,10 +41,10 @@ import numpy as np
 if CASA6:
     datapath = casatools.ctsys.resolve('image/ngc5921.clean.image/')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image/ngc5921.clean.image/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image/ngc5921.clean.image/'
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image/ngc5921.clean.image/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image/ngc5921.clean.image/'
 
 logfile = casalog.logfile()
 datacopy = 'clean.image'

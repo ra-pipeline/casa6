@@ -50,30 +50,21 @@ except ImportError:
     _rg = rgtool()
     image = iatool
     is_CASA6 = False
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        data_root = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        data_root = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'
     else:
-        data_root = os.environ.get('CASAPATH').split()[0] + '/casa-data-req'
+        data_root = os.environ.get('CASAPATH').split()[0] + '/casatestdata'
     def ctsys_resolve(apath):
         return os.path.join(data_root, apath)
 
 datapath = 'image'
+datafits = 'fits'
 
 '''
 Unit tests for task imstat.
 '''
 class imstat_test(unittest.TestCase):
     
-    # Input and output names
-    moment = 'moment_map.im'
-    s150 = '150arcsec_pix.im'
-    s15 = '15arcsec_pix.im'
-    s0_015 = '0.015arcsec_pix.im'
-    s0_0015 = '0.0015arcsec_pix.im'
-    s0_00015 = '0.00015arcsec_pix.im'
-    linear_coords = 'linearCoords.fits'
-    fourdim = '4dim.im'
-    kimage = "ktest.im"
     res = None
 
     def _compare(self, resold, resnew, helpstr):
@@ -114,24 +105,38 @@ class imstat_test(unittest.TestCase):
     def setUp(self):
         self.res = None
         self._myia = image()
+        
+        # Input and output names
+        self.moment = 'moment_map.im'
+        self.s150 = '150arcsec_pix.im'
+        self.s15 = '15arcsec_pix.im'
+        self.s0_015 = '0.015arcsec_pix.im'
+        self.s0_0015 = '0.0015arcsec_pix.im'
+        self.s0_00015 = '0.00015arcsec_pix.im'
+        self.linear_coords = 'linearCoords.fits'
+        self.fourdim = '4dim.im'
+        self.kimage = "ktest.im"
+        self.imagename = ''
+        self.mymask = ''        
+        
         self.datapath = ctsys_resolve(datapath)
+        self.datafits = ctsys_resolve(datafits)
     
     def tearDown(self):
         self._myia.done()
         self.assertTrue(len(_tb.showcache()) == 0)
-        # make sure directory is clean as per verification test requirement
-        cwd = os.getcwd()
-        for filename in os.listdir(cwd):
-            file_path = os.path.join(cwd, filename)
-            try:
-                if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path)
-                elif os.path.isdir(file_path):
-                    # CASA 5 tests need this directory
-                    if filename != 'xml':
-                        shutil.rmtree(file_path)
-            except Exception as e:
-                print('Failed to delete %s. Reason: %s' % (file_path, e))
+        # Remove only the data created by this test scrip
+        shutil.rmtree(self.moment,ignore_errors=True)
+        shutil.rmtree(self.s150,ignore_errors=True)
+        shutil.rmtree(self.s15,ignore_errors=True)
+        shutil.rmtree(self.s0_015,ignore_errors=True)
+        shutil.rmtree(self.s0_0015,ignore_errors=True)
+        shutil.rmtree(self.s0_00015,ignore_errors=True)
+        os.system('rm -rf '+self.linear_coords)
+        shutil.rmtree(self.fourdim,ignore_errors=True)
+        shutil.rmtree(self.kimage,ignore_errors=True)
+        shutil.rmtree(self.imagename, ignore_errors=True)
+        shutil.rmtree(self.mymask, ignore_errors=True)
 
     def test_moment_map_flux(self):
         """Test 1: verify moment maps can have flux densities computed in statistics"""
@@ -165,7 +170,7 @@ class imstat_test(unittest.TestCase):
     def test_CAS_2195_image_can_have_linear_rather_than_direction_coordinate(self):
         """ verify fix for CAS-2195, image has linear, not direction, coordinate"""
         myim = self.linear_coords
-        shutil.copy(os.path.join(self.datapath,myim), myim)
+        shutil.copy(os.path.join(self.datafits,myim), myim)
         expected_max = [3, 10]
         expected_min = [4, 0]
         stats = imstat(myim)
@@ -227,26 +232,26 @@ class imstat_test(unittest.TestCase):
     def test_stretch(self):
         """ imstat: Test stretch parameter"""
         yy = image()
-        mymask = "maskim"
-        yy.fromshape(mymask, [200, 200, 1, 1])
+        self.mymask = "maskim"
+        yy.fromshape(self.mymask, [200, 200, 1, 1])
         yy.addnoise()
         yy.done()
         shape = [200,200,1,20]
-        imagename = "tmp.im"
-        yy.fromshape(imagename, shape)
+        self.imagename = "tmp.im"
+        yy.fromshape(self.imagename, shape)
         yy.addnoise()
         yy.done()
         try:
             OK = False
             zz = imstat(
-                imagename=imagename, mask=mymask + ">0", stretch=False
+                imagename=self.imagename, mask=self.mymask + ">0", stretch=False
             )
         except:
             OK = True
         # CASA 5 returns False, CASA 6 returns exception
         self.assertTrue(OK == is_CASA6)
         zz = imstat(
-            imagename=imagename, mask=mymask + ">0", stretch=True
+            imagename=self.imagename, mask=self.mymask + ">0", stretch=True
         )
         self.assertTrue(type(zz) == type({}) and (not zz == {}))
         yy.done()
@@ -266,9 +271,10 @@ class imstat_test(unittest.TestCase):
 
     def test_multiple_region_support(self):
         """ test multiple region support"""
+        self.imagename = "test011.im"
         shape = [10, 10, 10]
         myia = self._myia
-        myia.fromshape("test011.im", shape)
+        myia.fromshape(self.imagename, shape)
         box = "0, 0, 2, 2, 4, 4, 6, 6"
         chans = "0~4, 6, >8"
         bb = imstat(imagename=myia.name(), chans=chans, box=box)
@@ -279,12 +285,12 @@ class imstat_test(unittest.TestCase):
         """Test hinges-fences algorithm"""
         data = list(range(100))
         myia = self._myia
-        imagename = "hftest.im"
-        myia.fromarray(imagename, data)
+        self.imagename = "hftest.im"
+        myia.fromarray(self.imagename, data)
         myia.done()
-        classic = imstat(imagename, algorithm="cl")
-        hfall = imstat(imagename=imagename, algorithm="h")
-        hf0 = imstat(imagename=imagename, algorithm="h", fence=0)
+        classic = imstat(self.imagename, algorithm="cl")
+        hfall = imstat(imagename=self.imagename, algorithm="h")
+        hf0 = imstat(imagename=self.imagename, algorithm="h", fence=0)
         for k in classic.keys():
             if type(classic[k]) == np.ndarray:
                 if k == 'sigma':
@@ -302,13 +308,13 @@ class imstat_test(unittest.TestCase):
         data = np.array(range(100))
         data = data*data
         myia = self._myia
-        imagename = "fhtest.im"
-        myia.fromarray(imagename, data)
+        self.imagename = "fhtest.im"
+        myia.fromarray(self.imagename, data)
         myia.done()
         for center in ["mean", "median", "zero"]:
             for lside in [True, False]:
                 res = imstat(
-                    imagename=imagename, algorithm="f",
+                    imagename=self.imagename, algorithm="f",
                     center=center, lside=lside
                 )
                 if (lside):
@@ -384,12 +390,12 @@ class imstat_test(unittest.TestCase):
                 3.5, 4, 5, 6, 7, 8, 1000000
             ]
         myia = self._myia
-        imagename = "chauvtest.im"
-        myia.fromarray(imagename, data)
+        self.imagename = 'chauvtest.im'
+        myia.fromarray(self.imagename, data)
         myia.done()
         for zscore in [3.5, -1]:
             for maxiter in [0, 1, -1]:
-                stats = imstat(imagename=imagename, algorithm="ch", zscore=zscore, maxiter=maxiter)
+                stats = imstat(imagename=self.imagename, algorithm="ch", zscore=zscore, maxiter=maxiter)
                 if zscore == 3.5:
                     if maxiter == 0:
                         enpts = 106
@@ -416,11 +422,11 @@ class imstat_test(unittest.TestCase):
     def test_internal_region_exclusion(self):
         """Verify data not returned for internally excluded regions"""
         myia = image()
-        imagename = "internally_excluded_region.im"
-        myia.fromshape(imagename, [100, 200, 110, 4])
+        self.imagename = "internally_excluded_region.im"
+        myia.fromshape(self.imagename, [100, 200, 110, 4])
         myia.addnoise()
         myia.done()
-        zz = imstat(imagename, axes=[0, 1], chans="10~20;60~90", stokes="IV")
+        zz = imstat(self.imagename, axes=[0, 1], chans="10~20;60~90", stokes="IV")
         self.assertTrue((zz['npts'].shape == (42, 2)))
         self.assertTrue(np.min(zz['npts']) > 0)
 

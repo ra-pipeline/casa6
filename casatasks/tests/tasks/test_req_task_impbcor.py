@@ -31,6 +31,7 @@ try:
     _ia = image()
     _tb = table()
     datapath = ctsys.resolve('image')
+    datapath_fits = ctsys.resolve('fits')
     is_CASA6 = True
 except ImportError:
     import casac
@@ -40,10 +41,13 @@ except ImportError:
     image = iatool
     _ia = iatool()
     _tb = tbtool()
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image'
+        datapath_fits = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/fits'
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image'
+        datapath_fits = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/fits'
+
     is_CASA6 = False
 
 im1 = "pbtest1_im.fits"
@@ -57,7 +61,8 @@ co2 = "pb2_co.im"
 
 pb4 = "CAS_5096template.im"
 
-data = [im1, pb1, co1_1, co1_2, im2, pb2, co2, pb4]
+data_im = [co1_2, co2, pb4]
+data_fits = [im1, pb1, co1_1, im2, pb2]
 
 def run_impbcor(
     imagename, pbimage, outfile, overwrite, region, box, chans,
@@ -72,10 +77,13 @@ def run_impbcor(
 class impbcor_test(unittest.TestCase):
     
     def setUp(self):
-        for f in data:
+        for f in data_im:
             resolved = os.path.join(datapath, f)
             if os.path.isdir(resolved):
                 shutil.copytree(resolved, f)
+ 
+        for f in data_fits:
+            resolved = os.path.join(datapath_fits, f)
             if os.path.isfile(resolved):
                 shutil.copy(resolved,f)
     

@@ -55,14 +55,14 @@ if CASA6:
     eq_beams = casatools.ctsys.resolve('fits/pol_eq_beams.fits')
     neq_beams = casatools.ctsys.resolve('fits/pol_neq_beams.fits')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        casaim = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image/ngc5921.clean.image/'
-        eq_beams = os.environ.get('CASAPATH').split()[0] + 'data/casa-data-req/fits/pol_eq_beams.fits'
-        neq_beams = os.environ.get('CASAPATH').split()[0] + 'data/casa-data-req/fits/pol_eq_beams.fits'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        casaim = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image/ngc5921.clean.image/'
+        eq_beams = os.environ.get('CASAPATH').split()[0] + 'data/casatestdata/fits/pol_eq_beams.fits'
+        neq_beams = os.environ.get('CASAPATH').split()[0] + 'data/casatestdata/fits/pol_eq_beams.fits'
     else:
-        casaim = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image/ngc5921.clean.image/'
-        eq_beams = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/fits/pol_eq_beams.fits'
-        neq_beams = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/fits/pol_eq_beams.fits'
+        casaim = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image/ngc5921.clean.image/'
+        eq_beams = os.environ.get('CASAPATH').split()[0] + '/casatestdata/fits/pol_eq_beams.fits'
+        neq_beams = os.environ.get('CASAPATH').split()[0] + '/casatestdata/fits/pol_eq_beams.fits'
     
 outfile = 'out.im'
 

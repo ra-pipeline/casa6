@@ -47,13 +47,13 @@ if CASA6:
     ia = casatools.image()
 
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image/orion_tfeather.im/'
-        stokespath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image/image_input_processor.im/'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image/orion_tfeather.im/'
+        stokespath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/image/image_input_processor.im/'
         
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image/orion_tfeather.im/'
-        stokespath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image/image_input_processor.im/'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image/orion_tfeather.im/'
+        stokespath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/image/image_input_processor.im/'
         
 def makeImage():
     

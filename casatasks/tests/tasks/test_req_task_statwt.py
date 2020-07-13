@@ -8,7 +8,7 @@ import numpy.ma as ma
 sys.path.append(os.path.dirname(os.path.abspath(os.path.dirname(__file__))))
 import testhelper as th
 
-subdir = 'visibilities/vla/'
+subdir = 'measurementset/vla/'
 if th.is_casa6():
     from casatools import ctsys, table, ms
     from casatasks import statwt
@@ -19,11 +19,11 @@ else:
     from tasks import *
     from taskinit import *
     datadir = (
-        os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/' + subdir
+        os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/' + subdir
     )
     if not os.path.exists(datadir):
         datadir = (
-            os.environ.get('CASAPATH').split()[0] + '/casa-data-req/' + subdir
+            os.environ.get('CASAPATH').split()[0] + '/casatestdata/' + subdir
         )
     mytb = tbtool()
     myms = mstool()
