@@ -90,17 +90,10 @@ class test_conjugatevis(unittest.TestCase):
 
     def setUp(self):
         res = None
-
-#        datapath=os.environ.get('CASAPATH').split()[0]+'/data/regression/unittest/concat/input/'
- #       cpath = os.path.abspath(os.curdir)
- #       filespresent = sorted(glob.glob("*.ms"))
- #       os.chdir(datapath)
         mymsname = 'shortpart1.ms'
-#        if not mymsname in filespresent:
         if not os.path.exists(mymsname):
             print("Copying %s" % mymsname)
             shutil.copytree(datapath + mymsname, mymsname)
-#        os.chdir(cpath)
 
         if not is_CASA6:
             default(conjugatevis)

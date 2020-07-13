@@ -19,7 +19,7 @@ if is_CASA6:
         pass
 
     # Path for data
-    datapath = ctsys.resolve("regression/unittest/flagdata/")
+    datapath = ctsys.resolve()
 else:
     from tasks import flagcmd, flagdata, flagmanager
     from taskinit import aftool
@@ -31,7 +31,7 @@ else:
     aflocal = aftool()
 
     # Path for data
-    datapath = os.environ.get('CASAPATH').split()[0] + "/data/regression/unittest/flagdata/"
+    datapath = os.environ.get('CASAPATH').split()[0] + "casatestdata/"
 
 #
 # Test of flagcmd task. It uses flagdata to unflag and summary
@@ -97,7 +97,8 @@ class test_base(unittest.TestCase):
         if os.path.exists(self.vis):
             print("The MS is already around, just unflag")
         else:
-            os.system('cp -r '+os.path.join(datapath,self.vis)+' '+ self.vis)
+            datapath
+            os.system('cp -r '+os.path.join(datapath+'measurementset/vla',self.vis)+' '+ self.vis)
 
         os.system('rm -rf ' + self.vis + '.flagversions')
         self.unflag_ms()        
@@ -110,7 +111,7 @@ class test_base(unittest.TestCase):
             print("The MS is already around, just unflag")
         else:
             print("Moving data...")
-            os.system('cp -r '+os.path.join(datapath,self.vis)+' '+ self.vis)
+            os.system('cp -r '+os.path.join(datapath+'measurementset/vla',self.vis)+' '+ self.vis)
 
         os.system('rm -rf ' + self.vis + '.flagversions')
         self.unflag_ms()        
@@ -124,7 +125,7 @@ class test_base(unittest.TestCase):
             print("The MS is already around, just unflag")
         else:
             print("Moving data...")
-            os.system('cp -r '+os.path.join(datapath,self.vis)+' '+ self.vis)
+            os.system('cp -r '+os.path.join(datapath+'measurementset/alma',self.vis)+' '+ self.vis)
 
         os.system('rm -rf ' + self.vis + '.flagversions')
         self.unflag_ms()        
@@ -137,7 +138,7 @@ class test_base(unittest.TestCase):
             print("The MS is already around, just unflag")
         else:
             print("Moving data...")
-            os.system('cp -r '+os.path.join(datapath,self.vis)+' '+ self.vis)
+            os.system('cp -r '+os.path.join(datapath+'measurementset/evla',self.vis)+' '+ self.vis)
 
         os.system('rm -rf ' + self.vis + '.flagversions')
         self.unflag_ms()        
@@ -150,7 +151,7 @@ class test_base(unittest.TestCase):
             print("The MS is already around, just unflag")
         else:
             print("Moving data...")
-            os.system('cp -r '+os.path.join(datapath,self.vis)+' '+ self.vis)
+            os.system('cp -r '+os.path.join(datapath+'measurementset/alma',self.vis)+' '+ self.vis)
 
         os.system('rm -rf ' + self.vis + '.flagversions')
         self.unflag_ms()        
@@ -163,7 +164,7 @@ class test_base(unittest.TestCase):
             print("The MS is already around, just unflag")
         else:
             print("Moving data...")
-            os.system('cp -r '+os.path.join(datapath,self.vis)+' '+ self.vis)
+            os.system('cp -r '+os.path.join(datapath+'measurementset/evla',self.vis)+' '+ self.vis)
 
         os.system('rm -rf ' + self.vis + '.flagversions')
         self.unflag_ms()        
@@ -176,7 +177,7 @@ class test_base(unittest.TestCase):
             print("The CalTable is already around, just unflag")
         else:
             print("Moving data...")
-            os.system('cp -r '+os.path.join(datapath,self.vis)+' ' + self.vis)
+            os.system('cp -r '+os.path.join(datapath+'table',self.vis)+' ' + self.vis)
 
         os.system('rm -rf ' + self.vis + '.flagversions')
         self.unflag_ms()        
@@ -768,7 +769,8 @@ class test_XML(test_base):
         # CASA6 needs this
         if is_CASA6:
             # without syncing the ms, we get an error that there are no flags in the table
-            os.system('rsync -a '+os.path.join(datapath,self.vis)+' .')
+            mydata = datapath + 'measurementset/evla'
+            os.system('rsync -a '+os.path.join(mydata,self.vis)+' .')
         # Apply the shadow command
         flagcmd(vis=self.vis, action='apply', reason='SHADOW', flagbackup=False)
         res = flagdata(vis=self.vis, mode='summary')
@@ -1160,7 +1162,7 @@ class test_actions(test_base):
         # Copy the input flagcmd file with a non-existing spw name
         # flagsfile has spw='"Subband:1","Subband:2","Subband:8"
         flagsfile = 'cas9366.flags.txt'
-        os.system('cp -rf '+os.path.join(datapath,flagsfile)+' '+ ' .')
+        os.system('cp -rf '+os.path.join(datapath+'text',flagsfile)+' '+ ' .')
         
         # Save flags commands to FLAG_CMD table
         flagcmd(self.vis, inpmode='list', inpfile=flagsfile, action='list', savepars=True)

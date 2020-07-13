@@ -23,8 +23,8 @@ Features tested:
   1. When that UVFITS file is read back in, is its data still correct?
 '''
 
-datapath = 'regression/unittest/uvfits/'
-datapath2 = 'regression/'
+datapath = 'measurementset/other/'
+#datapath2 = 'regression/'
 
 def check_eq(val, expval, tol=None):
     """Checks that val matches expval within tol."""
@@ -44,7 +44,7 @@ def check_eq(val, expval, tol=None):
 class exportuvfits_test(unittest.TestCase):
     # 06/13/2010: This seemed to be the only MS in the regression repo
     # that is a good test of padwithflag.
-    inpms = 'cvel/input/ANTEN_sort_hann_for_cvel_reg.ms'
+    inpms = 'measurementset/vla//ANTEN_sort_hann_for_cvel_reg.ms'
 
     origms = 'start.ms'               # Just a copy of inpms
     fitsfile = 'hanningsmoothed.UVF'
