@@ -54,32 +54,41 @@ epsilon = 0.0001
 
 ### Data ###
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/other/outlier_ut.ms/')
-    mms_data = casatools.ctsys.resolve('visibilities/other/outlier_mms.mms/')
-    selectiondata = casatools.ctsys.resolve('visibilities/alma/uid___X02_X3d737_X1_01_small.ms/')
-    mms_select = casatools.ctsys.resolve('visibilities/alma/uid_mms.mms')
-    singledish = casatools.ctsys.resolve('visibilities/other/analytic_spectra_tsys.ms')
-    # Data for merged test
+    datapath = casatools.ctsys.resolve('measurementset/other/outlier_ut.ms/')
+    mms_data = casatools.ctsys.resolve('measurementset/other/outlier_mms.mms/')
+    selectiondata = casatools.ctsys.resolve('measurementset/alma/uid___X02_X3d737_X1_01_small.ms/')
+    mms_select = casatools.ctsys.resolve('measurementset/alma/uid_mms.mms')
+    singledish = casatools.ctsys.resolve('measurementset/alma/analytic_spectra_tsys.ms')
+    # Data for merged tests
     merged_data_path = casatools.ctsys.resolve('regression/unittest/visstat2')
-    
+    path_vla = casatools.ctsys.resolve('measurementset/vla/')
+    path_other = casatools.ctsys.resolve('measurementset/other/')
+    path_text = casatools.ctsys.resolve('text/')
+        
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/other/outlier_ut.ms/'
-        mms_data = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/other/outlier_mms.mms/'
-        selectiondata = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'
-        mms_select = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/alma/uid_mms.mms'
-        singledish = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/other/analytic_spectra_tsys.ms'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casatestdata'):
+        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/other/outlier_ut.ms/'
+        mms_data = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/other/outlier_mms.mms/'
+        selectiondata = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'
+        mms_select = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/uid_mms.mms'
+        singledish = os.environ.get('CASAPATH').split()[0] + '/data/casatestdata/measurementset/alma/analytic_spectra_tsys.ms'
         # Data from merged test
         merged_data_path = os.path.join(os.environ.get('CASAPATH').split()[0], 'data/regression/unittest/visstat2')
+        path_vla = casatools.ctsys.resolve('measurementset/vla/')
+        path_other = casatools.ctsys.resolve('measurementset/other/')
+        path_text = casatools.ctsys.resolve('text/')
         
     else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/other/outlier_ut.ms/'
-        mms_data = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/other/outlier_mms.mms/'
-        selectiondata = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/uid___X02_X3d737_X1_01_small.ms/'
-        mms_select = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/uid_mms.mms'
-        singledish = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/other/analytic_spectra_tsys.ms'
+        datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/other/outlier_ut.ms/'
+        mms_data = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/other/outlier_mms.mms/'
+        selectiondata = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/uid___X02_X3d737_X1_01_small.ms/'
+        mms_select = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/uid_mms.mms'
+        singledish = os.environ.get('CASAPATH').split()[0] + '/casatestdata/measurementset/alma/analytic_spectra_tsys.ms'
         # Data from merged test
         merged_data_path = os.path.join(os.environ.get('CASAPATH').split()[0], 'data/regression/unittest/visstat2')
+        path_vla = casatools.ctsys.resolve('measurementset/vla/')
+        path_other = casatools.ctsys.resolve('measurementset/other/')
+        path_text = casatools.ctsys.resolve('text/')
     
 axislist = ['flag', 'antenna1', 'antenna2', 'feed1', 'feed2', 'field_id', 'array_id', 'data_desc_id', 'flag_row', 'interval', 'scan', 'scan_number', 'time', 'weight_spectrum', 'amp', 'amplitude', 'phase', 'real', 'imag', 'imaginary', 'uvrange']
  
@@ -140,23 +149,23 @@ class visstat_test(unittest.TestCase):
         self.msfile13='visstat2_test10_check_on.txt'
         self.msfile14='visstat2_test10_check_off.txt'
 
-        shutil.copytree(os.path.join(merged_data_path,self.msfile), self.msfile, symlinks=True)
-        shutil.copytree(os.path.join(merged_data_path,self.msfile2), self.msfile2, symlinks=True)
-        shutil.copytree(os.path.join(merged_data_path,self.msfile2_asap), self.msfile2_asap,
+        shutil.copytree(os.path.join(path_vla,self.msfile), self.msfile, symlinks=True)
+        shutil.copytree(os.path.join(path_other,self.msfile2), self.msfile2, symlinks=True)
+        shutil.copytree(os.path.join(path_other,self.msfile2_asap), self.msfile2_asap,
                         symlinks=True)
-        shutil.copytree(os.path.join(merged_data_path,self.msfile3), self.msfile3, symlinks=True)
+        shutil.copytree(os.path.join(path_other,self.msfile3), self.msfile3, symlinks=True)
         # shutil.copytree(os.path.join(datapath,self.msfile4), self.msfile4, symlinks=True)
-        shutil.copytree(os.path.join(merged_data_path,self.msfile5), self.msfile5, symlinks=True)
+        shutil.copytree(os.path.join(path_other,self.msfile5), self.msfile5, symlinks=True)
         # shutil.copytree(os.path.join(datapath,self.msfile6), self.msfile6, symlinks=True)
-        shutil.copytree(os.path.join(merged_data_path,self.msfile_flagged_spw1),
+        shutil.copytree(os.path.join(path_other,self.msfile_flagged_spw1),
                         self.msfile_flagged_spw1, symlinks=True)
-        shutil.copyfile(os.path.join(merged_data_path,self.msfile7), self.msfile7)
-        shutil.copyfile(os.path.join(merged_data_path,self.msfile8), self.msfile8)
-        shutil.copyfile(os.path.join(merged_data_path,self.msfile9), self.msfile9)
-        shutil.copyfile(os.path.join(merged_data_path,self.msfile10), self.msfile10)
-        shutil.copyfile(os.path.join(merged_data_path,self.msfile11), self.msfile11)
-        shutil.copyfile(os.path.join(merged_data_path,self.msfile13), self.msfile13)
-        shutil.copyfile(os.path.join(merged_data_path,self.msfile14), self.msfile14)
+        shutil.copyfile(os.path.join(path_text,self.msfile7), self.msfile7)
+        shutil.copyfile(os.path.join(path_text,self.msfile8), self.msfile8)
+        shutil.copyfile(os.path.join(path_text,self.msfile9), self.msfile9)
+        shutil.copyfile(os.path.join(path_text,self.msfile10), self.msfile10)
+        shutil.copyfile(os.path.join(path_text,self.msfile11), self.msfile11)
+        shutil.copyfile(os.path.join(path_text,self.msfile13), self.msfile13)
+        shutil.copyfile(os.path.join(path_text,self.msfile14), self.msfile14)
         
         if not CASA6:
             default('visstat')
