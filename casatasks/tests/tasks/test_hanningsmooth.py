@@ -20,7 +20,7 @@ if is_CASA6:
         pass
 
     # Path for data
-    datapath = ctsys.resolve('regression/unittest/hanningsmooth')
+    datapath = ctsys.resolve()
 else:
     from __main__ import default
     from tasks import hanningsmooth, mstransform, partition, cvel, split, clearcal
@@ -29,7 +29,7 @@ else:
     from parallel.parallel_data_helper import ParallelDataHelper
 
     # Path for data
-    datapath = os.environ.get('CASAPATH').split()[0] + '/data/regression/unittest/hanningsmooth/'
+    datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/'
 
 '''
 functional tests for task hanningsmooth
@@ -54,7 +54,7 @@ class test_base(unittest.TestCase):
             self.msfile = 'ngc5921_ut.mms'
             
         if (not os.path.exists(self.msfile)):
-            shutil.copytree(os.path.join(datapath,self.msfile), self.msfile)
+            shutil.copytree(os.path.join(datapath+'measurementset/vla',self.msfile), self.msfile)
             
         default(hanningsmooth)
     
@@ -65,15 +65,16 @@ class test_base(unittest.TestCase):
             self.msfile = 'ALMA-data-mst-science-testing-CAS-5013-one-baseline-one-timestamp.mms'
             
         if (not os.path.exists(self.msfile)):
-            shutil.copytree(os.path.join(datapath,self.msfile), self.msfile)
+            shutil.copytree(os.path.join(datapath+'measurementset/alma',self.msfile), self.msfile)
             
         default(hanningsmooth)
 
     def createMMS(self, msfile, column='data', axis='auto',scans='',spws=''):
         '''Create MMSs for tests with input MMS'''
         prefix = msfile.rstrip('.ms')
-        if not os.path.exists(msfile):
-            os.system('cp -RL '+os.path.join(datapath,msfile)+' '+ msfile)
+        self.assertTrue(os.path.exists(msfile),'MS does not exist. Cannot create MMS')
+#        if not os.path.exists(msfile):
+#            os.system('cp -RL '+os.path.join(datapath,msfile)+' '+ msfile)
         
         # Create an MMS for the tests
         self.testmms = prefix + ".test.mms"

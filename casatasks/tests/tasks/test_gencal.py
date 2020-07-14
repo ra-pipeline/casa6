@@ -15,13 +15,15 @@ if is_CASA6:
     from casatools import ctsys
     from casatasks import gencal
     
-    datapath=ctsys.resolve('regression/unittest/gencal')
+    datapath=ctsys.resolve()
+    refpath = os.path.join(datapath, 'table')
 else:
     import testhelper as th
     from tasks import gencal
     from taskinit import *
     
-    datapath=os.environ.get('CASAPATH').split()[0]+'/data/regression/unittest/gencal/'
+    datapath=os.environ.get('CASAPATH').split()[0]+'/casatestdata/'
+    refpath = os.path.join(datapath, 'table')
 
 '''
 Unit tests for gencal 
@@ -56,19 +58,19 @@ class gencal_antpostest(unittest.TestCase):
 #    if testmms:
 #        msfile = 'tdem0003gencal.mms'
     caltable = 'anpos.cal'
-    reffile1 = os.path.join(datapath,'anpos.manual.cal')
-    reffile2 = os.path.join(datapath,'anpos.auto.cal')
-    reffile3 = os.path.join(datapath,'anpos.autoCAS13057.cal')
+    reffile1 = os.path.join(refpath,'anpos.manual.cal')
+    reffile2 = os.path.join(refpath,'anpos.auto.cal')
+    reffile3 = os.path.join(refpath,'anpos.autoCAS13057.cal')
     res = False
 
     def setUp(self):
         if (os.path.exists(self.msfile)):
             shutil.rmtree(self.msfile)
-        if (os.path.exists(self.msfile2)):
+        if (os.path.exists(self.msfile2)):  
             shutil.rmtree(self.msfile2)
 
-        shutil.copytree(os.path.join(datapath,self.msfile), self.msfile, symlinks=True)
-        shutil.copytree(os.path.join(datapath,self.msfile2), self.msfile2, symlinks=True)
+        shutil.copytree(os.path.join(datapath+'measurementset/evla',self.msfile), self.msfile, symlinks=True)
+        shutil.copytree(os.path.join(datapath+'measurementset/evla',self.msfile2), self.msfile2, symlinks=True)
 
     def tearDown(self):
         if (os.path.exists(self.msfile)):
@@ -182,16 +184,15 @@ class test_gencal_antpos_alma(unittest.TestCase):
     # (at 2013-11-15T10:26:19)
     ALMA_MS = 'uid___A002_X72c4aa_X8f5_scan21_spw18_field2_corrXX.ms'
     CAL_TYPE = 'antpos'
-    REF_CALTABLE_MANUAL = os.path.join(datapath,'alma_reference/A002_X72c4aa_ref_ant_pos.manual.cal')
-    REF_CALTABLE_AUTO = os.path.join(datapath,'alma_reference/A002_X72c4aa_ref_ant_pos.auto.cal')
+    REF_CALTABLE_MANUAL = os.path.join(refpath,'A002_X72c4aa_ref_ant_pos.manual.cal')
+    REF_CALTABLE_AUTO = os.path.join(refpath,'A002_X72c4aa_ref_ant_pos.auto.cal')
     IGNORE_COLS = ['WEIGHT','OBSERVATION_ID']
 
     def setUp(self):
         if (os.path.exists(self.ALMA_MS)):
             shutil.rmtree(self.ALMA_MS)
 
-        flagdata_datapath = os.path.join(datapath, '../flagdata/')
-        shutil.copytree(os.path.join(flagdata_datapath, self.ALMA_MS),
+        shutil.copytree(os.path.join(datapath+'measurementset/alma', self.ALMA_MS),
                         self.ALMA_MS, symlinks=True)
 
     def tearDown(self):

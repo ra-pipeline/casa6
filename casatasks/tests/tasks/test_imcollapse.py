@@ -77,7 +77,7 @@ from casatasks import imcollapse
 
 good_image = "collapse_in.fits"
 masked_image = "im_w_mask.im"
-datapath='regression/unittest/imcollapse'
+datapath = ctsys.resolve()
 
 _ia = image( )
 _tb = table( )
@@ -113,8 +113,8 @@ def run_imcollapse(
 class imcollapse_test(unittest.TestCase):
     
     def setUp(self):
-        shutil.copy(ctsys.resolve(os.path.join(datapath,good_image)), good_image)
-        self.tabular_spectral_image = ctsys.resolve(os.path.join(datapath,"longZax"))
+        shutil.copy(ctsys.resolve(os.path.join(datapath+'fits',good_image)), good_image)
+        self.tabular_spectral_image = ctsys.resolve(os.path.join(datapath+'table',"longZax"))
 
     def tearDown(self):
         os.remove(good_image)
@@ -209,7 +209,7 @@ class imcollapse_test(unittest.TestCase):
     def test_1(self):
         """imcollapse: average full image collapse along axis 0"""
         expected = "collapse_avg_0.fits"
-        shutil.copy(ctsys.resolve(os.path.join(datapath,expected)), expected)
+        shutil.copy(ctsys.resolve(os.path.join(datapath+'fits',expected)), expected)
         for i in [0, 1]:
             for axis in (0 ,"r", "right"):
                 outname = "test_1_" + str(i) + "_" + str(axis) + ".im"
@@ -235,7 +235,7 @@ class imcollapse_test(unittest.TestCase):
     def test_2(self):
         """imcollapse: average full image collapse along axis 2"""
         expected = "collapse_avg_2.fits"
-        shutil.copy(ctsys.resolve(os.path.join(datapath,expected)), expected)
+        shutil.copy(ctsys.resolve(os.path.join(datapath+'fits',expected)), expected)
         for i in [0, 1]:
             for axis in (2, "f", "freq"):
                 outname = "test_2_" + str(i) + str(axis) + ".im"
@@ -260,7 +260,7 @@ class imcollapse_test(unittest.TestCase):
     def test_3(self):
         """imcollapse: average full image collapse along axis 2 and check output overwritability"""
         expected = "collapse_sum_1.fits"
-        shutil.copy(ctsys.resolve(os.path.join(datapath,expected)), expected)
+        shutil.copy(ctsys.resolve(os.path.join(datapath+'fits',expected)), expected)
         box = "1,1,2,2"
         chans = "1~2"
         stokes = "qu"
@@ -305,7 +305,7 @@ class imcollapse_test(unittest.TestCase):
     def test_4(self):
         """imcollapse: not specifying an output image is ok"""
         expected = "collapse_avg_2.fits"
-        shutil.copy(ctsys.resolve(os.path.join(datapath,expected)), expected)
+        shutil.copy(ctsys.resolve(os.path.join(datapath+'fits',expected)), expected)
         for i in [0, 1]:
             if i == 0:
                 mytool = run_collapse(
@@ -339,7 +339,7 @@ class imcollapse_test(unittest.TestCase):
     def test_7(self):
         """imcollapse: verify collapsing along multiple axes works"""
         expected = "collapse_avg_0_1.fits"
-        shutil.copy(ctsys.resolve(os.path.join(datapath,expected)), expected)
+        shutil.copy(ctsys.resolve(os.path.join(datapath+'fits',expected)), expected)
         for i in [0, 1]:
             for axes in ([0, 1], ["r", "d"], ["right", "dec"]):
                 if i == 0:
@@ -712,7 +712,7 @@ class imcollapse_test(unittest.TestCase):
     def test_CAS_10938(self):
         """Verify fix for CAS-10938, ia.collapse can compute median for large images of all noise"""
         myia = image()
-        myia.open(ctsys.resolve(os.path.join(datapath,"CAS-10938.im")))
+        myia.open(ctsys.resolve(os.path.join(datapath+'image',"CAS-10938.im")))
         # successful completion of this command indicates the issue is resolved
         xx = myia.collapse(function="median", axes=[0])
         myia.done()

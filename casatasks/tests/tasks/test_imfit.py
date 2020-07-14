@@ -80,7 +80,7 @@ if is_CASA6:
     _tb = table( )
     _rg = regionmanager( )
 
-    datapath=ctsys.resolve('regression/unittest/imfit')
+    datapath=ctsys.resolve()
 
     # CASAtasks doesn't use default
     def default(atask):
@@ -99,7 +99,7 @@ else:
     componentlist =  cltool
     functional = fntool
     
-    datapath=os.environ.get('CASAPATH').split()[0]+'/data/regression/unittest/imfit'
+    datapath=os.environ.get('CASAPATH').split()[0]+'/casatestdata/'
 
 noisy_image = "gaussian_model_with_noise.im"
 noisy_image_xx = "gaussian_model_with_noise_xx.im"
@@ -172,19 +172,37 @@ class imfit_test(unittest.TestCase):
     
     def setUp(self):
         
-        for f in [
-            noisy_image, noisy_image_xx, expected_model, expected_residual, convolved_model,
-            estimates_convolved, two_gaussians_image, two_gaussians_estimates,
-            stokes_image, gauss_no_pol, jyperbeamkms,
-            masked_image, multiplane_image, multibeam_image, two_gauss_multiplane_estimates,
-            twogim, twogest
-        ] :
+        # List of im files to copy
+        for im in [noisy_image, noisy_image_xx, masked_image, multibeam_image,
+                   twogim]:
+            if not os.path.exists(im):
+                resolved = os.path.join(datapath+'image',im)
+                shutil.copytree(resolved,im)
+        # list of fits files to copy
+        for f in [expected_model,expected_residual,convolved_model,two_gaussians_image,
+                  stokes_image,gauss_no_pol,jyperbeamkms,multiplane_image]:
             if not os.path.exists(f):
-                resolved = os.path.join(datapath,f)
-                if (os.path.isdir(resolved)):
-                    shutil.copytree(resolved,f)
-                if (os.path.isfile(resolved)):
-                    shutil.copy(resolved,f)
+                resolved = os.path.join(datapath+'fits',f)
+                shutil.copy(resolved,f)
+        # List of text files to copy
+        for t in [estimates_convolved, two_gaussians_estimates, expected_new_estimates,
+                  two_gauss_multiplane_estimates, twogest]:
+            if not os.path.exists(t):
+                resolved = os.path.join(datapath+'text',t)
+                shutil.copy(resolved,t)
+#         for f in [
+#             noisy_image, noisy_image_xx, expected_model, expected_residual, convolved_model,
+#             estimates_convolved, two_gaussians_image, two_gaussians_estimates,
+#             stokes_image, gauss_no_pol, jyperbeamkms,
+#             masked_image, multiplane_image, multibeam_image, two_gauss_multiplane_estimates,
+#             twogim, twogest
+#         ] :
+#             if not os.path.exists(f):
+#                 resolved = os.path.join(datapath,f)
+#                 if (os.path.isdir(resolved)):
+#                     shutil.copytree(resolved,f)
+#                 if (os.path.isfile(resolved)):
+#                     shutil.copy(resolved,f)
 
     def tearDown(self):
         for f in [
@@ -773,7 +791,7 @@ class imfit_test(unittest.TestCase):
             res = code()
     
             self.assertTrue(os.path.exists(newestimates)) 
-            expec = os.path.join(datapath,expected_new_estimates)
+            expec = os.path.join(datapath+'text',expected_new_estimates)
             if is_CASA6:
                 expected_sha = hashlib.sha512(str2bytes(open(expec, 'r').read())).hexdigest()
     
@@ -1472,7 +1490,7 @@ class imfit_test(unittest.TestCase):
     def test_region_selection(self):
         """Test region selection raised in CAS-5093"""
         # from George's tests
-        imagename = os.path.join(datapath, 'CAS-5093.im')
+        imagename = os.path.join(datapath+'image', 'CAS-5093.im')
         myia = image()
         residual = 'framework.resid.tmp'
         myia.open(imagename)
@@ -1490,14 +1508,14 @@ class imfit_test(unittest.TestCase):
     def test_circular_gaussian(self):
         """Test convolved circular gaussian with noise doesn't throw exception (CAS-5211)""" 
         myia = image()
-        myia.open(os.path.join(datapath,"circular_gaussian.im"))
+        myia.open(os.path.join(datapath+'image',"circular_gaussian.im"))
         self.assertTrue(myia.fitcomponents())
         myia.done()
         
     def test_k_image(self):
         """Test brightness units = K, CAS-5711"""
         myia = image()
-        myia.open(os.path.join(datapath,kimage))
+        myia.open(os.path.join(datapath+'image',kimage))
         # we modify the image, so want to leave the original intact
         sub = myia.subimage()
         myia.done()
@@ -1634,7 +1652,7 @@ class imfit_test(unittest.TestCase):
             self.assertFalse((decon.getshape(0) == con.getshape(0)))
             return [decon, con]
             
-        shutil.copytree(os.path.join(datapath,decon_im), decon_im)
+        shutil.copytree(os.path.join(datapath+'image',decon_im), decon_im)
         myia = image()
         myia.open(decon_im)
         myia.setrestoringbeam("3arcmin", "3arcmin", "0deg")
@@ -1693,7 +1711,7 @@ class imfit_test(unittest.TestCase):
         
     def test_uncertainties(self):
         """Test uncertainties, CAS-3476"""
-        imagename = os.path.join(datapath,"uncertainties_fixture.im")
+        imagename = os.path.join(datapath+'image',"uncertainties_fixture.im")
         myia = image()
         mycl = componentlist()
         
@@ -1871,7 +1889,7 @@ class imfit_test(unittest.TestCase):
         resid = "myresid.im"
         model = "mymodel.im"
         myia = image()
-        imagename = os.path.join(datapath,"one_chan_out_of_ten.im")
+        imagename = os.path.join(datapath+'image',"one_chan_out_of_ten.im")
         self.assertTrue(myia.open(imagename))
         zz = myia.fitcomponents(chans="5", residual=resid, model=model)
         self.assertTrue(zz)
@@ -1892,7 +1910,7 @@ class imfit_test(unittest.TestCase):
     def test_history(self):
         """Test history records are written"""
         myia = image( )
-        im = os.path.join(datapath,convolved_model)
+        im = os.path.join(datapath+'fits',convolved_model)
         resid = "myres.im"
         model = "mymod.im"
         myia.open(im)
@@ -1918,8 +1936,8 @@ class imfit_test(unittest.TestCase):
     def test_summary(self):
         """Test summary file, CAS-3478"""
         myia = image()
-        im = os.path.join(datapath,"CAS-3478.im")
-        estimates = os.path.join(datapath,"CAS-3478_estimates.txt")
+        im = os.path.join(datapath+'image',"CAS-3478.im")
+        estimates = os.path.join(datapath+'text',"CAS-3478_estimates.txt")
         summary = "summary1.txt"
         myia.open(im)
         zz = myia.fitcomponents(estimates=estimates, summary=summary)

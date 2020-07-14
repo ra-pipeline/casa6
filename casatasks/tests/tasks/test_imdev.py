@@ -21,7 +21,7 @@ _rg = rgtool( )
 Unit tests for task ia.deviation().
 '''
 
-datapath = ctsys.resolve('regression/unittest/ia_deviation/')
+datapath = ctsys.resolve('image/')
 
 input0 = datapath + "100x100x2.im"
 ref0 = datapath + "ref0.im"
