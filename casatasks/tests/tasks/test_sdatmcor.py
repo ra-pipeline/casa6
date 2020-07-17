@@ -93,14 +93,14 @@ class test_sdatmcor(unittest.TestCase):
         self.interval = testInterval
 
         # copy template
-        self._copy_remote_file(defInputMs, defInputMs)
+        #### self._copy_remote_file(defInputMs, defInputMs)
 
         # default Args (based on CASR-424)
         self.args = {'infile': defInputMs,
                      'outfile': defOutputMs,
                      'datacolumn': 'float_data'
                      }
-
+        """
         #
         # create TEST-MS only for the first time.
         #
@@ -137,18 +137,21 @@ class test_sdatmcor(unittest.TestCase):
             # No Data Generation, but only set TelescopeName
             self._set_telescopename(defWorkMs3NRO, "Nobeyama")  # change name
             self._set_telescopename(defWorkMs3ALMA, "ALMAtest")  # change name
+        """
 
     def tearDown(self):
         print("tearDown::deleting MSs.")
 
+        """
         # delete copied in-MS and out-MS
         os.system('rm -rf ' + defInputMs)
         os.system('rm -rf ' + defOutputMs)  # Comment out , for DEBUG ##
 
         # CAS-13088 TENTATIVE #
         os.system('rm -rf ' + "atm*.ms")
-
+        """
 # private function #
+
     def _copy_remote_file(self, infile, outfile):
         os.system('cp -RL ' + os.path.join(datapath, infile) + ' ' + outfile)
 
@@ -569,27 +572,17 @@ class test_sdatmcor(unittest.TestCase):
 # SPW
 #
 
-    def test_param30(self):
-        '''sdatmcor::30:: spw = '0' (exist)'''
+    def test_param17(self):
+        '''sdatmcor::17:: spw = '17' (exist)'''
 
-        outfile = 'atmTest30.ms'
-        prm = {'spw': '0',
-               'outfile': outfile}
+        infile = 'uid___A002_Xe770d7_X320b'
+        os.system('cp -RL ' + infile+'.ms' + ' ' + os.path.join('./nosedir', infile) )
+        print( " -- copying to nosedir" )
+        prm = {'spw': '',
+               'infile' : infile }
+
         # Run Task and check
         self.assertTrue(self._run_task(prm))
-# CAS-13088
-#        self._checkOutputRec(outfile, 1)
-
-    def test_param41(self):
-        '''sdtimeaverage::41:: antenna = 'GBT&&&' (Fully given)'''
-
-        outfile = 'atmTest41.ms'
-        prm = {'antenna': 'GBT&&&',
-               'outfile': outfile}
-        # Run Task and check
-        self.assertTrue(self._run_task(prm))
-# CAS-13088
-#        self._checkOutputRec(outfile, 1)
 
 def suite():
     return [test_sdatmcor]

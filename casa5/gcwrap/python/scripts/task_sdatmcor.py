@@ -1,12 +1,41 @@
 import re
 import numpy
 
-import sdutil
-from taskinit import mttool, mstool, tbtool, casalog, qa
-from mstools import write_history
-from parallel.parallel_data_helper import ParallelDataHelper
-from update_spw import update_spwchan
+# from Script
+import os
+import pylab as pl
 
+from casatasks.private.casa_transition import is_CASA6
+if is_CASA6:
+    from casatasks import casalog
+    from casatools import quanta, ms, table, msmetadata
+    from .mstools import write_history
+    from .parallel.parallel_data_helper import ParallelDataHelper
+    from .update_spw import update_spwchan
+    from . import sdutil
+
+    # CAS-13088
+    from casatools import atmosphere
+
+    msmd = msmetadata( )
+    tb = table() 
+    qa = quanta()
+    at=atmosphere()
+
+else:
+    import sdutil
+    from taskinit import mttool, mstool, tbtool, casalog, qa
+    from mstools import write_history
+    from parallel.parallel_data_helper import ParallelDataHelper
+    from update_spw import update_spwchan
+
+    # CAS-13088
+    from taskinit import msmdtool as msmetadata
+    from casac import casac
+
+    msmd = msmetadata()
+    tb = tbtool()
+    at = casac.atmosphere()
 
 def sdatmcor(
         infile,
@@ -71,7 +100,243 @@ def sdatmcor(
     print( "**** Task SDATMCOR main body is to be here. ****" )
     print( "************************************************" )
 
+    return do_sdatmcor(infile, spw) 
+
+def do_sdatmcor(infile, spw ):
+    print( "***************************" )
+    print( "**** do_sdatmcor( )    ****" )
+    print( "***************************" )
+    print( "do_sdatmcor:: infile =",infile, " spw=",spw )
+
+    # debug flags  #
+
+    skipFlag = True
+    doShowTime = False
+
+    #------------------------------
+    #   Inside fixed Argument 
+    #------------------------------
+    ebuid = infile  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
+    datacolumn = 'CORRECTED_DATA'
+
+    spwid = 19        ### ID of SPW to be corrected
+
+    iant = 1          ### antenna ID to get pointing direction (antenna having mount issues should be avoided)
+    ##dosmooth = False  ### convolve dTa* spectra with [0.25, 0.5, 0.25] to mimic Hanning spectral response;
+                  ### set to True if spectral averaging was not employed for the spw
+
+    atmtype = 2       ### atmType parameter for at (1: tropical, 2: mid lat summer, 3: mid lat winter, etc)
+    maxalt = 120      ### maxAltitude parameter for at (km)
+    lapserate = -5.6  ### dTem_dh parameter for at (lapse rate; K/km)
+    scaleht = 2.0     ### h0 parameter for at (water scale height; km)
+
+    rawms = '%s.ms' % ebuid
+    calms = '%s.ms' % ebuid                   ### name of MS in which (standard-)calibrated spectra are stored
+    corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
+
+    #-----------------------------------------------
+
+    os.system('rm -rf %s' % corms)
+    os.system('cp -r %s %s' % (calms, corms))
+
+    # normalized spectral response for Hanning window, FWHM=10
+    hanning = [  -0.00098041, -0.00202866, -0.00265951, -0.00222265,
+     0.00000000,  0.00465696,  0.01217214,  0.02260546,  0.03556241,
+     0.05017949,  0.06519771,  0.07911911,  0.09042184,  0.09779662,
+     0.10035898,  0.09779662,  0.09042184,  0.07911911,  0.06519771,
+     0.05017949,  0.03556241,  0.02260546,  0.01217214,  0.00465696,
+     0.00000000, -0.00222265, -0.00265951, -0.00202866, -0.00098041]
+
+    ################################################################
+    ### Get metadata
+    ################################################################
+    chanfreqs = {}
+
+    print("- msmd.open(rawms)",rawms)
+
+    msmd.open(rawms)
+    tmonsource = msmd.timesforintent('OBSERVE_TARGET#ON_SOURCE')
+    tmoffsource = msmd.timesforintent('OBSERVE_TARGET#OFF_SOURCE')
+    fdmspws = msmd.fdmspws()
+    tdmspws = msmd.tdmspws()
+    intentspws = msmd.spwsforintent('OBSERVE_TARGET#ON_SOURCE')
+    spws = list(set(intentspws) & (set(fdmspws) | set(tdmspws)))
+    spwnames = msmd.namesforspws(spws)
+
+    print("- for spwid in spws: set chanfreqs[spwid]")
+
+    for spwid in spws:
+        chanfreqs[spwid] = msmd.chanfreqs(spw=spwid)
+    msmd.close()
+
+    bnd = (pl.diff(tmoffsource)>1)
+    w1 = pl.append([True], bnd)
+    w2 = pl.append(bnd, [True])
+    tmoffsource = (tmoffsource[w1]+tmoffsource[w2])/2.  ### midpoint of OFF subscan
+
+    ddis = {}
+
+    print( "- opening MS." )
+
+    msmd.open(calms)
+    for spwid in spws:
+        ddis[spwid] = msmd.datadescids(spw=spwid)[0]
+    msmd.close()
+
+    nchanperbb = [0, 0, 0, 0]
+    bbprs = {}
+
+    for i, spwid in enumerate(spws):
+        bbp = int(spwnames[i].split('#')[2][3])-1
+        bbprs[spwid] = bbp
+        nchanperbb[bbp] += len(chanfreqs[spwid])
+
+    print( "- opening POINTING.")
+
+    tb.open(os.path.join(rawms, 'POINTING'))
+    subtb = tb.query('ANTENNA_ID==%s' % iant)
+    tmpointing = subtb.getcol('TIME')
+    elev = subtb.getcol('DIRECTION').squeeze()[1]
+    subtb.close()
+    tb.close()
+
+    ################################################################
+    ### Get atmospheric parameters for ATM
+    ################################################################
+    tb.open(os.path.join(rawms, 'ASDM_CALWVR'))
+    pwv = tb.query('%.3f<=startValidTime && startValidTime<=%.3f' % (tmonsource.min(), tmonsource.max())).getcol('water')
+    tb.close()
+    pwv = pl.median(pwv)
+
+    tb.open(os.path.join(rawms, 'ASDM_CALATMOSPHERE'))
+    subtb = tb.query('%.3f<=startValidTime && startValidTime<=%.3f' % (tmonsource.min(), tmonsource.max()))
+
+    tground = pl.median(subtb.getcol('groundTemperature'))
+    pground = pl.median(subtb.getcol('groundPressure'))
+    hground = pl.median(subtb.getcol('groundRelHumidity'))
+
+    subtb.close()
+    tb.close()
+
+    print( 'median PWV = %fm, T = %fK, P = %fPa, H = %f%%' % (pwv, tground, pground, hground) )
+
+    ################################################################
+    ### Looping over spws
+    ################################################################
+
+    # set processing SPW if specified # 
+    if ( spw != ''  ):
+        spws = [int(spw)]
+        print ( "- spw are specified.", spw,  "force to change 'spws' ")
+
+    print( '- start processing %s ...' % ebuid )
+    print( ' - spws ', spws, ' are used.' )
+    tb.open(corms, nomodify=False)
+    for spwid in spws:
+
+        print( 'Processing spw %d ...' % spwid )
+
+        istdm = False
+        nchan = len(chanfreqs[spwid])
+#        fcenter = (chanfreqs[spwid][nchan/2-1]+chanfreqs[spwid][nchan/2])/2.
+        fcenter = (chanfreqs[spwid][int(nchan/2)-1]+chanfreqs[spwid][int(nchan/2)])/2.
+        chansep = (chanfreqs[spwid][-1]-chanfreqs[spwid][0])/(nchan-1)
+
+        if nchanperbb[bbprs[spwid]] in [128, 256]:
+
+            print ('Spw %d seems to be TDM-like. More accurate Hanning smoothing is applied.  istdm=True' % spwid )
+
+            # ATM model is calculated for finer spectral resolution (5x original),
+            # convolved with Hanning spectral response with FWHM=10,
+            # then resampled to the original channel freqs
+
+            istdm = True
+            nchan *= 5
+            chansep /= 5.
+            chanfreqs_high = chanfreqs[spwid][0] + chansep * pl.arange(nchan)
+#            fcenter = (chanfreqs_high[nchan/2-1]+chanfreqs_high[nchan/2])/2.
+            fcenter = (chanfreqs_high[int(nchan/2)-1]+chanfreqs_high[int(nchan/2)])/2.
+
+        ################################################################
+        ### Set parameters for ATM and obtain zenith opacity
+        ### caveat: median values are used for calibrating the entire execution
+        ################################################################
+
+        print( "- Set parameters for ATM and obtain zenith opacity" )
+
+        at.initAtmProfile(humidity=hground, temperature=qa.quantity(tground, 'K'), altitude=qa.quantity(5073, 'm'), pressure=qa.quantity(pground, 'Pa'), atmType=atmtype, maxAltitude=qa.quantity(maxalt, 'km'), h0=qa.quantity(scaleht, 'km'), dTem_dh=qa.quantity(lapserate, 'K/km'))
+        at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), qa.quantity(nchan*chansep, 'Hz'), qa.quantity(chansep, 'Hz'))
+        at.setUserWH2O(qa.quantity(pwv, 'm'))
+
+        #+
+        # Debug
+        #-
+        if(skipFlag is True):
+            print( '-------   Correction will be skipped.' )
+            continue
+
+        ################################################################
+        ### Calculate and apply correction values
+        ################################################################
+
+        print( "- Calculate and apply correction values" )
+
+        subtb = tb.query('DATA_DESC_ID in %s' % ddis[spwid])
+        tmdata = subtb.getcol('TIME')
+        data = subtb.getcol(datacolumn)
+        npol = data.shape[0]
+
+        if nchanperbb[bbprs[spwid]]*npol in [256, 8192]:
+            print ('Spw %d in BB_%d (total Nchan within BB is %d, sp avg likely not applied).  dosmooth=True' % (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol) )
+            dosmooth = True
+        else:
+            print ('Spw %d in BB_%d (total Nchan within BB is %d, sp avg likely applied).  dosmooth=False' % (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol) )
+            dosmooth = False
+
+        print( "- for loop" )
+
+        cdata = data.copy()
+        for i, t in enumerate(tmdata):
+
+            if(doShowTime is True):
+                print ( " i,t = ", i,t)
+
+            dt = tmoffsource - t
+            if (dt<0).sum()==0 or (dt>0).sum()==0:  ### any data before first OFF or after last OFF are disregarded
+                continue
+
+            dtoff0 = dt[dt<0].max()
+            dtoff1 = dt[dt>0].min()
+            eon, eoff0, eoff1 = pl.interp([t, t+dtoff0, t+dtoff1], tmpointing, elev)
+            eoff = (dtoff1*eoff0 - dtoff0*eoff1)/(dtoff1-dtoff0)
+
+            at.setAirMass(1/pl.cos(pl.pi/2.-eon))
+            tskyon = at.getTrjSkySpec()[1]['value']
+
+            at.setAirMass(1/pl.cos(pl.pi/2.-eoff))
+            tskyoff = at.getTrjSkySpec()[1]['value']
+            tau0 = at.getDryOpacitySpec()[1] + at.getWetOpacitySpec()[1]['value']
+            tauoff = tau0/pl.cos(pl.pi/2.-eoff)
+
+            dTa = (tskyon-tskyoff) * pl.exp(tauoff)
+            if istdm:
+                dTa = pl.convolve(dTa, hanning, 'same')
+                dTa = pl.interp(chanfreqs[spwid], chanfreqs_high, dTa)
+            elif dosmooth:
+                dTa = pl.convolve(dTa, [0.25, 0.5, 0.25], 'same')
+
+            for ipol in range(npol):
+                cdata[ipol, :, i] -= dTa
+
+        subtb.putcol(datacolumn, cdata)
+        subtb.close()
+
+    tb.close()
+
+    # finish #
+    print( "- terminating." )
     return True
+
 
 # CASA5 / CASA6 different (see CASA6 code)
 def add_history(
