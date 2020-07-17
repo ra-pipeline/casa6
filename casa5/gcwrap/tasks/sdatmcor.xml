@@ -26,8 +26,8 @@
         <allowed kind="enum">
             <value>data</value>
             <value>float_data</value>
-            <value>corrected</value>
-        </allowed>
+            <value>corrected_data</value> 
+       </allowed>
     </param>
 
     <param type="string" name="outfile">
