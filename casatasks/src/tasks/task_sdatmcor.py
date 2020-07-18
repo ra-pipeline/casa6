@@ -567,7 +567,7 @@ def do_sdatmcor(
     print( "- terminating." )
     return True
 
-
+"""
 # CASA5 / CASA6 different (see CASA6 code)
 def add_history(
         casalog,
@@ -601,4 +601,5 @@ def add_history(
     mslocal = None
 
     return True
+"""
 # END

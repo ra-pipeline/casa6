@@ -168,12 +168,14 @@ class test_sdatmcor(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         print("setUpClass::deleting existing work-MS.")
+        """
         os.system('rm -rf ' + defWorkMsBasic)  # in case, the MS already exist.
         os.system('rm -rf ' + defWorkMsTimeSpan)
         os.system('rm -rf ' + defWorkMs3NRO)
         os.system('rm -rf ' + defWorkMs3ALMA)
         os.system('rm -rf ' + defPrivateMs)
         os.system('rm -rf ' + "TEST-*.ms")
+        """
 
     @classmethod
     def tearDownClass(cls):
@@ -181,12 +183,14 @@ class test_sdatmcor(unittest.TestCase):
         #
         # Comment Out if you reserve MS.
         #
+        """
         os.system('rm -rf ' + defWorkMsBasic)
         os.system('rm -rf ' + defWorkMsTimeSpan)
         os.system('rm -rf ' + defWorkMs3NRO)
         os.system('rm -rf ' + defWorkMs3ALMA)
         os.system('rm -rf ' + defPrivateMs)
         os.system('rm -rf ' + "TEST-*.ms")
+        """
 
 ##############
 # Run Task
@@ -576,7 +580,7 @@ class test_sdatmcor(unittest.TestCase):
         '''sdatmcor::1:: file1  '''
 
         infile = 'uid___A002_Xe770d7_X320b'
-        prm = {'debug': 'skipCorrection',
+        prm = {'debug': '',
                'infile' : infile }
         # Run Task and check
         self.assertTrue(self._run_task(prm))
@@ -585,7 +589,7 @@ class test_sdatmcor(unittest.TestCase):
         '''sdatmcor::2:: file2   '''
 
         infile = 'uid___A002_Xe77cf7_X2ed5'
-        prm = {'debug': 'skipCorrection',
+        prm = {'debug': '',
                'infile' : infile }
         # Run Task and check
         self.assertTrue(self._run_task(prm))
@@ -594,7 +598,7 @@ class test_sdatmcor(unittest.TestCase):
         '''sdatmcor::3:: file3   '''
 
         infile = 'uid___A002_Xe78c20_X2dc1'
-        prm = {'debug': 'skipCorrection',
+        prm = {'debug': '',
                'infile' : infile }
         # Run Task and check
         self.assertTrue(self._run_task(prm))
