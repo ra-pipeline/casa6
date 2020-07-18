@@ -572,15 +572,30 @@ class test_sdatmcor(unittest.TestCase):
 # SPW
 #
 
-    def test_param17(self):
-        '''sdatmcor::17:: spw = '17' (exist)'''
+    def test_param1(self):
+        '''sdatmcor::1:: file1  '''
 
         infile = 'uid___A002_Xe770d7_X320b'
-        os.system('cp -RL ' + infile+'.ms' + ' ' + os.path.join('./nosedir', infile) )
-        print( " -- copying to nosedir" )
-        prm = {'spw': '',
+        prm = {'debug': 'skipCorrection',
                'infile' : infile }
+        # Run Task and check
+        self.assertTrue(self._run_task(prm))
 
+    def test_param2(self):
+        '''sdatmcor::2:: file2   '''
+
+        infile = 'uid___A002_Xe77cf7_X2ed5'
+        prm = {'debug': 'skipCorrection',
+               'infile' : infile }
+        # Run Task and check
+        self.assertTrue(self._run_task(prm))
+
+    def test_param3(self):
+        '''sdatmcor::3:: file3   '''
+
+        infile = 'uid___A002_Xe78c20_X2dc1'
+        prm = {'debug': 'skipCorrection',
+               'infile' : infile }
         # Run Task and check
         self.assertTrue(self._run_task(prm))
 

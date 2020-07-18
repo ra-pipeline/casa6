@@ -184,6 +184,12 @@
         <value></value>
     </param>
 
+    <param name="debug" type="stringArray">
+        <shortdescription>debug option. internal use only.</shortdescription>
+        <description>debug option. internal use only.</description>
+        <value></value>
+    </param>
+
 <!--
     Constraints (activate subpram)
 -->

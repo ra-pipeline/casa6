@@ -64,7 +64,8 @@ def sdatmcor(
         dp,
         dpm,
         layerboundaries,
-        layertemperature ):
+        layertemperature,
+        debug  ):
 
     print( "=== GIVEN ARGUMENTS ===")
     print( 'infile=',infile )
@@ -109,7 +110,8 @@ def sdatmcor(
         atmdetail,
         altitude, temperature, pressure, humidty, PWV, dp, dpm,
         layerboundaries,
-        layertemperature )
+        layertemperature, 
+        debug )
 
 #---#
 
@@ -140,7 +142,8 @@ def do_sdatmcor(
         a_dp,
         a_dpm,
         a_layerboundaries,
-        a_layertemperature ):
+        a_layertemperature,
+        debug ):
 
     print( "*****************************" )
     print( "**   do_sdatmcor::         **" )
@@ -175,12 +178,19 @@ def do_sdatmcor(
     print( 'layerboundaries (doubleArray)  =', a_layerboundaries )
     print( 'layertemperature (doubleArray) =', a_layertemperature )
 
+    print( 'debug =', debug )
     print( "*****************************" )
 
     # debug flags  #
+    debugOption =['skipCorrection', 'doShowTime' ]
+    skipCorrection = False
+    doShowTime = False
 
-    skipCorrection = True
-    doShowTime = True
+    if( 'skipCorrection' in debug ):
+        skipCorrection = True
+
+    if( 'doShowTime' in debug ):
+        doShowTime = True
 
     #--------------------------------------
     #   Inside Constant for ATM (from Org)
