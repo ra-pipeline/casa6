@@ -7,11 +7,10 @@ import sys
 import filecmp
 import glob
 
+from casatestutils import testhelper as th
+
 try:
     # CASA 6
-    ### for testhelper import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import testhelper as th
     from casatools import ctsys, ms, table, msmetadata, agentflagger
     from casatasks import applycal, cvel, cvel2, flagcmd, flagdata, importasdm, listpartition, listobs, mstransform, setjy, split
     #from casatasks import importasdm     ### tar files have been created to avoid the importasdm dependency
@@ -33,7 +32,6 @@ except ImportError:
     from tasks import mstransform, cvel, cvel2, listpartition, listobs, setjy, flagdata, split, applycal, importasdm, flagcmd
     from taskinit import mstool, tbtool, msmdtool, aftool
     from __main__ import default
-    import testhelper as th
     from sdutil import tbmanager, toolmanager, table_selector
 
     # Define the root for the data files

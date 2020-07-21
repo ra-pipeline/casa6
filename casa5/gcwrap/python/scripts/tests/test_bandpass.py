@@ -2,22 +2,18 @@ from __future__ import absolute_import
 from __future__ import print_function
 import os
 import shutil
+import unittest
+
+from casatestutils import testhelper as th
 
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
-    ### for testhelper import
-    import sys
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import testhelper as th
     from casatools import ctsys
     from casatasks import bandpass
 else:
-    import testhelper as th
     from __main__ import default
     from tasks import bandpass
     from taskinit import *
-
-import unittest
 
 
 ''' Python unit tests for the bandpass task

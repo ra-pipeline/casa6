@@ -7,10 +7,6 @@ from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
     from casatasks import listobs, listpartition, flagdata, flagmanager, partition, setjy, split
     from casatools import ctsys, msmetadata, ms, agentflagger, table
-    ### for testhelper import
-    import sys
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import testhelper as th
     from casatasks.private import partitionhelper as ph   ##### <----<<< this dependency should be removed
 
     msmdt_local = msmetadata()
@@ -28,7 +24,6 @@ else:
     from taskinit import msmdtool, mstool, aftool, tbtool
 
     from parallel.parallel_task_helper import ParallelTaskHelper
-    import testhelper as th
     import partitionhelper as ph
 
     msmdt_local = msmdtool()
@@ -46,6 +41,7 @@ else:
     datapath_partition = os.environ.get('CASAPATH').split()[0] + \
                          '/data/regression/unittest/partition/'
 
+from casatestutils import testhelper as th
 
 
 ''' Unit Tests for task partition'''

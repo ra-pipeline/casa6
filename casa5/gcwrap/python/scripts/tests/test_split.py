@@ -30,10 +30,6 @@ import unittest
 
 from casatasks.private.casa_transition import *
 if is_CASA6:
-    ### for testhelper import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    from recipes.listshapes import listshapes
-    import testhelper as th
     from casatasks import cvel, flagcmd, flagdata, importasdm, listobs, partition, split
     from casatools import ctsys, ms, msmetadata, table
     from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
@@ -45,8 +41,6 @@ if is_CASA6:
         pass
 else:
     from __main__ import default
-    from recipes.listshapes import listshapes
-    import testhelper as th
     from tasks import cvel, flagcmd, flagdata, importasdm, listobs, partition, split
     from taskinit import mstool as ms
     from taskinit import msmdtool as msmetadata
@@ -57,6 +51,8 @@ else:
     def ctsys_resolve(apath):
         dataPath = os.path.join(os.environ['CASAPATH'].split()[0],'data')
         return os.path.join(dataPath,apath)
+
+from casatestutils import testhelper as th
 
 # common function to get a dictionary item iterator
 if is_python3:
@@ -166,6 +162,112 @@ def compare_tables(tabname, exptabname, tol=None):
                 
         check_eq(tabentry['data'], exptabdict['cols'][col]['data'])
 
+
+def checkMSes(holderdict, dir, files):
+    """
+    Updates holderdict['msdict'] with a list of (ncorr, nchan)s for
+    each MS in dir that matches holderdict['mspat'].
+    """        
+    from glob import glob
+
+    # Yup, ignore files.  It's just a os.path.walk()ism.
+    mses = glob(os.path.join(dir, holderdict['mspat']))
+
+    #musthave = holderdict.get('musthave', set([]))
+    #use_and = holderdict.get('use_and', False)
+    #listall = holderdict.get('listall', False)
+
+    if not holderdict.get('msdict'):   # Initialize it so retval
+        holderdict['msdict'] = {}      # can be tied to it.
+    retval = holderdict['msdict']
+    
+    #needed_items = holderdict.get('needed_items', {})
+    
+    mytb = holderdict['mytb']
+    incl_ddid = holderdict['incl_ddid']
+
+    def myopen(mytb, whichtab):
+        """
+        A wrapper around (my)tb.open(whichtab) which is smarter about error
+        handling.  It will still throw an exception on an error, but it tries
+        to make the message less misleading.
+        """
+        retval = False
+        if not hasattr(mytb, 'open'):
+            raise ValueError('mytb is not a tb tool')
+        try:
+            mytb.open(whichtab)
+            retval = True
+        except Exception as e:
+            # Typically if we are here whichtab is too malformed for
+            # mytb to handle, and e is usually "whichtab does not exist",
+            # which is usually incorrect.
+            if str(e)[-15:] == " does not exist":
+                print("tb could not open", whichtab)
+            else:
+                print("Error", e, "from tb.open(", whichtab, ")")
+            mytb.close()  # Just in case.
+        return retval
+    
+    for currms in mses:
+        if currms[:2] == './':  # strip off leading ./, if present.
+            currms = currms[2:]    # cosmetic.
+
+        if incl_ddid:
+            retval[currms] = {}
+        else:
+            retval[currms] = set([])
+
+        if not myopen(mytb, currms + '/POLARIZATION'):
+            break
+        num_corrs = mytb.getcol('NUM_CORR')
+        mytb.close()
+        
+        if not myopen(mytb, currms + '/SPECTRAL_WINDOW'):
+            break
+        num_chans = mytb.getcol('NUM_CHAN')
+        mytb.close()
+        
+        if not myopen(mytb, currms + '/DATA_DESCRIPTION'):
+            break
+
+        for row in range(mytb.nrows()):
+            if not mytb.getcell('FLAG_ROW', row):
+                key = (num_corrs[mytb.getcell('POLARIZATION_ID', row)],
+                       num_chans[mytb.getcell('SPECTRAL_WINDOW_ID', row)])
+                if incl_ddid:
+                    if key in retval[currms]:
+                        retval[currms][key].append(row)
+                    else:
+                        retval[currms][key] = [row]
+                else:
+                    retval[currms].add(key)
+        mytb.close()
+
+def listshapes(musthave=[], mspat="*[-_.][Mm][Ss]", combine='or',
+               sortfirst=False, incl_ddid=False):
+    """
+    Lists the data shapes of the MSes matched by mspat.
+    """
+    if type(musthave) == str:
+        musthave = [s.replace(',', '') for s in musthave.split()]
+
+    table_tool = table()
+    holderdict = {}
+#    holderdict['mytb'] = get_tool('tb')
+    holderdict['mytb'] = table_tool
+    holderdict['incl_ddid'] = incl_ddid
+
+    splitatdoubleglob = mspat.split('**/')
+    if len(splitatdoubleglob) > 1:
+        if splitatdoubleglob[0] == '':
+            splitatdoubleglob[0] = '.'
+        holderdict['mspat'] = splitatdoubleglob[1]
+        os.path.walk(splitatdoubleglob[0], checkMSes, holderdict)
+    else:
+        holderdict['mspat'] = mspat
+        checkMSes(holderdict, '', [])
+    return holderdict['msdict']
 
 
 class SplitChecker(unittest.TestCase):

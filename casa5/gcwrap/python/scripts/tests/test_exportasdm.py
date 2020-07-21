@@ -4,17 +4,15 @@ from __future__ import absolute_import
 from __future__ import print_function
 import os
 import shutil
-
 import unittest
+
+from casatestutils import testhelper as th
+
 
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
-    import sys
     from casatools import ctsys, ms
     from casatasks import exportasdm, importasdm
-    ### for testhelper import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import testhelper as th
 
     _ms = ms( )
 
@@ -23,14 +21,13 @@ else:
     from __main__ import default
     from tasks import *
     from taskinit import mstool
-    import unittest
-    import testhelper as th
 
     _ms = mstool( )
 
     def ctsys_resolve(apath):
         dataPath = os.path.join(os.environ['CASAPATH'].split()[0],'data')
         return os.path.join(dataPath,apath)
+
 
 class exportasdm_test(unittest.TestCase):
     

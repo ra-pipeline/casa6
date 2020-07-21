@@ -8,7 +8,7 @@ from __main__ import default
 from tasks import *
 from taskinit import *
 import unittest
-import testhelper as th
+from casatestutils import testhelper as th
 
 class caltabconvert_test(unittest.TestCase):
 

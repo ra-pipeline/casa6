@@ -8,17 +8,15 @@ import numpy
 import math
 import contextlib
 import unittest
-import listing
+
+from casatestutils import testhelper as th
+from casatestutils import listing
 
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
     from casatools import ctsys, table, ms, measures
     from casatasks import casalog, sdcal, partition, initweights
     from casatasks.private import sdutil
-
-    ### for testhelper import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    from testhelper import copytree_ignore_subversion
 
     tb = table()
 
@@ -33,11 +31,6 @@ else:
     import sdutil
     from sdcal import sdcal
     from partition import partition
-
-    try:
-        from .testutils import copytree_ignore_subversion
-    except:
-        from tests.testutils import copytree_ignore_subversion
 
     # make the CASA5 tool constuctors used here look the CASA6 versions
     ms = mstool
@@ -557,7 +550,7 @@ class sdcal_test_base(unittest.TestCase):
         for f in files:
             if os.path.exists(f):
                 shutil.rmtree(f)
-            copytree_ignore_subversion(self.datapath, f)
+            th.copytree_ignore_subversion(self.datapath, f)
 
         default(task)
 
@@ -1150,7 +1143,7 @@ class sdcal_test_otf(unittest.TestCase):
         infile = self.sdcal_params['infile']
         if os.path.exists(infile):
             shutil.rmtree(infile)
-        copytree_ignore_subversion(self.datapath, infile)
+        th.copytree_ignore_subversion(self.datapath, infile)
         # Delete output calibration table if any
         if 'outfile' in self.sdcal_params :
             outfile = self.sdcal_params['outfile']
@@ -1369,7 +1362,7 @@ class sdcal_test_otf_ephem(unittest.TestCase):
     def setUp(self):
         if os.path.exists(self.infile):
             shutil.rmtree(self.infile)
-        copytree_ignore_subversion(self.datapath, self.infile)
+        th.copytree_ignore_subversion(self.datapath, self.infile)
 
         default(sdcal)
 

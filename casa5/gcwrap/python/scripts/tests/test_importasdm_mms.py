@@ -26,11 +26,11 @@
 import os
 import sys
 import shutil
+import unittest
 from __main__ import default
 from tasks import importasdm, flagdata, exportasdm, listpartition
 from taskinit import mstool, tbtool, msmdtool
-import testhelper as th
-import unittest
+from casatestutils import testhelper as th
 import partitionhelper as ph
 from parallel.parallel_data_helper import ParallelDataHelper
 

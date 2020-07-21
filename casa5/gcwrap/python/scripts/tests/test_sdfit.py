@@ -7,7 +7,6 @@ import sys
 import shutil
 import numpy
 from numpy import array
-#import listing
 import unittest
 
 from casatasks.private.casa_transition import is_CASA6
@@ -15,12 +14,6 @@ if is_CASA6:
     from casatools import ctsys, table, ms
     from casatasks import sdfit, flagdata
     from casatasks.private.sdutil import tbmanager
-
-    ### for selection_syntax import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import selection_syntax
-
-    from testhelper import copytree_ignore_subversion
 
     tb = table()
 
@@ -33,26 +26,16 @@ else:
     from __main__ import default
     from tasks import *
     from taskinit import *
-
     from sdfit import sdfit
     from sdutil import tbmanager
     
-    try:
-        from . import selection_syntax
-    except:
-        import tests.selection_syntax as selection_syntax
-        
-    try:
-        from . import testutils
-    except:
-        import tests.testutils as testutils
-    copytree_ignore_subversion = testutils.copytree_ignore_subversion
-
-    # the global tb tool is used here
-
     dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'data')
     def ctsys_resolve(apath):
         return os.path.join(dataRoot,apath)
+
+from casatestutils import testhelper
+copytree_ignore_subversion = testhelper.copytree_ignore_subversion
+
     
 ### Utilities for reading blparam file
 class FileReader(object):
