@@ -4,18 +4,21 @@ import shutil
 import unittest
 import numpy as np
 import numpy.ma as ma
-### for testhelper import
-sys.path.append(os.path.dirname(os.path.abspath(os.path.dirname(__file__))))
-import testhelper as th
+
+from casatestutils import testhelper as th
 
 subdir = 'visibilities/vla/'
-if th.is_casa6():
+CASA6 = False
+#if th.is_casa6():
+try:
     from casatools import ctsys, table, ms
     from casatasks import statwt
     datadir = ctsys.resolve(subdir)
     mytb = table()
     myms = ms()
-else:
+    CASA6 = True
+#else:
+except ImportError:
     from tasks import *
     from taskinit import *
     datadir = (
@@ -256,7 +259,11 @@ class statwt_test(unittest.TestCase):
               
     def compare(self, dst, ref):
         self.assertTrue(mytb.open(dst), "Table open failed for " + dst)
-        mytb1 = table() if th.is_casa6() else tbtool()
+        if CASA6:
+            mytb1 = table()
+        else:
+            mytb1 = tbtool()
+#        mytb1 = table() if th.is_casa6() else tbtool()
         ref = os.path.join(datadir, ref)
         self.assertTrue(mytb1.open(ref), "Table open failed for " + ref)
         self.compareTables(mytb, mytb1)
@@ -513,7 +520,8 @@ class statwt_test(unittest.TestCase):
                     lside=False)
                 )
             elif statalg == "bogus":
-                if th.is_casa6():
+ #               if th.is_casa6():
+                if CASA6:
                     self.assertRaises(
                         Exception, statwt, vis=dst, statalg=statalg
                     )
@@ -1030,7 +1038,8 @@ class statwt_test(unittest.TestCase):
                 self.compare(dst, ref)
             else:
                 # Currently there is a bug which requires statwt to be run twice
-                if th.is_casa6():
+#                if th.is_casa6():
+                if CASA6:
                     self.assertRaises(
                         Exception, statwt, vis=dst, combine='scan,field,state',
                         chanbin=1, timebin='1yr', datacolumn='residual_data',
