@@ -235,10 +235,10 @@ casacore::AipsError repackageAipsError (casacore::AipsError & error,
                                         int line, const casacore::String & func);
 
 template <typename F, typename S>
-F & second (std::pair<F,S> & pair) { return pair.second;}
+F & pairSecond (std::pair<F,S> & pair) { return pair.second;}
 
 template <typename F, typename S>
-const F & second (const std::pair<F,S> & pair) { return pair.second;}
+const F & pairSecond (const std::pair<F,S> & pair) { return pair.second;}
 
 template <typename F, typename S>
 class SecondFunctor : public std::unary_function<std::pair<F,S>, F>{
@@ -255,7 +255,7 @@ mapValues (const std::map<K,V> & aMap)
 {
     std::vector<K> result (aMap.size());
 
-    std::transform (aMap.begin(), aMap.end(), back_inserter (result), second<K,V>);
+    std::transform (aMap.begin(), aMap.end(), back_inserter (result), pairSecond<K,V>);
 
     return result;
 }
