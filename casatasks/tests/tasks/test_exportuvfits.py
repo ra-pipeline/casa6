@@ -6,13 +6,29 @@ import unittest
 
 import numpy as np
 
-from casatasks import exportuvfits
+datapath = 'regression/unittest/uvfits/'
+datapath2 = 'regression/'
 
-from casatools import ctsys
-from casatools import ms as mstool
-from casatools import msmetadata as msmdtool
-from casatools import table as tbtool
-from casatools import quanta
+is_CASA6 = True
+try:
+    from casatasks import exportuvfits
+    from casatools import ctsys
+    from casatools import ms as mstool
+    from casatools import msmetadata as msmdtool
+    from casatools import table as tbtool
+    from casatools import quanta
+    ctsys_resolve = ctsys.resolve
+except ImportError:
+    from tasks import *
+    from taskinit import *
+    import casac
+    from __main__ import *
+    quanta = qatool
+    is_CASA6 = False
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data'):
+        data_root = os.environ.get('CASAPATH').split()[0] + '/data'
+    def ctsys_resolve(apath):
+        return os.path.join(data_root, apath)
 
 '''
 Unit tests for UVFITS I/O tasks.
@@ -23,8 +39,6 @@ Features tested:
   1. When that UVFITS file is read back in, is its data still correct?
 '''
 
-datapath = 'regression/unittest/uvfits/'
-datapath2 = 'regression/'
 
 def check_eq(val, expval, tol=None):
     """Checks that val matches expval within tol."""
@@ -54,7 +68,9 @@ class exportuvfits_test(unittest.TestCase):
     need_to_initialize = True    # Do once, at start.
     do_teardown        = False   # Do once, after initializing and filling records.
                                  # Its value here should not really matter.
-    
+    cas_5492 = "CAS-5492.uvfits"    
+
+
     def setUp(self):
         self.qa = quanta( )
         #pass
@@ -88,6 +104,7 @@ class exportuvfits_test(unittest.TestCase):
 
 
     def tearDown(self):
+        os.remove(self.cas_5492)
         if self.do_teardown:
             self.qa.done( )
             shutil.rmtree(self.origms)
@@ -117,17 +134,20 @@ class exportuvfits_test(unittest.TestCase):
     
     def test_export_overwrite(self):
         """CAS-5492: test the overwrite parameter when exporting MSes to uvfits"""
-        myms = mstool()
-        msname = ctsys.resolve(datapath + "uvfits_test.ms")
-        myms.open(msname)
-        fitsname = "CAS-5492.uvfits"
-        self.assertTrue(myms.tofits(fitsname))
+        msname = ctsys_resolve(datapath + "uvfits_test.ms")
+        fitsname = self.cas_5492
+        self.assertTrue(exportuvfits(fitsfile=fitsname, vis=msname))
         # fail because overwrite=False
-        self.assertRaises(Exception, myms.tofits, fitsfile=fitsname, overwrite=False)
+        if is_CASA6:
+            self.assertRaises(Exception, exportuvfits, vis=msname, fitsfile=fitsname, overwrite=False)
+        else:
+            self.assertFalse(exportuvfits(vis=msname, fitsfile=fitsname, overwrite=False))
         # succeed because overwrite=True
-        self.assertTrue(myms.tofits(fitsname, overwrite=True))
-        myms.done()
-        self.assertRaises(Exception, exportuvfits, msname, fitsname, overwrite=False)
+        self.assertTrue(exportuvfits(fitsfile=fitsname, vis=msname, overwrite=True))
+        if is_CASA6:
+            self.assertRaises(Exception, exportuvfits, msname, fitsname, overwrite=False)
+        else:
+            self.assertFalse(exportuvfits(msname, fitsname, overwrite=False))
         self.assertTrue(exportuvfits(msname, fitsname, overwrite=True))
             
 def suite():
