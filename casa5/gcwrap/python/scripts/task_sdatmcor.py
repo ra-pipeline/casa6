@@ -187,7 +187,7 @@ def do_sdatmcor(
     doShowTime = False
 
     if( 'skipCorrection' in debug ):
-        skipCorrection = True
+        skipCorrection = False
 
     if( 'doShowTime' in debug ):
         doShowTime = True
@@ -601,5 +601,13 @@ def add_history(
     mslocal = None
 
     return True
+"""
+
+"""
+Revision History
+
+17-JUL-2020  S.N  First push. -debug option was added.
+27-JUL-2020  S.N  Once more try to build and push.
+
 """
 # END
