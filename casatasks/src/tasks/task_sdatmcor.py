@@ -187,7 +187,7 @@ def do_sdatmcor(
     doShowTime = False
 
     if( 'skipCorrection' in debug ):
-        skipCorrection = True
+        skipCorrection = False
 
     if( 'doShowTime' in debug ):
         doShowTime = True
