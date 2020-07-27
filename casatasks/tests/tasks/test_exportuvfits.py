@@ -7,15 +7,15 @@ import unittest
 import numpy as np
 
 datapath = 'regression/unittest/uvfits/'
-datapath2 = 'regression/'
+datapath2 = 'regression/unittest/exportuvfits/'
 
 is_CASA6 = True
 try:
-    from casatasks import exportuvfits
+    from casatasks import exportuvfits, importuvfits
     from casatools import ctsys
     from casatools import ms as mstool
     from casatools import msmetadata as msmdtool
-    from casatools import table as tbtool
+    from casatools import table
     from casatools import quanta
     ctsys_resolve = ctsys.resolve
 except ImportError:
@@ -24,6 +24,7 @@ except ImportError:
     import casac
     from __main__ import *
     quanta = qatool
+    table = tbtool
     is_CASA6 = False
     if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data'):
         data_root = os.environ.get('CASAPATH').split()[0] + '/data'
@@ -69,7 +70,8 @@ class exportuvfits_test(unittest.TestCase):
     do_teardown        = False   # Do once, after initializing and filling records.
                                  # Its value here should not really matter.
     cas_5492 = "CAS-5492.uvfits"    
-
+    cas_11860 = 'cas-11860.uvfits'
+    cas_11860_r = 'cas-11860_reimported.ms'
 
     def setUp(self):
         self.qa = quanta( )
@@ -104,7 +106,12 @@ class exportuvfits_test(unittest.TestCase):
 
 
     def tearDown(self):
-        os.remove(self.cas_5492)
+        for f in [self.cas_5492, self.cas_11860]:
+            if os.path.exists(f):
+                os.remove(f)
+        for f in [self.cas_11860_r]:
+            if os.path.exists(f):
+                shutil.rmtree(f)
         if self.do_teardown:
             self.qa.done( )
             shutil.rmtree(self.origms)
@@ -149,7 +156,60 @@ class exportuvfits_test(unittest.TestCase):
         else:
             self.assertFalse(exportuvfits(msname, fitsname, overwrite=False))
         self.assertTrue(exportuvfits(msname, fitsname, overwrite=True))
-            
+
+    def test_syspower(self):
+        """
+            CAS-11860 test exporting SYSPOWER table. Test exports and then re-imports and checks that
+            values in the reimported SYSPOWER table are correct
+        """
+        msname = ctsys_resolve(datapath2 + 'cas-3307.ms')
+        fitsname = self.cas_11860
+        self.assertTrue(exportuvfits(fitsfile=fitsname, vis=msname))
+        # reimport
+        msname2 = self.cas_11860_r
+        importuvfits(fitsfile=fitsname, vis=msname2)
+        # compare
+        sys_orig = table()
+        sys_got = table()
+        self.assertTrue(sys_orig.open(msname + '/SYSPOWER'), 'Unable to open original SYSPOWER table')
+        self.assertTrue(sys_got.open(msname2 + '/SYSPOWER'), 'Unable to open got SYSPOWER table')
+        orig_cols = sys_orig.colnames()
+        orig_cols.sort()
+        got_cols = sys_got.colnames()
+        got_cols.sort()
+        self.assertTrue(got_cols == orig_cols, 'Column names differ')
+        time_orig = sys_orig.getcol('TIME')
+        time_got = sys_got.getcol('TIME')
+        self.assertTrue((time_got == time_orig).all(), 'TIME columns not equal') 
+        interval_orig = sys_orig.getcol('INTERVAL')
+        interval_got = sys_got.getcol('INTERVAL')
+        self.assertTrue(np.isclose(interval_got, interval_orig).all(), 'INTERVAL columns not equal') 
+        ant_orig = sys_orig.getcol('ANTENNA_ID')
+        ant_expec = []
+        # because exportuvfits will renumber antennas when there are gaps in the original MS based on atnenaa name, fun
+        for ant in ant_orig:
+            if ant == 0:
+                new_ant = 1
+            elif ant == 1:
+                new_ant = 4
+            elif ant == 2:
+                new_ant = 9
+            elif ant == 3:
+                new_ant = 12
+            else:
+                self.assertRaises(Exception, "bad antenna " + str(ant) + " found")
+            ant_expec.append(new_ant)
+        ant_got = sys_got.getcol('ANTENNA_ID')
+        self.assertTrue((ant_got == ant_expec).all(), 'ANTENNA_ID columns not equal') 
+        feed_orig = sys_orig.getcol('FEED_ID')
+        feed_got = sys_got.getcol('FEED_ID')
+        self.assertTrue((feed_got == feed_orig).all(), 'FEED_ID columns not equal') 
+        spw_orig = sys_orig.getcol('SPECTRAL_WINDOW_ID')
+        spw_got = sys_got.getcol('SPECTRAL_WINDOW_ID')
+        self.assertTrue((spw_got == spw_orig).all(), 'SPECTRAL_WINDOW_ID columns not equal') 
+        
+
+
 def suite():
     return [exportuvfits_test]        
 

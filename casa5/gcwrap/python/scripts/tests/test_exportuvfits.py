@@ -11,11 +11,11 @@ datapath2 = 'regression/unittest/exportuvfits/'
 
 is_CASA6 = True
 try:
-    from casatasks import exportuvfits
+    from casatasks import exportuvfits, importuvfits
     from casatools import ctsys
     from casatools import ms as mstool
     from casatools import msmetadata as msmdtool
-    from casatools import table as tbtool
+    from casatools import table
     from casatools import quanta
     ctsys_resolve = ctsys.resolve
 except ImportError:
@@ -181,10 +181,35 @@ class exportuvfits_test(unittest.TestCase):
         time_orig = sys_orig.getcol('TIME')
         time_got = sys_got.getcol('TIME')
         self.assertTrue((time_got == time_orig).all(), 'TIME columns not equal') 
-        time_orig = sys_orig.getcol('INTERVAL')
-        time_got = sys_got.getcol('INTERVAL')
-        self.assertTrue(np.isclose(time_got, time_orig).all(), 'INTERVAL columns not equal') 
-            
+        interval_orig = sys_orig.getcol('INTERVAL')
+        interval_got = sys_got.getcol('INTERVAL')
+        self.assertTrue(np.isclose(interval_got, interval_orig).all(), 'INTERVAL columns not equal') 
+        ant_orig = sys_orig.getcol('ANTENNA_ID')
+        ant_expec = []
+        # because exportuvfits will renumber antennas when there are gaps in the original MS based on atnenaa name, fun
+        for ant in ant_orig:
+            if ant == 0:
+                new_ant = 1
+            elif ant == 1:
+                new_ant = 4
+            elif ant == 2:
+                new_ant = 9
+            elif ant == 3:
+                new_ant = 12
+            else:
+                self.assertRaises(Exception, "bad antenna " + str(ant) + " found")
+            ant_expec.append(new_ant)
+        ant_got = sys_got.getcol('ANTENNA_ID')
+        self.assertTrue((ant_got == ant_expec).all(), 'ANTENNA_ID columns not equal') 
+        feed_orig = sys_orig.getcol('FEED_ID')
+        feed_got = sys_got.getcol('FEED_ID')
+        self.assertTrue((feed_got == feed_orig).all(), 'FEED_ID columns not equal') 
+        spw_orig = sys_orig.getcol('SPECTRAL_WINDOW_ID')
+        spw_got = sys_got.getcol('SPECTRAL_WINDOW_ID')
+        self.assertTrue((spw_got == spw_orig).all(), 'SPECTRAL_WINDOW_ID columns not equal') 
+        
+
+
 def suite():
     return [exportuvfits_test]        
 
