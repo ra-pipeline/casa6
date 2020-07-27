@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 datapath = 'regression/unittest/uvfits/'
-datapath2 = 'regression/'
+datapath2 = 'regression/unittest/exportuvfits/'
 
 is_CASA6 = True
 try:
@@ -24,6 +24,7 @@ except ImportError:
     import casac
     from __main__ import *
     quanta = qatool
+    table = tbtool
     is_CASA6 = False
     if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data'):
         data_root = os.environ.get('CASAPATH').split()[0] + '/data'
@@ -69,7 +70,8 @@ class exportuvfits_test(unittest.TestCase):
     do_teardown        = False   # Do once, after initializing and filling records.
                                  # Its value here should not really matter.
     cas_5492 = "CAS-5492.uvfits"    
-
+    cas_11860 = 'cas-11860.uvfits'
+    cas_11860_r = 'cas-11860_reimported.ms'
 
     def setUp(self):
         self.qa = quanta( )
@@ -104,7 +106,12 @@ class exportuvfits_test(unittest.TestCase):
 
 
     def tearDown(self):
-        os.remove(self.cas_5492)
+        for f in [self.cas_5492, self.cas_11860]:
+            if os.path.exists(f):
+                os.remove(f)
+        for f in [self.cas_11860_r]:
+            if os.path.exists(f):
+                shutil.rmtree(f)
         if self.do_teardown:
             self.qa.done( )
             shutil.rmtree(self.origms)
@@ -149,6 +156,34 @@ class exportuvfits_test(unittest.TestCase):
         else:
             self.assertFalse(exportuvfits(msname, fitsname, overwrite=False))
         self.assertTrue(exportuvfits(msname, fitsname, overwrite=True))
+
+    def test_syspower(self):
+        """
+            CAS-11860 test exporting SYSPOWER table. Test exports and then re-imports and checks that
+            values in the reimported SYSPOWER table are correct
+        """
+        msname = ctsys_resolve(datapath2 + 'cas-3307.ms')
+        fitsname = self.cas_11860
+        self.assertTrue(exportuvfits(fitsfile=fitsname, vis=msname))
+        # reimport
+        msname2 = self.cas_11860_r
+        importuvfits(fitsfile=fitsname, vis=msname2)
+        # compare
+        sys_orig = table()
+        sys_got = table()
+        self.assertTrue(sys_orig.open(msname + '/SYSPOWER'), 'Unable to open original SYSPOWER table')
+        self.assertTrue(sys_got.open(msname2 + '/SYSPOWER'), 'Unable to open got SYSPOWER table')
+        orig_cols = sys_orig.colnames()
+        orig_cols.sort()
+        got_cols = sys_got.colnames()
+        got_cols.sort()
+        self.assertTrue(got_cols == orig_cols, 'Column names differ')
+        time_orig = sys_orig.getcol('TIME')
+        time_got = sys_got.getcol('TIME')
+        self.assertTrue((time_got == time_orig).all(), 'TIME columns not equal') 
+        time_orig = sys_orig.getcol('INTERVAL')
+        time_got = sys_got.getcol('INTERVAL')
+        self.assertTrue(np.isclose(time_got, time_orig).all(), 'INTERVAL columns not equal') 
             
 def suite():
     return [exportuvfits_test]        
