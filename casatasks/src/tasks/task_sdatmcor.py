@@ -173,10 +173,10 @@ def do_sdatmcor(
     print( 'humidty =', a_humidty )
     print( 'PWV =', a_PWV )
     print( 'dp =', a_dp )
-    print( 'dpmi =', a_dpm )
+    print( 'dpm =', a_dpm )
     # reserved #
-    print( 'layerboundaries (doubleArray)  =', a_layerboundaries )
-    print( 'layertemperature (doubleArray) =', a_layertemperature )
+    print( 'layerboundaries   =', a_layerboundaries )
+    print( 'layertemperature  =', a_layertemperature )
 
     print( 'debug =', debug )
     print( "*****************************" )
@@ -187,7 +187,7 @@ def do_sdatmcor(
     doShowTime = False
 
     if( 'skipCorrection' in debug ):
-        skipCorrection = False
+        skipCorrection = True
 
     if( 'doShowTime' in debug ):
         doShowTime = True
@@ -299,13 +299,13 @@ def do_sdatmcor(
     if (a_dtem_dh  is '' ):
         None
     else:
-        lapserate = int(a_dtem_dh)
+        lapserate = float(a_dtem_dh)
 
     # h0 #
     if (a_h0  is '' ):
         None
     else:
-        scaleht = int(a_h0)
+        scaleht = float(a_h0)
 
     # atmtype #
     if (a_atmtype  is '' ):
