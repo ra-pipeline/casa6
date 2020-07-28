@@ -207,6 +207,15 @@ class exportuvfits_test(unittest.TestCase):
         spw_orig = sys_orig.getcol('SPECTRAL_WINDOW_ID')
         spw_got = sys_got.getcol('SPECTRAL_WINDOW_ID')
         self.assertTrue((spw_got == spw_orig).all(), 'SPECTRAL_WINDOW_ID columns not equal') 
+        diff_orig = sys_orig.getcol('SWITCHED_DIFF')
+        diff_got = sys_got.getcol('SWITCHED_DIFF')
+        self.assertTrue(np.isclose(diff_got, diff_orig).all(), 'SWITCHED_DIFF columns not equal') 
+        sum_orig = sys_orig.getcol('SWITCHED_SUM')
+        sum_got = sys_got.getcol('SWITCHED_SUM')
+        self.assertTrue(np.isclose(sum_got, sum_orig).all(), 'SWITCHED_SUM columns not equal') 
+        gain_orig = sys_orig.getcol('REQUANTIZER_GAIN')
+        gain_got = sys_got.getcol('REQUANTIZER_GAIN')
+        self.assertTrue(np.isclose(gain_got, gain_orig).all(), 'REQUANTIZER_GAIN columns not equal') 
         
 
 
