@@ -98,10 +98,23 @@ def sdatmcor(
     print( 'layertemperature (doubleArray) =', layertemperature )
 
     print( "************************************************" )
-    print( "**** Task SDATMCOR main body is to be here. ****" )
+    print( " Base Script:   'atmcor_20200602.py'      " )
     print( "************************************************" )
+#
+# File Handling
+#
+    # infile     
+    infile_without_ext = os.path.splitext(os.path.basename(infile))[0]
+    infile = infile_without_ext
+#
+# Unit Conversion
+#
+    dtem_dh = form_value_unit( dtem_dh, 'K/km')
+    h0 = form_value_unit( h0, 'km')
 
-
+#
+# Call Sub Function
+#
     return do_sdatmcor(
         infile, datacolumn, outfile,
         field, spw, scan, antenna, correlation, timerange, intent, observation, feed, msselect,
@@ -113,8 +126,32 @@ def sdatmcor(
         layertemperature, 
         debug )
 
-#---#
+#
+# Subroutines 
+#
+def form_value_unit( data, base_unit):
 
+    if data is '': 
+        msg = "INFO::No parameter. use Default."
+        print(msg)
+        return '' ## in future, at where DEFAULT should be given ? ## 
+
+    ext_unit= qa.getunit(data)
+    if ext_unit == base_unit:
+        return qa.getvalue(data)[0]
+    elif ext_unit == '':
+        msg = "INFO::No unit specified. Using '%s'" % base_unit
+        print(msg)
+        casalog.post(msg)
+        return data
+    else:  
+        msg = "FATAL:: Unexpected Unit ('%s'). Aborted." % ext_unit
+	print(msg)
+        casalog.post(msg)
+	raise Exception
+#
+# Sum Method (Replaced to C++ in future)
+#
 def do_sdatmcor(
         p_infile,
         p_datacolumn,
@@ -456,8 +493,9 @@ def do_sdatmcor(
     if ( a_outputspw is ''  ):
         None                      # use calculated 'spws' above
     else:
-        spws = [int(a_outputspw)] # specified #
-
+        spws_list = a_outputspw.split(',')      # convert to List #
+        spws = [int(s) for s in spws_list]  # convert to list[int]
+    
     print( '- start processing %s ...' % ebuid )
     print( ' - spws ', spws, ' are used.' )
 
@@ -494,9 +532,45 @@ def do_sdatmcor(
 
         print( "- Set parameters for ATM and obtain zenith opacity" )
 
+        # set tunable params with Unit #
+        t_temperature = qa.quantity(tground, 'K')
+        t_altitude = qa.quantity(5073, 'm')
+        t_pressure = qa.quantity(pground, 'Pa')
+        t_atmtype  = atmtype
+        t_maxAltitude=qa.quantity(maxalt, 'km')
+        t_h0 = qa.quantity(scaleht, 'km')
+        t_dTem_dh=qa.quantity(lapserate, 'K/km')
+
+        print( " initATMProfile  Parameters (thease are the default at the moment.) " )
+        print( " > temperature =%s" % t_temperature)
+        print( " > altitude    =%s" % t_altitude)
+        print( " > pressure    =%s" % t_pressure)
+        print( " > atmType     =%s" % t_atmtype) 
+        print( " > maxAltitude =%s" % t_maxAltitude)
+        print( " > h0          =%s" % t_h0)
+        print( " > dTem_dh     =%s" % t_dTem_dh)
+        print( " > temperature =%s" % t_temperature)
+
+        at.initAtmProfile(
+            humidity = hground, 
+            temperature = t_temperature, 
+            altitude = t_altitude, 
+            pressure = t_pressure, 
+            atmType = atmtype, 
+            maxAltitude = t_maxAltitude, 
+            h0 = t_h0, 
+            dTem_dh = t_dTem_dh)
+       
+        at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), qa.quantity(nchan*chansep, 'Hz'), qa.quantity(chansep, 'Hz'))
+        at.setUserWH2O(qa.quantity(pwv, 'm'))
+        #---
+
+        """
+        # Original # 
         at.initAtmProfile(humidity=hground, temperature=qa.quantity(tground, 'K'), altitude=qa.quantity(5073, 'm'), pressure=qa.quantity(pground, 'Pa'), atmType=atmtype, maxAltitude=qa.quantity(maxalt, 'km'), h0=qa.quantity(scaleht, 'km'), dTem_dh=qa.quantity(lapserate, 'K/km'))
         at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), qa.quantity(nchan*chansep, 'Hz'), qa.quantity(chansep, 'Hz'))
         at.setUserWH2O(qa.quantity(pwv, 'm'))
+        """
 
         #+
         # Debug
