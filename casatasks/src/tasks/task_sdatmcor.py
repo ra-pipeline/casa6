@@ -146,9 +146,9 @@ def form_value_unit( data, base_unit):
         return data
     else:  
         msg = "FATAL:: Unexpected Unit ('%s'). Aborted." % ext_unit
-	print(msg)
+        print(msg)
         casalog.post(msg)
-	raise Exception
+        raise Exception
 #
 # Sum Method (Replaced to C++ in future)
 #
@@ -240,32 +240,6 @@ def do_sdatmcor(
     dosmooth = False  ### convolve dTa* spectra with [0.25, 0.5, 0.25] to mimic Hanning spectral response;
                       ### set to True if spectral averaging was not employed for the spw
 
-    #------------------------------
-    #  Default Arguments Section
-    #     p: ordinary parameters
-    #     a: atmosphere related
-    #  Internal variables
-    #     q_xxxx  : for Data Selection
-    #------------------------------
-
-    # infile #
-    ebuid = p_infile  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
-    # default file format (original style) #
-    rawms = '%s.ms' % ebuid
-    calms = '%s.ms' % ebuid                   ### name of MS in which (standard-)calibrated spectra are stored
-    corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
-
-    print ( "- default MS file (rawms, calms, corms) = ",rawms, calms, corms )
-
-    # datacolumn (XML fills default) ,to UPPER CASE #
-    datacolumn = p_datacolumn.upper()
-
-    # outfile #
-    if (p_outfile is '' ):
-        corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
-    else:
-        corms = p_outfile
-
     #---------------------------
     #    Data Selection
     #---------------------------
@@ -350,7 +324,7 @@ def do_sdatmcor(
     else:
         atmtype = int(a_atmtype)
 
-    #--------------------------------------
+    #-------------------------------------
     #  Sub Parameter Section
     #-------------------------------------
 
@@ -358,7 +332,7 @@ def do_sdatmcor(
     if (a_atmdetail is False):
         None
     else:
-        None  # reserved ? #
+        None  
 
     #
     # Subparameter Arg Pending 
@@ -372,6 +346,30 @@ def do_sdatmcor(
     #   - dpm 
     #   - layerboundaries
     #   - layertemperature
+
+
+    #----------------------------
+    #  File name section
+    #----------------------------
+    
+    # infile #
+    ebuid = p_infile  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
+
+    # default file format (original style) #
+    rawms = '%s.ms' % ebuid
+    calms = '%s.ms' % ebuid                   ### name of MS in which (standard-)calibrated spectra are stored
+    corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
+    print ( "- default MS file (rawms, calms, corms) = ",rawms, calms, corms )
+
+    # datacolumn (XML fills default) ,to UPPER CASE #
+    datacolumn = p_datacolumn.upper()
+
+    # outfile #
+    if (p_outfile is '' ):
+        corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
+    else:
+        corms = p_outfile
+
 
     '''
     ebuid = infile  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
@@ -394,7 +392,9 @@ def do_sdatmcor(
     corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
     '''
 
-    #-----------------------------------------------
+    #----------
+    # Clean
+    #----------
     os.system('rm -rf %s' % corms)
     os.system('cp -r %s %s' % (calms, corms))
 
