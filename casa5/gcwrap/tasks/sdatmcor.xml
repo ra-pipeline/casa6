@@ -142,15 +142,15 @@
         <value type="string"></value>
     </param>
 
-    <param name="presure" type="string" subparam="true">
+    <param name="pressure" type="string" subparam="true">
         <shortdescription>ambient pressure (mb). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</shortdescription>
         <description>ambient pressure (mb). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</description>
         <value type="string"></value>
     </param>
 
-    <param name="humidty" type="string" subparam="true">
-        <shortdescription>humidty [percent]. -1 or the value (0.0 - 100.0) (&quot;&quot; = Tool default(-1))</shortdescription>
-        <description>humidty [percent]. -1 or the value (0.0 - 100.0) (&quot;&quot; = Tool default(-1))</description>
+    <param name="humidity" type="string" subparam="true">
+        <shortdescription>humidity [percent]. -1 or the value (0.0 - 100.0) (&quot;&quot; = Tool default(-1))</shortdescription>
+        <description>humidity [percent]. -1 or the value (0.0 - 100.0) (&quot;&quot; = Tool default(-1))</description>
         <value type="string"></value>
     </param>
 
@@ -199,7 +199,7 @@
             <default param="altitude"><value type="string"></value></default>
             <default param="temperature"><value type="string"></value></default>
             <default param="presure"><value type="string"></value></default>
-            <default param="humidty"><value type="string">-1</value></default>
+            <default param="humidity"><value type="string">-1</value></default>
             <default param="PWV"><value type="string"></value></default>
             <default param="dp"><value type="string"></value></default>
             <default param="dpm"><value type="string">-1</value></default>

@@ -59,15 +59,18 @@ def sdatmcor(
         altitude,
         temperature,
         pressure,
-        humidty,
+        humidity,
         PWV,
         dp,
         dpm,
         layerboundaries,
         layertemperature,
         debug  ):
+    print( "****************************************************" )
+    print( " SDATMCOR::  based Script =  'atmcor_20200602.py'      " )
+    print( "****************************************************" )
 
-    print( "=== GIVEN ARGUMENTS ===")
+    print( "== specified args. ===")
     print( 'infile=',infile )
     print( 'datacolumn=', datacolumn )
     print( 'outfile=', outfile )
@@ -81,25 +84,22 @@ def sdatmcor(
     print( 'observation=', observation )
     print( 'feed=', feed )
     print( 'msselect=', msselect )
-
     print( 'outputspw=', outputspw )
     print( 'dtem_dh =', dtem_dh )
     print( 'h0 =', h0 )
     print( 'atmtype =', atmtype )
     print( 'atmdetail =', atmdetail )
+
     print( 'altitude =', altitude )
     print( 'temperature =', temperature )
     print( 'pressure =', pressure )
-    print( 'humidty =', humidty )
+    print( 'humidity =', humidity )
     print( 'PWV =', PWV )
     print( 'dp =', dp )
-    print( 'dpmi =', dpm )
+    print( 'dpm =', dpm )
     print( 'layerboundaries (doubleArray)  =', layerboundaries )
     print( 'layertemperature (doubleArray) =', layertemperature )
 
-    print( "************************************************" )
-    print( " Base Script:   'atmcor_20200602.py'      " )
-    print( "************************************************" )
 #
 # File Handling
 #
@@ -109,19 +109,27 @@ def sdatmcor(
 #
 # Unit Conversion
 #
-    dtem_dh = form_value_unit( dtem_dh, 'K/km')
-    h0 = form_value_unit( h0, 'km')
+    dtem_dh     = form_value_unit( dtem_dh, 'K/km')
+    h0          = form_value_unit( h0, 'km')
+
+    altitude    = form_value_unit( altitude, 'm')
+    temperature = form_value_unit( temperature, 'K')
+    pressure    = form_value_unit( pressure, 'Pa')
+    humidity    = form_value_unit( humidity, '%')
+    PWV         = form_value_unit( PWV, 'mm')
+    dp          = form_value_unit( dp,  'mb')
+    dpm         = form_value_unit( dpm, 'mb')   # Note: No Unit is requested. asssuming simply a float num ? #
 
 #
-# Call Sub Function
+# Ceall calc Function
 #
-    return do_sdatmcor(
+    return calc_sdatmcor(
         infile, datacolumn, outfile,
         field, spw, scan, antenna, correlation, timerange, intent, observation, feed, msselect,
         outputspw,
         dtem_dh, h0, atmtype,
         atmdetail,
-        altitude, temperature, pressure, humidty, PWV, dp, dpm,
+        altitude, temperature, pressure, humidity, PWV, dp, dpm,
         layerboundaries,
         layertemperature, 
         debug )
@@ -152,7 +160,7 @@ def form_value_unit( data, base_unit):
 #
 # Sum Method (Replaced to C++ in future)
 #
-def do_sdatmcor(
+def calc_sdatmcor(
         p_infile,
         p_datacolumn,
         p_outfile,     
@@ -174,7 +182,7 @@ def do_sdatmcor(
         a_altitude,
         a_temperature,
         a_pressure,
-        a_humidty,
+        a_humidity,
         a_PWV,
         a_dp,
         a_dpm,
@@ -183,7 +191,7 @@ def do_sdatmcor(
         debug ):
 
     print( "*****************************" )
-    print( "**   do_sdatmcor::         **" )
+    print( "**   calc_sdatmcor::       **" )
     print( "*****************************" )
     print( 'infile=',p_infile )
     print( 'datacolumn=', p_datacolumn )
@@ -198,16 +206,16 @@ def do_sdatmcor(
     print( 'observation=', p_observation )
     print( 'feed=', p_feed )
     print( 'msselect=', p_msselect )
-
     print( 'outputspw=', a_outputspw )
     print( 'dtem_dh =', a_dtem_dh )
     print( 'h0 =', a_h0 )
     print( 'atmtype =', a_atmtype )
     print( 'atmdetail =', a_atmdetail )
+
     print( 'altitude =', a_altitude )
     print( 'temperature =', a_temperature )
     print( 'pressure =', a_pressure )
-    print( 'humidty =', a_humidty )
+    print( 'humidity =', a_humidity )
     print( 'PWV =', a_PWV )
     print( 'dp =', a_dp )
     print( 'dpm =', a_dpm )
@@ -244,61 +252,61 @@ def do_sdatmcor(
     #    Data Selection
     #---------------------------
     # field #
-    if (p_field is '' ):
+    if (p_field == '' ):
         q_field = ''
     else:
         q_field = p_field
 
     # spw #
-    if (p_spw is '' ):
+    if (p_spw == '' ):
         q_spw = ''
     else:
         q_spw = p_spw
     
     # scan #
-    if (p_scan is '' ):
+    if (p_scan == '' ):
         q_scan = ''
     else:
         q_scan = p_scan
 
     # antenna #
-    if (p_antenna is '' ):
+    if (p_antenna == '' ):
         q_ant = 1
     else:
         q_ant = p_antenna
 
     # correlation #
-    if (p_correlation is '' ):
+    if (p_correlation == '' ):
         q_correlation = ''
     else:
         q_correlation = p_correlation
 
     # timerange #
-    if (p_timerange is '' ):
+    if (p_timerange == '' ):
         q_ctimerange = ''
     else:
         q_timerange = p_timerange
 
     # intent #
-    if (p_intent is '' ):
+    if (p_intent == '' ):
         q_intent = ''
     else:
         q_intent = p_intent
 
     # observation #
-    if (p_observation is '' ):
+    if (p_observation == '' ):
         q_observation = ''
     else:
         q_observation = p_observation
 
     # feed #
-    if (p_feed is '' ):
+    if (p_feed == '' ):
         q_feed = ''
     else:
         q_feed = p_feed
 
     # msselect #
-    if (p_msselect is '' ):
+    if (p_msselect == '' ):
         q_msselect = ''
     else:
         q_msselect = p_msselect
@@ -307,40 +315,38 @@ def do_sdatmcor(
     #   => see inside #
 
     # dtem_dh #
-    if (a_dtem_dh  is '' ):
+    if (a_dtem_dh  == '' ):
         None
     else:
         lapserate = float(a_dtem_dh)
 
     # h0 #
-    if (a_h0  is '' ):
+    if (a_h0  == '' ):
         None
     else:
         scaleht = float(a_h0)
 
     # atmtype #
-    if (a_atmtype  is '' ):
+    if (a_atmtype  == '' ):
         None
     else:
         atmtype = int(a_atmtype)
+
+    # atmdetail #
+    if (a_atmdetail  == '' ):
+        t_atmdetail = False
+    else:
+        a_atmdetail = a_atmdetail
 
     #-------------------------------------
     #  Sub Parameter Section
     #-------------------------------------
 
-    # atmdetail (Bool) #
-    if (a_atmdetail is False):
-        None
-    else:
-        None  
 
-    #
-    # Subparameter Arg Pending 
-    # (need to know inside the Correction steps. Not explicitly described )
     #   - altitude
     #   - temperature
     #   - pressure
-    #   - humidty
+    #   - humidity
     #   - PWV
     #   - dp
     #   - dpm 
@@ -387,7 +393,7 @@ def do_sdatmcor(
     lapserate = -5.6  ### dTem_dh parameter for at (lapse rate; K/km)
     scaleht = 2.0     ### h0 parameter for at (water scale height; km)
 
-    rawms = '%s.ms' % ebuid
+    rawms = '%s.ms' :% ebuid
     calms = '%s.ms' % ebuid                   ### name of MS in which (standard-)calibrated spectra are stored
     corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
     '''
@@ -533,15 +539,23 @@ def do_sdatmcor(
         print( "- Set parameters for ATM and obtain zenith opacity" )
 
         # set tunable params with Unit #
+        t_humidity = hground
+        t_pwv      = pwv
+        t_atmtype  = atmtype
+
         t_temperature = qa.quantity(tground, 'K')
         t_altitude = qa.quantity(5073, 'm')
         t_pressure = qa.quantity(pground, 'Pa')
-        t_atmtype  = atmtype
         t_maxAltitude=qa.quantity(maxalt, 'km')
         t_h0 = qa.quantity(scaleht, 'km')
         t_dTem_dh=qa.quantity(lapserate, 'K/km')
 
+        # print to confirm #
         print( " initATMProfile  Parameters (thease are the default at the moment.) " )
+        print( " > humidity    =%s" % t_humidity)
+        print( " > pwv         =%s" % t_pwv)
+        print( " > atmType     =%s" % t_atmtype)
+
         print( " > temperature =%s" % t_temperature)
         print( " > altitude    =%s" % t_altitude)
         print( " > pressure    =%s" % t_pressure)
@@ -551,8 +565,21 @@ def do_sdatmcor(
         print( " > dTem_dh     =%s" % t_dTem_dh)
         print( " > temperature =%s" % t_temperature)
 
+        #
+        # Argument copy if specified
+        #
+
+        """
+        if a_altitude != '' :
+            t_altitude = qa.quantity(a_temperature, 'm')
+
+        if a_temperature != '' :
+            t_temperature = qa.quantity(a_temperature, 'K')
+        """
+
+        # initATMProfile #
         at.initAtmProfile(
-            humidity = hground, 
+            humidity = t_humidity, 
             temperature = t_temperature, 
             altitude = t_altitude, 
             pressure = t_pressure, 
@@ -562,7 +589,7 @@ def do_sdatmcor(
             dTem_dh = t_dTem_dh)
        
         at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), qa.quantity(nchan*chansep, 'Hz'), qa.quantity(chansep, 'Hz'))
-        at.setUserWH2O(qa.quantity(pwv, 'm'))
+        at.setUserWH2O(qa.quantity(t_pwv, 'm'))
         #---
 
         """
@@ -602,6 +629,7 @@ def do_sdatmcor(
         cdata = data.copy()
         for i, t in enumerate(tmdata):
 
+            # debug option for task. #
             if(doShowTime is True):
                 print ( " i,t = ", i,t)
 
@@ -641,47 +669,10 @@ def do_sdatmcor(
     print( "- terminating." )
     return True
 
-"""
-# CASA5 / CASA6 different (see CASA6 code)
-def add_history(
-        casalog,
-        infile,
-        datacolumn,
-        field,
-        spw,
-        timerange,
-        scan,
-        timebin,
-        timespan,
-        antenna,
-        correlation,   ## ADDED ##
-        intent,        ## ADDED ## 
-        observation,   ## ADDED ## 
-#        feed,          ## ADDED ##
-#        msselect,      ## ADDED ## 
-        outfile):
-    mslocal = mstool()
-    # Write history to output MS, not the input ms.
-    try:
-        param_names = sdatmcor.func_code.co_varnames[:sdatmcor.func_code.co_argcount]  # CASA5
-        param_vals = [eval(p) for p in param_names]                                              # CASA5
-        write_history(mslocal, outfile, 'sdatmcor', param_names,
-                      param_vals, casalog)
-    except Exception as instance:
-        casalog.post("*** Error \'%s\' updating HISTORY" % (instance),
-                     'WARN')
-        return False
-
-    mslocal = None
-
-    return True
-"""
 
 """
 Revision History
 
-17-JUL-2020  S.N  First push. -debug option was added.
-27-JUL-2020  S.N  Once more try to build and push.
 
 """
 # END
