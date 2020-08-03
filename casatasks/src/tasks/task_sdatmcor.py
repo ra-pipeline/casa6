@@ -251,6 +251,8 @@ def calc_sdatmcor(
 
     dosmooth = False  ### convolve dTa* spectra with [0.25, 0.5, 0.25] to mimic Hanning spectral response;
                       ### set to True if spectral averaging was not employed for the spw
+    dp = 10.0   ### initATMProfile DEFAULT ###
+    dpm = 1.2   ### ditto ###
 
     #---------------------------
     #    Data Selection
