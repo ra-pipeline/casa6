@@ -97,7 +97,7 @@ class test_sdatmcor(unittest.TestCase):
 
         # default Args (based on CASR-424)
         self.args = {'infile': defInputMs,
-                     'outfile': defOutputMs,
+                     ## 'outfile': defOutputMs,
                      'datacolumn': 'float_data'
                      }
         """
@@ -580,7 +580,7 @@ class test_sdatmcor(unittest.TestCase):
         '''sdatmcor::1:: file1  '''
 
         infile = 'uid___A002_Xe770d7_X320b'
-        prm = {'debug': '',
+        prm = {'debug': 'skipTaskExec',
                'infile' : infile }
         # Run Task and check
         self.assertTrue(self._run_task(prm))
@@ -589,7 +589,7 @@ class test_sdatmcor(unittest.TestCase):
         '''sdatmcor::2:: file2   '''
 
         infile = 'uid___A002_Xe77cf7_X2ed5'
-        prm = {'debug': '',
+        prm = {'debug': 'skipTaskExec',
                'infile' : infile }
         # Run Task and check
         self.assertTrue(self._run_task(prm))
@@ -598,7 +598,7 @@ class test_sdatmcor(unittest.TestCase):
         '''sdatmcor::3:: file3   '''
 
         infile = 'uid___A002_Xe78c20_X2dc1'
-        prm = {'debug': '',
+        prm = {'debug': 'skipTaskExec',
                'infile' : infile }
         # Run Task and check
         self.assertTrue(self._run_task(prm))
@@ -610,3 +610,10 @@ def suite():
 if is_CASA6:
     if __name__ == '__main__':
         unittest.main()
+"""
+History
+
+3-AUG-2020   Revised for Unit-Test until the Task body is completed.
+             - added 'skipTaskExec'  on debug argument.
+
+"""

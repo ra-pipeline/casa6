@@ -71,32 +71,32 @@ def sdatmcor(
     print( "****************************************************" )
 
     print( "== specified args. ===")
-    print( 'infile=',infile )
-    print( 'datacolumn=', datacolumn )
-    print( 'outfile=', outfile )
-    print( 'field=', field )
-    print( 'spw=', spw )
-    print( 'scan=', scan )
-    print( 'antenna=', antenna )
-    print( 'correlation=', correlation )
-    print( 'timerange=', timerange )
-    print( 'intent=', intent )
-    print( 'observation=', observation )
-    print( 'feed=', feed )
-    print( 'msselect=', msselect )
-    print( 'outputspw=', outputspw )
-    print( 'dtem_dh =', dtem_dh )
-    print( 'h0 =', h0 )
-    print( 'atmtype =', atmtype )
-    print( 'atmdetail =', atmdetail )
+    print( 'infile      =',infile )
+    print( 'datacolumn  =', datacolumn )
+    print( 'outfile     =', outfile )
+    print( 'field       =', field )
+    print( 'spw         =', spw )
+    print( 'scan        =', scan )
+    print( 'antenna     =', antenna )
+    print( 'correlation =', correlation )
+    print( 'timerange   =', timerange )
+    print( 'intent      =', intent )
+    print( 'observation =', observation )
+    print( 'feed        =', feed )
+    print( 'msselect    =', msselect )
+    print( 'outputspw   =', outputspw )
+    print( 'dtem_dh     =', dtem_dh )
+    print( 'h0          =', h0 )
+    print( 'atmtype     =', atmtype )
+    print( 'atmdetail   =', atmdetail )
 
-    print( 'altitude =', altitude )
+    print( 'altitude    =', altitude )
     print( 'temperature =', temperature )
-    print( 'pressure =', pressure )
-    print( 'humidity =', humidity )
-    print( 'PWV =', PWV )
-    print( 'dp =', dp )
-    print( 'dpm =', dpm )
+    print( 'pressure    =', pressure )
+    print( 'humidity    =', humidity )
+    print( 'PWV         =', PWV )
+    print( 'dp          =', dp )
+    print( 'dpm         =', dpm )
     print( 'layerboundaries (doubleArray)  =', layerboundaries )
     print( 'layertemperature (doubleArray) =', layertemperature )
 
@@ -193,43 +193,47 @@ def calc_sdatmcor(
     print( "*****************************" )
     print( "**   calc_sdatmcor::       **" )
     print( "*****************************" )
-    print( 'infile=',p_infile )
-    print( 'datacolumn=', p_datacolumn )
-    print( 'outfile=', p_outfile )
-    print( 'field=', p_field )
-    print( 'spw=', p_spw )
-    print( 'scan=', p_scan )
-    print( 'antenna=', p_antenna )
-    print( 'correlation=', p_correlation )
-    print( 'timerange=', p_timerange )
-    print( 'intent=', p_intent )
-    print( 'observation=', p_observation )
-    print( 'feed=', p_feed )
-    print( 'msselect=', p_msselect )
-    print( 'outputspw=', a_outputspw )
-    print( 'dtem_dh =', a_dtem_dh )
-    print( 'h0 =', a_h0 )
-    print( 'atmtype =', a_atmtype )
-    print( 'atmdetail =', a_atmdetail )
+    print( 'infile      =',p_infile )
+    print( 'datacolumn  =', p_datacolumn )
+    print( 'outfile     =', p_outfile )
+    print( 'field       =', p_field )
+    print( 'spw         =', p_spw )
+    print( 'scan        =', p_scan )
+    print( 'antenna     =', p_antenna )
+    print( 'correlation =', p_correlation )
+    print( 'timerange   =', p_timerange )
+    print( 'intent      =', p_intent )
+    print( 'observation =', p_observation )
+    print( 'feed        =', p_feed )
+    print( 'msselect    =', p_msselect )
+    print( 'outputspw   =', a_outputspw )
+    print( 'dtem_dh     =', a_dtem_dh )
+    print( 'h0          =', a_h0 )
+    print( 'atmtype     =', a_atmtype )
+    print( 'atmdetail   =', a_atmdetail )
 
-    print( 'altitude =', a_altitude )
+    print( 'altitude    =', a_altitude )
     print( 'temperature =', a_temperature )
-    print( 'pressure =', a_pressure )
-    print( 'humidity =', a_humidity )
-    print( 'PWV =', a_PWV )
-    print( 'dp =', a_dp )
-    print( 'dpm =', a_dpm )
+    print( 'pressure    =', a_pressure )
+    print( 'humidity    =', a_humidity )
+    print( 'PWV         =', a_PWV )
+    print( 'dp          =', a_dp )
+    print( 'dpm         =', a_dpm )
     # reserved #
     print( 'layerboundaries   =', a_layerboundaries )
     print( 'layertemperature  =', a_layertemperature )
 
-    print( 'debug =', debug )
+    print( 'debug       =', debug )
     print( "*****************************" )
 
     # debug flags  #
-    debugOption =['skipCorrection', 'doShowTime' ]
-    skipCorrection = False
-    doShowTime = False
+    debugOption =['skipCorrection', 'skipTaskExec','doShowTime' ]
+    skipTaskExec   = False  # skip execution in do_sdatmcor() until official test code is ready
+    skipCorrection = False  # skip Correction procedure in the script, to save time.
+    doShowTime     = False
+
+    if( 'skipTaskExec' in debug ):
+        skipTaskExec = True
 
     if( 'skipCorrection' in debug ):
         skipCorrection = True
@@ -353,6 +357,13 @@ def calc_sdatmcor(
     #   - layerboundaries
     #   - layertemperature
 
+    #xxxxxxxxxxxx
+    # TENTATIVE
+    #  - skip task execution while UnitTest is incomplete.
+    #xxxxxxxxxxxx
+    if(skipTaskExec is True):
+        print( '-------  Task Execution is skipped.' )
+        return True
 
     #----------------------------
     #  File name section
