@@ -105,7 +105,15 @@ def sdatmcor(
 #
     # infile     
     infile_without_ext = os.path.splitext(os.path.basename(infile))[0]
-    infile = infile_without_ext
+    infile_ext         = os.path.splitext(os.path.basename(infile))[1]
+    infile = [infile_without_ext,infile_ext]
+    print( "mod infile =", infile)
+    # outfile     
+    outfile_without_ext = os.path.splitext(os.path.basename(outfile))[0]
+    outfile_ext         = os.path.splitext(os.path.basename(outfile))[1]
+    outfile = [outfile_without_ext,outfile_ext]
+    print( "mod outfile=", outfile)
+
 #
 # Unit Conversion
 #
@@ -114,11 +122,11 @@ def sdatmcor(
 
     altitude    = form_value_unit( altitude, 'm')
     temperature = form_value_unit( temperature, 'K')
-    pressure    = form_value_unit( pressure, 'Pa')
+    pressure    = form_value_unit( pressure, 'mbar')
     humidity    = form_value_unit( humidity, '%')
     PWV         = form_value_unit( PWV, 'mm')
-    dp          = form_value_unit( dp,  'mb')
-    dpm         = form_value_unit( dpm, 'mb')   # Note: No Unit is requested. asssuming simply a float num ? #
+    dp          = form_value_unit( dp,  'mbar') # Note: No Unit is requested. asssuming simply a float num ? #
+    dpm         = dpm   
 
 #
 # Ceall calc Function
@@ -139,7 +147,7 @@ def sdatmcor(
 #
 def form_value_unit( data, base_unit):
 
-    if data is '': 
+    if data == '': 
         msg = "INFO::No parameter. use Default."
         print(msg)
         return '' ## in future, at where DEFAULT should be given ? ## 
@@ -251,6 +259,8 @@ def calc_sdatmcor(
 
     dosmooth = False  ### convolve dTa* spectra with [0.25, 0.5, 0.25] to mimic Hanning spectral response;
                       ### set to True if spectral averaging was not employed for the spw
+    dp = 10.0   ### initATMProfile DEFAULT ###
+    dpm = 1.2   ### ditto ###
 
     #---------------------------
     #    Data Selection
@@ -370,23 +380,32 @@ def calc_sdatmcor(
     #----------------------------
     
     # infile #
-    ebuid = p_infile  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
+    ebuid = p_infile[0]  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
+    ebext = p_infile[1] ### CAS-13088 TENTATIVE , given Extension  ###
+    if(ebext == '' ):
+        ebext = '.ms'
 
     # default file format (original style) #
-    rawms = '%s.ms' % ebuid
-    calms = '%s.ms' % ebuid                   ### name of MS in which (standard-)calibrated spectra are stored
+    rawms = '%s%s' % (ebuid,ebext) 
+    calms = '%s%s' % (ebuid,ebext)            ### name of MS in which (standard-)calibrated spectra are stored
     corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
-    print ( "- default MS file (rawms, calms, corms) = ",rawms, calms, corms )
 
     # datacolumn (XML fills default) ,to UPPER CASE #
     datacolumn = p_datacolumn.upper()
 
-    # outfile #
-    if (p_outfile is '' ):
-        corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
+    # outfile (4-Aug, working) ##
+    outfile = p_outfile[0] 
+    outext  = p_outfile[1]
+    if outfile == '':
+        corms = '%s.ms.atm%d' % (ebuid, atmtype)   # use same mane as infile
+    elif outext == '' :
+        corms = '%s.ms.atm%d' % (outfile, atmtype)   # use same mane as infile +'.ms'
     else:
-        corms = p_outfile
-
+        corms = '%s%s.atm%d' % (outfile, outext,atmtype) # use specified outfile name.ext + atm.n 
+    # check #
+    print ( "- default MS file (rawms) = ", rawms )
+    print ( "- default MS file (calms) = ", calms )
+    print ( "- default MS file (corms) = ", corms )
 
     '''
     ebuid = infile  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
@@ -502,19 +521,31 @@ def calc_sdatmcor(
 
     print( 'median PWV = %fm, T = %fK, P = %fPa, H = %f%%' % (pwv, tground, pground, hground) )
 
-    ################################################################
-    ### Looping over spws
-    ################################################################
+    ##############
+    # prepare SPW
+    ##############
 
-    # set processing SPW if outputspw is specified # 
-    if ( a_outputspw is ''  ):
+    # set processing SPW, (not output_SPW)  # 
+    if ( p_spw == ''  ):
         None                      # use calculated 'spws' above
     else:
-        spws_list = a_outputspw.split(',')      # convert to List #
+        spws_list = p_spw.split(',')      # convert to List #
         spws = [int(s) for s in spws_list]  # convert to list[int]
     
     print( '- start processing %s ...' % ebuid )
     print( ' - spws ', spws, ' are used.' )
+
+    # set Output SPW    
+    if ( a_outputspw == ''  ):
+        outspws = spws                    # use calculated 'spws' above
+    else:
+        outspws_list = a_outputspw.split(',')     # convert to List #
+        outspws = [int(s) for s in outspws_list]  # convert to list[int]
+    print( outspws )    # This is the expected outputspw 
+ 
+    ################################################################
+    ### Looping over spws
+    ################################################################
 
     tb.open(corms, nomodify=False)
     for spwid in spws:
@@ -570,7 +601,6 @@ def calc_sdatmcor(
         print( " > temperature =%s" % t_temperature)
         print( " > altitude    =%s" % t_altitude)
         print( " > pressure    =%s" % t_pressure)
-        print( " > atmType     =%s" % t_atmtype) 
         print( " > maxAltitude =%s" % t_maxAltitude)
         print( " > h0          =%s" % t_h0)
         print( " > dTem_dh     =%s" % t_dTem_dh)
@@ -580,13 +610,10 @@ def calc_sdatmcor(
         # Argument copy if specified
         #
 
-        """
-        if a_altitude != '' :
-            t_altitude = qa.quantity(a_temperature, 'm')
+        '''
+            Planning to change p_arg to List var =[ available, value ,(unit) ] for example.
 
-        if a_temperature != '' :
-            t_temperature = qa.quantity(a_temperature, 'K')
-        """
+        '''
 
         # initATMProfile #
         at.initAtmProfile(
@@ -598,9 +625,15 @@ def calc_sdatmcor(
             maxAltitude = t_maxAltitude, 
             h0 = t_h0, 
             dTem_dh = t_dTem_dh)
-       
-        at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), qa.quantity(nchan*chansep, 'Hz'), qa.quantity(chansep, 'Hz'))
+
+        # Spectral Window #       
+        at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), 
+            qa.quantity(nchan*chansep, 'Hz'), 
+            qa.quantity(chansep, 'Hz'))
+
+        # H2O ? #
         at.setUserWH2O(qa.quantity(t_pwv, 'm'))
+
         #---
 
         """
