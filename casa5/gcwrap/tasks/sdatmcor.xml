@@ -143,8 +143,8 @@
     </param>
 
     <param name="pressure" type="string" subparam="true">
-        <shortdescription>ambient pressure (mb). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</shortdescription>
-        <description>ambient pressure (mb). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</description>
+        <shortdescription>ambient pressure (mbar). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</shortdescription>
+        <description>ambient pressure (mbar). e.g. 1013.25 ,(&quot;&quot; = value from MS.)</description>
         <value type="string"></value>
     </param>
 
@@ -161,15 +161,15 @@
     </param>
 
     <param name="dp" type="string" subparam="true">
-        <shortdescription>initial pressure step [mb].(&quot;&quot; = Tool default)</shortdescription>
-        <description>initial pressure step [mb].(&quot;&quot; = Tool default)</description>
+        <shortdescription>initial pressure step [mbar].(&quot;&quot; = Tool default)</shortdescription>
+        <description>initial pressure step [mbar].(&quot;&quot; = Tool default)</description>
         <value type="string"></value>
     </param>
 
     <param name="dpm" type="string" subparam="true">
-        <shortdescription>pressure multiplicative factor for steps. (&quot;&quot; = Tool default(-1))</shortdescription>
-        <description>pressure multiplicative factor for steps. (&quot;&quot; = Tool default(-1))</description>
-        <value type="double">-1</value>
+        <shortdescription>pressure multiplicative factor for steps. (&quot;&quot; = Tool default)</shortdescription>
+        <description>pressure multiplicative factor for steps. (&quot;&quot; = Tool default)</description>
+        <value type="double"></value>
     </param>
 
     <param name="layerboundaries" type="stringArray" subparam="true">

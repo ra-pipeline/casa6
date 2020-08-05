@@ -117,15 +117,15 @@ def sdatmcor(
 #
 # Unit Conversion
 #
-    dtem_dh     = form_value_unit( dtem_dh, 'K/km')
-    h0          = form_value_unit( h0, 'km')
+    dtem_dh     = form_value_unit( dtem_dh, ['K/km'])
+    h0          = form_value_unit( h0, ['km'])
 
-    altitude    = form_value_unit( altitude, 'm')
-    temperature = form_value_unit( temperature, 'K')
-    pressure    = form_value_unit( pressure, 'mbar')
-    humidity    = form_value_unit( humidity, '%')
-    PWV         = form_value_unit( PWV, 'mm')
-    dp          = form_value_unit( dp,  'mbar') # Note: No Unit is requested. asssuming simply a float num ? #
+    altitude    = form_value_unit( altitude, ['m'])
+    temperature = form_value_unit( temperature, ['K'])
+    pressure    = form_value_unit( pressure, ['mbar','hPa'])
+    humidity    = form_value_unit( humidity, ['%'])
+    PWV         = form_value_unit( PWV, ['mm'])
+    dp          = form_value_unit( dp,  ['mbar','hPa']) # Note: No Unit is requested. asssuming simply a float num ? #
     dpm         = dpm   
 
 #
@@ -153,7 +153,7 @@ def form_value_unit( data, base_unit):
         return '' ## in future, at where DEFAULT should be given ? ## 
 
     ext_unit= qa.getunit(data)
-    if ext_unit == base_unit:
+    if ext_unit in base_unit:
         return qa.getvalue(data)[0]
     elif ext_unit == '':
         msg = "INFO::No unit specified. Using '%s'" % base_unit
@@ -165,6 +165,32 @@ def form_value_unit( data, base_unit):
         print(msg)
         casalog.post(msg)
         raise Exception
+
+def set_float_param(in_arg, def_para):
+        if in_arg !='':
+            return float(in_arg)
+        else:
+            return  def_para
+
+def set_int_param(in_arg, def_para):
+        if in_arg !='':
+            return int(in_arg)
+        else:
+            return  def_para
+
+def set_any_param(in_arg, def_para):
+        if in_arg !='':
+            return in_arg
+        else:
+            return def_para
+
+def set_floatquantity_param(in_arg, def_para, unit):
+        if in_arg !='':
+            return  qa.quantity(float(in_arg), unit)
+        else:
+            return  def_para
+
+
 #
 # Sum Method (Replaced to C++ in future)
 #
@@ -201,7 +227,7 @@ def calc_sdatmcor(
     print( "*****************************" )
     print( "**   calc_sdatmcor::       **" )
     print( "*****************************" )
-    print( 'infile      =',p_infile )
+    print( 'infile      =', p_infile )
     print( 'datacolumn  =', p_datacolumn )
     print( 'outfile     =', p_outfile )
     print( 'field       =', p_field )
@@ -235,7 +261,7 @@ def calc_sdatmcor(
     print( "*****************************" )
 
     # debug flags  #
-    debugOption =['skipCorrection', 'skipTaskExec','doShowTime' ]
+    # debugOption =['skipCorrection', 'skipTaskExec','doShowTime' ]
     skipTaskExec   = False  # skip execution in do_sdatmcor() until official test code is ready
     skipCorrection = False  # skip Correction procedure in the script, to save time.
     doShowTime     = False
@@ -260,102 +286,48 @@ def calc_sdatmcor(
     dosmooth = False  ### convolve dTa* spectra with [0.25, 0.5, 0.25] to mimic Hanning spectral response;
                       ### set to True if spectral averaging was not employed for the spw
     dp = 10.0   ### initATMProfile DEFAULT ###
-    dpm = 1.2   ### ditto ###
+    dpm = 1.2   ### initATMProfile DEFAULT ###
+
+    # subparameter
+    atmdetail = False
+
+    # other constant 
+    antenna = 1
+    altitude = 5703
 
     #---------------------------
-    #    Data Selection
+    #  Data Selection
+    #    (Action  TBD ) 
     #---------------------------
     # field #
-    if (p_field == '' ):
-        q_field = ''
-    else:
-        q_field = p_field
-
     # spw #
-    if (p_spw == '' ):
-        q_spw = ''
-    else:
-        q_spw = p_spw
-    
     # scan #
-    if (p_scan == '' ):
-        q_scan = ''
-    else:
-        q_scan = p_scan
 
     # antenna #
-    if (p_antenna == '' ):
-        q_ant = 1
-    else:
-        q_ant = p_antenna
+    antenna = set_int_param(p_antenna, antenna)
 
     # correlation #
-    if (p_correlation == '' ):
-        q_correlation = ''
-    else:
-        q_correlation = p_correlation
-
     # timerange #
-    if (p_timerange == '' ):
-        q_ctimerange = ''
-    else:
-        q_timerange = p_timerange
-
     # intent #
-    if (p_intent == '' ):
-        q_intent = ''
-    else:
-        q_intent = p_intent
-
     # observation #
-    if (p_observation == '' ):
-        q_observation = ''
-    else:
-        q_observation = p_observation
-
     # feed #
-    if (p_feed == '' ):
-        q_feed = ''
-    else:
-        q_feed = p_feed
-
     # msselect #
-    if (p_msselect == '' ):
-        q_msselect = ''
-    else:
-        q_msselect = p_msselect
 
+    #---------------------------
+    #  ATM related parameters 
+    #---------------------------
     # outputspw #
     #   => see inside #
 
-    # dtem_dh #
-    if (a_dtem_dh  == '' ):
-        None
-    else:
-        lapserate = float(a_dtem_dh)
-
-    # h0 #
-    if (a_h0  == '' ):
-        None
-    else:
-        scaleht = float(a_h0)
-
     # atmtype #
-    if (a_atmtype  == '' ):
-        None
-    else:
-        atmtype = int(a_atmtype)
+    atmtype = set_int_param(a_atmtype, atmtype)
 
     # atmdetail #
-    if (a_atmdetail  == '' ):
-        t_atmdetail = False
-    else:
-        a_atmdetail = a_atmdetail
+    atmdetail = set_any_param(a_atmtype, atmdetail)
 
     #-------------------------------------
     #  Sub Parameter Section
     #-------------------------------------
-
 
     #   - altitude
     #   - temperature
@@ -493,7 +465,7 @@ def calc_sdatmcor(
     #+
     # Data Query (on Pointing Table) 
     #-
-    querytext= 'ANTENNA_ID==%s' % q_ant
+    querytext= 'ANTENNA_ID==%s' % antenna
     subtb = tb.query(querytext)  # ARG modified #
 
     tmpointing = subtb.getcol('TIME')
@@ -585,12 +557,34 @@ def calc_sdatmcor(
         t_pwv      = pwv
         t_atmtype  = atmtype
 
+        # Default [ const var. to Quantity ]
         t_temperature = qa.quantity(tground, 'K')
-        t_altitude = qa.quantity(5073, 'm')
-        t_pressure = qa.quantity(pground, 'Pa')
-        t_maxAltitude=qa.quantity(maxalt, 'km')
-        t_h0 = qa.quantity(scaleht, 'km')
-        t_dTem_dh=qa.quantity(lapserate, 'K/km')
+        t_altitude    = qa.quantity(altitude, 'm')       ### this number seems Task constant at the moment. ##
+        t_pressure    = qa.quantity(pground, 'Pa')
+        t_maxAltitude = qa.quantity(maxalt, 'km')
+        t_h0          = qa.quantity(scaleht, 'km')
+        t_dtem_dh     = qa.quantity(lapserate, 'K/km')
+
+        t_pwv         = qa.quantity(pwv, 'm')
+
+        t_dp = qa.quantity(dp, 'mbar')  # type=quantity
+        t_dpm = dpm                        # type=scolar
+
+        #
+        # Change value, if spoecified (t_xxx must be set.)
+        #
+
+        t_temperature = set_floatquantity_param(a_temperature, t_temperature, 'K')
+        t_altitude    = set_floatquantity_param(a_altitude, t_altitude, 'm')
+        t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'Pa')
+        t_h0          = set_floatquantity_param(a_h0, t_h0, 'km')
+        t_dtem_dh     = set_floatquantity_param(a_dtem_dh, t_dtem_dh, 'K/km')
+ 
+        t_humidity     = set_floatquantity_param(a_humidity, t_humidity, '%')
+        t_pwv          = set_floatquantity_param(a_PWV, t_pwv, 'mm' )
+
+        t_dp   = set_floatquantity_param(a_dp, t_dp, 'mbar' )
+        t_dpm  = set_float_param(a_dpm, t_dpm)
 
         # print to confirm #
         print( " initATMProfile  Parameters (thease are the default at the moment.) " )
@@ -603,7 +597,7 @@ def calc_sdatmcor(
         print( " > pressure    =%s" % t_pressure)
         print( " > maxAltitude =%s" % t_maxAltitude)
         print( " > h0          =%s" % t_h0)
-        print( " > dTem_dh     =%s" % t_dTem_dh)
+        print( " > dTem_dh     =%s" % t_dtem_dh)
         print( " > temperature =%s" % t_temperature)
 
         #
@@ -624,7 +618,7 @@ def calc_sdatmcor(
             atmType = atmtype, 
             maxAltitude = t_maxAltitude, 
             h0 = t_h0, 
-            dTem_dh = t_dTem_dh)
+            dTem_dh = t_dtem_dh)
 
         # Spectral Window #       
         at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), 
@@ -632,7 +626,7 @@ def calc_sdatmcor(
             qa.quantity(chansep, 'Hz'))
 
         # H2O ? #
-        at.setUserWH2O(qa.quantity(t_pwv, 'm'))
+        at.setUserWH2O(t_pwv )
 
         #---
 
