@@ -38,19 +38,10 @@ else:
     at = casac.atmosphere()
 
 def sdatmcor(
-        infile,
-        datacolumn,
-        outfile,
-        field,
-        spw,
-        scan,
-        antenna,
-        correlation,
-        timerange,   
-        intent,  
-        observation,
-        feed,        
-        msselect, 
+        infile, datacolumn, outfile,
+        field, spw, scan, antenna,
+        correlation, timerange, intent,  
+        observation, feed, msselect, 
         outputspw,
         dtem_dh,
         h0,
@@ -125,7 +116,7 @@ def sdatmcor(
     pressure    = form_value_unit(pressure, ['mbar', 'hPa'])
     humidity    = form_value_unit(humidity, ['%'])
     PWV         = form_value_unit(PWV, ['mm'])
-    dp          = form_value_unit(dp,  ['mbar', 'hPa']) # Note: No Unit is requested. asssuming simply a float num ? #
+    dp          = form_value_unit(dp,  ['mbar', 'hPa']) 
     dpm         = dpm   
 
 #
@@ -469,7 +460,7 @@ def calc_sdatmcor(
         spws = [int(s) for s in spws_list]  # convert to list[int]
     
     print('- start processing %s ...' % ebuid)
-    print(' - spws ', spws, ' are used.')
+    print(' - spws ', spws)
 
     # set Output SPW    
     if (a_outputspw == ''):
@@ -477,7 +468,7 @@ def calc_sdatmcor(
     else:
         outspws_list = a_outputspw.split(',')     # convert to List #
         outspws = [int(s) for s in outspws_list]  # convert to list[int]
-    print(outspws)    # This is the expected outputspw 
+    print(' - outputspws ',outspws)    # This is the expected outputspw 
  
     ################################################################
     ### Looping over spws
@@ -485,18 +476,17 @@ def calc_sdatmcor(
 
     tb.open(corms, nomodify=False)
     for spwid in spws:
-
-        print('Processing spw %d ...' % spwid)
-
+        print('Processing spw %d in %s...' % (spwid,spws))
         istdm = False
         nchan = len(chanfreqs[spwid])
 #       fcenter = (chanfreqs[spwid][nchan/2-1]+chanfreqs[spwid][nchan/2])/2.             ## PY2
         fcenter = (chanfreqs[spwid][int(nchan/2)-1]+chanfreqs[spwid][int(nchan/2)])/2.   ## PY3
         chansep = (chanfreqs[spwid][-1]-chanfreqs[spwid][0])/(nchan-1)
 
+        print('- checking nchanperbb[bbprs[spwid]]')
         if nchanperbb[bbprs[spwid]] in [128, 256]:
 
-            print('Spw %d seems to be TDM-like. More accurate Hanning smoothing is applied.  istdm=True' % spwid)
+            print('Spw %d seems to be TDM-like. More accurate Hanning smoothing is applied. istdm=True' % spwid)
 
             # ATM model is calculated for finer spectral resolution (5x original),
             # convolved with Hanning spectral response with FWHM=10,
@@ -548,7 +538,7 @@ def calc_sdatmcor(
         t_h0          = set_floatquantity_param(a_h0, t_h0, 'km')
         t_dtem_dh     = set_floatquantity_param(a_dtem_dh, t_dtem_dh, 'K/km')
  
-        t_humidity     = set_floatquantity_param(a_humidity, t_humidity, '%')
+        t_humidity     = set_float_param(a_humidity, t_humidity)
         t_pwv          = set_floatquantity_param(a_PWV, t_pwv, 'mm')
 
         t_dp   = set_floatquantity_param(a_dp, t_dp, 'mbar')
@@ -566,7 +556,6 @@ def calc_sdatmcor(
         print(" > maxAltitude =%s" % t_maxAltitude)
         print(" > h0          =%s" % t_h0)
         print(" > dTem_dh     =%s" % t_dtem_dh)
-        print(" > temperature =%s" % t_temperature)
         print(" > dp        =%s" % t_dp)
         print(" > dpm       =%s" % t_dpm)
 
@@ -668,11 +657,4 @@ def calc_sdatmcor(
     # finish #
     print("- terminating.")
     return True
-
-
-"""
-Revision History
-
-
-"""
 # END
