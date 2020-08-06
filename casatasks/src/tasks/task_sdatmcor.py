@@ -98,12 +98,11 @@ def sdatmcor(
     infile_without_ext = os.path.splitext(os.path.basename(infile))[0]
     infile_ext         = os.path.splitext(os.path.basename(infile))[1]
     infile = [infile_without_ext, infile_ext]
-    print("mod infile =", infile)
+
     # outfile     
     outfile_without_ext = os.path.splitext(os.path.basename(outfile))[0]
     outfile_ext         = os.path.splitext(os.path.basename(outfile))[1]
     outfile = [outfile_without_ext, outfile_ext]
-    print("mod outfile=", outfile)
 
 #
 # Unit Conversion
@@ -145,6 +144,8 @@ def form_value_unit(data, base_unit):
 
     ext_unit = qa.getunit(data)
     if ext_unit in base_unit:
+        msg = "INFO::Full-spec data '%s'" % data
+        print(msg)
         return qa.getvalue(data)[0]
     elif ext_unit == '':
         msg = "INFO::No unit specified. Using '%s'" % base_unit
@@ -283,8 +284,9 @@ def calc_sdatmcor(
     atmdetail = False
 
     # other constant 
-    antenna = 1
-    altitude = 5703
+    antenna = 1      # default antenna_id 
+    altitude = 5703  # default altitude
+    nband =1         # number of band in initSpectralWindow()
 
     # normalized spectral response for Hanning window, FWHM=10
     hanning = [-0.00098041, -0.00202866, -0.00265951, -0.00222265,
@@ -301,7 +303,6 @@ def calc_sdatmcor(
     # field #
     # spw #
     # scan #
-
     # antenna #
     antenna = set_int_param(p_antenna, antenna)
 
@@ -312,18 +313,6 @@ def calc_sdatmcor(
     # feed #
     # msselect #
 
-    #---------------------------
-    #  ATM related parameters 
-    #---------------------------
-    # outputspw #
-    #   => see inside #
-
-    # atmtype #
-    atmtype = set_int_param(a_atmtype, atmtype)
-
-    # atmdetail #
-    atmdetail = set_any_param(a_atmtype, atmdetail)
-
     #
     # TENTATIVE
     #  - skip task execution while UnitTest is incomplete.
@@ -333,8 +322,12 @@ def calc_sdatmcor(
 
     #----------------------------
     #  File name section
+    #     - 'atmtype' is needed in advance 
     #----------------------------
-    
+
+    # atmtype #
+    atmtype_for_file     = set_int_param(a_atmtype,atmtype) 
+
     # infile #
     ebuid = p_infile[0]  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
     ebext = p_infile[1] ### CAS-13088 TENTATIVE , given Extension  ###
@@ -343,8 +336,8 @@ def calc_sdatmcor(
 
     # default file format (original style) #
     rawms = '%s%s' % (ebuid, ebext) 
-    calms = '%s%s' % (ebuid, ebext)            ### name of MS in which (standard-)calibrated spectra are stored
-    corms = '%s.ms.atm%d' % (ebuid, atmtype)  ### name of MS in which corrected spectra are to be written
+    calms = '%s%s' % (ebuid, ebext)                    ### name of MS in which (standard-)calibrated spectra are stored
+    corms = '%s.ms.atm%d' % (ebuid, atmtype_for_file)  ### name of MS in which corrected spectra are to be written
 
     # datacolumn (XML fills default) ,to UPPER CASE #
     datacolumn = p_datacolumn.upper()
@@ -355,7 +348,7 @@ def calc_sdatmcor(
     if outfile == '':
         corms = '%s%s.atm%d' %(ebuid, ebext, atmtype)   # use same mane as infile
     elif outext == '':
-        corms = '%s.ms.atm%d' %(outfile, atmtype)   # use same mane as infile +'.ms'
+        corms = '%s%s.atm%d' %(outfile, ebext, atmtype)   # use same mane as infile +'<infileext>'
     else:
         corms = '%s%s.atm%d' %(outfile, outext, atmtype) # use specified outfile name.ext + atm.n 
     # check #
@@ -413,13 +406,13 @@ def calc_sdatmcor(
         bbprs[spwid] = bbp
         nchanperbb[bbp] += len(chanfreqs[spwid])
 
-    print("- opening POINTING.")
-
-    tb.open(os.path.join(rawms, 'POINTING'))
 
     #+
     # Data Query (on Pointing Table) 
     #-
+    print("- opening POINTING.")
+
+    tb.open(os.path.join(rawms, 'POINTING'))
     querytext = 'ANTENNA_ID==%s' % antenna
     subtb = tb.query(querytext)  # ARG modified #
 
@@ -508,56 +501,50 @@ def calc_sdatmcor(
 
         #--------------------------------------------
         # Default Value and Argument parameter set
-        #--------------------------------------------
-
-        # set tunable params with Unit #
-        t_humidity = hground
-        t_pwv      = pwv
-        t_atmtype  = atmtype
-
-        # Default [ const var. to Quantity ]
-        t_temperature = qa.quantity(tground, 'K')
-        t_altitude    = qa.quantity(altitude, 'm')       ### this number seems Task constant at the moment. ##
-        t_pressure    = qa.quantity(pground, 'Pa')
-        t_maxAltitude = qa.quantity(maxalt, 'km')
-        t_h0          = qa.quantity(scaleht, 'km')
+        # initial parameter value 
+        #-------------------------------------------
         t_dtem_dh     = qa.quantity(lapserate, 'K/km')
-
+        t_h0          = qa.quantity(scaleht, 'km')
+        t_atmtype     = atmtype
+        t_atmdetail   = atmdetail
+        t_altitude    = qa.quantity(altitude, 'm')       ### this number seems Task constant at the moment. ##
+        t_temperature = qa.quantity(tground, 'K')
+        t_pressure    = qa.quantity(pground, 'Pa')
+        t_humidity    = hground # float
+        t_pwv         = pwv     # Qunamtity
         t_pwv         = qa.quantity(pwv, 'm')
+        t_dp          = qa.quantity(dp, 'mbar')  
+        t_dpm         = dpm     # float      
+        t_maxAltitude = qa.quantity(maxalt, 'km')
 
-        t_dp = qa.quantity(dp, 'mbar')  # type=quantity
-        t_dpm = dpm                        # type=scolar
-
-        #----------------------------------------------------
-        # Change value, if spoecified (t_xxx must be set.)
-        #----------------------------------------------------
-
-        t_temperature = set_floatquantity_param(a_temperature, t_temperature, 'K')
-        t_altitude    = set_floatquantity_param(a_altitude, t_altitude, 'm')
-        t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'Pa')
-        t_h0          = set_floatquantity_param(a_h0, t_h0, 'km')
+        #---------------------------------------
+        # Change value, if the ARG spoecified 
+        #---------------------------------------
         t_dtem_dh     = set_floatquantity_param(a_dtem_dh, t_dtem_dh, 'K/km')
- 
-        t_humidity     = set_float_param(a_humidity, t_humidity)
-        t_pwv          = set_floatquantity_param(a_PWV, t_pwv, 'mm')
-
-        t_dp   = set_floatquantity_param(a_dp, t_dp, 'mbar')
-        t_dpm  = set_float_param(a_dpm, t_dpm)
+        t_h0          = set_floatquantity_param(a_h0, t_h0, 'km')
+        t_atmtype     = set_int_param(a_atmtype, t_atmtype)
+        t_atmdetail   = set_any_param(a_atmtype, t_atmdetail)
+        t_altitude    = set_floatquantity_param(a_altitude, t_altitude, 'm')
+        t_temperature = set_floatquantity_param(a_temperature, t_temperature, 'K')
+        t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'Pa')
+        t_humidity    = set_float_param(a_humidity, t_humidity)
+        t_pwv         = set_floatquantity_param(a_PWV, t_pwv, 'mm')
+        t_dp          = set_floatquantity_param(a_dp, t_dp, 'mbar')
+        t_dpm         = set_float_param(a_dpm, t_dpm)
 
         # print to confirm #
+
         print(" initATMProfile  Parameters (thease are the default at the moment.) ")
+        print(" > dTem_dh     =%s" % t_dtem_dh)
+        print(" > h0          =%s" % t_h0)
+        print(" > altitude    =%s" % t_altitude)
+        print(" > temperature =%s" % t_temperature)
+        print(" > pressure    =%s" % t_pressure)
         print(" > humidity    =%s" % t_humidity)
         print(" > pwv         =%s" % t_pwv)
-        print(" > atmType     =%s" % t_atmtype)
-
-        print(" > temperature =%s" % t_temperature)
-        print(" > altitude    =%s" % t_altitude)
-        print(" > pressure    =%s" % t_pressure)
-        print(" > maxAltitude =%s" % t_maxAltitude)
-        print(" > h0          =%s" % t_h0)
-        print(" > dTem_dh     =%s" % t_dtem_dh)
-        print(" > dp        =%s" % t_dp)
-        print(" > dpm       =%s" % t_dpm)
+        print(" > dp          =%s" % t_dp)
+        print(" > dpm         =%s" % t_dpm)
+        print(" > *maxAltitude=%s" % t_maxAltitude)
 
         # initATMProfile #
         at.initAtmProfile(
@@ -565,14 +552,15 @@ def calc_sdatmcor(
             temperature = t_temperature, 
             altitude = t_altitude, 
             pressure = t_pressure, 
-            atmType = atmtype, 
+            atmType = t_atmtype, 
             maxAltitude = t_maxAltitude, 
             h0 = t_h0, 
             dTem_dh = t_dtem_dh,
             dP = t_dp, dPm=t_dpm)   # Added #
 
-        # Spectral Window #       
-        at.initSpectralWindow(1, qa.quantity(fcenter, 'Hz'), 
+        # Spectral Window #     
+        at.initSpectralWindow(nband, 
+            qa.quantity(fcenter, 'Hz'), 
             qa.quantity(nchan*chansep, 'Hz'), 
             qa.quantity(chansep, 'Hz'))
 
