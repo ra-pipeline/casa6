@@ -258,10 +258,11 @@ def calc_sdatmcor(
     print("*****************************")
 
     # debug flags  #
-    # debugOption =['skipCorrection', 'skipTaskExec','doShowTime' ]
+    # debugOption =['skipCorrection', 'skipTaskExec','doShowTime', .... other  ]
     skipTaskExec   = False  # skip execution in do_sdatmcor() until official test code is ready
     skipCorrection = False  # skip Correction procedure in the script, to save time.
     shortenCorrection = False # process limited record.
+    showAtmProfile = False # print( initAtmProfile() )
     doShowTime     = False
 
     if('skipTaskExec' in debug):
@@ -272,6 +273,9 @@ def calc_sdatmcor(
 
     if('shortenCorrection' in debug):
         shortenCorrection = True
+
+    if('showAtmProfile' in debug):
+        showAtmProfile = True
 
     if('doShowTime' in debug):
         doShowTime = True
@@ -525,10 +529,9 @@ def calc_sdatmcor(
         t_atmdetail   = atmdetail
         t_altitude    = qa.quantity(altitude, 'm')       ### this number seems Task constant at the moment. ##
         t_temperature = qa.quantity(tground, 'K')
-        t_pressure    = qa.quantity(pground, 'Pa')
+        t_pressure    = qa.quantity(pground/100.0, 'mbar')     # pground (original) in  [Pa]  convert to [mbar] 
         t_humidity    = hground # float
-        t_pwv         = pwv     # Qunamtity
-        t_pwv         = qa.quantity(pwv, 'm')
+        t_pwv         = qa.quantity(pwv * 1000.0, 'mm')         # pwv (original) im [m] converto to [mm] 
         t_dp          = qa.quantity(dp, 'mbar')  
         t_dpm         = dpm     # float      
         t_maxAltitude = qa.quantity(maxalt, 'km')
@@ -576,7 +579,8 @@ def calc_sdatmcor(
             dP = t_dp, dPm=t_dpm)   # Added #
 
         # ATM Profile #
-        print(myAtm)
+        if showAtmProfile:
+            print(myAtm)
 
         # Spectral Window #     
         at.initSpectralWindow(nband, 
@@ -602,11 +606,11 @@ def calc_sdatmcor(
         # Select outputspw
         ####################
         if not ddis[spwid] in outputspws:
-            print("-------   This spw %d is not the Output. Skipped."% ddis[spwid])
+            print("-------   This spw %d is not the Output. Skipped.\n\n\n"% ddis[spwid])
             continue
         # Debug
         if(skipCorrection):
-            print("-------   Correction (loop) will be skipped.")
+            print("-------   Correction (loop) will be skipped.\n\n\n")
             continue
 
 
@@ -622,7 +626,7 @@ def calc_sdatmcor(
         ###########################
         # Correction Main Loop
         ###########################
-        print("- for loop (N=%d), " % len(tmdata))
+        print("ATM Correction for loop (N=%d), " % len(tmdata))
 
         cdata = data.copy()
         for i, t in enumerate(tmdata):
@@ -630,7 +634,7 @@ def calc_sdatmcor(
             # debug option, limit the correction loop. 
             if shortenCorrection:
                 if i > 100:
-                    print("---- Loop was interrupted. ")
+                    print("---- Loop was interrupted. \n\n\n")
                     break
 
             # debug option for task. #
