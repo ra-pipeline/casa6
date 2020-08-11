@@ -261,6 +261,7 @@ def calc_sdatmcor(
     # debugOption =['skipCorrection', 'skipTaskExec','doShowTime' ]
     skipTaskExec   = False  # skip execution in do_sdatmcor() until official test code is ready
     skipCorrection = False  # skip Correction procedure in the script, to save time.
+    shortenCorrection = False # process limited record.
     doShowTime     = False
 
     if('skipTaskExec' in debug):
@@ -268,6 +269,9 @@ def calc_sdatmcor(
 
     if('skipCorrection' in debug):
         skipCorrection = True
+
+    if('shortenCorrection' in debug):
+        shortenCorrection = True
 
     if('doShowTime' in debug):
         doShowTime = True
@@ -368,7 +372,7 @@ def calc_sdatmcor(
     os.system('cp -r %s %s' %(calms, corms))
 
     ################################################################
-    ### Get metadata
+    # Get metadata
     ################################################################
     chanfreqs = {}
 
@@ -428,7 +432,7 @@ def calc_sdatmcor(
     print("- closeed POINTING.")
 
     ################################################################
-    ### Get atmospheric parameters for ATM
+    # Get atmospheric parameters for ATM
     ################################################################
     print("- opening 'ASDM_CALWVR'.")
     tb.open(os.path.join(rawms, 'ASDM_CALWVR'))
@@ -458,7 +462,7 @@ def calc_sdatmcor(
     # prepare SPW
     #-------------------
 
-    print("- determine spws, outspw")
+    print("- determine spws, outputspw")
 
     # set processing SPW, (not output_SPW)  # 
     if (p_spw != ''):
@@ -467,16 +471,16 @@ def calc_sdatmcor(
     
     # set Output SPW    
     if (a_outputspw == ''):
-        outspws = spws                    # use calculated 'spws' above
+        outputspws = spws                    # use calculated 'spws' above
     else:
-        outspws_list = a_outputspw.split(',')     # convert to List #
-        outspws = [int(s) for s in outspws_list]  # convert to list[int]
+        outputspws_list = a_outputspw.split(',')     # convert to List #
+        outputspws = [int(s) for s in outputspws_list]  # convert to list[int]
 
     print('--- spws ', spws)
-    print('--- outputspws ',outspws)    # This is the expected outputspw 
+    print('--- outputspws ',outputspws)    # This is the expected outputspw 
  
     ################################################################
-    ### Looping over spws
+    # Looping over spws
     ################################################################
     print("- opening MS[%s] to write."% corms)
     tb.open(corms, nomodify=False)
@@ -505,8 +509,8 @@ def calc_sdatmcor(
             fcenter = (chanfreqs_high[int(nchan/2)-1]+chanfreqs_high[int(nchan/2)])/2.    ## PY3
 
         ################################################################
-        ### Set parameters for ATM and obtain zenith opacity
-        ### caveat: median values are used for calibrating the entire execution
+        # Set parameters for ATM and obtain zenith opacity
+        # caveat: median values are used for calibrating the entire execution
         ################################################################
 
         print("- Set parameters for ATM and obtain zenith opacity")
@@ -584,7 +588,7 @@ def calc_sdatmcor(
         at.setUserWH2O(t_pwv)
 
         ################################################################
-        ### Calculate and apply correction values
+        # Calculate and apply correction values
         ################################################################
 
         print("- Calculate and apply correction values")
@@ -593,6 +597,18 @@ def calc_sdatmcor(
         tmdata = subtb.getcol('TIME')
         data = subtb.getcol(datacolumn)
         npol = data.shape[0]
+
+        ####################
+        # Select outputspw
+        ####################
+        if not ddis[spwid] in outputspws:
+            print("-------   This spw %d is not the Output. Skipped."% ddis[spwid])
+            continue
+        # Debug
+        if(skipCorrection):
+            print("-------   Correction (loop) will be skipped.")
+            continue
+
 
         if nchanperbb[bbprs[spwid]]*npol in [256, 8192]:
             print('Spw %d in BB_%d (total Nchan within BB is %d, sp avg likely not applied).  dosmooth=True' %
@@ -603,17 +619,19 @@ def calc_sdatmcor(
                 (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol))
             dosmooth = False
 
-        #--------
-        # Debug
-        #-------
-        if(skipCorrection is True):
-            print('-------   Correction (loop) will be skipped.')
-            continue
-
+        ###########################
+        # Correction Main Loop
+        ###########################
         print("- for loop (N=%d), " % len(tmdata))
 
         cdata = data.copy()
         for i, t in enumerate(tmdata):
+
+            # debug option, limit the correction loop. 
+            if shortenCorrection:
+                if i > 100:
+                    print("---- Loop was interrupted. ")
+                    break
 
             # debug option for task. #
             if(doShowTime is True):
