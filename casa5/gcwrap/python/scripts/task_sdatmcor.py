@@ -1,33 +1,24 @@
-import re
-import numpy
+# common import
 
 # from Script
 import os
 import pylab as pl
 
+# for CASA
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
     from casatasks import casalog
-    from casatools import quanta, ms, table, msmetadata
-    from .mstools import write_history
-    from .parallel.parallel_data_helper import ParallelDataHelper
-    from .update_spw import update_spwchan
-    from . import sdutil
-
+    from casatools import quanta, table, msmetadata
     # CAS-13088
     from casatools import atmosphere
 
     msmd = msmetadata()
-    tb = table() 
+    tb = table()
     qa = quanta()
     at = atmosphere()
 
 else:
-    import sdutil
-    from taskinit import mttool, mstool, tbtool, casalog, qa
-    from mstools import write_history
-    from parallel.parallel_data_helper import ParallelDataHelper
-    from update_spw import update_spwchan
+    from taskinit import tbtool, casalog, qa
 
     # CAS-13088
     from taskinit import msmdtool as msmetadata
@@ -37,11 +28,12 @@ else:
     tb = tbtool()
     at = casac.atmosphere()
 
+
 def sdatmcor(
         infile, datacolumn, outfile,
         field, spw, scan, antenna,
-        correlation, timerange, intent,  
-        observation, feed, msselect, 
+        correlation, timerange, intent,
+        observation, feed, msselect,
         outputspw,
         dtem_dh,
         h0,
@@ -94,12 +86,12 @@ def sdatmcor(
 #
 # File Handling
 #
-    # infile     
+    # infile
     infile_without_ext = os.path.splitext(os.path.basename(infile))[0]
     infile_ext         = os.path.splitext(os.path.basename(infile))[1]
     infile = [infile_without_ext, infile_ext]
 
-    # outfile     
+    # outfile
     outfile_without_ext = os.path.splitext(os.path.basename(outfile))[0]
     outfile_ext         = os.path.splitext(os.path.basename(outfile))[1]
     outfile = [outfile_without_ext, outfile_ext]
@@ -115,8 +107,8 @@ def sdatmcor(
     pressure    = form_value_unit(pressure, ['mbar', 'hPa'])
     humidity    = form_value_unit(humidity, ['%'])
     PWV         = form_value_unit(PWV, ['mm'])
-    dp          = form_value_unit(dp,  ['mbar', 'hPa']) 
-    dpm         = dpm   
+    dp          = form_value_unit(dp,  ['mbar', 'hPa'])
+    dpm         = dpm
 
 #
 # Ceall calc Function
@@ -129,18 +121,20 @@ def sdatmcor(
         atmdetail,
         altitude, temperature, pressure, humidity, PWV, dp, dpm,
         layerboundaries,
-        layertemperature, 
+        layertemperature,
         debug)
 
 #
-# Subroutines 
+# Subroutines
 #
+
+
 def form_value_unit(data, base_unit):
 
-    if data == '': 
-        msg = "INFO::No parameter. use Default."
-        print(msg)
-        return '' ## in future, at where DEFAULT should be given ? ## 
+    if data == '':
+#       msg = "INFO::No parameter. use Default."
+#       print(msg)
+        return ''  ## in future, at where DEFAULT should be given ? ##
 
     ext_unit = qa.getunit(data)
     if ext_unit in base_unit:
@@ -148,15 +142,17 @@ def form_value_unit(data, base_unit):
         print(msg)
         return qa.getvalue(data)[0]
     elif ext_unit == '':
-        msg = "INFO::No unit specified. Using '%s'" % base_unit
-        print(msg)
-        casalog.post(msg)
+#       msg = "INFO::No unit specified. Using '%s'" % base_unit
+#       print(msg)
+#       casalog.post(msg)
         return data
-    else:  
+    else:
         msg = "FATAL:: Unexpected Unit ('%s'). Aborted." % ext_unit
         print(msg)
         casalog.post(msg)
+
         raise Exception
+
 
 def set_float_param(in_arg, def_para):
     if in_arg != '':
@@ -164,11 +160,13 @@ def set_float_param(in_arg, def_para):
     else:
         return  def_para
 
+
 def set_int_param(in_arg, def_para):
     if in_arg != '':
         return int(in_arg)
     else:
         return  def_para
+
 
 def set_any_param(in_arg, def_para):
     if in_arg != '':
@@ -176,11 +174,13 @@ def set_any_param(in_arg, def_para):
     else:
         return def_para
 
+
 def set_floatquantity_param(in_arg, def_para, unit):
     if in_arg != '':
         return  qa.quantity(float(in_arg), unit)
     else:
         return  def_para
+
 
 def set_antenna_param(in_arg, def_para):
     if  in_arg != '':
@@ -188,28 +188,29 @@ def set_antenna_param(in_arg, def_para):
     else:
         return  def_para
 
+
 #
 # Sum Method (Replaced to C++ in future)
 #
 def calc_sdatmcor(
         p_infile,
         p_datacolumn,
-        p_outfile,     
+        p_outfile,
         p_field,
         p_spw,
         p_scan,
         p_antenna,
-        p_correlation,  
-        p_timerange,   
-        p_intent,      
-        p_observation, 
-        p_feed,        
-        p_msselect,    
+        p_correlation,
+        p_timerange,
+        p_intent,
+        p_observation,
+        p_feed,
+        p_msselect,
         a_outputspw,
         a_dtem_dh,
         a_h0,
         a_atmtype,
-        a_atmdetail,
+        atmdetail,
         a_altitude,
         a_temperature,
         a_pressure,
@@ -241,7 +242,7 @@ def calc_sdatmcor(
     print('dtem_dh     =', a_dtem_dh)
     print('h0          =', a_h0)
     print('atmtype     =', a_atmtype)
-    print('atmdetail   =', a_atmdetail)
+    print('atmdetail   =', atmdetail)
 
     print('altitude    =', a_altitude)
     print('temperature =', a_temperature)
@@ -259,10 +260,10 @@ def calc_sdatmcor(
 
     # debug flags  #
     # debugOption =['skipCorrection', 'skipTaskExec','doShowTime', .... other  ]
-    skipTaskExec   = False  # skip execution in do_sdatmcor() until official test code is ready
-    skipCorrection = False  # skip Correction procedure in the script, to save time.
-    shortenCorrection = False # process limited record.
-    showAtmProfile = False # print( initAtmProfile() )
+    skipTaskExec   = False     # skip execution in do_sdatmcor() until official test code is ready
+    skipCorrection = False     # skip Correction procedure in the script, to save time.
+    shortenCorrection = False  # process limited record.
+    showAtmProfile = False     # print( initAtmProfile() )
     doShowTime     = False
 
     if('skipTaskExec' in debug):
@@ -283,21 +284,18 @@ def calc_sdatmcor(
     #--------------------------------------
     #   Inside Constant for ATM (from Org)
     #-------------------------------------
-    atmtype = 2       ### atmType parameter for at (1: tropical, 2: mid lat summer, 3: mid lat winter, etc)
-    maxalt = 120      ### maxAltitude parameter for at (km)
-    lapserate = -5.6  ### dTem_dh parameter for at (lapse rate; K/km)
-    scaleht = 2.0     ### h0 parameter for at (water scale height; km)
+    atmtype = 2         ### atmType parameter for at (1: tropical, 2: mid lat summer, 3: mid lat winter, etc)
+    maxalt = 120        ### maxAltitude parameter for at (km)
+    lapserate = -5.6    ### dTem_dh parameter for at (lapse rate; K/km)
+    scaleht = 2.0       ### h0 parameter for at (water scale height; km)
 
-    dosmooth = False  ### convolve dTa* spectra with [0.25, 0.5, 0.25] to mimic Hanning spectral response;
-                      ### set to True if spectral averaging was not employed for the spw
+    dosmooth = False    ### convolve dTa* spectra with [0.25, 0.5, 0.25] to mimic Hanning spectral response;
+                        ### set to True if spectral averaging was not employed for the spw
     dp = 10.0   ### initATMProfile DEFAULT ###
     dpm = 1.2   ### initATMProfile DEFAULT ###
 
-    # subparameter
-    atmdetail = False
-
-    # other constant 
-    antenna = 1      # default antenna_id 
+    # other constant
+    antenna = 1      # default antenna_id
     altitude = 5703  # default altitude
     nband =1         # number of band in initSpectralWindow()
 
@@ -308,9 +306,10 @@ def calc_sdatmcor(
         0.10035898,  0.09779662,  0.09042184,  0.07911911,  0.06519771,
         0.05017949,  0.03556241,  0.02260546,  0.01217214,  0.00465696,
         0.00000000, -0.00222265, -0.00265951, -0.00202866, -0.00098041]
+
     #---------------------------
     #  Data Selection
-    #    (Action  TBD) 
+    #    (Action  TBD)
     #---------------------------
     # field #
     # spw #
@@ -333,20 +332,20 @@ def calc_sdatmcor(
 
     #----------------------------
     #  File name section
-    #     - 'atmtype' is needed in advance 
+    #     - 'atmtype' is needed in advance
     #----------------------------
 
     # atmtype #
-    atmtype_for_file     = set_int_param(a_atmtype,atmtype) 
+    atmtype_for_file     = set_int_param(a_atmtype,atmtype)
 
     # infile #
-    ebuid = p_infile[0]  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension### 
-    ebext = p_infile[1] ### CAS-13088 TENTATIVE , given Extension  ###
+    ebuid = p_infile[0]  ### CAS-13088 TENTATIVE The Arg must have a filename WITHOUT extension###
+    ebext = p_infile[1]  ### CAS-13088 TENTATIVE , given Extension  ###
     if(ebext == ''):
         ebext = '.ms'
 
     # default file format (original style) #
-    rawms = '%s%s' % (ebuid, ebext) 
+    rawms = '%s%s' % (ebuid, ebext)
     calms = '%s%s' % (ebuid, ebext)                    ### name of MS in which (standard-)calibrated spectra are stored
     corms = '%s.ms.atm%d' % (ebuid, atmtype_for_file)  ### name of MS in which corrected spectra are to be written
 
@@ -354,16 +353,16 @@ def calc_sdatmcor(
     datacolumn = p_datacolumn.upper()
 
     # outfile #
-    outfile = p_outfile[0] 
+    outfile = p_outfile[0]
     outext  = p_outfile[1]
 
     # (file name assist)
     if outfile == '':
-        corms = '%s%s.atm%d' %(ebuid, ebext, atmtype_for_file)   # use same mane as infile
+        corms = '%s%s.atm%d' %(ebuid, ebext, atmtype_for_file)     # use same mane as infile #
     elif outext == '':
-        corms = '%s%s.atm%d' %(outfile, ebext, atmtype_for_file)   # use same mane as infile +'<infileext>'
+        corms = '%s%s.atm%d' %(outfile, ebext, atmtype_for_file)   # use same mane as infile +'<infileext>' #
     else:
-        corms = '%s%s.atm%d' %(outfile, outext, atmtype_for_file) # use specified outfile name.ext + atm.n 
+        corms = '%s%s.atm%d' %(outfile, outext, atmtype_for_file)  # use specified outfile name.ext + atm.n #
     # check #
     print("- default MS file (rawms) = ", rawms)
     print("- default MS file (calms) = ", calms)
@@ -421,14 +420,21 @@ def calc_sdatmcor(
 
 
     #+
-    # Data Query (on Pointing Table) 
+    # Data Query (on Pointing Table)
     #-
     print("- opening POINTING.")
 
     tb.open(os.path.join(rawms, 'POINTING'))
-    querytext = 'ANTENNA_ID==%s' % antenna
-    subtb = tb.query(querytext)  # ARG modified #
 
+    # Expand Query,when 'msselect' is specified
+    if p_msselect =='':
+        querytext = 'ANTENNA_ID==%s' % antenna
+    else:
+        querytext = p_msselect
+    # Query
+    subtb = tb.query(querytext)
+
+    # Access Table
     tmpointing = subtb.getcol('TIME')
     elev = subtb.getcol('DIRECTION').squeeze()[1]
     subtb.close()
@@ -440,7 +446,8 @@ def calc_sdatmcor(
     ################################################################
     print("- opening 'ASDM_CALWVR'.")
     tb.open(os.path.join(rawms, 'ASDM_CALWVR'))
-    pwv = tb.query('%.3f<=startValidTime && startValidTime<=%.3f' % (tmonsource.min(), tmonsource.max())).getcol('water')
+    pwv = tb.query('%.3f<=startValidTime && startValidTime<=%.3f' %
+                   (tmonsource.min(), tmonsource.max())).getcol('water')
     tb.close()
     print("- closed 'ASDM_CALWVR'.")
 
@@ -450,7 +457,9 @@ def calc_sdatmcor(
     # ASDM_CALATMOSPHERE
     print("- opening 'ASDM_CALATMOSPHERE'.")
     tb.open(os.path.join(rawms, 'ASDM_CALATMOSPHERE'))
-    subtb = tb.query('%.3f<=startValidTime && startValidTime<=%.3f' % (tmonsource.min(), tmonsource.max()))
+    subtb = tb.query('%.3f<=startValidTime && startValidTime<=%.3f' %
+                     (tmonsource.min(),
+                      tmonsource.max()))
 
     tground = pl.median(subtb.getcol('groundTemperature'))
     pground = pl.median(subtb.getcol('groundPressure'))
@@ -468,12 +477,12 @@ def calc_sdatmcor(
 
     print("- determine spws, outputspw")
 
-    # set processing SPW, (not output_SPW)  # 
+    # set processing SPW, (not output_SPW)  #
     if (p_spw != ''):
         spws_list = p_spw.split(',')      # convert to List #
         spws = [int(s) for s in spws_list]  # convert to list[int]
     
-    # set Output SPW    
+    # set Output SPW
     if (a_outputspw == ''):
         outputspws = spws                    # use calculated 'spws' above
     else:
@@ -481,7 +490,7 @@ def calc_sdatmcor(
         outputspws = [int(s) for s in outputspws_list]  # convert to list[int]
 
     print('--- spws ', spws)
-    print('--- outputspws ',outputspws)    # This is the expected outputspw 
+    print('--- outputspws ',outputspws)    # This is the expected outputspw
  
     ################################################################
     # Looping over spws
@@ -521,35 +530,41 @@ def calc_sdatmcor(
 
         #--------------------------------------------
         # Default Value and Argument parameter set
-        # initial parameter value 
+        # initial fundamental parameter value
         #-------------------------------------------
         t_dtem_dh     = qa.quantity(lapserate, 'K/km')
         t_h0          = qa.quantity(scaleht, 'km')
         t_atmtype     = atmtype
-        t_atmdetail   = atmdetail
+        t_atmdetail   = atmdetail  # Bool, directly fron the arg.
         t_altitude    = qa.quantity(altitude, 'm')       ### this number seems Task constant at the moment. ##
         t_temperature = qa.quantity(tground, 'K')
-        t_pressure    = qa.quantity(pground/100.0, 'mbar')     # pground (original) in  [Pa]  convert to [mbar] 
-        t_humidity    = hground # float
-        t_pwv         = qa.quantity(pwv * 1000.0, 'mm')         # pwv (original) im [m] converto to [mm] 
+        t_pressure    = qa.quantity(pground/100.0, 'mbar')     # pground (original) in  [Pa]  convert to [mbar]
+        t_humidity    = hground  # float
+        t_pwv         = qa.quantity(pwv * 1000.0, 'mm')         # pwv (original) im [m] converto to [mm]
         t_dp          = qa.quantity(dp, 'mbar')  
-        t_dpm         = dpm     # float      
+        t_dpm         = dpm      # float      
         t_maxAltitude = qa.quantity(maxalt, 'km')
 
         #---------------------------------------
         # Change value, if the ARG spoecified 
         #---------------------------------------
+        # ATM fundamental
         t_dtem_dh     = set_floatquantity_param(a_dtem_dh, t_dtem_dh, 'K/km')
         t_h0          = set_floatquantity_param(a_h0, t_h0, 'km')
         t_atmtype     = set_int_param(a_atmtype, t_atmtype)
-        t_atmdetail   = set_any_param(a_atmtype, t_atmdetail)
-        t_altitude    = set_floatquantity_param(a_altitude, t_altitude, 'm')
-        t_temperature = set_floatquantity_param(a_temperature, t_temperature, 'K')
-        t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'Pa')
-        t_humidity    = set_float_param(a_humidity, t_humidity)
-        t_pwv         = set_floatquantity_param(a_PWV, t_pwv, 'mm')
-        t_dp          = set_floatquantity_param(a_dp, t_dp, 'mbar')
-        t_dpm         = set_float_param(a_dpm, t_dpm)
+
+        # sub parameter, when atmdetai is True #
+        if t_atmdetail:
+            print ("-- Sub Parameter from the Arguments will be set." )
+            t_altitude    = set_floatquantity_param(a_altitude, t_altitude, 'm')
+            t_temperature = set_floatquantity_param(a_temperature, t_temperature, 'K')
+            t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'Pa')
+            t_humidity    = set_float_param(a_humidity, t_humidity)
+            t_pwv         = set_floatquantity_param(a_PWV, t_pwv, 'mm')
+            t_dp          = set_floatquantity_param(a_dp, t_dp, 'mbar')
+            t_dpm         = set_float_param(a_dpm, t_dpm)
+        else:
+             print ("-- Sub Parameters were IGNORED." )
 
         # print to confirm #
         print(" ------------------------------------------------------")
@@ -584,9 +599,9 @@ def calc_sdatmcor(
 
         # Spectral Window #     
         at.initSpectralWindow(nband, 
-            qa.quantity(fcenter, 'Hz'), 
-            qa.quantity(nchan*chansep, 'Hz'), 
-            qa.quantity(chansep, 'Hz'))
+                              qa.quantity(fcenter, 'Hz'), 
+                              qa.quantity(nchan*chansep, 'Hz'), 
+                              qa.quantity(chansep, 'Hz'))
 
         # H2O  #
         at.setUserWH2O(t_pwv)
@@ -613,14 +628,14 @@ def calc_sdatmcor(
             print("-------   Correction (loop) will be skipped.\n\n\n")
             continue
 
-
         if nchanperbb[bbprs[spwid]]*npol in [256, 8192]:
             print('Spw %d in BB_%d (total Nchan within BB is %d, sp avg likely not applied).  dosmooth=True' %
-                (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol))
+                  (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol))
             dosmooth = True
+ 
         else:
             print('Spw %d in BB_%d (total Nchan within BB is %d, sp avg likely applied).  dosmooth=False' %
-                (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol))
+                  (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol))
             dosmooth = False
 
         ###########################
@@ -633,13 +648,9 @@ def calc_sdatmcor(
 
             # debug option, limit the correction loop. 
             if shortenCorrection:
-                if i > 100:
+                if i > 1000:
                     print("---- Loop was interrupted. \n\n\n")
                     break
-
-            # debug option for task. #
-            if(doShowTime is True):
-                print(" i,t = ", i, t)
 
             dt = tmoffsource - t
             if (dt < 0).sum() == 0 or (dt > 0).sum() == 0:  ### any data before first OFF or after last OFF are disregarded
@@ -665,6 +676,10 @@ def calc_sdatmcor(
             elif dosmooth:
                 dTa = pl.convolve(dTa, [0.25, 0.5, 0.25], 'same')
 
+            # debug option for task. #
+            if(doShowTime):
+                print( "spw, i, time, Max(dTa),Min(dTa)", spwid, i, t, max(dTa),min(dTa) )
+
             # Adjust Body (dTa is vector) #
             for ipol in range(npol):
                 cdata[ipol, :, i] -= dTa
@@ -678,4 +693,5 @@ def calc_sdatmcor(
     # finish #
     print("- terminating.")
     return True
+
 # END
