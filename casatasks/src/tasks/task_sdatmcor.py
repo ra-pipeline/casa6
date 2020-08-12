@@ -594,8 +594,13 @@ def calc_sdatmcor(
             dP = t_dp, dPm=t_dpm)   # Added #
 
         # ATM Profile #
-        if showAtmProfile:
-            print(myAtm)
+        if is_CASA6: 
+            if showAtmProfile:
+                for s in myAtm:
+                    print(s)
+        else:
+            if showAtmProfile:
+                print(myAtm)
 
         # Spectral Window #     
         at.initSpectralWindow(nband, 
