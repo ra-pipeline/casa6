@@ -35,53 +35,47 @@ def sdatmcor(
         correlation, timerange, intent,
         observation, feed, msselect,
         outputspw,
-        dtem_dh,
-        h0,
-        atmtype,
+        dtem_dh, h0, atmtype,
         atmdetail,
-        altitude,
-        temperature,
-        pressure,
-        humidity,
-        PWV,
-        dp,
-        dpm,
-        layerboundaries,
-        layertemperature,
+        altitude, temperature, pressure, humidity, PWV,
+        dp, dpm,
+        layerboundaries, layertemperature,
         debug):
-    print("****************************************************")
-    print(" SDATMCOR::  based Script =  'atmcor_20200602.py'      ")
-    print("****************************************************")
 
-    print("== specified args. ===")
-    print('infile      =', infile)
-    print('datacolumn  =', datacolumn)
-    print('outfile     =', outfile)
-    print('field       =', field)
-    print('spw         =', spw)
-    print('scan        =', scan)
-    print('antenna     =', antenna)
-    print('correlation =', correlation)
-    print('timerange   =', timerange)
-    print('intent      =', intent)
-    print('observation =', observation)
-    print('feed        =', feed)
-    print('msselect    =', msselect)
-    print('outputspw   =', outputspw)
-    print('dtem_dh     =', dtem_dh)
-    print('h0          =', h0)
-    print('atmtype     =', atmtype)      # int
-    print('atmdetail   =', atmdetail)    # bool
+    if('showTaskArgs' in debug):
+        print("****************************************************")
+        print(" SDATMCOR::  based Script =  'atmcor_20200602.py'      ")
+        print("****************************************************")
 
-    print('altitude    =', altitude)
-    print('temperature =', temperature)
-    print('pressure    =', pressure)
-    print('humidity    =', humidity)
-    print('PWV         =', PWV)
-    print('dp          =', dp)
-    print('dpm         =', dpm)
-    print('layerboundaries (doubleArray)  =', layerboundaries)
-    print('layertemperature (doubleArray) =', layertemperature)
+        print("== specified args. ===")
+        print('infile      =', infile)
+        print('datacolumn  =', datacolumn)
+        print('outfile     =', outfile)
+        print('field       =', field)
+        print('spw         =', spw)
+        print('scan        =', scan)
+        print('antenna     =', antenna)
+        print('correlation =', correlation)
+        print('timerange   =', timerange)
+        print('intent      =', intent)
+        print('observation =', observation)
+        print('feed        =', feed)
+        print('msselect    =', msselect)
+        print('outputspw   =', outputspw)
+        print('dtem_dh     =', dtem_dh)
+        print('h0          =', h0)
+        print('atmtype     =', atmtype)      # int
+        print('atmdetail   =', atmdetail)    # bool
+
+        print('altitude    =', altitude)
+        print('temperature =', temperature)
+        print('pressure    =', pressure)
+        print('humidity    =', humidity)
+        print('PWV         =', PWV)
+        print('dp          =', dp)
+        print('dpm         =', dpm)
+        print('layerboundaries (doubleArray)  =', layerboundaries)
+        print('layertemperature (doubleArray) =', layertemperature)
 
 #
 # File Handling
@@ -149,14 +143,19 @@ def form_value_unit(data, base_unit):
     else:
         msg = "FATAL:: Unexpected Unit ('%s'). Aborted." % ext_unit
         print(msg)
-        casalog.post(msg)
+        casalog.post(msg, 'SEVERE')
 
         raise Exception
 
 
 def set_float_param(in_arg, def_para):
     if in_arg != '':
-        return float(in_arg)
+        val = float(in_arg)
+        if val != (-1):
+            return val
+        else:
+            return def_para
+
     else:
         return  def_para
 
@@ -598,6 +597,8 @@ def calc_sdatmcor(
             if showAtmProfile:
                 for s in myAtm:
                     print(s)
+            else:
+                None
         else:
             if showAtmProfile:
                 print(myAtm)
