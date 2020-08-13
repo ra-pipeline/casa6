@@ -3,6 +3,7 @@
 # from Script
 import os
 import pylab as pl
+import shutil
 
 # for CASA
 from casatasks.private.casa_transition import is_CASA6
@@ -19,7 +20,6 @@ if is_CASA6:
 
 else:
     from taskinit import tbtool, casalog, qa
-
     # CAS-13088
     from taskinit import msmdtool as msmetadata
     from casac import casac
@@ -122,6 +122,12 @@ def sdatmcor(
 # Subroutines
 #
 
+# by  Wataru, thanks. #
+def smart_remove(path):
+    if os.path.isdir(path):
+        shutil.rmtree(path)
+    else:
+        os.remove(path)
 
 def form_value_unit(data, base_unit):
 
@@ -221,44 +227,44 @@ def calc_sdatmcor(
         a_layertemperature,
         debug):
 
-    print("*****************************")
-    print("**   calc_sdatmcor::       **")
-    print("*****************************")
-    print('infile      =', p_infile)
-    print('datacolumn  =', p_datacolumn)
-    print('outfile     =', p_outfile)
-    print('field       =', p_field)
-    print('spw         =', p_spw)
-    print('scan        =', p_scan)
-    print('antenna     =', p_antenna)
-    print('correlation =', p_correlation)
-    print('timerange   =', p_timerange)
-    print('intent      =', p_intent)
-    print('observation =', p_observation)
-    print('feed        =', p_feed)
-    print('msselect    =', p_msselect)
-    print('outputspw   =', a_outputspw)
-    print('dtem_dh     =', a_dtem_dh)
-    print('h0          =', a_h0)
-    print('atmtype     =', a_atmtype)
-    print('atmdetail   =', atmdetail)
+    if True:  # flag option is reserved. #
+        print("*****************************")
+        print("**   calc_sdatmcor::       **")
+        print("*****************************")
+        print('infile      =', p_infile)
+        print('datacolumn  =', p_datacolumn)
+        print('outfile     =', p_outfile)
+        print('field       =', p_field)
+        print('spw         =', p_spw)
+        print('scan        =', p_scan)
+        print('antenna     =', p_antenna)
+        print('correlation =', p_correlation)
+        print('timerange   =', p_timerange)
+        print('intent      =', p_intent)
+        print('observation =', p_observation)
+        print('feed        =', p_feed)
+        print('msselect    =', p_msselect)
+        print('outputspw   =', a_outputspw)
+        print('dtem_dh     =', a_dtem_dh)
+        print('h0          =', a_h0)
+        print('atmtype     =', a_atmtype)
+        print('atmdetail   =', atmdetail)
 
-    print('altitude    =', a_altitude)
-    print('temperature =', a_temperature)
-    print('pressure    =', a_pressure)
-    print('humidity    =', a_humidity)
-    print('PWV         =', a_PWV)
-    print('dp          =', a_dp)
-    print('dpm         =', a_dpm)
-    # reserved #
-    print('layerboundaries   =', a_layerboundaries)
-    print('layertemperature  =', a_layertemperature)
+        print('altitude    =', a_altitude)
+        print('temperature =', a_temperature)
+        print('pressure    =', a_pressure)
+        print('humidity    =', a_humidity)
+        print('PWV         =', a_PWV)
+        print('dp          =', a_dp)
+        print('dpm         =', a_dpm)
+        # reserved #
+        print('layerboundaries   =', a_layerboundaries)
+        print('layertemperature  =', a_layertemperature)
 
-    print('debug       =', debug)
-    print("*****************************")
+        print('debug       =', debug)
+        print("*****************************")
 
     # debug flags  #
-    # debugOption =['skipCorrection', 'skipTaskExec','showCorrection', .... other  ]
     skipTaskExec   = False     # skip execution in do_sdatmcor() until official test code is ready
     skipCorrection = False     # skip Correction procedure in the script, to save time.
     shortenCorrection = False  # process limited record.
@@ -281,7 +287,7 @@ def calc_sdatmcor(
         showCorrection = True
 
     #--------------------------------------
-    #   Inside Constant for ATM (from Org)
+    #   Inside Constant for ATM (from org. script)
     #-------------------------------------
     atmtype = 2         ### atmType parameter for at (1: tropical, 2: mid lat summer, 3: mid lat winter, etc)
     maxalt = 120        ### maxAltitude parameter for at (km)
@@ -322,17 +328,15 @@ def calc_sdatmcor(
     # feed #
     # msselect #
 
-    #
-    # TENTATIVE
-    #  - skip task execution while UnitTest is incomplete.
+    # TENTATIVE::  skip task execution while UnitTest is incomplete.
     if(skipTaskExec is True):
         print('-------  Task Execution is skipped.')
         return True
 
-    #----------------------------
+    #
     #  File name section
     #     - 'atmtype' is needed in advance
-    #----------------------------
+    #
 
     # atmtype #
     atmtype_for_file     = set_int_param(a_atmtype,atmtype)
@@ -394,6 +398,7 @@ def calc_sdatmcor(
     for spwid in spws:
         chanfreqs[spwid] = msmd.chanfreqs(spw=spwid)
     msmd.close()
+    print("- closed msmd")
 
     bnd = (pl.diff(tmoffsource) > 1)
     w1 = pl.append([True], bnd)
@@ -408,6 +413,7 @@ def calc_sdatmcor(
     for spwid in spws:
         ddis[spwid] = msmd.datadescids(spw=spwid)[0]
     msmd.close()
+    print("- closed MS.")
 
     nchanperbb = [0, 0, 0, 0]
     bbprs = {}
@@ -494,7 +500,7 @@ def calc_sdatmcor(
     ################################################################
     # Looping over spws
     ################################################################
-    print("- opening MS[%s] to write."% corms)
+    print("- opening MS[%s] to write  ATM-Corrected Data."% corms)
     tb.open(corms, nomodify=False)
     for spwid in spws:
         print('Processing spw %d in %s...' % (spwid,spws))
