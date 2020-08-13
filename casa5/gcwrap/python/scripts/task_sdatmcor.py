@@ -259,12 +259,12 @@ def calc_sdatmcor(
     print("*****************************")
 
     # debug flags  #
-    # debugOption =['skipCorrection', 'skipTaskExec','doShowTime', .... other  ]
+    # debugOption =['skipCorrection', 'skipTaskExec','showCorrection', .... other  ]
     skipTaskExec   = False     # skip execution in do_sdatmcor() until official test code is ready
     skipCorrection = False     # skip Correction procedure in the script, to save time.
     shortenCorrection = False  # process limited record.
     showAtmProfile = False     # print( initAtmProfile() )
-    doShowTime     = False
+    showCorrection     = False
 
     if('skipTaskExec' in debug):
         skipTaskExec = True
@@ -278,8 +278,8 @@ def calc_sdatmcor(
     if('showAtmProfile' in debug):
         showAtmProfile = True
 
-    if('doShowTime' in debug):
-        doShowTime = True
+    if('showCorrection' in debug):
+        showCorrection = True
 
     #--------------------------------------
     #   Inside Constant for ATM (from Org)
@@ -682,7 +682,7 @@ def calc_sdatmcor(
                 dTa = pl.convolve(dTa, [0.25, 0.5, 0.25], 'same')
 
             # debug option for task. #
-            if(doShowTime):
+            if(showCorrection):
                 print( "spw, i, time, Max(dTa),Min(dTa)", spwid, i, t, max(dTa),min(dTa) )
 
             # Adjust Body (dTa is vector) #
