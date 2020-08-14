@@ -123,11 +123,20 @@ def sdatmcor(
 #
 
 # by  Wataru, thanks. #
-def smart_remove(path):
-    if os.path.isdir(path):
-        shutil.rmtree(path)
+def ms_remove(path):
+    if os.path.exists(path):
+        print("-- deleting [%s]."%path)
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
     else:
-        os.remove(path)
+        print("--- No file to delete [%s]"%path)
+
+def ms_copy(src, dst):
+    print("-- copying [%s] ->[%s]."%(src, dst))
+    shutil.copytree(src, dst)
+
 
 def form_value_unit(data, base_unit):
 
@@ -192,8 +201,25 @@ def set_antenna_param(in_arg, def_para):
         return int(in_arg)
     else:
         return  def_para
+#
+# ATM Profile
+#
 
+def showProfile(at):
+    p = at.getProfile()
+    # returns a tuple of  
+    # 0 - string listing of layer values, and arrays of layer, 1 - thickness,
+    # 2 - temperature, 3 - watermassdensity, 4 - water (number density),
+    # 5 - pressure, 6 - O3 (number density), 7 - CO, 8 - N2O
 
+##    for i in range(at.getNumLayers()):
+##        # Print atmospheric profile returned by at.getProfile():
+##        # Layer thickness (idx=1), Temperature (idx=2),
+##        # Number density of water vapor(idx=4), and Pressure (idx=5)
+##        print(p[1]['value'][i],p[2]['value'][i],p[4]['value'][i],p[5]['value'][i])    
+
+    print(p[0])
+    return
 #
 # Sum Method (Replaced to C++ in future)
 #
@@ -266,10 +292,13 @@ def calc_sdatmcor(
 
     # debug flags  #
     skipTaskExec   = False     # skip execution in do_sdatmcor() until official test code is ready
+
     skipCorrection = False     # skip Correction procedure in the script, to save time.
-    shortenCorrection = False  # process limited record.
+    showCorrection = False     # show index information while Correction.
+    interruptCorrection = False   # Interrupt Correction
+    interruptCorrectionCnt =1000  #  (limit count)
+
     showAtmProfile = False     # print( initAtmProfile() )
-    showCorrection     = False
 
     if('skipTaskExec' in debug):
         skipTaskExec = True
@@ -277,8 +306,8 @@ def calc_sdatmcor(
     if('skipCorrection' in debug):
         skipCorrection = True
 
-    if('shortenCorrection' in debug):
-        shortenCorrection = True
+    if('interruptCorrection' in debug):
+        interruptCorrection = True
 
     if('showAtmProfile' in debug):
         showAtmProfile = True
@@ -374,8 +403,9 @@ def calc_sdatmcor(
     #----------
     # Clean
     #----------
-    os.system('rm -rf %s' % corms)
-    os.system('cp -r %s %s' %(calms, corms))
+    ## os.system('rm -rf %s' % corms)
+    ms_remove(corms)
+    ms_copy(src=calms, dst=corms)
 
     ################################################################
     # Get metadata
@@ -431,12 +461,7 @@ def calc_sdatmcor(
 
     tb.open(os.path.join(rawms, 'POINTING'))
 
-    # Expand Query,when 'msselect' is specified
-    if p_msselect =='':
-        querytext = 'ANTENNA_ID==%s' % antenna
-    else:
-        querytext = p_msselect
-    # Query
+    querytext = 'ANTENNA_ID==%s' % antenna
     subtb = tb.query(querytext)
 
     # Access Table
@@ -496,7 +521,17 @@ def calc_sdatmcor(
 
     print('--- spws ', spws)
     print('--- outputspws ',outputspws)    # This is the expected outputspw
- 
+
+    # Check
+    for spw in outputspws:
+        if not spw in spws: 
+            print("WARNING:: output spw %d not in procxessing spws. Use ALL." % spw)
+            outputspws = spws
+
+            print('--- spws ', spws)
+            print('--- outputspws ',outputspws)    # This is the expected outputspw
+
+
     ################################################################
     # Looping over spws
     ################################################################
@@ -560,7 +595,7 @@ def calc_sdatmcor(
 
         # sub parameter, when atmdetai is True #
         if t_atmdetail:
-            print ("-- Sub Parameter from the Arguments will be set." )
+            print ("-- Sub Parameter from the Arguments will be set, if specified." )
             t_altitude    = set_floatquantity_param(a_altitude, t_altitude, 'm')
             t_temperature = set_floatquantity_param(a_temperature, t_temperature, 'K')
             t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'Pa')
@@ -569,7 +604,7 @@ def calc_sdatmcor(
             t_dp          = set_floatquantity_param(a_dp, t_dp, 'mbar')
             t_dpm         = set_float_param(a_dpm, t_dpm)
         else:
-             print ("-- Sub Parameters were IGNORED." )
+             print ("-- Sub Parameters were IGNORED, due to 'atmdetail' is not True." )
 
         # print to confirm #
         print(" ------------------------------------------------------")
@@ -609,6 +644,9 @@ def calc_sdatmcor(
             if showAtmProfile:
                 print(myAtm)
 
+        # PROFILE #
+#        showProfile(at)
+
         # Spectral Window #     
         at.initSpectralWindow(nband, 
                               qa.quantity(fcenter, 'Hz'), 
@@ -624,27 +662,48 @@ def calc_sdatmcor(
 
         print("- Calculate and apply correction values")
         print(" - Selecting DATA_DESC_ID == %s"%ddis[spwid])
-        subtb = tb.query('DATA_DESC_ID in %s' % ddis[spwid])
+
+        ####################
+        # Skip outputspw
+        ####################
+        if not ddis[spwid] in outputspws:
+            print("-------   This spw %d is not the Output. Skipped, due to this is not in the output spw.\n\n\n"% ddis[spwid])
+            continue
+        # Debug
+        if(skipCorrection):
+            print("-------   Correction (loop) will be skipped, due to Debug option.\n\n\n")
+            continue
+
+        #
+        # Query and get data 
+        # (org)    subtb = tb.query('DATA_DESC_ID in %s' % ddis[spwid])
+        #
+        """  
+          How to apply msselect
+              Here, Data selection by specified key is possible,
+              using    selTble = orgTable.quety( key ) .... like this
+              But, '%ddis[spwid]' hold current loop context...
+        """
+
+        # Expand Query,when 'msselect' is specified
+        if p_msselect =='':
+            querytext = 'DATA_DESC_ID in %s' % ddis[spwid]
+        else:
+            querytext = p_msselect  ### THIS IS TENTATIVE ### 
+
+        # Query
+        subtb = tb.query(querytext)
+
+        # time data and numPol
         tmdata = subtb.getcol('TIME')
         data = subtb.getcol(datacolumn)
         npol = data.shape[0]
 
-        ####################
-        # Select outputspw
-        ####################
-        if not ddis[spwid] in outputspws:
-            print("-------   This spw %d is not the Output. Skipped.\n\n\n"% ddis[spwid])
-            continue
-        # Debug
-        if(skipCorrection):
-            print("-------   Correction (loop) will be skipped.\n\n\n")
-            continue
-
+        # Smoothing control
         if nchanperbb[bbprs[spwid]]*npol in [256, 8192]:
             print('Spw %d in BB_%d (total Nchan within BB is %d, sp avg likely not applied).  dosmooth=True' %
                   (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol))
             dosmooth = True
- 
         else:
             print('Spw %d in BB_%d (total Nchan within BB is %d, sp avg likely applied).  dosmooth=False' %
                   (spwid, bbprs[spwid]+1, nchanperbb[bbprs[spwid]]*npol))
@@ -659,8 +718,8 @@ def calc_sdatmcor(
         for i, t in enumerate(tmdata):
 
             # debug option, limit the correction loop. 
-            if shortenCorrection:
-                if i > 1000:
+            if interruptCorrection:
+                if i > interruptCorrectionCnt:
                     print("---- Loop was interrupted. \n\n\n")
                     break
 
@@ -690,7 +749,7 @@ def calc_sdatmcor(
 
             # debug option for task. #
             if(showCorrection):
-                print( "spw, i, time, Max(dTa),Min(dTa)", spwid, i, t, max(dTa),min(dTa) )
+                print("spw, i, time, Max(dTa),Min(dTa)", spwid, i, t, max(dTa),min(dTa))
 
             # Adjust Body (dTa is vector) #
             for ipol in range(npol):
