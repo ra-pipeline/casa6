@@ -598,7 +598,7 @@ def calc_sdatmcor(
             print ("-- Sub Parameter from the Arguments will be set, if specified." )
             t_altitude    = set_floatquantity_param(a_altitude, t_altitude, 'm')
             t_temperature = set_floatquantity_param(a_temperature, t_temperature, 'K')
-            t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'Pa')
+            t_pressure    = set_floatquantity_param(a_pressure, t_pressure, 'mbar')
             t_humidity    = set_float_param(a_humidity, t_humidity)
             t_pwv         = set_floatquantity_param(a_PWV, t_pwv, 'mm')
             t_dp          = set_floatquantity_param(a_dp, t_dp, 'mbar')
