@@ -1724,7 +1724,7 @@ Bool VisBuffer::timeRange(MEpoch & rTime, MVEpoch & rTimeEP,
 };
 
 
-Vector<casacore::rownr_t>& VisBuffer::rowIds()
+Vector<uInt>& VisBuffer::rowIds()
 {
   if (!rowIdsOK_p) {
 

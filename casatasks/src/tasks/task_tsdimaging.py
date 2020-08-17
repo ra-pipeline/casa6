@@ -914,10 +914,7 @@ def tsdimaging(infiles, outfile, overwrite, field, spw, antenna, scan, intent, m
     weightimage = outfile + weight_suffix
     do_weight_mask(imagename, weightimage, minweight)
 
-    # CAS-10891
-    _remove_image(outfile + '.sumwt')
-
     # CAS-10893
     # TODO: remove the following line once the 'correct' SD 
     # PSF image based on primary beam can be generated
-    _remove_image(outfile + '.psf')
+    shutil.rmtree(outfile + '.psf')

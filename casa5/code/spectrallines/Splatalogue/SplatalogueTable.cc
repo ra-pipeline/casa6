@@ -152,15 +152,15 @@ class Kluge {
 
 public:
 
-typedef Array<T> (TableExprNode::* Extractor) (const casacore::RowNumbers& rownrs) const;
+typedef Array<T> (TableExprNode::* Extractor) (const Vector<uInt>& rownrs) const;
 
 static Array<T>
 extract (const TableExprNode & col, Extractor extractor)
 {
-  Vector<casacore::rownr_t> rownrs (col.nrow());
+  Vector<uInt> rownrs (col.nrow());
   indgen (rownrs);
 
-  return ((& col) ->* extractor) (casacore::RowNumbers(rownrs));
+  return ((& col) ->* extractor) (rownrs);
 
 }
 

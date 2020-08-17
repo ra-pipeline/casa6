@@ -665,11 +665,11 @@ Vector<Double> PointingDirectionCalculator::getDirection(uInt i) {
     return direction;
 }
 
-Vector<casacore::rownr_t> PointingDirectionCalculator::getRowId() {
+Vector<uInt> PointingDirectionCalculator::getRowId() {
     return selectedMS_->rowNumbers();
 }
 
-Vector<casacore::rownr_t> PointingDirectionCalculator::getRowIdForOriginalMS() {
+Vector<uInt> PointingDirectionCalculator::getRowIdForOriginalMS() {
     return selectedMS_->rowNumbers(*originalMS_, True);
 }
 

@@ -1270,14 +1270,14 @@ VisBufferAsyncWrapper::resetWeightMat ()
   wrappedVba_p->resetWeightMat ();
 }
 
-Vector<casacore::rownr_t>&
+Vector<uInt>&
 VisBufferAsyncWrapper::rowIds ()
 {
   CheckWrap ();
   return wrappedVba_p->rowIds ();
 }
 
-const Vector<casacore::rownr_t>&
+const Vector<uInt>&
 VisBufferAsyncWrapper::rowIds () const
 {
   CheckWrap ();
