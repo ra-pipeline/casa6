@@ -179,7 +179,7 @@ namespace casa{
     //
     //timer_p.mark();
 
-    if (wVal > 0.0) 
+    if (wVal >= 0.0) 
       {
 	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
         // CFCell& cfO=cfb(fndx,wndx,mNdx[ipol][mRow]);
@@ -228,8 +228,8 @@ namespace casa{
      // Always extract the Mueller element value from mNdx.  mNdx
      // carries the direct mapping between Mueller Matrix and
      // Visibility vector.
-     //     muellerElement=cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])->muellerElement_p;
-     muellerElement=cfcell->muellerElement_p;
+     muellerElement=cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])->muellerElement_p;
+     // muellerElement=cfcell->muellerElement_p; // This was the source of the w based Q and U gridding error.
     
     //    cfShape.assign(cfcell->cfShape_p);
      //runTimeG1_p += timer_p.real();
@@ -472,6 +472,7 @@ namespace casa{
       
     Double *freq=vbs.freq_p.getStorage(Dummy);
 
+    // cerr<<"nGridPol " << nGridPol << " nGridChan " << nGridChan << "nx, ny "<< nx << " , "<<ny <<endl;
     cacheAxisIncrements(grid.shape().asVector(), gridInc_p);
 
     Bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);

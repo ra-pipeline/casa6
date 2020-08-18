@@ -441,10 +441,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) 
-      isTiled=true;
-    else 
-      isTiled=false;
+    // if(image->shape().product()>cachesize) 
+    //   isTiled=true;
+    // else 
+    //   isTiled=false;
+
+    isTiled=false;
     
     sumWeight.resize(npol, nchan);
     sumCFWeight.resize(npol, nchan);
@@ -477,30 +479,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // The tile size should be large enough that the
     // extended convolution function can fit easily
-    if(isTiled) 
-      {
-	Float tileOverlap=0.5;
-	tilesize=min(256,tilesize);
-	IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
-	Vector<Float> tileOverlapVec(4);
-	tileOverlapVec=0.0;
-	tileOverlapVec(0)=tileOverlap;
-	tileOverlapVec(1)=tileOverlap;
-	if (sizeof(long) < 4)  // 32-bit machine
-	  {
-	    Int tmpCacheVal=static_cast<Int>(cachesize);
-	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
-						   tileOverlapVec,
-						   (tileOverlap>0.0));
-	  }
-	else  // 64-bit machine
-	  {
-	    Long tmpCacheVal=cachesize;
-	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
-						   tileOverlapVec,
-						   (tileOverlap>0.0));
-	  }
-      }
+    // Since isTiled is now always false the following code is not required -PJ
+    
+    // if(isTiled) 
+    //   {
+    // 	Float tileOverlap=0.5;
+    // 	tilesize=min(256,tilesize);
+    // 	IPosition tileShape=IPosition(4,tilesize,tilesize,npol,nchan);
+    // 	Vector<Float> tileOverlapVec(4);
+    // 	tileOverlapVec=0.0;
+    // 	tileOverlapVec(0)=tileOverlap;
+    // 	tileOverlapVec(1)=tileOverlap;
+    // 	if (sizeof(long) < 4)  // 32-bit machine
+    // 	  {
+    // 	    Int tmpCacheVal=static_cast<Int>(cachesize);
+    // 	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
+    // 						   tileOverlapVec,
+    // 						   (tileOverlap>0.0));
+    // 	  }
+    // 	else  // 64-bit machine
+    // 	  {
+    // 	    Long tmpCacheVal=cachesize;
+    // 	    imageCache=new LatticeCache <Complex> (*image, tmpCacheVal, tileShape, 
+    // 						   tileOverlapVec,
+    // 						   (tileOverlap>0.0));
+    // 	  }
+    //   }
     
 #if(USETABLES)
     Double StepSize;
@@ -1440,8 +1444,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) isTiled=true;
-    else isTiled=false;
+    // if(image->shape().product()>cachesize) isTiled=true;
+    // else isTiled=false;
     //
     // If we are memory-based then read the image in and create an
     // ArrayLattice otherwise just use the PagedImage
@@ -1449,10 +1453,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     isTiled=false;
 
-    if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, false);
-    }
-    else 
+    // The following lines of code are not needed since isTiled is always false - PJ
+    // if(isTiled){
+    // 	lattice=CountedPtr<Lattice<Complex> > (image, false);
+    // }
+    // else
+    
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
@@ -1572,17 +1578,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   if(!lattice.null()) lattice=0;
   griddedData.resize();
 
-    if(isTiled) 
-      {
-	AlwaysAssert(imageCache, AipsError);
-	AlwaysAssert(image, AipsError);
-	ostringstream o;
-	imageCache->flush();
-	imageCache->showCacheStatistics(o);
+  // The following lines of code are not needed since isTiled is always false - PJ
+    // if(isTiled) 
+    //   {
+    // 	AlwaysAssert(imageCache, AipsError);
+    // 	AlwaysAssert(image, AipsError);
+    // 	ostringstream o;
+    // 	imageCache->flush();
+    // 	imageCache->showCacheStatistics(o);
 
-	LogIO log_l(LogOrigin("AWProjectFT2", "finalizeToVis[R&D]"));
-	log_l << o.str() << LogIO::POST;
-      }
+    // 	LogIO log_l(LogOrigin("AWProjectFT2", "finalizeToVis[R&D]"));
+    // 	log_l << o.str() << LogIO::POST;
+    //   }
     if(pointingToImage) delete pointingToImage; pointingToImage=0;
   }
   //
@@ -1613,9 +1620,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) isTiled=true;
-    else                                   isTiled=false;
-    
+    // The following lines of code are not needed since isTiled is always false - PJ   
+    // if(image->shape().product()>cachesize) isTiled=true;
+    // else                                   isTiled=false;
+    isTiled = false;
     sumWeight=0.0;
     sumCFWeight = 0.0;
     weight.resize(sumWeight.shape());
@@ -1625,13 +1633,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // point to the appropriate Lattice, either the ArrayLattice for
     // in memory gridding or to the image for to disk gridding.
     //
-    if(isTiled) 
-      {
-	imageCache->flush();
-	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
-      }
-    else 
+    // The following lines of code are not needed since isTiled is always false - PJ
+    // if(isTiled) 
+    //   {
+    // 	imageCache->flush();
+    // 	image->set(Complex(0.0));
+    // 	lattice=CountedPtr<Lattice<Complex> > (image, false);
+    //   }
+    // else 
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	if(!useDoubleGrid_p){
@@ -1663,16 +1672,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // we don't write anything out yet.
     //
     //    LogIO log_l(LogOrigin("AWProjectFT2", "finalizeToSky[R&D]"));
-
-    if(isTiled) 
-      {
-	AlwaysAssert(image, AipsError);
-	AlwaysAssert(imageCache, AipsError);
-	imageCache->flush();
-	ostringstream o;
-	imageCache->showCacheStatistics(o);
-	//	log_l << o.str() << LogIO::POST;
-      }
+    // The following lines of code are not needed since isTiled is always false - PJ
+    // if(isTiled) 
+    //   {
+    // 	AlwaysAssert(image, AipsError);
+    // 	AlwaysAssert(imageCache, AipsError);
+    // 	imageCache->flush();
+    // 	ostringstream o;
+    // 	imageCache->showCacheStatistics(o);
+    // 	//	log_l << o.str() << LogIO::POST;
+    //   }
     if(pointingToImage) delete pointingToImage; pointingToImage=0;
 
     paChangeDetector.reset();
@@ -1829,8 +1838,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void AWProjectFT::resampleDataToGrid(Array<DComplex>& griddedData_l, VBStore& vbs, 
 				       const VisBuffer2& /*vb*/, Bool& dopsf)
   {
-    //    LogIO log_l(LogOrigin("AWProjectFT2", "resampleDataToGridD[R&D]"));
-    visResampler_p->DataToGrid(griddedData_l, vbs, sumWeight, dopsf); 
+       // LogIO log_l(LogOrigin("AWProjectFT2", "resampleDataToGridD[R&D]"));
+       visResampler_p->DataToGrid(griddedData_l, vbs, sumWeight, dopsf); 
     //    cerr << "####SumWt(DC): " << sumWeight << endl;
   }
   //
@@ -1990,7 +1999,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if (useDoubleGrid_p)
 	  {
 	    ArrayLattice<DComplex> darrayLattice(griddedData2);
-	    LatticeFFT::cfft2d(darrayLattice,false);
+	    // LatticeFFT::cfft2d(darrayLattice,false);
+	    ft_p.c2cFFT(darrayLattice,false);
 	    griddedData.resize(griddedData2.shape());
 	    convertArray(griddedData, griddedData2);
 	    SynthesisUtilMethods::getResource("mem peak in getImage");
@@ -2006,7 +2016,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// cerr << "##### " << griddedData2.shape() << endl;
 	// storeArrayAsImage(String("cgrid_awp.im"), image->coordinates(), griddedData);
 	    lattice=arrayLattice;
-	    LatticeFFT::cfft2d(*lattice,false);
+	    // LatticeFFT::cfft2d(*lattice,false);
+	    ft_p.c2cFFT(*lattice,false);
 	  }
 	const IPosition latticeShape = lattice->shape();
 	//
@@ -2053,7 +2064,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      }
 	    }
 	}
-	if(!isTiled) 
+	// The following lines of code are not needed since isTiled is always false - PJ
+	// if(!isTiled) 
 	  {
 	    //
 	    // Check the section from the image BEFORE converting to a lattice 
@@ -2234,11 +2246,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	retval = (retval || image->fromRecord(error, imageAsRec));    
 	
 	// Might be changing the shape of sumWeight
-	init(); 
-	
-	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, false);
-	else 
+	init();
+	isTiled=false;
+	// The following lines of code are not needed since isTiled is always false - PJ
+	// if(isTiled) 
+    	//   lattice=CountedPtr<Lattice<Complex> > (image, false);
+	// else 
 	  {
 	    //
 	    // Make the grid the correct shape and turn it into an
