@@ -1203,6 +1203,47 @@ class test_stokes(testref_base):
           report=self.th.checkall(imexist=[self.img+'.image.tt0'],imexistnot=[self.img+'.image.alpha'], imval=[(self.img+'.image.tt0',1.0,[50,50,0,0]),(self.img+'.image.tt0',2.0,[50,50,1,0]), (self.img+'.image.tt0',3.0,[50,50,2,0]),(self.img+'.image.tt0',4.0,[50,50,3,0]) ])
           self.checkfinal(report)
 
+     def test_stokes_awp_mfs_I(self):
+          """ [stokes] Test_Stokes_I_mfs mfs with stokes I"""
+          self.prepData('refim_point_linRL.ms')
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',niter=10, stokes='I',parallel=self.parallel, gridder='awproject',aterm=True,wbawp=False,conjbeams=False)
+          report=self.th.checkall(imexist=[self.img+'.image'],imval=[(self.img+'.image',1.0,[256,256,0,0])])
+          self.checkfinal(report)
+
+     def test_stokes_awp_mfs_IV(self):
+          """ [stokes] Test_Stokes_mfs_IV : mfs with stokes IV"""
+          self.prepData('refim_point_linRL.ms')
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',niter=10, stokes='IV',parallel=self.parallel,gridder='awproject',aterm=True,wbawp=False,conjbeams=False)
+          report=self.th.checkall(imexist=[self.img+'.image'],imval=[(self.img+'.image',1.0,[256,256,0,0]),(self.img+'.image',4.0,[256,256,1,0])  ])
+          self.checkfinal(report)
+
+     def test_stokes_awp_mfs_QU(self):
+          """ [stokes] Test_Stokes_mfs_QU : mfs with stokes QU"""
+          self.prepData('refim_point_linRL.ms')
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',niter=10, stokes='QU',parallel=self.parallel,gridder='awproject',aterm=True,wbawp=False,conjbeams=False)
+          report=self.th.checkall(imexist=[self.img+'.image'],imval=[(self.img+'.image',2.0,[256,256,0,0]),(self.img+'.image',3.0,[256,256,1,0])  ])
+          self.checkfinal(report)
+
+     def test_stokes_awp_mfs_Q(self):
+          """ [stokes] Test_Stokes_mfs_Q : mfs with stokes Q"""
+          self.prepData('refim_point_linRL.ms')
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',niter=10, stokes='Q',parallel=self.parallel, gridder='awproject',aterm=True,wbawp=False,conjbeams=False)
+          report=self.th.checkall(imexist=[self.img+'.image'],imval=[(self.img+'.image',2.0,[256,255,0,0]) ] )
+          self.checkfinal(report)
+
+     def test_stokes_awp_mfs_U(self):
+          """ [stokes] Test_Stokes_mfs_U : mfs with stokes U"""
+          self.prepData('refim_point_linRL.ms')
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',niter=10, stokes='U',parallel=self.parallel,gridder='awproject',aterm=True,wbawp=False,conjbeams=False)
+          report=self.th.checkall(imexist=[self.img+'.image'],imval=[(self.img+'.image',3.0,[256,256,0,0]) ] )
+          self.checkfinal(report)
+
+     def test_stokes_awp_mfs_V(self):
+          """ [stokes] Test_Stokes_mfs_V : mfs with stokes V"""
+          self.prepData('refim_point_linRL.ms')
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',niter=10, stokes='V',parallel=self.parallel,gridder='awproject',aterm=True,wbawp=False,conjbeams=False)
+          report=self.th.checkall(imexist=[self.img+'.image'],imval=[(self.img+'.image',4.0,[256,256,0,0]) ] )
+          self.checkfinal(report)
 
 #     def test_stokes_cube_I_flags(self):
 #          """ [onefield] Test_Stokes_cube_I_flags : cube with stokes I and only XY or YX flagged"""
