@@ -1,342 +1,342 @@
-// -*- C++ -*-
-//# AWVisResampler.cc: Implementation of the AWVisResampler class
-//# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
-//# Associated Universities, Inc. Washington DC, USA.
-//#
-//# This library is free software; you can redistribute it and/or modify it
-//# under the terms of the GNU Library General Public License as published by
-//# the Free Software Foundation; either version 2 of the License, or (at your
-//# option) any later version.
-//#
-//# This library is distributed in the hope that it will be useful, but WITHOUT
-//# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-//# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
-//# License for more details.
-//#
-//# You should have received a copy of the GNU Library General Public License
-//# along with this library; if not, write to the Free Software Foundation,
-//# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
-//#
-//# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
-//#        Postal address: AIPS++ Project Office
-//#                        National Radio Astronomy Observatory
-//#                        520 Edgemont Road
-//#                        Charlottesville, VA 22903-2475 USA
-//#
-//# $Id$
+// // -*- C++ -*-
+// //# AWVisResampler.cc: Implementation of the AWVisResampler class
+// //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
+// //# Associated Universities, Inc. Washington DC, USA.
+// //#
+// //# This library is free software; you can redistribute it and/or modify it
+// //# under the terms of the GNU Library General Public License as published by
+// //# the Free Software Foundation; either version 2 of the License, or (at your
+// //# option) any later version.
+// //#
+// //# This library is distributed in the hope that it will be useful, but WITHOUT
+// //# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// //# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
+// //# License for more details.
+// //#
+// //# You should have received a copy of the GNU Library General Public License
+// //# along with this library; if not, write to the Free Software Foundation,
+// //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
+// //#
+// //# Correspondence concerning AIPS++ should be addressed as follows:
+// //#        Internet email: aips2-request@nrao.edu.
+// //#        Postal address: AIPS++ Project Office
+// //#                        National Radio Astronomy Observatory
+// //#                        520 Edgemont Road
+// //#                        Charlottesville, VA 22903-2475 USA
+// //#
+// //# $Id$
 
-#include <synthesis/TransformMachines/SynthesisError.h>
-#include <synthesis/TransformMachines2/AWVisResampler.h>
-#include <synthesis/TransformMachines2/Utils.h>
-#include <synthesis/TransformMachines/SynthesisMath.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <casa/OS/Timer.h>
-#include <fstream>
-#include <iostream>
-#include <typeinfo>
-#include <iomanip>
-#include <synthesis/TransformMachines2/FortranizedLoops.h>
-#ifdef _OPENMP
-#include <omp.h>
-#endif
-extern "C" {
-  void clLoopsToGrid();
-};
-//#include <casa/BasicMath/Functors.h>
-using namespace casacore;
-namespace casa{
-  using namespace refim;
-  //
-  //-----------------------------------------------------------------------------------
-  // Re-sample the griddedData on the VisBuffer (a.k.a gridding)
-  //
-  // Template instantiations for re-sampling onto a double precision
-  // or single precision grid.
-  //
-  template 
-  void AWVisResampler::addTo4DArray(DComplex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Vector<Int>& inc, 
-				    Complex& nvalue, Complex& wt) __restrict__ ;
-  template 
-  void AWVisResampler::addTo4DArray(Complex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Vector<Int>& inc, 
-				    Complex& nvalue, Complex& wt) __restrict__;
-
-  template 
-  void AWVisResampler::addTo4DArray_ptr(DComplex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Int* __restrict__ & inc, 
-				    Complex& nvalue, Complex& wt) __restrict__ ;
-  template 
-  void AWVisResampler::addTo4DArray_ptr(Complex* __restrict__ & store,
-				    const Int* __restrict__ & iPos, 
-				    const Int* __restrict__ & inc, 
-				    Complex& nvalue, Complex& wt) __restrict__ ;
-
-  template
-  void AWVisResampler::DataToGridImpl_p(Array<DComplex>& grid, VBStore& vbs, 
-  					Matrix<Double>& sumwt,const Bool& dopsf,
-  					Bool useConjFreqCF); // __restrict__;
-  template
-  void AWVisResampler::DataToGridImpl_p(Array<Complex>& grid, VBStore& vbs, 
-					Matrix<Double>& sumwt,const Bool& dopsf,
-					Bool useConjFreqCF); // __restrict__;
-
-  template
-  Complex AWVisResampler::accumulateOnGrid(Array<DComplex>& grid, Complex* __restrict__& convFuncV, 
-					  Complex& nvalue, Double& wVal, 
-					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					  Vector<Double>& off, Vector<Int>& convOrigin, 
-					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					  Bool& pointingOffset, Bool dopsf);
-  template
-  Complex AWVisResampler::accumulateOnGrid(Array<Complex>& grid, Complex* __restrict__& convFuncV, 
-					  Complex& nvalue, Double& wVal, 
-					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					  Vector<Double>& off, Vector<Int>& convOrigin, 
-					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					  Bool& pointingOffset, Bool dopsf);
-  // template
-  // void AWVisResampler::accumulateFromGrid(Complex& nvalue, const DComplex* __restrict__& grid, 
-  // 					  Vector<Int>& iGrdPos,
-  // 					  Complex* __restrict__& convFuncV, 
-  // 					  Double& wVal, Vector<Int>& scaledSupport, 
-  // 					  Vector<Float>& scaledSampling, Vector<Double>& off,
-  // 					  Vector<Int>& convOrigin, Vector<Int>& cfShape,
-  // 					  Vector<Int>& loc, 
-  // 					  Complex& phasor, 
-  // 					  Double& sinDPA, Double& cosDPA,
-  // 					  Bool& finitePointingOffset, 
-  // 					  Matrix<Complex>& cached_phaseGrad_p,
-  // 					  Bool dopsf);
-  template
-  void AWVisResampler::accumulateFromGrid(Complex& nvalue, Complex& norm, const Complex* __restrict__&  grid, 
-					  Vector<Int>& iGrdPos,
-					  Complex* __restrict__& convFuncV, 
-					  Double& wVal, Vector<Int>& scaledSupport, 
-					  Vector<Float>& scaledSampling, Vector<Double>& off,
-					  Vector<Int>& convOrigin, Vector<Int>& cfShape,
-					  Vector<Int>& loc, 
-					  Complex& phasor, 
-					  Double& sinDPA, Double& cosDPA,
-					  Bool& finitePointingOffset, 
-					  Matrix<Complex>& cached_phaseGrad_p);
-  
-  template 
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc, Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
-  				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
-  				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
-  				  Complex* __restrict__ gridStore,
-  				  Int* iloc,
-  				  Complex& norm,
-  				  Int* igrdpos);
-  template 
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc, Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
-  				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
-  				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
-  				  DComplex* __restrict__ gridStore,
-  				  Int* iloc,
-  				  Complex& norm,
-  				  Int* igrdpos);
-
-  Complex* AWVisResampler::getConvFunc_p(const double& vbPA, Vector<Int>& cfShape,
-					 Vector<int>& support,
-					 int& muellerElement,
-					 CountedPtr<CFBuffer>& cfb,
-					 Double& wVal, Int& fndx, Int& wndx,
-					 PolMapType& mNdx, PolMapType& conjMNdx,
-					 Int& ipol, uInt& mRow)
-  {
-    Bool Dummy;
-    Array<Complex> *convFuncV;
-    CFCell *cfcell;
-    //
-    // Since we conjugate the CF depending on the sign of the w-value,
-    // pick the appropriate element of the Mueller Matrix (see note on
-    // this for details). Without reading the note/understanding,
-    // fiddle with this logic at your own risk (can easily lead to a
-    // lot of grief. --Sanjay).
-    //
-    //timer_p.mark();
-
-    if (wVal >= 0.0) 
-      {
-	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
-        // CFCell& cfO=cfb(fndx,wndx,mNdx[ipol][mRow]);
-	// convFuncV = &(*cfO.getStorage());
-	// support(0)=support(1)=cfO.xSupport_p;
-      }
-    else
-      {
-	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,conjMNdx[ipol][mRow])));
-	// CFCell& cfO=cfb(fndx,wndx,conjMNdx[ipol][mRow]);
-	// convFuncV = &(*cfO.getStorage());
-	// support(0)=support(1)=cfO.xSupport_p;
-      }
-   
-    convFuncV = &(*cfcell->getStorage());
-    support(0)=support(1)=cfcell->xSupport_p;
-
-    // Get the pointer to the CFCell storage (a single CF)
-    //    if ((convFuncV = &(*cfcell->getStorage())) == NULL)
-    if (convFuncV == NULL)
-      throw(SynthesisFTMachineError("cfcell->getStorage() == null"));
-
-    // Load the CF if it not already loaded.  If a new CF is loaded,
-    // check if it needs to be rotated.
-    if (convFuncV->shape().product() == 0)
-      {
-	Array<Complex>  tt=SynthesisUtils::getCFPixels(cfb->getCFCacheDir(), cfcell->fileName_p);
-	cfcell->setStorage(tt);
-
-	//cerr << (cfcell->isRotationallySymmetric_p?"o":"+");
-
-	// No rotation necessary if the CF is rotationally symmetric
-	if (!(cfcell->isRotationallySymmetric_p))
-	  {
-	    CFCell *baseCFC=NULL;
-	    // Rotate only if the difference between CF PA and VB PA
-	    // is greater than paTolerance.
-	    SynthesisUtils::rotate2(vbPA, *baseCFC, *cfcell, paTolerance_p);
-	  }
-	convFuncV = &(*cfcell->getStorage());
-      }
-
-    //cfShape.reference(cfcell->cfShape_p);
-     cfShape.assign(convFuncV->shape().asVector());
-
-     // Always extract the Mueller element value from mNdx.  mNdx
-     // carries the direct mapping between Mueller Matrix and
-     // Visibility vector.
-     muellerElement=cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])->muellerElement_p;
-     // muellerElement=cfcell->muellerElement_p; // This was the source of the w based Q and U gridding error.
-    
-    //    cfShape.assign(cfcell->cfShape_p);
-     //runTimeG1_p += timer_p.real();
-
-
-    return convFuncV->getStorage(Dummy);
-  };
-
-  template <class T>
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc,  Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
-  				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
-  				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
-  				  T* __restrict__ gridStore,
-  				  Int* iloc,
-  				  Complex& norm,
-  				  Int* igrdpos)
-  {
-    Complex wt;
-    const Int *tt=iloc;
-    Bool Dummy;
-    const Int *cfInc_ptr=cfInc_p.getStorage(Dummy);
-    for(Int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
-      {
-  	iloc[0]=(Int)((scaledSampling[0]*ix+off[0])-1)+convOrigin[0];
-  	igrdpos[0]=loc[0]+ix;
-
-  	{
-  	  wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
-  			      tt,cfInc_ptr)/cfArea;
-  	  if (wVal > 0.0) {wt = conj(wt);}
-  	    norm += (wt);
-  	    // if (finitePointingOffset && !doPSFOnly) 
-  	    //   wt *= cached_phaseGrad_p(iloc[0]+phaseGradOrigin_l[0],
-  	    // 			       iloc[1]+phaseGradOrigin_l[1]);
-
-  	    // The following uses raw index on the 4D grid
-  	    addTo4DArray(gridStore,iGrdPosPtr,gridInc_p, nvalue,wt);
-  	}
-      }
-  }
-
-  template <class T>
-  Complex AWVisResampler::accumulateOnGrid(Array<T>& grid,Complex* __restrict__& convFuncV, 
-					   Complex& nvalue,Double& wVal, 
-					   Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					   Vector<Double>& off, Vector<Int>& convOrigin, 
-					   Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					   Bool& finitePointingOffset,
-					   Bool /*doPSFOnly*/)
-  {
-    Vector<Int> iloc(4,0);
-    Bool Dummy;
-    Complex wt;//, cfArea=1.0; 
-    Complex norm=0.0;
-
-    Vector<Int> iCFPos(4,0);
-    const Int * __restrict__ gridInc_p_ptr= gridInc_p.getStorage(Dummy);
-    const Int * __restrict__ iGrdPosPtr = igrdpos.getStorage(Dummy);
-    T* __restrict__ gridStore = grid.getStorage(Dummy);
-//     Int Nth = 1;
+// #include <synthesis/TransformMachines/SynthesisError.h>
+// #include <synthesis/TransformMachines2/AWVisResampler.h>
+// #include <synthesis/TransformMachines2/Utils.h>
+// #include <synthesis/TransformMachines/SynthesisMath.h>
+// #include <coordinates/Coordinates/SpectralCoordinate.h>
+// #include <coordinates/Coordinates/CoordinateSystem.h>
+// #include <casa/OS/Timer.h>
+// #include <fstream>
+// #include <iostream>
+// #include <typeinfo>
+// #include <iomanip>
+// #include <synthesis/TransformMachines2/FortranizedLoops.h>
 // #ifdef _OPENMP
-//     Nth=max(omp_get_max_threads()-2,1);
+// #include <omp.h>
 // #endif
-//     Nth = Nth;
+// extern "C" {
+//   void clLoopsToGrid();
+// };
+// //#include <casa/BasicMath/Functors.h>
+// using namespace casacore;
+// namespace casa{
+//   using namespace refim;
+//   //
+//   //-----------------------------------------------------------------------------------
+//   // Re-sample the griddedData on the VisBuffer (a.k.a gridding)
+//   //
+//   // Template instantiations for re-sampling onto a double precision
+//   // or single precision grid.
+//   //
+//   template 
+//   void AWVisResampler::addTo4DArray(DComplex* __restrict__ & store,
+// 				    const Int* __restrict__ & iPos, 
+// 				    const Vector<Int>& inc, 
+// 				    Complex& nvalue, Complex& wt) __restrict__ ;
+//   template 
+//   void AWVisResampler::addTo4DArray(Complex* __restrict__ & store,
+// 				    const Int* __restrict__ & iPos, 
+// 				    const Vector<Int>& inc, 
+// 				    Complex& nvalue, Complex& wt) __restrict__;
 
-    const Int* scaledSupport_ptr=scaledSupport.getStorage(Dummy);
-    const Float *scaledSampling_ptr=scaledSampling.getStorage(Dummy);
-    const Double *off_ptr=off.getStorage(Dummy);
-    const Int *loc_ptr = loc.getStorage(Dummy);
-    Int *iCFPos_ptr = iCFPos.getStorage(Dummy);
-    const Int* convOrigin_ptr=convOrigin.getStorage(Dummy);
-    Int *iloc_ptr=iloc.getStorage(Dummy);
-    Int *igrdpos_ptr=igrdpos.getStorage(Dummy);
-    Int *cfInc_p_ptr = cfInc_p.getStorage(Dummy);
+//   template 
+//   void AWVisResampler::addTo4DArray_ptr(DComplex* __restrict__ & store,
+// 				    const Int* __restrict__ & iPos, 
+// 				    const Int* __restrict__ & inc, 
+// 				    Complex& nvalue, Complex& wt) __restrict__ ;
+//   template 
+//   void AWVisResampler::addTo4DArray_ptr(Complex* __restrict__ & store,
+// 				    const Int* __restrict__ & iPos, 
+// 				    const Int* __restrict__ & inc, 
+// 				    Complex& nvalue, Complex& wt) __restrict__ ;
+
+//   template
+//   void AWVisResampler::DataToGridImpl_p(Array<DComplex>& grid, VBStore& vbs, 
+//   					Matrix<Double>& sumwt,const Bool& dopsf,
+//   					Bool useConjFreqCF); // __restrict__;
+//   template
+//   void AWVisResampler::DataToGridImpl_p(Array<Complex>& grid, VBStore& vbs, 
+// 					Matrix<Double>& sumwt,const Bool& dopsf,
+// 					Bool useConjFreqCF); // __restrict__;
+
+//   template
+//   Complex AWVisResampler::accumulateOnGrid(Array<DComplex>& grid, Complex* __restrict__& convFuncV, 
+// 					  Complex& nvalue, Double& wVal, 
+// 					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
+// 					  Vector<Double>& off, Vector<Int>& convOrigin, 
+// 					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
+// 					   Double& /*sinDPA*/, Double& /*cosDPA*/,
+// 					  Bool& pointingOffset, Bool dopsf);
+//   template
+//   Complex AWVisResampler::accumulateOnGrid(Array<Complex>& grid, Complex* __restrict__& convFuncV, 
+// 					  Complex& nvalue, Double& wVal, 
+// 					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
+// 					  Vector<Double>& off, Vector<Int>& convOrigin, 
+// 					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
+// 					   Double& /*sinDPA*/, Double& /*cosDPA*/,
+// 					  Bool& pointingOffset, Bool dopsf);
+//   // template
+//   // void AWVisResampler::accumulateFromGrid(Complex& nvalue, const DComplex* __restrict__& grid, 
+//   // 					  Vector<Int>& iGrdPos,
+//   // 					  Complex* __restrict__& convFuncV, 
+//   // 					  Double& wVal, Vector<Int>& scaledSupport, 
+//   // 					  Vector<Float>& scaledSampling, Vector<Double>& off,
+//   // 					  Vector<Int>& convOrigin, Vector<Int>& cfShape,
+//   // 					  Vector<Int>& loc, 
+//   // 					  Complex& phasor, 
+//   // 					  Double& sinDPA, Double& cosDPA,
+//   // 					  Bool& finitePointingOffset, 
+//   // 					  Matrix<Complex>& cached_phaseGrad_p,
+//   // 					  Bool dopsf);
+//   template
+//   void AWVisResampler::accumulateFromGrid(Complex& nvalue, Complex& norm, const Complex* __restrict__&  grid, 
+// 					  Vector<Int>& iGrdPos,
+// 					  Complex* __restrict__& convFuncV, 
+// 					  Double& wVal, Vector<Int>& scaledSupport, 
+// 					  Vector<Float>& scaledSampling, Vector<Double>& off,
+// 					  Vector<Int>& convOrigin, Vector<Int>& cfShape,
+// 					  Vector<Int>& loc, 
+// 					  Complex& phasor, 
+// 					  Double& sinDPA, Double& cosDPA,
+// 					  Bool& finitePointingOffset, 
+// 					  Matrix<Complex>& cached_phaseGrad_p);
+  
+//   template 
+//   void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
+//   				  const Double* off,
+//   				  const Int* loc, Complex& cfArea,  
+//   				  const Int * __restrict__ iGrdPosPtr,
+//   				  Complex *__restrict__& convFuncV,
+// 				  const Int* convOrigin,
+//   				  Complex& nvalue,
+// 				  Double& wVal,
+//   				  Bool& /*finitePointingOffset*/,
+//   				  Bool& /*doPSFOnly*/,
+//   				  Complex* __restrict__ gridStore,
+//   				  Int* iloc,
+//   				  Complex& norm,
+//   				  Int* igrdpos);
+//   template 
+//   void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
+//   				  const Double* off,
+//   				  const Int* loc, Complex& cfArea,  
+//   				  const Int * __restrict__ iGrdPosPtr,
+//   				  Complex *__restrict__& convFuncV,
+// 				  const Int* convOrigin,
+//   				  Complex& nvalue,
+// 				  Double& wVal,
+//   				  Bool& /*finitePointingOffset*/,
+//   				  Bool& /*doPSFOnly*/,
+//   				  DComplex* __restrict__ gridStore,
+//   				  Int* iloc,
+//   				  Complex& norm,
+//   				  Int* igrdpos);
+
+//   Complex* AWVisResampler::getConvFunc_p(const double& vbPA, Vector<Int>& cfShape,
+// 					 Vector<int>& support,
+// 					 int& muellerElement,
+// 					 CountedPtr<CFBuffer>& cfb,
+// 					 Double& wVal, Int& fndx, Int& wndx,
+// 					 PolMapType& mNdx, PolMapType& conjMNdx,
+// 					 Int& ipol, uInt& mRow)
+//   {
+//     Bool Dummy;
+//     Array<Complex> *convFuncV;
+//     CFCell *cfcell;
+//     //
+//     // Since we conjugate the CF depending on the sign of the w-value,
+//     // pick the appropriate element of the Mueller Matrix (see note on
+//     // this for details). Without reading the note/understanding,
+//     // fiddle with this logic at your own risk (can easily lead to a
+//     // lot of grief. --Sanjay).
+//     //
+//     //timer_p.mark();
+
+//     if (wVal >= 0.0) 
+//       {
+// 	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
+//         // CFCell& cfO=cfb(fndx,wndx,mNdx[ipol][mRow]);
+// 	// convFuncV = &(*cfO.getStorage());
+// 	// support(0)=support(1)=cfO.xSupport_p;
+//       }
+//     else
+//       {
+// 	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,conjMNdx[ipol][mRow])));
+// 	// CFCell& cfO=cfb(fndx,wndx,conjMNdx[ipol][mRow]);
+// 	// convFuncV = &(*cfO.getStorage());
+// 	// support(0)=support(1)=cfO.xSupport_p;
+//       }
+   
+//     convFuncV = &(*cfcell->getStorage());
+//     support(0)=support(1)=cfcell->xSupport_p;
+
+//     // Get the pointer to the CFCell storage (a single CF)
+//     //    if ((convFuncV = &(*cfcell->getStorage())) == NULL)
+//     if (convFuncV == NULL)
+//       throw(SynthesisFTMachineError("cfcell->getStorage() == null"));
+
+//     // Load the CF if it not already loaded.  If a new CF is loaded,
+//     // check if it needs to be rotated.
+//     if (convFuncV->shape().product() == 0)
+//       {
+// 	Array<Complex>  tt=SynthesisUtils::getCFPixels(cfb->getCFCacheDir(), cfcell->fileName_p);
+// 	cfcell->setStorage(tt);
+
+// 	//cerr << (cfcell->isRotationallySymmetric_p?"o":"+");
+
+// 	// No rotation necessary if the CF is rotationally symmetric
+// 	if (!(cfcell->isRotationallySymmetric_p))
+// 	  {
+// 	    CFCell *baseCFC=NULL;
+// 	    // Rotate only if the difference between CF PA and VB PA
+// 	    // is greater than paTolerance.
+// 	    SynthesisUtils::rotate2(vbPA, *baseCFC, *cfcell, paTolerance_p);
+// 	  }
+// 	convFuncV = &(*cfcell->getStorage());
+//       }
+
+//     //cfShape.reference(cfcell->cfShape_p);
+//      cfShape.assign(convFuncV->shape().asVector());
+
+//      // Always extract the Mueller element value from mNdx.  mNdx
+//      // carries the direct mapping between Mueller Matrix and
+//      // Visibility vector.
+//      muellerElement=cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])->muellerElement_p;
+//      // muellerElement=cfcell->muellerElement_p; // This was the source of the w based Q and U gridding error.
     
-    //Bool finitePointingOffset_l=finitePointingOffset;
-    //Bool doPSFOnly_l=doPSFOnly;
-    //Double wVal_l=wVal;
-    //Complex nvalue_l=nvalue;
-    //Complex *convFuncV_l=convFuncV;
-    Int phaseGradOrigin_l[2]; 
-    phaseGradOrigin_l[0] = cached_phaseGrad_p.shape()(0)/2;
-    phaseGradOrigin_l[1] = cached_phaseGrad_p.shape()(1)/2;
+//     //    cfShape.assign(cfcell->cfShape_p);
+//      //runTimeG1_p += timer_p.real();
 
-    for(Int iy=-scaledSupport_ptr[1]; iy <= scaledSupport_ptr[1]; iy++) 
-      {
-	iloc_ptr[1]=SynthesisUtils::nint((scaledSampling_ptr[1]*iy+off_ptr[1])-1);
-	igrdpos_ptr[1]=loc_ptr[1]+iy;
-        iCFPos_ptr[1] =iloc_ptr[1]+convOrigin_ptr[1];
 
-	for(Int ix=-scaledSupport_ptr[0]; ix <= scaledSupport_ptr[0]; ix++) 
-	  {
-	    iloc_ptr[0]=SynthesisUtils::nint((scaledSampling_ptr[0]*ix+off_ptr[0])-1);
-	    igrdpos_ptr[0]=loc_ptr[0]+ix;
-	    iCFPos_ptr[0] =iloc_ptr[0]+convOrigin_ptr[0];
-	    wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
-				iCFPos_ptr,cfInc_p_ptr);//cfArea;
-	    if (wVal > 0.0) {wt = conj(wt);}
-	    norm += (wt);
+//     return convFuncV->getStorage(Dummy);
+//   };
+
+//   template <class T>
+//   void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
+//   				  const Double* off,
+//   				  const Int* loc,  Complex& cfArea,  
+//   				  const Int * __restrict__ iGrdPosPtr,
+//   				  Complex *__restrict__& convFuncV,
+// 				  const Int* convOrigin,
+//   				  Complex& nvalue,
+// 				  Double& wVal,
+//   				  Bool& /*finitePointingOffset*/,
+//   				  Bool& /*doPSFOnly*/,
+//   				  T* __restrict__ gridStore,
+//   				  Int* iloc,
+//   				  Complex& norm,
+//   				  Int* igrdpos)
+//   {
+//     Complex wt;
+//     const Int *tt=iloc;
+//     Bool Dummy;
+//     const Int *cfInc_ptr=cfInc_p.getStorage(Dummy);
+//     for(Int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
+//       {
+//   	iloc[0]=(Int)((scaledSampling[0]*ix+off[0])-1)+convOrigin[0];
+//   	igrdpos[0]=loc[0]+ix;
+
+//   	{
+//   	  wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
+//   			      tt,cfInc_ptr)/cfArea;
+//   	  if (wVal > 0.0) {wt = conj(wt);}
+//   	    norm += (wt);
+//   	    // if (finitePointingOffset && !doPSFOnly) 
+//   	    //   wt *= cached_phaseGrad_p(iloc[0]+phaseGradOrigin_l[0],
+//   	    // 			       iloc[1]+phaseGradOrigin_l[1]);
+
+//   	    // The following uses raw index on the 4D grid
+//   	    addTo4DArray(gridStore,iGrdPosPtr,gridInc_p, nvalue,wt);
+//   	}
+//       }
+//   }
+
+//   template <class T>
+//   Complex AWVisResampler::accumulateOnGrid(Array<T>& grid,Complex* __restrict__& convFuncV, 
+// 					   Complex& nvalue,Double& wVal, 
+// 					   Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
+// 					   Vector<Double>& off, Vector<Int>& convOrigin, 
+// 					   Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
+// 					   Double& /*sinDPA*/, Double& /*cosDPA*/,
+// 					   Bool& finitePointingOffset,
+// 					   Bool /*doPSFOnly*/)
+//   {
+//     Vector<Int> iloc(4,0);
+//     Bool Dummy;
+//     Complex wt;//, cfArea=1.0; 
+//     Complex norm=0.0;
+
+//     Vector<Int> iCFPos(4,0);
+//     const Int * __restrict__ gridInc_p_ptr= gridInc_p.getStorage(Dummy);
+//     const Int * __restrict__ iGrdPosPtr = igrdpos.getStorage(Dummy);
+//     T* __restrict__ gridStore = grid.getStorage(Dummy);
+// //     Int Nth = 1;
+// // #ifdef _OPENMP
+// //     Nth=max(omp_get_max_threads()-2,1);
+// // #endif
+// //     Nth = Nth;
+
+//     const Int* scaledSupport_ptr=scaledSupport.getStorage(Dummy);
+//     const Float *scaledSampling_ptr=scaledSampling.getStorage(Dummy);
+//     const Double *off_ptr=off.getStorage(Dummy);
+//     const Int *loc_ptr = loc.getStorage(Dummy);
+//     Int *iCFPos_ptr = iCFPos.getStorage(Dummy);
+//     const Int* convOrigin_ptr=convOrigin.getStorage(Dummy);
+//     Int *iloc_ptr=iloc.getStorage(Dummy);
+//     Int *igrdpos_ptr=igrdpos.getStorage(Dummy);
+//     Int *cfInc_p_ptr = cfInc_p.getStorage(Dummy);
+    
+//     //Bool finitePointingOffset_l=finitePointingOffset;
+//     //Bool doPSFOnly_l=doPSFOnly;
+//     //Double wVal_l=wVal;
+//     //Complex nvalue_l=nvalue;
+//     //Complex *convFuncV_l=convFuncV;
+//     Int phaseGradOrigin_l[2]; 
+//     phaseGradOrigin_l[0] = cached_phaseGrad_p.shape()(0)/2;
+//     phaseGradOrigin_l[1] = cached_phaseGrad_p.shape()(1)/2;
+
+//     for(Int iy=-scaledSupport_ptr[1]; iy <= scaledSupport_ptr[1]; iy++) 
+//       {
+// 	iloc_ptr[1]=SynthesisUtils::nint((scaledSampling_ptr[1]*iy+off_ptr[1])-1);
+// 	igrdpos_ptr[1]=loc_ptr[1]+iy;
+//         iCFPos_ptr[1] =iloc_ptr[1]+convOrigin_ptr[1];
+
+// 	for(Int ix=-scaledSupport_ptr[0]; ix <= scaledSupport_ptr[0]; ix++) 
+// 	  {
+// 	    iloc_ptr[0]=SynthesisUtils::nint((scaledSampling_ptr[0]*ix+off_ptr[0])-1);
+// 	    igrdpos_ptr[0]=loc_ptr[0]+ix;
+// 	    iCFPos_ptr[0] =iloc_ptr[0]+convOrigin_ptr[0];
+// 	    wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
+// 				iCFPos_ptr,cfInc_p_ptr);//cfArea;
+// 	    if (wVal > 0.0) {wt = conj(wt);}
+// 	    norm += (wt);
 	    if (finitePointingOffset)// && !doPSFOnly) 
 	      {
 		wt *= cached_phaseGrad_p(iloc_ptr[0]+phaseGradOrigin_l[0],
@@ -808,7 +808,7 @@ namespace casa{
 		  if(!flagCube(ipol,ichan,irow))
 		    { 
 		      apol=polMap_p[ipol];
-		  
+
 		      if((apol>=0) && (apol<nGridPol))
 			{
 			  igrdpos[2]=apol; igrdpos[3]=achan;
@@ -827,8 +827,9 @@ namespace casa{
 			      try
 				{
 				  convFuncV = getConvFunc_p(vbPA,cfShape, support, muellerElement,
-							    cfb, dataWVal, fndx, wndx, conjMNdx,mNdx,
-							    ipol, mCol);
+				  			    cfb, dataWVal, fndx, wndx, conjMNdx,mNdx,
+				  			    ipol, mCol);
+				
 				}
 			      catch (SynthesisFTMachineError& x)
 				{
@@ -836,8 +837,11 @@ namespace casa{
 				  log_l << x.getMesg() << LogIO::EXCEPTION;
 				}
 			      // Set the polarization plane of the gridded data to use for predicting with the CF from mCols column
-			      visGridElement=(int)(muellerElement%nDataPol);
-			      igrdpos[2]=polMap_p[visGridElement];
+			      // visGridElement=(int)(muellerElement%nDataPol);
+			      visGridElement = ipol;
+			      //cerr << "visGridElement : "<<visGridElement << " muellerElement : "<<muellerElement << " nDataPol :" << nDataPol << endl;
+			      igrdpos[2]= polMap_p[visGridElement];
+			      // cerr <<"apol "<< apol <<" ipol "<< ipol <<" igrdpos [2] : " << igrdpos[2] << " polMap_p " << polMap_p[visGridElement] << " visGridElement " << visGridElement << " muellerElement " << muellerElement << endl;
 			      //
 			      // Compute the incrmenets and center pixel for the current CF
 			      //

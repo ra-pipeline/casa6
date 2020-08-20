@@ -138,8 +138,8 @@ StokesIPeakPos      = [942,1130,0,0]; #Pixels
 # Change to this from the above after the change in 3rd party pkgs
 # around Jan. 1st week, 2017.  Also using tclean now for the imaging
 # instead of the old imager (im-tool).
-# StokesVPeak         =  0.00061497
-# StokesVRMS          =  0.00012994
+#StokesVPeak         =  0.00061497
+#StokesVRMS          =  0.00012994
 
 # Changes after fixing the w-term in prediction.  Stokes-V looks OK,
 # but the peak and therefore the RMS has changed.
@@ -147,12 +147,17 @@ StokesIPeakPos      = [942,1130,0,0]; #Pixels
 #StokesVRMS          =  0.0001952
 
 #Changes to ensure that ARD-14 merges with casa-master
-StokesVPeak         =  0.00217099
-StokesVRMS          =  0.00019424
+#StokesVPeak         =  0.00217099
+#StokesVRMS          =  0.00019424
+
+# Changes to the muellerElement parameter in CAS-12868
+StokesVPeak         =  0.00060449
+StokesVRMS          =  0.00012892
 
 
 StokesVPeakPosWorld = '08:11:29.219, +45.48.26.199'; #J2000
 StokesVPeakPos      = [1184,1346,1,0]; #Pixels
+StokesVPeakPos      = [1415,1008,1,0]; #Pixels in CAS-12868
 #
 #--------------------------------------------------------------
 #
