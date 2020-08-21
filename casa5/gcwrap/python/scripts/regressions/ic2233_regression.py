@@ -107,8 +107,12 @@ def ic2233_reg():
 
 # Changes to ensure merge of ARD-14 with casa-master
 
-StokesIPeak          =  0.87293589
-StokesIRMS           =  0.00401568
+#StokesIPeak          =  0.87293589
+#StokesIRMS           =  0.00401568
+
+#StokesI - CAS-12868 
+StokesIPeak          =  0.87298071
+StokesIRMS           =  0.00401557
 
 
 StokesIPeakPosWorld = '08:20:22.869, +44.40.38.993'; #J2000
@@ -151,12 +155,12 @@ StokesIPeakPos      = [942,1130,0,0]; #Pixels
 #StokesVRMS          =  0.00019424
 
 # Changes to the muellerElement parameter in CAS-12868
-StokesVPeak         =  0.00060449
-StokesVRMS          =  0.00012892
+StokesVPeak         =  0.00061675
+StokesVRMS          =  0.00013000
 
 
 StokesVPeakPosWorld = '08:11:29.219, +45.48.26.199'; #J2000
-StokesVPeakPos      = [1184,1346,1,0]; #Pixels
+#StokesVPeakPos      = [1184,1346,1,0]; #Pixels
 StokesVPeakPos      = [1415,1008,1,0]; #Pixels in CAS-12868
 #
 #--------------------------------------------------------------
@@ -243,12 +247,14 @@ def stats():
             #        (dVMaxPos==0).all()
             ):
             regstate=True;
+#            print dIMax, dIRMS, dVMax, dVRMS
             print >>logfile,"IC2233 Regression passed.";
             print ''
             print 'Regression PASSED'
             print ''
         else:
             regstate=False;
+#            print dIMax, dIRMS, dVMax, dVRMS
             print ''
             print 'Regression FAILED'
             print ''
