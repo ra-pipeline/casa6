@@ -218,7 +218,6 @@ class exportuvfits_test(unittest.TestCase):
         self.assertTrue(np.isclose(gain_got, gain_orig).all(), 'REQUANTIZER_GAIN columns not equal') 
         
 
-
 def suite():
     return [exportuvfits_test]        
 
