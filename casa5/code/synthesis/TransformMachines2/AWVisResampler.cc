@@ -837,8 +837,8 @@ namespace casa{
 				  log_l << x.getMesg() << LogIO::EXCEPTION;
 				}
 			      // Set the polarization plane of the gridded data to use for predicting with the CF from mCols column
-			      // visGridElement=(int)(muellerElement%nDataPol);
-			      visGridElement = ipol;
+			      visGridElement=fabs(muellerElement%nDataPol - (nDataPol-1));
+			      //visGridElement = ipol;
 			      //cerr << "visGridElement : "<<visGridElement << " muellerElement : "<<muellerElement << " nDataPol :" << nDataPol << endl;
 			      igrdpos[2]= polMap_p[visGridElement];
 			      // cerr <<"apol "<< apol <<" ipol "<< ipol <<" igrdpos [2] : " << igrdpos[2] << " polMap_p " << polMap_p[visGridElement] << " visGridElement " << visGridElement << " muellerElement " << muellerElement << endl;
