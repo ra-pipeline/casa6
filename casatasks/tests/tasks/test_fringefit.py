@@ -195,7 +195,7 @@ class Fringefit_refant_bookkeeping_tests(unittest.TestCase):
         refant_ind = 1
         fringefit(vis=self.msfile, caltable=self.sbdcal, refant='WB')
         tblocal.open(self.sbdcal)
-        print("Haha, yes", file=sys.stderr)
+        # print("Haha, yes", file=sys.stderr)
         fparam = tblocal.getcol('FPARAM')
         flag = tblocal.getcol('FLAG')
         tblocal.close()
