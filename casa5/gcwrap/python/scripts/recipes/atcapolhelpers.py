@@ -111,12 +111,12 @@ def qufromgain(caltable,badspw=[],badant=[],fieldids=[],paoffset=None):
                     parang[itim]=atan2( (cos(latr)*sin(har)),
                                         (sin(latr)*cos(decr)-cos(latr)*sin(decr)*cos(har)) )
 
-                ratio.resize(nrows/nants,nants)
-                parang.resize(nrows/nants,nants)
+                ratio.resize(nrows//nants,nants)
+                parang.resize(nrows//nants,nants)
                 parang+=paoff[ispw]*pi/180.
                 parangd=parang*(180.0/pi)
 
-                A=pl.ones((nrows/nants,3))
+                A=pl.ones((nrows//nants,3))
                 A[:,1]=pl.cos(2*parang[:,0])
                 A[:,2]=pl.sin(2*parang[:,0])
 
