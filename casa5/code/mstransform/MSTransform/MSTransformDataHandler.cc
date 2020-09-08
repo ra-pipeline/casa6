@@ -1285,7 +1285,6 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
             td.defineHypercolumn("TiledSigmaSpectrum", 3,stringToVector(MS::columnName(MS::SIGMA_SPECTRUM)));
         }
 
-	td.defineHypercolumn("TiledFlagCategory", 4,stringToVector(MS::columnName(MS::FLAG_CATEGORY)));
 	td.defineHypercolumn("TiledUVW", 2, stringToVector(MS::columnName(MS::UVW)));
 
 	if (asdmStManUse != USE_FOR_DATA_WEIGHT_SIGMA_FLAG)
@@ -1375,9 +1374,6 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 			newtab.bindColumn(MS::columnName(MS::DATA), sm);
 		}
 	}
-
-	TiledShapeStMan tiledStMan1fc("TiledFlagCategory",IPosition(4, tileShape(0), tileShape(1), 1, tileShape(2)));
-	newtab.bindColumn(MS::columnName(MS::FLAG_CATEGORY), tiledStMan1fc);
 
         if (createWeightSpectrumCols) {
             TiledShapeStMan tiledStMan2("TiledWgtSpectrum", tileShape);
@@ -1493,12 +1489,6 @@ Bool MSTransformDataHandler::fillSubTables(const Vector<MS::PredefinedColumns>&)
 
 	// UVW is the only other Measures column in the main table.
 	msc_p->uvwMeas().setDescRefCode(Muvw::castType(mscIn_p->uvwMeas().getMeasRef().getType()));
-
-	if (!mscIn_p->flagCategory().isNull() && mscIn_p->flagCategory().isDefined(0))
-	{
-		msc_p->setFlagCategories(mscIn_p->flagCategories());
-	}
-
 
 	timer.mark();
 	if (!fillDDTables()) return false;

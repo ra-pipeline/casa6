@@ -214,7 +214,6 @@ void MSTransformManager::initialize()
 	channelSelector_p = NULL;
 
 	// Output MS structure related members
-	inputFlagCategoryAvailable_p = false;
 	inputWeightSpectrumAvailable_p = false;
 	weightSpectrumFromSigmaFilled_p = false;
 	correctedToData_p = false;
@@ -1501,7 +1500,6 @@ void MSTransformManager::setup()
 	// - note also that the availability of WEIGHT_SPECTRUM in the input MS needs
 	// to be checked even before, as it is needed when doing
 	// dataHandler_p->makeMSBasicStructure() in createOutputMSStructure() - CAS-11269
-	checkFillFlagCategory();
         checkFillWeightSpectrum();
 
 	// Check if we really need to combine SPWs
@@ -4853,24 +4851,6 @@ void MSTransformManager::calculateNewWeightAndSigmaFactors()
 }
 
 // -----------------------------------------------------------------------
-// Method to check if flag category has to be filled
-// -----------------------------------------------------------------------
-void MSTransformManager::checkFillFlagCategory()
-{
-	inputFlagCategoryAvailable_p = false;
-	if (	!selectedInputMsCols_p->flagCategory().isNull()
-			&& selectedInputMsCols_p->flagCategory().isDefined(0)
-			&& selectedInputMsCols_p->flagCategory()(0).shape() == 3)
-	{
-		inputFlagCategoryAvailable_p = true;
-		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-				<< "Optional column FLAG_CATEGORY found in input MS will be written to output MS" << LogIO::POST;
-	}
-
-	return;
-}
-
-// -----------------------------------------------------------------------
 // Method to check if weight spectrum column has to be filled
 // -----------------------------------------------------------------------
 void MSTransformManager::checkFillWeightSpectrum()
@@ -6527,27 +6507,6 @@ void MSTransformManager::fillDataCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 			}
 		}
 	}
-
-    // Special case for flag category
-    if (inputFlagCategoryAvailable_p)
-    {
-    	if (spectrumReshape_p)
-    	{
-    		IPosition transformedCubeShape = getShape(); //[nC,nF,nR]
-    		IPosition inputFlagCategoryShape = vb->flagCategory().shape(); // [nC,nF,nCategories,nR]
-    		IPosition flagCategoryShape(4,	inputFlagCategoryShape(1),
-    										transformedCubeShape(2),
-    										inputFlagCategoryShape(2),
-    										transformedCubeShape(2));
-    		Array<Bool> flagCategory(flagCategoryShape,false);
-
-        	outputMsCols_p->flagCategory().putColumnCells(rowRef, flagCategory);
-    	}
-    	else
-    	{
-        	outputMsCols_p->flagCategory().putColumnCells(rowRef, vb->flagCategory());
-    	}
-    }
 
 	return;
 }

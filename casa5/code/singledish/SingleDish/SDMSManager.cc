@@ -227,27 +227,6 @@ void SDMSManager::fillCubeToDataCols(vi::VisBuffer2 *vb,RefRows &rowRef,Cube<Flo
 		  }
 	}
 
-    // Special case for flag category
-    if (inputFlagCategoryAvailable_p)
-    {
-    	if (spectrumReshape_p)
-    	{
-    		IPosition transformedCubeShape = getShape(); //[nC,nF,nR]
-    		IPosition inputFlagCategoryShape = vb->flagCategory().shape(); // [nC,nF,nCategories,nR]
-    		IPosition flagCategoryShape(4,	inputFlagCategoryShape(1),
-    										transformedCubeShape(2),
-    										inputFlagCategoryShape(2),
-    										transformedCubeShape(2));
-    		Array<Bool> flagCategory(flagCategoryShape,false);
-
-        	outputMsCols_p->flagCategory().putColumnCells(rowRef, flagCategory);
-    	}
-    	else
-    	{
-        	outputMsCols_p->flagCategory().putColumnCells(rowRef, vb->flagCategory());
-    	}
-    }
-
 	return;
 }
 

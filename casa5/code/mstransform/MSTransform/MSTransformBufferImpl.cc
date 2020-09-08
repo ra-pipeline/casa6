@@ -1107,32 +1107,6 @@ const Cube<Float> & MSTransformBufferImpl::sigmaSpectrum () const
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Array<Bool> & MSTransformBufferImpl::flagCategory () const
-{
-	if (not manager_p->inputFlagCategoryAvailable_p)
-	{
-		manager_p->logger_p << LogIO::EXCEPTION << LogOrigin("MSTransformBufferImpl", __FUNCTION__)
-				<< "FlagCategory requested but FLAG_CATEGORY column not present in input MS" << LogIO::POST;
-	}
-
-	if (not manager_p->spectrumReshape_p)
-	{
-		return manager_p->getVisBuffer()->flagCategory();
-	}
-	else if (not flagCategoryOk_p)
-	{
-		uInt nCategories = manager_p->getVisBuffer()->flagCategory().shape()(2); // [nC,nF,nCategories,nR]
-		IPosition flagCategoryShape(4,nCorrelations_p,nChannels_p,nCategories,nRows_p);
-		flagCategory_p.resize(flagCategoryShape,false);
-		flagCategoryOk_p = true;
-	}
-
-	return flagCategory_p;
-}
-
-// -----------------------------------------------------------------------
-//
-// -----------------------------------------------------------------------
 const Vector<Float> & MSTransformBufferImpl::feedPa (Double time) const
 {
 	return manager_p->getVisBuffer()->feedPa(time);

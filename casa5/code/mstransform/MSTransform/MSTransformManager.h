@@ -481,7 +481,6 @@ protected:
 	void calculateNewWeightAndSigmaFactors();
 
 	// Column check
-	void checkFillFlagCategory();
 	void checkFillWeightSpectrum();
 	void checkDataColumnsAvailable();
 	void checkDataColumnsToFill();
@@ -1423,7 +1422,6 @@ protected:
 	vi::FrequencySelectionUsingChannels *channelSelector_p;
 
 	// Output casacore::MS structure related members
-	casacore::Bool inputFlagCategoryAvailable_p;
 	casacore::Bool correctedToData_p;
 	casacore::Bool doingData_p;
 	casacore::Bool doingCorrected_p;

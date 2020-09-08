@@ -211,7 +211,6 @@ public:
     const casacore::Cube<casacore::Float> & visCubeFloat () const; // [nC,nF,nR]
     const casacore::Cube<casacore::Float> & weightSpectrum () const; // [nC,nF,nR]
     const casacore::Cube<casacore::Float> & sigmaSpectrum () const; // [nC,nF,nR]
-    const casacore::Array<casacore::Bool> & flagCategory () const; // [nC,nF,nCategories,nR]
 
 	casacore::IPosition getShape () const;
 	casacore::Int nRows () const;
@@ -320,7 +319,6 @@ private:
 	mutable casacore::Cube<casacore::Float> visCubeFloat_p;
 	mutable casacore::Cube<casacore::Float> weightSpectrum_p;
 	mutable casacore::Cube<casacore::Float> sigmaSpectrum_p;
-	mutable casacore::Array<casacore::Bool> flagCategory_p;
 	mutable casacore::Vector<casacore::Float> feedPa_p;
 	mutable casacore::Vector<casacore::Float> parang_p;
 	mutable casacore::Vector<casacore::MDirection> azel_p;
@@ -362,7 +360,6 @@ private:
 	mutable casacore::Bool visCubeFloatOk_p;
 	mutable casacore::Bool weightSpectrumOk_p;
 	mutable casacore::Bool sigmaSpectrumOk_p;
-	mutable casacore::Bool flagCategoryOk_p;
 	mutable casacore::Bool feedPaOk_p;
 	mutable casacore::Bool parangOk_p;
 	mutable casacore::Bool azelOk_p;

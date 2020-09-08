@@ -65,7 +65,6 @@ public:
 
 	// General TVI info (common for all sub-classes)
     casacore::Bool existsColumn (VisBufferComponent2 id) const;
-    casacore::Bool flagCategoryExists () const {return false;}
 
 	// casacore::List of methods that should be implemented by derived classes
     // virtual void flag(casacore::Cube<casacore::Bool>& flagCube) const = 0;
