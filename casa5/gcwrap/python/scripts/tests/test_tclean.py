@@ -3404,14 +3404,16 @@ class test_hetarray_imaging(testref_base):
      Type 2 :  Antennas have different pointing offsets (groups of antennas and time-dependence ) :  gridder='awproject'. [ Later, via CAS-11191, for 'mosaic' too ]
 
      Current Test list : 
+     # Added for CASA 6.1
      test_het_pointing_offsets_awproject_cube :  With CAS-12617  :  Test antenna-dependent and time-dependent pointing offset corrections
      test_het_pointing_offsets_awproject_mtmfs :  With CAS-12617 :  Test antenna-dependent and time-dependent pointing offset correct
+     # Added for CASA 6.2
+     test_het_antenna_mosaic_cube_alma :   With CAS-13010 : Test ALMA 7m+12m dataset with and without cross-baselines.  
+     test_het_antenna_mosaic_cube_ngvla :  With CAS-12010 (also CAS-11464) : Test model prediction for a generic het array with dish diameter modified in the ANTENNA subtable. 
 
      Tests to add later : 
      test_het_pointing_offsets_mosaic_cube :   With CAS-11191  :  Test antenna-dependent and time-dependent pointing offset correct
      test_het_pointing_offsets_mosaic_mtmfs :    With CAS-11191  :  Test antenna-dependent and time-dependent pointing offset correct
-     test_het_antenna_mosaic :   Test ALMA 7m+12m dataset with and without cross-baselines.  
-     test_het_antenna_mosaic_simulate :  With CAS-11464 : Test model prediction for a generic het array with dish diameter modified in the ANTENNA subtable. 
      '''     
           
      def test_het_pointing_offsets_awproject_cube(self):
@@ -3626,6 +3628,153 @@ class test_hetarray_imaging(testref_base):
           self.checkfinal(report1+report2+report3)
 
      ###########################
+
+
+     def test_het_antenna_mosaic_cube_alma(self):
+          '''
+          This dataset has two groups of antennas (12m and 7m) with cross baselines. 
+          This test exercises the mosaic gridder for joint imaging of 12m, 7m and cross baseline data.
+          It images 12m, 7m, cross baselines separately and together and matches expected flux with the measured fluxes. 
+          It tests the use of canned ALMA primary beam models in heterogeneous array imaging mode.
+          The simulated dataset consists of one 1Jy source. Therefore, the PB at the location of the source should match the intensity value. 
+          '''
+          self.prepData('refim_sim_hetarray_alma.ms')
+          msname = self.msfile
+          #msname = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/refim_sim_hetarray_alma.ms'
+
+          imsize=1024
+          cell='0.4arcsec'
+          spw='0:0~2'
+          niter=100
+
+          # Truth values are derived in the notebook associated with CAS-13010. 
+          int_12m = 0.785
+          int_7m = 0.93
+          int_cross = np.sqrt( int_12m * int_7m )
+          int_all = 0.80 
+          int_mos = 0.977
+          
+          ### ALMA : 12m only, one field
+          tclean(vis=msname,   antenna='A*&', field='0', spw=spw,  imagename=self.img+'.12m.single',
+                 imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s -40d44m21.5s',
+                 specmode='cube',   interpolation='nearest',   nchan=3,
+                 gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
+                 conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural')
+
+          ## Check that source intensity and PB are the same (to get accurate flux recovery)
+          report1=self.th.checkall(imval=[
+                                          (self.img+'.12m.single.image' ,int_12m,[512,512,0,0]), 
+                                          (self.img+'.12m.single.pb' ,int_12m,[512,512,0,0]) ] )
+
+          
+          ### ALMA : 7m only, one field
+          tclean(vis=msname,   antenna='J*,N*&', field='0', spw=spw,   imagename=self.img+'.7m.single',
+                 imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s -40d44m21.5s',
+                 specmode='cube',   interpolation='nearest',   nchan=3,
+                 gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
+                 conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural')
+
+          ## Check that source intensity and PB are the same (to get accurate flux recovery)
+          report2=self.th.checkall(imval=[
+                                          (self.img+'.7m.single.image' ,int_7m,[512,512,0,0]), 
+                                          (self.img+'.7m.single.pb' ,int_7m,[512,512,0,0]) ] )
+
+          
+          ### ALMA : Cross baselines only, one field
+          tclean(vis=msname,   antenna='A* && J*,N*', field='0', spw=spw,   imagename=self.img+'.cross.single',
+                 imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s -40d44m21.5s',
+                 specmode='cube',   interpolation='nearest',   nchan=3,
+                 gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
+                 conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural')
+
+          ## Check that source intensity and PB are the same (to get accurate flux recovery)
+          report3=self.th.checkall(imval=[
+                                          (self.img+'.cross.single.image' ,int_cross,[512,512,0,0]), 
+                                          (self.img+'.cross.single.pb' ,int_cross,[512,512,0,0]) ] )
+
+          
+          ### ALMA : All baselines, one field
+          tclean(vis=msname,   antenna='*', field='0', spw=spw,   imagename=self.img+'.all.single',
+                 imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s -40d44m21.5s',
+                 specmode='cube',   interpolation='nearest',   nchan=3,
+                 gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
+                 conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural')
+  
+          ## Check that source intensity and PB are the same (to get accurate flux recovery)
+          report4=self.th.checkall(imval=[
+                                          (self.img+'.all.single.image' ,int_all,[512,512,0,0]), 
+                                          (self.img+'.all.single.pb' ,int_all,[512,512,0,0]) ] )
+
+        
+          ### ALMA : All baselines, two pointing mosaic
+          tclean(vis=msname,   antenna='*', field='0,1', spw=spw,   imagename=self.img+'.all.mosaic',
+                 imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s -40d44m21.5s',
+                 specmode='cube',   interpolation='nearest',   nchan=3,
+                 gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
+                 conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural')
+  
+          ## Check that source intensity and PB are the same (to get accurate flux recovery)
+          report5=self.th.checkall(imval=[
+                                          (self.img+'.all.mosaic.image' ,int_mos,[512,512,0,0]), 
+                                          (self.img+'.all.mosaic.pb' ,int_mos,[512,512,0,0]) ] )
+
+        
+          self.checkfinal(report1+report2+report3+report4+report5)
+
+###########################
+
+
+     def test_het_antenna_mosaic_cube_ngvla(self):
+          '''
+          This dataset has two groups of antennas (18m and 6m) with cross baselines. 
+          This test exercises the mosaic gridder for joint imaging of 18m, 6m and cross baseline data.
+          This test uses default Airy Disk primary beam models generated purely from the ANTENNA table's diameter column. 
+          This test has a non-standard (unknown) observatory name and represents the use case of an arbitrary telescope
+                  for which primary beam models are unknown and whose size is guided only by the ANTENNA subtable. 
+          The simulated dataset consists of one 1Jy source. Therefore, the PB at the location of the source should match the intensity value. 
+          '''
+          self.prepData('refim_sim_hetarray_ngvla.ms')
+          msname = self.msfile
+          #msname = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/refim_sim_hetarray_ngvla.ms'
+
+          imsize=2048
+          cell='0.5arcsec'
+          spw='0:0~2'
+          niter=100
+
+          # Truth values are derived in the notebook associated with CAS-13010. 
+          int_single = 0.602
+          int_mos = 0.747
+        
+          ### NGVLA : All baselines, one field
+          tclean(vis=msname,   antenna='*', field='0', spw=spw,   imagename=self.img+'.all.single',
+                 imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s +40d44m21.5s',
+                 specmode='cube',   interpolation='nearest',   nchan=3,
+                 gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
+                 conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural')
+  
+          ## Check that source intensity and PB are the same (to get accurate flux recovery)
+          report1=self.th.checkall(imval=[
+                                          (self.img+'.all.single.image' ,int_single,[1024,1024,0,0]), 
+                                          (self.img+'.all.single.pb' ,int_single,[1024,1024,0,0]) ] )
+
+        
+          ### NGVLA : All baselines, two pointing mosaic
+          tclean(vis=msname,   antenna='*', field='0,1', spw=spw,   imagename=self.img+'.all.mosaic',
+                 imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s +40d44m21.5s',
+                 specmode='cube',   interpolation='nearest',   nchan=3,
+                 gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
+                 conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural')
+  
+          ## Check that source intensity and PB are the same (to get accurate flux recovery)
+          report2=self.th.checkall(imval=[
+                                          (self.img+'.all.mosaic.image' ,int_mos,[1024,1024,0,0]), 
+                                          (self.img+'.all.mosaic.pb' ,int_mos,[1024,1024,0,0]) ] )
+
+        
+          self.checkfinal(report1+report2)
+
+
 
 #####################################################
 #####################################################
