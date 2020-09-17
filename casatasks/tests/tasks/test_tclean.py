@@ -161,7 +161,7 @@ class testref_base(unittest.TestCase):
 
      def tearDown(self):
           """ don't delete it all """
-#          self.delData()
+          #self.delData()
 
      # Separate functions here, for special-case tests that need their own MS.
      def prepData(self,msname=""):
@@ -3747,7 +3747,7 @@ class test_hetarray_imaging(testref_base):
           int_mos = 0.747
         
           ### NGVLA : All baselines, one field
-          tclean(vis=msname,   antenna='*', field='0', spw=spw,   imagename=self.img+'.all.single',
+          tclean(vis=msname,   antenna='*', field='0', spw=spw,   imagename=self.img+'ng.all.single',
                  imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s +40d44m21.5s',
                  specmode='cube',   interpolation='nearest',   nchan=3,
                  gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
@@ -3755,12 +3755,12 @@ class test_hetarray_imaging(testref_base):
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
           report1=self.th.checkall(imval=[
-                                          (self.img+'.all.single.image' ,int_single,[1024,1024,0,0]), 
-                                          (self.img+'.all.single.pb' ,int_single,[1024,1024,0,0]) ] )
+                                          (self.img+'ng.all.single.image' ,int_single,[1024,1024,0,0]), 
+                                          (self.img+'ng.all.single.pb' ,int_single,[1024,1024,0,0]) ] )
 
         
           ### NGVLA : All baselines, two pointing mosaic
-          tclean(vis=msname,   antenna='*', field='0,1', spw=spw,   imagename=self.img+'.all.mosaic',
+          tclean(vis=msname,   antenna='*', field='0,1', spw=spw,   imagename=self.img+'ng.all.mosaic',
                  imsize=imsize,   cell=cell,  phasecenter='J2000 +19h59m28.5s +40d44m21.5s',
                  specmode='cube',   interpolation='nearest',   nchan=3,
                  gridder='mosaic',   normtype='flatnoise',    wbawp=True,  pblimit=0.05,    
@@ -3768,8 +3768,8 @@ class test_hetarray_imaging(testref_base):
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
           report2=self.th.checkall(imval=[
-                                          (self.img+'.all.mosaic.image' ,int_mos,[1024,1024,0,0]), 
-                                          (self.img+'.all.mosaic.pb' ,int_mos,[1024,1024,0,0]) ] )
+                                          (self.img+'ng.all.mosaic.image' ,int_mos,[1024,1024,0,0]), 
+                                          (self.img+'ng.all.mosaic.pb' ,int_mos,[1024,1024,0,0]) ] )
 
         
           self.checkfinal(report1+report2)
