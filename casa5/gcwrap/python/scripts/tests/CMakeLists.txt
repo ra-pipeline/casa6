@@ -33,7 +33,6 @@ casa_add_python( tools tools_tests_python lib/python${PYTHONV}/tests
   test_concat.py
   test_conjugatevis.py
   test_coordsys.py
-  test_createmultims.py
   test_cvel.py
   test_cvel2.py
   test_cvelfreqs.py
@@ -51,11 +50,11 @@ casa_add_python( tools tools_tests_python lib/python${PYTHONV}/tests
   test_getchunk.py
   test_gencal.py
   test_hanningsmooth.py
-  test_hanningsmooth2.py
   test_ia_adddegaxes.py
   test_ia_addnoise.py
   test_ia_boxcar.py
   test_ia_calcmask.py
+  test_ia_collapse.py
   test_ia_continuumsub.py
   test_ia_constructors.py
   test_ia_commonbeam.py
@@ -133,16 +132,10 @@ casa_add_python( tools tools_tests_python lib/python${PYTHONV}/tests
   test_msmd.py
   test_mstransform.py
   test_mstransform_mms.py
-  test_mstransform_subset.py
-  test_mst_cvel.py
-  test_mst_cvelB.py
-  test_mst_split.py
   test_nrobeamaverage.py
-  test_oldhanningsmooth.py
   test_oldsplit.py
   test_mstool.py
   test_partition.py
-  test_partitionHelper.py
   test_plotants.py
   test_plotcal.py
   test_plotms.py
@@ -166,7 +159,6 @@ casa_add_python( tools tools_tests_python lib/python${PYTHONV}/tests
   test_po_sigmalinpolposang.py
   test_po_totpolint.py
   test_predictcomp.py
-  test_rerefant.py
   test_report.py
   test_rg_selectedchannels.py
   test_rg_frombcs.py
@@ -240,6 +232,7 @@ casa_add_python( tools tools_tests_python lib/python${PYTHONV}/tests
   test_req_task_uvmodelfit.py
   test_req_task_vishead.py
   test_req_task_visstat.py
+  test_req_task_rerefant.py
 
   ### stakeholders
   test_stk_alma_pipeline_imaging.py
@@ -255,7 +248,6 @@ casa_add_python( tools tools_tests_python lib/python${PYTHONV}/tests
   test_splattotable.py
   test_split.py
   test_spxfit.py
-  test_oldstatwt.py
   test_testconcat.py
   test_uvcontsub.py
   test_uvcontsub3.py
