@@ -6,11 +6,12 @@ import unittest
 
 import numpy as np
 
-datapath = 'regression/unittest/uvfits/'
-datapath2 = 'regression/unittest/exportuvfits/'
+#datapath = 'regression/unittest/uvfits/'
+#datapath2 = 'regression/unittest/exportuvfits/'
 
-is_CASA6 = True
-try:
+from casatasks.private.casa_transition import *
+
+if is_CASA6:
     from casatasks import exportuvfits, importuvfits
     from casatools import ctsys
     from casatools import ms as mstool
@@ -18,19 +19,27 @@ try:
     from casatools import table
     from casatools import quanta
     ctsys_resolve = ctsys.resolve
-except ImportError:
+    ctsys_resolve2 = ctsys.resolve
+    # datapath = ctsys.resolve('regression/unittest/exportuvfits')
+else:
     from tasks import *
     from taskinit import *
     import casac
     from __main__ import *
     quanta = qatool
     table = tbtool
+    casa_stack_rethrow = stack_frame_find().get('__rethrow_casa_exceptions', False)
     is_CASA6 = False
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data'):
-        data_root = os.environ.get('CASAPATH').split()[0] + '/data'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
+        data_root = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'
+    else:
+        data_root = os.environ.get('CASAPATH').split()[0] + '/casa-data-req'
+    dp = data_root + '/visibilities/other'
     def ctsys_resolve(apath):
-        return os.path.join(data_root, apath)
+        return os.path.join(dp, apath)
 
+datapath = ctsys_resolve(os.path.join('visibilities','other'))
+ 
 '''
 Unit tests for UVFITS I/O tasks.
 
@@ -73,6 +82,9 @@ class exportuvfits_test(unittest.TestCase):
     cas_11860 = 'cas-11860.uvfits'
     cas_11860_r = 'cas-11860_reimported.ms'
 
+    uvfits_test_ms = 'uvfits_test.ms'
+    cas_3307 = 'cas-3307.ms'
+
     def setUp(self):
         self.qa = quanta( )
         #pass
@@ -109,7 +121,7 @@ class exportuvfits_test(unittest.TestCase):
         for f in [self.cas_5492, self.cas_11860]:
             if os.path.exists(f):
                 os.remove(f)
-        for f in [self.cas_11860_r]:
+        for f in [self.uvfits_test_ms, self.cas_3307, self.cas_11860_r]:
             if os.path.exists(f):
                 shutil.rmtree(f)
         if self.do_teardown:
@@ -141,30 +153,40 @@ class exportuvfits_test(unittest.TestCase):
     
     def test_export_overwrite(self):
         """CAS-5492: test the overwrite parameter when exporting MSes to uvfits"""
-        msname = ctsys_resolve(datapath + "uvfits_test.ms")
+        msname = self.uvfits_test_ms
+        shutil.copytree(os.path.join(datapath, msname), msname)
         fitsname = self.cas_5492
-        self.assertTrue(exportuvfits(fitsfile=fitsname, vis=msname))
-        # fail because overwrite=False
+        res = exportuvfits(fitsfile=fitsname, vis=msname)
         if is_CASA6:
+            self.assertTrue(res == None)
+        else:
+            self.assertTrue(res)
+    
+        # fail because overwrite=False
+        if is_CASA6 or casa_stack_rethrow:
             self.assertRaises(Exception, exportuvfits, vis=msname, fitsfile=fitsname, overwrite=False)
         else:
             self.assertFalse(exportuvfits(vis=msname, fitsfile=fitsname, overwrite=False))
         # succeed because overwrite=True
-        self.assertTrue(exportuvfits(fitsfile=fitsname, vis=msname, overwrite=True))
+        res = exportuvfits(fitsfile=fitsname, vis=msname, overwrite=True)
         if is_CASA6:
-            self.assertRaises(Exception, exportuvfits, msname, fitsname, overwrite=False)
+            self.assertTrue(res == None)
         else:
-            self.assertFalse(exportuvfits(msname, fitsname, overwrite=False))
-        self.assertTrue(exportuvfits(msname, fitsname, overwrite=True))
-
+            self.assertTrue(res)
+ 
     def test_syspower(self):
         """
             CAS-11860 test exporting SYSPOWER table. Test exports and then re-imports and checks that
             values in the reimported SYSPOWER table are correct
         """
-        msname = ctsys_resolve(datapath2 + 'cas-3307.ms')
+        msname = self.cas_3307
+        shutil.copytree(os.path.join(datapath, msname), msname)
         fitsname = self.cas_11860
-        self.assertTrue(exportuvfits(fitsfile=fitsname, vis=msname))
+        res = exportuvfits(fitsfile=fitsname, vis=msname)
+        if is_CASA6:
+            self.assertTrue(res == None)
+        else:
+            self.assertTrue(res)
         # reimport
         msname2 = self.cas_11860_r
         importuvfits(fitsfile=fitsname, vis=msname2)
