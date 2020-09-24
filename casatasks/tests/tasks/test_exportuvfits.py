@@ -6,9 +6,6 @@ import unittest
 
 import numpy as np
 
-#datapath = 'regression/unittest/uvfits/'
-#datapath2 = 'regression/unittest/exportuvfits/'
-
 from casatasks.private.casa_transition import *
 
 if is_CASA6:
@@ -20,7 +17,6 @@ if is_CASA6:
     from casatools import quanta
     ctsys_resolve = ctsys.resolve
     ctsys_resolve2 = ctsys.resolve
-    # datapath = ctsys.resolve('regression/unittest/exportuvfits')
 else:
     from tasks import *
     from taskinit import *
@@ -34,9 +30,8 @@ else:
         data_root = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'
     else:
         data_root = os.environ.get('CASAPATH').split()[0] + '/casa-data-req'
-    dp = data_root + '/visibilities/other'
     def ctsys_resolve(apath):
-        return os.path.join(dp, apath)
+        return os.path.join(data_root, apath)
 
 datapath = ctsys_resolve(os.path.join('visibilities','other'))
  
@@ -91,32 +86,6 @@ class exportuvfits_test(unittest.TestCase):
         #if self.need_to_initialize:
         #    self.initialize()
 
-    #def initialize(self):
-        # The realization that need_to_initialize needs to be
-        # a class variable more or less came from
-        # http://www.gossamer-threads.com/lists/python/dev/776699
-    #    self.__class__.need_to_initialize = False
-
-    #    if not os.path.exists(self.origms):
-            # Copying is technically unnecessary for split,
-            # but self.self.origms is shared by other tests, so making
-            # it readonly might break them.
-    #        shutil.copytree(datapath + self.inpms, self.origms)
-
-    #    if os.path.exists(self.fitsfile):
-    #        os.remove(self.fitsfile)
-
-     #   try:
-     #       exportuvfits(self.origms, self.fitsfile, padwithflags=True)
-     #       self.records['exported'] = os.path.exists(self.fitsfile)
-
-      #      if self.records['exported']:
-      #          importuvfits(self.fitsfile, self.msfromfits)
-     #   except Exception, e:
-     #       print "Error exporting or importing uv data"
-     #       raise e
-
-
     def tearDown(self):
         for f in [self.cas_5492, self.cas_11860]:
             if os.path.exists(f):
@@ -131,26 +100,6 @@ class exportuvfits_test(unittest.TestCase):
             os.remove(self.fitsfile)
             self.do_teardown = False
 
-    #def test_sts(self):
-    #    """Subtables, time avg. without correlation selection"""
-    #    self.check_subtables('', [(4, 1)])
-        
-    #def test_data(self):
-    #    """DATA[2],   time avg. without correlation selection"""
-    #    check_eq(self.records['']['data'],
-    #             numpy.array([[ 0.14428490-0.03145669j],
-    #                          [-0.00379944+0.00710297j],
-    #                          [-0.00381106-0.00066403j],
-    #                          [ 0.14404297-0.04763794j]]),
-    #             0.0001)
-        
-    #def test_wt(self):
-    #    """WEIGHT[5], time avg. without correlation selection"""
-    #    check_eq(self.records['']['weight'],
-    #             numpy.array([143596.34375, 410221.34375,
-    #                          122627.1640625, 349320.625]),
-    #             1.0)
-    
     def test_export_overwrite(self):
         """CAS-5492: test the overwrite parameter when exporting MSes to uvfits"""
         msname = self.uvfits_test_ms
@@ -238,8 +187,6 @@ class exportuvfits_test(unittest.TestCase):
         gain_orig = sys_orig.getcol('REQUANTIZER_GAIN')
         gain_got = sys_got.getcol('REQUANTIZER_GAIN')
         self.assertTrue(np.isclose(gain_got, gain_orig).all(), 'REQUANTIZER_GAIN columns not equal') 
-        
-
 
 def suite():
     return [exportuvfits_test]        
