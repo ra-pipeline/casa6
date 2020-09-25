@@ -90,4 +90,3 @@ CASA 6 currently includes:
   2. casafeather
   3. casalogger
   4. casaplotserver
-
