@@ -94,8 +94,8 @@ casa_add_library( synthesis
 #  TransformMachines/cDataToGridImpl.cc
   TransformMachines/BeamCalc.cc
   TransformMachines/BeamCalcParams.cc
-  TransformMachines/ZernikeCalc.cc
-  TransformMachines/ZernikeCalcParams.cc
+#  TransformMachines/ZernikeCalc.cc
+#  TransformMachines/ZernikeCalcParams.cc
   TransformMachines/DBeamSkyJones.cc
   TransformMachines/FTMachine.cc
   TransformMachines/GridFT.cc
@@ -747,7 +747,7 @@ install (FILES
        )
 install (FILES
 	TransformMachines/BeamCalc.h
-	TransformMachines/ZernikeCalc.h
+#	TransformMachines/ZernikeCalc.h
 	TransformMachines/BeamSkyJones.h
 	TransformMachines/BeamSquint.h
 	TransformMachines/CFCache.h
