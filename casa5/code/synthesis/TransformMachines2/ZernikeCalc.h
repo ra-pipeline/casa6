@@ -43,23 +43,16 @@ namespace casa{
   // given user initialization list
 
   // typedef struct {
-  //   int pol; // polarization enurated type is a temporary fix
+  //   int pol; // polarization enumerated type is a temporary fix
   //   int spw; // 0...N
   //   int antType; // Index to distinguish antenna types for hetero array
-
+  //   float bandNumber; // To traverse an enum of the bands to be setup later.
   //   float freq; // In Hz
   //   float antDia; // In metres
 
-  //   int n[145];
-  //   int m[145];
-
-  //   double ampR[145];
-  //   double ampI[145];
   // } ZernikeCalcCoeffs2;
 
-  // extern ZernikeCalcCoeffs2 VLA_L0;
-  // extern ZernikeCalcCoeffs2 VLA_R0;
-  // extern ZernikeCalcCoeffs2 MeerKAT_X0;
+  // extern ZernikeCalcCoeffs2 VLA;
   // extern ZernikeCalcCoeffs2 MeerKAT_Y0;
 
   // typedef struct 
@@ -242,6 +235,9 @@ namespace casa{
 
     casa::ApertureCalcParams ap;
     casacore::CountedPtr< ZernikePolyCalc > ZPC_p;
+    const float VLA_dia = 25.0;
+    const float MeerKAT_dia = 13.5;
+    
   };
 };
 

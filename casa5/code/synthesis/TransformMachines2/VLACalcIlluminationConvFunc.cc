@@ -282,11 +282,11 @@ namespace casa{
       cout << "Using BeamCalc" << endl;
       BeamCalc::Instance()->calculateAperture(&ap);
     }
+    // else if (whichcalc == "ZC"){
+    //   cout << "Using ZernikeCalc" << endl;
+    //   ZernikeCalc::Instance()->buildApertureZ(&ap);
+    // }
     else if (whichcalc == "ZC"){
-      cout << "Using ZernikeCalc" << endl;
-      ZernikeCalc::Instance()->buildApertureZ(&ap);
-    }
-    else if (whichcalc == "ZC2"){
       cout<<"Using ZernikeCalc2" << endl;
       ZC_p->buildAperture(ap);
     }
