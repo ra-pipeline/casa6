@@ -173,28 +173,28 @@ image* image::adddegaxes(
             return nullptr;
         }
         if (_imageF) {
-            casa::SPCIIF myim = _imageF;
+            SPCIIF myim = _imageF;
             return _adddegaxes(
                 myim, outfile, direction, spectral, stokes,
                 linear, tabular, overwrite, silent
             );
         }
         else if (_imageD) {
-            casa::SPCIID myim = _imageD;
+            SPCIID myim = _imageD;
             return _adddegaxes(
                 myim, outfile, direction, spectral, stokes,
                 linear, tabular, overwrite, silent
             );
         }
         else if (_imageC) {
-            casa::SPCIIC myim = _imageC;
+            SPCIIC myim = _imageC;
             return _adddegaxes(
                 myim, outfile, direction, spectral, stokes,
                 linear, tabular, overwrite, silent
             );
         }
         else if (_imageDC) {
-            casa::SPCIIC myim = _imageC;
+            SPCIIDC myim = _imageDC;
             return _adddegaxes(
                 myim, outfile, direction, spectral, stokes,
                 linear, tabular, overwrite, silent
