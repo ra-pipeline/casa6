@@ -3245,10 +3245,13 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   // Discern number of Solutions and how many VI2 chunks per each
   Int nSol(0);
   Vector<Int> nChPSol(1000,0);  // nominal size; will enlarge as needed, and trim at end
+  SDBList old_sdbs;
 
   {
     //cout << "Counting chunks and solutions..." << endl;
     uInt isol(0);
+
+    
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       // NB: this loop NEVER touches the the subChunks, since
       //     this would cause data I/O, cal, averaging, etc.
@@ -3280,6 +3283,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 	   (svc_p->combfld() && vi.keyChange()=="FIELD_ID") )
 	--isol; // next one is the same solution interval
 
+      
     }
     // Trim list to realized length, which is the number of solutions we'll 
     //   attempt below
@@ -3326,7 +3330,8 @@ casacore::Bool Calibrater::genericGatherAndSolve()
     time0=omp_get_wtime();
 #endif
 
-    // Data will accumulate here                                                                                            
+    // Data will accumulate here
+
     SDBList sdbs;
 
     // Gather the chunks/VBs for this solution                                                                              
@@ -3404,6 +3409,15 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 
     if (sdbs.Ok()) {
 
+      size_t n_old = sdbs.nSDB();
+      Double old_time0 = old_sdbs(0).time()(0);
+      Double old_time1 = old_sdbs(n_old-1).time()(0);
+      Double new_time = sdbs(0).time()(0);
+        
+      cerr << "Current SBDList has " << sdbs.nSDB()
+           << " SDBs previous has" << old_sdbs.nSDB() << endl;
+
+      cerr << "Old SDBS have DT " << old_time1 - old_time0 << endl;
       // Some unflagged data, so Attempting a solution                                                                      
       natt(thisSpw)+=1;
 
@@ -3477,6 +3491,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
         ++nGood;
         nsuc(thisSpw)+=1;
       }
+      old_sdbs = sdbs;
 
     } // sdbs.Ok()
     else {
