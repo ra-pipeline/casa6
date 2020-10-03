@@ -173,6 +173,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	   << (doweight?"weight":"")<< " images : " << itsPartImageNames 
 	   << " onto :" << itsImageName << LogIO::POST;
 	
+	// compare coordsys of global and part images. 
+	if(itsPartImages.nelements()>0)
+	  {
+	    CoordinateSystem csys = itsPartImages[0]->getCSys();
+	    if( ! csys.near( itsImages->getCSys() ) )
+	      {
+		//		os << LogIO::SEVERE << " COORDINATE SYSTEM MISMATCH : " << csys.errorMessage() << LogIO::POST;
+		// added via cas-12861
+		throw(AipsError("There is a coordinate system mismatch between the images on disk and the ones being gathered onto it in this parallel run. Please check images on disk for compliance with input imaging parameters, and/or delete old images before restarting with a different coordinate system setup. Error : " + csys.errorMessage()));
+
+	      }
+	  }
+
 	// Add intelligence to modify all only the first time, but later, only residual;
 	itsImages->resetImages( /*psf*/dopsf, /*residual*/doresidual, /*weight*/doweight ); 
 	

@@ -517,10 +517,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			}
 
 		      
-		     
-		      if( itsParentCoordSys.nCoordinates()>0 &&  checkCoordSys && ! itsParentCoordSys.near( imPtr->coordinates()) )
+		       if( itsParentCoordSys.nCoordinates()>0 &&  checkCoordSys && ! itsParentCoordSys.near( imPtr->coordinates()) )
 			{
 			  /// Implement an exception to get CAS-9977 to work. Modify the current coordsys to match the parent.
+			  
 			  /// "The DirectionCoordinates have differing latpoles"
 			  if( itsParentCoordSys.errorMessage().contains("differing latpoles") )
 			    {
@@ -1029,7 +1029,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	else
 	  {
 	    ///coordsys for psf can be different ...shape should be the same.
-	    ptr = openImage(itsImageName+label , itsOverWrite, sw, 1, !(label.contains(imageExts(PSF)))); 
+	    ptr = openImage(itsImageName+label , itsOverWrite, sw, 1); //, !(label.contains(imageExts(PSF)))); 
 	    //cout << "Opening image : " << itsImageName+label << " of shape " << ptr->shape() << endl;
 	  }
       }
