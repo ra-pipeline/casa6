@@ -892,7 +892,7 @@ module_cflags = { 'casacore/': ['-DCFITSIO_VERSION_MAJOR=3', '-DCFITSIO_VERSION_
                                       '-DUSE_THREADS', '-DCASATOOLS', '-Dcasacore=casa6core' ] \
                                       + mpi_cxx_flags + platform_cflags[sys.platform],
 #=======
-                                      '-DUSE_THREADS', '-DCASATOOLS', '-Dcasacore=casa6core' ] \
+#                                      '-DUSE_THREADS', '-DCASATOOLS', '-Dcasacore=casa6core' ] \
                                       + platform_cflags[sys.platform],
 #>>>>>>> parent of 600eadb87... Add position independent code flag to genmake in casatools
                        'binding/':     ['-DAIPS_64B', '-DAIPS_AUTO_STL', '-DAIPS_DEBUG', '-DAIPS_HAS_QWT', \
