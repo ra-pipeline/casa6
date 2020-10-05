@@ -65,24 +65,39 @@
 #
 
 ###########################################################################
+import os
 import shutil
+from __main__ import *
 import unittest
 
-from casatools import image as iatool
-from casatools import coordsys
-from casatools import quanta
+try:
+    from casatools import image, quanta, coordsys
+    _qa = quanta()
+    _cs = coordsys()
+except:
+    import casac
+    from tasks import *
+    from taskinit import *
+    image = iatool
+    _qa = qatool()
+    _cs = cstool()
 
 class ia_adddegaxes_test(unittest.TestCase):
     
     def setUp(self):
-        self._myia = iatool()
+        self._myia = image()
     
     def tearDown(self):
         self._myia.done()
-
+        for d in [
+            'ia.fromshape2.image_c', 'ia.fromshape2.image_f',
+            'ia.fromshape.image_c', 'ia.fromshape.image_f'
+        ]:
+            if os.path.exists(d):
+                shutil.rmtree(d)
+    
     def test_general(self):
         """general tests"""
-        cs = coordsys( )
         myim = self._myia
         
         for t in ('f', 'c'):
@@ -138,7 +153,7 @@ class ia_adddegaxes_test(unittest.TestCase):
             #
             # Make Spectral image
             #
-            mycs = cs.newcoordsys(spectral=True)
+            mycs = _cs.newcoordsys(spectral=True)
             self.assertTrue(mycs)
             imname = 'ia.fromshape2.image_' + t
             imshape = [10]
@@ -156,12 +171,9 @@ class ia_adddegaxes_test(unittest.TestCase):
             self.assertTrue(myim2.done())
             self.assertTrue(mycs.done())
             self.assertTrue(myim.done())
-        cs.done( )
-    
+            
     def test_beams(self):
         """test hyperbeams get accounted for correctly"""
-        qa = quanta( )
-        cs = coordsys( )
         myia = self._myia
         myia.fromshape(shape=[10, 10, 10])
         major = "4arcsec"
@@ -173,14 +185,14 @@ class ia_adddegaxes_test(unittest.TestCase):
         deg = myia.adddegaxes(stokes="I")
         self.assertTrue((deg.shape() == [10, 10, 10, 1]).all())
         beam = deg.restoringbeam(channel=1)
-        self.assertTrue(beam["major"] == qa.quantity(major))
-        self.assertTrue(beam["minor"] == qa.quantity(minor))
-        self.assertTrue(beam["positionangle"] == qa.quantity(pa))
+        self.assertTrue(beam["major"] == _qa.quantity(major))
+        self.assertTrue(beam["minor"] == _qa.quantity(minor))
+        self.assertTrue(beam["positionangle"] == _qa.quantity(pa))
         beam = deg.restoringbeam(channel=3)
-        self.assertTrue(beam["major"] == qa.quantity(major))
-        self.assertTrue(beam["minor"] == qa.quantity(nminor))
-        self.assertTrue(beam["positionangle"] == qa.quantity(pa))
-        qa.done( )
+        self.assertTrue(beam["major"] == _qa.quantity(major))
+        self.assertTrue(beam["minor"] == _qa.quantity(nminor))
+        self.assertTrue(beam["positionangle"] == _qa.quantity(pa))
+        
         deg.done()
 
     def test_history(self):
@@ -194,8 +206,19 @@ class ia_adddegaxes_test(unittest.TestCase):
         self.assertTrue("ia.adddegaxes" in msgs[-2])        
         self.assertTrue("ia.adddegaxes" in msgs[-1])          
 
+    def test_complex_double(self):
+        """Verify complex double CAS-13204"""
+        myia = self._myia
+        myia.fromshape(shape=[10, 10], type='cd')
+        # This segfaults before fix
+        xx = myia.adddegaxes(spectral=True)
+        self.assertTrue(xx, 'Failed adddegaxes() on complex double image')
+        myia.done()
+        xx.done()
+
 def suite():
     return [ia_adddegaxes_test]
 
 if __name__ == '__main__':
     unittest.main()
+
