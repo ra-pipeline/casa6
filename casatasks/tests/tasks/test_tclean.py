@@ -3801,13 +3801,17 @@ class test_hetarray_imaging(testref_base):
           This test uses user-specified primary beam images via a VPTable - with float-valued planes.
           The simulated dataset consists of one 1Jy source. Therefore, the PB at the location of the source should match the intensity value. 
           '''
-          #self.prepData('refim_sim_hetarray_ngvla.ms')
-          # msname = self.msfile
-          msname = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/refim_sim_hetarray_vp_ngvla.ms'
+          self.prepData('refim_sim_hetarray_vp_ngvla.ms')
+          msname = self.msfile
+          #msname = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/refim_sim_hetarray_vp_ngvla.ms'
 
          ## PB models
-          pbA = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_float_A.im'
-          pbB = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_float_B.im'
+          #pbA = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_float_A.im'
+          #pbB = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_float_B.im'
+          self.prepData('sim_vp_KSA_float_A.im')
+          self.prepData('sim_vp_KSA_float_B.im')
+          pbA = 'sim_vp_KSA_float_A.im'
+          pbB = 'sim_vp_KSA_float_B.im'
 
           imsize=1024
           cell='1.0arcsec'
@@ -3882,13 +3886,17 @@ class test_hetarray_imaging(testref_base):
           This test uses user-specified primary beam images via a VPTable - with complex-valued planes.
           The simulated dataset consists of one 1Jy source. Therefore, the PB at the location of the source should match the intensity value. 
           '''
-          #self.prepData('refim_sim_hetarray_ngvla.ms')
-          #msname = self.msfile
-          msname = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/refim_sim_hetarray_vp_ngvla.ms'
+          self.prepData('refim_sim_hetarray_vp_ngvla.ms')
+          msname = self.msfile
+          #msname = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/refim_sim_hetarray_vp_ngvla.ms'
 
           ## PB models
-          pbA = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_complex_A.im'
-          pbB = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_complex_B.im'
+          #pbA = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_complex_A.im'
+          #pbB = '/home/vega/rurvashi/TestCASA/VerificationTests/HetArraySims/ForTest/sim_vp_KSA_complex_B.im'
+          self.prepData('sim_vp_KSA_complex_A.im')
+          self.prepData('sim_vp_KSA_complex_B.im')
+          pbA = 'sim_vp_KSA_complex_A.im'
+          pbB = 'sim_vp_KSA_complex_B.im'
 
           imsize=1024
           cell='1.0arcsec'
