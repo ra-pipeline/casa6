@@ -853,7 +853,106 @@ namespace casa{
     // return max((vb.getVi()->ms())//vb.msColumns()
     // 	      .spectralWindow().chanFreq().getColumn());
   }
-  
+
+    Double SynthesisUtils::getBandID(const String& bandName)
+    {
+      // enum VLABandCode{
+      // 			     VLA_L = 0,
+      // 			     VLA_C,
+      // 			     VLA_X,
+      // 			     VLA_U,
+      // 			     VLA_K,
+      // 			     VLA_Q,
+      // 			     VLA_4,
+    
+      // 			     VLANumBandCodes	/* this line last */
+      // };
+
+      enum EVLABandCode{
+			EVLA_L = 0,
+			EVLA_S,
+			EVLA_C,
+			EVLA_X,
+			EVLA_U,
+			EVLA_K,
+			EVLA_A,
+			EVLA_Q,
+			EVLA_4,
+    
+			EVLANumBandCodes	/* this line last */
+      };
+
+
+      // enum ALMABandCode{
+      // 			      ALMA_1 = 0,
+      // 			      ALMA_2,
+      // 			      ALMA_3,
+      // 			      ALMA_4,
+      // 			      ALMA_5,
+      // 			      ALMA_6,
+      // 			      ALMA_7,
+      // 			      ALMA_8,
+      // 			      ALMA_9,
+      // 			      ALMA_10,
+    
+      // 			      ALMANumBandCodes	/* this line last */
+      // };
+
+      // casacore::Double VLABandMinFreqDefaults[VLANumBandCodes];
+      // casacore::Double VLABandMaxFreqDefaults[VLANumBandCodes];
+
+      // casacore::Double EVLABandMinFreqDefaults[EVLANumBandCodes];
+      // casacore::Double EVLABandMaxFreqDefaults[EVLANumBandCodes];
+
+      // casacore::Double ALMABandMinFreqDefaults[ALMANumBandCodes];
+      // casacore::Double ALMABandMaxFreqDefaults[ALMANumBandCodes];
+
+      // VLABandMinFreqDefaults[VLANumBandCodes] = // (Hz)
+      //  {
+      //    1.34E9, 4.5E9, 8.0E9, 14.4E9, 22.0E9, 40.0E9, 0.1E9  
+      //  };
+      // VLABandMaxFreqDefaults[VLANumBandCodes] = 
+      //  {
+      //    1.73E9, 5.0E9, 8.8E9, 15.4E9, 24.0E9, 50.0E9, 0.3E9      
+      //  };
+      casacore::Double EVLABandMinFreqDefaults[EVLANumBandCodes] = 
+	{
+	 0.9E9, 2.0E9, 4.0E9, 8.0E9, 12.0E9, 18.0E9, 26.5E9, 40.0E9 
+	};
+      casacore::Double EVLABandMaxFreqDefaults[EVLANumBandCodes] = 
+	{
+	 2.0E9, 4.0E9, 8.0E9, 12.0E9, 18.0E9, 26.5E9, 40.0E9, 50.0E9
+	};
+
+      // Check against bandName if it is a non-NULL string.  Otherwise
+      // check against frequency range.  The latter method is only for
+      // backward compatibility reasons and for older MSes which did not
+      // have correct band names in the SPW sub-table.
+      if (bandName != "")
+	{
+	  for (uInt i=0; i < EVLANumBandCodes; i++)
+	    {
+	      if (String(i) == bandName){
+		cerr<<"Band name in SynthesisUtils::getBandID is : "<< String(i) <<endl;
+		return EVLABandMinFreqDefaults[i];
+	      }
+	    }
+	}
+
+      // If the control flow gets here, the given bandName did not match
+      // in SPW names in the MS.  So use the fall-back option of using
+      // the reference frequency to get the band ID (this will lead to
+      // incorrect ID for the edge SPWs which might overlap in frequecy
+      // with the adjecent band).
+      // for(unsigned int i=0; i< EVLANumBandCodes; i++){
+      // 	if(EVLABandMinFreqDefaults[i]<=freq)&&(freq<=bandMaxFreq_p[i])){
+      // 	  return i;
+      // 	}
+      // }
+   
+    }
+
+    
   void SynthesisUtils::makeFTCoordSys(const CoordinateSystem& coords,
 				      const Int& convSize,
 				      const Vector<Double>& ftRef,

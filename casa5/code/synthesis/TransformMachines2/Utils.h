@@ -100,6 +100,7 @@ namespace casa
       T getenv(const char *name, const T defaultVal);
       casacore::Float libreSpheroidal(casacore::Float nu);
       casacore::Double getRefFreq(const VisBuffer2& vb);
+      casacore::Double getBandID(const casacore::String& bandName);
       void makeFTCoordSys(const casacore::CoordinateSystem& coords,
 			  const casacore::Int& convSize,
 			  const casacore::Vector<casacore::Double>& ftRef,

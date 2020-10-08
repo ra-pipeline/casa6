@@ -1970,8 +1970,15 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 			   //use.  While not accurate, may be
 			   //sufficient for the purpose of the
 			   //anti-aliasing operator.
-			   Int bandID = BeamCalc::Instance()->getBandID(miscInfo.freqValue,miscInfo.telescopeName,miscInfo.bandName);
-			   skyMinFreq = casa::EVLABandMinFreqDefaults[bandID];
+			   // cerr<<"######### BandName " << miscInfo.bandName<<endl;
+			   if (aTermOn){
+			     Int bandID = BeamCalc::Instance()->getBandID(miscInfo.freqValue,miscInfo.telescopeName,miscInfo.bandName);
+			     skyMinFreq = casa::EVLABandMinFreqDefaults[bandID];
+			   }
+			   else
+			     {
+			       skyMinFreq = SynthesisUtils::getBandID(miscInfo.bandName);
+			     }
 			 }
 			 wbAWP=True; // Always true since the Freq. value is got from the coord. sys.
 			 wTermOn=(miscInfo.wValue > 0.0);

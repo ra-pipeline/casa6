@@ -163,7 +163,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::CountedPtr<ATerm> aTerm_p;
     casacore::CountedPtr<PSTerm> psTerm_p;
     casacore::CountedPtr<WTerm> wTerm_p;
-
+    casacore::Double getBandID(casacore::String& bandName);
   protected:
     void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& inImage,
 			casacore::ImageInterface<casacore::Float>& outImage);
