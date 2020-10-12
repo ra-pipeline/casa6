@@ -967,10 +967,10 @@ Int SDBList::extendCrossHandBaselineFlags(String& message)
   //  cout << "aggFlag: " << ntrue(aggFlag) << "/" << nfalse(aggFlag) << " sh=" << aggFlag.shape() << endl;
 
   // Count good baselines, by channel
-  Vector<size_t> goodBL(partialNFalse(aggFlag,IPosition(2,1,2)));
+  Vector<uInt> goodBL(partialNFalse(aggFlag,IPosition(2,1,2)));
 
   // Median number of good baselines, over channel
-  size_t medGoodBL=median(goodBL);
+  uInt medGoodBL=median(goodBL);
 
   // Count good channels (those with at least median number of good baselines)
   Int goodChan=ntrue(goodBL>=medGoodBL);
