@@ -52,7 +52,7 @@ namespace casa {
     csvName.clear();
 
     if ((telescopeName == "EVLA") || (telescopeName == "VLA"))
-      csvName.append("/EVLA_avg_zcoeffs_LBand_lookup.csv");
+      csvName.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
     else if (telescopeName == "MeerKAT")
       csvName.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
 
