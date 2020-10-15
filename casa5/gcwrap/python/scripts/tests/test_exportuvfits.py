@@ -33,7 +33,7 @@ else:
     def ctsys_resolve(apath):
         return os.path.join(data_root, apath)
 
-datapath = ctsys_resolve(os.path.join('visibilities','other'))
+datapath = ctsys_resolve(os.path.join('casa-data-req','visibilities','other'))
  
 '''
 Unit tests for UVFITS I/O tasks.
