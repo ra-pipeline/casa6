@@ -26,10 +26,10 @@ else:
     table = tbtool
     casa_stack_rethrow = stack_frame_find().get('__rethrow_casa_exceptions', False)
     is_CASA6 = False
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        data_root = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'
+    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data'):
+        data_root = os.environ.get('CASAPATH').split()[0] + '/data'
     else:
-        data_root = os.environ.get('CASAPATH').split()[0] + '/casa-data-req'
+        data_root = os.environ.get('CASAPATH').split()[0] + '/'
     def ctsys_resolve(apath):
         return os.path.join(data_root, apath)
 
