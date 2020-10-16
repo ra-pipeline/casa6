@@ -30,7 +30,7 @@
 #include <math.h>
 #include <images/Images/TempImage.h>
 #include <synthesis/TransformMachines2/ZernikeCalc.h>
-#include <synthesis/TransformMachines/ZernikeCalc.h> // required only for extern definition.
+// #include <synthesis/TransformMachines/ZernikeCalc.h> // required only for extern definition.
 #include <synthesis/TransformMachines2/Utils.h>
 #include <sys/stat.h>
 
@@ -52,7 +52,7 @@ namespace casa {
     csvName.clear();
 
     if ((telescopeName == "EVLA") || (telescopeName == "VLA"))
-      csvName.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
+      csvName.append("/EVLA_avg_zcoeffs_LBand_lookup.csv");
     else if (telescopeName == "MeerKAT")
       csvName.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
 
@@ -270,7 +270,6 @@ namespace casa {
 	}
       }
     }
-
 	
     ap.aperture->put(tmpImg);
 
@@ -289,14 +288,27 @@ namespace casa {
     dy = 2./ny;
 
     // This effectively replicates numpy.meshgrid
-    for(int xx = 0; xx < nx; xx++) {
+    
+    for(int xx = 0; xx < nx-1; xx++) {
       for(int yy = 0; yy < ny; yy++){
 
-	xCoords[xx][yy] = -1 + xx*dx;
-	yCoords[xx][yy] = -1 + yy*dy;
+        xCoords[xx][yy] = -1 + xx*dx;
       }
     }
 
+    for(int xx = 0; xx < nx; xx++) {
+      for(int yy = 0; yy < ny-1; yy++){
+        yCoords[xx][yy] = -1 + yy*dy;
+      }
+    }
+
+
+    
+    // Coeffs are modelled in numpy but generated in CASA. This causes a rotation of pi/2 which
+    // needs to be taken out before doing the PA rotate.
+    posang += M_PI;
+
+    
     cerr << "Position Angle of ZC CF is : "<< posang*180/3.14 << " degrees  or " << posang << " radians"<<endl;
     if(posang != 0)
       {
@@ -353,8 +365,9 @@ namespace casa {
     if ((ap.telescopeName == "EVLA") || (ap.telescopeName == "VLA")){
       // Each pixel from holograhy is 1.166' over a 128x128 grid
       // Therefore in UV space each pixel is 23.0337 lambda
-      double dx_ratio = (23.0337/ap.oversamp)/dxl; // Each pixel should be oversampled
-
+      // double dx_ratio = (46.899/ap.oversamp)/dxl; // Each pixel should be oversampled for S-band put this in the struct
+      double dx_ratio = (39.1989/ap.oversamp)/dxl; // L-Band version of the previous case
+      dx_ratio=1;
       cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
 
       ap.dx = ap.dx * dx_ratio;
@@ -366,8 +379,8 @@ namespace casa {
       dy = ap.dy;
 
       //filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
-      xSize = floor(VLA_L0.antDia/dx);
-      ySize = floor(VLA_L0.antDia/dy);
+      xSize = floor(VLA_dia/dx);
+      ySize = floor(VLA_dia/dy);
     }
     else if (ap.telescopeName == "MeerKAT"){
       // Each pixel from holograhy is 4.651' over a 128x128 grid
@@ -383,8 +396,8 @@ namespace casa {
       cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
 
       //filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
-      xSize = floor(MeerKAT_X0.antDia/dx);
-      ySize = floor(MeerKAT_X0.antDia/dy);
+      xSize = floor(MeerKAT_dia/dx);
+      ySize = floor(MeerKAT_dia/dy);
     }
     else {
       string errmsg;

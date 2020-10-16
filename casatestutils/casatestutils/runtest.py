@@ -7,6 +7,7 @@ import sys
 import traceback
 import subprocess
 import unittest
+import json
 sys.path.insert(0,'')
 
 
@@ -480,9 +481,11 @@ def run(testnames):
                             except:
                                 traceback.print_exc()
                                 
+                        # https://docs.pytest.org/en/stable/usage.html
                         if verbose:
-                            cmd = ["--verbose"] + cmd
-
+                            cmd = ["--verbose"] + ["--tb=short"] + cmd
+                        elif not verbose:
+                            cmd = ["-ra"] + ["--tb=line"] + cmd
 
                         if DRY_RUN:
                             cmd = ["--collect-only"] + cmd
@@ -499,15 +502,20 @@ def run(testnames):
                         # Add 'junit_family=xunit1' to your pytest.ini file to keep the current format in future versions of pytest and silence thiswarning.
                         #  _issue_warning_captured(deprecated.JUNIT_XML_DEFAULT_FAMILY, config.hook, 2)
                         #########
-                        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + cmd
+                        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
                         #print("Running Command: pytest {}".format(cmd))
                         #print("Work Path: {}".format(workpath))
                         if len(os.listdir(workpath)) < 1: # If only the XML dir was created
                             print("No Tests to Run")
                             sys.exit()
                         else:
+
+                            myworkdir = os.getcwd()
+                            os.chdir("{}".format(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])))
+                            print("Test Directory: {}".format(os.getcwd()))
                             print("Running Command: pytest {}".format(cmd))
                             pytest.main(cmd)
+                            os.chdir(myworkdir)
                         
                     ##################################################
                     ########## Real Path ##########
@@ -551,7 +559,9 @@ def run(testnames):
                             traceback.print_exc()
      
                         if verbose:
-                            cmd = ["--verbose"] + cmd
+                            cmd = ["--verbose"] + ["--tb=short"] + cmd
+                        elif not verbose:
+                            cmd = ["-ra"] + ["--tb=line"] + cmd
 
 
                         if DRY_RUN:
@@ -569,15 +579,20 @@ def run(testnames):
                         # Add 'junit_family=xunit1' to your pytest.ini file to keep the current format in future versions of pytest and silence thiswarning.
                         #  _issue_warning_captured(deprecated.JUNIT_XML_DEFAULT_FAMILY, config.hook, 2)
                         #########
-                        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + cmd
+                        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
                         #print("Running Command: pytest {}".format(cmd))
                         #print("Work Path: {}".format(workpath))
                         if len(os.listdir(workpath)) < 1: # If only the XML dir was created
                             print("No Tests to Run")
                             sys.exit()
                         else:
+                            myworkdir = os.getcwd()
+                            os.chdir(workdir + "{}/".format(dirname))
+                            print("Test Directory: {}".format(os.getcwd()))
                             print("Running Command: pytest {}".format(cmd))
                             pytest.main(cmd)
+                            os.chdir(myworkdir)
+                            
 
             os.chdir(cwd)
 
@@ -766,6 +781,9 @@ if __name__ == "__main__":
     parser.add_argument("-f", "--file",nargs='?', type=argparse.FileType('r'),help='run the tests defined in an ASCII file <list>; one test per line')
     parser.add_argument("-m", "--mem",action='store_true',help='show the memory used by the tests and the number of files left open.')
     
+    # Component Arguments
+    parser.add_argument("-p","--components", help='Comma separated list of components', required=False)
+    parser.add_argument("-e","--mapfile", nargs='?', type=argparse.FileType('r'), help='Component to test map file', required=False)
     if not IS_CASA6:
         if "-c" in sys.argv:
             i = sys.argv.index("-c")
@@ -773,9 +791,27 @@ if __name__ == "__main__":
     else:
         args, unknownArgs = parser.parse_known_args()
     
-    
-    #print(args)
-    #print(unknownArgs)
+    print(args)
+    # print(unknownArgs)
+
+    if args.components is not None:
+        components = args.components
+        components = components.split(",")
+        print("Testing Components" + str(components))
+        
+        #
+        if args.mapfile is not None:
+            component_to_test_map = json.load(args.mapfile)
+        else:
+            import casatestutils as _;
+            with open("{}/{}".format(_.__path__[0], "component_to_test_map.json")) as ctt:
+                component_to_test_map = json.load(ctt)
+        for c in components:
+            component = c.strip()
+            if component in component_to_test_map.keys():
+                testnames.extend(component_to_test_map[component])
+            else:
+                print("No Tests for Component: {}".format(component))
 
     if args.verbose:
         verbose = True
