@@ -41,18 +41,21 @@ namespace casac {
                         ! (ifaptr->ifa_flags & IFF_POINTOPOINT) ) { // don't count loopback
                         // awdl is an OSX specific interface and seems to get a new Mac address assigned at every reboot
                         // so we filter that out.
-                        if (((ifaptr)->ifa_addr)->sa_family == AF_LOWLEVEL && strncmp("awdl",(ifaptr)->ifa_name,4)) {
+                        if (((ifaptr)->ifa_addr)->sa_family == AF_LOWLEVEL 
+                            && strncmp("awdl",(ifaptr)->ifa_name,4)
+                            && strncmp("docker",(ifaptr)->ifa_name,6)
+                            ) {
                             #ifdef __APPLE__
                             ptr = (unsigned char *)LLADDR((struct sockaddr_dl *)(ifaptr)->ifa_addr);
                             #else
                             ptr = (unsigned char *)(((struct sockaddr_ll*)ifaptr->ifa_addr)->sll_addr);
                             #endif
                             macs.insert(tmac({*ptr, *(ptr+1), *(ptr+2), *(ptr+3), *(ptr+4), *(ptr+5)}));
-                            /*
+                            
                             printf( "%s: %02x:%02x:%02x:%02x:%02x:%02x\n",
                                     (ifaptr)->ifa_name,
                                     *ptr, *(ptr+1), *(ptr+2), *(ptr+3), *(ptr+4), *(ptr+5) );
-                            */
+                            
                         }
                     }
                 }
