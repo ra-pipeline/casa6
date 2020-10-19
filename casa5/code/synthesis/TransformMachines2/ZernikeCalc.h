@@ -235,8 +235,9 @@ namespace casa{
 
     casa::ApertureCalcParams ap;
     casacore::CountedPtr< ZernikePolyCalc > ZPC_p;
-    const float VLA_dia = 25.0;
-    const float MeerKAT_dia = 13.5;
+    const double ratio = 0.9; // Magic number
+    const double VLA_dia = 25.0/ratio;
+    const double MeerKAT_dia = 13.5;
     
   };
 };

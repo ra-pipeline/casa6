@@ -52,7 +52,7 @@ namespace casa {
     csvName.clear();
 
     if ((telescopeName == "EVLA") || (telescopeName == "VLA"))
-      csvName.append("/EVLA_avg_zcoeffs_LBand_lookup.csv");
+      csvName.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
     else if (telescopeName == "MeerKAT")
       csvName.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
 
@@ -366,14 +366,16 @@ namespace casa {
       // Each pixel from holograhy is 1.166' over a 128x128 grid
       // Therefore in UV space each pixel is 23.0337 lambda
       // double dx_ratio = (46.899/ap.oversamp)/dxl; // Each pixel should be oversampled for S-band put this in the struct
-      double dx_ratio = (39.1989/ap.oversamp)/dxl; // L-Band version of the previous case
-      dx_ratio=1;
-      cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
+      //double dx_ratio = (39.1989/ap.oversamp)/dxl; // L-Band version of the previous case
 
-      ap.dx = ap.dx * dx_ratio;
-      ap.dy = ap.dy * dx_ratio;
+      //double dx_ratio=1;
 
-      cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
+      //cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
+
+      //ap.dx = ap.dx * dx_ratio;
+      //ap.dy = ap.dy * dx_ratio;
+
+      //cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
 
       dx = ap.dx;
       dy = ap.dy;
@@ -388,12 +390,12 @@ namespace casa {
 
       // double dx_ratio = (5.7746/ap.oversamp)/dxl; // Each pixel should be oversampled
 
-      cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
+      //cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
 
       dx = ap.dx;
       dy = ap.dy;
 
-      cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
+      //cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
 
       //filename.append("/MeerKAT_avg_zcoeffs_LBand_lookup.csv");
       xSize = floor(MeerKAT_dia/dx);
