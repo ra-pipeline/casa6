@@ -377,12 +377,27 @@ namespace casa {
 
       //cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
 
+      /*  From the EVLA apertures, the default scaling of ratio=0.9 as defined in ZernikeCalc.h
+       *  leaves behind a near-linear lambda dependence. The coefficients for that linear dependence are as follows
+       *  m = 113.3065
+       *  c = -10.8519
+       *  y = mx + c
+       *
+       *  Here x is lambda, expressed in m. We use this equation to scale the effective aperture size as a function of lambda.
+       */
+
       dx = ap.dx;
       dy = ap.dy;
 
+      double m = 113.3065;
+      double c =  -10.8519;
+      double lambda_scaling = m*lambda + c;
+      lambda_scaling /= 100.; // Convert from percentage to fraction
+      cerr << "lambda scaling " << lambda_scaling << endl;
+
       //filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
-      xSize = floor(VLA_dia/dx);
-      ySize = floor(VLA_dia/dy);
+      xSize = floor(VLA_dia/dx - (VLA_dia * lambda_scaling)/dx);
+      ySize = floor(VLA_dia/dy - (VLA_dia * lambda_scaling)/dx);
     }
     else if (ap.telescopeName == "MeerKAT"){
       // Each pixel from holograhy is 4.651' over a 128x128 grid
