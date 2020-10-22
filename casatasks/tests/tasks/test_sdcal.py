@@ -10,11 +10,6 @@ import contextlib
 import unittest
 #import listing
 
-from casatestutils import testhelper
-copytree_ignore_subversion = testhelper.copytree_ignore_subversion
-from casatestutils import listing
-
-
 class Casa5InitError(Exception):
     pass
 
@@ -41,8 +36,8 @@ try:
             from casatasks.private import sdutil
 
             ### for testhelper import
-#            sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-#            from testhelper import copytree_ignore_subversion
+            sys.path.append(os.path.abspath(os.path.dirname(__file__)))
+            from testhelper import copytree_ignore_subversion
 
             tb = table()
 
