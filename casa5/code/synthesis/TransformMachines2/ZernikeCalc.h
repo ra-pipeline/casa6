@@ -155,42 +155,42 @@ namespace casa{
   {
   public:
     ReadCoeffCSV(string fileName):fileName(), stokesVal(0), zIdx(0), nearestFreq(0), coeffReal(0), coeffImag(0) 
-    {
-      ifstream fptr;
+      {
+        ifstream fptr;
       
-      fptr.open(fileName, ios::in);
-      if(!fptr.is_open()){
-	string errmsg;
-	errmsg = "Coefficient file not found for the telescope" ;
-	throw AipsError(errmsg);
-      }
-      else{
-	stokesVal.resize(0);
-	nearestFreq.resize(0);
-	zIdx.resize(0);
-	coeffReal.resize(0);
-	coeffImag.resize(0);
-	string line;
-	std::getline(fptr,line); // This is to skip the first value of the coeff file.
-	while(std::getline(fptr, line))
-	  {
-	    vector<string> row;
-	    row.resize(0);
-	    stringstream s(line);
-	    char delim = ',';
-	    string word;
-	    while(getline(s,word,delim))
-	      {
-	       row.push_back(word);
-	      }
-	    stokesVal.push_back(std::stoi(row.at(0)));
-	    nearestFreq.push_back(std::stof(row.at(1)));
-	    zIdx.push_back(std::stoi(row.at(2)));
-	    coeffReal.push_back(std::stof(row.at(3)));
-	    coeffImag.push_back(std::stof(row.at(4)));
-	  }
+        fptr.open(fileName, ios::in);
+        if(!fptr.is_open()){
+          string errmsg;
+          errmsg = "Coefficient file not found for the telescope" ;
+          throw AipsError(errmsg);
+        }
+        else{
+          stokesVal.resize(0);
+          nearestFreq.resize(0);
+          zIdx.resize(0);
+          coeffReal.resize(0);
+          coeffImag.resize(0);
+          string line;
+          std::getline(fptr,line); // This is to skip the first value of the coeff file.
+          while(std::getline(fptr, line))
+          {
+            vector<string> row;
+            row.resize(0);
+            stringstream s(line);
+            char delim = ',';
+            string word;
+            while(getline(s,word,delim))
+            {
+              row.push_back(word);
+            }
+            stokesVal.push_back(std::stoi(row.at(0)));
+            nearestFreq.push_back(std::stof(row.at(1)));
+            zIdx.push_back(std::stoi(row.at(2)));
+            coeffReal.push_back(std::stof(row.at(3)));
+            coeffImag.push_back(std::stof(row.at(4)));
+          }
 	
-      }
+        }
      
     };
     ~ReadCoeffCSV(){};
@@ -228,15 +228,15 @@ namespace casa{
 		       Vector<int>& n, int inStokes);
 
     int readCoeffsFileLookup(ApertureCalcParams& ap, string filename, Vector<Vector<double>>& ampR, Vector<Vector<double>>& ampI,
-			     Vector<Vector<int>>& index);
+			     Vector<Vector<int>>& index, Vector<Vector<double>> &eta);
     string checkCsvExistence(string telescopeName);
     // int nullAperture(Vector< Vector<double> >& lowOrderZern, int xSize, int ySize, Vector< Vector<complex> >& zTerm);
 
 
     casa::ApertureCalcParams ap;
     casacore::CountedPtr< ZernikePolyCalc > ZPC_p;
-    const double ratio = 0.9; // Magic number
-    const double VLA_dia = 25.0/ratio;
+    //const double ratio = 0.9; // Magic number
+    const double VLA_dia = 25.0;
     const double MeerKAT_dia = 13.5;
     
   };

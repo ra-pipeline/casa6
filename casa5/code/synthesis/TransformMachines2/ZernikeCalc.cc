@@ -84,7 +84,7 @@ namespace casa {
   }
 
   int ZernikeCalc2::readCoeffsFileLookup(ApertureCalcParams& ap, string filename, Vector<Vector<double>>& ampR,
-                                        Vector<Vector<double>>& ampI, Vector<Vector<int>>& index)
+                                        Vector<Vector<double>>& ampI, Vector<Vector<int>>& index, Vector<Vector<double>>& eta)
   {
     ifstream ifs(filename);
     string inpline;
@@ -124,7 +124,7 @@ namespace casa {
       if (inpline[0] == '#')
         continue;
 
-      sscanf(inpline.c_str(), "%*d, %f, %*d, %*f, %*f", &inpFreq);
+      sscanf(inpline.c_str(), "%*d, %f, %*d, %*f, %*f, %*f", &inpFreq);
       if(abs(inpFreq - 1E3*ap.freq) < minval) {
         minval = abs(inpFreq - 1E3*ap.freq);
         closestFreq = inpFreq;
@@ -143,7 +143,7 @@ namespace casa {
         continue;
 
       //sscanf(inpline.c_str(), "%d, %*d, %*d, %*d, %*d, %*f, %*f", &stokes);
-      sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f", &stokes, &inpFreq);
+      sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f, %*f", &stokes, &inpFreq);
       // fac will always be the lowest allowed stokes for the antenna, so either RR or XX.
       if (inpFreq == closestFreq){
         nterm[stokes-fac] ++;
@@ -153,15 +153,18 @@ namespace casa {
     ampR.resize(4);
     ampI.resize(4);
     index.resize(4);
+    eta.resize(4);
 
     for(int ss = 0; ss < 4; ss++) {
       ampR[ss].resize(nterm[ss]);
       ampI[ss].resize(nterm[ss]);
       index[ss].resize(nterm[ss]);
+      eta[ss].resize(nterm[ss]);
 
       fill(ampR[ss].begin(), ampR[ss].end(), 0);
       fill(ampI[ss].begin(), ampI[ss].end(), 0);
       fill(index[ss].begin(), index[ss].end(), 0);
+      fill(eta[ss].begin(), eta[ss].end(), 0);
     }
 
     // Rewind file
@@ -178,12 +181,12 @@ namespace casa {
         continue;
 
       // Only read in for the specified Stokes value
-      sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f", &stokes, &inpFreq);
+      sscanf(inpline.c_str(), "%d, %f, %*d, %*f, %*f, %*f", &stokes, &inpFreq);
 
       ss = stokes - fac;
 
       if (inpFreq == closestFreq) {
-        sscanf(inpline.c_str(), "%*d, %*f, %d, %lf, %lf", &(index[ss][idx[ss]]), &(ampR[ss][idx[ss]]), &(ampI[ss][idx[ss]]));
+        sscanf(inpline.c_str(), "%*d, %*f, %d, %lf, %lf, %lf, %lf", &(index[ss][idx[ss]]), &(ampR[ss][idx[ss]]), &(ampI[ss][idx[ss]]), &(eta[ss][idx[ss]]));
         idx[ss]++;
       }
     }
@@ -211,8 +214,8 @@ namespace casa {
     for(int ss = 0; ss < 4; ss++) {
       zTerm[ss].resize(xSize);
       for (int ii = 0; ii < xSize; ii++){
-	zTerm[ss][ii].resize(ySize);
-	fill(zTerm[ss][ii].begin(), zTerm[ss][ii].end(), 0);
+        zTerm[ss][ii].resize(ySize);
+        fill(zTerm[ss][ii].begin(), zTerm[ss][ii].end(), 0);
       }
     }
 
@@ -229,45 +232,45 @@ namespace casa {
 
     for(int ii = 0; ii < shape(3); ii++) {
       for(int jj = 0; jj < shape(2); jj++) {
-	for(int kk = 0; kk < shape(1); kk++) {
-	  fill(tmpImg[ii][jj][kk].begin(), tmpImg[ii][jj][kk].end(), 0);
-	}
+        for(int kk = 0; kk < shape(1); kk++) {
+          fill(tmpImg[ii][jj][kk].begin(), tmpImg[ii][jj][kk].end(), 0);
+        }
       }
     }
 
 
     for(int ss = 0; ss < 4; ss++) {
       if ((ampR[ss].size() != index[ss].size()) && (ampI[ss].size() != index[ss].size())) {
-	throw length_error("ampR, ampI, and index vectors should be identical length");
+        throw length_error("ampR, ampI, and index vectors should be identical length");
       }
 
       zReal = ZPC_p->zernikeSurface(ampR[ss], xCoords, yCoords, ySize, xSize, zReal);
       zImag = ZPC_p->zernikeSurface(ampI[ss], xCoords, yCoords, ySize, xSize, zImag);
 
       for (int ii = 0; ii < xSize; ii++){
-	for(int jj = 0; jj < ySize; jj++) {
-	  zTerm[ss][ii][jj] = Complex(zReal[ii][jj], zImag[ii][jj]);
-	}
+        for(int jj = 0; jj < ySize; jj++) {
+          zTerm[ss][ii][jj] = Complex(zReal[ii][jj], zImag[ii][jj]);
+        }
       }
 
       for(int ii = 0; ii < xSize; ii++){
-	fill(zReal[ii].begin(), zReal[ii].end(), 0);
-	fill(zImag[ii].begin(), zImag[ii].end(), 0);
+        fill(zReal[ii].begin(), zReal[ii].end(), 0);
+        fill(zImag[ii].begin(), zImag[ii].end(), 0);
       }
     }
 
     for(int ii = 0; ii < shape(3); ii++) {
       for(int ij=0; ij < shape(2); ij++) {
-	for(int ik=(ap.ny-xSize)/2; ik < (ap.ny + xSize)/2; ik++) {
-	  for(int il=(ap.nx-ySize)/2; il < (ap.nx + ySize)/2; il++) {
-	    int zk = ik - (ap.nx-xSize)/2;
-	    int zl = il - (ap.ny-ySize)/2;
+        for(int ik=(ap.ny-xSize)/2; ik < (ap.ny + xSize)/2; ik++) {
+          for(int il=(ap.nx-ySize)/2; il < (ap.nx + ySize)/2; il++) {
+            int zk = ik - (ap.nx-xSize)/2;
+            int zl = il - (ap.ny-ySize)/2;
 
-	    //tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zl][zk];
-	    tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[ii][zk][zl];
+            //tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zl][zk];
+            tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[ii][zk][zl];
 		  
-	  }
-	}
+          }
+        }
       }
     }
 	
@@ -357,47 +360,35 @@ namespace casa {
     float dx;
     float dy;
 
-    double lambda = 299792458/(ap.freq * 1e9);
-    double dxl = ap.dx/lambda; // get dx in lambda
+    //double lambda = 299792458/(ap.freq * 1e9);
+    //double dxl = ap.dx/lambda; // get dx in lambda
 
-    // Trim the size of zTerm to be the smallest bounding box around the
-    // aperture
+    Vector<Vector<double>> ampR;
+    Vector<Vector<double>> ampI;
+    Vector<Vector<int>> index;
+    Vector<Vector<double>> eta;
+
+    readCoeffsFileLookup(ap, filename, ampR, ampI, index, eta);
+
     if ((ap.telescopeName == "EVLA") || (ap.telescopeName == "VLA")){
-      // Each pixel from holograhy is 1.166' over a 128x128 grid
-      // Therefore in UV space each pixel is 23.0337 lambda
-      // double dx_ratio = (46.899/ap.oversamp)/dxl; // Each pixel should be oversampled for S-band put this in the struct
-      //double dx_ratio = (39.1989/ap.oversamp)/dxl; // L-Band version of the previous case
-
-      //double dx_ratio=1;
-
-      //cout << "Old ap.dx " << ap.dx << " " << ap.dy << endl;
-
-      //ap.dx = ap.dx * dx_ratio;
-      //ap.dy = ap.dy * dx_ratio;
-
-      //cout << "New ap.dx " << ap.dx << " " << ap.dy << endl;
-
-      /*  From the EVLA apertures, the default scaling of ratio=0.9 as defined in ZernikeCalc.h
-       *  leaves behind a near-linear lambda dependence. The coefficients for that linear dependence are as follows
-       *  m = 113.3065
-       *  c = -10.8519
-       *  y = mx + c
-       *
-       *  Here x is lambda, expressed in m. We use this equation to scale the effective aperture size as a function of lambda.
-       */
-
       dx = ap.dx;
       dy = ap.dy;
 
-      double m = 113.3065;
-      double c =  -10.8519;
-      double lambda_scaling = m*lambda + c;
-      lambda_scaling /= 100.; // Convert from percentage to fraction
-      cerr << "lambda scaling " << lambda_scaling << endl;
+      double ratio = 1;
+      const string wc = "1";
+      ratio = stod(refim::SynthesisUtils::getenv("ETA",wc));
 
-      //filename.append("/EVLA_avg_zcoeffs_SBand_lookup.csv");
-      xSize = floor(VLA_dia/dx - (VLA_dia * lambda_scaling)/dx);
-      ySize = floor(VLA_dia/dy - (VLA_dia * lambda_scaling)/dx);
+      // Env variable not set so use the default in the csv file
+      if (ratio == 1) {
+        // Since eta is vector<vector<double>>
+        ratio = eta[0][0];
+      }
+
+      cerr << "ETA ratio is " << ratio << endl;
+
+      xSize = floor((VLA_dia*ratio/dx));
+      ySize = floor((VLA_dia*ratio/dy));
+
     }
     else if (ap.telescopeName == "MeerKAT"){
       // Each pixel from holograhy is 4.651' over a 128x128 grid
@@ -434,24 +425,6 @@ namespace casa {
     }
 
     computePixelValues(xSize, ySize, xCoords, yCoords, ap.pa);
-
-    // Complain if zernike coeff file doesn't exist
-    //struct stat buffer;
-    //if (stat(filename.c_str(), &buffer)){
-    //  //if (!boost::filesystem::exists(boost::filesystem::path(filename))) {
-    //  char *buff = new char(1000);
-    //  snprintf(buff, sizeof(buff), "File %s does not exist.\n", filename);
-    //  throw(AipsError(buff));
-    //  delete(buff);
-    //}
-
-    Vector<Vector<double>> ampR;
-    Vector<Vector<double>> ampI;
-    //Vector<int> m;
-    //Vector<int> n;
-    Vector<Vector<int>> index;
-
-    readCoeffsFileLookup(ap, filename, ampR, ampI, index);
     fillAperture(ampR, ampI, index, xCoords, yCoords, xSize, ySize, ap);
 
     //calculateApertureZ(ap, &xCoords, &yCoords, xSize, ySize, filename, inStokes);
