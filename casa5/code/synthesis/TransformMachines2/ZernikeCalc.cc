@@ -260,19 +260,19 @@ namespace casa {
     }
 
     for(int ii = 0; ii < shape(3); ii++) {
-      for(int ij=0; ij < shape(2); ij++) {
-        for(int ik=(ap.ny-xSize)/2; ik < (ap.ny + xSize)/2; ik++) {
-          for(int il=(ap.nx-ySize)/2; il < (ap.nx + ySize)/2; il++) {
-            int zk = ik - (ap.nx-xSize)/2;
-            int zl = il - (ap.ny-ySize)/2;
+        for(int ij=0; ij < shape(2); ij++) {
+          for(int ik=(ap.nx/2-xSize/2); ik < (ap.nx/2 - xSize/2) + xSize; ik++) {
+            for(int il=(ap.ny/2-ySize/2); il < (ap.ny/2 - ySize/2) + ySize; il++) {
+              int zk = ik - (ap.nx/2-xSize/2);
+              int zl = il - (ap.ny/2-ySize/2);
 
-            //tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zl][zk];
-            tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[ii][zk][zl];
-		  
+              //tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[zl][zk];
+              tmpImg[ii][ij][ik][il] =  tmpImg[ii][ij][ik][il]  + zTerm[ii][zk][zl];
+            
+            }
           }
         }
       }
-    }
 	
     ap.aperture->put(tmpImg);
 
@@ -291,25 +291,27 @@ namespace casa {
     dy = 2./ny;
 
     // This effectively replicates numpy.meshgrid
-    
-    for(int xx = 0; xx < nx-1; xx++) {
-      for(int yy = 0; yy < ny; yy++){
+      Int ic_x = nx/2; //image center x
+      Int ic_y = ny/2; //image center y
+        
+        for(int xx = 0; xx < nx; xx++) {
+          for(int yy = 0; yy < ny; yy++){
 
-        xCoords[xx][yy] = -1 + xx*dx;
-      }
-    }
+            xCoords[xx][yy] = (- ic_x + xx)*dx;
+          }
+        }
 
-    for(int xx = 0; xx < nx; xx++) {
-      for(int yy = 0; yy < ny-1; yy++){
-        yCoords[xx][yy] = -1 + yy*dy;
-      }
-    }
+        for(int xx = 0; xx < nx; xx++) {
+          for(int yy = 0; yy < ny; yy++){
+              yCoords[xx][yy] = (- ic_y + yy)*dy;
+          }
+        }
 
 
     
     // Coeffs are modelled in numpy but generated in CASA. This causes a rotation of pi/2 which
     // needs to be taken out before doing the PA rotate.
-    posang += M_PI;
+    //posang += M_PI; No longer needed after changing fft -> ifft in VLACalcIlluminationConvFunc::ftAperture
 
     
     cerr << "Position Angle of ZC CF is : "<< posang*180/3.14 << " degrees  or " << posang << " radians"<<endl;
