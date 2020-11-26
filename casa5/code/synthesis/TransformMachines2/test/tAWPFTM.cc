@@ -245,26 +245,26 @@ Int main(int argc, char **argv)
 	
 	ftm->getImage(weight, true);
 	
-	//  cerr << "val at center " << im.getAt(IPosition(4, 50, 50, 0, 0)) << endl;
-	AlwaysAssertExit(near(6.66e-2, real( im.getAt(IPosition(4, (NX/2), (NY/2), 0, 0))), 1.0e-5));
-	///Let us degrid now
-	im.set(Complex(0.0));
-	im.putAt(Complex(999.0, 0.0),IPosition(4, (NX/2), (NY/2), 0, 0) );
-	vi2.originChunks();
-	vi2.origin();
-	ftm->initializeToVis(im, *vb);
-	for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
-	  {
-	    for (vi2.origin(); vi2.more(); vi2.next())
-	      {
-		// Initializing the model cube.  It needs to be touched before it can be set.
-		vb->visCubeModel();// Touch the cube.  This will "load" it and expand the buffer to the required shape.
-		vb->setVisCubeModel(Complex(0.0,0.0)); // Set the internal buffer.
-		ftm->get(*vb);
-		//		cerr << "mod " << vb->visCubeModel().shape() << " " << (vb->visCubeModel())(0,0,0) << endl;
-		AlwaysAssertExit(near(999.0, abs((vb->visCubeModel())(0,0,0)), 1e-5 ));
-	      }
-	  }
+	// //  cerr << "val at center " << im.getAt(IPosition(4, 50, 50, 0, 0)) << endl;
+	// AlwaysAssertExit(near(6.66e-2, real( im.getAt(IPosition(4, (NX/2), (NY/2), 0, 0))), 1.0e-5));
+	// ///Let us degrid now
+	// im.set(Complex(0.0));
+	// im.putAt(Complex(999.0, 0.0),IPosition(4, (NX/2), (NY/2), 0, 0) );
+	// vi2.originChunks();
+	// vi2.origin();
+	// ftm->initializeToVis(im, *vb);
+	// for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
+	//   {
+	//     for (vi2.origin(); vi2.more(); vi2.next())
+	//       {
+	// 	// Initializing the model cube.  It needs to be touched before it can be set.
+	// 	vb->visCubeModel();// Touch the cube.  This will "load" it and expand the buffer to the required shape.
+	// 	vb->setVisCubeModel(Complex(0.0,0.0)); // Set the internal buffer.
+	// 	ftm->get(*vb);
+	// 	//		cerr << "mod " << vb->visCubeModel().shape() << " " << (vb->visCubeModel())(0,0,0) << endl;
+	// 	AlwaysAssertExit(near(999.0, abs((vb->visCubeModel())(0,0,0)), 1e-5 ));
+	//       }
+	//   }
       }
       //detach the ms for cleaning up
       thems=MeasurementSet();

@@ -51,7 +51,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<std::complex<hpg::cf_fp>> m_values;
     unsigned cf_oversampling=0;
     
-    MyCFArray() {};
+    MyCFArray(): m_extent(), m_values(), cf_oversampling(0) {};
 
     // MyCFArray(const std::array<unsigned, 4>& size,
     // 	      const std::vector<std::complex<hpg::cf_fp>>& values)
@@ -108,7 +108,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class AWVisResamplerHPG: public AWVisResampler
   {
   public: 
-    AWVisResamplerHPG(): AWVisResampler(), cfArray(), hpgCFInit(0)
+    AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(), hpgPhases(), visUVW(), hpgCFInit(0)
     {
       //      cached_PointingOffset_p.resize(2);cached_PointingOffset_p=-1000.0;runTimeG_p=runTimeDG_p=0.0;
     };
@@ -167,7 +167,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void resetGridder()
     {
       cerr << "HPG::resetGridder()" << endl;
-      hpgGridder_p->reset_grid();
+      //hpgGridder_p->reset_grid();
+      if (hpgGridder_p != NULL) delete hpgGridder_p;
+      hpgGridder_p=NULL;
+      hpg::finalize();
     }
 
     //
@@ -178,7 +181,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
     //    virtual void GridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData); 
   protected:
-    casacore::CountedPtr<hpg::Gridder> hpgGridder_p;
+    //    casacore::CountedPtr<hpg::Gridder> hpgGridder_p;
+    hpg::Gridder* hpgGridder_p;
     template <class T>
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,  
 			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
