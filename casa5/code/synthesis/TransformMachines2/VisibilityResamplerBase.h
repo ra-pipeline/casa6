@@ -120,6 +120,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void initializePutBuffers(const casacore::Array<casacore::Complex>& griddedData,
 				      const casacore::Matrix<casacore::Double>& sumwt) = 0;
     virtual void initializeDataBuffers(VBStore& vbs)=0;
+    virtual void initGridder(const uInt& NProcs,
+			     const std::array<unsigned, 4>& grid_size,
+			     const std::array<float, 2>& grid_scale) {};
+    virtual void resetGridder() {};
     //
     // Aliases for more readable code at the FTMachine layer.
     //

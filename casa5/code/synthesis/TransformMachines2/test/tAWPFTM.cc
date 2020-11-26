@@ -54,6 +54,7 @@
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/EVLAAperture.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
+#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
 
 using namespace casa;
@@ -62,7 +63,8 @@ using namespace casa::refim;
 using namespace casacore;
 using namespace casa::test;
 
-void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
+void createAWPFTMachine(const String ftmName,
+			CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
 			const String& telescopeName,
 			MPosition& observatoryLocation,
 			const Int cfBufferSize=1024,
@@ -118,7 +120,8 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
   // Construct the appropriate re-sampler.
   //
   CountedPtr<refim::VisibilityResamplerBase> visResampler;
-  visResampler = new refim::AWVisResampler();
+  if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG();
+  else visResampler = new refim::AWVisResampler();
   //
   // Construct and initialize the CF cache object.
   //
@@ -164,12 +167,18 @@ Int main(int argc, char **argv)
   if (argc > 1) {sscanf(argv[1],"%d",&NX); NY=NX;}
   if (argc > 2) {sscanf(argv[2],"%d",&cfBufferSize);};
   if (argc > 3) {sscanf(argv[3],"%d",&cfOversampling);};
-  
+  String ftmName;
+  if (argc > 4) ftmName=argv[4]; else ftmName="awp";
+  casacore::Int nInt=200;
+  if (argc > 5) sscanf(argv[5],"%d",&nInt);
+ 
   try
     {
       MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
       String msname("Test.ms");
-      MakeMS::makems(msname, thedir);
+      casacore::Double freq=1.5e9, chanwidth=1e6;
+      casacore::Int nchan=100;
+      MakeMS::makems(msname, thedir, freq, chanwidth, nchan, nInt);
       MeasurementSet thems(msname, Table::Update);
       thems.markForDelete();
       vi::VisibilityIterator2 vi2(thems,vi::SortColumns(),true);
@@ -188,18 +197,19 @@ Int main(int argc, char **argv)
 			     Quantity(10.5, "arcsec"), Quantity(10.5,"arcsec"),
 			     xform, (NX/2.0), (NY/2.0), 999.0, 
 			     999.0);
-      Vector<Int> whichStokes(1, Stokes::I);
+      Vector<Int> whichStokes(2); whichStokes[0]=Stokes::I; whichStokes[1]=Stokes::V;
       StokesCoordinate stc(whichStokes);
-      SpectralCoordinate spc(MFrequency::LSRK, 1.5e9, 1e6, 0.0 , 1.420405752E9);
+      SpectralCoordinate spc(MFrequency::LSRK, 1.54950E9, 2e9, 0.0 , 1.420405752E9);
       CoordinateSystem cs;
       cs.addCoordinate(dc); cs.addCoordinate(stc); cs.addCoordinate(spc);
-      TempImage<Complex> im(IPosition(4,NX,NY,1,1), cs);//, "gulu.image");
+      //      TempImage<Complex> im(IPosition(4,NX,NY,1,1), cs);//, "gulu.image");
+      PagedImage<Complex> im(IPosition(4,NX,NY,1,1), cs, "gulu.image");
 
       CountedPtr<refim::FTMachine> ftm,iftm;
       //FTMachine * ftm=nullptr;
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(thems).observation().telescopeName()(0));
-      createAWPFTMachine(ftm, iftm,
+      createAWPFTMachine(ftmName, ftm, iftm,
 			 String("EVLA"),
 			 loc, cfBufferSize, cfOversampling);
       {
@@ -214,7 +224,6 @@ Int main(int argc, char **argv)
 	ftm->setSpwFreqSelection( mssFreqSel );
 	iftm->setSpwFreqSelection( mssFreqSel );
       }
-
       {
 	im.set(Complex(0.0));
 	Matrix<Float> weight;

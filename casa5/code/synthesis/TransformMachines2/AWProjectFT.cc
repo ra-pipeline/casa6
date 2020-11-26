@@ -1559,6 +1559,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     initializeToVis(iimage, vb);
     griddedVis.assign(griddedData); //using the copy for storage
     uvscale.assign(uvScale);
+    
   }
   //
   //---------------------------------------------------------------
@@ -1571,7 +1572,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   if(!arrayLattice.null()) arrayLattice=0;
   if(!lattice.null()) lattice=0;
   griddedData.resize();
-
+  
     if(isTiled) 
       {
 	AlwaysAssert(imageCache, AipsError);
@@ -1595,7 +1596,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				     Matrix<Float>& weight,
 				     const VisBuffer2& vb)
   {
-    //    LogIO log_l(LogOrigin("AWProjectFT2", "initializeToSky[R&D]"));
+    LogIO log_l(LogOrigin("AWProjectFT2", "initializeToSky[R&D]"));
     
     // image always points to the image
     image=&iimage;
@@ -1620,6 +1621,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     sumCFWeight = 0.0;
     weight.resize(sumWeight.shape());
     weight=0.0;
+
+    log_l << "Initializing HPG" << LogIO::POST;
+    const std::array<unsigned, 4> gridSize{nx,ny,npol,nchan};
+    const std::array<float, 2> gridScale{uvScale(0), uvScale(1)};
+    visResampler_p->initGridder(2,gridSize,gridScale);
+
+
     //
     // Initialize for in memory or to disk gridding. lattice will
     // point to the appropriate Lattice, either the ArrayLattice for
@@ -1681,6 +1689,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       visResampler_p->finalizeToSky(griddedData2, sumWeight);
     else
       visResampler_p->finalizeToSky(griddedData, sumWeight);
+
+    visResampler_p->resetGridder();
+
   }
   //
   //---------------------------------------------------------------

@@ -822,6 +822,7 @@
               <value>imagemosaic</value>
               <value>awproject</value>
               <value>awprojectft</value>
+              <value>awphpg</value>
       </allowed>
     </param>
 
@@ -2501,6 +2502,23 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="pblimit"><value>0.2</value></default>
        </equals>
        <equals value="awproject" type="string">
+	 <default param="wprojplanes"><value>1</value></default>
+	 <default param="normtype"><value>&quot;flatnoise&quot;</value></default>
+	 <default param="psterm"><value>False</value></default>
+	 <default param="aterm"><value>True</value></default>
+	 <default param="cfcache"><value>&quot;&quot;</value></default>
+	 <default param="computepastep"><value>360.0</value></default>
+	 <default param="rotatepastep"><value>360.0</value></default>
+         <default param="pointingoffsetsigdev"><value type="doubleArray"/></default>
+	 <default param="wbawp"><value>True</value></default>
+	 <default param="mosweight"><value>False</value></default>
+	 
+	 <default param="pblimit"><value>0.2</value></default>
+	 <default param="conjbeams"><value>False</value></default>
+	 <default param="mosweight"><value>False</value></default>
+	 <default param="usepointing"><value>False</value></default>
+       </equals>
+       <equals value="awphpg" type="string">
 	 <default param="wprojplanes"><value>1</value></default>
 	 <default param="normtype"><value>&quot;flatnoise&quot;</value></default>
 	 <default param="psterm"><value>False</value></default>

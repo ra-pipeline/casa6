@@ -85,6 +85,7 @@
 #include <synthesis/TransformMachines2/MosaicFTNew.h>
 #include <synthesis/TransformMachines2/MultiTermFTNew.h>
 #include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
+#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/NoOpATerm.h>
@@ -1610,7 +1611,7 @@ void SynthesisImagerVi2::unlockMSs()
       //static_cast<WProjectFT &>(*theFT).setConvFunc(sharedconvFunc);
     static_cast<refim::WProjectFT &>(*theIFT).setConvFunc(sharedconvFunc);
     }
-    else if ((ftname == "awprojectft") || (ftname== "mawprojectft") || (ftname == "protoft")) {
+    else if ((ftname == "awprojectft") || (ftname== "mawprojectft") || (ftname == "protoft") || (ftname == "awphpg")) {
       createAWPFTMachine(theFT, theIFT, ftname, facets, wprojplane, 
 			 padding, useAutocorr, useDoublePrec, gridFunction,
 			 aTermOn, psTermOn, mTermOn, wbAWP, cfCache, 
@@ -1702,7 +1703,7 @@ void SynthesisImagerVi2::unlockMSs()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   void SynthesisImagerVi2::createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
-					      const String&,// ftmName,
+					      const String& ftmName,
 					      const Int,// facets,            //=1
 					      //------------------------------
 					      const Int wprojPlane,        //=1,
@@ -1780,6 +1781,8 @@ void SynthesisImagerVi2::unlockMSs()
     CountedPtr<refim::VisibilityResamplerBase> visResampler;
     //    if (ftmName=="protoft") visResampler = new ProtoVR();
     //elsef
+    cerr << "############ Starting " << ftmName << endl;
+    if (ftmName=="awphpg") visResampler = new refim::AWVisResamplerHPG();
     visResampler = new refim::AWVisResampler();
     //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 

@@ -183,7 +183,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //----------------------------Private parts-------------------------------------
     //------------------------------------------------------------------------------
     //
-  private:
+
+    //  private:
+
     // casacore::Vector<casacore::Double> uvwScale_p, offset_p, dphase_p;
     // casacore::Vector<casacore::Int> chanMap_p, polMap_p;
     // CFStore convFuncStore_p;

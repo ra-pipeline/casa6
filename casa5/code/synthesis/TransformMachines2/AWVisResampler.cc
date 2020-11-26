@@ -38,6 +38,8 @@
 #include <typeinfo>
 #include <iomanip>
 #include <synthesis/TransformMachines2/FortranizedLoops.h>
+//#include <synthesis/TransformMachines2/hpg.hpp>
+
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -46,6 +48,7 @@ extern "C" {
 };
 //#include <casa/BasicMath/Functors.h>
 using namespace casacore;
+//using namespace hpg;
 namespace casa{
   using namespace refim;
   //
@@ -440,6 +443,7 @@ namespace casa{
     Int targetIMChan, targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
     Int startChan, endChan;
     
+
     Vector<Float> sampling(2),scaledSampling(2);
     Vector<Int> support(2),loc(3), iloc(4),scaledSupport(2);
     Vector<Double> pos(3), off(3);
@@ -461,6 +465,12 @@ namespace casa{
     
     nx = grid.shape()[0]; ny = grid.shape()[1]; 
     nGridPol = grid.shape()[2]; nGridChan = grid.shape()[3];
+
+    // const std::array<unsigned, 4> grid_size{(uInt)nx, (uInt)ny, (uInt)nGridPol, (uInt)nGridChan};
+    // const std::array<unsigned, 4> cf_size{31, 21, 2, 3};
+    // const std::array<float, 2> grid_scale{0.1, -0.1};
+    // auto st0 = hpg::Gridder(hpg::Device::Cuda, 2, grid_size, grid_scale);
+
 
     nDataPol  = vbs.flagCube_p.shape()[0];
     nDataChan = vbs.flagCube_p.shape()[1];
