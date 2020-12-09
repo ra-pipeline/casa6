@@ -1,18 +1,40 @@
+from __future__ import print_function
+import sys
+import traceback
 import os
 import shutil
-import numpy
+import random
+import re
+import time
+import numpy as np
+import glob
+import struct
 import unittest
 
-from casatools import image as iatool
-from casatools import regionmanager as rgtool
-from casatools import coordsys as cstool
-from casatools import table
-from casatools import ctsys
+try:
+    from casatools import ctsys, image, regionmanager, table, coordsys
+    _ia = image()
+    _rg = regionmanager()
+    _cs = coordsys()
+    _tb = table()
+    ctsys_resolve = ctsys.resolve
+except:
+    import casac
+    from tasks import *
+    from taskinit import *
+    _ia = iatool()
+    _rg = rgtool()
+    _cs = cstool()
+    _tb = tbtool()
+    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0], 'data/')
+    from casa_stack_manip import stack_frame_find
+    casa_stack_rethrow = stack_frame_find().get('__rethrow_casa_exceptions', False)
 
-_ia = iatool( )
-_rg = rgtool( )
-_cs = cstool( )
-_tb = table( )
+    def ctsys_resolve(apath):
+        return os.path.join(dataRoot,apath)
+
+sep = os.sep
+datapath = ctsys_resolve(os.path.join('regression','unittest','imregrid'))
 
 IMAGE = 'image.im'
 gim = "gaussian_source.im"
@@ -21,8 +43,6 @@ total = 0
 fail  = 0
 current_test =""
 stars = "*************"
-
-datapath = 'regression/unittest/imregrid/'
 
 def alleqnum(x,num,tolerance=0):
     if len(x.shape)==1:
@@ -58,7 +78,7 @@ def alleqnum(x,num,tolerance=0):
 def test_start(msg):
     global total, current_test
     total += 1
-    print
+    print()
     print(stars + " Test " + msg + " start " + stars)
     current_test = msg
     
@@ -66,7 +86,7 @@ def test_end(condition, error_msg):
     global total, fail
     status = "OK"
     if not condition:
-        print(error_msg)
+        print(error_msg, file=sys.stderr)
         fail += 1
         status = "FAIL"
     print(stars + " Test " + current_test + " " + status + " " + stars)
@@ -77,28 +97,48 @@ out3 = 'shifted_image'
 out4 = 'back_to_image'
 out5 = 'template'
 out6 = 'gal_coords.im'
-
+first = 'first'
+fourth = 'fourth'
+ngc5921 = "ngc5921.clean.image"
+myout = 'gal_regrid_out.image'
+myref = "gal_regrid.image"
+imname = 'ia.fromshape.image1'
+real1 = "real1.im"
+imag1 = "imag1.im"
+lin_template = 'lin_template.im'
+lin_source = 'lin_source.im'
+mymask = "maskim"
+mou = 'moulou1'
+sixth = 'sixth'
+third = 'third'
 class ia_regrid_test(unittest.TestCase):
 
+    @classmethod
+    def tearDownClass(cls):
+        if len(_tb.showcache()) != 0:
+            raise Exception("Tables remain open in the table cache after execution")
+
     def setUp(self):
-        self._myia = iatool()
+        pass
     
     def tearDown(self):
-        self._myia.done()
+        _ia.done()
         
-        for i in (IMAGE, out1, out2, out3, out4, out5, out6):
+        for i in (
+            IMAGE, out1, out2, out3, out4, out5, out6, first, fourth,
+            ngc5921, myout, myref, imname, real1, imag1, lin_source,
+            lin_template, mymask, mou, sixth, third
+        ):
             if (os.path.exists(i)):
-                os.system('rm -rf ' + i)
-        
-        self.assertTrue(len(_tb.showcache()) == 0)
+                shutil.rmtree(i)
         
     def test_asvelocity(self):
         """ Test regrid by velocity """
         image = "byvel.im"
         expected = "expected.im"
-        shutil.copytree(ctsys.resolve(datapath + image), image)
-        shutil.copytree(ctsys.resolve(datapath + expected), expected)
-        myia = self._myia
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, image)), image)
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, expected)), expected)
+        myia = _ia
         myia.open(expected)
         csys = myia.coordsys().torecord()
         myia.done()
@@ -128,8 +168,7 @@ class ia_regrid_test(unittest.TestCase):
 
     def test_stretch(self):
         """ ia.regrid(): Test stretch parameter"""
-        yy = self._myia
-        mymask = "maskim"
+        yy = _ia
         yy.fromshape(mymask, [200, 200, 1, 1])
         yy.addnoise()
         yy.done()
@@ -156,21 +195,20 @@ class ia_regrid_test(unittest.TestCase):
             
         yy.done()
         self.assertTrue(len(_tb.showcache()) == 0)
-        
+
     def test_general(self):
-        """ ia.regrid() general tests """
+        """ ia.regrid general tests """
         # moved from iamgetest_regression
         
         # Make RA/DEC/Spectral image
-        imname = 'ia.fromshape.image1'
         imshape = [32,32,32]
-        myia = self._myia
+        myia = _ia
         myim = myia.newimagefromshape(imname, imshape)
         self.assertTrue(myim)
         self.assertTrue(myim.set(1.0))
         # Forced failures
         self.assertRaises(Exception, myim.regrid, axes=[20])
-        self.assertRaises(Exception, myim.regrid, shape=[10,20,30,40])
+        self.assertRaises(Exception, myim.regrid, shape=[10,20,30,40])       
         self.assertRaises(Exception, myim.regrid, csys='fish')
         self.assertRaises(Exception, myim.regrid, method='doggies')
         # Regrid it to itself (all axes        #
@@ -206,8 +244,8 @@ class ia_regrid_test(unittest.TestCase):
         self.assertTrue(len(_tb.showcache()) == 0)        
 
     def test_multibeam(self):
-        """ia.regrid(), test multibeam image"""
-        myia = self._myia
+        """ia.regrid, test multibeam image"""
+        myia = _ia
         myia.fromshape("", [10, 10, 10])
         csys = myia.coordsys()
         refpix = csys.increment()["numeric"][2]
@@ -217,15 +255,15 @@ class ia_regrid_test(unittest.TestCase):
         myia.setrestoringbeam(major="4arcsec", minor="2arcsec", pa="0deg", channel=0, polarization=-1)
         regridded = myia.regrid(axes=[0, 1], csys=csys.torecord(), decimate=3)
         regridded.done()
-        self.assertRaises(Exception(myia.regrid, axes=[0,1,2], csys=csys.torecord()))
+        self.assertRaises(Exception, myia.regrid, axes=[0,1,2], csys=csys.torecord())
         self.assertTrue(len(_tb.showcache()) == 0)
         
     def test_CAS_4315(self):
         """ test ia.regrid does not leave image open after tool is closed"""
-        myia = self._myia
+        myia = _ia
         myia.fromshape("",[100,100,1,1])
         myib = myia.regrid(
-            outfile='moulou1', csys=myia.coordsys().torecord(), axes=[0,1],
+            outfile=mou, csys=myia.coordsys().torecord(), axes=[0,1],
             overwrite=True, shape=[100, 100, 1, 1]
         )
         myia.done()
@@ -235,7 +273,7 @@ class ia_regrid_test(unittest.TestCase):
     def test_CAS_4262(self):
         """ Test degenerate axes are not relabeled to template"""
         # test degenerate spectral axis is not regridded nor relabeled in output
-        myia = self._myia
+        myia = _ia
         myia.fromshape("", [10, 10, 1, 1])
         csys = myia.coordsys()
         refvals = csys.referencevalue()["numeric"]
@@ -249,69 +287,75 @@ class ia_regrid_test(unittest.TestCase):
              == myia.coordsys().referencevalue()["numeric"]
             ).all()
         )
-       
+
     def test_overlap(self):
         """Test for notification if no overlap between input and output images"""
-        myia = self._myia
+        myia = _ia
         myia.fromshape("", [20, 20, 20, 4])
         csys = myia.coordsys()
         csys.setreferencevalue([1800, 0], 'direction')
         myia.setcoordsys(csys.torecord())
 
         ccopy = csys.copy()
-        xx = myia.regrid(outfile="first",csys=ccopy.torecord())
+        xx = myia.regrid(outfile=first,csys=ccopy.torecord())
         self.assertTrue(xx)
         xx.done()
 
         ccopy.setreferencevalue([1890, 0], 'direction')
         self.assertRaises(Exception, myia.regrid, "second",csys=ccopy.torecord())
-        xx = myia.regrid("forth",csys=ccopy.torecord(), axes=2)
+        xx = myia.regrid(fourth, csys=ccopy.torecord(), axes=2)
         self.assertTrue(xx)
         xx.done()
         myia.fromshape("", [200, 200, 20, 4], csys=csys.torecord())
-        xx = myia.regrid(outfile="third",csys=ccopy.torecord())
+        xx = myia.regrid(outfile=third, csys=ccopy.torecord())
         self.assertTrue(xx)
         xx.done()
         ccopy.setreferencevalue(1.416e9, 'spectral')
         self.assertRaises(Exception, myia.regrid, "fifth",csys=ccopy.torecord())
         myia.fromshape("", [20, 20, 1001, 4], csys=csys.torecord())
-        xx = myia.regrid(outfile="sixth",csys=ccopy.torecord(), axes=2)
+        xx = myia.regrid(outfile=sixth, csys=ccopy.torecord(), axes=2)
         self.assertTrue(xx)
         xx.done()
         self.assertRaises(
-            Exception, myia.regrid, outfile="seventh", csys=ccopy.torecord(),
+            Exception,myia.regrid, outfile="seventh",csys=ccopy.torecord(),
             axes=2, region=_rg.box([0,0,0,0],[19,19,998,3])
         )
-        
+ 
     def test_regrid_galactic(self):
         """Verify fix for CAS-5534"""
-        myia = self._myia
-        myia.open(datapath + "ngc5921.clean.image")
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, ngc5921)), ngc5921)
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, myref)), myref)
+        myia = _ia
+        myia.open(ngc5921)
         csys = myia.coordsys()
         csys.setreferencecode('GALACTIC', type='direction', adjust=True)
-        zz = myia.regrid(outfile='gal_regrid.image', shape=[300, 300, 1, 46], csys=csys.torecord(), overwrite=True)  
-        myia.open(datapath + "gal_regrid.image")
-        self.assertTrue(numpy.max(numpy.abs(zz.getchunk() - myia.getchunk())) < 1e-8)
+        zz = myia.regrid(
+            outfile=myout, shape=[300, 300, 1, 46], csys=csys.torecord(), overwrite=True
+        )  
+        myia.open(myref)
+        self.assertTrue(np.max(np.abs(zz.getchunk() - myia.getchunk())) < 1e-8)
         self.assertTrue((zz.getchunk(getmask=True) == myia.getchunk(getmask=True)).all())
         myia.done()
         zz.done()
 
     def test_linear_overlap(self):
         """Test that overlapping linear coordinates works, CAS-5767"""
-        myia = self._myia
-        myia.open(datapath + "lin_template.im")
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, lin_template)), lin_template) 
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, lin_source)), lin_source) 
+        myia = _ia
+        myia.open(lin_template)
         csys = myia.coordsys().torecord()
         shape = myia.shape()
         myia.done()
-        myia.open(datapath + "lin_source.im")
+        myia.open(lin_source)
         xx = myia.regrid(axes=[0,1], csys=csys, shape=shape)
         myia.done()
         self.assertTrue((xx.shape() == shape).all())
         xx.done()
-        
+
     def test_decimate(self):
-        """ia.regrid(), test too high a value for decimate throws exception - CAS-5313"""
-        myia = self._myia
+        """ia.regrid, test too high a value for decimate throws exception - CAS-5313"""
+        myia = _ia
         myia.fromshape("", [10, 10, 10])
         self.assertRaises(
             Exception, myia.regrid, axes=[0, 1], csys=myia.coordsys().torecord()
@@ -330,32 +374,44 @@ class ia_regrid_test(unittest.TestCase):
         
     def test_complex(self):
         """Test regridding a complex image, CAS-1390"""
-        myia = self._myia
-        myia.open(datapath + "real1.im")
-        realpart = myia.getchunk()
-        csys = myia.coordsys()
-        csys.setincrement([-0.9, 0.9])
-        rrg = myia.regrid(csys=csys.torecord())
-        rrgpart = rrg.getchunk()
-        rrg.done()
-        myia.open(datapath + "imag1.im")
-        imagpart = myia.getchunk()
-        irg = myia.regrid(csys=csys.torecord())
-        irgpart = irg.getchunk()
-        irg.done()
-        myia.fromshape("", myia.shape(), type="c")
-        comp = myia.getchunk()
-        comp = realpart + imagpart*1j
-        myia.putchunk(comp)
-        crg = myia.regrid(csys=csys.torecord())
-        crgpart = crg.getchunk()
-        crg.done()
-        myia.done()
-        self.assertTrue((crgpart == rrgpart + irgpart*1j).all())        
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, real1)), real1) 
+        shutil.copytree(ctsys_resolve(os.path.join(datapath, imag1)), imag1) 
+        myia = _ia
+        for i in (0, 1):
+            myia.open(real1)
+            if i == 1:
+                gg = myia.getchunk()
+                myia.fromarray("", gg, myia.coordsys().torecord(), type='d')
+            realpart = myia.getchunk()
+            csys = myia.coordsys()
+            csys.setincrement([-0.9, 0.9])
+            rrg = myia.regrid(csys=csys.torecord())
+            rrgpart = rrg.getchunk()
+            rrg.done()
+            myia.open(imag1)
+            if i == 1:
+                gg = myia.getchunk()
+                myia.fromarray("", gg, myia.coordsys().torecord(), type='d')
+            imagpart = myia.getchunk()
+            irg = myia.regrid(csys=csys.torecord())
+            irgpart = irg.getchunk()
+            irg.done()
+            compltype = 'c'
+            if i == 1:
+                compltype = 'cd'
+            myia.fromshape("", myia.shape(), type=compltype)
+            comp = myia.getchunk()
+            comp = realpart + imagpart*1j
+            myia.putchunk(comp)
+            crg = myia.regrid(csys=csys.torecord())
+            crgpart = crg.getchunk()
+            crg.done()
+            myia.done()
+            self.assertTrue((crgpart == rrgpart + irgpart*1j).all())        
         
     def test_multibeam(self):
         """test multibeams cannot be regridded"""
-        myia = self._myia
+        myia = _ia
         myia.fromshape("",[100,100,20])
         myia.setrestoringbeam("20arcsec", "20arcsec", "0deg", channel=0)
         myia.setrestoringbeam("30arcsec", "30arcsec", "0deg", channel=1)
@@ -373,9 +429,11 @@ class ia_regrid_test(unittest.TestCase):
         )
         bb.done()
         myia.done()
-        
+
 def suite():
     return [ia_regrid_test]
-
+   
 if __name__ == '__main__':
-    unittest.main()
+     unittest.main()
+
+ 
