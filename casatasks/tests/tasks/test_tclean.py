@@ -3638,7 +3638,6 @@ class test_hetarray_imaging(testref_base):
      ###########################
 
 
-     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. Seg-faults with current Cube parallelization and only 3 chans. Enable after cube-refactor is merged.")
      def test_het_antenna_mosaic_cube_alma(self):
           '''
           This dataset has two groups of antennas (12m and 7m) with cross baselines. 
@@ -3671,7 +3670,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
 
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report1=self.th.checkall(imval=[
+          report1=self.th.checkall(imgval=[
                                           (self.img+'.12m.single.image' ,int_12m,[512,512,0,0]), 
                                           (self.img+'.12m.single.pb' ,int_12m,[512,512,0,0]) ] )
 
@@ -3684,7 +3683,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
 
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report2=self.th.checkall(imval=[
+          report2=self.th.checkall(imgval=[
                                           (self.img+'.7m.single.image' ,int_7m,[512,512,0,0]), 
                                           (self.img+'.7m.single.pb' ,int_7m,[512,512,0,0]) ] )
 
@@ -3697,7 +3696,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
 
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report3=self.th.checkall(imval=[
+          report3=self.th.checkall(imgval=[
                                           (self.img+'.cross.single.image' ,int_cross,[512,512,0,0]), 
                                           (self.img+'.cross.single.pb' ,int_cross,[512,512,0,0]) ] )
 
@@ -3710,7 +3709,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report4=self.th.checkall(imval=[
+          report4=self.th.checkall(imgval=[
                                           (self.img+'.all.single.image' ,int_all,[512,512,0,0]), 
                                           (self.img+'.all.single.pb' ,int_all,[512,512,0,0]) ] )
 
@@ -3723,7 +3722,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report5=self.th.checkall(imval=[
+          report5=self.th.checkall(imgval=[
                                           (self.img+'.all.mosaic.image' ,int_mos,[512,512,0,0]), 
                                           (self.img+'.all.mosaic.pb' ,int_mos,[512,512,0,0]) ] )
 
@@ -3733,7 +3732,6 @@ class test_hetarray_imaging(testref_base):
 ###########################
 
 
-     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. Seg-faults with current Cube parallelization and only 3 chans. Enable after cube-refactor is merged.")
      def test_het_antenna_mosaic_cube_ngvla(self):
           '''
           This dataset has two groups of antennas (18m and 6m) with cross baselines. 
@@ -3764,7 +3762,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report1=self.th.checkall(imval=[
+          report1=self.th.checkall(imgval=[
                                           (self.img+'ng.all.single.image' ,int_single,[512,512,0,0]), 
                                           (self.img+'ng.all.single.pb' ,int_single,[512,512,0,0]) ] )
 
@@ -3777,7 +3775,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report2=self.th.checkall(imval=[
+          report2=self.th.checkall(imgval=[
                                           (self.img+'ng.all.mosaic.image' ,int_mos,[512,512,0,0]), 
                                           (self.img+'ng.all.mosaic.pb' ,int_mos,[512,512,0,0]) ] )
 
@@ -3785,7 +3783,6 @@ class test_hetarray_imaging(testref_base):
           self.checkfinal(report1+report2)
 
 
-     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. Seg-faults with current Cube parallelization and only 3 chans. Enable after cube-refactor is merged.")
      def test_het_antenna_mosaic_cube_vptable_float(self):
           '''
           This dataset has two groups of antennas (18m and 6m) with cross baselines. 
@@ -3834,7 +3831,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report1=self.th.checkall(imval=[
+          report1=self.th.checkall(imgval=[
                                           (self.img+'ng.typeAf.single.image' ,int_typeA,[512,512,0,0]), 
                                           (self.img+'ng.typeAf.single.pb' ,int_typeA,[512,512,0,0]) ] )
 
@@ -3847,7 +3844,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report2=self.th.checkall(imval=[
+          report2=self.th.checkall(imgval=[
                                           (self.img+'ng.typeBf.single.image' ,int_typeB,[512,512,0,0]), 
                                           (self.img+'ng.typeBf.single.pb' ,int_typeB,[512,512,0,0]) ] )
 
@@ -3861,7 +3858,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report3=self.th.checkall(imval=[
+          report3=self.th.checkall(imgval=[
                                           (self.img+'ng.allf.single.image' ,int_all,[512,512,0,0]), 
                                           (self.img+'ng.allf.single.pb' ,int_all,[512,512,0,0]) ] )
 
@@ -3870,7 +3867,6 @@ class test_hetarray_imaging(testref_base):
 
 
 
-     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. Seg-faults with current Cube parallelization and only 3 chans. Enable after cube-refactor is merged.")
      def test_het_antenna_mosaic_cube_vptable_complex(self):
           '''
           This dataset has two groups of antennas (18m and 6m) with cross baselines. 
@@ -3919,7 +3915,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report1=self.th.checkall(imval=[
+          report1=self.th.checkall(imgval=[
                                           (self.img+'ng.typeAc.single.image' ,int_typeA,[512,512,0,0]), 
                                           (self.img+'ng.typeAc.single.pb' ,int_typeA,[512,512,0,0]) ] )
 
@@ -3932,7 +3928,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report2=self.th.checkall(imval=[
+          report2=self.th.checkall(imgval=[
                                           (self.img+'ng.typeBc.single.image' ,int_typeB,[512,512,0,0]), 
                                           (self.img+'ng.typeBc.single.pb' ,int_typeB,[512,512,0,0]) ] )
 
@@ -3946,7 +3942,7 @@ class test_hetarray_imaging(testref_base):
                  conjbeams=False, niter=niter,  nsigma=3.0,  datacolumn='data', weighting='natural',parallel=self.parallel)
   
           ## Check that source intensity and PB are the same (to get accurate flux recovery)
-          report3=self.th.checkall(imval=[
+          report3=self.th.checkall(imgval=[
                                           (self.img+'ng.allc.single.image' ,int_all,[512,512,0,0]), 
                                           (self.img+'ng.allc.single.pb' ,int_all,[512,512,0,0]) ] )
 
