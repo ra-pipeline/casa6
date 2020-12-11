@@ -252,8 +252,17 @@ public:
   // How many SDBs?
   casacore::Int nSDB() const { return nSDB_; };
 
+  
+  void add(SolveDataBuffer *sdb);
   // Generate a new SDB from an input VB2
   void add(const vi::VisBuffer2& vb);
+
+  // We can't declare SDBList2 as const, because indexing it discards the qualifier
+  void prependSDBs(SDBList& SDBList2);
+  void prependSDBs(std::vector<SolveDataBuffer *>& SDBList2);
+  void saveFromDestruction(size_t offset);
+
+  void copySDBs(SDBList& source);
 
   // Access an SDB by index
   SolveDataBuffer& operator()(casacore::Int i);

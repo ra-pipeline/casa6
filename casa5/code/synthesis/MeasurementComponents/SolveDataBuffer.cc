@@ -559,11 +559,32 @@ SDBList::SDBList() :
 SDBList::~SDBList() 
 {
   // Delete the SDBs
-  for (Int i=0;i<nSDB_;++i)
-    delete SDB_[i];
+  for (Int i=0;i<nSDB_;++i) {
+    delete SDB_[i];    
+  }
   SDB_.resize(0);
   nSDB_=0;
 }
+
+void SDBList::add(SolveDataBuffer* sdb)
+{
+  // Enlarge the list, copying existing SDB pointers
+  SDB_.resize(nSDB_+1,true);
+
+  // Generate the new SolveDataBuffer
+  SDB_[nSDB_] = sdb;
+
+  // increment the count
+  nSDB_++;
+
+  // Clear the freqs_ info (forces recalculation)
+  freqs_.resize(0);
+  aggCentroidFreq_=0.0;
+  aggCentroidFreqOK_=false;
+
+}
+    
+    
 
 void SDBList::add(const vi::VisBuffer2& vb)
 {
@@ -582,6 +603,73 @@ void SDBList::add(const vi::VisBuffer2& vb)
   aggCentroidFreq_=0.0;
   aggCentroidFreqOK_=false;
 
+}
+
+
+void SDBList::copySDBs(SDBList& source) {
+    // First delete the SDBs
+    // (copied from destructor)
+    // cerr << "nSDB_ " << nSDB_ << endl;
+    // cerr << "Doing delete for " << nSDB_ << endl;
+    // for (Int i=0; i!=nSDB_; ++i) {
+    //     cerr << "i " << i << endl;
+    //     delete SDB_[i];
+    // }
+    // cerr << "Done delete!" << endl;
+    // SDB_.resize(0);
+    // nSDB_=0;
+    // Then repopulate
+    size_t nSDB2 = source.nSDB();
+    SDB_.resize(nSDB2);
+    for (Int i=0; i!=nSDB2; i++) {
+        //SolveDataBuffer* s_p = new SolveDataBuffer(source(i)); // is a copy!
+        // SDB_[i] = new SolveDataBuffer(); // is blank
+        SolveDataBuffer& s = source(i);
+        // THIS line fails!
+        // SolveDataBuffer p2(s);
+        SolveDataBuffer *p = new SolveDataBuffer();
+        // SolveDataBuffer *p = new SolveDataBuffer(source(i));
+        SDB_[i] = p;
+    }
+    nSDB_ = nSDB2;
+}
+
+void SDBList::prependSDBs(std::vector<SolveDataBuffer *>& SDBList2) {
+  // We don't check any metadata, just bump SDBs along
+  size_t offset = SDBList2.size();
+  SDB_.resize(nSDB_+offset, true);
+  for (size_t i=nSDB_-1; i != -1; i--) {
+     SDB_[i+offset] = SDB_[i];
+  }
+  for (size_t i=0; i != offset; i++) {
+       SDB_[i] = SDBList2[i];
+  }
+  nSDB_ += offset;
+}
+
+
+void SDBList::prependSDBs(SDBList& SDBList2) {
+  // We don't check any metadata, just bump SDBs along
+  size_t offset = SDBList2.nSDB();
+  SDB_.resize(nSDB_+offset, true);
+  // The indices of the existing elements run from nSDB_-1 to 0
+  // and we copy them to nSDB_ + offset -1 to offset
+  for (size_t i=nSDB_-1; i != -1; i--) {
+     SDB_[i+offset] = SDB_[i];
+  }
+  // then we install the new ones in 0..(offset-1)
+  for (size_t i=0; i != offset; i++) {
+       SDB_[i] = &(SDBList2(i));
+  }
+  nSDB_ += offset;
+}
+
+void SDBList::saveFromDestruction(size_t offset) {
+    for (size_t i=0; i != (nSDB_ - offset); i++) {
+        SDB_[i] = SDB_[i+offset];
+    }
+    SDB_.resize(nSDB_ - offset);
+    nSDB_ -= offset;
 }
 
 SolveDataBuffer& SDBList::operator()(Int i) 

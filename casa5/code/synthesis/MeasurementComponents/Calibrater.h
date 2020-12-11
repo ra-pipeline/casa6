@@ -136,6 +136,7 @@ class Calibrater
                  const casacore::Bool smooth=true,
                  const casacore::Bool zerorates=false,
        const casacore::Bool globalsolve=true,
+       const casacore::Double overlap_=0.0,
        const casacore::Int niter=100,
        const casacore::Vector<casacore::Double>& delaywindow=casacore::Vector<casacore::Double>(), 
        const casacore::Vector<casacore::Double>& ratewindow=casacore::Vector<casacore::Double>(),
@@ -308,6 +309,7 @@ class Calibrater
 
   casacore::Record& getActRec() {return actRec_;};
 
+  casacore::Double& overlap() { return overlap_p; }
 
   // Handle caltable backward compatibility
   static casacore::Bool updateCalTable(const casacore::String& caltable);
@@ -375,6 +377,9 @@ class Calibrater
   casacore::MSSelection* mss_p;
   std::shared_ptr<vi::FrequencySelections> frequencySelections_p;
 
+  // Overlap in solution intervals 
+  casacore::Double overlap_p;
+  
   // Meta-info server for calibration
   MSMetaInfoForCal* msmc_p;
 

@@ -75,6 +75,7 @@ using std::vector;
  #include <omp.h>
 #endif
 
+#define DEVDEBUG false
 //#define REPORT_CAL_TIMING
 
 using namespace casacore;
@@ -793,6 +794,7 @@ Bool Calibrater::setsolve (const String& type,
                            const Bool smooth,
                            const Bool zerorates,
                            const Bool globalsolve,
+			   const Double overlap_,
                            const Int niter,
                            const Vector<Double>& delaywindow, 
                            const Vector<Double>& ratewindow,
@@ -829,6 +831,7 @@ Bool Calibrater::setsolve (const String& type,
   solveparDesc.addField ("zerorates", TpBool);
   solveparDesc.addField ("minsnr", TpFloat);
   solveparDesc.addField ("globalsolve", TpBool);
+  solveparDesc.addField ("overlap", TpDouble);
   solveparDesc.addField ("delaywindow", TpArrayDouble);
   solveparDesc.addField ("ratewindow", TpArrayDouble);
   solveparDesc.addField ("niter", TpInt);
@@ -858,7 +861,8 @@ Bool Calibrater::setsolve (const String& type,
   // Fringe-fit specific
   solvepar.define ("minsnr", minsnr);
   solvepar.define ("zerorates", zerorates);
-  solvepar.define ("globalsolve", globalsolve);
+  solvepar.define ("globalsolve", globalsolve); 
+  solvepar.define ("overlap", overlap_);
   solvepar.define ("niter", niter);
   solvepar.define ("delaywindow", delaywindow);
   solvepar.define ("ratewindow", ratewindow);
@@ -884,6 +888,8 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define("radius", radius);
   solvepar.define("smooth", smooth);
 
+  overlap() = overlap_;
+  
   return setsolve(type,solvepar);
 }
 
@@ -3245,13 +3251,13 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   // Discern number of Solutions and how many VI2 chunks per each
   Int nSol(0);
   Vector<Int> nChPSol(1000,0);  // nominal size; will enlarge as needed, and trim at end
-  SDBList old_sdbs;
+  std::map<Int, std::vector<SolveDataBuffer *> > all_old_sl;
 
-  {
+ { 
     //cout << "Counting chunks and solutions..." << endl;
     uInt isol(0);
 
-    
+
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       // NB: this loop NEVER touches the the subChunks, since
       //     this would cause data I/O, cal, averaging, etc.
@@ -3333,6 +3339,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
     // Data will accumulate here
 
     SDBList sdbs;
+    std::vector<SolveDataBuffer *> a_sl;
 
     // Gather the chunks/VBs for this solution                                                                              
     //   Solution boundaries will ALWAYS occur on chunk boundaries,
@@ -3359,6 +3366,7 @@ casacore::Bool Calibrater::genericGatherAndSolve()
 #endif
 
 	sdbs.add(*vb);
+        a_sl.push_back(new SolveDataBuffer(*vb));
 
 #ifdef _OPENMP
 	Tadd+=(omp_get_wtime()-Tadd0);
@@ -3410,14 +3418,49 @@ casacore::Bool Calibrater::genericGatherAndSolve()
     if (sdbs.Ok()) {
 
       size_t n_old = sdbs.nSDB();
-      Double old_time0 = old_sdbs(0).time()(0);
-      Double old_time1 = old_sdbs(n_old-1).time()(0);
-      Double new_time = sdbs(0).time()(0);
-        
-      cerr << "Current SBDList has " << sdbs.nSDB()
-           << " SDBs previous has" << old_sdbs.nSDB() << endl;
-
-      cerr << "Old SDBS have DT " << old_time1 - old_time0 << endl;
+      // Ah.
+      std::vector<SolveDataBuffer *> prependers;
+      std::vector<SolveDataBuffer *> old_sl = all_old_sl[thisSpw];
+      
+      if (!old_sl.empty()) {
+          auto sdb0 = old_sl.begin(); 
+          auto sdb1 = old_sl.end();
+          sdb1--;
+          Double old_time0 = (*sdb0)->time()(0);
+          Double old_time1 = (*sdb1)->time()(0);
+          Double new_time = sdbs(0).time()(0);
+          Int oldSpw = (*sdb0)->spectralWindow()(0);
+          Int thisField = sdbs(0).fieldId()(0);
+          Int oldField = (*sdb0)->fieldId()(0);
+          if (DEVDEBUG) {
+              cerr << "Old scan " << (*sdb0)->scan()(0)<< " new " << sdbs(0).scan()(0) << endl;
+              cerr << "Old spectral window " << oldSpw // sdbs(0).spectralWindow()(0)
+                   << "; new " << thisSpw << endl;
+              cerr << "Time difference at begin " << new_time - old_time1 << "; at end " << new_time - old_time0 << endl;
+              cerr << "Old field " << oldField << "; new " << thisField << endl;
+              if ((oldField != thisField) || (oldSpw != thisSpw))  {
+                  cerr << "Metadata doesn't match; skip" << endl;
+              }
+          } else {
+              if (DEVDEBUG) {
+                  cerr << "So we prepend!" << endl;
+              }
+              if (old_time1 >= 0) {
+                  for (auto p=old_sl.begin(); p!=old_sl.end(); p++) { 
+                      SolveDataBuffer *ovb = *p;
+                      Double dt = (new_time - ovb->time()(0));
+                      if (dt < overlap()) {
+                          if (DEVDEBUG) cerr << "+";
+                          prependers.push_back(ovb);
+                      }
+                  }
+              }
+              if (DEVDEBUG) cerr << endl;
+          }
+      } else {
+          if (DEVDEBUG) cerr << "No cache for " << thisSpw << endl;
+      }
+      if (DEVDEBUG) cerr << "Prependers size " << prependers.size() << endl; 
       // Some unflagged data, so Attempting a solution                                                                      
       natt(thisSpw)+=1;
 
@@ -3439,6 +3482,13 @@ casacore::Bool Calibrater::genericGatherAndSolve()
       //Int nChanSol=svc_p->sizeSolveParCurrSpw(sdbs.nChannels());
       Int nChanSol=svc_p->sizeSolveParCurrSpw((svc_p->freqDepPar() ? sdbs.nChannels() : 1));
 
+      // Move the prepending to here, so that exceptions don't trigger destructors
+      sdbs.prependSDBs(prependers);
+      if (DEVDEBUG) {
+          cerr << "Current SBDList has " << sdbs.nSDB() << endl;
+          cerr << "Looking to prepend " << prependers.size() << endl;
+          cerr << "Current SBDList now has " << sdbs.nSDB() << endl;
+      }      
       if (svc_p->useGenericSolveOne()) {
 
         // We'll use the generic solver                                                                                     
@@ -3448,7 +3498,6 @@ casacore::Bool Calibrater::genericGatherAndSolve()
         svc_p->guessPar(sdbs,corrDepFlags_);
 
         Bool totalGoodSol(False);  // Will be set True if any channel is good                                               
-        //for (Int ich=0;ich<nChanSol;++ich) {
         for (Int ich=nChanSol-1;ich>-1;--ich) {
           svc_p->markTimer();
           svc_p->focusChan()=ich;
@@ -3483,7 +3532,6 @@ casacore::Bool Calibrater::genericGatherAndSolve()
       else {
         // Use self-directed individual solve                                                                               
         //   TBD: return T/F for goodness?                                                                                  
-	//cout << "Calling selfSolveOne()!!!!!!" << endl;
         svc_p->selfSolveOne(sdbs);
 
         // Keep this good solution, and count it                                                                            
@@ -3491,8 +3539,21 @@ casacore::Bool Calibrater::genericGatherAndSolve()
         ++nGood;
         nsuc(thisSpw)+=1;
       }
-      old_sdbs = sdbs;
+      // FIXME! This dumps core:
+      // old_sdbs.copySDBs(sdbs);
 
+      if (DEVDEBUG) {
+          cerr << "Main SDBs before " << sdbs.nSDB() << endl;
+      }
+      sdbs.saveFromDestruction(prependers.size());
+      if (DEVDEBUG) {
+          cerr << "Main SDBs after " << sdbs.nSDB() << endl;
+          cerr << "Number of prependers " << prependers.size() << endl;
+      }
+      old_sl.clear();
+      prependers.clear();
+      old_sl = a_sl;
+      all_old_sl[thisSpw] = a_sl;
     } // sdbs.Ok()
     else {
       // Synchronize meta-info in SVC

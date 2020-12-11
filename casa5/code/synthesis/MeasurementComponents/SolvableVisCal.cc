@@ -2594,7 +2594,6 @@ void SolvableVisCal::setOrVerifyCTFrequencies(Int spw) {
       cout << "Current Solution nchan= " << (freqDepPar() ? nChan : 1) << endl;
       cout << "Current Solution freq = " << currFreqHz << endl;
       cout << "Diff = " << currFreqHz-currCTFreq << endl;
-
       
       throw(AipsError("Mismatch between Solution frequencies and existing CalTable frequencies for spw="+String::toString(spw)));
     }

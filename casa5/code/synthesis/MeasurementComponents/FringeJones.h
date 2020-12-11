@@ -248,6 +248,7 @@ public:
 
   virtual casacore::Bool& zeroRates() { return zeroRates_; }
   virtual casacore::Bool& globalSolve() { return globalSolve_; } 
+  virtual casacore::Double& overlap() { return overlap_; } 
   virtual casacore::Int& maxits() { return maxits_; }
   virtual casacore::Array<casacore::Double>& delayWindow() { return delayWindow_; }
   virtual casacore::Array<casacore::Double>& rateWindow() { return rateWindow_; }
@@ -290,6 +291,7 @@ private:
   casacore::Int refant_; // Override
   casacore::Bool zeroRates_;
   casacore::Bool globalSolve_;
+  casacore::Double overlap_;
   casacore::Array<casacore::Double> delayWindow_;
   casacore::Array<casacore::Double> rateWindow_;
   casacore::Array<casacore::Bool> paramActive_;

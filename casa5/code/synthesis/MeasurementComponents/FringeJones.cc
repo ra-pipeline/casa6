@@ -149,6 +149,7 @@ SDBListGridManager::SDBListGridManager(SDBList& sdbs_) :
     totalChans = round((fmax - fmin)/dfn + 1);
     df = (fmax - fmin)/(totalChans-1);
     if (DEVDEBUG) {
+        cerr << "nSDB() " << sdbs.nSDB() << endl;
         cerr << "Global fmin " << fmin << " global max " << fmax << endl;
         cerr << "nt " << nt << " dt " << dt << endl;
         cerr << "tmin " << tmin << " tmax " << tmax << endl;
@@ -2103,6 +2104,9 @@ void FringeJones::setSolve(const Record& solve) {
     }
     if (solve.isDefined("globalsolve")) {
         globalSolve() = solve.asBool("globalsolve");
+    }
+    if (solve.isDefined("overlap")) {
+        overlap() = solve.asDouble("overlap");
     }
     if (solve.isDefined("delaywindow")) {
         Array<Double> dw = solve.asArrayDouble("delaywindow");

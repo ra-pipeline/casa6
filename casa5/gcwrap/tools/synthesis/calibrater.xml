@@ -727,6 +727,12 @@ Default is True. </description>
      <value>true</value>
      </param>
 
+     <param type="double" name="overlap">
+     <description>[FRINGE-FIT SPECIFIC] Solution interval overlap in seconds; default is zero</description>
+     <value>0.0</value>
+     </param>
+                                           
+
 
      <param type="int" direction="in" name="niter">
      <description>[FRINGE-FIT SPECIFIC] Maximum number of iterations for global least-squares
