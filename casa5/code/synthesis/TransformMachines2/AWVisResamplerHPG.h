@@ -40,6 +40,7 @@
 #include <casa/Logging/LogSink.h>
 #include <casa/Logging/LogMessage.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
+#include <synthesis/TransformMachines2/VBStoreHPG.h>
 //#include <synthesis/TransformMachines2/hpg.hpp>
 #include <hpg.hpp>
 
@@ -53,34 +54,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     MyCFArray(): m_extent(), m_values(), cf_oversampling(0) {};
 
-    // MyCFArray(const std::array<unsigned, 4>& size,
-    // 	      const std::vector<std::complex<hpg::cf_fp>>& values)
-    //   : m_values(values)
-    // {
-    //   m_extent[0] = size[0] * cf_oversampling;
-    //   m_extent[1] = size[1] * cf_oversampling;
-    //   m_extent[2] = size[2];
-    //   m_extent[3] = size[3];
-    // }
-
     void setSize(const unsigned& cfX,const unsigned& cfY,
 		 const unsigned& cfNPol,const unsigned& cfNChan,
 		 const unsigned& oversampling)
     {
       cf_oversampling=oversampling;
-      m_extent[0] = cfX * cf_oversampling;
-      m_extent[1] = cfY * cf_oversampling;
+      m_extent[0] = 2*(cfX+2) * cf_oversampling + 1;
+      m_extent[1] = 2*(cfY+2) * cf_oversampling + 1;
       m_extent[2] = cfNPol;
       m_extent[3] = cfNChan;
       m_values.resize(m_extent[0]*m_extent[1]*m_extent[2]*m_extent[3]);
+      cerr << "CFArray size: " << m_extent[0] << " " << m_extent[1] << " " << m_extent[2] << " " << m_extent[3] << endl;
     }
 
     void setValues(const Complex* values,
 		   const unsigned pol, const unsigned cube)
     {
       int k=0;
-      for (int i=0;i<m_extent[0]; i++)
-	for (int j=0; j<m_extent[1]; j++)
+      for (uInt i=0;i<m_extent[0]; i++)
+	for (uInt j=0; j<m_extent[1]; j++)
 	  m_values[((i * m_extent[1] + j) * m_extent[2] + pol) * m_extent[3]+ cube]
 	    =values[k++];
     }
@@ -108,13 +100,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class AWVisResamplerHPG: public AWVisResampler
   {
   public: 
-    AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(), hpgPhases(), visUVW(), hpgCFInit(0)
+    AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(), hpgPhases(), visUVW(),
+			 hpgCFInit(0), nVBS_p(0), vbsList_p(), maxVBList_p(1)
     {
+      vbsList_p.resize(maxVBList_p);
       //      cached_PointingOffset_p.resize(2);cached_PointingOffset_p=-1000.0;runTimeG_p=runTimeDG_p=0.0;
     };
 
     virtual ~AWVisResamplerHPG()
     {
+      LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","~AWVisResamplerHPG"));
+      log_l << "Gridding time: " << griddingTime << " sec" << LogIO::POST;
       //hpg::finalize();
     };
 
@@ -164,15 +160,35 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void initGridder(const uInt& NProcs,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<float, 2>& grid_scale);
-    virtual void resetGridder()
+    virtual void resetGridder(casacore::Array<casacore::DComplex>& griddedData2)
     {
-      cerr << "HPG::resetGridder()" << endl;
-      //hpgGridder_p->reset_grid();
+      // hpgGridder_p->normalize();
+      // hpgGridder_p->apply_fft();
+      // hpgGridder_p->shift_grid();
+      
+      cerr << "Finalizing gridding...";
+      {
+      	auto gg=hpgGridder_p->grid_values();
+      	for (size_t i = 0; i < 4; ++i)
+      	  cerr << gg->extent(i) << " ";
+      	cerr << griddedData2.shape() << endl;
+      	IPosition shp = griddedData2.shape(),ndx(4);
+
+      	for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
+      	  for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
+      	    for(ndx[2]=0;  ndx[2]<shp[2];  ndx[2]++)
+      	      for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
+      		griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
+      }
+      cerr << endl << "HPG::resetGridder()" << endl;
+      hpgGridder_p->reset_grid();
       if (hpgGridder_p != NULL) delete hpgGridder_p;
       hpgGridder_p=NULL;
+
       hpg::finalize();
     }
 
+    void loadVB(const VisBuffer2* vb2, const unsigned& nVis);
     //
     //------------------------------------------------------------------------------
     //
@@ -190,7 +206,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void fillHPGData(const Complex& visValue, const Float& imWeights,
 		     const Double& freq, const Double& dphase,
 		     const std::array<hpg::vis_uvw_fp, 3>& uvw,
-		     const uInt index);
+		     const uInt nDataPol, const uInt index);
 
     MyCFArray cfArray;
 
@@ -200,7 +216,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<hpg::vis_frequency_fp> frequencies;
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
-    uInt hpgCFInit;
+    uInt hpgCFInit, nVBS_p, maxVBList_p;
+    Vector<casa::refim::VBStoreHPG> vbsList_p;
+    
   };
   }; //# NAMESPACE CASA - END
 };
