@@ -103,6 +103,12 @@ Previous calibrations should be applied on the fly.
                 <value>True</value>
         </param>
 
+   <param name="overlap" type="double"><shortdescription>Overlap between solution intervals</shortdescription>
+   <description>Successive solution intervals are extended on the left
+   by this amount of seconds</description>
+   <value>0.0</value>
+   </param>
+        
    <param name="niter" type="int"><shortdescription>Maximum number of iterations for least-squares solver</shortdescription><description>Maximum number of iterations for least-squares solver</description>
                 
 		          <value>100</value>
