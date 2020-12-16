@@ -50,12 +50,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // vis.resize(nVis); grid_cubes.resize(nVis), cf_cubes.resize(nVis);
       // weights.resize(nVis); frequencies.resize(nVis); hpgPhases.resize(nVis);
       // visUVW.resize(nVis);
-      vis.reserve(nVis); grid_cubes.reserve(nVis), cf_cubes.reserve(nVis);
+      vis.reserve(nVis); grid_cubes.reserve(nVis), cf_indexes.reserve(nVis);
       weights.reserve(nVis); frequencies.reserve(nVis); hpgPhases.reserve(nVis);
       visUVW.reserve(nVis);
     }
     std::vector<std::complex<hpg::visibility_fp>> vis;
-    std::vector<unsigned> grid_cubes, cf_cubes;
+    std::vector<unsigned> grid_cubes;
+    std::vector<hpg::vis_cf_index_t> cf_indexes;
     std::vector<hpg::vis_weight_fp> weights;
     std::vector<hpg::vis_frequency_fp> frequencies;
     std::vector<hpg::vis_phase_fp> hpgPhases;

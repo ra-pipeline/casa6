@@ -94,7 +94,8 @@ namespace casa{
   void AWVisResamplerHPG::fillHPGData(const Complex& visValue, const Float& imWeights,
 				      const Double& freq, const Double& dphase,
 				      const std::array<hpg::vis_uvw_fp, 3>& uvw,
-                                      const uInt nDataPol, const uInt index)
+                                      const uInt /* nDataPol*/,
+				      const hpg::vis_cf_index_t index)
   {
     // vis.push_back(visValue);
     // weights.push_back(imWeights);
@@ -119,11 +120,13 @@ namespace casa{
     vbsList_p[n].hpgPhases.push_back(dphase);
     vbsList_p[n].visUVW.push_back(uvw);
     vbsList_p[n].grid_cubes.push_back(0);
-    vbsList_p[n].cf_cubes.push_back(index%nDataPol);
+    vbsList_p[n].cf_indexes.push_back(index);
+    //cerr << index.first << " " << index.second << endl;
 }
   //
   //-----------------------------------------------------------------------------------
-  void AWVisResamplerHPG::loadVB(const VisBuffer2* vb2, const unsigned& nVis)
+  void AWVisResamplerHPG::loadVB(const VisBuffer2* // vb2
+				 , const unsigned& nVis)
   {
     nVBS_p++;
     //vbsList_p.resize(++nVBS_p,true);
@@ -133,6 +136,111 @@ namespace casa{
   };
   //
   //-----------------------------------------------------------------------------------
+  // 
+  void AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, Int& nDataChan)
+  {
+    Bool Dummy;
+    Int irow=0,ichan=0, nW, wndx,cfFreqNdx;;
+    Int vbSpw = (vbs.vb_p)->spectralWindows()(0);
+    Vector<float> sampling(2);
+    Vector<Int> support(2), cfShape;
+    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    Double vbPA = vbs.paQuant_p.getValue("rad"),
+      *freq=vbs.freq_p.getStorage(Dummy),
+      cfRefFreq,dataWVal,fIncr, wIncr;
+    Float s;
+    CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[irow];
+    cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
+
+    nW = wVals.nelements();
+
+
+    dataWVal = vbs.vb_p->uvw()(2,irow);
+    wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
+    cfFreqNdx = cfb->nearestFreqNdx(vbSpw,ichan,vbs.conjBeams_p);
+
+    cfb->getParams(cfRefFreq, s, support(0), support(1),cfFreqNdx,wndx,0);
+    sampling(0) = sampling(1) = SynthesisUtils::nint(s);
+
+    if (cfArray.oversampling()==0)
+      {
+	LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","DataToGridImpl_p"));
+	uInt nChan=1;
+	log_l << "Setting cfArray size: " << support(0)
+	      << " " << (nChan * nDataPol) << " " << sampling(0) << LogIO::POST;
+
+	cfArray.setSize((unsigned)(nW),(unsigned)sampling(0));
+	// cfArray.setSize((unsigned)support(0), (unsigned)support(1),
+	//                 (unsigned)nVisPol, nChan * nDataPol,//(unsigned)nDataChan,
+	// 		  (unsigned)sampling(0));
+      }
+		      
+    for (Int iw=0;iw<nW;iw++)
+      {
+	wndx=iw;
+	// Loop over all image-plane polarization planes.
+	for(Int ipol=0; ipol< nDataPol; ipol++) 
+	  { 
+	    {  
+	      Int targetIMPol=polMap_p(ipol);
+	      if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+		{
+		  Vector<int> conjMRow = conjMNdx[ipol];
+		  // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
+		  // visVecElements is gridded using the convFuncV and added to the target grid.
+				  
+		  for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
+		    {
+		      int visVecElement=mCols, muellerElement;
+				      
+		      Complex* convFuncV=NULL;
+		      if (hpgCFInit==0)
+			{
+			  convFuncV=getConvFunc_p(vbPA,
+						  cfShape, support,muellerElement,
+						  cfb, dataWVal, cfFreqNdx,
+						  wndx, mNdx, conjMNdx, ipol,  mCols);
+			  visVecElement=(int)(muellerElement%nDataPol);
+			  cerr << "(" << iw << "," << conjMNdx[ipol][mCols] <<") " ;
+			  //CFIndex=mNdx[ipol][mCols]*nW+wndx;
+			  // cerr << "Loading CF..."
+			  //      << ipol<< " " << targetIMPol << " " << mCols << " " << nW 
+			  //      << " " <<  mNdx[ipol][mCols]
+			  //      << " " << (targetIMChan * nDataPol + visVecElement)
+			  //      << " " << cfShape
+			  //      << " " << CFIndex
+			  //      << endl;
+			  // //cfArray.setValues(convFuncV, mNdx[ipol][mCols], targetIMChan * nDataPol + visVecElement);
+
+			  // cfArray.resize(CFIndex,cfShape(0), cfShape(1));
+			  // cfArray.setValues(convFuncV, CFIndex,mNdx[ipol][mCols], 0); 
+			  cfArray.resize(iw,cfShape(0), cfShape(1));
+			  cfArray.setValues(convFuncV, iw,mNdx[ipol][mCols], 0); 
+			}
+		      //if ((ipol == 3) && (hpgCFInit==0))
+		      if ((iw == nW-1) && (hpgCFInit==0))
+			{
+			  std::array<unsigned,4> extents=cfArray.extents(0);
+			  cerr << "Sending CFs..."
+			       << extents[0] << " " << extents[1] << " " << extents[2] << " " << extents[3];
+			  std::unique_ptr<Error> err=
+			    hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
+			  if (err!=nullptr)
+			    {
+			      cerr << "HPGError: " ;//<< err->message();
+			      cerr << " " << static_cast<int>(err->type()) << endl;
+			    }
+			  hpgCFInit=2;
+			  cerr << endl;
+			}
+		    }
+		}
+	    }
+	  } // End poln-loop
+      } //iw
+  }
+  //
+  //-----------------------------------------------------------------------------------
   // Template implementation for DataToGrid
   //
   template <class T>
@@ -140,7 +248,7 @@ namespace casa{
 					Matrix<Double>& sumwt,const Bool& dopsf,
 					Bool /*useConjFreqCF*/)
   {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nw;//, nCFFreq;
+    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny, nW;//, nCFFreq;
     Int targetIMChan, targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
     Int startChan, endChan;
     
@@ -169,14 +277,13 @@ namespace casa{
     nDataPol  = vbs.flagCube_p.shape()[0];
     nDataChan = vbs.flagCube_p.shape()[1];
 
-    Bool Dummy, gDummy, 
-      accumCFs=((vbs.uvw_p.nelements() == 0) && dopsf);
+    Bool Dummy, accumCFs=((vbs.uvw_p.nelements() == 0) && dopsf);
 
-    T* __restrict__ gridStore = grid.getStorage(gDummy);
+    //    T* __restrict__ gridStore = grid.getStorage(gDummy);
       
     Double *freq=vbs.freq_p.getStorage(Dummy);
 
-    cacheAxisIncrements(grid.shape().asVector(), gridInc_p);
+    //cacheAxisIncrements(grid.shape().asVector(), gridInc_p);
 
     Bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);
     Bool * __restrict__ rowFlag_ptr = vbs.rowFlag_p.getStorage(Dummy);;
@@ -186,13 +293,14 @@ namespace casa{
     Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
     Double fIncr, wIncr;
     CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
-    bool finitePointingOffsets=cfb->finitePointingOffsets();
+    //bool finitePointingOffsets=cfb->finitePointingOffsets();
 
 
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
     //    runTimeG1_p += timer_p.real();
 
-    nw = wVals.nelements();
+    nW = wVals.nelements();
+    cerr << "Nw = " << nW << endl;
     iloc = 0;
 
     // timer.mark();
@@ -250,14 +358,16 @@ namespace casa{
    // weights.resize(hpgNRows); frequencies.resize(hpgNRows); hpgPhases.resize(hpgNRows);
    // visUVW.resize(hpgNRows);
      
-   //cerr << "ChanMap: " << chanMap_p << " " << nGridChan << endl << rbeg << " " << rend << endl;
+   cerr << "ChanMap: " << chanMap_p << " " << nGridChan << endl << rbeg << " " << rend << endl;
+   cerr << "SPW, NRows: " << vbSpw << " " << nRows << " " << grid.shape() << endl;
+   unsigned CFIndex=0;
    Timer timer_l;
    hpgNRows=0;
    timer_l.mark();
-
+   
    //   if (hpgCFInit == 0)
    for(Int irow=rbeg; irow< rend; irow++){   
-      if(!(*(rowFlag_ptr+irow)))
+     //      if(!(*(rowFlag_ptr+irow)))
 	{   
 	  if (hpgCFInit==0) cfb = (*vb2CFBMap_p)[irow];
 	  for(Int ichan=startChan; ichan< endChan; ichan++)
@@ -272,7 +382,7 @@ namespace casa{
 		      Double dataWVal;
 		      Int wndx,cfFreqNdx;
 		      Float s;
-		      if (hpgCFInit==0)
+		      //if (hpgCFInit==0)
 			{
 			  dataWVal = vbs.vb_p->uvw()(2,irow);
 			  wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
@@ -280,7 +390,7 @@ namespace casa{
 			}
 		      //timer_p.mark();
 
-		      if (hpgCFInit==0)
+		      //if (hpgCFInit==0)
 			{
 			cfb->getParams(cfRefFreq, s, support(0), support(1),cfFreqNdx,wndx,0);
 			//runTimeG4_p += timer_p.real();
@@ -294,19 +404,23 @@ namespace casa{
 			  log_l << "Setting cfArray size: " << support(0) << " " << nVisPol
 			        << " " << (nChan * nDataPol) << " " << sampling(0) << LogIO::POST;
 
-			  cfArray.setSize((unsigned)support(0), (unsigned)support(1),
-			                  (unsigned)nVisPol, nChan * nDataPol,//(unsigned)nDataChan,
-					  (unsigned)sampling(0));
+			  cfArray.setSize((unsigned)(nW),(unsigned)sampling(0));
+			  // cfArray.setSize((unsigned)support(0), (unsigned)support(1),
+			  //                 (unsigned)nVisPol, nChan * nDataPol,//(unsigned)nDataChan,
+			  // 		  (unsigned)sampling(0));
 			}
 		      //timer_p.mark();
 		      sgrid(pos,loc,off, phasor, irow, vbs.uvw_p, dphase_p[irow], freq[ichan], 
 			    uvwScale_p, offset_p, sampling);
 		      //runTimeG5_p += timer_p.real();
 		      
+		      for (Int iw=0;iw<nW;iw++)
+			{
+			  wndx=iw;
 		      // Loop over all image-plane polarization planes.
 		      for(Int ipol=0; ipol< nDataPol; ipol++) 
 			{ 
-			  if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan))))
+			  //			  if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan))))
 			    {  
 			      targetIMPol=polMap_p(ipol);
 			      if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
@@ -328,15 +442,28 @@ namespace casa{
 								  cfb, dataWVal, cfFreqNdx,
 								  wndx, mNdx, conjMNdx, ipol,  mCols);
 				          visVecElement=(int)(muellerElement%nDataPol);
-					  cerr << "Loading CF..." << ipol<< " " << targetIMPol
-					       << " " <<  mNdx[ipol][mCols]
-					       << " " << (targetIMChan * nDataPol + visVecElement)
-					       << " " << cfShape << endl;
-					  cfArray.setValues(convFuncV, mNdx[ipol][mCols], targetIMChan * nDataPol + visVecElement);
+					  cerr << "(" << iw << "," << conjMNdx[ipol][mCols] <<") " ;
+					  //CFIndex=mNdx[ipol][mCols]*nW+wndx;
+					  // cerr << "Loading CF..."
+					  //      << ipol<< " " << targetIMPol << " " << mCols << " " << nW 
+					  //      << " " <<  mNdx[ipol][mCols]
+					  //      << " " << (targetIMChan * nDataPol + visVecElement)
+					  //      << " " << cfShape
+					  //      << " " << CFIndex
+					  //      << endl;
+					  // //cfArray.setValues(convFuncV, mNdx[ipol][mCols], targetIMChan * nDataPol + visVecElement);
+
+					  // cfArray.resize(CFIndex,cfShape(0), cfShape(1));
+					  // cfArray.setValues(convFuncV, CFIndex,mNdx[ipol][mCols], 0); 
+					  cfArray.resize(iw,cfShape(0), cfShape(1));
+					  cfArray.setValues(convFuncV, iw,mNdx[ipol][mCols], 0); 
 					}
-				      if ((ipol == 3) && (hpgCFInit==0))
+				      //if ((ipol == 3) && (hpgCFInit==0))
+				      if ((iw == nW-1) && (hpgCFInit==0))
 					{
-					  cerr << "Sending CFs..." << dopsf;
+					  std::array<unsigned,4> extents=cfArray.extents(0);
+					  cerr << "Sending CFs..."
+					       << extents[0] << " " << extents[1] << " " << extents[2] << " " << extents[3];
 					  std::unique_ptr<Error> err=
 					    hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
 					  if (err!=nullptr)
@@ -347,7 +474,7 @@ namespace casa{
 					  hpgCFInit=2;
 					  cerr << endl;
 					}
-				      if (!onGrid(nx, ny, nw, loc, support)) break;
+				      //if (!onGrid(nx, ny, nW, loc, support)) break;
 				      
 				      //cerr << irow << " " << ichan << " " << visVecElement << endl;
 				      
@@ -362,19 +489,23 @@ namespace casa{
 				      
 				      //cerr << irow << " " << ichan << " " << ipol << endl;
 				      fillHPGData(nvalue, *(imgWts_ptr + ichan + irow*nDataChan),
-						  freq[ichan], dphase_p[irow], hpgUVW, nDataPol, hpgNRows++);
+				      		  freq[ichan], dphase_p[irow], hpgUVW, nDataPol,
+				      		  {(hpgNRows++)%2,wndx});//CFIndex});//hpgNRows++); 
 				      //nVisGridded_p++;
 				    }
 				  sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow);//*abs(norm);
 				}
 			    }
 			} // End poln-loop
+			} //iw
 		    }
 		}
 	    } // End chan-loop
 	}
    } // End row-loop
    unsigned n=nVBS_p-1;
+   return;
+
    cerr << "AWVR loops time: " << timer_l.real() << " for " << vbsList_p[n].vis.size() << " visibilities" << endl;
       }
     else
@@ -384,19 +515,22 @@ namespace casa{
 	for(unsigned i=0;i<vbsList_p.size();i++)
 	{
 	  nVis=vbsList_p[i].vis.size();
+	  cerr << "NVis: " << i << " " << nVis << endl;
 	  nVisThisCycle+=nVis;
 	  double t0=timer_p.real();
-	  auto err = hpgGridder_p->grid_visibilities(
-						     hpg::Device::OpenMP,
-						     std::move(vbsList_p[i].vis),
-						     std::move(vbsList_p[i].grid_cubes),
-						     std::move(vbsList_p[i].cf_cubes),
-						     std::move(vbsList_p[i].weights),
-						     std::move(vbsList_p[i].frequencies),
-						     std::move(vbsList_p[i].hpgPhases),
-						     std::move(vbsList_p[i].visUVW)
-						     );
+	  std::unique_ptr<Error>
+	    err = hpgGridder_p->grid_visibilities(
+						  hpg::Device::OpenMP,
+						  std::move(vbsList_p[i].vis),
+						  std::move(vbsList_p[i].grid_cubes),
+						  std::move(vbsList_p[i].cf_indexes),
+						  std::move(vbsList_p[i].weights),
+						  std::move(vbsList_p[i].frequencies),
+						  std::move(vbsList_p[i].hpgPhases),
+						  std::move(vbsList_p[i].visUVW)
+						  );
 
+	  
 	  // if (nVisGridded_p >= 1.6526e+09) break;
 	  // auto err = hpgGridder_p->grid_visibilities(
 	  // 				   hpg::Device::OpenMP,
@@ -408,8 +542,9 @@ namespace casa{
 	  // 				   decltype(hpgPhases)(hpgPhases),
 	  // 				   decltype(visUVW)(visUVW)
 	  // 				   );
-	  // if (err)
-	  //    cerr << "failed grid_visibilities" << endl;
+	  if (err != nullptr)
+	      cerr << "failed grid_visibilities " << static_cast<int>(err->type()) << endl;
+
 	  nVisGridded_p+=nVis;
 	  tt=timer_p.real() - t0;
 	  totalT+=tt;
