@@ -56,6 +56,10 @@
 #include <synthesis/TransformMachines2/AWVisResampler.h>
 #include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
+#include <synthesis/TransformMachines2/VBStore.h>
+#include <casa/OS/Timer.h>
+#include <cl.h> // C++ized version
+#include <clinteract.h>
 
 using namespace casa;
 using namespace casacore;
@@ -67,6 +71,7 @@ void createAWPFTMachine(const String ftmName,
 			CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
 			const String& telescopeName,
 			MPosition& observatoryLocation,
+			const String cfCache= "testCF.cf",
 			const Int cfBufferSize=1024,
 			const Int cfOversampling=20,
 			//------------------------------
@@ -74,16 +79,15 @@ void createAWPFTMachine(const String ftmName,
 			//const Float=1.0,
 			const Bool useDoublePrec=true,
 			//------------------------------
-			const Bool aTermOn= true,
+			const Bool aTermOn= false,
 			const Bool psTermOn= true,
 			const Bool mTermOn= false,
 			const Bool wbAWP= true,
-			const String cfCache= "testCF.cf",
 			const Bool doPointing= false,
 			const Bool doPBCorr= true,
 			const Bool conjBeams= true,
 			const Float computePAStep=360.0,
-			const Float rotatePAStep=5.0,
+			const Float rotatePAStep=360.0,
 			const Int cache=1000000000,
 			const Int tile=16,
 			const String imageNamePrefix=String(""))
@@ -98,13 +102,14 @@ void createAWPFTMachine(const String ftmName,
 	 << LogIO::POST;
       os << LogIO::NORMAL << "Performing WBA-Projection" << LogIO::POST; // Loglevel PROGRESS
     }
-  if((wprojPlane>1)&&(wprojPlane<64)) 
-    {
-      os << LogIO::WARN
-	 << "No. of w-planes set too low for W projection - recommend at least 128"
-	 << LogIO::POST;
-      os << LogIO::NORMAL << "Performing WBAW-Projection" << LogIO::POST; // Loglevel PROGRESS
-    }
+  else
+    os << LogIO::NORMAL << "Performing WBAW-Projection" << LogIO::POST; // Loglevel PROGRESS
+  // if((wprojPlane>1)&&(wprojPlane<64)) 
+  //   {
+  //     os << LogIO::WARN
+  // 	 << "No. of w-planes set too low for W projection - recommend at least 128"
+  // 	 << LogIO::POST;
+  //   }
   
   // MSObservationColumns msoc(mss4vi_p[0].observation());
   // String telescopeName=msoc.telescopeName()(0);
@@ -161,27 +166,130 @@ void createAWPFTMachine(const String ftmName,
   
 }
 
-Int main(int argc, char **argv)
+//
+//-------------------------------------------------------------------------
+//
+#define RestartUI(Label)  {if(clIsInteractive()) {goto Label;}}
+//#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
+//
+void UI(Bool restart, int argc, char **argv, string& MSNBuf, int& ImSize, int& nW, float& CellSize, int& CFBuf,
+	int& CFOverSampling, int& MSNChan, int& MSNInt, string& FTMName, string& CFCache,
+	string& fieldStr, string& spwStr, string& uvDistStr,
+	float& refFreq, float& freqBW)
 {
-  Int NX=256, NY=256, cfBufferSize=512, cfOversampling=20;
-  if (argc > 1) {sscanf(argv[1],"%d",&NX); NY=NX;}
-  if (argc > 2) {sscanf(argv[2],"%d",&cfBufferSize);};
-  if (argc > 3) {sscanf(argv[3],"%d",&cfOversampling);};
-  String ftmName;
-  if (argc > 4) ftmName=argv[4]; else ftmName="awp";
-  casacore::Int nInt=200;
-  if (argc > 5) sscanf(argv[5],"%d",&nInt);
- 
+  if (!restart)
+    {
+      BeginCL(argc,argv);
+      clInteractive(0);
+    }
+  else
+   clRetry();
   try
     {
+      int i;
+      MSNBuf="";//OutMSBuf=timeStr=baselineStr=uvdistStr=scanStr=arrayStr=polnStr=stateObsModeStr="";
+      i=1;clgetSValp("ms", MSNBuf,i);  
+      i=1;clgetIValp("imsize", ImSize,i);  
+      i=1;clgetFValp("cellsize", CellSize,i);  
+      i=1;clgetIValp("cfbuf", CFBuf,i);  
+      i=1;clgetIValp("oversampling", CFOverSampling,i);  
+      i=1;clgetIValp("nchan", MSNChan,i);  
+      i=1;clgetIValp("nint", MSNInt,i);  
+      i=1;clgetIValp("wplanes", nW,i);  
+      i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awphpg","awproject"});
+      i=1;clgetSValp("cfcache", CFCache,i); 
+      i=1;clgetSValp("field", fieldStr,i);
+      i=1;clgetSValp("spw", spwStr,i);
+      i=1;clgetSValp("uvdist", uvDistStr,i);
+      i=1;clgetFValp("reffreq", refFreq,i);  
+      i=1;clgetFValp("freqbw", freqBW,i);  
+      
+
+      EndCL();
+    }
+  catch (clError x)
+    {
+      x << x << endl;
+      clRetry();
+    }
+}
+//
+//-------------------------------------------------------------------------
+//
+
+Int main(int argc, char **argv)
+{
+  string MSNBuf,ftmName="awphpg",cfCache="testCF.cf", fieldStr="*", spwStr="*", uvDistStr="";
+  float CellSize=10.5,refFreq=3e09, freqBW=3e9;
+  int NX=256, NY=256, cfBufferSize=512, cfOversampling=20, nW=1;
+  int nInt=200;
+  int nchan=1000;
+
+  Bool restartUI=false;
+  // RENTER:
+  UI(restartUI, argc, argv, MSNBuf,NX, nW, CellSize, cfBufferSize, cfOversampling, nchan, nInt, ftmName,cfCache,
+     fieldStr,spwStr,uvDistStr,refFreq, freqBW);
+  set_terminate(NULL);
+  
+  //  restartUI=false;
+  NY=NX;
+  
+  // if (argc > 1) {sscanf(argv[1],"%d",&NX); NY=NX;}
+  // if (argc > 2) {sscanf(argv[2],"%d",&cfBufferSize);};
+  // if (argc > 3) {sscanf(argv[3],"%d",&cfOversampling);};
+  // if (argc > 4) ftmName=argv[4]; else ftmName="awp";
+  // if (argc > 5) sscanf(argv[5],"%d",&nInt);
+  // if (argc > 6) sscanf(argv[6],"%d",&nchan);
+ 
+  std::stringstream strNChan,strNInt;
+  
+  strNChan << nchan;
+  strNInt << nInt;
+  Timer timer;
+  double griddingTime=0;
+  try
+    {
+      String msname=MSNBuf;
+      if (msname=="") msname="Test_"+strNInt.str()+"_"+strNChan.str()+".ms";
+
       MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
-      String msname("Test.ms");
+
       casacore::Double freq=1.5e9, chanwidth=1e6;
-      casacore::Int nchan=100;
-      MakeMS::makems(msname, thedir, freq, chanwidth, nchan, nInt);
-      MeasurementSet thems(msname, Table::Update);
-      thems.markForDelete();
-      vi::VisibilityIterator2 vi2(thems,vi::SortColumns(),true);
+      MeasurementSet thems;
+      if (Table::isReadable(msname))
+	thems=MeasurementSet(msname, Table::Update);
+      else
+	{
+	  cerr << "Making the MS (" << msname << ")..." << endl;;
+	  MakeMS::makems(msname, thedir, freq, chanwidth, nchan, nInt);
+	  thems=MeasurementSet(msname, Table::Update);
+	  cerr << "...done" << endl;
+	}
+      //
+      //-------------------------------------------------------------------
+      //
+      MSSelection msSelection;
+      //msSelection.setTimeExpr(timeStr);
+      msSelection.setSpwExpr(spwStr);
+      //msSelection.setAntennaExpr(antStr);
+      msSelection.setFieldExpr(fieldStr);
+      msSelection.setUvDistExpr(uvDistStr);
+      MS selectedMS(thems);
+      Vector<int> spwid, fieldid;
+      TableExprNode exprNode=msSelection.toTableExprNode(&thems);
+      if (!exprNode.isNull())
+      	{
+      	  selectedMS = MS(thems(exprNode));
+      	  spwid=msSelection.getSpwList();
+      	  fieldid=msSelection.getFieldList();
+      	}
+      //
+      //-------------------------------------------------------------------
+      //
+
+      //      thems.markForDelete();
+      vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(),true,0,10.0);
+      //      vi2.setInterval(50.0);
       vi::VisBuffer2 *vb=vi2.getVisBuffer();
       VisImagingWeight viw("natural");
       vi2.useImagingWeight(viw);
@@ -194,31 +302,42 @@ Int main(int argc, char **argv)
       xform = 0.0;
       xform.diagonal() = 1.0;
       DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
-			     Quantity(10.5, "arcsec"), Quantity(10.5,"arcsec"),
+			     Quantity(CellSize, "arcsec"), Quantity(CellSize,"arcsec"),
 			     xform, (NX/2.0), (NY/2.0), 999.0, 
 			     999.0);
       Vector<Int> whichStokes(2); whichStokes[0]=Stokes::I; whichStokes[1]=Stokes::V;
       StokesCoordinate stc(whichStokes);
-      SpectralCoordinate spc(MFrequency::LSRK, 1.54950E9, 2e9, 0.0 , 1.420405752E9);
+      //      SpectralCoordinate spc(MFrequency::LSRK, 1.54950E9, 20e9, 0.0 , 1.420405752E9);
+      SpectralCoordinate spc(MFrequency::LSRK, refFreq, freqBW, 0.0 , refFreq);
       CoordinateSystem cs;
       cs.addCoordinate(dc); cs.addCoordinate(stc); cs.addCoordinate(spc);
       //      TempImage<Complex> im(IPosition(4,NX,NY,1,1), cs);//, "gulu.image");
-      PagedImage<Complex> im(IPosition(4,NX,NY,1,1), cs, "gulu.image");
+      PagedImage<Complex> im(IPosition(4,NX,NY,whichStokes.nelements(),1), cs, "gulu.image");
 
       CountedPtr<refim::FTMachine> ftm,iftm;
       //FTMachine * ftm=nullptr;
       MPosition loc;
-      MeasTable::Observatory(loc, MSColumns(thems).observation().telescopeName()(0));
+      MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
       createAWPFTMachine(ftmName, ftm, iftm,
 			 String("EVLA"),
-			 loc, cfBufferSize, cfOversampling);
+			 loc, cfCache, cfBufferSize, cfOversampling,nW);
       {
 	MSSelection thisSelection;
-	thisSelection.setSpwExpr(String("*"));
-	TableExprNode exprNode=thisSelection.toTableExprNode(&thems);
+
+	// MSInterface msInterface(thems);
+    	// thisSelection.reset(msInterface,MSSelection::PARSE_NOW,
+    	// 		  ""/*timeStr*/,""/*baselineStr*/,""/*fieldStr*/,String("*")/*spwStr*/,
+    	// 		  ""/*uvdistStr*/,""/*taqlStr*/,""/*polnStr*/,""/*scanStr*/,""/*arrayStr*/,
+    	// 		  ""/*stateObsModeStr*/,""/*observationStr*/);
+
+	//	thisSelection.setSpwExpr(String("*"));
+	// msSelection.setSpwExpr(spwStr);
+	// msSelection.setFieldExpr(fieldStr);
+	// msSelection.setUvDistExpr(uvDistStr);
+	//	TableExprNode exprNode=thisSelection.toTableExprNode(&thems);
 	
 	Matrix<Double> mssFreqSel;
-	mssFreqSel  = thisSelection.getChanFreqList(NULL,true);
+	mssFreqSel  = msSelection.getChanFreqList(NULL,true);
 	// Send in Freq info.
 	cerr << "Sending frequency selection information " <<  mssFreqSel  <<  " to AWP FTM." << endl;
 	ftm->setSpwFreqSelection( mssFreqSel );
@@ -230,22 +349,42 @@ Int main(int argc, char **argv)
 	vi2.originChunks();
 	vi2.origin();
 	ftm->initializeToSky(im, weight, *vb);
+	cerr << "image.shape: " << im.shape() << endl;
 	refim::SimpleComponentFTMachine cft;
 	
+	timer.mark();
+	int n=0;
+	Timer tvi;
+	Vector<refim::VBStore> vbsList;
+	vbsList.resize(10);
+	unsigned long vol=0;
 	for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
 	  {
 	    for (vi2.origin(); vi2.more(); vi2.next())
 	      {
-		cft.get(*vb, cl);
+		tvi.mark();
+
+		// casacore::Cube<casacore::Complex> data(vb->visCube());
+		// vol+=data.shape().product()*sizeof(casacore::Complex);
+
+		//cft.get(*vb, cl);
 		vb->setVisCube(vb->visCubeModel());
+
 		ftm->put(*vb);	
+
+		n++;
+		cerr << "Iter " << n << " " << tvi.real() << endl;
+		//		if (n > 2) break;
 	      }
+	    //	    if (n > 2) break;
 	  }
+	griddingTime += timer.real();
+	cerr << "Gridding time: " << griddingTime << ". Data volume: " << vol << ".  Data rate: " << vol/griddingTime << "bytes/s" << endl;
 	ftm->finalizeToSky();
 	
 	ftm->getImage(weight, true);
 	
-	// //  cerr << "val at center " << im.getAt(IPosition(4, 50, 50, 0, 0)) << endl;
+	cerr << "val at center " << im.getAt(IPosition(4, NX/2, NY/2, 0, 0)) << endl;
 	// AlwaysAssertExit(near(6.66e-2, real( im.getAt(IPosition(4, (NX/2), (NY/2), 0, 0))), 1.0e-5));
 	// ///Let us degrid now
 	// im.set(Complex(0.0));
@@ -267,12 +406,17 @@ Int main(int argc, char **argv)
 	//   }
       }
       //detach the ms for cleaning up
-      thems=MeasurementSet();
+      selectedMS=MeasurementSet();
     } 
   catch (AipsError x) 
     {
       cerr << "Caught exception " << endl;
       cerr << x.getMesg() << endl;
+      return(1);
+    }
+  catch(clError& x)
+    {
+      x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
       return(1);
     }
   cerr <<"OK" << endl;
