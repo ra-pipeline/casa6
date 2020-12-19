@@ -83,14 +83,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return static_cast<unsigned>(m_extent.size());
     }
 
-    void setValues(const Complex* values, const unsigned i,const unsigned polNdx, const unsigned freqNdx)
+    void setValues(const Complex* values, const unsigned i,const unsigned nx, const unsigned ny, const unsigned polNdx, const unsigned freqNdx)
     {
       unsigned k=0;
       auto& pix = m_values[i];
       auto& ext = m_extent[i];
-      for (uInt i=0;i<ext[0]; i++)
-	for (uInt j=0; j<ext[1]; j++)
-	  pix[((i * ext[1] + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
+      // for (uInt i=0;i<ext[0]; i++)
+      // 	for (uInt j=0; j<ext[1]; j++)
+      //	  pix[((i * ext[1] + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
+      for (uInt i=0;i<nx; i++)
+	for (uInt j=0; j<ny; j++)
+	  pix[((i * ny + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
 	    =values[k++];
     }
 
@@ -118,7 +121,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
   public: 
     AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(), hpgPhases(), visUVW(),
-			 hpgCFInit(0), nVBS_p(0),  maxVBList_p(2),vbsList_p()
+			 hpgCFInit(0), nVBS_p(0),  maxVBList_p(2), cachedVBSpw_p(-1), vbsList_p()
     {
       vbsList_p.resize(maxVBList_p);
       //      cached_PointingOffset_p.resize(2);cached_PointingOffset_p=-1000.0;runTimeG_p=runTimeDG_p=0.0;
@@ -179,17 +182,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     const std::array<float, 2>& grid_scale);
     virtual void resetGridder(casacore::Array<casacore::DComplex>& griddedData2)
     {
+      LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","resetGridder"));
+      log_l << "Finalizing gridding..." << LogIO::POST;
+
       // hpgGridder_p->normalize();
       // hpgGridder_p->apply_fft();
       // hpgGridder_p->shift_grid();
       
-      cerr << "Finalizing gridding...";
       {
       	auto gg=hpgGridder_p->grid_values();
-      	for (size_t i = 0; i < 4; ++i)
-      	  cerr << gg->extent(i) << " ";
-      	cerr << griddedData2.shape() << endl;
+	log_l << "Got the grid from the device " << griddedData2.shape() << LogIO::POST;
+
+      	// for (size_t i = 0; i < 4; ++i)
+      	//   cerr << gg->extent(i) << " ";
       	IPosition shp = griddedData2.shape(),ndx(4);
+	// Bool dummy;
+	// std::memcpy((void *)(griddedData2.getStorage(dummy)),
+	// 	    (void *)(gg->data()),
+	// 	    shp.product()*sizeof(casacore::DComplex));
 
       	for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
       	  for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
@@ -197,12 +207,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       	      for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
       		griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
       }
-      cerr << endl << "HPG::resetGridder()" << endl;
+      //      cerr << endl << "HPG::resetGridder()" << endl;
       hpgGridder_p->reset_grid();
       if (hpgGridder_p != NULL) delete hpgGridder_p;
       hpgGridder_p=NULL;
 
       hpg::finalize();
+      log_l << "...done finalizing gridding" << LogIO::POST;
     }
 
     void loadVB(const VisBuffer2* vb2, const unsigned& nVis);
@@ -235,6 +246,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
     uInt hpgCFInit, nVBS_p, maxVBList_p;
+    Int cachedVBSpw_p;
     Vector<casa::refim::VBStoreHPG> vbsList_p;
     
   };
