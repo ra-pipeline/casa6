@@ -175,7 +175,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false), paNdxProcessed_p(),
       visResampler_p(), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
     rotatedConvFunc_p(),
-    runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), po_p()
+      runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), po_p()
   {
     //    convSize=0;
     tangentSpecified_p=false;
@@ -238,7 +238,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
       visResampler_p(visResampler), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
-    rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), po_p()
+      rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), po_p()
   {
     //convSize=0;
     tangentSpecified_p=false;
@@ -441,10 +441,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) 
-      isTiled=true;
-    else 
-      isTiled=false;
     
     sumWeight.resize(npol, nchan);
     sumCFWeight.resize(npol, nchan);
@@ -1440,8 +1436,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) isTiled=true;
-    else isTiled=false;
     //
     // If we are memory-based then read the image in and create an
     // ArrayLattice otherwise just use the PagedImage
@@ -1449,10 +1443,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     isTiled=false;
 
-    if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, false);
-    }
-    else 
+    // if(isTiled){
+    // 	lattice=CountedPtr<Lattice<Complex> > (image, false);
+    // }
+    // else 
       {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
@@ -1609,23 +1603,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Initialize the maps for polarization and channel. These maps
     // translate visibility indices into image indices
     
+    cerr << "initializeToSky: image shape: " << image->shape() << endl;
+
     nx    = image->shape()(0);
     ny    = image->shape()(1);
     npol  = image->shape()(2);
     nchan = image->shape()(3);
     
-    if(image->shape().product()>cachesize) isTiled=true;
-    else                                   isTiled=false;
+    // if(image->shape().product()>cachesize) isTiled=true;
+    // else                                   isTiled=false;
     
     sumWeight=0.0;
     sumCFWeight = 0.0;
     weight.resize(sumWeight.shape());
     weight=0.0;
 
-    log_l << "Initializing HPG" << LogIO::POST;
-    const std::array<unsigned, 4> gridSize{nx,ny,npol,nchan};
-    const std::array<float, 2> gridScale{uvScale(0), uvScale(1)};
-    visResampler_p->initGridder(2,gridSize,gridScale);
+    //    log_l << "Initializing HPG" << LogIO::POST;
+
+    //
+    // Construct the HPG.  This is now donw in AWVRHPG.  Not the right
+    // place, I think, but good enough for testing. (21Dec2020).
+    //
+    // const std::array<unsigned, 4> gridSize{(uInt)nx,(uInt)ny,(uInt)npol,(uInt)nchan};
+    // const std::array<float, 2> gridScale{(float)uvScale(0), (float)uvScale(1)};
+    // unsigned max_added_tasks=1; // This allocates 2 CUDA streams in AWVRHPG.
+    // visResampler_p->initGridder(max_added_tasks,gridSize,gridScale);
 
 
     //
@@ -1690,8 +1692,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else
       visResampler_p->finalizeToSky(griddedData, sumWeight);
 
-    visResampler_p->resetGridder();
-
+    //cerr << "DoublePrec: " << useDoubleGrid_p << " " << griddedData2.shape() << endl;
+    visResampler_p->resetGridder(griddedData2);
   }
   //
   //---------------------------------------------------------------
@@ -1745,25 +1747,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Matrix<Float> elWeight;
 
     interpolateFrequencyTogrid(vb, imagingweight,data, flags, elWeight, type);
-    // nAnt set but not used
-    // Int NAnt;
-    // if (doPointing) NAnt = findPointingOffsets(vb,l_offsets,m_offsets,true);
-    //
-    // If row is -1 then we pass through all rows
-    //
-    // Int nRow;
-    // if (row==-1) 
-    //   {
-    // 	nRow=vb.nRows();
-    // 	//startRow=0;
-    // 	//endRow=nRow-1;
-    //   } 
-    // else 
-    //   {
-    // 	nRow=1;
-    // 	// startRow=row;
-    // 	// endRow=row;
-    //   }
+
     //    
     // Get the uvws in a form that Fortran can use and do that
     // necessary phase rotation. On a Pentium Pro 200 MHz when null,
@@ -1772,14 +1756,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // cases.
     //
     Matrix<Double> uvw(negateUV(vb));
-    // Matrix<Double> uvw(3, vb.uvw().nelements());
-    // uvw=0.0;
-    // //NEGATING to correct for an image inversion problem
-    // for (Int i=startRow;i<=endRow;i++) 
-    //   {
-    // 	for (Int idim=0;idim<2;idim++) uvw(idim,i)=-vb.uvw()(i)(idim);
-    // 	uvw(2,i)=vb.uvw()(i)(2);
-    //   }
     
     Vector<Double> dphase(vb.nRows());
     dphase=0.0;
@@ -1788,23 +1764,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     girarUVW(uvw, dphase, vb);
     refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
     
-    // // This is the convention for dphase
-    // dphase*=-1.0;
-
-    //Check if ms has changed then cache new spw and chan selection
-    // if(vb.newMS())
-    //   matchAllSpwChans(vb);  
-    
     //Here we redo the match or use previous match
     
     //Channel matching for the actual spectral window of buffer
-    // if(doConversion_p[vb.spectralWindow()])
-    //   matchChannel(vb.spectralWindow(), vb);
-    // else
-    //   {
-    // 	chanMap.resize();
-    // 	chanMap=multiChanMap_p[vb.spectralWindow()];
-    //   }
 
     matchChannel(vb);
     VBStore vbs;
@@ -1891,6 +1853,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     dphase=0.0;
     doUVWRotation_p=true;
     //rotateUVW(uvw, dphase, vb);
+
     girarUVW(uvw, dphase, vb);
     refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
     
