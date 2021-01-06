@@ -82,6 +82,9 @@ namespace casa{
 					   const pair<int,int> antGrp)
 
     {
+	  needsNewPOPG_p = false;
+	  return true;
+
       //
       // Re-find the max. CF size if the CFB changed.
       //
