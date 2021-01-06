@@ -107,7 +107,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return m_extent[i];
     }
 
-    std::complex<hpg::cf_fp> operator()(unsigned x, unsigned y, unsigned pol, unsigned freq, unsigned i) const override
+    inline std::complex<hpg::cf_fp> operator()(unsigned x, unsigned y, unsigned pol, unsigned freq, unsigned i) const override
     {
       {
 	auto& pix = m_values[i];
@@ -121,7 +121,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
   public: 
     AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(), hpgPhases(), visUVW(),
-			 hpgCFInit(0), nVBS_p(0),  maxVBList_p(2), cachedVBSpw_p(-1), vbsList_p()
+			 hpgCFInit(0), nVBS_p(0),  maxVBList_p(6), cachedVBSpw_p(-1), vbsList_p()
     {
       vbsList_p.resize(maxVBList_p);
       //      cached_PointingOffset_p.resize(2);cached_PointingOffset_p=-1000.0;runTimeG_p=runTimeDG_p=0.0;
@@ -178,6 +178,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,useConjFreqCF);}
 
     virtual void initGridder(const uInt& NProcs,
+			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<float, 2>& grid_scale);
     virtual void resetGridder(casacore::Array<casacore::DComplex>& griddedData2)
@@ -196,17 +197,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       	// for (size_t i = 0; i < 4; ++i)
       	//   cerr << gg->extent(i) << " ";
       	IPosition shp = griddedData2.shape(),ndx(4);
-	// Bool dummy;
+	Bool dummy;
+	casacore::DComplex *stor = griddedData2.getStorage(dummy);
 	// std::memcpy((void *)(griddedData2.getStorage(dummy)),
 	// 	    (void *)(gg->data()),
 	// 	    shp.product()*sizeof(casacore::DComplex));
 
+	unsigned long k=0;
       	for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
       	  for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
       	    for(ndx[2]=0;  ndx[2]<shp[2];  ndx[2]++)
       	      for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
-      		griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
+      		//griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
+		stor[k++] = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
       }
+      log_l << "Copied grid to CPU buffer " << LogIO::POST;
       //      cerr << endl << "HPG::resetGridder()" << endl;
       hpgGridder_p->reset_grid();
       if (hpgGridder_p != NULL) delete hpgGridder_p;
@@ -217,7 +222,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     void loadVB(const VisBuffer2* vb2, const unsigned& nVis);
-    void loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, Int& nDataChan);
+    void loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
     //
     //------------------------------------------------------------------------------
     //
