@@ -55,7 +55,7 @@ else:
         datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ggtau.1mm.amp.gcal'
     else:
         datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ggtau.1mm.amp.gcal'
-    datapath_visibilities = os.environ.get('CASAPATH').split()[0] + '/data/visibilities/'
+    datapath_visibilities = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/'
     #filepath = os.environ.get('CASAPATH').split()[0] + '/bin/nosedir/testlog.log'
         
 logpath = casalog.logfile()
