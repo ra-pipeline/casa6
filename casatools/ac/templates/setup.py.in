@@ -999,9 +999,15 @@ def customize_compiler(self):
     cflags = get_cflags()                                                                 ###     /usr/include (e.g. rhel6)
     new_compiler_cxx = (
         ccache + [props['build.compiler.cxx']] + get_new_cxx_compiler_flags()
-        + get_new_cxx_compiler_includes() + cflags + default_compiler_so[1:]
+        + get_new_cxx_compiler_includes() + cflags
+        +  ((props['build.compiler.cxx.override_flags'].split(' ') + ["-DNDEBUG", "-fPIC"]) if len(props['build.compiler.cxx.override_flags']) > 0 else default_compiler_so[1:])
     )
-    new_compiler_cc = ccache + [props['build.compiler.cc']] + get_optimization_flags() + ['-Ibinding/include','-Ibinding/generated/include','-Ilibcasatools/generated/include', '-Icasa-source/code','-Icasacore', '-Iinclude', 'sakura-source/src'] + cflags + default_compiler_so[1:]
+    new_compiler_cc = (
+        ccache + [props['build.compiler.cc']] + get_optimization_flags()
+        + [ '-Ibinding/include', '-Ibinding/generated/include', '-Ilibcasatools/generated/include',
+            '-Icasa-source/code', '-Icasacore', '-Iinclude', 'sakura-source/src'] + cflags
+        + ((props['build.compiler.cc.override_flags'].split(' ') + ["-DNDEBUG", "-fPIC"]) if len(props['build.compiler.cc.override_flags']) > 0 else default_compiler_so[1:])
+    )
     new_compiler_fortran = [props['build.compiler.fortran']]
 
     if debug_build( ):
@@ -1545,7 +1551,9 @@ f77 = props['build.compiler.fortran']
 casatools_obj_list = []
 sys_cflags = sep.join(
     list(
-        filter(lambda flag: not flag.startswith('-O'),sysconfig.get_config_var('CFLAGS').split())
+        (props['build.compiler.cxx.override_flags'].split(' ') + ["-DNDEBUG", "-fPIC"]) \
+            if len(props['build.compiler.cxx.override_flags']) > 0 else \
+            filter(lambda flag: not flag.startswith('-O'),sysconfig.get_config_var('CFLAGS').split())
     )
 )
 
@@ -1652,9 +1660,9 @@ def write_make_cpp(additional_subdir_filters=[], use_sakura=True, use_atm=True):
     global sys_cflags
     sys_cflags = sep.join(
         list(
-            filter(
-                lambda flag: not flag.startswith('-O'),sysconfig.get_config_var('CFLAGS').split()
-            )
+            (props['build.compiler.cxx.override_flags'].split(' ') + ["-DNDEBUG", "-fPIC"]) \
+                if len(props['build.compiler.cxx.override_flags']) > 0 else \
+                filter(lambda flag: not flag.startswith('-O'),sysconfig.get_config_var('CFLAGS').split())
         )
     )
     grpc_dirs = ["-I" + get_grpc_srcdir() + " -I" + get_grpc_incdir()] if duse_grpc else []
@@ -2140,7 +2148,7 @@ class create_makefile(Command):
         includes = sep.join(get_new_cxx_compiler_includes() + get_cflags() + ["-Ibinding"])
         tool_inc = "-Ibinding/generated/tools/{toolname} -Ibinding/tools/{toolname}"
         flags = sep.join(["$(DEPFLAGS)"] + get_new_cxx_compiler_flags())
-        add_cflags = sysconfig.get_config_var('CFLAGS')
+        add_cflags = (props['build.compiler.cxx.override_flags'].split(' ') + ["-DNDEBUG", "-fPIC"]) if len(props['build.compiler.cxx.override_flags']) > 0 else sysconfig.get_config_var('CFLAGS')
         duse_grpc = get_use_grpc()
         grpc_dirs = ["-I" + get_grpc_srcdir() + " -I" + get_grpc_incdir()]
         dflags = sep.join(cflags + duse_grpc + grpc_dirs)
