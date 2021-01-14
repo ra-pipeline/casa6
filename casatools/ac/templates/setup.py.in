@@ -2148,7 +2148,7 @@ class create_makefile(Command):
         includes = sep.join(get_new_cxx_compiler_includes() + get_cflags() + ["-Ibinding"])
         tool_inc = "-Ibinding/generated/tools/{toolname} -Ibinding/tools/{toolname}"
         flags = sep.join(["$(DEPFLAGS)"] + get_new_cxx_compiler_flags())
-        add_cflags = (props['build.compiler.cxx.override_flags'].split(' ') + ["-DNDEBUG", "-fPIC"]) if len(props['build.compiler.cxx.override_flags']) > 0 else sysconfig.get_config_var('CFLAGS')
+        add_cflags = ' '.join((props['build.compiler.cxx.override_flags'].split(' ') + ["-DNDEBUG", "-fPIC"])) if len(props['build.compiler.cxx.override_flags']) > 0 else sysconfig.get_config_var('CFLAGS')
         duse_grpc = get_use_grpc()
         grpc_dirs = ["-I" + get_grpc_srcdir() + " -I" + get_grpc_incdir()]
         dflags = sep.join(cflags + duse_grpc + grpc_dirs)
