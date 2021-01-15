@@ -74,16 +74,16 @@ void createAWPFTMachine(const String ftmName,
 			const String cfCache= "testCF.cf",
 			const Int cfBufferSize=1024,
 			const Int cfOversampling=20,
+			const Bool wbAWP= true,
 			//------------------------------
 			const Int wprojPlane=1,
 			//const Float=1.0,
 			const Bool useDoublePrec=true,
 			//------------------------------
-			const Bool aTermOn= false,
-			const Bool psTermOn= true,
+			const Bool aTermOn= true,
+			const Bool psTermOn= false,
 			const Bool mTermOn= false,
-			const Bool wbAWP= true,
-			const Bool doPointing= false,
+			const Bool doPointing= true,
 			const Bool doPBCorr= true,
 			const Bool conjBeams= true,
 			const Float computePAStep=360.0,
@@ -137,7 +137,7 @@ void createAWPFTMachine(const String ftmName,
   // Re-sampler objects.  
   //
   Float pbLimit_l=1e-3;
-  vector<float> posigdev = {10.0,10.0};
+  vector<float> posigdev = {300.0,300.0};
   theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
 				      cfCacheObj, awConvFunc, 
 				      visResampler,
@@ -173,9 +173,9 @@ void createAWPFTMachine(const String ftmName,
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
 void UI(Bool restart, int argc, char **argv, string& MSNBuf, int& ImSize, int& nW, float& CellSize, int& CFBuf,
-	int& CFOverSampling, int& MSNChan, int& MSNInt, string& FTMName, string& CFCache,
+	int& CFOverSampling, int& MSNChan, int& MSNInt, string& FTMName, string& CFCache, Bool& WBAwp,
 	string& fieldStr, string& spwStr, string& uvDistStr,
-	float& refFreq, float& freqBW)
+	float& refFreq, float& freqBW, Bool& doPointing)
 {
   if (!restart)
     {
@@ -198,11 +198,13 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf, int& ImSize, int& n
       i=1;clgetIValp("wplanes", nW,i);  
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awphpg","awproject"});
       i=1;clgetSValp("cfcache", CFCache,i); 
+      i=1;clgetBValp("wbawp", WBAwp,i); 
       i=1;clgetSValp("field", fieldStr,i);
       i=1;clgetSValp("spw", spwStr,i);
       i=1;clgetSValp("uvdist", uvDistStr,i);
       i=1;clgetFValp("reffreq", refFreq,i);  
       i=1;clgetFValp("freqbw", freqBW,i);  
+      i=1;clgetBValp("dopointing", doPointing,i); 
       
 
       EndCL();
@@ -224,11 +226,12 @@ Int main(int argc, char **argv)
   int NX=256, NY=256, cfBufferSize=512, cfOversampling=20, nW=1;
   int nInt=200;
   int nchan=1000;
-
+  Bool WBAwp=true;
   Bool restartUI=false;
+  Bool doPointing=false;
   // RENTER:
   UI(restartUI, argc, argv, MSNBuf,NX, nW, CellSize, cfBufferSize, cfOversampling, nchan, nInt, ftmName,cfCache,
-     fieldStr,spwStr,uvDistStr,refFreq, freqBW);
+     WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing);
   set_terminate(NULL);
   
   //  restartUI=false;
@@ -301,7 +304,8 @@ Int main(int argc, char **argv)
       Matrix<Double> xform(2,2);
       xform = 0.0;
       xform.diagonal() = 1.0;
-      DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
+      //      DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
+      DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(61.25671,"deg"), Quantity(26.5, "deg"),
 			     Quantity(CellSize, "arcsec"), Quantity(CellSize,"arcsec"),
 			     xform, (NX/2.0), (NY/2.0), 999.0, 
 			     999.0);
@@ -318,9 +322,16 @@ Int main(int argc, char **argv)
       //FTMachine * ftm=nullptr;
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
+      Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false;
       createAWPFTMachine(ftmName, ftm, iftm,
 			 String("EVLA"),
-			 loc, cfCache, cfBufferSize, cfOversampling,nW);
+			 loc, cfCache, cfBufferSize, cfOversampling,WBAwp,nW,
+			 useDoublePrec,
+			 aTermOn,
+			 psTermOn,
+			 mTermOn,
+			 doPointing
+			 );
       {
 	MSSelection thisSelection;
 
