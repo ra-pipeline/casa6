@@ -229,7 +229,11 @@ namespace casa{
      // carries the direct mapping between Mueller Matrix and
      // Visibility vector.
      //     muellerElement=cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])->muellerElement_p;
-     muellerElement=cfcell->muellerElement_p;
+
+
+     // 2021-01-11 NOTE : This change will cause CASA 6 builds for pol imaging to fail
+     //muellerElement=cfcell->muellerElement_p; // This was the source of the w based Q and U gridding error.
+     muellerElement=cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])->muellerElement_p;
     
     //    cfShape.assign(cfcell->cfShape_p);
      //runTimeG1_p += timer_p.real();
@@ -835,7 +839,9 @@ namespace casa{
 				  log_l << x.getMesg() << LogIO::EXCEPTION;
 				}
 			      // Set the polarization plane of the gridded data to use for predicting with the CF from mCols column
-			      visGridElement=(int)(muellerElement%nDataPol);
+			      //visGridElement=(int)(muellerElement%nDataPol);
+               // This was the source of the w based Q and U gridding error.
+               visGridElement=fabs(muellerElement%nDataPol - (nDataPol-1));
 			      igrdpos[2]=polMap_p[visGridElement];
 			      //
 			      // Compute the incrmenets and center pixel for the current CF
