@@ -174,7 +174,8 @@ public:
         for (Int i = 0; i != sdbs.nSDB(); i++) {
             nTotalRows += sdbs(i).nRows();
         }
-        return 2 * nTotalRows * nCorrelations * sdbs.nChannels();
+        // return 2 * nTotalRows * nCorrelations * sdbs.nChannels();
+        return 2 * nTotalRows * sdbs.nChannels();
     }
     size_t 
     get_data_corr_index(size_t icorr) {
