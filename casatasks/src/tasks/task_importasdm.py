@@ -29,23 +29,6 @@ else:
 
 _tb = table()
 
-# for 6.1.1 and while issues with the sdm tool, gaincal, and the need to restart casa
-# to get results consistent with casa 5.x, avoid the sdm tool in favor of the stand alone
-# executables from casa 5 that should be available in casalith
-
-use_sdm = is_CASA6
-if is_CASA6:
-    # is this a casalith session
-    try:
-        import importlib
-        _clith_spec = importlib.util.find_spec('casalith')
-        if _clith_spec is not None:
-            # yes, do not use the sdm
-            use_sdm = False
-    except:
-        # no, it's not, nothing more here
-        pass
-
 def importasdm(
     asdm=None,
     vis=None,
@@ -211,8 +194,8 @@ def importasdm(
     if vis is None or type(vis) is str and len(vis) == 0:
         vis = asdm+".ms"
 
-    # make local sdm tool - CASA6 only when not in casalith, otherwise uses asdm2MS executable
-    if use_sdm:
+    # make local sdm tool - CASA6 only, CASA5 uses asdm2MS executable
+    if is_CASA6:
         sdmlocal = sdm(asdm)
         if showversion:
             casalog.post("You set option \'showversion\' to True. Will just output the version information and then return.", 'WARN')
@@ -299,8 +282,8 @@ def importasdm(
                     if os.path.exists(of):
                         raise Exception("Cannot overwrite online flags file '%s'; overwrite is set to False."% of)
 
-        if not use_sdm:
-            # assemble the asdm2MS executable
+        # assemble the asdm2MS executable for CASA5
+        if not is_CASA6:
             theexecutable = 'asdm2MS'
 
             execute_string = theexecutable + ' --icm "' + corr_mode \
@@ -331,7 +314,7 @@ def importasdm(
 
             execute_string = execute_string + ' ' + asdm + ' ' + viso
 
-            # showversion for the use_sdm case already handled
+            # showversion for CASA6 already handled
             if showversion:
                 casalog.post("You set option \'showversion\' to True. Will just output the version information and then terminate."
                          , 'WARN')
@@ -347,10 +330,10 @@ def importasdm(
                 if polyephem_tabtimestep>1.:
                     casalog.post('A tabulation timestep of <= 1 days is recommended.', 'WARN')
                 # one more addition to the asdm2MS execution string
-                if not use_sdm:
+                if not is_CASA6:
                     execute_string = execute_string + ' --polyephem-tabtimestep '+str(polyephem_tabtimestep)
 
-        if use_sdm:
+        if is_CASA6:
             exitcode = sdmlocal.toms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling,
                                       ocorr_mode, compression, lazy, asis, wvr_corrected_data, scans,
                                       ignore_time, process_syspower, process_caldevice, process_pointing,
@@ -387,8 +370,8 @@ def importasdm(
         if not os.path.exists(visoc):
             vistoproc = [myviso for myviso in vistoproc if myviso != visoc]
          
-        # this is only necessary when not using the sdm, when using the sdm these steps are handled by the toms method in sdm
-        if not use_sdm:
+        # this is only necessary for CASA5, for CASA6 these steps are handled by the toms method in sdm
+        if not is_CASA6:
 
             # Binary Flag processing
             if bdfflags:

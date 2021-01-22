@@ -1,11 +1,11 @@
 <casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://casa.nrao.edu/schema/psetTypes.html">
 
 
-<task category="import/export" name="importasdm2" type="function">
+<task category="import/export" name="old_importasdm" type="function">
 <shortdescription>Convert an ALMA Science Data Model observation into a CASA visibility file (MS)</shortdescription>
 <description>
 Convert an ALMA Science Data Model observation into a CASA visibility
-file using the SDM tool(MS)
+file (MS).  Uses the stand-alone executables asdm2MS and bdflags2MS instead of the sdm tool. Can only be used from a casalith session.
 </description>
 
   <input>
@@ -97,7 +97,7 @@ separation axis.
                         of them will be used to create the MMS (the
                         first engine is used as the MPIClient):
                         mpicasa -n 5 casa --nogui --log2term
-                        CASA&gt; importasdm2('uid__A1', createmms=True)
+                        CASA&gt; old_importasdm('uid__A1', createmms=True)
 </description>
             <type>string</type><type>int</type>
          <value type="string">auto</value>
@@ -168,7 +168,7 @@ directly (faster import, smaller MS).
 
                      Instead of writing a copy of the visibilities
                      into a standard DATA column, lazy=True will make
-                     importasdm2 only write a lookup-table such that
+                     old_importasdm only write a lookup-table such that
                      later access to the DATA column will read the
                      ASDM binary visibility data directly. This
                      requires that the ASDM not be removed from its
@@ -370,7 +370,7 @@ flag commands.
 
     <param name="verbose" type="bool">
 <shortdescription>Output lots of information while the filler is working</shortdescription>
-<description>Produce log output as importasdm2 is being run
+<description>Produce log output as asdm2MS is being run
                      Default: False
                      Options: False|True
 </description>
@@ -395,8 +395,8 @@ wvr_corrected_data='both'
     </param>
 
     <param name="showversion" type="bool">
-<shortdescription>Report the version of importasdm2 being used</shortdescription>
-<description>Report the version of importasdm2 being used
+<shortdescription>Report the version of asdm2MS being used</shortdescription>
+<description>Report the version of asdm2MS being used
                      Default: False
                      Options: False|True
 </description>
@@ -425,8 +425,8 @@ wvr_corrected_data='both'
     </constraints>
 
     <param name="useversion" type="string">
-<shortdescription>Version of importasdm to be used (v3 default, should work for all data)</shortdescription>
-<description>Version of importasdm to be used
+<shortdescription>Version of asdm2MS to be used (v3 default, should work for all data)</shortdescription>
+<description>Version of asdm2MS to be used
                      Default: 'v3' (should work for all data)
 </description>
         <value>v3</value>

@@ -29,7 +29,24 @@ else:
 
 _tb = table()
 
-def importasdm2(
+# for 6.1.1 and while issues with the sdm tool, gaincal, and the need to restart casa
+# to get results consistent with casa 5.x, avoid the sdm tool in favor of the stand alone
+# executables from casa 5 that should be available in casalith
+
+use_sdm = is_CASA6
+if is_CASA6:
+    # is this a casalith session
+    try:
+        import importlib
+        _clith_spec = importlib.util.find_spec('casalith')
+        if _clith_spec is not None:
+            # yes, do not use the sdm
+            use_sdm = False
+    except:
+        # no, it's not, nothing more here
+        pass
+
+def old_importasdm(
     asdm=None,
     vis=None,
     createmms=None,
@@ -162,13 +179,13 @@ def importasdm2(
        flagbackup -- Backup the FLAG column in the .flagversions.
               default: True
 
-       verbose     -- produce log output as importasdm2 is being run.
+       verbose     -- produce log output as asdm2MS is being run.
 
        overwrite -- Over write an existing MS.
 
-       showversion -- report the version of importasdm2 being used.
+       showversion -- report the version of the asdm2MS being used.
 
-       useversion -- Selects the version of importasdm2 to be used (presently only \'v3\' is available).
+       useversion -- Selects the version of asdm2MS to be used (presently only \'v3\' is available).
                      default: v3
                      
        bdfflags -- Set the MS FLAG column according to the ASDM _binary_ flags
@@ -188,19 +205,18 @@ def importasdm2(
 
     # Python script
     
-    casalog.origin('importasdm2')
+    casalog.origin('old_importasdm')
+
+    # this version expects to run in casalith - is_CASA6 is True and use_sdm is false - uses casa 5 executables
+    if not is_CASA6 or use_sdm:
+        casalog.post("this version of importasdm can only be run from a casalith installation", 'SEVERE')
+        raise Exception('ASDM conversion error. old_importasdm must be run from a casalith installation')
+
+    # after this, it is assumed that is_CASA6 is true and use_sdm is false
 
     # fill in empty vis parameter
     if vis is None or type(vis) is str and len(vis) == 0:
         vis = asdm+".ms"
-
-    # make local sdm tool - CASA6 only, CASA5 uses asdm2MS executable
-    if is_CASA6:
-        sdmlocal = sdm(asdm)
-        if showversion:
-            casalog.post("You set option \'showversion\' to True. Will just output the version information and then return.", 'WARN')
-            casalog.post("Current SDM version " + sdm.sdmversion( ))
-            return
 
     # make agentflagger tool local
     aflocal = agentflagger()
@@ -282,46 +298,44 @@ def importasdm2(
                     if os.path.exists(of):
                         raise Exception("Cannot overwrite online flags file '%s'; overwrite is set to False."% of)
 
-        # assemble the asdm2MS executable for CASA5
-        if not is_CASA6:
-            theexecutable = 'asdm2MS'
+        # assemble the asdm2MS executable
+        theexecutable = 'asdm2MS'
 
-            execute_string = theexecutable + ' --icm "' + corr_mode \
-                             + '" --isrt "' + srt + '" --its "' + time_sampling \
-                             + '" --ocm "' + ocorr_mode + '" --wvr-corrected-data "' \
-                             + wvr_corrected_data + '" --asis "' + asis \
-                             + '" --logfile "' + casalog.logfile() + '"'
+        execute_string = theexecutable + ' --icm "' + corr_mode \
+            + '" --isrt "' + srt + '" --its "' + time_sampling \
+            + '" --ocm "' + ocorr_mode + '" --wvr-corrected-data "' \
+            + wvr_corrected_data + '" --asis "' + asis \
+            + '" --logfile "' + casalog.logfile() + '"'
 
-            if len(scans) > 0:
-                execute_string = execute_string + ' --scans ' + scans
-            if ignore_time:
-                execute_string = execute_string + ' --ignore-time'
-            if useversion == 'v3':
-                if not process_syspower:
-                    execute_string = execute_string + ' --no-syspower'
-                if not process_caldevice:
-                    execute_string = execute_string + ' --no-caldevice'
-                if not process_pointing:
-                    execute_string = execute_string + ' --no-pointing'
+        if len(scans) > 0:
+            execute_string = execute_string + ' --scans ' + scans
+        if ignore_time:
+            execute_string = execute_string + ' --ignore-time'
+        if useversion == 'v3':
+            if not process_syspower:
+                execute_string = execute_string + ' --no-syspower'
+            if not process_caldevice:
+                execute_string = execute_string + ' --no-caldevice'
+            if not process_pointing:
+                execute_string = execute_string + ' --no-pointing'
 
-            if compression:
-                execute_string = execute_string + ' --compression'
-            elif lazy:
-                execute_string = execute_string + ' --lazy'
+        if compression:
+            execute_string = execute_string + ' --compression'
+        elif lazy:
+            execute_string = execute_string + ' --lazy'
             
-            if verbose:
-                execute_string = execute_string + ' --verbose'
+        if verbose:
+            execute_string = execute_string + ' --verbose'
 
-            execute_string = execute_string + ' ' + asdm + ' ' + viso
+        execute_string = execute_string + ' ' + asdm + ' ' + viso
 
-            # showversion for CASA6 already handled
-            if showversion:
-                casalog.post("You set option \'showversion\' to True. Will just output the version information and then terminate."
-                         , 'WARN')
-                execute_string = theexecutable + ' --revision'
+        if showversion:
+            casalog.post("You set option \'showversion\' to True. Will just output the version information and then terminate."
+                        , 'WARN')
+            execute_string = theexecutable + ' --revision'
 
-            if with_pointing_correction:
-                execute_string = execute_string + ' --with-pointing-correction'
+        if with_pointing_correction:
+            execute_string = execute_string + ' --with-pointing-correction'
 
         if (polyephem_tabtimestep!=None) and (type(polyephem_tabtimestep)==int or type(polyephem_tabtimestep)==float):
             if polyephem_tabtimestep>0:
@@ -330,38 +344,23 @@ def importasdm2(
                 if polyephem_tabtimestep>1.:
                     casalog.post('A tabulation timestep of <= 1 days is recommended.', 'WARN')
                 # one more addition to the asdm2MS execution string
-                if not is_CASA6:
-                    execute_string = execute_string + ' --polyephem-tabtimestep '+str(polyephem_tabtimestep)
+                execute_string = execute_string + ' --polyephem-tabtimestep '+str(polyephem_tabtimestep)
 
-        if is_CASA6:
-            exitcode = sdmlocal.toms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling,
-                                      ocorr_mode, compression, lazy, asis, wvr_corrected_data, scans,
-                                      ignore_time, process_syspower, process_caldevice, process_pointing,
-                                      process_flags, tbuff, applyflags, savecmds, outfile, flagbackup,
-                                      verbose, overwrite, showversion, useversion, bdfflags,
-                                      with_pointing_correction, convert_ephem2geo,
-                                      polyephem_tabtimestep )
+        casalog.post('Running ' + theexecutable
+                     + ' standalone invoked as:')
+        # print execute_string
+        casalog.post(execute_string)
+        exitcode = os.system(execute_string)
 
-            if exitcode != True:
-                casalog.post("initial creation of the measurement set failed", 'SEVERE')
+        if exitcode != 0:
+            if not showversion:
+                casalog.post(theexecutable
+                             + ' terminated with exit code '
+                             + str(exitcode), 'SEVERE')
                 raise Exception('ASDM conversion error. Please check if it is a valid ASDM and that data/alma/asdm is up to date.')
-        else:
-            casalog.post('Running ' + theexecutable
-                         + ' standalone invoked as:')
-            # print execute_string
-            casalog.post(execute_string)
-            exitcode = os.system(execute_string)
 
-            if exitcode != 0:
-                if not showversion:
-                    casalog.post(theexecutable
-                                 + ' terminated with exit code '
-                                 + str(exitcode), 'SEVERE')
-                    raise Exception('ASDM conversion error. Please check if it is a valid ASDM and that data/alma/asdm is up to date.')
-
-            # showversion and return case for CASA6 handled earlier
-            if showversion:
-                return
+        if showversion:
+            return
         
         #
         # Possibly remove the name of the measurement set expected to contain the corrected data from the list of of produced measurement
@@ -370,41 +369,38 @@ def importasdm2(
         if not os.path.exists(visoc):
             vistoproc = [myviso for myviso in vistoproc if myviso != visoc]
          
-        # this is only necessary for CASA5, for CASA6 these steps are handled by the toms method in sdm
-        if not is_CASA6:
-
-            # Binary Flag processing
-            if bdfflags:
+        # Binary Flag processing
+        if bdfflags:
             
-                casalog.post('Parameter bdfflags==True: flags from the ASDM binary data will be used to set the MS flags ...')
+            casalog.post('Parameter bdfflags==True: flags from the ASDM binary data will be used to set the MS flags ...')
             
-                bdffexecutable = 'bdflags2MS '
-                bdffexecstring_base = bdffexecutable + ' -f ALL' + ' --ocm "' + ocorr_mode \
-                                      + '" --logfile "' + casalog.logfile() + '"'
+            bdffexecutable = 'bdflags2MS '
+            bdffexecstring_base = bdffexecutable + ' -f ALL' + ' --ocm "' + ocorr_mode \
+                + '" --logfile "' + casalog.logfile() + '"'
  
-                if len(scans) > 0:
-                    bdffexecstring_base = bdffexecstring_base + ' --scans ' + scans
+            if len(scans) > 0:
+                bdffexecstring_base = bdffexecstring_base + ' --scans ' + scans
 
-                if lazy and not compression:
-                    bdffexecstring_base = bdffexecstring_base + ' --lazy=true'
+            if lazy and not compression:
+                bdffexecstring_base = bdffexecstring_base + ' --lazy=true'
 
-                for myviso in vistoproc:
-                    if myviso.find("wvr-corrected") != -1:
-                        options = " --wvr-corrected=True " 
-                    else:
-                        options = " "
+            for myviso in vistoproc:
+                if myviso.find("wvr-corrected") != -1:
+                    options = " --wvr-corrected=True " 
+                else:
+                    options = " "
 
-                    bdffexecstring = bdffexecstring_base + options + asdm + ' ' + myviso
+                bdffexecstring = bdffexecstring_base + options + asdm + ' ' + myviso
 
-                    casalog.post('Running '+bdffexecutable+' standalone invoked as:')
-                    casalog.post(bdffexecstring)
+                casalog.post('Running '+bdffexecutable+' standalone invoked as:')
+                casalog.post(bdffexecstring)
 
-                    bdffexitcode = os.system(bdffexecstring)
-                    if bdffexitcode != 0:
-                        casalog.post(bdffexecutable
-                                     + ' terminated with exit code '
-                                     + str(bdffexitcode), 'SEVERE')
-                        raise Exception('ASDM binary flags conversion error. Please check if it is a valid ASDM and that data/alma/asdm is up to date.')
+                bdffexitcode = os.system(bdffexecstring)
+                if bdffexitcode != 0:
+                    casalog.post(bdffexecutable
+                                 + ' terminated with exit code '
+                                 + str(bdffexitcode), 'SEVERE')
+                    raise Exception('ASDM binary flags conversion error. Please check if it is a valid ASDM and that data/alma/asdm is up to date.')
 
 
         if convert_ephem2geo:
@@ -494,22 +490,15 @@ def importasdm2(
         # CAS-7369 - Create an output Multi-MS (MMS)
         if createmms:
             fpars = { }
-            if is_CASA6:
-                # Get the default parameters of partition
-                import inspect
-                from casatasks import partition as pt
-                for k,v in inspect.signature(pt).parameters.items( ): 
-                    fpars[k] = v.default
-            else:
-                # Get the default parameters of partition
-                from tasks import partition
-                fpars = partition.parameters
-                for mypar in fpars.keys():
-                    fpars[mypar] = partition.itsdefault(mypar)
+            # Get the default parameters of partition
+            import inspect
+            from casatasks import partition as pt
+            for k,v in inspect.signature(pt).parameters.items( ): 
+                fpars[k] = v.default
                 
             # Call the cluster for each MS
             for myviso in vistoproc:
-                casalog.origin('importasdm2')
+                casalog.origin('old_importasdm')
                 
                 # Move original MS to tempdir
                 tempname = myviso+'.temp.ms'
@@ -553,7 +542,7 @@ def importasdm2(
                     casalog.post('%s'%instance,'ERROR')
                     return False
                 
-            casalog.origin('importasdm2')
+            casalog.origin('old_importasdm')
 
         # Create a .flagversions for the MS or MMS
         if flagbackup:
@@ -565,7 +554,7 @@ def importasdm2(
                             merge='save')
                     aflocal.done()
                 
-        # Importasdm2 Flag Parsing
+        # Importasdm Flag Parsing
         if os.access(asdm + '/Flag.xml', os.F_OK):
             # Find Flag.xml
             casalog.post('Found Flag.xml in SDM')
@@ -638,7 +627,7 @@ def importasdm2(
         #
         try: 
             mslocal = ms() 
-            param_names = importasdm2.__code__.co_varnames[:importasdm2.__code__.co_argcount] 
+            param_names = old_importasdm.__code__.co_varnames[:old_importasdm.__code__.co_argcount] 
             if is_python3:
                 vars = locals( )
                 param_vals = [vars[p] for p in param_names]
@@ -646,7 +635,7 @@ def importasdm2(
                 param_vals = [eval(p) for p in param_names]
 
             for myviso in vistoproc:
-                write_history(mslocal, myviso, 'importasdm2', param_names, param_vals, casalog)
+                write_history(mslocal, myviso, 'old_importasdm', param_names, param_vals, casalog)
 
         except Exception as instance: 
             casalog.post("*** Error \'%s\' updating HISTORY" % (instance),'WARN')
