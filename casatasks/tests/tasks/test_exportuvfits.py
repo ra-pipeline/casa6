@@ -1,134 +1,136 @@
+from __future__ import absolute_import
+from __future__ import print_function
 import os
-import numpy
-import sys
 import shutil
 import unittest
-
+import math
 import numpy as np
+import numbers
 
-from casatasks import exportuvfits
+try:
+    from casatools import ctsys, table, msmetadata
+    from casatasks import exportuvfits, importuvfits
+    _tb = table()
+    ctsys_resolve = ctsys.resolve
+    _msmd = msmetadata()
+    is_CASA6 = True
+except ImportError:
+    from tasks import *
+    from taskinit import *
+    import casac
+    from __main__ import *
+    _tb = tbtool()
+    _msmd = msmdtool()
+    is_CASA6 = False
+    from casa_stack_manip import stack_frame_find
+    casa_stack_rethrow = stack_frame_find().get('__rethrow_casa_exceptions', False)
 
-from casatools import ctsys
-from casatools import ms as mstool
-from casatools import msmetadata as msmdtool
-from casatools import table as tbtool
-from casatools import quanta
+    data_root = os.environ.get('CASAPATH').split()[0] + '/data'
+    def ctsys_resolve(apath):
+        return os.path.join(data_root, apath)
 
-'''
-Unit tests for UVFITS I/O tasks.
-
-Features tested:
-  0. Can multiple spws with the same # of channels be exported to UVFITS
-     using padwithflags?
-  1. When that UVFITS file is read back in, is its data still correct?
-'''
-
-datapath = 'regression/unittest/uvfits/'
-datapath2 = 'regression/'
-
-def check_eq(val, expval, tol=None):
-    """Checks that val matches expval within tol."""
-    try:
-        if tol:
-            are_eq = abs(val - expval) < tol
-        else:
-            are_eq = val == expval
-        if hasattr(are_eq, 'all'):
-            are_eq = are_eq.all()
-        if not are_eq:
-            raise ValueError('!=')
-    except ValueError:
-        raise ValueError("%r != %r" % (val, expval))
-
+datapath = 'regression/unittest/uvfits'
 
 class exportuvfits_test(unittest.TestCase):
-    # 06/13/2010: This seemed to be the only MS in the regression repo
-    # that is a good test of padwithflag.
-    inpms = 'cvel/input/ANTEN_sort_hann_for_cvel_reg.ms'
 
-    origms = 'start.ms'               # Just a copy of inpms
-    fitsfile = 'hanningsmoothed.UVF'
-    msfromfits = 'end.ms'
-    
-    records = {}
-    need_to_initialize = True    # Do once, at start.
-    do_teardown        = False   # Do once, after initializing and filling records.
-                                 # Its value here should not really matter.
-    
     def setUp(self):
-        self.qa = quanta( )
-        #pass
-        #if self.need_to_initialize:
-        #    self.initialize()
-
-    #def initialize(self):
-        # The realization that need_to_initialize needs to be
-        # a class variable more or less came from
-        # http://www.gossamer-threads.com/lists/python/dev/776699
-    #    self.__class__.need_to_initialize = False
-
-    #    if not os.path.exists(self.origms):
-            # Copying is technically unnecessary for split,
-            # but self.self.origms is shared by other tests, so making
-            # it readonly might break them.
-    #        shutil.copytree(datapath + self.inpms, self.origms)
-
-    #    if os.path.exists(self.fitsfile):
-    #        os.remove(self.fitsfile)
-
-     #   try:
-     #       exportuvfits(self.origms, self.fitsfile, padwithflags=True)
-     #       self.records['exported'] = os.path.exists(self.fitsfile)
-
-      #      if self.records['exported']:
-      #          importuvfits(self.fitsfile, self.msfromfits)
-     #   except Exception, e:
-     #       print "Error exporting or importing uv data"
-     #       raise e
-
-
-    def tearDown(self):
-        if self.do_teardown:
-            self.qa.done( )
-            shutil.rmtree(self.origms)
-            shutil.rmtree(self.msfromfits)
-            os.remove(self.fitsfile)
-            self.do_teardown = False
-
-    #def test_sts(self):
-    #    """Subtables, time avg. without correlation selection"""
-    #    self.check_subtables('', [(4, 1)])
-        
-    #def test_data(self):
-    #    """DATA[2],   time avg. without correlation selection"""
-    #    check_eq(self.records['']['data'],
-    #             numpy.array([[ 0.14428490-0.03145669j],
-    #                          [-0.00379944+0.00710297j],
-    #                          [-0.00381106-0.00066403j],
-    #                          [ 0.14404297-0.04763794j]]),
-    #             0.0001)
-        
-    #def test_wt(self):
-    #    """WEIGHT[5], time avg. without correlation selection"""
-    #    check_eq(self.records['']['weight'],
-    #             numpy.array([143596.34375, 410221.34375,
-    #                          122627.1640625, 349320.625]),
-    #             1.0)
+        self.datapath = ctsys_resolve(datapath)
     
+    def tearDown(self):
+        self.assertTrue(len(_tb.showcache()) == 0)
+        # make sure directory is clean as per verification test requirement
+        cwd = os.getcwd()
+        for filename in os.listdir(cwd):
+            file_path = os.path.join(cwd, filename)
+            try:
+                if os.path.isfile(file_path) or os.path.islink(file_path):
+                    os.unlink(file_path)
+                elif os.path.isdir(file_path):
+                    # CASA 5 tests need this directory
+                    if filename != 'xml':
+                        shutil.rmtree(file_path)
+            except Exception as e:
+                print('Failed to delete %s. Reason: %s' % (file_path, e))
+
     def test_export_overwrite(self):
         """CAS-5492: test the overwrite parameter when exporting MSes to uvfits"""
-        myms = mstool()
-        msname = ctsys.resolve(datapath + "uvfits_test.ms")
-        myms.open(msname)
+        msname = "uvfits_test.ms" 
+        shutil.copytree(os.path.join(self.datapath, msname), msname)
         fitsname = "CAS-5492.uvfits"
-        self.assertTrue(myms.tofits(fitsname))
-        # fail because overwrite=False
-        self.assertRaises(Exception, myms.tofits, fitsfile=fitsname, overwrite=False)
+        res = exportuvfits(vis=msname, fitsfile=fitsname)
+        if is_CASA6:
+            # Not sure why all of a sudden CASA6 is returning None for tasks
+            self.assertTrue(res == None, "Failed exportuvfits")
+        else:
+            self.assertTrue(res, "Failed exportuvfits")
+        # fail because overwrite=False.
+        # CASA 6 throws an exception, CASA 5 returns False
+        if is_CASA6 or casa_stack_rethrow:
+            self.assertRaises(
+                Exception, exportuvfits, vis=msname, fitsfile=fitsname, overwrite=False,
+                msg="exportuvfits succeeded but should have failed because "
+                + "overwrite=False"
+            )
+        else:
+            self.assertFalse(
+                exportuvfits(vis=msname, fitsfile=fitsname, overwrite=False),
+                "exportuvfits succeeded but should have failed because "
+                + "overwrite=False"
+            )
         # succeed because overwrite=True
-        self.assertTrue(myms.tofits(fitsname, overwrite=True))
-        myms.done()
-        self.assertRaises(Exception, exportuvfits, msname, fitsname, overwrite=False)
-        self.assertTrue(exportuvfits(msname, fitsname, overwrite=True))
+        res = exportuvfits(vis=msname, fitsfile=fitsname, overwrite=True)
+        if is_CASA6:
+            self.assertTrue(
+                res == None,
+                "exportuvfits failed but should have succeeded because "
+                + "overwrite=True"
+            )
+        else:
+            self.assertTrue(
+                res,
+                "exportuvfits failed but should have succeeded because "
+                + "overwrite=True"
+            )
+        
+
+    def test_no_rest_freqs(self):
+        """CAS-11514: test exporting an MS with no rest frequencies in the SOURCE table"""
+        msname = "rest_freq_test.ms"
+        shutil.copytree(os.path.join(self.datapath, msname), msname)
+        fitsname = "no_rest_freqs.uvfits"
+        res = exportuvfits(vis=msname, fitsfile=fitsname)
+        if is_CASA6:
+            self.assertTrue(res == None, "Failed exportuvfits with no rest freqs")
+        else:
+            self.assertTrue(res, "Failed exportuvfits with no rest freqs")
+        # import and check the rest freqs
+        # importuvfits doesn't return anything, so we cannot test the
+        # return value for success
+        msname = "imported_no_restfreqs.ms"
+        importuvfits(fitsfile=fitsname, vis=msname)
+        _msmd.open(msname)
+        restfreqs = _msmd.restfreqs()
+        _msmd.done()
+        expec = {
+            '0': {
+                'type': 'frequency', 'm0': {'value': 0.0, 'unit': 'Hz'},
+                'refer': 'LSRK'
+            }
+        }
+        self.assertEqual(
+            restfreqs, expec, "Got wrong restfreqs from re-imported dataset"
+        )
+
+    def test_no_source_table(self):
+        """CAS-11514: test exporting an MS with no rest frequencies in the SOURCE table"""
+        msname = "no_source_table.ms"
+        shutil.copytree(os.path.join(self.datapath, msname), msname)
+        fitsname = "no_source_table.uvfits"
+        res = exportuvfits(vis=msname, fitsfile=fitsname)
+        if is_CASA6:
+            self.assertTrue(res == None, "Failed exportuvfits with no SOURCE table")
+        else:
+            self.assertTrue(res, "Failed exportuvfits with no SOURCE table")
             
 def suite():
     return [exportuvfits_test]        
