@@ -2109,8 +2109,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     const IPosition latticeShape = weightImage.shape();
     const IPosition avgpbShape = avgPB_p->shape();
-    //    cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " " << sumWeight << endl;
+    //cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " " << sumWeight << endl;
+  
+    TempImage<Complex> complexAvgPB_p(avgPB_p->shape(), avgPB_p->coordinates());
+    complexAvgPB_p.copyData((LatticeExpr<Complex>)(toComplex(*avgPB_p)));
+    TempImage<Float> tempWeightImage(weightImage.shape(), weightImage.coordinates());
+    StokesImageUtil::ToStokesPSF(tempWeightImage,complexAvgPB_p);
+    weightImage.copyData(tempWeightImage);
+
+      
+//TempImage<Float> tempWeightImage(tempImage->shape(), tempImage->coordinates());
+      
+//correlationToStokes( weightImage , weightImage, true);
     
+      /*
     Int nx=latticeShape(0);
     Int ny=latticeShape(1);
     
@@ -2125,7 +2137,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//Int chan=lix.position()(3);
 	//lix.rwCursor()=weights(pol,chan);
 	lix.rwCursor()=liy.rwCursor();
-      }
+      }*/
 
     // {
     //   String name("wtim.im");
