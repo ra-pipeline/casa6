@@ -19,6 +19,7 @@ except ImportError:
     from taskinit import *
     import casac
     from __main__ import *
+    table = tbtool
     _tb = tbtool()
     _msmd = msmdtool()
     is_CASA6 = False
@@ -32,7 +33,6 @@ except ImportError:
 datapath = 'unittest/exportuvfits/'
 
 class exportuvfits_test(unittest.TestCase):
-
 
     def setUp(self):
         self.datapath = ctsys_resolve(datapath)
@@ -53,7 +53,7 @@ class exportuvfits_test(unittest.TestCase):
             except Exception as e:
                 print('Failed to delete %s. Reason: %s' % (file_path, e))
 
-      def test_export_overwrite(self):
+    def test_export_overwrite(self):
         """CAS-5492: test the overwrite parameter when exporting MSes to uvfits"""
         msname = "uvfits_test.ms" 
         shutil.copytree(os.path.join(self.datapath, msname), msname)
@@ -92,7 +92,6 @@ class exportuvfits_test(unittest.TestCase):
                 + "overwrite=True"
             )
         
-
     def test_no_rest_freqs(self):
         """CAS-11514: test exporting an MS with no rest frequencies in the SOURCE table"""
         msname = "rest_freq_test.ms"
@@ -137,16 +136,20 @@ class exportuvfits_test(unittest.TestCase):
             CAS-11860 test exporting SYSPOWER table. Test exports and then re-imports and checks that
             values in the reimported SYSPOWER table are correct
         """
-        msname = self.cas_3307
-        shutil.copytree(os.path.join(datapath, msname), msname)
-        fitsname = self.cas_11860
+        cas_11860 = 'cas-11860.uvfits'
+        cas_11860_r = 'cas-11860_reimported.ms'
+        cas_11860_m = '3C286_syspower_CAS-11860.ms'
+
+        msname = cas_11860_m
+        shutil.copytree(os.path.join(self.datapath, msname), msname)
+        fitsname = cas_11860
         res = exportuvfits(fitsfile=fitsname, vis=msname)
         if is_CASA6:
             self.assertTrue(res == None)
         else:
             self.assertTrue(res)
         # reimport
-        msname2 = self.cas_11860_r
+        msname2 = cas_11860_r
         importuvfits(fitsfile=fitsname, vis=msname2)
         # compare
         sys_orig = table()
@@ -196,6 +199,8 @@ class exportuvfits_test(unittest.TestCase):
         gain_orig = sys_orig.getcol('REQUANTIZER_GAIN')
         gain_got = sys_got.getcol('REQUANTIZER_GAIN')
         self.assertTrue(np.isclose(gain_got, gain_orig).all(), 'REQUANTIZER_GAIN columns not equal') 
+        sys_orig.close()
+        sys_got.close()
 
 def suite():
     return [exportuvfits_test]        
