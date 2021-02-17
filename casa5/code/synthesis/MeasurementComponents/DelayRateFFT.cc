@@ -73,7 +73,7 @@
 // DEVDEBUG gates the development debugging information to standard
 // error; it should be set to 0 for production.
 
-#define DEVDEBUG false
+#define DEVDEBUG true
 
 using namespace casa::vi;
 using namespace casacore;
@@ -90,7 +90,7 @@ Complex
 dotWithOffsets(const Cube<Complex>& ft, const Vector<Float>& offsets, double k, double l);
 
 Double
-multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets);
+multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets, Int ipkch);
 
 tuple<Double, Double, Double, Double>
 refineSearch2(const Cube<Complex>& ft,  const Vector<Float>& offsets, Double ipkt0, Double ipkch0);
@@ -135,9 +135,6 @@ SDBListGridManagerCombo::SDBListGridManagerCombo(SDBList& sdbs) :
             df_ = fs[1] - fs[0];
             pspwIdToFreqMap_[pspw] = &(sdb.freqs());
             nchan_ = max(nchan_, sdb.nChannels());
-            if (DEVDEBUG) {
-                cerr << "adding sdb " << i << " with " << sdb.nChannels() << " channels" << endl;
-            }
             fmaxes_.insert(fs(nchan_-1));
             fmins_.insert(fs(0));
         } else {
@@ -487,6 +484,18 @@ DelayRateFFTCombo::searchPeak() {
             r0 = max(r0, -0.5/(dt_*1e9*f0_));
             r1 = min(r1, (0.5 - 1/nt_)/(dt_*1e9*f0_));
     
+
+            Vector<Float> offsets(nspw_);
+            Double bw = gm_.nchan_ * gm_.df_;
+            for (size_t lspw=0; lspw!=size_t(nspw_); lspw++) {
+                Double f = gm_.getRefFreqFromLSPW(lspw);
+                Double f0 = gm_.getRefFreqFromLSPW(0);
+                offsets(lspw) = (f - f0)/bw;
+            }
+            if (DEVDEBUG) {
+                cerr << "Offsets: " << offsets << endl;
+            }
+
             Int j0 = width*r0;
             Int j1 = width*r1;
             if (j1==j0) j1++;
@@ -513,9 +522,11 @@ DelayRateFFTCombo::searchPeak() {
             // We search the incoherent sum for the position of the
             // maximum on the grid, which we will use to start the
             // refinement process
+                    
             Int ipkch(0);
             Int ipkt(0);
             Float amax(-1.0);
+            Float smax(-1.0);
             for (Int itime0=j0; itime0 != j1; itime0++) {
                 Int itime = (itime0 < 0) ? itime0 + nt_ : itime0;
                 for (Int ich0=i0; ich0 != i1; ich0++) {
@@ -538,7 +549,7 @@ DelayRateFFTCombo::searchPeak() {
                     cerr << "   Before refining: " << "ispw " << ispw << " peak " << abs(p) << " ang " << arg(p) << endl;
                 }
             }
-            
+
             // Finished grovelling. Now we have the location of the
             // maximum amplitude on the grid, and we refine it by
             // looking off the grid a little
@@ -549,18 +560,11 @@ DelayRateFFTCombo::searchPeak() {
                           IPosition(5,     1,     1,     1,   1,      1),
                           Slicer::endIsLength)).nonDegenerate(IPosition(1,2)));
 
-            Vector<Float> offsets(nspw_);
-            Double bw = gm_.nchan_ * gm_.df_;
-            for (size_t lspw=0; lspw!=size_t(nspw_); lspw++) {
-                Double f = gm_.getRefFreqFromLSPW(lspw);
-                Double f0 = gm_.getRefFreqFromLSPW(0);
-                offsets(lspw) = (f - f0)/bw;
-            }
-            if (DEVDEBUG) {
-                cerr << "Offsets: " << offsets << endl;
-            }
             Complex c0 = dotWithOffsets(blVis, offsets, double(ipkt), double(ipkch));
-
+            if (DEVDEBUG) {
+                cerr << "Incoherent search " << inco(ipkt, ipkch) << " at ("
+                     << ipkt << ", " << ipkch << ") has on-grid coherent sum " << abs(c0) << endl;
+            }
             Vector<Complex> peaks(
                 blVis(Slicer(
                           IPosition(3, 0,  ipkt, ipkch),
@@ -569,11 +573,21 @@ DelayRateFFTCombo::searchPeak() {
                           Slicer::endIsLength)).nonDegenerate(1));
             
             // In units of spw BW, like offsets
-            Double dpkch = multibandFFT(peaks, offsets);
+            Double dpkch = multibandFFT(peaks, offsets, ipkch);
             if (DEVDEBUG) {
-                cerr << "Peaks: " << peaks << endl;
                 cerr << "dpkch " << dpkch << endl;
             }
+            Complex c1 = dotWithOffsets(blVis, offsets, double(ipkt), double(ipkch+dpkch));
+            if (DEVDEBUG && 0) {
+                for (Int i=-10; i!=10; i++) {
+                    Double pkch = double(ipkch+i/20.0);
+                    Complex c = dotWithOffsets(blVis, offsets,
+                                               double(ipkt), pkch);
+                    cerr << "To settle a bet pkch " << pkch << " c " << abs(c) << endl;
+                }
+                cerr << "Compared to " << ipkch + dpkch << " c1 " << abs(c1) << endl;
+            }
+            
             // FIXME: Sign convention dilemma: do we add or subtract dpkch?
             tuple<Double, Double, Double, Double> p = refineSearch(blVis, offsets, ipkt, ipkch + dpkch);
             Double pkt   = std::get<0>(p);
@@ -582,9 +596,12 @@ DelayRateFFTCombo::searchPeak() {
             Double phase = std::get<3>(p);
             if (DEVDEBUG) {
                 cerr << "[DelayRateFFTCombo::SearchPeak] " << "icorr " << icorr << " ielem " << ielem
-                     << " from (" << ipkt << ", " << ipkch << ", peak "  << abs(c0) << " (incoherently " << inco(ipkt, ipkch) << "), angle " << phase0 << ")" 
+                     << " from (" << ipkt << ", " << ipkch << ", peak "  << abs(c0)
+                     << " (incoherently " << inco(ipkt, ipkch) << "), angle " << phase0 << ")"
                      << " to (" << pkt << ", " << pkch << ", peak " << peak << ", angle " << phase <<  ")"
                      << endl;
+                cerr << "c0 at (" << ipkt << ", " << ipkch << ") = " << abs(c0) << endl;
+
             }
             peak_(IPosition(2, icorr, ielem)) = peak;
             param_(icorr*3 + 0, ielem) = sgn*phase;
@@ -610,7 +627,7 @@ DelayRateFFTCombo::searchPeak() {
 }
 
 Double
-multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
+multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets, Int ipkch) {
     // We take the individual band phases from the peaks of the SPWs
     // and assume they are the peculiar phases for their SPW; then we
     // calculate the Direct Discrete FT of those phases on their
@@ -630,15 +647,8 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
             }
             badInds.insert(i);
         }
-    }
+    } 
     Vector<Complex> phasors( peaks/amplitude(peaks) );
-
-    // I want to print angles but I can't get the API to do that
-    // in a reasonable way; arg(phasors) doesn't work
-    // Vector<Float> angles ( arg(phasors) );
-    if (DEVDEBUG) {
-        cerr << "phasors " << phasors << endl;
-    }
     // FIXME: the last offset is at the *beginning* of the subband!
     // size_t nbins=2*size_t(max(offsets)+1+0.5);
     size_t nbins=size_t(max(offsets)+1+0.5);
@@ -658,8 +668,8 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
             continue;
         }
         for (size_t k=0; k!=nbins; k++) {
-            // FIXME: also swap signs here!
-            X[k] += phasors[n]*exp(-Complex(0,1)*Complex(C::_2pi*offsets(n)*freqs(k)));
+            // FIXME: Try peaks instead of phasors, why are we messing around?
+            X[k] += peaks(n)*exp(-Complex(0,1)*Complex(C::_2pi*offsets(n)*(ipkch+freqs(k))));
         }
     }
     Int k_max = -1;
@@ -668,7 +678,7 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
         Complex z = X[k];
         Float a = abs(z);
         if (DEVDEBUG) {
-            cerr << "k " << k << " freq " << freqs(k) << " a " << a << endl;
+            cerr << "Frequency bin k " << k << " freq " << freqs(k) << " amplitude " << a << endl;
         }
         if (a>zmax) {
             k_max = k;
@@ -677,8 +687,19 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
     }
     if (DEVDEBUG) {
         cerr << "k_max = " << k_max << endl;
+        cerr << "freq value = " << freqs(k_max) << endl;
     }
-    return freqs(k_max);
+    Double rot = freqs(k_max);
+    Complex pk1( 0.0 );
+    Complex pk2( 0.0 );
+    for (size_t k = 0; k!= len; k++) {
+        // This one gets very close to the incoherent peak
+        pk2 += peaks(k)*exp(Complex(0, -1*C::_2pi*(ipkch+rot)*offsets(k)));
+    }
+    if (DEVDEBUG) {
+        cerr << "Adjusted peak could be like " << abs(pk2) << endl;
+        return freqs(k_max);
+    }
 }
 
 // Auxilliary function
@@ -762,12 +783,18 @@ DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<Float>& o
     gsl_vector_set(x, 0, pkt);
     gsl_vector_set(x, 1, pkch);
     if (DEVDEBUG) {
-        cerr << "pkch starts at " << pkch << endl;
+        cerr << "pkt starts at " << pkt << "; pkch starts at " << pkch << endl;
     }
     /* Set initial step sizes */
     /* Fixme! I need to think harder about this value! */
     gsl_vector* steps = gsl_vector_alloc (2);
-    gsl_vector_set_all(steps, 0.005);
+
+    Int nspws;
+    offsets.shape(nspws);
+
+    Double firststep = 0.4/nspws;
+    Double minstep = firststep/100.0;
+    gsl_vector_set_all(steps, firststep);
     
     /* Initialize method and iterate */
     
@@ -784,27 +811,27 @@ DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<Float>& o
 
     int status;
     size_t iter = 0;
+    size_t max_iter = 5;
     do {
         iter++;
         status = gsl_multimin_fminimizer_iterate(s);
-        if (status) break;
+        if (status) 
+            break;
         double size = gsl_multimin_fminimizer_size(s);
-        status = gsl_multimin_test_size(size, 1e-4);
+        status = gsl_multimin_test_size(size, minstep);
         if (status == GSL_SUCCESS) {
-            printf ("converged to minimum at\n");
+            fprintf (stderr, "converged to minimum after %d iterations", iter);
         }
         if (DEVDEBUG) {
-            printf("%5d ipkt %10.3e ipkch %10.3e f() = %7.3f size = %10.3f\n",
+            fprintf(stderr, "%5d dipkt %10.3e dipkch %10.3e f() = %7.3g size = %10.3g\n",
                    iter,
-                   gsl_vector_get(s->x, 0),
-                   gsl_vector_get(s->x, 1),
+                   gsl_vector_get(s->x, 0) - pkt,
+                   gsl_vector_get(s->x, 1) - pkch,
                    s->fval,
                    size);
         }
-    } while (status == GSL_CONTINUE && iter < 2);
-    // while (status == GSL_CONTINUE && iter < 100);
+    } while (status == GSL_CONTINUE && iter < max_iter);
     tuple<Double, Double, Double, Double> p;
-    // if (status == GSL_SUCCESS) {
     if (1) {
         // Double peak = gsl_multimin_fminimizer_minimum(s);
         Double ipkt  = gsl_vector_get(s->x, 0);
@@ -821,6 +848,8 @@ DelayRateFFTCombo::refineSearch(const Cube<Complex>& ft,  const Vector<Float>& o
      
     return p;
 }
+
+
 
 Float
 DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
@@ -865,6 +894,8 @@ Double sinc(Double x) {
     Double p = C::pi*x;
     return sin(p)/p;
 }
+
+
 
 // This implements a Fancy Sinc strategy for finding the peak of a
 // single SPW. I no longer know if this can be extended to multiple
@@ -923,6 +954,64 @@ refineSearch2(const Cube<Complex>& ft, const Vector<Float>& offsets, Int ipkt0, 
 }
 
 Complex
+dotMatrixWithModelDev(const Matrix<Complex>& data, Double k, Double l, Double offset)
+{
+    size_t ni = data.nrow();
+    size_t nj = data.ncolumn();
+
+    Int l_i = floor(l+0.5);
+    Int k_i = floor(k+0.5); 
+    Complex offset_rot = exp(Complex(0, -1.0*C::_2pi*offset*l));
+    Complex pk = data(k_i, l_i)*offset_rot;
+    return pk;
+}
+
+
+Complex
+dotMatrixWithModelOfficial(const Matrix<Complex>& data, Double k, Double l, Double offset)
+{
+    size_t ni = data.nrow();
+    size_t nj = data.ncolumn();
+    Matrix<Complex> model(ni, nj);
+
+    // Note that k is the time index of the array, l is the frequency index.
+    // Offsets correspond to frequencies
+    Double eps = 1e-8;
+    Int k_int = floor(k+0.5);
+    Double k_del = k - k_int;
+    Bool k_flag =  (fabs(k_del) < eps);
+    Int l_int = floor(l+0.5);
+    Double l_del = l - l_int;
+    Bool l_flag = (fabs(l_del) < eps);
+    DComplex t0;
+    DComplex t1;
+    DComplex t00 = 1-exp(Complex(0, -1.0*C::_2pi*k_del));
+    DComplex t10 = 1-exp(Complex(0, -1.0*C::_2pi*l_del));
+    for (size_t i=0; i!=ni; i++) {
+        if (k_flag) {
+            t0 = Complex(i==k);
+        } else { // if k isn't an integer!
+            t0 = ( t00 /
+                   (1-exp(Complex(0, -1.0*C::_2pi*(k-i)/Double(ni)))) );
+            t0 /= ni;
+        }
+        for (size_t j=0; j!=nj; j++) {
+            if (l_flag) {
+                t1 = Complex(j==l);
+            } else { // if l isn't an integer!
+                t1 = t10 /
+                    (1-exp(Complex(0, -1.0*C::_2pi*(l-j)/Double(nj)))) ;
+                t1 /= nj;
+            }
+            DComplex offset_rot = exp(Complex(0, -1.0*C::_2pi*(offset*l)));
+            model(i, j) = offset_rot*t0*t1;
+        }
+    }
+    DComplex t2 = sum(data*model);
+    return Complex(t2);
+}
+
+Complex
 dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offset)
 {
     size_t ni = data.nrow();
@@ -932,83 +1021,45 @@ dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offse
     // Note that k is the time index of the array, l is the frequency index.
     // Offsets correspond to frequencies
     Double eps = 1e-8;
-    Int k_int = floor(k);
-    Double k_del = k - k_int;
+    Int k_int = Int(floor(k+0.5)) % ni;
+    Double k_del = fmod(k - k_int, ni);
     Bool k_flag =  (fabs(k_del) < eps);
-    Int l_int = floor(l);
-    Double l_del = l - l_int;
+
+    Int l_int = Int(floor(l+0.5)) % nj;
+    Double l_del = fmod(l - l_int, nj);
     Bool l_flag = (fabs(l_del) < eps);
-    Complex t0;
-    Complex t1;
-    // FIXME! We're messing with reversing signs
+
+    DComplex t0;
+    DComplex t1;
+    DComplex t00 = 1-exp(Complex(0, -1.0*C::_2pi*k_del));
+    DComplex t10 = 1-exp(Complex(0, -1.0*C::_2pi*l_del));
     for (size_t i=0; i!=ni; i++) {
         if (k_flag) {
-            t0 = Complex(i==k);
+            t0 = Complex(i==k_int);
         } else { // if k isn't an integer!
-            t0 = ( (1-exp(Complex(0, -1.0*C::_2pi*(k-i))))/
+            t0 = ( t00 /
                    (1-exp(Complex(0, -1.0*C::_2pi*(k-i)/Double(ni)))) );
             t0 /= ni;
         }
         for (size_t j=0; j!=nj; j++) {
             if (l_flag) {
-                t1 = Complex(j==l);
+                t1 = Complex(j==l_int);
             } else { // if l isn't an integer!
-                t1 = ( (1-exp(Complex(0, -1.0*C::_2pi*(l-j))))/
-                       (1-exp(Complex(0, -1.0*C::_2pi*(l-j)/Double(nj)))) );
+                t1 = t10 /
+                    (1-exp(Complex(0, -1.0*C::_2pi*(l-j)/Double(nj)))) ;
                 t1 /= nj;
             }
-            model(i, j) = exp(Complex(0, -1.0*C::_2pi*offset*l_del))*t0*t1;
+            DComplex offset_rot = exp(Complex(0, -1.0*C::_2pi*(offset*l)));
+            Int k_s = (k_del > 0) ? 1 : -1;
+            Int l_s = (l_del > 0) ? 1 : -1;
+            model(i, j) = offset_rot*t0*t1;
         }
     }
-    Complex t2 = sum(data*model);
-    return t2;
+    DComplex t2 = sum(data*model);
+    return Complex(t2);
 }
 
 
-Complex
-dotMatrixWithModel2(const Matrix<Complex>& data, Double k0, Double l0, Double offset)
-{
-    size_t ni = data.nrow();
-    size_t nj = data.ncolumn();
-    Matrix<Complex> model(ni, nj);
-    model = 0.0;
-    
-    Double eps = 1e-8;
-    Int k_int = Int(ceil(k0));
-    Int l_int = Int(ceil(l0));
-    
-    Double d0 = k_int - k0;
-    Double d1 = l_int - l0;
-
-    Bool k_flag = (fabs(d0) < eps);
-    Bool l_flag = (fabs(d1) < eps);
-
-    Complex c0, c1;
-
-    Complex s (0.0);
-    Complex t0 = Complex(sin(C::pi*d0)/C::pi)*exp(Complex(0, C::pi*d0));
-    Complex t1 = Complex(sin(C::pi*d1)/C::pi)*exp(Complex(0, C::pi*d1));
-    for (Int dk=-2; dk!=2; dk++) {
-        size_t k = (k_int + dk + ni) % ni;
-        if (k_flag) {
-            c0 = Complex(dk==0);
-        } else { // if k isn't an integer!
-            c0 = Complex(1/(d0+dk))*t0;
-        }
-        for (Int dl=-2; dl!=2; dl++) {
-            size_t l = (l_int+dl+nj) % nj;
-            if (l_flag) {
-                c1 = Complex(dl==0);
-            } else { // if l isn't an integer!
-                c1 = Complex(1/(d1+dl))*t1;
-            }
-            Complex d = data(k, l);
-            Complex m = c0*c1;
-            s += d*m;
-        }
-    }
-    return s;
-}
 
 
 SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
@@ -1043,10 +1094,6 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
             totalChans0 += nchan;
             Float df0 = fs(1) - fs(0);
             dfn = (fs(nchan-1) - fs(0))/(nchan-1);
-            if (DEVDEBUG) {
-                cerr << "Spectral window " << spw << " has " << nchan << " channels" << endl;
-                cerr << "df0 "<< df0 << "; " << "dfn " << dfn << endl;
-            }
         } else {
             continue;
         }
@@ -1228,15 +1275,6 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
                              IPosition(3, nCorr_, spwchans, 1),
                              IPosition(3, corrStep,        1, 1), Slicer::endIsLength);
             nr++;
-            if (DEVDEBUG) {
-                cerr << "nr " << nr
-                     << " irow " << endl
-                     << "Vpad shape " << Vpad_.shape() << endl
-                     << "v shape " << v.shape() << endl
-                     << "sl2 " << sl2 << endl
-                     << "sl1 " << sl1 << endl
-                     << "flagSlice " << flagSlice << endl;
-            }
             Array<Complex> rhs = v(sl2).nonDegenerate(1);
             Array<Float> weights = w(sl2).nonDegenerate(1);
                 
