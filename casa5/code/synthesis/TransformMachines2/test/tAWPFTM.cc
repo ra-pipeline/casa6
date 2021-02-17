@@ -379,15 +379,16 @@ Int main(int argc, char **argv)
 		// vol+=data.shape().product()*sizeof(casacore::Complex);
 
 		//cft.get(*vb, cl);
-		vb->setVisCube(vb->visCubeModel());
+		//vb->setVisCube(vb->visCubeModel());
+		vb->setVisCube(vb->visCubeCorrected());
 
 		ftm->put(*vb);	
 
 		n++;
 		cerr << "Iter " << n << " " << tvi.real() << endl;
-		//		if (n > 2) break;
+		if (n > 0) break;
 	      }
-	    //	    if (n > 2) break;
+	    if (n > 0) break;
 	  }
 	griddingTime += timer.real();
 	cerr << "Gridding time: " << griddingTime << ". Data volume: " << vol << ".  Data rate: " << vol/griddingTime << "bytes/s" << endl;

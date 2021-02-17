@@ -1953,6 +1953,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       log_l // UUU //<< LogIO::SEVERE
 	    << "No useful data in " << name() << ".  Weights all zero"
 	    << LogIO::POST;
+    else
+      log_l << "Sum of weights: " << weights << LogIO::POST;
     // UUU else
       {
 	log_l << LogIO::DEBUGGING
@@ -1964,6 +1966,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if (useDoubleGrid_p)
 	  {
 	    ArrayLattice<DComplex> darrayLattice(griddedData2);
+	    {
+	      griddedData.resize(griddedData2.shape());
+	      convertArray(griddedData, griddedData2);
+	      storeArrayAsImage(String("cgrid_awp.im"), image->coordinates(), griddedData);
+	    }
 	    LatticeFFT::cfft2d(darrayLattice,false);
 	    griddedData.resize(griddedData2.shape());
 	    convertArray(griddedData, griddedData2);
@@ -1978,7 +1985,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    arrayLattice = new ArrayLattice<Complex>(griddedData);
 	// cerr << "##### " << griddedData2.shape() << endl;
-	// storeArrayAsImage(String("cgrid_awp.im"), image->coordinates(), griddedData);
 	    lattice=arrayLattice;
 	    LatticeFFT::cfft2d(*lattice,false);
 	  }
@@ -2460,6 +2466,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //timer_p.mark();
 
     po_p->fetchPointingOffset(*image, vb, doPointing);
+    //    casacore::Vector<casacore::Vector<casacore::Double> > po = po_p->pullAntGridPointingOffsets();
+    //    casacore::Vector<casacore::Vector<casacore::Double> > po = po_p->pullPointingOffsets();
+    //    cerr << po.shape() << " " << po << endl;
+    
     if (makingPSF){
       cfwts2_p->invokeGC(vbs.spwID_p);
       vb2CFBMap_p->setDoPointing(doPointing);

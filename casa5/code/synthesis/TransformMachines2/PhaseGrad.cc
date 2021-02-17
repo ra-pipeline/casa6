@@ -82,8 +82,8 @@ namespace casa{
 					   const pair<int,int> antGrp)
 
     {
-	  needsNewPOPG_p = false;
-	  return true;
+	  // needsNewPOPG_p = false;
+	  // return true;
 
       //
       // Re-find the max. CF size if the CFB changed.
@@ -170,7 +170,7 @@ namespace casa{
 	      // cached_FieldOffset_p[row](0) = pointingOffsets_p->gradPerPixel((ant1PO_l[0] + ant2PO_l[0])/2);
 	      // cached_FieldOffset_p[row](1) = pointingOffsets_p->gradPerPixel((ant1PO_l[1] + ant2PO_l[1])/2);
 	    }
- 	  // cerr << "Cached Field Offset is : " << cached_FieldOffset_p[row](0) << " " << cached_FieldOffset_p[row](1)<< " for row " << row << " field id " << vb.fieldId()(0) << endl;
+	  cerr << "Cached Field Offset is : " << cached_FieldOffset_p[row](0) << " " << cached_FieldOffset_p[row](1)<< " for row " << row << " field id " << vb.fieldId()(0) << endl;
 	  for(int ix=0;ix<nx;ix++)
 	    {
 	      grad = (ix-convOrigin[0])*cached_FieldOffset_p[row](0);

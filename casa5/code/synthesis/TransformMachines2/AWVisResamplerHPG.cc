@@ -40,6 +40,7 @@
 #include <synthesis/TransformMachines2/FortranizedLoops.h>
 //#include <synthesis/TransformMachines2/hpg.hpp>
 #include <hpg.hpp>
+#include <hpg_indexing.hpp>
 #include <type_traits>
 
 #ifdef _OPENMP
@@ -74,6 +75,10 @@ namespace casa{
 				      const std::array<float, 2>& grid_scale)
     {
       LogIO log_l(LogOrigin("AWVRHPG", "initGridder[R&D]"));
+      String hpgDevice="cuda";
+      
+      hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
+      log_l << "HPG device " << hpgDevice << LogIO::POST;
 
       //      log_l << "HPG::initGridder()"  << LogIO::POST;
       log_l << "grid_size: " << grid_size[0] << " " << grid_size[1] << " "  << grid_size[2] << " "  << grid_size[3] << " " << LogIO::POST;
@@ -87,7 +92,12 @@ namespace casa{
 	  //hpg::rval_t<Gridder> g = Gridder::create(hpg::Device::Serial, 1, grid_size, grid_scale);
 
 	  size_t max_visibilities_batch_size = 351*2*1000;
-	  hpg::rval_t<Gridder> g = Gridder::create(hpg::Device::Cuda, NProcs, max_visibilities_batch_size, cfArray_ptr, grid_size, grid_scale);
+	  hpg::rval_t<Gridder> g;
+	  
+	  if (hpgDevice=="serial")
+	    g = Gridder::create(hpg::Device::Serial, NProcs, max_visibilities_batch_size, cfArray_ptr, grid_size, grid_scale);
+	  else
+	    g = Gridder::create(hpg::Device::Cuda, NProcs, max_visibilities_batch_size, cfArray_ptr, grid_size, grid_scale);
 	  hpgGridder_p = new hpg::Gridder(hpg::get_value(std::move(g)));
 	}
     };
@@ -95,6 +105,7 @@ namespace casa{
   void AWVisResamplerHPG::fillHPGData(const Complex& visValue, const Float& imWeights,
 				      const Double& freq, const Double& dphase,
 				      const std::array<hpg::vis_uvw_fp, 3>& uvw,
+				      const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
                                       const uInt /* nDataPol*/,
 				      const hpg::vis_cf_index_t index)
   {
@@ -122,6 +133,11 @@ namespace casa{
     vbsList_p[n].visUVW.push_back(uvw);
     vbsList_p[n].grid_cubes.push_back(0);
     vbsList_p[n].cf_indexes.push_back(index);
+    cf_phase_screen_t phScr;
+    phScr[0]=pointingOffsets[0][0];
+    phScr[1]=pointingOffsets[0][1];
+    vbsList_p[n].cf_phase_screens.push_back(phScr);
+    //    cerr << "###### " << pointingOffsets[0].shape() << endl;
     //cerr << index.first << " " << index.second << endl;
 }
   //
@@ -168,12 +184,14 @@ namespace casa{
     dataWVal = vbs.vb_p->uvw()(2,irow);
     wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
     cfFreqNdx = cfb->nearestFreqNdx(vbSpw,ichan,false);//vbs.conjBeams_p);
+wndx=cfFreqNdx=0;
+    
+    //    cerr << "wndx, cfFreqNdx, vbSpw: " << wndx << " " << cfFreqNdx << " " << vbSpw << endl;
 
-    cerr << "wndx, cfFreqNdx, vbSpw: " << wndx << " " << cfFreqNdx << " " << vbSpw << endl;
-
-    // Load all W-CFs for a given SPW
-    //    unsigned nCF=nFreq;
-    unsigned nCF=nW;
+    // Load all SPW-CFs for a given W  // For A-Only
+    unsigned nCF=nFreq;
+    // Load all W-CFs for a given SPW // For W-only
+    //    unsigned nCF=nW;
 
     cfb->getParams(cfRefFreq, s, support(0), support(1),cfFreqNdx,wndx,0);
     sampling(0) = sampling(1) = SynthesisUtils::nint(s);
@@ -190,7 +208,10 @@ namespace casa{
 	// 		  (unsigned)sampling(0));
       }
 		      
-    for (int iCF=0;iCF<nCF;iCF++)
+    int dummyNdx=0;
+    // SB: hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nCF,false}, {dummyNdx,false}, {2,true}, {2,true});
+    hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,false},{nCF,true}, {2,false},{2,false}); // MP
+    for (int iCF=0;iCF<(int)nCF;iCF++)
       {
 	// Loop over all image-plane polarization planes.
 	for(Int ipol=0; ipol< nDataPol; ipol++) 
@@ -206,19 +227,25 @@ namespace casa{
 		  for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
 		    {
 		      int visVecElement=mCols, muellerElement;
-				      
 		      Complex* convFuncV=NULL;
 		      if (hpgCFInit==0)
 			{
-			  int dummyNdx=0;
 			  convFuncV=getConvFunc_p(vbPA,
 						  cfShape, support,muellerElement,
 						  cfb, dataWVal,
 						  //cfFreqNdx, iCF,
-						  dummyNdx, iCF,//for w-only
-						  //iCF, dummyNdx, //for a-only
+						  //dummyNdx, iCF,//For W-Only
+						  iCF, dummyNdx, //for A-Only
 						  mNdx, conjMNdx, ipol,  mCols);
 			  visVecElement=(int)(muellerElement%nDataPol);
+
+			  // SB: hpg::CFCellIndex cfCellNdx(0,0,0,iCF,mNdx[ipol][mCols],mCols);
+			  hpg::CFCellIndex cfCellNdx(0,0,0,iCF,mNdx[ipol][mCols],targetIMPol); // MP
+			  std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
+			  cerr << "NDX: " << dummyNdx << " " << iCF << " " << mNdx[ipol][mCols] << " " << mCols << endl
+			       << "tt: " << tt[0] << " " << tt[1] << " " << tt[2] << endl
+                               << "ipol " << ipol << ", targetIMPol " << targetIMPol << endl;
+                          assert(tt[2] == iCF); // MP
 			  //cerr << "(" << iw << "," << conjMNdx[ipol][mCols] <<") " ;
 			  cerr << "(" << iCF << "," << support(0) <<") " ;
 			  //CFIndex=mNdx[ipol][mCols]*nW+wndx;
@@ -234,9 +261,13 @@ namespace casa{
 			  // cfArray.resize(CFIndex,cfShape(0), cfShape(1));
 			  // cfArray.setValues(convFuncV, CFIndex,mNdx[ipol][mCols], 0); 
 
-			  cfArray.resize(iCF,cfShape(0), cfShape(1));
+			  //unsigned padding=4*sampling(0);
+			  //cfArray.resize(iCF,cfShape(0)-padding, cfShape(1)-padding);//This allocates internal buffers in CFArray.
+			  cfArray.resize(iCF,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
 			  //cfArray.resize(iw,2048,2048);
-			  cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 
+			  // SB: cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 
+			  cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), tt[0], tt[1]); // MP
+			  cerr << "Extents: " << cfArray.extents(0)[0] << " " << cfArray.extents(0)[1] << endl;
 			}
 		      //if ((ipol == 3) && (hpgCFInit==0))
 		      // if ((iCF == nCF-1) && (hpgCFInit==0))
@@ -258,6 +289,8 @@ namespace casa{
 		}
 	    }
 	  } // End poln-loop
+	cerr << "CFArray.extents: " << cfArray.extents(iCF)[0] << " " << cfArray.extents(iCF)[1] << " " << cfArray.extents(iCF)[2] << " " << cfArray.extents(iCF)[3] << endl;
+
       } //iw
     cerr << endl;
     if (send_to_device)
@@ -353,7 +386,7 @@ namespace casa{
       loadVB(vbs.vb_p, hpgNRows);
       timer_p.mark();
 
-      cerr << "SPW, NRows: " << cachedVBSpw_p << " " << vbSpw << " " << nRows << " " << grid.shape() << endl;
+      //      cerr << "SPW, NRows: " << cachedVBSpw_p << " " << vbSpw << " " << nRows << " " << grid.shape() << endl;
       Timer timer_l;
       hpgNRows=0;
       timer_l.mark();
@@ -376,7 +409,14 @@ namespace casa{
 	  //loadCF(vbs, nGridPol, nDataPol,  nDataChan;
 	  loadCF(vbs, nGridPol, nDataPol,true);
 	}
-   
+      
+      casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
+
+      rend=1;
+      startChan=32; endChan=33;
+
+      cerr << "Pointing offsets: " << pointingOffsets << " " << rbeg << " " << rend << " " << startChan << " " << endChan << endl;
+
       for(Int irow=rbeg; irow< rend; irow++)
 	{   
 	  if(!(*(rowFlag_ptr+irow)))
@@ -399,6 +439,8 @@ namespace casa{
 			    wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 			    cfFreqNdx = cfb->nearestFreqNdx(vbSpw,ichan,vbs.conjBeams_p);
 			  }
+wndx=cfFreqNdx=0;
+			  
 			  //timer_p.mark();
 
 			  {
@@ -416,6 +458,9 @@ namespace casa{
 			      if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan))))
 				{  
 				  targetIMPol=polMap_p(ipol);
+
+				  int muellerElement=(3-ipol)*5; // Pick just the diagonal elements of the Mueller matrix
+
 				  if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
 				    {
 				      Vector<int> conjMRow = conjMNdx[ipol];
@@ -424,8 +469,8 @@ namespace casa{
 				  
 				      for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
 					{
-					  int visVecElement=mCols;
-					  //					    visVecElement=(int)(muellerElement%nDataPol);
+					  //int visVecElement=mCols;
+					  int visVecElement=(int)(muellerElement%nDataPol);
 				      
 				      
 					  //cerr << irow << " " << ichan << " " << visVecElement << endl;
@@ -434,21 +479,53 @@ namespace casa{
 					  if (!onGrid(nx, ny, nW, loc, support)) break;
 
 					  if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
-					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
-						      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
+					  else      nvalue=Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol));//*phasor);
+					  nvalue = Complex(1.0,0.0);
+					  *(imgWts_ptr + ichan + irow*nDataChan) = 1.0;
+					  
+					  // else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
+					  // 	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
 
 					  std::array<hpg::vis_uvw_fp, 3> hpgUVW;
-					  hpgUVW[0]=vbs.vb_p->uvw()(0,irow);
-					  hpgUVW[1]=vbs.vb_p->uvw()(1,irow);
-					  hpgUVW[2]=vbs.vb_p->uvw()(2,irow);
-				      
+					  hpgUVW[0]=vbs.uvw_p(0,irow);
+					  hpgUVW[1]=vbs.uvw_p(1,irow);
+					  hpgUVW[2]=vbs.uvw_p(2,irow);
+					  double dphaseHPG=-2.0*C::pi*dphase_p[irow]*freq[ichan]/C::c;
+					  double s,c;
+					  SINCOS(dphaseHPG,s,c);
+					  
+					  cout << "# U      V     W" << endl << hpgUVW[0] << " " << hpgUVW[1] << " " << hpgUVW[2] << endl;
+					  cout << "# Support " << endl << support << " " << uvwScale_p << endl;
+					  cout << "# Vis  Wt " << endl
+					       << *(imgWts_ptr+ichan+irow*nDataChan) << " "
+					       << Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)) << " "
+					       << Complex(c,s) << " "
+					       << *(imgWts_ptr+ichan+irow*nDataChan)*nvalue*Complex(c,s)
+					    //nvalue * (*(imgWts_ptr + ichan + irow*nDataChan))*(float)dphaseHPG << " " << visVecElement
+					       << endl;
+					  
+					  //					  cerr << visVecElement << " " << nvalue << " " << *(imgWts_ptr+ichan+irow*nDataChan) << " " << vbs.vb_p->uvw()(0,irow) << " " << vbs.vb_p->uvw()(1,irow) << " " << phasor << endl;
 					  //cerr << irow << " " << ichan << " " << ipol << endl;
 					  //cerr << irow << " " << (hpgNRows++)%2 << " " << wndx << endl;
-					  fillHPGData(nvalue, *(imgWts_ptr + ichan + irow*nDataChan),
-						      freq[ichan], dphase_p[irow], hpgUVW, nDataPol,
-						      {(hpgNRows++)%2,wndx}); // For Wndx
-					  //{(hpgNRows++)%2,cfFreqNdx}); // For fndx
-					  nVisGridded_p++;
+
+					  // SB: hpg::vis_cf_index_t vis_cf_index = {0,cfFreqNdx}; // For fndx A-only
+					  hpg::vis_cf_index_t vis_cf_index = {mNdx[ipol][mCols],cfFreqNdx}; // MP
+					  //hpg::vis_cf_index_t vis_cf_index = {(hpgNRows++)%2,cfFreqNdx}; // For fndx A-only
+					  //hpg::vis_cf_index_t vis_cf_index = {(hpgNRows++)%2,wndx}; // For Wndx W-only
+
+					  //cerr << "AWVRHPG: " << nvalue << " " << freq[ichan] << " " << vbs.vb_p->uvw()(0,irow) << " " << vbs.vb_p->uvw()(1,irow) << endl;
+
+					  //if (vis_cf_index.first==0)
+					    {
+					      fillHPGData(nvalue, *(imgWts_ptr + ichan + irow*nDataChan),
+							  freq[ichan],
+							  dphaseHPG,
+							  hpgUVW,
+							  pointingOffsets,
+							  nDataPol,
+							  vis_cf_index);
+					      nVisGridded_p++;
+					    }
 					}
 				      sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow);//*abs(norm);
 				    }
@@ -461,10 +538,12 @@ namespace casa{
 	} // End row-loop
       unsigned n=nVBS_p-1;
 
-      cerr << "AWVR loops time: " << timer_l.real() << " for " << vbsList_p[n].vis.size() << " visibilities" << endl;
-    }
+      cerr << "AWVR loops time: " << timer_l.real() << " for " << vbsList_p[n].vis.size() << " visibilities" << endl; 
+      cerr << "sumwt: " << sumwt << endl;
+   }
     //
-    // If the vbsList_p is full, empty it.  Send the VBs loaded in vbsList_p for gridding. 
+    // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
+    // std::move() empties the storage of its argument.
     //
     if (nVBS_p >= maxVBList_p)
       //    else
@@ -487,6 +566,7 @@ namespace casa{
 						    std::move(vbsList_p[i].frequencies),
 						    std::move(vbsList_p[i].hpgPhases),
 						    std::move(vbsList_p[i].visUVW)
+						    ,std::move(vbsList_p[i].cf_phase_screens)
 						    );
 
 	  
@@ -507,7 +587,7 @@ namespace casa{
 	    //	  nVisGridded_p+=nVis;
 	    tt=timer_p.real() - t0;
 	    totalT+=tt;
-	    cerr << "HPG time: " << tt << " " << nVis << " " << totalT << " " << nVisThisCycle/totalT << " vis/s" << endl;
+	    cerr << "HPG time: " << tt << " " << nVis << " " << nVisThisCycle << " " << totalT << " " << nVisThisCycle/totalT << " vis/s" << endl;
 	  }
 	nVBS_p=0;
       }
