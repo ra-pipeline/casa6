@@ -153,6 +153,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //hpg::finalize();
     };
 
+    virtual String name(){return String("HPGResampler");};
     virtual VisibilityResamplerBase* clone()
     {
       return new AWVisResamplerHPG(*this);

@@ -52,6 +52,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public: 
     VisibilityResamplerBase(): 
       runTimeG_p(0.0), runTimeDG_p(0.0),runTimeG1_p(0.0), runTimeG2_p(0.0), runTimeG3_p(0.0), runTimeG4_p(0.0), runTimeG5_p(0.0), runTimeG6_p(0.0), runTimeG7_p(0.0),
+      griddingTime(0.0),
       timer_p(),
       uvwScale_p(), offset_p(), chanMap_p(), polMap_p(), spwChanFreq_p(), spwChanConjFreq_p (), convFuncStore_p(), inc_p(),
       cfMap_p(), conjCFMap_p(), paTolerance_p(360.0), cached_phaseGrad_p(),vb2CFBMap_p()
@@ -67,6 +68,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       cfMap_p(), conjCFMap_p(), paTolerance_p(360.0),vb2CFBMap_p()
     {copy(other);}
 
+    virtual String name() {return String("CPUResampler");}
     virtual ~VisibilityResamplerBase() {};
 
     VisibilityResamplerBase& operator=(const VisibilityResamplerBase& other);
@@ -120,10 +122,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void initializePutBuffers(const casacore::Array<casacore::Complex>& griddedData,
 				      const casacore::Matrix<casacore::Double>& sumwt) = 0;
     virtual void initializeDataBuffers(VBStore& vbs)=0;
-    virtual void initGridder(const uInt& NProcs,
-			     const std::array<unsigned, 4>& grid_size,
-			     const std::array<float, 2>& grid_scale) {};
-    virtual void resetGridder() {};
+    virtual void initGridder(const uInt& /*NProcs*/,
+			     const std::array<unsigned, 4>& /*grid_size*/,
+			     const std::array<float, 2>& /*grid_scale*/) {};
+    virtual void resetGridder(casacore::Array<casacore::DComplex>& /*griddedData2*/) {};
     //
     // Aliases for more readable code at the FTMachine layer.
     //
@@ -152,7 +154,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void setFieldPhaseGrad(const casacore::Matrix<casacore::Complex>& phaseGrad) {cached_phaseGrad_p.reference(phaseGrad);};
     void setVB2CFMap(const casacore::CountedPtr<refim::VB2CFBMap>& thisMap);
 
-    casacore::Double runTimeG_p, runTimeDG_p, runTimeG1_p, runTimeG2_p, runTimeG3_p, runTimeG4_p, runTimeG5_p, runTimeG6_p, runTimeG7_p;
+    casacore::Double runTimeG_p, runTimeDG_p, runTimeG1_p, runTimeG2_p, runTimeG3_p, runTimeG4_p, runTimeG5_p, runTimeG6_p, runTimeG7_p,griddingTime;
     casacore::Timer timer_p;
     //
     //------------------------------------------------------------------------------

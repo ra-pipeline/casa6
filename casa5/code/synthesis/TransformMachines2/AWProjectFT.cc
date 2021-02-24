@@ -1598,6 +1598,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     init();
     initMaps(vb);
     visResampler_p->setMaps(chanMap, polMap);
+    cerr << expandedSpwFreqSel_p << endl;
     visResampler_p->setFreqMaps(expandedSpwFreqSel_p,expandedSpwConjFreqSel_p);
     
     // Initialize the maps for polarization and channel. These maps
@@ -1969,7 +1970,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    {
 	      griddedData.resize(griddedData2.shape());
 	      convertArray(griddedData, griddedData2);
-	      storeArrayAsImage(String("cgrid_awp.im"), image->coordinates(), griddedData);
+	      storeArrayAsImage(String("cgrid_"+visResampler_p->name()+".im"), image->coordinates(), griddedData);
 	    }
 	    LatticeFFT::cfft2d(darrayLattice,false);
 	    griddedData.resize(griddedData2.shape());

@@ -545,9 +545,10 @@ namespace casa{
    Double vbPA = vbs.paQuant_p.getValue("rad");
    //Int vbFieldID = -1;//((const Int)((vbs.vb_p)->fieldId()(0)));
    
-      rend=1;
-      startChan=32; endChan=33;
-
+   // rbeg=19;
+   // rend=20; // For a single-vis test
+   //startChan=32; endChan=33;
+   cerr << "SPW, ChanMap: " << vbSpw << " " << chanMap_p << endl;
 
    for(Int irow=rbeg; irow< rend; irow++){   
       //      if ((vbs.uvw_p.nelements() == 0)) 
@@ -675,8 +676,8 @@ wndx=cfFreqNdx=0;
 					  if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
 					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
 					   	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
-					  nvalue = Complex(1.0,0.0)*phasor;
-					  *(imgWts_ptr + ichan + irow*nDataChan) = 1.0;
+					  // nvalue = Complex(1.0,0.0)*phasor;
+					  // *(imgWts_ptr + ichan + irow*nDataChan) = 1.0;
 
 			
 
@@ -684,43 +685,44 @@ wndx=cfFreqNdx=0;
 					  if (!onGrid(nx, ny, nw, loc, support)) break;
 					  //runTimeG6_p += timer_p.real();
 					  convOrigin=cfShape/2;
-					  cout << "CF indices: " << cfFreqNdx << " " << wndx << endl;
-					  cout << "# U      V     W" << endl
-					       << vbs.uvw_p(0,irow) << " " << vbs.uvw_p(1,irow) << " " << vbs.uvw_p(2,irow) << " " 
-					       << convOrigin << " " << support << " " << sampling
-					       << endl;
-					  cout << "# Support " << endl << support << " " << uvwScale_p << " " << freq[ichan] << " " << visVecElement << endl;
-					  cout << "#Vis " << endl
-					       << *(imgWts_ptr+ichan+irow*nDataChan) << " "
-					       << Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)) << " "
-					       << phasor << " "
-					       << *(imgWts_ptr+ichan+irow*nDataChan)*
-					    Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol))*
-					    phasor
-					       << endl;
-					  //Bool psfOnly=((dopsf==true) && (accumCFs==false));
+					  // cout << "CF indices: " << cfFreqNdx << " " << wndx << endl;
+					  // cout << "# U      V     W" << endl
+					  //      << vbs.uvw_p(0,irow) << " " << vbs.uvw_p(1,irow) << " " << vbs.uvw_p(2,irow) << " " 
+					  //      << convOrigin << " " << support << " " << sampling
+					  //      << endl;
+					  // cout << "# Support " << endl << support << " " << uvwScale_p << " " << freq[ichan] << " " << visVecElement << endl;
+					  // cout << "#Vis " << endl
+					  //      << *(imgWts_ptr+ichan+irow*nDataChan) << " "
+					  //      << Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)) << " "
+					  //      << phasor << " "
+					  //      << *(imgWts_ptr+ichan+irow*nDataChan)*
+					  //   Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol))*
+					  //   phasor
+					  //      << endl;
+
+					  // //Bool psfOnly=((dopsf==true) && (accumCFs==false));
 					  // if (finitePointingOffsets )
 					  //   cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
 					  // 		     vbSpw, vbFieldID);
 
 					  
 					  cacheAxisIncrements(cfShape, cfInc_p);
-					  {
-					      Complex max=Complex(0.0);
-					      Int *cfInc_p_ptr = cfInc_p.getStorage(Dummy);
-					      Int ttpos[4];
-					      for (int ii=0;ii<cfShape[0]; ii++)
-						for (int jj=0;jj<cfShape[1];jj++)
-						  for (int kk=0;kk<cfShape[2];kk++)
-						    for (int ll=0;ll<cfShape[3];ll++)
-						      {
-							ttpos[0]=ii; ttpos[1]=jj; ttpos[2]=kk; ttpos[3]=ll;
-							Complex wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
-										    ttpos,cfInc_p_ptr);//cfArea;
-							if (abs(max) < abs(wt)) max = wt;
-						      }
-					      cerr << "Max CF = " << max << endl;
-					  }
+					  // {
+					  //     Complex max=Complex(0.0);
+					  //     Int *cfInc_p_ptr = cfInc_p.getStorage(Dummy);
+					  //     Int ttpos[4];
+					  //     for (int ii=0;ii<cfShape[0]; ii++)
+					  // 	for (int jj=0;jj<cfShape[1];jj++)
+					  // 	  for (int kk=0;kk<cfShape[2];kk++)
+					  // 	    for (int ll=0;ll<cfShape[3];ll++)
+					  // 	      {
+					  // 		ttpos[0]=ii; ttpos[1]=jj; ttpos[2]=kk; ttpos[3]=ll;
+					  // 		Complex wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
+					  // 					    ttpos,cfInc_p_ptr);//cfArea;
+					  // 		if (abs(max) < abs(wt)) max = wt;
+					  // 	      }
+					  //     cerr << "Max CF = " << max << endl;
+					  // }
 					  // accumulateOnGrid() is a local C++ method with the inner loops.  The include
 					  // file (FortanizedLoopsToGrid.cc) has the interface code to call the inner 
 					  // loops re-written in FORTRAN (in synthesis/fortran/faccumulateOnGrid.f)
@@ -746,7 +748,7 @@ wndx=cfFreqNdx=0;
 	    } // End chan-loop
 	}
     } // End row-loop
-   cerr << "sumwt: " << dopsf << " " << sumwt << endl;
+   // cerr << "sumwt: " << dopsf << " " << sumwt << endl;
     // exit(0);
    //runTimeG_p = timer_p.real() + runTimeG1_p + runTimeG2_p + runTimeG3_p + runTimeG4_p + runTimeG5_p + runTimeG6_p + runTimeG7_p;
     T *tt=(T *)gridStore;
@@ -938,13 +940,13 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
   
   for(Int idim=0;idim<2;idim++)
     {
-      cerr << idim << " " << scale[idim] << " " << uvw_l(idim) << " " << freq/C::c << " " << offset[idim] << endl;
+      //cerr << idim << " " << scale[idim] << " " << uvw_l(idim) << " " << freq/C::c << " " << offset[idim] << endl;
 
       pos[idim]=scale[idim]*uvw_l(idim)*freq/C::c+(offset[idim]);
       loc[idim]=SynthesisUtils::nint(pos[idim]);
       //	off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]+1);
       off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]);
-      cerr << pos[idim] << " " << loc[idim] << " " << off[idim] << endl;
+      //cerr << pos[idim] << " " << loc[idim] << " " << off[idim] << endl;
     }
   
   if (dphase != 0.0)

@@ -78,7 +78,7 @@ namespace casa{
       String hpgDevice="cuda";
       
       hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
-      log_l << "HPG device " << hpgDevice << LogIO::POST;
+      log_l << "Using HPG device " << hpgDevice << LogIO::POST;
 
       //      log_l << "HPG::initGridder()"  << LogIO::POST;
       log_l << "grid_size: " << grid_size[0] << " " << grid_size[1] << " "  << grid_size[2] << " "  << grid_size[3] << " " << LogIO::POST;
@@ -412,8 +412,10 @@ wndx=cfFreqNdx=0;
       
       casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
 
-      rend=1;
-      startChan=32; endChan=33;
+      // rbeg=19;
+      // rend=20; //For a single-vis test
+      //startChan=32; endChan=33;
+      cerr << chanMap_p << endl;
 
       cerr << "Pointing offsets: " << pointingOffsets << " " << rbeg << " " << rend << " " << startChan << " " << endChan << endl;
 
@@ -428,7 +430,7 @@ wndx=cfFreqNdx=0;
 		    {  
 		      targetIMChan=chanMap_p[ichan];
 
-		      if((targetIMChan>=0) && (targetIMChan<nGridChan)) 
+		      if(((targetIMChan>=0) && (targetIMChan<nGridChan))) 
 			{
 			  //timer_p.mark();
 			  Double dataWVal;
@@ -480,8 +482,8 @@ wndx=cfFreqNdx=0;
 
 					  if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
 					  else      nvalue=Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol));//*phasor);
-					  nvalue = Complex(1.0,0.0);
-					  *(imgWts_ptr + ichan + irow*nDataChan) = 1.0;
+					  // nvalue = Complex(1.0,0.0);
+					  // *(imgWts_ptr + ichan + irow*nDataChan) = 1.0;
 					  
 					  // else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
 					  // 	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
@@ -494,15 +496,15 @@ wndx=cfFreqNdx=0;
 					  double s,c;
 					  SINCOS(dphaseHPG,s,c);
 					  
-					  cout << "# U      V     W" << endl << hpgUVW[0] << " " << hpgUVW[1] << " " << hpgUVW[2] << endl;
-					  cout << "# Support " << endl << support << " " << uvwScale_p << endl;
-					  cout << "# Vis  Wt " << endl
-					       << *(imgWts_ptr+ichan+irow*nDataChan) << " "
-					       << Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)) << " "
-					       << Complex(c,s) << " "
-					       << *(imgWts_ptr+ichan+irow*nDataChan)*nvalue*Complex(c,s)
+					  // cout << "# U      V     W" << endl << hpgUVW[0] << " " << hpgUVW[1] << " " << hpgUVW[2] << endl;
+					  // cout << "# Support " << endl << support << " " << uvwScale_p << endl;
+					  // cout << "# Vis  Wt " << endl
+					  //      << *(imgWts_ptr+ichan+irow*nDataChan) << " "
+					  //      << Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)) << " "
+					  //      << Complex(c,s) << " "
+					  //      << *(imgWts_ptr+ichan+irow*nDataChan)*nvalue*Complex(c,s)
 					    //nvalue * (*(imgWts_ptr + ichan + irow*nDataChan))*(float)dphaseHPG << " " << visVecElement
-					       << endl;
+					       // << endl;
 					  
 					  //					  cerr << visVecElement << " " << nvalue << " " << *(imgWts_ptr+ichan+irow*nDataChan) << " " << vbs.vb_p->uvw()(0,irow) << " " << vbs.vb_p->uvw()(1,irow) << " " << phasor << endl;
 					  //cerr << irow << " " << ichan << " " << ipol << endl;
@@ -553,7 +555,7 @@ wndx=cfFreqNdx=0;
 	for(unsigned i=0;i<vbsList_p.size();i++)
 	  {
 	    nVis=vbsList_p[i].vis.size();
-	    cerr << "NVis: " << i << " " << nVis << endl;
+	    //	    cerr << "NVis: " << i << " " << nVis << endl;
 	    nVisThisCycle+=nVis;
 	    double t0=timer_p.real();
 	    std::unique_ptr<Error>
