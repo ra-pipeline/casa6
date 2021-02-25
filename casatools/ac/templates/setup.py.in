@@ -265,8 +265,7 @@ def os_description( ):
 ### see: https://stackoverflow.com/questions/9139897/how-to-set-default-value-to-all-keys-of-a-dict-object-in-python
 ###
 os_desc = os_description( )
-specified_closure_library_dictionary = { 'el6': ( [ '-L/usr/lib64/atlas' ],
-                                                  [ 'cblas', 'f77blas', 'atlas' ] ) }
+specified_closure_library_dictionary = { }
 closure_library_dictionary = defaultdict(lambda: ([ ], [ ]), specified_closure_library_dictionary)
 closure_ldflags, closure_libraries = closure_library_dictionary[os_desc]
 
