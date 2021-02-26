@@ -52,7 +52,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // visUVW.resize(nVis);
       vis.reserve(nVis); grid_cubes.reserve(nVis), cf_indexes.reserve(nVis);
       weights.reserve(nVis); frequencies.reserve(nVis); hpgPhases.reserve(nVis);
-      visUVW.reserve(nVis);
+      visUVW.reserve(nVis);cf_phase_screens.reserve(nVis);
     }
     std::vector<std::complex<hpg::visibility_fp>> vis;
     std::vector<unsigned> grid_cubes;
@@ -61,6 +61,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<hpg::vis_frequency_fp> frequencies;
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
+    std::vector<hpg::cf_phase_screen_t> cf_phase_screens;
     bool dopsf_p;
     casacore::Int nRow_p, beginRow_p, endRow_p, spwID_p, startChan_p, endChan_p,nDataChan_p, nDataPol_p;
   };
