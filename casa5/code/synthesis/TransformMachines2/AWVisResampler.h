@@ -68,6 +68,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       // setCFMaps(cfmap,conjcfmap);
     }
+    virtual Bool needCFPhaseScreen() {return true;};
 
     virtual void copy(const AWVisResampler& other) 
     {

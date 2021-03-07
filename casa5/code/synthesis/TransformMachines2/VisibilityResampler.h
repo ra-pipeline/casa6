@@ -65,6 +65,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void copy(const VisibilityResamplerBase& other)
     {VisibilityResamplerBase::copy(other);}
 
+    virtual Bool needCFPhaseScreen() {return true;};
     virtual VisibilityResamplerBase* clone() 
     {return new VisibilityResampler(*this);}
 

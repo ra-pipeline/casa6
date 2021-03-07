@@ -528,6 +528,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     paChangeDetector.reset();
     makingPSF = false;
     
+    log_l << "Using " << visResampler_p->name() << " visibility resampler (a.k.a. \"gridder/degridder\")" << LogIO::POST;
+    vb2CFBMap_p->computePhaseScreen_p = visResampler_p->needCFPhaseScreen();
     //cerr << "Current runTime = " << runTime << endl;
   }
   //
@@ -1598,7 +1600,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     init();
     initMaps(vb);
     visResampler_p->setMaps(chanMap, polMap);
-    cerr << expandedSpwFreqSel_p << endl;
+    //cerr << expandedSpwFreqSel_p << endl;
     visResampler_p->setFreqMaps(expandedSpwFreqSel_p,expandedSpwConjFreqSel_p);
     
     // Initialize the maps for polarization and channel. These maps

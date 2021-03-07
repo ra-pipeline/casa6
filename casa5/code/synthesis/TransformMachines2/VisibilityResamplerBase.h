@@ -69,6 +69,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {copy(other);}
 
     virtual String name() {return String("CPUResampler");}
+    virtual Bool needCFPhaseScreen()=0;
     virtual ~VisibilityResamplerBase() {};
 
     VisibilityResamplerBase& operator=(const VisibilityResamplerBase& other);

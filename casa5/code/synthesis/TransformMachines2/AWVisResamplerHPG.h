@@ -43,6 +43,8 @@
 #include <synthesis/TransformMachines2/VBStoreHPG.h>
 //#include <synthesis/TransformMachines2/hpg.hpp>
 #include <hpg.hpp>
+#include <hpg_indexing.hpp>
+#define HPGNPOL 2
 
 namespace casa { //# NAMESPACE CASA - BEGIN
   namespace refim{
@@ -140,9 +142,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public: 
     AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
 			 cf_phase_screens(), hpgPhases(), visUVW(), hpgCFInit(0), nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-			 vbsList_p()
+			 vbsList_p(), hpgVBList_p()
     {
       vbsList_p.resize(maxVBList_p);
+      hpgVBList_p.reserve(maxVBList_p);
       //      cached_PointingOffset_p.resize(2);cached_PointingOffset_p=-1000.0;runTimeG_p=runTimeDG_p=0.0;
     };
 
@@ -154,6 +157,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     };
 
     virtual String name(){return String("HPGResampler");};
+    virtual Bool needCFPhaseScreen() {return false;};
     virtual VisibilityResamplerBase* clone()
     {
       return new AWVisResamplerHPG(*this);
@@ -249,8 +253,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       log_l << "...done finalizing gridding" << LogIO::POST;
     }
 
-    void loadVB(const VisBuffer2* vb2, const unsigned& nVis);
-    void loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
+    hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
     //
     //------------------------------------------------------------------------------
     //
@@ -265,11 +268,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,  
 			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
 			  casacore::Bool /*useConjFreqCF*/);
-    void fillHPGData(const Complex& visValue, const Float& imWeights,
-		     const Double& freq, const Double& dphase,
-		     const std::array<hpg::vis_uvw_fp, 3>& uvw,
-		     const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
-		     const uInt nDataPol, const hpg::vis_cf_index_t index);
 
     MyCFArray cfArray;
 
@@ -277,13 +275,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<unsigned> grid_cubes, cf_cubes;
     std::vector<hpg::vis_weight_fp> weights;
     std::vector<hpg::vis_frequency_fp> frequencies;
-    std::vector<hpg::cf_phase_screen_t> cf_phase_screens;
+    std::vector<hpg::cf_phase_gradient_t> cf_phase_screens;
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
     uInt hpgCFInit, nVBS_p, maxVBList_p;
     Int cachedVBSpw_p;
     Vector<casa::refim::VBStoreHPG> vbsList_p;
-    
+    std::vector < std::vector<hpg::VisData<HPGNPOL> > > hpgVBList_p;
   };
   }; //# NAMESPACE CASA - END
 };

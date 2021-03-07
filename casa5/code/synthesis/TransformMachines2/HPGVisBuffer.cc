@@ -1,0 +1,297 @@
+#include <msvis/MSVis/VisBuffer2.h>
+#include <synthesis/TransformMachines2/VBStore.h>
+#include <synthesis/TransformMachines2/CFDefs.h>
+
+#include <hpg.hpp>
+using namespace hpg;
+//
+// -------------------------------------------------------------------------------
+//
+template <unsigned N>
+std::vector<hpg::VisData<N>>
+create_blank_vis_data_vector(const unsigned /*nPol*/, const unsigned nChan, const unsigned nRow)
+{
+  assert(nPol == N);
+  std::vector<VisData<N> > hpgVisBuffer;
+  hpgVisBuffer.reserve(nRow*nChan);
+  return hpgVisBuffer;
+}
+//
+// -------------------------------------------------------------------------------
+//
+template <unsigned N>
+std::vector<hpg::VisData<N>>
+makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
+		 const casa::refim::VBStore& casaVBS,
+		 const unsigned nGridPol, const unsigned nGridChan,
+		 const unsigned nVisPol,
+		 unsigned startRow,  unsigned endRow,
+		 const unsigned startChan, const unsigned endChan,
+		 const casacore::Vector<casacore::Int>& chanMap,
+		 const casacore::Vector<casacore::Int>& polMap,
+		 const casa::PolMapType& muellerNdx,
+		 const casa::PolMapType& muellerVals, 
+		 const casacore::Vector<double>& dphase,
+		 const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
+		 const hpg::CFSimpleIndexer& cfsi
+		 )
+{
+  unsigned nVisChan=endChan - startChan + 1;
+  unsigned nVisRow=endRow - startRow + 1;
+  unsigned targetIMChan, targetIMPol;
+  const casa::VisBuffer2& casaVB = *(casaVBS.vb_p);
+  IPosition dataShape = casaVB.visCube().shape();
+  unsigned nDataChan=dataShape(1);
+  unsigned nDataPol=dataShape(0);
+  std::vector<hpg::VisData<N>> hpgVB=create_blank_vis_data_vector<N>(nVisPol,nVisChan,nVisRow);
+  std::array<std::complex<hpg::visibility_fp>, N> vis;
+  std::array<hpg::vis_weight_fp, N> wt;
+  
+  std::array<hpg::vis_uvw_fp, 3> hpgUVW;
+  hpg::vis_frequency_fp          frequency;
+  hpg::vis_phase_fp              dphaseHPG;
+  unsigned                       grid_cube=0; // For now, grid on the same plane.
+  hpg::cf_phase_gradient_t       cf_phase_gradient;
+  // SB: hpg::vis_cf_index_t vis_cf_index = {0,cfFreqNdx}; // For fndx A-only
+  std::array<unsigned, 2>        cf_index;
+
+  assert(muellerVals.nelements() == N);
+
+  casa::PolMapType visElements=muellerVals;
+  for(unsigned i=0;i<visElements.nelements();i++)
+    for(unsigned j=0;j<visElements[i].nelements();j++)
+      visElements[i][j] = ((3-visElements[i][j])*5)%N;
+
+  unsigned cfWNdx=0, cfFreqNdx=0;
+
+  // TEMP. DELETE THIS
+  // startRow=9;
+  // endRow=10;
+
+  for(unsigned irow=startRow; irow< endRow; irow++)
+    {   
+      //if(!casaVB.flagRow()(irow))
+      if(!casaVBS.rowFlag_p(irow))
+	{   
+	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
+	    {
+	      //	      if (casaVB.imagingWeight()(irow,ichan)!=0.0)
+	      if (casaVBS.imagingWeight_p(ichan,irow)!=0.0) 
+		{  
+		  targetIMChan=chanMap[ichan];
+		  
+		  if(((targetIMChan>=0) && (targetIMChan<nGridChan))) 
+		    {
+ 
+ unsigned mRow=0;
+		      for(unsigned ipol=0; ipol< nDataPol; ipol++) 
+			{ 
+			  //			  if(!(casaVB.flagCube())(ipol,ichan,irow))
+			    {  
+			      targetIMPol=polMap(ipol);
+			      
+			      int muellerElement=(3-ipol)*5; // Pick just the diagonal elements of the Mueller matrix
+			      
+			      if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+				{
+				  // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
+				  // visVecElements is gridded using the convFuncV and added to the target grid.
+				  //cerr << "conjMNdx: " << ipol << " " << conjMRow << " " << (muellerElement%nDataPol) << endl << endl;
+				  for (uInt mc=0; mc<visElements[mRow].nelements(); mc++) 
+				    {
+				      int visVecElement=visElements[mRow][mc];
+				      
+				      //if (!casaVB.flagCube()(ipol, ichan, irow))
+				      if (!casaVBS.flagCube_p(ipol,ichan,irow))
+					{
+					  vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
+					  //vis[visVecElement] = casaVB.visCube()(ipol, ichan, irow);
+					  wt[visVecElement]=casaVBS.imagingWeight_p(ichan,irow);
+					  //sumwt(targetIMPol,targetIMChan) += wt[visVecElement];
+					}
+				      else
+					{
+					  vis[visVecElement] = 0.0;
+					  wt[visVecElement]  = 0.0;
+					}
+				      
+				      // // The following block is for debugging
+				      // {
+				      //   // This is to check just the CF values on the grid
+				      // 	vis[visVecElement] = Complex(1.0,0.0);
+				      // 	wt[visVecElement]  = 1.0;
+
+				      // // The following code is for
+				      // // printing various values
+				      // // passed to HPG required for
+				      // // gridding.
+				      // frequency=casaVB.getFrequencies(irow)(ichan);
+				      // Double phase=-2.0*C::pi*dphase[irow]*frequency/C::c;
+				      // Double sp,cp;
+				      // SINCOS(phase,sp,cp);
+				      // Complex phasor = Complex(cp,sp);
+				      
+				      // cerr << "visVecElement: " << ipol << " " << irow << " " << ichan << " " << mRow << " " << visVecElement << " "
+				      // 	   << vis[visVecElement] << " " << wt[visVecElement] << " "
+				      // 	   << casaVBS.uvw_p(0,irow) << " "
+				      // 	   << casaVBS.uvw_p(1,irow) << " " << casaVBS.uvw_p(2,irow) << " "
+				      // 	   << phasor 
+				      // 	   << endl;
+				      // }
+				    }
+				  mRow++;
+				  sumwt(targetIMPol,targetIMChan) += casaVB.imagingWeight()(ichan, irow);//*abs(norm);
+				}
+			    }
+			} // End poln-loop
+
+		      hpgUVW={casaVBS.uvw_p(0,irow),
+			      casaVBS.uvw_p(1,irow),
+			      casaVBS.uvw_p(2,irow)};
+		      frequency=casaVB.getFrequencies(irow)(ichan);
+		      dphaseHPG=-2.0*C::pi*dphase[irow]*frequency/C::c;
+		      grid_cube=0; // For now, grid on the same plane.
+		      cf_phase_gradient={(hpg::cf_phase_gradient_fp)pointingOffsets[0][0],
+					 (hpg::cf_phase_gradient_fp)pointingOffsets[0][1]};
+				      
+		      // SB: hpg::vis_cf_index_t vis_cf_index = {0,cfFreqNdx}; // For fndx A-only
+
+		      //cerr << "HPGVisBuffer.cc:112: cf_index not correct yet!" << endl;
+		      //		      cf_index = {(unsigned)mNdx[ipol][mCols],(unsigned)cfFreqNdx}; // MP
+
+		      unsigned dummyPolNdx=0;
+		      hpg::CFCellIndex cfCellNdx(0,0, cfWNdx, cfFreqNdx, dummyPolNdx);
+		      std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
+		      cf_index = {tt[1],tt[2]};
+
+		      //cerr << "cf_index" << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
+		      hpgVB.push_back(
+				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index,cf_phase_gradient)
+				      );
+		    }
+		}
+	    } // End chan-loop
+	}
+    } // End row-loop
+
+  return hpgVB;
+}
+//
+// -------------------------------------------------------------------------------
+//
+template <unsigned N>
+unsigned long nVis(const std::vector<hpg::VisData<N>>& hpgVB)
+{
+  unsigned long nd=0;
+  for(unsigned i=0;i<hpgVB.size();i++)
+    {
+      nd += hpgVB[i].m_visibilities.size()*N;
+    }
+  return nd;
+}
+//
+// -------------------------------------------------------------------------------
+//
+
+// MP: here's the good stuff
+template <unsigned N>
+std::vector<hpg::VisData<N> >
+create_vis_data_vector(const casa::VisBuffer2& casaVB,
+		       const double& dphase,
+		       const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
+		       const std::array<unsigned, 2>& vis_cf_index)
+{
+  unsigned nRow,nPol,nChan;
+  IPosition dataShape = casaVB.visCube().shape();
+  nRow=dataShape(0);
+  nChan=dataShape(1);
+  nPol=dataShape(2);
+  if (nPol != N) abort();
+  
+  std::vector<VisData<N> > result;
+  result.reserve(nRow*nChan);
+  // Bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);
+  // Bool * __restrict__ rowFlag_ptr = vbs.rowFlag_p.getStorage(Dummy);;
+  // Float * __restrict__ imgWts_ptr = vbs.imagingWeight_p.getStorage(Dummy);
+  // Complex * __restrict__ visCube_ptr = vbs.visCube_p.getStorage(Dummy);
+  
+  for (unsigned r=0;r<nRow;r++)
+    {
+      if (!(casaVB.flagRow())(r))
+	{
+	  for (unsigned ch=0;ch<nChan;ch++)
+	    {
+	      // cerr << "casaVB.flag.shape: " << casaVB.flag().shape() << endl;
+	      // if (!(casaVB.flag())(r,ch))
+	      {
+		std::array<std::complex<hpg::visibility_fp>, N> vis;
+		std::array<hpg::vis_weight_fp, N> wt;
+		//cerr << "casaVB.flag.shape: " << casaVB.flagCube().shape() << endl;
+		for (unsigned p=0; p<N;p++)
+		  {
+		    if (!(casaVB.flagCube())(p,ch,r))
+		      {
+			vis[p]=casaVB.visCube()(p,ch,r);
+			wt[p]=casaVB.imagingWeight()(r,ch);
+		      }
+		    else
+		      {
+			vis[p]=0.0;
+			wt[p]=0.0;
+		      }
+		  }
+		
+		hpg::vis_frequency_fp    frequency=casaVB.getFrequencies(r)(ch);
+		hpg::vis_phase_fp        phase=dphase;
+		hpg::vis_uvw_t           uvw = {(hpg::vis_uvw_fp)casaVB.uvw()(0,r),
+						(hpg::vis_uvw_fp)casaVB.uvw()(1,r),
+						(hpg::vis_uvw_fp)casaVB.uvw()(2,r)};
+		unsigned                 grid_cube=0; // For now, grid on the same plane.
+		std::array<unsigned, 2>  cf_index=vis_cf_index;
+		hpg::cf_phase_gradient_t cf_phase_gradient={(hpg::cf_phase_gradient_fp)pointingOffsets[0][0],
+							    (hpg::cf_phase_gradient_fp)pointingOffsets[0][1]};
+		
+		result.push_back(
+				 hpg::VisData<N>(vis,wt,frequency,phase,uvw,grid_cube,cf_index,cf_phase_gradient)
+				 );
+	      }
+	    }
+	}
+    }
+  return result;
+}
+
+hpg::VisDataVector HPGVisBuffer(casa::VisBuffer2& casaVB,
+				const double& dphase,
+				const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
+				const std::array<unsigned, 2>& vis_cf_index)
+{
+  // MP: the following switch statement may be all that you need in
+  // this function, depending on what you're intending for it to
+  // do. It works in combination with the template function
+  // create_vis_data_vector<N>() above
+  
+  unsigned dataNPol = casaVB.visCube().shape()[2];
+  switch (dataNPol)
+    {
+    case 1:
+      // MP: since the HPGVisBuffer function has no template
+      // parameter, you must use the hpg::VisDataVector wrapper type
+      // around the values returned from
+      // create_vis_data_vector(). If you don't want that, you
+      // could call the create_vis_data_vector() function directly.
+      return hpg::VisDataVector(create_vis_data_vector<1>(casaVB,dphase, pointingOffsets,vis_cf_index));
+      break;
+    case 2:
+      return hpg::VisDataVector(create_vis_data_vector<2>(casaVB,dphase, pointingOffsets,vis_cf_index));
+      break;
+    case 3:
+      return hpg::VisDataVector(create_vis_data_vector<3>(casaVB,dphase, pointingOffsets,vis_cf_index));
+      break;
+    case 4:
+      return hpg::VisDataVector(create_vis_data_vector<4>(casaVB,dphase, pointingOffsets,vis_cf_index));
+      break;
+    default:
+      throw(AipsError("HPGVisBuffer.cc: Incorrect value of dataNPol in HOGVisBuffer()"));
+    }
+}

@@ -545,10 +545,11 @@ namespace casa{
    Double vbPA = vbs.paQuant_p.getValue("rad");
    //Int vbFieldID = -1;//((const Int)((vbs.vb_p)->fieldId()(0)));
    
-   // rbeg=19;
-   // rend=20; // For a single-vis test
+   // TEMP. DELETE THIS
+   // rbeg=9;
+   // rend=10; // For a single-vis test
    //startChan=32; endChan=33;
-   cerr << "SPW, ChanMap: " << vbSpw << " " << chanMap_p << endl;
+   cerr << "SPW, ChanMap: " << vbSpw << " " << chanMap_p << " " << rbeg << " " << rend << " " << startChan << " " << endChan << endl;
 
    for(Int irow=rbeg; irow< rend; irow++){   
       //      if ((vbs.uvw_p.nelements() == 0)) 
@@ -676,12 +677,19 @@ wndx=cfFreqNdx=0;
 					  if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
 					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
 					   	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
+
+					  // // TEMP. DELETE THIS
 					  // nvalue = Complex(1.0,0.0)*phasor;
 					  // *(imgWts_ptr + ichan + irow*nDataChan) = 1.0;
 
 			
 
-					  //					  cerr << visVecElement << " " << nvalue/(*(imgWts_ptr+ichan+irow*nDataChan))  << " " << *(imgWts_ptr+ichan+irow*nDataChan) << " " << vbs.vb_p->uvw()(0,irow) << " " << vbs.vb_p->uvw()(1,irow) << " " << phasor << endl;
+					  // cerr << ipol << " " << visVecElement << " " << irow << " " << ichan << " " 
+					  //      << *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
+					  //      << *(imgWts_ptr+ichan+irow*nDataChan) << " "
+					  //      << vbs.uvw_p(0,irow) << " " << vbs.uvw_p(1,irow) << " "
+					  //      << phasor << endl;
+
 					  if (!onGrid(nx, ny, nw, loc, support)) break;
 					  //runTimeG6_p += timer_p.real();
 					  convOrigin=cfShape/2;
@@ -959,7 +967,7 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
     }
   else
     phasor=Complex(1.0);
-  // cerr << "### " << pos[0] << " " << offset[0] << " " << loc[0] << " " << off[0] << " " << uvw_l(0) << endl;
+  //  cerr << "AWP coord: " << irow << " " << loc << " " << offset << " " << off[0] << " " << uvw_l << freq/C::c << endl;
   // exit(0);
 }
 //
