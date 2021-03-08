@@ -57,6 +57,8 @@
 #include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
 #include <synthesis/TransformMachines2/VBStore.h>
+#include <images/Images/ImageSummary.h>
+#include <casa/System/ProgressMeter.h>
 #include <casa/OS/Timer.h>
 #include <cl.h> // C++ized version
 #include <clinteract.h>
@@ -173,7 +175,7 @@ void createAWPFTMachine(const String ftmName,
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
 void UI(Bool restart, int argc, char **argv, string& MSNBuf, string& imageName, string& cmplxGridName, int& ImSize, int& nW,
-	float& cellSize, string& stokes, string& refFreqStr, string& phaseCenter,
+	float& cellSize, string& stokes, string& refFreqStr, string& phaseCenter, string& weighting,
 	int& CFBuf,int& CFOverSampling, int& MSNChan, int& MSNInt, string& FTMName, string& CFCache, Bool& WBAwp,
 	string& fieldStr, string& spwStr, string& uvDistStr,
 	float& refFreq, float& freqBW, Bool& doPointing)
@@ -195,9 +197,10 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf, string& imageName, 
 
       i=1;clgetIValp("imsize", ImSize,i);  
       i=1;clgetFValp("cellsize", cellSize,i);  
-      i=1;clgetSValp("stokes", stokes,i);  
+      i=1;clgetSValp("stokes", stokes,i);  clSetOptions("stokes",{"I","IV"});
       i=1;clgetSValp("reffreq", refFreqStr,i);  
       i=1;clgetSValp("phasecenter", phaseCenter,i);  
+      i=1;clgetSValp("weighting", weighting,i);  clSetOptions("weighting",{"natural","uniform"});
 
       i=1;clgetIValp("cfbuf", CFBuf,i);  
       i=1;clgetIValp("oversampling", CFOverSampling,i);  
@@ -324,7 +327,6 @@ PagedImage<Complex> makeEmptySkyImage(VisibilityIterator2& vi2,
   //  casa::vi::VisibilityIterator2 vi2(selectedMS,casa::vi::SortColumns(),true,0,10.0);
   casacore::Block<const casacore::MeasurementSet *> msList(1); msList[0]=&selectedMS;
   CoordinateSystem csys = imageParams.buildCoordinateSystem(vi2,makeTheChanSelMap(msSelection),msList);
-  cerr << "Made csys" << endl;
   IPosition imshape(4,imSize(0),imSize(1),imStokes,imNChan);
   return PagedImage<Complex>(imshape, csys, imageParams.imageName);
 }
@@ -383,7 +385,7 @@ Int main(int argc, char **argv)
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
   string MSNBuf,ftmName="awphpg",cfCache="testCF.cf", fieldStr="", spwStr="*", uvDistStr="",
-    imageName, cmplxGridName="",phaseCenter, stokes="I",refFreqStr="3.0e9";
+    imageName, cmplxGridName="",phaseCenter, stokes="I",refFreqStr="3.0e9", weighting="natural";
 
   float refFreq=3e09, freqBW=3e9, cellSize;
   int NX=256, NY=256, cfBufferSize=512, cfOversampling=20, nW=1;
@@ -393,8 +395,9 @@ Int main(int argc, char **argv)
   Bool restartUI=false;
   Bool doPointing=false;
   // RENTER:
-  UI(restartUI, argc, argv, MSNBuf,imageName, cmplxGridName, NX, nW, cellSize, stokes, refFreqStr, phaseCenter, cfBufferSize, cfOversampling, nchan, nInt, ftmName,cfCache,
-     WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing);
+  UI(restartUI, argc, argv, MSNBuf,imageName, cmplxGridName, NX, nW, cellSize,
+     stokes, refFreqStr, phaseCenter, weighting, cfBufferSize, cfOversampling,
+     nchan, nInt, ftmName,cfCache, WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing);
   set_terminate(NULL);
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
@@ -442,7 +445,7 @@ Int main(int argc, char **argv)
       vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(),true,0,10.0);
       //      vi2.setInterval(50.0);
       vi::VisBuffer2 *vb=vi2.getVisBuffer();
-      VisImagingWeight viw("natural");
+      VisImagingWeight viw(weighting);
       vi2.useImagingWeight(viw);
 
       Vector<Int> imSize(2,NX);
@@ -456,6 +459,25 @@ Int main(int argc, char **argv)
 					       imSize, cellSize, phaseCenter,
 					       stokes, refFreqStr, mode);
       PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
+
+      StokesImageUtil::From(cgrid, skyImage);
+      if(vb->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
+      else StokesImageUtil::changeCStokesRep(cgrid, StokesImageUtil::CIRCULAR);
+
+    {
+      LogIO log_l(LogOrigin("tAWPHPG", "main"));
+
+      log_l << "Image data type  : Complex" << LogIO::NORMAL;
+      ImageSummary<Complex> ims(cgrid);
+      Vector<String> list = ims.list(log_l);
+    }
+    {
+      LogIO log_l(LogOrigin("tAWPHPG", "main"));
+
+      log_l << "Image data type  : Float" << LogIO::NORMAL;
+      ImageSummary<Float> ims(skyImage);
+      Vector<String> list = ims.list(log_l);
+    }
       if (cmplxGridName=="")
 	cgrid.table().markForDelete();
 
@@ -509,15 +531,17 @@ Int main(int argc, char **argv)
 	
 	timer.mark();
 	int n=0;
-	Timer tvi;
-	Vector<refim::VBStore> vbsList;
-	vbsList.resize(10);
+	//Timer tvi;
+	// Vector<refim::VBStore> vbsList;
+	// vbsList.resize(10);
 	unsigned long vol=0;
+	ProgressMeter pm(1.0, selectedMS.nrow(),
+			 "Gridding", "","","",true);
 	for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
 	  {
 	    for (vi2.origin(); vi2.more(); vi2.next())
 	      {
-		tvi.mark();
+		//tvi.mark();
 
 		// casacore::Cube<casacore::Complex> data(vb->visCube());
 		// vol+=data.shape().product()*sizeof(casacore::Complex);
@@ -528,14 +552,16 @@ Int main(int argc, char **argv)
 
 		ftm->put(*vb);	
 
+		vol+=vb->nRows();
+		pm.update(Double(vol));
 		n++;
 		// cerr << "Iter " << n << " " << tvi.real() << endl;
-		if (n > 0) break;
+		//		if (n > 0) break;
 	      }
-	    if (n > 0) break;
+	    //	    if (n > 0) break;
 	  }
 	griddingTime += timer.real();
-	cerr << "Gridding time: " << griddingTime << ". Data volume: " << vol << ".  Data rate: " << vol/griddingTime << "bytes/s" << endl;
+	cerr << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << endl;
 	ftm->finalizeToSky();
 	
 	ftm->getImage(weight, true);
