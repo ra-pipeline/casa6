@@ -1199,7 +1199,13 @@ Int  ixsub, iysub, icounter;
   const Int *convchanmapstor=convChanMap_p.getStorage(del);
   const Int *convpolmapstor=convPolMap_p.getStorage(del);
   ////////***************************
-  cout << " MosaicFT::put  support " << csupp << ",*, size " << csize << ",*, sampling " << csamp << endl;
+    
+    std::string env_name("print_gcf_parms");
+     if(std::getenv(env_name.c_str()) != NULL)
+     {
+             cout << " MosaicFT::put  support " << csupp << ",*, size " << csize << ",*, sampling " << csamp << endl;
+     }
+    
     
   tim.mark(); 
 

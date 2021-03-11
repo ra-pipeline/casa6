@@ -966,7 +966,7 @@ bool SynthesisImager::unlockImages()
   {
     LogIO os( LogOrigin("SynthesisImager","executeMajorCycle",WHERE) );
       
-    cout << "Start SynthesisImager::executeMajorCycle" << endl;
+//cout << "Start SynthesisImager::executeMajorCycle" << endl;
     Timer timer;
     timer.mark();
 
@@ -1018,7 +1018,7 @@ bool SynthesisImager::unlockImages()
       }
     
     os << "@@@@ SynthesisImager::executeMajorCycle Time" << timer.real() << endl;
-    cout << "End SynthesisImager::executeMajorCycle" << timer.real() << endl;
+    //cout << "End SynthesisImager::executeMajorCycle" << timer.real() << endl;
       
     timer.mark();
       
