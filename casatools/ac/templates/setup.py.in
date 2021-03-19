@@ -179,7 +179,11 @@ def compute_version( ):
         # casatools-build-root
         #   |_ casatools-src -> /path/to/casatools
         #   |_ scripts -> casatools-src/scripts
-        # ... and so on for anything directly under casatools
+        # ... and so on for anything directly under a pristine casatools directory
+        # - i.e. excluding any untracked or in-source-tree-build-generated resource -
+        # strictly required by the build system.
+        # As of 2021/03/19 this means:
+        # ac, casacore, casa-source, cerberus, configure.ac, fortran-source, grpc-source, include, scripts, src, tests
         version_script_path = os.path.join(os.getcwd(),"scripts/version")
         version_script_dir = os.path.dirname(version_script_path)
         proc = Popen( [ version_script_path ], cwd=version_script_dir, stdout=PIPE, stderr=PIPE )
