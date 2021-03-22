@@ -211,6 +211,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
   
 		Int nchan=newTemplate.shape()(3);
 		//cerr << "rmode " << rmode_p << endl;
+        cout << " BriggsCubeWeightor::initImgWeightCol rmode_p" << rmode_p << endl;
     
 		for (uInt chan=0; chan < uInt(nchan); ++ chan){
 			IPosition start(4,0,0,0,chan);
@@ -415,6 +416,8 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
   vi.originChunks();
   vi.origin();
   
+     
+  cout << " BriggsCubeWeightor::init rmode_p" << rmode_p << endl;
   
   Int nchan=newTemplate.shape()(3);
   for (uInt index=0; index< f2_p.nelements();++index){
@@ -505,6 +508,8 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float>& imweight, const vi::VisBuf
         //cout << "BriggsCubeWeightor::weightUniform fracBW " << fracBW << endl;
     }
     
+    cout << " 1. BriggsCubeWeightor::weightUniform rmode_p fracBW " << rmode_p << ",*," << fracBW << ",*," << uscale_p << ",*," << vscale_p << endl;
+    cout << " 2. BriggsCubeWeightor::weightUniform f2_p, d2_p" << f2_p[0] << ",*," << d2_p[0] << endl;
         
     for (rownr_t row=0; row<nRow; row++) {
     for (Int chn=0; chn<nvischan; chn++) {
@@ -610,6 +615,8 @@ void BriggsCubeWeightor::getWeightUniform(const Array<Float>& wgtDensity, Matrix
         //cout << "BriggsCubeWeightor::weightUniform fracBW " << fracBW << endl;
     }
     
+    cout << " 3. BriggsCubeWeightor::getWeightUniform rmode_p fracBW " << rmode_p << ",*," << fracBW << endl;
+    cout << " 4. BriggsCubeWeightor::getWeightUniform f2_p, d2_p" << f2_p[0] << ",*," << d2_p[0] << endl;
     
     for (rownr_t row=0; row<nRow; row++) {
 	for (Int chn=0; chn<nvischan; chn++) {

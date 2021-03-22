@@ -973,6 +973,7 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
 		  //timer.mark();
 		  //Construct imwgt_p with old vi for now if old vi is in use as constructing with vi2 is slower
 		  //Determine if any image is cube
+          cout << "1. SynthesisImagerVi2::weight isSpectralCube() && useCubeBriggs fracBW " << fracBW << ",*," << isSpectralCube() << ",*," << useCubeBriggs << endl;
 		  if(isSpectralCube() && useCubeBriggs){
 		    String outstr=String("Doing spectral cube Briggs weighting formula --  " + rmode + (rmode=="abs" ? " with estimated noise "+ String::toString(noise.getValue())+noise.getUnit()  : "")); 
 		    os << outstr << LogIO::POST;
@@ -981,6 +982,7 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
 		    if(rmode=="abs" && robust==0.0 && noise.getValue()==0.0)
 		      throw(AipsError("Absolute Briggs formula does not allow for robust 0 and estimated noise per visibility 0"));
                 
+            cout << "2. SynthesisImagerVi2::weight isSpectralCube() && useCubeBriggs fracBW " << fracBW << ",*," << isSpectralCube() << ",*," << useCubeBriggs << endl;
             CountedPtr<refim::BriggsCubeWeightor> bwgt=new refim::BriggsCubeWeightor(wtype=="Uniform" ? "none" : rmode, noise, robust,fracBW, npixels, multiField);
             for (Int k=0; k < itsMappers.nMappers(); ++k){
                       itsMappers.getFTM2(k)->setBriggsCubeWeight(bwgt);
