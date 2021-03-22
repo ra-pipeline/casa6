@@ -1599,6 +1599,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     init();
     initMaps(vb);
+    log_l << "Computed maps using FTMachine::initMaps. " << "polMap = " << polMap << LogIO::POST;
     visResampler_p->setMaps(chanMap, polMap);
     //cerr << expandedSpwFreqSel_p << endl;
     visResampler_p->setFreqMaps(expandedSpwFreqSel_p,expandedSpwConjFreqSel_p);
@@ -1606,7 +1607,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Initialize the maps for polarization and channel. These maps
     // translate visibility indices into image indices
     
-    cerr << "initializeToSky: image shape: " << image->shape() << endl;
+    //    cerr << "initializeToSky: image shape: " << image->shape() << endl;
 
     nx    = image->shape()(0);
     ny    = image->shape()(1);

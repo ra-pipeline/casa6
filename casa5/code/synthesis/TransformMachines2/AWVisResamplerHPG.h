@@ -142,7 +142,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public: 
     AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
 			 cf_phase_screens(), hpgPhases(), visUVW(), hpgCFInit(0), nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-			 vbsList_p(), hpgVBList_p()
+			 vbsList_p(), hpgVBList_p(), HPGModelImageName_p()
     {
       vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
@@ -158,10 +158,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     virtual String name(){return String("HPGResampler");};
     virtual Bool needCFPhaseScreen() {return false;};
-    virtual VisibilityResamplerBase* clone()
-    {
-      return new AWVisResamplerHPG(*this);
-    }
+    // virtual VisibilityResamplerBase* clone()
+    // {
+    //   return new AWVisResamplerHPG(*this);
+    // }
     
     virtual void copyMaps(const AWVisResamplerHPG& other)
     {
@@ -201,6 +201,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			    const casacore::Bool& dopsf,casacore::Bool useConjFreqCF=false)
     {DataToGridImpl_p(griddedData, vbs, sumwt,dopsf,useConjFreqCF);}
 
+    //    virtual void setModelImage(const std::unique_ptr<hpg::GridValueArray> HPGModelImage) {HPGModelImage_p = HPGModelImage;}
+    virtual void setModelImage(const std::string& HPGModelImageName) {HPGModelImageName_p = HPGModelImageName;}
+
+    //    virtual void sendModelImage(const std::unique_ptr<hpg::GridValueArray>& HPGModelImage)
+    virtual void sendModelImage(const std::string& HPGModelImageName);
+
     virtual void initGridder(const uInt& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
@@ -218,8 +224,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       	auto gg=hpgGridder_p->grid_values();
 	log_l << "Got the grid from the device " << griddedData2.shape() << LogIO::POST;
 
-      	for (size_t i = 0; i < 4; ++i)
-      	  cerr << gg->extent(i) << " ";
+      	// for (size_t i = 0; i < 4; ++i)
+      	//   cerr << gg->extent(i) << " ";
       	IPosition shp = griddedData2.shape(),ndx(4);
 	Bool dummy;
 	casacore::DComplex *stor = griddedData2.getStorage(dummy);
@@ -282,6 +288,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Int cachedVBSpw_p;
     Vector<casa::refim::VBStoreHPG> vbsList_p;
     std::vector < std::vector<hpg::VisData<HPGNPOL> > > hpgVBList_p;
+    //std::unique_ptr<hpg::GridValueArray> HPGModelImage_p;
+    std::string HPGModelImageName_p;
   };
   }; //# NAMESPACE CASA - END
 };

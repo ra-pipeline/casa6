@@ -550,8 +550,9 @@ using namespace casa::vi;
     	}
     	  };
       }
-      //logIO() << LogIO::DEBUGGING << "Polarization map = "<< polMap
-      //	    << LogIO::POST;
+      logIO() //<< LogIO::DEBUGGING
+	      << "Polarization map = "<< polMap
+	      << LogIO::POST;
 
       initPolInfo(vb);
       Vector<Int> intpolmap(visPolMap.nelements());
@@ -746,12 +747,12 @@ using namespace casa::vi;
         // e.g.
         
         
-        flags.resize(modflagCube.shape());
-        flags=0;
-        //flags(vb.flagCube())=true;
+	flags.resize(modflagCube.shape());
+	flags=0;
+	flags(vb.flagCube())=true;
 	
 	flags(modflagCube)=true;
-	
+
         weight.reference(wt);
         interpVisFreq_p.resize();
         interpVisFreq_p=lsrFreq_p;

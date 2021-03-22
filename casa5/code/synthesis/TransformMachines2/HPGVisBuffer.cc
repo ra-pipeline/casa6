@@ -29,7 +29,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		 const unsigned startChan, const unsigned endChan,
 		 const casacore::Vector<casacore::Int>& chanMap,
 		 const casacore::Vector<casacore::Int>& polMap,
-		 const casa::PolMapType& muellerNdx,
+		 const casa::PolMapType& /*muellerNdx*/,
 		 const casa::PolMapType& muellerVals, 
 		 const casacore::Vector<double>& dphase,
 		 const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
@@ -41,7 +41,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   unsigned targetIMChan, targetIMPol;
   const casa::VisBuffer2& casaVB = *(casaVBS.vb_p);
   IPosition dataShape = casaVB.visCube().shape();
-  unsigned nDataChan=dataShape(1);
+  //unsigned nDataChan=dataShape(1);
   unsigned nDataPol=dataShape(0);
   std::vector<hpg::VisData<N>> hpgVB=create_blank_vis_data_vector<N>(nVisPol,nVisChan,nVisRow);
   std::array<std::complex<hpg::visibility_fp>, N> vis;
@@ -166,7 +166,9 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 
 		      //cerr << "cf_index" << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
 		      hpgVB.push_back(
-				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index,cf_phase_gradient)
+				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
+						      ,cf_phase_gradient
+						      )
 				      );
 		    }
 		}
