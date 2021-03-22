@@ -974,7 +974,7 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
 		  //Construct imwgt_p with old vi for now if old vi is in use as constructing with vi2 is slower
 		  //Determine if any image is cube
           cout << "1. SynthesisImagerVi2::weight isSpectralCube() && useCubeBriggs fracBW " << fracBW << ",*," << isSpectralCube() << ",*," << useCubeBriggs << endl;
-		  if(isSpectralCube() && useCubeBriggs){
+		  if(useCubeBriggs){
 		    String outstr=String("Doing spectral cube Briggs weighting formula --  " + rmode + (rmode=="abs" ? " with estimated noise "+ String::toString(noise.getValue())+noise.getUnit()  : "")); 
 		    os << outstr << LogIO::POST;
 		    //VisImagingWeight nat("natural");
