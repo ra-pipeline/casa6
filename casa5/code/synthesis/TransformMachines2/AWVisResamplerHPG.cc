@@ -84,7 +84,8 @@ namespace casa{
 				      const std::array<float, 2>& grid_scale)
   {}
 
-  void AWVisResamplerHPG::sendModelImage(const std::string& HPGModelImageName)
+  void AWVisResamplerHPG::sendModelImage(const std::string& HPGModelImageName,
+					 const std::array<unsigned, 4>& gridSize)
   {
     LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","sendModelImage"));
 
@@ -103,6 +104,17 @@ namespace casa{
       casacore::TempImage<casacore::DComplex> modelImageGrid; // This will be used for in-place FFT on the GPU for prediction
       SynthesisUtils::makeModelGridFromImage(HPGModelImageName, modelImageGrid);
 
+      // Stop if the model image sname is not the same as the grid shape
+      {
+	for (auto i : {0,1,2,3})
+	  if (modelImageGrid.shape()[i] != gridSize[i])
+	    {
+	      log_l << "Model image shape: " << modelImageGrid.shape() << ". "
+		    << "Grid shape: [" << gridSize[0] << "," << gridSize[1] << "," << gridSize[2] << "," << gridSize[3] << "]"
+		    << LogIO::WARN;
+	      log_l << "Model image is of incorrect shape " << LogIO::EXCEPTION << LogIO::POST;
+	    }
+      }
       Bool dummy;
       string name("whatever");
       assert(hpg::GridValueArray::rank == modelImageGrid.shape().nelements());
@@ -288,11 +300,12 @@ namespace casa{
 	  return new hpg::Gridder(hpg::get_value(std::move(g)));
 	}
     };
+#include "HPGLoadCF.cc"
   //
   //-----------------------------------------------------------------------------------
   // Page-in the required CFs and load them on the device.
   //
-  hpg::CFSimpleIndexer AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device)
+  hpg::CFSimpleIndexer AWVisResamplerHPG::loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device)
   {
     LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","loadCF"));
 
@@ -538,7 +551,7 @@ cfFreqNdx=0;
 
 	      hpgGridder_p = initGridder2<HPGNPOL>(1,&cfArray, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals);
 						   //mueller_indexes,conjugate_mueller_indexes);
-	      sendModelImage(HPGModelImageName_p);
+	      sendModelImage(HPGModelImageName_p,gridSize);
 
 	    }
 	  //loadCF(vbs, nGridPol, nDataPol,  nDataChan;

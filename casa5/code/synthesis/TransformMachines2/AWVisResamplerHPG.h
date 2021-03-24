@@ -105,16 +105,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // for (uInt i=padding;i<nx-padding; i++)
       // 	for (uInt j=padding; j<ny-padding; j++)
 
-      Complex max=Complex(0.0);
+      //      Complex max=Complex(0.0);
       
       for (uInt j=0; j<ny; j++)
-	for (uInt i=0;i<nx; i++)
-	  {
-	    if (abs(max) < abs(values[k])) max=values[k];
-	    pix[((i * ny + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
-	      =values[k++];
-	  }
-      cerr << "Max CF = " << max << endl;
+      	for (uInt i=0;i<nx; i++)
+      	  {
+	    //	    if (abs(max) < abs(values[k])) max=values[k];
+      	    pix[((i * ny + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
+      	      =values[k++];
+      	  }
+      //cerr << "Max CF = " << max << endl;
     }
 
     unsigned oversampling() const override
@@ -205,7 +205,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void setModelImage(const std::string& HPGModelImageName) {HPGModelImageName_p = HPGModelImageName;}
 
     //    virtual void sendModelImage(const std::unique_ptr<hpg::GridValueArray>& HPGModelImage)
-    virtual void sendModelImage(const std::string& HPGModelImageName);
+    virtual void sendModelImage(const std::string& HPGModelImageName,
+				const std::array<unsigned, 4>& gridSize);
 
     virtual void initGridder(const uInt& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
@@ -259,6 +260,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       log_l << "...done finalizing gridding" << LogIO::POST;
     }
 
+    hpg::CFSimpleIndexer loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
     hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
     //
     //------------------------------------------------------------------------------
