@@ -121,7 +121,12 @@ def compute_version( ):
         (major, minor, patch, feature) = args.version.split(".")
         return(int(major), int(minor), int(patch), int(feature),"","","")
     else:
-        proc = Popen( [ "./version" ], stdout=PIPE, stderr=PIPE )
+        # Enable out-of-source build,
+        # assuming casatasks-build-rootdir/version -> /path/to/casatasks/version
+        # version script must be run inside casatasks git repository
+        version_script_path = os.path.join(os.getcwd(),"version")
+        casatasks_root_dir = os.path.dirname(os.path.realpath(version_script_path))
+        proc = Popen( [ version_script_path ], cwd=casatasks_root_dir, stdout=PIPE, stderr=PIPE )
         out,err = pipe_decode(proc.communicate( ))
         print(out)
         devbranchtag = out.split(" ")[0].strip()
