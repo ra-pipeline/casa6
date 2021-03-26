@@ -1973,7 +1973,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    {
 	      griddedData.resize(griddedData2.shape());
 	      convertArray(griddedData, griddedData2);
-	      storeArrayAsImage(String("cgrid_"+visResampler_p->name()+".im"), image->coordinates(), griddedData);
+	      //storeArrayAsImage(String("cgrid_"+visResampler_p->name()+".im"), image->coordinates(), griddedData);
 	    }
 	    LatticeFFT::cfft2d(darrayLattice,false);
 	    griddedData.resize(griddedData2.shape());

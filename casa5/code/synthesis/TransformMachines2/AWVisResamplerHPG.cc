@@ -517,8 +517,10 @@ cfFreqNdx=0;
       nW = wVals.nelements();
 
       // timer.mark();
-      if (accumCFs) {startChan = vbs.startChan_p;  endChan = vbs.endChan_p;}
-      else          {startChan = 0;                endChan = nDataChan;}
+      startChan = 0;
+      endChan = nDataChan;
+      // if (accumCFs) {startChan = vbs.startChan_p;  endChan = vbs.endChan_p;}
+      // else          {startChan = 0;                endChan = nDataChan;}
 
       Int vbSpw = (vbs.vb_p)->spectralWindows()(0);
       uInt nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
@@ -570,6 +572,7 @@ cfFreqNdx=0;
       std::vector<hpg::VisData<HPGNPOL> >
 	hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
 					  vbs,
+					  vb2CFBMap_p,
 					  nGridPol, nGridChan, nVisPol,
 					  rbeg, rend, startChan, endChan,
 					  chanMap_p, polMap_p,
