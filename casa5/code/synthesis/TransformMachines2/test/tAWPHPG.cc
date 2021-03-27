@@ -190,7 +190,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	int& MSNInt, string& FTMName, string& CFCache,
 	Bool& WBAwp,string& fieldStr, string& spwStr,
 	string& uvDistStr,float& refFreq, float& freqBW,
-	Bool& doPointing)
+	Bool& doPointing, Bool& normalize)
 {
   if (!restart)
     {
@@ -230,7 +230,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       // i=1;clgetFValp("freqbw", freqBW,i);  
       i=1;clgetBValp("dopointing", doPointing,i); 
       
-
+      i=1;dbgclgetBValp("normalize",normalize,i);
       EndCL();
     }
   catch (clError x)
@@ -395,10 +395,11 @@ Int main(int argc, char **argv)
   Bool WBAwp=true;
   Bool restartUI=false;
   Bool doPointing=false;
+  Bool normalize=false;
   // RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, cmplxGridName, NX, nW, cellSize,
      stokes, refFreqStr, phaseCenter, weighting, cfBufferSize, cfOversampling,
-     nchan, nInt, ftmName,cfCache, WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing);
+     nchan, nInt, ftmName,cfCache, WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing,normalize);
   set_terminate(NULL);
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
@@ -428,6 +429,11 @@ Int main(int argc, char **argv)
       {
 	//	String msname=MSNBuf;
 	Vector<int> spwid, fieldid;
+	LogIO log_l(LogOrigin("tAWPHPG","main"));
+
+	log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, " 
+	      << "setting up data iterators...all that boring stuff."
+	      << LogIO::POST;
 	auto lists = loadMS(MSNBuf,
 			    spwStr,
 			    fieldStr,
@@ -479,6 +485,8 @@ Int main(int argc, char **argv)
 					       imSize, cellSize, phaseCenter,
 					       stokes, refFreqStr, mode);
       PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
+      if (cmplxGridName=="")
+	cgrid.table().markForDelete();
 
       StokesImageUtil::From(cgrid, skyImage);
       if(vb->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
@@ -568,7 +576,7 @@ Int main(int argc, char **argv)
 	ftm->finalizeToSky();
 	
 	// Get the weights.  Do nothing with them for now.
-	Bool normalize=false;
+	//Bool normalize=false;
 	ftm->getImage(weight, normalize);
 	// Convert the skyImage (retrived in ftm->finalizeToSky()) and
 	// convert it from Feed basis to Stokes basis.
