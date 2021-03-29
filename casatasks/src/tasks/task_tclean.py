@@ -226,7 +226,7 @@ def tclean(
 
     if(facets>1 and parallel==True):
         casalog.post("Facetted imaging currently works only in serial. Please choose pure W-projection instead.","WARN","task_tclean")
-
+        
     #####################################################
     #### Construct ImagerParameters object
     #####################################################
@@ -250,7 +250,10 @@ def tclean(
     ###expecting it to be true
     if(bparm['mosweight']==True and bparm['gridder'].find("mosaic") == -1):
         bparm['mosweight']=False
-
+        
+    if specmode=='mfs':
+        bparm['perchanweightdensity'] = False
+        
     if specmode=='mfs':
         bparm['perchanweightdensity'] = False
     

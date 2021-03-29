@@ -372,12 +372,13 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
                                         Vector<Int>& convFuncRowMap, Bool getConjConvFunc,
 					const MVDirection& extraShift, const Bool useExtraShift)
 {
-
+    
     storeImageParams(iimage,vb);
     convFuncChanMap.resize(vb.nChannels());
     Vector<Double> beamFreqs;
     findUsefulChannels(convFuncChanMap, beamFreqs, vb, visFreq);
-    //cerr << "SPW " << vb.spectralWindow() << "   beamFreqs "<< beamFreqs <<  " chamMap " << convFuncChanMap << endl;
+    //cout << "HetArrayConvFunc::findConvFunction SPW beamFreqs "<< beamFreqs << endl;
+    
     Int nBeamChans=beamFreqs.nelements();
     /////For now not doing beam rotation or squints but to be enabled easily
     convFuncPolMap.resize(vb.nCorrelations());
@@ -1147,6 +1148,18 @@ void HetArrayConvFunc::supportAndNormalize(Int plane, Int convSampling) {
         convSupport=0;
     }
     //cerr << "trial " << trial << " convSupport " << convSupport << " convSize " << convSize_p << endl;
+    
+    
+    std::string env_name("mosaic_support");
+      if(std::getenv(env_name.c_str()) == NULL)
+      {
+          //cout << "No mosaic support set using convSupport " << convSupport << endl;
+      }else{
+          convSupport = std::stof(std::getenv(env_name.c_str()));
+          //cout << "The " << env_name.c_str() << " is " << std::getenv(env_name.c_str()) << endl;
+      }
+    
+    
     convSupport_p(plane)=convSupport;
     Double pbSum=0.0;
     /*
@@ -1265,6 +1278,28 @@ void HetArrayConvFunc::supportAndNormalizeLatt(Int plane, Int convSampling, Temp
         //OTF may have flagged stuff ...
         convSupport=0;
     }
+    
+    std::string env_name("mosaic_support");
+    
+    if(convSupport > 0){
+      if(std::getenv(env_name.c_str()) == NULL)
+      {
+          //cout << "No mosaic support set using convSupport " << convSupport << endl;
+      }else{
+          convSupport = std::stof(std::getenv(env_name.c_str()));
+          //cout << "The " << env_name.c_str() << " is " << std::getenv(env_name.c_str()) << endl;
+      }
+    }
+    else{
+        cout << "The convSupport is <= 0" << endl;
+    }
+    
+    env_name = "print_gcf_parms";
+    if(std::getenv(env_name.c_str()) != NULL)
+    {
+        cout << "HetArrayConvFunc::supportAndNormalizeLatt plane " << plane << ",*, convSupport " <<  convSupport << ",*, convSampling " << convSampling << ",*, convSize_p " <<convSize_p << endl;
+    }
+    
     convSupport_p(plane)=convSupport;
     Double pbSum=0.0;
     /*

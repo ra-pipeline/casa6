@@ -587,8 +587,8 @@ void MosaicFT::reset(){
 void MosaicFT::finalizeToSky()
 {
   logIO() << LogOrigin("MosaicFT", "finalizeToSky")  << LogIO::NORMAL;
-  logIO() << LogIO::NORMAL2 << "time to massage data " << timemass_p << LogIO::POST;
-  logIO() << LogIO::NORMAL2<< "time gridding " << timegrid_p << LogIO::POST;
+  logIO() << LogIO::NORMAL2 << " @@@@@ time to massage data " << timemass_p << LogIO::POST;
+  logIO() << LogIO::NORMAL2<< " @@@@@ time gridding " << timegrid_p << LogIO::POST;
    timemass_p=0.0;
    timegrid_p=0.0;
   // Now we flush the cache and report statistics
@@ -1120,6 +1120,7 @@ void MosaicFT::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
   const Double *dpstor=dphase.getStorage(del);
   Int irow;
   Int nth=1;
+    
 #ifdef _OPENMP
   if(numthreads_p >0){
     nth=min(numthreads_p, omp_get_max_threads());
@@ -1198,6 +1199,14 @@ Int  ixsub, iysub, icounter;
   const Int *convchanmapstor=convChanMap_p.getStorage(del);
   const Int *convpolmapstor=convPolMap_p.getStorage(del);
   ////////***************************
+    
+    std::string env_name("print_gcf_parms");
+     if(std::getenv(env_name.c_str()) != NULL)
+     {
+             cout << " MosaicFT::put  support " << csupp << ",*, size " << csize << ",*, sampling " << csamp << endl;
+     }
+    
+    
   tim.mark(); 
 
   if(useDoubleGrid_p) {

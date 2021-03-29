@@ -965,6 +965,10 @@ bool SynthesisImager::unlockImages()
   Record SynthesisImager::executeMajorCycle(const Record& controlRecord)
   {
     LogIO os( LogOrigin("SynthesisImager","executeMajorCycle",WHERE) );
+      
+//cout << "Start SynthesisImager::executeMajorCycle" << endl;
+    Timer timer;
+    timer.mark();
 
     nMajorCycles++;
     if(controlRecord.isDefined("nmajorcycles"))
@@ -1011,7 +1015,13 @@ bool SynthesisImager::unlockImages()
     catch(AipsError &x)
       {
 	throw( AipsError("Error in running Major Cycle : "+x.getMesg()) );
-      }    
+      }
+    
+    os << "@@@@ SynthesisImager::executeMajorCycle Time" << timer.real() << endl;
+    //cout << "End SynthesisImager::executeMajorCycle" << timer.real() << endl;
+      
+    timer.mark();
+      
     return outRec;
   }// end of executeMajorCycle
   //////////////////////////////////////////////
