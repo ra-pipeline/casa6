@@ -225,12 +225,12 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 			Matrix<Float> gwt(griddedWeight(start, end).reform(IPosition(2, nx_p, ny_p)));
 			if ((rmode_p=="norm" || rmode_p=="bwtaper") && (sumWgts(0,chan)> 0.0)) { //See CAS-13021 for bwtaper algorithm details
                 
-                ///TESTOO
-                {
-                   CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(gwt.shape(), True);
-                   PagedImage<Float> gulu(gwt.shape(), cstemp, "BWweightdensity_v3"+String::toString(chan));
-                   gulu.put(gwt);
-                }
+//                ///TESTOO
+//                {
+//                   CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(gwt.shape(), True);
+//                   PagedImage<Float> gulu(gwt.shape(), cstemp, "BWweightdensity_v3"+String::toString(chan));
+//                   gulu.put(gwt);
+//                }
 
                 
                 
