@@ -1234,7 +1234,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         static const auto debug = getenv("GRPC_DEBUG");
 
         std::string viewer_path = get_viewer_path( );
-        if ( viewer_path.size( ) == 0 ) return false;
+        if ( viewer_path.size( ) == 0 ) throw AipsError("could not find casaviewer");
 
         // To minimize package size for distribution via pypi.org, the
         // data repo has been moved out of the viewer appImage/app and
