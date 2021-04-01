@@ -1145,7 +1145,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         else if ( action == "continue" ) result = 1;
         else {
             os << "ill-formed action result (" << action << ")" << LogIO::WARN << LogIO::POST;
-            return 0;
+            throw AipsError("casaviewer interaction has failed");
         }
 
         state->second.prev_image_id = state->second.image_id;
