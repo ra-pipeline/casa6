@@ -1145,6 +1145,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         else if ( action == "continue" ) result = 1;
         else {
             os << "ill-formed action result (" << action << ")" << LogIO::WARN << LogIO::POST;
+            clean_state.erase(state);
             throw AipsError("casaviewer interaction has failed");
         }
 
