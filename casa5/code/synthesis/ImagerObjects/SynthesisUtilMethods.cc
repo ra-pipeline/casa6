@@ -2297,14 +2297,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Double gdatafstart=1e14;
 	Double gfreqmin=1e14;
 	Vector<Int> spwids0;
-	Int j=0;
+	Int msidx=0; // measurement set index, eg for tclean(vis=['data1.ms','data2.ms'], ...)
+	Vector<Int> chans0(2);
         Int minfmsid=0;
 	//for cube mode ,for a list of MSs, check ms to send to buildCoordSysCore contains start freq/vel
 	Double imStartFreq=getCubeImageStartFreq();
         std::vector<Int> sourceMsWithStartFreq;
 
-	
-	for (auto forMS0=chansel.begin(); forMS0 !=chansel.end(); ++forMS0, ++j){
+	for (auto forMS0=chansel.begin(); forMS0 !=chansel.end(); ++forMS0, ++msidx){
     //auto forMS0=chansel.find(0);
 	  map<Int, Vector<Int> > spwsels=forMS0->second;
 	  Int nspws=spwsels.size();
@@ -2313,13 +2313,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  Vector<Int> firstChannels(nspws);
 	  //Vector<Int> channelIncrement(nspws);
 	  
-	  Int k=0;
-	  for (auto it=spwsels.begin(); it != spwsels.end(); ++it, ++k){
-	    spwids[k]=it->first;
-	    nChannels[k]=(it->second)[0];
-	    firstChannels[k]=(it->second)[1];
+	  Int spwidx=0; // spectral window index
+	  for (auto it=spwsels.begin(); it != spwsels.end(); ++it, ++spwidx){
+	    spwids[spwidx]=it->first;
+	    nChannels[spwidx]=(it->second)[0];
+	    firstChannels[spwidx]=(it->second)[1];
+	    // CAS-12586, nchan=-1 parameter didn't select the channels as specified by the spw parameter
+	    // for now, only fix this for the case of 1 ms, with only 1 spw selected
+	    if (spwidx==0 && msidx==0 && spwsels.size()==1 && chansel.size()==1)
+	      chans0=it->second;
 	  }
-	  if(j==0)
+	  if(msidx==0)
 	    spwids0=spwids;
 	  // std::tie (spwids, nChannels, firstChannels, channelIncrement)=(static_cast<vi::VisibilityIteratorImpl2 * >(vi2.getImpl()))->getChannelInformation(false);
 	  
@@ -2334,12 +2338,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  freqFrameValid=(freqFrame != MFrequency::REST || mode=="cubesource");
 	  
 	  //MFrequency::Types dataFrame=(MFrequency::Types)vi2.subtableColumns().spectralWindow().measFreqRef()(spwids[0]);
-	  MFrequency::Types dataFrame=(MFrequency::Types)MSColumns(*mss[j]).spectralWindow().measFreqRef()(spwids[0]);
+	  MFrequency::Types dataFrame=(MFrequency::Types)MSColumns(*mss[msidx]).spectralWindow().measFreqRef()(spwids[0]);
 	  
 	  Double datafstart, datafend;
 	  //VisBufferUtil::getFreqRange(datafstart, datafend, vi2, dataFrame );
 	  //cerr << std::setprecision(12) << "before " << datafstart << "   " << datafend << endl;
-	  Bool status=MSUtil::getFreqRangeInSpw( datafstart, datafend, spwids, firstChannels, nChannels,*mss[j], dataFrame,  True);
+	  Bool status=MSUtil::getFreqRangeInSpw( datafstart, datafend, spwids, firstChannels, nChannels,*mss[msidx], dataFrame,  True);
 	  //cerr << "after " << datafstart << "   " << datafend << endl;
 	  if((datafstart > datafend) || !status)
 	    throw(AipsError("spw selection failed")); 
@@ -2355,17 +2359,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    String ephemtab(movingSource);
 	    if(movingSource=="TRACKFIELD"){
-	      Int fieldID=MSColumns(*mss[j]).fieldId()(0);
-	      ephemtab=Path(MSColumns(*mss[j]).field().ephemPath(fieldID)).absoluteName();
+	      Int fieldID=MSColumns(*mss[msidx]).fieldId()(0);
+	      ephemtab=Path(MSColumns(*mss[msidx]).field().ephemPath(fieldID)).absoluteName();
 	    }
-	    MEpoch refep=MSColumns(*mss[j]).timeMeas()(0);
+	    MEpoch refep=MSColumns(*mss[msidx]).timeMeas()(0);
 	    Quantity refsysvel;
-	    MSUtil::getFreqRangeAndRefFreqShift(freqmin,freqmax,refsysvel, refep, spwids,firstChannels, nChannels, *mss[j], ephemtab, trackDir, true);
-	    if(j==0)
+	    MSUtil::getFreqRangeAndRefFreqShift(freqmin,freqmax,refsysvel, refep, spwids,firstChannels, nChannels, *mss[msidx], ephemtab, trackDir, true);
+	    if(msidx==0)
 	      sysvelvalue=refsysvel;
 	    /*Double freqMinTopo, freqMaxTopo;
 	    MSUtil::getFreqRangeInSpw( freqMinTopo, freqMaxTopo, spwids, firstChannels,
-				       nChannels,*mss[j], freqFrameValid? MFrequency::TOPO:MFrequency::REST , True);
+				       nChannels,*mss[msidx], freqFrameValid? MFrequency::TOPO:MFrequency::REST , True);
 	    cerr << std::setprecision(10) << (freqmin-freqMinTopo) << "       "  << (freqmax-freqMaxTopo) << endl;
 	    sysfreqshift=((freqmin-freqMinTopo)+(freqmax-freqMaxTopo))/2.0;
 	    */
@@ -2374,7 +2378,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    //VisBufferUtil::getFreqRange(freqmin,freqmax, vi2, freqFrameValid? freqFrame:MFrequency::REST );
 	    //cerr << "before " << freqmin << "   " << freqmax << endl;
 	    MSUtil::getFreqRangeInSpw( freqmin, freqmax, spwids, firstChannels,
-				       nChannels,*mss[j], freqFrameValid? freqFrame:MFrequency::REST , True);
+				       nChannels,*mss[msidx], freqFrameValid? freqFrame:MFrequency::REST , True);
 	    //cerr << "after " << freqmin << "   " << freqmax << endl;
 	  }
 
@@ -2392,11 +2396,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           // of that ms.
 	  if(imStartFreq > 0.0 && imStartFreq >= freqmin && imStartFreq <= freqmax){
             if(mode != "cubesource"){
-              minfmsid=j;
+              minfmsid=msidx;
               spwids0=spwids;
               vi2.originChunks();
               vi2.origin();
-              while(vb->msId() != j && vi2.moreChunks() ){
+              while(vb->msId() != msidx && vi2.moreChunks() ){
                 vi2.nextChunk();
                 vi2.origin();
               }
@@ -2404,11 +2408,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
              
             }
             else{
-              sourceMsWithStartFreq.push_back(j);
+              sourceMsWithStartFreq.push_back(msidx);
             }
 	  }
            
-        }
+	} // for chansel, forMS0, msidx
         if(sourceMsWithStartFreq.size() > 1){
           auto result = std::find(std::begin(sourceMsWithStartFreq), std::end(sourceMsWithStartFreq), 0);
           if(result == std::end(sourceMsWithStartFreq)){
@@ -2417,7 +2421,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }
     MeasurementSet msobj = *mss[minfmsid];
    // return buildCoordinateSystemCore( msobj, spwids0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
-    return buildCoordinateSystemCore( msobj, spwids0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
+    return buildCoordinateSystemCore( msobj, spwids0, chans0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
   }
   
 
@@ -2426,7 +2430,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /// This version uses the old vi/vb
     // get the first ms for multiple MSes
     MeasurementSet msobj=rvi->getMeasurementSet();
-    Vector<Int> spwids;
+    Vector<Int> spwids, chans(2);
     Vector<Int> nvischan;
     rvi->allSelectedSpectralWindows(spwids,nvischan);
     Int fld = rvi->fieldId();
@@ -2447,12 +2451,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Following three lines are  kind of redundant but need to get freq range in the data frame to be used
     // to select channel range for default start 
     //cerr<<"freqmin="<<freqmin<<" datafstart="<<datafstart<<" freqmax="<<freqmax<<" datafend="<<datafend<<endl;
-    return buildCoordinateSystemCore( msobj, spwids, fld, freqmin, freqmax, datafstart, datafend );
+    return buildCoordinateSystemCore( msobj, spwids, chans, fld, freqmin, freqmax, datafstart, datafend );
   }
 
   CoordinateSystem SynthesisParamsImage::buildCoordinateSystemCore(
 								   MeasurementSet& msobj, 
-								   Vector<Int> spwids, Int fld, 
+								   Vector<Int> spwids, Vector<Int> chans, Int fld, 
 								   Double freqmin, Double freqmax,
                                                                    Double datafstart, Double datafend )
   {
@@ -2582,6 +2586,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
         dataChanFreq=msc.spectralWindow().chanFreq()(spwids[0]);
         dataChanWidth=msc.spectralWindow().chanWidth()(spwids[0]);
+
+        // CAS-12586, nchan=-1 parameter doesn't select the channels as specified by the spw parameter
+        // Limiting dataChanFreq here affects MSTransformRegridder::calcChanFreqs's transNewXin.size --> MSTransformRegridder::regridChanBounds's theRegridBWF/loFB*/numNewChan*
+        Int nchan0 = chans[0];
+        Int chanstart0 = chans[1];
+        if (nchan0 != 0) {
+          if (chanstart0 + nchan0 > dataChanFreq.nelements() || chanstart0 < 0 || nchan0 < 0)
+            throw(AipsError("Programmer error: invalid channel selection provided for parameter chans("+String::toString(nchan0)+","+String::toString(chanstart0)+"), dataChanFreq.nelements="+String::toString(dataChanFreq.nelements())));
+          Vector<Double> tempChanFreq = dataChanFreq(Slice(chanstart0,nchan0,1)); 
+          Vector<Double> tempChanWidth = dataChanWidth(Slice(chanstart0,nchan0,1)); 
+          dataChanFreq.resize(tempChanFreq.nelements());
+          dataChanWidth.resize(tempChanWidth.nelements());
+          dataChanFreq = tempChanFreq;
+          dataChanWidth = tempChanWidth;
+        }
       }
     else 
       {

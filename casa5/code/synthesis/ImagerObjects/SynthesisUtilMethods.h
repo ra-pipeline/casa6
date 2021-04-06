@@ -279,7 +279,7 @@ public:
 
  
   casacore::CoordinateSystem buildCoordinateSystemCore(casacore::MeasurementSet& msobj, 
-					     casacore::Vector<casacore::Int> spwids, casacore::Int fld, 
+					     casacore::Vector<casacore::Int> spwids, casacore::Vector<casacore::Int> chans, casacore::Int fld, 
 					     casacore::Double freqmin, casacore::Double freqmax, 
                                              casacore::Double datafstart, casacore::Double datafend);
 
