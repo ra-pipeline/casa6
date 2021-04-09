@@ -2296,9 +2296,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Double gdatafend=-1.0;
 	Double gdatafstart=1e14;
 	Double gfreqmin=1e14;
+	Int spwcnt=0, nchan0=0;
 	Vector<Int> spwids0;
 	Int msidx=0; // measurement set index, eg for tclean(vis=['data1.ms','data2.ms'], ...)
-	Vector<Int> chans0(2);
         Int minfmsid=0;
 	//for cube mode ,for a list of MSs, check ms to send to buildCoordSysCore contains start freq/vel
 	Double imStartFreq=getCubeImageStartFreq();
@@ -2314,17 +2314,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  //Vector<Int> channelIncrement(nspws);
 	  
 	  Int spwidx=0; // spectral window index
-	  for (auto it=spwsels.begin(); it != spwsels.end(); ++it, ++spwidx){
+	  for (auto it=spwsels.begin(); it != spwsels.end(); ++it, ++spwidx, ++spwcnt){
 	    spwids[spwidx]=it->first;
 	    nChannels[spwidx]=(it->second)[0];
 	    firstChannels[spwidx]=(it->second)[1];
-	    // CAS-12586, nchan=-1 parameter didn't select the channels as specified by the spw parameter
-	    // for now, only fix this for the case of 1 ms, with only 1 spw selected
-	    if (spwidx==0 && msidx==0 && spwsels.size()==1 && chansel.size()==1)
-	      chans0=it->second;
 	  }
-	  if(msidx==0)
+	  if(msidx==0) {
 	    spwids0=spwids;
+	    nchan0=nChannels[0];
+	  }
 	  // std::tie (spwids, nChannels, firstChannels, channelIncrement)=(static_cast<vi::VisibilityIteratorImpl2 * >(vi2.getImpl()))->getChannelInformation(false);
 	  
 	  //cerr << "SPWIDS "<< spwids <<  "  nchan " << nChannels << " firstchan " << firstChannels << endl;
@@ -2412,16 +2410,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             }
 	  }
            
-	} // for chansel, forMS0, msidx
+    } // for chansel, forMS0, msidx
         if(sourceMsWithStartFreq.size() > 1){
           auto result = std::find(std::begin(sourceMsWithStartFreq), std::end(sourceMsWithStartFreq), 0);
           if(result == std::end(sourceMsWithStartFreq)){
             throw(AipsError("Reorder the input list of MSs so that MS "+String::toString( sourceMsWithStartFreq[0])+ "is first to match startfreq you provided"));
           }
         }
+
+    // CAS-12586, nchan=-1 parameter didn't select the channels as specified by the spw parameter
+    // fix this for the special case of 1 measurment set, with only 1 spw selected
+    if (msidx == 1 && spwcnt == 1 && nchan < 0) {
+      nchan = nchan0;
+    }
+
     MeasurementSet msobj = *mss[minfmsid];
    // return buildCoordinateSystemCore( msobj, spwids0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
-    return buildCoordinateSystemCore( msobj, spwids0, chans0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
+    return buildCoordinateSystemCore( msobj, spwids0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
   }
   
 
@@ -2430,7 +2435,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /// This version uses the old vi/vb
     // get the first ms for multiple MSes
     MeasurementSet msobj=rvi->getMeasurementSet();
-    Vector<Int> spwids, chans(2);
+    Vector<Int> spwids;
     Vector<Int> nvischan;
     rvi->allSelectedSpectralWindows(spwids,nvischan);
     Int fld = rvi->fieldId();
@@ -2451,12 +2456,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Following three lines are  kind of redundant but need to get freq range in the data frame to be used
     // to select channel range for default start 
     //cerr<<"freqmin="<<freqmin<<" datafstart="<<datafstart<<" freqmax="<<freqmax<<" datafend="<<datafend<<endl;
-    return buildCoordinateSystemCore( msobj, spwids, chans, fld, freqmin, freqmax, datafstart, datafend );
+    return buildCoordinateSystemCore( msobj, spwids, fld, freqmin, freqmax, datafstart, datafend );
   }
 
   CoordinateSystem SynthesisParamsImage::buildCoordinateSystemCore(
 								   MeasurementSet& msobj, 
-								   Vector<Int> spwids, Vector<Int> chans, Int fld, 
+								   Vector<Int> spwids, Int fld, 
 								   Double freqmin, Double freqmax,
                                                                    Double datafstart, Double datafend )
   {
@@ -2586,21 +2591,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
         dataChanFreq=msc.spectralWindow().chanFreq()(spwids[0]);
         dataChanWidth=msc.spectralWindow().chanWidth()(spwids[0]);
-
-        // CAS-12586, nchan=-1 parameter doesn't select the channels as specified by the spw parameter
-        // Limiting dataChanFreq here affects MSTransformRegridder::calcChanFreqs's transNewXin.size --> MSTransformRegridder::regridChanBounds's theRegridBWF/loFB*/numNewChan*
-        Int nchan0 = chans[0];
-        Int chanstart0 = chans[1];
-        if (nchan0 != 0) {
-          if (chanstart0 + nchan0 > dataChanFreq.nelements() || chanstart0 < 0 || nchan0 < 0)
-            throw(AipsError("Programmer error: invalid channel selection provided for parameter chans("+String::toString(nchan0)+","+String::toString(chanstart0)+"), dataChanFreq.nelements="+String::toString(dataChanFreq.nelements())));
-          Vector<Double> tempChanFreq = dataChanFreq(Slice(chanstart0,nchan0,1)); 
-          Vector<Double> tempChanWidth = dataChanWidth(Slice(chanstart0,nchan0,1)); 
-          dataChanFreq.resize(tempChanFreq.nelements());
-          dataChanWidth.resize(tempChanWidth.nelements());
-          dataChanFreq = tempChanFreq;
-          dataChanWidth = tempChanWidth;
-        }
       }
     else 
       {
