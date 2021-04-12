@@ -48,7 +48,7 @@ Test list
 ##########################################################################
 
 # Imports #
-import os
+import os, signal
 import glob
 import sys
 import subprocess
@@ -112,6 +112,13 @@ class test_tclean_base(unittest.TestCase):
         self._myia.done()
         """ don't delete it all """
 #        self.delData()
+        # There are processes PID-casaviewer-svr and PID-casaviewer-xvfb
+        procs = os.popen("ps x | grep -- -casaviewer- | grep -v grep")
+        for line in procs:
+            fields = line.split()
+            pid, name = fields[0], fields[4]
+            casalog.post('Killing process with PID: {}, name: {}'.format(pid, name), 'WARN')
+            os.kill(int(pid), signal.SIGKILL)
 
     # Separate functions here, for special-case tests that need their own MS.
     def prepData(self, msname=[""]):
