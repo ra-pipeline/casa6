@@ -4,6 +4,7 @@
 #include <synthesis/TransformMachines2/CFDefs.h>
 
 #include <hpg.hpp>
+#include <hpg_indexing.hpp>
 using namespace hpg;
 //
 // -------------------------------------------------------------------------------
@@ -20,6 +21,7 @@ create_blank_vis_data_vector(const unsigned /*nPol*/, const unsigned nChan, cons
 //
 // -------------------------------------------------------------------------------
 //
+static int spwCache=-1;
 template <unsigned N>
 std::vector<hpg::VisData<N>>
 makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
@@ -176,12 +178,25 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		      //cerr << "HPGVisBuffer.cc:112: cf_index not correct yet!" << endl;
 		      //		      cf_index = {(unsigned)mNdx[ipol][mCols],(unsigned)cfFreqNdx}; // MP
 
-		      unsigned dummyPolNdx=0;
+		      unsigned dummyPolNdx=1;
 		      hpg::CFCellIndex cfCellNdx(0,0, cfWNdx, cfFreqNdx, dummyPolNdx);
-		      std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
-		      cf_index = {tt[1],tt[2]};
+		      // full_hpgcf_index[0] ==> pol
+		      // full_hpgcf_index[1] ==> cube : should always be 0
+		      // full_hpgcf_index[2] ==> group : linearized index from (BLType, PA, W, SPW)
+		      std::array<unsigned, 3> full_hpgcf_index=cfsi.cf_index(cfCellNdx);
+		      auto& cf_cube_index=full_hpgcf_index[1];
+		      auto& cf_group_index=full_hpgcf_index[2];
+		      
+		      cf_index = {cf_cube_index,cf_group_index};
 
-		      //cerr << "cf_index" << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
+		      
+		      if (vbSpw != spwCache)
+			{
+			  spwCache=vbSpw;
+			  cerr << "CFC index(w,f,p): " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << " " << spwCache << endl;
+			  cerr << "cf_index " << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
+			  cerr << "tt " << full_hpgcf_index[0] << " " << full_hpgcf_index[1] << " " << full_hpgcf_index[2] << endl;
+			}
 		      hpgVB.push_back(
 				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
 						      ,cf_phase_gradient

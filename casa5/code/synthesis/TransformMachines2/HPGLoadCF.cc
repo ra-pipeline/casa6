@@ -4,7 +4,7 @@
   //
   hpg::CFSimpleIndexer AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device)
   {
-    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","loadCF"));
+    LogIO log_l(LogOrigin("HPGLoadCF","loadCF"));
 
 
     Int wProjPlanes=1; // No W-projection for now.
@@ -86,7 +86,7 @@
     // W-Only This allows us to pick all SPW-CFs for a single W (w=),
     // or all W-CFs for a single SPW
     int dummyNdx=cfFreqNdx; 
-    dummyNdx=0;
+    //dummyNdx=0;
     // CFSimpleIndexer(
     //   const axis_desc_t& baseline_class,
     //   const axis_desc_t& time,
@@ -132,8 +132,13 @@
                           // we need to differentiate between W and freq indexes
 			  //hpg::CFCellIndex cfCellNdx(0,0,dummyNdx,iCF,mNdx[ipol][mCols]); // MP: last arg changed from mNdx[ipol][mCols]
 			  //hpg::CFCellIndex cfCellNdx(0,0,dummyNdx,iCF,p2m.at(mNdx[ipol][mCols])); // MP: last arg changed from mNdx[ipol][mCols]
+
+			  //                                 (BL, PA, W, Freq, Pol)
 			  hpg::CFCellIndex cfCellNdx(0,0,dummyNdx,iCF,(mNdx[ipol][mCols])); // MP: last arg changed from mNdx[ipol][mCols]
                                                                                                   // SB: Check if p2m.at(mNdx[ipol][mCols] should go to mNdx[ipol][mCols]
+			  // tt[0] ==> pol
+			  // tt[1] ==> cube : should always be 0
+			  // tt[2] ==> group : linearized index from (BLType, PA, W, SPW)
 			  std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
 			  // cerr << "NDX: " << dummyNdx << " iCF: " << iCF << " mNdx[ipol][mCols]: " << mNdx[ipol][mCols]
 			  //      << " ipol: " << ipol << " mCols: " << mCols << " targetIMPol: " << targetIMPol << endl

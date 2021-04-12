@@ -116,7 +116,6 @@ namespace casa{
 	    }
       }
       Bool dummy;
-      string name("whatever");
       assert(hpg::GridValueArray::rank == modelImageGrid.shape().nelements());
       std::array<unsigned,hpg::GridValueArray::rank> extents={(unsigned)modelImageGrid.shape()[0],
 							      (unsigned)modelImageGrid.shape()[1],
@@ -126,7 +125,8 @@ namespace casa{
       //tarr = 0.0;
       //      cerr << "#@%RWFSDGF$@#% " << max(tarr) << " " << min(tarr) << endl;
       casacore::DComplex *tstor = tarr.getStorage(dummy);
-      HPGModelImage = hpg::GridValueArray::copy_from(name.c_str(),
+      hpg::string name("whatever");
+      HPGModelImage = hpg::GridValueArray::copy_from(name,
 						     hpg::Device::Cuda, //target_device
 						     hpg::Device::OpenMP,//Device host_device,
 						     (hpg::GridValueArray::value_type*)tstor,
