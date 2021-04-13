@@ -240,6 +240,19 @@ class TestHelpers:
         else:
             return apos['mask']
 
+    def check_nchan(self, imname, nchan_exp):
+        """Verify that the number of channels given matches the image"""
+        _ia.open(imname)
+        nchan_act = _ia.shape()[3]
+        _ia.close()
+        res = (nchan_act == nchan_exp)
+
+        testname = "check_nchan"
+        pstr = "[ {} ] {} : nchan is {} ( {} : should be {})\n".format(testname, imname, nchan_act, TestHelpers().verdict(res), nchan_exp)
+        logging.info(pstr)
+
+        return pstr
+
     def check_beam_compare(self, image1, image2, op=operator.le):
         """Compare all plane of cube beam image1 operator op than image1"""
         _ia.open(image1)

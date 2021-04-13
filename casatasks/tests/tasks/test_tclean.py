@@ -201,7 +201,7 @@ class testref_base(unittest.TestCase):
           #pstr += "["+inspect.stack()[1][3]+"] : To re-run this test :  casa -c `echo $CASAPATH | awk '{print $1}'`/gcwrap/python/scripts/regressions/admin/runUnitTest.py test_refimager["+ inspect.stack()[1][3] +"]"
           pstr += "["+inspect.stack()[1][3]+"] : To re-run this test :  runUnitTest.main(['test_tclean["+ inspect.stack()[1][3] +"]'])"
           casalog.post(pstr,'INFO')
-          if( pstr.count("(Fail") > 0 ): ## or pstr.count("( Fail") > 0):
+          if( pstr.count("(Fail") > 0 or pstr.count("( Fail") > 0):
                self.fail("\n"+pstr)
 
 ##############################################
@@ -2249,6 +2249,18 @@ class test_cube(testref_base):
           report=self.th.checkall(imgexist=[self.img+'.model.tt0'], imgval=[(self.img+'.model.tt0', 0.00530, [10,10,0,1])], \
                                   imgvalexact=[(self.img+'.model.tt0', 0, [1,1,0,0]), (self.img+'.model.tt0', 0, [10,10,0,0])])#, epsilon=0.2)
           self.checkfinal(pstr=report)
+
+     def test_cube_autonchan_by_spw(self):
+         """ [onefield] test_cube_spw_autonchan """
+         ######################################################################################
+         # Test that with nchan=-1 and spw channel selection, only the desired number of
+         # channels are automatically selected.
+         ######################################################################################
+         self.prepData('refim_point_onespw0.ms')
+         ret = tclean(self.msfile, imagename=self.img, imsize=20, cell='8.0arcsec', niter=10, cycleniter=10, threshold=0, nchan=-1, spw='0:0~5', specmode='cube', interactive=0)
+         report=self.th.checkall(imgexist=[self.img+'.model'])
+         report += self.th.check_nchan(self.img+".model", 6)
+         self.checkfinal(pstr=report)         
 
 ##############################################
 ##############################################
