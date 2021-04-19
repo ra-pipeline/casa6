@@ -34,10 +34,12 @@
 #include <msvis/MSVis/VisBuffer2.h>
 #include <casa/Quanta/Quantum.h>
 #include <images/Images/ImageInterface.h>
+#include <images/Images/ImageOpener.h>
 //#include <ms/MeasurementSets/MeasurementSet.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <ms/MeasurementSets/MSColumns.h>
 #include <synthesis/TransformMachines/CFCell.h>
+#include <images/Images/TempImage.h>
 #include <casa/Arrays/Array.h>
 #include <casa/Logging/LogIO.h>
 #include <casa/iostream.h>
@@ -135,6 +137,8 @@ namespace casa
       
       void showCS(const casacore::CoordinateSystem& cs, std::ostream& os, const casacore::String& msg=casacore::String());
       const casacore::Array<casacore::Complex> getCFPixels(const casacore::String& Dir, const casacore::String& fileName);
+      void putCFPixels(const casacore::String& Dir, const casacore::String& fileName,
+		       const casacore::Array<casacore::Complex>& srcpix);
       const casacore::IPosition getCFShape(const casacore::String& Dir, const casacore::String& fileName);
 
       void rotate2(const double& actualPA, CFCell& baseCFC, CFCell& cfc, const double& rotAngleIncr);
@@ -151,6 +155,9 @@ namespace casa
 					casacore::Bool loadMiscInfo=true); 
 
       casacore::Vector<casacore::String> parseBandName(const casacore::String& fullName);
+
+      void makeModelGridFromImage(const std::string& modelImageName,
+				  casacore::TempImage<casacore::DComplex>& modelImageGrid);
 
     }
     

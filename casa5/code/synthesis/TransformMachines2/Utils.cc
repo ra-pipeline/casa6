@@ -789,6 +789,8 @@ namespace casa{
     Float SynthesisUtils::getenv(const char *name, const Float defaultVal);
   template 
     double SynthesisUtils::getenv(const char *name, const double defaultVal);
+  template 
+    String SynthesisUtils::getenv(const char *name, const String defaultVal);
 
   Float SynthesisUtils::libreSpheroidal(Float nu) 
   {
@@ -1170,6 +1172,22 @@ namespace casa{
     return casacore::Array<Complex>(); // Just to keep the complier happy.  Program control should never get here.
   }
   
+ void SynthesisUtils::putCFPixels(const casacore::String& Dir,
+				  const casacore::String& fileName,
+				  const casacore::Array<Complex>& srcpix)
+  {
+    try
+      {
+	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName);
+	return thisCF.put(srcpix);
+      }
+    catch (AipsError &x)
+      {
+	LogIO log_l(LogOrigin("SynthesisUtils","putCFPixels"));
+	log_l << x.getMesg() << LogIO::EXCEPTION;
+      }
+  }
+  
  const casacore::IPosition SynthesisUtils::getCFShape(const casacore::String& Dir,
 						      const casacore::String& fileName)
   {
@@ -1200,6 +1218,7 @@ namespace casa{
   {
     try
       {
+	//casacore::Table tThisCF(Dir+'/'+fileName);
 	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName);
 	if (loadPixels) pixelBuffer.assign(thisCF.get());
 	casacore::TableRecord miscinfo;
@@ -1312,7 +1331,62 @@ namespace casa{
     }
 
 
-  
+//
+//-----------------------------------------------------------------------------------------
+//
+    void SynthesisUtils::makeModelGridFromImage(const std::string& modelImageName,
+						casacore::TempImage<casacore::DComplex>& modelImageGrid)
+    {
+      // This code is basically loading a floating point image from
+      // the disk, and loading it into a complex<double> image.  This
+      // should be possible on-the-fly.
+      //
+      // However currently it is not possible to this OTF.  So one has
+      // to load the image from the disk in a float image (copy 1 of
+      // the image in the memory).  Then, since
+      // StokesImageUtil::From() does not work with complex<double>
+      // images, convert it first to a complex<float> image (equal to
+      // 2 more float buffers in the memory).  And then covert the
+      // complex<float> image to a complex<Double> image (equal to 4
+      // more float buffers in the memory).
+      //
+      // In the end, just because of limitations of OTF type
+      // conversions, we end up with 7x memory footprint!
+
+      casacore::LatticeBase* lattPtr = casacore::ImageOpener::openImage (modelImageName);
+      casacore::ImageInterface<float> *fImage;
+      fImage = dynamic_cast<casacore::ImageInterface<float>*>(lattPtr);
+
+      TempImage<casacore::Complex> tmp(fImage->shape(), fImage->coordinates());
+      StokesImageUtil::From(tmp, *fImage);
+
+      modelImageGrid  = casacore::TempImage<casacore::DComplex> (fImage->shape(), fImage->coordinates());
+
+      Bool d0,d1;
+      casacore::Array<casacore::DComplex> dcArray=modelImageGrid.get();
+      casacore::Array<casacore::Complex> fcArray=tmp.get();
+
+      // IPosition shp=fcArray.shape(),ndx(4);
+      // for (ndx[0]=0;ndx[0]<shp[0];ndx[0]++)
+      // 	for (ndx[1]=0;ndx[1]<shp[1];ndx[1]++)
+      // 	  for (ndx[2]=0;ndx[2]<shp[2];ndx[2]++)
+      // 	    for (ndx[3]=0;ndx[3]<shp[3];ndx[3]++)
+      // 	      if (fcArray(ndx) > 0.0)
+      // 		cerr << "Model image max. = " << max(fcArray) << " @ " << ndx << endl;
+      
+      casacore::DComplex* dcArrayPtr= dcArray.getStorage(d0);
+      casacore::Complex* fcArrayPtr = fcArray.getStorage(d1);
+      unsigned nPix=fImage->shape().product();
+
+      cerr << "### " << fImage->shape() << " " << (fImage->get()).shape() << endl;
+
+      for(unsigned i=0;i<nPix;i++)
+      	dcArrayPtr[i] = casacore::DComplex((double)fcArrayPtr[i].real(),(double)fcArrayPtr[i].imag());
+
+      dcArray.putStorage(dcArrayPtr,d0);
+      modelImageGrid.put(dcArray);
+    }
+
   
   template
   std::vector<Double>::iterator SynthesisUtils::Unique(std::vector<Double>::iterator first, std::vector<Double>::iterator last);
