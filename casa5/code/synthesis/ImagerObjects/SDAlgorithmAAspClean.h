@@ -75,13 +75,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     */
     //casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
 
-    casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
+    casacore::Vector< casacore::Array<casacore::Float> >tsMatPsf, itsMatResidual, itsMatModel;
     casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     AspMatrixCleaner itsCleaner;
     std::vector<casacore::Float> itsScaleSizes;
     casacore::Int itsStopPointMode;
     casacore::Float itsFusedThreshold;
+    casacore::uInt itsNTerms;
 
     /*
     casacore::IPosition itsMaxPos;

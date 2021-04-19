@@ -83,7 +83,7 @@ public:
 
   void switchedToHogbom();
   void setOrigDirty(const casacore::Matrix<casacore::Float>& dirty);
-  void setFusedThreshold(const casacore::Float fusedThreshold = 0.0) { itsFusedThreshold = fusedThreshold; } 
+  void setFusedThreshold(const casacore::Float fusedThreshold = 0.0) { itsFusedThreshold = fusedThreshold; }
 
   // setter/getter
   float getterPsfWidth() { return itsPsfWidth; }
@@ -164,6 +164,13 @@ private:
   const casacore::Int itsDefaultNorm = 1;
   casacore::Int itsNormMethod;
   casacore::Float itsFusedThreshold;
+
+  // for multi-term
+  casacore::Int ntaylor_p; // Number of terms in the Taylor expansion to use.
+  casacore::Int psfntaylor_p; // Number of terms in the Taylor expansion for PSF.
+  casacore::Vector<casacore::Float> totalTaylorFlux_p; // casacore::Vector of total flux in each taylor term.
+
+  bool setMTPsf(int order, casacore::Matrix<casacore::Float> & psf);
 };
 
 } //# NAMESPACE CASA - END
