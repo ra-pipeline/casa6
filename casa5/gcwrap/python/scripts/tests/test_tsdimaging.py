@@ -1353,11 +1353,14 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
     spw_nchan = 10
     spw_blc_auto = [0, 0, 0, 0]
     spw_trc_auto = [11, 11, 0, 9]
+    spw_trc_1spw_chan1 = [11, 11, 0, 5]
     # blcf and trcf => qa.formxxx(+-qa.mul(cell_auto, 6.), "hms"/"dms", prec=3)
     spw_stat_common = {'blc': spw_blc_auto,'trc': spw_trc_auto}
+    spw_stat_1spw_chan1 = {'blc': spw_blc_auto,'trc': spw_trc_1spw_chan1}
     spw_region_all = {'blc': [1,1,0,0], 'trc': [11,11,0,9]}
     # select channels 2 - 7
     spw_region_chan1 = {'blc': [1,1,0,2], 'trc': [11,11,0,7]}
+    spw_region_1spw_chan1 = {'blc': [1,1,0,2], 'trc': [11,11,0,5]}
 
     @property
     def task(self):
@@ -1868,28 +1871,30 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
     def test_spw_id_exact_channel(self):
         """test spw selection w/ channel selection (spw='2:2~7')"""
         spw = '2:2~7'   #chan=2-7 of spw=2 should be selected
+        nchan = 6 # special use case: 1ms, 1spw, subset of selected channels
         selspw = [2]
-        region =  self.spw_region_chan1
+        region =  self.spw_region_1spw_chan1
         infile = self.spwsel_ms
         flux_list = self.__get_flux_value(infile)
         self.task_param.update(dict(infiles=infile,spw=spw,imsize=self.spw_imsize_auto))
         flux = sum([flux_list[idx] for idx in selspw])/float(len(selspw))
-        refstats = merge_dict(self.spw_stat_common, construct_refstat_uniform(flux, region['blc'], region['trc']) )
-        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,self.spw_nchan)
+        refstats = merge_dict(self.spw_stat_1spw_chan1, construct_refstat_uniform(flux, region['blc'], region['trc']) )
+        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,nchan)
         # Tests
         self.run_test(self.task_param,refstats,out_shape,box=region,atol=1.e-3,rtol=1.e-3)
 
     def test_spw_id_exact_frequency(self):
         """test spw selection w/ channel selection (spw='1:300.4749~300.5251GHz')"""
         spw = '1:300.4749~300.5251GHz'   #chan=2-7 of spw=1 should be selected
+        nchan = 6 # special use case: 1ms, 1spw, subset of selected channels
         selspw = [1]
-        region =  self.spw_region_chan1
+        region =  self.spw_region_1spw_chan1
         infile = self.spwsel_ms
         flux_list = self.__get_flux_value(infile)
         self.task_param.update(dict(infiles=infile,spw=spw,imsize=self.spw_imsize_auto))
         flux = sum([flux_list[idx] for idx in selspw])/float(len(selspw))
-        refstats = merge_dict(self.spw_stat_common, construct_refstat_uniform(flux, region['blc'], region['trc']) )
-        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,self.spw_nchan)
+        refstats = merge_dict(self.spw_stat_1spw_chan1, construct_refstat_uniform(flux, region['blc'], region['trc']) )
+        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,nchan)
         # Tests
         self.run_test(self.task_param,refstats,out_shape,box=region,atol=1.e-3,rtol=1.e-3)
 
@@ -1901,14 +1906,15 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
     def test_spw_id_exact_list(self):
         """test spw selection w/ channel selection (spw='2:6~7;2~5')"""
         spw = '2:6~7;2~5'   #chan=2-7 of spw=2 should be selected
+        nchan = 6 # special use case: 1ms, 1spw, subset of selected channels
         selspw = [2]
-        region =  self.spw_region_chan1
+        region =  self.spw_region_1spw_chan1
         infile = self.spwsel_ms
         flux_list = self.__get_flux_value(infile)
         self.task_param.update(dict(infiles=infile,spw=spw,imsize=self.spw_imsize_auto))
         flux = sum([flux_list[idx] for idx in selspw])/float(len(selspw))
-        refstats = merge_dict(self.spw_stat_common, construct_refstat_uniform(flux, region['blc'], region['trc']) )
-        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,self.spw_nchan)
+        refstats = merge_dict(self.spw_stat_1spw_chan1, construct_refstat_uniform(flux, region['blc'], region['trc']) )
+        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,nchan)
         # Tests
         self.run_test(self.task_param,refstats,out_shape,box=region,atol=1.e-3,rtol=1.e-3)
 
@@ -1968,28 +1974,30 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
     def test_spw_value_frequency_channel(self):
         """test spw selection w/ channel selection (spw='300.4~300.5GHz:2~7')"""
         spw = '300.4~300.5GHz:2~7'
+        nchan = 6 # special use case: 1ms, 1spw, subset of selected channels
         selspw = [1]
-        region =  self.spw_region_chan1
+        region =  self.spw_region_1spw_chan1
         infile = self.spwsel_ms
         flux_list = self.__get_flux_value(infile)
         self.task_param.update(dict(infiles=infile,spw=spw,imsize=self.spw_imsize_auto))
         flux = sum([flux_list[idx] for idx in selspw])/float(len(selspw))
-        refstats = merge_dict(self.spw_stat_common, construct_refstat_uniform(flux, region['blc'], region['trc']) )
-        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,self.spw_nchan)
+        refstats = merge_dict(self.spw_stat_1spw_chan1, construct_refstat_uniform(flux, region['blc'], region['trc']) )
+        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,nchan)
         # Tests
         self.run_test(self.task_param,refstats,out_shape,box=region,atol=1.e-3,rtol=1.e-3)
 
     def test_spw_value_frequency_frequency(self):
         """test spw selection w/ channel selection (spw='300.4~300.5GHz:300.4749~300.5251GHz')"""
         spw = '300.4~300.5GHz:300.4749~300.5251GHz'   #chan=2-7 of spw=1 should be selected'
+        nchan = 6 # special use case: 1ms, 1spw, subset of selected channels
         selspw = [1]
-        region =  self.spw_region_chan1
+        region =  self.spw_region_1spw_chan1
         infile = self.spwsel_ms
         flux_list = self.__get_flux_value(infile)
         self.task_param.update(dict(infiles=infile,spw=spw,imsize=self.spw_imsize_auto))
         flux = sum([flux_list[idx] for idx in selspw])/float(len(selspw))
-        refstats = merge_dict(self.spw_stat_common, construct_refstat_uniform(flux, region['blc'], region['trc']) )
-        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,self.spw_nchan)
+        refstats = merge_dict(self.spw_stat_1spw_chan1, construct_refstat_uniform(flux, region['blc'], region['trc']) )
+        out_shape = (self.spw_imsize_auto[0],self.spw_imsize_auto[1],1,nchan)
         # Tests
         self.run_test(self.task_param,refstats,out_shape,box=region,atol=1.e-3,rtol=1.e-3)
 
