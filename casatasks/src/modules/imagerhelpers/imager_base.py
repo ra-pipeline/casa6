@@ -235,7 +235,7 @@ class PySynthesisImager:
          self.deleteDeconvolvers()
          self.deleteNormalizers()
          self.deleteIterBot()
-         self.deleteWorkDir()
+         #self.deleteWorkDir()
          self.initDefaults()
          self.deleteCluster()
 
