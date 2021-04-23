@@ -2109,6 +2109,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     const IPosition latticeShape = weightImage.shape();
     const IPosition avgpbShape = avgPB_p->shape();
+
     // cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " " << sumWeight << endl;
     /* The solution implemented here is a fix to allow the shape mismatch between the avgPB and the weightImage pass through. To allow for Q,U
        imaging and testing with AWP. Both in the psonly and awp only modes. The long term solution is to ensure that both the weightimage and avgPB
@@ -2122,7 +2123,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     IPosition tempAvgPBShape = tempAvgPB.shape();
     // cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and tempavgpb shape : " << tempAvgPBShape << " " << sumWeight << endl;
-    
+
     Int nx=latticeShape(0);
     Int ny=latticeShape(1);
     
@@ -2136,10 +2137,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     for(lix.reset();!lix.atEnd();lix++) 
       {
-	Int pol=lix.position()(2);
-	Int chan=lix.position()(3);
-	lix.rwCursor()=weights(pol,chan);
-	// lix.rwCursor()=liy.rwCursor();
+	//Int pol=lix.position()(2);
+	//Int chan=lix.position()(3);
+	//lix.rwCursor()=weights(pol,chan);
+	lix.rwCursor()=liy.rwCursor();
       }
 
     // {
