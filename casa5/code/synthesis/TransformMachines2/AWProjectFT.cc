@@ -1459,7 +1459,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // }
     // else
     
-      {
+      // {
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
@@ -1474,7 +1474,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	arrayLattice = new ArrayLattice<Complex>(griddedData);
 	lattice=arrayLattice;
-      }
+      // }
 
     //AlwaysAssert(lattice, AipsError);
     
@@ -2109,7 +2109,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     const IPosition latticeShape = weightImage.shape();
     const IPosition avgpbShape = avgPB_p->shape();
-    //    cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " " << sumWeight << endl;
+    // cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " " << sumWeight << endl;
+    /* The solution implemented here is a fix to allow the shape mismatch between the avgPB and the weightImage pass through. To allow for Q,U
+       imaging and testing with AWP. Both in the psonly and awp only modes. The long term solution is to ensure that both the weightimage and avgPB
+       are both in the same stokes basis. This will be attempted for FMAWP*/
+    TempImage<Float> tempAvgPB(latticeShape, image->coordinates());
+    Array<Float> avgPBPix = avgPB_p->get();
+    if (latticeShape(2) < avgpbShape(2)){
+	avgPBPix.resize(latticeShape);
+	tempAvgPB.put(avgPBPix);
+	avgPBPix.resize();
+      }
+    IPosition tempAvgPBShape = tempAvgPB.shape();
+    // cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and tempavgpb shape : " << tempAvgPBShape << " " << sumWeight << endl;
     
     Int nx=latticeShape(0);
     Int ny=latticeShape(1);
@@ -2118,13 +2130,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     IPosition axisPath(4, 0, 1, 2, 3);
     LatticeStepper lsx(latticeShape, cursorShape, axisPath);
     LatticeIterator<Float> lix(weightImage, lsx);
-    LatticeIterator<Float> liy(*avgPB_p,lsx);
+
+    // LatticeIterator<Float> liy(*avgPB_p,lsx);
+    LatticeIterator<Float> liy(tempAvgPB,lsx);
+
     for(lix.reset();!lix.atEnd();lix++) 
       {
-	//Int pol=lix.position()(2);
-	//Int chan=lix.position()(3);
-	//lix.rwCursor()=weights(pol,chan);
-	lix.rwCursor()=liy.rwCursor();
+	Int pol=lix.position()(2);
+	Int chan=lix.position()(3);
+	lix.rwCursor()=weights(pol,chan);
+	// lix.rwCursor()=liy.rwCursor();
       }
 
     // {
@@ -2400,8 +2415,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO log_l(LogOrigin("AWProjectFT2", "verifyShapes[R&D]"));
 
-    if ((pbShape(0) != skyShape(0)) && // X-axis
-	(pbShape(1) != skyShape(1)) && // Y-axis
+    if ((pbShape(0) != skyShape(0)) || // X-axis
+	(pbShape(1) != skyShape(1)) || // Y-axis
 	(pbShape(2) != skyShape(2)))   // Poln-axis
       {
 	log_l << "Sky and/or polarization shape of the avgPB and the sky model do not match."
