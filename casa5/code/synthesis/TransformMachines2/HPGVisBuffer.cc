@@ -193,9 +193,9 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		      if (vbSpw != spwCache)
 			{
 			  spwCache=vbSpw;
-			  cerr << "CFC index(w,f,p): " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << " " << spwCache << endl;
-			  cerr << "cf_index " << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
-			  cerr << "tt " << full_hpgcf_index[0] << " " << full_hpgcf_index[1] << " " << full_hpgcf_index[2] << endl;
+			  // cerr << "CFC index(w,f,p): " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << " " << spwCache << endl;
+			  // cerr << "cf_index " << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
+			  // cerr << "tt " << full_hpgcf_index[0] << " " << full_hpgcf_index[1] << " " << full_hpgcf_index[2] << endl;
 			}
 		      hpgVB.push_back(
 				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
