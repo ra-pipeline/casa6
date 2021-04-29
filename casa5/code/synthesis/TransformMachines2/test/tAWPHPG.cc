@@ -195,7 +195,12 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
   if (!restart)
     {
       BeginCL(argc,argv);
-      clInteractive(0);
+      clInteractive(1);
+      //clCmdLineFirst(0);//In an interactive session, this is supposed
+			//to keep the order of the keywords presented
+			//the same as in the code.  But it does not!
+			//The library always behaves like
+			//clCmdLineFirst(1).
     }
   else
    clRetry();
@@ -213,7 +218,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("stokes", stokes,i);  clSetOptions("stokes",{"I","IV"});
       i=1;clgetSValp("reffreq", refFreqStr,i);  
       i=1;clgetSValp("phasecenter", phaseCenter,i);  
-      i=1;clgetSValp("weighting", weighting,i);  clSetOptions("weighting",{"natural","uniform"});
+      i=1;clgetSValp("weighting", weighting,i);  clSetOptions("weighting",{"natural"});
 
       // i=1;clgetIValp("cfbuf", CFBuf,i);  
       // i=1;clgetIValp("oversampling", CFOverSampling,i);  
@@ -233,7 +238,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;dbgclgetBValp("normalize",normalize,i);
       EndCL();
     }
-  catch (clError x)
+  catch (clError& x)
     {
       x << x << endl;
       clRetry();
@@ -396,7 +401,7 @@ Int main(int argc, char **argv)
   Bool restartUI=false;
   Bool doPointing=false;
   Bool normalize=false;
-  // RENTER:
+ RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, cmplxGridName, NX, nW, cellSize,
      stokes, refFreqStr, phaseCenter, weighting, cfBufferSize, cfOversampling,
      nchan, nInt, ftmName,cfCache, WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing,normalize);
@@ -418,6 +423,15 @@ Int main(int argc, char **argv)
     {
       if (phaseCenter=="") AipsError("The phasecenter parameter needs to be set");
       if (refFreqStr=="") AipsError("The reffreq parameter needs to be set");
+      {
+	Directory dirObj(modelImageName);
+	if ((modelImageName!="") && ((!dirObj.exists()) || (!dirObj.isReadable())))
+	  {
+	    std::string msg;
+	    msg="Model image \""+modelImageName + "\" not found.";
+	    throw(AipsError(msg));
+	  }
+      }
 
 //-------------------------------------------------------------------
       // Load the selected MS.  The original ms (thems), the selected
@@ -587,15 +601,16 @@ Int main(int argc, char **argv)
       //detach the ms for cleaning up
       selectedMS=MeasurementSet();
     } 
-  catch (AipsError x) 
+  catch (AipsError& x) 
     {
-      cerr << "Caught exception " << endl;
-      cerr << x.getMesg() << endl;
+      cerr << "AipsError exception: " << x.getMesg() << endl;
+      //      RestartUI(RENTER);
       return(1);
     }
   catch(clError& x)
     {
       x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
+      //      RestartUI(RENTER);
       return(1);
     }
   cerr <<"OK" << endl;
