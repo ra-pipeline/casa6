@@ -57,8 +57,8 @@ using namespace std;
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
-  
-  SynthesisNormalizer::SynthesisNormalizer() : 
+
+  SynthesisNormalizer::SynthesisNormalizer() :
 				       itsImages(std::shared_ptr<SIImageStore>()),
 				       itsPartImages(Vector<std::shared_ptr<SIImageStore> >()),
                                        itsImageName(""),
@@ -71,16 +71,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsFacetImageStores.resize(0);
     itsPBLimit = 0.35;
   }
-  
-  SynthesisNormalizer::~SynthesisNormalizer() 
+
+  SynthesisNormalizer::~SynthesisNormalizer()
   {
     LogIO os( LogOrigin("SynthesisNormalizer","destructor",WHERE) );
     os << LogIO::DEBUG1 << "SynthesisNormalizer destroyed" << LogIO::POST;
     SynthesisUtilMethods::getResource("End SynthesisNormalizer");
 
   }
-  
-  
+
+
   void SynthesisNormalizer::setupNormalizer(Record normpars)
   {
     LogIO os( LogOrigin("SynthesisNormalizer","setupNormalizer",WHERE) );
@@ -94,8 +94,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         {
             throw( AipsError("psfcutoff not specified"));
         }
-          
-          
+
+
 
       if( normpars.isDefined("imagename") )  // A single string
 	{ itsImageName = normpars.asString( RecordFieldId("imagename")); }
@@ -130,8 +130,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       */
 
       if( normpars.isDefined("deconvolver") )  // A single string
-	{ String dec = normpars.asString( RecordFieldId("deconvolver")); 
-	  if (dec == "mtmfs") { itsMapperType="multiterm"; }
+	{ String dec = normpars.asString( RecordFieldId("deconvolver"));
+	  if (dec == "mtmfs" || dec == "asp") { itsMapperType="multiterm"; std::cout<< "2 MapperType " << itsMapperType << std::endl;}
 	  else itsMapperType="default";
 	}
       else
@@ -147,19 +147,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       else
 	{ itsNFacets = 1;}
 
-      if( normpars.isDefined("restoringbeam") ) 
-        { 
+      if( normpars.isDefined("restoringbeam") )
+        {
           if (normpars.dataType("restoringbeam")==TpString) {
-            itsUseBeam = normpars.asString( RecordFieldId("restoringbeam") ); }          
-          else 
-            { itsUseBeam = "";} 
+            itsUseBeam = normpars.asString( RecordFieldId("restoringbeam") ); }
+          else
+            { itsUseBeam = "";}
         }
       }
     catch(AipsError &x)
       {
 	throw( AipsError("Error in reading gather/scatter parameters: "+x.getMesg()) );
       }
-    
+
   }//end of setupParSync
 
 
@@ -177,15 +177,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//Bool doresidual = !dopsf;
         Bool doweight = dopsf ; //|| ( doresidual && ! itsImages->hasSensitivity() );
         //	Bool doweight = dopsf || ( doresidual && itsImages->getUseWeightImage(*(itsPartImages[0]->residual())) );
-	
-	os << "Gather "<< (doresidual?"residual":"") << ( (dopsf&&doresidual)?",":"")  
-	   << (dopsf?"psf":"") << ( (dopsf&&doweight)?",":"")  
-	   << (doweight?"weight":"")<< " images : " << itsPartImageNames 
+
+	os << "Gather "<< (doresidual?"residual":"") << ( (dopsf&&doresidual)?",":"")
+	   << (dopsf?"psf":"") << ( (dopsf&&doweight)?",":"")
+	   << (doweight?"weight":"")<< " images : " << itsPartImageNames
 	   << " onto :" << itsImageName << LogIO::POST;
-	
+
 	// Add intelligence to modify all only the first time, but later, only residual;
-	itsImages->resetImages( /*psf*/dopsf, /*residual*/doresidual, /*weight*/doweight ); 
-	
+	itsImages->resetImages( /*psf*/dopsf, /*residual*/doresidual, /*weight*/doweight );
+
 	for( uInt part=0;part<itsPartImages.nelements();part++)
 	  {
 	    itsImages->addImages( itsPartImages[part], /*psf*/dopsf, /*residual*/doresidual, /*weight*/doweight, /*griddedwt*/dodensity );
@@ -193,11 +193,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 
       }// end of image gathering.
-    
+
     // Normalize by the weight image.
     //    divideResidualByWeight();
     itsImages->releaseLocks();
-    
+
   }// end of gatherImages
 
   void SynthesisNormalizer::gatherPB()
@@ -236,15 +236,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     setupImagesOnDisk(); // To open up and initialize itsPartImages.
 
     //    os << "In ScatterModel : " << itsPartImages.nelements() << " for " << itsPartImageNames << LogIO::POST;
-    
+
     if( itsPartImages.nelements() > 0 ) // && itsImages->doesImageExist(modelName) )
       {
 	os << "Send the model from : " << itsImageName << " to all nodes :" << itsPartImageNames << LogIO::POST;
-	
+
 	// Make the list of model images. This list is of length >1 only for multi-term runs.
 	// Vector<String> modelNames( itsImages->getNTaylorTerms() );
 	// if( modelNames.nelements() ==1 ) modelNames[0] = itsImages->getName()+".model";
-	// if( modelNames.nelements() > 1 ) 
+	// if( modelNames.nelements() > 1 )
 	//   {
 	//     for( uInt nt=0;nt<itsImages->getNTaylorTerms();nt++)
 	//       modelNames[nt] = itsImages->getName()+".model.tt" + String::toString(nt);
@@ -253,14 +253,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	Vector<String> modelNames( itsImages->getNTaylorTerms() );
 	if( itsImages->getType()=="default" ) modelNames[0] = itsImages->getName()+".model";
-	if( itsImages->getType()=="multiterm" ) 
+	if( itsImages->getType()=="multiterm" )
 	  {
 	    for( uInt nt=0;nt<itsImages->getNTaylorTerms();nt++)
 	      modelNames[nt] = itsImages->getName()+".model.tt" + String::toString(nt);
 	  }
-	
-	
-	
+
+
+
 	for( uInt part=0;part<itsPartImages.nelements();part++)
 	  {
 	    itsPartImages[part]->setModelImage( modelNames );
@@ -268,9 +268,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	itsImages->releaseLocks();
       }
-    
+
   }// end of scatterModel
-  
+
   void SynthesisNormalizer::scatterWeightDensity()
   {
 
@@ -283,7 +283,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( itsPartImages.nelements() > 0 )
       {
 	os << "Send the gridded weight from : " << itsImageName << " to all nodes :" << itsPartImageNames << LogIO::POST;
-	
+
 	for( uInt part=0;part<itsPartImages.nelements();part++)
 	  {
 	    itsPartImages[part]->setWeightDensity( itsImages );
@@ -293,7 +293,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
   }// end of gatherImages
 
-  
+
 
   void SynthesisNormalizer::divideResidualByWeight()
   {
@@ -307,16 +307,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         { itsFacetImageStores[facet]->divideResidualByWeight( itsPBLimit , itsNormType ); }
     }
     itsImages->releaseLocks();
-    
+
   }
-  
+
   void SynthesisNormalizer::dividePSFByWeight()
   {
     LogIO os( LogOrigin("SynthesisNormalizer", "dividePSFByWeight",WHERE) );
     {
-     
+
       LatticeLocker lock1 (*(itsImages->psf()), FileLocker::Write);
-    
+
       if( itsNFacets==1) {
         itsImages->dividePSFByWeight(itsPBLimit);
       }
@@ -330,7 +330,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // Check PSF quality by fitting beams
     {
       itsImages->calcSensitivity();
-    
+
       itsImages->makeImageBeamSet(itsPsfcutoff);
       Bool verbose(False);
       if (itsUseBeam=="common") verbose=True;
@@ -356,10 +356,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void SynthesisNormalizer::divideModelByWeight()
   {
     LogIO os( LogOrigin("SynthesisNormalizer", "divideModelByWeight",WHERE) );
-    if( ! itsImages ) 
+    if( ! itsImages )
       {
 	//os << LogIO::WARN << "No imagestore yet. Trying to construct, so that the starting model can be divided by wt if needed...." << LogIO::POST;
-	
+
 	try
 	  {
 	    itsImages = makeImageStore( itsImageName );
@@ -408,7 +408,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os( LogOrigin("SynthesisNormalizer", "setImageStore", WHERE) );
     itsImages= imstore ;
-    
+
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -416,7 +416,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-  Bool SynthesisNormalizer::setupImagesOnDisk() 
+  Bool SynthesisNormalizer::setupImagesOnDisk()
   {
     LogIO os( LogOrigin("SynthesisNormalizer","setupImagesOnDisk",WHERE) );
 
@@ -427,13 +427,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Check if full images exist, and open them if possible.
     Bool foundFullImage=false;
     try
-      {
+      { std::cout<< "1MapperType " << itsMapperType << std::endl;
 	itsImages = makeImageStore( itsImageName );
-	foundFullImage = true;
+	foundFullImage = true;  std::cout<< "Done foundFullImage " << std::endl;
       }
     catch(AipsError &x)
       {
-	//throw( AipsError("Error in constructing a Deconvolver : "+x.getMesg()) );
+	throw( AipsError("Error in constructing a Deconvolver : "+x.getMesg()) ); //genie
 	err = err += String(x.getMesg()) + "\n";
 	foundFullImage = false;
       }
@@ -461,13 +461,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     os << LogIO::DEBUG2 << " Found part images : " << foundPartImages << LogIO::POST;
 
-    if( foundPartImages == false) 
-      { 
+    if( foundPartImages == false)
+      {
 	if( foundFullImage == true && itsPartImageNames.nelements()>0 )
 	  {
-	    // Pick the coordsys, etc from fullImage, and construct new/fresh partial images. 
+	    // Pick the coordsys, etc from fullImage, and construct new/fresh partial images.
 	    os << LogIO::DEBUG2 << "Found full image, but no partial images. Make partImStores for : " << itsPartImageNames << LogIO::POST;
-	    
+
 	    String imopen = itsImages->getName()+".residual"+((itsMapperType=="multiterm")?".tt0":"");
 	    Directory imdir( imopen );
 	    if( ! imdir.exists() )
@@ -490,7 +490,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	else
 	  {
-	    itsPartImages.resize(0); 
+	    itsPartImages.resize(0);
 	    foundPartImages = False;
 	  }
       }
@@ -509,13 +509,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     // Make sure all images exist and are consistent with each other. At the end, itsImages should be valid
-    if( foundPartImages == true ) // Partial Images exist. Check that 'full' exists, and do the gather. 
+    if( foundPartImages == true ) // Partial Images exist. Check that 'full' exists, and do the gather.
       {
 	if ( foundFullImage == true ) // Full image exists. Just check that shapes match with parts.
 	  {
 	    os << LogIO::DEBUG2 << "Partial and Full images exist. Checking if part images have the same shape as the full image : ";
 	    IPosition fullshape = itsImages->getShape();
-	    
+
 	    for ( uInt part=0; part < itsPartImages.nelements() ; part++ )
 	      {
 		IPosition partshape = itsPartImages[part]->getShape();
@@ -564,7 +564,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     else // No partial images supplied. Operating only with full images.
       {
-	if ( foundFullImage == true ) 
+	if ( foundFullImage == true )
 	  {
 	    os << LogIO::DEBUG2 << "Full images exist : " << itsImageName << LogIO::POST;
 	  }
@@ -574,22 +574,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
       }
 
-    // Remove ? 
+    // Remove ?
     itsImages->psf();
     itsImages->validate();
 
     // Set up facet Imstores..... if needed
     if( itsNFacets>1 )
       {
-        
+
         // First, make sure that full images have been allocated before trying to make references.....
-	//        if( ! itsImages->checkValidity(true/*psf*/, true/*res*/,true/*wgt*/,true/*model*/,false/*image*/,false/*mask*/,true/*sumwt*/ ) ) 
+	//        if( ! itsImages->checkValidity(true/*psf*/, true/*res*/,true/*wgt*/,true/*model*/,false/*image*/,false/*mask*/,true/*sumwt*/ ) )
 	//	    { throw(AipsError("Internal Error : Invalid ImageStore for " + itsImages->getName())); }
 
         //        Array<Float> ttt;
         //        (itsImages->sumwt())->get(ttt);
         //        cout << "SUMWT full : " << ttt <<  endl;
-        
+
         itsFacetImageStores.resize( itsNFacets*itsNFacets );
         for( uInt facet=0; facet<itsNFacets*itsNFacets; ++facet )
           {
@@ -610,7 +610,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(const String &imagename )
   {
     if( itsMapperType == "multiterm" )
-      { return std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, itsNTaylorTerms, true ));   }
+      { std::cout<< "trying to SynthesisNormalizer::makeImageStore " << itsMapperType << std::endl; return std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, itsNTaylorTerms, true ));   }
     else
       { return std::shared_ptr<SIImageStore>(new SIImageStore( imagename, true ));   }
     itsImages->releaseLocks();
@@ -657,7 +657,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    {
        // Copy the PSF from one facet to the center of the full image, to use for the minor cycle
     //
-    // This code segment will work for single and multi-term 
+    // This code segment will work for single and multi-term
     // - for single term, the index will always be 0, and SIImageStore's access functions know this.
     // - for multi-term, the index will be the taylor index and SIImageStoreMultiTerm knows this.
 
@@ -670,7 +670,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	IPosition trc=shape-1;
 	for(uInt tix=0; tix<2 * itsImages->getNTaylorTerms() - 1; tix++)
 	  {
-	    TempImage<Float> onepsf((itsFacetImageStores[0]->psf(tix))->shape(), 
+	    TempImage<Float> onepsf((itsFacetImageStores[0]->psf(tix))->shape(),
 				    (itsFacetImageStores[0]->psf(tix))->coordinates());
 	    onepsf.copyData(*(itsFacetImageStores[0]->psf(tix)));
 	    //now set the original to 0 as we have a copy of one facet psf
@@ -686,7 +686,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
       //      cout << "In setPsfFromOneFacet : sumwt : " << itsImages->sumwt()->get() << endl;
-  
+
    }
 
 

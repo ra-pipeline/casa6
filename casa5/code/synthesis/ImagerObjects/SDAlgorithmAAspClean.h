@@ -30,6 +30,7 @@
 #define SYNTHESIS_SDALGORITHMAASPCLEAN_H
 
 #include <ms/MeasurementSets/MeasurementSet.h>
+#include <synthesis/MeasurementComponents/SkyModel.h>
 #include <casa/Arrays/Matrix.h>
 #include <images/Images/ImageInterface.h>
 #include <images/Images/PagedImage.h>
@@ -52,30 +53,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
 
     // Empty constructor
-    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int stoppointmode = -1);
+    SDAlgorithmAAspClean(casacore::uInt nTaylorTerms, casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int stoppointmode = -1);
     virtual  ~SDAlgorithmAAspClean();
+
+    void restore(std::shared_ptr<SIImageStore> imagestore);
 
   protected:
 
     // Local functions to be overloaded by various algorithm deconvolvers.
-    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
-    virtual void initializeDeconvolver();
-    virtual void finalizeDeconvolver();
+    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    void initializeDeconvolver();
+    void finalizeDeconvolver();
+    casacore::uInt getNTaylorTerms(){ return itsNTerms; };
 
-
-    /*
-    void findNextComponent( casacore::Float loopgain );
-    void updateModel();
-    void updateResidual();
-    */
-
-    /*
-    casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
-    casacore::Float itsComp;
-    */
-    //casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
-
-    casacore::Vector< casacore::Array<casacore::Float> >tsMatPsf, itsMatResidual, itsMatModel;
+    casacore::Vector< casacore::Array<casacore::Float> >itsMatPsfs, itsMatResiduals, itsMatModels;
     casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     AspMatrixCleaner itsCleaner;
@@ -84,13 +75,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Float itsFusedThreshold;
     casacore::uInt itsNTerms;
 
-    /*
-    casacore::IPosition itsMaxPos;
-    casacore::Float itsPeakResidual;
-    casacore::Float itsModelFlux;
-    */
     private:
-    casacore::Bool itsMCsetup; // if we should do setup or not   
+    casacore::Bool itsMCsetup; // if we should do setup or not
     casacore::Float itsPrevPsfWidth;
     bool itsIsSingle;
 

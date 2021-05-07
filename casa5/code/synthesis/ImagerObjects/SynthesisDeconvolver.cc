@@ -947,10 +947,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename )
   {
     std::shared_ptr<SIImageStore> imstore;
-    if( itsDeconvolver->getAlgorithmName() == "mtmfs" )
-      {  imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true ) ); }
+    if (itsDeconvolver->getAlgorithmName() == "mtmfs" ||
+        itsDeconvolver->getAlgorithmName() == "asp")
+    {
+      std::cout << "The " << itsDeconvolver->getAlgorithmName() << " is calling SIImageStoreMultiTerm to makeImageStore" << std::endl;
+      imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true ) );
+      std:cout << "Done successfully" << std::endl;
+    }
     else
-      {  imstore.reset( new SIImageStore( imagename, true ) ); }
+      imstore.reset( new SIImageStore( imagename, true ) );
 
     return imstore;
 
