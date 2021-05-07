@@ -348,6 +348,7 @@ void PlotMSCTAverager::simpleAccumulate (ROCTIter& cti)
 
   Cube<Complex> iterCParam;
   Cube<Float> iterFParam, iterParamErr, iterSnr, iterWt;
+  Cube<Bool> iterFlag;
   Vector<Double> iterFreq;
 
   if (isComplex_p) {
@@ -360,6 +361,7 @@ void PlotMSCTAverager::simpleAccumulate (ROCTIter& cti)
   }
   iterParamErr.reference(cti.paramErr());
   iterSnr.reference(cti.snr());
+  iterFlag.reference(cti.flag());
   iterFreq.reference(cti.freq());
 
   try {
@@ -407,7 +409,7 @@ void PlotMSCTAverager::simpleAccumulate (ROCTIter& cti)
         IPosition inPos(3, ipol, ichan, ibln);
         IPosition outPos(3, ipol, outchan, obln);
 
-        if (!cti.flag()(inPos)) { // input UNflagged
+        if (!iterFlag(inPos)) { // input UNflagged
           accumulate = true;
 
           if (avgFlag_(outPos)) {  // output flagged
