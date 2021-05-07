@@ -43,8 +43,8 @@
 #include <synthesis/TransformMachines2/VBStoreHPG.h>
 #include <synthesis/TransformMachines2/MyCFArray.h>
 //#include <synthesis/TransformMachines2/hpg.hpp>
-#include <hpg.hpp>
-#include <hpg_indexing.hpp>
+#include <hpg/hpg.hpp>
+#include <hpg/hpg_indexing.hpp>
 #define HPGNPOL 2
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -206,7 +206,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void setModelImage(const std::string& HPGModelImageName) {HPGModelImageName_p = HPGModelImageName;}
 
     //    virtual void sendModelImage(const std::unique_ptr<hpg::GridValueArray>& HPGModelImage)
-    virtual void sendModelImage(const std::string& HPGModelImageName,
+    virtual bool sendModelImage(const std::string& HPGModelImageName,
 				const std::array<unsigned, 4>& gridSize);
 
     virtual void initGridder(const uInt& NProcs,

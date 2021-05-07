@@ -1,4 +1,4 @@
-#include <hpg.hpp>
+#include <hpg/hpg.hpp>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
   namespace refim{

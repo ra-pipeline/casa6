@@ -43,7 +43,7 @@
 #include <casa/Logging/LogSink.h>
 #include <casa/Logging/LogMessage.h>
 #include <casa/OS/Timer.h>
-#include <hpg.hpp>
+//#include <hpg.hpp>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
   using namespace vi;
