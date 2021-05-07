@@ -506,6 +506,7 @@ void PlotMSCTAverager::antennaAccumulate (ROCTIter& cti) {
   // Param cubes for this iteration
   Cube<Complex> iterCParam;
   Cube<Float> iterFParam, iterParamErr, iterSnr, iterWt;
+  Cube<Bool> iterFlag;
   Vector<Double> iterFreq;
 
   if (isComplex_p) {
@@ -518,6 +519,7 @@ void PlotMSCTAverager::antennaAccumulate (ROCTIter& cti) {
   }
   iterParamErr.reference(cti.paramErr());
   iterSnr.reference(cti.snr());
+  iterFlag.reference(cti.flag());
   iterFreq.reference(cti.freq());
 
   try {
@@ -566,7 +568,7 @@ void PlotMSCTAverager::antennaAccumulate (ROCTIter& cti) {
 
         // Consider accumulation according to state of flags
         IPosition inPos(3, ipol, ichan, ibln);
-        if (!cti.flag()(inPos)) { // input UNflagged
+        if (!iterFlag(inPos)) { // input UNflagged
           // we will accumulate both ants
           accum_i = accum_j = true;
 
