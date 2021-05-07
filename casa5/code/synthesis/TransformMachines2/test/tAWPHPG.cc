@@ -390,11 +390,11 @@ Int main(int argc, char **argv)
   //
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
-  string MSNBuf,ftmName="awphpg",cfCache="testCF.cf", fieldStr="", spwStr="*", uvDistStr="",
+  string MSNBuf,ftmName="awphpg",cfCache, fieldStr="", spwStr="*", uvDistStr="",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",refFreqStr="3.0e9", weighting="natural";
 
   float refFreq=3e09, freqBW=3e9, cellSize;
-  int NX=256, NY=256, cfBufferSize=512, cfOversampling=20, nW=1;
+  int NX, NY, cfBufferSize=512, cfOversampling=20, nW=1;
   int nInt=200;
   int nchan=1000;
   Bool WBAwp=true;
@@ -421,8 +421,11 @@ Int main(int argc, char **argv)
   double griddingTime=0;
   try
     {
-      if (phaseCenter=="") AipsError("The phasecenter parameter needs to be set");
-      if (refFreqStr=="") AipsError("The reffreq parameter needs to be set");
+      if (phaseCenter=="") throw(AipsError("The phasecenter parameter needs to be set"));
+      if (refFreqStr=="")  throw(AipsError("The reffreq parameter needs to be set"));
+      if (NX<=0)           throw(AipsError("The imsize parameter needs to be set to a positive finite value"));
+      if (cellSize<=0)     throw(AipsError("The cellsize parameter needs to be set to a positive finite value"));
+      
       {
 	Directory dirObj(modelImageName);
 	if ((modelImageName!="") && ((!dirObj.exists()) || (!dirObj.isReadable())))
