@@ -74,7 +74,7 @@ public:
   casacore::Matrix<casacore::Float>  getterDAsp() { return dAsp; }
 };
 
-void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1d_array &grad, void *ptr) 
+void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1d_array &grad, void *ptr)
 {
     // retrieve params for GSL bfgs optimization
     casa::ParamAlglibObj *MyP = (casa::ParamAlglibObj *) ptr; //re-cast back to ParamAlglibObj to retrieve images
@@ -107,7 +107,7 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
     {
         amp = x[2*k];
         double scale = x[2*k+1];
-        //std::cout << "f: amp " << amp << " scale " << scale << std::endl;
+        std::cout << "f: amp " << amp << " scale " << scale << std::endl;
 
       if (isnan(amp) || scale < 0.4) // GSL scale < 0
       {
@@ -201,7 +201,7 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
     //std::cout << "after f " << func << std::endl;
 
     grad[0] = dA;
-    grad[1] = dS; 
+    grad[1] = dS;
 }
 
 

@@ -72,7 +72,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsPrevPsfWidth(0),
     itsIsSingle(isSingle)
   {
-    itsAlgorithmName = String("asp");
+    itsAlgorithmName = String(/*"asp"*/"mtmfs");
   }
 
   SDAlgorithmAAspClean::~SDAlgorithmAAspClean()

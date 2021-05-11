@@ -116,7 +116,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmHogbomClean());
 	  }
-	else if(decpars.algorithm==String("mtmfs"))
+	else if(decpars.algorithm==String(/*"mtmfs"*/"mtmfsreal"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMSMFS( decpars.nTaylorTerms, decpars.scales, decpars.scalebias ));
 	  }
@@ -144,7 +144,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMEM( "entropy" ));
 	  }
-	else if (decpars.algorithm==String("asp"))
+	else if (decpars.algorithm==String(/*"asp"*/"mtmfs"))
 	  {
       bool isSingle = false;
       if (decpars.specmode == String("mfs"))

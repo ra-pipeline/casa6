@@ -153,9 +153,6 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   LogIO os(LogOrigin("AspMatrixCleaner", "aspclean()", WHERE));
   os << LogIO::NORMAL1 << "Asp clean algorithm" << LogIO::POST;
 
-
-  Int scale;
-
   AlwaysAssert(itsScalesValid, AipsError);
   //no need to use all cores if possible
   Int nth = itsNscales;
@@ -273,8 +270,6 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   support(0) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(0)); //ms-clean's way
   support(1) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(1));
   IPosition inc(model.shape().nelements(), 1);
-  Int nx=model.shape()(0);
-  Int ny=model.shape()(1);
 
   for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
   {
@@ -905,8 +900,8 @@ void AspMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& sc
     {
       for (int i = 0; i < nx; i++)
       {
-        const int px = i - refi;
-        const int py = j - refj;
+        //const int px = i - refi;
+        //const int py = j - refj;
         //iscale(i,j) = gbeam(px, py); // gbeam with the above def is equivalent to the following
         iscale(i,j) = (1.0/(sqrt(2*M_PI)*scaleSize))*exp(-(pow(i-refi,2) + pow(j-refj,2))*0.5/pow(scaleSize,2)); //this is for 1D, but represents Sanjay's and gives good init scale
         //iscale(i,j) = (1.0/(2*M_PI*pow(scaleSize,2)))*exp(-(pow(i-refi,2) + pow(j-refj,2))*0.5/pow(scaleSize,2)); // this is for 2D, gives unit area but bad init scale (always picks 0)
@@ -951,8 +946,8 @@ void AspMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleS
     {
       for (int i = 0; i < nx; i++)
       {
-        const int px = i;
-        const int py = j;
+        //const int px = i;
+        //const int py = j;
         // iscale(i,j) = gbeam(px, py); // this is equivalent to the following with the above gbeam definition
         // This is for 1D, but represents Sanjay's and gives good init scale
         // Note that "amp" is not used in the expression
@@ -999,6 +994,7 @@ void AspMatrixCleaner::setInitScaleXfrs(const Float width)
   }
 }
 
+// no longer used
 // calculate the convolutions of the psf with the initial scales
 void AspMatrixCleaner::setInitScalePsfs()
 {
@@ -1202,7 +1198,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     {
       // Find absolute maximum for the dirty image
       maxima(scale) = 0;
-      posMaximum[scale] = IPosition(itsDirty->shape().nelements(), 0);
+      posMaximum[scale] = IPosition(2/*itsDirty->shape().nelements()*/, 0);
 
       /* debug info
       Float maxVal=0;
@@ -1285,7 +1281,11 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
   // Dirty * initial scales
   Matrix<Complex> dirtyFT;
-  fft.fft0(dirtyFT, *itsDirty);
+  if (ntaylor_p > 1) //wide-band
+    fft.fft0(dirtyFT, vecDirty_p[0]); //use 0 nterm residual to getActiveSetAspen
+  else //narrow-band
+    fft.fft0(dirtyFT, *itsDirty);
+
   itsDirtyConvInitScales.resize(0);
   itsDirtyConvInitScales.resize(itsNInitScales); // 0, 1width, 2width, 4width and 8width
   //cout << "itsInitScaleSizes.size() " << itsInitScaleSizes.size() << " itsInitScales.size() " << itsInitScales.size() << " NInitScales # " << itsNInitScales << endl;
@@ -1293,7 +1293,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
   {
     Matrix<Complex> cWork;
 
-    itsDirtyConvInitScales[scale] = Matrix<Float>(itsDirty->shape());
+    itsDirtyConvInitScales[scale] = Matrix<Float>(psfShape_p);
     cWork=((dirtyFT)*(itsInitScaleXfrs[scale]));
     fft.fft0((itsDirtyConvInitScales[scale]), cWork, false);
     fft.flip((itsDirtyConvInitScales[scale]), false, false);
@@ -1304,15 +1304,16 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
   float strengthOptimum = 0.0;
   int optimumScale = 0;
-  IPosition positionOptimum(itsDirty->shape().nelements(), 0);
+  IPosition positionOptimum(2/*itsDirty->shape().nelements()*/, 0); cout << "position size " << (vecDirty_p[0]).shape().nelements() << endl;
   itsGoodAspActiveSet.resize(0);
   itsGoodAspAmplitude.resize(0);
   itsGoodAspCenter.resize(0);
 
   maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
   os << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
-  // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
-  // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
+  //cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
+  cout << " its itsDirty is " << (vecDirty_p[0])(positionOptimum);
+  cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << endl;
 
 
   itsStrengthOptimum = strengthOptimum;
@@ -1346,9 +1347,21 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 	      x[i+1] = tempx[i+1];
 	  }
 
-	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
     ParamAlglibObj *ptrParam;
+    /*if (ntaylor_p > 1) //wide-band
+    {
+      ParamAlglibObj optParam(vecDirty_p[0], vecPsfFT_p[0], activeSetCenter, fft);
+      ptrParam = &optParam;
+    }
+    else //narrow-band
+    {*/
+    /*itsDirty=new Matrix<Float>(psfShape_p);
+    itsDirty->assign(vecDirty_p[0]);
+    itsXfr=new Matrix<Complex>();
+    itsXfr->assign(vecPsfFT_p[0]);*/
+	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
     ptrParam = &optParam;
+    //}
 
 	  real_1d_array s = "[1,1]";
 	  double epsg = 1e-3;
@@ -1668,19 +1681,6 @@ Bool AspMatrixCleaner::setNTaylorTerms(const int & nterms)
    return true;
 }
 
-bool AspMatrixCleaner::setMTPsf(int order, Matrix<Float> & psf)
-{
-  AlwaysAssert((order >= (int)0 && order < (int)vecPsfFT_p.nelements()), AipsError);
-  if (order == 0)
-    AlwaysAssert(validatePsf(psf), AipsError);
-
-  // Directly store the FFT of the PSFs.
-  // The FT'd matrix is reshaped automatically.
-  fft.fft0(vecPsfFT_p[order], psf, false);
-
-  return true;
-}
-
 Int AspMatrixCleaner::allocateMemory(casacore::Int nx,casacore::Int ny)
 {
   LogIO os(LogOrigin("AspMatrixCleaner", "allocateMemory()", WHERE));
@@ -1774,10 +1774,40 @@ Int AspMatrixCleaner::setSupport(const Float scaleSize, const Int& nx, const Int
   return psupport;
 }
 
+bool AspMatrixCleaner::setMTPsf(int order, Matrix<Float> & psf)
+{
+  AlwaysAssert((order >= (int)0 && order < (int)vecPsfFT_p.nelements()), AipsError);
+  if (order == 0)
+  {
+    AlwaysAssert(validatePsf(psf), AipsError);
+    psfShape_p.resize(0, false);
+    psfShape_p=psf.shape(); // init this so wide-band can re-use narrow-band code
+  }
+
+  // Directly store the FFT of the PSFs.
+  // The FT'd matrix is reshaped automatically.
+  fft.fft0(vecPsfFT_p[order], psf, false);
+
+  if (order == 0)
+  {
+    itsXfr = new Matrix<Complex>();
+    itsXfr->assign(vecPsfFT_p[0]);
+  }
+
+  return true;
+}
+
 Bool AspMatrixCleaner::setResidual(int order, Matrix<Float> & dirty)
 {
   AlwaysAssert((order >= (int)0 && order < (int)vecDirty_p.nelements()), AipsError);
   vecDirty_p[order].reference(dirty);
+
+  if (order == 0)
+  {
+    itsDirty=new Matrix<Float>(psfShape_p);
+    itsDirty->assign(vecDirty_p[0]);
+  }
+
   return true;
 }
 
