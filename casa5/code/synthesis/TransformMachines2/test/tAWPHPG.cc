@@ -565,6 +565,16 @@ Int main(int argc, char **argv)
 	unsigned long vol=0;
 	ProgressMeter pm(1.0, selectedMS.nrow(),
 			 "Gridding", "","","",true);
+
+	casa::refim::FTMachine::Type dataCol=casa::refim::FTMachine::CORRECTED;
+	if(selectedMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
+	else
+	  {
+	    LogIO log_l(LogOrigin("tAWPHPG","main"));
+	    log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
+	    dataCol = casa::refim::FTMachine::OBSERVED;
+	  }
+
 	for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
 	  {
 	    for (vi2.origin(); vi2.more(); vi2.next())
@@ -576,7 +586,15 @@ Int main(int argc, char **argv)
 
 		//cft.get(*vb, cl);
 		//vb->setVisCube(vb->visCubeModel());
-		vb->setVisCube(vb->visCubeCorrected());
+
+		// Check if CORRECTED_DATA column exits.  Hope is that
+		// the VisBuffer does reasonable caching (i.e., the
+		// hope is that the code below does not read the data
+		// twice).
+		if (dataCol==casa::refim::FTMachine::CORRECTED)
+		  vb->setVisCube(vb->visCubeCorrected());
+		else
+		  vb->setVisCube(vb->visCube());
 
 		ftm->put(*vb);	
 
