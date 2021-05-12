@@ -372,11 +372,13 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
                                         Vector<Int>& convFuncRowMap, Bool getConjConvFunc,
 					const MVDirection& extraShift, const Bool useExtraShift)
 {
+    // cerr << "HetArrayConvFunc::findConvFunction start visFreq.nelements(): " << visFreq.nelements() << endl; // benlog
 
     storeImageParams(iimage,vb);
     convFuncChanMap.resize(vb.nChannels());
     Vector<Double> beamFreqs;
     findUsefulChannels(convFuncChanMap, beamFreqs, vb, visFreq);
+    //cerr << "SPW " << vb.spectralWindow() << "   beamFreqs "<< beamFreqs <<  " chamMap " << convFuncChanMap << endl;
     Int nBeamChans=beamFreqs.nelements();
     /////For now not doing beam rotation or squints but to be enabled easily
     convFuncPolMap.resize(vb.nCorrelations());
@@ -418,6 +420,12 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
     }
     actualConvIndex_p=convIndex(vb, visFreq.nelements());
+    Int actualConvIndexOld_p=convIndexOld(vb);
+
+    if (actualConvIndex_p != actualConvIndexOld_p) {
+        cerr << "convIndex making a difference, actualconvindex: " << actualConvIndex_p << " actualconvindexold: " << actualConvIndexOld_p << endl; // benlog
+    }
+    cerr << "HetArrayConvFunc::findConvFunction visFreq.nelements(): " << visFreq.nelements() << endl; // benlog
     //cerr << "actual conv index " << actualConvIndex_p << " doneMainconv " << doneMainConv_p << endl;
     if(doneMainConv_p.shape()[0] < (actualConvIndex_p+1)) {
         //cerr << "resizing DONEMAIN " <<   doneMainConv_p.shape()[0] << endl;
@@ -436,9 +444,10 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
     ////Trap for cases when the selection seem to have changed
     if(doneMainConv_p[actualConvIndex_p]){
-      if(nBeamChans != (*convFunctions_p[actualConvIndex_p]).shape()[3])
+      if(nBeamChans != (*convFunctions_p[actualConvIndex_p]).shape()[3]) {
+        cerr << "HetArrayConvFunc::findConvFunction making a difference " << nBeamChans << " != " << (*convFunctions_p[actualConvIndex_p]).shape()[3] << endl;
 	doneMainConv_p[actualConvIndex_p]=False;
-      
+      }
     }
 
 
@@ -451,6 +460,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     // Set up the convolution function.
     Int nx=nx_p;
     Int ny=ny_p;
+    // cerr << "HetArrayConvFunc::findConvFunction nx/ny: " << nx << "/" << ny << endl; // benlog
     Int support=max(nx_p, ny_p)/10;
     Int convSampling=1;
     if(!doneMainConv_p[actualConvIndex_p]) {
@@ -488,7 +498,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     pixFieldDir(0)=-pixFieldDir(0)*2.0*C::pi/Double(nx)/Double(convSamp);
     pixFieldDir(1)=-pixFieldDir(1)*2.0*C::pi/Double(ny)/Double(convSamp);
 
-  
+
     if(!doneMainConv_p[actualConvIndex_p]) {
       //cerr << "doneMainConv_p " << actualConvIndex_p << endl;
 
@@ -595,48 +605,48 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
                     //tim.mark();
                     //pB2Screen.set(Complex(1.0,0.0));
                     SubImage<Complex> subim2(pB2Screen, slin, true);
-					subim2.set(Complex(1.0,0.0));
-                    
-					if(nchan_p >1 || !getConjConvFunc){
-						//one antenna
-						(antMath_p[k])->applyPB(subim2, subim2, direction1_p);
-						//Then the other
-						(antMath_p[j])->applyPB(subim2, subim2, direction2_p);
-					}
-					else{
-						//direct frequency PB
-						//cerr << "orig coords " << subim.coordinates().toWorld(IPosition(4,0,0,0,0)) << " conj coords " <<  subim2.coordinates().toWorld(IPosition(4,0,0,0,0)) << endl;
-						//cerr << "incr " << subim.coordinates().increment() << "   " << subim2.coordinates().increment() << endl;
-						subim2.copyData(subim);
-						//Now do the conjugate freq multiplication
-						(antMath_p[k])->applyVP(subim2, subim2, direction1_p);
-
-						//Then the other
-						(antMath_p[j])->applyVP(subim2, subim2, direction2_p);
-						
-						/*
-						//one antenna
-						(antMath_p[k])->applyPB(subim2, subim2, direction1_p);
-						//Then the other
-						(antMath_p[j])->applyPB(subim2, subim2, direction2_p);
-						*/
-					}
+                    subim2.set(Complex(1.0,0.0));
+    
+                    if(nchan_p >1 || !getConjConvFunc){
+                            //one antenna
+                            (antMath_p[k])->applyPB(subim2, subim2, direction1_p);
+                            //Then the other
+                            (antMath_p[j])->applyPB(subim2, subim2, direction2_p);
+                    }
+                    else{
+                            //direct frequency PB
+                            //cerr << "orig coords " << subim.coordinates().toWorld(IPosition(4,0,0,0,0)) << " conj coords " <<  subim2.coordinates().toWorld(IPosition(4,0,0,0,0)) << endl;
+                            //cerr << "incr " << subim.coordinates().increment() << "   " << subim2.coordinates().increment() << endl;
+                            subim2.copyData(subim);
+                            //Now do the conjugate freq multiplication
+                            (antMath_p[k])->applyVP(subim2, subim2, direction1_p);
+            
+                            //Then the other
+                            (antMath_p[j])->applyVP(subim2, subim2, direction2_p);
+            
+                            /*
+                            //one antenna
+                            (antMath_p[k])->applyPB(subim2, subim2, direction1_p);
+                            //Then the other
+                            (antMath_p[j])->applyPB(subim2, subim2, direction2_p);
+                            */
+                    }
                     //tim.show("After Apply2 ");
                     //tim.mark();
 					//wtime1+=omp_get_wtime()-wtime0;
                     //subim.copyData((LatticeExpr<Complex>) (iif(abs(subim)> 5e-2, subim, 0)));
                     //subim2.copyData((LatticeExpr<Complex>) (iif(abs(subim2)> 25e-4, subim2, 0)));
 
-					//wtime0=omp_get_wtime();
-					ft_p.c2cFFTInDouble(subim);
-					ft_p.c2cFFTInDouble(subim2);
-					//ft_p.c2cFFT(subim);
-					//ft_p.c2cFFT(subim2);
-					//wtime2+=omp_get_wtime()-wtime0;
+                    //wtime0=omp_get_wtime();
+                    ft_p.c2cFFTInDouble(subim);
+                    ft_p.c2cFFTInDouble(subim2);
+                    //ft_p.c2cFFT(subim);
+                    //ft_p.c2cFFT(subim2);
+                    //wtime2+=omp_get_wtime()-wtime0;
                     //  tim.show("after ffts ");
 
 
-                }
+                } // for (Int kk=0; kk < nBeamChans; ++kk) {
 		//cerr << "Apply " << wtime1 << "  fft " << wtime2 << endl;
                 /*
                 if(nBeamChans >1){
@@ -759,9 +769,9 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
 
         doneMainConv_p[actualConvIndex_p]=true;
-	convFunctions_p.resize(actualConvIndex_p+1);
-	convWeights_p.resize(actualConvIndex_p+1);
-	convSupportBlock_p.resize(actualConvIndex_p+1);
+        convFunctions_p.resize(actualConvIndex_p+1);
+        convWeights_p.resize(actualConvIndex_p+1);
+        convSupportBlock_p.resize(actualConvIndex_p+1);
 	//Using conjugate change support to be larger of either
 	if((nchan_p == 1) && getConjConvFunc) {
 	  Int conjsupp=conjSupport(beamFreqs) ;
@@ -848,7 +858,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     ///vb
     ndishpair=max(convFuncRowMap)+1;
 
-    //convSupportBlock_p.resize(actualConvIndex_p+1);
+    // convSupportBlock_p.resize(actualConvIndex_p+1);
     convSizes_p.resize(actualConvIndex_p+1);
     //convSupportBlock_p[actualConvIndex_p]=new Vector<Int>(ndishpair);
     //(*convSupportBlock_p[actualConvIndex_p])=convSupport_p;
@@ -861,28 +871,28 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     */
 
     convFunc_p.resize();
-	if((nchan_p == 1) && getConjConvFunc) {
-	  // cerr << this << " recovering " << actualConvIndex_p <<  "   " <<convFunctionsConjFreq_p.size() << endl;
-	  if(Int(convFunctionsConjFreq_p.size()) <= actualConvIndex_p){
-	    fillConjConvFunc(beamFreqs);
-	    
-	  }
-		convFunc_p=(*convFunctionsConjFreq_p[actualConvIndex_p]);
-	}
-	else{
-		
-		convFunc_p=(*convFunctions_p[actualConvIndex_p]);
-	}
-	
+    if((nchan_p == 1) && getConjConvFunc) {
+        // cerr << this << " recovering " << actualConvIndex_p <<  "   " <<convFunctionsConjFreq_p.size() << endl;
+        if(Int(convFunctionsConjFreq_p.size()) <= actualConvIndex_p){
+            fillConjConvFunc(beamFreqs);
+        }
+        convFunc_p=(*convFunctionsConjFreq_p[actualConvIndex_p]);
+    }
+    else{
+        convFunc_p=(*convFunctions_p[actualConvIndex_p]);
+    }
+
     weightConvFunc_p.resize();
     weightConvFunc_p=(*convWeights_p[actualConvIndex_p]);
 
 
     // cerr << "convfunc shapes " <<  convFunc_p.shape() <<  "   " << weightConvFunc_p.shape() << "  " << convSize_p << " pol " << nBeamPols << "  chan " << nBeamChans << " ndishpair " << ndishpair << endl;
-     /////Due to a bug in buildCoordSysCore...sometimes an image bigger
+    /////Due to a bug in buildCoordSysCore...sometimes an image bigger
     ///than the spw selection chosen  is made
-     if(nBeamChans > convFunc_p.shape()[3])
-       nBeamChans = convFunc_p.shape()[3];
+    if(nBeamChans > convFunc_p.shape()[3]) {
+        cerr << "HetArrayConvFunc::findConvFunction making a difference nBeamChans " << nBeamChans << " != convFunc_p.shape()[3] " << convFunc_p.shape()[3] << endl; // benlog
+        nBeamChans = convFunc_p.shape()[3];
+    }
     //convSupport_p.resize();
     //convSupport_p=(*convSupportBlock_p[actualConvIndex_p]);
     Bool delc;
@@ -895,7 +905,6 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
     #pragma omp parallel default(none) firstprivate(convstor, weightstor, dirX, dirY, elconvsize, ndishpair, nBeamChans, nBeamPols)
     {
-      
         #pragma omp for
         for(Int iy=0; iy<elconvsize; ++iy) {
             applyGradientToYLine(iy,  convstor, weightstor, dirX, dirY, elconvsize, ndishpair, nBeamChans, nBeamPols);
