@@ -175,7 +175,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false), paNdxProcessed_p(),
       visResampler_p(), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
     rotatedConvFunc_p(),
-      runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), po_p()
+      runTime1_p(0.0), previousSPWID_p(-1), self_p(), vb2CFBMap_p(), po_p(),wbAWP_p(true)
   {
     //    convSize=0;
     tangentSpecified_p=false;
@@ -238,7 +238,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rotateOTFPAIncr_p(0.1),
       Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
       visResampler_p(visResampler), sensitivityPatternQualifier_p(-1),sensitivityPatternQualifierStr_p(""),
-      rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), po_p()
+      rotatedConvFunc_p(), runTime1_p(0.0),  previousSPWID_p(-1),self_p(), vb2CFBMap_p(), po_p(),wbAWP_p(true)
   {
     //convSize=0;
     tangentSpecified_p=false;
@@ -278,12 +278,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     po_p = new PointingOffsets();
     po_p->setOverSampling(convSampling);
     vb2CFBMap_p->setPOSigmaDev(pointingOffsetSigDev);
+    wbAWP_p=convFuncCtor_p->isWBAWP();
+
   }
   //
   //---------------------------------------------------------------
   //
   AWProjectFT::AWProjectFT(const RecordInterface& stateRec)
-    : FTMachine(),Second("s"),Radian("rad"),Day("d"),visResampler_p(), self_p(), vb2CFBMap_p(), po_p()
+    : FTMachine(),Second("s"),Radian("rad"),Day("d"),visResampler_p(), self_p(), vb2CFBMap_p(), po_p(),wbAWP_p(true)
   {
     //
     // Construct from the input state record
@@ -368,7 +370,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	
 	padding_p=other.padding_p;
-	nWPlanes_p=other.nWPlanes_p;
 	imageCache=other.imageCache;
 	cachesize=other.cachesize;
 	tilesize=other.tilesize;
@@ -426,6 +427,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	vb2CFBMap_p = other.vb2CFBMap_p;
 	po_p = other.po_p;
 	//	self_p = other.self_p;
+	wbAWP_p=other.wbAWP_p;
       };
     return *this;
   };
@@ -1973,7 +1975,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    {
 	      griddedData.resize(griddedData2.shape());
 	      convertArray(griddedData, griddedData2);
-	      //storeArrayAsImage(String("cgrid_"+visResampler_p->name()+".im"), image->coordinates(), griddedData);
+	      storeArrayAsImage(String("cgrid_"+visResampler_p->name()+".im"), image->coordinates(), griddedData);
 	    }
 	    LatticeFFT::cfft2d(darrayLattice,false);
 	    griddedData.resize(griddedData2.shape());
@@ -2426,6 +2428,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    Vector<Int> ConjCFMap, CFMap;
 
     vbs.vb_p = &vb;
+    vbs.wbAWP_p=wbAWP_p;
+    vbs.ftmType_p=ftmType_p;
+    vbs.nWPlanes_p = nWPlanes_p;
     makeCFPolMap(vb,cfStokes_p,CFMap_p);
     makeConjPolMap(vb,CFMap_p,ConjCFMap_p);
 
@@ -2474,7 +2479,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    casacore::Vector<casacore::Vector<casacore::Double> > po = po_p->pullPointingOffsets();
     //    cerr << po.shape() << " " << po << endl;
     
-    if (makingPSF){
+    if (makingPSF || (vbs.ftmType_p==casa::refim::FTMachine::WEIGHT)){
       cfwts2_p->invokeGC(vbs.spwID_p);
       vb2CFBMap_p->setDoPointing(doPointing);
       vb2CFBMap_p->makeVBRow2CFBMap(*cfwts2_p,

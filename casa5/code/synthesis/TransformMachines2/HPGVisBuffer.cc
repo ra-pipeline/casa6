@@ -2,6 +2,7 @@
 #include <synthesis/TransformMachines2/VBStore.h>
 //#include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/CFDefs.h>
+#include <synthesis/TransformMachines2/FTMachine.h>
 
 #include <hpg/hpg.hpp>
 #include <hpg/hpg_indexing.hpp>
@@ -122,8 +123,12 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 				      //if (!casaVB.flagCube()(ipol, ichan, irow))
 				      if (!casaVBS.flagCube_p(ipol,ichan,irow))
 					{
-					  vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
-					  //vis[visVecElement] = casaVB.visCube()(ipol, ichan, irow);
+					  if ((casaVBS.ftmType_p==casa::refim::FTMachine::WEIGHT)||
+					      (casaVBS.ftmType_p==casa::refim::FTMachine::PSF))
+					    vis[visVecElement] = std::complex<double>(1.0,0.0);
+					  else
+					    vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
+
 					  wt[visVecElement]=casaVBS.imagingWeight_p(ichan,irow);
 					  //sumwt(targetIMPol,targetIMChan) += wt[visVecElement];
 					}
@@ -163,12 +168,30 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 			    }
 			} // End poln-loop
 
-		      hpgUVW={casaVBS.uvw_p(0,irow),
-			      casaVBS.uvw_p(1,irow),
-			      casaVBS.uvw_p(2,irow)};
-		      //hpg::vis_frequency_fp frequency=casaVB.getFrequencies(irow)(ichan);
 		      hpg::vis_frequency_fp frequency=freq[ichan];
-		      dphaseHPG=-2.0*C::pi*dphase[irow]*frequency/C::c;
+		      if (casaVBS.ftmType_p==casa::refim::FTMachine::PSF)
+			{
+			  // Grid just the pure weights
+			  hpgUVW={casaVBS.uvw_p(0,irow),
+				  casaVBS.uvw_p(1,irow),
+				  casaVBS.uvw_p(2,irow)};
+			  dphaseHPG=0.0;
+			}
+		      else if (casaVBS.ftmType_p==casa::refim::FTMachine::WEIGHT)
+			{
+			  // Grid CFs at the center of the uv-grid
+			  hpgUVW={0.0, 0.0, 0.0};
+			  dphaseHPG=0.0;
+			}
+		      else
+			{
+			  // Use the full gridding equation
+			  hpgUVW={casaVBS.uvw_p(0,irow),
+				  casaVBS.uvw_p(1,irow),
+				  casaVBS.uvw_p(2,irow)};
+			  dphaseHPG=-2.0*C::pi*dphase[irow]*frequency/C::c;
+			}
+		      //hpg::vis_frequency_fp frequency=casaVB.getFrequencies(irow)(ichan);
 		      grid_cube=0; // For now, grid on the same plane.
 		      cf_phase_gradient={(hpg::cf_phase_gradient_fp)pointingOffsets[0][0],
 					 (hpg::cf_phase_gradient_fp)pointingOffsets[0][1]};

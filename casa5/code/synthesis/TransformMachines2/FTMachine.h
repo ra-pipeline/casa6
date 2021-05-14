@@ -131,6 +131,7 @@ public:
     RESIDUAL,		// From RESIDUAL (OBSERVED-MODEL) visibility data
     PSF,		// POINT SPREAD FUNCTION
     COVERAGE,		// COVERAGE (SD only)
+    WEIGHT,             // For gridding weights
     N_types,		// Number of types
     DEFAULT=OBSERVED
   };
@@ -382,6 +383,8 @@ public:
   void getImagingWeight(casacore::Matrix<casacore::Float>& imwght, const vi::VisBuffer2& vb);
   ///utility function that returns a rough estimate of memory needed.
   virtual casacore::Long estimateRAM(const casacore::CountedPtr<SIImageStore>& imstore);
+
+  virtual void setFTMType(const FTMachine::Type& type) {ftmType_p=type;};
 protected:
 
   friend class VisModelData;
@@ -545,6 +548,8 @@ protected:
   casacore::MRadialVelocity::Convert obsvelconv_p;
   casacore::MeasTable::Types mtype_p;
   FFT2D ft_p;
+  
+  FTMachine::Type ftmType_p;
 
  private:
   virtual casacore::Bool isSD() const {return false;}
@@ -557,7 +562,6 @@ protected:
   void swapyz(casacore::Cube<casacore::Complex>& out, const casacore::Cube<casacore::Bool>& outFlag, const casacore::Cube<casacore::Complex>& in);
   void swapyz(casacore::Cube<casacore::Bool>& out, const casacore::Cube<casacore::Bool>& in);
   void convUVW(casacore::Double& dphase, casacore::Vector<casacore::Double>& thisrow);
-  
 };
 
 #include <synthesis/TransformMachines/FTMachine.tcc>
