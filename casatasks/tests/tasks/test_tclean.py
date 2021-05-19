@@ -136,8 +136,8 @@ else:
  
 ## List to be run
 def suite():
-     return [test_onefield, test_iterbot, test_multifield,test_stokes, test_modelvis, test_cube, test_mask, test_startmodel, test_widefield, test_pbcor, test_mosaic_mtmfs, test_mosaic_cube, test_ephemeris, test_wproject, test_errors_failures]
-#     return [test_onefield, test_iterbot, test_multifield,test_stokes, test_modelvis, test_cube, test_mask, test_startmodel, test_widefield, test_pbcor, test_mosaic_mtmfs, test_mosaic_cube, test_ephemeris, test_hetarray_imaging, test_wproject, test_errors_failures]
+#     return [test_onefield, test_iterbot, test_multifield,test_stokes, test_modelvis, test_cube, test_mask, test_startmodel, test_widefield, test_pbcor, test_mosaic_mtmfs, test_mosaic_cube, test_ephemeris, test_wproject, test_errors_failures]
+     return [test_onefield, test_iterbot, test_multifield,test_stokes, test_modelvis, test_cube, test_mask, test_startmodel, test_widefield, test_pbcor, test_mosaic_mtmfs, test_mosaic_cube, test_ephemeris, test_hetarray_imaging, test_wproject, test_errors_failures]
  
 ## Base Test class with Utility functions
 class testref_base(unittest.TestCase):
@@ -3385,28 +3385,28 @@ class test_startmodel(testref_base):
                          # Clear the model column.
                          self.th.delmodels(msname=self.msfile,modcol='reset0')
 
-                         os.system('rm -rf savemod*')
+                         os.system('rm -rf '+self.img+'.savemod*')
 
                          ## (a) Always parallel run for niter=0
-                         tclean( vis = self.msfile, imagename='savemod.par', spw='0:0~5,0:15~19',   niter=0,  imsize=100, cell='10.0arcsec', deconvolver=deconvolver,  specmode=specmode,  parallel=True)
+                         tclean( vis = self.msfile, imagename=self.img+'.savemod.par', spw='0:0~5,0:15~19',   niter=0,  imsize=100, cell='10.0arcsec', deconvolver=deconvolver,  specmode=specmode,  parallel=True)
                          
                          ## (b) Serial/Parallel run for niter=10, with calcres=F, calcpsf=F  : to reuse images from prev.
                          if runtype=='serial':
                               runpar=False
                          else:
                               runpar=True
-                         tclean( vis = self.msfile, imagename='savemod.par', spw='0:0~5,0:15~19', niter=10, imsize=100, cell='10.0arcsec',deconvolver=deconvolver, specmode=specmode,  calcpsf=False, calcres=False,  parallel=runpar)
+                         tclean( vis = self.msfile, imagename=self.img+'.savemod.par', spw='0:0~5,0:15~19', niter=10, imsize=100, cell='10.0arcsec',deconvolver=deconvolver, specmode=specmode,  calcpsf=False, calcres=False,  parallel=runpar)
                          
                          # (c) Serial model-predict run (without/with startmodel) : 
                          if usestartmod==False:    # Do the restart by re-using the same image name as before.
-                              imname2 = 'savemod.par'
+                              imname2 = self.img+'.savemod.par'
                               startmodel=[]
                          else:
-                              imname2 = 'savemod.ser'  # Do the restart with a new imagename, and using 'startmodel'
+                              imname2 = self.img+'.savemod.ser'  # Do the restart with a new imagename, and using 'startmodel'
                               if deconvolver=='mtmfs':
-                                   startmodel=['savemod.par.model.tt0', 'savemod.par.model.tt1']
+                                   startmodel=[self.img+'.savemod.par.model.tt0', self.img+'.savemod.par.model.tt1']
                               else:
-                                   startmodel= ['savemod.par.model']
+                                   startmodel= [self.img+'.savemod.par.model']
 
                          tclean( vis=self.msfile, imagename=imname2, spw='0:0~5,0:15~19', niter=0,  imsize=100, cell='10.0arcsec',deconvolver=deconvolver, specmode=specmode, savemodel='modelcolumn', startmodel=startmodel, calcres=False,  calcpsf= False, restoration=False, parallel=False)
                          
@@ -3415,11 +3415,11 @@ class test_startmodel(testref_base):
                          
                          ## (d) Impbcor on the output of (b) + check the output of pbcor
                          if deconvolver=='hogbom':
-                              impbcor(imagename='savemod.par'+'.image', pbimage='savemod.par'+'.pb', outfile='savemod.par'+'.impbcor',overwrite=True)
-                              report=report +self.th.checkall(imgexist=['savemod.par.impbcor'], imgval=[  ('savemod.par.impbcor',1.1,[50,50,0,0]) ])
+                              impbcor(imagename=self.img+'.savemod.par'+'.image', pbimage=self.img+'.savemod.par'+'.pb', outfile=self.img+'.savemod.par'+'.impbcor',overwrite=True)
+                              report=report +self.th.checkall(imgexist=[self.img+'.savemod.par.impbcor'], imgval=[  (self.img+'.savemod.par.impbcor',1.1,[50,50,0,0]) ])
                          else:
-                              impbcor(imagename='savemod.par'+'.image.tt0', pbimage='savemod.par'+'.pb.tt0', outfile='savemod.par'+'.impbcor.tt0',overwrite=True)
-                              report=report +self.th.checkall(imgexist=['savemod.par.impbcor.tt0'], imgval=[  ('savemod.par.impbcor.tt0',1.1,[50,50,0,0]) ])
+                              impbcor(imagename=self.img+'.savemod.par'+'.image.tt0', pbimage=self.img+'.savemod.par'+'.pb.tt0', outfile=self.img+'.savemod.par'+'.impbcor.tt0',overwrite=True)
+                              report=report +self.th.checkall(imgexist=[self.img+'.savemod.par.impbcor.tt0'], imgval=[  (self.img+'.savemod.par.impbcor.tt0',1.1,[50,50,0,0]) ])
 
           self.checkfinal(report)
 
@@ -3463,28 +3463,28 @@ class test_startmodel(testref_base):
                     # Clear the model column.
                     self.th.delmodels(msname=self.msfile,modcol='reset0')
                     
-                    os.system('rm -rf savemod*')
+                    os.system('rm -rf '+self.img+'.savemod*')
                     
                     ## (a) Always parallel run for niter=0
-                    tclean( vis = self.msfile, imagename='savemod.par', spw='0:0~5,0:15~19',   niter=0,  imsize=100, cell='10.0arcsec', deconvolver=deconvolver,  specmode=specmode,  parallel=True)
+                    tclean( vis = self.msfile, imagename=self.img+'.savemod.par', spw='0:0~5,0:15~19',   niter=0,  imsize=100, cell='10.0arcsec', deconvolver=deconvolver,  specmode=specmode,  parallel=True)
                     
                     ## (b) Serial/Parallel run for niter=10, with calcres=F, calcpsf=F  : to reuse images from prev.
                     if runtype=='serial':
                          runpar=False
                     else:
                          runpar=True
-                    tclean( vis = self.msfile, imagename='savemod.par', spw='0:0~5,0:15~19', niter=10, imsize=100, cell='10.0arcsec',deconvolver=deconvolver, specmode=specmode,  calcpsf=False, calcres=False,  parallel=runpar)
+                    tclean( vis = self.msfile, imagename=self.img+'.savemod.par', spw='0:0~5,0:15~19', niter=10, imsize=100, cell='10.0arcsec',deconvolver=deconvolver, specmode=specmode,  calcpsf=False, calcres=False,  parallel=runpar)
                          
                     # (c) Serial model-predict run (without/with startmodel) : 
                     if usestartmod==False:    # Do the restart by re-using the same image name as before.
-                         imname2 = 'savemod.par'
+                         imname2 = self.img+'.savemod.par'
                          startmodel=[]
                     else:
-                         imname2 = 'savemod.ser'  # Do the restart with a new imagename, and using 'startmodel'
+                         imname2 = self.img+'.savemod.ser'  # Do the restart with a new imagename, and using 'startmodel'
                          if deconvolver=='mtmfs':
-                              startmodel=['savemod.par.model.tt0', 'savemod.par.model.tt1']
+                              startmodel=[self.img+'.savemod.par.model.tt0', self.img+'.savemod.par.model.tt1']
                          else:
-                              startmodel= ['savemod.par.model']
+                              startmodel= [self.img+'.savemod.par.model']
                               
                     tclean( vis=self.msfile, imagename=imname2, spw='0:0~5,0:15~19', niter=0,  imsize=100, cell='10.0arcsec',deconvolver=deconvolver, specmode=specmode, savemodel='modelcolumn', startmodel=startmodel, calcres=False,  calcpsf= False, restoration=False, parallel=False)
                               
@@ -3492,8 +3492,8 @@ class test_startmodel(testref_base):
                     report = report + self.th.check_chanvals(self.msfile,[(0,">",0.5),(19,"<",0.9)])
                     
                     ## (d) Impbcor on the output of (b) + check the output of pbcor (first channel)
-                    impbcor(imagename='savemod.par'+'.image', pbimage='savemod.par'+'.pb', outfile='savemod.par'+'.impbcor',overwrite=True)
-                    report=report +self.th.checkall(imgexist=['savemod.par.impbcor'], imgval=[  ('savemod.par.impbcor',1.5,[50,50,0,0]) ])
+                    impbcor(imagename=self.img+'.savemod.par'+'.image', pbimage=self.img+'.savemod.par'+'.pb', outfile=self.img+'.savemod.par'+'.impbcor',overwrite=True)
+                    report=report +self.th.checkall(imgexist=[self.img+'.savemod.par.impbcor'], imgval=[  (self.img+'.savemod.par.impbcor',1.5,[50,50,0,0]) ])
 
 
           self.checkfinal(report)
@@ -3806,7 +3806,7 @@ class test_hetarray_imaging(testref_base):
           ######################
           ## Top Left : Grp 1 and Time 1.  
 
-          im_pcorr2 = 'try_mt_pcorr1_grp1_time1'  # Apply antenna grouping corrections and time-dependence corrections
+          im_pcorr2 = self.img+'_try_mt_pcorr1_grp1_time1'  # Apply antenna grouping corrections and time-dependence corrections
           tclean(vis=msname, datacolumn='observed', imsize=2048,cell=5.0, imagename=im_pcorr2+'.std', niter=0, specmode='mfs', deconvolver='mtmfs', conjbeams=True,  pblimit=-0.01,gridder='standard',wbawp=True,psterm=False, usepointing=True, pointingoffsetsigdev=[20.0,20.0],   antenna=self.baselines['grp1']+' &' , timerange='<21:40:00.0')
           
           tclean(vis=msname, datacolumn='observed', imsize=2048,cell=5.0, imagename=im_pcorr2, niter=0, specmode='mfs', deconvolver='mtmfs', conjbeams=True,  pblimit=-0.01,gridder='awproject',wbawp=True,psterm=False, usepointing=True, pointingoffsetsigdev=[20.0,20.0],   antenna=self.baselines['grp1'] +' &' , timerange='<21:40:00.0')
@@ -3820,18 +3820,18 @@ class test_hetarray_imaging(testref_base):
           
           report1=self.th.checkall(imgval=[
                                           ## Check source intensity
-                                          ('try_mt_pcorr1_grp1_time1.image.tt0' ,0.2,[1024,1024,0,0]), ## Average of 0.4,0.22,0.09 for the 3 chans.
+                                          (self.img+'_try_mt_pcorr1_grp1_time1.image.tt0' ,0.2,[1024,1024,0,0]), ## Average of 0.4,0.22,0.09 for the 3 chans.
                                           ## Check PB at source location
                                           ## Check that PB peak is at the expected location
-                                          ('try_mt_pcorr1_grp1_time1.pb.tt0' ,0.2,[1024,1024,0,0]), 
+                                          (self.img+'_try_mt_pcorr1_grp1_time1.pb.tt0' ,0.2,[1024,1024,0,0]), 
                                           ## Check alpha
-                                          ('try_mt_pcorr1_grp1_time1.alpha' ,0.0,[1024,1024,0,0]) ] )
+                                          (self.img+'_try_mt_pcorr1_grp1_time1.alpha' ,0.0,[1024,1024,0,0]) ] )
 
 
           ######################
           ## 4 corners : All baselines and both timesteps ( leave out cross baselines for now ).
           
-          im_pcorr2 = 'try_mt_pcorr2_4corners'  # Apply antenna grouping corrections and time-dependence corrections
+          im_pcorr2 = self.img+'_try_mt_pcorr2_4corners'  # Apply antenna grouping corrections and time-dependence corrections
          
           tclean(vis=msname, datacolumn='observed', imsize=2048,cell=5.0, imagename=im_pcorr2+'.std', niter=0, specmode='mfs', deconvolver='mtmfs', conjbeams=True,  pblimit=-0.01,gridder='standard',wbawp=True,psterm=False, usepointing=True, pointingoffsetsigdev=[20.0,20.0],   antenna=self.baselines['grp1'] + ' & ; ' + self.baselines['grp2'] + ' &')
          
@@ -3846,12 +3846,12 @@ class test_hetarray_imaging(testref_base):
           
           report2=self.th.checkall(imgval=[
                                           ## Check source intensity
-                                          ('try_mt_pcorr2_4corners.image.tt0' ,0.38,[1024,1024,0,0]), ## Average of 0.4,0.22,0.09 for the 3 chans.
+                                          (self.img+'_try_mt_pcorr2_4corners.image.tt0' ,0.38,[1024,1024,0,0]), ## Average of 0.4,0.22,0.09 for the 3 chans.
                                           ## Check PB at source location
                                           ## Check that PB peak is at the expected location
-                                          ('try_mt_pcorr2_4corners.pb.tt0' ,0.38,[1024,1024,0,0]), 
+                                          (self.img+'_try_mt_pcorr2_4corners.pb.tt0' ,0.38,[1024,1024,0,0]), 
                                           ## Check alpha
-                                          ('try_mt_pcorr2_4corners.alpha' ,0.0,[1024,1024,0,0]) ] )
+                                          (self.img+'_try_mt_pcorr2_4corners.alpha' ,0.0,[1024,1024,0,0]) ] )
 
 
           ### Set these back to the default values encoded in  code/synthesis/TransformMachines2/ATerm.h 
@@ -4269,17 +4269,17 @@ class test_mosaic_mtmfs(testref_base):
           field='0'
           
           ## Run the standard gridder imaging.
-          tclean(vis=self.msfile, imagename='std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
+          tclean(vis=self.msfile, imagename=self.img+'std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
           
           ## Make the residual images using mosaic/awproject
-          os.system('rm -rf '+self.img+'.*'); 
+          os.system('rm -rf '+self.img+'.*');  ## The dot in the name is important here
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='mosaic',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',pbcor=False,parallel=self.parallel)
            
           ## Replace the PSFs with those from the standard gridder
           os.system('rm -rf '+self.img+'.psf*')
-          os.system('cp -r std.psf.tt0 '+self.img+'.psf.tt0')
-          os.system('cp -r std.psf.tt1 '+self.img+'.psf.tt1')
-          os.system('cp -r std.psf.tt2 '+self.img+'.psf.tt2')
+          os.system('cp -r '+self.img+'std.psf.tt0 '+self.img+'.psf.tt0')
+          os.system('cp -r '+self.img+'std.psf.tt1 '+self.img+'.psf.tt1')
+          os.system('cp -r '+self.img+'std.psf.tt2 '+self.img+'.psf.tt2')
           
           ## Restart tclean with calcres=False and calcpsf=False
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='mosaic',field=field,cfcache=self.cfcache, conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,calcres=False, calcpsf=False,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
@@ -4294,17 +4294,17 @@ class test_mosaic_mtmfs(testref_base):
           field='0,1'
           
           ## Run the standard gridder imaging.
-          tclean(vis=self.msfile, imagename='std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
+          tclean(vis=self.msfile, imagename=self.img+'std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
           
           ## Make the residual images using mosaic/awproject
           os.system('rm -rf '+self.img+'.*'); 
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='mosaic',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',pbcor=False,parallel=self.parallel)
            
           ## Replace the PSFs with those from the standard gridder
-          os.system('rm -rf '+self.img+'.psf*')
-          os.system('cp -r std.psf.tt0 '+self.img+'.psf.tt0')
-          os.system('cp -r std.psf.tt1 '+self.img+'.psf.tt1')
-          os.system('cp -r std.psf.tt2 '+self.img+'.psf.tt2')
+          os.system('rm -rf '+self.img+'.psf*')  # the dot is important here. 
+          os.system('cp -r '+self.img+'std.psf.tt0 '+self.img+'.psf.tt0')
+          os.system('cp -r '+self.img+'std.psf.tt1 '+self.img+'.psf.tt1')
+          os.system('cp -r '+self.img+'std.psf.tt2 '+self.img+'.psf.tt2')
           
           ## Restart tclean with calcres=False and calcpsf=False
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='mosaic',field=field,cfcache=self.cfcache, conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,calcres=False, calcpsf=False,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
@@ -4374,17 +4374,17 @@ class test_mosaic_mtmfs(testref_base):
           field='0'
           
           ## Run the standard gridder imaging.
-          tclean(vis=self.msfile, imagename='std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
+          tclean(vis=self.msfile, imagename=self.img+'std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
           
           ## Make the residual images using mosaic/awproject
-          os.system('rm -rf '+self.img+'.*'); 
+          os.system('rm -rf '+self.img+'.*'); # the dot is important here
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='awproject',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',pbcor=False,parallel=self.parallel)
            
           ## Replace the PSFs with those from the standard gridder
           os.system('rm -rf '+self.img+'.psf*')
-          os.system('cp -r std.psf.tt0 '+self.img+'.psf.tt0')
-          os.system('cp -r std.psf.tt1 '+self.img+'.psf.tt1')
-          os.system('cp -r std.psf.tt2 '+self.img+'.psf.tt2')
+          os.system('cp -r '+self.img+'std.psf.tt0 '+self.img+'.psf.tt0')
+          os.system('cp -r '+self.img+'std.psf.tt1 '+self.img+'.psf.tt1')
+          os.system('cp -r '+self.img+'std.psf.tt2 '+self.img+'.psf.tt2')
           
           ## Restart tclean with calcres=False and calcpsf=False
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='awproject',field=field,cfcache=self.cfcache, conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,calcres=False, calcpsf=False,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
@@ -4399,17 +4399,17 @@ class test_mosaic_mtmfs(testref_base):
           field='0,1'
           
           ## Run the standard gridder imaging.
-          tclean(vis=self.msfile, imagename='std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
+          tclean(vis=self.msfile, imagename=self.img+'std',niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='standard',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
           
           ## Make the residual images using mosaic/awproject
-          os.system('rm -rf '+self.img+'.*'); 
+          os.system('rm -rf '+self.img+'.*'); # the dot is important here
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='awproject',field=field,cfcache=self.cfcache,conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',pbcor=False,parallel=self.parallel)
            
           ## Replace the PSFs with those from the standard gridder
           os.system('rm -rf '+self.img+'.psf*')
-          os.system('cp -r std.psf.tt0 '+self.img+'.psf.tt0')
-          os.system('cp -r std.psf.tt1 '+self.img+'.psf.tt1')
-          os.system('cp -r std.psf.tt2 '+self.img+'.psf.tt2')
+          os.system('cp -r '+self.img+'std.psf.tt0 '+self.img+'.psf.tt0')
+          os.system('cp -r '+self.img+'std.psf.tt1 '+self.img+'.psf.tt1')
+          os.system('cp -r '+self.img+'std.psf.tt2 '+self.img+'.psf.tt2')
           
           ## Restart tclean with calcres=False and calcpsf=False
           tclean(vis=self.msfile, imagename=self.img,niter=0,specmode='mfs',spw='*',imsize=1024, phasecenter=phasecenter,cell='10.0arcsec',gridder='awproject',field=field,cfcache=self.cfcache, conjbeams=True, wbawp=True, psterm=False,pblimit=0.1,calcres=False, calcpsf=False,deconvolver='mtmfs',nterms=2,reffreq='1.5GHz',parallel=self.parallel)
