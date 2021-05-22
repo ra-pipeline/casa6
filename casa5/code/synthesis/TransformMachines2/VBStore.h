@@ -105,6 +105,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFBStruct cfBSt_p;
     casacore::Bool accumCFs_p, wbAWP_p;
     casacore::Matrix<casacore::uInt> BLCXi, BLCYi, TRCXi, TRCYi;
+    int  ftmType_p;
   };
   }
 } //# NAMESPACE CASA - END

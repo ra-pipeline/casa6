@@ -195,7 +195,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
   if (!restart)
     {
       BeginCL(argc,argv);
-      clInteractive(1);
+      clInteractive(0);
       //clCmdLineFirst(0);//In an interactive session, this is supposed
 			//to keep the order of the keywords presented
 			//the same as in the code.  But it does not!
@@ -464,6 +464,7 @@ Int main(int argc, char **argv)
 			    msSelection);
 	spwid=std::get<0>(lists);
 	fieldid=std::get<1>(lists);
+	log_l << "No. of rows selected: " << selectedMS.nrow() << LogIO::POST;
       }
       //
       //-------------------------------------------------------------------
@@ -618,7 +619,10 @@ Int main(int argc, char **argv)
 	cerr << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << endl;
 	ftm->finalizeToSky();
 	
-	// Get the weights.  Do nothing with them for now.
+	// Get the weights and do the FFT.  Do nothing with the
+	// weights for now.  normalize=True will divide the FFT'ed
+	// image by the weights (which is SoW)
+	//
 	//Bool normalize=false;
 	ftm->getImage(weight, normalize);
 

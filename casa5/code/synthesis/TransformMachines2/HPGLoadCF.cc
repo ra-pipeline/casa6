@@ -1,3 +1,27 @@
+int getNearestSpw(const Vector<Double>& fList, const Double& freq)
+{
+  int n = fList.nelements();
+  std::vector<double> stdList(n);
+  for (int i=0; i<n; i++)
+    stdList[i] = fList[i];
+  int refSpw;
+  Double ref = SynthesisUtils::stdNearestValue(stdList, freq, refSpw);
+  return refSpw;
+  
+}
+// int getNearestSpw(const VisBuffer2& vb, const Double& freq)
+// {
+//   // const Vector<Double> fList(vb.subtableColumns().spectralWindow().refFrequency().get());
+//   // return getNearestSpw(fList, freq);
+
+//   // int nSpw=vb.subtableColumns().spectralWindow().nrow();
+//   // std::vector<double> spwRefFreq(nSpw);
+//   // for (int i=0; i<nSpw; i++)
+//   //   spwRefFreq[i] = vb.subtableColumns().spectralWindow().refFrequency()(i);
+//   // int refSpw;
+//   // Double ref = SynthesisUtils::stdNearestValue(spwRefFreq, freq, refSpw);
+//   // return refSwp;
+// }
   //
   //-----------------------------------------------------------------------------------
   // Page-in the required CFs and load them on the device.
@@ -27,6 +51,13 @@
 
     if (wProjPlanes > 1) nWCF = wVals.nelements();
     nFreqCF = fVals.nelements();
+
+    //    std::vector<double> tt=fVals;
+    int refSpw = getNearestSpw(fVals,vbs.imRefFreq_p);
+    cerr << "W, F, RefFreq: "
+	 << refSpw << " " << wVals.nelements() << " " << fVals.nelements() << " " << vbs.imRefFreq_p
+	 << endl;
+
 
     // Always load all W-CFs for one SPW-CF given by cfFreqNdx
     //nFreqCF = 1;
@@ -161,7 +192,7 @@
 	    }
 	  } // End poln-loop
 	//	cerr << "CFArray.extents: " << cfArray.extents(iCF)[0] << " " << cfArray.extents(iCF)[1] << " " << cfArray.extents(iCF)[2] << " " << cfArray.extents(iCF)[3] << endl;
-	cerr << endl;
+	//	cerr << endl;
       } //iw
     if (send_to_device)
       {

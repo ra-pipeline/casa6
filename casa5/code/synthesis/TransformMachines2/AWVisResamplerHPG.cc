@@ -519,9 +519,12 @@ namespace casa{
 		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 		  log_l << "Failed hpg::" << ((do_degrid)?"degrid_grid_visibilities()":"grid_visibilities()") << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
 		}
+	      {
+		std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
+		cerr << setprecision(20) << "WTS: " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << " " << nVisGridded_p << endl;
+	      }
 	    }
 	}
-    
       griddingTime += timer_p.real();
       return;
   }

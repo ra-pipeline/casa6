@@ -1960,7 +1960,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    << "No useful data in " << name() << ".  Weights all zero"
 	    << LogIO::POST;
     else
-      log_l << "Sum of weights: " << weights << LogIO::POST;
+      {
+	log_l << "Sum of weights: " << weights << " " << max(griddedData2) << " " << min(griddedData2) << LogIO::POST;
+      }
     // UUU else
       {
 	log_l << LogIO::DEBUGGING
@@ -2063,7 +2065,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       // TempImage<Complex> tt(lattice->shape(), image->coordinates());
       // tt.put(lattice->get());
-      //storeImg(String("uvgrid.im"), *image);
+      storeImg(String("uvgrid"+visResampler_p->name()+".im"), *image,true);
     }
 
     return *image;

@@ -66,6 +66,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
     for(unsigned j=0;j<visElements[i].nelements();j++)
       visElements[i][j] = ((3-visElements[i][j])*5)%N;
 
+  cerr << "visElements: " << visElements << endl;
   //  unsigned cfWNdx=0, cfFreqNdx=0;
 
   // TEMP. DELETE THIS
@@ -77,10 +78,13 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
     = casaVB.getFrequencies(0).getStorage(Dummy);
   Int vbSpw = casaVB.spectralWindows()(0);
   //cerr << vbSpw << " " << chanMap << endl;
+  cerr << "------------------------------------------------------" << endl;
   for(unsigned irow=startRow; irow< endRow; irow++)
     {   
       //if(!casaVB.flagRow()(irow))
-      if(!casaVBS.rowFlag_p(irow))
+      if(!casaVBS.rowFlag_p(irow) 
+	 //&& ((fabs(casaVBS.uvw_p(0,irow)-(-1674.1299178716)) < 1e-10) && ((fabs(casaVBS.uvw_p(1,irow)-(-784.6013851680)) < 1e-10)))
+	 )
 	{   
 	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
 	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
@@ -97,9 +101,9 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		      //Double freq = casaVB.getFrequencies(irow)(ichan);
 		      // Double dataWVal = casaVB.uvw()(2,irow);
 
-		      Int cfWNdx=0;// = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 		      Int cfFreqNdx=cfb->nearestFreqNdx(vbSpw,ichan,casaVBS.conjBeams_p);
-
+Int cfWNdx=0;// = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
+cfFreqNdx=0;
 		      //if (cfFreqNdx > 0) cerr << "vbSpw, wndx, fndx: " << targetIMChan << " " << vbSpw << " " << irow << " " << ichan << " " << wndx << " " << cfFreqNdx << " " << freq[ichan] << endl;
 
  unsigned mRow=0;
@@ -127,7 +131,8 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 					      (casaVBS.ftmType_p==casa::refim::FTMachine::PSF))
 					    vis[visVecElement] = std::complex<double>(1.0,0.0);
 					  else
-					    vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
+					    //vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
+					    vis[visVecElement] = casaVBS.visCube_p(0,ichan,irow);
 
 					  wt[visVecElement]=casaVBS.imagingWeight_p(ichan,irow);
 					  //sumwt(targetIMPol,targetIMChan) += wt[visVecElement];
@@ -216,10 +221,11 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		      if (vbSpw != spwCache)
 			{
 			  spwCache=vbSpw;
-			  // cerr << "CFC index(w,f,p): " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << " " << spwCache << endl;
+			  cerr << "CFC index(w,f,p): " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << " " << spwCache << endl;
 			  // cerr << "cf_index " << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
-			  // cerr << "tt " << full_hpgcf_index[0] << " " << full_hpgcf_index[1] << " " << full_hpgcf_index[2] << endl;
+			  cerr << "tt " << full_hpgcf_index[0] << " " << full_hpgcf_index[1] << " " << full_hpgcf_index[2] << endl;
 			}
+		      //cerr << "Vis: " << irow << " " << casaVBS.uvw_p(0,irow) << " " << casaVBS.uvw_p(1,irow) << " " << vis[1] << " " << wt[1] << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << endl;
 		      hpgVB.push_back(
 				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
 						      ,cf_phase_gradient

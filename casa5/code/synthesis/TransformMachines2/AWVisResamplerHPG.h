@@ -224,7 +224,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       {
       	auto gg=hpgGridder_p->grid_values();
+	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
 	log_l << "Got the grid from the device " << griddedData2.shape() << LogIO::POST;
+	cerr << std::setprecision(20) << "Weights shape " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << endl;
+	
 
       	// for (size_t i = 0; i < 4; ++i)
       	//   cerr << gg->extent(i) << " ";
@@ -232,6 +235,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Bool dummy;
 	casacore::DComplex *stor = griddedData2.getStorage(dummy);
 	DComplex val, max=casacore::DComplex(0.0);
+
 	// std::memcpy((void *)(griddedData2.getStorage(dummy)),
 	// 	    (void *)(gg->data()),
 	// 	    shp.product()*sizeof(casacore::DComplex));

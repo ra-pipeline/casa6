@@ -65,7 +65,8 @@ namespace casa{
     LogIO log_l(LogOrigin("CFCell","show[R&D]"));
       //       << "CoordSys: " << coordSys_p << endl
     if (Mesg) os << Mesg;
-    os << "Sampling: "           << sampling_p  << endl
+    os << "File name: " << fileName_p << endl
+       << "Sampling: "           << sampling_p  << endl
        << "xSupport, ySupport: " << xSupport_p  << " " << ySupport_p << endl
        << "wValues: "            << wValue_p    << endl
        << "wIncr: "            << wIncr_p    << endl

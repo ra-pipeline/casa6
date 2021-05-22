@@ -37,6 +37,7 @@
 #include <iostream>
 #include <typeinfo>
 #include <iomanip>
+#include <cfenv>
 #include <synthesis/TransformMachines2/FortranizedLoops.h>
 //#include <synthesis/TransformMachines2/hpg.hpp>
 
@@ -182,21 +183,27 @@ namespace casa{
     //
     //timer_p.mark();
 
+    int pndx;
     if (wVal > 0.0) 
       {
-	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
+	pndx=mNdx[ipol][mRow];
+	// cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
         // CFCell& cfO=cfb(fndx,wndx,mNdx[ipol][mRow]);
 	// convFuncV = &(*cfO.getStorage());
 	// support(0)=support(1)=cfO.xSupport_p;
       }
     else
       {
-	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,conjMNdx[ipol][mRow])));
+	pndx=conjMNdx[ipol][mRow];
+	// cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,conjMNdx[ipol][mRow])));
 	// CFCell& cfO=cfb(fndx,wndx,conjMNdx[ipol][mRow]);
 	// convFuncV = &(*cfO.getStorage());
 	// support(0)=support(1)=cfO.xSupport_p;
       }
-   
+    pndx=1;
+    //    cerr << "CFC indexes(w,f,p),ipol: " << wndx << " " << fndx << " " << pndx << " " << ipol << endl;
+    cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,pndx)));
+
     convFuncV = &(*cfcell->getStorage());
     support(0)=support(1)=cfcell->xSupport_p;
 
@@ -450,7 +457,7 @@ namespace casa{
     Vector<Int> igrdpos(4);
 
     Complex phasor, nvalue /*, wt */;
-    Complex norm;
+    DComplex norm;
     Vector<Int> cfShape;
     // cfShape=(*vb2CFBMap_p)[0]->getStorage()(0,0,0)->getStorage()->shape().asVector();
 
@@ -549,8 +556,24 @@ namespace casa{
    // rbeg=9;
    // rend=10; // For a single-vis test
    //startChan=32; endChan=33;
-   cerr << "SPW, ChanMap: " << vbSpw << " " << chanMap_p << " " << rbeg << " " << rend << " " << startChan << " " << endChan << endl;
+   //   cerr << "SPW, ChanMap: " << vbSpw << " " << chanMap_p << " " << rbeg << " " << rend << " " << startChan << " " << endChan << endl;
 
+   // cerr << "polMap: " << polMap_p << endl;
+   // cerr << "mNdx: " << endl;
+   // for (int kk=0;kk<mNdx.size();kk++)
+   //   {
+   //     for(int ll=0;ll<mNdx[kk].size();ll++)
+   // 	 cerr << mNdx[kk][ll] << " ";
+   //     cerr << endl;
+   //   }
+   // cerr << "conjMNdx: " << endl;
+   // for (int kk=0;kk<conjMNdx.size();kk++)
+   //   {
+   //     for(int ll=0;ll<conjMNdx[kk].size();ll++)
+   // 	 cerr << conjMNdx[kk][ll] << " ";
+   //     cerr << endl;
+   //   }
+   cerr << "---------------------------------------------------------------" << endl;
    for(Int irow=rbeg; irow< rend; irow++){   
       //      if ((vbs.uvw_p.nelements() == 0)) 
       //if (accumCFs) if (allTrue(allPolNChanDone_l)) break;
@@ -647,7 +670,8 @@ namespace casa{
 				      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
 				      // visVecElements is gridded using the convFuncV and added to the target grid.
 
-wndx=cfFreqNdx=0;
+wndx=0;
+cfFreqNdx=0;
 				      for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
 					{
 					  int visVecElement=mCols, muellerElement;
@@ -677,6 +701,10 @@ wndx=cfFreqNdx=0;
 					  if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
 					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
 					   	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
+
+					  // if (ipol==1) cerr << "Vis: " << irow << " " << vbs.uvw_p(0,irow) << " " << vbs.uvw_p(1,irow) << " "
+					  // 		    <<  *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
+					  // 		    << *(imgWts_ptr + ichan + irow*nDataChan) <<  " " << wndx << " " << cfFreqNdx << " " << vbSpw << endl;
 
 					  // // TEMP. DELETE THIS
 					  // nvalue = Complex(1.0,0.0)*phasor;
@@ -740,12 +768,13 @@ wndx=cfFreqNdx=0;
 					  // 			   support,sampling,
 					  // 			   off, convOrigin, cfShape, loc, igrdpos,
 					  // 			   sinDPA, cosDPA,finitePointingOffsets,psfOnly);
+					  nVisGridded_p++;
 #include <synthesis/TransformMachines2/accumulateToGrid.inc>
 //#include <synthesis/TransformMachines2/FortranizedLoopsToGrid.cc>
 //clLoopsToGrid();
 //runTimeG7_p += timer_p.real();
 					}
-				      sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow);//*abs(norm);
+				      sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow);//*fabs(norm);
 				      //		      *(sumWt_ptr+apol+achan*nGridChan)+= *(imgWts_ptr+ichan+irow*nDataChan);
 				    }
 				}
@@ -756,6 +785,7 @@ wndx=cfFreqNdx=0;
 	    } // End chan-loop
 	}
     } // End row-loop
+   cerr <<  std::setprecision(20) << "WTS: " << sumwt(0,0) << endl;
    // cerr << "sumwt: " << dopsf << " " << sumwt << endl;
     // exit(0);
    //runTimeG_p = timer_p.real() + runTimeG1_p + runTimeG2_p + runTimeG3_p + runTimeG4_p + runTimeG5_p + runTimeG6_p + runTimeG7_p;
@@ -933,28 +963,28 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
 			   Vector<Double>& off, Complex& phasor, 
 			   const Int& irow, const Matrix<Double>& uvw, 
 			   const Double& dphase, const Double& freq, 
-			   const Vector<Double>& scale, 
+			   const Vector<Double>& scale, //float in HPG
 			   const Vector<Double>& offset,
 			   const Vector<Float>& sampling)
 {
+  // inv_lambda float in HPG Double here
   Double phase;
   Vector<Double> uvw_l(3,0); // This allows gridding of weights
   // centered on the uv-origin
   if (uvw.nelements() > 0) for(Int i=0;i<3;i++) uvw_l[i]=uvw(i,irow);
   
   pos(2)=sqrt(abs(scale[2]*uvw_l(2)*freq/C::c))+offset[2];
-  loc(2)=SynthesisUtils::nint(pos[2]);
+  //loc(2)=SynthesisUtils::nint(pos[2]);
+  loc(2)=std::lrint(pos[2]);
   off(2)=0;
   
   for(Int idim=0;idim<2;idim++)
     {
-      //cerr << idim << " " << scale[idim] << " " << uvw_l(idim) << " " << freq/C::c << " " << offset[idim] << endl;
-
       pos[idim]=scale[idim]*uvw_l(idim)*freq/C::c+(offset[idim]);
-      loc[idim]=SynthesisUtils::nint(pos[idim]);
-      //	off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]+1);
-      off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]);
-      //cerr << pos[idim] << " " << loc[idim] << " " << off[idim] << endl;
+      //loc[idim]=SynthesisUtils::nint(pos[idim]);
+      loc[idim]=std::lrint(pos[idim]);
+      //off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]);
+      off[idim]=std::floor((loc[idim]-pos[idim])*sampling[idim]);
     }
   
   if (dphase != 0.0)
@@ -967,7 +997,19 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
     }
   else
     phasor=Complex(1.0);
-  //  cerr << "AWP coord: " << irow << " " << loc << " " << offset << " " << off[0] << " " << uvw_l << freq/C::c << endl;
+  // if ((loc(0)==845) && (loc(1)==356))
+  //   cerr << "AWP coord: " << " " 
+  // 	 << pos[0] << " " << pos[1] << " "
+  // 	 << loc(0) << " " << loc(1) << " " 
+  // 	 << offset << " " 
+  // 	 << uvw_l(0) << " " << uvw_l(1) << " " 
+  // 	 << freq/C::c << scale[0] << " " 
+  // 	 << scale[1] << " " 
+  // 	 << off[0] << " " << off[1] << " "
+  // 	 << std::lrint((loc[0]-pos[0])*sampling[0]) << " "
+  // 	 << std::lrint((loc[1]-pos[1])*sampling[1]) << " "
+  // 	 << std::fegetround()
+  // 	 << endl;
   // exit(0);
 }
 //

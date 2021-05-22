@@ -94,6 +94,8 @@ void createAWPFTMachine(const String ftmName,
 			const Bool doPointing= true,
 			const Bool doPBCorr= true,
 			const Bool conjBeams= true,
+			Float pbLimit_l=1e-3,
+			vector<float> posigdev = {300.0,300.0},
 			const Float computePAStep=360.0,
 			const Float rotatePAStep=360.0,
 			const Int cache=1000000000,
@@ -145,8 +147,8 @@ void createAWPFTMachine(const String ftmName,
   // Finally construct the FTMachine with the CFCache, ConvFunc and
   // Re-sampler objects.  
   //
-  Float pbLimit_l=1e-3;
-  vector<float> posigdev = {300.0,300.0};
+  //  Float pbLimit_l=1e-3;
+  //  vector<float> posigdev = {300.0,300.0};
   theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
 				      cfCacheObj, awConvFunc, 
 				      visResampler,
@@ -190,7 +192,12 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	int& MSNInt, string& FTMName, string& CFCache,
 	Bool& WBAwp,string& fieldStr, string& spwStr,
 	string& uvDistStr,float& refFreq, float& freqBW,
-	Bool& doPointing, Bool& normalize)
+	Bool& doPointing, Bool& normalize,
+	Bool& doPBCorr,
+	Bool& conjBeams,
+	Float& pbLimit,
+	vector<float> &posigdev
+	)
 {
   if (!restart)
     {
@@ -206,6 +213,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
    clRetry();
   try
     {
+      SMap watchPoints; VString exposedKeys;
       int i;
       MSNBuf="";//OutMSBuf=timeStr=baselineStr=uvdistStr=scanStr=arrayStr=polnStr=stateObsModeStr="";
       i=1;clgetSValp("ms", MSNBuf,i);  
@@ -231,9 +239,17 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("field", fieldStr,i);
       i=1;clgetSValp("spw", spwStr,i);
       i=1;clgetSValp("uvdist", uvDistStr,i);
-      // i=1;clgetFValp("reffreq", refFreq,i);  
-      // i=1;clgetFValp("freqbw", freqBW,i);  
-      i=1;clgetBValp("dopointing", doPointing,i); 
+      i=1;clgetBValp("pbcor", doPBCorr,i);
+      i=1;clgetBValp("conjbeams", conjBeams,i);
+      i=1;clgetFValp("pblimit", pbLimit,i);
+
+      InitMap(watchPoints,exposedKeys);
+      exposedKeys.push_back("pointingoffsetsigdev");
+      watchPoints["1"]=exposedKeys;
+
+
+      i=1;clgetBValp("dopointing", doPointing,i,watchPoints); 
+      i=2;clgetNFValp("pointingoffsetsigdev", posigdev,i);
       
       i=1;dbgclgetBValp("normalize",normalize,i);
       EndCL();
@@ -401,15 +417,22 @@ Int main(int argc, char **argv)
   Bool restartUI=false;
   Bool doPointing=false;
   Bool normalize=false;
+  Bool doPBCorr= true;
+  Bool conjBeams= true;
+  Float pbLimit=1e-3;
+  vector<float> posigdev = {300.0,300.0};
+
  RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, cmplxGridName, NX, nW, cellSize,
      stokes, refFreqStr, phaseCenter, weighting, cfBufferSize, cfOversampling,
-     nchan, nInt, ftmName,cfCache, WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing,normalize);
+     nchan, nInt, ftmName,cfCache, WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing,normalize,
+     doPBCorr, conjBeams, pbLimit, posigdev);
   set_terminate(NULL);
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
   //
   
+      cerr << "###Info: Pointing sigma dev = " << posigdev[0] << "," << posigdev[1] << endl;
   //  restartUI=false;
   NY=NX;
   
@@ -524,6 +547,7 @@ Int main(int argc, char **argv)
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
       Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false;
+
       createAWPFTMachine(ftmName, modelImageName, ftm, iftm,
 			 String("EVLA"),
 			 loc, cfCache, cfBufferSize, cfOversampling,WBAwp,nW,
@@ -531,7 +555,11 @@ Int main(int argc, char **argv)
 			 aTermOn,
 			 psTermOn,
 			 mTermOn,
-			 doPointing
+			 doPointing,
+			 doPBCorr,
+			 conjBeams,
+			 pbLimit,
+			 posigdev
 			 );
       {
 	Matrix<Double> mssFreqSel;

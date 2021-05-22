@@ -172,8 +172,9 @@ void createAWPFTMachine(const String ftmName,
 #define RestartUI(Label)  {if(clIsInteractive()) {goto Label;}}
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
-void UI(Bool restart, int argc, char **argv, string& MSNBuf, int& ImSize, int& nW, float& CellSize, int& CFBuf,
-	int& CFOverSampling, int& MSNChan, int& MSNInt, string& FTMName, string& CFCache, Bool& WBAwp,
+void UI(Bool restart, int argc, char **argv, string& MSNBuf, string& imageName, string& cmplxGridName, int& ImSize, int& nW,
+	float& cellSize, string& stokes, string& refFreqStr, string& phaseCenter,
+	int& CFBuf,int& CFOverSampling, int& MSNChan, int& MSNInt, string& FTMName, string& CFCache, Bool& WBAwp,
 	string& fieldStr, string& spwStr, string& uvDistStr,
 	float& refFreq, float& freqBW, Bool& doPointing)
 {
@@ -189,8 +190,15 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf, int& ImSize, int& n
       int i;
       MSNBuf="";//OutMSBuf=timeStr=baselineStr=uvdistStr=scanStr=arrayStr=polnStr=stateObsModeStr="";
       i=1;clgetSValp("ms", MSNBuf,i);  
+      i=1;clgetSValp("imagename", imageName,i);  
+      i=1;clgetSValp("complexgrid", cmplxGridName,i);  
+
       i=1;clgetIValp("imsize", ImSize,i);  
-      i=1;clgetFValp("cellsize", CellSize,i);  
+      i=1;clgetFValp("cellsize", cellSize,i);  
+      i=1;clgetSValp("stokes", stokes,i);  
+      i=1;clgetSValp("reffreq", refFreqStr,i);  
+      i=1;clgetSValp("phasecenter", phaseCenter,i);  
+
       i=1;clgetIValp("cfbuf", CFBuf,i);  
       i=1;clgetIValp("oversampling", CFOverSampling,i);  
       i=1;clgetIValp("nchan", MSNChan,i);  
@@ -215,69 +223,145 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf, int& ImSize, int& n
       clRetry();
     }
 }
+
+bool mdFromString(casacore::MDirection &theDir, const casacore::String &in)
+{
+   bool rstat(false);
+   String tmpA, tmpB, tmpC;
+   std::istringstream iss(in);
+   iss >> tmpA >> tmpB >> tmpC;
+   casacore::Quantity tmpQA;
+   casacore::Quantity tmpQB;
+   casacore::Quantity::read(tmpQA, tmpA);
+   casacore::Quantity::read(tmpQB, tmpB);
+   if(tmpC.length() > 0){
+      MDirection::Types theRF;
+      MDirection::getType(theRF, tmpC);
+      theDir = MDirection (tmpQA, tmpQB, theRF);
+      rstat = true;
+   } else {
+      theDir = MDirection (tmpQA, tmpQB);
+      rstat = true;
+   }
+   return rstat;
+}
+
+std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Int> > > makeTheChanSelMap(MSSelection& mss)
+{
+  Matrix<Int> mssChanSel = mss.getChanList();
+  IPosition mssChanSelShape=mssChanSel.shape();
+
+  std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Int> > > chanselKurfuffel;
+  std::map<casacore::Int, casacore::Vector<casacore::Int> > channelsPerSpw;
+  for(int i=0;i<mssChanSelShape[0];i++)
+    {
+      Vector<Int> channels(2,-1);
+      int spw=mssChanSel(i,0);
+      channels[0]=mssChanSel(i,2)-mssChanSel(i,1)+1;//mssChanSel(i,1);
+      channels[1]=mssChanSel(i,1);//mssChanSel(i,2);
+      channelsPerSpw[spw]=channels;
+      cerr << "SPW:CHAN " << spw << " " << channels << endl;
+    }
+  chanselKurfuffel[0]=channelsPerSpw;
+  return chanselKurfuffel;
+}
+PagedImage<Complex> makeEmptySkyImage(VisibilityIterator2& vi2,
+				      const MeasurementSet& selectedMS,
+				      MSSelection& msSelection,
+				      const String& imageName, const String& startModelImageName,
+				      const Vector<Int>& imSize, const float& cellSize,
+				      const String& phaseCenter, const String& stokes,
+				      const String& refFreq,
+				      const String& mode)
+{
+  Vector<Quantity> qCellSize(2);
+  for (int i=0;i<2;i++)
+    {
+      String qUnit("arcsec");
+      qCellSize[i]=Quantity(cellSize, qUnit);
+    }
+
+  int imStokes=1;
+  if (stokes=="I") imStokes=1;
+  else if (stokes=="IV") imStokes=2;
+  else if (stokes=="IQUV") imStokes=4;
+
+  int imNChan=1;
+  if (mode=="mfs") imNChan=1;
+  // else if (mode=="pseudo") {}
+  // else if (mode=="spectral") {imnchan=datanchan[0];imstart=datastart[0];imstep=datastep[0];}
+  
+  MDirection mphaseCenter;
+  mdFromString(mphaseCenter, phaseCenter);
+
+  SynthesisParamsGrid gridParams;
+  SynthesisParamsImage imageParams;
+  imageParams.imageName=imageName;
+  imageParams.startModel=startModelImageName;
+  imageParams.imsize=imSize;
+  imageParams.cellsize=qCellSize;
+  imageParams.phaseCenter = mphaseCenter;
+  imageParams.stokes=stokes;
+  imageParams.mode=mode;
+  imageParams.frame=String("LSRK");
+  imageParams.veltype=String("radio");
+
+  //
+  // There are two items related to ref. freq. "reffreq" (a String) and "refFreq" (a Quantity).
+  // Set them both.
+  //
+  if (refFreq != "")
+    {
+      imageParams.reffreq=refFreq;
+     
+      std::istringstream iss(refFreq);
+      Double ff;
+      iss >> ff;
+      cerr << "Ref. freq. = " << ff << endl;
+      imageParams.refFreq=Quantity(ff/1e9,"GHz");
+    }
+  
+  //  casa::vi::VisibilityIterator2 vi2(selectedMS,casa::vi::SortColumns(),true,0,10.0);
+  casacore::Block<const casacore::MeasurementSet *> msList(1); msList[0]=&selectedMS;
+  CoordinateSystem csys = imageParams.buildCoordinateSystem(vi2,makeTheChanSelMap(msSelection),msList);
+  cerr << "Made csys" << endl;
+  IPosition imshape(4,imSize(0),imSize(1),imStokes,imNChan);
+  return PagedImage<Complex>(imshape, csys, imageParams.imageName);
+}
 //
 //-------------------------------------------------------------------------
 //
-
-Int main(int argc, char **argv)
+std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
+					     const String& spwStr,
+					     const String& fieldStr,
+					     const String& uvDistStr,
+					     MeasurementSet& thems,
+					     MeasurementSet& selectedMS,
+					     MSSelection& msSelection)
 {
-  string MSNBuf,ftmName="awphpg",cfCache="testCF.cf", fieldStr="*", spwStr="*", uvDistStr="";
-  float CellSize=10.5,refFreq=3e09, freqBW=3e9;
-  int NX=256, NY=256, cfBufferSize=512, cfOversampling=20, nW=1;
-  int nInt=200;
-  int nchan=1000;
-  Bool WBAwp=true;
-  Bool restartUI=false;
-  Bool doPointing=false;
-  // RENTER:
-  UI(restartUI, argc, argv, MSNBuf,NX, nW, CellSize, cfBufferSize, cfOversampling, nchan, nInt, ftmName,cfCache,
-     WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing);
-  set_terminate(NULL);
-  
-  //  restartUI=false;
-  NY=NX;
-  
-  // if (argc > 1) {sscanf(argv[1],"%d",&NX); NY=NX;}
-  // if (argc > 2) {sscanf(argv[2],"%d",&cfBufferSize);};
-  // if (argc > 3) {sscanf(argv[3],"%d",&cfOversampling);};
-  // if (argc > 4) ftmName=argv[4]; else ftmName="awp";
-  // if (argc > 5) sscanf(argv[5],"%d",&nInt);
-  // if (argc > 6) sscanf(argv[6],"%d",&nchan);
- 
-  std::stringstream strNChan,strNInt;
-  
-  strNChan << nchan;
-  strNInt << nInt;
-  Timer timer;
-  double griddingTime=0;
-  try
-    {
-      String msname=MSNBuf;
-      if (msname=="") msname="Test_"+strNInt.str()+"_"+strNChan.str()+".ms";
-
-      MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
-
-      casacore::Double freq=1.5e9, chanwidth=1e6;
-      MeasurementSet thems;
+  //MeasurementSet thems;
       if (Table::isReadable(msname))
 	thems=MeasurementSet(msname, Table::Update);
       else
 	{
-	  cerr << "Making the MS (" << msname << ")..." << endl;;
-	  MakeMS::makems(msname, thedir, freq, chanwidth, nchan, nInt);
-	  thems=MeasurementSet(msname, Table::Update);
-	  cerr << "...done" << endl;
+	  throw(AipsError(msname+" does exist or not readable"));
+
+	  // cerr << "Making the MS (" << msname << ")..." << endl;;
+	  // MakeMS::makems(msname, thedir, freq, chanwidth, nchan, nInt);
+	  // thems=MeasurementSet(msname, Table::Update);
+	  // cerr << "...done" << endl;
 	}
       //
       //-------------------------------------------------------------------
       //
-      MSSelection msSelection;
+      //      MSSelection msSelection;
       //msSelection.setTimeExpr(timeStr);
       msSelection.setSpwExpr(spwStr);
       //msSelection.setAntennaExpr(antStr);
       msSelection.setFieldExpr(fieldStr);
       msSelection.setUvDistExpr(uvDistStr);
-      MS selectedMS(thems);
+      //      MS selectedMS(thems);
+      selectedMS = MeasurementSet(thems);
       Vector<int> spwid, fieldid;
       TableExprNode exprNode=msSelection.toTableExprNode(&thems);
       if (!exprNode.isNull())
@@ -286,38 +370,163 @@ Int main(int argc, char **argv)
       	  spwid=msSelection.getSpwList();
       	  fieldid=msSelection.getFieldList();
       	}
+      return std::tuple<Vector<Int>, Vector<Int> >{spwid, fieldid};
+      //      return selectedMS;
+}
+//
+//-------------------------------------------------------------------------
+//
+
+Int main(int argc, char **argv)
+{
+  //
+  // -------------------------------------- Just the UI -------------------------------------------------------------------
+  //
+  string MSNBuf,ftmName="awphpg",cfCache="testCF.cf", fieldStr="", spwStr="*", uvDistStr="",
+    imageName, cmplxGridName="",phaseCenter, stokes="I",refFreqStr="3.0e9";
+
+  float refFreq=3e09, freqBW=3e9, cellSize;
+  int NX=256, NY=256, cfBufferSize=512, cfOversampling=20, nW=1;
+  int nInt=200;
+  int nchan=1000;
+  Bool WBAwp=true;
+  Bool restartUI=false;
+  Bool doPointing=false;
+  // RENTER:
+  UI(restartUI, argc, argv, MSNBuf,imageName, cmplxGridName, NX, nW, cellSize, stokes, refFreqStr, phaseCenter, cfBufferSize, cfOversampling, nchan, nInt, ftmName,cfCache,
+     WBAwp,fieldStr,spwStr,uvDistStr,refFreq, freqBW,doPointing);
+  set_terminate(NULL);
+  //
+  // -------------------------------------- End of UI -------------------------------------------------------------------
+  //
+  
+  //  restartUI=false;
+  NY=NX;
+  
+  std::stringstream strNChan,strNInt;
+  
+  strNChan << nchan;
+  strNInt << nInt;
+  Timer timer;
+  double griddingTime=0;
+  try
+    {
+      // String msname=MSNBuf;
+
+      // if (msname=="") msname="Test_"+strNInt.str()+"_"+strNChan.str()+".ms";
+
+      // MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
+
+      // casacore::Double freq=1.5e9, chanwidth=1e6;
+      // MeasurementSet thems;
+      // if (Table::isReadable(msname))
+      // 	thems=MeasurementSet(msname, Table::Update);
+      // else
+      // 	{
+      // 	  cerr << "Making the MS (" << msname << ")..." << endl;;
+      // 	  MakeMS::makems(msname, thedir, freq, chanwidth, nchan, nInt);
+      // 	  thems=MeasurementSet(msname, Table::Update);
+      // 	  cerr << "...done" << endl;
+      // 	}
+      // //
+      // //-------------------------------------------------------------------
+      // //
+      // MSSelection msSelection;
+      // //msSelection.setTimeExpr(timeStr);
+      // msSelection.setSpwExpr(spwStr);
+      // //msSelection.setAntennaExpr(antStr);
+      // msSelection.setFieldExpr(fieldStr);
+      // msSelection.setUvDistExpr(uvDistStr);
+      // MS selectedMS(thems);
+      // Vector<int> spwid, fieldid;
+      // TableExprNode exprNode=msSelection.toTableExprNode(&thems);
+      // if (!exprNode.isNull())
+      // 	{
+      // 	  selectedMS = MS(thems(exprNode));
+      // 	  spwid=msSelection.getSpwList();
+      // 	  fieldid=msSelection.getFieldList();
+      // 	}
+
+      //
+      // Load the selected MS.  The original ms (thems), the selected MS and the MSSelection objects are modified.
+      // The selected list of SPW and FIELD IDs are returned as a std::tuple.
+      //
+      String msname=MSNBuf;
+      Vector<int> spwid, fieldid;
+      MSSelection msSelection;
+      MS thems, selectedMS;
+      {
+	auto lists = loadMS(msname,
+			    spwStr,
+			    fieldStr,
+			    uvDistStr,
+			    thems,
+			    selectedMS,
+			    msSelection);
+	spwid=std::get<0>(lists);
+	fieldid=std::get<1>(lists);
+      }
       //
       //-------------------------------------------------------------------
       //
 
-      //      thems.markForDelete();
+      //
+      // Set up the data iterators and make the empty grid with the sky image coordinates
+      //
       vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(),true,0,10.0);
       //      vi2.setInterval(50.0);
       vi::VisBuffer2 *vb=vi2.getVisBuffer();
       VisImagingWeight viw("natural");
       vi2.useImagingWeight(viw);
-      ComponentList cl;
-      SkyComponent otherPoint(ComponentType::POINT);
-      otherPoint.flux() = Flux<Double>(6.66e-2, 0.0, 0.0, 0.00000);
-      otherPoint.shape().setRefDirection(thedir);
-      cl.add(otherPoint);
-      Matrix<Double> xform(2,2);
-      xform = 0.0;
-      xform.diagonal() = 1.0;
-      //      DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
-      DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(61.25671,"deg"), Quantity(26.5, "deg"),
-			     Quantity(CellSize, "arcsec"), Quantity(CellSize,"arcsec"),
-			     xform, (NX/2.0), (NY/2.0), 999.0, 
-			     999.0);
-      Vector<Int> whichStokes(2); whichStokes[0]=Stokes::I; whichStokes[1]=Stokes::V;
-      StokesCoordinate stc(whichStokes);
-      //      SpectralCoordinate spc(MFrequency::LSRK, 1.54950E9, 20e9, 0.0 , 1.420405752E9);
-      SpectralCoordinate spc(MFrequency::LSRK, refFreq, freqBW, 0.0 , refFreq);
-      CoordinateSystem cs;
-      cs.addCoordinate(dc); cs.addCoordinate(stc); cs.addCoordinate(spc);
-      //      TempImage<Complex> im(IPosition(4,NX,NY,1,1), cs);//, "gulu.image");
-      PagedImage<Complex> im(IPosition(4,NX,NY,whichStokes.nelements(),1), cs, "gulu.image");
+      // ComponentList cl;
+      // SkyComponent otherPoint(ComponentType::POINT);
+      // otherPoint.flux() = Flux<Double>(6.66e-2, 0.0, 0.0, 0.00000);
+      // otherPoint.shape().setRefDirection(thedir);
+      // cl.add(otherPoint);
 
+      Vector<Int> imSize(2,NX);
+      String mode="mfs", startModelImageName="";
+      
+      String gridName="cgrid.tmp";
+      if (cmplxGridName != "") gridName=cmplxGridName;
+
+      PagedImage<Complex> cgrid=makeEmptySkyImage(vi2, selectedMS, msSelection,
+					       gridName, startModelImageName,
+					       imSize, cellSize, phaseCenter,
+					       stokes, refFreqStr, mode);
+      PagedImage<Float> skyImage(im.shape(),im.coordinates(), imageName);
+      if (cmplxGridName=="")
+	cgrid.table().markForDelete();
+
+      //
+      //-------------------------------------------------------------------
+      //
+
+
+      // Matrix<Double> xform(2,2);
+      // xform = 0.0;
+      // xform.diagonal() = 1.0;
+      //      DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
+      // DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(61.25671,"deg"), Quantity(26.5, "deg"),
+      // 			     Quantity(cellSize, "arcsec"), Quantity(cellSize,"arcsec"),
+      // 			     xform, (NX/2.0), (NY/2.0), 999.0, 
+      // 			     999.0);
+      // Vector<Int> whichStokes(2); whichStokes[0]=Stokes::I; whichStokes[1]=Stokes::V;
+      // StokesCoordinate stc(whichStokes);
+      // //      SpectralCoordinate spc(MFrequency::LSRK, 1.54950E9, 20e9, 0.0 , 1.420405752E9);
+      // SpectralCoordinate spc(MFrequency::LSRK, refFreq, freqBW, 0.0 , refFreq);
+      // CoordinateSystem cs;
+      // cs.addCoordinate(dc); cs.addCoordinate(stc); cs.addCoordinate(spc);
+      // //      TempImage<Complex> im(IPosition(4,NX,NY,1,1), cs);//, "gulu.image");
+      // PagedImage<Complex> im(IPosition(4,NX,NY,whichStokes.nelements(),1), cs, "gulu.image");
+
+
+      //
+      // Create the AWP FTMachine.  The AWProjectionFT is construed
+      // with the re-sampler depending on the ftmName (AWVisResampler
+      // for ftmName='awproject' or AWVisResamplerHPG for
+      // ftmName='awphpg')
+      //
       CountedPtr<refim::FTMachine> ftm,iftm;
       //FTMachine * ftm=nullptr;
       MPosition loc;
@@ -333,20 +542,6 @@ Int main(int argc, char **argv)
 			 doPointing
 			 );
       {
-	MSSelection thisSelection;
-
-	// MSInterface msInterface(thems);
-    	// thisSelection.reset(msInterface,MSSelection::PARSE_NOW,
-    	// 		  ""/*timeStr*/,""/*baselineStr*/,""/*fieldStr*/,String("*")/*spwStr*/,
-    	// 		  ""/*uvdistStr*/,""/*taqlStr*/,""/*polnStr*/,""/*scanStr*/,""/*arrayStr*/,
-    	// 		  ""/*stateObsModeStr*/,""/*observationStr*/);
-
-	//	thisSelection.setSpwExpr(String("*"));
-	// msSelection.setSpwExpr(spwStr);
-	// msSelection.setFieldExpr(fieldStr);
-	// msSelection.setUvDistExpr(uvDistStr);
-	//	TableExprNode exprNode=thisSelection.toTableExprNode(&thems);
-	
 	Matrix<Double> mssFreqSel;
 	mssFreqSel  = msSelection.getChanFreqList(NULL,true);
 	// Send in Freq info.
@@ -354,13 +549,20 @@ Int main(int argc, char **argv)
 	ftm->setSpwFreqSelection( mssFreqSel );
 	iftm->setSpwFreqSelection( mssFreqSel );
       }
+      //
+      //-------------------------------------------------------------------
+      //
+
+      //
+      // Iterative over the MS, trigger the gridding.
+      //
       {
 	im.set(Complex(0.0));
 	Matrix<Float> weight;
 	vi2.originChunks();
 	vi2.origin();
-	ftm->initializeToSky(im, weight, *vb);
-	cerr << "image.shape: " << im.shape() << endl;
+	ftm->initializeToSky(cgrid, weight, *vb);
+	cerr << "image.shape: " << cgrid.shape() << endl;
 	refim::SimpleComponentFTMachine cft;
 	
 	timer.mark();
@@ -380,12 +582,13 @@ Int main(int argc, char **argv)
 
 		//cft.get(*vb, cl);
 		//vb->setVisCube(vb->visCubeModel());
-		vb->setVisCube(vb->visCubeCorrected());
+		//		vb->setVisCube(vb->visCubeCorrected());
+		vb->setVisCube(vb->visCube());
 
 		ftm->put(*vb);	
 
 		n++;
-		cerr << "Iter " << n << " " << tvi.real() << endl;
+		// cerr << "Iter " << n << " " << tvi.real() << endl;
 		if (n > 0) break;
 	      }
 	    if (n > 0) break;

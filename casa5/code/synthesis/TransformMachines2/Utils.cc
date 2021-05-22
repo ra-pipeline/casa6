@@ -66,7 +66,8 @@ namespace casa{
 	imName << "im" << fileName;
 	{
 	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
-	  LatticeExpr<Float> le(abs(theImg));
+	  //LatticeExpr<Float> le(abs(theImg));
+	  LatticeExpr<Float> le(real(theImg));
 	  tmp.copyData(le);
 	}
 	{

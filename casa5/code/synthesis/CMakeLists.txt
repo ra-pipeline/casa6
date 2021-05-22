@@ -23,7 +23,9 @@ BISON_TARGET (CalLibraryGram CalLibrary/CalLibraryGram.yy ${CMAKE_CURRENT_BINARY
 FLEX_TARGET (CalLibraryGram CalLibrary/CalLibraryGram.ll ${CMAKE_CURRENT_BINARY_DIR}/CalLibraryGram.lcc COMPILE_FLAGS "-PCalLibraryGram")
 
 include_directories (${CMAKE_CURRENT_BINARY_DIR})
-include_directories (/home/yaghan3/sanjay/hpg/include)
+include_directories (/home/yaghan3/sanjay/HPG_SB/include)
+#include_directories (/home/yaghan3/mpokorny/casa_hpg/include/hpg)
+include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include)
 
 casa_add_library( synthesis
  TransformMachines2/Utils.cc
@@ -732,6 +734,7 @@ install (FILES
 	TransformMachines2/TabulatedConvFunc.h
 	TransformMachines2/Utils.h
 	TransformMachines2/VBStore.h
+	TransformMachines2/VBStoreHPG.h
 	TransformMachines2/VB2CFBMap.h
 	TransformMachines2/BaselineType.h
 	TransformMachines2/VisibilityResamplerBase.h
@@ -891,6 +894,9 @@ casa_add_test( synthesis CalLibrary/test/tCalLibraryParse.cc )
 casa_add_unit_test( MODULES synthesis SOURCES MeasurementEquations/test/tAntennaResponses.cc ) 
 casa_add_unit_test( MODULES synthesis SOURCES MeasurementEquations/test/tPredictComp.cc TransformMachines2/test/MakeMS.cc ) 
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tAWPFTM.cc TransformMachines2/test/MakeMS.cc ) 
+casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tAWPHPG.cc) 
+casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/roadrunner.cc) 
+casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/cfcreorg.cc ) 
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tFTMachine.cc TransformMachines2/test/MakeMS.cc ) 
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tGridFT.cc TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tPBMath1DEVLA.cc  ) 
