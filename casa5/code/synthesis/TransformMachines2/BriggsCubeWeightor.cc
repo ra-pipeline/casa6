@@ -125,8 +125,10 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 	}
 	Double freqbeg=cs.toWorld(IPosition(4,0,0,0,0))[3];
 	Double freqend=cs.toWorld(IPosition(4,0,0,0,templateimage.shape()[3]-1))[3];
-	uInt swingpad=estimateSwingChanPad(vi, cs, templateimage.shape()[3],
-					   ephemtab);
+	//uInt swingpad=estimateSwingChanPad(vi, cs, templateimage.shape()[3],
+	//				   ephemtab);
+        // For nearest swing pad should not be much
+        uInt swingpad=2;
 	for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	  for (vi.origin(); vi.more(); vi.next()) {
 	    nrows+=vb->nRows();
@@ -833,7 +835,9 @@ void BriggsCubeWeightor::initializeFTMachine(const uInt index, const ImageInterf
   ft_p[index]=new refim::GridFT(Long(1000000), Int(200), "BOX",1.0, true, false);
   Int tmpInt;
   inRec.get("freqinterpmethod", tmpInt);
-  freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);
+  //freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);
+  //Let us try to use nearest only for weight density calc
+  freqInterpMethod_p=InterpolateArray1D<Double, Complex >::nearestNeighbour;
   ft_p[index]->setFreqInterpolation(freqInterpMethod_p);
   inRec.get("freqframevalid", freqFrameValid_p);
   ft_p[index]->setFrameValidity(freqFrameValid_p);
