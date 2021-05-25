@@ -340,7 +340,7 @@ PagedImage<Complex> makeEmptySkyImage(VisibilityIterator2& vi2,
       Double ff;
       iss >> ff;
       //      cerr << "Ref. freq. = " << ff << endl;
-      imageParams.refFreq=Quantity(ff/1e9,"GHz");
+      imageParams.refFreq=Quantity(ff,"GHz");
     }
   
   casacore::Block<const casacore::MeasurementSet *> msList(1); msList[0]=&selectedMS;

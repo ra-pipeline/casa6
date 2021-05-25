@@ -50,12 +50,12 @@
 	    iCFPos_ptr[0] =iLoc[0]+convOrigin_ptr[0];
 	    wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
 				iCFPos_ptr,cfInc_p_ptr);//cfArea;
-	    if ((loc_ptr[0]==845) && (loc_ptr[1]==356))
-	      cerr << loc_ptr[0] << " " << loc_ptr[1] << " " 
-		   << iLoc[0] << " " << iLoc[1] << " "
-		   << igrdpos_ptr[0] << " " << igrdpos_ptr[1] 
-		   << off_ptr[0] << " " << off_ptr[1] << " "
-		   << endl;
+	    // if ((loc_ptr[0]==845) && (loc_ptr[1]==356))
+	    //   cerr << loc_ptr[0] << " " << loc_ptr[1] << " " 
+	    // 	   << iLoc[0] << " " << iLoc[1] << " "
+	    // 	   << off_ptr[0] << " " << off_ptr[1] << " "
+	    // 	   << igrdpos_ptr[0] << " " << igrdpos_ptr[1] 
+	    // 	   << endl;
 	    if (dataWVal > 0.0) {wt = conj(wt);}
 	    norm += (wt);
 	    //Complex tt=cached_phaseGrad_p(iLoc[0]+phaseGradOrigin_l[0],iLoc[1]+phaseGradOrigin_l[1]);

@@ -294,7 +294,7 @@ namespace casa{
   hpg::Gridder* initGridder2(const uInt& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
-			     const std::array<float, 2>& grid_scale,
+			     const std::array<double, 2>& grid_scale,
 			     const PolMapType& mNdx,
 			     const PolMapType& mVals,
 			     const PolMapType& conjMNdx,
@@ -435,8 +435,9 @@ namespace casa{
 	    {
 	      // The grid is always a 4D array: NX x NY x NPol x NChan
 	      const std::array<unsigned, 4> gridSize{(uInt)nx,(uInt)ny,(uInt)nGridPol,(uInt)nGridChan};
-	      const std::array<float, 2> gridScale{(float)uvwScale_p(0), (float)uvwScale_p(1)};
-	      // std::vector<std::array<int, HPGNPOL> > mueller_indexes,conjugate_mueller_indexes;
+	      //const std::array<float, 2> gridScale{(float)uvwScale_p(0), (float)uvwScale_p(1)};
+	      const std::array<double, 2> gridScale{uvwScale_p(0), uvwScale_p(1)};
+		      // std::vector<std::array<int, HPGNPOL> > mueller_indexes,conjugate_mueller_indexes;
 
 	      // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
 	      // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);

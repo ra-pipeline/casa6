@@ -984,7 +984,7 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
       //loc[idim]=SynthesisUtils::nint(pos[idim]);
       loc[idim]=std::lrint(pos[idim]);
       //off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]);
-      off[idim]=std::floor((loc[idim]-pos[idim])*sampling[idim]);
+      off[idim]=std::lrint((loc[idim]-pos[idim])*sampling[idim]);
     }
   
   if (dphase != 0.0)
@@ -997,7 +997,7 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
     }
   else
     phasor=Complex(1.0);
-  // if ((loc(0)==845) && (loc(1)==356))
+  // //  if ((loc(0)==845) && (loc(1)==356))
   //   cerr << "AWP coord: " << " " 
   // 	 << pos[0] << " " << pos[1] << " "
   // 	 << loc(0) << " " << loc(1) << " " 

@@ -76,7 +76,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   Bool Dummy;
   const Double *freq//=casaVBS.freq_p.getStorage(Dummy);
     = casaVB.getFrequencies(0).getStorage(Dummy);
-  Int vbSpw = casaVB.spectralWindows()(0);
+  Int vbSpw = casaVBS.vb_p->spectralWindows()(0);
   //cerr << vbSpw << " " << chanMap << endl;
   cerr << "------------------------------------------------------" << endl;
   for(unsigned irow=startRow; irow< endRow; irow++)
@@ -104,7 +104,8 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		      Int cfFreqNdx=cfb->nearestFreqNdx(vbSpw,ichan,casaVBS.conjBeams_p);
 Int cfWNdx=0;// = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 cfFreqNdx=0;
-		      //if (cfFreqNdx > 0) cerr << "vbSpw, wndx, fndx: " << targetIMChan << " " << vbSpw << " " << irow << " " << ichan << " " << wndx << " " << cfFreqNdx << " " << freq[ichan] << endl;
+ // if (cfFreqNdx > 0) 
+ //   cerr << "vbSpw, wndx, fndx: " << targetIMChan << " " << vbSpw << " " << irow << " " << ichan << " " << cfWNdx << " " << cfFreqNdx << " " << freq[ichan] << endl;
 
  unsigned mRow=0;
 		      for(unsigned ipol=0; ipol< nDataPol; ipol++) 

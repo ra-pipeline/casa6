@@ -140,7 +140,7 @@ namespace casa{
 	    
 	  int nx=maxCFShape_p(0), ny=maxCFShape_p(1);
 	  double grad;
-	  Complex phx,phy;
+	  DComplex phx,phy;
 	  Vector<int> convOrigin = maxCFShape_p/2;
 	  
 	  field_phaseGrad_p.resize(nx,ny);
