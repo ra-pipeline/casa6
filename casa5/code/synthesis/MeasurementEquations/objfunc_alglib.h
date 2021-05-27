@@ -107,7 +107,7 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
     {
         amp = x[2*k];
         double scale = x[2*k+1];
-        std::cout << "f: amp " << amp << " scale " << scale << std::endl;
+        //std::cout << "f: amp " << amp << " scale " << scale << std::endl;
 
       if (isnan(amp) || scale < 0.4) // GSL scale < 0
       {

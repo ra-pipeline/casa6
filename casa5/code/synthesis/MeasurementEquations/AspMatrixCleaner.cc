@@ -613,6 +613,15 @@ Int AspMatrixCleaner::mtaspclean()
   IPosition support(gip);
   //support(0) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(0)); //ms-clean's way
   //support(1) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(1));
+
+  // try beampatch - same as mtmfs' buildImagePatches()
+  Int psupport = findBeamPatch(itsInitScaleSizes[itsNInitScales-1], nx_p, ny_p);
+  support(0) = psupport;
+  support(1) = psupport;
+  // Generic support-size.
+  psfsupport_p = IPosition(2, psupport, psupport);
+  psfpeak_p = IPosition(2, psupport/2, psupport/2);
+
   IPosition inc(2, 1);
 
   for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
@@ -622,6 +631,7 @@ Int AspMatrixCleaner::mtaspclean()
 
     // make single optimized scale image
     os << "Making optimized scale " << itsOptimumScaleSize << LogIO::POST;
+    cout << "Making optimized scale " << itsOptimumScaleSize << endl;
 
     /*if (itsSwitchedToHogbom)
     {
@@ -640,22 +650,27 @@ Int AspMatrixCleaner::mtaspclean()
     }*/
 
     // save scales & its FFT
-    makeScaleImage(itsScale0, 0.0, itsPositionOptimum);
+    IPosition immid(2,nx_p/2, ny_p/2);
+    makeMTScaleImage(itsScale0, 0.0);
     fft.fft0(itsScaleXfr0, itsScale0);
-    vecScales_p[0] = itsScale0;
+    Matrix<Float> psfpatch0 = (itsScale0)(immid-psfsupport_p/2, immid+psfsupport_p/2-IPosition(2,1,1));
+    //vecScales_p[0] = itsScale0;
+    vecScales_p[0] = psfpatch0;
     vecScalesFT_p[0] = itsScaleXfr0;
 
     // Opt scale which can be 0 scale too. There may be more efficient way to handle 0 scale as opt scale.
-    makeScaleImage(itsScale, itsOptimumScaleSize, itsPositionOptimum);
+    makeMTScaleImage(itsScale, itsOptimumScaleSize);
     itsScaleXfr.resize();
     fft.fft0(itsScaleXfr, itsScale);
-    vecScales_p[1] = itsScale;
+    Matrix<Float> psfpatch = (itsScale)(immid-psfsupport_p/2, immid+psfsupport_p/2-IPosition(2,1,1));
+    //vecScales_p[1] = itsScale;
+    vecScales_p[1] = psfpatch;
     vecScalesFT_p[1] = itsScaleXfr;
 
     // try beampatch - same as mtmfs' buildImagePatches()
-    Int psupport = setSupport(itsOptimumScaleSize, nx_p, ny_p);
+    /*Int psupport = setSupport(itsOptimumScaleSize, nx_p, ny_p);
     support(0) = psupport;
-    support(1) = psupport;
+    support(1) = psupport;*/
 
     IPosition blc(itsPositionOptimum - support/2); // mtmfs
     IPosition trc(itsPositionOptimum + support/2 - 1);
@@ -663,14 +678,14 @@ Int AspMatrixCleaner::mtaspclean()
     /*Int sigma5 = (Int)(5 * itsOptimumScaleSize / 2);
     IPosition blc(itsPositionOptimum - sigma5);
     IPosition trc(itsPositionOptimum + sigma5 -1);*/
-
     LCBox::verify(blc, trc, inc, gip);
-    IPosition blcPsf(blc);
-    IPosition trcPsf(trc);
 
-    // Generic support-size.
-    psfsupport_p = IPosition(2, psupport, psupport);
-    psfpeak_p = IPosition(2, psupport/2, psupport/2);
+    IPosition blcPsf(blc + psfpeak_p - itsPositionOptimum);
+    IPosition trcPsf(trc + psfpeak_p - itsPositionOptimum);
+    LCBox::verify(blcPsf, trcPsf, inc, psfsupport_p);
+
+   // Reconcile box sizes/locations with the image size
+   makeBoxesSameSize(blc, trc, blcPsf, trcPsf);
 
     // Compute all convolutions and matA, invMatA
     // If matrix is not invertible, return!
@@ -680,15 +695,23 @@ Int AspMatrixCleaner::mtaspclean()
     if (computeHessianPeak(compPrinSol, usePatch, blcPsf, trcPsf) == -1)
       return -1;
 
+    // Only need to do once for init. The rest of the RHS update is handled by updateRHS
     // matR = residuals * the opt scale
-    os << "Calculating convolutions of residual images with the optimal scale" << LogIO::POST;
-    computeRHS();
+    if (ii == itsStartingIter)
+    {
+      os << "Calculating convolutions of residual images with the optimal scale" << LogIO::POST;
+      cout << "Calculating convolutions of residual images with the optimal scale" << endl;
+      computeRHS();
+    }
 
     // solve matCoeffs (amplitudes) from invMatA and matR
     for(scale=0; scale<nscales_p; scale++)
       solveMatrixEqn(ntaylor_p, scale, blc, trc);
+    //cout << "matCoeffs_p[IND2(0,0)] " << matCoeffs_p[IND2(0,0)](itsPositionOptimum) << endl;
+    cout << "matCoeffs_p[IND2(0,1)] " << matCoeffs_p[IND2(0,1)](itsPositionOptimum) << endl;
 
-    // updates itsPeakResidual.
+    // updates itsPeakResidual
+    cout << "updates itsPeakResidual" << endl;
     updatePeakResidual();
 
     if(ii == itsStartingIter)
@@ -704,6 +727,10 @@ Int AspMatrixCleaner::mtaspclean()
     // Various ways of stopping
     // matCoeffs should be available now.
     checkMTConvergence(converged, tmpMaximumResidual);
+
+    // Break out of minor-cycle loop
+    if(converged != 0)
+        break;
 
     // determine if switch to hogbom or not
     // genie redo this
@@ -731,7 +758,15 @@ Int AspMatrixCleaner::mtaspclean()
 
     // Update the model and matR from cubeA and matCoeffs
     // also updates flux counters by nterm
+    cout << "update model and rhs" << endl;
     updateModelAndRHS(itsGain, blc, trc, blcPsf, trcPsf);
+
+    // Fill the updated residual image for scale 0 back into vecDirty_p
+    for(Int taylor=0; taylor<ntaylor_p; taylor++)
+    {
+      vecDirty_p[taylor] = matR_p[IND2(taylor,0)]; // This is the one that gets updated during iters.
+      cout << "update residual: vecDirty_p[" << taylor <<"](positionOptimum) " << vecDirty_p[taylor](itsPositionOptimum) << " at " << itsPositionOptimum << endl;
+    }
 
     // Update the model image
     /*Matrix<Float> modelSub = model(blc, trc);
@@ -784,11 +819,7 @@ Int AspMatrixCleaner::mtaspclean()
       os << "  [" << taylor << "]: " << totalTaylorFlux_p[taylor] ;
     os << LogIO::POST;
   }
-
-  // Fill the updated residual image for scale 0 back into vecDirty_p
-  for(Int taylor=0; taylor<ntaylor_p; taylor++)
-    vecDirty_p[taylor] = matR_p[IND2(taylor,0)]; // This is the one that gets updated during iters.
-
+  cout << "end of minor cycle: vecDirty_p[0](256,231) " << (vecDirty_p[0])(256,231) << endl;
   return converged;
 }
 
@@ -1304,7 +1335,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
   float strengthOptimum = 0.0;
   int optimumScale = 0;
-  IPosition positionOptimum(2/*itsDirty->shape().nelements()*/, 0); cout << "position size " << (vecDirty_p[0]).shape().nelements() << endl;
+  IPosition positionOptimum(2/*itsDirty->shape().nelements()*/, 0);
   itsGoodAspActiveSet.resize(0);
   itsGoodAspAmplitude.resize(0);
   itsGoodAspCenter.resize(0);
@@ -1312,7 +1343,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
   maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
   os << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
   //cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
-  cout << " its itsDirty is " << (vecDirty_p[0])(positionOptimum);
+  cout << "Peak among the smoothed residual image (strengthOptimum) is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
+  cout << " its dirty vecDirty_p[0] is " << (vecDirty_p[0])(positionOptimum);
   cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << endl;
 
 
@@ -1359,6 +1391,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     itsDirty->assign(vecDirty_p[0]);
     itsXfr=new Matrix<Complex>();
     itsXfr->assign(vecPsfFT_p[0]);*/
+    if (ntaylor_p > 1)
+      itsDirty->assign(vecDirty_p[0]); // update residual
 	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
     ptrParam = &optParam;
     //}
@@ -1392,7 +1426,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
     // debug
     os << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << LogIO::POST;
-    //cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << endl;
+    cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << endl;
 
   } // finish bfgs optimization
 
@@ -1715,7 +1749,8 @@ Int AspMatrixCleaner::allocateMemory(casacore::Int nx,casacore::Int ny)
   vecWork_p.resize(nscales_p);
   for(Int i=0; i<nscales_p; i++)
   {
-    vecScales_p[i].resize(gip);
+    //vecScales_p[i].resize(gip);
+    vecScales_p[i].resize(psfsupport_p);
     vecScalesFT_p[i].resize();
     vecWork_p[i].resize(gip);
   }
@@ -1805,7 +1840,7 @@ Bool AspMatrixCleaner::setResidual(int order, Matrix<Float> & dirty)
   if (order == 0)
   {
     itsDirty=new Matrix<Float>(psfShape_p);
-    itsDirty->assign(vecDirty_p[0]);
+    itsDirty->assign(vecDirty_p[0]); cout << "setResidual: vecDirty_p[0](256,231) " << (vecDirty_p[0])(256,231) << endl;
   }
 
   return true;
@@ -1816,6 +1851,9 @@ Bool AspMatrixCleaner::getResidual(int order, Matrix<Float> & residual)
   AlwaysAssert((order >= (int)0 && order < (int)vecDirty_p.nelements()), AipsError);
   residual.assign(vecDirty_p[order]);
 
+  if (order == 0)
+    cout << "getResidual: vecDirty_p[0](256,231) " << (vecDirty_p[0])(256,231) << endl;
+
   return true;
 }
 
@@ -1824,6 +1862,7 @@ Bool AspMatrixCleaner::setModel(int order, Matrix<Float> & model)
   AlwaysAssert((order >= (int)0 && order < (int)vecModel_p.nelements()), AipsError);
   vecModel_p[order].assign(model);
   totalTaylorFlux_p[order] = (sum(vecModel_p[order]));
+
   return true;
 }
 
@@ -1854,30 +1893,6 @@ Int AspMatrixCleaner::IND4(Int taylor1, Int taylor2, Int scale1, Int scale2)
   return ((taylor1*(taylor1+1)/2)+taylor2)*totscale + ((scale1*(scale1+1)/2)+scale2);
 }
 
-/***************************************
- *  Compute residual images (all terms) * with the opt scale.
- *  --> the Right-Hand-Side of the matrix equation.
- ****************************************/
-
-Int AspMatrixCleaner::computeRHS()
-{
-  // (I_D * scale) -> matR_p [nx_p,ny_p,ntaylor]
-  for (Int taylor=0; taylor<ntaylor_p; taylor++)
-  {
-     /* Compute FT of dirty image */
-    fft.fft0(dirtyFT_p, vecDirty_p[taylor], false);
-
-    for (Int scale=0; scale<nscales_p; scale++)
-    {
-      cWork_p.assign((dirtyFT_p) * (vecScalesFT_p[scale]));
-      fft.fft0(matR_p[IND2(taylor,scale)], cWork_p, false);
-      fft.flip(matR_p[IND2(taylor,scale)], false, false);
-    }
-  }
-
-  return 0;
-}
-
 // Compute the convolutions of the smoothed psfs with each other.
 Int AspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosition blcPsf, IPosition trcPsf)
 {
@@ -1906,20 +1921,37 @@ Int AspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosit
           // CALC Hess : Calculate  PSF_(t1+t2)  * opt scale * opt scale
           cWork_p.assign((vecPsfFT_p[ttay1])*(vecScalesFT_p[scale1])*(vecScalesFT_p[scale2]));
 
+          // genie. since we verify against gip (nx, ny). Ignore computational efficiency for now.
           if(usePatch)
           {
-            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(psfsupport_p, false);
+            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(psfsupport_p, false); //mtmfs's
+            //cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(gip, false); // this fixes gip but has error at "I'm fine 2"
 
-            fft.fft0(vecWork_p[0], cWork_p , false);
-            Matrix<Float> psfpatch = (vecWork_p[0])(blcPsf, trcPsf);
-            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] = psfpatch;
+            fft.fft0(vecWork_p[0], cWork_p, false);
+            Matrix<Float> psfpatch = (vecWork_p[0])(itsPositionPeakPsf-psfsupport_p/2,itsPositionPeakPsf+psfsupport_p/2-IPosition(2,1,1)); //cout << "I'm fine " << endl;
+            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)] = psfpatch; //cout << "I'm fine 2" << endl;
           }
           else
+          {
+            cubeA_p[IND4(taylor1,taylor2,scale1,scale2)].resize(gip, false);
             fft.fft0(cubeA_p[IND4(taylor1,taylor2,scale1,scale2)], cWork_p, false);
+          }
         }
       }
     }
   }
+
+  // debug info
+  float maxvalue;
+  IPosition peakpos;
+  findMaxAbs(vecScales_p[0], maxvalue, peakpos);
+  cout << "vecScales_p[0] pos " << peakpos << " maxval " << maxvalue << " itsPositionOptimum " << itsPositionOptimum << endl;
+  findMaxAbs(vecScales_p[1], maxvalue, peakpos);
+  cout << "vecScales_p[1] pos " << peakpos << " maxval " << maxvalue << endl;
+  findMaxAbs(cubeA_p[IND4(0,0,0,0)], maxvalue, peakpos);
+  cout << "cubeA_p[0] pos " << peakpos << " maxval " << maxvalue << endl;
+  psfpeak_p = peakpos; //genie trial or norm to make cubeA_p[0](psfpeak_p) 1
+  cout << "cubeA_p[0](psfpeak_p) " << cubeA_p[0](psfpeak_p) << " (psfpeak_p) " << (psfpeak_p) << endl;
 
   // Construct A, invA for each scale.
   if (itsPositionPeakPsf != IPosition(2,(nx_p/2),(ny_p/2)))
@@ -1935,7 +1967,7 @@ Int AspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosit
       {
         matA_p[scale].resize(tgip, false);
         invMatA_p[scale].resize(tgip, false);
-
+        //cout << "taylor1 " << taylor1 << " taylor2 " << taylor2 << " scale " << scale << " psfpeak_p " << psfpeak_p << endl;
         (matA_p[scale])(taylor1,taylor2) = (cubeA_p[IND4(taylor1,taylor2,scale,scale)])(psfpeak_p);
         // Check for exact zeros ON MAIN DIAGONAL. Usually indicative of error
         if (taylor1==taylor2 && fabs((matA_p[scale])(taylor1,taylor2)) == 0.0)
@@ -1978,10 +2010,12 @@ Int AspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosit
     try
     {
       Double deter = 0.0;
+      os << "The Matrix [H] for scale[" << scale << "] is : " << (matA_p[scale]) << LogIO::POST;
+      //invert((invMatA_p[scale]), deter, (matA_p[scale])); //genie this works for full image
+      //os << "Matrix Inverse : inv(A) : " << (invMatA_p[scale]) << LogIO::POST;
 
-      os << "The Matrix [H] for " << itsOptimumScaleSize << " pixel scale is : " << (matA_p[scale]) << LogIO::POST;
       invertSymPosDef((invMatA_p[scale]), deter, (matA_p[scale]));
-      //os << "Lapack Cholesky Decomposition Inverse of [A] is : " << (invMatA_p[scale]) << LogIO::POST;
+      os << "Lapack Cholesky Decomposition Inverse of [A] is : " << (invMatA_p[scale]) << LogIO::POST;
     }
 
     catch(AipsError &x)
@@ -1996,11 +2030,47 @@ Int AspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPosit
 }
 
 /***************************************
+ *  Compute residual images (all terms) * with the opt scale.
+ *  --> the Right-Hand-Side of the matrix equation.
+ ****************************************/
+Int AspMatrixCleaner::computeRHS()
+{ cout << "computeRHS: before update matR_p[0](256,231) " << (matR_p[IND2(0,0)])(256,231) << endl;
+  cout << "computeRHS: vecDirty_p[0](256,231) " << (vecDirty_p[0])(256,231) << endl;
+  // debug
+  Float maxres = 0.0;
+  IPosition maxrespos;
+  findMaxAbsMask((matR_p[IND2(0,0)]), itsInitScaleMasks[0], maxres, maxrespos);
+  cout << "computeRHS: before matR_p[0] maxres " << fabs(maxres) << ", maxrespos " << maxrespos << endl;
+
+  // (I_D * scale) -> matR_p [nx_p,ny_p,ntaylor]
+  for (Int taylor=0; taylor<ntaylor_p; taylor++)
+  {
+     /* Compute FT of dirty image */
+    fft.fft0(dirtyFT_p, vecDirty_p[taylor], false);
+
+    for (Int scale=0; scale<nscales_p; scale++)
+    {
+      cWork_p.assign((dirtyFT_p) * (vecScalesFT_p[scale]));
+      fft.fft0(matR_p[IND2(taylor,scale)], cWork_p, false);
+      fft.flip(matR_p[IND2(taylor,scale)], false, false);
+    }
+  }
+  cout << "computeRHS: after compute matR_p[0](256,231) " << (matR_p[IND2(0,0)])(256,231) << endl;
+  // debug
+  findMaxAbsMask((matR_p[IND2(0,0)]), itsInitScaleMasks[0], maxres, maxrespos);
+  cout << "computeRHS: after matR_p[0] maxres " << fabs(maxres) << ", maxrespos " << maxrespos << endl;
+
+  return 0;
+}
+
+/***************************************
  *  Solve for the coefficients, matCoeff_p, for the opt scale
  ****************************************/
 Int AspMatrixCleaner::solveMatrixEqn(Int ntaylor, Int scale, IPosition blc, IPosition trc)
 {
-
+  //cout << "solveMatrixEqn: matR_p[0," << scale << "](256,56) " << (matR_p[IND2(0,scale)])(256,56) << " " << blc << " " << trc << endl;
+  //cout << "solveMatrixEqn: matR_p[1," << scale << "](256,56) " << (matR_p[IND2(1,scale)])(256,56) << endl;
+  //cout << "solveMatrixEqn: matR_p[2," << scale << "](256,56) " << (matR_p[IND2(2,scale)])(256,56) << endl;
   for(Int taylor1=0; taylor1<ntaylor; taylor1++)
   {
     Matrix<Float> coeffs = (matCoeffs_p[IND2(taylor1,scale)])(blc,trc);
@@ -2056,8 +2126,11 @@ void AspMatrixCleaner::updatePeakResidual()
 
   findMaxAbsMask((matR_p[IND2(0,0)]), itsInitScaleMasks[0], maxres, maxrespos);
   Float norma = (1.0/(matA_p[0])(0,0));
-  rmaxval = fabs(maxres * norma);
+  //rmaxval = fabs(maxres * norma);
+  rmaxval = fabs(maxres); //genie, I probably don't need norma. In mtmfs, norma is always 1.
   itsPeakResidual = fabs(rmaxval);
+  cout << "maxres " << maxres << ", maxrespos " << maxrespos << " norma " << (1.0/(matA_p[0])(0,0)) << endl;
+  cout << "current peakres " << itsPeakResidual << endl;
   os << "current peakres " << itsPeakResidual << LogIO::POST;
 }
 
@@ -2110,11 +2183,13 @@ Int AspMatrixCleaner::updateModelAndRHS(Float loopgain, IPosition blc, IPosition
     Matrix<Float> modelSub = (vecModel_p[taylor])(blc,trc);
     modelSub += scaleSub * loopgain * (matCoeffs_p[IND2(taylor,1)])(itsPositionOptimum);
   }
+  //cout << "(vecModel_p[0])(itsPositionOptimum) " << (vecModel_p[0])(itsPositionOptimum) << " itsPositionOptimum " << itsPositionOptimum << endl;
 
   // Update the convolved residuals
   Vector<Float> coeffs(ntaylor_p);
   for(Int taylor=0; taylor<ntaylor_p; taylor++)
     coeffs[taylor] = (matCoeffs_p[IND2(taylor,1)])(itsPositionOptimum);
+  cout << "coeffs[0] " << coeffs[0] << endl;
 
   for (Int scale=0; scale<nscales_p; scale++)
     updateRHS(ntaylor_p, scale, loopgain, coeffs, blc, trc, blcPsf, trcPsf);
@@ -2128,7 +2203,7 @@ Int AspMatrixCleaner::updateModelAndRHS(Float loopgain, IPosition blc, IPosition
 
 // Update the RHS vector, matR
 Int AspMatrixCleaner::updateRHS(Int ntaylor, Int scale, Float loopgain, Vector<Float> coeffs, IPosition blc, IPosition trc, IPosition blcPsf, IPosition trcPsf)
-{
+{ cout << "before update matR_p[0](256,231) " << (matR_p[IND2(0,0)])(256,231) << " blc trc " << blc << " " << trc << " " << blcPsf << " " << trcPsf << endl;
   for (Int taylor1=0; taylor1<ntaylor; taylor1++)
   {
     Matrix<Float> residSub = (matR_p[IND2(taylor1,scale)])(blc,trc);
@@ -2136,8 +2211,22 @@ Int AspMatrixCleaner::updateRHS(Int ntaylor, Int scale, Float loopgain, Vector<F
     {
       Matrix<Float> smoothSub = (cubeA_p[IND4(taylor1,taylor2,scale,1)])(blcPsf,trcPsf);
       residSub -= smoothSub * loopgain * coeffs[taylor2];
+
+      if (taylor1 == 0 && taylor2 == 0 && scale == 0)
+        cout << " smoothSub " << smoothSub(256,231) << " loopgain " << loopgain << " coeffs " << coeffs[0] << endl;
+        //cout << "t1 " << taylor1 << " t2 " << taylor2 << " scale " << scale << " residSub[t1] " << residSub(256,56) << endl;
+        //cout << " smoothSub " << smoothSub(256,56) << " loopgain " << loopgain << " coeffs[t2] " << coeffs[taylor2] << endl;
     }
   }
+  cout << "after update matR_p[0](256,231) " << (matR_p[IND2(0,0)])(256,231) << endl;
+
+  // debug
+  Float rmaxval = 0.0;
+  Float maxres = 0.0;
+  IPosition maxrespos;
+  findMaxAbsMask((matR_p[IND2(0,0)]), itsInitScaleMasks[0], maxres, maxrespos);
+  cout << "updateRHS: matR_p[0] maxres " << fabs(maxres) << ", maxrespos " << maxrespos << endl;
+
 
   return 0;
 }
@@ -2185,6 +2274,37 @@ Bool AspMatrixCleaner::computePrincipalSolution()
       vecDirty_p[taylor].assign(matCoeffs_p[IND2(taylor,0)]);
 
     return true;
+}
+
+// Make a single scale size image by Gaussian with peak at the center
+void AspMatrixCleaner::makeMTScaleImage(Matrix<Float>& iscale, const Float& scaleSize)
+{
+  LogIO os( LogOrigin("AspMatrixCleaner","makeMTScaleImage",WHERE) );
+
+  const Int nx = iscale.shape()(0);
+  const Int ny = iscale.shape()(1);
+  iscale = 0.0;
+
+  const Double refi = nx/2;
+  const Double refj = ny/2;
+
+  if(scaleSize == 0.0)
+    iscale(Int(refi), Int(refj)) = 1.0;
+  else
+  {
+    AlwaysAssert(scaleSize>0.0, AipsError);
+    os << "Making MTAsp scale size " << scaleSize << " pixels." << LogIO::POST;
+
+    // has to make the whole scale image
+    for (int j = 0; j < ny; j++)
+    {
+      for (int i = 0; i < nx; i++)
+      {
+        iscale(i,j) = (1.0/(sqrt(2*M_PI)*scaleSize))*exp(-(pow(i-refi,2) + pow(j-refj,2))*0.5/pow(scaleSize,2)); //this is for 1D, but represents Sanjay's and gives good init scale
+      }
+    }
+
+  }
 }
 
 

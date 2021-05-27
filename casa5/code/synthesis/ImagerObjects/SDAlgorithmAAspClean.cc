@@ -103,6 +103,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     itsImages->mask()->get( itsMatMask, true );
 
+    Matrix<Float> tempMatd;
+    tempMatd.reference(itsMatResiduals[0]);
+    cout << "initDeconvolver called, dirty[256,231] " << tempMatd(256,231) << endl;
+
     // Initialize the AspMatrixCleaner.
     // If it's single channel, this only needs to be computed once.
     // Otherwise, it needs to be called repeatedly at each minor cycle start to
@@ -223,7 +227,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     peakresidual = itsCleaner.getterPeakResidual();
-    //cout << "SDAlg: peakres " << peakresidual << endl;
+    cout << "SDAlg: peakres " << peakresidual << endl;
     modelflux = sum( itsMatModels[0] );
   }
 
@@ -244,6 +248,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Loop over polarization planes here, as MT knows only about Matrices.
     Int nSubChans, nSubPols;
     queryDesiredShape(nSubChans, nSubPols, imagestore->getShape());
+    cout << "nSubChans " << nSubChans << " nSubPols " << nSubPols << " itsMCsetup " << itsMCsetup << endl;
     for (Int chanid=0; chanid<nSubChans; chanid++) // redundant since only 1 chan
     {
       for (Int polid=0; polid<nSubPols; polid++) // one pol plane at a time
@@ -252,8 +257,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         //cout << "Units for chan " << chanid << " and pol " << polid << " are " << itsImages->image()->units().getName() << endl;
 
         //  ----------- do once if trying to 'only restore' without model ----------
-        if (itsMCsetup)
-        {
+        //if (itsMCsetup)
+        //{
           itsCleaner.setNTaylorTerms(itsNTerms);
           itsCleaner.allocateMemory(itsImages->getShape()[0], itsImages->getShape()[1]);
 
@@ -280,8 +285,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           itsCleaner.ignoreCenterBox( true ); // Clean full image
           itsCleaner.setFusedThreshold(itsFusedThreshold);
 
-          itsMCsetup = false;
-        }
+        //  itsMCsetup = false;
+        //}
 
         /// -----------------------------------------
         Vector<TempImage<Float> > tempResOrig(itsNTerms);
@@ -298,6 +303,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           // Also save them temporarily (copies)
           tempResOrig[tix] = TempImage<Float>(itsImages->getShape(), itsImages->residual(tix)->coordinates());
           tempResOrig[tix].copyData( LatticeExpr<Float>(* ( itsImages->residual(tix) ) ) );
+
+          if (tix == 0)
+            cout << "in restore: tempResOrig(256,231) " << tempMat(256,231) << endl;
         }
 
         // Modify the original in place
@@ -308,6 +316,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           Matrix<Float> tempRes;
           itsCleaner.getResidual(tix, tempRes);
           (itsImages->residual(tix))->put(tempRes);
+
+          if (tix == 0)
+            cout << "in restore: tempRes(256,231) " << tempRes(256,231) << endl;
         }
 
         // Calculate restored image and alpha using modified residuals
@@ -331,7 +342,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   void SDAlgorithmAAspClean::finalizeDeconvolver()
-  {
+  { Matrix<Float> tempMat;
+    tempMat.reference(itsMatResiduals[0]);
+    cout << "finalizeDeconvolver called, dirty[256,231] " << tempMat(256,231) << endl;
+
     for(uInt tix=0; tix<itsNTerms; tix++)
     {
       (itsImages->residual())->put( itsMatResiduals[tix] );

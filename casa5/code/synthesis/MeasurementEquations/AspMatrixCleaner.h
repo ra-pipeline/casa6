@@ -101,6 +101,7 @@ public:
   // Calculate Hessian elements and check for invertibility
   casacore::Int computeHessianPeak(casacore::Bool compPrinSol, casacore::Bool usePatch, casacore::IPosition blcPsf, casacore::IPosition trcPsf);
   casacore::Bool computePrincipalSolution();
+  void makeMTScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize);
 
 
 //protected:
