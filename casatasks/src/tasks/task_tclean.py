@@ -7,7 +7,7 @@
 
 from __future__ import absolute_import
 
-import os 
+import os
 import shutil
 import numpy
 import copy
