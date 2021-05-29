@@ -348,8 +348,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     for(uInt tix=0; tix<itsNTerms; tix++)
     {
-      (itsImages->residual())->put( itsMatResiduals[tix] );
-      (itsImages->model())->put( itsMatModels[tix] );
+      // debug
+      float maxvalue;
+      IPosition peakpos;
+      findMaxAbs(itsMatModels[tix], maxvalue, peakpos);
+      cout << "finalized: model[t" << tix << "]: maxval " << maxvalue << " peakpos " << peakpos << endl;
+
+      (itsImages->residual(tix))->put( itsMatResiduals[tix] );
+      (itsImages->model(tix))->put( itsMatModels[tix] );
     }
   }
 

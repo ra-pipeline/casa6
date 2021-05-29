@@ -2182,6 +2182,12 @@ Int AspMatrixCleaner::updateModelAndRHS(Float loopgain, IPosition blc, IPosition
   {
     Matrix<Float> modelSub = (vecModel_p[taylor])(blc,trc);
     modelSub += scaleSub * loopgain * (matCoeffs_p[IND2(taylor,1)])(itsPositionOptimum);
+
+    // debug
+    float maxvalue;
+    IPosition peakpos;
+    findMaxAbs(vecModel_p[taylor], maxvalue, peakpos);
+    cout << "model[t" << taylor << "]: maxval " << maxvalue << endl;
   }
   //cout << "(vecModel_p[0])(itsPositionOptimum) " << (vecModel_p[0])(itsPositionOptimum) << " itsPositionOptimum " << itsPositionOptimum << endl;
 
@@ -2189,7 +2195,9 @@ Int AspMatrixCleaner::updateModelAndRHS(Float loopgain, IPosition blc, IPosition
   Vector<Float> coeffs(ntaylor_p);
   for(Int taylor=0; taylor<ntaylor_p; taylor++)
     coeffs[taylor] = (matCoeffs_p[IND2(taylor,1)])(itsPositionOptimum);
-  cout << "coeffs[0] " << coeffs[0] << endl;
+  cout << "coeffs[t0] " << coeffs[0] << endl;
+  cout << "coeffs[t1] " << coeffs[1] << endl;
+  cout << "coeffs[t2] " << coeffs[2] << endl;
 
   for (Int scale=0; scale<nscales_p; scale++)
     updateRHS(ntaylor_p, scale, loopgain, coeffs, blc, trc, blcPsf, trcPsf);
