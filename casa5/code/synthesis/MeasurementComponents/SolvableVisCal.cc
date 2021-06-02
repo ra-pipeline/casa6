@@ -2605,7 +2605,7 @@ void SolvableVisCal::setOrVerifyCTFrequencies(Int spw) {
 
     
     //    if (!allEQ(float(currCTFreq),float(currFreqHz))) {
-    if (!allEQ(fcurrCTFreq,fcurrFreqHz)) {
+    if (!allNear(fcurrCTFreq,fcurrFreqHz, 0.003)) {
       cout << "For spw=" << spw << ":" << endl;
       cout << "Current CalTable nchan= " << currCTFreq.nelements() << endl;
       cout << "Current CalTable freq = " << currCTFreq << endl;
