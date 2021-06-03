@@ -554,7 +554,7 @@ def readJPLephem(fmfile,version=''):
         casalog.post("The table will not be usable with me.framecomet because it lacks MJD.")
 
     # adding posrefsys keyword
-    if cols['RA']['comment'].count('J2000'):
+    if cols['RA']['comment'].count('J2000') or cols['RA']['comment'].count('ICRF'):
         retdict['posrefsys']='ICRF/J2000.0'
     if cols['RA']['comment'].count('B1950'):
         retdict['posrefsys']='FK4/B1950.0'

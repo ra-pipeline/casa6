@@ -122,9 +122,9 @@ class fixplanets_test1(unittest.TestCase):
 
     def test9(self):
         '''test9: Does a fixplanets with an ephemeris in mime format work'''
-        os.system('cp '+ os.path.join(datapath,'titan.eml')+' .')
+        os.system('cp '+ os.path.join(datapath,'titan_updated.eml')+' .')
         for myms in [outms,outms2]:
-            os.system("rm -rf titan.eml.tab")
+            os.system("rm -rf titan_updated.eml.tab")
             fixplanets( vis=myms, field='Titan', fixuvw=True, direction='titan.eml' )
 
             self.assertTrue(os.path.exists(myms+'/FIELD/EPHEM0_Titan.tab'))
