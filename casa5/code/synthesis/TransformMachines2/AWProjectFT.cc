@@ -57,7 +57,7 @@
 #include <synthesis/TransformMachines2/NoOpATerm.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 #include <synthesis/TransformMachines2/EVLAAperture.h>
-
+#include <iomanip>
 //#define CONVSIZE (1024*2)
 // #define OVERSAMPLING 2
 #define USETABLES 0           // If equal to 1, use tabulated exp() and
@@ -1698,8 +1698,41 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else
       visResampler_p->finalizeToSky(griddedData, sumWeight);
 
-    //cerr << "DoublePrec: " << useDoubleGrid_p << " " << griddedData2.shape() << endl;
-    visResampler_p->resetGridder(griddedData2);
+    // CLEANUP_WORK_NEEDED
+    // CLEANUP_WORK_NEEDED: Done.  
+    // CLEANUP_WORK_NEEDED: VisReBase::finalizeToSky() calls ::GatherGrids(),
+    // CLEANUP_WORK_NEEDED: which calls the speicalized AWVRHPG::GatherGrids().
+    // CLEANUP_WORK_NEEDED: The complex grid and SoW are retrived from the Device 
+    // CLEANUP_WORK_NEEDED: and the HPG is close/finalized.
+    // CLEANUP_WORK_NEEDED: The code below is not required.
+
+    //VisResampler::finializeToSky() is what should be converted to
+    //::resetGridder().  This is done in a hurry, and if this code is
+    //to be used for production, cleanup work is needed here.
+    //
+    // VRBase also has ::GatherGrids method, which should be used in AWVRHPG.h
+
+    // sow is is a vector<vector<doulbe>>.  sumWeight is a Matrix.
+    // sow[i][*] is a Mueller row. i is the index for the polarization product.
+    // wt below is a sum of the weights of all the Mueller elements in a row.
+    // sumofweight_fp sow;
+
+    // sow = visResampler_p->resetGridder(griddedData2);
+
+
+    // if (sow.size() > 0)
+    //   {
+    // 	for (int i=0; i<sumWeight.shape()(0); i++)
+    // 	  {
+    // 	    double wt=0.0;
+    // 	    for (int j=0; j<sow[i].size(); j++)
+    // 	      wt += sow[i][j];
+    // 	    for (int j=0; j<sumWeight.shape()(1); j++)
+    // 	      {
+    // 		sumWeight[i][j]=wt;
+    // 	      }
+    // 	  }
+    //   }
   }
   //
   //---------------------------------------------------------------
@@ -1962,6 +1995,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else
       {
 	log_l << "Sum of weights: " << weights << " " << max(griddedData2) << " " << min(griddedData2) << LogIO::POST;
+	cerr << "Sum of weights: " << setprecision(20) << weights << endl;
       }
     // UUU else
       {
@@ -2065,7 +2099,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       // TempImage<Complex> tt(lattice->shape(), image->coordinates());
       // tt.put(lattice->get());
-      storeImg(String("uvgrid"+visResampler_p->name()+".im"), *image,true);
+      //storeImg(String("uvgrid"+visResampler_p->name()+".im"), *image,true);
     }
 
     return *image;

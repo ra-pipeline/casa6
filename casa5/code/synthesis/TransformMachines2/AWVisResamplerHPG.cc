@@ -70,8 +70,95 @@ namespace casa{
   // (threaded and non-threaded) are in this file.
 	  //hpgGridder_p = new hpg::Gridder(hpg::Device::Cuda, 1, grid_size, grid_scale);
 	  //hpgGridder_p = new hpg::Gridder(hpg::Device::Serial, 1, grid_size, grid_scale);
-#include "accumulateFromGrid.cc"
+  //#include "accumulateFromGrid.cc"
 
+  //
+  // Gather the grid and sum-of-weights from the Device (external to the memory address space), and shut the device.
+  //
+  void AWVisResamplerHPG::finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt)
+  {
+    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(DCompelx)"));
+    log_l << "Finalizing gridding..." << LogIO::POST;
+
+      // hpgGridder_p->normalize();
+      // hpgGridder_p->apply_fft();
+      // hpgGridder_p->shift_grid();
+
+    GatherGrids(griddedData,sumwt);
+
+    //      cerr << endl << "HPG::resetGridder()" << endl;
+    hpgGridder_p->reset_grid();
+    if (hpgGridder_p != NULL) delete hpgGridder_p;
+    hpgGridder_p=NULL;
+    
+    hpg::finalize();
+    log_l << "...done finalizing gridding" << LogIO::POST;
+  } 
+  void AWVisResamplerHPG::GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+  {
+      LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","GatherGrids(DCompelx)"));
+      {
+      	auto gg=hpgGridder_p->grid_values();
+	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
+	log_l << "Got the grid from the device " << griddedData.shape() << LogIO::POST;
+	cerr << std::setprecision(20) << "Weights shape " << wts->extent(0) << " x " << wts->extent(1) << endl;
+
+	hpgSoW_p.resize(wts->extent(0));
+	for (int i=0;i<hpgSoW_p.size();i++)
+	  hpgSoW_p[i].resize(wts->extent(1));
+
+	for (int i=0;i<hpgSoW_p.size();i++)
+	  {
+	  for (int j=0;j<hpgSoW_p[i].size();j++)
+	    {
+	      hpgSoW_p[i][j]=(*wts)(i,j);
+	      cerr << (*wts)(i,j) << " ";
+	    }
+	  cerr << endl;
+	  }
+	cerr << "Shapes: hpgSoW_p, sumwt: " << sumwt << endl;
+	// hpgSoW_p is of type sumofweight_fp (vector<vector<double>>).  sumWeight is a Matrix.
+	// sow[i][*] is a Mueller row. i is the index for the polarization product.
+	// wt below is a sum of the weights of all the Mueller elements in a row.
+	if (hpgSoW_p.size() > 0)
+	  {
+	    for (int i=0; i<sumwt.shape()(0); i++)
+	      {
+		double wt=0.0;
+		for (int j=0; j<hpgSoW_p[i].size(); j++)
+		  wt += hpgSoW_p[i][j];
+		for (int j=0; j<sumwt.shape()(1); j++)
+		  {
+		    sumwt(i,j)=wt;
+		  }
+	      }
+	  }
+
+      	// for (size_t i = 0; i < 4; ++i)
+      	//   cerr << gg->extent(i) << " ";
+      	IPosition shp = griddedData.shape(),ndx(4);
+	Bool dummy;
+	casacore::DComplex *stor = griddedData.getStorage(dummy);
+	DComplex val, max=casacore::DComplex(0.0);
+
+	// std::memcpy((void *)(griddedData.getStorage(dummy)),
+	// 	    (void *)(gg->data()),
+	// 	    shp.product()*sizeof(casacore::DComplex));
+
+        // To TEST: All the following nested loops could be replaced with
+        // gg->copy_to(hpg::Device::OpenMP, stor);
+	unsigned long k=0;
+	for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
+	  for(ndx[2]=0;  ndx[2]<shp[2];  ndx[2]++)
+	    for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
+	      for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
+		{
+		  val = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
+		  stor[k++] = val;
+		}
+	log_l << "Copied grid to CPU buffer " << dummy << " " << max << LogIO::POST;
+      }
+  };
   //
   // This is the method that can be used via the imaging framework.  A
   // dummy for now.  Perhaps the global function below is a better,
@@ -157,10 +244,10 @@ namespace casa{
 
 
     //hpgGridder_p->set_model(hpg::Device::OpenMP,std::move(*HPGModelImage));
-    std::unique_ptr<Error>
+    hpg::opt_t<hpg::Error>
       err = hpgGridder_p->set_model(hpg::Device::OpenMP,std::move(*HPGModelImage));
     bool success=(err == nullptr);
-    if (!success)
+    if (err)
     	log_l << "Failed hpg::Gridder::set_model(). Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
     else
       log_l << "Finished sending image to the device" << LogIO::POST;
@@ -191,7 +278,7 @@ namespace casa{
     //   casacore::PagedImage<casacore::Complex>  tt(modelImageGrid.shape(), modelImageGrid.coordinates(),"tt.im");
     //   tt.put(arrr);
     // }
-    return success;
+    return bool(err);
   }
   //
   //--------------------------------------------------------------------------------------
@@ -501,7 +588,8 @@ namespace casa{
 	      nVisGridded_p += hpgVBList_p[i].size()*HPGNPOL;
 	      //	    cerr << "Not yet doing gridding!" << endl;
 	      //	    std::vector<hpg::VisData<HPGNPOL> > thisHPGVB = std::move(hpgVBList_p[i]);
-	      std::unique_ptr<Error> err;
+	      //std::unique_ptr<Error> err;
+	      hpg::opt_t<hpg::Error> err;
 	      if (do_degrid)
 		err = hpgGridder_p->degrid_grid_visibilities(
 							     hpg::Device::OpenMP,
@@ -515,15 +603,15 @@ namespace casa{
 		
 
 	      hpgVBList_p.resize(0);
-	      if (err != nullptr)
+	      if (err)
 		{
 		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 		  log_l << "Failed hpg::" << ((do_degrid)?"degrid_grid_visibilities()":"grid_visibilities()") << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
 		}
-	      {
-		std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
-		cerr << setprecision(20) << "WTS: " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << " " << nVisGridded_p << endl;
-	      }
+	      // {
+	      // 	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
+	      // 	cerr << setprecision(20) << "WTS: " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << " " << nVisGridded_p << endl;
+	      // }
 	    }
 	}
       griddingTime += timer_p.real();

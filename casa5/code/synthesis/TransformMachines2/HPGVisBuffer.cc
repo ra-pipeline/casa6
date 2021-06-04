@@ -52,6 +52,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   std::array<std::complex<hpg::visibility_fp>, N> vis;
   std::array<hpg::vis_weight_fp, N> wt;
   
+  const casacore::Matrix<double>& UVW=casaVBS.uvw_p;
   std::array<hpg::vis_uvw_fp, 3> hpgUVW;
   hpg::vis_phase_fp              dphaseHPG;
   unsigned                       grid_cube=0; // For now, grid on the same plane.
@@ -66,7 +67,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
     for(unsigned j=0;j<visElements[i].nelements();j++)
       visElements[i][j] = ((3-visElements[i][j])*5)%N;
 
-  cerr << "visElements: " << visElements << endl;
+  //  cerr << "visElements: " << visElements << endl;
   //  unsigned cfWNdx=0, cfFreqNdx=0;
 
   // TEMP. DELETE THIS
@@ -78,12 +79,12 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
     = casaVB.getFrequencies(0).getStorage(Dummy);
   Int vbSpw = casaVBS.vb_p->spectralWindows()(0);
   //cerr << vbSpw << " " << chanMap << endl;
-  cerr << "------------------------------------------------------" << endl;
+  //  cerr << "------------------------------------------------------" << endl;
   for(unsigned irow=startRow; irow< endRow; irow++)
     {   
       //if(!casaVB.flagRow()(irow))
       if(!casaVBS.rowFlag_p(irow) 
-	 //&& ((fabs(casaVBS.uvw_p(0,irow)-(-1674.1299178716)) < 1e-10) && ((fabs(casaVBS.uvw_p(1,irow)-(-784.6013851680)) < 1e-10)))
+	 //&& ((fabs(UVW(0,irow)-(-1674.1299178716)) < 1e-10) && ((fabs(UVW(1,irow)-(-784.6013851680)) < 1e-10)))
 	 )
 	{   
 	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
@@ -103,7 +104,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 
 		      Int cfFreqNdx=cfb->nearestFreqNdx(vbSpw,ichan,casaVBS.conjBeams_p);
 Int cfWNdx=0;// = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
-cfFreqNdx=0;
+//cfFreqNdx=0;
  // if (cfFreqNdx > 0) 
  //   cerr << "vbSpw, wndx, fndx: " << targetIMChan << " " << vbSpw << " " << irow << " " << ichan << " " << cfWNdx << " " << cfFreqNdx << " " << freq[ichan] << endl;
 
@@ -162,8 +163,8 @@ cfFreqNdx=0;
 				      
 				      // cerr << "visVecElement: " << ipol << " " << irow << " " << ichan << " " << mRow << " " << visVecElement << " "
 				      // 	   << vis[visVecElement] << " " << wt[visVecElement] << " "
-				      // 	   << casaVBS.uvw_p(0,irow) << " "
-				      // 	   << casaVBS.uvw_p(1,irow) << " " << casaVBS.uvw_p(2,irow) << " "
+				      // 	   << UVW(0,irow) << " "
+				      // 	   << UVW(1,irow) << " " << UVW(2,irow) << " "
 				      // 	   << phasor 
 				      // 	   << endl;
 				      // }
@@ -178,9 +179,9 @@ cfFreqNdx=0;
 		      if (casaVBS.ftmType_p==casa::refim::FTMachine::PSF)
 			{
 			  // Grid just the pure weights
-			  hpgUVW={casaVBS.uvw_p(0,irow),
-				  casaVBS.uvw_p(1,irow),
-				  casaVBS.uvw_p(2,irow)};
+			  hpgUVW={UVW(0,irow),
+				  UVW(1,irow),
+				  UVW(2,irow)};
 			  dphaseHPG=0.0;
 			}
 		      else if (casaVBS.ftmType_p==casa::refim::FTMachine::WEIGHT)
@@ -192,9 +193,9 @@ cfFreqNdx=0;
 		      else
 			{
 			  // Use the full gridding equation
-			  hpgUVW={casaVBS.uvw_p(0,irow),
-				  casaVBS.uvw_p(1,irow),
-				  casaVBS.uvw_p(2,irow)};
+			  hpgUVW={UVW(0,irow),
+				  UVW(1,irow),
+				  UVW(2,irow)};
 			  dphaseHPG=-2.0*C::pi*dphase[irow]*frequency/C::c;
 			}
 		      //hpg::vis_frequency_fp frequency=casaVB.getFrequencies(irow)(ichan);
@@ -222,11 +223,11 @@ cfFreqNdx=0;
 		      if (vbSpw != spwCache)
 			{
 			  spwCache=vbSpw;
-			  cerr << "CFC index(w,f,p): " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << " " << spwCache << endl;
+			  cerr << "CFC index(w,f,p): " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << endl;
 			  // cerr << "cf_index " << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
 			  cerr << "tt " << full_hpgcf_index[0] << " " << full_hpgcf_index[1] << " " << full_hpgcf_index[2] << endl;
 			}
-		      //cerr << "Vis: " << irow << " " << casaVBS.uvw_p(0,irow) << " " << casaVBS.uvw_p(1,irow) << " " << vis[1] << " " << wt[1] << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << endl;
+		      //cerr << "Vis: " << irow << " " << UVW(0,irow) << " " << UVW(1,irow) << " " << vis[1] << " " << wt[1] << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << endl;
 		      hpgVB.push_back(
 				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
 						      ,cf_phase_gradient

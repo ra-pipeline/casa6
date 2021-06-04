@@ -45,12 +45,16 @@
 #include <casa/OS/Timer.h>
 //#include <hpg.hpp>
 
+using sumofweight_fp = std::vector<std::vector<double>>;
+
 namespace casa { //# NAMESPACE CASA - BEGIN
   using namespace vi;
   namespace refim{
   class VisibilityResamplerBase
   {
   public: 
+
+
     VisibilityResamplerBase(): 
       runTimeG_p(0.0), runTimeDG_p(0.0),runTimeG1_p(0.0), runTimeG2_p(0.0), runTimeG3_p(0.0), runTimeG4_p(0.0), runTimeG5_p(0.0), runTimeG6_p(0.0), runTimeG7_p(0.0),
       griddingTime(0.0),
@@ -127,13 +131,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void initGridder(const uInt& /*NProcs*/,
 			     const std::array<unsigned, 4>& /*grid_size*/,
 			     const std::array<float, 2>& /*grid_scale*/) {};
-    virtual void resetGridder(casacore::Array<casacore::DComplex>& /*griddedData2*/) {};
+    virtual sumofweight_fp resetGridder(casacore::Array<casacore::DComplex>& /*griddedData2*/) {sumofweight_fp tt; return tt;};
     //
     // Aliases for more readable code at the FTMachine layer.
     //
-    inline void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+    virtual inline void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
     {GatherGrids(griddedData, sumwt);};
-    inline void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+    virtual inline void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
     {GatherGrids(griddedData, sumwt);};
     inline void initializeToSky(const casacore::Array<casacore::DComplex>& griddedData,const casacore::Matrix<casacore::Double>& sumwt) 
     {initializePutBuffers(griddedData, sumwt);};

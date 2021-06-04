@@ -463,6 +463,8 @@ namespace casa{
 
     Vector<Int> convOrigin;// = (cfShape)/2;
     Double cfRefFreq;
+    Matrix<Double>& UVW=vbs.uvw_p;
+
     //    Double cfScale=1.0;
 
     //timer_p.mark();
@@ -483,7 +485,7 @@ namespace casa{
     nDataChan = vbs.flagCube_p.shape()[1];
 
     Bool Dummy, gDummy, 
-      accumCFs=((vbs.uvw_p.nelements() == 0) && dopsf);
+      accumCFs=((UVW.nelements() == 0) && dopsf);
 
     T* __restrict__ gridStore = grid.getStorage(gDummy);
       
@@ -573,9 +575,9 @@ namespace casa{
    // 	 cerr << conjMNdx[kk][ll] << " ";
    //     cerr << endl;
    //   }
-   cerr << "---------------------------------------------------------------" << endl;
+   //   cerr << "---------------------------------------------------------------" << endl;
    for(Int irow=rbeg; irow< rend; irow++){   
-      //      if ((vbs.uvw_p.nelements() == 0)) 
+      //      if ((UVW.nelements() == 0)) 
       //if (accumCFs) if (allTrue(allPolNChanDone_l)) break;
       
       if(!(*(rowFlag_ptr+irow)))
@@ -593,7 +595,8 @@ namespace casa{
 		  if((targetIMChan>=0) && (targetIMChan<nGridChan)) 
 		    {
 		      //timer_p.mark();
-		      Double dataWVal = vbs.vb_p->uvw()(2,irow);
+		      //Double dataWVal = vbs.vb_p->uvw()(2,irow);
+		      Double dataWVal = UVW(2,irow);
 		      Int wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 		      // Double conjFreq=sqrt(2*conjRefFreq*conjRefFreq - freq[ichan]*freq[ichan]);
 		      // Int fndx = cfb.nearestFreqNdx(freq[ichan]),
@@ -636,7 +639,7 @@ namespace casa{
 		      // support[1]  = SynthesisUtils::nint(support[1]/cfScale);
 		      
 		      //timer_p.mark();
-		      sgrid(pos,loc,off, phasor, irow, vbs.uvw_p, dphase_p[irow], freq[ichan], 
+		      sgrid(pos,loc,off, phasor, irow, UVW, dphase_p[irow], freq[ichan], 
 			    uvwScale_p, offset_p, sampling);
 		      //runTimeG5_p += timer_p.real();
 		      
@@ -670,8 +673,9 @@ namespace casa{
 				      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
 				      // visVecElements is gridded using the convFuncV and added to the target grid.
 
+//cout << std::setprecision(20) << UVW(0,irow) << " "<< UVW(1,irow) << " " << endl;
 wndx=0;
-cfFreqNdx=0;
+//cfFreqNdx=0;
 				      for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
 					{
 					  int visVecElement=mCols, muellerElement;
@@ -702,7 +706,7 @@ cfFreqNdx=0;
 					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
 					   	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
 
-					  // if (ipol==1) cerr << "Vis: " << irow << " " << vbs.uvw_p(0,irow) << " " << vbs.uvw_p(1,irow) << " "
+					  // if (ipol==1) cerr << "Vis: " << irow << " " << UVW(0,irow) << " " << UVW(1,irow) << " "
 					  // 		    <<  *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
 					  // 		    << *(imgWts_ptr + ichan + irow*nDataChan) <<  " " << wndx << " " << cfFreqNdx << " " << vbSpw << endl;
 
@@ -715,7 +719,7 @@ cfFreqNdx=0;
 					  // cerr << ipol << " " << visVecElement << " " << irow << " " << ichan << " " 
 					  //      << *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
 					  //      << *(imgWts_ptr+ichan+irow*nDataChan) << " "
-					  //      << vbs.uvw_p(0,irow) << " " << vbs.uvw_p(1,irow) << " "
+					  //      << UVW(0,irow) << " " << UVW(1,irow) << " "
 					  //      << phasor << endl;
 
 					  if (!onGrid(nx, ny, nw, loc, support)) break;
@@ -723,7 +727,7 @@ cfFreqNdx=0;
 					  convOrigin=cfShape/2;
 					  // cout << "CF indices: " << cfFreqNdx << " " << wndx << endl;
 					  // cout << "# U      V     W" << endl
-					  //      << vbs.uvw_p(0,irow) << " " << vbs.uvw_p(1,irow) << " " << vbs.uvw_p(2,irow) << " " 
+					  //      << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " " 
 					  //      << convOrigin << " " << support << " " << sampling
 					  //      << endl;
 					  // cout << "# Support " << endl << support << " " << uvwScale_p << " " << freq[ichan] << " " << visVecElement << endl;
@@ -774,7 +778,7 @@ cfFreqNdx=0;
 //clLoopsToGrid();
 //runTimeG7_p += timer_p.real();
 					}
-				      sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow);//*fabs(norm);
+				      sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow)*fabs(norm);
 				      //		      *(sumWt_ptr+apol+achan*nGridChan)+= *(imgWts_ptr+ichan+irow*nDataChan);
 				    }
 				}

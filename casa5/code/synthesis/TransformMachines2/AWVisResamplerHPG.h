@@ -143,7 +143,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public: 
     AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
 			 cf_phase_screens(), hpgPhases(), visUVW(), hpgCFInit(0), nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-			 vbsList_p(), hpgVBList_p(), HPGModelImageName_p()
+			 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p()
     {
       vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
@@ -209,61 +209,92 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual bool sendModelImage(const std::string& HPGModelImageName,
 				const std::array<unsigned, 4>& gridSize);
 
+    //
+    //---------------------------------------------------------------------------------------------------------------------
+    // These specialized methods reterive the products from the external Device and do the necessary finalization for it.
+    //
+    virtual void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt);
+    virtual void GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt);
+
+    virtual void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt)
+    {
+      LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(Complex)"));
+      log_l << "Single precision AWVisResamplerHPG::finalizeToSky() is not yet supported for HPG" << LogIO::POST << LogIO::EXCEPTION;
+      (void)griddedData;(void)sumwt;
+    };
+    //---------------------------------------------------------------------------------------------------------------------
+
     virtual void initGridder(const uInt& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<float, 2>& grid_scale);
-    virtual void resetGridder(casacore::Array<casacore::DComplex>& griddedData2)
-    {
-      LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","resetGridder"));
-      log_l << "Finalizing gridding..." << LogIO::POST;
 
-      // hpgGridder_p->normalize();
-      // hpgGridder_p->apply_fft();
-      // hpgGridder_p->shift_grid();
+    // resetGridder() is depricated.  The functionality is moved to
+    // finalizeToSky() and GatherGrids()
+    // methods. VisibilityResamplerBase::finalizeToSky() is the
+    // framework-level interface to finalize/reset the resampler.
+
+   //  virtual sumofweight_fp resetGridder(casacore::Array<casacore::DComplex>& griddedData2)
+   //  {
+   //    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","resetGridder"));
+   //    log_l << "Finalizing gridding..." << LogIO::POST;
+
+   //    // hpgGridder_p->normalize();
+   //    // hpgGridder_p->apply_fft();
+   //    // hpgGridder_p->shift_grid();
       
-      {
-      	auto gg=hpgGridder_p->grid_values();
-	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
-	log_l << "Got the grid from the device " << griddedData2.shape() << LogIO::POST;
-	cerr << std::setprecision(20) << "Weights shape " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << endl;
-	
+   //    {
+   //    	auto gg=hpgGridder_p->grid_values();
+   // 	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
+   // 	log_l << "Got the grid from the device " << griddedData2.shape() << LogIO::POST;
+   // 	cerr << std::setprecision(20) << "Weights shape " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << endl;
+   // 	hpgSoW_p.resize(wts->extent(0));
+   // 	for (int i=0;i<hpgSoW_p.size();i++)
+   // 	  hpgSoW_p[i].resize(wts->extent(1));
 
-      	// for (size_t i = 0; i < 4; ++i)
-      	//   cerr << gg->extent(i) << " ";
-      	IPosition shp = griddedData2.shape(),ndx(4);
-	Bool dummy;
-	casacore::DComplex *stor = griddedData2.getStorage(dummy);
-	DComplex val, max=casacore::DComplex(0.0);
+   // 	for (int i=0;i<hpgSoW_p.size();i++)
+   // 	  for (int j=0;j<hpgSoW_p[i].size();j++)
+   // 	    hpgSoW_p[i][j]=(*wts)(i,j);
 
-	// std::memcpy((void *)(griddedData2.getStorage(dummy)),
-	// 	    (void *)(gg->data()),
-	// 	    shp.product()*sizeof(casacore::DComplex));
+   // 	cerr << "XXX " << hpgSoW_p.size() << endl;
+   // 	cerr << "XXX " << hpgSoW_p[0].size() << endl; 
 
-        // To TEST: All the following nested loops could be replaced with
-        // gg->copy_to(hpg::Device::OpenMP, stor);
-	unsigned long k=0;
-	for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
-	  for(ndx[2]=0;  ndx[2]<shp[2];  ndx[2]++)
-	    for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
-	      for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
-      	      		//griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
-		{
-		  val = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
-		  stor[k++] = val;
-		  // if (val > max) max = val;
-		  // if (abs(val) > 1e-4) cout << val << " " << stor[k-1]  << endl;
-		}
-	log_l << "Copied grid to CPU buffer " << dummy << " " << max << LogIO::POST;
-      }
-      //      cerr << endl << "HPG::resetGridder()" << endl;
-      hpgGridder_p->reset_grid();
-      if (hpgGridder_p != NULL) delete hpgGridder_p;
-      hpgGridder_p=NULL;
+   //    	// for (size_t i = 0; i < 4; ++i)
+   //    	//   cerr << gg->extent(i) << " ";
+   //    	IPosition shp = griddedData2.shape(),ndx(4);
+   // 	Bool dummy;
+   // 	casacore::DComplex *stor = griddedData2.getStorage(dummy);
+   // 	DComplex val, max=casacore::DComplex(0.0);
 
-      hpg::finalize();
-      log_l << "...done finalizing gridding" << LogIO::POST;
-    }
+   // 	// std::memcpy((void *)(griddedData2.getStorage(dummy)),
+   // 	// 	    (void *)(gg->data()),
+   // 	// 	    shp.product()*sizeof(casacore::DComplex));
+
+   //      // To TEST: All the following nested loops could be replaced with
+   //      // gg->copy_to(hpg::Device::OpenMP, stor);
+   // 	unsigned long k=0;
+   // 	for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
+   // 	  for(ndx[2]=0;  ndx[2]<shp[2];  ndx[2]++)
+   // 	    for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
+   // 	      for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
+   //    	      		//griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
+   // 		{
+   // 		  val = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
+   // 		  stor[k++] = val;
+   // 		  // if (val > max) max = val;
+   // 		  // if (abs(val) > 1e-4) cout << val << " " << stor[k-1]  << endl;
+   // 		}
+   // 	log_l << "Copied grid to CPU buffer " << dummy << " " << max << LogIO::POST;
+   //    }
+   //    //      cerr << endl << "HPG::resetGridder()" << endl;
+   //    hpgGridder_p->reset_grid();
+   //    if (hpgGridder_p != NULL) delete hpgGridder_p;
+   //    hpgGridder_p=NULL;
+
+   //    hpg::finalize();
+   //    log_l << "...done finalizing gridding" << LogIO::POST;
+   //    return hpgSoW_p;
+   // }
 
     hpg::CFSimpleIndexer loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
     hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
@@ -297,6 +328,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector < std::vector<hpg::VisData<HPGNPOL> > > hpgVBList_p;
     //std::unique_ptr<hpg::GridValueArray> HPGModelImage_p;
     std::string HPGModelImageName_p;
+    sumofweight_fp hpgSoW_p;
   };
   }; //# NAMESPACE CASA - END
 };

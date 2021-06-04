@@ -197,9 +197,9 @@ int getNearestSpw(const Vector<Double>& fList, const Double& freq)
     if (send_to_device)
       {
 	// log_l << "Sending CFs..." << LogIO::POST;
-	std::unique_ptr<Error> err=
+	hpg::opt_t<hpg::Error> err=
 	  hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
-	if (err!=nullptr)
+	if (err)
 	  {
 	    log_l << "HPGError: "  //<< err->message();
 		  << " " << static_cast<int>(err->type()) << LogIO::WARN;

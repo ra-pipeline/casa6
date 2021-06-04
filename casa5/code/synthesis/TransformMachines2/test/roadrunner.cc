@@ -645,12 +645,13 @@ Int main(int argc, char **argv)
 	//
 	//Bool normalize=false;
 	ftm->getImage(weight, normalize);
+	//	cerr << "Sum of weights: " << weight << endl;
 
 	// Convert the skyImage (retrived in ftm->finalizeToSky()) and
 	// convert it from Feed basis to Stokes basis.
 	StokesImageUtil::To(skyImage, cgrid);
 	
-	//	cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NY/2, 0, 0)) << endl;
+	//cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NX/2, 0, 0)) << endl;
       }
       //detach the ms for cleaning up
       selectedMS=MeasurementSet();
