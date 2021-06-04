@@ -125,7 +125,7 @@ class fixplanets_test1(unittest.TestCase):
         os.system('cp '+ os.path.join(datapath,'titan_updated.eml')+' .')
         for myms in [outms,outms2]:
             os.system("rm -rf titan_updated.eml.tab")
-            fixplanets( vis=myms, field='Titan', fixuvw=True, direction='titan.eml' )
+            fixplanets( vis=myms, field='Titan', fixuvw=True, direction='titan_updated.eml' )
 
             self.assertTrue(os.path.exists(myms+'/FIELD/EPHEM0_Titan.tab'))
             self.assertTrue(self.verify(myms, 'Titan', 'J2000'))
