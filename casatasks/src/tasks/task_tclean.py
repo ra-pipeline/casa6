@@ -359,6 +359,13 @@ def tclean(
         
         ## Make PSF
         if calcpsf==True:
+            t1=time.time();
+            imager.makePB()
+            t2=time.time();
+            casalog.post("***Time for making PB: "+"%.2f"%(t2-t1)+" sec", "INFO3", "task_tclean");
+
+
+            
             t0=time.time();
              
             imager.makePSF()
@@ -396,18 +403,12 @@ def tclean(
                     imager.initializeDeconvolvers() 
                 if niter>0:
                     imager.initializeIterationControl()
-
             t1=time.time();
             if(specmode != 'mfs' and ('stand' in gridder)):
                 casalog.post("***Time for making PSF and PB: "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
             else:
                 casalog.post("***Time for making PSF: "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
             
-            imager.makePB()
-
-            t2=time.time();
-            if(specmode=='mfs' and ('stand' in gridder)):
-                casalog.post("***Time for making PB: "+"%.2f"%(t2-t1)+" sec", "INFO3", "task_tclean");
 
         if niter >=0 : 
 

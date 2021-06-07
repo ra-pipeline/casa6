@@ -707,7 +707,8 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 	//For now as awproject does not work with the c++ mpi cube gridding make sure it works the old way as mfs
 	if(gridparsVec_p[0].ftmachine.contains("awproject"))
 	   setCubeGridding(False);
-	
+	itsMakeVP= ( gridparsVec_p[0].ftmachine.contains("mosaicft") ||
+                     gridparsVec_p[0].ftmachine.contains("awprojectft") )?False:True;
     return true;
   }
 Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, SynthesisParamsImage& impars, 
@@ -3136,27 +3137,72 @@ void SynthesisImagerVi2::unlockMSs()
       // 	  fftm->setCFCache(cfCacheObj,true);
       // 	}
   }
+  //////////////////
+   bool  SynthesisImagerVi2::makeMosaicSensitivity(){
+     ///We will bother with the first image. As A projection style gridding
+     ///usually is done on that first image.
+     /// if necessary in the future we will need to migrate this to SIMapper to
+     /// do it for all fields if multiple fields are A-projected. 
+     if(!itsMappers.getFTM2(0))
+       return False;
+     vi::VisBuffer2* vb=vi_p->getVisBuffer();
+     vi_p->originChunks();
+     vi_p->origin();
+     Double numcoh=0;
+      for (uInt k=0; k< mss_p.nelements(); ++k)
+	numcoh+=Double(mss_p[k]->nrow());
+      ProgressMeter pm(1.0, numcoh, 
+                          "Gridding Weights for PB", "","","",true);
+      rownr_t cohDone=0;
+
+
+      ///This will initialize weight grid too.
+      itsMappers.initializeGrid(*vi_p,True);
+      for (vi_p->originChunks(); vi_p->moreChunks();vi_p->nextChunk())
+    	{
+          
+	  for (vi_p->origin(); vi_p->more(); vi_p->next())
+            {
+              if (SynthesisUtilMethods::validate(*vb)!=SynthesisUtilMethods::NOVALIDROWS)
+		    {
+                      itsMappers.getFTM2(0)->gridImgWeights(*vb);
+                      cohDone += vb->nRows();
+                      pm.update(Double(cohDone));
+		    }
+    		}
+    	}
+
+      //now load the images in weight and sumwt
+      itsMappers.getFTM2(0)-> finalizeToWeightImage(*vb, imageStore(0));  
+
+      return True;
+     
+
+   }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SynthesisImagerVi2::loadMosaicSensitivity(){
+  bool  SynthesisImagerVi2::loadMosaicSensitivity(){
+    if(!itsMappers.getFTM2(0))
+      return False;
     String ftmname=itsMappers.getFTM2(0)->name();
     
-    if(ftmname.contains("Mosaic")){
+    if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
       //sumwt has been calcuated
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
       //cerr << "Done sumwght " << donesumwt << max(itsMappers.imageStore(0)->sumwt()->get()) << endl;
       if(donesumwt){
         IPosition shp=itsMappers.imageStore(0)->weight()->shape();
         CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
-        CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
+        CountedPtr<ImageInterface<Float> > wgtim=new TempImage<Float>(shp, cs);
         wgtim->copyData(*(itsMappers.imageStore(0)->weight()));
-        (static_cast<refim::MosaicFTNew &>( *(itsMappers.getFTM2(0,False)))).setWeightImage(wgtim);
-        static_cast<refim::MosaicFTNew &>( *(itsMappers.getFTM2(0,True))).setWeightImage(wgtim);
+        (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,False)))->setWeightImage(*wgtim);
+        (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,True)))->setWeightImage(*wgtim);
+        return true;
 
       }
 
 
     }
-
+    return false;
   }
   /////////////////////////////////////////////////
   Record SynthesisImagerVi2::apparentSensitivity() 
@@ -3272,10 +3318,10 @@ void SynthesisImagerVi2::unlockMSs()
 
       if( itsMakeVP==False )
 	{
-	  os << LogIO::NORMAL1 << "Not making .pb by direct evaluation. The gridder will make a .weight and a .pb will be computed from it." << LogIO::POST;
-	  // Check that the .weight exists.. ?
-
-	  return False;
+          if(!loadMosaicSensitivity())
+            if(!makeMosaicSensitivity())
+              throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
+          
 	}
       else
 	{
