@@ -1,0 +1,191 @@
+##########################################################################
+# test_perf_flagdata_runtime.py
+#
+# Copyright (C) 2018
+# Associated Universities, Inc. Washington DC, USA.
+#
+# This script is free software; you can redistribute it and/or modify it
+# under the terms of the GNU Library General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or (at your
+# option) any later version.
+#
+# This library is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
+# License for more details.
+#
+# [https://open-jira.nrao.edu/browse/CAS-13437 and CAS-13490]
+#
+#
+##########################################################################
+ 
+'''
+    Background info for this performance test:
+    
+    In CAS-12879, a new feature included in the VI/VB2 caused a slowdown when
+    running flagdata with summary mode. The slowdown was measured against the
+    reference time in CASA-6.1.1-15 versus that of CASA-6.2.0-110 and for the 
+    dataset used in these tests, it was 4 times slower than in 6.1.1-15 for some modes.
+    In CAS-13437 the slowdown was reported and the test cases in this script come
+    from the several ways the ALMA pipeline runs flagdata.
+    
+    Datasets:
+    ALMA pipeline: uid___A002_Xe1f219_X6d0b.ms
+        7m-array MS containing....
+    EVLA...
+    
+    Criteria for success and failure:
+    ...
+    Weblogs:
+    ...
+    
+ 
+'''
+####    Imports     ####
+import os
+import shutil
+import time
+import unittest
+
+from casatestutils.imagerhelpers import TestHelpers
+th = TestHelpers()
+from casatestutils import time_execution
+from casatestutils import generate_weblog
+from casatestutils import add_to_dict
+from casatestutils import stats_dict
+ 
+try:
+    from casatools import ctsys
+    from casatasks import casalog, flagdata
+except ImportError:
+    pass
+ 
+dataroot = ctsys.resolve('performance/flagdata_runtime/')
+#input_ms = 'uid___A002_Xe1f219_X6d0b.ms'
+input_ms = 'uid___A002_Xe1f219_X6d0b_data.ms'
+#input_ms = 'uid___A002_Xe1f219_X6d0b_data_scan_1_2.ms'
+datapath = os.path.join(dataroot,input_ms)
+test_dict = {}
+
+####    Test     ####
+class Test_flagdata_runtime(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        '''A class method called before tests in an individual class run'''
+        # Copy the flagcmd text file only once
+        cls.flags_cmd = 'uid___A002_Xe1f219_X6d0b.flagcmds.txt'
+        shutil.copyfile(os.path.join(dataroot,cls.flags_cmd), cls.flags_cmd)
+  
+    def setUp(self):
+        shutil.copytree(datapath, input_ms)        
+ 
+    ### Teardown
+    def tearDown(self):
+        shutil.rmtree(input_ms)
+        print("Generating weblog")
+        generate_weblog("flagdata_summary_runtime",test_dict)      
+ 
+    @classmethod
+    def tearDownClass(cls):
+        '''A class method called after tests in an individual class have run'''
+        os.remove(cls.flags_cmd)
+ 
+    @stats_dict(test_dict)
+    def test_flagdata_runtime_summary(self):
+        '''Test the runtime of flagdata in summary mode when using an ALMA 7m-array MS. ALMA pipeline stage: hifa_importdata'''
+        test_name = self._testMethodName
+       
+        # Run a summary mode on the MS and time it
+        init_time = time.time()
+        summary_dict = flagdata(vis=input_ms, flagbackup=False, mode='summary')
+        end_time = time.time()
+        this_time = end_time - init_time
+                        
+        test_dict[test_name]['runtime(s)'] = this_time
+        test_dict[test_name]['flags'] = summary_dict
+        add_to_dict(self, output=test_dict, dataset=input_ms)
+
+        # Reference runtime in CASA 6.1.1-10 adding 20% in seconds
+        ref_time = 100 + 100*0.2
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        self.assertTrue(out, msg)
+
+    @stats_dict(test_dict)
+    def test_flagdata_runtime_list(self):
+        '''Test the runtime of flagdata in list mode when applying the online flags of an ALMA 7m-array MS. ALMA pipeline stage: hifa_flagdata'''
+        test_name = self._testMethodName
+        flagscmd = self.flags_cmd
+       
+        # Run flagdata on the MS and time it
+        init_time = time.time()
+        flagdata(vis=input_ms, mode='list', inpfile=flagscmd, tbuff=[0.048, 0.0], 
+                                action='apply', flagbackup=False, savepars=False)
+        end_time = time.time()
+        this_time = end_time - init_time
+                        
+        test_dict[test_name]['runtime(s)'] = this_time
+        add_to_dict(self, output=test_dict, dataset=input_ms)
+
+        # Reference runtime in CASA 6.1.1-10 adding 10% in seconds
+        ref_time = 1100 + 1100*0.1
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        self.assertTrue(out, msg)
+
+    @stats_dict(test_dict)
+    def test_flagdata_runtime_list_summary(self):
+        '''Test the runtime of flagdata calling a summary mode inside a list of an ALMA 7m-array MS. ALMA pipeline stage: hif_rawflagchans'''
+        test_name = self._testMethodName
+       
+        # Run flagdata on the MS and time it
+        init_time = time.time()
+        summary_dict = flagdata(vis=input_ms, mode='list', inpfile=["mode='summary' name='before'"], 
+                            reason='any', action='apply', flagbackup=False, savepars=False)
+        end_time = time.time()
+        this_time = end_time - init_time
+                        
+        test_dict[test_name]['runtime(s)'] = this_time
+        test_dict[test_name]['flags'] = summary_dict
+        add_to_dict(self, output=test_dict, dataset=input_ms)
+
+        # Reference runtime in CASA 6.1.1-10 adding 10% in seconds
+        ref_time = 75 + 75*0.1
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        self.assertTrue(out, msg)
+
+    @stats_dict(test_dict)
+    def test_flagdata_runtime_list_banpassflag(self):
+        '''Test the runtime of flagdata calling a summary mode inside a list of an ALMA 7m-array MS. ALMA pipeline stage: hifa_bandpassflag'''
+        test_name = self._testMethodName
+       
+        # Run flagdata on the MS and time it
+        init_time = time.time()
+        flagdata(vis=input_ms, mode='list', 
+                 inpfile=["intent='CALIBRATE_BANDPASS#ON_SOURCE' spw='16' antenna='CM05' \
+                 timerange='20:09:50~20:09:52' field='J1924-2914' reason='bad antenna timestamp'", 
+                 "intent='CALIBRATE_BANDPASS#ON_SOURCE' spw='20' antenna='CM05' \
+                 timerange='20:09:20~20:09:22' field='J1924-2914' reason='bad antenna timestamp'", 
+                 "intent='CALIBRATE_BANDPASS#ON_SOURCE' spw='20' antenna='CM05' \
+                 timerange='20:10:21~20:10:22' field='J1924-2914' reason='bad antenna timestamp'", 
+                 "intent='CALIBRATE_BANDPASS#ON_SOURCE' spw='22' antenna='CM05' \
+                 timerange='20:09:30~20:09:32' field='J1924-2914' reason='bad antenna timestamp'"], 
+                 reason='any', action='apply', flagbackup=False, savepars=False)
+        end_time = time.time()
+        this_time = end_time - init_time
+                        
+        test_dict[test_name]['runtime(s)'] = this_time
+        add_to_dict(self, output=test_dict, dataset=input_ms)
+
+        # Reference runtime in CASA 6.1.1-10 adding 10% in seconds
+        ref_time = 71 + 71*0.1
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        self.assertTrue(out, msg)
+
+ 
+def suite():
+    return[Test_flagdata_runtime]
+  
+####    Imports     ####
+if __name__ == '__main__':
+    unittest.main()
+ 
+ 
