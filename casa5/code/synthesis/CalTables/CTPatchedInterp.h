@@ -153,7 +153,7 @@ private:
     
   // The MSMetaInfoForCal pointer
   const MSMetaInfoForCal* msmc_;
->>>>>>> master
+// >>>>>>> master
 
   // Methods to set up 1:1 patch-panel maps
   //  Private for now as not yet ready to control from outside
