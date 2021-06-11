@@ -1402,6 +1402,11 @@ class simutil:
                 mounttype = 'BIZARRE'  # Ideally it would be 'FIXED' or
                                        # 'GROUND'.
 
+        # known issue (CAS-13186) but this patch still needs a permanent fix
+        # see casa5/code/synthesis/MeasurementEquations/Simulator.cc#755-769
+        if isinstance(padnames, np.ndarray): 
+            padnames = list(padnames)
+
         if not mysm.setconfig(telescopename=telescope, x=x, y=y, z=z,
                               dishdiameter=diam.tolist(), 
                               mount=[mounttype], padname=padnames,
