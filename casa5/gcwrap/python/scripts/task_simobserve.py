@@ -919,6 +919,11 @@ def simobserve(
                 mounttype = 'EQUATORIAL'
             # Should ASKAP be BIZARRE or something else?  It may be effectively equatorial.
 
+            # known issue (CAS-13186) but this patch still needs a permanent fix
+            # see casa5/code/synthesis/MeasurementEquations/Simulator.cc#755-769
+            if isinstance(padnames, np.ndarray): 
+                padnames = list(padnames)
+
             sm.setconfig(telescopename=telescopename, x=stnx, y=stny, z=stnz,
                          dishdiameter=diam.tolist(),
                          mount=[mounttype], antname=antnames, padname=padnames, 
