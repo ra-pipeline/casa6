@@ -23,7 +23,8 @@
     Background info for this performance test:
     
     In CAS-12879, a new feature included in the VI/VB2 caused a slowdown when
-    running flagdata with summary mode. The slowdown was measured against the
+    running flagdata with summary mode (CAS-13384 also reported it for a EVLA
+    MS). The slowdown was measured against the
     reference time in CASA-6.1.1-15 versus that of CASA-6.2.0-110 and for the 
     dataset used in these tests, it was 4 times slower than in 6.1.1-15 for some modes.
     In CAS-13437 the slowdown was reported and the test cases in this script come
@@ -45,6 +46,7 @@
 import os
 import shutil
 import time
+import logging
 import unittest
 
 from casatestutils.imagerhelpers import TestHelpers
@@ -62,8 +64,11 @@ except ImportError:
  
 dataroot = ctsys.resolve('performance/flagdata_runtime/')
 #input_ms = 'uid___A002_Xe1f219_X6d0b.ms'
-input_ms = 'uid___A002_Xe1f219_X6d0b_data.ms'
+#input_ms = 'uid___A002_Xe1f219_X6d0b_data.ms'
+input_ms = 'uid___A002_Xe1f219_X6d0b_data_autocorr.ms'
 #input_ms = 'uid___A002_Xe1f219_X6d0b_data_scan_1_2.ms'
+flags_cmd = 'uid___A002_Xe1f219_X6d0b.flagcmds.txt'
+
 datapath = os.path.join(dataroot,input_ms)
 test_dict = {}
 
@@ -73,22 +78,25 @@ class Test_flagdata_runtime(unittest.TestCase):
     def setUpClass(cls):
         '''A class method called before tests in an individual class run'''
         # Copy the flagcmd text file only once
-        cls.flags_cmd = 'uid___A002_Xe1f219_X6d0b.flagcmds.txt'
-        shutil.copyfile(os.path.join(dataroot,cls.flags_cmd), cls.flags_cmd)
+        shutil.copyfile(os.path.join(dataroot,flags_cmd), flags_cmd)
   
     def setUp(self):
+#        pstr = '{}: {}'.format(self._testMethodName,self._testMethodDoc)
+        pstr = '{}: {}'.format(self._testMethodName,self._testMethodDoc)
+        print(pstr)
         shutil.copytree(datapath, input_ms)        
  
     ### Teardown
     def tearDown(self):
         shutil.rmtree(input_ms)
-        print("Generating weblog")
         generate_weblog("flagdata_summary_runtime",test_dict)      
  
     @classmethod
     def tearDownClass(cls):
         '''A class method called after tests in an individual class have run'''
-        os.remove(cls.flags_cmd)
+        os.remove(flags_cmd)
+        shutil.rmtree(input_ms,ignore_errors=True)
+
  
     @stats_dict(test_dict)
     def test_flagdata_runtime_summary(self):
@@ -114,11 +122,10 @@ class Test_flagdata_runtime(unittest.TestCase):
     def test_flagdata_runtime_list(self):
         '''Test the runtime of flagdata in list mode when applying the online flags of an ALMA 7m-array MS. ALMA pipeline stage: hifa_flagdata'''
         test_name = self._testMethodName
-        flagscmd = self.flags_cmd
        
         # Run flagdata on the MS and time it
         init_time = time.time()
-        flagdata(vis=input_ms, mode='list', inpfile=flagscmd, tbuff=[0.048, 0.0], 
+        flagdata(vis=input_ms, mode='list', inpfile=flags_cmd, tbuff=[0.048, 0.0], 
                                 action='apply', flagbackup=False, savepars=False)
         end_time = time.time()
         this_time = end_time - init_time
