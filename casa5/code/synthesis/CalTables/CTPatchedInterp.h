@@ -146,14 +146,9 @@ private:
   void sliceTable();
   void makeInterpolators();
 
-// <<<<<<< HEAD
   casacore::Int thisobs(casacore::Int obs, casacore::Int scan) { return (byScan_?scan:byObs_?obs:0); };
-// =======
-  casacore::Int thisobs(casacore::Int obs) { return (byObs_?obs:0); };
-    
   // The MSMetaInfoForCal pointer
   const MSMetaInfoForCal* msmc_;
-// >>>>>>> master
 
   // Methods to set up 1:1 patch-panel maps
   //  Private for now as not yet ready to control from outside
