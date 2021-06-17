@@ -228,7 +228,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( doesImageExist(itsImageName+String(".residual")) || 
 	doesImageExist(itsImageName+String(".psf")) ||
 	doesImageExist(itsImageName+String(".model")) ||
-	doesImageExist(itsImageName+String(".gridwt"))  )
+	doesImageExist(itsImageName+String(".gridwt")) ||
+        doesImageExist(itsImageName+String(".pb"))
+        )
       {
 	std::shared_ptr<ImageInterface<Float> > imptr;
 	if( doesImageExist(itsImageName+String(".psf")) )
@@ -244,6 +246,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
 	else if ( doesImageExist(itsImageName+String(".model")) ){
 	  buildImage( imptr, (itsImageName+String(".model")) );
+	  //          itsObjectName=imptr->imageInfo().objectName();
+	  //	  itsMiscInfo=imptr->miscInfo();
+	}
+        else if ( doesImageExist(itsImageName+String(".pb")) ){
+	  buildImage( imptr, (itsImageName+String(".pb")) );
 	  //          itsObjectName=imptr->imageInfo().objectName();
 	  //	  itsMiscInfo=imptr->miscInfo();
 	}

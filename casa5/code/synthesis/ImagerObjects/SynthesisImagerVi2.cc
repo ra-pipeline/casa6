@@ -3174,7 +3174,7 @@ void SynthesisImagerVi2::unlockMSs()
 
       //now load the images in weight and sumwt
       itsMappers.getFTM2(0)-> finalizeToWeightImage(*vb, imageStore(0));  
-
+      cerr << "@@@@@@@MAKING PB " << endl;
       return True;
      
 
@@ -3196,6 +3196,7 @@ void SynthesisImagerVi2::unlockMSs()
         wgtim->copyData(*(itsMappers.imageStore(0)->weight()));
         (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,False)))->setWeightImage(*wgtim);
         (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,True)))->setWeightImage(*wgtim);
+        cerr <<"@@@@@@@@LOADING PB" << endl;
         return true;
 
       }
@@ -3318,9 +3319,10 @@ void SynthesisImagerVi2::unlockMSs()
 
       if( itsMakeVP==False )
 	{
-          if(!loadMosaicSensitivity())
-            if(!makeMosaicSensitivity())
-              throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
+          if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
+            if(!loadMosaicSensitivity())
+              if(!makeMosaicSensitivity())
+                throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
           
 	}
       else

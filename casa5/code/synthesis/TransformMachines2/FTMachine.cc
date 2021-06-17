@@ -2620,7 +2620,9 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
        
         
 	if( useWeightImage()  ) {
-          
+          if( name().contains("Mosaic") ){
+              finalizeToSky();
+            }
           LatticeLocker lock1 (*(imstore->weight()), FileLocker::Write);
 	  getWeightImage( *(imstore->weight())  , sumWeights);
           imstore->weight()->unlock();
