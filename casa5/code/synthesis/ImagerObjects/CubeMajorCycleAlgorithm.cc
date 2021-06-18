@@ -668,11 +668,11 @@ void CubeMajorCycleAlgorithm::reset(){
 	++exceptCounter;
       }
     }//End of work around for table disappearing bug
-    if( (subimptr->isMasked()) && !(im->isMasked()) ){
+    /*if( (subimptr->isMasked()) && !(im->isMasked()) ){
       LatticeLocker lock1 (*(im), FileLocker::Write);
 	  im->makeMask ("mask0", true, true, true, true);
           //	  cerr << "tempimage SUM of bit mask" << ntrue(tmpptr->pixelMask().get()) << " out   " << ntrue(outptr->pixelMask().get()) << endl;
-    }
+          }*/
     //PagedImage<Float> im(imagename, TableLock::AutoLocking);
     SubImage<Float> *tmpptr=nullptr;
     {
@@ -680,7 +680,7 @@ void CubeMajorCycleAlgorithm::reset(){
       LatticeLocker lock1 (*(tmpptr), FileLocker::Write);
       tmpptr->set(0.0);
       tmpptr->copyData(*(subimptr));
-      if( (subimptr->isMasked()) )  {
+      if( (subimptr->isMasked()) && (tmpptr->isMasked()) )  {
         tmpptr->pixelMask().put(subimptr->getMask());
       }
     }
