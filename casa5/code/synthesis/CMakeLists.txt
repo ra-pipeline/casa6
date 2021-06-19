@@ -337,6 +337,7 @@ casa_add_library( synthesis
  MeasurementEquations/MatrixCleaner.cc
  MeasurementEquations/MatrixNACleaner.cc
  MeasurementEquations/MultiTermMatrixCleaner.cc
+ MeasurementEquations/MTAspMatrixCleaner.cc
  MeasurementEquations/SideBandSeparator.cc
  MeasurementEquations/Simulator.cc
  MeasurementEquations/SkyEquation.cc
@@ -395,6 +396,7 @@ casa_add_library( synthesis
  ImagerObjects/SDAlgorithmClarkClean2.cc
  ImagerObjects/SDAlgorithmMEM.cc
  ImagerObjects/SDAlgorithmAAspClean.cc
+ ImagerObjects/SDAlgorithmMTAspClean.cc
  ImagerObjects/SDMaskHandler.cc
  ImagerObjects/SynthesisNormalizer.cc
  ImagerObjects/SynthesisUtilMethods.cc
@@ -643,6 +645,7 @@ install (FILES
 	MeasurementEquations/MatrixCleaner.h
 	MeasurementEquations/MatrixNACleaner.h
 	MeasurementEquations/MultiTermMatrixCleaner.h
+  MeasurementEquations/MTAspMatrixCleaner.h
 	MeasurementEquations/ResidualEquation.h
 	MeasurementEquations/SideBandSeparator.h
 	MeasurementEquations/Simulator.h
@@ -719,6 +722,7 @@ install (FILES
 	ImagerObjects/SDAlgorithmClarkClean2.h
 	ImagerObjects/SDAlgorithmMEM.h
 	ImagerObjects/SDAlgorithmAAspClean.h
+  ImagerObjects/SDAlgorithmMTAspClean.h
 	ImagerObjects/InteractiveMasking.h
         ImagerObjects/MPIGlue.h
 	DESTINATION include/casacode/synthesis/ImagerObjects

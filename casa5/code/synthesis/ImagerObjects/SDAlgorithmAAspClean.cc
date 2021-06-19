@@ -61,10 +61,9 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  SDAlgorithmAAspClean::SDAlgorithmAAspClean(uInt nTaylorTerms, Float fusedThreshold, bool isSingle, Int stoppointmode):
+  SDAlgorithmAAspClean::SDAlgorithmAAspClean(Float fusedThreshold, bool isSingle, Int stoppointmode):
     SDAlgorithmBase(),
-    itsMatPsfs(), itsMatResiduals(), itsMatModels(),
-    itsNTerms(nTaylorTerms),
+    itsMatPsf(), itsMatResidual(), itsMatModel(),
     itsCleaner(),
     itsStopPointMode(stoppointmode),
     itsMCsetup(true),
@@ -72,7 +71,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsPrevPsfWidth(0),
     itsIsSingle(isSingle)
   {
-    itsAlgorithmName = String(/*"asp"*/"mtmfs");
+    itsAlgorithmName = String("asp");
   }
 
   SDAlgorithmAAspClean::~SDAlgorithmAAspClean()
@@ -84,53 +83,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os(LogOrigin("SDAlgorithmAAspClean", "initializeDeconvolver", WHERE));
     AlwaysAssert((bool)itsImages, AipsError);
-    cout << "itsNTerms " << itsNTerms << " itsImages->getNTaylorTerms() " << itsImages->getNTaylorTerms() << " type " << itsImages->getType() << endl;
-    AlwaysAssert(itsNTerms == itsImages->getNTaylorTerms() , AipsError);
 
-    itsMatPsfs.resize(2*itsNTerms - 1);
-    itsMatResiduals.resize(itsNTerms);
-    itsMatModels.resize(itsNTerms);
-
-    for(uInt tix = 0; tix < 2*itsNTerms-1; tix++)
-    {
-      if(tix < itsNTerms)
-      {
-        (itsImages->residual(tix))->get( itsMatResiduals[tix], true );
-        (itsImages->model(tix))->get( itsMatModels[tix], true );
-      }
-
-      (itsImages->psf(tix))->get( itsMatPsfs[tix], true );
-    }
+    itsImages->residual()->get( itsMatResidual, true );
+    itsImages->model()->get( itsMatModel, true );
+    itsImages->psf()->get( itsMatPsf, true );
     itsImages->mask()->get( itsMatMask, true );
-
-    Matrix<Float> tempMatd;
-    tempMatd.reference(itsMatResiduals[0]);
-    cout << "initDeconvolver called, dirty[256,231] " << tempMatd(256,231) << endl;
 
     // Initialize the AspMatrixCleaner.
     // If it's single channel, this only needs to be computed once.
     // Otherwise, it needs to be called repeatedly at each minor cycle start to
     // get psf for each channel
-    if(itsMCsetup)
+    if (itsMCsetup)
     {
-      itsCleaner.setNTaylorTerms(itsNTerms);
-      if (itsNTerms > 1) // wide-band
-        itsCleaner.allocateMemory(itsImages->getShape()[0], itsImages->getShape()[1]);
-
-      for(uInt tix=0; tix < 2*itsNTerms-1; tix++)
-      {
-        Matrix<Float> tempM;
-        tempM.reference(itsMatPsfs[tix]);
-        if (itsNTerms > 1) // wide-band
-          itsCleaner.setMTPsf(tix, tempM);
-        else // narrow-band
-          itsCleaner.setPsf(tempM);
-      }
-
+      Matrix<Float> tempMat(itsMatPsf);
+      itsCleaner.setPsf(tempMat);
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
-      // use the 1st psf to define the initial scales(?)
-      const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf(0)));
+      const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
       if (itsPrevPsfWidth != width)
       {
         itsPrevPsfWidth = width;
@@ -139,10 +108,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       itsCleaner.stopPointMode( itsStopPointMode );
       itsCleaner.ignoreCenterBox( true ); // Clean full image
-
       // If it's single channel, we do not do the expensive set up repeatedly
       if (itsIsSingle)
         itsMCsetup = false;
+      // Not used. Kept for unit test
+      //Matrix<Float> tempMat1(itsMatResidual);
+      //itsCleaner.setOrigDirty( tempMat1 );
 
       if (itsFusedThreshold < 0)
       {
@@ -154,24 +125,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     // Parts to be repeated at each minor cycle start....
-    itsCleaner.setaspcontrol(0, 0, 0, Quantity(0.0, "%"));/// Needs to come before the rest
     itsCleaner.setInitScaleMasks(itsMatMask);
+    itsCleaner.setaspcontrol(0, 0, 0, Quantity(0.0, "%"));/// Needs to come before the rest
 
-    for(uInt tix=0; tix<itsNTerms; tix++)
-    {
-      Matrix<Float> tempMat;
-      tempMat.reference(itsMatResiduals[tix]);
-      if (itsNTerms > 1)
-      { // wide-band
-        itsCleaner.setResidual(tix, tempMat);
-        Matrix<Float> tempMat2;
-        tempMat2.reference(itsMatModels[tix]);
-        itsCleaner.setModel(tix, tempMat2);
-      }
-      else // narrow-band
-        itsCleaner.setDirty(tempMat);
-    }
-
+    Matrix<Float> tempMat1;
+    tempMat1.reference(itsMatResidual);
+    itsCleaner.setDirty( tempMat1 );
     // InitScaleXfrs and InitScaleMasks should already be set
     itsScaleSizes.clear();
     itsScaleSizes = itsCleaner.getActiveSetAspen();
@@ -191,172 +150,40 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     Quantity thresh(cycleThreshold, "Jy");
     itsCleaner.setaspcontrol(cycleNiter, loopgain, thresh, Quantity(0.0, "%"));
+    Matrix<Float> tempModel;
+    tempModel.reference( itsMatModel );
+    //save the previous model
+    Matrix<Float> prevModel;
+    prevModel = itsMatModel;
+
+    //cout << "AAspALMS,  matrix shape : " << tempModel.shape() << " array shape : " << itsMatModel.shape() << endl;
 
     // retval
     //  1 = converged
     //  0 = not converged but behaving normally
-    // -1 = Non-invertible Hessian error for wide-band
+    // -1 = not converged and stopped on cleaning consecutive smallest scale
     // -2 = not converged and either large scale hit negative or diverging
+    // -3 = clean is diverging rather than converging
     itsCleaner.startingIteration( 0 );
-    if (itsNTerms > 1) // wide-band
-    {
-      Int retval = itsCleaner.mtaspclean();
-      iterdone = itsCleaner.numberIterations();
+    Int retval = itsCleaner.aspclean( tempModel );
+    iterdone = itsCleaner.numberIterations();
 
-      if( retval==-1 ) throw(AipsError("AspClean error : Non-invertible Hessian. Please check if the multi-frequency data selection is appropriate for a polynomial fit of the desired order."));
-      if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at diverging" << LogIO::POST;}
+    if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }
+    if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
+    if( retval==-3 ) {os << LogIO::WARN << "AspClean minor cycle stopped because it is diverging" << LogIO::POST; }
 
-      for(uInt tix=0; tix<itsNTerms; tix++)
-      {
-        Matrix<Float> tempMat;
-        tempMat.reference(itsMatModels[tix]);
-
-        itsCleaner.getModel(tix, tempMat);
-      }
-    }
-    else // narrow-band
-    {
-      Matrix<Float> tempModel;
-      tempModel.reference(itsMatModels[0]);
-      Int retval = itsCleaner.aspclean( tempModel );
-      iterdone = itsCleaner.numberIterations();
-
-      if( retval==-1 ) {os << LogIO::WARN << "AspClean minor cycle stopped on cleaning consecutive smallest scale" << LogIO::POST; }
-      if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
-      if( retval==-3 ) {os << LogIO::WARN << "AspClean minor cycle stopped because it is diverging" << LogIO::POST; }
-    }
+    // update residual - this is critical
+    itsMatResidual = itsCleaner.getterResidual();
 
     peakresidual = itsCleaner.getterPeakResidual();
-    cout << "SDAlg: peakres " << peakresidual << endl;
-    modelflux = sum( itsMatModels[0] );
+    //cout << "SDAlg: peakres " << peakresidual << endl;
+    modelflux = sum( itsMatModel );
   }
-
-  void SDAlgorithmAAspClean::restore(std::shared_ptr<SIImageStore> imagestore)
-  {
-
-    LogIO os( LogOrigin("SDAlgorithmAAspClean","restore",WHERE) );
-
-    if (!imagestore->hasResidualImage()) return;
-
-    if (itsNTerms == 1) // narrow-band only needs default restore
-    {
-      SDAlgorithmBase::restore(itsImages);
-      return;
-    }
-
-    // Compute principal solution
-    // Loop over polarization planes here, as MT knows only about Matrices.
-    Int nSubChans, nSubPols;
-    queryDesiredShape(nSubChans, nSubPols, imagestore->getShape());
-    cout << "nSubChans " << nSubChans << " nSubPols " << nSubPols << " itsMCsetup " << itsMCsetup << endl;
-    for (Int chanid=0; chanid<nSubChans; chanid++) // redundant since only 1 chan
-    {
-      for (Int polid=0; polid<nSubPols; polid++) // one pol plane at a time
-      {
-        itsImages = imagestore->getSubImageStore( 0, 1, chanid, nSubChans, polid, nSubPols);
-        //cout << "Units for chan " << chanid << " and pol " << polid << " are " << itsImages->image()->units().getName() << endl;
-
-        //  ----------- do once if trying to 'only restore' without model ----------
-        //if (itsMCsetup)
-        //{
-          itsCleaner.setNTaylorTerms(itsNTerms);
-          itsCleaner.allocateMemory(itsImages->getShape()[0], itsImages->getShape()[1]);
-
-          itsMatPsfs.resize( 2*itsNTerms-1 );
-          for(uInt tix=0; tix < 2*itsNTerms-1; tix++)
-            (itsImages->psf(tix))->get( itsMatPsfs[tix], True );
-
-          for(uInt tix=0; tix < 2*itsNTerms-1; tix++)
-          {
-            Matrix<Float> tempMat;
-            tempMat.reference(itsMatPsfs[tix]);
-            itsCleaner.setMTPsf(tix, tempMat);
-          }
-
-          //cout << "Setting up the Asp Cleaner once" << endl;
-          const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf(0)));
-          if (itsPrevPsfWidth != width)
-          {
-            itsPrevPsfWidth = width;
-            itsCleaner.setInitScaleXfrs(width);
-          }
-
-          itsCleaner.stopPointMode( itsStopPointMode );
-          itsCleaner.ignoreCenterBox( true ); // Clean full image
-          itsCleaner.setFusedThreshold(itsFusedThreshold);
-
-        //  itsMCsetup = false;
-        //}
-
-        /// -----------------------------------------
-        Vector<TempImage<Float> > tempResOrig(itsNTerms);
-
-        // Set residual images into mtcleaner
-        for(uInt tix=0; tix < itsNTerms; tix++)
-        {
-          Array<Float> tempArr;
-          (itsImages->residual(tix))->get( tempArr, True );
-          Matrix<Float> tempMat;
-          tempMat.reference( tempArr );
-          itsCleaner.setResidual( tix, tempMat );
-
-          // Also save them temporarily (copies)
-          tempResOrig[tix] = TempImage<Float>(itsImages->getShape(), itsImages->residual(tix)->coordinates());
-          tempResOrig[tix].copyData( LatticeExpr<Float>(* ( itsImages->residual(tix) ) ) );
-
-          if (tix == 0)
-            cout << "in restore: tempResOrig(256,231) " << tempMat(256,231) << endl;
-        }
-
-        // Modify the original in place
-        itsCleaner.computePrincipalSolution();
-
-        for(uInt tix=0; tix < itsNTerms; tix++)
-        {
-          Matrix<Float> tempRes;
-          itsCleaner.getResidual(tix, tempRes);
-          (itsImages->residual(tix))->put(tempRes);
-
-          if (tix == 0)
-            cout << "in restore: tempRes(256,231) " << tempRes(256,231) << endl;
-        }
-
-        // Calculate restored image and alpha using modified residuals
-        SDAlgorithmBase::restore( itsImages );
-
-        // Put back original unmodified residuals
-        for (uInt tix=0; tix<itsNTerms; tix++)
-          (itsImages->residual(tix))->copyData( LatticeExpr<Float>( tempResOrig(tix) ) );
-
-      } // for polid loop
-    }// for chanid loop
-
-    // This log message is important. This call of imagestore->image(...) is the first call if there is
-    // a multi-channel or multi-pol image. This is what will set the units correctly. Ref. CAS-13153
-    os << LogIO::POST << "Restored images : ";
-    for(uInt tix=0; tix<itsNTerms; tix++)
-      os << LogIO::POST << imagestore->image(tix)->name() << "  (model=" << imagestore->model(tix)->name() << ") " ;
-    os << LogIO::POST << endl;
-    //cout << "Units for  " << imagestore->image()->name() << "  aaaaaare " << imagestore->image()->units().getName() << endl;
-  }
-
 
   void SDAlgorithmAAspClean::finalizeDeconvolver()
-  { Matrix<Float> tempMat;
-    tempMat.reference(itsMatResiduals[0]);
-    cout << "finalizeDeconvolver called, dirty[256,231] " << tempMat(256,231) << endl;
-
-    for(uInt tix=0; tix<itsNTerms; tix++)
-    {
-      // debug
-      float maxvalue;
-      IPosition peakpos;
-      findMaxAbs(itsMatModels[tix], maxvalue, peakpos);
-      cout << "finalized: model[t" << tix << "]: maxval " << maxvalue << " peakpos " << peakpos << endl;
-
-      (itsImages->residual(tix))->put( itsMatResiduals[tix] );
-      (itsImages->model(tix))->put( itsMatModels[tix] );
-    }
+  {
+    (itsImages->residual())->put( itsMatResidual );
+    (itsImages->model())->put( itsMatModel );
   }
 
 } //# NAMESPACE CASA - END

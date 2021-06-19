@@ -150,8 +150,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (decpars.specmode == String("mfs"))
         isSingle = true;
 
-	    itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle));
+      if (decpars.nTaylorTerms > 1) // wide-band
+        itsDeconvolver.reset(new SDAlgorithmMTAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle));
+      else //narrow-band
+	      itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle));
 	  }
+  else if (decpars.algorithm==String("asp")) // genie. This should be combined with the prev when done.
+    {
+      bool isSingle = false;
+      if (decpars.specmode == String("mfs"))
+        isSingle = true;
+
+      //narrow-band
+      itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle));
+    }
 	else
 	  {
 	    throw( AipsError("Un-known algorithm : "+decpars.algorithm) );
@@ -947,8 +959,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename )
   {
     std::shared_ptr<SIImageStore> imstore;
-    if (itsDeconvolver->getAlgorithmName() == "mtmfs" ||
-        itsDeconvolver->getAlgorithmName() == "asp")
+    if (itsDeconvolver->getAlgorithmName() == "mtmfs" /*||
+        itsDeconvolver->getAlgorithmName() == "asp"*/)
     {
       std::cout << "The " << itsDeconvolver->getAlgorithmName() << " is calling SIImageStoreMultiTerm to makeImageStore" << std::endl;
       imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true ) );

@@ -131,7 +131,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       if( normpars.isDefined("deconvolver") )  // A single string
 	{ String dec = normpars.asString( RecordFieldId("deconvolver"));
-	  if (dec == "mtmfs" || dec == "asp") { itsMapperType="multiterm"; std::cout<< "2 MapperType " << itsMapperType << std::endl;}
+	  if (dec == "mtmfs" /*|| dec == "asp"*/) { itsMapperType="multiterm"; std::cout<< "2 MapperType " << itsMapperType << std::endl;}
 	  else itsMapperType="default";
 	}
       else

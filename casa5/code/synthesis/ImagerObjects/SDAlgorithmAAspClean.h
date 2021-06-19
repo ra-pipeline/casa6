@@ -30,7 +30,6 @@
 #define SYNTHESIS_SDALGORITHMAASPCLEAN_H
 
 #include <ms/MeasurementSets/MeasurementSet.h>
-#include <synthesis/MeasurementComponents/SkyModel.h>
 #include <casa/Arrays/Matrix.h>
 #include <images/Images/ImageInterface.h>
 #include <images/Images/PagedImage.h>
@@ -53,30 +52,44 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
 
     // Empty constructor
-    SDAlgorithmAAspClean(casacore::uInt nTaylorTerms, casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int stoppointmode = -1);
+    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int stoppointmode = -1);
     virtual  ~SDAlgorithmAAspClean();
-
-    void restore(std::shared_ptr<SIImageStore> imagestore);
 
   protected:
 
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
-    void initializeDeconvolver();
-    void finalizeDeconvolver();
-    casacore::uInt getNTaylorTerms(){ return itsNTerms; };
+    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    virtual void initializeDeconvolver();
+    virtual void finalizeDeconvolver();
 
-    casacore::Vector< casacore::Array<casacore::Float> >itsMatPsfs, itsMatResiduals, itsMatModels;
+
+    /*
+    void findNextComponent( casacore::Float loopgain );
+    void updateModel();
+    void updateResidual();
+    */
+
+    /*
+    casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
+    casacore::Float itsComp;
+    */
+    //casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
+
+    casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
     casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     AspMatrixCleaner itsCleaner;
     std::vector<casacore::Float> itsScaleSizes;
     casacore::Int itsStopPointMode;
     casacore::Float itsFusedThreshold;
-    casacore::uInt itsNTerms;
 
+    /*
+    casacore::IPosition itsMaxPos;
+    casacore::Float itsPeakResidual;
+    casacore::Float itsModelFlux;
+    */
     private:
-    casacore::Bool itsMCsetup; // if we should do setup or not
+    casacore::Bool itsMCsetup; // if we should do setup or not   
     casacore::Float itsPrevPsfWidth;
     bool itsIsSingle;
 
