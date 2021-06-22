@@ -827,10 +827,12 @@ CTPatchedInterp::~CTPatchedInterp() {
   }
 }
 
-Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, Double time, Double freq) {
+Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, Double time, Double freq)
+{
 
-  if (CTPATCHEDINTERPVERB) cout << "CTPatchedInterp::interpolate(...)" << endl;
+  if (msscan < 0) throw(AipsError("CTPatchedInterp::interpolate: Invalid (negative) scan number."));
 
+  
   Bool newcal(false);
   IPosition ip(4,0,msspw,msfld,thisobs(msobs,msscan));
 
@@ -874,6 +876,11 @@ Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, D
 Bool CTPatchedInterp::interpolate(Int msobs, Int msscan, Int msfld, Int msspw, Double time, const Vector<Double>& freq) {
 
   if (CTPATCHEDINTERPVERB) cout << "CTPatchedInterp::interpolate(...,freq)" << endl;
+
+  if (msscan < 0) {
+      cerr << "Negative scan number!" << endl; 
+      throw(AipsError("CTPatchedInterp::interpolate: Negative scan number"));
+  }
 
   // obsid non-degenerate only if byObs_
 

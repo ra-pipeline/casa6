@@ -797,6 +797,7 @@ Bool Calibrater::setsolve (const String& type,
                            const Vector<Double>& delaywindow, 
                            const Vector<Double>& ratewindow,
                            const Vector<Bool>& paramactive,
+                           const Bool concatspws,
 			   const String& solmode,
 			   const Vector<Double>& rmsthresh
     )
@@ -833,6 +834,7 @@ Bool Calibrater::setsolve (const String& type,
   solveparDesc.addField ("ratewindow", TpArrayDouble);
   solveparDesc.addField ("niter", TpInt);
   solveparDesc.addField ("paramactive", TpArrayBool);
+  solveparDesc.addField ("concatspws", TpBool);
 
   // single dish specific fields
   solveparDesc.addField ("fraction", TpFloat);
@@ -865,6 +867,7 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("solmode", solmode);
   solvepar.define ("rmsthresh", rmsthresh);
   solvepar.define ("paramactive", paramactive);
+  solvepar.define ("concatspws", concatspws);
   
   String uptype=type;
   uptype.upcase();
@@ -3221,13 +3224,19 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   //cout << "svc_p->solint() = " << svc_p->solint() << endl;
   //cout << "svc_p->solTimeInterval() = " << svc_p->solTimeInterval() << endl;
   //cout << "svc_p->preavg() = " << svc_p->preavg() << endl;
-  if (!svc_p->solint().contains("int")) {      // i.e., not "int")
+  if (!svc_p->solint().contains("int") &&      // i.e., not "int")
+      svc_p->preavg() != -DBL_MAX) {
     Float avetime(svc_p->solTimeInterval());   // avetime is solint, nominally
     // Use preavg instead, if...
     if (svc_p->preavg()>FLT_EPSILON &&             // ...set meaningfully
 	svc_p->preavg()<svc_p->solTimeInterval())  // ...and less than solint
       avetime=svc_p->preavg();
     vi2org.addTimeAve(avetime);  // use min of solint and preavg here!
+  }
+
+  Int ave_pols = 1; // FIXME!
+  if (ave_pols) {
+      vi2org.addPolAve();
   }
 
   //  vi2org should be fully configured at this point

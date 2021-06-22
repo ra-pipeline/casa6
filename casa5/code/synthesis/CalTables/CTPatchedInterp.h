@@ -147,7 +147,7 @@ private:
   void makeInterpolators();
 
   casacore::Int thisobs(casacore::Int obs, casacore::Int scan) { return (byScan_?scan:byObs_?obs:0); };
-    
+
   // The MSMetaInfoForCal pointer
   const MSMetaInfoForCal* msmc_;
 
