@@ -135,9 +135,11 @@ private:
   using AspMatrixCleaner::itsOptimumScaleSize;
   using AspMatrixCleaner::itsUsedMemoryMB;
   using AspMatrixCleaner::itsPeakResidual;
+  using AspMatrixCleaner::itsPrevPeakResidual;
   using AspMatrixCleaner::itsDefaultNorm;
   using AspMatrixCleaner::itsNormMethod;
   using AspMatrixCleaner::itsFusedThreshold;
+  using AspMatrixCleaner::itsNumNoChange;
 
   // helper functions for ASP
   using AspMatrixCleaner::makeInitScaleImage;

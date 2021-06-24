@@ -185,6 +185,11 @@ Int MTAspMatrixCleaner::mtaspclean()
   psfpeak_p = IPosition(2, psupport/2, psupport/2);
 
   IPosition inc(2, 1);
+  for(Int i=0; i<nscales_p; i++)
+  {
+    vecScales_p[i].resize(psfsupport_p, false);
+    vecScalesFT_p[i].resize();
+  }
 
   for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
   {
@@ -214,11 +219,13 @@ Int MTAspMatrixCleaner::mtaspclean()
     // save scales & its FFT
     IPosition immid(2,nx_p/2, ny_p/2);
     makeMTScaleImage(itsScale0, 0.0);
+    itsScaleXfr0.resize();
     fft.fft0(itsScaleXfr0, itsScale0);
-    Matrix<Float> psfpatch0 = (itsScale0)(immid-psfsupport_p/2, immid+psfsupport_p/2-IPosition(2,1,1));
+    Matrix<Float> psfpatch0 = (itsScale0)(immid-psfsupport_p/2, immid+psfsupport_p/2-IPosition(2,1,1)); cout << "MakeMTScaleImage 2 is good" << psfpatch0.shape() << endl;
     //vecScales_p[0] = itsScale0;
     vecScales_p[0] = psfpatch0;
     vecScalesFT_p[0] = itsScaleXfr0;
+
 
     // Opt scale which can be 0 scale too. There may be more efficient way to handle 0 scale as opt scale.
     makeMTScaleImage(itsScale, itsOptimumScaleSize);
@@ -228,6 +235,7 @@ Int MTAspMatrixCleaner::mtaspclean()
     //vecScales_p[1] = itsScale;
     vecScales_p[1] = psfpatch;
     vecScalesFT_p[1] = itsScaleXfr;
+
 
     // try beampatch - same as mtmfs' buildImagePatches()
     /*Int psupport = setSupport(itsOptimumScaleSize, nx_p, ny_p);
@@ -247,7 +255,7 @@ Int MTAspMatrixCleaner::mtaspclean()
     LCBox::verify(blcPsf, trcPsf, inc, psfsupport_p);
 
    // Reconcile box sizes/locations with the image size
-   makeBoxesSameSize(blc, trc, blcPsf, trcPsf);
+   makeBoxesSameSize(blc, trc, blcPsf, trcPsf); cout << "makeBoxesSameSize is good" << endl;
 
     // Compute all convolutions and matA, invMatA
     // If matrix is not invertible, return!
@@ -275,6 +283,11 @@ Int MTAspMatrixCleaner::mtaspclean()
     // updates itsPeakResidual
     cout << "updates itsPeakResidual" << endl;
     updatePeakResidual();
+    if (!itsSwitchedToHogbom &&
+        (fabs(itsPeakResidual - itsPrevPeakResidual) < 1e-8/*1e-4*/)) //peakres rarely changes
+      itsNumNoChange += 1;
+
+    itsPrevPeakResidual = itsPeakResidual;
 
     if(ii == itsStartingIter)
     {
@@ -300,10 +313,20 @@ Int MTAspMatrixCleaner::mtaspclean()
     if (itsNormMethod == 1) // only Norm Method 1 needs hogbom for speedup
     {
       if(!itsSwitchedToHogbom && (abs(itsPeakResidual) < itsFusedThreshold
-         || abs(getOptStrength()) < (5e-4 * itsFusedThreshold))) // GSL, CygA.
+         || ((abs(getOptStrength()) < (5e-4 * itsFusedThreshold)) && (itsNumNoChange >= 2))))
         // 5e-4 is a experimental number here assuming under that threshold opt strength is too small to take affect.
       {
         os << "Switch to hogbom b/c peak residual or optimum strength is small enough: " << itsFusedThreshold << LogIO::POST;
+        switchedToHogbom();
+
+        if (itsNumNoChange >= 2)
+          itsNumNoChange = 0;
+      }
+
+      if (!itsSwitchedToHogbom && itsNumNoChange >= 2)
+      {
+        os << "Switched to hogbom at iteration "<< ii << " b/c peakres rarely changes" << LogIO::POST;
+        itsNumNoChange = 0;
         switchedToHogbom();
       }
     }
@@ -338,6 +361,10 @@ Int MTAspMatrixCleaner::mtaspclean()
       {
         itsSwitchedToHogbom = false;
         os << "switched back to Asp." << LogIO::POST;
+
+        os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
+        converged = 1;
+        break;
       }
       else
         itsNumHogbomIter -= 1;
@@ -1528,7 +1555,7 @@ void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResi
   LogIO os(LogOrigin("MTAspMatrixCleaner", "checkMTConvergence()", WHERE));
 
   // Use the maximum residual from term0 to compare against the convergence threshold
-  if(itsPeakResidual < threshold())
+  if(!itsSwitchedToHogbom && fabs(itsPeakResidual) < threshold())
   {
     os << "Reached stopping threshold " << threshold()<< ". Peak residual " << itsPeakResidual ;
     if( ! itsMask.null() ) {os << " (within mask) " ;}
@@ -1538,11 +1565,11 @@ void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResi
   }
 
   // Stop if below fusedthreshold. 1e-6 is an experimental number
-  if (!itsSwitchedToHogbom && abs(getOptStrength()) < (1e-6 * itsFusedThreshold))
+  if (!itsSwitchedToHogbom && fabs(getOptStrength()) < (1e-6 * itsFusedThreshold))
   {
-    //cout << "Reached stopping threshold " << 1e-6 * itsFusedThreshold << " at iteration "<< ii << endl;
+    cout << "Reached stopping fusedthreshold " << 1e-6 * itsFusedThreshold << endl;
     os << "Reached stopping fusedthreshold " << 1e-6 * itsFusedThreshold << LogIO::POST;
-    os << "Optimum flux is " << abs(getOptStrength()) << LogIO::POST;
+    os << "Optimum flux is " << fabs(getOptStrength()) << LogIO::POST;
     converged = 1;
     return;
   }
@@ -1636,7 +1663,7 @@ Float MTAspMatrixCleaner::getOptStrength()
   for(Int taylor=0; taylor<ntaylor_p; taylor++)
   {
     findMaxAbsMask((matCoeffs_p[IND2(taylor,1)]), itsInitScaleMasks[0], maxval, maxpos);
-    if (maxval > maxOptStrength)
+    if (fabs(maxval) > maxOptStrength)
       maxOptStrength = maxval;
   }
 
