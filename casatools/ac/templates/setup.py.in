@@ -95,15 +95,18 @@ parser=argparse.ArgumentParser()
 
 parser.add_argument('--version', help='version')
 parser.add_argument('--debug', help='debug', action='store_true')
+parser.add_argument('--instrument', help='add per-function entry and exit instrumentation callbacks', action='store_true')
 parser.add_argument('--relwithdebinfo', help='Release build with debug and optimization flags', action='store_true')
 parser.add_argument('--stripsyms', help='Strip debug info out of the executable files from --relwithdebinfo. Used with release builds.', action='store_true')
 parser.add_argument('bdist_wheel', help='bdist_wheel')
 
 args=parser.parse_args()
 _debug_build_ = args.debug
+_instrument_build_ = args.instrument
 _rel_with_deb_info_ = args.relwithdebinfo
 _strip_syms_ = args.stripsyms
 print("_debug_build_: " + str(_debug_build_))
+print("_instrument_build_: " + str(_instrument_build_))
 print("_rel_with_deb_info_: " + str(_rel_with_deb_info_))
 print("_strip_syms_: " + str(_strip_syms_))
 
@@ -951,6 +954,9 @@ def get_cflags():
 def debug_build():
     return _debug_build_
 
+def instrument_build():
+    return _instrument_build_
+
 def relwithdebinfo_build():
     return _rel_with_deb_info_
 
@@ -965,6 +971,19 @@ def get_optimization_flags():
     else:    
         return ['-O2']
 
+def get_instrumentation_flags():
+    if not instrument_build():
+        return []
+    # Override this check as necessary
+    if (not debug_build()) and (not relwithdebinfo_build()):
+        printf("Won't allow --instrument without --debug")
+        return []
+    # -rdynamic: keep function names in the code such that the code can access them
+    # -finstrument-functions: insert calls to __cyg_profile_func_enter() and __cyg_profile_func_exit() at the beginning and end of functions
+    # -finstrument-functions-exclude-file-list: don't add instrumentation for common system files
+    # -finstrument-functions-exclude-function-list: don't instrument functions that match these names
+    return ['-rdynamic', '-finstrument-functions', '-finstrument-functions-exclude-file-list=/bits/stl,include/sys', '-finstrument-functions-exclude-function-list=gnu,Base,Vector,copy,Destroy,bitset,Regex,regex,traits,ctype,_mm_']
+
 def get_new_cxx_compiler_flags():
     return get_optimization_flags() + ['-std=c++11']
 
@@ -977,7 +996,7 @@ def get_new_cxx_compiler_includes():
     ]
 
 def get_new_c_compiler_flags():
-    return get_optimization_flags()
+    return get_optimization_flags() + get_instrumentation_flags()
 
 def get_use_grpc():
    return ( [ '-DUSE_GRPC' ] if props['option.grpc'] != "0" else [ ] )
@@ -1038,10 +1057,10 @@ def customize_compiler(self):
     ccache = get_ccache()
     cflags = get_cflags()                                                                 ###     /usr/include (e.g. rhel6)
     new_compiler_cxx = (
-        ccache + [props['build.compiler.cxx']] + get_new_cxx_compiler_flags()
+        ccache + [props['build.compiler.cxx']] + get_new_cxx_compiler_flags() + get_instrumentation_flags()
         + get_new_cxx_compiler_includes() + cflags + default_compiler_so[1:]
     )
-    new_compiler_cc = ccache + [props['build.compiler.cc']] + get_optimization_flags() + ['-Ibinding/include','-Ibinding/generated/include','-Ilibcasatools/generated/include', '-Icasa-source/code','-Icasacore', '-Iinclude', 'sakura-source/src'] + cflags + default_compiler_so[1:]
+    new_compiler_cc = ccache + [props['build.compiler.cc']] + get_optimization_flags() + get_instrumentation_flags() + ['-Ibinding/include','-Ibinding/generated/include','-Ilibcasatools/generated/include', '-Icasa-source/code','-Icasacore', '-Iinclude', 'sakura-source/src'] + cflags + default_compiler_so[1:]
     new_compiler_fortran = [props['build.compiler.fortran']]
 
     if debug_build( ):
@@ -1101,6 +1120,19 @@ def customize_compiler(self):
             ['-L' + get_casac_dir() + os.sep + 'lib'] + \
             list(dropwhile(lambda x: not x.startswith('-L'),self.linker_so))
 
+        # I don't know if this is actually necessary...
+        if instrument_build():
+            if (objects is None):
+                objects = []
+            objects.append("/home/figs/bbean/instrument/instrument/instrument.o")
+            if not fn.startswith("libcasatools"):
+                objects.append("/home/figs/bbean/instrument/instrument/instrument.o")
+            # ok, these four lines are probably necessary
+            if extra_preargs is None:
+                extra_preargs = []
+            libraries.append("dl")
+            extra_preargs += get_instrumentation_flags()
+
         superld(target_desc, objects, output_filename, output_dir,
                 [library_mangle[l] if l in library_mangle else l for l in libraries],
                 library_dirs+local_library_path, runtime_library_dirs, export_symbols,
@@ -1151,6 +1183,16 @@ def customize_compiler(self):
             m_cflags = map(lambda x: x[1] if x[0] in src else [], module_cflags.items())
             m_cflags = [item for sublist in m_cflags for item in sublist] ### python has not yet hit upon a flatten function...
             #self.set_executable('compiler_so', clean_args(new_compiler + m_cflags + ( [ '-DUSE_GRPC' ] if props['option.grpc'] != "0" else [ ] )))
+            
+            # Maintain function names such that the code has access to them.
+            # Insert profiling code into many of the source functions.
+            # ignore sakura: the built shared object library won't link if sakura has profiling enabled
+            # ignore Conversion, grpc: remove these exclusions if they are what you are debugging
+            # ignore casa-source: exclude dependencies from getting instrumented (this also excludes casacore from being instrumented)
+            if ('sakura' in src) or (not 'casa-source' in src) or ('Conversion' in src) or ('grpc' in src):
+                new_compiler = list(filter(lambda flag: '-finstrument-functions' not in flag,new_compiler))
+                new_compiler = list(filter(lambda flag: not flag in ['-rdynamic'],new_compiler))
+
             self.set_executable('compiler_so', clean_args(new_compiler + m_cflags + get_use_grpc()))
             supercc(obj, src, ext, clean_args(cc_args), clean_args(postargs), clean_args(pp_opts))
 
@@ -1684,7 +1726,7 @@ def write_make_cpp(additional_subdir_filters=[], use_sakura=True, use_atm=True):
         platform_cflags[sys.platform], module_cflags['/code/'],
         platform_cflags[sys.platform], module_cflags['binding/']
     ]
-    includes = sep.join(get_new_cxx_compiler_includes() + get_cflags())
+    includes = sep.join(get_new_cxx_compiler_includes() + get_instrumentation_flags() + get_cflags())
     flags = sep.join(["$(DEPFLAGS)"] + get_new_cxx_compiler_flags())
     flags = flags + " -fPIC"
     # add_cflags = sysconfig.get_config_var('CFLAGS')
@@ -1918,7 +1960,7 @@ def compile_casacore_tests():
             tmp.append(f)
     CASACORE_TESTS = tmp
     # flags = "$(DEPFLAGS) " + sep.join(get_new_cxx_compiler_flags())
-    flags = sep.join(get_new_cxx_compiler_flags())
+    flags = sep.join(get_new_cxx_compiler_flags() + get_instrumentation_flags())
     dflags = sep + sep.join(module_cflags['casacore/'])
     libdir = casac_dir + "/lib"
     libs = "-L" + libdir + " -lcasatools.cpython-36m-x86_64-linux-gnu "\
@@ -2034,7 +2076,7 @@ def write_miriad():
     # miriad c files
     MIR_SRC =  source_files( "casacore/mirlib",file_suffix_filter=".c" )
     includes = sep.join(get_new_cxx_compiler_includes())
-    flags = sep.join(["$(DEPFLAGS)"] + get_new_c_compiler_flags())
+    flags = sep.join(["$(DEPFLAGS)"] + get_new_c_compiler_flags() + get_instrumentation_flags())
     obj_name = os.path.join('build',distutils_dir_name('temp')) + os.sep + '{base}.o'
     dep_name = os.path.join("$(DEPDIR)", 'build',distutils_dir_name('temp'), '{base}.d')
     dflags = sep.join(module_cflags['casacore/'])
@@ -2178,7 +2220,7 @@ class create_makefile(Command):
         )
         dep_targ = dep_name + ": ;\nPRECIOUS: " + dep_name
         cflags = module_cflags['binding/'] + platform_cflags[sys.platform]
-        includes = sep.join(get_new_cxx_compiler_includes() + get_cflags() + ["-Ibinding"])
+        includes = sep.join(get_new_cxx_compiler_includes() + get_instrumentation_flags() + get_cflags() + ["-Ibinding"])
         tool_inc = "-Ibinding/generated/tools/{toolname} -Ibinding/tools/{toolname}"
         flags = sep.join(["$(DEPFLAGS)"] + get_new_cxx_compiler_flags())
         add_cflags = sysconfig.get_config_var('CFLAGS')
