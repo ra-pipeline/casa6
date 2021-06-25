@@ -61,7 +61,7 @@ try:
     from casatasks import casalog, flagdata
 except ImportError:
     pass
- 
+
 dataroot = ctsys.resolve('performance/flagdata_runtime/')
 #input_ms = 'uid___A002_Xe1f219_X6d0b.ms'
 #input_ms = 'uid___A002_Xe1f219_X6d0b_data.ms'
@@ -79,9 +79,9 @@ class Test_flagdata_runtime(unittest.TestCase):
         '''A class method called before tests in an individual class run'''
         # Copy the flagcmd text file only once
         shutil.copyfile(os.path.join(dataroot,flags_cmd), flags_cmd)
+        cls.tolerance = 0.2
   
     def setUp(self):
-#        pstr = '{}: {}'.format(self._testMethodName,self._testMethodDoc)
         pstr = '{}: {}'.format(self._testMethodName,self._testMethodDoc)
         print(pstr)
         shutil.copytree(datapath, input_ms)        
@@ -113,7 +113,7 @@ class Test_flagdata_runtime(unittest.TestCase):
         test_dict[test_name]['flags'] = summary_dict
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
-        # Reference runtime in CASA 6.1.1-10 adding 20% in seconds
+        # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
         ref_time = 100 + 100*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
         self.assertTrue(out, msg)
@@ -133,8 +133,8 @@ class Test_flagdata_runtime(unittest.TestCase):
         test_dict[test_name]['runtime(s)'] = this_time
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
-        # Reference runtime in CASA 6.1.1-10 adding 10% in seconds
-        ref_time = 1100 + 1100*0.1
+        # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
+        ref_time = 1100 + 1100*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
         self.assertTrue(out, msg)
 
@@ -154,8 +154,8 @@ class Test_flagdata_runtime(unittest.TestCase):
         test_dict[test_name]['flags'] = summary_dict
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
-        # Reference runtime in CASA 6.1.1-10 adding 10% in seconds
-        ref_time = 75 + 75*0.1
+        # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
+        ref_time = 75 + 75*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
         self.assertTrue(out, msg)
 
@@ -182,8 +182,8 @@ class Test_flagdata_runtime(unittest.TestCase):
         test_dict[test_name]['runtime(s)'] = this_time
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
-        # Reference runtime in CASA 6.1.1-10 adding 10% in seconds
-        ref_time = 71 + 71*0.1
+        # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
+        ref_time = 71 + 71*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
         self.assertTrue(out, msg)
 
