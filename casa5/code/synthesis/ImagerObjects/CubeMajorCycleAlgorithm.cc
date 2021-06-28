@@ -674,19 +674,25 @@ void CubeMajorCycleAlgorithm::reset(){
           //	  cerr << "tempimage SUM of bit mask" << ntrue(tmpptr->pixelMask().get()) << " out   " << ntrue(outptr->pixelMask().get()) << endl;
           }*/
     //PagedImage<Float> im(imagename, TableLock::AutoLocking);
+    //im->lock(FileLocker::Write, 10);
     SubImage<Float> *tmpptr=nullptr;
     {
       tmpptr=SpectralImageUtil::getChannel(*im, chanBeg, chanEnd, true);
       LatticeLocker lock1 (*(tmpptr), FileLocker::Write);
       tmpptr->set(0.0);
       tmpptr->copyData(*(subimptr));
-      if( (subimptr->isMasked()) && (tmpptr->isMasked()) )  {
-        tmpptr->pixelMask().put(subimptr->getMask());
+       if( (subimptr->isMasked()) && (tmpptr->isMasked()) )  {
+         //tmpptr->pixelMask().lock(FileLocker::Write, 200);
+         tmpptr->pixelMask().put(subimptr->getMask());
+         tmpptr->pixelMask().unlock();
+         tmpptr->unlock();
       }
+       tmpptr->unlock();
     }
     im->flush();
-    im->unlock();
     delete tmpptr;
+    im->unlock();
+    
                  
   }
   void CubeMajorCycleAlgorithm::copyBeamSet(ImageInterface<Float>& subpsf, const Int imageid){

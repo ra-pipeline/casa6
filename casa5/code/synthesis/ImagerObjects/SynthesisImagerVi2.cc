@@ -1662,8 +1662,10 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 			}
 			if(itsMakeVP){
 			  pbnames(k)=itsMappers.imageStore(imageStoreId)->pb(k)->name();
+                          (itsMappers.imageStore(imageStoreId)->pb(k))->lock(FileLocker::Write, 20);
                           if( !( (itsMappers.imageStore(imageStoreId)->pb(k))->isMasked() ) ){
                              (itsMappers.imageStore(imageStoreId)->pb(k))->makeMask ("mask0", true, true, true, true);
+                             (itsMappers.imageStore(imageStoreId)->pb(k))->pixelMask().unlock();
                           }
                           (itsMappers.imageStore(imageStoreId)->pb(k))->unlock();
                         }
@@ -1838,8 +1840,8 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
           try{
             (itsMappers.imageStore(0))->copyMask(itsMappers.imageStore(0)->pb(), itsMappers.imageStore(0)->residual());
             (itsMappers.imageStore(0))->residual()->unlock();
+            (itsMappers.imageStore(0)->pb())->pixelMask().unlock();
             (itsMappers.imageStore(0))->pb()->unlock();
-           
           }
           catch(AipsError &x) {
             if(!String(x.getMesg()).contains("T/F"))
