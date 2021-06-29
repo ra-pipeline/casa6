@@ -731,7 +731,7 @@ namespace casa{
     //   String name("uvgrid.im");
     //   storeImg(name,uvgrid);
     //}
-    LatticeFFT::cfft2d(uvgrid);
+    LatticeFFT::cfft2d(uvgrid,false);
 //    {
 //      Int index = uvgrid.coordinates().findCoordinate(Coordinate::STOKES);
 //      Int inStokes = uvgrid.coordinates().stokesCoordinate(index).stokes()(0);
