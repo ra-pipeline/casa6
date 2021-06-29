@@ -77,8 +77,12 @@ class Test_flagdata_runtime(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         '''A class method called before tests in an individual class run'''
+        # Delete the MS if already exists
+        if os.path.exists(input_ms):
+            shutil.rmtree(input_ms)
         # Copy the flagcmd text file only once
-        shutil.copyfile(os.path.join(dataroot,flags_cmd), flags_cmd)
+        if not os.path.exists(flags_cmd):
+            shutil.copyfile(os.path.join(dataroot,flags_cmd), flags_cmd)
         cls.tolerance = 0.2
   
     def setUp(self):
@@ -101,7 +105,8 @@ class Test_flagdata_runtime(unittest.TestCase):
     @stats_dict(test_dict)
     def test_flagdata_runtime_summary(self):
         '''Test the runtime of flagdata in summary mode when using an ALMA 7m-array MS. ALMA pipeline stage: hifa_importdata'''
-        test_name = self._testMethodName
+        testname = self._testMethodName
+        testdoc = self._testMethodDoc
        
         # Run a summary mode on the MS and time it
         init_time = time.time()
@@ -109,19 +114,21 @@ class Test_flagdata_runtime(unittest.TestCase):
         end_time = time.time()
         this_time = end_time - init_time
                         
-        test_dict[test_name]['runtime(s)'] = this_time
-        test_dict[test_name]['flags'] = summary_dict
+        test_dict[testname]['Test Description'] = testdoc
+        test_dict[testname]['runtime(s)'] = this_time
+        test_dict[testname]['flags'] = summary_dict
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
         # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
         ref_time = 100 + 100*0.2
-        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
     @stats_dict(test_dict)
     def test_flagdata_runtime_list(self):
         '''Test the runtime of flagdata in list mode when applying the online flags of an ALMA 7m-array MS. ALMA pipeline stage: hifa_flagdata'''
-        test_name = self._testMethodName
+        testname = self._testMethodName
+        testdoc = self._testMethodDoc
        
         # Run flagdata on the MS and time it
         init_time = time.time()
@@ -130,18 +137,20 @@ class Test_flagdata_runtime(unittest.TestCase):
         end_time = time.time()
         this_time = end_time - init_time
                         
-        test_dict[test_name]['runtime(s)'] = this_time
+        test_dict[testname]['Test Description'] = testdoc
+        test_dict[testname]['runtime(s)'] = this_time
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
         # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
         ref_time = 1100 + 1100*0.2
-        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
     @stats_dict(test_dict)
     def test_flagdata_runtime_list_summary(self):
         '''Test the runtime of flagdata calling a summary mode inside a list of an ALMA 7m-array MS. ALMA pipeline stage: hif_rawflagchans'''
-        test_name = self._testMethodName
+        testname = self._testMethodName
+        testdoc = self._testMethodDoc
        
         # Run flagdata on the MS and time it
         init_time = time.time()
@@ -150,19 +159,21 @@ class Test_flagdata_runtime(unittest.TestCase):
         end_time = time.time()
         this_time = end_time - init_time
                         
-        test_dict[test_name]['runtime(s)'] = this_time
-        test_dict[test_name]['flags'] = summary_dict
+        test_dict[testname]['Test Description'] = testdoc
+        test_dict[testname]['runtime(s)'] = this_time
+        test_dict[testname]['flags'] = summary_dict
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
         # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
         ref_time = 75 + 75*0.2
-        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
     @stats_dict(test_dict)
     def test_flagdata_runtime_list_banpassflag(self):
         '''Test the runtime of flagdata calling a summary mode inside a list of an ALMA 7m-array MS. ALMA pipeline stage: hifa_bandpassflag'''
-        test_name = self._testMethodName
+        testname = self._testMethodName
+        testdoc = self._testMethodDoc
        
         # Run flagdata on the MS and time it
         init_time = time.time()
@@ -179,12 +190,13 @@ class Test_flagdata_runtime(unittest.TestCase):
         end_time = time.time()
         this_time = end_time - init_time
                         
-        test_dict[test_name]['runtime(s)'] = this_time
+        test_dict[testname]['Test Description'] = testdoc
+        test_dict[testname]['runtime(s)'] = this_time
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
         # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
         ref_time = 71 + 71*0.2
-        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds', testname='flagdata')        
+        (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
  
