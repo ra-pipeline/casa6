@@ -46,6 +46,7 @@
 #include <msvis/MSVis/MSUtil.h>
 #include<synthesis/TransformMachines2/FTMachine.h>
 #include<synthesis/TransformMachines2/BriggsCubeWeightor.h>
+#include<stdlib.h>
 
 
 namespace casa{//# CASA namespace
@@ -128,7 +129,45 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 	//uInt swingpad=estimateSwingChanPad(vi, cs, templateimage.shape()[3],
 	//				   ephemtab);
         // For nearest swing pad should not be much
-        uInt swingpad=2;
+        //uInt swingpad=2;
+
+  ////////////////////////////////////////////////
+        //enum  nearestNeighbour, linear
+
+  uInt swingpad = 42;
+  String interp_method;
+  std::string env_name("interp_method");
+  env_name = "interp_method";
+  //interp_method = std::getenv(env_name.c_str());
+  //cout << "BriggsCubeWeightor::initializeFTMachine The " << env_name.c_str() << " is " << std::getenv(env_name.c_str()) << endl;
+    if(std::getenv(env_name.c_str()) == NULL)
+    {
+        cout << "BriggsCubeWeightor::initializeFTMachine Default " << env_name.c_str() << " is " << "linear" << endl;
+        interp_method = "linear";
+    }else{
+        interp_method = std::getenv(env_name.c_str());
+        cout << "The " << env_name.c_str() << " is " << std::getenv(env_name.c_str()) << endl;
+    }
+
+    if(interp_method  ==  "nearestNeighbour")
+        {
+           swingpad=2;
+           cout << "BriggsCubeWeightor::initImgWeightCol swingpad set to 2; " << endl;
+        } 
+
+    if(interp_method  ==  "linear")
+        {
+           swingpad=estimateSwingChanPad(vi, cs, templateimage.shape()[3], ephemtab);
+           cout << "BriggsCubeWeightor::initImgWeightCol swingpad set to " << swingpad << endl; 
+        } 
+
+  ////////////////////////////////////////////////
+
+
+
+
+
+
 	for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	  for (vi.origin(); vi.more(); vi.next()) {
 	    nrows+=vb->nRows();
@@ -194,12 +233,14 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 		Vector<Double> convFunc(2+superUniformBox_p, 1.0);
 		//cerr << "superuniform box " << superUniformBox_p << endl;
 		ft_p[0]->modifyConvFunc(convFunc, superUniformBox_p, 1);
+                Int ichunk =0;
 		for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 			for (vi.origin(); vi.more(); vi.next()) {
 	
 	//cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl; 
 				if((vb->fieldId()[0] == fieldsToUse[k].second &&  vb->msId()== fieldsToUse[k].first) || fieldsToUse[k].first==-1){
 					ft_p[0]->put(*vb, -1, true, FTMachine::PSF);
+                                ichunk = ichunk+1;
 				}
 			
 			}
@@ -219,6 +260,14 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
   
 		Int nchan=newTemplate.shape()(3);
 		//cerr << "rmode " << rmode_p << endl;
+
+                ///TESTOO
+                cout << "BriggsCubeWeightor::initImgWeightCol saving weight_density_grid " << endl;
+                {
+                   CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(griddedWeight.shape(), True);
+                   PagedImage<Float> gulu(griddedWeight.shape(), cstemp, "weight_density_grid");
+                   gulu.put(griddedWeight);
+                }
     
 		for (uInt chan=0; chan < uInt(nchan); ++ chan){
 			IPosition start(4,0,0,0,chan);
@@ -812,9 +861,23 @@ void BriggsCubeWeightor::getWeightUniform(const Array<Float>& wgtDensity, Matrix
 	}
     }
 
+           /*cout << "BriggsCubeWeightor::getWeightUniform saving imaging_weights " << endl;
+                {
+                   CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(imweight.shape(), True);
+                   PagedImage<Float> gulu(imweight.shape(), cstemp, "imaging_weights");
+                   gulu.put(imweight);
+                }*/
+
    
     if(visWgt_p.doFilter()){
       visWgt_p.filter (imweight, flag, uvw, vb.getFrequencies(0), imweight);
+
+           /*cout << "BriggsCubeWeightor::getWeightUniform do filter triggered imaging_weights " << endl;
+                {
+                   CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(imweight.shape(), True);
+                   PagedImage<Float> gulu(imweight.shape(), cstemp, "imaging_weights_filter");
+                   gulu.put(imweight);
+                }*/
 
     }
     
@@ -832,12 +895,47 @@ void BriggsCubeWeightor::initializeFTMachine(const uInt index, const ImageInterf
     f2_p[index]=Vector<Float>(nchan, 0.0);
     d2_p[index]=Vector<Float>(nchan, 0.0);
   }
-  ft_p[index]=new refim::GridFT(Long(1000000), Int(200), "BOX",1.0, true, false);
+  ft_p[index]=new refim::GridFT(Long(1000000), Int(200), "BOX",1.0, true, false, true);
   Int tmpInt;
   inRec.get("freqinterpmethod", tmpInt);
+  cout << "BriggsCubeWeightor::initializeFTMachine Interpolation method in record " << tmpInt << endl;
   //freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);
   //Let us try to use nearest only for weight density calc
-  freqInterpMethod_p=InterpolateArray1D<Double, Complex >::nearestNeighbour;
+   //Temp Code for testing
+
+  ////////////////////////////////////////////////
+        //enum  nearestNeighbour, linear
+
+  String interp_method;
+  std::string env_name("interp_method");
+  env_name = "interp_method";
+    if(std::getenv(env_name.c_str()) == NULL)
+    {
+        cout << "BriggsCubeWeightor::initializeFTMachine Default " << env_name.c_str() << " is " << "linear" << endl;
+        interp_method = "linear";
+    }else{
+        interp_method = std::getenv(env_name.c_str());
+        cout << "The " << env_name.c_str() << " is " << std::getenv(env_name.c_str()) << endl;
+    }
+
+    if(interp_method  ==  "nearestNeighbour")
+        {
+           freqInterpMethod_p=InterpolateArray1D<Double, Complex >::nearestNeighbour; 
+           cout << "BriggsCubeWeightor::initializeFTMachine freqInterpMethod_p set to nearestNeighbour " << endl;
+        } 
+
+    if(interp_method  ==  "linear")
+        {
+           freqInterpMethod_p=InterpolateArray1D<Double, Complex >::linear;
+           cout << "BriggsCubeWeightor::initializeFTMachine freqInterpMethod_p set to linear " << endl; 
+        } 
+
+  ////////////////////////////////////////////////
+
+
+  
+
+
   ft_p[index]->setFreqInterpolation(freqInterpMethod_p);
   inRec.get("freqframevalid", freqFrameValid_p);
   ft_p[index]->setFrameValidity(freqFrameValid_p);

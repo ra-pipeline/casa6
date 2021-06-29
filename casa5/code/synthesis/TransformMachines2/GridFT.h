@@ -140,7 +140,7 @@ public:
   // <group>
   GridFT();
   GridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::String convType="SF",
-	 casacore::Float padding=1.0, casacore::Bool usezero=true, casacore::Bool useDoublePrec=false);
+	 casacore::Float padding=1.0, casacore::Bool usezero=true, casacore::Bool useDoublePrec=false, casacore::Bool saveImWght=false);
   GridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::String convType,
 	 casacore::MPosition mLocation, casacore::Float padding=1.0, casacore::Bool usezero=true, 
 	 casacore::Bool useDoublePrec=false);
@@ -150,6 +150,7 @@ public:
   GridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::String convType,
 	 casacore::MPosition mLocation, casacore::MDirection mTangent, casacore::Float passing=1.0,
 	 casacore::Bool usezero=true, casacore::Bool useDoublePrec=false);
+
   // </group>
 
   // Construct from a casacore::Record containing the GridFT state
@@ -292,6 +293,8 @@ protected:
 
   //Check if using put that avoids non-necessary reads
   casacore::Bool usePut2_p;
+
+  casacore::Bool saveImWght_p;
 
   //machine name
   casacore::String machineName_p;

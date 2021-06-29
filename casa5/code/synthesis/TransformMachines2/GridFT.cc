@@ -89,7 +89,7 @@ using namespace casa::refim;
 
   }
 GridFT::GridFT(Long icachesize, Int itilesize, String iconvType, Float padding,
-	       Bool usezero, Bool useDoublePrec)
+	       Bool usezero, Bool useDoublePrec, Bool saveImWght)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize), tilesize(itilesize),
   gridder(0), isTiled(false), convType(iconvType),
   maxAbsData(0.0), centerLoc(IPosition(4,0)), offsetLoc(IPosition(4,0)),
@@ -97,6 +97,7 @@ GridFT::GridFT(Long icachesize, Int itilesize, String iconvType, Float padding,
   machineName_p("GridFT"), timemass_p(0.0), timegrid_p(0.0), timedegrid_p(0.0), convFunc_p(0), convSampling_p(1), convSupport_p(0)
 {
   useDoubleGrid_p=useDoublePrec;  
+  saveImWght_p=saveImWght;
   //  peek=NULL;
 }
 
@@ -724,6 +725,19 @@ void GridFT::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
   Cube<Int> flags;
   Matrix<Float> elWeight;
   interpolateFrequencyTogrid(vb, imagingweight,data, flags, elWeight, type);
+
+
+/*
+  if(saveImWght_p)
+{
+cout << "GridFT::put after interpolateFrequencyTogrid " << endl;
+                {
+                   CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(elWeight.shape(), True);
+                   PagedImage<Float> gulu(elWeight.shape(), cstemp, "data_weights_after_interpolate/data_weights_after_interpolate_row_" + std::to_string(ichunk));
+                   gulu.put(elWeight);
+                }
+}*/
+
 
 
   Bool iswgtCopy;
