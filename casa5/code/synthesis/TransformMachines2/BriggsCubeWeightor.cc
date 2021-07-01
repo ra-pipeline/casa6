@@ -234,17 +234,19 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 		//cerr << "superuniform box " << superUniformBox_p << endl;
 		ft_p[0]->modifyConvFunc(convFunc, superUniformBox_p, 1);
                 Int ichunk =0;
+                cout << "Calling put 1" << ichunk << endl;
 		for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 			for (vi.origin(); vi.more(); vi.next()) {
 	
 	//cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl; 
 				if((vb->fieldId()[0] == fieldsToUse[k].second &&  vb->msId()== fieldsToUse[k].first) || fieldsToUse[k].first==-1){
-					ft_p[0]->put(*vb, -1, true, FTMachine::PSF);
+					ft_p[0]->put(*vb, ichunk, true, FTMachine::PSF);
                                 ichunk = ichunk+1;
 				}
 			
 			}
 		}
+		cout << "Finished put 1" << ichunk << endl;
 		Array<Float> griddedWeight;
 		ft_p[0]->getGrid(griddedWeight);
     //cerr << index << " griddedWeight Shape " << griddedWeight.shape() << endl;
@@ -262,11 +264,17 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 		//cerr << "rmode " << rmode_p << endl;
 
                 ///TESTOO
+                              String interp_method;
+                  std::string env_name("save_data");
+                  env_name = "save_data";
+                  if(std::getenv(env_name.c_str()) != NULL)
+                {
                 cout << "BriggsCubeWeightor::initImgWeightCol saving weight_density_grid " << endl;
                 {
                    CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(griddedWeight.shape(), True);
                    PagedImage<Float> gulu(griddedWeight.shape(), cstemp, "weight_density_grid");
                    gulu.put(griddedWeight);
+                }
                 }
     
 		for (uInt chan=0; chan < uInt(nchan); ++ chan){
@@ -577,6 +585,8 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
   //ImageInterface<Complex>& newTemplate=const_cast<ImageInterface<Complex>& >(templateimage);
   Vector<Matrix<Double> > sumWgts(nIndices);
   
+
+  
   for(int index=0; index < nIndices; ++index){
     initializeFTMachine(index, newTemplate, inRec);
     Matrix<Float> dummy;
@@ -585,6 +595,9 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
     Vector<Double> convFunc(2+superUniformBox_p, 1.0);
     //cerr << "superuniform box " << superUniformBox_p << endl;
     ft_p[index]->modifyConvFunc(convFunc, superUniformBox_p, 1);
+    
+    Int ichunk = 0;
+    cout << "Calling put 2" << ichunk << endl;
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
     
@@ -592,11 +605,14 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
       
     //cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl;
     if(multiFieldMap_p[key]==index){
-      ft_p[index]->put(*vb, -1, true, FTMachine::PSF);
+      ft_p[index]->put(*vb, ichunk, true, FTMachine::PSF);
+      ichunk = ichunk+1;
     }
+    
       
       }
     }
+    cout << "End put 1" << ichunk << endl;
     Array<Float> griddedWeight;
     ft_p[index]->getGrid(griddedWeight);
     //cerr << index << " griddedWeight Shape " << griddedWeight.shape() << endl;

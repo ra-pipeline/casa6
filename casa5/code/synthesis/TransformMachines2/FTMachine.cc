@@ -79,6 +79,7 @@
 #include <casa/sstream.h>
 #include <casa/iostream.h>
 #include <iomanip>
+#include<stdlib.h>
 using namespace casacore;
 namespace casa{//# CASA namespace
 namespace refim {//# namespace refactor imaging
@@ -580,8 +581,15 @@ using namespace casa::vi;
         throw (AipsError("Could not initialize BriggsWeightor")); 
       String wgtcolname=briggsWeightor_p->initImgWeightCol(vi, *image, rec);
       cout << "**************************************************FTMachine::initBriggsWeightor" << endl;
-      //tempFileNames_p.resize(tempFileNames_p.nelements()+1, True);
-      //tempFileNames_p[tempFileNames_p.nelements()-1]=wgtcolname;
+      
+      String interp_method;
+      std::string env_name("save_data");
+      env_name = "save_data";
+      if(std::getenv(env_name.c_str()) == NULL)
+       {
+      tempFileNames_p.resize(tempFileNames_p.nelements()+1, True);
+      tempFileNames_p[tempFileNames_p.nelements()-1]=wgtcolname;
+      }
       
     }
   }
