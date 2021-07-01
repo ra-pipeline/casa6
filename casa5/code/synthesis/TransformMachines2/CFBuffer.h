@@ -252,7 +252,9 @@ using namespace casa::vi;
     inline casacore::Int nearestWNdx(const casacore::Double& wVal) 
     {
       //      return SynthesisUtils::nint(sqrt(wValIncr_p*abs(wVal)));
-      return max(0,min((int)(sqrt(wValIncr_p*abs(wVal))),(int)wValues_p.nelements())-1);
+      // cerr << " sqrt(wValIncr_p*abs(wVal)) : "<< sqrt(wValIncr_p*abs(wVal)) << " wVal : "<<wVal << " wndxold : "<<  max(0,min((int)(sqrt(wValIncr_p*abs(wVal))),(int)wValues_p.nelements())-1) << " wNdx : " << max(0,(int)round(sqrt(wValIncr_p*abs(wVal)))) << endl;
+      // return max(0,min((int)(sqrt(wValIncr_p*abs(wVal))),(int)wValues_p.nelements())-1);
+      return max(0,min((int)round(sqrt(wValIncr_p*abs(wVal))),(int)(wValues_p.nelements()-1)));
       // Int ndx=(int)(sqrt(wValIncr_p*abs(wVal)));
       // if ((uInt)ndx >= wValues_p.nelements())
       // 	cerr << endl << endl << ndx << " " <<  wVal << " " << wValIncr_p << endl << endl;
