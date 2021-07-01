@@ -581,15 +581,14 @@ using namespace casa::vi;
         throw (AipsError("Could not initialize BriggsWeightor")); 
       String wgtcolname=briggsWeightor_p->initImgWeightCol(vi, *image, rec);
       cout << "**************************************************FTMachine::initBriggsWeightor" << endl;
-      
-      String interp_method;
-      std::string env_name("save_data");
-      env_name = "save_data";
-      if(std::getenv(env_name.c_str()) == NULL)
-       {
+     
+     Bool save_data = SynthesisUtils::getenv("save_data",0);
+     if(!save_data)
+     {     
       tempFileNames_p.resize(tempFileNames_p.nelements()+1, True);
-      tempFileNames_p[tempFileNames_p.nelements()-1]=wgtcolname;
-      }
+      tempFileNames_p[tempFileNames_p.nelements()-1]=wgtcolname;    
+     }
+
       
     }
   }

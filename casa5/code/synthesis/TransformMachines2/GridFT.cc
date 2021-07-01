@@ -727,27 +727,25 @@ void GridFT::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
   Matrix<Float> elWeight;
   interpolateFrequencyTogrid(vb, imagingweight,data, flags, elWeight, type);
 
-              String interp_method;
-                  std::string env_name("save_data");
-                  env_name = "save_data";
-       
-                  if(std::getenv("save_data"))
-                {
-        
 
+
+
+
+       
 if(saveImWght_p)
 {
-
-//cout << "GridFT::put after interpolateFrequencyTogrid " << endl;
-                {
-                   CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(elWeight.shape(), True);
-                   PagedImage<Float> gulu(elWeight.shape(), cstemp, "data_weights_after_interpolate_row_" + std::to_string(row));
-                   gulu.put(elWeight);
-                }
+     Bool save_data = SynthesisUtils::getenv("save_data",0);
+     if(save_data)
+     {
+                
+        CoordinateSystem cstemp=CoordinateUtil::makeCoordinateSystem(elWeight.shape(), True);
+        PagedImage<Float> gulu(elWeight.shape(), cstemp, "data_weights_after_interpolate_row_" + std::to_string(row));
+        gulu.put(elWeight);        
+     }
 row = -1;
 }
 
-}
+
 
 
 
