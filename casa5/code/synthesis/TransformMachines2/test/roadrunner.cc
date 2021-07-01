@@ -94,11 +94,11 @@ void createAWPFTMachine(const String ftmName,
 			const Bool conjBeams= true,
 			Float pbLimit_l=1e-3,
 			vector<float> posigdev = {300.0,300.0},
+			const String imageNamePrefix=String(""),
 			const Float computePAStep=360.0,
 			const Float rotatePAStep=360.0,
 			const Int cache=1000000000,
-			const Int tile=16,
-			const String imageNamePrefix=String(""))
+			const Int tile=16)
   
 {
   LogIO os( LogOrigin("tAWPFTM","createAWPFTMachine",WHERE));
@@ -154,6 +154,7 @@ void createAWPFTMachine(const String ftmName,
   
   cfCacheObj = new refim::CFCache();
   cfCacheObj->setCacheDir(cfCache.data());
+  cfCacheObj->setLazyFill(refim::SynthesisUtils::getenv("CFCache.LAZYFILL",1)==1);
   cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
   cfCacheObj->initCache2();
   
@@ -545,6 +546,9 @@ Int main(int argc, char **argv)
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
       Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
+      
+      string imageNamePrefix = imageName.substr(0, imageName.find_last_of("."));
+
       createAWPFTMachine(ftmName, modelImageName, ftm,
 			 String("EVLA"),
 			 loc, cfCache,
@@ -558,7 +562,8 @@ Int main(int argc, char **argv)
 			 doPBCorr,
 			 conjBeams,
 			 pbLimit,
-			 posigdev
+			 posigdev,
+			 imageNamePrefix
 			 );
       {
 	Matrix<Double> mssFreqSel;
@@ -631,9 +636,9 @@ Int main(int argc, char **argv)
 		pm.update(Double(vol));
 		n++;
 		// cerr << "Iter " << n << " " << tvi.real() << endl;
-		//		if (n > 0) break;
+		//if (n > 1) break;
 	      }
-	    //	    if (n > 0) break;
+	    //if (n > 1) break;
 	  }
 	griddingTime += timer.real();
 	cerr << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << endl;
@@ -645,8 +650,38 @@ Int main(int argc, char **argv)
 	//
 	//Bool normalize=false;
 	ftm->getImage(weight, normalize);
-	//	cerr << "Sum of weights: " << weight << endl;
+	
+	// Save the SoW as an image.
+	//	if (imagingMode=="residual")
+	if ((imagingMode=="weight") && (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
+	{
+	  casacore::Matrix<double> sow_dp=ftm->getSumWeights();
+	  IPosition shp=sow_dp.shape();
+	  casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
 
+	  for (auto i=0;i<shp(0);i++)
+	    for (auto j=0;j<shp(1);j++)
+	      sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
+
+	  cerr << "main: Sum of weights: " << sow << endl;
+
+	  // Construct a string replacing the last .<EXT> with ".sumwt"
+	  std::string name(imageName),s;
+	  std::vector<std::string> svec;
+	  istringstream is(name);
+	  while(std::getline(is,s,'.')) svec.push_back(s);
+	  name="";
+	  for (auto i=0; i<svec.size()-1;i++) name.append(svec[i]);
+
+	  PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), name+".sumwt");
+	  Record miscinfo;
+	  miscinfo.define("INSTRUME", "EVLA");
+	  miscinfo.define("distance", 0.0);
+	  miscinfo.define("useweightimage", true);
+	  sowImage.setMiscInfo(miscinfo);
+	  sowImage.put(sow);
+	  //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
+	}
 	// Convert the skyImage (retrived in ftm->finalizeToSky()) and
 	// convert it from Feed basis to Stokes basis.
 	StokesImageUtil::To(skyImage, cgrid);

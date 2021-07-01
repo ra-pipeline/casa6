@@ -1413,6 +1413,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void AWProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
 				    const VisBuffer2& vb)
   {
+
+    //    initializeToVisDP(iimage, vb);
     LogIO log_l(LogOrigin("AWProjectFT2", "initializeToVis[R&D]"));
     image=&iimage;
     
@@ -1479,6 +1481,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
 	if(ix==centerX) sincConv(ix)=1.0;
 	else            sincConv(ix)=sin(x)/x;
+	sincConv(ix) = 1.0;
       }
     
     //    Vector<Complex> correction(nx);
@@ -1486,6 +1489,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Do the Grid-correction
     //
     //    if(0) //UUU
+    // {
+    //   String fileName(visResampler_p->name()+"_modelimage.im");
+    //   storeImg(fileName, *image,true);
+    // }
+
     if(cfCache_p->avgPBReady()) //SB
     {
       //      normalizeAvgPB();
@@ -1539,15 +1547,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Now do the FFT2D in place
     //
+    // {
+    //   String fileName(visResampler_p->name()+"_modelimage.afternorm.im");
+    //   storeImg(fileName, *image,true);
+    // }
 
-    //    storeImg(String("img.before.mod"), *image);
     LatticeFFT::cfft2d(*lattice);
-    //    storeImg(String("img.after.mod"), *image);
-
+    // {
+    //   String fileName(visResampler_p->name()+"_modelimage.afterfft.im");
+    //   storeArrayAsImage(fileName, image->coordinates(),griddedData);
+    // }
     log_l << LogIO::DEBUGGING << "Finished FFT" << LogIO::POST;
   }
   //
-  //---------------------------------------------------------------
+  //------------------------------------------------------------------------------
   //
   void AWProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
 				     const VisBuffer2& vb,
@@ -1853,6 +1866,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    LogIO log_l(LogOrigin("AWProjectFT2", "get[R&D]"));
     // If row is -1 then we pass through all rows
 
+    // {
+    //   String fileName(visResampler_p->name()+"_modelgrid.im");
+    //   storeArrayAsImage(fileName, image->coordinates(),griddedData);
+    // }
     //------COMMON FROM HERE
     //Int nRow;
     // if (row==-1) 
@@ -2008,11 +2025,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if (useDoubleGrid_p)
 	  {
 	    ArrayLattice<DComplex> darrayLattice(griddedData2);
-	    {
-	      griddedData.resize(griddedData2.shape());
-	      convertArray(griddedData, griddedData2);
-	      storeArrayAsImage(String("cgrid_"+visResampler_p->name()+".im"), image->coordinates(), griddedData);
-	    }
+	    // {
+	    //   griddedData.resize(griddedData2.shape());
+	    //   convertArray(griddedData, griddedData2);
+	    //   storeArrayAsImage(String("cgrid_"+visResampler_p->name()+".im"), image->coordinates(), griddedData);
+	    // }
 	    LatticeFFT::cfft2d(darrayLattice,false);
 	    griddedData.resize(griddedData2.shape());
 	    convertArray(griddedData, griddedData2);
@@ -2490,7 +2507,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     vbs.paQuant_p = Quantity(getPA(vb),"rad");
     //    vbs.corrType_p.reference(vb.corrType());
     vbs.corrType_p.reference(vb.correlationTypes());
-    vbs.uvw_p.reference(uvw);
+    //    vbs.uvw_p.reference(uvw);
+    vbs.uvw_p=uvw;
     vbs.imagingWeight_p.reference(imagingweight);
     vbs.visCube_p.reference(visData);
     //    vbs.freq_p.reference(interpVisFreq_p);
@@ -2506,6 +2524,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // directly to bool cubes.
     //  vbs.rowFlag.resize(rowFlags.shape());  vbs.rowFlag  = false; vbs.rowFlag(rowFlags) = true;
     vbs.flagCube_p.resize(flagCube.shape());  vbs.flagCube_p = false; vbs.flagCube_p(flagCube!=0) = true;
+    // {
+    //   int nzero=0;
+    //   for (int ip=0;ip<vbs.flagCube_p.shape()[0];ip++)
+    // 	for (int ic=0;ic<vbs.flagCube_p.shape()[1];ic++)
+    // 	  for (int ir=0;ir<vbs.flagCube_p.shape()[2];ir++)
+    // 	    if (vbs.flagCube_p(ip,ic,ir)==true)
+    // 	      nzero++;
+    //   cerr << "flagCube_p.shape: " << vbs.flagCube_p.shape() << " " << nzero << endl;
+    // }
+      
     vbs.conjBeams_p=conjBeams_p;
 
     //timer_p.mark();
@@ -3100,10 +3128,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				    )
   {
     cerr << "AWProjectFT::initVisBuffer(VisBuffer2& vb, Type whichVBColumn, Int row) disabled" << endl;
-    // if (whichVBColumn == FTMachine::MODEL)
-    //   vb.visCubeModel().xyPlane(row)=Complex(0.0,0.0);
-    // else if (whichVBColumn == FTMachine::OBSERVED)
-    //   vb.visCube().xyPlane(row)=Complex(0.0,0.0);
   }
 
   void AWProjectFT::ComputeResiduals(VisBuffer2&vb, Bool useCorrected)
@@ -3121,193 +3145,5 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     visResampler_p->ComputeResiduals(vbs);
   }
 
-  // void AWProjectFT::ComputeResiduals(VBStore &vbs)
-  // {
-  //   vbs.nRow_p = vb.nRow();
-  //   vbs.modelCube_p.reference(vb.modelVisCube());
-  //   if (useCorrected) vbs.correctedCube_p.reference(vb.correctedVisCube());
-  //   else vbs.visCube_p.reference(vb.visCube());
-  //   vbs.useCorrected_p = useCorrected;
-  //   visResampler_p->ComputeResiduals(vbs);
-  // }
-
 } //# NAMESPACE CASA - END
 };
-
-
-
-  // //
-  // //---------------------------------------------------------------
-  // //
-  // void AWProjectFT::normalizeImage(Lattice<Complex>& skyImage,
-  // 				   const Matrix<Double>& sumOfWts,
-  // 				   Lattice<Float>& sensitivityImage,
-  // 				   Lattice<Complex>& sensitivitySqImage,
-  // 				   Bool fftNorm)
-  // {
-  //   //
-  //   // Apply the gridding correction
-  //   //    
-  //   Int inx = skyImage.shape()(0);
-  //   Int iny = skyImage.shape()(1);
-  //   //    Vector<Complex> correction(inx);
-	  
-  //   Vector<Float> sincConv(nx);
-  //   Float centerX=nx/2;
-  //   for (Int ix=0;ix<nx;ix++) 
-  //     {
-  // 	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
-  // 	if(ix==centerX) sincConv(ix)=1.0;
-  // 	else 	    sincConv(ix)=sin(x)/x;
-  //     }
-	  
-  //   IPosition cursorShape(4, inx, 1, 1, 1);
-  //   IPosition axisPath(4, 0, 1, 2, 3);
-  //   LatticeStepper lsx(skyImage.shape(), cursorShape, axisPath);
-  //   LatticeIterator<Complex> lix(skyImage, lsx);
-    
-  //   LatticeStepper lavgpb(sensitivityImage.shape(),cursorShape,axisPath);
-  //   LatticeIterator<Float> liavgpb(sensitivityImage, lavgpb);
-  //   LatticeStepper lavgpbSq(sensitivitySqImage.shape(),cursorShape,axisPath);
-  //   LatticeIterator<Complex> liavgpbSq(sensitivitySqImage, lavgpbSq);
-	  
-  //   for(lix.reset(),liavgpb.reset(),liavgpbSq.reset();
-  // 	!lix.atEnd();
-  // 	lix++,liavgpb++,liavgpbSq++) 
-  //     {
-  // 	Int pol=lix.position()(2);
-  // 	Int chan=lix.position()(3);
-  // 	//	Int iy=lix.position()(1);
-
-  // 	//	gridder->correctX1D(correction,iy);
-	    
-  // 	Vector<Complex> PBCorrection(liavgpb.rwVectorCursor().shape());
-  // 	Vector<Float> avgPBVec(liavgpb.rwVectorCursor().shape());
-  // 	Vector<Complex> avgPBSqVec(liavgpbSq.rwVectorCursor().shape());
-	    
-  // 	avgPBSqVec= liavgpbSq.rwVectorCursor();
-  // 	avgPBVec = liavgpb.rwVectorCursor();
-
-  // 	for(int i=0;i<PBCorrection.shape();i++)
-  // 	  {
-  // 	    PBCorrection(i)=(avgPBSqVec(i)/avgPBVec(i));///(sincConv(i)*sincConv(iy));
-  // 	    if ((abs(avgPBVec(i))) >= pbLimit_p)
-  // 	      lix.rwVectorCursor()(i) /= PBCorrection(i);
-  // 	  }
-
-  // 	//	if(sumOfWts(pol, chan)>0.0)  // UUU Changing this again....
-  // 	  {
-  // 	    if(fftNorm)
-  // 	      {
-  // 		if(sumOfWts(pol, chan)>0.0) // UUU Moving this inside the fftNorm check.
-  // 		  {
-  // 		    Complex rnorm(Float(inx)*Float(iny)/sumOfWts(pol,chan));
-  // 		    lix.rwCursor()*=rnorm;
-  // 		  }
-  // 		else 
-  // 		  lix.woCursor()=0.0;
-  // 	      }
-  // 	    else 
-  // 	      {
-  // 		Complex rnorm(Float(inx)*Float(iny));
-  // 		lix.rwCursor()*=rnorm;
-  // 	      }
-  // 	  }
-  // 	  //else 
-  // 	  //lix.woCursor()=0.0;
-  //     }
-  // }
-  // //
-  // //---------------------------------------------------------------
-  // //
-  // void AWProjectFT::normalizeImage(Lattice<Complex>& skyImage,
-  // 				   const Matrix<Double>& sumOfWts,
-  // 				   Lattice<Float>& sensitivityImage,
-  // 				   Bool fftNorm)
-  // {
-  //   //
-  //   // Apply the gridding correction
-  //   //    
-  //   Int inx = skyImage.shape()(0);
-  //   Int iny = skyImage.shape()(1);
-  //   Vector<Complex> correction(inx);
-	  
-  //   Vector<Float> sincConv(nx);
-  //   Float centerX=nx/2;
-  //   for (Int ix=0;ix<nx;ix++) 
-  //     {
-  // 	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
-  // 	if(ix==centerX) sincConv(ix)=1.0;
-  // 	else 	    sincConv(ix)=sin(x)/x;
-  //     }
-	  
-  //   IPosition cursorShape(4, inx, 1, 1, 1);
-  //   IPosition axisPath(4, 0, 1, 2, 3);
-  //   LatticeStepper lsx(skyImage.shape(), cursorShape, axisPath);
-  //   //    LatticeIterator<Complex> lix(skyImage, lsx);
-  //   LatticeIterator<Complex> lix(skyImage, lsx);
-    
-  //   LatticeStepper lavgpb(sensitivityImage.shape(),cursorShape,axisPath);
-  //   // Array<Float> senArray;sensitivityImage.get(senArray,true);
-  //   // ArrayLattice<Float> senLat(senArray,true);
-  //   //    LatticeIterator<Float> liavgpb(senLat, lavgpb);
-  //   LatticeIterator<Float> liavgpb(sensitivityImage, lavgpb);
-
-  //   for(lix.reset(),liavgpb.reset();
-  // 	!lix.atEnd();
-  // 	lix++,liavgpb++) 
-  //     {
-  // 	Int pol=lix.position()(2);
-  // 	Int chan=lix.position()(3);
-	
-  // 	//	if(sumOfWts(pol, chan)>0.0)  // UUU Changing this again.....
-  // 	  {
-  // 	    Int iy=lix.position()(1);
-  // 	    gridder->correctX1D(correction,iy);
-	    
-  // 	    Vector<Float> avgPBVec(liavgpb.rwVectorCursor().shape());
-	    
-  // 	    avgPBVec = liavgpb.rwVectorCursor();
-
-  // 	    for(int i=0;i<avgPBVec.shape();i++)
-  // 	      {
-  // 		//
-  // 		// This with the PS functions
-  // 		//
-  // 		// PBCorrection(i)=FUNC(avgPBVec(i))*sincConv(i)*sincConv(iy);
-  // 		// if ((abs(PBCorrection(i)*correction(i))) >= pbLimit_p)
-  // 		// 	lix.rwVectorCursor()(i) /= PBCorrection(i)*correction(i);
-  // 		// else if (!makingPSF)
-  // 		// 	lix.rwVectorCursor()(i) /= correction(i)*sincConv(i)*sincConv(iy);
-  // 		//
-  // 		// This without the PS functions
-  // 		//
-  // 		Float tt = pbFunc(avgPBVec(i),pbLimit_p)*sincConv(i)*sincConv(iy);
-  //                 //		PBCorrection(i)=pbFunc(avgPBVec(i),pbLimit_p)*sincConv(i)*sincConv(iy);
-  //                 //                lix.rwVectorCursor()(i) /= PBCorrection(i);
-  // 		//                lix.rwVectorCursor()(i) *= tt;
-  // 		//		if (!makingPSF)
-
-  // 		lix.rwVectorCursor()(i) /= tt;
-  // 	      }
-	    
-  // 	    if(fftNorm)
-  // 	      {
-  // 		if(sumOfWts(pol, chan)>0.0) // UUU Moved this inside the fftNorm check.
-  // 		  {
-  // 		    Complex rnorm(Float(inx)*Float(iny)/sumOfWts(pol,chan));
-  // 		    lix.rwCursor()*=rnorm;
-  // 		  }
-  // 		else 
-  // 		  lix.woCursor()=0.0;
-  // 	      }
-  // 	    else 
-  // 	      {
-  // 		Complex rnorm(Float(inx)*Float(iny));
-  // 		lix.rwCursor()*=rnorm;
-  // 	      }
-  // 	  }
-  // 	  //else 
-  // 	  //lix.woCursor()=0.0;
-  //     }
-  // }

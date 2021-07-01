@@ -63,6 +63,7 @@ namespace casa
     void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Complex>& cf);
     void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::DComplex>& cf);
     void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Float>& cf);
+    void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Double>& cf);
     
     casacore::Bool isVBNaN(const VisBuffer2& vb, casacore::String& mesg);
     namespace SynthesisUtils
@@ -156,7 +157,7 @@ namespace casa
 
       casacore::Vector<casacore::String> parseBandName(const casacore::String& fullName);
 
-      void makeModelGridFromImage(const std::string& modelImageName,
+      casacore::CoordinateSystem makeModelGridFromImage(const std::string& modelImageName,
 				  casacore::TempImage<casacore::DComplex>& modelImageGrid);
 
     }

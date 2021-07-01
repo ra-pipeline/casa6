@@ -463,7 +463,7 @@ namespace casa{
 
     Vector<Int> convOrigin;// = (cfShape)/2;
     Double cfRefFreq;
-    Matrix<Double>& UVW=vbs.uvw_p;
+    const Matrix<Double> UVW=vbs.uvw_p;
 
     //    Double cfScale=1.0;
 
@@ -528,19 +528,8 @@ namespace casa{
 
     // timer.mark();
     IPosition shp=vbs.flagCube_p.shape();
-    Cube<Bool> allPolNChanDone_l(shp(0),shp(1),1);
    if (accumCFs)
      {
-       for (Int ipol=0;ipol<nDataPol;ipol++)
-         {
-           if (polMap_p(ipol) < 0)
-             {
-               for (Int ichan=0;ichan<nDataChan;ichan++)
-                 //for (Int irow=rbeg;irow<rend;irow++)
-                   allPolNChanDone_l(ipol,ichan,0)=true;
-             }
-         }
-
 	startChan = vbs.startChan_p;
 	endChan = vbs.endChan_p;
      }
@@ -578,7 +567,6 @@ namespace casa{
    //   cerr << "---------------------------------------------------------------" << endl;
    for(Int irow=rbeg; irow< rend; irow++){   
       //      if ((UVW.nelements() == 0)) 
-      //if (accumCFs) if (allTrue(allPolNChanDone_l)) break;
       
       if(!(*(rowFlag_ptr+irow)))
 	{   
@@ -596,7 +584,8 @@ namespace casa{
 		    {
 		      //timer_p.mark();
 		      //Double dataWVal = vbs.vb_p->uvw()(2,irow);
-		      Double dataWVal = UVW(2,irow);
+		      Double dataWVal = 0.0;
+		      if (UVW.nelements() > 0) dataWVal = UVW(2,irow);
 		      Int wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 		      // Double conjFreq=sqrt(2*conjRefFreq*conjRefFreq - freq[ichan]*freq[ichan]);
 		      // Int fndx = cfb.nearestFreqNdx(freq[ichan]),
@@ -619,24 +608,12 @@ namespace casa{
 		      //
 		      //------------------------------------------------------------------------------
 		      //
-		      // if (vbs.conjBeams_p)
-		      // 	{
-		      // 	  timer_p.mark();
-		      // 	  cfb.getParams(cfRefFreq, s, support(0), support(1),conjFNdx,wndx,0);
-		      // 	  runTimeG4_p += timer_p.real();
-		      // 	}
-		      // else
-		      // 	cfb.getParams(cfRefFreq, s, support(0), support(1),fndx,wndx,0);
 
 		      //timer_p.mark();
 		      cfb->getParams(cfRefFreq, s, support(0), support(1),cfFreqNdx,wndx,0);
 		      //runTimeG4_p += timer_p.real();
 
 		      sampling(0) = sampling(1) = SynthesisUtils::nint(s);
-		      // sampling[0] = SynthesisUtils::nint(sampling[0]*cfScale);
-		      // sampling[1] = SynthesisUtils::nint(sampling[1]*cfScale);
-		      // support[0]  = SynthesisUtils::nint(support[0]/cfScale);
-		      // support[1]  = SynthesisUtils::nint(support[1]/cfScale);
 		      
 		      //timer_p.mark();
 		      sgrid(pos,loc,off, phasor, irow, UVW, dphase_p[irow], freq[ichan], 
@@ -646,7 +623,9 @@ namespace casa{
 		      //  if (onGrid(nx, ny, nw, loc, support)) 
 			{
 			  // Loop over all image-plane polarization planes.
-			  for(Int ipol=0; ipol< nDataPol; ipol++) 
+int tmp=nDataPol;
+// tmp=1;
+			  for(Int ipol=0; ipol< tmp; ipol++) 
 			    { 
 			      if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan))))
 				{  
@@ -655,21 +634,11 @@ namespace casa{
 				    {
 				      igrdpos[2]=targetIMPol; igrdpos[3]=targetIMChan;
 				      
-				      if(accumCFs)     allPolNChanDone_l(ipol,ichan,0)=true;
-				      
-				      // ConjPlane = cfMap_p[ipol];
-				      // PolnPlane = conjCFMap_p[ipol];
-				      
-				      //	      if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
-				      // else      nvalue= *(imgWts_ptr+ichan+irow*nDataChan)*
-				      //	  (*(visCube_ptr+ipol+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
-				      
 				      norm = 0.0;
 				      // Loop over all relevant elements of the Mueller matrix for the polarization
 				      // ipol.
 				      Vector<int> conjMRow = conjMNdx[ipol];
-				      //for (uInt mCols=0;mCols<conjMNdx[ipol].nelements(); mCols++)
-
+				      //cerr << "conjMRow = " << conjMRow << endl;
 				      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
 				      // visVecElements is gridded using the convFuncV and added to the target grid.
 
@@ -706,72 +675,20 @@ wndx=0;
 					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
 					   	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
 
-					  // if (ipol==1) cerr << "Vis: " << irow << " " << UVW(0,irow) << " " << UVW(1,irow) << " "
-					  // 		    <<  *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
-					  // 		    << *(imgWts_ptr + ichan + irow*nDataChan) <<  " " << wndx << " " << cfFreqNdx << " " << vbSpw << endl;
+					  // if (ipol==1)
+					  // if (UVW.nelements() > 0)
+					  //   cerr << "Vis: " << irow << " " << ipol << " "
+					  // 	 <<  *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
+					  // 	 << *(imgWts_ptr + ichan + irow*nDataChan) <<  " " 
+					  // 	 << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " "
+					  // 	 << wndx << " " << cfFreqNdx << " " << vbSpw << endl;
 
-					  // // TEMP. DELETE THIS
-					  // nvalue = Complex(1.0,0.0)*phasor;
-					  // *(imgWts_ptr + ichan + irow*nDataChan) = 1.0;
-
-			
-
-					  // cerr << ipol << " " << visVecElement << " " << irow << " " << ichan << " " 
-					  //      << *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
-					  //      << *(imgWts_ptr+ichan+irow*nDataChan) << " "
-					  //      << UVW(0,irow) << " " << UVW(1,irow) << " "
-					  //      << phasor << endl;
 
 					  if (!onGrid(nx, ny, nw, loc, support)) break;
 					  //runTimeG6_p += timer_p.real();
 					  convOrigin=cfShape/2;
-					  // cout << "CF indices: " << cfFreqNdx << " " << wndx << endl;
-					  // cout << "# U      V     W" << endl
-					  //      << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " " 
-					  //      << convOrigin << " " << support << " " << sampling
-					  //      << endl;
-					  // cout << "# Support " << endl << support << " " << uvwScale_p << " " << freq[ichan] << " " << visVecElement << endl;
-					  // cout << "#Vis " << endl
-					  //      << *(imgWts_ptr+ichan+irow*nDataChan) << " "
-					  //      << Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)) << " "
-					  //      << phasor << " "
-					  //      << *(imgWts_ptr+ichan+irow*nDataChan)*
-					  //   Complex(*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol))*
-					  //   phasor
-					  //      << endl;
-
-					  // //Bool psfOnly=((dopsf==true) && (accumCFs==false));
-					  // if (finitePointingOffsets )
-					  //   cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
-					  // 		     vbSpw, vbFieldID);
-
 					  
 					  cacheAxisIncrements(cfShape, cfInc_p);
-					  // {
-					  //     Complex max=Complex(0.0);
-					  //     Int *cfInc_p_ptr = cfInc_p.getStorage(Dummy);
-					  //     Int ttpos[4];
-					  //     for (int ii=0;ii<cfShape[0]; ii++)
-					  // 	for (int jj=0;jj<cfShape[1];jj++)
-					  // 	  for (int kk=0;kk<cfShape[2];kk++)
-					  // 	    for (int ll=0;ll<cfShape[3];ll++)
-					  // 	      {
-					  // 		ttpos[0]=ii; ttpos[1]=jj; ttpos[2]=kk; ttpos[3]=ll;
-					  // 		Complex wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
-					  // 					    ttpos,cfInc_p_ptr);//cfArea;
-					  // 		if (abs(max) < abs(wt)) max = wt;
-					  // 	      }
-					  //     cerr << "Max CF = " << max << endl;
-					  // }
-					  // accumulateOnGrid() is a local C++ method with the inner loops.  The include
-					  // file (FortanizedLoopsToGrid.cc) has the interface code to call the inner 
-					  // loops re-written in FORTRAN (in synthesis/fortran/faccumulateOnGrid.f)
-
-					  //timer_p.mark();
-					  // norm += accumulateOnGrid(grid,convFuncV,nvalue,dataWVal,
-					  // 			   support,sampling,
-					  // 			   off, convOrigin, cfShape, loc, igrdpos,
-					  // 			   sinDPA, cosDPA,finitePointingOffsets,psfOnly);
 					  nVisGridded_p++;
 #include <synthesis/TransformMachines2/accumulateToGrid.inc>
 //#include <synthesis/TransformMachines2/FortranizedLoopsToGrid.cc>
@@ -782,6 +699,10 @@ wndx=0;
 				      //		      *(sumWt_ptr+apol+achan*nGridChan)+= *(imgWts_ptr+ichan+irow*nDataChan);
 				    }
 				}
+			      // else
+			      // 	{
+			      // 	  cerr << "Vis0: " << irow << " " << ipol << " " << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << endl;
+			      // 	}
 			    } // End poln-loop
 			}
 		    }
@@ -789,7 +710,7 @@ wndx=0;
 	    } // End chan-loop
 	}
     } // End row-loop
-   cerr <<  std::setprecision(20) << "WTS: " << sumwt(0,0) << endl;
+   //   cerr <<  std::setprecision(20) << "WTS: " << sumwt(0,0) << endl;
    // cerr << "sumwt: " << dopsf << " " << sumwt << endl;
     // exit(0);
    //runTimeG_p = timer_p.real() + runTimeG1_p + runTimeG2_p + runTimeG3_p + runTimeG4_p + runTimeG5_p + runTimeG6_p + runTimeG7_p;

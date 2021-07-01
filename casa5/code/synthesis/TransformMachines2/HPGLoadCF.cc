@@ -117,7 +117,7 @@ int getNearestSpw(const Vector<Double>& fList, const Double& freq)
     // W-Only This allows us to pick all SPW-CFs for a single W (w=),
     // or all W-CFs for a single SPW
     int dummyNdx=cfFreqNdx; 
-    //dummyNdx=0;
+    dummyNdx=0;
     // CFSimpleIndexer(
     //   const axis_desc_t& baseline_class,
     //   const axis_desc_t& time,
@@ -176,7 +176,7 @@ int getNearestSpw(const Vector<Double>& fList, const Double& freq)
 			  //   //                               << "m: " << p2m.at(mNdx[ipol][mCols]) << endl // MP
 			  //      << "tt: " << tt[0] << " " << tt[1] <<  " " << tt[2] << endl;
 
-			  cerr << "(CF: " << iCF << ", Sup: " << support(0) <<") " ;
+			  // cerr << "(CF: " << iCF << ", Sup: " << support(0) <<") tt:" << tt[0] << " " << tt[1] << " " << tt[2] << endl;
 
 			  cfArray.resize(iCF,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
 			  // SB: cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 

@@ -68,10 +68,17 @@ namespace casa{
   // Moved the accumulateFromGrid() method to file to play with
   // multi-threading it to not clutter this file.  Both versions
   // (threaded and non-threaded) are in this file.
-	  //hpgGridder_p = new hpg::Gridder(hpg::Device::Cuda, 1, grid_size, grid_scale);
-	  //hpgGridder_p = new hpg::Gridder(hpg::Device::Serial, 1, grid_size, grid_scale);
   //#include "accumulateFromGrid.cc"
 
+  std::tuple<String, hpg::Device> AWVisResamplerHPG::getHPGDevice()
+  {
+    String hpgDevice="cuda";
+    hpg::Device Device=hpg::Device::Cuda;
+    hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
+    if (hpgDevice=="serial") Device=hpg::Device::Serial;
+
+    return std::make_tuple(hpgDevice,Device);
+  }
   //
   // Gather the grid and sum-of-weights from the Device (external to the memory address space), and shut the device.
   //
@@ -104,12 +111,12 @@ namespace casa{
 	cerr << std::setprecision(20) << "Weights shape " << wts->extent(0) << " x " << wts->extent(1) << endl;
 
 	hpgSoW_p.resize(wts->extent(0));
-	for (int i=0;i<hpgSoW_p.size();i++)
+	for (unsigned i=0;i<hpgSoW_p.size();i++)
 	  hpgSoW_p[i].resize(wts->extent(1));
 
-	for (int i=0;i<hpgSoW_p.size();i++)
+	for (unsigned i=0;i<hpgSoW_p.size();i++)
 	  {
-	  for (int j=0;j<hpgSoW_p[i].size();j++)
+	  for (unsigned j=0;j<hpgSoW_p[i].size();j++)
 	    {
 	      hpgSoW_p[i][j]=(*wts)(i,j);
 	      cerr << (*wts)(i,j) << " ";
@@ -125,9 +132,9 @@ namespace casa{
 	    for (int i=0; i<sumwt.shape()(0); i++)
 	      {
 		double wt=0.0;
-		for (int j=0; j<hpgSoW_p[i].size(); j++)
+		for (unsigned j=0; j<hpgSoW_p[i].size(); j++)
 		  wt += hpgSoW_p[i][j];
-		for (int j=0; j<sumwt.shape()(1); j++)
+		for (unsigned j=0; j<sumwt.shape()(1); j++)
 		  {
 		    sumwt(i,j)=wt;
 		  }
@@ -165,12 +172,13 @@ namespace casa{
   // design-wise. In which case it should move to SynthesisUltils, so
   // that it can be used wherever necessary in the system.
   //
-  void AWVisResamplerHPG::initGridder(const uInt& NProcs,
-				      const hpg::CFArray* cfArray_ptr,
-				      const std::array<unsigned, 4>& grid_size,
-				      const std::array<float, 2>& grid_scale)
+  void AWVisResamplerHPG::initGridder(const uInt&,//NProcs,
+				      const hpg::CFArray*,// cfArray_ptr,
+				      const std::array<unsigned, 4>&,//grid_size,
+				      const std::array<float, 2>&// grid_scale
+				      )
   {}
-
+  
   bool AWVisResamplerHPG::sendModelImage(const std::string& HPGModelImageName,
 					 const std::array<unsigned, 4>& gridSize)
   {
@@ -178,18 +186,18 @@ namespace casa{
 
     if (HPGModelImageName == "")
       {
-	log_l << "Name for model image is blank!  No model image sent to the device" << LogIO::WARN << LogIO::POST;
+	//log_l << "Name for model image is blank!  No model image sent to the device" << LogIO::WARN << LogIO::POST;
 	return false;
       }
       
-    std::unique_ptr<hpg::GridValueArray> HPGModelImage;
     // Open the CASA image and transfer it to hpg::GridValueArray in
     // a code-block so that the CASA image storage is released at the end
     // of the block.
-    {
+    casacore::CoordinateSystem csys;
+
       log_l << "Loading model image " << "\"" << HPGModelImageName << "\"" <<  LogIO::POST;
       casacore::TempImage<casacore::DComplex> modelImageGrid; // This will be used for in-place FFT on the GPU for prediction
-      SynthesisUtils::makeModelGridFromImage(HPGModelImageName, modelImageGrid);
+      csys=SynthesisUtils::makeModelGridFromImage(HPGModelImageName, modelImageGrid);
 
       // Stop if the model image sname is not the same as the grid shape
       {
@@ -209,28 +217,17 @@ namespace casa{
 							      (unsigned)modelImageGrid.shape()[2],
 							      (unsigned)modelImageGrid.shape()[3]};
       casacore::Array<casacore::DComplex> tarr=modelImageGrid.get();
-      //tarr = 0.0;
-      //      cerr << "#@%RWFSDGF$@#% " << max(tarr) << " " << min(tarr) << endl;
       casacore::DComplex *tstor = tarr.getStorage(dummy);
-      //      hpg::string name("whatever");
+
+      std::unique_ptr<hpg::GridValueArray> HPGModelImage;
+
       HPGModelImage = hpg::GridValueArray::copy_from("whatever",
-						     hpg::Device::Cuda, //target_device
+						     HPGDevice_p, // target_device
+						     //hpg::Device::Cuda, //target_device
 						     hpg::Device::OpenMP,//Device host_device,
 						     (hpg::GridValueArray::value_type*)tstor,
 						     extents);
-    }
 
-
-    // {
-    //   std::complex<double> max=0.0;
-    //   for(unsigned i=0;i<HPGModelImage->extent(0);i++)
-    // 	for(unsigned j=0;j<HPGModelImage->extent(1);j++)
-    // 	  for(unsigned k=0;k<HPGModelImage->extent(2);k++)
-    // 	    for(unsigned l=0;l<HPGModelImage->extent(3);l++)
-    // 	      if (fabs((*HPGModelImage)(i,j,k,l)) > fabs(max)) max=(*HPGModelImage)(i,j,k,l);
-
-    //   cerr << "max(HPGModelImage) = " << max.real() << "," << max.imag() << endl;
-    // }
 
     unsigned shape[hpg::GridValueArray::rank];
       
@@ -242,11 +239,9 @@ namespace casa{
       }
     log_l << LogIO::POST;
 
-
-    //hpgGridder_p->set_model(hpg::Device::OpenMP,std::move(*HPGModelImage));
     hpg::opt_t<hpg::Error>
       err = hpgGridder_p->set_model(hpg::Device::OpenMP,std::move(*HPGModelImage));
-    bool success=(err == nullptr);
+    //    bool success=(err == nullptr);
     if (err)
     	log_l << "Failed hpg::Gridder::set_model(). Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
     else
@@ -255,30 +250,20 @@ namespace casa{
 
     grid_value_fp norm = 1.0;//((grid_value_fp)(shape[0]*shape[1]));
     log_l << "Applying (in-place) FFT on the model image.  Norm = " << norm << LogIO::POST;
-    hpgGridder_p->shift_model();
-    hpgGridder_p->apply_model_fft(norm);
+
+    // Below is the following sequence of operations on the GPU: shift -> FFT -> shift.
+    // The second shift is equivalent of applying a phase shift corresponding to N/2 pixels. I think...
+
+    hpgGridder_p->shift_model();                                 // <============= shift_model()
+
+    err = hpgGridder_p->apply_model_fft(norm,FFTSign::NEGATIVE); // <============= apply_model_fft()
+    if (err) log_l << "Gridder::apply_model_fft() failed.  Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
+    
+    hpgGridder_p->shift_model();                                 // <============= shift_model()
+
     log_l << "...finished FFT." << LogIO::POST;
 
-    // // Debugging code
-    // {
-    //   std::unique_ptr<GridValueArray> cgrid = hpgGridder_p->grid_values();
-    //   cerr << "GridValueArray::extents:";
-    //   for(unsigned i=0;i<4;i++) cerr << cgrid->extent(i) << " "; cerr << endl;
-
-    //   Bool dd;
-    //   casacore::TempImage<casacore::DComplex>  ttt( modelImageGrid.shape(), modelImageGrid.coordinates());
-    //   casacore::Array<casacore::DComplex> arr=ttt.get();
-    //   casacore::DComplex* stor = arr.getStorage(dd);
-    //   cgrid->copy_to(hpg::Device::Serial, (hpg::GridValueArray::value_type*)stor);
-    //   arr.putStorage(stor,dd);
-    //   cerr << "@#@#$@#$ " << max(arr) << endl;
-      
-    //   casacore::Array<casacore::Complex> arrr(arr.shape());
-    //   convertArray(arrr,arr);
-    //   casacore::PagedImage<casacore::Complex>  tt(modelImageGrid.shape(), modelImageGrid.coordinates(),"tt.im");
-    //   tt.put(arrr);
-    // }
-    return bool(err);
+    return bool(!err);
   }
   //
   //--------------------------------------------------------------------------------------
@@ -318,7 +303,8 @@ namespace casa{
 	//	cerr << mValues[i] << " " << tt[i] << endl;
 	for(unsigned j=0;j<mValues[i].size();j++)
 	  {
-	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
+	    //	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
+	    muellerIndexes[j][mValues[i][j]%N]=1;
 	  }
       }
 
@@ -365,7 +351,7 @@ namespace casa{
 	int refSPW;
 	std::vector<double> stdList(nSPWCFs);
 	for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
-	Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, refFreq, refSPW);
+	//Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, refFreq, refSPW);
 
 	spwNdxList.resize(1);
 	spwNdxList[0]=refSPW;
@@ -378,7 +364,8 @@ namespace casa{
   //  
   // This is a global method, used in AWVRHPG::DataToGrid_impl().
   template <unsigned N>
-  hpg::Gridder* initGridder2(const uInt& NProcs,
+  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
+			     const uInt& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<double, 2>& grid_scale,
@@ -395,12 +382,7 @@ namespace casa{
       // FYI:  gridSize{(uInt)nx,(uInt)ny,(uInt)nGridPol,(uInt)nGridChan};
       //
       LogIO log_l(LogOrigin("AWVRHPG", "initGridder2[R&D]"));
-      String hpgDevice="cuda";
-      
-      hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
-      log_l << "Using HPG device " << hpgDevice << LogIO::POST;
 
-      //      log_l << "HPG::initGridder()"  << LogIO::POST;
       log_l << "grid_size: " << grid_size[0] << " " << grid_size[1] << " "  << grid_size[2] << " "  << grid_size[3] << " " << LogIO::POST;
 
       hpg::initialize();
@@ -419,23 +401,28 @@ namespace casa{
 	  for(unsigned ir=0;ir<mueller_indexes.size();ir++)
 	    {
 	      for(unsigned ic=0;ic<mueller_indexes[ir].size();ic++)
-		cerr << mueller_indexes[ir][ic] << " ";
+		{	
+		  //		  mueller_indexes[ir][ic] = 1;
+		  cerr << mueller_indexes[ir][ic] << " ";
+		}
 	      cerr << endl;
 	    }
 	  cerr << "M*: " << endl;
 	  for(unsigned ir=0;ir<conjugate_mueller_indexes.size();ir++)
 	    {
 	      for(unsigned ic=0;ic<conjugate_mueller_indexes[ir].size();ic++)
-	  	cerr << conjugate_mueller_indexes[ir][ic] << " ";
+		{
+		  //		  conjugate_mueller_indexes[ir][ic] = 0;
+		  cerr << conjugate_mueller_indexes[ir][ic] << " ";
+		}
 	      cerr << endl;
 	    }
 
     // 	  mueller_indexes.resize(N);  conjugate_mueller_indexes.resize(N);
 
 	  //	  cerr << "Mueller index shape: " << mueller_indexes.size() << "X" << HPGNPOL << endl;
-	  hpg::Device Device=hpg::Device::Cuda;
-	  if (hpgDevice=="serial") Device=hpg::Device::Serial;
-	  g = Gridder::create<N>(Device, NProcs, max_visibilities_batch_size, cfArray_ptr, grid_size, grid_scale, mueller_indexes, conjugate_mueller_indexes);
+	  //	  if (hpgDevice=="serial") Device=hpg::Device::Serial;
+	  g = Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size, cfArray_ptr, grid_size, grid_scale, mueller_indexes, conjugate_mueller_indexes);
 	  //hpgGridder_p = new hpg::Gridder(hpg::get_value(std::move(g)));
 
 	  return new hpg::Gridder(hpg::get_value(std::move(g)));
@@ -470,7 +457,7 @@ namespace casa{
       nDataPol  = vbs.flagCube_p.shape()[0];
       nDataChan = vbs.flagCube_p.shape()[1];
 
-      Bool accumCFs=((vbs.uvw_p.nelements() == 0) && dopsf);
+      //Bool accumCFs=((vbs.uvw_p.nelements() == 0) && dopsf);
       // Bool Dummy;
       // Double *freq=vbs.freq_p.getStorage(Dummy);
 
@@ -529,7 +516,7 @@ namespace casa{
 	      // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
 	      // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);
 
-	      hpgGridder_p = initGridder2<HPGNPOL>(1,&cfArray, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals);
+	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,1,&cfArray, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals);
 						   //mueller_indexes,conjugate_mueller_indexes);
 	      do_degrid = sendModelImage(HPGModelImageName_p,gridSize);
 	      if (do_degrid)
@@ -616,170 +603,6 @@ namespace casa{
 	}
       griddingTime += timer_p.real();
       return;
-  }
-  //
-  //-----------------------------------------------------------------------------------
-  // Re-sample VisBuffer to a regular grid (griddedData) (a.k.a. de-gridding)
-  //
-  void AWVisResamplerHPG::GridToData(VBStore& vbs, const Array<Complex>& grid)
-  {
-    Int nDataChan, nDataPol, nGridPol, nGridChan, nx, ny,nw;//, nCFFreq;
-    Int achan, apol, rbeg, rend;//, PolnPlane, ConjPlane;
-    Vector<Float> sampling(2);//scaledSampling(2);
-    Vector<Int> support(2),loc(3), iloc(4);
-    Vector<Double> pos(3), off(3);
-    
-    IPosition grdpos(4);
-    
-    Vector<Complex> norm(4,0.0);
-    Complex phasor, nvalue;
-    CountedPtr<CFBuffer> cfb=(*vb2CFBMap_p)[0];
-    Vector<Int> cfShape=cfb->getStorage()(0,0,0)->getStorage()->shape().asVector();
-    Bool finitePointingOffset=cfb->finitePointingOffsets();
-    
-    //    Vector<Int> convOrigin = (cfShape-1)/2;
-    Vector<Int> convOrigin = (cfShape)/2;
-    Double cfRefFreq;//cfScale=1.0
-    
-    rbeg=0;
-    rend=vbs.nRow_p;
-    rbeg = vbs.beginRow_p;
-    rend = vbs.endRow_p;
-    nx       = grid.shape()[0]; ny        = grid.shape()[1];
-    nGridPol = grid.shape()[2]; nGridChan = grid.shape()[3];
-    
-    nDataPol  = vbs.flagCube_p.shape()[0];
-    nDataChan = vbs.flagCube_p.shape()[1];
-    
-    //
-    // The following code reduces most array accesses to the simplest
-    // possible to improve performance.  However this made no
-    // difference in the run-time performance compared to Vector,
-    // Matrix and Cube indexing.
-    //
-    Bool Dummy;
-    const Complex* __restrict__ gridStore = grid.getStorage(Dummy);
-    (void)gridStore;
-    Vector<Int> igrdpos(4);
-    Double *freq=vbs.freq_p.getStorage(Dummy);
-    Bool *rowFlag=vbs.rowFlag_p.getStorage(Dummy);
-    
-    Matrix<Double>& uvw=vbs.uvw_p;
-    Cube<Complex>&  visCube=vbs.visCube_p;
-    Cube<Bool>&     flagCube=vbs.flagCube_p;
-    
-    Vector<Int> gridInc, cfInc;
-    
-    cacheAxisIncrements(grid.shape().asVector(), gridInc_p);
-    //cacheAxisIncrements(cfShape, cfInc_p);
-    // Initialize the co-ordinates used for reading the CF values The
-    // CFs are 4D arrays, with the last two axis degenerate (of length
-    // 1).  The last two axis were formerly the W-, and
-    // Polarization-axis.
-    iloc = 0;
-    Int vbSpw = (vbs.vb_p)->spectralWindows()(0);
-    Double vbPA = vbs.paQuant_p.getValue("rad");
-    //    Int vbFieldID = -1;//((const Int)((vbs.vb_p)->fieldId()(0)));
-    
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-    Double fIncr, wIncr;
-    cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
-    nw = wVals.nelements();
-    //	nCFFreq = fVals.nelements()-1;
-    
-    for(Int irow=rbeg; irow<rend; irow++) {
-      if(!rowFlag[irow]) {
-	//setFieldPhaseGrad(vb2CFBMap_p->phaseGradCalculator_p->getFieldPointingGrad());
-	// setFieldPhaseGrad(vb2CFBMap_p->getCFPhaseGrad(irow));
-	setFieldPhaseGrad((vb2CFBMap_p->vectorPhaseGradCalculator_p[vb2CFBMap_p->vbRow2BLMap_p[irow]])->field_phaseGrad_p);
-	cfb = (*vb2CFBMap_p)[irow];
-	
-	for (Int ichan=0; ichan < nDataChan; ichan++) {
-	  achan=chanMap_p[ichan];
-	  
-	  if((achan>=0) && (achan<nGridChan)) {
-	    Double dataWVal = (vbs.vb_p->uvw()(2,irow));
-	    Int wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
-	    Int fndx = cfb->nearestFreqNdx(vbSpw,ichan);
-	    Float s;
-	    
-	    cfb->getParams(cfRefFreq,s,support(0),support(1),fndx,wndx,0);
-	    sampling(0) = sampling(1) = SynthesisUtils::nint(s);
-	    
-	    sgrid(pos,loc,off,phasor,irow,uvw,dphase_p[irow],freq[ichan],
-		  uvwScale_p,offset_p,sampling);
-	    
-	    Bool isOnGrid;
-	    //  if ((isOnGrid=onGrid(nx, ny, nw, loc, support)))
-	    {
-	      for(Int ipol=0; ipol < nDataPol; ipol++)
-		{
-		  if(!flagCube(ipol,ichan,irow))
-		    { 
-		      apol=polMap_p[ipol];
-		      
-		      if((apol>=0) && (apol<nGridPol))
-			{
-			  igrdpos[2]=apol; igrdpos[3]=achan;
-			  nvalue=0.0;      norm(ipol)=0.0;
-			  
-			  // With VBRow2CFMap in use, CF for each pol. plane is a separate 2D Array.  
-			  for (uInt mCol=0; mCol<conjMNdx[ipol].nelements(); mCol++)
-			    {
-			      //
-			      int visGridElement, muellerElement;
-			      // Get the pointer to the storage for the CF
-			      // indexed by the Freq, W-term and Mueller
-			      // Element.
-			      //
-			      Complex*  convFuncV=NULL;
-			      try
-				{
-				  convFuncV = getConvFunc_p(vbPA,cfShape, support, muellerElement,
-							    cfb, dataWVal, fndx, wndx, conjMNdx,mNdx,
-							    ipol, mCol);
-				}
-			      catch (SynthesisFTMachineError& x)
-				{
-				  LogIO log_l(LogOrigin("AWVisResampler[R&D]","GridToData"));
-				  log_l << x.getMesg() << LogIO::EXCEPTION;
-				}
-			      // Set the polarization plane of the gridded data to use for predicting with the CF from mCols column
-			      visGridElement=(int)(muellerElement%nDataPol);
-			      igrdpos[2]=polMap_p[visGridElement];
-			      //
-			      // Compute the incrmenets and center pixel for the current CF
-			      //
-			      if ((isOnGrid=onGrid(nx, ny, nw, loc, support))==false) break;
-			      cacheAxisIncrements(cfShape, cfInc_p);
-			      convOrigin = (cfShape)/2;
-			      // if (finitePointingOffset)
-			      // 	cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
-			      // 			 vbSpw, vbFieldID);
-			      
-			      // accumulateFromGrid() is a local C++ method with the inner loops.  The include
-			      // file (FortanizedLoopsFromGrid.cc) has the interface code to call the inner 
-			      // loops re-written in FORTRAN (in synthesis/fortran/faccumulateOnGrid.f)
-			      // Timer timer;
-			      // accumulateFromGrid(nvalue, norm[ipol], gridStore, igrdpos, convFuncV, dataWVal,
-			      // 		   support, sampling, off, convOrigin,
-			      // 			 cfShape, loc, phasor, dummy, dummy,
-			      // 		   finitePointingOffset, cached_phaseGrad_p);
-#include <synthesis/TransformMachines2/accumulateFromGrid.inc>
-			      //#include <synthesis/TransformMachines2/FortranizedLoopsFromGrid.cc>
-			      
-			      // runTimeDG_p += timer.real();
-			      
-			    }
-			  if (norm[ipol] != Complex(0.0)) visCube(ipol,ichan,irow)=nvalue/norm[ipol]; // Goes with FortranizedLoopsFromGrid.cc
-			}
-		    }
-		}
-	    }
-	  }
-	}
-      }
-    } // End row-loop
   }
   //
   //-----------------------------------------------------------------------------------
