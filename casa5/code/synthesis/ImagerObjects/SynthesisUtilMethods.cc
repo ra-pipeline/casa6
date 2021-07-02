@@ -1,4 +1,4 @@
-//# SynthesisUtilMethods.cc: 
+//# SynthesisUtilMethods.cc:
 //# Copyright (C) 2013-2018
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -84,13 +84,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   SynthesisUtilMethods::SynthesisUtilMethods()
   {
-    
+
   }
-  
-  SynthesisUtilMethods::~SynthesisUtilMethods() 
+
+  SynthesisUtilMethods::~SynthesisUtilMethods()
   {
   }
-  
+
   Int SynthesisUtilMethods::validate(const VisBuffer& vb)
   {
     Int N=vb.nRow(),M=-1;
@@ -144,10 +144,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Vector<uInt> SynthesisUtilMethods::primeFactors(uInt n, Bool /*douniq*/)
   {
     Vector<uInt> factors;
-    
+
     Int lastresult = n;
     Int sqlast = int(sqrt(n))+1;
-   
+
     if(n==1){ factors.resize(1);factors[0]=1;return factors;}
     Int c=2;
     while(1)
@@ -168,7 +168,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //if( douniq ) { factors = unique(factors); }
 
-    /*    
+    /*
 	  /// The Sort::unique isn't working as called below. Results appear to be the
 	  /// same as with the cleanhelper python code, so leaving as is for not. CAS-7889
     if( douniq )
@@ -200,7 +200,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       { imstore = std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, nterms, true ));   }
     else
       { imstore = std::shared_ptr<SIImageStore>(new SIImageStore( imagename, true ));   }
-  
+
 
     os << "Fitting PSF beam for Imagestore : " << imstore->getName() << LogIO::POST;
 
@@ -209,7 +209,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     imstore->printBeamSet();
 
     imstore->releaseLocks();
-    
+
     return true;
   }
 
@@ -285,8 +285,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   }
-  
-  
+
+
   /**
    * Get values from lines of a /proc/self/status file. For example:
    * 'VmRSS:     600 kB'
@@ -333,7 +333,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  "." + g_hostname + "." + g_startTimestamp + ".txt");
   }
 
-    Bool SynthesisUtilMethods::adviseChanSel(Double& freqStart, Double& freqEnd, 
+    Bool SynthesisUtilMethods::adviseChanSel(Double& freqStart, Double& freqEnd,
 		       const Double& freqStep,  const MFrequency::Types& freqframe,
 		       Vector<Int>& spw, Vector<Int>& start,
 					     Vector<Int>& nchan, const String& ms, const String& ephemtab, const Int field_id, const Bool getFreqRange, const String spwselection){
@@ -357,10 +357,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	fS=freqEnd;
 	fE=freqStart;
       }
-    
-      
+
+
       {
-	
+
 	MeasurementSet elms(String(ms), TableLock(TableLock::AutoNoReadLocking), Table::Old);
 	if(ephemtab != "" && freqframe == MFrequency::REST ){
 	   MSUtil::getSpwInSourceFreqRange(bspw, bstart, bnchan, elms, fS, fE, fabs(freqStep), ephemtab, field_id);
@@ -375,7 +375,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       nchan=Vector<Int> (bnchan);
     }
     else{
-    
+
       {
 	MeasurementSet elms(ms, TableLock(TableLock::AutoNoReadLocking), Table::Old);
 	MSSelection thisSelection;
@@ -403,12 +403,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    ephemTable=ephemtab;
 	  }
 	  else if(ephemtab=="TRACKFIELD"){
-	   ephemTable=(mscol.field()).ephemPath(field_id); 
+	   ephemTable=(mscol.field()).ephemPath(field_id);
 	  }
 	  else if(MDirection::getType(mtype, ephemtab)){
 	    mdir=MDirection(mtype);
 	  }
-	  
+
 	  MSUtil::getFreqRangeAndRefFreqShift(freqStart, freqEnd, sysvel, ep, elspw, elstart, elnchan, elms, ephemTable , mdir, True);
 
 	}
@@ -420,21 +420,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 
-        
+
   } catch (AipsError x) {
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg()
        << LogIO::POST;
     return false;
-  } 
+  }
   catch (...){
-    os << LogIO::SEVERE << "Unknown  exception handled" 
+    os << LogIO::SEVERE << "Unknown  exception handled"
        << LogIO::POST;
     return false;
-    
+
   }
-  
+
   return true;
-  
+
   }
 
   void SynthesisUtilMethods::getResource(String label, String fname)
@@ -552,7 +552,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //  The algorithm used to do the partitioning along the TIME axis is
   //  as follows:
-  //    
+  //
   //    for each MS in selpars
   //      - get the selection parameters
   //      - generate a selected MS
@@ -587,7 +587,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//
 	MeasurementSet ms(msName,TableLock(TableLock::AutoNoReadLocking), Table::Old),
 	  selectedMS(ms);
-	MSInterface msI(ms);	MSSelection msSelObj; 
+	MSInterface msI(ms);	MSSelection msSelObj;
 	msSelObj.reset(msI,MSSelection::PARSE_NOW,
 		       thisMS.asString("timestr"),
 		       thisMS.asString("antenna"),
@@ -609,14 +609,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//	Double Tint;
 	MSMainColumns mainCols(selectedMS);
 	Vector<rownr_t> rowNumbers = selectedMS.rowNumbers();
-	Int nRows=selectedMS.nrow(), 
+	Int nRows=selectedMS.nrow(),
 	  dRows=nRows/npart;
 	Int rowBegID=0, rowEndID=nRows-1;
 	Int rowBeg=rowNumbers[rowBegID], rowEnd=rowNumbers[rowEndID];
 	//cerr << "NRows, dRows, npart = " << nRows << " " << dRows << " " << npart << " " << rowBeg << " " << rowEnd << endl;
 
 	rowEndID = rowBegID + dRows;
-	
+
 
 	MVTime mvInt=mainCols.intervalQuant()(0);
 	//Time intT(mvInt.getTime());
@@ -647,11 +647,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	timeSelPerPart[msID][partNo] = taql.str();
 	os << endl << "Rows = " << rowBeg << " " << rowEnd << " "
 	   << "[P][M]: " << msID << ":" << partNo << " " << timeSelPerPart[msID][partNo]
-	   << LogIO::POST;	    
+	   << LogIO::POST;
       }
     //
     // The time selection strings for all parts of the current
-    // msID are in timeSelPerPart.  
+    // msID are in timeSelPerPart.
     //--------------------------------------------------------------------
     //
     // Now reverse the order of parts and ME loops. Create a Record
@@ -663,7 +663,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	Record thisPart;
 	thisPart.assign(selpars);
-	for (uInt msID=0; msID<selpars.nfields(); msID++)	  
+	for (uInt msID=0; msID<selpars.nfields(); msID++)
 	  {
 	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+String::toString(msID)));
 
@@ -733,7 +733,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   Record SynthesisUtilMethods::cubeDataImagePartition(const Record & selpars, const CoordinateSystem&
-				    incsys, const Int npart, const Int nchannel, 
+				    incsys, const Int npart, const Int nchannel,
 				    Vector<CoordinateSystem>& outCsys,
 						 Vector<Int>& outnChan){
 
@@ -763,7 +763,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	freqEnd[k]=freqStart[k];
 	freqStart[k]=tmp;
       }
-      chanshift+=Float(outnChan[k]);      
+      chanshift+=Float(outnChan[k]);
     }
      MFrequency::Types eltype=incsys.spectralCoordinate(incsys.findCoordinate(Coordinate::SPECTRAL)).frequencySystem(true);
 
@@ -792,7 +792,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     		  String userspw=msRec.isDefined("spw")? msRec.asString("spw") : "*";
     		  String userfield=msRec.isDefined("field") ? msRec.asString("field") : "*";
                   String userstate=msRec.isDefined("state") ? msRec.asString("state") : "*";
-                  
+
     		  MeasurementSet elms(msname);
     		  Record laSelection=elms.msseltoindex(userspw, userfield);
                   if (userfield=="")  userfield="*";
@@ -803,7 +803,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   TableExprNode exprNode = mssel.toTableExprNode(&elms);
     		  Matrix<Int> spwsel=mssel.getChanList();
     		  Vector<Int> fieldsel=mssel.getFieldList();
-                  // case for scan intent specified 
+                  // case for scan intent specified
                   if (userstate!="*") {
                     MeasurementSet elselms((elms)(exprNode), &elms);
                     MSColumns tmpmsc(elselms);
@@ -914,7 +914,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }// end partition loop
 
     return allparts;
-    
+
 
   }
 
@@ -946,14 +946,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( rec.isDefined( id ) )
       {
 	String inval("");
-	if( rec.dataType( id )==TpString ) 
+	if( rec.dataType( id )==TpString )
 	  { rec.get( id , inval );  // Read into temp string
 	    //	    val = inval;
 	    //	    return String("");
 	    // Set value only if it is not a null string. Otherwise, leave it unchanged as it will
 	    // retain the default value that was set before this function was called.
 	    if(inval.length()>0){val=inval;}
-	    return String(""); 
+	    return String("");
 	  }
 	else { return String(id + " must be a string\n"); }
       }
@@ -976,7 +976,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if( rec.isDefined( id ) )
       {
-      if ( rec.dataType( id )==TpFloat || rec.dataType( id )==TpDouble )  
+      if ( rec.dataType( id )==TpFloat || rec.dataType( id )==TpDouble )
 	{ rec.get( id , val ); return String(""); }
       else { return String(id + " must be a float\n"); }
       }
@@ -999,7 +999,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if( rec.isDefined( id ) )
       {
-	if( rec.dataType( id )==TpArrayInt || rec.dataType( id )==TpArrayUInt ) 
+	if( rec.dataType( id )==TpArrayInt || rec.dataType( id )==TpArrayUInt )
 	  { rec.get( id , val ); return String(""); }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
@@ -1018,8 +1018,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( rec.isDefined( id ) )
       {
 	if( rec.dataType( id )==TpArrayFloat )
-	  { 
-	    rec.get( id , val ); return String(""); 
+	  {
+	    rec.get( id , val ); return String("");
 	    /*
 	    Array<Float> vec; rec.get(id, vec );
 	    cout << " vec : " << vec << endl;
@@ -1032,14 +1032,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    else { return String(id + " must be a 1D vector of floats"); }
 	    */
 	  }
-	else if ( rec.dataType( id ) ==TpArrayDouble ) 
+	else if ( rec.dataType( id ) ==TpArrayDouble )
 	  {
 	    Vector<Double> vec; rec.get( id, vec );
 	    val.resize(vec.nelements());
 	    for(uInt i=0;i<val.nelements();i++){val[i]=(Float)vec[i];}
 	    return String("");
 	  }
-	else if ( rec.dataType( id ) ==TpArrayInt ) 
+	else if ( rec.dataType( id ) ==TpArrayInt )
 	  {
 	    Vector<Int> vec; rec.get( id, vec );
 	    val.resize(vec.nelements());
@@ -1063,7 +1063,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if( rec.isDefined( id ) )
       {
-	if( rec.dataType( id )==TpArrayString || rec.dataType( id )==TpArrayChar ) 
+	if( rec.dataType( id )==TpArrayString || rec.dataType( id )==TpArrayChar )
 	  { rec.get( id , val ); return String(""); }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
@@ -1071,7 +1071,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if( vec.nelements()==0 ){val.resize(0); return String("");}
 	    else{ return String(id + " must be a vector of strings.\n"); }
 	  }
-	else { return String(id + " must be a vector of strings.\n"); 
+	else { return String(id + " must be a vector of strings.\n");
 	}
       }
     else{ return String(""); }
@@ -1110,7 +1110,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	if(tmpQDEC.getFullUnit()==Unit("deg") && tmpDEC.contains(":")){
 	  LogIO os( LogOrigin("SynthesisParams","stringToMDirection",WHERE) );
-	  os << LogIO::WARN 
+	  os << LogIO::WARN
 	     << "You provided the Declination/Latitude value \""<< tmpDEC
 	     << "\" which is understood to be in units of hours.\n"
 	     << "If you meant degrees, please replace \":\" by \".\"."
@@ -1136,7 +1136,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if( rec.isDefined( id ) )
       {
-	if( rec.dataType( id )==TpString ) 
+	if( rec.dataType( id )==TpString )
 	  { String valstr;  rec.get( id , valstr ); return stringToQuantity(valstr, val); }
 	else { return String(id + " must be a string in the format : '1.5GHz' or '0.2arcsec'...'\n"); }
       }
@@ -1148,7 +1148,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if( rec.isDefined( id ) )
       {
-	if( rec.dataType( id )==TpString ) 
+	if( rec.dataType( id )==TpString )
 	  { String valstr;  rec.get( id , valstr ); return stringToMDirection(valstr, val); }
 	else { return String(id + " must be a string in the format : 'J2000 19:59:28.500 +40.44.01.50'\n"); }
       }
@@ -1169,27 +1169,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   String SynthesisParams::QuantityToString(Quantity val) const
   {
     std::ostringstream ss;
-    //use digits10 to ensure the conersions involve use full decimal digits guranteed to be 
+    //use digits10 to ensure the conersions involve use full decimal digits guranteed to be
     //correct plus extra digits to deal with least significant digits (or replace with
     // max_digits10 when it is available)
     ss.precision(std::numeric_limits<double>::digits10+2);
     ss << val;
     return ss.str();
     // NOTE - 2017.10.04: It was found (CAS-10773) that we cannot use to_string for this as
-    // the decimal place is fixed to 6 digits. 
-    //TT: change to C++11 to_string which handles double value to string conversion 
+    // the decimal place is fixed to 6 digits.
+    //TT: change to C++11 to_string which handles double value to string conversion
     //return String(std::to_string( val.getValue(val.getUnit()) )) + val.getUnit() ;
   }
-  
+
   // Convert Record contains Quantity or Measure quantities to String
   String SynthesisParams::recordQMToString(const Record &rec) const
-  { 
+  {
      Double val;
      String unit;
-     if ( rec.isDefined("m0") ) 
+     if ( rec.isDefined("m0") )
        {
          Record subrec = rec.subRecord("m0");
-         subrec.get("value",val); 
+         subrec.get("value",val);
          subrec.get("unit",unit);
        }
      else if (rec.isDefined("value") )
@@ -1198,7 +1198,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          rec.get("unit",unit);
        }
      return String::toString(val) + unit;
-  } 
+  }
 
 
   /////////////////////// Selection Parameters
@@ -1248,7 +1248,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     try
       {
-	
+
 	err += readVal( inrec, String("msname"), msname );
 
 	err += readVal( inrec, String("readonly"), readonly );
@@ -1294,9 +1294,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	err = err + x.getMesg() + "\n";
       }
-      
+
       if( err.length()>0 ) throw(AipsError("Invalid Selection Parameter set : " + err));
-      
+
   }
 
   String SynthesisParamsSelect::verify() const
@@ -1306,19 +1306,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Directory thems( msname );
     if( thems.exists() )
       {
-	// Is it readable ? 
+	// Is it readable ?
 	if( ! thems.isReadable() )
 	  { err += "MS " + msname + " is not readable.\n"; }
-	// Depending on 'readonly', is the MS writable ? 
-	if( readonly==false && ! thems.isWritable() ) 
+	// Depending on 'readonly', is the MS writable ?
+	if( readonly==false && ! thems.isWritable() )
 	  { err += "MS " + msname + " is not writable.\n"; }
       }
-    else 
+    else
       { err += "MS does not exist : " + msname + "\n"; }
-    
+
     return err;
   }
-  
+
   void SynthesisParamsSelect::setDefaults()
   {
     msname="";
@@ -1349,7 +1349,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     selpar.define("freqend",freqend);
     selpar.define("freqframe", MFrequency::showType(freqframe)); // Convert MFrequency::Types to String
     //looks like fromRecord looks for outframe !
-    selpar.define("outframe", MFrequency::showType(freqframe)); 
+    selpar.define("outframe", MFrequency::showType(freqframe));
     selpar.define("field",field);
     selpar.define("antenna",antenna);
     selpar.define("timestr",timestr);
@@ -1453,10 +1453,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	err += readVal( inrec, String("imagename"), imageName);
 
 	//// imsize
-	if( inrec.isDefined("imsize") ) 
+	if( inrec.isDefined("imsize") )
 	  {
 	    DataType tp = inrec.dataType("imsize");
-	    
+
 	    if( tp == TpInt ) // A single integer for both dimensions.
 	      {
 		Int npix; inrec.get("imsize", npix);
@@ -1478,22 +1478,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      { err += "imsize must be either a single integer, or a vector of two integers\n";   }
 
 	  }//imsize
-	
+
 	//// cellsize
-	if( inrec.isDefined("cell") ) 
+	if( inrec.isDefined("cell") )
 	  {
 	    try
 	      {
 		DataType tp = inrec.dataType("cell");
-		if( tp == TpInt ||  
-		    tp == TpFloat || 
+		if( tp == TpInt ||
+		    tp == TpFloat ||
 		    tp == TpDouble )
 		  {
 		    Double cell = inrec.asDouble("cell");
 		    cellsize.set( Quantity( cell , "arcsec" ) );
 		  }
-		else if ( tp == TpArrayInt ||  
-			  tp == TpArrayFloat || 
+		else if ( tp == TpArrayInt ||
+			  tp == TpArrayFloat ||
 			  tp == TpArrayDouble )
 		  {
 		    Vector<Double> cells;
@@ -1519,12 +1519,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    inrec.get("cell", cells);
 		    Vector<String> vcells(cells);
 		    if(cells.nelements()==1) // [ cellx ]
-		      { 
-			Quantity qcell; 
-			err+= stringToQuantity( vcells[0], qcell ); cellsize.set( qcell ); 
+		      {
+			Quantity qcell;
+			err+= stringToQuantity( vcells[0], qcell ); cellsize.set( qcell );
 		      }
 		    else if( cells.nelements()==2 ) // [ cellx, celly ]
-		      { 
+		      {
 			err+= stringToQuantity( vcells[0], cellsize[0] );
 			err+= stringToQuantity( vcells[1], cellsize[1] );
 		      }
@@ -1533,8 +1533,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  }
 		else // Wrong data type
 		  { err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";   }
-		
-	      } 
+
+	      }
 	    catch(AipsError &x)
 	      {
 		err += "Error reading cellsize : " + x.getMesg();
@@ -1572,10 +1572,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    err += readVal( inrec, String("phasecenterfieldid"), phaseCenterFieldId);
 		  }
 		//else {  phaseCenterFieldId=0; } // Take the first field of the MS.
-		else {  phaseCenterFieldId=-2; } // deal with this later in buildCoordinateSystem to assign the first selected field 
+		else {  phaseCenterFieldId=-2; } // deal with this later in buildCoordinateSystem to assign the first selected field
 	      }
-	    if (inrec.dataType("phasecenter")==TpInt 
-		|| inrec.dataType("phasecenter")==TpFloat 
+	    if (inrec.dataType("phasecenter")==TpInt
+		|| inrec.dataType("phasecenter")==TpFloat
 		|| inrec.dataType("phasecenter")==TpDouble )
 	      {
 		// This will override the previous setting to 0 if the phaseCenter string is zero length.
@@ -1590,7 +1590,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      }
 	  }
 
-	
+
 	//// Projection
 	if( inrec.isDefined("projection") )
 	  {
@@ -1613,10 +1613,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    err += String("Invalid projection code : " + pstr );
 		  }
 	      }
-	    else { err += "projection must be a string\n"; } 
+	    else { err += "projection must be a string\n"; }
 	  }//projection
 
-	// Frequency frame stuff. 
+	// Frequency frame stuff.
 	err += readVal( inrec, String("specmode"), mode);
 	// Alias for 'mfs' is 'cont'
 	if(mode=="cont") mode="mfs";
@@ -1624,45 +1624,45 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         err += readVal( inrec, String("outframe"), frame);
         qmframe="";
         // mveltype is only set when start/step is given in mdoppler
-        mveltype=""; 
-        //start 
+        mveltype="";
+        //start
         String startType("");
         String widthType("");
-        if( inrec.isDefined("start") ) 
+        if( inrec.isDefined("start") )
           {
-            if( inrec.dataType("start") == TpInt ) 
+            if( inrec.dataType("start") == TpInt )
               {
 	        err += readVal( inrec, String("start"), chanStart);
 	        start = String::toString(chanStart);
                 startType="chan";
               }
-            else if( inrec.dataType("start") == TpString ) 
+            else if( inrec.dataType("start") == TpString )
               {
 	        err += readVal( inrec, String("start"), start);
-                if( start.contains("Hz") ) 
+                if( start.contains("Hz") )
                   {
                     stringToQuantity(start,freqStart);
                     startType="freq";
                   }
                 else if( start.contains("m/s") )
                   {
-                    stringToQuantity(start,velStart); 
+                    stringToQuantity(start,velStart);
                     startType="vel";
-                  } 
+                  }
               }
-            else if ( inrec.dataType("start") == TpRecord ) 
+            else if ( inrec.dataType("start") == TpRecord )
               {
                 //record can be freq in Quantity or MFreaquency or vel in Quantity or
                 //MRadialVelocity or Doppler (by me.todoppler())
-                // ** doppler => converted to radialvel with frame 
+                // ** doppler => converted to radialvel with frame
                 startRecord = inrec.subRecord("start");
                 if(startRecord.isDefined("m0") )
-                  { 
+                  {
                     //must be a measure
                     String mtype;
                     startRecord.get("type", mtype);
                     if( mtype=="frequency")
-                      { 
+                      {
                         //mfrequency
                         startRecord.get(String("refer"), qmframe);
                         if ( frame!="" && frame!=qmframe)
@@ -1687,7 +1687,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         stringToQuantity(start,velStart);
                         startType="vel";
                       }
-                    else if( mtype=="doppler") 
+                    else if( mtype=="doppler")
                       {
                         //use veltype in mdoppler
                         //start = MDopToVelString(startRecord);
@@ -1698,16 +1698,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         startType="vel";
                       }
                   }
-                else 
+                else
                   {
                     start = recordQMToString(startRecord);
-                    if ( start.contains("Hz") ) 
-                      { 
+                    if ( start.contains("Hz") )
+                      {
                          stringToQuantity(start,freqStart);
                          startType="freq";
                       }
-                    else if ( start.contains("m/s") ) 
-                      { 
+                    else if ( start.contains("m/s") )
+                      {
                          stringToQuantity(start,velStart);
                          startType="vel";
                       }
@@ -1718,41 +1718,41 @@ namespace casa { //# NAMESPACE CASA - BEGIN
            }
 
         //step
-        if( inrec.isDefined("width") ) 
+        if( inrec.isDefined("width") )
           {
             if( inrec.dataType("width") == TpInt )
-              {           
+              {
 	        err += readVal( inrec, String("width"), chanStep);
                 step = String::toString(chanStep);
                 widthType="chan";
               }
-            else if( inrec.dataType("width") == TpString ) 
+            else if( inrec.dataType("width") == TpString )
               {
 	        err += readVal( inrec, String("width"), step);
-                if( step.contains("Hz") ) 
+                if( step.contains("Hz") )
                   {
                     stringToQuantity(step,freqStep);
                     widthType="freq";
                   }
                 else if( step.contains("m/s") )
                   {
-                    stringToQuantity(step,velStep); 
+                    stringToQuantity(step,velStep);
                     widthType="vel";
-                  } 
+                  }
               }
-            else if ( inrec.dataType("width") == TpRecord ) 
+            else if ( inrec.dataType("width") == TpRecord )
               {
                 //record can be freq in Quantity or MFreaquency or vel in Quantity or
                 //MRadialVelocity or Doppler (by me.todoppler())
-                // ** doppler => converted to radialvel with frame 
+                // ** doppler => converted to radialvel with frame
                 stepRecord = inrec.subRecord("width");
                 if(stepRecord.isDefined("m0") )
-                  { 
+                  {
                     //must be a measure
                     String mtype;
                     stepRecord.get("type", mtype);
                     if( mtype=="frequency")
-                      { 
+                      {
                         //mfrequency
                         stepRecord.get(String("refer"), qmframe);
                         if ( frame!="" && frame!=qmframe)
@@ -1777,7 +1777,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         stringToQuantity(step,velStep);
                         widthType="vel";
                       }
-                    else if( mtype=="doppler") 
+                    else if( mtype=="doppler")
                       {
                         //step = MDopToVelString(stepRecord);
                         step = recordQMToString(stepRecord);
@@ -1787,16 +1787,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                         widthType="vel";
                       }
                   }
-                else 
+                else
                   {
                     step = recordQMToString(stepRecord);
-                    if ( step.contains("Hz") ) 
-                      { 
+                    if ( step.contains("Hz") )
+                      {
                         stringToQuantity(step,freqStep);
                         widthType="freq";
                       }
-                    else if ( step.contains("m/s") ) 
-                      { 
+                    else if ( step.contains("m/s") )
+                      {
                         stringToQuantity(step,velStep);
                         widthType="vel";
                       }
@@ -1807,22 +1807,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
 
         //check for start, width unit consistentcy
-        if (startType!=widthType && startType!="" &&  widthType!="") 
+        if (startType!=widthType && startType!="" &&  widthType!="")
            err += String("Cannot mix start and width with different unit types (e.g. km/s vs. Hz)\n");
- 
+
         //reffreq (String, Quantity, or Measure)
 	if( inrec.isDefined("reffreq") )
           {
-            if( inrec.dataType("reffreq")==TpString ) 
+            if( inrec.dataType("reffreq")==TpString )
               {
-	        err += readVal( inrec, String("reffreq"), refFreq); 
+	        err += readVal( inrec, String("reffreq"), refFreq);
               }
-            else if( inrec.dataType("reffreq")==TpRecord) 
+            else if( inrec.dataType("reffreq")==TpRecord)
               {
                 String reffreqstr;
-                reffreqRecord = inrec.subRecord("reffreq"); 
+                reffreqRecord = inrec.subRecord("reffreq");
                 if(reffreqRecord.isDefined("m0") )
-                  { 
+                  {
                     String mtype;
                     reffreqRecord.get("type", mtype);
                     if( mtype=="frequency")
@@ -1832,7 +1832,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       }
                     else{ err+= String("Unrecognized Measure for reffreq, must be a frequency measure\n");}
                   }
-                else  
+                else
                   {
                     reffreqstr = recordQMToString(reffreqRecord);
                     if( reffreqstr.contains("Hz") ) { stringToQuantity(reffreqstr,refFreq);}
@@ -1841,19 +1841,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               }
             else { err += String("reffreq must be a string, or frequency in Quantity/Measure\n");}
           }
-   
-	err += readVal( inrec, String("veltype"), veltype); 
+
+	err += readVal( inrec, String("veltype"), veltype);
         veltype = mveltype!=""? mveltype:veltype;
         // sysvel (String, Quantity)
         if( inrec.isDefined("sysvel") )
           {
             if( inrec.dataType("sysvel")==TpString )
               {
-	        err += readVal( inrec, String("sysvel"), sysvel); 
+	        err += readVal( inrec, String("sysvel"), sysvel);
               }
             else if( inrec.dataType("sysvel")==TpRecord )
               {
-                sysvelRecord = inrec.subRecord("sysvel"); 
+                sysvelRecord = inrec.subRecord("sysvel");
                 sysvel = recordQMToString(sysvelRecord);
                 if( sysvel=="" || !sysvel.contains("m/s") )
                   { err+= String("Unrecognized Quantity unit for sysvel, must contain m/s\n");}
@@ -1861,7 +1861,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             else
               { err += String("sysvel must be a string, or velocity in Quantity\n");}
           }
-	err += readVal( inrec, String("sysvelframe"), sysvelframe); 
+	err += readVal( inrec, String("sysvelframe"), sysvelframe);
 
         // rest frequencies (record or vector of Strings)
         if( inrec.isDefined("restfreq") )
@@ -1882,13 +1882,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       }
                   }
               }
-            else if( inrec.dataType("restfreq")==TpArrayString ) 
+            else if( inrec.dataType("restfreq")==TpArrayString )
               {
 	        //Vector<String> rfreqs(0);
 	        err += readVal( inrec, String("restfreq"), rfreqs );
                 // case no restfreq is given: set to
               }
-	    else if( inrec.dataType("restfreq")==TpString ) 
+	    else if( inrec.dataType("restfreq")==TpString )
               {
 	        rfreqs.resize(1);
 	        err += readVal( inrec, String("restfreq"), rfreqs[0] );
@@ -1904,22 +1904,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         // optional - coordsys, imshape
         // if exist use them. May need a consistency check with the rest of impars?
         if( inrec.isDefined("csys") )
-          { 
+          {
 	    //            cout<<"HAS CSYS KEY - got from input record"<<endl;
             if( inrec.dataType("csys")==TpRecord )
               {
                 //csysRecord = inrec.subRecord("csys");
                 csysRecord.defineRecord("coordsys",inrec.subRecord("csys"));
               }
-            if( inrec.isDefined("imshape") ) 
+            if( inrec.isDefined("imshape") )
               {
                 if ( inrec.dataType("imshape") == TpArrayInt )
                   {
-                    err += readVal( inrec, String("imshape"), imshape ); 
+                    err += readVal( inrec, String("imshape"), imshape );
                   }
               }
            }
-                
+
 	//String freqframestr( MFrequency::showType(freqFrame) );
 	//err += readVal( inrec, String("outframe"), freqframestr);
 	//if( ! MFrequency::getType(freqFrame, freqframestr) )
@@ -1931,8 +1931,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	err += readVal( inrec, String("restart"), overwrite );
 
 	err += readVal(inrec, String("freqframevalid"), freqFrameValid);
-	// startmodel parsing copied in SynthesisParamDeconv. Clean this up !!! 
-        if( inrec.isDefined("startmodel") ) 
+	// startmodel parsing copied in SynthesisParamDeconv. Clean this up !!!
+        if( inrec.isDefined("startmodel") )
           {
             if( inrec.dataType("startmodel")==TpString )
 	      {
@@ -1945,7 +1945,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  }
 		else {startModel.resize();}
 	      }
-	    else if( inrec.dataType("startmodel")==TpArrayString || 
+	    else if( inrec.dataType("startmodel")==TpArrayString ||
 		     inrec.dataType("startmodel")==TpArrayBool)
 	      {
 		err += readVal( inrec, String("startmodel"), startModel );
@@ -1971,24 +1971,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           obslocation=mh.asMPosition();
 
         }
-       
-        
+
+
 
 	err += verify();
-	
+
       }
     catch(AipsError &x)
       {
 	err = err + x.getMesg() + "\n";
       }
-      
+
       if( err.length()>0 ) throw(AipsError("Invalid Image Parameter set : " + err));
-     
+
   }
 
   String SynthesisParamsImage::MDopToVelString(Record &rec)
   {
-    if( rec.isDefined("type") ) 
+    if( rec.isDefined("type") )
       {
         String measType;
         String unit;
@@ -2033,18 +2033,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( (mode=="mfs") && nchan>1 )
       { err += "specmode=mfs cannot have nchan="+String::toString(nchan)+" (must be 1)\n";}
 
-    if( ! stokes.matches("I") && ! stokes.matches("Q") && 
-	! stokes.matches("U") && ! stokes.matches("V") && 
-	! stokes.matches("RR") && ! stokes.matches("LL") && 
-	! stokes.matches("XX") && ! stokes.matches("YY") && 
-	! stokes.matches("IV") && ! stokes.matches("IQ") && 
+    if( ! stokes.matches("I") && ! stokes.matches("Q") &&
+	! stokes.matches("U") && ! stokes.matches("V") &&
+	! stokes.matches("RR") && ! stokes.matches("LL") &&
+	! stokes.matches("XX") && ! stokes.matches("YY") &&
+	! stokes.matches("IV") && ! stokes.matches("IQ") &&
 	! stokes.matches("RRLL") && ! stokes.matches("XXYY") &&
-	! stokes.matches("QU") && ! stokes.matches("UV") && 
-	! stokes.matches("IQU") && ! stokes.matches("IUV") && 
-	! stokes.matches("IQUV") ) 
+	! stokes.matches("QU") && ! stokes.matches("UV") &&
+	! stokes.matches("IQU") && ! stokes.matches("IUV") &&
+	! stokes.matches("IQUV") )
       { err += "Stokes " + stokes + " is an unsupported option \n";}
 
-    ///    err += verifySpectralSetup();  
+    ///    err += verifySpectralSetup();
 
     // Allow only one starting model. No additions to be done.
     if( startModel.nelements()>0 )
@@ -2059,8 +2059,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	  }
 	else {// mtmfs
-	  File fp( imageName+String(".model.tt0") ); 
-	  if( fp.exists() ) 
+	  File fp( imageName+String(".model.tt0") );
+	  if( fp.exists() )
 	    {err += "Model " + imageName+".model.tt* exists, but a starting model of ";
 	      for (uInt i=0;i<startModel.nelements();i++){ err += startModel[i] + ","; }
 	      err +=" is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model.tt* so that it uses the new model specified in startmodel";
@@ -2076,7 +2076,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       }
 
-    
+
     /// Check imsize for efficiency.
     Int imxnew = SynthesisUtilMethods::getOptimumSize( imsize[0] );
     Int imynew = SynthesisUtilMethods::getOptimumSize( imsize[1] );
@@ -2088,12 +2088,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( imsize[0] != imsize[1] && imynew != imsize[1] ) {os << LogIO::WARN << "imsize with "+String::toString(imsize[1])+" pixels is not an efficient imagesize. Try "+String::toString(imynew)+" instead." << LogIO::POST;}
 	//err += "blah";
       }
-    
+
 	return err;
   }// verify()
 
-  /*  
-  // Convert all user options to  LSRK freqStart, freqStep, 
+  /*
+  // Convert all user options to  LSRK freqStart, freqStep,
   // Could have (optional) log messages coming out of this function, to tell the user what the
   // final frequency setup is ?
 
@@ -2147,7 +2147,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ///csysRecord=Record();
     //
 
-    
+
   }
 
   Record SynthesisParamsImage::toRecord() const
@@ -2171,33 +2171,33 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     impar.define("specmode", mode );
     // start and step can be one of these types
     if( start!="" )
-      { 
-        if( !start.contains("Hz") && !start.contains("m/s") && 
+      {
+        if( !start.contains("Hz") && !start.contains("m/s") &&
            String::toInt(start) == chanStart )
           {
-            impar.define("start",chanStart); 
+            impar.define("start",chanStart);
           }
         else if( startRecord.nfields() > 0 )
           {
-            impar.defineRecord("start", startRecord ); 
+            impar.defineRecord("start", startRecord );
           }
-        else 
+        else
           {
             impar.define("start",start);
         }
       }
-    else { 
-        impar.define("start", start ); 
+    else {
+        impar.define("start", start );
       }
     if( step!="" )
       {
-        if( !step.contains("Hz") && !step.contains("m/s") && 
+        if( !step.contains("Hz") && !step.contains("m/s") &&
            String::toInt(step) == chanStep )
           {
             impar.define("width", chanStep);
           }
         else if( stepRecord.nfields() > 0 )
-          { 
+          {
             impar.defineRecord("width",stepRecord);
           }
         else
@@ -2205,8 +2205,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             impar.define("width",step);
           }
       }
-    else 
-      { 
+    else
+      {
         impar.define("width", step);
       }
     //impar.define("chanstart", chanStart );
@@ -2216,7 +2216,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //impar.define("velstart", QuantityToString( velStart ));
     //impar.define("velstep", QuantityToString( velStep ) );
     impar.define("veltype", veltype);
-    if (restfreqRecord.nfields() != 0 ) 
+    if (restfreqRecord.nfields() != 0 )
       {
         impar.defineRecord("restfreq", restfreqRecord);
       }
@@ -2228,7 +2228,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     //impar.define("reffreq", QuantityToString(refFreq));
     //reffreq
-    if( reffreqRecord.nfields() != 0 )  
+    if( reffreqRecord.nfields() != 0 )
       { impar.defineRecord("reffreq",reffreqRecord); }
     else
       { impar.define("reffreq",reffreq); }
@@ -2237,7 +2237,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     impar.define("outframe", frame );
     //sysvel
     if( sysvelRecord.nfields() != 0 )
-      { impar.defineRecord("sysvel",sysvelRecord); } 
+      { impar.defineRecord("sysvel",sysvelRecord); }
     else
       { impar.define("sysvel", sysvel );}
     impar.define("sysvelframe", sysvelframe );
@@ -2251,7 +2251,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//        cout <<" HAS CSYS INFO.... writing to output record"<<endl;
         impar.defineRecord("csys", csysRecord.subRecord("coordsys"));
         impar.define("imshape", imshape);
-      } 
+      }
     //    else cout << " NO CSYS INFO to write to output record " << endl;
     ///Now save obslocation
     Record tmprec;
@@ -2274,9 +2274,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ////       ( need to supply MS only to add  'ObsInfo' to the csys )
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  
 
-  CoordinateSystem SynthesisParamsImage::buildCoordinateSystem(vi::VisibilityIterator2& vi2, const std::map<Int, std::map<Int, Vector<Int> > >& chansel, Block<const MeasurementSet *> mss) 
+
+  CoordinateSystem SynthesisParamsImage::buildCoordinateSystem(vi::VisibilityIterator2& vi2, const std::map<Int, std::map<Int, Vector<Int> > >& chansel, Block<const MeasurementSet *> mss)
 
   {
     //vi2.getImpl()->spectralWindows( spwids );
@@ -2303,7 +2303,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Double imStartFreq=getCubeImageStartFreq();
         std::vector<Int> sourceMsWithStartFreq;
 
-	
+
 	for (auto forMS0=chansel.begin(); forMS0 !=chansel.end(); ++forMS0, ++j){
     //auto forMS0=chansel.find(0);
 	  map<Int, Vector<Int> > spwsels=forMS0->second;
@@ -2312,7 +2312,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  Vector<Int> nChannels(nspws);
 	  Vector<Int> firstChannels(nspws);
 	  //Vector<Int> channelIncrement(nspws);
-	  
+
 	  Int k=0;
 	  for (auto it=spwsels.begin(); it != spwsels.end(); ++it, ++k){
 	    spwids[k]=it->first;
@@ -2322,9 +2322,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  if(j==0)
 	    spwids0=spwids;
 	  // std::tie (spwids, nChannels, firstChannels, channelIncrement)=(static_cast<vi::VisibilityIteratorImpl2 * >(vi2.getImpl()))->getChannelInformation(false);
-	  
+
 	  //cerr << "SPWIDS "<< spwids <<  "  nchan " << nChannels << " firstchan " << firstChannels << endl;
-	  
+
 	  //////////////////This returns junk for multiple ms CAS-9994..so kludged up along with spw kludge
 	  //Vector<Int> flds;
 	  //vi2.getImpl()->fieldIds( flds );
@@ -2332,19 +2332,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  //fld = flds[0];
 	  Double freqmin=0, freqmax=0;
 	  freqFrameValid=(freqFrame != MFrequency::REST || mode=="cubesource");
-	  
+
 	  //MFrequency::Types dataFrame=(MFrequency::Types)vi2.subtableColumns().spectralWindow().measFreqRef()(spwids[0]);
 	  MFrequency::Types dataFrame=(MFrequency::Types)MSColumns(*mss[j]).spectralWindow().measFreqRef()(spwids[0]);
-	  
+
 	  Double datafstart, datafend;
 	  //VisBufferUtil::getFreqRange(datafstart, datafend, vi2, dataFrame );
 	  //cerr << std::setprecision(12) << "before " << datafstart << "   " << datafend << endl;
 	  Bool status=MSUtil::getFreqRangeInSpw( datafstart, datafend, spwids, firstChannels, nChannels,*mss[j], dataFrame,  True);
 	  //cerr << "after " << datafstart << "   " << datafend << endl;
 	  if((datafstart > datafend) || !status)
-	    throw(AipsError("spw selection failed")); 
+	    throw(AipsError("spw selection failed"));
 	  //cerr << "datafstart " << datafstart << " end " << datafend << endl;
-	  
+
 	  if (mode=="cubedata") {
 	    freqmin = datafstart;
 	    freqmax = datafend;
@@ -2378,14 +2378,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    //cerr << "after " << freqmin << "   " << freqmax << endl;
 	  }
 
-	  
-          
-          
+
+
+
 	  if(freqmin < gfreqmin) gfreqmin=freqmin;
 	  if(freqmax > gfreqmax) gfreqmax=freqmax;
 	  if(datafstart < gdatafstart) gdatafstart=datafstart;
 	  if(datafend > gdatafend) gdatafend=datafend;
-          // pick ms to use for setting spectral coord for output images 
+          // pick ms to use for setting spectral coord for output images
           // when startfreq is specified find first ms that it fall within the freq range
           // of the ms (with channel selection applied).
           // startfreq is converted to the data frame freq based on Measure ref (for the direction, epech, location)
@@ -2401,13 +2401,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 vi2.origin();
               }
               fld=vb->fieldId()(0);
-             
+
             }
             else{
               sourceMsWithStartFreq.push_back(j);
             }
 	  }
-           
+
         }
         if(sourceMsWithStartFreq.size() > 1){
           auto result = std::find(std::begin(sourceMsWithStartFreq), std::end(sourceMsWithStartFreq), 0);
@@ -2419,9 +2419,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    // return buildCoordinateSystemCore( msobj, spwids0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
     return buildCoordinateSystemCore( msobj, spwids0, fld, gfreqmin, gfreqmax, gdatafstart, gdatafend );
   }
-  
 
-  CoordinateSystem SynthesisParamsImage::buildCoordinateSystem(ROVisibilityIterator* rvi ) 
+
+  CoordinateSystem SynthesisParamsImage::buildCoordinateSystem(ROVisibilityIterator* rvi )
   {
     /// This version uses the old vi/vb
     // get the first ms for multiple MSes
@@ -2441,32 +2441,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        freqmin = datafstart;
        freqmax = datafend;
     }
-    else { 
+    else {
        rvi->getFreqInSpwRange(freqmin,freqmax,freqFrameValid? freqFrame:MFrequency::REST );
     }
     // Following three lines are  kind of redundant but need to get freq range in the data frame to be used
-    // to select channel range for default start 
+    // to select channel range for default start
     //cerr<<"freqmin="<<freqmin<<" datafstart="<<datafstart<<" freqmax="<<freqmax<<" datafend="<<datafend<<endl;
     return buildCoordinateSystemCore( msobj, spwids, fld, freqmin, freqmax, datafstart, datafend );
   }
 
   CoordinateSystem SynthesisParamsImage::buildCoordinateSystemCore(
-								   MeasurementSet& msobj, 
-								   Vector<Int> spwids, Int fld, 
+								   MeasurementSet& msobj,
+								   Vector<Int> spwids, Int fld,
 								   Double freqmin, Double freqmax,
                                                                    Double datafstart, Double datafend )
   {
     LogIO os( LogOrigin("SynthesisParamsImage","buildCoordinateSystem",WHERE) );
-  
+
     CoordinateSystem csys;
-    if( csysRecord.nfields()!=0 ) 
+    if( csysRecord.nfields()!=0 )
       {
         //use cysRecord
         Record subRec1;
 	//        cout<<"USE THE EXISTING CSYS +++++++++++++++++"<<endl;
         CoordinateSystem *csysptr = CoordinateSystem::restore(csysRecord,"coordsys");
-        //csys = *csysptr; 
-        //CoordinateSystem csys(*csysptr); 
+        //csys = *csysptr;
+        //CoordinateSystem csys(*csysptr);
         csys = *csysptr;
 
       }
@@ -2487,7 +2487,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       obsPosition=msc.antenna().positionMeas()(0);
       }
       MDirection phaseCenterToUse = phaseCenter;
-      
+
     if( phaseCenterFieldId != -1 )
       {
 	MSFieldColumns msfield(msobj.field());
@@ -2500,9 +2500,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      phaseCenterToUse=msfield.phaseDirMeas( fld );
 	    }
           }
-        else 
+        else
           {
-	    phaseCenterToUse=msfield.phaseDirMeas( phaseCenterFieldId ); 
+	    phaseCenterToUse=msfield.phaseDirMeas( phaseCenterFieldId );
           }
       }
     // Setup Phase center if it is specified only by field id.
@@ -2515,9 +2515,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     MVAngle dec=mvPhaseCenter.get()(1);
     Vector<Double> refCoord(2);
-    refCoord(0)=ra.get().getValue();    
+    refCoord(0)=ra.get().getValue();
     refCoord(1)=dec;
-    Vector<Double> refPixel(2); 
+    Vector<Double> refPixel(2);
     refPixel(0) = Double(imsize[0]/2);
     refPixel(1) = Double(imsize[1]/2);
 
@@ -2527,7 +2527,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Matrix<Double> xform(2,2);
     xform=0.0;xform.diagonal()=1.0;
 
-    Vector<Double> projparams(2); 
+    Vector<Double> projparams(2);
     projparams = 0.0;
     if( useNCP==true ) { projparams[0]=0.0, projparams[1]=1/tan(refCoord(1));   }
     Projection projTo( projection.type(), projparams );
@@ -2544,8 +2544,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //defining observatory...needed for position on earth
     // get the first ms for multiple MSes
-    
-    
+
+
     obslocation=obsPosition;
     ObsInfo myobsinfo;
     myobsinfo.setTelescope(telescop);
@@ -2570,20 +2570,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
         Int nspw=msc.spectralWindow().nrow();
         spwids.resize(nspw);
-        indgen(spwids); 
+        indgen(spwids);
       }
     MFrequency::Types dataFrame=(MFrequency::Types)msc.spectralWindow().measFreqRef()(spwids[0]);
     Vector<Double> dataChanFreq, dataChanWidth;
     std::vector<std::vector<Int> > averageWhichChan;
     std::vector<std::vector<Int> > averageWhichSPW;
     std::vector<std::vector<Double> > averageChanFrac;
-    
+
     if(spwids.nelements()==1)
       {
         dataChanFreq=msc.spectralWindow().chanFreq()(spwids[0]);
         dataChanWidth=msc.spectralWindow().chanWidth()(spwids[0]);
       }
-    else 
+    else
       {
 	if(!MSTransformRegridder::combineSpwsCore(os,msobj, spwids,dataChanFreq,dataChanWidth,
 											  averageWhichChan,averageWhichSPW,averageChanFrac))
@@ -2600,14 +2600,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         Int hichan = nDataChan-1;
         Double diff_fmin, diff_fmax;
         Bool ascending = dataChanFreq[nDataChan-1] - dataChanFreq[0] > 0;
-        for(Int ichan = 0; ichan < nDataChan; ichan++) 
+        for(Int ichan = 0; ichan < nDataChan; ichan++)
           {
-            diff_fmin = dataChanFreq[ichan] - datafstart;  
-            diff_fmax = datafend - dataChanFreq[ichan];  
+            diff_fmin = dataChanFreq[ichan] - datafstart;
+            diff_fmax = datafend - dataChanFreq[ichan];
             // freqmin and freqmax should corresponds to the channel edges
-            if(ascending) 
+            if(ascending)
               {
-                
+
                 if( diff_fmin > 0 &&  diff_fmin <= dataChanWidth[ichan]/2. )
                   {
                     lochan = ichan;
@@ -2626,18 +2626,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 else if( diff_fmin > 0 && diff_fmin <= dataChanWidth[ichan]/2. )
                   {
                     lochan = ichan;
-                  }   
+                  }
               }
            }
         chanStart = lochan;
         chanEnd = hichan;
-        if (lochan > hichan) 
+        if (lochan > hichan)
           {
             chanStart=hichan;
-            chanEnd=lochan; 
+            chanEnd=lochan;
           }
-        Vector<Double> tempChanFreq = dataChanFreq(Slice(chanStart,chanEnd-chanStart+1,1)); 
-        Vector<Double> tempChanWidth = dataChanWidth(Slice(chanStart,chanEnd-chanStart+1,1)); 
+        Vector<Double> tempChanFreq = dataChanFreq(Slice(chanStart,chanEnd-chanStart+1,1));
+        Vector<Double> tempChanWidth = dataChanWidth(Slice(chanStart,chanEnd-chanStart+1,1));
         dataChanFreq.resize(tempChanFreq.nelements());
         dataChanWidth.resize(tempChanWidth.nelements());
         dataChanFreq = tempChanFreq;
@@ -2645,7 +2645,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     Quantity qrestfreq = restFreq.nelements() >0 ? restFreq[0]: Quantity(0.0, "Hz");
     String cubemode;
-    if ( qrestfreq.getValue("Hz")==0 ) 
+    if ( qrestfreq.getValue("Hz")==0 )
       {
         MSDopplerUtil msdoppler(msobj);
         Vector<Double> restfreqvec;
@@ -2657,16 +2657,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           if ( cubemode=="channel" || cubemode=="frequency" )
             {
               //Double provisional_restfreq = msc.spectralWindow().refFrequency()(spwids(0));
-              //By PLWG request, changed to center (mean) frequency of the selected spws -2015-06-22(TT) 
+              //By PLWG request, changed to center (mean) frequency of the selected spws -2015-06-22(TT)
               Double provisional_restfreq = (datafend+datafstart)/2.0;
               qrestfreq = Quantity(provisional_restfreq, "Hz");
               os << LogIO::WARN << "No rest frequency info, using the center of the selected spw(s):"
-                 << provisional_restfreq <<" Hz. Velocity labelling may not be correct." 
+                 << provisional_restfreq <<" Hz. Velocity labelling may not be correct."
                  << LogIO::POST;
-            } 
+            }
           else { // must be vel mode
             throw(AipsError("No valid rest frequency is defined in the data, please specify the restfreq parameter") );
-            } 
+            }
         }
       }
     Double refPix;
@@ -2679,78 +2679,78 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       dataChanFreq=mdop.shiftFrequency(dataChanFreq);
       dataChanWidth=mdop.shiftFrequency(dataChanWidth);
     }
-    
-    if (!getImFreq(chanFreq, chanFreqStep, refPix, specmode, obsEpoch, 
+
+    if (!getImFreq(chanFreq, chanFreqStep, refPix, specmode, obsEpoch,
 		   obsPosition, dataChanFreq, dataChanWidth, dataFrame, qrestfreq, freqmin, freqmax,
 		   phaseCenterToUse))
       throw(AipsError("Failed to determine channelization parameters"));
 
     Bool nonLinearFreq(false);
     String veltype_p=veltype;
-    veltype_p.upcase(); 
+    veltype_p.upcase();
     if(veltype_p.contains("OPTICAL") || veltype_p.matches("Z") || veltype_p.contains("BETA") ||
-         veltype_p.contains("RELATI") || veltype_p.contains("GAMMA")) 
+         veltype_p.contains("RELATI") || veltype_p.contains("GAMMA"))
       {
         nonLinearFreq= true;
       }
 
     SpectralCoordinate mySpectral;
     Double stepf;
-    if(!nonLinearFreq) 
+    if(!nonLinearFreq)
     //TODO: velocity mode default start case (use last channels?)
       {
         Double startf=chanFreq[0];
         //Double stepf=chanFreqStep[0];
-        if(chanFreq.nelements()==1) 
+        if(chanFreq.nelements()==1)
           {
             stepf=chanFreqStep[0];
           }
-        else 
-          { 
+        else
+          {
             stepf=chanFreq[1]-chanFreq[0];
           }
         Double restf=qrestfreq.getValue("Hz");
 	//stepf=9e8;
         if ( mode=="mfs" and restf == 0.0 ) restf = restFreq[0].getValue("Hz");
         //cerr<<" startf="<<startf<<" stepf="<<stepf<<" refPix="<<refPix<<" restF="<<restf<<endl;
-        // once NOFRAME is implemented do this 
-        if(mode=="cubedata") 
+        // once NOFRAME is implemented do this
+        if(mode=="cubedata")
           {
-      //       mySpectral = SpectralCoordinate(freqFrameValid ? MFrequency::Undefined : MFrequency::REST, 
-             mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST? 
-                                             MFrequency::REST : MFrequency::Undefined, 
+      //       mySpectral = SpectralCoordinate(freqFrameValid ? MFrequency::Undefined : MFrequency::REST,
+             mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST?
+                                             MFrequency::REST : MFrequency::Undefined,
         	                             startf, stepf, refPix, restf);
           }
-	else if(mode=="cubesource") 
+	else if(mode=="cubesource")
           {
 	    /*stepf=chanFreq.nelements() > 1 ?(freqmax-freqmin)/Double(chanFreq.nelements()-1) : freqmax-freqmin;
 	    startf=freqmin+stepf/2.0;
 	    */
-             mySpectral = SpectralCoordinate(MFrequency::REST, 
+             mySpectral = SpectralCoordinate(MFrequency::REST,
         	                             startf, stepf, refPix, restf);
           }
-        else 
+        else
           {
-             mySpectral = SpectralCoordinate(freqFrameValid ? freqFrame : MFrequency::REST, 
+             mySpectral = SpectralCoordinate(freqFrameValid ? freqFrame : MFrequency::REST,
 		startf, stepf, refPix, restf);
           }
       }
-    else 
+    else
       { // nonlinear freq coords - use tabular setting
-        // once NOFRAME is implemented do this 
-        if(mode=="cubedata") 
+        // once NOFRAME is implemented do this
+        if(mode=="cubedata")
           {
             //mySpectral = SpectralCoordinate(freqFrameValid ? MFrequency::Undefined : MFrequency::REST,
-            mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST ? 
+            mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST ?
                                             MFrequency::REST : MFrequency::Undefined,
                                             chanFreq, (Double)qrestfreq.getValue("Hz"));
           }
-	else if (mode=="cubesource") 
+	else if (mode=="cubesource")
           {
             mySpectral = SpectralCoordinate(MFrequency::REST,
                                             chanFreq, (Double)qrestfreq.getValue("Hz"));
           }
-        else 
+        else
           {
             mySpectral = SpectralCoordinate(freqFrameValid ? freqFrame : MFrequency::REST,
                  chanFreq, (Double)qrestfreq.getValue("Hz"));
@@ -2760,31 +2760,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //for(uInt k=1 ; k < restFreq.nelements(); ++k)
       //mySpectral.setRestFrequency(restFreq[k].getValue("Hz"));
-     
+
     uInt nrestfreq = restFreq.nelements();
     if ( nrestfreq > 1 ) {
       Vector<Double> restfreqval( nrestfreq - 1 );
       for ( uInt k=1 ; k < nrestfreq; ++k ) {
         restfreqval[k-1] = restFreq[k].getValue("Hz");
-      }    
+      }
       mySpectral.setRestFrequencies(restfreqval, 0, true);
     }
 
     // no longer needed, done inside SIImageStore
     //if ( freqFrameValid ) {
-    // mySpectral.setReferenceConversion(MFrequency::LSRK,obsEpoch,obsPosition,phaseCenterToUse);   
+    // mySpectral.setReferenceConversion(MFrequency::LSRK,obsEpoch,obsPosition,phaseCenterToUse);
     //}
 
     //    cout << "RF from coordinate : " << mySpectral.restFrequency() << endl;
 
     ////////////////// Stokes Coordinate
-   
+
     Vector<Int> whichStokes = decideNPolPlanes(stokes);
     if(whichStokes.nelements()==0)
       throw(AipsError("Stokes selection of " + stokes + " is invalid"));
     StokesCoordinate myStokes(whichStokes);
 
-    //////////////////  Build Full coordinate system. 
+    //////////////////  Build Full coordinate system.
 
     //CoordinateSystem csys;
     csys.addCoordinate(myRaDec);
@@ -2803,7 +2803,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     imshape[0] = imsize[0];
     imshape[1] = imsize[0];
     imshape[2] = whichStokes.nelements();
-    imshape[3] = chanFreq.nelements(); 
+    imshape[3] = chanFreq.nelements();
     //toRecord();
     //////////////// Set Observatory info, if MS is provided.
     // (remove this section after verified...)
@@ -2817,14 +2817,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	MPosition obsPosition;
 	if(!(MeasTable::Observatory(obsPosition, telescop)))
 	  {
-	    os << LogIO::WARN << "Did not get the position of " << telescop 
+	    os << LogIO::WARN << "Did not get the position of " << telescop
 	       << " from data repository" << LogIO::POST;
-	    os << LogIO::WARN 
+	    os << LogIO::WARN
 	       << "Please contact CASA to add it to the repository."
 	       << LogIO::POST;
 	    os << LogIO::WARN << "Frequency conversion will not work " << LogIO::POST;
 	  }
-	
+
 	ObsInfo myobsinfo;
 	myobsinfo.setTelescope(telescop);
 	myobsinfo.setPointingCenter(mvPhaseCenter);
@@ -2837,7 +2837,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }// if MS is provided.
       ***/
     } // end of else when coordsys record is not defined...
- 
+
     //    cout << " ----- ----- ------ ------ CSYS WORLD AXIS UNITS : " << csys.worldAxisUnits() << endl;
 
    return csys;
@@ -2852,7 +2852,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #endif
   {
     LogIO os( LogOrigin("SynthesisParamsImage","buildCoordinateSystem",WHERE) );
-  
+
 
     // get the first ms for multiple MSes
 #ifdef USEVIVB2
@@ -2865,7 +2865,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if( phaseCenterFieldId != -1 )
       {
 	MSFieldColumns msfield(msobj.field());
-	phaseCenterToUse=msfield.phaseDirMeas( phaseCenterFieldId ); 
+	phaseCenterToUse=msfield.phaseDirMeas( phaseCenterFieldId );
       }
     // Setup Phase center if it is specified only by field id.
 
@@ -2877,9 +2877,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     MVAngle dec=mvPhaseCenter.get()(1);
     Vector<Double> refCoord(2);
-    refCoord(0)=ra.get().getValue();    
+    refCoord(0)=ra.get().getValue();
     refCoord(1)=dec;
-    Vector<Double> refPixel(2); 
+    Vector<Double> refPixel(2);
     refPixel(0) = Double(imsize[0]/2);
     refPixel(1) = Double(imsize[1]/2);
 
@@ -2889,7 +2889,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Matrix<Double> xform(2,2);
     xform=0.0;xform.diagonal()=1.0;
 
-    Vector<Double> projparams(2); 
+    Vector<Double> projparams(2);
     projparams = 0.0;
     if( useNCP==true ) { projparams[0]=0.0, projparams[1]=1/tan(refCoord(1));   }
     Projection projTo( projection.type(), projparams );
@@ -2950,7 +2950,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
         Int nspw=msc.spectralWindow().nrow();
         spwids.resize(nspw);
-        indgen(spwids); 
+        indgen(spwids);
       }
     MFrequency::Types dataFrame=(MFrequency::Types)msc.spectralWindow().measFreqRef()(spwids[0]);
     Vector<Double> dataChanFreq, dataChanWidth;
@@ -2959,7 +2959,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         dataChanFreq=msc.spectralWindow().chanFreq()(spwids[0]);
         dataChanWidth=msc.spectralWindow().chanWidth()(spwids[0]);
       }
-    else 
+    else
       {
         SubMS thems(msobj);
         if(!thems.combineSpws(spwids,true,dataChanFreq,dataChanWidth))
@@ -2968,9 +2968,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             os << LogIO::SEVERE << "Error combining SpWs" << LogIO::POST;
           }
       }
-    
+
     Quantity qrestfreq = restFreq.nelements() >0 ? restFreq[0]: Quantity(0.0, "Hz");
-    if( qrestfreq.getValue("Hz")==0 ) 
+    if( qrestfreq.getValue("Hz")==0 )
       {
 #ifdef USEVIVB2
 	///// TTCheck
@@ -2991,7 +2991,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Vector<Double> chanFreqStep;
     String specmode;
 
-    //for mfs 
+    //for mfs
     Double freqmin=0, freqmax=0;
 #ifdef USEVIVB2
     vi2->getFreqInSpwRange(freqmin,freqmax,freqFrameValid? freqFrame:MFrequency::REST );
@@ -2999,62 +2999,62 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     rvi->getFreqInSpwRange(freqmin,freqmax,freqFrameValid? freqFrame:MFrequency::REST );
 #endif
 
-    if (!getImFreq(chanFreq, chanFreqStep, refPix, specmode, obsEpoch, 
+    if (!getImFreq(chanFreq, chanFreqStep, refPix, specmode, obsEpoch,
 		   obsPosition, dataChanFreq, dataChanWidth, dataFrame, qrestfreq, freqmin, freqmax,
 		   phaseCenterToUse))
       throw(AipsError("Failed to determine channelization parameters"));
 
     Bool nonLinearFreq(false);
     String veltype_p=veltype;
-    veltype_p.upcase(); 
+    veltype_p.upcase();
     if(veltype_p.contains("OPTICAL") || veltype_p.matches("Z") || veltype_p.contains("BETA") ||
-         veltype_p.contains("RELATI") || veltype_p.contains("GAMMA")) 
+         veltype_p.contains("RELATI") || veltype_p.contains("GAMMA"))
       {
         nonLinearFreq= true;
       }
 
     SpectralCoordinate mySpectral;
     Double stepf;
-    if(!nonLinearFreq) 
+    if(!nonLinearFreq)
     //TODO: velocity mode default start case (use last channels?)
       {
         Double startf=chanFreq[0];
         //Double stepf=chanFreqStep[0];
-        if(chanFreq.nelements()==1) 
+        if(chanFreq.nelements()==1)
           {
             stepf=chanFreqStep[0];
           }
-        else 
-          { 
+        else
+          {
             stepf=chanFreq[1]-chanFreq[0];
           }
         Double restf=qrestfreq.getValue("Hz");
         //cerr<<" startf="<<startf<<" stepf="<<stepf<<" refPix="<<refPix<<" restF="<<restf<<endl;
-        // once NOFRAME is implemented do this 
-        if(mode=="cubedata") 
+        // once NOFRAME is implemented do this
+        if(mode=="cubedata")
           {
-      //       mySpectral = SpectralCoordinate(freqFrameValid ? MFrequency::Undefined : MFrequency::REST, 
-             mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST? 
-                                             MFrequency::REST : MFrequency::Undefined, 
+      //       mySpectral = SpectralCoordinate(freqFrameValid ? MFrequency::Undefined : MFrequency::REST,
+             mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST?
+                                             MFrequency::REST : MFrequency::Undefined,
         	                             startf, stepf, refPix, restf);
           }
-        else 
+        else
           {
-             mySpectral = SpectralCoordinate(freqFrameValid ? freqFrame : MFrequency::REST, 
+             mySpectral = SpectralCoordinate(freqFrameValid ? freqFrame : MFrequency::REST,
 		startf, stepf, refPix, restf);
           }
       }
-    else 
+    else
       { // nonlinear freq coords - use tabular setting
-        // once NOFRAME is implemented do this 
-        if(mode=="cubedata") 
+        // once NOFRAME is implemented do this
+        if(mode=="cubedata")
           {
             //mySpectral = SpectralCoordinate(freqFrameValid ? MFrequency::Undefined : MFrequency::REST,
-            mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST ? 
+            mySpectral = SpectralCoordinate(freqFrame == MFrequency::REST ?
                                             MFrequency::REST : MFrequency::Undefined,
                                             chanFreq, (Double)qrestfreq.getValue("Hz"));
           }
-        else 
+        else
           {
             mySpectral = SpectralCoordinate(freqFrameValid ? freqFrame : MFrequency::REST,
                  chanFreq, (Double)qrestfreq.getValue("Hz"));
@@ -3066,19 +3066,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       mySpectral.setRestFrequency(restFreq[k].getValue("Hz"));
 
     if ( freqFrameValid ) {
-      mySpectral.setReferenceConversion(MFrequency::LSRK,obsEpoch,obsPosition,phaseCenterToUse);   
+      mySpectral.setReferenceConversion(MFrequency::LSRK,obsEpoch,obsPosition,phaseCenterToUse);
     }
 
     //    cout << "RF from coordinate : " << mySpectral.restFrequency() << endl;
 
     ////////////////// Stokes Coordinate
-   
+
     Vector<Int> whichStokes = decideNPolPlanes(stokes);
     if(whichStokes.nelements()==0)
       throw(AipsError("Stokes selection of " + stokes + " is invalid"));
     StokesCoordinate myStokes(whichStokes);
 
-    //////////////////  Build Full coordinate system. 
+    //////////////////  Build Full coordinate system.
 
     CoordinateSystem csys;
     csys.addCoordinate(myRaDec);
@@ -3118,85 +3118,85 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return outdir;
   }
-  
-  Bool SynthesisParamsImage::getImFreq(Vector<Double>& chanFreq, Vector<Double>& chanFreqStep, 
+
+  Bool SynthesisParamsImage::getImFreq(Vector<Double>& chanFreq, Vector<Double>& chanFreqStep,
                                        Double& refPix, String& specmode,
-                                       const MEpoch& obsEpoch, const MPosition& obsPosition, 
-                                       const Vector<Double>& dataChanFreq, 
+                                       const MEpoch& obsEpoch, const MPosition& obsPosition,
+                                       const Vector<Double>& dataChanFreq,
                                        const Vector<Double>& dataChanWidth,
-                                       const MFrequency::Types& dataFrame, 
+                                       const MFrequency::Types& dataFrame,
                                        const Quantity& qrestfreq, const Double& freqmin, const Double& freqmax,
-				       const MDirection& phaseCenter) 
+				       const MDirection& phaseCenter)
   {
 
-    String inStart, inStep; 
+    String inStart, inStep;
     specmode = findSpecMode(mode);
     String freqframe;
     Bool verbose("true"); // verbose logging messages from calcChanFreqs
     LogIO os( LogOrigin("SynthesisParamsImage","getImFreq",WHERE) );
 
-    refPix=0.0; 
+    refPix=0.0;
     Bool descendingfreq(false);
     Bool descendingoutfreq(false);
 
     if( mode.contains("cube") )
-      { 
+      {
         String restfreq=QuantityToString(qrestfreq);
         // use frame from input start or width in MFreaquency or MRadialVelocity
         freqframe = qmframe!=""? qmframe: MFrequency::showType(freqFrame);
-        // emit warning here if qmframe is used 
+        // emit warning here if qmframe is used
         //
         inStart = start;
         inStep = step;
-        if( specmode=="channel" ) 
+        if( specmode=="channel" )
           {
             inStart = String::toString(chanStart);
-            inStep = String::toString(chanStep); 
-            // negative step -> descending channel indices 
+            inStep = String::toString(chanStep);
+            // negative step -> descending channel indices
             if (inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
             // input frame is the data frame
             //freqframe = MFrequency::showType(dataFrame);
           }
-        else if( specmode=="frequency" ) 
+        else if( specmode=="frequency" )
           {
             //if ( freqStart.getValue("Hz") == 0 && freqStart.getUnit() != "" ) { // default start
             //start = String::toString( freqmin ) + freqStart.getUnit();
             //}
             //else {
-            //start = String::toString( freqStart.getValue(freqStart.getUnit()) )+freqStart.getUnit();  
+            //start = String::toString( freqStart.getValue(freqStart.getUnit()) )+freqStart.getUnit();
             //}
-            //step = String::toString( freqStep.getValue(freqStep.getUnit()) )+freqStep.getUnit();  
+            //step = String::toString( freqStep.getValue(freqStep.getUnit()) )+freqStep.getUnit();
             // negative freq width -> descending freq ordering
             if(inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
           }
-        else if( specmode=="velocity" ) 
+        else if( specmode=="velocity" )
           {
             // if velStart is empty set start to vel of freqmin or freqmax?
             //if ( velStart.getValue(velStart.getUnit()) == 0 && !(velStart.getUnit().contains("m/s")) ) {
             //  start = "";
             //}
-            //else { 
-            //  start = String::toString( velStart.getValue(velStart.getUnit()) )+velStart.getUnit();  
+            //else {
+            //  start = String::toString( velStart.getValue(velStart.getUnit()) )+velStart.getUnit();
             //}
-            //step = String::toString( velStep.getValue(velStep.getUnit()) )+velStep.getUnit();  
+            //step = String::toString( velStep.getValue(velStep.getUnit()) )+velStep.getUnit();
             // positive velocity width -> descending freq ordering
             if (!inStep.contains(casacore::Regex("^-"))) descendingfreq=true;
           }
 
       if (inStep=='0') inStep="";
 
-      MRadialVelocity mSysVel; 
+      MRadialVelocity mSysVel;
       Quantity qVel;
       MRadialVelocity::Types mRef;
-      if(mode!="cubesource") 
+      if(mode!="cubesource")
         {
-	  
-	  
-          if(freqframe=="SOURCE") 
+
+
+          if(freqframe=="SOURCE")
             {
               os << LogIO::SEVERE << "freqframe=\"SOURCE\" is only allowed for mode=\"cubesrc\""
                  << LogIO::EXCEPTION;
-              return false; 
+              return false;
             }
         }
       else // only for cubesrc mode: TODO- check for the ephemeris info.
@@ -3207,22 +3207,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             MRadialVelocity::getType(mRef,sysvelframe);
             mSysVel=MRadialVelocity(qVel,mRef);
           }
-          else // and if no ephemeris info, issue a warning... 
+          else // and if no ephemeris info, issue a warning...
             {  mSysVel=MRadialVelocity();}
         }
       // cubedata mode: input start, step are those of the input data frame
-      if ( mode=="cubedata" ) 
+      if ( mode=="cubedata" )
         {
           freqframe=MFrequency::showType(dataFrame);
           freqFrameValid=false; // no conversion for vb.lsrfrequency()
         }
       //if ( mode=="cubedata" ) freqframe=MFrequency::REST;
-      
-      // *** NOTE *** 
+
+      // *** NOTE ***
       // calcChanFreqs alway returns chanFreq in
-      // ascending freq order. 
-      // for step < 0 calcChanFreqs returns chanFreq that 
-      // contains start freq. in its last element of the vector. 
+      // ascending freq order.
+      // for step < 0 calcChanFreqs returns chanFreq that
+      // contains start freq. in its last element of the vector.
       //
       os << LogIO::DEBUG1<<"mode="<<mode<<" specmode="<<specmode<<" inStart="<<inStart
          <<" inStep="<<inStep<<" restfreq="<<restfreq<<" freqframe="<<freqframe
@@ -3234,7 +3234,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       Double dummy; // dummy variable  - weightScale is not used here
       Bool rst=MSTransformRegridder::calcChanFreqs(os,
-                           chanFreq, 
+                           chanFreq,
                            chanFreqStep,
                            dummy,
                            dataChanFreq,
@@ -3250,13 +3250,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                            restfreq,
                            freqframe,
                            veltype,
-                           verbose, 
+                           verbose,
                            mSysVel
                            );
 
-      if( nchan==-1 ) 
-	{ 
-	  nchan = chanFreq.nelements(); 
+      if( nchan==-1 )
+	{
+	  nchan = chanFreq.nelements();
 	  os << LogIO::DEBUG1 << "Setting nchan to number of selected channels : " << nchan << LogIO::POST;
 	}
 
@@ -3274,8 +3274,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
        //if (descendingfreq && !descendingoutfreq) {
-      if ((specmode=="channel" && descendingfreq==1) 
-          || (specmode!="channel" && (descendingfreq != descendingoutfreq))) { 
+      if ((specmode=="channel" && descendingfreq==1)
+          || (specmode!="channel" && (descendingfreq != descendingoutfreq))) {
         // reverse the freq vector if necessary so the first element can be
         // used to set spectralCoordinates in all the cases.
         //
@@ -3297,8 +3297,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         refPix = 0.0;
 	chanFreqStep[0] = freqmax - freqmin;
       }
-      else { 
-        chanFreq[0] = refFreq.getValue("Hz"); 
+      else {
+        chanFreq[0] = refFreq.getValue("Hz");
 	// Set the new reffreq to be the refPix (CAS-9518)
         refPix  = 0.0; // (refFreq.getValue("Hz") - freqmean)/chanFreqStep[0];
 	// A larger bandwidth to compensate for the shifted reffreq (CAS-9518)
@@ -3326,22 +3326,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     String checkspecmode("");
     if(mode.contains("cube")) {
       checkspecmode = findSpecMode(mode);
-    } 
+    }
     if(checkspecmode!="") {
       MFrequency::Types mfreqframe = frame!="" ? MFrequency::typeFromString(frame):MFrequency::LSRK;
       if(checkspecmode=="channel") {
-	inStartFreq=-1.0;  
+	inStartFreq=-1.0;
       }
       else {
 	if(checkspecmode=="frequency") {
-	  inStartFreq = freqStart.get("Hz").getValue();  
+	  inStartFreq = freqStart.get("Hz").getValue();
 	}
 	else if(checkspecmode=="velocity") {
 	  MDoppler::Types DopType;
 	  MDoppler::getType(DopType, veltype);
 	  MDoppler mdop(velStart,DopType);
 	  Quantity qrestfreq = restFreq.nelements() >0 ? restFreq[0]: Quantity(0.0, "Hz");
-	  inStartFreq = MFrequency::fromDoppler(mdop, qrestfreq.getValue(Unit("Hz")), mfreqframe).getValue(); 
+	  inStartFreq = MFrequency::fromDoppler(mdop, qrestfreq.getValue(Unit("Hz")), mfreqframe).getValue();
 	}
       }
     }
@@ -3360,7 +3360,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // velocity: assume unset if velStart => 0.0 with no unit
       //           assume unset if velStep => 0.0 with/without unit
       if ( !(velStart.getValue()==0.0 && velStart.getUnit()=="" ) ||
-           !( velStep.getValue()==0.0)) { 
+           !( velStep.getValue()==0.0)) {
         specmode="velocity";
       }
       else if ( !(freqStart.getValue()==0.0 && freqStart.getUnit()=="") ||
@@ -3375,26 +3375,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Vector<Int> SynthesisParamsImage::decideNPolPlanes(const String& stokes) const
   {
     Vector<Int> whichStokes(0);
-    if(stokes=="I" || stokes=="Q" || stokes=="U" || stokes=="V" || 
-       stokes=="RR" ||stokes=="LL" || 
+    if(stokes=="I" || stokes=="Q" || stokes=="U" || stokes=="V" ||
+       stokes=="RR" ||stokes=="LL" ||
        stokes=="XX" || stokes=="YY" ) {
       whichStokes.resize(1);
       whichStokes(0)=Stokes::type(stokes);
     }
-    else if(stokes=="IV" || stokes=="IQ" || 
+    else if(stokes=="IV" || stokes=="IQ" ||
 	    stokes=="RRLL" || stokes=="XXYY" ||
 	    stokes=="QU" || stokes=="UV"){
       whichStokes.resize(2);
-      
+
       if(stokes=="IV"){ whichStokes[0]=Stokes::I; whichStokes[1]=Stokes::V;}
       else if(stokes=="IQ"){whichStokes[0]=Stokes::I; whichStokes[1]=Stokes::Q;}
       else if(stokes=="RRLL"){whichStokes[0]=Stokes::RR; whichStokes[1]=Stokes::LL;}
       else if(stokes=="XXYY"){whichStokes[0]=Stokes::XX; whichStokes[1]=Stokes::YY; }
       else if(stokes=="QU"){whichStokes[0]=Stokes::Q; whichStokes[1]=Stokes::U; }
       else if(stokes=="UV"){ whichStokes[0]=Stokes::U; whichStokes[1]=Stokes::V; }
-	
+
     }
-  
+
     else if(stokes=="IQU" || stokes=="IUV") {
       whichStokes.resize(3);
       if(stokes=="IUV")
@@ -3407,7 +3407,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       whichStokes(0)=Stokes::I; whichStokes(1)=Stokes::Q;
       whichStokes(2)=Stokes::U; whichStokes(3)=Stokes::V;
     }
-      
+
     return whichStokes;
   }// decidenpolplanes
 
@@ -3417,7 +3417,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( imsize[0]<=0 || imsize[1]<=0 || nStokes<=0 || nchan<=0 )
       {
-	throw(AipsError("Internal Error : Image shape is invalid : [" + String::toString(imsize[0]) + "," + String::toString(imsize[1]) + "," + String::toString(nStokes) + "," + String::toString(nchan) + "]" )); 
+	throw(AipsError("Internal Error : Image shape is invalid : [" + String::toString(imsize[0]) + "," + String::toString(imsize[1]) + "," + String::toString(nStokes) + "," + String::toString(nchan) + "]" ));
       }
 
     return IPosition( 4, imsize[0], imsize[1], nStokes, nchan );
@@ -3431,8 +3431,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Record SynthesisParamsImage::updateParams(const Record& impar)
   {
       Record newimpar( impar );
-      if ( impar.isDefined("csys") ) 
-       { 
+      if ( impar.isDefined("csys") )
+       {
            Vector<Int> newimsize(2);
            newimsize[0] = imshape[0];
            newimsize[1] = imshape[1];
@@ -3445,25 +3445,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                cells[0] = String::toString(-1*cdelta[0]) + "rad";
                cells[1] = String::toString(-1*cdelta[1]) + "rad";
                newimpar.define("cell", cells );
-             } 
+             }
            if ( newimpar.isDefined("stokes1") )
              {
                Record stokesRec = newimpar.subRecord("stokes1");
-               Vector<String> stokesvecs = stokesRec.asArrayString("stokes"); 
+               Vector<String> stokesvecs = stokesRec.asArrayString("stokes");
                String stokesStr;
                for (uInt j = 0; j < stokesvecs.nelements(); j++)
                  {
                      stokesStr+=stokesvecs[j];
                  }
              }
-           if ( newimpar.isDefined("nchan") ) 
+           if ( newimpar.isDefined("nchan") )
              {
                newimpar.define("nchan",imshape[2]);
              }
-           if ( newimpar.isDefined("spectral2") ) 
+           if ( newimpar.isDefined("spectral2") )
              {
                Record specRec = newimpar.subRecord("spectral2");
-               if ( specRec.isDefined("restfreqs") ) 
+               if ( specRec.isDefined("restfreqs") )
                  {
                    Vector<Double> restfs = specRec.asArrayDouble("restfreqs");
                    Vector<String> restfstrs(restfs.nelements());
@@ -3474,7 +3474,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                //outframe
                //sysvel
                //sysvelframe
-             }      
+             }
         }
       return newimpar;
   }
@@ -3533,10 +3533,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	String deconvolver;
 	err += readVal( inrec, String("deconvolver"), deconvolver );
-	if( deconvolver== "mtmfs" ) 
-	  { mType="multiterm"; }// Takes precedence over imagemosaic
+	if( deconvolver== "mtmfs" || deconvolver== "asp")
+	  { mType="multiterm"; cout << "UtilMethods setting mType" << endl;}// Takes precedence over imagemosaic
 
-	// facets	
+	// facets
 	err += readVal( inrec, String("facets"), facets);
 	// chanchunks
 	err += readVal( inrec, String("chanchunks"), chanchunks);
@@ -3577,8 +3577,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( ftmachine=="awprojectft" && cfCache=="" )
 	  {cfCache=imageName+".cf"; }
 
-	if( ftmachine=="awprojectft" && 
-	    usePointing==True && 
+	if( ftmachine=="awprojectft" &&
+	    usePointing==True &&
 	    pointingOffsetSigDev.nelements() != 2 )
 	  {
 	    // Set the default to a large value so that it behaves like CASA 5.6's usepointing=True.
@@ -3588,15 +3588,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 
 	err += verify();
-	
+
       }
     catch(AipsError &x)
       {
 	err = err + x.getMesg() + "\n";
       }
-      
+
       if( err.length()>0 ) throw(AipsError("Invalid Gridding/FTM Parameter set : " + err));
-      
+
   }
 
   String SynthesisParamsGrid::verify() const
@@ -3608,15 +3608,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( imageName=="" ) {err += "Please supply an image name\n";}
 
-    if( (ftmachine != "gridft") && (ftmachine != "wprojectft") && 
-	(ftmachine != "mosaicft") && (ftmachine != "awprojectft") && 
+    if( (ftmachine != "gridft") && (ftmachine != "wprojectft") &&
+	(ftmachine != "mosaicft") && (ftmachine != "awprojectft") &&
 	(ftmachine != "mawprojectft") && (ftmachine != "protoft") &&
 	(ftmachine != "sd"))
       { err += "Invalid ftmachine name. Must be one of 'gridft', 'wprojectft', 'mosaicft', 'awprojectft', 'mawpojectft'";   }
 
-    if( ((ftmachine=="mosaicft") && (mType=="imagemosaic"))  || 
+    if( ((ftmachine=="mosaicft") && (mType=="imagemosaic"))  ||
 	((ftmachine=="awprojectft") && (mType=="imagemosaic")) )
-      {  err +=  "Cannot use " + ftmachine + " with " + mType + 
+      {  err +=  "Cannot use " + ftmachine + " with " + mType +
 	  " because it is a redundant choice for mosaicing. "
 	  "In the future, we may support the combination to signal the use of single-pointing sized image grids during gridding and iFT, "
 	  "and only accumulating it on the large mosaic image. For now, please set either mappertype='default' to get mosaic gridding "
@@ -3635,7 +3635,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if((ftmachine=="awprojectft") && (facets>1) )
       {err += "The awprojectft gridder supports A- and W-Projection. "
 	  "Instead of using facets>1 to deal with the W-term, please set the number of wprojplanes to a value > 1 "
-	  "to trigger the combined AW-Projection algorithm. \n";  } // Also, the way the AWP cfcache is managed, even if all facets share a common one so that they reuse convolution functions, the first facet's gridder writes out the avgPB and all others see that it's there and don't compute their own. As a result, the code will run, but the first facet's weight image will be duplicated for all facets.  If needed, this must be fixed in the way the AWP gridder manages its cfcache. But, since the AWP gridder supports joint A and W projection, facet support may never be needed in the first place... 
+	  "to trigger the combined AW-Projection algorithm. \n";  } // Also, the way the AWP cfcache is managed, even if all facets share a common one so that they reuse convolution functions, the first facet's gridder writes out the avgPB and all others see that it's there and don't compute their own. As a result, the code will run, but the first facet's weight image will be duplicated for all facets.  If needed, this must be fixed in the way the AWP gridder manages its cfcache. But, since the AWP gridder supports joint A and W projection, facet support may never be needed in the first place...
 
     if((ftmachine=="awprojectft") && (wprojplanes==-1) )
       {err +="The awprojectft gridder does not support wprojplanes=-1 for automatic calculation. Please pick a value >1" ;}
@@ -3665,11 +3665,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     gridder=ftmachine;
     padding=1.2;
     useAutoCorr=false;
-    useDoublePrec=true; 
-    wprojplanes=1; 
-    convFunc="SF"; 
+    useDoublePrec=true;
+    wprojplanes=1;
+    convFunc="SF";
     vpTable="";
-    
+
     // facets
     facets=1;
 
@@ -3712,7 +3712,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Mapper type
     mType = String("default");
-    
+
   }
 
   Record SynthesisParamsGrid::toRecord() const
@@ -3730,7 +3730,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     gridpar.define("facets", facets);
     gridpar.define("chanchunks", chanchunks);
-    
+
     gridpar.define("interpolation",interpolation);
 
     gridpar.define("distance", QuantityToString(distance));
@@ -3793,14 +3793,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     try
       {
-	
+
 	err += readVal( inrec, String("imagename"), imageName );
 	err += readVal( inrec, String("deconvolver"), algorithm );
 
 
 	//err += readVal( inrec, String("startmodel"), startModel );
 	// startmodel parsing copied from SynthesisParamsImage. Clean this up !!!
-        if( inrec.isDefined("startmodel") ) 
+        if( inrec.isDefined("startmodel") )
           {
             if( inrec.dataType("startmodel")==TpString )
 	      {
@@ -3813,7 +3813,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  }
 		else {startModel.resize();}
 	      }
-	    else if( inrec.dataType("startmodel")==TpArrayString || 
+	    else if( inrec.dataType("startmodel")==TpArrayString ||
 		     inrec.dataType("startmodel")==TpArrayBool)
 	      {
 		err += readVal( inrec, String("startmodel"), startModel );
@@ -3831,7 +3831,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	err += readVal( inrec, String("scalebias"), scalebias );
 
         err += readVal( inrec, String("usemask"), maskType );
-        if( maskType=="auto-thresh" ) 
+        if( maskType=="auto-thresh" )
           {
             autoMaskAlgorithm = "thresh";
           }
@@ -3839,7 +3839,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             autoMaskAlgorithm = "thresh2";
           }
-        else if( maskType=="auto-onebox" ) 
+        else if( maskType=="auto-onebox" )
           {
             autoMaskAlgorithm = "onebox";
           }
@@ -3847,25 +3847,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             autoMaskAlgorithm = "";
           }
-              
 
-        if( inrec.isDefined("mask") ) 
+
+        if( inrec.isDefined("mask") )
           {
             if( inrec.dataType("mask")==TpString )
               {
                 err+= readVal( inrec, String("mask"), maskString );
               }
-            else if( inrec.dataType("mask")==TpArrayString ) 
+            else if( inrec.dataType("mask")==TpArrayString )
               {
                 err+= readVal( inrec, String("mask"), maskList );
               }
            }
-        
+
         if( inrec.isDefined("pbmask") )
           {
-            err += readVal( inrec, String("pbmask"), pbMask ); 
+            err += readVal( inrec, String("pbmask"), pbMask );
           }
-        if( inrec.isDefined("maskthreshold") ) 
+        if( inrec.isDefined("maskthreshold") )
           {
             if( inrec.dataType("maskthreshold")==TpString )
               {
@@ -3886,21 +3886,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
 
                 err += readVal( inrec, String("maskthreshold"), fracOfPeak );
-                if( fracOfPeak >=1.0 ) 
+                if( fracOfPeak >=1.0 )
                   {
-                    // maskthreshold is sigma ( * rms = threshold) 
+                    // maskthreshold is sigma ( * rms = threshold)
                     //
                     maskThreshold=String::toString(fracOfPeak);
                     fracOfPeak=0.0;
                   }
               }
-            else 
+            else
               {
                 err += "maskthreshold must be a string, float, or double\n";
               }
            }
-        if( inrec.isDefined("maskresolution") ) 
-          { 
+        if( inrec.isDefined("maskresolution") )
+          {
             if( inrec.dataType("maskresolution")==TpString )
               {
                 err += readVal(inrec, String("maskresolution"), maskResolution );
@@ -3918,20 +3918,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
                 err += readVal( inrec, String("maskresolution"), maskResByBeam );
               }
-            else 
+            else
               {
                 err += "maskresolution must be a string, float, or double\n";
               }
            }
-             
-       
-        if( inrec.isDefined("nmask") ) 
+
+
+        if( inrec.isDefined("nmask") )
           {
             if( inrec.dataType("nmask")==TpInt )
               {
                 err+= readVal(inrec, String("nmask"), nMask );
               }
-            else 
+            else
               {
                 err+= "nmask must be an integer\n";
               }
@@ -3942,7 +3942,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 err+= readVal(inrec, String("autoadjust"), autoAdjust );
               }
-            else 
+            else
               {
                 err+= "autoadjust must be a bool\n";
               }
@@ -3952,14 +3952,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         {
           if (inrec.dataType("fusedthreshold") == TpFloat || inrec.dataType("fusedthreshold") == TpDouble)
             err += readVal(inrec, String("fusedthreshold"), fusedThreshold);
-          else 
+          else
             err += "fusedthreshold must be a float or double";
         }
          if (inrec.isDefined("specmode"))
         {
           if(inrec.dataType("specmode") == TpString)
             err += readVal(inrec, String("specmode"), specmode);
-          else 
+          else
             err += "specmode must be a string";
         }
         //params for the new automasking algorithm
@@ -3969,7 +3969,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 err+= readVal(inrec, String("sidelobethreshold"), sidelobeThreshold );
               }
-            else 
+            else
               {
                 err+= "sidelobethreshold must be a float or double";
               }
@@ -3981,7 +3981,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 err+= readVal(inrec, String("noisethreshold"), noiseThreshold );
               }
-            else 
+            else
               {
                 err+= "noisethreshold must be a float or double";
               }
@@ -3992,7 +3992,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 err+= readVal(inrec, String("lownoisethreshold"), lowNoiseThreshold );
               }
-            else 
+            else
               {
                 err+= "lownoisethreshold must be a float or double";
               }
@@ -4003,7 +4003,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 err+= readVal(inrec, String("negativethreshold"), negativeThreshold );
               }
-            else 
+            else
               {
                 err+= "negativethreshold must be a float or double";
               }
@@ -4014,7 +4014,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 err+= readVal(inrec, String("smoothfactor"), smoothFactor );
               }
-            else 
+            else
               {
                 err+= "smoothfactor must be a float or double";
               }
@@ -4025,7 +4025,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               {
                 err+= readVal(inrec, String("minbeamfrac"), minBeamFrac );
               }
-            else 
+            else
               {
                 if (inrec.dataType("minbeamfrac")==TpInt) {
                   cerr<<"minbeamfrac is int"<<endl;
@@ -4054,7 +4054,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             else {
                 err+= "growiterations must be an integer\n";
             }
-          } 
+          }
         if( inrec.isDefined("dogrowprune"))
           {
             if (inrec.dataType("dogrowprune")==TpBool) {
@@ -4063,7 +4063,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             else {
                 err+= "dogrowprune must be a bool\n";
             }
-          } 
+          }
         if( inrec.isDefined("minpercentchange"))
           {
             if (inrec.dataType("minpercentchange")==TpFloat || inrec.dataType("minpercentchange")==TpDouble ) {
@@ -4073,7 +4073,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 err+= "minpercentchange must be a float or double";
             }
           }
-        if( inrec.isDefined("verbose")) 
+        if( inrec.isDefined("verbose"))
           {
             if (inrec.dataType("verbose")==TpBool ) {
                err+= readVal(inrec, String("verbose"), verbose);
@@ -4106,12 +4106,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                err+= "nsigma must be an int, float or double";
             }
           }
-        if( inrec.isDefined("restoringbeam") )     
+        if( inrec.isDefined("restoringbeam") )
 	  {
 	    String errinfo("");
 	    try {
-	      
-	      if( inrec.dataType("restoringbeam")==TpString )     
+
+	      if( inrec.dataType("restoringbeam")==TpString )
 		{
 		  err += readVal( inrec, String("restoringbeam"), usebeam);
           // FIXME ! usebeam.length() == 0 is a poorly formed conditional, it
@@ -4133,13 +4133,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		  for (uInt i=0;i<bpars.nelements();i++) { errinfo += bpars[i] + " "; }
 
-		  if( bpars.nelements()==1 && bpars[0].length()>0 ) { 
+		  if( bpars.nelements()==1 && bpars[0].length()>0 ) {
 		    if( bpars[0]=="common") { usebeam="common"; }
 		    else {
 		      Quantity axis; stringToQuantity( bpars[0] , axis);
-		      restoringbeam.setMajorMinor( axis, axis ); 
+		      restoringbeam.setMajorMinor( axis, axis );
 		    }
-		  }else if( bpars.nelements()==2 ) { 
+		  }else if( bpars.nelements()==2 ) {
 		    Quantity majaxis, minaxis;
 		    stringToQuantity( bpars[0], majaxis ); stringToQuantity( bpars[1], minaxis );
 		    restoringbeam.setMajorMinor( majaxis, minaxis );
@@ -4158,29 +4158,29 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      restoringbeam = GaussianBeam();
 	      usebeam = String("");
 	    }
-	    
+
 	  }// if isdefined(restoringbeam)
 
-        if( inrec.isDefined("interactive") ) 
-	  {    
-	    if( inrec.dataType("interactive")==TpBool )     
+        if( inrec.isDefined("interactive") )
+	  {
+	    if( inrec.dataType("interactive")==TpBool )
 	      {err += readVal( inrec, String("interactive"), interactive );}
 	    else if ( inrec.dataType("interactive")==TpInt )
 	      {Int inter=0; err += readVal( inrec, String("interactive"), inter); interactive=(Bool)inter;}
 	  }
 
 	//err += readVal( inrec, String("interactive"), interactive );
-	
+
 	err += verify();
-	
+
       }
     catch(AipsError &x)
       {
 	err = err + x.getMesg() + "\n";
       }
-      
+
       if( err.length()>0 ) throw(AipsError("Invalid Deconvolver Parameter set : " + err));
-      
+
   }
 
   String SynthesisParamsDeconv::verify() const
@@ -4188,7 +4188,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     String err;
 
     if( imageName=="" ) {err += "Please supply an image name\n";}
-    
+
     // Allow mask inputs in only one way. User specified OR already on disk. Not both
     if( maskString.length()>0 )
       {
@@ -4201,19 +4201,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if( pbMask < 0.0)
       {err += "pbmask must be a positive value \n"; }
 
-    if(  maskType=="none" ) 
+    if(  maskType=="none" )
       {
         if( maskString!="" || (maskList.nelements()!=0 && maskList[0]!="") )
           {
            cerr<<"maskString="<<maskString<<endl;
            cerr<<"maskList.nelements()="<<maskList.nelements()<<" maskList[0]="<<maskList[0]<<endl;
            err += "mask is specified but usemask='none'. Please set usemask='user' to use the mask parameter\n";}
-      } 
-    if ( fracOfPeak >= 1.0) 
+      }
+    if ( fracOfPeak >= 1.0)
       {err += "fracofpeak must be < 1.0 \n"; }
-    else if ( fracOfPeak < 0.0) 
+    else if ( fracOfPeak < 0.0)
       {err += "fracofpeak must be a positive value \n"; }
-  
+
     return err;
   }
 
@@ -4233,7 +4233,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     autoMaskAlgorithm="thresh";
     maskThreshold="";
     maskResolution="";
-    fracOfPeak=0.0; 
+    fracOfPeak=0.0;
     nMask=0;
     interactive=false;
     autoAdjust=False;
@@ -4255,7 +4255,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("usemask",maskType);
     decpar.define("fusedthreshold", fusedThreshold);
     decpar.define("specmode", specmode);
-    if( maskList.nelements()==1 && maskList[0]=="") 
+    if( maskList.nelements()==1 && maskList[0]=="")
       {
         decpar.define("mask",maskString);
       }
@@ -4263,11 +4263,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         decpar.define("mask",maskList);
     }
     decpar.define("pbmask",pbMask);
-    if (fracOfPeak > 0.0) 
+    if (fracOfPeak > 0.0)
       {
         decpar.define("maskthreshold",fracOfPeak);
       }
-    else 
+    else
       {
         decpar.define("maskthreshold",maskThreshold);
       }

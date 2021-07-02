@@ -72,7 +72,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsMTCleaner(),
     itsMTCsetup(false)
   {
-    itsAlgorithmName=String(/*"mtmfs"*/"mtmfsreal");
+    itsAlgorithmName=String("mtmfs"/*"mtmfsreal"*/);
     if( itsScaleSizes.nelements()==0 ){ itsScaleSizes.resize(1); itsScaleSizes[0]=0.0; }
   }
 
