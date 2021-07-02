@@ -72,7 +72,6 @@
 #include <casa/sstream.h>
 #ifdef _OPENMP
 #include <omp.h>
-#include<stdlib.h>
 #endif
 
 using namespace casacore;

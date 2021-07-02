@@ -79,7 +79,6 @@
 #include <casa/sstream.h>
 #include <casa/iostream.h>
 #include <iomanip>
-#include<stdlib.h>
 using namespace casacore;
 namespace casa{//# CASA namespace
 namespace refim {//# namespace refactor imaging
