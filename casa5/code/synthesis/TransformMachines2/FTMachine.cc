@@ -100,7 +100,7 @@ using namespace casa::vi;
 			   cfStokes_p(), cfCache_p(), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(), 
 			   canComputeResiduals_p(false), toVis_p(true), 
                            numthreads_p(-1), pbLimit_p(0.05),sj_p(0), cmplxImage_p( ), vbutil_p(), phaseCenterTime_p(-1.0), doneThreadPartition_p(-1), briggsWeightor_p(nullptr),
-			   ftmType_p(FTMachine::CORRECTED)
+			   ftmType_p(FTMachine::CORRECTED), avgPBReady_p(false)
   {
     spectralCoord_p=SpectralCoordinate();
     isPseudoI_p=false;
@@ -229,6 +229,7 @@ using namespace casa::vi;
       briggsWeightor_p=other.briggsWeightor_p;
       ft_p=other.ft_p;
       ftmType_p = other.ftmType_p;
+      avgPBReady_p = other.avgPBReady_p;
     };
     return *this;
   };

@@ -572,8 +572,10 @@ Int main(int argc, char **argv)
 	//	cerr << "Sending frequency selection information " <<  mssFreqSel  <<  " to AWP FTM." << endl;
 	ftm->setSpwFreqSelection( mssFreqSel );
 
+
 	if (imagingMode=="weight")    {ftm->setFTMType(casa::refim::FTMachine::WEIGHT);}
 	else if (imagingMode=="psf")  {ftm->setFTMType(casa::refim::FTMachine::PSF);doPSF=true;}
+
       }
       //
       //-------------------------------------------------------------------
@@ -591,6 +593,19 @@ Int main(int argc, char **argv)
 	//	cerr << "image.shape: " << cgrid.shape() << endl;
 	refim::SimpleComponentFTMachine cft;
 	
+	// If no normalization is requested, AWProjectWBFT should not
+	// grid for .weight image.
+	//
+	// This de-couples calculations for .weight, .psf, .residual,
+	// which can now be done independently and in any order.
+	//
+	// The run for .residual image also save the sumwt image,
+	// since that matches what production CASA does.  Which SoW
+	// out of .weight, .psf, or .residual runs is the appropriate
+	// one is unresolved.  Probably all should be used, but this
+	// needs to be carefully worked out.
+	if (!normalize) ftm->setPBReady(true);
+
 	timer.mark();
 	int n=0;
 	//Timer tvi;
@@ -652,8 +667,8 @@ Int main(int argc, char **argv)
 	ftm->getImage(weight, normalize);
 	
 	// Save the SoW as an image.
-	//	if (imagingMode=="residual")
-	if ((imagingMode=="weight") && (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
+	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
+	  //	if ((imagingMode=="weight") && (modelImageName == "")) 
 	{
 	  casacore::Matrix<double> sow_dp=ftm->getSumWeights();
 	  IPosition shp=sow_dp.shape();

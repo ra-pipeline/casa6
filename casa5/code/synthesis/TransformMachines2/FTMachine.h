@@ -385,6 +385,7 @@ public:
   virtual casacore::Long estimateRAM(const casacore::CountedPtr<SIImageStore>& imstore);
 
   virtual void setFTMType(const FTMachine::Type& type) {ftmType_p=type;};
+  virtual void setPBReady(const bool& isready) {avgPBReady_p=isready;};
 protected:
 
   friend class VisModelData;
@@ -550,6 +551,8 @@ protected:
   FFT2D ft_p;
   
   FTMachine::Type ftmType_p;
+
+  casacore::Bool avgPBReady_p;
 
  private:
   virtual casacore::Bool isSD() const {return false;}

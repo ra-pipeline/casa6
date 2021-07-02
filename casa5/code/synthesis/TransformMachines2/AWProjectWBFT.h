@@ -188,7 +188,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void resampleCFToGrid(casacore::Array<T>& wtsGrid, 
 			  VBStore& vbs, const VisBuffer2& vb);
 
-    casacore::Bool avgPBReady_p,resetPBs_p, wtImageFTDone_p;
+    casacore::Bool resetPBs_p, wtImageFTDone_p;
 
   private:
     casacore::String tt_pp;

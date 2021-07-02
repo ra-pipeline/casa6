@@ -101,7 +101,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			       Bool conjBeams,
 			       Bool doublePrecGrid)
     : AWProjectFT(nWPlanes,icachesize,cfcache,cf,visResampler,applyPointingOffset,pointingOffsetSigDev,doPBCorr, itilesize,pbLimit,usezero,conjBeams,doublePrecGrid),
-      avgPBReady_p(false),resetPBs_p(true),wtImageFTDone_p(false),fieldIds_p(0),rotatedCFWts_p(),visResamplerWt_p(),oneTimeMessage_p(false)
+      //avgPBReady_p(false),
+      resetPBs_p(true),wtImageFTDone_p(false),fieldIds_p(0),rotatedCFWts_p(),visResamplerWt_p(),oneTimeMessage_p(false)
   {
     (void)paSteps;
     //
@@ -169,7 +170,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	usezero_p       =   other.usezero_p;
 	doPBCorrection  =   other.doPBCorrection;
 	maxConvSupport  =   other.maxConvSupport;
-	avgPBReady_p    =   other.avgPBReady_p;
+	//	avgPBReady_p    =   other.avgPBReady_p;
 	resetPBs_p      =   other.resetPBs_p;
 	wtImageFTDone_p =   other.wtImageFTDone_p;
 	rotatedCFWts_p  =   other.rotatedCFWts_p;
@@ -317,32 +318,38 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					   const ImageInterface<Complex>& /*imageTemplate*/,
 					   ImageInterface<Float>& /*sensitivityImage*/)
   {
-    if (oneTimeMessage_p == false)
+    if (avgPBReady_p == false)
       {
-	LogIO log_l(LogOrigin("AWProjectWBFT2", "makeSensitivityImage(Complex)[R&D]"));
-	log_l << "Setting up for weights accumulation ";
-	if (sensitivityPatternQualifierStr_p != "") log_l << "for term " << sensitivityPatternQualifier_p << " ";
-	log_l << "during gridding to compute sensitivity pattern." 
-	      << endl
-	      << "Consequently, the first gridding cycle will be slower than the subsequent ones." 
-	      << LogIO::WARN;
-	oneTimeMessage_p=true;
+	if (oneTimeMessage_p == false)
+	  {
+	    LogIO log_l(LogOrigin("AWProjectWBFT2", "makeSensitivityImage(Complex)[R&D]"));
+	    log_l << "Setting up for weights accumulation ";
+	    if (sensitivityPatternQualifierStr_p != "") log_l << "for term " << sensitivityPatternQualifier_p << " ";
+	    log_l << "during gridding to compute sensitivity pattern." 
+		  << endl
+		  << "Consequently, the first gridding cycle will be slower than the subsequent ones." 
+		  << LogIO::WARN;
+	    oneTimeMessage_p=true;
+	  }
       }
   }
   void AWProjectWBFT::makeSensitivityImage(const VisBuffer2&,
 					   const ImageInterface<DComplex>& /*imageTemplate*/,
 					   ImageInterface<Float>& /*sensitivityImage*/)
   {
-    if (oneTimeMessage_p == false)
+    if (avgPBReady_p == false)
       {
-	LogIO log_l(LogOrigin("AWProjectWBFT2", "makeSensitivityImage(DComplex)[R&D]"));
-	log_l << "Setting up for weights accumulation ";
-	if (sensitivityPatternQualifierStr_p != "") log_l << "for term " << sensitivityPatternQualifier_p << " ";
-	log_l << "during gridding to compute sensitivity pattern." 
-	      << endl
-	      << "Consequently, the first gridding cycle will be slower than the subsequent ones." 
-	      << LogIO::WARN;
-	oneTimeMessage_p=true;
+	if (oneTimeMessage_p == false)
+	  {
+	    LogIO log_l(LogOrigin("AWProjectWBFT2", "makeSensitivityImage(DComplex)[R&D]"));
+	    log_l << "Setting up for weights accumulation ";
+	    if (sensitivityPatternQualifierStr_p != "") log_l << "for term " << sensitivityPatternQualifier_p << " ";
+	    log_l << "during gridding to compute sensitivity pattern." 
+		  << endl
+		  << "Consequently, the first gridding cycle will be slower than the subsequent ones." 
+		  << LogIO::WARN;
+	    oneTimeMessage_p=true;
+	  }
       }
   }
   //
@@ -733,7 +740,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	resetPBs_p=false;
       }
-    avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) != CFDefs::NOTCACHED);
+    if (avgPBReady_p == false)
+      avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) != CFDefs::NOTCACHED);
     //    avgPBReady_p = cfCache_p->avgPBReady(sensitivityPatternQualifierStr_p);
     // Need to grid the weighted Convolution Functions to make the sensitivity pattern.
     if (!avgPBReady_p)
