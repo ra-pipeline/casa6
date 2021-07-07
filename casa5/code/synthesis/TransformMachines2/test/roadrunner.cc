@@ -181,7 +181,7 @@ void createAWPFTMachine(const String ftmName,
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
 void UI(Bool restart, int argc, char **argv, string& MSNBuf,
-	string& imageName, string& modelImageName,
+	string& imageName, string& modelImageName,string& sowImageExt,
 	string& cmplxGridName, int& ImSize, int& nW,
 	float& cellSize, string& stokes, string& refFreqStr,
 	string& phaseCenter, string& weighting,
@@ -217,6 +217,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("ms", MSNBuf,i);  
       i=1;clgetSValp("imagename", imageName,i);  
       i=1;clgetSValp("modelimagename", modelImageName,i);  
+      i=1;clgetSValp("sowimageext", sowImageExt,i);  
       i=1;clgetSValp("complexgrid", cmplxGridName,i);  
 
       i=1;clgetIValp("imsize", ImSize,i);  
@@ -397,6 +398,16 @@ std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
   return std::tuple<Vector<Int>, Vector<Int> >{spwid, fieldid};
 }
 //
+// Split a std::string. This is a version that can only handle a character for delimiter.
+//
+void split(const std::string name, std::vector<std::string>& svec, const char delim)
+{
+  std::string s;
+
+  istringstream is(name);
+  while(std::getline(is,s,delim)) svec.push_back(s);
+}
+//
 //-------------------------------------------------------------------------
 //
 
@@ -406,7 +417,8 @@ Int main(int argc, char **argv)
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
   string MSNBuf,ftmName="awphpg",cfCache, fieldStr="", spwStr="*", uvDistStr="",
-    imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",refFreqStr="3.0e9", weighting="natural",
+    imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
+    refFreqStr="3.0e9", weighting="natural", sowImageExt,
     imagingMode="residual";
 
   float cellSize;//refFreq=3e09, freqBW=3e9;
@@ -423,7 +435,7 @@ Int main(int argc, char **argv)
   vector<float> posigdev = {300.0,300.0};
 
   // RENTER:
-  UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, cmplxGridName, NX, nW, cellSize,
+  UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
      stokes, refFreqStr, phaseCenter, weighting,
      ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
      doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev);
@@ -667,36 +679,40 @@ Int main(int argc, char **argv)
 	ftm->getImage(weight, normalize);
 	
 	// Save the SoW as an image.
-	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
+	//	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
 	  //	if ((imagingMode=="weight") && (modelImageName == "")) 
-	{
-	  casacore::Matrix<double> sow_dp=ftm->getSumWeights();
-	  IPosition shp=sow_dp.shape();
-	  casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
+	if (sowImageExt != "")
+	  {
+	    casacore::Matrix<double> sow_dp=ftm->getSumWeights();
+	    IPosition shp=sow_dp.shape();
+	    casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
 
-	  for (auto i=0;i<shp(0);i++)
-	    for (auto j=0;j<shp(1);j++)
-	      sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
+	    for (auto i=0;i<shp(0);i++)
+	      for (auto j=0;j<shp(1);j++)
+		sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
 
-	  cerr << "main: Sum of weights: " << sow << endl;
+	    cerr << "main: Sum of weights: " << sow << endl;
 
-	  // Construct a string replacing the last .<EXT> with ".sumwt"
-	  std::string name(imageName),s;
-	  std::vector<std::string> svec;
-	  istringstream is(name);
-	  while(std::getline(is,s,'.')) svec.push_back(s);
-	  name="";
-	  for (auto i=0; i<svec.size()-1;i++) name.append(svec[i]);
+	    // Split any extension in imageName to construct a name with
+	    // same base name and extension given by sowImageExt
+	    std::string baseName;
+	    std::vector<std::string> svec;
+	    split(baseName,svec,'.');
+	    baseName="";
+	    for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
+	    PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
 
-	  PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), name+".sumwt");
-	  Record miscinfo;
-	  miscinfo.define("INSTRUME", "EVLA");
-	  miscinfo.define("distance", 0.0);
-	  miscinfo.define("useweightimage", true);
-	  sowImage.setMiscInfo(miscinfo);
-	  sowImage.put(sow);
-	  //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
-	}
+	    // Not sure what this info. is about, and if it is
+	    // necessary.  It is present in the SoW image written to
+	    // the disk from CASA framework.
+	    Record miscinfo;
+	    miscinfo.define("INSTRUME", "EVLA");
+	    miscinfo.define("distance", 0.0);
+	    miscinfo.define("useweightimage", true);
+	    sowImage.setMiscInfo(miscinfo);
+	    sowImage.put(sow);
+	    //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
+	  }
 	// Convert the skyImage (retrived in ftm->finalizeToSky()) and
 	// convert it from Feed basis to Stokes basis.
 	StokesImageUtil::To(skyImage, cgrid);
