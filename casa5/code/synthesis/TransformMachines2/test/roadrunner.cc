@@ -695,7 +695,7 @@ Int main(int argc, char **argv)
 
 	    // Split any extension in imageName to construct a name with
 	    // same base name and extension given by sowImageExt
-	    std::string baseName;
+	    std::string baseName=imageName;
 	    std::vector<std::string> svec;
 	    split(baseName,svec,'.');
 	    baseName="";
