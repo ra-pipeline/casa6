@@ -3944,7 +3944,7 @@ class test_hetarray_imaging(testref_base):
                                           (self.img+'.all.mosaic.pb' ,int_mos,[512,512,0,0]) ] )
 
         
-          self.checkfinal(report1+report2+report3+report4+report5)
+          self.assertTrue(self.check_final(pstr=report1+report2+report3+report4+report5))
 
 ###########################
 
@@ -3997,7 +3997,7 @@ class test_hetarray_imaging(testref_base):
                                           (self.img+'ng.all.mosaic.pb' ,int_mos,[512,512,0,0]) ] )
 
         
-          self.checkfinal(report1+report2)
+          self.assertTrue(self.check_final(pstr=report1+report2))
 
 
      def test_het_antenna_mosaic_cube_vptable_float(self):
@@ -4080,7 +4080,7 @@ class test_hetarray_imaging(testref_base):
                                           (self.img+'ng.allf.single.pb' ,int_all,[512,512,0,0]) ] )
 
         
-          self.checkfinal(report1+report2+report3)
+          self.assertTrue(self.check_final(pstr=report1+report2+report3))
 
 
 
@@ -4164,8 +4164,7 @@ class test_hetarray_imaging(testref_base):
                                           (self.img+'ng.allc.single.pb' ,int_all,[512,512,0,0]) ] )
 
         
-          self.checkfinal(report1+report2+report3)
-
+          self.assertTrue(self.check_final(pstr=report1+report2+report3))
 
 
 
