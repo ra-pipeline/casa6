@@ -1389,10 +1389,11 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
   // debug info
   float maxvalue;
   IPosition peakpos;
-  findMaxAbs(vecScales_p[0], maxvalue, peakpos);
+  /*findMaxAbs(vecScales_p[0], maxvalue, peakpos);
   cout << "vecScales_p[0] pos " << peakpos << " maxval " << maxvalue << " itsPositionOptimum " << itsPositionOptimum << endl;
   findMaxAbs(vecScales_p[1], maxvalue, peakpos);
-  cout << "vecScales_p[1] pos " << peakpos << " maxval " << maxvalue << endl;
+  cout << "vecScales_p[1] pos " << peakpos << " maxval " << maxvalue << endl;*/
+
   findMaxAbs(cubeA_p[IND4(0,0,0,0)], maxvalue, peakpos);
   cout << "cubeA_p[0] pos " << peakpos << " maxval " << maxvalue << endl;
   psfpeak_p = peakpos; //genie trial or norm to make cubeA_p[0](psfpeak_p) 1
@@ -1673,7 +1674,7 @@ Float MTAspMatrixCleaner::getOptStrength()
 // Compute principal solution in-place on the list of residual images (vecDirty)
 Bool MTAspMatrixCleaner::computePrincipalSolution()
 {
-    LogIO os(LogOrigin("MTAspMatrixCleaner", "computeprincipalsolution()", WHERE));
+    LogIO os(LogOrigin("MTAspMatrixCleaner", "computePrincipalSolution()", WHERE));
 
     os << "Asp-Clean:: Computing principal solution on residuals" << LogIO::POST;
 
