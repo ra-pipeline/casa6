@@ -191,12 +191,12 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
             if(interp_method  ==  0)
                   {
                       allSwingPad=2;
-                     cout << "BriggsCubeWeightor::initImgWeightCol allSwingPad set to 2 " << endl;
+                     cout << "(0) BriggsCubeWeightor::initImgWeightCol allSwingPad set to 2 " << endl;
                   }else if(interp_method  ==  1)
                   {
                      allSwingPad=estimateSwingChanPad(vi, -1, cs, templateimage.shape()[3],
                                                              ephemtab);
-                     cout << "BriggsCubeWeightor::initImgWeightCol allSwingPad set to " << allSwingPad << endl;
+                     cout << "(1) BriggsCubeWeightor::initImgWeightCol allSwingPad set to " << allSwingPad << endl;
                   }else
                   {
                       throw(AipsError("BriggsCubeWeightor::initImgWeightCol interp_method incorrect " + interp_method));
@@ -973,7 +973,7 @@ void BriggsCubeWeightor::initializeFTMachine(const uInt index, const ImageInterf
           {
              freqInterpMethod_p=InterpolateArray1D<Double, Complex >::nearestNeighbour;
              cout << "BriggsCubeWeightor::initializeFTMachine set freqInterpMethod_p to " << interp_method << endl;
-          }else if(interp_method  ==  2)
+          }else if(interp_method  ==  1)
           {
               freqInterpMethod_p=InterpolateArray1D<Double, Complex >::linear;
               cout << "BriggsCubeWeightor::initializeFTMachine set freqInterpMethod_p to " << interp_method << endl;
