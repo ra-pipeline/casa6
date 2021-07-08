@@ -300,11 +300,14 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
       Vector<Double> convFunc(2+superUniformBox_p, 1.0);
       //cerr << "superuniform box " << superUniformBox_p << endl;
       ft_p[0]->modifyConvFunc(convFunc, superUniformBox_p, 1);
+      Int iChunk = 0;
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
         for (vi.origin(); vi.more(); vi.next()) {
           //cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl; 
           if((vb->fieldId()[0] == fieldsToUse[k].second &&  vb->msId()== fieldsToUse[k].first) || fieldsToUse[k].first==-1){
-            ft_p[0]->put(*vb, -1, true, FTMachine::PSF);
+            cout << "iChunk" << iChunk << endl;
+            ft_p[0]->put(*vb, iChunk, true, FTMachine::PSF);
+          iChunk++;
           }
           
         }
@@ -592,6 +595,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
   vi.useImagingWeight(vWghtNat);
   vi::VisBuffer2 *vb=vi.getVisBuffer();
   Int nIndices=0;
+
   for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi.next()) {
       String key=String::toString(vb->msId())+"_"+String::toString(vb->fieldId()(0));
@@ -646,6 +650,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
     Vector<Double> convFunc(2+superUniformBox_p, 1.0);
     //cerr << "superuniform box " << superUniformBox_p << endl;
     ft_p[index]->modifyConvFunc(convFunc, superUniformBox_p, 1);
+    Int iChunk = 420000;
     for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
       for (vi.origin(); vi.more(); vi.next()) {
     
@@ -653,7 +658,8 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
       
     //cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl;
     if(multiFieldMap_p[key]==index){
-      ft_p[index]->put(*vb, -1, true, FTMachine::PSF);
+      ft_p[index]->put(*vb, iChunk, true, FTMachine::PSF);
+      iChunk++;
     }
       
       }
@@ -960,7 +966,7 @@ void BriggsCubeWeightor::initializeFTMachine(const uInt index, const ImageInterf
     f2_p[index]=Vector<Float>(nchan, 0.0);
     d2_p[index]=Vector<Float>(nchan, 0.0);
   }
-  ft_p[index]=new refim::GridFT(Long(1000000), Int(200), "BOX",1.0, true, false);
+    ft_p[index]=new refim::GridFT(Long(1000000), Int(200), "BOX",1.0, true, false, true);
   Int tmpInt;
   inRec.get("freqinterpmethod", tmpInt);
   freqInterpMethod_p=static_cast<InterpolateArray1D<Double, Complex >::InterpolationMethod>(tmpInt);

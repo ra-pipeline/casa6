@@ -590,6 +590,8 @@ using namespace casa::vi;
 
       
     }
+    
+    cout << "FTMachine::initBriggsWeightor End " << endl;
   }
 
   FTMachine::~FTMachine() 

@@ -730,10 +730,11 @@ void GridFT::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
 
 
 
-       
+//cout << "save_data and ichunk " << saveImWght_p << ",*, " << row << endl;
 if(saveImWght_p)
 {
      Bool save_data = SynthesisUtils::getenv("save_data",0);
+     cout << "save_data and ichunk " << save_data << ",*, " << row << endl;
      if(save_data)
      {
                 
