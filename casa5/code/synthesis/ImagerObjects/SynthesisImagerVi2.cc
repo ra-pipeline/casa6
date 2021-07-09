@@ -1,5 +1,5 @@
 //# SynthesisImagerVi2.cc: Implementation of SynthesisImager.h
-//# Copyright (C) 1997-2019
+//# Copyright (C) 1997-2021
 //# Associated Universities, Inc. Washington DC, USA.
 //# This library is free software; you can redistribute it and/or modify it
 //# under the terms of the GNU General Public License as published by
@@ -105,6 +105,8 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <iomanip>
+#include <chrono>
+#include <thread>
 #include <synthesis/Parallel/Applicator.h>
 
 using namespace std;
@@ -159,7 +161,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      
 	      String mes=x.getMesg();
 	      if(mes.contains("FilebufIO::readBlock") || mes.contains("SOURCE")){
-		sleep(0.05);
+		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 		os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	      }
 	      else
@@ -1662,11 +1664,12 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 			}
 			if(itsMakeVP){
 			  pbnames(k)=itsMappers.imageStore(imageStoreId)->pb(k)->name();
-                          (itsMappers.imageStore(imageStoreId)->pb(k))->lock(FileLocker::Write, 20);
+                          /* (itsMappers.imageStore(imageStoreId)->pb(k))->lock(FileLocker::Write, 20);
                           if( !( (itsMappers.imageStore(imageStoreId)->pb(k))->isMasked() ) ){
                              (itsMappers.imageStore(imageStoreId)->pb(k))->makeMask ("mask0", true, true, true, true);
                              (itsMappers.imageStore(imageStoreId)->pb(k))->pixelMask().unlock();
                           }
+                          */
                           (itsMappers.imageStore(imageStoreId)->pb(k))->unlock();
                         }
 		}
@@ -1719,7 +1722,9 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                                   //(itsMappers.imageStore(k))->psf(j)->set(0.0);
                                   /////////
 					(itsMappers.imageStore(k))->psf(j)->unlock();
+                                        (itsMappers.imageStore(k))->pb()->unlock();
 				}
+                                
 			}
 			else{
 				for(uInt j =0; j <(itsMappers.imageStore(k)->getNTaylorTerms(false)); ++j){
@@ -1739,8 +1744,13 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                                 //(itsMappers.imageStore(k))->sumwt(j)->set(0.0);
                                 ////
 				(itsMappers.imageStore(k))->sumwt(j)->unlock();
-				(itsMappers.imageStore(k))->releaseLocks();
+				//(itsMappers.imageStore(k))->releaseLocks();
 			}
+
+                        
+                        
+                        //cerr << "@@@@@@@@@@@BEFMaster pid : " << getpid() << " lock " << (itsMappers.imageStore(0))->pb()->hasLock(FileLocker::Write) << "    "  <<  (itsMappers.imageStore(0))->pb()->hasLock(FileLocker::Read)  <<  " MASK " <<(itsMappers.imageStore(0))->pb()->pixelMask().hasLock(FileLocker::Write) << "    " <<  (itsMappers.imageStore(0))->pb()->pixelMask().hasLock(FileLocker::Read)  <<endl;        
+             	(itsMappers.imageStore(k))->releaseLocks();           
 	}		
 		//Send the working directory as the child and master may be at different places
 		
@@ -1782,7 +1792,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                 assigned = casa::applicator.nextAvailProcess ( cmc, rank );
 
             }
-
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
             ///send process info
             // put data sel params #1
             applicator.put ( vecSelParsRec );
@@ -1840,8 +1850,9 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
           try{
             (itsMappers.imageStore(0))->copyMask(itsMappers.imageStore(0)->pb(), itsMappers.imageStore(0)->residual());
             (itsMappers.imageStore(0))->residual()->unlock();
-            (itsMappers.imageStore(0)->pb())->pixelMask().unlock();
+            //(itsMappers.imageStore(0)->pb())->pixelMask().unlock();
             (itsMappers.imageStore(0))->pb()->unlock();
+            
           }
           catch(AipsError &x) {
             if(!String(x.getMesg()).contains("T/F"))
@@ -1853,6 +1864,9 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 	  LatticeLocker lock1 (*(itsMappers.imageStore(0)->psf()), FileLocker::Write);
 	  itsMappers.imageStore(0)->psf()->setImageInfo(cubePsfImageInfo_p);
 	  itsMappers.imageStore(0)->psf()->unlock();
+          //(itsMappers.imageStore(0)->pb())->pixelMask().unlock();
+          (itsMappers.imageStore(0))->pb()->unlock();
+         
 	}
 
         }  

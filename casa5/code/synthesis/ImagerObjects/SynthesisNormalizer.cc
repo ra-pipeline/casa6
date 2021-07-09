@@ -350,6 +350,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Irrespective of facets.
     itsImages->normalizePrimaryBeam(itsPBLimit);
+    itsImages->releaseLocks();
   }
 
 
