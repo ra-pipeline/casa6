@@ -22,23 +22,30 @@
 '''
     Background info for this performance test:
     
-    In CAS-12879, a new feature included in the VI/VB2 caused a slowdown when
-    running flagdata with summary mode (CAS-13384 also reported it for a EVLA
-    MS). The slowdown was measured against the
-    reference time in CASA-6.1.1-15 versus that of CASA-6.2.0-110 and for the 
-    dataset used in these tests, it was 4 times slower than in 6.1.1-15 for some modes.
-    In CAS-13437 the slowdown was reported and the test cases in this script come
+    A slowdown in some of the flagdata modes was reported in CAS-12879
+    This was also reported in CAS-13384 for a EVLA MS. The slowdown was
+    merged to CASA trunk on 28 October 2020 in the commit ab7e40af4eb22cb952bf78dfa41e50d94b12f076,
+    or https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/commits/ab7e40af4eb22cb952bf78dfa41e50d94b12f076.
+    The slowdown was measured against the reference time in CASA-6.1.1-15-pipeline versus that of CASA-6.2.0-110 
+    and for the dataset used in these tests, it was 4 times slower than in 6.1.1-15 for some modes.
+    In CAS-13437 the slowdown was reported and fixed. The test cases in this script come
     from the several ways the ALMA pipeline runs flagdata.
     
     Datasets:
-    ALMA pipeline: uid___A002_Xe1f219_X6d0b.ms
-        7m-array MS containing....
+    ALMA pipeline: 7m-array original MS uid___A002_Xe1f219_X6d0b.ms
+        The test cases use a split MS uid___A002_Xe1f219_X6d0b_data_autocorr.ms to have:
+        only DATA column
+        only auto-correlations
     EVLA...
     
-    Criteria for success and failure:
-    ...
+    Criteria for failure:
+        The test cases use the runtime reference from CASA-6.1.1-15-pipeline.
+        If the new runtime is 20% above that of the reference in 6.1.1-15, the test
+        case will fail.
     Weblogs:
-    ...
+        An html file is created at the end of the run, which can be displayed in a
+        browser to show details of each test case. The html file has the name of
+        the test script with .html extension.
     
  
 '''
@@ -64,9 +71,7 @@ except ImportError:
 
 dataroot = ctsys.resolve('performance/flagdata_runtime/')
 #input_ms = 'uid___A002_Xe1f219_X6d0b.ms'
-#input_ms = 'uid___A002_Xe1f219_X6d0b_data.ms'
 input_ms = 'uid___A002_Xe1f219_X6d0b_data_autocorr.ms'
-#input_ms = 'uid___A002_Xe1f219_X6d0b_data_scan_1_2.ms'
 flags_cmd = 'uid___A002_Xe1f219_X6d0b.flagcmds.txt'
 
 datapath = os.path.join(dataroot,input_ms)
@@ -90,7 +95,6 @@ class Test_flagdata_runtime(unittest.TestCase):
         print(pstr)
         shutil.copytree(datapath, input_ms)        
  
-    ### Teardown
     def tearDown(self):
         shutil.rmtree(input_ms)
         generate_weblog("flagdata_summary_runtime",test_dict)      
@@ -203,7 +207,6 @@ class Test_flagdata_runtime(unittest.TestCase):
 def suite():
     return[Test_flagdata_runtime]
   
-####    Imports     ####
 if __name__ == '__main__':
     unittest.main()
  
