@@ -280,7 +280,7 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, Array<Double>& d
         }
     }
     nElem_ =  1 + *(allActiveAntennas_.rbegin()) ;
-    IPosition aggregateDim(2, nCorr_, nElem_, nspw_);
+    IPosition aggregateDim(2, nCorr_, nElem_);
     xcount_.resize(aggregateDim);
     sumw_.resize(aggregateDim);
     sumww_.resize(aggregateDim);
