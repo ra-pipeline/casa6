@@ -44,20 +44,21 @@ except ImportError:
     from taskinit import *
     import casac
     from __main__ import *
+
+    from casa_stack_manip import stack_frame_find
+    casa_stack_rethrow = stack_frame_find().get('__rethrow_casa_exceptions', False)
+
     # not a local tool
     _tb = tbtool()
     _qa = qatool()
     _rg = rgtool()
     image = iatool
     is_CASA6 = False
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        data_root = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'
-    else:
-        data_root = os.environ.get('CASAPATH').split()[0] + '/casa-data-req'
+    data_root = os.environ.get('CASAPATH').split()[0] + '/casatestdata/'
     def ctsys_resolve(apath):
         return os.path.join(data_root, apath)
 
-datapath = 'image'
+datapath = 'unittest/imstat/'
 
 '''
 Unit tests for task imstat.
@@ -75,6 +76,7 @@ class imstat_test(unittest.TestCase):
     fourdim = '4dim.im'
     kimage = "ktest.im"
     res = None
+    inpfiles = [moment, s150, s15, s0_015, s0_0015, s0_00015, linear_coords, fourdim, kimage]
 
     def _compare(self, resold, resnew, helpstr):
         mytype = type(resold)
@@ -119,19 +121,15 @@ class imstat_test(unittest.TestCase):
     def tearDown(self):
         self._myia.done()
         self.assertTrue(len(_tb.showcache()) == 0)
-        # make sure directory is clean as per verification test requirement
-        cwd = os.getcwd()
-        for filename in os.listdir(cwd):
-            file_path = os.path.join(cwd, filename)
-            try:
-                if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path)
-                elif os.path.isdir(file_path):
-                    # CASA 5 tests need this directory
-                    if filename != 'xml':
-                        shutil.rmtree(file_path)
-            except Exception as e:
-                print('Failed to delete %s. Reason: %s' % (file_path, e))
+        # Only delete the files created by the tests (avoid cleaning the full local directory!!)
+        for f in self.inpfiles:
+            if os.path.isdir(f):
+                shutil.rmtree(f)
+            if os.path.isfile(f):
+                os.remove(f)
+        
+        # Remove created files
+        os.system('rm -rf chauvtest.im fhtest.im hftest.im internally_excluded_region.im maskim test011.im tmp.im')
 
     def test_moment_map_flux(self):
         """Test 1: verify moment maps can have flux densities computed in statistics"""
@@ -243,8 +241,9 @@ class imstat_test(unittest.TestCase):
             )
         except:
             OK = True
-        # CASA 5 returns False, CASA 6 returns exception
-        self.assertTrue(OK == is_CASA6)
+        # CASA 5 returns False (depending on __rethrow_casa_exceptions),
+        # CASA 6 returns exception
+        self.assertTrue(OK == is_CASA6 or casa_stack_rethrow)
         zz = imstat(
             imagename=imagename, mask=mymask + ">0", stretch=True
         )

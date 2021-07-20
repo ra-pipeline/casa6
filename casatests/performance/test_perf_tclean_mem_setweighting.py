@@ -65,6 +65,7 @@
 '''
 ####    Imports     ####
 import os
+import shutil
 import unittest
 import re
 
@@ -91,9 +92,9 @@ except ImportError:
 
  
 if CASA6:
-    dataroot = ctsys.resolve('visibilities/alma/')
+    dataroot = ctsys.resolve('performance/tclean_mem_setweighting/')
 else:
-    dataroot = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/alma/'
+    dataroot = os.environ.get('CASAPATH').split()[0] + '/casatestdata/performance/tclean_mem_setweighting/'
 
 input_ms = 'uid___A002_Xb9dfa4_X4724_target_spw16.ms'
 datapath = dataroot + input_ms
@@ -126,12 +127,13 @@ class TestTcleanMemProf(unittest.TestCase):
         # Be careful not to use forward slash or it will delete the directory
         os.unlink(input_ms)        
         casalog.setlogfile(str(logpath))
-        os.system('rm -rf tclean_memprofile.log')
-        os.system('rm -rf casa.synthesis.imager.memprofile*') 
+#        os.system('rm -rf tclean_memprofile.log')
+#        os.system('rm -rf casa.synthesis.imager.memprofile*') 
  
     @classmethod
     def tearDownClass(cls):
         '''A class method called after tests in an individual class have run'''
+        pass
         # remove all the generated data
 #        os.system('rm -rf memtest_*')
 
@@ -179,7 +181,7 @@ class TestTcleanMemProf(unittest.TestCase):
                intent='OBSERVE_TARGET#ON_SOURCE', threshold='0mJy', robust=0.5, savemodel='none',
                imsize=imsize, stokes='I', nchan=nchan, deconvolver='hogbom', field='Pillar_3',
                npixels=0, niter=0, pblimit=0.2, restoringbeam=[], cell=['0.94arcsec'],
-               start='230.490186515GHz', outframe='LSRK', specmode='cube', chanchunks=-1,
+               start='230.490186515GHz', outframe='LSRK', specmode='cube',
                width='0.0610478663509MHz', gridder='mosaic', interactive=False, parallel=False)
         
         print("Starting the memory checks")
@@ -187,7 +189,7 @@ class TestTcleanMemProf(unittest.TestCase):
         report0 = th.checkall([imagename+'.psf',imagename+'.residual',imagename+'.pb',imagename+'.model',imagename+'.sumwt',imagename+'.weight'])
 
 
-        # Check that memory profile file is created
+        # Check that the memory profile file is created
         # Usual name of profile file is composed of: casa.synthesis.imager.memprofile.PID.HOSTNAME.DATE_TIME_when_test_started.txt
         # e.g.: casa.synthesis.imager.memprofile.50431.casa-el7-ts3-dev01.20191022_100639.txt
         # Check if mem profile was created by checking the casa log
@@ -221,14 +223,12 @@ class TestTcleanMemProf(unittest.TestCase):
                 tclean_step = str(linelist[-1].rstrip())
                 memdict[tclean_step.strip('[]')] = int(linelist[1])
                 maxFDSize = max(maxFDSize, int(linelist[7]))
-          
- 
+                   
         # Compare memory at [Set Weighting] step
         mfile.close()
         max_ref_memory = 300
         (out,report1) = th.check_val_less_than(val=memdict['Set Weighting'], bound=max_ref_memory, valname='Memory at [Set Weigthing] step',
-                               testname ="check_val_less_than")  
-        
+                               testname ="check_val_less_than")          
         
         # Compare memory at [End SynthesisNormalizer] step
         # It will check for leaked memory in last step
@@ -240,6 +240,7 @@ class TestTcleanMemProf(unittest.TestCase):
         step_max_mem = max(memdict.items(), key=operator.itemgetter(1))[1]
         step_name = max(memdict.items(), key=operator.itemgetter(1))[0]
         max_ref_memory = 1500
+
         (out,report3) = th.check_val_less_than(val=step_max_mem, bound=max_ref_memory, valname='Memory at ['+step_name+'] step') 
 
         # compare the maximum FDSize in the whole tclean run, expected to peak at 512 here, until CAS-8755 is fixed

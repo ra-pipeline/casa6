@@ -25,8 +25,9 @@
 CASA6 = False
 try:
     import casatools
-    from casatasks import applycal, casalog
+    from casatasks import applycal, mstransform, gaincal, casalog, clearcal
     CASA6 = True
+    from casatasks.private.callibrary import callibrary
     tb = casatools.table()
     calibrater = casatools.calibrater
 
@@ -34,8 +35,9 @@ except ImportError:
     from __main__ import default
     from tasks import *
     from taskinit import *
-
+    from callibrary import callibrary
     calibrater = cbtool
+
 import sys
 import os
 import unittest
@@ -44,48 +46,9 @@ import numpy as np
 
 
 if CASA6:
-    datapath = casatools.ctsys.resolve('visibilities/vla/gaincaltest2.ms')
-    tCal = casatools.ctsys.resolve('caltables/gaincaltest2.ms.T0')
-    gCal = casatools.ctsys.resolve('caltables/gaincaltest2.ms.G0')
-
-    altdata = casatools.ctsys.resolve('visibilities/vla/ngc5921.ms/')
-    altCal = casatools.ctsys.resolve('caltables/ngc5921.ref1a.gcal')
-    callibfile = casatools.ctsys.resolve('text/refcallib.txt')
-    #Data from merged task test
-    mmspath = casatools.ctsys.resolve('visibilities/vla/ngc5921.applycal.mms')
-    mmsbcalpath = casatools.ctsys.resolve('caltables/ngc5921.bcal')
-    mmsgcalpath = casatools.ctsys.resolve('caltables/ngc5921.gcal')
-    mmsfluxpath = casatools.ctsys.resolve('caltables/ngc5921.fluxscale')
-
+    datapath = casatools.ctsys.resolve('unittest/applycal/')
 else:
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/gaincaltest2.ms/'
-        tCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaincaltest2.ms.T0'
-        gCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/gaincaltest2.ms.G0'
-
-        altdata = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc5921.ms/'
-        altCal = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.ref1a.gcal/'
-        callibfile = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/text/refcallib.txt'
-        #Data from merged task test
-        mmspath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/visibilities/vla/ngc5921.applycal.mms'
-        mmsbcalpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.bcal'
-        mmsgcalpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.gcal'
-        mmsfluxpath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/caltables/ngc5921.fluxscale'
-
-    else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/gaincaltest2.ms/'
-        tCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaincaltest2.ms.T0'
-        gCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/gaincaltest2.ms.G0'
-
-        altdata = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc5921.ms/'
-        altCal = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.ref1a.gcal/'
-        callibfile = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/text/refcallib.txt'
-        #Data from merged task test
-        mmspath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/visibilities/vla/ngc5921.applycal.mms'
-        mmsbcalpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.bcal'
-        mmsgcalpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.gcal'
-        mmsfluxpath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/caltables/ngc5921.fluxscale'
-
+    datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/unittest/applycal/'
 
 def getparam(caltable, colname='CPARAM'):
     ''' Open a caltable and get the provided column '''
@@ -160,14 +123,29 @@ def drop_solution_for_antenna(caltable, antenna):
     """
     tb.open(caltable, nomodify=False)
     try:
-        tsel = tb.query(f'ANTENNA1={antenna}')
+        tsel = tb.query('ANTENNA1={}'.format(antenna))
         rows = tsel.rownumbers()
         tsel.close()
         tb.removerows(rows)
     finally:
         tb.close()
 
+# Input data files
+msdata = 'gaincaltest2.ms'
+altdata = 'ngc5921.ms'
+tCal = 'gaincaltest2.ms.T0'
+gCal = 'gaincaltest2.ms.G0'
+altCal = 'ngc5921.ref1a.gcal'
+callibfile = 'refcallib.txt'
+mmsdata = 'ngc5921.applycal.mms'
+mmsbcal = 'ngc5921.bcal'
+mmsgcal = 'ngc5921.gcal'
+mmsflux = 'ngc5921.fluxscale'
+vlbadata = 'ba123a.ms'
+vlbaGCCal = 'ba123a.gc'
 
+
+# Locally copied data files
 datacopy = 'applycalcopy.ms'
 dataref = 'referencedata.ms'
 altcopy = 'altcopy.ms'
@@ -178,26 +156,41 @@ mmsbcalcopy = 'mmsbcalcopy.cal'
 mmsgcalcopy = 'mmsgcalcopy.cal'
 mmsfluxcopy = 'mmsfluxcopy.cal'
 
+vlbacopy = 'vlbacopy.ms'
+
 class applycal_test(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        shutil.copytree(os.path.join(datapath,vlbadata), vlbacopy)
         pass
 
     def setUp(self):
-        shutil.copytree(datapath, datacopy)
-        shutil.copytree(datapath, dataref)
-        shutil.copytree(mmspath, mmscopy)
+        shutil.copytree(os.path.join(datapath, msdata), datacopy)
+        shutil.copytree(os.path.join(datapath, msdata), dataref)
+        shutil.copytree(os.path.join(datapath, mmsdata), mmscopy)
 
-        shutil.copytree(mmsbcalpath, mmsbcalcopy)
-        shutil.copytree(mmsgcalpath, mmsgcalcopy)
-        shutil.copytree(mmsfluxpath, mmsfluxcopy)
+        shutil.copytree(os.path.join(datapath, mmsbcal), mmsbcalcopy)
+        shutil.copytree(os.path.join(datapath, mmsgcal), mmsgcalcopy)
+        shutil.copytree(os.path.join(datapath, mmsflux), mmsfluxcopy)
 
         change_perms(mmsbcalcopy)
         change_perms(mmsgcalcopy)
         change_perms(mmsfluxcopy)
+        
+        # Link  cal tables to local directory
+        if not os.path.exists(tCal):
+            os.system('ln -s '+ datapath + tCal + ' .')
+        if not os.path.exists(gCal):
+            os.system('ln -s '+ datapath + gCal + ' .')
+        if not os.path.exists(altCal):
+            os.system('ln -s '+ datapath + altCal + ' .')
+        if not os.path.exists(callibfile):
+            os.system('ln -s '+ datapath + callibfile + ' .')
+        if not os.path.exists(vlbaGCCal):
+            os.system('ln -s '+ datapath + vlbaGCCal + ' .')
 
-    def tearDown(self):
+    def tearDown(self):            
         shutil.rmtree(datacopy)
         if os.path.exists('applycalcopy.ms.flagversions'):
             shutil.rmtree('applycalcopy.ms.flagversions')
@@ -229,11 +222,28 @@ class applycal_test(unittest.TestCase):
         if os.path.exists(mmsfluxcopy):
             shutil.rmtree(mmsfluxcopy)
 
-
+        if os.path.exists('cl_fldmap_test.ms.flagversions'):
+            shutil.rmtree('cl_fldmap_test.ms.flagversions')
+                
+        if os.path.exists('mmsapplycalcopy.mms.flagversions'):
+            shutil.rmtree('mmsapplycalcopy.mms.flagversions')
+        
+        
     @classmethod
     def tearDownClass(cls):
-        pass
-
+        shutil.rmtree(vlbacopy)
+        shutil.rmtree('cl_fldmap_test.ms', ignore_errors=True)
+        shutil.rmtree('cl_fldmap_test.Gf0', ignore_errors=True)
+        shutil.rmtree('cl_fldmap_test.Gf01', ignore_errors=True)
+        caldata = [tCal,gCal,altCal,callibfile,vlbaGCCal]
+        for ff in caldata:
+            if os.path.exists(ff):
+                os.unlink(ff)
+        outlist = ['callib_f0.txt','callib_f01_m0.txt','callib_f01_s0.txt','callib_f01.txt','callib_f01_s01.txt','callib_f01_m01.txt']
+        for f in outlist:
+            if os.path.exists(f):
+                os.remove(f)
+ 
     def test_corrected(self):
         '''
             test_corrected
@@ -375,7 +385,112 @@ class applycal_test(unittest.TestCase):
         datamean = np.mean(getparam(datacopy, 'CORRECTED_DATA'))
 
         self.assertTrue(np.isclose(datamean, 0.31622877260041754+0.049053979716640904j))
+        
+    def test_callib_field(self):
+        '''
+            test_callib_field
+            -----------------
+            
+            Exercise fldmap-related maneuvers in cal library
+        '''
 
+        clfldmaptest='cl_fldmap_test.ms'
+
+        # slice out just spw=0
+        mstransform(vis=datacopy,outputvis=clfldmaptest,datacolumn='data',spw='0')
+
+        # Create cal tables to apply in different ways below
+        #  solutions from field=0 only
+        Gf0='cl_fldmap_test.Gf0'
+        gaincal(vis=clfldmaptest,caltable=Gf0,field='0',solint='inf',refant='0',smodel=[1,0,0,0])
+        #  solutions from fields 0 & 1
+        Gf01='cl_fldmap_test.Gf01'
+        gaincal(vis=clfldmaptest,caltable=Gf01,field='0,1',solint='inf',refant='0',smodel=[1,0,0,0])
+
+        # a cal library object to use variously below
+        clib=callibrary()
+
+        # traditional apply using field 0 -only table
+        clearcal(vis=clfldmaptest)
+        applycal(vis=clfldmaptest,field='0,1',gaintable=[Gf0],interp=['linear'],flagbackup=False)
+        cdref=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]
+        self.assertTrue(np.isclose(np.abs(np.mean(cdref)),1.00150795))
+
+        # cal library apply using field 0 -only table, no cal selection
+        clearcal(vis=clfldmaptest)
+        clib.clear()
+        f0='callib_f0.txt'
+        clib.add(caltable=Gf0,tinterp='linear')
+        clib.write(f0)
+        applycal(vis=clfldmaptest,field='0,1',docallib=True,callib=f0,flagbackup=False)
+        cd0=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cd0-cdref)),0.0))
+
+        # cal library apply using field 0,1 table, *mapping* field 0 only from cal
+        clearcal(vis=clfldmaptest)
+        clib.clear()
+        f01m0='callib_f01_m0.txt'
+        clib.add(caltable=Gf01,tinterp='linear',fldmap=[0,0])
+        clib.write(f01m0)
+        applycal(vis=clfldmaptest,field='0,1',docallib=True,callib=f01m0,flagbackup=False)
+        cd01m0=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cd01m0-cdref)),0.0))
+
+        # cal library apply using field 0,1 table, *selecting* field 0 only from cal
+        clearcal(vis=clfldmaptest)
+        clib.clear()
+        f01s0='callib_f01_s0.txt'
+        clib.add(caltable=Gf01,tinterp='linear',fldmap='0')
+        clib.write(f01s0)
+        applycal(vis=clfldmaptest,field='0,1',docallib=True,callib=f01s0,flagbackup=False)
+        cd01s0=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cd01s0-cdref)),0.0))
+
+
+        # traditional apply using field 0,1 table
+        clearcal(vis=clfldmaptest)
+        applycal(vis=clfldmaptest,field='0,1',gaintable=[Gf01],interp=['linear'])
+        cdref=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cdref)),1.00463621186))
+
+        # cal library apply using field 0,1 -only table, no cal selection
+        clearcal(vis=clfldmaptest)
+        clib.clear()
+        f01='callib_f01.txt'
+        clib.add(caltable=Gf01,tinterp='linear')
+        clib.write(f01)
+        applycal(vis=clfldmaptest,field='0,1',docallib=True,callib=f01,flagbackup=False)
+        cd01=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cd01-cdref)),0.0))
+
+        # cal library apply using field 0,1 table, *selecting* field 0,1 explicitly
+        clearcal(vis=clfldmaptest)
+        clib.clear()
+        f01s01='callib_f01_s01.txt'
+        clib.add(caltable=Gf01,tinterp='linear',fldmap='0,1')
+        clib.write(f01s01)
+        applycal(vis=clfldmaptest,field='0,1',docallib=True,callib=f01s01,flagbackup=False)
+        cd01s01=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cd01s01-cdref)),0.0))
+
+
+        # traditional apply using field 0,1 table, w/ gainfield='nearest'
+        clearcal(vis=clfldmaptest)
+        applycal(vis=clfldmaptest,field='0,1',gaintable=[Gf01],gainfield=['nearest'],interp=['linear'])
+        cdref=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cdref)),1.00319536))
+
+        # cal library apply using field 0,1 table, *mapping* field 0,1 (self!) only from cal
+        clearcal(vis=clfldmaptest)
+        clib.clear()
+        f01m01='callib_f01_m01.txt'
+        clib.add(caltable=Gf01,tinterp='linear',fldmap=[0,1])
+        clib.write(f01m01)
+        applycal(vis=clfldmaptest,field='0,1',docallib=True,callib=f01m01,flagbackup=False)
+        cd01m01=getparam(clfldmaptest,'CORRECTED_DATA')[0:4:3,:,:]  # p-hands only
+        self.assertTrue(np.isclose(np.abs(np.mean(cd01m01-cdref)),0.0))
+
+        
     def test_callib_missing_antenna0(self):
         '''
             test_callib_missing_antenna0
@@ -397,6 +512,7 @@ class applycal_test(unittest.TestCase):
         #print(f'datamean = {datamean}')
 
         self.assertTrue(np.isclose(datamean, 0.31622877260041754+0.049053979716640904j))
+
 
     def test_gaintable(self):
         '''
@@ -513,10 +629,12 @@ class applycal_test(unittest.TestCase):
         '''
 
         applycal(vis=datacopy, gaintable=[gCal], applymode='trial')
-        data = getparam(datacopy, 'DATA')
-        corrected = getparam(datacopy, 'CORRECTED_DATA')
-
-        self.assertTrue(np.all(data == corrected))
+        
+        tb.open(datacopy)
+        columns = tb.colnames()
+        tb.close()
+        
+        self.assertFalse('CORRECTED_DATA' in columns)
 
     def test_calflagstrict(self):
         '''
@@ -542,10 +660,15 @@ class applycal_test(unittest.TestCase):
             Check that flags are applied, but not the calibration itself
         '''
 
+        # CORRECTED_DATA column doesn't exist if using flagonly
         applycal(vis=datacopy, gaintable=[gCal], applymode='flagonly')
-        datamean = np.mean(getparam(datacopy, 'CORRECTED_DATA'))
-
-        self.assertTrue(np.isclose(datamean, 0.25983810264064156+0.045579181018852881j))
+        
+        tb.open(datacopy)
+        columns = tb.colnames()
+        tb.close()
+        
+        self.assertFalse('CORRECTED_DATA' in columns)
+        self.assertTrue(os.path.exists('applycalcopy.ms.flagversions'))
 
 
     def test_flagonlystrict(self):
@@ -557,9 +680,13 @@ class applycal_test(unittest.TestCase):
         '''
 
         applycal(vis=datacopy, gaintable=[gCal], applymode='flagonlystrict')
-        datamean = np.mean(getparam(datacopy, 'CORRECTED_DATA'))
-
-        self.assertTrue(np.isclose(datamean, 0.25983810264064156+0.045579181018852881j))
+        
+        tb.open(datacopy)
+        columns = tb.colnames()
+        tb.close()
+        
+        self.assertFalse('CORRECTED_DATA' in columns)
+        self.assertTrue(os.path.exists('applycalcopy.ms.flagversions'))
 
 
     def test_calonly(self):
@@ -617,6 +744,15 @@ class applycal_test(unittest.TestCase):
         print(files)
         for ff in files:
             self.assertFalse(ff.__contains__('flagversions'))
+
+
+    def test_gaincurve(self):
+        applycal(vis=vlbacopy, gaintable=[vlbaGCCal], applymode='calonly')
+        datamean = np.mean(getparam(vlbacopy, 'DATA'))
+        correctedmean = np.mean(getparam(vlbacopy, 'CORRECTED_DATA'))
+
+        self.assertTrue(correctedmean != datamean)
+        self.assertTrue(np.isclose(correctedmean, 2.68767602411+4.91467419904e-06j))
 
 
 def suite():

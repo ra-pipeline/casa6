@@ -30,20 +30,20 @@ try:
     from casatasks import impbcor
     _ia = image()
     _tb = table()
-    datapath = ctsys.resolve('image')
+    datapath = ctsys.resolve('unittest/impbcor/')
     is_CASA6 = True
 except ImportError:
     import casac
     from tasks import *
     from taskinit import *
     from __main__ import *
+    from casa_stack_manip import stack_frame_find
+    casa_stack_rethrow = stack_frame_find().get('__rethrow_casa_exceptions', False)
+
     image = iatool
     _ia = iatool()
     _tb = tbtool()
-    if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-        datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req/image'
-    else:
-        datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req/image'
+    datapath = os.environ.get('CASAPATH').split()[0] + '/casatestdata/unittest/impbcor/'
     is_CASA6 = False
 
 im1 = "pbtest1_im.fits"
@@ -81,19 +81,16 @@ class impbcor_test(unittest.TestCase):
     
     def tearDown(self):
         self.assertTrue(len(_tb.showcache()) == 0)
-        # make sure directory is clean as per verification test requirement
-        cwd = os.getcwd()
-        for filename in os.listdir(cwd):
-            file_path = os.path.join(cwd, filename)
-            try:
-                if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path)
-                elif os.path.isdir(file_path):
-                    # CASA 5 tests need this directory
-                    if filename != 'xml':
-                        shutil.rmtree(file_path)
-            except Exception as e:
-                print('Failed to delete %s. Reason: %s' % (file_path, e))
+        # Only delete the files created by the tests (avoid cleaning the full local directory!!)
+        for f in data:
+            if os.path.isdir(f):
+                shutil.rmtree(f)
+            if os.path.isfile(f):
+                os.remove(f)
+        
+        os.system('rm -rf jj.im mm.im pp.im /bogusplace/bogusimage qq.im rr.im ss.im mypb.im blahblah maskim mult_pb.im pb_out.im t_in.im'\
+                    't_out.im t_pb_in.im zz.im')
+         
 
     def checkImage(self, gotImage, expectedName, epsilon):
         expected = image()                                
@@ -130,7 +127,7 @@ class impbcor_test(unittest.TestCase):
             imagename, pbimage, outfile, overwrite, region,
             box, chans, stokes, mask, mode, cutoff, wantreturn
         ):
-            if is_CASA6:
+            if is_CASA6 or casa_stack_rethrow:
                 self.assertRaises(
                     Exception, run_impbcor, imagename=imagename,
                     pbimage=pbimage, outfile=outfile, overwrite=overwrite,
@@ -220,14 +217,13 @@ class impbcor_test(unittest.TestCase):
             if j == 1:
                 pbimage = pbpix
             outfile = outfile
-            res = run_impbcor(
+            run_impbcor(
                 imagename=imagename, pbimage=pbimage,
                 outfile=outfile, overwrite=overwrite,
                 region=region, box=box, chans=chans,
                 stokes=stokes, mask=mask, mode=mode,
                 cutoff=cutoff
             )
-            self.assertTrue(res)
             self.checkImage(outfile, expected, epsilon)
             shutil.rmtree(outfile)
 
@@ -286,7 +282,7 @@ class impbcor_test(unittest.TestCase):
         yy.done()
         xx.done()
         # CASA6 raises an exception, CASA5 returns False
-        if is_CASA6:
+        if is_CASA6 or casa_stack_rethrow:
             self.assertRaises(
                 RuntimeError,
                 impbcor,
@@ -299,10 +295,11 @@ class impbcor_test(unittest.TestCase):
                 mask=mymask + ">0", stretch=False
             )
             self.assertFalse(zz)
-        zz = impbcor(
-            imagename=im2, pbimage=pb2, outfile="blahblah", mask=mymask + ">0", stretch=True
+        outname = "blahblah"
+        impbcor(
+            imagename=im2, pbimage=pb2, outfile=outname, mask=mymask + ">0", stretch=True
         )
-        self.assertTrue(zz)
+        self.assertTrue(os.path.exists(outname))
         
     def test_diff_spectral_coordinate(self):
         """Verify fix that a different spectral coordinates in target and template don't matter, CAS-5096"""
