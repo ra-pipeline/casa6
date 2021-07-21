@@ -436,6 +436,40 @@ public:
 //-------------------------------------------------------------------------
 //
 
+#ifdef CASL_USE_MPI
+void mpi_init(int* argc, char*** argv)
+{
+  const int req = MPI_THREAD_FUNNELED;
+  int prov = -1;
+  MPI_Init_thread(argc, argv, req, &prov);
+  if (prov < req)
+    {
+      std::cerr << "Available MPI thread level ("
+                << prov
+                << ") is lower than required level ("
+                << req
+                << ")"
+                << std::endl;
+      exit(1);
+  }
+}
+
+void mpi_finalize()
+{
+  MPI_Finalize();
+}
+#else // !CASL_USE_MPI
+void mpi_init(int* argc, int*** argv)
+{
+  // no-op
+}
+
+void mpi_finalize()
+{
+  // no-op
+}
+#endif // CASL_USE_MPI
+
 Int main(int argc, char **argv)
 {
   //
@@ -459,6 +493,8 @@ Int main(int argc, char **argv)
   Float pbLimit=1e-3;
   bool doSPWDataIter=false;
   vector<float> posigdev = {300.0,300.0};
+
+  mpi_init(&argc, &argv);
 
   // RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
@@ -776,17 +812,18 @@ Int main(int argc, char **argv)
     {
       log_l << "AipsError exception: " << x.getMesg() << LogIO::POST;
       //      RestartUI(RENTER);
-      //      return(1);
+      mpi_finalize();
+      return(1);
     }
   catch(clError& x)
     {
       x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
       //      RestartUI(RENTER);
-      //      return(1);
+      mpi_finalize();
+      return(1);
     }
-
-  log_l << "...done finalizing gridding" << LogIO::POST;
-  
+  cerr <<"OK" << endl;
+  mpi_finalize();
   exit(0);
 }
 
