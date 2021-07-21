@@ -68,6 +68,13 @@
 #include <msvis/MSVis/ViFrequencySelection.h>
 #include <hpg/hpg.hpp>
 
+#ifdef CASL_SYNTHESIS_USE_HPG
+# include <hpg/hpg.hpp>
+#endif
+#ifdef CASL_USE_MPI
+# include <mpi.h>
+#endif
+
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
 using namespace casa;
