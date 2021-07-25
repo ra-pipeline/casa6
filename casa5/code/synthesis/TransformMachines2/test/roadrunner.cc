@@ -206,8 +206,8 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	Bool& conjBeams,
 	Float& pbLimit,
 	vector<float> &posigdev,
-	Bool& doSPWDataIter
-	)
+	Bool& doSPWDataIter,
+	int& msInflationFactor)
 {
   if (!restart)
     {
@@ -254,7 +254,11 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetBValp("pbcor", doPBCorr,i);
       i=1;clgetBValp("conjbeams", conjBeams,i);
       i=1;clgetFValp("pblimit", pbLimit,i);
-
+#ifdef CASL_SUPPORT_MS_INFLATION
+      i=1;clgetIValp("msinflation", msInflationFactor,i);
+#else // !CASL_SUPPORT_MS_INFLATION
+      msInflationFactor = 1;
+#endif // CASL_SUPPORT_MS_INFLATION
       InitMap(watchPoints,exposedKeys);
       exposedKeys.push_back("pointingoffsetsigdev");
       watchPoints["1"]=exposedKeys;
@@ -513,6 +517,7 @@ Int main(int argc, char **argv)
   Float pbLimit=1e-3;
   bool doSPWDataIter=false;
   vector<float> posigdev = {300.0,300.0};
+  int msInflationFactor=1;
 
   mpi_init(&argc, &argv);
   hpg_initialize();
@@ -521,7 +526,8 @@ Int main(int argc, char **argv)
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
      stokes, refFreqStr, phaseCenter, weighting,
      ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,doSPWDataIter);
+     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
+     doSPWDataIter,msInflationFactor);
   set_terminate(NULL);
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
