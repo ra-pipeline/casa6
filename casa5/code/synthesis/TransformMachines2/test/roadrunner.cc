@@ -548,7 +548,19 @@ Int main(int argc, char **argv)
       if (refFreqStr=="")  throw(AipsError("The reffreq parameter needs to be set"));
       if (NX<=0)           throw(AipsError("The imsize parameter needs to be set to a positive finite value"));
       if (cellSize<=0)     throw(AipsError("The cellsize parameter needs to be set to a positive finite value"));
-      
+
+#ifdef CASL_USE_MPI
+      int rank;
+      int numRanks;
+      MPI_Comm_size(MPI_COMM_WORLD, &numRanks);
+      if (numRanks % msInflationFactor != 0)
+        throw(AipsError("MS inflation factor must divide number of ranks"));
+      MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+      unsigned ranksPerMS = numRanks / msInflationFactor;
+#else // !CASL_USE_MPI
+      unsigned ranksPerMS = 1;
+#endif // CASL_USE_MPI
+
       {
 	Directory dirObj(modelImageName);
 	if ((modelImageName!="") && ((!dirObj.exists()) || (!dirObj.isReadable())))
@@ -588,8 +600,20 @@ Int main(int argc, char **argv)
 	    )
 	  doSPWDataIter= doSPWDataIter & true;  // Allow user to override the decision
 
-	log_l << "No. of rows selected: " << selectedMS.nrow() << LogIO::POST;
+	log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
       }
+#ifdef CASL_USE_MPI
+      size_t const idx = rank % ranksPerMS;
+      size_t const nRow = selectedMS.nrow();
+      size_t const nRowPerRank = nRow / ranksPerMS;
+      size_t const rem = nRow % ranksPerMS;
+      size_t const startRow = idx * nRowPerRank + std::min(idx, rem);
+      size_t const endRow = startRow + nRowPerRank + ((idx < rem) ? 1 : 0);
+#else // !CASL_USE_MPI
+      size_t const startRow = 0;
+      size_t const endRow = selectedMS.nrow();
+#endif // CASL_USE_MPI
+
       //
       //-------------------------------------------------------------------
       //
@@ -779,6 +803,11 @@ Int main(int argc, char **argv)
 	      }
 	    //if (n > 1) break;
 	  }
+#ifndef CASL_USE_MPI
+          vol+=vb->nRows();
+          pm.update(Double(vol));
+#endif // !CASL_USE_MPI
+  // FIXME: "vol", timer
 	griddingTime += timer.real();
 	log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << LogIO::POST;
 	ftm->finalizeToSky();
