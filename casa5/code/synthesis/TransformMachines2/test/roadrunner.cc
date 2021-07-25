@@ -470,6 +470,26 @@ void mpi_finalize()
 }
 #endif // CASL_USE_MPI
 
+#ifdef CASL_SYNTHESIS_USE_HPG
+bool hpg_initialize()
+{
+  return hpg::initialize();
+}
+void hpg_finalize()
+{
+  hpg::finalize();
+}
+#else // !CASL_SYNTHESIS_USE_HPG
+bool hpg_initialize()
+{
+  return true;
+}
+void hpg_finalize()
+{
+  // no-op
+}
+#endif // CASL_SYNTHESIS_USE_HPG
+
 Int main(int argc, char **argv)
 {
   //
@@ -495,6 +515,7 @@ Int main(int argc, char **argv)
   vector<float> posigdev = {300.0,300.0};
 
   mpi_init(&argc, &argv);
+  hpg_initialize();
 
   // RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
@@ -812,6 +833,7 @@ Int main(int argc, char **argv)
     {
       log_l << "AipsError exception: " << x.getMesg() << LogIO::POST;
       //      RestartUI(RENTER);
+      hpg_finalize();
       mpi_finalize();
       return(1);
     }
@@ -819,10 +841,12 @@ Int main(int argc, char **argv)
     {
       x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
       //      RestartUI(RENTER);
+      hpg_finalize();
       mpi_finalize();
       return(1);
     }
   cerr <<"OK" << endl;
+  hpg_finalize();
   mpi_finalize();
   exit(0);
 }
