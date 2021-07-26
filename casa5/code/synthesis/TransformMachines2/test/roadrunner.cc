@@ -464,8 +464,64 @@ void mpi_finalize()
 {
   MPI_Finalize();
 }
+
+void mpi_comm_size(MPI_Comm comm, int* size)
+{
+  MPI_Comm_size(comm, size);
+}
+
+void mpi_comm_rank(MPI_Comm comm, int* rank)
+{
+  MPI_Comm_rank(comm, rank);
+}
+
+void mpi_barrier(MPI_Comm comm)
+{
+  MPI_Barrier(comm);
+}
+
+void mpi_reduce(
+  const void* sendbuf, void* recvbuf, int count,
+  MPI_Datatype datatype, MPI_Op op, int root, MPI_Comm comm)
+{
+  MPI_Reduce(sendbuf, recvbuf, count, datatype, op, root, comm);
+}
+
+#ifdef CASL_SYNTHESIS_USE_HPG
+template <typename T>
+struct mpi_datatype {
+  static MPI_Datatype constexpr value = MPI_DATATYPE_NULL;
+};
+template <>
+struct mpi_datatype<std::complex<double>> {
+  static MPI_Datatype constexpr value = MPI_C_DOUBLE_COMPLEX;
+};
+template <>
+struct mpi_datatype<std::complex<float>> {
+  static MPI_Datatype constexpr value = MPI_C_COMPLEX;
+};
+template <>
+struct mpi_datatype<double> {
+  static MPI_Datatype constexpr value = MPI_DOUBLE;
+};
+template <>
+struct mpi_datatype<float> {
+  static MPI_Datatype constexpr value = MPI_FLOAT;
+};
+
+constexpr MPI_Datatype grid_value_datatype =
+  mpi_datatype<hpg::GridValueArray::value_type>::value;
+constexpr MPI_Datatype grid_weight_datatype =
+  mpi_datatype<hpg::GridWeightArray::value_type>::value;
+#else // !CASL_SYNTHESIS_USE_HPG
+// TODO: can this be determined from a CASA data type definition?
+constexpr MPI_Datatype grid_value_datatype = MPI_C_DOUBLE_COMPLEX;
+constexpr MPI_Datatype grid_weight_datatype = MPI_DOUBLE;
+#endif // CASL_SYNTHESIS_USE_HPG
+
 #else // !CASL_USE_MPI
-void mpi_init(int* argc, int*** argv)
+
+void mpi_init(int*, int***)
 {
   // no-op
 }
@@ -474,6 +530,34 @@ void mpi_finalize()
 {
   // no-op
 }
+
+void mpi_comm_size(int, int* size)
+{
+  *size = 1;
+}
+
+void mpi_comm_rank(int, int* rank)
+{
+  *rank = 0;
+}
+
+void mpi_barrier(int)
+{
+  // no-op
+}
+
+void mpi_reduce(const void*, void*, size_t, int, int, int, int)
+{
+  // no-op
+}
+
+#define MPI_COMM_WORLD 0
+#define MPI_IN_PLACE nullptr
+#define MPI_SUM 0
+#define MPI_UNSIGNED_LONG 0
+int const grid_value_datatype = 0;
+int const grid_weight_datatype = 0;
+
 #endif // CASL_USE_MPI
 
 #ifdef CASL_SYNTHESIS_USE_HPG
@@ -531,6 +615,8 @@ Int main(int argc, char **argv)
      doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
      doSPWDataIter,msInflationFactor);
   set_terminate(NULL);
+  bool const doSow = sowImageExt != "";
+
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
   //
@@ -551,19 +637,14 @@ Int main(int argc, char **argv)
       if (NX<=0)           throw(AipsError("The imsize parameter needs to be set to a positive finite value"));
       if (cellSize<=0)     throw(AipsError("The cellsize parameter needs to be set to a positive finite value"));
 
-#ifdef CASL_USE_MPI
       int rank;
       int numRanks;
-      MPI_Comm_size(MPI_COMM_WORLD, &numRanks);
+      mpi_comm_size(MPI_COMM_WORLD, &numRanks);
       if (numRanks % msInflationFactor != 0)
         throw(AipsError("MS inflation factor must divide number of ranks"));
-      MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-      unsigned ranksPerMS = numRanks / msInflationFactor;
+      unsigned const ranksPerMS = numRanks / msInflationFactor;
+      mpi_comm_rank(MPI_COMM_WORLD, &rank);
       bool const isRoot = rank == 0;
-#else // !CASL_USE_MPI
-      unsigned ranksPerMS = 1;
-      bool const isRoot = true;
-#endif // CASL_USE_MPI
 
       {
 	Directory dirObj(modelImageName);
@@ -610,17 +691,16 @@ Int main(int argc, char **argv)
 
 	log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
       }
-#ifdef CASL_USE_MPI
-      {
-        size_t const idx = rank % ranksPerMS;
-        size_t const nRow = selectedMS.nrow();
-        size_t const minRowPerRank = nRow / ranksPerMS;
-        size_t const rem = nRow % ranksPerMS;
-        size_t const offset = idx * minRowPerRank + std::min(idx, rem);
-        size_t const maxRow = minRowPerRank + ((idx < rem) ? 1 : 0);
-        selectedMS = selectedMS(TableExprNode(), maxRow, offset);
-      }
-#endif // CASL_USE_MPI
+      if (ranksPerMS > 1)
+        {
+          size_t const idx = rank % ranksPerMS;
+          size_t const nRow = selectedMS.nrow();
+          size_t const minRowPerRank = nRow / ranksPerMS;
+          size_t const rem = nRow % ranksPerMS;
+          size_t const offset = idx * minRowPerRank + std::min(idx, rem);
+          size_t const maxRow = minRowPerRank + ((idx < rem) ? 1 : 0);
+          selectedMS = selectedMS(TableExprNode(), maxRow, offset);
+        }
 
       //
       //-------------------------------------------------------------------
@@ -760,7 +840,6 @@ Int main(int argc, char **argv)
 	// needs to be carefully worked out.
 	if (!normalize) ftm->setPBReady(true);
 
-	timer.mark();
 	int n=0;
 	//Timer tvi;
 	// Vector<refim::VBStore> vbsList;
@@ -776,6 +855,10 @@ Int main(int argc, char **argv)
 	    log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
 	    dataCol = casa::refim::FTMachine::OBSERVED;
 	  }
+
+        // barrier needed for accurate elapsed time measurement
+        mpi_barrier(MPI_COMM_WORLD);
+        timer.mark();
 
 	for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
 	  {
@@ -811,6 +894,44 @@ Int main(int argc, char **argv)
 	      }
 	    //if (n > 1) break;
 	  }
+        {
+          // FIXME: ftm->fence();
+          // NB: to be safe, we ensure that value returned by
+          // grid_values_ptr() (a shared_ptr) releases its managed
+          // object as soon as we're done with it by assigning the
+          // value to a variable with block scope
+          auto grid_values_ptr = nullptr; // FIXME: ftm->grid_values_ptr();
+          mpi_reduce(
+            (isRoot ? MPI_IN_PLACE : nullptr /*FIXME: grid_values_ptr.get()*/),
+            nullptr, // FIXME: grid_values_ptr.get(),
+            1, // FIXME: ftm->grid_values_span(),
+            grid_value_datatype,
+            MPI_SUM,
+            0,
+            MPI_COMM_WORLD);
+          if (doSow) {
+            // NB: similar caution (as grid_values_ptr() value) is
+            // warranted for value returned by grid_weights_ptr()
+            auto grid_weights_ptr = nullptr; // FIXME: ftm->grid_weights_ptr();
+            mpi_reduce(
+              (isRoot ? MPI_IN_PLACE : nullptr /*FIXME: grid_weights_ptr.get()*/),
+              nullptr, // FIXME: grid_weights_ptr.get(),
+              1, // FIXME: ftm->grid_weights_span(),
+              grid_weight_datatype,
+              MPI_SUM,
+              0,
+              MPI_COMM_WORLD);
+          }
+          mpi_reduce(
+            (isRoot ? MPI_IN_PLACE : &vol),
+            &vol,
+            1,
+            MPI_UNSIGNED_LONG,
+            MPI_SUM,
+            0,
+            MPI_COMM_WORLD);
+        }
+
         if (isRoot)
           {
             griddingTime += timer.real();
@@ -827,7 +948,7 @@ Int main(int argc, char **argv)
             // Save the SoW as an image.
             //	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
             //	if ((imagingMode=="weight") && (modelImageName == ""))
-            if (sowImageExt != "")
+            if (doSow)
             {
               casacore::Matrix<double> sow_dp=ftm->getSumWeights();
               IPosition shp=sow_dp.shape();
