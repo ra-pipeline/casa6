@@ -663,34 +663,31 @@ Int main(int argc, char **argv)
       //
       MSSelection msSelection;
       MS theMS, selectedMS;
-      {
-	//	String msname=MSNBuf;
-	Vector<int> spwid, fieldid;
-        LogIO log_l;
-        if (isRoot)
-          log_l = LogIO(LogOrigin("roadrunner","main"));
-        else // TODO: add support for logging from other ranks?
-          log_l = LogIO(LogOrigin("roadrunner","main"), LogSink());
-        log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, "
-              << "setting up data iterators...all that boring stuff."
-              << LogIO::POST;
-	auto lists = loadMS(MSNBuf,
-			    spwStr,
-			    fieldStr,
-			    uvDistStr,
-			    theMS,
-			    selectedMS,
-			    msSelection);
-	spwid=std::get<0>(lists);
-	fieldid=std::get<1>(lists);
+      //	String msname=MSNBuf;
+      Vector<int> spwid, fieldid;
+      LogIO log_l;
+      LogSink logSink;
+      if (isRoot)
+        log_l = LogIO(LogOrigin("roadrunner","main"));
+      else // TODO: add support for logging from other ranks?
+        log_l = LogIO(LogOrigin("roadrunner","main"), logSink);
+      log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, "
+            << "setting up data iterators...all that boring stuff."
+            << LogIO::POST;
+      auto lists = loadMS(MSNBuf,
+                          spwStr,
+                          fieldStr,
+                          uvDistStr,
+                          theMS,
+                          selectedMS,
+                          msSelection);
+      spwid=std::get<0>(lists);
+      fieldid=std::get<1>(lists);
 
-	if (WBAwp &&
-	    (spwid.nelements() > 1) && (nW > 1) // AW-Projection.
-	    )
-	  doSPWDataIter= doSPWDataIter & true;  // Allow user to override the decision
+      if (WBAwp && (spwid.nelements() > 1) && (nW > 1)) // AW-Projection.
+        doSPWDataIter=true;  // FIXME: Allow user to override the decision
 
-	log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
-      }
+      log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
       if (ranksPerMS > 1)
         {
           size_t const idx = rank % ranksPerMS;
