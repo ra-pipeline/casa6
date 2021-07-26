@@ -557,8 +557,10 @@ Int main(int argc, char **argv)
         throw(AipsError("MS inflation factor must divide number of ranks"));
       MPI_Comm_rank(MPI_COMM_WORLD, &rank);
       unsigned ranksPerMS = numRanks / msInflationFactor;
+      bool const isRoot = rank == 0;
 #else // !CASL_USE_MPI
       unsigned ranksPerMS = 1;
+      bool const isRoot = true;
 #endif // CASL_USE_MPI
 
       {
@@ -581,10 +583,14 @@ Int main(int argc, char **argv)
       {
 	//	String msname=MSNBuf;
 	Vector<int> spwid, fieldid;
-
-	log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, " 
-	      << "setting up data iterators...all that boring stuff."
-	      << LogIO::POST;
+        LogIO log_l;
+        if (isRoot)
+          log_l = LogIO(LogOrigin("roadrunner","main"));
+        else // TODO: add support for logging from other ranks?
+          log_l = LogIO(LogOrigin("roadrunner","main"), LogSink());
+        log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, "
+              << "setting up data iterators...all that boring stuff."
+              << LogIO::POST;
 	auto lists = loadMS(MSNBuf,
 			    spwStr,
 			    fieldStr,
