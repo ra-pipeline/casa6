@@ -144,7 +144,7 @@ void createAWPFTMachine(const String ftmName,
   // Construct the appropriate re-sampler.
   //
   CountedPtr<refim::VisibilityResamplerBase> visResampler;
-  if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG();
+  if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG(false);
   else visResampler = new refim::AWVisResampler();
   visResampler->setModelImage(modelImageName);
   //

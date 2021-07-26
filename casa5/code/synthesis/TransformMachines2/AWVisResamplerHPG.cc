@@ -195,7 +195,8 @@ namespace casa{
       log_l << "grid_size: " << grid_size[0] << " " << grid_size[1] << " "  << grid_size[2] << " "  << grid_size[3] << " " << LogIO::POST;
       log_l << "Per VB:  nAnt: " << nAntenna << ", nChannel: " << nChannel << LogIO::POST;
 
-      //hpg::initialize();
+      if (!hpg::is_initialized()) hpg::initialize();
+
 	{
 	  std::vector<std::array<int, N> > mueller_indexes,conjugate_mueller_indexes;
 
@@ -288,8 +289,8 @@ namespace casa{
     hpgGridder_p->reset_grid();
     if (hpgGridder_p != NULL) delete hpgGridder_p;
     hpgGridder_p=NULL;
-    
-    //    hpg::finalize();
+
+    if (isHPGCustodian_p) hpg::finalize();
     log_l << "...done finalizing gridding" << LogIO::POST;
   } 
   void AWVisResamplerHPG::GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
