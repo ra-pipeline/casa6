@@ -409,6 +409,8 @@ std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
   if (!exprNode.isNull())
     {
       selectedMS = MS(thems(exprNode));
+      // TODO: should the following statements be moved outside this
+      // block?
       spwid=msSelection.getSpwList();
       fieldid=msSelection.getFieldList();
     }
@@ -609,15 +611,15 @@ Int main(int argc, char **argv)
 	log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
       }
 #ifdef CASL_USE_MPI
-      size_t const idx = rank % ranksPerMS;
-      size_t const nRow = selectedMS.nrow();
-      size_t const nRowPerRank = nRow / ranksPerMS;
-      size_t const rem = nRow % ranksPerMS;
-      size_t const startRow = idx * nRowPerRank + std::min(idx, rem);
-      size_t const endRow = startRow + nRowPerRank + ((idx < rem) ? 1 : 0);
-#else // !CASL_USE_MPI
-      size_t const startRow = 0;
-      size_t const endRow = selectedMS.nrow();
+      {
+        size_t const idx = rank % ranksPerMS;
+        size_t const nRow = selectedMS.nrow();
+        size_t const minRowPerRank = nRow / ranksPerMS;
+        size_t const rem = nRow % ranksPerMS;
+        size_t const offset = idx * minRowPerRank + std::min(idx, rem);
+        size_t const maxRow = minRowPerRank + ((idx < rem) ? 1 : 0);
+        selectedMS = selectedMS(TableExprNode(), maxRow, offset);
+      }
 #endif // CASL_USE_MPI
 
       //
