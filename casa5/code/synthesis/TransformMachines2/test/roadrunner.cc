@@ -811,62 +811,60 @@ Int main(int argc, char **argv)
 	      }
 	    //if (n > 1) break;
 	  }
-#ifndef CASL_USE_MPI
-          vol+=vb->nRows();
-          pm.update(Double(vol));
-#endif // !CASL_USE_MPI
-  // FIXME: "vol", timer
-	griddingTime += timer.real();
-	log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << LogIO::POST;
-	ftm->finalizeToSky();
-	
-	// Get the weights and do the FFT.  Do nothing with the
-	// weights for now.  normalize=True will divide the FFT'ed
-	// image by the weights (which is SoW)
-	//
-	//Bool normalize=false;
-	ftm->getImage(weight, normalize);
-	
-	// Save the SoW as an image.
-	//	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
-	  //	if ((imagingMode=="weight") && (modelImageName == "")) 
-	if (sowImageExt != "")
-	  {
-	    casacore::Matrix<double> sow_dp=ftm->getSumWeights();
-	    IPosition shp=sow_dp.shape();
-	    casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
+        if (isRoot)
+          {
+            griddingTime += timer.real();
+            log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << LogIO::POST;
+            ftm->finalizeToSky();
 
-	    for (auto i=0;i<shp(0);i++)
-	      for (auto j=0;j<shp(1);j++)
-		sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
+            // Get the weights and do the FFT.  Do nothing with the
+            // weights for now.  normalize=True will divide the FFT'ed
+            // image by the weights (which is SoW)
+            //
+            //Bool normalize=false;
+            ftm->getImage(weight, normalize);
 
-	    log_l << "main: Sum of weights: " << sow << LogIO::POST;
+            // Save the SoW as an image.
+            //	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
+            //	if ((imagingMode=="weight") && (modelImageName == ""))
+            if (sowImageExt != "")
+            {
+              casacore::Matrix<double> sow_dp=ftm->getSumWeights();
+              IPosition shp=sow_dp.shape();
+              casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
 
-	    // Split any extension in imageName to construct a name with
-	    // same base name and extension given by sowImageExt
-	    std::string baseName=imageName;
-	    std::vector<std::string> svec;
-	    split(baseName,svec,'.');
-	    baseName="";
-	    for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
-	    PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
+              for (auto i=0;i<shp(0);i++)
+                for (auto j=0;j<shp(1);j++)
+                  sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
 
-	    // Not sure what this info. is about, and if it is
-	    // necessary.  It is present in the SoW image written to
-	    // the disk from CASA framework.
-	    Record miscinfo;
-	    miscinfo.define("INSTRUME", "EVLA");
-	    miscinfo.define("distance", 0.0);
-	    miscinfo.define("useweightimage", true);
-	    sowImage.setMiscInfo(miscinfo);
-	    sowImage.put(sow);
-	    //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
-	  }
-	// Convert the skyImage (retrived in ftm->finalizeToSky()) and
-	// convert it from Feed basis to Stokes basis.
-	StokesImageUtil::To(skyImage, cgrid);
-	
-	//cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NX/2, 0, 0)) << endl;
+              log_ << "main: Sum of weights: " << sow << LogIO::POST;
+
+              // Split any extension in imageName to construct a name with
+              // same base name and extension given by sowImageExt
+              std::string baseName=imageName;
+              std::vector<std::string> svec;
+              split(baseName,svec,'.');
+              baseName="";
+              for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
+              PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
+
+              // Not sure what this info. is about, and if it is
+              // necessary.  It is present in the SoW image written to
+              // the disk from CASA framework.
+              Record miscinfo;
+              miscinfo.define("INSTRUME", "EVLA");
+              miscinfo.define("distance", 0.0);
+              miscinfo.define("useweightimage", true);
+              sowImage.setMiscInfo(miscinfo);
+              sowImage.put(sow);
+              //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
+            }
+            // Convert the skyImage (retrived in ftm->finalizeToSky()) and
+            // convert it from Feed basis to Stokes basis.
+            StokesImageUtil::To(skyImage, cgrid);
+
+            //cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NX/2, 0, 0)) << endl;
+          }
       }
       //detach the ms for cleaning up
       selectedMS=MeasurementSet();
