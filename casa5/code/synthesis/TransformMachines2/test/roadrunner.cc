@@ -66,7 +66,6 @@
 #include <cl.h> // C++ized version
 #include <clinteract.h>
 #include <msvis/MSVis/ViFrequencySelection.h>
-#include <hpg/hpg.hpp>
 
 #ifdef ROADRUNNER_USE_HPG
 # include <hpg/hpg.hpp>
@@ -74,7 +73,9 @@
 #ifdef ROADRUNNER_USE_MPI
 # include <mpi.h>
 #endif
+#include <cstddef>
 #include <cstdlib>
+#include <cstring>
 
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
@@ -443,7 +444,228 @@ public:
 //-------------------------------------------------------------------------
 //
 
+#define UI_MAX_STRING_LEN 48
+#define UI_MAX_PATH_LEN 1024
+
+struct UIParams {
+  char MSNBuf[UI_MAX_PATH_LEN];
+  char cfCache[UI_MAX_PATH_LEN];
+  char imageName[UI_MAX_PATH_LEN];
+  char modelImageName[UI_MAX_PATH_LEN];
+  char cmplxGridName[UI_MAX_PATH_LEN];
+
+  char ftmName[UI_MAX_STRING_LEN];
+  char fieldStr[UI_MAX_STRING_LEN];
+  char spwStr[UI_MAX_STRING_LEN];
+  char uvDistStr[UI_MAX_STRING_LEN];
+  char phaseCenter[UI_MAX_STRING_LEN];
+  char stokes[UI_MAX_STRING_LEN];
+  char refFreqStr[UI_MAX_STRING_LEN];
+  char weighting[UI_MAX_STRING_LEN];
+  char sowImageExt[UI_MAX_STRING_LEN];
+  char imagingMode[UI_MAX_STRING_LEN];
+
+  int NX;
+  int nW;
+  int nInt;
+  int nchan;
+  int msInflationFactor;
+
+  bool WBAwp;
+  bool restartUI;
+  bool doPointing;
+  bool normalize;
+  bool doPBCorr;
+  bool conjBeams;
+  bool doQuit;
+  bool doSPWDataIter;
+
+  float cellSize;
+  float pbLimit;
+  float posigdev[2];
+
+  UIParams() {}
+
+  UIParams(
+    string _MSNBuf,
+    string _ftmName,
+    string _cfCache,
+    string _fieldStr,
+    string _spwStr,
+    string _uvDistStr,
+    string _imageName,
+    string _modelImageName,
+    string _cmplxGridName,
+    string _phaseCenter,
+    string _stokes,
+    string _refFreqStr,
+    string _weighting,
+    string _sowImageExt,
+    string _imagingMode,
+    float _cellSize,
+    int _NX,
+    int _nW,
+    int _nInt,
+    int _nchan,
+    Bool _WBAwp,
+    Bool _restartUI,
+    Bool _doPointing,
+    Bool _normalize,
+    Bool _doPBCorr,
+    Bool _conjBeams,
+    Float _pbLimit,
+    vector<float> _posigdev,
+    Bool _doSPWDataIter,
+    int _msInflationFactor)
+  : cellSize(_cellSize)
+  , NX(_NX)
+  , nW(_nW)
+  , nInt(_nInt)
+  , nchan(_nchan)
+  , WBAwp(_WBAwp)
+  , restartUI(_restartUI)
+  , doPointing(_doPointing)
+  , normalize(_normalize)
+  , doPBCorr(_doPBCorr)
+  , conjBeams(_conjBeams)
+  , doQuit(false)
+  , pbLimit(_pbLimit)
+  , doSPWDataIter(_doSPWDataIter)
+  , msInflationFactor(_msInflationFactor) {
+
+#define CPY_STR(d, s) do {                      \
+      strncpy(d, s.c_str(), sizeof(d));         \
+      d[sizeof(d) - 1] = '\0';                  \
+    } while(0)
+    CPY_STR(MSNBuf, _MSNBuf);
+    CPY_STR(ftmName, _ftmName);
+    CPY_STR(cfCache, _cfCache);
+    CPY_STR(fieldStr, _fieldStr);
+    CPY_STR(spwStr, _spwStr);
+    CPY_STR(uvDistStr, _uvDistStr);
+    CPY_STR(imageName, _imageName);
+    CPY_STR(modelImageName, _modelImageName);
+    CPY_STR(cmplxGridName, _cmplxGridName);
+    CPY_STR(phaseCenter, _phaseCenter);
+    CPY_STR(stokes, _stokes);
+    CPY_STR(refFreqStr, _refFreqStr);
+    CPY_STR(weighting, _weighting);
+    CPY_STR(sowImageExt, _sowImageExt);
+    CPY_STR(imagingMode, _imagingMode);
+#undef CPY_STR
+    posigdev[0] = _posigdev[0];
+    posigdev[1] = _posigdev[1];
+  };
+
+  void
+  unpack(
+    string& _MSNBuf,
+    string& _ftmName,
+    string& _cfCache,
+    string& _fieldStr,
+    string& _spwStr,
+    string& _uvDistStr,
+    string& _imageName,
+    string& _modelImageName,
+    string& _cmplxGridName,
+    string& _phaseCenter,
+    string& _stokes,
+    string& _refFreqStr,
+    string& _weighting,
+    string& _sowImageExt,
+    string& _imagingMode,
+    float& _cellSize,
+    int& _NX,
+    int& _nW,
+    int& _nInt,
+    int& _nchan,
+    Bool& _WBAwp,
+    Bool& _restartUI,
+    Bool& _doPointing,
+    Bool& _normalize,
+    Bool& _doPBCorr,
+    Bool& _conjBeams,
+    Float& _pbLimit,
+    vector<float>& _posigdev,
+    Bool& _doSPWDataIter,
+    int& _msInflationFactor) {
+
+    _MSNBuf = string(MSNBuf);
+    _ftmName = string(ftmName);
+    _cfCache = string(cfCache);
+    _fieldStr = string(fieldStr);
+    _spwStr = string(spwStr);
+    _uvDistStr = string(uvDistStr);
+    _imageName = string(imageName);
+    _modelImageName = string(modelImageName);
+    _cmplxGridName = string(cmplxGridName);
+    _phaseCenter = string(phaseCenter);
+    _stokes = string(stokes);
+    _refFreqStr = string(refFreqStr);
+    _weighting = string(weighting);
+    _sowImageExt = string(sowImageExt);
+    _imagingMode = string(imagingMode);
+    _cellSize = cellSize;
+    _NX = NX;
+    _nW = nW;
+    _nInt = nInt;
+    _nchan = nchan;
+    _WBAwp = WBAwp;
+    _restartUI = restartUI;
+    _doPointing = doPointing;
+    _normalize = normalize;
+    _doPBCorr = doPBCorr;
+    _conjBeams = conjBeams;
+    _pbLimit = pbLimit;
+    _posigdev.resize(2);
+    _posigdev[0] = posigdev[0];
+    _posigdev[1] = posigdev[1];
+    _doSPWDataIter = doSPWDataIter;
+    _msInflationFactor = msInflationFactor;
+  }
+
 #ifdef ROADRUNNER_USE_MPI
+  static MPI_Datatype datatype;
+  static MPI_Datatype compute_datatype()
+    {
+      int blocklengths[4] =
+        {
+          5 * UI_MAX_PATH_LEN + 10 * UI_MAX_STRING_LEN, // chars
+          5, // ints
+          8, // bools
+          4  // floats
+        };
+      MPI_Aint displacements[4] =
+        {
+          0,
+          offsetof(UIParams, NX),
+          offsetof(UIParams, WBAwp),
+          offsetof(UIParams, cellSize)
+        };
+      MPI_Datatype types[4] =
+        {
+          MPI_CHAR,
+          MPI_INT,
+          MPI_C_BOOL,
+          MPI_FLOAT
+        };
+      MPI_Datatype result;
+      MPI_Type_create_struct(4, blocklengths, displacements, types, &result);
+      return result;
+    }
+#else
+  static int datatype;
+  static int compute_datatype()
+    {
+      return 0;
+    }
+#endif
+
+};
+
+#ifdef ROADRUNNER_USE_MPI
+MPI_Datatype UIParams::datatype;
+
 void mpi_init(int* argc, char*** argv)
 {
   const int req = MPI_THREAD_FUNNELED;
@@ -466,26 +688,43 @@ void mpi_finalize()
   MPI_Finalize();
 }
 
-void mpi_comm_size(MPI_Comm comm, int* size)
+int mpi_comm_size(MPI_Comm comm, int* size)
 {
-  MPI_Comm_size(comm, size);
+  return MPI_Comm_size(comm, size);
 }
 
-void mpi_comm_rank(MPI_Comm comm, int* rank)
+int mpi_comm_rank(MPI_Comm comm, int* rank)
 {
-  MPI_Comm_rank(comm, rank);
+  return MPI_Comm_rank(comm, rank);
 }
 
-void mpi_barrier(MPI_Comm comm)
+int mpi_barrier(MPI_Comm comm)
 {
-  MPI_Barrier(comm);
+  return MPI_Barrier(comm);
 }
 
-void mpi_reduce(
+int mpi_bcast(
+  void *buffer, int count, MPI_Datatype datatype, int root,
+  MPI_Comm comm)
+{
+  return MPI_Bcast(buffer, count, datatype, root, comm);
+}
+
+int mpi_reduce(
   const void* sendbuf, void* recvbuf, int count,
   MPI_Datatype datatype, MPI_Op op, int root, MPI_Comm comm)
 {
-  MPI_Reduce(sendbuf, recvbuf, count, datatype, op, root, comm);
+  return MPI_Reduce(sendbuf, recvbuf, count, datatype, op, root, comm);
+}
+
+int mpi_type_commit(MPI_Datatype* dt)
+{
+  return MPI_Type_commit(dt);
+}
+
+int mpi_type_free(MPI_Datatype* dt)
+{
+  return MPI_Type_free(dt);
 }
 
 #ifdef ROADRUNNER_USE_HPG
@@ -521,6 +760,7 @@ constexpr MPI_Datatype grid_weight_datatype = MPI_DOUBLE;
 #endif // ROADRUNNER_USE_HPG
 
 #else // !ROADRUNNER_USE_MPI
+int UIParams::datatype;
 
 void mpi_init(int*, int***)
 {
@@ -532,24 +772,46 @@ void mpi_finalize()
   // no-op
 }
 
-void mpi_comm_size(int, int* size)
+int mpi_comm_size(int, int* size)
 {
   *size = 1;
+  return 0;
 }
 
-void mpi_comm_rank(int, int* rank)
+int mpi_comm_rank(int, int* rank)
 {
   *rank = 0;
+  return 0;
 }
 
-void mpi_barrier(int)
+int mpi_barrier(int)
 {
   // no-op
+  return 0;
 }
 
-void mpi_reduce(const void*, void*, size_t, int, int, int, int)
+int mpi_bcast(void *, int, int, int, int)
 {
   // no-op
+  return 0;
+}
+
+int mpi_reduce(const void*, void*, size_t, int, int, int, int)
+{
+  // no-op
+  return 0;
+}
+
+int mpi_type_commit(int*)
+{
+  // no-op
+  return 0;
+}
+
+int mpi_type_free(int*)
+{
+  // no-op
+  return 0;
 }
 
 #define MPI_COMM_WORLD 0
@@ -581,14 +843,27 @@ void hpg_finalize()
 }
 #endif // ROADRUNNER_USE_HPG
 
+// we need a global variable to know whether the call to UI() on the
+// root rank has returned normally or called exit(), because an exit()
+// leaves a broadcast pending
+bool bcastQuitOnExit;
+
 void tpl_initialize(int* argc, char*** argv)
 {
   mpi_init(argc, argv);
   hpg_initialize();
+  UIParams::datatype = UIParams::compute_datatype();
+  mpi_type_commit(&UIParams::datatype);
 }
 
 void tpl_finalize()
 {
+  if (bcastQuitOnExit) {
+    UIParams params;
+    params.doQuit = true;
+    mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
+  }
+  mpi_type_free(&UIParams::datatype);
   hpg_finalize();
   mpi_finalize();
 }
@@ -614,20 +889,74 @@ Int main(int argc, char **argv)
   Bool doPBCorr= true;
   Bool conjBeams= true;
   Float pbLimit=1e-3;
-  bool doSPWDataIter=false;
+  Bool doSPWDataIter=false;
   vector<float> posigdev = {300.0,300.0};
   int msInflationFactor=1;
 
   tpl_initialize(&argc, &argv);
   std::atexit(tpl_finalize);
 
-  // RENTER:
-  UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
-     stokes, refFreqStr, phaseCenter, weighting,
-     ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
-     doSPWDataIter,msInflationFactor);
-  set_terminate(NULL);
+  int rank;
+  int numRanks;
+  mpi_comm_size(MPI_COMM_WORLD, &numRanks);
+  mpi_comm_rank(MPI_COMM_WORLD, &rank);
+  bool const isRoot = rank == 0;
+
+  UIParams params;
+  if (isRoot) {
+    bcastQuitOnExit= true;
+    UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
+       sowImageExt, cmplxGridName, NX, nW, cellSize,
+       stokes, refFreqStr, phaseCenter, weighting,
+       ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
+       doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
+       doSPWDataIter,msInflationFactor);
+    set_terminate(NULL);
+    if (phaseCenter == "")
+      {
+        cerr << "The phasecenter parameter needs to be set" << endl;
+        return 1;
+      }
+    if (refFreqStr == "")
+      {
+        cerr << "The reffreq parameter needs to be set" << endl;
+        return 1;
+      }
+    if (NX <= 0)
+      {
+        cerr << "The imsize parameter needs to be set to a positive finite value" << endl;
+        return 1;
+      }
+    if (cellSize <= 0)
+      {
+        cerr << "The cellsize parameter needs to be set to a positive finite value" << endl;
+        return 1;
+      }
+    if (numRanks % msInflationFactor != 0)
+      {
+        cerr << "MS inflation factor must divide number of ranks" << endl;
+        return 1;
+      }
+    UIParams rootParams(
+      MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
+      imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
+      refFreqStr, weighting, sowImageExt, imagingMode,
+      cellSize, NX, nW, nInt, nchan, WBAwp, restartUI, doPointing,
+      normalize, doPBCorr, conjBeams, pbLimit, posigdev,
+      doSPWDataIter, msInflationFactor);
+    params = rootParams;
+  }
+  bcastQuitOnExit = false;
+  mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
+  if (params.doQuit)
+    return 0;
+  params.unpack(
+    MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
+    imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
+    refFreqStr, weighting, sowImageExt, imagingMode,
+    cellSize, NX, nW, nInt, nchan, WBAwp, restartUI, doPointing,
+    normalize, doPBCorr, conjBeams, pbLimit, posigdev,
+    doSPWDataIter, msInflationFactor);
   bool const doSow = sowImageExt != "";
 
   //
@@ -641,23 +970,12 @@ Int main(int argc, char **argv)
   
   // strNChan << nchan;
   // strNInt << nInt;
+  int result = 0;
   Timer timer;
   double griddingTime=0;
   try
     {
-      if (phaseCenter=="") throw(AipsError("The phasecenter parameter needs to be set"));
-      if (refFreqStr=="")  throw(AipsError("The reffreq parameter needs to be set"));
-      if (NX<=0)           throw(AipsError("The imsize parameter needs to be set to a positive finite value"));
-      if (cellSize<=0)     throw(AipsError("The cellsize parameter needs to be set to a positive finite value"));
-
-      int rank;
-      int numRanks;
-      mpi_comm_size(MPI_COMM_WORLD, &numRanks);
-      if (numRanks % msInflationFactor != 0)
-        throw(AipsError("MS inflation factor must divide number of ranks"));
       unsigned const ranksPerMS = numRanks / msInflationFactor;
-      mpi_comm_rank(MPI_COMM_WORLD, &rank);
-      bool const isRoot = rank == 0;
 
       {
 	Directory dirObj(modelImageName);
@@ -1005,15 +1323,24 @@ Int main(int argc, char **argv)
     {
       log_l << "AipsError exception: " << x.getMesg() << LogIO::POST;
       //      RestartUI(RENTER);
-      return(1);
+      result = 1;
     }
   catch(clError& x)
     {
       x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
       //      RestartUI(RENTER);
-      return(1);
+      result = 1;
     }
-  cerr <<"OK" << endl;
-  exit(0);
+  mpi_reduce(
+    isRoot ? MPI_IN_PLACE : &result,
+    &result,
+    1,
+    MPI_INT,
+    MPI_SUM,
+    0,
+    MPI_COMM_WORLD);
+  if (isRoot && result == 0)
+    cerr <<"OK" << endl;
+  return result;
 }
 
