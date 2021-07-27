@@ -74,6 +74,7 @@
 #ifdef ROADRUNNER_USE_MPI
 # include <mpi.h>
 #endif
+#include <cstdlib>
 
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
@@ -580,6 +581,18 @@ void hpg_finalize()
 }
 #endif // ROADRUNNER_USE_HPG
 
+void tpl_initialize(int* argc, char*** argv)
+{
+  mpi_init(argc, argv);
+  hpg_initialize();
+}
+
+void tpl_finalize()
+{
+  hpg_finalize();
+  mpi_finalize();
+}
+
 Int main(int argc, char **argv)
 {
   //
@@ -605,8 +618,8 @@ Int main(int argc, char **argv)
   vector<float> posigdev = {300.0,300.0};
   int msInflationFactor=1;
 
-  mpi_init(&argc, &argv);
-  hpg_initialize();
+  tpl_initialize(&argc, &argv);
+  std::atexit(tpl_finalize);
 
   // RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
@@ -992,21 +1005,15 @@ Int main(int argc, char **argv)
     {
       log_l << "AipsError exception: " << x.getMesg() << LogIO::POST;
       //      RestartUI(RENTER);
-      hpg_finalize();
-      mpi_finalize();
       return(1);
     }
   catch(clError& x)
     {
       x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
       //      RestartUI(RENTER);
-      hpg_finalize();
-      mpi_finalize();
       return(1);
     }
   cerr <<"OK" << endl;
-  hpg_finalize();
-  mpi_finalize();
   exit(0);
 }
 
