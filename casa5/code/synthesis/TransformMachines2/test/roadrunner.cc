@@ -68,10 +68,10 @@
 #include <msvis/MSVis/ViFrequencySelection.h>
 #include <hpg/hpg.hpp>
 
-#ifdef CASL_SYNTHESIS_USE_HPG
+#ifdef ROADRUNNER_USE_HPG
 # include <hpg/hpg.hpp>
 #endif
-#ifdef CASL_USE_MPI
+#ifdef ROADRUNNER_USE_MPI
 # include <mpi.h>
 #endif
 
@@ -254,11 +254,11 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetBValp("pbcor", doPBCorr,i);
       i=1;clgetBValp("conjbeams", conjBeams,i);
       i=1;clgetFValp("pblimit", pbLimit,i);
-#ifdef CASL_SUPPORT_MS_INFLATION
+#ifdef ROADRUNNER_SUPPORT_MS_INFLATION
       i=1;clgetIValp("msinflation", msInflationFactor,i);
-#else // !CASL_SUPPORT_MS_INFLATION
+#else // !ROADRUNNER_SUPPORT_MS_INFLATION
       msInflationFactor = 1;
-#endif // CASL_SUPPORT_MS_INFLATION
+#endif // ROADRUNNER_SUPPORT_MS_INFLATION
       InitMap(watchPoints,exposedKeys);
       exposedKeys.push_back("pointingoffsetsigdev");
       watchPoints["1"]=exposedKeys;
@@ -442,7 +442,7 @@ public:
 //-------------------------------------------------------------------------
 //
 
-#ifdef CASL_USE_MPI
+#ifdef ROADRUNNER_USE_MPI
 void mpi_init(int* argc, char*** argv)
 {
   const int req = MPI_THREAD_FUNNELED;
@@ -487,7 +487,7 @@ void mpi_reduce(
   MPI_Reduce(sendbuf, recvbuf, count, datatype, op, root, comm);
 }
 
-#ifdef CASL_SYNTHESIS_USE_HPG
+#ifdef ROADRUNNER_USE_HPG
 template <typename T>
 struct mpi_datatype {
   static MPI_Datatype constexpr value = MPI_DATATYPE_NULL;
@@ -513,13 +513,13 @@ constexpr MPI_Datatype grid_value_datatype =
   mpi_datatype<hpg::GridValueArray::value_type>::value;
 constexpr MPI_Datatype grid_weight_datatype =
   mpi_datatype<hpg::GridWeightArray::value_type>::value;
-#else // !CASL_SYNTHESIS_USE_HPG
+#else // !ROADRUNNER_USE_HPG
 // TODO: can this be determined from a CASA data type definition?
 constexpr MPI_Datatype grid_value_datatype = MPI_C_DOUBLE_COMPLEX;
 constexpr MPI_Datatype grid_weight_datatype = MPI_DOUBLE;
-#endif // CASL_SYNTHESIS_USE_HPG
+#endif // ROADRUNNER_USE_HPG
 
-#else // !CASL_USE_MPI
+#else // !ROADRUNNER_USE_MPI
 
 void mpi_init(int*, int***)
 {
@@ -558,9 +558,9 @@ void mpi_reduce(const void*, void*, size_t, int, int, int, int)
 int const grid_value_datatype = 0;
 int const grid_weight_datatype = 0;
 
-#endif // CASL_USE_MPI
+#endif // ROADRUNNER_USE_MPI
 
-#ifdef CASL_SYNTHESIS_USE_HPG
+#ifdef ROADRUNNER_USE_HPG
 bool hpg_initialize()
 {
   return hpg::initialize();
@@ -569,7 +569,7 @@ void hpg_finalize()
 {
   hpg::finalize();
 }
-#else // !CASL_SYNTHESIS_USE_HPG
+#else // !ROADRUNNER_USE_HPG
 bool hpg_initialize()
 {
   return true;
@@ -578,7 +578,7 @@ void hpg_finalize()
 {
   // no-op
 }
-#endif // CASL_SYNTHESIS_USE_HPG
+#endif // ROADRUNNER_USE_HPG
 
 Int main(int argc, char **argv)
 {
