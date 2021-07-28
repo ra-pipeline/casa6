@@ -1125,6 +1125,9 @@ Int main(int argc, char **argv)
       PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
       if (cmplxGridName=="")
 	cgrid.table().markForDelete();
+      // remove all images except the reduced one on the root rank
+      if (!isRoot)
+        skyImage.table().markForDelete();
 
       StokesImageUtil::From(cgrid, skyImage);
       if(vb->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
