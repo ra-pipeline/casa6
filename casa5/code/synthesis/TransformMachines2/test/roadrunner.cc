@@ -917,48 +917,50 @@ Int main(int argc, char **argv)
   bool const isRoot = rank == 0;
 
   UIParams params;
-  if (isRoot) {
-    bcastQuitOnExit= true;
-    UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
-       sowImageExt, cmplxGridName, NX, nW, cellSize,
-       stokes, refFreqStr, phaseCenter, weighting,
-       ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-       doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
-       doSPWDataIter,msInflationFactor);
-    set_terminate(NULL);
-    if (phaseCenter == "")
-      {
-        cerr << "The phasecenter parameter needs to be set" << endl;
-        return 1;
-      }
-    if (refFreqStr == "")
-      {
-        cerr << "The reffreq parameter needs to be set" << endl;
-        return 1;
-      }
-    if (NX <= 0)
-      {
-        cerr << "The imsize parameter needs to be set to a positive finite value" << endl;
-        return 1;
-      }
-    if (cellSize <= 0)
-      {
-        cerr << "The cellsize parameter needs to be set to a positive finite value" << endl;
-        return 1;
-      }
-    if (numRanks % msInflationFactor != 0)
-      {
-        cerr << "MS inflation factor must divide number of ranks" << endl;
-        return 1;
-      }
-    UIParams rootParams(
-      MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
-      imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
-      refFreqStr, weighting, sowImageExt, imagingMode,
-      cellSize, NX, nW, nInt, nchan, WBAwp, restartUI, doPointing,
-      normalize, doPBCorr, conjBeams, pbLimit, posigdev,
-      doSPWDataIter, msInflationFactor);
-    params = rootParams;
+  if (isRoot)
+    {
+      bcastQuitOnExit= true;
+      UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
+         sowImageExt, cmplxGridName, NX, nW, cellSize,
+         stokes, refFreqStr, phaseCenter, weighting,
+         ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
+         doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
+         doSPWDataIter,msInflationFactor);
+      set_terminate(NULL);
+      if (phaseCenter == "")
+        {
+          cerr << "The phasecenter parameter needs to be set" << endl;
+          return 1;
+        }
+      if (refFreqStr == "")
+        {
+          cerr << "The reffreq parameter needs to be set" << endl;
+          return 1;
+        }
+      if (NX <= 0)
+        {
+          cerr << "The imsize parameter needs to be set to a positive finite value" << endl;
+          return 1;
+        }
+      if (cellSize <= 0)
+        {
+          cerr << "The cellsize parameter needs to be set to a positive finite value" << endl;
+          return 1;
+        }
+      if (numRanks % msInflationFactor != 0)
+        {
+          cerr << "MS inflation factor must divide number of ranks" << endl;
+          return 1;
+        }
+      UIParams rootParams(
+          MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
+          imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
+          refFreqStr, weighting, sowImageExt, imagingMode,
+          cellSize, NX, nW, nInt, nchan, WBAwp, restartUI, doPointing,
+          normalize, doPBCorr, conjBeams, pbLimit, posigdev,
+          doSPWDataIter, msInflationFactor);
+      params = rootParams;
+    }
   }
   bcastQuitOnExit = false;
   mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
@@ -972,6 +974,15 @@ Int main(int argc, char **argv)
     normalize, doPBCorr, conjBeams, pbLimit, posigdev,
     doSPWDataIter, msInflationFactor);
   bool const doSow = sowImageExt != "";
+  string imageNamePrefix =
+    imageName.substr(0, imageName.find_last_of("."));
+  if (!isRoot)
+    {
+      string imageNameSuffix =
+        imageName.substr(imageName.find_last_of("."));
+      imageName =
+        imageNamePrefix + "." + std::to_string(rank) + imageNameSuffix;
+    }
 
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
@@ -1122,8 +1133,6 @@ Int main(int argc, char **argv)
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
       Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
-      
-      string imageNamePrefix = imageName.substr(0, imageName.find_last_of("."));
 
       createAWPFTMachine(ftmName, modelImageName, ftm,
 			 String("EVLA"),
