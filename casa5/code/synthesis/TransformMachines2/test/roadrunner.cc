@@ -916,9 +916,15 @@ Int main(int argc, char **argv)
   mpi_comm_rank(MPI_COMM_WORLD, &rank);
   bool const isRoot = rank == 0;
 
+  // get UI parameter: load on root, then broadcast
   UIParams params;
   if (isRoot)
     {
+      // because UI may call std::exit on root, while other ranks go
+      // straight to mpi_bcast, we track whether parameter processing
+      // completed normally through a global variable, which is used
+      // in tpl_finalize() (an exit handler) to complete the bcast if
+      // needed
       bcastQuitOnExit= true;
       UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
          sowImageExt, cmplxGridName, NX, nW, cellSize,
@@ -927,6 +933,9 @@ Int main(int argc, char **argv)
          doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
          doSPWDataIter,msInflationFactor);
       set_terminate(NULL);
+      // do some input parameter checking now; return on error before
+      // bcastQuitOnExit is set to false ensures bcast completion in
+      // that cast
       if (phaseCenter == "")
         {
           cerr << "The phasecenter parameter needs to be set" << endl;
@@ -963,8 +972,9 @@ Int main(int argc, char **argv)
     }
   }
   bcastQuitOnExit = false;
+  // broadcast params
   mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
-  if (params.doQuit)
+  if (params.doQuit) // quit when root has told us to quit
     return 0;
   params.unpack(
     MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
@@ -974,6 +984,9 @@ Int main(int argc, char **argv)
     normalize, doPBCorr, conjBeams, pbLimit, posigdev,
     doSPWDataIter, msInflationFactor);
   bool const doSow = sowImageExt != "";
+  // to prevent using the same image name by all ranks, we insert
+  // substrings into the given image name that encode the rank number
+  // on all ranks but the root
   string imageNamePrefix =
     imageName.substr(0, imageName.find_last_of("."));
   if (!isRoot)
@@ -1283,6 +1296,7 @@ Int main(int argc, char **argv)
             MPI_COMM_WORLD);
         }
 
+        // complete the gridding only on the root, after reduction
         if (isRoot)
           {
             griddingTime += timer.real();
