@@ -51,7 +51,6 @@
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
 //#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
-#include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/EVLAAperture.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
@@ -68,6 +67,7 @@
 
 #ifdef ROADRUNNER_USE_HPG
 # include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
+# include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
 # include <hpg/hpg.hpp>
 #endif
 #ifdef ROADRUNNER_USE_MPI
@@ -1057,6 +1057,7 @@ Int main(int argc, char **argv)
         doSPWDataIter=true;  // FIXME: Allow user to override the decision
 
       log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
+      MS subMS;
       if (ranksPerMS > 1)
         {
           size_t const idx = rank % ranksPerMS;
@@ -1065,7 +1066,11 @@ Int main(int argc, char **argv)
           size_t const rem = nRow % ranksPerMS;
           size_t const offset = idx * minRowPerRank + std::min(idx, rem);
           size_t const maxRow = minRowPerRank + ((idx < rem) ? 1 : 0);
-          selectedMS = selectedMS(TableExprNode(), maxRow, offset);
+          subMS = selectedMS(TableExprNode(), maxRow, offset);
+        }
+      else
+        {
+          subMS = selectedMS;
         }
 
       //
@@ -1086,9 +1091,7 @@ Int main(int argc, char **argv)
 	  sortCols[3]=MS::TIME;
 	  timeSpan=100000.0;
 	}
-      vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(sortCols),true,0,timeSpan);
-      //vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(),true,0,10.0);
-
+      vi::VisibilityIterator2 vi2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
 
       {
 	Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
@@ -1147,7 +1150,7 @@ Int main(int argc, char **argv)
       CountedPtr<refim::FTMachine> ftm;
       //FTMachine * ftm=nullptr;
       MPosition loc;
-      MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
+      MeasTable::Observatory(loc, MSColumns(subMS).observation().telescopeName()(0));
       Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
 
       createAWPFTMachine(ftmName, modelImageName, ftm,
@@ -1212,11 +1215,11 @@ Int main(int argc, char **argv)
 	// Vector<refim::VBStore> vbsList;
 	// vbsList.resize(10);
 	unsigned long vol=0;
-	ProgressMeter pm(1.0, selectedMS.nrow(),
+	ProgressMeter pm(1.0, subMS.nrow(),
 			 "Gridding", "","","",true);
 
 	casa::refim::FTMachine::Type dataCol=casa::refim::FTMachine::CORRECTED;
-	if(selectedMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
+	if(subMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
 	else
 	  {
 	    log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
@@ -1356,6 +1359,7 @@ Int main(int argc, char **argv)
           }
       }
       //detach the ms for cleaning up
+      subMS = MeasurementSet();
       selectedMS=MeasurementSet();
 
     } 
