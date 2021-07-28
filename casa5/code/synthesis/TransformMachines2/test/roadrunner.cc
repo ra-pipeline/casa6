@@ -55,7 +55,6 @@
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/EVLAAperture.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
-#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
 #include <synthesis/TransformMachines2/VBStore.h>
 #include <images/Images/ImageUtilities.h>
@@ -68,6 +67,7 @@
 #include <msvis/MSVis/ViFrequencySelection.h>
 
 #ifdef ROADRUNNER_USE_HPG
+# include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 # include <hpg/hpg.hpp>
 #endif
 #ifdef ROADRUNNER_USE_MPI
@@ -146,8 +146,12 @@ void createAWPFTMachine(const String ftmName,
   // Construct the appropriate re-sampler.
   //
   CountedPtr<refim::VisibilityResamplerBase> visResampler;
+#ifdef ROADRUNNER_USE_HPG
   if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG(false);
   else visResampler = new refim::AWVisResampler();
+#else // !ROADRUNNER_USE_HPG
+  visResampler = new refim::AWVisResampler();
+#endif // ROADRUNNER_USE_HPG
   visResampler->setModelImage(modelImageName);
   //
   // Construct and initialize the CF cache object.
@@ -246,8 +250,12 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       // i=1;clgetIValp("nchan", MSNChan,i);  
       // i=1;clgetIValp("nint", MSNInt,i);  
       i=1;clgetIValp("wplanes", nW,i);  
+#ifdef ROADRUNNER_USE_HPG
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awphpg","awproject"});
-      i=1;clgetSValp("cfcache", CFCache,i); 
+#else // !ROADRUNNER_USE_HPG
+      i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awproject"});
+#endif // ROADRUNNER_USE_HPG
+      i=1;clgetSValp("cfcache", CFCache,i);
       i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","residual"});
       i=1;clgetBValp("wbawp", WBAwp,i); 
       i=1;clgetSValp("field", fieldStr,i);
@@ -868,12 +876,18 @@ void tpl_finalize()
   mpi_finalize();
 }
 
+#ifdef ROADRUNNER_USE_HPG
+static const char* defaultFtmName = "awphpg";
+#else // !ROADRUNNER_USE_HPG
+static const char* defaultFtmName = "awproject";
+#endif // ROADRUNNER_USE_HPG
+
 Int main(int argc, char **argv)
 {
   //
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
-  string MSNBuf,ftmName="awphpg",cfCache, fieldStr="", spwStr="*", uvDistStr="",
+  string MSNBuf,ftmName=defaultFtmName,cfCache, fieldStr="", spwStr="*", uvDistStr="",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
     refFreqStr="3.0e9", weighting="natural", sowImageExt,
     imagingMode="residual";
