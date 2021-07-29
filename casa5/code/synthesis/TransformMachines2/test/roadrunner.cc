@@ -1238,6 +1238,14 @@ Int main(int argc, char **argv)
         }
       //if (n > 1) break;
     }
+  mpi_reduce(
+    (isRoot ? MPI_IN_PLACE : &vol),
+    &vol,
+    1,
+    MPI_UNSIGNED_LONG,
+    MPI_SUM,
+    0,
+    MPI_COMM_WORLD);
   {
     // FIXME: ftm->fence();
     // NB: to be safe, we ensure that value returned by
@@ -1266,14 +1274,6 @@ Int main(int argc, char **argv)
         0,
         MPI_COMM_WORLD);
     }
-    mpi_reduce(
-      (isRoot ? MPI_IN_PLACE : &vol),
-      &vol,
-      1,
-      MPI_UNSIGNED_LONG,
-      MPI_SUM,
-      0,
-      MPI_COMM_WORLD);
   }
 
   // complete the gridding only on the root, after reduction
