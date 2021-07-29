@@ -133,11 +133,15 @@ unsigned tmp=nDataPol;
 					      (casaVBS.ftmType_p==casa::refim::FTMachine::PSF))
 					    vis[visVecElement] = std::complex<double>(1.0,0.0);
 					  else
-					    //vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
-					    vis[visVecElement] = casaVBS.visCube_p(visVecElement,ichan,irow);
+					    {
+					      int tmpIPol=3;
+					      //vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
+					      vis[visVecElement] = casaVBS.visCube_p(tmpIPol,ichan,irow);
+					    }
+					    //vis[visVecElement] = casaVBS.visCube_p(visVecElement,ichan,irow);
 
 					  wt[visVecElement]=casaVBS.imagingWeight_p(ichan,irow);
-					  //cerr << "HPGVB: " << ipol << " " << ichan << " " << irow << " " << visVecElement << " " << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " " << casaVBS.flagCube_p(ipol,ichan,irow) << " " << UVW(0,irow) << " " << UVW(1,irow) << " " <<  UVW(2,irow) << endl;
+					  // cerr << "HPGVB: " << ipol << " " << ichan << " " << irow << " " << visVecElement << " " << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " " << casaVBS.flagCube_p(ipol,ichan,irow) << " " << UVW(0,irow) << " " << UVW(1,irow) << " " <<  UVW(2,irow) << endl;
 					  //sumwt(targetIMPol,targetIMChan) += wt[visVecElement];
 					}
 				      else
@@ -199,11 +203,12 @@ unsigned tmp=nDataPol;
 
 		      
 		      // if (vbSpw != spwCache)
-		      // 	{
-		      // 	  spwCache=vbSpw;
+		      //  	{
+		      //  	  spwCache=vbSpw;
 		      // 	  cerr << "CFC index(w,f,p), spw: " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << endl;
-		      // 	  // cerr << "cf_index " << cf_index[0] << " " << cf_index[1] << " " << cf_index[2] << endl;
-		      // 	  cerr << "cf_index(HPG)(p?,c,g):  " << full_hpgcf_index[0] << " " << full_hpgcf_index[1] << " " << full_hpgcf_index[2] << endl;
+		      // 	  cerr << "cf_index "; for(auto v:cf_index) cerr << v << " ";cerr << endl;
+		      // 	  cerr << "Vis: ";     for(auto v:vis) cerr << v << " "; cerr << endl;
+		      // 	  cerr << "cf_index(HPG)(p?,c,g):  "; for(auto v:full_hpgcf_index) cerr << v << " "; cerr << endl;
 		      // 	}
 		      //		      cerr << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << " " << endl;
 		      // << vis[1] << " " << wt[1] << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << endl;

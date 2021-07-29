@@ -560,7 +560,10 @@ namespace casa{
 					  conjMNdx, conjMVals,
 					  dphase_p,pointingOffsets,
 					  cfsi);
-      hpgVBList_p.push_back(hpgVB);
+
+      // Add to the list only if the hpgVB holds any data. hpgGridder
+      // does not handle zero-sized list gracefully.
+      if (hpgVB.size() > 0) hpgVBList_p.push_back(hpgVB);
       //
       // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
       // std::move() empties the storage of its argument.
