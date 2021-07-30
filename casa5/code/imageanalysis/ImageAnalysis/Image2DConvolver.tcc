@@ -67,10 +67,12 @@ template <class T> const casacore::String Image2DConvolver<T>::CLASS_NAME
 template <class T> Image2DConvolver<T>::Image2DConvolver(
     const SPCIIT image, const casacore::Record *const &region,
     const casacore::String& mask, const casacore::String& outname,
-    const casacore::Bool overwrite
+    const casacore::Bool overwrite,
+    casa::ImageMomentsProgress* progressMonitor
 ) : ImageTask<T>(image, "", region, "", "", "", mask, outname, overwrite),
     _type(casacore::VectorKernel::GAUSSIAN),  _scale(0), _major(), _minor(),
-    _pa(), _axes(image->coordinates().directionAxesNumbers()) {
+    _pa(), _axes(image->coordinates().directionAxesNumbers()),
+    _stop(false), _progressMonitor(progressMonitor), _totalSteps(0) {
     this->_construct(true);
 }
 
@@ -139,6 +141,8 @@ template <class T> void Image2DConvolver<T>::setKernel(
 }
 
 template <class T> SPIIT Image2DConvolver<T>::convolve() {
+    _stop = false; // reset the flag for cancellation
+
     ThrowIf(
         _axes.nelements() != 2, "You must give two pixel axes to convolve"
     );
@@ -421,7 +425,25 @@ template <class T> void Image2DConvolver<T>::_doMultipleBeams(
         : nChan > 0
           ? nChan
           : nPol;
+
+    if (_progressMonitor) {
+        // assume the total number of steps for the whole moments calculation
+        // is twice as the number of steps for the beam convolution
+        _progressMonitor->init(count * 2);
+
+        // set total number of steps for the beam convolution
+        _totalSteps = count;
+    }
+
     for (casacore::uInt i=0; i<count; ++i) {
+        if (_stop) { // cancel calculations
+            break;
+        }
+
+        if (_progressMonitor) {
+            _progressMonitor->nstepsDone(i);
+        }
+
         if (nChan > 0) {
             channel = i % nChan;
             start[specAxis] = channel;
@@ -970,6 +992,10 @@ template <class T> void Image2DConvolver<T>::_fillGaussian(
          volume += val;
       }
    } 
+}
+
+template <class T> void Image2DConvolver<T>::stopCalculation() {
+    _stop = true;
 }
 
 }

@@ -29,9 +29,7 @@
 #include <imageanalysis/ImageAnalysis/ImageMoments.h>
 
 #include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
-#include <imageanalysis/ImageAnalysis/Image2DConvolver.h>
 #include <imageanalysis/ImageAnalysis/ImageHistograms.h>
-#include <imageanalysis/ImageAnalysis/ImageMomentsProgress.h>
 #include <imageanalysis/ImageAnalysis/MomentFit.h>
 #include <imageanalysis/ImageAnalysis/MomentClip.h>
 #include <imageanalysis/ImageAnalysis/MomentWindow.h>
@@ -43,7 +41,9 @@ template <class T>
 ImageMoments<T>::ImageMoments (
     const casacore::ImageInterface<T>& image, casacore::LogIO &os,
     casacore::Bool overWriteOutput, casacore::Bool showProgressU
-) : MomentsBase<T>(os, overWriteOutput, showProgressU) {
+) : MomentsBase<T>(os, overWriteOutput, showProgressU),
+    _progressMonitor(nullptr), _image2dConvolver(nullptr),
+    _stop(false), _stepsForBeamConvolution(0) {
     setNewImage(image);
 }
 
@@ -70,6 +70,10 @@ Bool ImageMoments<T>::setMomentAxis(const casacore::Int momentAxisU) {
     if (!goodParameterStatus_p) {
         throw casacore::AipsError("Internal class status is bad");
     }
+
+    // reset the number of steps have done for the beam convolution
+    _stepsForBeamConvolution = 0;
+
     momentAxis_p = momentAxisU;
     if (momentAxis_p == momentAxisDefault_p) {
         momentAxis_p = _image->coordinates().spectralAxisNumber();
@@ -98,19 +102,27 @@ Bool ImageMoments<T>::setMomentAxis(const casacore::Int momentAxisU) {
         os_p << casacore::LogIO::NORMAL << "The input image has multiple beams so each "
             << "plane will be convolved to the largest beam size " << maxBeam
             << " prior to calculating moments" << casacore::LogIO::POST;
-        Image2DConvolver<casacore::Float> convolver(_image, nullptr, "", "", false);
-        auto dirAxes = _image->coordinates().directionAxesNumbers();
-        convolver.setAxes(std::make_pair(dirAxes[0], dirAxes[1]));
-        convolver.setKernel(
-            "gaussian", maxBeam.getMajor(), maxBeam.getMinor(), maxBeam.getPA(true)
-        );
-        convolver.setScale(-1);
-        convolver.setTargetRes(true);
-        auto imageCopy = convolver.convolve();
+
+        // reset the image 2D convolver
+        _image2dConvolver.reset(new casa::Image2DConvolver<casacore::Float>(_image, nullptr, "", "", false, _progressMonitor.get()));
+
+        // set parameters for the image 2D convolver
+        auto dir_axes = _image->coordinates().directionAxesNumbers();
+        _image2dConvolver->setAxes(std::make_pair(dir_axes[0], dir_axes[1]));
+        _image2dConvolver->setKernel("gaussian", maxBeam.getMajor(), maxBeam.getMinor(), maxBeam.getPA(true));
+        _image2dConvolver->setScale(-1);
+        _image2dConvolver->setTargetRes(true);
+        auto imageCopy = _image2dConvolver->convolve();
+
+        // number of steps have done for the beam convolution
+        _stepsForBeamConvolution = _image2dConvolver->getTotalSteps();
+
         // replace the input image pointer with the convolved image pointer
         // and proceed using the convolved image as if it were the input
         // image
-        _image = imageCopy;
+        if (!_stop) { // check whether moments calculations are cancelled
+            _image = imageCopy;
+        }
     }
     worldMomentAxis_p = _image->coordinates().pixelAxisToWorldAxis(momentAxis_p);
     return true;
@@ -235,6 +247,11 @@ template <class T>
 vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMoments(
     casacore::Bool doTemp, const casacore::String& outName, casacore::Bool removeAxis
 ) {
+    // check whether the calculation is cancelled
+    if (_stop) {
+        return std::vector<std::shared_ptr<casacore::MaskedLattice<T>>>();
+    }
+
     casacore::LogOrigin myOrigin("ImageMoments", __func__);
     os_p << myOrigin;
     if (!goodParameterStatus_p) {
@@ -250,6 +267,12 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
     casacore::Int spectralAxis = cSys.spectralAxisNumber(false);
     if (momentAxis_p == momentAxisDefault_p) {
         this->setMomentAxis(spectralAxis);
+
+        // check whether the calculation is cancelled
+        if (_stop) {
+            return std::vector<std::shared_ptr<casacore::MaskedLattice<T>>>();
+        }
+
         if (_image->shape()(momentAxis_p) <= 1) {
             goodParameterStatus_p = false;
             throw casacore::AipsError("Illegal moment axis; it has only 1 pixel");
@@ -410,22 +433,12 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
         );
     }
     // Iterate optimally through the image, compute the moments, fill the output lattices
-    unique_ptr<ImageMomentsProgress> pProgressMeter;
-    if (showProgress_p) {
-        pProgressMeter.reset(new ImageMomentsProgress());
-        if (_progressMonitor) {
-            pProgressMeter->setProgressMonitor(_progressMonitor);
-        }
-    }
     casacore::uInt n = outPt.size();
     casacore::PtrBlock<casacore::MaskedLattice<T>* > ptrBlock(n);
     for (casacore::uInt i=0; i<n; ++i) {
         ptrBlock[i] = outPt[i].get();
     }
-    casacore::LatticeApply<T>::lineMultiApply(
-        ptrBlock, *_image, *momentCalculator,
-        momentAxis_p, pProgressMeter.get()
-    );
+    lineMultiApply(ptrBlock, *_image, *momentCalculator, momentAxis_p);
     if (windowMethod || fitMethod) {
         if (momentCalculator->nFailedFits() != 0) {
             os_p << casacore::LogIO::NORMAL << "There were "
@@ -433,9 +446,18 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
                 << " failed fits" << casacore::LogIO::POST;
         }
     }
-    for (auto& p: outPt) {
-        p->flush();
+
+    if (_stop) {
+        for (auto& p: outPt) {
+            p.reset();
+        }
+        outPt.clear();
+    } else {
+        for (auto& p: outPt) {
+            p->flush();
+        }
     }
+
     return outPt;
 }
 
@@ -593,7 +615,214 @@ void ImageMoments<T>::_whatIsTheNoise (
 
 template <class T>
 void ImageMoments<T>::setProgressMonitor( ImageMomentsProgressMonitor* monitor ) {
-    _progressMonitor = monitor;
+    if (showProgress_p && monitor) { // set the progress meter
+        if (!_progressMonitor) {
+          _progressMonitor.reset(new casa::ImageMomentsProgress());
+        }
+        _progressMonitor->setProgressMonitor(monitor);
+    }
+}
+
+template <class T>
+void ImageMoments<T>::lineMultiApply(
+    casacore::PtrBlock<casacore::MaskedLattice<T>*>& latticeOut,
+    const casacore::MaskedLattice<T>& latticeIn,
+    casacore::LineCollapser<T, T>& collapser, casacore::uInt collapseAxis) {
+    // First verify that all the output lattices have the same shape and tile shape
+    const casacore::uInt nOut = latticeOut.nelements();
+    AlwaysAssert(nOut > 0, AipsError);
+
+    const casacore::IPosition outShape(latticeOut[0]->shape());
+    const casacore::uInt outDim = outShape.nelements();
+    for (casacore::uInt i = 1; i < nOut; ++i) {
+        AlwaysAssert(latticeOut[i]->shape() == outShape, AipsError);
+    }
+
+    const casacore::IPosition& inShape = latticeIn.shape();
+
+    // Does the input has a mask? If not, can the collapser handle a null mask.
+    casacore::Bool useMask = latticeIn.isMasked() ? casacore::True : (!collapser.canHandleNullMask());
+    const casacore::uInt inNdim = inShape.size();
+    const casacore::IPosition displayAxes = IPosition::makeAxisPath(inNdim).otherAxes(inNdim, IPosition(1, collapseAxis));
+
+    casacore::Vector<T> result(nOut);
+    casacore::Vector<casacore::Bool> resultMask(nOut);
+
+    // Read in larger chunks than before, and then do the accounting for the
+    // input lines in memory
+    casacore::IPosition chunkSliceStart(inNdim, 0);
+    casacore::IPosition chunkSliceEnd = chunkSliceStart;
+    chunkSliceEnd[collapseAxis] = inShape[collapseAxis] - 1;
+    const casacore::IPosition chunkSliceEndAtChunkIterBegin = chunkSliceEnd;
+
+    // Get a chunk shape and used it to set the data iterator
+    casacore::IPosition chunkShapeInit = chunkShape(collapseAxis, latticeIn);
+
+    casacore::IPosition hdf5ChunkShape(inNdim, 1);
+    hdf5ChunkShape[0] = 512;
+    hdf5ChunkShape[1] = 512;
+
+    auto niceShape = latticeIn.niceCursorShape();
+    if (niceShape == hdf5ChunkShape) {
+        chunkShapeInit[0] = niceShape[0];
+        chunkShapeInit[1] = niceShape[1];
+    }
+
+    casacore::LatticeStepper myStepper(inShape, chunkShapeInit, LatticeStepper::RESIZE);
+    casacore::RO_MaskedLatticeIterator<T> latIter(latticeIn, myStepper);
+
+    casacore::IPosition curPos;
+    static const casacore::Vector<casacore::Bool> noMask;
+
+    if (_progressMonitor && (_stepsForBeamConvolution == 0)) {
+        // no beam convolution done before, so initialize the progress meter
+        casacore::uInt totalSlices = inShape.product() / inShape[collapseAxis];
+        _progressMonitor->init(totalSlices);
+    }
+
+    casacore::uInt nDone = 0; // Number of slices have done
+
+    // Iterate through a cube image, chunk by chunk
+    for (latIter.reset(); !latIter.atEnd(); ++latIter) {
+        const casacore::IPosition iterPos = latIter.position();
+        const casacore::Array<T>& chunk = latIter.cursor();
+        casacore::IPosition chunkShape = chunk.shape();
+        const casacore::Array<casacore::Bool> mask_chunk = useMask ? latIter.getMask() : Array<Bool>();
+
+        chunkSliceStart = 0;
+        chunkSliceEnd = chunkSliceEndAtChunkIterBegin;
+        casacore::IPosition resultArrayShape = chunkShape;
+        resultArrayShape[collapseAxis] = 1;
+        std::vector<casacore::Array<T>> resultArrays(nOut);
+        std::vector<casacore::Array<casacore::Bool>> resultArrayMasks(nOut);
+
+        // Need to initialize this way rather than doing it in the constructor,
+        // because using a single Array in the constructor means that
+        // all Arrays in the vector reference the same Array.
+        for (casacore::uInt k = 0; k < nOut; k++) {
+            resultArrays[k] = Array<T>(resultArrayShape);
+            resultArrayMasks[k] = Array<Bool>(resultArrayShape);
+        }
+
+        // Iterate through a chunk, slice by slice on the output image display axes
+        casacore::Bool done = casacore::False;
+        while (!done) {
+            if (_stop) { // Break the iteration in a chunk
+                 break;
+            }
+
+            casacore::Vector<T> data(chunk(chunkSliceStart, chunkSliceEnd));
+            casacore::Vector<Bool> mask =
+                useMask ? casacore::Vector<casacore::Bool>(mask_chunk(chunkSliceStart, chunkSliceEnd)) : noMask;
+            curPos = iterPos + chunkSliceStart;
+
+            // Do collapse calculations
+            collapser.multiProcess(result, resultMask, data, mask, curPos);
+
+            // Fill partial results in a chunk
+            for (uInt k = 0; k < nOut; ++k) {
+                resultArrays[k](chunkSliceStart) = result[k];
+                resultArrayMasks[k](chunkSliceStart) = resultMask[k];
+            }
+
+            done = True; // The scan of this chunk is completed
+
+            // Report the number of slices have done
+            if (_progressMonitor) {
+                ++nDone;
+                _progressMonitor->nstepsDone(nDone + _stepsForBeamConvolution);
+            }
+
+            // Proceed to the next slice on the display axes
+            for (casacore::uInt k = 0; k < displayAxes.size(); ++k) {
+                casacore::uInt dax = displayAxes[k];
+                if (chunkSliceStart[dax] < chunkShape[dax] - 1) {
+                    ++chunkSliceStart[dax];
+                    ++chunkSliceEnd[dax];
+                    done = False;
+                    break;
+                } else {
+                    chunkSliceStart[dax] = 0;
+                    chunkSliceEnd[dax] = 0;
+                }
+            }
+        }
+
+        if (_stop) { // Break the iteration in a cube image
+            break;
+        }
+
+        // Put partial results in output lattices (chunk by chunk)
+        for (casacore::uInt k = 0; k < nOut; ++k) {
+            casacore::IPosition resultPos = inNdim == outDim ? iterPos : iterPos.removeAxes(casacore::IPosition(1, collapseAxis));
+            casacore::Bool keepAxis = resultArrays[k].ndim() == latticeOut[k]->ndim();
+            if (!keepAxis) {
+                resultArrays[k].removeDegenerate(displayAxes);
+            }
+            latticeOut[k]->putSlice(resultArrays[k], resultPos);
+
+            if (latticeOut[k]->hasPixelMask()) {
+                casacore::Lattice<casacore::Bool>& maskOut = latticeOut[k]->pixelMask();
+                if (maskOut.isWritable()) {
+                    if (!keepAxis) {
+                        resultArrayMasks[k].removeDegenerate(displayAxes);
+                    }
+                    maskOut.putSlice(resultArrayMasks[k], resultPos);
+                }
+            }
+        }
+    }
+
+    if (_progressMonitor) {
+        _progressMonitor->done();
+    }
+}
+
+template <class T>
+casacore::IPosition ImageMoments<T>::chunkShape(casacore::uInt axis,
+    const casacore::MaskedLattice<T>& latticeIn) {
+    casacore::uInt ndim = latticeIn.ndim();
+    casacore::IPosition chunkShape(ndim, 1);
+    casacore::IPosition latInShape = latticeIn.shape();
+    casacore::uInt axisLength = latInShape[axis];
+    chunkShape[axis] = axisLength;
+
+    // arbitrary, but reasonable, max memory limit in bytes for storing arrays in bytes
+    static const casacore::uInt limit = 2e7; // Set the limit of memory usage (Bytes)
+    static const casacore::uInt sizeOfT = sizeof(T);
+    static const casacore::uInt sizeOfBool = sizeof(casacore::Bool);
+    casacore::uInt chunkMult = latticeIn.isMasked() ? sizeOfT + sizeOfBool : sizeOfT;
+
+    // Memory size for a sub-chunk (Bytes), i.e., memory for a specific axis line
+    casacore::uInt subChunkSize = chunkMult * axisLength;
+
+    // Chunk size, i.e., number of pixels on display axes
+    const casacore::uInt chunkSize = limit / subChunkSize;
+    if (chunkSize <= 1) {
+        // can only go row by row
+        return chunkShape;
+    }
+
+    ssize_t x = chunkSize;
+    for (casacore::uInt i = 0; i < ndim; ++i) {
+        if (i != axis) {
+            chunkShape[i] = std::min(x, latInShape[i]);
+            // integer division
+            x /= chunkShape[i];
+            if (x == 0) {
+                break;
+            }
+        }
+    }
+    return chunkShape;
+}
+
+template <class T>
+void ImageMoments<T>::stopCalculation() {
+    _stop = true;
+    if (_image2dConvolver) {
+        _image2dConvolver->stopCalculation();
+    }
 }
 
 }

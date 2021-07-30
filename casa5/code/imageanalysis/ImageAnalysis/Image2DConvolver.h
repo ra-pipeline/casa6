@@ -28,18 +28,20 @@
 #ifndef IMAGES_IMAGE2DCONVOLVER_H
 #define IMAGES_IMAGE2DCONVOLVER_H
 
+#include <imageanalysis/ImageAnalysis/ImageMomentsProgress.h>
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/scimath/Mathematics/VectorKernel.h>
 #include <casacore/casa/Quanta/Quantum.h>
-#include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore {
 
 template <class T> class ImageInterface;
 class String;
+class IPosition;
 class CoordinateSystem;
 class ImageInfo;
 class Unit;
@@ -99,7 +101,8 @@ public:
     Image2DConvolver(
         const SPCIIT image, const casacore::Record *const &regionPtr,
         const casacore::String& mask, const casacore::String& outname,
-        const casacore::Bool overwrite
+        const casacore::Bool overwrite,
+        casa::ImageMomentsProgress* progressMonitor = nullptr
     );
     
     Image2DConvolver(const Image2DConvolver<T> &other) = delete;
@@ -129,6 +132,12 @@ public:
     // be logged during convolution
     void setSuppressWarnings(casacore::Bool b) { _suppressWarnings = b; }
 
+    void stopCalculation();
+
+    casacore::uInt getTotalSteps() {
+        return _totalSteps;
+    }
+
 protected:
 
        CasacRegionManager::StokesControl _getStokesControl() const {
@@ -148,6 +157,15 @@ private:
     casacore::IPosition _axes;
     casacore::Bool _targetres = casacore::False;
     casacore::Bool _suppressWarnings = casacore::False;
+
+    // used for cancellation
+    volatile bool _stop;
+
+    // used to report the progress
+    casa::ImageMomentsProgress* _progressMonitor;
+
+    // total number of steps for the beam convolution
+    mutable casacore::uInt _totalSteps;
 
     void _checkKernelParameters(
         casacore::VectorKernel::KernelTypes kernelType,

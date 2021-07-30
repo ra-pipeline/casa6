@@ -29,7 +29,8 @@
 #define IMAGES_IMAGEMOMENTS_H
 
 #include <imageanalysis/ImageAnalysis/MomentsBase.h>
-
+#include <imageanalysis/ImageAnalysis/ImageMomentsProgress.h>
+#include <imageanalysis/ImageAnalysis/Image2DConvolver.h>
 #include <imageanalysis/ImageTypedefs.h>
 
 namespace casacore{
@@ -326,10 +327,14 @@ public:
    //progress of the collapse process.
    void setProgressMonitor(ImageMomentsProgressMonitor* progressMonitor);
 
+   // Stop moments calculations
+   void stopCalculation();
+
 private:
 
    SPCIIT _image = SPCIIT(nullptr);
-   ImageMomentsProgressMonitor* _progressMonitor = nullptr;
+   std::unique_ptr<casa::ImageMomentsProgress> _progressMonitor;
+   std::unique_ptr<casa::Image2DConvolver<T>> _image2dConvolver;
 
    // casacore::Smooth an image
    SPIIT _smoothImage();
@@ -338,6 +343,22 @@ private:
    // of the entire image above the 25% levels.  If a plotting
    // device is set, the user can interact with this process.
    void _whatIsTheNoise (T& noise, const casacore::ImageInterface<T>& image);
+
+   // Modify from the casacore::LatticeApply<T,U>::lineMultiApply() function
+   void lineMultiApply(
+        casacore::PtrBlock<casacore::MaskedLattice<T>*>& latticeOut,
+        const casacore::MaskedLattice<T>& latticeIn,
+        casacore::LineCollapser<T, T>& collapser, casacore::uInt collapseAxis);
+
+    // Get a suitable chunk shape for moments calculations
+    casacore::IPosition chunkShape(casacore::uInt axis,
+        const casacore::MaskedLattice<T>& latticeIn);
+
+    // Stop moments calculations
+    volatile bool _stop;
+
+    // Number of steps have done for the beam convolution
+    casacore::uInt _stepsForBeamConvolution;
 
 protected:
    using MomentsBase<T>::os_p;
