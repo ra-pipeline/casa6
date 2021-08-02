@@ -87,9 +87,9 @@ namespace casa{
     LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(DCompelx)"));
     log_l << "Finalizing gridding..." << LogIO::POST;
 
-      // hpgGridder_p->normalize();
-      // hpgGridder_p->apply_fft();
-      // hpgGridder_p->shift_grid();
+    hpgGridder_p->shift_grid();
+    hpgGridder_p->apply_grid_fft();
+    hpgGridder_p->shift_grid();
 
     GatherGrids(griddedData,sumwt);
 
@@ -98,7 +98,7 @@ namespace casa{
     if (hpgGridder_p != NULL) delete hpgGridder_p;
     hpgGridder_p=NULL;
     
-    hpg::finalize();
+    //    hpg::finalize();
     log_l << "...done finalizing gridding" << LogIO::POST;
   } 
   void AWVisResamplerHPG::GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
@@ -385,7 +385,7 @@ namespace casa{
 
       log_l << "grid_size: " << grid_size[0] << " " << grid_size[1] << " "  << grid_size[2] << " "  << grid_size[3] << " " << LogIO::POST;
 
-      hpg::initialize();
+      //hpg::initialize();
 	{
 	  std::vector<std::array<int, N> > mueller_indexes,conjugate_mueller_indexes;
 
@@ -561,24 +561,20 @@ namespace casa{
 					  dphase_p,pointingOffsets,
 					  cfsi);
 
-      // Add to the list only if the hpgVB holds any data. hpgGridder
-      // does not handle zero-sized list gracefully.
+      // Add to the list only if the hpgVB holds any data. This guard
+      // is required since in the loop below we also count the number
+      // visibilities gridded (the nVisGridded_p).
       if (hpgVB.size() > 0) hpgVBList_p.push_back(hpgVB);
       //
       // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
       // std::move() empties the storage of its argument.
       //
-      //      cerr << "hpgVBList.size() = " << hpgVBList_p.size() << endl;
-
       timer_p.mark();
       if (hpgVBList_p.size() >= maxVBList_p)
 	{
 	  for(unsigned i=0;i<hpgVBList_p.size();i++)
 	    {
 	      nVisGridded_p += hpgVBList_p[i].size()*HPGNPOL;
-	      //	    cerr << "Not yet doing gridding!" << endl;
-	      //	    std::vector<hpg::VisData<HPGNPOL> > thisHPGVB = std::move(hpgVBList_p[i]);
-	      //std::unique_ptr<Error> err;
 	      hpg::opt_t<hpg::Error> err;
 	      if (do_degrid)
 		err = hpgGridder_p->degrid_grid_visibilities(
@@ -592,17 +588,13 @@ namespace casa{
 						      );
 		
 
-	      hpgVBList_p.resize(0);
 	      if (err)
 		{
 		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 		  log_l << "Failed hpg::" << ((do_degrid)?"degrid_grid_visibilities()":"grid_visibilities()") << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
 		}
-	      // {
-	      // 	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
-	      // 	cerr << setprecision(20) << "WTS: " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << " " << nVisGridded_p << endl;
-	      // }
 	    }
+	  hpgVBList_p.resize(0);
 	}
       griddingTime += timer_p.real();
       return;

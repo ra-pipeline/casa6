@@ -50,7 +50,8 @@
 #include <synthesis/TransformMachines2/test/MakeMS.h>
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
-#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
+//#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
+#include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/EVLAAperture.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
@@ -65,6 +66,7 @@
 #include <cl.h> // C++ized version
 #include <clinteract.h>
 #include <msvis/MSVis/ViFrequencySelection.h>
+#include <hpg/hpg.hpp>
 
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
@@ -145,7 +147,7 @@ void createAWPFTMachine(const String ftmName,
   // Finally construct the FTMachine with the CFCache, ConvFunc and
   // Re-sampler objects.  
   //
-  theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
+  theFT = new refim::AWProjectWBFTNewHPG(wprojPlane, cache/2, 
 				      cfCacheObj, awConvFunc, 
 				      visResampler,
 				      /*true */doPointing, posigdev, doPBCorr, 
@@ -162,8 +164,8 @@ void createAWPFTMachine(const String ftmName,
   
   
   Quantity rotateOTF(rotatePAStep,"deg");
-  static_cast<refim::AWProjectWBFTNew &>(*theFT).setObservatoryLocation(observatoryLocation);
-  static_cast<refim::AWProjectWBFTNew &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+  static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setObservatoryLocation(observatoryLocation);
+  static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
   
   //  theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
   
@@ -443,6 +445,7 @@ Int main(int argc, char **argv)
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
   //
+  LogIO log_l(LogOrigin("roadrunner","main"));
   
   //  restartUI=false;
 
@@ -479,7 +482,6 @@ Int main(int argc, char **argv)
       {
 	//	String msname=MSNBuf;
 	Vector<int> spwid, fieldid;
-	LogIO log_l(LogOrigin("roadrunner","main"));
 
 	log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, " 
 	      << "setting up data iterators...all that boring stuff."
@@ -546,6 +548,7 @@ Int main(int argc, char **argv)
       //
       //-------------------------------------------------------------------
       //
+      hpg::initialize();
 
       //-------------------------------------------------------------------
       // Create the AWP FTMachine.  The AWProjectionFT is construed
@@ -631,7 +634,6 @@ Int main(int argc, char **argv)
 	if(selectedMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
 	else
 	  {
-	    LogIO log_l(LogOrigin("roadrunner","main"));
 	    log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
 	    dataCol = casa::refim::FTMachine::OBSERVED;
 	  }
@@ -662,13 +664,13 @@ Int main(int argc, char **argv)
 		vol+=vb->nRows();
 		pm.update(Double(vol));
 		n++;
-		// cerr << "Iter " << n << " " << tvi.real() << endl;
+		//cerr << "Iter " << n << " " << tvi.real() << endl;
 		//if (n > 1) break;
 	      }
 	    //if (n > 1) break;
 	  }
 	griddingTime += timer.real();
-	cerr << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << endl;
+	log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << LogIO::POST;
 	ftm->finalizeToSky();
 	
 	// Get the weights and do the FFT.  Do nothing with the
@@ -691,7 +693,7 @@ Int main(int argc, char **argv)
 	      for (auto j=0;j<shp(1);j++)
 		sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
 
-	    cerr << "main: Sum of weights: " << sow << endl;
+	    log_l << "main: Sum of weights: " << sow << LogIO::POST;
 
 	    // Split any extension in imageName to construct a name with
 	    // same base name and extension given by sowImageExt
@@ -721,6 +723,10 @@ Int main(int argc, char **argv)
       }
       //detach the ms for cleaning up
       selectedMS=MeasurementSet();
+
+      hpg::finalize();
+      log_l << "...done finalizing gridding" << LogIO::POST;
+      
     } 
   catch (AipsError& x) 
     {

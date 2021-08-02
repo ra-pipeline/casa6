@@ -699,6 +699,7 @@ install (FILES
 	TransformMachines2/AWProjectFT.h
 	TransformMachines2/AWProjectWBFT.h
 	TransformMachines2/AWProjectWBFTNew.h
+	TransformMachines2/AWProjectWBFTNewHPG.h
 	TransformMachines2/AWVisResampler.h
 	TransformMachines2/AWVisResamplerHPG.h
 	TransformMachines2/AzElAperture.h

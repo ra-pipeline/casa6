@@ -16,7 +16,8 @@ create_blank_vis_data_vector(const unsigned nPol, const unsigned nChan, const un
 {
   assert(nPol == N);
   std::vector<VisData<N> > hpgVisBuffer;
-  hpgVisBuffer.reserve(nRow*nChan);
+  //hpgVisBuffer.reserve(nRow*nChan);
+  hpgVisBuffer.resize(nRow*nChan);
   return hpgVisBuffer;
 }
 //
@@ -80,6 +81,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   Int vbSpw = casaVBS.vb_p->spectralWindows()(0);
   //cerr << vbSpw << " " << chanMap << endl;
   //  cerr << "------------------------------------------------------" << endl;
+  unsigned hpgIRow=0;
   for(unsigned irow=startRow; irow< endRow; irow++)
     {   
       //if(!casaVB.flagRow()(irow))
@@ -213,17 +215,21 @@ unsigned tmp=nDataPol;
 		      //		      cerr << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << " " << endl;
 		      // << vis[1] << " " << wt[1] << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << endl;
 		      
-		      hpgVB.push_back(
-				      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
-						      ,cf_phase_gradient
-						      )
-				      );
+		      // hpgVB.push_back(
+		      // 		      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
+		      // 				      ,cf_phase_gradient
+		      // 				      )
+		      // 		      );
+		      hpgVB[hpgIRow++] = hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
+							 ,cf_phase_gradient
+							 );
 		    }
 		}
 	    } // End chan-loop
 	}
     } // End row-loop
 
+  hpgVB.resize(hpgIRow);
   return hpgVB;
 }
 //
