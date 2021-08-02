@@ -129,6 +129,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // computed when psf width is updated
       // use the 1st psf to define the initial scales(?)
       const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf(0)));
+      itsCleaner.getLargestScaleSize(*(itsImages->psf(0)));
+
       if (itsPrevPsfWidth != width)
       {
         itsPrevPsfWidth = width;
@@ -271,6 +273,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
           //cout << "Setting up the Asp Cleaner once" << endl;
           const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf(0)));
+          itsCleaner.getLargestScaleSize(*(itsImages->psf(0)));
+          
           if (itsPrevPsfWidth != width)
           {
             itsPrevPsfWidth = width;
