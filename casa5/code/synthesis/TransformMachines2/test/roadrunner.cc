@@ -1246,17 +1246,19 @@ Int main(int argc, char **argv)
     MPI_SUM,
     0,
     MPI_COMM_WORLD);
+  log_l << "Total rows processed: " << vol << LogIO::POST;
   {
-    // FIXME: ftm->fence();
     // NB: to be safe, we ensure that value returned by
     // grid_values_ptr() (a shared_ptr) releases its managed
     // object as soon as we're done with it by assigning the
     // value to a variable with block scope
-    auto grid_values_ptr = nullptr; // FIXME: ftm->grid_values_ptr();
+    size_t grid_values_count;
+    auto grid_values_ptr = ftm->getGridPtr(grid_values_count);
+    assert((size_t)((int)grid_values_count) == grid_values_count);
     mpi_reduce(
-      (isRoot ? MPI_IN_PLACE : nullptr /*FIXME: grid_values_ptr.get()*/),
-      nullptr, // FIXME: grid_values_ptr.get(),
-      1, // FIXME: ftm->grid_values_span(),
+      (isRoot ? MPI_IN_PLACE : grid_values_ptr.get()),
+      grid_values_ptr.get(),
+      static_cast<int>(grid_values_count),
       grid_value_datatype,
       MPI_SUM,
       0,
@@ -1264,11 +1266,12 @@ Int main(int argc, char **argv)
     if (doSow) {
       // NB: similar caution (as grid_values_ptr() value) is
       // warranted for value returned by grid_weights_ptr()
-      auto grid_weights_ptr = nullptr; // FIXME: ftm->grid_weights_ptr();
+      size_t grid_weights_count;
+      auto grid_weights_ptr = ftm->getSumWeightsPtr(grid_weights_count);
       mpi_reduce(
-        (isRoot ? MPI_IN_PLACE : nullptr /*FIXME: grid_weights_ptr.get()*/),
-        nullptr, // FIXME: grid_weights_ptr.get(),
-        1, // FIXME: ftm->grid_weights_span(),
+        (isRoot ? MPI_IN_PLACE : grid_weights_ptr.get()),
+        grid_weights_ptr.get(),
+        static_cast<int>(grid_weights_count),
         grid_weight_datatype,
         MPI_SUM,
         0,
