@@ -1238,15 +1238,9 @@ Int main(int argc, char **argv)
         }
       //if (n > 1) break;
     }
-  mpi_reduce(
-    (isRoot ? MPI_IN_PLACE : &vol),
-    &vol,
-    1,
-    MPI_UNSIGNED_LONG,
-    MPI_SUM,
-    0,
-    MPI_COMM_WORLD);
-  log_l << "Total rows processed: " << vol << LogIO::POST;
+  unsigned long all_vol;
+  mpi_reduce(&all_vol, &vol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
+  log_l << "Total rows processed: " << all_vol << LogIO::POST;
   {
     // NB: to be safe, we ensure that value returned by
     // grid_values_ptr() (a shared_ptr) releases its managed
@@ -1283,7 +1277,7 @@ Int main(int argc, char **argv)
   if (isRoot)
     {
       griddingTime += timer.real();
-      log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << LogIO::POST;
+      log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << all_vol << ".  Data rate: " << all_vol/griddingTime << " rows/s" << LogIO::POST;
       ftm->finalizeToSky();
 
       // Get the weights and do the FFT.  Do nothing with the
