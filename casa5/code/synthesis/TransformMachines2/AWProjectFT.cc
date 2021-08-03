@@ -1838,6 +1838,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//storeArrayAsImage(String("cgrid_awp_s.im"), image->coordinates(), griddedData);
       }
   }
+
+  std::shared_ptr<std::complex<double>> AWProjectFT::getGridPtr(size_t& size) const
+  {
+    return visResampler_p->getGridPtr(size);
+  }
+
+  std::shared_ptr<double> AWProjectFT::getSumWeightsPtr(size_t& size) const
+  {
+    return visResampler_p->getSumWeightsPtr(size);
+  }
+
   //
   //-------------------------------------------------------------------------
   // Gridding

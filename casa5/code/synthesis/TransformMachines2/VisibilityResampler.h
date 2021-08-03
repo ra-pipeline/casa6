@@ -147,7 +147,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				      const casacore::Matrix<casacore::Double>& sumwt) {(void)griddedData;(void)sumwt;};
     virtual void initializeDataBuffers(VBStore& vbs) {(void)vbs;};
 
-
     virtual void releaseBuffers() {};
     //
     //------------------------------------------------------------------------------

@@ -292,7 +292,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
 	     FTMachine::Type type=FTMachine::OBSERVED);
-    
+
+    virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
+    virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
+
     // Make the entire image using a ROVisIter
     // virtual void makeImage(FTMachine::Type,
     // 			   ROVisibilityIterator&,

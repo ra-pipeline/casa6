@@ -651,5 +651,37 @@ namespace casa{
   //
   //-----------------------------------------------------------------------------------
   //
+
+  std::shared_ptr<std::complex<double>> AWVisResamplerHPG::getGridPtr(size_t& size) const
+  {
+    if (hpgGridder_p)
+      {
+        hpgGridder_p->fence();
+        size = hpgGridder_p->grid_values_span();
+        return hpgGridder_p->grid_values_ptr();
+      }
+    else
+      {
+        size = 0;
+        return std::shared_ptr<std::complex<double>>();
+      }
+  }
+
+  std::shared_ptr<double> AWVisResamplerHPG::getSumWeightsPtr(size_t& size) const
+  {
+    if (hpgGridder_p)
+      {
+        hpgGridder_p->fence();
+        size = hpgGridder_p->grid_weights_span();
+        return hpgGridder_p->grid_weights_ptr();
+      }
+    else
+      {
+        size = 0;
+        return std::shared_ptr<double>();
+      }
+  }
+
+
   using namespace casacore;
 };// end namespace casa
