@@ -748,14 +748,14 @@ struct mpi_datatype<float> {
   static MPI_Datatype constexpr value = MPI_FLOAT;
 };
 
-constexpr MPI_Datatype grid_value_datatype =
+constexpr MPI_Datatype gridValueDatatype =
   mpi_datatype<hpg::GridValueArray::value_type>::value;
-constexpr MPI_Datatype grid_weight_datatype =
+constexpr MPI_Datatype gridWeightDatatype =
   mpi_datatype<hpg::GridWeightArray::value_type>::value;
 #else // !ROADRUNNER_USE_HPG
 // TODO: can this be determined from a CASA data type definition?
-constexpr MPI_Datatype grid_value_datatype = MPI_C_DOUBLE_COMPLEX;
-constexpr MPI_Datatype grid_weight_datatype = MPI_DOUBLE;
+constexpr MPI_Datatype gridValueDatatype = MPI_C_DOUBLE_COMPLEX;
+constexpr MPI_Datatype gridWeightDatatype = MPI_DOUBLE;
 #endif // ROADRUNNER_USE_HPG
 
 #else // !ROADRUNNER_USE_MPI
@@ -817,8 +817,8 @@ int mpi_type_free(int*)
 #define MPI_IN_PLACE nullptr
 #define MPI_SUM 0
 #define MPI_UNSIGNED_LONG 0
-int const grid_value_datatype = 0;
-int const grid_weight_datatype = 0;
+int const gridValueDatatype = 0;
+int const gridWeightDatatype = 0;
 
 #endif // ROADRUNNER_USE_MPI
 
@@ -1238,35 +1238,35 @@ Int main(int argc, char **argv)
         }
       //if (n > 1) break;
     }
-  unsigned long all_vol;
-  mpi_reduce(&all_vol, &vol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
-  log_l << "Total rows processed: " << all_vol << LogIO::POST;
+  unsigned long allVol;
+  mpi_reduce(&allVol, &vol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
+  log_l << "Total rows processed: " << allVol << LogIO::POST;
   {
-    // NB: to be safe, we ensure that value returned by
-    // grid_values_ptr() (a shared_ptr) releases its managed
-    // object as soon as we're done with it by assigning the
-    // value to a variable with block scope
-    size_t grid_values_count;
-    auto grid_values_ptr = ftm->getGridPtr(grid_values_count);
-    assert((size_t)((int)grid_values_count) == grid_values_count);
+    // NB: to be safe, we ensure that value returned by getGridPtr()
+    // (a shared_ptr) releases its managed object as soon as we're
+    // done with it by assigning the value to a variable with block
+    // scope
+    size_t gridValuesCount;
+    auto gridValuesPtr = ftm->getGridPtr(gridValuesCount);
+    assert((size_t)((int)gridValuesCount) == gridValuesCount);
     mpi_reduce(
-      (isRoot ? MPI_IN_PLACE : grid_values_ptr.get()),
-      grid_values_ptr.get(),
-      static_cast<int>(grid_values_count),
-      grid_value_datatype,
+      (isRoot ? MPI_IN_PLACE : gridValuesPtr.get()),
+      gridValuesPtr.get(),
+      static_cast<int>(gridValuesCount),
+      gridValueDatatype,
       MPI_SUM,
       0,
       MPI_COMM_WORLD);
     if (doSow) {
-      // NB: similar caution (as grid_values_ptr() value) is
-      // warranted for value returned by grid_weights_ptr()
-      size_t grid_weights_count;
-      auto grid_weights_ptr = ftm->getSumWeightsPtr(grid_weights_count);
+      // NB: similar caution (as getSumWeightsPtr() value) is
+      // warranted for value returned by getGridPtr()
+      size_t gridWeightsCount;
+      auto gridWeightsPtr = ftm->getSumWeightsPtr(gridWeightsCount);
       mpi_reduce(
-        (isRoot ? MPI_IN_PLACE : grid_weights_ptr.get()),
-        grid_weights_ptr.get(),
-        static_cast<int>(grid_weights_count),
-        grid_weight_datatype,
+        (isRoot ? MPI_IN_PLACE : gridWeightsPtr.get()),
+        gridWeightsPtr.get(),
+        static_cast<int>(gridWeightsCount),
+        gridWeightDatatype,
         MPI_SUM,
         0,
         MPI_COMM_WORLD);
@@ -1277,7 +1277,7 @@ Int main(int argc, char **argv)
   if (isRoot)
     {
       griddingTime += timer.real();
-      log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << all_vol << ".  Data rate: " << all_vol/griddingTime << " rows/s" << LogIO::POST;
+      log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;
       ftm->finalizeToSky();
 
       // Get the weights and do the FFT.  Do nothing with the
