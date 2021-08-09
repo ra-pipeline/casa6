@@ -381,7 +381,7 @@ def load_properties(filepath, sep='=', comment_char='#'):
         for v in gcc_versions:
             nums = match_ver.findall(v)
             if len(nums) > 0:
-                elements = nums[1].split('.')
+                elements = nums[0].split('.')
                 if len(elements) == 3:
                     gxx_version_number = int(elements[0])
 
