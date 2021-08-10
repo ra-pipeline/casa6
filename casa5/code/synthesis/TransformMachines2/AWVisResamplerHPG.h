@@ -56,7 +56,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
   public: 
     AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
-			 cf_phase_screens(), hpgPhases(), visUVW(), hpgCFInit(0), nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
+			 cf_phase_screens(), hpgPhases(), visUVW(),
+			 //hpgCFInit(0),
+			 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
 			 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda)
     {
       vbsList_p.resize(maxVBList_p);
@@ -218,8 +220,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    //    return hpgSoW_p;
    // }
 
-    hpg::CFSimpleIndexer loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
-    hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
+    //    hpg::CFSimpleIndexer loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
+    //    hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
+    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
+								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+								    bool send_to_device=false);
     //
     //------------------------------------------------------------------------------
     //
@@ -244,7 +249,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<hpg::cf_phase_gradient_t> cf_phase_screens;
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
-    uInt hpgCFInit, nVBS_p, maxVBList_p;
+    //    uInt hpgCFInit;
+    uInt nVBS_p, maxVBList_p;
     Int cachedVBSpw_p;
     Vector<casa::refim::VBStoreHPG> vbsList_p;
     std::vector < std::vector<hpg::VisData<HPGNPOL> > > hpgVBList_p;

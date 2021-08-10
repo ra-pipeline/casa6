@@ -76,6 +76,8 @@ using namespace casa::refim;
 using namespace casacore;
 using namespace casa::test;
 
+//#include <synthesis/TransformMachines2/test/rWeightor.cc>
+
 void createAWPFTMachine(const String ftmName,
 			const String modelImageName,
 			CountedPtr<refim::FTMachine>& theFT, 

@@ -24,7 +24,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // cerr << "CFArray size: " << m_extent[0] << " " << m_extent[1] << " " << m_extent[2] << " " << m_extent[3] << endl;
     }
 
-    void resize(const unsigned& i, const unsigned& nx,const unsigned& ny,const unsigned& sto=2, const unsigned& cube=2)
+    void resize(const unsigned& i, const unsigned& nx,const unsigned& ny,const unsigned& sto=2, const unsigned& cube=1)
     {
       // unsigned X=2*(nx+2) * cf_oversampling + 1,
       // 	Y=2*(ny+2) * cf_oversampling + 1;

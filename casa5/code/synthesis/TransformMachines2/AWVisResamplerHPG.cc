@@ -333,6 +333,9 @@ namespace casa{
     //
     cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
 
+    // W-pixels in the CFC should be >= w-planes user setting
+    assert(wVals.nelements() >= nw);
+
     // Make list of W-CF indexes
     int nWCFs=(nw==1)?1:wVals.nelements();
     wNdxList.resize(nWCFs);
@@ -428,7 +431,8 @@ namespace casa{
 	  return new hpg::Gridder(hpg::get_value(std::move(g)));
 	}
     };
-#include "HPGLoadCF.cc"
+  //#include "HPGLoadCF.cc"
+#include "HPGLoadCFNew.cc"
   //
   //-----------------------------------------------------------------------------------
   // Template implementation for DataToGrid
@@ -492,10 +496,9 @@ namespace casa{
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
 
       // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
-      // Always load in the first pass (hpgCFInit<=0)
-      bool reloadCFs = (((cachedVBSpw_p != vbSpw) &&
-			 (vbs.nWPlanes_p > 1)    && (vbs.wbAWP_p==true)) ||
-			(hpgCFInit<=0));
+      bool reloadCFs = (((cachedVBSpw_p != vbSpw) &&                        // when data for a new SPW arrives,
+			 (vbs.nWPlanes_p > 1)    && (vbs.wbAWP_p==true)) || // if WB A-term and w-term corrections are requested, or
+			(hpgGridder_p==NULL));                              // if the HPG is uninitialized (first-pass)
       double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
       bool do_degrid=(HPGModelImageName_p != "");
       if (cachedVBSpw_p != vbSpw)
@@ -504,7 +507,6 @@ namespace casa{
 	  // LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 	  // log_l << "SPW: " << vbSpw << " " << "Field: " << (vbs.vb_p)->fieldId()(0) << LogIO::POST; 
 	  // Set the flag to re-load and re-send the CFs.
-	  //hpgCFInit=0;
 	  if (hpgGridder_p==NULL)
 	    {
 	      // The grid is always a 4D array: NX x NY x NPol x NChan
@@ -526,9 +528,7 @@ namespace casa{
 		}
 		
 	    }
-	  //loadCF(vbs, nGridPol, nDataPol,  nDataChan;
 
-	  //if (hpgCFInit <= 0)
 	  if (reloadCFs)
 	    {
 	      Vector<Int> wNdxList, spwNdxList;
@@ -538,7 +538,17 @@ namespace casa{
 	      cerr << "ImRefFreq, SpwRefFreq: " << vbs.imRefFreq_p << " " << spwRefFreq << endl;
 	      cerr << "WList: "; for(auto& n : wNdxList) cerr << n << ' '; cerr << endl;
 	      cerr << "SPWList: "; for(auto& n : spwNdxList) cerr << n << ' '; cerr << endl;
-	      cfsi = loadCF(vbs, nGridPol, nDataPol,true);
+	      //cfsi = loadCF(vbs, nGridPol, nDataPol,true);
+
+	      // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
+	      auto ret= loadCF(vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
+	      cfsi=std::get<1>(ret);
+	      if (std::get<0>(ret))
+		{
+		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
+		  log_l << "HPGError in calling set_convolution_function(): "  
+			<< " " << static_cast<int>(std::get<0>(ret)->type()) << LogIO::EXCEPTION;
+		}
 	    }
 	}
       

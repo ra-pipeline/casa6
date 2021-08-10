@@ -146,32 +146,69 @@ namespace casa
 	//	normalizeImage(*lattice,sumWeight,*avgPB_p, *avgPBSq_p, fftNormalization);
 	
 	//nx ny normalization from GridFT...
-	if (normalize)
-	  {
-	    Int inx = lattice->shape()(0);
-	    Int iny = lattice->shape()(1);
-	    Vector<Complex> correction(inx);
-	    correction=Complex(1.0, 0.0);
-	    // Do the Grid-correction
-	    IPosition cursorShape(4, inx, 1, 1, 1);
-	    IPosition axisPath(4, 0, 1, 2, 3);
-	    LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
-	    LatticeIterator<Complex> lix(*lattice, lsx);
-	    for(lix.reset();!lix.atEnd();lix++) 
-	      {
-		Int pol=lix.position()(2);
-		Int chan=lix.position()(3);
+	{
+	  Int inx = lattice->shape()(0);
+	  Int iny = lattice->shape()(1);
+
+	  Int npixCorr= max(inx,iny);
+	  Vector<Float> sincConv(npixCorr);
+	  Vector<Complex> correction(npixCorr);
+	  for (Int ix=0;ix<npixCorr;ix++)
+	    {
+	      Float x=C::pi*Float(ix-npixCorr/2)/(Float(npixCorr)*Float(convSampling));
+	      if(ix==npixCorr/2)  sincConv(ix)=1.0;
+	      else                sincConv(ix)=sin(x)/x;
+	    }
+
+
+	  // Do the Grid-correction
+	  IPosition cursorShape(4, inx, 1, 1, 1);
+	  IPosition axisPath(4, 0, 1, 2, 3);
+	  LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
+	  LatticeIterator<Complex> lix(*lattice, lsx);
+
+	  for(lix.reset();!lix.atEnd();lix++)
+	    {
+	      Int pol=lix.position()(2);
+	      Int chan=lix.position()(3);
+	      if(weights(pol, chan)!=0.0)
 		{
-		  if(weights(pol,chan)!=0.0)
+		  Int iy=lix.position()(1);
+		  for (Int ix=0;ix<nx;ix++) correction(ix)=sincConv(ix)*sincConv(iy);
+		  lix.rwVectorCursor()/=correction;
+		  if(normalize)
 		    {
-		      Complex rnorm(Float(inx)*Float(iny)/( weights(pol,chan) ));
+		      Complex rnorm(Float(inx)*Float(iny)/weights(pol,chan));
 		      lix.rwCursor()*=rnorm;
 		    }
-		  else
-		    lix.woCursor()=0.0;
 		}
-	      }
-	  }
+	      else
+		{
+		  lix.woCursor()=0.0;
+		}
+	    }
+
+
+
+
+	  // for(lix.reset();!lix.atEnd();lix++) 
+	  //   {
+	  //     Int pol=lix.position()(2);
+	  //     Int chan=lix.position()(3);
+	  //     if (normalize)
+	  // 	{
+	  // 	  if(weights(pol,chan)!=0.0)
+	  // 	    {
+	  // 	      Complex rnorm(Float(inx)*Float(iny)/(sincConv(inx)*sincConv(iny)* weights(pol,chan) ));
+	  // 	      lix.rwCursor()*=rnorm;
+	  // 	    }
+	  // 	  else
+	  // 	    lix.woCursor()=0.0;
+	  // 	}
+	  //     else
+	  // 	lix.rwCursor() /= sincConv(inx)*sincConv(iny);
+	  //   }
+	}
 	if(!isTiled) 
 	  {
 	    //
