@@ -47,12 +47,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
      PolarizationMapper(vector<int> vbpol, bool fmAWP)
      {
+       int n = vbPol_p.size();
        vbPol_p = vbpol;
        fmAWP_p = fmAWP;
-       muellerIndex_p.resize(vbPol_p.size());
-       conjMuellerIndex_p.resize(vbPol_p.size());
-       gridMuellerIndex_p.resize(vbPol_p.size());
-       conjGridMuellerIndex_p.resize(vbPol_p.size());
+       visPolIndex_p.resize(n);
+       gridVisPolIndex_p.resize(n);
+       muellerIndex_p.resize(n);
+       conjMuellerIndex_p.resize(n);
+       gridMuellerIndex_p.resize(n);
+       gridConjMuellerIndex_p.resize(n);
      }
      
      ~PolarizationMapper() 
@@ -71,7 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      vector<int> vbPol_p;
      bool fmAWP_p=false;
      vector<int>  visPolIndex_p, gridVisPolIndex_p;
-     vector<vector<int>> muellerIndex_p, conjMuellerIndex_p, gridMuellerIndex_p, conjGridMuellerIndex_p;
+     vector<vector<int>> muellerIndex_p, conjMuellerIndex_p, gridMuellerIndex_p, gridConjMuellerIndex_p;
    };
  };
 };

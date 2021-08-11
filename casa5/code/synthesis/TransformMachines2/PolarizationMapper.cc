@@ -43,14 +43,14 @@
 namespace casa{
   using namespace vi;
   namespace refim{
-    PolarizationMapper::PolarizationMapper(): visPolIndex_p(), gridVisPolIndex_p(), muellerIndex_p(), conjMuellerIndex_p(), gridMuellerIndex_p(), conjGridMuellerIndex_p(), fmAWP_p(false), vbPol_p()
+    PolarizationMapper::PolarizationMapper(): visPolIndex_p(), gridVisPolIndex_p(), muellerIndex_p(), conjMuellerIndex_p(), gridMuellerIndex_p(),gridConjMuellerIndex_p(), fmAWP_p(false), vbPol_p()
     {
       visPolIndex_p.resize(0);
       gridVisPolIndex_p.resize(0);
       muellerIndex_p.resize(0);
       conjMuellerIndex_p.resize(0);
       gridMuellerIndex_p.resize(0);
-      conjGridMuellerIndex_p.resize(0);
+      gridConjMuellerIndex_p.resize(0);
       vbPol_p.resize(0);
       fmAWP_p=false;
     };
@@ -64,15 +64,21 @@ namespace casa{
 	  muellerIndex_p = other.muellerIndex_p;
 	  conjMuellerIndex_p = other.conjMuellerIndex_p;
 	  gridMuellerIndex_p = other.gridMuellerIndex_p;
-	  conjGridMuellerIndex_p = other.conjGridMuellerIndex_p;
+	  gridConjMuellerIndex_p = other.gridConjMuellerIndex_p;
 	  fmAWP_p = other.fmAWP_p;
 	  vbPol_p = other.vbPol_p;
 	};
       return *this;
     };
 
-    void fillIndexes()
+    void PolarizationMapper::fillIndexes()
     {
+      int n = vbPol_p.size();
+      for (int ii=0; ii<n; ii++)
+	{
+	  gridVisPolIndex_p[ii] = ii;
+	  
+	}
     };
 
   };
