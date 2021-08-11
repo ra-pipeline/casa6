@@ -65,7 +65,8 @@ casa_add_library( synthesis
  TransformMachines2/PhaseGrad.cc
  TransformMachines2/AWConvFunc.cc
   TransformMachines2/PolOuterProduct.cc
-  TransformMachines2/AWVisResampler.cc
+  TransformMachines2/PolarizationMapper.cc
+  TransformMachines2/AWVisResampler.cc		
   TransformMachines2/VB2CFBMap.cc
  TransformMachines2/ZernikePolyCalc.cc
   TransformMachines2/ZernikeCalc.cc	
@@ -731,6 +732,7 @@ install (FILES
         TransformMachines2/MultiTermFTNew.h
 	TransformMachines2/NoOpATerm.h
 	TransformMachines2/PolOuterProduct.h
+	TransformMachines2/PolarizationMapper.h
 	TransformMachines2/PointingOffsets.h
 	TransformMachines2/PhaseGrad.h
 	TransformMachines2/PSTerm.h
