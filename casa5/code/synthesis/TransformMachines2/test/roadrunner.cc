@@ -457,7 +457,7 @@ Int main(int argc, char **argv)
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
      stokes, refFreqStr, phaseCenter, weighting,
      ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,dpSPWDataIter);
+     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,doSPWDataIter);
   set_terminate(NULL);
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
@@ -513,7 +513,7 @@ Int main(int argc, char **argv)
 	spwid=std::get<0>(lists);
 	fieldid=std::get<1>(lists);
 
-	if (wbAwp && (spwid.nelements() > 1) && (nW > 1)) doSPWDataIter=true;
+	if (WBAwp && (spwid.nelements() > 1) && (nW > 1)) doSPWDataIter=true;
 
 	log_l << "No. of rows selected: " << selectedMS.nrow() << LogIO::POST;
       }
