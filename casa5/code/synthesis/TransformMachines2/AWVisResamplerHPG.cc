@@ -55,6 +55,197 @@ using namespace hpg;
 namespace casa{
   using namespace refim;
 
+  //
+  // Global functions
+  // --------------------------------------------------------------------------------------
+  template <unsigned N>
+  void makeMuellerIndexes(const PolMapType& mNdx,
+			  const PolMapType& mValues,
+			  const unsigned& nGridPol,
+			  std::vector<std::array<int, N>>& muellerIndexes)
+  {
+    PolMapType tt;
+
+    // for(unsigned i=0;i<mNdx.size();i++)
+    //   {
+    // 	cerr << mNdx[i] << endl;
+    //   }
+    // cerr << endl;
+
+    for(unsigned i=0,k=0;i<mNdx.size();i++)
+      {
+	if (mNdx[i].size()>0)
+	  {
+	    tt.resize(k+1,true);
+	    tt[k].resize(mNdx[i].size());
+	    tt[k]=mNdx[i];
+	    k++;
+	  }
+      }
+
+    muellerIndexes.resize(nGridPol);
+    for(unsigned i=0;i<muellerIndexes.size();i++)
+      for(unsigned j=0;j<muellerIndexes.size();j++)
+	muellerIndexes[i][j]=-1;
+
+    for(unsigned i=0;i<mValues.size();i++)
+      {
+	//	cerr << mValues[i] << " " << tt[i] << endl;
+	for(unsigned j=0;j<mValues[i].size();j++)
+	  {
+	    //	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
+	    muellerIndexes[j][mValues[i][j]%N]=1;
+	  }
+      }
+
+    // for(unsigned ir=0;ir<muellerIndexes.size();ir++)
+    //   {
+    // 	for(unsigned ic=0;ic<muellerIndexes[ir].size();ic++)
+    // 	    cerr << muellerIndexes[ir][ic] << " ";
+    // 	cerr << endl;
+    //   }
+  }
+  //
+  //-------------------------------------------------------------------------
+  //  
+  void makeAWLists(CFBuffer& cfb, const bool& wbAWP, const int& nw,
+		   const double& imRefFreq, const double& spwRefFreq,
+		   Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+		   const int vbSPW)
+  {
+    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    Double fIncr, wIncr;
+
+    //
+    // The following can be generalized to pick a subset of CFs along
+    // W and SPW axis in the CFB.  Perhaps also useful in the longer
+    // run, e.g. when using a super-set CFC not all of which may be
+    // used for a given imaging.
+    //
+    cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
+
+    // W-pixels in the CFC should be >= w-planes user setting
+    assert(wVals.nelements() >= nw);
+
+    // Make list of W-CF indexes
+    int nWCFs=(nw==1)?1:wVals.nelements();
+    wNdxList.resize(nWCFs);
+    for(int i=0;i<nWCFs;i++) wNdxList[i] = i;
+
+    // Make list of SPW-CF indexes
+    int nSPWCFs=fVals.nelements();
+    if (wbAWP==true)
+      {
+	// If a valid SPW ID is given, translate it to the spwNdx for the nearest SPW
+	if ((vbSPW>=0) && (vbSPW <nSPWCFs))
+	  {
+	    int refSPW;
+	    std::vector<double> stdList(nSPWCFs);
+	    for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
+	    Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, spwRefFreq, refSPW);
+
+	    spwNdxList.resize(1);
+	    spwNdxList[0]=refSPW;
+	  }
+	else
+	  {
+	    spwNdxList.resize(nSPWCFs);
+	    for(int i=0;i<nSPWCFs;i++) spwNdxList[i] = i;
+	  }
+      }
+    else
+      {
+	// For wbAWP=F, pick up the CF closest to the image reference frequency
+	int refSPW;
+	std::vector<double> stdList(nSPWCFs);
+	for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
+	Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, imRefFreq, refSPW);
+
+	spwNdxList.resize(1);
+	spwNdxList[0]=refSPW;
+      }
+
+    return;
+  }
+  //
+  //-------------------------------------------------------------------------
+  //  
+  // This is a global method, used in AWVRHPG::DataToGrid_impl().
+  template <unsigned N>
+  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
+			     const uInt& NProcs,
+			     const hpg::CFArray* cfArray_ptr,
+			     const std::array<unsigned, 4>& grid_size,
+			     const std::array<double, 2>& grid_scale,
+			     const PolMapType& mNdx,
+			     const PolMapType& mVals,
+			     const PolMapType& conjMNdx,
+			     const PolMapType& conjMVals,
+			     const int& nAntenna,
+			     const int& nChannel
+			     // std::vector<std::array<int, N> > mueller_indexes,
+			     // std::vector<std::array<int, N> > conjugate_mueller_indexes
+			     )
+    {
+      //
+      // FYI:  gridSize{(uInt)nx,(uInt)ny,(uInt)nGridPol,(uInt)nGridChan};
+      //
+      LogIO log_l(LogOrigin("AWVRHPG", "initGridder2[R&D]"));
+
+      log_l << "grid_size: " << grid_size[0] << " " << grid_size[1] << " "  << grid_size[2] << " "  << grid_size[3] << " " << LogIO::POST;
+      log_l << "Per VB:  nAnt: " << nAntenna << ", nChannel: " << nChannel << LogIO::POST;
+
+      //hpg::initialize();
+	{
+	  std::vector<std::array<int, N> > mueller_indexes,conjugate_mueller_indexes;
+
+	  makeMuellerIndexes<N>(mNdx, mVals, grid_size[2]/*nGridPol*/, mueller_indexes);
+	  makeMuellerIndexes<N>(conjMNdx, conjMVals, grid_size[2]/*nGridPol*/, conjugate_mueller_indexes);
+
+
+	  //size_t max_visibilities_batch_size = 351*2*1000;
+	  size_t max_visibilities_batch_size = (nAntenna*(nAntenna-1)/2)*2*nChannel;
+	  hpg::rval_t<Gridder> g;
+
+    	  cerr << "Mueller indexes: initgridder2: " << endl;
+	  cerr << "M: " << endl;
+	  for(unsigned ir=0;ir<mueller_indexes.size();ir++)
+	    {
+	      for(unsigned ic=0;ic<mueller_indexes[ir].size();ic++)
+		{	
+		  //		  mueller_indexes[ir][ic] = 1;
+		  cerr << mueller_indexes[ir][ic] << " ";
+		}
+	      cerr << endl;
+	    }
+	  cerr << "M*: " << endl;
+	  for(unsigned ir=0;ir<conjugate_mueller_indexes.size();ir++)
+	    {
+	      for(unsigned ic=0;ic<conjugate_mueller_indexes[ir].size();ic++)
+		{
+		  //		  conjugate_mueller_indexes[ir][ic] = 0;
+		  cerr << conjugate_mueller_indexes[ir][ic] << " ";
+		}
+	      cerr << endl;
+	    }
+
+    // 	  mueller_indexes.resize(N);  conjugate_mueller_indexes.resize(N);
+
+	  //	  cerr << "Mueller index shape: " << mueller_indexes.size() << "X" << HPGNPOL << endl;
+	  //	  if (hpgDevice=="serial") Device=hpg::Device::Serial;
+	  g = Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size,
+				 cfArray_ptr, grid_size, grid_scale, mueller_indexes,
+				 conjugate_mueller_indexes);
+	  //hpgGridder_p = new hpg::Gridder(hpg::get_value(std::move(g)));
+
+	  return new hpg::Gridder(hpg::get_value(std::move(g)));
+	}
+    };
+  //#include "HPGLoadCF.cc"
+#include "HPGLoadCFNew.cc"
+  //
+  // END -- Global functions
+  // --------------------------------------------------------------------------------------
 
   template
   void AWVisResamplerHPG::DataToGridImpl_p(Array<DComplex>& grid, VBStore& vbs, 
@@ -266,174 +457,6 @@ namespace casa{
     return bool(!err);
   }
   //
-  //--------------------------------------------------------------------------------------
-  //
-  template <unsigned N>
-  void makeMuellerIndexes(const PolMapType& mNdx,
-			  const PolMapType& mValues,
-			  const unsigned& nGridPol,
-			  std::vector<std::array<int, N>>& muellerIndexes)
-  {
-    PolMapType tt;
-
-    // for(unsigned i=0;i<mNdx.size();i++)
-    //   {
-    // 	cerr << mNdx[i] << endl;
-    //   }
-    // cerr << endl;
-
-    for(unsigned i=0,k=0;i<mNdx.size();i++)
-      {
-	if (mNdx[i].size()>0)
-	  {
-	    tt.resize(k+1,true);
-	    tt[k].resize(mNdx[i].size());
-	    tt[k]=mNdx[i];
-	    k++;
-	  }
-      }
-
-    muellerIndexes.resize(nGridPol);
-    for(unsigned i=0;i<muellerIndexes.size();i++)
-      for(unsigned j=0;j<muellerIndexes.size();j++)
-	muellerIndexes[i][j]=-1;
-
-    for(unsigned i=0;i<mValues.size();i++)
-      {
-	//	cerr << mValues[i] << " " << tt[i] << endl;
-	for(unsigned j=0;j<mValues[i].size();j++)
-	  {
-	    //	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
-	    muellerIndexes[j][mValues[i][j]%N]=1;
-	  }
-      }
-
-    // for(unsigned ir=0;ir<muellerIndexes.size();ir++)
-    //   {
-    // 	for(unsigned ic=0;ic<muellerIndexes[ir].size();ic++)
-    // 	    cerr << muellerIndexes[ir][ic] << " ";
-    // 	cerr << endl;
-    //   }
-  }
-  //
-  //-------------------------------------------------------------------------
-  //  
-  void makeAWLists(CFBuffer& cfb, const bool& wbAWP, const int& nw,
-		   const double& refFreq,
-		   Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
-  {
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-    Double fIncr, wIncr;
-
-    //
-    // The following can be generalized to pick a subset of CFs along
-    // W and SPW axis in the CFB.  Perhaps also useful in the longer
-    // run, e.g. when using a super-set CFC not all of which may be
-    // used for a given imaging.
-    //
-    cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
-
-    // W-pixels in the CFC should be >= w-planes user setting
-    assert(wVals.nelements() >= nw);
-
-    // Make list of W-CF indexes
-    int nWCFs=(nw==1)?1:wVals.nelements();
-    wNdxList.resize(nWCFs);
-    for(int i=0;i<nWCFs;i++) wNdxList[i] = i;
-
-    // Make list of SPW-CF indexes
-    int nSPWCFs=fVals.nelements();
-    if (wbAWP==true)
-      {
-	spwNdxList.resize(nSPWCFs);
-	for(int i=0;i<nSPWCFs;i++) spwNdxList[i] = i;
-      }
-    else
-      {
-	// For wbAWP=F, pick up the CF closest to the image reference frequency
-	int refSPW;
-	std::vector<double> stdList(nSPWCFs);
-	for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
-	//Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, refFreq, refSPW);
-
-	spwNdxList.resize(1);
-	spwNdxList[0]=refSPW;
-      }
-
-    return;
-  }
-  //
-  //-------------------------------------------------------------------------
-  //  
-  // This is a global method, used in AWVRHPG::DataToGrid_impl().
-  template <unsigned N>
-  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
-			     const uInt& NProcs,
-			     const hpg::CFArray* cfArray_ptr,
-			     const std::array<unsigned, 4>& grid_size,
-			     const std::array<double, 2>& grid_scale,
-			     const PolMapType& mNdx,
-			     const PolMapType& mVals,
-			     const PolMapType& conjMNdx,
-			     const PolMapType& conjMVals
-			     
-			     // std::vector<std::array<int, N> > mueller_indexes,
-			     // std::vector<std::array<int, N> > conjugate_mueller_indexes
-			     )
-    {
-      //
-      // FYI:  gridSize{(uInt)nx,(uInt)ny,(uInt)nGridPol,(uInt)nGridChan};
-      //
-      LogIO log_l(LogOrigin("AWVRHPG", "initGridder2[R&D]"));
-
-      log_l << "grid_size: " << grid_size[0] << " " << grid_size[1] << " "  << grid_size[2] << " "  << grid_size[3] << " " << LogIO::POST;
-
-      //hpg::initialize();
-	{
-	  std::vector<std::array<int, N> > mueller_indexes,conjugate_mueller_indexes;
-
-	  makeMuellerIndexes<N>(mNdx, mVals, grid_size[2]/*nGridPol*/, mueller_indexes);
-	  makeMuellerIndexes<N>(conjMNdx, conjMVals, grid_size[2]/*nGridPol*/, conjugate_mueller_indexes);
-
-
-	  size_t max_visibilities_batch_size = 351*2*1000;
-	  hpg::rval_t<Gridder> g;
-
-    	  cerr << "Mueller indexes: initgridder2: " << endl;
-	  cerr << "M: " << endl;
-	  for(unsigned ir=0;ir<mueller_indexes.size();ir++)
-	    {
-	      for(unsigned ic=0;ic<mueller_indexes[ir].size();ic++)
-		{	
-		  //		  mueller_indexes[ir][ic] = 1;
-		  cerr << mueller_indexes[ir][ic] << " ";
-		}
-	      cerr << endl;
-	    }
-	  cerr << "M*: " << endl;
-	  for(unsigned ir=0;ir<conjugate_mueller_indexes.size();ir++)
-	    {
-	      for(unsigned ic=0;ic<conjugate_mueller_indexes[ir].size();ic++)
-		{
-		  //		  conjugate_mueller_indexes[ir][ic] = 0;
-		  cerr << conjugate_mueller_indexes[ir][ic] << " ";
-		}
-	      cerr << endl;
-	    }
-
-    // 	  mueller_indexes.resize(N);  conjugate_mueller_indexes.resize(N);
-
-	  //	  cerr << "Mueller index shape: " << mueller_indexes.size() << "X" << HPGNPOL << endl;
-	  //	  if (hpgDevice=="serial") Device=hpg::Device::Serial;
-	  g = Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size, cfArray_ptr, grid_size, grid_scale, mueller_indexes, conjugate_mueller_indexes);
-	  //hpgGridder_p = new hpg::Gridder(hpg::get_value(std::move(g)));
-
-	  return new hpg::Gridder(hpg::get_value(std::move(g)));
-	}
-    };
-  //#include "HPGLoadCF.cc"
-#include "HPGLoadCFNew.cc"
-  //
   //-----------------------------------------------------------------------------------
   // Template implementation for DataToGrid
   //
@@ -500,7 +523,10 @@ namespace casa{
 			 (vbs.nWPlanes_p > 1)    && (vbs.wbAWP_p==true)) || // if WB A-term and w-term corrections are requested, or
 			(hpgGridder_p==NULL));                              // if the HPG is uninitialized (first-pass)
       double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
+      int nVBAntenna = vbs.vb_p->nAntennas();
+      int nVBChannels = vbs.vb_p->nChannels();
       bool do_degrid=(HPGModelImageName_p != "");
+      
       if (cachedVBSpw_p != vbSpw)
 	{
 	  cachedVBSpw_p = vbSpw;
@@ -518,7 +544,8 @@ namespace casa{
 	      // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
 	      // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);
 
-	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,1,&cfArray, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals);
+	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,1,&cfArray, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
+						   nVBAntenna, nVBChannels);
 						   //mueller_indexes,conjugate_mueller_indexes);
 	      do_degrid = sendModelImage(HPGModelImageName_p,gridSize);
 	      if (do_degrid)
@@ -532,12 +559,21 @@ namespace casa{
 	  if (reloadCFs)
 	    {
 	      Vector<Int> wNdxList, spwNdxList;
+	      // If wplanes == 1, make a list of all SPW CFs.  If
+	      // wplanes > 1, make a lost of all W CFs for the current
+	      // SPW.
+	      int tspw=(vbs.nWPlanes_p == 1)?-1:vbSpw;
+
 	      makeAWLists(*cfb, vbs.wbAWP_p, vbs.nWPlanes_p,
-			  vbs.imRefFreq_p,
-			  wNdxList, spwNdxList);
+			  vbs.imRefFreq_p, spwRefFreq,
+			  wNdxList, spwNdxList,
+			  tspw);
+
+	      cerr << "SPW ID: " << (vbs.vb_p)->spectralWindows()[0] << endl;
 	      cerr << "ImRefFreq, SpwRefFreq: " << vbs.imRefFreq_p << " " << spwRefFreq << endl;
 	      cerr << "WList: "; for(auto& n : wNdxList) cerr << n << ' '; cerr << endl;
 	      cerr << "SPWList: "; for(auto& n : spwNdxList) cerr << n << ' '; cerr << endl;
+
 	      //cfsi = loadCF(vbs, nGridPol, nDataPol,true);
 
 	      // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
@@ -552,6 +588,9 @@ namespace casa{
 	    }
 	}
       
+      //cerr << "FIELD ID: " << (vbs.vb_p)->fieldId()[0] << " ";
+
+
       casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
 
       // rbeg=19;

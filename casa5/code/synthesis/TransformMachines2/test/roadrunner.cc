@@ -150,11 +150,11 @@ void createAWPFTMachine(const String ftmName,
   // Re-sampler objects.  
   //
   theFT = new refim::AWProjectWBFTNewHPG(wprojPlane, cache/2, 
-				      cfCacheObj, awConvFunc, 
-				      visResampler,
-				      /*true */doPointing, posigdev, doPBCorr, 
-				      tile, computePAStep, pbLimit_l, true,conjBeams,
-				      useDoublePrec);
+					 cfCacheObj, awConvFunc, 
+					 visResampler,
+					 /*true */doPointing, posigdev, doPBCorr, 
+					 tile, computePAStep, pbLimit_l, true,conjBeams,
+					 useDoublePrec);
   
   cfCacheObj = new refim::CFCache();
   cfCacheObj->setCacheDir(cfCache.data());
@@ -198,7 +198,8 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	Bool& doPBCorr,
 	Bool& conjBeams,
 	Float& pbLimit,
-	vector<float> &posigdev
+	vector<float> &posigdev,
+	Bool& doSPWDataIter
 	)
 {
   if (!restart)
@@ -256,6 +257,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=2;clgetNFValp("pointingoffsetsigdev", posigdev,i);
 
       i=1;dbgclgetBValp("normalize",normalize,i);
+      i=1;dbgclgetBValp("spwdataiter",doSPWDataIter,i);
       EndCL();
     }
   catch (clError& x)
@@ -414,6 +416,18 @@ void split(const std::string name, std::vector<std::string>& svec, const char de
 //
 //-------------------------------------------------------------------------
 //
+class LibHPG
+{
+public:
+  LibHPG() {hpg::initialize();}
+  ~LibHPG() {hpg::finalize();}
+};
+//
+//-------------------------------------------------------------------------
+//
+//
+//-------------------------------------------------------------------------
+//
 
 Int main(int argc, char **argv)
 {
@@ -436,13 +450,14 @@ Int main(int argc, char **argv)
   Bool doPBCorr= true;
   Bool conjBeams= true;
   Float pbLimit=1e-3;
+  bool doSPWDataIter=false;
   vector<float> posigdev = {300.0,300.0};
 
   // RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
      stokes, refFreqStr, phaseCenter, weighting,
      ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev);
+     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,dpSPWDataIter);
   set_terminate(NULL);
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
@@ -451,10 +466,10 @@ Int main(int argc, char **argv)
   
   //  restartUI=false;
 
-  std::stringstream strNChan,strNInt;
+  // std::stringstream strNChan,strNInt;
   
-  strNChan << nchan;
-  strNInt << nInt;
+  // strNChan << nchan;
+  // strNInt << nInt;
   Timer timer;
   double griddingTime=0;
   try
@@ -497,6 +512,9 @@ Int main(int argc, char **argv)
 			    msSelection);
 	spwid=std::get<0>(lists);
 	fieldid=std::get<1>(lists);
+
+	if (wbAwp && (spwid.nelements() > 1) && (nW > 1)) doSPWDataIter=true;
+
 	log_l << "No. of rows selected: " << selectedMS.nrow() << LogIO::POST;
       }
       //
@@ -506,7 +524,21 @@ Int main(int argc, char **argv)
       //-------------------------------------------------------------------
       // Set up the data iterator
       //
-      vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(),true,0,10.0);
+      float timeSpan=10.0;
+      Block<Int> sortCols;
+      if (doSPWDataIter)
+	{
+	  sortCols.resize(4);
+	  sortCols[0]=MS::ARRAY_ID;
+	  sortCols[1]=MS::DATA_DESC_ID; // Proxy for SPW (in most MEse anyway!)
+	  sortCols[2]=MS::FIELD_ID;
+	  sortCols[3]=MS::TIME;
+	  timeSpan=100000.0;
+	}
+      vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(sortCols),true,0,timeSpan);
+      //vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(),true,0,10.0);
+
+
       {
 	Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
 	//      vi2.setInterval(50.0);
@@ -550,7 +582,7 @@ Int main(int argc, char **argv)
       //
       //-------------------------------------------------------------------
       //
-      hpg::initialize();
+      LibHPG libhpgEntry;
 
       //-------------------------------------------------------------------
       // Create the AWP FTMachine.  The AWProjectionFT is construed
@@ -644,6 +676,8 @@ Int main(int argc, char **argv)
 	  {
 	    for (vi2.origin(); vi2.more(); vi2.next())
 	      {
+	  // cerr << "SPW ID: " << vb->spectralWindows() << endl;
+	  // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
 		//tvi.mark();
 
 		// casacore::Cube<casacore::Complex> data(vb->visCube());
@@ -656,6 +690,7 @@ Int main(int argc, char **argv)
 		// the VisBuffer does reasonable caching (i.e., the
 		// hope is that the code below does not read the data
 		// twice).
+
 		if (dataCol==casa::refim::FTMachine::CORRECTED)
 		  vb->setVisCube(vb->visCubeCorrected());
 		else
@@ -726,23 +761,22 @@ Int main(int argc, char **argv)
       //detach the ms for cleaning up
       selectedMS=MeasurementSet();
 
-      hpg::finalize();
-      log_l << "...done finalizing gridding" << LogIO::POST;
-      
     } 
   catch (AipsError& x) 
     {
-      cerr << "AipsError exception: " << x.getMesg() << endl;
+      log_l << "AipsError exception: " << x.getMesg() << LogIO::POST;
       //      RestartUI(RENTER);
-      return(1);
+      //      return(1);
     }
   catch(clError& x)
     {
       x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
       //      RestartUI(RENTER);
-      return(1);
+      //      return(1);
     }
-  cerr <<"OK" << endl;
+
+  log_l << "...done finalizing gridding" << LogIO::POST;
+  
   exit(0);
 }
 

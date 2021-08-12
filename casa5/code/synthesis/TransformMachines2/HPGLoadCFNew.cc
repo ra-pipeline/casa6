@@ -112,24 +112,25 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
     hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nWCF,true},{nFreqCF,true}, nPolCF);
 
     unsigned iGrp=0; // HPG Group index
-    for(int iW=0; iW < nWCF; iW++)   // CASA CF W-index
-      for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
-	{
-	  for(int ipol=0; ipol < nDataPol; ipol++)  // CASA CF Pol-index
-	    {  
-	      Int targetIMPol=polMap_p(ipol);
-	      if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
-		{
-		  Vector<int> mRow = mNdx[ipol];
-		  // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
-		  // visVecElements is gridded using the convFuncV and added to the target grid.
+    for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
+      {
+	for(int iW=0; iW < nWCF; iW++)   // CASA CF W-index
+	  {
+	    for(int ipol=0; ipol < nDataPol; ipol++)  // CASA CF Pol-index
+	      {  
+		Int targetIMPol=polMap_p(ipol);
+		if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+		  {
+		    Vector<int> mRow = mNdx[ipol];
+		    // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
+		    // visVecElements is gridded using the convFuncV and added to the target grid.
 				  
-		  for (uInt mCols=0;mCols<mRow.nelements(); mCols++) 
-		    {
-		      //int visVecElement=mCols;
-		      int muellerElement;
-		      Complex* convFuncV=NULL;
-		      //if (hpgCFInit==0)
+		    for (uInt mCols=0;mCols<mRow.nelements(); mCols++) 
+		      {
+			//int visVecElement=mCols;
+			int muellerElement;
+			Complex* convFuncV=NULL;
+			//if (hpgCFInit==0)
 			{
 			  int fNdx=spwNdxList[iFreq];
 			  int wNdx=wNdxList[iW];
@@ -158,42 +159,41 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 			  if (send_to_device)
 			    cfArray.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
 			}
-		    }
-		}
-	    }
-	  //
-	  // In libhpg, each CASA CF (with all the required
-	  // polarization planes) is a single Group in CFArray.  So
-	  // inrement the group index after loading each CASA CF
-	  // (including all the required polarization planes).  This
-	  // liearizes the BLType, PA/Time, W and SPW indexes (BLType
-	  // and PA indexes when those loops are added above).
-	  //
-	  iGrp++;
-	}
+		      }
+		  }
+	      } // Pol loop
+	    //
+	    // In libhpg, each CASA CF (with all the required
+	    // polarization planes) is a single Group in CFArray.  So
+	    // inrement the group index after loading each CASA CF
+	    // (including all the required polarization planes).  This
+	    // liearizes the BLType, PA/Time, W and SPW indexes (BLType
+	    // and PA indexes when those loops are added above).
+	    //
+	    iGrp++;
+	  } // W loop
+	if (nWCF > 1) iGrp=0;
+      } // Freq loop
 
     hpg::opt_t<hpg::Error> err;
     if (send_to_device)
       {
-	//log_l << "Allocating device memory for CFArray..." << LogIO::POST;
-	err= hpgGridder_p->allocate_convolution_function_region(&cfArray);
-	
-	//log_l << "...done allocating device memory." << LogIO::POST;
+	// allocate_convolution_function_region() should be called
+	// *once* with the CFArray with the *largest* memory footprint
+	// for the problem.  Currently, the largetst CFArray will be
+	// for SPW=0.  This allocation will therefore happen in the
+	// call to set_convolution_function() internally and will not
+	// happen again (since all other CFArrays will be smaller).
+	//
+	// However in general, the largets CFArray for the problem
+	// should be determined and allocation made once.
+	//err= hpgGridder_p->allocate_convolution_function_region(&cfArray);
 
 	// log_l << "Sending CFs..." << LogIO::POST;
-	if (!err)
-	  err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
-	// if (err)
-	//   log_l << "HPGError: "  //<< err->message();
-	// 	<< " " << static_cast<int>(err->type()) << LogIO::WARN;
-
-	// This is a hack to tell the caller that CF array has been sent.
-	// This should be made more robust.
-	//	hpgCFInit=2;
-
-	// log_l << "...done (sending CFs)." << LogIO::POST;
-	//cerr << endl;
+	//if (!err)
+	err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
       }
+
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> retup = std::make_tuple(err, cfsi);
     //    return cfsi;
     return retup;
