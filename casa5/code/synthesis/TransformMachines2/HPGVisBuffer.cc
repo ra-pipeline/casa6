@@ -101,10 +101,20 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		    {
 		      
 		      //Double freq = casaVB.getFrequencies(irow)(ichan);
-		      // Double dataWVal = casaVB.uvw()(2,irow);
+		      Double dataWVal = casaVB.uvw()(2,irow);
 
-		      Int cfFreqNdx=cfb->nearestFreqNdx(vbSpw,ichan,casaVBS.conjBeams_p);
-Int cfWNdx=0;// = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
+		      Int cfWNdx, cfFreqNdx;
+		      if (cfb->nW() > 1)  // W-only or AW-P case. W CFs for _a_ SPW only are loaded
+			{
+			  cfFreqNdx=0;
+			  cfWNdx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
+			}
+		      else                //A-only case.  CFs for all SPWs are loaded
+			{
+			  cfFreqNdx=cfb->nearestFreqNdx(vbSpw,ichan,casaVBS.conjBeams_p);
+			  cfWNdx=0;
+			}
+
 //cfFreqNdx=0;
  // if (cfFreqNdx > 0) 
  //   cerr << "vbSpw, wndx, fndx: " << targetIMChan << " " << vbSpw << " " << irow << " " << ichan << " " << cfWNdx << " " << cfFreqNdx << " " << freq[ichan] << endl;
@@ -205,13 +215,14 @@ unsigned tmp=nDataPol;
 
 		      
 		      // if (vbSpw != spwCache)
-		      //  	{
-		      //  	  spwCache=vbSpw;
+		      // 	{
+		      // 	  spwCache=vbSpw;
 		      // 	  cerr << "CFC index(w,f,p), spw: " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << endl;
 		      // 	  cerr << "cf_index "; for(auto v:cf_index) cerr << v << " ";cerr << endl;
 		      // 	  cerr << "Vis: ";     for(auto v:vis) cerr << v << " "; cerr << endl;
-		      // 	  cerr << "cf_index(HPG)(p?,c,g):  "; for(auto v:full_hpgcf_index) cerr << v << " "; cerr << endl;
+		      // 	  cerr << "full_hpgcf_index(p?,c,g):  "; for(auto v:full_hpgcf_index) cerr << v << " "; cerr << endl;
 		      // 	}
+
 		      //		      cerr << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << " " << endl;
 		      // << vis[1] << " " << wt[1] << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << endl;
 		      

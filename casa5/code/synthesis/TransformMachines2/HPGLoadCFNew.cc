@@ -158,6 +158,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 			  // largest CFArrayShape.
 			  if (send_to_device)
 			    cfArray.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
+			  if (ipol==0) cerr << support[0] << " ";
 			}
 		      }
 		  }
@@ -174,7 +175,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 	  } // W loop
 	if (nWCF > 1) iGrp=0;
       } // Freq loop
-
+    cerr << endl;
     hpg::opt_t<hpg::Error> err;
     if (send_to_device)
       {

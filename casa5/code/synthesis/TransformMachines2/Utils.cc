@@ -990,6 +990,10 @@ namespace casa{
   template <class T>
   T SynthesisUtils::stdNearestValue(const vector<T>& list, const T& val, Int& index)
   {
+    // auto const it = std::lower_bound(list.begin(), list.end(), val);
+    // if (it == list.begin()) return list[0];
+    // else return list[*(it-1)];
+
     vector<T> diff=list;
     for (uInt i=0;i<list.size();i++)
       diff[i] = fabs(list[i] - val);

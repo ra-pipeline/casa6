@@ -513,7 +513,10 @@ Int main(int argc, char **argv)
 	spwid=std::get<0>(lists);
 	fieldid=std::get<1>(lists);
 
-	if (WBAwp && (spwid.nelements() > 1) && (nW > 1)) doSPWDataIter=true;
+	if (WBAwp &&
+	    (spwid.nelements() > 1) && (nW > 1) // AW-Projection.
+	    )
+	  doSPWDataIter= doSPWDataIter & true;  // Allow user to override the decision
 
 	log_l << "No. of rows selected: " << selectedMS.nrow() << LogIO::POST;
       }

@@ -137,7 +137,7 @@ namespace casa{
     if (wbAWP==true)
       {
 	// If a valid SPW ID is given, translate it to the spwNdx for the nearest SPW
-	if ((vbSPW>=0) && (vbSPW <nSPWCFs))
+	if ((vbSPW>=0))// && (vbSPW <nSPWCFs))
 	  {
 	    int refSPW;
 	    std::vector<double> stdList(nSPWCFs);
@@ -560,7 +560,7 @@ namespace casa{
 	    {
 	      Vector<Int> wNdxList, spwNdxList;
 	      // If wplanes == 1, make a list of all SPW CFs.  If
-	      // wplanes > 1, make a lost of all W CFs for the current
+	      // wplanes > 1, make a list of all W CFs for the current
 	      // SPW.
 	      int tspw=(vbs.nWPlanes_p == 1)?-1:vbSpw;
 
@@ -635,7 +635,6 @@ namespace casa{
 						      hpg::Device::OpenMP,
 						      std::move(hpgVBList_p[i])
 						      );
-		
 
 	      if (err)
 		{
