@@ -47,6 +47,7 @@
 #include <casa/namespace.h>
 #include <casa/OS/Directory.h>
 #include <casa/Utilities/Regex.h>
+#include <casa/Logging/LogFilter.h>
 #include <synthesis/TransformMachines2/test/MakeMS.h>
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
@@ -1020,12 +1021,9 @@ Int main(int argc, char **argv)
   MS theMS, selectedMS;
   //	String msname=MSNBuf;
   Vector<int> spwid, fieldid;
-  LogIO log_l;
-  LogSink logSink;
-  if (isRoot)
-    log_l = LogIO(LogOrigin("roadrunner","main"));
-  else // TODO: add support for logging from other ranks?
-    log_l = LogIO(LogOrigin("roadrunner","main"), logSink);
+  LogFilter filter(isRoot ? LogMessage::NORMAL : LogMessage::WARN);
+  LogSink::globalSink().filter(filter);
+  LogIO log_l(LogOrigin("roadrunner","main"));
   log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, "
         << "setting up data iterators...all that boring stuff."
         << LogIO::POST;
