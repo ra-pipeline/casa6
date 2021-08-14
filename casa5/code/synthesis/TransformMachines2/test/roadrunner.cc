@@ -1239,7 +1239,7 @@ Int main(int argc, char **argv)
       //if (n > 1) break;
     }
   unsigned long allVol;
-  mpi_reduce(&allVol, &vol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
+  mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
   log_l << "Total rows processed: " << allVol << LogIO::POST;
   {
     // NB: to be safe, we ensure that value returned by getGridPtr()
