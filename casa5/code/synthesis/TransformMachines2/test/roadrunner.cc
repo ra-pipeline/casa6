@@ -1229,7 +1229,8 @@ Int main(int argc, char **argv)
           ftm->put(*vb,-1,doPSF);
 
           vol+=vb->nRows();
-          pm.update(Double(vol));
+          if (isRoot)
+            pm.update(Double(vol));
           n++;
           // cerr << "Iter " << n << " " << tvi.real() << endl;
           //if (n > 1) break;
