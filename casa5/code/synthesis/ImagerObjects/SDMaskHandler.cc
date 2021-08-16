@@ -1062,6 +1062,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         imstore->mask()->copyData( themask );
         imstore->mask()->get(maskdata);
         tempmask->put(maskdata);
+        imstore->pb()->unlock();
         delete dummy;
       }
     } 
@@ -1178,6 +1179,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
           delete testres; testres=0;
        }
+       imstore->pb()->unlock();
     }
 
     //use new noise calc.
@@ -1208,6 +1210,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //Record thenewstats = calcRobustImageStatistics(*tempres, *tempmask, pbmask, LELmask, region_ptr, robust, chanflag);
       try{
 	thenewstats = calcRobustImageStatistics(*tempres, *tempmask, pbmask, LELmask, region_ptr, robust, chanflag);
+        imstore->releaseLocks();
       }
       catch( AipsError &x )
       {
@@ -1268,6 +1271,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       tempmask->get(updatedMaskData);
       imstore->mask()->put(updatedMaskData);
     }
+    imstore->releaseLocks();
     //tempmask->get(maskdata);
     //imstore->mask()->put(maskdata);
     delete tempmask; tempmask=0;
@@ -1368,7 +1372,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else if (pbmask.shape()!=shp) {
       throw(AipsError("Mismatch in shapes of pbmask and residual image"));
     }
-
+    
     //for stats storage
     IPosition statshape(2, shp(2), shp(3));
     Array<Double> outMins(statshape);

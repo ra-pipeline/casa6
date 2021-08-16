@@ -311,6 +311,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Get the final weights image
     void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+    //Put the weights image so that it is not calculated again
+    virtual void setWeightImage(casacore::ImageInterface<casacore::Float>& weightImage);
+    
     
     // Save and restore the AWProjectFT to and from a record
     casacore::Bool toRecord(casacore::RecordInterface& outRec,  casacore::Bool withImage=false);

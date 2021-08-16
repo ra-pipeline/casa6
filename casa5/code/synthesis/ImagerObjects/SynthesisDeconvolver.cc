@@ -361,6 +361,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  
           os<<LogIO::DEBUG1<<"Calling calcRobustRMS .. "<<LogIO::POST;
           robustrms = itsImages->calcRobustRMS(medians, itsPBMask, itsFastNoise);
+          itsImages->releaseLocks();
           os<< LogIO::NORMAL << "time for calcRobustRMS:  real "<< timer.real() << "s ( user " << timer.user() 
              <<"s, system "<< timer.system() << "s)" << LogIO::POST;
           //reset itsRobustStats
@@ -1029,7 +1030,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  os << "[" << itsImages->getName() << "] Setting up a PB based mask" << LogIO::POST;
           itsMaskHandler->makePBMask(itsImages, itsPBMask);
         }
-
+        itsImages->releaseLocks();
 	os << "----------------------------------------------------------------------------------------------------------------------------------------" << LogIO::POST;
 
       } else {
@@ -1109,6 +1110,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        //cerr <<this << " SETAutoMask " << itsRobustStats << endl;
        //cerr << "SUM of chanFlag AFTER " << ntrue(itsChanFlag) << endl;
      }
+     itsImages->releaseLocks();
   }
 
   // check if restoring beam is reasonable 

@@ -32,7 +32,8 @@
 #include <synthesis/ImagerObjects/SimpleSIImageStore.h>
 #include <imageanalysis/Utilities/SpectralImageUtil.h>
 #include <casa/OS/Timer.h>
-
+#include <chrono>
+#include <thread>
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 extern Applicator applicator;
@@ -276,7 +277,9 @@ void CubeMajorCycleAlgorithm::task(){
 	    }
 	    ////tclean expects a PB to be always there...
 	    //so for standard make it
-	    subImgr.makePB();
+            if(doPB_p){
+              subImgr.makePB();
+            }
             for(uInt k=0; k < subImStor.nelements(); ++k){
               if(controlRecord_p.isDefined("dividebyweight") && controlRecord_p.asBool("dividebyweight"))
 		{
@@ -293,6 +296,8 @@ void CubeMajorCycleAlgorithm::task(){
                     norm.setImageStore(subImStorShared[k]);
                     norm.dividePSFByWeight();
 		    copyBeamSet(*(subImStorShared[k]->psf()), k);
+                    //if(doPB_p)
+                    //  norm.normalizePrimaryBeam();
                   }
                   else{
                     LatticeLocker lock1 (*(subImStor[k]->psf()), FileLocker::Write);
@@ -608,7 +613,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	      
 	  String mes=x.getMesg();
 	  if(mes.contains("FilebufIO::readBlock") ){
-	    sleep(0.05);
+	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	  }
 	  else
@@ -649,7 +654,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	      
 	  String mes=x.getMesg();
 	  if(mes.contains("FilebufIO::readBlock") ){
-	    sleep(0.05);
+	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	  }
 	  else
@@ -664,18 +669,34 @@ void CubeMajorCycleAlgorithm::reset(){
 	++exceptCounter;
       }
     }//End of work around for table disappearing bug
-	 
+    /*if( (subimptr->isMasked()) && !(im->isMasked()) ){
+      LatticeLocker lock1 (*(im), FileLocker::Write);
+	  im->makeMask ("mask0", true, true, true, true);
+          //	  cerr << "tempimage SUM of bit mask" << ntrue(tmpptr->pixelMask().get()) << " out   " << ntrue(outptr->pixelMask().get()) << endl;
+          }*/
     //PagedImage<Float> im(imagename, TableLock::AutoLocking);
+    //im->lock(FileLocker::Write, 10);
+    //cerr << "BEF processor pid : " << getpid() << "  " << imagename <<  " lock " << (im)->hasLock(FileLocker::Write) << "    "  <<  (im)->hasLock(FileLocker::Read)  << endl;
     SubImage<Float> *tmpptr=nullptr;
     {
       tmpptr=SpectralImageUtil::getChannel(*im, chanBeg, chanEnd, true);
-      LatticeLocker lock1 (*(tmpptr), FileLocker::Write);
+      LatticeLocker lock1 (*(tmpptr), FileLocker::Write, 30);
       tmpptr->set(0.0);
       tmpptr->copyData(*(subimptr));
+      /*  cerr << "INBETW processor pid : " << getpid() << "  " << imagename <<  " lock " << (tmpptr)->hasLock(FileLocker::Write) << "    "  <<  (tmpptr)->hasLock(FileLocker::Read)  << endl;
+       if( (subimptr->isMasked()) && (tmpptr->isMasked()) )  {
+         //tmpptr->pixelMask().lock(FileLocker::Write, 200);
+         tmpptr->pixelMask().put(subimptr->getMask());
+         tmpptr->pixelMask().unlock();
+         //cerr << "INBETW processor pid : " << getpid() << "  " << " MASK " <<  " lock " << (tmpptr)->pixelMask().hasLock(FileLocker::Write) << "    "  <<  (tmpptr)->pixelMask().hasLock(FileLocker::Read)  << endl;
+       
+         }*/
+       tmpptr->unlock();
     }
     im->flush();
-    im->unlock();
     delete tmpptr;
+    im->unlock();
+    //  cerr << "AFT processor pid : " << getpid() << "  " << imagename <<  " lock " << (im)->hasLock(FileLocker::Write) << "    "  <<  (im)->hasLock(FileLocker::Read)  << endl;
                  
   }
   void CubeMajorCycleAlgorithm::copyBeamSet(ImageInterface<Float>& subpsf, const Int imageid){

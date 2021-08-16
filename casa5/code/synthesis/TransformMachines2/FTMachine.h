@@ -191,7 +191,11 @@ public:
   virtual void finalizeToSkyNew(casacore::Bool dopsf, 
 				const vi::VisBuffer2& vb,
 					   casacore::CountedPtr<SIImageStore> imstore  );
+  //Do the finalization for A projection weight images
+  virtual void finalizeToWeightImage(const vi::VisBuffer2& vb,
+					   casacore::CountedPtr<SIImageStore> imstore  );
 
+  
   //-------------------------------------------------------------------------------------
 
   // Get actual coherence from grid
@@ -207,6 +211,10 @@ public:
   	           refim::FTMachine::Type type= refim::FTMachine::OBSERVED)
   {put((const vi::VisBuffer2&)vb,row,dopsf,type);};
 
+  // This is needed for A-term FTMachines. Others it is effectively a NOP
+  // Or sumweights on all pixels
+  virtual void gridImgWeights(const vi::VisBuffer2& /*vb*/) { return;   };
+  
   //-------------------------------------------------------------------------------------
   virtual void correlationToStokes(casacore::ImageInterface<casacore::Complex>& compImage, 
 				   casacore::ImageInterface<casacore::Float>& resImage, 
@@ -260,6 +268,11 @@ public:
   // Get the final weights image
   virtual void getWeightImage(casacore::ImageInterface<casacore::Float>& weightImage, casacore::Matrix<casacore::Float>& weights) = 0;
 
+
+  //Put the weights image so that it is not calculated again
+  // Useful for A-projection style gridders
+
+  virtual void setWeightImage(casacore::ImageInterface<casacore::Float>& /*weightImage*/){ /*do nothing for gridders that don't use this in degridding*/ };
   // Get a flux (divide by this to get a flux density correct image) 
   // image if there is one
   virtual void getFluxImage(casacore::ImageInterface<casacore::Float>& image){(void)image;};

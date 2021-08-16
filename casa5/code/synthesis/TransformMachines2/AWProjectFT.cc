@@ -2141,7 +2141,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //   storeImg(nameavgpb,*avgPB_p);
     // }
   }
-  //
+  //---------------------------------------------------------------
+    void AWProjectFT::setWeightImage(ImageInterface<Float>& weightImage){
+      IPosition latticeShape = weightImage.shape();
+      CoordinateSystem cs=weightImage.coordinates();
+      avgPB_p=new TempImage<Float>(latticeShape, cs);
+      avgPB_p->copyData(weightImage);
+
+
+    }
+    
   //---------------------------------------------------------------
   //
   Bool AWProjectFT::toRecord(RecordInterface& outRec, Bool withImage) 

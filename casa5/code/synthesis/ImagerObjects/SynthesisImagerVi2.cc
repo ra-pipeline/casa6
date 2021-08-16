@@ -1,5 +1,5 @@
 //# SynthesisImagerVi2.cc: Implementation of SynthesisImager.h
-//# Copyright (C) 1997-2019
+//# Copyright (C) 1997-2021
 //# Associated Universities, Inc. Washington DC, USA.
 //# This library is free software; you can redistribute it and/or modify it
 //# under the terms of the GNU General Public License as published by
@@ -105,6 +105,8 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <iomanip>
+#include <chrono>
+#include <thread>
 #include <synthesis/Parallel/Applicator.h>
 
 using namespace std;
@@ -159,7 +161,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      
 	      String mes=x.getMesg();
 	      if(mes.contains("FilebufIO::readBlock") || mes.contains("SOURCE")){
-		sleep(0.05);
+		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 		os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	      }
 	      else
@@ -707,7 +709,8 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 	//For now as awproject does not work with the c++ mpi cube gridding make sure it works the old way as mfs
 	//if(gridparsVec_p[0].ftmachine.contains("awproject"))
 	 //  setCubeGridding(False);
-	
+	itsMakeVP= ( gridparsVec_p[0].ftmachine.contains("mosaicft") ||
+                     gridparsVec_p[0].ftmachine.contains("awprojectft") )?False:True;
     return true;
   }
 Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, SynthesisParamsImage& impars, 
@@ -1674,8 +1677,16 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                                 
                                 
 			}
-			if(itsMakeVP)
+			if(itsMakeVP){
 			  pbnames(k)=itsMappers.imageStore(imageStoreId)->pb(k)->name();
+                          /* (itsMappers.imageStore(imageStoreId)->pb(k))->lock(FileLocker::Write, 20);
+                          if( !( (itsMappers.imageStore(imageStoreId)->pb(k))->isMasked() ) ){
+                             (itsMappers.imageStore(imageStoreId)->pb(k))->makeMask ("mask0", true, true, true, true);
+                             (itsMappers.imageStore(imageStoreId)->pb(k))->pixelMask().unlock();
+                          }
+                          */
+                          (itsMappers.imageStore(imageStoreId)->pb(k))->unlock();
+                        }
 		}
 		controlRecord.define("weightnames", weightnames);
                 controlRecord.define("pbnames", pbnames);
@@ -1726,7 +1737,9 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                                   //(itsMappers.imageStore(k))->psf(j)->set(0.0);
                                   /////////
 					(itsMappers.imageStore(k))->psf(j)->unlock();
+                                        (itsMappers.imageStore(k))->pb()->unlock();
 				}
+                                
 			}
 			else{
 				for(uInt j =0; j <(itsMappers.imageStore(k)->getNTaylorTerms(false)); ++j){
@@ -1746,8 +1759,13 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                                 //(itsMappers.imageStore(k))->sumwt(j)->set(0.0);
                                 ////
 				(itsMappers.imageStore(k))->sumwt(j)->unlock();
-				(itsMappers.imageStore(k))->releaseLocks();
+				//(itsMappers.imageStore(k))->releaseLocks();
 			}
+
+                        
+                        
+                        //cerr << "@@@@@@@@@@@BEFMaster pid : " << getpid() << " lock " << (itsMappers.imageStore(0))->pb()->hasLock(FileLocker::Write) << "    "  <<  (itsMappers.imageStore(0))->pb()->hasLock(FileLocker::Read)  <<  " MASK " <<(itsMappers.imageStore(0))->pb()->pixelMask().hasLock(FileLocker::Write) << "    " <<  (itsMappers.imageStore(0))->pb()->pixelMask().hasLock(FileLocker::Read)  <<endl;        
+             	(itsMappers.imageStore(k))->releaseLocks();           
 	}		
 		//Send the working directory as the child and master may be at different places
 		
@@ -1789,7 +1807,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                 assigned = casa::applicator.nextAvailProcess ( cmc, rank );
 
             }
-
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
             ///send process info
             // put data sel params #1
             applicator.put ( vecSelParsRec );
@@ -1846,6 +1864,9 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
         if(!dopsf && normpars_p.isDefined("pblimit") && (normpars_p.asFloat("pblimit") > 0.0) ){
           try{
 	    SIImageStore::copyMask(itsMappers.imageStore(0)->pb(), itsMappers.imageStore(0)->residual());
+            (itsMappers.imageStore(0))->residual()->unlock();
+            //(itsMappers.imageStore(0)->pb())->pixelMask().unlock();
+            (itsMappers.imageStore(0))->pb()->unlock();
           }
           catch(AipsError &x) {
             if(!String(x.getMesg()).contains("T/F"))
@@ -1861,6 +1882,9 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 	  LatticeLocker lock1 (*(itsMappers.imageStore(0)->psf()), FileLocker::Write);
 	  itsMappers.imageStore(0)->psf()->setImageInfo(cubePsfImageInfo_p);
 	  itsMappers.imageStore(0)->psf()->unlock();
+          //(itsMappers.imageStore(0)->pb())->pixelMask().unlock();
+          (itsMappers.imageStore(0))->pb()->unlock();
+         
 	}
 
         }  
@@ -3156,27 +3180,73 @@ void SynthesisImagerVi2::unlockMSs()
       // 	  fftm->setCFCache(cfCacheObj,true);
       // 	}
   }
+  //////////////////
+   bool  SynthesisImagerVi2::makeMosaicSensitivity(){
+     ///We will bother with the first image. As A projection style gridding
+     ///usually is done on that first image.
+     /// if necessary in the future we will need to migrate this to SIMapper to
+     /// do it for all fields if multiple fields are A-projected. 
+     if(!itsMappers.getFTM2(0))
+       return False;
+     vi::VisBuffer2* vb=vi_p->getVisBuffer();
+     vi_p->originChunks();
+     vi_p->origin();
+     Double numcoh=0;
+      for (uInt k=0; k< mss_p.nelements(); ++k)
+	numcoh+=Double(mss_p[k]->nrow());
+      ProgressMeter pm(1.0, numcoh, 
+                          "Gridding Weights for PB", "","","",true);
+      rownr_t cohDone=0;
+
+
+      ///This will initialize weight grid too.
+      itsMappers.initializeGrid(*vi_p,True);
+      for (vi_p->originChunks(); vi_p->moreChunks();vi_p->nextChunk())
+    	{
+          
+	  for (vi_p->origin(); vi_p->more(); vi_p->next())
+            {
+              if (SynthesisUtilMethods::validate(*vb)!=SynthesisUtilMethods::NOVALIDROWS)
+		    {
+                      itsMappers.getFTM2(0)->gridImgWeights(*vb);
+                      cohDone += vb->nRows();
+                      pm.update(Double(cohDone));
+		    }
+    		}
+    	}
+
+      //now load the images in weight and sumwt
+      itsMappers.getFTM2(0)-> finalizeToWeightImage(*vb, imageStore(0));  
+      //cerr << "@@@@@@@MAKING PB " << endl;
+      return True;
+     
+
+   }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SynthesisImagerVi2::loadMosaicSensitivity(){
+  bool  SynthesisImagerVi2::loadMosaicSensitivity(){
+    if(!itsMappers.getFTM2(0))
+      return False;
     String ftmname=itsMappers.getFTM2(0)->name();
     
-    if(ftmname.contains("Mosaic")){
+    if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
       //sumwt has been calcuated
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
       //cerr << "Done sumwght " << donesumwt << max(itsMappers.imageStore(0)->sumwt()->get()) << endl;
       if(donesumwt){
         IPosition shp=itsMappers.imageStore(0)->weight()->shape();
         CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
-        CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
+        CountedPtr<ImageInterface<Float> > wgtim=new TempImage<Float>(shp, cs);
         wgtim->copyData(*(itsMappers.imageStore(0)->weight()));
-        (static_cast<refim::MosaicFTNew &>( *(itsMappers.getFTM2(0,False)))).setWeightImage(wgtim);
-        static_cast<refim::MosaicFTNew &>( *(itsMappers.getFTM2(0,True))).setWeightImage(wgtim);
+        (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,False)))->setWeightImage(*wgtim);
+        (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,True)))->setWeightImage(*wgtim);
+        //cerr <<"@@@@@@@@LOADING PB" << endl;
+        return true;
 
       }
 
 
     }
-
+    return false;
   }
   /////////////////////////////////////////////////
   Record SynthesisImagerVi2::apparentSensitivity() 
@@ -3292,10 +3362,11 @@ void SynthesisImagerVi2::unlockMSs()
 
       if( itsMakeVP==False )
 	{
-	  os << LogIO::NORMAL1 << "Not making .pb by direct evaluation. The gridder will make a .weight and a .pb will be computed from it." << LogIO::POST;
-	  // Check that the .weight exists.. ?
-
-	  return False;
+          if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
+            if(!loadMosaicSensitivity())
+              if(!makeMosaicSensitivity())
+                throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
+          
 	}
       else
 	{
