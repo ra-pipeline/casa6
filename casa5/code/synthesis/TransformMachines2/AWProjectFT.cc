@@ -1263,9 +1263,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Load the average PB (sensitivity pattern) from the cache.  If
     // not found in the cache, make one and cache it.
     //
-    if (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) == CFDefs::NOTCACHED)
-	makeSensitivityImage(vb,image,*avgPB_p);
+    //if (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) == CFDefs::NOTCACHED)
+	//makeSensitivityImage(vb,image,*avgPB_p);
 
+	std::tuple<int, double>cubeinfo(1,-1.0);
+        double freqofBegChan;
+        spectralCoord_p.toWorld(freqofBegChan, 0.0);
+        
+        cubeinfo=std::make_tuple(image.shape()(3),freqofBegChan);
+	
+    Bool avgPBReady = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
+    
+    if(avgPBReady){
+        LatticeExprNode le( max( *avgPB_p ) );
+        Float avgPB_max=le.getFloat();
+        
+        if(avgPB_max <= 0.0) avgPBReady = false;
+    }
+    
+    if(!avgPBReady) makeSensitivityImage(vb,image,*avgPB_p);
+
+	
+    
     verifyShapes(avgPB_p->shape(), image.shape());
 
     if (paChangeDetector.changed(vb,0)) paChangeDetector.update(vb,0);
