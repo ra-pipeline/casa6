@@ -3696,7 +3696,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     psTermOn   = true;
     mTermOn    = false;
     wbAWP      = true;
-    fmAWP      = true;
+    fmAWP      = false;
     cfCache  = "";
     usePointing = false;
     pointingOffsetSigDev.resize(0);

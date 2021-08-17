@@ -43,7 +43,15 @@
 namespace casa{
   using namespace vi;
   namespace refim{
-    PolarizationMapper::PolarizationMapper(): visPolIndex_p(), gridVisPolIndex_p(), muellerIndex_p(), conjMuellerIndex_p(), gridMuellerIndex_p(),gridConjMuellerIndex_p(), fmAWP_p(false), vbPol_p()
+
+    enum GenericMueller{PP,     PP2Q,   P2QP,   P2QP2Q,
+			PQ2P,   PQ,     P2QQ2P, P2QQ,
+			Q2PP,   Q2PP2Q, QP,     QP2Q,
+			Q2PQ2P, Q2PQ,   QQ2P,   QQ,
+			JUSTWRONGGENERIC};
+
+    
+    PolarizationMapper::PolarizationMapper(): visPolIndex_p(), gridVisPolIndex_p(), muellerIndex_p(), conjMuellerIndex_p(), gridMuellerIndex_p(),gridConjMuellerIndex_p(), fmAWP_p(false), hybrid_p(false), vbPol_p()
     {
       visPolIndex_p.resize(0);
       gridVisPolIndex_p.resize(0);
@@ -53,6 +61,8 @@ namespace casa{
       gridConjMuellerIndex_p.resize(0);
       vbPol_p.resize(0);
       fmAWP_p=false;
+      hybrid_p = SynthesisUtils::getenv("PolarizationMapper.HYBRID",false);
+
     };
 
     PolarizationMapper& PolarizationMapper::operator=(const PolarizationMapper& other)
@@ -71,15 +81,54 @@ namespace casa{
       return *this;
     };
 
-    void PolarizationMapper::fillIndexes()
-    {
-      int n = vbPol_p.size();
-      for (int ii=0; ii<n; ii++)
-	{
-	  gridVisPolIndex_p[ii] = ii;
+    // void PolarizationMapper::fillMuellerIndices(bool fmAWP_p)
+    // {
+    //   if (vbPol_p.size() == 4){
+    // 	uint n = vbPol_p.size();
+    // 	muellerIndex_p.resize(n);
+    // 	conjMuellerIndex_p.resize(n);
+      
+    // 	for (uint ii=0; ii<n; ii++){
+    // 	  muellerIndex_p[ii].resize(n,-1);
+    // 	  conjMuellerIndex_p[ii].resize(n,-1);
+    // 	}
+      
+    // 	if (!fmAWP_p){
+    // 	  for (uint ii=0; ii<n; ii++){
+    // 	    muellerIndex_p[ii][ii] = ii*(n+1);
+    // 	    conjMuellerIndex_p
+    // 	      }
+    // 	}
+    // 	else{
+    // 	  for (uint ii=0; ii<n; ii++)
+    // 	    for (uint jj=0; jj<n; jj++)
+    // 	      {
+    // 		vec[ii][jj] = ii*n + jj ;
+    // 	      }
+    // 	}
+    // 	if (conj) {
+    // 	  for (uint ii=0; ii<n; ii++)
+    // 	    for (uint jj=0; jj<n; jj++)
+    // 	      {
+    // 		vec[ii][jj] = (n*n -1) - vec[ii][jj];
+    // 	      }
 	  
-	}
-    };
+    // 	}
+    //   }
+    //   else{ vbPol_p.size() == 2){
+    // 	if (vbPol_p [0] == Stokes::RR && vbPol_p[1] == Stokes::LL) || (vbPol_p [1] == Stokes::RR && vbPol_p[0] == Stokes::LL){
+    // 	    	uint n = vbPol_p.size();
+    // 		muellerIndex_p.resize(n);
+    // 		conjMuellerIndex_p.resize(n);
 
+    // 		}
+
+
+    // 	  }
+    //   }
+    //   }
+    // };
+    
+    
   };
 };

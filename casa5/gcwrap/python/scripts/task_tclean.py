@@ -95,7 +95,7 @@ def tclean(
     aterm,#=True,
     psterm,#=True,
     wbawp ,#= True,
-        fmawp ,#=False
+    fmawp ,#=False
     conjbeams ,#= True,
     cfcache ,#= "",
     usepointing, #=false

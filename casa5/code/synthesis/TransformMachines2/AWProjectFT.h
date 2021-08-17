@@ -38,6 +38,7 @@
 #include <synthesis/TransformMachines2/VPSkyJones.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
+#include <synthesis/TransformMachines2/PolarizationMapper.h>
 //#include <synthesis/MeasurementComponents/CFCache.h>
 #include <synthesis/TransformMachines2/Utils.h>
 
@@ -571,6 +572,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::CountedPtr<refim::FTMachine> self_p;
     casacore::CountedPtr<refim::VB2CFBMap> vb2CFBMap_p;
     casacore::CountedPtr<refim::PointingOffsets> pointingOffsets_p;
+    casacore::CountedPtr<refim::PolarizationMapper> pMap_p;
 
 #include "AWProjectFT.FORTRANSTUFF.INC"
   };

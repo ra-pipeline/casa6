@@ -206,7 +206,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     pop_p->init();
     pop_p->setFMAWP(fmAWP_p);
-
+    
     CFBuffer::initCFBStruct(cfbst_pub);
     //    rotatedConvFunc_p.data=new Array<Complex>();    
     //    self_p.reset(this);
@@ -238,7 +238,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     pointingToImage(0), usezero_p(usezero),
     // convFunc_p(), convWeights_p(),
     epJ_p(),
-    doPBCorrection(doPBCorr), conjBeams_p(conjBeams), fmAWP_p(fmAWP),
+    doPBCorrection(doPBCorr), conjBeams_p(conjBeams), fmAWP_p(false),
     /*cfCache_p(cfcache),*/ paChangeDetector(),
     rotateOTFPAIncr_p(0.1),
     Second("s"),Radian("rad"),Day("d"), pbNormalized_p(false),
@@ -282,6 +282,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
     pointingOffsets_p = new PointingOffsets();
+    pMap_p = new PolarizationMapper();
     pointingOffsets_p->setOverSampling(convSampling);
     vb2CFBMap_p->setPOSigmaDev(pointingOffsetSigDev);
   }
@@ -316,6 +317,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    self_p.reset(this);
     vb2CFBMap_p = new VB2CFBMap();
     pointingOffsets_p = new PointingOffsets();
+    pMap_p = new PolarizationMapper();
     pointingOffsets_p->setOverSampling(convSampling);
   }
   //
@@ -982,7 +984,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Int nPol = msStokes.nelements();
     polM.resize(polMap.shape());
     polM = -1;
-
+    vector<int> tt;
+    tt.resize(nPol,0);
+    for (int i=0; i < nPol; i++)
+      {tt[i]=msStokes[i];}
+    pMap_p = new PolarizationMapper(tt,true);
+    pMap_p->fillMuellerIndices(true);
     for(Int i=0;i<nPol;i++)
       for(uInt j=0;j<locCfStokes.nelements();j++)
 	if (locCfStokes(j) == msStokes(i))
