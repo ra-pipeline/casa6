@@ -22,24 +22,30 @@
 '''
     Background info for this performance test:
     
-    A slowdown in some of the flagdata modes was reported in CAS-12879
-    This was also reported in CAS-13384 for a EVLA MS. The slowdown was
-    merged to CASA trunk on 28 October 2020 in the commit ab7e40af4eb22cb952bf78dfa41e50d94b12f076,
+    A slowdown in some of the flagdata modes was reported in CAS-12879 and also reported in CAS-13384 for a EVLA MS. 
+    The slowdown was merged to CASA trunk on 28 October 2020 in the commit ab7e40af4eb22cb952bf78dfa41e50d94b12f076,
     or https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/commits/ab7e40af4eb22cb952bf78dfa41e50d94b12f076.
     The slowdown was measured against the reference time in CASA-6.1.1-15-pipeline versus that of CASA-6.2.0-110 
     and for the dataset used in these tests, it was 4 times slower than in 6.1.1-15 for some modes.
-    In CAS-13437 the slowdown was reported and fixed. The test cases in this script come
+    In CAS-13437 the slowdown was fixed and merged to master. The test cases in this script come
     from the several ways the ALMA pipeline runs flagdata.
+    
+    Slowdown was introduced to master in commit ab7e40af4eb22cb952bf78dfa41e50d94b12f076
+        --> corresponding to tarball 6.2.0.43
+    Slowdown was fixed in commit f8ff1d6a95a336f64873ed453e0c58248b2fd402
+        --> corresponding to tarball 6.3.0.23
     
     Datasets:
     ALMA pipeline: 7m-array original MS uid___A002_Xe1f219_X6d0b.ms
-        The test cases use a split MS uid___A002_Xe1f219_X6d0b_data_autocorr.ms to have:
-        only DATA column
-        only auto-correlations
+        The test cases use a smaller version of the above original MS. The test MS has
+        been split to have only the DATA columns and auto-correlations of scan 7, which is the
+        WRAY source.
+
     EVLA...
     
     Criteria for failure:
-        The test cases use the runtime reference from CASA-6.1.1-15-pipeline.
+        The test cases use the runtime reference from CASA-6.1.1-15-pipeline executed in
+        one of the CV cluster nodes. The nodes used are cvpost065, 066, 067 and 068.
         If the new runtime is 20% above that of the reference in 6.1.1-15, the test
         case will fail.
     Weblogs:
@@ -71,7 +77,8 @@ except ImportError:
 
 dataroot = ctsys.resolve('performance/flagdata_runtime/')
 #input_ms = 'uid___A002_Xe1f219_X6d0b.ms'
-input_ms = 'uid___A002_Xe1f219_X6d0b_data_autocorr.ms'
+#input_ms = 'uid___A002_Xe1f219_X6d0b_data_autocorr.ms'
+input_ms = 'uid___A002_Xe1f219_X6d0b_data_autocorr_WRAY_scan7.ms'
 flags_cmd = 'uid___A002_Xe1f219_X6d0b.flagcmds.txt'
 
 datapath = os.path.join(dataroot,input_ms)
