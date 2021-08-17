@@ -63,22 +63,54 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      
      PolarizationMapper& operator=(const PolarizationMapper& other);
 
-     inline int countElements(vector<vector<int>> vec) 
+     inline int countElements(vector<vector<int>>& vec) 
      {
        int counter=0;
        for (uint i=0;i<vec.size();i++)
-	 for (uint j=0;j<vec[0].size();j++)
+	 for (uint j=0;j<vec[i].size();j++)
 	   if (vec[i][j] >= 0) counter++;
        return counter;
      }
 
+     inline vector<vector<int>> fillVectCounter(vector<vector<int>>& vec) 
+     {
+       vector<vector<int>> cvec ;
+       cvec.resize(vec.size());
+       int counter=0;
+       for (uint i=0;i<vec.size();i++){
+	 cvec.resize(vec.size());
+	 for (uint j=0;j<vec[i].size();j++){
+	   if (vec[i][j] >= 0){
+	     cvec[i][j] = counter;
+	     counter++;
+	   }
+	   else cvec[i][j]=-1;
+	 }
+       }
+       return cvec;
+     };
+
+     inline vector<vector<int>> reverseVector(vector<vector<int>>& vec)
+     {
+       vector<vector<int>> cvec;
+       int n = cvec.size();
+       cvec.resize(n);
+       for (uint i=0;i<cvec.size();i++){
+	 int m = cvec[i].size();
+	 cvec[n-i].resize(m);
+	 for (uint j=0;j<cvec[i].size();i++)	   
+	   cvec[n-(i+1)][m-(j+1)] = vec[i][j];
+       }
+       return cvec;
+     }
+       
      enum genericFullJones {GPP, GPQ, GQP, GQQ, JUSTWRONGVBPOL};
      enum genericTwoJones {PPG, QQG, JUSTWRONGJONES};
-     enum genericlMueller{PP,     PP2Q,   P2QP,   P2QP2Q,
+     enum genericMueller{PP,     PP2Q,   P2QP,   P2QP2Q,
 			  PQ2P,   PQ,     P2QQ2P, P2QQ,
 			  Q2PP,   Q2PP2Q, QP,     QP2Q,
 			  Q2PQ2P, Q2PQ,   QQ2P,   QQ,
-			  JUSTWRONGGENERIC};
+			  JUSTWRONGMUELLER};
 
      void fillMuellerIndices(bool fmAWP_p)
      {
@@ -99,6 +131,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	   el[0]=QP2Q;   el[1]=QP;     el[2]=Q2PP2Q; el[3]=Q2PP;     conjMuellerIndex_p[GPQ]=el;
 	   el[0]=P2QQ;   el[1]=P2QQ2P; el[2]=PQ;     el[3]=PQ2P;     conjMuellerIndex_p[GQP]=el;
 	   el[0]=P2QP2Q; el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       conjMuellerIndex_p[GQQ]=el;
+
+	   gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
+	   
 	 }
        if ((fmAWP_p) && (hybrid_p)&&(vbPol_p.size()==4)){
 	   // The rule here is simple. No second order terms. They are not experimentally well defined
@@ -108,19 +143,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 el[0]=Q2PP;   el[1]=-1;     el[2]=QP;      el[3]=QP2Q;    muellerIndex_p[GQP] = el;
 	 el[0]=-1;     el[1]=Q2PQ;   el[2]=QQ2P;    el[3]=QQ;      muellerIndex_p[GQQ] = el;
 
-	 el[0]=QQ;     el[1]=QQ2P;   el[2]=Q2PQ;   el[3]=-1;   conjMuellerIndex_p[GPP]=el;
-	 el[0]=QP2Q;   el[1]=QP;     el[2]=-1; el[3]=Q2PP;     conjMuellerIndex_p[GPQ]=el;
-	 el[0]=P2QQ;   el[1]=-1; el[2]=PQ;     el[3]=PQ2P;     conjMuellerIndex_p[GQP]=el;
-	 el[0]=-1; el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       conjMuellerIndex_p[GQQ]=el;
+	 el[0]=QQ;     el[1]=QQ2P;   el[2]=Q2PQ;   el[3]=-1;       conjMuellerIndex_p[GPP]=el;
+	 el[0]=QP2Q;   el[1]=QP;     el[2]=-1;     el[3]=Q2PP;     conjMuellerIndex_p[GPQ]=el;
+	 el[0]=P2QQ;   el[1]=-1;     el[2]=PQ;     el[3]=PQ2P;     conjMuellerIndex_p[GQP]=el;
+	 el[0]=-1;     el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       conjMuellerIndex_p[GQQ]=el;
 
 	 }
        else if (vbPol_p.size()==2){
 
-	 el[0]=PP;     el[1]=-1;  muellerIndex_p[PPG] = el; //visPolIndex_p[PPG] = vbPol_p[PP];
-	   el[0]=-1; el[1]=QQ;      muellerIndex_p[QQG] = el;
+	 el[0]=PP; el[1]=-1;  muellerIndex_p[PPG] = el; //visPolIndex_p[PPG] = vbPol_p[PP];
+	 el[0]=-1; el[1]=QQ;  muellerIndex_p[QQG] = el;
 
-	   el[0]=QQ;     el[1]=-1;   conjMuellerIndex_p[PPG]=el;
-	   el[0]=-1; el[1]=PP;       conjMuellerIndex_p[QQG]=el;
+	 el[0]=QQ; el[1]=-1;   conjMuellerIndex_p[PPG]=el;
+	 el[0]=-1; el[1]=PP;   conjMuellerIndex_p[QQG]=el;
 
        }
      
