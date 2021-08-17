@@ -45,7 +45,7 @@
     
     Criteria for failure:
         The test cases use the runtime reference from CASA-6.1.1-15-pipeline executed in
-        one of the CV cluster nodes. The nodes used are cvpost065, 066, 067 and 068.
+        one of the CV cluster nodes. An average was taken of the runtime in the cvpost067 node.
         If the new runtime is 20% above that of the reference in 6.1.1-15, the test
         case will fail.
     Weblogs:
@@ -131,7 +131,8 @@ class Test_flagdata_runtime(unittest.TestCase):
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
         # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
-        ref_time = 100 + 100*0.2
+#        ref_time = 100 + 100*0.2
+        ref_time = 10.24 + 10.24*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
@@ -152,8 +153,9 @@ class Test_flagdata_runtime(unittest.TestCase):
         test_dict[testname]['runtime(s)'] = this_time
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
-        # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
-        ref_time = 1100 + 1100*0.2
+        # Average reference runtime in CASA 6.1.1-15 adding 20% in seconds
+#        ref_time = 1100 + 1100*0.2
+        ref_time - 140.18 + 140.18*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
@@ -176,7 +178,8 @@ class Test_flagdata_runtime(unittest.TestCase):
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
         # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
-        ref_time = 75 + 75*0.2
+ #       ref_time = 75 + 75*0.2
+        ref_time = 10.19 + 10.19*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
@@ -205,8 +208,9 @@ class Test_flagdata_runtime(unittest.TestCase):
         test_dict[testname]['runtime(s)'] = this_time
         add_to_dict(self, output=test_dict, dataset=input_ms)
 
-        # Reference runtime in CASA 6.1.1-15 adding 20% in seconds
-        ref_time = 71 + 71*0.2
+        # Average reference runtime in CASA 6.1.1-15 adding 20% in seconds
+#        ref_time = 71 + 71*0.2
+        ref_time = 7.79 + 7.79*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
