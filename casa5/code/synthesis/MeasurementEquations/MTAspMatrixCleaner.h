@@ -54,6 +54,8 @@ public:
   using AspMatrixCleaner::setInitScaleMasks;
   using AspMatrixCleaner::setFusedThreshold;
   using AspMatrixCleaner::getterPeakResidual;
+  using AspMatrixCleaner::getLargestScaleSize;
+  using AspMatrixCleaner::setUserLargestScale;
 
   // mtasp
   // Clean an image.
@@ -148,7 +150,6 @@ private:
   using AspMatrixCleaner::switchedToHogbom;
   using AspMatrixCleaner::getterPsfWidth;
   using AspMatrixCleaner::getterSwitchedHogbom;
-
 
   // for multi-term
   casacore::IPosition gip;

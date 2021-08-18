@@ -61,7 +61,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  SDAlgorithmMTAspClean::SDAlgorithmMTAspClean(uInt nTaylorTerms, Float fusedThreshold, bool isSingle, Int stoppointmode):
+  SDAlgorithmMTAspClean::SDAlgorithmMTAspClean(uInt nTaylorTerms, Float fusedThreshold, bool isSingle, Int largestScale, Int stoppointmode):
     SDAlgorithmBase(),
     itsMatPsfs(), itsMatResiduals(), itsMatModels(),
     itsNTerms(nTaylorTerms),
@@ -70,7 +70,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsMCsetup(true),
     itsFusedThreshold(fusedThreshold),
     itsPrevPsfWidth(0),
-    itsIsSingle(isSingle)
+    itsIsSingle(isSingle),
+    itsUserLargestScale(largestScale)
   {
     itsAlgorithmName = String(/*"asp"*/"mtmfs");
   }
@@ -129,6 +130,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // computed when psf width is updated
       // use the 1st psf to define the initial scales(?)
       const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf(0)));
+      //if user does not provide the largest scale, we calculate it internally.
+      itsCleaner.setUserLargestScale(itsUserLargestScale);
       itsCleaner.getLargestScaleSize(*(itsImages->psf(0)));
 
       if (itsPrevPsfWidth != width)
@@ -201,8 +204,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Int retval = itsCleaner.mtaspclean();
       iterdone = itsCleaner.numberIterations();
 
-      if( retval==-1 ) throw(AipsError("AspClean error : Non-invertible Hessian. Please check if the multi-frequency data selection is appropriate for a polynomial fit of the desired order."));
-      if( retval==-2 ) {os << LogIO::WARN << "AspClean minor cycle stopped at diverging" << LogIO::POST;}
+      if( retval==-1 ) throw(AipsError("MTAspClean error : Non-invertible Hessian. Please check if the multi-frequency data selection is appropriate for a polynomial fit of the desired order."));
+      if( retval==-2 ) {os << LogIO::WARN << "MTAspClean minor cycle stopped at large scale negative or diverging" << LogIO::POST;}
 
       for(uInt tix=0; tix<itsNTerms; tix++)
       {
@@ -273,6 +276,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
           //cout << "Setting up the Asp Cleaner once" << endl;
           const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf(0)));
+          //if user does not provide the largest scale, we calculate it internally.
+          itsCleaner.setUserLargestScale(itsUserLargestScale);
           itsCleaner.getLargestScaleSize(*(itsImages->psf(0)));
           
           if (itsPrevPsfWidth != width)

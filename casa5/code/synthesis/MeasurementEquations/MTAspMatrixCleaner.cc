@@ -1575,6 +1575,16 @@ void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResi
     return;
   }
 
+ //    2. negatives on largest scale?
+  if ((itsNscales > 1) && itsStopAtLargeScaleNegative &&
+      itsOptimumScale == (itsNInitScales - 1) &&
+      getOptStrength() < 0.0)
+  {
+    os << "Reached negative on largest scale" << LogIO::POST;
+    converged = -2;
+    return;
+  }
+
   //4. Diverging large scale
   //If actual value is 50% above the maximum residual. ..good chance it will not recover at this stage
   if ((abs(itsPeakResidual) - abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0))
@@ -1664,7 +1674,7 @@ Float MTAspMatrixCleaner::getOptStrength()
   for(Int taylor=0; taylor<ntaylor_p; taylor++)
   {
     findMaxAbsMask((matCoeffs_p[IND2(taylor,1)]), itsInitScaleMasks[0], maxval, maxpos);
-    if (fabs(maxval) > maxOptStrength)
+    if (fabs(maxval) > fabs(maxOptStrength))
       maxOptStrength = maxval;
   }
 
