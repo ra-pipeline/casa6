@@ -24,7 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
-#include <casa/namespace.h>
+#include <iostream>
 #include <hpg/hpg.hpp>
 //
 //-------------------------------------------------------------------------
@@ -34,13 +34,13 @@ class LibHPG
 public:
   LibHPG()
   {
-    cerr << "libhpg entry point..." << endl;
+    std::cerr << "libhpg entry point..." << std::endl;
     hpg::initialize();
   }
   ~LibHPG()
   {
     hpg::finalize();
-    cerr << "...exit libhpg." << endl;
+    std::cerr << "...exit libhpg." << std::endl;
   }
 };
 //
@@ -50,12 +50,12 @@ public:
 //-------------------------------------------------------------------------
 //
 
-Int main(int argc, char **argv)
+int main(int, char **)
 {
   LibHPG libhpgEntry;
   //
   // Rest of the code for imaging goes here...
   //
-  exit(0);
+  return 0;
 }
 
