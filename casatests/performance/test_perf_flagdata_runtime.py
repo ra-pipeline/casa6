@@ -155,7 +155,7 @@ class Test_flagdata_runtime(unittest.TestCase):
 
         # Average reference runtime in CASA 6.1.1-15 adding 20% in seconds
 #        ref_time = 1100 + 1100*0.2
-        ref_time - 140.18 + 140.18*0.2
+        ref_time = 140.18 + 140.18*0.2
         (out, msg) = th.check_val_less_than(val=this_time, bound=ref_time, valname='Runtime in seconds')        
         self.assertTrue(out, msg)
 
