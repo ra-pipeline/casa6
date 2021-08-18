@@ -25,6 +25,7 @@ casa_add_library( singledishfiller
     Filler/SingleDishMSFiller.cc
     Filler/SingleDishMSFiller2.cc
 )
+target_link_libraries(libsingledishfiller -pthread)
 
 install (FILES
     Filler/FillerUtil.h
