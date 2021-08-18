@@ -797,6 +797,7 @@ using namespace casa::vi;
 				    const VisBuffer2& vb,
 				    const Int wConvSize,
 				    const CountedPtr<PolOuterProduct>& pop,
+				    const CountedPtr<PolarizationMapper>& pMap,
 				    const Float pa,
 				    const Float dpa,
 				    const Vector<Double>& uvScale,
@@ -994,13 +995,16 @@ using namespace casa::vi;
     //Quantity dPA(360.0,"deg");
     Quantity dPA(dpa,"rad");
     Int totalCFs=uniqueBaselineTypeList.shape().product()*wConvSize*freqValues.nelements()*polMap.shape().product()*2;
+    cerr << "totalCFs : "<< totalCFs <<endl;
     ProgressMeter pm(1.0, Double(totalCFs), "makeCF", "","","",true);
     int cfDone=0;
+
     for(Int ib=0;ib<uniqueBaselineTypeList.shape()(0);ib++)
       {
 	Vector<Int> pos;
 	pos=cfs2.resize(paQuant, dPA, uniqueBaselineTypeList(ib,0), uniqueBaselineTypeList(ib,1)); 
 	pos=cfwts2.resize(paQuant, dPA, uniqueBaselineTypeList(ib,0), uniqueBaselineTypeList(ib,1)); 
+	cerr << "polMap" << polMap << " muellerIndex_p : "<<pMap->muellerIndex_p[0][0]<<endl;
 	//
 	// Re-size the CFBuffer object.  It holds the 2D convolution
 	// functions index by (FreqValue, WValue, MuellerElement).
@@ -1010,9 +1014,15 @@ using namespace casa::vi;
 	cfb_p->setPointingOffset(pixFieldGrad_p);
 	// cfb_p->resize(wValues,freqValues,muellerMatrix);
 	// cfwtb_p->resize(wValues,freqValues,muellerMatrix);
+	cerr << "polMap" << polMap << " muellerIndex_p : "<<pMap->muellerIndex_p[0][0]<<endl;
 	
-	cfb_p->resize(wScale, freqScale, wValues,freqValues,polMap, polIndexMap,conjPolMap, conjPolIndexMap);
+	cfb_p->resize(wScale, freqScale, wValues,freqValues, polMap, polIndexMap,conjPolMap, conjPolIndexMap);
 	cfwtb_p->resize(wScale, freqScale, wValues,freqValues,polMap, polIndexMap,conjPolMap, conjPolIndexMap);
+
+
+	// cfb_p->resize(wScale, freqScale, wValues,freqValues, pMap_p->muellerIndex_p, polIndexMap,conjPolMap, conjPolIndexMap);
+	// cfwtb_p->resize(wScale, freqScale, wValues,freqValues,polMap, polIndexMap,conjPolMap, conjPolIndexMap);
+
 	
 	IPosition start(4, 0, 0, 0, 0);
 	IPosition pbSlice(4, convSize, convSize, 1, 1);

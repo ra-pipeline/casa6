@@ -48,6 +48,7 @@
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
+#include <synthesis/TransformMachines2/PolarizationMapper.h>
 #include <msvis/MSVis/VisBufferUtil.h>
 #include <images/Images/ImageInterface.h>
 #include <images/Images/SubImage.h>
@@ -516,6 +517,7 @@ protected:
 
   casacore::CountedPtr<ConvolutionFunction> convFuncCtor_p;
   casacore::CountedPtr<PolOuterProduct> pop_p;
+  casacore::CountedPtr<PolarizationMapper> pMap_p;
 
   casacore::Bool canComputeResiduals_p;
   casacore::Bool toVis_p;

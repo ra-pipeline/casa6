@@ -988,8 +988,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     tt.resize(nPol,0);
     for (int i=0; i < nPol; i++)
       {tt[i]=msStokes[i];}
-    pMap_p = new PolarizationMapper(tt,true);
-    pMap_p->fillMuellerIndices(true);
+    pMap_p = new PolarizationMapper(tt);
+    pMap_p->fillMuellerIndices(tt);
     for(Int i=0;i<nPol;i++)
       for(uInt j=0;j<locCfStokes.nelements();j++)
 	if (locCfStokes(j) == msStokes(i))
@@ -1244,7 +1244,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//cerr << "Is Dry Run = " << dryRun() << endl;
 	Bool pleaseDoAlsoFillTheCF=!dryRun();
 	convFuncCtor_p->makeConvFunction(image,vb,wConvSize, 
-					 pop_p, pa, dPA, uvScale, uvOffset,spwFreqSel_p,
+					 pop_p, pMap_p, pa, dPA, uvScale, uvOffset,spwFreqSel_p,
 					 *cfs2_p, *cfwts2_p, pleaseDoAlsoFillTheCF);
 	//	log_l << "Converting WTCFs to wide-band versions" << LogIO::POST;
 	//	makeWBCFWt(*cfwts2_p, imRefFreq_p);

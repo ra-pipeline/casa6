@@ -82,6 +82,7 @@ class ImagerParameters():
                  psterm=True,
                  mterm=True,
                  wbawp = True,
+                 fmawp = False,
                  cfcache = "",
                  dopbcorr = True,
                  conjbeams = True,
@@ -192,7 +193,7 @@ class ImagerParameters():
                                  'restart':restart, 'startmodel':startmodel,'deconvolver':deconvolver}    }
         ######### Gridding
         self.allgridpars = { self.defaultKey :{'gridder':gridder,
-                                   'aterm': aterm, 'psterm':psterm, 'mterm': mterm, 'wbawp': wbawp, 
+                                   'aterm': aterm, 'psterm':psterm, 'mterm': mterm, 'wbawp': wbawp, 'fmawap':fmawp,
                                    'cfcache': cfcache,'usepointing':usepointing, 'dopbcorr':dopbcorr, 
                                    'conjbeams':conjbeams, 'computepastep':computepastep,
                                    'rotatepastep':rotatepastep, #'mtype':mtype, # 'weightlimit':weightlimit,

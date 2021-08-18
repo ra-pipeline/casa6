@@ -39,22 +39,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    public:
      PolarizationMapper();
 
-     PolarizationMapper(vector<int> vbpol, bool fmAWP)
+     PolarizationMapper(vector<int> vbpol)
      {
        int n = vbPol_p.size();
        vbPol_p = vbpol;
-       fmAWP_p = fmAWP;
-       visPolIndex_p.resize(n);
-       gridVisPolIndex_p.resize(n);
-       muellerIndex_p.resize(n);
-       conjMuellerIndex_p.resize(n);
-       gridMuellerIndex_p.resize(n);
-       gridConjMuellerIndex_p.resize(n);
-     }
+       fmAWP_p = false;
+       visPolIndex_p.resize(n,-1);
+       gridVisPolIndex_p.resize(n,-1);
+       initialize2Val(muellerIndex_p, -1, n, n);
+       initialize2Val(conjMuellerIndex_p, -1, n, n);
+       initialize2Val(gridMuellerIndex_p, -1, n, n);
+       initialize2Val(gridConjMuellerIndex_p, -1, n, n);
+       cerr <<"Constructor with fmAWP" <<endl;
+     };
      
      ~PolarizationMapper() 
      {
-       LogIO log_l(LogOrigin("PolarizationMapper", "~VB2CFMap[R&D]"));
+       LogIO log_l(LogOrigin("PolarizationMapper", "~PolarizationMapper[R&D]"));
 
        /* log_l << "Total extra cost of heterogeneous array pointing correction = " << totalCost_p << "sec.  Total VBs processed =  " << totalVB_p <<  */
        /* 	 ". The pointingoffsetsigdev used was = "<< sigmaDev <<LogIO::POST; */
@@ -72,13 +73,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        return counter;
      }
 
+     inline void initialize2Val(vector<vector<int>>& vec, int val, int m, int n) 
+     {
+       vec.resize(m);
+       for (int i=0;i<m;i++){
+	 vec[i].resize(n);
+	 for (int j=0;j<n;j++)
+	   vec[i][j] = val ;
+       }
+     }
+
+
      inline vector<vector<int>> fillVectCounter(vector<vector<int>>& vec) 
      {
        vector<vector<int>> cvec ;
        cvec.resize(vec.size());
        int counter=0;
        for (uint i=0;i<vec.size();i++){
-	 cvec.resize(vec.size());
+	 cvec[i].resize(vec[i].size());
 	 for (uint j=0;j<vec[i].size();j++){
 	   if (vec[i][j] >= 0){
 	     cvec[i][j] = counter;
@@ -103,6 +115,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        }
        return cvec;
      }
+
+     inline void fillVectorRow(vector<vector<int>>&vec, vector<int> rowvec, int row)
+     {
+       uint n = vec[row].size();
+      
+       for (uint i=0;i<n;i++){
+	 vec[row][i]=rowvec[i]; 
+       }
+     }
+
        
      enum genericFullJones {GPP, GPQ, GQP, GQQ, JUSTWRONGVBPOL};
      enum genericTwoJones {PPG, QQG, JUSTWRONGJONES};
@@ -112,53 +134,76 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  Q2PQ2P, Q2PQ,   QQ2P,   QQ,
 			  JUSTWRONGMUELLER};
 
-     void fillMuellerIndices(bool fmAWP_p)
+     void fillMuellerIndices(vector<int> vbPol)
      {
-       //
-       // Make the (damn) mappings!  Phew.
-       //
+       int n = vbPol.size();
+       visPolIndex_p.resize(n,-1);
+       gridVisPolIndex_p.resize(n,-1);
+
+       /* cerr <<"PMAP:fillMuellerIndices : "<<vbPol[0] <<endl; */
+
+       initialize2Val(muellerIndex_p, -1, n, n);
+       initialize2Val(conjMuellerIndex_p, -1, n, n);
+       initialize2Val(gridMuellerIndex_p, -1, n, n);
+       initialize2Val(gridConjMuellerIndex_p, -1, n, n);
+     
        vector<int> el;
-       el.resize(vbPol_p.size(),-1);
+       el.resize(vbPol.size(),-1);
+       /* cerr << "PMAP:fillMuellerIndices : "<<fmAWP_p << " vbPol.size()" << vbPol.size() <<endl; */
+       if ((fmAWP_p) && (vbPol.size()==4)){
 
-       if ((fmAWP_p) && (vbPol_p.size()==4)){
+	 el[0]=PP;     el[1]=PP2Q;   el[2]=P2QP;    el[3]=P2QP2Q;  fillVectorRow(muellerIndex_p, el, GPP); 
+	 el[0]=PQ2P;   el[1]=PQ;     el[2]=P2QQ2P;  el[3]=P2QQ;    fillVectorRow(muellerIndex_p, el, GPQ); 
+	 el[0]=Q2PP;   el[1]=Q2PP2Q; el[2]=QP;      el[3]=QP2Q;    fillVectorRow(muellerIndex_p, el, GQP); 
+	 el[0]=Q2PQ2P; el[1]=Q2PQ;   el[2]=QQ2P;    el[3]=QQ;      fillVectorRow(muellerIndex_p, el, GQQ); 
 
-	   el[0]=PP;     el[1]=PP2Q;   el[2]=P2QP;    el[3]=P2QP2Q;  muellerIndex_p[GPP] = el;
-	   el[0]=PQ2P;   el[1]=PQ;     el[2]=P2QQ2P;  el[3]=P2QQ;    muellerIndex_p[GPQ] = el;
-	   el[0]=Q2PP;   el[1]=Q2PP2Q; el[2]=QP;      el[3]=QP2Q;    muellerIndex_p[GQP] = el;
-	   el[0]=Q2PQ2P; el[1]=Q2PQ;   el[2]=QQ2P;    el[3]=QQ;      muellerIndex_p[GQQ] = el;
+	 el[0]=QQ;     el[1]=QQ2P;   el[2]=Q2PQ;   el[3]=Q2PQ2P;   fillVectorRow(conjMuellerIndex_p, el, GPP); 
+	 el[0]=QP2Q;   el[1]=QP;     el[2]=Q2PP2Q; el[3]=Q2PP;     fillVectorRow(conjMuellerIndex_p, el, GPQ); 
+	 el[0]=P2QQ;   el[1]=P2QQ2P; el[2]=PQ;     el[3]=PQ2P;     fillVectorRow(conjMuellerIndex_p, el, GQP); 
+	 el[0]=P2QP2Q; el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       fillVectorRow(conjMuellerIndex_p, el, GQQ); 
 
-	   el[0]=QQ;     el[1]=QQ2P;   el[2]=Q2PQ;   el[3]=Q2PQ2P;   conjMuellerIndex_p[GPP]=el;
-	   el[0]=QP2Q;   el[1]=QP;     el[2]=Q2PP2Q; el[3]=Q2PP;     conjMuellerIndex_p[GPQ]=el;
-	   el[0]=P2QQ;   el[1]=P2QQ2P; el[2]=PQ;     el[3]=PQ2P;     conjMuellerIndex_p[GQP]=el;
-	   el[0]=P2QP2Q; el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       conjMuellerIndex_p[GQQ]=el;
-
-	   gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
+	 gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
+	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p);
 	   
 	 }
-       if ((fmAWP_p) && (hybrid_p)&&(vbPol_p.size()==4)){
+       if ((fmAWP_p) && (hybrid_p)&&(vbPol.size()==4)){
 	   // The rule here is simple. No second order terms. They are not experimentally well defined
 
-	 el[0]=PP;     el[1]=PP2Q;   el[2]=P2QP;    el[3]=-1;      muellerIndex_p[GPP] = el; 
-	 el[0]=PQ2P;   el[1]=PQ;     el[2]=-1;      el[3]=P2QQ;    muellerIndex_p[GPQ] = el;
-	 el[0]=Q2PP;   el[1]=-1;     el[2]=QP;      el[3]=QP2Q;    muellerIndex_p[GQP] = el;
-	 el[0]=-1;     el[1]=Q2PQ;   el[2]=QQ2P;    el[3]=QQ;      muellerIndex_p[GQQ] = el;
+	 el[0]=PP;     el[1]=PP2Q;   el[2]=P2QP;    el[3]=-1;      fillVectorRow(muellerIndex_p, el, GPP); 
+	 el[0]=PQ2P;   el[1]=PQ;     el[2]=-1;      el[3]=P2QQ;    fillVectorRow(muellerIndex_p, el, GPQ); 
+	 el[0]=Q2PP;   el[1]=-1;     el[2]=QP;      el[3]=QP2Q;    fillVectorRow(muellerIndex_p, el, GQP); 
+	 el[0]=-1;     el[1]=Q2PQ;   el[2]=QQ2P;    el[3]=QQ;      fillVectorRow(muellerIndex_p, el, GQQ); 
 
-	 el[0]=QQ;     el[1]=QQ2P;   el[2]=Q2PQ;   el[3]=-1;       conjMuellerIndex_p[GPP]=el;
-	 el[0]=QP2Q;   el[1]=QP;     el[2]=-1;     el[3]=Q2PP;     conjMuellerIndex_p[GPQ]=el;
-	 el[0]=P2QQ;   el[1]=-1;     el[2]=PQ;     el[3]=PQ2P;     conjMuellerIndex_p[GQP]=el;
-	 el[0]=-1;     el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       conjMuellerIndex_p[GQQ]=el;
+	 el[0]=QQ;     el[1]=QQ2P;   el[2]=Q2PQ;   el[3]=-1;       fillVectorRow(conjMuellerIndex_p, el, GPP); 
+	 el[0]=QP2Q;   el[1]=QP;     el[2]=-1;     el[3]=Q2PP;     fillVectorRow(conjMuellerIndex_p, el, GPQ); 
+	 el[0]=P2QQ;   el[1]=-1;     el[2]=PQ;     el[3]=PQ2P;     fillVectorRow(conjMuellerIndex_p, el, GQP); 
+	 el[0]=-1;     el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       fillVectorRow(conjMuellerIndex_p, el, GQQ); 
+
+	 gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
+	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p);
+
 
 	 }
-       else if (vbPol_p.size()==2){
+       else if (vbPol.size()==2){
+	 
+	 /* cerr << "vbPol size is  : "<<vbPol.size() << " muellerIndex_p size : " << muellerIndex_p.size() << endl; */
 
-	 el[0]=PP; el[1]=-1;  muellerIndex_p[PPG] = el; //visPolIndex_p[PPG] = vbPol_p[PP];
-	 el[0]=-1; el[1]=QQ;  muellerIndex_p[QQG] = el;
+	 el[0]=PP; el[1]=-1;  cerr << "el[0] : "<< el[0]<<endl; fillVectorRow(muellerIndex_p, el, PPG); 
+	 el[0]=-1; el[1]=QQ;  fillVectorRow(muellerIndex_p, el, QQG); 
 
-	 el[0]=QQ; el[1]=-1;   conjMuellerIndex_p[PPG]=el;
-	 el[0]=-1; el[1]=PP;   conjMuellerIndex_p[QQG]=el;
+	 el[0]=QQ; el[1]=-1;  fillVectorRow(conjMuellerIndex_p, el, PPG); 
+	 el[0]=-1; el[1]=PP;  fillVectorRow(conjMuellerIndex_p, el, QQG); 
+
+	 gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
+	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p);
+
+
+       cerr << "muellerIndex_p : "<< muellerIndex_p[0][0] << " conjMuellerIndex_p : "<<conjMuellerIndex_p[0][0]<< "gridMuellerIndex_p : "<< gridMuellerIndex_p[0][0] << endl;
 
        }
      
+
+
      }
 
      vector<int> vbPol_p;

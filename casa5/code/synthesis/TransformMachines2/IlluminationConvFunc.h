@@ -34,6 +34,7 @@
 #include <synthesis/MeasurementComponents/ExpCache.h>
 #include <synthesis/MeasurementComponents/CExp.new3.h>
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
+#include <synthesis/TransformMachines2/PolarizationMapper.h>
 #include <synthesis/TransformMachines2/VB2CFBMap.h>
 using namespace casa::vi;
 namespace casa{
@@ -88,6 +89,7 @@ namespace casa{
     void makeConvFunction(const casacore::ImageInterface<std::complex<float> >&,
 			  const VisBuffer2&, casacore::Int,
 			  const casacore::CountedPtr<PolOuterProduct>& ,//pop,
+			  const casacore::CountedPtr<PolarizationMapper>& ,//pmao,
 			  casacore::Float, casacore::Float,
 			  const casacore::Vector<casacore::Double>& /*uvScale*/, const casacore::Vector<casacore::Double>& /*uvOffset*/,
 			  const casacore::Matrix<casacore::Double>& /*freqSelection*/,

@@ -34,6 +34,7 @@
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/VB2CFBMap.h>
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
+#include <synthesis/TransformMachines2/PolarizationMapper.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <images/Images/ImageInterface.h>
@@ -115,6 +116,7 @@ namespace casa{
 				  const VisBuffer2& vb,
 				  const casacore::Int wConvSize,
 				  const casacore::CountedPtr<PolOuterProduct>& pop,
+				  const casacore::CountedPtr<PolarizationMapper>& pMap,
 				  const casacore::Float pa, 
 				  const casacore::Float dpa, 
 				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,

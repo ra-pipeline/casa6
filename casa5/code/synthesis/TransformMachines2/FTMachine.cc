@@ -107,6 +107,7 @@ using namespace casa::vi;
     spwChanSelFlag_p=0;
     polInUse_p=0;
     pop_p = new PolOuterProduct;
+    pMap_p = new PolarizationMapper;
     ft_p=FFT2D(true);
   }
   
@@ -129,6 +130,7 @@ using namespace casa::vi;
     spwChanSelFlag_p=0;
     polInUse_p=0;
     pop_p = new PolOuterProduct;
+    pMap_p = new PolarizationMapper;
     ft_p=FFT2D(true);
   }
   
@@ -205,6 +207,7 @@ using namespace casa::vi;
       canComputeResiduals_p = other.canComputeResiduals_p;
 
       pop_p = other.pop_p;
+      pMap_p = other.pMap_p;
       toVis_p = other.toVis_p;
       spwFreqSel_p.resize();
       spwFreqSel_p = other.spwFreqSel_p;
@@ -559,12 +562,16 @@ using namespace casa::vi;
 
       initPolInfo(vb);
       Vector<Int> intpolmap(visPolMap.nelements());
+      vector<int> vbpol(visPolMap.nelements());
       for (uInt kk=0; kk < intpolmap.nelements(); ++kk){
 	intpolmap[kk]=Int(visPolMap[kk]);
+	vbpol[kk]=int(visPolMap[kk]);
       }
       pop_p->initCFMaps(intpolmap, polMap);
 
-      cerr << "initmaps polmap "<< polMap << endl;
+      pMap_p->fillMuellerIndices(vbpol);
+
+      cerr << "initmaps polmap "<< polMap << " visPolMap " <<intpolmap << " vbpol : "<< vbpol[0] << endl;
 
 
       
