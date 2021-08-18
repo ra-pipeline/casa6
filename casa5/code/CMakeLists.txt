@@ -1079,12 +1079,12 @@ if (USE_MPI)
   find_package(MPI REQUIRED)
   if( MPI_CXX_FOUND )
     message("Found MPI.")
-#    MP: don't set the following, because MPI is used in casacore
-#    for parallel I/O and disables table locking; setting HAVE_MPI
-#    here when casacore was not configured with USE_MPI will result
-#    in link errors if we let CMake decide how to build CASA libraries
-#    that use MPI (rather then doing something like
-#    -DCMAKE_CXX_COMPILER=mpicxx, which is not recommended)
+#    MP: don't set the following, unless casacore was built with MPI
+#    support (used for parallel I/O and disables table locking);
+#    setting HAVE_MPI here when casacore was not configured with
+#    USE_MPI will result in link errors if we let CMake decide how
+#    to build CASA libraries that use MPI (rather then doing something
+#    like -DCMAKE_CXX_COMPILER=mpicxx, which is not recommended)
 #
 #    set( CASACORE_DEFINITIONS ${CASACORE_DEFINITIONS}
 #      -DHAVE_MPI
