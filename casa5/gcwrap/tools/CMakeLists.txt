@@ -72,11 +72,18 @@ add_dependencies( inst tools_python_casadef )
 add_dependencies( tools_fast tools_python_casadef )
 install( PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/casadef.py DESTINATION lib/python${PYTHONV} )
 
-if( MPI_CXX_FOUND )
-  set( tools_DEFINITIONS ${tools_DEFINITIONS}
-    -DHAVE_MPI
-    )
-endif()
+#if( MPI_CXX_FOUND )
+#  MP: don't set the following, unless casacore was built with MPI
+#  support (used for parallel I/O and disables table locking);
+#  setting HAVE_MPI here when casacore was not configured with
+#  USE_MPI will result in link errors if we let CMake decide how
+#  to build CASA libraries that use MPI (rather then doing something
+#  like -DCMAKE_CXX_COMPILER=mpicxx, which is not recommended)
+#
+#  set( tools_DEFINITIONS ${tools_DEFINITIONS}
+#    -DHAVE_MPI
+#    )
+#endif()
 
 casa_add_library( tools
  casaswig_types.cc
