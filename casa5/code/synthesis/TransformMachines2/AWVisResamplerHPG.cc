@@ -172,7 +172,7 @@ namespace casa{
   //  
   // This is a global method, used in AWVRHPG::DataToGrid_impl().
   template <unsigned N>
-  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
+  hpg::Gridder* AWVisResamplerHPG::initGridder2(const hpg::Device HPGDevice_l,
 			     const uInt& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,

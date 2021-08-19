@@ -153,6 +153,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<float, 2>& grid_scale);
 
+  template <unsigned N>
+  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
+			     const uInt& NProcs,
+			     const hpg::CFArray* cfArray_ptr,
+			     const std::array<unsigned, 4>& grid_size,
+			     const std::array<double, 2>& grid_scale,
+			     const PolMapType& mNdx,
+			     const PolMapType& mVals,
+			     const PolMapType& conjMNdx,
+			     const PolMapType& conjMVals,
+			     const int& nAntenna,
+			     const int& nChannel
+			     // std::vector<std::array<int, N> > mueller_indexes,
+			     // std::vector<std::array<int, N> > conjugate_mueller_indexes
+			     );
     // resetGridder() is depricated.  The functionality is moved to
     // finalizeToSky() and GatherGrids()
     // methods. VisibilityResamplerBase::finalizeToSky() is the
