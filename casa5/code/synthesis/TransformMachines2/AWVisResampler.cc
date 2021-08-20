@@ -200,7 +200,7 @@ namespace casa{
 	// convFuncV = &(*cfO.getStorage());
 	// support(0)=support(1)=cfO.xSupport_p;
       }
-    pndx=1;
+    //pndx=1;
     //    cerr << "CFC indexes(w,f,p),ipol: " << wndx << " " << fndx << " " << pndx << " " << ipol << endl;
     cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,pndx)));
 

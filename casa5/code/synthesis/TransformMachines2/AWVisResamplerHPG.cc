@@ -93,8 +93,8 @@ namespace casa{
 	//	cerr << mValues[i] << " " << tt[i] << endl;
 	for(unsigned j=0;j<mValues[i].size();j++)
 	  {
-	    //	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
-	    muellerIndexes[j][mValues[i][j]%N]=1;
+	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
+	    //muellerIndexes[j][mValues[i][j]%N]=1;
 	  }
       }
 
