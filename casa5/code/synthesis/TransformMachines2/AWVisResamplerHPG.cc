@@ -278,9 +278,9 @@ namespace casa{
     LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(DCompelx)"));
     log_l << "Finalizing gridding..." << LogIO::POST;
 
-    hpgGridder_p->shift_grid();
+    hpgGridder_p->shift_grid(ShiftDirection::FORWARD);
     hpgGridder_p->apply_grid_fft();
-    hpgGridder_p->shift_grid();
+    hpgGridder_p->shift_grid(ShiftDirection::BACKWARD);
 
     GatherGrids(griddedData,sumwt);
 
@@ -445,12 +445,12 @@ namespace casa{
     // Below is the following sequence of operations on the GPU: shift -> FFT -> shift.
     // The second shift is equivalent of applying a phase shift corresponding to N/2 pixels. I think...
 
-    hpgGridder_p->shift_model();                                 // <============= shift_model()
+    hpgGridder_p->shift_model(hpg::ShiftDirection::FORWARD);                                 // <============= shift_model()
 
     err = hpgGridder_p->apply_model_fft(norm,FFTSign::NEGATIVE); // <============= apply_model_fft()
     if (err) log_l << "Gridder::apply_model_fft() failed.  Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
     
-    hpgGridder_p->shift_model();                                 // <============= shift_model()
+    hpgGridder_p->shift_model(hpg::ShiftDirection::BACKWARD);                                 // <============= shift_model()
 
     log_l << "...finished FFT." << LogIO::POST;
 

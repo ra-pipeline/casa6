@@ -121,7 +121,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 
 unsigned mRow=0;
 unsigned tmp=nDataPol;
- //tmp=1;
+//tmp=1;
 		      for(unsigned ipol=0; ipol< tmp; ipol++) 
 			{ 
 			  //			  if(!(casaVB.flagCube())(ipol,ichan,irow))

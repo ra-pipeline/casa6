@@ -189,6 +189,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	string& cmplxGridName, int& ImSize, int& nW,
 	float& cellSize, string& stokes, string& refFreqStr,
 	string& phaseCenter, string& weighting,
+	string& rmode, float& robust,
 	//	int& CFBuf,int& CFOverSampling, int& MSNChan,int& MSNInt,
 	string& FTMName, string& CFCache, string& imagingMode,
 	Bool& WBAwp,string& fieldStr, string& spwStr,
@@ -230,7 +231,19 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("stokes", stokes,i);  clSetOptions("stokes",{"I","IV"});
       i=1;clgetSValp("reffreq", refFreqStr,i);  
       i=1;clgetSValp("phasecenter", phaseCenter,i);  
-      i=1;clgetSValp("weighting", weighting,i);  clSetOptions("weighting",{"natural"});
+
+      InitMap(watchPoints,exposedKeys);
+      exposedKeys.push_back("rmode");
+      exposedKeys.push_back("robust");
+      watchPoints["briggs"]=exposedKeys;
+
+      //Add watchpoints for exposing rmode and robust parameters when weight=briggs
+      i=1;clgetSValp("weighting", weighting, i ,watchPoints);
+      clSetOptions("weighting",{"natural","uniform","briggs"});
+
+      i=1;clgetSValp("rmode", rmode,i);  
+      i=1;clgetFValp("robust", robust,i);  
+      
 
       // i=1;clgetIValp("cfbuf", CFBuf,i);  
       // i=1;clgetIValp("oversampling", CFOverSampling,i);  
@@ -404,14 +417,17 @@ std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
   return std::tuple<Vector<Int>, Vector<Int> >{spwid, fieldid};
 }
 //
-// Split a std::string. This is a version that can only handle a character for delimiter.
+//-------------------------------------------------------------------------
 //
-void split(const std::string name, std::vector<std::string>& svec, const char delim)
-{
-  std::string s;
+std::string remove_extension(const std::string& path) {
+    if (path == "." || path == "..")
+        return path;
 
-  istringstream is(name);
-  while(std::getline(is,s,delim)) svec.push_back(s);
+    size_t pos = path.find_last_of("\\/.");
+    if (pos != std::string::npos && path[pos] == '.')
+        return path.substr(0, pos);
+
+    return path;
 }
 //
 //-------------------------------------------------------------------------
@@ -437,12 +453,10 @@ Int main(int argc, char **argv)
   string MSNBuf,ftmName="awphpg",cfCache, fieldStr="", spwStr="*", uvDistStr="",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
     refFreqStr="3.0e9", weighting="natural", sowImageExt,
-    imagingMode="residual";
+    imagingMode="residual",rmode="none";
 
   float cellSize;//refFreq=3e09, freqBW=3e9;
   int NX, nW=1;//cfBufferSize=512, cfOversampling=20, nW=1;
-  int nInt=200;
-  int nchan=1000;
   Bool WBAwp=true;
   Bool restartUI=false;
   Bool doPointing=false;
@@ -452,10 +466,11 @@ Int main(int argc, char **argv)
   Float pbLimit=1e-3;
   bool doSPWDataIter=false;
   vector<float> posigdev = {300.0,300.0};
+  float robust=0.0;
 
   // RENTER:
   UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
-     stokes, refFreqStr, phaseCenter, weighting,
+     stokes, refFreqStr, phaseCenter, weighting,rmode,robust,
      ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
      doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,doSPWDataIter);
   set_terminate(NULL);
@@ -466,10 +481,6 @@ Int main(int argc, char **argv)
   
   //  restartUI=false;
 
-  // std::stringstream strNChan,strNInt;
-  
-  // strNChan << nchan;
-  // strNInt << nInt;
   Timer timer;
   double griddingTime=0;
   try
@@ -497,7 +508,6 @@ Int main(int argc, char **argv)
       MSSelection msSelection;
       MS theMS, selectedMS;
       {
-	//	String msname=MSNBuf;
 	Vector<int> spwid, fieldid;
 
 	log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, " 
@@ -545,12 +555,13 @@ Int main(int argc, char **argv)
       {
 	Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
 	//      vi2.setInterval(50.0);
-	VisImagingWeight viw(weighting);
-	vi2.useImagingWeight(viw);
+	// VisImagingWeight viw(weighting);
+	// vi2.useImagingWeight(viw);
 	FrequencySelectionUsingFrame fsel(MFrequency::Types::LSRK);
 	for(unsigned i=0;i<freqSelection.shape()(0); i++)
 	  fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
 	vi2.setFrequencySelection (fsel);
+
       }
       vi::VisBuffer2 *vb=vi2.getVisBuffer();
 
@@ -577,6 +588,15 @@ Int main(int argc, char **argv)
       PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
       if (cmplxGridName=="")
 	cgrid.table().markForDelete();
+
+      weightor(vi2,
+	       cgrid.coordinates(), // CSys of the sky image
+	       cgrid.shape(),       // X-Y shape of the sky image
+	       weighting,
+	       rmode,
+	       casacore::Quantity(0.0, "Jy"),  // noise
+	       robust);
+
 
       StokesImageUtil::From(cgrid, skyImage);
       if(vb->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
@@ -634,7 +654,7 @@ Int main(int argc, char **argv)
       //
 
       //-------------------------------------------------------------------
-      // Iterative over the MS, trigger the gridding.
+      // Iterate over the MS, trigger the gridding.
       //
       {
 	cgrid.set(Complex(0.0));
@@ -651,18 +671,15 @@ Int main(int argc, char **argv)
 	// This de-couples calculations for .weight, .psf, .residual,
 	// which can now be done independently and in any order.
 	//
-	// The run for .residual image also save the sumwt image,
-	// since that matches what production CASA does.  Which SoW
-	// out of .weight, .psf, or .residual runs is the appropriate
-	// one is unresolved.  Probably all should be used, but this
-	// needs to be carefully worked out.
+	// The SoW image can be saved optimally for imagingMode
+	// value. Which SoW out of .weight, .psf, or .residual runs is
+	// the appropriate one is unresolved.  Probably all should be
+	// used, but this needs to be carefully worked out.
 	if (!normalize) ftm->setPBReady(true);
 
 	timer.mark();
 	int n=0;
 	//Timer tvi;
-	// Vector<refim::VBStore> vbsList;
-	// vbsList.resize(10);
 	unsigned long vol=0;
 	ProgressMeter pm(1.0, selectedMS.nrow(),
 			 "Gridding", "","","",true);
@@ -721,8 +738,6 @@ Int main(int argc, char **argv)
 	ftm->getImage(weight, normalize);
 	
 	// Save the SoW as an image.
-	//	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
-	  //	if ((imagingMode=="weight") && (modelImageName == "")) 
 	if (sowImageExt != "")
 	  {
 	    casacore::Matrix<double> sow_dp=ftm->getSumWeights();
@@ -737,11 +752,8 @@ Int main(int argc, char **argv)
 
 	    // Split any extension in imageName to construct a name with
 	    // same base name and extension given by sowImageExt
-	    std::string baseName=imageName;
-	    std::vector<std::string> svec;
-	    split(baseName,svec,'.');
-	    baseName="";
-	    for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
+	    std::string baseName="";
+	    baseName=remove_extension(imageName);
 	    PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
 
 	    // Not sure what this info. is about, and if it is
@@ -780,6 +792,6 @@ Int main(int argc, char **argv)
 
   log_l << "...done finalizing gridding" << LogIO::POST;
   
-  exit(0);
+  return 0;
 }
 

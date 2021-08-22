@@ -1,6 +1,7 @@
 #include <msvis/MSVis/VisImagingWeight.h>
 //class casa::VisImagingWeight;
-casa::VisImagingWeight
+//casa::VisImagingWeight
+void
 weightor(vi::VisibilityIterator2& vi_p,
 	 const CoordinateSystem& itsMaxCoordSys, // CSys of the sky image
 	 const IPosition& itsMaxShape,           // X-Y shape of the sky image
@@ -11,7 +12,7 @@ weightor(vi::VisibilityIterator2& vi_p,
 	 const casacore::Quantity& fieldofview=casacore::Quantity(0.0, "arcsec"),
 	 const casacore::Int npixels=0, 
 	 const casacore::Bool multiField=false,
-	 const casacore::Bool usecubebriggs=false,
+	 //const casacore::Bool usecubebriggs=false,
 	 const casacore::String& filtertype=casacore::String("Gaussian"),
 	 const casacore::Quantity& filterbmaj=casacore::Quantity(0.0,"deg"),
 	 const casacore::Quantity& filterbmin=casacore::Quantity(0.0,"deg"),
@@ -30,7 +31,7 @@ weightor(vi::VisibilityIterator2& vi_p,
     //Int nx=itsMaxShape[0];
     //Int ny=itsMaxShape[1];
     
-    os << "GET IMAGE PARAMETERS" << LogIO::EXCEPTION;
+    //os << "GET IMAGE PARAMETERS" << LogIO::EXCEPTION;
     
     Quantity cellx=Quantity(itsMaxCoordSys.increment()[0], itsMaxCoordSys.worldAxisUnits()[0]);
     Quantity celly=Quantity(itsMaxCoordSys.increment()[1], itsMaxCoordSys.worldAxisUnits()[1]);
@@ -50,7 +51,7 @@ weightor(vi::VisibilityIterator2& vi_p,
       vi_p.originChunks();
       vi_p.origin();
       
-      os << "GET IMAGE PARAMETERS" << LogIO::EXCEPTION;
+      //os << "GET IMAGE PARAMETERS" << LogIO::EXCEPTION;
       // if(!imageDefined_p)
       // 	  throw(AipsError("Need to define image"));
       Int nx=itsMaxShape[0];
@@ -193,5 +194,5 @@ weightor(vi::VisibilityIterator2& vi_p,
       throw( AipsError("Error in Weighting : "+x.getMesg()) );
     }
   
-  return imwgt_p;
+  //  return imwgt_p;
 }
