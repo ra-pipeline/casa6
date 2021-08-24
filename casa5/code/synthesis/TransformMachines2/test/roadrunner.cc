@@ -77,6 +77,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
+#include <chrono>
 
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
@@ -847,10 +848,13 @@ void hpg_finalize()
 // root rank has returned normally or called exit(), because an exit()
 // leaves a broadcast pending
 bool bcastQuitOnExit;
+std::chrono::time_point<std::chrono::steady_clock> startTime;
 
 void tpl_initialize(int* argc, char*** argv)
 {
   mpi_init(argc, argv);
+  mpi_barrier(MPI_COMM_WORLD);
+  startTime = std::chrono::steady_clock::now();
   hpg_initialize();
   UIParams::datatype = UIParams::compute_datatype();
   mpi_type_commit(&UIParams::datatype);
@@ -865,7 +869,15 @@ void tpl_finalize()
   }
   mpi_type_free(&UIParams::datatype);
   hpg_finalize();
+  mpi_barrier(MPI_COMM_WORLD);
+  auto endTime = std::chrono::steady_clock::now();
+  std::chrono::duration<double> runtime = endTime - startTime;
+  int rank;
+  mpi_comm_rank(MPI_COMM_WORLD, &rank);
   mpi_finalize();
+  if (rank == 0)
+    std::cout << "roadrunner runtime: " << runtime.count()
+              << " sec" << std::endl;
 }
 
 #ifdef ROADRUNNER_USE_HPG
