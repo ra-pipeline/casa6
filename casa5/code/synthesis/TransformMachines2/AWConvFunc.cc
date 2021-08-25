@@ -186,6 +186,21 @@ using namespace casa::vi;
   //
   //----------------------------------------------------------------------
   //
+  // void AWConvFunc::fillConvFuncBuffer(CFBuffer& cfb, CFBuffer& cfWtb,
+  // 				      const Int&,// skyNX,
+  // 				      const Int&,// skyNY,
+  // 				      const Vector<Double>&,// skyIncr,
+  // 				      const Int& nx, const Int& ny, 
+  // 				      const Vector<Double>& freqValues,
+  // 				      const Vector<Double>& wValues,
+  // 				      const Double& wScale,
+  // 				      const Double& vbPA, const Double& freqHi,
+  // 				      const PolMapType& muellerElements,
+  // 				      const PolMapType& muellerElementsIndex,
+  // 				      const VisBuffer2& vb, 
+  // 				      const Float& psScale,
+  // 				      PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm,
+  // 				      Bool isDryRun)
   void AWConvFunc::fillConvFuncBuffer(CFBuffer& cfb, CFBuffer& cfWtb,
 				      const Int&,// skyNX,
 				      const Int&,// skyNY,
@@ -195,12 +210,13 @@ using namespace casa::vi;
 				      const Vector<Double>& wValues,
 				      const Double& wScale,
 				      const Double& vbPA, const Double& freqHi,
-				      const PolMapType& muellerElements,
-				      const PolMapType& muellerElementsIndex,
+				      const vector<vector<int> >& muellerElements,
+				      const vector<vector<int> >& muellerElementsIndex,
 				      const VisBuffer2& vb, 
 				      const Float& psScale,
 				      PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm,
 				      Bool isDryRun)
+
   {
     // Unused variable from the dark-ages era interface that should ultimately go.
     (void)psScale;
@@ -211,15 +227,17 @@ using namespace casa::vi;
     //Double vbPA = getPA(vb);
     Complex cpeak,wtcpeak;
     aTerm.cacheVBInfo(vb);
-    Int totalCFs=muellerElements.shape().product()*freqValues.shape().product()*wValues.shape().product()*2,
+    int nPolCF = muellerElements.size(); // This is a guess else might have to move the countelements into utils 
+    Int totalCFs=wValues.shape().product()*freqValues.shape().product()*nPolCF*2,
       cfsDone=0;
   
     ProgressMeter pm(1.0, Double(totalCFs), "fillCF", "","","",true);
 
-    for (uInt imx=0;imx<muellerElements.nelements();imx++) // Loop over all MuellerElements
-      for (uInt imy=0;imy<muellerElements(imx).nelements();imy++)
+    for (uInt imx=0;imx<muellerElements.size();imx++) // Loop over all MuellerElements
+      for (uInt imy=0;imy<muellerElements[imx].size();imy++)
     	{
 	  {
+	    if (muellerElements[imx][imy]>=0){
 	    for (uInt inu=0;inu<freqValues.nelements();inu++) // All freq. channels
 	      {
 		Float sampling, samplingWt;
@@ -231,11 +249,11 @@ using namespace casa::vi;
 				freqValues(inu), 
 				//				wValues(iw), 
 				wValues(0), 
-				muellerElements(imx)(imy));
+				muellerElements[imx][imy]);
 		cfb.getParams(cs_l, sampling, xSupport, ySupport, bandName,
 			      freqValues(inu), 
 			      wValues(0), 
-			      muellerElements(imx)(imy));
+			      muellerElements[imx][imy]);
 		aTerm.setBandName(bandName);
 
 		// {
@@ -299,7 +317,7 @@ using namespace casa::vi;
 		//		Bool doSquint=false; Complex tt;
 		ftATerm_l.set(Complex(1.0,0.0));   ftATermSq_l.set(Complex(1.0,0.0));
 
-		Int me=muellerElements(imx)(imy);
+		Int me=muellerElements[imx][imy];
 		if (!isDryRun)
 		  {
 		    aTerm.applySky(ftATerm_l, vb, doSquint, 0, me, freqValues(inu));//freqHi);
@@ -344,7 +362,7 @@ using namespace casa::vi;
 			LogIO log_l(LogOrigin("AWConvFunc2", "fillConvFuncBuffer[R&D]"));
 
 			log_l << " CF("
-			      << "M:"<<muellerElements(imx)(imy) 
+			      << "M:"<<muellerElements[imx][imy] 
 			      << ",C:" << inu 
 			      << ",W:" << iw << "): ";
 		      }
@@ -355,9 +373,9 @@ using namespace casa::vi;
 		    // }
 
     		    Array<Complex> &cfWtBuf=(*(cfWtb.getCFCellPtr(freqValues(inu), wValues(iw), 
-								  muellerElements(imx)(imy))->storage_p));
+								  muellerElements[imx][imy])->storage_p));
 		    Array<Complex> &cfBuf=(*(cfb.getCFCellPtr(freqValues(inu), wValues(iw), 
-							      muellerElements(imx)(imy))->storage_p));
+							      muellerElements[imx][imy])->storage_p));
     		    // IPosition cfWtBufShape= cfWtb.getCFCellPtr(freqValues(inu), wValues(iw), 
 		    // 					       muellerElements(imx)(imy))->shape_p;
 		    // IPosition cfBufShape=cfb.getCFCellPtr(freqValues(inu), wValues(iw), 
@@ -546,13 +564,13 @@ using namespace casa::vi;
 		    
 		    CountedPtr<CFCell> cfCellPtr;
 		    cfWtb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
-				    freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
+				    freqValues(inu), String(""), wValues(iw), muellerElements[imx][imy],
 				    ftCoords, samplingWt, xSupportWt, ySupportWt,
 				    String(""), // Default ==> don't set it in the CFCell
 				    conjFreq, conjPol[0]);
 		    
 		    cfCellPtr = cfWtb.getCFCellPtr(freqValues(inu), wValues(iw), 
-						   muellerElements(imx)(imy));
+						   muellerElements[imx][imy]);
 		    cfCellPtr->pa_p=Quantity(vbPA,"rad");
 		    cfCellPtr->telescopeName_p = aTerm.getTelescopeName();
 		    cfCellPtr->isRotationallySymmetric_p = aTerm.isNoOp();
@@ -621,12 +639,12 @@ using namespace casa::vi;
 		      SynthesisUtils::makeFTCoordSys(cs_l, cfBuf.shape()(0), ftRef, ftCoords);
 		      
 		    cfb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
-				  freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
+				  freqValues(inu), String(""), wValues(iw), muellerElements[imx][imy],
 				  ftCoords, sampling, xSupport, ySupport,
 				  String(""), // Default ==> Don't set in the CFCell
 				  conjFreq, conjPol[0]);
 		    cfCellPtr=cfb.getCFCellPtr(freqValues(inu), wValues(iw), 
-					       muellerElements(imx)(imy));
+					       muellerElements[imx][imy]);
 		    cfCellPtr->pa_p=Quantity(vbPA,"rad");
 		    cfCellPtr->telescopeName_p = aTerm.getTelescopeName();
 		    cfCellPtr->isRotationallySymmetric_p = aTerm.isNoOp();
@@ -637,16 +655,17 @@ using namespace casa::vi;
 		    //
 
 		    (cfWtb.getCFCellPtr(freqValues(inu), wValues(iw), 
-					muellerElements(imx)(imy)))->initCache(isDryRun);
+					muellerElements[imx][imy]))->initCache(isDryRun);
 		    (cfb.getCFCellPtr(freqValues(inu), wValues(iw), 
-				      muellerElements(imx)(imy)))->initCache(isDryRun);
+				      muellerElements[imx][imy]))->initCache(isDryRun);
 
 		    pm.update((Double)cfsDone++);
 		    //tim.show("End*2:");
-    		  }
+					   }
+		  }
 	      }
+	    }
 	  }
-    	}
   }
   //
   //----------------------------------------------------------------------
@@ -950,12 +969,25 @@ using namespace casa::vi;
     Vector<Int> skyStokes=skyStokesCo.stokes();
     //Vector<PolOuterProduct::CrossPolCircular> pp(skyStokes.nelements());
     PolMapType polMap, polIndexMap, conjPolMap, conjPolIndexMap;
+    vector<vector<int> > muellerIndex, gridMuellerIndex, conjMuellerIndex, gridConjMuellerIndex;
+
     polMap = pop->getPolMat();
     polIndexMap = pop->getPol2CFMat();
     conjPolMap = pop->getConjPolMat();
     conjPolIndexMap = pop->getConjPol2CFMat();
 
+    muellerIndex = pMap->muellerIndex_p;
+    gridMuellerIndex= pMap->gridMuellerIndex_p;
+    conjMuellerIndex = pMap->conjMuellerIndex_p;
+    gridConjMuellerIndex= pMap->gridConjMuellerIndex_p;
+
+
     cerr << "AWCF: " << polMap << endl << polIndexMap << endl << conjPolMap << endl << conjPolIndexMap << endl;
+
+    pMap->printVec2(muellerIndex);
+    pMap->printVec2(gridMuellerIndex);
+    pMap->printVec2(conjMuellerIndex);
+    pMap->printVec2(gridConjMuellerIndex);
     
     // for(uInt ip=0;ip<pp.nelements();ip++)
     // 	pp(ip)=translateStokesToCrossPol(skyStokes(ip));
@@ -994,7 +1026,9 @@ using namespace casa::vi;
     Matrix<Int> uniqueBaselineTypeList=makeBaselineList(aTerm_p->getAntTypeList());
     //Quantity dPA(360.0,"deg");
     Quantity dPA(dpa,"rad");
-    Int totalCFs=uniqueBaselineTypeList.shape().product()*wConvSize*freqValues.nelements()*polMap.shape().product()*2;
+    int nPolCF = pMap->countElements(muellerIndex);
+    cerr <<"nPolCF : "<< nPolCF;
+    Int totalCFs=uniqueBaselineTypeList.shape().product()*wConvSize*freqValues.nelements()*nPolCF*2;
     cerr << "totalCFs : "<< totalCFs <<endl;
     ProgressMeter pm(1.0, Double(totalCFs), "makeCF", "","","",true);
     int cfDone=0;
@@ -1004,7 +1038,8 @@ using namespace casa::vi;
 	Vector<Int> pos;
 	pos=cfs2.resize(paQuant, dPA, uniqueBaselineTypeList(ib,0), uniqueBaselineTypeList(ib,1)); 
 	pos=cfwts2.resize(paQuant, dPA, uniqueBaselineTypeList(ib,0), uniqueBaselineTypeList(ib,1)); 
-	cerr << "polMap" << polMap << " muellerIndex_p : "<<pMap->muellerIndex_p[0][0]<<endl;
+	cerr << "polMap" << polMap << " muellerIndex_p : ";
+	pMap->printVec2(pMap->muellerIndex_p);
 	//
 	// Re-size the CFBuffer object.  It holds the 2D convolution
 	// functions index by (FreqValue, WValue, MuellerElement).
@@ -1014,10 +1049,16 @@ using namespace casa::vi;
 	cfb_p->setPointingOffset(pixFieldGrad_p);
 	// cfb_p->resize(wValues,freqValues,muellerMatrix);
 	// cfwtb_p->resize(wValues,freqValues,muellerMatrix);
-	cerr << "polMap" << polMap << " muellerIndex_p : "<<pMap->muellerIndex_p[0][0]<<endl;
-	
-	cfb_p->resize(wScale, freqScale, wValues,freqValues, polMap, polIndexMap,conjPolMap, conjPolIndexMap);
-	cfwtb_p->resize(wScale, freqScale, wValues,freqValues,polMap, polIndexMap,conjPolMap, conjPolIndexMap);
+	// cerr << "polMap" << polMap << " muellerIndex_p : ";
+	// pMap->printVec2(pMap->muellerIndex_p);
+
+	cerr <<"Call before CF resize" <<endl;
+	// cfb_p->resize(wScale, freqScale, wValues,freqValues, polMap, polIndexMap,conjPolMap, conjPolIndexMap);
+	// cfwtb_p->resize(wScale, freqScale, wValues,freqValues,polMap, polIndexMap,conjPolMap, conjPolIndexMap);
+
+
+	cfb_p->resize(wScale, freqScale, wValues,freqValues, muellerIndex, gridMuellerIndex,conjMuellerIndex, gridConjMuellerIndex);
+	cfwtb_p->resize(wScale, freqScale, wValues,freqValues,muellerIndex, gridMuellerIndex,conjMuellerIndex, gridConjMuellerIndex);
 
 
 	// cfb_p->resize(wScale, freqScale, wValues,freqValues, pMap_p->muellerIndex_p, polIndexMap,conjPolMap, conjPolIndexMap);
@@ -1076,10 +1117,12 @@ using namespace casa::vi;
 	    for(uInt inu=0;inu<freqValues.nelements(); inu++)
 	      {
 		Int npol=0;
-		for (uInt ipolx=0;ipolx<polMap.nelements();ipolx++)
+		// for (uInt ipolx=0;ipolx<polMap.nelements();ipolx++)
+		for (uInt ipolx=0;ipolx<muellerIndex.size();ipolx++)
 		  {
 		    npol=0;
-		  for (uInt ipoly=0;ipoly<polMap(ipolx).nelements();ipoly++)
+		  // for (uInt ipoly=0;ipoly<polMap(ipolx).nelements();ipoly++)
+		    for (uInt ipoly=0;ipoly<muellerIndex[ipolx].size();ipoly++)
 		    {
 		      // Now make a CS with a single appropriate
 		      // polarization axis per Mueller element
@@ -1108,13 +1151,15 @@ using namespace casa::vi;
 		      // cfwtb_p->setParams(convSize,convSize,cfb_cs,s,
 		      // 			 convSize, convSize, 
 		      // 			 freqValues(inu), wValues(iw), polMap(ipolx)(ipoly));
+		      if (muellerIndex[ipolx][ipoly] >=0){
 		      cfb_p->setParams(inu, iw, ipolx,ipoly,//polMap(ipolx)(ipoly),
-		      		       freqValues(inu), bandNames(inu), wValues(iw), polMap(ipolx)(ipoly),
+		      		       freqValues(inu), bandNames(inu), wValues(iw), muellerIndex[ipolx][ipoly],
 				       cfb_cs, s, convSize, convSize);
 		      cfwtb_p->setParams(inu, iw, ipolx,ipoly,//polMap(ipolx)(ipoly),
-		      			 freqValues(inu), bandNames(inu), wValues(iw), polMap(ipolx)(ipoly),
+		      			 freqValues(inu), bandNames(inu), wValues(iw), muellerIndex[ipolx][ipoly],
 					 cfb_cs, s, convSize, convSize);
 		      pm.update((Double)cfDone++);
+		      }
 		    }
 		  }
 		} // End of loop over Mueller elements.

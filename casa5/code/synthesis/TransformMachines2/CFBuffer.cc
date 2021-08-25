@@ -158,6 +158,8 @@ namespace casa{
 	  for(uInt prow=0;prow<muellerElements_p.nelements();prow++)
 	    for(uInt pcol=0;pcol<muellerElements_p(prow).nelements();pcol++)
 	      {
+		cerr << "muellerelement row : "<< prow << " column :"<<pcol<<endl;
+		if (muellerElements_p(prow)(pcol) >=0){
 		if (cfCells_p(i,j,k).null()) cfCells_p(i,j,k) = new CFCell;
 		if (cfCells_p(i,j,k)->storage_p.null()) cfCells_p(i,j,k)->storage_p=new Array<TT>;
 		cfCells_p(i,j,k)->freqValue_p = freqValues(i);
@@ -168,6 +170,7 @@ namespace casa{
 		cfCells_p(i,j,k)->xSupport_p = 0;
 		cfCells_p(i,j,k)->ySupport_p = 0;
 		k++;
+		}
 	      }
 	}
   }

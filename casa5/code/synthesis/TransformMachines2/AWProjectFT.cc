@@ -207,6 +207,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     pop_p->init();
     pop_p->setFMAWP(fmAWP_p);
     
+    pMap_p = new PolarizationMapper();
     CFBuffer::initCFBStruct(cfbst_pub);
     //    rotatedConvFunc_p.data=new Array<Complex>();    
     //    self_p.reset(this);
@@ -434,6 +435,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	runTime1_p = other.runTime1_p;
 	muellerType_p = other.muellerType_p;
 	previousSPWID_p = other.previousSPWID_p;
+	pMap_p = other.pMap_p;
 	vb2CFBMap_p = other.vb2CFBMap_p;
 	pointingOffsets_p = other.pointingOffsets_p;
 	//	self_p = other.self_p;
@@ -988,8 +990,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     tt.resize(nPol,0);
     for (int i=0; i < nPol; i++)
       {tt[i]=msStokes[i];}
-    pMap_p = new PolarizationMapper(tt);
-    pMap_p->fillMuellerIndices(tt);
+    // pMap_p = new PolarizationMapper(tt);
+    // pMap_p->fillMuellerIndices(tt);
     for(Int i=0;i<nPol;i++)
       for(uInt j=0;j<locCfStokes.nelements();j++)
 	if (locCfStokes(j) == msStokes(i))
@@ -1222,19 +1224,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (cfSource == CFDefs::NOTCACHED)
       {
 	PolMapType polMat, polIndexMat, conjPolMat, conjPolIndexMat;
+	vector<vector<int> > muellerIndex, gridMuellerIndex, conjMuellerIndex, gridConjMuellerIndex;
 	Vector<Int> visPolMap(vb.correlationTypes());
+
+	pMap_p->fillMuellerIndices(visPolMap.tovector());
+
 	polMat = pop_p->makePolMat(visPolMap,polMap);
 	polIndexMat = pop_p->makePol2CFMat(visPolMap,polMap);
 
+	muellerIndex = pMap_p->muellerIndex_p;
+	gridMuellerIndex= pMap_p->gridMuellerIndex_p;
 	// polMat = pop_p->makePolMat(visPolMap,polMap);
 	// polIndexMat = pop_p->makePol2CFMat(visPolMap,polMap);
 
 	conjPolMat = pop_p->makeConjPolMat(visPolMap,polMap);
 	conjPolIndexMat = pop_p->makeConjPol2CFMat(visPolMap,polMap);
 
+	conjMuellerIndex = pMap_p->conjMuellerIndex_p;
+	gridConjMuellerIndex= pMap_p->gridConjMuellerIndex_p;
+
 	convFuncCtor_p->setPolMap(polMap);
 	convFuncCtor_p->setSpwSelection(spwChanSelFlag_p);
 	convFuncCtor_p->setSpwFreqSelection(spwFreqSel_p);
+
+	// cerr<<"AWP:FindConvFunc : "<<endl;
+	pMap_p->printVec2(pMap_p->muellerIndex_p);
 
 	// USEFUL DEBUG MESSAGE
 	//cerr << "Freq. selection: " << expandedSpwFreqSel_p << endl << expandedSpwConjFreqSel_p << endl;

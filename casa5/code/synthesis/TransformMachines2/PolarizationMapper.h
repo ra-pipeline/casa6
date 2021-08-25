@@ -37,9 +37,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    class PolarizationMapper
    {
    public:
-     PolarizationMapper();
+     /* PolarizationMapper(); */
 
-     PolarizationMapper(vector<int> vbpol)
+     PolarizationMapper(vector<int> vbpol={0})
      {
        int n = vbPol_p.size();
        vbPol_p = vbpol;
@@ -51,6 +51,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        initialize2Val(gridMuellerIndex_p, -1, n, n);
        initialize2Val(gridConjMuellerIndex_p, -1, n, n);
        cerr <<"Constructor with fmAWP" <<endl;
+       fillMuellerIndices(vbPol_p);
      };
      
      ~PolarizationMapper() 
@@ -84,7 +85,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      }
 
 
-     inline vector<vector<int>> fillVectCounter(vector<vector<int>>& vec) 
+     inline vector<vector<int>> fillVectCounter(vector<vector<int>>& vec, bool conj=false) 
      {
        vector<vector<int>> cvec ;
        cvec.resize(vec.size());
@@ -92,14 +93,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        for (uint i=0;i<vec.size();i++){
 	 cvec[i].resize(vec[i].size());
 	 for (uint j=0;j<vec[i].size();j++){
-	   if (vec[i][j] >= 0){
+	   if (vec[i][j] >= 0) {
 	     cvec[i][j] = counter;
 	     counter++;
 	   }
 	   else cvec[i][j]=-1;
 	 }
        }
-       return cvec;
+       if (conj) return reverseVector(cvec);
+       else return cvec;
      };
 
      inline vector<vector<int>> reverseVector(vector<vector<int>>& vec)
@@ -122,6 +124,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
        for (uint i=0;i<n;i++){
 	 vec[row][i]=rowvec[i]; 
+       }
+     }
+
+     inline void printVec2(vector<vector<int>> &vec)
+     {
+       /* cerr <<"Vector is of size : "<< vec.size() <<endl; */
+       for (uint i=0; i<vec.size();++i){
+	 /* cerr <<"Vector row :" <<i <<" is of size :" << vec[i].size() <<endl;; */
+	 for (uint j=0; j<vec[i].size();++j){
+	   cerr << vec[i][j] << "\t";
+	 }
+	 cerr<<endl;
        }
      }
 
@@ -163,7 +177,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 el[0]=P2QP2Q; el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       fillVectorRow(conjMuellerIndex_p, el, GQQ); 
 
 	 gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
-	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p);
+	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p, true);
 	   
 	 }
        if ((fmAWP_p) && (hybrid_p)&&(vbPol.size()==4)){
@@ -180,7 +194,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 el[0]=-1;     el[1]=P2QP;   el[2]=PP2Q;   el[3]=PP;       fillVectorRow(conjMuellerIndex_p, el, GQQ); 
 
 	 gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
-	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p);
+	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p, true);
 
 
 	 }
@@ -188,17 +202,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 
 	 /* cerr << "vbPol size is  : "<<vbPol.size() << " muellerIndex_p size : " << muellerIndex_p.size() << endl; */
 
-	 el[0]=PP; el[1]=-1;  cerr << "el[0] : "<< el[0]<<endl; fillVectorRow(muellerIndex_p, el, PPG); 
+	 el[0]=PP; el[1]=-1;  fillVectorRow(muellerIndex_p, el, PPG); 
 	 el[0]=-1; el[1]=QQ;  fillVectorRow(muellerIndex_p, el, QQG); 
 
 	 el[0]=QQ; el[1]=-1;  fillVectorRow(conjMuellerIndex_p, el, PPG); 
 	 el[0]=-1; el[1]=PP;  fillVectorRow(conjMuellerIndex_p, el, QQG); 
 
 	 gridMuellerIndex_p = fillVectCounter(muellerIndex_p);
-	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p);
+	 gridConjMuellerIndex_p = fillVectCounter(conjMuellerIndex_p, true);
 
 
-       cerr << "muellerIndex_p : "<< muellerIndex_p[0][0] << " conjMuellerIndex_p : "<<conjMuellerIndex_p[0][0]<< "gridMuellerIndex_p : "<< gridMuellerIndex_p[0][0] << endl;
+	 printVec2(muellerIndex_p);
+	 printVec2(conjMuellerIndex_p);
+	 printVec2(gridMuellerIndex_p);
+	 printVec2(gridConjMuellerIndex_p);
+
+       /* cerr << "muellerIndex_p : "<< muellerIndex_p[0][0] << " conjMuellerIndex_p : "<<conjMuellerIndex_p[0][0]<< "gridMuellerIndex_p : "<< gridMuellerIndex_p[0][0] << endl; */
 
        }
      

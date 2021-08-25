@@ -107,7 +107,7 @@ using namespace casa::vi;
     spwChanSelFlag_p=0;
     polInUse_p=0;
     pop_p = new PolOuterProduct;
-    pMap_p = new PolarizationMapper;
+    pMap_p = new PolarizationMapper();
     ft_p=FFT2D(true);
   }
   

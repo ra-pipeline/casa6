@@ -97,6 +97,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				    const VisBuffer2& vb, const casacore::Float& psScale,
 				    PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm, 
 				    casacore::Bool isDryRun=false);
+    virtual void fillConvFuncBuffer(CFBuffer& cfb, CFBuffer& cfWtb,
+				    const casacore::Int& skyNX, const casacore::Int& skyNY,
+				    const casacore::Vector<casacore::Double>& skyIncr,
+				    const casacore::Int& nx, const casacore::Int& ny,
+				    const casacore::Vector<casacore::Double>& freqValues,
+				    const casacore::Vector<casacore::Double>& wValues,
+				    const casacore::Double& wScale,
+				    const casacore::Double& vbPA, const casacore::Double& freqHi,
+				    const vector<vector<int> >& muellerElements,
+				    const vector<vector<int> >& muellerElementsIndex,
+				    const VisBuffer2& vb, const casacore::Float& psScale,
+				    PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm, 
+				    casacore::Bool isDryRun=false);
+
     static void makeConvFunction2(const casacore::String& uvGridDiskimage,
 				  const casacore::Vector<casacore::Double>& uvScale, const casacore::Vector<casacore::Double>& uvOffset,
 				  const casacore::Matrix<casacore::Double>& vbFreqSelection,

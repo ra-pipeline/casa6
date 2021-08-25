@@ -51,19 +51,19 @@ namespace casa{
 			JUSTWRONGGENERIC};
 
     
-    PolarizationMapper::PolarizationMapper(): visPolIndex_p(), gridVisPolIndex_p(), muellerIndex_p(), conjMuellerIndex_p(), gridMuellerIndex_p(),gridConjMuellerIndex_p(), fmAWP_p(false), hybrid_p(false), vbPol_p()
-    {
-      visPolIndex_p.resize(0);
-      gridVisPolIndex_p.resize(0);
-      muellerIndex_p.resize(0);
-      conjMuellerIndex_p.resize(0);
-      gridMuellerIndex_p.resize(0);
-      gridConjMuellerIndex_p.resize(0);
-      vbPol_p.resize(0);
-      fmAWP_p=false;
-      hybrid_p = SynthesisUtils::getenv("PolarizationMapper.HYBRID",false);
+    // PolarizationMapper::PolarizationMapper(): visPolIndex_p(), gridVisPolIndex_p(), muellerIndex_p(), conjMuellerIndex_p(), gridMuellerIndex_p(),gridConjMuellerIndex_p(), fmAWP_p(false), hybrid_p(false), vbPol_p()
+    // {
+    //   visPolIndex_p.resize(0);
+    //   gridVisPolIndex_p.resize(0);
+    //   muellerIndex_p.resize(0);
+    //   conjMuellerIndex_p.resize(0);
+    //   gridMuellerIndex_p.resize(0);
+    //   gridConjMuellerIndex_p.resize(0);
+    //   vbPol_p.resize(0);
+    //   fmAWP_p=false;
+    //   hybrid_p = SynthesisUtils::getenv("PolarizationMapper.HYBRID",false);
 
-    };
+    // };
 
     PolarizationMapper& PolarizationMapper::operator=(const PolarizationMapper& other)
     {
