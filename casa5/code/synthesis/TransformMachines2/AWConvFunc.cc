@@ -1183,7 +1183,7 @@ using namespace casa::vi;
 	  freqHi = refVal[0];
 	  fillConvFuncBuffer(*cfb_p, *cfwtb_p, nx, nx, skyIncr, convSize, convSize, freqValues, wValues, wScale,
 			     vbPA, freqHi,
-			     polMap, polIndexMap, vb, psScale,
+			     muellerIndex, gridMuellerIndex, vb, psScale,
 			     *psTerm_p, *wTerm_p, *aTerm_p, !fillCF);
 	}
 	// cfb_p->show(NULL,cerr);
