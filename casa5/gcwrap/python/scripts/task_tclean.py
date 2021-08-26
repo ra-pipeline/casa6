@@ -291,7 +291,10 @@ def tclean(
         cppparallel=True
         ###ignore chanchunk
         bparm['chanchunks']=1
-
+    if(gridder=='awphpg'):
+        localsi=synthesisimager();
+        localsi.inithpg();
+    
     # catch non operational case (parallel cube tclean with interative=T)
     if pcube and interactive:
         casalog.post( "Interactive mode is not currently supported with parallel apwproject cube CLEANing, please restart by setting interactive=F", "WARN", "task_tclean" )

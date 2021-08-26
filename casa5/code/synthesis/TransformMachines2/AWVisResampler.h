@@ -68,6 +68,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       // setCFMaps(cfmap,conjcfmap);
     }
+    virtual Bool needCFPhaseScreen() {return true;};
 
     virtual void copy(const AWVisResampler& other) 
     {
@@ -183,7 +184,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //----------------------------Private parts-------------------------------------
     //------------------------------------------------------------------------------
     //
-  private:
+
+    //  private:
+
     // casacore::Vector<casacore::Double> uvwScale_p, offset_p, dphase_p;
     // casacore::Vector<casacore::Int> chanMap_p, polMap_p;
     // CFStore convFuncStore_p;

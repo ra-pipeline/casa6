@@ -100,7 +100,7 @@ using namespace casa::vi;
 			   pointingDirCol_p("DIRECTION"),
 			   cfStokes_p(), cfCache_p(), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(), 
 			   canComputeResiduals_p(false), toVis_p(true), 
-                           numthreads_p(-1), pbLimit_p(0.05),sj_p(0), cmplxImage_p( ), vbutil_p(), phaseCenterTime_p(-1.0), doneThreadPartition_p(-1), briggsWeightor_p(nullptr), tempFileNames_p(0)
+        numthreads_p(-1), pbLimit_p(0.05),sj_p(0), cmplxImage_p( ), vbutil_p(), phaseCenterTime_p(-1.0), doneThreadPartition_p(-1), briggsWeightor_p(nullptr), tempFileNames_p(0), ftmType_p(FTMachine::CORRECTED), avgPBReady_p(false)
   {
     spectralCoord_p=SpectralCoordinate();
     isPseudoI_p=false;
@@ -228,6 +228,8 @@ using namespace casa::vi;
       mtype_p=other.mtype_p;
       briggsWeightor_p=other.briggsWeightor_p;
       ft_p=other.ft_p;
+      ftmType_p = other.ftmType_p;
+      avgPBReady_p = other.avgPBReady_p;
     };
     return *this;
   };
@@ -554,8 +556,9 @@ using namespace casa::vi;
     	}
     	  };
       }
-      //logIO() << LogIO::DEBUGGING << "Polarization map = "<< polMap
-      //	    << LogIO::POST;
+      // logIO() //<< LogIO::DEBUGGING
+      // 	      << "Polarization map = "<< polMap
+      // 	      << LogIO::POST;
 
       initPolInfo(vb);
       Vector<Int> intpolmap(visPolMap.nelements());
@@ -752,12 +755,12 @@ using namespace casa::vi;
         // e.g.
         
         
-        flags.resize(modflagCube.shape());
-        flags=0;
-        //flags(vb.flagCube())=true;
+	flags.resize(modflagCube.shape());
+	flags=0;
+	flags(vb.flagCube())=true;
 	
 	flags(modflagCube)=true;
-	
+
         weight.reference(wt);
         interpVisFreq_p.resize();
         interpVisFreq_p=lsrFreq_p;

@@ -86,6 +86,7 @@
 #include <synthesis/TransformMachines2/MosaicFTNew.h>
 #include <synthesis/TransformMachines2/MultiTermFTNew.h>
 #include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
+#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/NoOpATerm.h>
@@ -132,6 +133,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if(mss_p[k])
 	delete mss_p[k];
     }
+     
+    //if(gridparsVec_p[0].ftmachine=="awphpg")
+    //  hpg::finalize();
       SynthesisUtilMethods::getResource("End Run");
 }
 
@@ -662,8 +666,8 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 
 	itsVpTable=gridpars.vpTable;
 	itsMakeVP= ( gridpars.ftmachine.contains("mosaicft") ||
-		             gridpars.ftmachine.contains("awprojectft") )?False:True;
-
+                     (gridpars.ftmachine.at(0,3)=="awp") )?False:True;
+       
 	//cerr << "DEFINEimage " << impars_p.toRecord() << endl; 				 
 					 
 	createFTMachine(ftm, iftm, gridpars.ftmachine, impars_p.nTaylorTerms, gridpars.mType, 
@@ -710,7 +714,8 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 	//if(gridparsVec_p[0].ftmachine.contains("awproject"))
 	 //  setCubeGridding(False);
 	itsMakeVP= ( gridparsVec_p[0].ftmachine.contains("mosaicft") ||
-                     gridparsVec_p[0].ftmachine.contains("awprojectft") )?False:True;
+                     (gridparsVec_p[0].ftmachine.at(0,3)=="awp") )?False:True;
+
     return true;
   }
 Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, SynthesisParamsImage& impars, 
@@ -744,7 +749,7 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, SynthesisP
         }
 	itsVpTable=gridpars.vpTable;
 	itsMakeVP= ( gridpars.ftmachine.contains("mosaicft") ||
-		             gridpars.ftmachine.contains("awprojectft") )?False:True;
+                     (gridpars.ftmachine.at(0,3)=="awp") )?False:True;
 	CountedPtr<refim::FTMachine> ftm, iftm;
          
 
@@ -1234,6 +1239,8 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
               // TODO make chanchunks a divisor of nchannels?
 	}
 	nsubcube = nsubcube < 1 ? 1 : nsubcube;
+
+        
         if( (imshape[3] >= nworkers) && (nsubcube < nworkers)){
           nsubcube=nworkers;
           ///TESTOO
@@ -1241,9 +1248,14 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
           //  nsubcube=2*nworkers;
 
         }
-	 else if(imshape[3] < (applicator.numProcs()-1)){
+        else if(imshape[3] < (applicator.numProcs()-1)){
 		nsubcube=imshape[3]; 
-	 }
+        }
+        cerr << "FTM name " << gridpars_p.ftmachine << endl;
+        if(gridpars_p.ftmachine.at(0,3)=="awp")
+          nsubcube=imshape[3];
+        cerr << "SUBCUBE " << nsubcube << " shp  " << imshape[3] << endl;
+        
 	Int chunksize=imshape[3]/nsubcube;
 	Int rem=imshape[3] % nsubcube;
 	//case of nchan < numprocs
@@ -2442,7 +2454,7 @@ void SynthesisImagerVi2::unlockMSs()
       //static_cast<WProjectFT &>(*theFT).setConvFunc(sharedconvFunc);
     static_cast<refim::WProjectFT &>(*theIFT).setConvFunc(sharedconvFunc);
     }
-    else if ((ftname == "awprojectft") || (ftname== "mawprojectft") || (ftname == "protoft")) {
+    else if ((ftname.contains("awprojectft")) || (ftname== "mawprojectft") || (ftname == "protoft") || (ftname == "awphpg")) {
       createAWPFTMachine(theFT, theIFT, ftname, facets, wprojplane, 
 			 padding, useAutocorr, useDoublePrec, gridFunction,
 			 aTermOn, psTermOn, mTermOn, wbAWP, cfCache, 
@@ -2534,7 +2546,7 @@ void SynthesisImagerVi2::unlockMSs()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   void SynthesisImagerVi2::createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
-					      const String&,// ftmName,
+					      const String& ftmName,
 					      const Int,// facets,            //=1
 					      //------------------------------
 					      const Int wprojPlane,        //=1,
@@ -2612,7 +2624,13 @@ void SynthesisImagerVi2::unlockMSs()
     CountedPtr<refim::VisibilityResamplerBase> visResampler;
     //    if (ftmName=="protoft") visResampler = new ProtoVR();
     //elsef
-    visResampler = new refim::AWVisResampler();
+    cerr << "############ Starting " << ftmName << endl;
+    if (ftmName=="awphpg")
+      {  //hpg::initialize();
+        visResampler = new refim::AWVisResamplerHPG();
+      }
+    else
+      visResampler = new refim::AWVisResampler();
     //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
     //
@@ -3363,10 +3381,11 @@ void SynthesisImagerVi2::unlockMSs()
       if( itsMakeVP==False )
 	{
           if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
-            if(!loadMosaicSensitivity())
+            if(!loadMosaicSensitivity()){
+              cerr << "Failed to Load sensitivity" << endl;
               if(!makeMosaicSensitivity())
                 throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
-          
+            }
 	}
       else
 	{

@@ -37,7 +37,10 @@
 #include <iostream>
 #include <typeinfo>
 #include <iomanip>
+#include <cfenv>
 #include <synthesis/TransformMachines2/FortranizedLoops.h>
+//#include <synthesis/TransformMachines2/hpg.hpp>
+
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -46,6 +49,7 @@ extern "C" {
 };
 //#include <casa/BasicMath/Functors.h>
 using namespace casacore;
+//using namespace hpg;
 namespace casa{
   using namespace refim;
   //
@@ -179,21 +183,27 @@ namespace casa{
     //
     //timer_p.mark();
 
+    int pndx;
     if (wVal > 0.0) 
       {
-	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
+	pndx=mNdx[ipol][mRow];
+	// cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
         // CFCell& cfO=cfb(fndx,wndx,mNdx[ipol][mRow]);
 	// convFuncV = &(*cfO.getStorage());
 	// support(0)=support(1)=cfO.xSupport_p;
       }
     else
       {
-	cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,conjMNdx[ipol][mRow])));
+	pndx=conjMNdx[ipol][mRow];
+	// cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,conjMNdx[ipol][mRow])));
 	// CFCell& cfO=cfb(fndx,wndx,conjMNdx[ipol][mRow]);
 	// convFuncV = &(*cfO.getStorage());
 	// support(0)=support(1)=cfO.xSupport_p;
       }
-   
+    pndx=1;
+    //    cerr << "CFC indexes(w,f,p),ipol: " << wndx << " " << fndx << " " << pndx << " " << ipol << endl;
+    cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,pndx)));
+
     convFuncV = &(*cfcell->getStorage());
     support(0)=support(1)=cfcell->xSupport_p;
 
@@ -440,18 +450,21 @@ namespace casa{
     Int targetIMChan, targetIMPol, rbeg, rend;//, PolnPlane, ConjPlane;
     Int startChan, endChan;
     
+
     Vector<Float> sampling(2),scaledSampling(2);
     Vector<Int> support(2),loc(3), iloc(4),scaledSupport(2);
     Vector<Double> pos(3), off(3);
     Vector<Int> igrdpos(4);
 
     Complex phasor, nvalue /*, wt */;
-    Complex norm;
+    DComplex norm;
     Vector<Int> cfShape;
     // cfShape=(*vb2CFBMap_p)[0]->getStorage()(0,0,0)->getStorage()->shape().asVector();
 
     Vector<Int> convOrigin;// = (cfShape)/2;
     Double cfRefFreq;
+    const Matrix<Double> UVW=vbs.uvw_p;
+
     //    Double cfScale=1.0;
 
     //timer_p.mark();
@@ -462,11 +475,17 @@ namespace casa{
     nx = grid.shape()[0]; ny = grid.shape()[1]; 
     nGridPol = grid.shape()[2]; nGridChan = grid.shape()[3];
 
+    // const std::array<unsigned, 4> grid_size{(uInt)nx, (uInt)ny, (uInt)nGridPol, (uInt)nGridChan};
+    // const std::array<unsigned, 4> cf_size{31, 21, 2, 3};
+    // const std::array<float, 2> grid_scale{0.1, -0.1};
+    // auto st0 = hpg::Gridder(hpg::Device::Cuda, 2, grid_size, grid_scale);
+
+
     nDataPol  = vbs.flagCube_p.shape()[0];
     nDataChan = vbs.flagCube_p.shape()[1];
 
     Bool Dummy, gDummy, 
-      accumCFs=((vbs.uvw_p.nelements() == 0) && dopsf);
+      accumCFs=((UVW.nelements() == 0) && dopsf);
 
     T* __restrict__ gridStore = grid.getStorage(gDummy);
       
@@ -509,19 +528,8 @@ namespace casa{
 
     // timer.mark();
     IPosition shp=vbs.flagCube_p.shape();
-    Cube<Bool> allPolNChanDone_l(shp(0),shp(1),1);
    if (accumCFs)
      {
-       for (Int ipol=0;ipol<nDataPol;ipol++)
-         {
-           if (polMap_p(ipol) < 0)
-             {
-               for (Int ichan=0;ichan<nDataChan;ichan++)
-                 //for (Int irow=rbeg;irow<rend;irow++)
-                   allPolNChanDone_l(ipol,ichan,0)=true;
-             }
-         }
-
 	startChan = vbs.startChan_p;
 	endChan = vbs.endChan_p;
      }
@@ -535,10 +543,30 @@ namespace casa{
    Double vbPA = vbs.paQuant_p.getValue("rad");
    //Int vbFieldID = -1;//((const Int)((vbs.vb_p)->fieldId()(0)));
    
+   // TEMP. DELETE THIS
+   // rbeg=9;
+   // rend=10; // For a single-vis test
+   //startChan=32; endChan=33;
+   //   cerr << "SPW, ChanMap: " << vbSpw << " " << chanMap_p << " " << rbeg << " " << rend << " " << startChan << " " << endChan << endl;
 
+   // cerr << "polMap: " << polMap_p << endl;
+   // cerr << "mNdx: " << endl;
+   // for (int kk=0;kk<mNdx.size();kk++)
+   //   {
+   //     for(int ll=0;ll<mNdx[kk].size();ll++)
+   // 	 cerr << mNdx[kk][ll] << " ";
+   //     cerr << endl;
+   //   }
+   // cerr << "conjMNdx: " << endl;
+   // for (int kk=0;kk<conjMNdx.size();kk++)
+   //   {
+   //     for(int ll=0;ll<conjMNdx[kk].size();ll++)
+   // 	 cerr << conjMNdx[kk][ll] << " ";
+   //     cerr << endl;
+   //   }
+   //   cerr << "---------------------------------------------------------------" << endl;
    for(Int irow=rbeg; irow< rend; irow++){   
-      //      if ((vbs.uvw_p.nelements() == 0)) 
-      //if (accumCFs) if (allTrue(allPolNChanDone_l)) break;
+      //      if ((UVW.nelements() == 0)) 
       
       if(!(*(rowFlag_ptr+irow)))
 	{   
@@ -555,7 +583,9 @@ namespace casa{
 		  if((targetIMChan>=0) && (targetIMChan<nGridChan)) 
 		    {
 		      //timer_p.mark();
-		      Double dataWVal = vbs.vb_p->uvw()(2,irow);
+		      //Double dataWVal = vbs.vb_p->uvw()(2,irow);
+		      Double dataWVal = 0.0;
+		      if (UVW.nelements() > 0) dataWVal = UVW(2,irow);
 		      Int wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 		      // Double conjFreq=sqrt(2*conjRefFreq*conjRefFreq - freq[ichan]*freq[ichan]);
 		      // Int fndx = cfb.nearestFreqNdx(freq[ichan]),
@@ -578,34 +608,24 @@ namespace casa{
 		      //
 		      //------------------------------------------------------------------------------
 		      //
-		      // if (vbs.conjBeams_p)
-		      // 	{
-		      // 	  timer_p.mark();
-		      // 	  cfb.getParams(cfRefFreq, s, support(0), support(1),conjFNdx,wndx,0);
-		      // 	  runTimeG4_p += timer_p.real();
-		      // 	}
-		      // else
-		      // 	cfb.getParams(cfRefFreq, s, support(0), support(1),fndx,wndx,0);
 
 		      //timer_p.mark();
 		      cfb->getParams(cfRefFreq, s, support(0), support(1),cfFreqNdx,wndx,0);
 		      //runTimeG4_p += timer_p.real();
 
 		      sampling(0) = sampling(1) = SynthesisUtils::nint(s);
-		      // sampling[0] = SynthesisUtils::nint(sampling[0]*cfScale);
-		      // sampling[1] = SynthesisUtils::nint(sampling[1]*cfScale);
-		      // support[0]  = SynthesisUtils::nint(support[0]/cfScale);
-		      // support[1]  = SynthesisUtils::nint(support[1]/cfScale);
-
+		      
 		      //timer_p.mark();
-		      sgrid(pos,loc,off, phasor, irow, vbs.uvw_p, dphase_p[irow], freq[ichan], 
+		      sgrid(pos,loc,off, phasor, irow, UVW, dphase_p[irow], freq[ichan], 
 			    uvwScale_p, offset_p, sampling);
 		      //runTimeG5_p += timer_p.real();
 		      
 		      //  if (onGrid(nx, ny, nw, loc, support)) 
 			{
 			  // Loop over all image-plane polarization planes.
-			  for(Int ipol=0; ipol< nDataPol; ipol++) 
+int tmp=nDataPol;
+// tmp=1;
+			  for(Int ipol=0; ipol< tmp; ipol++) 
 			    { 
 			      if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan))))
 				{  
@@ -614,24 +634,17 @@ namespace casa{
 				    {
 				      igrdpos[2]=targetIMPol; igrdpos[3]=targetIMChan;
 				      
-				      if(accumCFs)     allPolNChanDone_l(ipol,ichan,0)=true;
-				      
-				      // ConjPlane = cfMap_p[ipol];
-				      // PolnPlane = conjCFMap_p[ipol];
-				      
-				      //	      if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
-				      // else      nvalue= *(imgWts_ptr+ichan+irow*nDataChan)*
-				      //	  (*(visCube_ptr+ipol+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
-				      
 				      norm = 0.0;
 				      // Loop over all relevant elements of the Mueller matrix for the polarization
 				      // ipol.
 				      Vector<int> conjMRow = conjMNdx[ipol];
-				      //for (uInt mCols=0;mCols<conjMNdx[ipol].nelements(); mCols++)
-
+				      //cerr << "conjMRow = " << conjMRow << endl;
 				      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
 				      // visVecElements is gridded using the convFuncV and added to the target grid.
 
+//cout << std::setprecision(20) << UVW(0,irow) << " "<< UVW(1,irow) << " " << endl;
+wndx=0;
+//cfFreqNdx=0;
 				      for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
 					{
 					  int visVecElement=mCols, muellerElement;
@@ -662,39 +675,34 @@ namespace casa{
 					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
 					   	      (*(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol)*phasor);
 
-			
+					  // if (ipol==1)
+					  // if (UVW.nelements() > 0)
+					  //   cerr << "Vis: " << irow << " " << ipol << " "
+					  // 	 <<  *(visCube_ptr+visVecElement+ichan*nDataPol+irow*nDataChan*nDataPol) << " "
+					  // 	 << *(imgWts_ptr + ichan + irow*nDataChan) <<  " " 
+					  // 	 << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " "
+					  // 	 << wndx << " " << cfFreqNdx << " " << vbSpw << endl;
+
 
 					  if (!onGrid(nx, ny, nw, loc, support)) break;
 					  //runTimeG6_p += timer_p.real();
-					  
-					  
 					  convOrigin=cfShape/2;
-					  //Bool psfOnly=((dopsf==true) && (accumCFs==false));
-					  // if (finitePointingOffsets )
-					  //   cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
-					  // 		     vbSpw, vbFieldID);
-
 					  
 					  cacheAxisIncrements(cfShape, cfInc_p);
-					  
-					  // accumulateOnGrid() is a local C++ method with the inner loops.  The include
-					  // file (FortanizedLoopsToGrid.cc) has the interface code to call the inner 
-					  // loops re-written in FORTRAN (in synthesis/fortran/faccumulateOnGrid.f)
-
-					  //timer_p.mark();
-					  // norm += accumulateOnGrid(grid,convFuncV,nvalue,dataWVal,
-					  // 			   support,sampling,
-					  // 			   off, convOrigin, cfShape, loc, igrdpos,
-					  // 			   sinDPA, cosDPA,finitePointingOffsets,psfOnly);
+					  nVisGridded_p++;
 #include <synthesis/TransformMachines2/accumulateToGrid.inc>
 //#include <synthesis/TransformMachines2/FortranizedLoopsToGrid.cc>
 //clLoopsToGrid();
 //runTimeG7_p += timer_p.real();
 					}
-				      sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow)*abs(norm);
+				      sumwt(targetIMPol,targetIMChan) += vbs.imagingWeight_p(ichan, irow)*fabs(norm);
 				      //		      *(sumWt_ptr+apol+achan*nGridChan)+= *(imgWts_ptr+ichan+irow*nDataChan);
 				    }
 				}
+			      // else
+			      // 	{
+			      // 	  cerr << "Vis0: " << irow << " " << ipol << " " << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << endl;
+			      // 	}
 			    } // End poln-loop
 			}
 		    }
@@ -702,6 +710,8 @@ namespace casa{
 	    } // End chan-loop
 	}
     } // End row-loop
+   //   cerr <<  std::setprecision(20) << "WTS: " << sumwt(0,0) << endl;
+   // cerr << "sumwt: " << dopsf << " " << sumwt << endl;
     // exit(0);
    //runTimeG_p = timer_p.real() + runTimeG1_p + runTimeG2_p + runTimeG3_p + runTimeG4_p + runTimeG5_p + runTimeG6_p + runTimeG7_p;
     T *tt=(T *)gridStore;
@@ -878,25 +888,28 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
 			   Vector<Double>& off, Complex& phasor, 
 			   const Int& irow, const Matrix<Double>& uvw, 
 			   const Double& dphase, const Double& freq, 
-			   const Vector<Double>& scale, 
+			   const Vector<Double>& scale, //float in HPG
 			   const Vector<Double>& offset,
 			   const Vector<Float>& sampling)
 {
+  // inv_lambda float in HPG Double here
   Double phase;
   Vector<Double> uvw_l(3,0); // This allows gridding of weights
   // centered on the uv-origin
   if (uvw.nelements() > 0) for(Int i=0;i<3;i++) uvw_l[i]=uvw(i,irow);
   
   pos(2)=sqrt(abs(scale[2]*uvw_l(2)*freq/C::c))+offset[2];
-  loc(2)=SynthesisUtils::nint(pos[2]);
+  //loc(2)=SynthesisUtils::nint(pos[2]);
+  loc(2)=std::lrint(pos[2]);
   off(2)=0;
   
   for(Int idim=0;idim<2;idim++)
     {
       pos[idim]=scale[idim]*uvw_l(idim)*freq/C::c+(offset[idim]);
-      loc[idim]=SynthesisUtils::nint(pos[idim]);
-      //	off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]+1);
-      off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]);
+      //loc[idim]=SynthesisUtils::nint(pos[idim]);
+      loc[idim]=std::lrint(pos[idim]);
+      //off[idim]=SynthesisUtils::nint((loc[idim]-pos[idim])*sampling[idim]);
+      off[idim]=std::lrint((loc[idim]-pos[idim])*sampling[idim]);
     }
   
   if (dphase != 0.0)
@@ -909,7 +922,19 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
     }
   else
     phasor=Complex(1.0);
-  // cerr << "### " << pos[0] << " " << offset[0] << " " << loc[0] << " " << off[0] << " " << uvw_l(0) << endl;
+  // //  if ((loc(0)==845) && (loc(1)==356))
+  //   cerr << "AWP coord: " << " " 
+  // 	 << pos[0] << " " << pos[1] << " "
+  // 	 << loc(0) << " " << loc(1) << " " 
+  // 	 << offset << " " 
+  // 	 << uvw_l(0) << " " << uvw_l(1) << " " 
+  // 	 << freq/C::c << scale[0] << " " 
+  // 	 << scale[1] << " " 
+  // 	 << off[0] << " " << off[1] << " "
+  // 	 << std::lrint((loc[0]-pos[0])*sampling[0]) << " "
+  // 	 << std::lrint((loc[1]-pos[1])*sampling[1]) << " "
+  // 	 << std::fegetround()
+  // 	 << endl;
   // exit(0);
 }
 //

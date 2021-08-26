@@ -26,7 +26,7 @@
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
 
 #include <synthesisimager_cmpt.h>
-
+#include <hpg/hpg.hpp>
 
 using namespace std;
 using namespace casacore;
@@ -822,6 +822,31 @@ bool synthesisimager::releasempi(){
   
       return true;
 }
+
+bool synthesisimager::inithpg()
+{
+  Bool rstat(false);
+
+  try 
+    {
+    
+
+      
+      if (!hpg::is_initialized()) hpg::initialize();
+      rstat=true;
+       
+      
+      
+    } 
+  catch  (AipsError x) 
+    {
+      RETHROW(x);
+    }
+  
+  return rstat;
+}
+
+
 
 bool
 synthesisimager::done()

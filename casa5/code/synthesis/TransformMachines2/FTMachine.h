@@ -131,6 +131,7 @@ public:
     RESIDUAL,		// From RESIDUAL (OBSERVED-MODEL) visibility data
     PSF,		// POINT SPREAD FUNCTION
     COVERAGE,		// COVERAGE (SD only)
+    WEIGHT,             // For gridding weights
     N_types,		// Number of types
     DEFAULT=OBSERVED
   };
@@ -398,6 +399,9 @@ public:
   ///call this to clear temporary file
   // for e.g imaging weight column associated with this ftmachine
   virtual casacore::Vector<casacore::String> cleanupTempFiles(const casacore::String& message);
+
+  virtual void setFTMType(const FTMachine::Type& type) {ftmType_p=type;};
+  virtual void setPBReady(const bool& isready) {avgPBReady_p=isready;};
 protected:
 
   friend class VisModelData;
@@ -562,6 +566,9 @@ protected:
   casacore::MeasTable::Types mtype_p;
   FFT2D ft_p;
   casacore::Vector<casacore::String> tempFileNames_p;
+  FTMachine::Type ftmType_p;
+  casacore::Bool avgPBReady_p;
+
 
  private:
   virtual casacore::Bool isSD() const {return false;}
@@ -574,7 +581,6 @@ protected:
   void swapyz(casacore::Cube<casacore::Complex>& out, const casacore::Cube<casacore::Bool>& outFlag, const casacore::Cube<casacore::Complex>& in);
   void swapyz(casacore::Cube<casacore::Bool>& out, const casacore::Cube<casacore::Bool>& in);
   void convUVW(casacore::Double& dphase, casacore::Vector<casacore::Double>& thisrow);
-  
 };
 
 #include <synthesis/TransformMachines/FTMachine.tcc>
