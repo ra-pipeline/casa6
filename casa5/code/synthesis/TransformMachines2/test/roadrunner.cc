@@ -24,6 +24,9 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#define ROADRUNNER_USE_HPG 1
+//#undef ROADRUNNER_USE_MPI 
+
 #include <measures/Measures/Stokes.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
 #include <coordinates/Coordinates/DirectionCoordinate.h>
@@ -763,7 +766,7 @@ constexpr MPI_Datatype gridWeightDatatype = MPI_DOUBLE;
 #else // !ROADRUNNER_USE_MPI
 int UIParams::datatype;
 
-void mpi_init(int*, int***)
+void mpi_init(int*, char***)
 {
   // no-op
 }
