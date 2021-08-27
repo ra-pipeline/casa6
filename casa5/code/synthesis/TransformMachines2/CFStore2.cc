@@ -219,7 +219,7 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  void CFStore2::initPolMaps(PolMapType& polMap, PolMapType& conjPolMap)
+  void CFStore2::initPolMaps(PMapType& polMap, PMapType& conjPolMap)
   {
     IPosition shp=getShape();
     for (Int i=0; i<shp(0); i++)

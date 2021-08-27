@@ -181,6 +181,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			    casacore::Float selectedPA, casacore::Float dPA,
 			    const casacore::Int verbose=1);
     void initPolMaps(PolMapType& polMap, PolMapType& conjPolMap);
+    void initPolMaps(PMapType& polMap, PMapType& conjPolMap);
     inline casacore::Bool OTODone() {return OTODone_p;}
     //
     // Compute the size of the memory cache in bytes

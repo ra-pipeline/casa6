@@ -294,7 +294,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				     CountedPtr<CFBuffer>& cfb,
 				     casacore::Double& wVal, casacore::Int& fndx, 
 				     casacore::Int& wndx,
-				     PolMapType& mNdx, PolMapType& conjMNdx,
+				     PMapType& mNdx, PMapType& conjMNdx,
 				     casacore::Int& ipol, casacore::uInt& mRow);
     void cachePhaseGrad_p(const casacore::Vector<casacore::Double>& pointingOffset,
 			  const casacore::Vector<casacore::Int>&cfShape,

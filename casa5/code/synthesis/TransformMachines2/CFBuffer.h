@@ -235,13 +235,13 @@ using namespace casa::vi;
     }
     
     inline void getCoordList(casacore::Vector<casacore::Double>& freqValues, casacore::Vector<casacore::Double>& wValues,
-			     PolMapType& muellerElementsIndex, PolMapType& muellerElements, 
-			     PolMapType& conjMuellerElementsIndex, PolMapType& conjMuellerElements, 
+			     PMapType& muellerElementsIndex, PMapType& muellerElements, 
+			     PMapType& conjMuellerElementsIndex, PMapType& conjMuellerElements, 
 			     casacore::Double& fIncr, casacore::Double& wIncr)
     {
       freqValues.assign(freqValues_p);wValues.assign(wValues_p);
-      muellerElements.assign(muellerElements_p);         muellerElementsIndex.assign(muellerElementsIndex_p);
-      conjMuellerElements.assign(conjMuellerElements_p); conjMuellerElementsIndex.assign(conjMuellerElementsIndex_p);
+      muellerElements = muellerElements_p;         muellerElementsIndex = muellerElementsIndex_p;
+      conjMuellerElements = conjMuellerElements_p; conjMuellerElementsIndex = conjMuellerElementsIndex_p;
       fIncr = freqValIncr_p; wIncr = wValIncr_p;
     }
     
@@ -298,11 +298,11 @@ using namespace casa::vi;
     void resize(const casacore::Double& wIncr, const casacore::Double& freqIncr,
 		const casacore::Vector<casacore::Double>& wValues, 
 		const casacore::Vector<casacore::Double>& freqValues,
-		const PolMapType& muellerElements,
-		const PolMapType& muellerElementsIndex,
-		const PolMapType& conjMuellerElements,
-		const PolMapType& conjMuellerElementsIndex);
-    casacore::Int noOfMuellerElements(const PolMapType& muellerElements);
+		const PMapType& muellerElements,
+		const PMapType& muellerElementsIndex,
+		const PMapType& conjMuellerElements,
+		const PMapType& conjMuellerElementsIndex);
+    int noOfMuellerElements(const PMapType& muellerElements);
     //-------------------------------------------------------------------------
     // Set only the CF parameters.  Return to index of the CF that was set.
     //
@@ -374,7 +374,7 @@ using namespace casa::vi;
     
     void primeTheCache();
     void initMaps(const VisBuffer2& vb,const casacore::Matrix<casacore::Double>& freqSelection,const casacore::Double& imRefFreq);
-    void initPolMaps(PolMapType& polMap, PolMapType& conjPolMap);
+    void initPolMaps(PMapType& polMap, PMapType& conjPolMap);
     //
     // For CUDA kernel
     //
@@ -405,7 +405,7 @@ using namespace casa::vi;
     void fill(const casacore::Int& nx, const casacore::Int& ny, 
 	      const casacore::Vector<casacore::Double>& freqValues,
 	      const casacore::Vector<casacore::Double>& wValues,
-	      const PolMapType& muellerElements);
+	      const PMapType& muellerElements);
     
     casacore::IPosition getShape() {return cfCells_p.shape();}
 
@@ -424,7 +424,8 @@ using namespace casa::vi;
     //
     casacore::Cube<casacore::CountedPtr<CFCell> > cfCells_p;// freqValues x wValues x muellerElements
     casacore::Vector<casacore::Double> wValues_p, freqValues_p;
-    PolMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
+    // PolMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
+    PMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
     casacore::Double wValIncr_p, freqValIncr_p;
     MuellerMatrixType muellerMask_p;
     
@@ -434,6 +435,7 @@ using namespace casa::vi;
     casacore::Bool freqNdxMapsReady_p;
     casacore::Vector<casacore::Vector<casacore::Int> > freqNdxMap_p, conjFreqNdxMap_p;
     void ASSIGNVVofI(casacore::Int** &target,casacore::Vector<casacore::Vector<casacore::Int> >& source, casacore::Bool& doAlloc);
+    void ASSIGNVVstdofI(casacore::Int** &target,std::vector<std::vector<int> >& source, casacore::Bool& doAlloc);
     casacore::String cfCacheDirName_p;
 
     int maxCFSize_p;

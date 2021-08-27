@@ -164,7 +164,7 @@ namespace casa{
 					 int& muellerElement,
 					 CountedPtr<CFBuffer>& cfb,
 					 Double& wVal, Int& fndx, Int& wndx,
-					 PolMapType& mNdx, PolMapType& conjMNdx,
+					 PMapType& mNdx, PMapType& conjMNdx,
 					 Int& ipol, uInt& mRow)
   {
     Bool Dummy;
@@ -483,7 +483,7 @@ namespace casa{
     Float * __restrict__ imgWts_ptr = vbs.imagingWeight_p.getStorage(Dummy);
     Complex * __restrict__ visCube_ptr = vbs.visCube_p.getStorage(Dummy);
 
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    Vector<Double> wVals, fVals; PMapType mVals, mNdx, conjMVals, conjMNdx;
     Double fIncr, wIncr;
     CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
     bool finitePointingOffsets=cfb->finitePointingOffsets();
@@ -775,7 +775,7 @@ namespace casa{
     Double vbPA = vbs.paQuant_p.getValue("rad");
     //    Int vbFieldID = -1;//((const Int)((vbs.vb_p)->fieldId()(0)));
 
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    Vector<Double> wVals, fVals; PMapType mVals, mNdx, conjMVals, conjMNdx;
     Double fIncr, wIncr;
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
     nw = wVals.nelements();
@@ -818,7 +818,7 @@ namespace casa{
 			  nvalue=0.0;      norm(ipol)=0.0;
 
 		    // With VBRow2CFMap in use, CF for each pol. plane is a separate 2D Array.
-			  for (uInt mCol=0; mCol<conjMNdx[ipol].nelements(); mCol++)
+			  for (uInt mCol=0; mCol<conjMNdx[ipol].size(); mCol++)
 			    {
 			      //
 			      int visGridElement, muellerElement;
@@ -840,9 +840,9 @@ namespace casa{
 				}
 			      // Set the polarization plane of the gridded data to use for predicting with the CF from mCols column
 			      //visGridElement=(int)(muellerElement%nDataPol);
-               // This was the source of the w based Q and U gridding error.
-
-               visGridElement=fabs(muellerElement%nDataPol - (nDataPol-1));
+			      // This was the source of the w based Q and U gridding error.
+			      
+			      visGridElement=fabs(muellerElement%nDataPol - (nDataPol-1));
 			      igrdpos[2]=polMap_p[visGridElement];
 			      //
 			      // Compute the incrmenets and center pixel for the current CF

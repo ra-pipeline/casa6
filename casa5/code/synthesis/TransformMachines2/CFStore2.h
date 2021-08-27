@@ -76,7 +76,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void initMaps(const VisBuffer2& vb, const casacore::Matrix<casacore::Double>& freqSelection, 
 		  const casacore::Double& imRefFreq);
     //-------------------------------------------------------------------------
-    void initPolMaps(PolMapType& polMap, PolMapType& conjPolMap);
+    void initPolMaps(PMapType& polMap, PMapType& conjPolMap);
+
     //-------------------------------------------------------------------------
     casacore::Bool null() {return (storage_p.size() == 0);};
     //-------------------------------------------------------------------------

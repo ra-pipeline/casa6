@@ -210,8 +210,8 @@ using namespace casa::vi;
 				      const Vector<Double>& wValues,
 				      const Double& wScale,
 				      const Double& vbPA, const Double& freqHi,
-				      const vector<vector<int> >& muellerElements,
-				      const vector<vector<int> >& muellerElementsIndex,
+				      const PMapType& muellerElements,
+				      const PMapType& muellerElementsIndex,
 				      const VisBuffer2& vb, 
 				      const Float& psScale,
 				      PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm,
@@ -969,7 +969,7 @@ using namespace casa::vi;
     Vector<Int> skyStokes=skyStokesCo.stokes();
     //Vector<PolOuterProduct::CrossPolCircular> pp(skyStokes.nelements());
     PolMapType polMap, polIndexMap, conjPolMap, conjPolIndexMap;
-    vector<vector<int> > muellerIndex, gridMuellerIndex, conjMuellerIndex, gridConjMuellerIndex;
+    PMapType muellerIndex, gridMuellerIndex, conjMuellerIndex, gridConjMuellerIndex;
 
     polMap = pop->getPolMat();
     polIndexMap = pop->getPol2CFMat();
@@ -1052,7 +1052,7 @@ using namespace casa::vi;
 	// cerr << "polMap" << polMap << " muellerIndex_p : ";
 	// pMap->printVec2(pMap->muellerIndex_p);
 
-	cerr <<"Call before CF resize" <<endl;
+	cerr << "call before cfresize "<<endl;
 	// cfb_p->resize(wScale, freqScale, wValues,freqValues, polMap, polIndexMap,conjPolMap, conjPolIndexMap);
 	// cfwtb_p->resize(wScale, freqScale, wValues,freqValues,polMap, polIndexMap,conjPolMap, conjPolIndexMap);
 
@@ -1745,13 +1745,14 @@ using namespace casa::vi;
       // }
 
       //if (!isDryRun)
-      // cerr << "#########$$$$$$ " << pbshp << " " << nx << " " << freq_l << " " << conjFreq << endl;
+      cerr << "#########$$$$$$ " << pbshp << " " << nx << " " << freq_l << " " << conjFreq << endl;
       {
+	cerr << "miscInfo.muellerElement : "<< miscInfo.muellerElement <<endl;
 	aTerm.applySky(ftATerm_l, vbPA, doSquint, 0, miscInfo.muellerElement,freq_l);//freqHi);
 	if (conjBeams) aTerm.applySky(ftATermSq_l, vbPA, doSquint, 0, miscInfo.muellerElement, conjFreq);//freqHi);
 	else aTerm.applySky(ftATermSq_l, vbPA, doSquint, 0,miscInfo.muellerElement,freq_l);
       }
-
+      
       Vector<Double> cellSize;
       // {
       // 	Int linIndex=cs_l.findCoordinate(Coordinate::LINEAR);

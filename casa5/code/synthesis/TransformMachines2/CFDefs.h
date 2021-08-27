@@ -42,6 +42,7 @@ namespace casa
       typedef casacore::RigidVector<casacore::Int,2> MuellerElementType ;
       typedef casacore::Matrix<casacore::Int> MuellerMatrixType ;
       typedef casacore::Vector<casacore::Vector<casacore::Int> > PolMapType;
+      typedef std::vector<std::vector<int> > PMapType;
     } //# NAMESPACE CASA - END
   }
 }

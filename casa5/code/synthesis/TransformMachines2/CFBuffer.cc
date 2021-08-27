@@ -47,10 +47,15 @@ namespace casa{
   {
     wValues_p.assign(other.wValues_p);
     freqValues_p.assign(other.freqValues_p);
-    muellerElements_p.assign(other.muellerElements_p);
-    muellerElementsIndex_p.assign(other.muellerElementsIndex_p);
-    conjMuellerElements_p.assign(other.conjMuellerElements_p);
-    conjMuellerElementsIndex_p.assign(other.conjMuellerElementsIndex_p); 
+    muellerElements_p = other.muellerElements_p;
+    for(uInt i=0;i<muellerElements_p.size();i++) muellerElements_p[i] = other.muellerElements_p[i];
+    muellerElementsIndex_p = other.muellerElementsIndex_p;
+    for(uInt i=0;i<muellerElementsIndex_p.size();i++) muellerElementsIndex_p[i] = other.muellerElementsIndex_p[i];
+    conjMuellerElements_p = other.conjMuellerElements_p;
+    for(uInt i=0;i<conjMuellerElements_p.size();i++) conjMuellerElements_p[i] = other.conjMuellerElements_p[i];
+    conjMuellerElementsIndex_p=other.conjMuellerElementsIndex_p;
+    for(uInt i=0;i<conjMuellerElementsIndex_p.size();i++) conjMuellerElementsIndex_p[i]= other.conjMuellerElementsIndex_p[i];
+
     wValIncr_p = other.wValIncr_p; 
     freqValIncr_p = other.freqValIncr_p;
     muellerMask_p.assign(other.muellerMask_p);
@@ -90,18 +95,36 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template<class T> Int CFBuffer<T>
-  Int CFBuffer::noOfMuellerElements(const PolMapType& muellerElements)
+  // Int CFBuffer::noOfMuellerElements(const PolMapType& muellerElements)
+  // {
+  //   Int n=0,nrows = muellerElements.nelements();
+  //   for (Int i=0;i<nrows;i++)
+  //     n+=muellerElements(i).nelements();
+  //   return n;
+  //   // Int n=0;
+  //   // for(Int i=0;i<muellerElements.nelements();i++)
+  //   //   for(Int j=0;j<muellerElements(i).nelements();j++)
+  //   // 	if (muellerElements(i)(j) > n) n=muellerElements(i)(j);
+  //   // return n;
+  // }
+
+  Int CFBuffer::noOfMuellerElements(const PMapType& muellerElements)
   {
-    Int n=0,nrows = muellerElements.nelements();
-    for (Int i=0;i<nrows;i++)
-      n+=muellerElements(i).nelements();
+    Int n=0;
+    uint nrows = muellerElements.size();
+    for (uint i=0;i<nrows;i++){
+      uint ncols = muellerElements[i].size();
+      for (uint j=0;j<ncols;j++){
+	// cerr << "muellerElements, i, j," << muellerElements[i][j]<< " "<< i << " " << j <<endl;
+	if (muellerElements[i][j] >= 0){
+	  n++;
+	}
+      }
+    }
+    // cerr << "n : "<< n ;
     return n;
-    // Int n=0;
-    // for(Int i=0;i<muellerElements.nelements();i++)
-    //   for(Int j=0;j<muellerElements(i).nelements();j++)
-    // 	if (muellerElements(i)(j) > n) n=muellerElements(i)(j);
-    // return n;
   }
+
   //
   //---------------------------------------------------------------
   //
@@ -122,10 +145,10 @@ namespace casa{
   void CFBuffer::resize(const Double& wIncr, const Double& freqIncr,
 			const Vector<Double>& wValues, 
 			const Vector<Double>& freqValues,
-			const PolMapType& muellerElements,
-			const PolMapType& muellerElementsIndex,
-			const PolMapType& conjMuellerElements,
-			const PolMapType& conjMuellerElementsIndex
+			const PMapType& muellerElements,
+			const PMapType& muellerElementsIndex,
+			const PMapType& conjMuellerElements,
+			const PMapType& conjMuellerElementsIndex
 			)
   {
     wValues_p.assign(wValues);
@@ -133,40 +156,42 @@ namespace casa{
     wValIncr_p = wIncr;
     freqValIncr_p = freqIncr;
     //    muellerMask_p.assign(muellerElements);
-
     //    nPol_p=noOfMuellerElements(muellerMask_p);
+    // cerr << "MuellerElementsIndex" << muellerElementsIndex.size() <<" " <<muellerElementsIndex[0].size()<<endl;
     nPol_p=noOfMuellerElements(muellerElementsIndex);
+    // cerr << "nPol_p " << nPol_p <<endl;
     nChan_p = freqValues_p.nelements();
     nW_p = wValues_p.nelements();
 
     //    muellerElements_p.resize(nPol_p);
-    muellerElements_p.assign(muellerElements);
-    muellerElementsIndex_p.assign(muellerElementsIndex);
-    conjMuellerElements_p.assign(conjMuellerElements);
-    conjMuellerElementsIndex_p.assign(conjMuellerElementsIndex);
+    muellerElements_p = muellerElements;
+    muellerElementsIndex_p = muellerElementsIndex;
+    conjMuellerElements_p = conjMuellerElements;
+    conjMuellerElementsIndex_p= conjMuellerElementsIndex;
     // Resize the various aux. information storage buffers.
     //
     // Resize the storage.  Retain the value of the existing pixels.
     // New pixels due to resize, if any, are assigned a new Array<T>
     // pointer.
+    // cerr << "CFB:Resize : nChan_p, nW_p, nPol_p " <<nChan_p << nW_p << nPol_p <<endl; 
     cfCells_p.resize(nChan_p, nW_p, nPol_p, true);
 
     for (uInt i=0;i<cfCells_p.shape()(0);i++)      // nChan_p
       for (uInt j=0;j<cfCells_p.shape()(1);j++)    // nW_p
 	{
 	  Int k=0;                                 // nPol_p
-	  for(uInt prow=0;prow<muellerElements_p.nelements();prow++)
-	    for(uInt pcol=0;pcol<muellerElements_p(prow).nelements();pcol++)
+	  for(uInt prow=0;prow<muellerElements_p.size();prow++)
+	    for(uInt pcol=0;pcol<muellerElements_p[prow].size();pcol++)
 	      {
-		cerr << "muellerelement row : "<< prow << " column :"<<pcol<<endl;
-		if (muellerElements_p(prow)(pcol) >=0){
+		if (muellerElements_p[prow][pcol] >=0){
+		// cerr << "muellerelement row : "<< muellerElements_p[prow][pcol] <<endl;
 		if (cfCells_p(i,j,k).null()) cfCells_p(i,j,k) = new CFCell;
 		if (cfCells_p(i,j,k)->storage_p.null()) cfCells_p(i,j,k)->storage_p=new Array<TT>;
 		cfCells_p(i,j,k)->freqValue_p = freqValues(i);
 		cfCells_p(i,j,k)->freqIncr_p = freqIncr;
 		cfCells_p(i,j,k)->wValue_p = wValues(j);
 		cfCells_p(i,j,k)->wIncr_p = wValIncr_p;
-		cfCells_p(i,j,k)->muellerElement_p = muellerElements_p(prow)(pcol);
+		cfCells_p(i,j,k)->muellerElement_p = muellerElements_p[prow][pcol];
 		cfCells_p(i,j,k)->xSupport_p = 0;
 		cfCells_p(i,j,k)->ySupport_p = 0;
 		k++;
@@ -562,10 +587,16 @@ namespace casa{
 
   }
 
-  void CFBuffer::initPolMaps(PolMapType& polMap, PolMapType& conjPolMap) 
+  // void CFBuffer::initPolMaps(PolMapType& polMap, PolMapType& conjPolMap) 
+  // {
+  //   muellerElementsIndex_p.assign(polMap);
+  //   conjMuellerElementsIndex_p.assign(conjPolMap);
+  // }
+
+  void CFBuffer::initPolMaps(PMapType& polMap, PMapType& conjPolMap) 
   {
-    muellerElementsIndex_p.assign(polMap);
-    conjMuellerElementsIndex_p.assign(conjPolMap);
+    muellerElementsIndex_p = polMap;
+    conjMuellerElementsIndex_p = conjPolMap;
   }
 
   void CFBuffer::getFreqNdxMaps(Vector<Vector<Int> >& freqNdx, Vector<Vector<Int> >& conjFreqNdx)
@@ -608,6 +639,34 @@ namespace casa{
     //   }
   }
 
+
+  void CFBuffer::ASSIGNVVstdofI(Int** &target,vector<vector<Int> >& source, Bool& doAlloc)
+  {
+    // cerr << "Source: " << target << " " << source << endl;
+
+    Int nx,ny;					
+    Bool b=(doAlloc||(target==NULL));
+    nx=source.size();
+    if (b) target=(int **)malloc(nx*sizeof(int*));
+    for (int i=0;i<nx;i++)
+      {
+	ny = source[i].size();
+	if (b) (target[i]) = (int *)malloc(ny*sizeof(int));
+	for (int j=0;j<ny;j++)
+	  (target)[i][j]=source[i][j];
+      }
+
+    // cerr << "Target: ";
+    // for (int ii=0;ii<source.nelements();ii++)
+    //   {
+    // 	Int ny=source[ii].nelements();
+    // 	for(Int jj=0;jj<ny;jj++)
+    // 	  cerr << target[ii][jj] << " ";
+    // 	cerr << endl;
+    //   }
+  }
+
+
   void CFBuffer::getAsStruct(CFBStruct& st)
   {
     Vector<Int> shp=cfCells_p.shape().asVector();
@@ -640,12 +699,12 @@ namespace casa{
     if (doAlloc) st.wValues=(Double *)malloc(wValues_p.nelements()*sizeof(Double));
     for (uInt i=0;i<wValues_p.nelements();i++) st.wValues[i]=wValues_p[i];
 
-    ASSIGNVVofI(st.muellerElements, muellerElements_p, doAlloc);
-    ASSIGNVVofI(st.muellerElementsIndex, muellerElementsIndex_p,doAlloc);
-    ASSIGNVVofI(st.conjMuellerElements, conjMuellerElements_p,doAlloc);
-    ASSIGNVVofI(st.conjMuellerElementsIndex, conjMuellerElementsIndex_p,doAlloc);
+    ASSIGNVVstdofI(st.muellerElements, muellerElements_p, doAlloc);
+    ASSIGNVVstdofI(st.muellerElementsIndex, muellerElementsIndex_p,doAlloc);
+    ASSIGNVVstdofI(st.conjMuellerElements, conjMuellerElements_p,doAlloc);
+    ASSIGNVVstdofI(st.conjMuellerElementsIndex, conjMuellerElementsIndex_p,doAlloc);
 
-    st.nMueller = muellerElements_p.nelements();
+    st.nMueller = muellerElements_p.size();
     
     Vector<Vector<Int> > freqNdx, conjFreqNdx;
     getFreqNdxMaps(freqNdx, conjFreqNdx);
@@ -659,19 +718,19 @@ namespace casa{
   void CFBuffer::fill(const Int& /*nx*/, const Int& /*ny*/, 
 		      const Vector<Double>& freqValues,
 		      const Vector<Double>& wValues,
-		      const PolMapType& muellerElements)
+		      const PMapType& muellerElements)
   {
 
     LogIO log_l(LogOrigin("CFBuffer", "fillBuffer[R&D]"));
-    for (uInt imx=0;imx<muellerElements.nelements();imx++) // Loop over all MuellerElements
-      for (uInt imy=0;imy<muellerElements(imx).nelements();imy++)
+    for (uInt imx=0;imx<muellerElements.size();imx++) // Loop over all MuellerElements
+      for (uInt imy=0;imy<muellerElements[imx].size();imy++)
     	{
 	    for (uInt inu=0;inu<freqValues.nelements();inu++) // All freq. channels
 	      {
     		for (uInt iw=0;iw<wValues.nelements();iw++)     // All w-planes
     		  {
 		    log_l << " CF("
-			  << "M:"<<muellerElements(imx)(imy) 
+			  << "M:"<<muellerElements[imx][imy] 
 			  << ",C:" << inu 
 			  << ",W:" << iw << "): ";
 		    Vector<Double> ftRef(2);
@@ -692,7 +751,7 @@ namespace casa{
 		    // loops (in the re-sampler, e.g.).
 		    //
 		    (getCFCellPtr(freqValues(inu), wValues(iw), 
-				  muellerElements(imx)(imy)))->initCache();
+				  muellerElements[imx][imy]))->initCache();
     		  }
 	      }
     	}

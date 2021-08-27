@@ -140,7 +140,19 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  void CFCache::initPolMaps(PolMapType& polMap, PolMapType& conjPolMap)
+  // void CFCache::initPolMaps(PolMapType& polMap, PolMapType& conjPolMap)
+  // {
+  //   if (OTODone()==false)
+  //     {
+  // 	for(Int i=0;i<(Int)memCache2_p.nelements();i++)
+  // 	  memCache2_p[i].initPolMaps(polMap, conjPolMap);
+  // 	for(Int i=0;i<(Int)memCacheWt2_p.nelements();i++)
+  // 	  memCacheWt2_p[i].initPolMaps(polMap, conjPolMap);
+  // 	OTODone_p=true;
+  //     }
+  // }
+
+  void CFCache::initPolMaps(PMapType& polMap, PMapType& conjPolMap)
   {
     if (OTODone()==false)
       {
@@ -430,7 +442,7 @@ namespace casa{
 		fList.erase(SynthesisUtils::Unique(fList.begin(), fList.end()), fList.end());
 		wList.erase(SynthesisUtils::Unique(wList.begin(), wList.end()), wList.end());
 		mList.erase(SynthesisUtils::Unique(mList.begin(), mList.end()), mList.end());
-		PolMapType muellerElements;
+		PMapType muellerElements;
 		Int npol=mList.size();
 		muellerElements.resize(npol);
 		for (Int ii=0;ii<npol;ii++)

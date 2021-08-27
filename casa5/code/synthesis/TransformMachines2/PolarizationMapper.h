@@ -63,7 +63,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        
      };
      
-     PolarizationMapper& operator=(const PolarizationMapper& other);
+
+    PolarizationMapper& operator=(const PolarizationMapper& other)
+    {
+      if(this!=&other) 
+	{
+	  visPolIndex_p = other.visPolIndex_p ;
+	  gridVisPolIndex_p = other.gridVisPolIndex_p;
+	  muellerIndex_p = other.muellerIndex_p;
+	  for(uInt i=0;i<muellerIndex_p.size();i++) muellerIndex_p[i] = other.muellerIndex_p[i];
+	  conjMuellerIndex_p = other.conjMuellerIndex_p;
+	  for(uInt i=0;i<conjMuellerIndex_p.size();i++) conjMuellerIndex_p[i] = other.conjMuellerIndex_p[i];
+	  gridMuellerIndex_p = other.gridMuellerIndex_p;
+	  for(uInt i=0;i<gridMuellerIndex_p.size();i++) gridMuellerIndex_p[i] = other.gridMuellerIndex_p[i];
+	  gridConjMuellerIndex_p = other.gridConjMuellerIndex_p;
+	  for(uInt i=0;i<gridConjMuellerIndex_p.size();i++) gridConjMuellerIndex_p[i] = other.gridConjMuellerIndex_p[i];
+	  fmAWP_p = other.fmAWP_p;
+	  vbPol_p = other.vbPol_p;
+	};
+      return *this;
+    };
 
      inline int countElements(vector<vector<int>>& vec) 
      {
@@ -228,7 +247,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      vector<int> vbPol_p;
      bool fmAWP_p=false, hybrid_p=false;
      vector<int>  visPolIndex_p, gridVisPolIndex_p;
-     vector<vector<int>> muellerIndex_p, conjMuellerIndex_p, gridMuellerIndex_p, gridConjMuellerIndex_p;
+     PMapType muellerIndex_p, conjMuellerIndex_p, gridMuellerIndex_p, gridConjMuellerIndex_p;
    };
  };
 };

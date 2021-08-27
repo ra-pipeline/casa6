@@ -1088,6 +1088,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Convert the CFs in the supplied CFStore to
   // A(nu)<Convolution>A(nu_*)
   //
+
+    // I Think this function for makeWBCFWt has been deprecated so not changing for PolMap types in there.
   void AWProjectFT::makeWBCFWt(CFStore2& cfs, const Double imRefFreq)
   {
     LogIO log_l(LogOrigin("AWProjectFT2", "makeWBCFWt[R&D]"));
@@ -1110,7 +1112,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if (!paNdxProcessed_p[pa])
 	      {
 		paNdxProcessed_p[pa]=true;
-		Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+		Vector<Double> wVals, fVals; PMapType mVals, mNdx, conjMVals, conjMNdx;
 		Double fIncr, wIncr;
 		cfb_l = cfs.getCFBuffer(paList[pa], dPA, ant1List(a1), ant2List(a2));
 		cfb_l->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
@@ -1135,8 +1137,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		for (Int nw=0;nw<(Int)wVals.nelements(); nw++)
 		  for (Int nf=0;nf<(Int)fVals.nelements(); nf++)
-		    for (Int ipol=0;ipol<(Int)conjMVals.nelements();ipol++)
-		      for (Int mRow=0;mRow<(Int)conjMVals[ipol].nelements(); mRow++)
+		    for (Int ipol=0;ipol<(Int)conjMVals.size();ipol++)
+		      for (Int mRow=0;mRow<(Int)conjMVals[ipol].size(); mRow++)
 			{
 			  Double f, cf;
 			  f=fVals[nf];
@@ -1223,22 +1225,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if (cfSource == CFDefs::NOTCACHED)
       {
-	PolMapType polMat, polIndexMat, conjPolMat, conjPolIndexMat;
-	vector<vector<int> > muellerIndex, gridMuellerIndex, conjMuellerIndex, gridConjMuellerIndex;
+	// PolMapType polMat, polIndexMat, conjPolMat, conjPolIndexMat;
+	PMapType muellerIndex, gridMuellerIndex, conjMuellerIndex, gridConjMuellerIndex;
 	Vector<Int> visPolMap(vb.correlationTypes());
 
 	pMap_p->fillMuellerIndices(visPolMap.tovector());
 
-	polMat = pop_p->makePolMat(visPolMap,polMap);
-	polIndexMat = pop_p->makePol2CFMat(visPolMap,polMap);
+	// polMat = pop_p->makePolMat(visPolMap,polMap);
+	// polIndexMat = pop_p->makePol2CFMat(visPolMap,polMap);
 
 	muellerIndex = pMap_p->muellerIndex_p;
 	gridMuellerIndex= pMap_p->gridMuellerIndex_p;
 	// polMat = pop_p->makePolMat(visPolMap,polMap);
 	// polIndexMat = pop_p->makePol2CFMat(visPolMap,polMap);
 
-	conjPolMat = pop_p->makeConjPolMat(visPolMap,polMap);
-	conjPolIndexMat = pop_p->makeConjPol2CFMat(visPolMap,polMap);
+	// conjPolMat = pop_p->makeConjPolMat(visPolMap,polMap);
+	// conjPolIndexMat = pop_p->makeConjPol2CFMat(visPolMap,polMap);
 
 	conjMuellerIndex = pMap_p->conjMuellerIndex_p;
 	gridConjMuellerIndex= pMap_p->gridConjMuellerIndex_p;
@@ -1248,7 +1250,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	convFuncCtor_p->setSpwFreqSelection(spwFreqSel_p);
 
 	// cerr<<"AWP:FindConvFunc : "<<endl;
-	pMap_p->printVec2(pMap_p->muellerIndex_p);
+	// pMap_p->printVec2(pMap_p->muellerIndex_p);
 
 	// USEFUL DEBUG MESSAGE
 	//cerr << "Freq. selection: " << expandedSpwFreqSel_p << endl << expandedSpwConjFreqSel_p << endl;
@@ -1276,15 +1278,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//Vector<Int> visPolMap(vb.corrType());
 	Vector<Int> visPolMap(vb.correlationTypes());
 
-	PolMapType polMat, conjPolMat;
-	polMat = pop_p->makePolMat(visPolMap,polMap);
-	conjPolMat = pop_p->makeConjPolMat(visPolMap,polMap);
+	// PolMapType polMat, conjPolMat;
+	// polMat = pop_p->makePolMat(visPolMap,polMap);
+	// conjPolMat = pop_p->makeConjPolMat(visPolMap,polMap);
+	PMapType muellerIndex, conjMuellerIndex;
+	// PolMapType pNdx, cpNdx;
+	// pNdx = pop_p->makePol2CFMat(visPolMap,polMap);
+	// cpNdx = pop_p->makeConjPol2CFMat(visPolMap,polMap);
 
-	PolMapType pNdx, cpNdx;
-	pNdx = pop_p->makePol2CFMat(visPolMap,polMap);
-	cpNdx = pop_p->makeConjPol2CFMat(visPolMap,polMap);
+	
+	muellerIndex = pMap_p->muellerIndex_p;
+	conjMuellerIndex= pMap_p->conjMuellerIndex_p;
     
-	cfCache_p->initPolMaps(pNdx,cpNdx);
+	// cfCache_p->initPolMaps(pNdx,cpNdx);
+	cfCache_p->initPolMaps(muellerIndex, conjMuellerIndex);
 
 	cfs2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
 	cfwts2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
