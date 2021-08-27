@@ -113,13 +113,14 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		      //Double freq = casaVB.getFrequencies(irow)(ichan);
 		      Double dataWVal = casaVB.uvw()(2,irow);
 
-		      Int cfWNdx, cfFreqNdx;
-		      if (cfsi_extents[2] > 1)  // W-only or AW-P case. W CFs for _a_ SPW only are loaded
+		      Int cfWNdx=0, cfFreqNdx=0; // Narrow band AProjection only.
+
+		      if ((cfsi_extents[2] > 1) && (cfsi_extents[3]==1)) // W-only or WB-AWP case. All W-CFs for _a_ SPW only are loaded
 			{
 			  cfFreqNdx=0;
 			  cfWNdx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
 			}
-		      else                //A-only case.  CFs for all SPWs are loaded
+		      else if ((cfsi_extents[2] == 1) && (cfsi_extents[3]>1)) //A-only case.  CFs for all SPWs are loaded
 			{
 			  cfFreqNdx=cfb->nearestFreqNdx(vbSpw,ichan,casaVBS.conjBeams_p);
 			  cfWNdx=0;
