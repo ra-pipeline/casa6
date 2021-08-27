@@ -81,6 +81,16 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   Int vbSpw = casaVBS.vb_p->spectralWindows()(0);
   //cerr << vbSpw << " " << chanMap << endl;
   //  cerr << "------------------------------------------------------" << endl;
+
+  // CFSimpleIneders is filled in by HPGLoadCF().  It's extents
+  // therefore carries the information about CFArray that is currently
+  // on the device (GPU).  CFSI.cell_extents() are the extents in the
+  // CFBuffer indexing scheme.
+  //
+  // extents[0:5] correspond to nBaselineType, nTime/PA, nW, nFreq, nPol
+  std::array<unsigned, 5> cfsi_extents = cfsi.cell_extents();
+  //  cerr << "cfsi: "; for(auto i:cfsi_extents) cerr << i << " "; cerr << endl;
+
   unsigned hpgIRow=0;
   for(unsigned irow=startRow; irow< endRow; irow++)
     {   
@@ -104,7 +114,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		      Double dataWVal = casaVB.uvw()(2,irow);
 
 		      Int cfWNdx, cfFreqNdx;
-		      if (cfb->nW() > 1)  // W-only or AW-P case. W CFs for _a_ SPW only are loaded
+		      if (cfsi_extents[2] > 1)  // W-only or AW-P case. W CFs for _a_ SPW only are loaded
 			{
 			  cfFreqNdx=0;
 			  cfWNdx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);

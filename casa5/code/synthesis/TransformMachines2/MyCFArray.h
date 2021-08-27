@@ -39,12 +39,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return static_cast<unsigned>(m_extent.size());
     }
 
-    void setValues(const casacore::Complex* values, const unsigned i,const unsigned nx, const unsigned ny, const unsigned polNdx, const unsigned freqNdx)
+    void setValues(const casacore::Complex* values, const unsigned igrp,const unsigned nx, const unsigned ny, const unsigned polNdx, const unsigned freqNdx)
     {
       //      unsigned padding=2*oversampling();
-      unsigned k=0;
-      auto& pix = m_values[i];
-      auto& ext = m_extent[i];
+      auto& pix = m_values[igrp];
+      auto& ext = m_extent[igrp];
       // for (unsinged i=0;i<ext[0]; i++)
       // 	for (unsinged j=0; j<ext[1]; j++)
       //	  pix[((i * ext[1] + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
@@ -61,6 +60,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //      Complex max=Complex(0.0);
       
+      unsigned k=0;
       for (unsigned j=0; j<ny; j++)
       	for (unsigned i=0;i<nx; i++)
       	  {

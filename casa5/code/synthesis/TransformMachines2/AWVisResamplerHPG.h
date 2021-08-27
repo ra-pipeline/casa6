@@ -59,7 +59,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			 cf_phase_screens(), hpgPhases(), visUVW(),
 			 //hpgCFInit(0),
 			 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-			 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda)
+			 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),
+			 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1)
     {
       vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
@@ -273,6 +274,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::string HPGModelImageName_p;
     sumofweight_fp hpgSoW_p;
     hpg::Device HPGDevice_p;
+    hpg::CFSimpleIndexer cfsi_p;
   };
   }; //# NAMESPACE CASA - END
 };
