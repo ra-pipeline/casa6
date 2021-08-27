@@ -90,7 +90,7 @@ using namespace casa::refim;
 using namespace casacore;
 using namespace casa::test;
 
-//#include <synthesis/TransformMachines2/test/rWeightor.cc>
+#include <synthesis/TransformMachines2/test/rWeightor.cc>
 
 void createAWPFTMachine(const String ftmName,
 			const String modelImageName,
@@ -207,6 +207,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	string& cmplxGridName, int& ImSize, int& nW,
 	float& cellSize, string& stokes, string& refFreqStr,
 	string& phaseCenter, string& weighting,
+	string& rmode, float& robust,
 	//	int& CFBuf,int& CFOverSampling, int& MSNChan,int& MSNInt,
 	string& FTMName, string& CFCache, string& imagingMode,
 	Bool& WBAwp,string& fieldStr, string& spwStr,
@@ -248,7 +249,19 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("stokes", stokes,i);  clSetOptions("stokes",{"I","IV"});
       i=1;clgetSValp("reffreq", refFreqStr,i);  
       i=1;clgetSValp("phasecenter", phaseCenter,i);  
-      i=1;clgetSValp("weighting", weighting,i);  clSetOptions("weighting",{"natural"});
+
+      InitMap(watchPoints,exposedKeys);
+      exposedKeys.push_back("rmode");
+      exposedKeys.push_back("robust");
+      watchPoints["briggs"]=exposedKeys;
+
+      //Add watchpoints for exposing rmode and robust parameters when weight=briggs
+      i=1;clgetSValp("weighting", weighting, i ,watchPoints);
+      clSetOptions("weighting",{"natural","uniform","briggs"});
+
+      i=1;clgetSValp("rmode", rmode,i);  
+      i=1;clgetFValp("robust", robust,i);  
+      
 
       // i=1;clgetIValp("cfbuf", CFBuf,i);  
       // i=1;clgetIValp("oversampling", CFOverSampling,i);  
@@ -432,14 +445,17 @@ std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
   return std::tuple<Vector<Int>, Vector<Int> >{spwid, fieldid};
 }
 //
-// Split a std::string. This is a version that can only handle a character for delimiter.
+//-------------------------------------------------------------------------
 //
-void split(const std::string name, std::vector<std::string>& svec, const char delim)
-{
-  std::string s;
+std::string remove_extension(const std::string& path) {
+    if (path == "." || path == "..")
+        return path;
 
-  istringstream is(name);
-  while(std::getline(is,s,delim)) svec.push_back(s);
+    size_t pos = path.find_last_of("\\/.");
+    if (pos != std::string::npos && path[pos] == '.')
+        return path.substr(0, pos);
+
+    return path;
 }
 //
 //-------------------------------------------------------------------------
@@ -466,6 +482,7 @@ struct UIParams {
   char stokes[UI_MAX_STRING_LEN];
   char refFreqStr[UI_MAX_STRING_LEN];
   char weighting[UI_MAX_STRING_LEN];
+  char rmode[UI_MAX_STRING_LEN];
   char sowImageExt[UI_MAX_STRING_LEN];
   char imagingMode[UI_MAX_STRING_LEN];
 
@@ -484,6 +501,7 @@ struct UIParams {
   bool doQuit;
   bool doSPWDataIter;
 
+  float robust;
   float cellSize;
   float pbLimit;
   float posigdev[2];
@@ -504,6 +522,8 @@ struct UIParams {
     string _stokes,
     string _refFreqStr,
     string _weighting,
+    string _rmode,
+    float _robust,
     string _sowImageExt,
     string _imagingMode,
     float _cellSize,
@@ -521,7 +541,8 @@ struct UIParams {
     vector<float> _posigdev,
     Bool _doSPWDataIter,
     int _msInflationFactor)
-  : cellSize(_cellSize)
+  : robust(_robust)
+  , cellSize(_cellSize)
   , NX(_NX)
   , nW(_nW)
   , nInt(_nInt)
@@ -554,6 +575,7 @@ struct UIParams {
     CPY_STR(stokes, _stokes);
     CPY_STR(refFreqStr, _refFreqStr);
     CPY_STR(weighting, _weighting);
+    CPY_STR(rmode, _rmode);
     CPY_STR(sowImageExt, _sowImageExt);
     CPY_STR(imagingMode, _imagingMode);
 #undef CPY_STR
@@ -576,6 +598,8 @@ struct UIParams {
     string& _stokes,
     string& _refFreqStr,
     string& _weighting,
+    string& _rmode,
+    float& _robust,
     string& _sowImageExt,
     string& _imagingMode,
     float& _cellSize,
@@ -607,8 +631,10 @@ struct UIParams {
     _stokes = string(stokes);
     _refFreqStr = string(refFreqStr);
     _weighting = string(weighting);
+    _rmode = string(rmode);
     _sowImageExt = string(sowImageExt);
     _imagingMode = string(imagingMode);
+    _robust = robust;
     _cellSize = cellSize;
     _NX = NX;
     _nW = nW;
@@ -634,17 +660,17 @@ struct UIParams {
     {
       int blocklengths[4] =
         {
-          5 * UI_MAX_PATH_LEN + 10 * UI_MAX_STRING_LEN, // chars
+          5 * UI_MAX_PATH_LEN + 11 * UI_MAX_STRING_LEN, // chars
           5, // ints
           8, // bools
-          4  // floats
+          5  // floats
         };
       MPI_Aint displacements[4] =
         {
           0,
           offsetof(UIParams, NX),
           offsetof(UIParams, WBAwp),
-          offsetof(UIParams, cellSize)
+          offsetof(UIParams, robust)
         };
       MPI_Datatype types[4] =
         {
@@ -897,12 +923,11 @@ Int main(int argc, char **argv)
   string MSNBuf,ftmName=defaultFtmName,cfCache, fieldStr="", spwStr="*", uvDistStr="",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
     refFreqStr="3.0e9", weighting="natural", sowImageExt,
-    imagingMode="residual";
+    imagingMode="residual",rmode="none";
 
   float cellSize;//refFreq=3e09, freqBW=3e9;
+  float robust=0.0;
   int NX, nW=1;//cfBufferSize=512, cfOversampling=20, nW=1;
-  int nInt=200;
-  int nchan=1000;
   Bool WBAwp=true;
   Bool restartUI=false;
   Bool doPointing=false;
@@ -914,9 +939,6 @@ Int main(int argc, char **argv)
   vector<float> posigdev = {300.0,300.0};
   int msInflationFactor=1;
 
-  tpl_initialize(&argc, &argv);
-  std::atexit(tpl_finalize);
-
   int rank;
   int numRanks;
   mpi_comm_size(MPI_COMM_WORLD, &numRanks);
@@ -925,6 +947,7 @@ Int main(int argc, char **argv)
 
   // get UI parameter: load on root, then broadcast
   UIParams params;
+  int nIntDummy=0, nchanDummy=0; // SB NOTE: Ultimately delete these.  They aren't used any more.
   if (isRoot)
     {
       // because UI may call std::exit on root, while other ranks go
@@ -935,7 +958,7 @@ Int main(int argc, char **argv)
       bcastQuitOnExit= true;
       UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
          sowImageExt, cmplxGridName, NX, nW, cellSize,
-         stokes, refFreqStr, phaseCenter, weighting,
+         stokes, refFreqStr, phaseCenter, weighting, rmode, robust,
          ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
          doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
          doSPWDataIter,msInflationFactor);
@@ -968,15 +991,20 @@ Int main(int argc, char **argv)
           cerr << "MS inflation factor must divide number of ranks" << endl;
           return 1;
         }
+
       UIParams rootParams(
           MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
           imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
-          refFreqStr, weighting, sowImageExt, imagingMode,
-          cellSize, NX, nW, nInt, nchan, WBAwp, restartUI, doPointing,
+          refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
+          cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
           normalize, doPBCorr, conjBeams, pbLimit, posigdev,
           doSPWDataIter, msInflationFactor);
       params = rootParams;
     }
+
+  tpl_initialize(&argc, &argv);
+  std::atexit(tpl_finalize);
+
   bcastQuitOnExit = false;
   // broadcast params
   mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
@@ -985,8 +1013,8 @@ Int main(int argc, char **argv)
   params.unpack(
     MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
     imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
-    refFreqStr, weighting, sowImageExt, imagingMode,
-    cellSize, NX, nW, nInt, nchan, WBAwp, restartUI, doPointing,
+    refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
+    cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
     normalize, doPBCorr, conjBeams, pbLimit, posigdev,
     doSPWDataIter, msInflationFactor);
   bool const doSow = sowImageExt != "";
@@ -1126,6 +1154,15 @@ Int main(int argc, char **argv)
   PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
   if (cmplxGridName=="")
     cgrid.table().markForDelete();
+
+  weightor(vi2,
+           cgrid.coordinates(), // CSys of the sky image
+           cgrid.shape(),       // X-Y shape of the sky image
+           weighting,
+           rmode,
+           casacore::Quantity(0.0, "Jy"),  // noise
+           robust);
+
   // remove all images except the reduced one on the root rank
   if (!isRoot)
     skyImage.table().markForDelete();
@@ -1319,10 +1356,11 @@ Int main(int argc, char **argv)
           // Split any extension in imageName to construct a name with
           // same base name and extension given by sowImageExt
           std::string baseName=imageName;
-          std::vector<std::string> svec;
-          split(baseName,svec,'.');
-          baseName="";
-          for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
+          // std::vector<std::string> svec;
+          // split(baseName,svec,'.');
+          // for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
+          baseName=remove_extension(imageName);
+
           PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
 
           // Not sure what this info. is about, and if it is
@@ -1345,7 +1383,7 @@ Int main(int argc, char **argv)
   //detach the ms for cleaning up
   subMS = MeasurementSet();
   selectedMS = MeasurementSet();
-  log_l <<"OK" << LogIO::POST;
+  log_l << "...done finalizing gridding" << LogIO::POST;
   return result;
 }
 
