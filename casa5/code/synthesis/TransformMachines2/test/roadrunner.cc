@@ -488,8 +488,6 @@ struct UIParams {
 
   int NX;
   int nW;
-  int nInt;
-  int nchan;
   int msInflationFactor;
 
   bool WBAwp;
@@ -529,8 +527,6 @@ struct UIParams {
     float _cellSize,
     int _NX,
     int _nW,
-    int _nInt,
-    int _nchan,
     Bool _WBAwp,
     Bool _restartUI,
     Bool _doPointing,
@@ -545,8 +541,6 @@ struct UIParams {
   , cellSize(_cellSize)
   , NX(_NX)
   , nW(_nW)
-  , nInt(_nInt)
-  , nchan(_nchan)
   , WBAwp(_WBAwp)
   , restartUI(_restartUI)
   , doPointing(_doPointing)
@@ -605,8 +599,6 @@ struct UIParams {
     float& _cellSize,
     int& _NX,
     int& _nW,
-    int& _nInt,
-    int& _nchan,
     Bool& _WBAwp,
     Bool& _restartUI,
     Bool& _doPointing,
@@ -638,8 +630,6 @@ struct UIParams {
     _cellSize = cellSize;
     _NX = NX;
     _nW = nW;
-    _nInt = nInt;
-    _nchan = nchan;
     _WBAwp = WBAwp;
     _restartUI = restartUI;
     _doPointing = doPointing;
@@ -661,7 +651,7 @@ struct UIParams {
       int blocklengths[4] =
         {
           5 * UI_MAX_PATH_LEN + 11 * UI_MAX_STRING_LEN, // chars
-          5, // ints
+          3, // ints
           8, // bools
           5  // floats
         };
@@ -947,7 +937,6 @@ Int main(int argc, char **argv)
 
   // get UI parameter: load on root, then broadcast
   UIParams params;
-  int nIntDummy=0, nchanDummy=0; // SB NOTE: Ultimately delete these.  They aren't used any more.
   if (isRoot)
     {
       // because UI may call std::exit on root, while other ranks go
@@ -996,7 +985,7 @@ Int main(int argc, char **argv)
           MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
           imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
           refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
-          cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
+          cellSize, NX, nW, WBAwp, restartUI, doPointing,
           normalize, doPBCorr, conjBeams, pbLimit, posigdev,
           doSPWDataIter, msInflationFactor);
       params = rootParams;
@@ -1014,7 +1003,7 @@ Int main(int argc, char **argv)
     MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
     imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
     refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
-    cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
+    cellSize, NX, nW, WBAwp, restartUI, doPointing,
     normalize, doPBCorr, conjBeams, pbLimit, posigdev,
     doSPWDataIter, msInflationFactor);
   bool const doSow = sowImageExt != "";
