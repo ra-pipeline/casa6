@@ -2709,7 +2709,20 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
     }
     return (firstRow || internalRow) ;
   }
-  void FTMachine::setCFCache(CountedPtr<CFCache>& /*cfc*/, const Bool /*loadCFC*/) 
+
+  std::shared_ptr<std::complex<double>> FTMachine::getGridPtr(size_t& size) const
+  {
+    size = 0;
+    return std::shared_ptr<std::complex<double>>();
+  }
+
+  std::shared_ptr<double> FTMachine::getSumWeightsPtr(size_t& size) const
+  {
+    size = 0;
+    return std::shared_ptr<double>();
+  }
+
+  void FTMachine::setCFCache(CountedPtr<CFCache>& /*cfc*/, const Bool /*loadCFC*/)
   {
     throw(AipsError("FTMachine::setCFCache() directly called!"));
   }

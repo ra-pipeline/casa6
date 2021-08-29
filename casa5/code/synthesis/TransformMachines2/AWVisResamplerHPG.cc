@@ -94,8 +94,8 @@ namespace casa{
 	//	cerr << mValues[i] << " " << tt[i] << endl;
 	for(unsigned j=0;j<mValues[i].size();j++)
 	  {
-	    //	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
-	    muellerIndexes[j][mValues[i][j]%N]=1;
+	    muellerIndexes[j][mValues[i][j]%N]=tt[i][j];
+	    //muellerIndexes[j][mValues[i][j]%N]=1;
 	  }
       }
 
@@ -173,7 +173,7 @@ namespace casa{
   //  
   // This is a global method, used in AWVRHPG::DataToGrid_impl().
   template <unsigned N>
-  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
+  hpg::Gridder* AWVisResamplerHPG::initGridder2(const hpg::Device HPGDevice_l,
 			     const uInt& NProcs,
 			     const hpg::CFArray* cfArray_ptr,
 			     const std::array<unsigned, 4>& grid_size,
@@ -197,7 +197,8 @@ namespace casa{
       log_l << "Per VB:  nAnt: " << nAntenna << ", nChannel: " << nChannel << LogIO::POST;
 
       if (!hpg::is_initialized()) hpg::initialize();
-      //hpg::initialize();
+
+
 	{
 	  std::vector<std::array<int, N> > mueller_indexes,conjugate_mueller_indexes;
 
@@ -280,9 +281,10 @@ namespace casa{
     LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(DCompelx)"));
     log_l << "Finalizing gridding..." << LogIO::POST;
 
-    hpgGridder_p->shift_grid(hpg::ShiftDirection::FORWARD);
+
+    hpgGridder_p->shift_grid(ShiftDirection::FORWARD);
     hpgGridder_p->apply_grid_fft();
-    hpgGridder_p->shift_grid(hpg::ShiftDirection::BACKWARD);
+    hpgGridder_p->shift_grid(ShiftDirection::BACKWARD);
 
     GatherGrids(griddedData,sumwt);
 
@@ -290,8 +292,10 @@ namespace casa{
     hpgGridder_p->reset_grid();
     if (hpgGridder_p != NULL) delete hpgGridder_p;
     hpgGridder_p=NULL;
-    if (hpg::is_initialized()) hpg::finalize();
-    //    hpg::finalize();
+
+
+    if (isHPGCustodian_p) hpg::finalize();
+
     log_l << "...done finalizing gridding" << LogIO::POST;
   } 
   void AWVisResamplerHPG::GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
@@ -447,12 +451,12 @@ namespace casa{
     // Below is the following sequence of operations on the GPU: shift -> FFT -> shift.
     // The second shift is equivalent of applying a phase shift corresponding to N/2 pixels. I think...
 
-    hpgGridder_p->shift_model(hpg::ShiftDirection::FORWARD);                                 // <============= shift_model()
+
+    hpgGridder_p->shift_model(ShiftDirection::FORWARD);                                 // <============= shift_model()
 
     err = hpgGridder_p->apply_model_fft(norm,FFTSign::NEGATIVE); // <============= apply_model_fft()
     if (err) log_l << "Gridder::apply_model_fft() failed.  Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
-    
-    hpgGridder_p->shift_model(hpg::ShiftDirection::BACKWARD);                                 // <============= shift_model()
+    hpgGridder_p->shift_model(ShiftDirection::BACKWARD);                                 // <============= shift_model()
 
     log_l << "...finished FFT." << LogIO::POST;
 
@@ -518,7 +522,7 @@ namespace casa{
       //
       // Page-in the new CFs and load them on the device upon SPW change.
       //
-      hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
+      //hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
 
       // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
       bool reloadCFs = (((cachedVBSpw_p != vbSpw) &&                        // when data for a new SPW arrives,
@@ -529,6 +533,7 @@ namespace casa{
       int nVBChannels = vbs.vb_p->nChannels();
       bool do_degrid=(HPGModelImageName_p != "");
       
+      Vector<Int> wNdxList, spwNdxList;
       if (cachedVBSpw_p != vbSpw)
 	{
 	  cachedVBSpw_p = vbSpw;
@@ -560,7 +565,6 @@ namespace casa{
 
 	  if (reloadCFs)
 	    {
-	      Vector<Int> wNdxList, spwNdxList;
 	      // If wplanes == 1, make a list of all SPW CFs.  If
 	      // wplanes > 1, make a list of all W CFs for the current
 	      // SPW.
@@ -580,7 +584,7 @@ namespace casa{
 
 	      // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
 	      auto ret= loadCF(vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
-	      cfsi=std::get<1>(ret);
+	      cfsi_p=std::get<1>(ret);
 	      if (std::get<0>(ret))
 		{
 		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
@@ -610,7 +614,7 @@ namespace casa{
 					  chanMap_p, polMap_p,
 					  conjMNdx, conjMVals,
 					  dphase_p,pointingOffsets,
-					  cfsi);
+					  cfsi_p);
 
       // Add to the list only if the hpgVB holds any data. This guard
       // is required since in the loop below we also count the number
@@ -652,5 +656,37 @@ namespace casa{
   //
   //-----------------------------------------------------------------------------------
   //
+
+  std::shared_ptr<std::complex<double>> AWVisResamplerHPG::getGridPtr(size_t& size) const
+  {
+    if (hpgGridder_p)
+      {
+        hpgGridder_p->fence();
+        size = hpgGridder_p->grid_values_span();
+        return hpgGridder_p->grid_values_ptr();
+      }
+    else
+      {
+        size = 0;
+        return std::shared_ptr<std::complex<double>>();
+      }
+  }
+
+  std::shared_ptr<double> AWVisResamplerHPG::getSumWeightsPtr(size_t& size) const
+  {
+    if (hpgGridder_p)
+      {
+        hpgGridder_p->fence();
+        size = hpgGridder_p->grid_weights_span();
+        return hpgGridder_p->grid_weights_ptr();
+      }
+    else
+      {
+        size = 0;
+        return std::shared_ptr<double>();
+      }
+  }
+
+
   using namespace casacore;
 };// end namespace casa

@@ -1409,6 +1409,7 @@ else()
     casa_add_module( graphics CASACORE X11 WCSLIB )
   endif()
 endif()
+
 SET(HPG_LIBRARIES /export/home/gpuhost001/mpokorny/casa_hpg_debug/lib64/libhpg.so)
 SET(HPG_INCLUDE_DIRS /export/home/gpuhost001/mpokorny/casa_hpg_debug/include)
 SET(PARAFEED_INCLUDES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)

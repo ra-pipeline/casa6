@@ -1,31 +1,18 @@
-int getNearestSpw(const Vector<Double>& fList, const Double& freq)
-{
-  int n = fList.nelements();
-  std::vector<double> stdList(n);
-  for (int i=0; i<n; i++)
-    stdList[i] = fList[i];
-  int refSpw;
-  Double ref = SynthesisUtils::stdNearestValue(stdList, freq, refSpw);
-  return refSpw;
-}
-
-// int getNearestSpw(const VisBuffer2& vb, const Double& freq)
+// int getNearestSpw(const Vector<Double>& fList, const Double& freq)
 // {
-//   // const Vector<Double> fList(vb.subtableColumns().spectralWindow().refFrequency().get());
-//   // return getNearestSpw(fList, freq);
-
-//   // int nSpw=vb.subtableColumns().spectralWindow().nrow();
-//   // std::vector<double> spwRefFreq(nSpw);
-//   // for (int i=0; i<nSpw; i++)
-//   //   spwRefFreq[i] = vb.subtableColumns().spectralWindow().refFrequency()(i);
-//   // int refSpw;
-//   // Double ref = SynthesisUtils::stdNearestValue(spwRefFreq, freq, refSpw);
-//   // return refSwp;
+//   int n = fList.nelements();
+//   std::vector<double> stdList(n);
+//   for (int i=0; i<n; i++)
+//     stdList[i] = fList[i];
+//   int refSpw;
+//   Double ref = SynthesisUtils::stdNearestValue(stdList, freq, refSpw);
+//   return refSpw;
 // }
-  //
-  //-----------------------------------------------------------------------------------
-  // Page-in the required CFs and load them on the device.
-  //
+
+//
+//-----------------------------------------------------------------------------------
+// Page-in the required CFs and load them on the device.
+//
 std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> 
 AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 			  Vector<Int>& wNdxList,
@@ -59,7 +46,11 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
     {
       Float s;
       int dummyWNdx=0;
-      int refSpw = getNearestSpw(fVals,vbs.imRefFreq_p);
+
+      int refSpw;
+      //refSpw = getNearestSpw(fVals,vbs.imRefFreq_p);
+      //Double ref =
+      SynthesisUtils::stdNearestValue(fVals.tovector(), vbs.imRefFreq_p, refSpw);
       cerr << "RefSpw, W, F, RefFreq: "
 	   << refSpw << " " << wVals.nelements() << " " << fVals.nelements() << " " << vbs.imRefFreq_p
 	   << endl;

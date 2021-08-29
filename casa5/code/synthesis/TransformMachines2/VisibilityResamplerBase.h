@@ -146,7 +146,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     const casacore::Vector<casacore::Int> getCFMap() {return cfMap_p;};
     const casacore::Vector<casacore::Int> getConjCFMap() {return conjCFMap_p;};
 
-    
+    // get pointers to storage for gridded visibilities or weight;
+    // size to number of elements in storage; may not be implemented
+    // by all sub-classes, if not, will return empty shared_ptr and
+    // size equal to 0
+    virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const;
+    virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const;
+
     virtual void releaseBuffers() = 0;
 //    VBRow2CFMapType& getVBRow2CFMap() {return vbRow2CFMap_p;};
     VB2CFBMap& getVBRow2CFBMap() {return *vb2CFBMap_p;};

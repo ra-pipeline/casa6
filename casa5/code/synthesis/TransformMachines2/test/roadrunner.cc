@@ -24,6 +24,9 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#define ROADRUNNER_USE_HPG 1
+//#undef ROADRUNNER_USE_MPI 
+
 #include <measures/Measures/Stokes.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
 #include <coordinates/Coordinates/DirectionCoordinate.h>
@@ -47,15 +50,14 @@
 #include <casa/namespace.h>
 #include <casa/OS/Directory.h>
 #include <casa/Utilities/Regex.h>
+#include <casa/Logging/LogFilter.h>
 #include <synthesis/TransformMachines2/test/MakeMS.h>
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
 //#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
-#include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/EVLAAperture.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
-#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
 #include <synthesis/TransformMachines2/VBStore.h>
 #include <images/Images/ImageUtilities.h>
@@ -66,7 +68,19 @@
 #include <cl.h> // C++ized version
 #include <clinteract.h>
 #include <msvis/MSVis/ViFrequencySelection.h>
-#include <hpg/hpg.hpp>
+
+#ifdef ROADRUNNER_USE_HPG
+# include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
+# include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
+# include <hpg/hpg.hpp>
+#endif
+#ifdef ROADRUNNER_USE_MPI
+# include <mpi.h>
+#endif
+#include <cstddef>
+#include <cstdlib>
+#include <cstring>
+#include <chrono>
 
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
@@ -76,7 +90,7 @@ using namespace casa::refim;
 using namespace casacore;
 using namespace casa::test;
 
-//#include <synthesis/TransformMachines2/test/rWeightor.cc>
+#include <synthesis/TransformMachines2/test/rWeightor.cc>
 
 void createAWPFTMachine(const String ftmName,
 			const String modelImageName,
@@ -137,8 +151,12 @@ void createAWPFTMachine(const String ftmName,
   // Construct the appropriate re-sampler.
   //
   CountedPtr<refim::VisibilityResamplerBase> visResampler;
-  if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG();
+#ifdef ROADRUNNER_USE_HPG
+  if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG(false);
   else visResampler = new refim::AWVisResampler();
+#else // !ROADRUNNER_USE_HPG
+  visResampler = new refim::AWVisResampler();
+#endif // ROADRUNNER_USE_HPG
   visResampler->setModelImage(modelImageName);
   //
   // Construct and initialize the CF cache object.
@@ -189,6 +207,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	string& cmplxGridName, int& ImSize, int& nW,
 	float& cellSize, string& stokes, string& refFreqStr,
 	string& phaseCenter, string& weighting,
+	string& rmode, float& robust,
 	//	int& CFBuf,int& CFOverSampling, int& MSNChan,int& MSNInt,
 	string& FTMName, string& CFCache, string& imagingMode,
 	Bool& WBAwp,string& fieldStr, string& spwStr,
@@ -199,8 +218,8 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	Bool& conjBeams,
 	Float& pbLimit,
 	vector<float> &posigdev,
-	Bool& doSPWDataIter
-	)
+	Bool& doSPWDataIter,
+	int& msInflationFactor)
 {
   if (!restart)
     {
@@ -230,15 +249,31 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("stokes", stokes,i);  clSetOptions("stokes",{"I","IV"});
       i=1;clgetSValp("reffreq", refFreqStr,i);  
       i=1;clgetSValp("phasecenter", phaseCenter,i);  
-      i=1;clgetSValp("weighting", weighting,i);  clSetOptions("weighting",{"natural"});
+
+      InitMap(watchPoints,exposedKeys);
+      exposedKeys.push_back("rmode");
+      exposedKeys.push_back("robust");
+      watchPoints["briggs"]=exposedKeys;
+
+      //Add watchpoints for exposing rmode and robust parameters when weight=briggs
+      i=1;clgetSValp("weighting", weighting, i ,watchPoints);
+      clSetOptions("weighting",{"natural","uniform","briggs"});
+
+      i=1;clgetSValp("rmode", rmode,i);  
+      i=1;clgetFValp("robust", robust,i);  
+      
 
       // i=1;clgetIValp("cfbuf", CFBuf,i);  
       // i=1;clgetIValp("oversampling", CFOverSampling,i);  
       // i=1;clgetIValp("nchan", MSNChan,i);  
       // i=1;clgetIValp("nint", MSNInt,i);  
       i=1;clgetIValp("wplanes", nW,i);  
+#ifdef ROADRUNNER_USE_HPG
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awphpg","awproject"});
-      i=1;clgetSValp("cfcache", CFCache,i); 
+#else // !ROADRUNNER_USE_HPG
+      i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awproject"});
+#endif // ROADRUNNER_USE_HPG
+      i=1;clgetSValp("cfcache", CFCache,i);
       i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","residual"});
       i=1;clgetBValp("wbawp", WBAwp,i); 
       i=1;clgetSValp("field", fieldStr,i);
@@ -247,7 +282,11 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetBValp("pbcor", doPBCorr,i);
       i=1;clgetBValp("conjbeams", conjBeams,i);
       i=1;clgetFValp("pblimit", pbLimit,i);
-
+#ifdef ROADRUNNER_SUPPORT_MS_INFLATION
+      i=1;clgetIValp("msinflation", msInflationFactor,i);
+#else // !ROADRUNNER_SUPPORT_MS_INFLATION
+      msInflationFactor = 1;
+#endif // ROADRUNNER_SUPPORT_MS_INFLATION
       InitMap(watchPoints,exposedKeys);
       exposedKeys.push_back("pointingoffsetsigdev");
       watchPoints["1"]=exposedKeys;
@@ -398,51 +437,497 @@ std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
   if (!exprNode.isNull())
     {
       selectedMS = MS(thems(exprNode));
+      // TODO: should the following statements be moved outside this
+      // block?
       spwid=msSelection.getSpwList();
       fieldid=msSelection.getFieldList();
     }
   return std::tuple<Vector<Int>, Vector<Int> >{spwid, fieldid};
 }
 //
-// Split a std::string. This is a version that can only handle a character for delimiter.
+//-------------------------------------------------------------------------
 //
-void split(const std::string name, std::vector<std::string>& svec, const char delim)
-{
-  std::string s;
+std::string remove_extension(const std::string& path) {
+    if (path == "." || path == "..")
+        return path;
 
-  istringstream is(name);
-  while(std::getline(is,s,delim)) svec.push_back(s);
+    size_t pos = path.find_last_of("\\/.");
+    if (pos != std::string::npos && path[pos] == '.')
+        return path.substr(0, pos);
+
+    return path;
 }
 //
 //-------------------------------------------------------------------------
 //
-class LibHPG
-{
-public:
-  LibHPG() {hpg::initialize();}
-  ~LibHPG() {hpg::finalize();}
+//
+//-------------------------------------------------------------------------
+//
+
+#define UI_MAX_STRING_LEN 48
+#define UI_MAX_PATH_LEN 1024
+
+struct UIParams {
+  char MSNBuf[UI_MAX_PATH_LEN];
+  char cfCache[UI_MAX_PATH_LEN];
+  char imageName[UI_MAX_PATH_LEN];
+  char modelImageName[UI_MAX_PATH_LEN];
+  char cmplxGridName[UI_MAX_PATH_LEN];
+
+  char ftmName[UI_MAX_STRING_LEN];
+  char fieldStr[UI_MAX_STRING_LEN];
+  char spwStr[UI_MAX_STRING_LEN];
+  char uvDistStr[UI_MAX_STRING_LEN];
+  char phaseCenter[UI_MAX_STRING_LEN];
+  char stokes[UI_MAX_STRING_LEN];
+  char refFreqStr[UI_MAX_STRING_LEN];
+  char weighting[UI_MAX_STRING_LEN];
+  char rmode[UI_MAX_STRING_LEN];
+  char sowImageExt[UI_MAX_STRING_LEN];
+  char imagingMode[UI_MAX_STRING_LEN];
+
+  int NX;
+  int nW;
+  int nInt;
+  int nchan;
+  int msInflationFactor;
+
+  bool WBAwp;
+  bool restartUI;
+  bool doPointing;
+  bool normalize;
+  bool doPBCorr;
+  bool conjBeams;
+  bool doQuit;
+  bool doSPWDataIter;
+
+  float robust;
+  float cellSize;
+  float pbLimit;
+  float posigdev[2];
+
+  UIParams() {}
+
+  UIParams(
+    string _MSNBuf,
+    string _ftmName,
+    string _cfCache,
+    string _fieldStr,
+    string _spwStr,
+    string _uvDistStr,
+    string _imageName,
+    string _modelImageName,
+    string _cmplxGridName,
+    string _phaseCenter,
+    string _stokes,
+    string _refFreqStr,
+    string _weighting,
+    string _rmode,
+    float _robust,
+    string _sowImageExt,
+    string _imagingMode,
+    float _cellSize,
+    int _NX,
+    int _nW,
+    int _nInt,
+    int _nchan,
+    Bool _WBAwp,
+    Bool _restartUI,
+    Bool _doPointing,
+    Bool _normalize,
+    Bool _doPBCorr,
+    Bool _conjBeams,
+    Float _pbLimit,
+    vector<float> _posigdev,
+    Bool _doSPWDataIter,
+    int _msInflationFactor)
+  : robust(_robust)
+  , cellSize(_cellSize)
+  , NX(_NX)
+  , nW(_nW)
+  , nInt(_nInt)
+  , nchan(_nchan)
+  , WBAwp(_WBAwp)
+  , restartUI(_restartUI)
+  , doPointing(_doPointing)
+  , normalize(_normalize)
+  , doPBCorr(_doPBCorr)
+  , conjBeams(_conjBeams)
+  , doQuit(false)
+  , pbLimit(_pbLimit)
+  , doSPWDataIter(_doSPWDataIter)
+  , msInflationFactor(_msInflationFactor) {
+
+#define CPY_STR(d, s) do {                      \
+      strncpy(d, s.c_str(), sizeof(d));         \
+      d[sizeof(d) - 1] = '\0';                  \
+    } while(0)
+    CPY_STR(MSNBuf, _MSNBuf);
+    CPY_STR(ftmName, _ftmName);
+    CPY_STR(cfCache, _cfCache);
+    CPY_STR(fieldStr, _fieldStr);
+    CPY_STR(spwStr, _spwStr);
+    CPY_STR(uvDistStr, _uvDistStr);
+    CPY_STR(imageName, _imageName);
+    CPY_STR(modelImageName, _modelImageName);
+    CPY_STR(cmplxGridName, _cmplxGridName);
+    CPY_STR(phaseCenter, _phaseCenter);
+    CPY_STR(stokes, _stokes);
+    CPY_STR(refFreqStr, _refFreqStr);
+    CPY_STR(weighting, _weighting);
+    CPY_STR(rmode, _rmode);
+    CPY_STR(sowImageExt, _sowImageExt);
+    CPY_STR(imagingMode, _imagingMode);
+#undef CPY_STR
+    posigdev[0] = _posigdev[0];
+    posigdev[1] = _posigdev[1];
+  };
+
+  void
+  unpack(
+    string& _MSNBuf,
+    string& _ftmName,
+    string& _cfCache,
+    string& _fieldStr,
+    string& _spwStr,
+    string& _uvDistStr,
+    string& _imageName,
+    string& _modelImageName,
+    string& _cmplxGridName,
+    string& _phaseCenter,
+    string& _stokes,
+    string& _refFreqStr,
+    string& _weighting,
+    string& _rmode,
+    float& _robust,
+    string& _sowImageExt,
+    string& _imagingMode,
+    float& _cellSize,
+    int& _NX,
+    int& _nW,
+    int& _nInt,
+    int& _nchan,
+    Bool& _WBAwp,
+    Bool& _restartUI,
+    Bool& _doPointing,
+    Bool& _normalize,
+    Bool& _doPBCorr,
+    Bool& _conjBeams,
+    Float& _pbLimit,
+    vector<float>& _posigdev,
+    Bool& _doSPWDataIter,
+    int& _msInflationFactor) {
+
+    _MSNBuf = string(MSNBuf);
+    _ftmName = string(ftmName);
+    _cfCache = string(cfCache);
+    _fieldStr = string(fieldStr);
+    _spwStr = string(spwStr);
+    _uvDistStr = string(uvDistStr);
+    _imageName = string(imageName);
+    _modelImageName = string(modelImageName);
+    _cmplxGridName = string(cmplxGridName);
+    _phaseCenter = string(phaseCenter);
+    _stokes = string(stokes);
+    _refFreqStr = string(refFreqStr);
+    _weighting = string(weighting);
+    _rmode = string(rmode);
+    _sowImageExt = string(sowImageExt);
+    _imagingMode = string(imagingMode);
+    _robust = robust;
+    _cellSize = cellSize;
+    _NX = NX;
+    _nW = nW;
+    _nInt = nInt;
+    _nchan = nchan;
+    _WBAwp = WBAwp;
+    _restartUI = restartUI;
+    _doPointing = doPointing;
+    _normalize = normalize;
+    _doPBCorr = doPBCorr;
+    _conjBeams = conjBeams;
+    _pbLimit = pbLimit;
+    _posigdev.resize(2);
+    _posigdev[0] = posigdev[0];
+    _posigdev[1] = posigdev[1];
+    _doSPWDataIter = doSPWDataIter;
+    _msInflationFactor = msInflationFactor;
+  }
+
+#ifdef ROADRUNNER_USE_MPI
+  static MPI_Datatype datatype;
+  static MPI_Datatype compute_datatype()
+    {
+      int blocklengths[4] =
+        {
+          5 * UI_MAX_PATH_LEN + 11 * UI_MAX_STRING_LEN, // chars
+          5, // ints
+          8, // bools
+          5  // floats
+        };
+      MPI_Aint displacements[4] =
+        {
+          0,
+          offsetof(UIParams, NX),
+          offsetof(UIParams, WBAwp),
+          offsetof(UIParams, robust)
+        };
+      MPI_Datatype types[4] =
+        {
+          MPI_CHAR,
+          MPI_INT,
+          MPI_C_BOOL,
+          MPI_FLOAT
+        };
+      MPI_Datatype result;
+      MPI_Type_create_struct(4, blocklengths, displacements, types, &result);
+      return result;
+    }
+#else
+  static int datatype;
+  static int compute_datatype()
+    {
+      return 0;
+    }
+#endif
+
 };
-//
-//-------------------------------------------------------------------------
-//
-//
-//-------------------------------------------------------------------------
-//
+
+#ifdef ROADRUNNER_USE_MPI
+MPI_Datatype UIParams::datatype;
+
+void mpi_init(int* argc, char*** argv)
+{
+  const int req = MPI_THREAD_FUNNELED;
+  int prov = -1;
+  MPI_Init_thread(argc, argv, req, &prov);
+  if (prov < req)
+    {
+      std::cerr << "Available MPI thread level ("
+                << prov
+                << ") is lower than required level ("
+                << req
+                << ")"
+                << std::endl;
+      exit(1);
+  }
+}
+
+void mpi_finalize()
+{
+  MPI_Finalize();
+}
+
+int mpi_comm_size(MPI_Comm comm, int* size)
+{
+  return MPI_Comm_size(comm, size);
+}
+
+int mpi_comm_rank(MPI_Comm comm, int* rank)
+{
+  return MPI_Comm_rank(comm, rank);
+}
+
+int mpi_barrier(MPI_Comm comm)
+{
+  return MPI_Barrier(comm);
+}
+
+int mpi_bcast(
+  void *buffer, int count, MPI_Datatype datatype, int root,
+  MPI_Comm comm)
+{
+  return MPI_Bcast(buffer, count, datatype, root, comm);
+}
+
+int mpi_reduce(
+  const void* sendbuf, void* recvbuf, int count,
+  MPI_Datatype datatype, MPI_Op op, int root, MPI_Comm comm)
+{
+  return MPI_Reduce(sendbuf, recvbuf, count, datatype, op, root, comm);
+}
+
+int mpi_type_commit(MPI_Datatype* dt)
+{
+  return MPI_Type_commit(dt);
+}
+
+int mpi_type_free(MPI_Datatype* dt)
+{
+  return MPI_Type_free(dt);
+}
+
+#ifdef ROADRUNNER_USE_HPG
+template <typename T>
+struct mpi_datatype {
+  static MPI_Datatype constexpr value = MPI_DATATYPE_NULL;
+};
+template <>
+struct mpi_datatype<std::complex<double>> {
+  static MPI_Datatype constexpr value = MPI_C_DOUBLE_COMPLEX;
+};
+template <>
+struct mpi_datatype<std::complex<float>> {
+  static MPI_Datatype constexpr value = MPI_C_COMPLEX;
+};
+template <>
+struct mpi_datatype<double> {
+  static MPI_Datatype constexpr value = MPI_DOUBLE;
+};
+template <>
+struct mpi_datatype<float> {
+  static MPI_Datatype constexpr value = MPI_FLOAT;
+};
+
+constexpr MPI_Datatype gridValueDatatype =
+  mpi_datatype<hpg::GridValueArray::value_type>::value;
+constexpr MPI_Datatype gridWeightDatatype =
+  mpi_datatype<hpg::GridWeightArray::value_type>::value;
+#else // !ROADRUNNER_USE_HPG
+// TODO: can this be determined from a CASA data type definition?
+constexpr MPI_Datatype gridValueDatatype = MPI_C_DOUBLE_COMPLEX;
+constexpr MPI_Datatype gridWeightDatatype = MPI_DOUBLE;
+#endif // ROADRUNNER_USE_HPG
+
+#else // !ROADRUNNER_USE_MPI
+int UIParams::datatype;
+
+void mpi_init(int*, char***)
+{
+  // no-op
+}
+
+void mpi_finalize()
+{
+  // no-op
+}
+
+int mpi_comm_size(int, int* size)
+{
+  *size = 1;
+  return 0;
+}
+
+int mpi_comm_rank(int, int* rank)
+{
+  *rank = 0;
+  return 0;
+}
+
+int mpi_barrier(int)
+{
+  // no-op
+  return 0;
+}
+
+int mpi_bcast(void *, int, int, int, int)
+{
+  // no-op
+  return 0;
+}
+
+int mpi_reduce(const void*, void*, size_t, int, int, int, int)
+{
+  // no-op
+  return 0;
+}
+
+int mpi_type_commit(int*)
+{
+  // no-op
+  return 0;
+}
+
+int mpi_type_free(int*)
+{
+  // no-op
+  return 0;
+}
+
+#define MPI_COMM_WORLD 0
+#define MPI_IN_PLACE nullptr
+#define MPI_SUM 0
+#define MPI_UNSIGNED_LONG 0
+int const gridValueDatatype = 0;
+int const gridWeightDatatype = 0;
+
+#endif // ROADRUNNER_USE_MPI
+
+#ifdef ROADRUNNER_USE_HPG
+bool hpg_initialize()
+{
+  return hpg::initialize();
+}
+void hpg_finalize()
+{
+  hpg::finalize();
+}
+#else // !ROADRUNNER_USE_HPG
+bool hpg_initialize()
+{
+  return true;
+}
+void hpg_finalize()
+{
+  // no-op
+}
+#endif // ROADRUNNER_USE_HPG
+
+// we need a global variable to know whether the call to UI() on the
+// root rank has returned normally or called exit(), because an exit()
+// leaves a broadcast pending
+bool bcastQuitOnExit;
+std::chrono::time_point<std::chrono::steady_clock> startTime;
+
+void tpl_initialize(int* argc, char*** argv)
+{
+  mpi_init(argc, argv);
+  mpi_barrier(MPI_COMM_WORLD);
+  startTime = std::chrono::steady_clock::now();
+  hpg_initialize();
+  UIParams::datatype = UIParams::compute_datatype();
+  mpi_type_commit(&UIParams::datatype);
+}
+
+void tpl_finalize()
+{
+  if (bcastQuitOnExit) {
+    UIParams params;
+    params.doQuit = true;
+    mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
+  }
+  mpi_type_free(&UIParams::datatype);
+  hpg_finalize();
+  mpi_barrier(MPI_COMM_WORLD);
+  auto endTime = std::chrono::steady_clock::now();
+  std::chrono::duration<double> runtime = endTime - startTime;
+  int rank;
+  mpi_comm_rank(MPI_COMM_WORLD, &rank);
+  mpi_finalize();
+  if (rank == 0)
+    std::cout << "roadrunner runtime: " << runtime.count()
+              << " sec" << std::endl;
+}
+
+#ifdef ROADRUNNER_USE_HPG
+static const char* defaultFtmName = "awphpg";
+#else // !ROADRUNNER_USE_HPG
+static const char* defaultFtmName = "awproject";
+#endif // ROADRUNNER_USE_HPG
 
 Int main(int argc, char **argv)
 {
   //
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
-  string MSNBuf,ftmName="awphpg",cfCache, fieldStr="", spwStr="*", uvDistStr="",
+  string MSNBuf,ftmName=defaultFtmName,cfCache, fieldStr="", spwStr="*", uvDistStr="",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
     refFreqStr="3.0e9", weighting="natural", sowImageExt,
-    imagingMode="residual";
+    imagingMode="residual",rmode="none";
 
   float cellSize;//refFreq=3e09, freqBW=3e9;
+  float robust=0.0;
   int NX, nW=1;//cfBufferSize=512, cfOversampling=20, nW=1;
-  int nInt=200;
-  int nchan=1000;
   Bool WBAwp=true;
   Bool restartUI=false;
   Bool doPointing=false;
@@ -450,336 +935,455 @@ Int main(int argc, char **argv)
   Bool doPBCorr= true;
   Bool conjBeams= true;
   Float pbLimit=1e-3;
-  bool doSPWDataIter=false;
+  Bool doSPWDataIter=false;
   vector<float> posigdev = {300.0,300.0};
+  int msInflationFactor=1;
 
-  // RENTER:
-  UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName, sowImageExt, cmplxGridName, NX, nW, cellSize,
-     stokes, refFreqStr, phaseCenter, weighting,
-     ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,doSPWDataIter);
-  set_terminate(NULL);
+  int rank;
+  int numRanks;
+  mpi_comm_size(MPI_COMM_WORLD, &numRanks);
+  mpi_comm_rank(MPI_COMM_WORLD, &rank);
+  bool const isRoot = rank == 0;
+
+  // get UI parameter: load on root, then broadcast
+  UIParams params;
+  int nIntDummy=0, nchanDummy=0; // SB NOTE: Ultimately delete these.  They aren't used any more.
+  if (isRoot)
+    {
+      // because UI may call std::exit on root, while other ranks go
+      // straight to mpi_bcast, we track whether parameter processing
+      // completed normally through a global variable, which is used
+      // in tpl_finalize() (an exit handler) to complete the bcast if
+      // needed
+      bcastQuitOnExit= true;
+      UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
+         sowImageExt, cmplxGridName, NX, nW, cellSize,
+         stokes, refFreqStr, phaseCenter, weighting, rmode, robust,
+         ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
+         doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
+         doSPWDataIter,msInflationFactor);
+      set_terminate(NULL);
+      // do some input parameter checking now; return on error before
+      // bcastQuitOnExit is set to false ensures bcast completion in
+      // that cast
+      if (phaseCenter == "")
+        {
+          cerr << "The phasecenter parameter needs to be set" << endl;
+          return 1;
+        }
+      if (refFreqStr == "")
+        {
+          cerr << "The reffreq parameter needs to be set" << endl;
+          return 1;
+        }
+      if (NX <= 0)
+        {
+          cerr << "The imsize parameter needs to be set to a positive finite value" << endl;
+          return 1;
+        }
+      if (cellSize <= 0)
+        {
+          cerr << "The cellsize parameter needs to be set to a positive finite value" << endl;
+          return 1;
+        }
+      if (numRanks % msInflationFactor != 0)
+        {
+          cerr << "MS inflation factor must divide number of ranks" << endl;
+          return 1;
+        }
+
+      UIParams rootParams(
+          MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
+          imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
+          refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
+          cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
+          normalize, doPBCorr, conjBeams, pbLimit, posigdev,
+          doSPWDataIter, msInflationFactor);
+      params = rootParams;
+    }
+
+  tpl_initialize(&argc, &argv);
+  std::atexit(tpl_finalize);
+
+  bcastQuitOnExit = false;
+  // broadcast params
+  mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
+  if (params.doQuit) // quit when root has told us to quit
+    return 0;
+  params.unpack(
+    MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
+    imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
+    refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
+    cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
+    normalize, doPBCorr, conjBeams, pbLimit, posigdev,
+    doSPWDataIter, msInflationFactor);
+  bool const doSow = sowImageExt != "";
+  // to prevent using the same image name by all ranks, we insert
+  // substrings into the given image name that encode the rank number
+  // on all ranks but the root
+  string imageNamePrefix =
+    imageName.substr(0, imageName.find_last_of("."));
+  if (!isRoot)
+    {
+      string imageNameSuffix =
+        imageName.substr(imageName.find_last_of("."));
+      imageName =
+        imageNamePrefix + "." + std::to_string(rank) + imageNameSuffix;
+    }
+
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
   //
-  LogIO log_l(LogOrigin("roadrunner","main"));
-  
-  //  restartUI=false;
 
-  // std::stringstream strNChan,strNInt;
-  
-  // strNChan << nchan;
-  // strNInt << nInt;
+  int result = 0;
   Timer timer;
   double griddingTime=0;
-  try
+
+  // NB: No exception handling is intentional (for now). It's better
+  // to have the program crash than hang due to uncompleted collective
+  // MPI calls. Exception handling could be re-introduced, but only
+  // with careful consideration of all MPI function call sequences.
+  unsigned const ranksPerMS = numRanks / msInflationFactor;
+
+  {
+    Directory dirObj(modelImageName);
+    if ((modelImageName!="") && ((!dirObj.exists()) || (!dirObj.isReadable())))
+      {
+        std::string msg;
+        msg="Model image \""+modelImageName + "\" not found.";
+        throw(AipsError(msg));
+      }
+  }
+
+  //-------------------------------------------------------------------
+  // Load the selected MS.  The original ms (thems), the selected
+  // MS and the MSSelection objects are modified.  The selected
+  // list of SPW and FIELD IDs are returned as a std::tuple.
+  //
+  MSSelection msSelection;
+  MS theMS, selectedMS;
+  //	String msname=MSNBuf;
+  Vector<int> spwid, fieldid;
+  LogFilter filter(isRoot ? LogMessage::NORMAL : LogMessage::WARN);
+  LogSink::globalSink().filter(filter);
+  LogIO log_l(LogOrigin("roadrunner","main"));
+  log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, "
+        << "setting up data iterators...all that boring stuff."
+        << LogIO::POST;
+  auto lists = loadMS(MSNBuf,
+                      spwStr,
+                      fieldStr,
+                      uvDistStr,
+                      theMS,
+                      selectedMS,
+                      msSelection);
+  spwid=std::get<0>(lists);
+  fieldid=std::get<1>(lists);
+
+  if (WBAwp && (spwid.nelements() > 1) && (nW > 1)) // AW-Projection.
+    doSPWDataIter=true;  // FIXME: Allow user to override the decision
+
+  log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
+  MS subMS;
+  if (ranksPerMS > 1)
     {
-      if (phaseCenter=="") throw(AipsError("The phasecenter parameter needs to be set"));
-      if (refFreqStr=="")  throw(AipsError("The reffreq parameter needs to be set"));
-      if (NX<=0)           throw(AipsError("The imsize parameter needs to be set to a positive finite value"));
-      if (cellSize<=0)     throw(AipsError("The cellsize parameter needs to be set to a positive finite value"));
-      
-      {
-	Directory dirObj(modelImageName);
-	if ((modelImageName!="") && ((!dirObj.exists()) || (!dirObj.isReadable())))
-	  {
-	    std::string msg;
-	    msg="Model image \""+modelImageName + "\" not found.";
-	    throw(AipsError(msg));
-	  }
-      }
+      size_t const idx = rank % ranksPerMS;
+      size_t const nRow = selectedMS.nrow();
+      size_t const minRowPerRank = nRow / ranksPerMS;
+      size_t const rem = nRow % ranksPerMS;
+      size_t const offset = idx * minRowPerRank + std::min(idx, rem);
+      size_t const maxRow = minRowPerRank + ((idx < rem) ? 1 : 0);
+      subMS = selectedMS(TableExprNode(), maxRow, offset);
+    }
+  else
+    {
+      subMS = selectedMS;
+    }
 
-//-------------------------------------------------------------------
-      // Load the selected MS.  The original ms (thems), the selected
-      // MS and the MSSelection objects are modified.  The selected
-      // list of SPW and FIELD IDs are returned as a std::tuple.
-      //
-      MSSelection msSelection;
-      MS theMS, selectedMS;
-      {
-	//	String msname=MSNBuf;
-	Vector<int> spwid, fieldid;
+  //
+  //-------------------------------------------------------------------
+  //
 
-	log_l << "Opening the MS (\"" << MSNBuf << "\"), applying data selection, " 
-	      << "setting up data iterators...all that boring stuff."
-	      << LogIO::POST;
-	auto lists = loadMS(MSNBuf,
-			    spwStr,
-			    fieldStr,
-			    uvDistStr,
-			    theMS,
-			    selectedMS,
-			    msSelection);
-	spwid=std::get<0>(lists);
-	fieldid=std::get<1>(lists);
+  //-------------------------------------------------------------------
+  // Set up the data iterator
+  //
+  float timeSpan=10.0;
+  Block<Int> sortCols;
+  if (doSPWDataIter)
+    {
+      sortCols.resize(4);
+      sortCols[0]=MS::ARRAY_ID;
+      sortCols[1]=MS::DATA_DESC_ID; // Proxy for SPW (in most MEse anyway!)
+      sortCols[2]=MS::FIELD_ID;
+      sortCols[3]=MS::TIME;
+      timeSpan=100000.0;
+    }
+  vi::VisibilityIterator2 vi2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
+  {
+    Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
+    //      vi2.setInterval(50.0);
+    VisImagingWeight viw(weighting);
+    vi2.useImagingWeight(viw);
+    FrequencySelectionUsingFrame fsel(MFrequency::Types::LSRK);
+    for(unsigned i=0;i<freqSelection.shape()(0); i++)
+      fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
+    vi2.setFrequencySelection (fsel);
+  }
+  vi::VisBuffer2 *vb=vi2.getVisBuffer();
 
-	if (WBAwp &&
-	    (spwid.nelements() > 1) && (nW > 1) // AW-Projection.
-	    )
-	  doSPWDataIter= doSPWDataIter & true;  // Allow user to override the decision
+  //
+  //-------------------------------------------------------------------
+  // Make the empty grid with the sky image coordinates
+  //
+  Vector<Int> imSize(2,NX);
+  String mode="mfs", startModelImageName="";
 
-	log_l << "No. of rows selected: " << selectedMS.nrow() << LogIO::POST;
-      }
-      //
-      //-------------------------------------------------------------------
-      //
+  // String gridName="cgrid.tmp";
+  // if (cmplxGridName != "") gridName=cmplxGridName;
 
-      //-------------------------------------------------------------------
-      // Set up the data iterator
-      //
-      float timeSpan=10.0;
-      Block<Int> sortCols;
-      if (doSPWDataIter)
-	{
-	  sortCols.resize(4);
-	  sortCols[0]=MS::ARRAY_ID;
-	  sortCols[1]=MS::DATA_DESC_ID; // Proxy for SPW (in most MEse anyway!)
-	  sortCols[2]=MS::FIELD_ID;
-	  sortCols[3]=MS::TIME;
-	  timeSpan=100000.0;
-	}
-      vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(sortCols),true,0,timeSpan);
-      //vi::VisibilityIterator2 vi2(selectedMS,vi::SortColumns(),true,0,10.0);
+  // casacore::MDirection pc;
+  // Int pcField = casa::refim::getPhaseCenter(selectedMS,pc);
+  // std::ostringstream oss;
+  // pc.print(oss);
+  //      cerr << "PC = " << oss << endl;
 
+  PagedImage<Complex> cgrid=makeEmptySkyImage(vi2, selectedMS, msSelection,
+                                              cmplxGridName, startModelImageName,
+                                              imSize, cellSize, phaseCenter,
+                                              stokes, refFreqStr, mode);
+  PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
+  if (cmplxGridName=="")
+    cgrid.table().markForDelete();
 
-      {
-	Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
-	//      vi2.setInterval(50.0);
-	VisImagingWeight viw(weighting);
-	vi2.useImagingWeight(viw);
-	FrequencySelectionUsingFrame fsel(MFrequency::Types::LSRK);
-	for(unsigned i=0;i<freqSelection.shape()(0); i++)
-	  fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
-	vi2.setFrequencySelection (fsel);
-      }
-      vi::VisBuffer2 *vb=vi2.getVisBuffer();
+  weightor(vi2,
+           cgrid.coordinates(), // CSys of the sky image
+           cgrid.shape(),       // X-Y shape of the sky image
+           weighting,
+           rmode,
+           casacore::Quantity(0.0, "Jy"),  // noise
+           robust);
 
-      //
-      //-------------------------------------------------------------------
-      // Make the empty grid with the sky image coordinates
-      //
-      Vector<Int> imSize(2,NX);
-      String mode="mfs", startModelImageName="";
-      
-      // String gridName="cgrid.tmp";
-      // if (cmplxGridName != "") gridName=cmplxGridName;
+  // remove all images except the reduced one on the root rank
+  if (!isRoot)
+    skyImage.table().markForDelete();
 
-      // casacore::MDirection pc;
-      // Int pcField = casa::refim::getPhaseCenter(selectedMS,pc);
-      // std::ostringstream oss;
-      // pc.print(oss);
-      //      cerr << "PC = " << oss << endl;
+  StokesImageUtil::From(cgrid, skyImage);
+  if(vb->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
+  else StokesImageUtil::changeCStokesRep(cgrid, StokesImageUtil::CIRCULAR);
 
-      PagedImage<Complex> cgrid=makeEmptySkyImage(vi2, selectedMS, msSelection,
-					       cmplxGridName, startModelImageName,
-					       imSize, cellSize, phaseCenter,
-					       stokes, refFreqStr, mode);
-      PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
-      if (cmplxGridName=="")
-	cgrid.table().markForDelete();
+  //-------------------------------------------------------------------
+  // Create the AWP FTMachine.  The AWProjectionFT is construed
+  // with the re-sampler depending on the ftmName (AWVisResampler
+  // for ftmName='awproject' or AWVisResamplerHPG for
+  // ftmName='awphpg')
+  //
+  CountedPtr<refim::FTMachine> ftm;
+  //FTMachine * ftm=nullptr;
+  MPosition loc;
+  MeasTable::Observatory(loc, MSColumns(subMS).observation().telescopeName()(0));
+  Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
 
-      StokesImageUtil::From(cgrid, skyImage);
-      if(vb->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
-      else StokesImageUtil::changeCStokesRep(cgrid, StokesImageUtil::CIRCULAR);
-
-      //
-      //-------------------------------------------------------------------
-      //
-      LibHPG libhpgEntry;
-
-      //-------------------------------------------------------------------
-      // Create the AWP FTMachine.  The AWProjectionFT is construed
-      // with the re-sampler depending on the ftmName (AWVisResampler
-      // for ftmName='awproject' or AWVisResamplerHPG for
-      // ftmName='awphpg')
-      //
-      CountedPtr<refim::FTMachine> ftm;
-      //FTMachine * ftm=nullptr;
-      MPosition loc;
-      MeasTable::Observatory(loc, MSColumns(selectedMS).observation().telescopeName()(0));
-      Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
-      
-      string imageNamePrefix = imageName.substr(0, imageName.find_last_of("."));
-
-      createAWPFTMachine(ftmName, modelImageName, ftm,
-			 String("EVLA"),
-			 loc, cfCache,
-			 //cfBufferSize, cfOversampling,
-			 WBAwp,nW,
-			 useDoublePrec,
-			 aTermOn,
-			 psTermOn,
-			 mTermOn,
-			 doPointing,
-			 doPBCorr,
-			 conjBeams,
-			 pbLimit,
-			 posigdev,
-			 imageNamePrefix
-			 );
-      {
-	Matrix<Double> mssFreqSel;
-	mssFreqSel  = msSelection.getChanFreqList(NULL,true);
-	// Send in Freq info.
-	//	cerr << "Sending frequency selection information " <<  mssFreqSel  <<  " to AWP FTM." << endl;
-	ftm->setSpwFreqSelection( mssFreqSel );
+  createAWPFTMachine(ftmName, modelImageName, ftm,
+                     String("EVLA"),
+                     loc, cfCache,
+                     //cfBufferSize, cfOversampling,
+                     WBAwp,nW,
+                     useDoublePrec,
+                     aTermOn,
+                     psTermOn,
+                     mTermOn,
+                     doPointing,
+                     doPBCorr,
+                     conjBeams,
+                     pbLimit,
+                     posigdev,
+                     imageNamePrefix
+    );
+  {
+    Matrix<Double> mssFreqSel;
+    mssFreqSel  = msSelection.getChanFreqList(NULL,true);
+    // Send in Freq info.
+    //	cerr << "Sending frequency selection information " <<  mssFreqSel  <<  " to AWP FTM." << endl;
+    ftm->setSpwFreqSelection( mssFreqSel );
 
 
-	if (imagingMode=="weight")    {ftm->setFTMType(casa::refim::FTMachine::WEIGHT);}
-	else if (imagingMode=="psf")  {ftm->setFTMType(casa::refim::FTMachine::PSF);doPSF=true;}
+    if (imagingMode=="weight")    {ftm->setFTMType(casa::refim::FTMachine::WEIGHT);}
+    else if (imagingMode=="psf")  {ftm->setFTMType(casa::refim::FTMachine::PSF);doPSF=true;}
 
-      }
-      //
-      //-------------------------------------------------------------------
-      //
+  }
 
-      //-------------------------------------------------------------------
-      // Iterative over the MS, trigger the gridding.
-      //
-      {
-	cgrid.set(Complex(0.0));
-	Matrix<Float> weight;
-	vi2.originChunks();
-	vi2.origin();
-	ftm->initializeToSky(cgrid, weight, *vb);
-	//	cerr << "image.shape: " << cgrid.shape() << endl;
-	refim::SimpleComponentFTMachine cft;
-	
-	// If no normalization is requested, AWProjectWBFT should not
-	// grid for .weight image.
-	//
-	// This de-couples calculations for .weight, .psf, .residual,
-	// which can now be done independently and in any order.
-	//
-	// The run for .residual image also save the sumwt image,
-	// since that matches what production CASA does.  Which SoW
-	// out of .weight, .psf, or .residual runs is the appropriate
-	// one is unresolved.  Probably all should be used, but this
-	// needs to be carefully worked out.
-	if (!normalize) ftm->setPBReady(true);
+  //-------------------------------------------------------------------
+  // Iterative over the MS, trigger the gridding.
+  //
+  cgrid.set(Complex(0.0));
+  Matrix<Float> weight;
+  vi2.originChunks();
+  vi2.origin();
+  ftm->initializeToSky(cgrid, weight, *vb);
+  //	cerr << "image.shape: " << cgrid.shape() << endl;
+  refim::SimpleComponentFTMachine cft;
 
-	timer.mark();
-	int n=0;
-	//Timer tvi;
-	// Vector<refim::VBStore> vbsList;
-	// vbsList.resize(10);
-	unsigned long vol=0;
-	ProgressMeter pm(1.0, selectedMS.nrow(),
-			 "Gridding", "","","",true);
+  // If no normalization is requested, AWProjectWBFT should not
+  // grid for .weight image.
+  //
+  // This de-couples calculations for .weight, .psf, .residual,
+  // which can now be done independently and in any order.
+  //
+  // The run for .residual image also save the sumwt image,
+  // since that matches what production CASA does.  Which SoW
+  // out of .weight, .psf, or .residual runs is the appropriate
+  // one is unresolved.  Probably all should be used, but this
+  // needs to be carefully worked out.
+  if (!normalize) ftm->setPBReady(true);
 
-	casa::refim::FTMachine::Type dataCol=casa::refim::FTMachine::CORRECTED;
-	if(selectedMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
-	else
-	  {
-	    log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
-	    dataCol = casa::refim::FTMachine::OBSERVED;
-	  }
+  int n=0;
+  //Timer tvi;
+  // Vector<refim::VBStore> vbsList;
+  // vbsList.resize(10);
+  unsigned long vol=0;
+  ProgressMeter pm(1.0, subMS.nrow(),
+                   "Gridding", "","","",true);
 
-	for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
-	  {
-	    for (vi2.origin(); vi2.more(); vi2.next())
-	      {
+  casa::refim::FTMachine::Type dataCol=casa::refim::FTMachine::CORRECTED;
+  if(subMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
+  else
+    {
+      log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
+      dataCol = casa::refim::FTMachine::OBSERVED;
+    }
+
+  // barrier needed for accurate elapsed time measurement
+  mpi_barrier(MPI_COMM_WORLD);
+  timer.mark();
+
+  for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
+    {
+      for (vi2.origin(); vi2.more(); vi2.next())
+        {
 	  // cerr << "SPW ID: " << vb->spectralWindows() << endl;
 	  // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
-		//tvi.mark();
 
-		// casacore::Cube<casacore::Complex> data(vb->visCube());
-		// vol+=data.shape().product()*sizeof(casacore::Complex);
+          // casacore::Cube<casacore::Complex> data(vb->visCube());
+          // vol+=data.shape().product()*sizeof(casacore::Complex);
 
-		//cft.get(*vb, cl);
-		//vb->setVisCube(vb->visCubeModel());
+          //cft.get(*vb, cl);
+          //vb->setVisCube(vb->visCubeModel());
 
-		// Check if CORRECTED_DATA column exits.  Hope is that
-		// the VisBuffer does reasonable caching (i.e., the
-		// hope is that the code below does not read the data
-		// twice).
+          // Check if CORRECTED_DATA column exits.  Hope is that
+          // the VisBuffer does reasonable caching (i.e., the
+          // hope is that the code below does not read the data
+          // twice).
+          if (dataCol==casa::refim::FTMachine::CORRECTED)
+            vb->setVisCube(vb->visCubeCorrected());
+          else
+            vb->setVisCube(vb->visCube());
 
-		if (dataCol==casa::refim::FTMachine::CORRECTED)
-		  vb->setVisCube(vb->visCubeCorrected());
-		else
-		  vb->setVisCube(vb->visCube());
+          ftm->put(*vb,-1,doPSF);
 
-		ftm->put(*vb,-1,doPSF);	
-
-		vol+=vb->nRows();
-		pm.update(Double(vol));
-		n++;
-		//cerr << "Iter " << n << " " << tvi.real() << endl;
-		//if (n > 1) break;
-	      }
-	    //if (n > 1) break;
-	  }
-	griddingTime += timer.real();
-	log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << vol << ".  Data rate: " << vol/griddingTime << " rows/s" << LogIO::POST;
-	ftm->finalizeToSky();
-	
-	// Get the weights and do the FFT.  Do nothing with the
-	// weights for now.  normalize=True will divide the FFT'ed
-	// image by the weights (which is SoW)
-	//
-	//Bool normalize=false;
-	ftm->getImage(weight, normalize);
-	
-	// Save the SoW as an image.
-	//	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
-	  //	if ((imagingMode=="weight") && (modelImageName == "")) 
-	if (sowImageExt != "")
-	  {
-	    casacore::Matrix<double> sow_dp=ftm->getSumWeights();
-	    IPosition shp=sow_dp.shape();
-	    casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
-
-	    for (auto i=0;i<shp(0);i++)
-	      for (auto j=0;j<shp(1);j++)
-		sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
-
-	    log_l << "main: Sum of weights: " << sow << LogIO::POST;
-
-	    // Split any extension in imageName to construct a name with
-	    // same base name and extension given by sowImageExt
-	    std::string baseName=imageName;
-	    std::vector<std::string> svec;
-	    split(baseName,svec,'.');
-	    baseName="";
-	    for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
-	    PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
-
-	    // Not sure what this info. is about, and if it is
-	    // necessary.  It is present in the SoW image written to
-	    // the disk from CASA framework.
-	    Record miscinfo;
-	    miscinfo.define("INSTRUME", "EVLA");
-	    miscinfo.define("distance", 0.0);
-	    miscinfo.define("useweightimage", true);
-	    sowImage.setMiscInfo(miscinfo);
-	    sowImage.put(sow);
-	    //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
-	  }
-	// Convert the skyImage (retrived in ftm->finalizeToSky()) and
-	// convert it from Feed basis to Stokes basis.
-	StokesImageUtil::To(skyImage, cgrid);
-	
-	//cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NX/2, 0, 0)) << endl;
-      }
-      //detach the ms for cleaning up
-      selectedMS=MeasurementSet();
-
-    } 
-  catch (AipsError& x) 
-    {
-      log_l << "AipsError exception: " << x.getMesg() << LogIO::POST;
-      //      RestartUI(RENTER);
-      //      return(1);
+          vol+=vb->nRows();
+          if (isRoot)
+            pm.update(Double(vol));
+          n++;
+          // cerr << "Iter " << n << " " << tvi.real() << endl;
+          //if (n > 1) break;
+        }
+      //if (n > 1) break;
     }
-  catch(clError& x)
-    {
-      x << "###clError: " << "\t\"" <<  x.what() << "\"" << endl;
-      //      RestartUI(RENTER);
-      //      return(1);
+  unsigned long allVol;
+  mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
+  log_l << "Total rows processed: " << allVol << LogIO::POST;
+  {
+    // NB: to be safe, we ensure that value returned by getGridPtr()
+    // (a shared_ptr) releases its managed object as soon as we're
+    // done with it by assigning the value to a variable with block
+    // scope
+    size_t gridValuesCount;
+    auto gridValuesPtr = ftm->getGridPtr(gridValuesCount);
+    assert((size_t)((int)gridValuesCount) == gridValuesCount);
+    mpi_reduce(
+      (isRoot ? MPI_IN_PLACE : gridValuesPtr.get()),
+      gridValuesPtr.get(),
+      static_cast<int>(gridValuesCount),
+      gridValueDatatype,
+      MPI_SUM,
+      0,
+      MPI_COMM_WORLD);
+    if (doSow) {
+      // NB: similar caution (as getSumWeightsPtr() value) is
+      // warranted for value returned by getGridPtr()
+      size_t gridWeightsCount;
+      auto gridWeightsPtr = ftm->getSumWeightsPtr(gridWeightsCount);
+      mpi_reduce(
+        (isRoot ? MPI_IN_PLACE : gridWeightsPtr.get()),
+        gridWeightsPtr.get(),
+        static_cast<int>(gridWeightsCount),
+        gridWeightDatatype,
+        MPI_SUM,
+        0,
+        MPI_COMM_WORLD);
     }
+  }
 
+  // complete the gridding only on the root, after reduction
+  if (isRoot)
+    {
+      griddingTime += timer.real();
+      log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;
+      ftm->finalizeToSky();
+
+      // Get the weights and do the FFT.  Do nothing with the
+      // weights for now.  normalize=True will divide the FFT'ed
+      // image by the weights (which is SoW)
+      //
+      //Bool normalize=false;
+      ftm->getImage(weight, normalize);
+
+      // Save the SoW as an image.
+      //	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
+      //	if ((imagingMode=="weight") && (modelImageName == ""))
+      if (doSow)
+        {
+          casacore::Matrix<double> sow_dp=ftm->getSumWeights();
+          IPosition shp=sow_dp.shape();
+          casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
+
+          for (auto i=0;i<shp(0);i++)
+            for (auto j=0;j<shp(1);j++)
+              sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
+
+          log_l << "main: Sum of weights: " << sow << LogIO::POST;
+
+          // Split any extension in imageName to construct a name with
+          // same base name and extension given by sowImageExt
+          std::string baseName=imageName;
+          // std::vector<std::string> svec;
+          // split(baseName,svec,'.');
+          // for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
+          baseName=remove_extension(imageName);
+
+          PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
+
+          // Not sure what this info. is about, and if it is
+          // necessary.  It is present in the SoW image written to
+          // the disk from CASA framework.
+          Record miscinfo;
+          miscinfo.define("INSTRUME", "EVLA");
+          miscinfo.define("distance", 0.0);
+          miscinfo.define("useweightimage", true);
+          sowImage.setMiscInfo(miscinfo);
+          sowImage.put(sow);
+          //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
+        }
+      // Convert the skyImage (retrived in ftm->finalizeToSky()) and
+      // convert it from Feed basis to Stokes basis.
+      StokesImageUtil::To(skyImage, cgrid);
+
+      //cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NX/2, 0, 0)) << endl;
+    }
+  //detach the ms for cleaning up
+  subMS = MeasurementSet();
+  selectedMS = MeasurementSet();
   log_l << "...done finalizing gridding" << LogIO::POST;
-  
-  exit(0);
+  return result;
 }
 

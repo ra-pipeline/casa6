@@ -54,13 +54,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   class AWVisResamplerHPG: public AWVisResampler
   {
-  public: 
-    AWVisResamplerHPG(): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
-			 cf_phase_screens(), hpgPhases(), visUVW(),
-			 //hpgCFInit(0),
-			 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-			 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda)
-    { //hpg::initialize();
+
+  public:
+    AWVisResamplerHPG(bool hpgInitAndFin=true): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
+						cf_phase_screens(), hpgPhases(), visUVW(),
+						//hpgCFInit(0),
+						nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
+						vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
+						cfsi_p({1,false},{1,false},{1,true},{1,true}, 1)
+    {
       vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
 
@@ -87,27 +89,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // {
     //   return new AWVisResamplerHPG(*this);
     // }
-    
+
     virtual void copyMaps(const AWVisResamplerHPG& other)
     {
       setCFMaps(other.cfMap_p, other.conjCFMap_p);
     }
 
-    virtual void copy(const VisibilityResamplerBase& other) 
+    virtual void copy(const VisibilityResamplerBase& other)
     {
       VisibilityResampler::copy(other);
     }
 
-    virtual void copy(const AWVisResamplerHPG& other) 
+    virtual void copy(const AWVisResamplerHPG& other)
     {
       VisibilityResampler::copy(other);
       SynthesisUtils::SETVEC(cached_phaseGrad_p, other.cached_phaseGrad_p);
       SynthesisUtils::SETVEC(cached_PointingOffset_p, other.cached_PointingOffset_p);
     }
 
-    AWVisResamplerHPG& operator=(const AWVisResamplerHPG& other) 
+    AWVisResamplerHPG& operator=(const AWVisResamplerHPG& other)
     {
-      copy(other);      
+      copy(other);
       SynthesisUtils::SETVEC(cached_phaseGrad_p, other.cached_phaseGrad_p);
       SynthesisUtils::SETVEC(cached_PointingOffset_p, other.cached_PointingOffset_p);
       hpgGridder_p = other.hpgGridder_p;
@@ -153,6 +155,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     const std::array<unsigned, 4>& grid_size,
 			     const std::array<float, 2>& grid_scale);
 
+  template <unsigned N>
+  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
+			     const uInt& NProcs,
+			     const hpg::CFArray* cfArray_ptr,
+			     const std::array<unsigned, 4>& grid_size,
+			     const std::array<double, 2>& grid_scale,
+			     const PolMapType& mNdx,
+			     const PolMapType& mVals,
+			     const PolMapType& conjMNdx,
+			     const PolMapType& conjMVals,
+			     const int& nAntenna,
+			     const int& nChannel
+			     // std::vector<std::array<int, N> > mueller_indexes,
+			     // std::vector<std::array<int, N> > conjugate_mueller_indexes
+			     );
     // resetGridder() is depricated.  The functionality is moved to
     // finalizeToSky() and GatherGrids()
     // methods. VisibilityResamplerBase::finalizeToSky() is the
@@ -166,7 +183,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    //    // hpgGridder_p->normalize();
    //    // hpgGridder_p->apply_fft();
    //    // hpgGridder_p->shift_grid();
-      
+
    //    {
    //    	auto gg=hpgGridder_p->grid_values();
    // 	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
@@ -181,7 +198,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    // 	    hpgSoW_p[i][j]=(*wts)(i,j);
 
    // 	cerr << "XXX " << hpgSoW_p.size() << endl;
-   // 	cerr << "XXX " << hpgSoW_p[0].size() << endl; 
+   // 	cerr << "XXX " << hpgSoW_p[0].size() << endl;
 
    //    	// for (size_t i = 0; i < 4; ++i)
    //    	//   cerr << gg->extent(i) << " ";
@@ -225,18 +242,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
 								    bool send_to_device=false);
+
+    virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
+    virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
     //
     //------------------------------------------------------------------------------
     //
     // Re-sample VisBuffer to a regular grid (griddedData) (a.k.a. de-gridding)
     //
-    // virtual void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
-    // //    virtual void GridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData); 
+    // virtual void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData);
+    // //    virtual void GridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData);
   protected:
     //    casacore::CountedPtr<hpg::Gridder> hpgGridder_p;
     hpg::Gridder* hpgGridder_p;
     template <class T>
-    void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,  
+    void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
 			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
 			  casacore::Bool /*useConjFreqCF*/);
 
@@ -258,7 +278,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::string HPGModelImageName_p;
     sumofweight_fp hpgSoW_p;
     hpg::Device HPGDevice_p;
+    bool isHPGCustodian_p;
+    hpg::CFSimpleIndexer cfsi_p;
   };
   }; //# NAMESPACE CASA - END
 };
-#endif // 
+#endif //

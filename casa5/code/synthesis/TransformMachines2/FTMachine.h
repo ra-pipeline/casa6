@@ -257,9 +257,16 @@ public:
 
 
   //-------------------------------------------------------------------------------------
- 
-  // Get the gridded visibilities or weight 
+
+  // Get the gridded visibilities or weight
   template <typename T> void getGrid(casacore::Array<T>& thegrid);
+  // get pointers to storage for gridded visibilities or weight; size
+  // to number of elements in storage; may not be implemented by all
+  // sub-classes, if not, will return empty shared_ptr and size equal
+  // to 0
+  virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const;
+  virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const;
+
   // Get the final image
   virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true) = 0;
   virtual const casacore::CountedPtr<refim::ConvolutionFunction>& getAWConvFunc() {return convFuncCtor_p;};
