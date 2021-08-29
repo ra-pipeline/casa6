@@ -86,6 +86,7 @@
 #include <synthesis/TransformMachines2/MosaicFTNew.h>
 #include <synthesis/TransformMachines2/MultiTermFTNew.h>
 #include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
+#include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
 #include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
@@ -2627,7 +2628,8 @@ void SynthesisImagerVi2::unlockMSs()
     cerr << "############ Starting " << ftmName << endl;
     if (ftmName=="awphpg")
       {  //hpg::initialize();
-        visResampler = new refim::AWVisResamplerHPG();
+        visResampler = new refim::AWVisResamplerHPG(false);
+        visResampler->setModelImage("");
       }
     else
       visResampler = new refim::AWVisResampler();
@@ -2652,13 +2654,22 @@ void SynthesisImagerVi2::unlockMSs()
     // Re-sampler objects.  
     //
     Float pbLimit_l=1e-3;
-
-    theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
+    if(ftmName=="awphpg"){
+      theFT=new refim::AWProjectWBFTNewHPG(wprojPlane, cache/2, 
+					 cfCacheObj, awConvFunc, 
+					 visResampler,
+					 /*true */usePointing, pointingOffsetSigDev, doPBCorr, 
+					 tile, computePAStep, pbLimit_l, true,conjBeams,
+					 useDoublePrec);
+    }
+    else{
+      theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
 			      cfCacheObj, awConvFunc, 
 			      visResampler,
 					/*true */usePointing, pointingOffsetSigDev ,doPBCorr, 
 			      tile, computePAStep, pbLimit_l, true,conjBeams,
 			      useDoublePrec);
+    }
 
     cfCacheObj = new refim::CFCache();
     cfCacheObj->setCacheDir(cfCache.data());
@@ -2689,8 +2700,10 @@ void SynthesisImagerVi2::unlockMSs()
 
     // static_cast<AWProjectWBFT &>(*theIFT).setObservatoryLocation(mLocation_p);
     // static_cast<AWProjectWBFT &>(*theIFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
-
-    theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
+    if(ftmName=="awphpg")
+      theIFT = new refim::AWProjectWBFTNewHPG(static_cast<refim::AWProjectWBFTNewHPG &>(*theFT));
+    else
+      theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
 
     os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
     theFT->setSpwFreqSelection( mssFreqSel_p );

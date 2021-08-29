@@ -481,6 +481,9 @@ namespace casa{
     //
 
       rbeg = 0;       rend = vbs.nRow_p;
+      cerr << "NROWS " << vbs.nRow_p << endl;
+      if(rend==0)
+        return;
       rbeg = vbs.beginRow_p;
       rend = vbs.endRow_p;
     
