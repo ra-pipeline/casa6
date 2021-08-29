@@ -56,7 +56,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
 
   public:
-    AWVisResamplerHPG(bool hpgInitAndFin=true): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
+    AWVisResamplerHPG(bool hpgInitAndFin=false): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
 						cf_phase_screens(), hpgPhases(), visUVW(),
 						//hpgCFInit(0),
 						nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
