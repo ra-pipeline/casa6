@@ -163,16 +163,12 @@ void logsink::filterMsg(const std::vector<std::string>& msgList)
 
 		installLogFilter();
 	}
-
-	return;
 }
 
 void logsink::clearFilterMsgList()
 {
 	filterMsgList.clear();
 	installLogFilter();
-
-	return;
 }
 
 void logsink::installLogFilter()
@@ -403,6 +399,12 @@ logsink::showconsole(const bool onconsole)
       thelogsink->cerrToo(onconsole);
    return rstat;
 }
+
+void logsink::flush()
+{
+  thelogsink->flush();
+}
+
 std::string
 logsink::logfile()
 {

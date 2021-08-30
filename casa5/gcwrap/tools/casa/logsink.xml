@@ -255,6 +255,14 @@ file:///opt/casa/code/tools/xml/casa.xsd">
   <example>logfile = casalog.logfile()</example>
 
 </method>
+<method type="function" name="flush">
+  <shortdescription>Calls flush on the underlying LogSinkInterface</shortdescription>
+  <description>Calls flush on the underlying LogSinkInterface</description>
+  <input/>
+  <returns type="void"/>
+  <example>flush = casalog.flush()</example>
+
+</method>
 
 <method type="function" name="ompNumThreadsTest">
   <shortdescription>Determines the number of OpenMP threads in the current parallel region using an OpenMP reduction pragma</shortdescription>
