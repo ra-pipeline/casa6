@@ -1006,10 +1006,12 @@ class TestHelpers:
     def check_final(self, pstr=""):
 
         import re
-        casalog.post(pstr, 'INFO')
         if len(re.findall(r"\(.?Fail",pstr)) > 0:
+            casalog.post(pstr, 'SEVERE', 'TestHelpers.check_final')
             return False
-        return True
+        else:
+            casalog.post(pstr, 'INFO', 'TestHelpers.check_final')
+            return True
         
     def write_file(self,filename,str_text):
         """Save the string in a text file"""
