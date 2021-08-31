@@ -864,6 +864,28 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 }
 
 
+void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty)
+{
+  Matrix<Complex> cWork;
+  fft.fft0(cWork, dirty);
+  Matrix<Complex> cWork2;
+  
+  cWork2 = cWork * cWork;
+
+  Matrix<Float> ACDirty = Matrix<Float>(psfShape_p);
+  fft.fft0(ACDirty, cWork2, false);
+  fft.flip(ACDirty, false, false); 
+
+  float maxvalue;
+  IPosition peakpos;
+  findMaxAbs(ACDirty, maxvalue, peakpos);
+  cout << "ACDirty pos " << peakpos << " maxval " << ACDirty(peakpos) << " maxvalue2 " << maxvalue << endl;
+
+  cout << "writing out ACDirty image " << endl;
+  writeMatrixToDisk("ACDirty", ACDirty);
+}
+
+
 void AspMatrixCleaner::setInitScales()
 {
   LogIO os(LogOrigin("AspMatrixCleaner", "setInitScales()", WHERE));
@@ -1633,5 +1655,18 @@ void AspMatrixCleaner::setOrigDirty(const Matrix<Float>& dirty){
   itsOrigDirty->assign(dirty);
 }
 
+/* Save a matrix to disk */
+Int AspMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<Float>& themat)
+{
+  TabularCoordinate tab1(0, 1.0, 0, String("deg"), String("axis1"));
+  TabularCoordinate tab2(0, 1.0, 0, String("deg"), String("axis2"));
+  CoordinateSystem csys;
+  csys.addCoordinate(tab1);
+  csys.addCoordinate(tab2);
+  PagedImage<Float> limage(themat.shape(), csys, imagename);
+  limage.put(themat);
+  //return value does not seemed to be used so will make compiler happy
+  return 1;
+}
 
 } //# NAMESPACE CASA - END

@@ -101,6 +101,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
       const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
+      // get autocorrelation matrix of dirty
+      Matrix<Float> tempMatd;
+      tempMatd.reference(itsMatResidual);
+      itsCleaner.getACDirtyWidth(tempMatd);
+
       //if user does not provide the largest scale, we calculate it internally.
       itsCleaner.setUserLargestScale(itsUserLargestScale);
       itsCleaner.getLargestScaleSize(*(itsImages->psf()));
@@ -114,7 +119,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       itsCleaner.stopPointMode( itsStopPointMode );
       itsCleaner.ignoreCenterBox( true ); // Clean full image
       // If it's single channel, we do not do the expensive set up repeatedly
-      if (itsIsSingle)
+      ////if (itsIsSingle)
         itsMCsetup = false;
       // Not used. Kept for unit test
       //Matrix<Float> tempMat1(itsMatResidual);
