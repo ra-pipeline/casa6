@@ -470,6 +470,9 @@ def generate_pyinit(moduledir,tools):
                import os as __os
                import sys as __sys
 
+               casalog = logsink(__user.logfile)
+               casalog.setglobal(True)
+
                def __find_data_path( ):
 
                    def find_mount_point(path):
