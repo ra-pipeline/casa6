@@ -447,6 +447,7 @@ def generate_grpc(protos):
 def generate_pyinit(moduledir,tools):
     """Generate __init__.py for the module
     """
+    private_tools = ["utils", "logsink"];
     outfile = os.path.join(moduledir,'__init__.py')
     mkpath(moduledir)
     with open(outfile, "w") as fd:
@@ -455,22 +456,23 @@ def generate_pyinit(moduledir,tools):
         fd.write("""###########################################################################\n""")
         fd.write("from __future__ import absolute_import\n")
         fd.write("__name__ = '%s'\n" % module_name)
-        fd.write("__all__ = [ \"ctsys\", \"version\", \"version_string\"\n")
+        fd.write("__all__ = [ \"ctsys\", \"version\", \"version_string\", \"casalog\",\n")
         for tool in tools:
-            if tool != "utils":
+            if tool not in private_tools:
                 fd.write("            '%s',\n" % tool)
         fd.write("          ]\n")
         for tool in tools:
-            if tool != "utils":
+            if tool not in private_tools:
                 fd.write("from .%s import %s\n" % (tool,tool))
 
         config='''\
                from casatools import ctuser as __user
                from .utils import utils as __utils
+               from .logsink import logsink as __logsink
                import os as __os
                import sys as __sys
 
-               casalog = logsink(__user.logfile)
+               casalog = __logsink(__user.logfile)
                casalog.setglobal(True)
 
                def __find_data_path( ):
