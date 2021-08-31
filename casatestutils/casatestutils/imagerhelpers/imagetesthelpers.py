@@ -33,7 +33,7 @@ if is_CASA6:
     _tbt = casatools.table()
     _ia  = casatools.image()
     _cb = casatools.calibrater()
-    from casatasks import casalog
+    from casatools import casalog
 
     casampi_imported = False
     import importlib

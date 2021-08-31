@@ -7,7 +7,7 @@ import abc
 # get is_python3 and is_CASA6
 from casatasks.private.casa_transition import *
 if is_CASA6:
-    from casatasks import casalog
+    from casatools import casalog
 else:
     from taskinit import casalog
 
