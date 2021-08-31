@@ -61,13 +61,13 @@ def _redirect_stdout(new_target):
 def _merged_stderr_stdout():  # $ exec 2>&1
     return _stdout_redirected(to=sys.stdout, stdout=sys.stderr)
 
-
 if len(sys.argv) > 0 and sys.argv[0] == '-m':
     ##  many packages use the idiom "python -m casatools --some-flag" to query for
     ##  casatools state. Output from user files causes problems for this.
     with _stdout_redirected(to=os.devnull):
         configrc = os.path.join(home, ".casa/config.py")
         try:
+            # try to use configuration from casashell, if started from casas
             from casataskrc import *
         except:
             try:
@@ -83,6 +83,7 @@ if len(sys.argv) > 0 and sys.argv[0] == '-m':
 else:
     configrc = os.path.join(home, ".casa/config.py")
     try:
+        # try to use configuration from casashell, if started from casas
         from casataskrc import *
     except:
         try:

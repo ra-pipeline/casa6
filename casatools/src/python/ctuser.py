@@ -10,16 +10,17 @@ that wishes to use the mechanism must execute the statement
 
     import ctuser
 
-The ctuser module looks for a file .casa/toolrc.py in the user's home
+The ctuser module looks for a file .casa/config.py in the user's home
 directory and if it can be opened, execfile()s it in its own global
 namespace.  Errors during this phase are not caught; that's up to the
 program that imports the ctuser module, if it wishes.
 
-The user's .casa/toolrc.py could conceivably test for sys.version if it
+The user's .casa/config.py could conceivably test for sys.version if it
 wishes to do different things depending on the Python version.
 
 """
 import os
+import time
 import sys
 from contextlib import contextmanager
 
@@ -82,6 +83,7 @@ if len(sys.argv) > 0 and sys.argv[0] == '-m':
     with _stdout_redirected(to=os.devnull), _merged_stderr_stdout():
         configrc = os.path.join(home, ".casa/config.py")
         try:
+            # try to use configuration from casashell, if started from casashell
             from casatoolrc import *
         except:
             try:
@@ -97,6 +99,7 @@ if len(sys.argv) > 0 and sys.argv[0] == '-m':
 else:
     configrc = os.path.join(home, ".casa/config.py")
     try:
+        # try to use configuration from casashell, if started from casashell
         from casatoolrc import *
     except:
         try:
@@ -109,3 +112,8 @@ else:
                 exec(open(configrc).read( ))
             except:
                 sys.stderr.write("error: evaluation of %s failed\n" % configrc)
+
+# get full path for logfile variable
+if 'logfile' not in locals():
+    logfile = os.path.join(os.getcwd( ),'casa-'+time.strftime("%Y%m%d-%H%M%S", time.gmtime())+'.log')
+logfile = os.path.realpath(logfile)
