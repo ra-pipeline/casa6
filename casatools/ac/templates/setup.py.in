@@ -468,11 +468,11 @@ def generate_pyinit(moduledir,tools):
         config='''\
                from casatools import ctuser as __user
                from .utils import utils as __utils
-               from .logsink import logsink as __logsink
+               from .logsink import logsink as _logsink
                import os as __os
                import sys as __sys
 
-               casalog = __logsink(__user.logfile)
+               casalog = _logsink(__user.logfile)
                casalog.setglobal(True)
 
                def __find_data_path( ):
