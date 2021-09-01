@@ -47,7 +47,11 @@ int main( int argc, char ** argv )
     //for (int i=0;i<argc;i++)
     //std::cerr << "Logviewer wants: " 
     //          << i << " " << argv[i] << std::endl;
+#if defined(CASATOOLS)
+    Q_INIT_RESOURCE(logviewer);
+#else
     Q_INIT_RESOURCE(QtLogger);
+#endif
 
     QApplication a( argc, argv );
 
