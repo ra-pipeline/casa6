@@ -160,6 +160,9 @@ Int MTAspMatrixCleaner::mtaspclean()
   Float totalFlux=0.0;
   Int converged=0;
   Float tmpMaximumResidual = 0.0;
+  Float minMaximumResidual = 1000.0;
+  Float initRMSResidual = 1000.0;
+  float initModelFlux = 0.0;
 
   os << "Starting iteration"<< LogIO::POST;
   vector<Float> tempScaleSizes;
@@ -191,10 +194,40 @@ Int MTAspMatrixCleaner::mtaspclean()
     vecScalesFT_p[i].resize();
   }
 
+  
+  // calculate rms residual
+  float rms = 0.0;
+  int num = int(nx_p * ny_p);
+  for (int j = 0; j < ny_p; ++j)
+  { 
+    for (int i = 0; i < nx_p; ++i)
+    {
+      rms += pow((matR_p[IND2(0,0)])(i, j), 2);
+    }
+  }
+  rms = rms / num;
+  initRMSResidual = rms;
+  //os << LogIO::NORMAL3 << "initial rms residual " << initRMSResidual << LogIO::POST;
+
+  initModelFlux = sum(vecModel_p[0]); 
+  //os << LogIO::NORMAL3 << "initial model flux " << initModelFlux << LogIO::POST; 
+
   for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
   {
     //cout << "cur iter " << itsIteration << " max iter is "<< itsMaxNiter << endl;
     itsIteration++;
+
+    // calculate rms residual
+    float rms = 0.0;
+    int num = int(nx_p * ny_p);
+    for (int j = 0; j < ny_p; ++j)
+    { 
+      for (int i = 0; i < nx_p; ++i)
+      {
+        rms += pow((matR_p[IND2(0,0)])(i, j), 2);
+      }
+    }
+    rms = rms / num;
 
     // make single optimized scale image
     os << "Making optimized scale " << itsOptimumScaleSize << LogIO::POST;
@@ -299,9 +332,13 @@ Int MTAspMatrixCleaner::mtaspclean()
       os << LogIO::POST;
     }
 
+    //save the min peak residual
+    if (abs(minMaximumResidual) > abs(itsPeakResidual))
+      minMaximumResidual = abs(itsPeakResidual);
+
     // Various ways of stopping
     // matCoeffs should be available now.
-    checkMTConvergence(converged, tmpMaximumResidual);
+    checkMTConvergence(converged, tmpMaximumResidual, minMaximumResidual);
 
     // Break out of minor-cycle loop
     if(converged != 0)
@@ -317,7 +354,24 @@ Int MTAspMatrixCleaner::mtaspclean()
         // 5e-4 is a experimental number here assuming under that threshold opt strength is too small to take affect.
       {
         os << "Switch to hogbom b/c peak residual or optimum strength is small enough: " << itsFusedThreshold << LogIO::POST;
-        switchedToHogbom();
+        bool runlong = false;
+        
+        //option 1: use rms residual to detect convergence
+        if (initRMSResidual > rms && initRMSResidual/rms < 1.5)
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. initial rms " << initRMSResidual << " rms " << rms << LogIO::POST;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01))
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. init model flux " << initModelFlux << " model flux " << modelFlux << LogIO::POST;
+        }*/
+
+        switchedToHogbom(runlong);
 
         if (itsNumNoChange >= 2)
           itsNumNoChange = 0;
@@ -327,7 +381,26 @@ Int MTAspMatrixCleaner::mtaspclean()
       {
         os << "Switched to hogbom at iteration "<< ii << " b/c peakres rarely changes" << LogIO::POST;
         itsNumNoChange = 0;
-        switchedToHogbom();
+
+        //os << LogIO::NORMAL3 << "total flux " << totalFlux << " model flux " << sum(vecModel_p[0]) << LogIO::POST; 
+        bool runlong = false;
+
+        //option 1: use rms residual to detect convergence
+        if (initRMSResidual > rms && initRMSResidual/rms < 1.5)
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. initial rms " << initRMSResidual << " rms " << rms << LogIO::POST;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01))
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. init model flux " << initModelFlux << " model flux " << modelFlux << LogIO::POST;
+        }*/
+
+        switchedToHogbom(runlong);
       }
     }
 
@@ -362,9 +435,26 @@ Int MTAspMatrixCleaner::mtaspclean()
         itsSwitchedToHogbom = false;
         os << "switched back to Asp." << LogIO::POST;
 
-        os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
-        converged = 1;
-        break;
+        //option 1: use rms residual to detect convergence
+        if (!(initRMSResidual > rms && initRMSResidual/rms < 1.5))
+        {
+          os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
+          converged = 1;
+          os << LogIO::NORMAL3 << "initial rms " << initRMSResidual << " final rms residual " << rms << LogIO::POST; 
+
+          break;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (!(initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01)))
+        {
+          os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
+          converged = 1;
+          os << LogIO::NORMAL3 << "initial model flux " << initModelFlux << " final model flux " << modelFlux << LogIO::POST; 
+
+          break;
+        }*/
       }
       else
         itsNumHogbomIter -= 1;
@@ -1551,27 +1641,35 @@ void MTAspMatrixCleaner::updatePeakResidual()
 }
 
 //mtasp
-void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResidual)
+void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResidual, Float minMaximumResidual)
 {
   LogIO os(LogOrigin("MTAspMatrixCleaner", "checkMTConvergence()", WHERE));
 
   // Use the maximum residual from term0 to compare against the convergence threshold
-  if(!itsSwitchedToHogbom && fabs(itsPeakResidual) < threshold())
+  if(/*!itsSwitchedToHogbom &&*/ fabs(itsPeakResidual) < threshold())
   {
     os << "Reached stopping threshold " << threshold()<< ". Peak residual " << itsPeakResidual ;
     if( ! itsMask.null() ) {os << " (within mask) " ;}
     os << LogIO::POST;
     converged = 1;
+
+    itsSwitchedToHogbom = false;
+    //os << LogIO::NORMAL3 << "final rms residual " << rms << ", model flux " << sum(vecModel_p[0]) << LogIO::POST;
+
     return;
   }
 
   // Stop if below fusedthreshold. 1e-6 is an experimental number
-  if (!itsSwitchedToHogbom && fabs(getOptStrength()) < (1e-6 * itsFusedThreshold))
+  if (/*!itsSwitchedToHogbom &&*/ fabs(getOptStrength()) < (1e-6 * itsFusedThreshold))
   {
     cout << "Reached stopping fusedthreshold " << 1e-6 * itsFusedThreshold << endl;
     os << "Reached stopping fusedthreshold " << 1e-6 * itsFusedThreshold << LogIO::POST;
     os << "Optimum flux is " << fabs(getOptStrength()) << LogIO::POST;
     converged = 1;
+
+    itsSwitchedToHogbom = false;
+    //os << LogIO::NORMAL3 << "final rms residual " << rms << ", model flux " << sum(vecModel_p[0]) << LogIO::POST;
+
     return;
   }
 
@@ -1587,12 +1685,17 @@ void MTAspMatrixCleaner::checkMTConvergence(Int &converged, Float tmpMaximumResi
 
   //4. Diverging large scale
   //If actual value is 50% above the maximum residual. ..good chance it will not recover at this stage
-  if ((abs(itsPeakResidual) - abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0))
+  if ((abs(itsPeakResidual) - abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0) ||
+      (abs(itsPeakResidual) - abs(minMaximumResidual)) > (abs(minMaximumResidual)/2.0))
   {
     cout << "Diverging due to large scale?" << endl;
     os << "Diverging due to large scale?" << LogIO::POST;
-    os << "itsPeakResidual " << itsPeakResidual << " tmp " << tmpMaximumResidual << LogIO::POST;
+    os << "itsPeakResidual " << itsPeakResidual << " tmp " << tmpMaximumResidual << " minMaximumResidual " << minMaximumResidual << LogIO::POST;   
     converged = -2;
+
+    itsSwitchedToHogbom = false;
+    //os << LogIO::NORMAL3 << "final rms residual " << rms << ", model flux " << sum(vecModel_p[0]) << LogIO::POST;
+    
     return;
   }
 }

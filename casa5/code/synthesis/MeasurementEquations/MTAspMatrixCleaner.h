@@ -191,7 +191,7 @@ private:
   casacore::Int solveMatrixEqn(casacore::Int ntaylor, casacore::Int scale, casacore::IPosition blc, casacore::IPosition trc);
   casacore::Int computeRHS(); // residuals * opt scale
   void checkConvergence(casacore::Int &converged);
-  void checkMTConvergence(casacore::Int &converged, casacore::Float tmpMaximumResidual);
+  void checkMTConvergence(casacore::Int &converged, casacore::Float tmpMaximumResidual, casacore::Float minMaximumResidual);
   casacore::Int updateModelAndRHS(casacore::Float loopgain, casacore::IPosition blc, casacore::IPosition trc, casacore::IPosition blcPsf, casacore::IPosition trcPsf);
   casacore::Int updateRHS(casacore::Int ntaylor, casacore::Int scale, casacore::Float loopgain, casacore::Vector<casacore::Float> coeffs, casacore::IPosition blc, casacore::IPosition trc, casacore::IPosition blcPsf, casacore::IPosition trcPsf);
   casacore::Bool buildImagePatches();
