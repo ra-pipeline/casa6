@@ -1119,18 +1119,17 @@ def get_concatweights(mslist):
     if not os.path.exists(mslist[0]):
         raise ValueError("Could not find input file, %s" % mslist[0])
     # Get integration to compare.
-    (mytb, mymsmd) = gentools(['tb', 'msmd'])
     try:
-        mytb.open(mslist[0])
-        tint0 = mytb.getcell('INTERVAL',0)
+        tb.open(mslist[0])
+        tint0 = tb.getcell('INTERVAL',0)
     finally:
-        mytb.close()
+        tb.close()
     # Get antenna diameter of the first MS.
     try:
-        mytb.open(mslist[0]+'/ANTENNA')
-        diam0 = mytb.getcell('DISH_DIAMETER', 0)
+        tb.open(mslist[0]+'/ANTENNA')
+        diam0 = tb.getcell('DISH_DIAMETER', 0)
     finally:
-        mytb.close()
+        tb.close()
     
     weights = []
     for thems in mslist:
@@ -1139,28 +1138,28 @@ def get_concatweights(mslist):
         # MS check - assumes that all antennas, spws, and data are used
         # Check the number of spw
         try:
-            mytb.open(thems+'/SPECTRAL_WINDOW')
-            if mytb.nrows() > 1:
+            tb.open(thems+'/SPECTRAL_WINDOW')
+            if tb.nrows() > 1:
                 casalog.post("simanalyze can not calculate concat weight of MSes with multiple spectral windows in an MS. Please concatenate them manually.", priority="ERROR")
         finally:
-            mytb.close()
+            tb.close()
 
         # Check antenna diameters in MS
         try:
-            mytb.open(thems+'/ANTENNA')
-            diams = mytb.getcol('DISH_DIAMETER')
+            tb.open(thems+'/ANTENNA')
+            diams = tb.getcol('DISH_DIAMETER')
         finally:
-            mytb.close()
+            tb.close()
 
         for diam in diams:
             if (diam != diams[0]):
                 casalog.post("simanalyze can not calculate concat weight of MSes with multiple antenna diameters in an MS. Please concatenate them manually.", priority="ERROR")
         # Check integrations in MS
         try:
-            mytb.open(thems)
-            integs = mytb.getcol('INTERVAL')
+            tb.open(thems)
+            integs = tb.getcol('INTERVAL')
         finally:
-            mytb.close()
+            tb.close()
 
         for tint in integs:
             if (tint != integs[0]):
