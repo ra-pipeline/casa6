@@ -274,7 +274,7 @@
          number of pixels must be even and factorizable by 2,3,5,7 only.
 </description>
       <any limittypes="int intArray" type="variant"/>
-      <value type="intArray">100</value>
+      <value type="intArray"><value>100</value></value>
     </param>
 
     <param name="cell" type="any"> 
@@ -865,27 +865,6 @@
       <value type="string"/>
     </param>
 
-    <param subparam="true" name="chanchunks" type="int">
-     <shortdescription>Number of channel chunks</shortdescription>
-<description>Number of channel chunks to grid separately
-
-                       For large image cubes, the gridders can run into memory limits
-                       as they loop over all available image planes for each row of data
-                       accessed. To prevent this problem, we can grid subsets of channels
-                       in sequence so that at any given time only part of the image cube
-                       needs to be loaded into memory. This parameter controls the
-                       number of chunks to split the cube into.
-
-                       Example :  chanchunks = 4
-
-                       [ This feature is experimental and may have restrictions on how
-                          chanchunks is to be chosen. For now, please pick chanchunks so
-                          that nchan/chanchunks is an integer. ]
-
-</description>
-      <value type="int">1</value>
-    </param>
-
     <param subparam="true" name="wprojplanes" type="int">
      <shortdescription>Number of distinct w-values for convolution functions</shortdescription>
 <description>Number of distinct w-values at which to compute and use different
@@ -1178,7 +1157,9 @@ to use the correct direction in which the antenna is pointing with respect to th
 
                       Note : To prevent the internal T/F mask from appearing in anything other
                                  than the .pb and .image.pbcor images, 'pblimit' can be set to a
-                                 negative number. The absolute value will still be used as a valid 'pblimit'.
+                                 negative number. 
+                                 The absolute value will still be used as a valid 'pblimit' for normalization
+                                 purposes. So, for example, pick pblimit=-0.1 (and not pblimit=-1). 
                                  A tclean restart using existing output images on disk that already
                                  have this T/F mask in the .residual and .image but only pblimit set
                                  to a negative value, will remove this mask after the next major cycle.
@@ -1907,9 +1888,6 @@ to use the correct direction in which the antenna is pointing with respect to th
                        interactive=True will trigger an interactive GUI at every major cycle
                        boundary (after the major cycle and before the minor cycle).
 
-                       The interactive mode is currently not available for parallel cube imaging (please also
-                       refer to the Note under the documentation for 'parallel' below).
-
                        Options for runtime parameter modification are :
 
                        Interactive clean mask : Draw a 1/0 mask (appears as a contour) by hand.
@@ -2417,7 +2395,6 @@ to use the correct direction in which the antenna is pointing with respect to th
                                     - There is currently no communication between them to synchronize
                                        information such as peak residual and cyclethreshold. Therefore,
                                        different chunks may trigger major cycles at different levels.
-                                    - For cube imaging in parallel, there is currently no interactive masking.
                                    (Proper synchronization of iteration control is work in progress.)
 
 </description>
@@ -2469,7 +2446,6 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="veltype"><value>&quot;radio&quot;</value></default>
          <default param="restfreq"><value>[]</value></default>
          <default param="interpolation"><value>&quot;linear&quot;</value></default>
-         <default param="chanchunks"><value>1</value></default>
          <default param="perchanweightdensity"><value>True</value></default>
        </equals>
        <equals value="cubesource" type="string">
@@ -2480,7 +2456,6 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="veltype"><value>&quot;radio&quot;</value></default>
          <default param="restfreq"><value>[]</value></default>
          <default param="interpolation"><value>&quot;linear&quot;</value></default>
-         <default param="chanchunks"><value>1</value></default>
          <default param="perchanweightdensity"><value>True</value></default>
        </equals>
        
@@ -2491,7 +2466,6 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="veltype"><value>&quot;radio&quot;</value></default>
          <default param="restfreq"><value>[]</value></default>
          <default param="interpolation"><value>&quot;linear&quot;</value></default>
-         <default param="chanchunks"><value>1</value></default>
          <default param="perchanweightdensity"><value>False</value></default>
        </equals>
      </when>
