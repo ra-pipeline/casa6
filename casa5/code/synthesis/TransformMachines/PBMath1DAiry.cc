@@ -77,16 +77,17 @@ void PBMath1DAiry::fillPBArray()
 {
 
   LogIO os(LogOrigin("PBMath1DAiry", "fillPBArray"));
-  uInt nSamples=10000;
+//uInt nSamples=10000;
+  uInt nSamples=10000000;
   vp_p.resize(nSamples);
 
   inverseIncrementRadius_p=Double(nSamples-1)/maximumRadius_p.getValue("'");
   
   // This scales the maximum radius from arcminutes on the sky at
   // 1 GHz for a 24.5 m unblocked aperture to the J1 Bessel function
-  // coordinates (7.016 at the 2ns null).
+  // coordinates (7.016 (7.017208479) at the 2ns null).
   Double dimensionless_maxRad = maximumRadius_p.getValue("'") * 
-    7.016/(1.566*60.) * dishDiam_p.getValue("m") / 24.5;  
+  7.017208479/(1.566*60.) * dishDiam_p.getValue("m") / 24.5;  
   Double dimensionless_iiR = Double(nSamples-1)/dimensionless_maxRad;
   Double x;
   Double bd;
