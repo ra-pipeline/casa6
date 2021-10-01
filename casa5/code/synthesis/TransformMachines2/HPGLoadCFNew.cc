@@ -61,7 +61,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
     
     nPolCF=0;
     std::map<int,int> p2m; // MP: map of mNdx[][] value to mueller index for CFArray
-    if (cfArray.oversampling()==0)
+    if (cfArray_p.oversampling()==0)
       {
 	//unsigned nc=mNdx[0].shape()(0);
 	unsigned nr=mNdx.shape()(0);
@@ -89,7 +89,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
         nCF = nWCF * nFreqCF;
 	log_l << "Setting cfArray size: " << "nCF: " << nCF << " x " << nPolCF << " sampling: " << sampling(0) << LogIO::POST;
 
-	cfArray.setSize((unsigned)(nCF),(unsigned)sampling(0));
+	cfArray_p.setSize((unsigned)(nCF),(unsigned)sampling(0));
       }
 		      
     // CFSimpleIndexer(
@@ -138,7 +138,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 			  // tt[1] ==> cube : should always be 0
 			  // tt[2] ==> group : linearized index from (BLType, PA, W, SPW)
 			  std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
-			  cfArray.resize(iGrp,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
+			  cfArray_p.resize(iGrp,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
 			  // SB: cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 
 			
 			  // cfArray.setValues(convFuncV, tt[2], cfShape(0), cfShape(1), tt[0], tt[2]);
@@ -148,7 +148,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 			  // can then be re-used to determine the
 			  // largest CFArrayShape.
 			  if (send_to_device)
-			    cfArray.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
+			    cfArray_p.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
 			  if (ipol==0) cerr << support[0] << " ";
 			}
 		      }
@@ -168,6 +168,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
       } // Freq loop
     cerr << endl;
     hpg::opt_t<hpg::Error> err;
+
     if (send_to_device)
       {
 	// allocate_convolution_function_region() should be called
@@ -183,7 +184,7 @@ AWVisResamplerHPG::loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 
 	// log_l << "Sending CFs..." << LogIO::POST;
 	//if (!err)
-	err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
+	err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray_p));
       }
 
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> retup = std::make_tuple(err, cfsi);

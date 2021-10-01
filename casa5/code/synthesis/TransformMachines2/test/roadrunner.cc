@@ -65,13 +65,18 @@
 #include <images/Images/ImageSummary.h>
 #include <casa/System/ProgressMeter.h>
 #include <casa/OS/Timer.h>
+#include <synthesis/TransformMachines2/CFDefs.h>
+
 #include <cl.h> // C++ized version
 #include <clinteract.h>
 #include <msvis/MSVis/ViFrequencySelection.h>
+#include <synthesis/TransformMachines2/CFStore2.h>
 
 #ifdef ROADRUNNER_USE_HPG
 # include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 # include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
+# include <synthesis/TransformMachines2/MakeCFArray.h>
+# include <synthesis/TransformMachines2/ThreadCoordinator.h>
 # include <hpg/hpg.hpp>
 #endif
 #ifdef ROADRUNNER_USE_MPI
@@ -81,6 +86,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <chrono>
+#include <future>
+#include <fstream>
+#include <strstream>
 
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
@@ -92,7 +100,8 @@ using namespace casa::test;
 
 #include <synthesis/TransformMachines2/test/rWeightor.cc>
 
-void createAWPFTMachine(const String ftmName,
+std::tuple<CountedPtr<refim::CFCache>,CountedPtr<refim::VisibilityResamplerBase>>
+createAWPFTMachine(const String ftmName,
 			const String modelImageName,
 			CountedPtr<refim::FTMachine>& theFT, 
 			const String& telescopeName,
@@ -119,7 +128,7 @@ void createAWPFTMachine(const String ftmName,
 			const Int tile=16)
   
 {
-  LogIO os( LogOrigin("tAWPFTM","createAWPFTMachine",WHERE));
+  LogIO os( LogOrigin("roadrunner","createAWPFTMachine",WHERE));
   
   if (wprojPlane<=1)
     {
@@ -193,7 +202,10 @@ void createAWPFTMachine(const String ftmName,
   // os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
   // theFT->setSpwFreqSelection( mssFreqSel_p );
   // theIFT->setSpwFreqSelection( mssFreqSel_p );
-  
+
+  std::tuple<CountedPtr<refim::CFCache>,CountedPtr<refim::VisibilityResamplerBase>> retup = std::make_tuple(cfCacheObj,visResampler); 
+
+  return retup;
 }
 
 //
@@ -312,19 +324,41 @@ bool mdFromString(casacore::MDirection &theDir, const casacore::String &in)
    String tmpA, tmpB, tmpC;
    std::istringstream iss(in);
    iss >> tmpA >> tmpB >> tmpC;
-   casacore::Quantity tmpQA;
-   casacore::Quantity tmpQB;
-   casacore::Quantity::read(tmpQA, tmpA);
-   casacore::Quantity::read(tmpQB, tmpB);
-   if(tmpC.length() > 0){
-      MDirection::Types theRF;
-      MDirection::getType(theRF, tmpC);
-      theDir = MDirection (tmpQA, tmpQB, theRF);
-      rstat = true;
-   } else {
-      theDir = MDirection (tmpQA, tmpQB);
-      rstat = true;
-   }
+   ushort ntrials=0;
+
+   while((rstat==false) && (ntrials < 2))
+     {
+       try
+	 {
+	   casacore::Quantity tmpQA;
+	   casacore::Quantity tmpQB;
+	   casacore::Quantity::read(tmpQA, tmpA);
+	   casacore::Quantity::read(tmpQB, tmpB);
+	   if(tmpC.length() > 0)
+	     {
+	       MDirection::Types theRF;
+	       MDirection::getType(theRF, tmpC);
+	       theDir = MDirection (tmpQA, tmpQB, theRF);
+	       rstat = true;
+	     }
+	   else
+	     {
+	       theDir = MDirection (tmpQA, tmpQB);
+	       rstat = true;
+	     }
+	 }
+       catch (AipsError& e)
+	 {
+	   cerr << e.what() << endl;
+	   if (ntrials > 1) throw(e);
+	   cerr << "###Informational: Re-trying phasecenter specification as " << tmpC << " " << tmpB << " " << tmpA << "...";
+	   String tt=tmpA;
+	   tmpA=tmpC;
+	   tmpC=tt;
+	   ntrials++;
+	 }
+     }
+   if (ntrials > 0) {rstat ? cerr << "success!" << endl : cerr << "failed." << endl;}
    return rstat;
 }
 
@@ -541,12 +575,12 @@ struct UIParams {
     vector<float> _posigdev,
     Bool _doSPWDataIter,
     int _msInflationFactor)
-  : robust(_robust)
-  , cellSize(_cellSize)
-  , NX(_NX)
+  :
+   NX(_NX)
   , nW(_nW)
   , nInt(_nInt)
   , nchan(_nchan)
+  , msInflationFactor(_msInflationFactor)
   , WBAwp(_WBAwp)
   , restartUI(_restartUI)
   , doPointing(_doPointing)
@@ -554,9 +588,10 @@ struct UIParams {
   , doPBCorr(_doPBCorr)
   , conjBeams(_conjBeams)
   , doQuit(false)
-  , pbLimit(_pbLimit)
   , doSPWDataIter(_doSPWDataIter)
-  , msInflationFactor(_msInflationFactor) {
+  , robust(_robust)
+  , cellSize(_cellSize)
+  , pbLimit(_pbLimit){
 
 #define CPY_STR(d, s) do {                      \
       strncpy(d, s.c_str(), sizeof(d));         \
@@ -853,6 +888,40 @@ int const gridWeightDatatype = 0;
 
 #endif // ROADRUNNER_USE_MPI
 
+//
+//-------------------------------------------------------------------------
+//
+class LibHPG
+{
+public:
+  LibHPG(const bool usingHPG=true): init_p(usingHPG) {};
+
+  bool initialize()
+  {
+#ifdef ROADRUNNER_USE_HPG
+    if (init_p)	return hpg::initialize();
+#endif
+    return true;
+  };
+
+  void finalize()
+  {
+#ifdef ROADRUNNER_USE_HPG
+    if (init_p)
+      {
+	cerr << endl << "CALLING hpg::finalize()" << endl;
+	hpg::finalize();
+      }	
+#endif
+  };
+
+  ~LibHPG(){finalize();};
+
+  bool init_p;
+};
+
+LibHPG* libhpg;
+
 #ifdef ROADRUNNER_USE_HPG
 bool hpg_initialize()
 {
@@ -884,7 +953,8 @@ void tpl_initialize(int* argc, char*** argv)
   mpi_init(argc, argv);
   mpi_barrier(MPI_COMM_WORLD);
   startTime = std::chrono::steady_clock::now();
-  hpg_initialize();
+  //hpg_initialize();
+  libhpg->initialize();
   UIParams::datatype = UIParams::compute_datatype();
   mpi_type_commit(&UIParams::datatype);
 }
@@ -897,7 +967,9 @@ void tpl_finalize()
     mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
   }
   mpi_type_free(&UIParams::datatype);
-  hpg_finalize();
+  //hpg_finalize();
+  delete libhpg;
+  
   mpi_barrier(MPI_COMM_WORLD);
   auto endTime = std::chrono::steady_clock::now();
   std::chrono::duration<double> runtime = endTime - startTime;
@@ -905,7 +977,7 @@ void tpl_finalize()
   mpi_comm_rank(MPI_COMM_WORLD, &rank);
   mpi_finalize();
   if (rank == 0)
-    std::cout << "roadrunner runtime: " << runtime.count()
+    std::cerr << "roadrunner runtime: " << runtime.count()
               << " sec" << std::endl;
 }
 
@@ -915,7 +987,163 @@ static const char* defaultFtmName = "awphpg";
 static const char* defaultFtmName = "awproject";
 #endif // ROADRUNNER_USE_HPG
 
-Int main(int argc, char **argv)
+vi::VisBuffer2 *vb;
+vi::VisibilityIterator2 *vi2;
+CountedPtr<refim::FTMachine> ftm;
+hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
+
+// struct G
+// {
+//   int test(const int& i)
+//   {
+//     cerr << "from G::test " << i << endl;
+//     return i;
+//   }
+int testVB(vi::VisibilityIterator2* vi2_l,vi::VisBuffer2* vb_l)
+{
+  int n=0;
+  for (vi2_l->origin(); vi2_l->more(); vi2_l->next())
+    {
+      cerr << "FIELD ID: " << vb_l->nRows() << " " << vb_l->fieldId().nelements() << " " << vb_l->fieldId()(0) << endl;
+      n+=vb_l->nRows();
+    }
+  return n;
+}
+int gridderEngine( const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
+		  const bool doPSF,
+		  const casa::refim::FTMachine::Type dataCol
+
+		  // ,casacore::CountedPtr<casa::refim::VisibilityResamplerBase>& visResampler,
+		  // const bool newCF,
+		  // hpg::CFSimpleIndexer& cfsi,
+		  // casa::refim::MyCFArray cfArray
+ 		  )
+{
+  int vol=0;
+  //  vi::VisBuffer2 *vb_l=vi2_l->getVisBuffer();
+  // if (newCF)
+  //   {
+  //     visResampler->setCFSI(cfsi);
+  //     visResampler->set_cf(cfArray);
+  //   }
+
+  for (vi2->origin(); vi2->more(); vi2->next())
+    {
+      // cerr << "SPW ID: " << vb->spectralWindows() << endl;
+      // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
+
+      // casacore::Cube<casacore::Complex> data(vb->visCube());
+      // vol+=data.shape().product()*sizeof(casacore::Complex);
+
+      //cft.get(*vb, cl);
+      //vb->setVisCube(vb->visCubeModel());
+
+      // Check if CORRECTED_DATA column exits.  Hope is that
+      // the VisBuffer does reasonable caching (i.e., the
+      // hope is that the code below does not read the data
+      // twice).
+      if (dataCol==casa::refim::FTMachine::CORRECTED)
+  	vb->setVisCube(vb->visCubeCorrected());
+      else
+  	vb->setVisCube(vb->visCube());
+
+      ftm->put(*vb,-1,doPSF);
+      vol+=vb->nRows();
+    }
+  return vol;
+}
+
+std::tuple<bool, std::shared_ptr<hpg::DeviceCFArray>>
+PrepCFEngine(ThreadCoordinator& thcoord,
+	     casa::refim::MakeCFArray& mkCF,
+	     bool WBAwp, int nW,
+	     casacore::ImageInterface<casacore::Float>& skyImage,
+	     casacore::Vector<Int>& polMap,
+	     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
+	     casacore::Vector<Int>& wNdxList,
+	     casacore::Vector<Int>& spwNdxList)
+//,casa::refim::MyCFArray& cfArray)
+{
+  LogIO log_l(LogOrigin("roadrunner","PrepCFEngine"));
+
+  //casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
+
+  std::chrono::time_point<std::chrono::steady_clock>
+    startMkCF=std::chrono::steady_clock::now();
+  auto ret=
+    mkCF.makeCFArray(WBAwp,  nW,
+		     skyImage,
+		     polMap,
+		     cfs2_l,
+		     vb,
+		     wNdxList, spwNdxList);
+  auto endMkCF = std::chrono::steady_clock::now();
+  std::chrono::duration<double> runtimeMkCF = endMkCF - startMkCF;
+  bool newCF=std::get<0>(ret);
+  std::shared_ptr<hpg::DeviceCFArray> dcf_sptr;
+  if (newCF)
+    {
+      casa::refim::MyCFArray cfArray;
+      cerr << "Make CF Array run time: " << runtimeMkCF.count() << " sec" << endl;
+      cerr << "W list: " << wNdxList << endl << "SPW List: " << spwNdxList << endl;
+      cfsi = get<2>(ret);
+      cfArray = get<3>(ret);
+      //	  hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
+      log_l << "Making DeviceCFArray..." << LogIO::POST;
+      auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
+      std::unique_ptr<hpg::DeviceCFArray> dcf_ptr = hpg::get_value(std::move(err_or_val)); 
+      //auto dcf_ptr = hpg::get_value(lodCF.makeDeviceCFArray(cfArray, hpg::Device::Serial));
+      log_l << "done." << LogIO::POST;
+      
+      
+      dcf_sptr = std::move(dcf_ptr);
+    }
+  return std::make_tuple(newCF,dcf_sptr);
+}
+
+//
+//--------------------------------------------------------------------------------------------
+//
+std::tuple<PolMapType, PolMapType>
+readMNdx(const string& fileName,
+	 const int& nDataPlanes,
+	 const int& nGridPlanes)
+{
+  std::ifstream ifs(fileName);
+  std::string line;
+  PolMapType mndx,conj_mndx;
+  mndx.resize(nDataPlanes);
+  for(auto i=0;i<nDataPlanes; i++) mndx[i]=Vector<int>(nGridPlanes,0);
+  conj_mndx.assign(mndx); // Resize conj_mndx
+  
+  int row=0;
+  while(std::getline(ifs,line))
+    {
+      std::istringstream iss(line);
+      for(auto col=0;col<mndx[row].size();col++)
+	{
+	  int v;
+	  iss >> v;
+	  cerr << v << " ";
+	  mndx[row][col] = v;
+	}
+      row++;
+      cerr << endl;
+    }
+
+  // Make the equivalent conj MNdx.  Is the is a general enough to make conj_mndx from mndx?
+  for(auto i=nDataPlanes-1,  ii=0;
+      (i>=0) && (ii<nDataPlanes);
+      i--,ii++)
+    for (auto j=nGridPlanes-1, jj=0;
+	 (j>=0) && (jj<nGridPlanes);
+	 j--,jj++)
+      conj_mndx[ii][jj] = mndx[i][j];
+
+  return make_tuple(mndx,conj_mndx);
+}
+
+int main(int argc, char **argv)
 {
   //
   // -------------------------------------- Just the UI -------------------------------------------------------------------
@@ -1002,14 +1230,15 @@ Int main(int argc, char **argv)
       params = rootParams;
     }
 
+  libhpg  = (new LibHPG(ftmName=="awphpg"));
   tpl_initialize(&argc, &argv);
-  std::atexit(tpl_finalize);
-
+  //  std::atexit(tpl_finalize);
+  
   bcastQuitOnExit = false;
   // broadcast params
   mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
   if (params.doQuit) // quit when root has told us to quit
-    return 0;
+
   params.unpack(
     MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
     imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
@@ -1080,6 +1309,8 @@ Int main(int argc, char **argv)
   spwid=std::get<0>(lists);
   fieldid=std::get<1>(lists);
 
+  cerr << "Selected SPW ID list: " << spwid << endl;
+
   if (WBAwp && (spwid.nelements() > 1) && (nW > 1)) // AW-Projection.
     doSPWDataIter=true;  // FIXME: Allow user to override the decision
 
@@ -1118,18 +1349,22 @@ Int main(int argc, char **argv)
       sortCols[3]=MS::TIME;
       timeSpan=100000.0;
     }
-  vi::VisibilityIterator2 vi2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
+
+  //  vi::VisibilityIterator2
+  vi2 = new vi::VisibilityIterator2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
+  //  vi2.construct(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
   {
     Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
     //      vi2.setInterval(50.0);
     VisImagingWeight viw(weighting);
-    vi2.useImagingWeight(viw);
+    vi2->useImagingWeight(viw);
     FrequencySelectionUsingFrame fsel(MFrequency::Types::LSRK);
     for(unsigned i=0;i<freqSelection.shape()(0); i++)
       fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
-    vi2.setFrequencySelection (fsel);
+    vi2->setFrequencySelection (fsel);
   }
-  vi::VisBuffer2 *vb=vi2.getVisBuffer();
+  //  vi::VisBuffer2
+    vb=vi2->getVisBuffer();
 
   //
   //-------------------------------------------------------------------
@@ -1147,7 +1382,7 @@ Int main(int argc, char **argv)
   // pc.print(oss);
   //      cerr << "PC = " << oss << endl;
 
-  PagedImage<Complex> cgrid=makeEmptySkyImage(vi2, selectedMS, msSelection,
+  PagedImage<Complex> cgrid=makeEmptySkyImage(*vi2, selectedMS, msSelection,
                                               cmplxGridName, startModelImageName,
                                               imSize, cellSize, phaseCenter,
                                               stokes, refFreqStr, mode);
@@ -1155,7 +1390,7 @@ Int main(int argc, char **argv)
   if (cmplxGridName=="")
     cgrid.table().markForDelete();
 
-  weightor(vi2,
+  weightor(*vi2,
            cgrid.coordinates(), // CSys of the sky image
            cgrid.shape(),       // X-Y shape of the sky image
            weighting,
@@ -1177,12 +1412,12 @@ Int main(int argc, char **argv)
   // for ftmName='awproject' or AWVisResamplerHPG for
   // ftmName='awphpg')
   //
-  CountedPtr<refim::FTMachine> ftm;
   //FTMachine * ftm=nullptr;
   MPosition loc;
   MeasTable::Observatory(loc, MSColumns(subMS).observation().telescopeName()(0));
   Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
 
+  auto ret = 
   createAWPFTMachine(ftmName, modelImageName, ftm,
                      String("EVLA"),
                      loc, cfCache,
@@ -1199,6 +1434,8 @@ Int main(int argc, char **argv)
                      posigdev,
                      imageNamePrefix
     );
+  CountedPtr<refim::CFCache>  cfc = get<0>(ret);
+  CountedPtr<refim::VisibilityResamplerBase> visResampler = get<1>(ret);
   {
     Matrix<Double> mssFreqSel;
     mssFreqSel  = msSelection.getChanFreqList(NULL,true);
@@ -1217,9 +1454,9 @@ Int main(int argc, char **argv)
   //
   cgrid.set(Complex(0.0));
   Matrix<Float> weight;
-  vi2.originChunks();
-  vi2.origin();
-  ftm->initializeToSky(cgrid, weight, *vb);
+  vi2->originChunks();
+  vi2->origin();
+
   //	cerr << "image.shape: " << cgrid.shape() << endl;
   refim::SimpleComponentFTMachine cft;
 
@@ -1236,6 +1473,7 @@ Int main(int argc, char **argv)
   // needs to be carefully worked out.
   if (!normalize) ftm->setPBReady(true);
 
+  ftm->initializeToSky(cgrid, weight, *vb);
   int n=0;
   //Timer tvi;
   // Vector<refim::VBStore> vbsList;
@@ -1256,40 +1494,181 @@ Int main(int argc, char **argv)
   mpi_barrier(MPI_COMM_WORLD);
   timer.mark();
 
-  for (vi2.originChunks();vi2.moreChunks(); vi2.nextChunk())
+  CountedPtr<casa::refim::CFStore2> cfs2_l;
+  if (!cfc.null())
     {
-      for (vi2.origin(); vi2.more(); vi2.next())
-        {
-	  // cerr << "SPW ID: " << vb->spectralWindows() << endl;
-	  // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
-
-          // casacore::Cube<casacore::Complex> data(vb->visCube());
-          // vol+=data.shape().product()*sizeof(casacore::Complex);
-
-          //cft.get(*vb, cl);
-          //vb->setVisCube(vb->visCubeModel());
-
-          // Check if CORRECTED_DATA column exits.  Hope is that
-          // the VisBuffer does reasonable caching (i.e., the
-          // hope is that the code below does not read the data
-          // twice).
-          if (dataCol==casa::refim::FTMachine::CORRECTED)
-            vb->setVisCube(vb->visCubeCorrected());
-          else
-            vb->setVisCube(vb->visCube());
-
-          ftm->put(*vb,-1,doPSF);
-
-          vol+=vb->nRows();
-          if (isRoot)
-            pm.update(Double(vol));
-          n++;
-          // cerr << "Iter " << n << " " << tvi.real() << endl;
-          //if (n > 1) break;
-        }
-      //if (n > 1) break;
+      if (doPSF || (imagingMode=="weight"))
+	cfs2_l =  CountedPtr<casa::refim::CFStore2>(&cfc->memCacheWt2_p[0],false);//new CFStore2;
+      else
+	cfs2_l = CountedPtr<casa::refim::CFStore2>(&(cfc->memCache2_p)[0],false);//new CFStore2;
     }
-  unsigned long allVol;
+
+  Vector<Int> wNdxList;
+  Vector<Int> spwNdxList;
+
+  Vector<int> chanMap, polMap;
+  visResampler->getMaps(chanMap, polMap);
+  int nDataPlanes = polMap.nelements();
+  int nGridPlanes = skyImage.shape()[2]; 
+  PolMapType mndx, conj_mndx;
+  {
+    auto ret = readMNdx(std::string("stokesI.mndx"), nDataPlanes, nGridPlanes);
+    mndx      = std::get<0>(ret);
+    conj_mndx = std::get<1>(ret);
+  }
+
+  casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
+  //MyCFArray cfArray;
+  ThreadCoordinator thcoord;
+  for (vi2->originChunks();vi2->moreChunks(); vi2->nextChunk())
+    {
+      vi2->origin(); // So that the global vb is valid
+      bool newCF=false;
+      std::shared_ptr<hpg::DeviceCFArray> dcfa_sptr;
+      // newCF=PrepCFEngine(thcoord,mkCF,
+      // 			 WBAwp, nW, skyImage,
+      // 			 polMap,
+      // 			 cfs2_l,
+      // 			 wNdxList,
+      // 			 spwNdxList,
+      // 			 cfArray);
+
+      { // The following works (mechanically).
+      	auto cfPrep = std::async(&PrepCFEngine,
+				 std::ref(thcoord),
+      				 std::ref(mkCF),
+      				 WBAwp, nW,
+      				 std::ref(skyImage),
+      				 std::ref(polMap),
+      				 std::ref(cfs2_l),
+      				 std::ref(wNdxList),
+      				 std::ref(spwNdxList));
+	//,std::ref(cfArray));
+      	cfPrep.wait();
+	auto ret=cfPrep.get();
+      	newCF=std::get<0>(ret);
+	dcfa_sptr=std::get<1>(ret);
+      }
+
+
+
+
+
+
+
+
+
+      // std::chrono::time_point<std::chrono::steady_clock>
+      // 	startMkCF=std::chrono::steady_clock::now();
+      // auto ret=
+      // 	mkCF.makeCFArray(WBAwp,  nW,
+      // 			  skyImage,
+      // 			  polMap,
+      // 			  cfs2_l,
+      // 			  vb,
+      // 			  wNdxList, spwNdxList);
+      // auto endMkCF = std::chrono::steady_clock::now();
+      // std::chrono::duration<double> runtimeMkCF = endMkCF - startMkCF;
+      // bool newCF=std::get<0>(ret);
+      // if (newCF)
+      // 	{
+      // 	  cerr << "Make CF Array run time: " << runtimeMkCF.count() << " sec" << endl;
+      // 	  cerr << "W list: " << wNdxList << endl << "SPW List: " << spwNdxList << endl;
+      // 	  cfsi = get<2>(ret);
+      // 	  cfArray = get<3>(ret);
+      // 	  //	  hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
+      // 	  log_l << "Making DeviceCFArray..." << LogIO::POST;
+      // 	  auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
+      // 	  std::unique_ptr<hpg::DeviceCFArray> dcf_ptr = hpg::get_value(std::move(err_or_val)); 
+      // 	  //auto dcf_ptr = hpg::get_value(lodCF.makeDeviceCFArray(cfArray, hpg::Device::Serial));
+      // 	  log_l << "done." << LogIO::POST;
+	  
+      // 	  // // THE FOLLOWING SHOULD GO INTO GridderEngine()
+      // 	  // visResampler->setCFSI(cfsi);
+      // 	  // visResampler->set_cf(cfArray);
+
+      // 	  //visResampler->set_cf(std::move(dcf_ptr));
+      // 	}
+
+
+
+      // cerr << "SPW ID: " << vb->spectralWindows() << endl;
+      // cerr << "FIELD ID: " << vb->fieldId() << endl;
+
+      // {
+      // 	auto futureGridder = std::async(&gridderEngine, 
+      // 					std::ref(ftm),
+      // 					doPSF,
+      // 					dataCol,
+
+      // 					std::ref(visResampler),
+      // 					newCF,
+      // 					std::ref(cfsi),
+      // 					std::ref(cfArray));
+      // 	// auto futureGridder = std::async(&testVB,
+      // 	// 				vi2,
+      // 	// 				vb);
+      // 	cerr << "!";
+      // 	futureGridder.wait();
+
+      // 	int n=futureGridder.get();
+      // 	vol+=n;
+      // }
+
+      if (newCF)
+	{
+	  visResampler->setCFSI(cfsi);
+	  //visResampler->set_cf(cfArray);
+	  visResampler->set_cf(dcfa_sptr);
+	}
+      vol+=gridderEngine(ftm,
+      			 doPSF,
+      			 dataCol
+
+      			 //, visResampler,
+      			 // newCF,
+      			 // cfsi,
+      			 // cfArray
+			 );
+
+      if (isRoot)
+      	pm.update(Double(vol));
+      n++;
+    }
+
+      // for (vi2.origin(); vi2.more(); vi2.next())
+
+      //   {
+      // 	  // cerr << "SPW ID: " << vb->spectralWindows() << endl;
+      // 	  // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
+
+      //     // casacore::Cube<casacore::Complex> data(vb->visCube());
+      //     // vol+=data.shape().product()*sizeof(casacore::Complex);
+
+      //     //cft.get(*vb, cl);
+      //     //vb->setVisCube(vb->visCubeModel());
+
+      //     // Check if CORRECTED_DATA column exits.  Hope is that
+      //     // the VisBuffer does reasonable caching (i.e., the
+      //     // hope is that the code below does not read the data
+      //     // twice).
+      //     if (dataCol==casa::refim::FTMachine::CORRECTED)
+      //       vb->setVisCube(vb->visCubeCorrected());
+      //     else
+      //       vb->setVisCube(vb->visCube());
+
+      //     ftm->put(*vb,-1,doPSF);
+
+      //     vol+=vb->nRows();
+      //     if (isRoot)
+      //       pm.update(Double(vol));
+      //     n++;
+      //     // cerr << "Iter " << n << " " << tvi.real() << endl;
+      //     //if (n > 1) break;
+      //   }
+      //if (n > 1) break;
+    // }
+  unsigned long allVol=0;
   mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
   log_l << "Total rows processed: " << allVol << LogIO::POST;
   {
@@ -1384,6 +1763,7 @@ Int main(int argc, char **argv)
   subMS = MeasurementSet();
   selectedMS = MeasurementSet();
   log_l << "...done finalizing gridding" << LogIO::POST;
+  tpl_finalize();
   return result;
 }
 

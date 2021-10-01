@@ -23,8 +23,8 @@
 # depends on the definitions file
 add_custom_target( tools_definitions COMMAND ${CMAKE_COMMAND} -E remove -f definitions )
 
-SET(HPG_LIBRARIES /export/home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
-SET(HPG_INCLUDE_DIRS /export/home/gpuhost001/mpokorny/casa_hpg/include)
+SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
+SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
 # This is delegated to the generate-svninfo script to allow for overriding
 # subversion information via environment variables.
 add_custom_command( OUTPUT definitions

@@ -34,6 +34,7 @@
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <synthesis/TransformMachines2/VBStore.h>
+#include <synthesis/TransformMachines2/MyCFArray.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <casa/Arrays/Array.h>
 #include <casa/Arrays/Vector.h>
@@ -43,7 +44,8 @@
 #include <casa/Logging/LogSink.h>
 #include <casa/Logging/LogMessage.h>
 #include <casa/OS/Timer.h>
-//#include <hpg.hpp>
+#include <hpg/hpg.hpp>
+#include <hpg/hpg_indexing.hpp>
 
 using sumofweight_fp = std::vector<std::vector<double>>;
 
@@ -87,6 +89,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   const casacore::Vector<casacore::Double>& dphase) = 0;
 
     virtual void setMaps(const casacore::Vector<casacore::Int>& chanMap, const casacore::Vector<casacore::Int>& polMap) = 0;
+    virtual void getMaps(casacore::Vector<casacore::Int>& chanMap, casacore::Vector<casacore::Int>& polMap) = 0;
     virtual void setCFMaps(const casacore::Vector<casacore::Int>& cfMap, const casacore::Vector<casacore::Int>& conjCFMap)=0;
     virtual void setFreqMaps(const casacore::Matrix<casacore::Double>& spwChanFreqs, const casacore::Matrix<casacore::Double>& spwnChanConjFreqs) = 0;
 
@@ -146,11 +149,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     const casacore::Vector<casacore::Int> getCFMap() {return cfMap_p;};
     const casacore::Vector<casacore::Int> getConjCFMap() {return conjCFMap_p;};
 
-    // get pointers to storage for gridded visibilities or weight;
+    virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer& cfsi) = 0;
+    virtual bool set_cf(casa::refim::MyCFArray& ) = 0;
+    virtual bool set_cf(std::shared_ptr<hpg::DeviceCFArray>& dcfArray) = 0;
+   // get pointers to storage for gridded visibilities or weight;
     // size to number of elements in storage; may not be implemented
     // by all sub-classes, if not, will return empty shared_ptr and
     // size equal to 0
-    virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const;
+     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const;
     virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const;
 
     virtual void releaseBuffers() = 0;

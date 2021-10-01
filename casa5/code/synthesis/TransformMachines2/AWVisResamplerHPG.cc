@@ -129,7 +129,7 @@ namespace casa{
     assert(wVals.nelements() >= nw);
 
     // Make list of W-CF indexes
-    int nWCFs=(nw==1)?1:wVals.nelements();
+    int nWCFs=(nw<=1)?nw:wVals.nelements();
     wNdxList.resize(nWCFs);
     for(int i=0;i<nWCFs;i++) wNdxList[i] = i;
 
@@ -208,7 +208,6 @@ namespace casa{
 
 	  //size_t max_visibilities_batch_size = 351*2*1000;
 	  size_t max_visibilities_batch_size = (nAntenna*(nAntenna-1)/2)*2*nChannel;
-	  hpg::rval_t<Gridder> g;
 
     	  cerr << "Mueller indexes: initgridder2: " << endl;
 	  cerr << "M: " << endl;
@@ -236,9 +235,10 @@ namespace casa{
 
 	  //	  cerr << "Mueller index shape: " << mueller_indexes.size() << "X" << HPGNPOL << endl;
 	  //	  if (hpgDevice=="serial") Device=hpg::Device::Serial;
-	  g = Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size,
-				 cfArray_ptr, grid_size, grid_scale, mueller_indexes,
-				 conjugate_mueller_indexes);
+
+	  hpg::rval_t<Gridder> g = Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size,
+						      cfArray_ptr, grid_size, grid_scale, mueller_indexes,
+						      conjugate_mueller_indexes);
 	  //hpgGridder_p = new hpg::Gridder(hpg::get_value(std::move(g)));
 
 	  return new hpg::Gridder(hpg::get_value(std::move(g)));
@@ -289,9 +289,9 @@ namespace casa{
     GatherGrids(griddedData,sumwt);
 
     //      cerr << endl << "HPG::resetGridder()" << endl;
-    hpgGridder_p->reset_grid();
-    if (hpgGridder_p != NULL) delete hpgGridder_p;
-    hpgGridder_p=NULL;
+    // hpgGridder_p->reset_grid();
+    // if (hpgGridder_p != NULL) delete hpgGridder_p;
+    // hpgGridder_p=NULL;
 
 
     if (isHPGCustodian_p) hpg::finalize();
@@ -481,7 +481,7 @@ namespace casa{
     //
 
       rbeg = 0;       rend = vbs.nRow_p;
-      cerr << "NROWS " << vbs.nRow_p << endl;
+      //cerr << "NROWS " << vbs.nRow_p << endl;
       if(rend==0)
         return;
       rbeg = vbs.beginRow_p;
@@ -554,9 +554,10 @@ namespace casa{
 	      // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
 	      // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);
 
-	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,1,&cfArray, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
+	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,1,&cfArray_p, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
 						   nVBAntenna, nVBChannels);
 						   //mueller_indexes,conjugate_mueller_indexes);
+	      cerr << "Gridder initialized..." << endl;
 	      do_degrid = sendModelImage(HPGModelImageName_p,gridSize);
 	      if (do_degrid)
 		{
@@ -573,26 +574,35 @@ namespace casa{
 	      // SPW.
 	      int tspw=(vbs.nWPlanes_p == 1)?-1:vbSpw;
 
-	      makeAWLists(*cfb, vbs.wbAWP_p, vbs.nWPlanes_p,
-			  vbs.imRefFreq_p, spwRefFreq,
-			  wNdxList, spwNdxList,
-			  tspw);
+	      // makeAWLists(*cfb, vbs.wbAWP_p, vbs.nWPlanes_p,
+	      // 		  vbs.imRefFreq_p, spwRefFreq,
+	      // 		  wNdxList, spwNdxList,
+	      // 		  tspw);
 
-	      cerr << "SPW ID: " << (vbs.vb_p)->spectralWindows()[0] << endl;
-	      cerr << "ImRefFreq, SpwRefFreq: " << vbs.imRefFreq_p << " " << spwRefFreq << endl;
-	      cerr << "WList: "; for(auto& n : wNdxList) cerr << n << ' '; cerr << endl;
-	      cerr << "SPWList: "; for(auto& n : spwNdxList) cerr << n << ' '; cerr << endl;
+	      // cerr << "SPW ID: " << (vbs.vb_p)->spectralWindows()[0] << endl;
+	      // cerr << "ImRefFreq, SpwRefFreq: " << vbs.imRefFreq_p << " " << spwRefFreq << endl;
+	      // cerr << "WList: "; for(auto& n : wNdxList) cerr << n << ' '; cerr << endl;
+	      // cerr << "SPWList: "; for(auto& n : spwNdxList) cerr << n << ' '; cerr << endl;
 
-	      //cfsi = loadCF(vbs, nGridPol, nDataPol,true);
+	      // //cfsi = loadCF(vbs, nGridPol, nDataPol,true);
 
-	      // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
-	      auto ret= loadCF(vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
-	      cfsi_p=std::get<1>(ret);
-	      if (std::get<0>(ret))
+	      // // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
+	      // auto ret= loadCF(vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
+	      // cfsi_p=std::get<1>(ret);
+	      // if (std::get<0>(ret))
+	      // if (err)
+	      // 	{
+	      // 	  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
+	      // 	  log_l << "HPGError in calling set_convolution_function(): "  
+	      // 		<< " " << static_cast<int>(std::get<0>(ret)->type()) << LogIO::EXCEPTION;
+	      // 	}
+
+	      //auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray_p));
+	      auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(*dcf_ptr_p));
+	      if (err)
 		{
 		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
-		  log_l << "HPGError in calling set_convolution_function(): "  
-			<< " " << static_cast<int>(std::get<0>(ret)->type()) << LogIO::EXCEPTION;
+		  log_l << "HPGError in calling set_convolution_function(): " << LogIO::EXCEPTION;
 		}
 	    }
 	}

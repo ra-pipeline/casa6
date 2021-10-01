@@ -325,8 +325,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // This is nasty, we should use CountedPointers here.
   AWProjectFT::~AWProjectFT() 
   {
-      if(imageCache) delete imageCache; imageCache=0;
-      if(gridder) delete gridder; gridder=0;
+      if(imageCache) delete imageCache;
+      imageCache=0;
+      if(gridder) delete gridder;
+      gridder=0;
   }
   //
   //---------------------------------------------------------------
@@ -465,13 +467,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     uvOffset(1)=ny/2;
     uvOffset(2)=0;
     
-    if(gridder) delete gridder; gridder=0;
+    if(gridder) delete gridder;
+    gridder=0;
     gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
 						   uvScale, uvOffset,
 						   "SF");
     
     // Set up image cache needed for gridding. 
-    if(imageCache) delete imageCache;   imageCache=0;
+    if(imageCache) delete imageCache;
+    imageCache=0;
     
     // The tile size should be large enough that the
     // extended convolution function can fit easily
@@ -1614,7 +1618,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	LogIO log_l(LogOrigin("AWProjectFT2", "finalizeToVis[R&D]"));
 	log_l << o.str() << LogIO::POST;
       }
-    if(pointingToImage) delete pointingToImage; pointingToImage=0;
+    if(pointingToImage) delete pointingToImage;
+    pointingToImage=0;
   }
   //
   //---------------------------------------------------------------
@@ -1721,7 +1726,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	imageCache->showCacheStatistics(o);
 	//	log_l << o.str() << LogIO::POST;
       }
-    if(pointingToImage) delete pointingToImage; pointingToImage=0;
+    if(pointingToImage) delete pointingToImage;
+    pointingToImage=0;
 
     paChangeDetector.reset();
     cfCache_p->flush();

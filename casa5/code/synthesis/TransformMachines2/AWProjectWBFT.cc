@@ -741,19 +741,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	resetPBs_p=false;
       }
 
-	std::tuple<int, double>cubeinfo(1,-1.0);    
-        double freqofBegChan;
-        spectralCoord_p.toWorld(freqofBegChan, 0.0);
+    std::tuple<int, double>cubeinfo(1,-1.0);    
+    double freqofBegChan;
+    spectralCoord_p.toWorld(freqofBegChan, 0.0);
         
-        cubeinfo=std::make_tuple(iimage.shape()(3),freqofBegChan);
-    avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
+    cubeinfo=std::make_tuple(iimage.shape()(3),freqofBegChan);
+    if (!avgPBReady_p)
+      avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
     
-    if(avgPBReady_p){
-        LatticeExprNode le( max( *avgPB_p ) );
-        Float avgPB_max=le.getFloat();
+    // if(avgPBReady_p)
+    //   {
+    //     LatticeExprNode le( max( *avgPB_p ) );
+    //     Float avgPB_max=le.getFloat();
         
-        if(avgPB_max <= 0.0) avgPBReady_p = false;
-    }
+    //     if(avgPB_max <= 0.0) avgPBReady_p = false;
+    //   }
 
     
     //    avgPBReady_p = cfCache_p->avgPBReady(sensitivityPatternQualifierStr_p);

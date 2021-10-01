@@ -24,9 +24,8 @@ FLEX_TARGET (CalLibraryGram CalLibrary/CalLibraryGram.ll ${CMAKE_CURRENT_BINARY_
 
 include_directories (${CMAKE_CURRENT_BINARY_DIR})
 
-#include_directories (/home/yaghan3/sanjay/HPG/include)
-#include_directories (/home/yaghan3/mpokorny/casa_hpg/include/hpg)
-#include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
+include_directories (/home/gpuhost001/mpokorny/casa_hpg/include)
+include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
 
 
 casa_add_library( synthesis
@@ -72,6 +71,7 @@ casa_add_library( synthesis
   TransformMachines2/PolOuterProduct.cc
   TransformMachines2/AWVisResampler.cc
   TransformMachines2/AWVisResamplerHPG.cc
+  TransformMachines2/MakeCFArray.cc
 # TransformMachines2/hpg.hpp
 # TransformMachines2/hpg_export.h
 # TransformMachines2/hpg_config.hpp
@@ -715,7 +715,9 @@ install (FILES
 	TransformMachines2/AWProjectWBFTNew.h
 	TransformMachines2/AWProjectWBFTNewHPG.h
 	TransformMachines2/AWVisResampler.h
+	TransformMachines2/ThreadCoordinator.h
 	TransformMachines2/AWVisResamplerHPG.h
+	TransformMachines2/MakeCFArray.h
 	TransformMachines2/AzElAperture.h
 	TransformMachines2/BeamSkyJones.h
 	TransformMachines2/BriggsCubeWeightor.h

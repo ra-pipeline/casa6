@@ -429,6 +429,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFBStruct cfbst_pub;
     // Image Scaling and offset
     casacore::Vector<casacore::Double> uvScale, uvOffset;
+    CountedPtr<CFBuffer> getCFB(const int irow) {return (*vb2CFBMap_p)[irow];}
   protected:
     
     casacore::Int nint(casacore::Double val) {return casacore::Int(floor(val+0.5));};

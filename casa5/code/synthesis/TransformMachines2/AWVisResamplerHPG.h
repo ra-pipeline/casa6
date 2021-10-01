@@ -41,7 +41,7 @@
 #include <casa/Logging/LogMessage.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
 #include <synthesis/TransformMachines2/VBStoreHPG.h>
-#include <synthesis/TransformMachines2/MyCFArray.h>
+//#include <synthesis/TransformMachines2/MyCFArray.h>
 //#include <synthesis/TransformMachines2/hpg.hpp>
 #include <hpg/hpg.hpp>
 #include <hpg/hpg_indexing.hpp>
@@ -56,12 +56,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
 
   public:
-    AWVisResamplerHPG(bool hpgInitAndFin=false): AWVisResampler(), hpgGridder_p(NULL), cfArray(),vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
-						cf_phase_screens(), hpgPhases(), visUVW(),
-						//hpgCFInit(0),
-						nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-						vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
-						cfsi_p({1,false},{1,false},{1,true},{1,true}, 1)
+    AWVisResamplerHPG(bool hpgInitAndFin=false): AWVisResampler(), hpgGridder_p(NULL), vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
+						 cf_phase_screens(), hpgPhases(), visUVW(),
+						 //hpgCFInit(0),
+						 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
+						 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
+						 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1), cfArray_p(),dcf_ptr_p()
     {
       vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
@@ -113,6 +113,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       SynthesisUtils::SETVEC(cached_phaseGrad_p, other.cached_phaseGrad_p);
       SynthesisUtils::SETVEC(cached_PointingOffset_p, other.cached_PointingOffset_p);
       hpgGridder_p = other.hpgGridder_p;
+      cfsi_p = other.cfsi_p;
+      cfArray_p = other.cfArray_p;
+      //      dcf_ptr_p = other.dcf_ptr_p;
       return *this;
     }
 
@@ -243,6 +246,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
 								    bool send_to_device=false);
 
+    virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer& cfsi) {cfsi_p = cfsi; return cfsi_p;}
+    virtual bool set_cf(casa::refim::MyCFArray& cfArray)// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
+    {
+      cfArray_p = cfArray;
+
+      // auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
+      // if (err)
+      // 	{
+      // 	  throw(AipsError("Error in AWVRHPG::set_cf()"));
+      // 	}
+
+      return true;
+    }  
+    virtual bool set_cf(std::shared_ptr<hpg::DeviceCFArray>& dcfArray)// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
+    {
+      dcf_ptr_p = dcfArray;
+      return true;
+    }
     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
     virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
     //
@@ -259,8 +280,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
 			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
 			  casacore::Bool /*useConjFreqCF*/);
-
-    MyCFArray cfArray;
 
     std::vector<std::complex<hpg::visibility_fp>> vis;
     std::vector<unsigned> grid_cubes, cf_cubes;
@@ -280,6 +299,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     hpg::Device HPGDevice_p;
     bool isHPGCustodian_p;
     hpg::CFSimpleIndexer cfsi_p;
+    casa::refim::MyCFArray cfArray_p;
+    std::shared_ptr<hpg::DeviceCFArray> dcf_ptr_p;
   };
   }; //# NAMESPACE CASA - END
 };
