@@ -262,7 +262,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual bool set_cf(std::shared_ptr<hpg::DeviceCFArray>& dcfArray)// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
     {
       dcf_ptr_p = dcfArray;
-      return true;
+      return (dcf_ptr_p!=NULL);
     }
     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
     virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;

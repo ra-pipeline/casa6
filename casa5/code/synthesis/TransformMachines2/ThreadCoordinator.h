@@ -41,7 +41,8 @@ class ThreadCoordinator
 public:
   ThreadCoordinator():
     RS_mut(), CF_mut(), CFSent_mut(), RS_cv(), CF_cv(), CFSent_cv(),
-    eod(false), RS_ready(false), CF_ready(false), CF_Sent(false)
+    eod(false), RS_ready(false), CF_ready(false), CF_Sent(false),newCF(false),
+    dcfa_sptr()
   {}
   ~ThreadCoordinator() {};
 
@@ -100,11 +101,17 @@ public:
   {
     CF_cv.notify_one();
   }
+  void setDCFA(std::shared_ptr<hpg::DeviceCFArray>& val)
+  {
+    dcfa_sptr = val;
+  }
 
-  bool eod=false;
-  bool RS_ready=false;
-  bool CF_ready=false;
-  bool CF_Sent=false;
+  bool eod;
+  bool RS_ready;
+  bool CF_ready;
+  bool CF_Sent;
+  bool newCF;
+  std::shared_ptr<hpg::DeviceCFArray> dcfa_sptr;
 
 private:  
   std::mutex RS_mut;

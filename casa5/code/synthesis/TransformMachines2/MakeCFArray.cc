@@ -215,18 +215,19 @@ namespace casa{
 	       hpg::CFSimpleIndexer,   // The corresponding CFSI.  This should be used in AWVRHPG to fill hpg::VisData
 	       casa::refim::MyCFArray> // The cfArray.  Use it if reloadCFs==true
     MakeCFArray::makeCFArray(const bool& wbAWP, const int& nw,
-		const ImageInterface<Float>& skyImage,
-		const Vector<int>& polMap,
-		CountedPtr<casa::refim::CFStore2> cfs2_l,
-		VisBuffer2 *vb_l,
-		//CountedPtr<vi::VisibilityIterator2> vi2,
-		Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
+			     const ImageInterface<Float>& skyImage,
+			     const Vector<int>& polMap,
+			     CountedPtr<casa::refim::CFStore2> cfs2_l,
+			     const int& vbSpw_l,
+			     VisBuffer2 *vb_l,
+			     //CountedPtr<vi::VisibilityIterator2> vi2,
+			     Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
     {
       // vi2->originChunks();
       // vi2->origin();
       // VisBuffer2 *vb_l = vi2->getVisBuffer();
       
-      int vbSpw_l=vb_l->spectralWindows()(0);
+      //int vbSpw_l=vb_l->spectralWindows()(0);
       
       bool newSpwDetected=(cachedVBSpw_p != vbSpw_l);
       bool reloadCFs = (( newSpwDetected &&   // when data for a new SPW arrives,

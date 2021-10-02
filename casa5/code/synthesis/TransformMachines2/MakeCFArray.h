@@ -92,6 +92,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  const ImageInterface<Float>& skyImage,
 		  const Vector<int>& polMap,
 		  CountedPtr<casa::refim::CFStore2> cfs2_l,
+		  const int& vbSpw_l,
 		  VisBuffer2 *vb_l,
 		  //CountedPtr<vi::VisibilityIterator2> vi2,
 		  Vector<Int>& wNdxList, Vector<Int>& spwNdxList);

@@ -569,6 +569,7 @@ namespace casa{
 
 	  if (reloadCFs)
 	    {
+	      LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 	      // If wplanes == 1, make a list of all SPW CFs.  If
 	      // wplanes > 1, make a list of all W CFs for the current
 	      // SPW.
@@ -598,12 +599,14 @@ namespace casa{
 	      // 	}
 
 	      //auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray_p));
+	      log_l << "Sending CFs..." << LogIO::POST;
 	      auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(*dcf_ptr_p));
+	      log_l << "...done" << LogIO::POST;
 	      if (err)
 		{
-		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 		  log_l << "HPGError in calling set_convolution_function(): " << LogIO::EXCEPTION;
 		}
+	      dcf_ptr_p.reset();
 	    }
 	}
       

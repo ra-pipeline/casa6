@@ -991,6 +991,8 @@ vi::VisBuffer2 *vb;
 vi::VisibilityIterator2 *vi2;
 CountedPtr<refim::FTMachine> ftm;
 hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
+std::shared_ptr<hpg::DeviceCFArray> dcfa_sptr_g;
+
 
 // struct G
 // {
@@ -1009,10 +1011,11 @@ int testVB(vi::VisibilityIterator2* vi2_l,vi::VisBuffer2* vb_l)
     }
   return n;
 }
-int gridderEngine( const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
+int gridderEngine(ThreadCoordinator& thcoord,
+		  const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 		  const bool doPSF,
-		  const casa::refim::FTMachine::Type dataCol
-
+		  const casa::refim::FTMachine::Type dataCol,
+		  int& nVB
 		  // ,casacore::CountedPtr<casa::refim::VisibilityResamplerBase>& visResampler,
 		  // const bool newCF,
 		  // hpg::CFSimpleIndexer& cfsi,
@@ -1021,27 +1024,12 @@ int gridderEngine( const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 {
   int vol=0;
   //  vi::VisBuffer2 *vb_l=vi2_l->getVisBuffer();
-  // if (newCF)
-  //   {
-  //     visResampler->setCFSI(cfsi);
-  //     visResampler->set_cf(cfArray);
-  //   }
 
   for (vi2->origin(); vi2->more(); vi2->next())
     {
       // cerr << "SPW ID: " << vb->spectralWindows() << endl;
       // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
 
-      // casacore::Cube<casacore::Complex> data(vb->visCube());
-      // vol+=data.shape().product()*sizeof(casacore::Complex);
-
-      //cft.get(*vb, cl);
-      //vb->setVisCube(vb->visCubeModel());
-
-      // Check if CORRECTED_DATA column exits.  Hope is that
-      // the VisBuffer does reasonable caching (i.e., the
-      // hope is that the code below does not read the data
-      // twice).
       if (dataCol==casa::refim::FTMachine::CORRECTED)
   	vb->setVisCube(vb->visCubeCorrected());
       else
@@ -1049,6 +1037,19 @@ int gridderEngine( const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 
       ftm->put(*vb,-1,doPSF);
       vol+=vb->nRows();
+      // If this is the first VB for the current SPW, CFs would be
+      // sent to the device via ftm->put(). So notify (the CFServer)
+      // that it can proceed to loading the next set of CFs in
+      // parallel.
+      if (nVB==0)
+	{
+	  cerr << "gridderEngine: CF sent notification" << endl;
+	  thcoord.setCFSent(true);
+	  thcoord.newCF=false;
+	  thcoord.Notify_CFSent();
+	  dcfa_sptr_g.reset();	  
+	}
+      nVB++;
     }
   return vol;
 }
@@ -1056,18 +1057,21 @@ int gridderEngine( const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 std::tuple<bool, std::shared_ptr<hpg::DeviceCFArray>>
 PrepCFEngine(ThreadCoordinator& thcoord,
 	     casa::refim::MakeCFArray& mkCF,
-	     bool WBAwp, int nW,
+	     bool WBAwp, int nW, int ispw,
 	     casacore::ImageInterface<casacore::Float>& skyImage,
 	     casacore::Vector<Int>& polMap,
-	     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
-	     casacore::Vector<Int>& wNdxList,
-	     casacore::Vector<Int>& spwNdxList)
+	     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l
+	     //, casacore::Vector<Int>& wNdxList,
+	     // casacore::Vector<Int>& spwNdxList
+	     )
 //,casa::refim::MyCFArray& cfArray)
 {
   LogIO log_l(LogOrigin("roadrunner","PrepCFEngine"));
 
   //casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
 
+  casacore::Vector<Int> wNdxList;
+  casacore::Vector<Int> spwNdxList;
   std::chrono::time_point<std::chrono::steady_clock>
     startMkCF=std::chrono::steady_clock::now();
   auto ret=
@@ -1075,7 +1079,8 @@ PrepCFEngine(ThreadCoordinator& thcoord,
 		     skyImage,
 		     polMap,
 		     cfs2_l,
-		     vb,
+		     ispw,
+		     vb, // Should be removed
 		     wNdxList, spwNdxList);
   auto endMkCF = std::chrono::steady_clock::now();
   std::chrono::duration<double> runtimeMkCF = endMkCF - startMkCF;
@@ -1099,6 +1104,33 @@ PrepCFEngine(ThreadCoordinator& thcoord,
       dcf_sptr = std::move(dcf_ptr);
     }
   return std::make_tuple(newCF,dcf_sptr);
+}
+
+void CFServer(ThreadCoordinator& thcoord,
+	      casa::refim::MakeCFArray& mkCF,
+	      bool WBAwp, int nW,
+	      casacore::ImageInterface<casacore::Float>& skyImage,
+	      casacore::Vector<Int>& polMap,
+	      casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
+	      casacore::Vector<int>& spwidList)
+{
+  for(auto ispw : spwidList)
+    {
+      cerr << ".................PrepCFEngine................" << endl;
+      auto ret = PrepCFEngine(thcoord,
+			      mkCF,
+			      WBAwp, nW, ispw,
+			      skyImage,
+			      polMap,
+			      cfs2_l);
+      thcoord.newCF=std::get<0>(ret);
+      dcfa_sptr_g = std::get<1>(ret);
+
+      thcoord.setCFReady(true);
+      thcoord.Notify_CFReady();
+      cerr << ".................PrepCFEngine waitForCFSent................" << endl;
+      thcoord.waitForCFSent();
+    }
 }
 
 //
@@ -1292,7 +1324,7 @@ int main(int argc, char **argv)
   MSSelection msSelection;
   MS theMS, selectedMS;
   //	String msname=MSNBuf;
-  Vector<int> spwid, fieldid;
+  Vector<int> spwidList, fieldidList;
   LogFilter filter(isRoot ? LogMessage::NORMAL : LogMessage::WARN);
   LogSink::globalSink().filter(filter);
   LogIO log_l(LogOrigin("roadrunner","main"));
@@ -1306,13 +1338,13 @@ int main(int argc, char **argv)
                       theMS,
                       selectedMS,
                       msSelection);
-  spwid=std::get<0>(lists);
-  fieldid=std::get<1>(lists);
+  spwidList=std::get<0>(lists);
+  fieldidList=std::get<1>(lists);
 
-  cerr << "Selected SPW ID list: " << spwid << endl;
+  cerr << "Selected SPW ID list: " << spwidList << endl;
 
-  if (WBAwp && (spwid.nelements() > 1) && (nW > 1)) // AW-Projection.
-    doSPWDataIter=true;  // FIXME: Allow user to override the decision
+  if (WBAwp && (spwidList.nelements() > 1) && (nW > 1)) // AW-Projection.
+    doSPWDataIter=true;  // Allow user to override the decision
 
   log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
   MS subMS;
@@ -1503,8 +1535,8 @@ int main(int argc, char **argv)
 	cfs2_l = CountedPtr<casa::refim::CFStore2>(&(cfc->memCache2_p)[0],false);//new CFStore2;
     }
 
-  Vector<Int> wNdxList;
-  Vector<Int> spwNdxList;
+  // Vector<Int> wNdxList;
+  // Vector<Int> spwNdxList;
 
   Vector<int> chanMap, polMap;
   visResampler->getMaps(chanMap, polMap);
@@ -1518,156 +1550,73 @@ int main(int argc, char **argv)
   }
 
   casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
-  //MyCFArray cfArray;
   ThreadCoordinator thcoord;
+  int spwNdx=0;
+  int nVB=0;
+  thcoord.newCF=false;
+
+  auto cfPrep = std::async(&CFServer,
+			   std::ref(thcoord),
+			   std::ref(mkCF),
+			   WBAwp, nW,
+			   std::ref(skyImage),
+			   std::ref(polMap),
+			   std::ref(cfs2_l),
+			   std::ref(spwidList));
+  thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
+
   for (vi2->originChunks();vi2->moreChunks(); vi2->nextChunk())
     {
       vi2->origin(); // So that the global vb is valid
-      bool newCF=false;
-      std::shared_ptr<hpg::DeviceCFArray> dcfa_sptr;
-      // newCF=PrepCFEngine(thcoord,mkCF,
-      // 			 WBAwp, nW, skyImage,
-      // 			 polMap,
-      // 			 cfs2_l,
-      // 			 wNdxList,
-      // 			 spwNdxList,
-      // 			 cfArray);
 
-      { // The following works (mechanically).
-      	auto cfPrep = std::async(&PrepCFEngine,
-				 std::ref(thcoord),
-      				 std::ref(mkCF),
-      				 WBAwp, nW,
-      				 std::ref(skyImage),
-      				 std::ref(polMap),
-      				 std::ref(cfs2_l),
-      				 std::ref(wNdxList),
-      				 std::ref(spwNdxList));
-	//,std::ref(cfArray));
-      	cfPrep.wait();
-	auto ret=cfPrep.get();
-      	newCF=std::get<0>(ret);
-	dcfa_sptr=std::get<1>(ret);
-      }
+      if (vb->spectralWindows()(0) != spwidList[spwNdx])
+	{
+	  nVB=0; // Rest the VB count for the new SPW
+	  spwNdx++; // Advice the SPW ID counter
+	  cerr << "...........Main thread waiting for CFReady..........." << endl;
+	  thcoord.waitForCFReady_or_EoD(); // Wait for notification from the WorkServer
+	}
 
-
-
-
-
-
-
-
-
-      // std::chrono::time_point<std::chrono::steady_clock>
-      // 	startMkCF=std::chrono::steady_clock::now();
-      // auto ret=
-      // 	mkCF.makeCFArray(WBAwp,  nW,
-      // 			  skyImage,
-      // 			  polMap,
-      // 			  cfs2_l,
-      // 			  vb,
-      // 			  wNdxList, spwNdxList);
-      // auto endMkCF = std::chrono::steady_clock::now();
-      // std::chrono::duration<double> runtimeMkCF = endMkCF - startMkCF;
-      // bool newCF=std::get<0>(ret);
-      // if (newCF)
-      // 	{
-      // 	  cerr << "Make CF Array run time: " << runtimeMkCF.count() << " sec" << endl;
-      // 	  cerr << "W list: " << wNdxList << endl << "SPW List: " << spwNdxList << endl;
-      // 	  cfsi = get<2>(ret);
-      // 	  cfArray = get<3>(ret);
-      // 	  //	  hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
-      // 	  log_l << "Making DeviceCFArray..." << LogIO::POST;
-      // 	  auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
-      // 	  std::unique_ptr<hpg::DeviceCFArray> dcf_ptr = hpg::get_value(std::move(err_or_val)); 
-      // 	  //auto dcf_ptr = hpg::get_value(lodCF.makeDeviceCFArray(cfArray, hpg::Device::Serial));
-      // 	  log_l << "done." << LogIO::POST;
-	  
-      // 	  // // THE FOLLOWING SHOULD GO INTO GridderEngine()
-      // 	  // visResampler->setCFSI(cfsi);
-      // 	  // visResampler->set_cf(cfArray);
-
-      // 	  //visResampler->set_cf(std::move(dcf_ptr));
-      // 	}
-
-
-
-      // cerr << "SPW ID: " << vb->spectralWindows() << endl;
-      // cerr << "FIELD ID: " << vb->fieldId() << endl;
-
-      // {
-      // 	auto futureGridder = std::async(&gridderEngine, 
-      // 					std::ref(ftm),
-      // 					doPSF,
-      // 					dataCol,
-
-      // 					std::ref(visResampler),
-      // 					newCF,
-      // 					std::ref(cfsi),
-      // 					std::ref(cfArray));
-      // 	// auto futureGridder = std::async(&testVB,
-      // 	// 				vi2,
-      // 	// 				vb);
-      // 	cerr << "!";
-      // 	futureGridder.wait();
-
-      // 	int n=futureGridder.get();
-      // 	vol+=n;
+      // { // The following works (mechanically).
+      // 	auto cfPrep = std::async(&PrepCFEngine,
+      // 				 std::ref(thcoord),
+      // 				 std::ref(mkCF),
+      // 				 WBAwp, nW, spwidList[spwNdx],
+      // 				 std::ref(skyImage),
+      // 				 std::ref(polMap),
+      // 				 std::ref(cfs2_l)
+      // 				 // ,std::ref(wNdxList),
+      // 				 // std::ref(spwNdxList)
+      // 				 );
+      // 	cfPrep.wait();
+      // 	auto ret=cfPrep.get();
+      // 	//newCF=std::get<0>(ret);
+      // 	//dcfa_sptr=std::get<1>(ret);
+      // 	thcoord.newCF=std::get<0>(ret);
+      // 	thcoord.setDCFA(std::get<1>(ret));
       // }
 
-      if (newCF)
+      if (thcoord.newCF)
 	{
 	  visResampler->setCFSI(cfsi);
-	  //visResampler->set_cf(cfArray);
-	  visResampler->set_cf(dcfa_sptr);
-	}
-      vol+=gridderEngine(ftm,
-      			 doPSF,
-      			 dataCol
 
-      			 //, visResampler,
-      			 // newCF,
-      			 // cfsi,
-      			 // cfArray
-			 );
+	  if (visResampler->set_cf(dcfa_sptr_g)==false)
+	      throw(AipsError("Device CFArray pointer is null in CFServer"));
+	}
+      // gridderEngine will block CFServer till it is done sending the
+      // current DeviceCFArray (currently done via AWVRHPG::put()!)
+      vol+=gridderEngine(thcoord,
+			 ftm,
+      			 doPSF,
+      			 dataCol,
+			 nVB);
 
       if (isRoot)
       	pm.update(Double(vol));
       n++;
     }
-
-      // for (vi2.origin(); vi2.more(); vi2.next())
-
-      //   {
-      // 	  // cerr << "SPW ID: " << vb->spectralWindows() << endl;
-      // 	  // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
-
-      //     // casacore::Cube<casacore::Complex> data(vb->visCube());
-      //     // vol+=data.shape().product()*sizeof(casacore::Complex);
-
-      //     //cft.get(*vb, cl);
-      //     //vb->setVisCube(vb->visCubeModel());
-
-      //     // Check if CORRECTED_DATA column exits.  Hope is that
-      //     // the VisBuffer does reasonable caching (i.e., the
-      //     // hope is that the code below does not read the data
-      //     // twice).
-      //     if (dataCol==casa::refim::FTMachine::CORRECTED)
-      //       vb->setVisCube(vb->visCubeCorrected());
-      //     else
-      //       vb->setVisCube(vb->visCube());
-
-      //     ftm->put(*vb,-1,doPSF);
-
-      //     vol+=vb->nRows();
-      //     if (isRoot)
-      //       pm.update(Double(vol));
-      //     n++;
-      //     // cerr << "Iter " << n << " " << tvi.real() << endl;
-      //     //if (n > 1) break;
-      //   }
-      //if (n > 1) break;
-    // }
+  cfPrep.wait();
+  
   unsigned long allVol=0;
   mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
   log_l << "Total rows processed: " << allVol << LogIO::POST;
