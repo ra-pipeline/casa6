@@ -174,8 +174,19 @@ public:
         for (Int i = 0; i != sdbs.nSDB(); i++) {
             nTotalRows += sdbs(i).nRows();
         }
-        // return 2 * nTotalRows * nCorrelations * sdbs.nChannels();
-        return 2 * nTotalRows * sdbs.nChannels();
+        return nTotalRows * sdbs.nChannels();
+    }
+    Int
+    get_actual_num_data_points() {
+        Int nTotalRows = 0;
+        for (Int i = 0; i != sdbs.nSDB(); i++) {
+            SolveDataBuffer& s (sdbs(i));
+            for (Int irow=0; irow!=s.nRows(); irow++) {
+                if (s.flagRow()(irow)) continue;
+                nTotalRows++;
+            }
+        }
+        return nTotalRows * sdbs.nChannels();
     }
     size_t 
     get_data_corr_index(size_t icorr) {
@@ -1054,7 +1065,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         size_t p = bundle.nParameters() * (bundle.get_num_antennas() - 1);
         // We need to store complex visibilities in a real matrix so we
         // just store real and imaginary components separately.
-        size_t n = 2 * bundle.get_num_data_points();
+        size_t n = 2 * bundle.get_actual_num_data_points();
 
         if (DEVDEBUG) {
             cerr << "bundle.nParameters() " << bundle.nParameters()
@@ -1624,12 +1635,17 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     // spwCol.refFrequency().getColumn(myRefFreqs, true);
     //Double ref_freq = myRefFreqs(currSpw());
     //Double ref_freq = sdbs.freqs()(0);
-    Double centroidFreq = sdbs.centroidFreq();
+    if (DEVDEBUG) {
+        cerr << "Solving for fringes for spw=" << currSpw() << endl
+             << "Valid spws are " << freqMetaData_.validSpws() << endl;
+    }
+    Int spw = currSpw();
+    Double reffreq = freqMetaData_.freq(spw)(0); 
     Double t0 = sdbs(0).time()(0);
     Double dt0 = refTime() - t0;
     //Double df0 = ref_freq - sdbs.freqs()(0);
     //Double df0 = 0; 
-    Double df0 = centroidFreq - sdbs(0).freqs()(0);  // global center to global edge
+    Double df0 = reffreq - sdbs(0).freqs()(0);  // global center to global edge
 
     logSink() << "Solving for fringes for spw=" << currSpw() << " at t="
               << MVTime(refTime()/C::day).string(MVTime::YMD,7)  << LogIO::POST;
@@ -1742,9 +1758,9 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
 
     if (DEVDEBUG) {
         cerr << "Ref time " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << endl;
-        cerr << "df0 " << df0 << " dt0 " << dt0 << " centroidFreq*dt0 " << centroidFreq*dt0 << endl;
-        cerr << "centroidFreq " << centroidFreq << endl;
-        cerr << "df0 " << df0 << " dt0 " << dt0 << " centroidFreq*dt0 " << centroidFreq*dt0 << endl;
+        cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << endl;
+        cerr << "reffreq " << reffreq << endl;
+        cerr << "df0 " << df0 << " dt0 " << dt0 << " reffreq*dt0 " << reffreq*dt0 << endl;
         cerr << "sRP " << sRP << endl; 
     }
 
@@ -1763,7 +1779,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             // (which is NOT the one stored in the SPECTRAL_WINDOW
             // table) is the left-hand edge of the frequency grid.
             Double delta1 = df0*delay/1e9;
-            Double delta2 = centroidFreq*dt0*rate;
+            Double delta2 = reffreq*dt0*rate;
             Double delta3 = C::_2pi*(delta1+delta2);
             Double dt;
             auto p = aggregateTime.find(iant);
@@ -1775,7 +1791,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             if (DEVDEBUG) {
                 cerr << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
                      << "k_disp " << k_disp << endl
-                     << "centroidFreq "<< centroidFreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
+                     << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
                      << " and time (" << 360*delta2 << ") degrees." << endl;
             }
             sRP(4*icor + 0, iant) += delta3;
