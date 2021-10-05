@@ -77,7 +77,7 @@ void CubeMinorCycleAlgorithm::get() {
 	//cerr <<"GET statsRec " << statsRec_p << endl;
 	decPars_p.fromRecord(decParsRec);
 	
-	
+
 	
 }
 void CubeMinorCycleAlgorithm::put() {
@@ -113,6 +113,8 @@ void CubeMinorCycleAlgorithm::put() {
 }
 	
 void CubeMinorCycleAlgorithm::task(){
+	LogIO logger(LogOrigin("CubeMinorCycleAlgorithm", "task", WHERE));
+
 	status_p = False;
 	try{
 	 
@@ -126,8 +128,9 @@ void CubeMinorCycleAlgorithm::task(){
           subimstor->setPSFSidelobeLevel(psfSidelobeLevel_p);
           LatticeLocker lock1 (*(subimstor->model()), FileLocker::Write, 30);
           Record prevresrec=subDeconv.initMinorCycle(subimstor);
-	   
-	  Float prevPeakRes=prevresrec.asFloat("peakresidual");
+
+          // unused
+	  // Float prevPeakRes=prevresrec.asFloat("peakresidual");
 	  Bool doDeconv=True;
           if(autoMaskOn_p){
 	    subDeconv.setChanFlag(chanFlag_p);
@@ -188,7 +191,10 @@ void CubeMinorCycleAlgorithm::task(){
 	      writeBackAutomask=False;
 	    }
 	    
-	  }
+          } else {
+            LogIO os( LogOrigin("CubeMinorCycleAlgorithm","task",WHERE) );
+            os << "Processing channels in range " << chanRange_p << LogIO::POST;
+          } // end if(autoMaskOn_p)
           //subDeconv.setupMask();
 	  if(doDeconv)
 	    returnRec_p=subDeconv.executeCoreMinorCycle(iterBotRec_p);
@@ -208,11 +214,15 @@ void CubeMinorCycleAlgorithm::task(){
           }
         }
         catch (AipsError x) {
-          cerr << "Exception: " << x.getMesg() << endl;
+          logger << "Exception: " << x.getMesg() << LogIO::SEVERE;
+          returnRec_p=Record();
+        }
+        catch(std::exception& exc) {
+          logger << "Exception (std): " << exc.what() << LogIO::SEVERE;
           returnRec_p=Record();
         }
         catch(...){
-          cerr << "Unknown exception" << endl;
+          logger << "Unknown exception" << LogIO::SEVERE;
           returnRec_p=Record();
         }
         
@@ -233,6 +243,7 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
 	Int chanEnd=0;
 	chanBeg=chanRange_p[0];
 	chanEnd=chanRange_p[1];
+	casacore::String imageName = decPars_p.imageName;
 	//cerr << "chanBeg " << chanBeg << " chanEnd " << chanEnd << " imId " << imId << endl;
         
 	
@@ -254,7 +265,7 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
               }
           }
 
-            std::shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(submodel, subresid, subpsf, nullptr, nullptr, submask, nullptr, nullptr, subpb, nullptr, subposmask));
+            std::shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(imageName, submodel, subresid, subpsf, nullptr, nullptr, submask, nullptr, nullptr, subpb, nullptr, subposmask));
         
 	//cerr << "subimagestor TYPE" << subimstor->getType() << endl;
 	return subimstor;
