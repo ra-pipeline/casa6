@@ -2341,6 +2341,16 @@
             "comment":""
         },
         {
+            "testScript":"test_req_tool_atmosphere",
+            "testType":"casatools",
+            "maintainer":"Federico Montesino",
+            "maintainerEmail":"fpouzols@eso.org",
+            "testOptions":[],
+            "testGroup":["atmosphere","casatools","default"],
+            "timeout":0,
+            "comment":"DEFAULT"
+        },
+        {
             "testScript":"test_req_tool_componentlistimage",
             "testType":"casatools",
             "maintainer":"CASA DEV",
