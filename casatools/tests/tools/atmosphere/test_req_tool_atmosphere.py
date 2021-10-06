@@ -141,7 +141,7 @@ class atm_functions_test(unittest.TestCase):
     # updateAtmProfile()
     def test_set_skybackgroundtemperature(self):
         res = atmtool.setSkyBackgroundTemperature(qatool.quantity(2.73, 'K'))
-        self.assertEqual(res, False)
+        self.assertEqual(res, True)
 
     def test_const_atm(self):
         alt = qatool.quantity(2550., 'm')
@@ -163,7 +163,7 @@ class atm_functions_test(unittest.TestCase):
     def test_get_groundWH2(self):
         wh2o = atmtool.getGroundWH2O()
         self.assertEqual(wh2o['unit'], 'mm')
-        self.assertAlmostEqual(wh2o['value'][0], 1.57051973, places=5)
+        self.assertAlmostEqual(wh2o['value'][0], 1.57641344, places=5)
 
     def test_get_profile(self):
         prof = atmtool.getProfile()
@@ -535,7 +535,7 @@ class atm_uninit_functions_test(unittest.TestCase):
         self.assertEqual(res, False)
 
         res = atmtool.setSkyBackgroundTemperature(qatool.quantity(2.73, 'K'))
-        self.assertEqual(res, True)
+        self.assertEqual(res, False)
 
     def test_uninit_set_userwh2o(self):
         with self.assertRaises(TypeError):
@@ -578,7 +578,7 @@ class atm_type_test(unittest.TestCase):
         """ init """
         att = 1
         myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
-                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
+                                       self.wvl, self.dpr, self.dpm, self.h0, att)
         params = atmtool.getBasicAtmParms()
         # test for type params[0]
         # Ground temperature T:         270.32 K
@@ -596,28 +596,28 @@ class atm_type_test(unittest.TestCase):
     def test_atmtpe_midlatsummer(self):
         att = 2
         myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
-                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
+                                       self.wvl, self.dpr, self.dpm, self.h0, att)
         params = atmtool.getBasicAtmParms()
         pass
 
     def test_atmtpe_midlatwinter(self):
         att = 3
         myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
-                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
+                                       self.wvl, self.dpr, self.dpm, self.h0, att)
         params = atmtool.getBasicAtmParms()
         pass
 
     def test_atmtpe_subartsummer(self):
         att = 4
         myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
-                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
+                                       self.wvl, self.dpr, self.dpm, self.h0, att)
         params = atmtool.getBasicAtmParms()
         pass
 
     def test_atmtpe_subartwinter(self):
         att = 5
         myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
-                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
+                                       self.wvl, self.dpr, self.dpm, self.h0, att)
         params = atmtool.getBasicAtmParms()
         pass
 
