@@ -49,11 +49,11 @@ except ImportError:
 #                               ",waterheight='2km',relhum=20,pwv="+str(user_pwv)+"mm)"
 # -> goes to simulator tool .setnoise, with mode='tsys-atm' / cal-corruptor
 
-#- test_simobserve - function _get_atmsky, to produce tsky, tau0 and cross-compare against MS data noise  (introduced by the simulator.setnoise() with 'CalCorruptor'
+# - test_simobserve - function _get_atmsky, to produce tsky, tau0 and cross-compare against MS data noise  (introduced by the simulator.setnoise() with 'CalCorruptor'
 # ---> similar or same use pattern as the "test with spectral data"  from AtmosphereTest.py
 # functions _calc_alma_noise(), _get_atmsky()
 
-# task_plotweather: like the test of initspectralwindow + initatmprofile (but + getGroundWH2O(, +getSpectralWindow) , then with setUserWH2O and getDrOpacitySpec + getWetOpacitySpec 
+# task_plotweather: like the test of initspectralwindow + initatmprofile (but + getGroundWH2O(, +getSpectralWindow) , then with setUserWH2O and getDrOpacitySpec + getWetOpacitySpec
 
 # task_plotbandpass: initatm (with altitude=5059m + initspectralwindow+setuserWH20
 #    P = 563.0
@@ -71,8 +71,10 @@ def check_atm_ret_profile(obj, prof):
     obj.assertTrue(isinstance(prof[0], str))
     obj.assertTrue(isinstance(prof[1], dict))
 
+
 def check_atm_ret_empty_profile(obj, prof):
     check_atm_ret_profile(obj, prof)  # + all units present, + all values 0
+
 
 def check_atm_multi_ret_profile(obj, multi_ret, nlayers=19):
     """
@@ -94,6 +96,7 @@ def check_atm_multi_ret_profile(obj, multi_ret, nlayers=19):
         obj.assertTrue(isinstance(pvar['value'], numpy.ndarray))
         obj.assertEqual((nlayers, ), pvar['value'].shape)
 
+
 def check_empty_quantity(obj, quantity):
     """
     An 'empty' quantity is:
@@ -108,6 +111,7 @@ def check_empty_quantity(obj, quantity):
     obj.assertTrue(isinstance(quantity['value'], numpy.ndarray))
     obj.assertEqual(quantity['value'].shape, (0,))
 
+
 def check_quantity_scalar(obj, quantity, unit, val, places=3):
     """
     Checks the units and value. Uses unittest's assert functions to produce a test
@@ -119,7 +123,7 @@ def check_quantity_scalar(obj, quantity, unit, val, places=3):
     :param quantity: quantity object to check
     :param unit: expected unit of the quantity
     :param val: expected value of the quantity
-    :param places: how many decimal places to compare against the value, as in 
+    :param places: how many decimal places to compare against the value, as in
     assertAlmostEuqal
     """
     obj.assertTrue(isinstance(quantity, dict))
@@ -140,6 +144,16 @@ class atm_functions_test(unittest.TestCase):
         self.assertEqual(res, False)
 
     def test_const_atm(self):
+        alt = qatool.quantity(2550., 'm')
+        tmp = qatool.quantity(270.32, 'K')
+        pre = qatool.quantity(73585., 'Pa')
+        mxA = qatool.quantity(45000., 'm')
+        hum = 20.0
+        wvl = qatool.quantity(-0.0056, 'K/m')
+        dpr = qatool.quantity(500., 'Pa')
+        dpm = 1.5
+        h0 = qatool.quantity(2000., 'm')
+        att = 1
         atm = atmtool.initAtmProfile(alt, tmp, pre, mxA, hum, wvl, dpr, dpm, h0, att)
         # returns a string with human readable info + dict of
         # quantities passed to the init function (except two of the
@@ -148,16 +162,17 @@ class atm_functions_test(unittest.TestCase):
 
     def test_get_groundWH2(self):
         wh2o = atmtool.getGroundWH2O()
-        self.assertEqual(wh2o, .0)
+        self.assertEqual(wh2o['unit'], 'mm')
+        self.assertAlmostEqual(wh2o['value'][0], 1.57051973, places=5)
 
     def test_get_profile(self):
         prof = atmtool.getProfile()
 
     def test_init_spectral_window(self):
         nbands = 1
-        fC = myqa.quantity(88.,'GHz')
-        fW = myqa.quantity(.5,'GHz')
-        fR = myqa.quantity(.5,'GHz')
+        fC = qatool.quantity(88., 'GHz')
+        fW = qatool.quantity(.5, 'GHz')
+        fR = qatool.quantity(.5, 'GHz')
         prof = atmtool.initSpectralWindow(nbands, fC, fW, fR)
 
     def test_get_opacity(self):
@@ -167,13 +182,12 @@ class atm_functions_test(unittest.TestCase):
         wet['unit']
 
     def test_get_abs_coeff(self):
-        foo = atmtool.getAbsH2OLines(0,0)
+        foo = atmtool.getAbsH2OLines(0, 0)
         foo['value'][0]
-        h2o_1 = atmtool.getAbsH2OLines(1,0)
+        h2o_1 = atmtool.getAbsH2OLines(1, 0)
         h2o_1['value'][0]
-        h2o_2atmtool.getAbsH2OLines(2,0)
+        h2o_2 = atmtool.getAbsH2OLines(2, 0)
         h2o_2['value'][0]
-
 
     def test_sky_brightness(self):
         atmtool.setAirMass(1.51)
@@ -189,37 +203,37 @@ class atm_functions_test(unittest.TestCase):
     # double-check: Also exercised in pipeline/hif/tasks/tclean/plot_spectra.py
     def test_spectral_data(self):
         nb = 2
-        fC = qatool.quantity([88.,90.],'GHz')
-        fW = qatool.quantity([.5,.5],'GHz')
-        fR = qatool.quantity([.125,.125],'GHz')
+        fC = qatool.quantity([88., 90.], 'GHz')
+        fW = qatool.quantity([.5, .5], 'GHz')
+        fR = qatool.quantity([.125, .125], 'GHz')
 
-        atmtool.initSpectralWindow(nb,fC,fW,fR)
+        atmtool.initSpectralWindow(nb, fC, fW, fR)
         n = atmtool.getNumChan(0)
         # print nb, " bands ", n, "channels(s)"
         # print "Test: Opacity getOpacitySpec"
         for s in range(atmtool.getNumSpectralWindows()):
             # print "band", s
             for i in range(n):
-                #print " - dryOpacity ",
+                # print " - dryOpacity ",
                 dry = atmtool.getDryOpacitySpec(s)[1][i]
                 # " wet Opacity ",
                 wet = atmtool.getWetOpacitySpec(s)[1]
                 wet['value'][i]
-                wet[1]['unit']
+                wet['unit']
 
-        #print "Test of SkyBrightness calculations"
+        # print "Test of SkyBrightness calculations"
         atmtool.setAirMass(1.51)
-        atmtool.setSkyBackgroundTemperature(qatool.quantity(2.73,'K'))
-        atmtool.setUserWH2O(qatool.quantity(4.05,'mm'))
+        atmtool.setSkyBackgroundTemperature(qatool.quantity(2.73, 'K'))
+        atmtool.setUserWH2O(qatool.quantity(4.05, 'mm'))
         unit = atmtool.getTebbSky()['unit']
         for s in range(atmtool.getNumSpectralWindows()):
             for i in range(n):
-                #print "Band",
+                # print "Band",
                 s
-                #" channel ",
+                # " channel ",
                 i
-                #"TebbSky = ",
-                tebb = atmtool.getTebbSky(i,s)
+                # "TebbSky = ",
+                tebb = atmtool.getTebbSky(i, s)
                 tebb['value'][0]
 
 
@@ -234,7 +248,7 @@ class atm_uninit_functions_test(unittest.TestCase):
         with self.assertRaises(TypeError):
             res = atmtool.addSpectralWindow({'fail init'})
 
-        res = atmtool.addSpectralWindow(qatool.quantity(-1,'GHz'))
+        res = atmtool.addSpectralWindow(qatool.quantity(-1, 'GHz'))
         self.assertTrue(res)
 
     def test_uninit_close(self):
@@ -498,7 +512,7 @@ class atm_uninit_functions_test(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             res = atmtool.initSpectralWindow({'fail init'})
 
-        m1ghz = qatool.quantity(-1,'GHz')
+        m1ghz = qatool.quantity(-1, 'GHz')
         with self.assertRaises(RuntimeError):
             res = atmtool.initSpectralWindow(-1, m1ghz, m1ghz, m1ghz)
 
@@ -521,7 +535,7 @@ class atm_uninit_functions_test(unittest.TestCase):
         self.assertEqual(res, False)
 
         res = atmtool.setSkyBackgroundTemperature(qatool.quantity(2.73, 'K'))
-        self.assertEqual(res, False)
+        self.assertEqual(res, True)
 
     def test_uninit_set_userwh2o(self):
         with self.assertRaises(TypeError):
@@ -544,6 +558,16 @@ class atm_type_test(unittest.TestCase):
     """ borrows from old tools/atmosphere/scripts/AtmosphereTest.py, AtmosphereTypeTest.py,
     and AtmTypeTest.py"""
 
+    alt = qatool.quantity(2550., 'm')
+    tmp = qatool.quantity(270.32, 'K')
+    pre = qatool.quantity(73585., 'Pa')
+    mxA = qatool.quantity(45000., 'm')
+    hum = 20.0
+    wvl = qatool.quantity(-0.0056, 'K/m')
+    dpr = qatool.quantity(500., 'Pa')
+    dpm = 1.5
+    h0 = qatool.quantity(2000., 'm')
+
     def test_atmosphere_type(self):
         supported_types = ['1 - TROPICAL', '2 - MIDLATSUMMER', '3 - MIDLATWINTER',
                            '4 - SUBARTSUMMER', '5 - SUBARTWINTER']
@@ -552,54 +576,48 @@ class atm_type_test(unittest.TestCase):
 
     def test_atmtpe_tropical(self):
         """ init """
-        alt = qatool.quantity(2550.,'m')
-        tmp = qatool.quantity(270.32,'K')
-        pre = qatool.quantity(73585.,'Pa')
-        mxA = qatool.quantity(45000.,'m')
-        hum = 20.0
-        wvl = qatool.quantity(-0.0056,'K/m')
-        dpr = qatool.quantity(500.,'Pa')
-        #dpm = 1.25
-        dpm = 1.5
-        h0  = qatool.quantity(2000.,'m')
         att = 1
-        myatm = atmtool.initAtmProfile(alt, tmp, pre, mxA, hum, wvl, dpr, dpm, h0, att)
+        myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
+                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
         params = atmtool.getBasicAtmParms()
         # test for type params[0]
-
-# Ground temperature T:         270.32 K
-# Ground pressure P:            735.85 mb
-# Relative humidity rh:         20 %
-# Scale height h0:              2 km
-# Pressure step dp:             5 mb
-# Altitude alti:                2550 m
-# Attitude top atm profile:     45 km
-# Pressure step factor:         1.5
-# Tropospheric lapse rate:      -5.6 K/km
-# Atmospheric type:             TROPICAL
-# User-defined temperature profile: OFF
+        # Ground temperature T:         270.32 K
+        # Ground pressure P:            735.85 mb
+        # Relative humidity rh:         20 %
+        # Scale height h0:              2 km
+        # Pressure step dp:             5 mb
+        # Altitude alti:                2550 m
+        # Attitude top atm profile:     45 km
+        # Pressure step factor:         1.5
+        # Tropospheric lapse rate:      -5.6 K/km
+        # Atmospheric type:             TROPICAL
+        # User-defined temperature profile: OFF
 
     def test_atmtpe_midlatsummer(self):
         att = 2
-        myatm = atmtool.initAtmProfile(alt, tmp, pre, mxA, hum, wvl, dpr, dpm, h0, att)
+        myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
+                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
         params = atmtool.getBasicAtmParms()
         pass
 
     def test_atmtpe_midlatwinter(self):
         att = 3
-        myatm = atmtool.initAtmProfile(alt, tmp, pre, mxA, hum, wvl, dpr, dpm, h0, att)
+        myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
+                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
         params = atmtool.getBasicAtmParms()
         pass
 
     def test_atmtpe_subartsummer(self):
         att = 4
-        myatm = atmtool.initAtmProfile(alt, tmp, pre, mxA, hum, wvl, dpr, dpm, h0, att)
+        myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
+                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
         params = atmtool.getBasicAtmParms()
         pass
 
     def test_atmtpe_subartwinter(self):
         att = 5
-        myatm = atmtool.initAtmProfile(alt, tmp, pre, mxA, hum, wvl, dpr, dpm, h0, att)
+        myatm = atmtool.initAtmProfile(self.alt, self.tmp, self.pre, self.mxA, self.hum,
+                                       self.wvl, self.dpr, self.dpm, self.h0, self.att)
         params = atmtool.getBasicAtmParms()
         pass
 
@@ -609,7 +627,7 @@ class atm_profile_test(unittest.TestCase):
 
     def test_init_profile(self):
         """ init """
-        atmtool.initAtmProfile(dp = qatool.quantity(5.0, 'mbar'), dPm=1.1)
+        atmtool.initAtmProfile(dP=qatool.quantity(5.0, 'mbar'), dPm=1.1)
         prof = atmtool.getProfile()
         # + getNumLayers, getNumSpectralWindows, getNumChan per spw, etc.
 
@@ -659,10 +677,9 @@ class atm_examples_test(unittest.TestCase):
         wet_opacity = atmtool.getWetOpacity(0, 0)
         check_quantity_scalar(self, wet_opacity, unit='neper', val=0.01112248, places=3)
 
-
     def test_define_atm_profile(self):
         prof = atmtool.initAtmProfile(humidity=20.0, temperature="273K", altitude="5059m",
-                                     pressure="563mbar", atmType=3)
+                                      pressure="563mbar", atmType=3)
 
         check_atm_ret_profile(self, prof)
 
@@ -673,8 +690,8 @@ class atm_examples_test(unittest.TestCase):
 
     def test_define_atm_profile_user_temperatures(self):
         # construct by user defined temperature profile
-        atm_altitudes = [5100.0, 6000.0, 8000.0, 11000.0, 15000.0] #meter
-        atm_temperature = [266.08, 267.02, 256.32, 234.54, 213.34] #Kelvin
+        atm_altitudes = [5100.0, 6000.0, 8000.0, 11000.0, 15000.0]  # meter
+        atm_temperature = [266.08, 267.02, 256.32, 234.54, 213.34]  # Kelvin
         out = atmtool.initAtmProfile(humidity=20.0, temperature="273K", altitude="5059m", pressure="563mbar", atmType=3, layerBoundaries=atm_altitudes, layerTemperature=atm_temperature)
         print(out)
 
@@ -696,9 +713,10 @@ class atm_examples_test(unittest.TestCase):
 
         dry = atmtool.getDryOpacitySpec(0)[1]
         wet = atmtool.getWetOpacitySpec(0)[1]['value']
-        airmass=1.5
+        airmass = 1.5
         transmission = numpy.exp(-airmass*(dry+wet))
         print(transmission)
+
 
 def suite():
     return [atm_functions_test,
@@ -709,6 +727,7 @@ def suite():
             atm_sky_status_test,
             atm_spectral_grid_test,
             atm_examples_test]
+
 
 if __name__ == '__main__':
     unittest.main()
