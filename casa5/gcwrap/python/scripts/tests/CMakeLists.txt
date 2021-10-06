@@ -190,6 +190,10 @@ casa_add_python( tools tools_tests_python lib/python${PYTHONV}/tests
 
   ###
 
+  test_req_tool_atmosphere.py
+
+  ###
+
   test_req_tool_ia_fromcomplist.py
   test_req_tool_ia_pbcor.py
   test_req_tool_ia_rename.py
