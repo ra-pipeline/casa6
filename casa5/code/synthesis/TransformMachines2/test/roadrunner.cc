@@ -1057,7 +1057,9 @@ int gridderEngine(ThreadCoordinator& thcoord,
 std::tuple<bool, std::shared_ptr<hpg::DeviceCFArray>>
 PrepCFEngine(ThreadCoordinator& thcoord,
 	     casa::refim::MakeCFArray& mkCF,
-	     bool WBAwp, int nW, int ispw,
+	     bool WBAwp, int nW,
+	     int ispw, double spwRefFreq,
+	     int nDataPol,
 	     casacore::ImageInterface<casacore::Float>& skyImage,
 	     casacore::Vector<Int>& polMap,
 	     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l
@@ -1079,8 +1081,9 @@ PrepCFEngine(ThreadCoordinator& thcoord,
 		     skyImage,
 		     polMap,
 		     cfs2_l,
-		     ispw,
-		     vb, // Should be removed
+		     ispw, spwRefFreq,
+		     nDataPol,
+		     //vb, // Should be removed
 		     wNdxList, spwNdxList);
   auto endMkCF = std::chrono::steady_clock::now();
   std::chrono::duration<double> runtimeMkCF = endMkCF - startMkCF;
@@ -1095,7 +1098,8 @@ PrepCFEngine(ThreadCoordinator& thcoord,
       cfArray = get<3>(ret);
       //	  hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
       log_l << "Making DeviceCFArray..." << LogIO::POST;
-      auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
+      auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Cuda);
+      //auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
       std::unique_ptr<hpg::DeviceCFArray> dcf_ptr = hpg::get_value(std::move(err_or_val)); 
       //auto dcf_ptr = hpg::get_value(lodCF.makeDeviceCFArray(cfArray, hpg::Device::Serial));
       log_l << "done." << LogIO::POST;
@@ -1112,14 +1116,17 @@ void CFServer(ThreadCoordinator& thcoord,
 	      casacore::ImageInterface<casacore::Float>& skyImage,
 	      casacore::Vector<Int>& polMap,
 	      casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
-	      casacore::Vector<int>& spwidList)
+	      casacore::Vector<int>& spwidList,
+	      casacore::Vector<double>& spwRefFreqList,
+	      int& nDataPol)
 {
   for(auto ispw : spwidList)
     {
       cerr << ".................PrepCFEngine................" << endl;
       auto ret = PrepCFEngine(thcoord,
 			      mkCF,
-			      WBAwp, nW, ispw,
+			      WBAwp, nW,
+			      ispw, spwRefFreqList[ispw],nDataPol,
 			      skyImage,
 			      polMap,
 			      cfs2_l);
@@ -1325,6 +1332,7 @@ int main(int argc, char **argv)
   MS theMS, selectedMS;
   //	String msname=MSNBuf;
   Vector<int> spwidList, fieldidList;
+  Vector<double> spwRefFreqList;
   LogFilter filter(isRoot ? LogMessage::NORMAL : LogMessage::WARN);
   LogSink::globalSink().filter(filter);
   LogIO log_l(LogOrigin("roadrunner","main"));
@@ -1553,8 +1561,18 @@ int main(int argc, char **argv)
   ThreadCoordinator thcoord;
   int spwNdx=0;
   int nVB=0;
+  int nDataPol;
   thcoord.newCF=false;
 
+  // Extract SPW ref. frequency and the number of polarizations in the
+  // data (nDataPol).
+  {
+    vi2->originChunks();
+    vi2->origin();
+    spwRefFreqList.assign(vb->subtableColumns().spectralWindow().refFrequency().getColumn());
+    //log_l << " Ref. Freq.: " << spwRefFreqList << LogIO::POST;
+    nDataPol  = vb->flagCube().shape()[0];
+  }
   auto cfPrep = std::async(&CFServer,
 			   std::ref(thcoord),
 			   std::ref(mkCF),
@@ -1562,7 +1580,9 @@ int main(int argc, char **argv)
 			   std::ref(skyImage),
 			   std::ref(polMap),
 			   std::ref(cfs2_l),
-			   std::ref(spwidList));
+			   std::ref(spwidList),
+			   std::ref(spwRefFreqList),
+			   std::ref(nDataPol));
   thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
 
   for (vi2->originChunks();vi2->moreChunks(); vi2->nextChunk())

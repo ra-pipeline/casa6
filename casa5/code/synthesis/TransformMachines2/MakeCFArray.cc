@@ -218,8 +218,9 @@ namespace casa{
 			     const ImageInterface<Float>& skyImage,
 			     const Vector<int>& polMap,
 			     CountedPtr<casa::refim::CFStore2> cfs2_l,
-			     const int& vbSpw_l,
-			     VisBuffer2 *vb_l,
+			     const int& vbSpw_l, const double& spwRefFreq,
+			     const int& nDataPol,
+			     //VisBuffer2 *vb_l,
 			     //CountedPtr<vi::VisibilityIterator2> vi2,
 			     Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
     {
@@ -247,7 +248,7 @@ namespace casa{
 	  double imRefFreq_l = spCS.referenceValue()(0);
 	  
 	  cerr << "SPW ID: " << vbSpw_l << endl;
-	  cerr << "FIELD ID: " << vb_l->fieldId()[0] << endl;
+	  //	  cerr << "FIELD ID: " << vb_l->fieldId()[0] << endl;
 	  
 	  Vector<Int> ant1List, ant2List;
 	  Vector<Quantity> paList;
@@ -261,7 +262,7 @@ namespace casa{
 	  
 	  //	cerr << "######################" << endl << cfb_l.getCFCacheDir() << endl << "##############################" << endl;
 	  int tspw=(nw == 1)?-1:vbSpw_l;
-	  double spwRefFreq_l =vb_l->subtableColumns().spectralWindow().refFrequency()(vbSpw_l);
+	  double spwRefFreq_l =spwRefFreq;//vb_l->subtableColumns().spectralWindow().refFrequency()(vbSpw_l);
 	  
 	  makeAWLists_p(cfb_l, wbAWP,  nw,
 			imRefFreq_l, spwRefFreq_l,
@@ -271,7 +272,7 @@ namespace casa{
 	  
 	  double vbPA=360.0;
 	  int nGridPol = skyImage.shape()[2]; 
-	  int nDataPol  = vb_l->flagCube().shape()[0];
+	  //	  int nDataPol  = vb_l->flagCube().shape()[0];
 	  cfsi = makeCFArray_p(cfArray, vbPA, imRefFreq_l,
 			       cfb_l, nGridPol, nDataPol,polMap,
 			       wNdxList, spwNdxList);
@@ -294,7 +295,7 @@ namespace casa{
 	{
 	  auto minsize = std::get<1>(cfArray.min_buffer_size(dev, i));
 	  std::vector<hpg::CFArray::value_type> reformedCFA(minsize);
-	  auto maybe_version = cfArray.copy_to(dev, hpg::Device::Serial, i, reformedCFA.data());
+	  auto maybe_version = cfArray.copy_to(dev, hpg::Device::OpenMP, i, reformedCFA.data());
 	  if (hpg::is_error(maybe_version))
 	    {
 	      throw(AipsError("Error in makeDeviceCFArray()->cfArray.copy_to()")); // In the fullness of time, throw a specialization of AipsError
@@ -312,7 +313,7 @@ namespace casa{
 		  const double& vbPA, const double& imRefFreq,
 		  casa::refim::CFBuffer& cfb,
 		  //VBStore& vbs,
-		  const Int& nGridPol, Int& nDataPol,
+		  const Int& nGridPol, const Int& nDataPol,
 		  const Vector<Int>& polMap,
 		  Vector<Int>& wNdxList,
 		  Vector<Int>& spwNdxList)
@@ -325,7 +326,6 @@ namespace casa{
       Vector<Int> support(2), cfShape;
       Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
       
-      Bool Dummy;
       //  Double vbPA  = vbs.paQuant_p.getValue("rad");
       Double cfRefFreq,dataWVal,fIncr, wIncr;
       
@@ -495,6 +495,170 @@ namespace casa{
       //    std::tuple<hpg::CFSimpleIndexer> retup = std::make_tuple(cfsi);
       //    return retup;
       return cfsi;
+    }
+    //
+    //--------------------------------------------------------------------------------------------
+    //
+    std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
+    MakeCFArray::makeCFArray_p(casa::refim::MyCFArray& rwDCFArray,
+			       casa::refim::MyCFArray& cfArray,
+			       const double& vbPA, const double& imRefFreq,
+			       casa::refim::CFBuffer& cfb,
+			       //VBStore& vbs,
+			       const Int& nGridPol, const Int& nDataPol,
+			       const Vector<Int>& polMap,
+			       Vector<Int>& wNdxList,
+			       Vector<Int>& spwNdxList)
+    {
+      LogIO log_l(LogOrigin("MakeCFArray","makeCFArray_p"));
+      
+      
+      Int irow=0, nWCF=1, nFreqCF, nPolCF;
+      Vector<float> sampling(2);
+      Vector<Int> support(2), cfShape;
+      Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+      
+      Double cfRefFreq,dataWVal,fIncr, wIncr;
+      
+      cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
+      
+      nWCF = wNdxList.nelements();
+      nFreqCF = spwNdxList.nelements();
+      
+      // Get the oversampling parameter.
+      {
+    	Float s;
+    	int dummyWNdx=0;
+	
+    	int refSpw;
+    	SynthesisUtils::stdNearestValue(fVals.tovector(),
+    					imRefFreq,//vbs.imRefFreq_p,
+    					refSpw);
+    	cerr << "RefSpw, W, F, RefFreq: "
+    	     << refSpw << " " << wVals.nelements() << " " << fVals.nelements() << " " << imRefFreq
+    	     << endl;
+	
+    	cfb.getParams(cfRefFreq, s, support(0), support(1),refSpw,dummyWNdx,0);
+    	sampling(0) = sampling(1) = SynthesisUtils::nint(s);
+      }
+      
+      nPolCF=0;
+      std::map<int,int> p2m;
+      if (cfArray.oversampling()==0)
+    	{
+    	  //unsigned nc=mNdx[0].shape()(0);
+    	  uint nr=mNdx.shape()(0);
+    	  for (uint r=0;r<nr;r++)
+    	    {
+    	      // MP: the use of "p2m" fixes the issue mentioned below
+    	      for (uint c=0;c<mNdx[r].shape()[0];c++) {
+    		auto p = mNdx[r][c];
+    		if (p >= 0 && p2m.count(p) == 0) {
+    		  auto m = p2m.size();
+    		  p2m[p] = m;
+    		}
+    	      }
+    	      // This assumes that all entries are unique elements of
+    	      // the Mueller matrix.  In effect, this ignores symmetries
+    	      // in the Mueller matrix elements, which can (should?) be
+    	      // exploited to reduce memory footprint.
+    	      // SB: nPolCF += conjMNdx[r].shape()(0); 
+    	      cerr  << mNdx[r] << endl;
+    	    }
+    	  nPolCF = p2m.size();
+    	  log_l << "CFBuffer shape (nW x nF x nPol): " << nWCF << " x " << nFreqCF << " x " << nPolCF << LogIO::POST;
+	  
+    	  unsigned nCF; 
+    	  nCF = nWCF * nFreqCF;
+    	  log_l << "Setting cfArray size: " << "nCF: " << nCF << " x " << nPolCF << " sampling: " << sampling(0) << LogIO::POST;
+	  
+    	  cfArray.setSize((unsigned)(nCF),(unsigned)sampling(0));
+    	}
+      
+      auto ret = hpg::RWDeviceCFArray::create(hpg::Device::Cuda, cfArray);
+      std::shared_ptr<RWDeviceCFArray> rwCFArray = hpg::get_value(std::move(ret));
+      // CFSimpleIndexer(
+      //   const axis_desc_t& baseline_class,
+      //   const axis_desc_t& time,
+      //   const axis_desc_t& w_plane,
+      //   const axis_desc_t& frequency,
+      //   unsigned mueller)
+      
+      //                               nBLType, nTime/PA, nW, nFreq, nPol
+      hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nWCF,true},{nFreqCF,true}, nPolCF);
+      double paTolerance = 360.0;
+      unsigned iGrp=0; // HPG Group index
+      for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
+    	{
+    	  for(int iW=0; iW < nWCF; iW++)   // CASA CF W-index
+    	    {
+    	      for(int ipol=0; ipol < nDataPol; ipol++)  // CASA CF Pol-index
+    		{  
+    		  Int targetIMPol=polMap(ipol);
+    		  if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+    		    {
+    		      // mNDX MAP NEEDS TO BE SET PROPERLY
+    		      // mNDX MAP NEEDS TO BE SET PROPERLY
+    		      Vector<int> mRow = mndx_p[targetIMPol];
+    		      // mNDX MAP NEEDS TO BE SET PROPERLY
+    		      // mNDX MAP NEEDS TO BE SET PROPERLY
+    		      //Vector<int> mRow(1,0);
+    		      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
+    		      // visVecElements is gridded using the convFuncV and added to the target grid.
+		      
+    		      for (uInt mCols=0;mCols<mRow.nelements(); mCols++) 
+    			{
+    			  if (mRow[mCols] < 0) break;
+			  
+    			  //int visVecElement=mCols;
+    			  int muellerElement;
+    			  Complex* convFuncV=NULL;
+    			  //if (hpgCFInit==0)
+    			  {
+    			    int fNdx=spwNdxList[iFreq];
+    			    int wNdx=wNdxList[iW];
+			    
+    			    convFuncV=getConvFuncArray(vbPA,cfShape, support,muellerElement,
+    						       cfb, dataWVal,
+    						       fNdx, wNdx,
+    						       mndx_p, conj_mndx_p,
+    						       targetIMPol,//ipol,
+    						       mCols,
+    						       paTolerance);
+    			    //                                 (BL, PA, W, Freq, Pol)
+    			    hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,(mndx_p[targetIMPol][mCols]));
+    			    //			hpg::CFCellIndex cfCellNdx(0,0,dummyNdx,iCF,(mNdx[ipol][mCols])); 
+    			    // SB: Check if p2m.at(mNdx[ipol][mCols] should go to mNdx[ipol][mCols]
+    			    // tt[0] ==> pol
+    			    // tt[1] ==> cube : should always be 0
+    			    // tt[2] ==> group : linearized index from (BLType, PA, W, SPW)
+    			    std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
+    			    cfArray.resize(iGrp,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
+    			    // SB: cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 
+			    
+    			    // cfArray.setValues(convFuncV, tt[2], cfShape(0), cfShape(1), tt[0], tt[2]);
+			    
+    			    // Load pixel array only if the cfArray is
+    			    // to be sent to the device.  This function
+    			    // can then be re-used to determine the
+    			    // largest CFArrayShape.
+			    
+    			    uint k=0;
+    			    for(auto x=0; x<cfShape(0); x++)
+    			      for(auto y=0; y<cfShape(1); y++)
+    				rwDCFArray(x, y, tt[0]/*Mueller*/, tt[1]/*Cube*/, iGrp)=convFuncV[k++];
+    			    //cfArray.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
+    			    if (ipol==0) cerr << support[0] << " ";
+    			  }
+    			}
+    		    }
+    		} // Pol loop
+    	      iGrp++;
+    	    } // W loop
+    	  if (nWCF > 1) iGrp=0;
+    	} // Freq loop
+      cerr << endl;
+      return std::make_tuple(cfsi,rwCFArray);
     }
   } // NAMESPACE refin - END
 } // NAMESPACE casa - END

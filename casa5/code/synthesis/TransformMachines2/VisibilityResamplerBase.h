@@ -149,7 +149,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     const casacore::Vector<casacore::Int> getCFMap() {return cfMap_p;};
     const casacore::Vector<casacore::Int> getConjCFMap() {return conjCFMap_p;};
 
-    virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer& cfsi) = 0;
+    virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer cfsi) = 0;
     virtual bool set_cf(casa::refim::MyCFArray& ) = 0;
     virtual bool set_cf(std::shared_ptr<hpg::DeviceCFArray>& dcfArray) = 0;
    // get pointers to storage for gridded visibilities or weight;

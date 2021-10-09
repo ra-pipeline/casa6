@@ -92,8 +92,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  const ImageInterface<Float>& skyImage,
 		  const Vector<int>& polMap,
 		  CountedPtr<casa::refim::CFStore2> cfs2_l,
-		  const int& vbSpw_l,
-		  VisBuffer2 *vb_l,
+		  const int& vbSpw_l,const double& spwRefFreq,
+		  const int& nDataPol,
+		  //VisBuffer2 *vb_l,
 		  //CountedPtr<vi::VisibilityIterator2> vi2,
 		  Vector<Int>& wNdxList, Vector<Int>& spwNdxList);
       //
@@ -104,10 +105,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    const double& vbPA, const double& imRefFreq,
 		    casa::refim::CFBuffer& cfb,
 		    //VBStore& vbs,
-		    const Int& nGridPol, Int& nDataPol,
+		    const Int& nGridPol, const Int& nDataPol,
 		    const Vector<Int>& polMap,
 		    Vector<Int>& wNdxList,
 		    Vector<Int>& spwNdxList);
+      std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
+      makeCFArray_p(casa::refim::MyCFArray& rwDCFArray,
+		  casa::refim::MyCFArray& cfArray,
+		  const double& vbPA, const double& imRefFreq,
+		  casa::refim::CFBuffer& cfb,
+		  //VBStore& vbs,
+		  const Int& nGridPol, const Int& nDataPol,
+		  const Vector<Int>& polMap,
+		  Vector<Int>& wNdxList,
+		  Vector<Int>& spwNdxList);
       
     private:
       PolMapType mndx_p, conj_mndx_p;

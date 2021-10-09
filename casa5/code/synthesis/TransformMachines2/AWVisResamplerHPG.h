@@ -246,7 +246,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
 								    bool send_to_device=false);
 
-    virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer& cfsi) {cfsi_p = cfsi; return cfsi_p;}
+    virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer cfsi) {cfsi_p = cfsi; return cfsi_p;}
     virtual bool set_cf(casa::refim::MyCFArray& cfArray)// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
     {
       cfArray_p = cfArray;
