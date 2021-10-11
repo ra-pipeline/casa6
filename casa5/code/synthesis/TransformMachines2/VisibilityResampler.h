@@ -113,6 +113,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer cfsi) {return hpg::CFSimpleIndexer({1,false},{1,false},{1,true},{1,true}, 1);}
     virtual bool set_cf(casa::refim::MyCFArray& /*cfArray*/) {return false;}  // Can't figure out how to create hpg::opt_t<hpg::Error> to return!
     virtual bool set_cf(std::shared_ptr<hpg::DeviceCFArray>& dcfArray) {return false;}// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
+    virtual bool set_cf(std::shared_ptr<hpg::RWDeviceCFArray>& rwdcfArray) {return false;}// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
     //
     //------------------------------------------------------------------------------
     //

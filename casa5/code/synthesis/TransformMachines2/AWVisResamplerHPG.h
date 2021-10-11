@@ -61,7 +61,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 						 //hpgCFInit(0),
 						 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
 						 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
-						 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1), cfArray_p(),dcf_ptr_p()
+						 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1), cfArray_p(),dcf_ptr_p(),rwdcf_ptr_p()
     {
       vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
@@ -264,6 +264,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       dcf_ptr_p = dcfArray;
       return (dcf_ptr_p!=NULL);
     }
+    virtual bool set_cf(std::shared_ptr<hpg::RWDeviceCFArray>& rwdcfArray)// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
+    {
+      rwdcf_ptr_p = rwdcfArray;
+      return (rwdcf_ptr_p!=NULL);
+    }
     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
     virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
     //
@@ -301,6 +306,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     hpg::CFSimpleIndexer cfsi_p;
     casa::refim::MyCFArray cfArray_p;
     std::shared_ptr<hpg::DeviceCFArray> dcf_ptr_p;
+    std::shared_ptr<hpg::RWDeviceCFArray> rwdcf_ptr_p;
   };
   }; //# NAMESPACE CASA - END
 };
