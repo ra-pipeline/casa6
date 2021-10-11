@@ -213,6 +213,85 @@ namespace casa{
     std::tuple<bool,                   // If new CFs were loaded (reloadCFs)
 	       int,                    // The SPW ID for which the CFs were loaded
 	       hpg::CFSimpleIndexer,   // The corresponding CFSI.  This should be used in AWVRHPG to fill hpg::VisData
+	       std::shared_ptr<hpg::RWDeviceCFArray>> // The RWDeviceCFArray.  Use it if reloadCFs==true
+    MakeCFArray::makeRWDArray(const bool& wbAWP, const int& nw,
+			     const ImageInterface<Float>& skyImage,
+			     const Vector<int>& polMap,
+			     CountedPtr<casa::refim::CFStore2> cfs2_l,
+			     const int& vbSpw_l, const double& spwRefFreq,
+			     const int& nDataPol,
+			     //VisBuffer2 *vb_l,
+			     //CountedPtr<vi::VisibilityIterator2> vi2,
+			     Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
+    {
+      // vi2->originChunks();
+      // vi2->origin();
+      // VisBuffer2 *vb_l = vi2->getVisBuffer();
+      //int vbSpw_l=vb_l->spectralWindows()(0);
+      bool newSpwDetected=(cachedVBSpw_p != vbSpw_l);
+      bool reloadCFs = (( newSpwDetected &&   // when data for a new SPW arrives,
+			  (nw > 1)    && (wbAWP==true))); // if WB A-term and w-term corrections are both requested
+      //      ||(hpgGridder_p==NULL));            // if the HPG is uninitialized (first-pass)
+
+      hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
+      casa::refim::MyCFArray cfArray;
+      std::shared_ptr<hpg::RWDeviceCFArray> rwdcfa_sptr;
+      if (reloadCFs)
+	{
+	  cachedVBSpw_p = vbSpw_l;
+
+	  CoordinateSystem cs = skyImage.coordinates();
+	  Int index= cs.findCoordinate(Coordinate::SPECTRAL);
+	  SpectralCoordinate spCS = cs.spectralCoordinate(index);
+	  double imRefFreq_l = spCS.referenceValue()(0);
+
+	  cerr << "SPW ID: " << vbSpw_l << endl;
+	  //	  cerr << "FIELD ID: " << vb_l->fieldId()[0] << endl;
+
+	  Vector<Int> ant1List, ant2List;
+	  Vector<Quantity> paList;
+	  ant1List = cfs2_l->getAnt1List();
+	  ant2List = cfs2_l->getAnt2List();
+	  paList   = cfs2_l->getPAList();
+	  Quantity dPA(360.0,"deg");
+	  int a1=0, a2=0;
+	  //CountedPtr<casa::refim::CFBuffer> cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
+	  casa::refim::CFBuffer& cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
+
+	  int tspw=(nw == 1)?-1:vbSpw_l;
+	  double spwRefFreq_l =spwRefFreq;//vb_l->subtableColumns().spectralWindow().refFrequency()(vbSpw_l);
+
+	  makeAWLists_p(cfb_l, wbAWP,  nw,
+			imRefFreq_l, spwRefFreq_l,
+			wNdxList, spwNdxList,
+			tspw);
+
+	  double vbPA=360.0;
+	  int nGridPol = skyImage.shape()[2];
+	  //	  int nDataPol  = vb_l->flagCube().shape()[0];
+	  //std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
+	  auto ret = makeRWDCFA_p(cfArray,
+				  vbPA, imRefFreq_l,
+				  cfb_l,
+				  nGridPol, nDataPol,
+				  polMap,
+				  wNdxList,
+				  spwNdxList);
+
+	  cfsi = std::get<0>(ret);
+	  rwdcfa_sptr = std::get<1>(ret);
+	  // cfsi = makeCFArray_p(cfArray, vbPA, imRefFreq_l,
+	  // 		       cfb_l, nGridPol, nDataPol,polMap,
+	  // 		       wNdxList, spwNdxList);
+	}
+      return std::make_tuple(reloadCFs, cachedVBSpw_p, cfsi, rwdcfa_sptr);
+    }
+    //
+    //--------------------------------------------------------------------------------------------
+    //
+    std::tuple<bool,                   // If new CFs were loaded (reloadCFs)
+	       int,                    // The SPW ID for which the CFs were loaded
+	       hpg::CFSimpleIndexer,   // The corresponding CFSI.  This should be used in AWVRHPG to fill hpg::VisData
 	       casa::refim::MyCFArray> // The cfArray.  Use it if reloadCFs==true
     MakeCFArray::makeCFArray(const bool& wbAWP, const int& nw,
 			     const ImageInterface<Float>& skyImage,
@@ -260,7 +339,6 @@ namespace casa{
 	  //CountedPtr<casa::refim::CFBuffer> cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
 	  casa::refim::CFBuffer& cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
 	  
-	  //	cerr << "######################" << endl << cfb_l.getCFCacheDir() << endl << "##############################" << endl;
 	  int tspw=(nw == 1)?-1:vbSpw_l;
 	  double spwRefFreq_l =spwRefFreq;//vb_l->subtableColumns().spectralWindow().refFrequency()(vbSpw_l);
 	  
@@ -500,7 +578,7 @@ namespace casa{
     //--------------------------------------------------------------------------------------------
     //
     std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
-    MakeCFArray::makeCFArray_p(casa::refim::MyCFArray& rwDCFArray,
+    MakeCFArray::makeRWDCFA_p(//casa::refim::MyCFArray& rwDCFArray,
 			       casa::refim::MyCFArray& cfArray,
 			       const double& vbPA, const double& imRefFreq,
 			       casa::refim::CFBuffer& cfb,
@@ -576,7 +654,7 @@ namespace casa{
     	}
       
       auto ret = hpg::RWDeviceCFArray::create(hpg::Device::Cuda, cfArray);
-      std::shared_ptr<RWDeviceCFArray> rwCFArray = hpg::get_value(std::move(ret));
+      std::shared_ptr<RWDeviceCFArray> rwDCFArray = hpg::get_value(std::move(ret));
       // CFSimpleIndexer(
       //   const axis_desc_t& baseline_class,
       //   const axis_desc_t& time,
@@ -646,7 +724,7 @@ namespace casa{
     			    uint k=0;
     			    for(auto x=0; x<cfShape(0); x++)
     			      for(auto y=0; y<cfShape(1); y++)
-    				rwDCFArray(x, y, tt[0]/*Mueller*/, tt[1]/*Cube*/, iGrp)=convFuncV[k++];
+    				(*rwDCFArray)(x, y, tt[0]/*Mueller*/, tt[1]/*Cube*/, iGrp)=convFuncV[k++];
     			    //cfArray.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
     			    if (ipol==0) cerr << support[0] << " ";
     			  }
@@ -658,7 +736,7 @@ namespace casa{
     	  if (nWCF > 1) iGrp=0;
     	} // Freq loop
       cerr << endl;
-      return std::make_tuple(cfsi,rwCFArray);
+      return std::make_tuple(cfsi,rwDCFArray);
     }
   } // NAMESPACE refin - END
 } // NAMESPACE casa - END

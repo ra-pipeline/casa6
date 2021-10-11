@@ -97,6 +97,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  //VisBuffer2 *vb_l,
 		  //CountedPtr<vi::VisibilityIterator2> vi2,
 		  Vector<Int>& wNdxList, Vector<Int>& spwNdxList);
+      std::tuple<bool,                   // If new CFs were loaded (reloadCFs)
+		 int,                    // The SPW ID for which the CFs were loaded
+		 hpg::CFSimpleIndexer,   // The corresponding CFSI.  This should be used in AWVRHPG to fill hpg::VisData
+		 std::shared_ptr<hpg::RWDeviceCFArray>> // The RWDeviceCFArray.  Use it if reloadCFs==true
+      makeRWDArray(const bool& wbAWP, const int& nw,
+		   const ImageInterface<Float>& skyImage,
+		   const Vector<int>& polMap,
+		   CountedPtr<casa::refim::CFStore2> cfs2_l,
+		   const int& vbSpw_l, const double& spwRefFreq,
+		   const int& nDataPol,
+		   //VisBuffer2 *vb_l,
+		   //CountedPtr<vi::VisibilityIterator2> vi2,
+		   Vector<Int>& wNdxList, Vector<Int>& spwNdxList);
       //
       //--------------------------------------------------------------------------------------------
       //
@@ -110,7 +123,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    Vector<Int>& wNdxList,
 		    Vector<Int>& spwNdxList);
       std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
-      makeCFArray_p(casa::refim::MyCFArray& rwDCFArray,
+      makeRWDCFA_p(//casa::refim::MyCFArray& rwDCFArray,
 		  casa::refim::MyCFArray& cfArray,
 		  const double& vbPA, const double& imRefFreq,
 		  casa::refim::CFBuffer& cfb,
