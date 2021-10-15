@@ -188,6 +188,10 @@ createAWPFTMachine(const String ftmName,
   cfCacheObj->setLazyFill(refim::SynthesisUtils::getenv("CFCache.LAZYFILL",1)==1);
   cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
   cfCacheObj->initCache2();
+  // {
+  //   CountedPtr<casa::refim::CFBuffer> cfb_l = cfCacheObj->memCache2_p[0].getCFBuffer(0,0);
+  //   cfb_l->show("cfb: ");
+  // }
   
   theFT->setCFCache(cfCacheObj);
   
@@ -991,7 +995,7 @@ vi::VisBuffer2 *vb;
 vi::VisibilityIterator2 *vi2;
 CountedPtr<refim::FTMachine> ftm;
 hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
-std::shared_ptr<hpg::DeviceCFArray> dcfa_sptr_g;
+std::shared_ptr<hpg::RWDeviceCFArray> dcfa_sptr_g;
 
 
 // struct G
@@ -1043,7 +1047,7 @@ int gridderEngine(ThreadCoordinator& thcoord,
       // parallel.
       if (nVB==0)
 	{
-	  cerr << "gridderEngine: CF sent notification" << endl;
+	  cerr << "gridderEngine: CFSent notification" << endl;
 	  thcoord.setCFSent(true);
 	  thcoord.newCF=false;
 	  thcoord.Notify_CFSent();
@@ -1054,7 +1058,7 @@ int gridderEngine(ThreadCoordinator& thcoord,
   return vol;
 }
 
-std::tuple<bool, std::shared_ptr<hpg::DeviceCFArray>>
+std::tuple<bool, std::shared_ptr<hpg::RWDeviceCFArray>>
 PrepCFEngine(ThreadCoordinator& thcoord,
 	     casa::refim::MakeCFArray& mkCF,
 	     bool WBAwp, int nW,
@@ -1077,7 +1081,7 @@ PrepCFEngine(ThreadCoordinator& thcoord,
   std::chrono::time_point<std::chrono::steady_clock>
     startMkCF=std::chrono::steady_clock::now();
   auto ret=
-    mkCF.makeCFArray(WBAwp,  nW,
+    mkCF.makeRWDArray(WBAwp,  nW,
 		     skyImage,
 		     polMap,
 		     cfs2_l,
@@ -1088,24 +1092,25 @@ PrepCFEngine(ThreadCoordinator& thcoord,
   auto endMkCF = std::chrono::steady_clock::now();
   std::chrono::duration<double> runtimeMkCF = endMkCF - startMkCF;
   bool newCF=std::get<0>(ret);
-  std::shared_ptr<hpg::DeviceCFArray> dcf_sptr;
+  std::shared_ptr<hpg::RWDeviceCFArray> dcf_sptr;
   if (newCF)
     {
       casa::refim::MyCFArray cfArray;
       cerr << "Make CF Array run time: " << runtimeMkCF.count() << " sec" << endl;
       cerr << "W list: " << wNdxList << endl << "SPW List: " << spwNdxList << endl;
       cfsi = get<2>(ret);
-      cfArray = get<3>(ret);
+      //      cfArray = get<3>(ret);
       //	  hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
-      log_l << "Making DeviceCFArray..." << LogIO::POST;
-      auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Cuda);
-      //auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
-      std::unique_ptr<hpg::DeviceCFArray> dcf_ptr = hpg::get_value(std::move(err_or_val)); 
+      // log_l << "Making DeviceCFArray..." << LogIO::POST;
+      // auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Cuda);
+      // //auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
+      // std::unique_ptr<hpg::DeviceCFArray> dcf_ptr = hpg::get_value(std::move(err_or_val)); 
+
+      dcf_sptr = std::get<3>(ret);
+
       //auto dcf_ptr = hpg::get_value(lodCF.makeDeviceCFArray(cfArray, hpg::Device::Serial));
       log_l << "done." << LogIO::POST;
-      
-      
-      dcf_sptr = std::move(dcf_ptr);
+      //dcf_sptr = std::move(dcf_ptr);
     }
   return std::make_tuple(newCF,dcf_sptr);
 }

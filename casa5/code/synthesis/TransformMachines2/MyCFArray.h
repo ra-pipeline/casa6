@@ -54,7 +54,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // cerr << "CFArray size: " << m_extent[0] << " " << m_extent[1] << " " << m_extent[2] << " " << m_extent[3] << endl;
     }
 
-    void resize(const unsigned& i, const unsigned& nx,const unsigned& ny,const unsigned& sto=2, const unsigned& cube=1)
+    void resize(const unsigned& i, const unsigned& nx,const unsigned& ny,const unsigned& sto=2, const unsigned& cube=1,
+		bool allocate=true)
     {
       // unsigned X=2*(nx+2) * cf_oversampling + 1,
       // 	Y=2*(ny+2) * cf_oversampling + 1;
@@ -62,7 +63,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       m_extent[i][1] = ny;
       m_extent[i][2] = sto;
       m_extent[i][3] = cube;
-      m_values[i].resize(nx*ny*sto*cube);
+      if (allocate) m_values[i].resize(nx*ny*sto*cube);
     }
     unsigned num_groups() const override
     {
