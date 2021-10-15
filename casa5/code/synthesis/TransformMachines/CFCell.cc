@@ -74,7 +74,7 @@ namespace casa{
        << "ConjFreq: "           << conjFreq_p  << endl
        << "ConjPoln: "           << conjPoln_p  << endl
        << "MuellerElements: "    << muellerElement_p << endl
-       << "Data shape: "         << storage_p->shape() << " " << cfShape_p << endl
+       << "Data shape: "         << storage_p->shape() << " " << shape_p << endl
        << "Parallactic Angle(d): "  << pa_p.getValue("deg")
        << endl;
     IPosition dummy;
