@@ -232,7 +232,7 @@ namespace casa{
       }
   }
 
-  void CFCache::initCache2(Bool verbose, Float selectedPA, Float dPA)
+  void CFCache::initCache2(Bool verbose, Float selectedPA, Float dPA,casacore::String /*prefix*/)
   {
     LogOrigin logOrigin("CFCache2", "initCache2");
     LogIO log_l(logOrigin);
@@ -383,8 +383,9 @@ namespace casa{
 		  Double paVal, wVal, fVal, sampling, conjFreq; Int mVal, xSupport, ySupport, conjPoln;
 		  CoordinateSystem coordSys;
 
-		  miscInfo = SynthesisUtils::getCFParams(Dir, fileNames[i], pixBuf, coordSys,  sampling, paVal, 
-			      xSupport, ySupport, fVal, wVal, mVal,conjFreq, conjPoln,false);
+		  IPosition cfShape;
+		  miscInfo = SynthesisUtils::getCFParams(Dir, fileNames[i], cfShape, pixBuf, coordSys,  sampling, paVal,
+							 xSupport, ySupport, fVal, wVal, mVal,conjFreq, conjPoln,false);
 		
 		  Bool pickThisCF=true;
 		  if (selectPA) pickThisCF = (fabs(paVal - selectPAVal) <= dPA);
@@ -457,7 +458,8 @@ namespace casa{
 		    //
 		    // Get the parameters from the CF file
 		    //
-		    TableRecord miscInfo = SynthesisUtils::getCFParams(Dir,fileNames[nf], pixBuf, coordSys,  sampling, paVal, 
+		    IPosition cfShape;
+		    TableRecord miscInfo = SynthesisUtils::getCFParams(Dir,fileNames[nf], cfShape, pixBuf, coordSys,  sampling, paVal,
 								       xSupport, ySupport, fVal, wVal, mVal, conjFreq, conjPoln,loadPixBuf_p,True);
 		    //
 		    // Get the storage buffer from the CFBuffer and
@@ -495,24 +497,14 @@ namespace casa{
 		    //		   telescopeName, diameter);
 
 		    // cfb->setParams(fndx, wndx, mVal, miscInfo);
-		    cfb->setParams(fndx, wndx, 0,0, fVal, wVal, mVal, coordSys,miscInfo);
-		    
+		    auto ndx=cfb->setParams(fndx, wndx, 0,0, fVal, wVal, mVal, coordSys,miscInfo);
+		    (cfb->getCFCellPtr(ndx(0), ndx(1), ndx(2)))->shape_p=cfShape;
+
 		    if (verbose > 0) log_l << cfCacheTable_l[ipa].cfNameList[nf]
 					   << "[" << fndx << "," << wndx << "," << mndx << "] "
 					   << paList_p[ipa] << " " << xSupport << LogIO::POST;
 		  }
-		// cfb->show("cfb: ");
-
-		//log_l << LogIO::POST;
-
-		// for (uInt inu=0; inu<fList.size(); inu++)
-		//   for (uInt im=0; im<mList.size(); im++)
-		//     for (uInt iw=0; iw<wList.size(); iw++)
-		//       log_l << " Freq: " << fList[inu] 
-		// 	    << " MuellerElement: " << mList[im]
-		// 	    << " WValue: " << wList[iw]
-		// 	    << " FileName: " << cfCacheTable_l[ipa].cfNameList[inu]
-		// 	    << LogIO::POST;
+		//cfb->show("cfb: ");
 	      }
 
 	  }
@@ -522,6 +514,9 @@ namespace casa{
 	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
+
+    //memStore[0].getCFBuffer(0,0)->show("CFB0: ");
+
   }
   //
   //-----------------------------------------------------------------------
@@ -1230,6 +1225,7 @@ namespace casa{
 		      << paKey << LogIO::POST;
 	      else
 	      	throw(SynthesisFTMachineError("Internal error: paKey out of range"));
+	      break;
 	    }
 	  case MEMCACHE:  
 	    {

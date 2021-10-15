@@ -44,12 +44,12 @@ namespace casa{
     //
     //--------------------------------------------------------------------------------------------
     //
-    void makeMNdx(PolMapType& mndx, const bool conj)
-    {
-      mndx.resize(4);
-      for(auto i=0;i < 4;i++)
-	mndx[i].assign(Vector<int>(4,0));
-    }
+    // void makeMNdx(PolMapType& mndx, const bool conj)
+    // {
+    //   mndx.resize(4);
+    //   for(auto i=0;i < 4;i++)
+    // 	mndx[i].assign(Vector<int>(4,0));
+    // }
     //
     //-------------------------------------------------------------------------
     //
@@ -149,9 +149,9 @@ namespace casa{
     //
     
     void MakeCFArray::makeAWLists_p(casa::refim::CFBuffer& cfb, const bool& wbAWP, const uint& nw,
-		       const double& imRefFreq, const double& spwRefFreq,
-		       Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-		       const int vbSPW)
+				    const double& imRefFreq, const double& spwRefFreq,
+				    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+				    const int vbSPW)
     {
       Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
       Double fIncr, wIncr;
@@ -182,7 +182,8 @@ namespace casa{
 	      int refSPW;
 	      std::vector<double> stdList(nSPWCFs);
 	      for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
-	      Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, spwRefFreq, refSPW);
+	      //Double refCFFreq =
+	      SynthesisUtils::stdNearestValue(stdList, spwRefFreq, refSPW);
 	      
 	      spwNdxList.resize(1);
 	      spwNdxList[0]=refSPW;
@@ -199,7 +200,8 @@ namespace casa{
 	  int refSPW;
 	  std::vector<double> stdList(nSPWCFs);
 	  for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
-	  Double refCFFreq = SynthesisUtils::stdNearestValue(stdList, imRefFreq, refSPW);
+	  //Double refCFFreq =
+	  SynthesisUtils::stdNearestValue(stdList, imRefFreq, refSPW);
 	  
 	  spwNdxList.resize(1);
 	  spwNdxList[0]=refSPW;
@@ -255,7 +257,7 @@ namespace casa{
 	  paList   = cfs2_l->getPAList();
 	  Quantity dPA(360.0,"deg");
 	  int a1=0, a2=0;
-	  //CountedPtr<casa::refim::CFBuffer> cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
+
 	  casa::refim::CFBuffer& cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
 
 	  int tspw=(nw == 1)?-1:vbSpw_l;
@@ -279,10 +281,7 @@ namespace casa{
 				  spwNdxList);
 
 	  cfsi = std::get<0>(ret);
-	  rwdcfa_sptr = std::get<1>(ret);
-	  // cfsi = makeCFArray_p(cfArray, vbPA, imRefFreq_l,
-	  // 		       cfb_l, nGridPol, nDataPol,polMap,
-	  // 		       wNdxList, spwNdxList);
+	  rwdcfa_sptr = std::move(std::get<1>(ret));
 	}
       return std::make_tuple(reloadCFs, cachedVBSpw_p, cfsi, rwdcfa_sptr);
     }
@@ -369,7 +368,7 @@ namespace casa{
 	std::tuple<std::array<unsigned, hpg::CFArrayShape::rank - 1>,
 		   std::vector<hpg::CFArray::value_type>>> devCFBuf;
       std::string version;
-      for (auto i=0; i<cfArray.num_groups(); i++)
+      for (uint i=0; i<cfArray.num_groups(); i++)
 	{
 	  auto minsize = std::get<1>(cfArray.min_buffer_size(dev, i));
 	  std::vector<hpg::CFArray::value_type> reformedCFA(minsize);
@@ -399,7 +398,7 @@ namespace casa{
       LogIO log_l(LogOrigin("MakeCFArray","makeCFArray_p"));
       
       
-      Int irow=0, nWCF=1, nFreqCF, nPolCF;
+      Int nWCF=1, nFreqCF, nPolCF;
       Vector<float> sampling(2);
       Vector<Int> support(2), cfShape;
       Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
@@ -588,10 +587,10 @@ namespace casa{
 			       Vector<Int>& wNdxList,
 			       Vector<Int>& spwNdxList)
     {
-      LogIO log_l(LogOrigin("MakeCFArray","makeCFArray_p"));
+      LogIO log_l(LogOrigin("MakeCFArray","makeRWDCFA_p"));
       
       
-      Int irow=0, nWCF=1, nFreqCF, nPolCF;
+      Int nWCF=1, nFreqCF, nPolCF;
       Vector<float> sampling(2);
       Vector<Int> support(2), cfShape;
       Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
@@ -622,6 +621,7 @@ namespace casa{
       
       nPolCF=0;
       std::map<int,int> p2m;
+      unsigned nCF;
       if (cfArray.oversampling()==0)
     	{
     	  //unsigned nc=mNdx[0].shape()(0);
@@ -646,26 +646,76 @@ namespace casa{
     	  nPolCF = p2m.size();
     	  log_l << "CFBuffer shape (nW x nF x nPol): " << nWCF << " x " << nFreqCF << " x " << nPolCF << LogIO::POST;
 	  
-    	  unsigned nCF; 
     	  nCF = nWCF * nFreqCF;
     	  log_l << "Setting cfArray size: " << "nCF: " << nCF << " x " << nPolCF << " sampling: " << sampling(0) << LogIO::POST;
 	  
     	  cfArray.setSize((unsigned)(nCF),(unsigned)sampling(0));
     	}
       
-      auto ret = hpg::RWDeviceCFArray::create(hpg::Device::Cuda, cfArray);
-      std::shared_ptr<RWDeviceCFArray> rwDCFArray = hpg::get_value(std::move(ret));
+
+      // Reference for call signature
       // CFSimpleIndexer(
       //   const axis_desc_t& baseline_class,
       //   const axis_desc_t& time,
       //   const axis_desc_t& w_plane,
       //   const axis_desc_t& frequency,
       //   unsigned mueller)
-      
       //                               nBLType, nTime/PA, nW, nFreq, nPol
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nWCF,true},{nFreqCF,true}, nPolCF);
       double paTolerance = 360.0;
       unsigned iGrp=0; // HPG Group index
+      //
+      // Loops below just get the cfShapes and use them to set up cfArray
+      //-------------------------------------------------------------------------------------------------
+      for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
+    	{
+    	  for(int iW=0; iW < nWCF; iW++)   // CASA CF W-index
+    	    {
+    	      for(int ipol=0; ipol < nDataPol; ipol++)  // CASA CF Pol-index
+    		{  
+    		  Int targetIMPol=polMap(ipol);
+    		  if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+    		    {
+    		      Vector<int> mRow = mndx_p[targetIMPol];
+    		      for (uInt mCols=0;mCols<mRow.nelements(); mCols++) 
+    			{
+    			  if (mRow[mCols] < 0) break;
+    			  {
+    			    int fNdx=spwNdxList[iFreq],wNdx=wNdxList[iW],pndx;
+			    // if (wVal > 0.0) pndx=mNdx[ipol][mCols];
+			    // else            pndx=conjMNdx[ipol][mCols];
+			    pndx=1;
+			    IPosition cfShp=(cfb.getCFCellPtr(fNdx,wNdx,pndx))->shape_p;
+
+    			    // hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,(mndx_p[targetIMPol][mCols]));
+    			    // std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
+
+    			    //cfArray.resize(iGrp,cfShp(0), cfShp(1),false);//This only sets extents, but does not allocate memory
+    			    cfArray.resize(iGrp,cfShp(0), cfShp(1),true);//This only sets extents, but does not allocate memory
+    			  }
+    			}
+    		    }
+    		} // Pol loop
+    	      iGrp++;
+    	    } // W loop
+    	  if (nWCF > 1) iGrp=0;
+    	} // Freq loop
+      //-------------------------------------------------------------------------------------------------
+      // {
+      // 	for(auto g=0;g<cfArray.num_groups();g++)
+      // 	  {
+      // 	    for(auto e : cfArray.extents(g)) cerr << e << " ";
+      // 	    cerr << endl;
+      // 	  }
+      // }
+      auto err_or_val = hpg::RWDeviceCFArray::create(hpg::Device::Cuda, cfArray);
+      if (!hpg::is_value(err_or_val))
+	throw(AipsError("Error while creating hpg::RWDeviceCFArray in MakeCFArray::makeRWDCFA_p()"));
+      std::shared_ptr<hpg::RWDeviceCFArray> rwDCFArray = std::move(hpg::get_value(err_or_val));
+      //-------------------------------------------------------------------------------------------------
+
+
+      iGrp=0; // HPG Group index
       for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
     	{
     	  for(int iW=0; iW < nWCF; iW++)   // CASA CF W-index
@@ -711,15 +761,14 @@ namespace casa{
     			    // tt[1] ==> cube : should always be 0
     			    // tt[2] ==> group : linearized index from (BLType, PA, W, SPW)
     			    std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
-    			    cfArray.resize(iGrp,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
+    			    //cfArray.resize(iGrp,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
+			    // void setValues(const casacore::Complex* values,
+			    // 		   const unsigned igrp,
+			    // 		   const unsigned nx, const unsigned ny,
+			    // 		   const unsigned polNdx, const unsigned freqNdx)
     			    // SB: cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 
 			    
     			    // cfArray.setValues(convFuncV, tt[2], cfShape(0), cfShape(1), tt[0], tt[2]);
-			    
-    			    // Load pixel array only if the cfArray is
-    			    // to be sent to the device.  This function
-    			    // can then be re-used to determine the
-    			    // largest CFArrayShape.
 			    
     			    uint k=0;
     			    for(auto x=0; x<cfShape(0); x++)

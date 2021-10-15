@@ -145,6 +145,7 @@ namespace casa
       void rotate2(const double& actualPA, CFCell& baseCFC, CFCell& cfc, const double& rotAngleIncr);
       
       casacore::TableRecord getCFParams(const casacore::String& dirName,const casacore::String& fileName,
+					casacore::IPosition& cfShape,
 					casacore::Array<casacore::Complex>& pixelBuffer,
 					casacore::CoordinateSystem& coordSys, 
 					casacore::Double& sampling,
