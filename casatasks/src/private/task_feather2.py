@@ -35,9 +35,12 @@ def feather2(
     casalog.origin('feather2')
     _ia = image()
     _ia.open(highres)
+    if not _ia.hasrestoringbeam():
+        raise(highres + ' has no restoring beam but it must')
     highres_shape = _ia.shape()
     highres_csys = _ia.coordsys()
     _ia.done()
+    ndim = len(highres_shape) 
     _ia.open(lowres)
     lowres_shape = _ia.shape()
     lowres_csys = _ia.coordsys()
@@ -45,8 +48,14 @@ def feather2(
     lowres_coordtypes = lowres_csys.axiscoordinatetypes()
     highres_coordtypes = highres_csys.axiscoordinatetypes()
     try:
+        if ndim not in [2, 3, 4]:
+            raise('Only images of 2, 3, or 4 dimensions are supported')
+        if not _ia_.hasrestoringbeam():
+            raise(lowres + ' has no restoring beam but it must')
+        if 'major' not in _ia.restoringbeam():
+            raise(lowres + ' cannot have multiple beams')
         if not (
-            (len(highres_shape) == len(lowres_shape))
+            (len(ndim == len(lowres_shape))
             and (highres_shape == lowres_shape).all()
         ):
             raise RuntimeError(
@@ -107,6 +116,12 @@ def feather2(
         raise RuntimeError(
             'Wrong number of direction axes. Must be 2 but found ' + str(ndirs)
         )
+    # Forcing dir_axes to a pre-defined value is the only way to make slicing relatively simple
+    if dir_axes != [0, 1]:
+        raise RuntimeError(
+            'Direction axes must be axes 0 and 1, please run ia.transpose() or task '
+            + 'imtrans to transpose the images so the direction axes are 0 and 1'
+        )
     chunksize = highres_shape
     for i in range(len(highres_shape)):
         if i not in ndirs:
@@ -114,20 +129,57 @@ def feather2(
     _ia.open(highres)
     _ia1.open(lowres)
     try:
-        if np.prod(highres_shape) <= 2e7:
+        if ndim == 2 or np.prod(highres_shape) <= 1e8:
             # should easily fit in memory
             highres_pix = da.fromarray(_ia.getchunk(), chunks=chunksize)
             lowres_pix = da.fromarray(_ia1.getchunk(), chunks=chunksize)
         else:
             # too big to reliably load all pixels into memory at once, so
             # read in one channel/stokes at a time
-            reg_shape = highres_shape[:]
-            for i in range(len(reg_shape)):
-                if i not in ndirs:
-                    reg_shape[i] = 1
-            nloops = np.prod(reg_shape)
-            for i in range(nloops):
-                blc = np.zeros([len(reg_shape)])
+            highres_pix = da.from_delayed(0.0, shape, chunks=chunksize)
+            lowres_pix = da.from_delayed(0.0, shape, chunks=chunksize)
+            # I cannot figure out a general way to set portions of the
+            # dask array that is independent of the dimensions of the
+            # image, so I'm afraid it will have to be done based
+            # on the number of dimensions. Yuck.
+            blc = ndim * [0]
+            trc = highres_shape[:]
+            if ndim == 3:
+                for i in range(highres_shape[2]):
+                    blc[2] = i
+                    trc[2] = i
+                    reg = _rg.box(blc, trc])
+                    highres_pix[:, :, i] = _ia.getregion(region=reg)
+                    lowres_pix[:, :, i] = _ia1.getregion(region=reg)
+            else:
+                # ndim = 4
+                for i in range(highres_shape[2]):
+                    blc[2] = i
+                    trc[2] = i
+                    for j in range(highres_shape[3]):
+                        blc[3] = j
+                        trc[3] = j
+                        reg = _rg.box(blc, trc])
+                        highres_pix[:, :, i, j] = _ia.getregion(region=reg)
+                        lowres_pix[:, :, i, j] = _ia1.getregion(region=reg)
+        highres_fft = da.fft.fft2(highres_pix, axes=[0, 1])
+        lowres_fft = da.fft.fft2(lowres_pix, axes=[0, 1])
+        if 'major' in _ia.restoringbeam():
+            # both images have a single beam
+            beam_ratio = ia_beamarea()/_ia1.beamarea()
+        else:
+            # highres image has multiple beams
+            beam_ratio = da.from_delayed(0.0, shape, chunks=chunksize)
+            if ndim == 3:
+
+    finally:
+        _ia.done()
+        _ia1.done()
+
+
+
+            
+            
 
 
     finally:
