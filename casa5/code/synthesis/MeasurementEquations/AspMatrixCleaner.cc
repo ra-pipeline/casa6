@@ -58,6 +58,7 @@
 #include <synthesis/TransformMachines/StokesImageUtil.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <coordinates/Coordinates/TabularCoordinate.h>
+#include <scimath/Fitting/NonLinearFitLM.h>
 
 #ifdef _OPENMP
 #include <omp.h>
@@ -80,6 +81,125 @@ using namespace alglib;
 
 using namespace casacore;
 using namespace std::chrono;
+
+namespace {
+
+Int writeMatrixToDisk(String imagename, Matrix<Float>& themat)
+{
+  TabularCoordinate tab1(0, 1.0, 0, String("deg"), String("axis1"));
+  TabularCoordinate tab2(0, 1.0, 0, String("deg"), String("axis2"));
+  CoordinateSystem csys;
+  csys.addCoordinate(tab1);
+  csys.addCoordinate(tab2);
+  PagedImage<Float> limage(themat.shape(), csys, imagename);
+  limage.put(themat);
+  //return value does not seemed to be used so will make compiler happy
+  return 1;
+}
+
+//Computes image histogram
+void computeHistogram(casacore::Matrix<casacore::Float>& input, unsigned *hist)
+{
+  // Compute number of pixels
+  Int nx = input.shape()(0);
+  Int ny = input.shape()(1);
+  Int N = nx * ny;
+  int i = 0;
+
+  // Initialize array
+  for(i = 0; i <= 255; i++) 
+    hist[i] = 0;
+
+  // Iterate image
+  for (Int iy=0; iy<ny; iy++)
+  {
+    for (Int ix=0; ix<nx; ix++)
+    {
+      int value = (int)input(ix, iy);
+      cout << "input i " << ix << " j " << iy << " = " << (int)input(ix, iy) << endl;
+      hist[value]++;
+    }
+  }
+
+  cout << "Total # of pixels: " << N << endl;
+  // debug
+  for(i = 0; i <= 255; i++) 
+    cout << "hist[" << i << "] = " << hist[i] << endl;
+}
+
+
+// Computes Otsus segmentation
+void computeOtsusSegmentation(casacore::Matrix<casacore::Float>& input, unsigned* hist/*, CImage *output*/)
+{
+  // Compute number of pixels
+  Int nx = input.shape()(0);
+  Int ny = input.shape()(1);
+  Int N = nx * ny;
+  int threshold = 0;
+
+  // Compute threshold
+  // Init variables
+  float sum = 0;
+  float sumB = 0;
+  int q1 = 0;
+  int q2 = 0;
+  float varMax = 0;
+
+  // Auxiliary value for computing m2
+  for (int i = 0; i <= 255; i++){
+    sum += i * ((int)hist[i]);
+  }
+
+  for (int i = 0; i <= 255; i++) 
+  {
+    // Update q1
+    q1 += hist[i];
+    if (q1 == 0)
+      continue;
+    // Update q2
+    q2 = N - q1;
+
+    if (q2 == 0)
+      break;
+    // Update m1 and m2
+    sumB += (float) (i * ((int)hist[i]));
+    float m1 = sumB / q1;
+    float m2 = (sum - sumB) / q2;
+
+    // Update the between class variance
+    float varBetween = (float) q1 * (float) q2 * (m1 - m2) * (m1 - m2);
+
+    // Update the threshold if necessary
+    if (varBetween > varMax) 
+    {
+      varMax = varBetween;
+      threshold = i;
+      cout << "seg threshold " << i << " = " << threshold << " between " << varBetween << endl;
+    }
+  }
+  
+
+  // Perform the segmentation
+  Matrix<Float> output = Matrix<Float>(input.shape());
+
+  for (Int iy=0; iy<ny; iy++)
+  {
+    for (Int ix=0; ix<nx; ix++)
+    {
+      int value = (int)input(ix, iy);
+      // Build the segmented image
+      if (value > threshold)
+        output(ix, iy) = 255.0f;
+      else
+        output(ix, iy) = 0.0f;
+    }
+  }
+  cout << "writing out segmented ACDirty image " << endl;
+  writeMatrixToDisk("segACDirty", output);
+}
+
+}
+
 namespace casa { //# NAMESPACE CASA - BEGIN
 AspMatrixCleaner::AspMatrixCleaner():
   MatrixCleaner(),
@@ -864,7 +984,7 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 }
 
 
-void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty)
+void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Float>& psf)
 {
   Matrix<Complex> cWork;
   fft.fft0(cWork, dirty);
@@ -878,11 +998,178 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty)
 
   float maxvalue;
   IPosition peakpos;
-  findMaxAbs(ACDirty, maxvalue, peakpos);
-  cout << "ACDirty pos " << peakpos << " maxval " << ACDirty(peakpos) << " maxvalue2 " << maxvalue << endl;
+  ////findMaxAbs(ACDirty, maxvalue, peakpos);
+  ////cout << "ACDirty pos " << peakpos << " maxval " << ACDirty(peakpos) << " maxvalue2 " << maxvalue << endl;
+  Float minVal, maxVal;
+  IPosition minPos(2);
+  IPosition maxPos(2);
+  minMax(minVal, maxVal, minPos, maxPos, ACDirty);
 
   cout << "writing out ACDirty image " << endl;
   writeMatrixToDisk("ACDirty", ACDirty);
+
+  ///
+  /*NonLinearFitLM<Double> fitter;
+  Vector<Double> solution;
+  Vector<Double> x(n); 
+  Vector<Double> y(n); 
+  Vector<Double> sigma(n);
+  Gaussian1D<AutoDiff<Double> > gauss;
+  // Must give an initial guess for the set of fitted parameters.
+  Vector<Double> v(3);
+  v(0) = 2;
+  v(1) = 20;
+  v(2) = 10;
+  for (uInt i=0; i<3; i++) 
+    gauss[i] = AutoDiff<Double>(v[i], 3, i);
+
+  // Give the center a value since its value will be held fixed
+  gauss[1] = AutoDiff<Double>(24.5, 3, 1);
+  gauss[0] = AutoDiff<Double>(2, 3, 0);
+  gauss[2] = AutoDiff<Double>(10, 3, 2);
+
+  // Set the mask of center to false to mask it
+  gauss.mask(1) = False;
+
+  // Set the function
+  fitter.setFunction(gauss);
+  // perform fit
+  solution.resize(0);
+  solution = fitter.fit(x, y, sigma);
+
+  if (fitter.converged()) {
+    cout << " Computed Value " << solution(i) << endl;
+  }*/
+
+
+  /// try fit to the image
+  if (abs(maxVal) > abs(minVal))
+  {
+    peakpos = maxPos;
+    maxvalue = maxVal;
+  }
+  else
+  {
+    peakpos = minPos;
+    maxvalue = minVal;
+  }
+
+  cout << "ACDirty pos " << peakpos << " maxval " << ACDirty(peakpos) << " maxvalue2 " << maxvalue << endl;
+  ////ACDirty /= maxvalue; //Normalize to 1
+
+  /// try otsu
+  unsigned hist[256];
+  //ACDirty = ACDirty * 255 / maxvalue;
+  cout << "diff " << maxVal - minVal << endl;
+  ACDirty = (ACDirty - minVal) * 255 / (maxVal - minVal); 
+  //ACDirty = ACDirty / float(maxVal - minVal);  
+  cout << "writing out normACDirty image " << endl;
+  writeMatrixToDisk("normACDirty", ACDirty);
+  computeHistogram(ACDirty, hist);
+  computeOtsusSegmentation(ACDirty, hist);
+
+
+  Vector<Double> deltas;
+  deltas=psf.coordinates().increment();
+
+  Float amin=0.0; //0.35;
+  Int nrow=20;
+  
+  //we sample the central part of a, 2*nrow+1 by 2*nrow+1
+  Bool converg=false;
+  Vector<Double> solution;
+  Int kounter=0;
+    
+ //while(amin > 0.009 && !converg && (kounter < 50)){
+  //kounter+=1;
+  Int npoints=0;
+  Vector<Double> y, sigma;
+  Matrix<Double> x;
+  IPosition blc(2), trc(2);
+     
+  StokesImageUtil::FindNpoints(npoints, blc, trc, nrow, amin, peakpos(0), peakpos(1), deltas, x , y, sigma, ACDirty);
+
+  Gaussian2D<AutoDiff<Double> > gauss2d;
+  gauss2d[0] = maxvalue; ////1.0; //Height of Gaussian
+  gauss2d[1] = peakpos(0); //The center of the Gaussian in the x direction
+  gauss2d[2] = peakpos(1); //The center of the Gaussian in the y direction.
+  //gauss2d[3] = 2.5*abs(resampledDeltas(0)); //The width (FWHM) of the Gaussian on one axis.
+  gauss2d[3] = 2.5*abs(deltas(0));
+  gauss2d[4] = 1.0; //0.5; //A modified axial ratio.
+  gauss2d[5] = 0.0; //1.0; //The position angle.
+  
+  // Fix height and center
+  ////gauss2d.mask(0) = false;
+  gauss2d.mask(1) = false;
+  gauss2d.mask(2) = false;
+  // Fix ratio and angle
+  gauss2d.mask(4) = false;
+  gauss2d.mask(5) = false;
+  
+  NonLinearFitLM<Double> fitter;
+  // Set maximum number of iterations to 1000
+  fitter.setMaxIter(1000);
+  
+  // Set converge criteria.  Default is 0.001
+  fitter.setCriteria(0.0000001/*0.0001*/);
+  
+  // Set the function and initial values
+  fitter.setFunction(gauss2d);
+  
+  // The current parameter values are used as the initial guess.
+  solution = fitter.fit(x, y, sigma);
+
+  // Compute chi-square for the initial guess
+  Double oldChiSquare = fitter.chiSquare();
+
+  // compute new chi-square for the solution
+  Double newChiSquare = fitter.chiSquare();
+
+  converg=fitter.converged();
+  cout << "converg " << converg << " npoints " << npoints << " solution(3) " << solution(3) << " solution(4) " << solution(4) << endl;
+  cout << "solution(0) " << solution(0) << " solution(1) " << solution(1) << " solution(2) " << solution(2) << endl;
+  cout << "Converged after " << fitter.currentIteration() <<
+      " iterations" << endl;
+  cout << "chi-square for initial guess " <<  oldChiSquare << endl;
+  cout << "chi-square after convergence " <<  newChiSquare << endl;
+    cout << "Converge criteria " << fitter.getCriteria() << endl;
+  /*if (!fitter.converged()) {
+    beam(0)=2.5*abs(deltas(0))/C::arcsec;
+    beam(1)=2.5*abs(deltas(0))/C::arcsec;
+    beam(2)=0.0;
+
+    //fit did not coverge...reduce the minimum i.e expand the field a bit
+    amin/=1.5;
+    
+    os << LogIO::WARN << "The fit did not coverge; another atempt will be made with psfcutoff " << amin << LogIO::POST;
+  }
+  
+ if (converg) {
+   if (abs(solution(4))>1.0) {
+     beam(0)=abs(solution(3)*solution(4))/C::arcsec;
+     beam(1)=abs(solution(3))/C::arcsec;
+     beam(2)=solution(5)/C::degree-90.0;
+   } else {
+     beam(0)=abs(solution(3))/C::arcsec;
+     beam(1)=abs(solution(3)*solution(4))/C::arcsec;
+     beam(2)=solution(5)/C::degree;
+   }
+   
+   beam(2)=fmod(beam(2), Float(360.0));
+
+   while (abs(beam(2)/90.0)> 1) {
+     if (beam(2) > 270.0) beam(2)-=360.0;
+     else if (beam(2) > 90.0) beam(2) -=180.0;
+     else if (beam(2) < -270.0) beam(2) +=360.0;
+     else beam(2)+=180.0;
+   }    
+
+ }
+ else os << LogIO::WARN << "The fit did not coverge; check your PSF" <<
+  LogIO::POST; 
+
+ }*/ 
+
 }
 
 
@@ -1656,7 +1943,7 @@ void AspMatrixCleaner::setOrigDirty(const Matrix<Float>& dirty){
 }
 
 /* Save a matrix to disk */
-Int AspMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<Float>& themat)
+/*Int AspMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<Float>& themat)
 {
   TabularCoordinate tab1(0, 1.0, 0, String("deg"), String("axis1"));
   TabularCoordinate tab2(0, 1.0, 0, String("deg"), String("axis2"));
@@ -1667,6 +1954,6 @@ Int AspMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<Float>& themat)
   limage.put(themat);
   //return value does not seemed to be used so will make compiler happy
   return 1;
-}
+}*/
 
 } //# NAMESPACE CASA - END

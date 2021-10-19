@@ -21,6 +21,10 @@
 #include <Eigen/Core>
 #include <chrono>
 
+#ifndef isnan
+#define isnan(x) std::isnan(x)
+#endif
+
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 class ParamObj

@@ -104,7 +104,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // get autocorrelation matrix of dirty
       Matrix<Float> tempMatd;
       tempMatd.reference(itsMatResidual);
-      itsCleaner.getACDirtyWidth(tempMatd);
+      itsCleaner.getACDirtyWidth(tempMatd, *(itsImages->psf()));
 
       //if user does not provide the largest scale, we calculate it internally.
       itsCleaner.setUserLargestScale(itsUserLargestScale);

@@ -64,7 +64,7 @@ public:
   // helper functions for ASP
   float getPsfGaussianWidth(casacore::ImageInterface<casacore::Float>& psf);
   void getLargestScaleSize(casacore::ImageInterface<casacore::Float>& psf);
-  void getACDirtyWidth(casacore::Matrix<casacore::Float>& dirty);
+  void getACDirtyWidth(casacore::Matrix<casacore::Float>& dirty, casacore::ImageInterface<casacore::Float>& psf);
 
   // Make an image of the specified scale by Gaussian
   void makeInitScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize);
@@ -90,7 +90,7 @@ public:
   void setOrigDirty(const casacore::Matrix<casacore::Float>& dirty);
   void setFusedThreshold(const casacore::Float fusedThreshold = 0.0) { itsFusedThreshold = fusedThreshold; }
   void setUserLargestScale(const casacore::Int largestScale = -1) { itsUserLargestScale = float(largestScale); }
-  casacore::Int writeMatrixToDisk(casacore::String imagename, casacore::Matrix<casacore::Float> &themat);
+  //casacore::Int writeMatrixToDisk(casacore::String imagename, casacore::Matrix<casacore::Float> &themat);
 
   // setter/getter
   float getterPsfWidth() { return itsPsfWidth; }
