@@ -408,7 +408,10 @@ public:
   virtual casacore::Vector<casacore::String> cleanupTempFiles(const casacore::String& message);
 
   virtual void setFTMType(const FTMachine::Type& type) {ftmType_p=type;};
+  virtual FTMachine::Type ftmType() {return ftmType_p;};
+
   virtual void setPBReady(const bool& isready) {avgPBReady_p=isready;};
+  virtual bool isAVGPBReady() {return avgPBReady_p;}
 protected:
 
   friend class VisModelData;

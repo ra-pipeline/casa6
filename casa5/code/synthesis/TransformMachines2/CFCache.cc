@@ -232,11 +232,10 @@ namespace casa{
       }
   }
 
-  void CFCache::initCache2(Bool verbose, Float selectedPA, Float dPA,casacore::String /*prefix*/)
+  void CFCache::initCache2(Bool verbose, Float selectedPA, Float dPA,casacore::String prefix)
   {
     LogOrigin logOrigin("CFCache2", "initCache2");
     LogIO log_l(logOrigin);
-
     Directory dirObj(Dir);
 
     if (Dir.length() == 0) 
@@ -265,39 +264,109 @@ namespace casa{
         log_l << "CF Cache in read only mode." << LogIO::POST;
     }
 
-    fillCFSFromDisk(dirObj,"CFS*", memCache2_p, true, selectedPA, dPA, verbose);
-    fillCFSFromDisk(dirObj,"WTCFS*", memCacheWt2_p, false, selectedPA, dPA, verbose);
-    // memCache2_p[0].show("Re-load CFS",cerr);
-    // memCacheWt2_p[0].show("Re-load WTCFS",cerr);
-    memCache2_p[0].primeTheCFB();
-    memCacheWt2_p[0].primeTheCFB();
-
-    // memCache2_p[0].show("CF Cache: ");
-    // memCacheWt2_p[0].show("WTCF Cache: ");
-
-    Double memUsed0,memUsed1;
     String memUnit="B";
-    memUsed0=memCache2_p[0].memUsage();
-    memUsed1=memCacheWt2_p[0].memUsage();
-    if (memUsed0 > 1024.0)
+    Double memUsed0=0, memUsed1=0;
+    //
+    // Lambda function to fill CFs with a given prefix.
+    //
+    auto fillCF_l = [&](CFStoreCacheType2& memCache2_l, casacore::String& cfprefix)
+		    {
+		      fillCFSFromDisk(dirObj,cfprefix, memCache2_l, true, selectedPA, dPA, verbose);
+		      memCache2_l[0].primeTheCFB();
+		      if (verbose > 0)
+			summarize(memCache2_l,   cfprefix,   true);
+		      return 0.0;//memCache2_l[0].memUsage();
+		    };
+
+    if (prefix == "CFS*") memUsed0 = fillCF_l(memCache2_p, prefix);
+    else if (prefix == "WTCFS*") memUsed1 = fillCF_l(memCacheWt2_p, prefix);
+    else // Load both, CFS* and WTCFS* if prefix is blank or of unexpected value
       {
-	memUsed0 /= 1024.0;
-	memUsed1 /= 1024.0;
+	casacore::String s="CFS*";
+	memUsed0 = fillCF_l(memCache2_p, s);
+	s="WTCFS*";
+	memUsed1 = fillCF_l(memCacheWt2_p, s);
+      }
+      
+    double tt=memUsed0 + memUsed1;
+    if (tt > 1024.0)
+      {
+	tt /= 1024.0;
 	memUnit="KB";
       }
-
-    if (verbose > 0)
-      {
-	summarize(memCache2_p,   "CFS",   True);
-	summarize(memCacheWt2_p, "WTCFS", False);
-      }
-
-    if (memUsed0+memUsed1 > 0)
-      log_l << "Total CF Cache memory footprint: " << (memUsed0+memUsed1) << " (" << memUsed0 << "," << memUsed1 << ") " << memUnit << LogIO::POST;
-
-    // memCache2_p[0].makePersistent("./junk.cf");
-    // memCacheWt2_p[0].makePersistent("./junk.cf","","WT");
+    if (tt > 0)
+      log_l << "Total CF Cache memory footprint: " << tt << " (" << memUsed0 << "," << memUsed1 << ") " << memUnit << LogIO::POST;
   }
+
+
+  // void CFCache::initCache2(Bool verbose, Float selectedPA, Float dPA,casacore::String /*prefix*/)
+  // {
+  //   LogOrigin logOrigin("CFCache2", "initCache2");
+  //   LogIO log_l(logOrigin);
+
+  //   Directory dirObj(Dir);
+
+  //   if (Dir.length() == 0) 
+  //     throw(SynthesisFTMachineError(LogMessage("Got null string for disk cache dir. ",
+  // 					       logOrigin).message()));
+
+  //   Bool ReadOnly = SynthesisUtils::getenv("CFCache.READONLY",0);
+  
+  //   if (!dirObj.exists()) dirObj.create();
+  //   else if ((!dirObj.isReadable()))
+  //     {
+  // 	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
+  // 				      String(" for convolution function cache"
+  // 					     " exists but is unreadable")));
+  //     }
+  //   else if ((!dirObj.isWritable()) && (!ReadOnly))
+  //   {
+  //   	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
+  // 				      String(" for convolution function cache"
+  // 					     " exists but is unwriteable")));
+  //   }
+    
+    
+  //   if(ReadOnly)
+  //   {
+  //       log_l << "CF Cache in read only mode." << LogIO::POST;
+  //   }
+
+  //   fillCFSFromDisk(dirObj,"CFS*", memCache2_p, true, selectedPA, dPA, verbose);
+  //   fillCFSFromDisk(dirObj,"WTCFS*", memCacheWt2_p, false, selectedPA, dPA, verbose);
+  //   // memCache2_p[0].show("Re-load CFS",cerr);
+  //   // memCacheWt2_p[0].show("Re-load WTCFS",cerr);
+  //   memCache2_p[0].primeTheCFB();
+  //   memCacheWt2_p[0].primeTheCFB();
+
+  //   // memCache2_p[0].show("CF Cache: ");
+  //   // memCacheWt2_p[0].show("WTCF Cache: ");
+
+  //   Double memUsed0,memUsed1;
+  //   String memUnit="B";
+  //   memUsed0=memCache2_p[0].memUsage();
+  //   memUsed1=memCacheWt2_p[0].memUsage();
+  //   if (memUsed0 > 1024.0)
+  //     {
+  // 	memUsed0 /= 1024.0;
+  // 	memUsed1 /= 1024.0;
+  // 	memUnit="KB";
+  //     }
+
+  //   if (verbose > 0)
+  //     {
+  // 	summarize(memCache2_p,   "CFS",   True);
+  // 	summarize(memCacheWt2_p, "WTCFS", False);
+  //     }
+
+  //   if (memUsed0+memUsed1 > 0)
+  //     log_l << "Total CF Cache memory footprint: " << (memUsed0+memUsed1) << " (" << memUsed0 << "," << memUsed1 << ") " << memUnit << LogIO::POST;
+
+  //   // memCache2_p[0].makePersistent("./junk.cf");
+  //   // memCacheWt2_p[0].makePersistent("./junk.cf","","WT");
+  // }
+
+
   //
   //-----------------------------------------------------------------------
   //

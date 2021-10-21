@@ -102,30 +102,31 @@ using namespace casa::test;
 
 std::tuple<CountedPtr<refim::CFCache>,CountedPtr<refim::VisibilityResamplerBase>>
 createAWPFTMachine(const String ftmName,
-			const String modelImageName,
-			CountedPtr<refim::FTMachine>& theFT, 
-			const String& telescopeName,
-			MPosition& observatoryLocation,
-			const String cfCache= "testCF.cf",
-			const Bool wbAWP= true,
-			//------------------------------
-			const Int wprojPlane=1,
-			//const Float=1.0,
-			const Bool useDoublePrec=true,
-			//------------------------------
-			const Bool aTermOn= true,
-			const Bool psTermOn= false,
-			const Bool mTermOn= false,
-			const Bool doPointing= true,
-			const Bool doPBCorr= true,
-			const Bool conjBeams= true,
-			Float pbLimit_l=1e-3,
-			vector<float> posigdev = {300.0,300.0},
-			const String imageNamePrefix=String(""),
-			const Float computePAStep=360.0,
-			const Float rotatePAStep=360.0,
-			const Int cache=1000000000,
-			const Int tile=16)
+		   const String modelImageName,
+		   CountedPtr<refim::FTMachine>& theFT, 
+		   const String& telescopeName,
+		   MPosition& observatoryLocation,
+		   const String cfCache= "testCF.cf",
+		   const Bool wbAWP= true,
+		   //------------------------------
+		   const Int wprojPlane=1,
+		   //const Float=1.0,
+		   const Bool useDoublePrec=true,
+		   //------------------------------
+		   const Bool aTermOn= true,
+		   const Bool psTermOn= false,
+		   const Bool mTermOn= false,
+		   const Bool doPointing= true,
+		   const Bool doPBCorr= true,
+		   const Bool conjBeams= true,
+		   Float pbLimit_l=1e-3,
+		   vector<float> posigdev = {300.0,300.0},
+		   const String imageNamePrefix=String(""),
+		   const String imagingMode="residual",
+		   const Float computePAStep=360.0,
+		   const Float rotatePAStep=360.0,
+		   const Int cache=1000000000,
+		   const Int tile=16)
   
 {
   LogIO os( LogOrigin("roadrunner","createAWPFTMachine",WHERE));
@@ -183,11 +184,19 @@ createAWPFTMachine(const String ftmName,
 					 tile, computePAStep, pbLimit_l, true,conjBeams,
 					 useDoublePrec);
   
+  if (imagingMode=="weight")    {theFT->setFTMType(casa::refim::FTMachine::WEIGHT);}
+  else if (imagingMode=="psf")  {theFT->setFTMType(casa::refim::FTMachine::PSF);}
+
   cfCacheObj = new refim::CFCache();
   cfCacheObj->setCacheDir(cfCache.data());
   cfCacheObj->setLazyFill(refim::SynthesisUtils::getenv("CFCache.LAZYFILL",1)==1);
   cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
-  cfCacheObj->initCache2();
+  //cfCacheObj->initCache2(); // This loads, both CFS* and WTCFS* CFs.  In roadrunner, only one of them required (depending on the "imagingmode" parameter)
+  if (theFT->ftmType()   == casa::refim::FTMachine::PSF 
+      || theFT->ftmType()== casa::refim::FTMachine::WEIGHT)
+    cfCacheObj->initCache2(false, 400.0, -1.0,casacore::String("WTCFS*")); // This would load only WTCFS* CFs
+  else
+    cfCacheObj->initCache2(false, 400.0, -1.0,casacore::String("CFS*")); // This would load only CFS* CFs
   // {
   //   CountedPtr<casa::refim::CFBuffer> cfb_l = cfCacheObj->memCache2_p[0].getCFBuffer(0,0);
   //   cfb_l->show("cfb: ");
@@ -988,6 +997,7 @@ void tpl_finalize()
 #ifdef ROADRUNNER_USE_HPG
 static const char* defaultFtmName = "awphpg";
 #else // !ROADRUNNER_USE_HPG
+
 static const char* defaultFtmName = "awproject";
 #endif // ROADRUNNER_USE_HPG
 
@@ -997,24 +1007,6 @@ CountedPtr<refim::FTMachine> ftm;
 hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
 std::shared_ptr<hpg::RWDeviceCFArray> dcfa_sptr_g;
 
-
-// struct G
-// {
-//   int test(const int& i)
-//   {
-//     cerr << "from G::test " << i << endl;
-//     return i;
-//   }
-int testVB(vi::VisibilityIterator2* vi2_l,vi::VisBuffer2* vb_l)
-{
-  int n=0;
-  for (vi2_l->origin(); vi2_l->more(); vi2_l->next())
-    {
-      cerr << "FIELD ID: " << vb_l->nRows() << " " << vb_l->fieldId().nelements() << " " << vb_l->fieldId()(0) << endl;
-      n+=vb_l->nRows();
-    }
-  return n;
-}
 int gridderEngine(ThreadCoordinator& thcoord,
 		  const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 		  const bool doPSF,
@@ -1059,8 +1051,7 @@ int gridderEngine(ThreadCoordinator& thcoord,
 }
 
 std::tuple<bool, std::shared_ptr<hpg::RWDeviceCFArray>>
-PrepCFEngine(ThreadCoordinator& thcoord,
-	     casa::refim::MakeCFArray& mkCF,
+prepCFEngine(casa::refim::MakeCFArray& mkCF,
 	     bool WBAwp, int nW,
 	     int ispw, double spwRefFreq,
 	     int nDataPol,
@@ -1072,7 +1063,7 @@ PrepCFEngine(ThreadCoordinator& thcoord,
 	     )
 //,casa::refim::MyCFArray& cfArray)
 {
-  LogIO log_l(LogOrigin("roadrunner","PrepCFEngine"));
+  LogIO log_l(LogOrigin("roadrunner","prepCFEngine"));
 
   //casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
 
@@ -1127,9 +1118,8 @@ void CFServer(ThreadCoordinator& thcoord,
 {
   for(auto ispw : spwidList)
     {
-      cerr << ".................PrepCFEngine................" << endl;
-      auto ret = PrepCFEngine(thcoord,
-			      mkCF,
+      cerr << ".................prepCFEngine................" << endl;
+      auto ret = prepCFEngine(mkCF,
 			      WBAwp, nW,
 			      ispw, spwRefFreqList[ispw],nDataPol,
 			      skyImage,
@@ -1140,7 +1130,7 @@ void CFServer(ThreadCoordinator& thcoord,
 
       thcoord.setCFReady(true);
       thcoord.Notify_CFReady();
-      cerr << ".................PrepCFEngine waitForCFSent................" << endl;
+      cerr << ".................prepCFEngine waitForCFSent................" << endl;
       thcoord.waitForCFSent();
     }
 }
@@ -1164,7 +1154,7 @@ readMNdx(const string& fileName,
   while(std::getline(ifs,line))
     {
       std::istringstream iss(line);
-      for(auto col=0;col<mndx[row].size();col++)
+      for(uint col=0;col<mndx[row].size();col++)
 	{
 	  int v;
 	  iss >> v;
@@ -1477,21 +1467,18 @@ int main(int argc, char **argv)
                      conjBeams,
                      pbLimit,
                      posigdev,
-                     imageNamePrefix
-    );
+                     imageNamePrefix,
+		     imagingMode
+		     );
   CountedPtr<refim::CFCache>  cfc = get<0>(ret);
   CountedPtr<refim::VisibilityResamplerBase> visResampler = get<1>(ret);
   {
     Matrix<Double> mssFreqSel;
     mssFreqSel  = msSelection.getChanFreqList(NULL,true);
     // Send in Freq info.
-    //	cerr << "Sending frequency selection information " <<  mssFreqSel  <<  " to AWP FTM." << endl;
     ftm->setSpwFreqSelection( mssFreqSel );
 
-
-    if (imagingMode=="weight")    {ftm->setFTMType(casa::refim::FTMachine::WEIGHT);}
-    else if (imagingMode=="psf")  {ftm->setFTMType(casa::refim::FTMachine::PSF);doPSF=true;}
-
+    doPSF=(ftm->ftmType()==casa::refim::FTMachine::PSF);
   }
 
   //-------------------------------------------------------------------
@@ -1589,6 +1576,7 @@ int main(int argc, char **argv)
 			   std::ref(spwRefFreqList),
 			   std::ref(nDataPol));
   thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
+  double griddingEngine_time=0;
 
   for (vi2->originChunks();vi2->moreChunks(); vi2->nextChunk())
     {
@@ -1598,12 +1586,12 @@ int main(int argc, char **argv)
 	{
 	  nVB=0; // Rest the VB count for the new SPW
 	  spwNdx++; // Advice the SPW ID counter
-	  cerr << "...........Main thread waiting for CFReady..........." << endl;
+	  //cerr << "...........Main thread waiting for CFReady..........." << endl;
 	  thcoord.waitForCFReady_or_EoD(); // Wait for notification from the WorkServer
 	}
 
       // { // The following works (mechanically).
-      // 	auto cfPrep = std::async(&PrepCFEngine,
+      // 	auto cfPrep = std::async(&prepCFEngine,
       // 				 std::ref(thcoord),
       // 				 std::ref(mkCF),
       // 				 WBAwp, nW, spwidList[spwNdx],
@@ -1630,18 +1618,26 @@ int main(int argc, char **argv)
 	}
       // gridderEngine will block CFServer till it is done sending the
       // current DeviceCFArray (currently done via AWVRHPG::put()!)
+
+      std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
+	= std::chrono::steady_clock::now();
+
       vol+=gridderEngine(thcoord,
 			 ftm,
       			 doPSF,
       			 dataCol,
 			 nVB);
 
+      std::chrono::duration<double> tt = std::chrono::steady_clock::now() - griddingEngine_start;
+
+      griddingEngine_time += tt.count();
       if (isRoot)
       	pm.update(Double(vol));
       n++;
     }
   cfPrep.wait();
   
+  cerr << "Cumulative time in griddingEngine: " << griddingEngine_time << " sec" << endl;
   unsigned long allVol=0;
   mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
   log_l << "Total rows processed: " << allVol << LogIO::POST;

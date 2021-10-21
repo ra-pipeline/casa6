@@ -1202,10 +1202,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 					       dPAQuant,
     // 					       chanMap,polMap,pointingOffset);
     vb2CFBMap_p->setDoPointing(doPointing);
-    cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p,
-						vb,
-						dPAQuant,
-						chanMap,polMap,po_p);
+    if ((ftmType() == casa::refim::FTMachine::PSF) || (ftmType() == casa::refim::FTMachine::WEIGHT))
+      cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfwts2_p,
+					       vb,
+					       dPAQuant,
+					       chanMap,polMap,po_p);
+    else 
+      cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p,
+					       vb,
+					       dPAQuant,
+					       chanMap,polMap,po_p);
 
     if (cfSource == CFDefs::NOTCACHED)
       {
@@ -1260,8 +1266,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
 	cfCache_p->initPolMaps(pNdx,cpNdx);
 
-	cfs2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
-	cfwts2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
+	if (!cfs2_p.null()) cfs2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
+	if (!cfwts2_p.null()) cfwts2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
       }
     //
     // Load the average PB (sensitivity pattern) from the cache.  If
@@ -1276,20 +1282,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         
         cubeinfo=std::make_tuple(image.shape()(3),freqofBegChan);
 	
-    Bool avgPBReady = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
+	if (isAVGPBReady()==false)
+	  {
+	    Bool avgPBReady = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
     
-    if(avgPBReady){
-        LatticeExprNode le( max( *avgPB_p ) );
-        Float avgPB_max=le.getFloat();
+	    if(avgPBReady){
+	      LatticeExprNode le( max( *avgPB_p ) );
+	      Float avgPB_max=le.getFloat();
         
-        if(avgPB_max <= 0.0) avgPBReady = false;
-    }
+	      if(avgPB_max <= 0.0) avgPBReady = false;
+	    }
     
-    if(!avgPBReady) makeSensitivityImage(vb,image,*avgPB_p);
-
+	    if(!avgPBReady) makeSensitivityImage(vb,image,*avgPB_p);
+	    verifyShapes(avgPB_p->shape(), image.shape());
+	  }
 	
     
-    verifyShapes(avgPB_p->shape(), image.shape());
 
     if (paChangeDetector.changed(vb,0)) paChangeDetector.update(vb,0);
     //
@@ -2607,16 +2615,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// won't be required again (though with the silly check below,
 	// if the in-memory Wt. CFs are less than 1KB, they will be
 	// left in memory).
-	if (cfwts2_p->memUsage() > 1000)
-	  {
-	    //SynthesisUtilMethods::getResource(String("BeforeWTSClearing"),String("memusage"));
-	    //cerr << "CFWTS memusage before clearing: " << cfwts2_p->memUsage() << endl;
-
-	    cfwts2_p->clear();
-
-	    //cerr << "CFWTS memusage after clearing: " << cfwts2_p->memUsage() << endl;
-	    //SynthesisUtilMethods::getResource(String("AfterWTSClearing"),String("memusage"));
-	  }
+	// if (!cfwts2_p->null())
+	//   if (cfwts2_p->memUsage() > 1000)
+	//     cfwts2_p->clear();
 
 	cfs2_p->invokeGC(vbs.spwID_p);
 	vb2CFBMap_p->setDoPointing(doPointing);
