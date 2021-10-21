@@ -40,9 +40,8 @@ class ThreadCoordinator
 {
 public:
   ThreadCoordinator():
-    RS_mut(), CF_mut(), CFSent_mut(), RS_cv(), CF_cv(), CFSent_cv(),
     eod(false), RS_ready(false), CF_ready(false), CF_Sent(false),newCF(false),
-    dcfa_sptr()
+    dcfa_sptr(), RS_mut(), CF_mut(), CFSent_mut(), RS_cv(), CF_cv(), CFSent_cv()
   {}
   ~ThreadCoordinator() {};
 

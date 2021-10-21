@@ -47,6 +47,7 @@
 #include <hpg/hpg_indexing.hpp>
 #include <tuple>
 #define HPGNPOL 2
+#include <chrono>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
   namespace refim{
@@ -61,7 +62,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 						 //hpgCFInit(0),
 						 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
 						 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
-						 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1), cfArray_p(),dcf_ptr_p(),rwdcf_ptr_p()
+						 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1), cfArray_p(),dcf_ptr_p(),rwdcf_ptr_p(),
+						 mkHPGVB_startTime(), mkHPGVB_duration()
+
     {
       vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
@@ -78,6 +81,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","~AWVisResamplerHPG"));
       log_l << "Gridding time: " << griddingTime << " sec" << LogIO::POST;
+      cerr << "Cumulative time in makeHPGV: " << mkHPGVB_duration.count() << " sec" << endl;
       //hpg::finalize();
     };
 
@@ -307,6 +311,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casa::refim::MyCFArray cfArray_p;
     std::shared_ptr<hpg::DeviceCFArray> dcf_ptr_p;
     std::shared_ptr<hpg::RWDeviceCFArray> rwdcf_ptr_p;
+    std::chrono::time_point<std::chrono::steady_clock> mkHPGVB_startTime;
+    std::chrono::duration<double> mkHPGVB_duration;
   };
   }; //# NAMESPACE CASA - END
 };

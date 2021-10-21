@@ -46,6 +46,7 @@
 #include <type_traits>
 #include <synthesis/TransformMachines2/HPGVisBuffer.cc>
 
+
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -554,7 +555,8 @@ namespace casa{
 	      // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
 	      // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);
 
-	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,1,&cfArray_p, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
+	      uint nProcs = 2;
+	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,nProcs,&cfArray_p, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
 						   nVBAntenna, nVBChannels);
 						   //mueller_indexes,conjugate_mueller_indexes);
 	      cerr << "Gridder initialized..." << endl;
@@ -622,6 +624,7 @@ namespace casa{
       //      cerr << chanMap_p << endl;
 
       //cerr << "Pointing offsets: " << pointingOffsets << " " << rbeg << " " << rend << " " << startChan << " " << endChan << " " << max(vbs.vb_p->visCube()) << endl;
+      mkHPGVB_startTime=std::chrono::steady_clock::now();
       std::vector<hpg::VisData<HPGNPOL> >
 	hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
 					  vbs,
@@ -637,6 +640,8 @@ namespace casa{
       // is required since in the loop below we also count the number
       // visibilities gridded (the nVisGridded_p).
       if (hpgVB.size() > 0) hpgVBList_p.push_back(hpgVB);
+
+      mkHPGVB_duration += std::chrono::steady_clock::now() - mkHPGVB_startTime;
       //
       // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
       // std::move() empties the storage of its argument.
