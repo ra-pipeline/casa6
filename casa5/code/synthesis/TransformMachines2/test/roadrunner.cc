@@ -1586,29 +1586,8 @@ int main(int argc, char **argv)
 	{
 	  nVB=0; // Rest the VB count for the new SPW
 	  spwNdx++; // Advice the SPW ID counter
-	  //cerr << "...........Main thread waiting for CFReady..........." << endl;
 	  thcoord.waitForCFReady_or_EoD(); // Wait for notification from the WorkServer
 	}
-
-      // { // The following works (mechanically).
-      // 	auto cfPrep = std::async(&prepCFEngine,
-      // 				 std::ref(thcoord),
-      // 				 std::ref(mkCF),
-      // 				 WBAwp, nW, spwidList[spwNdx],
-      // 				 std::ref(skyImage),
-      // 				 std::ref(polMap),
-      // 				 std::ref(cfs2_l)
-      // 				 // ,std::ref(wNdxList),
-      // 				 // std::ref(spwNdxList)
-      // 				 );
-      // 	cfPrep.wait();
-      // 	auto ret=cfPrep.get();
-      // 	//newCF=std::get<0>(ret);
-      // 	//dcfa_sptr=std::get<1>(ret);
-      // 	thcoord.newCF=std::get<0>(ret);
-      // 	thcoord.setDCFA(std::get<1>(ret));
-      // }
-
       if (thcoord.newCF)
 	{
 	  visResampler->setCFSI(cfsi);
@@ -1618,7 +1597,6 @@ int main(int argc, char **argv)
 	}
       // gridderEngine will block CFServer till it is done sending the
       // current DeviceCFArray (currently done via AWVRHPG::put()!)
-
       std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
 	= std::chrono::steady_clock::now();
 

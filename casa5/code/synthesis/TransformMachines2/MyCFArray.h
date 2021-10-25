@@ -45,20 +45,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       cf_oversampling=oversampling;
       m_extent.resize(nCFs);
       m_values.resize(nCFs);
-
-      // m_extent[0] = 2*(cfX+2) * cf_oversampling + 1;
-      // m_extent[1] = 2*(cfY+2) * cf_oversampling + 1;
-      // m_extent[2] = cfNPol;
-      // m_extent[3] = cfNChan;
-      // m_values.resize(m_extent[0]*m_extent[1]*m_extent[2]*m_extent[3]);
-      // cerr << "CFArray size: " << m_extent[0] << " " << m_extent[1] << " " << m_extent[2] << " " << m_extent[3] << endl;
     }
 
     void resize(const unsigned& i, const unsigned& nx,const unsigned& ny,const unsigned& sto=2, const unsigned& cube=1,
 		bool allocate=true)
     {
-      // unsigned X=2*(nx+2) * cf_oversampling + 1,
-      // 	Y=2*(ny+2) * cf_oversampling + 1;
       m_extent[i][0] = nx;
       m_extent[i][1] = ny;
       m_extent[i][2] = sto;
@@ -75,34 +66,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     void setValues(const casacore::Complex* values, const unsigned igrp,const unsigned nx, const unsigned ny, const unsigned polNdx, const unsigned freqNdx)
     {
-      //      unsigned padding=2*oversampling();
       auto& pix = m_values[igrp];
-      auto& ext = m_extent[igrp];
-      // for (unsinged i=0;i<ext[0]; i++)
-      // 	for (unsinged j=0; j<ext[1]; j++)
-      //	  pix[((i * ext[1] + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
-
-      // nx and ny are now without padding.  They are
-      // cfSize-4*Oversampling.
-      //
-      // unsigned k=2*oversampling();
-      // k skips the 2-pixel oversampled padding in the beginning.
-      // The loops below will skip the 2-pixel oversampled padding in
-      // the end.
-      // for (unsigned i=padding;i<nx-padding; i++)
-      // 	for (unsigned j=padding; j<ny-padding; j++)
-
-      //      Complex max=Complex(0.0);
       
       unsigned k=0;
       for (unsigned j=0; j<ny; j++)
       	for (unsigned i=0;i<nx; i++)
       	  {
-	    //	    if (abs(max) < abs(values[k])) max=values[k];
       	    pix[((i * ny + j) * ext[2] + polNdx) * ext[3]+ freqNdx]
       	      =values[k++];
       	  }
-      //cerr << "Max CF = " << max << endl;
     }
 
     unsigned oversampling() const override

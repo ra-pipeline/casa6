@@ -37,6 +37,7 @@
 #include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/CFDefs.h>
 #include <synthesis/TransformMachines2/MyCFArray.h>
+#include <synthesis/TransformMachines2/MyCFArrayShape.h>
 #include <hpg/hpg.hpp>
 #include <hpg/hpg_indexing.hpp>
 //#include <synthesis/TransformMachines2/MyCFArray.h>
@@ -124,7 +125,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    Vector<Int>& spwNdxList);
       std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
       makeRWDCFA_p(//casa::refim::MyCFArray& rwDCFArray,
-		  casa::refim::MyCFArray& cfArray,
+		  casa::refim::MyCFArrayShape& cfArrayShape,
 		  const double& vbPA, const double& imRefFreq,
 		  casa::refim::CFBuffer& cfb,
 		  //VBStore& vbs,

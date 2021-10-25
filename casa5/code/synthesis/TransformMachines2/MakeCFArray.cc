@@ -34,6 +34,7 @@
 #include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/CFDefs.h>
 #include <synthesis/TransformMachines2/MakeCFArray.h>
+#include <synthesis/TransformMachines2/MakeCFArray.h>
 #include <coordinates/Coordinates/SpectralCoordinate.h>
 
 using namespace casacore;
@@ -236,7 +237,7 @@ namespace casa{
       //      ||(hpgGridder_p==NULL));            // if the HPG is uninitialized (first-pass)
 
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
-      casa::refim::MyCFArray cfArray;
+      casa::refim::MyCFArrayShape cfArrayShape;
       std::shared_ptr<hpg::RWDeviceCFArray> rwdcfa_sptr;
       if (reloadCFs)
 	{
@@ -272,7 +273,7 @@ namespace casa{
 	  int nGridPol = skyImage.shape()[2];
 	  //	  int nDataPol  = vb_l->flagCube().shape()[0];
 	  //std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
-	  auto ret = makeRWDCFA_p(cfArray,
+	  auto ret = makeRWDCFA_p(cfArrayShape,
 				  vbPA, imRefFreq_l,
 				  cfb_l,
 				  nGridPol, nDataPol,
@@ -578,7 +579,7 @@ namespace casa{
     //
     std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
     MakeCFArray::makeRWDCFA_p(//casa::refim::MyCFArray& rwDCFArray,
-			       casa::refim::MyCFArray& cfArray,
+			       casa::refim::MyCFArrayShape& cfArrayShape,
 			       const double& vbPA, const double& imRefFreq,
 			       casa::refim::CFBuffer& cfb,
 			       //VBStore& vbs,
@@ -622,7 +623,7 @@ namespace casa{
       nPolCF=0;
       std::map<int,int> p2m;
       unsigned nCF;
-      if (cfArray.oversampling()==0)
+      if (cfArrayShape.oversampling()==0)
     	{
     	  //unsigned nc=mNdx[0].shape()(0);
     	  uint nr=mNdx.shape()(0);
@@ -649,7 +650,7 @@ namespace casa{
     	  nCF = nWCF * nFreqCF;
     	  log_l << "Setting cfArray size: " << "nCF: " << nCF << " x " << nPolCF << " sampling: " << sampling(0) << LogIO::POST;
 	  
-    	  cfArray.setSize((unsigned)(nCF),(unsigned)sampling(0));
+    	  cfArrayShape.setSize((unsigned)(nCF),(unsigned)sampling(0));
     	}
       
 
@@ -690,8 +691,8 @@ namespace casa{
     			    // hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,(mndx_p[targetIMPol][mCols]));
     			    // std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
 
-    			    //cfArray.resize(iGrp,cfShp(0), cfShp(1),false);//This only sets extents, but does not allocate memory
-    			    cfArray.resize(iGrp,cfShp(0), cfShp(1),true);//This only sets extents, but does not allocate memory
+    			    cfArrayShape.resize(iGrp,cfShp(0), cfShp(1));//This only sets extents, but does not allocate memory
+    			    //cfArrayShape.resize(iGrp,cfShp(0), cfShp(1),true);//This only sets extents, but does not allocate memory
     			  }
     			}
     		    }
@@ -708,12 +709,11 @@ namespace casa{
       // 	    cerr << endl;
       // 	  }
       // }
-      auto err_or_val = hpg::RWDeviceCFArray::create(hpg::Device::Cuda, cfArray);
+      auto err_or_val = hpg::RWDeviceCFArray::create(hpg::Device::Cuda, cfArrayShape);
       if (!hpg::is_value(err_or_val))
 	throw(AipsError("Error while creating hpg::RWDeviceCFArray in MakeCFArray::makeRWDCFA_p()"));
       std::shared_ptr<hpg::RWDeviceCFArray> rwDCFArray = std::move(hpg::get_value(err_or_val));
       //-------------------------------------------------------------------------------------------------
-
 
       iGrp=0; // HPG Group index
       for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index

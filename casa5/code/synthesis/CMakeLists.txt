@@ -719,6 +719,7 @@ install (FILES
 	TransformMachines2/ThreadCoordinator.h
 	TransformMachines2/AWVisResamplerHPG.h
 	TransformMachines2/MakeCFArray.h
+	TransformMachines2/MyCFArrayShape.h
 	TransformMachines2/AzElAperture.h
 	TransformMachines2/BeamSkyJones.h
 	TransformMachines2/BriggsCubeWeightor.h
