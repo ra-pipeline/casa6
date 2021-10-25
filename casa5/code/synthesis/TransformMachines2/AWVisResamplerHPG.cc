@@ -1,3 +1,4 @@
+
 // -*- C++ -*-
 //# AWVisResampler.cc: Implementation of the AWVisResampler class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -44,6 +45,7 @@
 #include <hpg/hpg_indexing.hpp>
 #include <type_traits>
 #include <synthesis/TransformMachines2/HPGVisBuffer.cc>
+
 
 #ifdef _OPENMP
 #include <omp.h>
@@ -128,7 +130,7 @@ namespace casa{
     assert(wVals.nelements() >= nw);
 
     // Make list of W-CF indexes
-    int nWCFs=(nw==1)?1:wVals.nelements();
+    int nWCFs=(nw<=1)?nw:wVals.nelements();
     wNdxList.resize(nWCFs);
     for(int i=0;i<nWCFs;i++) wNdxList[i] = i;
 
@@ -197,6 +199,7 @@ namespace casa{
 
       if (!hpg::is_initialized()) hpg::initialize();
 
+
 	{
 	  std::vector<std::array<int, N> > mueller_indexes,conjugate_mueller_indexes;
 
@@ -206,7 +209,6 @@ namespace casa{
 
 	  //size_t max_visibilities_batch_size = 351*2*1000;
 	  size_t max_visibilities_batch_size = (nAntenna*(nAntenna-1)/2)*2*nChannel;
-	  hpg::rval_t<Gridder> g;
 
     	  cerr << "Mueller indexes: initgridder2: " << endl;
 	  cerr << "M: " << endl;
@@ -234,9 +236,10 @@ namespace casa{
 
 	  //	  cerr << "Mueller index shape: " << mueller_indexes.size() << "X" << HPGNPOL << endl;
 	  //	  if (hpgDevice=="serial") Device=hpg::Device::Serial;
-	  g = Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size,
-				 cfArray_ptr, grid_size, grid_scale, mueller_indexes,
-				 conjugate_mueller_indexes);
+
+	  hpg::rval_t<Gridder> g = Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size,
+						      cfArray_ptr, grid_size, grid_scale, mueller_indexes,
+						      conjugate_mueller_indexes);
 	  //hpgGridder_p = new hpg::Gridder(hpg::get_value(std::move(g)));
 
 	  return new hpg::Gridder(hpg::get_value(std::move(g)));
@@ -266,7 +269,7 @@ namespace casa{
   {
     String hpgDevice="cuda";
     hpg::Device Device=hpg::Device::Cuda;
-    hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
+    //hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
     if (hpgDevice=="serial") Device=hpg::Device::Serial;
 
     return std::make_tuple(hpgDevice,Device);
@@ -279,6 +282,7 @@ namespace casa{
     LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(DCompelx)"));
     log_l << "Finalizing gridding..." << LogIO::POST;
 
+
     hpgGridder_p->shift_grid(ShiftDirection::FORWARD);
     hpgGridder_p->apply_grid_fft();
     hpgGridder_p->shift_grid(ShiftDirection::BACKWARD);
@@ -286,11 +290,13 @@ namespace casa{
     GatherGrids(griddedData,sumwt);
 
     //      cerr << endl << "HPG::resetGridder()" << endl;
-    hpgGridder_p->reset_grid();
-    if (hpgGridder_p != NULL) delete hpgGridder_p;
-    hpgGridder_p=NULL;
+    // hpgGridder_p->reset_grid();
+    // if (hpgGridder_p != NULL) delete hpgGridder_p;
+    // hpgGridder_p=NULL;
+
 
     if (isHPGCustodian_p) hpg::finalize();
+
     log_l << "...done finalizing gridding" << LogIO::POST;
   } 
   void AWVisResamplerHPG::GatherGrids(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
@@ -446,6 +452,7 @@ namespace casa{
     // Below is the following sequence of operations on the GPU: shift -> FFT -> shift.
     // The second shift is equivalent of applying a phase shift corresponding to N/2 pixels. I think...
 
+
     hpgGridder_p->shift_model(ShiftDirection::FORWARD);                                 // <============= shift_model()
 
     err = hpgGridder_p->apply_model_fft(norm,FFTSign::NEGATIVE); // <============= apply_model_fft()
@@ -475,6 +482,9 @@ namespace casa{
     //
 
       rbeg = 0;       rend = vbs.nRow_p;
+      //cerr << "NROWS " << vbs.nRow_p << endl;
+      if(rend==0)
+        return;
       rbeg = vbs.beginRow_p;
       rend = vbs.endRow_p;
     
@@ -545,9 +555,11 @@ namespace casa{
 	      // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
 	      // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);
 
-	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,1,&cfArray, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
+	      uint nProcs = 2;
+	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,nProcs,&cfArray_p, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
 						   nVBAntenna, nVBChannels);
 						   //mueller_indexes,conjugate_mueller_indexes);
+	      cerr << "Gridder initialized..." << endl;
 	      do_degrid = sendModelImage(HPGModelImageName_p,gridSize);
 	      if (do_degrid)
 		{
@@ -559,32 +571,45 @@ namespace casa{
 
 	  if (reloadCFs)
 	    {
+	      LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 	      // If wplanes == 1, make a list of all SPW CFs.  If
 	      // wplanes > 1, make a list of all W CFs for the current
 	      // SPW.
 	      int tspw=(vbs.nWPlanes_p == 1)?-1:vbSpw;
 
-	      makeAWLists(*cfb, vbs.wbAWP_p, vbs.nWPlanes_p,
-			  vbs.imRefFreq_p, spwRefFreq,
-			  wNdxList, spwNdxList,
-			  tspw);
+	      // makeAWLists(*cfb, vbs.wbAWP_p, vbs.nWPlanes_p,
+	      // 		  vbs.imRefFreq_p, spwRefFreq,
+	      // 		  wNdxList, spwNdxList,
+	      // 		  tspw);
 
-	      cerr << "SPW ID: " << (vbs.vb_p)->spectralWindows()[0] << endl;
-	      cerr << "ImRefFreq, SpwRefFreq: " << vbs.imRefFreq_p << " " << spwRefFreq << endl;
-	      cerr << "WList: "; for(auto& n : wNdxList) cerr << n << ' '; cerr << endl;
-	      cerr << "SPWList: "; for(auto& n : spwNdxList) cerr << n << ' '; cerr << endl;
+	      // cerr << "SPW ID: " << (vbs.vb_p)->spectralWindows()[0] << endl;
+	      // cerr << "ImRefFreq, SpwRefFreq: " << vbs.imRefFreq_p << " " << spwRefFreq << endl;
+	      // cerr << "WList: "; for(auto& n : wNdxList) cerr << n << ' '; cerr << endl;
+	      // cerr << "SPWList: "; for(auto& n : spwNdxList) cerr << n << ' '; cerr << endl;
 
-	      //cfsi = loadCF(vbs, nGridPol, nDataPol,true);
+	      // //cfsi = loadCF(vbs, nGridPol, nDataPol,true);
 
-	      // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
-	      auto ret= loadCF(vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
-	      cfsi_p=std::get<1>(ret);
-	      if (std::get<0>(ret))
+	      // // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
+	      // auto ret= loadCF(vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
+	      // cfsi_p=std::get<1>(ret);
+	      // if (std::get<0>(ret))
+	      // if (err)
+	      // 	{
+	      // 	  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
+	      // 	  log_l << "HPGError in calling set_convolution_function(): "  
+	      // 		<< " " << static_cast<int>(std::get<0>(ret)->type()) << LogIO::EXCEPTION;
+	      // 	}
+
+	      //auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray_p));
+	      log_l << "Sending CFs..." << LogIO::POST;
+	      auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(*rwdcf_ptr_p));
+	      log_l << "...done" << LogIO::POST;
+	      if (err)
 		{
-		  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
-		  log_l << "HPGError in calling set_convolution_function(): "  
-			<< " " << static_cast<int>(std::get<0>(ret)->type()) << LogIO::EXCEPTION;
+		  log_l << "HPGError in calling set_convolution_function(): " << LogIO::EXCEPTION;
 		}
+	      dcf_ptr_p.reset();
+	      rwdcf_ptr_p.reset();
 	    }
 	}
       
@@ -599,6 +624,7 @@ namespace casa{
       //      cerr << chanMap_p << endl;
 
       //cerr << "Pointing offsets: " << pointingOffsets << " " << rbeg << " " << rend << " " << startChan << " " << endChan << " " << max(vbs.vb_p->visCube()) << endl;
+      mkHPGVB_startTime=std::chrono::steady_clock::now();
       std::vector<hpg::VisData<HPGNPOL> >
 	hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
 					  vbs,
@@ -614,6 +640,8 @@ namespace casa{
       // is required since in the loop below we also count the number
       // visibilities gridded (the nVisGridded_p).
       if (hpgVB.size() > 0) hpgVBList_p.push_back(hpgVB);
+
+      mkHPGVB_duration += std::chrono::steady_clock::now() - mkHPGVB_startTime;
       //
       // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
       // std::move() empties the storage of its argument.

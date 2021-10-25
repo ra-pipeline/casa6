@@ -23,9 +23,11 @@ BISON_TARGET (CalLibraryGram CalLibrary/CalLibraryGram.yy ${CMAKE_CURRENT_BINARY
 FLEX_TARGET (CalLibraryGram CalLibrary/CalLibraryGram.ll ${CMAKE_CURRENT_BINARY_DIR}/CalLibraryGram.lcc COMPILE_FLAGS "-PCalLibraryGram")
 
 include_directories (${CMAKE_CURRENT_BINARY_DIR})
-#include_directories (/home/yaghan3/sanjay/HPG_SB/include)
+
 include_directories (/home/gpuhost001/mpokorny/casa_hpg/include)
-include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.sb_sandbox)
+#include_directories (/home/yaghan3/sanjay/HPG_SB/include)
+include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
+
 
 casa_add_library( synthesis
  TransformMachines2/Utils.cc
@@ -70,6 +72,7 @@ casa_add_library( synthesis
   TransformMachines2/PolOuterProduct.cc
   TransformMachines2/AWVisResampler.cc
   TransformMachines2/AWVisResamplerHPG.cc
+  TransformMachines2/MakeCFArray.cc
 # TransformMachines2/hpg.hpp
 # TransformMachines2/hpg_export.h
 # TransformMachines2/hpg_config.hpp
@@ -304,6 +307,7 @@ casa_add_library( synthesis
  MeasurementComponents/VisCalSolver.cc
  MeasurementComponents/VisCalSolver2.cc
  MeasurementComponents/VisVector.cc
+ MeasurementComponents/WriteMSAlgorithm.cc
  MeasurementComponents/FiltrationTVI.cc
  MeasurementComponents/SDDoubleCircleFilter.cc
  TransformMachines/VisibilityResamplerBase.cc
@@ -364,8 +368,12 @@ casa_add_library( synthesis
  fortran/leakantso.f
  ImagerObjects/SynthesisImager.cc
  ImagerObjects/SynthesisImagerVi2.cc
+ ImagerObjects/CubeMajorCycleAlgorithm.cc
+ ImagerObjects/CubeMinorCycleAlgorithm.cc
+ ImagerObjects/CubeMakeImageAlgorithm.cc
  ImagerObjects/SIImageStore.cc
  ImagerObjects/SIImageStoreMultiTerm.cc
+ ImagerObjects/SimpleSIImageStore.cc
  ImagerObjects/SIMapperCollection.cc
  ImagerObjects/SIMapper.cc
  ImagerObjects/SIMapperImageMosaic.cc
@@ -581,6 +589,7 @@ install (FILES
 	MeasurementComponents/WBCleanImageSkyModel.h
 	MeasurementComponents/WFCleanImageSkyModel.h
 	MeasurementComponents/WOnlyProjectFT.h
+        MeasurementComponents/WriteMSAlgorithm.h
 	MeasurementComponents/XCorr.h
 	MeasurementComponents/nPBWProjectFT.h
 	MeasurementComponents/rGridFT.h
@@ -642,8 +651,12 @@ install (FILES
 install (FILES
 	ImagerObjects/SynthesisImager.h
 	ImagerObjects/SynthesisImagerVi2.h
+        ImagerObjects/CubeMajorCycleAlgorithm.h
+	ImagerObjects/CubeMinorCycleAlgorithm.h
+        ImagerObjects/CubeMakeImageAlgorithm.h
 	ImagerObjects/SIImageStore.h
 	ImagerObjects/SIImageStoreMultiTerm.h
+        ImagerObjects/SimpleSIImageStore.h
 	ImagerObjects/SIMapperCollection.h
 	ImagerObjects/SIMapper.h
 	ImagerObjects/SIMapperImageMosaic.h
@@ -688,8 +701,10 @@ install (FILES
 	Parallel/Algorithm.h
 	Parallel/Applicator.h
 	Parallel/MPIError.h
-	Parallel/PTransport.h
 	Parallel/PabloIO.h
+	Parallel/MPITransport.h
+	Parallel/PTransport.h
+	Parallel/SerialTransport.h
 	DESTINATION include/casacode/synthesis/Parallel
 	)
 install (FILES 
@@ -701,7 +716,10 @@ install (FILES
 	TransformMachines2/AWProjectWBFTNew.h
 	TransformMachines2/AWProjectWBFTNewHPG.h
 	TransformMachines2/AWVisResampler.h
+	TransformMachines2/ThreadCoordinator.h
 	TransformMachines2/AWVisResamplerHPG.h
+	TransformMachines2/MakeCFArray.h
+	TransformMachines2/MyCFArrayShape.h
 	TransformMachines2/AzElAperture.h
 	TransformMachines2/BeamSkyJones.h
 	TransformMachines2/BriggsCubeWeightor.h
@@ -842,6 +860,9 @@ install (FILES
 
 casa_add_executable( synthesis casasplit apps/casasplit/casasplit.cc )
 casa_add_executable( synthesis imageconcat apps/utils/imageconcat.cc )
+casa_add_demo( synthesis ImagerObjects/test/dMPICubeImager.cc TransformMachines2/test/MakeMS.cc )
+casa_add_demo( synthesis ImagerObjects/test/dMPICubeDeconvolver.cc )
+casa_add_demo( synthesis ImagerObjects/test/dMPIMakeCube.cc TransformMachines2/test/MakeMS.cc ) 
 casa_add_assay( synthesis ImagerObjects/test/tSIIterBot.cc )
 casa_add_assay( synthesis ImagerObjects/test/tSynthesisUtils.cc )
 casa_add_assay( synthesis TransformMachines2/test/tVisModelDataRefim.cc )
@@ -864,6 +885,7 @@ casa_add_assay( synthesis MeasurementComponents/test/tKJones.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tPBMath.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tPBMath2D.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tPBTable.cc )
+casa_add_assay( synthesis MeasurementComponents/test/tWriteParallel.cc )
 #casa_add_assay( synthesis MeasurementComponents/test/tTrVI2.cc )
 casa_add_assay( synthesis MeasurementComponents/test/tVPSkyJones.cc )
 casa_add_demo ( synthesis MeasurementEquations/test/dCEMemModel.cc )
@@ -877,7 +899,6 @@ casa_add_assay( synthesis MeasurementEquations/test/tImager.cc )
 casa_add_assay( synthesis MeasurementEquations/test/tIncCEMemModel.cc )
 casa_add_assay( synthesis MeasurementEquations/test/tLatConvEquation.cc )
 casa_add_assay( synthesis MeasurementEquations/test/tStokesUtil.cc )
-casa_add_assay( synthesis Parallel/test/tApplicator.cc )
 casa_add_assay( synthesis CalTables/test/tCalInterpolation.cc )
 casa_add_assay( synthesis CalTables/test/tCalIntpMatch.cc )
 casa_add_assay( synthesis CalTables/test/tNewCalTable.cc )
@@ -897,19 +918,23 @@ casa_add_unit_test( MODULES synthesis SOURCES MeasurementEquations/test/tPredict
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tAWPFTM.cc TransformMachines2/test/MakeMS.cc ) 
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tAWPHPG.cc) 
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/roadrunner.cc) 
-casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/cfcreorg.cc ) 
-casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tFTMachine.cc TransformMachines2/test/MakeMS.cc ) 
+#casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/cfcreorg.cc ) 
+casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tFTMachine.cc TransformMachines2/test/MakeMS.cc )
+casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tCubeBriggsWeightor.cc TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tGridFT.cc TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tPBMath1DEVLA.cc  ) 
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSynthesisImager.cc  TransformMachines2/test/MakeMS.cc )
+casa_add_unit_test( MODULES synthesis SOURCES Parallel/test/tApplicator.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSynthesisImagerVi2.cc  TransformMachines2/test/MakeMS.cc )
+casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tAWProjectCube.cc  TransformMachines2/test/MakeMS.cc )
+casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSIMakeImage.cc  TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES Utilities/test/tFFT2D.cc  ) 
 casa_add_unit_test( MODULES synthesis SOURCES CalTables/test/tCTPatchedInterp.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tLabelandFindRegions.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tLabelandFindRegionsFullCube.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tBinaryDilation.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSkipChannels.cc )
-
+casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tHPG.cc )
 
 
 casa_add_google_test( MODULES mstransform SOURCES ../mstransform/MSTransform/test/tMSTransformIterator.cc  ../msvis/MSVis/test/TestUtilsTVI.cc ../msvis/MSVis/test/MsFactory.cc)
@@ -940,6 +965,7 @@ casa_add_google_test( MODULES synthesis SOURCES MeasurementComponents/test/tTsys
 casa_add_google_test( MODULES synthesis SOURCES MeasurementComponents/test/tVisVectorJonesMueller_GT.cc )
 casa_add_google_test( MODULES synthesis SOURCES MeasurementComponents/test/tVisCal_GT.cc )
 casa_add_google_test( MODULES synthesis SOURCES MeasurementComponents/test/tGJones_GT.cc )
+casa_add_google_test( MODULES synthesis SOURCES MeasurementComponents/test/tJJones_GT.cc )
 casa_add_google_test( MODULES synthesis SOURCES MeasurementComponents/test/tVisCalGlobals_GT.cc )
 casa_add_google_test( MODULES synthesis SOURCES MeasurementComponents/test/SingleDishSkyCal_GTest.cc )
 casa_add_google_test( MODULES synthesis mstransform SOURCES MeasurementComponents/test/FiltrationTVI_GTest.cc )

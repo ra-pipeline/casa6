@@ -2649,6 +2649,8 @@ void Calibrater::specifycal(const String& type,
       cal_ = createSolvableVisCal("EVLASWP",*msmc_p);
     else if (utype.contains("OPAC"))
       cal_ = createSolvableVisCal("TOPAC",*msmc_p);
+    else if (utype.contains("GC") && ms_p && ms_p->keywordSet().isDefined("GAIN_CURVE"))
+      cal_ = createSolvableVisCal("POWERCURVE",*msmc_p);
     else if (utype.contains("GC") || utype.contains("EFF"))
       cal_ = createSolvableVisCal("GAINCURVE",*msmc_p);
     else if (utype.contains("TEC"))
@@ -2813,7 +2815,7 @@ Bool Calibrater::reRefant(const casacore::String& infile,
     // Handle no outfile
     if (outfile=="") {
       outfile=infile;
-      logSink() << "Will overwrite input file with smoothing result." 
+      logSink() << "Will overwrite input file with rerefant result."
 		<< LogIO::POST;
     }
 
@@ -3219,7 +3221,8 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   //cout << "svc_p->solint() = " << svc_p->solint() << endl;
   //cout << "svc_p->solTimeInterval() = " << svc_p->solTimeInterval() << endl;
   //cout << "svc_p->preavg() = " << svc_p->preavg() << endl;
-  if (!svc_p->solint().contains("int")) {      // i.e., not "int")
+  if (!svc_p->solint().contains("int") &&      // i.e., not "int")
+      svc_p->preavg() != -DBL_MAX) {
     Float avetime(svc_p->solTimeInterval());   // avetime is solint, nominally
     // Use preavg instead, if...
     if (svc_p->preavg()>FLT_EPSILON &&             // ...set meaningfully

@@ -142,6 +142,7 @@ public:
   // size of the tile used in gridding (cannot be less than
   // 12, 16 works in most cases). 
   // <group>
+  // Note: this takes ownership of the sj pointer
   MosaicFT(SkyJones* sj, casacore::MPosition mloc, casacore::String stokes,
 	    casacore::Long cachesize, casacore::Int tilesize=16, 
 	   casacore::Bool usezero=true, casacore::Bool useDoublePrec=false, casacore::Bool useConjConvFunc=false, casacore::Bool usePointingTable=false);
@@ -185,6 +186,8 @@ public:
   void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false, 
 	   FTMachine::Type type=FTMachine::OBSERVED);
 
+  virtual void gridImgWeights(const vi::VisBuffer2& vb);
+  
   // Make the entire image
   void makeImage(FTMachine::Type type,
 		 vi::VisibilityIterator2& vs,
@@ -235,6 +238,8 @@ public:
   virtual void setMiscInfo(const casacore::Int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(vi::VisBuffer2&/*vb*/, casacore::Bool /*useCorrected*/) {};
 
+  //Sometimes weightimage is already calculated ...just use it
+  virtual void setWeightImage(casacore::CountedPtr<casacore::ImageInterface<casacore::Float> >& wgtimage);
 protected:        
 
   casacore::Int nint(casacore::Double val) {return casacore::Int(floor(val+0.5));};
@@ -248,7 +253,8 @@ protected:
   void addBeamCoverage(casacore::ImageInterface<casacore::Complex>& image);
   void prepGridForDegrid();
 
-  SkyJones* sj_p;
+  // shared: this is assigned in the copy constructor
+  std::shared_ptr<SkyJones> sj_p;
 
 
   // Get the appropriate data pointer
@@ -271,7 +277,7 @@ protected:
   casacore::Int tilesize;
 
   // Gridder
-  casacore::ConvolveGridder<casacore::Double, casacore::Complex>* gridder;
+  std::unique_ptr<casacore::ConvolveGridder<casacore::Double, casacore::Complex>> gridder;
 
   // Is this tiled?
   casacore::Bool isTiled;

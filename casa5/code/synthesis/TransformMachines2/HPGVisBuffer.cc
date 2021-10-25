@@ -54,6 +54,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   std::array<hpg::vis_weight_fp, N> wt;
   
   const casacore::Matrix<double> UVW=casaVBS.uvw_p;
+  //cerr << "SHAPE UVW " << UVW.shape() << endl;
   std::array<hpg::vis_uvw_fp, 3> hpgUVW;
   hpg::vis_phase_fp              dphaseHPG;
   unsigned                       grid_cube=0; // For now, grid on the same plane.

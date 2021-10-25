@@ -740,8 +740,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	resetPBs_p=false;
       }
-    if (avgPBReady_p == false)
-      avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) != CFDefs::NOTCACHED);
+
+    std::tuple<int, double>cubeinfo(1,-1.0);    
+    double freqofBegChan;
+    spectralCoord_p.toWorld(freqofBegChan, 0.0);
+        
+    cubeinfo=std::make_tuple(iimage.shape()(3),freqofBegChan);
+    if (!avgPBReady_p)
+      avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
+    
+    // if(avgPBReady_p)
+    //   {
+    //     LatticeExprNode le( max( *avgPB_p ) );
+    //     Float avgPB_max=le.getFloat();
+        
+    //     if(avgPB_max <= 0.0) avgPBReady_p = false;
+    //   }
+
+    
     //    avgPBReady_p = cfCache_p->avgPBReady(sensitivityPatternQualifierStr_p);
     // Need to grid the weighted Convolution Functions to make the sensitivity pattern.
     if (!avgPBReady_p)
@@ -868,7 +884,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     vbs.uvw_p.reference(uvwOrigin); 
     Bool dopsf_l=true;
     vbs.accumCFs_p=((vbs.uvw_p.nelements() == 0) && dopsf_l);
-    
+    cerr << "uvw_p.nelements " << vbs.uvw_p.nelements() << endl;
     // Array<Complex> gwts; Bool removeDegenerateAxis=false;
     // wtsGrid.get(gwts, removeDegenerateAxis);
     Int nDataChan = vbs.flagCube_p.shape()[1];
@@ -914,6 +930,60 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	resampleCFToGrid(gwts, vbs, vb);
       }
   };
+    
+    ////-----------------------------------------------------------------
+
+ void  AWProjectWBFT::gridImgWeights(const VisBuffer2& vb)
+ {
+   if(avgPBReady_p)
+     return;
+   try
+     {
+       findConvFunction(*image, vb);
+     }
+   catch(AipsError& x)
+     {
+       LogIO log_l(LogOrigin("AWProjectFT2", "put[R&D]"));
+       log_l << x.getMesg() << LogIO::WARN;
+       return;
+     }
+   Matrix<Float> imagingweight;
+   getImagingWeight(imagingweight, vb);
+   matchChannel(vb);
+   Cube<Complex> data;
+   //Fortran gridder need the flag as ints 
+   Cube<Int> flags;
+   Matrix<Float> elWeight;
+   
+   interpolateFrequencyTogrid(vb, imagingweight,data, flags , elWeight, FTMachine::PSF);
+   Matrix<Double> uvw(negateUV(vb));
+   Vector<Double> dphase(vb.nRows());
+   dphase=0.0;
+   doUVWRotation_p=true;
+   //rotateUVW(uvw, dphase, vb);
+   //girarUVW(uvw, dphase, vb);
+   //refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
+   VBStore vbs;
+   Vector<Int> gridShape = griddedData2.shape().asVector();
+   setupVBStore(vbs,vb, elWeight,data,uvw,flags, dphase, True /*dopsf*/,gridShape);
+   if (useDoubleGrid_p){
+     	Array<DComplex> gwts; Bool removeDegenerateAxis=false;
+	griddedWeights_D.get(gwts, removeDegenerateAxis);
+	resampleCFToGrid(gwts, vbs, vb);
+        
+    }
+   else{
+     Array<Complex> gwts; Bool removeDegenerateAxis=false;
+     griddedWeights.get(gwts, removeDegenerateAxis);
+     resampleCFToGrid(gwts, vbs, vb);
+     
+   }
+
+   
+ }
+    
+
+    
   //  void AWProjectWBFT::resampleGridToData(VBStore& vbs, const VisBuffer2& vb) {};
   
   void AWProjectWBFT::setCFCache(CountedPtr<CFCache>& cfc, const Bool resetCFC) 

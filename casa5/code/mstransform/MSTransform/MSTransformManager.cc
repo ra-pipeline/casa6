@@ -24,6 +24,7 @@
 
 #include <mstransform/TVI/PolAverageTVI.h>
 #include <mstransform/TVI/PointingInterpolationTVI.h>
+#include <mstransform/TVI/SDAtmosphereCorrectionTVI.h>
 
 #include <limits>
 
@@ -158,6 +159,11 @@ void MSTransformManager::initialize()
 	dx_p = 0;
 	dy_p = 0;
 
+	// CAS-12706 To run phase shift via a TVI which has
+	// support for shifting across large offset/angles
+	tviphaseshift_p = False;
+	tviphaseshiftConfig_p = Record();
+
 	// Time transformation parameters
 	scalarAverage_p = false;
 	timeAverage_p = false;
@@ -218,6 +224,7 @@ void MSTransformManager::initialize()
 	inputWeightSpectrumAvailable_p = false;
 	weightSpectrumFromSigmaFilled_p = false;
 	correctedToData_p = false;
+	bothDataColumnsAreOutput_p = false;
 	doingData_p = false;
 	doingCorrected_p = false;
 	doingModel_p = false;
@@ -319,7 +326,8 @@ void MSTransformManager::configure(Record &configuration)
 	setSpwAvg(configuration);
 	parsePolAvgParams(configuration);
 	parsePointingsInterpolationParams(configuration);
-
+	parsePhaseShiftSubParams(configuration);
+	parseAtmCorrectionParams(configuration);
 
 	return;
 }
@@ -1034,6 +1042,39 @@ void MSTransformManager::parsePhaseShiftParams(Record &configuration)
 }
 
 // -----------------------------------------------------------------------
+// CAS-12706 To run phase shift via a TVI which has
+// support for shifting across large offset/angles
+// -----------------------------------------------------------------------
+void MSTransformManager::parsePhaseShiftSubParams(Record &configuration)
+{
+	int exists = -1;
+
+	exists = -1;
+	exists = configuration.fieldNumber("tviphaseshift");
+	if (exists >= 0)
+	{
+		configuration.get (exists, tviphaseshift_p);
+
+		if (tviphaseshift_p)
+		{
+			// Extract the callib Record
+			exists = -1;
+			exists = configuration.fieldNumber("tviphaseshiftlib");
+			if (configuration.type(exists) == TpRecord)
+			{
+				tviphaseshiftConfig_p = configuration.subRecord(exists);
+			}
+
+			logger_p 	<< LogIO::NORMAL << LogOrigin("MSTransformManager",__FUNCTION__)
+						<< "Phase shifting via TVI with support for large offset/angle "
+						<< LogIO::POST;
+		}
+	}
+
+	return;
+}
+
+// -----------------------------------------------------------------------
 // Method to parse the time average specification
 // -----------------------------------------------------------------------
 void MSTransformManager::parseTimeAvgParams(Record &configuration)
@@ -1276,6 +1317,16 @@ void MSTransformManager::parsePointingsInterpolationParams(casacore::Record &con
 	}
 }
 
+void MSTransformManager::parseAtmCorrectionParams(casacore::Record &configuration) {
+    String key("atmCor");
+    if (configuration.isDefined(key)) {
+        doAtmCor_p = configuration.asBool(key);
+        atmCorConfig_p = configuration;
+    } else {
+        doAtmCor_p = False;
+    }
+}
+
 // -----------------------------------------------------------------------
 // Method to open the input MS, select the data and create the
 // structure of the output MS filling the auxiliary tables.
@@ -1299,11 +1350,11 @@ void MSTransformManager::open()
 	inputMs_p = dataHandler_p->getInputMS();
 	// Note: We always get the input number of channels because we don't know if pre-averaging will be necessary
 	getInputNumberOfChannels();
-	
+
 	// Check available data cols to pass this information on to MSTransformDataHandler which creates the MS structure
 	checkDataColumnsAvailable();
 	checkDataColumnsToFill();
-	
+
 
 	// Check whether the MS has correlator pre-averaging and we are smoothing or averaging
 	checkCorrelatorPreaveraging();
@@ -3061,6 +3112,13 @@ void MSTransformManager::separateSpwSubtable()
                         snbCol.put(rowIndex, snbCol(0));
                     }
 
+                    if (spwTable.tableDesc().isColumn("SDM_CORR_BIT") &&
+                        spwTable.tableDesc().columnDescSet().isDefined("SDM_CORR_BIT"))
+                    {
+                        ScalarColumn<String> corrBitCol(spwTable, "SDM_CORR_BIT");
+                        corrBitCol.put(rowIndex, corrBitCol(0));
+                    }
+
 				}
 
 				if ( (spw_i < nspws_p-1) or (tailOfChansforLastSpw_p == 0) )
@@ -4319,7 +4377,7 @@ void MSTransformManager::reindexDDISubTable()
     		rowIndex += 1;
     	}
 
-    	// Delete the old rows  
+    	// Delete the old rows
     	rownr_t nrowsToDelete = ddiCols.nrow()-nspws_p;
     	if (nrowsToDelete > 0)
     	{
@@ -4903,7 +4961,7 @@ void MSTransformManager::checkSPWChannelsKnownLimitation()
 {
   if (not combinespws_p)
     return;
-  
+
   auto nSpws = inputMs_p->spectralWindow().nrow();
   if (1 >= nSpws or numOfInpChanMap_p.empty() or numOfSelChanMap_p.empty())
     return;
@@ -4913,7 +4971,7 @@ void MSTransformManager::checkSPWChannelsKnownLimitation()
 			   [&firstNum](const std::pair<casacore::uInt,casacore::uInt> &other) {
 			     return firstNum != other.second; });
 
-  
+
   if (numOfSelChanMap_p.end() != diff) {
     auto otherNum = diff->second;
     throw AipsError("Currently the option 'combinespws' is only supported when the number "
@@ -5102,6 +5160,9 @@ void MSTransformManager::checkDataColumnsToFill()
 			timeAvgOptions_p |= vi::AveragingOptions::AverageCorrected;
 			timeAvgOptions_p |= vi::AveragingOptions::CorrectedFlagWeightAvgFromWEIGHT;
 		}
+        if (dataColumnAvailable_p && correctedDataColumnAvailable_p)
+            bothDataColumnsAreOutput_p = true;
+
 
 		if (modelDataColumnAvailable_p)
 		{
@@ -5186,6 +5247,8 @@ void MSTransformManager::checkDataColumnsToFill()
 			timeAvgOptions_p |= vi::AveragingOptions::CorrectedFlagWeightAvgFromWEIGHT;
 		}
 
+        if (dataColumnAvailable_p && correctedDataColumnAvailable_p)
+            bothDataColumnsAreOutput_p = true;
 		if (modelDataColumnAvailable_p)
 		{
 			if (!mainColSet)
@@ -5668,6 +5731,31 @@ void MSTransformManager::generateIterator()
 			  visibilityIterator_p = new vi::VisibilityIterator2(vi::PointingInterpolationVi2Factory(pointingsInterpolationConfig_p, selectedInputMs_p,
 			      vi::SortColumns(sortColumns_p, false), timeBin_p, isWritable));
 			}
+			// CAS-12706 To run phase shift via a TVI which has
+			// support for shifting across large offset/angles
+			else if (tviphaseshift_p) {
+
+				// First determine number of layers
+				uInt nTVIs = 2;
+
+				// Init vector of TVI factories and populate it
+				uInt TVIFactoryIdx = 0;
+				Vector<vi::ViiLayerFactory*> TVIFactories(nTVIs);
+
+				// Data layer
+				vi::IteratingParameters ipar(timeBin_p,vi::SortColumns(sortColumns_p, false));
+				vi::VisIterImpl2LayerFactory dataLayerTVIFactory(selectedInputMs_p,ipar,isWritable);
+				TVIFactories[TVIFactoryIdx]=&dataLayerTVIFactory;
+				TVIFactoryIdx++;
+
+				// Phaseshift layer
+				vi::PhaseShiftingTVILayerFactory *phaseShiftingTVILayerFactory = NULL;
+				phaseShiftingTVILayerFactory = new vi::PhaseShiftingTVILayerFactory (tviphaseshiftConfig_p);
+				TVIFactories[TVIFactoryIdx]=phaseShiftingTVILayerFactory;
+				TVIFactoryIdx++;
+
+				visibilityIterator_p = new vi::VisibilityIterator2 (TVIFactories);
+			}
 			// Plain VI
 			else
 			{
@@ -5697,6 +5785,40 @@ void MSTransformManager::generateIterator()
 	else if (pointingsInterpolation_p) {
 		visibilityIterator_p = new vi::VisibilityIterator2(vi::PointingInterpolationVi2Factory(pointingsInterpolationConfig_p, selectedInputMs_p,
 				vi::SortColumns(sortColumns_p, false), timeBin_p, isWritable));
+	}
+	// CAS-12706 To run phase shift via a TVI which has
+	// support for shifting across large offset/angles
+	else if (tviphaseshift_p) {
+
+		// First determine number of layers
+		uInt nTVIs = 2;
+
+		// Init vector of TVI factories and populate it
+		uInt TVIFactoryIdx = 0;
+		Vector<vi::ViiLayerFactory*> TVIFactories(nTVIs);
+
+		// Data layer
+		vi::IteratingParameters ipar(timeBin_p,vi::SortColumns(sortColumns_p, false));
+		vi::VisIterImpl2LayerFactory dataLayerTVIFactory(selectedInputMs_p,ipar,isWritable);
+		TVIFactories[TVIFactoryIdx]=&dataLayerTVIFactory;
+		TVIFactoryIdx++;
+
+		// Phaseshift layer
+		vi::PhaseShiftingTVILayerFactory *phaseShiftingTVILayerFactory = nullptr;
+		phaseShiftingTVILayerFactory = new vi::PhaseShiftingTVILayerFactory (tviphaseshiftConfig_p);
+		TVIFactories[TVIFactoryIdx]=phaseShiftingTVILayerFactory;
+		TVIFactoryIdx++;
+
+		visibilityIterator_p = new vi::VisibilityIterator2 (TVIFactories);
+	// Offline ATM correction
+    }
+    // Offline ATM correction
+	else if (doAtmCor_p) {
+		visibilityIterator_p = new vi::VisibilityIterator2(
+			vi::SDAtmosphereCorrectionVi2Factory(
+				atmCorConfig_p, selectedInputMs_p, vi::SortColumns(sortColumns_p, false), timeBin_p, isWritable
+			)
+		);
 	}
 	// Plain VI
 	else
@@ -5939,166 +6061,201 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 // ----------------------------------------------------------------------------------------
 void MSTransformManager::fillIdCols(vi::VisBuffer2 *vb,RefRows &rowRef)
 {
-	// Declare common auxiliary variables
-	RefRows absoluteRefRows(rowRef.firstRow(),rowRef.firstRow()+nRowsToAdd_p-1);
-	Vector<Int> tmpVectorInt(nRowsToAdd_p,0);
-	Vector<Double> tmpVectorDouble(nRowsToAdd_p,0.0);
-	Vector<Bool> tmpVectorBool(nRowsToAdd_p,false);
+    // Declare common auxiliary variables
+    RefRows absoluteRefRows(rowRef.firstRow(),rowRef.firstRow()+nRowsToAdd_p-1);
+    Vector<Int> tmpVectorInt(nRowsToAdd_p,0);
+    Vector<Double> tmpVectorDouble(nRowsToAdd_p,0.0);
+    Vector<Bool> tmpVectorBool(nRowsToAdd_p,false);
 
-	// Special case for Data description Id
-	if (transformDDIVector(vb->dataDescriptionIds(),tmpVectorInt))
-	{
-		outputMsCols_p->dataDescId().putColumnCells(absoluteRefRows,tmpVectorInt);
-	}
-	else
-	{
-		outputMsCols_p->dataDescId().putColumnCells(absoluteRefRows,vb->dataDescriptionIds());
-	}
+    // Special case for Data description Id
+    if (transformDDIVector(vb->dataDescriptionIds(),tmpVectorInt))
+    {
+        outputMsCols_p->dataDescId().putColumnCells(absoluteRefRows,tmpVectorInt);
+    }
+    else
+    {
+        outputMsCols_p->dataDescId().putColumnCells(absoluteRefRows,vb->dataDescriptionIds());
+    }
 
-	// Re-indexable Columns
-	transformAndWriteReindexableVector(	vb->observationId(),tmpVectorInt,true,
-										inputOutputObservationIndexMap_p,
-										outputMsCols_p->observationId(),absoluteRefRows);
-	transformAndWriteReindexableVector(	vb->arrayId(),tmpVectorInt,true,
-										inputOutputArrayIndexMap_p,
-										outputMsCols_p->arrayId(),absoluteRefRows);
-	transformAndWriteReindexableVector(	vb->fieldId(),tmpVectorInt,!timespan_p.contains("field"),
-										inputOutputFieldIndexMap_p,
-										outputMsCols_p->fieldId(),absoluteRefRows);
-	transformAndWriteReindexableVector(	vb->stateId(),tmpVectorInt,!timespan_p.contains("state"),
-										inputOutputScanIntentIndexMap_p,
-										outputMsCols_p->stateId(),absoluteRefRows);
-	transformAndWriteReindexableVector(	vb->antenna1(),tmpVectorInt,false,
-										inputOutputAntennaIndexMap_p,
-										outputMsCols_p->antenna1(),absoluteRefRows);
-	transformAndWriteReindexableVector(	vb->antenna2(),tmpVectorInt,false,
-										inputOutputAntennaIndexMap_p,
-										outputMsCols_p->antenna2(),absoluteRefRows);
+    // Re-indexable Columns
+    transformAndWriteReindexableVector(vb->observationId(),tmpVectorInt,true,
+                                       inputOutputObservationIndexMap_p,
+                                       outputMsCols_p->observationId(),absoluteRefRows);
+    transformAndWriteReindexableVector(vb->arrayId(),tmpVectorInt,true,
+                                       inputOutputArrayIndexMap_p,
+                                       outputMsCols_p->arrayId(),absoluteRefRows);
+    transformAndWriteReindexableVector(vb->fieldId(),tmpVectorInt,!timespan_p.contains("field"),
+                                       inputOutputFieldIndexMap_p,
+                                       outputMsCols_p->fieldId(),absoluteRefRows);
+    transformAndWriteReindexableVector(vb->stateId(),tmpVectorInt,!timespan_p.contains("state"),
+                                       inputOutputScanIntentIndexMap_p,
+                                       outputMsCols_p->stateId(),absoluteRefRows);
+    transformAndWriteReindexableVector(vb->antenna1(),tmpVectorInt,false,
+                                       inputOutputAntennaIndexMap_p,
+                                       outputMsCols_p->antenna1(),absoluteRefRows);
+    transformAndWriteReindexableVector(vb->antenna2(),tmpVectorInt,false,
+                                       inputOutputAntennaIndexMap_p,
+                                       outputMsCols_p->antenna2(),absoluteRefRows);
 
-	// Not Re-indexable Columns
-	transformAndWriteNotReindexableVector(vb->scan(),tmpVectorInt,!timespan_p.contains("scan"),outputMsCols_p->scanNumber(),absoluteRefRows);
-	transformAndWriteNotReindexableVector(vb->processorId(),tmpVectorInt,false,outputMsCols_p->processorId(),absoluteRefRows);
-	transformAndWriteNotReindexableVector(vb->feed1(),tmpVectorInt,false,outputMsCols_p->feed1(),absoluteRefRows);
-	transformAndWriteNotReindexableVector(vb->feed2(),tmpVectorInt,false,outputMsCols_p->feed2(),absoluteRefRows);
-	transformAndWriteNotReindexableVector(vb->time(),tmpVectorDouble,false,outputMsCols_p->time(),absoluteRefRows);
-	transformAndWriteNotReindexableVector(vb->timeCentroid(),tmpVectorDouble,false,outputMsCols_p->timeCentroid(),absoluteRefRows);
-	transformAndWriteNotReindexableVector(vb->timeInterval(),tmpVectorDouble,false,outputMsCols_p->interval(),absoluteRefRows);
+    // Not Re-indexable Columns
+    transformAndWriteNotReindexableVector(vb->scan(),tmpVectorInt,!timespan_p.contains("scan"),outputMsCols_p->scanNumber(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->processorId(),tmpVectorInt,false,outputMsCols_p->processorId(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->feed1(),tmpVectorInt,false,outputMsCols_p->feed1(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->feed2(),tmpVectorInt,false,outputMsCols_p->feed2(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->time(),tmpVectorDouble,false,outputMsCols_p->time(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->timeCentroid(),tmpVectorDouble,false,outputMsCols_p->timeCentroid(),absoluteRefRows);
+    transformAndWriteNotReindexableVector(vb->timeInterval(),tmpVectorDouble,false,outputMsCols_p->interval(),absoluteRefRows);
 
-	// Special case for vectors that have to be averaged
-	if (combinespws_p)
-	{
-		mapAndAverageVector(vb->flagRow(),tmpVectorBool);
-		outputMsCols_p->flagRow().putColumnCells(absoluteRefRows, tmpVectorBool);
+    // Special case for vectors that have to be averaged
+    if (combinespws_p)
+    {
+        mapAndAverageVector(vb->flagRow(),tmpVectorBool);
+        outputMsCols_p->flagRow().putColumnCells(absoluteRefRows, tmpVectorBool);
 
-		// jagonzal: We average exposures by default, if they are the same we obtain the same results
-		mapAndAverageVector(vb->exposure(),tmpVectorDouble);
-		outputMsCols_p->exposure().putColumnCells(absoluteRefRows, tmpVectorDouble);
-	}
-	else
-	{
-		transformAndWriteNotReindexableVector(vb->flagRow(),tmpVectorBool,false,outputMsCols_p->flagRow(),absoluteRefRows);
-		transformAndWriteNotReindexableVector(vb->exposure(),tmpVectorDouble,false,outputMsCols_p->exposure(),absoluteRefRows);
-	}
+        // jagonzal: We average exposures by default, if they are the same we obtain the same results
+        mapAndAverageVector(vb->exposure(),tmpVectorDouble);
+        outputMsCols_p->exposure().putColumnCells(absoluteRefRows, tmpVectorDouble);
+    }
+    else
+    {
+        transformAndWriteNotReindexableVector(vb->flagRow(),tmpVectorBool,false,outputMsCols_p->flagRow(),absoluteRefRows);
+        transformAndWriteNotReindexableVector(vb->exposure(),tmpVectorDouble,false,outputMsCols_p->exposure(),absoluteRefRows);
+    }
 
-	if (combinespws_p)
-	{
-		Matrix<Double> tmpUvw(IPosition(2,3,rowRef.nrows()),0.0);
-		Matrix<Float> tmpMatrixFloat(IPosition(2,vb->nCorrelations(),rowRef.nrows()),0.0);
+    if (combinespws_p)
+    {
+        Matrix<Double> tmpUvw(IPosition(2,3,rowRef.nrows()),0.0);
+        Matrix<Float> tmpMatrixFloat(IPosition(2,vb->nCorrelations(),rowRef.nrows()),0.0);
 
-		mapMatrix(vb->uvw(),tmpUvw);
-		writeMatrix(tmpUvw,outputMsCols_p->uvw(),rowRef,nspws_p);
+        mapMatrix(vb->uvw(),tmpUvw);
+        writeMatrix(tmpUvw,outputMsCols_p->uvw(),rowRef,nspws_p);
 
-		// WEIGHT/SIGMA are defined as the median of WEIGHT_SPECTRUM / SIGMA_SPECTRUM in the case of SPECTRUM transformation
-		if (not spectrumTransformation_p)
-		{
-			if (newWeightFactorMap_p.size() > 0)
-			{
-				mapAndScaleMatrix(vb->weight(),tmpMatrixFloat,newWeightFactorMap_p,vb->spectralWindows());
-				writeMatrix(tmpMatrixFloat,outputMsCols_p->weight(),rowRef,nspws_p);
-			}
-			else
-			{
-				// jagonzal: According to dpetry we have to copy weights from the first SPW
-				// This is justified since the rows to be combined _must_ be from the
-				// same baseline and therefore have the same UVW coordinates in the MS (in meters).
-				// They could therefore be regarded to also have the same WEIGHT, at least to
-				// a good approximation.
-				mapMatrix(vb->weight(),tmpMatrixFloat);
-				writeMatrix(tmpMatrixFloat,outputMsCols_p->weight(),rowRef,nspws_p);
-			}
+        // WEIGHT/SIGMA are defined as the median of WEIGHT_SPECTRUM / SIGMA_SPECTRUM in the case of SPECTRUM transformation
+        if (not spectrumTransformation_p)
+        {
+            if (newWeightFactorMap_p.size() > 0)
+            {
+                mapAndScaleMatrix(vb->weight(),tmpMatrixFloat,newWeightFactorMap_p,vb->spectralWindows());
+                writeMatrix(tmpMatrixFloat,outputMsCols_p->weight(),rowRef,nspws_p);
+            }
+            else
+            {
+                // jagonzal: According to dpetry we have to copy weights from the first SPW
+                // This is justified since the rows to be combined _must_ be from the
+                // same baseline and therefore have the same UVW coordinates in the MS (in meters).
+                // They could therefore be regarded to also have the same WEIGHT, at least to
+                // a good approximation.
+                mapMatrix(vb->weight(),tmpMatrixFloat);
+                writeMatrix(tmpMatrixFloat,outputMsCols_p->weight(),rowRef,nspws_p);
+            }
 
 
-			// Sigma must be redefined to 1/weight when corrected data becomes data
-			if (correctedToData_p)
-			{
-				arrayTransformInPlace(tmpMatrixFloat, vi::AveragingTvi2::weightToSigma);
-				outputMsCols_p->sigma().putColumnCells(rowRef, tmpMatrixFloat);
-				writeMatrix(tmpMatrixFloat,outputMsCols_p->sigma(),rowRef,nspws_p);
-			}
-			else
-			{
-				if (newSigmaFactorMap_p.size() > 0)
-				{
-					mapAndScaleMatrix(vb->sigma(),tmpMatrixFloat,newSigmaFactorMap_p,vb->spectralWindows());
-					outputMsCols_p->sigma().putColumnCells(rowRef, tmpMatrixFloat);
-					writeMatrix(tmpMatrixFloat,outputMsCols_p->sigma(),rowRef,nspws_p);
-				}
-				else
-				{
-					// jagonzal: According to dpetry we have to copy weights from the first SPW
-					// This is justified since the rows to be combined _must_ be from the
-					// same baseline and therefore have the same UVW coordinates in the MS (in meters).
-					// They could therefore be regarded to also have the same WEIGHT, at least to
-					// a good approximation.
-					mapMatrix(vb->sigma(),tmpMatrixFloat);
-					writeMatrix(tmpMatrixFloat,outputMsCols_p->sigma(),rowRef,nspws_p);
-				}
-			}
-		}
+            // Sigma must be redefined to 1/weight when corrected data becomes data
+            if (correctedToData_p)
+            {
+                arrayTransformInPlace(tmpMatrixFloat, vi::AveragingTvi2::weightToSigma);
+                outputMsCols_p->sigma().putColumnCells(rowRef, tmpMatrixFloat);
+                writeMatrix(tmpMatrixFloat,outputMsCols_p->sigma(),rowRef,nspws_p);
+            }
+            else
+            {
+                if (newSigmaFactorMap_p.size() > 0)
+                {
+                    mapAndScaleMatrix(vb->sigma(),tmpMatrixFloat,newSigmaFactorMap_p,vb->spectralWindows());
+                    outputMsCols_p->sigma().putColumnCells(rowRef, tmpMatrixFloat);
+                    writeMatrix(tmpMatrixFloat,outputMsCols_p->sigma(),rowRef,nspws_p);
+                }
+                else
+                {
+                    // jagonzal: According to dpetry we have to copy weights from the first SPW
+                    // This is justified since the rows to be combined _must_ be from the
+                    // same baseline and therefore have the same UVW coordinates in the MS (in meters).
+                    // They could therefore be regarded to also have the same WEIGHT, at least to
+                    // a good approximation.
+                    mapMatrix(vb->sigma(),tmpMatrixFloat);
+                    writeMatrix(tmpMatrixFloat,outputMsCols_p->sigma(),rowRef,nspws_p);
+                }
+            }
+        }
 
-	}
-	else
-	{
-		writeMatrix(vb->uvw(),outputMsCols_p->uvw(),rowRef,nspws_p);
+    }
+    else
+    {
+        writeMatrix(vb->uvw(),outputMsCols_p->uvw(),rowRef,nspws_p);
 
-		// WEIGHT/SIGMA are defined as the median of WEIGHT_SPECTRUM / SIGMA_SPECTRUM in the case of SPECTRUM transformation
-		if (not spectrumTransformation_p)
-		{
-			Matrix<Float> weights = vb->weight();
-			if (newWeightFactorMap_p.size() > 0)
-			{
-				if ( (newWeightFactorMap_p.find(vb->spectralWindows()(0))  != newWeightFactorMap_p.end()) and
-						(newWeightFactorMap_p[vb->spectralWindows()(0)] != 1) )
-				{
-					weights *= newWeightFactorMap_p[vb->spectralWindows()(0)];
-				}
-			}
-			writeMatrix(weights,outputMsCols_p->weight(),rowRef,nspws_p);
+        // WEIGHT/SIGMA are defined as the median of WEIGHT_SPECTRUM / SIGMA_SPECTRUM in the case of SPECTRUM transformation
+        if (not spectrumTransformation_p)
+        {
+            if (correctedToData_p) {
 
-			// Sigma must be redefined to 1/weight when corrected data becomes data
-			if (correctedToData_p)
-			{
-				arrayTransformInPlace(weights, vi::AveragingTvi2::weightToSigma);
-				writeMatrix(weights,outputMsCols_p->sigma(),rowRef,nspws_p);
-			}
-			else
-			{
-				Matrix<Float> sigma = vb->sigma();
-				if (newSigmaFactorMap_p.size() > 0)
-				{
-					if ( (newSigmaFactorMap_p.find(vb->spectralWindows()(0)) != newSigmaFactorMap_p.end()) and
-							(newSigmaFactorMap_p[vb->spectralWindows()(0)] != 1) )
-					{
-						sigma *= newSigmaFactorMap_p[vb->spectralWindows()(0)];
-					}
-				}
-				writeMatrix(sigma,outputMsCols_p->sigma(),rowRef,nspws_p);
-			}
-		}
+              // weight -> weight
+                Matrix<Float> weights = vb->weight();
+                if (newWeightFactorMap_p.size() > 0)
+                {
+                    if ( (newWeightFactorMap_p.find(vb->spectralWindows()(0))  != newWeightFactorMap_p.end()) and
+                            (newWeightFactorMap_p[vb->spectralWindows()(0)] != 1) )
+                    {
+                         weights *= newWeightFactorMap_p[vb->spectralWindows()(0)];
+                    }
+                }
+                writeMatrix(weights,outputMsCols_p->weight(),rowRef,nspws_p);
 
-	}
+                // weight -> sigma
+                arrayTransformInPlace(weights, vi::AveragingTvi2::weightToSigma);
+                writeMatrix(weights,outputMsCols_p->sigma(),rowRef,nspws_p);
 
-	return;
+            }
+            else if(!bothDataColumnsAreOutput_p)
+            {
+                // sigma -> sigma
+                Matrix<Float> sigma = vb->sigma();
+                if (newSigmaFactorMap_p.size() > 0)
+                {
+                    if ( (newSigmaFactorMap_p.find(vb->spectralWindows()(0)) != newSigmaFactorMap_p.end()) and
+                            (newSigmaFactorMap_p[vb->spectralWindows()(0)] != 1) )
+                    {
+                        sigma *= newSigmaFactorMap_p[vb->spectralWindows()(0)];
+                    }
+                }
+                writeMatrix(sigma,outputMsCols_p->sigma(),rowRef,nspws_p);
+
+                // sigma -> weight
+                arrayTransformInPlace(sigma, vi::AveragingTvi2::sigmaToWeight);
+                writeMatrix(sigma, outputMsCols_p->weight(), rowRef, nspws_p);
+            }
+            // If both DATA and DATA_CORRECTED are input and output then
+            // SIGMA(_SPECTRUM) and WEIGHT(_SPECTRUM) should maintain their alignment
+            // with DATA and CORRECTED_DATA, respectively and nothing is done. See CAS-11139
+            else
+            {
+                // weight -> weight
+                Matrix<Float> weights = vb->weight();
+                if (newWeightFactorMap_p.size() > 0)
+                {
+                    if ( (newWeightFactorMap_p.find(vb->spectralWindows()(0))  != newWeightFactorMap_p.end()) and
+                            (newWeightFactorMap_p[vb->spectralWindows()(0)] != 1) )
+                    {
+                         weights *= newWeightFactorMap_p[vb->spectralWindows()(0)];
+                    }
+                }
+                writeMatrix(weights,outputMsCols_p->weight(),rowRef,nspws_p);
+
+                // sigma -> sigma
+                Matrix<Float> sigma = vb->sigma();
+                if (newSigmaFactorMap_p.size() > 0)
+                {
+                    if ( (newSigmaFactorMap_p.find(vb->spectralWindows()(0)) != newSigmaFactorMap_p.end()) and
+                            (newSigmaFactorMap_p[vb->spectralWindows()(0)] != 1) )
+                    {
+                        sigma *= newSigmaFactorMap_p[vb->spectralWindows()(0)];
+                    }
+                }
+                writeMatrix(sigma,outputMsCols_p->sigma(),rowRef,nspws_p);
+            }
+        }
+    }
+
+    return;
 }
 
 // ------------------------------------------------------------------------------------

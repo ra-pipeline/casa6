@@ -23,7 +23,8 @@
 # depends on the definitions file
 add_custom_target( tools_definitions COMMAND ${CMAKE_COMMAND} -E remove -f definitions )
 
-
+SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
+SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
 # This is delegated to the generate-svninfo script to allow for overriding
 # subversion information via environment variables.
 add_custom_command( OUTPUT definitions
@@ -72,12 +73,19 @@ add_dependencies( inst tools_python_casadef )
 add_dependencies( tools_fast tools_python_casadef )
 install( PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/casadef.py DESTINATION lib/python${PYTHONV} )
 
-if( MPI_CXX_FOUND )
-  set( tools_DEFINITIONS ${tools_DEFINITIONS}
-    -DHAVE_MPI
-    )
-endif()
-
+#if( MPI_CXX_FOUND )
+#  MP: don't set the following, unless casacore was built with MPI
+#  support (used for parallel I/O and disables table locking);
+#  setting HAVE_MPI here when casacore was not configured with
+#  USE_MPI will result in link errors if we let CMake decide how
+#  to build CASA libraries that use MPI (rather then doing something
+#  like -DCMAKE_CXX_COMPILER=mpicxx, which is not recommended)
+#
+#  set( tools_DEFINITIONS ${tools_DEFINITIONS}
+#    -DHAVE_MPI
+#    )
+#endif()
+set(tools_LINK_TO "${tools_LINK_TO};${HPG_LIBRARIES}")
 casa_add_library( tools
  casaswig_types.cc
  atmosphere/atmosphere_cmpt.cc
@@ -152,7 +160,6 @@ casa_add_library( tools
   )
 add_dependencies( libtools_fast tools_definitions )
 add_dependencies( libtools      tools_definitions )
-
 #casa_add_assay( bindingxerces/test/tXMLToRecord.cc )
 
 casa_add_tools( tools_swig tools_sources tools_py
@@ -209,6 +216,7 @@ casa_add_tools( tools_swig tools_sources tools_py
  utils/utils.xml )
 
 include_directories( ${CMAKE_CURRENT_BINARY_DIR} )
+include_directories (/home/gpuhost001/mpokorny/casa_hpg/include)
 # for generated C++ bindings
 
 add_definitions( -pthread -fno-strict-aliasing -DNDEBUG ) # may or may not be necessary for compiling python modules

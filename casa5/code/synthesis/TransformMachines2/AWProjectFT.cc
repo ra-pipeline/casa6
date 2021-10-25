@@ -325,8 +325,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // This is nasty, we should use CountedPointers here.
   AWProjectFT::~AWProjectFT() 
   {
-      if(imageCache) delete imageCache; imageCache=0;
-      if(gridder) delete gridder; gridder=0;
+      if(imageCache) delete imageCache;
+      imageCache=0;
+      if(gridder) delete gridder;
+      gridder=0;
   }
   //
   //---------------------------------------------------------------
@@ -465,13 +467,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     uvOffset(1)=ny/2;
     uvOffset(2)=0;
     
-    if(gridder) delete gridder; gridder=0;
+    if(gridder) delete gridder;
+    gridder=0;
     gridder = new ConvolveGridder<Double, Complex>(IPosition(2, nx, ny),
 						   uvScale, uvOffset,
 						   "SF");
     
     // Set up image cache needed for gridding. 
-    if(imageCache) delete imageCache;   imageCache=0;
+    if(imageCache) delete imageCache;
+    imageCache=0;
     
     // The tile size should be large enough that the
     // extended convolution function can fit easily
@@ -1198,10 +1202,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 					       dPAQuant,
     // 					       chanMap,polMap,pointingOffset);
     vb2CFBMap_p->setDoPointing(doPointing);
-    cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p,
-						vb,
-						dPAQuant,
-						chanMap,polMap,po_p);
+    if ((ftmType() == casa::refim::FTMachine::PSF) || (ftmType() == casa::refim::FTMachine::WEIGHT))
+      cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfwts2_p,
+					       vb,
+					       dPAQuant,
+					       chanMap,polMap,po_p);
+    else 
+      cfSource = vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p,
+					       vb,
+					       dPAQuant,
+					       chanMap,polMap,po_p);
 
     if (cfSource == CFDefs::NOTCACHED)
       {
@@ -1256,17 +1266,38 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
 	cfCache_p->initPolMaps(pNdx,cpNdx);
 
-	cfs2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
-	cfwts2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
+	if (!cfs2_p.null()) cfs2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
+	if (!cfwts2_p.null()) cfwts2_p->initMaps(vb,spwFreqSel_p,imRefFreq_p);
       }
     //
     // Load the average PB (sensitivity pattern) from the cache.  If
     // not found in the cache, make one and cache it.
     //
-    if (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) == CFDefs::NOTCACHED)
-	makeSensitivityImage(vb,image,*avgPB_p);
+    //if (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p) == CFDefs::NOTCACHED)
+	//makeSensitivityImage(vb,image,*avgPB_p);
 
-    verifyShapes(avgPB_p->shape(), image.shape());
+	std::tuple<int, double>cubeinfo(1,-1.0);
+        double freqofBegChan;
+        spectralCoord_p.toWorld(freqofBegChan, 0.0);
+        
+        cubeinfo=std::make_tuple(image.shape()(3),freqofBegChan);
+	
+	if (isAVGPBReady()==false)
+	  {
+	    Bool avgPBReady = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
+    
+	    if(avgPBReady){
+	      LatticeExprNode le( max( *avgPB_p ) );
+	      Float avgPB_max=le.getFloat();
+        
+	      if(avgPB_max <= 0.0) avgPBReady = false;
+	    }
+    
+	    if(!avgPBReady) makeSensitivityImage(vb,image,*avgPB_p);
+	    verifyShapes(avgPB_p->shape(), image.shape());
+	  }
+	
+    
 
     if (paChangeDetector.changed(vb,0)) paChangeDetector.update(vb,0);
     //
@@ -1595,7 +1626,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	LogIO log_l(LogOrigin("AWProjectFT2", "finalizeToVis[R&D]"));
 	log_l << o.str() << LogIO::POST;
       }
-    if(pointingToImage) delete pointingToImage; pointingToImage=0;
+    if(pointingToImage) delete pointingToImage;
+    pointingToImage=0;
   }
   //
   //---------------------------------------------------------------
@@ -1702,7 +1734,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	imageCache->showCacheStatistics(o);
 	//	log_l << o.str() << LogIO::POST;
       }
-    if(pointingToImage) delete pointingToImage; pointingToImage=0;
+    if(pointingToImage) delete pointingToImage;
+    pointingToImage=0;
 
     paChangeDetector.reset();
     cfCache_p->flush();
@@ -2108,6 +2141,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    //
 	    // Check the section from the image BEFORE converting to a lattice 
 	    //
+            LatticeLocker lock1 (*(image), FileLocker::Write);
 	    IPosition blc(4, (nx-image->shape()(0)+(nx%2==0))/2,
 			  (ny-image->shape()(1)+(ny%2==0))/2, 0, 0);
 	    IPosition stride(4, 1);
@@ -2171,7 +2205,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //   storeImg(nameavgpb,*avgPB_p);
     // }
   }
-  //
+  //---------------------------------------------------------------
+    void AWProjectFT::setWeightImage(ImageInterface<Float>& weightImage){
+      IPosition latticeShape = weightImage.shape();
+      CoordinateSystem cs=weightImage.coordinates();
+      avgPB_p=new TempImage<Float>(latticeShape, cs);
+      avgPB_p->copyData(weightImage);
+
+
+    }
+    
   //---------------------------------------------------------------
   //
   Bool AWProjectFT::toRecord(RecordInterface& outRec, Bool withImage) 
@@ -2572,16 +2615,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	// won't be required again (though with the silly check below,
 	// if the in-memory Wt. CFs are less than 1KB, they will be
 	// left in memory).
-	if (cfwts2_p->memUsage() > 1000)
-	  {
-	    //SynthesisUtilMethods::getResource(String("BeforeWTSClearing"),String("memusage"));
-	    //cerr << "CFWTS memusage before clearing: " << cfwts2_p->memUsage() << endl;
-
-	    cfwts2_p->clear();
-
-	    //cerr << "CFWTS memusage after clearing: " << cfwts2_p->memUsage() << endl;
-	    //SynthesisUtilMethods::getResource(String("AfterWTSClearing"),String("memusage"));
-	  }
+	// if (!cfwts2_p->null())
+	//   if (cfwts2_p->memUsage() > 1000)
+	//     cfwts2_p->clear();
 
 	cfs2_p->invokeGC(vbs.spwID_p);
 	vb2CFBMap_p->setDoPointing(doPointing);

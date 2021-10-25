@@ -1,14 +1,14 @@
 from __future__ import absolute_import
 from __future__ import print_function
 import glob
+import copy
 import os
 import sys
 import shutil
 import unittest
 import numpy
 import math
-import copy
-
+import stat
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
     from casatools import ctsys, image, regionmanager, measures, msmetadata, table, quanta
@@ -16,12 +16,14 @@ if is_CASA6:
     from casatasks import casalog
     from casatasks import flagdata
     from casatasks import tsdimaging as sdimaging
-    from casatasks.private.sdutil import tbmanager, toolmanager, table_selector
+    from casatasks import split as split_ms
+    from casatasks.private.sdutil import tbmanager, toolmanager, table_selector, is_ms
+    from enum import Enum
 
     ### for selection_syntax import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import selection_syntax
-    from testhelper import copytree_ignore_subversion, TableCacheValidator
+    #sys.path.append(os.path.abspath(os.path.dirname(__file__)))
+    from casatestutils import selection_syntax
+    from casatestutils.testhelper import TableCacheValidator
 
     # default isn't used in casatasks
     def default(atask):
@@ -29,9 +31,9 @@ if is_CASA6:
 
     ctsys_resolve = ctsys.resolve
 
-    from casatasks.private.task_tsdimaging import image_suffix
+    from casatasks.private.task_tsdimaging import image_suffix, weight_suffix
 
-    from casatasks.private import restfreqtool
+    from casatestutils import restfreqtool
 
 else:
     from __main__ import default
@@ -46,25 +48,28 @@ else:
     from taskinit import msmdtool as msmetadata
 
     try:
-        from . import selection_syntax
+        from casatestutils import selection_syntax
     except:
         import tests.selection_syntax as selection_syntax
 
     try:
-        from . import testutils
+        from casatestutils.testhelper import TableCacheValidator
     except:
-        from tests.testutils import copytree_ignore_subversion, TableCacheValidator
+        from tests.testutils import TableCacheValidator
 
     from tsdimaging import tsdimaging as sdimaging
     from sdutil import tbmanager, toolmanager, table_selector
 
-    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'data')
+    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'casatestdata/')
     def ctsys_resolve(apath):
         return os.path.join(dataRoot,apath)
 
     from task_tsdimaging import image_suffix
 
-    import restfreqtool
+    try:
+        from casatestutils import restfreqtool
+    except:
+        import restfreqtool
 
 _ia = image()
 _rg = regionmanager()
@@ -72,7 +77,6 @@ me = measures()
 qa = quanta()
 tb = table()
 ms = mstool()
-
 
 #
 # Unit test of sdimaging task.
@@ -133,7 +137,7 @@ def remove_table(filename):
     """
     if filename == '.' or filename[:2] == '..':
         raise Exception("Dangerous! Attempting to remove '" + filename + "'!!")
-    
+
     if os.path.exists(filename):
         if os.path.isdir(filename):
             shutil.rmtree(filename)
@@ -141,9 +145,169 @@ def remove_table(filename):
             os.remove(filename)
 
 
-###
-# Base class for sdimaging unit test
-###
+class FileManager:
+    """Helper class for copying datasets from casatestdata repository directory.
+    
+    Motivation: avoid copying multiple times a dataset shared by multiple tests
+    Caveat: tsdimaging requires write access to MS MAIN table
+    Assumption: all tests are run in the same working directory.
+    """
+
+    def __init__(self,repo_dir):
+        if not os.path.isdir(repo_dir):
+            raise ValueError(f'Not a directory: {repo_dir}')
+        if not os.path.isabs(repo_dir):
+            raise ValueError(f'Expected absolute path, got: {repo_dir}')
+        self._repo_dir = repo_dir
+        self._local_dir = os.getcwd()
+        real_repo_dir = os.path.realpath(repo_dir)
+        real_local_dir = os.path.realpath(self._local_dir)
+        if real_local_dir.startswith(real_repo_dir):
+            raise ValueError('Local dir: {} is under repo dir: {}'.format(self._local_dir,self._repo_dir))
+        self._files = set()
+        self._log(f'Local directory: {self.local_dir}')
+
+    @property
+    def repo_dir(self):
+        return self._repo_dir
+
+    @property
+    def local_dir(self):
+        return self._local_dir
+
+    def assert_is_valid(self,name):
+        is_invalid = (
+            not name or
+            os.path.sep in name or
+            name == '.' or
+            name == '..' or
+            not os.path.exists(os.path.join(self.repo_dir,name)))
+
+        if is_invalid:
+            raise ValueError(f'File: {name} not found in repository: {self.repo_dir}')
+    
+    def assert_workdir_did_not_changed(self):
+        cwd = os.getcwd()
+        if cwd != self.local_dir:
+            raise RuntimeError(f'Working directory changed ! From: {self.local_dir} to: {cwd}')
+
+    def _log(self,msg,priority='INFO',origin=''):
+        casalog.origin('test_tsdimaging::FileManager')
+        casalog.post(msg,priority=priority,origin=origin)
+        casalog.origin('')
+
+    def _delete(self,file_basename):
+        self.assert_workdir_did_not_changed()
+        self.assert_is_valid(file_basename)
+        self.unlock_owner_write_protection(file_basename)
+        self._log(f'Deleting: {file_basename}',origin='_delete')
+        if os.path.isdir(file_basename) and not os.path.islink(file_basename):
+            shutil.rmtree(file_basename)
+        else:
+            os.remove(file_basename)
+    
+    def delete_cache(self):
+        self.assert_workdir_did_not_changed()
+        for f in self._files:
+            self._delete(f)
+
+    @classmethod
+    def remove_permissions(cls,mode,flags):
+        return mode & ~flags
+
+    @classmethod
+    def add_permissions(cls,mode,flags):
+        return mode | flags
+
+    @classmethod
+    def write_protect(cls,path):
+        """Write protect MS to be sdimaged, as far as we can.
+        
+        When path is a directory it is more or less assumed to be an MS.
+        Sadly, we can not sdimage an MS having a write-protected MAIN table.
+        """
+        can_write = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
+        if os.path.isdir(path):
+            for root, dirs, files in os.walk(path):
+                targets = [root]
+                targets.extend([os.path.join(root,f) for f in files])
+                for target in targets:
+                    root_base = os.path.basename(root)
+                    target_base = os.path.basename(target)
+                    # Imager creates scratch columns in MAIN table (?)
+                    if is_ms(root): continue
+                    # Imager writes to HISTORY table
+                    if root_base == 'HISTORY': continue
+                    # Allow write access to lock files
+                    if target_base == 'table.lock': continue
+                    cur_mode = stat.S_IMODE(os.stat(target).st_mode)
+                    new_mode = cls.remove_permissions(cur_mode,can_write)
+                    os.chmod(target,new_mode)
+        else:
+            cur_mode = stat.S_IMODE(os.stat(path).st_mode)
+            new_mode = cls.remove_permissions(cur_mode,can_write)
+            os.chmod(path,new_mode)
+
+    @classmethod
+    def unlock_owner_write_protection(cls,path):
+        flags = stat.S_IWUSR
+        if os.path.isdir(path):
+            for root, dirs, files in os.walk(path):
+                targets = [root]
+                targets.extend([os.path.join(root,f) for f in files])
+                for target in targets:
+                    cur_mode = stat.S_IMODE(os.stat(target).st_mode)
+                    new_mode = cls.add_permissions(cur_mode,flags)
+                    os.chmod(target,new_mode)
+        else:
+            cur_mode = stat.S_IMODE(os.stat(path).st_mode)
+            new_mode = cls.remove_permissions(cur_mode,flags)
+            os.chmod(path,new_mode)
+        
+    def smart_copy(self,file_basename):
+        """Copy a dataset from casatestdata only when strictly required"""
+        
+        self.assert_workdir_did_not_changed()
+        self.assert_is_valid(file_basename)
+        log_origin = 'smart_copy'
+
+        src = os.path.join(self.repo_dir,file_basename)
+        dst = file_basename
+
+        # What shall we do ?
+        if os.path.exists(dst):
+            # We have a local copy and ...
+            if not file_basename in self._files:
+                # it's not our's 
+                must_delete = True
+                must_copy = True
+            else:
+                # we "own" it
+                must_delete = False
+                must_copy = False
+        else:
+            # No local copy
+            must_delete = False
+            must_copy = True
+
+        # Now do it
+        if must_delete:
+            self._delete(dst)
+
+        if must_copy:
+            # Make a read-only copy and ...
+            if os.path.isdir(src):
+                shutil.copytree(src,dst)
+            else:
+                shutil.copy(src,dst)
+            self.write_protect(dst)
+            # remember we did
+            self._files.add(file_basename)
+            self._log(f'Copied: {src} to: {dst}',origin=log_origin)
+
+        if not must_delete and not must_copy:
+            self._log(f'Already have: {file_basename}. Skipping copy of: {src}',origin=log_origin)
+        
 class sdimaging_standard_paramset(object):
     rawfile='sdimaging.ms'
     phasecenter='J2000 17:18:29 +59.31.23'
@@ -156,7 +320,16 @@ class sdimaging_standard_paramset(object):
     start=400
     width=10
 
+###
+# Base class for sdimaging unit test
+###
+
 class sdimaging_unittest_base(unittest.TestCase, sdimaging_standard_paramset):
+    #FIXME: only code of common interest to all tests of all derived
+    # test classe should be here. The rest should be moved outside,
+    # for easier readbility and maintenance.
+    # sdimaging_standard_paramset is no longer of common interest.
+    # We can use it, but not derive from it.
     """
     Base class for sdimaging unit test
 
@@ -186,8 +359,7 @@ class sdimaging_unittest_base(unittest.TestCase, sdimaging_standard_paramset):
 
     """
     taskname='sdimaging'
-    datapath=ctsys_resolve('regression/unittest/sdimaging')
-    #rawfile='sdimaging.ms'
+    datapath=ctsys_resolve('unittest/tsdimaging/')
     postfix='.im'
     ms_nchan = 1024
 #     phasecenter='J2000 17:18:29 +59.31.23'
@@ -437,6 +609,11 @@ class sdimaging_unittest_base(unittest.TestCase, sdimaging_standard_paramset):
         self.assertNotEqual(pos,-1,
                             msg='Unexpected exception was thrown: {0}'.format(str(the_exception)))
 
+    def run_parameter_verification_test(self, task_param, expected_msg, expected_type=RuntimeError):
+        if is_CASA6:
+            self.run_exception_case(task_param, expected_msg, expected_type)
+        else:
+            self.assertFalse(sdimaging(**task_param))
 
 ###
 # Test on bad parameter settings
@@ -452,9 +629,9 @@ class sdimaging_test0(sdimaging_unittest_base):
 
     def setUp(self):
         self.cache_validator = TableCacheValidator()
-        
+
         remove_table(self.rawfile)
-        shutil.copytree(os.path.join(self.datapath,self.rawfile), self.rawfile)
+        shutil.copytree(os.path.join(self.datapath, self.rawfile), self.rawfile)
 
         default(sdimaging)
         self.task_param = dict(infiles=self.rawfile,mode='channel',
@@ -469,7 +646,7 @@ class sdimaging_test0(sdimaging_unittest_base):
     def tearDown(self):
         remove_table(self.rawfile)
         remove_tables_starting_with(self.prefix)
-        
+
         self.assertTrue(self.cache_validator.validate())
 
     def test000(self):
@@ -477,14 +654,14 @@ class sdimaging_test0(sdimaging_unittest_base):
         # argument verification error
         task_param = {}
         msg = 'list index out of range'
-        self.run_exception_case(task_param, msg, expected_type=IndexError)
+        self.run_parameter_verification_test(task_param, msg, expected_type=IndexError)
 
     def test001(self):
         """Test001: Bad mode"""
         # argument verification error
         task_param = dict(infiles=self.rawfile,mode='badmode',intent='',outfile=self.outfile)
         msg = 'unallowed'
-        self.run_exception_case(task_param, msg, expected_type=AssertionError)
+        self.run_parameter_verification_test(task_param, msg, expected_type=AssertionError)
 
     def test002(self):
         """Test002: Bad field id"""
@@ -509,14 +686,14 @@ class sdimaging_test0(sdimaging_unittest_base):
         # argument verification error
         self.task_param['stokes'] = 'BAD'
         msg = 'unallowed'
-        self.run_exception_case(self.task_param, msg, expected_type=AssertionError)
+        self.run_parameter_verification_test(self.task_param, msg, expected_type=AssertionError)
 
     def test006(self):
         """Test006: Bad gridfunction"""
         # argument verification error
         task_param = dict(infiles=self.rawfile,gridfunction='BAD',intent='',outfile=self.outfile)
         msg = 'unallowed'
-        self.run_exception_case(task_param, msg, expected_type=AssertionError)
+        self.run_parameter_verification_test(task_param, msg, expected_type=AssertionError)
 
     def test007(self):
         """Test007: Bad scanlist"""
@@ -528,7 +705,7 @@ class sdimaging_test0(sdimaging_unittest_base):
         """Test008: Existing outfile with overwrite=False"""
         outfile = self.outfile + image_suffix
         f=open(outfile, 'w')
-        print('existing file',file=f)
+        print('existing file', file=f)
         f.close()
         self.task_param['overwrite'] = False
         msg = 'Output file \'{0}\' exists.'.format(outfile)
@@ -567,7 +744,7 @@ class sdimaging_test0(sdimaging_unittest_base):
         # argument verification error
         task_param = dict(infiles=self.rawfile,outfile=self.outfile,intent='',cell=self.cell,imsize=self.imsize,phasecenter=self.phasecenter,pointingcolumn='non_exist')
         msg = 'unallowed'
-        self.run_exception_case(task_param, msg, expected_type=AssertionError)
+        self.run_parameter_verification_test(task_param, msg, expected_type=AssertionError)
 
     def test012(self):
         """Test012: Bad imsize"""
@@ -596,7 +773,7 @@ class sdimaging_test0(sdimaging_unittest_base):
         """Test015: negative minweight"""
         task_param = dict(infiles=self.rawfile,outfile=self.outfile,intent='',cell=self.cell,imsize=self.imsize,phasecenter=self.phasecenter,minweight=-1.)
         msg = 'min value is 0'
-        self.run_exception_case(task_param, msg, expected_type=AssertionError)
+        self.run_parameter_verification_test(task_param, msg, expected_type=AssertionError)
 
 
 ###
@@ -627,7 +804,8 @@ class sdimaging_test1(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.rawfile)
-        shutil.copytree(os.path.join(self.datapath,self.rawfile), self.rawfile)
+        shutil.copytree(os.path.join(self.datapath, self.rawfile), self.rawfile)
+
         # Common task parameters of the class
         self.task_param = dict(infiles=self.rawfile,mode=self.mode,
                                spw='0',
@@ -954,7 +1132,7 @@ class sdimaging_test2(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.rawfile)
-        shutil.copytree(os.path.join(self.datapath,self.rawfile), self.rawfile)
+        shutil.copytree(os.path.join(self.datapath, self.rawfile), self.rawfile)
         # Common task parameters of the class
         self.task_param = dict(infiles=self.rawfile,mode=self.mode,
                                outfile=self.outfile,intent='',
@@ -1089,7 +1267,7 @@ class sdimaging_test3(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.rawfile)
-        shutil.copytree(os.path.join(self.datapath,self.rawfile), self.rawfile)
+        shutil.copytree(os.path.join(self.datapath, self.rawfile), self.rawfile)
         # Common task parameters of the class
         self.task_param = dict(infiles=self.rawfile,mode=self.mode,
                                outfile=self.outfile,intent='',
@@ -1220,7 +1398,7 @@ class sdimaging_test_autocoord(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.rawfile)
-        shutil.copytree(os.path.join(self.datapath,self.rawfile), self.rawfile)
+        shutil.copytree(os.path.join(self.datapath, self.rawfile), self.rawfile)
         remove_table(self.outfile)
         # Common task parameters of the class
         self.task_param = dict(infiles=self.rawfile,outfile=self.outfile,
@@ -1295,6 +1473,93 @@ class sdimaging_test_autocoord(sdimaging_unittest_base):
         self.run_test(self.task_param, outshape, dirax)
 
 ###
+# Helper classes for test_timerange* tests of class sdimaging_test_selection
+###
+
+class TimeSelectionPattern(Enum):
+    VALUE_DEFAULT = 'default'
+    VALUE_EXACT = 'exact'
+    VALUE_GT = 'gt'
+    VALUE_INTERVAL = 'delta'
+    VALUE_LT = 'lt'
+    VALUE_RANGE = 'range'
+
+
+class TestTimeRangeHelper:
+    """Provides parameters and compute expected results for test_timerange* tests"""
+    
+    _default_params = {
+        'infiles': ['uid___A002_Xae00c5_X2e6b.ms.cal.split.shrink.ms'],
+        'outfile': 'selection_time.ms.sdimaging',
+        'overwrite': True,
+        'nchan': 1,
+        'cell': ['9.0arcsec','9.0arcsec'], 
+        'imsize': [250,250],
+        'gridfunction': 'SF', 
+        'convsupport': 6, 
+        'stokes': 'I', 
+        'phasecenter': 'ICRS 17:43:50 -023.15.00'
+    } 
+    
+    @classmethod
+    def params(cls,time_pattern):
+        params = copy.deepcopy(cls._default_params)
+        pattern = TimeSelectionPattern
+        if time_pattern is pattern.VALUE_DEFAULT:
+            timerange = ''
+        elif time_pattern is pattern.VALUE_EXACT:
+            timerange = '20:15:00'
+        elif time_pattern is pattern.VALUE_GT:
+            timerange = '>20:15:00'
+        elif time_pattern is pattern.VALUE_LT:
+            timerange = '<20:15:00.50'
+        elif time_pattern is pattern.VALUE_RANGE:
+            timerange = '20:15:00.20~20:15:01.50'
+        elif time_pattern is pattern.VALUE_INTERVAL:
+            timerange = '20:14:59.50+00:00:01.00'
+        else:
+            raise ValueError(f"Illegal time pattern: {time_pattern}")
+        params['timerange'] = timerange
+        params['outfile'] += '.' + time_pattern.value
+        return copy.deepcopy(params)
+    
+    @staticmethod
+    def expected_results(params,debug=False):
+        """ 
+        Compute expected sdimaging results for test_timerange_* unit tests
+
+        params -- sdimaging parameters, with the following limitations:
+                    * len(infiles) = 1
+        """
+
+        # Step 1: create new on-disk time-selected MS
+        input_ms = params['infiles'][0]
+        # ---- 1.1 Split input MS by time
+        sel_ms_name = os.path.basename(input_ms) + '.split'
+        if os.path.exists(sel_ms_name):
+            if os.path.isdir(sel_ms_name):
+                shutil.rmtree(sel_ms_name)
+            else:
+                os.remove(sel_ms_name)
+        try:
+            split_ms(vis=input_ms, outputvis=sel_ms_name, timerange=params['timerange'])
+            # ---- 1.2 Restore original POINTING table
+            org_pointing = os.path.join(input_ms, 'POINTING')
+            ref_pointing = os.path.join(sel_ms_name, 'POINTING')
+            shutil.rmtree(ref_pointing)
+            shutil.copytree(org_pointing, ref_pointing)
+            FileManager.unlock_owner_write_protection(ref_pointing)
+        
+            # Step 2: Image whole on-disk time-selected MS
+            sel_ms_imaging_params = copy.deepcopy(params)
+            sel_ms_imaging_params['infiles'] = [sel_ms_name]
+            sel_ms_imaging_params['timerange'] = ''
+            sdimaging(**sel_ms_imaging_params)
+        finally:
+            if not debug:
+                remove_table(sel_ms_name)
+
+###
 # Test data selection
 ###
 class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_unittest_base):
@@ -1302,6 +1567,7 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
     Test selection syntax. Selection parameters to test are:
     field, spw (with selection), scan, stokes, and antenna
     """
+    _file_mgr = None
 
     prefix = sdimaging_unittest_base.taskname+'TestSel'
     outfile = prefix+sdimaging_unittest_base.postfix
@@ -1353,6 +1619,10 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
     spw_region_chan1 = {'blc': [1,1,0,2], 'trc': [11,11,0,7]}
 
     @property
+    def file_mgr(self):
+        return self._file_mgr
+
+    @property
     def task(self):
         return sdimaging
 
@@ -1360,12 +1630,25 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
     def spw_channel_selection(self):
         return True
 
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._file_mgr = FileManager(sdimaging_unittest_base.datapath)
+    
+    @classmethod
+    def tearDownClass(cls):
+        file_mgr = cls._file_mgr
+        if file_mgr:
+            file_mgr.delete_cache()
+
     def setUp(self):
         self.cache_validator = TableCacheValidator()
 
+        #FIXME: this copies all registered rawfiles
+        # before any test of the class is executed,
+        # even if the test to be run needs none or only 1 of them.
         for name in self.rawfiles:
             remove_table(name)
-            shutil.copytree(os.path.join(self.datapath,name), name)
+            shutil.copytree(os.path.join(self.datapath, name), name)
         remove_table(self.outfile)
         # Common task parameters of the class
         self.task_param = dict(mode=self.mode_def,intent="",
@@ -1375,12 +1658,12 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
 
         default(sdimaging)
         remove_tables_starting_with(self.prefix)
-        
+
     def tearDown(self):
         for name in self.rawfiles:
             remove_table(name)
         remove_tables_starting_with(self.prefix)
-        
+
         self.assertTrue(self.cache_validator.validate())
 
     def run_test(self, task_param, refstats, shape,
@@ -1397,6 +1680,13 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
         if box is not None:
             self._checkstats_box(outfile,refstats,box=box,
                                  atol=atol,rtol=rtol)
+
+    def _fetch_and_run(self, task_params):
+        for infile in task_params['infiles']:
+            if infile:
+                self.file_mgr.smart_copy(infile)
+
+        self.run_task(**task_params)
 
 
     ####################
@@ -2040,6 +2330,78 @@ class sdimaging_test_selection(selection_syntax.SelectionSyntaxTest,sdimaging_un
         # Tests
         self.run_test(self.task_param,refstats,out_shape,box=region,atol=1.e-5)
 
+    #@unittest.skip("Test data not yet pushed to casatestdata repository")
+    def test_timerange_value_default(self):
+        """test_timerange_value_default: Test default value for timerange"""
+        helper = TestTimeRangeHelper
+        params = helper.params(TimeSelectionPattern.VALUE_DEFAULT)
+        self._test_timerange(params)
+
+    #@unittest.skip("Test data not yet pushed to casatestdata repository")
+    def test_timerange_value_exact(self):
+        """test_timerange_value_exact: Test timerange selection by syntax 'T0'"""
+        helper = TestTimeRangeHelper
+        params = helper.params(TimeSelectionPattern.VALUE_EXACT)
+        self._test_timerange(params)
+
+    #@unittest.skip("Test data not yet pushed to casatestdata repository")
+    def test_timerange_value_gt(self):
+        """test_timerange_value_gt: Test timerange selection by syntax '>T0'"""
+        helper = TestTimeRangeHelper
+        params = helper.params(TimeSelectionPattern.VALUE_GT)
+        self._test_timerange(params)
+
+    #@unittest.skip("Test data not yet pushed to casatestdata repository")
+    def test_timerange_value_interval(self):
+        """test_timerange_value_interval: Test timerange selection by syntax 'T0+dT'"""
+        helper = TestTimeRangeHelper
+        params = helper.params(TimeSelectionPattern.VALUE_INTERVAL)
+        self._test_timerange(params)
+
+    #@unittest.skip("Test data not yet pushed to casatestdata repository")
+    def test_timerange_value_lt(self):
+        """test_timerange_value_lt: Test timerange selection by syntax '<T0'"""
+        helper = TestTimeRangeHelper
+        params = helper.params(TimeSelectionPattern.VALUE_LT)
+        self._test_timerange(params)
+
+    #@unittest.skip("Test data not yet pushed to casatestdata repository")
+    def test_timerange_value_range(self):
+        """test_timerange_value_default: Test default value for timerange"""
+        helper = TestTimeRangeHelper
+        params = helper.params(TimeSelectionPattern.VALUE_RANGE)
+        self._test_timerange(params)
+    
+    def _test_timerange(self,task_params,debug=False):
+        # Compute results
+        self._fetch_and_run(task_params)
+        # Compute reference results
+        ref_params = copy.deepcopy(task_params)
+        ref_params['outfile'] += '.ref'
+        TestTimeRangeHelper.expected_results(ref_params,debug)
+        # Compare results with reference
+        for suffix in [image_suffix,weight_suffix]:
+            img_file = task_params['outfile'] + suffix
+            ref_img_file = ref_params['outfile'] + suffix
+            self.assertTrue(os.path.exists(img_file))
+            self.assertTrue(os.path.exists(ref_img_file))
+            try:
+                with toolmanager(img_file, image) as ia:
+                    img_data = ia.getchunk()
+                    img_mask = ia.getchunk(getmask=True)
+                with toolmanager(ref_img_file, image) as ref_ia:
+                    ref_img_data = ref_ia.getchunk()
+                    ref_img_mask = ref_ia.getchunk(getmask=True)
+                self.assertEqual(img_data.shape, ref_img_data.shape)
+                self.assertTrue(numpy.allclose(img_data,ref_img_data,rtol=0.0))
+                self.assertTrue(numpy.array_equal(img_mask,ref_img_mask))
+            finally:
+                if not debug:
+                    remove_table(img_file)
+                    remove_table(ref_img_file)
+
+
+
     ####################
     # Helper functions
     ####################
@@ -2178,7 +2540,7 @@ class sdimaging_test_flag(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.rawfile)
-        shutil.copytree(os.path.join(self.datapath,self.rawfile), self.rawfile)
+        shutil.copytree(os.path.join(self.datapath, self.rawfile), self.rawfile)
         remove_table(self.outfile)
         default(sdimaging)
         with tbmanager(self.rawfile) as tb:
@@ -2246,12 +2608,12 @@ class sdimaging_test_flag(sdimaging_unittest_base):
 
     def _set_data_ranges(self, chanmerge=False):
         xn = 2
-        xw = self.imsize[0]//xn
+        xw = self.imsize[0] // xn
         self.x_range = []
         for i in range(xn):
             self.x_range.append([xw*i, xw*(i+1)])
         yn = 3
-        yw = self.imsize[1]//yn
+        yw = self.imsize[1] // yn
         self.y_range = []
         for i in range(yn):
             self.y_range.append([yw*i, yw*(i+1)])
@@ -2288,8 +2650,8 @@ class sdimaging_test_flag(sdimaging_unittest_base):
     def _get_refmask(self, file, chanmerge=False):
         res = []
         with tbmanager(file) as tb:
-            for i in [0, self.imsize[0]//2]:
-                for j in [0, self.imsize[1]//3, self.imsize[1]*2//3]:
+            for i in [0, self.imsize[0] // 2]:
+                for j in [0, self.imsize[1] // 3, self.imsize[1] * 2 // 3]:
                     k_range = [0] if chanmerge else [0, 5, 9]
                     for k in k_range:
                         res.append(tb.getcell('PagedArray', 0)[i][j][0][k].real)
@@ -2298,8 +2660,8 @@ class sdimaging_test_flag(sdimaging_unittest_base):
     def _get_refweight(self, file, chanmerge=False):
         res = []
         with tbmanager(file) as tb:
-            for i in [0, self.imsize[0]//2]:
-                for j in [0, self.imsize[1]//3, self.imsize[1]*2//3]:
+            for i in [0, self.imsize[0] // 2]:
+                for j in [0, self.imsize[1] // 3, self.imsize[1] * 2 // 3]:
                     k_range = [0] if chanmerge else [0, 5, 9]
                     for k in k_range:
                         res.append(tb.getcell('map', 0)[i][j][0][k].real)
@@ -2308,8 +2670,8 @@ class sdimaging_test_flag(sdimaging_unittest_base):
     def _get_refvalues(self, file, chanmerge=False):
         res = []
         with tbmanager(file) as tb:
-            for i in [self.imsize[0]//2, 0]:
-                for j in [0, self.imsize[1]//3, self.imsize[1]*2//3]:
+            for i in [self.imsize[0] // 2, 0]:
+                for j in [0, self.imsize[1] // 3, self.imsize[1] * 2 // 3]:
                     irow = self.imsize[0]*j+i
                     if chanmerge:
                         if (tb.getcell('FLAG', irow)[0]==True).all():
@@ -2344,6 +2706,7 @@ class sdimaging_test_flag(sdimaging_unittest_base):
                         diff_value = abs(val[i][j][0][k]-ref_value)
                         self.assertTrue(diff_value < tol)
 
+
 class sdimaging_test_polflag(sdimaging_unittest_base):
     """
     Test imaging of an MS one of polarization (XX) is completely flagged.
@@ -2376,7 +2739,7 @@ class sdimaging_test_polflag(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.infiles)
-        shutil.copytree(os.path.join(self.datapath,self.infiles), self.infiles)
+        shutil.copytree(os.path.join(self.datapath, self.infiles), self.infiles)
         remove_tables_starting_with(self.prefix)
 
         # Common task parameters of the class
@@ -2390,7 +2753,7 @@ class sdimaging_test_polflag(sdimaging_unittest_base):
 
     def tearDown(self):
         remove_table(self.infiles)
-        # Since the data is flagged by flagdata, flagversions directory 
+        # Since the data is flagged by flagdata, flagversions directory
         # is automatically created. This must be removed
         flagversions = self.infiles + '.flagversions'
         remove_table(flagversions)
@@ -2474,6 +2837,7 @@ class sdimaging_test_polflag(sdimaging_unittest_base):
         outfile = self.outfile + image_suffix
         self._checkstats(outfile,refstats,atol=1.e-5,region=box)
 
+
 class sdimaging_test_mslist(sdimaging_unittest_base):
     """
     Test more than one MSes as inputs
@@ -2519,7 +2883,7 @@ class sdimaging_test_mslist(sdimaging_unittest_base):
         remove_tables_starting_with(self.outfile)
         for name in self.infiles:
             remove_table(name)
-            shutil.copytree(os.path.join(self.datapath,self.org_ms), name)
+            shutil.copytree(os.path.join(self.datapath, self.org_ms), name)
 
         default(sdimaging)
         self.default_param = dict(infiles = self.infiles,
@@ -2538,7 +2902,7 @@ class sdimaging_test_mslist(sdimaging_unittest_base):
             remove_tables_starting_with(self.outfile)
             for name in self.infiles:
                 remove_table(name)
-                    
+
         self.assertTrue(self.cache_validator.validate())
 
     def run_test(self, task_param=None,refstats=None):
@@ -2602,7 +2966,7 @@ class sdimaging_test_restfreq(sdimaging_unittest_base):
     - the default cell size of the image
     - the beam size of the image
     """
-    datapath=ctsys_resolve('regression/unittest/sdimaging')
+    datapath=ctsys_resolve('unittest/tsdimaging/')
     infiles = 'selection_spw.ms'
     outfile = 'sdimaging_restfreq.im'
     param_base = dict(infiles=infiles,outfile=outfile,intent="",
@@ -2629,7 +2993,7 @@ class sdimaging_test_restfreq(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.infiles)
-        shutil.copytree(os.path.join(self.datapath,self.infiles), self.infiles)
+        shutil.copytree(os.path.join(self.datapath, self.infiles), self.infiles)
         default(sdimaging)
         self.param = self.param_base.copy()
 
@@ -2641,7 +3005,9 @@ class sdimaging_test_restfreq(sdimaging_unittest_base):
 
     def run_test(self, restfreq_ref, beam_ref, cell_ref, stats, **kwargs):
         self.param.update(**kwargs)
-        sdimaging(**self.param)
+        status = sdimaging(**self.param)
+        if status is False:
+            return status
         stats.pop('sumsq')
         outfile = self.outfile + image_suffix
         self._checkfile(outfile)
@@ -2736,10 +3102,17 @@ class sdimaging_test_restfreq(sdimaging_unittest_base):
         cell_ref = refs['cell']
         stats = construct_refstat_uniform(self.unifval,[0, 0, 0, 0],
                                           [7 , 7 ,  0,  9])
-        with self.assertRaises(AssertionError):
-            self.run_test(restfreq, beam_ref, cell_ref, stats,
-                          restfreq=restfreq,imsize=[8,8], outframe='lSrK')
-        print('test_unallowed_outframe: failed as expected')
+        if is_CASA6:
+            with self.assertRaises(AssertionError):
+                self.run_test(restfreq, beam_ref, cell_ref, stats,
+                              restfreq=restfreq,imsize=[8,8], outframe='lSrK')
+            print('test_unallowed_outframe: failed as expected')
+        else:
+            self.assertFalse(
+                self.run_test(restfreq, beam_ref, cell_ref, stats,
+                              restfreq=restfreq,imsize=[8,8], outframe='lSrK')
+            )
+
 
 ###
 #
@@ -2760,7 +3133,7 @@ class sdimaging_test_mapextent(sdimaging_unittest_base):
                                only selected data
         test_ephemeris -- Verify phasecenter for ephemeris source
     """
-    datapath=ctsys_resolve('regression/unittest/sdimaging')
+    datapath=ctsys_resolve('unittest/tsdimaging/')
     infiles_ephem = ['Uranus1.cal.Ant0.spw34.ms',
                      'Uranus2.cal.Ant0.spw34.ms']
     infiles_selection = 'selection_misc.ms'
@@ -2778,11 +3151,10 @@ class sdimaging_test_mapextent(sdimaging_unittest_base):
                   'gridfunction': 'BOX',
                   'outfile': outfile,
                   'intent': ""}
-    
-    
+
     def __copy_table(self, f):
         remove_table(f)
-        copytree_ignore_subversion(self.datapath, f)
+        shutil.copytree(os.path.join(self.datapath, f), f)
 
     def setUp(self):
         self.cache_validator = TableCacheValidator()
@@ -2797,7 +3169,7 @@ class sdimaging_test_mapextent(sdimaging_unittest_base):
         remove_table(self.infiles_azel)
         #remove_table(self.outfile)
         remove_tables_starting_with(self.outfile)
-        
+
         self.assertTrue(self.cache_validator.validate())
 
     def run_test(self, **kwargs):
@@ -2825,10 +3197,10 @@ class sdimaging_test_mapextent(sdimaging_unittest_base):
             blc_ref[0] -= 360.0
         #self.verify_mapextent(npix_ref, blc_ref, trc_ref)
         # resulting map contain reference position
-        print('npix', npix, 'npix_ref', npix_ref)
-        print('blc', blc, 'blc_ref', blc_ref)
-        print('trc', trc, 'trc_ref', trc_ref)
-        print('extent', extent)
+        print('npix {} npix_ref {}'.format(npix, npix_ref))
+        print('blc {} blc_ref {}'.format(blc, blc_ref))
+        print('trc {} trc_ref {}'.format(trc, trc_ref))
+        print('extent {}'.format(extent))
         # check if map area covers whole pointing data
         # this is done by comparing blc and trc with their references
         # that are usually computed from actual distribution of
@@ -2921,7 +3293,7 @@ class sdimaging_test_ephemeris(sdimaging_unittest_base):
                     datacolumn='float_data')
     """
 
-    datapath=ctsys_resolve('regression/unittest/sdimaging')
+    datapath=ctsys_resolve('unittest/tsdimaging/')
     infiles = 'ephemtest.spw18.ms'
     ephtab  = infiles + '/FIELD/EPHEM0_Sol_58327.6.tab'
     outfile = 'sdimaging_test_ephemeris.im'
@@ -2938,11 +3310,10 @@ class sdimaging_test_ephemeris(sdimaging_unittest_base):
                   'gridfunction': 'BOX',
                   'outfile': outfile,
                   'intent': ""}
-    
-    
+
     def __copy_table(self, f):
         remove_table(f)
-        copytree_ignore_subversion(self.datapath, f)
+        shutil.copytree(os.path.join(self.datapath, f), f)
 
     def setUp(self):
         self.cache_validator = TableCacheValidator()
@@ -2954,7 +3325,7 @@ class sdimaging_test_ephemeris(sdimaging_unittest_base):
     def tearDown(self):
         remove_table(self.infiles)
         remove_tables_starting_with(self.outfile)
-        
+
         self.assertTrue(self.cache_validator.validate())
 
     def run_test(self, **kwargs):
@@ -3095,7 +3466,7 @@ class sdimaging_test_interp(sdimaging_unittest_base):
     applied.
     Also, 'pointing6-2.ms' has 5 hours lag behind 'pointing6.ms'.
     """
-    datapath=ctsys_resolve('regression/unittest/sdimaging')
+    datapath = ctsys_resolve('unittest/tsdimaging/')
     params = dict(antenna = "0",
                   intent  = "*ON_SOURCE*",
                   gridfunction = "SF",
@@ -3108,10 +3479,9 @@ class sdimaging_test_interp(sdimaging_unittest_base):
     infiles = []
     outfiles = [] # have a list of outfiles as multiple task execution may occur in a test
 
-    
     def __copy_table(self, f):
         remove_table(f)
-        copytree_ignore_subversion(self.datapath, f)
+        shutil.copytree(os.path.join(self.datapath, f), f)
 
     def setUp(self):
         self.cache_validator = TableCacheValidator()
@@ -3141,7 +3511,7 @@ class sdimaging_test_interp(sdimaging_unittest_base):
 
         status = sdimaging(infiles=infiles, outfile=outfile, **self.params)
         self.assertIsNone(status, msg = 'sdimaging failed to execute')
-        outfile = outfile + '.image'
+        outfile = outfile.rstrip('/') + '.image'
         self._checkfile(outfile)
         self._check_weight_image(outfile)
 
@@ -3240,7 +3610,7 @@ class sdimaging_test_interp_old(sdimaging_unittest_base):
     does work, while it should be hexagonal if linear interpolation, the old algorithm, is
     applied.
     """
-    datapath=ctsys_resolve('regression/unittest/sdimaging')
+    datapath = ctsys_resolve('unittest/tsdimaging/')
     params = dict(infiles = ['pointing6.ms'],
                   outfile = "pointing6.out",
                   antenna = "0",
@@ -3253,10 +3623,9 @@ class sdimaging_test_interp_old(sdimaging_unittest_base):
                   pointingcolumn = "direction")
     outfile = params['outfile']
 
-    
     def __copy_table(self, f):
         remove_table(f)
-        copytree_ignore_subversion(self.datapath, f)
+        shutil.copytree(os.path.join(self.datapath, f), f)
 
     def setUp(self):
         self.cache_validator = TableCacheValidator()
@@ -3269,7 +3638,7 @@ class sdimaging_test_interp_old(sdimaging_unittest_base):
         for infile in self.params['infiles']:
             remove_table(infile)
         remove_tables_starting_with(self.outfile)
-        
+
         self.assertTrue(self.cache_validator.validate())
 
     def run_test(self, **kwargs):
@@ -3358,12 +3727,12 @@ class sdimaging_test_clipping(sdimaging_unittest_base):
         outfile = self.outfile + image_suffix
         remove_table(outfile)
         remove_table(self.outfile + '.weight')
-        #remove_table(self.outfile + '.psf') #CAS-10893 TODO: uncomment once true PSF image is available
+        #remove_table(self.outfile + '.psf') # CAS-10893 TODO: uncomment once true PSF image is available
         outfile_ref = self.outfile_ref + image_suffix
         remove_table(outfile_ref)
         remove_table(self.outfile_ref + '.weight')
-        #remove_table(self.outfile_ref + '.psf') #CAS-10893 TODO: uncomment once true PSF image is available
-    
+        #remove_table(self.outfile_ref + '.psf') # CAS-10893 TODO: uncomment once true PSF image is available
+
     def _test_clipping(self, infiles, is_clip_effective=True):
         if isinstance(infiles, str):
             self._test_clipping([infiles], is_clip_effective)
@@ -3372,7 +3741,7 @@ class sdimaging_test_clipping(sdimaging_unittest_base):
         for infile in infiles:
             self.assertTrue(infile in self.data_list)
             self.assertFalse(os.path.exists(infile))
-            copytree_ignore_subversion(self.datapath, infile)
+            shutil.copytree(os.path.join(self.datapath, infile), infile)
 
         # image with clipping
         outfile = self.outfile
@@ -3433,7 +3802,7 @@ class sdimaging_test_clipping(sdimaging_unittest_base):
                 finally:
                     mymsmd.close()
 
-            print('### gridmeta', gridmeta)
+            print('### gridmeta {}'.format(gridmeta))
             for ira in range(imsize):
                 for idec in range(imsize):
                     meta = gridmeta[ira][idec]
@@ -3451,22 +3820,22 @@ class sdimaging_test_clipping(sdimaging_unittest_base):
                     data = numpy.asarray(grid[ira][idec], dtype=numpy.float64)
                     if len(data) < 3:
                         continue
-                    print('### ira', ira, 'idec', idec, 'data', data)
+                    print('### ira {} idec {} data {}'.format(ira, idec, data))
                     for ichan in range(data.shape[1]):
                         slice = data[:,ichan]
                         argmin = numpy.argmin(slice)
                         argmax = numpy.argmax(slice)
-                        print('### ira', ira, 'idec', idec, 'argmin', argmin, 'argmax', argmax)
+                        print('### ira {} idec {} argmin {} argmax {}'.format(ira, idec, argmin, argmax))
                         for imeta in (argmin, argmax):
                             infile, irow = gridmeta[ira][idec][imeta]
                             mytb.open(infile, nomodify=False)
                             try:
-                                print('### clip', infile, 'row', irow, 'chan', ichan, 'data', mytb.getcell('FLOAT_DATA', irow))
+                                print('### clip {} row {} chan {} data {}'.format(infile, irow, ichan, mytb.getcell('FLOAT_DATA', irow)))
                                 #mytb.putcell('FLAG_ROW', irow, True)
                                 flag = mytb.getcell('FLAG', irow)
-                                print('### flag (before)', flag)
+                                print('### flag (before) {}'.format(flag))
                                 flag[0,ichan] = True
-                                print('### flag (after)', flag)
+                                print('### flag (after) {}'.format(flag))
                                 mytb.putcell('FLAG', irow, flag)
                             finally:
                                 mytb.close()
@@ -3492,10 +3861,10 @@ class sdimaging_test_clipping(sdimaging_unittest_base):
         reference_mask = myia.getchunk(getmask=True)
         myia.close()
 
-        print('### result', result.flatten())
-        print('### mask', result_mask.flatten())
-        print('### reference', reference.flatten())
-        print('### mask', reference_mask.flatten())
+        print('### result {}'.format(result.flatten()))
+        print('### mask {}'.format(result_mask.flatten()))
+        print('### reference {}'.format(reference.flatten()))
+        print('### mask {}'.format(reference_mask.flatten()))
 
         self.assertTrue(numpy.all(result_mask == reference_mask))
 
@@ -3595,7 +3964,7 @@ class sdimaging_test_projection(sdimaging_unittest_base):
         self.cache_validator = TableCacheValidator()
 
         remove_table(self.rawfile)
-        shutil.copytree(os.path.join(self.datapath,self.rawfile), self.rawfile)
+        shutil.copytree(os.path.join(self.datapath, self.rawfile), self.rawfile)
         # Common task parameters of the class
         self.task_param = dict(infiles=self.rawfile,mode=self.mode,
                                outfile=self.outfile,intent='OBSERVE_TARGET_ON_SOURCE',
@@ -3635,7 +4004,7 @@ class sdimaging_test_projection(sdimaging_unittest_base):
         spw = '0'
         self.task_param.update(dict(projection=projection, spw=spw))
         msg = 'unallowed'
-        self.run_exception_case(self.task_param, msg, expected_type=AssertionError)
+        self.run_parameter_verification_test(self.task_param, msg, expected_type=AssertionError)
         outfile = self.task_param['outfile'].rstrip('/') + '.image'
         self.assertFalse(os.path.exists(outfile))
 
@@ -3756,16 +4125,16 @@ class sdimaging_test_output(sdimaging_unittest_base):
     """
     Tests to check if only appropriate images are output
     """
+    datapath = ctsys_resolve('unittest/tsdimaging/')
     params = dict(infiles = ['selection_misc.ms'],
                   outfile = "outmisc",
                   imsize = [80,80], # to suppress warning messages
                   intent = '')
     outfile = params['outfile']
 
-    
     def __copy_table(self, f):
         remove_table(f)
-        copytree_ignore_subversion(self.datapath, f)
+        shutil.copytree(os.path.join(self.datapath, f), f)
 
     def setUp(self):
         self.cache_validator = TableCacheValidator()
@@ -3778,7 +4147,7 @@ class sdimaging_test_output(sdimaging_unittest_base):
         for infile in self.params['infiles']:
             remove_table(infile)
         remove_tables_starting_with(self.outfile)
-        
+
         self.assertTrue(self.cache_validator.validate())
 
     def run_test(self, **kwargs):
@@ -3796,14 +4165,14 @@ class sdimaging_test_output(sdimaging_unittest_base):
 
         # check data that must be output
         for suffix in ['.image', '.weight']:
-            self.assertTrue(os.path.exists(self.outfile+suffix), msg=suffix+' not found.')
+            self.assertTrue(os.path.exists(self.outfile + suffix), msg=suffix+' not found.')
         # check data that must not be output
         for suffix in ['.sumwt', '.psf']:
-            self.assertFalse(os.path.exists(self.outfile+suffix), msg=suffix+' exists though it should not.')
+            self.assertFalse(os.path.exists(self.outfile + suffix), msg=suffix+' exists though it should not.')
 
 
 class sdimaging_antenna_move(sdimaging_unittest_base):
-    datapath = ctsys_resolve('visibilities/almasd')
+    datapath = ctsys_resolve('unittest/tsdimaging/')
     infiles = ['PM04_A108.ms', 'PM04_T704.ms']
     outfile = 'antenna_move'
 
@@ -3926,11 +4295,12 @@ def calc_mapproperty(statistics):
     return {'extent': numpy.array([dra, ddec]), 'npix': npix,
             'blc': numpy.array([blcra, blcdec]), 'trc': numpy.array([trcra, trcdec])}
 
-
 def suite():
     return [
-            sdimaging_test0,sdimaging_test1,
-            sdimaging_test2,sdimaging_test3,
+            sdimaging_test0,
+            sdimaging_test1,
+            sdimaging_test2,
+            sdimaging_test3,
             sdimaging_test_autocoord,
             sdimaging_test_selection,
             sdimaging_test_flag,
@@ -3945,6 +4315,7 @@ def suite():
             sdimaging_test_output,
             sdimaging_antenna_move
             ]
+
 
 if is_CASA6:
     if __name__ == '__main__':

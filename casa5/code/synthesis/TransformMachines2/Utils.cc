@@ -1211,6 +1211,7 @@ namespace casa{
   
   casacore::TableRecord SynthesisUtils::getCFParams(const casacore::String& Dir,
 						    const casacore::String& fileName,
+						    casacore::IPosition& cfShape,
 						    casacore::Array<Complex>& pixelBuffer,
 						    casacore::CoordinateSystem& coordSys, 
 						    casacore::Double& sampling,
@@ -1225,6 +1226,7 @@ namespace casa{
       {
 	//casacore::Table tThisCF(Dir+'/'+fileName);
 	casacore::PagedImage<casacore::Complex> thisCF(Dir+'/'+fileName);
+	cfShape = thisCF.shape();
 	if (loadPixels) pixelBuffer.assign(thisCF.get());
 	casacore::TableRecord miscinfo;
 	if (loadMiscInfo)

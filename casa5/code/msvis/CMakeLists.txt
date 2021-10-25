@@ -112,6 +112,8 @@ casa_add_library( msvis
   MSVis/statistics/Vi2StatsUVRangeIterator.cc
   MSVis/statistics/Vi2StatsWeightsIterator.cc)
 
+target_link_libraries(libmsvis -pthread)
+
 install (FILES
 	MSVis/AsynchronousInterface.h
 	MSVis/AsynchronousInterface2.h

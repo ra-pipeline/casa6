@@ -172,6 +172,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //  virtual void ComputeResiduals(VisBuffer2&vb, casacore::Bool useCorrected) {};
     virtual void setCFCache(casacore::CountedPtr<CFCache>& cfc, const casacore::Bool resetCFC=true);
+    void gridImgWeights(const VisBuffer2& vb);
+    
 
   protected:
     template <class T>
