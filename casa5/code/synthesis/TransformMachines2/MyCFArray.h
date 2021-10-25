@@ -67,6 +67,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void setValues(const casacore::Complex* values, const unsigned igrp,const unsigned nx, const unsigned ny, const unsigned polNdx, const unsigned freqNdx)
     {
       auto& pix = m_values[igrp];
+      auto& ext = m_extent[igrp];
       
       unsigned k=0;
       for (unsigned j=0; j<ny; j++)
