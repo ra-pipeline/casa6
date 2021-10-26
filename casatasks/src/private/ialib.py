@@ -3,42 +3,17 @@ from __future__ import absolute_import
 import os
 from stat import S_ISDIR, ST_MODE
 
-from casatasks.private.casa_transition import is_CASA6
-if is_CASA6:
-    from casatools import image
-    from casatools import ctsys
+from casatools import ctsys, image, regionmanager
+import numpy as np
+import dask.array as da
 
-    from .. import casalog
-    from . import cvt
+from .. import casalog
+from . import cvt
 
-    locimage = image
+locimage = image
 
-    def _getvestr():
-        return 'version: ' + ctsys.version_info( )
-
-else:
-    from taskinit import find_casa
-    from init_tools import iatool
-
-    locimage = iatool
-
-    def _getvestr():
-        try:
-            vestr = 'version :'
-            casa = find_casa()
-            # Don't use myclog.version(); it also prints to the
-            # logger, which is confusing.
-            vestr += casa['build']['version'] + ' '
-            #vestr += casa['source']['url']
-            #vestr += ' rev. ' + casa['source']['revision']
-            vestr += ' ' + casa['build']['time']
-        except Exception as instance:
-            if hasattr(myclog, 'version'):
-                # Now give it a try.
-                vestr += myclog.version()
-            else:
-                vestr += ' could not be determined' # We tried.
-        return vestr
+def _getvestr():
+    return 'version: ' + ctsys.version_info( )
 
 def write_image_history(myia, tname, param_names, param_vals, myclog=None):
     """
@@ -131,4 +106,59 @@ def get_created_images(outfile, target_time):
         if os.path.basename(path).startswith(base):
             created_images.append(path)
     return created_images
+
+def pixels_to_da(myia, chunksize):
+    """
+    Convert casa 6 image pixel values to dask array
+    myia - attached image tool
+    chunksize - chunk size of the output dask array
+    return - dask array of image pixel values
+    """
+    shape = myia.shape()
+    ndim = len(shape)
+    if ndim == 2 or np.prod(shape) <= 2e7:
+        # should easily fit in memory
+        return da.from_array(myia.getchunk(), chunks=chunksize)
+    else:
+        # too big to reliably load all pixels into memory at once, so
+        # read in one channel/stokes at a time
+        # I cannot figure out a general way to set portions of the
+        # dask array that is independent of the dimensions of the
+        # image, so I'm afraid it will have to be done based
+        # on the number of dimensions. Yuck.
+        if ndim > 4:
+            raise RuntimeError('Cannot handle large images with >4 dimensions yet')
+        blc = ndim * [0]
+        trc = shape.copy()
+        _rg = regionmanager()
+        if ndim == 3:
+            x = concat_planes(myia, 2, blc, trc)
+            return da.rechunk(x, chunksize)
+        else:
+            # ndim is 4
+            outer_da_list = []
+            for i in range(shape[2]):
+                blc[2] = i
+                trc[2] = i
+                outer_da_list.append(concat_planes(myia, 3, blc, trc))
+            x = da.concatenate(outer_da_list, axis=2)
+            return da.rechunk(x, chunksize)
+
+def concat_planes(myia, axis, blc, trc):
+    """
+    Concatenate image planes into a dask array along the specified axis
+    myia - attached image tool
+    blc, trc set the limits of the axes along which concatenation does not occur.
+    blc trc should have length equal to the number of image dimensions, blc[axis]
+    and trc[axis] will be updated by this function
+    """
+    shape = myia.shape()
+    _rg = regionmanager()
+    da_list = []
+    for i in range(shape[axis]):
+        blc[axis] = i
+        trc[axis] = i
+        reg = _rg.box(blc, trc)
+        da_list.append(da.from_array(myia.getregion(region=reg)))
+    return da.concatenate(da_list, axis=axis)
 

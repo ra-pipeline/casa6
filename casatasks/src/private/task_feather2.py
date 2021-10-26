@@ -4,6 +4,9 @@ import os
 from casatasks.private.casa_transition import is_CASA6
 from casatools import image, quanta, table
 from casatasks import casalog
+
+from .ialib import pixels_to_da
+
 import numpy as np
 import dask.array as da
 
@@ -137,40 +140,8 @@ def feather2(
     _ia.open(highres)
     _ia1.open(lowres)
     try:
-        if ndim == 2 or np.prod(highres_shape) <= 1e8:
-            # should easily fit in memory
-            highres_pix = da.from_array(_ia.getchunk(), chunks=chunksize)
-            lowres_pix = da.from_array(_ia1.getchunk(), chunks=chunksize)
-        else:
-            # too big to reliably load all pixels into memory at once, so
-            # read in one channel/stokes at a time
-            highres_pix = da.from_delayed(0.0, shape, chunks=chunksize)
-            lowres_pix = da.from_delayed(0.0, shape, chunks=chunksize)
-            # I cannot figure out a general way to set portions of the
-            # dask array that is independent of the dimensions of the
-            # image, so I'm afraid it will have to be done based
-            # on the number of dimensions. Yuck.
-            blc = ndim * [0]
-            trc = highres_shape.copy()
-            if ndim == 3:
-                for i in range(highres_shape[2]):
-                    blc[2] = i
-                    trc[2] = i
-                    reg = _rg.box(blc, trc)
-                    highres_pix[:, :, i] = _ia.getregion(region=reg)
-                    lowres_pix[:, :, i] = _ia1.getregion(region=reg)
-            else:
-                # ndim = 4
-                for i in range(highres_shape[2]):
-                    blc[2] = i
-                    trc[2] = i
-                    for j in range(highres_shape[3]):
-                        blc[3] = j
-                        trc[3] = j
-                        reg = _rg.box(blc, trc)
-                        highres_pix[:, :, i, j] = _ia.getregion(region=reg)
-                        lowres_pix[:, :, i, j] = _ia1.getregion(region=reg)
-        print('c highres_shape', highres_shape)
+        highres_pix = pixels_to_da(_ia, chunksize)
+        lowres_pix = pixels_to_da(_ia1, chunksize)
         highres_fft = da.fft.fft2(highres_pix, axes=[0, 1])
         lowres_fft = da.fft.fft2(lowres_pix, axes=[0, 1])
         highres_csys = _ia.coordsys()
@@ -188,7 +159,7 @@ def feather2(
                 stokes = lowres_coordtypes.index('Stokes')
             if spectral == -1 and stokes == -1:
                 raise RuntimeError(
-                    'Cannot find neither spectral nor stokes axes in an image '
+                    'Can find neither spectral nor stokes axes in an image '
                     + 'that has per-plane beams. Something is inconsistent'
                 )
             beam_ratio = da.zeros(lowres_shape)
@@ -244,8 +215,6 @@ def feather2(
         if ndim == 2 or np.prod(highres_shape) <= 1e8:
             # should easily fit in memory
             x = da.real(final).compute()
-            print('type(x)', type(x))
-            print('x shape', x.shape, 'image shape', _ia.shape())
             _ia.putchunk(x)
         _ia.done()
         _tb = table()
@@ -258,4 +227,4 @@ def feather2(
         _ia.done()
         _ia1.done()
         highres_csys.done()
-        
+
