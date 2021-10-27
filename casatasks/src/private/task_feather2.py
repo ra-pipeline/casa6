@@ -209,13 +209,9 @@ def feather2(
             beam_ratio /= lowres_beamarea
         combined_fft = highres_fft + beam_ratio*lowres_fft
         final = da.fft.ifft2(combined_fft, axes=[0, 1])
-
         _ia.fromshape(imagename, shape=highres_shape, csys=highres_csys.torecord())
         _ia.setbrightnessunit(highres_bunit)
-        if ndim == 2 or np.prod(highres_shape) <= 1e8:
-            # should easily fit in memory
-            x = da.real(final).compute()
-            _ia.putchunk(x)
+        ialib.da_to_pixels(da.real(final), _ia)
         _ia.done()
         _tb = table()
         _tb.open(highres)

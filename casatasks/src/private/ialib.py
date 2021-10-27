@@ -162,3 +162,57 @@ def concat_planes(myia, axis, blc, trc):
         da_list.append(da.from_array(myia.getregion(region=reg)))
     return da.concatenate(da_list, axis=axis)
 
+def da_to_pixels(arr, myia):
+    """
+    place the values of a dask array into an image
+    arr - the dask array from which to put values
+    myia - the attached image tool to which to put values
+    returns - True if successful
+    dask array and image must have the same shape
+    """
+    shape = myia.shape()
+    if not (arr.shape == shape).all():
+        raise RuntimeError('dask array and image must have the same shape')
+    ndim = len(shape)
+    if ndim > 4:
+        raise RuntimeError('More than 4 image dimensions are currently not supported')
+    blc = ndim * [0]
+    trc = shape.copy()
+    _rg = regionmanager()
+    if ndim == 2 or np.prod(shape) <= 2e7:
+        # should easily fit in memory
+        myia.putchunk(arr.compute())
+    elif ndim == 3:
+        nplanes = max(1, int(2e7/(shape[0]*shape[1])))
+        for i in range(0, shape[2], nplanes):
+            remaining = shape[2] - i
+            nplanes = min(nplanes, remaining)
+            blc[2] = i
+            trc[2] = i + nplanes - 1
+            reg = _rg.box(blc, trc)
+            myia.putregion(arr[:, :, i: i+nplanes].compute(), region=reg)
+    else:
+        # ndim must be 4
+        outer = 2
+        inner = 3
+        if shape[2] > shape[3]:
+            outer = 3
+            inner = 2
+        nplanes = max(1, int(2e7/(shape[0]*shape[1])))
+        for i in range(shape[outer]):
+            blc[outer] = i
+            trc[outer] = i
+            for j in range(0, shape[inner], nplanes):
+                remaining = shape[inner] - j
+                xplanes = min(nplanes, remaining)
+                blc[inner] = j
+                trc[inner] = j + xplanes - 1
+                reg = _rg.box(blc, trc)
+                if inner == 2:
+                    parr = arr[:, :, j: j+xplanes, i: i+1]
+                else:
+                    # inner must be 3
+                    parr = arr[:, :, i: i+1, j: j+xplanes]
+                myia.putregion(parr.compute(), region=reg)
+    return True
+
