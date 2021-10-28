@@ -1403,6 +1403,28 @@ endif()
 #SET(cuLBFGSB_LIBRARIES /home/tesla/mhsieh/work/dev/lbfgsb-gpu-master/build/culbfgsb/libcuLBFGSB.so)
 #SET(cuLBFGSB_INCLUDE_DIRS /home/tesla/mhsieh/work/dev/lbfgsb-gpu-master)
 
+# for opencv
+find_package(OpenCV REQUIRED)
+if( OpenCV_FOUND )
+  message (WARNING "OpenCV package is found")
+else()
+  message (WARNING "OpenCV package not found")
+endif()
+
+# If the package has been found, several variables will
+# be set, you can find the full list with descriptions
+# in the OpenCVConfig.cmake file.
+# Print some message showing some of them
+message(STATUS "OpenCV library status:")
+message(STATUS "    version: ${OpenCV_VERSION}")
+message(STATUS "    libraries: ${OpenCV_LIBS}")
+message(STATUS "    libraries path: ${OpenCV_LIB_DIR}")
+message(STATUS "    include path: ${OpenCV_INCLUDE_DIRS}")
+message(STATUS "    install path: ${OpenCV_INSTALL_PATH}")
+
+SET(OpenCV_DIR /usr/include/opencv/)
+
+
 casa_add_module( atmosphere )
 casa_add_module( casatools CASACORE )
 casa_add_module( stdcasa CASACORE )
@@ -1414,7 +1436,7 @@ casa_add_module( imageanalysis CASACORE components)
 casa_add_module( asdmstman CASACORE )
 casa_add_module( msvis CASACORE asdmstman ) # WarningsAsErrors)
 casa_add_module( mstransform CASACORE stdcasa imageanalysis msvis atmosphere)
-casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE ${CASAMPI} imageanalysis msvis mstransform LIBSAKURA)
+casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE ${CASAMPI} imageanalysis msvis mstransform LIBSAKURA OpenCV)
 casa_add_module( flagging CASACORE stdcasa casadbus synthesis casaqt QT4 msvis mstransform)
 casa_add_module( spectrallines CASACORE imageanalysis SQLITE)
 casa_add_module( guitools CASACORE QT4 QWT synthesis)

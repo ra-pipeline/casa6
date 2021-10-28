@@ -79,8 +79,14 @@ using Eigen::VectorXd;
 #include <synthesis/MeasurementEquations/objfunc_alglib.h>
 using namespace alglib;
 
+// for opencv
+#include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/highgui/highgui.hpp>
+#include <opencv2/opencv.hpp>
+
 using namespace casacore;
 using namespace std::chrono;
+//using namespace cv;
 
 namespace {
 
@@ -116,15 +122,15 @@ void computeHistogram(casacore::Matrix<casacore::Float>& input, unsigned *hist)
     for (Int ix=0; ix<nx; ix++)
     {
       int value = (int)input(ix, iy);
-      cout << "input i " << ix << " j " << iy << " = " << (int)input(ix, iy) << endl;
+      //cout << "input i " << ix << " j " << iy << " = " << (int)input(ix, iy) << endl;
       hist[value]++;
     }
   }
 
-  cout << "Total # of pixels: " << N << endl;
+  //cout << "Total # of pixels: " << N << endl;
   // debug
-  for(i = 0; i <= 255; i++) 
-    cout << "hist[" << i << "] = " << hist[i] << endl;
+  /*for(i = 0; i <= 255; i++) 
+    cout << "hist[" << i << "] = " << hist[i] << endl;*/
 }
 
 
@@ -174,7 +180,7 @@ void computeOtsusSegmentation(casacore::Matrix<casacore::Float>& input, unsigned
     {
       varMax = varBetween;
       threshold = i;
-      cout << "seg threshold " << i << " = " << threshold << " between " << varBetween << endl;
+      //cout << "seg threshold " << i << " = " << threshold << " between " << varBetween << endl;
     }
   }
   
@@ -1067,6 +1073,93 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
   writeMatrixToDisk("normACDirty", ACDirty);
   computeHistogram(ACDirty, hist);
   computeOtsusSegmentation(ACDirty, hist);
+
+
+  // try opencv
+  const char * file_name = "/export/home/genie-rhel/mhsieh/work/tests/ACDirtyCropped.png";
+  cv::Mat src_mat, srcrgb_mat, gray_mat, bk_mat;
+  src_mat = cv::imread(file_name);
+  /*Bool del;
+  const Float *ptr = ACDirty.getStorage(del);
+  float *dptr = const_cast<float*>(ptr);
+  src_mat = cv::Mat(psfShape_p(0), psfShape_p(1), CV_8UC1, dptr);*/
+  cout << "rows " << src_mat.rows << endl;
+  cout << "cols " << src_mat.cols << endl;
+
+  //2. Convert to gray image and apply canny edge detection
+  cv::cvtColor(src_mat, gray_mat, cv::COLOR_BGR2GRAY);
+  //cv::cvtColor(src_mat, srcrgb_mat, cv::COLOR_RGBA2RGB);
+  //cv::cvtColor(srcrgb_mat, gray_mat, cv::COLOR_RGB2GRAY);
+  
+  double minval; double maxval; cv::Point minLoc; cv::Point maxLoc;
+  cv::minMaxLoc(gray_mat, &minval, &maxval, &minLoc, &maxLoc);
+  cout << "maxLoc " << maxLoc << " max value " << maxval << endl;
+
+  cv::Mat roi_mat = gray_mat(cv::Rect(cv::Point(maxLoc.x-50, maxLoc.y-50), cv::Point(maxLoc.x+50, maxLoc.y+50)));
+  cv::namedWindow( "ROI", cv::WINDOW_AUTOSIZE );
+  cv::imshow("ROI", roi_mat);
+
+  //3. Find & process the contours
+  //3.1 find contours on the edge image.
+  //cv::Mat blur_mat;
+  //cv::GaussianBlur(gray_mat, blur_mat, cv::Size(5, 5), 0);
+  //cv::threshold(blur_mat, bk_mat, 0, 255, CV_THRESH_BINARY_INV | CV_THRESH_OTSU);
+  cv::threshold(gray_mat, bk_mat, 0, 255, CV_THRESH_BINARY | CV_THRESH_OTSU);
+  //cv::adaptiveThreshold(blur_mat, bk_mat, 255, cv::ADAPTIVE_THRESH_GAUSSIAN_C, CV_THRESH_BINARY_INV, 13, 0);
+  cv::namedWindow( "BK", cv::WINDOW_AUTOSIZE );
+  cv::imshow("BK", bk_mat);
+
+  cv::Mat mask = cv::Mat::zeros(gray_mat.size(), gray_mat.type());
+  cout << "src_mat type " << src_mat.type() << " gray_mat type " << gray_mat.type() << endl;
+  mask(cv::Rect(cv::Point(maxLoc.x-50, maxLoc.y-50), cv::Point(maxLoc.x+50, maxLoc.y+50))) = 255;
+  cv::Mat thresh_mat;
+  cv::bitwise_and(mask, bk_mat, thresh_mat);
+  cv::namedWindow( "thresh", cv::WINDOW_AUTOSIZE );
+  cv::imshow("thresh", thresh_mat);
+
+  vector< vector< cv::Point> > contours;
+  cv::findContours(thresh_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+
+  cv::Mat contour_mat;
+  contour_mat = src_mat.clone();
+  cv::drawContours(contour_mat, contours, -1, cv::Scalar(0), 2);  //draw contours on the image
+  
+  cv::Mat bounding_mat;
+  bounding_mat = src_mat.clone();
+
+  for(int i = 0; i < contours.size(); ++i)
+  {
+    //if (pointPolygonTest(contours[i], maxLoc, false) == 1) 
+    //{
+      cv::Rect rect;
+      rect = boundingRect(contours[i]);
+      cout << "contour " << i << " width " << rect.width << " height " << rect.height << endl;
+    //  break;
+    //}
+
+    /*cv::Point2f center;
+    float radius;
+    cv::minEnclosingCircle(contours[i], center, radius);*/
+
+    //draw contour property value at the contour center.
+    char buffer[64] = {0};    
+    sprintf(buffer, "width: %d, height: %d", rect.width, rect.height);
+    cv::putText(bounding_mat, buffer, cv::Point(maxLoc.x,maxLoc.y+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
+
+    //draw them on the bounding image.
+    cv::rectangle(bounding_mat, rect, cv::Scalar(0,0,255), 2);
+    //cv::circle(bounding_mat, center, radius, cv::Scalar(255, 0, 0), 2);
+  }
+
+  //4. show window
+  cv::namedWindow( "Source", cv::WINDOW_AUTOSIZE );
+  cv::namedWindow( "Contours", cv::WINDOW_AUTOSIZE );
+  cv::namedWindow( "Bounding", cv::WINDOW_AUTOSIZE );
+  cv::imshow("Source", src_mat);
+  cv::imshow("Contours", contour_mat);
+  cv::imshow("Bounding", bounding_mat);
+  cv::waitKey(0);
+  //############
 
 
   Vector<Double> deltas;
