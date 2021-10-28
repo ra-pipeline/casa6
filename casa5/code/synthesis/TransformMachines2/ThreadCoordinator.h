@@ -48,6 +48,7 @@ public:
   bool waitForCFReady_or_EoD()
   {
     std::unique_lock<std::mutex> lok(CF_mut);
+    if (!CF_ready) cerr << "...........Main thread waiting for CFReady..........." << endl;
     CF_cv.wait(lok, [this]{return CF_ready||eod;});
 
     CF_ready = false;
