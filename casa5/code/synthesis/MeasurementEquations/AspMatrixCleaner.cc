@@ -1065,31 +1065,40 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
 
   /// try otsu
   unsigned hist[256];
-  //ACDirty = ACDirty * 255 / maxvalue;
   cout << "diff " << maxVal - minVal << endl;
-  ACDirty = (ACDirty - minVal) * 255 / (maxVal - minVal); 
-  //ACDirty = ACDirty / float(maxVal - minVal);  
+  //ACDirty = (ACDirty - minVal) * 255 / (maxVal - minVal); // for OtsuSeg below
+  ACDirty = (ACDirty - minVal) / (maxVal - minVal); 
   cout << "writing out normACDirty image " << endl;
   writeMatrixToDisk("normACDirty", ACDirty);
-  computeHistogram(ACDirty, hist);
-  computeOtsusSegmentation(ACDirty, hist);
+  /*computeHistogram(ACDirty, hist);
+  computeOtsusSegmentation(ACDirty, hist);*/
+  cout << "before peak " << ACDirty(273,380) << endl;
+  cout << "before peak " << ACDirty(380,273) << endl;
 
 
   // try opencv
   const char * file_name = "/export/home/genie-rhel/mhsieh/work/tests/ACDirtyCropped.png";
   cv::Mat src_mat, srcrgb_mat, gray_mat, bk_mat;
-  src_mat = cv::imread(file_name);
-  /*Bool del;
+  //src_mat = cv::imread(file_name);
+  Bool del;
   const Float *ptr = ACDirty.getStorage(del);
   float *dptr = const_cast<float*>(ptr);
-  src_mat = cv::Mat(psfShape_p(0), psfShape_p(1), CV_8UC1, dptr);*/
+  //src_mat = cv::Mat(psfShape_p(0), psfShape_p(1), CV_8UC1, dptr);
+  src_mat = cv::Mat(psfShape_p(0), psfShape_p(1), CV_32F, dptr);
+  src_mat.convertTo(gray_mat, CV_8UC1, 255);
   cout << "rows " << src_mat.rows << endl;
   cout << "cols " << src_mat.cols << endl;
+  cout << "depth " << src_mat.channels() << endl;
+  cout << "after peak " << src_mat.at<float>(273,380) << endl;
+  cout << "after peak " << src_mat.at<float>(380,273) << endl;
 
   //2. Convert to gray image and apply canny edge detection
-  cv::cvtColor(src_mat, gray_mat, cv::COLOR_BGR2GRAY);
+  ////cv::cvtColor(src_mat, gray_mat, cv::COLOR_BGR2GRAY);
+  //gray_mat = src_mat.clone();
   //cv::cvtColor(src_mat, srcrgb_mat, cv::COLOR_RGBA2RGB);
   //cv::cvtColor(srcrgb_mat, gray_mat, cv::COLOR_RGB2GRAY);
+  cv::namedWindow( "gray", cv::WINDOW_AUTOSIZE );
+  cv::imshow("gray", gray_mat);
   
   double minval; double maxval; cv::Point minLoc; cv::Point maxLoc;
   cv::minMaxLoc(gray_mat, &minval, &maxval, &minLoc, &maxLoc);
@@ -1118,7 +1127,8 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
   cv::imshow("thresh", thresh_mat);
 
   vector< vector< cv::Point> > contours;
-  cv::findContours(thresh_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+  ////cv::findContours(thresh_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+  cv::findContours(bk_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
 
   cv::Mat contour_mat;
   contour_mat = src_mat.clone();
@@ -1129,26 +1139,26 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
 
   for(int i = 0; i < contours.size(); ++i)
   {
-    //if (pointPolygonTest(contours[i], maxLoc, false) == 1) 
-    //{
+    if (pointPolygonTest(contours[i], maxLoc, false) == 1) 
+    {
       cv::Rect rect;
       rect = boundingRect(contours[i]);
       cout << "contour " << i << " width " << rect.width << " height " << rect.height << endl;
-    //  break;
-    //}
 
-    /*cv::Point2f center;
-    float radius;
-    cv::minEnclosingCircle(contours[i], center, radius);*/
+      /*cv::Point2f center;
+      float radius;
+      cv::minEnclosingCircle(contours[i], center, radius);*/
 
-    //draw contour property value at the contour center.
-    char buffer[64] = {0};    
-    sprintf(buffer, "width: %d, height: %d", rect.width, rect.height);
-    cv::putText(bounding_mat, buffer, cv::Point(maxLoc.x,maxLoc.y+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
+      //draw contour property value at the contour center.
+      char buffer[64] = {0};    
+      sprintf(buffer, "width: %d, height: %d", rect.width, rect.height);
+      cv::putText(bounding_mat, buffer, cv::Point(maxLoc.x,maxLoc.y+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
 
-    //draw them on the bounding image.
-    cv::rectangle(bounding_mat, rect, cv::Scalar(0,0,255), 2);
-    //cv::circle(bounding_mat, center, radius, cv::Scalar(255, 0, 0), 2);
+      //draw them on the bounding image.
+      cv::rectangle(bounding_mat, rect, cv::Scalar(0,0,255), 2);
+      //cv::circle(bounding_mat, center, radius, cv::Scalar(255, 0, 0), 2);
+      break;
+    }
   }
 
   //4. show window
