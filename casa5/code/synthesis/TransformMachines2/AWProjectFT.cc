@@ -1806,10 +1806,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     // Take care of translation of Bools to Integer
     makingPSF=dopsf;
+
+    // std::chrono::time_point<std::chrono::steady_clock> 
+    //   startTime=std::chrono::steady_clock::now();
     
     try
       {
+	// std::chrono::time_point<std::chrono::steady_clock> 
+	//   findCFTime=std::chrono::steady_clock::now();
+
 	findConvFunction(*image, vb);
+
+	// std::chrono::duration<double> duration_findCF = std::chrono::steady_clock::now() - findCFTime;
+	// cerr << "    findCF: " << duration_findCF.count() << endl;
       }
     catch(AipsError& x)
       {
@@ -1823,6 +1832,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //const Matrix<Float> *imagingweight;
     //imagingweight=&(vb.imagingWeight());
+
+    // std::chrono::time_point<std::chrono::steady_clock> 
+    //   interpolateFTime=std::chrono::steady_clock::now();
+
     Matrix<Float> imagingweight;
     getImagingWeight(imagingweight, vb);
 
@@ -1833,6 +1846,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     interpolateFrequencyTogrid(vb, imagingweight,data, flags, elWeight, type);
 
+    // std::chrono::duration<double> duration_inter = std::chrono::steady_clock::now() - interpolateFTime;
+    // cerr << "    interpolate: " << duration_inter.count() << endl;
+
     //    
     // Get the uvws in a form that Fortran can use and do that
     // necessary phase rotation. On a Pentium Pro 200 MHz when null,
@@ -1840,6 +1856,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // noticeable for Stokes I continuum and irrelevant for other
     // cases.
     //
+
+    // std::chrono::time_point<std::chrono::steady_clock> 
+    //   uvwTime=std::chrono::steady_clock::now();
     Matrix<Double> uvw(negateUV(vb));
     
     Vector<Double> dphase(vb.nRows());
@@ -1848,8 +1867,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //rotateUVW(uvw, dphase, vb);
     girarUVW(uvw, dphase, vb);
     refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
-    
     //Here we redo the match or use previous match
+
+    // std::chrono::duration<double> duration_uvw = std::chrono::steady_clock::now() - uvwTime;
+    // cerr << "    UVW: " << duration_uvw.count() << endl;
     
     //Channel matching for the actual spectral window of buffer
 
@@ -1857,6 +1878,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     VBStore vbs;
     Vector<Int> gridShape = griddedData2.shape().asVector();
     setupVBStore(vbs,vb, elWeight,data,uvw,flags, dphase,dopsf,gridShape);
+
+    // std::chrono::duration<double> duration = std::chrono::steady_clock::now() - startTime;
+    // cerr << "Prepare VB time: " << duration.count() << endl;
 
     if (useDoubleGrid_p)
       {

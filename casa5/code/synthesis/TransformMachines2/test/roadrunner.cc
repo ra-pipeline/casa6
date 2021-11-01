@@ -1551,8 +1551,6 @@ int main(int argc, char **argv)
 
   casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
   ThreadCoordinator thcoord;
-  int spwNdx=0;
-  int nVB=0;
   int nDataPol;
   thcoord.newCF=false;
 
@@ -1576,8 +1574,10 @@ int main(int argc, char **argv)
 			   std::ref(spwRefFreqList),
 			   std::ref(nDataPol));
   thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
-  double griddingEngine_time=0;
 
+  double griddingEngine_time=0;
+  int spwNdx=0;
+  int nVB=0;
   for (vi2->originChunks();vi2->moreChunks(); vi2->nextChunk())
     {
       vi2->origin(); // So that the global vb is valid
@@ -1585,7 +1585,7 @@ int main(int argc, char **argv)
       if (vb->spectralWindows()(0) != spwidList[spwNdx])
 	{
 	  nVB=0; // Rest the VB count for the new SPW
-	  spwNdx++; // Advice the SPW ID counter
+	  spwNdx++; // Advance the SPW ID counter
 	  thcoord.waitForCFReady_or_EoD(); // Wait for notification from the WorkServer
 	}
       if (thcoord.newCF)
@@ -1596,7 +1596,7 @@ int main(int argc, char **argv)
 	      throw(AipsError("Device CFArray pointer is null in CFServer"));
 	}
       // gridderEngine will block CFServer till it is done sending the
-      // current DeviceCFArray (currently done via AWVRHPG::put()!)
+      // current DeviceCFArray (currently sent via AWVRHPG::put()!)
       std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
 	= std::chrono::steady_clock::now();
 

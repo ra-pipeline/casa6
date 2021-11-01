@@ -245,8 +245,7 @@ namespace casa{
 	  return new hpg::Gridder(hpg::get_value(std::move(g)));
 	}
     };
-  //#include "HPGLoadCF.cc"
-#include "HPGLoadCFNew.cc"
+  //#include "HPGLoadCFNew.cc"
   //
   // END -- Global functions
   // --------------------------------------------------------------------------------------
@@ -259,11 +258,6 @@ namespace casa{
   void AWVisResamplerHPG::DataToGridImpl_p(Array<Complex>& grid, VBStore& vbs, 
 					Matrix<Double>& sumwt,const Bool& dopsf,
 					Bool useConjFreqCF); // __restrict__;
-
-  // Moved the accumulateFromGrid() method to file to play with
-  // multi-threading it to not clutter this file.  Both versions
-  // (threaded and non-threaded) are in this file.
-  //#include "accumulateFromGrid.cc"
 
   std::tuple<String, hpg::Device> AWVisResamplerHPG::getHPGDevice()
   {
@@ -346,10 +340,6 @@ namespace casa{
 	casacore::DComplex *stor = griddedData.getStorage(dummy);
 	DComplex val, max=casacore::DComplex(0.0);
 
-	// std::memcpy((void *)(griddedData.getStorage(dummy)),
-	// 	    (void *)(gg->data()),
-	// 	    shp.product()*sizeof(casacore::DComplex));
-
         // To TEST: All the following nested loops could be replaced with
         // gg->copy_to(hpg::Device::OpenMP, stor);
 	unsigned long k=0;
@@ -364,18 +354,6 @@ namespace casa{
 	log_l << "Copied grid to CPU buffer " << dummy << " " << max << LogIO::POST;
       }
   };
-  //
-  // This is the method that can be used via the imaging framework.  A
-  // dummy for now.  Perhaps the global function below is a better,
-  // design-wise. In which case it should move to SynthesisUltils, so
-  // that it can be used wherever necessary in the system.
-  //
-  void AWVisResamplerHPG::initGridder(const uInt&,//NProcs,
-				      const hpg::CFArray*,// cfArray_ptr,
-				      const std::array<unsigned, 4>&,//grid_size,
-				      const std::array<float, 2>&// grid_scale
-				      )
-  {}
   
   bool AWVisResamplerHPG::sendModelImage(const std::string& HPGModelImageName,
 					 const std::array<unsigned, 4>& gridSize)
@@ -451,7 +429,6 @@ namespace casa{
 
     // Below is the following sequence of operations on the GPU: shift -> FFT -> shift.
     // The second shift is equivalent of applying a phase shift corresponding to N/2 pixels. I think...
-
 
     hpgGridder_p->shift_model(ShiftDirection::FORWARD);                                 // <============= shift_model()
 
@@ -555,7 +532,7 @@ namespace casa{
 	      // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
 	      // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);
 
-	      uint nProcs = 1;
+	      uint nProcs = 2;
 	      hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,nProcs,&cfArray_p, gridSize, gridScale,mNdx,mVals,conjMNdx,conjMVals,
 						   nVBAntenna, nVBChannels);
 						   //mueller_indexes,conjugate_mueller_indexes);
@@ -577,30 +554,6 @@ namespace casa{
 	      // SPW.
 	      int tspw=(vbs.nWPlanes_p == 1)?-1:vbSpw;
 
-	      // makeAWLists(*cfb, vbs.wbAWP_p, vbs.nWPlanes_p,
-	      // 		  vbs.imRefFreq_p, spwRefFreq,
-	      // 		  wNdxList, spwNdxList,
-	      // 		  tspw);
-
-	      // cerr << "SPW ID: " << (vbs.vb_p)->spectralWindows()[0] << endl;
-	      // cerr << "ImRefFreq, SpwRefFreq: " << vbs.imRefFreq_p << " " << spwRefFreq << endl;
-	      // cerr << "WList: "; for(auto& n : wNdxList) cerr << n << ' '; cerr << endl;
-	      // cerr << "SPWList: "; for(auto& n : spwNdxList) cerr << n << ' '; cerr << endl;
-
-	      // //cfsi = loadCF(vbs, nGridPol, nDataPol,true);
-
-	      // // Returns std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
-	      // auto ret= loadCF(vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
-	      // cfsi_p=std::get<1>(ret);
-	      // if (std::get<0>(ret))
-	      // if (err)
-	      // 	{
-	      // 	  LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
-	      // 	  log_l << "HPGError in calling set_convolution_function(): "  
-	      // 		<< " " << static_cast<int>(std::get<0>(ret)->type()) << LogIO::EXCEPTION;
-	      // 	}
-
-	      //auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray_p));
 	      log_l << "Sending CFs..." << LogIO::POST;
 	      auto err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(*rwdcf_ptr_p));
 	      log_l << "...done" << LogIO::POST;
@@ -618,13 +571,10 @@ namespace casa{
 
       casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
 
-      // rbeg=19;
-      // rend=20; //For a single-vis test
-      //startChan=32; endChan=33;
-      //      cerr << chanMap_p << endl;
-
       //cerr << "Pointing offsets: " << pointingOffsets << " " << rbeg << " " << rend << " " << startChan << " " << endChan << " " << max(vbs.vb_p->visCube()) << endl;
-      mkHPGVB_startTime=std::chrono::steady_clock::now();
+      std::chrono::time_point<std::chrono::steady_clock> 
+	mkHPGVB_startTime=std::chrono::steady_clock::now();
+
       std::vector<hpg::VisData<HPGNPOL> >
 	hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
 					  vbs,
@@ -641,7 +591,10 @@ namespace casa{
       // visibilities gridded (the nVisGridded_p).
       if (hpgVB.size() > 0) hpgVBList_p.push_back(hpgVB);
 
-      mkHPGVB_duration += std::chrono::steady_clock::now() - mkHPGVB_startTime;
+      std::chrono::duration<double> thisVB_duration = std::chrono::steady_clock::now() - mkHPGVB_startTime;
+
+      mkHPGVB_duration += thisVB_duration;
+      //     cerr << "Done making hpg::VisData<N> (" << thisVB_duration.count() << ")" << endl;
       //
       // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
       // std::move() empties the storage of its argument.

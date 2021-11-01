@@ -96,9 +96,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   for(unsigned irow=startRow; irow< endRow; irow++)
     {   
       //if(!casaVB.flagRow()(irow))
-      if(!casaVBS.rowFlag_p(irow) 
-	 //&& ((fabs(UVW(0,irow)-(-1674.1299178716)) < 1e-10) && ((fabs(UVW(1,irow)-(-784.6013851680)) < 1e-10)))
-	 )
+      if(!casaVBS.rowFlag_p(irow))
 	{   
 	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
 	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
@@ -225,19 +223,6 @@ unsigned tmp=nDataPol;
 		      
 		      cf_index = {cf_cube_index,cf_group_index};
 
-		      
-		      // if (vbSpw != spwCache)
-		      // 	{
-		      // 	  spwCache=vbSpw;
-		      // 	  cerr << "CFC index(w,f,p), spw: " << cfWNdx << " " << cfFreqNdx << " " << dummyPolNdx << " " << vbSpw << endl;
-		      // 	  cerr << "cf_index "; for(auto v:cf_index) cerr << v << " ";cerr << endl;
-		      // 	  cerr << "Vis: ";     for(auto v:vis) cerr << v << " "; cerr << endl;
-		      // 	  cerr << "full_hpgcf_index(p?,c,g):  "; for(auto v:full_hpgcf_index) cerr << v << " "; cerr << endl;
-		      // 	}
-
-		      //		      cerr << UVW(0,irow) << " " << UVW(1,irow) << " " << UVW(2,irow) << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << " " << endl;
-		      // << vis[1] << " " << wt[1] << " " << cfWNdx << " " << cfFreqNdx << " " << vbSpw << endl;
-		      
 		      // hpgVB.push_back(
 		      // 		      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
 		      // 				      ,cf_phase_gradient
@@ -289,10 +274,6 @@ create_vis_data_vector(const casa::VisBuffer2& casaVB,
   
   std::vector<VisData<N> > result;
   result.reserve(nRow*nChan);
-  // Bool * __restrict__ flagCube_ptr=vbs.flagCube_p.getStorage(Dummy);
-  // Bool * __restrict__ rowFlag_ptr = vbs.rowFlag_p.getStorage(Dummy);;
-  // Float * __restrict__ imgWts_ptr = vbs.imagingWeight_p.getStorage(Dummy);
-  // Complex * __restrict__ visCube_ptr = vbs.visCube_p.getStorage(Dummy);
   
   for (unsigned r=0;r<nRow;r++)
     {
@@ -345,20 +326,10 @@ hpg::VisDataVector HPGVisBuffer(casa::VisBuffer2& casaVB,
 				const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
 				const std::array<unsigned, 2>& vis_cf_index)
 {
-  // MP: the following switch statement may be all that you need in
-  // this function, depending on what you're intending for it to
-  // do. It works in combination with the template function
-  // create_vis_data_vector<N>() above
-  
   unsigned dataNPol = casaVB.visCube().shape()[2];
   switch (dataNPol)
     {
     case 1:
-      // MP: since the HPGVisBuffer function has no template
-      // parameter, you must use the hpg::VisDataVector wrapper type
-      // around the values returned from
-      // create_vis_data_vector(). If you don't want that, you
-      // could call the create_vis_data_vector() function directly.
       return hpg::VisDataVector(create_vis_data_vector<1>(casaVB,dphase, pointingOffsets,vis_cf_index));
       break;
     case 2:

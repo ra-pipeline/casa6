@@ -45,8 +45,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       m_extent.resize(nCFs);
     }
 
-    void resize(const unsigned& i, const unsigned& nx,const unsigned& ny,const unsigned& sto=2, const unsigned& cube=1,
-		bool allocate=true)
+    void resize(const unsigned& i, const unsigned& nx,const unsigned& ny,const unsigned& sto=2, const unsigned& cube=1)
     {
       m_extent[i][0] = nx;
       m_extent[i][1] = ny;

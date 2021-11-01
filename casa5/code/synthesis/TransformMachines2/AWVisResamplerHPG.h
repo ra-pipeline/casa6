@@ -156,11 +156,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     };
     //---------------------------------------------------------------------------------------------------------------------
 
-    virtual void initGridder(const uInt& NProcs,
-			     const hpg::CFArray* cfArray_ptr,
-			     const std::array<unsigned, 4>& grid_size,
-			     const std::array<float, 2>& grid_scale);
-
   template <unsigned N>
   hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
 			     const uInt& NProcs,
@@ -173,78 +168,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     const PolMapType& conjMVals,
 			     const int& nAntenna,
 			     const int& nChannel
-			     // std::vector<std::array<int, N> > mueller_indexes,
-			     // std::vector<std::array<int, N> > conjugate_mueller_indexes
 			     );
-    // resetGridder() is depricated.  The functionality is moved to
-    // finalizeToSky() and GatherGrids()
-    // methods. VisibilityResamplerBase::finalizeToSky() is the
-    // framework-level interface to finalize/reset the resampler.
-
-   //  virtual sumofweight_fp resetGridder(casacore::Array<casacore::DComplex>& griddedData2)
-   //  {
-   //    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","resetGridder"));
-   //    log_l << "Finalizing gridding..." << LogIO::POST;
-
-   //    // hpgGridder_p->normalize();
-   //    // hpgGridder_p->apply_fft();
-   //    // hpgGridder_p->shift_grid();
-
-   //    {
-   //    	auto gg=hpgGridder_p->grid_values();
-   // 	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
-   // 	log_l << "Got the grid from the device " << griddedData2.shape() << LogIO::POST;
-   // 	cerr << std::setprecision(20) << "Weights shape " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << endl;
-   // 	hpgSoW_p.resize(wts->extent(0));
-   // 	for (int i=0;i<hpgSoW_p.size();i++)
-   // 	  hpgSoW_p[i].resize(wts->extent(1));
-
-   // 	for (int i=0;i<hpgSoW_p.size();i++)
-   // 	  for (int j=0;j<hpgSoW_p[i].size();j++)
-   // 	    hpgSoW_p[i][j]=(*wts)(i,j);
-
-   // 	cerr << "XXX " << hpgSoW_p.size() << endl;
-   // 	cerr << "XXX " << hpgSoW_p[0].size() << endl;
-
-   //    	// for (size_t i = 0; i < 4; ++i)
-   //    	//   cerr << gg->extent(i) << " ";
-   //    	IPosition shp = griddedData2.shape(),ndx(4);
-   // 	Bool dummy;
-   // 	casacore::DComplex *stor = griddedData2.getStorage(dummy);
-   // 	DComplex val, max=casacore::DComplex(0.0);
-
-   // 	// std::memcpy((void *)(griddedData2.getStorage(dummy)),
-   // 	// 	    (void *)(gg->data()),
-   // 	// 	    shp.product()*sizeof(casacore::DComplex));
-
-   //      // To TEST: All the following nested loops could be replaced with
-   //      // gg->copy_to(hpg::Device::OpenMP, stor);
-   // 	unsigned long k=0;
-   // 	for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
-   // 	  for(ndx[2]=0;  ndx[2]<shp[2];  ndx[2]++)
-   // 	    for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
-   // 	      for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
-   //    	      		//griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
-   // 		{
-   // 		  val = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
-   // 		  stor[k++] = val;
-   // 		  // if (val > max) max = val;
-   // 		  // if (abs(val) > 1e-4) cout << val << " " << stor[k-1]  << endl;
-   // 		}
-   // 	log_l << "Copied grid to CPU buffer " << dummy << " " << max << LogIO::POST;
-   //    }
-   //    //      cerr << endl << "HPG::resetGridder()" << endl;
-   //    hpgGridder_p->reset_grid();
-   //    if (hpgGridder_p != NULL) delete hpgGridder_p;
-   //    hpgGridder_p=NULL;
-
-   //    hpg::finalize();
-   //    log_l << "...done finalizing gridding" << LogIO::POST;
-   //    return hpgSoW_p;
-   // }
-
-    //    hpg::CFSimpleIndexer loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
-    //    hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
 								    bool send_to_device=false);
