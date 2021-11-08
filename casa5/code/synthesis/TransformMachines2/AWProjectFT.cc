@@ -2602,25 +2602,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // directly to bool cubes.
     //  vbs.rowFlag.resize(rowFlags.shape());  vbs.rowFlag  = false; vbs.rowFlag(rowFlags) = true;
     vbs.flagCube_p.resize(flagCube.shape());  vbs.flagCube_p = false; vbs.flagCube_p(flagCube!=0) = true;
-    // {
-    //   int nzero=0;
-    //   for (int ip=0;ip<vbs.flagCube_p.shape()[0];ip++)
-    // 	for (int ic=0;ic<vbs.flagCube_p.shape()[1];ic++)
-    // 	  for (int ir=0;ir<vbs.flagCube_p.shape()[2];ir++)
-    // 	    if (vbs.flagCube_p(ip,ic,ir)==true)
-    // 	      nzero++;
-    //   cerr << "flagCube_p.shape: " << vbs.flagCube_p.shape() << " " << nzero << endl;
-    // }
-      
     vbs.conjBeams_p=conjBeams_p;
 
     //timer_p.mark();
 
     po_p->fetchPointingOffset(*image, vb, doPointing);
-    //    casacore::Vector<casacore::Vector<casacore::Double> > po = po_p->pullAntGridPointingOffsets();
-    //    casacore::Vector<casacore::Vector<casacore::Double> > po = po_p->pullPointingOffsets();
-    //    cerr << po.shape() << " " << po << endl;
-    
     if (makingPSF || (vbs.ftmType_p==casa::refim::FTMachine::WEIGHT)){
       cfwts2_p->invokeGC(vbs.spwID_p);
       vb2CFBMap_p->setDoPointing(doPointing);
@@ -2628,93 +2614,30 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				      vb,
 				      paChangeDetector.getParAngleTolerance(),
 				      chanMap,polMap,po_p);
-      // visResampler_p->makeVBRow2CFBMap(*cfwts2_p,*convFuncCtor_p, vb,
-      // 				      paChangeDetector.getParAngleTolerance(),
-      // 				      chanMap,polMap,pointingOffset);
     }
     else
       {
-	
-       // If the Wt. CFs are still in the memory, clear them.  They
+	// If the Wt. CFs are still in the memory, clear them.  They
 	// won't be required again (though with the silly check below,
 	// if the in-memory Wt. CFs are less than 1KB, they will be
 	// left in memory).
-	// if (!cfwts2_p->null())
-	//   if (cfwts2_p->memUsage() > 1000)
-	//     cfwts2_p->clear();
-
 	cfs2_p->invokeGC(vbs.spwID_p);
 	vb2CFBMap_p->setDoPointing(doPointing);
 	vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p, vb,
 				       paChangeDetector.getParAngleTolerance(),
 				       chanMap,polMap,po_p);
-
-      // visResampler_p->makeVBRow2CFBMap(*cfs2_p,*convFuncCtor_p, vb,
-      // 				      paChangeDetector.getParAngleTolerance(),
-      // 				      chanMap,polMap,pointingOffset);
-
       }
-
-    //    VB2CFBMap& theMap=visResampler_p->getVBRow2CFBMap();
     // 
     // Trigger the computation of phase gradiant corresponding to the
     // field offset (from the VB) w.r.t. the image phase center.
     //
-    {
-      // Vector<int> maxCFShape(2), convOrigin(2);
-      // maxCFShape[0] = maxCFShape[1] = theMap[0]->getMaxCFSize();
-      // cerr << maxCFShape << endl;
-      // double dummyCFFreq, dummyIMFreq;
-      // int vbSpw = vb.spectralWindows()(0);
-      // int vbFieldID = -1;//((const Int)((vbs.vb_p)->fieldId()(0)));
-
-      // convOrigin = maxCFShape/2;
-      // if (phaseGrad_p.ComputeFieldPointingGrad(pointingOffset,
-      // 					       maxCFShape,
-      // 					       convOrigin,
-      // 					       dummyCFFreq,
-      // 					       dummyIMFreq,
-      // 					       vbSpw, vbFieldID))
-      
-
-      // WRONG --  WE NEED NOT CALL THIS.  DELETE THIS?
-      //      vb2CFBMap_p->phaseGradCalculator_p->ComputeFieldPointingGrad(pointingOffset,(*vb2CFBMap_p)[0],vb,0);
-
-      // visResampler_p->setFieldPhaseGrad(vb2CFBMap_p->phaseGrad_p->getFieldPointingGrad());
-
-      // if (phaseGrad_p.ComputeFieldPointingGrad(pointingOffset,(*vb2CFBMap_p)[0],vb))
-      // 	visResampler_p->setFieldPhaseGrad(phaseGrad_p.getFieldPointingGrad());
-    }
     //
     // For AzElApertures, this rotates the CFs.
     //
     convFuncCtor_p->prepareConvFunction(vb,*vb2CFBMap_p);
     
     vbs.accumCFs_p=((vbs.uvw_p.nelements() == 0) && dopsf);
-    
-    
-    // for(int ii=0;ii<cfbst_pub.shape[0];ii++)
-    //   for(int jj=0;jj<cfbst_pub.shape[1];jj++)
-    // 	for(int kk=0;kk<cfbst_pub.shape[2];kk++)
-    // 	  {
-    // 	    CFCStruct cfcst=cfbst_pub.getCFB(ii,jj,kk);
-    // 	    cerr << "[" << ii << "," << jj << "," << kk << "]:" 
-    // 		 << cfcst.sampling << " "
-    // 		 << cfcst.xSupport << " "
-    // 		 << cfcst.ySupport 
-    // 		 << endl;
-    // 	  }
     visResampler_p->setVB2CFMap(vb2CFBMap_p);
-
-    
-    // The following code is required only for GPU or multi-threaded
-    //gridder.  Currently does not work without the rest of the
-    //GPU/multi-threaded infrastructure (though, I (SB) thought this
-    //was designed to be benign for normal gridding).
-    //
-    //makeThGridCoords(vbs,gridShape);
-
-    //runTime1_p += timer_p.real();
     visResampler_p->initializeDataBuffers(vbs);
   }
 

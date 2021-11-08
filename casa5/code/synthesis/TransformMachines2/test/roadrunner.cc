@@ -1563,6 +1563,8 @@ int main(int argc, char **argv)
     //log_l << " Ref. Freq.: " << spwRefFreqList << LogIO::POST;
     nDataPol  = vb->flagCube().shape()[0];
   }
+
+  // Start the CFServer thread.
   auto cfPrep = std::async(&CFServer,
 			   std::ref(thcoord),
 			   std::ref(mkCF),
@@ -1584,9 +1586,9 @@ int main(int argc, char **argv)
 
       if (vb->spectralWindows()(0) != spwidList[spwNdx])
 	{
-	  nVB=0; // Rest the VB count for the new SPW
+	  nVB=0;    // Reset the VB count for the new SPW
 	  spwNdx++; // Advance the SPW ID counter
-	  thcoord.waitForCFReady_or_EoD(); // Wait for notification from the WorkServer
+	  thcoord.waitForCFReady_or_EoD(); // Wait for notification from the CFServer
 	}
       if (thcoord.newCF)
 	{
@@ -1595,8 +1597,14 @@ int main(int argc, char **argv)
 	  if (visResampler->set_cf(dcfa_sptr_g)==false)
 	      throw(AipsError("Device CFArray pointer is null in CFServer"));
 	}
-      // gridderEngine will block CFServer till it is done sending the
-      // current DeviceCFArray (currently sent via AWVRHPG::put()!)
+      // gridderEngine blocks till it gets the CFReady signal from
+      // CFServer.  It then starts sending the DeviceCFArray
+      // (currently sent via AWVRHPG::put()!) and issues a CFSent
+      // signal after it finishes. CFSever blocks till it gets the
+      // CFSent signal, after which it starts filling the
+      // DeviceCFArray with the next CF set, and issues a CFReady
+      // signal when the DeviceCFArray is ready for use.
+
       std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
 	= std::chrono::steady_clock::now();
 
@@ -1607,8 +1615,8 @@ int main(int argc, char **argv)
 			 nVB);
 
       std::chrono::duration<double> tt = std::chrono::steady_clock::now() - griddingEngine_start;
-
       griddingEngine_time += tt.count();
+
       if (isRoot)
       	pm.update(Double(vol));
       n++;

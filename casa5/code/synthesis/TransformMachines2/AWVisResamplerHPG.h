@@ -40,9 +40,6 @@
 #include <casa/Logging/LogSink.h>
 #include <casa/Logging/LogMessage.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
-#include <synthesis/TransformMachines2/VBStoreHPG.h>
-//#include <synthesis/TransformMachines2/MyCFArray.h>
-//#include <synthesis/TransformMachines2/hpg.hpp>
 #include <hpg/hpg.hpp>
 #include <hpg/hpg_indexing.hpp>
 #include <tuple>
@@ -59,14 +56,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     AWVisResamplerHPG(bool hpgInitAndFin=false): AWVisResampler(), hpgGridder_p(NULL), vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
 						 cf_phase_screens(), hpgPhases(), visUVW(),
-						 //hpgCFInit(0),
 						 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-						 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
+						 hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
 						 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1), cfArray_p(),dcf_ptr_p(),rwdcf_ptr_p(),
 						 mkHPGVB_startTime(), mkHPGVB_duration()
 
     {
-      vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
 
       String hpgDevice="cuda";
@@ -169,9 +164,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     const int& nAntenna,
 			     const int& nChannel
 			     );
-    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
-								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-								    bool send_to_device=false);
+    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
+    loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
+	   Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+	   bool send_to_device=false);
 
     virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer cfsi) {cfsi_p = cfsi; return cfsi_p;}
     virtual bool set_cf(casa::refim::MyCFArray& cfArray)// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
@@ -201,12 +197,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     //------------------------------------------------------------------------------
     //
-    // Re-sample VisBuffer to a regular grid (griddedData) (a.k.a. de-gridding)
-    //
-    // virtual void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData);
-    // //    virtual void GridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData);
   protected:
-    //    casacore::CountedPtr<hpg::Gridder> hpgGridder_p;
     hpg::Gridder* hpgGridder_p;
     template <class T>
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
@@ -220,12 +211,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<hpg::cf_phase_gradient_t> cf_phase_screens;
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
-    //    uInt hpgCFInit;
     uInt nVBS_p, maxVBList_p;
     Int cachedVBSpw_p;
-    Vector<casa::refim::VBStoreHPG> vbsList_p;
     std::vector < std::vector<hpg::VisData<HPGNPOL> > > hpgVBList_p;
-    //std::unique_ptr<hpg::GridValueArray> HPGModelImage_p;
     std::string HPGModelImageName_p;
     sumofweight_fp hpgSoW_p;
     hpg::Device HPGDevice_p;
