@@ -101,14 +101,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
       const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
-      // get autocorrelation matrix of dirty
-      Matrix<Float> tempMatd;
-      tempMatd.reference(itsMatResidual);
-      itsCleaner.getACDirtyWidth(tempMatd, *(itsImages->psf()));
 
       //if user does not provide the largest scale, we calculate it internally.
       itsCleaner.setUserLargestScale(itsUserLargestScale);
       itsCleaner.getLargestScaleSize(*(itsImages->psf()));
+
+      // get autocorrelation matrix of dirty
+      Matrix<Float> tempMatd;
+      tempMatd.reference(itsMatResidual);
+      itsCleaner.getACDirtyWidth(tempMatd, *(itsImages->psf()));
 
       if (itsPrevPsfWidth != width)
       {

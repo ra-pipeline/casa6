@@ -990,7 +990,7 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 }
 
 
-void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Float>& psf)
+float AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Float>& psf)
 {
   Matrix<Complex> cWork;
   fft.fft0(cWork, dirty);
@@ -1010,45 +1010,14 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
   IPosition minPos(2);
   IPosition maxPos(2);
   minMax(minVal, maxVal, minPos, maxPos, ACDirty);
+  //cout << "minVal " << minVal << " maxVal " << maxVal << " minPos " << minPos << " maxPos " << maxPos << endl;
 
-  cout << "writing out ACDirty image " << endl;
-  writeMatrixToDisk("ACDirty", ACDirty);
-
-  ///
-  /*NonLinearFitLM<Double> fitter;
-  Vector<Double> solution;
-  Vector<Double> x(n); 
-  Vector<Double> y(n); 
-  Vector<Double> sigma(n);
-  Gaussian1D<AutoDiff<Double> > gauss;
-  // Must give an initial guess for the set of fitted parameters.
-  Vector<Double> v(3);
-  v(0) = 2;
-  v(1) = 20;
-  v(2) = 10;
-  for (uInt i=0; i<3; i++) 
-    gauss[i] = AutoDiff<Double>(v[i], 3, i);
-
-  // Give the center a value since its value will be held fixed
-  gauss[1] = AutoDiff<Double>(24.5, 3, 1);
-  gauss[0] = AutoDiff<Double>(2, 3, 0);
-  gauss[2] = AutoDiff<Double>(10, 3, 2);
-
-  // Set the mask of center to false to mask it
-  gauss.mask(1) = False;
-
-  // Set the function
-  fitter.setFunction(gauss);
-  // perform fit
-  solution.resize(0);
-  solution = fitter.fit(x, y, sigma);
-
-  if (fitter.converged()) {
-    cout << " Computed Value " << solution(i) << endl;
-  }*/
+  //cout << "writing out ACDirty image " << endl;
+  //writeMatrixToDisk("ACDirty", ACDirty);
 
 
   /// try fit to the image
+  bool negPeak = false;
   if (abs(maxVal) > abs(minVal))
   {
     peakpos = maxPos;
@@ -1058,77 +1027,102 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
   {
     peakpos = minPos;
     maxvalue = minVal;
+    negPeak = true;
   }
 
   cout << "ACDirty pos " << peakpos << " maxval " << ACDirty(peakpos) << " maxvalue2 " << maxvalue << endl;
-  ////ACDirty /= maxvalue; //Normalize to 1
 
   /// try otsu
   unsigned hist[256];
-  cout << "diff " << maxVal - minVal << endl;
-  //ACDirty = (ACDirty - minVal) * 255 / (maxVal - minVal); // for OtsuSeg below
-  ACDirty = (ACDirty - minVal) / (maxVal - minVal); 
-  cout << "writing out normACDirty image " << endl;
-  writeMatrixToDisk("normACDirty", ACDirty);
-  /*computeHistogram(ACDirty, hist);
-  computeOtsusSegmentation(ACDirty, hist);*/
-  cout << "before peak " << ACDirty(273,380) << endl;
-  cout << "before peak " << ACDirty(380,273) << endl;
+  //cout << "diff " << maxVal - minVal << endl;
+  ////ACDirty = (ACDirty - minVal) * 255 / (maxVal - minVal); // for OtsuSeg below
+  ACDirty = (ACDirty - minVal) / (maxVal - minVal); // for opencv
+  //cout << "writing out normACDirty image " << endl;
+  //writeMatrixToDisk("normACDirty", ACDirty);
+  ////computeHistogram(ACDirty, hist);
+  ////computeOtsusSegmentation(ACDirty, hist);
+  //cout << "before peak " << ACDirty(273,380) << endl;
+  //cout << "before peak " << ACDirty(380,273) << endl;
 
 
   // try opencv
-  const char * file_name = "/export/home/genie-rhel/mhsieh/work/tests/ACDirtyCropped.png";
-  cv::Mat src_mat, srcrgb_mat, gray_mat, bk_mat;
-  //src_mat = cv::imread(file_name);
+  //const char * file_name = "/export/home/genie-rhel/mhsieh/work/tests/ACDirtyCropped.png";
+  //const char * file_name = "/export/home/genie-rhel/mhsieh/work/tests/ACDirtyPapersky.png";
+  cv::Mat src_mat, gray_mat, bk_mat;
+  ////src_mat = cv::imread(file_name);
+  
   Bool del;
   const Float *ptr = ACDirty.getStorage(del);
   float *dptr = const_cast<float*>(ptr);
-  //src_mat = cv::Mat(psfShape_p(0), psfShape_p(1), CV_8UC1, dptr);
   src_mat = cv::Mat(psfShape_p(0), psfShape_p(1), CV_32F, dptr);
   src_mat.convertTo(gray_mat, CV_8UC1, 255);
-  cout << "rows " << src_mat.rows << endl;
-  cout << "cols " << src_mat.cols << endl;
-  cout << "depth " << src_mat.channels() << endl;
-  cout << "after peak " << src_mat.at<float>(273,380) << endl;
-  cout << "after peak " << src_mat.at<float>(380,273) << endl;
+  //cv::namedWindow( "Source", cv::WINDOW_AUTOSIZE );
+  //cv::imshow("Source", src_mat);
 
-  //2. Convert to gray image and apply canny edge detection
-  ////cv::cvtColor(src_mat, gray_mat, cv::COLOR_BGR2GRAY);
-  //gray_mat = src_mat.clone();
-  //cv::cvtColor(src_mat, srcrgb_mat, cv::COLOR_RGBA2RGB);
-  //cv::cvtColor(srcrgb_mat, gray_mat, cv::COLOR_RGB2GRAY);
-  cv::namedWindow( "gray", cv::WINDOW_AUTOSIZE );
-  cv::imshow("gray", gray_mat);
+
+  /*double maxvalue;
+  double minval; double maxval; cv::Point minLoc; cv::Point maxLoc; cv::Point peakLoc;
+  cv::minMaxLoc(src_mat, &minval, &maxval, &minLoc, &maxLoc);*/
+  //cout << "rows " << src_mat.rows << endl;
+  //cout << "cols " << src_mat.cols << endl;
+  //cout << "depth " << src_mat.channels() << endl;
+  //cout << "after peak " << src_mat.at<float>(273,380) << endl;
+  //cout << "after peak " << src_mat.at<float>(380,273) << endl;
+
+  ////2. Convert to gray image and apply canny edge detection
+  ////cv::cvtColor(src_mat, gray_mat, cv::COLOR_BGR2GRAY); //imread
+  //cv::namedWindow( "gray", cv::WINDOW_AUTOSIZE );
+  //cv::imshow("gray", gray_mat);
+  //cv::waitKey(0);
   
-  double minval; double maxval; cv::Point minLoc; cv::Point maxLoc;
+  /*double maxvalue;
+  double minval; double maxval; cv::Point minLoc; cv::Point maxLoc; cv::Point peakLoc;
   cv::minMaxLoc(gray_mat, &minval, &maxval, &minLoc, &maxLoc);
-  cout << "maxLoc " << maxLoc << " max value " << maxval << endl;
 
-  cv::Mat roi_mat = gray_mat(cv::Rect(cv::Point(maxLoc.x-50, maxLoc.y-50), cv::Point(maxLoc.x+50, maxLoc.y+50)));
+  bool negPeak = false;
+  if (abs(maxval) > abs(minval))
+  {
+    peakLoc = maxLoc;
+    maxvalue = maxval;
+  }
+  else
+  {
+    peakLoc = minLoc;
+    maxvalue = minval;
+    negPeak = true;
+  }
+  cout << "peakLoc " << peakLoc << " peak value " << maxvalue << " max " << maxval << " min " << minval << endl;*/
+
+  /*cv::Mat roi_mat = gray_mat(cv::Rect(cv::Point(maxLoc.x-50, maxLoc.y-50), cv::Point(maxLoc.x+50, maxLoc.y+50)));
   cv::namedWindow( "ROI", cv::WINDOW_AUTOSIZE );
-  cv::imshow("ROI", roi_mat);
+  cv::imshow("ROI", roi_mat);*/
 
   //3. Find & process the contours
   //3.1 find contours on the edge image.
   //cv::Mat blur_mat;
   //cv::GaussianBlur(gray_mat, blur_mat, cv::Size(5, 5), 0);
-  //cv::threshold(blur_mat, bk_mat, 0, 255, CV_THRESH_BINARY_INV | CV_THRESH_OTSU);
-  cv::threshold(gray_mat, bk_mat, 0, 255, CV_THRESH_BINARY | CV_THRESH_OTSU);
+  //cv::threshold(blur_mat, bk_mat, 0, 255, CV_THRESH_BINARY | CV_THRESH_OTSU);
+  if (negPeak)
+    cv::threshold(gray_mat, bk_mat, 0, 255, CV_THRESH_BINARY_INV | CV_THRESH_OTSU);
+  else
+    cv::threshold(gray_mat, bk_mat, 0, 255, CV_THRESH_BINARY | CV_THRESH_OTSU);
   //cv::adaptiveThreshold(blur_mat, bk_mat, 255, cv::ADAPTIVE_THRESH_GAUSSIAN_C, CV_THRESH_BINARY_INV, 13, 0);
   cv::namedWindow( "BK", cv::WINDOW_AUTOSIZE );
   cv::imshow("BK", bk_mat);
 
-  cv::Mat mask = cv::Mat::zeros(gray_mat.size(), gray_mat.type());
   cout << "src_mat type " << src_mat.type() << " gray_mat type " << gray_mat.type() << endl;
-  mask(cv::Rect(cv::Point(maxLoc.x-50, maxLoc.y-50), cv::Point(maxLoc.x+50, maxLoc.y+50))) = 255;
+  cv::Mat mask = cv::Mat::zeros(gray_mat.size(), gray_mat.type());
+  //mask(cv::Rect(cv::Point(peakLoc.x-50, peakLoc.y-50), cv::Point(peakLoc.x+50, peakLoc.y+50))) = 255;
+  float boxsize = itsLargestInitScale*5;
+  mask(cv::Rect(cv::Point(peakpos(0) - boxsize, peakpos(1) - boxsize), cv::Point(peakpos(0) + boxsize, peakpos(1) + boxsize))) = 255;
   cv::Mat thresh_mat;
   cv::bitwise_and(mask, bk_mat, thresh_mat);
   cv::namedWindow( "thresh", cv::WINDOW_AUTOSIZE );
   cv::imshow("thresh", thresh_mat);
 
   vector< vector< cv::Point> > contours;
-  ////cv::findContours(thresh_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
-  cv::findContours(bk_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+  cv::findContours(thresh_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+  ////cv::findContours(bk_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
 
   cv::Mat contour_mat;
   contour_mat = src_mat.clone();
@@ -1137,9 +1131,11 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
   cv::Mat bounding_mat;
   bounding_mat = src_mat.clone();
 
+  float ACWidth = itsPsfWidth;
   for(int i = 0; i < contours.size(); ++i)
   {
-    if (pointPolygonTest(contours[i], maxLoc, false) == 1) 
+    if (pointPolygonTest(contours[i], cv::Point(peakpos(0), peakpos(1)), false) == 1) 
+    //if (pointPolygonTest(contours[i], peakLoc, false) == 1) 
     {
       cv::Rect rect;
       rect = boundingRect(contours[i]);
@@ -1152,126 +1148,27 @@ void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Floa
       //draw contour property value at the contour center.
       char buffer[64] = {0};    
       sprintf(buffer, "width: %d, height: %d", rect.width, rect.height);
-      cv::putText(bounding_mat, buffer, cv::Point(maxLoc.x,maxLoc.y+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
+      //cv::putText(bounding_mat, buffer, cv::Point(maxLoc.x,maxLoc.y+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
+      cv::putText(bounding_mat, buffer, cv::Point(peakpos(0),peakpos(1)+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
 
       //draw them on the bounding image.
       cv::rectangle(bounding_mat, rect, cv::Scalar(0,0,255), 2);
       //cv::circle(bounding_mat, center, radius, cv::Scalar(255, 0, 0), 2);
-      break;
+      if (rect.width > rect.height && rect.width > itsPsfWidth)
+        ACWidth = float(rect.width);
+      else if (rect.height > rect.width && rect.height > itsPsfWidth)
+        ACWidth = float(rect.height);
     }
   }
 
   //4. show window
-  cv::namedWindow( "Source", cv::WINDOW_AUTOSIZE );
   cv::namedWindow( "Contours", cv::WINDOW_AUTOSIZE );
   cv::namedWindow( "Bounding", cv::WINDOW_AUTOSIZE );
-  cv::imshow("Source", src_mat);
   cv::imshow("Contours", contour_mat);
   cv::imshow("Bounding", bounding_mat);
   cv::waitKey(0);
   //############
-
-
-  Vector<Double> deltas;
-  deltas=psf.coordinates().increment();
-
-  Float amin=0.0; //0.35;
-  Int nrow=20;
-  
-  //we sample the central part of a, 2*nrow+1 by 2*nrow+1
-  Bool converg=false;
-  Vector<Double> solution;
-  Int kounter=0;
-    
- //while(amin > 0.009 && !converg && (kounter < 50)){
-  //kounter+=1;
-  Int npoints=0;
-  Vector<Double> y, sigma;
-  Matrix<Double> x;
-  IPosition blc(2), trc(2);
-     
-  StokesImageUtil::FindNpoints(npoints, blc, trc, nrow, amin, peakpos(0), peakpos(1), deltas, x , y, sigma, ACDirty);
-
-  Gaussian2D<AutoDiff<Double> > gauss2d;
-  gauss2d[0] = maxvalue; ////1.0; //Height of Gaussian
-  gauss2d[1] = peakpos(0); //The center of the Gaussian in the x direction
-  gauss2d[2] = peakpos(1); //The center of the Gaussian in the y direction.
-  //gauss2d[3] = 2.5*abs(resampledDeltas(0)); //The width (FWHM) of the Gaussian on one axis.
-  gauss2d[3] = 2.5*abs(deltas(0));
-  gauss2d[4] = 1.0; //0.5; //A modified axial ratio.
-  gauss2d[5] = 0.0; //1.0; //The position angle.
-  
-  // Fix height and center
-  ////gauss2d.mask(0) = false;
-  gauss2d.mask(1) = false;
-  gauss2d.mask(2) = false;
-  // Fix ratio and angle
-  gauss2d.mask(4) = false;
-  gauss2d.mask(5) = false;
-  
-  NonLinearFitLM<Double> fitter;
-  // Set maximum number of iterations to 1000
-  fitter.setMaxIter(1000);
-  
-  // Set converge criteria.  Default is 0.001
-  fitter.setCriteria(0.0000001/*0.0001*/);
-  
-  // Set the function and initial values
-  fitter.setFunction(gauss2d);
-  
-  // The current parameter values are used as the initial guess.
-  solution = fitter.fit(x, y, sigma);
-
-  // Compute chi-square for the initial guess
-  Double oldChiSquare = fitter.chiSquare();
-
-  // compute new chi-square for the solution
-  Double newChiSquare = fitter.chiSquare();
-
-  converg=fitter.converged();
-  cout << "converg " << converg << " npoints " << npoints << " solution(3) " << solution(3) << " solution(4) " << solution(4) << endl;
-  cout << "solution(0) " << solution(0) << " solution(1) " << solution(1) << " solution(2) " << solution(2) << endl;
-  cout << "Converged after " << fitter.currentIteration() <<
-      " iterations" << endl;
-  cout << "chi-square for initial guess " <<  oldChiSquare << endl;
-  cout << "chi-square after convergence " <<  newChiSquare << endl;
-    cout << "Converge criteria " << fitter.getCriteria() << endl;
-  /*if (!fitter.converged()) {
-    beam(0)=2.5*abs(deltas(0))/C::arcsec;
-    beam(1)=2.5*abs(deltas(0))/C::arcsec;
-    beam(2)=0.0;
-
-    //fit did not coverge...reduce the minimum i.e expand the field a bit
-    amin/=1.5;
-    
-    os << LogIO::WARN << "The fit did not coverge; another atempt will be made with psfcutoff " << amin << LogIO::POST;
-  }
-  
- if (converg) {
-   if (abs(solution(4))>1.0) {
-     beam(0)=abs(solution(3)*solution(4))/C::arcsec;
-     beam(1)=abs(solution(3))/C::arcsec;
-     beam(2)=solution(5)/C::degree-90.0;
-   } else {
-     beam(0)=abs(solution(3))/C::arcsec;
-     beam(1)=abs(solution(3)*solution(4))/C::arcsec;
-     beam(2)=solution(5)/C::degree;
-   }
-   
-   beam(2)=fmod(beam(2), Float(360.0));
-
-   while (abs(beam(2)/90.0)> 1) {
-     if (beam(2) > 270.0) beam(2)-=360.0;
-     else if (beam(2) > 90.0) beam(2) -=180.0;
-     else if (beam(2) < -270.0) beam(2) +=360.0;
-     else beam(2)+=180.0;
-   }    
-
- }
- else os << LogIO::WARN << "The fit did not coverge; check your PSF" <<
-  LogIO::POST; 
-
- }*/ 
+  return ACWidth;
 
 }
 

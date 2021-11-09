@@ -64,7 +64,7 @@ public:
   // helper functions for ASP
   float getPsfGaussianWidth(casacore::ImageInterface<casacore::Float>& psf);
   void getLargestScaleSize(casacore::ImageInterface<casacore::Float>& psf);
-  void getACDirtyWidth(casacore::Matrix<casacore::Float>& dirty, casacore::ImageInterface<casacore::Float>& psf);
+  float getACDirtyWidth(casacore::Matrix<casacore::Float>& dirty, casacore::ImageInterface<casacore::Float>& psf);
 
   // Make an image of the specified scale by Gaussian
   void makeInitScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize);
