@@ -55,6 +55,7 @@ density normalization scale.
 </description>
             <value>-1.0</value>
         </param>
+        -->
         <param name="lowpassfiltersd" type="bool">
 <shortdescription>Filter out the high spatial frequencies of the SD image</shortdescription>  
 <description>Filter out the high spatial frequencies of the SD image
