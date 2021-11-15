@@ -40,7 +40,7 @@
 #include <synthesis/TransformMachines2/MyCFArrayShape.h>
 #include <hpg/hpg.hpp>
 #include <hpg/hpg_indexing.hpp>
-//#include <synthesis/TransformMachines2/MyCFArray.h>
+
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   namespace refim{
@@ -124,15 +124,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    Vector<Int>& wNdxList,
 		    Vector<Int>& spwNdxList);
       std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
-      makeRWDCFA_p(//casa::refim::MyCFArray& rwDCFArray,
-		  casa::refim::MyCFArrayShape& cfArrayShape,
-		  const double& vbPA, const double& imRefFreq,
-		  casa::refim::CFBuffer& cfb,
-		  //VBStore& vbs,
-		  const Int& nGridPol, const Int& nDataPol,
-		  const Vector<Int>& polMap,
-		  Vector<Int>& wNdxList,
-		  Vector<Int>& spwNdxList);
+      makeRWDCFA_p(
+		   casa::refim::MyCFArrayShape& cfArrayShape,
+		   const double& vbPA, const double& imRefFreq,
+		   casa::refim::CFBuffer& cfb,
+		   const Int& nGridPol, const Int& nDataPol,
+		   const Vector<Int>& polMap,
+		   Vector<Int>& wNdxList,
+		   Vector<Int>& spwNdxList);
       
     private:
       PolMapType mndx_p, conj_mndx_p;

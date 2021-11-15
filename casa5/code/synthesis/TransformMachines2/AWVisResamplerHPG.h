@@ -40,9 +40,6 @@
 #include <casa/Logging/LogSink.h>
 #include <casa/Logging/LogMessage.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
-#include <synthesis/TransformMachines2/VBStoreHPG.h>
-//#include <synthesis/TransformMachines2/MyCFArray.h>
-//#include <synthesis/TransformMachines2/hpg.hpp>
 #include <hpg/hpg.hpp>
 #include <hpg/hpg_indexing.hpp>
 #include <tuple>
@@ -59,14 +56,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     AWVisResamplerHPG(bool hpgInitAndFin=false): AWVisResampler(), hpgGridder_p(NULL), vis(), grid_cubes(), cf_cubes(), weights(), frequencies(),
 						 cf_phase_screens(), hpgPhases(), visUVW(),
-						 //hpgCFInit(0),
 						 nVBS_p(0),  maxVBList_p(1), cachedVBSpw_p(-1),
-						 vbsList_p(), hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
+						 hpgVBList_p(), HPGModelImageName_p(),hpgSoW_p(),HPGDevice_p(hpg::Device::Cuda),isHPGCustodian_p(hpgInitAndFin),
 						 cfsi_p({1,false},{1,false},{1,true},{1,true}, 1), cfArray_p(),dcf_ptr_p(),rwdcf_ptr_p(),
 						 mkHPGVB_startTime(), mkHPGVB_duration()
 
     {
-      vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
 
       String hpgDevice="cuda";
@@ -156,11 +151,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     };
     //---------------------------------------------------------------------------------------------------------------------
 
-    virtual void initGridder(const uInt& NProcs,
-			     const hpg::CFArray* cfArray_ptr,
-			     const std::array<unsigned, 4>& grid_size,
-			     const std::array<float, 2>& grid_scale);
-
   template <unsigned N>
   hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
 			     const uInt& NProcs,
@@ -173,81 +163,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			     const PolMapType& conjMVals,
 			     const int& nAntenna,
 			     const int& nChannel
-			     // std::vector<std::array<int, N> > mueller_indexes,
-			     // std::vector<std::array<int, N> > conjugate_mueller_indexes
 			     );
-    // resetGridder() is depricated.  The functionality is moved to
-    // finalizeToSky() and GatherGrids()
-    // methods. VisibilityResamplerBase::finalizeToSky() is the
-    // framework-level interface to finalize/reset the resampler.
-
-   //  virtual sumofweight_fp resetGridder(casacore::Array<casacore::DComplex>& griddedData2)
-   //  {
-   //    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","resetGridder"));
-   //    log_l << "Finalizing gridding..." << LogIO::POST;
-
-   //    // hpgGridder_p->normalize();
-   //    // hpgGridder_p->apply_fft();
-   //    // hpgGridder_p->shift_grid();
-
-   //    {
-   //    	auto gg=hpgGridder_p->grid_values();
-   // 	std::unique_ptr<hpg::GridWeightArray> wts=hpgGridder_p->grid_weights();
-   // 	log_l << "Got the grid from the device " << griddedData2.shape() << LogIO::POST;
-   // 	cerr << std::setprecision(20) << "Weights shape " << wts->extent(0) << " x " << wts->extent(1) << "; " << (*wts)(0,0) << endl;
-   // 	hpgSoW_p.resize(wts->extent(0));
-   // 	for (int i=0;i<hpgSoW_p.size();i++)
-   // 	  hpgSoW_p[i].resize(wts->extent(1));
-
-   // 	for (int i=0;i<hpgSoW_p.size();i++)
-   // 	  for (int j=0;j<hpgSoW_p[i].size();j++)
-   // 	    hpgSoW_p[i][j]=(*wts)(i,j);
-
-   // 	cerr << "XXX " << hpgSoW_p.size() << endl;
-   // 	cerr << "XXX " << hpgSoW_p[0].size() << endl;
-
-   //    	// for (size_t i = 0; i < 4; ++i)
-   //    	//   cerr << gg->extent(i) << " ";
-   //    	IPosition shp = griddedData2.shape(),ndx(4);
-   // 	Bool dummy;
-   // 	casacore::DComplex *stor = griddedData2.getStorage(dummy);
-   // 	DComplex val, max=casacore::DComplex(0.0);
-
-   // 	// std::memcpy((void *)(griddedData2.getStorage(dummy)),
-   // 	// 	    (void *)(gg->data()),
-   // 	// 	    shp.product()*sizeof(casacore::DComplex));
-
-   //      // To TEST: All the following nested loops could be replaced with
-   //      // gg->copy_to(hpg::Device::OpenMP, stor);
-   // 	unsigned long k=0;
-   // 	for(ndx[3]=0;  ndx[3]<shp[3];  ndx[3]++)
-   // 	  for(ndx[2]=0;  ndx[2]<shp[2];  ndx[2]++)
-   // 	    for(ndx[1]=0;  ndx[1]<shp[1];  ndx[1]++)
-   // 	      for(ndx[0]=0;  ndx[0]<shp[0];  ndx[0]++)
-   //    	      		//griddedData2(ndx) = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
-   // 		{
-   // 		  val = (*gg)(ndx[0],ndx[1],ndx[2],ndx[3]);
-   // 		  stor[k++] = val;
-   // 		  // if (val > max) max = val;
-   // 		  // if (abs(val) > 1e-4) cout << val << " " << stor[k-1]  << endl;
-   // 		}
-   // 	log_l << "Copied grid to CPU buffer " << dummy << " " << max << LogIO::POST;
-   //    }
-   //    //      cerr << endl << "HPG::resetGridder()" << endl;
-   //    hpgGridder_p->reset_grid();
-   //    if (hpgGridder_p != NULL) delete hpgGridder_p;
-   //    hpgGridder_p=NULL;
-
-   //    hpg::finalize();
-   //    log_l << "...done finalizing gridding" << LogIO::POST;
-   //    return hpgSoW_p;
-   // }
-
-    //    hpg::CFSimpleIndexer loadCFOld(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
-    //    hpg::CFSimpleIndexer loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol, bool send_to_device=false);
-    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
-								    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-								    bool send_to_device=false);
+    std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
+    loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
+	   Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
+	   bool send_to_device=false);
 
     virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer cfsi) {cfsi_p = cfsi; return cfsi_p;}
     virtual bool set_cf(casa::refim::MyCFArray& cfArray)// Can't figure out how to create hpg::opt_t<hpg::Error> to return!
@@ -274,15 +194,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
     virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
+    bool createHPG(const int& nx, const int& ny, const int& nGridPol, const int& nGridChan,
+		   const int& nVBAntenna, const int& nVBChannels,
+		   const PolMapType& mVals,  const PolMapType& mNdx,
+		   const PolMapType& conjMVals, const PolMapType& conjMNdx);
     //
     //------------------------------------------------------------------------------
     //
-    // Re-sample VisBuffer to a regular grid (griddedData) (a.k.a. de-gridding)
-    //
-    // virtual void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData);
-    // //    virtual void GridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData);
   protected:
-    //    casacore::CountedPtr<hpg::Gridder> hpgGridder_p;
     hpg::Gridder* hpgGridder_p;
     template <class T>
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
@@ -296,12 +215,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::vector<hpg::cf_phase_gradient_t> cf_phase_screens;
     std::vector<hpg::vis_phase_fp> hpgPhases;
     std::vector<hpg::vis_uvw_t> visUVW;
-    //    uInt hpgCFInit;
     uInt nVBS_p, maxVBList_p;
     Int cachedVBSpw_p;
-    Vector<casa::refim::VBStoreHPG> vbsList_p;
     std::vector < std::vector<hpg::VisData<HPGNPOL> > > hpgVBList_p;
-    //std::unique_ptr<hpg::GridValueArray> HPGModelImage_p;
     std::string HPGModelImageName_p;
     sumofweight_fp hpgSoW_p;
     hpg::Device HPGDevice_p;

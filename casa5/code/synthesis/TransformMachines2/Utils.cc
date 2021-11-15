@@ -1344,47 +1344,12 @@ namespace casa{
     casacore::CoordinateSystem SynthesisUtils::makeModelGridFromImage(const std::string& modelImageName,
 								      casacore::TempImage<casacore::DComplex>& modelImageGrid)
     {
-      /*
-	// Load the complex-valued model grid
-      casacore::LatticeBase* lattPtr = casacore::ImageOpener::openImage (modelImageName);
-      casacore::ImageInterface<Complex> *fImage;
-      fImage = dynamic_cast<casacore::ImageInterface<Complex>*>(lattPtr);
-      modelImageGrid  = casacore::TempImage<casacore::DComplex> (fImage->shape(), fImage->coordinates());
-      Bool d0,d1;
-      casacore::Array<casacore::DComplex> dcArray=modelImageGrid.get();
-      casacore::Array<casacore::Complex> fcArray=fImage->get();
-
-      // Complex maxvale=Complex(0,0);
-      // IPosition shp=fcArray.shape(),ndx(4);
-      // for (ndx[0]=0;ndx[0]<shp[0];ndx[0]++)
-      // 	for (ndx[1]=0;ndx[1]<shp[1];ndx[1]++)
-      // 	  for (ndx[2]=0;ndx[2]<shp[2];ndx[2]++)
-      // 	    for (ndx[3]=0;ndx[3]<shp[3];ndx[3]++)
-      // 	      if (fcArray(ndx) > 0.0)
-      // 	       	cerr << "Model image max. = " << max(fcArray) << " @ " << ndx << endl;
-      cerr << "Model image max. = " << max(fcArray) << endl;
-
-      casacore::DComplex* dcArrayPtr= dcArray.getStorage(d0);
-      casacore::Complex* fcArrayPtr = fcArray.getStorage(d1);
-      unsigned nPix=fImage->shape().product();
-
-      cerr << "### " << fImage->shape() << " " << (fImage->get()).shape() << endl;
-
-      for(unsigned i=0;i<nPix;i++)
-      	dcArrayPtr[i] = casacore::DComplex((double)fcArrayPtr[i].real(),(double)fcArrayPtr[i].imag());
-
-      dcArray.putStorage(dcArrayPtr,d0);
-      modelImageGrid.put(dcArray);
-
-      return fImage->coordinates();
-      */
-
       // This code is basically loading a floating point image from
       // the disk, and loading it into a complex<double> image.  This
       // should be possible on-the-fly.
       //
       // However currently it is not possible to this OTF.  So one has
-      // to load the image from the disk in a float image (copy 1 of
+      // to load the image from the disk in a float image (copy-1 of
       // the image in the memory).  Then, since
       // StokesImageUtil::From() does not work with complex<double>
       // images, convert it first to a complex<float> image (equal to
@@ -1408,38 +1373,15 @@ namespace casa{
       casacore::Array<casacore::DComplex> dcArray=modelImageGrid.get();
       casacore::Array<casacore::Complex> fcArray=tmp.get();
 
-      // IPosition shp=fcArray.shape(),ndx(4);
-      // for (ndx[0]=0;ndx[0]<shp[0];ndx[0]++)
-      // 	for (ndx[1]=0;ndx[1]<shp[1];ndx[1]++)
-      // 	  for (ndx[2]=0;ndx[2]<shp[2];ndx[2]++)
-      // 	    for (ndx[3]=0;ndx[3]<shp[3];ndx[3]++)
-      // 	      if (fcArray(ndx) > 0.0)
-      // 		cerr << "Model image max. = " << max(fcArray) << " @ " << ndx << endl;
-      
       casacore::DComplex* dcArrayPtr= dcArray.getStorage(d0);
       casacore::Complex* fcArrayPtr = fcArray.getStorage(d1);
       IPosition ndx(4,0,0,0,0),shape=fImage->shape();
-
-      //      cerr << "### " << fImage->shape() << " " << (fImage->get()).shape() << endl;
 
       for (ndx(0)=0; ndx(0)<shape(0);ndx(0)++)
 	for (ndx(1)=0; ndx(1)<shape(1);ndx(1)++)
 	  for (ndx(2)=0; ndx(2)<shape(2);ndx(2)++)
 	    for (ndx(3)=0; ndx(3)<shape(3);ndx(3)++)
 	      dcArray(ndx) = DComplex(fcArray(ndx).real(), fcArray(ndx).imag());
-
-      // unsigned nPix=shape.product();
-      // for(unsigned i=0;i<nPix;i++)
-      // 	if (dcArrayPtr[i] > 0.0)
-      // 	  cerr << dcArrayPtr[i] << "@ " << i << endl;
-      	// if (dcArrayPtr[i] != casacore::DComplex((double)fcArrayPtr[i].real(),(double)fcArrayPtr[i].imag()))
-	//   {
-	//     LogIO log_l(LogOrigin("Utils.cc","makeModelGridFromImage()"));
-
-	//     log_l << "dcArray != fcArray" << LogIO::EXCEPTION;
-	//   }
-
-      //      dcArray.putStorage(dcArrayPtr,d0);
 
       modelImageGrid.put(dcArray);
       return fImage->coordinates();
