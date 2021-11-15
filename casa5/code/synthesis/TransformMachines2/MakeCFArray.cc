@@ -238,6 +238,7 @@ namespace casa{
 
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
       casa::refim::MyCFArrayShape cfArrayShape;
+
       std::shared_ptr<hpg::RWDeviceCFArray> rwdcfa_sptr;
       if (reloadCFs)
 	{
@@ -578,15 +579,14 @@ namespace casa{
     //--------------------------------------------------------------------------------------------
     //
     std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
-    MakeCFArray::makeRWDCFA_p(//casa::refim::MyCFArray& rwDCFArray,
-			       casa::refim::MyCFArrayShape& cfArrayShape,
-			       const double& vbPA, const double& imRefFreq,
-			       casa::refim::CFBuffer& cfb,
-			       //VBStore& vbs,
-			       const Int& nGridPol, const Int& nDataPol,
-			       const Vector<Int>& polMap,
-			       Vector<Int>& wNdxList,
-			       Vector<Int>& spwNdxList)
+    MakeCFArray::makeRWDCFA_p(casa::refim::MyCFArrayShape& cfArrayShape,
+			      const double& vbPA, const double& imRefFreq,
+			      casa::refim::CFBuffer& cfb,
+			      //VBStore& vbs,
+			      const Int& nGridPol, const Int& nDataPol,
+			      const Vector<Int>& polMap,
+			      Vector<Int>& wNdxList,
+			      Vector<Int>& spwNdxList)
     {
       LogIO log_l(LogOrigin("MakeCFArray","makeRWDCFA_p"));
       
@@ -665,6 +665,15 @@ namespace casa{
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nWCF,true},{nFreqCF,true}, nPolCF);
       double paTolerance = 360.0;
       unsigned iGrp=0; // HPG Group index
+
+      // Determine the size of the Mueller (poln) axis for CFArray.
+      // In the code below, it is determined as the max. zero-based
+      // index in the mndx_p matrix, plus 1.
+      int nMuellerElements = -1;
+      for (auto r : mndx_p) nMuellerElements = max(nMuellerElements,max(r));
+      nMuellerElements++; // mndx_p has 0-based indices
+      log_l << "No. of Mueller elements: " << nMuellerElements << LogIO::POST;
+      
       //
       // Loops below just get the cfShapes and use them to set up cfArray
       //-------------------------------------------------------------------------------------------------
@@ -690,9 +699,7 @@ namespace casa{
 
     			    // hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,(mndx_p[targetIMPol][mCols]));
     			    // std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
-
-    			    cfArrayShape.resize(iGrp,cfShp(0), cfShp(1));//This only sets extents, but does not allocate memory
-    			    //cfArrayShape.resize(iGrp,cfShp(0), cfShp(1),true);//This only sets extents, but does not allocate memory
+    			    cfArrayShape.resize(iGrp,cfShp(0), cfShp(1),nMuellerElements,1);//This only sets extents, but does not allocate memory
     			  }
     			}
     		    }
@@ -702,13 +709,6 @@ namespace casa{
     	  if (nWCF > 1) iGrp=0;
     	} // Freq loop
       //-------------------------------------------------------------------------------------------------
-      // {
-      // 	for(auto g=0;g<cfArray.num_groups();g++)
-      // 	  {
-      // 	    for(auto e : cfArray.extents(g)) cerr << e << " ";
-      // 	    cerr << endl;
-      // 	  }
-      // }
       auto err_or_val = hpg::RWDeviceCFArray::create(hpg::Device::Cuda, cfArrayShape);
       if (!hpg::is_value(err_or_val))
 	throw(AipsError("Error while creating hpg::RWDeviceCFArray in MakeCFArray::makeRWDCFA_p()"));
@@ -723,60 +723,51 @@ namespace casa{
     	      for(int ipol=0; ipol < nDataPol; ipol++)  // CASA CF Pol-index
     		{  
     		  Int targetIMPol=polMap(ipol);
-    		  if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+
+    		  if ((targetIMPol >= 0) && (targetIMPol < nGridPol))
     		    {
-    		      // mNDX MAP NEEDS TO BE SET PROPERLY
-    		      // mNDX MAP NEEDS TO BE SET PROPERLY
     		      Vector<int> mRow = mndx_p[targetIMPol];
-    		      // mNDX MAP NEEDS TO BE SET PROPERLY
-    		      // mNDX MAP NEEDS TO BE SET PROPERLY
-    		      //Vector<int> mRow(1,0);
+
     		      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
     		      // visVecElements is gridded using the convFuncV and added to the target grid.
-		      
+
     		      for (uInt mCols=0;mCols<mRow.nelements(); mCols++) 
     			{
-    			  if (mRow[mCols] < 0) break;
-			  
-    			  //int visVecElement=mCols;
-    			  int muellerElement;
-    			  Complex* convFuncV=NULL;
-    			  //if (hpgCFInit==0)
-    			  {
-    			    int fNdx=spwNdxList[iFreq];
-    			    int wNdx=wNdxList[iW];
+    			  if (mRow[mCols] >= 0)
+			    {
+			      //int visVecElement=mCols;
+			      int muellerElement;
+			      Complex* convFuncV=NULL;
+
+			      int fNdx=spwNdxList[iFreq];
+			      int wNdx=wNdxList[iW];
 			    
-    			    convFuncV=getConvFuncArray(vbPA,cfShape, support,muellerElement,
-    						       cfb, dataWVal,
-    						       fNdx, wNdx,
-    						       mndx_p, conj_mndx_p,
-    						       targetIMPol,//ipol,
-    						       mCols,
-    						       paTolerance);
-    			    //                                 (BL, PA, W, Freq, Pol)
-    			    hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,(mndx_p[targetIMPol][mCols]));
-    			    //			hpg::CFCellIndex cfCellNdx(0,0,dummyNdx,iCF,(mNdx[ipol][mCols])); 
-    			    // SB: Check if p2m.at(mNdx[ipol][mCols] should go to mNdx[ipol][mCols]
-    			    // tt[0] ==> pol
-    			    // tt[1] ==> cube : should always be 0
-    			    // tt[2] ==> group : linearized index from (BLType, PA, W, SPW)
-    			    std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
-    			    //cfArray.resize(iGrp,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
-			    // void setValues(const casacore::Complex* values,
-			    // 		   const unsigned igrp,
-			    // 		   const unsigned nx, const unsigned ny,
-			    // 		   const unsigned polNdx, const unsigned freqNdx)
-    			    // SB: cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 
+			      convFuncV=getConvFuncArray(vbPA,cfShape, support,muellerElement,
+							 cfb, dataWVal,
+							 fNdx, wNdx,
+							 mndx_p, conj_mndx_p,
+							 targetIMPol,//ipol,
+							 mCols,
+							 paTolerance);
+			      //
+			      // Ref. for meaning of the indices in CFCellInex: (BL, PA, W, Freq, Pol)
+			      //hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,(mndx_p[targetIMPol][mCols]));
+			      hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,mRow[mCols]);
+
+			      //			hpg::CFCellIndex cfCellNdx(0,0,dummyNdx,iCF,(mNdx[ipol][mCols])); 
+			      // SB: Check if p2m.at(mNdx[ipol][mCols] should go to mNdx[ipol][mCols]
+			      // tt[0] ==> pol
+			      // tt[1] ==> cube : should always be 0
+			      // tt[2] ==> group : linearized index from (BLType, PA, W, SPW)
+			      std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
 			    
-    			    // cfArray.setValues(convFuncV, tt[2], cfShape(0), cfShape(1), tt[0], tt[2]);
-			    
-    			    uint k=0;
-    			    for(auto x=0; x<cfShape(0); x++)
-    			      for(auto y=0; y<cfShape(1); y++)
-    				(*rwDCFArray)(x, y, tt[0]/*Mueller*/, tt[1]/*Cube*/, iGrp)=convFuncV[k++];
-    			    //cfArray.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
-    			    if (ipol==0) cerr << support[0] << " ";
-    			  }
+			      uint k=0;
+			      for(auto x=0; x<cfShape(0); x++)
+				for(auto y=0; y<cfShape(1); y++)
+				  (*rwDCFArray)(x, y, tt[0]/*Mueller*/, tt[1]/*Cube*/, iGrp)=convFuncV[k++];
+
+			      if (ipol==0) cerr << support[0] << " ";
+			    }
     			}
     		    }
     		} // Pol loop

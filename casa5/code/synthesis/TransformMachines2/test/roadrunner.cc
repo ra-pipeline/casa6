@@ -1134,43 +1134,97 @@ void CFServer(ThreadCoordinator& thcoord,
       thcoord.waitForCFSent();
     }
 }
+//
+//--------------------------------------------------------------------------------------------
+// Place-holder functions to build the appropriate Mueller index
+// matrix.  For production this should be generalized and perhaps
+// internally build using the user stokes setup and visibility vector
+// from the MS.
+std::vector<std::vector<int>>
+readMNdxText(const string& fileName)
+{
+  std::string line;
+  std::vector<std::vector<int>> mat;
+  std::ifstream ifs(fileName);
 
+  try
+    {
+      if (!ifs)
+	throw(AipsError(String("Error in reading file "+fileName)));
+    }
+  catch (AipsError &e)
+    {
+      // If fileName was not found or readable, set up for Stokes-I
+      // imaging with visibility 4-vector using only the parallel
+      // hands data.
+      mat={{0,-1,-1,1}};
+      return mat;
+    }
+
+  auto split = [] (const std::string &s) -> std::vector<int> 
+	  {
+	    std::vector<int> elems;
+	    std::istringstream iss(s);
+	    while(!iss.eof())
+	      {
+		int v;
+		iss >> v;
+		elems.push_back(v);
+	      }
+	    return elems;
+	  };
+
+  while(std::getline(ifs,line))
+    {
+     std::vector<int> tok = split(line);
+     mat.push_back(tok);
+    }
+  
+  return mat;
+}
 //
 //--------------------------------------------------------------------------------------------
 //
 std::tuple<PolMapType, PolMapType>
-readMNdx(const string& fileName,
+makeMNdx(const string& fileName,
 	 const int& nDataPlanes,
 	 const int& nGridPlanes)
 {
-  std::ifstream ifs(fileName);
-  std::string line;
   PolMapType mndx,conj_mndx;
-  mndx.resize(nDataPlanes);
-  for(auto i=0;i<nDataPlanes; i++) mndx[i]=Vector<int>(nGridPlanes,0);
-  conj_mndx.assign(mndx); // Resize conj_mndx
-  
-  int row=0;
-  while(std::getline(ifs,line))
-    {
-      std::istringstream iss(line);
-      for(uint col=0;col<mndx[row].size();col++)
-	{
-	  int v;
-	  iss >> v;
-	  cerr << v << " ";
-	  mndx[row][col] = v;
-	}
-      row++;
-      cerr << endl;
-    }
+  {
+    std::vector<std::vector<int>> tt;
+    tt = readMNdxText(fileName);
 
-  // Make the equivalent conj MNdx.  Is the is a general enough to make conj_mndx from mndx?
-  for(auto i=nDataPlanes-1,  ii=0;
-      (i>=0) && (ii<nDataPlanes);
+    // Convert from STL to CASACore vector
+    mndx.resize(tt.size());
+    int i=0;
+    for(auto r : tt)
+      {
+	mndx[i].resize(r.size());
+	int j=0;
+	for(auto c : r) mndx[i][j++]=c;
+	i++;
+      }
+  }
+
+  // Do some elemintary error checks
+  if ((mndx.nelements() < (uint)nGridPlanes) || (mndx[0].nelements() != (uint)nDataPlanes))
+    {
+      LogIO log_l(LogOrigin("roadrunner","makeMNdx"));
+      log_l << "Expected Mueller index of shape "
+	    << nGridPlanes << "x" << nDataPlanes
+	    << ". Got of shape "
+	    << mndx.nelements() << "x" << mndx[0].nelements()
+	    << LogIO::EXCEPTION;
+    }
+  conj_mndx.assign(mndx);
+  
+  // Make the equivalent conj MNdx.  Is this general enough to make conj_mndx from mndx?
+  for(auto i=nGridPlanes-1,  ii=0;
+      (i>=0) && (ii<nGridPlanes);
       i--,ii++)
-    for (auto j=nGridPlanes-1, jj=0;
-	 (j>=0) && (jj<nGridPlanes);
+    for (auto j=nDataPlanes-1, jj=0;
+	 (j>=0) && (jj<nDataPlanes);
 	 j--,jj++)
       conj_mndx[ii][jj] = mndx[i][j];
 
@@ -1544,9 +1598,21 @@ int main(int argc, char **argv)
   int nGridPlanes = skyImage.shape()[2]; 
   PolMapType mndx, conj_mndx;
   {
-    auto ret = readMNdx(std::string("stokesI.mndx"), nDataPlanes, nGridPlanes);
+    auto ret = makeMNdx(std::string("stokesI.mndx"), nDataPlanes, nGridPlanes);
     mndx      = std::get<0>(ret);
     conj_mndx = std::get<1>(ret);
+
+    auto prt = [](std::string tag, PolMapType& p) -> void
+	       {
+		 cerr << tag << endl;
+		 for( auto row : p)
+		   {
+		     for (auto col : row) cerr << col << " ";
+		     cerr << endl;
+		   }
+	       };
+    prt(std::string("mndx:"),mndx);
+    prt(std::string("cmndx:"),conj_mndx);
   }
 
   casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
