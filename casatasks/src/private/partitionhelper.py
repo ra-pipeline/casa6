@@ -96,7 +96,7 @@ class convertToMMS():
         casalog.post('Will save output MMS to '+self.mmsdir)
 
         # Walk through input directory
-        files = os.walk(self.inpdir,followlinks=True).next()
+        files = os.walk(self.inpdir,followlinks=True).__next__()
 
         # Get MS list
         mslist = []
@@ -116,7 +116,7 @@ class convertToMMS():
         # Create an MMS for each MS in list
         for ms in mslist:
             casalog.post('Will create an MMS for '+ms)
-            ret = self.runPartition(ms, self.mmsdir, self.axis, self.numsubms)
+            ret = self.runPartition(ms)
             if not ret:
                 sys.exit(2)
             
@@ -162,7 +162,7 @@ class convertToMMS():
             
             # Full path for directory
             mydir = os.path.join(topdir,d)
-                        
+
             # It is probably an MS
             if self.isItMS(mydir) == 1:
                 mslist.append(mydir)
@@ -186,8 +186,9 @@ class convertToMMS():
         cmd1 = 'grep Type '+mydir+'/table.info'
         cmd2 = 'grep SubType '+mydir+'/table.info'
         if is_CASA6:
-            mytype = bytes2str(subprocess.check_output(cmd1)).rstrip("\n")
-            stype = bytes2str(subprocess.check_output(cmd2)).rstrip("\n")
+            myinfo = mydir+'/table.info'
+            mytype = bytes2str(subprocess.check_output(['grep','-m 1','Type',myinfo])).rstrip("\n")
+            stype = bytes2str(subprocess.check_output(['grep', '-m 1', 'SubType', myinfo])).rstrip("\n")
         else:
             mytype = commands.getoutput(cmd1)
             stype = commands.getoutput(cmd2)
@@ -253,7 +254,7 @@ class convertToMMS():
         return fileslist
 
 
-    def runPartition(self, ms, mmsdir, axis, subms):
+    def runPartition(self, ms):
         '''Run partition with default values to create an MMS.
            ms         --> full pathname of the MS
            mmsdir     --> directory to save the MMS to
@@ -301,7 +302,7 @@ class convertToMMS():
         
         # Run partition   
         partition(vis=ms, outputvis=MMSFullName, createmms=True, datacolumn='all', flagbackup=False,
-                  separationaxis=axis, numsubms=subms)
+                  separationaxis=self.axis, numsubms=self.numsubms)
         casalog.origin('convertToMMS')
         
         # Check if MMS was created
