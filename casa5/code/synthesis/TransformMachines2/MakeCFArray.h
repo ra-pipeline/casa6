@@ -70,7 +70,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
     public:
       MakeCFArray(const PolMapType& mndx, const PolMapType& conj_mndx)
-	:mndx_p(mndx), conj_mndx_p(conj_mndx), cachedVBSpw_p(-1), cachedFieldID_p(-1) {};
+	:mndx_p(mndx), conj_mndx_p(conj_mndx), cachedVBSpw_p(-1), cachedFieldID_p(-1),
+	 initialized_p(false) {};
       ~MakeCFArray() {};
       
       void makeAWLists_p(casa::refim::CFBuffer& cfb, const bool& wbAWP, const uint& nw,
@@ -137,6 +138,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       PolMapType mndx_p, conj_mndx_p;
       int cachedVBSpw_p;
       int cachedFieldID_p;
+      bool initialized_p;
     };
   } //# NAMESPACE refim - END
 } //# NAMESPACE CASA - END

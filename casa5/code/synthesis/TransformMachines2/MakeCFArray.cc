@@ -231,10 +231,13 @@ namespace casa{
       // vi2->origin();
       // VisBuffer2 *vb_l = vi2->getVisBuffer();
       //int vbSpw_l=vb_l->spectralWindows()(0);
+
+      int tspw=(nw == 1)?-1:vbSpw_l;
+
       bool newSpwDetected=(cachedVBSpw_p != vbSpw_l);
-      bool reloadCFs = (( newSpwDetected &&   // when data for a new SPW arrives,
-			  (nw > 1)    && (wbAWP==true))); // if WB A-term and w-term corrections are both requested
-      //      ||(hpgGridder_p==NULL));            // if the HPG is uninitialized (first-pass)
+      bool reloadCFs = (( newSpwDetected &&             // when data for a new SPW arrives,
+			  (nw > 1)    && (wbAWP==true)) // if WB A-term and w-term corrections are both requested
+			||(initialized_p==false));      // if this is the first-pass
 
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
       casa::refim::MyCFArrayShape cfArrayShape;
@@ -242,6 +245,7 @@ namespace casa{
       std::shared_ptr<hpg::RWDeviceCFArray> rwdcfa_sptr;
       if (reloadCFs)
 	{
+	  initialized_p=true;
 	  cachedVBSpw_p = vbSpw_l;
 
 	  CoordinateSystem cs = skyImage.coordinates();

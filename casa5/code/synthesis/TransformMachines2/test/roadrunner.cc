@@ -1058,10 +1058,7 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
 	     casacore::ImageInterface<casacore::Float>& skyImage,
 	     casacore::Vector<Int>& polMap,
 	     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l
-	     //, casacore::Vector<Int>& wNdxList,
-	     // casacore::Vector<Int>& spwNdxList
 	     )
-//,casa::refim::MyCFArray& cfArray)
 {
   LogIO log_l(LogOrigin("roadrunner","prepCFEngine"));
 
@@ -1078,7 +1075,6 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
 		     cfs2_l,
 		     ispw, spwRefFreq,
 		     nDataPol,
-		     //vb, // Should be removed
 		     wNdxList, spwNdxList);
   auto endMkCF = std::chrono::steady_clock::now();
   std::chrono::duration<double> runtimeMkCF = endMkCF - startMkCF;

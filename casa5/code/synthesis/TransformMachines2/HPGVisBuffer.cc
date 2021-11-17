@@ -23,7 +23,6 @@ create_blank_vis_data_vector(const unsigned nPol, const unsigned nChan, const un
 //
 // -------------------------------------------------------------------------------
 //
-static int spwCache=-1;
 template <unsigned N>
 std::vector<hpg::VisData<N>>
 makeHPGVisBuffer(casacore::Matrix<double>& sumwt,

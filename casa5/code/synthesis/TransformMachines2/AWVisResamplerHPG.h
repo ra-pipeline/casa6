@@ -208,6 +208,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
 			  casacore::Bool /*useConjFreqCF*/);
 
+    bool initializeHPG(VBStore& vbs, const IPosition& gridShape);
+
     std::vector<std::complex<hpg::visibility_fp>> vis;
     std::vector<unsigned> grid_cubes, cf_cubes;
     std::vector<hpg::vis_weight_fp> weights;
