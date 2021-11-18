@@ -1033,11 +1033,18 @@ int gridderEngine(ThreadCoordinator& thcoord,
 
       ftm->put(*vb,-1,doPSF);
       vol+=vb->nRows();
-      // If this is the first VB for the current SPW, CFs would be
-      // sent to the device via ftm->put(). So notify (the CFServer)
-      // that it can proceed to loading the next set of CFs in
-      // parallel.
-      if (nVB==0)
+      // If EoD is not set, and this is the first VB for the current
+      // SPW, CFs would be sent to the device via ftm->put(). So
+      // notify (the CFServer) that it can proceed to loading the next
+      // set of CFs in parallel.
+      //
+      // For A-only or W-only projection setup, CFs are sent only once
+      // since they do not change along the W- or SPW-axis
+      // respectively.  For these cases, after the first set of CFs
+      // have been sent ThreadCoordinator.eod is set to true by the
+      // CFServer (and the CFServer thread quits).
+      //
+      if ((nVB==0) && (!thcoord.eod))
 	{
 	  cerr << "gridderEngine: CFSent notification" << endl;
 	  thcoord.setCFSent(true);
@@ -1128,6 +1135,15 @@ void CFServer(ThreadCoordinator& thcoord,
       thcoord.Notify_CFReady();
       cerr << ".................prepCFEngine waitForCFSent................" << endl;
       thcoord.waitForCFSent();
+
+      if (
+	  ((nW == 1) && (WBAwp == true)) ||  // A-only projection
+	  ((nW > 1) && (WBAwp == false)) // W-only projection
+	  )
+	{
+	  thcoord.setEoD(true);
+	  return;
+	}
     }
 }
 //
