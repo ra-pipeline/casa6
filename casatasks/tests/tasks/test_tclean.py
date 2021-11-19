@@ -3272,7 +3272,7 @@ class test_modelvis(testref_base):
           delmod(self.msfile);self.th.delmodels(self.msfile,modcol='delete')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10,savemodel='modelcolumn',usemask='auto-multithresh', parallel=self.parallel)
           hasmodcol, modsum, hasvirmod = self.th.check_model(self.msfile)
-          print('modsum=',modsum)
+          #print('modsum=',modsum)
           self.assertTrue( hasmodcol==True and modsum>0.0 and hasvirmod==False )
 
      def test_modelvis_13(self):
@@ -3283,7 +3283,7 @@ class test_modelvis(testref_base):
           delmod(self.msfile);self.th.delmodels(self.msfile,modcol='delete')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10,savemodel='virtual',usemask='auto-multithresh', parallel=self.parallel)
           hasmodcol, modsum, hasvirmod = self.th.check_model(self.msfile)
-          print('modsum=',modsum)
+          #print('modsum=',modsum)
           self.assertTrue( hasmodcol==False and hasvirmod==True )
 
      def test_modelvis_14(self):
