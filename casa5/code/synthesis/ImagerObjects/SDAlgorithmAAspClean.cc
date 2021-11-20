@@ -94,7 +94,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // If it's single channel, this only needs to be computed once.
     // Otherwise, it needs to be called repeatedly at each minor cycle start to
     // get psf for each channel
-    if (itsMCsetup)
+    if (itsMCsetup) //genie remove me for AC
     {
       Matrix<Float> tempMat(itsMatPsf);
       itsCleaner.setPsf(tempMat);
@@ -107,20 +107,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       itsCleaner.getLargestScaleSize(*(itsImages->psf()));
 
       // get autocorrelation matrix of dirty
-      Matrix<Float> tempMatd;
+      /*Matrix<Float> tempMatd;
       tempMatd.reference(itsMatResidual);
-      itsCleaner.getACDirtyWidth(tempMatd, *(itsImages->psf()));
+      itsCleaner.getACDirtyWidth(tempMatd, *(itsImages->psf()));*/
 
-      if (itsPrevPsfWidth != width)
+      if (itsPrevPsfWidth != width) //genie no need to revise for AC. 
       {
         itsPrevPsfWidth = width;
+        //genie to do: move getLargestScaleSizehere since only need once?
+        // get autocorrelation matrix of dirty to update the largest scale size. 
+        // Only need to do once for each channel
+        Matrix<Float> tempMatd;
+        tempMatd.reference(itsMatResidual);
+        itsCleaner.getACDirtyWidth(tempMatd, *(itsImages->psf()));
+
+        // largest scale size should be ready now and the initial scales will be defined below
         itsCleaner.setInitScaleXfrs(width);
       }
 
       itsCleaner.stopPointMode( itsStopPointMode );
       itsCleaner.ignoreCenterBox( true ); // Clean full image
       // If it's single channel, we do not do the expensive set up repeatedly
-      ////if (itsIsSingle)
+      if (itsIsSingle)
         itsMCsetup = false;
       // Not used. Kept for unit test
       //Matrix<Float> tempMat1(itsMatResidual);

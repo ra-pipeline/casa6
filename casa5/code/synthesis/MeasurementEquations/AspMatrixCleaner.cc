@@ -953,6 +953,8 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
       // largest scale = ( (c/nu)/baseline )  converted from radians to degrees to arcsec
       itsLargestInitScale = float(ceil(((3e+8/nu)/baseline) * 180.0/3.14 * 60.0 * 60.0 / abs(cs.increment()(0))));
 
+      // genie getACDirtyWidth here?
+
       // if user provides largest scale, use it instead.
       if (itsUserLargestScale > 0)
       {
@@ -990,7 +992,7 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 }
 
 
-float AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Float>& psf)
+void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Float>& psf)
 {
   Matrix<Complex> cWork;
   fft.fft0(cWork, dirty);
@@ -1107,22 +1109,23 @@ float AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Flo
   else
     cv::threshold(gray_mat, bk_mat, 0, 255, CV_THRESH_BINARY | CV_THRESH_OTSU);
   //cv::adaptiveThreshold(blur_mat, bk_mat, 255, cv::ADAPTIVE_THRESH_GAUSSIAN_C, CV_THRESH_BINARY_INV, 13, 0);
-  cv::namedWindow( "BK", cv::WINDOW_AUTOSIZE );
-  cv::imshow("BK", bk_mat);
+  //cv::namedWindow( "BK", cv::WINDOW_AUTOSIZE );
+  //cv::imshow("BK", bk_mat);
 
-  cout << "src_mat type " << src_mat.type() << " gray_mat type " << gray_mat.type() << endl;
-  cv::Mat mask = cv::Mat::zeros(gray_mat.size(), gray_mat.type());
+  //cout << "src_mat type " << src_mat.type() << " gray_mat type " << gray_mat.type() << endl;
+  float boxsize = itsLargestInitScale*5;
+  /*cv::Mat mask = cv::Mat::zeros(gray_mat.size(), gray_mat.type());
   //mask(cv::Rect(cv::Point(peakLoc.x-50, peakLoc.y-50), cv::Point(peakLoc.x+50, peakLoc.y+50))) = 255;
   float boxsize = itsLargestInitScale*5;
   mask(cv::Rect(cv::Point(peakpos(0) - boxsize, peakpos(1) - boxsize), cv::Point(peakpos(0) + boxsize, peakpos(1) + boxsize))) = 255;
   cv::Mat thresh_mat;
   cv::bitwise_and(mask, bk_mat, thresh_mat);
   cv::namedWindow( "thresh", cv::WINDOW_AUTOSIZE );
-  cv::imshow("thresh", thresh_mat);
+  cv::imshow("thresh", thresh_mat);*/
 
   vector< vector< cv::Point> > contours;
-  cv::findContours(thresh_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
-  ////cv::findContours(bk_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+  //cv::findContours(thresh_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+  cv::findContours(bk_mat, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
 
   cv::Mat contour_mat;
   contour_mat = src_mat.clone();
@@ -1131,6 +1134,7 @@ float AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Flo
   cv::Mat bounding_mat;
   bounding_mat = src_mat.clone();
 
+  cout << "# contours " << contours.size() << endl;
   float ACWidth = itsPsfWidth;
   for(int i = 0; i < contours.size(); ++i)
   {
@@ -1148,27 +1152,37 @@ float AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Flo
       //draw contour property value at the contour center.
       char buffer[64] = {0};    
       sprintf(buffer, "width: %d, height: %d", rect.width, rect.height);
-      //cv::putText(bounding_mat, buffer, cv::Point(maxLoc.x,maxLoc.y+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
       cv::putText(bounding_mat, buffer, cv::Point(peakpos(0),peakpos(1)+20), cv::FONT_HERSHEY_SIMPLEX, .6, cv::Scalar(0), 1);
 
       //draw them on the bounding image.
       cv::rectangle(bounding_mat, rect, cv::Scalar(0,0,255), 2);
       //cv::circle(bounding_mat, center, radius, cv::Scalar(255, 0, 0), 2);
-      if (rect.width > rect.height && rect.width > itsPsfWidth)
+      
+      /*if (rect.width >= rect.height && rect.width > itsPsfWidth)
+        ACWidth = float(rect.width);
+      else if (rect.height > rect.width && rect.height > itsPsfWidth)
+        ACWidth = float(rect.height);*/
+      if (rect.width > 2*boxsize || rect.height > 2*boxsize)
+        ACWidth = 2 * boxsize; //itsLargestInitScale;
+      else if (rect.width >= rect.height && rect.width > itsPsfWidth)
         ACWidth = float(rect.width);
       else if (rect.height > rect.width && rect.height > itsPsfWidth)
         ACWidth = float(rect.height);
+      else if (rect.width <= itsPsfWidth && rect.height <= itsPsfWidth)
+        cout << "AC is noise like. Should switch to hogbom." << rect.width << " " << rect.height << endl;
     }
   }
 
   //4. show window
-  cv::namedWindow( "Contours", cv::WINDOW_AUTOSIZE );
+  /*cv::namedWindow( "Contours", cv::WINDOW_AUTOSIZE );
   cv::namedWindow( "Bounding", cv::WINDOW_AUTOSIZE );
   cv::imshow("Contours", contour_mat);
   cv::imshow("Bounding", bounding_mat);
-  cv::waitKey(0);
+  cv::waitKey(0);*/
   //############
-  return ACWidth;
+  cout << "orig ACWidth " << ACWidth << " after: " << (ACWidth/sqrt(2) - itsPsfWidth)/5.0 << endl;
+
+  itsLargestInitScale = (ACWidth/sqrt(2) - itsPsfWidth)/5.0;
 
 }
 
