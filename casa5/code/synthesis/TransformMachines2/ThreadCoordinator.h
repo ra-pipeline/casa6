@@ -91,6 +91,11 @@ public:
     eod=val;
   }
 
+  bool isEoD()
+  {
+    std::lock_guard<std::mutex> k(CF_mut);
+    return eod;
+  }
   void Notify_CFSent()
   {
     CFSent_cv.notify_one();

@@ -1001,10 +1001,10 @@ static const char* defaultFtmName = "awphpg";
 static const char* defaultFtmName = "awproject";
 #endif // ROADRUNNER_USE_HPG
 
-vi::VisBuffer2 *vb;
-vi::VisibilityIterator2 *vi2;
-CountedPtr<refim::FTMachine> ftm;
-hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
+vi::VisBuffer2 *vb_g;
+vi::VisibilityIterator2 *vi2_g;
+CountedPtr<refim::FTMachine> ftm_g;
+hpg::CFSimpleIndexer cfsi_g({1,false},{1,false},{1,true},{1,true}, 1);
 std::shared_ptr<hpg::RWDeviceCFArray> dcfa_sptr_g;
 
 int gridderEngine(ThreadCoordinator& thcoord,
@@ -1012,27 +1012,23 @@ int gridderEngine(ThreadCoordinator& thcoord,
 		  const bool doPSF,
 		  const casa::refim::FTMachine::Type dataCol,
 		  int& nVB
-		  // ,casacore::CountedPtr<casa::refim::VisibilityResamplerBase>& visResampler,
-		  // const bool newCF,
-		  // hpg::CFSimpleIndexer& cfsi,
-		  // casa::refim::MyCFArray cfArray
  		  )
 {
   int vol=0;
   //  vi::VisBuffer2 *vb_l=vi2_l->getVisBuffer();
 
-  for (vi2->origin(); vi2->more(); vi2->next())
+  for (vi2_g->origin(); vi2_g->more(); vi2_g->next())
     {
       // cerr << "SPW ID: " << vb->spectralWindows() << endl;
       // cerr << "FIELD ID: " << vb->nRows() << " " << vb->fieldId().nelements() << " " << vb->fieldId() << endl;
 
       if (dataCol==casa::refim::FTMachine::CORRECTED)
-  	vb->setVisCube(vb->visCubeCorrected());
+  	vb_g->setVisCube(vb_g->visCubeCorrected());
       else
-  	vb->setVisCube(vb->visCube());
+  	vb_g->setVisCube(vb_g->visCube());
 
-      ftm->put(*vb,-1,doPSF);
-      vol+=vb->nRows();
+      ftm->put(*vb_g,-1,doPSF);
+      vol+=vb_g->nRows();
       // If EoD is not set, and this is the first VB for the current
       // SPW, CFs would be sent to the device via ftm->put(). So
       // notify (the CFServer) that it can proceed to loading the next
@@ -1044,7 +1040,7 @@ int gridderEngine(ThreadCoordinator& thcoord,
       // have been sent ThreadCoordinator.eod is set to true by the
       // CFServer (and the CFServer thread quits).
       //
-      if ((nVB==0) && (!thcoord.eod))
+      if ((nVB==0) && (!thcoord.isEoD()))
 	{
 	  cerr << "gridderEngine: CFSent notification" << endl;
 	  thcoord.setCFSent(true);
@@ -1092,19 +1088,11 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
       casa::refim::MyCFArray cfArray;
       cerr << "Make CF Array run time: " << runtimeMkCF.count() << " sec" << endl;
       cerr << "W list: " << wNdxList << endl << "SPW List: " << spwNdxList << endl;
-      cfsi = get<2>(ret);
-      //      cfArray = get<3>(ret);
-      //	  hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
-      // log_l << "Making DeviceCFArray..." << LogIO::POST;
-      // auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Cuda);
-      // //auto err_or_val = mkCF.makeDeviceCFArray(cfArray, hpg::Device::Serial);
-      // std::unique_ptr<hpg::DeviceCFArray> dcf_ptr = hpg::get_value(std::move(err_or_val)); 
+      //      cfsi_g = get<2>(ret);
 
       dcf_sptr = std::get<3>(ret);
 
-      //auto dcf_ptr = hpg::get_value(lodCF.makeDeviceCFArray(cfArray, hpg::Device::Serial));
       log_l << "done." << LogIO::POST;
-      //dcf_sptr = std::move(dcf_ptr);
     }
   return std::make_tuple(newCF,dcf_sptr);
 }
@@ -1452,20 +1440,20 @@ int main(int argc, char **argv)
     }
 
   //  vi::VisibilityIterator2
-  vi2 = new vi::VisibilityIterator2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
-  //  vi2.construct(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
+  vi2_g = new vi::VisibilityIterator2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
+  //  vi2_g.construct(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
   {
     Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
-    //      vi2.setInterval(50.0);
+    //      vi2_g.setInterval(50.0);
     VisImagingWeight viw(weighting);
-    vi2->useImagingWeight(viw);
+    vi2_g->useImagingWeight(viw);
     FrequencySelectionUsingFrame fsel(MFrequency::Types::LSRK);
     for(unsigned i=0;i<freqSelection.shape()(0); i++)
       fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
-    vi2->setFrequencySelection (fsel);
+    vi2_g->setFrequencySelection (fsel);
   }
   //  vi::VisBuffer2
-    vb=vi2->getVisBuffer();
+    vb_g=vi2_g->getVisBuffer();
 
   //
   //-------------------------------------------------------------------
@@ -1483,7 +1471,7 @@ int main(int argc, char **argv)
   // pc.print(oss);
   //      cerr << "PC = " << oss << endl;
 
-  PagedImage<Complex> cgrid=makeEmptySkyImage(*vi2, selectedMS, msSelection,
+  PagedImage<Complex> cgrid=makeEmptySkyImage(*vi2_g, selectedMS, msSelection,
                                               cmplxGridName, startModelImageName,
                                               imSize, cellSize, phaseCenter,
                                               stokes, refFreqStr, mode);
@@ -1491,7 +1479,7 @@ int main(int argc, char **argv)
   if (cmplxGridName=="")
     cgrid.table().markForDelete();
 
-  weightor(*vi2,
+  weightor(*vi2_g,
            cgrid.coordinates(), // CSys of the sky image
            cgrid.shape(),       // X-Y shape of the sky image
            weighting,
@@ -1504,7 +1492,7 @@ int main(int argc, char **argv)
     skyImage.table().markForDelete();
 
   StokesImageUtil::From(cgrid, skyImage);
-  if(vb->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
+  if(vb_g->polarizationFrame()==MSIter::Linear) StokesImageUtil::changeCStokesRep(cgrid,StokesImageUtil::LINEAR);
   else StokesImageUtil::changeCStokesRep(cgrid, StokesImageUtil::CIRCULAR);
 
   //-------------------------------------------------------------------
@@ -1519,7 +1507,7 @@ int main(int argc, char **argv)
   Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
 
   auto ret = 
-  createAWPFTMachine(ftmName, modelImageName, ftm,
+  createAWPFTMachine(ftmName, modelImageName, ftm_g,
                      String("EVLA"),
                      loc, cfCache,
                      //cfBufferSize, cfOversampling,
@@ -1542,9 +1530,9 @@ int main(int argc, char **argv)
     Matrix<Double> mssFreqSel;
     mssFreqSel  = msSelection.getChanFreqList(NULL,true);
     // Send in Freq info.
-    ftm->setSpwFreqSelection( mssFreqSel );
+    ftm_g->setSpwFreqSelection( mssFreqSel );
 
-    doPSF=(ftm->ftmType()==casa::refim::FTMachine::PSF);
+    doPSF=(ftm_g->ftmType()==casa::refim::FTMachine::PSF);
   }
 
   //-------------------------------------------------------------------
@@ -1552,11 +1540,8 @@ int main(int argc, char **argv)
   //
   cgrid.set(Complex(0.0));
   Matrix<Float> weight;
-  vi2->originChunks();
-  vi2->origin();
-
-  //	cerr << "image.shape: " << cgrid.shape() << endl;
-  refim::SimpleComponentFTMachine cft;
+  vi2_g->originChunks();
+  vi2_g->origin();
 
   // If no normalization is requested, AWProjectWBFT should not
   // grid for .weight image.
@@ -1569,9 +1554,9 @@ int main(int argc, char **argv)
   // out of .weight, .psf, or .residual runs is the appropriate
   // one is unresolved.  Probably all should be used, but this
   // needs to be carefully worked out.
-  if (!normalize) ftm->setPBReady(true);
+  if (!normalize) ftm_g->setPBReady(true);
 
-  ftm->initializeToSky(cgrid, weight, *vb);
+  ftm_g->initializeToSky(cgrid, weight, *vb_g);
   int n=0;
   //Timer tvi;
   // Vector<refim::VBStore> vbsList;
@@ -1635,11 +1620,11 @@ int main(int argc, char **argv)
   // Extract SPW ref. frequency and the number of polarizations in the
   // data (nDataPol).
   {
-    vi2->originChunks();
-    vi2->origin();
-    spwRefFreqList.assign(vb->subtableColumns().spectralWindow().refFrequency().getColumn());
+    vi2_g->originChunks();
+    vi2_g->origin();
+    spwRefFreqList.assign(vb_g->subtableColumns().spectralWindow().refFrequency().getColumn());
     //log_l << " Ref. Freq.: " << spwRefFreqList << LogIO::POST;
-    nDataPol  = vb->flagCube().shape()[0];
+    nDataPol  = vb_g->flagCube().shape()[0];
   }
 
   // Start the CFServer thread.
@@ -1658,11 +1643,11 @@ int main(int argc, char **argv)
   double griddingEngine_time=0;
   int spwNdx=0;
   int nVB=0;
-  for (vi2->originChunks();vi2->moreChunks(); vi2->nextChunk())
+  for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
     {
-      vi2->origin(); // So that the global vb is valid
+      vi2_g->origin(); // So that the global vb is valid
 
-      if (vb->spectralWindows()(0) != spwidList[spwNdx])
+      if (vb_g->spectralWindows()(0) != spwidList[spwNdx])
 	{
 	  nVB=0;    // Reset the VB count for the new SPW
 	  spwNdx++; // Advance the SPW ID counter
@@ -1670,7 +1655,7 @@ int main(int argc, char **argv)
 	}
       if (thcoord.newCF)
 	{
-	  visResampler->setCFSI(cfsi);
+	  visResampler->setCFSI(cfsi_g);
 
 	  if (visResampler->set_cf(dcfa_sptr_g)==false)
 	      throw(AipsError("Device CFArray pointer is null in CFServer"));
@@ -1687,7 +1672,7 @@ int main(int argc, char **argv)
 	= std::chrono::steady_clock::now();
 
       vol+=gridderEngine(thcoord,
-			 ftm,
+			 ftm_g,
       			 doPSF,
       			 dataCol,
 			 nVB);
@@ -1711,7 +1696,7 @@ int main(int argc, char **argv)
     // done with it by assigning the value to a variable with block
     // scope
     size_t gridValuesCount;
-    auto gridValuesPtr = ftm->getGridPtr(gridValuesCount);
+    auto gridValuesPtr = ftm_g->getGridPtr(gridValuesCount);
     assert((size_t)((int)gridValuesCount) == gridValuesCount);
     mpi_reduce(
       (isRoot ? MPI_IN_PLACE : gridValuesPtr.get()),
@@ -1725,7 +1710,7 @@ int main(int argc, char **argv)
       // NB: similar caution (as getSumWeightsPtr() value) is
       // warranted for value returned by getGridPtr()
       size_t gridWeightsCount;
-      auto gridWeightsPtr = ftm->getSumWeightsPtr(gridWeightsCount);
+      auto gridWeightsPtr = ftm_g->getSumWeightsPtr(gridWeightsCount);
       mpi_reduce(
         (isRoot ? MPI_IN_PLACE : gridWeightsPtr.get()),
         gridWeightsPtr.get(),
@@ -1742,21 +1727,21 @@ int main(int argc, char **argv)
     {
       griddingTime += timer.real();
       log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;
-      ftm->finalizeToSky();
+      ftm_g->finalizeToSky();
 
       // Get the weights and do the FFT.  Do nothing with the
       // weights for now.  normalize=True will divide the FFT'ed
       // image by the weights (which is SoW)
       //
       //Bool normalize=false;
-      ftm->getImage(weight, normalize);
+      ftm_g->getImage(weight, normalize);
 
       // Save the SoW as an image.
       //	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
       //	if ((imagingMode=="weight") && (modelImageName == ""))
       if (doSow)
         {
-          casacore::Matrix<double> sow_dp=ftm->getSumWeights();
+          casacore::Matrix<double> sow_dp=ftm_g->getSumWeights();
           IPosition shp=sow_dp.shape();
           casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
 
