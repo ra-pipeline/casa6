@@ -994,6 +994,10 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 
 void AspMatrixCleaner::getACDirtyWidth(Matrix<Float>& dirty, ImageInterface<Float>& psf)
 {
+  // if user provides largest scale, use it instead.
+  if (itsUserLargestScale > 0)
+    return;
+
   Matrix<Complex> cWork;
   fft.fft0(cWork, dirty);
   Matrix<Complex> cWork2;

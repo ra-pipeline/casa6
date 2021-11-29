@@ -103,8 +103,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
 
       //if user does not provide the largest scale, we calculate it internally.
-      itsCleaner.setUserLargestScale(itsUserLargestScale);
-      itsCleaner.getLargestScaleSize(*(itsImages->psf()));
+      /*itsCleaner.setUserLargestScale(itsUserLargestScale);
+      itsCleaner.getLargestScaleSize(*(itsImages->psf()));*/
 
       // get autocorrelation matrix of dirty
       /*Matrix<Float> tempMatd;
@@ -114,7 +114,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (itsPrevPsfWidth != width) //genie no need to revise for AC. 
       {
         itsPrevPsfWidth = width;
-        //genie to do: move getLargestScaleSizehere since only need once?
+        
+        //if user does not provide the largest scale, we calculate it internally.
+        itsCleaner.setUserLargestScale(itsUserLargestScale);
+        itsCleaner.getLargestScaleSize(*(itsImages->psf()));
         // get autocorrelation matrix of dirty to update the largest scale size. 
         // Only need to do once for each channel
         Matrix<Float> tempMatd;
