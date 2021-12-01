@@ -1386,8 +1386,69 @@ namespace casa{
       modelImageGrid.put(dcArray);
       return fImage->coordinates();
     }
+    //
+    //-------------------------------------------------------------------------------------
+    //
+    void SynthesisUtils::makeAWLists(const casacore::Vector<double>& wVals,
+				     const casacore::Vector<double>& fVals,
+				     const bool& wbAWP, const uint& nw,
+				     const double& imRefFreq, const double& spwRefFreq,
+				     casacore::Vector<int>& wNdxList,
+				     casacore::Vector<int>& spwNdxList,
+				     const int vbSPW)
+    {
+      //
+      // The following can be generalized to pick a subset of CFs along
+      // W and SPW axis in the CFB.  Perhaps also useful in the longer
+      // run, e.g. when using a super-set CFC not all of which may be
+      // used for a given imaging.
+      //
+      // W-pixels in the CFC should be >= w-planes user setting
+      assert(wVals.nelements() >= nw);
+      
+      // Make list of W-CF indexes
+      int nWCFs=(nw<=1)?nw:wVals.nelements();
+      wNdxList.resize(nWCFs);
+      for(int i=0;i<nWCFs;i++) wNdxList[i] = i;
+      
+      // Make list of SPW-CF indexes
+      int nSPWCFs=fVals.nelements();
+      if (wbAWP==true)
+	{
+	  // If a valid SPW ID is given, translate it to the spwNdx for the nearest SPW
+	  if ((vbSPW>=0))// && (vbSPW <nSPWCFs))
+	    {
+	      int refSPW;
+	      std::vector<double> stdList(nSPWCFs);
+	      for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
+	      //Double refCFFreq =
+	      SynthesisUtils::stdNearestValue(stdList, spwRefFreq, refSPW);
+	      
+	      spwNdxList.resize(1);
+	      spwNdxList[0]=refSPW;
+	    }
+	  else
+	    {
+	      spwNdxList.resize(nSPWCFs);
+	      for(int i=0;i<nSPWCFs;i++) spwNdxList[i] = i;
+	    }
+	}
+      else
+	{
+	  // For wbAWP=F, pick up the CF closest to the image reference frequency
+	  int refSPW;
+	  std::vector<double> stdList(nSPWCFs);
+	  for (int i=0; i<nSPWCFs; i++) stdList[i] = fVals[i];
+	  //Double refCFFreq =
+	  SynthesisUtils::stdNearestValue(stdList, imRefFreq, refSPW);
+	  
+	  spwNdxList.resize(1);
+	  spwNdxList[0]=refSPW;
+	}
+      
+      return;
+    }
 
-  
   template
   std::vector<Double>::iterator SynthesisUtils::Unique(std::vector<Double>::iterator first, std::vector<Double>::iterator last);
   template

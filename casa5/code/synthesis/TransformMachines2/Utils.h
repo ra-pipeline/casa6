@@ -161,6 +161,12 @@ namespace casa
       casacore::CoordinateSystem makeModelGridFromImage(const std::string& modelImageName,
 				  casacore::TempImage<casacore::DComplex>& modelImageGrid);
 
+      void makeAWLists(const casacore::Vector<double>& wVals,
+		       const casacore::Vector<double>& fVals,
+		       const bool& wbAWP, const uint& nw,
+		       const double& imRefFreq, const double& spwRefFreq,
+		       casacore::Vector<int>& wNdxList, casacore::Vector<int>& spwNdxList,
+		       const int vbSPW);
     }
     
     void getHADec(casacore::MeasurementSet& ms, const VisBuffer2& vb, casacore::Double &HA, casacore::Double& RA, casacore::Double& Dec);
