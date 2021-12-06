@@ -200,7 +200,8 @@ class ImagerParameters():
                                    'pointingoffsetsigdev':pointingoffsetsigdev,
                                    'facets':facets,'chanchunks':chanchunks,
                                    'interpolation':interpolation, 'wprojplanes':wprojplanes,
-                                               'deconvolver':deconvolver, 'vptable':vptable,
+                                   'deconvolver':deconvolver, 'vptable':vptable,
+                                   'nterms':nterms,
                                    ## single-dish specific
                                    'convfunc': gridfunction, 'convsupport': convsupport,
                                    'truncate': truncate, 'gwidth': gwidth, 'jwidth': jwidth,
@@ -343,6 +344,7 @@ class ImagerParameters():
         self.fixIntParam(self.allimpars,'nterms')
         self.fixIntParam(self.allnormpars,'nterms')
         self.fixIntParam(self.alldecpars,'nterms')
+        self.fixIntParam(self.allgridpars,'nterms')
         self.fixIntParam(self.allgridpars,'facets')
         self.fixIntParam(self.allgridpars,'chanchunks')
  
@@ -590,6 +592,7 @@ class ImagerParameters():
         returnlist = self.evalToTarget( returnlist, 'decpars', 'nterms', 'int' )
         returnlist = self.evalToTarget( returnlist, 'normpars', 'nterms', 'int' )
         returnlist = self.evalToTarget( returnlist, 'gridpars', 'wprojplanes', 'int' )
+        returnlist = self.evalToTarget( returnlist, 'gridpars', 'nterms', 'int' )
 #        returnlist = self.evalToTarget( returnlist, 'impars', 'reffreq', 'strvec' )
 
 
