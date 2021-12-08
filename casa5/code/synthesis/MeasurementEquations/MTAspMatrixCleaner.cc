@@ -1427,6 +1427,16 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
       return -1;
     }
 
+    // If it's narrow-band, invH = 1/H (we are sure it's non-zero)
+    if (ntaylor_p == 1)
+    {
+      invMatA_p[scale] = 1.0/matA_p[scale];
+      os << "The Matrix [H] for scale[" << scale << "] is : " << (matA_p[scale]) << LogIO::POST;
+      os << "Inverse of [H] is : " << (invMatA_p[scale]) << LogIO::POST;
+
+      return 0;
+    }
+
     // If all elements are non-zero, check by brute-force if the rows/cols
     // are nearly linearly dependant, making the matrix nearly singular.
     Vector<Float> ratios(ntaylor_p);
