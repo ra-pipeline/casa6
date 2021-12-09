@@ -74,15 +74,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 initialized_p(false) {};
       ~MakeCFArray() {};
       
-      void makeAWLists_p(casa::refim::CFBuffer& cfb, const bool& wbAWP, const uint& nw,
-			 const double& imRefFreq, const double& spwRefFreq,
-			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-			 const int vbSPW);
       //
       //--------------------------------------------------------------------------------------------
       //
       hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
       makeDeviceCFArray(const casa::refim::MyCFArray& cfArray, hpg::Device dev);
+      //
+      //--------------------------------------------------------------------------------------------
+      //
+      bool needNewCF(const int vbSpw, const int user_nprojplanes,
+		 const bool wbAWP)
+      {
+	bool newSpwDetected=(cachedVBSpw_p != vbSpw);
+	bool reloadCFs = (( newSpwDetected &&             // when data for a new SPW arrives,
+			    (user_nprojplanes > 1)    && (wbAWP==true)) // if WB A-term and w-term corrections are both requested
+			  ||(initialized_p==false));      // if this is the first-pass
+	return reloadCFs;
+      }
       //
       //--------------------------------------------------------------------------------------------
       //

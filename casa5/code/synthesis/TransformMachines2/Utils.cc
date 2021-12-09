@@ -1369,12 +1369,12 @@ namespace casa{
 
       modelImageGrid  = casacore::TempImage<casacore::DComplex> (fImage->shape(), fImage->coordinates());
 
-      Bool d0,d1;
       casacore::Array<casacore::DComplex> dcArray=modelImageGrid.get();
       casacore::Array<casacore::Complex> fcArray=tmp.get();
 
-      casacore::DComplex* dcArrayPtr= dcArray.getStorage(d0);
-      casacore::Complex* fcArrayPtr = fcArray.getStorage(d1);
+      // Bool d0,d1;
+      // casacore::DComplex* dcArrayPtr= dcArray.getStorage(d0);
+      // casacore::Complex* fcArrayPtr = fcArray.getStorage(d1);
       IPosition ndx(4,0,0,0,0),shape=fImage->shape();
 
       for (ndx(0)=0; ndx(0)<shape(0);ndx(0)++)
@@ -1391,7 +1391,7 @@ namespace casa{
     //
     void SynthesisUtils::makeAWLists(const casacore::Vector<double>& wVals,
 				     const casacore::Vector<double>& fVals,
-				     const bool& wbAWP, const uint& nw,
+				     const bool& wbAWP, const uint& wprojplanes,
 				     const double& imRefFreq, const double& spwRefFreq,
 				     casacore::Vector<int>& wNdxList,
 				     casacore::Vector<int>& spwNdxList,
@@ -1404,19 +1404,21 @@ namespace casa{
       // used for a given imaging.
       //
       // W-pixels in the CFC should be >= w-planes user setting
-      assert(wVals.nelements() >= nw);
+      assert(wVals.nelements() >= wprojplanes);
       
       // Make list of W-CF indexes
-      int nWCFs=(nw<=1)?nw:wVals.nelements();
+      int nWCFs=(wprojplanes<=1)?wprojplanes:wVals.nelements();
       wNdxList.resize(nWCFs);
       for(int i=0;i<nWCFs;i++) wNdxList[i] = i;
       
+      int tspw=(wprojplanes == 1)?-1:vbSPW;
+
       // Make list of SPW-CF indexes
       int nSPWCFs=fVals.nelements();
       if (wbAWP==true)
 	{
 	  // If a valid SPW ID is given, translate it to the spwNdx for the nearest SPW
-	  if ((vbSPW>=0))// && (vbSPW <nSPWCFs))
+	  if ((tspw>=0))// && (vbSPW <nSPWCFs))
 	    {
 	      int refSPW;
 	      std::vector<double> stdList(nSPWCFs);
