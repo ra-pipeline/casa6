@@ -935,7 +935,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
 {
   LogIO os(LogOrigin("AspMatrixCleaner", "maxDirtyConvInitScales()", WHERE));
 
-  /* It seems we don't need the following to define a region. Using minMaxMasked should be sufficient.
+  // /* We still need the following to define a region. Using minMaxMasked itself is NOT sufficient and results in components outside of mask.
 
   const int nx = itsDirty->shape()[0];
   const int ny = itsDirty->shape()[1];
@@ -945,10 +945,10 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
 
   if(!itsMask.null())
   {
-    os << "Finding initial scales for Asp using given mask" << LogIO::POST;
+    os << LogIO::NORMAL3 << "Finding initial scales for Asp using given mask" << LogIO::POST;
     if (itsMaskThreshold < 0)
     {
-        os << LogIO::NORMAL
+        os << LogIO::NORMAL3
            << "Mask thresholding is not used, values are interpreted as weights"
            <<LogIO::POST;
     }
@@ -958,7 +958,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
       if(noClean_p)
         return;
 
-      os << LogIO::NORMAL
+      os << LogIO::NORMAL3
          << "Finding initial scales with mask values above " << itsMaskThreshold
          << LogIO::POST;
     }
@@ -988,7 +988,8 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     trcDirty(1)=yend;
   }
   else
-    os << LogIO::NORMAL << "Finding initial scales using the entire image" << LogIO::POST;*/
+    os << LogIO::NORMAL3 << "Finding initial scales using the entire image" << LogIO::POST;  //*/
+
 
   Vector<Float> maxima(itsNInitScales);
   Block<IPosition> posMaximum(itsNInitScales);
@@ -1011,9 +1012,19 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     cout << "orig itsDirty : min " << minVal << " max " << maxVal << endl;
     cout << "posmin " << posmin << " posmax " << posmax << endl; */
 
+    IPosition gip;
+    gip = IPosition(2, nx, ny);
+    Block<casacore::Matrix<Float>> vecWork_p;
+    vecWork_p.resize(itsNInitScales);
+
     for (int scale = 0; scale < itsNInitScales; ++scale)
     {
-      // Find absolute maximum for the dirty image
+      // Find absolute maximum of each smoothed residual
+      vecWork_p[scale].resize(gip);
+      Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
+      work = 0.0;
+      work = work + (itsDirtyConvInitScales[scale])(blcDirty,trcDirty);
+
       maxima(scale) = 0;
       posMaximum[scale] = IPosition(itsDirty->shape().nelements(), 0);
 
@@ -1026,23 +1037,24 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
       cout << "DirtyConvInitScale " << scale << ": min " << minVal << " max " << maxVal << endl;
       cout << "posmin " << posmin << " posmax " << posmax << endl; */
 
+      // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
       if (!itsMask.null())
       {
-        findMaxAbsMask(itsDirtyConvInitScales[scale], itsInitScaleMasks[scale],
+        findMaxAbsMask(vecWork_p[scale], itsInitScaleMasks[scale],
           maxima(scale), posMaximum[scale]);
       }
       else
-        findMaxAbs(itsDirtyConvInitScales[scale], maxima(scale), posMaximum[scale]);
+        findMaxAbs(vecWork_p[scale], maxima(scale), posMaximum[scale]);
 
       if (itsNormMethod == 2)
       {
         if (scale > 0)
         {
-  	      float normalization;
-  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 2); //sanjay's
-  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 1); // this looks good on M31 but bad on G55
+          float normalization;
+          //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 2); //sanjay's
+          //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 1); // this looks good on M31 but bad on G55
           normalization = sqrt(2 * M_PI *itsInitScaleSizes[scale]); //GSL. Need to recover and re-norm later
-  	      maxima(scale) /= normalization;
+          maxima(scale) /= normalization;
         } //sanjay's code doesn't normalize peak here.
          // Norm Method 2 may work fine with GSL with derivatives, but Norm Method 1 is still the preferred approach.
       }
@@ -1178,11 +1190,20 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 	  //double *x1 = x.getcontent();
 	  //cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << endl;
 
-	  // end alglib bfgsoptimization
+	  // end alglib bfgs optimization
 
     double amp = x[0]; // i
     double scale = x[1]; // i+1
-    scale = (scale = fabs(scale)) < 0.4 ? 0 : scale;
+    
+    if (fabs(scale) < 0.4)
+    {
+      scale = 0;
+      amp = (*itsDirty)(itsPositionOptimum); // This is to avoid divergence due to amp being too large.
+                                             // amp=strengthOptimum gives similar results
+    }
+    else
+      scale = fabs(scale);
+    
     itsGoodAspAmplitude.push_back(amp); // active-set amplitude
     itsGoodAspActiveSet.push_back(scale); // active-set
 
