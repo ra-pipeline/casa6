@@ -384,7 +384,7 @@ namespace casa{
   int setCF(int& cachedSpw,
 	    hpg::Gridder* hpgGridder,
 	    const int currentSpw, const bool& reloadCFs,
-	    const int& nWPlanes,
+	    const int& /*nWPlanes*/,
 	    std::shared_ptr<hpg::RWDeviceCFArray>& rwdcf_ptr)
   {
     if (cachedSpw != currentSpw)
@@ -396,8 +396,6 @@ namespace casa{
 	    // If wplanes == 1, make a list of all SPW CFs.  If
 	    // wplanes > 1, make a list of all W CFs for the current
 	    // SPW.
-	    int tspw=(nWPlanes == 1)?-1:currentSpw;
-	    
 	    log_l << "Sending CFs..." << LogIO::POST;
 	    auto err=hpgGridder->set_convolution_function(hpg::Device::OpenMP, std::move(*rwdcf_ptr));
 	    log_l << "...done" << LogIO::POST;
@@ -446,9 +444,64 @@ namespace casa{
   //-----------------------------------------------------------------------------------
   // Template implementation for DataToGrid
   //
+  bool AWVisResamplerHPG::initializeHPG(VBStore&vbs, const IPosition& gridShape)
+  {
+    //
+    // Load the VB in the vbsList_p.  This list is emptied, once it is
+    // full, in the code at the end of this block.
+    //
+    int nx = gridShape[0];
+    int ny = gridShape[1];
+    int nGridPol = gridShape[2];
+    int nGridChan = gridShape[3];
+    int nDataPol  = vbs.flagCube_p.shape()[0];
+
+    int vbSpw = (vbs.vb_p)->spectralWindows()(0);
+    int nVBAntenna = vbs.vb_p->nAntennas();
+    int nVBChannels = vbs.vb_p->nChannels();
+
+    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    Double fIncr, wIncr;
+    CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
+    //
+    // This loads the all-importnat conjMNDx and mNdx maps
+    //
+    cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
+    //    runTimeG1_p += timer_p.real();
+
+    uint nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
+    int targetIMPol=0;
+    for(int ipol=0; ipol< nDataPol; ipol++)
+      {
+	targetIMPol=polMap_p(ipol);
+	if ((targetIMPol>=0) && (targetIMPol<nGridPol))
+	  nVisPol++;
+      }
+    //
+    // Page-in the new CFs and load them on the device upon SPW change.
+    //
+    //hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
+
+    // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
+    bool reloadCFs = (((cachedVBSpw_p != vbSpw) &&                        // when data for a new SPW arrives,
+		       (vbs.nWPlanes_p > 1)    && (vbs.wbAWP_p==true)) || // if WB A-term and w-term corrections are requested, or
+		      (hpgGridder_p==NULL));                              // if the HPG is uninitialized (first-pass)
+    bool do_degrid=(HPGModelImageName_p != "");
+
+    if (hpgGridder_p==NULL) do_degrid = createHPG(nx,ny,nGridPol, nGridChan, nVBAntenna, nVBChannels,
+						  mVals, mNdx, conjMVals, conjMNdx);
+
+    cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
+
+    return do_degrid;
+  }
+  //
+  //-----------------------------------------------------------------------------------
+  // Template implementation for DataToGrid
+  //
   template <class T>
   void AWVisResamplerHPG::DataToGridImpl_p(Array<T>& grid,  VBStore& vbs, 
-					   Matrix<Double>& sumwt,const Bool& dopsf,
+					   Matrix<Double>& sumwt,const Bool& /*dopsf*/,
 					   Bool /*useConjFreqCF*/)
   {
     int targetIMPol;//, PolnPlane, ConjPlane;
@@ -473,7 +526,7 @@ namespace casa{
     int nDataPol  = vbs.flagCube_p.shape()[0];
     int nDataChan = vbs.flagCube_p.shape()[1];
     int vbSpw = (vbs.vb_p)->spectralWindows()(0);
-    double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
+    //    double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
     int nVBAntenna = vbs.vb_p->nAntennas();
     int nVBChannels = vbs.vb_p->nChannels();
     
@@ -486,7 +539,7 @@ namespace casa{
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
     //    runTimeG1_p += timer_p.real();
     
-    int nW = wVals.nelements();
+    //int nW = wVals.nelements();
     
     // timer.mark();
     int startChan = 0;
@@ -512,7 +565,6 @@ namespace casa{
 		      (hpgGridder_p==NULL));                              // if the HPG is uninitialized (first-pass)
     bool do_degrid=(HPGModelImageName_p != "");
     
-    Vector<Int> wNdxList, spwNdxList;
     if (hpgGridder_p==NULL) do_degrid = createHPG(nx,ny,nGridPol, nGridChan, nVBAntenna, nVBChannels,
 						  mVals, mNdx, conjMVals, conjMNdx);
     

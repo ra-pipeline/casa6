@@ -70,18 +70,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
     public:
       MakeCFArray(const PolMapType& mndx, const PolMapType& conj_mndx)
-	:mndx_p(mndx), conj_mndx_p(conj_mndx), cachedVBSpw_p(-1), cachedFieldID_p(-1) {};
+	:mndx_p(mndx), conj_mndx_p(conj_mndx), cachedVBSpw_p(-1), cachedFieldID_p(-1),
+	 initialized_p(false) {};
       ~MakeCFArray() {};
       
-      void makeAWLists_p(casa::refim::CFBuffer& cfb, const bool& wbAWP, const uint& nw,
-			 const double& imRefFreq, const double& spwRefFreq,
-			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-			 const int vbSPW);
       //
       //--------------------------------------------------------------------------------------------
       //
       hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
       makeDeviceCFArray(const casa::refim::MyCFArray& cfArray, hpg::Device dev);
+      //
+      //--------------------------------------------------------------------------------------------
+      //
+      bool needNewCF(const int vbSpw, const int user_nprojplanes,
+		 const bool wbAWP)
+      {
+	bool newSpwDetected=(cachedVBSpw_p != vbSpw);
+	bool reloadCFs = (( newSpwDetected &&             // when data for a new SPW arrives,
+			    (user_nprojplanes > 1)    && (wbAWP==true)) // if WB A-term and w-term corrections are both requested
+			  ||(initialized_p==false));      // if this is the first-pass
+	return reloadCFs;
+      }
       //
       //--------------------------------------------------------------------------------------------
       //
@@ -137,6 +146,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       PolMapType mndx_p, conj_mndx_p;
       int cachedVBSpw_p;
       int cachedFieldID_p;
+      bool initialized_p;
     };
   } //# NAMESPACE refim - END
 } //# NAMESPACE CASA - END

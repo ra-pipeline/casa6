@@ -14,6 +14,7 @@ template <unsigned N>
 std::vector<hpg::VisData<N>>
 create_blank_vis_data_vector(const unsigned nPol, const unsigned nChan, const unsigned nRow)
 {
+  (void)nPol; // Just to remove an annoying compile-time warning ("unused parameter").
   assert(nPol == N);
   std::vector<VisData<N> > hpgVisBuffer;
   //hpgVisBuffer.reserve(nRow*nChan);
@@ -23,7 +24,6 @@ create_blank_vis_data_vector(const unsigned nPol, const unsigned nChan, const un
 //
 // -------------------------------------------------------------------------------
 //
-static int spwCache=-1;
 template <unsigned N>
 std::vector<hpg::VisData<N>>
 makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
@@ -138,7 +138,7 @@ unsigned tmp=nDataPol;
 			    {  
 			      targetIMPol=polMap(ipol);
 			      
-			      int muellerElement=(3-ipol)*5; // Pick just the diagonal elements of the Mueller matrix
+			      //int muellerElement=(3-ipol)*5; // Pick just the diagonal elements of the Mueller matrix
 			      
 			      if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
 				{

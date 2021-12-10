@@ -205,8 +205,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     hpg::Gridder* hpgGridder_p;
     template <class T>
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
-			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& dopsf,
+			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& /*dopsf*/,
 			  casacore::Bool /*useConjFreqCF*/);
+
+    bool initializeHPG(VBStore& vbs, const IPosition& gridShape);
 
     std::vector<std::complex<hpg::visibility_fp>> vis;
     std::vector<unsigned> grid_cubes, cf_cubes;
