@@ -384,7 +384,7 @@ namespace casa{
   int setCF(int& cachedSpw,
 	    hpg::Gridder* hpgGridder,
 	    const int currentSpw, const bool& reloadCFs,
-	    const int& nWPlanes,
+	    const int& /*nWPlanes*/,
 	    std::shared_ptr<hpg::RWDeviceCFArray>& rwdcf_ptr)
   {
     if (cachedSpw != currentSpw)
@@ -396,8 +396,6 @@ namespace casa{
 	    // If wplanes == 1, make a list of all SPW CFs.  If
 	    // wplanes > 1, make a list of all W CFs for the current
 	    // SPW.
-	    int tspw=(nWPlanes == 1)?-1:currentSpw;
-	    
 	    log_l << "Sending CFs..." << LogIO::POST;
 	    auto err=hpgGridder->set_convolution_function(hpg::Device::OpenMP, std::move(*rwdcf_ptr));
 	    log_l << "...done" << LogIO::POST;
@@ -472,7 +470,7 @@ namespace casa{
     //    runTimeG1_p += timer_p.real();
 
     uint nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
-    uint targetIMPol=0;
+    int targetIMPol=0;
     for(int ipol=0; ipol< nDataPol; ipol++)
       {
 	targetIMPol=polMap_p(ipol);
@@ -503,7 +501,7 @@ namespace casa{
   //
   template <class T>
   void AWVisResamplerHPG::DataToGridImpl_p(Array<T>& grid,  VBStore& vbs, 
-					   Matrix<Double>& sumwt,const Bool& dopsf,
+					   Matrix<Double>& sumwt,const Bool& /*dopsf*/,
 					   Bool /*useConjFreqCF*/)
   {
     int targetIMPol;//, PolnPlane, ConjPlane;
@@ -528,7 +526,7 @@ namespace casa{
     int nDataPol  = vbs.flagCube_p.shape()[0];
     int nDataChan = vbs.flagCube_p.shape()[1];
     int vbSpw = (vbs.vb_p)->spectralWindows()(0);
-    double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
+    //    double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
     int nVBAntenna = vbs.vb_p->nAntennas();
     int nVBChannels = vbs.vb_p->nChannels();
     
@@ -541,7 +539,7 @@ namespace casa{
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
     //    runTimeG1_p += timer_p.real();
     
-    int nW = wVals.nelements();
+    //int nW = wVals.nelements();
     
     // timer.mark();
     int startChan = 0;
