@@ -5,14 +5,15 @@ from casatasks.private.casa_transition import is_CASA6
 from casatools import image, quanta, table
 from casatasks import casalog
 
-from .ialib import pixels_to_da
+from .ialib import pixels_to_da, da_to_pixels
 
 import numpy as np
 import dask.array as da
 
 def feather2(
     imagename=None, highres=None, lowres=None, sdfactor=None, 
-    # effdishdiam=None, lowpassfiltersd=None
+    # effdishdiam=None, 
+    lowpassfiltersd=None
 ):
     """
     Feathering: Combine two images using the Fourier Addition:
@@ -211,7 +212,7 @@ def feather2(
         final = da.fft.ifft2(combined_fft, axes=[0, 1])
         _ia.fromshape(imagename, shape=highres_shape, csys=highres_csys.torecord())
         _ia.setbrightnessunit(highres_bunit)
-        ialib.da_to_pixels(da.real(final), _ia)
+        da_to_pixels(da.real(final), _ia)
         _ia.done()
         _tb = table()
         _tb.open(highres)
