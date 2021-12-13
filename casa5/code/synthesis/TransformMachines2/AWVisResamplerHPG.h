@@ -151,19 +151,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     };
     //---------------------------------------------------------------------------------------------------------------------
 
-  template <unsigned N>
-  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
-			     const uInt& NProcs,
-			     const hpg::CFArray* cfArray_ptr,
-			     const std::array<unsigned, 4>& grid_size,
-			     const std::array<double, 2>& grid_scale,
-			     const PolMapType& mNdx,
-			     const PolMapType& mVals,
-			     const PolMapType& conjMNdx,
-			     const PolMapType& conjMVals,
-			     const int& nAntenna,
-			     const int& nChannel
-			     );
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
     loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 	   Vector<Int>& wNdxList, Vector<Int>& spwNdxList,

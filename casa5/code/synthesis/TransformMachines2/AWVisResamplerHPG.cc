@@ -112,7 +112,7 @@ namespace casa{
   //  
   // This is a global method, used in AWVRHPG::DataToGrid_impl().
   template <unsigned N>
-  hpg::Gridder* AWVisResamplerHPG::initGridder2(const hpg::Device HPGDevice_l,
+  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
 						const uInt& NProcs,
 						const hpg::CFArray* cfArray_ptr,
 						const std::array<unsigned, 4>& grid_size,
@@ -183,7 +183,6 @@ namespace casa{
       return new hpg::Gridder(hpg::get_value(std::move(g)));
     }
   };
-  //#include "HPGLoadCFNew.cc"
   //
   // END -- Global functions
   // --------------------------------------------------------------------------------------
@@ -201,7 +200,7 @@ namespace casa{
   {
     String hpgDevice="cuda";
     hpg::Device Device=hpg::Device::Cuda;
-    //hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
+    //hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice); // SB: Why was this diabled?!!
     if (hpgDevice=="serial") Device=hpg::Device::Serial;
     
     return std::make_tuple(hpgDevice,Device);
