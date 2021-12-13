@@ -53,7 +53,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
 
     // Empty constructor
-    SDAlgorithmMTAspClean(casacore::uInt nTaylorTerms, casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int stoppointmode = -1);
+    SDAlgorithmMTAspClean(casacore::uInt nTaylorTerms, casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
     virtual  ~SDAlgorithmMTAspClean();
 
     void restore(std::shared_ptr<SIImageStore> imagestore);
@@ -74,6 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Int itsStopPointMode;
     casacore::Float itsFusedThreshold;
     casacore::uInt itsNTerms;
+    casacore::Int itsUserLargestScale;
 
     private:
     casacore::Bool itsMCsetup; // if we should do setup or not

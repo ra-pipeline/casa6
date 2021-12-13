@@ -98,7 +98,8 @@ AspMatrixCleaner::AspMatrixCleaner():
   itsPrevPeakResidual(0.0),
   itsOrigDirty( ),
   itsFusedThreshold(0.0),
-  itsNumNoChange(0)
+  itsNumNoChange(0),
+  itsUserLargestScale(-1.0)
 {
   itsInitScales.resize(0);
   itsInitScaleXfrs.resize(0);
@@ -205,7 +206,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       }
     }
 
-    if (!itsIgnoreCenterBox)
+    if (!itsIgnoreCenterBox) // this is false
     {
       if((xend - xbeg)>nx/2)
       {
@@ -250,6 +251,9 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   Int converged=0;
   Int stopPointModeCounter = 0;
   Float tmpMaximumResidual = 0.0;
+  Float minMaximumResidual = 1000.0;
+  Float initRMSResidual = 1000.0;
+  float initModelFlux = 0.0;
 
   os << "Starting iteration"<< LogIO::POST;
   vector<Float> tempScaleSizes;
@@ -276,13 +280,41 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
   itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
 
+  // calculate rms residual
+  float rms = 0.0;
+  int num = int(model.shape()(0) * model.shape()(1));
+  for (int j = 0; j < model.shape()(1); ++j)
+  {
+    for (int i = 0; i < model.shape()(0); ++i)
+    {
+      rms += pow((*itsDirty)(i, j), 2);
+    }
+  }
+  rms = rms / num;
+  initRMSResidual = rms;
+  //os << LogIO::NORMAL3 << "initial rms residual " << initRMSResidual << LogIO::POST;
+
+  initModelFlux = sum(model); 
+  //os << LogIO::NORMAL3 << "initial model flux " << initModelFlux << LogIO::POST; 
+
   for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
   {
     //cout << "cur iter " << itsIteration << " max iter is "<< itsMaxNiter << endl;
     itsIteration++;
 
+    // calculate rms residual
+    rms = 0.0;
+    for (int j = 0; j < model.shape()(1); ++j)
+    {
+      for (int i = 0; i < model.shape()(0); ++i)
+      {
+        rms += pow((*itsDirty)(i, j), 2);
+      }
+    }
+    rms = rms / num;
+
     // make single optimized scale image
-    os << "Making optimized scale " << itsOptimumScaleSize << LogIO::POST;
+    os << LogIO::NORMAL3 << "Making optimized scale " << itsOptimumScaleSize << " at location " << itsPositionOptimum << LogIO::POST;
 
     if (itsSwitchedToHogbom)
     {
@@ -320,7 +352,25 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       	// 5e-4 is a experimental number here assuming under that threshold itsStrengthOptimum is too small to take affect.
       {
   	    os << LogIO::NORMAL3 << "Switch to hogbom b/c peak residual or optimum strength is small enough: " << itsFusedThreshold << LogIO::POST;
-  	    switchedToHogbom();
+  	    
+        bool runlong = false;
+        
+        //option 1: use rms residual to detect convergence
+        if (initRMSResidual > rms && initRMSResidual/rms < 1.5)
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. initial rms " << initRMSResidual << " rms " << rms << LogIO::POST;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01))
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. init model flux " << initModelFlux << " model flux " << modelFlux << LogIO::POST;
+        }*/
+
+        switchedToHogbom(runlong);
 
         if (itsNumNoChange >= 2)
           itsNumNoChange = 0;
@@ -328,8 +378,28 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       if (!itsSwitchedToHogbom && itsNumNoChange >= 2)
       {
         os << LogIO::NORMAL3 << "Switched to hogbom at iteration "<< ii << " b/c peakres rarely changes" << LogIO::POST;
+
         itsNumNoChange = 0;
-        switchedToHogbom();
+
+        os << LogIO::NORMAL3 << "total flux " << totalFlux << " model flux " << sum(model) << LogIO::POST; 
+        bool runlong = false;
+
+        //option 1: use rms residual to detect convergence
+        if (initRMSResidual > rms && initRMSResidual/rms < 1.5)
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. initial rms " << initRMSResidual << " rms " << rms << LogIO::POST;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01))
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. init model flux " << initModelFlux << " model flux " << modelFlux << LogIO::POST;
+        }*/
+
+        switchedToHogbom(runlong);
       }
     }
 
@@ -358,18 +428,25 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       os << LogIO::POST;
     }
 
+    //save the min peak residual
+    if (abs(minMaximumResidual) > abs(itsPeakResidual))
+      minMaximumResidual = abs(itsPeakResidual);
+
     // Various ways of stopping:
     //    0. stop if below cycle threshold.- same as MS-Clean
-    if (!itsSwitchedToHogbom && abs(itsPeakResidual) < threshold())
+    if (abs(itsPeakResidual) < threshold())
     {
       os << "Reached stopping threshold " << threshold() << " at iteration "<<
             ii << LogIO::POST;
       os << "peakres is " << abs(itsPeakResidual) << LogIO::POST;
       converged = 1;
+      itsSwitchedToHogbom = false;
+      os << LogIO::NORMAL3 << "final rms residual " << rms << ", model flux " << sum(model) << LogIO::POST; 
+     
       break;
     }
     //    1. stop if below threshold. 1e-6 is an experimental number
-    if (!itsSwitchedToHogbom && abs(itsStrengthOptimum) < (1e-6 * itsFusedThreshold))
+    if (abs(itsStrengthOptimum) < (1e-6 * itsFusedThreshold))
     {
     	//cout << "Reached stopping threshold " << 1e-6 * itsFusedThreshold << " at iteration "<< ii << endl;
 
@@ -377,6 +454,9 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
             ii << LogIO::POST;
       os << "Optimum flux is " << abs(itsStrengthOptimum) << LogIO::POST;
       converged = 1;
+      itsSwitchedToHogbom = false;
+      os << LogIO::NORMAL3 << "final rms residual " << rms << ", modelflux " << sum(model) << LogIO::POST; 
+
       break;
     }
     //    2. negatives on largest scale?
@@ -419,12 +499,18 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       break;
     }*/
     //5. Diverging for some other reason; may just need another CS-style reconciling
-    if((abs(itsStrengthOptimum)-abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0))
+    if((abs(itsStrengthOptimum)-abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0) ||
+       (abs(itsPeakResidual)-abs(tmpMaximumResidual)) > (abs(tmpMaximumResidual)/2.0) ||
+       (abs(itsPeakResidual)-abs(minMaximumResidual)) > (abs(minMaximumResidual)/2.0))
     {
       os << LogIO::NORMAL3 << "Diverging due to unknown reason" << LogIO::POST;
-      os << LogIO::NORMAL3 << "tmpMaximumResidual " << abs(tmpMaximumResidual) << " itsStrengthOptimum " << abs(itsStrengthOptimum) << LogIO::POST;
+      os << LogIO::NORMAL3 << "tmpMaximumResidual " << abs(tmpMaximumResidual) << " itsStrengthOptimum " << abs(itsStrengthOptimum) << " itsPeakResidual " << abs(itsPeakResidual) << LogIO::POST;
+      os << LogIO::NORMAL3 << "minMaximumResidual " << abs(minMaximumResidual) << LogIO::POST;
 
       converged=-3;
+      itsSwitchedToHogbom = false;
+      os << LogIO::NORMAL3 << "final rms residual " << rms << ", modelflux " << sum(model) << LogIO::POST;
+
       break;
     }
 
@@ -434,7 +520,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     {
       //Good place to re-up the fiducial maximum residual
       //tmpMaximumResidual=abs(itsStrengthOptimum);
-      os << itsIteration <<"      "<<itsStrengthOptimum<<"      "
+      os << itsIteration <<"      "<< abs(itsPeakResidual) <<"      "
          << totalFlux <<LogIO::POST;
     }
 
@@ -449,7 +535,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     LCBox::verify(blc, trc, inc, model.shape());
     IPosition blcPsf(blc);
     IPosition trcPsf(trc);
-    //blcDirty = blc;
+    //blcDirty = blc;  // update blcDirty/trcDirty is bad for Asp
     //trcDirty = trc;
 
     // Update the model image
@@ -484,7 +570,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     cout << "itsDirty pos " << peakpos << " maxval " << (*itsDirty)(peakpos) << endl;
     cout << "itsPositionOptimum " << itsPositionOptimum << endl;
     cout << " maxPsfSub " << max(fabs(psfSub)) << " maxPsfConvScale " << max(fabs(itsPsfConvScale)) << " itsGain " << itsGain << endl;*/
-    os << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
+    os <<LogIO::NORMAL3 << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
 
     // subtract the peak that we found from the dirty image
     dirtySub -= scaleFactor * psfSub;
@@ -591,9 +677,27 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
 
         os << LogIO::NORMAL3 << "switched back to Asp." << LogIO::POST;
 
-        os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
-        converged = 1;
-        break;
+        //option 1: use rms residual to detect convergence
+        if (!(initRMSResidual > rms && initRMSResidual/rms < 1.5))
+        {
+          os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
+          converged = 1;
+          os << LogIO::NORMAL3 << "initial rms " << initRMSResidual << " final rms residual " << rms << LogIO::POST; 
+
+          break;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (!(initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01)))
+        {
+          os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
+          converged = 1;
+          os << LogIO::NORMAL3 << "initial model flux " << initModelFlux << " final model flux " << modelFlux << LogIO::POST; 
+
+          break;
+        }*/
+
       }
       else
         itsNumHogbomIter -= 1;
@@ -788,7 +892,13 @@ void AspMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleS
 
 void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 {
-  LogIO os( LogOrigin("AspMatrixCleaner","getPsfGaussianWidth",WHERE) );
+  LogIO os( LogOrigin("AspMatrixCleaner","getLargestScaleSize",WHERE) );
+
+  //cout << "user's largest scale " << itsUserLargestScale << endl;
+
+  itsLargestInitScale = 5.0 * itsPsfWidth; // default in pixels
+  const Int nx = psfShape_p(0);
+  const Int ny = psfShape_p(1);
 
   CoordinateSystem cs = psf.coordinates();
   String dirunit = cs.worldAxisUnits()(0);
@@ -800,10 +910,8 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
   //cout << "ncoord " << cs.nCoordinates() << endl;
   //cout << "coord type " << cs.type(0) << endl;
 
-  itsLargestInitScale = 5.0 * itsPsfWidth; // default in pixels
+  
   const float baseline = 100.0; // default shortest baseline = 100m (for both ALMA and VLA)
-  const Int nx = psfShape_p(0);
-  const Int ny = psfShape_p(1);
 
   for (uInt i = 0; i < cs.nCoordinates(); i++)
   {
@@ -820,6 +928,27 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
       float nu = float(endfreq); // 1e9;
       // largest scale = ( (c/nu)/baseline )  converted from radians to degrees to arcsec
       itsLargestInitScale = float(ceil(((3e+8/nu)/baseline) * 180.0/3.14 * 60.0 * 60.0 / abs(cs.increment()(0))));
+
+      // if user provides largest scale, use it instead.
+      if (itsUserLargestScale > 0)
+      {
+        if (itsUserLargestScale > itsLargestInitScale)
+          itsStopAtLargeScaleNegative = true;
+
+        itsLargestInitScale = itsUserLargestScale;
+
+        // ensure the largest scale is smaller than imsize/4/sqrt(2pi) = imsize/10 (could try imsize/4 later)
+        if(itsLargestInitScale > min(nx/10, ny/10))
+        {
+           os << LogIO::WARN << "Scale size of " << itsLargestInitScale << " pixels is too big for an image size of " << nx << " x " << ny << " pixels. This scale size will be reset.  " << LogIO::POST;
+           itsLargestInitScale = float(ceil(min(nx/10, ny/10))); // based on the idea of MultiTermMatrixCleaner::verifyScaleSizes()
+        }
+
+        return;
+      }
+
+      // make a conservative largest allowed scale, 5 is a trial number
+      itsLargestInitScale = float(ceil(itsLargestInitScale / 5.0));
 
       // ensure the largest scale is smaller than imsize/4/sqrt(2pi) = imsize/10 (could try imsize/4 later)
       if(itsLargestInitScale > min(nx/10, ny/10))
@@ -849,15 +978,43 @@ void AspMatrixCleaner::setInitScales()
   os << "scale 2 = " << itsInitScaleSizes[1] << " pixels" << LogIO::POST;
 
   // based on the normalized power-law distribution of ratio(i) = pow(10.0, (Float(i)-2.0)/2.0) for i >= 1
-  vector<Float> ratio = {0.09, 0.31, 1.0};
-
-  for (Int scale = 2; scale < itsNInitScales; scale++)
+  // 1. there is enough difference to make 5 scales
+  if ((itsLargestInitScale - itsPsfWidth) >= 4.0)
   {
-    itsInitScaleSizes[scale] =
-      ceil(itsPsfWidth + ((itsLargestInitScale - itsPsfWidth) * ratio[scale- 2]));
-    os << "scale " << scale+1 << " = " << itsInitScaleSizes[scale]
-       << " pixels" << LogIO::POST;
+    vector<Float> ratio = {0.09, 0.31, 1.0};
+
+    for (Int scale = 2; scale < itsNInitScales; scale++)
+    {
+      itsInitScaleSizes[scale] =
+        ceil(itsPsfWidth + ((itsLargestInitScale - itsPsfWidth) * ratio[scale- 2]));
+      os << "scale " << scale+1 << " = " << itsInitScaleSizes[scale]
+         << " pixels" << LogIO::POST;
+    }
   }
+  // 2. there is NOT enough difference to make 5 scales, so just make 4 scales
+  else if ((itsLargestInitScale - itsPsfWidth) >= 2.0)
+  {
+    vector<Float> ratio = {0.31, 1.0};
+    itsNInitScales = 4;
+    itsInitScaleSizes.resize(itsNInitScales);
+
+    for (Int scale = 2; scale < itsNInitScales; scale++)
+    {
+      itsInitScaleSizes[scale] =
+        ceil(itsPsfWidth + ((itsLargestInitScale - itsPsfWidth) * ratio[scale- 2]));
+      os << "scale " << scale+1 << " = " << itsInitScaleSizes[scale]
+         << " pixels" << LogIO::POST;
+    }
+  }
+  // 3. there is NOT enough difference to make 4 scales, so just make 3 scales
+  else 
+  {
+    itsNInitScales = 3;
+    itsInitScaleSizes.resize(itsNInitScales);
+
+    itsInitScaleSizes[2] = itsLargestInitScale;
+    os << "scale 2" << " = " << itsInitScaleSizes[2] << " pixels" << LogIO::POST;
+  }  
 }
 
 void AspMatrixCleaner::setInitScaleXfrs(const Float width)
@@ -876,6 +1033,7 @@ void AspMatrixCleaner::setInitScaleXfrs(const Float width)
   	itsNInitScales = 5;
   	itsInitScaleSizes.resize(itsNInitScales, false);
     // set initial scale sizes from power-law distribution with min scale=PsfWidth and max scale = c/nu/baseline
+    // this step can reset itsNInitScales if the largest scale allowed is small
     setInitScales();
     // old approach that may cause Asp to pick unreasonable large scale: try 0, width, 2width, 4width and 8width
   	//itsInitScaleSizes = {0.0f, width, 2.0f*width, 4.0f*width, 8.0f*width};
@@ -1027,10 +1185,10 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
 
   if(!itsMask.null())
   {
-    os << LogIO::NORMAL3 << "Finding initial scales for Asp using given mask" << LogIO::POST;
+    os << LogIO::NORMAL << "Finding initial scales for Asp using given mask" << LogIO::POST;
     if (itsMaskThreshold < 0)
     {
-        os << LogIO::NORMAL3
+        os << LogIO::NORMAL
            << "Mask thresholding is not used, values are interpreted as weights"
            <<LogIO::POST;
     }
@@ -1040,7 +1198,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
       if(noClean_p)
         return;
 
-      os << LogIO::NORMAL3
+      os << LogIO::NORMAL
          << "Finding initial scales with mask values above " << itsMaskThreshold
          << LogIO::POST;
     }
@@ -1070,7 +1228,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     trcDirty(1)=yend;
   }
   else
-    os << LogIO::NORMAL3 << "Finding initial scales using the entire image" << LogIO::POST;  //*/
+    os << LogIO::NORMAL << "Finding initial scales using the entire image" << LogIO::POST;  //*/
 
 
   Vector<Float> maxima(itsNInitScales);
@@ -1132,11 +1290,11 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
       {
         if (scale > 0)
         {
-          float normalization;
-          //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 2); //sanjay's
-          //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 1); // this looks good on M31 but bad on G55
+  	      float normalization;
+  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 2); //sanjay's
+  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 1); // this looks good on M31 but bad on G55
           normalization = sqrt(2 * M_PI *itsInitScaleSizes[scale]); //GSL. Need to recover and re-norm later
-          maxima(scale) /= normalization;
+  	      maxima(scale) /= normalization;
         } //sanjay's code doesn't normalize peak here.
          // Norm Method 2 may work fine with GSL with derivatives, but Norm Method 1 is still the preferred approach.
       }
@@ -1217,7 +1375,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
   itsGoodAspCenter.resize(0);
 
   maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
-  os << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
+  os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
   // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
   // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
 
@@ -1276,7 +1434,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
     double amp = x[0]; // i
     double scale = x[1]; // i+1
-    
+
     if (fabs(scale) < 0.4)
     {
       scale = 0;
@@ -1285,7 +1443,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     }
     else
       scale = fabs(scale);
-    
+
     itsGoodAspAmplitude.push_back(amp); // active-set amplitude
     itsGoodAspActiveSet.push_back(scale); // active-set
 
@@ -1294,7 +1452,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     itsGoodAspCenter = activeSetCenter;
 
     // debug
-    os << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << LogIO::POST;
+    os << LogIO::NORMAL3 << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << LogIO::POST;
     //cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << endl;
 
   } // finish bfgs optimization
@@ -1558,7 +1716,7 @@ void AspMatrixCleaner::defineAspScales(vector<Float>& scaleSizes)
   itsScalesValid = true;
 }
 
-void AspMatrixCleaner::switchedToHogbom()
+void AspMatrixCleaner::switchedToHogbom(bool runlong)
 {
 	LogIO os(LogOrigin("AspMatrixCleaner", "switchedToHogbom", WHERE));
 
@@ -1566,7 +1724,12 @@ void AspMatrixCleaner::switchedToHogbom()
   itsNthHogbom += 1;
   itsNumIterNoGoodAspen.resize(0);
   //itsNumHogbomIter = ceil(100 + 50 * (exp(0.05*itsNthHogbom) - 1)); // zhang's formula
-  itsNumHogbomIter = ceil(50 + 2 * (exp(0.05*itsNthHogbom) - 1)); // genie's formula
+  //itsNumHogbomIter = ceil(50 + 2 * (exp(0.05*itsNthHogbom) - 1)); // genie's formula
+  itsNumHogbomIter = 51; // genie's formula - removed itsNthHogbom to remove the state dependency. The diff from the above is neligible
+
+  if (runlong)
+    //itsNumHogbomIter = ceil(500 + 50 * (exp(0.05*itsNthHogbom) - 1));
+    itsNumHogbomIter = 510;
 
   os << LogIO::NORMAL3 << "Run hogbom for " << itsNumHogbomIter << " iterations." << LogIO::POST;
 

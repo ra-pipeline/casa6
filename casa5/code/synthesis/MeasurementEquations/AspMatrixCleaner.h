@@ -85,9 +85,10 @@ public:
   // Juat define the active-set aspen scales
   void defineAspScales(std::vector<casacore::Float>& scaleSizes);
 
-  void switchedToHogbom();
+  void switchedToHogbom(bool runlong= false);
   void setOrigDirty(const casacore::Matrix<casacore::Float>& dirty);
   void setFusedThreshold(const casacore::Float fusedThreshold = 0.0) { itsFusedThreshold = fusedThreshold; }
+  void setUserLargestScale(const casacore::Int largestScale = -1) { itsUserLargestScale = float(largestScale); }
 
   // setter/getter
   float getterPsfWidth() { return itsPsfWidth; }
@@ -171,6 +172,7 @@ protected:
   casacore::Float itsFusedThreshold;
   unsigned int itsNumNoChange; // number of times peakres rarely changes
   float itsLargestInitScale; // estimated largest initial scale
+  float itsUserLargestScale; // user-specified largest initial scale
 };
 
 } //# NAMESPACE CASA - END

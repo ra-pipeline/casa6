@@ -149,12 +149,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       bool isSingle = false;
       if (decpars.specmode == String("mfs"))
         isSingle = true;
-
+      
+      // testing WAsp for WAsp
+      itsDeconvolver.reset(new SDAlgorithmMTAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle, decpars.largestscale));
+       
+      /*
       if (decpars.nTaylorTerms > 1) // wide-band
-        itsDeconvolver.reset(new SDAlgorithmMTAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle));
+        itsDeconvolver.reset(new SDAlgorithmMTAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle, decpars.largestscale));
       else //narrow-band
-	      itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle));
-	  }
+	      itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
+	    */
+    }
   /*else if (decpars.algorithm==String("asp")) // genie. This should be combined with the prev when done.
     {
       bool isSingle = false;
