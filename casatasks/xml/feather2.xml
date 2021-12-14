@@ -37,8 +37,8 @@ density normalization scale.
          </description>
          <value/>
      </param>
-     <param name="sdfactor" type="double">
-         <shortdescription>Scale factor to apply to Single Dish image prior to combination.</shortdescription>  
+     <param name="sdweight" type="double">
+         <shortdescription>Weight to give Fourier Transform of single dish image.</shortdescription>  
          <description>Value by which to scale the Single Dish image.
                       Default: 1.0
          </description>
@@ -56,6 +56,7 @@ density normalization scale.
             <value>-1.0</value>
         </param>
         -->
+        <!--
         <param name="lowpassfiltersd" type="bool">
 <shortdescription>Filter out the high spatial frequencies of the SD image</shortdescription>  
 <description>Filter out the high spatial frequencies of the SD image

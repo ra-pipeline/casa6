@@ -11,9 +11,9 @@ import numpy as np
 import dask.array as da
 
 def feather2(
-    imagename=None, highres=None, lowres=None, sdfactor=None, 
-    # effdishdiam=None, 
-    lowpassfiltersd=None
+    imagename=None, highres=None, lowres=None, sdweight=None, 
+    # effdishdiam=None,
+    # lowpassfiltersd=None
 ):
     """
     Feathering: Combine two images using the Fourier Addition:
