@@ -658,5 +658,14 @@ setup( name=module_name,version=casatasks_version,
        cmdclass=cmd_setup,
        package_dir={module_name: os.path.join('build',distutils_dir_name('lib'), module_name)},
        package_data={'': ['*.xml','*.txt']},
-       install_requires=[ 'casatools==%s' % casatools.version_string( ), 'matplotlib', 'scipy' ]
+       install_requires=[ 'casatools==%s' % casatools.version_string( ),
+                          'matplotlib',
+                          'scipy',
+                          'bokeh>=2.2.3',
+                          'dask>=2.13.0',
+                          'distributed>=2.9.3',
+                          'numcodecs>=0.6.3',
+                          'pandas>=0.25.2',
+                          'xarray>=0.16.1',
+                          'zarr>=2.3.2']
 )
