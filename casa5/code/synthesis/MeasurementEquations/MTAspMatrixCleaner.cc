@@ -317,7 +317,7 @@ Int MTAspMatrixCleaner::mtaspclean()
     cout << "updates itsPeakResidual" << endl;
     updatePeakResidual();
     if (!itsSwitchedToHogbom &&
-        (fabs(itsPeakResidual - itsPrevPeakResidual) < 1e-8/*1e-4*/)) //peakres rarely changes
+        (fabs(itsPeakResidual - itsPrevPeakResidual) < /*1e-8*/1e-4)) //peakres rarely changes
       itsNumNoChange += 1;
 
     itsPrevPeakResidual = itsPeakResidual;
