@@ -35,6 +35,7 @@
 #include <synthesis/TransformMachines2/CFDefs.h>
 #include <synthesis/TransformMachines2/MakeCFArray.h>
 #include <synthesis/TransformMachines2/MakeCFArray.h>
+#include <synthesis/TransformMachines2/Utils.h>
 #include <coordinates/Coordinates/SpectralCoordinate.h>
 
 using namespace casacore;
@@ -213,7 +214,8 @@ namespace casa{
       // 			  (user_wprojplanes > 1)    && (wbAWP==true)) // if WB A-term and w-term corrections are both requested
       // 			||(initialized_p==false));      // if this is the first-pass
 
-      bool reloadCFs = needNewCF(vbSpw_l, user_wprojplanes, wbAWP);
+      //bool reloadCFs = needNewCF(vbSpw_l, user_wprojplanes, wbAWP);
+      bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw_l, user_wprojplanes, wbAWP,initialized_p==false);
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
       std::shared_ptr<hpg::RWDeviceCFArray> rwdcfa_sptr;
 
@@ -282,7 +284,8 @@ namespace casa{
       // 			  (nw > 1)    && (wbAWP==true))); // if WB A-term and w-term corrections are both requested
       // //      ||(hpgGridder_p==NULL));            // if the HPG is uninitialized (first-pass)
       
-      bool reloadCFs = needNewCF(vbSpw_l, user_wprojplanes, wbAWP);
+      //      bool reloadCFs = needNewCF(vbSpw_l, user_wprojplanes, wbAWP);
+      bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw_l, user_wprojplanes, wbAWP,initialized_p==false);
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
       casa::refim::MyCFArray cfArray;
       

@@ -167,6 +167,20 @@ namespace casa
 		       const double& imRefFreq, const double& spwRefFreq,
 		       casacore::Vector<int>& wNdxList, casacore::Vector<int>& spwNdxList,
 		       const int vbSPW);
+      //
+      // A decision if new CFs are to be paged in for the AW line of
+      // resamplers (AWVisResampler, AWVisResamplerHPG)
+      // 
+      static bool needNewCF(const int cachedVBSpw,
+			    const int currentVBSpw, const int nWPlanes, const bool wbAWP,
+			    const bool overrider)
+      {
+	return (((cachedVBSpw != currentVBSpw) &&    // when data for a new SPW arrives,
+		 (nWPlanes > 1) && (wbAWP==true)) || // if WB A-term *and* w-term corrections are requested, or
+		overrider);                          // if a forced override is requested
+	//	      (initilizer==NULL));                 // if the HPG is uninitialized (first-pass)
+      }
+
     }
     
     void getHADec(casacore::MeasurementSet& ms, const VisBuffer2& vb, casacore::Double &HA, casacore::Double& RA, casacore::Double& Dec);

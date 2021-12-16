@@ -49,7 +49,6 @@
 namespace casa { //# NAMESPACE CASA - BEGIN
   namespace refim{
 
-
   class AWVisResamplerHPG: public AWVisResampler
   {
 
