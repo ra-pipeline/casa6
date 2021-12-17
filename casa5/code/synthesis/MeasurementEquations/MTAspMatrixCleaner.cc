@@ -316,8 +316,13 @@ Int MTAspMatrixCleaner::mtaspclean()
     // updates itsPeakResidual
     cout << "updates itsPeakResidual" << endl;
     updatePeakResidual();
+    
+    float thres = 1e-4; //1e-4 works better for WAsp M100 and CygA cube imaging
+    if (ntaylor_p > 1) //1e-8 seems to work better for wide-band
+      thres = 1e-8;
+
     if (!itsSwitchedToHogbom &&
-        (fabs(itsPeakResidual - itsPrevPeakResidual) < 1e-8/*1e-4*/)) //peakres rarely changes
+        (fabs(itsPeakResidual - itsPrevPeakResidual) < thres /*1e-8/*1e-4*/)) //peakres rarely changes. 
       itsNumNoChange += 1;
 
     itsPrevPeakResidual = itsPeakResidual;
@@ -1516,6 +1521,16 @@ Int MTAspMatrixCleaner::computeHessianPeak(Bool compPrinSol, Bool usePatch, IPos
       os << "Multi-Term Hessian has exact zeros on its main diagonal. Not proceeding further." << LogIO::WARN << endl;
       os << "The Matrix [A] is : " << (matA_p[scale]) << LogIO::POST;
       return -1;
+    }
+
+    // If it's narrow-band, invH = 1/H (we are sure it's non-zero)
+    if (ntaylor_p == 1)
+    {
+      invMatA_p[scale] = 1.0/matA_p[scale];
+      os << "The Matrix [H] for scale[" << scale << "] is : " << (matA_p[scale]) << LogIO::POST;
+      os << "Inverse of [H] is : " << (invMatA_p[scale]) << LogIO::POST;
+
+      return 0;
     }
 
     // If all elements are non-zero, check by brute-force if the rows/cols

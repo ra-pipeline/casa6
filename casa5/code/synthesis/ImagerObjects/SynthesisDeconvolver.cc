@@ -116,7 +116,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmHogbomClean());
 	  }
-	else if(decpars.algorithm==String(/*"mtmfs"*/"mtmfsreal"))
+	else if(decpars.algorithm==String("mtmfs"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMSMFS( decpars.nTaylorTerms, decpars.scales, decpars.scalebias ));
 	  }
@@ -144,7 +144,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMEM( "entropy" ));
 	  }
-	else if (decpars.algorithm==String(/*"asp"*/"mtmfs"))
+	else if (decpars.algorithm==String("asp"))
 	  {
       bool isSingle = false;
       if (decpars.specmode == String("mfs"))
@@ -152,10 +152,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       if (decpars.nTaylorTerms > 1) // wide-band
         itsDeconvolver.reset(new SDAlgorithmMTAspClean(decpars.nTaylorTerms, decpars.fusedThreshold, isSingle, decpars.largestscale));
-      else //narrow-band
+      else //narrow-band. WAsp can be use for cube imaging as well but for now let AspClean handle that.
 	      itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
-  else if (decpars.algorithm==String("asp")) // genie. This should be combined with the prev when done.
+  /*else if (decpars.algorithm==String("asp")) 
     {
       bool isSingle = false;
       if (decpars.specmode == String("mfs"))
@@ -163,7 +163,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //narrow-band
       itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
-    }
+    }*/
 	else
 	  {
 	    throw( AipsError("Un-known algorithm : "+decpars.algorithm) );
@@ -959,12 +959,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename )
   {
     std::shared_ptr<SIImageStore> imstore;
-    if (itsDeconvolver->getAlgorithmName() == "mtmfs" /*||
-        itsDeconvolver->getAlgorithmName() == "asp"*/)
+    if (itsDeconvolver->getAlgorithmName() == "mtmfs" ||
+        itsDeconvolver->getAlgorithmName() == "asp" && itsDeconvolver->getNTaylorTerms() > 1)
     {
-      std::cout << "The " << itsDeconvolver->getAlgorithmName() << " is calling SIImageStoreMultiTerm to makeImageStore" << std::endl;
+      //std::cout << "The " << itsDeconvolver->getAlgorithmName() << " is calling SIImageStoreMultiTerm to makeImageStore" << std::endl;
       imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true ) );
-      std:cout << "Done successfully" << std::endl;
+      //std:cout << "Done successfully" << std::endl;
     }
     else
       imstore.reset( new SIImageStore( imagename, true ) );

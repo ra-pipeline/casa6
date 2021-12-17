@@ -73,7 +73,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIsSingle(isSingle),
     itsUserLargestScale(largestScale)
   {
-    itsAlgorithmName = String(/*"asp"*/"mtmfs");
+    itsAlgorithmName = String("asp");
   }
 
   SDAlgorithmMTAspClean::~SDAlgorithmMTAspClean()
@@ -85,7 +85,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os(LogOrigin("SDAlgorithmMTAspClean", "initializeDeconvolver", WHERE));
     AlwaysAssert((bool)itsImages, AipsError);
-    cout << "itsNTerms " << itsNTerms << " itsImages->getNTaylorTerms() " << itsImages->getNTaylorTerms() << " type " << itsImages->getType() << endl;
+    //cout << "itsNTerms " << itsNTerms << " itsImages->getNTaylorTerms() " << itsImages->getNTaylorTerms() << " type " << itsImages->getType() << endl;
     AlwaysAssert(itsNTerms == itsImages->getNTaylorTerms() , AipsError);
 
     itsMatPsfs.resize(2*itsNTerms - 1);
@@ -103,10 +103,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       (itsImages->psf(tix))->get( itsMatPsfs[tix], true );
     }
     itsImages->mask()->get( itsMatMask, true );
-
-    Matrix<Float> tempMatd;
-    tempMatd.reference(itsMatResiduals[0]);
-    cout << "initDeconvolver called, dirty[256,231] " << tempMatd(256,231) << endl;
 
     // Initialize the AspMatrixCleaner.
     // If it's single channel, this only needs to be computed once.
@@ -239,11 +235,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if (!imagestore->hasResidualImage()) return;
 
-    /*if (itsNTerms == 1) // narrow-band only needs default restore
+    if (itsNTerms == 1) // narrow-band only needs default restore
     {
-      SDAlgorithmBase::restore(itsImages);
+      SDAlgorithmBase::restore(imagestore);
       return;
-    }*/
+    }
 
     // Compute principal solution
     // Loop over polarization planes here, as MT knows only about Matrices.
@@ -309,8 +305,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           tempResOrig[tix] = TempImage<Float>(itsImages->getShape(), itsImages->residual(tix)->coordinates());
           tempResOrig[tix].copyData( LatticeExpr<Float>(* ( itsImages->residual(tix) ) ) );
 
-          if (tix == 0)
-            cout << "in restore: tempResOrig(256,231) " << tempMat(256,231) << endl;
         }
 
         // Modify the original in place
@@ -321,9 +315,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           Matrix<Float> tempRes;
           itsCleaner.getResidual(tix, tempRes);
           (itsImages->residual(tix))->put(tempRes);
-
-          if (tix == 0)
-            cout << "in restore: tempRes(256,231) " << tempRes(256,231) << endl;
         }
 
         // Calculate restored image and alpha using modified residuals
@@ -347,17 +338,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   void SDAlgorithmMTAspClean::finalizeDeconvolver()
-  { Matrix<Float> tempMat;
-    tempMat.reference(itsMatResiduals[0]);
-    cout << "finalizeDeconvolver called, dirty[256,231] " << tempMat(256,231) << endl;
-
+  { 
     for(uInt tix=0; tix<itsNTerms; tix++)
     {
       // debug
-      float maxvalue;
+      /*float maxvalue;
       IPosition peakpos;
       findMaxAbs(itsMatModels[tix], maxvalue, peakpos);
-      cout << "finalized: model[t" << tix << "]: maxval " << maxvalue << " peakpos " << peakpos << endl;
+      cout << "finalized: model[t" << tix << "]: maxval " << maxvalue << " peakpos " << peakpos << endl;*/
 
       (itsImages->residual(tix))->put( itsMatResiduals[tix] );
       (itsImages->model(tix))->put( itsMatModels[tix] );

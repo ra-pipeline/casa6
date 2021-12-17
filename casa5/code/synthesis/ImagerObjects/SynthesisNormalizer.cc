@@ -129,18 +129,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	{ itsMapperType = "default";}
       */
 
-      if( normpars.isDefined("deconvolver") )  // A single string
-	{ String dec = normpars.asString( RecordFieldId("deconvolver"));
-	  if (dec == "mtmfs" /*|| dec == "asp"*/) { itsMapperType="multiterm"; std::cout<< "2 MapperType " << itsMapperType << std::endl;}
-	  else itsMapperType="default";
-	}
-      else
-	{ itsMapperType = "default";}
-
       if( normpars.isDefined("nterms") )  // A single int
 	{ itsNTaylorTerms = normpars.asuInt( RecordFieldId("nterms")); }
       else
 	{ itsNTaylorTerms = 1;}
+
+      
+      if( normpars.isDefined("deconvolver") )  // A single string
+      { 
+        String dec = normpars.asString( RecordFieldId("deconvolver"));
+        if (dec == "mtmfs" || dec == "asp" && itsNTaylorTerms > 1) 
+          itsMapperType="multiterm";
+        else 
+          itsMapperType="default";
+      }
+      else
+        itsMapperType = "default";
 
       if( normpars.isDefined("facets") )  // A single int
 	{ itsNFacets = normpars.asuInt( RecordFieldId("facets")); }
