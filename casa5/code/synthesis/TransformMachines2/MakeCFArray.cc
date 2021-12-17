@@ -150,11 +150,11 @@ namespace casa{
     // Two version of global function makeAWLists_p() which are slated
     // to be out of the class
     double makeAWLists_p(casa::refim::CFBuffer& cfb, const bool& wbAWP,
-				    const uint& user_nprojplanes,
-				    const double& imRefFreq,
-				    const double& spwRefFreq,
-				    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-				    const int vbSPW)
+			 const uint& user_nprojplanes,
+			 const double& imRefFreq,
+			 const double& spwRefFreq,
+			 const int vbSpw,
+			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
     {
       // Get the coordiantes along the Frequency- and W-axis of the
       // CFB.  These axis, in general, are irregularly sampled (hence
@@ -165,7 +165,7 @@ namespace casa{
       fVals = cfb.getFreqList();
       wVals = cfb.getWList();
       SynthesisUtils::makeAWLists(wVals, fVals, wbAWP, user_nprojplanes, imRefFreq, spwRefFreq,
-				  wNdxList, spwNdxList, vbSPW);
+				  vbSpw,wNdxList, spwNdxList);
       return imRefFreq;
     }
     //-------------------------------------------------------------------------------------
@@ -175,8 +175,8 @@ namespace casa{
 			 const uint& user_wprojplanes,
 			 const ImageInterface<Float>& skyImage,
 			 const double& spwRefFreq,
-			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-			 const int vbSPW)
+			 const int vbSPW,
+			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
     {
       CoordinateSystem cs = skyImage.coordinates();
       Int index= cs.findCoordinate(Coordinate::SPECTRAL);
@@ -191,7 +191,7 @@ namespace casa{
       fVals = cfb.getFreqList();
       wVals = cfb.getWList();
       SynthesisUtils::makeAWLists(wVals, fVals, wbAWP, user_wprojplanes, imRefFreq, spwRefFreq,
-				  wNdxList, spwNdxList, vbSPW);
+				  vbSPW, wNdxList, spwNdxList);
       return imRefFreq;
     }
     //
@@ -241,8 +241,8 @@ namespace casa{
 
 	  double imRefFreq_l = makeAWLists_p(cfb_l, wbAWP,  user_wprojplanes,
 					     skyImage, spwRefFreq,
-					     wNdxList, spwNdxList,
-					     vbSpw_l);
+					     vbSpw_l,
+					     wNdxList, spwNdxList);
 
 	  double vbPA=360.0;
 	  int nGridPol = skyImage.shape()[2];
@@ -315,9 +315,8 @@ namespace casa{
 	  double spwRefFreq_l =spwRefFreq;//vb_l->subtableColumns().spectralWindow().refFrequency()(vbSpw_l);
 	  
 	  makeAWLists_p(cfb_l, wbAWP,  user_wprojplanes,
-			imRefFreq_l, spwRefFreq_l,
-			wNdxList, spwNdxList,
-			tspw);
+			imRefFreq_l, spwRefFreq_l, tspw,
+			wNdxList, spwNdxList);
 	  
 	  
 	  double vbPA=360.0;

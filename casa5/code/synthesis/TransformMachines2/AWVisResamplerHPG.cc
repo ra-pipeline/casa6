@@ -398,21 +398,17 @@ namespace casa{
   //-----------------------------------------------------------------------------------
   // Send CFs to the device
   //
-  int setCF(int& cachedSpw,
-	    hpg::Gridder* hpgGridder,
-	    const int currentSpw, const bool& reloadCFs,
-	    const int& /*nWPlanes*/,
+  void setCF(hpg::Gridder* hpgGridder,
+	    const bool& reloadCFs,
 	    std::shared_ptr<hpg::RWDeviceCFArray>& rwdcf_ptr)
   {
-    if (cachedSpw != currentSpw)
+    //    if (cachedSpw != currentSpw)
       {
-	cachedSpw = currentSpw; // Update the cachedSpw
+	//	cachedSpw = currentSpw; // Update the cachedSpw
 	if (reloadCFs)
 	  {
 	    LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
-	    // If wplanes == 1, make a list of all SPW CFs.  If
-	    // wplanes > 1, make a list of all W CFs for the current
-	    // SPW.
+
 	    log_l << "Sending CFs..." << LogIO::POST;
 	    auto err=hpgGridder->set_convolution_function(hpg::Device::OpenMP, std::move(*rwdcf_ptr));
 	    log_l << "...done" << LogIO::POST;
@@ -424,7 +420,6 @@ namespace casa{
 	    rwdcf_ptr.reset();
 	  }
       }
-    return cachedSpw;
   }
   //
   //-----------------------------------------------------------------------------------
@@ -501,16 +496,14 @@ namespace casa{
     //hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
 
     // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
-    // bool reloadCFs = (((cachedVBSpw_p != vbSpw) &&                        // when data for a new SPW arrives,
-    // 		       (vbs.nWPlanes_p > 1)    && (vbs.wbAWP_p==true)) || // if WB A-term and w-term corrections are requested, or
-    // 		      (hpgGridder_p==NULL));                              // if the HPG is uninitialized (first-pass)
     bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw, vbs.nWPlanes_p, vbs.wbAWP_p,hpgGridder_p==NULL);
     bool do_degrid=(HPGModelImageName_p != "");
 
     if (hpgGridder_p==NULL) do_degrid = createHPG(nx,ny,nGridPol, nGridChan, nVBAntenna, nVBChannels,
 						  mVals, mNdx, conjMVals, conjMNdx);
 
-    cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
+    setCF(hpgGridder_p, reloadCFs,rwdcf_ptr_p);
+    //	cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
 
     return do_degrid;
   }
@@ -579,16 +572,14 @@ namespace casa{
     //hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
     
     // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
-    // bool reloadCFs = (((cachedVBSpw_p != vbSpw) &&                        // when data for a new SPW arrives,
-    // 		       (vbs.nWPlanes_p > 1)    && (vbs.wbAWP_p==true)) || // if WB A-term and w-term corrections are requested, or
-    // 		      (hpgGridder_p==NULL));                              // if the HPG is uninitialized (first-pass)
     bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw, vbs.nWPlanes_p, vbs.wbAWP_p,hpgGridder_p==NULL);
     bool do_degrid=(HPGModelImageName_p != "");
     
     if (hpgGridder_p==NULL) do_degrid = createHPG(nx,ny,nGridPol, nGridChan, nVBAntenna, nVBChannels,
 						  mVals, mNdx, conjMVals, conjMNdx);
     
-    cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
+    setCF(hpgGridder_p, reloadCFs,rwdcf_ptr_p);
+    //    cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
     
     casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
     
