@@ -183,6 +183,9 @@ def compute_version( ):
         (major, minor, patch, feature) = args.version.split(".")
         return(int(major), int(minor), int(patch), int(feature),"","","")
     else:
+        # May be this is not the right way to go
+        # Testing commit from worktree WRK-13015
+
         # 'scripts/version' script must be run inside the git repository.
         # When building outside of casatools source tree directory,
         # the working directory of setup.py is no longer in the git repository.
