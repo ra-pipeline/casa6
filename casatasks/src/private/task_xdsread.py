@@ -1,0 +1,51 @@
+from casatasks import casalog
+from .cngi_io import read_simple_table, read_ms
+
+
+def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
+    """
+    Read ms, image, or generic table data into xarray dataset
+
+    Parameters
+    ----------
+    infile : str
+        Input filename
+    mode : str
+        Type of data to open ('ms', 'image', 'generic', 'auto'). Default 'auto' attempts to guess by looking at the file extension
+    timecols : str or list
+        ('generic' mode only) Column names to convert to datetime type.  Default 'TIME'
+    ddis = int or list
+        ('ms' mode only) Specific DDIs to read. DDI's are integer values, or use 'global' string for subtables. Leave as None to
+        read entire MS
+    chunks: 4-D tuple of ints
+        ('ms' and 'image' modes only) Shape of desired chunking in the form of (time, baseline, channel, polarization). Larger values
+        reduce the number of chunks and speed up the reads at the cost of more memory. Chunk size is the product of the four numbers.
+        Default is (400, 400, 64, 2).
+
+    Returns
+    -------
+        xarray.core.dataset.Dataset
+    """
+    casalog.origin('xdsread')
+
+    if mode == 'auto':
+        mode = 'ms' if infile[infile.rindex('.'):] == '.ms' else mode
+        mode = 'image' if infile[infile.rindex('.'):] in ['.im', '.image'] else mode
+        mode = 'generic' if mode == 'auto' else mode
+    if mode not in ['ms', 'image', 'generic']:
+        casalog.post('Invalid mode, aborting...', 'WARN')
+        return None
+
+    casalog.post('opening %s in mode %s' % (infile, mode), 'INFO')
+    xds = None
+    if mode == 'ms':
+        if chunks is None: chunks = (400, 400, 64, 2)
+        casalog.post('creating delayed object with chunks=%s' % chunks, 'INFO')
+        xds = read_ms(infile, ddis=ddis, ignore=None, chunks=chunks)
+    elif mode == 'image':
+        casalog.post('image type is not supported yet', 'WARN')
+    elif mode == 'generic':
+        casalog.post('loading table to memory', 'INFO')
+        xds = read_simple_table(infile, timecols=timecols)
+
+    return xds
