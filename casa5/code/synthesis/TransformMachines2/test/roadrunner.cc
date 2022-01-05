@@ -375,7 +375,8 @@ bool mdFromString(casacore::MDirection &theDir, const casacore::String &in)
    return rstat;
 }
 
-std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Int> > > makeTheChanSelMap(MSSelection& mss)
+std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Int> > >
+makeTheChanSelMap(MSSelection& mss)
 {
   Matrix<Int> mssChanSel = mss.getChanList();
   IPosition mssChanSelShape=mssChanSel.shape();

@@ -405,7 +405,7 @@ namespace casa{
     //    if (cachedSpw != currentSpw)
       {
 	//	cachedSpw = currentSpw; // Update the cachedSpw
-	if (reloadCFs)
+	//	if (reloadCFs)
 	  {
 	    LogIO log_l(LogOrigin("AWVisResamplerHPG","DataToGrid_impl"));
 
@@ -457,7 +457,8 @@ namespace casa{
   //-----------------------------------------------------------------------------------
   // Template implementation for DataToGrid
   //
-  bool AWVisResamplerHPG::initializeHPG(VBStore&vbs, const IPosition& gridShape)
+  std::tuple<bool, CountedPtr<CFBuffer>>
+  AWVisResamplerHPG::initializeHPG(VBStore&vbs, const IPosition& gridShape)
   {
     //
     // Load the VB in the vbsList_p.  This list is emptied, once it is
@@ -467,7 +468,7 @@ namespace casa{
     int ny = gridShape[1];
     int nGridPol = gridShape[2];
     int nGridChan = gridShape[3];
-    int nDataPol  = vbs.flagCube_p.shape()[0];
+    //    int nDataPol  = vbs.flagCube_p.shape()[0];
 
     int vbSpw = (vbs.vb_p)->spectralWindows()(0);
     int nVBAntenna = vbs.vb_p->nAntennas();
@@ -482,30 +483,31 @@ namespace casa{
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
     //    runTimeG1_p += timer_p.real();
 
-    uint nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
-    int targetIMPol=0;
-    for(int ipol=0; ipol< nDataPol; ipol++)
-      {
-	targetIMPol=polMap_p(ipol);
-	if ((targetIMPol>=0) && (targetIMPol<nGridPol))
-	  nVisPol++;
-      }
+    // uint nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
+    // for(int ipol=0; ipol< nDataPol; ipol++)
+    //   {
+    // 	int targetIMPol=polMap_p(ipol);
+    // 	if ((targetIMPol>=0) && (targetIMPol<nGridPol))
+    // 	  nVisPol++;
+    //   }
     //
     // Page-in the new CFs and load them on the device upon SPW change.
     //
     //hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
 
     // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
-    bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw, vbs.nWPlanes_p, vbs.wbAWP_p,hpgGridder_p==NULL);
+    bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw, vbs.nWPlanes_p, vbs.wbAWP_p,
+					       hpgGridder_p==NULL);
     bool do_degrid=(HPGModelImageName_p != "");
 
     if (hpgGridder_p==NULL) do_degrid = createHPG(nx,ny,nGridPol, nGridChan, nVBAntenna, nVBChannels,
 						  mVals, mNdx, conjMVals, conjMNdx);
 
-    setCF(hpgGridder_p, reloadCFs,rwdcf_ptr_p);
+    if (reloadCFs)
+      setCF(hpgGridder_p, reloadCFs,rwdcf_ptr_p);
     //	cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
 
-    return do_degrid;
+    return std::make_tuple(do_degrid,cfb);
   }
   //
   //-----------------------------------------------------------------------------------
@@ -516,77 +518,106 @@ namespace casa{
 					   Matrix<Double>& sumwt,const Bool& /*dopsf*/,
 					   Bool /*useConjFreqCF*/)
   {
-    int targetIMPol;//, PolnPlane, ConjPlane;
+    // int targetIMPol;//, PolnPlane, ConjPlane;
     
-    //
-    // Load the VB in the vbsList_p.  This list is emptied, once it is
-    // full, in the code at the end of this block.
-    //
+    // //
+    // // Load the VB in the vbsList_p.  This list is emptied, once it is
+    // // full, in the code at the end of this block.
+    // //
     
-    int rbeg = 0;
-    int rend = vbs.nRow_p;
+    // int rbeg = 0;
+    // int rend = vbs.nRow_p;
     
+    // if(rend==0) return;
+    // rbeg = vbs.beginRow_p;
+    // rend = vbs.endRow_p;
+    
+    // int nx = grid.shape()[0];
+    // int ny = grid.shape()[1]; 
+    // int nGridPol = grid.shape()[2];
+    // int nGridChan = grid.shape()[3];
+    
+    // int nDataPol  = vbs.flagCube_p.shape()[0];
+    // int nDataChan = vbs.flagCube_p.shape()[1];
+    // int vbSpw = (vbs.vb_p)->spectralWindows()(0);
+    // //    double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
+    // int nVBAntenna = vbs.vb_p->nAntennas();
+    // int nVBChannels = vbs.vb_p->nChannels();
+    
+    // Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    // Double fIncr, wIncr;
+    // CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
+    
+    // // This loads the all-importnat conjMNDx and mNdx maps
+    // //
+    // cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
+    // //    runTimeG1_p += timer_p.real();
+    
+    // //int nW = wVals.nelements();
+    
+    // // timer.mark();
+    // int startChan = 0;
+    // int endChan = nDataChan;
+    // // if (accumCFs) {startChan = vbs.startChan_p;  endChan = vbs.endChan_p;}
+    // // else          {startChan = 0;                endChan = nDataChan;}
+    
+    // uInt nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
+    // for(Int ipol=0; ipol< nDataPol; ipol++)
+    //   {
+    // 	targetIMPol=polMap_p(ipol);
+    // 	if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+    // 	  nVisPol++;
+    //   }
+    // //
+    // // Page-in the new CFs and load them on the device upon SPW change.
+    // //
+    // //hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
+    
+    // // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
+    // bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw, vbs.nWPlanes_p, vbs.wbAWP_p,hpgGridder_p==NULL);
+    // bool do_degrid=(HPGModelImageName_p != "");
+    
+    // if (hpgGridder_p==NULL) do_degrid = createHPG(nx,ny,nGridPol, nGridChan, nVBAntenna, nVBChannels,
+    // 						  mVals, mNdx, conjMVals, conjMNdx);
+    
+    // setCF(hpgGridder_p, reloadCFs,rwdcf_ptr_p);
+    // //    cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
+    
+    int rend = vbs.endRow_p;
     if(rend==0) return;
-    rbeg = vbs.beginRow_p;
-    rend = vbs.endRow_p;
+    int rbeg = vbs.beginRow_p;
     
-    int nx = grid.shape()[0];
-    int ny = grid.shape()[1]; 
+    auto ret = initializeHPG(vbs, grid.shape());
+    bool do_degrid = std::get<0>(ret);
+    CountedPtr<CFBuffer> cfb = std::get<1>(ret);
+    casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
+
     int nGridPol = grid.shape()[2];
     int nGridChan = grid.shape()[3];
     
     int nDataPol  = vbs.flagCube_p.shape()[0];
     int nDataChan = vbs.flagCube_p.shape()[1];
-    int vbSpw = (vbs.vb_p)->spectralWindows()(0);
-    //    double spwRefFreq = vbs.vb_p->subtableColumns().spectralWindow().refFrequency()(vbSpw);
-    int nVBAntenna = vbs.vb_p->nAntennas();
-    int nVBChannels = vbs.vb_p->nChannels();
-    
-    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-    Double fIncr, wIncr;
-    CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[0];
-    
-    // This loads the all-importnat conjMNDx and mNdx maps
-    //
-    cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
-    //    runTimeG1_p += timer_p.real();
-    
-    //int nW = wVals.nelements();
-    
-    // timer.mark();
     int startChan = 0;
     int endChan = nDataChan;
-    // if (accumCFs) {startChan = vbs.startChan_p;  endChan = vbs.endChan_p;}
-    // else          {startChan = 0;                endChan = nDataChan;}
-    
     uInt nVisPol=0;// nRows=rend-rbeg+1, nVisChan=endChan - startChan+1;
     for(Int ipol=0; ipol< nDataPol; ipol++)
       {
-	targetIMPol=polMap_p(ipol);
-	if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
-	  nVisPol++;
+    	int targetIMPol=polMap_p(ipol);
+    	if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
+    	  nVisPol++;
       }
-    //
-    // Page-in the new CFs and load them on the device upon SPW change.
-    //
-    //hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
-    
-    // Reload CFs if the SPW changed and the setup is for AW-Projection (wbAWP=T & nW > 1).
-    bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw, vbs.nWPlanes_p, vbs.wbAWP_p,hpgGridder_p==NULL);
-    bool do_degrid=(HPGModelImageName_p != "");
-    
-    if (hpgGridder_p==NULL) do_degrid = createHPG(nx,ny,nGridPol, nGridChan, nVBAntenna, nVBChannels,
-						  mVals, mNdx, conjMVals, conjMNdx);
-    
-    setCF(hpgGridder_p, reloadCFs,rwdcf_ptr_p);
-    //    cachedVBSpw_p = setCF(cachedVBSpw_p, hpgGridder_p, vbSpw, reloadCFs, vbs.nWPlanes_p,rwdcf_ptr_p);
-    
-    casacore::Vector<casacore::Vector<casacore::Double> > pointingOffsets = cfb->getPointingOffset();
     
     //cerr << "Pointing offsets: " << pointingOffsets << " " << rbeg << " " << rend << " " << startChan << " " << endChan << " " << max(vbs.vb_p->visCube()) << endl;
     std::chrono::time_point<std::chrono::steady_clock> 
       mkHPGVB_startTime=std::chrono::steady_clock::now();
     
+
+    Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
+    Double fIncr, wIncr;
+    // This loads the all-importnat conjMNDx and mNdx maps
+    //
+    cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
+
     std::vector<hpg::VisData<HPGNPOL> >
       hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
 					vbs,

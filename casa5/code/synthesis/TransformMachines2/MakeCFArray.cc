@@ -633,7 +633,6 @@ namespace casa{
       //   unsigned mueller)
       //                               nBLType, nTime/PA, nW, nFreq, nPol
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nWCF,true},{nFreqCF,true}, nPolCF);
-      double paTolerance = 360.0;
       unsigned iGrp=0; // HPG Group index
 
       // Determine the size of the Mueller (poln) axis for CFArray.
@@ -685,6 +684,7 @@ namespace casa{
       std::shared_ptr<hpg::RWDeviceCFArray> rwDCFArray = std::move(hpg::get_value(err_or_val));
       //-------------------------------------------------------------------------------------------------
 
+      double paTolerance = 360.0;
       iGrp=0; // HPG Group index
       for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
     	{
