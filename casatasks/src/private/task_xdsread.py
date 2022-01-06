@@ -1,6 +1,6 @@
-from casatasks import casalog
-from .cngi_io import read_simple_table, read_ms
-
+"""
+Open casacore format files as xarray datasets (xds)
+"""
 
 def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
     """
@@ -26,6 +26,9 @@ def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
     -------
         xarray.core.dataset.Dataset
     """
+    from casatasks import casalog
+    from .cngi_io import read_simple_table, read_ms
+
     casalog.origin('xdsread')
 
     if mode == 'auto':

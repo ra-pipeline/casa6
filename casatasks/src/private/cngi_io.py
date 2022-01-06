@@ -30,8 +30,12 @@ import warnings
 import time
 import dask.array
 import dask.delayed
-from casacore import tables
 #from casatools import table as tb
+
+try:
+    from casacore import tables
+except:
+    print('#### ERROR - python-casacore not found, must be manually installed by user ####')
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 
