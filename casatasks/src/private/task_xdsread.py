@@ -27,7 +27,7 @@ def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
         xarray.core.dataset.Dataset
     """
     from casatasks import casalog
-    from .cngi_io import read_simple_table, read_ms
+    from .cngi_io import read_generic_table, read_ms
 
     casalog.origin('xdsread')
 
@@ -49,6 +49,6 @@ def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
         casalog.post('image type is not supported yet', 'WARN')
     elif mode == 'generic':
         casalog.post('loading table to memory', 'INFO')
-        xds = read_simple_table(infile, timecols=timecols)
+        xds = read_generic_table(infile, timecols=timecols)
 
     return xds

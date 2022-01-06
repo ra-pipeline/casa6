@@ -21,16 +21,20 @@
 #
 #################################
 import os
-from numcodecs import Blosc
-import pandas as pd
-import xarray
+#from numcodecs import Blosc
 import numpy as np
-from itertools import cycle
+#from itertools import cycle
 import warnings
 import time
-import dask.array
-import dask.delayed
 #from casatools import table as tb
+
+try:
+    import pandas as pd
+    import xarray
+    import dask.array
+    import dask.delayed
+except:
+    print('#### ERROR - dask and/or xarray dependencies are missing ####')
 
 try:
     from casacore import tables
