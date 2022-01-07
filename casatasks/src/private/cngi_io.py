@@ -150,9 +150,9 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
         except:
             # sometimes the columns are variable, so we need to standardize to the largest sizes
             if len(np.unique([isinstance(rr[col], dict) for rr in tr])) > 1: continue   # can't deal with this case
-            mshape = np.array(np.max([np.array(rr[col]).shape for rr in tr], axis=0))
+            mshape = np.array(max([np.array(rr[col]).shape for rr in tr]))
             data = np.stack([np.pad(rr[col] if len(rr[col]) > 0 else np.array(rr[col]).reshape(np.arange(len(mshape))*0),
-                                    [(0, ss) for ss in mshape - np.array(rr[col]).shape], 'constant', constant_values=np.nan) for rr in tr])
+                                    [(0, ss) for ss in mshape - np.array(rr[col]).shape], 'constant', constant_values=np.array([np.nan]).astype(np.array(ctype[col]).dtype)[0]) for rr in tr])
 
         if len(data) == 0: continue
         if col in timecols: convert_time(data)

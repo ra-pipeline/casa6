@@ -2,7 +2,7 @@
 Open casacore format files as xarray datasets (xds)
 """
 
-def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
+def xdsread(infile, mode='auto', timecols='TIME', expand=False, ddis=None, chunks=None):
     """
     Read ms, image, or generic table data into xarray dataset
 
@@ -14,6 +14,9 @@ def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
         Type of data to open ('ms', 'image', 'generic', 'auto'). Default 'auto' attempts to guess by looking at the file extension
     timecols : str or list
         ('generic' mode only) Column names to convert to datetime type.  Default 'TIME'
+    expand : bool
+        ('ms' mode only) Whether or not to expand the row structure into time x baseline dimensions. This is useful for operations across
+        either time or baseline, but adds some IO overhead.  Default False keeps original row structure
     ddis = int or list
         ('ms' mode only) Specific DDIs to read. DDI's are integer values, or use 'global' string for subtables. Leave as None to
         read entire MS
@@ -44,7 +47,7 @@ def xdsread(infile, mode='auto', timecols='TIME', ddis=None, chunks=None):
     if mode == 'ms':
         if chunks is None: chunks = (400, 400, 64, 2)
         casalog.post('creating delayed object with chunks=%s' % chunks, 'INFO')
-        xds = read_ms(infile, ddis=ddis, ignore=None, chunks=chunks)
+        xds = read_ms(infile, ddis=ddis, ignore=None, expand=expand, chunks=chunks)
     elif mode == 'image':
         casalog.post('image type is not supported yet', 'WARN')
     elif mode == 'generic':

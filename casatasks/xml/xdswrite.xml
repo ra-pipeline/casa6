@@ -1,0 +1,70 @@
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://casa.nrao.edu/schema/psetTypes.html">
+
+<task category="import/export" name="xdswrite" type="function">
+    <shortdescription>Write xarray dataset to ms, image, or generic casacore table format on disk</shortdescription>
+    <description>Takes the given xarray dataset (xds) and writes it to the destination outfile in casacore table format. This will necessarily execute the DAG and perform all lazy computations built up in the xds, so total execution time is the sum of both the IO and computation.
+    </description>
+
+    <input>
+
+    <param mustexist="true" name="xds" type="any">
+        <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS's</shortdescription>
+        <description>
+            Source xarray dataset or multi-xarray dataset of datasets if writing MS's
+        </description>
+    </param>
+
+    <param mustexist="true" name="outfile" type="path">
+        <shortdescription>Destination filename</shortdescription>
+        <description>
+            Destination output filename
+        </description>
+        <value type="string"/>
+    </param>
+
+    <param name="infile" type="path">
+        <shortdescription>Original source filename. Default None</shortdescription>
+        <description>If provided, the source will be copied to the destination first and then the contents of the xds added/overwritten second. This may be faster than transferring the entire contents through the xds.  Default None creates new file from xds contents only.
+        </description>
+        <value type="string"/>
+    </param>
+
+    <param name="mode" type="string">
+        <shortdescription>Type of xds to write (\'ms\', \'image\', \'generic\', \'auto\'). Default \'auto\' attempts to guess by looking at the outfile extension</shortdescription>
+        <description>Write casacore format data in one of several modes. MS mode (\'ms\') and Image mode (\'image\') assumes the xds comprises an MS or Image and formats it accordingly.
+
+Generic mode (\'generic\') assumes no prior knowledge of the underlying xds format and writes generic casacore tables to disk.
+
+Automatic mode (\'auto\') uses the outfile extension to guess what it might be.
+        </description>
+        <value type="string">auto</value>
+    </param>
+
+    <param name="cols" type="any">
+        <shortdescription>(\'generic\' mode only) Only write specified xds data variables to columns on disk. Default None writes everything</shortdescription>
+        <description>List of cols that were modified and need to be written. It is faster to copy the original MS (using infile) and just writing the modified column(s) to it. Default None writes the entire xds (slower)
+        </description>
+        <type>string</type><type>stringVec</type>
+        <value type="string"/>
+    </param>
+
+    <param name="append" type="bool">
+        <shortdescription>(\'generic\' mode only) If true, add xds contents to existing file on disk. Otherwise delete outfile and start fresh. When infile is set, append is ignored. Default is False.</shortdescription>
+        <value type="bool">False</value>
+    </param>
+
+    <param name="start_row" type="int">
+        <shortdescription>(\'generic\' mode only) If appending data, setting the start row will offset the write to the desired location. Default 0.</shortdescription>
+        <value type="int">0</value>
+    </param>
+
+    <param name="portions" type="any">
+        <shortdescription>(\'ms\' mode only) Tuple of (partition, cols) indicating what data should be written. Default None writes entire MS.</shortdescription>
+        <description>Tuple of (partition, cols) indicating what data should be written. Use (\'xds0\', None) to write all of the DDI 0 xds partition, use (\'xds1\', [\'DATA\']) to write just the data column of the DDI 1 xds, use ([\'xds0\', \'xds1\'], \'DATA\') to write the data column of both DDI 1 and 2 partitions, etc. Make a list of tuples for different partition/column combinations. Default None writes entire MS.
+        </description>
+        <value/>
+    </param>
+    </input>
+
+</task>
+</casaxml>
