@@ -599,14 +599,23 @@ template<class T> void UVContSubTVI::transformDataCube(	const Cube<T> &inputVis,
 	}
 	else
 	{
-            auto scanID = vb->scan()[0];
+            // Test 1 - enable threads, as many as correlations
             uInt nCorrs = vb->getShape()(0);
+            auto scanID = vb->scan()[0];
+            size_t nThreads = nCorrs <= (size_t)omp_get_max_threads() ? nCorrs :
+                omp_get_max_threads();
+            Complex chisq[nCorrs];
+#pragma omp parallel for num_threads(nThreads)
             for (uInt corrIdx=0; corrIdx < nCorrs; corrIdx++)
             {
-                Complex chisq =
-                    transformDataCore(inputFrequencyMap_p[spwId], lineFreeChannelMask,
-                                      inputVis, flagCube, inputWeight, outputVis, corrIdx);
-                result_p.addOneFit(fieldID, scanID, spwId, (int)corrIdx, chisq);
+                auto model = denoising::GslPolynomialModel<Double>(*inputFrequencyMap_p
+                                                                   [spwId]);
+                Complex chisq[corrIdx] =
+                    transformDataCore(&model, lineFreeChannelMask, inputVis, flagCube,
+                                      inputWeight, outputVis, corrIdx);
+            }
+            for (uInt corrIdx=0; corrIdx < nCorrs; corrIdx++) {
+                result_p.addOneFit(fieldID, scanID, spwId, (int)corrIdx, chisq[corrIdx]);
             }
         }
 
