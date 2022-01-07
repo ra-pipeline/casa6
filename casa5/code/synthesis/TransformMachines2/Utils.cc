@@ -78,6 +78,34 @@ namespace casa{
       }
   }
   
+  void storeImg(String fileName,PagedImage<Complex>& theImg, Bool writeReIm)
+  {
+    if (writeReIm)
+      {
+	ostringstream reName,imName;
+	reName << "re" << fileName;
+	{
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+	  //LatticeExpr<Float> le(abs(theImg));
+	  LatticeExpr<Float> le(real(theImg));
+	  tmp.copyData(le);
+	}
+
+	imName << "im" << fileName;
+	{
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+	  LatticeExpr<Float> le(arg(theImg));
+	  tmp.copyData(le);
+	}
+      }
+    else
+      {
+	PagedImage<Complex> ctmp(theImg);
+	LatticeExpr<Complex> le(theImg);
+	ctmp.copyData(le);
+      }
+  }
+  
   void storeImg(String fileName,ImageInterface<Float>& theImg)
   {
     PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);

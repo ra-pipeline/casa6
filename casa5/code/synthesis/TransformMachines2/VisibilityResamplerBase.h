@@ -175,6 +175,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    virtual void setModelImage(const std::unique_ptr<hpg::GridValueArray> /*HPGModelImage*/) {};
     virtual void setModelImage(const std::string& /*HPGModelImage*/) {};
 
+    virtual void saveGriddedData(const std::string&,const casacore::CoordinateSystem&) {};
+ 
     casacore::Double runTimeG_p, runTimeDG_p, runTimeG1_p, runTimeG2_p, runTimeG3_p, runTimeG4_p, runTimeG5_p, runTimeG6_p, runTimeG7_p,griddingTime;
     casacore::Timer timer_p;
     //

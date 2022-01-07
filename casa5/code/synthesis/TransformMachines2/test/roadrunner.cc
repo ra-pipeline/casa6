@@ -454,7 +454,7 @@ PagedImage<Complex> makeEmptySkyImage(VisibilityIterator2& vi2,
   casacore::Block<const casacore::MeasurementSet *> msList(1); msList[0]=&selectedMS;
   CoordinateSystem csys = imageParams.buildCoordinateSystem(vi2,makeTheChanSelMap(msSelection),msList);
   IPosition imshape(4,imSize(0),imSize(1),imStokes,imNChan);
-  return PagedImage<Complex>(imshape, csys, imageParams.imageName);
+  return PagedImage<Complex>(imshape, csys, imageParams.imageName+".tmp");
 }
 //
 //-------------------------------------------------------------------------
@@ -1477,8 +1477,8 @@ int main(int argc, char **argv)
                                               imSize, cellSize, phaseCenter,
                                               stokes, refFreqStr, mode);
   PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
-  if (cmplxGridName=="")
-    cgrid.table().markForDelete();
+  //  if (cmplxGridName=="")
+  cgrid.table().markForDelete();
 
   weightor(*vi2_g,
            cgrid.coordinates(), // CSys of the sky image
@@ -1728,10 +1728,15 @@ int main(int argc, char **argv)
     {
       griddingTime += timer.real();
       log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;
+
+      if (cmplxGridName!="")
+	visResampler->saveGriddedData(cmplxGridName+".vis",cgrid.coordinates());
+
+      // Do the FFT of the grid on the device and get the grid and
+      // weights to the CPU memory.
       ftm_g->finalizeToSky();
 
-      // Get the weights and do the FFT.  Do nothing with the
-      // weights for now.  normalize=True will divide the FFT'ed
+      // Normalize the image.  normalize=True will divide the FFT'ed 
       // image by the weights (which is SoW)
       //
       //Bool normalize=false;

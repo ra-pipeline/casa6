@@ -135,6 +135,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual bool sendModelImage(const std::string& HPGModelImageName,
 				const std::array<unsigned, 4>& gridSize);
 
+    virtual void saveGriddedData(const std::string& name,const casacore::CoordinateSystem& csys);
     //
     //---------------------------------------------------------------------------------------------------------------------
     // These specialized methods reterive the products from the external Device and do the necessary finalization for it.
@@ -193,6 +194,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
 			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& /*dopsf*/,
 			  casacore::Bool /*useConjFreqCF*/);
+    //
+    // Retrieve the gridded data from the device.  The grid from the
+    // device is in DP and is converted OTF to the target type.
+    //
+    template <class T>
+    void getGriddedData(casacore::Array<T>& griddedData);
+    void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
 
     std::tuple<bool, CountedPtr<CFBuffer>>
     initializeHPG(VBStore& vbs, const IPosition& gridShape);
