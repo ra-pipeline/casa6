@@ -242,6 +242,45 @@ unsigned tmp=nDataPol;
 }
 //
 // -------------------------------------------------------------------------------
+// Copy visibilities from HPG data strcture to CASA data structure.
+//
+// We don't live in an ideal world (or both data structures could have
+// been the same!).
+template <unsigned N>
+void makeCASAVisBuffer(const unsigned nVisRow, const unsigned nVisChan, const unsigned nVisPol,
+		       casa::refim::VBStore& vbs,
+		       std::vector<hpg::VisData<N>>& hpgVis)
+{
+  // Make sure both data structures have the same number of rows (at least!).
+  unsigned totalHPGRows = nVisRow*nVisChan;
+  assert(vbs.vb_p->nRows() == totalHPGRows);
+  assert(nVisPol == N);
+  // While visibilities are conceptually a Cube (Row, Chan, Pol), it
+  // has been flattended in HPG data strcture.  So any code that
+  // access it need to know the order of storage, do the indexing
+  // etc. (uncessary and distracting code spread all over, primed for
+  // nasty bugs!).
+  //
+  // The assumption in the code below is that the order of storage in
+  // HPG data structure is the following.  Notice the use of
+  // operator() and operator[] to access vis from HPG data structure.
+  //
+  //    for all Row
+  //      for all Chan
+  //        for all Pol
+  //          VB::visCube(Row, Chan, Pol) = HPG.vis(k++)[iPol]
+  unsigned hpgRow=0;
+  casacore::Cube<casacore::Complex> casaModelVisCube(nVisPol, nVisChan, nVisRow);
+  for (int iRow=0; iRow < nVisRow; iRow++)
+    for (int iChan=0; iChan < nVisChan; iChan++)
+      for (int iPol=0; iPol < nVisPol; iPol++)
+	casaModelVisCube(iPol,iChan, iRow) = hpgVis[hpgRow++].m_visibilities[iPol];
+
+  const_cast<casa::vi::VisBuffer2&>(vbs.vb()).setVisCubeModel(casaModelVisCube);
+  return;// casaModelVisCube;
+}
+//
+// -------------------------------------------------------------------------------
 //
 template <unsigned N>
 unsigned long nVis(const std::vector<hpg::VisData<N>>& hpgVB)

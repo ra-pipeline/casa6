@@ -303,15 +303,15 @@ namespace casa{
       for (unsigned i=0;i<hpgSoW_p.size();i++)
 	hpgSoW_p[i].resize(wts->extent(1));
       
-      // for (unsigned i=0;i<hpgSoW_p.size();i++)
-      // 	{
-      // 	  for (unsigned j=0;j<hpgSoW_p[i].size();j++)
-      // 	    {
-      // 	      hpgSoW_p[i][j]=(*wts)(i,j);
-      // 	      cerr << (*wts)(i,j) << " ";
-      // 	    }
-      // 	  cerr << endl;
-      // 	}
+      for (unsigned i=0;i<hpgSoW_p.size();i++)
+      	{
+      	  for (unsigned j=0;j<hpgSoW_p[i].size();j++)
+      	    {
+      	      hpgSoW_p[i][j]=(*wts)(i,j);
+	      //      	      cerr << (*wts)(i,j) << " ";
+      	    }
+	  //      	  cerr << endl;
+      	}
       // cerr << "Shapes: hpgSoW_p, sumwt: " << sumwt << endl;
 
       // hpgSoW_p is of type sumofweight_fp (vector<vector<double>>).  sumWeight is a Matrix.
@@ -731,8 +731,11 @@ namespace casa{
   //-----------------------------------------------------------------------------------
   // Implementation for GridToData
   //
-  void AWVisResamplerHPG::GridToData(VBStore& vbs, const Array<Complex>& grid)
+  void
+  AWVisResamplerHPG::GridToData(VBStore& vbs, const Array<Complex>& grid)
   {
+    Cube<Complex> visCubeModel;
+    
     int rend = vbs.endRow_p;
     if(rend==0) return;
     int rbeg = vbs.beginRow_p;
@@ -793,39 +796,41 @@ namespace casa{
     // std::move() empties the storage of its argument.
     //
     timer_p.mark();
+
     if (hpgVBList_p.size() >= maxVBList_p)
       {
 	for(unsigned i=0;i<hpgVBList_p.size();i++)
 	  {
 	    nVisGridded_p += hpgVBList_p[i].size()*HPGNPOL;
-	    hpg::opt_t<hpg::Error> err;
-
-	    //	    hpg::opt_t<std::tuple<GridderState, future<VisDataVector>>> predictedVis;
 	    if (do_degrid)
 	      {
 	    	// hpg::degrid_get_predicted_visibilities() signature for reference
 	    	// rval_t<std::tuple<GridderState, future<VisDataVector>>>
 	    	// degrid_get_predicted_visibilities(
-	    	// 					Device host_device,
-	    	// 					std::vector<VisData<N>>&& visibilities)
+	    	// 				Device host_device,
+	    	// 				std::vector<VisData<N>>&& visibilities)
 
-	    	auto predictedVis = hpgGridder_p->degrid_get_predicted_visibilities(
-	    									    hpg::Device::OpenMP,
-	    									    std::move(hpgVBList_p[i])
-	    									    );
+	    	auto maybe_predictedVis = hpgGridder_p->degrid_get_predicted_visibilities(
+											  hpg::Device::OpenMP,
+											  std::move(hpgVBList_p[i])
+											  );
+		if (hpg::is_error(maybe_predictedVis))
+		  {
+		    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","GridToData"));
+		    log_l << "Failed hpg::degrid_get_predicted_visibilities()"
+			  << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
+		  }
+		//
+		// Pack the visibilities and UVW from the predictedVis
+		// data strcuture back into vbs->vb_p (the
+		// casa::VisBuffer2)
+		unsigned nVisChan = endChan - startChan + 1;
+		unsigned nVisRow  = rend - rbeg + 1;
+		std::vector<hpg::VisData<HPGNPOL>> hpgModelVis(*std::get<1>(maybe_predictedVis).get());
+
+		// Transfer vis from hpgModelVis to vbs.vb_p
+		makeCASAVisBuffer<HPGNPOL>(nVisRow, nVisChan, nVisPol, vbs, hpgModelVis);
 	      }
-
-	    // if (err)
-	    //   {
-	    // 	LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","GridToData"));
-	    // 	log_l << "Failed hpg::degrid_visibilities()"
-	    // 	      << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
-	    //   }
-
-	    //
-	    // Pack the visibilities and UVW from the predictedVis
-	    // data strcuture back into vbs->vb_p (the
-	    // casa::VisBuffer2)
 	  }
 	hpgVBList_p.resize(0);
       }

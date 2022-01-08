@@ -200,7 +200,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     template <class T>
     void getGriddedData(casacore::Array<T>& griddedData);
-    void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
+    void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData);
+    //    casacore::Cube<casacore::Complex>& GridToData_p(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
 
     std::tuple<bool, CountedPtr<CFBuffer>>
     initializeHPG(VBStore& vbs, const IPosition& gridShape);

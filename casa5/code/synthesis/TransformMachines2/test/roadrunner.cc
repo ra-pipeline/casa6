@@ -1029,6 +1029,7 @@ int gridderEngine(ThreadCoordinator& thcoord,
   	vb_g->setVisCube(vb_g->visCube());
 
       ftm->put(*vb_g,-1,doPSF);
+      //ftm->get(*vb_g,0);
       vol+=vb_g->nRows();
       // If EoD is not set, and this is the first VB for the current
       // SPW, CFs would be sent to the device via ftm->put(). So
