@@ -12,6 +12,7 @@
         <description>
             Source xarray dataset or multi-xarray dataset of datasets if writing MS's
         </description>
+        <value type="string"/>
     </param>
 
     <param mustexist="true" name="outfile" type="path">
@@ -50,11 +51,13 @@ Automatic mode (\'auto\') uses the outfile extension to guess what it might be.
 
     <param name="append" type="bool">
         <shortdescription>(\'generic\' mode only) If true, add xds contents to existing file on disk. Otherwise delete outfile and start fresh. When infile is set, append is ignored. Default is False.</shortdescription>
+        <description>If true, add xds contents to existing file on disk. Otherwise delete outfile and start fresh. When infile is set, append is ignored. Default is False.</description>
         <value type="bool">False</value>
     </param>
 
     <param name="start_row" type="int">
         <shortdescription>(\'generic\' mode only) If appending data, setting the start row will offset the write to the desired location. Default 0.</shortdescription>
+        <description>If appending data, setting the start row will offset the write to the desired location. Default 0.</description>
         <value type="int">0</value>
     </param>
 
@@ -62,7 +65,7 @@ Automatic mode (\'auto\') uses the outfile extension to guess what it might be.
         <shortdescription>(\'ms\' mode only) Tuple of (partition, cols) indicating what data should be written. Default None writes entire MS.</shortdescription>
         <description>Tuple of (partition, cols) indicating what data should be written. Use (\'xds0\', None) to write all of the DDI 0 xds partition, use (\'xds1\', [\'DATA\']) to write just the data column of the DDI 1 xds, use ([\'xds0\', \'xds1\'], \'DATA\') to write the data column of both DDI 1 and 2 partitions, etc. Make a list of tuples for different partition/column combinations. Default None writes entire MS.
         </description>
-        <value/>
+        <value type="string"/>
     </param>
     </input>
 
