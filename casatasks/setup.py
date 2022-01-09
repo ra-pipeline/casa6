@@ -667,6 +667,7 @@ setup( name=module_name,version=casatasks_version,
                           'dask>=2.13.0',
                           'distributed>=2.9.3',
                           'numcodecs>=0.6.3',
+                          'numpy>=1.19.5',
                           'pandas>=0.25.2',
                           'xarray>=0.16.1',
                           'zarr>=2.3.2']
