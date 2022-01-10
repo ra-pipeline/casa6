@@ -34,6 +34,9 @@ def xdsread(infile, mode='auto', timecols='TIME', expand=False, ddis=None, chunk
 
     casalog.origin('xdsread')
 
+    if ddis == '': ddis = None
+    if chunks is None: chunks = (40000, 64, 2)
+
     if mode == 'auto':
         mode = 'ms' if infile[infile.rindex('.'):] == '.ms' else mode
         mode = 'image' if infile[infile.rindex('.'):] in ['.im', '.image'] else mode
@@ -45,7 +48,6 @@ def xdsread(infile, mode='auto', timecols='TIME', expand=False, ddis=None, chunk
     casalog.post('opening %s in mode %s' % (infile, mode), 'INFO')
     xds = None
     if mode == 'ms':
-        if chunks is None: chunks = (400, 400, 64, 2)
         casalog.post('creating delayed object with chunks=%s' % chunks, 'INFO')
         xds = read_ms(infile, ddis=ddis, ignore=None, expand=expand, chunks=chunks)
     elif mode == 'image':

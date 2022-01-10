@@ -8,11 +8,11 @@
     <input>
 
     <param mustexist="true" name="xds" type="any">
-        <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS's</shortdescription>
+        <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s</shortdescription>
         <description>
-            Source xarray dataset or multi-xarray dataset of datasets if writing MS's
+            Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s
         </description>
-        <any type="variant"/>
+        <type>any</type>
         <value/>
     </param>
 
@@ -79,7 +79,7 @@
 
             Use (\'xds0\', None) to write all of the DDI 0 xds partition, use (\'xds1\', [\'DATA\']) to write just the data column of the DDI 1 xds, use ([\'xds0\', \'xds1\'], \'DATA\') to write the data column of both DDI 1 and 2 partitions, etc. Make a list of tuples for different partition/column combinations. Default None writes entire MS.
         </description>
-        <any type="variant"/>
+        <type>any</type>
         <value/>
     </param>
     </input>

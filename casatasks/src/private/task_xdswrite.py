@@ -37,6 +37,9 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, st
 
     casalog.origin('xdswrite')
 
+    if infile == '': infile = None
+    if cols == '': cols = None
+
     if mode == 'auto':
         mode = 'ms' if outfile[outfile.rindex('.'):] == '.ms' else mode
         mode = 'image' if outfile[outfile.rindex('.'):] in ['.im', '.image'] else mode
