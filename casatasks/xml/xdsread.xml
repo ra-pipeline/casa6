@@ -69,7 +69,9 @@
             Larger values reduce the number of chunks and speed up the reads at the cost of more memory. Chunk size is the product of the numbers. Default is (40000, 64, 2).
         </description>
         <type>intVec</type>
-        <value type="intVec">[40000, 64, 2]</value>
+        <value type="intVec">
+            <value>40000</value><value>64</value><value>2</value>
+        </value>
     </param>
     </input>
 

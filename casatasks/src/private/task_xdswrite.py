@@ -39,6 +39,7 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, st
 
     if infile == '': infile = None
     if cols == '': cols = None
+    if portions == []: portions = None
 
     if mode == 'auto':
         mode = 'ms' if outfile[outfile.rindex('.'):] == '.ms' else mode

@@ -21,9 +21,9 @@ def xdsread(infile, mode='auto', timecols='TIME', expand=False, ddis=None, chunk
         ('ms' mode only) Specific DDIs to read. DDI's are integer values, or use 'global' string for subtables. Leave as None to
         read entire MS
     chunks: 4-D tuple of ints
-        ('ms' and 'image' modes only) Shape of desired chunking in the form of (time, baseline, channel, polarization). Larger values
-        reduce the number of chunks and speed up the reads at the cost of more memory. Chunk size is the product of the four numbers.
-        Default is (400, 400, 64, 2).
+        ('ms' and 'image' modes only) Shape of desired chunking in the form of (row, channel, polarization) or
+        (time, baseline, channel, polarization). Larger values reduce the number of chunks and speed up the reads at the cost of more memory.
+        Chunk size is the product of the numbers. Default is (40000, 64, 2).
 
     Returns
     -------
@@ -34,7 +34,7 @@ def xdsread(infile, mode='auto', timecols='TIME', expand=False, ddis=None, chunk
 
     casalog.origin('xdsread')
 
-    if ddis == '': ddis = None
+    if (ddis == '') or (ddis == []): ddis = None
     if chunks is None: chunks = (40000, 64, 2)
 
     if mode == 'auto':

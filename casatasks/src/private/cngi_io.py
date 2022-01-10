@@ -641,7 +641,8 @@ def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2))
     if 'global' in ddis:
         for ii, subtable in enumerate(subtables):
             if subtable == 'POINTING':  # expand the dimensions of the pointing table
-                sxds = read_pointing_table(os.path.join(infile, subtable), chunks=chunks[:2]+(20,20))
+                pointing_chunks = list(chunks)[:2]+[20,20] if len(chunks) == 4 else [int(chunks[0]**0.5), int(chunks[0]**0.5), 20, 20]
+                sxds = read_pointing_table(os.path.join(infile, subtable), chunks=tuple(pointing_chunks))
             else:
                 sxds = read_generic_table(infile, subtable=subtable, timecols=['TIME'], ignore=ignorecols)
             if len(sxds.dims) != 0: xds_list += [(subtable, sxds)]
