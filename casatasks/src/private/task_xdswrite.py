@@ -2,7 +2,7 @@
 Write xarray datasets to casacore format files on disk
 """
 
-def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, start_row=0, portions=None):
+def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, start_row=0, portions=None, verbose=False):
     """
     Write xarray dataset to ms, image, or generic casacore table format on disk
 
@@ -31,11 +31,17 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, st
         of the DDI 0 xds partition, use ('xds1', ['DATA']) to write just the data column of the DDI 1 xds,
         use (['xds0', 'xds1'], 'DATA') to write the data column of both DDI 1 and 2 partitions, etc.
         Make a list of tuples for different partition/column combinations. Default None writes entire MS.
+    verbose : bool
+        ('ms' and 'image' modes only) Whether or not to print output progress. Since writes will typically execute the DAG, if something is
+        going to go wrong, it will be here.  Default False
     """
     from casatasks import casalog
     from .cngi_io import write_generic_table, write_ms
 
     casalog.origin('xdswrite')
+
+    # temp: pass xds in as list to get around type checking
+    xds = xds[0]
 
     if infile == '': infile = None
     if cols == '': cols = None
@@ -52,7 +58,7 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, st
     casalog.post('opening %s in mode %s' % (infile, mode), 'INFO')
     if mode == 'ms':
         #casalog.post('creating delayed object with chunks=%s' % chunks, 'INFO')
-        xds = write_ms(xds, outfile, infile, portions)
+        xds = write_ms(xds, outfile, infile, portions, verbose)
     elif mode == 'image':
         casalog.post('image type is not supported yet', 'WARN')
     elif mode == 'generic':

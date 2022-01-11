@@ -7,12 +7,13 @@
 
     <input>
 
-    <param mustexist="true" name="xds" type="record">
+    <param mustexist="true" name="xds" type="any">
         <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s</shortdescription>
         <description>
             Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s
         </description>
-        <value type="record"/>
+        <type>any</type>
+        <value/>
     </param>
 
     <param mustexist="true" name="outfile" type="path">
@@ -81,6 +82,16 @@
         <type>any</type>
         <value/>
     </param>
+
+    <param name="verbose" type="bool">
+        <shortdescription>(\'ms\' and \'image\' modes only) Whether or not to print output progress. Default False</shortdescription>
+        <description>(\'ms\' and \'image\' modes only) Whether or not to print output progress. Default False.
+
+            Since writes will typically execute the DAG, if something is going to go wrong, it will be here.
+        </description>
+        <value type="bool">False</value>
+    </param>
+
     </input>
 
     <returns>void</returns>

@@ -770,7 +770,7 @@ def write_generic_table(xds, outfile, infile=None, cols=None, ddi=None, append=F
 
 
 ###################################
-def write_ms(mxds, outfile, infile=None, portions=None):
+def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
     """
     Write ms format xds contents back to casacore table format on disk
 
@@ -789,6 +789,9 @@ def write_ms(mxds, outfile, infile=None, portions=None):
         of the DDI 0 xds partition, use ('xds1', ['DATA']) to write just the data column of the DDI 1 xds,
         use (['xds0', 'xds1'], 'DATA') to write the data column of both DDI 1 and 2 partitions, etc.
         Make a list of tuples for different partition/column combinations. Default None writes entire MS.
+    verbose : bool
+        Whether or not to print output progress. Since writes will typically execute the DAG, if something is
+        going to go wrong, it will be here.  Default False
     """
     start = time.time()
     nan_int = np.array([np.nan]).astype('int32')[0]
@@ -833,15 +836,15 @@ def write_ms(mxds, outfile, infile=None, portions=None):
 
             # since casacore only allows serial writes, it doesn't seem like there would be any penalty in just
             # serializing the writing of chunks
-            print('%s - writing row 0' % partition)
+            if verbose: print('%s - writing row 0' % partition)
             chunksizes = txds.chunksizes['row'] if 'row' in txds.chunksizes else np.array([txds.row.shape[0]])
             write_generic_table(txds.isel(row=slice(0, chunksizes[0])), outfile+subtable, cols=cols, ddi=ddi, append=True)
             txds.attrs = {} # should be written in preceding call
             for rr in np.cumsum(chunksizes)[:-1]:
-                print('%s - writing row %i' % (partition, rr))
+                if verbose: print('%s - writing row %i' % (partition, rr))
                 write_generic_table(txds.isel(row=slice(rr, rr+chunksizes[0])), outfile+subtable, cols=cols, ddi=ddi, append=True, start_row=rr)
 
-    print('write time %0.2f sec' % (time.time() - start))
+    if verbose: print('write time %0.2f sec' % (time.time() - start))
 
 
 
