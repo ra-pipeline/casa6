@@ -7,12 +7,12 @@
 
     <input>
 
-    <param mustexist="true" name="xds" type="void">
+    <param mustexist="true" name="xds" type="record">
         <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s</shortdescription>
         <description>
             Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s
         </description>
-        <value/>
+        <value type="record"/>
     </param>
 
     <param mustexist="true" name="outfile" type="path">

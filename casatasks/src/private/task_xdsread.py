@@ -48,7 +48,7 @@ def xdsread(infile, mode='auto', timecols='TIME', expand=False, ddis=None, chunk
     casalog.post('opening %s in mode %s' % (infile, mode), 'INFO')
     xds = None
     if mode == 'ms':
-        casalog.post('creating delayed object with chunks=%s' % chunks, 'INFO')
+        casalog.post('creating delayed object with chunks=%s' % str(chunks), 'INFO')
         xds = read_ms(infile, ddis=ddis, ignore=None, expand=expand, chunks=chunks)
     elif mode == 'image':
         casalog.post('image type is not supported yet', 'WARN')

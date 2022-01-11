@@ -151,8 +151,11 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
             # sometimes the columns are variable, so we need to standardize to the largest sizes
             if len(np.unique([isinstance(rr[col], dict) for rr in tr])) > 1: continue   # can't deal with this case
             mshape = np.array(max([np.array(rr[col]).shape for rr in tr]))
-            data = np.stack([np.pad(rr[col] if len(rr[col]) > 0 else np.array(rr[col]).reshape(np.arange(len(mshape))*0),
-                                    [(0, ss) for ss in mshape - np.array(rr[col]).shape], 'constant', constant_values=np.array([np.nan]).astype(np.array(ctype[col]).dtype)[0]) for rr in tr])
+            try:
+                data = np.stack([np.pad(rr[col] if len(rr[col]) > 0 else np.array(rr[col]).reshape(np.arange(len(mshape))*0),
+                                        [(0, ss) for ss in mshape - np.array(rr[col]).shape], 'constant', constant_values=np.array([np.nan]).astype(np.array(ctype[col]).dtype)[0]) for rr in tr])
+            except:
+                data = []
 
         if len(data) == 0: continue
         if col in timecols: convert_time(data)
@@ -793,7 +796,7 @@ def write_ms(mxds, outfile, infile=None, portions=None):
     os.system('rm -fr %s' % os.path.expanduser(outfile))
     os.system('mkdir %s' % os.path.expanduser(outfile))
     if infile is not None:
-        os.system('cp -r %s %s' % (os.path.expanduser(infile), outfile))
+        os.system('cp -r %s %s' % (os.path.expanduser(infile)+'/*', outfile))
 
     if portions is None: portions = [(None, None)]
     portions = [portions] if type(portions) == tuple else portions
