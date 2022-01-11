@@ -247,14 +247,19 @@ unsigned tmp=nDataPol;
 // We don't live in an ideal world (or both data structures could have
 // been the same!).
 template <unsigned N>
-void makeCASAVisBuffer(const unsigned nVisRow, const unsigned nVisChan, const unsigned nVisPol,
+void makeCASAVisBuffer(//const unsigned nVisRow, const unsigned nVisChan, const unsigned nVisPol,
+		       const casacore::Vector<casacore::Int>& polMap,
 		       casa::refim::VBStore& vbs,
 		       std::vector<hpg::VisData<N>>& hpgVis)
 {
+  IPosition visShp=vbs.vb_p->visCube().shape();
   // Make sure both data structures have the same number of rows (at least!).
-  unsigned totalHPGRows = nVisRow*nVisChan;
-  assert(vbs.vb_p->nRows() == totalHPGRows);
-  assert(nVisPol == N);
+  // unsigned totalHPGRows = nVisRow*nVisChan;
+  // // cerr << "totaHPGRows, vb.nRows(): " << " " << totalHPGRows << " " << vbs.vb_p->nRows() << " " << nVisRow << " " << nVisChan << endl
+  // //      << visShp << endl;
+
+  // //  assert(vbs.vb_p->nRows() == totalHPGRows);
+  // assert(nVisPol == N);
   // While visibilities are conceptually a Cube (Row, Chan, Pol), it
   // has been flattended in HPG data strcture.  So any code that
   // access it need to know the order of storage, do the indexing
@@ -270,12 +275,27 @@ void makeCASAVisBuffer(const unsigned nVisRow, const unsigned nVisChan, const un
   //        for all Pol
   //          VB::visCube(Row, Chan, Pol) = HPG.vis(k++)[iPol]
   unsigned hpgRow=0;
-  casacore::Cube<casacore::Complex> casaModelVisCube(nVisPol, nVisChan, nVisRow);
-  for (int iRow=0; iRow < nVisRow; iRow++)
-    for (int iChan=0; iChan < nVisChan; iChan++)
-      for (int iPol=0; iPol < nVisPol; iPol++)
-	casaModelVisCube(iPol,iChan, iRow) = hpgVis[hpgRow++].m_visibilities[iPol];
-
+  casacore::Cube<casacore::Complex> casaModelVisCube(visShp);
+  for (int iRow=0; iRow < visShp(2); iRow++)
+    {
+      for (int iChan=0; iChan < visShp(1); iChan++)
+	{
+	  uint hpgPol=0;
+	  for (int iPol=0; iPol < visShp(0); iPol++)
+	    {
+	      if (polMap(iPol) >= 0)
+		{
+		  casaModelVisCube(iPol,iChan, iRow) = hpgVis[hpgRow].m_visibilities[hpgPol];
+		  cerr << iPol << " " << iChan << " " << iRow << " " << hpgRow << " " << hpgVis.size()
+		       << " " << hpgVis[hpgRow].m_visibilities[hpgPol]
+		       << " " << hpgVis[hpgRow].m_weights[hpgPol]
+		       << endl;
+		  hpgPol++;
+		}
+	    }
+	  hpgRow++;
+	}
+    }
   const_cast<casa::vi::VisBuffer2&>(vbs.vb()).setVisCubeModel(casaModelVisCube);
   return;// casaModelVisCube;
 }

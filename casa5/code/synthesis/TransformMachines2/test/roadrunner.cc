@@ -299,7 +299,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awproject"});
 #endif // ROADRUNNER_USE_HPG
       i=1;clgetSValp("cfcache", CFCache,i);
-      i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","residual"});
+      i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","residual","predict"});
       i=1;clgetBValp("wbawp", WBAwp,i); 
       i=1;clgetSValp("field", fieldStr,i);
       i=1;clgetSValp("spw", spwStr,i);
@@ -1012,7 +1012,8 @@ int gridderEngine(ThreadCoordinator& thcoord,
 		  const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 		  const bool doPSF,
 		  const casa::refim::FTMachine::Type dataCol,
-		  int& nVB
+		  int& nVB,
+		  std::string& imagingMode
  		  )
 {
   int vol=0;
@@ -1028,8 +1029,9 @@ int gridderEngine(ThreadCoordinator& thcoord,
       else
   	vb_g->setVisCube(vb_g->visCube());
 
-      ftm->put(*vb_g,-1,doPSF);
-      //ftm->get(*vb_g,0);
+      if (imagingMode=="predict")  ftm->get(*vb_g,0);
+      else                         ftm->put(*vb_g,-1,doPSF);
+
       vol+=vb_g->nRows();
       // If EoD is not set, and this is the first VB for the current
       // SPW, CFs would be sent to the device via ftm->put(). So
@@ -1558,7 +1560,10 @@ int main(int argc, char **argv)
   // needs to be carefully worked out.
   if (!normalize) ftm_g->setPBReady(true);
 
-  ftm_g->initializeToSky(cgrid, weight, *vb_g);
+  if (imagingMode=="predict")
+    ftm_g->initializeToVis(cgrid,*vb_g);
+  else
+    ftm_g->initializeToSky(cgrid, weight, *vb_g);
   int n=0;
   //Timer tvi;
   // Vector<refim::VBStore> vbsList;
@@ -1645,6 +1650,7 @@ int main(int argc, char **argv)
   double griddingEngine_time=0;
   int spwNdx=0;
   int nVB=0;
+
   for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
     {
       vi2_g->origin(); // So that the global vb is valid
@@ -1677,7 +1683,8 @@ int main(int argc, char **argv)
 			 ftm_g,
       			 doPSF,
       			 dataCol,
-			 nVB);
+			 nVB,
+			 imagingMode);
 
       std::chrono::duration<double> tt = std::chrono::steady_clock::now() - griddingEngine_start;
       griddingEngine_time += tt.count();

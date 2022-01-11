@@ -460,7 +460,7 @@ namespace casa{
 	//	cachedSpw = currentSpw; // Update the cachedSpw
 	//	if (reloadCFs)
 	  {
-	    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","DataToGrid_impl"));
+	    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","setCF"));
 
 	    log_l << "Sending CFs..." << LogIO::POST;
 	    auto err=hpgGridder->set_convolution_function(hpg::Device::OpenMP, std::move(*rwdcf_ptr));
@@ -501,7 +501,7 @@ namespace casa{
     do_degrid = sendModelImage(HPGModelImageName_p,gridSize);
     if (do_degrid)
       {
-	LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","DataToGrid_impl"));
+	LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","createHPG"));
 	log_l << "Running degrid_grid GPU kernel" << LogIO::POST;
       }
     return do_degrid;
@@ -770,7 +770,7 @@ namespace casa{
     // This loads the all-importnat conjMNDx and mNdx maps
     //
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
-    Matrix<Double> sumwt;
+    Matrix<Double> sumwt(IPosition(2,nGridPol,nGridChan));// This is not used for degridding
     std::vector<hpg::VisData<HPGNPOL> >
       hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
 					vbs,
@@ -810,6 +810,7 @@ namespace casa{
 	    	// 				Device host_device,
 	    	// 				std::vector<VisData<N>>&& visibilities)
 
+		//cerr << "HPG VB: " << hpgVBList_p[i].size() << endl;
 	    	auto maybe_predictedVis = hpgGridder_p->degrid_get_predicted_visibilities(
 											  hpg::Device::OpenMP,
 											  std::move(hpgVBList_p[i])
@@ -818,18 +819,20 @@ namespace casa{
 		  {
 		    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","GridToData"));
 		    log_l << "Failed hpg::degrid_get_predicted_visibilities()"
-			  << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
+			  << " Error type: " << static_cast<int>(hpg::get_error(maybe_predictedVis).type()) << LogIO::SEVERE;
 		  }
+		hpgGridder_p->fence();
 		//
 		// Pack the visibilities and UVW from the predictedVis
 		// data strcuture back into vbs->vb_p (the
 		// casa::VisBuffer2)
-		unsigned nVisChan = endChan - startChan + 1;
-		unsigned nVisRow  = rend - rbeg + 1;
-		std::vector<hpg::VisData<HPGNPOL>> hpgModelVis(*std::get<1>(maybe_predictedVis).get());
+		std::vector<hpg::VisData<HPGNPOL>> hpgModelVis=*std::get<1>(maybe_predictedVis).get();
 
+		// unsigned nVisChan = endChan - startChan + 1;
+		// unsigned nVisRow  = rend - rbeg + 1;
 		// Transfer vis from hpgModelVis to vbs.vb_p
-		makeCASAVisBuffer<HPGNPOL>(nVisRow, nVisChan, nVisPol, vbs, hpgModelVis);
+		makeCASAVisBuffer<HPGNPOL>(//nVisRow, nVisChan, nVisPol,
+					   polMap_p, vbs, hpgModelVis);
 	      }
 	  }
 	hpgVBList_p.resize(0);
