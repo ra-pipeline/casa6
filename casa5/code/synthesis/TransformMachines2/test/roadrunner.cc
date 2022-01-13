@@ -1732,7 +1732,7 @@ int main(int argc, char **argv)
   }
 
   // complete the gridding only on the root, after reduction
-  if (isRoot)
+  if (isRoot && (imagingMode!="predict"))
     {
       griddingTime += timer.real();
       log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;
@@ -1795,7 +1795,7 @@ int main(int argc, char **argv)
   //detach the ms for cleaning up
   subMS = MeasurementSet();
   selectedMS = MeasurementSet();
-  log_l << "...done finalizing gridding" << LogIO::POST;
+  log_l << "...done" << LogIO::POST;
   tpl_finalize();
   return result;
 }

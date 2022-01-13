@@ -21,6 +21,7 @@ create_blank_vis_data_vector(const unsigned nPol, const unsigned nChan, const un
   hpgVisBuffer.resize(nRow*nChan);
   return hpgVisBuffer;
 }
+#define if_flag_ignore_cond(flag,cond) ((flag)?(flag):(cond))
 //
 // -------------------------------------------------------------------------------
 //
@@ -39,7 +40,8 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		 const casa::PolMapType& muellerVals, 
 		 const casacore::Vector<double>& dphase,
 		 const casacore::Vector<casacore::Vector<casacore::Double> >& pointingOffsets,
-		 const hpg::CFSimpleIndexer& cfsi
+		 const hpg::CFSimpleIndexer& cfsi,
+		 bool useFlaggedData=false
 		 )
 {
   unsigned nVisChan=endChan - startChan + 1;
@@ -69,20 +71,10 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
     for(unsigned j=0;j<visElements[i].nelements();j++)
       visElements[i][j] = ((3-visElements[i][j])*5)%N;
 
-  //  cerr << "visElements: " << visElements << endl;
-  //  unsigned cfWNdx=0, cfFreqNdx=0;
-
-  // TEMP. DELETE THIS
-  // startRow=9;
-  // endRow=10;
-
   Bool Dummy;
   const Double *freq//=casaVBS.freq_p.getStorage(Dummy);
     = casaVB.getFrequencies(0).getStorage(Dummy);
   Int vbSpw = casaVBS.vb_p->spectralWindows()(0);
-  //cerr << vbSpw << " " << chanMap << endl;
-  //  cerr << "------------------------------------------------------" << endl;
-
   // CFSimpleIneders is filled in by HPGLoadCF().  It's extents
   // therefore carries the information about CFArray that is currently
   // on the device (GPU).  CFSI.cell_extents() are the extents in the
@@ -95,20 +87,20 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   unsigned hpgIRow=0;
   for(unsigned irow=startRow; irow< endRow; irow++)
     {   
-      //if(!casaVB.flagRow()(irow))
-      if(!casaVBS.rowFlag_p(irow))
+      wt.fill(0.0);
+      vis.fill(0.0);
+
+      if(if_flag_ignore_cond(useFlaggedData, !casaVBS.rowFlag_p(irow)))
 	{   
 	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
 	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
 	    {
-	      if (casaVBS.imagingWeight_p(ichan,irow)!=0.0) 
-		//if (!casaVBS.flagCube_p(0,ichan,irow))
+	      if (if_flag_ignore_cond(useFlaggedData, (casaVBS.imagingWeight_p(ichan,irow)!=0.0)))
 		{  
 		  targetIMChan=chanMap[ichan];
 
-		  if(((targetIMChan>=0) && (targetIMChan<nGridChan))) 
+		  if(if_flag_ignore_cond(useFlaggedData, ((targetIMChan>=0) && (targetIMChan<nGridChan))))
 		    {
-		      
 		      //Double freq = casaVB.getFrequencies(irow)(ichan);
 		      Double dataWVal = casaVB.uvw()(2,irow);
 
@@ -174,7 +166,8 @@ unsigned tmp=nDataPol;
 					}
 				    }
 				  mRow++;
-				  sumwt(targetIMPol,targetIMChan) += casaVB.imagingWeight()(ichan, irow);//*abs(norm);
+				  if (((targetIMPol>=0) && (targetIMPol<nGridPol)) && (((targetIMChan>=0) && (targetIMChan<nGridChan))))
+				    sumwt(targetIMPol,targetIMChan) += casaVB.imagingWeight()(ichan, irow);//*abs(norm);
 				}
 			    }
 			} // End poln-loop
@@ -209,9 +202,6 @@ unsigned tmp=nDataPol;
 				      
 		      // SB: hpg::vis_cf_index_t vis_cf_index = {0,cfFreqNdx}; // For fndx A-only
 
-		      //cerr << "HPGVisBuffer.cc:112: cf_index not correct yet!" << endl;
-		      //		      cf_index = {(unsigned)mNdx[ipol][mCols],(unsigned)cfFreqNdx}; // MP
-
 		      unsigned dummyPolNdx=1;
 		      hpg::CFCellIndex cfCellNdx(0,0, cfWNdx, cfFreqNdx, dummyPolNdx);
 		      // full_hpgcf_index[0] ==> pol
@@ -223,11 +213,6 @@ unsigned tmp=nDataPol;
 		      
 		      cf_index = {cf_cube_index,cf_group_index};
 
-		      // hpgVB.push_back(
-		      // 		      hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
-		      // 				      ,cf_phase_gradient
-		      // 				      )
-		      // 		      );
 		      hpgVB[hpgIRow++] = hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
 							 ,cf_phase_gradient
 							 );
@@ -286,10 +271,10 @@ void makeCASAVisBuffer(//const unsigned nVisRow, const unsigned nVisChan, const 
 	      if (polMap(iPol) >= 0)
 		{
 		  casaModelVisCube(iPol,iChan, iRow) = hpgVis[hpgRow].m_visibilities[hpgPol];
-		  cerr << iPol << " " << iChan << " " << iRow << " " << hpgRow << " " << hpgVis.size()
-		       << " " << hpgVis[hpgRow].m_visibilities[hpgPol]
-		       << " " << hpgVis[hpgRow].m_weights[hpgPol]
-		       << endl;
+		  // cerr << iPol << " " << iChan << " " << iRow << " " << hpgRow << " " << hpgVis.size()
+		  //      << " " << hpgVis[hpgRow].m_visibilities[hpgPol]
+		  //      << " " << hpgVis[hpgRow].m_weights[hpgPol]
+		  //      << endl;
 		  hpgPol++;
 		}
 	    }

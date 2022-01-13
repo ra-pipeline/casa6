@@ -692,6 +692,7 @@ namespace casa{
     std::chrono::duration<double> thisVB_duration = std::chrono::steady_clock::now() - mkHPGVB_startTime;
     
     mkHPGVB_duration += thisVB_duration;
+
     //     cerr << "Done making hpg::VisData<N> (" << thisVB_duration.count() << ")" << endl;
     //
     // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
@@ -704,6 +705,8 @@ namespace casa{
 	  {
 	    nVisGridded_p += hpgVBList_p[i].size()*HPGNPOL;
 	    hpg::opt_t<hpg::Error> err;
+
+	    //cerr << "HPG VB: " << hpgVBList_p[i].size() << endl;
 	    if (do_degrid)
 	      err = hpgGridder_p->degrid_grid_visibilities(
 							   hpg::Device::OpenMP,
@@ -771,6 +774,7 @@ namespace casa{
     //
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
     Matrix<Double> sumwt(IPosition(2,nGridPol,nGridChan));// This is not used for degridding
+    bool useFlaggedData=true;
     std::vector<hpg::VisData<HPGNPOL> >
       hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
 					vbs,
@@ -780,7 +784,7 @@ namespace casa{
 					chanMap_p, polMap_p,
 					conjMNdx, conjMVals,
 					dphase_p,pointingOffsets,
-					cfsi_p);
+					cfsi_p,useFlaggedData);
     
     // Add to the list only if the hpgVB holds any data. This guard
     // is required since in the loop below we also count the number
