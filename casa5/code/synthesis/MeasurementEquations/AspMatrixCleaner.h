@@ -67,7 +67,7 @@ public:
 
   // Make an image of the specified scale by Gaussian
   void makeInitScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize);
-  void makeScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, /*const casacore::Float& amp,*/ const casacore::IPosition& center);
+  void makeScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, const casacore::Float& amp, const casacore::IPosition& center);
 
   void setInitScales();
   void setInitScaleXfrs(const casacore::Float width);
@@ -95,6 +95,9 @@ public:
   bool getterSwitchedHogbom() { return itsSwitchedToHogbom; }
   casacore::Matrix<casacore::Float>  getterResidual() { return (*itsDirty); }
   float getterPeakResidual() { return itsPeakResidual; }
+
+  void setBinSizeForSumFlux(const casacore::Int binSize = 4) { itsBinSizeForSumFlux = binSize ; } ;
+  void getFluxByBins(const std::vector<casacore::Float>& scaleSizes,const std::vector<casacore::Float>& optimum, casacore::Int binSize, std::vector<casacore::Float>&  sumFluxByBins, std::vector<casacore::Float>&  rangeFluxByBins);
 
 
 protected:
@@ -131,6 +134,7 @@ protected:
   casacore::Bool destroyInitScales();
   using MatrixCleaner::destroyMasks;
   casacore::Bool destroyInitMasks();
+  casacore::Float computeThreshold() const;
 
   using MatrixCleaner::itsIgnoreCenterBox;
   using MatrixCleaner::itsStopAtLargeScaleNegative;
@@ -170,6 +174,7 @@ protected:
   const casacore::Int itsDefaultNorm = 1;
   casacore::Int itsNormMethod;
   casacore::Float itsFusedThreshold;
+  casacore::Int itsBinSizeForSumFlux ;   // number of bins for histogram of the sum of Flux
   unsigned int itsNumNoChange; // number of times peakres rarely changes
   float itsLargestInitScale; // estimated largest initial scale
   float itsUserLargestScale; // user-specified largest initial scale
