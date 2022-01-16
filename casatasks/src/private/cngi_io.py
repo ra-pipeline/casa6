@@ -27,6 +27,7 @@ import numpy as np
 import warnings
 import time
 #from casatools import table as tb
+from casatools import ms
 
 try:
     import pandas as pd
@@ -49,8 +50,6 @@ warnings.filterwarnings('ignore', category=FutureWarning)
 #     - segfaults when used in dask delayed objects with non-locking reads
 #     - row access not available, segfaults on column access for some test data
 
-# TODO: add option to keep rows and not expand to time x baseline
-
 
 
 ########################################################
@@ -67,6 +66,53 @@ def convert_time(rawtimes):
 
 def revert_time(datetimes):
     return (datetimes.astype(float) / 10**9) + 3506716800.0
+
+
+########################################################################################
+# translates MS selection parameters into corresponding row indices and channel indices
+def ms_selection(infile, selection, ddi=None):
+    ridxs, cmap = None, None
+
+    if ddi is not None:
+        selection = {} if selection is None else selection
+        selection['taql'] = 'DATA_DESC_ID=%i' % ddi
+        #ddi_rows = mstool.range('rows')['rows']
+
+    if (selection is not None) and (len(selection) > 0):
+        mstool = ms()
+        mstool.open(infile)
+        mstool.msselect(selection)
+
+        if 'spw' in selection:
+            cmap = {}
+            chanranges = mstool.msselectedindices()['channel']
+            for cr in chanranges:
+                if cr[0] not in cmap: cmap[cr[0]] = []
+                cmap[cr[0]] = np.concatenate((cmap[cr[0]], list(range(cr[1], cr[2]+1, cr[3]))), axis=0).astype(int)
+
+        if mstool.nrow(True) == 0:
+            ridxs = []
+        else:
+            ridxs = mstool.range('rows')['rows']
+            #ridxs = np.where(np.in1d(ddi_rows, ridxs, assume_unique=True))[0]  # TEMP
+
+        mstool.close()
+
+    return ridxs, cmap
+
+
+#######################################################################################
+# return a dictionary of table attributes created from keywords and column descriptions
+def extract_table_attributes(infile, cols=None):
+    tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    kwd = tb_tool.getkeywords()
+    attrs = dict([(kk, kwd[kk]) for kk in kwd if kk not in os.listdir(infile)])
+    if cols is None: cols = tb_tool.colnames()
+    for col in cols:
+        kwd = tb_tool.getcolkeywords(col)
+        attrs.update(dict([('%s~%s' % (col, kk), kwd[kk]) for kk in kwd]))
+    tb_tool.close()
+    return attrs
 
 
 ##################################################################
@@ -91,14 +137,14 @@ def vis_xds_packager(xds_list):
         coords['field_ids'] = mxds.FIELD.row.values
         coords['fields'] = xarray.DataArray(mxds.FIELD.NAME.values, dims=['field_ids'])
     if 'FEED' in mxds.attrs:
-        coords['feed_ids'] = mxds.FEED.feed_id.values
+        coords['feed_ids'] = mxds.FEED.FEED_ID.values
     if 'OBSERVATION' in mxds.attrs:
         coords['observation_ids'] = mxds.OBSERVATION.row.values
         coords['observations'] = xarray.DataArray(mxds.OBSERVATION.PROJECT.values, dims=['observation_ids'])
     if 'POLARIZATION' in mxds.attrs:
         coords['polarization_ids'] = mxds.POLARIZATION.row.values
     if 'SOURCE' in mxds.attrs:
-        coords['source_ids'] = mxds.SOURCE.source_id.values
+        coords['source_ids'] = mxds.SOURCE.SOURCE_ID.values
         coords['sources'] = xarray.DataArray(mxds.SOURCE.NAME.values, dims=['source_ids'])
     if 'SPECTRAL_WINDOW' in mxds.attrs:
         coords['spw_ids'] = mxds.SPECTRAL_WINDOW.row.values
@@ -124,13 +170,6 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
     if tb_tool.nrows() == 0:
         tb_tool.close()
         return xarray.Dataset()
-
-    # save table and column keywords so they can be added as attributes later
-    kwd = tb_tool.getkeywords()
-    attrs = dict([(kk.lower(), kwd[kk]) for kk in kwd if kk.upper() not in os.listdir(infile)])
-    for col in tb_tool.colnames():
-        kwd = tb_tool.getcolkeywords(col)
-        attrs.update(dict([('%s-%s' % (col.lower(), kk.lower()), kwd[kk]) for kk in kwd]))
 
     dims = ['row'] + ['d%i' % ii for ii in range(1,20)]
     cols = tb_tool.colnames()
@@ -159,14 +198,15 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
 
         if len(data) == 0: continue
         if col in timecols: convert_time(data)
-        if col.upper().endswith('_ID'):
-            mcoords[col.lower()] = xarray.DataArray(data, dims=['d%i_%i' % (di, ds) for di, ds in enumerate(np.array(data).shape)])
+        if col.endswith('_ID'):
+            mcoords[col] = xarray.DataArray(data, dims=['d%i_%i' % (di, ds) for di, ds in enumerate(np.array(data).shape)])
         else:
-            mvars[col.upper()] = xarray.DataArray(data, dims=['d%i_%i'%(di,ds) for di, ds in enumerate(np.array(data).shape)])
+            mvars[col] = xarray.DataArray(data, dims=['d%i_%i'%(di,ds) for di, ds in enumerate(np.array(data).shape)])
 
     xds = xarray.Dataset(mvars, coords=mcoords)
     xds = xds.rename(dict([(dv, dims[di]) for di, dv in enumerate(xds.dims)]))
-    attrs['bad_cols'] = list(np.setdiff1d([dv.lower() for dv in tb_tool.colnames()], [dv.lower() for dv in list(xds.data_vars)+list(xds.coords)]))
+    attrs = extract_table_attributes(infile)
+    attrs['bad_cols'] = list(np.setdiff1d([dv for dv in tb_tool.colnames()], [dv for dv in list(xds.data_vars)+list(xds.coords)]))
     xds = xds.assign_attrs(attrs)
     tb_tool.close()
 
@@ -190,8 +230,8 @@ def describe_ms(infile):
     ddis = list(ddi_xds.row.values)
 
     summary = pd.DataFrame([])
-    spw_ids = ddi_xds.spectral_window_id.values
-    pol_ids = ddi_xds.polarization_id.values
+    spw_ids = ddi_xds.SPECTRAL_WINDOW_ID.values
+    pol_ids = ddi_xds.POLARIZATION_ID.values
     chans = spw_xds.NUM_CHAN.values
     pols = pol_xds.NUM_CORR.values
 
@@ -241,13 +281,6 @@ def read_main_table(infile, subsel=0, ignore=None, chunks=(400, 200, 100, 2)):
     if tb_tool.nrows() == 0:
         tb_tool.close()
         return xarray.Dataset()
-
-    # save table and column keywords so they can be added as attributes later
-    kwd = tb_tool.getkeywords()
-    attrs = dict([(kk.lower(), kwd[kk]) for kk in kwd if kk.upper() not in os.listdir(infile)])
-    for col in tb_tool.colnames():
-        kwd = tb_tool.getcolkeywords(col)
-        attrs.update(dict([('%s_%s' % (col.lower(), kk.lower()), kwd[kk]) for kk in kwd]))
 
     # main table uses time x (antenna1,antenna2)
     ant1, ant2 = tb_tool.getcol('ANTENNA1',0,-1), tb_tool.getcol('ANTENNA2', 0, -1)
@@ -339,16 +372,17 @@ def read_main_table(infile, subsel=0, ignore=None, chunks=(400, 200, 100, 2)):
     mvars = {}
     for kk in tvars.keys():
         if kk == 'UVW':
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:2] + ['uvw_index'])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:2] + ['uvw_index'])
         elif len(tvars[kk][0].shape) == 3 and (tvars[kk][0].shape[-1] == pol_cnt):
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:2] + ['pol'])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:2] + ['pol'])
         elif len(tvars[kk][0].shape) == 3 and (tvars[kk][0].shape[-1] == chan_cnt):
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:2] + ['chan'])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:2] + ['chan'])
         else:
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:len(tvars[kk][0].shape)])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:len(tvars[kk][0].shape)])
 
     mcoords['time'] = xarray.DataArray(convert_time(utimes), dims=['time'])
     mcoords['baseline'] = xarray.DataArray(np.arange(len(baselines)), dims=['baseline'])
+    attrs = extract_table_attributes(infile)
     xds = xarray.Dataset(mvars, coords=mcoords).assign_attrs(attrs)
     tb_tool.close()
 
@@ -361,13 +395,6 @@ def read_pointing_table(infile, chunks=(100, 100, 20, 20)):
     if tb_tool.nrows() == 0:
         tb_tool.close()
         return xarray.Dataset()
-
-    # save table and column keywords so they can be added as attributes later
-    kwd = tb_tool.getkeywords()
-    attrs = dict([(kk.lower(), kwd[kk]) for kk in kwd if kk.upper() not in os.listdir(infile)])
-    for col in tb_tool.colnames():
-        kwd = tb_tool.getcolkeywords(col)
-        attrs.update(dict([('%s_%s' % (col.lower(), kk.lower()), kwd[kk]) for kk in kwd]))
 
     # pointing table uses time x antenna_id
     baselines = np.unique(tb_tool.getcol('ANTENNA_ID',0,-1))
@@ -435,10 +462,11 @@ def read_pointing_table(infile, chunks=(100, 100, 20, 20)):
     # now concat all the dask chunks from each time to make the xds
     mvars = {}
     for kk in tvars.keys():
-        mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:len(tvars[kk][0].shape)])
+        mvars[kk] = xarray.DataArray(dask.array.concatenate(tvars[kk], axis=0), dims=dims[:len(tvars[kk][0].shape)])
 
     mcoords['time'] = xarray.DataArray(convert_time(utimes), dims=['time'])
     mcoords['antenna_id'] = xarray.DataArray(np.arange(len(baselines)), dims=['antenna_id'])
+    attrs = extract_table_attributes(infile)
     xds = xarray.Dataset(mvars, coords=mcoords).assign_attrs(attrs)
     tb_tool.close()
 
@@ -449,44 +477,54 @@ def read_pointing_table(infile, chunks=(100, 100, 20, 20)):
 #######################################################
 # helper function extract data chunk for each col
 # this is fed to dask.delayed
-def read_flat_col_chunk(ts_taql, col, cshape, rstart, cstart, pstart):
-    ts_tb = tables.taql(ts_taql)
+def read_flat_col_chunk(infile, col, cshape, ridxs, cstart, pstart):
+    tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    rgrps = [(rr[0], rr[-1]) for rr in np.split(ridxs, np.where(np.diff(ridxs) > 1)[0]+1)]
     try:
         if (len(cshape) == 1) or (col == 'UVW'):  # all the scalars and UVW
-            data = np.array(ts_tb.getcol(col, rstart, cshape[0]))
+            data = np.concatenate([tb_tool.getcol(col, rr[0], rr[1]-rr[0]+1) for rr in rgrps], axis=0)
         elif len(cshape) == 2:  # WEIGHT, SIGMA
-            data = ts_tb.getcolslice(col, pstart, pstart+cshape[1]-1, [], rstart, cshape[0])
+            data = np.concatenate([tb_tool.getcolslice(col, pstart, pstart + cshape[1] - 1, [], rr[0], rr[1]-rr[0]+1) for rr in rgrps], axis=0)
         elif len(cshape) == 3:  # DATA and FLAG
-            data = ts_tb.getcolslice(col, (cstart, pstart), (cstart+cshape[1]-1, pstart+cshape[2]-1), [], rstart, cshape[0])
+            data = np.concatenate([tb_tool.getcolslice(col, (cstart, pstart), (cstart+cshape[1]-1, pstart+cshape[2]-1), [], rr[0], rr[1]-rr[0]+1) for rr in rgrps], axis=0)
     except:
-        print(col, cshape, rstart, cstart, pstart)
-    ts_tb.close()
+        print('ERROR reading chunk: ', col, cshape, cstart, pstart)
+    tb_tool.close()
     return data
+
+#def read_flat_col_chunk(ts_taql, col, cshape, rstart, cstart, pstart):
+#    ts_tb = tables.taql(ts_taql)
+#    try:
+#        if (len(cshape) == 1) or (col == 'UVW'):  # all the scalars and UVW
+#            data = np.array(ts_tb.getcol(col, rstart, cshape[0]))
+#        elif len(cshape) == 2:  # WEIGHT, SIGMA
+#            data = ts_tb.getcolslice(col, pstart, pstart+cshape[1]-1, [], rstart, cshape[0])
+#        elif len(cshape) == 3:  # DATA and FLAG
+#            data = ts_tb.getcolslice(col, (cstart, pstart), (cstart+cshape[1]-1, pstart+cshape[2]-1), [], rstart, cshape[0])
+#    except:
+#        print(col, cshape, rstart, cstart, pstart)
+#    ts_tb.close()
+#    return data
+
 
 
 ##############################################################
-def read_flat_main_table(infile, subsel=0, ignore=None, chunks=(40000, 64, 2)):
-    if ignore is None: ignore = []
+def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(40000, 64, 2)):
 
     # select just the specified ddi
-    ts_taql = 'select * from %s where DATA_DESC_ID = %i' % (infile, subsel)
+    ts_taql = 'select * from %s where DATA_DESC_ID = %i' % (infile, ddi)
     tb_tool = tables.taql(ts_taql)
-    nrows = tb_tool.nrows()
+
+    if (rowidxs is None): rowidxs = np.arange(tb_tool.nrows())
+    nrows = len(rowidxs)
     if nrows == 0:
         tb_tool.close()
         return xarray.Dataset()
 
-    # save table and column keywords so they can be added as attributes later
-    kwd = tb_tool.getkeywords()
-    attrs = dict([(kk.lower(), kwd[kk]) for kk in kwd if kk.upper() not in os.listdir(infile)])
-    for col in tb_tool.colnames():
-        kwd = tb_tool.getcolkeywords(col)
-        attrs.update(dict([('%s_%s' % (col.lower(), kk.lower()), kwd[kk]) for kk in kwd]))
-
     cols = tb_tool.colnames()
-    ignore = ignore + ['TIME'] + [col for col in cols if (not tb_tool.iscelldefined(col,0)) or (tb_tool.coldatatype(col) == 'record')]
+    ignore = [col for col in cols if (not tb_tool.iscelldefined(col,0)) or (tb_tool.coldatatype(col) == 'record')]
+    ignoretypes = [tb_tool.coldatatype(col) for col in ignore]
     cdata = dict([(col, tb_tool.getcol(col, 0, 1)) for col in cols if col not in ignore])
-    utimes = tb_tool.getcol('TIME', 0, -1)
     chan_cnt, pol_cnt = [(cdata[cc].shape[1], cdata[cc].shape[2]) for cc in cdata if len(cdata[cc].shape) == 3][0]
     mvars, mcoords, bvars, xds = {}, {}, {}, xarray.Dataset()
 
@@ -495,17 +533,20 @@ def read_flat_main_table(infile, subsel=0, ignore=None, chunks=(40000, 64, 2)):
     # loop over row chunks
     for rc in range(0, nrows, chunks[0]):
         crlen = min(chunks[0], nrows - rc)  # chunk row length
+        rcidxs = rowidxs[rc:rc+chunks[0]]
 
         # loop over each column and create delayed dask arrays
         for col in cdata.keys():
             if col not in bvars: bvars[col] = []
 
             if len(cdata[col].shape) == 1:
-                delayed_array = dask.delayed(read_flat_col_chunk)(ts_taql, col, (crlen, ), rc, None, None)
+                #delayed_array = dask.delayed(read_flat_col_chunk)(ts_taql, col, (crlen, ), rc, None, None)
+                #bvars[col] += [dask.array.from_delayed(delayed_array, (crlen,), cdata[col].dtype)]
+                delayed_array = dask.delayed(read_flat_col_chunk)(infile, col, (crlen,), rcidxs, None, None)
                 bvars[col] += [dask.array.from_delayed(delayed_array, (crlen,), cdata[col].dtype)]
 
             elif col == 'UVW':
-                delayed_array = dask.delayed(read_flat_col_chunk)(ts_taql, col, (crlen, 3), rc, None, None)
+                delayed_array = dask.delayed(read_flat_col_chunk)(infile, col, (crlen, 3), rcidxs, None, None)
                 bvars[col] += [dask.array.from_delayed(delayed_array, (crlen, 3), cdata[col].dtype)]
 
             elif len(cdata[col].shape) == 2:
@@ -513,18 +554,18 @@ def read_flat_main_table(infile, subsel=0, ignore=None, chunks=(40000, 64, 2)):
                 dd = 1 if cdata[col].shape[1] == chan_cnt else 2
                 for pc in range(0, cdata[col].shape[1], chunks[dd]):
                     plen = min(chunks[dd], cdata[col].shape[1] - pc)
-                    delayed_array = dask.delayed(read_flat_col_chunk)(ts_taql, col, (crlen, plen), rc, None, pc)
+                    delayed_array = dask.delayed(read_flat_col_chunk)(infile, col, (crlen, plen), rcidxs, None, pc)
                     pol_list += [dask.array.from_delayed(delayed_array, (crlen, plen), cdata[col].dtype)]
                 bvars[col] += [dask.array.concatenate(pol_list, axis=1)]
 
             elif len(cdata[col].shape) == 3:
                 chan_list = []
-                for cc in range(0, cdata[col].shape[1], chunks[1]):
-                    clen = min(chunks[1], cdata[col].shape[1] - cc)
+                for cc in range(0, chan_cnt, chunks[1]):
+                    clen = min(chunks[1], chan_cnt - cc)
                     pol_list = []
                     for pc in range(0, cdata[col].shape[2], chunks[2]):
                         plen = min(chunks[2], cdata[col].shape[2] - pc)
-                        delayed_array = dask.delayed(read_flat_col_chunk)(ts_taql, col, (crlen, clen, plen), rc, cc, pc)
+                        delayed_array = dask.delayed(read_flat_col_chunk)(infile, col, (crlen, clen, plen), rcidxs, cc, pc)
                         pol_list += [dask.array.from_delayed(delayed_array, (crlen, clen, plen), cdata[col].dtype)]
                     chan_list += [dask.array.concatenate(pol_list, axis=2)]
                 bvars[col] += [dask.array.concatenate(chan_list, axis=1)]
@@ -533,21 +574,24 @@ def read_flat_main_table(infile, subsel=0, ignore=None, chunks=(40000, 64, 2)):
     mvars = {}
     for kk in bvars.keys():
         if kk == 'UVW':
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','uvw_index'])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','uvw_index'])
         elif len(bvars[kk][0].shape) == 2 and (bvars[kk][0].shape[-1] == pol_cnt):
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','pol'])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','pol'])
         elif len(bvars[kk][0].shape) == 2 and (bvars[kk][0].shape[-1] == chan_cnt):
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','chan'])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','chan'])
         else:
-            mvars[kk.upper()] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','chan','pol'][:len(bvars[kk][0].shape)])
+            mvars[kk] = xarray.DataArray(dask.array.concatenate(bvars[kk], axis=0), dims=['row','chan','pol'][:len(bvars[kk][0].shape)])
 
-    mvars['TIME'] = xarray.DataArray(convert_time(utimes), dims=['row']).chunk({'row':chunks[0]})
+    mvars['TIME'] = xarray.DataArray(convert_time(mvars['TIME'].values), dims=['row']).chunk({'row':chunks[0]})
+    attrs = extract_table_attributes(infile)
+    attrs['bad_cols'] = ignore
+    attrs['bad_types'] = ignoretypes
     xds = xarray.Dataset(mvars, coords=mcoords).assign_attrs(attrs)
     return xds
 
 
 #####################################################################
-def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2)):
+def read_ms(infile, ddis=None, expand=False, chunks=(40000, 64, 2), spw=None, field=None, times=None, baseline=None, scan=None, scanintent=None, array=None, uvdist=None, observation=None, polarization=None):
     """
     Read legacy format MS to xarray Visibility Dataset
 
@@ -560,9 +604,6 @@ def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2))
         Input MS filename
     ddis : int or list
         Specific DDIs to read. DDI's are integer values, or use 'global' string for subtables. Leave as None to read entire MS
-    ignore : str or list
-        Subtables to ignore (case sensitive and generally all uppercase). This is useful if a particular subtable is causing errors
-        or is very large and slowing down reads. Default is None
     expand : bool
         Whether or not to return the original flat row structure of the MS (False) or expand the rows to time x baseline dimensions (True).
         Expanding the rows allows for easier indexing and parallelization across time and baseline dimensions, at the cost of some conversion
@@ -580,8 +621,6 @@ def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2))
     import warnings
     warnings.filterwarnings('ignore', category=FutureWarning)
 
-    if ignore is None: ignore = []
-    ignore = list(np.atleast_1d(ignore))
     if expand and (len(chunks) == 3):
         chunks = (int(chunks[0]**0.5), int(chunks[0]**0.5), chunks[1], chunks[2])
 
@@ -599,9 +638,26 @@ def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2))
         ddis = list(ddi_xds['row'].values) + ['global']
     else:
         ddis = np.atleast_1d(ddis)
-    xds_list = []
 
-    ignorecols = [] #['FLAG_CATEGORY', 'FLAG_ROW', 'DATA_DESC_ID']
+    # build the selection structure
+    selection = {}
+    if (field is not None) and (len(field) > 0): selection['field'] = field
+    #if (spw is not None) and (len(spw) > 0): selection['spw'] = spw
+    if (scan is not None) and (len(scan) > 0): selection['scan'] = scan
+    if (baseline is not None) and (len(baseline) > 0): selection['baseline'] = baseline
+    if (times is not None) and (len(times) > 0): selection['time'] = times
+    if (scanintent is not None) and (len(scanintent) > 0): selection['scanintent'] = scanintent
+    if (uvdist is not None) and (len(uvdist) > 0): selection['uvdist'] = uvdist
+    if (polarization is not None) and (len(polarization) > 0): selection['polarization'] = polarization
+    if (array is not None) and (len(array) > 0): selection['array'] = array
+    if (observation is not None) and (len(observation) > 0): selection['observation'] = observation
+
+    # if an SPW selection is being made, we may be eliminating DDI's
+    spws, pols = ddi_xds.SPECTRAL_WINDOW_ID.values, ddi_xds.POLARIZATION_ID.values
+    chanmap = ms_selection(infile, {'spw':spw})[1] if spw is not None else None
+    if chanmap is not None:
+        ddis = [ddi for ddi in ddis if (ddi == 'global') or (ddi_xds.row[ddi].SPECTRAL_WINDOW_ID in [kk for kk in chanmap.keys()])]
+    xds_list = []
 
     ####################################################################
     # process each selected DDI from the input MS, assume a fixed shape within the ddi (should always be true)
@@ -610,10 +666,14 @@ def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2))
         if ddi == 'global': continue  # handled afterwards
         ddi = int(ddi)
 
+        rowidxs = ms_selection(infile, selection, ddi)[0]
+        chanidxs = chanmap[spws[ddi]] if chanmap is not None else None
+        if ((rowidxs is not None) and (len(rowidxs) == 0)) or ((chanidxs is not None) and (len(chanidxs) == 0)): continue
+
         if expand:
-            xds = read_main_table(infile, subsel=ddi, ignore=ignorecols, chunks=chunks)
+            xds = read_main_table(infile, subsel=ddi, ignore=[], chunks=chunks)
         else:
-            xds = read_flat_main_table(infile, subsel=ddi, ignore=ignorecols, chunks=chunks)
+            xds = read_flat_main_table(infile, ddi, rowidxs=rowidxs, chunks=chunks)
 
         if len(xds.dims) == 0: continue
 
@@ -621,25 +681,22 @@ def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2))
         if expand:
             xds = xds.assign({'ANTENNA1': xds.ANTENNA1.max(axis=0), 'ANTENNA2': xds.ANTENNA2.max(axis=0)})
 
-        # add in relevant data grouping, spw and polarization attributes
-        attrs = {}
-        for dv in spw_xds.data_vars:
-            attrs[dv.lower()] = spw_xds[dv].values[ddi_xds['spectral_window_id'].values[ddi]]
-            attrs[dv.lower()] = int(attrs[dv.lower()]) if type(attrs[dv.lower()]) is np.bool_ else attrs[dv.lower()]  # convert bools
-        for dv in pol_xds.data_vars:
-            attrs[dv.lower()] = pol_xds[dv].values[ddi_xds['polarization_id'].values[ddi]]
-            attrs[dv.lower()] = int(attrs[dv.lower()]) if type(attrs[dv.lower()]) is np.bool_ else attrs[dv.lower()]  # convert bools
-
         # grab the channel frequency values from the spw table data and pol idxs from the polarization table, add spw and pol ids
-        chan = attrs.pop('chan_freq')[:len(xds.chan)]
-        pol = attrs.pop('corr_type')[:len(xds.pol)]
+        chan = spw_xds.CHAN_FREQ.values[spws[ddi]]
+        pol = pol_xds.CORR_TYPE.values[pols[ddi]]
 
-        coords = {'chan': chan, 'pol': pol, 'spw_id': [ddi_xds['spectral_window_id'].values[ddi]], 'pol_id': [ddi_xds['polarization_id'].values[ddi]]}
-        xds = xds.assign_coords(coords).assign_attrs(attrs)
+        coords = {'chan': chan, 'pol': pol, 'spw_id': [ddi_xds['SPECTRAL_WINDOW_ID'].values[ddi]], 'pol_id': [ddi_xds['POLARIZATION_ID'].values[ddi]]}
+        xds = xds.assign_coords(coords) #.assign_attrs(attrs)
+
+        # filter by channel selection
+        if (chanidxs is not None) and (len(chanidxs) < len(xds.chan)):
+            xds = xds.isel(chan=chanidxs)
+
         xds_list += [('xds' + str(ddi), xds)]
 
     # read other subtables
-    skip_tables = ['SORTED_TABLE']
+    xds_list += [('SPECTRAL_WINDOW', spw_xds), ('POLARIZATION', pol_xds), ('DATA_DESCRIPTION', ddi_xds)]
+    skip_tables = ['SORTED_TABLE', 'SPECTRAL_WINDOW', 'POLARIZATION', 'DATA_DESCRIPTION']
     subtables = sorted([tt for tt in os.listdir(infile) if os.path.isdir(os.path.join(infile, tt)) and tt not in skip_tables])
     if 'global' in ddis:
         for ii, subtable in enumerate(subtables):
@@ -647,7 +704,7 @@ def read_ms(infile, ddis=None, ignore=None, expand=False, chunks=(40000, 64, 2))
                 pointing_chunks = list(chunks)[:2]+[20,20] if len(chunks) == 4 else [int(chunks[0]**0.5), int(chunks[0]**0.5), 20, 20]
                 sxds = read_pointing_table(os.path.join(infile, subtable), chunks=tuple(pointing_chunks))
             else:
-                sxds = read_generic_table(infile, subtable=subtable, timecols=['TIME'], ignore=ignorecols)
+                sxds = read_generic_table(infile, subtable=subtable, timecols=['TIME'], ignore=[])
             if len(sxds.dims) != 0: xds_list += [(subtable, sxds)]
 
     # build the master xds to return
@@ -680,6 +737,7 @@ def type_converter(npdtype):
         cctype = 'string'
 
     return cctype
+
 
 
 ###################################
@@ -720,12 +778,14 @@ def write_generic_table(xds, outfile, infile=None, cols=None, ddi=None, append=F
     if ddi is not None: cols = ['DATA_DESC_ID'] + cols    # DDI col must be first (and present in the xds)
 
     # prefer to use an existing table
+    new_file = False
     if infile is not None:
         os.system('cp -r %s %s' % (os.path.expanduser(infile), outfile))
         tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'user'}, ack=False)
     elif append and os.path.isdir(outfile) and (len(os.listdir(outfile)) > 0):
         tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'user'}, ack=False)
     else:
+        new_file = True
         tb_tool = tables.table(outfile, tabledesc={}, readonly=False, lockoptions={'option': 'user'}, ack=False)
 
     # when a ddi is given, select just that portion of the output table to overwrite
@@ -733,11 +793,14 @@ def write_generic_table(xds, outfile, infile=None, cols=None, ddi=None, append=F
     selstr = ' where DATA_DESC_ID = %i' % ddi if (ddi is not None) and ('DATA_DESC_ID' in tb_tool.colnames()) else ''
     tbs = tables.taql('select * from $tb_tool' + selstr)
     for dv in cols:
-        if dv.upper() not in tbs.colnames():
+        # add a new column if necessary
+        if dv not in tbs.colnames():
             if xds[dv].ndim == 1:
-                coldesc = tables.makescacoldesc(dv.upper(), 0, valuetype=type_converter(xds[dv].dtype))
+                coldesc = tables.makescacoldesc(dv, 0, valuetype=type_converter(xds[dv].dtype))
+            elif (ddi is not None) and (dv not in ['UVW']):
+                coldesc = tables.makearrcoldesc(dv, 0, ndim=xds[dv].ndim-1, valuetype=type_converter(xds[dv].dtype))
             else:
-                coldesc = tables.makearrcoldesc(dv.upper(), 0, shape=tuple(np.clip(xds[dv].shape[1:],1,None)), valuetype=type_converter(xds[dv].dtype))
+                coldesc = tables.makearrcoldesc(dv, 0, shape=tuple(np.clip(xds[dv].shape[1:],1,None)), valuetype=type_converter(xds[dv].dtype))
             tbs.addcols(coldesc)
 
         values = xds[dv].values if xds[dv].dtype != 'datetime64[ns]' else revert_time(xds[dv].values)
@@ -747,23 +810,34 @@ def write_generic_table(xds, outfile, infile=None, cols=None, ddi=None, append=F
             new_rows = (start_row + xds[dv].shape[0]) - tbs.nrows()
             start_new_row = tb_tool.nrows()
             tb_tool.addrows(new_rows)
-            if np.prod(values.shape) == 0: continue # dont try to write data with a 0-dim size
-            tb_tool.putcol(dv.upper(), values[-new_rows:], start_new_row, new_rows)
+            if np.prod(values.shape) == 0: continue  # dont try to write data with a 0-dim size
+            tb_tool.putcol(dv, values[-new_rows:], start_new_row, new_rows)
             if new_rows < len(values):
-                tbs.putcol(dv.upper(), values[:len(values) - new_rows], start_row, len(values)-new_rows)
+                tbs.putcol(dv, values[:len(values) - new_rows], start_row, len(values) - new_rows)
             tbs = tables.taql('select * from $tb_tool' + selstr)
-        elif np.prod(values.shape) > 0: # dont try to write data with a 0-dim size:
-            tbs.putcol(dv.upper(), values, start_row, xds[dv].shape[0])
+        elif np.prod(values.shape) > 0:  # dont try to write data with a 0-dim size:
+            tbs.putcol(dv, values, start_row, xds[dv].shape[0])
 
-    # always write global attributes to table keywords (even if already there)
-    # only write column keywords if also writing corresponding column
-    for attr in xds.attrs:
-        if attr == 'bad_cols': continue
-        if ('-' in attr) and (attr.split('-')[0].upper() not in cols): continue
-        if '-' in attr:
-            tbs.putcolkeyword(attr.split('-')[0].upper(), attr.split('-')[1], xds.attrs[attr])
-        else:
-            tbs.putkeyword(attr, xds.attrs[attr])
+    # first time opening a fresh output file
+    if new_file:
+        # add back in the bad columns that couldn't be read
+        if ('bad_cols' in xds.attrs) and (ddi is not None):
+            for bi, bc in enumerate(xds.attrs['bad_cols']):
+                #badtype = xds.attrs['bad_types'][bi] if 'bad_types' in xds.attrs else 'int'
+                if bc == 'FLAG_CATEGORY':
+                    tbs.addcols(tables.makearrcoldesc(bc, 0, ndim=3, valuetype='boolean'))
+                    cols += [bc]
+
+
+        # write global attributes to table keywords (even if already there)
+        # only write column keywords if also writing corresponding column
+        for attr in xds.attrs:
+            if attr == 'bad_cols': continue
+            if ('~' in attr) and (attr.split('~')[0] not in cols): continue
+            if '~' in attr:
+                tbs.putcolkeyword(attr.split('~')[0], attr.split('~')[1], xds.attrs[attr])
+            else:
+                tbs.putkeyword(attr, xds.attrs[attr])
 
     tbs.close()
     tb_tool.close()
@@ -783,7 +857,8 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
     infile : str
         Original source filename. If provided, the source will be copied to the destination first and
         then the contents of the xds added/overwritten second. This may be faster than transferring
-        the entire contents through the xds.  Default None creates new file from xds contents only.
+        the entire contents through the xds, but wont work if selections are made (tiled storage manager cant
+        remove rows).  Default None creates new file from xds contents only.
     portions : tuple or list of tuples
         Tuple of (partition, cols) indicating what data should be written. Use ('xds0', None) to write all
         of the DDI 0 xds partition, use ('xds1', ['DATA']) to write just the data column of the DDI 1 xds,
@@ -806,25 +881,25 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
 
     for portion in portions:
         partitions = np.atleast_1d(portion[0] if portion[0] is not None else list(mxds.attrs.keys()))
-        cols = list(np.atleast_1d(portion[1])) if portion[1] is not None else None
-        if (cols is not None) and ('DATA_DESC_ID' not in cols): cols = ['DATA_DESC_ID'] + cols
         for partition in partitions:
             txds = mxds.attrs[partition].copy().unify_chunks()
             subtable = '' if partition.startswith('xds') else '/'+partition
             ddi = int(partition[3:]) if partition.startswith('xds') else None
+            cols = list(np.atleast_1d(portion[1])) if (portion[1] is not None) and (ddi is not None) else None
+            if (cols is not None) and ('DATA_DESC_ID' not in cols): cols = ['DATA_DESC_ID'] + cols
 
             # flatten the time x baseline dimensions of main table
             if ('time' in txds.dims) and ('baseline' in txds.dims):
                 txds['TIME'] = xarray.DataArray(txds.time.values, dims=['time']).chunk({'time': txds.chunks['time'][0]})
                 txds = txds.stack({'row': ('time', 'baseline')}).transpose('row',...)
-                txds = txds.where((txds.STATE_ID != nan_int) & (txds.FIELD_ID != nan_int), drop=True)
+                txds = txds.where((txds.STATE_ID != nan_int) & (txds.FIELD_ID != nan_int), drop=True).unify_chunks()
 
             # flatten the time x antenna_id dimensions of pointing table
             if ('time' in txds.dims) and ('antenna_id' in txds.dims):
                 txds['TIME'] = xarray.DataArray(txds.time.values, dims=['time']).chunk({'time': txds.chunks['time'][0]})
                 txds['ANTENNA_ID'] = xarray.DataArray(txds.antenna_id.values, dims=['antenna_id']).chunk({'antenna_id': txds.chunks['antenna_id'][0]})
                 txds = txds.stack({'row': ('time', 'antenna_id')}).transpose('row', ...)
-                txds = txds.where(txds.INTERVAL != np.nan, drop=True)
+                txds = txds.where(txds.INTERVAL != np.nan, drop=True).unify_chunks()
 
             for dv in list(txds.data_vars) + list(txds.coords):
                 if dv not in mxds.attrs[partition]: continue
@@ -837,12 +912,12 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
             # since casacore only allows serial writes, it doesn't seem like there would be any penalty in just
             # serializing the writing of chunks
             if verbose: print('%s - writing row 0' % partition)
-            chunksizes = txds.chunksizes['row'] if 'row' in txds.chunksizes else np.array([txds.row.shape[0]])
+            chunksizes = txds.chunks['row'] if 'row' in txds.chunks else np.array([txds.row.shape[0]])
             write_generic_table(txds.isel(row=slice(0, chunksizes[0])), outfile+subtable, cols=cols, ddi=ddi, append=True)
             txds.attrs = {} # should be written in preceding call
-            for rr in np.cumsum(chunksizes)[:-1]:
+            for nn, rr in enumerate(np.cumsum(chunksizes)[:-1]):
                 if verbose: print('%s - writing row %i' % (partition, rr))
-                write_generic_table(txds.isel(row=slice(rr, rr+chunksizes[0])), outfile+subtable, cols=cols, ddi=ddi, append=True, start_row=rr)
+                write_generic_table(txds.isel(row=slice(rr, rr+chunksizes[nn+1])), outfile+subtable, cols=cols, ddi=ddi, append=True, start_row=rr)
 
     if verbose: print('write time %0.2f sec' % (time.time() - start))
 
