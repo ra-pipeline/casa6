@@ -56,7 +56,7 @@ def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan
 
     # write the MS to a new output file
     # this will trigger the DAG
-    write_ms(mxds, outputvis, verbose=False)
+    write_ms(mxds, outputvis, infile=vis, verbose=False)
 
     # Write history to output MS, not the input ms.
     # try:
