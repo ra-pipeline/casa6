@@ -90,16 +90,22 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
       wt.fill(0.0);
       vis.fill(0.0);
 
-      if(if_flag_ignore_cond(useFlaggedData, !casaVBS.rowFlag_p(irow)))
+      if(if_flag_ignore_cond(useFlaggedData,
+			     !casaVBS.rowFlag_p(irow))
+	 )
 	{   
 	  CountedPtr<casa::refim::CFBuffer> cfb = (*vb2CFBMap)[irow];
 	  for(unsigned ichan=startChan; ichan< endChan; ichan++)
 	    {
-	      if (if_flag_ignore_cond(useFlaggedData, (casaVBS.imagingWeight_p(ichan,irow)!=0.0)))
+	      if (if_flag_ignore_cond(useFlaggedData,
+				      (casaVBS.imagingWeight_p(ichan,irow)!=0.0))
+		  )
 		{  
 		  targetIMChan=chanMap[ichan];
 
-		  if(if_flag_ignore_cond(useFlaggedData, ((targetIMChan>=0) && (targetIMChan<nGridChan))))
+		  if(if_flag_ignore_cond(useFlaggedData,
+					 ((targetIMChan>=0) && (targetIMChan<nGridChan)))
+		     )
 		    {
 		      //Double freq = casaVB.getFrequencies(irow)(ichan);
 		      Double dataWVal = casaVB.uvw()(2,irow);
@@ -155,18 +161,24 @@ unsigned tmp=nDataPol;
 					    //vis[visVecElement] = casaVBS.visCube_p(visVecElement,ichan,irow);
 
 					  wt[visVecElement]=casaVBS.imagingWeight_p(ichan,irow);
-					  // cerr << "HPGVB: " << ipol << " " << ichan << " " << irow << " " << visVecElement << " " << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " " << casaVBS.flagCube_p(ipol,ichan,irow) << " " << UVW(0,irow) << " " << UVW(1,irow) << " " <<  UVW(2,irow) << endl;
+					  // cerr << "HPGVB: " << ipol << " " << ichan << " " << irow << " " << visVecElement << " "
+					  //      << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " "
+					  //      << casaVBS.flagCube_p(ipol,ichan,irow) << " " << UVW(0,irow) << " "
+					  //      << UVW(1,irow) << " " <<  UVW(2,irow) << endl;
 					  //sumwt(targetIMPol,targetIMChan) += wt[visVecElement];
 					}
 				      else
 					{
-					  //cerr << "HPGVB0: " << ipol << " " << ichan << " " << irow << " " << visVecElement << " " << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " " << casaVBS.flagCube_p(ipol,ichan,irow) << " ";
+					  //cerr << "HPGVB0: " << ipol << " " << ichan << " " << irow << " " << visVecElement << " "
+					  //     << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " "
+					  //     << casaVBS.flagCube_p(ipol,ichan,irow) << " ";
 					  vis[visVecElement] = 0.0;
 					  wt[visVecElement]  = 0.0;
 					}
 				    }
 				  mRow++;
-				  if (((targetIMPol>=0) && (targetIMPol<nGridPol)) && (((targetIMChan>=0) && (targetIMChan<nGridChan))))
+				  if (((targetIMPol>=0) && (targetIMPol<nGridPol)) &&
+				      (((targetIMChan>=0) && (targetIMChan<nGridChan))))
 				    sumwt(targetIMPol,targetIMChan) += casaVB.imagingWeight()(ichan, irow);//*abs(norm);
 				}
 			    }
@@ -245,7 +257,7 @@ void makeCASAVisBuffer(//const unsigned nVisRow, const unsigned nVisChan, const 
 
   // //  assert(vbs.vb_p->nRows() == totalHPGRows);
   // assert(nVisPol == N);
-  // While visibilities are conceptually a Cube (Row, Chan, Pol), it
+  // While visibilities are conceptually a Cube (Pol, Chan, Row), it
   // has been flattended in HPG data strcture.  So any code that
   // access it need to know the order of storage, do the indexing
   // etc. (uncessary and distracting code spread all over, primed for

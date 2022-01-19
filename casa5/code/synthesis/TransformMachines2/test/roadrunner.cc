@@ -1029,8 +1029,13 @@ int gridderEngine(ThreadCoordinator& thcoord,
       else
   	vb_g->setVisCube(vb_g->visCube());
 
-      if (imagingMode=="predict")  ftm->get(*vb_g,0);
-      else                         ftm->put(*vb_g,-1,doPSF);
+      if (imagingMode=="predict")
+	{
+	  ftm->get(*vb_g,0);
+	  vi2_g->writeVisModel(vb_g->visCubeModel());
+	}
+      else
+	ftm->put(*vb_g,-1,doPSF);
 
       vol+=vb_g->nRows();
       // If EoD is not set, and this is the first VB for the current
