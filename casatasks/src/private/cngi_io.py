@@ -34,6 +34,7 @@ try:
     import xarray
     import dask.array
     import dask.delayed
+    import dask
 except:
     print('#### ERROR - dask and/or xarray dependencies are missing ####')
 
@@ -103,14 +104,15 @@ def ms_selection(infile, selection, ddi=None):
 
 #######################################################################################
 # return a dictionary of table attributes created from keywords and column descriptions
-def extract_table_attributes(infile, cols=None):
+def extract_table_attributes(infile):
     tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     kwd = tb_tool.getkeywords()
     attrs = dict([(kk, kwd[kk]) for kk in kwd if kk not in os.listdir(infile)])
-    if cols is None: cols = tb_tool.colnames()
+    cols = tb_tool.colnames()
+    column_descriptions = {}
     for col in cols:
-        kwd = tb_tool.getcolkeywords(col)
-        attrs.update(dict([('%s~%s' % (col, kk), kwd[kk]) for kk in kwd]))
+        column_descriptions[col] = tb_tool.getcoldesc(col)
+    attrs['column_descriptions'] = column_descriptions
     tb_tool.close()
     return attrs
 
@@ -152,6 +154,40 @@ def vis_xds_packager(xds_list):
         coords['state_ids'] = mxds.STATE.row.values
 
     mxds = mxds.assign_coords(coords)
+
+    return mxds
+
+
+##################################################################
+def expand_mxds():
+    pass
+
+##################################################################
+def flatten_mxds(mxds):
+    nan_int = np.array([np.nan]).astype('int32')[0]
+    for pp in mxds.attrs:
+        if 'row' in mxds.attrs[pp]: continue
+        txds = mxds.attrs[pp].copy()
+
+        # flatten the time x baseline dimensions of main table
+        if ('time' in txds.dims) and ('baseline' in txds.dims):
+            txds['TIME'] = xarray.DataArray(txds.time.values, dims=['time']).chunk({'time': txds.chunks['time'][0]})
+            txds = txds.stack({'row': ('time', 'baseline')}).transpose('row', ...)
+            txds = txds.where((txds.STATE_ID != nan_int) & (txds.FIELD_ID != nan_int), drop=True).unify_chunks()
+
+        # flatten the time x antenna_id dimensions of pointing table
+        if ('time' in txds.dims) and ('antenna_id' in txds.dims):
+            txds['TIME'] = xarray.DataArray(txds.time.values, dims=['time']).chunk({'time': txds.chunks['time'][0]})
+            txds['ANTENNA_ID'] = xarray.DataArray(txds.antenna_id.values, dims=['antenna_id']).chunk({'antenna_id': txds.chunks['antenna_id'][0]})
+            txds = txds.stack({'row': ('time', 'antenna_id')}).transpose('row', ...)
+            txds = txds.where(txds.INTERVAL != np.nan, drop=True).unify_chunks()
+
+        # restore data types after flattening
+        for dv in list(txds.data_vars) + list(txds.coords):
+            if dv not in mxds.attrs[pp]: continue
+            txds[dv] = txds[dv].astype(mxds.attrs[pp][dv].dtype)
+
+        mxds.attrs[pp] = txds
 
     return mxds
 
@@ -205,7 +241,7 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
 
     xds = xarray.Dataset(mvars, coords=mcoords)
     xds = xds.rename(dict([(dv, dims[di]) for di, dv in enumerate(xds.dims)]))
-    attrs = extract_table_attributes(infile)
+    attrs = extract_table_attributes(os.path.join(infile, subtable))
     attrs['bad_cols'] = list(np.setdiff1d([dv for dv in tb_tool.colnames()], [dv for dv in list(xds.data_vars)+list(xds.coords)]))
     xds = xds.assign_attrs(attrs)
     tb_tool.close()
@@ -492,21 +528,6 @@ def read_flat_col_chunk(infile, col, cshape, ridxs, cstart, pstart):
     tb_tool.close()
     return data
 
-#def read_flat_col_chunk(ts_taql, col, cshape, rstart, cstart, pstart):
-#    ts_tb = tables.taql(ts_taql)
-#    try:
-#        if (len(cshape) == 1) or (col == 'UVW'):  # all the scalars and UVW
-#            data = np.array(ts_tb.getcol(col, rstart, cshape[0]))
-#        elif len(cshape) == 2:  # WEIGHT, SIGMA
-#            data = ts_tb.getcolslice(col, pstart, pstart+cshape[1]-1, [], rstart, cshape[0])
-#        elif len(cshape) == 3:  # DATA and FLAG
-#            data = ts_tb.getcolslice(col, (cstart, pstart), (cstart+cshape[1]-1, pstart+cshape[2]-1), [], rstart, cshape[0])
-#    except:
-#        print(col, cshape, rstart, cstart, pstart)
-#    ts_tb.close()
-#    return data
-
-
 
 ##############################################################
 def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(40000, 64, 2)):
@@ -540,8 +561,6 @@ def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(40000, 64, 2)):
             if col not in bvars: bvars[col] = []
 
             if len(cdata[col].shape) == 1:
-                #delayed_array = dask.delayed(read_flat_col_chunk)(ts_taql, col, (crlen, ), rc, None, None)
-                #bvars[col] += [dask.array.from_delayed(delayed_array, (crlen,), cdata[col].dtype)]
                 delayed_array = dask.delayed(read_flat_col_chunk)(infile, col, (crlen,), rcidxs, None, None)
                 bvars[col] += [dask.array.from_delayed(delayed_array, (crlen,), cdata[col].dtype)]
 
@@ -740,8 +759,46 @@ def type_converter(npdtype):
 
 
 
+##############################################
+def create_table(outfile, xds, max_rows, cols=None, generic=False):
+    if os.path.isdir(outfile):
+        os.system('rm -fr %s' % outfile)
+
+    if cols is None: cols = list(set(list(xds.data_vars) + list(xds.attrs['column_descriptions'].keys())) if 'column_descriptions' in xds.attrs else list(xds.data_vars))
+    tabledesc = {}
+    for col in cols:
+        if 'column_descriptions' in xds.attrs:
+            coldesc = xds.attrs['column_descriptions'][col]
+        else:
+            coldesc = {'valueType': type_converter(xds[col].dtype)}
+            if generic or (col == 'UVW'):  # will be statically shaped even if not originally
+                coldesc = {'shape':tuple(np.clip(xds[col].shape[1:], 1, None))}
+            elif xds[col].ndim > 1: # make variably shaped
+                coldesc = {'ndim': xds[col].ndim-1}
+            coldesc['name'] = col
+            coldesc['desc'] = col
+        tabledesc[col] = coldesc
+
+    if generic:
+        tb_tool = tables.table(outfile, tabledesc=tabledesc, nrow=max_rows, readonly=False, lockoptions={'option': 'auto'}, ack=False)
+    else:
+        tb_tool = tables.default_ms(outfile, tabledesc)
+        tb_tool.addrows(max_rows)
+
+    if 'DATA_DESC_ID' in cols:
+        tb_tool.putcol('DATA_DESC_ID', np.zeros((max_rows), dtype='int32')-1, 0, max_rows)
+
+    existing_keywords = tb_tool.getkeywords()
+    for attr in xds.attrs:
+        if attr in ['bad_cols', 'bad_types', 'column_descriptions'] + list(existing_keywords.keys()): continue
+        tb_tool.putkeyword(attr, xds.attrs[attr])
+
+    tb_tool.close()
+
+
+
 ###################################
-def write_generic_table(xds, outfile, infile=None, cols=None, ddi=None, append=False, start_row=0):
+def write_generic_table(xds, outfile, infile=None, cols=None):
     """
     Write generic xds contents back to casacore table format on disk
 
@@ -759,88 +816,59 @@ def write_generic_table(xds, outfile, infile=None, cols=None, ddi=None, append=F
         List of cols that were modified and need to be written. It is much faster to just copy the
         original MS (using infile) then write just them modified column(s) to it. Default None writes
         the entire xds (slower)
-    ddi = int
-        When writing an MS main table, the specific ddi is needed for subselection. Default None
-    append : bool
-        If true, add xds contents to existing file on disk. Otherwise delete outfile and start fresh.
-        When infile is set, append is ignored. Default is False.
-    start_row : int
-        If appending data, setting the start row will offset the write to the desired location. Default 0.
     """
     outfile = os.path.expanduser(outfile)
-    if (infile is not None) or (not append):
-        os.system('rm -fr %s' % outfile)
-
-    if not append: start_row = 0
-
     if cols is None: cols = list(xds.data_vars) + [cc for cc in xds.coords if cc not in xds.dims]
     cols = list(np.atleast_1d(cols))
-    if ddi is not None: cols = ['DATA_DESC_ID'] + cols    # DDI col must be first (and present in the xds)
 
-    # prefer to use an existing table
-    new_file = False
     if infile is not None:
+        os.system('rm -fr %s' % outfile)
         os.system('cp -r %s %s' % (os.path.expanduser(infile), outfile))
-        tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'user'}, ack=False)
-    elif append and os.path.isdir(outfile) and (len(os.listdir(outfile)) > 0):
-        tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'user'}, ack=False)
     else:
-        new_file = True
-        tb_tool = tables.table(outfile, tabledesc={}, readonly=False, lockoptions={'option': 'user'}, ack=False)
+        create_table(outfile, xds, xds.row.shape[0], cols=cols, generic=True)
 
-    # when a ddi is given, select just that portion of the output table to overwrite
-    tb_tool.lock(True, 100)
-    selstr = ' where DATA_DESC_ID = %i' % ddi if (ddi is not None) and ('DATA_DESC_ID' in tb_tool.colnames()) else ''
-    tbs = tables.taql('select * from $tb_tool' + selstr)
-    for dv in cols:
-        # add a new column if necessary
-        if dv not in tbs.colnames():
-            if xds[dv].ndim == 1:
-                coldesc = tables.makescacoldesc(dv, 0, valuetype=type_converter(xds[dv].dtype))
-            elif (ddi is not None) and (dv not in ['UVW']):
-                coldesc = tables.makearrcoldesc(dv, 0, ndim=xds[dv].ndim-1, valuetype=type_converter(xds[dv].dtype))
-            else:
-                coldesc = tables.makearrcoldesc(dv, 0, shape=tuple(np.clip(xds[dv].shape[1:],1,None)), valuetype=type_converter(xds[dv].dtype))
-            tbs.addcols(coldesc)
+    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'auto'}, ack=False)
+    try:
+        for dv in cols:
+            values = xds[dv].values if xds[dv].dtype != 'datetime64[ns]' else revert_time(xds[dv].values)
+            tb_tool.putcol(dv, values, 0, values.shape[0], 1)
+    except:
+        print("ERROR: exception in write generic table - %s, %s, %s, %s" % (outfile, dv, str(values.shape), tb_tool.nrows()))
 
-        values = xds[dv].values if xds[dv].dtype != 'datetime64[ns]' else revert_time(xds[dv].values)
-
-        # add new rows to end of table to fill in excess there
-        if (start_row + xds[dv].shape[0]) > tbs.nrows():
-            new_rows = (start_row + xds[dv].shape[0]) - tbs.nrows()
-            start_new_row = tb_tool.nrows()
-            tb_tool.addrows(new_rows)
-            if np.prod(values.shape) == 0: continue  # dont try to write data with a 0-dim size
-            tb_tool.putcol(dv, values[-new_rows:], start_new_row, new_rows)
-            if new_rows < len(values):
-                tbs.putcol(dv, values[:len(values) - new_rows], start_row, len(values) - new_rows)
-            tbs = tables.taql('select * from $tb_tool' + selstr)
-        elif np.prod(values.shape) > 0:  # dont try to write data with a 0-dim size:
-            tbs.putcol(dv, values, start_row, xds[dv].shape[0])
-
-    # first time opening a fresh output file
-    if new_file:
-        # add back in the bad columns that couldn't be read
-        if ('bad_cols' in xds.attrs) and (ddi is not None):
-            for bi, bc in enumerate(xds.attrs['bad_cols']):
-                #badtype = xds.attrs['bad_types'][bi] if 'bad_types' in xds.attrs else 'int'
-                if bc == 'FLAG_CATEGORY':
-                    tbs.addcols(tables.makearrcoldesc(bc, 0, ndim=3, valuetype='boolean'))
-                    cols += [bc]
+    tb_tool.close()
 
 
-        # write global attributes to table keywords (even if already there)
-        # only write column keywords if also writing corresponding column
-        for attr in xds.attrs:
-            if attr == 'bad_cols': continue
-            if ('~' in attr) and (attr.split('~')[0] not in cols): continue
-            if '~' in attr:
-                tbs.putcolkeyword(attr.split('~')[0], attr.split('~')[1], xds.attrs[attr])
-            else:
-                tbs.putkeyword(attr, xds.attrs[attr])
+
+###################################
+def write_main_table_slice(xda, outfile, ddi, col, full_shape, start_row=0, start_chan=0, start_pol=0):
+    """
+    Write an xds row chunk to the corresponding main table slice
+    """
+    # trigger the DAG for this chunk and return values while the table is unlocked
+    values = xda.values
+    if xda.dtype == 'datetime64[ns]':
+        values = revert_time(values)
+
+    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'auto'}, ack=False)
+    tbs = tables.taql('select * from $tb_tool where DATA_DESC_ID = %i' % ddi)
+    if tbs.nrows() == 0:  # this DDI has not been started yet
+        tbs = tables.taql('select * from $tb_tool where DATA_DESC_ID = -1')
+
+    #try:
+    if (values.ndim == 1) or (col == 'UVW'):  # scalar columns
+        tbs.putcol(col, values, start_row, len(values))
+    elif values.ndim == 2: # WEIGHT, SIGMA etc
+        if not tbs.iscelldefined(col, start_row): tbs.putcell(col, start_row+np.arange(len(values)), np.zeros((full_shape)))
+        tbs.putcolslice(col, values, start_pol, start_pol+values.shape[1]-1, [], start_row, len(values), 1)
+    else: # DATA, FLAG etc
+        if not tbs.iscelldefined(col, start_row): tbs.putcell(col, start_row+np.arange(len(values)), np.zeros((full_shape)))
+        tbs.putcolslice(col, values, (start_chan, start_pol), (start_chan+values.shape[1]-1, start_pol+values.shape[2]-1), [], start_row, len(values), 1)
+    #except:
+    #    print("ERROR: write exception - %s, %s, %s" % (col, str(values.shape), str(start_row)))
 
     tbs.close()
     tb_tool.close()
+
 
 
 ###################################
@@ -868,58 +896,105 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
         Whether or not to print output progress. Since writes will typically execute the DAG, if something is
         going to go wrong, it will be here.  Default False
     """
+    outfile = os.path.expanduser(outfile)
+    if verbose: print('initializing output...')
+
     start = time.time()
-    nan_int = np.array([np.nan]).astype('int32')[0]
-
-    os.system('rm -fr %s' % os.path.expanduser(outfile))
-    os.system('mkdir %s' % os.path.expanduser(outfile))
-    if infile is not None:
-        os.system('cp -r %s %s' % (os.path.expanduser(infile)+'/*', outfile))
-
     if portions is None: portions = [(None, None)]
     portions = [portions] if type(portions) == tuple else portions
 
+    mxds = flatten_mxds(mxds)
+
+    if infile is not None:
+        os.system('rm -fr %s' % outfile)
+        os.system('cp %s %s' % (os.path.expanduser(infile)+'/t*', outfile))
+
+    # create an empty main table with enough space for all desired xds partitions
+    # the first selected xds partition will be passed to create_table to provide a definition of columns and table keywords
+    # we first need to add in additional keywords for the selected subtables that will be written as well
+    else:
+        xds_list = list(set([partition for portion in portions for partition in np.atleast_1d(portion[0] if portion[0] is not None else list(mxds.attrs.keys())) if partition.startswith('xds')]))
+        cols = list(set([partition for portion in portions for partition in np.atleast_1d(portion[1]) if (portion[0] is not None) and ('xds' in ''.join(portion[0]))]))
+        if (None in cols) or (len(cols) == 0): cols = None
+        if (cols is not None) and ('DATA_DESC_ID' not in cols): cols = ['DATA_DESC_ID'] + cols
+        max_rows = np.sum([mxds.attrs[xx].row.shape[0] for xx in xds_list])
+        create_table(outfile, mxds.attrs[xds_list[0]], max_rows=max_rows, cols=cols, generic=False)
+
+    delayed_writes = []
     for portion in portions:
         partitions = np.atleast_1d(portion[0] if portion[0] is not None else list(mxds.attrs.keys()))
+        if 'global' in partitions: partitions = list(set(list(partitions) + [kk for kk in mxds.attrs.keys() if not kk.startswith('xds')]))
         for partition in partitions:
+            if partition not in mxds.attrs.keys(): continue
             txds = mxds.attrs[partition].copy().unify_chunks()
-            subtable = '' if partition.startswith('xds') else '/'+partition
             ddi = int(partition[3:]) if partition.startswith('xds') else None
-            cols = list(np.atleast_1d(portion[1])) if (portion[1] is not None) and (ddi is not None) else None
-            if (cols is not None) and ('DATA_DESC_ID' not in cols): cols = ['DATA_DESC_ID'] + cols
-
-            # flatten the time x baseline dimensions of main table
-            if ('time' in txds.dims) and ('baseline' in txds.dims):
-                txds['TIME'] = xarray.DataArray(txds.time.values, dims=['time']).chunk({'time': txds.chunks['time'][0]})
-                txds = txds.stack({'row': ('time', 'baseline')}).transpose('row',...)
-                txds = txds.where((txds.STATE_ID != nan_int) & (txds.FIELD_ID != nan_int), drop=True).unify_chunks()
-
-            # flatten the time x antenna_id dimensions of pointing table
-            if ('time' in txds.dims) and ('antenna_id' in txds.dims):
-                txds['TIME'] = xarray.DataArray(txds.time.values, dims=['time']).chunk({'time': txds.chunks['time'][0]})
-                txds['ANTENNA_ID'] = xarray.DataArray(txds.antenna_id.values, dims=['antenna_id']).chunk({'antenna_id': txds.chunks['antenna_id'][0]})
-                txds = txds.stack({'row': ('time', 'antenna_id')}).transpose('row', ...)
-                txds = txds.where(txds.INTERVAL != np.nan, drop=True).unify_chunks()
-
-            for dv in list(txds.data_vars) + list(txds.coords):
-                if dv not in mxds.attrs[partition]: continue
-                txds[dv] = txds[dv].astype(mxds.attrs[partition][dv].dtype)
+            cols = list(np.atleast_1d(portion[1])) if (portion[1] is not None) else None
 
             # since the whole premise of xds ms partitioning is based on the DDI, it always needs to be there
             if (ddi is not None) and ('DATA_DESC_ID' not in txds.data_vars):
                 txds['DATA_DESC_ID'] = xarray.DataArray(np.zeros((txds.row.shape[0],), dtype='int32')+ddi, dims=['row']).chunk({'row': txds.chunks['row'][0]})
 
-            # since casacore only allows serial writes, it doesn't seem like there would be any penalty in just
-            # serializing the writing of chunks
-            if verbose: print('%s - writing row 0' % partition)
-            chunksizes = txds.chunks['row'] if 'row' in txds.chunks else np.array([txds.row.shape[0]])
-            write_generic_table(txds.isel(row=slice(0, chunksizes[0])), outfile+subtable, cols=cols, ddi=ddi, append=True)
-            txds.attrs = {} # should be written in preceding call
-            for nn, rr in enumerate(np.cumsum(chunksizes)[:-1]):
-                if verbose: print('%s - writing row %i' % (partition, rr))
-                write_generic_table(txds.isel(row=slice(rr, rr+chunksizes[nn+1])), outfile+subtable, cols=cols, ddi=ddi, append=True, start_row=rr)
+            # write subtable
+            if ddi is None:
+                delayed_writes += [dask.delayed(write_generic_table)(txds, os.path.join(outfile,partition), infile=None if infile is None else os.path.join(infile, partition), cols=cols)]
+                continue
 
-    if verbose: print('write time %0.2f sec' % (time.time() - start))
+            # serial write entire DDI column first so subsequent delayed writes can find their spot
+            if verbose: print('setting up DDI %i...' % ddi)
+            write_main_table_slice(txds['DATA_DESC_ID'], outfile, -1, 'DATA_DESC_ID', None, 0)
+
+            # write each chunk of each column, triggering the DAG along the way
+            chunks = txds.chunks
+            start_row = 0
+            cols = txds.data_vars if cols is None else cols
+            for rr in chunks['row']:
+                for col in cols:
+                    if (col in ['DATA_DESC_ID']) or (col not in txds): continue
+                    # write out scalar data for this chunk of rows
+                    if (txds[col].ndim == 1) or (col.upper() == 'UVW'):
+                        xda = txds[col].isel(row=slice(start_row, start_row+rr))
+                        delayed_writes += [dask.delayed(write_main_table_slice)(xda, outfile, ddi=ddi, col=col, full_shape=None, start_row=start_row)]
+                    # WEIGHT, etc
+                    elif (txds[col].ndim == 2) and ('pol' in txds[col].dims):
+                        start_pol = 0
+                        for pp in chunks['pol']:
+                            xda = txds[col].isel(row=slice(start_row, start_row + rr), pol=slice(start_pol, start_pol + pp))
+                            delayed_writes += [dask.delayed(write_main_table_slice)(xda, outfile, ddi=ddi, col=col, full_shape=txds[col].shape[1:], start_row=start_row, start_pol=start_pol)]
+                            start_pol += pp
+                    # non-standard stuff with channel in last dim
+                    elif (txds[col].ndim == 2) and ('chan' in txds[col].dims):
+                        start_chan = 0
+                        for cc in chunks['chan']:
+                            xda = txds[col].isel(row=slice(start_row, start_row + rr), chan=slice(start_chan, start_chan + cc))
+                            delayed_writes += [dask.delayed(write_main_table_slice)(xda, outfile, ddi=ddi, col=col, full_shape=txds[col].shape[1:], start_row=start_row, start_pol=start_chan)] # not a mistake
+                            start_chan += cc
+                    # DATA, FLAG, etc
+                    else:
+                        start_chan = 0
+                        for cc in chunks['chan']:
+                            start_pol = 0
+                            for pp in chunks['pol']:
+                                xda = txds[col].isel(row=slice(start_row, start_row + rr), chan=slice(start_chan, start_chan + cc), pol=slice(start_pol, start_pol + pp))
+                                delayed_writes += [dask.delayed(write_main_table_slice)(xda, outfile, ddi=ddi, col=col, full_shape=txds[col].shape[1:], start_row=start_row, start_chan=start_chan, start_pol=start_pol)]
+                                start_pol += pp
+                            start_chan += cc
+                start_row += rr
+
+    if verbose: print('triggering DAG...')
+    zs = dask.compute(delayed_writes)
+
+    # add additional subtable keywords to main table
+    subtables = list(set([partition for portion in portions for partition in np.atleast_1d(portion[0] if portion[0] is not None else list(mxds.attrs.keys())) if not partition.startswith('xds')]))
+    if 'global' in subtables: subtables = list(set(subtables + [kk for kk in mxds.attrs.keys() if not kk.startswith('xds')]))
+    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'auto'}, ack=False)
+    for st in subtables:
+        if (st == 'global') or (st in tb_tool.getkeywords()): continue
+        st_tool = tables.table(os.path.join(outfile, st), ack=False)
+        tb_tool.putkeyword(st, st_tool, makesubrecord=True)
+        st_tool.close()
+    tb_tool.close()
+
+    if verbose: print('execution time %0.2f sec' % (time.time() - start))
 
 
 
