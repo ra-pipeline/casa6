@@ -21,7 +21,7 @@ def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan
 
     # open the MS
     # TBD: add FEED to the selection criteria
-    mxds = read_ms(vis, spw=spw, field=field, times=timerange, baseline=antenna, scan=scan, scanintent=intent, array=array, uvdist=uvrange, observation=observation, polarization=correlation)
+    mxds = read_ms(vis, chunks=(22000, 512, 2), spw=spw, field=field, times=timerange, baseline=antenna, scan=scan, scanintent=intent, array=array, uvdist=uvrange, observation=observation, polarization=correlation)
 
     # extract just the main table partitions by DDI
     xds_list = [kk for kk in mxds.attrs if kk.startswith('xds')]
@@ -56,7 +56,7 @@ def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan
 
     # write the MS to a new output file
     # this will trigger the DAG
-    write_ms(mxds, outputvis, infile=vis, verbose=False)
+    write_ms(mxds, outputvis, verbose=False)
 
     # Write history to output MS, not the input ms.
     # try:

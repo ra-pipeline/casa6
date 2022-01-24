@@ -830,6 +830,7 @@ def write_generic_table(xds, outfile, infile=None, cols=None):
     tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'auto'}, ack=False)
     try:
         for dv in cols:
+            if np.prod(xds[dv].shape) == 0: continue
             values = xds[dv].values if xds[dv].dtype != 'datetime64[ns]' else revert_time(xds[dv].values)
             tb_tool.putcol(dv, values, 0, values.shape[0], 1)
     except:
