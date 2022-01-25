@@ -35,7 +35,7 @@ def xdsread(infile, mode='auto', timecols='TIME', expand=False, ddis=None, chunk
     casalog.origin('xdsread')
 
     if (ddis == '') or (ddis == []): ddis = None
-    if chunks is None: chunks = (40000, 64, 2)
+    if chunks is None: chunks = (22000, 512, 2)
 
     if mode == 'auto':
         mode = 'ms' if infile[infile.rindex('.'):] == '.ms' else mode

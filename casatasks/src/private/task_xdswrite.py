@@ -2,7 +2,7 @@
 Write xarray datasets to casacore format files on disk
 """
 
-def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, start_row=0, portions=None, verbose=False):
+def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, portions=None, verbose=False):
     """
     Write xarray dataset to ms, image, or generic casacore table format on disk
 
@@ -21,11 +21,6 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, st
     cols : str or list
         ('generic' mode only) List of cols that were modified and need to be written. It is faster to copy the original MS (using infile) and just writing
         the modified column(s) to it. Default None writes the entire xds (slower)
-    append : bool
-        ('generic' mode only) If true, add xds contents to existing file on disk. Otherwise delete outfile and start fresh.
-        When infile is set, append is ignored. Default is False.
-    start_row : int
-        ('generic' mode only) If appending data, setting the start row will offset the write to the desired location. Default 0.
     portions : tuple or list of tuples
         ('ms' mode only) Tuple of (partition, cols) indicating what data should be written. Use ('xds0', None) to write all
         of the DDI 0 xds partition, use ('xds1', ['DATA']) to write just the data column of the DDI 1 xds,
@@ -63,4 +58,4 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, append=False, st
         casalog.post('image type is not supported yet', 'WARN')
     elif mode == 'generic':
         #casalog.post('loading table to memory', 'INFO')
-        xds = write_generic_table(xds, outfile, infile, cols=cols, append=append, start_row=start_row)
+        xds = write_generic_table(xds, outfile, subtable='', infile=infile, cols=cols)

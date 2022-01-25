@@ -59,20 +59,6 @@
         <value/>
     </param>
 
-    <param name="append" type="bool">
-        <shortdescription>(\'generic\' mode only) If true, add xds contents to existing file on disk. Otherwise delete outfile and start fresh. When infile is set, append is ignored. Default is False.</shortdescription>
-        <description>(\'generic\' mode only) If true, add xds contents to existing file on disk.
-
-            Otherwise delete outfile and start fresh. When infile is set, append is ignored. Default is False.</description>
-        <value type="bool">False</value>
-    </param>
-
-    <param name="start_row" type="int">
-        <shortdescription>(\'generic\' mode only) If appending data, setting the start row will offset the write to the desired location. Default 0.</shortdescription>
-        <description>(\'generic\' mode only) If appending data, setting the start row will offset the write to the desired location. Default 0.</description>
-        <value type="int">0</value>
-    </param>
-
     <param name="portions" type="any">
         <shortdescription>(\'ms\' mode only) Tuple of (partition, cols) indicating what data should be written. Default None writes entire MS.</shortdescription>
         <description>(\'ms\' mode only) Tuple of (partition, cols) indicating what data should be written.

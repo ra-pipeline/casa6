@@ -604,13 +604,12 @@ def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(40000, 64, 2)):
     mvars['TIME'] = xarray.DataArray(convert_time(mvars['TIME'].values), dims=['row']).chunk({'row':chunks[0]})
     attrs = extract_table_attributes(infile)
     attrs['bad_cols'] = ignore
-    attrs['bad_types'] = ignoretypes
     xds = xarray.Dataset(mvars, coords=mcoords).assign_attrs(attrs)
     return xds
 
 
 #####################################################################
-def read_ms(infile, ddis=None, expand=False, chunks=(40000, 64, 2), spw=None, field=None, times=None, baseline=None, scan=None, scanintent=None, array=None, uvdist=None, observation=None, polarization=None):
+def read_ms(infile, ddis=None, expand=False, chunks=(22000, 512, 2), spw=None, field=None, times=None, baseline=None, scan=None, scanintent=None, array=None, uvdist=None, observation=None, polarization=None):
     """
     Read legacy format MS to xarray Visibility Dataset
 
@@ -780,7 +779,7 @@ def create_table(outfile, xds, max_rows, cols=None, generic=False):
         tabledesc[col] = coldesc
 
     if generic:
-        tb_tool = tables.table(outfile, tabledesc=tabledesc, nrow=max_rows, readonly=False, lockoptions={'option': 'auto'}, ack=False)
+        tb_tool = tables.table(outfile, tabledesc=tabledesc, nrow=max_rows, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
     else:
         tb_tool = tables.default_ms(outfile, tabledesc)
         tb_tool.addrows(max_rows)
@@ -798,7 +797,7 @@ def create_table(outfile, xds, max_rows, cols=None, generic=False):
 
 
 ###################################
-def write_generic_table(xds, outfile, infile=None, cols=None):
+def write_generic_table(xds, outfile, subtable='', infile=None, cols=None):
     """
     Write generic xds contents back to casacore table format on disk
 
@@ -807,7 +806,9 @@ def write_generic_table(xds, outfile, infile=None, cols=None):
     xds : xarray.Dataset
         Source xarray dataset data
     outfile : str
-        Destination filename
+        Destination filename (or parent main table if writing subtable)
+    subtable : str
+        Name of the subtable being written
     infile : str
         Original source filename. If provided, the source will be copied to the destination first and
         then the contents of the xds added/overwritten second. This may be faster than transferring
@@ -822,12 +823,12 @@ def write_generic_table(xds, outfile, infile=None, cols=None):
     cols = list(np.atleast_1d(cols))
 
     if infile is not None:
-        os.system('rm -fr %s' % outfile)
-        os.system('cp -r %s %s' % (os.path.expanduser(infile), outfile))
+        os.system('rm -fr %s' % os.path.join(outfile, subtable))
+        os.system('cp -r %s %s' % (os.path.join(os.path.expanduser(infile), subtable), os.path.join(outfile, subtable)))
     else:
-        create_table(outfile, xds, xds.row.shape[0], cols=cols, generic=True)
+        create_table(os.path.join(outfile, subtable), xds, xds.row.shape[0], cols=cols, generic=True)
 
-    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'auto'}, ack=False)
+    tb_tool = tables.table(os.path.join(outfile, subtable), readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
     try:
         for dv in cols:
             if np.prod(xds[dv].shape) == 0: continue
@@ -836,6 +837,11 @@ def write_generic_table(xds, outfile, infile=None, cols=None):
     except:
         print("ERROR: exception in write generic table - %s, %s, %s, %s" % (outfile, dv, str(values.shape), tb_tool.nrows()))
 
+    # now we have to add this subtable to the main table keywords (assuming a main table already exists)
+    if len(subtable) > 0:
+        main_tbl = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+        main_tbl.putkeyword(subtable, tb_tool, makesubrecord=True)
+        main_tbl.close()
     tb_tool.close()
 
 
@@ -846,11 +852,11 @@ def write_main_table_slice(xda, outfile, ddi, col, full_shape, start_row=0, star
     Write an xds row chunk to the corresponding main table slice
     """
     # trigger the DAG for this chunk and return values while the table is unlocked
-    values = xda.values
+    values = xda.compute().values
     if xda.dtype == 'datetime64[ns]':
         values = revert_time(values)
 
-    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'auto'}, ack=False)
+    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
     tbs = tables.taql('select * from $tb_tool where DATA_DESC_ID = %i' % ddi)
     if tbs.nrows() == 0:  # this DDI has not been started yet
         tbs = tables.taql('select * from $tb_tool where DATA_DESC_ID = -1')
@@ -873,7 +879,7 @@ def write_main_table_slice(xda, outfile, ddi, col, full_shape, start_row=0, star
 
 
 ###################################
-def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
+def write_ms(mxds, outfile, infile=None, portions=None, verbose=False, client=None):
     """
     Write ms format xds contents back to casacore table format on disk
 
@@ -937,7 +943,7 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
 
             # write subtable
             if ddi is None:
-                delayed_writes += [dask.delayed(write_generic_table)(txds, os.path.join(outfile,partition), infile=None if infile is None else os.path.join(infile, partition), cols=cols)]
+                delayed_writes += [dask.delayed(write_generic_table)(txds, outfile, partition, infile=None if infile is None else os.path.join(infile, partition), cols=cols)]
                 continue
 
             # serial write entire DDI column first so subsequent delayed writes can find their spot
@@ -982,21 +988,12 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False):
                 start_row += rr
 
     if verbose: print('triggering DAG...')
-    zs = dask.compute(delayed_writes)
-
-    # add additional subtable keywords to main table
-    subtables = list(set([partition for portion in portions for partition in np.atleast_1d(portion[0] if portion[0] is not None else list(mxds.attrs.keys())) if not partition.startswith('xds')]))
-    if 'global' in subtables: subtables = list(set(subtables + [kk for kk in mxds.attrs.keys() if not kk.startswith('xds')]))
-    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'auto'}, ack=False)
-    for st in subtables:
-        if (st == 'global') or (st in tb_tool.getkeywords()): continue
-        st_tool = tables.table(os.path.join(outfile, st), ack=False)
-        tb_tool.putkeyword(st, st_tool, makesubrecord=True)
-        st_tool.close()
-    tb_tool.close()
+    if client is None:
+        zs = dask.compute(delayed_writes)
+    else:
+        zs = client.compute(delayed_writes)
 
     if verbose: print('execution time %0.2f sec' % (time.time() - start))
-
 
 
 
