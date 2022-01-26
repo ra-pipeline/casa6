@@ -914,7 +914,8 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False, client=No
 
     if infile is not None:
         os.system('rm -fr %s' % outfile)
-        os.system('cp %s %s' % (os.path.expanduser(infile)+'/t*', outfile))
+        os.system('mkdir %s' % outfile)
+        os.system('cp -r %s %s' % (os.path.expanduser(infile)+'/*', outfile))
 
     # create an empty main table with enough space for all desired xds partitions
     # the first selected xds partition will be passed to create_table to provide a definition of columns and table keywords
@@ -943,12 +944,13 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False, client=No
 
             # write subtable
             if ddi is None:
-                delayed_writes += [dask.delayed(write_generic_table)(txds, outfile, partition, infile=None if infile is None else os.path.join(infile, partition), cols=cols)]
+                delayed_writes += [dask.delayed(write_generic_table)(txds, outfile, partition, infile=infile, cols=cols)]
                 continue
 
             # serial write entire DDI column first so subsequent delayed writes can find their spot
-            if verbose: print('setting up DDI %i...' % ddi)
-            write_main_table_slice(txds['DATA_DESC_ID'], outfile, -1, 'DATA_DESC_ID', None, 0)
+            if infile is None:
+                if verbose: print('setting up DDI %i...' % ddi)
+                write_main_table_slice(txds['DATA_DESC_ID'], outfile, -1, 'DATA_DESC_ID', None, 0)
 
             # write each chunk of each column, triggering the DAG along the way
             chunks = txds.chunks
