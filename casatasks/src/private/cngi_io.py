@@ -20,21 +20,14 @@
 # Not exposed in API
 #
 #################################
-import os
-#from numcodecs import Blosc
+import warnings, time, os, psutil, multiprocessing, logging
 import numpy as np
-#from itertools import cycle
-import warnings
-import time
 #from casatools import table as tb
 from casatools import ms
 
 try:
     import pandas as pd
-    import xarray
-    import dask.array
-    import dask.delayed
-    import dask
+    import xarray, dask, dask.array, dask.delayed, dask.distributed
 except:
     print('#### ERROR - dask and/or xarray dependencies are missing ####')
 
@@ -50,6 +43,32 @@ warnings.filterwarnings('ignore', category=FutureWarning)
 #     - inflates data sizes by reading everything as 64-bit float / 128-bit complex,
 #     - segfaults when used in dask delayed objects with non-locking reads
 #     - row access not available, segfaults on column access for some test data
+
+
+########################################################
+# helper function to initialize the processing environment
+def initialize_processing(threads=True, distributed=False):
+    # setup multiprocessing environment
+    cores = multiprocessing.cpu_count()
+    memory_limit = (psutil.virtual_memory().available / (1024 ** 2)) * 0.8
+    dask.config.set({"distributed.scheduler.allowed-failures": 10})
+    dask.config.set({"distributed.scheduler.work-stealing": False})
+    dask.config.set({"distributed.scheduler.unknown-task-duration": '5m'})
+    dask.config.set({"distributed.worker.memory.pause": False})
+    dask.config.set({"distributed.worker.memory.terminate": False})
+    client = None
+
+    if threads and not distributed:
+        dask.config.set(scheduler='threads')
+    elif not threads and not distributed:
+        dask.config.set(scheduler='processes')
+    elif threads and distributed:
+        cluster = dask.distributed.LocalCluster(n_workers=cores, threads_per_worker=1, processes=False, memory_limit=str(round(memory_limit))+'MB', silence_logs=logging.ERROR)
+        client = dask.distributed.Client(cluster)
+    elif not threads and distributed:
+        cluster = dask.distributed.LocalCluster(n_workers=cores, threads_per_worker=1, processes=True, memory_limit=str(round(memory_limit/cores))+'MB', silence_logs=logging.ERROR)
+        client = dask.distributed.Client(cluster)
+    return client
 
 
 
@@ -74,14 +93,13 @@ def revert_time(datetimes):
 def ms_selection(infile, selection, ddi=None):
     ridxs, cmap = None, None
 
-    if ddi is not None:
-        selection = {} if selection is None else selection
-        selection['taql'] = 'DATA_DESC_ID=%i' % ddi
-        #ddi_rows = mstool.range('rows')['rows']
+    mstool = ms()
+    mstool.open(infile)
 
-    if (selection is not None) and (len(selection) > 0):
-        mstool = ms()
-        mstool.open(infile)
+    if ddi is not None:
+        mstool.selectinit(datadescid=ddi)
+
+    if (mstool.nrow(True) > 0) and (selection is not None) and (len(selection) > 0):
         mstool.msselect(selection)
 
         if 'spw' in selection:
@@ -91,13 +109,12 @@ def ms_selection(infile, selection, ddi=None):
                 if cr[0] not in cmap: cmap[cr[0]] = []
                 cmap[cr[0]] = np.concatenate((cmap[cr[0]], list(range(cr[1], cr[2]+1, cr[3]))), axis=0).astype(int)
 
-        if mstool.nrow(True) == 0:
-            ridxs = []
-        else:
-            ridxs = mstool.range('rows')['rows']
-            #ridxs = np.where(np.in1d(ddi_rows, ridxs, assume_unique=True))[0]  # TEMP
+    if mstool.nrow(True) == 0:
+        ridxs = []
+    else:
+        ridxs = mstool.range('rows')['rows']
 
-        mstool.close()
+    mstool.close()
 
     return ridxs, cmap
 
@@ -202,6 +219,9 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
     if timecols is None: timecols = []
     if ignore is None: ignore = []
 
+    infile = os.path.expanduser(infile)
+    assert os.path.isdir(infile), "invalid input filename to read_generic_table"
+
     tb_tool = tables.table(os.path.join(infile, subtable), readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     if tb_tool.nrows() == 0:
         tb_tool.close()
@@ -254,7 +274,9 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
 # Summarize the contents of an MS directory in casacore table format
 def describe_ms(infile):
     infile = os.path.expanduser(infile)  # does nothing if $HOME is unknown
+    assert os.path.isdir(infile), "invalid input filename to describe_ms"
     if not infile.endswith('/'): infile = infile + '/'
+
 
     # as part of MSv3 conversion, these columns in the main table are no longer needed
     ignorecols = ['FLAG_CATEGORY', 'FLAG_ROW', 'SIGMA', 'WEIGHT_SPECTRUM', 'DATA_DESC_ID']
@@ -644,6 +666,7 @@ def read_ms(infile, ddis=None, expand=False, chunks=(22000, 512, 2), spw=None, f
 
     # parse filename to use
     infile = os.path.expanduser(infile)
+    assert os.path.isdir(infile), "invalid input filename to read_ms"
 
     # we need the spectral window, polarization, and data description tables for processing the main table
     spw_xds = read_generic_table(os.path.join(infile,'SPECTRAL_WINDOW'))
@@ -808,7 +831,8 @@ def write_generic_table(xds, outfile, subtable='', infile=None, cols=None):
     outfile : str
         Destination filename (or parent main table if writing subtable)
     subtable : str
-        Name of the subtable being written
+        Name of the subtable being written, triggers special MS logic and disables infile.  Default ''
+        for normal generic writes
     infile : str
         Original source filename. If provided, the source will be copied to the destination first and
         then the contents of the xds added/overwritten second. This may be faster than transferring
@@ -822,10 +846,10 @@ def write_generic_table(xds, outfile, subtable='', infile=None, cols=None):
     if cols is None: cols = list(xds.data_vars) + [cc for cc in xds.coords if cc not in xds.dims]
     cols = list(np.atleast_1d(cols))
 
-    if infile is not None:
+    if (infile is not None) and (len(subtable) == 0):
         os.system('rm -fr %s' % os.path.join(outfile, subtable))
         os.system('cp -r %s %s' % (os.path.join(os.path.expanduser(infile), subtable), os.path.join(outfile, subtable)))
-    else:
+    elif infile is None:
         create_table(os.path.join(outfile, subtable), xds, xds.row.shape[0], cols=cols, generic=True)
 
     tb_tool = tables.table(os.path.join(outfile, subtable), readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
@@ -914,8 +938,7 @@ def write_ms(mxds, outfile, infile=None, portions=None, verbose=False, client=No
 
     if infile is not None:
         os.system('rm -fr %s' % outfile)
-        os.system('mkdir %s' % outfile)
-        os.system('cp -r %s %s' % (os.path.expanduser(infile)+'/*', outfile))
+        os.system('cp -r %s %s' % (os.path.expanduser(infile), outfile))
 
     # create an empty main table with enough space for all desired xds partitions
     # the first selected xds partition will be passed to create_table to provide a definition of columns and table keywords
