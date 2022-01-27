@@ -1156,19 +1156,8 @@ readMNdxText(const string& fileName)
   std::vector<std::vector<int>> mat;
   std::ifstream ifs(fileName);
 
-  try
-    {
-      if (!ifs)
-	throw(AipsError(String("Error in reading file "+fileName)));
-    }
-  catch (AipsError &e)
-    {
-      // If fileName was not found or readable, set up for Stokes-I
-      // imaging with visibility 4-vector using only the parallel
-      // hands data.
-      mat={{0,-1,-1,1}};
-      return mat;
-    }
+  if (!ifs)
+    throw(AipsError(String("Error in reading file "+fileName)));
 
   auto split = [] (const std::string &s) -> std::vector<int> 
 	  {
@@ -1193,17 +1182,80 @@ readMNdxText(const string& fileName)
 }
 //
 //--------------------------------------------------------------------------------------------
+// Function to build the vis-to-imageplane map (and it's conjugate).
 //
+// If the named file exist, it is expect to have the the map.
+// Validation of the contents of this file is not yet complete.  If
+// the file reading fails, a map is built based on the number grid
+// planes and lenght of the vis vector. A warning message is given
+// with the generated map and that the named file could not be read.
+//
+// The maps constructed here are translated in HPGVisBuffer to be
+// consistent with the minimum-set visibility data that is transported
+// to the GPU.
 std::tuple<PolMapType, PolMapType>
 makeMNdx(const string& fileName,
-	 const int& nDataPlanes,
+	 const Vector<int>& polMap,
 	 const int& nGridPlanes)
 {
   PolMapType mndx,conj_mndx;
+  uint nDataPlanes=polMap.nelements();
   {
     std::vector<std::vector<int>> tt;
-    tt = readMNdxText(fileName);
+    try
+      {
+	tt = readMNdxText(fileName);
+      }
+    catch (AipsError &e)
+      {
+	// If fileName was not found or was unreadable, built a
+	// vis-to-image map based on number of image plane and length
+	// of vis vector.
+	LogIO log_l(LogOrigin("roadrunner","makeMNdx"));
+	log_l << e.what() << LogIO::WARN << LogIO::POST;
 
+	// Resize and initialize the vis-to-image-planes map.
+	// tt.shape = nGridPlanes rows x nDataPlanes columns
+	tt.resize(nGridPlanes);
+	{
+	  for(uint i=0; i<tt.size(); i++)
+	    {
+	      tt[i].resize(nDataPlanes,-1);
+	      // Special case where all visibilities map to a single
+	      // image plane.
+	      if (nGridPlanes==1)
+		{
+		  uint k=0;
+		  for(uint j=0; j < tt[i].size(); j++)
+		    {
+		      if (polMap[j] >= 0) tt[i][j] = k++;
+		      else tt[i][j]=polMap[j];
+		    }
+		}
+	      else
+		// Diagonal Mueller map.
+		tt[i][i] = i;
+	    }
+	}
+	// Some user support...
+	{
+	  log_l << "Setting Mueller map to ";
+
+	  for( auto row : tt)
+	    {
+	      log_l << "| ";
+	      for (auto col : row)
+		log_l << col << " ";
+	      log_l << "|";
+	    }
+	  log_l<<LogIO::POST;
+
+	  log_l << "If this is not correct, to override it please provide a file named stokesI.mndx "
+                << "with the mapping between image planes and visibility polarization vector."
+		<< LogIO::POST;
+	}
+    }
+    
     // Convert from STL to CASACore vector
     mndx.resize(tt.size());
     int i=0;
@@ -1217,7 +1269,7 @@ makeMNdx(const string& fileName,
   }
 
   // Do some elemintary error checks
-  if ((mndx.nelements() < (uint)nGridPlanes) || (mndx[0].nelements() != (uint)nDataPlanes))
+  if ((mndx.nelements() < (uint)nGridPlanes) || (mndx[0].nelements() != nDataPlanes))
     {
       LogIO log_l(LogOrigin("roadrunner","makeMNdx"));
       log_l << "Expected Mueller index of shape "
@@ -1229,10 +1281,10 @@ makeMNdx(const string& fileName,
   conj_mndx.assign(mndx);
   
   // Make the equivalent conj MNdx.  Is this general enough to make conj_mndx from mndx?
-  for(auto i=nGridPlanes-1,  ii=0;
+  for(int i=nGridPlanes-1,  ii=0;
       (i>=0) && (ii<nGridPlanes);
       i--,ii++)
-    for (auto j=nDataPlanes-1, jj=0;
+    for (int j=nDataPlanes-1, jj=0;
 	 (j>=0) && (jj<nDataPlanes);
 	 j--,jj++)
       conj_mndx[ii][jj] = mndx[i][j];
@@ -1603,11 +1655,12 @@ int main(int argc, char **argv)
 
   Vector<int> chanMap, polMap;
   visResampler->getMaps(chanMap, polMap);
-  int nDataPlanes = polMap.nelements();
+  //uint nDataPlanes = polMap.nelements();
   int nGridPlanes = skyImage.shape()[2]; 
   PolMapType mndx, conj_mndx;
   {
-    auto ret = makeMNdx(std::string("stokesI.mndx"), nDataPlanes, nGridPlanes);
+    cerr << "DxI: " << polMap.nelements() << " " << nGridPlanes << endl;
+    auto ret = makeMNdx(std::string("stokesI.mndx"), polMap, nGridPlanes);
     mndx      = std::get<0>(ret);
     conj_mndx = std::get<1>(ret);
 
