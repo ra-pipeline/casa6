@@ -1659,7 +1659,6 @@ int main(int argc, char **argv)
   int nGridPlanes = skyImage.shape()[2]; 
   PolMapType mndx, conj_mndx;
   {
-    cerr << "DxI: " << polMap.nelements() << " " << nGridPlanes << endl;
     auto ret = makeMNdx(std::string("stokesI.mndx"), polMap, nGridPlanes);
     mndx      = std::get<0>(ret);
     conj_mndx = std::get<1>(ret);
