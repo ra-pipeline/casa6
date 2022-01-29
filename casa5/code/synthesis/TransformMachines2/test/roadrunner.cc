@@ -1513,8 +1513,8 @@ int main(int argc, char **argv)
       fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
     vi2_g->setFrequencySelection (fsel);
   }
-  //  vi::VisBuffer2
-    vb_g=vi2_g->getVisBuffer();
+  // Global VB (seems to be needed for multi-threading)
+  vb_g=vi2_g->getVisBuffer();
 
   //
   //-------------------------------------------------------------------
@@ -1708,6 +1708,19 @@ int main(int argc, char **argv)
   int spwNdx=0;
   int nVB=0;
 
+  // The loop over data below blocks till the ThreadCoordinator
+  // (thcoord) gets the CFReady signal issued by the CFServer.  After
+  // this signal is received, the current CFSI (cfsi_g) and the device
+  // CFArray (dcfa_sptr_g) are set for the vis resampler if a new CF
+  // set is available (due to change in VB SPW ID).  The CFArray is
+  // then sent to the device via gridderEngine()(currently sent via
+  // AWVRHPG::initGridder2()!), a CFSent signal is issued (in
+  // gridderEngine()) and gridding triggered.  CFSever blocks till it
+  // gets the CFSent signal, after which it starts filling the
+  // DeviceCFArray with the next CF set in parallel with gridding
+  // which is always in the main thread, and issues a CFReady signal
+  // when the DeviceCFArray is ready for use.
+  //
   for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
     {
       vi2_g->origin(); // So that the global vb is valid
@@ -1725,14 +1738,6 @@ int main(int argc, char **argv)
 	  if (visResampler->set_cf(dcfa_sptr_g)==false)
 	      throw(AipsError("Device CFArray pointer is null in CFServer"));
 	}
-      // gridderEngine blocks till it gets the CFReady signal from
-      // CFServer.  It then starts sending the DeviceCFArray
-      // (currently sent via AWVRHPG::put()!) and issues a CFSent
-      // signal after it finishes. CFSever blocks till it gets the
-      // CFSent signal, after which it starts filling the
-      // DeviceCFArray with the next CF set, and issues a CFReady
-      // signal when the DeviceCFArray is ready for use.
-
       std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
 	= std::chrono::steady_clock::now();
 
@@ -1799,6 +1804,12 @@ int main(int argc, char **argv)
 
       // Do the FFT of the grid on the device and get the grid and
       // weights to the CPU memory.
+      //
+      // The call sequence is is
+      // AWProjectWBFT->finalizeToSky()-->AWVisResamplerHPG::finalizeToSky()-->[GPU
+      // FFT + gatherGrids()].  This gets the image to the FMT
+      // griddedData object, which is set to be the cgrid
+      // PagedImage<Complex> in roadrunner via FTM::initializeToSky().
       ftm_g->finalizeToSky();
 
       // Normalize the image.  normalize=True will divide the FFT'ed 
@@ -1825,9 +1836,6 @@ int main(int argc, char **argv)
           // Split any extension in imageName to construct a name with
           // same base name and extension given by sowImageExt
           std::string baseName=imageName;
-          // std::vector<std::string> svec;
-          // split(baseName,svec,'.');
-          // for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
           baseName=remove_extension(imageName);
 
           PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
