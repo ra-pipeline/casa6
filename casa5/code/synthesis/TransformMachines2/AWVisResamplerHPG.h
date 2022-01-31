@@ -49,7 +49,6 @@
 namespace casa { //# NAMESPACE CASA - BEGIN
   namespace refim{
 
-
   class AWVisResamplerHPG: public AWVisResampler
   {
 
@@ -136,6 +135,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual bool sendModelImage(const std::string& HPGModelImageName,
 				const std::array<unsigned, 4>& gridSize);
 
+    virtual void saveGriddedData(const std::string& name,const casacore::CoordinateSystem& csys);
     //
     //---------------------------------------------------------------------------------------------------------------------
     // These specialized methods reterive the products from the external Device and do the necessary finalization for it.
@@ -151,19 +151,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     };
     //---------------------------------------------------------------------------------------------------------------------
 
-  template <unsigned N>
-  hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
-			     const uInt& NProcs,
-			     const hpg::CFArray* cfArray_ptr,
-			     const std::array<unsigned, 4>& grid_size,
-			     const std::array<double, 2>& grid_scale,
-			     const PolMapType& mNdx,
-			     const PolMapType& mVals,
-			     const PolMapType& conjMNdx,
-			     const PolMapType& conjMVals,
-			     const int& nAntenna,
-			     const int& nChannel
-			     );
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer>
     loadCF(VBStore& vbs, Int& nGridPol, Int& nDataPol,
 	   Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
@@ -207,8 +194,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void DataToGridImpl_p(casacore::Array<T>& griddedData, VBStore& vb,
 			  casacore::Matrix<casacore::Double>& sumwt,const casacore::Bool& /*dopsf*/,
 			  casacore::Bool /*useConjFreqCF*/);
+    //
+    // Retrieve the gridded data from the device.  The grid from the
+    // device is in DP and is converted OTF to the target type.
+    //
+    template <class T>
+    void getGriddedData(casacore::Array<T>& griddedData);
+    void GridToData(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData);
+    //    casacore::Cube<casacore::Complex>& GridToData_p(VBStore& vbs,const casacore::Array<casacore::Complex>& griddedData); 
 
-    bool initializeHPG(VBStore& vbs, const IPosition& gridShape);
+    std::tuple<bool, CountedPtr<CFBuffer>>
+    initializeHPG(VBStore& vbs, const IPosition& gridShape);
 
     std::vector<std::complex<hpg::visibility_fp>> vis;
     std::vector<unsigned> grid_cubes, cf_cubes;

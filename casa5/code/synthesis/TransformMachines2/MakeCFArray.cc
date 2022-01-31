@@ -35,6 +35,7 @@
 #include <synthesis/TransformMachines2/CFDefs.h>
 #include <synthesis/TransformMachines2/MakeCFArray.h>
 #include <synthesis/TransformMachines2/MakeCFArray.h>
+#include <synthesis/TransformMachines2/Utils.h>
 #include <coordinates/Coordinates/SpectralCoordinate.h>
 
 using namespace casacore;
@@ -44,15 +45,6 @@ namespace casa{
   namespace refim{
     //
     //--------------------------------------------------------------------------------------------
-    //
-    // void makeMNdx(PolMapType& mndx, const bool conj)
-    // {
-    //   mndx.resize(4);
-    //   for(auto i=0;i < 4;i++)
-    // 	mndx[i].assign(Vector<int>(4,0));
-    // }
-    //
-    //-------------------------------------------------------------------------
     //
     Complex* getConvFuncArray(const double& vbPA, Vector<int>& cfShape,
 			      Vector<int>& support,
@@ -146,36 +138,15 @@ namespace casa{
     };
     //
     //-------------------------------------------------------------------------------------
-    // Two version of global function makeAWLists_p() which are slated
-    // to be out of the class
-    double makeAWLists_p(casa::refim::CFBuffer& cfb, const bool& wbAWP,
-				    const uint& user_nprojplanes,
-				    const double& imRefFreq,
-				    const double& spwRefFreq,
-				    Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-				    const int vbSPW)
-    {
-      // Get the coordiantes along the Frequency- and W-axis of the
-      // CFB.  These axis, in general, are irregularly sampled (hence
-      // the list of coordinates, rather than X_0, dX and N_x kind of
-      // coordinate system description).
-
-      Vector<Double> wVals, fVals;
-      fVals = cfb.getFreqList();
-      wVals = cfb.getWList();
-      SynthesisUtils::makeAWLists(wVals, fVals, wbAWP, user_nprojplanes, imRefFreq, spwRefFreq,
-				  wNdxList, spwNdxList, vbSPW);
-      return imRefFreq;
-    }
-    //-------------------------------------------------------------------------------------
+    // Global function slated to be out of the class
     //
     double makeAWLists_p(casa::refim::CFBuffer& cfb,
 			 const bool& wbAWP,
 			 const uint& user_wprojplanes,
 			 const ImageInterface<Float>& skyImage,
 			 const double& spwRefFreq,
-			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList,
-			 const int vbSPW)
+			 const int vbSPW,
+			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
     {
       CoordinateSystem cs = skyImage.coordinates();
       Int index= cs.findCoordinate(Coordinate::SPECTRAL);
@@ -190,7 +161,7 @@ namespace casa{
       fVals = cfb.getFreqList();
       wVals = cfb.getWList();
       SynthesisUtils::makeAWLists(wVals, fVals, wbAWP, user_wprojplanes, imRefFreq, spwRefFreq,
-				  wNdxList, spwNdxList, vbSPW);
+				  vbSPW, wNdxList, spwNdxList);
       return imRefFreq;
     }
     //
@@ -208,12 +179,7 @@ namespace casa{
 			     const int& nDataPol,
 			     Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
     {
-      // bool newSpwDetected=(cachedVBSpw_p != vbSpw_l);
-      // bool reloadCFs = (( newSpwDetected &&             // when data for a new SPW arrives,
-      // 			  (user_wprojplanes > 1)    && (wbAWP==true)) // if WB A-term and w-term corrections are both requested
-      // 			||(initialized_p==false));      // if this is the first-pass
-
-      bool reloadCFs = needNewCF(vbSpw_l, user_wprojplanes, wbAWP);
+      bool reloadCFs = SynthesisUtils::needNewCF(cachedVBSpw_p, vbSpw_l, user_wprojplanes, wbAWP,initialized_p==false);
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
       std::shared_ptr<hpg::RWDeviceCFArray> rwdcfa_sptr;
 
@@ -239,8 +205,8 @@ namespace casa{
 
 	  double imRefFreq_l = makeAWLists_p(cfb_l, wbAWP,  user_wprojplanes,
 					     skyImage, spwRefFreq,
-					     wNdxList, spwNdxList,
-					     vbSpw_l);
+					     vbSpw_l,
+					     wNdxList, spwNdxList);
 
 	  double vbPA=360.0;
 	  int nGridPol = skyImage.shape()[2];
@@ -259,289 +225,6 @@ namespace casa{
 	  rwdcfa_sptr = std::move(std::get<1>(ret));
 	}
       return std::make_tuple(reloadCFs, cachedVBSpw_p, cfsi, rwdcfa_sptr);
-    }
-    //
-    //--------------------------------------------------------------------------------------------
-    //
-    std::tuple<bool,                   // If new CFs were loaded (reloadCFs)
-	       int,                    // The SPW ID for which the CFs were loaded
-	       hpg::CFSimpleIndexer,   // The corresponding CFSI.  This should be used in AWVRHPG to fill hpg::VisData
-	       casa::refim::MyCFArray> // The cfArray.  Use it if reloadCFs==true
-    MakeCFArray::makeCFArray(const bool& wbAWP, const int& user_wprojplanes,
-			     const ImageInterface<Float>& skyImage,
-			     const Vector<int>& polMap,
-			     CountedPtr<casa::refim::CFStore2> cfs2_l,
-			     const int& vbSpw_l, const double& spwRefFreq,
-			     const int& nDataPol,
-			     //VisBuffer2 *vb_l,
-			     //CountedPtr<vi::VisibilityIterator2> vi2,
-			     Vector<Int>& wNdxList, Vector<Int>& spwNdxList)
-    {
-      // bool newSpwDetected=(cachedVBSpw_p != vbSpw_l);
-      // bool reloadCFs = (( newSpwDetected &&   // when data for a new SPW arrives,
-      // 			  (nw > 1)    && (wbAWP==true))); // if WB A-term and w-term corrections are both requested
-      // //      ||(hpgGridder_p==NULL));            // if the HPG is uninitialized (first-pass)
-      
-      bool reloadCFs = needNewCF(vbSpw_l, user_wprojplanes, wbAWP);
-      hpg::CFSimpleIndexer cfsi({1,false},{1,false},{1,true},{1,true}, 1);
-      casa::refim::MyCFArray cfArray;
-      
-      if (reloadCFs)
-	{
-	  cachedVBSpw_p = vbSpw_l;
-	  
-	  CoordinateSystem cs = skyImage.coordinates();
-	  Int index= cs.findCoordinate(Coordinate::SPECTRAL);
-	  SpectralCoordinate spCS = cs.spectralCoordinate(index);
-	  double imRefFreq_l = spCS.referenceValue()(0);
-	  
-	  cerr << "SPW ID: " << vbSpw_l << endl;
-	  //	  cerr << "FIELD ID: " << vb_l->fieldId()[0] << endl;
-	  
-	  Vector<Int> ant1List, ant2List;
-	  Vector<Quantity> paList;
-	  ant1List = cfs2_l->getAnt1List();
-	  ant2List = cfs2_l->getAnt2List();
-	  paList   = cfs2_l->getPAList();
-	  Quantity dPA(360.0,"deg");
-	  int a1=0, a2=0;
-	  //CountedPtr<casa::refim::CFBuffer> cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
-	  casa::refim::CFBuffer& cfb_l = *cfs2_l->getCFBuffer(paList[0], dPA, ant1List(a1), ant2List(a2));
-	  
-	  int tspw=(user_wprojplanes == 1)?-1:vbSpw_l;
-	  double spwRefFreq_l =spwRefFreq;//vb_l->subtableColumns().spectralWindow().refFrequency()(vbSpw_l);
-	  
-	  makeAWLists_p(cfb_l, wbAWP,  user_wprojplanes,
-			imRefFreq_l, spwRefFreq_l,
-			wNdxList, spwNdxList,
-			tspw);
-	  
-	  
-	  double vbPA=360.0;
-	  int nGridPol = skyImage.shape()[2]; 
-	  //	  int nDataPol  = vb_l->flagCube().shape()[0];
-	  cfsi = makeCFArray_p(cfArray, vbPA, imRefFreq_l,
-			       cfb_l, nGridPol, nDataPol,polMap,
-			       wNdxList, spwNdxList);
-	  
-	}
-      
-      return std::make_tuple(reloadCFs, cachedVBSpw_p, cfsi, cfArray);
-    }
-    //
-    //--------------------------------------------------------------------------------------------
-    //
-    hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
-    MakeCFArray::makeDeviceCFArray(const casa::refim::MyCFArray& cfArray, hpg::Device dev)
-    {
-      std::vector<
-	std::tuple<std::array<unsigned, hpg::CFArrayShape::rank - 1>,
-		   std::vector<hpg::CFArray::value_type>>> devCFBuf;
-      std::string version;
-      for (uint i=0; i<cfArray.num_groups(); i++)
-	{
-	  auto minsize = std::get<1>(cfArray.min_buffer_size(dev, i));
-	  std::vector<hpg::CFArray::value_type> reformedCFA(minsize);
-	  auto maybe_version = cfArray.copy_to(dev, hpg::Device::OpenMP, i, reformedCFA.data());
-	  if (hpg::is_error(maybe_version))
-	    {
-	      throw(AipsError("Error in makeDeviceCFArray()->cfArray.copy_to()")); // In the fullness of time, throw a specialization of AipsError
-	    }
-	  version = hpg::get_value(maybe_version); // note: this string will not change from one group to another
-	  devCFBuf.emplace_back(cfArray.extents(i), std::move(reformedCFA)); // or equivalent (push_back(), etc)
-	}
-      return DeviceCFArray::create(version, cfArray.oversampling(), std::move(devCFBuf));
-    }
-    //
-    //--------------------------------------------------------------------------------------------
-    //
-    hpg::CFSimpleIndexer
-    MakeCFArray::makeCFArray_p(casa::refim::MyCFArray& cfArray,
-		  const double& vbPA, const double& imRefFreq,
-		  casa::refim::CFBuffer& cfb,
-		  //VBStore& vbs,
-		  const Int& nGridPol, const Int& nDataPol,
-		  const Vector<Int>& polMap,
-		  Vector<Int>& wNdxList,
-		  Vector<Int>& spwNdxList)
-    {
-      LogIO log_l(LogOrigin("MakeCFArray","makeCFArray_p"));
-      
-      
-      Int nWCF=1, nFreqCF, nPolCF;
-      Vector<float> sampling(2);
-      Vector<Int> support(2), cfShape;
-      Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
-      
-      //  Double vbPA  = vbs.paQuant_p.getValue("rad");
-      Double cfRefFreq,dataWVal,fIncr, wIncr;
-      
-      //  CountedPtr<CFBuffer> cfb = (*vb2CFBMap_p)[irow];
-      cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
-      
-      nWCF = wNdxList.nelements();
-      nFreqCF = spwNdxList.nelements();
-      
-      // Get the oversampling parameter.
-      {
-	Float s;
-	int dummyWNdx=0;
-	
-	int refSpw;
-	//Double ref =
-	SynthesisUtils::stdNearestValue(fVals.tovector(),
-					imRefFreq,//vbs.imRefFreq_p,
-					refSpw);
-	cerr << "RefSpw, W, F, RefFreq: "
-	     << refSpw << " " << wVals.nelements() << " " << fVals.nelements() << " " << imRefFreq
-	     << endl;
-	
-	cfb.getParams(cfRefFreq, s, support(0), support(1),refSpw,dummyWNdx,0);
-	sampling(0) = sampling(1) = SynthesisUtils::nint(s);
-      }
-      
-      nPolCF=0;
-      std::map<int,int> p2m; // MP: map of mNdx[][] value to mueller index for CFArray
-      if (cfArray.oversampling()==0)
-	{
-	  //unsigned nc=mNdx[0].shape()(0);
-	  uint nr=mNdx.shape()(0);
-	  for (uint r=0;r<nr;r++)
-	    {
-	      // MP: the use of "p2m" fixes the issue mentioned below
-	      for (uint c=0;c<mNdx[r].shape()[0];c++) {
-		auto p = mNdx[r][c];
-		if (p >= 0 && p2m.count(p) == 0) {
-		  auto m = p2m.size();
-		  p2m[p] = m;
-		}
-	      }
-	      // This assumes that all entries are unique elements of
-	      // the Mueller matrix.  In effect, this ignores symmetries
-	      // in the Mueller matrix elements, which can (should?) be
-	      // exploited to reduce memory footprint.
-	      // SB: nPolCF += conjMNdx[r].shape()(0); 
-	      cerr  << mNdx[r] << endl;
-	    }
-	  nPolCF = p2m.size();
-	  log_l << "CFBuffer shape (nW x nF x nPol): " << nWCF << " x " << nFreqCF << " x " << nPolCF << LogIO::POST;
-	  
-	  unsigned nCF; 
-	  nCF = nWCF * nFreqCF;
-	  log_l << "Setting cfArray size: " << "nCF: " << nCF << " x " << nPolCF << " sampling: " << sampling(0) << LogIO::POST;
-	  
-	  cfArray.setSize((unsigned)(nCF),(unsigned)sampling(0));
-	}
-      
-      // CFSimpleIndexer(
-      //   const axis_desc_t& baseline_class,
-      //   const axis_desc_t& time,
-      //   const axis_desc_t& w_plane,
-      //   const axis_desc_t& frequency,
-      //   unsigned mueller)
-      
-      //                               nBLType, nTime/PA, nW, nFreq, nPol
-      hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nWCF,true},{nFreqCF,true}, nPolCF);
-      double paTolerance = 360.0;
-      unsigned iGrp=0; // HPG Group index
-      for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
-	{
-	  for(int iW=0; iW < nWCF; iW++)   // CASA CF W-index
-	    {
-	      for(int ipol=0; ipol < nDataPol; ipol++)  // CASA CF Pol-index
-		{  
-		  Int targetIMPol=polMap(ipol);
-		  if ((targetIMPol>=0) && (targetIMPol<nGridPol)) 
-		    {
-		      // mNDX MAP NEEDS TO BE SET PROPERLY
-		      // mNDX MAP NEEDS TO BE SET PROPERLY
-		      Vector<int> mRow = mndx_p[targetIMPol];
-		      // mNDX MAP NEEDS TO BE SET PROPERLY
-		      // mNDX MAP NEEDS TO BE SET PROPERLY
-		      //Vector<int> mRow(1,0);
-		      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
-		      // visVecElements is gridded using the convFuncV and added to the target grid.
-		      
-		      for (uInt mCols=0;mCols<mRow.nelements(); mCols++) 
-			{
-			  if (mRow[mCols] < 0) break;
-			  
-			  //int visVecElement=mCols;
-			  int muellerElement;
-			  Complex* convFuncV=NULL;
-			  //if (hpgCFInit==0)
-			  {
-			    int fNdx=spwNdxList[iFreq];
-			    int wNdx=wNdxList[iW];
-			    
-			    convFuncV=getConvFuncArray(vbPA,cfShape, support,muellerElement,
-						       cfb, dataWVal,
-						       fNdx, wNdx,
-						       mndx_p, conj_mndx_p,
-						       targetIMPol,//ipol,
-						       mCols,
-						       paTolerance);
-			    //                                 (BL, PA, W, Freq, Pol)
-			    hpg::CFCellIndex cfCellNdx(0,0,wNdx,fNdx,(mndx_p[targetIMPol][mCols])); // MP: last arg changed from mNdx[ipol][mCols]
-			    //			hpg::CFCellIndex cfCellNdx(0,0,dummyNdx,iCF,(mNdx[ipol][mCols])); // MP: last arg changed from mNdx[ipol][mCols]
-			    // SB: Check if p2m.at(mNdx[ipol][mCols] should go to mNdx[ipol][mCols]
-			    // tt[0] ==> pol
-			    // tt[1] ==> cube : should always be 0
-			    // tt[2] ==> group : linearized index from (BLType, PA, W, SPW)
-			    std::array<unsigned, 3> tt=cfsi.cf_index(cfCellNdx);
-			    cfArray.resize(iGrp,cfShape(0), cfShape(1));//This allocates internal buffers in CFArray.
-			    // SB: cfArray.setValues(convFuncV, iCF, cfShape(0), cfShape(1), mNdx[ipol][mCols], 0); 
-			    
-			    // cfArray.setValues(convFuncV, tt[2], cfShape(0), cfShape(1), tt[0], tt[2]);
-			    
-			    // Load pixel array only if the cfArray is
-			    // to be sent to the device.  This function
-			    // can then be re-used to determine the
-			    // largest CFArrayShape.
-			    
-			    //if (send_to_device)
-			    cfArray.setValues(convFuncV, iGrp, cfShape(0), cfShape(1), tt[0], tt[1]);
-			    if (ipol==0) cerr << support[0] << " ";
-			  }
-			}
-		    }
-		} // Pol loop
-	      //
-	      // In libhpg, each CASA CF (with all the required
-	      // polarization planes) is a single Group in CFArray.  So
-	      // inrement the group index after loading each CASA CF
-	      // (including all the required polarization planes).  This
-	      // liearizes the BLType, PA/Time, W and SPW indexes (BLType
-	      // and PA indexes when those loops are added above).
-	      //
-	      iGrp++;
-	    } // W loop
-	  if (nWCF > 1) iGrp=0;
-	} // Freq loop
-      cerr << endl;
-      // hpg::opt_t<hpg::Error> err;
-      
-      // if (send_to_device)
-      //   {
-      // 	// allocate_convolution_function_region() should be called
-      // 	// *once* with the CFArray with the *largest* memory footprint
-      // 	// for the problem.  Currently, the largetst CFArray will be
-      // 	// for SPW=0.  This allocation will therefore happen in the
-      // 	// call to set_convolution_function() internally and will not
-      // 	// happen again (since all other CFArrays will be smaller).
-      // 	//
-      // 	// However in general, the largets CFArray for the problem
-      // 	// should be determined and allocation made once.
-      // 	//err= hpgGridder_p->allocate_convolution_function_region(&cfArray);
-      
-      // 	// log_l << "Sending CFs..." << LogIO::POST;
-      // 	//if (!err)
-      // 	err=hpgGridder_p->set_convolution_function(hpg::Device::OpenMP, std::move(cfArray));
-      //   }
-      
-      //    std::tuple<hpg::CFSimpleIndexer> retup = std::make_tuple(cfsi);
-      //    return retup;
-      return cfsi;
     }
     //
     //--------------------------------------------------------------------------------------------
@@ -631,7 +314,6 @@ namespace casa{
       //   unsigned mueller)
       //                               nBLType, nTime/PA, nW, nFreq, nPol
       hpg::CFSimpleIndexer cfsi({1,false},{1,false},{nWCF,true},{nFreqCF,true}, nPolCF);
-      double paTolerance = 360.0;
       unsigned iGrp=0; // HPG Group index
 
       // Determine the size of the Mueller (poln) axis for CFArray.
@@ -683,6 +365,7 @@ namespace casa{
       std::shared_ptr<hpg::RWDeviceCFArray> rwDCFArray = std::move(hpg::get_value(err_or_val));
       //-------------------------------------------------------------------------------------------------
 
+      double paTolerance = 360.0;
       iGrp=0; // HPG Group index
       for(int iFreq=0; iFreq < nFreqCF; iFreq++) // CASA CF Freq-index
     	{

@@ -236,6 +236,147 @@ namespace casa
 	
 	return *image;
       }
+      //
+      //------------------------------------------------------------
+      // version for use with HPG
+      //
+      virtual void initializeToVis(casacore::ImageInterface<casacore::Complex>& iimage,
+				   const vi::VisBuffer2& vb)
+      {
+	//    initializeToVisDP(iimage, vb);
+	LogIO log_l(LogOrigin("AWProjectWBFTNewHPG", "initializeToVis[R&D]"));
+	image=&iimage;
+    
+	ok();
+    
+	init();
+	makingPSF = false;
+	initMaps(vb);
+	//visResampler_p->setMaps(chanMap, polMap);
+    
+	findConvFunction(*image, vb);
+	if (isDryRun) return;
+	//  
+	// Initialize the maps for polarization and channel. These maps
+	// translate visibility indices into image indices
+	//
+
+	nx    = image->shape()(0);
+	ny    = image->shape()(1);
+	npol  = image->shape()(2);
+	nchan = image->shape()(3);
+    
+	//
+	// If we are memory-based then read the image in and create an
+	// ArrayLattice otherwise just use the PagedImage
+	//
+
+	isTiled=false;
+
+	{
+	  IPosition gridShape(4, nx, ny, npol, nchan);
+	  griddedData.resize(gridShape);
+	  griddedData=Complex(0.0);
+      
+	  IPosition stride(4, 1);
+	  IPosition blc(4, (nx-image->shape()(0)+(nx%2==0))/2,
+			(ny-image->shape()(1)+(ny%2==0))/2, 0, 0);
+	  IPosition trc(blc+image->shape()-stride);
+	
+	  IPosition start(4, 0);
+	  griddedData(blc, trc) = image->getSlice(start, image->shape());
+	
+	  arrayLattice = new ArrayLattice<Complex>(griddedData);
+	  lattice=arrayLattice;
+	}
+
+	// log_l << LogIO::DEBUGGING << "Starting FFT of image" << LogIO::POST;
+    
+	// Vector<Float> sincConv(nx);
+	// Float centerX=nx/2;
+	// for (Int ix=0;ix<nx;ix++) 
+	//   {
+	// 	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	// 	if(ix==centerX) sincConv(ix)=1.0;
+	// 	else            sincConv(ix)=sin(x)/x;
+	// 	sincConv(ix) = 1.0;
+	//   }
+    
+	// //    Vector<Complex> correction(nx);
+	// //
+	// // Do the Grid-correction
+	// //
+	// //    if(0) //UUU
+	// // {
+	// //   String fileName(visResampler_p->name()+"_modelimage.im");
+	// //   storeImg(fileName, *image,true);
+	// // }
+
+	// if(cfCache_p->avgPBReady()) //SB
+	// {
+	//   //      normalizeAvgPB();
+      
+	//   IPosition cursorShape(4, nx, 1, 1, 1);
+	//   IPosition axisPath(4, 0, 1, 2, 3);
+	//   LatticeStepper lsx(lattice->shape(), cursorShape, axisPath);
+	//   LatticeIterator<Complex> lix(*lattice, lsx);
+	  
+	//   verifyShapes(avgPB_p->shape(), image->shape());
+	//   Array<Float> avgBuf; avgPB_p->get(avgBuf);
+	//   // If the total-power sensitivity pattern peak is too low, warn
+	//   // the user.  This usually is indicative of a rat somewhere in
+	//   // the pipes upstream...
+	//   if ((sensitivityPatternQualifier_p==0) && (max(avgBuf) < 1e-04))
+	// 	log_l << "Normalization by PB requested but either PB was not"
+	// 	      <<" found in the cache or is ill-formed. Peak = "
+	// 	      << max(avgBuf)// << " " << sensitivityPatternQualifier_p
+	// 	      << LogIO::WARN << LogIO::POST;
+	  
+
+	//   LatticeStepper lpb(avgPB_p->shape(),cursorShape,axisPath);
+	//   LatticeIterator<Float> lipb(*avgPB_p, lpb);
+
+	//   Vector<Complex> griddedVis;
+	//   //
+	//   // Grid correct in anticipation of the convolution by the
+	//   // convFunc.  Each polarization plane is corrected by the
+	//   // appropraite primary beam.
+	//   //
+	//   for(lix.reset(),lipb.reset();!lix.atEnd();lix++,lipb++) 
+	// 	{
+	// 	  Int iy=lix.position()(1);
+	// 	  //	  gridder->correctX1D(correction,iy);
+	// 	  griddedVis = lix.rwVectorCursor();
+	  
+	// 	  Vector<Float> PBCorrection(lipb.rwVectorCursor().shape());
+	// 	  PBCorrection = lipb.rwVectorCursor();
+	// 	  for(int ix=0;ix<nx;ix++) 
+	// 	    {
+	// 	      if (doPBCorrection)
+	// 		{
+	// 		  PBCorrection(ix) = pbFunc(PBCorrection(ix),pbLimit_p)*(sincConv(ix)*sincConv(iy));
+	// 		  lix.rwVectorCursor()(ix) /= (PBCorrection(ix));
+	// 		}
+	// 	      else 
+	// 		lix.rwVectorCursor()(ix) /= (1.0/(sincConv(ix)*sincConv(iy)));
+	// 	    }
+	// 	}
+	// }
+	// //
+	// // Now do the FFT2D in place
+	// //
+	// // {
+	// //   String fileName(visResampler_p->name()+"_modelimage.afternorm.im");
+	// //   storeImg(fileName, *image,true);
+	// // }
+
+	// LatticeFFT::cfft2d(*lattice);
+	// // {
+	// //   String fileName(visResampler_p->name()+"_modelimage.afterfft.im");
+	// //   storeArrayAsImage(fileName, image->coordinates(),griddedData);
+	// // }
+	// log_l << LogIO::DEBUGGING << "Finished FFT" << LogIO::POST;
+      }
       
     private:
       

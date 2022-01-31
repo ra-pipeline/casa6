@@ -299,7 +299,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awproject"});
 #endif // ROADRUNNER_USE_HPG
       i=1;clgetSValp("cfcache", CFCache,i);
-      i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","residual"});
+      i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","residual","predict"});
       i=1;clgetBValp("wbawp", WBAwp,i); 
       i=1;clgetSValp("field", fieldStr,i);
       i=1;clgetSValp("spw", spwStr,i);
@@ -375,7 +375,8 @@ bool mdFromString(casacore::MDirection &theDir, const casacore::String &in)
    return rstat;
 }
 
-std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Int> > > makeTheChanSelMap(MSSelection& mss)
+std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Int> > >
+makeTheChanSelMap(MSSelection& mss)
 {
   Matrix<Int> mssChanSel = mss.getChanList();
   IPosition mssChanSelShape=mssChanSel.shape();
@@ -453,7 +454,7 @@ PagedImage<Complex> makeEmptySkyImage(VisibilityIterator2& vi2,
   casacore::Block<const casacore::MeasurementSet *> msList(1); msList[0]=&selectedMS;
   CoordinateSystem csys = imageParams.buildCoordinateSystem(vi2,makeTheChanSelMap(msSelection),msList);
   IPosition imshape(4,imSize(0),imSize(1),imStokes,imNChan);
-  return PagedImage<Complex>(imshape, csys, imageParams.imageName);
+  return PagedImage<Complex>(imshape, csys, imageParams.imageName+".tmp");
 }
 //
 //-------------------------------------------------------------------------
@@ -1001,7 +1002,8 @@ int gridderEngine(ThreadCoordinator& thcoord,
 		  const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 		  const bool doPSF,
 		  const casa::refim::FTMachine::Type dataCol,
-		  int& nVB
+		  int& nVB,
+		  std::string& imagingMode
  		  )
 {
   int vol=0;
@@ -1017,7 +1019,14 @@ int gridderEngine(ThreadCoordinator& thcoord,
       else
   	vb_g->setVisCube(vb_g->visCube());
 
-      ftm->put(*vb_g,-1,doPSF);
+      if (imagingMode=="predict")
+	{
+	  ftm->get(*vb_g,0);
+	  vi2_g->writeVisModel(vb_g->visCubeModel());
+	}
+      else
+	ftm->put(*vb_g,-1,doPSF);
+
       vol+=vb_g->nRows();
       // If EoD is not set, and this is the first VB for the current
       // SPW, CFs would be sent to the device via ftm->put(). So
@@ -1137,19 +1146,8 @@ readMNdxText(const string& fileName)
   std::vector<std::vector<int>> mat;
   std::ifstream ifs(fileName);
 
-  try
-    {
-      if (!ifs)
-	throw(AipsError(String("Error in reading file "+fileName)));
-    }
-  catch (AipsError &e)
-    {
-      // If fileName was not found or readable, set up for Stokes-I
-      // imaging with visibility 4-vector using only the parallel
-      // hands data.
-      mat={{0,-1,-1,1}};
-      return mat;
-    }
+  if (!ifs)
+    throw(AipsError(String("Error in reading file "+fileName)));
 
   auto split = [] (const std::string &s) -> std::vector<int> 
 	  {
@@ -1174,17 +1172,80 @@ readMNdxText(const string& fileName)
 }
 //
 //--------------------------------------------------------------------------------------------
+// Function to build the vis-to-imageplane map (and it's conjugate).
 //
+// If the named file exist, it is expect to have the the map.
+// Validation of the contents of this file is not yet complete.  If
+// the file reading fails, a map is built based on the number grid
+// planes and lenght of the vis vector. A warning message is given
+// with the generated map and that the named file could not be read.
+//
+// The maps constructed here are translated in HPGVisBuffer to be
+// consistent with the minimum-set visibility data that is transported
+// to the GPU.
 std::tuple<PolMapType, PolMapType>
 makeMNdx(const string& fileName,
-	 const int& nDataPlanes,
+	 const Vector<int>& polMap,
 	 const int& nGridPlanes)
 {
   PolMapType mndx,conj_mndx;
+  uint nDataPlanes=polMap.nelements();
   {
     std::vector<std::vector<int>> tt;
-    tt = readMNdxText(fileName);
+    try
+      {
+	tt = readMNdxText(fileName);
+      }
+    catch (AipsError &e)
+      {
+	// If fileName was not found or was unreadable, built a
+	// vis-to-image map based on number of image plane and length
+	// of vis vector.
+	LogIO log_l(LogOrigin("roadrunner","makeMNdx"));
+	log_l << e.what() << LogIO::WARN << LogIO::POST;
 
+	// Resize and initialize the vis-to-image-planes map.
+	// tt.shape = nGridPlanes rows x nDataPlanes columns
+	tt.resize(nGridPlanes);
+	{
+	  for(uint i=0; i<tt.size(); i++)
+	    {
+	      tt[i].resize(nDataPlanes,-1);
+	      // Special case where all visibilities map to a single
+	      // image plane.
+	      if (nGridPlanes==1)
+		{
+		  uint k=0;
+		  for(uint j=0; j < tt[i].size(); j++)
+		    {
+		      if (polMap[j] >= 0) tt[i][j] = k++;
+		      else tt[i][j]=polMap[j];
+		    }
+		}
+	      else
+		// Diagonal Mueller map.
+		tt[i][i] = i;
+	    }
+	}
+	// Some user support...
+	{
+	  log_l << "Setting Mueller map to ";
+
+	  for( auto row : tt)
+	    {
+	      log_l << "| ";
+	      for (auto col : row)
+		log_l << col << " ";
+	      log_l << "|";
+	    }
+	  log_l<<LogIO::POST;
+
+	  log_l << "If this is not correct, to override it please provide a file named stokesI.mndx "
+                << "with the mapping between image planes and visibility polarization vector."
+		<< LogIO::POST;
+	}
+    }
+    
     // Convert from STL to CASACore vector
     mndx.resize(tt.size());
     int i=0;
@@ -1198,7 +1259,7 @@ makeMNdx(const string& fileName,
   }
 
   // Do some elemintary error checks
-  if ((mndx.nelements() < (uint)nGridPlanes) || (mndx[0].nelements() != (uint)nDataPlanes))
+  if ((mndx.nelements() < (uint)nGridPlanes) || (mndx[0].nelements() != nDataPlanes))
     {
       LogIO log_l(LogOrigin("roadrunner","makeMNdx"));
       log_l << "Expected Mueller index of shape "
@@ -1210,10 +1271,10 @@ makeMNdx(const string& fileName,
   conj_mndx.assign(mndx);
   
   // Make the equivalent conj MNdx.  Is this general enough to make conj_mndx from mndx?
-  for(auto i=nGridPlanes-1,  ii=0;
+  for(int i=nGridPlanes-1,  ii=0;
       (i>=0) && (ii<nGridPlanes);
       i--,ii++)
-    for (auto j=nDataPlanes-1, jj=0;
+    for (int j=nDataPlanes-1, jj=0;
 	 (j>=0) && (jj<nDataPlanes);
 	 j--,jj++)
       conj_mndx[ii][jj] = mndx[i][j];
@@ -1441,8 +1502,8 @@ int main(int argc, char **argv)
       fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
     vi2_g->setFrequencySelection (fsel);
   }
-  //  vi::VisBuffer2
-    vb_g=vi2_g->getVisBuffer();
+  // Global VB (seems to be needed for multi-threading)
+  vb_g=vi2_g->getVisBuffer();
 
   //
   //-------------------------------------------------------------------
@@ -1465,8 +1526,8 @@ int main(int argc, char **argv)
                                               imSize, cellSize, phaseCenter,
                                               stokes, refFreqStr, mode);
   PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
-  if (cmplxGridName=="")
-    cgrid.table().markForDelete();
+  //  if (cmplxGridName=="")
+  cgrid.table().markForDelete();
 
   weightor(*vi2_g,
            cgrid.coordinates(), // CSys of the sky image
@@ -1545,7 +1606,10 @@ int main(int argc, char **argv)
   // needs to be carefully worked out.
   if (!normalize) ftm_g->setPBReady(true);
 
-  ftm_g->initializeToSky(cgrid, weight, *vb_g);
+  if (imagingMode=="predict")
+    ftm_g->initializeToVis(cgrid,*vb_g);
+  else
+    ftm_g->initializeToSky(cgrid, weight, *vb_g);
   int n=0;
   //Timer tvi;
   // Vector<refim::VBStore> vbsList;
@@ -1580,11 +1644,11 @@ int main(int argc, char **argv)
 
   Vector<int> chanMap, polMap;
   visResampler->getMaps(chanMap, polMap);
-  int nDataPlanes = polMap.nelements();
+  //uint nDataPlanes = polMap.nelements();
   int nGridPlanes = skyImage.shape()[2]; 
   PolMapType mndx, conj_mndx;
   {
-    auto ret = makeMNdx(std::string("stokesI.mndx"), nDataPlanes, nGridPlanes);
+    auto ret = makeMNdx(std::string("stokesI.mndx"), polMap, nGridPlanes);
     mndx      = std::get<0>(ret);
     conj_mndx = std::get<1>(ret);
 
@@ -1632,6 +1696,20 @@ int main(int argc, char **argv)
   double griddingEngine_time=0;
   int spwNdx=0;
   int nVB=0;
+
+  // The loop over data below blocks till the ThreadCoordinator
+  // (thcoord) gets the CFReady signal issued by the CFServer.  After
+  // this signal is received, the current CFSI (cfsi_g) and the device
+  // CFArray (dcfa_sptr_g) are set for the vis resampler if a new CF
+  // set is available (due to change in VB SPW ID).  The CFArray is
+  // then sent to the device via gridderEngine()(currently sent via
+  // AWVRHPG::initGridder2()!), a CFSent signal is issued (in
+  // gridderEngine()) and gridding triggered.  CFSever blocks till it
+  // gets the CFSent signal, after which it starts filling the
+  // DeviceCFArray with the next CF set in parallel with gridding
+  // which is always in the main thread, and issues a CFReady signal
+  // when the DeviceCFArray is ready for use.
+  //
   for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
     {
       vi2_g->origin(); // So that the global vb is valid
@@ -1649,14 +1727,6 @@ int main(int argc, char **argv)
 	  if (visResampler->set_cf(dcfa_sptr_g)==false)
 	      throw(AipsError("Device CFArray pointer is null in CFServer"));
 	}
-      // gridderEngine blocks till it gets the CFReady signal from
-      // CFServer.  It then starts sending the DeviceCFArray
-      // (currently sent via AWVRHPG::put()!) and issues a CFSent
-      // signal after it finishes. CFSever blocks till it gets the
-      // CFSent signal, after which it starts filling the
-      // DeviceCFArray with the next CF set, and issues a CFReady
-      // signal when the DeviceCFArray is ready for use.
-
       std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
 	= std::chrono::steady_clock::now();
 
@@ -1664,7 +1734,8 @@ int main(int argc, char **argv)
 			 ftm_g,
       			 doPSF,
       			 dataCol,
-			 nVB);
+			 nVB,
+			 imagingMode);
 
       std::chrono::duration<double> tt = std::chrono::steady_clock::now() - griddingEngine_start;
       griddingEngine_time += tt.count();
@@ -1712,14 +1783,25 @@ int main(int argc, char **argv)
   }
 
   // complete the gridding only on the root, after reduction
-  if (isRoot)
+  if (isRoot && (imagingMode!="predict"))
     {
       griddingTime += timer.real();
       log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;
+
+      if (cmplxGridName!="")
+	visResampler->saveGriddedData(cmplxGridName+".vis",cgrid.coordinates());
+
+      // Do the FFT of the grid on the device and get the grid and
+      // weights to the CPU memory.
+      //
+      // The call sequence is is
+      // AWProjectWBFT->finalizeToSky()-->AWVisResamplerHPG::finalizeToSky()-->[GPU
+      // FFT + gatherGrids()].  This gets the image to the FMT
+      // griddedData object, which is set to be the cgrid
+      // PagedImage<Complex> in roadrunner via FTM::initializeToSky().
       ftm_g->finalizeToSky();
 
-      // Get the weights and do the FFT.  Do nothing with the
-      // weights for now.  normalize=True will divide the FFT'ed
+      // Normalize the image.  normalize=True will divide the FFT'ed 
       // image by the weights (which is SoW)
       //
       //Bool normalize=false;
@@ -1743,9 +1825,6 @@ int main(int argc, char **argv)
           // Split any extension in imageName to construct a name with
           // same base name and extension given by sowImageExt
           std::string baseName=imageName;
-          // std::vector<std::string> svec;
-          // split(baseName,svec,'.');
-          // for (unsigned i=0; i<svec.size()-1;i++) baseName.append(svec[i]);
           baseName=remove_extension(imageName);
 
           PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
@@ -1770,7 +1849,7 @@ int main(int argc, char **argv)
   //detach the ms for cleaning up
   subMS = MeasurementSet();
   selectedMS = MeasurementSet();
-  log_l << "...done finalizing gridding" << LogIO::POST;
+  log_l << "...done" << LogIO::POST;
   tpl_finalize();
   return result;
 }

@@ -49,8 +49,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Global methods
     //--------------------------------------------------------------------------------------------
     //
-    void makeMNdx(PolMapType& mndx, const bool conj=false);
-    //
     //-------------------------------------------------------------------------
     //
     Complex* getConvFuncArray(const double& vbPA, Vector<int>& cfShape,
@@ -62,6 +60,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			      const casa::refim::PolMapType& conjMNdx,
 			      const int& ipol, const uint& mCol,
 			      const double& paTolerance);
+    double makeAWLists_p(casa::refim::CFBuffer& cfb,
+			 const bool& wbAWP,
+			 const uint& user_wprojplanes,
+			 const ImageInterface<Float>& skyImage,
+			 const double& spwRefFreq,
+			 const int vbSPW,
+			 Vector<Int>& wNdxList, Vector<Int>& spwNdxList);
     //
     // The MakeCFArray class definition
     //-------------------------------------------------------------------------
@@ -77,36 +82,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //
       //--------------------------------------------------------------------------------------------
       //
-      hpg::rval_t<std::unique_ptr<hpg::DeviceCFArray>>
-      makeDeviceCFArray(const casa::refim::MyCFArray& cfArray, hpg::Device dev);
-      //
-      //--------------------------------------------------------------------------------------------
-      //
-      bool needNewCF(const int vbSpw, const int user_nprojplanes,
-		 const bool wbAWP)
-      {
-	bool newSpwDetected=(cachedVBSpw_p != vbSpw);
-	bool reloadCFs = (( newSpwDetected &&             // when data for a new SPW arrives,
-			    (user_nprojplanes > 1)    && (wbAWP==true)) // if WB A-term and w-term corrections are both requested
-			  ||(initialized_p==false));      // if this is the first-pass
-	return reloadCFs;
-      }
-      //
-      //--------------------------------------------------------------------------------------------
-      //
-      std::tuple<bool, // If new CFs were loaded (reloadCFs)
-		 int,  // The SPW ID for which the CFs were loaded
-		 hpg::CFSimpleIndexer, // The corresponding CFSI.  This should be used in AWVRHPG to fill hpg::VisData
-		 casa::refim::MyCFArray> // The cfArray.  Use it if reloadCFs==true
-      makeCFArray(const bool& wbAWP, const int& nw,
-		  const ImageInterface<Float>& skyImage,
-		  const Vector<int>& polMap,
-		  CountedPtr<casa::refim::CFStore2> cfs2_l,
-		  const int& vbSpw_l,const double& spwRefFreq,
-		  const int& nDataPol,
-		  //VisBuffer2 *vb_l,
-		  //CountedPtr<vi::VisibilityIterator2> vi2,
-		  Vector<Int>& wNdxList, Vector<Int>& spwNdxList);
       std::tuple<bool,                   // If new CFs were loaded (reloadCFs)
 		 int,                    // The SPW ID for which the CFs were loaded
 		 hpg::CFSimpleIndexer,   // The corresponding CFSI.  This should be used in AWVRHPG to fill hpg::VisData
@@ -123,18 +98,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //
       //--------------------------------------------------------------------------------------------
       //
-      hpg::CFSimpleIndexer
-      makeCFArray_p(casa::refim::MyCFArray& cfArray,
-		    const double& vbPA, const double& imRefFreq,
-		    casa::refim::CFBuffer& cfb,
-		    //VBStore& vbs,
-		    const Int& nGridPol, const Int& nDataPol,
-		    const Vector<Int>& polMap,
-		    Vector<Int>& wNdxList,
-		    Vector<Int>& spwNdxList);
       std::tuple<hpg::CFSimpleIndexer, std::shared_ptr<hpg::RWDeviceCFArray>>
-      makeRWDCFA_p(
-		   casa::refim::MyCFArrayShape& cfArrayShape,
+      makeRWDCFA_p(casa::refim::MyCFArrayShape& cfArrayShape,
 		   const double& vbPA, const double& imRefFreq,
 		   casa::refim::CFBuffer& cfb,
 		   const Int& nGridPol, const Int& nDataPol,

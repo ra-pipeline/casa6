@@ -78,6 +78,34 @@ namespace casa{
       }
   }
   
+  void storeImg(String fileName,PagedImage<Complex>& theImg, Bool writeReIm)
+  {
+    if (writeReIm)
+      {
+	ostringstream reName,imName;
+	reName << "re" << fileName;
+	{
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), reName);
+	  //LatticeExpr<Float> le(abs(theImg));
+	  LatticeExpr<Float> le(real(theImg));
+	  tmp.copyData(le);
+	}
+
+	imName << "im" << fileName;
+	{
+	  PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), imName);
+	  LatticeExpr<Float> le(arg(theImg));
+	  tmp.copyData(le);
+	}
+      }
+    else
+      {
+	PagedImage<Complex> ctmp(theImg);
+	LatticeExpr<Complex> le(theImg);
+	ctmp.copyData(le);
+      }
+  }
+  
   void storeImg(String fileName,ImageInterface<Float>& theImg)
   {
     PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
@@ -1393,9 +1421,9 @@ namespace casa{
 				     const casacore::Vector<double>& fVals,
 				     const bool& wbAWP, const uint& wprojplanes,
 				     const double& imRefFreq, const double& spwRefFreq,
+				     const int vbSPW,
 				     casacore::Vector<int>& wNdxList,
-				     casacore::Vector<int>& spwNdxList,
-				     const int vbSPW)
+				     casacore::Vector<int>& spwNdxList)
     {
       //
       // The following can be generalized to pick a subset of CFs along
@@ -1450,6 +1478,18 @@ namespace casa{
       
       return;
     }
+    bool SynthesisUtils::needNewCF(int& cachedVBSpw,
+				   const int currentVBSpw,
+				   const int nWPlanes, const bool wbAWP,
+				   const bool overrider)
+    {
+      bool d = (((cachedVBSpw != currentVBSpw) &&    // when data for a new SPW arrives, and
+		 (nWPlanes > 1) && (wbAWP==true)) || // WB AW-P (A-term *and* w-term) corrections is requested, or
+		overrider);                          // if a forced override is requested
+      if (d && (cachedVBSpw != currentVBSpw)) cachedVBSpw = currentVBSpw;
+      return d;
+    }
+
 
   template
   std::vector<Double>::iterator SynthesisUtils::Unique(std::vector<Double>::iterator first, std::vector<Double>::iterator last);
