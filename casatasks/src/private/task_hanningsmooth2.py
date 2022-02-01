@@ -1,12 +1,12 @@
 import numpy as np
-#from .mstools import write_history
+# from .mstools import write_history
 from casatasks import casalog
 import xarray
-from .cngi_io import read_ms, write_ms
+from .cngi_io import read_ms, write_ms, ms_selection
 
 
 def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan=None, antenna=None, correlation=None,
-                  timerange=None, intent=None, array=None, uvrange=None, observation=None, feed=None, datacolumn=None):
+                   timerange=None, intent=None, array=None, uvrange=None, observation=None, feed=None, datacolumn=None):
     """
     Hanning smooth frequency channel data to remove Gibbs ringing
     """
@@ -22,7 +22,8 @@ def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan
 
     # open the MS
     # TBD: add FEED to the selection criteria
-    mxds = read_ms(vis, chunks=(22000, 512, 2), spw=spw, field=field, times=timerange, baseline=antenna, scan=scan, scanintent=intent, array=array, uvdist=uvrange, observation=observation, polarization=correlation)
+    rowmap = ms_selection(vis, None, verbose=True, spw=spw, field=field, times=timerange, baseline=antenna, scan=scan, scanintent=intent, array=array, uvdist=uvrange, observation=observation, polarization=correlation)
+    mxds = read_ms(vis, rowmap, chunks=(30000, 2000, 2))
 
     # extract just the main table partitions by DDI
     xds_list = [kk for kk in mxds.attrs if kk.startswith('xds')]
@@ -40,7 +41,7 @@ def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan
         casalog.post('Apply Hanning smoothing on data')
 
     # loop over each DDI and do the hanning smooth on each datacolumn
-    window = xarray.DataArray(np.array([0.25, 0.5, 0.25]), dims=['window']) #xarray.DataArray(np.hanning(3), dims=['window'])
+    window = xarray.DataArray(np.array([0.25, 0.5, 0.25]), dims=['window'])  # xarray.DataArray(np.hanning(3), dims=['window'])
     for xn in xds_list:
         xds = mxds.attrs[xn]
         for dc in datacolumns:
@@ -48,16 +49,18 @@ def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan
             flagged_xda = xds[dc].where(xds['FLAG'] == 0) if 'FLAG' in xds.data_vars else xds[dc]
 
             # create rolling window view of dataset along channel dimension
-            rolling_xda = flagged_xda.rolling(dim={'chan':3}, min_periods=1, center=True).construct('window')
+            rolling_xda = flagged_xda.rolling(dim={'chan': 3}, min_periods=1, center=True).construct('window')
 
             # apply chan smoothing to compatible variables
-            xds[dc] = rolling_xda.dot(window).astype(xds[dc].dtype) #.chunk({'chan':32})
+            xds[dc] = rolling_xda.dot(window).astype(xds[dc].dtype)  # .chunk({'chan':32})
 
         mxds.attrs[xn] = xds
 
     # write the MS to a new output file
     # this will trigger the DAG
-    write_ms(mxds, outputvis, verbose=False)
+    write_ms(mxds, outputvis, infile=vis, append=False, portions=(None, ['DATA', 'FLAG']), all_cols=True, verbose=False)
+
+    # 'DATA', 'FLAG'
 
     # Write history to output MS, not the input ms.
     # try:
