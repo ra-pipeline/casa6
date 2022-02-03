@@ -684,10 +684,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //   wtImageFTDone_p = avgPBReady_p=false;
     // }
     // // REMOVE THIS CODE
-    if (useDoubleGrid_p)
-      makeSensitivityImage(griddedWeights_D, *avgPB_p, weights, true);
-    else
-      makeSensitivityImage(griddedWeights, *avgPB_p, weights, true);
+    if (!avgPB_p.null())
+      {
+	if (useDoubleGrid_p)
+	  makeSensitivityImage(griddedWeights_D, *avgPB_p, weights, true);
+	else
+	  makeSensitivityImage(griddedWeights, *avgPB_p, weights, true);
+      }
 
     //        if (avgPBSq_p.null()) avgPBSq_p = new TempImage<Complex>();
     //    makeSensitivitySqImage(griddedWeights, *avgPBSq_p, weights, true);

@@ -52,8 +52,10 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   //unsigned nDataChan=dataShape(1);
   unsigned nDataPol=dataShape(0);
   std::vector<hpg::VisData<N>> hpgVB=create_blank_vis_data_vector<N>(nVisPol,nVisChan,nVisRow);
+
   std::array<std::complex<hpg::visibility_fp>, N> vis;
   std::array<hpg::vis_weight_fp, N> wt;
+  std::vector<std::map<unsigned, vis_weight_fp>> channel_wt_map(hpgVB.size());
   
   const casacore::Matrix<double> UVW=casaVBS.uvw_p;
   //cerr << "SHAPE UVW " << UVW.shape() << endl;

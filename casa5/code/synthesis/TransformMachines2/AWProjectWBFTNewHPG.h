@@ -59,6 +59,8 @@ namespace casa
       
       ~AWProjectWBFTNewHPG(){};
       
+      virtual casacore::String name() const {return "AWProjectWBFTNewHPG";};
+
       // Assignment operator
       AWProjectWBFTNewHPG &operator=(const AWProjectWBFTNewHPG &other)
       {

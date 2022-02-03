@@ -52,10 +52,7 @@
 #include <casa/Utilities/Regex.h>
 #include <casa/Logging/LogFilter.h>
 #include <synthesis/TransformMachines2/test/MakeMS.h>
-#include <synthesis/TransformMachines/FTMachine.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
-//#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
-//#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines2/EVLAAperture.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
@@ -99,7 +96,7 @@ using namespace casacore;
 using namespace casa::test;
 
 #include <synthesis/TransformMachines2/test/rWeightor.cc>
-
+#include <synthesis/TransformMachines2/test/DataIterations.h>
 std::tuple<CountedPtr<refim::CFCache>,CountedPtr<refim::VisibilityResamplerBase>>
 createAWPFTMachine(const String ftmName,
 		   const String modelImageName,
@@ -177,12 +174,20 @@ createAWPFTMachine(const String ftmName,
   // Finally construct the FTMachine with the CFCache, ConvFunc and
   // Re-sampler objects.  
   //
-  theFT = new refim::AWProjectWBFTNewHPG(wprojPlane, cache/2, 
-					 cfCacheObj, awConvFunc, 
-					 visResampler,
-					 /*true */doPointing, posigdev, doPBCorr, 
-					 tile, computePAStep, pbLimit_l, true,conjBeams,
-					 useDoublePrec);
+  if (ftmName == "awphpg")
+    theFT = new refim::AWProjectWBFTNewHPG(wprojPlane, cache/2,
+					   cfCacheObj, awConvFunc,
+					   visResampler,
+					   /*true */doPointing, posigdev, doPBCorr,
+					   tile, computePAStep, pbLimit_l, true,conjBeams,
+					   useDoublePrec);
+  else
+    theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2,
+					   cfCacheObj, awConvFunc,
+					   visResampler,
+					   /*true */doPointing, posigdev, doPBCorr,
+					   tile, computePAStep, pbLimit_l, true,conjBeams,
+					   useDoublePrec);
   
   if (imagingMode=="weight")    {theFT->setFTMType(casa::refim::FTMachine::WEIGHT);}
   else if (imagingMode=="psf")  {theFT->setFTMType(casa::refim::FTMachine::PSF);}
@@ -206,8 +211,10 @@ createAWPFTMachine(const String ftmName,
   
   
   Quantity rotateOTF(rotatePAStep,"deg");
-  static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setObservatoryLocation(observatoryLocation);
-  static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+  static_cast<refim::AWProjectFT &>(*theFT).setObservatoryLocation(observatoryLocation);
+  static_cast<refim::AWProjectFT &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+  // static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setObservatoryLocation(observatoryLocation);
+  // static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
   
   //  theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
   
@@ -1008,12 +1015,13 @@ CountedPtr<refim::FTMachine> ftm_g;
 hpg::CFSimpleIndexer cfsi_g({1,false},{1,false},{1,true},{1,true}, 1);
 std::shared_ptr<hpg::RWDeviceCFArray> dcfa_sptr_g;
 
-int gridderEngine(ThreadCoordinator& thcoord,
+int gridderEngine(//ThreadCoordinator& thcoord,
 		  const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
 		  const bool doPSF,
 		  const casa::refim::FTMachine::Type dataCol,
 		  int& nVB,
-		  std::string& imagingMode
+		  std::string& imagingMode,
+		  std::function<void()> thSync
  		  )
 {
   int vol=0;
@@ -1049,14 +1057,15 @@ int gridderEngine(ThreadCoordinator& thcoord,
       // have been sent ThreadCoordinator.eod is set to true by the
       // CFServer (and the CFServer thread quits).
       //
-      if ((nVB==0) && (!thcoord.isEoD()))
-	{
-	  cerr << "gridderEngine: CFSent notification" << endl;
-	  thcoord.setCFSent(true);
-	  thcoord.newCF=false;
-	  thcoord.Notify_CFSent();
-	  dcfa_sptr_g.reset();	  
-	}
+      thSync();
+      // if ((nVB==0) && (!thcoord.isEoD()))
+      // 	{
+      // 	  cerr << "gridderEngine: CFSent notification" << endl;
+      // 	  thcoord.setCFSent(true);
+      // 	  thcoord.newCF=false;
+      // 	  thcoord.Notify_CFSent();
+      // 	  dcfa_sptr_g.reset();	  
+      // 	}
       nVB++;
     }
   return vol;
@@ -1282,10 +1291,10 @@ makeMNdx(const string& fileName,
   
   // Make the equivalent conj MNdx.  Is this general enough to make conj_mndx from mndx?
   for(int i=nGridPlanes-1,  ii=0;
-      (i>=0) && (ii<nGridPlanes);
+      (i>=0) && (ii<(int)nGridPlanes);
       i--,ii++)
     for (int j=nDataPlanes-1, jj=0;
-	 (j>=0) && (jj<nDataPlanes);
+	 (j>=0) && (jj<(int)nDataPlanes);
 	 j--,jj++)
       conj_mndx[ii][jj] = mndx[i][j];
 
@@ -1604,17 +1613,17 @@ int main(int argc, char **argv)
   vi2_g->originChunks();
   vi2_g->origin();
 
-  // If no normalization is requested, AWProjectWBFT should not
-  // grid for .weight image.
+  // If no normalization is requested, AWProjectWBFT should not grid
+  // for .weight image.
   //
-  // This de-couples calculations for .weight, .psf, .residual,
-  // which can now be done independently and in any order.
+  // This de-couples calculations for .weight, .psf, .residual, which
+  // can now be done independently and in any order.
   //
-  // The run for .residual image also save the sumwt image,
-  // since that matches what production CASA does.  Which SoW
-  // out of .weight, .psf, or .residual runs is the appropriate
-  // one is unresolved.  Probably all should be used, but this
-  // needs to be carefully worked out.
+  // The run for .residual image also save the sumwt image, since that
+  // matches what production CASA does.  Which SoW out of .weight,
+  // .psf, or .residual runs is the appropriate one is unresolved.
+  // Probably all should be used, but this needs to be carefully
+  // worked out.
   if (!normalize) ftm_g->setPBReady(true);
 
   if (imagingMode=="predict")
@@ -1625,10 +1634,6 @@ int main(int argc, char **argv)
   //Timer tvi;
   // Vector<refim::VBStore> vbsList;
   // vbsList.resize(10);
-  unsigned long vol=0;
-  ProgressMeter pm(1.0, subMS.nrow(),
-                   "Gridding", "","","",true);
-
   casa::refim::FTMachine::Type dataCol=casa::refim::FTMachine::CORRECTED;
   if(subMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
   else
@@ -1649,9 +1654,6 @@ int main(int argc, char **argv)
       else
 	cfs2_l = CountedPtr<casa::refim::CFStore2>(&(cfc->memCache2_p)[0],false);//new CFStore2;
     }
-
-  // Vector<Int> wNdxList;
-  // Vector<Int> spwNdxList;
 
   Vector<int> chanMap, polMap;
   visResampler->getMaps(chanMap, polMap);
@@ -1676,11 +1678,7 @@ int main(int argc, char **argv)
     prt(std::string("cmndx:"),conj_mndx);
   }
 
-  casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
-  ThreadCoordinator thcoord;
   int nDataPol;
-  thcoord.newCF=false;
-
   // Extract SPW ref. frequency and the number of polarizations in the
   // data (nDataPol).
   {
@@ -1690,73 +1688,107 @@ int main(int argc, char **argv)
     //log_l << " Ref. Freq.: " << spwRefFreqList << LogIO::POST;
     nDataPol  = vb_g->flagCube().shape()[0];
   }
-
-  // Start the CFServer thread.
-  auto cfPrep = std::async(&CFServer,
-			   std::ref(thcoord),
-			   std::ref(mkCF),
-			   WBAwp, nW,
-			   std::ref(skyImage),
-			   std::ref(polMap),
-			   std::ref(cfs2_l),
-			   std::ref(spwidList),
-			   std::ref(spwRefFreqList),
-			   std::ref(nDataPol));
-  thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
-
-  double griddingEngine_time=0;
-  int spwNdx=0;
-  int nVB=0;
-
-  // The loop over data below blocks till the ThreadCoordinator
-  // (thcoord) gets the CFReady signal issued by the CFServer.  After
-  // this signal is received, the current CFSI (cfsi_g) and the device
-  // CFArray (dcfa_sptr_g) are set for the vis resampler if a new CF
-  // set is available (due to change in VB SPW ID).  The CFArray is
-  // then sent to the device via gridderEngine()(currently sent via
-  // AWVRHPG::initGridder2()!), a CFSent signal is issued (in
-  // gridderEngine()) and gridding triggered.  CFSever blocks till it
-  // gets the CFSent signal, after which it starts filling the
-  // DeviceCFArray with the next CF set in parallel with gridding
-  // which is always in the main thread, and issues a CFReady signal
-  // when the DeviceCFArray is ready for use.
   //
-  for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
+  // Finally, the data iteration loops.
+  //-----------------------------------------------------------------------------------
+  double griddingEngine_time=0;
+  unsigned long vol=0;
+  ProgressMeter pm(1.0, subMS.nrow(),
+		   "Gridding", "","","",true);
+  DataIterator di;
+      
+  if (ftm_g->name() != "AWProjectWBFTNewHPG")
     {
-      vi2_g->origin(); // So that the global vb is valid
+      int nVB=0, vol=0;
 
-      if (vb_g->spectralWindows()(0) != spwidList[spwNdx])
-	{
-	  nVB=0;    // Reset the VB count for the new SPW
-	  spwNdx++; // Advance the SPW ID counter
-	  thcoord.waitForCFReady_or_EoD(); // Wait for notification from the CFServer
-	}
-      if (thcoord.newCF)
-	{
-	  visResampler->setCFSI(cfsi_g);
+      auto notifyCFSent = [](){}; //NoOp
+      auto waitForCFReady = [](){}; // NoOp
 
-	  if (visResampler->set_cf(dcfa_sptr_g)==false)
-	      throw(AipsError("Device CFArray pointer is null in CFServer"));
-	}
-      std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
-	= std::chrono::steady_clock::now();
-
-      vol+=gridderEngine(thcoord,
-			 ftm_g,
-      			 doPSF,
-      			 dataCol,
-			 nVB,
-			 imagingMode);
-
-      std::chrono::duration<double> tt = std::chrono::steady_clock::now() - griddingEngine_start;
-      griddingEngine_time += tt.count();
-
-      if (isRoot)
-      	pm.update(Double(vol));
-      n++;
+      auto ret = di.dataIter(vi2_g, vb_g, ftm_g,doPSF,dataCol,imagingMode,
+			      nVB, isRoot, pm, waitForCFReady, notifyCFSent);
+      griddingEngine_time += std::get<2>(ret);
+      vol+= std::get<1>(ret);
     }
-  cfPrep.wait();
-  
+  else // if (ftm_g->name()=="AWProjectWBFTNewHPG")
+    {
+      casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
+      ThreadCoordinator thcoord;
+      thcoord.newCF=false;
+
+      // Start the CFServer thread.
+      auto cfPrep = std::async(&CFServer,
+			       std::ref(thcoord),
+			       std::ref(mkCF),
+			       WBAwp, nW,
+			       std::ref(skyImage),
+			       std::ref(polMap),
+			       std::ref(cfs2_l),
+			       std::ref(spwidList),
+			       std::ref(spwRefFreqList),
+			       std::ref(nDataPol));
+      thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
+
+      int spwNdx=0;
+      int nVB=0;
+      int vol=0;
+      //-------------------------------------------------------------------------------------------
+      // The following functions assume that the MS iteraters over the
+      // SPW axis.
+      //
+      // If the VB has a new SPW ID, increment the index into the list
+      // of the selected SPW IDs, and wait for CFReady signal from the
+      // CFServer thread. Once that is received, send the current CFSI
+      // and DeviceCFArray to the visResampler. This function is used
+      // in the chunk iterations of VI2.  When this returns,
+      // VisResampler is ready for gridding, which is then triggered.
+      // That in-turn first sends the current DeviceCFArray to the
+      // device and issues the CFSent signal via a call to the
+      // notifyCFSent() function.  This unblocks the CFServe thread,
+      // which proceeds to load the next CF set.
+      //
+      auto waitForCFReady =
+	[&thcoord, &nVB, &spwNdx, &spwidList, &visResampler]()
+	{
+	  if (vb_g->spectralWindows()(0) != spwidList[spwNdx])
+	    {
+	      nVB=0;    // Reset the VB count for the new SPW
+	      spwNdx++; // Advance the SPW ID counter
+	      thcoord.waitForCFReady_or_EoD(); // Wait for notification from the CFServer
+	    }
+	  if (thcoord.newCF)
+	    {
+	      visResampler->setCFSI(cfsi_g);
+
+	      if (visResampler->set_cf(dcfa_sptr_g)==false)
+		throw(AipsError("Device CFArray pointer is null in CFServer"));
+	    }
+	};
+      //-------------------------------------------------------------------------------------------
+      auto notifyCFSent =
+	[&nVB, &thcoord]()
+	{
+	  if ((nVB==0) && (!thcoord.isEoD()))
+	    {
+	      cerr << "gridderEngine: CFSent notification" << endl;
+	      thcoord.setCFSent(true);
+	      thcoord.newCF=false;
+	      thcoord.Notify_CFSent();
+	      dcfa_sptr_g.reset();	  
+	    }
+	};
+      //-------------------------------------------------------------------------------------------
+
+      auto ret = di.dataIter(vi2_g, vb_g, ftm_g,doPSF,dataCol,imagingMode,
+			     nVB, isRoot, pm, waitForCFReady, notifyCFSent);
+
+      griddingEngine_time += std::get<2>(ret);
+      vol+= std::get<1>(ret);
+
+      cfPrep.wait();
+    }
+  // End of data iteration loops
+  //-----------------------------------------------------------------------------------
+
   cerr << "Cumulative time in griddingEngine: " << griddingEngine_time << " sec" << endl;
   unsigned long allVol=0;
   mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
@@ -1857,6 +1889,7 @@ int main(int argc, char **argv)
 
       //cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NX/2, 0, 0)) << endl;
     }
+
   //detach the ms for cleaning up
   subMS = MeasurementSet();
   selectedMS = MeasurementSet();
