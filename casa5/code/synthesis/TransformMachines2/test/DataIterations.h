@@ -32,6 +32,7 @@
 #include <thread>
 #include <condition_variable>
 #include <functional>
+#include <casa/Logging/LogFilter.h>
 #include <synthesis/TransformMachines2/MakeCFArray.h>
 #include <synthesis/TransformMachines2/ThreadCoordinator.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
@@ -40,13 +41,11 @@
 #include <hpg/hpg.hpp>
 
 using namespace std;
-// using namespace std::this_thread; // sleep_for, sleep_until
-// using namespace std::chrono;      // nanoseconds, system_clock, seconds
 
 class DataIterator
 {
 public:
-  DataIterator() {};
+  DataIterator(const bool isroot):isRoot_p(isroot) {};
   ~DataIterator() {};
   int iterVB(vi::VisibilityIterator2 *vi2,
 	     vi::VisBuffer2 *vb,
@@ -55,7 +54,7 @@ public:
 	     const casa::refim::FTMachine::Type dataCol,
 	     int& nVB,
 	     const std::string& imagingMode,
-	     std::function<void()> cfSentNotifier
+	     std::function<void(const int&)> cfSentNotifier
 	     )
   {
     int vol=0;
@@ -77,31 +76,45 @@ public:
 
 	vol+=vb->nRows();
 
-	cfSentNotifier();
+	cfSentNotifier(nVB);
 
 	nVB++;
       }
     return vol;
-  }
+  };
   //
   //------------------------------------------------------------------------------------------
+  // By default this method does the normal, single-threaded
+  // iterations. The waitForCFReady function is exectured in the chunk
+  // iterations.  cfSentNotifier is exectued in the VB iterations.
   //
   std::tuple<int, int, double>
   dataIter(vi::VisibilityIterator2 *vi2,
-	    vi::VisBuffer2 *vb2,
-	    const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
-	    const bool& doPSF,
-	    const casa::refim::FTMachine::Type dataCol,
-	    const std::string& imagingMode,
-	    int& nVB,
-	    const bool& isRoot,
-	    ProgressMeter& pm,
-	    std::function<void()> waitForCFReady,
-	    std::function<void()> cfSentNotifier)
+	   vi::VisBuffer2 *vb2,
+	   const casacore::CountedPtr<casa::refim::FTMachine>& ftm,
+	   const bool& doPSF,
+	   const std::string& imagingMode,
+	   std::function<void(int&, int& )> waitForCFReady=[](int&, int&){},//NoOp
+	   std::function<void(const int&)> cfSentNotifier= [](const int&){} //NoOp
+	   )
 
   {
     int vol=0;
+    int nVB=0;
+    int spwNdx=0;
     double griddingEngine_time=0;
+
+    casa::refim::FTMachine::Type dataCol_l=casa::refim::FTMachine::CORRECTED;
+    if(vi2->ms().tableDesc().isColumn("CORRECTED_DATA") ) dataCol_l = casa::refim::FTMachine::CORRECTED;
+    else
+      {
+	LogIO log_l(LogOrigin("DataIterator","dataIter",WHERE));
+	log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
+	dataCol_l = casa::refim::FTMachine::OBSERVED;
+      }
+    
+    ProgressMeter pm(1.0, vi2->ms().nrow(),
+		     "dataIter", "","","",true);
 
     // In the following control-flow waitForCFReady() and
     // cfSentNotifier() encapsulate coordination between the
@@ -127,7 +140,7 @@ public:
       {
   	vi2->origin(); // So that the global vb is valid
 
-	waitForCFReady();
+	waitForCFReady(nVB,spwNdx);
 	
   	std::chrono::time_point<std::chrono::steady_clock> griddingEngine_start
   	  = std::chrono::steady_clock::now();
@@ -135,7 +148,7 @@ public:
   	vol+=iterVB(vi2, vb2,
 		    ftm,
 		    doPSF,
-		    dataCol,
+		    dataCol_l,
 		    nVB,
 		    imagingMode,
 		    cfSentNotifier);
@@ -143,11 +156,13 @@ public:
   	std::chrono::duration<double> tt = std::chrono::steady_clock::now() - griddingEngine_start;
   	griddingEngine_time += tt.count();
 
-  	if (isRoot)
+	if (isRoot_p)
   	  pm.update(Double(vol));
       }
 
     return std::make_tuple(nVB, vol,griddingEngine_time);
-  }  
+  };
+private:
+  bool isRoot_p;
 };
 #endif

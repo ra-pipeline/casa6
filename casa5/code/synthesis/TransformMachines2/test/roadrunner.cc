@@ -1630,17 +1630,17 @@ int main(int argc, char **argv)
     ftm_g->initializeToVis(cgrid,*vb_g);
   else
     ftm_g->initializeToSky(cgrid, weight, *vb_g);
-  int n=0;
+
   //Timer tvi;
   // Vector<refim::VBStore> vbsList;
   // vbsList.resize(10);
-  casa::refim::FTMachine::Type dataCol=casa::refim::FTMachine::CORRECTED;
-  if(subMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
-  else
-    {
-      log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
-      dataCol = casa::refim::FTMachine::OBSERVED;
-    }
+  // casa::refim::FTMachine::Type dataCol=casa::refim::FTMachine::CORRECTED;
+  // if(subMS.tableDesc().isColumn("CORRECTED_DATA") ) dataCol = casa::refim::FTMachine::CORRECTED;
+  // else
+  //   {
+  //     log_l << "CORRECTED_DATA column not found.  Using the DATA column instead." << LogIO::WARN << LogIO::POST;
+  //     dataCol = casa::refim::FTMachine::OBSERVED;
+  //   }
 
   // barrier needed for accurate elapsed time measurement
   mpi_barrier(MPI_COMM_WORLD);
@@ -1693,19 +1693,15 @@ int main(int argc, char **argv)
   //-----------------------------------------------------------------------------------
   double griddingEngine_time=0;
   unsigned long vol=0;
-  ProgressMeter pm(1.0, subMS.nrow(),
+  ProgressMeter pm(1.0, vi2_g->ms().nrow(),
 		   "Gridding", "","","",true);
-  DataIterator di;
+  DataIterator di(isRoot);
       
   if (ftm_g->name() != "AWProjectWBFTNewHPG")
     {
-      int nVB=0, vol=0;
-
-      auto notifyCFSent = [](){}; //NoOp
-      auto waitForCFReady = [](){}; // NoOp
-
-      auto ret = di.dataIter(vi2_g, vb_g, ftm_g,doPSF,dataCol,imagingMode,
-			      nVB, isRoot, pm, waitForCFReady, notifyCFSent);
+      // auto waitForCFReady = [](int&, int&){}; // NoOp
+      // auto notifyCFSent   = [](const int&){}; //NoOp
+      auto ret = di.dataIter(vi2_g, vb_g, ftm_g,doPSF,imagingMode);
       griddingEngine_time += std::get<2>(ret);
       vol+= std::get<1>(ret);
     }
@@ -1728,9 +1724,6 @@ int main(int argc, char **argv)
 			       std::ref(nDataPol));
       thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
 
-      int spwNdx=0;
-      int nVB=0;
-      int vol=0;
       //-------------------------------------------------------------------------------------------
       // The following functions assume that the MS iteraters over the
       // SPW axis.
@@ -1747,7 +1740,7 @@ int main(int argc, char **argv)
       // which proceeds to load the next CF set.
       //
       auto waitForCFReady =
-	[&thcoord, &nVB, &spwNdx, &spwidList, &visResampler]()
+	[&thcoord, &spwidList, &visResampler](int& nVB, int& spwNdx)
 	{
 	  if (vb_g->spectralWindows()(0) != spwidList[spwNdx])
 	    {
@@ -1765,7 +1758,7 @@ int main(int argc, char **argv)
 	};
       //-------------------------------------------------------------------------------------------
       auto notifyCFSent =
-	[&nVB, &thcoord]()
+	[&thcoord](const int& nVB)
 	{
 	  if ((nVB==0) && (!thcoord.isEoD()))
 	    {
@@ -1778,8 +1771,8 @@ int main(int argc, char **argv)
 	};
       //-------------------------------------------------------------------------------------------
 
-      auto ret = di.dataIter(vi2_g, vb_g, ftm_g,doPSF,dataCol,imagingMode,
-			     nVB, isRoot, pm, waitForCFReady, notifyCFSent);
+      auto ret = di.dataIter(vi2_g, vb_g, ftm_g,doPSF,imagingMode,
+			     waitForCFReady, notifyCFSent);
 
       griddingEngine_time += std::get<2>(ret);
       vol+= std::get<1>(ret);
@@ -1898,3 +1891,4 @@ int main(int argc, char **argv)
   return result;
 }
 
+                                           
