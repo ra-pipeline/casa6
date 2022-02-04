@@ -729,8 +729,8 @@ def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=(22000, 5
             xds = xds.assign({'ANTENNA1': xds.ANTENNA1.max(axis=0), 'ANTENNA2': xds.ANTENNA2.max(axis=0)})
 
         # grab the channel frequency values from the spw table data and pol idxs from the polarization table, add spw and pol ids
-        chan = spw_xds.CHAN_FREQ.values[ddi_xds.SPECTRAL_WINDOW_ID.values[ddi]]
-        pol = pol_xds.CORR_TYPE.values[ddi_xds.POLARIZATION_ID.values[ddi]]
+        chan = spw_xds.CHAN_FREQ.values[ddi_xds.SPECTRAL_WINDOW_ID.values[ddi], :xds.chan.shape[0]]
+        pol = pol_xds.CORR_TYPE.values[ddi_xds.POLARIZATION_ID.values[ddi], :xds.pol.shape[0]]
 
         coords = {'chan': chan, 'pol': pol, 'spw_id': [ddi_xds['SPECTRAL_WINDOW_ID'].values[ddi]], 'pol_id': [ddi_xds['POLARIZATION_ID'].values[ddi]]}
         xds = xds.assign_coords(coords)  # .assign_attrs(attrs)
@@ -738,6 +738,7 @@ def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=(22000, 5
         # filter by channel selection
         if (chanidxs is not None) and (len(chanidxs) < len(xds.chan)):
             xds = xds.isel(chan=chanidxs)
+            spw_xds['CHAN_FREQ'][ddi_xds.SPECTRAL_WINDOW_ID.values[ddi], :len(chanidxs)] = spw_xds.CHAN_FREQ.isel(row=ddi_xds.SPECTRAL_WINDOW_ID.values[ddi], d1=chanidxs)
 
         xds_list += [('xds' + str(ddi), xds)]
 
@@ -948,7 +949,14 @@ def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=T
         max_rows = np.sum([mxds.attrs[xx].row.shape[0] for xx in xds_list])
         create_table(outfile, mxds.attrs[xds_list[0]], max_rows=max_rows, infile=infile, cols=cols, generic=False)
 
-    delayed_writes = []
+    # write subtable
+    # if (ddi is None) and (partition not in ['POINTING']):
+    #    delayed_writes += [dask.delayed(write_generic_table)(txds, outfile, partition, cols=cols)]
+    #    continue
+
+    # start a list of dask delayed writes to disk (to be executed later)
+    # the SPECTRAL_WINDOW table is assumed to always be present and will always be written since it is needed for channel frequencies
+    delayed_writes = [dask.delayed(write_generic_table)(mxds.SPECTRAL_WINDOW, outfile, 'SPECTRAL_WINDOW', cols=None)]
     for partition in xds_list:
         if partition not in mxds.attrs.keys(): continue
         txds = mxds.attrs[partition].copy().unify_chunks()
@@ -957,11 +965,6 @@ def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=T
         # since the whole premise of xds ms partitioning is based on the DDI, it always needs to be there
         if (ddi is not None) and ('DATA_DESC_ID' not in txds.data_vars):
             txds['DATA_DESC_ID'] = xarray.DataArray(np.zeros((txds.row.shape[0],), dtype='int32') + ddi, dims=['row']).chunk({'row': txds.chunks['row'][0]})
-
-        # write subtable
-        # if (ddi is None) and (partition not in ['POINTING']):
-        #    delayed_writes += [dask.delayed(write_generic_table)(txds, outfile, partition, cols=cols)]
-        #    continue
 
         # serial write entire DDI column first so subsequent delayed writes can find their spot
         if not append:
