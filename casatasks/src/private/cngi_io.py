@@ -166,14 +166,6 @@ def extract_table_attributes(infile):
 
 
 ##################################################################
-# copies mxds and replaces specified vis partition with new xds
-def mxds_copier(mxds, vis, xds):
-    txds = mxds.copy()
-    txds.attrs[vis] = xds
-    return txds
-
-
-##################################################################
 # takes a list of visibility xarray datasets and packages them as a dataset of datasets
 # xds_list is a list of tuples (name, xds)
 def vis_xds_packager(xds_list):
@@ -205,10 +197,6 @@ def vis_xds_packager(xds_list):
 
     return mxds
 
-
-##################################################################
-def expand_mxds():
-    pass
 
 
 ##################################################################
@@ -579,12 +567,17 @@ def read_flat_col_chunk(infile, col, cshape, ridxs, cstart, pstart):
 
 
 ##############################################################
-def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(40000, 64, 2)):
-    # select just the specified ddi
-    ts_taql = 'select * from %s where DATA_DESC_ID = %i' % (infile, ddi)
-    tb_tool = tables.taql(ts_taql)
+def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(22000, 512, 2)):
 
-    if (rowidxs is None): rowidxs = np.arange(tb_tool.nrows())
+    # get row indices relative to full main table
+    if rowidxs is None:
+        tb_tool = tables.taql('select rowid() as ROWS from %s where DATA_DESC_ID = %i' % (infile, ddi))
+        rowidxs = tb_tool.getcol('ROWS')
+        tb_tool.close()
+
+    # select just the specified ddi
+    tb_tool = tables.taql('select * from %s where DATA_DESC_ID = %i' % (infile, ddi))
+
     nrows = len(rowidxs)
     if nrows == 0:
         tb_tool.close()
@@ -592,7 +585,6 @@ def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(40000, 64, 2)):
 
     cols = tb_tool.colnames()
     ignore = [col for col in cols if (not tb_tool.iscelldefined(col, 0)) or (tb_tool.coldatatype(col) == 'record')]
-    ignoretypes = [tb_tool.coldatatype(col) for col in ignore]
     cdata = dict([(col, tb_tool.getcol(col, 0, 1)) for col in cols if col not in ignore])
     chan_cnt, pol_cnt = [(cdata[cc].shape[1], cdata[cc].shape[2]) for cc in cdata if len(cdata[cc].shape) == 3][0]
     mvars, mcoords, bvars, xds = {}, {}, {}, xarray.Dataset()
@@ -827,7 +819,7 @@ def create_table(outfile, xds, max_rows, infile=None, cols=None, generic=False):
 
     # copy subtables and add to main table
     if infile:
-        subtables = [ss.path for ss in os.scandir(infile) if ss.is_dir()]
+        subtables = [ss.path for ss in os.scandir(infile) if ss.is_dir() and ('SORTED_TABLE' not in ss.path)]
         os.system('cp -r %s %s' % (' '.join(subtables), outfile))
         for subtable in subtables:
             sub_tbl = tables.table(os.path.join(outfile, subtable[subtable.rindex('/') + 1:]), readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
@@ -946,7 +938,7 @@ def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=T
 
     mxds = flatten_mxds(mxds)
     xds_list = [partition for partition in (list(mxds.attrs.keys()) if (portions[0] is None) else np.atleast_1d(portions[0])) if partition.startswith('xds')]
-    cols = [partition for partition in (np.atleast_1d(portions[1]) if portions[1] is not None else list(mxds.attrs[xds_list[0]].data_vars))]
+    cols = [partition for partition in (np.atleast_1d(portions[1]) if ((not all_cols) and (portions[1] is not None)) else list(mxds.attrs[xds_list[0]].data_vars))]
 
     # create an empty main table with enough space for all desired xds partitions
     # the first selected xds partition will be passed to create_table to provide a definition of columns and table keywords
@@ -1072,7 +1064,7 @@ def visplot(xda, axis=None, overplot=False, drawplot=True, tsize=250):
     txda = xda.thin(dict([(xda.dims[ii], int(thinf[ii])) for ii in range(len(thinf))]))
 
     # can't plot complex numbers, bools (sometimes), or strings
-    if txda.dtype == 'complex128':
+    if (txda.dtype == 'complex128') or (txda.dtype == 'complex64'):
         txda = (txda.real ** 2 + txda.imag ** 2) ** 0.5
     elif txda.dtype == 'bool':
         txda = txda.astype(int)
