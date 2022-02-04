@@ -738,7 +738,7 @@ def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=(22000, 5
         # filter by channel selection
         if (chanidxs is not None) and (len(chanidxs) < len(xds.chan)):
             xds = xds.isel(chan=chanidxs)
-            spw_xds['CHAN_FREQ'][ddi_xds.SPECTRAL_WINDOW_ID.values[ddi], :len(chanidxs)] = spw_xds.CHAN_FREQ.isel(row=ddi_xds.SPECTRAL_WINDOW_ID.values[ddi], d1=chanidxs)
+            spw_xds['CHAN_FREQ'][ddi_xds.SPECTRAL_WINDOW_ID.values[ddi], :len(chanidxs)] = spw_xds.CHAN_FREQ[ddi_xds.SPECTRAL_WINDOW_ID.values[ddi], chanidxs]
 
         xds_list += [('xds' + str(ddi), xds)]
 
