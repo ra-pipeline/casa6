@@ -56,7 +56,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual ~VisibilityResampler()
     {
       cerr << "~VisibilityResampler:: "
-	   << "No. of VBs  processed: " << nVBs_p << endl
+	//	   << "No. of VBs  processed: " << nVBs_p << endl
 	   << "No. of vis. processed: " << nVisGridded_p << endl;
     };
 

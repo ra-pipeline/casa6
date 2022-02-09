@@ -1742,12 +1742,18 @@ int main(int argc, char **argv)
       auto waitForCFReady =
 	[&thcoord, &spwidList, &visResampler](int& nVB, int& spwNdx)
 	{
+	  // If the SPW ID in the VB changed from the current SPW ID,
+	  // reset the VB counter, increment the SPW counter and wait
+	  // for CFReady notification.  
 	  if (vb_g->spectralWindows()(0) != spwidList[spwNdx])
 	    {
 	      nVB=0;    // Reset the VB count for the new SPW
 	      spwNdx++; // Advance the SPW ID counter
 	      thcoord.waitForCFReady_or_EoD(); // Wait for notification from the CFServer
 	    }
+	  // Send the current CFSI and CFArray pointer to the
+	  // VisResampler (since they are ready with new CFs at this
+	  // point)
 	  if (thcoord.newCF)
 	    {
 	      visResampler->setCFSI(cfsi_g);
@@ -1760,6 +1766,8 @@ int main(int argc, char **argv)
       auto notifyCFSent =
 	[&thcoord](const int& nVB)
 	{
+	  // if this is the first iteration of the data chunks and it
+	  // is not end-of-data
 	  if ((nVB==0) && (!thcoord.isEoD()))
 	    {
 	      cerr << "gridderEngine: CFSent notification" << endl;

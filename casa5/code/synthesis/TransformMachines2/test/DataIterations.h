@@ -85,8 +85,11 @@ public:
   //
   //------------------------------------------------------------------------------------------
   // By default this method does the normal, single-threaded
-  // iterations. The waitForCFReady function is exectured in the chunk
-  // iterations.  cfSentNotifier is exectued in the VB iterations.
+  // iterations. The waitForCFReady function is exectued at the
+  // beginning of the chunk iterations.  VB and SPW counter are passed
+  // to it as parameters.  cfSentNotifier is exectued at the end of
+  // each VB iteration, and a VB counter is passed to it as a
+  // parameter.
   //
   std::tuple<int, int, double>
   dataIter(vi::VisibilityIterator2 *vi2,

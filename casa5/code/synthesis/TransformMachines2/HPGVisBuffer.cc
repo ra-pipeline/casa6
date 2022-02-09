@@ -26,7 +26,8 @@ create_blank_vis_data_vector(const unsigned nPol, const unsigned nChan, const un
 // -------------------------------------------------------------------------------
 //
 template <unsigned N>
-std::vector<hpg::VisData<N>>
+std::tuple<std::vector<hpg::VisData<N>>,
+	   std::vector<std::map<unsigned, vis_weight_fp>>>
 makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
 		 const casa::refim::VBStore& casaVBS,
 		 casacore::CountedPtr<casa::refim::VB2CFBMap> vb2CFBMap,
@@ -56,6 +57,7 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
   std::array<std::complex<hpg::visibility_fp>, N> vis;
   std::array<hpg::vis_weight_fp, N> wt;
   std::vector<std::map<unsigned, vis_weight_fp>> channel_wt_map(hpgVB.size());
+  std::map<unsigned, vis_weight_fp> wtMap;
   
   const casacore::Matrix<double> UVW=casaVBS.uvw_p;
   //cerr << "SHAPE UVW " << UVW.shape() << endl;
@@ -162,7 +164,8 @@ unsigned tmp=nDataPol;
 					    }
 					    //vis[visVecElement] = casaVBS.visCube_p(visVecElement,ichan,irow);
 
-					  wt[visVecElement]=casaVBS.imagingWeight_p(ichan,irow);
+					  //wt[visVecElement]=casaVBS.imagingWeight_p(ichan,irow); // Not used in HPG API V2
+					  wtMap[grid_cube]=casaVBS.imagingWeight_p(ichan,irow);
 					  // cerr << "HPGVB: " << ipol << " " << ichan << " " << irow << " " << visVecElement << " "
 					  //      << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " "
 					  //      << casaVBS.flagCube_p(ipol,ichan,irow) << " " << UVW(0,irow) << " "
@@ -175,7 +178,8 @@ unsigned tmp=nDataPol;
 					  //     << visElements << " " << vis[visVecElement] << " " << wt[visVecElement] << " "
 					  //     << casaVBS.flagCube_p(ipol,ichan,irow) << " ";
 					  vis[visVecElement] = 0.0;
-					  wt[visVecElement]  = 0.0;
+					  //wt[visVecElement]  = 0.0; // Not used in HPG API V2
+					  wtMap[grid_cube]   = 0.0; 
 					}
 				    }
 				  mRow++;
@@ -227,9 +231,19 @@ unsigned tmp=nDataPol;
 		      
 		      cf_index = {cf_cube_index,cf_group_index};
 
-		      hpgVB[hpgIRow++] = hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
-							 ,cf_phase_gradient
+		      // hpgVB[hpgIRow++] = hpg::VisData<N>(vis,wt,frequency,dphaseHPG,hpgUVW,grid_cube,cf_index
+		      // 					 ,cf_phase_gradient
+		      // 					 );
+		      hpgVB[hpgIRow] = hpg::VisData<N>(vis,
+							 frequency,
+							 dphaseHPG,
+							 hpgUVW,
+							 //grid_cube,
+							 cf_index,
+							 cf_phase_gradient
 							 );
+		      channel_wt_map[hpgIRow] = wtMap;
+		      hpgIRow++;
 		    }
 		}
 	    } // End chan-loop
@@ -237,7 +251,9 @@ unsigned tmp=nDataPol;
     } // End row-loop
 
   hpgVB.resize(hpgIRow);
-  return hpgVB;
+  channel_wt_map.resize(hpgIRow);
+  return std::make_tuple(hpgVB,channel_wt_map);
+  //  return hpgVB;
 }
 //
 // -------------------------------------------------------------------------------
@@ -314,7 +330,7 @@ unsigned long nVis(const std::vector<hpg::VisData<N>>& hpgVB)
 //
 // -------------------------------------------------------------------------------
 //
-
+/*
 // MP: here's the good stuff
 template <unsigned N>
 std::vector<hpg::VisData<N> >
@@ -403,3 +419,4 @@ hpg::VisDataVector HPGVisBuffer(casa::VisBuffer2& casaVB,
       throw(AipsError("HPGVisBuffer.cc: Incorrect value of dataNPol in HOGVisBuffer()"));
     }
 }
+*/
