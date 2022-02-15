@@ -20,10 +20,12 @@
 # Not exposed in API
 #
 #################################
-import warnings, time, os, psutil, multiprocessing, logging
+import warnings, time, os, psutil, multiprocessing, logging, re
 import numpy as np
 # from casatools import table as tb
 from casatools import ms
+from casatools import image as ia
+from casatools import quanta as qa
 
 try:
     import pandas as pd
@@ -902,7 +904,7 @@ def write_main_table_slice(xda, outfile, ddi, col, full_shape, start_row=0, star
 
 
 ###################################
-def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=True, verbose=False):
+def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=True, verbose=False, execute=True):
     """
     Write ms format xds contents back to casacore table format on disk
 
@@ -1019,9 +1021,12 @@ def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=T
                     delayed_writes += [dask.delayed(write_main_table_slice)(xda, outfile, ddi=ddi, col=col, full_shape=(None if xda.ndim == 1 else xda.shape[1:]), start_row=rr)]
 
     if verbose: print('triggering DAG...')
-    zs = dask.compute(delayed_writes)
-    if verbose: print('execution time %0.2f sec' % (time.time() - start))
-
+    if execute:
+        zs = dask.compute(delayed_writes)
+        if verbose: print('execution time %0.2f sec' % (time.time() - start))
+    else:
+        print('returning delayed task list')
+        return delayed_writes
 
 
 
@@ -1116,3 +1121,214 @@ def visplot(xda, axis=None, overplot=False, drawplot=True, tsize=250):
     plt.title(txda.name)
     if drawplot:
         plt.show()
+
+
+
+
+##################################################################################################
+##
+## Images
+##
+##################################################################################################
+
+############################################
+def read_image_chunk(infile, shapes, starts):
+    tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, tuple(np.array(starts) + np.array(shapes) - 1))
+    tb_tool.close()
+    return data
+
+
+############################################
+def read_image_array(infile, dimorder, chunkdict):
+    tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    dimdict = dict(zip(dimorder, eval(tb_tool.getcolshapestring(tb_tool.colnames()[0])[0])))
+    cdata = tb_tool.getcellslice(tb_tool.colnames()[0], 0, (0,0,0,0), (0,0,0,0))
+    tb_tool.close()
+
+    # read slices of the image in whatever order is indicated by dimorder
+    # l, m, chan, pol variable names are used but the data is likely in chan, pol, m, l order
+    lslices = []
+    for ll in range(0, dimdict[dimorder[0]], chunkdict[dimorder[0]]):
+        mslices = []
+        llen = min(chunkdict[dimorder[0]], dimdict[dimorder[0]]-ll)
+        for mm in range(0, dimdict[dimorder[1]], chunkdict[dimorder[1]]):
+            cslices = []
+            mlen = min(chunkdict[dimorder[1]], dimdict[dimorder[1]] - mm)
+            for cc in range(0, dimdict[dimorder[2]], chunkdict[dimorder[2]]):
+                pslices = []
+                clen = min(chunkdict[dimorder[2]], dimdict[dimorder[2]] - cc)
+                for pp in range(0, dimdict[dimorder[3]], chunkdict[dimorder[3]]):
+                    plen = min(chunkdict[dimorder[3]], dimdict[dimorder[3]] - pp)
+                    delayed_array = dask.delayed(read_image_chunk)(infile, (llen, mlen, clen, plen), (ll, mm, cc, pp))
+                    pslices += [dask.array.from_delayed(delayed_array, (llen, mlen, clen, plen), cdata.dtype)]
+                cslices += [dask.array.concatenate(pslices, axis=3)]
+            mslices += [dask.array.concatenate(cslices, axis=2)]
+        lslices += [dask.array.concatenate(mslices, axis=1)]
+
+    xda = xarray.DataArray(dask.array.concatenate(lslices, axis=0), dims=dimorder)
+    return xda
+
+
+############################################
+def read_image(infile, artifacts=None, chunks=(1000, 1000, 1, 4)):
+    """
+    Read legacy CASA or FITS format Image to xarray Image Dataset format
+
+    This function requires CASA6 casatools module.
+
+    Parameters
+    ----------
+    infile : str
+        Input image filename (.image or .fits format). If taylor terms are present, they should be in the form of filename.image.tt0 and
+        this infile string should be filename.image
+    artifacts : list of str
+        List of other image artifacts to include if present with infile. Use [] for just the specified infile.
+        Default None uses ``['mask','model','pb','psf','residual','sumwt','weight']``
+    chunks: 4-D tuple of ints
+        Shape of desired chunking in the form of (l, m, channels, polarization), use -1 for entire axis in one chunk. Default is (-1, -1, 1, 1)
+        Note: chunk size is the product of the four numbers (up to the actual size of the dimension)
+
+    Returns
+    -------
+    xarray.core.dataset.Dataset
+        new xarray Datasets of Image data contents
+    """
+    infile = os.path.expanduser(infile[:-1]) if infile.endswith('/') else os.path.expanduser(infile)
+    infile = infile if infile.startswith('/') else './' + infile
+    prefix = infile[:infile.rindex('.')]
+    suffix = infile[infile.rindex('.') + 1:]
+    srcdir = infile[:infile.rindex('/') + 1]
+
+    IA = ia()
+    QA = qa()
+
+    # all image artifacts will go in same xds and share common dimensions if possible
+    # check for meta data compatibility
+    # store necessary coordinate conversion data
+    if artifacts is None:
+        artifacts = ['image', 'pb', 'psf', 'residual', 'mask', 'model', 'sumwt', 'weight', 'image.pbcor']
+
+    if suffix not in artifacts: artifacts = [suffix] + artifacts
+    diftypes, mxds, artifact_dims, artifact_masks = [], xarray.Dataset(), {}, {}
+    ttcount = 0
+
+    # for each image artifact, determine what image files in the source directory are compatible with each other
+    # extract the metadata from each
+    # if taylor terms are present for the artifact, process metadata for first one only
+    dirlist = sorted([srcdir + ff for ff in os.listdir(srcdir) if (srcdir + ff).startswith(prefix)])
+    for imtype in artifacts:
+        imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s$' % (prefix, imtype), ff)) > 0]
+        if len(imagelist) == 0: imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d+$' % (prefix, imtype), ff)) > 0]
+        if (len(imagelist) == 0) and (len(imtype.split('.')) > 1):
+            imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d\.%s$' % (prefix, imtype.split('.')[0], imtype.split('.')[1]), ff)) > 0]
+        if len(imagelist) == 0: continue
+
+        # find number of taylor terms for this artifact and update count for total set if necessary
+        ttcount = len(imagelist) if ttcount == 0 else ttcount
+
+        rc = IA.open(imagelist[0])
+        csys = IA.coordsys()
+        summary = IA.summary(list=False)  # imhead would be better but chokes on big images
+        ims = IA.shape()  # image shape
+        coord_names = [ss.replace(' ', '_').lower().replace('stokes', 'pol').replace('frequency', 'chan') for ss in summary['axisnames']]
+
+        # compute world coordinates for spherical dimensions
+        sphr_dims = [dd for dd in range(len(ims)) if QA.isangle(summary['axisunits'][dd])]
+        coord_idxs = np.mgrid[[range(ims[dd]) if dd in sphr_dims else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
+        coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][sphr_dims].reshape((-1,) + tuple(ims[sphr_dims]))
+        coords = dict([(coord_names[dd], (['l', 'm'], coord_world[di])) for di, dd in enumerate(sphr_dims)])
+        if imtype == 'sumwt': coords = {}  # special case, force sumwt to only cartesian coords (chan, pol)
+
+        # compute world coordinates for cartesian dimensions
+        cart_dims = [dd for dd in range(len(ims)) if dd not in sphr_dims]
+        coord_idxs = np.mgrid[[range(ims[dd]) if dd in cart_dims else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
+        coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][cart_dims].reshape((-1,) + tuple(ims[cart_dims]))
+        for dd, cs in enumerate(list(coord_world)):
+            spi = tuple([slice(None) if di == dd else slice(1) for di in range(cs.ndim)])
+            coords.update(dict([(coord_names[cart_dims[dd]], cs[spi].reshape(-1))]))
+
+        # assign values to l, m coords based on incr and refpix in metadata
+        if ('incr' in summary) and ('refpix' in summary) and ('shape' in summary) and (imtype != 'sumwt'):
+            coords['l'] = np.arange(-summary['refpix'][0], summary['shape'][0] - summary['refpix'][0]) * summary['incr'][0]
+            coords['m'] = np.arange(-summary['refpix'][1], summary['shape'][1] - summary['refpix'][1]) * summary['incr'][1]
+
+        # check to see if this image artifact is of a compatible shape to be part of the image artifact dataset
+        try:  # easiest to try to merge and let xarray figure it out
+            mxds = mxds.merge(xarray.Dataset(coords=coords), compat='equals')
+        except Exception:
+            diftypes += [imtype]
+            continue
+
+        # store rest of image metadata as attributes (if not already in the xds
+        omits = list(mxds.attrs.keys())
+        omits += ['hasmask', 'masks', 'defaultmask', 'ndim', 'refpix', 'refval', 'shape', 'tileshape', 'messages']
+        nested = [kk for kk in summary.keys() if isinstance(summary[kk], dict)]
+        mxds = mxds.assign_attrs(dict([(kk.lower(), summary[kk]) for kk in summary.keys() if kk not in omits + nested]))
+        artifact_dims[imtype] = [ss.replace('right_ascension', 'l').replace('declination', 'm') for ss in coord_names]
+        artifact_masks[imtype] = summary['masks']
+
+        # manually swap known meta attrs that deal with dim/coord units
+        if ('axisnames' in summary) and ('axisnames' not in omits):
+            mxds = mxds.assign_attrs({'axisnames': list(mxds.axisnames[:2]) + list(mxds.axisnames[2:][::-1])})
+        if ('axisunits' in summary) and ('axisunits' not in omits):
+            mxds = mxds.assign_attrs({'axisunits': list(mxds.axisunits[:2]) + list(mxds.axisunits[2:][::-1])})
+
+        # check for common and restoring beams
+        rb = IA.restoringbeam()
+        if (len(rb) > 0) and ('restoringbeam' not in mxds.attrs):
+            # if there is a restoring beam, this should work
+            cb = IA.commonbeam()
+            mxds = mxds.assign_attrs({'commonbeam': [cb['major']['value'], cb['minor']['value'], cb['pa']['value']]})
+            mxds = mxds.assign_attrs({'commonbeam_units': [cb['major']['unit'], cb['minor']['unit'], cb['pa']['unit']]})
+            mxds = mxds.assign_attrs({'restoringbeam': [cb['major']['value'], cb['minor']['value'], cb['pa']['value']]})
+            if 'beams' in rb:
+                beams = np.array([[rbs['major']['value'], rbs['minor']['value'], rbs['positionangle']['value']]
+                                  for rbc in rb['beams'].values() for rbs in rbc.values()])
+                mxds = mxds.assign_attrs({'perplanebeams': beams.reshape(len(rb['beams']), -1, 3)})
+
+        # parse messages for additional keys, drop duplicate info
+        omits = list(mxds.attrs.keys()) + ['image_name', 'image_type', 'image_quantity', 'pixel_mask(s)', 'region(s)', 'image_units']
+        for msg in summary['messages']:
+            line = [tuple(kk.split(':')) for kk in msg.lower().split('\n') if ': ' in kk]
+            line = [(kk[0].strip().replace(' ', '_'), kk[1].strip()) for kk in line]
+            line = [ll for ll in line if ll[0] not in omits]
+            mxds = mxds.assign_attrs(dict(line))
+
+        rc = csys.done()
+        rc = IA.close()
+
+    if len(diftypes) > 0: print('incompatible components: ', diftypes)
+
+    # if taylor terms are present, the chan axis must be expanded to the length of the terms
+    if ttcount > len(mxds.chan): mxds = mxds.pad({'chan': (0, ttcount - len(mxds.chan))}, mode='edge')
+
+    # for each artifact, convert the legacy format and add to the new image set
+    # masks may be stored within each image, so they will need to be handled like subtables
+    chunkdict = dict(zip(['l', 'm', 'chan', 'pol'], chunks))
+    for ac, imtype in enumerate(list(artifact_dims.keys())):
+        for ec, ext in enumerate([''] + ['/' + ff for ff in list(artifact_masks[imtype])]):
+            imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s$' % (prefix, imtype), ff)) > 0]
+            if len(imagelist) == 0: imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d+$' % (prefix, imtype), ff)) > 0]
+            if (len(imagelist) == 0) and (len(imtype.split('.')) > 1):
+                imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d\.%s$' % (prefix, imtype.split('.')[0], imtype.split('.')[1]), ff)) > 0]
+            if len(imagelist) == 0: continue
+
+            dimorder = list(reversed(artifact_dims[imtype]))
+            xda = read_image_array(imagelist[0] + ext, dimorder, chunkdict)
+
+            # if the image set has taylor terms, loop through any for this artifact and concat together
+            # pad the chan dim as necessary to fill remaining elements if not enough taylor terms in this artifact
+            for ii in range(1, ttcount):
+                if (ii < len(imagelist)) and os.path.exists(imagelist[ii] + ext):
+                    txda = read_image_array(imagelist[ii] + ext, dimorder, chunkdict)
+                    xda = xarray.concat([xda, txda], dim='chan')
+                else:
+                    xda = xda.pad({'chan': (0, 1)}, constant_values=np.nan)
+
+            xda = xda.rename((imtype.replace('.', '_') + ext.replace('/', '_')).upper()).transpose('l', 'm', 'chan', 'pol')
+            if imtype == 'sumwt': xda = xda.squeeze(['l', 'm'], drop=True)
+            if imtype == 'mask': xda = xda.rename('AUTOMASK')  # rename mask
+            mxds[xda.name] = xda
+
+    return mxds
