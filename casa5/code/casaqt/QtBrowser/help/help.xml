@@ -62,9 +62,9 @@
                     <li>Other</li></ul><h3> </h3><br />
                 For more information see the CASA table documentation.
             </item><item name="Useful Links">
-                <ul><li>CASA Homepage: http://casa.nrao.edu</li>
+                <ul><li>CASA Homepage: https://casa.nrao.edu</li>
                     <li>CASA Table Documentation:
-                        http://casacore.github.io/casacore/group__Tables__module.html#details
+                        https://casacore.github.io/casacore/group__Tables__module.html#details
                         </li>
                     <li>TaQL Documentation:
                          https://casacore.github.io/casacore-notes/199.html</li>
