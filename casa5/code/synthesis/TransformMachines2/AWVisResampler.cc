@@ -90,79 +90,6 @@ namespace casa{
 					Matrix<Double>& sumwt,const Bool& dopsf,
 					Bool useConjFreqCF); // __restrict__;
 
-  template
-  Complex AWVisResampler::accumulateOnGrid(Array<DComplex>& grid, Complex* __restrict__& convFuncV, 
-					  Complex& nvalue, Double& wVal, 
-					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					  Vector<Double>& off, Vector<Int>& convOrigin, 
-					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					  Bool& pointingOffset, Bool dopsf);
-  template
-  Complex AWVisResampler::accumulateOnGrid(Array<Complex>& grid, Complex* __restrict__& convFuncV, 
-					  Complex& nvalue, Double& wVal, 
-					  Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					  Vector<Double>& off, Vector<Int>& convOrigin, 
-					  Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					  Bool& pointingOffset, Bool dopsf);
-  // template
-  // void AWVisResampler::accumulateFromGrid(Complex& nvalue, const DComplex* __restrict__& grid, 
-  // 					  Vector<Int>& iGrdPos,
-  // 					  Complex* __restrict__& convFuncV, 
-  // 					  Double& wVal, Vector<Int>& scaledSupport, 
-  // 					  Vector<Float>& scaledSampling, Vector<Double>& off,
-  // 					  Vector<Int>& convOrigin, Vector<Int>& cfShape,
-  // 					  Vector<Int>& loc, 
-  // 					  Complex& phasor, 
-  // 					  Double& sinDPA, Double& cosDPA,
-  // 					  Bool& finitePointingOffset, 
-  // 					  Matrix<Complex>& cached_phaseGrad_p,
-  // 					  Bool dopsf);
-  template
-  void AWVisResampler::accumulateFromGrid(Complex& nvalue, Complex& norm, const Complex* __restrict__&  grid, 
-					  Vector<Int>& iGrdPos,
-					  Complex* __restrict__& convFuncV, 
-					  Double& wVal, Vector<Int>& scaledSupport, 
-					  Vector<Float>& scaledSampling, Vector<Double>& off,
-					  Vector<Int>& convOrigin, Vector<Int>& cfShape,
-					  Vector<Int>& loc, 
-					  Complex& phasor, 
-					  Double& sinDPA, Double& cosDPA,
-					  Bool& finitePointingOffset, 
-					  Matrix<Complex>& cached_phaseGrad_p);
-  
-  template 
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc, Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
-  				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
-  				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
-  				  Complex* __restrict__ gridStore,
-  				  Int* iloc,
-  				  Complex& norm,
-  				  Int* igrdpos);
-  template 
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc, Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
-  				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
-  				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
-  				  DComplex* __restrict__ gridStore,
-  				  Int* iloc,
-  				  Complex& norm,
-  				  Int* igrdpos);
-
   Complex* AWVisResampler::getConvFunc_p(const double& vbPA, Vector<Int>& cfShape,
 					 Vector<int>& support,
 					 int& muellerElement,
@@ -248,119 +175,6 @@ namespace casa{
     return convFuncV->getStorage(Dummy);
   };
 
-  template <class T>
-  void AWVisResampler::XInnerLoop(const Int *scaledSupport, const Float* scaledSampling,
-  				  const Double* off,
-  				  const Int* loc,  Complex& cfArea,  
-  				  const Int * __restrict__ iGrdPosPtr,
-  				  Complex *__restrict__& convFuncV,
-				  const Int* convOrigin,
-  				  Complex& nvalue,
-				  Double& wVal,
-  				  Bool& /*finitePointingOffset*/,
-  				  Bool& /*doPSFOnly*/,
-  				  T* __restrict__ gridStore,
-  				  Int* iloc,
-  				  Complex& norm,
-  				  Int* igrdpos)
-  {
-    Complex wt;
-    const Int *tt=iloc;
-    Bool Dummy;
-    const Int *cfInc_ptr=cfInc_p.getStorage(Dummy);
-    for(Int ix=-scaledSupport[0]; ix <= scaledSupport[0]; ix++) 
-      {
-  	iloc[0]=(Int)((scaledSampling[0]*ix+off[0])-1)+convOrigin[0];
-  	igrdpos[0]=loc[0]+ix;
-
-  	{
-  	  wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
-  			      tt,cfInc_ptr)/cfArea;
-  	  if (wVal > 0.0) {wt = conj(wt);}
-  	    norm += (wt);
-  	    // if (finitePointingOffset && !doPSFOnly) 
-  	    //   wt *= cached_phaseGrad_p(iloc[0]+phaseGradOrigin_l[0],
-  	    // 			       iloc[1]+phaseGradOrigin_l[1]);
-
-  	    // The following uses raw index on the 4D grid
-  	    addTo4DArray(gridStore,iGrdPosPtr,gridInc_p, nvalue,wt);
-  	}
-      }
-  }
-
-  template <class T>
-  Complex AWVisResampler::accumulateOnGrid(Array<T>& grid,Complex* __restrict__& convFuncV, 
-					   Complex& nvalue,Double& wVal, 
-					   Vector<Int>& scaledSupport, Vector<Float>& scaledSampling, 
-					   Vector<Double>& off, Vector<Int>& convOrigin, 
-					   Vector<Int>& /*cfShape*/, Vector<Int>& loc, Vector<Int>& igrdpos,
-					   Double& /*sinDPA*/, Double& /*cosDPA*/,
-					   Bool& finitePointingOffset,
-					   Bool /*doPSFOnly*/)
-  {
-    Vector<Int> iloc(4,0);
-    Bool Dummy;
-    Complex wt;//, cfArea=1.0; 
-    Complex norm=0.0;
-
-    Vector<Int> iCFPos(4,0);
-    const Int * __restrict__ gridInc_p_ptr= gridInc_p.getStorage(Dummy);
-    const Int * __restrict__ iGrdPosPtr = igrdpos.getStorage(Dummy);
-    T* __restrict__ gridStore = grid.getStorage(Dummy);
-//     Int Nth = 1;
-// #ifdef _OPENMP
-//     Nth=max(omp_get_max_threads()-2,1);
-// #endif
-//     Nth = Nth;
-
-    const Int* scaledSupport_ptr=scaledSupport.getStorage(Dummy);
-    const Float *scaledSampling_ptr=scaledSampling.getStorage(Dummy);
-    const Double *off_ptr=off.getStorage(Dummy);
-    const Int *loc_ptr = loc.getStorage(Dummy);
-    Int *iCFPos_ptr = iCFPos.getStorage(Dummy);
-    const Int* convOrigin_ptr=convOrigin.getStorage(Dummy);
-    Int *iloc_ptr=iloc.getStorage(Dummy);
-    Int *igrdpos_ptr=igrdpos.getStorage(Dummy);
-    Int *cfInc_p_ptr = cfInc_p.getStorage(Dummy);
-    
-    //Bool finitePointingOffset_l=finitePointingOffset;
-    //Bool doPSFOnly_l=doPSFOnly;
-    //Double wVal_l=wVal;
-    //Complex nvalue_l=nvalue;
-    //Complex *convFuncV_l=convFuncV;
-    Int phaseGradOrigin_l[2]; 
-    phaseGradOrigin_l[0] = cached_phaseGrad_p.shape()(0)/2;
-    phaseGradOrigin_l[1] = cached_phaseGrad_p.shape()(1)/2;
-
-    for(Int iy=-scaledSupport_ptr[1]; iy <= scaledSupport_ptr[1]; iy++) 
-      {
-	iloc_ptr[1]=SynthesisUtils::nint((scaledSampling_ptr[1]*iy+off_ptr[1])-1);
-	igrdpos_ptr[1]=loc_ptr[1]+iy;
-        iCFPos_ptr[1] =iloc_ptr[1]+convOrigin_ptr[1];
-
-	for(Int ix=-scaledSupport_ptr[0]; ix <= scaledSupport_ptr[0]; ix++) 
-	  {
-	    iloc_ptr[0]=SynthesisUtils::nint((scaledSampling_ptr[0]*ix+off_ptr[0])-1);
-	    igrdpos_ptr[0]=loc_ptr[0]+ix;
-	    iCFPos_ptr[0] =iloc_ptr[0]+convOrigin_ptr[0];
-	    wt = getFrom4DArray((const Complex * __restrict__ &)convFuncV, 
-				iCFPos_ptr,cfInc_p_ptr);//cfArea;
-	    if (wVal > 0.0) {wt = conj(wt);}
-	    norm += (wt);
-	    if (finitePointingOffset)// && !doPSFOnly) 
-	      {
-		wt *= cached_phaseGrad_p(iloc_ptr[0]+phaseGradOrigin_l[0],
-					 iloc_ptr[1]+phaseGradOrigin_l[1]);
-	      }
-	    addTo4DArray_ptr(gridStore,iGrdPosPtr,gridInc_p_ptr, nvalue,wt);
-	  }
-      }
-    return norm;
-  }
-  // Moved the accumulateFromGrid() method to file to play with
-  // multi-threading it to not clutter this file.  Both versions
-  // (threaded and non-threaded) are in this file.
-#include "accumulateFromGrid.cc"
   //
   //-----------------------------------------------------------------------------------
   //
@@ -853,18 +667,7 @@ wndx=0;
 			      if ((isOnGrid=onGrid(nx, ny, nw, loc, support))==false) break;
 			      cacheAxisIncrements(cfShape, cfInc_p);
 			      convOrigin = (cfShape)/2;
-			      // if (finitePointingOffset)
-			      // 	cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
-			      // 			 vbSpw, vbFieldID);
 
-			      // accumulateFromGrid() is a local C++ method with the inner loops.  The include
-			      // file (FortanizedLoopsFromGrid.cc) has the interface code to call the inner 
-			      // loops re-written in FORTRAN (in synthesis/fortran/faccumulateOnGrid.f)
-// Timer timer;
-			      // accumulateFromGrid(nvalue, norm[ipol], gridStore, igrdpos, convFuncV, dataWVal,
-			      // 		   support, sampling, off, convOrigin,
-			      // 			 cfShape, loc, phasor, dummy, dummy,
-			      // 		   finitePointingOffset, cached_phaseGrad_p);
 #include <synthesis/TransformMachines2/accumulateFromGrid.inc>
 //#include <synthesis/TransformMachines2/FortranizedLoopsFromGrid.cc>
 

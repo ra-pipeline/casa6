@@ -620,6 +620,8 @@ namespace casa{
     std::vector<hpg::VisData<HPGNPOL> > hpgVB = std::get<0>(hpgVB_wt);
     std::vector<std::map<unsigned, vis_weight_fp>> chan_wt_map=std::get<1>(hpgVB_wt);
     
+    assert(hpgVB.size() == chan_wt_map.size());
+
     // Add to the list only if the hpgVB holds any data. This guard
     // is required since in the loop below we also count the number
     // visibilities gridded (the nVisGridded_p).

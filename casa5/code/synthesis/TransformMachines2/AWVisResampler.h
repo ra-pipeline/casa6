@@ -55,18 +55,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual VisibilityResamplerBase* clone()
     {return new AWVisResampler(*this);}
     
-    // AWVisResampler(const AWVisResampler& other): VisibilityResampler(other),cfMap_p(), conjCFMap_p()
-    // {copy(other);}
-
     virtual void copyMaps(const AWVisResampler& other)
     {setCFMaps(other.cfMap_p, other.conjCFMap_p);}
     virtual void copy(const VisibilityResamplerBase& other) 
     {
       VisibilityResampler::copy(other);
-      // const casacore::Vector<casacore::Int> cfmap=other.getCFMap();
-      // const casacore::Vector<casacore::Int> conjcfmap = other.getConjCFMap();
-
-      // setCFMaps(cfmap,conjcfmap);
     }
     virtual Bool needCFPhaseScreen() {return true;};
 
@@ -141,44 +134,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		      casacore::Vector<casacore::Int>& convOrigin, casacore::Vector<casacore::Int>& cfShape,
 		      casacore::Double& sinDPA, casacore::Double& cosDPA);
 
-  template <class T>
-  casacore::Complex accumulateOnGrid(casacore::Array<T>& grid, casacore::Complex* __restrict__& convFuncV, 
-			   casacore::Complex& nvalue,
-			   casacore::Double& wVal, casacore::Vector<casacore::Int>& scaledSupport, 
-			   casacore::Vector<casacore::Float>& scaledSampling, casacore::Vector<casacore::Double>& off,
-			   casacore::Vector<casacore::Int>& convOrigin, casacore::Vector<casacore::Int>& /*cfShape*/,
-			   casacore::Vector<casacore::Int>& loc, casacore::Vector<casacore::Int>& igrdpos, 
-			   casacore::Double& /*sinDPA*/, casacore::Double& /*cosDPA*/,
-			   casacore::Bool& finitePointingOffset, casacore::Bool dopsf);
-  template <class T>
-  void XInnerLoop(const casacore::Int *scaleSupport, const casacore::Float* scaledSampling,
-		  const casacore::Double* off,
-		  const casacore::Int* loc, casacore::Complex& cfArea,  
-		  const casacore::Int * __restrict__ iGrdPosPtr,
-		  casacore::Complex *__restrict__& convFuncV,
-		  const casacore::Int* convOrigin,
-		  casacore::Complex& nvalue,
-		  casacore::Double& wVal,
-		  casacore::Bool& /*finitePointingOffset*/,
-		  casacore::Bool& /*doPSFOnly*/,
-		  T* __restrict__ gridStore,
-		  casacore::Int* iloc,
-		  casacore::Complex& norm,
-		  casacore::Int* igrdpos);
-
-  template <class T>
-  void accumulateFromGrid(T& nvalue, casacore::Complex& norm, const T* __restrict__& grid, 
-			  casacore::Vector<casacore::Int>& iGrdPos,
-			  casacore::Complex* __restrict__& convFuncV, 
-			  casacore::Double& wVal, casacore::Vector<casacore::Int>& scaledSupport, 
-			  casacore::Vector<casacore::Float>& scaledSampling, casacore::Vector<casacore::Double>& off,
-			  casacore::Vector<casacore::Int>& convOrigin, casacore::Vector<casacore::Int>& cfShape,
-			  casacore::Vector<casacore::Int>& loc, 
-			  casacore::Complex& phasor, 
-			  casacore::Double& sinDPA, casacore::Double& cosDPA,
-			  casacore::Bool& finitePointingOffset, 
-			  casacore::Matrix<casacore::Complex>& cached_phaseGrad_p);
-
     //
     //------------------------------------------------------------------------------
     //----------------------------Private parts-------------------------------------
@@ -187,14 +142,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //  private:
 
-    // casacore::Vector<casacore::Double> uvwScale_p, offset_p, dphase_p;
-    // casacore::Vector<casacore::Int> chanMap_p, polMap_p;
-    // CFStore convFuncStore_p;
-    // //    casacore::Int inc0_p, inc1_p, inc2_p, inc3_p;
-    // casacore::Vector<casacore::Int> inc_p;
-    //    casacore::Vector<casacore::Int> cfMap_p, conjCFMap_p;
     casacore::Vector<casacore::Int> gridInc_p, cfInc_p;
-    //    casacore::Matrix<casacore::Complex> cached_phaseGrad_p;
     casacore::Vector<casacore::Double> cached_PointingOffset_p;
     //
     // Re-sample the griddedData on the VisBuffer (a.k.a de-gridding).

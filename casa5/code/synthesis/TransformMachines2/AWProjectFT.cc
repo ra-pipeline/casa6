@@ -348,7 +348,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cachesize=other.cachesize;
 	tilesize=other.tilesize;
 	cfRefFreq_p = other.cfRefFreq_p;
-	if(other.gridder==0) gridder=0;
+	if(other.gridder==0)
+	  gridder=0;
 	else
 	  {
 	    uvScale.resize();
@@ -723,20 +724,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	ndx(0)=1;ndx1(0)=3;	//tmp=m_off(ndx)  = pointingOffsets(ndx1);//Axis_1,Pol_1,Ant_i
       }
 
-//     l_off  = pointingOffsets(IPosition(3,0,0,0),IPosition(3,0,0,NAnt));
-//     m_off = pointingOffsets(IPosition(3,1,0,0),IPosition(3,1,0,NAnt));
-    /*
-    IPosition shp(pointingOffsets.shape());
-    IPosition shp1(l_off.shape()),shp2(m_off.shape());
-    for(Int ii=0;ii<NAnt;ii++)
-      {
-	IPosition ndx(3,0,0,0);
-	ndx(2)=ii;
-	cout << "Pointing Offsets: " << ii << " " 
-	     << l_off(ndx)*57.295*60.0 << " " 
-	     << m_off(ndx)*57.295*60.0 << endl;
-      }
-    */
     return NAnt;
     if (!Evaluate) return NAnt;
     
