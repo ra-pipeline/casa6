@@ -86,6 +86,62 @@ def revert_time(datetimes):
     return (datetimes.astype(float) / 10 ** 9) + 3506716800.0
 
 
+#######################################################################################
+# return a dictionary of table attributes created from keywords and column descriptions
+def extract_table_attributes(infile):
+    tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    kwd = tb_tool.getkeywords()
+    attrs = dict([(kk, kwd[kk]) for kk in kwd if kk not in os.listdir(infile)])
+    cols = tb_tool.colnames()
+    column_descriptions = {}
+    for col in cols:
+        column_descriptions[col] = tb_tool.getcoldesc(col)
+    attrs['column_descriptions'] = column_descriptions
+    tb_tool.close()
+    return attrs
+
+
+
+##################################################################################################
+##
+## MeasurementSets
+##
+##################################################################################################
+
+
+##################################################################
+# takes a list of visibility xarray datasets and packages them as a dataset of datasets
+# xds_list is a list of tuples (name, xds)
+def vis_xds_packager(xds_list):
+    mxds = xarray.Dataset(attrs=dict(xds_list))
+
+    coords = {}
+    if 'ANTENNA' in mxds.attrs:
+        coords['antenna_ids'] = mxds.ANTENNA.row.values
+        coords['antennas'] = xarray.DataArray(mxds.ANTENNA.NAME.values, dims=['antenna_ids'])
+    if 'FIELD' in mxds.attrs:
+        coords['field_ids'] = mxds.FIELD.row.values
+        coords['fields'] = xarray.DataArray(mxds.FIELD.NAME.values, dims=['field_ids'])
+    if 'FEED' in mxds.attrs:
+        coords['feed_ids'] = mxds.FEED.FEED_ID.values
+    if 'OBSERVATION' in mxds.attrs:
+        coords['observation_ids'] = mxds.OBSERVATION.row.values
+        coords['observations'] = xarray.DataArray(mxds.OBSERVATION.PROJECT.values, dims=['observation_ids'])
+    if 'POLARIZATION' in mxds.attrs:
+        coords['polarization_ids'] = mxds.POLARIZATION.row.values
+    if 'SOURCE' in mxds.attrs:
+        coords['source_ids'] = mxds.SOURCE.SOURCE_ID.values
+        coords['sources'] = xarray.DataArray(mxds.SOURCE.NAME.values, dims=['source_ids'])
+    if 'SPECTRAL_WINDOW' in mxds.attrs:
+        coords['spw_ids'] = mxds.SPECTRAL_WINDOW.row.values
+    if 'STATE' in mxds.attrs:
+        coords['state_ids'] = mxds.STATE.row.values
+
+    mxds = mxds.assign_coords(coords)
+
+    return mxds
+
+
 ########################################################################################
 # translates MS selection parameters into corresponding row indices and channel indices
 def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, times=None, baseline=None, scan=None, scanintent=None, array=None, uvdist=None, observation=None, polarization=None):
@@ -150,55 +206,6 @@ def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, time
     mstool.close()
     if verbose: print('selection complete')
     return rowmap
-
-
-#######################################################################################
-# return a dictionary of table attributes created from keywords and column descriptions
-def extract_table_attributes(infile):
-    tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
-    kwd = tb_tool.getkeywords()
-    attrs = dict([(kk, kwd[kk]) for kk in kwd if kk not in os.listdir(infile)])
-    cols = tb_tool.colnames()
-    column_descriptions = {}
-    for col in cols:
-        column_descriptions[col] = tb_tool.getcoldesc(col)
-    attrs['column_descriptions'] = column_descriptions
-    tb_tool.close()
-    return attrs
-
-
-##################################################################
-# takes a list of visibility xarray datasets and packages them as a dataset of datasets
-# xds_list is a list of tuples (name, xds)
-def vis_xds_packager(xds_list):
-    mxds = xarray.Dataset(attrs=dict(xds_list))
-
-    coords = {}
-    if 'ANTENNA' in mxds.attrs:
-        coords['antenna_ids'] = mxds.ANTENNA.row.values
-        coords['antennas'] = xarray.DataArray(mxds.ANTENNA.NAME.values, dims=['antenna_ids'])
-    if 'FIELD' in mxds.attrs:
-        coords['field_ids'] = mxds.FIELD.row.values
-        coords['fields'] = xarray.DataArray(mxds.FIELD.NAME.values, dims=['field_ids'])
-    if 'FEED' in mxds.attrs:
-        coords['feed_ids'] = mxds.FEED.FEED_ID.values
-    if 'OBSERVATION' in mxds.attrs:
-        coords['observation_ids'] = mxds.OBSERVATION.row.values
-        coords['observations'] = xarray.DataArray(mxds.OBSERVATION.PROJECT.values, dims=['observation_ids'])
-    if 'POLARIZATION' in mxds.attrs:
-        coords['polarization_ids'] = mxds.POLARIZATION.row.values
-    if 'SOURCE' in mxds.attrs:
-        coords['source_ids'] = mxds.SOURCE.SOURCE_ID.values
-        coords['sources'] = xarray.DataArray(mxds.SOURCE.NAME.values, dims=['source_ids'])
-    if 'SPECTRAL_WINDOW' in mxds.attrs:
-        coords['spw_ids'] = mxds.SPECTRAL_WINDOW.row.values
-    if 'STATE' in mxds.attrs:
-        coords['state_ids'] = mxds.STATE.row.values
-
-    mxds = mxds.assign_coords(coords)
-
-    return mxds
-
 
 
 ##################################################################
@@ -796,7 +803,7 @@ def create_table(outfile, xds, max_rows, infile=None, cols=None, generic=False):
     if cols is None: cols = list(set(list(xds.data_vars) + list(xds.attrs['column_descriptions'].keys())) if 'column_descriptions' in xds.attrs else list(xds.data_vars))
     tabledesc = {}
     for col in cols:
-        if 'column_descriptions' in xds.attrs:
+        if ('column_descriptions' in xds.attrs) and (col in xds.attrs['column_descriptions']):
             coldesc = xds.attrs['column_descriptions'][col]
         else:
             coldesc = {'valueType': type_converter(xds[col].dtype)}
@@ -932,6 +939,8 @@ def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=T
     verbose : bool
         Whether or not to print output progress. Since writes will typically execute the DAG, if something is
         going to go wrong, it will be here.  Default False
+    execute : bool
+        Whether or not to actually execute the DAG, or just return it with write steps appended. Default True will execute it
     """
     outfile = os.path.expanduser(outfile)
     if verbose: print('initializing output...')
@@ -1020,12 +1029,12 @@ def write_ms(mxds, outfile, infile=None, append=False, portions=None, all_cols=T
                     xda = txds[col].isel(row=slice(rr, rr + col_rows))
                     delayed_writes += [dask.delayed(write_main_table_slice)(xda, outfile, ddi=ddi, col=col, full_shape=(None if xda.ndim == 1 else xda.shape[1:]), start_row=rr)]
 
-    if verbose: print('triggering DAG...')
     if execute:
+        if verbose: print('triggering DAG...')
         zs = dask.compute(delayed_writes)
         if verbose: print('execution time %0.2f sec' % (time.time() - start))
     else:
-        print('returning delayed task list')
+        if verbose: print('returning delayed task list')
         return delayed_writes
 
 
@@ -1171,22 +1180,16 @@ def read_image_array(infile, dimorder, chunkdict):
 
 
 ############################################
-def read_image(infile, artifacts=None, chunks=(1000, 1000, 1, 4)):
+def read_image(infile, chunks=(1000, 1000, 1, 4)):
     """
-    Read legacy CASA or FITS format Image to xarray Image Dataset format
-
-    This function requires CASA6 casatools module.
+    Read casacore format Image to xarray Image Dataset format
 
     Parameters
     ----------
     infile : str
-        Input image filename (.image or .fits format). If taylor terms are present, they should be in the form of filename.image.tt0 and
-        this infile string should be filename.image
-    artifacts : list of str
-        List of other image artifacts to include if present with infile. Use [] for just the specified infile.
-        Default None uses ``['mask','model','pb','psf','residual','sumwt','weight']``
+        Input image filename (.image or .fits format)
     chunks: 4-D tuple of ints
-        Shape of desired chunking in the form of (l, m, channels, polarization), use -1 for entire axis in one chunk. Default is (-1, -1, 1, 1)
+        Shape of desired chunking in the form of (l, m, channels, polarization). Default is (1000, 1000, 1, 4)
         Note: chunk size is the product of the four numbers (up to the actual size of the dimension)
 
     Returns
@@ -1194,141 +1197,116 @@ def read_image(infile, artifacts=None, chunks=(1000, 1000, 1, 4)):
     xarray.core.dataset.Dataset
         new xarray Datasets of Image data contents
     """
-    infile = os.path.expanduser(infile[:-1]) if infile.endswith('/') else os.path.expanduser(infile)
-    infile = infile if infile.startswith('/') else './' + infile
-    prefix = infile[:infile.rindex('.')]
-    suffix = infile[infile.rindex('.') + 1:]
-    srcdir = infile[:infile.rindex('/') + 1]
+    infile = os.path.expanduser(infile)
 
     IA = ia()
     QA = qa()
+    rc = IA.open(infile)
+    csys = IA.coordsys()
+    summary = IA.summary(list=False)  # imhead would be better but chokes on big images
+    ims = IA.shape()  # image shape
+    coord_names = [ss.replace(' ', '_').lower().replace('stokes', 'pol').replace('frequency', 'chan') for ss in summary['axisnames']]
 
-    # all image artifacts will go in same xds and share common dimensions if possible
-    # check for meta data compatibility
-    # store necessary coordinate conversion data
-    if artifacts is None:
-        artifacts = ['image', 'pb', 'psf', 'residual', 'mask', 'model', 'sumwt', 'weight', 'image.pbcor']
+    # compute world coordinates for spherical dimensions
+    sphr_dims = [dd for dd in range(len(ims)) if QA.isangle(summary['axisunits'][dd])]
+    coord_idxs = np.mgrid[[range(ims[dd]) if dd in sphr_dims else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
+    coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][sphr_dims].reshape((-1,) + tuple(ims[sphr_dims]))
+    coords = dict([(coord_names[dd], (['l', 'm'], coord_world[di])) for di, dd in enumerate(sphr_dims)])
 
-    if suffix not in artifacts: artifacts = [suffix] + artifacts
-    diftypes, mxds, artifact_dims, artifact_masks = [], xarray.Dataset(), {}, {}
-    ttcount = 0
+    # compute world coordinates for cartesian dimensions
+    cart_dims = [dd for dd in range(len(ims)) if dd not in sphr_dims]
+    coord_idxs = np.mgrid[[range(ims[dd]) if dd in cart_dims else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
+    coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][cart_dims].reshape((-1,) + tuple(ims[cart_dims]))
+    for dd, cs in enumerate(list(coord_world)):
+        spi = tuple([slice(None) if di == dd else slice(1) for di in range(cs.ndim)])
+        coords.update(dict([(coord_names[cart_dims[dd]], cs[spi].reshape(-1))]))
 
-    # for each image artifact, determine what image files in the source directory are compatible with each other
-    # extract the metadata from each
-    # if taylor terms are present for the artifact, process metadata for first one only
-    dirlist = sorted([srcdir + ff for ff in os.listdir(srcdir) if (srcdir + ff).startswith(prefix)])
-    for imtype in artifacts:
-        imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s$' % (prefix, imtype), ff)) > 0]
-        if len(imagelist) == 0: imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d+$' % (prefix, imtype), ff)) > 0]
-        if (len(imagelist) == 0) and (len(imtype.split('.')) > 1):
-            imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d\.%s$' % (prefix, imtype.split('.')[0], imtype.split('.')[1]), ff)) > 0]
-        if len(imagelist) == 0: continue
+    # assign values to l, m coords based on incr and refpix in metadata
+    if ('incr' in summary) and ('refpix' in summary) and ('shape' in summary):
+        coords['l'] = np.arange(-summary['refpix'][0], summary['shape'][0] - summary['refpix'][0]) * summary['incr'][0]
+        coords['m'] = np.arange(-summary['refpix'][1], summary['shape'][1] - summary['refpix'][1]) * summary['incr'][1]
 
-        # find number of taylor terms for this artifact and update count for total set if necessary
-        ttcount = len(imagelist) if ttcount == 0 else ttcount
+    xds = xarray.Dataset(coords=coords)
+    masks = summary['masks']
 
-        rc = IA.open(imagelist[0])
-        csys = IA.coordsys()
-        summary = IA.summary(list=False)  # imhead would be better but chokes on big images
-        ims = IA.shape()  # image shape
-        coord_names = [ss.replace(' ', '_').lower().replace('stokes', 'pol').replace('frequency', 'chan') for ss in summary['axisnames']]
+    rc = csys.done()
+    rc = IA.close()
 
-        # compute world coordinates for spherical dimensions
-        sphr_dims = [dd for dd in range(len(ims)) if QA.isangle(summary['axisunits'][dd])]
-        coord_idxs = np.mgrid[[range(ims[dd]) if dd in sphr_dims else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
-        coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][sphr_dims].reshape((-1,) + tuple(ims[sphr_dims]))
-        coords = dict([(coord_names[dd], (['l', 'm'], coord_world[di])) for di, dd in enumerate(sphr_dims)])
-        if imtype == 'sumwt': coords = {}  # special case, force sumwt to only cartesian coords (chan, pol)
-
-        # compute world coordinates for cartesian dimensions
-        cart_dims = [dd for dd in range(len(ims)) if dd not in sphr_dims]
-        coord_idxs = np.mgrid[[range(ims[dd]) if dd in cart_dims else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
-        coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][cart_dims].reshape((-1,) + tuple(ims[cart_dims]))
-        for dd, cs in enumerate(list(coord_world)):
-            spi = tuple([slice(None) if di == dd else slice(1) for di in range(cs.ndim)])
-            coords.update(dict([(coord_names[cart_dims[dd]], cs[spi].reshape(-1))]))
-
-        # assign values to l, m coords based on incr and refpix in metadata
-        if ('incr' in summary) and ('refpix' in summary) and ('shape' in summary) and (imtype != 'sumwt'):
-            coords['l'] = np.arange(-summary['refpix'][0], summary['shape'][0] - summary['refpix'][0]) * summary['incr'][0]
-            coords['m'] = np.arange(-summary['refpix'][1], summary['shape'][1] - summary['refpix'][1]) * summary['incr'][1]
-
-        # check to see if this image artifact is of a compatible shape to be part of the image artifact dataset
-        try:  # easiest to try to merge and let xarray figure it out
-            mxds = mxds.merge(xarray.Dataset(coords=coords), compat='equals')
-        except Exception:
-            diftypes += [imtype]
-            continue
-
-        # store rest of image metadata as attributes (if not already in the xds
-        omits = list(mxds.attrs.keys())
-        omits += ['hasmask', 'masks', 'defaultmask', 'ndim', 'refpix', 'refval', 'shape', 'tileshape', 'messages']
-        nested = [kk for kk in summary.keys() if isinstance(summary[kk], dict)]
-        mxds = mxds.assign_attrs(dict([(kk.lower(), summary[kk]) for kk in summary.keys() if kk not in omits + nested]))
-        artifact_dims[imtype] = [ss.replace('right_ascension', 'l').replace('declination', 'm') for ss in coord_names]
-        artifact_masks[imtype] = summary['masks']
-
-        # manually swap known meta attrs that deal with dim/coord units
-        if ('axisnames' in summary) and ('axisnames' not in omits):
-            mxds = mxds.assign_attrs({'axisnames': list(mxds.axisnames[:2]) + list(mxds.axisnames[2:][::-1])})
-        if ('axisunits' in summary) and ('axisunits' not in omits):
-            mxds = mxds.assign_attrs({'axisunits': list(mxds.axisunits[:2]) + list(mxds.axisunits[2:][::-1])})
-
-        # check for common and restoring beams
-        rb = IA.restoringbeam()
-        if (len(rb) > 0) and ('restoringbeam' not in mxds.attrs):
-            # if there is a restoring beam, this should work
-            cb = IA.commonbeam()
-            mxds = mxds.assign_attrs({'commonbeam': [cb['major']['value'], cb['minor']['value'], cb['pa']['value']]})
-            mxds = mxds.assign_attrs({'commonbeam_units': [cb['major']['unit'], cb['minor']['unit'], cb['pa']['unit']]})
-            mxds = mxds.assign_attrs({'restoringbeam': [cb['major']['value'], cb['minor']['value'], cb['pa']['value']]})
-            if 'beams' in rb:
-                beams = np.array([[rbs['major']['value'], rbs['minor']['value'], rbs['positionangle']['value']]
-                                  for rbc in rb['beams'].values() for rbs in rbc.values()])
-                mxds = mxds.assign_attrs({'perplanebeams': beams.reshape(len(rb['beams']), -1, 3)})
-
-        # parse messages for additional keys, drop duplicate info
-        omits = list(mxds.attrs.keys()) + ['image_name', 'image_type', 'image_quantity', 'pixel_mask(s)', 'region(s)', 'image_units']
-        for msg in summary['messages']:
-            line = [tuple(kk.split(':')) for kk in msg.lower().split('\n') if ': ' in kk]
-            line = [(kk[0].strip().replace(' ', '_'), kk[1].strip()) for kk in line]
-            line = [ll for ll in line if ll[0] not in omits]
-            mxds = mxds.assign_attrs(dict(line))
-
-        rc = csys.done()
-        rc = IA.close()
-
-    if len(diftypes) > 0: print('incompatible components: ', diftypes)
-
-    # if taylor terms are present, the chan axis must be expanded to the length of the terms
-    if ttcount > len(mxds.chan): mxds = mxds.pad({'chan': (0, ttcount - len(mxds.chan))}, mode='edge')
-
-    # for each artifact, convert the legacy format and add to the new image set
+    # wrap the actual image data reads in dask delayed calls
     # masks may be stored within each image, so they will need to be handled like subtables
     chunkdict = dict(zip(['l', 'm', 'chan', 'pol'], chunks))
-    for ac, imtype in enumerate(list(artifact_dims.keys())):
-        for ec, ext in enumerate([''] + ['/' + ff for ff in list(artifact_masks[imtype])]):
-            imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s$' % (prefix, imtype), ff)) > 0]
-            if len(imagelist) == 0: imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d+$' % (prefix, imtype), ff)) > 0]
-            if (len(imagelist) == 0) and (len(imtype.split('.')) > 1):
-                imagelist = [ff for ff in dirlist if len(re.findall('%s\.%s\.tt\d\.%s$' % (prefix, imtype.split('.')[0], imtype.split('.')[1]), ff)) > 0]
-            if len(imagelist) == 0: continue
+    dimorder = ['chan', 'pol', 'm', 'l']
 
-            dimorder = list(reversed(artifact_dims[imtype]))
-            xda = read_image_array(imagelist[0] + ext, dimorder, chunkdict)
+    xda = read_image_array(infile, dimorder, chunkdict)
 
-            # if the image set has taylor terms, loop through any for this artifact and concat together
-            # pad the chan dim as necessary to fill remaining elements if not enough taylor terms in this artifact
-            for ii in range(1, ttcount):
-                if (ii < len(imagelist)) and os.path.exists(imagelist[ii] + ext):
-                    txda = read_image_array(imagelist[ii] + ext, dimorder, chunkdict)
-                    xda = xarray.concat([xda, txda], dim='chan')
-                else:
-                    xda = xda.pad({'chan': (0, 1)}, constant_values=np.nan)
+    xda = xda.rename('IMAGE').transpose('l', 'm', 'chan', 'pol')
+    xds[xda.name] = xda
 
-            xda = xda.rename((imtype.replace('.', '_') + ext.replace('/', '_')).upper()).transpose('l', 'm', 'chan', 'pol')
-            if imtype == 'sumwt': xda = xda.squeeze(['l', 'm'], drop=True)
-            if imtype == 'mask': xda = xda.rename('AUTOMASK')  # rename mask
-            mxds[xda.name] = xda
+    # add mask(s) alongside image data
+    for ii, mask in enumerate(masks):
+        xda = read_image_array(os.path.join(infile, mask), dimorder, chunkdict)
+        xda = xda.rename('IMAGE_MASK%i' % ii).transpose('l', 'm', 'chan', 'pol')
+        xds[xda.name] = xda
 
-    return mxds
+    attrs = extract_table_attributes(infile)
+    if 'coords' in attrs: attrs['icoords'] = attrs.pop('coords')  # rename coord table keyword to avoid confusion with xds coords
+    xds = xds.assign_attrs(attrs)
+
+    return xds
+
+
+
+############################################
+def write_image_slice(xda, outfile, col, full_shape, starts):
+
+
+
+############################################
+def write_image(xds, outfile, portion='IMAGE', verbose=False, execute=True):
+    """
+    Read casacore format Image to xarray Image Dataset format
+
+    Parameters
+    ----------
+    xds : xarray.Dataset
+        Image xarray dataset to write
+    outfile : str
+        Output image filename (.image format)
+    portion : str
+        Name of the data_var in the xds that corresponds to the image data. Default 'IMAGE'
+    verbose : bool
+        Whether or not to print output progress. Since writes will typically execute the DAG, if something is
+        going to go wrong, it will be here.  Default False
+    execute : bool
+        Whether or not to actually execute the DAG, or just return it with write steps appended. Default True will execute it
+    """
+
+    outfile = os.path.expanduser(outfile)
+    start = time.time()
+
+    cols = list(xds.attrs['column_descriptions'].keys()) if 'column_descriptions' in xds.attrs else list(xds.data_vars.keys())
+    create_table(outfile, xds, max_rows=1, infile=None, cols=[cols[0]], generic=False)
+
+    chunks = xds.chunks
+    delayed_writes = []
+    for ll in range(0, xds.dims['l'], chunks['l'][0]):
+        llen = min(chunks['l'][0], xds.dims['l'] - ll)
+
+        for mm in range(0, xds.dims['m'], chunks['m'][0]):
+            mlen = min(xds.dims['l'], chunks['l'][0] - mm)
+
+            for cc in range(0, xds.dims['chan'], chunks['chan'][0]):
+                clen = min(xds.dims['chan'], chunks['chan'][0] - cc)
+
+                for pp in range(0, xds.dims['pol'], chunks['pol'][0]):
+                    plen = min(xds.dims['pol'], chunks['pol'][0] - pp)
+                    xda = xds[portion].isel(l=slice(ll, ll+llen), m=slice(mm, mm+mlen), chan=slice(cc, cc+clen), pol=slice(pp, pp+plen))
+                    delayed_writes += [dask.delayed(write_image_slice)(xda, outfile, col=cols[0], full_shape=xda.shape, starts=(ll, mm, cc, pp))]
+
+    if execute:
+        if verbose: print('triggering DAG...')
+        zs = dask.compute(delayed_writes)
+        if verbose: print('execution time %0.2f sec' % (time.time() - start))
+    else:
+        if verbose: print('returning delayed task list')
+        return delayed_writes
