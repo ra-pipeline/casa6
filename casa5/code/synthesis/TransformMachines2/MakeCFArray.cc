@@ -247,7 +247,7 @@ namespace casa{
       Vector<Int> support(2), cfShape;
       Vector<Double> wVals, fVals; PolMapType mVals, mNdx, conjMVals, conjMNdx;
       
-      Double cfRefFreq,dataWVal,fIncr, wIncr;
+      Double cfRefFreq,dataWVal=0,fIncr, wIncr;
       
       cfb.getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
       
