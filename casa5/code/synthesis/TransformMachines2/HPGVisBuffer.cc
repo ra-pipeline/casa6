@@ -132,9 +132,8 @@ makeHPGVisBuffer(casacore::Matrix<double>& sumwt,
  //   cerr << "vbSpw, wndx, fndx: " << targetIMChan << " " << vbSpw << " " << irow << " " << ichan << " " << cfWNdx << " " << cfFreqNdx << " " << freq[ichan] << endl;
 
 unsigned mRow=0;
-unsigned tmp=nDataPol;
-//tmp=1;
-		      for(unsigned ipol=0; ipol< tmp; ipol++) 
+
+		      for(unsigned ipol=0; ipol< nDataPol; ipol++) 
 			{ 
 			  //			  if(!(casaVB.flagCube())(ipol,ichan,irow))
 			    {  
@@ -158,9 +157,9 @@ unsigned tmp=nDataPol;
 					    vis[visVecElement] = std::complex<double>(1.0,0.0);
 					  else
 					    {
-					      int tmpIPol=3;
-					      //vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
-					      vis[visVecElement] = casaVBS.visCube_p(tmpIPol,ichan,irow);
+					      vis[visVecElement] = casaVBS.visCube_p(ipol,ichan,irow);
+					      // int tmpIPol=3;
+					      // vis[visVecElement] = casaVBS.visCube_p(tmpIPol,ichan,irow);
 					    }
 					    //vis[visVecElement] = casaVBS.visCube_p(visVecElement,ichan,irow);
 
