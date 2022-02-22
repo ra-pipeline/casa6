@@ -1238,7 +1238,7 @@ def read_image(infile, masks=True, history=True, chunks=(1000, 1000, 1, 4)):
     xds[xda.name] = xda
 
     # add mask(s) alongside image data
-    if masks:
+    if masks and 'masks' in attrs:
         for ii, mask in enumerate(list(attrs['masks'].keys())):
             if not os.path.isdir(os.path.join(infile, mask)): continue
             xda = read_image_array(os.path.join(infile, mask), chunks)
@@ -1258,7 +1258,7 @@ def read_image(infile, masks=True, history=True, chunks=(1000, 1000, 1, 4)):
 
 
 ############################################
-def write_image_slice(xda, outfile, col, full_shape, starts):
+def write_image_slice(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
@@ -1266,16 +1266,14 @@ def write_image_slice(xda, outfile, col, full_shape, starts):
     # transpose dim order to match storage format
     values = xda.transpose('chan', 'pol', 'm', 'l').compute().values
     starts = (starts[2], starts[3], starts[1], starts[0])
-    full_shape = (full_shape[2], full_shape[3], full_shape[1], full_shape[0])
 
     tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
-    if not tb_tool.iscelldefined(col, 0): tb_tool.putcell(col, 0, np.zeros((full_shape)))
     tb_tool.putcellslice(col, 0, values, starts, tuple(np.array(starts) + np.array(values.shape) - 1))
     tb_tool.close()
 
 
 ############################################
-def write_image(xds, outfile, infile=None, portion='IMAGE', masks=True, history=True, verbose=False, execute=True):
+def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose=False, execute=True):
     """
     Read casacore format Image to xarray Image Dataset format
 
@@ -1285,9 +1283,6 @@ def write_image(xds, outfile, infile=None, portion='IMAGE', masks=True, history=
         Image xarray dataset to write
     outfile : str
         Output image filename (.image format)
-    infile : str
-        Source filename to system copy the subtables (masks and history log) from the input to the output. Can be used instead of masks and history
-        parameters. Default None does not copy.
     portion : str
         Name of the data_var in the xds that corresponds to the image data. Default 'IMAGE'
     masks : bool
@@ -1308,22 +1303,37 @@ def write_image(xds, outfile, infile=None, portion='IMAGE', masks=True, history=
     xda_list = [xds[portion]]
     subtable_list = ['']
     if 'icoords' in xds.attrs: xds.attrs['coords'] = xds.attrs.pop('icoords')  # rename back for proper table keyword creation
-    create_table(outfile, xds, max_rows=1, infile=infile, cols=cols, generic=True)
+
+    #create_table(outfile, xds, 1, infile=None, cols=cols, generic=True)
+    IA = ia()
+    IA.fromshape(outfile, [xds[portion].shape[0], xds[portion].shape[1], xds[portion].shape[3], xds[portion].shape[2]], csys=xds.attrs['coords'], overwrite=True, log=False)
+    IA.close()
 
     # write image history to logfile subtable (not delayed)
     if history and ('history' in xds.attrs):
+        if verbose: print('writing history log...')
         write_generic_table(xds.history, outfile, subtable='logtable')
 
     # add masks to the list of xda's to be written
     if masks and ('masks' in xds.attrs):
         for mask in xds.masks:
+            if verbose: print('writing %s...' % mask)
             mask_var = '%s_%s' % (portion, mask)
             if (mask + '_column_descriptions' not in xds.attrs) or (mask_var not in xds): continue
             cols += [list(xds.attrs[mask+'_column_descriptions'].keys())[0]]
             xda_list += [xds[mask_var]]
             subtable_list += [mask]
+            xds.attrs['masks'][mask]['mask'] = 'Table: %s' % os.path.abspath(os.path.join(outfile, mask))
+            xds.attrs[mask+'_column_descriptions'][cols[-1]]['shape'] = [xds[mask_var].shape[2], xds[mask_var].shape[3], xds[mask_var].shape[1], xds[mask_var].shape[0]]
             txds = xarray.Dataset({mask_var: xds[mask_var]}).assign_attrs({'column_descriptions': xds.attrs[mask+'_column_descriptions']})
             create_table(os.path.join(outfile, mask), txds, max_rows=1, infile=None, cols=[cols[-1]], generic=True)
+
+    # write xds attribute to output table keywords
+    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    for attr in xds.attrs:
+        if (attr in ['bad_cols', 'bad_types', 'column_descriptions', 'history']) or attr.endswith('column_descriptions'): continue
+        tb_tool.putkeyword(attr, xds.attrs[attr])
+    tb_tool.close()
 
     # write each xda
     chunks = xds.chunks
@@ -1341,7 +1351,7 @@ def write_image(xds, outfile, infile=None, portion='IMAGE', masks=True, history=
                     for pp in range(0, xds.dims['pol'], chunks['pol'][0]):
                         plen = min(chunks['pol'][0], xds.dims['pol'] - pp)
                         txda = xda.isel(l=slice(ll, ll+llen), m=slice(mm, mm+mlen), chan=slice(cc, cc+clen), pol=slice(pp, pp+plen))
-                        delayed_writes += [dask.delayed(write_image_slice)(txda, os.path.join(outfile, subtable_list[ii]), col=cols[ii], full_shape=xda.shape, starts=(ll, mm, cc, pp))]
+                        delayed_writes += [dask.delayed(write_image_slice)(txda, os.path.join(outfile, subtable_list[ii]), col=cols[ii], starts=(ll, mm, cc, pp))]
 
     if execute:
         if verbose: print('triggering DAG...')
