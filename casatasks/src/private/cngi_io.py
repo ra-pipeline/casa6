@@ -1142,9 +1142,6 @@ def visplot(xda, axis=None, overplot=False, drawplot=True, tsize=250):
 ##################################################################################################
 
 
-############################################
-def image_auto_chunker()
-
 
 ############################################
 def read_image_chunk(infile, shapes, starts):
