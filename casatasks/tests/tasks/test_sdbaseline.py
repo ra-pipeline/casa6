@@ -1,48 +1,25 @@
-from __future__ import absolute_import
-from __future__ import print_function
-import os
+import contextlib
+import filecmp
 import glob
-import sys
+import numpy as np
+import os
 import shutil
-import numpy
 import unittest
-from numpy import array
-#
-#import listing
 
-from casatasks.private.casa_transition import is_CASA6
-if is_CASA6:
-    from casatools import ctsys, table
-    from casatasks import sdbaseline
-    from casatasks.private.sdutil import tbmanager
+from casatools import ctsys, table
+from casatasks import sdbaseline
+from casatasks.private.sdutil import table_manager
+from casatasks.private.task_sdbaseline import check_fftthresh, is_empty, parse_wavenumber_param
+from casatestutils import selection_syntax
 
-    ### for selection_syntax import
-    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-    import selection_syntax
 
-    tb = table( )
+tb = table()
+ctsys_resolve = ctsys.resolve
 
-    ctsys_resolve = ctsys.resolve
+# default is necessary in CASA6
+def default(atask):
+    pass
 
-    # default is not necessary in CASA6
-    def default(atask):
-        pass
-else:
-    from __main__ import default
-    from tasks import *
-    from taskinit import *
-    from sdbaseline import sdbaseline
-    from sdutil import tbmanager
-    # the global tb tool is used here as is
-
-    try:
-        from . import selection_syntax
-    except:
-        import tests.selection_syntax as selection_syntax
-
-    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'data')
-    def ctsys_resolve(apath):
-        return os.path.join(dataRoot,apath)
 
 ### Utilities for reading blparam file
 class FileReader(object):
@@ -68,6 +45,7 @@ class FileReader(object):
 
     def getline(self, idx):
         return self.__data[idx]
+
 
 class BlparamFileParser(FileReader):
     def __init__(self, blfile):
@@ -145,23 +123,86 @@ class BlparamFileParser(FileReader):
     def __parseRms(self, idx):
         return parseRms(self.getline(idx))
 
+
 def parseCoeff(txt):
     clist = txt.rstrip('\n').split(',')
-    ret = []
-    for c in clist:
-        ret.append(float(c.split('=')[1]))
-    return ret
-    
+    return [float(c.split('=')[1]) for c in clist]
+
+
 def parseRms(txt):
     t = txt.lstrip().rstrip('\n')[6:]
     return float(t)
+
+
+def remove_single_file_dir(filename):
+    """
+    Remove a single file or a single directory.
+    For filename, '.' and those end with '..' (namely, '..', '../..' etc.)
+    are not allowed.
+    """
+    if filename == '.' or filename[-2:] == '..':
+        raise Exception("Caution! Attempting to remove '" + filename + "'!!")
+    
+    if os.path.exists(filename):
+        if os.path.isdir(filename):
+            shutil.rmtree(filename)
+        else: # file or symlink
+            os.remove(filename)
+
+
+def remove_files_dirs(filename):
+    """
+    Remove files/directories/symlinks 'filename*'.
+    For filename, '', '.' and those end with '..' (namely, '..', '../..' etc.)
+    are not allowed.
+    """
+    if filename == '.' or filename[-2:] == '..':
+        raise Exception("Caution! Attempting to remove '" + filename + "*'!!")
+    elif filename == '':
+        raise Exception("The parameter 'filename' must not be a null string.")
+    
+    filenames = glob.glob('{}*'.format(filename.rstrip('/')))
+
+    for filename in filenames:
+        remove_single_file_dir(filename)
+
+
+def compare_dir(dir1, dir2):
+    # Write dircmp() result to a text file, then read the result as a list
+    compare_result = 'compare_' + dir1 + '_' + dir2
+    with open(compare_result, 'w') as o:
+        with contextlib.redirect_stdout(o):
+            filecmp.dircmp(dir1, dir2, ignore=['table.lock']).report_full_closure()
+    with open(compare_result) as f:
+        lines = f.readlines()
+    remove_single_file_dir(compare_result)
+
+    # Added/deleted files
+    n_only = _get_num_files_by_keyword(lines, 'Only in ')
+    # Modified files
+    n_diff = _get_num_files_by_keyword(lines, 'Differing ')
+
+    mesg = ''
+    if n_only > 0:
+        mesg += '{} added or deleted'.format(n_only)
+    if n_diff > 0:
+        if n_only > 0:
+            mesg += ', '
+        mesg += '{} modified'.format(n_diff)
+
+    return mesg
+
+
+def _get_num_files_by_keyword(cmpresult, keyword):
+    return len(sum([eval(s[s.index(':')+1:]) for s in cmpresult if s.startswith(keyword)], []))
+
 
 class sdbaseline_unittest_base(unittest.TestCase):
     """
     Base class for sdbaseline unit test
     """
     # Data path of input/output
-    datapath = ctsys_resolve('regression/unittest/tsdbaseline')
+    datapath = ctsys_resolve('unittest/sdbaseline/')
     taskname = "sdbaseline"
     verboselog = False
 
@@ -233,11 +274,7 @@ class sdbaseline_unittest_base(unittest.TestCase):
         Remove a list of files and directories from disk
         """
         for name in names:
-            if os.path.exists(name):
-                if os.path.isdir(name):
-                    shutil.rmtree(name)
-                else:
-                    os.remove(name)
+            remove_single_file_dir(name)
 
     def _copy(self, names, from_dir=None, dest_dir=None):
         """
@@ -287,9 +324,7 @@ class sdbaseline_unittest_base(unittest.TestCase):
         """
         if isinstance(val, str):
             val_split = val.split(',')
-            val_sel = []
-            for j in range(len(val_split)):
-                val_sel.append(int(val_split[j]))
+            val_sel = [int(val_split[j]) for j in range(len(val_split))]
         elif isinstance(val, int):
             val_sel = [val]
         elif isinstance(val, list) or isinstance(val, tuple):
@@ -310,11 +345,7 @@ class sdbaseline_unittest_base(unittest.TestCase):
         data_list : a list to test and get IDs from
         sel_list  : a list of values to look for existance in data_list
         """
-        res = []
-        for i in range(len(data_list)):
-            if data_list[i] in sel_list:
-                #idx = sel_list.index(data_list[i])
-                res.append(i)
+        res = [i for i in range(len(data_list)) if data_list[i] in sel_list]
         return self._getUniqList(res)
     
     def _getEffective(self, spec, mask):
@@ -326,11 +357,8 @@ class sdbaseline_unittest_base(unittest.TestCase):
         mask : a mask list of the channel ranges to use. The format is
                [[start_idx0, end_idx0], [start_idx1, end_idx1], ...]
         """
-        res = []
-        for i in range(len(mask)):
-            for j in range(mask[i][0], mask[i][1]):
-                res.append(spec[j])
-        return numpy.array(res)
+        res = [spec[j] for i in range(len(mask)) for j in range(mask[i][0], mask[i][1])]
+        return np.array(res)
 
     def _getStats(self, filename=None, spw=None, pol=None, colname=None, mask=None):
         """
@@ -357,10 +385,10 @@ class sdbaseline_unittest_base(unittest.TestCase):
         if select_pol: pol_sel = self._getListSelection(pol)
         if not colname: colname='FLOAT_DATA'
         self._checkfile(filename)
-        with tbmanager(filename) as tb:
+        with table_manager(filename) as tb:
             data = tb.getcol(colname)
             ddid = tb.getcol('DATA_DESC_ID')
-        with tbmanager(filename+'/DATA_DESCRIPTION') as tb:
+        with table_manager(filename + '/DATA_DESCRIPTION') as tb:
             spwid = tb.getcol('SPECTRAL_WINDOW_ID').tolist()
         if not select_spw: spw_sel = spwid
         # get the selected DD IDs from selected SPW IDs.
@@ -388,14 +416,14 @@ class sdbaseline_unittest_base(unittest.TestCase):
         if mask is not None:
             spec = self._getEffective(data, mask)
         else:
-            spec = numpy.array(data)
+            spec = np.array(data)
         res_elem = {}
-        res_elem['rms'] = numpy.sqrt(numpy.var(spec))
-        res_elem['min'] = numpy.min(spec)
-        res_elem['max'] = numpy.max(spec)
-        spec_mea = numpy.mean(spec)
-        res_elem['median'] = numpy.median(spec)
-        res_elem['stddev'] = numpy.std(spec)
+        res_elem['rms'] = np.sqrt(np.var(spec))
+        res_elem['min'] = np.min(spec)
+        res_elem['max'] = np.max(spec)
+        spec_mea = np.mean(spec)
+        res_elem['median'] = np.median(spec)
+        res_elem['stddev'] = np.std(spec)
         return res_elem
         
 
@@ -411,13 +439,7 @@ class sdbaseline_unittest_base(unittest.TestCase):
         (row0, pol0), (row0, pol1), (row1, pol0), ....
         """
         #if len(stat_list)==0: raise Exception, "No row selected in MS"
-        keys=stat_list[0].keys()
-        stat_dict={}
-        for key in keys:
-            stat_dict[key] = []
-        for stat in stat_list:
-            for key in keys:
-                stat_dict[key].append(stat[key])
+        stat_dict = {key: [stat[key] for stat in stat_list] for key in stat_list[0].keys()}
         return stat_dict
 
     def _compareStats(self, currstat, refstat, rtol=1.0e-2, atol=1.0e-5, complist=None):
@@ -485,8 +507,8 @@ class sdbaseline_unittest_base(unittest.TestCase):
                                         msg="%s[%d] differs: %s (expected: %s) " % \
                                         (key, i, str(currval[i]), str(refval[i])))
             else:
-                # numpy.allclose handles almost zero case more properly.
-                self.assertTrue(numpy.allclose(currval, refval, rtol=rtol, atol=atol),
+                # np.allclose handles almost zero case more properly.
+                self.assertTrue(np.allclose(currval, refval, rtol=rtol, atol=atol),
                                 msg="%s differs: %s" % (key, str(currval)))
             del currval, refval
 
@@ -514,8 +536,7 @@ class sdbaseline_unittest_base(unittest.TestCase):
         Convert input to a list
         If input is None, this method simply returns None.
         """
-        import numpy
-        listtypes = (list, tuple, numpy.ndarray)
+        listtypes = (list, tuple, np.ndarray)
         if input == None:
             return None
         elif type(input) in listtypes:
@@ -573,7 +594,12 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
     test004 --- sinusoidal baselining with no mask (maskmode = 'list'). spw and pol specified.
     test050 --- existing file as outfile with overwrite=False (raises an exception)
     test051 --- no data after selection (raises an exception)
-    test060 --- blparam file (infile+'_blparam.txt') should be removed if it exists
+    test060 --- blparam files should be overwritten when overwrite=True in fit mode
+    test061 --- blparam files should not exist when overwrite=False in fit mode
+    test062 --- blparam files should not be removed in apply mode
+    test070 --- no output MS when dosubtract=False
+    test071 --- dosubtract=False and blformat is empty (raises an exception)
+    test080 --- existent outfile is not overwritten if dosubtract=False
 
     Note: The input data 'OrionS_rawACSmod_calave.ms' is generated
           from a single dish regression data 'OrionS_rawACSmod' as follows:
@@ -608,9 +634,8 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
             shutil.rmtree(self.infile+ '_blparam.btable')
 
     def tearDown(self):
-        if (os.path.exists(self.infile)):
-            shutil.rmtree(self.infile)
-        os.system('rm -rf '+self.outroot+'*')
+        remove_files_dirs(self.infile)
+        remove_files_dirs(self.outroot)
 
     def test000(self):
         """Basic Test 000: default values for all parameters"""
@@ -648,6 +673,41 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
         datacolumn = 'float_data'
         maskmode = 'list'
         blfunc = 'poly'
+        spw = '3'
+        pol = 'LL'
+        overwrite = True
+        result = sdbaseline(infile=infile, datacolumn=datacolumn,
+                             maskmode=maskmode, blfunc=blfunc, 
+                             spw=spw, pol=pol, outfile=outfile,
+                             overwrite=overwrite)
+        # sdbaseline returns None if it runs successfully
+        self.assertEqual(result,None,
+                         msg="The task returned '"+str(result)+"' instead of None")
+        # uncomment the next line once blparam file can be output
+        #self._compareBLparam(outfile+"_blparam.txt",self.blrefroot+tid)
+        results = self._getStats(outfile)
+        print(self._getStats(outfile))
+        theresult = None
+        for i in range(len(results)):
+            theresult = results[i]
+
+        reference = {'rms': 0.16677055621054496,
+                     'min': -2.5817961692810059,
+                     'max': 1.3842859268188477,
+                     'median': -0.00086212158203125,
+                     'stddev': 0.16677055621054496,
+                     }
+
+        self._compareStats(theresult, reference)
+
+    def test001_uppercase_params(self):
+        """Basic Test 001: simple successful case: blfunc = 'poly', maskmode = 'list' and masklist=[] (no mask)"""
+        tid = '001'
+        infile = self.infile
+        outfile = self.outroot+tid+'.ms'
+        datacolumn = 'FLOAT_DATA'
+        maskmode = 'LIST'
+        blfunc = 'POLY'
         spw = '3'
         pol = 'LL'
         overwrite = True
@@ -761,15 +821,15 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
 
         # open the original MS
         tb.open(infile)
-        orig_pol1_value = numpy.array(tb.getcell('FLOAT_DATA', int(spw))[in_pol,:])
+        orig_pol1_value = np.array(tb.getcell('FLOAT_DATA', int(spw))[in_pol,:])
         tb.close()
-        variance_orig_pol1 = numpy.var(orig_pol1_value)
+        variance_orig_pol1 = np.var(orig_pol1_value)
         
         # open the MS after sdbaseline
         tb.open(outfile)
-        pol1_value = numpy.array(tb.getcell('FLOAT_DATA', 0)[out_pol,:])
+        pol1_value = np.array(tb.getcell('FLOAT_DATA', 0)[out_pol,:])
         tb.close()
-        variance_pol1 = numpy.var(pol1_value)
+        variance_pol1 = np.var(pol1_value)
 
         # assert pol1_value < orig_pol1_value
         self.assertTrue((pol1_value<orig_pol1_value).all())
@@ -779,8 +839,7 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
 
         #print '1sigma before cspline (pol1)', variance_orig_pol1**0.5 
         #print '1sigma after cspline (pol1)',  variance_pol1**0.5 
-        
-    
+
     def test050(self):
         """Basic Test 050: failure case: existing file as outfile with overwrite=False"""
         infile = self.infile
@@ -790,7 +849,6 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
         try:
             result = sdbaseline(infile=infile, outfile=outfile, overwrite=False, maskmode=mode)
         except Exception as e:
-            #pos = str(e).find(outfile+' exists.')
             pos = str(e).find("outfile='" + outfile + "' exists, and cannot overwrite it.")
             self.assertNotEqual(pos, -1, msg='Unexpected exception was thrown: %s'%(str(e)))
         finally:
@@ -809,7 +867,7 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
             self.assertIn('Spw Expression: No match found for 10,', str(e))
 
     def test060(self):
-        """Basic Test 060: blparam file (infile+'_blparam.txt') should be removed if it exists"""
+        """Basic Test 060: blparam file(s) should be overwritten when overwrite=True in fit mode"""
         tid = '060'
         infile = self.infile
         outfile = self.outroot+tid+'.ms'
@@ -817,11 +875,7 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
         datacolumn = 'float_data'
 
         # First run
-        try:
-            sdbaseline(infile=infile, outfile=outfile, overwrite=overwrite, datacolumn=datacolumn)
-        except Exception as e:
-            print('first run failed')
-            raise e
+        sdbaseline(infile=infile, outfile=outfile, overwrite=overwrite, datacolumn=datacolumn)
 
         # Keep blparam.txt, and remove outfile only
         shutil.rmtree(outfile)
@@ -829,11 +883,134 @@ class sdbaseline_basicTest(sdbaseline_unittest_base):
         blparamfile = infile + '_blparam.txt'
         self.assertTrue(os.path.exists(blparamfile), msg='{} should exist'.format(blparamfile))
 
-        # Second run, which must be successful
-        try:
+        # Second run (in fit mode, overwrite=True), which must be successful
+        overwrite = True
+        sdbaseline(infile=infile, outfile=outfile, overwrite=overwrite, datacolumn=datacolumn)
+
+    def test061(self):
+        """Basic Test 061: blparam file(s) should not exist when overwrite=False in fit mode """
+        tid = '061'
+        infile = self.infile
+        outfile = self.outroot+tid+'.ms'
+        overwrite = False
+        datacolumn = 'float_data'
+
+        # First run
+        sdbaseline(infile=infile, outfile=outfile, overwrite=overwrite, datacolumn=datacolumn)
+
+        # Keep blparam.txt, and remove outfile only
+        shutil.rmtree(outfile)
+        self.assertFalse(os.path.exists(outfile), msg='{} should not exist'.format(outfile))
+        blparamfile = infile + '_blparam.txt'
+        self.assertTrue(os.path.exists(blparamfile), msg='{} should exist'.format(blparamfile))
+
+        # Second run (in fit mode, overwrite=False), which must emit ValueError
+        with self.assertRaises(ValueError, msg='{}_blparam.txt exists.'.format(infile)):
             sdbaseline(infile=infile, outfile=outfile, overwrite=overwrite, datacolumn=datacolumn)
+
+    def test062(self):
+        """Basic Test 062: blparam file(s) should not be removed in apply mode"""
+        tid = '062'
+        infile = self.infile
+        outfile = self.outroot+tid+'.ms'
+        overwrite = False
+        datacolumn = 'float_data'
+        blmode = 'fit'
+        blformat = ['text', 'table']
+
+        # First run
+        sdbaseline(infile=infile, outfile=outfile, overwrite=overwrite, datacolumn=datacolumn, blmode=blmode, blformat=blformat)
+
+        # Keep blparam files, and remove outfile only
+        shutil.rmtree(outfile)
+        self.assertFalse(os.path.exists(outfile), msg='{} should not exist'.format(outfile))
+        for ext in ['txt', 'bltable']:
+            blparamfile = infile + '_blparam.' + ext
+            self.assertTrue(os.path.exists(blparamfile), msg='{} should exist'.format(blparamfile))
+            # Backup blparam file for comparison
+            blparamfile_backup = blparamfile + '.backup'
+            if ext == 'txt':
+                shutil.copy(blparamfile, blparamfile_backup)
+            elif ext == 'bltable':
+                shutil.copytree(blparamfile, blparamfile_backup)
+
+        # Second run (in apply mode), which must be successful
+        blmode = 'apply'
+        bltable = infile + '_blparam.bltable'
+        overwrite = True
+        sdbaseline(infile=infile, outfile=outfile, overwrite=overwrite, datacolumn=datacolumn, blmode=blmode, bltable=bltable)
+
+        # Param files created in the first run should be kept
+        for ext in ['txt', 'bltable']:
+            blparamfile = infile + '_blparam.' + ext
+            self.assertTrue(os.path.exists(blparamfile), msg='{} should exist'.format(blparamfile))
+            blparamfile_backup = blparamfile + '.backup'
+            if ext == 'txt':
+                self.assertTrue(filecmp.cmp(blparamfile, blparamfile_backup), msg='{} changed'.format(blparamfile))
+            elif ext == 'bltable':
+                res = compare_dir(blparamfile, blparamfile_backup)
+                self.assertEqual(res, '', msg='{0} changed: {1}'.format(blparamfile, res))
+
+
+    def test070(self):
+        """Basic Test 070: no output MS when dosubtract=False"""
+        tid = '070'
+        infile = self.infile
+        outfile = self.outroot + tid + '.ms'
+        datacolumn = 'float_data'
+        dosubtract = False
+        blformats = ['text', 'csv', 'table', ['text', 'table'], ['text', ''], ['text', 'csv', 'table']]
+
+        for blformat in blformats:
+            print(f"Testing blformat='{blformat}'...")
+            remove_files_dirs(infile+'_blparam.')
+            remove_single_file_dir(outfile)
+            self.assertFalse(os.path.exists(outfile), f"{outfile} must be deleted before testing.")
+
+            sdbaseline(infile=infile, datacolumn=datacolumn, outfile=outfile, dosubtract=dosubtract, blformat=blformat)
+            self.assertFalse(os.path.exists(outfile), f"{outfile} is created.")
+
+    def test071(self):
+        """Basic Test 071: dosubtract=False and blformat is empty (raises an exception)"""
+        tid = '071'
+        infile = self.infile
+        outfile = self.outroot + tid + '.ms'
+        datacolumn = 'float_data'
+        dosubtract = False
+        blformats = ['', [], ['', '', '']]
+
+        for blformat in blformats:
+            print(f"Testing blformat='{blformat}'...")
+            with self.assertRaises(ValueError, msg="blformat must be specified when dosubtract is False"):
+                sdbaseline(infile=infile, datacolumn=datacolumn, outfile=outfile, dosubtract=dosubtract, blformat=blformat)
+
+    def test080(self):
+        """Basic Test 080: existent outfile is not overwritten if dosubtract=False"""
+        tid = '080'
+        infile = self.infile
+        outfile = self.outroot+tid+'.ms'
+        dosubtract = False
+        overwrite = False
+        datacolumn = 'float_data'
+
+        # Copy infile to outfile so that outfile does exist prior to sdbaseline, and also
+        # outfile is identical to non-baselined data (infile)
+        shutil.copytree(infile, outfile)
+
+        # Run sdbaseline with dosubtract=False
+        try:
+            sdbaseline(infile=infile, outfile=outfile, dosubtract=dosubtract, overwrite=overwrite, datacolumn=datacolumn)
         except Exception as e:
+            print('unexpected failure!')
             raise e
+
+        # Confirm outfile data unchanged, i.e., identical to infile
+        for sta_in, sta_out in zip(self._getStats(infile, ''), self._getStats(outfile, '')):
+            for k in sta_in.keys():
+               if k in ['row', 'pol']:
+                   self.assertEqual(sta_in[k], sta_out[k])
+               else:
+                   self.assertAlmostEqual(sta_in[k], sta_out[k])
 
 
 class sdbaseline_maskTest(sdbaseline_unittest_base):
@@ -896,9 +1073,8 @@ class sdbaseline_maskTest(sdbaseline_unittest_base):
 
 
     def tearDown(self):
-        if (os.path.exists(self.infile)):
-            shutil.rmtree(self.infile)
-        os.system('rm -rf '+self.outroot+'*')
+        remove_files_dirs(self.infile)
+        remove_files_dirs(self.outroot)
 
     def test100(self):
         """Mask Test 100: with masked ranges at the edges of spectrum. blfunc must be cspline."""
@@ -990,6 +1166,10 @@ class sdbaseline_sinusoidTest(sdbaseline_unittest_base):
     test023 --- sinusoid-related parameters with default values
     test024 --- addwn has too large value but rejwn removes it
     
+    test021_uppercase_params --- specify fftthresh by 'SIGMA' + checking residual rms
+    test022_uppercase_params --- specify fftthresh by 'TOP' + checking residual rms
+    test025_uppercase_params --- specify fftmethod by 'FFT'    
+
     test100 --- no effective wave number set (addwn empty list, applyfft=False)
     test101 --- no effective wave number set (addwn empty list, applyfft=True)
     test102 --- no effective wave number set (addwn empty tuple, applyfft=False)
@@ -1054,10 +1234,8 @@ class sdbaseline_sinusoidTest(sdbaseline_unittest_base):
             shutil.rmtree(self.infile+ '_blparam.btable')
 
     def tearDown(self):
-        if (os.path.exists(self.infile)):
-            pass
-            shutil.rmtree(self.infile)
-        os.system('rm -rf '+self.outroot+'*')
+        remove_files_dirs(self.infile)
+        remove_files_dirs(self.outroot)
 
     def test000(self):
         """Sinusoid Test 000: addwn as integer"""
@@ -1327,6 +1505,22 @@ class sdbaseline_sinusoidTest(sdbaseline_unittest_base):
         stat = self._getStats(filename=outfile, pol='0')
         self.assertTrue(stat[0]['rms'] < torr)
 
+    def test021_uppercase_params(self):
+        """Sinusoid Test 021: specify fftthresh by 'SIGMA' + checking residual rms"""
+        tid = '021'
+        infile = self.infile
+        outfile = self.outroot + tid + '.ms'
+        datacolumn = 'FLOAT_DATA'
+        addwn = '0'
+        fftthresh = '3.0SIGMA'
+        torr = 1.0e-6
+        result = sdbaseline(infile=infile,datacolumn=datacolumn,outfile=outfile,
+                             blfunc='sinusoid',addwn=addwn,applyfft=True,fftthresh=fftthresh)
+        self.assertEqual(result,None,
+                         msg="The task returned '"+str(result)+"' instead of None")
+        stat = self._getStats(filename=outfile, pol='0')
+        self.assertTrue(stat[0]['rms'] < torr)
+
     def test022(self):
         """Sinusoid Test 022: specify fftthresh by 'top' + checking residual rms"""
         tid = '022'
@@ -1335,6 +1529,22 @@ class sdbaseline_sinusoidTest(sdbaseline_unittest_base):
         datacolumn = 'float_data'
         addwn = '0'
         fftthresh = 'top4'
+        torr = 1.0e-6
+        result = sdbaseline(infile=infile,datacolumn=datacolumn,outfile=outfile,
+                             blfunc='sinusoid',addwn=addwn,applyfft=True,fftthresh=fftthresh)
+        self.assertEqual(result,None,
+                         msg="The task returned '"+str(result)+"' instead of None")
+        stat = self._getStats(filename=outfile, pol='0')
+        self.assertTrue(stat[0]['rms'] < torr)
+
+    def test022_uppercase_params(self):
+        """Sinusoid Test 022: specify fftthresh by 'TOP' + checking residual rms"""
+        tid = '022'
+        infile = self.infile
+        outfile = self.outroot + tid + '.ms'
+        datacolumn = 'FLOAT_DATA'
+        addwn = '0'
+        fftthresh = 'TOP4'
         torr = 1.0e-6
         result = sdbaseline(infile=infile,datacolumn=datacolumn,outfile=outfile,
                              blfunc='sinusoid',addwn=addwn,applyfft=True,fftthresh=fftthresh)
@@ -1367,8 +1577,24 @@ class sdbaseline_sinusoidTest(sdbaseline_unittest_base):
                              blfunc='sinusoid',applyfft=applyfft,addwn=addwn,rejwn=rejwn)
         self.assertEqual(result,None,
                          msg="The task returned '"+str(result)+"' instead of None")
-        
-        
+
+    def test025_uppercase_params(self):
+        """Sinusoid Test 025: specify fftmethod by 'FFT' + checking residual rms"""
+        tid = '025'
+        infile = self.infile
+        outfile = self.outroot + tid + '.ms'
+        datacolumn = 'FLOAT_DATA'
+        addwn = '0'
+        fftmethod = 'FFT'
+        fftthresh = '3.0SIGMA'
+        torr = 1.0e-6
+        result = sdbaseline(infile=infile,datacolumn=datacolumn,outfile=outfile,
+                             blfunc='sinusoid',addwn=addwn,applyfft=True,fftmethod=fftmethod,fftthresh=fftthresh)
+        self.assertEqual(result,None,
+                         msg="The task returned '"+str(result)+"' instead of None")
+        stat = self._getStats(filename=outfile, pol='0')
+        self.assertTrue(stat[0]['rms'] < torr)
+
     def test100(self):
         """Sinusoid Test 100: no effective wave number set (addwn empty list, applyfft=False)"""
         tid = '100'
@@ -1880,9 +2106,8 @@ class sdbaseline_multi_IF_test(sdbaseline_unittest_base):
 
 
     def tearDown(self):
-        if os.path.exists(self.infile):
-            shutil.rmtree(self.infile)
-        os.system('rm -rf '+self.outroot+'*')
+        remove_single_file_dir(self.infile)
+        remove_files_dirs(self.outroot)
 
     @unittest.skip("Not currently part of the the test suite")
     def test200(self):
@@ -1925,7 +2150,6 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
     Tests for outputting baseline table
 
     List of tests
-    test300 --- blmode='fit', bloutput='', dosubtract=False (no baselining, no bltable output)
     test301 --- blmode='fit', bloutput!='', dosubtract=True, blfunc='poly'/'chebyshev'/'cspline'
                 (poly/chebyshev/cspline fit in MS, bltable is written)
     test302 --- blmode='fit', bloutput!='', dosubtract=True, blfunc='variable'
@@ -1975,9 +2199,8 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
 
 
     def tearDown(self):
-        if (os.path.exists(self.infile)):
-            shutil.rmtree(self.infile)
-        os.system('rm -rf '+self.outroot+'*')
+        remove_single_file_dir(self.infile)
+        remove_files_dirs(self.outroot)
 
     def _checkBltableVar(self, outms, bltable, blparam, option):
         npol = 2
@@ -1998,7 +2221,7 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
                 self.assertEqual(not is_skipped, tb.getcell('APPLY', irow)[ipol][0]);
                 if is_skipped: continue
             
-                self.assertEqual(self.ftype[blparam['btype'][i]], tb.getcell('FUNC_TYPE', irow)[ipol][0]);
+                self.assertEqual(self.ftype[blparam['btype'][i].lower()], tb.getcell('FUNC_TYPE', irow)[ipol][0]);
                 fparam_key = 'order' if (blparam['btype'][i] != 'cspline') else 'npiec'
                 self.assertEqual(blparam[fparam_key][i], tb.getcell('FUNC_PARAM', irow)[ipol][0])
             
@@ -2029,7 +2252,7 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
         tb.open(bltable)
         for irow in range(tb.nrows()):
             for ipol in range(len(tb.getcell('RMS', irow))):
-                self.assertEqual(tb.getcell('FUNC_TYPE', irow)[ipol], self.ftype[blfunc])
+                self.assertEqual(tb.getcell('FUNC_TYPE', irow)[ipol], self.ftype[blfunc.lower()])
                 self.assertEqual(tb.getcell('FUNC_PARAM', irow)[ipol], order)
                 ref = self._getStats(filename=outms, spw=str(irow), pol=str(ipol), mask=mask[irow])
                 # tolerance value in the next line is temporarily set a bit large 
@@ -2053,39 +2276,6 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
                 rel = abs(out - ref)
             self.assertTrue((rel < tol), msg='the output ('+str(out)+') differs from reference ('+str(ref)+')')
 
-
-    def test300(self):
-        """test300: no baselining, no bltable output"""
-        self.tid='300'
-        infile = self.infile
-        outfile = self.outroot+self.tid+'.ms'
-        datacolumn='float_data'
-        blmode='fit'
-        bloutput=''
-        dosubtract=False
-
-        result = sdbaseline(infile=infile,datacolumn=datacolumn,
-                             blmode=blmode,bloutput=bloutput,dosubtract=dosubtract,
-                             outfile=outfile)
-        self.assertEqual(result,None,
-                         msg="The task returned '"+str(result)+"' instead of None")
-
-        spec_in = []
-        tb.open(infile)
-        for i in range(tb.nrows()):
-            spec_in.append(tb.getcell('FLOAT_DATA', i))
-        tb.close()
-        spec_out = []
-        tb.open(outfile)
-        for i in range(tb.nrows()):
-            spec_out.append(tb.getcell('FLOAT_DATA', i))
-        tb.close()
-        for irow in range(len(spec_in)):
-            for ipol in range(len(spec_in[0])):
-                for ichan in range(len(spec_in[0][0])):
-                    self.assertEqual(spec_in[irow][ipol][ichan], spec_out[irow][ipol][ichan],
-                                     msg="output spectrum modified at row="+str(irow)+
-                                     ",pol="+str(ipol)+",chan="+str(ichan))
 
     def test301(self):
         """test301: poly/chebyshev/cspline baselining, output bltable"""
@@ -2119,6 +2309,40 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
             self._checkValue(rms_s0p0_ms[i], msresult[0]['stddev'], 1.0e-6)
 
             fparam = npiece if blfunc[i] == 'cspline' else order
+            self._checkBltable(outfile, bloutput, blfunc[i], fparam, mask)
+
+    def test301_uppercase_params(self):
+        """test301: poly/chebyshev/cspline baselining, output bltable"""
+        self.tid='301'
+        infile = self.infile
+        datacolumn='FLOAT_DATA'
+        spw='0:1000~3500;5000~7500,1:500~7500,2:500~2500;3500~7500'
+        mask=[ [[1000,3500],[5000,7500]],
+               [[500,7500]],
+               [[500,2500],[3500,7500]]
+               ]
+        blmode='FIT'
+        blformat='TABLE'
+        dosubtract=True
+        blfunc=['POLY','CHEBYSHEV','CSPLINE']
+        order=5
+        npiece=4
+        rms_s0p0_ms = [0.150905484071, 0.150905484071, 0.149185846787]
+
+        for i in range(len(blfunc)):
+            print('testing blfunc='+blfunc[i]+'...')
+            outfile = self.outroot+self.tid+blfunc[i]+'.ms'
+            bloutput= self.outroot+self.tid+blfunc[i]+'.bltable'
+            result = sdbaseline(infile=infile,datacolumn=datacolumn,
+                                 blmode=blmode,blformat=blformat,bloutput=bloutput,
+                                 spw=spw,blfunc=blfunc[i],order=order,npiece=npiece,
+                                 dosubtract=dosubtract,outfile=outfile)
+            self.assertEqual(result,None,
+                             msg="The task returned '"+str(result)+"' instead of None")
+            msresult = self._getStats(filename=outfile, spw='0', pol='0', mask=mask[0])
+            self._checkValue(rms_s0p0_ms[i], msresult[0]['stddev'], 1.0e-6)
+
+            fparam = npiece if blfunc[i] == 'CSPLINE' else order
             self._checkBltable(outfile, bloutput, blfunc[i], fparam, mask)
 
     def test302(self):
@@ -2156,7 +2380,7 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
         blfunc=['poly','chebyshev','cspline']
         order=5
         npiece=4
-        with tbmanager(infile) as tb:
+        with table_manager(infile) as tb:
             nrow_data = tb.nrows()
         testmode = ['masked_masked', 'masked_unselect', 'unselect_masked']
         prange = [[0,1], [0], [1]]
@@ -2186,7 +2410,7 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
                                      dosubtract=dosubtract,outfile=outfile)
                 self.assertEqual(result,None,
                                  msg="The task returned '"+str(result)+"' instead of None")
-                with tbmanager(bloutput) as tb:
+                with table_manager(bloutput) as tb:
                     nrow_bltable = tb.nrows()
                 self.assertTrue((nrow_bltable == nrow_data - 1), 
                                 msg="The baseline table is not shortened...")
@@ -2205,7 +2429,7 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
         blformat='table'
         blfunc='variable'
         dosubtract=True
-        with tbmanager(infile) as tb:
+        with table_manager(infile) as tb:
             nrow_data = tb.nrows()
         testmode = ['masked_masked', 'masked_unselect', 'unselect_masked']
         prange = [[0,1], [0], [1]]
@@ -2235,7 +2459,7 @@ class sdbaseline_outbltableTest(sdbaseline_unittest_base):
                                  blmode=blmode,blformat=blformat,bloutput=bloutput,
                                  spw=spw,pol=pol,blfunc=blfunc,blparam=blparam,
                                  dosubtract=dosubtract,outfile=outfile)
-            with tbmanager(bloutput) as tb:
+            with table_manager(bloutput) as tb:
                 nrow_bltable = tb.nrows()
             self.assertTrue((nrow_bltable == nrow_data - 1), 
                             msg="The baseline table is not shortened...")
@@ -2292,19 +2516,18 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         default(sdbaseline)
 
     def tearDown(self):
-        if (os.path.exists(self.infile)):
-            shutil.rmtree(self.infile)
-        os.system('rm -rf '+self.outroot+'*')
+        remove_single_file_dir(self.infile)
+        remove_files_dirs(self.outroot)
 
     def _checkResult(self, outfile, option):
         npol = 2
-        with tbmanager(outfile) as tb:
+        with table_manager(outfile) as tb:
             out_spec = tb.getcol('FLOAT_DATA')
             out_flag = tb.getcol('FLAG')
-        with tbmanager(self.reffile) as tb:
+        with table_manager(self.reffile) as tb:
             ref_spec = tb.getcol('FLOAT_DATA')
             ref_flag = tb.getcol('FLAG')
-        with tbmanager(self.infile) as tb:
+        with table_manager(self.infile) as tb:
             in_spec = tb.getcol('FLOAT_DATA')
             in_flag = tb.getcol('FLAG')
             nrow     = tb.nrows()
@@ -2334,6 +2557,17 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         outfile = self.outroot+self.tid+'.ms'
         result = sdbaseline(infile=self.infile,datacolumn='float_data',
                              blmode=self.blmode,bltable=self.bltable,
+                             outfile=outfile)
+        self.assertEqual(result,None,
+                         msg="The task returned '"+str(result)+"' instead of None")
+        self._checkResult(outfile, '')
+
+    def test400_uppercase_params(self):
+        """test400: apply baseline table with blmode='APPLY'. all bltable entries applied to all MS data."""
+        self.tid = '400'
+        outfile = self.outroot+self.tid+'.ms'
+        result = sdbaseline(infile=self.infile,datacolumn='float_data',
+                             blmode=self.blmode.upper(),bltable=self.bltable,
                              outfile=outfile)
         self.assertEqual(result,None,
                          msg="The task returned '"+str(result)+"' instead of None")
@@ -2429,7 +2663,8 @@ class sdbaseline_variableTest(sdbaseline_unittest_base):
 
 
     def tearDown(self):
-        self._remove([self.infile, self.outfile])
+        remove_files_dirs(os.path.splitext(self.infile)[0])
+        remove_single_file_dir(self.outfile)
 
     def _refetch_files(self, files, from_dir=None):
         if type(files)==str: files = [files]
@@ -2467,7 +2702,7 @@ class sdbaseline_variableTest(sdbaseline_unittest_base):
         ispec = 0
         stats_list = []
         valid_idx = []
-        with tbmanager(self.outfile) as tb:
+        with table_manager(self.outfile) as tb:
             for rowid in range(tb.nrows()):
                 data = tb.getcell(colname, rowid)
                 flag = tb.getcell('FLAG', rowid)
@@ -2755,12 +2990,29 @@ Basic unit tests for task sdbaseline. No interactive testing.
 
 
     def tearDown(self):
-        if (os.path.exists(self.infile)):
-            shutil.rmtree(self.infile)
-        os.system('rm -rf '+self.outroot+'*')
-        if os.path.exists(self.outfile):
-            shutil.rmtree(self.outfile)
-        #print 'test'
+        remove_single_file_dir(self.infile)
+        remove_single_file_dir(self.outroot)
+        remove_single_file_dir(self.outfile)
+        remove_single_file_dir(self.bloutput)
+        remove_single_file_dir(self.blparam)
+        remove_single_file_dir(self.bloutput_poly_txt)
+        remove_single_file_dir(self.bloutput_poly_csv)
+        remove_single_file_dir(self.bloutput_cspline_txt)
+        remove_single_file_dir(self.bloutput_cspline_csv)
+        remove_single_file_dir(self.bloutput_variable_txt)
+        remove_single_file_dir(self.bloutput_variable_csv)
+        remove_single_file_dir(self.blfunc)
+        remove_single_file_dir(self.bloutput_sinusoid_txt)
+        remove_single_file_dir(self.bloutput_sinusoid_addwn012_rejwn0_txt)
+        remove_single_file_dir(self.bloutput_sinusoid_addwn012_rejwn02_txt)
+        remove_single_file_dir(self.bloutput_sinusoid_addwn012_rejwn1_txt)
+        remove_single_file_dir(self.bloutput_sinusoid_csv)
+        remove_single_file_dir(self.bloutput_sinusoid_addwn012_rejwn0_csv)
+        remove_single_file_dir(self.bloutput_sinusoid_addwn012_rejwn02_csv)
+        remove_single_file_dir(self.bloutput_sinusoid_addwn012_rejwn1_csv)
+        remove_single_file_dir(self.bloutput_sinusoid_addwnGt4000_rejwn4005_txt)
+        remove_single_file_dir('test.csv')
+        remove_single_file_dir('test.table')
         
 
     def run_test(self, **kwargs):
@@ -2779,13 +3031,8 @@ Basic unit tests for task sdbaseline. No interactive testing.
 
     def check_bloutputparam_csv(self,bloutputfile, ref_all):
         with open(bloutputfile,'r') as file:
-            dataReader=csv.reader(file)     
-            list_all=[]
-            for row in dataReader:
-                list_all.append(row)
- 
+            list_all = [row for row in csv.reader(file)]
             self.assertEqual(ref_all, list_all, msg='parameter values of the output csv file are not equivalent to referece values!')
-
 
 
     def test000(self):
@@ -4524,11 +4771,8 @@ class sdbaseline_autoTest(sdbaseline_unittest_base):
         default(sdbaseline)
 
     def tearDown(self):
-        if (os.path.exists(self.infile)):
-           shutil.rmtree(self.infile)
-        for outname in glob.glob(self.outroot+'*'):
-           if os.path.isdir(outname): shutil.rmtree(outname)
-           else: os.remove(outname)
+        remove_single_file_dir(self.infile)
+        remove_files_dirs(self.outroot)
 
     def flag(self, infile, edge=None, rowidx=None):
         rowflag = True if edge is None else False
@@ -4631,7 +4875,7 @@ class sdbaseline_autoTest(sdbaseline_unittest_base):
 #         self.run_test(self.sinustat, spw=self.spw, edge=self.noedge, blfunc='sinusoid')
 
 class sdbaseline_selection(unittest.TestCase):
-    datapath = ctsys_resolve('regression/unittest/tsdbaseline')
+    datapath = ctsys_resolve('unittest/sdbaseline/')
     infile = "analytic_type1.bl.ms"
     outfile = "baselined.ms"
     bloutfile = infile + "_blparam.txt"
@@ -4658,10 +4902,7 @@ class sdbaseline_selection(unittest.TestCase):
  
     def _clearup(self):
         for name in self.templist:
-            if os.path.isdir(name):
-                shutil.rmtree(name)
-            elif os.path.exists(name):
-                os.remove(name)
+            remove_single_file_dir(name)
 
     def setUp(self):
         self._clearup()
@@ -4689,7 +4930,7 @@ class sdbaseline_selection(unittest.TestCase):
 
     def _get_reference(self, nchan, irow, ipol, datacol):
         line_chan, line_amp = self.line_data[datacol][('r%d' % irow)][ipol]
-        reference = numpy.zeros(nchan)
+        reference = np.zeros(nchan)
         reference[line_chan] = line_amp
         if self.verbose: print("reference=%s" % str(reference))
         return reference
@@ -4733,7 +4974,7 @@ class sdbaseline_selection(unittest.TestCase):
             if not applymode: # normal fit
                 self.assertEqual(tb.nrows(), len(rowids), "Row number is wrong %d (expected: %d)" % (tb.nrows(), len(rowids)))
             else: # in case of apply, rownumber does not change from input MS
-                self.assertGreaterEqual(tb.nrows(), numpy.array(rowids).max(),
+                self.assertGreaterEqual(tb.nrows(), np.array(rowids).max(),
                                         'Reference row number is larger than table size.')
             for out_row in range(len(rowids)):
                 in_row = rowids[out_row]
@@ -4746,7 +4987,7 @@ class sdbaseline_selection(unittest.TestCase):
                     in_pol = polids[out_pol]
                     reference = self._get_reference(nchan, in_row, in_pol, dcol)
                     if self.verbose: print("data=%s" % str(sp[out_pol]))
-                    self.assertTrue(numpy.allclose(sp[out_pol], reference,
+                    self.assertTrue(np.allclose(sp[out_pol], reference,
                                                    atol=atol, rtol=rtol),
                                     "Baselined spectrum differs in row=%d, pol=%d" % (out_row, out_pol))
         finally:
@@ -4862,6 +5103,364 @@ class sdbaseline_selection(unittest.TestCase):
                 shutil.rmtree(outfile)
                 os.remove('%s_blparam.txt' % self.common_param['infile'])
 
+
+class sdbaseline_updateweightTest(sdbaseline_unittest_base):
+    """
+    Tests for updateweight=True
+    to confirm if WEIGHT_SPECTRUM column is removed
+    """
+
+    datapath = ctsys_resolve('unittest/sdbaseline/')
+    infile = 'uid___A002_X6218fb_X264.ms'
+    outroot = sdbaseline_unittest_base.taskname+'_updateweighttest'
+    outfile = outroot + '.ms'
+    params = {'infile': infile, 'outfile': outfile, 
+              'intent': 'OBSERVE_TARGET#ON_SOURCE', 
+              'spw': '9', 'datacolumn': 'data', 
+              'updateweight': True}
+
+    def setUp(self):
+        remove_files_dirs(self.infile)
+        shutil.copytree(os.path.join(self.datapath, self.infile), self.infile)
+        default(sdbaseline)
+
+    def tearDown(self):
+        remove_files_dirs(self.infile)
+        remove_files_dirs(self.outroot)
+
+    def test000(self):
+        with table_manager(self.infile) as tb:
+            colnames_in = tb.colnames()
+        infile_has_wspec = 'WEIGHT_SPECTRUM' in colnames_in
+        self.assertTrue(infile_has_wspec,
+                        msg='WEIGHT_SPECTRUM not found in the input data.')
+        
+        sdbaseline(**self.params)
+
+        with table_manager(self.outfile) as tb:
+            colnames_out = tb.colnames()
+        outfile_no_wspec = 'WEIGHT_SPECTRUM' not in colnames_out
+        self.assertTrue(outfile_no_wspec,
+                        msg='WEIGHT_SPECTRUM is not removed.')
+
+
+class sdbaseline_updateweightTest2(sdbaseline_unittest_base):
+    """
+    Tests for updateweight=True cases
+
+    test000 --- updateweight=False - WEIGHT column must not be updated
+    test010 --- updateweight=True, sigmavalue=default('stddev')
+    test011 --- updateweight=True, sigmavalue=default('stddev'), channels 4500~6500 flagged in input data
+    test012 --- updateweight=True, sigmavalue=default('stddev'), spw to flag channels 4500-6499
+    test020 --- updateweight=True, sigmavalue='stddev'
+    test021 --- updateweight=True, sigmavalue='stddev', channels 4500~6500 flagged in input data
+    test022 --- updateweight=True, sigmavalue='stddev', spw to flag channels 4500-6499
+    test030 --- updateweight=True, sigmavalue='rms'
+    test031 --- updateweight=True, sigmavalue='rms', channels 4500~6500 flagged in input data
+    test032 --- updateweight=True, sigmavalue='rms', spw to flag channels 4500-6499
+    test040 --- blfunc='variable'
+    test041 --- blfunc='variable', channels 4500~6500 flagged in input data
+    test042 --- blfunc='variable', spw to flag channels 4500-6499
+    test050 --- blmode='apply'
+    test051 --- blmode='apply', channels 4500~6500 flagged in input data
+    test052 --- blmode='apply', spw to flag channels 4500-6499
+    """
+
+    datapath = ctsys_resolve('unittest/sdbaseline/')
+    infile = 'analytic_order3_withoffset.ms'
+    outroot = sdbaseline_unittest_base.taskname + '_updateweighttest'
+    outfile = outroot + '.ms'
+    spw = '*:0~4499;6500~8191'
+    params = {'infile': infile, 'outfile': outfile, 
+              'intent': 'OBSERVE_TARGET#ON_SOURCE', 
+              'datacolumn': 'float_data'}
+
+    def init_params(self):
+        self.params['updateweight'] = True
+        for key in ['sigmavalue', 'spw',
+                    'blmode', 'blformat', 'bloutput',
+                    'bltable', 'blfunc', 'blparam']:
+            if key in self.params:
+                del self.params[key]
+
+    def _check_weight_identical(self):
+        with table_manager(self.infile) as tb:
+            wgt_in = tb.getcol('WEIGHT')
+        with table_manager(self.outfile) as tb:
+            wgt_out = tb.getcol('WEIGHT')
+        self.assertTrue(np.array_equal(wgt_in, wgt_out),
+                        msg='WEIGHT column is unexpectedly updated!')
+
+    def _check_weight_values(self, sigmavalue='stddev'):
+        """
+        Check if the values in the WEIGHT column are identical 
+        to those calculated per polarisation and per row 
+        as 1/(sigma(pol, row)^2), where sigma is 
+        - the standard deviation if sigmavalue is 'stddev', 
+          in which case sigma^2 is the variance, or
+        - the root mean square if sigmavalue is 'rms',
+          in which case sigma^2 is the mean square
+        calculated over all *valid* spectra
+        along the frequency channels axis of (pol, row).
+        Note that the values in the WEIGHT column should be
+        zero in case all channels are flagged.
+        """
+        with table_manager(self.outfile) as tb:
+            wgt = tb.getcol('WEIGHT')
+            data = tb.getcol('FLOAT_DATA')
+            flag = tb.getcol('FLAG')
+            if 'spw' in self.params.keys():
+                flag[:, 4500:6500, :] = True
+
+        mdata = np.ma.masked_array(data, mask=flag)
+        if sigmavalue == 'stddev':
+            mwgt_ref = 1.0 / np.var(mdata, axis=1)
+        elif sigmavalue == 'rms':
+            mwgt_ref = 1.0 / np.mean(np.square(mdata), axis=1)
+        else:
+            raise ValueError("Illegal argument: sigmavalue={}: must be \
+                             'stddev' or 'rms'".format(sigmavalue))
+        wgt_ref = np.ma.filled(mwgt_ref, fill_value=0.0)
+
+        self.assertTrue(np.allclose(wgt, wgt_ref, rtol=1.0e-2, atol=1.0e-5))
+
+    def run_test(self):
+        sdbaseline(**self.params)
+
+        if self.params['updateweight']:
+            sigmavalue = self.params['sigmavalue'] if 'sigmavalue' in self.params else 'stddev'
+            self._check_weight_values(sigmavalue)
+        else:
+            self._check_weight_identical()
+
+    def write_param_file(self, param_file):
+        params = [[''] * 2 for i in range(2)]
+        params[0][0] = '0,0,,0,3.,false,,,,,poly,3,0,[]\n'
+        params[0][1] = '0,1,,0,3.,false,,,,,chebyshev,2,0,[]\n'
+        params[1][0] = '1,0,,0,3.,false,,,,,cspline,,1,[]\n'
+        params[1][1] = '1,1,,0,3.,false,,,,,cspline,,2,[]\n'
+
+        with open(param_file, mode='w') as f:
+            for irow in range(len(params)):
+                for ipol in range(len(params[0])):
+                    f.write(params[irow][ipol])
+
+    def add_mask(self):
+        # flag channels from 4500 to 6499 for each spectrum
+        with table_manager(self.infile, nomodify=False) as tb:
+            flag = tb.getcol('FLAG')
+            for ipol in range(len(flag)):
+                for irow in range(len(flag[0][0])):
+                    for ichan in range(4500, 6500):
+                        flag[ipol][ichan][irow] = True
+            tb.putcol('FLAG', flag)
+
+    def setUp(self):
+        self.init_params()
+        remove_files_dirs(self.infile)
+        shutil.copytree(os.path.join(self.datapath, self.infile), self.infile)
+        default(sdbaseline)
+
+    def tearDown(self):
+        remove_files_dirs(self.infile)
+        remove_files_dirs(self.outroot)
+
+    def test000(self):
+        self.params['updateweight'] = False
+        self.run_test()
+
+    def test010(self):
+        self.run_test()
+
+    def test011(self):
+        self.add_mask()
+        self.run_test()
+
+    def test012(self):
+        self.params['spw'] = self.spw
+        self.run_test()
+
+    def test020(self):
+        self.params['sigmavalue'] = 'stddev'
+        self.run_test()
+
+    def test021(self):
+        self.add_mask()
+        self.params['sigmavalue'] = 'stddev'
+        self.run_test()
+
+    def test022(self):
+        self.params['spw'] = self.spw
+        self.params['sigmavalue'] = 'stddev'
+        self.run_test()
+
+    def test030(self):
+        self.params['sigmavalue'] = 'rms'
+        self.run_test()
+
+    def test031(self):
+        self.add_mask()
+        self.params['sigmavalue'] = 'rms'
+        self.run_test()
+
+    def test032(self):
+        self.params['spw'] = self.spw
+        self.params['sigmavalue'] = 'rms'
+        self.run_test()
+
+    def test040(self):
+        self.params['blfunc'] = 'variable'
+        self.params['blparam'] = self.outroot + '_param.txt'
+        self.write_param_file(self.params['blparam'])
+        self.run_test()
+
+    def test041(self):
+        self.add_mask()
+        self.params['blfunc'] = 'variable'
+        self.params['blparam'] = self.outroot + '_param.txt'
+        self.write_param_file(self.params['blparam'])
+        self.run_test()
+
+    def test042(self):
+        self.params['spw'] = self.spw
+        self.params['blfunc'] = 'variable'
+        self.params['blparam'] = self.outroot + '_param.txt'
+        self.write_param_file(self.params['blparam'])
+        self.run_test()
+
+    def run_apply_test(self):
+        self.params['blformat'] = 'table'
+        bltable = self.infile + '.bltable'
+        self.params['bloutput'] = bltable
+        self.params['bltable'] = bltable
+
+        # make a baseline table
+        self.params['blmode'] = 'fit'
+        self.params['updateweight'] = False
+        sdbaseline(**self.params)
+        self._checkfile(bltable)
+        remove_single_file_dir(self.outfile)
+
+        # apply
+        self.params['blmode'] = 'apply'
+        self.params['updateweight'] = True
+        self.run_test()
+
+    def test050(self):
+        self.run_apply_test()
+
+    def test051(self):
+        self.add_mask()
+        self.run_apply_test()
+
+    def test052(self):
+        self.params['spw'] = self.spw
+        self.run_apply_test()
+
+
+class sdbaseline_helperTest(sdbaseline_unittest_base):
+    """
+    Tests for helper functions
+
+    test000 --- tests for is_empty()
+    test010 --- tests for parse_wavenumber_param()
+    test020 --- tests for check_fftthresh()
+    """
+
+    def test000(self):
+        print("Testing a helper function is_empty() with")
+
+        # right cases
+        blformats = [None, '', [], ['', '', '']]
+        for blformat in blformats:
+            print(f"    blformat='{blformat}'...")
+            self.assertTrue(is_empty(blformat))
+
+        # wrong cases
+        blformats = ['text', 'csv', 'table',
+                     ['text'], ['csv'], ['table'],
+                     ['text', ''], ['', 'table'],
+                     ['text', 'csv'], ['text', 'table'], ['csv', 'table'],
+                     ['text', 'csv', ''], ['text', '', 'table'], ['', 'csv', 'table'],
+                     ['text', 'csv', 'table'],
+                     ['text', 'csv', 'table', ''], ['', 'text', 'csv', 'table']]
+        for blformat in blformats:
+            print(f"    blformat='{blformat}'...")
+            self.assertFalse(is_empty(blformat))
+
+    def test010(self):
+        test_cases = [([1, 2, 3], '1,2,3'),
+                      ([1, 3, 2], '1,2,3'),
+                      ([3, 2, 1], '1,2,3'),
+                      ([3, 1, 3], '1,3'),
+                      ([-5, 1, 2], 'ERROR'),
+                      ((3, 2, 1), '1,2,3'),
+                      ((4, 1, 4), '1,4'),
+                      ((-5, 1, 2), 'ERROR'),
+                      (5, '5'),
+                      (0, '0'),
+                      (-6, 'ERROR'),
+                      (7.0, 'ERROR'),
+                      (True, 'ERROR'),
+                      ('5', '5'),
+                      ('0', '0'),
+                      ('-6', 'ERROR'),
+                      ('7.0', 'ERROR'),
+                      ('1, 2, 3', '1,2,3'),
+                      ('3, 2, 1', '1,2,3'),
+                      ('3, 1, 3', '1,3'),
+                      ('-5, 1, 2', 'ERROR'),
+                      ('2-5', '2,3,4,5'),
+                      ('3~6', '3,4,5,6'),
+                      ('<=3', '0,1,2,3'),
+                      ('=<4', '0,1,2,3,4'),
+                      ('5>=', '0,1,2,3,4,5'),
+                      ('6=>', '0,1,2,3,4,5,6'),
+                      ('<3', '0,1,2'),
+                      ('4>', '0,1,2,3'),
+                      ('>=3', '3,-999'),
+                      ('=>4', '4,-999'),
+                      ('5<=', '5,-999'),
+                      ('6=<', '6,-999'),
+                      ('>3', '4,-999'),
+                      ('4<', '5,-999')]
+
+        print("Testing a helper function parse_wavenumber_param() with")
+        for (wn, answer) in test_cases:
+            print(f"    wn='{wn}'...")
+            if answer == 'ERROR':
+                with self.assertRaises(ValueError, msg="wrong value given for addwn/rejwn"):
+                    parse_wavenumber_param(wn)
+            else:
+                self.assertEqual(answer, parse_wavenumber_param(wn))
+
+    def test020(self):
+        print("Testing a helper function check_fftthresh() with")
+
+        # right cases
+        test_cases = [3, 3.0, 'top4', '5sigma', '5.0sigma']
+        for fftthresh in test_cases:
+            print(f"    fftthresh='{fftthresh}'...")
+            try:
+                check_fftthresh(fftthresh)
+            except Exception as e:
+                print("Unexpected error!")
+                raise e
+
+        # wrong cases
+        test_cases = [{'fftthresh':[0, 0.0, -3, -3.0, 'top-4', '-5sigma', '-5.0sigma'],
+                       'errmsg':"threshold given to fftthresh must be positive."},
+                      {'fftthresh':['fivesigma'],
+                       'errmsg':"fftthresh has a wrong format."},
+                      {'fftthresh':[None, True, ['3.0'], ('top4',)],
+                       'errmsg':"fftthresh must be float or integer or string."}]
+        for test_case in test_cases:
+            for fftthresh in test_case['fftthresh']:
+                print(f"    fftthresh='{fftthresh}'...")
+                with self.assertRaises(ValueError, msg=test_case['errmsg']):
+                    check_fftthresh(fftthresh)
+
+
 def suite():
     return [sdbaseline_basicTest, 
             sdbaseline_maskTest,
@@ -4871,9 +5470,12 @@ def suite():
             sdbaseline_variableTest,
             sdbaseline_bloutputTest,
             sdbaseline_autoTest,
-            sdbaseline_selection
+            sdbaseline_selection,
+            sdbaseline_updateweightTest,
+            sdbaseline_updateweightTest2,
+            sdbaseline_helperTest
             ]
 
-if is_CASA6:
-    if __name__ == '__main__':
-        unittest.main()
+
+if __name__ == '__main__':
+    unittest.main()

@@ -34,7 +34,7 @@ else:
     _me = metool()
     _cl = cltool()
     _qa = qatool()
-    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'data')
+    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'casatestdata')
     from casa_stack_manip import stack_frame_find
     casa_stack_rethrow = stack_frame_find().get('__rethrow_casa_exceptions', False)
 
@@ -42,7 +42,7 @@ else:
         return os.path.join(dataRoot,apath)
 
 sep = os.sep
-datapath = ctsys_resolve(os.path.join('regression','unittest','imregrid'))
+datapath = ctsys_resolve(os.path.join('unittest','imregrid'))
 
 IMAGE = 'image.im'
 gim = "gaussian_source.im"
@@ -83,21 +83,21 @@ def alleqnum(x,num,tolerance=0):
         stop('unhandled array shape in alleq')
     return True
 
-def test_start(msg):
-    global total, current_test
-    total += 1
-    print()
-    print(stars + " Test " + msg + " start " + stars)
-    current_test = msg
+#def test_start(msg):
+#    global total, current_test
+#    total += 1
+#    print()
+#    print(stars + " Test " + msg + " start " + stars)
+#    current_test = msg
     
-def test_end(condition, error_msg):
-    global total, fail
-    status = "OK"
-    if not condition:
-        print(error_msg, file=sys.stderr)
-        fail += 1
-        status = "FAIL"
-    print(stars + " Test " + current_test + " " + status + " " + stars)
+#def test_end(condition, error_msg):
+#    global total, fail
+#    status = "OK"
+#    if not condition:
+#        print(error_msg, file=sys.stderr)
+#        fail += 1
+#        status = "FAIL"
+#    print(stars + " Test " + current_test + " " + status + " " + stars)
         
 imagename_a = "aa.im"
 imagename_b = "ab.im"

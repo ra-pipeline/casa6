@@ -48,17 +48,8 @@ except ImportError:
     _qa = qatool()
     _imd = imdtool()
     def ctsys_resolve(apath):
-        dataPath = os.path.join(os.environ['CASAPATH'].split()[0],'data')
+        dataPath = os.path.join(os.environ['CASAPATH'].split()[0],'casatestdata/')
         return os.path.join(dataPath,apath)    
-
-    # scastro (25nov2020) suggests putting new files in data-req, so we are now splitting files
-    # across two data repos
-    def ctsys_resolve2(apath):
-        if os.path.exists(os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'):
-            datapath = os.environ.get('CASAPATH').split()[0] + '/data/casa-data-req'
-        else:
-            datapath = os.environ.get('CASAPATH').split()[0] + '/casa-data-req'
-        return os.path.join(datapath, apath)    
 
 image = "imregion.fits"
 text1 = "goodfile1.txt"
@@ -74,9 +65,7 @@ cas_12980i = 'Cir_X-1_sci.spw37.mfs.I.manual.fits'
 cas_12980t = 'mynewregion.crtf' 
 cas_12980c = 'cas_12980c.im'
 
-datapath = ctsys_resolve('regression/unittest/rg.fromtextfile/')
-datapath2 = ctsys_resolve2('image/')
-datapath3 = ctsys_resolve2('text/')
+datapath = ctsys_resolve('unittest/rgtool/')
 
 def deep_equality(a, b):
     if (type(a) != type(b)):
@@ -125,8 +114,8 @@ class rg_fromtextfile_test(unittest.TestCase):
     def setUp(self):
         for im in self._fixtures:
             shutil.copy(datapath + im, im)
-        shutil.copy(datapath2 + cas_12980i, cas_12980i)
-        shutil.copy(datapath3 + cas_12980t, cas_12980t)
+        shutil.copy(datapath + cas_12980i, cas_12980i)
+        shutil.copy(datapath + cas_12980t, cas_12980t)
         self.ia = iatool()
         self.rg = rgtool()
     
@@ -396,7 +385,31 @@ class rg_fromtextfile_test(unittest.TestCase):
         self.ia.open(cas_12980i)
         xx = self.ia.subimage(region=cas_12980t)
         self.assertEqual(xx.statistics()['npts'], 6612, 'Wrong number of pixels masked')
-        xx.done()  
+        xx.done()
+
+    def test_poly_2000(self):
+        """Test polygon with 2000 points specified in pixels (CAS-13727)"""
+        # draw a 500x500 box as a polygon with a point every pixel
+        length = 500;
+        region_def = "poly [ [ 0pix, 0pix ]";
+        for i in range(1, length): # blc to brc
+            region_def += ", [ " + str(i) + "pix, 0pix ]"
+        for i in range(1, length): # brc to trc
+            region_def += ", [ " + str(length - 1) + "pix , " + str(i) + "pix ]"
+        for i in range(length - 2, -1, -1): # trc to tlc
+            region_def += ", [ " + str(i) + "pix , " + str(length - 1) + "pix ]"
+        for i in range(length - 2, 0, -1): # tlc to blc
+            region_def += ", [ 0pix , " + str(i) + "pix ]"
+        region_def += " ], color=green, linewidth=4, linestyle=-, label='my_2000pt_polygon'"
+
+        self.ia.fromshape("",[length,length])
+        reg = self.rg.fromtext(
+            region_def, csys=self.ia.coordsys().torecord(),shape=self.ia.shape()
+        )
+
+        region_stats = self.ia.statistics(region=reg)
+        self.assertTrue((region_stats['blc'] == 0).all())
+        self.assertTrue((region_stats['trc'] == 499).all())
 
 def suite():
     return [rg_fromtextfile_test]
