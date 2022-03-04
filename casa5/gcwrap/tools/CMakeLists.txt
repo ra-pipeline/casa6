@@ -72,11 +72,11 @@ add_dependencies( inst tools_python_casadef )
 add_dependencies( tools_fast tools_python_casadef )
 install( PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/casadef.py DESTINATION lib/python${PYTHONV} )
 
-if( MPI_CXX_FOUND )
-  set( tools_DEFINITIONS ${tools_DEFINITIONS}
-    -DHAVE_MPI
-    )
-endif()
+#if( MPI_CXX_FOUND )
+#  set( tools_DEFINITIONS ${tools_DEFINITIONS}
+#    -DHAVE_MPI
+#    )
+#endif()
 
 casa_add_library( tools
  casaswig_types.cc

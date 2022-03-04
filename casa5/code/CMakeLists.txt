@@ -39,6 +39,8 @@ add_definitions ("-DWITHOUT_BOOST")
 add_definitions(-DUSE_THREADS)                 # new casacore requirement:
                                                # https://github.com/casacore/casacore/commit/2184df898452e1de695a04eb2e785419f707434c
 
+option(USE_CXX11_ABI "Build with C++11 ABI" OFF)
+
 set( CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/install )
 
 include( config )
@@ -545,6 +547,10 @@ set( CMAKE_MODULE_LINKER_FLAGS ${CMAKE_SHARED_LINKER_FLAGS} )
 
 if( NOT CMAKE_CXX_FLAGS )
   set( CMAKE_CXX_FLAGS "${DEFAULT_CXX_FLAGS} ${EXTRA_CXX_FLAGS}" )
+endif()
+
+if( NOT USE_CXX11_ABI )
+  set( CMAKE_CXX_FLAGS "-D_GLIBCXX_USE_CXX11_ABI=0 ${CMAKE_CXX_FLAGS}" )
 endif()
 
 if( NOT CMAKE_C_FLAGS )
@@ -1074,9 +1080,10 @@ if (USE_MPI)
   find_package(MPI REQUIRED)
   if( MPI_CXX_FOUND )
     message("Found MPI.")
-    set( CASACORE_DEFINITIONS ${CASACORE_DEFINITIONS}
-      -DHAVE_MPI
-      )
+#    set( CASACORE_DEFINITIONS ${CASACORE_DEFINITIONS}
+#      -DHAVE_MPI
+#      )
+#     set( CASAMPI "MPI_CXX" ) genie
     set( CASAMPI "MPI" )
   endif()
 endif()
@@ -1418,8 +1425,8 @@ casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE
 casa_add_module( flagging CASACORE stdcasa casadbus synthesis casaqt QT4 msvis mstransform)
 casa_add_module( spectrallines CASACORE imageanalysis SQLITE)
 casa_add_module( guitools CASACORE QT4 QWT synthesis)
-casa_add_module( display CASACORE WCSLIB QT4 casaqt guitools synthesis imageanalysis stdcasa casadbus spectrallines components)
-casa_add_module( plotms CASACORE QT4 casaqt synthesis )
+casa_add_module( display CASACORE WCSLIB QT4 casaqt guitools synthesis imageanalysis stdcasa casadbus spectrallines components) #genie
+casa_add_module( plotms CASACORE QT4 casaqt synthesis ) #genie
 casa_add_module( calanalysis CASACORE synthesis )
 casa_add_module( alma CASACORE LIBXML2 LIBXSLT synthesis msvis)
 #casa_add_module( alma_v3 CASACORE LIBXML2 LIBXSLT synthesis)

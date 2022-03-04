@@ -99,6 +99,9 @@ casa_add_library( casadbus
   viewer/ViewerProxy.proxy.h
 )
 endif()
+
+target_link_libraries(libcasadbus -pthread)
+
 install (FILES
 	plotserver/PlotServerProxy.h
 	DESTINATION include/casacode/casadbus/plotserver
