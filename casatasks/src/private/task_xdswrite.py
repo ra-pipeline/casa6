@@ -2,7 +2,7 @@
 Write xarray datasets to casacore format files on disk
 """
 
-def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, portions=None, verbose=False):
+def xdswrite(xds, outfile, mode='auto', cols=[], infile='', subtables=False, verbose=False):
     """
     Write xarray dataset to ms, image, or generic casacore table format on disk
 
@@ -12,26 +12,24 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, portions=None, v
         Source xarray dataset or multi-xarray dataset of datasets if writing MS's
     outfile : str
         Destination filename
-    infile : str
-        Original source filename. If provided, the source will be copied to the destination first and
-        then the contents of the xds added/overwritten second. This may be faster than transferring
-        the entire contents through the xds.  Default None creates new file from xds contents only.
     mode : str
         Type of data to write ('ms', 'image', 'generic', 'auto'). Default 'auto' attempts to guess by looking at the outfile extension
-    cols : str or list
-        ('generic' mode only) List of cols that were modified and need to be written. It is faster to copy the original MS (using infile) and just writing
-        the modified column(s) to it. Default None writes the entire xds (slower)
-    portions : tuple or list of tuples
-        ('ms' mode only) Tuple of (partition, cols) indicating what data should be written. Use ('xds0', None) to write all
-        of the DDI 0 xds partition, use ('xds1', ['DATA']) to write just the data column of the DDI 1 xds,
-        use (['xds0', 'xds1'], 'DATA') to write the data column of both DDI 1 and 2 partitions, etc.
-        Make a list of tuples for different partition/column combinations. Default None writes entire MS.
+    cols : list
+        In 'generic' mode, only write these specific columns (Default [] writes all). In 'ms' mode, these are the columns that were modified
+        (Default []). In 'image' mode, this is the name of data_var to write out (Default 'IMAGE').
+    infile : str
+        ('ms' mode only) Original source filename. If provided, OS system copy subtables to the destination. This is faster than
+        transferring the entire contents through the xds via the subtables parameter.
+    subtables : bool
+        ('ms' mode only) Also write subtables from mxds. Default of False only writes mxds attributes that begin with xdsN to the MS main table.
+        Setting to True will write all other mxds attributes to subtables of the main table.  This is probably going to be SLOW!
+        Use infile instead whenever possible.
     verbose : bool
         ('ms' and 'image' modes only) Whether or not to print output progress. Since writes will typically execute the DAG, if something is
         going to go wrong, it will be here.  Default False
     """
     from casatasks import casalog
-    from .cngi_io import write_generic_table, write_ms
+    from .cngi_io import write_generic_table, write_ms, write_image
 
     casalog.origin('xdswrite')
 
@@ -39,8 +37,6 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, portions=None, v
     xds = xds[0]
 
     if infile == '': infile = None
-    if cols == '': cols = None
-    if portions == []: portions = None
 
     if mode == 'auto':
         mode = 'ms' if outfile[outfile.rindex('.'):] == '.ms' else mode
@@ -52,10 +48,11 @@ def xdswrite(xds, outfile, infile=None, mode='auto', cols=None, portions=None, v
 
     casalog.post('opening %s in mode %s' % (infile, mode), 'INFO')
     if mode == 'ms':
-        #casalog.post('creating delayed object with chunks=%s' % chunks, 'INFO')
-        xds = write_ms(xds, outfile, infile, portions, verbose)
+        casalog.post('writing xds to MS format', 'INFO')
+        write_ms(xds, outfile, infile=infile, subtables=subtables, modcols=cols, verbose=verbose, execute=True)
     elif mode == 'image':
-        casalog.post('image type is not supported yet', 'WARN')
+        casalog.post('writing xds to Image format', 'INFO')
+        write_image(xds, outfile, portion=cols, masks=True, history=True, verbose=verbose, execute=True)
     elif mode == 'generic':
-        #casalog.post('loading table to memory', 'INFO')
-        xds = write_generic_table(xds, outfile, subtable='', infile=infile, cols=cols)
+        casalog.post('writing xds to generic casacore table', 'INFO')
+        write_generic_table(xds, outfile, subtable='', cols=cols, verbose=verbose)

@@ -28,6 +28,15 @@
         <value type="string">auto</value>
     </param>
 
+    <param name="subtables" type="bool">
+        <shortdescription>('generic' and 'ms' mode only) Also read and include subtables along with main table contents.</shortdescription>
+        <description>('generic' and 'ms' mode only) Also read and include subtables along with main table contents.
+
+            Default False will omit subtables (faster)
+        </description>
+        <value type="bool">False</value>
+    </param>
+
     <param name="timecols" type="any">
         <shortdescription>(\'generic\' mode only) Column names to convert to datetime type.  Default \'TIME\'</shortdescription>
         <description>(\'generic\' mode only) Column names to convert to datetime type.
@@ -50,27 +59,18 @@
         <value type="bool">False</value>
     </param>
 
-    <param name="ddis" type="any">
-        <shortdescription>(\'ms\' mode only) Specific DDIs to read. DDI\'s are integer values, or use \'global\' string for subtables. Leave as None to read entire MS</shortdescription>
-        <description>(\'ms\' mode only) xarray datasets can only hold statically shaped data.
-
-            We must partition by DDI (spw/polarization) to guarentee a fixed shape.
-        </description>
-        <type>any</type>
-        <value/>
-    </param>
-
     <param name="chunks" type="any">
-        <shortdescription>(\'ms\' and \'image\' modes only) Shape of desired chunking in the form of (row, channel, polarization) or (time, baseline, channel, polarization) if expand is True. Default is (40000, 64, 2).</shortdescription>
+        <shortdescription>(\'ms\' and \'image\' modes only) Shape of desired chunking by dimension. Default empty will choose a chunking based on mode.</shortdescription>
         <description>(\'ms\' and \'image\' modes only) Shape of desired chunking.
 
-            Use arrays or tuples in the form of (row, channel, polarization) or (time, baseline, channel, polarization) if expand is True.
+            Use arrays or tuples in the form of (row, channel, polarization) or (time, baseline, channel, polarization) if expand is True for MS's.  For images use
+            (l, m, chan, pol).
 
-            Larger values reduce the number of chunks and speed up the reads at the cost of more memory. Chunk size is the product of the numbers. Default is (40000, 64, 2).
+            Larger values reduce the number of chunks and speed up the reads at the cost of more memory. Chunk size is the product of the numbers.
         </description>
         <type>intVec</type>
         <value type="intVec">
-            <value>40000</value><value>64</value><value>2</value>
+            <value></value>
         </value>
     </param>
     </input>

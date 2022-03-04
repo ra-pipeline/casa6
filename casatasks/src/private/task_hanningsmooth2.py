@@ -58,7 +58,7 @@ def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan
 
     # write the MS to a new output file
     # this will trigger the DAG
-    write_ms(mxds, outputvis, infile=vis, subtables=False, modcols='DATA', verbose=False)
+    write_ms(mxds, outputvis, infile=vis, subtables=False, modcols=datacolumns, verbose=False)
 
     # 'DATA', 'FLAG'
 

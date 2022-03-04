@@ -96,6 +96,7 @@ def extract_table_attributes(infile):
     for col in cols:
         column_descriptions[col] = tb_tool.getcoldesc(col)
     attrs['column_descriptions'] = column_descriptions
+    attrs['info'] = tb_tool.info()
     tb_tool.close()
     return attrs
 
@@ -154,9 +155,9 @@ def create_table(outfile, xds, max_rows, infile=None, cols=None, generic=False):
     # write xds attributes to table keywords, skipping certain reserved attributes
     existing_keywords = tb_tool.getkeywords()
     for attr in xds.attrs:
-        if attr in ['bad_cols', 'bad_types', 'column_descriptions', 'history'] + list(existing_keywords.keys()): continue
-        if attr.endswith('column_descriptions'): continue
+        if attr in ['bad_cols', 'bad_types', 'column_descriptions', 'history', 'subtables', 'info'] + list(existing_keywords.keys()): continue
         tb_tool.putkeyword(attr, xds.attrs[attr])
+    if 'info' in xds.attrs: tb_tool.putinfo(xds.attrs['info'])
 
     # copy subtables and add to main table
     if infile:
@@ -280,13 +281,18 @@ def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, time
 ## expand row dimension of xds to (time, baseline)
 def expand_xds(xds):
     txds = xds.copy()
-    for dv in ['TIME', 'ANTENNA1', 'ANTENNA2']:
-        txds[dv.lower()] = txds[dv].copy()
-    txds = txds.set_index(baseline=['antenna1', 'antenna2']).set_index(row=['time', 'baseline'])
-    txds = txds.unstack('row').transpose('time', 'baseline', ...)
-    # unstack makes everything a float, so we need to reset to the proper type
-    for dv in txds.data_vars:
-        txds[dv] = txds[dv].astype(xds[dv].dtype)
+    unique_baselines, baselines = np.unique([txds.ANTENNA1.values, txds.ANTENNA2.values], axis=1, return_inverse=True)
+    txds['baseline'] = xarray.DataArray(baselines.astype('int32'), dims=['row'])
+    txds['time'] = txds['TIME'].copy()
+    try:
+        txds = txds.set_index(row=['time', 'baseline']).unstack('row').transpose('time', 'baseline', ...)
+
+        # unstack makes everything a float, so we need to reset to the proper type
+        for dv in txds.data_vars:
+            txds[dv] = txds[dv].astype(xds[dv].dtype)
+    except:
+        print("WARNING: Cannot expand rows to (time, baseline), possibly duplicate values in (time, baseline)")
+        txds = xds.copy()
 
     return txds
 
@@ -303,22 +309,31 @@ def flatten_xds(xds):
         for dv in list(xds.data_vars):
             txds[dv] = txds[dv].astype(xds[dv].dtype)
 
-    # flatten the time x antenna_id dimensions of pointing table
-    if ('time' in txds.dims) and ('antenna_id' in txds.dims):
-        txds = txds.stack({'row': ('time', 'antenna_id')}).transpose('row', ...)
-        txds = txds.where(txds.INTERVAL != np.nan, drop=True).unify_chunks()
-        for dv in list(xds.data_vars) + list(xds.coords):
-            txds[dv] = txds[dv].astype(xds[dv].dtype)
-
     return txds
 
 
 ##################################################################
 # read casacore table format in to memory
 ##################################################################
-def read_generic_table(infile, subtable='', timecols=None, ignore=None):
+def read_generic_table(infile, subtables=False, timecols=None, ignore=None):
     """
     read generic casacore table format to xarray dataset loaded in memory
+
+    Parameters
+    ----------
+    infile : str
+        Input table filename. To read a subtable simply append the subtable folder name under the main table (ie infile = '/path/mytable.tbl/mysubtable')
+    subtables : bool
+        Whether or not to include subtables underneath the specified table. If true, an attribute called subtables will be added to the returned xds.
+        Default False
+    timecols : list
+        list of column names to convert to numpy datetime format. Default None leaves times as their original casacore format.
+    ignore : list
+        list of column names to ignore and not try to read. Default None reads all columns
+
+    Returns
+    -------
+    xarray.core.dataset.Dataset
     """
     if timecols is None: timecols = []
     if ignore is None: ignore = []
@@ -326,8 +341,8 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
     infile = os.path.expanduser(infile)
     assert os.path.isdir(infile), "invalid input filename to read_generic_table"
 
-    attrs = extract_table_attributes(os.path.join(infile, subtable))
-    tb_tool = tables.table(os.path.join(infile, subtable), readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    attrs = extract_table_attributes(infile)
+    tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     if tb_tool.nrows() == 0:
         tb_tool.close()
         return xarray.Dataset(attrs=attrs)
@@ -367,6 +382,15 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
     xds = xarray.Dataset(mvars, coords=mcoords)
     xds = xds.rename(dict([(dv, dims[di]) for di, dv in enumerate(xds.dims)]))
     attrs['bad_cols'] = list(np.setdiff1d([dv for dv in tb_tool.colnames()], [dv for dv in list(xds.data_vars) + list(xds.coords)]))
+
+    # if this table has subtables, use a recursive call to store them in subtables attribute
+    if subtables:
+        stbl_list = sorted([tt for tt in os.listdir(infile) if os.path.isdir(os.path.join(infile, tt))])
+        attrs['subtables'] = []
+        for ii, subtable in enumerate(stbl_list):
+            sxds = read_generic_table(os.path.join(infile, subtable), subtables=subtables, timecols=timecols, ignore=ignore)
+            if len(sxds.dims) != 0: attrs['subtables'] += [(subtable, sxds)]
+
     xds = xds.assign_attrs(attrs)
     tb_tool.close()
 
@@ -378,15 +402,11 @@ def read_generic_table(infile, subtable='', timecols=None, ignore=None):
 def describe_ms(infile):
     infile = os.path.expanduser(infile)  # does nothing if $HOME is unknown
     assert os.path.isdir(infile), "invalid input filename to describe_ms"
-    if not infile.endswith('/'): infile = infile + '/'
-
-    # as part of MSv3 conversion, these columns in the main table are no longer needed
-    ignorecols = ['FLAG_CATEGORY', 'FLAG_ROW', 'SIGMA', 'WEIGHT_SPECTRUM', 'DATA_DESC_ID']
 
     # figure out characteristics of main table from select subtables (must all be present)
-    spw_xds = read_generic_table(infile, subtable='SPECTRAL_WINDOW', ignore=ignorecols)
-    pol_xds = read_generic_table(infile, subtable='POLARIZATION', ignore=ignorecols)
-    ddi_xds = read_generic_table(infile, subtable='DATA_DESCRIPTION', ignore=ignorecols)
+    spw_xds = read_generic_table(os.path.join(infile, 'SPECTRAL_WINDOW'))
+    pol_xds = read_generic_table(os.path.join(infile, 'POLARIZATION'))
+    ddi_xds = read_generic_table(os.path.join(infile, 'DATA_DESCRIPTION'))
     ddis = list(ddi_xds.row.values)
 
     summary = pd.DataFrame([])
@@ -589,11 +609,7 @@ def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=(22000, 5
         skip_tables = ['SORTED_TABLE', 'SPECTRAL_WINDOW', 'POLARIZATION', 'DATA_DESCRIPTION']
         stbl_list = sorted([tt for tt in os.listdir(infile) if os.path.isdir(os.path.join(infile, tt)) and tt not in skip_tables])
         for ii, subtable in enumerate(stbl_list):
-            #if subtable == 'POINTING':  # expand the dimensions of the pointing table
-            #    pointing_chunks = list(chunks)[:2] + [20, 20] if len(chunks) == 4 else [int(chunks[0] ** 0.5), int(chunks[0] ** 0.5), 20, 20]
-            #    sxds = read_pointing_table(os.path.join(infile, subtable), chunks=tuple(pointing_chunks))
-            #else:
-            sxds = read_generic_table(infile, subtable=subtable, timecols=['TIME'], ignore=[])
+            sxds = read_generic_table(os.path.join(infile, subtable), subtables=True, timecols=['TIME'], ignore=[])
             if len(sxds.dims) != 0: xds_list += [(subtable, sxds)]
 
     # build the master xds to return
@@ -606,7 +622,7 @@ def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=(22000, 5
 ############################################################################################
 
 ###################################
-def write_generic_table(xds, outfile, subtable='', cols=None):
+def write_generic_table(xds, outfile, subtable='', cols=None, verbose=False):
     """
     Write generic xds contents back to casacore table format on disk
 
@@ -617,16 +633,18 @@ def write_generic_table(xds, outfile, subtable='', cols=None):
     outfile : str
         Destination filename (or parent main table if writing subtable)
     subtable : str
-        Name of the subtable being written, triggers special subtable logic.  Default '' for normal generic writes
+        Name of the subtable being written, triggers special logic to add subtable to parent table.  Default '' for normal generic writes
     cols : str or list
         List of cols to write. Default None writes all columns
     """
     outfile = os.path.expanduser(outfile)
+    if verbose: print('writing %s...' % os.path.join(outfile, subtable))
     if cols is None: cols = list(set(list(xds.data_vars) + [cc for cc in xds.coords if cc not in xds.dims] + (list(xds.attrs['column_descriptions'].keys() if 'column_descriptions' in xds.attrs else []))))
     cols = list(np.atleast_1d(cols))
 
     max_rows = xds.row.shape[0] if 'row' in xds.dims else 0
     create_table(os.path.join(outfile, subtable), xds, max_rows, infile=None, cols=cols, generic=True)
+
     tb_tool = tables.table(os.path.join(outfile, subtable), readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
     try:
         for dv in cols:
@@ -640,8 +658,14 @@ def write_generic_table(xds, outfile, subtable='', cols=None):
     if len(subtable) > 0:
         main_tbl = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
         main_tbl.putkeyword(subtable, tb_tool, makesubrecord=True)
-        main_tbl.close()
+        main_tbl.done()
     tb_tool.close()
+
+    # if this table has its own subtables, they need to be written out recursively
+    if 'subtables' in xds.attrs:
+        for st in list(xds.attrs['subtables']):
+            write_generic_table(st[1], os.path.join(outfile, subtable, st[0]), subtable='', verbose=verbose)
+
 
 
 ###################################
@@ -717,6 +741,12 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, verbose=
     # start a list of dask delayed writes to disk (to be executed later)
     # the SPECTRAL_WINDOW table is assumed to always be present and will always be written since it is needed for channel frequencies
     delayed_writes = [dask.delayed(write_generic_table)(mxds.SPECTRAL_WINDOW, outfile, 'SPECTRAL_WINDOW', cols=None)]
+    if subtables:  # also write the rest of the subtables
+        for subtable in list(mxds.attrs.keys()):
+            if subtable.startswith('xds') or (subtable == 'SPECTRAL_WINDOW'): continue
+            if verbose: print('writing subtable %s...' % subtable)
+            delayed_writes += [dask.delayed(write_generic_table)(mxds.attrs[subtable], outfile, subtable, cols=None, verbose=verbose)]
+
     for xds in xds_list:
         txds = xds.copy().unify_chunks()
         ddi = txds.DATA_DESC_ID[:1].values[0]
@@ -932,7 +962,7 @@ def read_image(infile, masks=True, history=True, chunks=(1000, 1000, 1, 4), verb
     history : bool
         Also read history log table. Default is True
     chunks: 4-D tuple of ints
-        Shape of desired chunking in the form of (l, m, channels, polarization). Default is (1000, 1000, 1, 4)
+        Shape of desired chunking in the form of (l, m, chan, pol). Default is (1000, 1000, 1, 4)
         Note: chunk size is the product of the four numbers (up to the actual size of the dimension)
 
     Returns
@@ -1082,8 +1112,9 @@ def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose
     # write xds attribute to output table keywords
     tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
     for attr in xds.attrs:
-        if (attr in ['bad_cols', 'bad_types', 'column_descriptions', 'history']) or attr.endswith('column_descriptions'): continue
+        if (attr in ['bad_cols', 'bad_types', 'column_descriptions', 'history', 'subtables', 'info']) or attr.endswith('column_descriptions'): continue
         tb_tool.putkeyword(attr, xds.attrs[attr])
+    if 'info' in xds.attrs: tb_tool.putinfo(xds.attrs['info'])
     tb_tool.close()
 
     # write each xda transposed to disk

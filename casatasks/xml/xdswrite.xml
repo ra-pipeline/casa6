@@ -24,16 +24,6 @@
         <value type="string"/>
     </param>
 
-    <param name="infile" type="path">
-        <shortdescription>Original source filename. Default None</shortdescription>
-        <description>Original source filename. Default None
-
-            If provided, the source will be copied to the destination first and then the contents of the xds added/overwritten second.
-            This may be faster than transferring the entire contents through the xds.  Default None creates new file from xds contents only.
-        </description>
-        <value/>
-    </param>
-
     <param name="mode" type="string">
         <shortdescription>Type of xds to write (\'ms\', \'image\', \'generic\', \'auto\'). Default \'auto\' attempts to guess by looking at the outfile extension</shortdescription>
         <description>Type of xds to write (\'ms\', \'image\', \'generic\', \'auto\')
@@ -50,23 +40,39 @@
     </param>
 
     <param name="cols" type="any">
-        <shortdescription>(\'generic\' mode only) Only write specified xds data variables to columns on disk. Default None writes everything</shortdescription>
-        <description>(\'generic\' mode only) List of cols that were modified and need to be written.
+        <shortdescription>Optional control of which columns (xds data_vars) to write.</shortdescription>
+        <description>Optional control of which columns (xds data_vars) to write.
 
-            It is faster to copy the original MS (using infile) and just writing the modified column(s) to it. Default None writes the entire xds (slower)
+            In 'generic' mode, only write these specific columns (Default [] writes all).
+
+            In 'ms' mode, these are the columns that were modified (Default []).
+
+            In 'image' mode, this is the name of data_var to write out (Default 'IMAGE').
         </description>
-        <type>string</type><type>stringVec</type>
+        <type>intVec</type>
+        <value type="intVec">
+            <value></value>
+        </value>
+    </param>
+
+    <param name="infile" type="path">
+        <shortdescription>('ms' mode only) Original source filename. Default None</shortdescription>
+        <description>('ms' mode only) Original source filename. Default '' (None)
+
+            ('ms' mode only) Original source filename. If provided, OS system copy subtables to the destination. This
+            is faster than transferring the entire contents through the xds via the subtables parameter.
+        </description>
         <value/>
     </param>
 
-    <param name="portions" type="any">
-        <shortdescription>(\'ms\' mode only) Tuple of (partition, cols) indicating what data should be written. Default None writes entire MS.</shortdescription>
-        <description>(\'ms\' mode only) Tuple of (partition, cols) indicating what data should be written.
+    <param name="subtables" type="bool">
+        <shortdescription>('ms' mode only) Also write subtables from mxds. Default False</shortdescription>
+        <description>('ms' mode only) Also write subtables from mxds. Default of False only writes mxds attributes that begin with xdsN to the MS main table.
 
-            Use (\'xds0\', None) to write all of the DDI 0 xds partition, use (\'xds1\', [\'DATA\']) to write just the data column of the DDI 1 xds, use ([\'xds0\', \'xds1\'], \'DATA\') to write the data column of both DDI 1 and 2 partitions, etc. Make a list of tuples for different partition/column combinations. Default None writes entire MS.
+        Setting to True will write all other mxds attributes to subtables of the main table.  This is probably going to be SLOW!
+        Use infile instead whenever possible.
         </description>
-        <type>any</type>
-        <value/>
+        <value type="bool">False</value>
     </param>
 
     <param name="verbose" type="bool">
