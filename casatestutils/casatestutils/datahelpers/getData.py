@@ -3,13 +3,14 @@ import gdown
 
 # Wrapper functions for gdown, (https://github.com/wkentaro/gdown)
 def gdown_download_and_extract(file_id, output_path=None, quiet=False, keep_tar=False):
-    """ Download an archive file and extract it using gdown
+    """
+        Download an archive file and extract it using gdown
 
     Keyword arguments:
-    file_id:        the ID of the GDrive file as taken from the link
-    output_path:    directory path to where to extract the file
-    quiet:          suppress the terminal output
-    keep_tar:       keep the tarfile after extracting the file from it
+        file_id:        the ID of the GDrive file as taken from the link
+        output_path:    directory path to where to extract the file
+        quiet:          suppress the terminal output
+        keep_tar:       keep the tarfile after extracting the file from it
 
     Return:         name of extracted file
     """
