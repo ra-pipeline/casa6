@@ -457,10 +457,11 @@ def unpack_tarball(pkg, outputdir):
    
     installpath = None
     
+    print("outputdir contents:" + outputdir)
     for root, dirs, files in os.walk(outputdir):
-        print("outputdir contents:" + outputdir)
         for d in dirs:
-            if d.startswith("casa-6"):
+            print(" " + d)
+            if d.startswith("casa-"):
                 installpath = d
                 print("installpath: " + installpath)
 
