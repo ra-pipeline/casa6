@@ -458,9 +458,11 @@ def unpack_tarball(pkg, outputdir):
     installpath = None
     
     for root, dirs, files in os.walk(outputdir):
+        print("outputdir contents:" + outputdir)
         for d in dirs:
-            if d.startswith("casa"):
-               installpath = d
+            if d.startswith("casa-6"):
+                installpath = d
+                print("installpath: " + installpath)
 
     if installpath is None:
         raise  RuntimeError("Couldn't find a directory that looks like a tarball. Excepted directory name to start with 'casa-'")  
