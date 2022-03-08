@@ -2905,7 +2905,25 @@ void SolvableVisCal::setOrVerifyCTFrequencies(Int spw) {
       currFreqHz.set(currFreqHz1);
     }
 
-    if (!allEQ(currCTFreq,currFreqHz)) {
+    Vector<Float> fcurrCTFreq(currCTFreq.size());
+    for (size_t i=0; i!=currCTFreq.size(); i++) {
+        fcurrCTFreq[i] = float(currCTFreq[i]);
+    }
+    Vector<Float> fcurrFreqHz(currFreqHz.size());
+    for (size_t i=0; i!=currCTFreq.size(); i++) {
+        fcurrFreqHz[i] = float(currFreqHz[i]);
+    }
+
+    // cout << "Diff (currFreqHz) = " << (currFreqHz - fcurrFreqHz) << endl;
+    // cout << "Diff (currCTFreq) = " << (currCTFreq - fcurrCTFreq) << endl;
+    // cout << "currFreqHz  = " << currFreqHz << endl;
+    // cout << "fcurrFreqHz  = " << fcurrFreqHz << endl;
+    // cout << "currCTFreq  = " << currCTFreq << endl;
+    // cout << "fcurrCTFreq  = " << fcurrCTFreq << endl;
+
+    
+    //    if (!allEQ(float(currCTFreq),float(currFreqHz))) {
+    if (!allEQ(fcurrCTFreq,fcurrFreqHz)) {
       cout << "For spw=" << spw << ":" << endl;
       cout << "Current CalTable nchan= " << currCTFreq.nelements() << endl;
       cout << "Current CalTable freq = " << currCTFreq << endl;
@@ -4104,11 +4122,11 @@ void SolvableVisCal::calcPar() {
       if (currFreq().nelements()>1 && currFreq()(0)>currFreq()(1))
 	SBfactor=-1.0f;
       //cout << "freqOff=" << freqOff << " SBfactor=" << SBfactor << " netSB=" << msmc().msmd().getNetSidebands()[currSpw()] << endl;
-      newcal=ci_->interpolate(currObs(),currField(),currSpw(),currTime(),(currFreq()-freqOff)*SBfactor);
+      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime(),(currFreq()-freqOff)*SBfactor);
     }
     else
       // absolute freq
-      newcal=ci_->interpolate(currObs(),currField(),currSpw(),currTime(),currFreq());
+      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime(),currFreq());
 
     //    cout.precision(12);
     //    cout << typeName() << " t="<< currTime() << " newcal=" << boolalpha << newcal << endl;
@@ -4117,10 +4135,10 @@ void SolvableVisCal::calcPar() {
     if (parType()==VisCalEnum::COMPLEX)
       // Call w/ fiducial freq for phase-delay correction
       // TBD: improve freq spec, e.g., use spw center freq rather than _selected_ center
-      newcal=ci_->interpolate(currObs(),currField(),currSpw(),currTime(),1.0e9*currFreq()(currFreq().nelements()/2));
+      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime(),1.0e9*currFreq()(currFreq().nelements()/2));
     else
       // No freq info at all
-      newcal=ci_->interpolate(currObs(),currField(),currSpw(),currTime());
+      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime());
   }
 
   // TBD: signal failure to find calibration??  (e.g., for a spw?)
@@ -4135,14 +4153,14 @@ void SolvableVisCal::calcPar() {
     
     // Reference result
     if (parType()==VisCalEnum::COMPLEX) 
-      currCPar().reference(ci_->resultC(currObs(),currField(),currSpw()));
+      currCPar().reference(ci_->resultC(currObs(),currScan(),currField(),currSpw()));
     else if (parType()==VisCalEnum::REAL) 
-      currRPar().reference(ci_->resultF(currObs(),currField(),currSpw()));
+      currRPar().reference(ci_->resultF(currObs(),currScan(),currField(),currSpw()));
     else
       throw(AipsError("Bad parType() in SVC::calcPar"));
 
     // Assign _inverse_ of parameter flags
-    currParOK().reference(!ci_->rflag(currObs(),currField(),currSpw()));
+    currParOK().reference(!ci_->rflag(currObs(),currScan(),currField(),currSpw()));
 
     // Ensure shapes recorded correctly
     // (New interpolation generates cal samples for all data channels...revisit?
@@ -4173,12 +4191,12 @@ void SolvableVisCal::calcParByCLPP() {
 
     if (freqDepPar()) {
       // Call w/ freq-dep
-      newcal=cpp_->interpolate(currCPar(),resFlag,currObs(),currField(),currIntent(),currSpw(),currTime(),currFreq());
+      newcal=cpp_->interpolate(currCPar(),resFlag,currObs(),currScan(),currField(),currIntent(),currSpw(),currTime(),currFreq());
     }
     else {
       // Call w/ fiducial freq for phase-delay correction
       Double freq=1.0e9*currFreq()(currFreq().nelements()/2);
-      newcal=cpp_->interpolate(currCPar(),resFlag,currObs(),currField(),currIntent(),currSpw(),currTime(),freq);
+      newcal=cpp_->interpolate(currCPar(),resFlag,currObs(),currScan(),currField(),currIntent(),currSpw(),currTime(),freq);
     }
     break;
   }
@@ -4186,10 +4204,10 @@ void SolvableVisCal::calcParByCLPP() {
     // Interpolate solution   
     if (freqDepPar()) {
       // Call w/ freq-dep
-      newcal=cpp_->interpolate(currRPar(),resFlag,currObs(),currField(),currIntent(),currSpw(),currTime(),currFreq());
+      newcal=cpp_->interpolate(currRPar(),resFlag,currObs(),currScan(),currField(),currIntent(),currSpw(),currTime(),currFreq());
     }
     else {
-      newcal=cpp_->interpolate(currRPar(),resFlag,currObs(),currField(),currIntent(),currSpw(),currTime(),-1.0);
+      newcal=cpp_->interpolate(currRPar(),resFlag,currObs(),currScan(),currField(),currIntent(),currSpw(),currTime(),-1.0);
     }
     break;
   }
@@ -4483,9 +4501,10 @@ Bool SolvableVisCal::VBOKforCalApply(vi::VisBuffer2& vb) {
       // Get it from the new CLPatchPanel, which has
       //  obs, fld, intent specificity, too!
       const Int& iobs(vb.observationId()(0));
+      const Int& iscan(vb.scan()(0));
       const Int& ifld(vb.fieldId()(0));
       const Int& ient(vb.stateId()(0));
-      return cpp_->MSIndicesOK(iobs,ifld,ient,ispw,-1); // all ants
+      return cpp_->MSIndicesOK(iobs,iscan,ifld,ient,ispw,-1); // all ants
     }
     else
       // Assume ok for non-interpolable types
@@ -4525,9 +4544,10 @@ Bool SolvableVisCal::calAvailable(vi::VisBuffer2& vb) {
       // Get it from the new CLPatchPanel, which has
       //  obs, fld, intent specificity, too!
       const Int& iobs(vb.observationId()(0));
+      const Int& iscan(vb.scan()(0));
       const Int& ifld(vb.fieldId()(0));
       const Int& ient(vb.stateId()(0));
-      return cpp_->calAvailable(iobs,ifld,ient,ispw,-1); // all ants
+      return cpp_->calAvailable(iobs,iscan,ifld,ient,ispw,-1); // all ants
     }
     else
       // Assume ok for non-interpolable types
