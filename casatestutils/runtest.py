@@ -452,7 +452,16 @@ def unpack_tarball(pkg, outputdir):
     print(cmd)
     r = ShellRunner()
     output = r.runshell(cmd, default_timeout, cwd=os.getcwd())
-    installpath = outputdir + "/" + os.path.basename(pkg).replace(".tar.xz","")
+   
+    installpath = None
+    
+    for root, dirs, files in os.walk(outputdir):
+        for d in dirs:
+            if d.startswith("casa"):
+               installpath = d
+
+    if installpath is None:
+        raise  RuntimeError("Couldn't find a directory that looks like a tarball. Excepted directory name to start with 'casa-'")  
     return installpath
 
 def get_casatestutils_exec_path(pkg_dir):
