@@ -1662,6 +1662,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     }
     else {
         logSink() << "Using reference antenna " << refant() << LogIO::POST;
+    }
     aggregateTimeCentroid(sdbs, refant(), aggregateTime);
 
     if (DEVDEBUG) {
@@ -1794,7 +1795,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                      << " and time (" << 360*delta2 << ") degrees." << endl;
             }
             sRP(4*icor + 0, iant) += delta3;
-         }
+        }
     }
     
     // We can zero the rates here (if needed) whether we did least squares or not.
