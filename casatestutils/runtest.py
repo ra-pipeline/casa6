@@ -464,10 +464,11 @@ def unpack_tarball(pkg, outputdir):
             if d.startswith("casa-"):
                 installpath = d
                 print("installpath: " + installpath)
+        break
 
     if installpath is None:
         raise  RuntimeError("Couldn't find a directory that looks like a tarball. Excepted directory name to start with 'casa-'")  
-    return installpath
+    return outputdir + "/" + installpath
 
 def get_casatestutils_exec_path(pkg_dir):
     # Since runtest is no longer part of casatestutils, this may be removed.
