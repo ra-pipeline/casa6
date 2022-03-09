@@ -1687,7 +1687,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
-    logSink() << "sPok " << sPok.shape() << LogIO::POST;
+    logSink() << "[FringeJones::selfSolveOne] sPok " << sPok.shape() << LogIO::POST;
     
     // Map from MS antenna number to index
     // transcribe fft results to sRP
@@ -1789,15 +1789,16 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 dt = refTime() - t0;
             }
             if (DEVDEBUG) {
-                cerr << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
-                     << "k_disp " << k_disp << endl
-                     << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
-                     << " and time (" << 360*delta2 << ") degrees." << endl;
-            }
+                logSink() << "Zeroing delay rates in calibration table." << LogIO::POST;
             sRP(4*icor + 0, iant) += delta3;
         }
     }
-    
+
+        logSink() << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
+                << "k_disp " << k_disp << endl
+                << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
+                << " and time (" << 360*delta2 << ") degrees." << LogIO::POST;
+
     // We can zero the rates here (if needed) whether we did least squares or not.
     if (zeroRates()) {
         logSink() << "Zeroing delay rates in calibration table." << LogIO::POST;
