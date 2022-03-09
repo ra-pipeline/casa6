@@ -1789,15 +1789,15 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 dt = refTime() - t0;
             }
             if (DEVDEBUG) {
-                logSink() << "Zeroing delay rates in calibration table." << LogIO::POST;
+                logSink() << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
+                          << "k_disp " << k_disp << endl
+                          << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
+                          << " and time (" << 360*delta2 << ") degrees." << LogIO::POST;
+            }
             sRP(4*icor + 0, iant) += delta3;
         }
     }
 
-        logSink() << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
-                << "k_disp " << k_disp << endl
-                << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
-                << " and time (" << 360*delta2 << ") degrees." << LogIO::POST;
 
     // We can zero the rates here (if needed) whether we did least squares or not.
     if (zeroRates()) {
