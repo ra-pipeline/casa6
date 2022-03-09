@@ -86,10 +86,11 @@ class calibrater_test(unittest.TestCase):
         cb.close()
         cb.setvi(old=False)
         shutil.rmtree(self._vis)
-        shutil.rmtree(self._cal)
         shutil.rmtree(self._visObs)
+        shutil.rmtree(self._cal)
         shutil.rmtree(self._bandvis)
         shutil.rmtree(self._bandcal)
+        print("Torn down!")
 
 
     def test_takesMs(self):
@@ -417,47 +418,48 @@ class calibrater_test(unittest.TestCase):
         self.assertFalse(np.array_equal(datacol, beforedata))
 
 
-    def test_selectVisObs(self):
-        # Edit table to have multiple obs IDs
-        tb.open(self._vis, nomodify=False)
-        obsids = tb.getcol('OBSERVATION_ID')
-        obsids[10:10000] = 1
-        tb.putcol('OBSERVATION_ID', obsids)
-        tb.close()
+    # def test_selectVisObs(self):
+    #     print("selectVisObs")
+    #     Edit table to have multiple obs IDs
+    #     tb.open(self._vis, nomodify=False)
+    #     obsids = tb.getcol('OBSERVATION_ID')
+    #     obsids[10:10000] = 1
+    #     tb.putcol('OBSERVATION_ID', obsids)
+    #     tb.close()
 
-        tb.open(self._cal, nomodify=False)
-        obsids = tb.getcol('OBSERVATION_ID')
-        obsids[20:30] = 1
-        tb.putcol('OBSERVATION_ID', obsids)
-        tb.close()
+    #     tb.open(self._cal, nomodify=False)
+    #     obsids = tb.getcol('OBSERVATION_ID')
+    #     obsids[20:30] = 1
+    #     tb.putcol('OBSERVATION_ID', obsids)
+    #     tb.close()
 
-        rowswithobs = []
-        rowswithoutobs = []
-        tb.open(self._vis)
-        datacol = tb.getcol('OBSERVATION_ID')
+    #     rowswithobs = []
+    #     rowswithoutobs = []
+    #     tb.open(self._vis)
+    #     datacol = tb.getcol('OBSERVATION_ID')
 
-        for i in range(len(datacol)):
-            if datacol[i] == 0:
-                rowswithobs.append(i)
-            else:
-                rowswithoutobs.append(i)
+    #     for i in range(len(datacol)):
+    #         if datacol[i] == 0:
+    #             rowswithobs.append(i)
+    #         else:
+    #             rowswithoutobs.append(i)
 
-        # Now save the DATA column to compare later
-        beforedata = tb.getcol('DATA')[0][0]
-        tb.close()
+    #     Now save the DATA column to compare later
+    #     beforedata = tb.getcol('DATA')[0][0]
+    #     tb.close()
 
-        # Correct with selecting observation = 0
-        cb.open(self._vis)
-        cb.selectvis(observation=0)
-        cb.setapply(table=self._cal)
-        cb.correct()
-        cb.close()
+    #     Correct with selecting observation = 0
+    #     cb.open(self._vis)
+    #     cb.selectvis(observation=0)
+    #     cb.setapply(table=self._cal)
+    #     cb.correct()
+    #     cb.close()
 
-        # Compare the selected and unselected rows
-        tb.open(self._visObs)
-        datacol = tb.getcol('CORRECTED_DATA')[0][0]
+    #     Compare the selected and unselected rows
+    #     tb.open(self._visObs)
+    #     datacol = tb.getcol('CORRECTED_DATA')[0][0]
 
-        self.assertFalse(np.array_equal(datacol, beforedata))
+    #     self.assertFalse(np.array_equal(datacol, beforedata))
 
     def test_selectVisUVrange(self):
         """Check that selectvis properly selects for uvrange"""
@@ -595,81 +597,81 @@ class calibrater_test(unittest.TestCase):
         self.assertTrue(np.all(nPolyAmp == 8))
         self.assertTrue(np.all(nPolyPhase == 0))
 
-    def test_smoothedCalTables(self):
-        """ Check that the smooth command creates a smoothed cal table """
+    # def test_smoothedCalTables(self):
+    #     """ Check that the smooth command creates a smoothed cal table """
 
-        # Open the caltable and run smooth
-        cb.open(self._bandvis)
-        cb.smooth(tablein=self._bandcal, tableout='testcalout.cal', smoothtype='mean', smoothtime=5000.0, field=1)
-        cb.close()
+    #     # Open the caltable and run smooth
+    #     cb.open(self._bandvis)
+    #     cb.smooth(tablein=self._bandcal, tableout='testcalout.cal', smoothtype='mean', smoothtime=5000.0, field=1)
+    #     cb.close()
 
-        tb.open(self._bandcal)
-        olddata = tb.getcol('CPARAM')
-        tb.close()
+    #     tb.open(self._bandcal)
+    #     olddata = tb.getcol('CPARAM')
+    #     tb.close()
 
-        tb.open('testcalout.cal')
-        data = tb.getcol('CPARAM')
-        tb.close()
+    #     tb.open('testcalout.cal')
+    #     data = tb.getcol('CPARAM')
+    #     tb.close()
 
-        # Check that the smoothed data is different than the original cal
-        self.assertFalse(np.array_equal(olddata, data))
-        # Compare the smoothed average to reference
-        self.assertTrue(np.isclose(np.mean(data), (1.4439346407141005+0.017319496272897555j)))
+    #     # Check that the smoothed data is different than the original cal
+    #     self.assertFalse(np.array_equal(olddata, data))
+    #     # Compare the smoothed average to reference
+    #     self.assertTrue(np.isclose(np.mean(data), (1.4439346407141005+0.017319496272897555j)))
 
-    def test_specifyCal(self):
-        """ Check that specifycal can set values for specific spws and antennas"""
+    # def test_specifyCal(self):
+    #     """ Check that specifycal can set values for specific spws and antennas"""
 
-        cb.open(self._vis)
-        cb.specifycal(caltable='testcalout.cal', spw='1', caltype='G', parameter=[3.0])
-        cb.close()
+    #     cb.open(self._vis)
+    #     cb.specifycal(caltable='testcalout.cal', spw='1', caltype='G', parameter=[3.0])
+    #     cb.close()
 
-        tb.open('testcalout.cal')
-        data = tb.getcol('CPARAM')
-        tb.close()
+    #     tb.open('testcalout.cal')
+    #     data = tb.getcol('CPARAM')
+    #     tb.close()
 
-        self.assertTrue(np.all(data[0][0][10:20] == (3.+0.j)))
+    #     self.assertTrue(np.all(data[0][0][10:20] == (3.+0.j)))
 
-    def test_corruptCal(self):
-        """ Check that the MS is corrupted using the cal table """
+    # def test_corruptCal(self):
+    #     """ Check that the MS is corrupted using the cal table """
 
-        cb.open(self._vis)
-        cb.setapply(table=self._cal)
-        cb.corrupt()
-        cb.close()
+    #     cb.open(self._vis)
+    #     cb.setapply(table=self._cal)
+    #     cb.corrupt()
+    #     cb.close()
 
-        tb.open(self._vis)
-        columns = tb.colnames()
-        modelData = tb.getcol('MODEL_DATA')
-        corData = tb.getcol('CORRECTED_DATA')
-        data = tb.getcol('DATA')
-        tb.close()
+    #     tb.open(self._vis)
+    #     columns = tb.colnames()
+    #     modelData = tb.getcol('MODEL_DATA')
+    #     corData = tb.getcol('CORRECTED_DATA')
+    #     data = tb.getcol('DATA')
+    #     tb.close()
 
-        # Check that both the CORRECTED_DATA and MODEL_DATA columns are created
-        self.assertTrue('CORRECTED_DATA' in columns)
-        self.assertTrue('MODEL_DATA' in columns)
+    #     # Check that both the CORRECTED_DATA and MODEL_DATA columns are created
+    #     self.assertTrue('CORRECTED_DATA' in columns)
+    #     self.assertTrue('MODEL_DATA' in columns)
 
-        # Check that the MODEL_DATA has been modified by the caltable
-        np.isclose(np.mean(modelData), (0.3162506820017762+0.0490544367995527j))
-        # Check that the CORRECTED_DATA is unchanged
-        np.array_equal(corData, data)
+    #     # Check that the MODEL_DATA has been modified by the caltable
+    #     np.isclose(np.mean(modelData), (0.3162506820017762+0.0490544367995527j))
+    #     # Check that the CORRECTED_DATA is unchanged
+    #     np.array_equal(corData, data)
 
-    def test_returnDict(self):
-        """ Check that the returndict function gives a dictonary with the expected keys """
-        cb.open(self._vis)
-        expectedKeys =  ['antennas', 'apply tables', 'field', 'intents', 'observation', 'scan', 'solve table', 'spw']
-        res = cb.returndict()
-        beforeSpw = res['spw']
-        resKeys = res.keys()
+    # def test_returnDict(self):
+    #     """ Check that the returndict function gives a dictonary with the expected keys """
+    #     cb.open(self._vis)
+    #     expectedKeys =  ['antennas', 'apply tables', 'field', 'intents', 'observation', 'scan', 'solve table', 'spw']
+    #     res = cb.returndict()
+    #     beforeSpw = res['spw']
+    #     resKeys = res.keys()
 
-        cb.selectvis(spw='1')
-        res = cb.returndict()
-        afterSpw = res['spw']
+    #     cb.selectvis(spw='1')
+    #     res = cb.returndict()
+    #     afterSpw = res['spw']
 
-        for key in resKeys:
-            self.assertTrue(key in expectedKeys)
-        self.assertTrue(len(resKeys) == len(expectedKeys))
-        self.assertFalse(np.array_equal(beforeSpw, afterSpw))
-        self.assertTrue(np.array_equal(afterSpw, [1]))
+    #     for key in resKeys:
+    #         self.assertTrue(key in expectedKeys)
+    #     self.assertTrue(len(resKeys) == len(expectedKeys))
+    #     self.assertFalse(np.array_equal(beforeSpw, afterSpw))
+    #     self.assertTrue(np.array_equal(afterSpw, [1]))
 
 if __name__ == '__main__':
     unittest.main()
