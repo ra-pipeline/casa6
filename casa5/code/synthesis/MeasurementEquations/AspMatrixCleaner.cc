@@ -78,6 +78,13 @@ using Eigen::VectorXd;
 #include <synthesis/MeasurementEquations/objfunc_alglib.h>
 using namespace alglib;
 
+// for cufft
+//#include <hpg/hpg.hpp>
+#include <cuda_runtime.h>
+#include <cufft.h>
+#include <cuda.h>
+#include <cuda_runtime_api.h>
+
 using namespace casacore;
 using namespace std::chrono;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -814,6 +821,43 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
 
   itsPsfWidth = float(ceil((xpixels + ypixels)/2));
   os << "PSF width: " << itsPsfWidth << " pixels." << LogIO::POST;
+
+
+  // try cufft
+  cufftHandle plan;
+  cufftReal *d_in;
+  cout << "Calling cuFFT fine" << endl;
+
+  const int NX = 2500;
+  const int NY = 1500;
+  static float Asp[NX][NY];
+  const int refi = NX/2;
+  const int refj = NY/2;
+  float *p_Asp = Asp[0];
+  static std::complex<double> AspFT[NX][NY/2+1];
+  std::complex<double> *p_AspFT = AspFT[0];
+
+  for (int j = 0; j < NY; j++)
+  {
+    for (int i = 0; i < NX; i++)
+    {
+      Asp[i][j] = (1.0/(sqrt(2*M_PI)*fabs(30)))*exp(-(pow(i-refi,2) + pow(j-refj,2))*0.5/pow(30,2)); 
+      }
+  }
+
+  size_t ds = NX*NY*sizeof(cufftComplex);
+  cudaMalloc((&d_in), NX*NY*sizeof(float));
+  cudaMemcpy(d_in, Asp[0], NX*NY*sizeof(float), cudaMemcpyHostToDevice);
+  cufftComplex *d_out;
+  cudaMalloc((void**)&d_out, NX*(NY/2+1)*sizeof(cufftComplex));
+  cufftResult res = cufftPlan2d(&plan, NX, NY, CUFFT_R2C);
+  //assert(res == CUFFT_SUCCESS);
+  cufftExecR2C(plan, d_in, d_out);
+  std::cout << "Asp: " << Asp[refi][refj] << std::endl;  
+  cudaMemcpy(p_AspFT, d_out, NX*(NY/2+1)*sizeof(cufftComplex), cudaMemcpyDeviceToHost);
+  std::cout << "output real" << AspFT[1250][750].real() << " img " << AspFT[1250][750].imag() << std::endl; 
+  //
+
 
   return itsPsfWidth;
 }

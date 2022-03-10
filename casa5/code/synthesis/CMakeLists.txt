@@ -27,6 +27,8 @@ FLEX_TARGET (CalLibraryGram CalLibrary/CalLibraryGram.ll ${CMAKE_CURRENT_BINARY_
 include_directories (${CMAKE_CURRENT_BINARY_DIR}
                      "/usr/include/eigen3")
 
+include_directories (/home/gpuhost001/mpokorny/casa_hpg/include)
+
 casa_add_library( synthesis
  TransformMachines2/Utils.cc
   TransformMachines2/BeamSkyJones.cc
@@ -415,6 +417,9 @@ casa_add_library( synthesis
  ${BISON_CalLibraryGram_OUTPUTS}
  ${FLEX_CalLibraryGram_OUTPUTS}
   )
+
+# for cuFFT
+target_link_libraries(libsynthesis cudart cuda cufft)
 
 install (FILES
 	CalTables/BJonesDesc.h

@@ -23,6 +23,8 @@
 # depends on the definitions file
 add_custom_target( tools_definitions COMMAND ${CMAKE_COMMAND} -E remove -f definitions )
 
+SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
+SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
 
 # This is delegated to the generate-svninfo script to allow for overriding
 # subversion information via environment variables.
@@ -77,6 +79,7 @@ install( PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/casadef.py DESTINATION lib/python$
 #    -DHAVE_MPI
 #    )
 #endif()
+set(tools_LINK_TO "${tools_LINK_TO};${HPG_LIBRARIES}")
 
 casa_add_library( tools
  casaswig_types.cc
@@ -209,6 +212,8 @@ casa_add_tools( tools_swig tools_sources tools_py
  utils/utils.xml )
 
 include_directories( ${CMAKE_CURRENT_BINARY_DIR} )
+include_directories (/home/gpuhost001/mpokorny/casa_hpg/include)
+
 # for generated C++ bindings
 
 add_definitions( -pthread -fno-strict-aliasing -DNDEBUG ) # may or may not be necessary for compiling python modules
