@@ -23,7 +23,7 @@ import unittest
 from casatools import ctsys
 from casatestutils import plotutils
 
-class Test_gdown(unittest.TestCase):
+class Test_plotutils(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
