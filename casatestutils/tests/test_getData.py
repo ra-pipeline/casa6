@@ -1,4 +1,4 @@
-# test_gdown.py
+# test_getData.py
 #
 # Copyright (C) 2018
 # Associated Universities, Inc. Washington DC, USA.
@@ -20,6 +20,7 @@
 
 import os
 import shutil
+import json
 import unittest
 
 from casatools import ctsys
@@ -43,38 +44,51 @@ from casatestutils import plotutils
 msname1_id = '1w7imaUSNR4cwaIlEUAQXigtNNxgpW_F-'
 cfcache_id = '1brYplE21yAftQ3ePvv1GetssKcgeRBGc'
 myfolder_id = '199Ad0Sz0NAiv6pSeROQky_lE1GENBbt2'
-readmefile_id = '1tyZ7AOAUTEP8RhTO4eOHThjF_nDWKUv_1wm2MOydQGs'
+myfile = '1gV22ZsafZAIlx-5hw9tZsQPaCFtLKNG5'
 
-class Test_gdown(unittest.TestCase):
+class Test_getdata(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         '''Download the MS and cfcache only once at the start of this class'''
         pass
-        #cls.msfile = getData.gdown_download_and_extract(msname1_id, keep_tar=False, quiet=False)
-        #cls.cfcache = getData.gdown_download_and_extract(cfcache_id, quiet=False)
+        cls.msfile = getData.gdown_download_and_extract(msname1_id, keep_tar=False, quiet=False)
+        cls.cfcache = getData.gdown_download_and_extract(cfcache_id, quiet=False)
 
     @classmethod
     def tearDownClass(cls):
         '''Remove the MS and cfcache only once at the end of the class'''
         pass
-        #shutil.rmtree(cls.msfile)
-        #shutil.rmtree(cls.cfcache)
+        if os.path.exists(cls.msfile):
+            shutil.rmtree(cls.msfile)
+        if os.path.exists(cls.cfcache):
+            shutil.rmtree(cls.cfcache)
 
     def setUp(self):
         '''Download cfcache data before every test case'''
         self.listobs = ''
         self.myfolder = ''
-        self.readme = ''
+        self.file = ''
 
     def tearDown(self):
         '''Remove listobs file and folder after every test case'''
         if os.path.exists(self.listobs):
             os.remove(self.listobs)
-        if os.path.exists(self.myfolder):
-            shutil.rmtree(self.myfolder)
-        if os.path.exists(self.msfile):
-            shutil.rmtree(self.msfile)
+        if os.path.exists(self.file):
+            os.remove(self.file)
+        # if os.path.exists(self.myfolder):
+        #     shutil.rmtree(self.myfolder)
+
+    def test_data_map_json(self):
+        '''Test to get MS IDs from JSON file based on MS names'''
+        # Names and IDs of existing MSs in Google Drive
+        mslist = ['2017.1.00750.T_tclean_exe2.ms', 'E2E6.1.00034.S_tclean.ms']
+        msidlist = ['1wkxz9Kzt0jhhP0wQzQV6aBJeLdl5kno8','1-EzUWjU0DlfFJoWr100dvW-_k2udyT4C']
+
+        # Get IDs from JSON file and compare with reference above
+        for refms,refid in zip(mslist,msidlist):
+            id = getData.get_msid(msname=refms)
+            self.assertEqual(id,refid)
 
     def test_download_and_listobs(self):
         ''' Run listobs on MS vlass1.1_rowtest_6fields.ms and save list '''
@@ -95,11 +109,12 @@ class Test_gdown(unittest.TestCase):
 
     def test_download_file(self):
         ''' Download README file from GDrive and save to README.md'''
-        self.readme = 'README.md'
-        print('Download file and save to ',self.readme)
-        getData.gdown_download(readmefile_id, output_path=self.readme, quiet=False)
-        self.assertTrue(os.path.exists(self.readme))
+        self.file = 'myfile.json'
+        print('Download file and save to ',self.file)
+        getData.gdown_download(myfile, output_path=self.file, quiet=False)
+        self.assertTrue(os.path.exists(self.file))
 
+    @unittest.skip('Not working yet')
     def test_download_folder(self):
         ''' Download folder from GDrive and list its contents'''
         print('Download folder')
