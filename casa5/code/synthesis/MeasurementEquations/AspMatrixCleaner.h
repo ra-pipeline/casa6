@@ -99,6 +99,7 @@ public:
   void setBinSizeForSumFlux(const casacore::Int binSize = 4) { itsBinSizeForSumFlux = binSize ; } ;
   void getFluxByBins(const std::vector<casacore::Float>& scaleSizes,const std::vector<casacore::Float>& optimum, casacore::Int binSize, std::vector<casacore::Float>&  sumFluxByBins, std::vector<casacore::Float>&  rangeFluxByBins);
 
+  void setCudaPsf(const casacore::Matrix<casacore::Float>& psf);
 
 protected:
 //private:
@@ -178,6 +179,8 @@ protected:
   unsigned int itsNumNoChange; // number of times peakres rarely changes
   float itsLargestInitScale; // estimated largest initial scale
   float itsUserLargestScale; // user-specified largest initial scale
+
+  casacore::CountedPtr<casacore::Matrix<casacore::Complex> >itsCudaXfr;
 };
 
 } //# NAMESPACE CASA - END

@@ -79,14 +79,36 @@ using Eigen::VectorXd;
 using namespace alglib;
 
 // for cufft
-//#include <hpg/hpg.hpp>
-#include <cuda_runtime.h>
+/*#include <cuda_runtime.h>
 #include <cufft.h>
 #include <cuda.h>
-#include <cuda_runtime_api.h>
+#include <cuda_runtime_api.h>*/
 
 using namespace casacore;
 using namespace std::chrono;
+
+/*namespace {
+  void myfft(float input[], std::complex<double> output[], const int NX, const int NY)
+  {
+    cufftHandle plan;
+    cufftReal *d_in;
+
+    cout << "Calling cuFFT fine" << endl;
+      
+    size_t ds = NX*NY*sizeof(cufftComplex);
+    cudaMalloc((&d_in), NX*NY*sizeof(float));
+    cudaMemcpy(d_in, input, NX*NY*sizeof(float), cudaMemcpyHostToDevice);
+    cufftComplex *d_out;
+    cudaMalloc((void**)&d_out, NX*(NY/2+1)*sizeof(cufftComplex));
+    cufftResult res = cufftPlan2d(&plan, NX, NY, CUFFT_R2C);
+    cufftExecR2C(plan, d_in, d_out);   
+    //std::cout << "Asp2: " << input[1875750] << std::endl;
+    cudaMemcpy(output, d_out, NX*(NY/2+1)*sizeof(cufftComplex), cudaMemcpyDeviceToHost);
+      
+  }
+
+}*/
+
 namespace casa { //# NAMESPACE CASA - BEGIN
 AspMatrixCleaner::AspMatrixCleaner():
   MatrixCleaner(),
@@ -107,7 +129,8 @@ AspMatrixCleaner::AspMatrixCleaner():
   itsFusedThreshold(0.0),
   itsNumNoChange(0),
   itsBinSizeForSumFlux(4),
-  itsUserLargestScale(-1.0)
+  itsUserLargestScale(-1.0),
+  itsCudaXfr( )
 {
   itsInitScales.resize(0);
   itsInitScaleXfrs.resize(0);
@@ -824,11 +847,7 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
 
 
   // try cufft
-  cufftHandle plan;
-  cufftReal *d_in;
-  cout << "Calling cuFFT fine" << endl;
-
-  const int NX = 2500;
+  /*const int NX = 2500;
   const int NY = 1500;
   static float Asp[NX][NY];
   const int refi = NX/2;
@@ -845,17 +864,10 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
       }
   }
 
-  size_t ds = NX*NY*sizeof(cufftComplex);
-  cudaMalloc((&d_in), NX*NY*sizeof(float));
-  cudaMemcpy(d_in, Asp[0], NX*NY*sizeof(float), cudaMemcpyHostToDevice);
-  cufftComplex *d_out;
-  cudaMalloc((void**)&d_out, NX*(NY/2+1)*sizeof(cufftComplex));
-  cufftResult res = cufftPlan2d(&plan, NX, NY, CUFFT_R2C);
-  //assert(res == CUFFT_SUCCESS);
-  cufftExecR2C(plan, d_in, d_out);
-  std::cout << "Asp: " << Asp[refi][refj] << std::endl;  
-  cudaMemcpy(p_AspFT, d_out, NX*(NY/2+1)*sizeof(cufftComplex), cudaMemcpyDeviceToHost);
-  std::cout << "output real" << AspFT[1250][750].real() << " img " << AspFT[1250][750].imag() << std::endl; 
+  
+  std::cout << "outside Asp: " << Asp[refi][refj] << std::endl;  
+  cudafftR2C(p_Asp, p_AspFT, NX, NY);
+  std::cout << "output real " << AspFT[1250][750].real() << " img " << AspFT[1250][750].imag() << std::endl; */
   //
 
 
@@ -1238,7 +1250,14 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
     itsInitScaleMasks[scale] = Matrix<Float>(itsMask->shape());
     cWork=((maskFT)*(itsInitScaleXfrs[scale]));
     fft.fft0(itsInitScaleMasks[scale], cWork, false);
+    //cout << "itsInitScaleMasks[scale][200,220) " << (itsInitScaleMasks[scale])(200,220) << endl; //genie 
+    //cout << "itsInitScaleMasks[scale][256,256) " << (itsInitScaleMasks[scale])(256,256) << endl; //genie 
+    //cout << "itsInitScaleMasks[scale][220,200) " << (itsInitScaleMasks[scale])(220,200) << endl; //genie 
     fft.flip(itsInitScaleMasks[scale], false, false);
+    //cout << "after itsInitScaleMasks[scale](200,220) " << (itsInitScaleMasks[scale])(200,220) << endl; //genie 
+    //cout << "after itsInitScaleMasks[scale](256,256) " << (itsInitScaleMasks[scale])(256,256) << endl; //genie 
+    //cout << "after itsInitScaleMasks[scale](220,200) " << (itsInitScaleMasks[scale])(220,200) << endl; //genie 
+
     for (Int j=0 ; j < (itsMask->shape())(1); ++j)
     {
       for (Int k =0 ; k < (itsMask->shape())(0); ++k)
@@ -1530,7 +1549,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 	      x[i+1] = tempx[i+1];
 	  }
 
-	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
+	  ////ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft); genie
+    ParamAlglibObj optParam(*itsDirty, *itsCudaXfr, activeSetCenter, fft); //genie
     ParamAlglibObj *ptrParam;
     ptrParam = &optParam;
 
@@ -1883,6 +1903,24 @@ void AspMatrixCleaner::getFluxByBins(const vector<Float>& scaleSizes,const vecto
 
 }
 
+void AspMatrixCleaner::setCudaPsf(const Matrix<Float>& psf){
+  itsCudaXfr=new Matrix<Complex>();
+  /*AlwaysAssert(validatePsf(psf), AipsError);
+  psfShape_p.resize(0, false);
+  psfShape_p=psf.shape();
+  FFTServer<Float,Complex> fft(psf.shape()); 
+  fft.fft0(*itsXfr, psf);*/
+
+  (*itsCudaXfr).resize(psf.shape()(0), psf.shape()(1)/2+1); //genie
+  Bool ddel;
+  const casacore::Float *p_psf = psf.getStorage(ddel);
+  float *dp_psf = const_cast<float*>(p_psf);
+  casacore::Bool ddelFT;
+  const std::complex<float> *p_itsCudaXfr = itsCudaXfr->getStorage(ddelFT);
+  std::complex<float> *dp_itsCudaXfr = const_cast<std::complex<float>*>(p_itsCudaXfr);
+  cudafftR2C(dp_psf, dp_itsCudaXfr,psf.shape()(0), psf.shape()(1));
+  cout << "cudaxfr shapes " << itsCudaXfr->shape() << " psf " << psf.shape() << endl;
+}
 
 
 } //# NAMESPACE CASA - END

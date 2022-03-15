@@ -98,6 +98,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       Matrix<Float> tempMat(itsMatPsf);
       itsCleaner.setPsf(tempMat);
+      itsCleaner.setCudaPsf(tempMat); // genie
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
       const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
