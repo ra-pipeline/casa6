@@ -86,11 +86,10 @@ class calibrater_test(unittest.TestCase):
         cb.close()
         cb.setvi(old=False)
         shutil.rmtree(self._vis)
-        shutil.rmtree(self._visObs)
         shutil.rmtree(self._cal)
+        shutil.rmtree(self._visObs)
         shutil.rmtree(self._bandvis)
         shutil.rmtree(self._bandcal)
-        print("Torn down!")
 
 
     def test_takesMs(self):
@@ -418,48 +417,47 @@ class calibrater_test(unittest.TestCase):
         self.assertFalse(np.array_equal(datacol, beforedata))
 
 
-    # def test_selectVisObs(self):
-    #     print("selectVisObs")
-    #     Edit table to have multiple obs IDs
-    #     tb.open(self._vis, nomodify=False)
-    #     obsids = tb.getcol('OBSERVATION_ID')
-    #     obsids[10:10000] = 1
-    #     tb.putcol('OBSERVATION_ID', obsids)
-    #     tb.close()
+    def test_selectVisObs(self):
+        # Edit table to have multiple obs IDs
+        tb.open(self._vis, nomodify=False)
+        obsids = tb.getcol('OBSERVATION_ID')
+        obsids[10:10000] = 1
+        tb.putcol('OBSERVATION_ID', obsids)
+        tb.close()
 
-    #     tb.open(self._cal, nomodify=False)
-    #     obsids = tb.getcol('OBSERVATION_ID')
-    #     obsids[20:30] = 1
-    #     tb.putcol('OBSERVATION_ID', obsids)
-    #     tb.close()
+        tb.open(self._cal, nomodify=False)
+        obsids = tb.getcol('OBSERVATION_ID')
+        obsids[20:30] = 1
+        tb.putcol('OBSERVATION_ID', obsids)
+        tb.close()
 
-    #     rowswithobs = []
-    #     rowswithoutobs = []
-    #     tb.open(self._vis)
-    #     datacol = tb.getcol('OBSERVATION_ID')
+        rowswithobs = []
+        rowswithoutobs = []
+        tb.open(self._vis)
+        datacol = tb.getcol('OBSERVATION_ID')
 
-    #     for i in range(len(datacol)):
-    #         if datacol[i] == 0:
-    #             rowswithobs.append(i)
-    #         else:
-    #             rowswithoutobs.append(i)
+        for i in range(len(datacol)):
+            if datacol[i] == 0:
+                rowswithobs.append(i)
+            else:
+                rowswithoutobs.append(i)
 
-    #     Now save the DATA column to compare later
-    #     beforedata = tb.getcol('DATA')[0][0]
-    #     tb.close()
+        # Now save the DATA column to compare later
+        beforedata = tb.getcol('DATA')[0][0]
+        tb.close()
 
-    #     Correct with selecting observation = 0
-    #     cb.open(self._vis)
-    #     cb.selectvis(observation=0)
-    #     cb.setapply(table=self._cal)
-    #     cb.correct()
-    #     cb.close()
+        # Correct with selecting observation = 0
+        cb.open(self._vis)
+        cb.selectvis(observation=0)
+        cb.setapply(table=self._cal)
+        cb.correct()
+        cb.close()
 
-    #     Compare the selected and unselected rows
-    #     tb.open(self._visObs)
-    #     datacol = tb.getcol('CORRECTED_DATA')[0][0]
+        # Compare the selected and unselected rows
+        tb.open(self._visObs)
+        datacol = tb.getcol('CORRECTED_DATA')[0][0]
 
-    #     self.assertFalse(np.array_equal(datacol, beforedata))
+        self.assertFalse(np.array_equal(datacol, beforedata))
 
     def test_selectVisUVrange(self):
         """Check that selectvis properly selects for uvrange"""
