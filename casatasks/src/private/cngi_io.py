@@ -208,7 +208,7 @@ def optimal_chunking(ndim=None, didxs=None, chunk_size='auto', data_shape=None):
     nonopt_dims = np.setdiff1d(np.arange(ndim), opt_dims)       # at the expense of these
 
     max_chunk_sizes = data_shape if data_shape is not None else [dd for ii, dd in enumerate([10000, 10000, 10000, 4, 10]) if ii < ndim]
-    min_chunk_sizes = np.ceil(np.array(data_shape)/40).astype(int) if data_shape is not None else [1000,1,1] if ndim==3 else [dd for ii, dd in enumerate([10,10,1,1,1]) if ii<ndim]
+    min_chunk_sizes = np.ceil(np.array(data_shape)/80).astype(int) if data_shape is not None else [1000,1,1] if ndim==3 else [dd for ii, dd in enumerate([10,10,1,1,1]) if ii<ndim]
     target_size = 175 * 1024 ** 2 / 8  # ~175 MB chunk worst case with 8-byte DATA column
     bytes_per_core = int(round(((psutil.virtual_memory().available * 0.15) / multiprocessing.cpu_count())))
     if data_shape is not None: bytes_per_core = min(bytes_per_core, np.prod(data_shape)*8/(multiprocessing.cpu_count()))  # ensure enough chunks for each core
@@ -307,6 +307,7 @@ def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, time
     infile = os.path.expanduser(infile)
     mstool = ms()
     mstool.open(infile)
+    start = time.time()
 
     # build the selection structure
     selection = {}
@@ -361,7 +362,7 @@ def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, time
         mstool.reset()
 
     mstool.close()
-    if verbose: print('selection complete')
+    if verbose: print('selection complete in %0.2f s' % (time.time() - start))
     return rowmap
 
 
@@ -450,7 +451,7 @@ def describe_ms(infile, mode='summary', rowmap=None, verbose=False):
             baselines = [table_tool.getcol(rr)[:, None] if rowmap is None else read_flat_col_chunk(infile, rr, (1,), rowmap[ddi][0], 0, 0) for rr in ['ANTENNA1', 'ANTENNA2']]
             sdf.update({'times': len(np.unique(times)),
                         'baselines': len(np.unique(np.hstack(baselines), axis=0))})
-        sdf.update({'chans': chans[spw_ids[ddi] if (rowmap is None) or (rowmap[ddi][1] is None) else len(rowmap[ddi][1])], 'pols': pols[pol_ids[ddi]]})
+        sdf.update({'chans': chans[spw_ids[ddi]] if (rowmap is None) or (rowmap[ddi][1] is None) else len(rowmap[ddi][1]), 'pols': pols[pol_ids[ddi]]})
         sdf['size_MB'] = np.ceil((sdf['rows'] * sdf['chans'] * sdf['pols'] * 10) / 1024 ** 2).astype(int)
         if rowmap is not None: sdf['rows'] = len(rowmap[ddi][0])
         if mode == 'summary': summary = pd.concat([summary, pd.DataFrame(sdf, index=[str(ddi)])], axis=0, sort=False)
@@ -838,7 +839,7 @@ def write_main_table_slice(xda, outfile, ddi, col, full_shape, starts):
 ## write_ms() - write mxds to casacore MS format on disk
 ##
 ####################################################################################################
-def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, verbose=False, execute=True):
+def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, append=False, verbose=False, execute=True):
     """
     Write ms format xds contents back to casacore table format on disk
 
@@ -858,6 +859,9 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, verbose=
     modcols : list
         List of strings indicating what column(s) were modified (aka xds data_vars). Different logic can be applied to speed up processing when
         a data_var has not been modified from the input. Default None assumes everything has been modified (SLOW)
+    append : bool
+        Write data into an existing outfile. If False, delete outfile if present and write all columns to new output. If True, keep existing outfile
+        and only write modcols to output. Default False.
     verbose : bool
         Whether or not to print output progress. Since writes will typically execute the DAG, if something is
         going to go wrong, it will be here.  Default False
@@ -876,8 +880,9 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, verbose=
     # create an empty main table with enough space for all desired xds partitions
     # the first selected xds partition will be passed to create_table to provide a definition of columns and table keywords
     # we first need to add in additional keywords for the selected subtables that will be written as well
-    max_rows = np.sum([dx.row.shape[0] for dx in xds_list])
-    create_table(outfile, xds_list[0], max_rows=max_rows, infile=infile, cols=cols, generic=False)
+    if not append:
+        max_rows = np.sum([dx.row.shape[0] for dx in xds_list])
+        create_table(outfile, xds_list[0], max_rows=max_rows, infile=infile, cols=cols, generic=False)
 
     # start a list of dask delayed writes to disk (to be executed later)
     # the SPECTRAL_WINDOW table is assumed to always be present and will always be written since it is needed for channel frequencies
@@ -894,7 +899,8 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, verbose=
 
         # serial write entire DDI column first so subsequent delayed writes can find their spot
         if verbose: print('setting up DDI %i...' % ddi)
-        write_main_table_slice(txds['DATA_DESC_ID'], outfile, ddi=-1, col='DATA_DESC_ID', full_shape=None, starts=(0,))
+        if not append:
+            write_main_table_slice(txds['DATA_DESC_ID'], outfile, ddi=-1, col='DATA_DESC_ID', full_shape=None, starts=(0,))
 
         # write each chunk of each modified data_var, triggering the DAG along the way
         for col in modcols:
@@ -918,14 +924,15 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, verbose=
 
         # now write remaining data_vars from the xds that weren't modified
         # this can be done faster by collapsing the chunking to maximum size (minimum #) possible
-        max_chunk_size = np.prod([txds.chunks[kk][0] for kk in txds.chunks if kk in ['row', 'chan', 'pol']])
-        for col in list(np.setdiff1d(cols, modcols)):
-            if col not in txds: continue  # this can happen with bad_cols, should still be created in create_table()
-            col_chunk_size = np.prod([kk[0] for kk in txds[col].chunks])
-            col_rows = int(np.ceil(max_chunk_size / col_chunk_size)) * txds[col].chunks[0][0]
-            for rr in range(0, txds[col].row.shape[0], col_rows):
-                txda = txds[col].isel(row=slice(rr, rr + col_rows))
-                delayed_writes += [dask.delayed(write_main_table_slice)(txda, outfile, ddi=ddi, col=col, full_shape=txda.shape[1:], starts=(rr,)+(0,)*(len(txda.shape)-1))]
+        if not append:
+            max_chunk_size = np.prod([txds.chunks[kk][0] for kk in txds.chunks if kk in ['row', 'chan', 'pol']])
+            for col in list(np.setdiff1d(cols, modcols)):
+                if col not in txds: continue  # this can happen with bad_cols, should still be created in create_table()
+                col_chunk_size = np.prod([kk[0] for kk in txds[col].chunks])
+                col_rows = int(np.ceil(max_chunk_size / col_chunk_size)) * txds[col].chunks[0][0]
+                for rr in range(0, txds[col].row.shape[0], col_rows):
+                    txda = txds[col].isel(row=slice(rr, rr + col_rows))
+                    delayed_writes += [dask.delayed(write_main_table_slice)(txda, outfile, ddi=ddi, col=col, full_shape=txda.shape[1:], starts=(rr,)+(0,)*(len(txda.shape)-1))]
 
     if execute:
         if verbose: print('triggering DAG...')
