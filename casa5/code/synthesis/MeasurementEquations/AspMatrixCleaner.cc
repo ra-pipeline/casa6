@@ -1911,14 +1911,17 @@ void AspMatrixCleaner::setCudaPsf(const Matrix<Float>& psf){
   FFTServer<Float,Complex> fft(psf.shape()); 
   fft.fft0(*itsXfr, psf);*/
 
+  
   (*itsCudaXfr).resize(psf.shape()(0), psf.shape()(1)/2+1); //genie
-  Bool ddel;
+  /*Bool ddel;
   const casacore::Float *p_psf = psf.getStorage(ddel);
   float *dp_psf = const_cast<float*>(p_psf);
   casacore::Bool ddelFT;
   const std::complex<float> *p_itsCudaXfr = itsCudaXfr->getStorage(ddelFT);
   std::complex<float> *dp_itsCudaXfr = const_cast<std::complex<float>*>(p_itsCudaXfr);
-  cudafftR2C(dp_psf, dp_itsCudaXfr,psf.shape()(0), psf.shape()(1));
+  cudafftR2C(dp_psf, dp_itsCudaXfr,psf.shape()(0), psf.shape()(1));*/
+  cudafftR2C(psf, *itsCudaXfr, psf.shape()(0), psf.shape()(1));
+
   cout << "cudaxfr shapes " << itsCudaXfr->shape() << " psf " << psf.shape() << endl;
 }
 

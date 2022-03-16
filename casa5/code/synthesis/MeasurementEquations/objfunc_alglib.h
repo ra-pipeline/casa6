@@ -25,42 +25,92 @@
 #include <cuda_runtime_api.h>
 
 namespace {
-  void cudafftR2C(float input[], std::complex<float> output[], const int NX, const int NY)
+  void cudafftR2C_helper(float input[], std::complex<float> output[], const int NX, const int NY)
   {
     cufftHandle plan;
     cufftReal *d_in;
 
-    std::cout << "Calling cuFFT fine" << std::endl;
-      
-    size_t ds = NX*NY*sizeof(cufftComplex);
+    //std::cout << "Calling cuFFT fine" << std::endl;
     cudaMalloc((&d_in), NX*NY*sizeof(float));
     cudaMemcpy(d_in, input, NX*NY*sizeof(float), cudaMemcpyHostToDevice);
     cufftComplex *d_out;
     cudaMalloc((void**)&d_out, NX*(NY/2+1)*sizeof(cufftComplex));
     cufftResult res = cufftPlan2d(&plan, NX, NY, CUFFT_R2C);
     cufftExecR2C(plan, d_in, d_out);   
-    //std::cout << "Asp2: " << input[1875750] << std::endl;
     cudaMemcpy(output, d_out, NX*(NY/2+1)*sizeof(cufftComplex), cudaMemcpyDeviceToHost);
-      
   }
 
-  void cudafftC2R(std::complex<float> input[], float output[], const int NX, const int NY)
+  void cudafftC2R_helper(std::complex<float> input[], float output[], const int NX, const int NY)
   {
     cufftHandle plan;
     cufftComplex *d_in;
-
-    std::cout << "Calling cuFFTC2R fine" << std::endl;
       
-    size_t ds = NX*NY*sizeof(cufftComplex);
     cudaMalloc((&d_in), NX*(NY/2+1)*sizeof(cufftComplex));
     cudaMemcpy(d_in, input, NX*(NY/2+1)*sizeof(cufftComplex), cudaMemcpyHostToDevice);
     cufftReal *d_out;
     cudaMalloc((void**)&d_out, NX*NY*sizeof(cufftReal));
     cufftResult res = cufftPlan2d(&plan, NX, NY, CUFFT_R2C);
     cufftExecC2R(plan, d_in, d_out);   
-    //std::cout << "Asp2: " << input[1875750] << std::endl;
     cudaMemcpy(output, d_out, NX*NY*sizeof(cufftReal), cudaMemcpyDeviceToHost);
       
+  }
+
+  void cudafftR2C(const casacore::Matrix<casacore::Float> &input, casacore::Matrix<casacore::Complex> &output, const int NX, const int NY)
+  {
+    casacore::Bool ddel;
+    const casacore::Float *p_input = input.getStorage(ddel);
+    float *dp_input = const_cast<float*>(p_input);
+    casacore::Bool ddelFT;
+    const std::complex<float> *p_output = output.getStorage(ddelFT);
+    std::complex<float> *dp_output = const_cast<std::complex<float>*>(p_output);
+    
+    //cudafftR2C_helper(dp_input, dp_output, NX, NY); 
+    //cufft output shape is (nX, nY/2+1)
+    cufftHandle plan;
+    cufftReal *d_in;
+    cudaMalloc((&d_in), NX*NY*sizeof(float));
+    cudaMemcpy(d_in, dp_input, NX*NY*sizeof(float), cudaMemcpyHostToDevice);
+    cufftComplex *d_out;
+    cudaMalloc((void**)&d_out, NX*(NY/2+1)*sizeof(cufftComplex));
+    cufftResult res = cufftPlan2d(&plan, NX, NY, CUFFT_R2C);
+    cufftExecR2C(plan, d_in, d_out);   
+    //std::cout << "Asp2: " << input[1875750] << std::endl;
+    cudaMemcpy(dp_output, d_out, NX*(NY/2+1)*sizeof(cufftComplex), cudaMemcpyDeviceToHost);
+    /*std::cout << "R2C dp_input[0] " << dp_input[0] << std::endl;   
+    std::cout << "R2C input[0][0] " << input[0][0] << std::endl; 
+    std::cout << "R2C dp_output[0] real " << dp_output[0].real() << ", img " << dp_output[0].imag() << std::endl;   
+    std::cout << "R2C output[0][0] " << output[0][0] << std::endl;   */
+
+    input.freeStorage(p_input, ddel);
+    output.freeStorage(p_output, ddelFT);
+  }
+
+  void cudafftC2R(const casacore::Matrix<casacore::Complex> &input, casacore::Matrix<casacore::Float> &output, const int NX, const int NY)
+  {
+    casacore::Bool cddel;
+    const std::complex<float> *p_input = input.getStorage(cddel);
+    std::complex<float> *dp_input = const_cast<std::complex<float>*>(p_input);
+    casacore::Bool cddelFT;
+    const casacore::Float *p_output = output.getStorage(cddelFT);
+    float *dp_output = const_cast<float*>(p_output);
+
+    //cudafftC2R_helper(dp_input, dp_output, NX, NY);
+    cufftHandle plan;
+    cufftComplex *d_in;
+    cudaMalloc((&d_in), NX*(NY/2+1)*sizeof(cufftComplex));
+    cudaMemcpy(d_in, dp_input, NX*(NY/2+1)*sizeof(cufftComplex), cudaMemcpyHostToDevice);
+    cufftReal *d_out;
+    cudaMalloc((void**)&d_out, NX*NY*sizeof(cufftReal));
+    cufftResult res = cufftPlan2d(&plan, NX, NY, CUFFT_C2R);
+    cufftExecC2R(plan, d_in, d_out);   
+    cudaMemcpy(dp_output, d_out, NX*NY*sizeof(cufftReal), cudaMemcpyDeviceToHost);
+    /*std::cout << "C2R dp_input[0] real " << dp_input[0].real() << " img " << dp_input[0].imag() << std::endl;   
+    std::cout << "C2R input[0][0] " << input[0][0] << std::endl;
+    std::cout << "C2R dp_output[0] " << dp_output[0] << std::endl;   
+    std::cout << "C2R output[0][0] " << output[0][0] << std::endl;*/ 
+
+    input.freeStorage(p_input, cddel);
+    output.freeStorage(p_output, cddelFT);  
   }
 
   void cudafftR2CFull(float input[], std::complex<float> output[], const int NX, const int NY)
@@ -105,6 +155,7 @@ private:
   casacore::Matrix<casacore::Float> Asp;
   casacore::Matrix<casacore::Float> dAsp;
   casacore::Matrix<casacore::Complex> AspFT; //genie
+  casacore::Matrix<casacore::Complex> dAspFT; //genie
 
 public:
   casacore::FFTServer<casacore::Float,casacore::Complex> fft;
@@ -127,6 +178,7 @@ public:
     Asp.resize(nX, nY);
     AspFT.resize(nX, nY/2+1); //genie
     dAsp.resize(nX, nY);
+    dAspFT.resize(nX, nY/2+1); //genie
   }
 
   ~ParamAlglibObj() = default;
@@ -146,10 +198,12 @@ public:
   casacore::Matrix<casacore::Complex>  getterAspFT() { return AspFT; } //genie
   void setterAsp(const casacore::Matrix<casacore::Float>& m) { Asp = m; }
   casacore::Matrix<casacore::Float>  getterDAsp() { return dAsp; }
+  casacore::Matrix<casacore::Complex>  getterDAspFT() { return dAspFT; } //genie
 };
 
 inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1d_array &grad, void *ptr)
-{
+{   
+    auto start = std::chrono::high_resolution_clock::now();
     // retrieve params for GSL bfgs optimization
     casa::ParamAlglibObj *MyP = (casa::ParamAlglibObj *) ptr; //re-cast back to ParamAlglibObj to retrieve images
 
@@ -165,6 +219,7 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
     casacore::Matrix<casacore::Complex> AspFT(MyP->getterAspFT()); //genie
     casacore::Matrix<casacore::Float> dAspConvPsf(MyP->getterDAspConvPsf());
     casacore::Matrix<casacore::Float> dAsp(MyP->getterDAsp());
+    casacore::Matrix<casacore::Complex> dAspFT(MyP->getterDAspFT()); //genie
 
     func = 0;
     double amp = 1;
@@ -176,31 +231,6 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
     int maxX = 0;
     int minY = nY - 1;
     int maxY = 0;
-
-
-  // try cufft
-  /*const int NX = 2500;
-  const int NY = 1500;
-  static float Asptest[NX][NY];
-  const int refii = NX/2;
-  const int refjj = NY/2;
-  float *p_Asp = Asptest[0];
-  static std::complex<double> AspFTtest[NX][NY/2+1];
-  std::complex<double> *p_AspFT = AspFTtest[0];
-
-  for (int j = 0; j < NY; j++)
-  {
-    for (int i = 0; i < NX; i++)
-    {
-      Asptest[i][j] = (1.0/(sqrt(2*M_PI)*fabs(30)))*exp(-(pow(i-refii,2) + pow(j-refjj,2))*0.5/pow(30,2)); 
-      }
-  }
-
-  
-  std::cout << "Asptest: " << Asptest[refii][refjj] << std::endl;  
-  cudafftR2C(p_Asp, p_AspFT, NX, NY);
-  std::cout << "output real " << AspFTtest[1250][750].real() << " img " << AspFTtest[1250][750].imag() << std::endl; */
-  ////end cufft
 
     // First, get the amp * AspenConvPsf for each Aspen to update the residual
     for (unsigned int k = 0; k < AspLen; k ++)
@@ -257,53 +287,64 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
 
       ////casacore::Matrix<casacore::Complex> AspFT; genie
       ////MyP->fft.fft0(AspFT, Asp); //R2C fft0 AspFT shape is (nX/2+1,nY)
-      auto start = std::chrono::high_resolution_clock::now();
-      casacore::Bool ddel;
+      //auto start = std::chrono::high_resolution_clock::now();
+      cudafftR2C(Asp, AspFT, nX, nY);
+      //std::cout << "Asp[0][0] " << Asp[0][0] << std::endl;
+      //std::cout << "AspFT[0][0] " << AspFT[0][0] << std::endl;
+      /*casacore::Bool ddel;
       const casacore::Float *p_Asp = Asp.getStorage(ddel);
       float *dp_Asp = const_cast<float*>(p_Asp);
       casacore::Bool ddelFT;
       const std::complex<float> *p_AspFT = AspFT.getStorage(ddelFT);
       std::complex<float> *dp_AspFT = const_cast<std::complex<float>*>(p_AspFT);
-      cudafftR2C(dp_Asp, dp_AspFT, nX, nY);
+      cudafftR2C(dp_Asp, dp_AspFT, nX, nY); //cufft dp_AspFT shape is (nX, nY/2+1)*/
       
       casacore::Matrix<casacore::Complex> cWork;
       cWork = AspFT * itsPsfFT;
-      cout << "cWork is done well with shape " << cWork.shape() << endl;
+      ////cout << "cWork is done well with shape " << cWork.shape() << endl;
 
-      casacore::Bool cddel;
+      ////MyP->fft.fft0(AspConvPsf, cWork, false); //C2R
+      cudafftC2R(cWork, AspConvPsf, nX, nY);
+      //std::cout << "cWork[0][0] " << cWork[0][0] << std::endl;
+      //std::cout << "AspConvPsf[0][0] " << AspConvPsf[0][0] << std::endl;
+      /*casacore::Bool cddel;
       const std::complex<float> *p_cWork = cWork.getStorage(cddel);
       std::complex<float> *dp_cWork = const_cast<std::complex<float>*>(p_cWork);
       casacore::Bool cddelFT;
       const casacore::Float *p_AspConvPsf = AspConvPsf.getStorage(cddelFT);
       float *dp_AspConvPsf = const_cast<float*>(p_AspConvPsf);
-      ////MyP->fft.fft0(AspConvPsf, cWork, false); //C2R
-      cudafftC2R(dp_cWork, dp_AspConvPsf, nX, nY);
+      cudafftC2R(dp_cWork, dp_AspConvPsf, nX, nY);*/
 
-      cout << "fft is fine" << endl;
-      Asp.freeStorage(p_Asp, ddel);
+      /*Asp.freeStorage(p_Asp, ddel);
       AspFT.freeStorage(p_AspFT, ddelFT);
       cWork.freeStorage(p_cWork, cddel);
-      AspConvPsf.freeStorage(p_AspConvPsf, cddelFT);
-      auto stop = std::chrono::high_resolution_clock::now();
-      auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start) ;
-      std::cout << "cufft total runtime " << duration.count() << " us" << std::endl;
+      AspConvPsf.freeStorage(p_AspConvPsf, cddelFT);*/
+      //auto stop = std::chrono::high_resolution_clock::now();
+      //auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start) ;
+      //std::cout << "cufft total runtime " << duration.count() << " us" << std::endl;
+      //std::cout << "AspConvPsf(100,256) " << AspConvPsf(100,256) << std::endl;
+      //std::cout << "AspConvPsf(256,100) " << AspConvPsf(256,100) << std::endl;
 
-      ////MyP->fft.flip(AspConvPsf, false, false); //need this
+      ////MyP->fft.flip(AspConvPsf, false, false); //need this genie
 
       // gradient. 0: amplitude; 1: scale
       // returns the gradient evaluated on x
-      casacore::Matrix<casacore::Complex> dAspFT;
+      //casacore::Matrix<casacore::Complex> dAspFT;
 
       //auto start = std::chrono::high_resolution_clock::now();
-      MyP->fft.fft0(dAspFT, dAsp); //R2C
+      //MyP->fft.fft0(dAspFT, dAsp); //R2C
+      cudafftR2C(dAsp, dAspFT, nX, nY);
+
       //auto stop = std::chrono::high_resolution_clock::now();
       //auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start) ;
       //std::cout << "BFGS fft0 runtime " << duration.count() << " us" << std::endl;
 
       casacore::Matrix<casacore::Complex> dcWork;
       dcWork = dAspFT * itsPsfFT;
-      MyP->fft.fft0(dAspConvPsf, dcWork, false); //C2R
-      MyP->fft.flip(dAspConvPsf, false, false); //need this
+
+      //MyP->fft.fft0(dAspConvPsf, dcWork, false); //C2R
+      cudafftC2R(dcWork, dAspConvPsf, nX, nY);
+      ////MyP->fft.flip(dAspConvPsf, false, false); //need this genie
     } // end get amp * AspenConvPsf
 
     // reset grad to 0. This is important to get the correct optimization.
@@ -330,6 +371,10 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
 
     grad[0] = dA;
     grad[1] = dS;
+
+    auto stop = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start) ;
+    std::cout << "cufft total runtime " << duration.count() << " us" << std::endl;
 }
 
 
