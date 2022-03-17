@@ -1,0 +1,15 @@
+{% set version = "0.0.1" %}
+package:
+  name: casatools
+  version: {{ version }}
+requirements:
+    build:
+        - python {{ python }}
+        - numpy
+        - scipy
+        - matplotlib
+    run:
+        - python
+        - numpy
+        - scipy
+        - matplotlib 
