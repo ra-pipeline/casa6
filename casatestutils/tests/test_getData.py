@@ -13,8 +13,15 @@
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
 # License for more details.
 #
-# Based on the requirements listed here:
-# 
+# Input Data
+#
+# Instead of giving the MS name to download, you need to give the Google Drive ID,
+# which can be obtained by copying the link of the file (right-click and Get link).
+# The link will be a URL. Extract the ID from the URL.
+# Example:
+# url = https://drive.google.com/file/d/1w7imaUSNR4cwaIlEUAQXigtNNxgpW_F-/view?usp=sharing
+# ID is 1w7imaUSNR4cwaIlEUAQXigtNNxgpW_F-
+#
 #
 ##########################################################################
 
@@ -28,18 +35,7 @@ from casatasks import listobs, listhistory, listpartition, tclean
 from casatestutils.datahelpers import getData
 from casatestutils import plotutils
 
-##########################################################################
-# Input Data
 #
-# Instead of giving the MS name to download, you need to give the Google Drive ID
-# which can be obtained by copying the link of the file (right-click and Get link).
-# The link will be a URL. Extract the ID from the URL.
-# Example:
-# url = https://drive.google.com/file/d/1w7imaUSNR4cwaIlEUAQXigtNNxgpW_F-/view?usp=sharing
-# ID is 1w7imaUSNR4cwaIlEUAQXigtNNxgpW_F-
-#
-##########################################################################
-
 # Input data IDs
 msname1_id = '1w7imaUSNR4cwaIlEUAQXigtNNxgpW_F-'
 cfcache_id = '1brYplE21yAftQ3ePvv1GetssKcgeRBGc'
@@ -50,7 +46,7 @@ class Test_getdata(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        '''Download the MS and cfcache only once at the start of this class'''
+        '''Download the MS and cfcache only once at the start of the class'''
         pass
         cls.msfile = getData.gdown_download_and_extract(msname1_id, keep_tar=False, quiet=False)
         cls.cfcache = getData.gdown_download_and_extract(cfcache_id, quiet=False)
@@ -82,6 +78,8 @@ class Test_getdata(unittest.TestCase):
     def test_data_map_json(self):
         '''Test to get MS IDs from JSON file based on MS names'''
         # Names and IDs of existing MSs in Google Drive
+        # Note that the MSs are store as tar files in Google Drive, but we
+        # use the untarred name here
         mslist = ['2017.1.00750.T_tclean_exe2.ms', 'E2E6.1.00034.S_tclean.ms']
         msidlist = ['1wkxz9Kzt0jhhP0wQzQV6aBJeLdl5kno8','1-EzUWjU0DlfFJoWr100dvW-_k2udyT4C']
 
