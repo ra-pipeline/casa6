@@ -7,12 +7,11 @@
 
     <input>
 
-    <param mustexist="true" name="xds" type="any">
+    <param mustexist="true" name="xds" type="record">
         <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s</shortdescription>
         <description>
             Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s
         </description>
-        <type>any</type>
         <value/>
     </param>
 
@@ -43,34 +42,32 @@
         <shortdescription>Optional control of which columns (xds data_vars) to write.</shortdescription>
         <description>Optional control of which columns (xds data_vars) to write.
 
-            In 'generic' mode, only write these specific columns (Default [] writes all).
+            In \'generic\' mode, only write these specific columns (Default [] writes all).
 
-            In 'ms' mode, these are the columns that were modified (Default []).
+            In \'ms\' mode, these are the columns that were modified (Default []).
 
-            In 'image' mode, this is the name of data_var to write out (Default 'IMAGE').
+            In \'image\' mode, this is the name of data_var to write out (Default \'IMAGE\').
         </description>
         <type>intVec</type>
-        <value type="intVec">
-            <value></value>
-        </value>
+        <value type="intVec"/>
     </param>
 
     <param name="infile" type="path">
-        <shortdescription>('ms' mode only) Original source filename. Default None</shortdescription>
-        <description>('ms' mode only) Original source filename. Default '' (None)
+        <shortdescription>(\'ms\' mode only) Original source filename. Default None</shortdescription>
+        <description>(\'ms\' mode only) Original source filename. Default \'\' (None)
 
-            ('ms' mode only) Original source filename. If provided, OS system copy subtables to the destination. This
+            (\'ms\' mode only) Original source filename. If provided, OS system copy subtables to the destination. This
             is faster than transferring the entire contents through the xds via the subtables parameter.
         </description>
         <value/>
     </param>
 
     <param name="subtables" type="bool">
-        <shortdescription>('ms' mode only) Also write subtables from mxds. Default False</shortdescription>
-        <description>('ms' mode only) Also write subtables from mxds. Default of False only writes mxds attributes that begin with xdsN to the MS main table.
+        <shortdescription>(\'ms\' mode only) Also write subtables from mxds. Default False</shortdescription>
+        <description>(\'ms\' mode only) Also write subtables from mxds. Default of False only writes mxds attributes that begin with xdsN to the MS main table.
 
-        Setting to True will write all other mxds attributes to subtables of the main table.  This is probably going to be SLOW!
-        Use infile instead whenever possible.
+        Setting to True will write all other mxds attributes to subtables of the main table.  This is probably going to be slower,
+        so use infile instead whenever possible.
         </description>
         <value type="bool">False</value>
     </param>

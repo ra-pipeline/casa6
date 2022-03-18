@@ -34,7 +34,7 @@ def xdswrite(xds, outfile, mode='auto', cols=[], infile='', subtables=False, ver
     casalog.origin('xdswrite')
 
     # temp: pass xds in as list to get around type checking
-    xds = xds[0]
+    #xds = xds[0]
 
     if infile == '': infile = None
 

@@ -29,8 +29,8 @@
     </param>
 
     <param name="subtables" type="bool">
-        <shortdescription>('generic' and 'ms' mode only) Also read and include subtables along with main table contents.</shortdescription>
-        <description>('generic' and 'ms' mode only) Also read and include subtables along with main table contents.
+        <shortdescription>(\'generic\' and \'ms\' mode only) Also read and include subtables along with main table contents.</shortdescription>
+        <description>(\'generic\' and \'ms\' mode only) Also read and include subtables along with main table contents.
 
             Default False will omit subtables (faster)
         </description>
@@ -60,18 +60,19 @@
     </param>
 
     <param name="chunks" type="any">
-        <shortdescription>(\'ms\' and \'image\' modes only) Shape of desired chunking by dimension. Default empty will choose a chunking based on mode.</shortdescription>
-        <description>(\'ms\' and \'image\' modes only) Shape of desired chunking.
+        <shortdescription>(\'ms\' and \'image\' modes only) Shape of desired chunking by dimension or indices for auto-chunking to optimize. Default empty will use auto-chunking.</shortdescription>
+        <description>(\'ms\' and \'image\' modes only) Can be used to set a specific chunk shape (with a list of ints), or to control the optimization used for automatic chunking (with a list of strings).
 
-            Use arrays or tuples in the form of (row, channel, polarization) or (time, baseline, channel, polarization) if expand is True for MS's.  For images use
-            (l, m, chan, pol).
+            For MS\'s, a list of ints in the form of [row, chan, pol] will use a fixed chunk shape, while a list of strings in the form of [\'1\',\'2\'] will trigger
+            auto-chunking optimized for the given indices, with row=0, chan=1, pol=2.
 
-            Larger values reduce the number of chunks and speed up the reads at the cost of more memory. Chunk size is the product of the numbers.
+            For Image\'s, a list of ints in the form of [l, m, chan, pol, component] will use a fixed chunk shape, while a list of strings in the form of [\'0\',\'1\'] will trigger
+            auto-chunking optimized for the given indices, with l=0, m=1, chan=2, pol=3, component=4.
+
+            Default None uses auto-chunking with a best fit across all dimensions (probably sub-optimal for most cases).
         </description>
-        <type>intVec</type>
-        <value type="intVec">
-            <value></value>
-        </value>
+        <type>intVec</type><type>stringVec</type>
+        <value type="intVec"/>
     </param>
     </input>
 
