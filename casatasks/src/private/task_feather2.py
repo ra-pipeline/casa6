@@ -37,22 +37,20 @@ def feather2(
               This image is often a image from a single-dish observations
               or a clean image obtained from a lower resolution synthesis
               observations.
+    sdweight -- weight to give single dish image relative to interferometer
+                image
     """
     casalog.origin('feather2')
-    _ia = image()
-    _ia.open(highres)
-    highres_beam = _ia.restoringbeam()
-    highres_bunit = _ia.brightnessunit()
-    if not highres_beam:
-        raise(highres + ' has no restoring beam but it must')
     highres_shape = _ia.shape()
     highres_csys = _ia.coordsys()
     _ia.done()
     ndim = len(highres_shape) 
     _ia.open(lowres)
+    lowres_beam = _ia.restoringbeam()
+    if not lowres_beam:
+        raise RuntimeError(lowhres + ' has no restoring beam but it must')
     lowres_shape = _ia.shape()
     lowres_csys = _ia.coordsys()
-    lowres_beam = _ia.restoringbeam()
     _ia.done()
     lowres_coordtypes = lowres_csys.axiscoordinatetypes()
     highres_coordtypes = highres_csys.axiscoordinatetypes()
@@ -224,4 +222,22 @@ def feather2(
         _ia.done()
         _ia1.done()
         highres_csys.done()
+
+def __check_image(imagename):
+    # various image checks
+    _ia = image()
+    _ia.open(imagename)
+    beam = _ia.restoringbeam()
+    if not beam:
+        raise RuntimeError(f'{imagename} has no restoring beam but it must')
+    bunit = _ia.brightnessunit()
+    if bunit != 'Jy/beam':
+        if bunit:
+            msg = (
+                    f'{imagename} has brightness unit of {bunit} but it must be
+                     Jy/beam'
+                )
+        else:
+            msg = f'{imagename} has no brightness unit but it must be Jy/beam'
+        raise RuntimeError(msg)
 
