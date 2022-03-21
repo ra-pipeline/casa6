@@ -83,6 +83,9 @@ namespace {
 
     input.freeStorage(p_input, ddel);
     output.freeStorage(p_output, ddelFT);
+
+    cufftDestroy(plan);
+    cudaFree(d_in);
   }
 
   void cudafftC2R(const casacore::Matrix<casacore::Complex> &input, casacore::Matrix<casacore::Float> &output, const int NX, const int NY)
@@ -111,6 +114,9 @@ namespace {
 
     input.freeStorage(p_input, cddel);
     output.freeStorage(p_output, cddelFT);  
+
+    cufftDestroy(plan);
+    cudaFree(d_in);
   }
 
   void cudafftR2CFull(float input[], std::complex<float> output[], const int NX, const int NY)
