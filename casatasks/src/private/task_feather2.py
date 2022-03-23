@@ -68,17 +68,17 @@ def feather2(
         # The axes along which the FFT is applied must have only one chunk.
         chunksize = high['shape'].copy()
         chunksize[2:] = 1
-        high['fft'] = __da_fft(high['ia'])
-        low['fft'] = __da_fft(low['ia'])
+        high['fft'] = __da_fft(high['ia'], chunksize)
+        low['fft'] = __da_fft(low['ia'], chunksize)
         beam_ratio = __do_beam_ratio(high, low)
     finally:
-        for _ia in (high, low):
-            if _ia['ia']:
-                _ia['ia'].done()
-            if _ia['csys']:
-                high['csys'].done()
+        for d in (high, low):
+            if 'ia' in d:
+                d['ia'].done()
+            if 'csys' in d:
+                d['csys'].done()
 
-
+    """
     # stuff pixel values into dask arrays. The axes along which the FFT is
 
     try:
@@ -98,6 +98,7 @@ def feather2(
         _ia.done()
         _ia1.done()
         highres_csys.done()
+    """
 
 def __check_image(imagename):
     # various image checks
@@ -126,7 +127,7 @@ def __check_image(imagename):
     ret = {
             'name': imagename, 'ia': _ia, 'beam': beam, 'bunit': bunit,
             'shape': shape, 'ndim': ndim, 'csys': csys, 'ctypes': ctypes,
-            'cunit': 
+            'cunit': cunit 
         }
     return ret
 
@@ -139,29 +140,32 @@ def __comp_images(high, low):
                 f'{high["name"]} and {low["name"]} do not have the same shape'
                 ' but they must'
             )
+    else:
+        shape = high['shape']
     if not (
-        (low['csys'].names() == high['csys'].names()).all()
-        and (high['ctypes'] == low['ctypes']).all() 
+        low['csys'].names() == high['csys'].names()
+        and high['ctypes'] == low['ctypes'] 
     ):
         raise RuntimeError(
                 f'{high["name"]} and {low["name"]} do not have the same'
                 ' coordinate axes in same order but they must'
             )
     # pixel coord origin
-    pix0 = np.zeros([len(highres_shape)])
+    pix0 = np.zeros([len(shape)])
     # max pixel coord value
-    pix1 = highres_shape - 1
+    pix1 = shape - 1
     # center pixel coord value
-    pix2 = (highres_shape/2).astype(int)
+    pix2 = (shape/2).astype(int)
     _qa = quanta()
-    emsg = f'{high["name"] and low["name"] do not have coincident coordinate'
-           ' systems but they must'
- 
+    emsg = (
+            f'{high["name"]} and {low["name"]} do not have coincident '
+            'coordinate systems but they must'
+       )
     for p in (pix0, pix1, pix2):
         high_world = high['ia'].toworld(p)['numeric']
         low_world = low['ia'].toworld(p)['numeric']
         for i in range(high['ndim']):
-            if high['cunits'][i] == low['cunits'][i]:
+            if high['cunit'][i] == low['cunit'][i]:
                 if high_world[i] != low_world[i]:
                     raise RuntimeError(emsg)
             else:
@@ -170,12 +174,12 @@ def __comp_images(high, low):
                 if x != high_world[i]:
                     raise RuntimeError(emsg)
 
-def __da_fft(ia):
+def __da_fft(ia, chunksize):
     """
     ia = open image tool
     """
     pix = pixels_to_da(ia, chunksize)
-    fft = = da.fft.fft2(pix, axes=[0, 1])
+    fft = da.fft.fft2(pix, axes=[0, 1])
     return fft
 
 def __do_beam_ratio(high, low):
