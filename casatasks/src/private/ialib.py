@@ -120,8 +120,8 @@ def pixels_to_da(myia, chunksize):
         # should easily fit in memory
         return da.from_array(myia.getchunk(), chunks=chunksize)
     else:
-        # too big to reliably load all pixels into memory at once, so
-        # read in one channel/stokes at a time
+        # too big to reliably load all pixels into memory on any system at once,
+        # so read in one channel/stokes at a time
         # I cannot figure out a general way to set portions of the
         # dask array that is independent of the dimensions of the
         # image, so I'm afraid it will have to be done based
@@ -132,19 +132,18 @@ def pixels_to_da(myia, chunksize):
         trc = shape.copy()
         _rg = regionmanager()
         if ndim == 3:
-            x = concat_planes(myia, 2, blc, trc)
-            return da.rechunk(x, chunksize)
+            x = __concat_planes(myia, 2, blc, trc)
         else:
             # ndim is 4
             outer_da_list = []
             for i in range(shape[2]):
                 blc[2] = i
                 trc[2] = i
-                outer_da_list.append(concat_planes(myia, 3, blc, trc))
+                outer_da_list.append(__concat_planes(myia, 3, blc, trc))
             x = da.concatenate(outer_da_list, axis=2)
-            return da.rechunk(x, chunksize)
+        return da.rechunk(x, chunksize)
 
-def concat_planes(myia, axis, blc, trc):
+def __concat_planes(myia, axis, blc, trc):
     """
     Concatenate image planes into a dask array along the specified axis
     myia - attached image tool

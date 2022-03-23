@@ -40,104 +40,44 @@ def feather2(
     sdweight -- weight to give single dish image relative to interferometer
                 image
     """
-    casalog.origin('feather2')
-    highres_shape = _ia.shape()
-    highres_csys = _ia.coordsys()
-    _ia.done()
-    ndim = len(highres_shape) 
-    _ia.open(lowres)
-    lowres_beam = _ia.restoringbeam()
-    if not lowres_beam:
-        raise RuntimeError(lowhres + ' has no restoring beam but it must')
-    lowres_shape = _ia.shape()
-    lowres_csys = _ia.coordsys()
-    _ia.done()
-    lowres_coordtypes = lowres_csys.axiscoordinatetypes()
-    highres_coordtypes = highres_csys.axiscoordinatetypes()
+    high = {}
+    low = {}
     try:
-        if ndim not in [2, 3, 4]:
-            raise RuntimeError('Only images of 2, 3, or 4 dimensions are supported')
-        if not lowres_beam:
-            raise RuntimeError(lowres + ' has no restoring beam but it must')
-        if 'major' not in lowres_beam:
-            raise RuntimeError(lowres + ' cannot have multiple beams')
-        if not (
-            (ndim == len(lowres_shape))
-            and (highres_shape == lowres_shape).all()
-        ):
+        casalog.origin('feather2')
+        high = __check_image(highres)
+        low = __check_image(lowres)
+        __comp_images(high, low)
+        dir_axes = [
+                index for index, coord in enumerate(high['ctypes'])
+                if coord == 'Direction'
+            ]
+        ndirs = len(dir_axes)
+        if ndirs != 2:
             raise RuntimeError(
-                highres + ' and ' + lowres
-                + ' do not have the same shape but they must'
-            )
-        if not (
-            (lowres_csys.names() == highres_csys.names())
-            and (highres_coordtypes == lowres_coordtypes) 
-        ):
+                    f'Wrong number of direction axes. Must be 2 but found '
+                    '{ndirs}'
+                )
+        # Forcing dir_axes to a pre-defined value is the only way to make
+        # slicing relatively simple
+        if dir_axes != [0, 1]:
             raise RuntimeError(
-                highres + ' and ' + lowres + ' do not have the same coordinate '
-                + 'axes in same order but they must'
-            )
+                    'Direction axes must be axes 0 and 1, please run '
+                    'ia.transpose() or task imtrans to transpose the images so '
+                    'the direction axes are 0 and 1'
+                )
+        # The axes along which the FFT is applied must have only one chunk.
+        chunksize = high['shape'].copy()
+        chunksize[2:] = 1
     finally:
-        highres_csys.done()
-        lowres_csys.done()
-    pix0 = np.zeros([len(highres_shape)])
-    pix1 = highres_shape - 1
-    pix2 = (highres_shape/2).astype(int)
-    _ia1 = image()
-    _ia.open(highres)
-    _ia1.open(lowres)
-    highres_units = _ia.coordsys().units()
-    lowres_units = _ia1.coordsys().units()
-    _qa = quanta()
-    try:
-        for p in (pix0, pix1, pix2):
-            print('p', p)
-            highres_world = _ia.toworld(p)['numeric']
-            lowres_world = _ia1.toworld(p)['numeric']
-            for i in range(ndim):
-                if highres_units[i] == lowres_units[i]:
-                    if highres_world[i] != lowres_world[i]:
-                        print('if block high_res', highres_world[i], 'low_res', lowres_world[i])
-                        raise RuntimeError(
-                            highres + ' and ' + lowres + ' do not have coincident '
-                            + 'coordinate systems but they must'
-                        )
-                else:
-                    lowres_qa = _qa.quantity(lowres_world[i], lowres_units[i])
-                    x = _qa.convert(lowres_qa, highres_units[i])['value']
-                    if x != highres_world[i]:
-                        print('if block', highres_world[i], x)
-                        raise RuntimeError(
-                            highres + ' and ' + lowres + ' do not have coincident '
-                            + 'coordinate systems but they must'
-                        )
-    finally:
-        _ia.done()
-        _ia1.done()
+        for _ia in (high, low):
+            if _ia['ia']:
+                _ia['ia'].done()
+            if _ia['csys']:
+                high['csys'].done()
+
 
     # stuff pixel values into dask arrays. The axes along which the FFT is
-    # applied must have only one chunk.
-    dir_axes = [
-        index for index, coord in enumerate(highres_coordtypes)
-        if coord == 'Direction'
-    ]
-    ndirs = len(dir_axes)
-    if ndirs != 2:
-        raise RuntimeError(
-            'Wrong number of direction axes. Must be 2 but found ' + str(ndirs)
-        )
-    # Forcing dir_axes to a pre-defined value is the only way to make slicing relatively simple
-    if dir_axes != [0, 1]:
-        raise RuntimeError(
-            'Direction axes must be axes 0 and 1, please run ia.transpose() or task '
-            + 'imtrans to transpose the images so the direction axes are 0 and 1'
-        )
-    chunksize = highres_shape.copy()
-    for i in range(ndim):
-        if i not in dir_axes:
-            chunksize[i] = 1
-    _ia.open(highres)
-    _ia1.open(lowres)
+
     try:
         highres_pix = pixels_to_da(_ia, chunksize)
         lowres_pix = pixels_to_da(_ia1, chunksize)
@@ -234,10 +174,63 @@ def __check_image(imagename):
     if bunit != 'Jy/beam':
         if bunit:
             msg = (
-                    f'{imagename} has brightness unit of {bunit} but it must be
-                     Jy/beam'
+                    f'{imagename} has brightness unit of {bunit} but it must '
+                    'be Jy/beam'
                 )
         else:
             msg = f'{imagename} has no brightness unit but it must be Jy/beam'
         raise RuntimeError(msg)
+    shape = _ia.shape()
+    ndim = len(shape)
+    if ndim not in (2, 3, 4):
+        raise RuntimeError('Only images of 2, 3, or 4 dimensions are supported')
+    csys = _ia.coordsys()
+    ctypes = csys.axiscoordinatetypes()
+    cunit = csys.units()
+    ret = {
+            'name': imagename, 'ia': _ia, 'beam': beam, 'bunit': bunit,
+            'shape': shape, 'ndim': ndim, 'csys': csys, 'ctypes': ctypes,
+            'cunit': 
+        }
+    return ret
+
+def __comp_images(high, low):
+    if not (
+        (high['ndim'] == low['ndim'])
+        and (high['shape'] == low['shape']).all()
+    ):
+        raise RuntimeError(
+                f'{high["name"]} and {low["name"]} do not have the same shape'
+                ' but they must'
+            )
+    if not (
+        (low['csys'].names() == high['csys'].names()).all()
+        and (high['ctypes'] == low['ctypes']).all() 
+    ):
+        raise RuntimeError(
+                f'{high["name"]} and {low["name"]} do not have the same'
+                ' coordinate axes in same order but they must'
+            )
+    # pixel coord origin
+    pix0 = np.zeros([len(highres_shape)])
+    # max pixel coord value
+    pix1 = highres_shape - 1
+    # center pixel coord value
+    pix2 = (highres_shape/2).astype(int)
+    _qa = quanta()
+    emsg = f'{high["name"] and low["name"] do not have coincident coordinate'
+           ' systems but they must'
+ 
+    for p in (pix0, pix1, pix2):
+        high_world = high['ia'].toworld(p)['numeric']
+        low_world = low['ia'].toworld(p)['numeric']
+        for i in range(high['ndim']):
+            if high['cunits'][i] == low['cunits'][i]:
+                if high_world[i] != low_world[i]:
+                    raise RuntimeError(emsg)
+            else:
+                low_qa = _qa.quantity(low_world[i], low['cunit'][i])
+                x = _qa.convert(low_qa, high['cunit'][i])['value']
+                if x != high_world[i]:
+                    raise RuntimeError(emsg)
 
