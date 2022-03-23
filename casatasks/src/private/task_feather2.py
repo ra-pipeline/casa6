@@ -68,6 +68,9 @@ def feather2(
         # The axes along which the FFT is applied must have only one chunk.
         chunksize = high['shape'].copy()
         chunksize[2:] = 1
+        high['fft'] = __da_fft(high['ia'])
+        low['fft'] = __da_fft(low['ia'])
+        beam_ratio = __do_beam_ratio(high, low)
     finally:
         for _ia in (high, low):
             if _ia['ia']:
@@ -79,73 +82,6 @@ def feather2(
     # stuff pixel values into dask arrays. The axes along which the FFT is
 
     try:
-        highres_pix = pixels_to_da(_ia, chunksize)
-        lowres_pix = pixels_to_da(_ia1, chunksize)
-        highres_fft = da.fft.fft2(highres_pix, axes=[0, 1])
-        lowres_fft = da.fft.fft2(lowres_pix, axes=[0, 1])
-        highres_csys = _ia.coordsys()
-        as2 = 'arcsec2'
-        if 'major' in highres_beam:
-            # both images have a single beam
-            beam_ratio = _ia.beamarea()[as2]/_ia1.beamarea()[as2]
-        else:
-            # per-plane beams
-            spectral = -1
-            stokes = -1
-            if 'Spectral' in lowres_coordtypes:
-                spectral = lowres_coordtypes.index('Spectral')
-            if 'Stokes' in lowres_coordtypes:
-                stokes = lowres_coordtypes.index('Stokes')
-            if spectral == -1 and stokes == -1:
-                raise RuntimeError(
-                    'Can find neither spectral nor stokes axes in an image '
-                    + 'that has per-plane beams. Something is inconsistent'
-                )
-            beam_ratio = da.zeros(lowres_shape)
-            lowres_beamarea = _ia1.beamarea()[as2]
-            nchan = highres_beam['nChannels']
-            nstokes = highres_beam['nStokes']
-            if ndim == 3:
-                if spectral > 0:
-                    # spectral axis number must be 2
-                    for i in range(nhan):
-                        beam_ratio[:, :, i] = _ia.beamarea(channel=i)[as2]
-                else:
-                    # has stokes axis and no spectral axis
-                    for i in range(nstokes):
-                        beam_ratio[:, :, i] = _ia.beamarea(stokes=i)[as2]
-            else:
-                # ndim = 4
-                if spectral < 0 or stokes < 0:
-                    raise RuntimeError(
-                        'Cannot find one of either the spectral or stokes axis '
-                        + 'in a 4-d image'
-                    )
-                spectral_is_first = spectral == 2
-                sub_da_shape = highres_shape.copy()
-                sub_da_shape[2: 4] = 1
-                outer_da_list =  []
-                for i in range(nchan):
-                    inner_da_list = []
-                    for j in range(nstokes):
-                        if spectral_is_first:
-                            # stokes must equal 3
-                            x = np.full(
-                                sub_da_shape,
-                                _ia.beamarea(channel=i, polarization=j)[as2]
-                            )
-                        else:
-                            # stokes axis must be 2, chan axis must be 3
-                            x = np.full(
-                                sub_da_shape,
-                                _ia.beamarea(channel=j, polarization=i)[as2]
-                            )
-                        inner_da_list.append(da.from_array(x))
-                    y = da.concatenate(inner_da_list, axis=stokes)
-                    outer_da_list.append(y)
-                beam_ratio = da.concatenate(outer_da_list, axis=spectral)
-                beam_ratio = da.rechunk(beam_ratio, chunksize)
-            beam_ratio /= lowres_beamarea
         combined_fft = highres_fft + beam_ratio*lowres_fft
         final = da.fft.ifft2(combined_fft, axes=[0, 1])
         _ia.fromshape(imagename, shape=highres_shape, csys=highres_csys.torecord())
@@ -234,3 +170,103 @@ def __comp_images(high, low):
                 if x != high_world[i]:
                     raise RuntimeError(emsg)
 
+def __da_fft(ia):
+    """
+    ia = open image tool
+    """
+    pix = pixels_to_da(ia, chunksize)
+    fft = = da.fft.fft2(pix, axes=[0, 1])
+    return fft
+
+def __do_beam_ratio(high, low):
+    """
+    compute and return the beam ratio as either a scalar if both beams are
+    global "classical" beams, or a dask array if at least one image has per-
+    plane beams
+    """
+    as2 = 'arcsec2'
+    high_single_beam = 'major' in high['beam']
+    low_single_beam = 'major' in low['beam']
+    if high_single_beam and low_single_beam:
+        # both images have a single beam
+        beam_ratio = high['ia'].beamarea()[as2]/low['ia'].beamarea()[as2]
+        # return scalar
+        return beam_ratio
+    # else per-plane beams
+    high_beam_area = None
+    low_beam_area = None
+    if high_single_beam:
+        ctypes = high['ctypes']
+        multi_beam = high['beam']
+        high_beam_area = high['ia'].beamarea()[as2]
+    else:
+        ctypes = low['ctypes']
+        multi_beam = low['beam']
+    if low_single_beam:
+        low_beam_area = low['ia'].beamarea()[as2]
+    spectral = -1
+    stokes = -1
+    if 'Spectral' in ctypes:
+        spectral = ctypes.index('Spectral')
+    if 'Stokes' in ctypes:
+        stokes = ctypes.index('Stokes')
+    if spectral == -1 and stokes == -1:
+        raise RuntimeError(
+                'Can find neither spectral nor stokes axes in an image '
+                'that has per-plane beams. Something is inconsistent'
+            )
+    shape = high['shape']
+    beam_ratio = da.zeros(shape)
+    nchan = multi_beam['nChannels']
+    nstokes = multi_beam['nStokes']
+    ha = high_beam_area
+    la = low_beam_area
+    if ndim == 3:
+        has_spectral = spectral > 0
+        if has_spectral:
+            n = nchan
+        else:
+            n = nstokes
+        chan = 0
+        stokes = 0
+        for i in range(n):
+            if has_spectral:
+                chan = i
+            else:
+                stokes = i
+            if not high_beam_area:
+                ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+            if not low_beam_area:
+                la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+            beam_ratio[:, :, i] = ha/la
+        return beam_ratio 
+    # ndim must be 4
+    if spectral < 0 or stokes < 0:
+        raise RuntimeError(
+                'Cannot find one of either the spectral or stokes axis '
+                'in a 4-d image'
+            )
+    spectral_is_first = spectral == 2
+    sub_da_shape = shape.copy()
+    sub_da_shape[2: 4] = 1
+    outer_da_list =  []
+    for i in range(nchan):
+        inner_da_list = []
+        for j in range(nstokes):
+            if spectral_is_first:
+                chan = i
+                stokes = j
+            else:
+                chan = j
+                stokes = i
+            if not high_beam_area:
+                ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+            if not low_beam_area:
+                la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+            x = np.full(sub_da_shape, ha/la)
+            inner_da_list.append(da.from_array(x))
+        y = da.concatenate(inner_da_list, axis=stokes)
+        outer_da_list.append(y)
+    beam_ratio = da.concatenate(outer_da_list, axis=spectral)
+    beam_ratio = da.rechunk(beam_ratio, chunksize)
+    return beam_ratio
