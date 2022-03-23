@@ -8,15 +8,15 @@ def xdswrite(xds, outfile, mode='auto', cols=[], infile='', subtables=False, ver
 
     Parameters
     ----------
-    xds : xarray.core.dataset.Dataset
-        Source xarray dataset or multi-xarray dataset of datasets if writing MS's
+    xds : list of one xarray.core.dataset.Dataset
+        Source xarray dataset or multi-xarray dataset of datasets if writing MS's. Must be in a list to hide from parameter checking.
     outfile : str
         Destination filename
     mode : str
         Type of data to write ('ms', 'image', 'generic', 'auto'). Default 'auto' attempts to guess by looking at the outfile extension
     cols : list
         In 'generic' mode, only write these specific columns (Default [] writes all). In 'ms' mode, these are the columns that were modified
-        (Default []). In 'image' mode, this is the name of data_var to write out (Default 'IMAGE').
+        (Default []). In 'image' mode, this is the name of data_var to write out (Default ['IMAGE']).
     infile : str
         ('ms' mode only) Original source filename. If provided, OS system copy subtables to the destination. This is faster than
         transferring the entire contents through the xds via the subtables parameter.
@@ -34,7 +34,7 @@ def xdswrite(xds, outfile, mode='auto', cols=[], infile='', subtables=False, ver
     casalog.origin('xdswrite')
 
     # temp: pass xds in as list to get around type checking
-    #xds = xds[0]
+    xds = xds[0]
 
     if infile == '': infile = None
 
@@ -52,7 +52,7 @@ def xdswrite(xds, outfile, mode='auto', cols=[], infile='', subtables=False, ver
         write_ms(xds, outfile, infile=infile, subtables=subtables, modcols=cols, verbose=verbose, execute=True)
     elif mode == 'image':
         casalog.post('writing xds to Image format', 'INFO')
-        write_image(xds, outfile, portion=cols, masks=True, history=True, verbose=verbose, execute=True)
+        write_image(xds, outfile, portion=cols[0] if len(cols) > 0 else 'IMAGE', masks=True, history=True, verbose=verbose, execute=True)
     elif mode == 'generic':
         casalog.post('writing xds to generic casacore table', 'INFO')
-        write_generic_table(xds, outfile, subtable='', cols=cols, verbose=verbose)
+        write_generic_table(xds, outfile, subtable='', cols=cols if len(cols) > 0 else None, verbose=verbose)

@@ -155,7 +155,7 @@ def create_table(outfile, xds, max_rows, infile=None, cols=None, generic=False):
     else:
         tb_tool = tables.default_ms(outfile, tabledesc)
         tb_tool.addrows(max_rows)
-        if 'DATA_DESC_ID' in cols: tb_tool.putcol('DATA_DESC_ID', np.zeros((max_rows), dtype='int32') - 1, 0, max_rows)
+        #if 'DATA_DESC_ID' in cols: tb_tool.putcol('DATA_DESC_ID', np.zeros((max_rows), dtype='int32') - 1, 0, max_rows)
 
     # write xds attributes to table keywords, skipping certain reserved attributes
     existing_keywords = tb_tool.getkeywords()
@@ -210,12 +210,12 @@ def optimal_chunking(ndim=None, didxs=None, chunk_size='auto', data_shape=None):
     max_chunk_sizes = data_shape if data_shape is not None else [dd for ii, dd in enumerate([10000, 10000, 10000, 4, 10]) if ii < ndim]
     min_chunk_sizes = np.ceil(np.array(data_shape)/80).astype(int) if data_shape is not None else [1000,1,1] if ndim==3 else [dd for ii, dd in enumerate([10,10,1,1,1]) if ii<ndim]
     target_size = 175 * 1024 ** 2 / 8  # ~175 MB chunk worst case with 8-byte DATA column
-    bytes_per_core = int(round(((psutil.virtual_memory().available * 0.15) / multiprocessing.cpu_count())))
-    if data_shape is not None: bytes_per_core = min(bytes_per_core, np.prod(data_shape)*8/(multiprocessing.cpu_count()))  # ensure enough chunks for each core
+    bytes_per_core = int(round(((psutil.virtual_memory().available * 0.10) / multiprocessing.cpu_count())))
+    if data_shape is not None: bytes_per_core = min(bytes_per_core, np.prod(data_shape)*8/2)  # ensure at least two chunks
     if chunk_size == 'large':
         target_size = target_size * 6  # ~1 GB
     if chunk_size == 'auto':
-        target_size = min(target_size * 6, bytes_per_core / 8)
+        target_size = max(min(target_size * 6, bytes_per_core / 8), target_size)
 
     # start by setting the optimized dims to their max size and non-optimized dims to their min size
     chunks = np.zeros((ndim), dtype='int')
@@ -278,12 +278,9 @@ def vis_xds_packager(xds_list):
     return mxds
 
 
-###################################################################################################################
-##
-## ms_selection() - transform casa MS selection parameters into dictionary of ddi:(rows, chans)
-##
-###################################################################################################################
-def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, times=None, baseline=None, scan=None, scanintent=None, array=None, uvdist=None, observation=None, polarization=None):
+#################################
+## local helper - transform casa MS selection parameters into dictionary of ddi:(rows, chans)
+def ms_selection(infile, verbose=False, **kwargs):
     """
     translates MS selection parameters into corresponding row indices and channel indices
 
@@ -291,42 +288,31 @@ def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, time
     ----------
     infile : str
         Input MS filename
-    outfile : str
-        If given, splits the infile to the outfile using the selection parameters. Any subsequent writes to the outfile later will need to
-        append/overwrite the contents.  Default None does not create an outfile.
     verbose : bool
         What you would expect.
     **kwargs : str
         Selection parameters from the standard way of making CASA MS selections.
+        Must be in ['spw', 'field', 'scan', 'baseline', 'time', 'scanintent', 'uvdist', 'polarization', 'array', 'observation']
 
     Returns
     -------
     dict
       returns a dictionary with keys of DDI numbers and values of (rowidxs, chanidxs)
     """
+    assert np.all([kk in ['spw', 'field', 'scan', 'baseline', 'time', 'scanintent', 'uvdist', 'polarization', 'array', 'observation'] for kk in kwargs.keys()]), 'invalid selection parameter'
     infile = os.path.expanduser(infile)
     mstool = ms()
     mstool.open(infile)
     start = time.time()
 
     # build the selection structure
-    selection = {}
-    if (spw is not None) and (len(spw) > 0): selection['spw'] = spw
-    if (field is not None) and (len(field) > 0): selection['field'] = field
-    if (scan is not None) and (len(scan) > 0): selection['scan'] = scan
-    if (baseline is not None) and (len(baseline) > 0): selection['baseline'] = baseline
-    if (times is not None) and (len(times) > 0): selection['time'] = times
-    if (scanintent is not None) and (len(scanintent) > 0): selection['scanintent'] = scanintent
-    if (uvdist is not None) and (len(uvdist) > 0): selection['uvdist'] = uvdist
-    if (polarization is not None) and (len(polarization) > 0): selection['polarization'] = polarization
-    if (array is not None) and (len(array) > 0): selection['array'] = array
-    if (observation is not None) and (len(observation) > 0): selection['observation'] = observation
+    selection = dict([(kk, vv) for kk, vv in kwargs.items() if vv is not None])
 
     # build structure of indices per DDI, intersected with selection criteria
     ddis, total_rows = [], None
     chanmap = {}  # dict of ddis to channels
     if len(selection) > 0:
-        if verbose: print('selecting data...')
+        if verbose: print('selecting data %s...' % str(selection))
         mstool.msselect(selection)
         total_rows = mstool.range('rows')['rows']
         selectedindices = mstool.msselectedindices()
@@ -334,16 +320,6 @@ def ms_selection(infile, outfile=None, verbose=False, spw=None, field=None, time
         for ci, cr in enumerate(chanranges):
             if ddis[ci] not in chanmap: chanmap[ddis[ci]] = []
             chanmap[ddis[ci]] = np.concatenate((chanmap[ddis[ci]], list(range(cr[1], cr[2] + 1, cr[3]))), axis=0).astype(int)
-
-    # copy the selected table to the outfile destination if given
-    if outfile is not None:
-        outfile = os.path.expanduser(outfile)
-        if verbose: print('copying selection to output...')
-        if len(selection) > 0:
-            mstool.split(outfile, whichcol='all')
-        else:
-            os.system('rm -fr %s' % outfile)
-            os.system('cp -r %s %s' % (infile, outfile))
 
     mstool.reset()
     if len(ddis) == 0:  # selection didn't reduce ddi count, so get them all
@@ -590,6 +566,7 @@ def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(22000, 512, 2)):
     ignore = [col for col in cols if (not tb_tool.iscelldefined(col, 0)) or (tb_tool.coldatatype(col) == 'record')]
     cdata = dict([(col, tb_tool.getcol(col, 0, 1)) for col in cols if col not in ignore])
     chan_cnt, pol_cnt = [(cdata[cc].shape[1], cdata[cc].shape[2]) for cc in cdata if len(cdata[cc].shape) == 3][0]
+
     mvars, mcoords, bvars, xds = {}, {}, {}, xarray.Dataset()
     tb_tool.close()
 
@@ -658,7 +635,7 @@ def read_flat_main_table(infile, ddi, rowidxs=None, chunks=(22000, 512, 2)):
 ## read_ms() - read a measuremetset into an mxds of delayed xds's
 ##
 ###########################################################################################
-def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=None, verbose=False):
+def read_ms(infile, subtables=False, expand=False, chunks=None, verbose=False, **kwargs):
     """
     Read legacy format MS to xarray Visibility Dataset
 
@@ -682,6 +659,11 @@ def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=None, ver
         A TUPLE of ints in the form of (row, chan, pol) will use a fixed chunk shape. A LIST or numpy array of ints in the form of [idx1, etc] will trigger
         auto-chunking optimized for the given indices, with row=0, chan=1, pol=2. Default None uses auto-chunking with a best fit across all dimensions
         (probably sub-optimal for most cases).
+    verbose : bool
+        self explanatory
+    **kwargs : str
+        Selection parameters from the standard way of making CASA MS selections. Supported keys are: spw, field, scan, baseline, time, scanintent, uvdist,
+        polarization, array, observation.  Values are strings.
 
     Returns
     -------
@@ -694,6 +676,9 @@ def read_ms(infile, rowmap=None, subtables=False, expand=False, chunks=None, ver
     # parse filename to use
     infile = os.path.expanduser(infile)
     assert os.path.isdir(infile), "invalid input filename to read_ms"
+
+    # get the indices of the ms selection (if any)
+    rowmap = ms_selection(infile, verbose=verbose, **kwargs)
 
     # we need the spectral window, polarization, and data description tables for processing the main table
     spw_xds = read_generic_table(os.path.join(infile, 'SPECTRAL_WINDOW'))
@@ -816,30 +801,24 @@ def write_main_table_slice(xda, outfile, ddi, col, full_shape, starts):
     if xda.dtype == 'datetime64[ns]':
         values = revert_time(values)
 
-    tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
-    tbs = tables.taql('select * from $tb_tool where DATA_DESC_ID = %i' % ddi)
-    if tbs.nrows() == 0:  # this DDI has not been started yet
-        tbs = tables.taql('select * from $tb_tool where DATA_DESC_ID = -1')
+    tbs = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
 
-    #try:
-    if (values.ndim == 1) or (col == 'UVW'):  # scalar columns
+    # try:
+    if (values.ndim == 1) or (col == 'UVW') or (values.shape[1:] == full_shape):  # scalar columns
         tbs.putcol(col, values, starts[0], len(values))
     else:
-        if not tbs.iscelldefined(col, starts[0]): tbs.putcell(col, starts[0]+np.arange(len(values)), np.zeros((full_shape)))
-        tbs.putcolslice(col, values, starts[1:values.ndim], tuple(np.array(starts[1:values.ndim]) + np.array(values.shape[1:])-1), [], starts[0], len(values), 1)
-    #except:
+        if not tbs.iscelldefined(col, starts[0]): tbs.putcell(col, starts[0] + np.arange(len(values)), np.zeros((full_shape)))
+        tbs.putcolslice(col, values, starts[1:values.ndim], tuple(np.array(starts[1:values.ndim]) + np.array(values.shape[1:]) - 1), [], starts[0], len(values), 1)
+    # except:
     #    print("ERROR: write exception - %s, %s, %s" % (col, str(values.shape), str(starts)))
-
     tbs.close()
-    tb_tool.close()
-
 
 ####################################################################################################
 ##
 ## write_ms() - write mxds to casacore MS format on disk
 ##
 ####################################################################################################
-def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, append=False, verbose=False, execute=True):
+def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, verbose=False, execute=True):
     """
     Write ms format xds contents back to casacore table format on disk
 
@@ -859,9 +838,6 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, append=F
     modcols : list
         List of strings indicating what column(s) were modified (aka xds data_vars). Different logic can be applied to speed up processing when
         a data_var has not been modified from the input. Default None assumes everything has been modified (SLOW)
-    append : bool
-        Write data into an existing outfile. If False, delete outfile if present and write all columns to new output. If True, keep existing outfile
-        and only write modcols to output. Default False.
     verbose : bool
         Whether or not to print output progress. Since writes will typically execute the DAG, if something is
         going to go wrong, it will be here.  Default False
@@ -880,27 +856,27 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, append=F
     # create an empty main table with enough space for all desired xds partitions
     # the first selected xds partition will be passed to create_table to provide a definition of columns and table keywords
     # we first need to add in additional keywords for the selected subtables that will be written as well
-    if not append:
-        max_rows = np.sum([dx.row.shape[0] for dx in xds_list])
-        create_table(outfile, xds_list[0], max_rows=max_rows, infile=infile, cols=cols, generic=False)
+    max_rows = np.sum([dx.row.shape[0] for dx in xds_list])
+    create_table(outfile, xds_list[0], max_rows=max_rows, infile=infile, cols=cols, generic=False)
 
     # start a list of dask delayed writes to disk (to be executed later)
-    # the SPECTRAL_WINDOW table is assumed to always be present and will always be written since it is needed for channel frequencies
+    # the SPECTRAL_WINDOW, POLARIZATION, and DATA_DESCRIPTION tables must always be present and will always be written
     delayed_writes = [dask.delayed(write_generic_table)(mxds.SPECTRAL_WINDOW, outfile, 'SPECTRAL_WINDOW', cols=None)]
+    delayed_writes += [dask.delayed(write_generic_table)(mxds.POLARIZATION, outfile, 'POLARIZATION', cols=None)]
+    delayed_writes += [dask.delayed(write_generic_table)(mxds.DATA_DESCRIPTION, outfile, 'DATA_DESCRIPTION', cols=None)]
     if subtables:  # also write the rest of the subtables
         for subtable in list(mxds.attrs.keys()):
-            if subtable.startswith('xds') or (subtable == 'SPECTRAL_WINDOW'): continue
+            if subtable.startswith('xds') or (subtable in ['SPECTRAL_WINDOW', 'POLARIZATION', 'DATA_DESCRIPTION']): continue
             if verbose: print('writing subtable %s...' % subtable)
             delayed_writes += [dask.delayed(write_generic_table)(mxds.attrs[subtable], outfile, subtable, cols=None, verbose=verbose)]
 
+    ddi_row_start = 0  # output rows will be ordered by DDI
     for xds in xds_list:
         txds = xds.copy().unify_chunks()
         ddi = txds.DATA_DESC_ID[:1].values[0]
 
         # serial write entire DDI column first so subsequent delayed writes can find their spot
         if verbose: print('setting up DDI %i...' % ddi)
-        if not append:
-            write_main_table_slice(txds['DATA_DESC_ID'], outfile, ddi=-1, col='DATA_DESC_ID', full_shape=None, starts=(0,))
 
         # write each chunk of each modified data_var, triggering the DAG along the way
         for col in modcols:
@@ -920,19 +896,21 @@ def write_ms(mxds, outfile, infile=None, subtables=False, modcols=None, append=F
                         lengths = [chunks[0][d0], (chunks[1][d1] if len(chunks) > 1 else 0), (chunks[2][d2] if len(chunks) > 2 else 0)]
                         slices = [slice(starts[0], starts[0]+lengths[0]), slice(starts[1], starts[1]+lengths[1]), slice(starts[2], starts[2]+lengths[2])]
                         txda = txds[col].isel(dict(zip(dims, slices)), missing_dims='ignore')
+                        starts[0] = starts[0] + ddi_row_start  # offset to end of table
                         delayed_writes += [dask.delayed(write_main_table_slice)(txda, outfile, ddi=ddi, col=col, full_shape=txds[col].shape[1:], starts=starts)]
 
         # now write remaining data_vars from the xds that weren't modified
         # this can be done faster by collapsing the chunking to maximum size (minimum #) possible
-        if not append:
-            max_chunk_size = np.prod([txds.chunks[kk][0] for kk in txds.chunks if kk in ['row', 'chan', 'pol']])
-            for col in list(np.setdiff1d(cols, modcols)):
-                if col not in txds: continue  # this can happen with bad_cols, should still be created in create_table()
-                col_chunk_size = np.prod([kk[0] for kk in txds[col].chunks])
-                col_rows = int(np.ceil(max_chunk_size / col_chunk_size)) * txds[col].chunks[0][0]
-                for rr in range(0, txds[col].row.shape[0], col_rows):
-                    txda = txds[col].isel(row=slice(rr, rr + col_rows))
-                    delayed_writes += [dask.delayed(write_main_table_slice)(txda, outfile, ddi=ddi, col=col, full_shape=txda.shape[1:], starts=(rr,)+(0,)*(len(txda.shape)-1))]
+        max_chunk_size = np.prod([txds.chunks[kk][0] for kk in txds.chunks if kk in ['row', 'chan', 'pol']])
+        for col in list(np.setdiff1d(cols, modcols)):
+            if col not in txds: continue  # this can happen with bad_cols, should still be created in create_table()
+            col_chunk_size = np.prod([kk[0] for kk in txds[col].chunks])
+            col_rows = int(np.ceil(max_chunk_size / col_chunk_size)) * txds[col].chunks[0][0]
+            for rr in range(0, txds[col].row.shape[0], col_rows):
+                txda = txds[col].isel(row=slice(rr, rr + col_rows))
+                delayed_writes += [dask.delayed(write_main_table_slice)(txda, outfile, ddi=ddi, col=col, full_shape=txda.shape[1:], starts=(rr+ddi_row_start,)+(0,)*(len(txda.shape)-1))]
+
+        ddi_row_start += txds.row.shape[0]  # next xds will be appended after this one
 
     if execute:
         if verbose: print('triggering DAG...')

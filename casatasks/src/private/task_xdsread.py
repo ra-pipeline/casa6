@@ -54,7 +54,7 @@ def xdsread(infile, mode='auto', subtables=False, timecols='TIME', expand=False,
         else:
             chunks = tuple(chunks)
         casalog.post('reading delayed MS with chunks=%s' % str(chunks), 'INFO')
-        xds = read_ms(infile, rowmap=None, subtables=subtables, expand=expand, chunks=chunks)
+        xds = read_ms(infile, subtables=subtables, expand=expand, chunks=chunks)
 
     elif mode == 'image':
         if (chunks is None) or (len(chunks) == 0):
@@ -68,6 +68,6 @@ def xdsread(infile, mode='auto', subtables=False, timecols='TIME', expand=False,
 
     elif mode == 'generic':
         casalog.post('loading generic table to memory', 'INFO')
-        xds = read_generic_table(infile, subtables=subtables, timecols=timecols, ignore=None)
+        xds = read_generic_table(infile, subtables=subtables, timecols=timecols)
 
     return xds

@@ -7,8 +7,8 @@
 
     <input>
 
-    <param mustexist="true" name="xds" type="record">
-        <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s</shortdescription>
+    <param mustexist="true" name="xds" type="any">
+        <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s. Must be passed in a list as [xds] to workaround parameter type checking.</shortdescription>
         <description>
             Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s
         </description>
@@ -46,7 +46,7 @@
 
             In \'ms\' mode, these are the columns that were modified (Default []).
 
-            In \'image\' mode, this is the name of data_var to write out (Default \'IMAGE\').
+            In \'image\' mode, this is the name of data_var to write out. Should only be one item (Default [\'IMAGE\']).
         </description>
         <type>intVec</type>
         <value type="intVec"/>
