@@ -182,7 +182,7 @@ createAWPFTMachine(const String ftmName,
 					   tile, computePAStep, pbLimit_l, true,conjBeams,
 					   useDoublePrec);
   else
-    theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2,
+    theFT = new refim::AWProjectWBFT(wprojPlane, cache/2,
 					   cfCacheObj, awConvFunc,
 					   visResampler,
 					   /*true */doPointing, posigdev, doPBCorr,
@@ -334,6 +334,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
   catch (clError& x)
     {
       x << x << endl;
+      if (x.Severity() == CL_FATAL) exit(1);
       clRetry();
     }
 }
@@ -1106,7 +1107,7 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
       casa::refim::MyCFArray cfArray;
       cerr << "Make CF Array run time: " << runtimeMkCF.count() << " sec" << endl;
       cerr << "W list: " << wNdxList << endl << "SPW List: " << spwNdxList << endl;
-      //      cfsi_g = get<2>(ret);
+      cfsi_g = get<2>(ret);
 
       dcf_sptr = std::get<3>(ret);
 

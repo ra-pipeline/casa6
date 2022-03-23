@@ -26,16 +26,16 @@
 //#
 //# $Id$
 
-#ifndef SYNTHESIS_TRANSFORM2_AWPROJECTWBFTNEWHPG_H
-#define SYNTHESIS_TRANSFORM2_AWPROJECTWBFTNEWHPG_H
+#ifndef SYNTHESIS_TRANSFORM2_AWPROJECTWBFTHPG_H
+#define SYNTHESIS_TRANSFORM2_AWPROJECTWBFTHPG_H
 
-#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
+#include <synthesis/TransformMachines2/AWProjectWBFT.h>
 
 namespace casa
 { //# NAMESPACE CASA - BEGIN
   namespace refim
   {
-    class AWProjectWBFTNewHPG : public AWProjectWBFTNew
+    class AWProjectWBFTNewHPG : public AWProjectWBFT
     {
     public:
       AWProjectWBFTNewHPG(casacore::Int nFacets, casacore::Long cachesize,
@@ -51,7 +51,7 @@ namespace casa
 			  casacore::Bool usezero=false,
 			  casacore::Bool conjBeams_p=true,
 			  casacore::Bool doublePrecGrid=false):
-	AWProjectWBFTNew(nFacets, cachesize, cfcache, cf, visResampler,
+	AWProjectWBFT(nFacets, cachesize, cfcache, cf, visResampler,
 			 applyPointingOffset, pointingOffsetSigDev,
 			 doPBCorr, tilesize, paSteps, pbLimit, usezero,
 			 conjBeams_p, doublePrecGrid),applyFFT_p(False)
