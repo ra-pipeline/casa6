@@ -584,9 +584,9 @@ namespace casa{
 		    {
 		      //timer_p.mark();
 		      //Double dataWVal = vbs.vb_p->uvw()(2,irow);
-		      Double dataWVal = 0.0;
-		      if (UVW.nelements() > 0) dataWVal = UVW(2,irow);
+		      Double dataWVal = (UVW.nelements() > 0) ? UVW(2,irow) : 0.0;
 		      Int wndx = cfb->nearestWNdx(abs(dataWVal)*freq[ichan]/C::c);
+
 		      // Double conjFreq=sqrt(2*conjRefFreq*conjRefFreq - freq[ichan]*freq[ichan]);
 		      // Int fndx = cfb.nearestFreqNdx(freq[ichan]),
 		      // 	conjFNdx =cfb.nearestFreqNdx(conjFreq);
@@ -623,9 +623,7 @@ namespace casa{
 		      //  if (onGrid(nx, ny, nw, loc, support)) 
 			{
 			  // Loop over all image-plane polarization planes.
-int tmp=nDataPol;
-// tmp=1;
-			  for(Int ipol=0; ipol< tmp; ipol++) 
+			  for(Int ipol=0; ipol< nDataPol; ipol++) 
 			    { 
 			      if((!(*(flagCube_ptr + ipol + ichan*nDataPol + irow*nDataPol*nDataChan))))
 				{  
@@ -642,8 +640,6 @@ int tmp=nDataPol;
 				      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
 				      // visVecElements is gridded using the convFuncV and added to the target grid.
 
-//cout << std::setprecision(20) << UVW(0,irow) << " "<< UVW(1,irow) << " " << endl;
-wndx=0;
 //cfFreqNdx=0;
 				      for (uInt mCols=0;mCols<conjMRow.nelements(); mCols++) 
 					{

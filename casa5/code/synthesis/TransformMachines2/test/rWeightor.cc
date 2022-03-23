@@ -48,6 +48,8 @@ weightor(vi::VisibilityIterator2& vi_p,
       imwgt_p=VisImagingWeight("radial");
     }
     else{
+      os << LogIO::NORMAL // Loglevel INFO
+	 << type << " weighting" << LogIO::POST;
       vi_p.originChunks();
       vi_p.origin();
       

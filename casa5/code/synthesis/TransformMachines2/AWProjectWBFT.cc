@@ -363,10 +363,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO log_l(LogOrigin("AWProjectWBFT2", "ftWeightImage[R&D]"));
     if (wtImageFTDone_p) return;
 
-    //cerr << "From ftWeightImage" << endl;
-
     // Bool doSumWtNorm=true;
     // if (sumWt.shape().nelements()==0) doSumWtNorm=false;
+
     if ((sumWt.shape().nelements() < 2) || 
 	(sumWt.shape()(0) != wtImage.shape()(2)) || 
 	(sumWt.shape()(1) != wtImage.shape()(3)))
@@ -419,36 +418,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    log_l << "SumCFWt: " << getSumOfCFWeights() << " " << max(wtBuf) << " " << sensitivityPatternQualifier_p <<LogIO::WARN << LogIO::POST;
     for(wtImIter.reset(); !wtImIter.atEnd(); wtImIter++)
       {
-	// Int pol_l=wtImIter.position()(2), chan_l=wtImIter.position()(3);
-	// Double sumwt_l=1.0;;
-	// sumwt_l = getSumOfCFWeights()(pol_l,chan_l);
-
 	wtImIter.rwCursor() = (wtImIter.rwCursor()
 			       *Float(sizeX)*Float(sizeY)
-			       //			       /sumwt_l
 			       );
-
-	////////////////////	wtImIter.rwCursor() = sqrt( fabs(wtImIter.rwCursor()) );
-
-	//	Double maxval = fabs( max( wtImIter.rwCursor() ) );
-	//	sumwt_l = getSumOfCFWeights()(pol_l,chan_l);
-	//	weightRatio_p = maxval * Float(sizeX)*Float(sizeY) / sumwt_l;
       }
-
-    // {
-    //   String name("ftwtimg.im");
-    //   ArrayLattice<Complex> tt(wtImage.shape());
-    //   Array<Complex> ttbuf;
-    //   Array<T> wtBUF;
-    //   wtImage.get(wtBUF,false);
-    //   tt.get(ttbuf,false);
-    //   for (int i=0;i<wtImage.shape()(0);i++)
-    // 	for (int j=0;j<wtImage.shape()(1);j++)
-    // 	  for (int k=0;k<wtImage.shape()(2);k++)
-    // 	    for (int l=0;l<wtImage.shape()(3);l++)
-    // 	      ttbuf(IPosition(4,i,j,k,l)) = wtBUF(IPosition(4,i,j,k,l));
-    //   storeArrayAsImage(name,griddedWeights_D.coordinates(),ttbuf);
-    // }
   }
   //
   //---------------------------------------------------------------
