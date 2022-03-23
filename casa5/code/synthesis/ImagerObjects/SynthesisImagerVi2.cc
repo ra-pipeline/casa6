@@ -85,8 +85,8 @@
 #include <synthesis/TransformMachines2/HetArrayConvFunc.h>
 #include <synthesis/TransformMachines2/MosaicFTNew.h>
 #include <synthesis/TransformMachines2/MultiTermFTNew.h>
-#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
-#include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
+#include <synthesis/TransformMachines2/AWProjectWBFT.h>
+#include <synthesis/TransformMachines2/AWProjectWBFTHPG.h>
 #include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 //#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
@@ -1129,7 +1129,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
       if(chanchunks > 1) itsDataLoopPerMapper=true;
       
       AlwaysAssert( ( ( ! (ftm->name()=="MosaicFTNew" && mappertype=="imagemosaic") )  && 
-      		      ( ! (ftm->name()=="AWProjectWBFTNew" && mappertype=="imagemosaic") )) ,
+      		      ( ! (ftm->name()=="AWProjectWBFT" && mappertype=="imagemosaic") )) ,
 		    AipsError );
       //---------------------------------------------
 
@@ -2655,7 +2655,7 @@ void SynthesisImagerVi2::unlockMSs()
     //
     Float pbLimit_l=1e-3;
     if(ftmName=="awphpg"){
-      theFT=new refim::AWProjectWBFTNewHPG(wprojPlane, cache/2, 
+      theFT=new refim::AWProjectWBFTHPG(wprojPlane, cache/2, 
 					 cfCacheObj, awConvFunc, 
 					 visResampler,
 					 /*true */usePointing, pointingOffsetSigDev, doPBCorr, 
@@ -2663,7 +2663,7 @@ void SynthesisImagerVi2::unlockMSs()
 					 useDoublePrec);
     }
     else{
-      theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
+      theFT = new refim::AWProjectWBFT(wprojPlane, cache/2, 
 			      cfCacheObj, awConvFunc, 
 			      visResampler,
 					/*true */usePointing, pointingOffsetSigDev ,doPBCorr, 
@@ -2688,8 +2688,8 @@ void SynthesisImagerVi2::unlockMSs()
     
 
     Quantity rotateOTF(rotatePAStep,"deg");
-    static_cast<refim::AWProjectWBFTNew &>(*theFT).setObservatoryLocation(mLocation_p);
-    static_cast<refim::AWProjectWBFTNew &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+    static_cast<refim::AWProjectWBFT &>(*theFT).setObservatoryLocation(mLocation_p);
+    static_cast<refim::AWProjectWBFT &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
 
     // theIFT = new AWProjectWBFT(wprojPlane, cache/2, 
     // 			       cfCacheObj, awConvFunc, 
@@ -2701,9 +2701,9 @@ void SynthesisImagerVi2::unlockMSs()
     // static_cast<AWProjectWBFT &>(*theIFT).setObservatoryLocation(mLocation_p);
     // static_cast<AWProjectWBFT &>(*theIFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
     if(ftmName=="awphpg")
-      theIFT = new refim::AWProjectWBFTNewHPG(static_cast<refim::AWProjectWBFTNewHPG &>(*theFT));
+      theIFT = new refim::AWProjectWBFTHPG(static_cast<refim::AWProjectWBFTHPG &>(*theFT));
     else
-      theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
+      theIFT = new refim::AWProjectWBFT(static_cast<refim::AWProjectWBFT &>(*theFT));
 
     os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
     theFT->setSpwFreqSelection( mssFreqSel_p );
@@ -3095,7 +3095,7 @@ void SynthesisImagerVi2::unlockMSs()
 
       //cerr << "Path = " << path << endl;
 
-      // CountedPtr<AWProjectWBFTNew> tmpFT = new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM))));
+      // CountedPtr<AWProjectWBFT> tmpFT = new AWProjectWBFT(static_cast<AWProjectWBFT &> (*(itsMappers.getFTM(whichFTM))));
 
 
       Float dPA=360.0,selectedPA=2*360.0;
@@ -3126,12 +3126,12 @@ void SynthesisImagerVi2::unlockMSs()
 
 	  //
 	  // Get whichFTM from itsMappers (SIMapperCollection) and
-	  // cast it as AWProjectWBFTNew.  Then get the ConvFunc from
+	  // cast it as AWProjectWBFT.  Then get the ConvFunc from
 	  // the FTM and cast it as AWConvFunc.  Finally call
 	  // AWConvFunc::makeConvFunction2().
 	  //
 	  // (static_cast<AWConvFunc &> 
-	  //  (*(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM)))).getAWConvFunc())
+	  //  (*(static_cast<AWProjectWBFTw &> (*(itsMappers.getFTM(whichFTM)))).getAWConvFunc())
 	  //  ).makeConvFunction2(String(path), uvScale, uvOffset, vbFreqSelection,
 	  // 		       *cfs2, *cfwts2);
 
@@ -3142,7 +3142,7 @@ void SynthesisImagerVi2::unlockMSs()
 					       *cfs2, *cfwts2, psTermOn, aTermOn, conjBeams);
       	}
       //cerr << "Mem used = " << itsMappers.getFTM(whichFTM)->getCFCache()->memCache2_p[0].memUsage() << endl;
-      //(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM)))).getCFCache()->initCache2();
+      //(static_cast<AWProjectWBFT &> (*(itsMappers.getFTM(whichFTM)))).getCFCache()->initCache2();
     }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

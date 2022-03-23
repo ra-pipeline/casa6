@@ -26,7 +26,8 @@ include_directories (${CMAKE_CURRENT_BINARY_DIR})
 
 include_directories (/home/gpuhost001/mpokorny/casa_hpg/include)
 #include_directories (/home/yaghan3/sanjay/HPG_SB/include)
-include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
+#include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
+include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.sb_sandbox)
 
 
 casa_add_library( synthesis
@@ -714,7 +715,7 @@ install (FILES
 	TransformMachines2/AWProjectFT.h
 	TransformMachines2/AWProjectWBFT.h
 	TransformMachines2/AWProjectWBFTNew.h
-	TransformMachines2/AWProjectWBFTNewHPG.h
+	TransformMachines2/AWProjectWBFTHPG.h
 	TransformMachines2/AWVisResampler.h
 	TransformMachines2/ThreadCoordinator.h
 	TransformMachines2/AWVisResamplerHPG.h

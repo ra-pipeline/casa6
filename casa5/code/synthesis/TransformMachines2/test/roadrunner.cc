@@ -71,7 +71,7 @@
 
 #ifdef ROADRUNNER_USE_HPG
 # include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
-# include <synthesis/TransformMachines2/AWProjectWBFTNewHPG.h>
+# include <synthesis/TransformMachines2/AWProjectWBFTHPG.h>
 # include <synthesis/TransformMachines2/MakeCFArray.h>
 # include <synthesis/TransformMachines2/ThreadCoordinator.h>
 # include <hpg/hpg.hpp>
@@ -175,7 +175,7 @@ createAWPFTMachine(const String ftmName,
   // Re-sampler objects.  
   //
   if (ftmName == "awphpg")
-    theFT = new refim::AWProjectWBFTNewHPG(wprojPlane, cache/2,
+    theFT = new refim::AWProjectWBFTHPG(wprojPlane, cache/2,
 					   cfCacheObj, awConvFunc,
 					   visResampler,
 					   /*true */doPointing, posigdev, doPBCorr,
@@ -213,8 +213,8 @@ createAWPFTMachine(const String ftmName,
   Quantity rotateOTF(rotatePAStep,"deg");
   static_cast<refim::AWProjectFT &>(*theFT).setObservatoryLocation(observatoryLocation);
   static_cast<refim::AWProjectFT &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
-  // static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setObservatoryLocation(observatoryLocation);
-  // static_cast<refim::AWProjectWBFTNewHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+  // static_cast<refim::AWProjectWBFTHPG &>(*theFT).setObservatoryLocation(observatoryLocation);
+  // static_cast<refim::AWProjectWBFTHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
   
   //  theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
   
@@ -1509,15 +1509,21 @@ int main(int argc, char **argv)
       sortCols[3]=MS::TIME;
       timeSpan=100000.0;
     }
-
-  //  vi::VisibilityIterator2
+  //
+  // Construct the vis iterator Vi2.  Set up the frequency selection
+  // in it.  Freq. selection is a two-part process.  The SPW level
+  // selection is done at the MS level (i.e., the subMS has only the
+  // selected SPWs in it).  The selection of frequency channels
+  // *within* each selected SPW is done in the Vi2 below.
+  //
+  // The weight scheme is also set up in the Vi2 via the weightor()
+  // call after making the empty sky images below.
+  //
   vi2_g = new vi::VisibilityIterator2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
-  //  vi2_g.construct(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
   {
     Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
     //      vi2_g.setInterval(50.0);
-    VisImagingWeight viw(weighting);
-    vi2_g->useImagingWeight(viw);
+
     FrequencySelectionUsingFrame fsel(MFrequency::Types::LSRK);
     for(unsigned i=0;i<freqSelection.shape()(0); i++)
       fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
@@ -1533,9 +1539,6 @@ int main(int argc, char **argv)
   Vector<Int> imSize(2,NX);
   String mode="mfs", startModelImageName="";
 
-  // String gridName="cgrid.tmp";
-  // if (cmplxGridName != "") gridName=cmplxGridName;
-
   // casacore::MDirection pc;
   // Int pcField = casa::refim::getPhaseCenter(selectedMS,pc);
   // std::ostringstream oss;
@@ -1547,9 +1550,10 @@ int main(int argc, char **argv)
                                               imSize, cellSize, phaseCenter,
                                               stokes, refFreqStr, mode);
   PagedImage<Float> skyImage(cgrid.shape(),cgrid.coordinates(), imageName);
-  //  if (cmplxGridName=="")
+
   cgrid.table().markForDelete();
 
+  // Setup the weighting scheme in the supplied VI2
   weightor(*vi2_g,
            cgrid.coordinates(), // CSys of the sky image
            cgrid.shape(),       // X-Y shape of the sky image
@@ -1698,7 +1702,7 @@ int main(int argc, char **argv)
 		   "Gridding", "","","",true);
   DataIterator di(isRoot);
       
-  if (ftm_g->name() != "AWProjectWBFTNewHPG")
+  if (ftm_g->name() != "AWProjectWBFTHPG")
     {
       // auto waitForCFReady = [](int&, int&){}; // NoOp
       // auto notifyCFSent   = [](const int&){}; //NoOp
@@ -1706,7 +1710,7 @@ int main(int argc, char **argv)
       griddingEngine_time += std::get<2>(ret);
       vol+= std::get<1>(ret);
     }
-  else // if (ftm_g->name()=="AWProjectWBFTNewHPG")
+  else // if (ftm_g->name()=="AWProjectWBFTHPG")
     {
       casa::refim::MakeCFArray mkCF(mndx,conj_mndx);
       ThreadCoordinator thcoord;

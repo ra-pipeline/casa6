@@ -3584,7 +3584,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( ftmachine=="awprojectft" && cfCache=="" )
 	  {cfCache=imageName+".cf"; }
 
-	if( ftmachine=="awprojectft" && 
+	if( (ftmachine=="awprojectft"||ftmachine=="awppg" ) && 
 	    usePointing==True && 
 	    pointingOffsetSigDev.nelements() != 2 )
 	  {
