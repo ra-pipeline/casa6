@@ -53,18 +53,24 @@ warnings.filterwarnings('ignore', category=FutureWarning)
 # local helper - initialize the processing environment
 def initialize_processing(cores=None, memory_limit=None):
     # setup dask.distributed based multiprocessing environment
-    if cores is None: cores = multiprocessing.cpu_count()
+    if cores is None: cores = multiprocessing.cpu_count()-1  # need to leave a free core for the scheduler
     if memory_limit is None: memory_limit = str(round(((psutil.virtual_memory().available / (1024 ** 2)) * 0.75) / cores)) + 'MB'
     dask.config.set({"distributed.scheduler.allowed-failures": 10})
+    # dask.config.set({"distributed.scheduler.active-memory-manager.start": True})
     dask.config.set({"distributed.scheduler.work-stealing": False})
-    dask.config.set({"distributed.scheduler.unknown-task-duration": '99m'})
-    dask.config.set({"distributed.worker.memory.pause": False})
+    # dask.config.set({"distributed.scheduler.unknown-task-duration": '99m'})
+    dask.config.set({"distributed.worker.memory.target": False})
+    dask.config.set({"distributed.worker.memory.spill": 0.7})
+    dask.config.set({"distributed.worker.memory.pause": 0.8})
     dask.config.set({"distributed.worker.memory.terminate": False})
-    dask.config.set({"distributed.worker.memory.recent-to-old-time": '999s'})
+    # dask.config.set({"distributed.worker.memory.rebalance.recipient-max": 0.4})
+    # dask.config.set({"distributed.worker.memory.recent-to-old-time": '10s'})
+    # dask.config.set({"distributed.worker.memory.rebalance.measure": 'managed_in_memory'})
     dask.config.set({"distributed.comm.timeouts.connect": '360s'})
     dask.config.set({"distributed.comm.timeouts.tcp": '360s'})
-    dask.config.set({"distributed.nanny.environ.OMP_NUM_THREADS": 1})
-    dask.config.set({"distributed.nanny.environ.MKL_NUM_THREADS": 1})
+    # dask.config.set({"distributed.nanny.environ.OMP_NUM_THREADS": 1})
+    # dask.config.set({"distributed.nanny.environ.MKL_NUM_THREADS": 1})
+    # dask.config.set({"distributed.nanny.environ.MALLOC_TRIM_THRESHOLD_": 0})
     cluster = dask.distributed.LocalCluster(n_workers=cores, threads_per_worker=1, processes=True, memory_limit=memory_limit, silence_logs=logging.ERROR)
     client = dask.distributed.Client(cluster)
     return client
