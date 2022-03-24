@@ -70,27 +70,11 @@ namespace casa{
       
       int pndx;
       
-      if (wVal > 0.0) 
-	{
-	  pndx=mNdx[ipol][mCol];
-	  // cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])));
-	  // CFCell& cfO=cfb(fndx,wndx,mNdx[ipol][mRow]);
-	  // convFuncV = &(*cfO.getStorage());
-	  // support(0)=support(1)=cfO.xSupport_p;
-	}
-      else
-	{
-	  pndx=conjMNdx[ipol][mCol];
-	  // cfcell=&(*(cfb->getCFCellPtr(fndx,wndx,conjMNdx[ipol][mRow])));
-	  // CFCell& cfO=cfb(fndx,wndx,conjMNdx[ipol][mRow]);
-	  // convFuncV = &(*cfO.getStorage());
-	  // support(0)=support(1)=cfO.xSupport_p;
-	}
+      if (wVal > 0.0) pndx=mNdx[ipol][mCol];
+      else            pndx=conjMNdx[ipol][mCol];
       
-      pndx=1;
-      //@#%@#%@#$^@#%@#$@#%#$ CHECK #%$@#%@#%@#%@#%
-      
-      //    cerr << "CFC indexes(w,f,p),ipol: " << wndx << " " << fndx << " " << pndx << " " << ipol << endl;
+      //pndx=1;
+      //cerr << "CFC indexes(w,f,p),ipol: " << wndx << " " << fndx << " " << pndx << " " << ipol << endl;
       cfcell=&(*(cfb.getCFCellPtr(fndx,wndx,pndx)));
       
       convFuncV = &(*cfcell->getStorage());
@@ -111,6 +95,8 @@ namespace casa{
 	  //cerr << (cfcell->isRotationallySymmetric_p?"o":"+");
 	  
 	  // No rotation necessary if the CF is rotationally symmetric
+	  // SB: Disabled for HPG testing.
+	  //
 	  // if (!(cfcell->isRotationallySymmetric_p))
 	  //   {
 	  //     CFCell *baseCFC=NULL;
@@ -121,7 +107,6 @@ namespace casa{
 	  convFuncV = &(*cfcell->getStorage());
 	}
       
-      //cfShape.reference(cfcell->cfShape_p);
       cfShape.assign(convFuncV->shape().asVector());
       
       // Always extract the Mueller element value from mNdx.  mNdx
@@ -129,11 +114,7 @@ namespace casa{
       // Visibility vector.
       //     muellerElement=cfb->getCFCellPtr(fndx,wndx,mNdx[ipol][mRow])->muellerElement_p;
       muellerElement=cfcell->muellerElement_p;
-      
-      //    cfShape.assign(cfcell->cfShape_p);
-      //runTimeG1_p += timer_p.real();
-      
-      
+
       return convFuncV->getStorage(Dummy);
     };
     //
@@ -188,7 +169,7 @@ namespace casa{
 	  initialized_p=true;
 	  cachedVBSpw_p = vbSpw_l;
 
-	  cerr << "SPW ID: " << vbSpw_l << endl;
+	  //cerr << "SPW ID: " << vbSpw_l << endl;
 	  //	  cerr << "FIELD ID: " << vb_l->fieldId()[0] << endl;
 
 	  Vector<Int> ant1List, ant2List;
@@ -263,9 +244,9 @@ namespace casa{
     	SynthesisUtils::stdNearestValue(fVals.tovector(),
     					imRefFreq,//vbs.imRefFreq_p,
     					refSpw);
-    	cerr << "RefSpw, W, F, RefFreq: "
-    	     << refSpw << " " << wVals.nelements() << " " << fVals.nelements() << " " << imRefFreq
-    	     << endl;
+    	// cerr << "RefSpw, W, F, RefFreq: "
+    	//      << refSpw << " " << wVals.nelements() << " " << fVals.nelements() << " " << imRefFreq
+    	//      << endl;
 	
     	cfb.getParams(cfRefFreq, s, support(0), support(1),refSpw,dummyWNdx,0);
     	sampling(0) = sampling(1) = SynthesisUtils::nint(s);
@@ -293,7 +274,7 @@ namespace casa{
     	      // in the Mueller matrix elements, which can (should?) be
     	      // exploited to reduce memory footprint.
     	      // SB: nPolCF += conjMNdx[r].shape()(0); 
-    	      cerr  << mNdx[r] << endl;
+	      //    	      cerr  << mNdx[r] << endl;
     	    }
     	  nPolCF = p2m.size();
     	  log_l << "CFBuffer shape (nW x nF x nPol): " << nWCF << " x " << nFreqCF << " x " << nPolCF << LogIO::POST;
@@ -417,7 +398,7 @@ namespace casa{
 				for(auto y=0; y<cfShape(1); y++)
 				  (*rwDCFArray)(x, y, tt[0]/*Mueller*/, tt[1]/*Cube*/, iGrp)=convFuncV[k++];
 
-			      if (ipol==0) cerr << support[0] << " ";
+			      //			      if (ipol==0) cerr << support[0] << " ";
 			    }
     			}
     		    }
@@ -426,7 +407,7 @@ namespace casa{
     	    } // W loop
     	  if (nWCF > 1) iGrp=0;
     	} // Freq loop
-      cerr << endl;
+      //      cerr << endl;
       return std::make_tuple(cfsi,rwDCFArray);
     }
   } // NAMESPACE refin - END
