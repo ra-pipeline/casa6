@@ -89,6 +89,12 @@ class feather2_test(unittest.TestCase):
                 )
             _ia.done()
 
+        def __clean_tmp():
+            for imname in (self.high_tmp, self.low_tmp):
+                _ia.open(imname)
+                _ia.done(remove=True)
+
+
         _ia = self.ia
         __create_high()
         __create_low()
@@ -106,7 +112,8 @@ class feather2_test(unittest.TestCase):
             # check the absence of brightness unit info throws exception
             _ia.setbrightnessunit('')
             self.__assertRaises(
-                    'Exception not raised in case with non-extant brightness unit',
+                    'Exception not raised in case with non-extant brightness '
+                    'unit',
                     f'{imname} has no brightness unit but it must be Jy/beam',
                     self.high, self.low
                 )
@@ -132,9 +139,7 @@ class feather2_test(unittest.TestCase):
                 f'Only images of 2, 3, or 4 dimensions are supported',
                 self.high, self.low_tmp
             )
-        for imname in (self.high_tmp, self.low_tmp):
-            _ia.open(imname)
-            _ia.done(remove=True)
+        __clean_tmp()
         # test one dimensional image throws execption
         __create_high(self.high_tmp, [100])
         self.__assertRaises(
@@ -148,26 +153,99 @@ class feather2_test(unittest.TestCase):
                 f'Only images of 2, 3, or 4 dimensions are supported',
                 self.high, self.low_tmp
             )
-        for imname in (self.high_tmp, self.low_tmp):
-            _ia.open(imname)
-            _ia.done(remove=True)
+        __clean_tmp()
         # test different dimensions throws exception
         __create_high(self.high_tmp, [100, 100, 1])
-        __create_low(self.low_tmp, [100, 100, 1, 1])
+        __create_low(self.low_tmp)
         self.__assertRaises(
-                'Exception not raised in the case of different dimensionalities',
-                f'high.tmp and low.tmp do not have the same shape but they must',
+                'Exception not raised in the case of different '
+                'dimensionalities',
+                f'high.tmp and low.tmp do not have the same shape but they '
+                'must',
                 self.high_tmp, self.low_tmp
             )
-        for imname in (self.high_tmp, self.low_tmp):
-            _ia.open(imname)
-            _ia.done(remove=True)
+        __clean_tmp()
         # test same dimensions but different shapes throws exception
         __create_high(self.high_tmp, [100, 101, 1, 1])
-        __create_low(self.low_tmp, [100, 100, 1, 1])
+        __create_low(self.low_tmp)
         self.__assertRaises(
-                'Exception not raised in the case of different dimensionalities',
-                f'high.tmp and low.tmp do not have the same shape but they must',
+                'Exception not raised in the case of different '
+                'dimensionalities',
+                f'{self.high_tmp} and {self.low_tmp} do not have the same '
+                'shape but they must',
+                self.high_tmp, self.low_tmp
+            )
+        __clean_tmp()
+        # test different axis names throws exception
+        __create_high(self.high_tmp, def_shape)
+        __create_low(self.low_tmp, def_shape)
+        _ia.open(self.high_tmp)
+        csys = _ia.coordsys()
+        anames = csys.names()
+        anames[0] = 'junk name'
+        csys.setnames(anames)
+        _ia.setcoordsys(csys.torecord())
+        csys.done()
+        _ia.done()
+        self.__assertRaises(
+                'Exception not raised in the case of different coordinate axis '
+                'names',
+                f'{self.high_tmp} and {self.low_tmp} do not have the same '
+                'coordinate axes in same order but they must',
+                self.high_tmp, self.low_tmp
+            )
+        __clean_tmp()
+        # test different axis orders throws exception
+        __create_high(self.high_tmp, def_shape)
+        __create_low(self.low_tmp, def_shape)
+        _ia.open(self.high_tmp)
+        csys = _ia.coordsys()
+        csys.transpose([1,0,2,3])
+        _ia.setcoordsys(csys.torecord())
+        csys.done()
+        _ia.done()
+        self.__assertRaises(
+                'Exception not raised in the case of different coordinate axis '
+                'names',
+                f'{self.high_tmp} and {self.low_tmp} do not have the same '
+                'coordinate axes in same order but they must',
+                self.high_tmp, self.low_tmp
+            )
+        __clean_tmp()
+        # test non-coincident coordintate systems throws exception
+        __create_high(self.high_tmp, def_shape)
+        __create_low(self.low_tmp, def_shape)
+        _ia.open(self.high_tmp)
+        csys = _ia.coordsys()
+        inc = csys.increment()['numeric']
+        inc[0] = 1.5
+        csys.setincrement(inc)
+        _ia.setcoordsys(csys.torecord())
+        csys.done()
+        _ia.done()
+        self.__assertRaises(
+                'Exception not raised in the case of non-coincident '
+                'coordinate systems',
+                f'{self.high_tmp} and {self.low_tmp} do not have coincident '
+                'coordinate systems but they must',
+                self.high_tmp, self.low_tmp
+            )
+        __clean_tmp()
+        # test direction axes not first two axes throws exception
+        __create_high(self.high_tmp, def_shape)
+        __create_low(self.low_tmp, def_shape)
+        for imname in (self.high_tmp, self.low_tmp):
+            _ia.open(imname)
+            x = _ia.transpose('', 3201)
+            _ia.done(remove=True)
+            x.subimage(imname)
+            x.done()
+        self.__assertRaises(
+                'Exception not raised in the case of direction axes not being '
+                'first two axes',
+                'Direction axes must be axes 0 and 1, please run '
+                'ia.transpose() or task imtrans to transpose the images so the '
+                'direction axes are 0 and 1',
                 self.high_tmp, self.low_tmp
             )
 

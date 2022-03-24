@@ -132,16 +132,16 @@ def __check_image(imagename):
     return ret
 
 def __comp_images(high, low):
-    if not (
+    if (
         (high['ndim'] == low['ndim'])
         and (high['shape'] == low['shape']).all()
     ):
+        shape = high['shape']
+    else:
         raise RuntimeError(
                 f'{high["name"]} and {low["name"]} do not have the same shape'
                 ' but they must'
             )
-    else:
-        shape = high['shape']
     if not (
         low['csys'].names() == high['csys'].names()
         and high['ctypes'] == low['ctypes'] 
