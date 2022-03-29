@@ -26,7 +26,6 @@ import numpy as np
 from casatools import ms
 from casatools import image as ia
 from casatools import quanta as qa
-from scipy.optimize import minimize
 
 try:
     import pandas as pd
@@ -66,8 +65,8 @@ def initialize_processing(cores=None, memory_limit=None):
     # dask.config.set({"distributed.worker.memory.rebalance.recipient-max": 0.4})
     # dask.config.set({"distributed.worker.memory.recent-to-old-time": '10s'})
     # dask.config.set({"distributed.worker.memory.rebalance.measure": 'managed_in_memory'})
-    dask.config.set({"distributed.comm.timeouts.connect": '360s'})
-    dask.config.set({"distributed.comm.timeouts.tcp": '360s'})
+    dask.config.set({"distributed.comm.timeouts.connect": '3600s'})
+    dask.config.set({"distributed.comm.timeouts.tcp": '3600s'})
     # dask.config.set({"distributed.nanny.environ.OMP_NUM_THREADS": 1})
     # dask.config.set({"distributed.nanny.environ.MKL_NUM_THREADS": 1})
     # dask.config.set({"distributed.nanny.environ.MALLOC_TRIM_THRESHOLD_": 0})
@@ -511,7 +510,7 @@ def read_generic_table(infile, subtables=False, timecols=None, ignore=None):
                 data = []
 
         if len(data) == 0: continue
-        if col in timecols: convert_time(data)
+        if col in timecols: data = convert_time(data)
         if col.endswith('_ID'):
             mcoords[col] = xarray.DataArray(data, dims=['d%i_%i' % (di, ds) for di, ds in enumerate(np.array(data).shape)])
         else:

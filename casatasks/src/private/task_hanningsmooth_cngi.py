@@ -1,3 +1,10 @@
+#############################
+## This is a private reference example of using CNGI to implement the hanning smooth task.
+## It is NOT published as a public CASA task
+##
+## Can be deleted when no longer useful
+#############################
+
 import numpy as np
 # from .mstools import write_history
 from casatasks import casalog
@@ -5,7 +12,7 @@ import xarray
 from .cngi_io import read_ms, write_ms, ms_selection
 
 
-def hanningsmooth2(vis, outputvis=None, keepmms=None, field=None, spw=None, scan=None, antenna=None, correlation=None,
+def hanningsmooth_cngi(vis, outputvis=None, keepmms=None, field=None, spw=None, scan=None, antenna=None, correlation=None,
                    timerange=None, intent=None, array=None, uvrange=None, observation=None, feed=None, datacolumn=None):
     """
     Hanning smooth frequency channel data to remove Gibbs ringing
