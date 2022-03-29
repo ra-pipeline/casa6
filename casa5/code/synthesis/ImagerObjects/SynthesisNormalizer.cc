@@ -431,9 +431,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Check if full images exist, and open them if possible.
     Bool foundFullImage=false;
     try
-      { std::cout<< "1MapperType " << itsMapperType << std::endl;
+      { 
 	itsImages = makeImageStore( itsImageName );
-	foundFullImage = true;  std::cout<< "Done foundFullImage " << std::endl;
+	foundFullImage = true;  
       }
     catch(AipsError &x)
       {
@@ -614,7 +614,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(const String &imagename )
   {
     if( itsMapperType == "multiterm" )
-      { std::cout<< "trying to SynthesisNormalizer::makeImageStore " << itsMapperType << std::endl; return std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, itsNTaylorTerms, true ));   }
+      { return std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, itsNTaylorTerms, true ));   }
     else
       { return std::shared_ptr<SIImageStore>(new SIImageStore( imagename, true ));   }
     itsImages->releaseLocks();

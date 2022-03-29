@@ -225,7 +225,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }*/
 
     peakresidual = itsCleaner.getterPeakResidual();
-    cout << "SDAlg: peakres " << peakresidual << endl;
+    //cout << "SDAlg: peakres " << peakresidual << endl;
     modelflux = sum( itsMatModels[0] );
   }
 
@@ -246,7 +246,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Loop over polarization planes here, as MT knows only about Matrices.
     Int nSubChans, nSubPols;
     queryDesiredShape(nSubChans, nSubPols, imagestore->getShape());
-    cout << "nSubChans " << nSubChans << " nSubPols " << nSubPols << " itsMCsetup " << itsMCsetup << endl;
+    //cout << "nSubChans " << nSubChans << " nSubPols " << nSubPols << " itsMCsetup " << itsMCsetup << endl;
     for (Int chanid=0; chanid<nSubChans; chanid++) // redundant since only 1 chan
     {
       for (Int polid=0; polid<nSubPols; polid++) // one pol plane at a time
