@@ -25,7 +25,7 @@ def hanningsmooth_cngi(vis, outputvis=None, keepmms=None, field=None, spw=None, 
     else:
         datacolumns = datacolumn.upper().split(',')
 
-    casalog.origin('hanningsmooth2')
+    casalog.origin('hanningsmooth_cngi')
 
     # open the MS
     # TBD: add FEED to the selection criteria
