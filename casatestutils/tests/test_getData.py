@@ -30,87 +30,99 @@ import shutil
 import json
 import unittest
 
-from casatools import ctsys
-from casatasks import listobs, listhistory, listpartition, tclean
+from casatools import ctsys, msmetadata
 from casatestutils.datahelpers import getData
-from casatestutils import plotutils
 
-#
-# Input data IDs
-msname1_id = '1w7imaUSNR4cwaIlEUAQXigtNNxgpW_F-'
-cfcache_id = '1brYplE21yAftQ3ePvv1GetssKcgeRBGc'
-myfolder_id = '199Ad0Sz0NAiv6pSeROQky_lE1GENBbt2'
-myfile = '1gV22ZsafZAIlx-5hw9tZsQPaCFtLKNG5'
+# Input data ID of file stored in Google Drive
+readme_id = '1gV22ZsafZAIlx-5hw9tZsQPaCFtLKNG5'
+readme = "README"
+
+# Input datafile with original names
+mslist = ['E2E6.1.00034.S_tclean.ms','2017.1.00750.T_tclean_exe2.ms']
+jsonfile = "test_stk_alma_pipeline_imaging_exp_dicts.json"
+
 
 class Test_getdata(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         '''Download the MS and cfcache only once at the start of the class'''
-        pass
-        cls.msfile = getData.gdown_download_and_extract(msname1_id, keep_tar=False, quiet=False)
-        cls.cfcache = getData.gdown_download_and_extract(cfcache_id, quiet=False)
+        cls.ms1 = getData.gdown_download_and_extract(filename=mslist[0], output_path=None, keep_tar=False, quiet=False)
+        #cls.ms2 = getData.gdown_download_and_extract(mslist[1], keep_tar=False, quiet=False)
+        cls.alma_metrics = getData.gdown_download_file(filename=jsonfile, quiet=True)
 
     @classmethod
     def tearDownClass(cls):
         '''Remove the MS and cfcache only once at the end of the class'''
-        pass
-        if os.path.exists(cls.msfile):
-            shutil.rmtree(cls.msfile)
-        if os.path.exists(cls.cfcache):
-            shutil.rmtree(cls.cfcache)
+        if os.path.exists(cls.ms1):
+            shutil.rmtree(cls.ms1)
+        #if os.path.exists(cls.ms2):
+            #shutil.rmtree(cls.ms2)
+        if os.path.exists(cls.alma_metrics):
+            os.remove(cls.alma_metrics)
 
     def setUp(self):
-        '''Download cfcache data before every test case'''
-        self.listobs = ''
         self.myfolder = ''
         self.file = ''
+        self.myjson = ''
+        self.msmd = msmetadata()
 
     def tearDown(self):
-        '''Remove listobs file and folder after every test case'''
-        if os.path.exists(self.listobs):
-            os.remove(self.listobs)
+        '''Remove file and folder after every test case'''
         if os.path.exists(self.file):
             os.remove(self.file)
-        # if os.path.exists(self.myfolder):
-        #     shutil.rmtree(self.myfolder)
+        if os.path.exists(self.myfolder):
+            shutil.rmtree(self.myfolder)
+        if os.path.exists(self.myjson):
+            os.remove(self.myjson)
 
-    def test_data_map_json(self):
+    def test_get_fileid(self):
         '''Test to get MS IDs from JSON file based on MS names'''
         # Names and IDs of existing MSs in Google Drive
-        # Note that the MSs are store as tar files in Google Drive, but we
+        # Note that the MSs are stored as tar files in Google Drive, but we
         # use the untarred name here
-        mslist = ['2017.1.00750.T_tclean_exe2.ms', 'E2E6.1.00034.S_tclean.ms']
-        msidlist = ['1wkxz9Kzt0jhhP0wQzQV6aBJeLdl5kno8','1-EzUWjU0DlfFJoWr100dvW-_k2udyT4C']
+        #print('*** %s' % (self._testMethodName))
+        ref_msidlist = ['1-EzUWjU0DlfFJoWr100dvW-_k2udyT4C','1wkxz9Kzt0jhhP0wQzQV6aBJeLdl5kno8']
 
         # Get IDs from JSON file and compare with reference above
-        for refms,refid in zip(mslist,msidlist):
-            id = getData.get_msid(msname=refms)
-            self.assertEqual(id,refid)
+        for refms, refid in zip(mslist, ref_msidlist):
+            myid = getData.get_fileid(filename=refms)
+            self.assertEqual(myid, refid)
 
-    def test_download_and_listobs(self):
-        ''' Run listobs on MS vlass1.1_rowtest_6fields.ms and save list '''
-        self.listobs = 'listobs.obs'
-        print('Test 1 using: ',self.msfile)
-        listobs(vis=self.msfile,listfile=self.listobs, overwrite=False)
-        os.system('ls -1')
-        self.assertTrue(os.path.exists(self.listobs))
-
-    def test_download_listobs_and_listhistory(self):
-        ''' Run listobs and listhistory on MS vlass1.1_rowtest_6fields.ms and save list'''
-        self.listobs = 'listobs.obs'
-        print('Test using: ', self.msfile)
-        listobs(vis=self.msfile,listfile=self.listobs, overwrite=False)
-        listhistory(vis=self.msfile)
-        os.system('ls -1')
-        self.assertTrue(os.path.exists(self.listobs))
+    def test_download_and_verify_ms(self):
+        ''' Run msmetdata to check the downloaded MS, 2017.1.00750.T_tclean_exe2.ms'''
+        #print('*** %s using: %s' % (self._testMethodName, self.ms1))
+        self.msmd.open(self.ms1)
+        # msmd.name() returns the full path to the file
+        name = os.path.basename(self.msmd.name())
+        nrows = self.msmd.nrows()
+        nspw = self.msmd.nspw()
+        nfields = self.msmd.nfields()
+        self.msmd.done()
+        self.assertEqual(name, self.ms1)
+        self.assertEqual(nrows, 9450)
+        self.assertEqual(nspw, 1)
+        self.assertEqual(nfields, 8)
 
     def test_download_file(self):
         ''' Download README file from GDrive and save to README.md'''
-        self.file = 'myfile.json'
-        print('Download file and save to ',self.file)
-        getData.gdown_download(myfile, output_path=self.file, quiet=False)
+        #print(' %s %s' %(self._testMethodName, self._testMethodDoc))
+        self.file = 'README.md'
+        getData.gdown_download_file(fileid=readme_id, output_path=self.file, quiet=False)
         self.assertTrue(os.path.exists(self.file))
+
+    def test_download_json_file(self):
+        ''' Download json file again and compare with json downloaded from setUpClass'''
+        #print('*** %s using: %s' % (self._testMethodName, self.alma_metrics))
+        self.myjson = "copy_"+jsonfile
+        getData.gdown_download_file(filename=jsonfile, output_path=self.myjson, quiet=False)
+        # Convert both json to dictionaries for comparison
+        with open(self.alma_metrics, 'r') as refd:
+            ref_dict = json.load(refd)
+        with open(self.myjson, 'r') as myd:
+            my_dict = json.load(myd)
+
+        self.assertDictEqual(my_dict, ref_dict)
 
     @unittest.skip('Not working yet')
     def test_download_folder(self):
@@ -121,5 +133,3 @@ class Test_getdata(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-
-
