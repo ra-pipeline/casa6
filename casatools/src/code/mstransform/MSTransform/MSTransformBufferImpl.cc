@@ -1323,7 +1323,9 @@ const MFrequency::Types & MSTransformBufferImpl::freqRefFrameType () const
 		}
 
 		MFrequency refFrame = Vector<MFrequency>(spwRefRame_p(inputSPWIndex))(0);
-		freqRefFrameType_p = MFrequency::castType (refFrame.type());
+		MFrequency::Types tp;
+		MFrequency::getType(tp, refFrame.getRefString());
+		freqRefFrameType_p = tp;
 	}
 
 	return freqRefFrameType_p;

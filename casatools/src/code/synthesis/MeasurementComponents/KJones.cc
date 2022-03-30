@@ -2043,7 +2043,9 @@ void KAntPosJones::calcAllJones() {
   mb.set(mvb,mbearthref); 
 
   // A converter that takes the MBaseline from earth to sky frame
-  MBaseline::Ref mbskyref(MBaseline::fromDirType(MDirection::castType(phasedir_p.myType())));
+  MDirection::Types tp;
+  MDirection::getType(tp, phasedir_p.getRefString());
+  MBaseline::Ref mbskyref(MBaseline::fromDirType(tp));
   MBaseline::Convert mbcverter(mb,mbskyref);
 
   Double phase(0.0);

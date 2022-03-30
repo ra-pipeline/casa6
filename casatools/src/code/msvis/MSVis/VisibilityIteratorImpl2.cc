@@ -32,7 +32,6 @@
 #include <casa/Exceptions.h>
 #include <casa/Quanta/MVTime.h>
 #include <casa/System/AipsrcValue.h>
-#include <casa/Utilities.h>
 #include <ms/MeasurementSets.h>
 #include <ms/MeasurementSets/MSColumns.h>
 #include <ms/MSSel/MSSelection.h>
@@ -2927,7 +2926,8 @@ VisibilityIteratorImpl2::getObservatoryFrequencyType() const
 {
 	const MFrequency & f0 = msIter_p->frequency0();
 
-	MFrequency::Types t = MFrequency::castType(f0.type());
+	MFrequency::Types t;
+	MFrequency::getType(t, f0.getRefString());
 
 	return t;
 }
