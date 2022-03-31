@@ -91,8 +91,9 @@ class feather2_test(unittest.TestCase):
 
         def __clean_tmp():
             for imname in (self.high_tmp, self.low_tmp):
-                _ia.open(imname)
-                _ia.done(remove=True)
+                if os.path.exists(imname):
+                    _ia.open(imname)
+                    _ia.done(remove=True)
 
 
         _ia = self.ia
@@ -151,6 +152,37 @@ class feather2_test(unittest.TestCase):
         self.__assertRaises(
                 'Exception not raised in case of ndim == 1',
                 f'Only images of 2, 3, or 4 dimensions are supported',
+                self.high, self.low_tmp
+            )
+        __clean_tmp()
+        # test direction axes not first two axes throws exception
+        __create_high(self.high_tmp, def_shape)
+        _ia.open(self.high_tmp)
+        x = _ia.transpose('', 3201)
+        _ia.done(remove=True)
+        x.subimage(self.high_tmp)
+        x.done()
+        self.__assertRaises(
+                'Exception not raised in the case of direction axes not being '
+                'first two axes',
+                f'Direction axes in {self.high_tmp} must be axes 0 and 1, '
+                'please run ia.transpose() or task imtrans to transpose the '
+                'images so the direction axes are 0 and 1',
+                self.high_tmp, self.low
+            )
+        __clean_tmp()
+        __create_low(self.low_tmp, def_shape)
+        _ia.open(self.low_tmp)
+        x = _ia.transpose('', 3201)
+        _ia.done(remove=True)
+        x.subimage(self.low_tmp)
+        x.done()
+        self.__assertRaises(
+                'Exception not raised in the case of direction axes not being '
+                'first two axes',
+                f'Direction axes in {self.low_tmp} must be axes 0 and 1, '
+                'please run ia.transpose() or task imtrans to transpose the '
+                'images so the direction axes are 0 and 1',
                 self.high, self.low_tmp
             )
         __clean_tmp()
@@ -230,25 +262,6 @@ class feather2_test(unittest.TestCase):
                 'coordinate systems but they must',
                 self.high_tmp, self.low_tmp
             )
-        __clean_tmp()
-        # test direction axes not first two axes throws exception
-        __create_high(self.high_tmp, def_shape)
-        __create_low(self.low_tmp, def_shape)
-        for imname in (self.high_tmp, self.low_tmp):
-            _ia.open(imname)
-            x = _ia.transpose('', 3201)
-            _ia.done(remove=True)
-            x.subimage(imname)
-            x.done()
-        self.__assertRaises(
-                'Exception not raised in the case of direction axes not being '
-                'first two axes',
-                'Direction axes must be axes 0 and 1, please run '
-                'ia.transpose() or task imtrans to transpose the images so the '
-                'direction axes are 0 and 1',
-                self.high_tmp, self.low_tmp
-            )
-
 
 if __name__ == '__main__':
     unittest.main()

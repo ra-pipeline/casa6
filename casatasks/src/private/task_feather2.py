@@ -47,24 +47,6 @@ def feather2(
         high = __check_image(highres)
         low = __check_image(lowres)
         __comp_images(high, low)
-        dir_axes = [
-                index for index, coord in enumerate(high['ctypes'])
-                if coord == 'Direction'
-            ]
-        ndirs = len(dir_axes)
-        if ndirs != 2:
-            raise RuntimeError(
-                    f'Wrong number of direction axes. Must be 2 but found '
-                    '{ndirs}'
-                )
-        # Forcing dir_axes to a pre-defined value is the only way to make
-        # slicing relatively simple
-        if dir_axes != [0, 1]:
-            raise RuntimeError(
-                    'Direction axes must be axes 0 and 1, please run '
-                    'ia.transpose() or task imtrans to transpose the images so '
-                    'the direction axes are 0 and 1'
-                )
         # The axes along which the FFT is applied must have only one chunk.
         chunksize = high['shape'].copy()
         chunksize[2:] = 1
@@ -124,6 +106,24 @@ def __check_image(imagename):
     csys = _ia.coordsys()
     ctypes = csys.axiscoordinatetypes()
     cunit = csys.units()
+    dir_axes = [
+            index for index, coord in enumerate(ctypes)
+            if coord == 'Direction'
+        ]
+    ndirs = len(dir_axes)
+    if ndirs != 2:
+        raise RuntimeError(
+                f'Wrong number of direction axes in {imagename}. Must be 2 but '
+                'found {ndirs}'
+            )
+    # Forcing dir_axes to a pre-defined value is the only way to make
+    # slicing relatively simple
+    if dir_axes != [0, 1]:
+        raise RuntimeError(
+                f'Direction axes in {imagename} must be axes 0 and 1, please '
+                'run ia.transpose() or task imtrans to transpose the images so '
+                'the direction axes are 0 and 1'
+            )
     ret = {
             'name': imagename, 'ia': _ia, 'beam': beam, 'bunit': bunit,
             'shape': shape, 'ndim': ndim, 'csys': csys, 'ctypes': ctypes,
