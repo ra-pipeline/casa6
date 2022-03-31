@@ -4,7 +4,6 @@ from matplotlib import pyplot as pl
 import numpy as np
 import subprocess
 
-from astropy.io import fits
 from astropy.wcs import WCS
 
 def plot_image(imname: str, imtype="", chan=0, trim=False):

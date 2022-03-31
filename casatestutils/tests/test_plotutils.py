@@ -34,16 +34,16 @@ class Test_plotutils(unittest.TestCase):
         self.img = ''
 
     def tearDown(self):
-        pass
-        #os.system('rm -rf '+self.img+'*')
-        #if os.path.exists(self.msfile):
-        #    shutil.rmtree(self.msfile)
+        if os.path.exists(self.img):
+            os.system('rm -rf '+self.img+'*')
+        if os.path.exists(self.msfile):
+            shutil.rmtree(self.msfile)
 
     def test_plot_image_residual(self):
         '''Test plottuils: create .png from residual image'''
+
+        # Give full name of image, including the image qualifier (.residual)
         self.img = 'venus_sf_ephem_test.residual'
-        #myimg = imagename.strip('.residual')
-        #myplot = imagename+'.png'
         shutil.copytree(self.datapath + self.img, self.img)
         # Use default imtype parameter
         plotutils.plot_image(imname=self.img)
@@ -53,20 +53,18 @@ class Test_plotutils(unittest.TestCase):
         '''Test plotutils: create .png from all tclean image products'''
         try:
             from casatasks import tclean
+            self.msfile = 'refim_point.ms'
+            self.img = 'tstplot'
+            shutil.copytree(self.datapath + self.msfile, self.msfile)
+            tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', niter=10, deconvolver='mtmfs',
+                   nterms=1, interactive=0, parallel=False)
+            imglist = ['.psf.tt0', '.residual.tt0', '.image.tt0', '.model.tt0']
+            for itype in imglist:
+                plotutils.plot_image(imname=self.img, imtype=itype)
+                self.assertTrue(os.path.exists(self.img + itype + '.png'))
         except ImportError:
-            print('Cannot import tclean')
+            print('rror: Cannot import tclean')
 
-        self.msfile = 'refim_point.ms'
-        self.img = 'tstplot'
-        shutil.copytree(self.datapath + self.msfile, self.msfile)
-        tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', niter=10, deconvolver='mtmfs',
-                     nterms=1, interactive=0, parallel=False)
-        imglist = ['.psf.tt0', '.residual.tt0', '.image.tt0', '.model.tt0']
-        for itype in imglist:
-            plotutils.plot_image(imname=self.img, imtype=itype)
-            self.assertTrue(os.path.exists(self.img+itype+'.png'))
-
-# Main #
 if __name__ == '__main__':
     unittest.main()
 
