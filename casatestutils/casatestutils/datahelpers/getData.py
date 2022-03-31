@@ -50,11 +50,12 @@ def get_fileid(filename=None):
                     found = True
                     return fileid
 
-def gdown_download_and_extract(filename=None, fileid=None, output_path=None, quiet=False, keep_tar=False):
+def gdown_download_and_extract(fileid=None, filename=None, output_path=None, quiet=False, keep_tar=False):
     """
         Download an archive file and extract it using gdown
     Keyword arguments:
-        filename or fileid:     name or Google ID of archive MS or image (without .tar)
+        filename or fileid:     name or Google ID of archive MS or image (without .tar).
+                                If fileid is given, filename is ignored. Only one is needed.
         output_path:            directory path to where to extract the file
         quiet:                  suppress the terminal output
         keep_tar:               keep the tarfile after extracting the file from it
@@ -81,13 +82,14 @@ def gdown_download_and_extract(filename=None, fileid=None, output_path=None, qui
 
     return retlist[0]
 
-def gdown_download_file(filename=None, fileid=None, output_path=None, quiet=False):
+def gdown_download_file(fileid=None, filename=None, output_path=None, quiet=False):
     """ Download a file from GDrive using gdown
 
     Keyword arguments:
-    filename:        the name of the GDrive file to download
-    output_path:    directory path to where to download the file
-    quiet:          suppress the terminal output
+    filename or fileid:     name or Google ID of archive MS or image (without .tar).
+                            If fileid is given, filename is ignored. Only one is needed.
+    output_path:            directory path to where to download the file
+    quiet:                  suppress the terminal output
 
     Return:         name of extracted file
     """
