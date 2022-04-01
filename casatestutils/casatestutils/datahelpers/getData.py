@@ -62,12 +62,12 @@ def gdown_download_and_extract(fileid=None, filename=None, output_path=None, qui
     Return:         name of extracted file
     """
 
-    if filename==None and fileid==None:
+    if filename is None and fileid is None:
         return
 
     if fileid is not None:
         gfileid = fileid
-    else:
+    elif filename is not None:
         gfileid = get_fileid(filename)
 
     try:
