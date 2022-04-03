@@ -362,7 +362,9 @@ vals = gfn.f([0, 1, 2])
 Create a 2-dimensional Gaussian with the specified amplitude, fwhms, and
 center. The created functional has method {\em f}  to
 calculate the function value at a series of {\em x, y} values, or the
-value.
+value. The pa parameter is the poition angle defined in astronomy, ie
+angle from the positive y-axis to the major axis of the gaussian, measured
+counterclockwise.
 
 </description>
 
