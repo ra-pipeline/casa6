@@ -47,12 +47,13 @@ def feather2(
         high = __check_image(highres)
         low = __check_image(lowres)
         __comp_images(high, low)
+        beam_ratio = __do_beam_ratio(high, low)
         # The axes along which the FFT is applied must have only one chunk.
         chunksize = high['shape'].copy()
         chunksize[2:] = 1
         high['fft'] = __da_fft(high['ia'], chunksize)
         low['fft'] = __da_fft(low['ia'], chunksize)
-        beam_ratio = __do_beam_ratio(high, low)
+        w = __do_w(low['ia'], chunksize)
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -61,8 +62,6 @@ def feather2(
                 d['csys'].done()
 
     """
-    # stuff pixel values into dask arrays. The axes along which the FFT is
-
     try:
         combined_fft = highres_fft + beam_ratio*lowres_fft
         final = da.fft.ifft2(combined_fft, axes=[0, 1])
@@ -177,6 +176,7 @@ def __comp_images(high, low):
 def __da_fft(ia, chunksize):
     """
     ia = open image tool
+    return a dask array containing the fft'ed pixel values
     """
     pix = pixels_to_da(ia, chunksize)
     fft = da.fft.fft2(pix, axes=[0, 1])
@@ -274,3 +274,23 @@ def __do_beam_ratio(high, low):
     beam_ratio = da.concatenate(outer_da_list, axis=spectral)
     beam_ratio = da.rechunk(beam_ratio, chunksize)
     return beam_ratio
+
+def __do_w(low, chunksize):
+    _ia = low['ia']
+    _qa = qunata()
+    shape = _ia.shape()
+    beam = low['beam']
+    inc = _qa.quantity(abs(low['csys'].increment()[0], low['cunit'][0]))
+    inc = _qa.convert(inc, 'rad')
+    single_beam = 'major' in beam
+    if single_beam:
+        u = da.zeros(shape[:2])
+        v = da.zeros(shape[:2])
+        major = _qa.convert(_qa.quantity(beam['major']), 'rad')['value']
+        minor = _qa.convert(_qa.quantity(beam['mainor']), 'rad')['value']
+        pa = _qa.convert(_qa.quantity(beam['positionangle']), 'rad')['value']
+
+        
+
+
+
