@@ -182,23 +182,45 @@ def __da_fft(ia, chunksize):
     fft = da.fft.fft2(pix, axes=[0, 1])
     return fft
 
-def __do_beam_ratio(high, low):
+def __do_beam_quants(high, low):
     """
-    compute and return the beam ratio as either a scalar if both beams are
-    global "classical" beams, or a dask array if at least one image has per-
-    plane beams
+    return beam_area_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
+    beam_area_ratio: compute and return the beam ratio as either a scalar if
+        both beams are global "classical" beams, or a dask array if at least
+        one image has per-plane beams
+    low_bmaj: low resolution image beam major axis in radians. If low resolution
+        image has a single beam, then this quantity will be a scalar, else a
+        dask array of shape of the input images. Needed to compute w.
+    low_bmin: low resolution image beam minor axis in radians. If low resolution
+        image has a single beam, then this quantity will be a scalar, else a
+        dask array of shape of the input images. Needed to compute w.
+    low_sin_pa: low resolution image sine of beam position angle. If low
+        resolution image has a single beam, then this quantity will be a scalar,
+        else a dask array of shape of the input images. Needed to compute w.
+    low_cos_pa: low resolution image cosine of beam position angle. If low
+        resolution image has a single beam, then this quantity will be a scalar,
+        else a dask array of shape of the input images. Needed to compute w.
     """
     as2 = 'arcsec2'
     high_single_beam = 'major' in high['beam']
     low_single_beam = 'major' in low['beam']
-    if high_single_beam and low_single_beam:
-        # both images have a single beam
-        beam_ratio = high['ia'].beamarea()[as2]/low['ia'].beamarea()[as2]
-        # return scalar
-        return beam_ratio
-    # else per-plane beams
     high_beam_area = None
     low_beam_area = None
+    if low_single_beam:
+        low_beam_area = low['ia'].beamarea()[as2]
+        low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __beam_parts(low['beam'])
+    else:
+        low_beams = low['ia'].restoringbeam(-1, -1)
+    if high_single_beam and low_single_beam:
+        # both images have a single beam
+        beam_ratio = high['ia'].beamarea()[as2]/low_beam_area
+        # return scalars
+        return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
+    # else per-plane beams
+    ndim = len(low['shape'])
+    beam_array_shape = ndim * [1]
+    beam_array_shape[2:] = low['shape'][2:]
+    beam_ratio = np.zeros(beam_array_shape)
     if high_single_beam:
         ctypes = high['ctypes']
         multi_beam = high['beam']
@@ -206,8 +228,11 @@ def __do_beam_ratio(high, low):
     else:
         ctypes = low['ctypes']
         multi_beam = low['beam']
-    if low_single_beam:
-        low_beam_area = low['ia'].beamarea()[as2]
+    if not low_single_beam:
+        low_bmaj = np.zeros(beam_array_shape)
+        low_bmin = np.zeros(beam_array_shape)
+        low_sin_pa = np.zeros(beam_array_shape)
+        low_cos_pa = np.zeros(beam_array_shape)
     spectral = -1
     stokes = -1
     if 'Spectral' in ctypes:
@@ -219,8 +244,6 @@ def __do_beam_ratio(high, low):
                 'Can find neither spectral nor stokes axes in an image '
                 'that has per-plane beams. Something is inconsistent'
             )
-    shape = high['shape']
-    beam_ratio = da.zeros(shape)
     nchan = multi_beam['nChannels']
     nstokes = multi_beam['nStokes']
     ha = high_beam_area
@@ -242,55 +265,81 @@ def __do_beam_ratio(high, low):
                 ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
             if not low_beam_area:
                 la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-            beam_ratio[:, :, i] = ha/la
-        return beam_ratio 
-    # ndim must be 4
-    if spectral < 0 or stokes < 0:
-        raise RuntimeError(
-                'Cannot find one of either the spectral or stokes axis '
-                'in a 4-d image'
-            )
-    spectral_is_first = spectral == 2
-    sub_da_shape = shape.copy()
-    sub_da_shape[2: 4] = 1
-    outer_da_list =  []
-    for i in range(nchan):
-        inner_da_list = []
-        for j in range(nstokes):
-            if spectral_is_first:
-                chan = i
-                stokes = j
-            else:
-                chan = j
-                stokes = i
-            if not high_beam_area:
-                ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-            if not low_beam_area:
-                la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-            x = np.full(sub_da_shape, ha/la)
-            inner_da_list.append(da.from_array(x))
-        y = da.concatenate(inner_da_list, axis=stokes)
-        outer_da_list.append(y)
-    beam_ratio = da.concatenate(outer_da_list, axis=spectral)
-    beam_ratio = da.rechunk(beam_ratio, chunksize)
-    return beam_ratio
-
-def __do_w(low, chunksize):
-    _ia = low['ia']
-    _qa = qunata()
-    shape = _ia.shape()
-    beam = low['beam']
-    inc = _qa.quantity(abs(low['csys'].increment()[0], low['cunit'][0]))
-    inc = _qa.convert(inc, 'rad')
-    single_beam = 'major' in beam
-    if single_beam:
-        u = da.zeros(shape[:2])
-        v = da.zeros(shape[:2])
-        major = _qa.convert(_qa.quantity(beam['major']), 'rad')['value']
-        minor = _qa.convert(_qa.quantity(beam['mainor']), 'rad')['value']
-        pa = _qa.convert(_qa.quantity(beam['positionangle']), 'rad')['value']
-
-        
+                beam_ratio[:, :, i] = ha/la
+                (
+                        low_bmaj[:, :, i], low_bmin[:,:,i], low_sin_pa[:,:,i], low_cos_pa[:,:,i]
+                    ) = __beam_parts(low_beams[f'*{i}'])
+    else:
+        # ndim must be 4
+        if spectral < 0 or stokes < 0:
+            raise RuntimeError(
+                    'Cannot find one of either the spectral or stokes axis '
+                    'in a 4-d image'
+                )
+        spectral_is_first = spectral == 2
+        sub_da_shape = shape.copy()
+        for i in range(nchan):
+            for j in range(nstokes):
+                if spectral_is_first:
+                    chan = i
+                    stokes = j
+                else:
+                    chan = j
+                    stokes = i
+                if not high_beam_area:
+                    ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+                if not low_beam_area:
+                    la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+                    (
+                            low_bmaj[:, :, i,j], low_bmin[:,:,i,j],
+                            low_sin_pa[:,:,i,], low_cos_pa[:,:,i,j]
+                        ) = __beam_parts(low_beams[f'*{chan}'][f'*{stokes}'])
+                beam_ratio[:,:,i,j] = ha/la
+    beam_ratio = da.from_array(beam_ratio)
+    low_bmaj = da.from_array(low_bmaj)
+    low_bmin = da.from_array(low_bmin)
+    low_sin_pa = da.from_array(low_sin_pa)
+    low_cos_pa = da.from_array(low_cos_pa)
+    return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa 
 
 
+def __do_w(u, v, bmaj, bmin, sin_pa, cos_pa):
+    c = -np.pi*np.pi/(4*np.log(2))
+    t1 = bmaj*(u*sin_pa - v*cos_pa)
+    t2 = bmin*(u*cos_pa + v*sin_pa)
+    earg = c*(t1*t1 + t2*t2)
+    w = da.exp(earg)
+    return w
+
+def __create_uv_array(shape, inc):
+    ndim = len(shape)
+    chunksize = ndim * [1]
+    chunksize[:2] = shape[:2]
+    u = np.zeros(chunksize)
+    v = np.zeros(chunksize)
+    center = shape[0]/2
+    for i in range(int(center)):
+        pix_diff = center - i
+        world_diff = pix_diff * inc
+        u[i, :] = -world_diff
+        v[:, i] = -world_diff
+        if i > 0:
+            # there is this assymetry for images with even pixel values...
+            u[shape[0] - i, :] = world_diff 
+            v[:, shape[0] - i] = world_diff 
+    u = da.from_array(u, chunksize=chunksize)
+    v = da.from_array(v, chunksize=chunksize)
+    return u, v
+
+def __beam_parts(beam):
+    """
+    for computation of w
+    """
+    _qa = quanta()
+    bmaj_rad = _qa.convert(_qa.quantity(beam['major']))['value']
+    bmin_rad = _qa.convert(_qa.quantity(beam['minor']))['value']
+    bpa_rad = _qa.convert(_qa.quantity(beam['positionangle']))['value']
+    sin_bpa = np.sin(bpa_rad)
+    cos_bpa = np.cos(bpa_rad)
+    return bmaj_rad, bmin_rad, sin_bpa, cos_bpa
 
