@@ -340,31 +340,25 @@ def __do_w(shape, inc, bmaj, bmin, sin_pa, cos_pa):
     # don't compute the expensive exponential when its value
     # is essentially 0
     w = da.where(earg > -20, da.exp(earg), 0)
+    chunksize = len(shape) * [1]
+    chunksize[:2] = shape[:2]
+    w = w.rechunk(chunksize)
     return w
 
 
 def __create_uv_array(shape, inc):
-    ndim = len(shape)
-    chunksize = ndim * [1]
-    u_shape = chunksize
+    """ 
+    inc should be the direction pixel width in radians
+    """
+    chunksize = len(shape) * [1] 
+    u_shape = chunksize.copy()
     u_shape[0] = shape[0]
-    v_shape = chunksize
+    v_shape = chunksize.copy()
     v_shape[1] = shape[1]
-    u = np.zeros(u_shape)
-    v = np.zeros(v_shape)
-    uv_inc = 1/(shape[0]*inc)
-    center = shape[0]/2
-    for i in range(int(center)):
-        pix_diff = center - i
-        world_diff = pix_diff * uv_inc
-        u[i] = -world_diff
-        v[:, i] = -world_diff
-        if i > 0:
-            # there is this assymetry for images with even pixel values...
-            u[shape[0] - i] = world_diff
-            v[:, shape[0] - i] = world_diff
-    u = da.from_array(u)
-    v = da.from_array(v)
+    limit = 1/(2*inc)
+    u = da.linspace(-limit, limit, shape[0], endpoint=False)
+    u = u.reshape(u_shape)
+    v = u.copy().reshape(v_shape)
     return u, v
 
 
