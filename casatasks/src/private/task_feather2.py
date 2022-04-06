@@ -47,13 +47,16 @@ def feather2(
         high = __check_image(highres)
         low = __check_image(lowres)
         __comp_images(high, low)
-        beam_ratio = __do_beam_ratio(high, low)
+        beam_area_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __do_beam_quants(high, low)
         # The axes along which the FFT is applied must have only one chunk.
         chunksize = high['shape'].copy()
         chunksize[2:] = 1
         high['fft'] = __da_fft(high['ia'], chunksize)
         low['fft'] = __da_fft(low['ia'], chunksize)
-        w = __do_w(low['ia'], chunksize)
+        w = __do_w(
+                shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
+                bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
+            )
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -123,10 +126,29 @@ def __check_image(imagename):
                 'run ia.transpose() or task imtrans to transpose the images so '
                 'the direction axes are 0 and 1'
             )
+    if shape[0] != shape[1]:
+        raise RuntimeError(
+                f'Direction axes in {imagename} must have the same number of '
+                'pixels'
+            )
+    if shape[0] % 2 != 0:
+        raise RuntimeError(
+                f'Direction axes in {imagename} must have an even number of '
+                'pixels '
+            )
+    inc = abs(csys.increment()['numeric'][0])
+    _qa = quanta()
+    inc_qa = qa.quantity(inc, cunit[0])
+    inc = qa.convert(inc_qa, 'rad')['value']
+    if abs(inc[0]) != abs(inc[1]):
+        raise RuntimeError(
+                f'Direction coordinate pixels in {imagename} must be square '
+            )
+    # inc is numerical value of direction pixel width in radians
     ret = {
             'name': imagename, 'ia': _ia, 'beam': beam, 'bunit': bunit,
             'shape': shape, 'ndim': ndim, 'csys': csys, 'ctypes': ctypes,
-            'cunit': cunit 
+            'cunit': cunit, 'inc': inc 
         }
     return ret
 
@@ -173,14 +195,16 @@ def __comp_images(high, low):
                 if x != high_world[i]:
                     raise RuntimeError(emsg)
 
+
 def __da_fft(ia, chunksize):
     """
     ia = open image tool
     return a dask array containing the fft'ed pixel values
     """
     pix = pixels_to_da(ia, chunksize)
-    fft = da.fft.fft2(pix, axes=[0, 1])
+    fft = da.fft.fftshift(da.fft.fft2(da.fft.ifftshift(pix), axes=[0, 1]))
     return fft
+
 
 def __do_beam_quants(high, low):
     """
@@ -303,42 +327,55 @@ def __do_beam_quants(high, low):
     return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa 
 
 
-def __do_w(u, v, bmaj, bmin, sin_pa, cos_pa):
+def __do_w(shape, inc, bmaj, bmin, sin_pa, cos_pa):
+    """
+    the beam-related input parameters should be all dask arrays or all scalars
+    inc should be the direction pixel width in radians
+    """
+    u, v = __create_uv_array(shape, inc)
     c = -np.pi*np.pi/(4*np.log(2))
     t1 = bmaj*(u*sin_pa - v*cos_pa)
     t2 = bmin*(u*cos_pa + v*sin_pa)
     earg = c*(t1*t1 + t2*t2)
-    w = da.exp(earg)
+    # don't compute the expensive exponential when its value
+    # is essentially 0
+    w = da.where(earg > -20, da.exp(earg), 0)
     return w
+
 
 def __create_uv_array(shape, inc):
     ndim = len(shape)
     chunksize = ndim * [1]
-    chunksize[:2] = shape[:2]
-    u = np.zeros(chunksize)
-    v = np.zeros(chunksize)
+    u_shape = chunksize
+    u_shape[0] = shape[0]
+    v_shape = chunksize
+    v_shape[1] = shape[1]
+    u = np.zeros(u_shape)
+    v = np.zeros(v_shape)
+    uv_inc = 1/(shape[0]*inc)
     center = shape[0]/2
     for i in range(int(center)):
         pix_diff = center - i
-        world_diff = pix_diff * inc
-        u[i, :] = -world_diff
+        world_diff = pix_diff * uv_inc
+        u[i] = -world_diff
         v[:, i] = -world_diff
         if i > 0:
             # there is this assymetry for images with even pixel values...
-            u[shape[0] - i, :] = world_diff 
-            v[:, shape[0] - i] = world_diff 
-    u = da.from_array(u, chunksize=chunksize)
-    v = da.from_array(v, chunksize=chunksize)
+            u[shape[0] - i] = world_diff
+            v[:, shape[0] - i] = world_diff
+    u = da.from_array(u)
+    v = da.from_array(v)
     return u, v
+
 
 def __beam_parts(beam):
     """
     for computation of w
     """
     _qa = quanta()
-    bmaj_rad = _qa.convert(_qa.quantity(beam['major']))['value']
-    bmin_rad = _qa.convert(_qa.quantity(beam['minor']))['value']
-    bpa_rad = _qa.convert(_qa.quantity(beam['positionangle']))['value']
+    bmaj_rad = _qa.convert(_qa.quantity(beam['major']), 'rad')['value']
+    bmin_rad = _qa.convert(_qa.quantity(beam['minor']), 'rad')['value']
+    bpa_rad = _qa.convert(_qa.quantity(beam['positionangle']), 'rad')['value']
     sin_bpa = np.sin(bpa_rad)
     cos_bpa = np.cos(bpa_rad)
     return bmaj_rad, bmin_rad, sin_bpa, cos_bpa
