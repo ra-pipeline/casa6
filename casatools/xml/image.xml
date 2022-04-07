@@ -8429,7 +8429,27 @@ image {\sff zz1}.
     </input>
     <returns type="record">record</returns>
     <description>
-        Get the area of the image's restoring beam.
+        Get the area of the image's restoring beam. If a non-negative channel and non-negative polarization
+        are specified, the area for the beam associated with that channel and polarization will be
+        returned. The return value will be a dictionary containing the keys 'arcsec2' and 'pixels', and
+        the associated values will be the beam area in arcsec2 and in pixels, respectively. If both
+        channel and polarization are set to negative values, then a dictionary with the same keys will
+        be returned, and the values will be either scalars (if the image has a single traditional
+        beam) or arrays if the image has multiple beams. In the latter case, the arrays will have
+        shapes indicative of the number of channels and number of polarizations. If the image has
+        a spectral axis but not a polarization axis, the returned arrays will be one dimensional have
+        have a length equal to the number of channels. Similarly, if the image has a polarization
+        axis but not a spectral axis, the arrays will be one dimensional and have a lenghts equal
+        to the number of polarizations. If the image has both a spectral and polarization axis,
+        the returned arrays will be two dimensional with shape (m, n) where m is the length
+        of the first channel or polarization axis, and n is the length of the second channel or
+        polarization axis. So, if an image has shape [200, 200, 10, 4] with 10 channels and 
+        4 stokes, the returned arrays will have shapes of (10, 4) representing the spectral
+        axis as the first axis and the polarization axis as the second. If, instead, the image
+        shape is [200, 200, 4, 10] again with 10 channels and 4 stokes, the shape of the
+        returned arrays will be (4, 10) since the polarization axis precedes the spectral
+        axis.
+        This method does not support images with double precision (both real and complex) pixel values.
     </description>
 </method>
 

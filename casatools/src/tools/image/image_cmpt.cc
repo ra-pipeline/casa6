@@ -314,7 +314,30 @@ record* image::beamarea(long channel, long polarization) {
             return nullptr;
         }
         _notSupported(__func__);
-        auto dc = _imageF
+        const auto ii = _imageF ? _imageF->imageInfo() : _imageC->imageInfo();
+        ThrowIf(
+            ! ii.hasBeam(),
+            "This image has no beam(s). The setrestoringbeam() method may be "
+            "used to set its beam(s)"
+        );
+        if (ii.hasMultipleBeams()) {
+            auto nchan = ii.nChannels();
+            ThrowIf(
+                channel >= nchan,
+                "This image only has " + String::toString(nchan) + " channels, "
+                "so a channel value less than or equal to "
+                + String::toString(nchan - 1) + " must be specified"
+            );
+            auto nstokes = ii.nStokes();
+            ThrowIf(
+                polarization >= nstokes,
+                "This image only has " + String::toString(nstokes)
+                + " polarizations, so a polarization value less than or equal "
+                " to " + String::toString(nstokes - 1) + " must be specified"
+            );
+        }
+
+        const auto dc = _imageF
             ? _imageF->coordinates().directionCoordinate()
             : _imageC->coordinates().directionCoordinate();
         auto pixelArea = dc.getPixelArea();
