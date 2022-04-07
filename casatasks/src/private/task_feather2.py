@@ -57,6 +57,10 @@ def feather2(
                 shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
                 bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
             )
+        one_minus_w = 1 - w
+        numer = one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft']
+        denom = one_minus_w + sdweight*w
+        feather = __da_ifft(numer/denom)
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -206,6 +210,10 @@ def __da_fft(ia, chunksize):
     return fft
 
 
+def _da_ifft(pix):
+    return da.fft.ifftshift(da.ifft.fft2(da.fft.fftshift(pix), axes=[0, 1]))
+
+
 def __do_beam_quants(high, low):
     """
     return beam_area_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
@@ -228,56 +236,43 @@ def __do_beam_quants(high, low):
     as2 = 'arcsec2'
     high_single_beam = 'major' in high['beam']
     low_single_beam = 'major' in low['beam']
-    high_beam_area = None
-    low_beam_area = None
+    high_beam_area = high['ia'].beamarea()[as2] if high_single_beam else None
+    low_beam_area = low['ia'].beamarea()[as2] if low_single_beam else None
     if low_single_beam:
-        low_beam_area = low['ia'].beamarea()[as2]
         low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __beam_parts(low['beam'])
     else:
         low_beams = low['ia'].restoringbeam(-1, -1)
     if high_single_beam and low_single_beam:
         # both images have a single beam
-        beam_ratio = high['ia'].beamarea()[as2]/low_beam_area
+        beam_ratio = high_beam_area/low_beam_area
         # return scalars
         return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
-    # else per-plane beams
+    # else at least on image has per-plane beams
     ndim = len(low['shape'])
     beam_array_shape = ndim * [1]
     beam_array_shape[2:] = low['shape'][2:]
     beam_ratio = np.zeros(beam_array_shape)
-    if high_single_beam:
-        ctypes = high['ctypes']
-        multi_beam = high['beam']
-        high_beam_area = high['ia'].beamarea()[as2]
-    else:
-        ctypes = low['ctypes']
-        multi_beam = low['beam']
-    if not low_single_beam:
-        low_bmaj = np.zeros(beam_array_shape)
-        low_bmin = np.zeros(beam_array_shape)
-        low_sin_pa = np.zeros(beam_array_shape)
-        low_cos_pa = np.zeros(beam_array_shape)
-    spectral = -1
-    stokes = -1
-    if 'Spectral' in ctypes:
-        spectral = ctypes.index('Spectral')
-    if 'Stokes' in ctypes:
-        stokes = ctypes.index('Stokes')
+    ctypes = high['ctypes']
+    spectral = ctypes.index('Spectral') if 'Spectral' in ctypes else -1
+    stokes = ctypes.index('Stokes') if 'Stokes' in ctypes else -1
     if spectral == -1 and stokes == -1:
         raise RuntimeError(
                 'Can find neither spectral nor stokes axes in an image '
                 'that has per-plane beams. Something is inconsistent'
             )
+    multi_beam = low['beam'] if high_single_beam else high['beam']
     nchan = multi_beam['nChannels']
     nstokes = multi_beam['nStokes']
+    if not low_single_beam:
+        low_bmaj = np.zeros(beam_array_shape)
+        low_bmin = np.zeros(beam_array_shape)
+        low_sin_pa = np.zeros(beam_array_shape)
+        low_cos_pa = np.zeros(beam_array_shape)
     ha = high_beam_area
     la = low_beam_area
     if ndim == 3:
         has_spectral = spectral > 0
-        if has_spectral:
-            n = nchan
-        else:
-            n = nstokes
+        n = nchan if has_spectral else nstokes
         chan = 0
         stokes = 0
         for i in range(n):
@@ -301,22 +296,17 @@ def __do_beam_quants(high, low):
                     'in a 4-d image'
                 )
         spectral_is_first = spectral == 2
-        sub_da_shape = shape.copy()
         for i in range(nchan):
             for j in range(nstokes):
-                if spectral_is_first:
-                    chan = i
-                    stokes = j
-                else:
-                    chan = j
-                    stokes = i
+                chan = i if spectral_is_first else j
+                stokes = j if spectral_is_first else i
                 if not high_beam_area:
                     ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
                 if not low_beam_area:
                     la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
                     (
                             low_bmaj[:, :, i,j], low_bmin[:,:,i,j],
-                            low_sin_pa[:,:,i,], low_cos_pa[:,:,i,j]
+                            low_sin_pa[:,:,i,j], low_cos_pa[:,:,i,j]
                         ) = __beam_parts(low_beams[f'*{chan}'][f'*{stokes}'])
                 beam_ratio[:,:,i,j] = ha/la
     beam_ratio = da.from_array(beam_ratio)
