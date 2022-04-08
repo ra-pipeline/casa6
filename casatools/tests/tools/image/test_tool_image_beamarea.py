@@ -125,13 +125,20 @@ class ia_beamarea_test(unittest.TestCase):
                 polarization=1
             )
         got = ia.beamarea()
-        ia.done()
         f = np.pi/(4*np.log(2))
         expec_pix = np.full([4, 10], f*3*1)
         expec_pix[1, 3] = f*5*4
         expec_as2 = 3600*expec_pix
         self.assertTrue(np.allclose(got['pixels'], expec_pix))
         self.assertTrue(np.allclose(got['arcsec2'], expec_as2))
+        for i in range(4):
+            for j in range(10):
+                expec_pix = f*5*4 if i == 1 and j == 3 else f*3*1
+                expec_as2 = 3600*expec_pix
+                got = ia.beamarea(channel=j, polarization=i)
+                self.assertTrue(np.isclose(got['pixels'], expec_pix))
+                self.assertTrue(np.isclose(got['arcsec2'], expec_as2))
+        ia.done()
 
         # spectral axis before polarization axis
         ia.fromshape('', [200,200,10,4])
@@ -144,12 +151,19 @@ class ia_beamarea_test(unittest.TestCase):
                 polarization=1
             )
         got = ia.beamarea()
-        ia.done()
         expec_pix = np.full([10, 4], f*3*1)
         expec_pix[3, 1] = f*5*4
         expec_as2 = 3600*expec_pix
         self.assertTrue(np.allclose(got['pixels'], expec_pix))
         self.assertTrue(np.allclose(got['arcsec2'], expec_as2))
+        for i in range(10):
+            for j in range(4):
+                expec_pix = f*5*4 if i == 3 and j == 1 else f*3*1
+                expec_as2 = 3600*expec_pix
+                got = ia.beamarea(channel=i, polarization=j)
+                self.assertTrue(np.isclose(got['pixels'], expec_pix))
+                self.assertTrue(np.isclose(got['arcsec2'], expec_as2))
+        ia.done()
 
 
 if __name__ == '__main__':
