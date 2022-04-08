@@ -24,6 +24,7 @@
 import os
 import shutil
 import unittest
+import numpy as np
 
 from casatools import image
 
@@ -81,8 +82,74 @@ class ia_beamarea_test(unittest.TestCase):
                 'This image only has 4 polarizations, so a polarization value '
                 'less than or equal  to 3 must be specified.'
             ) 
+        parms['channel'] = -1
+        parms['polarization'] = 0
+        __test_exception(
+                parms,
+                'In the case of a multibeam image, either both channel and '
+                'polarization must be non-negative, or both must be negative.'
+            ) 
+        parms['channel'] = 0
+        parms['polarization'] = -1
+        __test_exception(
+                parms,
+                'In the case of a multibeam image, either both channel and '
+                'polarization must be non-negative, or both must be negative.'
+            ) 
         ia.done()        
 
+    def test_single_beam(self):
+        """Test getting area for a single beam"""
+        ia = image()
+        ia.fromshape('', [200,200,4,10])
+        ia.setrestoringbeam(major='3arcmin', minor='1arcmin', pa='40deg')
+        expec = ia.beamarea()
+        for chan in (-1, 3, 13):
+            for stokes in (-1, 3, 13):
+                got = ia.beamarea(channel=chan, polarization=stokes)
+                for k in ('arcsec2', 'pixels'):
+                    self.assertEqual(got[k], expec[k])
+        ia.done()
+
+    def test_multi_beams(self):
+        """Test getting the area for multiple beams"""
+        ia = image()
+        # polarization axis before spectral axis
+        ia.fromshape('', [200,200,4,10])
+        ia.setrestoringbeam(
+                major='3arcmin', minor='1arcmin', pa='40deg', channel=0,
+                polarization=0
+            )
+        ia.setrestoringbeam(
+                major='5arcmin', minor='4arcmin', pa='40deg', channel=3,
+                polarization=1
+            )
+        got = ia.beamarea()
+        ia.done()
+        f = np.pi/(4*np.log(2))
+        expec_pix = np.full([4, 10], f*3*1)
+        expec_pix[1, 3] = f*5*4
+        expec_as2 = 3600*expec_pix
+        self.assertTrue(np.allclose(got['pixels'], expec_pix))
+        self.assertTrue(np.allclose(got['arcsec2'], expec_as2))
+
+        # spectral axis before polarization axis
+        ia.fromshape('', [200,200,10,4])
+        ia.setrestoringbeam(
+                major='3arcmin', minor='1arcmin', pa='40deg', channel=0,
+                polarization=0
+            )
+        ia.setrestoringbeam(
+                major='5arcmin', minor='4arcmin', pa='40deg', channel=3,
+                polarization=1
+            )
+        got = ia.beamarea()
+        ia.done()
+        expec_pix = np.full([10, 4], f*3*1)
+        expec_pix[3, 1] = f*5*4
+        expec_as2 = 3600*expec_pix
+        self.assertTrue(np.allclose(got['pixels'], expec_pix))
+        self.assertTrue(np.allclose(got['arcsec2'], expec_as2))
 
 
 if __name__ == '__main__':

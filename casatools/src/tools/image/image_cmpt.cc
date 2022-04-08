@@ -320,39 +320,74 @@ record* image::beamarea(long channel, long polarization) {
             "This image has no beam(s). The setrestoringbeam() method may be "
             "used to set its beam(s)"
         );
-        if (ii.hasMultipleBeams()) {
-            auto nchan = ii.nChannels();
+        auto hasMultiBeams = ii.hasMultipleBeams();
+        auto nchan = 1;
+        auto nstokes = 1;
+        if (hasMultiBeams) {
+            nchan = ii.nChannels();
             ThrowIf(
                 channel >= nchan,
                 "This image only has " + String::toString(nchan) + " channels, "
                 "so a channel value less than or equal to "
                 + String::toString(nchan - 1) + " must be specified"
             );
-            auto nstokes = ii.nStokes();
+            nstokes = ii.nStokes();
             ThrowIf(
                 polarization >= nstokes,
                 "This image only has " + String::toString(nstokes)
                 + " polarizations, so a polarization value less than or equal "
                 " to " + String::toString(nstokes - 1) + " must be specified"
             );
-        }
-
-        const auto dc = _imageF
-            ? _imageF->coordinates().directionCoordinate()
-            : _imageC->coordinates().directionCoordinate();
-        auto pixelArea = dc.getPixelArea();
-        auto beamInPixels = _imageF
-            ? _imageF->imageInfo().getBeamAreaInPixels(
-                channel, polarization, dc
-            )
-            : _imageC->imageInfo().getBeamAreaInPixels(
-                    channel, polarization, dc
+            ThrowIf(
+                (channel < 0 && polarization >= 0)
+                || (channel >= 0 && polarization < 0),
+                "In the case of a multibeam image, either both channel and "
+                "polarization must be non-negative, or both must be negative"
             );
-        auto arcsec2 = beamInPixels*pixelArea;
-        record *rec = new record();
-        rec->insert("pixels", beamInPixels);
-        rec->insert("arcsec2", arcsec2.getValue("arcsec2"));
-        return rec;
+        }
+        const auto csys = _imageF
+            ? _imageF->coordinates()
+            : _imageC->coordinates();
+        const auto dc = csys.directionCoordinate();
+        auto pixelArea = dc.getPixelArea();
+        std::unique_ptr<record> rec(new record());
+        if (hasMultiBeams && channel < 0 && polarization < 0) {
+            const auto beamSet = ii.getBeamSet();
+            const auto spectralAxis = csys.spectralAxisNumber();
+            const auto polAxis = csys.polarizationAxisNumber();
+            const auto spectralIsFirst = polAxis < 0 || spectralAxis < polAxis;
+            auto beamAreasAS2 = beamSet.getAreas().getValue("arcsec2");
+            auto beamAreasPix = beamAreasAS2/pixelArea.getValue("arcsec2");
+            if (! spectralIsFirst) {
+                IPosition newOrder(2, 1, 0);
+                const auto as2 = reorderArray(beamAreasAS2, newOrder);
+                const auto pix = reorderArray(beamAreasPix, newOrder);
+                beamAreasAS2.resize(as2.shape());
+                beamAreasPix.resize(pix.shape());
+                beamAreasAS2 = as2;
+                beamAreasPix = pix;
+            }
+            vector<double> v(beamAreasPix.begin(), beamAreasPix.end());
+            const auto shape = beamAreasPix.shape();
+            rec->insert(
+                "pixels",
+                variant(v, std::vector<ssize_t>(shape.begin(), shape.end()))
+            );
+            vector<double> w(beamAreasAS2.begin(), beamAreasAS2.end());
+            rec->insert(
+                "arcsec2",
+                variant(w, std::vector<ssize_t>(shape.begin(), shape.end()))
+            );
+        }
+        else {
+            auto beamInPixels = ii.getBeamAreaInPixels(
+                channel, polarization, dc
+            );
+            auto arcsec2 = beamInPixels*pixelArea;
+            rec->insert("pixels", beamInPixels);
+            rec->insert("arcsec2", arcsec2.getValue("arcsec2"));
+        }
+        return rec.release();
     }
     catch (const AipsError& x) {
         _log << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
