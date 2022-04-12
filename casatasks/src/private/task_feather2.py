@@ -206,7 +206,12 @@ def __da_fft(ia, chunksize):
     return a dask array containing the fft'ed pixel values
     """
     pix = pixels_to_da(ia, chunksize)
-    fft = da.fft.fftshift(da.fft.fft2(da.fft.ifftshift(pix), axes=[0, 1]))
+    axes = (0, 1)
+    fft = da.fft.fftshift(
+        da.fft.fft2(
+            da.fft.ifftshift(pix, axes=axes), axes=axes
+        ), axes=axes
+    )
     return fft
 
 
@@ -236,18 +241,20 @@ def __do_beam_quants(high, low):
     as2 = 'arcsec2'
     high_single_beam = 'major' in high['beam']
     low_single_beam = 'major' in low['beam']
-    high_beam_area = high['ia'].beamarea()[as2] if high_single_beam else None
-    low_beam_area = low['ia'].beamarea()[as2] if low_single_beam else None
+    # high_beam_area = high['ia'].beamarea()[as2] if high_single_beam else None
+    # low_beam_area = low['ia'].beamarea()[as2] if low_single_beam else None
+    beam_ratio = high['ia'].beamarea()[as2]/low['ia'].beamarea()[as2]
     if low_single_beam:
         low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __beam_parts(low['beam'])
     else:
         low_beams = low['ia'].restoringbeam(-1, -1)
     if high_single_beam and low_single_beam:
         # both images have a single beam
-        beam_ratio = high_beam_area/low_beam_area
+        # beam_ratio = high_beam_area/low_beam_area
         # return scalars
         return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
     # else at least on image has per-plane beams
+    beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis])
     ndim = len(low['shape'])
     beam_array_shape = ndim * [1]
     beam_array_shape[2:] = low['shape'][2:]
@@ -281,10 +288,10 @@ def __do_beam_quants(high, low):
             else:
                 stokes = i
             if not high_beam_area:
-                ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+                # ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
             if not low_beam_area:
-                la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-                beam_ratio[:, :, i] = ha/la
+                # la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+                # beam_ratio[:, :, i] = ha/la
                 (
                         low_bmaj[:, :, i], low_bmin[:,:,i], low_sin_pa[:,:,i], low_cos_pa[:,:,i]
                     ) = __beam_parts(low_beams[f'*{i}'])
@@ -301,15 +308,15 @@ def __do_beam_quants(high, low):
                 chan = i if spectral_is_first else j
                 stokes = j if spectral_is_first else i
                 if not high_beam_area:
-                    ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+                    # ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
                 if not low_beam_area:
-                    la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
+                    # la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
                     (
                             low_bmaj[:, :, i,j], low_bmin[:,:,i,j],
                             low_sin_pa[:,:,i,j], low_cos_pa[:,:,i,j]
                         ) = __beam_parts(low_beams[f'*{chan}'][f'*{stokes}'])
-                beam_ratio[:,:,i,j] = ha/la
-    beam_ratio = da.from_array(beam_ratio)
+                # beam_ratio[:,:,i,j] = ha/la
+    # beam_ratio = da.from_array(beam_ratio)
     low_bmaj = da.from_array(low_bmaj)
     low_bmin = da.from_array(low_bmin)
     low_sin_pa = da.from_array(low_sin_pa)
