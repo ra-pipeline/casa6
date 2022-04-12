@@ -8464,6 +8464,10 @@ image {\sff zz1}.
             <description>The zero-based polarization plane number for a per-plane beam. Default -1</description>
             <value>-1</value>
         </param>
+        <param name="mbret" direction="in" type="string">
+            <description>Determines the format of the dictionary returned if there are multiple beams and both channel and polarization are negative. Supported values are "list" and "matrix" (case insensitive, minimum match supported).</description>
+            <value>list</value>
+        </param>
     </input>
     <returns type="record">record or fail</returns>
 <description>
@@ -8476,21 +8480,35 @@ these cases, the returned record contains fields 'major', 'minor' and
 'postionangle'.   Each of these fields contains a quantity.
 
 If the image contains multiple beams and both channel and polarization are negative,
-a record containing all the beams is returned. This record contains three fields.
-&quot;nChannels&quot; contains an integer value equal to the number of channels, &quot;nStokes&quot;
-contains an integer value equal to the number of polarizations, and &quot;beams&quot; contains
-a record of information for all beams.
- If the image has no polarization
-axis or no spectral axis, the fields in the &quot;beams&quot; record run from &quot;\*0&quot; to the number
-of spectral channels or number of polarizations less one, eg &quot;\*31&quot; for an image with 32 channels.
-Each of these fields references a beam subrecord with the structure described above for a single beam.
+the structure of the returned dictionary depends on the value of mbret. Supported values
+of this parameter are "list" and "matrix" (case insensitive, mimimum match supported).
+In both cases, the returned dictionary will contains the keys &quot;nChannels&quot;,
+which contains an integer value equal to the number of channels, and
+&quot;nStokes&quot;, which contains an integer value equal to the number of polarizations.
 
-If the image contains both a spectral axis and a polarization axis, the record returned contains
-fields running from &quot;\*0&quot; to the number of spectral channels less one, eg &quot;\*31&quot; for an image
-with 32 spectral channels. Each of these fields has an associated subrecord with fields running
-from &quot;\*0&quot; to the number of polarizations less one, eg &quot;\*3&quot; in an image with 4 polarizations.
-Each one of those fields is associated with a beam record for that corresponding channel and
+In the case of mbret="list" the returned dictionary will contain the key &quot;beams&quot;,
+which contains a record of information for all beams. If the image has no polarization
+axis or no spectral axis, the fields in the &quot;beams&quot; record run from
+&quot;\*0&quot; to the number of spectral channels or number of polarizations less one,
+eg &quot;\*31&quot; for an image with 32 channels. Each of these fields references a
+beam subrecord with the structure described above for a single beam.
+
+If the image contains both a spectral axis and a polarization axis, the mbret="list"
+returned dictionary contains fields running from &quot;\*0&quot; to the number of
+spectral channels less one, eg &quot;\*31&quot; for an image with 32 spectral channels.
+Each of these fields contains a dictionary which hasfields running from &quot;\*0&quot;
+to the number of polarizations less one, eg &quot;\*3&quot; in an image with 4 polarizations.
+Each one of those fields contains a beam record for that corresponding channel and
 polarization. The beam record has a structure described above for a single beam.
+
+In the case of mbret="matrix", the returned dictionary will have the keys 
+&quot;major&quot;, &quot;minor&quot;, and &quot;pa&quot; which hold values representing
+the major axes, the minor axes, and the position angle, respectively, of all beams.
+Each of these fields contains a subdictionary with keys &quot;unit&quot; and &quot;value&quot;.
+The &quot;unit&quot; field contains a string representing the unit of the associated
+value. The &quot;value&quot; field contains a nChannel x nStokes matrix with values
+corresponding to the associated parameter for the associated beam. This mode is useful
+for manipulating the major axes, minor axes, and position angles as numpy arrays.
 
 If there is no restoring beam, this function returds an empty record.
 
