@@ -369,15 +369,10 @@ record* image::beamarea(long channel, long polarization) {
             }
             vector<double> v(beamAreasPix.begin(), beamAreasPix.end());
             const auto shape = beamAreasPix.shape();
-            rec->insert(
-                "pixels",
-                variant(v, std::vector<ssize_t>(shape.begin(), shape.end()))
-            );
+            std::vector<ssize_t> shape_vec(shape.begin(), shape.end());
+            rec->insert("pixels", variant(v, shape_vec));
             vector<double> w(beamAreasAS2.begin(), beamAreasAS2.end());
-            rec->insert(
-                "arcsec2",
-                variant(w, std::vector<ssize_t>(shape.begin(), shape.end()))
-            );
+            rec->insert("arcsec2", variant(w, shape_vec));
         }
         else {
             auto beamInPixels = ii.getBeamAreaInPixels(
@@ -5258,34 +5253,60 @@ bool image::replacemaskedpixels(
     return false;
 }
 
-record* image::restoringbeam(long channel, long polarization) {
+record* image::restoringbeam(
+    long channel, long polarization, const string& mbret
+) {
     try {
         _log << _ORIGIN;
         if (_detached()) {
             return nullptr;
         }
-        if (_imageF) {
-            return fromRecord(
-                _imageF->imageInfo().beamToRecord(channel, polarization)
-            );
-        }
-        else if (_imageC) {
-            return fromRecord(
-                _imageC->imageInfo().beamToRecord(channel, polarization)
-            );
-        }
-        else if (_imageD) {
-            return fromRecord(
-                _imageD->imageInfo().beamToRecord(channel, polarization)
-            );
-        }
-        else if (_imageDC) {
-            return fromRecord(
-                _imageDC->imageInfo().beamToRecord(channel, polarization)
-            );
+        const auto ii = _imageF ? _imageF->imageInfo()
+            : _imageC ? _imageC->imageInfo()
+            : _imageD ? _imageD->imageInfo()
+            : _imageDC->imageInfo();
+        String ret = mbret;
+        ret.downcase();
+        if (
+            ii.hasMultipleBeams() && channel < 0 && polarization < 0 
+            && ret.startsWith("m")
+        ) {
+            std::unique_ptr<record> rec(new record());
+            const auto beams = ii.getBeamSet();
+            const ulong nchan =  beams.nchan();
+            const ulong nstokes = beams.nstokes();
+            rec->insert("nChannels", nchan);
+            rec->insert("nStokes", nstokes);
+            const auto matrices = beams.paramMatrices();
+            const auto csys = _imageF ? _imageF->coordinates()
+                : _imageC ? _imageC->coordinates()
+                : _imageD ? _imageD->coordinates()
+                : _imageDC->coordinates();
+            const auto spectralAxis = csys.spectralAxisNumber();
+            const auto polAxis = csys.polarizationAxisNumber();
+            const auto spectralIsFirst = polAxis < 0 || spectralAxis < polAxis;
+            for (const auto m: matrices) {
+                const auto q = m.second;
+                auto vals = q.getValue();
+                if (! spectralIsFirst) {
+                    const IPosition newOrder(2, 1, 0);
+                    const auto t = reorderArray(vals, newOrder);
+                    const auto newShape = t.shape();
+                    vals.resize(newShape);
+                    vals = t;
+                }
+                const auto shape = vals.shape();
+                const std::vector<ssize_t> shape_vec(shape.begin(), shape.end());
+                vector<double> vec(vals.begin(), vals.end());
+                record r;
+                r.insert("value", variant(vec, shape_vec));
+                r.insert("unit", q.getUnit());
+                rec->insert(m.first, r);
+            }
+            return rec.release();
         }
         else {
-            ThrowCc("Logic error");
+            return fromRecord(ii.beamToRecord(channel, polarization));
         }
     }
     catch (const AipsError& x) {
