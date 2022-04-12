@@ -73,7 +73,7 @@ void TestAlgorithm::get(){
       cout << "got aFive " << '\n';
       for (uInt k=1; k < 10 ; ++k){
         casa::applicator.get(rec);
-        cerr << "Got record with " << k*2000 << " array" << endl;
+        cerr << "Got record with " << k*500000 << " array" << endl;
       }
       //casa::applicator.get(rec);
       //cout << "got record: " << rec << '\n';
@@ -200,9 +200,9 @@ int main(Int argc, Char *argv[]){
       subrec.define("fs3", aOne);
       rec.defineRecord("field_d", subrec);
       for (uInt k=1; k < 10 ; ++k){
-        Vector<Complex> bigArray(2000*k, Complex(1.0,0));
+        Vector<Complex> bigArray(500000*k, Complex(1.0,0));
         rec.define("field_c", bigArray);
-        cerr << "put rec with " << 2000*k << " elements array " << endl; 
+        cerr << "put rec with " << 500000*k << " elements array " << endl; 
         casa::applicator.put(rec);
       }
 
