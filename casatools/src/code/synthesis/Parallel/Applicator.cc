@@ -85,7 +85,9 @@ void Applicator::initThreads(Int argc, Char *argv[]){
    // A no-op if not using MPI
 #ifdef HAVE_MPI
   //if (debug_p) {
-   int flag=0;
+
+  if(initialized_p) return;
+  int flag=0;
    MPI_Initialized(&flag);
    //cerr << "FLAG " << flag << endl;
    if(flag || MPI_Init(&argc, &argv)==MPI_SUCCESS){
@@ -97,7 +99,7 @@ void Applicator::initThreads(Int argc, Char *argv[]){
        return;
      }
    }
-  if(initialized_p) return;
+  
   //  cerr << "In initThreads. argc: " << argc << ", argv: " << argv << '\n';
       //}
   // Initialize the MPI transport layer
