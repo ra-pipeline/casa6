@@ -232,6 +232,7 @@ Int MPITransport::put(const Bool &b){
 }
 
 Int MPITransport::put(const Record &r){
+    cerr << "MPITransport::put(record)" << endl;
    setDestAndTag(sendTo, myOp);
    MemoryIO buffer;
    AipsIO rBuf(&buffer);
@@ -456,6 +457,7 @@ Int MPITransport::get(Bool &b){
 }
 
 Int MPITransport::get(Record &r){
+    cerr << "MPITransport::get(record)" << endl;
    MPI_Status status;
    (void) status; // warning: unused status
    setSourceAndTag(getFrom, myOp);
