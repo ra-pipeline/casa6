@@ -44,7 +44,7 @@ class TestAlgorithm : public casa::Algorithm {
 void TestAlgorithm::get(){
 
       cout << "In TestAlgorithm::get\n";
-
+      cerr << "Is worker " << casa::applicator.isWorker() << endl;
       // This sequence of gets must match the sequence of puts in the "applicator" below
       casa::applicator.get(one);
       cout << "got one " << one << '\n';
@@ -73,7 +73,7 @@ void TestAlgorithm::get(){
       cout << "got aFive " << '\n';
       for (uInt k=1; k < 10 ; ++k){
         casa::applicator.get(rec);
-        cerr << "Got record with " << k*500000 << " array" << endl;
+        cerr << "Got record with " << k*10000000 << " array" << rec  << endl;
       }
       //casa::applicator.get(rec);
       //cout << "got record: " << rec << '\n';
@@ -200,9 +200,9 @@ int main(Int argc, Char *argv[]){
       subrec.define("fs3", aOne);
       rec.defineRecord("field_d", subrec);
       for (uInt k=1; k < 10 ; ++k){
-        Vector<Complex> bigArray(500000*k, Complex(1.0,0));
+        Vector<Complex> bigArray(10000000*k, Complex(k,0));
         rec.define("field_c", bigArray);
-        cerr << "put rec with " << 500000*k << " elements array " << endl; 
+        cerr << "put rec with " << 10000000*k << " elements array " << endl; 
         casa::applicator.put(rec);
       }
 
