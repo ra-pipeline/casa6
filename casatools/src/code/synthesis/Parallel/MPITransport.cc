@@ -466,9 +466,9 @@ Int MPITransport::get(Record &r){
    MPI_Recv(&bytesSent, 1, MPI_UNSIGNED, getFrom, myOp, MPI_COMM_WORLD, &status);
    // Now fill the buffer full of bytes from the record
    cerr << "Bytes sent " << bytesSent << endl;
-   uChar buffer[bytesSent];
-   MPI_Recv(buffer, bytesSent, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
-   MemoryIO nBuf(&buffer, bytesSent);
+   std::vector<uChar> buffer(bytesSent);
+   MPI_Recv(buffer.data(), bytesSent, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
+   MemoryIO nBuf(buffer.data(), bytesSent);
    AipsIO rBuf(&nBuf);
    uInt version = rBuf.getstart("MPIRecord");
    (void)version; // warning: unused version
