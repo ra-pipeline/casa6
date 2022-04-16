@@ -246,27 +246,29 @@ def __do_beam_quants(high, low):
     beam_ratio = high['ia'].beamarea()[as2]/low['ia'].beamarea()[as2]
     if low_single_beam:
         low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __beam_parts(low['beam'])
+        if high_single_beam and low_single_beam:
+            # both images have a single beam
+            # return scalars
+            return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
     else:
         low_beams = low['ia'].restoringbeam(-1, -1)
-    if high_single_beam and low_single_beam:
-        # both images have a single beam
-        # beam_ratio = high_beam_area/low_beam_area
-        # return scalars
-        return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
     # else at least on image has per-plane beams
+    # add degenerate axes to fill the direction axes positions
     beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis])
-    ndim = len(low['shape'])
-    beam_array_shape = ndim * [1]
-    beam_array_shape[2:] = low['shape'][2:]
-    beam_ratio = np.zeros(beam_array_shape)
+    # ndim = len(low['shape'])
+    # beam_array_shape = ndim * [1]
+    # beam_array_shape[2:] = low['shape'][2:]
+    beam_array_shape = beam_ratio.shape
     ctypes = high['ctypes']
     spectral = ctypes.index('Spectral') if 'Spectral' in ctypes else -1
     stokes = ctypes.index('Stokes') if 'Stokes' in ctypes else -1
     if spectral == -1 and stokes == -1:
         raise RuntimeError(
-                'Can find neither spectral nor stokes axes in an image '
-                'that has per-plane beams. Something is inconsistent'
-            )
+            'Can find neither spectral nor stokes axes in an image '
+            'that has per-plane beams. Something is inconsistent'
+        )
+    # if both have per-plane beams, it doesn't matter which is used
+    # for multi_beam
     multi_beam = low['beam'] if high_single_beam else high['beam']
     nchan = multi_beam['nChannels']
     nstokes = multi_beam['nStokes']
@@ -299,9 +301,9 @@ def __do_beam_quants(high, low):
         # ndim must be 4
         if spectral < 0 or stokes < 0:
             raise RuntimeError(
-                    'Cannot find one of either the spectral or stokes axis '
-                    'in a 4-d image'
-                )
+                'Cannot find one of either the spectral or stokes axis '
+                'in a 4-d image'
+            )
         spectral_is_first = spectral == 2
         for i in range(nchan):
             for j in range(nstokes):
@@ -312,9 +314,9 @@ def __do_beam_quants(high, low):
                 if not low_beam_area:
                     # la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
                     (
-                            low_bmaj[:, :, i,j], low_bmin[:,:,i,j],
-                            low_sin_pa[:,:,i,j], low_cos_pa[:,:,i,j]
-                        ) = __beam_parts(low_beams[f'*{chan}'][f'*{stokes}'])
+                        low_bmaj[:, :, i,j], low_bmin[:,:,i,j],
+                        low_sin_pa[:,:,i,j], low_cos_pa[:,:,i,j]
+                    ) = __beam_parts(low_beams[f'*{chan}'][f'*{stokes}'])
                 # beam_ratio[:,:,i,j] = ha/la
     # beam_ratio = da.from_array(beam_ratio)
     low_bmaj = da.from_array(low_bmaj)

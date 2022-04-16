@@ -8477,12 +8477,12 @@ restoring beam, that is returned no matter what channel and polarization are set
 If the image has per-plane beams and at least one of channel or polarization is
 set to a non-negative value, the beam for that particular plane is returned. In both
 these cases, the returned record contains fields 'major', 'minor' and
-'postionangle'.   Each of these fields contains a quantity.
+'postionangle'.  Each of these fields contains a quantity.
 
 If the image contains multiple beams and both channel and polarization are negative,
 the structure of the returned dictionary depends on the value of mbret. Supported values
 of this parameter are "list" and "matrix" (case insensitive, mimimum match supported).
-In both cases, the returned dictionary will contains the keys &quot;nChannels&quot;,
+In both cases, the returned dictionary will contain the keys &quot;nChannels&quot;,
 which contains an integer value equal to the number of channels, and
 &quot;nStokes&quot;, which contains an integer value equal to the number of polarizations.
 
@@ -8502,13 +8502,14 @@ Each one of those fields contains a beam record for that corresponding channel a
 polarization. The beam record has a structure described above for a single beam.
 
 In the case of mbret="matrix", the returned dictionary will have the keys 
-&quot;major&quot;, &quot;minor&quot;, and &quot;pa&quot; which hold values representing
-the major axes, the minor axes, and the position angle, respectively, of all beams.
-Each of these fields contains a subdictionary with keys &quot;unit&quot; and &quot;value&quot;.
-The &quot;unit&quot; field contains a string representing the unit of the associated
-value. The &quot;value&quot; field contains a nChannel x nStokes matrix with values
-corresponding to the associated parameter for the associated beam. This mode is useful
-for manipulating the major axes, minor axes, and position angles as numpy arrays.
+&quot;major&quot;, &quot;minor&quot;, and &quot;pa&quot; which hold values
+representing the major axes, the minor axes, and the position angle,
+respectively, of all beams. Each of these fields contains a subdictionary with
+keys &quot;unit&quot; and &quot;value&quot;. The &quot;unit&quot; field contains
+a string representing the unit of the associated value. The &quot;value&quot;
+field contains a nChannel x nStokes matrix with values corresponding to the
+associated parameter for the associated beam. This mode is useful for returning
+to the python UIthe major axes, minor axes, and position angles as numpy arrays.
 
 If there is no restoring beam, this function returds an empty record.
 
