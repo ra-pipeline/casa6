@@ -8507,9 +8507,21 @@ representing the major axes, the minor axes, and the position angle,
 respectively, of all beams. Each of these fields contains a subdictionary with
 keys &quot;unit&quot; and &quot;value&quot;. The &quot;unit&quot; field contains
 a string representing the unit of the associated value. The &quot;value&quot;
-field contains a nChannel x nStokes matrix with values corresponding to the
-associated parameter for the associated beam. This mode is useful for returning
-to the python UIthe major axes, minor axes, and position angles as numpy arrays.
+field contains a matrix with values corresponding to the
+associated parameter for the associated beam. In the case where an image does
+not have both a spectral and polarization axis, these matrices will have shape
+n x 1, where n is the number of planes on the extant axis. In the case where
+an image has both spectral and polarization axes, the matrices will have
+shape (m x n) where m is the number of channels if the spectral axis precedes
+the polarization axis, or the number of stokes planes otherwise. n is the
+number of planes on the axis not represented by m. So, an image with a spectral
+axis that has 5 channels and precedes the polarization that has 4 planes,
+the returned matrix shape will be 5 x 4. In the case where the values are
+the same, but the polarization axis precedes the spectral axis, the matrix
+shape will be 4 x 5. So the matrix shape pair follows the order of the
+image spectral and polarization axes. This mode is useful for returning
+to the python UI the major axes, minor axes, and position angles as numpy
+arrays.
 
 If there is no restoring beam, this function returds an empty record.
 

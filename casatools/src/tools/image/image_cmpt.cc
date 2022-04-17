@@ -5261,16 +5261,29 @@ record* image::restoringbeam(
         if (_detached()) {
             return nullptr;
         }
+        String ret = mbret;
+        ret.downcase();
         const auto ii = _imageF ? _imageF->imageInfo()
             : _imageC ? _imageC->imageInfo()
             : _imageD ? _imageD->imageInfo()
             : _imageDC->imageInfo();
-        String ret = mbret;
-        ret.downcase();
-        if (
-            ii.hasMultipleBeams() && channel < 0 && polarization < 0 
-            && ret.startsWith("m")
-        ) {
+        const auto csys = _imageF ? _imageF->coordinates()
+            : _imageC ? _imageC->coordinates()
+            : _imageD ? _imageD->coordinates()
+            : _imageDC->coordinates();
+        const auto matrixMode = ret.startsWith("m");
+        const auto multiBeam = ii.hasMultipleBeams();
+        if (matrixMode) {
+            ThrowIf(
+                ! multiBeam,
+                "mbret='matrix' only makes sense if the image has "
+                "per-plane beams. This image does not"
+            );
+            ThrowIf(
+                channel >= 0 || polarization >= 0,
+                "mbret='matrix' only makes sense if both channel and polarization "
+                "are negative"
+            );
             std::unique_ptr<record> rec(new record());
             const auto beams = ii.getBeamSet();
             const ulong nchan =  beams.nchan();
@@ -5278,13 +5291,10 @@ record* image::restoringbeam(
             rec->insert("nChannels", nchan);
             rec->insert("nStokes", nstokes);
             const auto matrices = beams.paramMatrices();
-            const auto csys = _imageF ? _imageF->coordinates()
-                : _imageC ? _imageC->coordinates()
-                : _imageD ? _imageD->coordinates()
-                : _imageDC->coordinates();
             const auto spectralAxis = csys.spectralAxisNumber();
             const auto polAxis = csys.polarizationAxisNumber();
-            const auto spectralIsFirst = polAxis < 0 || spectralAxis < polAxis;
+            const auto spectralIsFirst = polAxis < 0 
+                || (spectralAxis > 0 && spectralAxis < polAxis);
             for (const auto m: matrices) {
                 const auto q = m.second;
                 auto vals = q.getValue();
@@ -5305,8 +5315,47 @@ record* image::restoringbeam(
             }
             return rec.release();
         }
-        else {
+        else if (ret.startsWith("l")) {
+            if (multiBeam) {
+                // consistency checks for per-plane beams
+                const auto hasSpectral = csys.hasSpectralAxis();
+                ThrowIf(
+                    ! hasSpectral && channel >= 0,
+                    "This image does not have a spectral axis, so a negative "
+                    "value must be specified for channel"
+                );
+                auto nChan = ii.nChannels();
+                ThrowIf(
+                    channel >= nChan,
+                    "channel value must be less than the number of channels "
+                    "in the image, which is " + String::toString(nChan)
+                );
+                const auto hasStokes = csys.hasPolarizationAxis();
+                ThrowIf(
+                    ! hasStokes && polarization >= 0,
+                    "This image does not have a polarization axis, so a negative "
+                    "value must be specified for polarization"
+                );
+                auto nStokes = ii.nStokes();
+                ThrowIf(
+                    polarization >= nStokes,
+                    "polarization value must be less than the number of "
+                    "polarization planes in the image, which is "
+                    + String::toString(nStokes)
+                );
+                const auto negPol = polarization < 0;
+                const auto negChan = channel < 0;
+                ThrowIf(
+                    hasSpectral && hasStokes && (negChan != negPol),
+                    "In the case of an image with both spectral and "
+                    "polarization axes, either both channel and polarization "
+                    "must be positive, or both must be negative"
+                );
+            }
             return fromRecord(ii.beamToRecord(channel, polarization));
+        }
+        else {
+            ThrowCc("Unsupported mbret value " + mbret);
         }
     }
     catch (const AipsError& x) {
