@@ -91,11 +91,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsImages->mask()->get( itsMatMask, true );
 
     // Initialize the AspMatrixCleaner.
-    // If it's single channel, this only needs to be computed once.
-    // Otherwise, it needs to be called repeatedly at each minor cycle start to
-    // get psf for each channel
-    if (itsMCsetup)
-    {
+    // this needs to be called repeatedly at each minor cycle start to
+    // get new psf from roadrunner
+    //if (itsMCsetup)
+    //{
       Matrix<Float> tempMat(itsMatPsf);
       itsCleaner.setPsf(tempMat);
       // Initial scales are unchanged and only need to be
@@ -106,20 +105,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // we do not use the shortest baseline approach below b/c of reasons in CAS-940 dated around Jan 2022
       // itsCleaner.getLargestScaleSize(*(itsImages->psf()));
 
-      if (itsPrevPsfWidth != width)
-      {
+      // Commented for now. We can consider save time later for roadrunner
+      ////if (itsPrevPsfWidth != width)
+      ////{
         itsPrevPsfWidth = width;
         itsCleaner.setInitScaleXfrs(width);
-      }
+      ////}
 
       itsCleaner.stopPointMode( itsStopPointMode );
       itsCleaner.ignoreCenterBox( true ); // Clean full image
-      // If it's single channel, we do not do the expensive set up repeatedly
-      if (itsIsSingle)
-        itsMCsetup = false;
-      // Not used. Kept for unit test
-      //Matrix<Float> tempMat1(itsMatResidual);
-      //itsCleaner.setOrigDirty( tempMat1 );
+     
 
       if (itsFusedThreshold < 0)
       {
@@ -128,7 +123,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
       itsCleaner.setFusedThreshold(itsFusedThreshold);
-    }
+    //}
 
     // Parts to be repeated at each minor cycle start....
     itsCleaner.setInitScaleMasks(itsMatMask);
