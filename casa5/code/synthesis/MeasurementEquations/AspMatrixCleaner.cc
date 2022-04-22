@@ -1903,7 +1903,8 @@ void AspMatrixCleaner::getFluxByBins(const vector<Float>& scaleSizes,const vecto
 
 }
 
-void AspMatrixCleaner::setCudaPsf(const Matrix<Float>& psf){
+void AspMatrixCleaner::setCudaPsf(const Matrix<Float>& psf)
+{
   itsCudaXfr=new Matrix<Complex>();
   /*AlwaysAssert(validatePsf(psf), AipsError);
   psfShape_p.resize(0, false);
@@ -1912,17 +1913,128 @@ void AspMatrixCleaner::setCudaPsf(const Matrix<Float>& psf){
   fft.fft0(*itsXfr, psf);*/
 
   
-  (*itsCudaXfr).resize(psf.shape()(0), psf.shape()(1)/2+1); //genie
-  /*Bool ddel;
-  const casacore::Float *p_psf = psf.getStorage(ddel);
-  float *dp_psf = const_cast<float*>(p_psf);
-  casacore::Bool ddelFT;
-  const std::complex<float> *p_itsCudaXfr = itsCudaXfr->getStorage(ddelFT);
-  std::complex<float> *dp_itsCudaXfr = const_cast<std::complex<float>*>(p_itsCudaXfr);
-  cudafftR2C(dp_psf, dp_itsCudaXfr,psf.shape()(0), psf.shape()(1));*/
+  (*itsCudaXfr).resize(psf.shape()(0), psf.shape()(1)/2+1); 
+  
   cudafftR2C(psf, *itsCudaXfr, psf.shape()(0), psf.shape()(1));
+  /*cout << "cudaxfr shapes " << itsCudaXfr->shape() << " psf " << psf.shape() << endl;
+  std::cout << "psf(100,256) " << psf(100,256) << std::endl;
+  std::cout << "psf(256,100) " << psf(256,100) << std::endl;
+  std::cout << "*itsCudaXfr[100][256] " << (*itsCudaXfr)[100][256] << std::endl;
+  std::cout << "*itsCudaXfr[256][100] " << (*itsCudaXfr)[256][100] << std::endl;*/
 
-  cout << "cudaxfr shapes " << itsCudaXfr->shape() << " psf " << psf.shape() << endl;
+  /*Matrix<Complex> itsCudaXfrb(itsCudaXfr->reform(IPosition(2, psf.shape()(0)/2+1, psf.shape()(1))));
+  std::cout << "reshape: itsCudaXfrb[100][256] " << itsCudaXfrb(100,256) << std::endl;
+  std::cout << "reshape: itsCudaXfrb[256][100] " << itsCudaXfrb(256,100) << std::endl;*/
+
+  /* experiment code
+  Matrix<Float> mf(4,4), mfb(4,4);
+  Matrix<Complex> mfFT(4,3);
+
+  for(uInt j=0; j < 4; j++)
+  {
+    for(uInt i=0; i < 4; i++)
+    {
+       mf(i,j) = 1 + i + j*4;
+    }
+  }
+  cudafftR2C(mf, mfFT, 4, 4); // R2C
+
+  for(uInt j=0; j < 4; j++)
+  {
+    for(uInt i=0; i < 4; i++)
+    {
+       cout << "mf(" << i << "," << j << ") = " << mf(i,j) << endl;
+     }
+   }
+
+  for(uInt j=0; j < 3; j++)
+  {
+    for(uInt i=0; i < 4; i++)
+    {
+       cout << "mfFT(" << i << "," << j << ") = " << mfFT(i,j) << endl;
+     }
+  }
+
+  cudafftC2R(mfFT, mfb, 4, 4); // C2R
+
+  for(uInt j=0; j < 4; j++)
+  {
+    for(uInt i=0; i < 4; i++)
+    {
+       cout << "C2R: mfb(" << i << "," << j << ") = " << mfb(i,j)/16 << endl;
+     }
+   }
+
+  Matrix<Float> mf6(6,6), mf6b(6,6);
+  Matrix<Complex> mfFT6(6,4);
+
+  for(uInt j=0; j < 6; j++)
+  {
+    for(uInt i=0; i < 6; i++)
+    {
+       mf6(i,j) = 1 + i + j*6;
+    }
+  }
+  cudafftR2C(mf6, mfFT6, 6, 6);
+
+  for(uInt j=0; j < 6; j++)
+  {
+    for(uInt i=0; i < 6; i++)
+    {
+       cout << "mf6(" << i << "," << j << ") = " << mf6(i,j) << endl;
+     }
+   }
+
+  for(uInt j=0; j < 4; j++)
+  {
+    for(uInt i=0; i < 6; i++)
+    {
+       cout << "mfFT6(" << i << "," << j << ") = " << mfFT6(i,j) << endl;
+     }
+  }
+  
+  cout << "shape " << mfFT.shape() << " " << mfFT6.shape() << endl;
+
+  // this gives a trasposed matrix
+  //Complex(*dp_mfFT6b)[4][6] = reinterpret_cast<Complex(*)[4][6]>(dp_mfFT6);
+
+  
+  //Matrix<Complex> mfFT6b = mfFT6.reform(IPosition(2, 4, 6));
+  Matrix<Complex> mfFT6b(mfFT6.reform(IPosition(2, 4, 6)));
+  //mfFT6.resize(IPosition(2, 4, 6), true);
+
+  for(uInt j=0; j < 6; j++)
+  {
+    for(uInt i=0; i < 4; i++)
+    {
+       //cout << "reshape: mfFT6b(" << i << "," << j << ") = " << (*dp_mfFT6b)[i][j] << endl;
+      cout << "reshape: mfFT6b(" << i << "," << j << ") = " << mfFT6b(i,j) << endl;
+    }
+  }
+
+  FFTServer<Float,Complex> ffttest(mf6.shape());
+  ffttest.flip(mfFT6b, false, false);
+
+  for(uInt j=0; j < 6; j++)
+  {
+    for(uInt i=0; i < 4; i++)
+    {
+       //cout << "reshape: mfFT6b(" << i << "," << j << ") = " << (*dp_mfFT6b)[i][j] << endl;
+      cout << "flip: mfFT6b(" << i << "," << j << ") = " << mfFT6b(i,j) << endl;
+    }
+  }
+
+
+  cudafftC2R(mfFT6, mf6b, 6, 6);
+
+  for(uInt j=0; j < 6; j++)
+  {
+    for(uInt i=0; i < 6; i++)
+    {
+       cout << "C2R: mf6b(" << i << "," << j << ") = " << mf6b(i,j)/36 << endl;
+     }
+  }*/
+
 }
 
 

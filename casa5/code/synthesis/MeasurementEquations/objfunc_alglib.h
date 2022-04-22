@@ -63,7 +63,7 @@ namespace {
     casacore::Bool ddelFT;
     const std::complex<float> *p_output = output.getStorage(ddelFT);
     std::complex<float> *dp_output = const_cast<std::complex<float>*>(p_output);
-    
+
     //cudafftR2C_helper(dp_input, dp_output, NX, NY); 
     //cufft output shape is (nX, nY/2+1)
     cufftHandle plan;
@@ -294,16 +294,12 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
       ////casacore::Matrix<casacore::Complex> AspFT; genie
       ////MyP->fft.fft0(AspFT, Asp); //R2C fft0 AspFT shape is (nX/2+1,nY)
       //auto start = std::chrono::high_resolution_clock::now();
-      cudafftR2C(Asp, AspFT, nX, nY);
-      //std::cout << "Asp[0][0] " << Asp[0][0] << std::endl;
-      //std::cout << "AspFT[0][0] " << AspFT[0][0] << std::endl;
-      /*casacore::Bool ddel;
-      const casacore::Float *p_Asp = Asp.getStorage(ddel);
-      float *dp_Asp = const_cast<float*>(p_Asp);
-      casacore::Bool ddelFT;
-      const std::complex<float> *p_AspFT = AspFT.getStorage(ddelFT);
-      std::complex<float> *dp_AspFT = const_cast<std::complex<float>*>(p_AspFT);
-      cudafftR2C(dp_Asp, dp_AspFT, nX, nY); //cufft dp_AspFT shape is (nX, nY/2+1)*/
+      cudafftR2C(Asp, AspFT, nX, nY); //cufft AspFT shape is (nX, nY/2+1)
+      
+      /*std::cout << "Asp(100,256) " << Asp(100,256) << std::endl;
+      std::cout << "Asp(256,100) " << Asp(256,100) << std::endl;
+      std::cout << "AspFT[100][256] " << AspFT[100][256] << std::endl;
+      std::cout << "AspFT[256][100] " << AspFT[256][100] << std::endl;*/
       
       casacore::Matrix<casacore::Complex> cWork;
       cWork = AspFT * itsPsfFT;
@@ -311,27 +307,18 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
 
       ////MyP->fft.fft0(AspConvPsf, cWork, false); //C2R
       cudafftC2R(cWork, AspConvPsf, nX, nY);
-      //std::cout << "cWork[0][0] " << cWork[0][0] << std::endl;
-      //std::cout << "AspConvPsf[0][0] " << AspConvPsf[0][0] << std::endl;
-      /*casacore::Bool cddel;
-      const std::complex<float> *p_cWork = cWork.getStorage(cddel);
-      std::complex<float> *dp_cWork = const_cast<std::complex<float>*>(p_cWork);
-      casacore::Bool cddelFT;
-      const casacore::Float *p_AspConvPsf = AspConvPsf.getStorage(cddelFT);
-      float *dp_AspConvPsf = const_cast<float*>(p_AspConvPsf);
-      cudafftC2R(dp_cWork, dp_AspConvPsf, nX, nY);*/
 
-      /*Asp.freeStorage(p_Asp, ddel);
-      AspFT.freeStorage(p_AspFT, ddelFT);
-      cWork.freeStorage(p_cWork, cddel);
-      AspConvPsf.freeStorage(p_AspConvPsf, cddelFT);*/
       //auto stop = std::chrono::high_resolution_clock::now();
       //auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start) ;
       //std::cout << "cufft total runtime " << duration.count() << " us" << std::endl;
-      //std::cout << "AspConvPsf(100,256) " << AspConvPsf(100,256) << std::endl;
-      //std::cout << "AspConvPsf(256,100) " << AspConvPsf(256,100) << std::endl;
+      ////std::cout << "AspConvPsf(100,256) " << AspConvPsf(100,256)/(nX*nY) << std::endl;
+      ////std::cout << "AspConvPsf(256,100) " << AspConvPsf(256,100)/(nX*nY) << std::endl;
 
-      ////MyP->fft.flip(AspConvPsf, false, false); //need this genie
+      AspConvPsf = AspConvPsf/(nX*nY); //cufftC2R needs normalization to match fft0
+      MyP->fft.flip(AspConvPsf, false, false); //need this genie
+
+      ////std::cout << "flip: AspConvPsf(100,256) " << AspConvPsf(100,256) << std::endl;
+      ////std::cout << "flip: AspConvPsf(256,100) " << AspConvPsf(256,100) << std::endl;
 
       // gradient. 0: amplitude; 1: scale
       // returns the gradient evaluated on x
@@ -350,7 +337,9 @@ inline void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib:
 
       //MyP->fft.fft0(dAspConvPsf, dcWork, false); //C2R
       cudafftC2R(dcWork, dAspConvPsf, nX, nY);
-      ////MyP->fft.flip(dAspConvPsf, false, false); //need this genie
+
+      dAspConvPsf = dAspConvPsf/(nX*nY); //cufftC2R needs normalization to match fft0
+      MyP->fft.flip(dAspConvPsf, false, false); //need this genie
     } // end get amp * AspenConvPsf
 
     // reset grad to 0. This is important to get the correct optimization.
