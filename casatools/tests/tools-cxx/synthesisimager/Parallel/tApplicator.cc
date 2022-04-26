@@ -71,9 +71,14 @@ void TestAlgorithm::get(){
       cout << "got aFour " << '\n';
       casa::applicator.get(aFive);
       cout << "got aFive " << '\n';
-
       casa::applicator.get(rec);
-      cout << "got record: " << rec << '\n';
+      cerr << "Got simple record" << endl;
+      for (uInt k=1; k < 100 ; ++k){
+        casa::applicator.get(rec);
+        cerr << "Got record with " << k*1048576 << " array" << endl;
+      }
+      //casa::applicator.get(rec);
+      //cout << "got record: " << rec << '\n';
 
 
       DComplex val;
@@ -190,13 +195,19 @@ int main(Int argc, Char *argv[]){
       Record rec;
       rec.define("field_a", "example");
       rec.define("field_b", 3.45);
-      rec.define("field_c", aFour);
+      
       Record subrec;
       subrec.define("fs1", true);
       subrec.define("fs2", "bla1 bla2");
       subrec.define("fs3", aOne);
       rec.defineRecord("field_d", subrec);
       casa::applicator.put(rec);
+      for (uInt k=1; k < 100 ; ++k){
+        Vector<Complex> bigArray(1048576*k, Complex(1.0,0));
+        rec.define("field_c", bigArray);
+        cerr << "put rec with " << 1048576*k << " elements array " << endl; 
+        casa::applicator.put(rec);
+      }
 
       // send a bunch of items
       DComplex val(3.4, -5.6);

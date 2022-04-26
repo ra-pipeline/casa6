@@ -30,6 +30,7 @@
 #include <casa/Containers/Record.h>
 #include <casa/IO/AipsIO.h>
 #include <casa/IO/MemoryIO.h>
+#include <casa/IO/SerializeHelper.h>
 
 #include <synthesis/Parallel/MPITransport.h>
 #include <synthesis/Parallel/MPIError.h>
@@ -231,20 +232,126 @@ Int MPITransport::put(const Bool &b){
    return(0);
 }
 
+// #define MPIT_CHUNK_SIZE 130888 // 131016 = 2^17 - 56 // I guess that MPI uses a 56 byte overhead, plus 128 for a little more breathing room
+// #define MPIT_CHUNK_SIZE 131072
+#define MPIT_CHUNK_SIZE 4096
+
+// Int MPITransport::put(const Record &r){
+//    setDestAndTag(sendTo, myOp);
+//    MemoryIO buffer;
+//    AipsIO rBuf(&buffer);
+//    rBuf.putstart("MPIRecord",1);
+//    rBuf << r;
+//    rBuf.putend();
+//     uInt bytes2send=rBuf.getpos();
+//     uInt bytesSent = 0;
+//     cerr << "Bytes 2 send " << bytes2send << endl;
+//     uInt nchunks = bytes2send / MPIT_CHUNK_SIZE;
+//     // warning: sstat set but not used!
+//     Int sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
+//     // sstat = MPI_Send((void *)buffer.getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp,
+//     //                  MPI_COMM_WORLD);
+//     void *mpibuff = (void *)buffer.getBuffer();
+//     while (bytesSent < bytes2send) {
+//         uInt bytesLeft = bytes2send - bytesSent;
+//         uInt cnt = (bytesLeft > MPIT_CHUNK_SIZE) ? MPIT_CHUNK_SIZE : bytesLeft;
+//         sstat = MPI_Send(mpibuff+bytesSent, cnt, MPI_UNSIGNED_CHAR, sendTo, myOp, MPI_COMM_WORLD);
+//         bytesSent += cnt;
+//     }
+//    (void) sstat; // warning: unused sstat
+//    return(0);
+// }
+
 Int MPITransport::put(const Record &r){
-   setDestAndTag(sendTo, myOp);
-   MemoryIO buffer;
-   AipsIO rBuf(&buffer);
-   rBuf.putstart("MPIRecord",1);
-   rBuf << r;
-   rBuf.putend();
-    uInt bytes2send=rBuf.getpos();
-   // warning: sstat set but not used!
-   Int sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
-   sstat = MPI_Send((void *)buffer.getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp,
-                    MPI_COMM_WORLD);
-   (void) sstat; // warning: unused sstat
-   return(0);
+    uInt chunkSize = 4096;
+    if (const char* chunksize_p = std::getenv("SERIALIZEHELPER_CHUNKSIZE"))
+    {
+        string chunksize_str(chunksize_p);
+        if (chunksize_str.compare("BIG") == 0) {
+            chunkSize = 131072;
+        }
+    }
+
+    int ll = SerializeHelper::getLogLevel();
+    setDestAndTag(sendTo, myOp);
+    MemoryIO buffer(1048576, 1048576);
+    AipsIO rBuf(&buffer);
+    rBuf.putstart("MPIRecord", 1);
+    uInt wholeSize, bytes2send, bytesSent = 0;
+    Int sstat;
+
+    if (const char* putmethod_p = std::getenv("SERIALIZEHELPER_PUTMETHOD"))
+    {
+        string putmethod(putmethod_p);
+        if (putmethod.compare("WHOLE") == 0) {
+
+            MemoryIO tmpbuf(chunkSize, 4096);
+            AipsIO rTmpBuf(&tmpbuf);
+            rTmpBuf.putstart("MPIRecord", 1);
+            r.putRecord(rTmpBuf);
+            wholeSize = rTmpBuf.getpos();
+            void *mpibuff = (void *)tmpbuf.getBuffer();
+            while (wholeSize > bytesSent) {
+                if (ll >= 1) cerr << "wholeSize: " << wholeSize << ", bytesSent: " << bytesSent << endl;
+                bytes2send = (wholeSize - bytesSent < 4096) ? (wholeSize - bytesSent) : 4096;
+                if (ll >= 1) cerr << "sending bytes2send " << bytes2send << endl;
+                sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
+                if (ll >= 1) cerr << "sending " << bytes2send << " bytes" << endl;
+                sstat = MPI_Send(mpibuff+bytesSent, bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp, MPI_COMM_WORLD);
+                bytesSent += bytes2send;
+            }
+            bytes2send = 0;
+            if (ll >= 1) cerr << "sending 'end code' " << bytes2send << endl;
+            sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
+            tmpbuf.clear();
+            cerr << "sent " << bytesSent << endl;
+
+        } else if (putmethod.compare("CHUNKS") == 0) {
+
+            int iteration = 0;
+            SerializeHelper sh(chunkSize, buffer);
+            do {
+                // write the next chunk into the memory buffer
+                // std::cerr << "..MPITransport put record (" << iteration << ") " << bytesSent << "/" << wholeSize << std::endl;
+                r.putRecord(rBuf, &sh);
+
+                // send the data
+                // warning: sstat set but not used!
+                bytes2send = rBuf.getpos();
+                if (ll >= 1) std::cerr << "..MPITransport::putRecord bytes2send " << bytes2send << std::endl;
+                if (bytes2send > 0) {
+                    if (ll >= 1) std::cerr << "..MPITransport::putRecord.A sending bytes2send " << bytes2send << std::endl;
+                    sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
+                    if (ll >= 1) std::cerr << "..MPITransport::putRecord.A sending " << bytes2send << " bytes" << std::endl;
+                    sstat = MPI_Send((void *)buffer.getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp, MPI_COMM_WORLD);
+                    bytesSent += bytes2send;
+                } else {
+                    rBuf.putend();
+                    bytes2send = rBuf.getpos();
+                    if (ll >= 1) std::cerr << "..MPITransport::putRecord.B end length " << bytes2send << std::endl;
+                    if (bytes2send > 0) {
+                        if (ll >= 1) std::cerr << "..MPITransport::putRecord.B sending bytes2send " << bytes2send << std::endl;
+                        sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
+                        if (ll >= 1) std::cerr << "..MPITransport::putRecord.B sending " << bytes2send << " bytes" << std::endl;
+                        sstat = MPI_Send((void *)buffer.getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp, MPI_COMM_WORLD);
+                        bytesSent += bytes2send;
+                    }
+                    bytes2send = 0;
+                    if (ll >= 1) std::cerr << "..MPITransport::putRecord.B sending 'end signal' bytes2send " << bytes2send << std::endl;
+                    sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
+                }
+                if (ll >= 1) std::cerr << "..MPITransport sent " << bytes2send << "/" << bytesSent << std::endl;
+
+                // prepare for the next write
+                sh.clearMemory();
+            } while (bytes2send > 0);
+            std::cerr << "..MPITransport total bytesSent " << bytesSent << std::endl;
+
+        }
+    }
+
+    (void) sstat; // warning: unused sstat
+    return(0);
 }
 
 Int MPITransport::put(const String &s){
@@ -454,23 +561,79 @@ Int MPITransport::get(Bool &b){
    return(status.MPI_SOURCE);
 }
 
+// Int MPITransport::get(Record &r){
+//    MPI_Status status;
+//    (void) status; // warning: unused status
+//    setSourceAndTag(getFrom, myOp);
+//    // Get the size of the record in bytes
+//     uInt bytes2Receive;
+//     uInt bytesReceived = 0;
+//     MPI_Recv(&bytes2Receive, 1, MPI_UNSIGNED, getFrom, myOp, MPI_COMM_WORLD, &status);
+//     uInt nchunks = bytes2Receive / MPIT_CHUNK_SIZE;
+//     // Now fill the buffer full of bytes from the record
+//     uChar mpibuff[bytes2Receive];
+//     // MPI_Recv(mpibuff, bytes2Receive, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
+//     while (bytesReceived < bytes2Receive) {
+//         uInt bytesLeft = bytes2Receive - bytesReceived;
+//         uInt cnt = (bytesLeft > MPIT_CHUNK_SIZE) ? MPIT_CHUNK_SIZE : bytesLeft;
+//         MPI_Recv(&mpibuff[bytesReceived], cnt, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
+//         bytesReceived += cnt;
+//     }
+//     MemoryIO nBuf(&mpibuff, bytesReceived);
+//    AipsIO rBuf(&nBuf);
+//    uInt version = rBuf.getstart("MPIRecord");
+//    (void)version; // warning: unused version
+//    rBuf >> r;
+//    rBuf.getend();
+//    return(0);
+// }
+
 Int MPITransport::get(Record &r){
-   MPI_Status status;
-   (void) status; // warning: unused status
-   setSourceAndTag(getFrom, myOp);
-   // Get the size of the record in bytes
-   uInt bytesSent;
-   MPI_Recv(&bytesSent, 1, MPI_UNSIGNED, getFrom, myOp, MPI_COMM_WORLD, &status);
-   // Now fill the buffer full of bytes from the record
-   uChar buffer[bytesSent];
-   MPI_Recv(buffer, bytesSent, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
-   MemoryIO nBuf(&buffer, bytesSent);
-   AipsIO rBuf(&nBuf);
-   uInt version = rBuf.getstart("MPIRecord");
-   (void)version; // warning: unused version
-   rBuf >> r;
-   rBuf.getend();
-   return(0);
+    int ll = SerializeHelper::getLogLevel();
+    MPI_Status status;
+    (void) status; // warning: unused status
+    setSourceAndTag(getFrom, myOp);
+    // std::vector<uChar> buffer(8388608);
+    void *buffer = malloc(8388608);
+    uInt bytes2Receive, bytesReceived = 0, buffSize = 8388608;
+
+    // receive the record in chunks
+    do
+    {
+        MPI_Recv(&bytes2Receive, 1, MPI_UNSIGNED, getFrom, myOp, MPI_COMM_WORLD, &status);
+        if (ll >= 1) cerr << "..MPITransport::getRecord preparing to receive " << bytes2Receive << " bytes" << endl;
+        if (bytes2Receive > 0) {
+            if (buffSize < bytesReceived + bytes2Receive) {
+                if (buffSize+8388608 < bytesReceived + bytes2Receive)
+                    buffSize = bytesReceived + bytes2Receive;
+                else
+                    buffSize += 8388608;
+                // buffer.resize(buffSize);
+                buffer = realloc(buffer, buffSize);
+            }
+            if (ll >= 1) cerr << "..MPITransport::getRecord receiving " << bytes2Receive << " bytes" << endl;
+            // void *mpibuffer = (void*)buffer.data();
+            // MPI_Recv(mpibuffer+bytesReceived, bytes2Receive, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
+            MPI_Recv(buffer+bytesReceived, bytes2Receive, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
+            bytesReceived += bytes2Receive;
+            if (ll >= 1) cerr << "..MPITransport::getRecord cummulative bytesReceived " << bytesReceived << endl;
+        }
+    } while (bytes2Receive > 0);
+    cerr << "..MPITransport::getRecord total bytesReceived " << bytesReceived << endl;
+
+    // fill the record
+    // MemoryIO nBuf(buffer.data(), bytesReceived);
+    MemoryIO nBuf(buffer, bytesReceived);
+    AipsIO rBuf(&nBuf);
+    if (ll >= 1) cerr << "..MPITransport::getRecord get start" << endl;
+    uInt version = rBuf.getstart("MPIRecord");
+    (void)version; // warning: unused version
+    if (ll >= 1) cerr << "..MPITransport::getRecord fill record" << endl;
+    rBuf >> r;
+    if (ll >= 1) cerr << "..MPITransport::getRecord get end" << endl;
+    rBuf.getend();
+    free(buffer);
+    return(0);
 }
 
 Int MPITransport::get(String &s){
