@@ -1697,7 +1697,7 @@ def get_tp_libs():
     return [
             'sqlite3','xslt','xml2','xerces-c','fftw3f_threads','fftw3f', 'fftw3_threads',
             'fftw3','lapack','wcs','cfitsio','rpfits','blas'
-        ] + get_grpc_libs() + ['readline', 'gfortran', 'dl'] + mpi_libs + [f"python{pyversion}m"]
+        ] + get_grpc_libs() + ['readline', 'gfortran', 'dl'] + mpi_libs
 
 def get_gfortran_lib_path( ):
     proc = Popen([ props['build.compiler.fortran'], "-print-search-dirs"], stdout=PIPE, stderr=PIPE )
