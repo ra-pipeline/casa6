@@ -15,6 +15,8 @@
 #include <iomanip>
 #include <quanta_cmpt.h>
 
+#include <casacore/casa/BasicSL/STLIO.h>
+
 #include <casa/BasicSL/String.h>
 #include <casa/Quanta/QC.h>
 #include <casa/Quanta/UnitMap.h>
@@ -174,43 +176,39 @@ quanta::convertdop(const ::casac::variant& v, const std::string& outunit)
 }
 
 // quantity from value v and units name
-::casac::record*
-quanta::quantity(const ::casac::variant& v, const std::string& unitname)
-{
-  if(v.type()==::casac::variant::DOUBLE) {
-    return recordFromQuantity(casacore::Quantity(v.toDouble(),String(unitname)));
-  }
-  if(v.type()==::casac::variant::DOUBLEVEC) {
-    return recordFromQuantity(Quantum<Vector<Double> >(v.toDoubleVec(),
-						       String(unitname)));
-  }
-  if(v.type()==::casac::variant::INT) {
-    return recordFromQuantity(casacore::Quantity(v.toDouble(),String(unitname)));
-  }
-  if(v.type()==::casac::variant::INTVEC) {
-    return recordFromQuantity(Quantum<Vector<Double> >(v.toDoubleVec(),
-						       String(unitname)));
-  }
-  QuantumHolder qh = quantumHolderFromVar(v);
-  if (qh.isQuantumVectorDouble() ) {
-    Quantum<Vector<Double> > qv = qh.asQuantumVectorDouble();    
-    return recordFromQuantity(qv);
-  } else {
-    return recordFromQuantity(casaQuantity(v));
-  }
+record* quanta::quantity(const variant& v, const std::string& unitname) {
+    auto vtype = v.type();
+    if (vtype == variant::DOUBLE) {
+        return recordFromQuantity(
+            casacore::Quantity(v.toDouble(),String(unitname))
+        );
+    }
+    if (vtype == variant::DOUBLEVEC) {
+        cout << "type is doublevec" << endl;
+        cout << "shape " << v.arrayshape() << endl;
+        return recordFromQuantity(
+            Quantum<Vector<Double>>(v.toDoubleVec(), String(unitname))
+        );
+    }
+    if (vtype == variant::INT) {
+        return recordFromQuantity(
+            casacore::Quantity(v.toDouble(), String(unitname))
+        );
+    }
+    if (vtype == variant::INTVEC) {
+        return recordFromQuantity(
+            Quantum<Vector<Double>>(v.toDoubleVec(), String(unitname))
+        );
+    }
+    QuantumHolder qh = quantumHolderFromVar(v);
+    if (qh.isQuantumVectorDouble()) {
+        auto qv = qh.asQuantumVectorDouble();    
+        return recordFromQuantity(qv);
+    }
+    else {
+        return recordFromQuantity(casaQuantity(v));
+    }
 }
-
-//::casac::record*
-//quanta::quant(const double v, const std::string& name)
-//{
-//  return recordFromQuantity(casacore::Quantity(v,String(name)));
-//}
-
-//::casac::record* 
-//quanta::quantv(const std::vector<double>& v, const std::string& name)
-//{
-//  return recordFromQuantity(Quantum<Vector<Double> >(v,String(name)));
-//}
 
 // get value of quantity or quantity array
 std::vector<double>
