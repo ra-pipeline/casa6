@@ -251,78 +251,22 @@ def __do_beam_quants(high, low):
             # return scalars
             return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
     else:
-        low_beams = low['ia'].restoringbeam(-1, -1)
+        low_beams = low['ia'].restoringbeam(-1, -1, mbret='matrix')
+        _qa = quantity()
+        low_bmaj = da.from_array(
+                _qa.convert(_qa.quantity(low_beams['major']), 'rad')['value']
+            )
+        low_bmin = da.from_array(
+                _qa.convert(_qa.quantity(low_beams['minor']), 'rad')['value']
+            )
+        pa_rad = da.from_array(
+               _qa.convert(_qa.quantity(low_beams['pa']), 'rad')['value']
+            )
+       low_sin_pa = da.sin(pa_rad)
+       low_cos_pa = da.cos(pa_rad)
     # else at least on image has per-plane beams
     # add degenerate axes to fill the direction axes positions
     beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis])
-    # ndim = len(low['shape'])
-    # beam_array_shape = ndim * [1]
-    # beam_array_shape[2:] = low['shape'][2:]
-    beam_array_shape = beam_ratio.shape
-    ctypes = high['ctypes']
-    spectral = ctypes.index('Spectral') if 'Spectral' in ctypes else -1
-    stokes = ctypes.index('Stokes') if 'Stokes' in ctypes else -1
-    if spectral == -1 and stokes == -1:
-        raise RuntimeError(
-            'Can find neither spectral nor stokes axes in an image '
-            'that has per-plane beams. Something is inconsistent'
-        )
-    # if both have per-plane beams, it doesn't matter which is used
-    # for multi_beam
-    multi_beam = low['beam'] if high_single_beam else high['beam']
-    nchan = multi_beam['nChannels']
-    nstokes = multi_beam['nStokes']
-    if not low_single_beam:
-        low_bmaj = np.zeros(beam_array_shape)
-        low_bmin = np.zeros(beam_array_shape)
-        low_sin_pa = np.zeros(beam_array_shape)
-        low_cos_pa = np.zeros(beam_array_shape)
-    ha = high_beam_area
-    la = low_beam_area
-    if ndim == 3:
-        has_spectral = spectral > 0
-        n = nchan if has_spectral else nstokes
-        chan = 0
-        stokes = 0
-        for i in range(n):
-            if has_spectral:
-                chan = i
-            else:
-                stokes = i
-            if not high_beam_area:
-                # ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-            if not low_beam_area:
-                # la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-                # beam_ratio[:, :, i] = ha/la
-                (
-                        low_bmaj[:, :, i], low_bmin[:,:,i], low_sin_pa[:,:,i], low_cos_pa[:,:,i]
-                    ) = __beam_parts(low_beams[f'*{i}'])
-    else:
-        # ndim must be 4
-        if spectral < 0 or stokes < 0:
-            raise RuntimeError(
-                'Cannot find one of either the spectral or stokes axis '
-                'in a 4-d image'
-            )
-        spectral_is_first = spectral == 2
-        for i in range(nchan):
-            for j in range(nstokes):
-                chan = i if spectral_is_first else j
-                stokes = j if spectral_is_first else i
-                if not high_beam_area:
-                    # ha = high['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-                if not low_beam_area:
-                    # la = low['ia'].beamarea(channel=chan, polarization=stokes)[as2]
-                    (
-                        low_bmaj[:, :, i,j], low_bmin[:,:,i,j],
-                        low_sin_pa[:,:,i,j], low_cos_pa[:,:,i,j]
-                    ) = __beam_parts(low_beams[f'*{chan}'][f'*{stokes}'])
-                # beam_ratio[:,:,i,j] = ha/la
-    # beam_ratio = da.from_array(beam_ratio)
-    low_bmaj = da.from_array(low_bmaj)
-    low_bmin = da.from_array(low_bmin)
-    low_sin_pa = da.from_array(low_sin_pa)
-    low_cos_pa = da.from_array(low_cos_pa)
     return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa 
 
 
@@ -364,6 +308,7 @@ def __create_uv_array(shape, inc):
 def __beam_parts(beam):
     """
     for computation of w
+    bmaj and bmin in radians are returned
     """
     _qa = quanta()
     bmaj_rad = _qa.convert(_qa.quantity(beam['major']), 'rad')['value']
