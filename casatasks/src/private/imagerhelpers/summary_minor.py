@@ -41,7 +41,6 @@ class SummaryMinor:
     """
     #                           0           1          2            3              4          5       6      7                  8                9               10                11 "No Mask"      12           13         14           15         16         17              18
     rowDescriptionsOldOrder = ["iterDone", "peakRes", "modelFlux", "cycleThresh", "deconId", "chan", "stoke", "cycleStartIters", "startIterDone", "startPeakRes", "startModelFlux", "startPeakResNM", "peakResNM", "masksum", "mpiServer", "peakMem", "runtime", "multifieldId", "stopCode"]
-    rowDescriptions13683    = ["iterDone", "peakRes", "modelFlux", "cycleThresh", "deconId", "chan"]
     # rowDescriptions does not include {"multifieldId", "chan", "stoke", "deconId"}, and so the returned dictionary will not include those values in the summary keys
     rowDescriptions         = ["startIterDone", "iterDone", "startPeakRes", "peakRes", "startModelFlux", "modelFlux", "startPeakResNM", "peakResNM", "cycleThresh", "cycleStartIters", "masksum", "mpiServer", "peakMem", "runtime", "stopCode"]
     rowStartDescs           = ["startIterDone",             "startPeakRes",            "startModelFlux",              "startPeakResNM"]
@@ -80,10 +79,7 @@ class SummaryMinor:
         """ Get a sorted list of available outlier field ids in the given matrix """
 
         # edge case: running with MPI and CAS-13683 hasn't been fixed yet
-        availRows = SummaryMinor.getRowDescriptionsOldOrder()
-        if not "multifieldId" in availRows:
-            return [0] # can't differentiate multiple fields from available data, assume one field
-
+        availRows = SummaryMinor.rowDescriptionsOldOrder
         multifieldIdx = availRows.index("multifieldId")
         nrows = matrix.shape[0]
         ncols = matrix.shape[1]
@@ -93,9 +89,7 @@ class SummaryMinor:
 
     def _getSingleFieldMatrix(matrixIn, fieldId):
         """ Create a new matrix to hold all the values of the given matrix, but only for the given outlier field id """
-        availRows = SummaryMinor.getRowDescriptionsOldOrder()
-        if not "multifieldId" in availRows:
-            return matrixIn
+        availRows = SummaryMinor.rowDescriptionsOldOrder
         multifieldIdx = availRows.index("multifieldId")
         nrowsIn = matrixIn.shape[0]
         ncolsIn = matrixIn.shape[1]
@@ -118,47 +112,15 @@ class SummaryMinor:
 
         return matrixOut
 
-    def useSmallSummaryminor(ignored_parameter=None):
-        """Temporary CAS-13683 workaround"""
-        if ('USE_SMALL_SUMMARYMINOR' in os.environ):
-            uss = os.environ['USE_SMALL_SUMMARYMINOR'].lower()
-            if (uss == "true"):
-                return True
-        return False
-
-    def _getRowDescriptionsOldOrder(useSmallSummaryminor):
-        """Temporary CAS-13683 workaround"""
-        if (useSmallSummaryminor):
-            return SummaryMinor.rowDescriptions13683
-        return SummaryMinor.rowDescriptionsOldOrder
-
-    def getRowDescriptionsOldOrder():
-        """ Retrieves brief descriptions of the available minor cycle summary rows, in the old (matrix) order. """
-        return SummaryMinor._getRowDescriptionsOldOrder(SummaryMinor.useSmallSummaryminor())
-
-    def _getRowDescriptions(useSmallSummaryminor):
-        """Temporary CAS-13683 workaround"""
-        ret = SummaryMinor.rowDescriptions
-        availRows = SummaryMinor._getRowDescriptionsOldOrder(useSmallSummaryminor)
-        ret = list(filter(lambda x: x in availRows, ret))
-        return ret
-
     def getRowDescriptions():
         """ Retrieves brief descriptions of the available minor cycle summary rows """
-        return SummaryMinor._getRowDescriptions(SummaryMinor.useSmallSummaryminor())
-
-    def _getRowStartDescs(useSmallSummaryminor):
-        """Temporary CAS-13683 workaround"""
-        ret = SummaryMinor.rowStartDescs
-        availRows = SummaryMinor._getRowDescriptionsOldOrder(useSmallSummaryminor)
-        ret = list(filter(lambda x: x in availRows, ret))
-        return ret
+        return copy.deepcopy(SummaryMinor.rowDescriptions)
 
     def getRowStartDescs():
         """ Retrieves abreviated names of the available minor cycle summary "start" rows.
 
         These are the rows that catalog the values at the beggining of a minor cycle (pre-deconvolution). """
-        return SummaryMinor._getRowStartDescs(SummaryMinor.useSmallSummaryminor())
+        return copy.deepcopy(SummaryMinor.rowStartDescs)
 
     def indexMinorCycleSummaryBySubimage(matrix):
         """ Re-indexes matrix from [row,column] to [channel,stokes,row,cycle]. 
@@ -168,37 +130,15 @@ class SummaryMinor:
         # get some properties of the summary_minor matrix
         nrows = matrix.shape[0]
         ncols = matrix.shape[1]
-        uss = SummaryMinor.useSmallSummaryminor() # Temporary CAS-13683 workaround
-        import sys
-        oldChanIdx = SummaryMinor.getRowDescriptionsOldOrder().index("chan")
-        if not uss:
-            oldStokeIdx  = SummaryMinor.getRowDescriptionsOldOrder().index("stoke")
+        oldChanIdx = SummaryMinor.rowDescriptionsOldOrder
+        oldStokeIdx  = SummaryMinor.rowDescriptionsOldOrder
         chans = list(np.sort(np.unique(matrix[oldChanIdx])))
         chans = [int(x) for x in chans]
-        if uss:
-            stokes = [0]
-        else:
-            stokes = list(np.sort(np.unique(matrix[oldStokeIdx])))
-            stokes = [int(x) for x in stokes]
+        stokes = list(np.sort(np.unique(matrix[oldStokeIdx])))
+        stokes = [int(x) for x in stokes]
         ncycles = 0
         if len(chans) > 0 and len(stokes) > 0:
             ncycles = int( ncols / (len(chans)*len(stokes)) )
-            if uss:
-                try:
-                    from casampi.MPIEnvironment import MPIEnvironment
-                    if MPIEnvironment.is_mpi_enabled:
-                        # This is necessary because we may have an odd number of "channels" due to each process getting only a subchunk.
-                        # Example:
-                        #     Process 1 gets stokes 0-1, process 2 gets stokes 2
-                        #     Each of them assigns channel id = chan + stoke * nsubstokes
-                        #     Process 1 assigns channel ids [0,2], Process 2 assigns channel id 0.
-                        # This hack is not needed when not using a small summary minor because we have the extra knowledge of the stokes, instead of mapping stokes + channels onto chunks.
-                        chanslist = matrix[oldChanIdx].tolist()
-                        for chan in chans:
-                            singlechan_occurances = list(filter(lambda x: x == chan, chanslist))
-                            ncycles = max(ncycles, len(singlechan_occurances))
-                except ModuleNotFoundError as e:
-                    raise
 
         # ret is the return dictionary[chans][stokes][rows][cycles]
         # cummulativeCnt counts how many cols we've read for each channel/stokes/row
@@ -209,13 +149,10 @@ class SummaryMinor:
 
         # reindex based on subimage index (aka chan/stoke index)
         for desc in SummaryMinor.getRowDescriptions():
-            oldRowIdx = SummaryMinor.getRowDescriptionsOldOrder().index(desc)
+            oldRowIdx = SummaryMinor.rowDescriptionsOldOrder
             for colIdx in range(ncols):
                 chan = int(matrix[oldChanIdx][colIdx])
-                if uss:
-                    stoke = 0
-                else:
-                    stoke = int(matrix[oldStokeIdx][colIdx])
+                stoke = int(matrix[oldStokeIdx][colIdx])
                 val = matrix[oldRowIdx][colIdx]
                 cummulativeCol = int(cummulativeCnt[chan][stoke][desc][0]) # const 0: cummulativeCnt doesn't make use of 'cycle' index from copied ret structure
                 ret[chan][stoke][desc][cummulativeCol] = val
@@ -227,7 +164,7 @@ class SummaryMinor:
         calc_iterdone_deltas = True if (calc_iterdone_deltas == None) else calc_iterdone_deltas
         keep_startvals       = True if (keep_startvals == None)       else keep_startvals
         ret = summaryminor_dict
-        availRows = SummaryMinor.getRowDescriptionsOldOrder()
+        availRows = SummaryMinor.rowDescriptionsOldOrder
 
         if (calc_iterdone_deltas) and ("startIterDone" in availRows):
             for chan in ret:

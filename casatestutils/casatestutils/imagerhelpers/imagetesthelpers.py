@@ -34,7 +34,6 @@ if is_CASA6:
     _ia  = casatools.image()
     _cb = casatools.calibrater()
     from casatasks import casalog
-    from casatasks.private.imagerhelpers.summary_minor import SummaryMinor
 
     casampi_imported = False
     import importlib
@@ -290,18 +289,11 @@ class TestHelpers:
         if 'summaryminor' in summ:
             sm = summ['summaryminor'][0] # 0: just look at the first field of the multifield images
             chans, stokes, ncycles = self._get_summary_minor_keys(sm)
-            uss = SummaryMinor.useSmallSummaryminor() # Temporary CAS-13683 workaround
             ret = (chans[0], stokes[0])
             prev_chan = None
             for chan in chans:
                 for stoke in stokes:
                     tmp_iterdone = sm[chan][stoke]['iterDone'][0]
-                    if uss and (prev_chan != None):
-                        # horible hackaround of CAS-13683 to deal with not have access to 'startIterDone'
-                        # get the number of iterations done for just this channel
-                        prev_iterdone = sm[prev_chan][stoke]['iterDone'][0]
-                        if (prev_iterdone <= tmp_iterdone):
-                            tmp_iterdone -= prev_iterdone
                     if (tmp_iterdone > 0):
                         return (chan, stoke)
                 prev_chan = chan
@@ -316,19 +308,12 @@ class TestHelpers:
         if 'summaryminor' in summ:
             sm = summ['summaryminor'][0] # 0: just look at the first field of the multifield images
             chans, stokes, ncycles = self._get_summary_minor_keys(sm)
-            uss = SummaryMinor.useSmallSummaryminor() # Temporary CAS-13683 workaround
             ret = (chans[0], stokes[0], 0) # 0: cycle 0
             prev_chan = None
             for chan in chans:
                 for stoke in stokes:
                     for cycle in range(ncycles):
                         tmp_iterdone = sm[chan][stoke]['iterDone'][cycle]
-                        if uss and (prev_chan != None):
-                            # horible hackaround of CAS-13683 to deal with not have access to 'startIterDone'
-                            # get the number of iterations done for just this channel
-                            prev_iterdone = sm[prev_chan][stoke]['iterDone'][cycle]
-                            if (prev_iterdone <= tmp_iterdone):
-                                tmp_iterdone -= prev_iterdone
                         if (tmp_iterdone > 0):
                             ret = (chan, stoke, cycle)
                 prev_chan = chan
