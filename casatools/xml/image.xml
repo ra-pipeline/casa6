@@ -8472,32 +8472,46 @@ image {\sff zz1}.
     <returns type="record">record or fail</returns>
 <description>
 
-This function gets the restoring beam(s), if any. If the image has a traditional
-restoring beam, that is returned no matter what channel and polarization are set to.
-If the image has per-plane beams and at least one of channel or polarization is
-set to a non-negative value, the beam for that particular plane is returned. In both
-these cases, the returned record contains fields 'major', 'minor' and
-'postionangle'.  Each of these fields contains a quantity.
+This function returns the restoring beam(s), if any, of the attahced image. If
+the image has a traditional restoring beam, that is returned no matter what
+channel and polarization are set to. If the image has per-plane beams and both
+spectral and polarization axes, and if both channel and polarization are set to
+non-negative values, the beam for that particular plane is returned. Note that
+in this case, if one of channel and polarization is set to a non-negative value
+and the other is set to a negative value, an exception will be thrown. In the
+case where an image has only one of either a spectral or polarization axis, in
+order to return a beam for a specified plane, a non-negative value must be
+specified for the parameter representing the extant axis, while a negative
+value must be specified for the parameter that represents the non-extant axis.
+In the case of only one of these axes being present and non-negative values are
+specified for both the channel and polarization parameters, an exception will be
+thrown. In the above cases where a beam dictionary is returned, the returned
+dictionary will contain keys &quot;major&quot;, &quot;minor&quot; and
+&quot;postionangle&quot;.  Each of these fields contains a dictonary
+representing a quantity with keys &quot;value&quot; and &quot;unit&quot;.
 
-If the image contains multiple beams and both channel and polarization are negative,
-the structure of the returned dictionary depends on the value of mbret. Supported values
-of this parameter are "list" and "matrix" (case insensitive, mimimum match supported).
-In both cases, the returned dictionary will contain the keys &quot;nChannels&quot;,
-which contains an integer value equal to the number of channels, and
-&quot;nStokes&quot;, which contains an integer value equal to the number of polarizations.
+If the image contains multiple beams and both channel and polarization are
+specified to be negative, the structure of the returned dictionary depends on
+the value of mbret. Supported values of this parameter are "list" and "matrix"
+(case insensitive, mimimum match supported). In both cases, the returned
+dictionary will contain the keys &quot;nChannels&quot;, which contains an
+integer value equal to the number of channels, and &quot;nStokes&quot;, which
+contains an integer value equal to the number of polarizations.
 
-In the case of mbret="list" the returned dictionary will contain the key &quot;beams&quot;,
-which contains a record of information for all beams. If the image has no polarization
-axis or no spectral axis, the fields in the &quot;beams&quot; record run from
-&quot;\*0&quot; to the number of spectral channels or number of polarizations less one,
-eg &quot;\*31&quot; for an image with 32 channels. Each of these fields references a
-beam subrecord with the structure described above for a single beam.
+In the case of mbret="list" the returned dictionary will contain the key
+&quot;beams&quot;, which contains a sub-dictionary of information for all beams.
+If the image has no polarization axis or no spectral axis, the fields in the
+&quot;beams&quot; record run from &quot;\*0&quot; to the number of spectral
+channels or number of polarizations less one, eg &quot;\*31&quot; for an image
+with 32 channels. Each of these fields contains a beam sub-dictionary with the
+structure described above for a single beam.
 
-If the image contains both a spectral axis and a polarization axis, the mbret="list"
-returned dictionary contains fields running from &quot;\*0&quot; to the number of
-spectral channels less one, eg &quot;\*31&quot; for an image with 32 spectral channels.
-Each of these fields contains a dictionary which hasfields running from &quot;\*0&quot;
-to the number of polarizations less one, eg &quot;\*3&quot; in an image with 4 polarizations.
+If the image contains both a spectral axis and a polarization axis, the
+mbret="list" returned dictionary will contain fields running from
+&quot;\*0&quot; to the number of spectral channels less one, eg &quot;\*31&quot;
+for an image with 32 spectral channels. Each of these fields contains a
+dictionary which has keys running from &quot;\*0&quot; to the number of
+polarizations less one, eg &quot;\*3&quot; in an image with 4 polarizations.
 Each one of those fields contains a beam record for that corresponding channel and
 polarization. The beam record has a structure described above for a single beam.
 
@@ -8507,25 +8521,26 @@ representing the major axes, the minor axes, and the position angle,
 respectively, of all beams. Each of these fields contains a subdictionary with
 keys &quot;unit&quot; and &quot;value&quot;. The &quot;unit&quot; field contains
 a string representing the unit of the associated value. The &quot;value&quot;
-field contains a matrix with values corresponding to the
-associated parameter for the associated beam. In the case where an image does
-not have both a spectral and polarization axis, these matrices will have shape
-n x 1, where n is the number of planes on the extant axis. In the case where
-an image has both spectral and polarization axes, the matrices will have
-shape (m x n) where m is the number of channels if the spectral axis precedes
-the polarization axis, or the number of stokes planes otherwise. n is the
-number of planes on the axis not represented by m. So, an image with a spectral
-axis that has 5 channels and precedes the polarization that has 4 planes,
-the returned matrix shape will be 5 x 4. In the case where the values are
-the same, but the polarization axis precedes the spectral axis, the matrix
-shape will be 4 x 5. So the matrix shape pair follows the order of the
-image spectral and polarization axes. This mode is useful for returning
-to the python UI the major axes, minor axes, and position angles as numpy
-arrays.
+field contains a matrix with values corresponding to the associated parameter
+for the associated beam. In the case where an image does not have both a
+spectral and polarization axis, these matrices will have shape (n, 1), where n
+is the number of planes on the extant axis. In the case where an image has both
+spectral and polarization axes, the matrices will have shape (m, n) where m is
+the number of channels if the spectral axis precedes the polarization axis, or
+the number of polarization planes otherwise. n is the number of planes on the
+axis not represented by m. So, an image with a spectral axis that has 5
+channels and precedes the polarization axis that has 4 planes, the returned
+matrix shape will be (5, 4). In the case where the number of spectral and
+polarization planes are the same as in the previous example, but the
+polarization axis precedes the spectral axis, the matrix shape will be (4, 5).
+Thus, the matrix shape pair follows the order of the image spectral and
+polarization axes. This mode is useful for returning to the python UI the major
+axes, minor axes, and position angles as numpy arrays.
 
-If there is no restoring beam, this function returds an empty record.
+If the image does not have a restoring beam(s), this method returns an empty
+dictionary.
 
-You can set the restoring beam with function 
+The restoring beam(s) of an image may be set with image tool method 
 <link anchor="images:image.setrestoringbeam.function">setrestoringbeam</link>.
 
 </description>
