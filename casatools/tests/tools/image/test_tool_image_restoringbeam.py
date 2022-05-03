@@ -1,0 +1,154 @@
+########################################################################
+# test_tool_image_restoringbeam.py
+#
+# Copyright (C) 2018
+# Associated Universities, Inc. Washington DC, USA
+#
+# This script is free software; you can redistribute it and/or modify it
+# under the terms of the GNU Library General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or (at your
+# option) any later version.
+#
+# This library is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
+# License for more details.
+#
+# CAS-12700
+#
+# Based on the requirements listed in casadocs found here:
+# https://casadocs.readthedocs.io/en/stable/api/tt/casatools.image.html#casatools.image.image.restoringbeam
+#
+##########################################################################
+
+import os
+import shutil
+import unittest
+import numpy as np
+
+from casatools import image
+
+class ia_restoringbeam_test(unittest.TestCase):
+    
+    def setUp(self):
+        pass
+
+    def tearDown(self):
+        pass
+
+    def test_exceptions(self):
+        """Test various exception cases"""
+        def __test_exception(method_parms, expected_msg):
+            res = None
+            with self.assertRaises(RuntimeError) as cm:
+                res = ia.restoringbeam(**method_parms)
+            got_exception = cm.exception
+            pos = str(got_exception).find(expected_msg)
+            self.assertNotEqual(
+                pos, -1, msg=f'Unexpected exception was thrown: {got_exception}'
+            )
+            
+        
+        ia = image()
+        ia.fromshape('', [200,200,4,10])
+        # mbret='matrix' tests
+        # mbret='matrix' without per-plane beams
+        parms = {}
+        parms['mbret'] = 'm'
+        __test_exception(
+            parms,
+            'mbret=\'matrix\' only makes sense if the image has per-plane '
+            'beams. This image does not.'
+        ) 
+        ia.setrestoringbeam(major='3arcmin', minor='1arcmin', pa='40deg')
+        __test_exception(
+            parms,
+            'mbret=\'matrix\' only makes sense if the image has per-plane '
+            'beams. This image does not.'
+        ) 
+        ia.setrestoringbeam(remove=True)
+        ia.setrestoringbeam(
+            major='3arcmin', minor='1arcmin', pa='40deg', channel=0,
+            polarization=0
+        )
+        parms['channel'] = 0
+        __test_exception(
+            parms,
+            'mbret=\'matrix\' only makes sense if both channel and '
+            'polarization are negative'
+        ) 
+        parms = {}
+        parms['polarization'] = 0
+        parms['mbret'] = 'm'
+        __test_exception(
+            parms,
+            'mbret=\'matrix\' only makes sense if both channel and '
+            'polarization are negative'
+        ) 
+        # mbret='list' and image has per-plane beam tests tests
+        # no channel axis, but channel specified
+        ia.fromshape("", [20, 20, 4])
+        ia.setrestoringbeam(
+            major='3arcmin', minor='1arcmin', pa='40deg', channel=0,
+            polarization=0
+        )
+        parms = {}
+        parms['channel'] = 0
+        parms['polarization'] = 0
+        ia.fromshape("", [20, 20, 10])
+        ia.setrestoringbeam(
+            major='3arcmin', minor='1arcmin', pa='40deg', channel=0,
+            polarization=0
+        )
+        parms = {}
+        parms['channel'] = 0
+        parms['polarization'] = 0
+        # channel too high
+        parms = {}
+        parms['channel'] = 15
+        parms['polarization'] = 0
+        __test_exception(
+            parms,
+            'channel value specified as 15 must be less than the number of '
+            'channels in the image, which is 10.'
+        ) 
+        ia.fromshape("", [20, 20, 4, 10])
+        ia.setrestoringbeam(
+            major='3arcmin', minor='1arcmin', pa='40deg', channel=0,
+            polarization=0
+        )
+        parms = {}
+        parms['channel'] = 8
+        parms['polarization'] = 5
+        __test_exception(
+            parms,
+            'polarization value must be less than the number of polarization '
+            'planes in the image, which is 4'
+        ) 
+        parms['channel'] = -1
+        parms['polarization'] = 0
+        __test_exception(
+            parms,
+            'Exception: In the case of an image with both a nondegenerate '
+            'spectral axis and a nondegenerate polarization axis either both '
+            'channel and polarization must be positive, or both must be '
+            'negative.'
+        ) 
+        parms['channel'] = 0
+        parms['polarization'] = -1
+        __test_exception(
+            parms,
+            'Exception: In the case of an image with both a nondegenerate '
+            'spectral axis and a nondegenerate polarization axis either both '
+            'channel and polarization must be positive, or both must be '
+            'negative.'
+        )
+        parms = {}
+        parms['mbret'] = 'bogus'
+        __test_exception(
+            parms,
+            'Unsupported mbret value bogus'
+        )
+        ia.done()        
+if __name__ == '__main__':
+    unittest.main()
