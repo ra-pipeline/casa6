@@ -272,22 +272,35 @@ quanta::canon(const ::casac::variant& v)
 }
 
 // convert (v='1', out='') -> convert unit v to units as in out
-::casac::record*
-quanta::convert(const ::casac::variant& v, const ::casac::variant& outunit)
-{
-  // Strangely, this cannot be declared const because of the possible
-  // .asQuantumVectorDouble() calls.
-  QuantumHolder qh(quantumHolderFromVar(v));
-
-  const Unit outU(casaQuantity(outunit).getUnit());
-
-  if (qh.isQuantumVectorDouble()) {
-    return recordFromQuantity(outU.empty() ? qh.asQuantumVectorDouble().get() :
-                              qh.asQuantumVectorDouble().get(outU));
-  } else {
-    return recordFromQuantity(outU.empty() ? casaQuantity(v).get() :
-			      casaQuantity(v).get(outU));
-  }
+record* quanta::convert(const variant& v, const variant& outunit) {
+    try {
+        // Strangely, this cannot be declared const because of the possible
+        // .asQuantumVectorDouble() calls.
+        QuantumHolder qh(quantumHolderFromVar(v));
+        const auto outU(casaQuantity(outunit).getUnit());
+        const auto uEmpty = outU.empty();
+        if (qh.isQuantumVectorDouble()) {
+            const auto qvd = qh.asQuantumVectorDouble();
+            return recordFromQuantity(uEmpty ? qvd.get() : qvd.get(outU));
+        }
+        else if (qh.isQuantumArrayDouble()) {
+            const auto qad = qh.asQuantumArrayDouble();
+            return recordFromQuantity(uEmpty ? qad.get() : qad.get(outU));
+        }
+        else if (qh.isQuantumDouble()) {
+            const auto q = casaQuantity(v);
+            return recordFromQuantity(uEmpty ? q.get() : q.get(outU));
+        }
+        else {
+            ThrowCc("Unhandled QuantumHolder type");
+        }
+    }
+    catch (const AipsError& x) {
+        *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
+            << LogIO::POST;
+        RETHROW(x);
+    }
+    return nullptr;
 }
 
 // define name as new unit with value v
