@@ -26,15 +26,18 @@ import shutil
 import unittest
 import numpy as np
 
-from casatools import image
+from casatools import image, quanta
 
 class ia_restoringbeam_test(unittest.TestCase):
     
+    __ia = image()
+    __qa = quanta()
+
     def setUp(self):
         pass
 
     def tearDown(self):
-        pass
+        self.__ia.done()
 
     def test_exceptions(self):
         """Test various exception cases"""
@@ -49,7 +52,7 @@ class ia_restoringbeam_test(unittest.TestCase):
             )
             
         
-        ia = image()
+        ia = self.__ia
         ia.fromshape('', [200,200,4,10])
         # mbret='matrix' tests
         # mbret='matrix' without per-plane beams
@@ -149,6 +152,50 @@ class ia_restoringbeam_test(unittest.TestCase):
             parms,
             'Unsupported mbret value bogus'
         )
-        ia.done()        
+        ia.done()
+
+
+    def test_empty_return(self):
+        """
+        Test that an empty dictionary is returned if mbret='list' and the image
+        has no beam(s)
+        """
+        ia = self.__ia
+        ia.fromshape("", [20, 20, 4, 5])
+        self.assertEquals(
+            ia.restoringbeam(), {},
+            'Empty dictionary was not returned but should have been'
+        )
+        ia.done()
+
+    def test_single_beam(self):
+        """
+        Test that a single global beam is always returned if mbret='list', no
+        matter what the values of channel and polarization are
+        """
+        ia = self.__ia
+        qa = self.__qa
+        ia.fromshape("", [20, 20, 4, 5])
+        bmaj = qa.quantity('5arcsec')
+        bmin = qa.quantity('4arcsec')
+        bpa = qa.quantity('40deg')
+        ia.setrestoringbeam(major=bmaj, minor=bmin, pa=bpa)
+        for c in range(-2, 10):
+            for p in range(-2, 10):
+                beam = ia.restoringbeam(channel=c, polarization=p)
+                self.assertEquals(
+                    beam['major'], bmaj, 'returned beam major axis incorrect'
+                )
+                self.assertEquals(
+                    beam['minor'], bmin, 'returned beam minor axis incorrect'
+                )
+                self.assertEquals(
+                    beam['positionangle'], bpa,
+                    'returned beam position angle incorrect'
+                )
+        ia.done()
+
+
+
 if __name__ == '__main__':
     unittest.main()
