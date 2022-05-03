@@ -5319,38 +5319,36 @@ record* image::restoringbeam(
             if (multiBeam) {
                 // consistency checks for per-plane beams
                 const auto hasSpectral = csys.hasSpectralAxis();
-                ThrowIf(
-                    ! hasSpectral && channel >= 0,
-                    "This image does not have a spectral axis, so a negative "
-                    "value must be specified for channel"
-                );
                 auto nChan = ii.nChannels();
                 ThrowIf(
-                    channel >= nChan,
-                    "channel value must be less than the number of channels "
+                    nChan > 1 && channel >= nChan,
+                    "channel value specified as " + String::toString(channel)
+                    + " must be less than the number of channels "
                     "in the image, which is " + String::toString(nChan)
                 );
                 const auto hasStokes = csys.hasPolarizationAxis();
-                ThrowIf(
-                    ! hasStokes && polarization >= 0,
-                    "This image does not have a polarization axis, so a negative "
-                    "value must be specified for polarization"
-                );
                 auto nStokes = ii.nStokes();
                 ThrowIf(
-                    polarization >= nStokes,
+                    nStokes > 1 && polarization >= nStokes,
                     "polarization value must be less than the number of "
                     "polarization planes in the image, which is "
                     + String::toString(nStokes)
                 );
-                const auto negPol = polarization < 0;
-                const auto negChan = channel < 0;
-                ThrowIf(
-                    hasSpectral && hasStokes && (negChan != negPol),
-                    "In the case of an image with both spectral and "
-                    "polarization axes, either both channel and polarization "
-                    "must be positive, or both must be negative"
-                );
+                if (hasSpectral && hasStokes) {
+                    const auto negPol = polarization < 0;
+                    const auto negChan = channel < 0;
+                    if (negChan != negPol) {
+                        const auto degPol = nStokes == 1;
+                        const auto degChan = nChan == 1;
+                        ThrowIf(
+                            ! (degPol || degChan),
+                            "In the case of an image with both a nondegenerate "
+                            "spectral axis and a nondegenerate polarization "
+                            "axis either both channel and polarization must be "
+                            "positive, or both must be negative"
+                        );
+                    }
+                }
             }
             return fromRecord(ii.beamToRecord(channel, polarization));
         }
