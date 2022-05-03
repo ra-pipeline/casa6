@@ -85,7 +85,7 @@ quanta::quantumHolderFromVar(const ::casac::variant& theVar){
   }
   return qh;
 }
-
+/*
 casac::record*
 quanta::recordFromQuantity(const casacore::Quantity q)
 {
@@ -106,26 +106,25 @@ quanta::recordFromQuantity(const casacore::Quantity q)
   }
   return r;
 }
-
-::casac::record*
-quanta::recordFromQuantity(const Quantum<Vector<Double> >& q)
-{
-  ::casac::record *r=0;
-  try {
-    String error;
-    casacore::Record R;
-    if (QuantumHolder(q).toRecord(error, R)) {
-      r = fromRecord(R);
-    } else {
-      *itsLog << LogIO::SEVERE << "Could not convert quantity to record."
-              << LogIO::POST;
+*/
+template<class T> record* quanta::recordFromQuantity(const Quantum<T>& q) {
+    try {
+        String error;
+        casacore::Record rec;
+        if (QuantumHolder(q).toRecord(error, rec)) {
+            return fromRecord(rec);
+        }
+        else {
+            *itsLog << LogIO::SEVERE << "Could not convert quantity to record."
+                << LogIO::POST;
+        }
     }
-  } catch (AipsError x) {
-    *itsLog << LogIO::SEVERE << "Exception Reported: "
+    catch (const AipsError& x) {
+        *itsLog << LogIO::SEVERE << "Exception Reported: "
             << x.getMesg() << LogIO::POST;
-    RETHROW(x);
-  }
-  return r;
+        RETHROW(x);
+    }
+    return nullptr;
 }
 
 // setformat (t='', v=F) -> set specified format (e.g. 'prec') to value v
@@ -176,29 +175,34 @@ quanta::convertdop(const ::casac::variant& v, const std::string& outunit)
 }
 
 // quantity from value v and units name
-record* quanta::quantity(const variant& v, const std::string& unitname) {
+record* quanta::quantity(
+    const variant& v, const std::string& unitname, bool keepshape
+) {
     auto vtype = v.type();
-    if (vtype == variant::DOUBLE) {
+    if (vtype == variant::DOUBLE || vtype == variant::INT) {
         return recordFromQuantity(
             casacore::Quantity(v.toDouble(),String(unitname))
         );
     }
-    if (vtype == variant::DOUBLEVEC) {
-        cout << "type is doublevec" << endl;
-        cout << "shape " << v.arrayshape() << endl;
-        return recordFromQuantity(
-            Quantum<Vector<Double>>(v.toDoubleVec(), String(unitname))
-        );
-    }
-    if (vtype == variant::INT) {
-        return recordFromQuantity(
-            casacore::Quantity(v.toDouble(), String(unitname))
-        );
-    }
-    if (vtype == variant::INTVEC) {
-        return recordFromQuantity(
-            Quantum<Vector<Double>>(v.toDoubleVec(), String(unitname))
-        );
+    if (vtype == variant::DOUBLEVEC || vtype == variant::INTVEC) {
+        const auto vecValues = v.toDoubleVec();
+        const Vector<int> shape(v.arrayshape());
+        if (keepshape && shape.size() > 1) {
+            IPosition iShape(shape);
+            Array<double> valuesArray(iShape);
+            Vector<double> vVecValues(vecValues);
+            casacore::convertArray(
+                valuesArray, Vector<double>(vecValues).reform(iShape)
+            );
+            return recordFromQuantity(
+                Quantum<Array<double>>(valuesArray, String(unitname))
+            );
+        }
+        else {
+            return recordFromQuantity(
+                Quantum<Vector<double>>(vecValues, String(unitname))
+            );
+        }
     }
     QuantumHolder qh = quantumHolderFromVar(v);
     if (qh.isQuantumVectorDouble()) {
