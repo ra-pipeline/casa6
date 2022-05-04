@@ -152,6 +152,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	    itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
+  else if (decpars.algorithm==String("widescale"))
+    {
+      itsDeconvolver.reset(new SDAlgorithmWSClean(decpars.largestscale));
+    }
 	else
 	  {
 	    throw( AipsError("Un-known algorithm : "+decpars.algorithm) );

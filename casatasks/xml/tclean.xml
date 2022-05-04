@@ -1222,8 +1222,8 @@ to use the correct direction in which the antenna is pointing with respect to th
 
 
     <param type="string" name="deconvolver">
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
-<description>Name of minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,widescale)</shortdescription>
+<description>Name of minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp,widescale)
 
                        Each of the following algorithms operate on residual images and psfs
                        from the gridder and produce output model and restored images.
@@ -1316,7 +1316,7 @@ to use the correct direction in which the antenna is pointing with respect to th
               <value>mtmfs</value>
               <value>mem</value>
               <value>asp</value>
-
+              <value>widescale</value>
       </allowed>
     </param>
 
@@ -2669,6 +2669,9 @@ to use the correct direction in which the antenna is pointing with respect to th
        </equals>
        <equals type="string" value="asp">
          <default param="fusedthreshold"><value>0.0</value></default>
+         <default param="largestscale"><value>-1</value></default>
+       </equals>
+       <equals type="string" value="widescale">
          <default param="largestscale"><value>-1</value></default>
        </equals>
      </when>
