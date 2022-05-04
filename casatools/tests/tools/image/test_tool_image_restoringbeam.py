@@ -195,6 +195,105 @@ class ia_restoringbeam_test(unittest.TestCase):
                 )
         ia.done()
 
+    def test_per_plane_beams_list_mode(self):
+        """
+        Test retrieving beams for an image with per-plane beams using mode='list'
+        """
+        # test specifying specific channel/polarization pair returns correct beam
+        ia = self.__ia
+        qa = self.__qa
+        ia.fromshape("", [20, 20, 4, 5])
+        bmaj0 = qa.quantity('5arcsec')
+        bmin0 = qa.quantity('4arcsec')
+        bpa0 = qa.quantity('40deg')
+        ia.setrestoringbeam(
+            major=bmaj0, minor=bmin0, pa=bpa0, channel=0, polarization=0
+        )
+        bmaj1 = qa.quantity('7arcsec')
+        bmin1 = qa.quantity('6arcsec')
+        bpa1 = qa.quantity('50deg')
+        ia.setrestoringbeam(
+            major=bmaj1, minor=bmin1, pa=bpa1, channel=3, polarization=2
+        )
+        for c in range(5):
+            for p in range(4):
+                if c == 3 and p == 2:
+                    bmaje = bmaj1
+                    bmine = bmin1
+                    bpae = bpa1
+                else:
+                    bmaje = bmaj0
+                    bmine = bmin0
+                    bpae = bpa0
+                ret = ia.restoringbeam(channel=c, polarization=p)
+                emsg = (
+                    f'Incorrect beam returned for channel={c}, polarization={p}'
+                )
+                self.assertEquals(ret['major'], bmaje, emsg)
+                self.assertEquals(ret['minor'], bmine, emsg)
+                self.assertEquals(ret['positionangle'], bpae, emsg)
+        ia.done()
+        # Test polarization can be anything if stokes axis doesn't exist
+        # or is degenerate
+        for shape in ([20, 20, 5], [20, 20, 5, 1]):
+            ia.fromshape("", shape)
+            ia.setrestoringbeam(
+                major=bmaj0, minor=bmin0, pa=bpa0, channel=0, polarization=0
+            )
+            ia.setrestoringbeam(
+                major=bmaj1, minor=bmin1, pa=bpa1, channel=3, polarization=0
+            )
+            for c in range(5):
+                for p in range(-2, 10):
+                    if c == 3:
+                        bmaje = bmaj1
+                        bmine = bmin1
+                        bpae = bpa1
+                    else:
+                        bmaje = bmaj0
+                        bmine = bmin0
+                        bpae = bpa0
+                    ret = ia.restoringbeam(channel=c, polarization=p)
+                    emsg = (
+                        f'Incorrect beam returned for channel={c}, '
+                        f'polarization={p}'
+                    )
+                    self.assertEquals(ret['major'], bmaje, emsg)
+                    self.assertEquals(ret['minor'], bmine, emsg)
+                    self.assertEquals(ret['positionangle'], bpae, emsg)
+            ia.done()
+        # Test channel can be anything if spectral axis doesn't exist
+        # or is degenerate
+        for shape in ([20, 20, 4], [20, 20, 4, 1]):
+            ia.fromshape("", shape)
+            ia.setrestoringbeam(
+                major=bmaj0, minor=bmin0, pa=bpa0, channel=0, polarization=0
+            )
+            ia.setrestoringbeam(
+                major=bmaj1, minor=bmin1, pa=bpa1, channel=0, polarization=2
+            )
+            for c in range(-2, 10):
+                for p in range(4):
+                    if p == 2:
+                        bmaje = bmaj1
+                        bmine = bmin1
+                        bpae = bpa1
+                    else:
+                        bmaje = bmaj0
+                        bmine = bmin0
+                        bpae = bpa0
+                    ret = ia.restoringbeam(channel=c, polarization=p)
+                    emsg = (
+                        f'Incorrect beam returned for channel={c}, '
+                        f'polarization={p}'
+                    )
+                    self.assertEquals(ret['major'], bmaje, emsg)
+                    self.assertEquals(ret['minor'], bmine, emsg)
+                    self.assertEquals(ret['positionangle'], bpae, emsg)
+            ia.done()
+
+
+
 
 
 if __name__ == '__main__':
