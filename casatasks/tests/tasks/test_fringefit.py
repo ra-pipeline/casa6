@@ -5,38 +5,21 @@ import sys
 import shutil
 import unittest
 import itertools
+import numpy as np
 
 # For information about parameters that are unexpectedly zero, set
 # VERBOSE to true.  Currently there are none, so this is for developers
 # only
 VERBOSE = False
 
-# is_CASA6 and is_python3
-from casatasks.private.casa_transition import *
-if is_CASA6:
-    from casatools import ms, ctsys, table
-    from casatasks import fringefit, flagmanager, flagdata
 
-    tblocal = table()
-    ctsys_resolve = ctsys.resolve
-else:
-    from __main__ import default
-    from tasks import *
-    from taskinit import tbtool
+from casatools import ms, ctsys, table
+from casatasks import fringefit, flagmanager, flagdata
 
-    dataRoot = os.path.join(os.environ.get('CASAPATH').split()[0],'casatestdata')
-    tblocal = tbtool()
-
-    def ctsys_resolve(apath):
-        return os.path.join(dataRoot,apath)
+tblocal = table()
+ctsys_resolve = ctsys.resolve
 
 from casatestutils import testhelper as th
-#if is_python3:
-##    ### for testhelper import
-#    sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-#    import testhelper as th
-#else:
-#    import testhelper as th
 
 datapath = ctsys_resolve('unittest/fringefit/')
 
@@ -251,12 +234,33 @@ class FreqMetaTests(unittest.TestCase):
             self.assertTrue(True)
 
 
+class Fringefit_corrcomb(unittest.TestCase):
+    polcombtestms = 'gaincalcopy.ms'
+    testout = 'polcombout.cal'
+
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, 'gaincaltest2.ms'), self.polcombtestms)
+
+    def tearDown(self):
+        shutil.rmtree(self.polcombtestms)
+        if os.path.exists(self.testout):
+            shutil.rmtree(self.testout)
+
+    def test_comb(self):
+        fringefit(vis=self.polcombtestms, caltable=self.testout, refant='0', spw='2~3', corrcomb='none')
+
+        tblocal.open(self.testout)
+        none_result = np.nanmean(tblocal.getcol('SNR'))
+        tblocal.close()
+
+        fringefit(vis=self.polcombtestms, caltable=self.testout, refant='0', spw='2~3', corrcomb='all')
+
+        tblocal.open(self.testout)
+        combine_result = np.nanmean(tblocal.getcol('SNR'))
+        tblocal.close()
+
+        self.assertTrue(combine_result > none_result)
         
-        
-        
-        
-def suite():
-    return [Fringefit_tests, Fringefit_single_tests, Fringefit_dispersive_tests]
 
 if __name__ == '__main__':
     unittest.main()

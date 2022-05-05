@@ -1,17 +1,28 @@
+from __future__ import absolute_import
 import os
 import numpy as np
-from callibrary import *
-from taskinit import *
-# For stack frames in debugging
-import sys
+
+from casatasks.private.casa_transition import is_CASA6
+if is_CASA6:
+    from .callibrary import *
+    from casatools import calibrater
+    from casatasks import casalog
+else:
+    from callibrary import *
+    from taskinit import *
+
+    calibrater = cbtool
+
 def fringefit(vis=None,caltable=None,
-	      field=None,spw=None,intent=None,
-	      selectdata=None,timerange=None,antenna=None,scan=None,
-	      observation=None, msselect=None,
-	      solint=None,combine=None,refant=None,
-	      minsnr=None,zerorates=None,globalsolve=None,niter=None,
+              field=None,spw=None,intent=None,
+              selectdata=None,timerange=None,antenna=None,scan=None,
+              observation=None, msselect=None,
+              solint=None,combine=None,refant=None,
+              minsnr=None,zerorates=None,globalsolve=None,niter=None,
               delaywindow=None,ratewindow=None,append=None,
+<<<<<<< HEAD
 	      corrdepflags=None,
+              corrcomb=None,
 	      docallib=None, callib=None, gaintable=None,gainfield=None,interp=None,spwmap=None,
               paramactive=None, parang=None):
 	#Python script
@@ -114,6 +125,7 @@ def fringefit(vis=None,caltable=None,
 			      zerorates=zerorates,
                               globalsolve=globalsolve,
                               niter=niter,
+                              corrcomb=corrcomb,
                               delaywindow=delaywindow,
                               ratewindow=ratewindow,
                               paramactive=paramactive,
@@ -131,15 +143,15 @@ def fringefit(vis=None,caltable=None,
 		raise Exception, "Error in fringefit: "+str(instance)
 
 def reportsolvestats(rec):
-	if (rec.keys().count('origin')==1 and
-	    rec['origin']=='Calibrater::genericGatherAndSolve'):
-		casalog.post("Calibration solve statistics per spw:  (expected/attempted/succeeded):")
-		nexp=rec['nExpected']
-		natt=rec['nAttempt']
-		nsuc=rec['nSucceed']
-		for ispw in range(len(nexp)):
-			solstatstr="  Spw "+str(ispw)+": "
-			solstatstr+=str(nexp[ispw])+"/"
-			solstatstr+=str(natt[ispw])+"/"
-			solstatstr+=str(nsuc[ispw])
-			casalog.post(solstatstr)
+    if (list(rec.keys()).count('origin')==1 and
+        rec['origin']=='Calibrater::genericGatherAndSolve'):
+        casalog.post("Calibration solve statistics per spw:  (expected/attempted/succeeded):")
+        nexp=rec['nExpected']
+        natt=rec['nAttempt']
+        nsuc=rec['nSucceed']
+        for ispw in range(len(nexp)):
+            solstatstr="  Spw "+str(ispw)+": "
+            solstatstr+=str(nexp[ispw])+"/"
+            solstatstr+=str(natt[ispw])+"/"
+            solstatstr+=str(nsuc[ispw])
+            casalog.post(solstatstr)

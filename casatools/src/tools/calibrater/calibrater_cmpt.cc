@@ -366,6 +366,7 @@ calibrater::setsolve(const std::string& type,
                      const bool zerorates,
                      const bool globalsolve,
                      const long niter,
+                     const std::string& corrcomb,
                      const vector<double>& delaywindow,
                      const vector<double>& ratewindow,
                      const vector<bool>& paramactive,
@@ -400,8 +401,8 @@ calibrater::setsolve(const std::string& type,
 			    toCasaString(refant),refantmode,
 			    solnorm,normtype, minsnr,combine,fillgaps,
 			    cfcache, painc, fitorder, fraction, numedge, radius, smooth,
-                            zerorates, globalsolve, niter, delaywindow, ratewindow, paramactive,
-                            concatspws, solmode, rmsthresh);
+                            zerorates, globalsolve, niter, corrcomb, delaywindow, ratewindow,
+                            paramactive, concatspws, solmode, rmsthresh);
   } catch(AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
