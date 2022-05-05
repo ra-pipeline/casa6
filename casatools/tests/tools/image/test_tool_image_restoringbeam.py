@@ -233,8 +233,8 @@ class ia_restoringbeam_test(unittest.TestCase):
                 self.assertEquals(ret['minor'], bmine, emsg)
                 self.assertEquals(ret['positionangle'], bpae, emsg)
         ia.done()
-        # Test polarization can be anything if stokes axis doesn't exist
-        # or is degenerate
+        # Test polarization can be anything if channel is non-negative if stokes
+        # axis doesn't exist or is degenerate
         for shape in ([20, 20, 5], [20, 20, 5, 1]):
             ia.fromshape("", shape)
             ia.setrestoringbeam(
@@ -262,8 +262,8 @@ class ia_restoringbeam_test(unittest.TestCase):
                     self.assertEquals(ret['minor'], bmine, emsg)
                     self.assertEquals(ret['positionangle'], bpae, emsg)
             ia.done()
-        # Test channel can be anything if spectral axis doesn't exist
-        # or is degenerate
+        # Test channel can be anything if polarization is non-negative and
+        # if spectral axis doesn't exist or is degenerate
         for shape in ([20, 20, 4], [20, 20, 4, 1]):
             ia.fromshape("", shape)
             ia.setrestoringbeam(
@@ -291,9 +291,92 @@ class ia_restoringbeam_test(unittest.TestCase):
                     self.assertEquals(ret['minor'], bmine, emsg)
                     self.assertEquals(ret['positionangle'], bpae, emsg)
             ia.done()
+        # test both channel and polarization negative return the expected
+        # dictionary 
+        # polarization axis non-extant or degenerate
+        for shape in ([20, 20, 5], [20, 20, 5, 1]):
+            ia.fromshape("", shape)
+            ia.setrestoringbeam(
+                major=bmaj0, minor=bmin0, pa=bpa0, channel=0, polarization=0
+            )
+            ia.setrestoringbeam(
+                major=bmaj1, minor=bmin1, pa=bpa1, channel=3, polarization=0
+            )
+            ret = ia.restoringbeam(channel=-1, polarization=-1)
+            emsg = (
+                'Incorrect dictionary returned for both channel and '
+                'polarization negative'
+            )
+            self.assertEqual(ret['nChannels'], 5, emsg)
+            self.assertEqual(ret['nStokes'], 1, emsg)
+            for c in range(5):
+                if c == 3:
+                    bmaje = bmaj1
+                    bmine = bmin1
+                    bpae = bpa1
+                else:
+                    bmaje = bmaj0
+                    bmine = bmin0
+                    bpae = bpa0
+                subrec = ret['beams'][f'*{c}']['*0']
+                self.assertEquals(subrec['major'], bmaje, emsg)
+                self.assertEquals(subrec['minor'], bmine, emsg)
+                self.assertEquals(subrec['positionangle'], bpae, emsg)
+            ia.done()
 
+        # spectral axis non-extant or degenerate
+        for shape in ([20, 20, 4], [20, 20, 4, 1]):
+            ia.fromshape("", shape)
+            ia.setrestoringbeam(
+                major=bmaj0, minor=bmin0, pa=bpa0, channel=0, polarization=0
+            )
+            ia.setrestoringbeam(
+                major=bmaj1, minor=bmin1, pa=bpa1, channel=0, polarization=2
+            )
+            ret = ia.restoringbeam(channel=-1, polarization=-1)
+            self.assertEqual(ret['nChannels'], 1, emsg)
+            self.assertEqual(ret['nStokes'], 4, emsg)
+            for p in range(4):
+                if p == 2:
+                    bmaje = bmaj1
+                    bmine = bmin1
+                    bpae = bpa1
+                else:
+                    bmaje = bmaj0
+                    bmine = bmin0
+                    bpae = bpa0
+                subrec = ret['beams']['*0'][f'*{p}']
+                self.assertEquals(subrec['major'], bmaje, emsg)
+                self.assertEquals(subrec['minor'], bmine, emsg)
+                self.assertEquals(subrec['positionangle'], bpae, emsg)
+            ia.done()
 
-
+        # nStokes and nChannels both > 1
+        ia.fromshape("", [20, 20, 4, 5])
+        ia.setrestoringbeam(
+            major=bmaj0, minor=bmin0, pa=bpa0, channel=0, polarization=0
+        )
+        ia.setrestoringbeam(
+            major=bmaj1, minor=bmin1, pa=bpa1, channel=3, polarization=2
+        )
+        ret = ia.restoringbeam(channel=-1, polarization=-1)
+        self.assertEqual(ret['nChannels'], 5, emsg)
+        self.assertEqual(ret['nStokes'], 4, emsg)
+        for c in range(5):
+            for p in range(4):
+                if c == 3 and p == 2:
+                    bmaje = bmaj1
+                    bmine = bmin1
+                    bpae = bpa1
+                else:
+                    bmaje = bmaj0
+                    bmine = bmin0
+                    bpae = bpa0
+                subrec = ret['beams'][f'*{c}'][f'*{p}']
+                self.assertEquals(subrec['major'], bmaje, emsg)
+                self.assertEquals(subrec['minor'], bmine, emsg)
+                self.assertEquals(subrec['positionangle'], bpae, emsg)
+        ia.done()
 
 
 if __name__ == '__main__':
