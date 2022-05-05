@@ -342,7 +342,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      itsSummaryMinor( IPosition(2, 2, shp[1] ) ) = (Double) modelflux;
      // cycle threshold
      itsSummaryMinor( IPosition(2, 3, shp[1] ) ) = itsCycleThreshold;
-     // mapper id (or multifield id temporary CAS-13683 workaround)
+     // mapper id
      itsSummaryMinor( IPosition(2, 4, shp[1] ) ) = deconvolverid;
      // channel id
      itsSummaryMinor( IPosition(2, 5, shp[1] ) ) = chan;

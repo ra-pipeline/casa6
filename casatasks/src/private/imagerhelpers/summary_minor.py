@@ -77,8 +77,6 @@ class SummaryMinor:
 
     def _getFieldIds(matrix):
         """ Get a sorted list of available outlier field ids in the given matrix """
-
-        # edge case: running with MPI and CAS-13683 hasn't been fixed yet
         availRows = SummaryMinor.rowDescriptionsOldOrder
         multifieldIdx = availRows.index("multifieldId")
         nrows = matrix.shape[0]
