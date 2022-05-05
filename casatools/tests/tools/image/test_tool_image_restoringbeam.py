@@ -378,6 +378,74 @@ class ia_restoringbeam_test(unittest.TestCase):
                 self.assertEquals(subrec['positionangle'], bpae, emsg)
         ia.done()
 
+    def test_per_plane_beams_matrix_mode(self):
+        """
+        Test retrieving beams for an image with per-plane beams using
+        mode='matrix' and channel and polarization both negative
+        """
+        # alternate the axes ordering
+        ia = self.__ia
+        qa = self.__qa
+        bmaj0 = qa.quantity('5arcsec')
+        bmin0 = qa.quantity('4arcsec')
+        bpa0 = qa.quantity('40deg')
+        bmaj1 = qa.quantity('7arcsec')
+        bmin1 = qa.quantity('6arcsec')
+        bpa1 = qa.quantity('50deg')
+        ns = 4
+        nc = 5
+        for shape in ([20, 20, ns, nc], [20, 20, nc, ns]):
+            ia.fromshape("", shape)
+            ia.setrestoringbeam(
+                major=bmaj0, minor=bmin0, pa=bpa0, channel=0, polarization=0
+            )
+            ia.setrestoringbeam(
+                major=bmaj1, minor=bmin1, pa=bpa1, channel=3, polarization=2
+            )
+            ret = ia.restoringbeam(mbret='matrix')
+            self.assertEquals(ret['nChannels'], nc, 'Wrong number of channels')
+            self.assertEquals(
+                ret['nStokes'], ns, 'Wrong number of polarizations'
+            )
+            bmaje = np.full(shape[2:], bmaj0['value'])
+            bmine = np.full(shape[2:], bmin0['value'])
+            bpae = np.full(shape[2:], bpa0['value'])
+            if shape[2] == nc:
+                bmaje[3, 2] = bmaj1['value']
+                bmine[3, 2] = bmin1['value']
+                bpae[3, 2] = bpa1['value']
+            else:
+                bmaje[2, 3] = bmaj1['value']
+                bmine[2, 3] = bmin1['value']
+                bpae[2, 3] = bpa1['value']
+            bmaje = qa.quantity(bmaje, bmaj0['unit'], keepshape=True)
+            bmine = qa.quantity(bmine, bmin0['unit'], keepshape=True)
+            bpae = qa.quantity(bpae, bpa0['unit'], keepshape=True)
+            self.assertTrue(
+                (ret['major']['value'] == bmaje['value']).all(),
+                f'Incorrect major axis, got {ret["major"]}, expected {bmaje}'
+            )
+            self.assertEquals(
+                ret['major']['unit'], bmaje['unit'],
+                f'Incorrect major axis, got {ret["major"]}, expected {bmaje}'
+            )
+            self.assertTrue(
+                (ret['minor']['value'] == bmine['value']).all(),
+                f'Incorrect minor axis, got {ret["minor"]}, expected {bmine}'
+            )
+            self.assertEquals(
+                ret['minor']['unit'], bmine['unit'],
+                f'Incorrect mainor axis, got {ret["major"]}, expected {bmine}'
+            )
+            self.assertTrue(
+                (ret['pa']['value'] == bpae['value']).all(),
+                f'Incorrect pa, got {ret["pa"]}, expected {bpae}'
+            )
+            self.assertEquals(
+                ret['pa']['unit'], bpae['unit'],
+                f'Incorrect pa, got {ret["pa"]}, expected {bpae}'
+            )
+
 
 if __name__ == '__main__':
     unittest.main()
