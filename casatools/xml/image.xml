@@ -8518,20 +8518,14 @@ associated value will be 1.
 
 In the case of mbret=&quot;list&quot;, the returned dictionary will contain the
 key &quot;beams&quot;, which contains a sub-dictionary of information for all
-beams. If the image has no polarization axis or no spectral axis, the fields in
-the &quot;beams&quot; record run from &quot;\*0&quot; to the number of spectral
-channels or number of polarizations less one, eg &quot;\*31&quot; for an image
-with 32 channels. Each of these fields contains a beam sub-dictionary with the
-structure previously described for a single beam.
-
-If the image contains both a spectral axis and a polarization axis, the
-mbret=&quot;list&quot; returned dictionary will contain fields running from
-&quot;\*0&quot; to the number of spectral channels less one, eg &quot;\*31&quot;
-for an image with 32 spectral channels. Each of these fields contains a
-dictionary which has keys running from &quot;\*0&quot; to the number of
-polarizations less one, eg &quot;\*3&quot; for an image with 4 polarizations.
-Each one of those fields contains a beam record for that corresponding channel and
-polarization. The beam record has a structure described above for a single beam.
+beams. This subdictionary contains keys &quot;*0&quot; through
+&quot;*(c-1)&quot;, where c is the value associated with the
+&quot;nChannels&quot; key. Each of these keys has an associated value which is a
+subdictionary containing keys &quot;*0&quot; through &quot;*(p-1)&quot;, where p
+is the value associated associated with the &quot;nStokes&quote; key. Each
+of these keys has an assciated value of a beam dictionary, the structure of
+which is the same as described previously for a single beam image, which is
+associated with that particular channel/polarization pair.
 
 In the case of mbret=&quot;matrix&quot;, the returned dictionary will have keys 
 &quot;major&quot;, &quot;minor&quot;, and &quot;pa&quot; which hold values
