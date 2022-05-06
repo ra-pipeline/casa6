@@ -14,8 +14,6 @@
 # FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
 # License for more details.
 #
-# CAS-12700
-#
 # Based on the requirements listed in casadocs found here:
 # https://casadocs.readthedocs.io/en/stable/api/tt/casatools.quanta.html#casatools.quanta.quanta.quantity
 #
