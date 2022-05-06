@@ -8522,7 +8522,7 @@ beams. This subdictionary contains keys &quot;*0&quot; through
 &quot;*(c-1)&quot;, where c is the value associated with the
 &quot;nChannels&quot; key. Each of these keys has an associated value which is a
 subdictionary containing keys &quot;*0&quot; through &quot;*(p-1)&quot;, where p
-is the value associated associated with the &quot;nStokes&quote; key. Each
+is the value associated associated with the &quot;nStokes&quot; key. Each
 of these keys has an assciated value of a beam dictionary, the structure of
 which is the same as described previously for a single beam image, which is
 associated with that particular channel/polarization pair.
