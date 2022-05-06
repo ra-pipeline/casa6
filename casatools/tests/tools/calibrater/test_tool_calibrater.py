@@ -417,7 +417,7 @@ class calibrater_test(unittest.TestCase):
         self.assertFalse(np.array_equal(datacol, beforedata))
 
 
-    def test_selectVisObs(self):
+    def dont_test_selectVisObs(self):
         # Edit table to have multiple obs IDs
         tb.open(self._vis, nomodify=False)
         obsids = tb.getcol('OBSERVATION_ID')
