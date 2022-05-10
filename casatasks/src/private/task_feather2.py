@@ -9,6 +9,7 @@ from .ialib import pixels_to_da, da_to_pixels
 
 import numpy as np
 import dask.array as da
+import math
 
 def feather2(
     imagename=None, highres=None, lowres=None, sdweight=None, 
@@ -61,6 +62,9 @@ def feather2(
         numer = one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft']
         denom = one_minus_w + sdweight*w
         feather = __da_ifft(numer/denom)
+        ia = image()
+        ia.fromimage(feather, highres)
+        ia.done()
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -99,9 +103,9 @@ def __check_image(imagename):
     if bunit != 'Jy/beam':
         if bunit:
             msg = (
-                    f'{imagename} has brightness unit of {bunit} but it must '
-                    'be Jy/beam'
-                )
+                f'{imagename} has brightness unit of {bunit} but it must '
+                'be Jy/beam'
+            )
         else:
             msg = f'{imagename} has no brightness unit but it must be Jy/beam'
         raise RuntimeError(msg)
@@ -113,47 +117,47 @@ def __check_image(imagename):
     ctypes = csys.axiscoordinatetypes()
     cunit = csys.units()
     dir_axes = [
-            index for index, coord in enumerate(ctypes)
-            if coord == 'Direction'
-        ]
+        index for index, coord in enumerate(ctypes)
+        if coord == 'Direction'
+    ]
     ndirs = len(dir_axes)
     if ndirs != 2:
         raise RuntimeError(
-                f'Wrong number of direction axes in {imagename}. Must be 2 but '
-                'found {ndirs}'
-            )
+            f'Wrong number of direction axes in {imagename}. Must be 2 but '
+            f'found {ndirs}'
+        )
     # Forcing dir_axes to a pre-defined value is the only way to make
     # slicing relatively simple
     if dir_axes != [0, 1]:
         raise RuntimeError(
-                f'Direction axes in {imagename} must be axes 0 and 1, please '
-                'run ia.transpose() or task imtrans to transpose the images so '
-                'the direction axes are 0 and 1'
-            )
+            f'Direction axes in {imagename} must be axes 0 and 1, please '
+            'run ia.transpose() or task imtrans to transpose the images so '
+            'the direction axes are 0 and 1'
+        )
     if shape[0] != shape[1]:
         raise RuntimeError(
-                f'Direction axes in {imagename} must have the same number of '
-                'pixels'
-            )
+            f'Direction axes in {imagename} must have the same number of '
+            'pixels'
+        )
     if shape[0] % 2 != 0:
         raise RuntimeError(
-                f'Direction axes in {imagename} must have an even number of '
-                'pixels '
-            )
+            f'Direction axes in {imagename} must have an even number of '
+            'pixels '
+        )
     inc = abs(csys.increment()['numeric'][0])
     _qa = quanta()
     inc_qa = qa.quantity(inc, cunit[0])
     inc = qa.convert(inc_qa, 'rad')['value']
     if abs(inc[0]) != abs(inc[1]):
         raise RuntimeError(
-                f'Direction coordinate pixels in {imagename} must be square '
-            )
+            f'Direction coordinate pixels in {imagename} must be square '
+        )
     # inc is numerical value of direction pixel width in radians
     ret = {
-            'name': imagename, 'ia': _ia, 'beam': beam, 'bunit': bunit,
-            'shape': shape, 'ndim': ndim, 'csys': csys, 'ctypes': ctypes,
-            'cunit': cunit, 'inc': inc 
-        }
+        'name': imagename, 'ia': _ia, 'beam': beam, 'bunit': bunit,
+        'shape': shape, 'ndim': ndim, 'csys': csys, 'ctypes': ctypes,
+        'cunit': cunit, 'inc': inc 
+    }
     return ret
 
 def __comp_images(high, low):
@@ -164,17 +168,17 @@ def __comp_images(high, low):
         shape = high['shape']
     else:
         raise RuntimeError(
-                f'{high["name"]} and {low["name"]} do not have the same shape'
-                ' but they must'
-            )
+            f'{high["name"]} and {low["name"]} do not have the same shape'
+            ' but they must'
+        )
     if not (
         low['csys'].names() == high['csys'].names()
         and high['ctypes'] == low['ctypes'] 
     ):
         raise RuntimeError(
-                f'{high["name"]} and {low["name"]} do not have the same'
-                ' coordinate axes in same order but they must'
-            )
+            f'{high["name"]} and {low["name"]} do not have the same'
+            ' coordinate axes in same order but they must'
+        )
     # pixel coord origin
     pix0 = np.zeros([len(shape)])
     # max pixel coord value
@@ -254,16 +258,16 @@ def __do_beam_quants(high, low):
         low_beams = low['ia'].restoringbeam(-1, -1, mbret='matrix')
         _qa = quantity()
         low_bmaj = da.from_array(
-                _qa.convert(_qa.quantity(low_beams['major']), 'rad')['value']
-            )
+            _qa.convert(_qa.quantity(low_beams['major']), 'rad')['value']
+        )
         low_bmin = da.from_array(
-                _qa.convert(_qa.quantity(low_beams['minor']), 'rad')['value']
-            )
+            _qa.convert(_qa.quantity(low_beams['minor']), 'rad')['value']
+        )
         pa_rad = da.from_array(
-               _qa.convert(_qa.quantity(low_beams['pa']), 'rad')['value']
-            )
-       low_sin_pa = da.sin(pa_rad)
-       low_cos_pa = da.cos(pa_rad)
+            _qa.convert(_qa.quantity(low_beams['pa']), 'rad')['value']
+        )
+        low_sin_pa = da.sin(pa_rad)
+        low_cos_pa = da.cos(pa_rad)
     # else at least on image has per-plane beams
     # add degenerate axes to fill the direction axes positions
     beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis])
@@ -314,7 +318,8 @@ def __beam_parts(beam):
     bmaj_rad = _qa.convert(_qa.quantity(beam['major']), 'rad')['value']
     bmin_rad = _qa.convert(_qa.quantity(beam['minor']), 'rad')['value']
     bpa_rad = _qa.convert(_qa.quantity(beam['positionangle']), 'rad')['value']
-    sin_bpa = np.sin(bpa_rad)
-    cos_bpa = np.cos(bpa_rad)
+    _qa.done()
+    sin_bpa = math.sin(bpa_rad)
+    cos_bpa = math.cos(bpa_rad)
     return bmaj_rad, bmin_rad, sin_bpa, cos_bpa
 
