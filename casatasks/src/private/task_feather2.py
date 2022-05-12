@@ -43,6 +43,7 @@ def feather2(
     """
     high = {}
     low = {}
+    ia = None
     try:
         casalog.origin('feather2')
         high = __check_image(highres)
@@ -55,15 +56,16 @@ def feather2(
         high['fft'] = __da_fft(high['ia'], chunksize)
         low['fft'] = __da_fft(low['ia'], chunksize)
         w = __do_w(
-                shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
-                bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
-            )
+            shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
+            bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
+        )
         one_minus_w = 1 - w
         numer = one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft']
         denom = one_minus_w + sdweight*w
-        feather = __da_ifft(numer/denom)
+        feather_da = __da_ifft(numer/denom)
         ia = image()
-        ia.fromimage(feather, highres)
+        ia.fromimage(imagename, highres)
+        da_to_pixels(feather_da, ia)
         ia.done()
     finally:
         for d in (high, low):
@@ -71,6 +73,8 @@ def feather2(
                 d['ia'].done()
             if 'csys' in d:
                 d['csys'].done()
+        if ia:
+            ia.done()
 
     """
     try:
