@@ -99,11 +99,43 @@ class qa_quantity_test(unittest.TestCase):
         # keepshape = False returns a 1D array
         res = qa.quantity(v, 'kg', keepshape=False)
         self.assertEqual(res['unit'], 'kg', 'incorrect unit')
-        self.assertTrue(np.allclose(res['value'], v.ravel('F')), 'incorrect vector value(s)')
+        self.assertTrue(
+            np.allclose(res['value'], v.ravel('F')), 'incorrect vector value(s)'
+        )
         # keepshape = True preserves input array shape
         res = qa.quantity(v, 'kg', keepshape=True)
         self.assertEqual(res['unit'], 'kg', 'incorrect unit')
-        self.assertTrue(np.allclose(res['value'], v), 'incorrect vector value(s)')
+        self.assertTrue(
+            np.allclose(res['value'], v), 'incorrect vector value(s)'
+        )
+
+    def test_value_as_record(self):
+        """
+        Test value as record (eg already a quantity).
+        This is essentially a reflection operator.
+        """
+        qa = self.__qa
+        v = {'unit': 'arcsec', 'value': 840}
+        # scalar
+        self.assertEqual(qa.quantity(v), v, 'scalar reflection failed')
+        # vector
+        v = {'unit': 'arcsec', 'value': [840., 840., 840., 840.]}
+        r = qa.quantity(v)
+        self.assertEqual(
+            r['unit'], v['unit'], 'vector reflection failed on unit test'
+        )
+        self.assertTrue(
+            (r['value'] == v['value']).all(), 'vector reflection failed'
+        )
+        # array
+        v = {'unit': 'arcsec', 'value': [[840., 840., 840., 840.]]}
+        r = qa.quantity(v)
+        self.assertEqual(
+            r['unit'], v['unit'], 'array reflection failed on unit test'
+        )
+        self.assertTrue(
+            (r['value'] == v['value']).all(), 'array reflection failed'
+        )
 
 
 if __name__ == '__main__':
