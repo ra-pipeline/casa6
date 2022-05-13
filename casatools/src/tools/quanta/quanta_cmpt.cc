@@ -200,7 +200,11 @@ record* quanta::quantity(
         }
         QuantumHolder qh = quantumHolderFromVar(v);
         if (qh.isQuantumVectorDouble()) {
-            auto qv = qh.asQuantumVectorDouble();    
+            const auto qv = qh.asQuantumVectorDouble();    
+            return recordFromQuantity(qv);
+        }
+        else if (qh.isQuantumArrayDouble()) {
+            const auto qv = qh.asQuantumArrayDouble();    
             return recordFromQuantity(qv);
         }
         else {
