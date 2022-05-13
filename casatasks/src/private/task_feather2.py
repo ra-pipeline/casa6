@@ -148,10 +148,10 @@ def __check_image(imagename):
             f'Direction axes in {imagename} must have an even number of '
             'pixels '
         )
-    inc = abs(csys.increment()['numeric'][0])
+    inc = abs(csys.increment()['numeric'])
     _qa = quanta()
-    inc_qa = qa.quantity(inc, cunit[0])
-    inc = qa.convert(inc_qa, 'rad')['value']
+    inc_qa = _qa.quantity(inc, cunit[0])
+    inc = _qa.convert(inc_qa, 'rad')['value']
     if abs(inc[0]) != abs(inc[1]):
         raise RuntimeError(
             f'Direction coordinate pixels in {imagename} must be square '
@@ -223,8 +223,15 @@ def __da_fft(ia, chunksize):
     return fft
 
 
-def _da_ifft(pix):
-    return da.fft.ifftshift(da.ifft.fft2(da.fft.fftshift(pix), axes=[0, 1]))
+def __da_ifft(pix):
+    myifft = da.fft.ifftshift(da.fft.ifft2(da.fft.fftshift(pix), axes=[0, 1]))
+    imagmax = da.max(da.absolute(da.imag(myifft)))
+    if imagmax > 1e-10:
+        raise RuntimeError(
+            'ifft result should be real, but the maximum imaginary value is '
+            f'{imagmax}'
+        )
+    return da.real(myifft)
 
 
 def __do_beam_quants(high, low):
@@ -260,7 +267,7 @@ def __do_beam_quants(high, low):
             return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa
     else:
         low_beams = low['ia'].restoringbeam(-1, -1, mbret='matrix')
-        _qa = quantity()
+        _qa = quanta()
         low_bmaj = da.from_array(
             _qa.convert(_qa.quantity(low_beams['major']), 'rad')['value']
         )
@@ -278,15 +285,15 @@ def __do_beam_quants(high, low):
     return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa 
 
 
-def __do_w(shape, inc, bmaj, bmin, sin_pa, cos_pa):
+def __do_w(shape, inc, bmaj, bmin, sinpa, cospa):
     """
     the beam-related input parameters should be all dask arrays or all scalars
     inc should be the direction pixel width in radians
     """
     u, v = __create_uv_array(shape, inc)
     c = -np.pi*np.pi/(4*np.log(2))
-    t1 = bmaj*(u*sin_pa - v*cos_pa)
-    t2 = bmin*(u*cos_pa + v*sin_pa)
+    t1 = bmaj*(u*sinpa - v*cospa)
+    t2 = bmin*(u*cospa + v*sinpa)
     earg = c*(t1*t1 + t2*t2)
     # don't compute the expensive exponential when its value
     # is essentially 0
