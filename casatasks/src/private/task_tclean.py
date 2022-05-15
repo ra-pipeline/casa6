@@ -7,12 +7,15 @@
 
 from __future__ import absolute_import
 
+from threading import Lock
+
 import os
 import shutil
 import numpy
 import copy
 import filecmp
 import time
+
 # get is_CASA6 and is_python3
 from casatasks.private.casa_transition import *
 if is_CASA6:
@@ -179,6 +182,9 @@ def tclean(
     calcpsf,#=True,
     psfcutoff,#=0.35
 
+    ####### synchronization parameters
+    synccb, #={ }
+
     ####### State parameters
     parallel):#=False):
 
@@ -264,7 +270,13 @@ def tclean(
 
     if specmode=='mfs':
         bparm['perchanweightdensity'] = False
-    
+
+    # set up synchronization state
+    bparm['mutexes'] = { }
+    if 'restore' in synccb:
+        bparm['mutexes']['restore'] = Lock( )
+        synccb['restore']( 'restore', bparm['mutexes']['restore'] )
+
     # deprecation message
     if usemask=='auto-thresh' or usemask=='auto-thresh2':
         casalog.post(usemask+" is deprecated, will be removed in CASA 5.4.  It is recommended to use auto-multithresh instead", "WARN") 

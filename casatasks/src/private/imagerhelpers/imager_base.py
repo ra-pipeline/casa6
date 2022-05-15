@@ -58,6 +58,7 @@ class PySynthesisImager:
 
         # CFCache params
         self.cfcachepars = params.getCFCachePars()
+        self.mutexes = params.getMutexes( )
         ## Number of fields ( main + outliers )
         self.NF = len(self.allimpars.keys())
         self.stopMinor = {}  ##[0]*self.NF
@@ -180,8 +181,10 @@ class PySynthesisImager:
             casalog.post("Memory available "+str(availmem)+" kB and  required memory "+str(deconmem+griddermem)+" kB" , "INFO2")
 ############################################
     def restoreImages(self):
+        if 'restore' in self.mutexes: self.mutexes['restore'].acquire( )
         for immod in range(0,self.NF):
               self.SDtools[immod].restore()
+        if 'restore' in self.mutexes: self.mutexes['restore'].release( )
 
 #############################################
     def pbcorImages(self):

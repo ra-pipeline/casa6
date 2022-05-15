@@ -165,7 +165,8 @@ class ImagerParameters():
                  jwidth="-1",
                  pointingcolumntouse='direction',
                  minweight=0.0,
-                 clipminmax=False
+                 clipminmax=False,
+                 mutexes={ }
                  ):
         self.allparameters=dict(locals())
         ############TESTOO for debugging Felipe's crash
@@ -270,6 +271,7 @@ class ImagerParameters():
         self.outnormparlist=['deconvolver','weightlimit','nterms']
 #        self.outnormparlist=['imagename','mtype','weightlimit','nterms']
 
+        self.mutexes = mutexes
         ret = self.checkParameters(parallel)
         if ret==False:
             casalog.post('Found errors in input parameters. Please check.', 'WARN')
@@ -312,6 +314,8 @@ class ImagerParameters():
         return self.allnormpars
     def getCFCachePars(self):
         return self.cfcachepars;
+    def getMutexes(self):
+        return self.mutexes
 
     def setSelPars(self,selpars):
         for key in selpars.keys():
@@ -658,6 +662,7 @@ class ImagerParameters():
         casalog.post('Weightpars : ' + str(self.weightpars), 'INFO2')
         casalog.post('DecPars : ' + str(self.alldecpars), 'INFO2')
         casalog.post('IterPars : ' + str(self.iterpars), 'INFO2')
+        casalog.post('Mutexes : ' + str(self.mutexes), 'INFO2')
 
 
     def incrementImageName(self,imagename):

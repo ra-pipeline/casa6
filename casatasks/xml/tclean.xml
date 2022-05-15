@@ -2435,9 +2435,26 @@ to use the correct direction in which the antenna is pointing with respect to th
         <value type="double">0.35</value>
 
     </param>
-    
-    
-  
+
+
+    <param type="any" name="synccb">
+      <shortdescription>map of tclean synchronization points to registration callbacks</shortdescription>
+      <description>
+            If tclean is used in a multithreaded environment, it is necessary to synchronize access
+            to shared resources. The dictionary which is passed in as the synccb parameter has keys
+            which correspond to synchronization points (currently only 'restore') to a function which
+            should be called with two parameters, the synchronization point name and the mutex to be
+            used with respect to that synchronization point.
+
+            This parameter is only necessary as a way to work around the lack of thread safety within
+            casacore.
+
+            Supported synchronization points:
+                - restore: mutex for restoration of images
+      </description>
+      <value type="record"/>
+    </param>
+
 
     <param type="bool" name="parallel">
       <shortdescription>Run major cycles in parallel</shortdescription>
