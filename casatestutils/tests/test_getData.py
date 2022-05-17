@@ -47,8 +47,8 @@ class Test_getdata(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         '''Download the MS and cfcache only once at the start of the class'''
-        cls.ms1 = getData.gdown_download_and_extract(filename=mslist[0], output_path=None, keep_tar=False, quiet=False)
-        #cls.ms2 = getData.gdown_download_and_extract(mslist[1], keep_tar=False, quiet=False)
+        cls.ms1 = getData.gdown_download_and_extract(filename=mslist[0], outputpath=None, keeptar=False, quiet=False)
+        #cls.ms2 = getData.gdown_download_and_extract(mslist[1], keeptar=False, quiet=False)
         cls.alma_metrics = getData.gdown_download_file(filename=jsonfile, quiet=True)
 
     @classmethod
@@ -108,14 +108,14 @@ class Test_getdata(unittest.TestCase):
         ''' Download README file from GDrive and save to README.md'''
         #print(' %s %s' %(self._testMethodName, self._testMethodDoc))
         self.file = 'README.md'
-        getData.gdown_download_file(fileid=readme_id, output_path=self.file, quiet=False)
+        getData.gdown_download_file(fileid=readme_id, outputpath=self.file, quiet=False)
         self.assertTrue(os.path.exists(self.file))
 
     def test_download_json_file(self):
         ''' Download json file again and compare with json downloaded from setUpClass'''
         #print('*** %s using: %s' % (self._testMethodName, self.alma_metrics))
         self.myjson = "copy_"+jsonfile
-        getData.gdown_download_file(filename=jsonfile, output_path=self.myjson, quiet=False)
+        getData.gdown_download_file(filename=jsonfile, outputpath=self.myjson, quiet=False)
         # Convert both json to dictionaries for comparison
         with open(self.alma_metrics, 'r') as refd:
             ref_dict = json.load(refd)

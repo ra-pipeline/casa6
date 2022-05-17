@@ -50,15 +50,15 @@ def get_fileid(filename=None):
                     found = True
                     return fileid
 
-def gdown_download_and_extract(fileid=None, filename=None, output_path=None, quiet=False, keep_tar=False):
+def gdown_download_and_extract(fileid=None, filename=None, outputpath=None, quiet=False, keeptar=False):
     """
         Download an archive file and extract it using gdown
     Keyword arguments:
         filename or fileid:     name or Google ID of archive MS or image (without .tar).
                                 If fileid is given, filename is ignored. Only one is needed.
-        output_path:            directory path to where to extract the file
+        outputpath:            directory path to where to extract the file
         quiet:                  suppress the terminal output
-        keep_tar:               keep the tarfile after extracting the file from it
+        keeptar:               keep the tarfile after extracting the file from it
     Return:         name of extracted file
     """
 
@@ -72,23 +72,23 @@ def gdown_download_and_extract(fileid=None, filename=None, output_path=None, qui
 
     try:
         data_tar = gdown.download(id=gfileid, quiet=quiet)
-        retlist = gdown.extractall(data_tar,to=output_path)
+        retlist = gdown.extractall(data_tar,to=outputpath)
     except:
         print('Cannot download or extract file from GDrive')
 
-    if not keep_tar:
+    if not keeptar:
         # Remove tarfile
         os.remove(data_tar)
 
     return retlist[0]
 
-def gdown_download_file(fileid=None, filename=None, output_path=None, quiet=False):
+def gdown_download_file(fileid=None, filename=None, outputpath=None, quiet=False):
     """ Download a file from GDrive using gdown
 
     Keyword arguments:
     filename or fileid:     name or Google ID of archive MS or image (without .tar).
                             If fileid is given, filename is ignored. Only one is needed.
-    output_path:            directory path to where to download the file
+    outputpath:            directory path to where to download the file
     quiet:                  suppress the terminal output
 
     Return:         name of extracted file
@@ -102,23 +102,23 @@ def gdown_download_file(fileid=None, filename=None, output_path=None, quiet=Fals
         gfileid = get_fileid(filename)
 
     try:
-        return gdown.download(id=gfileid, output=output_path, quiet=quiet)
+        return gdown.download(id=gfileid, output=outputpath, quiet=quiet)
     except Exception:
         print('Cannot download file from GDrive')
 
-def gdown_download_folder(file_id, output_path=None, quiet=False):
+def gdown_download_folder(fileid, outputpath=None, quiet=False):
     """ Download a folder from GDrive using gdown
 
     Keyword arguments:
-    file_id:        the ID of the GDrive file as taken from the link
-    output_path:    directory path to where to download the folder (default to working directory)
+    fileid:        the ID of the GDrive file as taken from the link
+    outputpath:    directory path to where to download the folder (default to working directory)
     quiet:          suppress the terminal output
 
     Return:         list of files downloaded or None if failed
     """
 
     try:
-        data_files = gdown.download_folder(id=file_id, output=output_path, quiet=quiet)
+        data_files = gdown.download_folder(id=fileid, output=outputpath, quiet=quiet)
     except:
         print('Cannot download file from GDrive')
 
