@@ -218,15 +218,18 @@ class gclean:
                                            specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
                                            start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
                                            cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
-                                           niter=1, gain=0.000001, synccb={ 'restore': self._receive_mutexes } )
+                                           niter=1, gain=0.000001, synccb={ 'restore': self._receive_mutexes, 'initminor': self._receive_mutexes,
+                                                                            'execminor': self._receive_mutexes, 'execmajor': self._receive_mutexes } )
             else:
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
                                            specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
                                            start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
                                            cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
                                            niter=self._niter, restart=True, calcpsf=False, calcres=False,
+
                                            threshold=self._threshold, cycleniter=self._cycleniter,
-                                           maxpsffraction=1, minpsffraction=0, mask=self._mask, synccb={ 'restore': self._receive_mutexes } )
+                                           maxpsffraction=1, minpsffraction=0, mask=self._mask, synccb={ 'restore': self._receive_mutexes, 'initminor': self._receive_mutexes,
+                                                                                                         'execminor': self._receive_mutexes, 'execmajor': self._receive_mutexes } )
 
             new_summaryminor_rec = gclean.__filter_convergence(tclean_ret['summaryminor'])
             self._convergence_result = ( tclean_ret['stopcode'] if 'stopcode' in tclean_ret else 0,

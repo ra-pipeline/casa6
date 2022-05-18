@@ -262,7 +262,9 @@ class PySynthesisImager:
          time0=time.time()
          self.IBtool.resetminorcycleinfo() 
          for immod in range(0,self.NF):
+              if 'initminor' in self.mutexes: self.mutexes['initminor'].acquire( )
               initrec =  self.SDtools[immod].initminorcycle()
+              if 'initminor' in self.mutexes: self.mutexes['initminor'].release( )
               #print('INIT Minor cycle dict {}'.format(initrec))
               self.IBtool.mergeinitrecord( initrec );
 
@@ -533,7 +535,9 @@ class PySynthesisImager:
         controldict={'lastcycle':lastcycle}
         if(('0' in self.alldecpars) and ('usemask' in self.alldecpars['0'])):
             controldict['usemask']=self.alldecpars['0']['usemask']
+        if 'execmajor' in self.mutexes: self.mutexes['execmajor'].acquire( )
         self.SItool.executemajorcycle(controls=controldict)
+        if 'execmajor' in self.mutexes: self.mutexes['execmajor'].release( )
 #############################################
 ## Overloaded for parallel runs
     def predictModelCore(self):
@@ -577,7 +581,9 @@ class PySynthesisImager:
                     if os.path.isdir(modname):
                         shutil.copytree(modname, tempmodname)
 
+                if 'execminor' in self.mutexes: self.mutexes['execminor'].acquire( )
                 exrec = self.SDtools[immod].executeminorcycle( iterbotrecord = iterbotrec )
+                if 'execminor' in self.mutexes: self.mutexes['execminor'].release( )
 
                 # casalog.post('.... iterdone for ', immod, ' : ' , exrec['iterdone'])
                 retval= retval or exrec['iterdone'] > 0

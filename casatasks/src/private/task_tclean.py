@@ -276,6 +276,15 @@ def tclean(
     if 'restore' in synccb:
         bparm['mutexes']['restore'] = Lock( )
         synccb['restore']( 'restore', bparm['mutexes']['restore'] )
+    if 'initminor' in synccb:
+        bparm['mutexes']['initminor'] = Lock( )
+        synccb['initminor']( 'initminor', bparm['mutexes']['initminor'] )
+    if 'execminor' in synccb:
+        bparm['mutexes']['execminor'] = Lock( )
+        synccb['execminor']( 'execminor', bparm['mutexes']['execminor'] )
+    if 'execmajor' in synccb:
+        bparm['mutexes']['execmajor'] = Lock( )
+        synccb['execmajor']( 'execmajor', bparm['mutexes']['execmajor'] )
 
     # deprecation message
     if usemask=='auto-thresh' or usemask=='auto-thresh2':
