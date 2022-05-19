@@ -628,19 +628,19 @@ def generate_pyinit(moduledir,tools):
                import atexit as __atexit
                __atexit.register(ctsys.shutdown) ## c++ shutdown
 
-              try:
-                  if __check_in_notebook():
-                      ipy = get_ipython()
-                      try:
-                          ipy.extension_manager.load_extension('wurlitzer')
-                      except ModuleNotFoundError:
-                          # If wurlitzer is not available or import failed
-                          print('Note: could not find the package wurlitzer. CASA log messages '
-                                'will not be printed to output cells')
-              except NameError:
-                  # silently ignore NameError as get_ipython() etc. functions are
-                  # not always available
-                  pass
+               try:
+                   if __check_in_notebook():
+                       ipy = get_ipython()
+                       try:
+                           ipy.extension_manager.load_extension('wurlitzer')
+                       except ModuleNotFoundError:
+                           # If wurlitzer is not available or import failed
+                           print('Note: could not find the package wurlitzer. CASA log messages '
+                                 'will not be printed to output cells')
+               except NameError:
+                   # silently ignore NameError as get_ipython() etc. functions are
+                   # not always available
+                   pass
               '''
         fd.write(dedent(config))
 
