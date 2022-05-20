@@ -191,6 +191,7 @@ createAWPFTMachine(const String ftmName,
   
   if (imagingMode=="weight")    {theFT->setFTMType(casa::refim::FTMachine::WEIGHT);}
   else if (imagingMode=="psf")  {theFT->setFTMType(casa::refim::FTMachine::PSF);}
+  else if (imagingMode=="snrpsf")  {theFT->setFTMType(casa::refim::FTMachine::SNRPSF);}
 
   cfCacheObj = new refim::CFCache();
   cfCacheObj->setCacheDir(cfCache.data());
@@ -306,7 +307,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awproject"});
 #endif // ROADRUNNER_USE_HPG
       i=1;clgetSValp("cfcache", CFCache,i);
-      i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","residual","predict"});
+      i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","snrpsf","residual","predict"});
       i=1;clgetBValp("wbawp", WBAwp,i); 
       i=1;clgetSValp("field", fieldStr,i);
       i=1;clgetSValp("spw", spwStr,i);
@@ -372,10 +373,13 @@ bool mdFromString(casacore::MDirection &theDir, const casacore::String &in)
 	 {
 	   cerr << e.what() << endl;
 	   if (ntrials > 1) throw(e);
-	   cerr << "###Informational: Re-trying phasecenter specification as " << tmpC << " " << tmpB << " " << tmpA << "...";
+	   // Assume that the string is in the EPOCH RA DEC format
+	   // (and therefore failed).  So try RA DEC EPOCH format.
 	   String tt=tmpA;
-	   tmpA=tmpC;
+	   tmpA=tmpB;
+	   tmpB=tmpC;
 	   tmpC=tt;
+	   cerr << "###Informational: Re-trying phasecenter specification as " << tmpA << " " << tmpB << " " << tmpC << "...";
 	   ntrials++;
 	 }
      }

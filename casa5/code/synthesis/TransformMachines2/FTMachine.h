@@ -130,6 +130,7 @@ public:
     CORRECTED,		// From CORRECTED visibility data
     RESIDUAL,		// From RESIDUAL (OBSERVED-MODEL) visibility data
     PSF,		// POINT SPREAD FUNCTION
+    SNRPSF,             // PSF = FT(amp(V)*W)
     COVERAGE,		// COVERAGE (SD only)
     WEIGHT,             // For gridding weights
     N_types,		// Number of types

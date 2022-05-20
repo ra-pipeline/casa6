@@ -152,6 +152,8 @@ unsigned mRow=0;
 					  if ((casaVBS.ftmType_p==casa::refim::FTMachine::WEIGHT)||
 					      (casaVBS.ftmType_p==casa::refim::FTMachine::PSF))
 					    vis[visVecElement] = std::complex<double>(1.0,0.0);
+					  else if ((casaVBS.ftmType_p==casa::refim::FTMachine::SNRPSF))
+					    vis[visVecElement] = std::complex<double>(fabs(casaVBS.visCube_p(ipol,ichan,irow)),0.0);
 					  else
 					    {
 					      // int tmpIPol=3;
@@ -185,6 +187,14 @@ unsigned mRow=0;
 			} // End poln-loop
 
 		      hpg::vis_frequency_fp frequency=freq[ichan];
+		      if (casaVBS.ftmType_p==casa::refim::FTMachine::SNRPSF)
+			{
+			  // Grid just the pure weights
+			  hpgUVW={UVW(0,irow),
+				  UVW(1,irow),
+				  UVW(2,irow)};
+			  dphaseHPG=0.0;
+			}
 		      if (casaVBS.ftmType_p==casa::refim::FTMachine::PSF)
 			{
 			  // Grid just the pure weights
