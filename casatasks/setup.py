@@ -439,10 +439,8 @@ def generate_pyinit(moduledir,tasks):
         fd.write("\n")
         fd.write("from casatools.private.notebook_helper import check_in_notebook as __check_in_notebook\n")
         fd.write("if __check_in_notebook():\n")
-        fd.write("    # casashell users enable log messages to the terminal with --log2term.
-\n")
-        fd.write("    # Notebook users get log messages enabled here (at casatasks import) once
-\n")
+        fd.write("    # casashell users enable log messages to the terminal with --log2term.\n")
+        fd.write("    # Notebook users get log messages enabled here (at casatasks import) once\n")
         fd.write("    # the global casalog (_logsink above) is created and set as global (but,\n")
         fd.write("    # default, with showconsole=False).\n")
         fd.write("    casalog.showconsole(True)\n")
