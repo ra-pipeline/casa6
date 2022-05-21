@@ -2772,30 +2772,36 @@ variant* image::getregion(
     bool getmask, bool stretch
 ) {
     try {
+        auto regCopy = region;
+        const auto* rec = toRecord(regCopy.asRecord());
+        cout << "input record" << *rec << endl;
         _log << _ORIGIN;
         if (_detached()) {
             return nullptr;
         }
+        _getRegionMutex.lock();
+        cout << "mutex locked" << endl;
+        variant* ret;
         if (_imageF) {
-            return _getregion2(
+            ret = _getregion2(
                 _imageF, region, axes, mask, list,
                 dropdeg, getmask, stretch
             );
         }
         else if (_imageC) {
-            return _getregion2(
+            ret = _getregion2(
                 _imageC, region, axes, mask, list,
                 dropdeg, getmask, stretch
             );
         }
         else if (_imageD) {
-            return _getregion2(
+            ret = _getregion2(
                 _imageD, region, axes, mask, list,
                 dropdeg, getmask, stretch
             );
         }
         else if (_imageDC) {
-            return _getregion2(
+            ret = _getregion2(
                 _imageDC, region, axes, mask, list,
                 dropdeg, getmask, stretch
             );
@@ -2803,10 +2809,15 @@ variant* image::getregion(
         else {
             ThrowCc("Logic error");
         }
+        _getRegionMutex.unlock();
+        cout << "mutex unlocked" << endl;
+        return ret;
     }
     catch (const AipsError& x) {
         _log << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
                 << LogIO::POST;
+        _getRegionMutex.unlock();
+        cout << "mutex unlocked" << endl;
         RETHROW(x);
     }
     return nullptr;
