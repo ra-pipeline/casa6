@@ -143,7 +143,8 @@ template<class T> void PixelValueManipulator<T>::setAxes(
 template<class T> casacore::Record PixelValueManipulator<T>::get() const {
     SPCIIT subImage = SubImageFactory<T>::createSubImageRO(
         *this->_getImage(), *this->_getRegion(), this->_getMask(),
-        (this->_getVerbosity() > ImageTask<T>::QUIET ? this->_getLog().get() : 0),
+        (this->_getVerbosity() > ImageTask<T>::QUIET
+            ? this->_getLog().get() : nullptr),
         casacore::AxesSpecifier(), this->_getStretch()
     );
     if (! _axes.empty()) {
