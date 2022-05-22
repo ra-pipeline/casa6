@@ -628,10 +628,12 @@ def generate_pyinit(moduledir,tools):
                import atexit as __atexit
                __atexit.register(ctsys.shutdown) ## c++ shutdown
 
+               from casatools.private.notebook_helper import check_in_notebook as __check_in_notebook
                try:
                    if __check_in_notebook():
                        ipy = get_ipython()
                        try:
+                           # Or alternatively: ipy.run_line_magic('load_ext', 'wurlitzer')
                            ipy.extension_manager.load_extension('wurlitzer')
                        except ModuleNotFoundError:
                            # If wurlitzer is not available or import failed
