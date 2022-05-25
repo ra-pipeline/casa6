@@ -1,0 +1,81 @@
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://casa.nrao.edu/schema/psetTypes.html">
+
+<task category="import/export" name="xdsread" type="function">
+    <shortdescription>Read ms, image, or generic table data into xarray dataset</shortdescription>
+    <description>Create an xarray dataset from the contents of the specified casacore format data. MS and Image data will return delayed dask arrays underneath while generic table data will return numpy arrays loaded into memory.
+    </description>
+
+    <input>
+    <param mustexist="true" name="infile" type="path">
+        <shortdescription>Input filename</shortdescription>
+        <description>Path to input data to be opened
+        </description>
+        <value type="string"/>
+    </param>
+
+    <param name="mode" type="string">
+        <shortdescription>Type of data to open (\'ms\', \'image\', \'generic\', \'auto\'). Default \'auto\' attempts to guess by looking at the file extension</shortdescription>
+        <description>Open casacore format data in one of several modes.
+
+            MS mode (\'ms\') assumes the data comprises an MS and formats it accordingly using dask delayed arrays and parsing the subtables into a multi-xarray dataset (mxds). Rows will be expanded to time x baseline dimensions.
+
+            Image mode (\'image\') assumes the data comprises an Image artifact and formats it accordingly using dask delayed arrays and grouping related image artifacts into the same xds.
+
+            Generic mode (\'generic\') assumes no prior knowledge of the underlying data format and loads it directly into memory using numpy arrays. This is useful for any other data stored in casacore table format. Note that MS\'s and Image\'s should open in generic mode as well, but they will look weird.
+
+            Automatic mode (\'auto\') uses the file extension to guess what it might be.
+        </description>
+        <value type="string">auto</value>
+    </param>
+
+    <param name="subtables" type="bool">
+        <shortdescription>(\'generic\' and \'ms\' mode only) Also read and include subtables along with main table contents.</shortdescription>
+        <description>(\'generic\' and \'ms\' mode only) Also read and include subtables along with main table contents.
+
+            Default False will omit subtables (faster)
+        </description>
+        <value type="bool">False</value>
+    </param>
+
+    <param name="timecols" type="any">
+        <shortdescription>(\'generic\' mode only) Column names to convert to datetime type.  Default \'TIME\'</shortdescription>
+        <description>(\'generic\' mode only) Column names to convert to datetime type.
+
+            Returns the specified column(s) in pandas datetime[ns] format, which is generally more useful in Python for further operations than the casacore time format.
+
+            Default \'TIME\' converts all columns named \'time\'.
+        </description>
+        <type>string</type><type>stringVec</type>
+        <value type="string">TIME</value>
+    </param>
+
+    <param name="expand" type="bool">
+        <shortdescription>(\'ms\' mode only) Whether or not to expand the row structure into time x baseline dimensions. Default False keeps original row structure</shortdescription>
+        <description>(\'ms\' mode only) Whether or not to expand the row structure of MS into time x baseline dimensions.
+            This is useful for parallel operations across either time or baseline, but adds some IO overhead.
+
+            If this is not done (set to False by default), then each row is a unique baseline so operations mapped across baselines or times will need to loop in serial.
+        </description>
+        <value type="bool">False</value>
+    </param>
+
+    <param name="chunks" type="any">
+        <shortdescription>(\'ms\' and \'image\' modes only) Shape of desired chunking by dimension or indices for auto-chunking to optimize. Default empty will use auto-chunking.</shortdescription>
+        <description>(\'ms\' and \'image\' modes only) Can be used to set a specific chunk shape (with a list of ints), or to control the optimization used for automatic chunking (with a list of strings).
+
+            For MS\'s, a list of ints in the form of [row, chan, pol] will use a fixed chunk shape, while a list of strings in the form of [\'1\',\'2\'] will trigger
+            auto-chunking optimized for the given indices, with row=0, chan=1, pol=2.
+
+            For Image\'s, a list of ints in the form of [l, m, chan, pol, component] will use a fixed chunk shape, while a list of strings in the form of [\'0\',\'1\'] will trigger
+            auto-chunking optimized for the given indices, with l=0, m=1, chan=2, pol=3, component=4.
+
+            Default None uses auto-chunking with a best fit across all dimensions (probably sub-optimal for most cases).
+        </description>
+        <type>intVec</type><type>stringVec</type>
+        <value type="intVec"/>
+    </param>
+    </input>
+
+    <returns>xarray.core.dataset.Dataset</returns>
+</task>
+</casaxml>

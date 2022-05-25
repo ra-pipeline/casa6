@@ -1,0 +1,89 @@
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://casa.nrao.edu/schema/psetTypes.html">
+
+<task category="import/export" name="xdswrite" type="function">
+    <shortdescription>Write xarray dataset to ms, image, or generic casacore table format on disk</shortdescription>
+    <description>Takes the given xarray dataset (xds) and writes it to the destination outfile in casacore table format. This will necessarily execute the DAG and perform all lazy computations built up in the xds, so total execution time is the sum of both the IO and computation.
+    </description>
+
+    <input>
+
+    <param mustexist="true" name="xds" type="any">
+        <shortdescription>Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s. Must be passed in a list as [xds] to workaround parameter type checking.</shortdescription>
+        <description>
+            Source xarray dataset or multi-xarray dataset of datasets if writing MS\'s
+        </description>
+        <value/>
+    </param>
+
+    <param mustexist="true" name="outfile" type="path">
+        <shortdescription>Destination filename</shortdescription>
+        <description>
+            Destination output filename
+        </description>
+        <value type="string"/>
+    </param>
+
+    <param name="mode" type="string">
+        <shortdescription>Type of xds to write (\'ms\', \'image\', \'generic\', \'auto\'). Default \'auto\' attempts to guess by looking at the outfile extension</shortdescription>
+        <description>Type of xds to write (\'ms\', \'image\', \'generic\', \'auto\')
+
+            Write casacore format data in one of several modes.
+
+            MS mode (\'ms\') and Image mode (\'image\') assumes the xds comprises an MS or Image and formats it accordingly.
+
+            Generic mode (\'generic\') assumes no prior knowledge of the underlying xds format and writes generic casacore tables to disk.
+
+            Default Automatic mode (\'auto\') uses the outfile extension to guess what it might be.
+        </description>
+        <value type="string">auto</value>
+    </param>
+
+    <param name="cols" type="any">
+        <shortdescription>Optional control of which columns (xds data_vars) to write.</shortdescription>
+        <description>Optional control of which columns (xds data_vars) to write.
+
+            In \'generic\' mode, only write these specific columns (Default [] writes all).
+
+            In \'ms\' mode, these are the columns that were modified (Default []).
+
+            In \'image\' mode, this is the name of data_var to write out. Should only be one item (Default [\'IMAGE\']).
+        </description>
+        <type>intVec</type>
+        <value type="intVec"/>
+    </param>
+
+    <param name="infile" type="path">
+        <shortdescription>(\'ms\' mode only) Original source filename. Default None</shortdescription>
+        <description>(\'ms\' mode only) Original source filename. Default \'\' (None)
+
+            (\'ms\' mode only) Original source filename. If provided, OS system copy subtables to the destination. This
+            is faster than transferring the entire contents through the xds via the subtables parameter.
+        </description>
+        <value/>
+    </param>
+
+    <param name="subtables" type="bool">
+        <shortdescription>(\'ms\' mode only) Also write subtables from mxds. Default False</shortdescription>
+        <description>(\'ms\' mode only) Also write subtables from mxds. Default of False only writes mxds attributes that begin with xdsN to the MS main table.
+
+        Setting to True will write all other mxds attributes to subtables of the main table.  This is probably going to be slower,
+        so use infile instead whenever possible.
+        </description>
+        <value type="bool">False</value>
+    </param>
+
+    <param name="verbose" type="bool">
+        <shortdescription>(\'ms\' and \'image\' modes only) Whether or not to print output progress. Default False</shortdescription>
+        <description>(\'ms\' and \'image\' modes only) Whether or not to print output progress. Default False.
+
+            Since writes will typically execute the DAG, if something is going to go wrong, it will be here.
+        </description>
+        <value type="bool">False</value>
+    </param>
+
+    </input>
+
+    <returns>void</returns>
+
+</task>
+</casaxml>

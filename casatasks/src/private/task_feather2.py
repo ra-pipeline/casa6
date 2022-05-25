@@ -2,8 +2,8 @@ from __future__ import absolute_import
 import os
 
 from casatasks.private.casa_transition import is_CASA6
-from casatools import image, quanta, table
-from casatasks import casalog
+from casatools import image, quanta, table 
+from casatasks import casalog, xdsread, xdswrite 
 
 from .ialib import pixels_to_da, da_to_pixels
 
@@ -65,7 +65,8 @@ def feather2(
         feather_da = __da_ifft(numer/denom)
         ia = image()
         ia.fromimage(imagename, highres)
-        da_to_pixels(feather_da, ia)
+        # da_to_pixels(feather_da, ia)
+        
         ia.done()
     finally:
         for d in (high, low):
@@ -213,11 +214,13 @@ def __da_fft(ia, chunksize):
     ia = open image tool
     return a dask array containing the fft'ed pixel values
     """
-    pix = pixels_to_da(ia, chunksize)
+    # pix = pixels_to_da(ia, chunksize)
+    # modify __da_fft to take an image name raather than image tool
+    xds = xds_read(ia.name(), chunksize)
     axes = (0, 1)
     fft = da.fft.fftshift(
         da.fft.fft2(
-            da.fft.ifftshift(pix, axes=axes), axes=axes
+            da.fft.ifftshift(xds, axes=axes), axes=axes
         ), axes=axes
     )
     return fft

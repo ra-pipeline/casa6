@@ -273,6 +273,8 @@ xml_files = [ 'xml/imhead.xml',
               'xml/plotprofilemap.xml',
               'xml/imbaseline.xml',
               'xml/feather2.xml',
+              'xml/xdsread.xml',
+              'xml/xdswrite.xml',
 ]
 
 if pyversion < 3:
