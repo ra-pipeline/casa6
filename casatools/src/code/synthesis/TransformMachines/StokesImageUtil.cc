@@ -965,6 +965,239 @@ try{
 
 }
 
+// genie
+/*Bool StokesImageUtil::FitGaussian2DParamPSF(ImageInterface<Float>& psf, Vector<Float>& gparam2d, Float psfcutoff) {
+  
+  LogIO os(LogOrigin("StokesImageUtil", "FitGaussian2DParamPSF()",WHERE));
+  os << LogIO::DEBUG1 << "Psfcutoff is  " << psfcutoff << LogIO::POST;
+    
+  Float npix = 20;
+  Int expand_pixel = 5;
+  Int target_npoints = 3001;
+  String InterpMethod = "CUBIC";
+
+  //##########################################################
+  
+  Vector<Double> deltas;
+  deltas = psf.coordinates().increment();
+  
+  Vector<Int> map;
+  AlwaysAssert(StokesMap(map, psf.coordinates()), AipsError);
+  
+  Int nx = psf.shape()(map(0));
+  Int ny = psf.shape()(map(1));
+
+  Int px=0;
+  Int py=0;
+  Float bamp=0;
+  Matrix<Float> lpsf;
+  locatePeakPSF(psf, px, py, bamp, lpsf);
+
+  //check if peak is ZERO
+  if( bamp < 1e-07 ) {
+    throw(AipsError("Psf peak is zero"));
+  }
+
+  //check if peak is outside inner quarter
+  if(px < nx/4.0 || px > 3.0*nx/4.0 || py < ny/4.0 || py > 3.0*ny/4.0) {    
+    throw(AipsError("Peak of psf is outside the inner quarter of defined image"));
+  }
+
+ 
+  if((bamp > 1.1) || (bamp < 0.9)) // No warning if 10% error in PSF peak
+    os << LogIO::WARN << "Peak of PSF is " << bamp << LogIO::POST;
+
+
+  static const Float fdiam = 2.5*abs(deltas(0))/C::arcsec;
+try{  
+
+
+  if(bamp==0.0) {
+    gparam2d[0] = 1.0;
+    gparam2d[1] = nx/2;
+    gparam2d[2] = ny/2;
+    os << LogIO::WARN << "Could not find peak " << LogIO::POST;
+    return false;
+  }
+    
+
+  
+  lpsf/=bamp; //Normalize
+
+  // The selection code attempts to avoid including any sidelobes, even
+  // if they exceed the threshold, by starting from the center column and
+  // working out, exiting the loop when it crosses the threshold.  It
+  // assumes that the first time it finds a "good" point starting from
+  // the center and working out that it's in the main lobe.  Narrow,
+  // sharply ringing beams inclined at 45 degrees will confuse it, but 
+  // that's even more pathological than most VLBI beams.
+  
+  Float amin=psfcutoff;
+  Int nrow=npix;
+  
+  //we sample the central part of a, 2*nrow+1 by 2*nrow+1
+  Bool converg=false;
+  Vector<Float> solution;
+  Int kounter=0;
+    
+ while(amin > 0.009 && !converg && (kounter < 50))
+ {
+  kounter+=1;
+  Int npoints=0;
+  Vector<Double> y, sigma;
+  Matrix<Double> x;
+  IPosition blc(2), trc(2);
+     
+  FindNpoints(npoints, blc, trc, nrow, amin, px, py, deltas, x , y, sigma, lpsf);
+  os << LogIO::DEBUG1 << "First FindNpoints is " << npoints << LogIO::POST;
+     
+  blc = blc-expand_pixel;
+  trc = trc+expand_pixel;
+     
+  if(blc(0) < 0) blc(0)=0;
+  if(blc(1) < 0) blc(1)=0;
+  if(trc(0) >= lpsf.shape()(0)) trc(0)=lpsf.shape()(0)-1;
+  if(trc(1) >= lpsf.shape()(1)) trc(1)=lpsf.shape()(1)-1;
+     
+  Matrix<Float> lpsfWindowed = lpsf(blc,trc);
+  os << LogIO::DEBUG1 << "The windowed Psf shape is " << lpsfWindowed.shape() << LogIO::POST;
+  Matrix<Float> resampledPsf;
+     
+  Int oversampling = (Int) sqrt(target_npoints/(lpsfWindowed.shape()(0)*lpsfWindowed.shape()(1)));
+  if(oversampling == 0)
+  {
+         oversampling = 1;
+  }
+  os << LogIO::DEBUG1 << "The oversampling is " << oversampling << LogIO::POST;
+     
+  ResamplePSF(lpsfWindowed, oversampling, resampledPsf,InterpMethod);
+  os << LogIO::DEBUG1 << "The resampled windowed Psf shape is " << lpsfWindowed.shape() << LogIO::POST;
+     
+  Float minVal, maxVal;
+  IPosition minPos(2);
+  IPosition maxPos(2);
+  minMax(minVal, maxVal, minPos, maxPos, resampledPsf);
+  resampledPsf = resampledPsf/maxVal;
+    
+  Vector<Double> resampledDeltas = deltas/ (Double) oversampling;
+     
+  Int minLen;
+  if((trc(0) - blc(0)) > (trc(1) - blc(1)) ){
+    minLen = trc(1) - blc(1) + 1;
+  }else{
+    minLen = trc(0) - blc(0) + 1;
+  }
+     
+  Int nrowRe = (Int) (oversampling*minLen - 1)/2;
+  FindNpoints(npoints, blc, trc, nrowRe, amin,  maxPos(0), maxPos(1), resampledDeltas, x , y, sigma, resampledPsf);
+  os << LogIO::DEBUG1 << "Second FindNpoints is " << npoints << LogIO::POST;
+
+  Gaussian2D<AutoDiff<Float> > gauss2d;
+  gauss2d[0] = 1.0; //Height of Gaussian
+  gauss2d[1] = nx/2; //The center of the Gaussian in the x direction
+  gauss2d[2] = ny/2; //The center of the Gaussian in the y direction.
+  
+  // Fix center, axial ratio and rotation angle
+  gauss2d.mask(1) = false; //center x
+  gauss2d.mask(2) = false; //center y
+  gauss2d.mask(4) = false; //axial ratio
+  gauss2d.mask(5) = false; // rotation angle
+  
+  // CAS-13515: Fitting sometimes fails with "NonLinearFitLM: error in loop solution". This occurs in casacore/scimath/Fitting/NonLinearFitLM.tcc LSQFit::invertRect() due to a matrix that can not be inverted.
+  // This problem is solved by retrying fit with a different position angle.
+  Bool loopSolutionFound=false;
+  Int retryCounter = 0;
+  Double posAng = 1.0; //Initial position angle.
+  Int nRetries = 10;
+  NonLinearFitLM<Float> fitter;
+
+  while(!loopSolutionFound && retryCounter < nRetries)
+  {
+      //Create casacore fitter and fit Gaussian to subset of PSF interpolated values.
+      //gauss2d[5] = posAng; //The position angle.
+      
+      // Set maximum number of iterations to 1000
+      fitter.setMaxIter(1000);
+      
+      // Set converge criteria.  Default is 0.001
+      fitter.setCriteria(0.0001);
+      
+      // Set the function and initial values
+      fitter.setFunction(gauss2d);
+      
+      try{
+          // The current parameter values are used as the initial guess.
+          solution = fitter.fit(x, y, sigma);
+          loopSolutionFound = true;
+      }catch(AipsError x_error){
+          loopSolutionFound = false;
+          retryCounter++;
+          //posAng = 1.0 + retryCounter*M_PI/nRetries;
+          os << LogIO::NORMAL3 << "Fit failed, another atempt will be made with position angle  " << posAng  << " rad." << LogIO::POST;
+      }
+      converg=fitter.converged();
+  }
+     
+  if(!loopSolutionFound)
+  {
+    throw(AipsError(String("Error in StokesImageUtil::FitGaussianPSF: error in loop solution.")));
+  }
+
+  if (fitter.converged()) {
+    cout << endl;
+    cout << "*** Test Four: fit a circular 2D gaussian "
+      "function to circular data ***" << endl;
+    cout << "Converged after " <<
+      fitter.currentIteration() << " iterations" << endl;
+    cout << "Expected values for fitted parameters " <<
+      gauss2d.parameters().getParameters() << endl;
+   
+    cout << "chi-square after convergence " <<  fitter.chiSquare() << endl;
+    cout << "Converge criteria " << fitter.getCriteria() << endl;
+    cout << "Test four succeeded" << endl;
+  } else {
+    cout << "Did not converge after " << fitter.currentIteration();
+    cout << " interations." << endl;
+    cout << "failed" << endl;
+  }
+
+  if (!converg) {
+    gparam2d(0)=1.0;
+    gparam2d(1)=nx/2;
+    gparam2d(2)=ny/2;
+
+    //fit did not coverge...reduce the minimum i.e expand the field a bit
+    amin/=1.5;
+    
+    os << LogIO::WARN << "The fit did not coverge; another atempt will be made with psfcutoff " << amin << LogIO::POST;
+  }
+  
+ }
+
+ if (converg) {
+   gparam2d(0) = 0;
+   gparam2d(1) = 0;
+   gparam2d(2) = 0;
+     
+   return true;
+ }
+ else os << LogIO::WARN << "The fit did not coverge; check your PSF" <<
+  LogIO::POST; 
+ return false;
+
+ } catch (AipsError x_error) {
+    gparam2d(0)=1.0;
+    gparam2d(1)=nx/2;
+    gparam2d(2)=ny/2;
+
+    os << LogIO::SEVERE << "Caught Exception: "<< x_error.getMesg() <<
+      LogIO::POST;
+    return false;
+   } 
+
+}*/
+//
+
 void StokesImageUtil::locatePeakPSF(ImageInterface<Float>& in, Int& xpos, Int& ypos, Float& amp, Matrix<Float>& lpsf){
   Vector<Int> map;
   AlwaysAssert(StokesMap(map, in.coordinates()), AipsError);

@@ -118,7 +118,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // find psf aspen from a masked PSF?! prob not
     // only needs to be done once at the beginning of the minor cycle
     // itsScale, itsScaleXfrs and itsScaleMask(?) are set here
-    itsCleaner.makePsfAspen();
+    itsCleaner.makePsfAspen(*(itsImages->psf()));
 
   }
 

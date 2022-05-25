@@ -77,7 +77,7 @@ public:
   //void maxDirtyConvPsfAspen(float& strengthOptimum, casacore::IPosition& positionOptimum);
 
   // finds and sets PSF aspen (main lobe) for cleaning
-  void makePsfAspen();
+  void makePsfAspen(casacore::ImageInterface<casacore::Float>& psf);
 
 
   void setOrigDirty(const casacore::Matrix<casacore::Float>& dirty);

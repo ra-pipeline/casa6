@@ -69,6 +69,10 @@
 
 #include<synthesis/MeasurementEquations/WSMatrixCleaner.h>
 
+// for fitting
+#include <casacore/scimath/Fitting/NonLinearFitLM.h>
+#include <casacore/scimath/Functionals/Gaussian2D.h>
+
 //for gsl bfgs
 //#include <synthesis/MeasurementEquations/gslobjfunc.h>
 // for gsl
@@ -893,7 +897,7 @@ Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThres
 */
 
 // voigt fitting
-void WSMatrixCleaner::makePsfAspen()
+void WSMatrixCleaner::makePsfAspen(ImageInterface<Float>& psf)
 {
   LogIO os(LogOrigin("WSMatrixCleaner", "makePsfAspen()", WHERE));
 
@@ -902,8 +906,109 @@ void WSMatrixCleaner::makePsfAspen()
   const Int nx = psfShape_p(0);
   const Int ny = psfShape_p(1);
 
+  // aspclean way just to test the framwork 
   makeScaleImage(itsScale, itsPsfWidth, 1/*itsStrengthOptimum*/, IPosition(2, nx/2, ny/2));
   
+  // 2-step fitting approach. Moffat2d fit and then Gaussian2D fit
+  // 1. Moffat2D fit
+
+  // 2. Gaussian2D fit
+  /*Vector<Float> gparam2d(3);
+
+  try
+  {
+      StokesImageUtil::FitGaussian2DParamPSF(psf, gparam2d);
+  }
+  catch(AipsError &x)
+  {
+    os << "Error in fitting a Gaussian to the PSF : " << x.getMesg() << LogIO::POST;
+    throw( AipsError("Error in fitting a Gaussian to the PSF" + x.getMesg()) );
+  }
+
+  GaussianBeam beam;
+
+  try
+  {
+      StokesImageUtil::FitGaussianPSF(psf, beam);
+  }
+  catch(AipsError &x)
+  {
+    os << "Error in fitting a Gaussian to the PSF : " << x.getMesg() << LogIO::POST;
+    throw( AipsError("Error in fitting a Gaussian to the PSF" + x.getMesg()) );
+  }
+
+  CoordinateSystem cs = psf.coordinates();
+  String dirunit = cs.worldAxisUnits()(0);
+  Vector<String> unitas = cs.worldAxisUnits();
+  unitas(0) = "arcsec";
+  unitas(1) = "arcsec";
+  cs.setWorldAxisUnits(unitas);
+
+  os << "major width " << beam.getMajor("arcsec") << " in " << cs.worldAxisUnits()(0) << LogIO::POST;
+  os << "minor width " << beam.getMinor("arcsec") << LogIO::POST;
+  os << " pixel sizes are " << abs(cs.increment()(0)) << " and ";
+  os << abs(cs.increment()(1)) << LogIO::POST;
+  const auto xpixels = beam.getMajor("arcsec") / abs(cs.increment()(0));
+  const auto ypixels = beam.getMinor("arcsec") / abs(cs.increment()(1));
+  os << "xpixels " << xpixels << " ypixels " << ypixels << LogIO::POST;*/
+   // construct the function to be fitted
+  /*Gaussian2D<AutoDiff<Float> > gauss2d_auto;
+  Vector<AutoDiff<Float> > V(2);
+  V(0) = AutoDiff<Float>(nx/2, 6, Gaussian2D<AutoDiff<Float> >::XCENTER);
+  V(1) = AutoDiff<Float>(ny/2, 6, Gaussian2D<AutoDiff<Float> >::YCENTER);
+  gauss2d_auto.setHeight(AutoDiff<Float>
+                         (1.0, 6, Gaussian2D<AutoDiff<Float> >::HEIGHT));
+  gauss2d_auto.setCenter(V);
+  gauss2d_auto[Gaussian2D<AutoDiff<Float> >::YWIDTH] =
+    AutoDiff<Float>(itsPsfWidth, 6, Gaussian2D<AutoDiff<Float> >::YWIDTH);
+  
+  gauss2d_auto.mask(4) = False; //ratio
+  gauss2d_auto.mask(5) = False; //PA
+
+  Gaussian2D<AutoDiff<Float> > gauss2d2 = gauss2d_auto;
+
+  NonLinearFitLM<Float> afitter;
+
+  // Set the function
+  afitter.setFunction(gauss2d2);
+
+  afitter.setMaxIter(100);
+  afitter.setCriteria(0.0001);
+
+  // perform fit
+  Vector<Float> solution;
+  solution.resize(0);
+  solution = afitter.fit(z, y, 1);
+
+  // compute new chi-square for the solution
+  newChiSquare = afitter.chiSquare();
+
+  if (afitter.converged()) {
+    cout << endl;
+    cout << "*** Test Four: fit a circular 2D gaussian "
+      "function to circular data ***" << endl;
+    cout << "Converged after " <<
+      afitter.currentIteration() << " iterations" << endl;
+    cout << "Expected values for fitted parameters " <<
+      gauss2d1.parameters().getParameters() << endl;
+    cout << "Initial guess for fitted parameters " <<
+      parameters << endl;
+    cout << "chi-square after convergence " <<  newChiSquare << endl;
+    cout << "Converge criteria " << afitter.getCriteria() << endl;
+    cout << "Test four succeeded" << endl;
+  } else {
+    cout << "Did not converge after " << afitter.currentIteration();
+    cout << " interations." << endl;
+    cout << "failed" << endl;
+  }*/
+
+
+
+  //
+  // todo: construct the aspen using Gaussian2D from the fitted param above
+
+
+
   itsScaleXfr.resize();
   fft.fft0(itsScaleXfr, itsScale);
 }

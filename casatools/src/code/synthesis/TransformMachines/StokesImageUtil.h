@@ -83,11 +83,12 @@ public:
   
   // Fit a Gaussian PSF
   //<group>
-      static casacore::Bool FitGaussianPSF(casacore::ImageInterface<casacore::Float>& psf, casacore::Vector<casacore::Float>& beam, casacore::Float psfcutoff = 0.35);
+  static casacore::Bool FitGaussianPSF(casacore::ImageInterface<casacore::Float>& psf, casacore::Vector<casacore::Float>& beam, casacore::Float psfcutoff = 0.35);
   static casacore::Bool FitGaussianPSF(casacore::ImageInterface<casacore::Float>& psf, casacore::GaussianBeam& beam, casacore::Float psfcutoff = 0.35);
   static casacore::Bool FitGaussianPSF(casacore::ImageInterface<casacore::Float>& psf, casacore::ImageBeamSet& beam, casacore::Float psfcutoff = 0.35);
   static void FindNpoints(casacore::Int& npoints , casacore::IPosition& blc,  casacore::IPosition& trc, casacore::Int nrow, casacore::Float amin,  casacore::Int px, casacore::Int py, casacore::Vector<casacore::Double>& deltas, casacore::Matrix<casacore::Double>& x , casacore::Vector<casacore::Double>& y, casacore::Vector<casacore::Double>& sigma, casacore::Matrix<casacore::Float>& lpsf);
-    static  void ResamplePSF(casacore::Matrix<casacore::Float>& psf, casacore::Int& oversampling, casacore::Matrix<casacore::Float>& resampledPsf,casacore::String& InterpMethod);
+  static  void ResamplePSF(casacore::Matrix<casacore::Float>& psf, casacore::Int& oversampling, casacore::Matrix<casacore::Float>& resampledPsf,casacore::String& InterpMethod);
+  //static casacore::Bool FitGaussian2DParamPSF(casacore::ImageInterface<casacore::Float>& psf, casacore::Vector<casacore::Float>& gparam2d, casacore::Float psfcutoff = 0.35); //genie
   //</group>
   // Locat peak of PSF return pos, peak and first plane that satisfies
   // peak >0.9
