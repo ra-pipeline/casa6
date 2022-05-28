@@ -5,11 +5,16 @@ from casatasks.private.casa_transition import is_CASA6
 from casatools import image, quanta, table 
 from casatasks import casalog, xdsread, xdswrite 
 
-from .ialib import pixels_to_da, da_to_pixels
+from .cngi_io import read_image, write_image
+
+# from .ialib import pixels_to_da, da_to_pixels
 
 import numpy as np
 import dask.array as da
 import math
+
+# import xarray
+
 
 def feather2(
     imagename=None, highres=None, lowres=None, sdweight=None, 
@@ -52,9 +57,14 @@ def feather2(
         beam_area_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __do_beam_quants(high, low)
         # The axes along which the FFT is applied must have only one chunk.
         chunksize = high['shape'].copy()
+        # chunksize needs to be 5-D for cngi
+        chunksize = np.append(chunksize, [1])
         chunksize[2:] = 1
-        high['fft'] = __da_fft(high['ia'], chunksize)
-        low['fft'] = __da_fft(low['ia'], chunksize)
+        chunksize[3] = 4
+        chunksize = tuple(chunksize)
+        print(f'chunksize {chunksize}')
+        high['fft'], base_xds = __da_fft(high['ia'], chunksize)
+        low['fft'] = __da_fft(low['ia'], chunksize)[0]
         w = __do_w(
             shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
             bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
@@ -62,12 +72,16 @@ def feather2(
         one_minus_w = 1 - w
         numer = one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft']
         denom = one_minus_w + sdweight*w
-        feather_da = __da_ifft(numer/denom)
-        ia = image()
-        ia.fromimage(imagename, highres)
-        # da_to_pixels(feather_da, ia)
-        
-        ia.done()
+        # convert back to single precision
+        feather_da = __da_ifft(numer/denom).astype('float32')
+        feather_xds = base_xds.copy(data={'IMAGE': feather_da})
+        write_image(
+            feather_xds, imagename, portion='IMAGE', masks=False,
+            history=True, verbose=False, execute=True
+        )
+        # scale is uv distance scale in wavelenghts/pixel
+        scale = 1/(high['inc'][0]*high['shape'][0])
+        return __create_return_struct(high['shape'], scale, high['fft'], low['fft'])
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -216,14 +230,15 @@ def __da_fft(ia, chunksize):
     """
     # pix = pixels_to_da(ia, chunksize)
     # modify __da_fft to take an image name raather than image tool
-    xds = xds_read(ia.name(), chunksize)
+    xds = read_image(ia.name(), masks=False, history=False, chunks=chunksize, verbose=False) 
+    # print(f'xds shape {xds.shape}')
     axes = (0, 1)
     fft = da.fft.fftshift(
         da.fft.fft2(
-            da.fft.ifftshift(xds, axes=axes), axes=axes
+            da.fft.ifftshift(xds.IMAGE, axes=axes), axes=axes
         ), axes=axes
     )
-    return fft
+    return fft, xds
 
 
 def __da_ifft(pix):
@@ -336,4 +351,48 @@ def __beam_parts(beam):
     sin_bpa = math.sin(bpa_rad)
     cos_bpa = math.cos(bpa_rad)
     return bmaj_rad, bmin_rad, sin_bpa, cos_bpa
+
+
+def __create_return_struct(shape, scale, high_fft, low_fft):
+    """
+    scale is the uv distance scale in wavelengths/pixel
+    """
+    distance_matrix = __make_distance_matrix(shape[0], shape[1])
+    # annular width in pixels
+    annular_width = 20
+    ann = lambda inner, outer: da.logical_and(
+        distance_matrix >= inner, distance_matrix < outer
+    )
+    max_r = min(int(shape[0]/2), int(shape[1]/2)) - annular_width
+    ret = {}
+    ret['uvdist radii pixels'] = [
+        (r, r + annular_width) for r in range(0, max_r, annular_width)
+    ]
+    ret['uvdist radii wavelengths'] = [
+        (r*scale, scale*(r + annular_width)) for r in range(0, max_r, annular_width)
+    ]
+    ann_masks = [
+        ann(r, r + annular_width) for r in range(0, max_r, annular_width)
+    ]
+    print(f'ref {ret}')
+    """
+    ndim = len(shape)
+    do_inner = ndim == 4
+    for i in range(shape[2]):
+        if do_inner:
+            for j in range(shape[3]):
+    """
+    
+        
+        
+def __make_distance_matrix(height, width):
+    """
+    makes the matrix of distances in pixel units used to make the annular bins for
+    return to the user
+    """
+    center = (int(height/2), int(width/2))
+    x, y = np.ogrid[:height, :width]
+    dx = x - center[0]
+    dy = y - center[1]
+    return da.from_array(np.sqrt(dx*dx + dy*dy))
 
