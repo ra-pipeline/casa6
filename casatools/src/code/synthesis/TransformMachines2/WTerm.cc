@@ -40,6 +40,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		       const Double wValue,
 		       const Int inner)
   {
+
     Int convSize = screen.shape()(0);
     Double twoPiW=2.0*C::pi*Double(wValue);
 #ifdef _OPENMP

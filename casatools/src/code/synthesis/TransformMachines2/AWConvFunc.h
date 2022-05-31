@@ -154,6 +154,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     virtual casacore::CountedPtr<CFTerms> getTerm(const casacore::String& name)
     {if (name=="ATerm") return aTerm_p; else return NULL;}
+
+    virtual bool isWBAWP() {return wbAWP_p;};
     
     // virtual casacore::Vector<casacore::Vector<casacore::Double> >findPointingOffset(const casacore::ImageInterface<casacore::Complex>& /*image*/,
     // 								  const VisBuffer2& /*vb*/, const casacore::Bool& doPointing);
@@ -163,15 +165,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::CountedPtr<ATerm> aTerm_p;
     casacore::CountedPtr<PSTerm> psTerm_p;
     casacore::CountedPtr<WTerm> wTerm_p;
-    casacore::Double getBandID(casacore::String& bandName);
+
   protected:
     void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& inImage,
-			casacore::ImageInterface<casacore::Float>& outImage);
-    casacore::Bool makeAverageResponse_org(const VisBuffer2& vb, 
-				 const casacore::ImageInterface<casacore::Complex>& image,
-				 casacore::ImageInterface<casacore::Float>& theavgPB,
-				 casacore::Bool reset=true);
-    void makePBSq(casacore::ImageInterface<casacore::Complex>& inImage);
+    			casacore::ImageInterface<casacore::Float>& outImage);
+    // void makePBSq(casacore::ImageInterface<casacore::Complex>& inImage);
 
 
     casacore::Vector<casacore::Double> thePix_p;
