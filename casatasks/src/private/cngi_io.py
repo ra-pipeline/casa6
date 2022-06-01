@@ -1053,6 +1053,7 @@ def read_image_array(infile, dimorder, chunks):
     full_shape = cshape + [1 for rr in range(5) if rr >= len(cshape)]
     full_chunks = chunks[::-1] + [1 for rr in range(5) if rr >= len(chunks)]
     d0slices = []
+    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     for d0 in range(0, full_shape[0], full_chunks[0]):
         d0len = min(full_chunks[0], full_shape[0] - d0)
         d1slices = []
@@ -1074,13 +1075,19 @@ def read_image_array(infile, dimorder, chunks):
 
                         shapes = tuple([d0len, d1len, d2len, d3len, d4len][:len(cshape)])
                         starts = tuple([d0, d1, d2, d3, d4][:len(cshape)])
+                        # delayed_array = dask.delayed(
+                        #    tb_tool.getcellslice(
+                        #        tb_tool.colnames()[0], 0, starts,
+                        #        tuple(np.array(starts) + np.array(shapes) - 1)
+                        #    )
+                        # )
                         delayed_array = dask.delayed(read_image_chunk)(infile, shapes, starts)
                         d4slices += [dask.array.from_delayed(delayed_array, shapes, cdata.dtype)]
                     d3slices += [dask.array.concatenate(d4slices, axis=4)] if len(cshape) > 4 else d4slices
                 d2slices += [dask.array.concatenate(d3slices, axis=3)] if len(cshape) > 3 else d3slices
             d1slices += [dask.array.concatenate(d2slices, axis=2)] if len(cshape) > 2 else d2slices
         d0slices += [dask.array.concatenate(d1slices, axis=1)] if len(cshape) > 1 else d1slices
-
+    # tb_tool.close()
     xda = xarray.DataArray(dask.array.concatenate(d0slices, axis=0), dims=dimorder[::-1]).transpose()
     return xda
 
