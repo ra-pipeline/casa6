@@ -62,15 +62,19 @@ def feather2(
         chunksize[2:] = 1
         chunksize[3] = 4
         chunksize = tuple(chunksize)
-        print(f'chunksize {chunksize}')
         high['fft'], base_xds = __da_fft(high['ia'], chunksize)
-        low['fft'] = __da_fft(low['ia'], chunksize)[0]
+        # persist() because we need to use this for the feather image caclulation
+        # and the return dict
+        high['fft'] = high['fft'].persist()
+        low['fft'] = __da_fft(low['ia'], chunksize)[0].persist()
         w = __do_w(
             shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
             bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
         )
         one_minus_w = 1 - w
-        numer = one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft']
+        one_minus_w_high_fft = (one_minus_w*high['fft'])
+        s_bar_low_fft = sdweight*beam_area_ratio*low['fft']
+        numer = one_minus_w_high_fft + s_bar_low_fft
         denom = one_minus_w + sdweight*w
         # convert back to single precision
         feather_da = __da_ifft(numer/denom).astype('float32')
@@ -80,8 +84,8 @@ def feather2(
             history=True, verbose=False, execute=True
         )
         # scale is uv distance scale in wavelenghts/pixel
-        scale = 1/(high['inc'][0]*high['shape'][0])
-        return __create_return_struct(high['shape'], scale, high['fft'], low['fft'])
+        uvscale = 1/(high['inc'][0]*high['shape'][0])
+        return __create_return_struct(uvscale, high, low)
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -91,25 +95,6 @@ def feather2(
         if ia:
             ia.done()
 
-    """
-    try:
-        combined_fft = highres_fft + beam_ratio*lowres_fft
-        final = da.fft.ifft2(combined_fft, axes=[0, 1])
-        _ia.fromshape(imagename, shape=highres_shape, csys=highres_csys.torecord())
-        _ia.setbrightnessunit(highres_bunit)
-        da_to_pixels(da.real(final), _ia)
-        _ia.done()
-        _tb = table()
-        _tb.open(highres)
-        imageinfo = _tb.getkeyword('imageinfo')
-        _tb.open(imagename, nomodify=False)
-        _tb.putkeyword('imageinfo', imageinfo)
-        _tb.done()
-    finally:
-        _ia.done()
-        _ia1.done()
-        highres_csys.done()
-    """
 
 def __check_image(imagename):
     # various image checks
@@ -118,6 +103,7 @@ def __check_image(imagename):
     beam = _ia.restoringbeam()
     if not beam:
         raise RuntimeError(f'{imagename} has no restoring beam but it must')
+    beamarea = _ia.beamarea()['pixels']
     bunit = _ia.brightnessunit()
     if bunit != 'Jy/beam':
         if bunit:
@@ -173,9 +159,9 @@ def __check_image(imagename):
         )
     # inc is numerical value of direction pixel width in radians
     ret = {
-        'name': imagename, 'ia': _ia, 'beam': beam, 'bunit': bunit,
-        'shape': shape, 'ndim': ndim, 'csys': csys, 'ctypes': ctypes,
-        'cunit': cunit, 'inc': inc 
+        'name': imagename, 'ia': _ia, 'beam': beam, 'beamarea': beamarea,
+        'bunit': bunit, 'shape': shape, 'ndim': ndim, 'csys': csys,
+        'ctypes': ctypes, 'cunit': cunit, 'inc': inc 
     }
     return ret
 
@@ -231,7 +217,6 @@ def __da_fft(ia, chunksize):
     # pix = pixels_to_da(ia, chunksize)
     # modify __da_fft to take an image name raather than image tool
     xds = read_image(ia.name(), masks=False, history=False, chunks=chunksize, verbose=False) 
-    # print(f'xds shape {xds.shape}')
     axes = (0, 1)
     fft = da.fft.fftshift(
         da.fft.fft2(
@@ -271,12 +256,9 @@ def __do_beam_quants(high, low):
         resolution image has a single beam, then this quantity will be a scalar,
         else a dask array of shape of the input images. Needed to compute w.
     """
-    as2 = 'arcsec2'
     high_single_beam = 'major' in high['beam']
     low_single_beam = 'major' in low['beam']
-    # high_beam_area = high['ia'].beamarea()[as2] if high_single_beam else None
-    # low_beam_area = low['ia'].beamarea()[as2] if low_single_beam else None
-    beam_ratio = high['ia'].beamarea()[as2]/low['ia'].beamarea()[as2]
+    beam_ratio = high['beamarea']/low['beamarea']
     if low_single_beam:
         low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __beam_parts(low['beam'])
         if high_single_beam and low_single_beam:
@@ -353,46 +335,61 @@ def __beam_parts(beam):
     return bmaj_rad, bmin_rad, sin_bpa, cos_bpa
 
 
-def __create_return_struct(shape, scale, high_fft, low_fft):
+def __create_return_struct(uvscale, high, low):
     """
     scale is the uv distance scale in wavelengths/pixel
+    the beamareas are in pixels
     """
-    distance_matrix = __make_distance_matrix(shape[0], shape[1])
+    shape = high['shape']
+    ndim = len(shape)
+    distance_matrix = __make_distance_matrix(shape[0], shape[1], ndim)
     # annular width in pixels
-    annular_width = 20
+    annular_width = 5
     ann = lambda inner, outer: da.logical_and(
         distance_matrix >= inner, distance_matrix < outer
-    )
+    ).persist()
     max_r = min(int(shape[0]/2), int(shape[1]/2)) - annular_width
     ret = {}
     ret['uvdist radii pixels'] = [
         (r, r + annular_width) for r in range(0, max_r, annular_width)
     ]
     ret['uvdist radii wavelengths'] = [
-        (r*scale, scale*(r + annular_width)) for r in range(0, max_r, annular_width)
+        (r*uvscale, uvscale*(r + annular_width))
+        for r in range(0, max_r, annular_width)
     ]
     ann_masks = [
         ann(r, r + annular_width) for r in range(0, max_r, annular_width)
     ]
-    print(f'ref {ret}')
-    """
+    ret['n pixels'] = np.array([ da.sum(m).compute() for m in ann_masks ]) 
     ndim = len(shape)
-    do_inner = ndim == 4
-    for i in range(shape[2]):
-        if do_inner:
-            for j in range(shape[3]):
-    """
+    high_fft_flux = (high['fft']/high['beamarea']).persist()
+    high_fft_rings = [ da.absolute(m*high_fft_flux) for m in ann_masks ]
+    ret['high res fft amp sum'] = np.array(
+        [ da.sum(hfr, axis=[0, 1]).compute() for hfr in high_fft_rings ]
+    )
+    low_fft_flux = (low['fft']/low['beamarea']).persist()
+    low_fft_rings = [da.absolute(m*low_fft_flux) for m in ann_masks]
+    ret['low res fft amp sum'] = np.array(
+        [ da.sum(lfr, axis=[0, 1]).compute() for lfr in low_fft_rings ]
+    )
+    return ret
     
         
-        
-def __make_distance_matrix(height, width):
+def __make_distance_matrix(height, width, ndim):
     """
     makes the matrix of distances in pixel units used to make the annular bins for
     return to the user
+    return persisted da
     """
     center = (int(height/2), int(width/2))
     x, y = np.ogrid[:height, :width]
     dx = x - center[0]
     dy = y - center[1]
-    return da.from_array(np.sqrt(dx*dx + dy*dy))
+    if ndim == 2:
+        return da.from_array(np.sqrt(dx*dx + dy*dy)).persist()
+    elif ndim == 3:
+        da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1]).persist()
+    elif ndim == 4:
+        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1]).persist()
+    raise RuntimeError('unhandled number of dimensions')
 
