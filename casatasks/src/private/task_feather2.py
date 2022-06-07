@@ -71,21 +71,29 @@ def feather2(
             shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
             bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
         )
-        one_minus_w = 1 - w
+        # one_minus_w needed for return struct as well, so persist()
+        one_minus_w = (1 - w).persist()
         one_minus_w_high_fft = (one_minus_w*high['fft'])
         s_bar_low_fft = sdweight*beam_area_ratio*low['fft']
         numer = one_minus_w_high_fft + s_bar_low_fft
-        denom = one_minus_w + sdweight*w
+        # S*w needed for return struct as well, so persist()
+        sdweight_times_w = (sdweight*w).persist()
+        denom = one_minus_w + sdweight_times_w
+        # term to be ifft'ed is used in return struct, so persist()
+        fourier_term = (numer/denom).persist()
         # convert back to single precision
-        feather_da = __da_ifft(numer/denom).astype('float32')
+        feather_da = __da_ifft(fourier_term).astype('float32')
         feather_xds = base_xds.copy(data={'IMAGE': feather_da})
         write_image(
             feather_xds, imagename, portion='IMAGE', masks=False,
             history=True, verbose=False, execute=True
         )
-        # scale is uv distance scale in wavelenghts/pixel
+        # uvscale is uv distance scale in wavelenghts/pixel
         uvscale = 1/(high['inc'][0]*high['shape'][0])
-        return __create_return_struct(uvscale, high, low)
+        return __create_return_struct(
+            uvscale, high, low, sdweight, beam_area_ratio,
+            one_minus_w, sdweight_times_w, fourier_term
+        )
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -281,7 +289,9 @@ def __do_beam_quants(high, low):
         low_cos_pa = da.cos(pa_rad)
     # else at least on image has per-plane beams
     # add degenerate axes to fill the direction axes positions
-    beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis])
+    # persist it because it needs to be used also in the return data
+    # struct computation
+    beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis]).persist()
     return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa 
 
 
@@ -335,7 +345,10 @@ def __beam_parts(beam):
     return bmaj_rad, bmin_rad, sin_bpa, cos_bpa
 
 
-def __create_return_struct(uvscale, high, low):
+def __create_return_struct(
+    uvscale, high, low, sdweight, beam_area_ratio, one_minus_w,
+    sdweight_times_w, fourier_term
+):
     """
     scale is the uv distance scale in wavelengths/pixel
     the beamareas are in pixels
@@ -360,18 +373,38 @@ def __create_return_struct(uvscale, high, low):
     ann_masks = [
         ann(r, r + annular_width) for r in range(0, max_r, annular_width)
     ]
-    ret['n pixels'] = np.array([ da.sum(m).compute() for m in ann_masks ]) 
+    ret['n pixels'] = np.array([ da.sum(m).compute() for m in ann_masks ])
+    # in order to get broadcasting correct
+    if ndim == 2:
+        npix = ret['n pixels']
+    elif ndim == 3:
+        npix = ret['n pixels'][:, None]
+    elif ndim == 4:
+        npix = ret['n pixels'][:, None, None]
     ndim = len(shape)
-    high_fft_flux = (high['fft']/high['beamarea']).persist()
-    high_fft_rings = [ da.absolute(m*high_fft_flux) for m in ann_masks ]
-    ret['high res fft amp sum'] = np.array(
+    # high_fft_flux = (high['fft']/high['beamarea']).persist()
+    high_fft_rings = [ da.absolute(m*high['fft']) for m in ann_masks ]
+    # can't use mean instead of sum here, buecause mean will use all pixels
+    # in plane, not just the ones in the annuli
+    ret['high res fft amp per pix avg'] = np.array(
         [ da.sum(hfr, axis=[0, 1]).compute() for hfr in high_fft_rings ]
-    )
-    low_fft_flux = (low['fft']/low['beamarea']).persist()
-    low_fft_rings = [da.absolute(m*low_fft_flux) for m in ann_masks]
-    ret['low res fft amp sum'] = np.array(
+    )/npix
+    # low_fft_flux = (low['fft']/low['beamarea']).persist()
+    low_fft_rings = [
+        da.absolute(m*sdweight*beam_area_ratio*low['fft']) for m in ann_masks
+    ]
+    ret['sdweight*(beam area ratio)*(low res fft amp per pix avg)'] = np.array(
         [ da.sum(lfr, axis=[0, 1]).compute() for lfr in low_fft_rings ]
-    )
+    )/npix
+    ret['1-w per pix avg'] = np.array(
+        [ da.sum(m*one_minus_w, axis=[0, 1]) for m in ann_masks ]
+    )/npix
+    ret['sdweight*w per pix avg'] = np.array(
+        [ da.sum(m*sdweight_times_w, axis=[0, 1]) for m in ann_masks ]
+    )/npix
+    ret['amp fourier term per pix avg'] = np.array(
+        [ da.sum(m*da.absolute(fourier_term), axis=[0, 1]) for m in ann_masks ]
+    )/npix
     return ret
     
         
