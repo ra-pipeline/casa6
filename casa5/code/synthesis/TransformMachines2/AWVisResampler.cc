@@ -630,7 +630,9 @@ namespace casa{
 				      norm = 0.0;
 				      // Loop over all relevant elements of the Mueller matrix for the polarization
 				      // ipol.
+				      // Swapping the looping index here so the rows are temporary - PJ 01/06/2022
 				      Vector<int> conjMRow = conjMNdx[ipol];
+				      // Vector<int> conjMRow = mNdx[ipol];
 				      //for (uInt mCols=0;mCols<conjMNdx[ipol].nelements(); mCols++)
 
 				      // ipol determines the targetIMPol.  Each targetIMPol gets a row of CFs (mRow).
@@ -648,6 +650,7 @@ namespace casa{
 								      cfShape, support,muellerElement,
 								      cfb, dataWVal, cfFreqNdx,
 								      wndx, mNdx, conjMNdx, ipol,  mCols);
+					      
 					    }
 					  catch (SynthesisFTMachineError& x)
 					    {
@@ -818,7 +821,9 @@ namespace casa{
 			  nvalue=0.0;      norm(ipol)=0.0;
 
 		    // With VBRow2CFMap in use, CF for each pol. plane is a separate 2D Array.
-			  for (uInt mCol=0; mCol<conjMNdx[ipol].nelements(); mCol++)
+			  // Swapping the iteration over mNdx in place of conjMNdx - PJ 01/06/2022
+			  // for (uInt mCol=0; mCol<conjMNdx[ipol].nelements(); mCol++)
+			  for (uInt mCol=0; mCol<mNdx[ipol].nelements(); mCol++)
 			    {
 			      //
 			      int visGridElement, muellerElement;
