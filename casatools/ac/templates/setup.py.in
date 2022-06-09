@@ -183,6 +183,8 @@ def compute_version( ):
         (major, minor, patch, feature) = args.version.split(".")
         return(int(major), int(minor), int(patch), int(feature),"","","")
     else:
+        (major, minor, patch, feature) = (0,0,0,1)
+        return(int(major), int(minor), int(patch), int(feature),"","","")
         proc = Popen( [ "scripts/version" ], stdout=PIPE, stderr=PIPE )
         out,err = pipe_decode(proc.communicate( ))
         print(out)
@@ -327,7 +329,9 @@ def clean_args(l):
 ## https://stackoverflow.com/questions/14320220/testing-python-c-libraries-get-build-path
 def distutils_dir_name(dname):
     """Returns the name of a distutils build directory"""
-    f = "{dirname}.{platform}-{version[0]}.{version[1]}"
+    #f = "{dirname}.{platform}-{version[0]}.{version[1]}"
+    # HACK for conda
+    f = "{dirname}.macosx-10.9-x86_64-{version[0]}.{version[1]}"
     return f.format(dirname=dname,platform=sysconfig.get_platform(),version=sys.version_info)
 
 def distutils_shared_library_name(base):
