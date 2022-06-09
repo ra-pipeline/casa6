@@ -3,17 +3,16 @@ import os
 
 from casatasks.private.casa_transition import is_CASA6
 from casatools import image, quanta, table 
-from casatasks import casalog, xdsread, xdswrite 
+from casatasks import casalog #, xdsread, xdswrite 
 
-from .cngi_io import read_image, write_image
+# from .cngi_io import read_image, write_image
 
 # from .ialib import pixels_to_da, da_to_pixels
 
-import numpy as np
 import dask.array as da
 import math
-
-# import xarray
+import numpy as np
+import xarray
 
 
 def feather2(
@@ -425,4 +424,329 @@ def __make_distance_matrix(height, width, ndim):
     elif ndim == 4:
         return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1]).persist()
     raise RuntimeError('unhandled number of dimensions')
+
+
+##################################################################################################
+##
+## Images
+## Copied and modified from Ryan's code in cngi_io
+##################################################################################################
+
+###################################
+# local helper
+def read_image_chunk(infile, shapes, starts):
+    tb_tool = table()
+    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    tb_tool.open(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, tuple(np.array(starts) + np.array(shapes) - 1))
+    tb_tool.close()
+    return data
+
+
+###################################
+# local helper
+def read_image_array(infile, dimorder, chunks):
+    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    tb_tool = table()
+    tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    cshape = eval(tb_tool.getcolshapestring(tb_tool.colnames()[0])[0])
+    print('line 453')
+    cdata = tb_tool.getcellslice(
+        tb_tool.colnames()[0], 0, blc=tuple(np.repeat(0, len(cshape))),
+        trc=tuple(np.repeat(0, len(cshape))),
+        incr=tuple(np.repeat(0, len(cshape)))
+    )
+    print('line 455')
+    tb_tool.close()
+
+    # expand the actual data shape to the full 5 possible dims
+    full_shape = cshape + [1 for rr in range(5) if rr >= len(cshape)]
+    full_chunks = chunks[::-1] + [1 for rr in range(5) if rr >= len(chunks)]
+    d0slices = []
+    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    for d0 in range(0, full_shape[0], full_chunks[0]):
+        d0len = min(full_chunks[0], full_shape[0] - d0)
+        d1slices = []
+
+        for d1 in range(0, full_shape[1], full_chunks[1]):
+            d1len = min(full_chunks[1], full_shape[1] - d1)
+            d2slices = []
+
+            for d2 in range(0, full_shape[2], full_chunks[2]):
+                d2len = min(full_chunks[2], full_shape[2] - d2)
+                d3slices = []
+
+                for d3 in range(0, full_shape[3], full_chunks[3]):
+                    d3len = min(full_chunks[3], full_shape[3] - d3)
+                    d4slices = []
+
+                    for d4 in range(0, full_shape[4], full_chunks[4]):
+                        d4len = min(full_chunks[4], full_shape[4] - d4)
+
+                        shapes = tuple([d0len, d1len, d2len, d3len, d4len][:len(cshape)])
+                        starts = tuple([d0, d1, d2, d3, d4][:len(cshape)])
+                        # delayed_array = dask.delayed(
+                        #    tb_tool.getcellslice(
+                        #        tb_tool.colnames()[0], 0, starts,
+                        #        tuple(np.array(starts) + np.array(shapes) - 1)
+                        #    )
+                        # )
+                        delayed_array = dask.delayed(read_image_chunk)(infile, shapes, starts)
+                        d4slices += [dask.array.from_delayed(delayed_array, shapes, cdata.dtype)]
+                    d3slices += [dask.array.concatenate(d4slices, axis=4)] if len(cshape) > 4 else d4slices
+                d2slices += [dask.array.concatenate(d3slices, axis=3)] if len(cshape) > 3 else d3slices
+            d1slices += [dask.array.concatenate(d2slices, axis=2)] if len(cshape) > 2 else d2slices
+        d0slices += [dask.array.concatenate(d1slices, axis=1)] if len(cshape) > 1 else d1slices
+    # tb_tool.close()
+    xda = xarray.DataArray(dask.array.concatenate(d0slices, axis=0), dims=dimorder[::-1]).transpose()
+    return xda
+
+
+#############################################################################
+##
+## read_image() - read an image from casacore format to delayed xds
+##
+#############################################################################
+def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
+    """
+    Read casacore format Image to xarray Image Dataset format
+
+    Parameters
+    ----------
+    infile : str
+        Input image filename (.image or .fits format)
+    masks : bool
+        Also read image masks as additional image data_vars. Default is True
+    history : bool
+        Also read history log table. Default is True
+    chunks: tuple or list
+        Can be used to set a specific chunk shape (with a tuple of ints), or to control the optimization used for automatic chunking (with a list of ints).
+        A TUPLE of ints in the form of (l, m, chan, pol, component) will use a fixed chunk shape. A LIST or numpy array of ints in the form of [idx1, etc]
+        will trigger auto-chunking optimized for the given indices, with l=0, m=1, chan=2, pol=3, component=4. Default None uses auto-chunking with a best
+        fit across all dimensions (probably sub-optimal for most cases).
+
+    Returns
+    -------
+    xarray.core.dataset.Dataset
+        new xarray Datasets of Image data contents
+    """
+    infile = os.path.expanduser(infile)
+
+    # IA = ia()
+    IA = image()
+    # QA = qa()
+    QA = quanta()
+    rc = IA.open(infile)
+    csys = IA.coordsys()
+    ims = IA.shape()  # image shape
+    attrs = extract_table_attributes(infile)
+    if verbose: print('opening %s with shape %s' % (infile, str(ims)))
+
+    # construct a mapping of dimension names to image indices
+    diraxes = [aa.lower().replace(' ', '_') for cc in attrs['coords'].items() if (cc[0][:-1] in ['direction', 'linear']) and len(cc[1]['axes']) >= 2 for aa in cc[1]['axes']]
+    dimmap = [(coord[:-1]+str(ii), ci) for coord in attrs['coords'] if coord[:-1] in ['direction', 'stokes', 'spectral', 'linear'] for ii,ci in enumerate(attrs['coords']['pixelmap%s' % coord[-1]])]
+    dimmap = [(rr[0].replace('stokes0','pol').replace('spectral0','chan').replace('direction0','l').replace('direction1','m'), rr[1]) for rr in dimmap]
+    if ('linear0' in np.vstack(dimmap)[:,0]) and ('linear1' in np.vstack(dimmap)[:,0]):
+        dimmap = [(rr[0].replace('linear0', 'l').replace('linear1', 'm'), rr[1]) for rr in dimmap]
+    dimmap = [(rr[0].replace('linear0', 'component'), rr[1]) for rr in dimmap if rr[1] >= 0]
+    dimmap = dict([(diraxes[int(rr[0][-1])], rr[1]) if rr[0].startswith('linear') or rr[0].startswith('direction') else rr for rr in dimmap])
+
+    # compute world coordinates for spherical dimensions
+    sphr_dims = [dimmap['l'], dimmap['m']] if ('l' in dimmap) and ('m' in dimmap) else []
+    coord_idxs = np.mgrid[[range(ims[dd]) if dd in sphr_dims else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
+    coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][sphr_dims].reshape((-1,) + tuple(ims[sphr_dims]))
+    coords = dict([(diraxes[di], (['l', 'm'], coord_world[di])) for di, dd in enumerate(sphr_dims)])
+
+    # compute world coordinates for cartesian dimensions
+    for dm in dimmap.items():
+        if dm[0] in ['l', 'm']: continue
+        coord_idxs = np.mgrid[[range(ims[dd]) if dd == dm[1] else range(1) for dd in range(len(ims))]].reshape(len(ims), -1)
+        coord_world = csys.toworldmany(coord_idxs.astype(float))['numeric'][dm[1]].reshape(-1,)
+        coords.update({dm[0]: coord_world})
+
+    # assign values to l, m coords based on incr and refpix in metadata
+    if len(sphr_dims) > 0:
+        sphr_coord = [coord for coord in attrs['coords'] if coord.startswith('direction')]
+        sphr_coord = [coord for coord in attrs['coords'] if coord.startswith('linear')][0] if len(sphr_coord) == 0 else sphr_coord[0]
+        coords['l'] = np.arange(-attrs['coords'][sphr_coord]['crpix'][0], ims[0]-attrs['coords'][sphr_coord]['crpix'][0]) * attrs['coords'][sphr_coord]['cdelt'][0]
+        coords['m'] = np.arange(-attrs['coords'][sphr_coord]['crpix'][1], ims[1]-attrs['coords'][sphr_coord]['crpix'][1]) * attrs['coords'][sphr_coord]['cdelt'][1]
+
+    rc = csys.done()
+    rc = IA.close()
+
+    # determine chunking based on type of value passed in
+    dimorder = [dd for rr in range(5) for dd in dimmap if (dimmap[dd] is not None) and (dimmap[dd] == rr)]
+    if type(chunks) is tuple:  # specific chunk values are given in (l, m, chan, pol) order, rearrange to match the actual data order
+        chunks = list(np.array(chunks + (9999999,))[[['l', 'm', 'chan', 'pol', 'component'].index(rr) for rr in dimorder]])
+    elif chunks is None:
+        chunks = optimal_chunking(didxs=None, chunk_size='auto', data_shape=ims)
+    else:  # indices for auto-chunking to optimize are given in (l, m, chan, pol) order, rearrange to match the actual data order
+        chunks = [dimmap[['l', 'm', 'chan', 'pol', 'component'][cc]] for cc in chunks if ['l', 'm', 'chan', 'pol', 'component'][cc] in dimmap]
+        chunks = optimal_chunking(didxs=chunks, chunk_size='auto', data_shape=ims)
+    if verbose: print('chunk shape set to %s' % str(chunks))
+
+    # wrap the actual image data reads in dask delayed calls returned as an xarray dataarray
+    xds = xarray.Dataset(coords=coords)
+    xda = read_image_array(infile, dimorder, list(chunks))
+    xda = xda.rename('IMAGE')
+    xds[xda.name] = xda
+
+    # add mask(s) alongside image data
+    if masks and 'masks' in attrs:
+        for ii, mask in enumerate(list(attrs['masks'].keys())):
+            if not os.path.isdir(os.path.join(infile, mask)): continue
+            xda = read_image_array(os.path.join(infile, mask), dimorder, list(chunks))
+            xda = xda.rename('IMAGE_%s' % mask)
+            xds[xda.name] = xda
+            attrs[mask+'_column_descriptions'] = extract_table_attributes(os.path.join(infile, mask))['column_descriptions']
+
+    # if also loading history, put it as another xds in the attrs
+    if history and os.path.isdir(os.path.join(infile, 'logtable')):
+        attrs['history'] = read_generic_table(os.path.join(infile, 'logtable'))
+
+    if 'coords' in attrs: attrs['icoords'] = attrs.pop('coords')  # rename coord table keyword to avoid confusion with xds coords
+    xds = xds.assign_attrs(attrs)
+
+    return xds
+
+
+
+########################################
+# local helper
+def write_image_slice(xda, outfile, col, starts):
+    """
+    Write image xda chunk to the corresponding image table slice
+    """
+    # trigger the DAG for this chunk and return values while the table is unlocked
+    values = xda.compute().values
+
+    # tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    tb_tool = table()
+    tb_tool.open(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    tb_tool.putcellslice(col, 0, values, starts, tuple(np.array(starts) + np.array(values.shape) - 1))
+    tb_tool.close()
+
+
+######################################################################################################
+##
+## write_image() - write xds to casacore format image on disk
+##
+######################################################################################################
+def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose=False, execute=True):
+    """
+    Read casacore format Image to xarray Image Dataset format
+
+    Parameters
+    ----------
+    xds : xarray.Dataset
+        Image xarray dataset to write
+    outfile : str
+        Output image filename (.image format)
+    portion : str
+        Name of the data_var in the xds that corresponds to the image data. Default 'IMAGE'
+    masks : bool
+        Also write the masks to the output. Can be used instead of infile parameter. Default True
+    history : bool
+        Also write the history log file to the output. Can be used instead of infile paramter. Default True
+    verbose : bool
+        Whether or not to print output progress. Since writes will typically execute the DAG, if something is
+        going to go wrong, it will be here.  Default False
+    execute : bool
+        Whether or not to actually execute the DAG, or just return it with write steps appended. Default True will execute it
+    """
+    outfile = os.path.expanduser(outfile)
+    start = time.time()
+    #xds = xds.copy()
+
+    # initialize list of column names and xda's to be written. The column names are not the same as the data_var names
+    cols = [list(xds.attrs['column_descriptions'].keys())[0] if 'column_descriptions' in xds.attrs else list(xds.data_vars.keys())[0]]
+    xda_list = [xds[portion]]
+    subtable_list = ['']
+    if 'icoords' in xds.attrs: xds.attrs['coords'] = xds.attrs.pop('icoords')  # rename back for proper table keyword creation
+
+    # initialize output table (must do it this way since create_table mysteriously throws image tool errors when subsequently opened)
+    IA = ia()
+    imtype = 'd' if xds[portion].dtype == 'float64' else 'c' if xds[portion].dtype == 'complex64' else 'cd' if xds[portion].dtype == 'complex128' else 'f'
+    IA.fromshape(outfile, list(xds[portion].shape), csys=xds.attrs['coords'], overwrite=True, log=False, type=imtype)
+    IA.close()
+
+    # write image history to logfile subtable (not delayed)
+    if history and ('history' in xds.attrs):
+        if verbose: print('writing history log...')
+        write_generic_table(xds.history, outfile, subtable='logtable')
+
+    # add masks to the list of xda's to be written
+    if masks and ('masks' in xds.attrs):
+        for mask in xds.masks:
+            if verbose: print('writing %s...' % mask)
+            mask_var = '%s_%s' % (portion, mask)
+            if (mask + '_column_descriptions' not in xds.attrs) or (mask_var not in xds): continue
+            cols += [list(xds.attrs[mask+'_column_descriptions'].keys())[0]]
+            xda_list += [xds[mask_var]]
+            subtable_list += [mask]
+            xds.attrs['masks'][mask]['mask'] = 'Table: %s' % os.path.abspath(os.path.join(outfile, mask))
+            xds.attrs[mask+'_column_descriptions'][cols[-1]]['shape'] = list(xds[mask_var].transpose().shape)
+            txds = xarray.Dataset({mask_var: xds[mask_var]}).assign_attrs({'column_descriptions': xds.attrs[mask+'_column_descriptions']})
+            create_table(os.path.join(outfile, mask), txds, max_rows=1, infile=None, cols=[cols[-1]], generic=True)
+
+    # write xds attribute to output table keywords
+    # tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    tb_tool = table()
+    tb_tool.open(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    for attr in xds.attrs:
+        if (attr in ['bad_cols', 'bad_types', 'column_descriptions', 'history', 'subtables', 'info']) or attr.endswith('column_descriptions'): continue
+        tb_tool.putkeyword(attr, xds.attrs[attr])
+    if 'info' in xds.attrs: tb_tool.putinfo(xds.attrs['info'])
+    tb_tool.close()
+
+    # write each xda transposed to disk
+    chunks = [rr[0] for rr in xds[portion].chunks][::-1]
+    cshapes = xds[portion].shape[::-1]
+    dims = xds[portion].dims[::-1]
+    delayed_writes = []
+    for ii, xda in enumerate(xda_list):
+        for d0 in range(0, cshapes[0], chunks[0]):
+            d0len = min(chunks[0], cshapes[0] - d0)
+
+            for d1 in range(0, cshapes[1] if len(cshapes) > 1 else 1, chunks[1] if len(chunks) > 1 else 1):
+                d1len = min(chunks[1], cshapes[1] - d1) if len(cshapes) > 1 else 0
+
+                for d2 in range(0, cshapes[2] if len(cshapes) > 2 else 1, chunks[2] if len(chunks) > 2 else 1):
+                    d2len = min(chunks[2], cshapes[2] - d2) if len(cshapes) > 2 else 0
+
+                    for d3 in range(0, cshapes[3] if len(cshapes) > 3 else 1, chunks[3] if len(chunks) > 3 else 1):
+                        d3len = min(chunks[3], cshapes[3] - d3) if len(cshapes) > 3 else 0
+
+                        for d4 in range(0, cshapes[4] if len(cshapes) > 4 else 1, chunks[4] if len(chunks) > 4 else 1):
+                            d4len = min(chunks[4], cshapes[4] - d4) if len(cshapes) > 4 else 0
+
+                            starts = [d0, d1, d2, d3, d4][:len(cshapes)]
+                            slices = [slice(d0, d0+d0len), slice(d1, d1+d1len), slice(d2, d2+d2len), slice(d3, d3+d3len), slice(d4, d4+d4len)]
+                            txda = xda.transpose().isel(dict(zip(dims, slices)), missing_dims='ignore')
+                            delayed_writes += [dask.delayed(write_image_slice)(txda, os.path.join(outfile, subtable_list[ii]), col=cols[ii], starts=starts)]
+
+    if execute:
+        if verbose: print('triggering DAG...')
+        zs = dask.compute(delayed_writes)
+        if verbose: print('execution time %0.2f sec' % (time.time() - start))
+    else:
+        if verbose: print('returning delayed task list')
+        return delayed_writes
+
+####################################
+# local helper - return a dictionary of table attributes created from keywords and column descriptions
+def extract_table_attributes(infile):
+    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    tb_tool = table()
+    tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    kwd = tb_tool.getkeywords()
+    attrs = dict([(kk, kwd[kk]) for kk in kwd if kk not in os.listdir(infile)])
+    cols = tb_tool.colnames()
+    column_descriptions = {} 
+    for col in cols:
+        column_descriptions[col] = tb_tool.getcoldesc(col)
+    attrs['column_descriptions'] = column_descriptions
+    attrs['info'] = tb_tool.info()
+    tb_tool.close()
+    return attrs
 
