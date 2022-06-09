@@ -2,4 +2,9 @@
 echo `which pip`
 echo `pip --version`
 echo `python --version`
-pip install $RECIPE_DIR/dist/casatools-6.4.4.26-cp38-cp38-macosx_10_9_x86_64.whl
+autoconf
+CC=/usr/bin/cc CXX=/usr/bin/c++ ./configure --enable-system-grpc
+#export  CCACHE_DEBUG=true
+export CCACHE_COMPILERCHECK=content
+python setup.py install
+#python setup.py bdist_wheel
