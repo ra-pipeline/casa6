@@ -630,22 +630,28 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 
 ########################################
 # local helper
+
+__feather_table_access_lock = False
+
 def write_image_slice(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
+    global __feather_table_access_lock
     # trigger the DAG for this chunk and return values while the table is unlocked
     values = xda.compute().values
     tb_tool = table()
     incr = len(values.shape) * [1]
-    print(f'opening {outfile} for writing')
     trc=np.array(starts) + np.array(values.shape) - 1
     tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
-    print('putting slice')
+    # avoid thread collisions that CASA seems to have but that python-casacore
+    # appears not to have
+    while __feather_table_access_lock:
+        time.sleep(0.002)
+    __feather_table_access_lock = True
     tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
-    print('closing table')
+    __feather_table_access_lock = False
     tb_tool.close()
-    print(f'closed {outfile} for writing')
 
 
 ######################################################################################################
@@ -690,7 +696,6 @@ def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose
     imtype = 'd' if xds[portion].dtype == 'float64' else 'c' if xds[portion].dtype == 'complex64' else 'cd' if xds[portion].dtype == 'complex128' else 'f'
     IA.fromshape(outfile, list(xds[portion].shape), csys=xds.attrs['coords'], overwrite=True, log=False, type=imtype)
     IA.close()
-    print(f'created {outfile}')
     # write image history to logfile subtable (not delayed)
     if history and ('history' in xds.attrs):
         if verbose: print('writing history log...')
