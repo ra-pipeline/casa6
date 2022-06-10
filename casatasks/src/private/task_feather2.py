@@ -8,10 +8,11 @@ from casatasks import casalog #, xdsread, xdswrite
 # from .cngi_io import read_image, write_image
 
 # from .ialib import pixels_to_da, da_to_pixels
-
+import dask
 import dask.array as da
 import math
 import numpy as np
+import time
 import xarray
 
 
@@ -55,11 +56,26 @@ def feather2(
         __comp_images(high, low)
         beam_area_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __do_beam_quants(high, low)
         # The axes along which the FFT is applied must have only one chunk.
-        chunksize = high['shape'].copy()
+        # chunksize = high['shape'][:2].copy()
+        shape = high['shape']
+        chunksize = (len(shape)) * [1]
+        chunksize[:2] = shape[:2]
+        r = 16
+        for i in (2, 3):
+            if len(shape) > i:
+                p = min(shape[i], r)
+                chunksize[i] = p
+                # integer division
+                r = r//p
+                if r == 1:
+                    break
+            else:
+                break
         # chunksize needs to be 5-D for cngi
-        chunksize = np.append(chunksize, [1])
-        chunksize[2:] = 1
-        chunksize[3] = 4
+        # -- but read_image takes care of that
+        # chunksize = np.append(chunksize, [1])
+        # chunksize[2:] = 1
+        # chunksize[3] = 4
         chunksize = tuple(chunksize)
         high['fft'], base_xds = __da_fft(high['ia'], chunksize)
         # persist() because we need to use this for the feather image caclulation
@@ -434,12 +450,24 @@ def __make_distance_matrix(height, width, ndim):
 
 ###################################
 # local helper
+
+__feather2_read_lock = False
+
 def read_image_chunk(infile, shapes, starts):
+    global __feather2_read_lock
     tb_tool = table()
     # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
-    tb_tool.open(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
-    data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, tuple(np.array(starts) + np.array(shapes) - 1))
+    while __feather2_read_lock:
+        time.sleep(0.1)
+    __feather2_read_lock = True;
+    tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    print('read data')
+    print(f'blc {starts}')
+    print(f'trc {np.array(starts) + np.array(shapes) - 1}')
+    data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, list(starts), np.array(starts) + np.array(shapes) - 1)
+    print(f'data shape {data.shape}')
     tb_tool.close()
+    __feather2_read_lock = False;
     return data
 
 
@@ -450,20 +478,20 @@ def read_image_array(infile, dimorder, chunks):
     tb_tool = table()
     tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
     cshape = eval(tb_tool.getcolshapestring(tb_tool.colnames()[0])[0])
-    print('line 453')
-    cdata = tb_tool.getcellslice(
-        tb_tool.colnames()[0], 0, blc=tuple(np.repeat(0, len(cshape))),
-        trc=tuple(np.repeat(0, len(cshape))),
-        incr=tuple(np.repeat(0, len(cshape)))
-    )
-    print('line 455')
+    # for some reason, the casacore version, for which this was originally written,
+    # returns cshape in the reverse order, so we have to reverse cshape after calling
+    # the casa version
+    # cshape.reverse()
+    # ndim = len(cshape)
+    cdata = tb_tool.getcellslice(tb_tool.colnames()[0], 0, np.repeat(0, len(cshape)), np.repeat(0, len(cshape)))
     tb_tool.close()
-
     # expand the actual data shape to the full 5 possible dims
     full_shape = cshape + [1 for rr in range(5) if rr >= len(cshape)]
-    full_chunks = chunks[::-1] + [1 for rr in range(5) if rr >= len(chunks)]
+    # full_chunks = chunks[::-1] + [1 for rr in range(5) if rr >= len(chunks)]
+    full_chunks = chunks + [1 for rr in range(5) if rr >= len(chunks)]
     d0slices = []
     # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+    print(f'full_shape {full_shape} full_chunks {full_chunks}')
     for d0 in range(0, full_shape[0], full_chunks[0]):
         d0len = min(full_chunks[0], full_shape[0] - d0)
         d1slices = []
@@ -482,23 +510,17 @@ def read_image_array(infile, dimorder, chunks):
 
                     for d4 in range(0, full_shape[4], full_chunks[4]):
                         d4len = min(full_chunks[4], full_shape[4] - d4)
-
                         shapes = tuple([d0len, d1len, d2len, d3len, d4len][:len(cshape)])
+                        print(f'shapes {shapes}')
                         starts = tuple([d0, d1, d2, d3, d4][:len(cshape)])
-                        # delayed_array = dask.delayed(
-                        #    tb_tool.getcellslice(
-                        #        tb_tool.colnames()[0], 0, starts,
-                        #        tuple(np.array(starts) + np.array(shapes) - 1)
-                        #    )
-                        # )
                         delayed_array = dask.delayed(read_image_chunk)(infile, shapes, starts)
                         d4slices += [dask.array.from_delayed(delayed_array, shapes, cdata.dtype)]
                     d3slices += [dask.array.concatenate(d4slices, axis=4)] if len(cshape) > 4 else d4slices
                 d2slices += [dask.array.concatenate(d3slices, axis=3)] if len(cshape) > 3 else d3slices
             d1slices += [dask.array.concatenate(d2slices, axis=2)] if len(cshape) > 2 else d2slices
         d0slices += [dask.array.concatenate(d1slices, axis=1)] if len(cshape) > 1 else d1slices
-    # tb_tool.close()
-    xda = xarray.DataArray(dask.array.concatenate(d0slices, axis=0), dims=dimorder[::-1]).transpose()
+    # xda = xarray.DataArray(dask.array.concatenate(d0slices, axis=0), dims=dimorder[::-1]).transpose()
+    xda = xarray.DataArray(dask.array.concatenate(d0slices, axis=0), dims=dimorder)
     return xda
 
 
@@ -544,12 +566,14 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 
     # construct a mapping of dimension names to image indices
     diraxes = [aa.lower().replace(' ', '_') for cc in attrs['coords'].items() if (cc[0][:-1] in ['direction', 'linear']) and len(cc[1]['axes']) >= 2 for aa in cc[1]['axes']]
+    print(f'diraxes {diraxes}')
     dimmap = [(coord[:-1]+str(ii), ci) for coord in attrs['coords'] if coord[:-1] in ['direction', 'stokes', 'spectral', 'linear'] for ii,ci in enumerate(attrs['coords']['pixelmap%s' % coord[-1]])]
     dimmap = [(rr[0].replace('stokes0','pol').replace('spectral0','chan').replace('direction0','l').replace('direction1','m'), rr[1]) for rr in dimmap]
     if ('linear0' in np.vstack(dimmap)[:,0]) and ('linear1' in np.vstack(dimmap)[:,0]):
         dimmap = [(rr[0].replace('linear0', 'l').replace('linear1', 'm'), rr[1]) for rr in dimmap]
     dimmap = [(rr[0].replace('linear0', 'component'), rr[1]) for rr in dimmap if rr[1] >= 0]
     dimmap = dict([(diraxes[int(rr[0][-1])], rr[1]) if rr[0].startswith('linear') or rr[0].startswith('direction') else rr for rr in dimmap])
+    print(f'dimmap {dimmap}')
 
     # compute world coordinates for spherical dimensions
     sphr_dims = [dimmap['l'], dimmap['m']] if ('l' in dimmap) and ('m' in dimmap) else []
@@ -576,11 +600,16 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 
     # determine chunking based on type of value passed in
     dimorder = [dd for rr in range(5) for dd in dimmap if (dimmap[dd] is not None) and (dimmap[dd] == rr)]
+    print(f'dimorder {dimorder}')
     if type(chunks) is tuple:  # specific chunk values are given in (l, m, chan, pol) order, rearrange to match the actual data order
+        print(f'chunks in is tuple before {chunks}')
         chunks = list(np.array(chunks + (9999999,))[[['l', 'm', 'chan', 'pol', 'component'].index(rr) for rr in dimorder]])
+        print(f'chunks in is tuple after {chunks}')
     elif chunks is None:
         chunks = optimal_chunking(didxs=None, chunk_size='auto', data_shape=ims)
     else:  # indices for auto-chunking to optimize are given in (l, m, chan, pol) order, rearrange to match the actual data order
+        print(f'chunks 1 {chunks}')
+        # print('list comp', dimmap[['l', 'm', 'chan', 'pol', 'component']])
         chunks = [dimmap[['l', 'm', 'chan', 'pol', 'component'][cc]] for cc in chunks if ['l', 'm', 'chan', 'pol', 'component'][cc] in dimmap]
         chunks = optimal_chunking(didxs=chunks, chunk_size='auto', data_shape=ims)
     if verbose: print('chunk shape set to %s' % str(chunks))
@@ -588,7 +617,9 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
     # wrap the actual image data reads in dask delayed calls returned as an xarray dataarray
     xds = xarray.Dataset(coords=coords)
     xda = read_image_array(infile, dimorder, list(chunks))
+    print(f'xda shape {xda.shape}')
     xda = xda.rename('IMAGE')
+    print(f'xda.name {xda.name}')
     xds[xda.name] = xda
 
     # add mask(s) alongside image data
@@ -622,8 +653,11 @@ def write_image_slice(xda, outfile, col, starts):
 
     # tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
     tb_tool = table()
-    tb_tool.open(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    # tb_tool.open(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
+    print('begin putcellslice')
     tb_tool.putcellslice(col, 0, values, starts, tuple(np.array(starts) + np.array(values.shape) - 1))
+    print('done putcellslice')
     tb_tool.close()
 
 
@@ -665,7 +699,7 @@ def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose
     if 'icoords' in xds.attrs: xds.attrs['coords'] = xds.attrs.pop('icoords')  # rename back for proper table keyword creation
 
     # initialize output table (must do it this way since create_table mysteriously throws image tool errors when subsequently opened)
-    IA = ia()
+    IA = image()
     imtype = 'd' if xds[portion].dtype == 'float64' else 'c' if xds[portion].dtype == 'complex64' else 'cd' if xds[portion].dtype == 'complex128' else 'f'
     IA.fromshape(outfile, list(xds[portion].shape), csys=xds.attrs['coords'], overwrite=True, log=False, type=imtype)
     IA.close()
@@ -692,7 +726,8 @@ def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose
     # write xds attribute to output table keywords
     # tb_tool = tables.table(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
     tb_tool = table()
-    tb_tool.open(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    # tb_tool.open(outfile, readonly=False, lockoptions={'option': 'permanentwait'}, ack=False)
+    tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
     for attr in xds.attrs:
         if (attr in ['bad_cols', 'bad_types', 'column_descriptions', 'history', 'subtables', 'info']) or attr.endswith('column_descriptions'): continue
         tb_tool.putkeyword(attr, xds.attrs[attr])
