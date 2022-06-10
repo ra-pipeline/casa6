@@ -190,14 +190,27 @@ table::close()
  *itsLog << LogOrigin(__func__, name());
 
  Bool rstat(false);
+ auto verbose = name() == "/export/home/eowyn/dmehring/casa_eclipse/projects/casa6/casatasks/testing/CAS-5883/feather.im";
+     if (verbose)
+    cout << __FILE__ << " " << __LINE__ << endl;
  try {
-    delete itsTable;
+     if (verbose)
+    cout << __FILE__ << " " << __LINE__ << endl;
+     delete itsTable;
+     if (verbose)
+    cout << __FILE__ << " " << __LINE__ << endl;
     itsTable = 0;
+     if (verbose)
+    cout << __FILE__ << " " << __LINE__ << endl;
     rstat = true;
+     if (verbose)
+    cout << __FILE__ << " " << __LINE__ << endl;
  } catch (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
  }
+     if (verbose)
+    cout << __FILE__ << " " << __LINE__ << endl;
  return rstat;
 }
 casac::table* 
