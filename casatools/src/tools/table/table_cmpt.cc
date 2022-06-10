@@ -14,6 +14,7 @@
 #include <climits>
 #include <iostream>
 #include <algorithm>
+#include <mutex>
 #include <table_cmpt.h>
 #include <casa/aips.h>
 #include <tables/DataMan/IncrementalStMan.h>
@@ -66,11 +67,11 @@ namespace casac {
 
 table::table()
 {
-   itsTable = 0;
+   //itsTable = 0;
    itsLog = new casacore::LogIO;
 }
 
-table::table(casacore::TableProxy *theTable)
+table::table(shared_ptr<casacore::TableProxy> theTable)
 {
    //itsTable = new TableProxy(*theTable);
    itsTable = theTable;
@@ -80,8 +81,10 @@ table::table(casacore::TableProxy *theTable)
 table::~table()
 {
   delete itsLog;
+  /*
   if(itsTable)
      delete itsTable;
+     */
 }
 
 bool
@@ -93,10 +96,10 @@ table::open(const std::string& tablename, const ::casac::record& lockoptions, co
         //TableLock *itsLock = getLockOptions(tlock);
         if(nomodify){
             if(itsTable)close();
-            itsTable = new casacore::TableProxy(String(tablename),*tlock,Table::Old);
+            itsTable.reset(new casacore::TableProxy(String(tablename),*tlock,Table::Old));
         } else {
             if(itsTable)close();
-            itsTable = new casacore::TableProxy(String(tablename),*tlock,Table::Update);
+            itsTable.reset(new casacore::TableProxy(String(tablename),*tlock,Table::Update));
         }
         delete tlock;
         rstat = true;
@@ -126,9 +129,9 @@ table::create(const std::string& tablename, const ::casac::record& tabledesc,
 
    if(itsTable)
      close();
-   itsTable = new casacore::TableProxy(String(tablename), *tlock,
+   itsTable.reset(new casacore::TableProxy(String(tablename), *tlock,
                                    String(endianformat), String(memtype),
-                                   nrow, *tdesc, *dmI);
+                                   nrow, *tdesc, *dmI));
    delete tlock;
    delete tdesc;
    delete dmI;
@@ -184,35 +187,18 @@ table::resync()
  return rstat;
 }
 
-bool
-table::close()
-{
- *itsLog << LogOrigin(__func__, name());
-
- Bool rstat(false);
- auto verbose = name() == "/export/home/eowyn/dmehring/casa_eclipse/projects/casa6/casatasks/testing/CAS-5883/feather.im";
-     if (verbose)
-    cout << __FILE__ << " " << __LINE__ << endl;
- try {
-     if (verbose)
-    cout << __FILE__ << " " << __LINE__ << endl;
-     delete itsTable;
-     if (verbose)
-    cout << __FILE__ << " " << __LINE__ << endl;
-    itsTable = 0;
-     if (verbose)
-    cout << __FILE__ << " " << __LINE__ << endl;
-    rstat = true;
-     if (verbose)
-    cout << __FILE__ << " " << __LINE__ << endl;
- } catch (AipsError x) {
-    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-    RETHROW(x);
- }
-     if (verbose)
-    cout << __FILE__ << " " << __LINE__ << endl;
- return rstat;
+bool table::close() {
+    *itsLog << LogOrigin(__func__, name());
+    try {
+        itsTable.reset();
+        return true;
+    } catch (const AipsError& x) {
+        *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
+        RETHROW(x);
+    }
+    return false;
 }
+
 casac::table* 
 table::fromfits(const std::string& tablename, const std::string& fitsfile, const long whichhdu, const std::string& storage, const std::string& convention, const bool /*nomodify*/, const bool /*ack*/){
 
@@ -298,7 +284,7 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     }
     
     tab.flush();
-    TableProxy *tb = new casacore::TableProxy(tab);
+    shared_ptr<TableProxy> tb(new casacore::TableProxy(tab));
     rstat = new casac::table(tb);
     cout << "done." << endl;
 
@@ -324,7 +310,7 @@ table::copy(const std::string& newtablename, const bool deep, const bool valueco
  try {
 	 if(itsTable){
 		 Record *tdminfo = toRecord(dminfo);
-		 TableProxy *mycopy = new TableProxy;
+		 shared_ptr<TableProxy> mycopy(new TableProxy);
 		 *mycopy = itsTable->copy(newtablename, memorytable, deep, valuecopy, endian, *tdminfo, norows);
 		 delete tdminfo;
 		 rstat = new casac::table(mycopy);
@@ -667,7 +653,7 @@ table::taql(const std::string& taqlcommand)
  ::casac::table *rstat(0);
  try {
    if(itsTable){
-     casacore::TableProxy *theQTab = new TableProxy(tableCommand(taqlcommand));
+     shared_ptr<TableProxy> theQTab(new TableProxy(tableCommand(taqlcommand)));
      rstat = new ::casac::table(theQTab);
    } else {
      *itsLog << LogIO::WARN
@@ -705,7 +691,7 @@ table::query(const std::string& query, const std::string& name,
        taqlString << " orderby " << sortlist;
      if(!name.empty())
        taqlString << " giving \"" << name << "\"";
-     casacore::TableProxy *theQTab = new TableProxy(tableCommand(taqlString.str()));
+     shared_ptr<TableProxy> theQTab(new TableProxy(tableCommand(taqlString.str())));
      rstat = new ::casac::table(theQTab);
    } else {
      *itsLog << LogIO::WARN
@@ -906,7 +892,7 @@ table::selectrows(const std::vector<long>& rownrs, const std::string& name)
  ::casac::table *rstat(0);
  try {
 	 if(itsTable){
-		 rstat = new casac::table(new TableProxy(itsTable->selectRows(rownrs, String(name))));
+		 rstat = new casac::table(shared_ptr<TableProxy>(new TableProxy(itsTable->selectRows(rownrs, String(name)))));
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
 	 }
@@ -2205,13 +2191,15 @@ bool table::fromascii(const std::string& tablename, const std::string& asciifile
    try {
       Vector<String> atmp, btmp;
       IPosition tautoshape;
-      if(!itsTable)
+      /*
+      if(! itsTable)
          delete itsTable;
+         */
       if(columnnames.size( ) > 0 && columnnames[0] != "")
 	      atmp = toVectorString(columnnames);
       if(datatypes.size( ) > 0 && datatypes[0] != "")
 	      btmp = toVectorString(datatypes);
-      itsTable = new casacore::TableProxy(String(asciifile), String(headerfile), String(tablename), autoheader, tautoshape, String(sep), String(commentmarker), firstline, lastline, atmp, btmp);
+      itsTable.reset(new casacore::TableProxy(String(asciifile), String(headerfile), String(tablename), autoheader, tautoshape, String(sep), String(commentmarker), firstline, lastline, atmp, btmp));
       // itsTable = new casacore::TableProxy(asciifile, headerfile, String(tablename));
       rstatus = true;
    } catch (AipsError x) {

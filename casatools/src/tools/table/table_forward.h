@@ -18,3 +18,6 @@ namespace casa
 {
 };
 
+namespace std {
+    class mutex;
+}

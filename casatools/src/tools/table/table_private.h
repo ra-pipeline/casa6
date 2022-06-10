@@ -1,15 +1,20 @@
 #include <utility>
-
+#include <memory>
 //Privates for table_cmpt
 //
 //  These are internal variables the connect us to the objects
 //
 casacore::LogIO      *itsLog;
-casacore::TableProxy *itsTable;
+std::shared_ptr<casacore::TableProxy> itsTable;
+
+//static std::mutex _resetMutex;
+
+//static std::string _class;
+
 //
 // Private constructor so we can make components on the fly
 //
-table(casacore::TableProxy *myTable);
+table(std::shared_ptr<casacore::TableProxy> myTable);
 //
 casacore::TableLock *getLockOptions(casac::record &lockoptions);
 
