@@ -16,6 +16,14 @@ import time
 import xarray
 
 
+start = None
+__first_read = None
+__feather_read_write_queue = None
+# __feather_read_lock = None
+__first_write = None
+# __feather_read_queue = None
+
+
 def feather2(
     imagename=None, highres=None, lowres=None, sdweight=None, 
     # effdishdiam=None,
@@ -46,7 +54,18 @@ def feather2(
     sdweight -- weight to give single dish image relative to interferometer
                 image
     """
+    global start
     start = time.time()
+    global __first_read
+    __first_read = True
+    global __feather_read_write_queue
+    __feather_read_write_queue = {}
+    global __first_write
+    __first_write = True
+    # global __feather_read_lock
+    #__feather_read_lock = False
+    # global __feather_read_queue
+    # __feather_read_queue = []
     high = {}
     low = {}
     ia = None
@@ -62,23 +81,27 @@ def feather2(
         shape = high['shape']
         chunksize = (len(shape)) * [1]
         chunksize[:2] = shape[:2]
-        r = 16
-        for i in (2, 3):
-            if len(shape) > i:
-                p = min(shape[i], r)
-                chunksize[i] = p
-                # integer division
-                r = r//p
-                if r == 1:
+        # integer division, r is the number of channel, polarization
+        # planes a single chunk can hold
+        r = max(1, 33554432//(shape[0]*shape[1]))
+        if r > 1:
+            for i in (2, 3):
+                if len(shape) > i:
+                    p = min(shape[i], r)
+                    chunksize[i] = p
+                    # integer division
+                    r = r//p
+                    if r == 1:
+                        break
+                else:
                     break
-            else:
-                break
         # chunksize needs to be 5-D for cngi
         # -- but read_image takes care of that
         # chunksize = np.append(chunksize, [1])
         # chunksize[2:] = 1
         # chunksize[3] = 4
         chunksize = tuple(chunksize)
+        print(f'using chunksize {chunksize}')
         print(f'compute high fft at {time.time()-start}')
         high['fft'], base_xds = __da_fft(high['ia'], chunksize)
         # persist() because we need to use this for the feather image caclulation
@@ -93,25 +116,29 @@ def feather2(
             bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
         )
         # one_minus_w needed for return struct as well, so persist()
-        print(f'compute and persist 1-w at {time.time()-start}')
-        one_minus_w = (1 - w).persist()
-        print(f'compute (1-w)*high fft at {time.time()-start}')
-        one_minus_w_high_fft = (one_minus_w*high['fft'])
-        print(f'compute s*B*low fft at {time.time()-start}')
-        s_bar_low_fft = sdweight*beam_area_ratio*low['fft']
-        print(f'compute numerator at {time.time()-start}')
-        numer = one_minus_w_high_fft + s_bar_low_fft
+        print(f'compute 1-w at {time.time()-start}')
+        one_minus_w = (1 - w)
+        # print(f'compute (1-w)*high fft at {time.time()-start}')
+        # one_minus_w_high_fft = (one_minus_w*high['fft'])
+        # print(f'compute s*B*low fft at {time.time()-start}')
+        # s_bar_low_fft = sdweight*beam_area_ratio*low['fft']
+        # print(f'compute numerator at {time.time()-start}')
+        # numer = one_minus_w_high_fft + s_bar_low_fft
         # S*w needed for return struct as well, so persist()
-        print(f'compute and persist S*w at {time.time()-start}')
-        sdweight_times_w = (sdweight*w).persist()
-        print(f'compute denom at {time.time()-start}')
-        denom = one_minus_w + sdweight_times_w
+        # print(f'compute and persist S*w at {time.time()-start}')
+        # sdweight_times_w = (sdweight*w).persist()
+        # print(f'compute denom at {time.time()-start}')
+        # denom = one_minus_w + sdweight_times_w
         # term to be ifft'ed is used in return struct, so persist()
-        print(f'compute and persist fourier term at {time.time()-start}')
-        fourier_term = (numer/denom).persist()
+        # print(f'compute and persist fourier term at {time.time()-start}')
+        # fourier_term = (numer/denom).persist()
         # convert back to single precision
         print(f'compute feather at {time.time()-start}')
-        feather_da = __da_ifft(fourier_term).astype('float32')
+        # feather_da = __da_ifft(fourier_term).astype('float32')
+        feather_da = __da_ifft(
+            (one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft'])
+            /(one_minus_w + sdweight*w)
+        ).astype('float32')
         print(f'set feather xds at {time.time()-start}')
         feather_xds = base_xds.copy(data={'IMAGE': feather_da})
         print(f'write image at {time.time()-start}')
@@ -325,7 +352,8 @@ def __do_beam_quants(high, low):
     # add degenerate axes to fill the direction axes positions
     # persist it because it needs to be used also in the return data
     # struct computation
-    beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis]).persist()
+    # beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis]).persist()
+    beam_ratio = da.from_array(beam_ratio[np.newaxis, np.newaxis])
     return beam_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa 
 
 
@@ -453,11 +481,14 @@ def __make_distance_matrix(height, width, ndim):
     dx = x - center[0]
     dy = y - center[1]
     if ndim == 2:
-        return da.from_array(np.sqrt(dx*dx + dy*dy)).persist()
+        # return da.from_array(np.sqrt(dx*dx + dy*dy)).persist()
+        return da.from_array(np.sqrt(dx*dx + dy*dy))
     elif ndim == 3:
-        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1]).persist()
+        # return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1]).persist()
+        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1])
     elif ndim == 4:
-        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1]).persist()
+        # return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1]).persist()
+        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1])
     raise RuntimeError('unhandled number of dimensions')
 
 
@@ -470,40 +501,57 @@ def __make_distance_matrix(height, width, ndim):
 ###################################
 # local helper
 
-__feather2_read_lock = False
 
 def read_image_chunk(infile, shapes, starts):
-    global __feather2_read_lock
+    global __first_read
+    global start
+    global __feather_read_write_queue
+    # global __feather_read_lock
+    # global __feather_read_queue
+    
+    my_id = time.time()
+    if infile in __feather_read_write_queue:
+        __feather_read_write_queue[infile].append(my_id)
+    else:
+        __feather_read_write_queue[infile] = [my_id]
+    # __feather_read_queue.append(my_id)
+    if __first_read:
+        __first_read = False
+        print(f'first read at {time.time() - start}')
     tb_tool = table()
+    while __feather_read_write_queue[infile][0] != my_id:
+        time.sleep(0.01)
+    # while __feather_read_lock:
+    # while __feather_read_queue[0] != my_id:
     # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
-    while __feather2_read_lock:
-        time.sleep(0.1)
-    __feather2_read_lock = True;
     tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    name = tb_tool.name()
     data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
     tb_tool.close()
-    __feather2_read_lock = False;
+    __feather_read_write_queue[infile].pop(0);
+    # __feather_read_lock = False;
+    # __feather_read_queue.pop(0);
+    print(f'{name} read done at {time.time()-start} blc={np.array(starts)} trc={np.array(starts) +np.array(shapes)-1}')
     return data
 
 
 ###################################
 # local helper
 def read_image_array(infile, dimorder, chunks):
+    print(f'dimorder {dimorder}')
     # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     tb_tool = table()
     tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    print(f'read_image_array file {tb_tool.name()}')
     cshape = eval(tb_tool.getcolshapestring(tb_tool.colnames()[0])[0])
-    # for some reason, the casacore version, for which this was originally written,
-    # returns cshape in the reverse order, so we have to reverse cshape after calling
-    # the casa version
-    # cshape.reverse()
-    # ndim = len(cshape)
     cdata = tb_tool.getcellslice(tb_tool.colnames()[0], 0, np.repeat(0, len(cshape)), np.repeat(0, len(cshape)))
     tb_tool.close()
     # expand the actual data shape to the full 5 possible dims
     full_shape = cshape + [1 for rr in range(5) if rr >= len(cshape)]
+    print(f'full_shape {full_shape}')
     # full_chunks = chunks[::-1] + [1 for rr in range(5) if rr >= len(chunks)]
     full_chunks = chunks + [1 for rr in range(5) if rr >= len(chunks)]
+    print(f'full chunks in read_image_array {full_chunks}')
     d0slices = []
     # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     for d0 in range(0, full_shape[0], full_chunks[0]):
@@ -566,7 +614,7 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
         new xarray Datasets of Image data contents
     """
     infile = os.path.expanduser(infile)
-
+    print(f'chunks at begin of read_image {chunks}')
     # IA = ia()
     IA = image()
     # QA = qa()
@@ -609,6 +657,7 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
     rc = csys.done()
     rc = IA.close()
 
+    orig_chunks = chunks[:]
     # determine chunking based on type of value passed in
     dimorder = [dd for rr in range(5) for dd in dimmap if (dimmap[dd] is not None) and (dimmap[dd] == rr)]
     if type(chunks) is tuple:  # specific chunk values are given in (l, m, chan, pol) order, rearrange to match the actual data order
@@ -623,7 +672,8 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 
     # wrap the actual image data reads in dask delayed calls returned as an xarray dataarray
     xds = xarray.Dataset(coords=coords)
-    xda = read_image_array(infile, dimorder, list(chunks))
+    # xda = read_image_array(infile, dimorder, list(chunks))
+    xda = read_image_array(infile, dimorder, list(orig_chunks))
     xda = xda.rename('IMAGE')
     xds[xda.name] = xda
 
@@ -631,7 +681,8 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
     if masks and 'masks' in attrs:
         for ii, mask in enumerate(list(attrs['masks'].keys())):
             if not os.path.isdir(os.path.join(infile, mask)): continue
-            xda = read_image_array(os.path.join(infile, mask), dimorder, list(chunks))
+            # xda = read_image_array(os.path.join(infile, mask), dimorder, list(chunks))
+            xda = read_image_array(os.path.join(infile, mask), dimorder, list(orig_chunks))
             xda = xda.rename('IMAGE_%s' % mask)
             xds[xda.name] = xda
             attrs[mask+'_column_descriptions'] = extract_table_attributes(os.path.join(infile, mask))['column_descriptions']
@@ -650,15 +701,21 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 ########################################
 # local helper
 
-__feather_write_queue = []
-
 def write_image_slice(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
-    global __feather_write_queue
+    global __first_write
+    global start
+    global __feather_read_write_queue
+    if __first_write:
+        __first_write = False
+        print(f'first write at {time.time() - start}')
     my_id = time.time()
-    __feather_write_queue.append(my_id)
+    if outfile in __feather_read_write_queue:
+        __feather_read_write_queue[outfile].append(my_id)
+    else:
+        __feather_read_write_queue[outfile] = [my_id]
     # trigger the DAG for this chunk and return values while the table is unlocked
     values = xda.compute().values
     tb_tool = table()
@@ -667,15 +724,16 @@ def write_image_slice(xda, outfile, col, starts):
     # avoid thread collisions that CASA seems to have but that python-casacore
     # appears not to have
     # count = 0
+    while __feather_read_write_queue[outfile][0] != my_id:
+       time.sleep(0.01)
     tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
-    while __feather_write_queue[0] != my_id:
-       time.sleep(0.02)
     #    count += 1
     #print(f'sleep cycles {count}')
     #print('inside')
     tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
     tb_tool.close()
-    __feather_write_queue.pop(0)
+    __feather_read_write_queue[outfile].pop(0)
+    print(f'write done at {time.time()-start} blc={starts} trc={trc}')
     #print('done')
 
 
