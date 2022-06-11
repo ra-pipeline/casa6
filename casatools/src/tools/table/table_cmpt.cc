@@ -1561,36 +1561,33 @@ table::putcell(const std::string& columnname, const std::vector<long>& rownr,
   return rstat;
 }
 
-bool
-table::putcellslice(const std::string& columnname, const long rownr,
-                    const ::casac::variant& value, const std::vector<long>& blc,
-                    const std::vector<long>& trc, const std::vector<long>& incr)
-{
-  Bool rstat(false);
-
-  *itsLog << LogOrigin("putcellslice", columnname);
- 
-  try {
-    if(itsTable){
-      if(!itsTable->isWritable()){
-        *itsLog << LogIO::WARN
-                << "The table is not modifiable.  Was it opened with nomodify=false?"
+bool table::putcellslice(
+    const std::string& columnname, const long rownr,
+    const ::casac::variant& value, const std::vector<long>& blc,
+    const std::vector<long>& trc, const std::vector<long>& incr
+) {
+    *itsLog << LogOrigin(__FUNCTION__, columnname);
+    try {
+        if(! itsTable) {
+            *itsLog << LogIO::WARN << "No table specified, please open first"
                 << LogIO::POST;
-        return false;
-      }
-
-      ValueHolder *aval = toValueHolder(value);
-      itsTable->putCellSlice(columnname, rownr, blc, trc, incr, *aval);
-      delete aval;
-      return true;
-    } else {
-      *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
+            return false;
+        }
+        if(! itsTable->isWritable()) {
+            *itsLog << LogIO::WARN << "The table is not modifiable.  Was it "
+                << "opened with nomodify=false?" << LogIO::POST;
+            return false;
+        }
+        unique_ptr<ValueHolder> aval(toValueHolder(value));
+        itsTable->putCellSlice(columnname, rownr, blc, trc, incr, *aval);
+        return true;
     }
-  } catch (AipsError x) {
-    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-    RETHROW(x);
-  }
-  return rstat;
+    catch (const AipsError& x) {
+        *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
+            << LogIO::POST;
+        RETHROW(x);
+    }
+    return false;
 }
 
 bool
