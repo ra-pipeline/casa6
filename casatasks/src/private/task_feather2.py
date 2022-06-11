@@ -46,6 +46,7 @@ def feather2(
     sdweight -- weight to give single dish image relative to interferometer
                 image
     """
+    start = time.time()
     high = {}
     low = {}
     ia = None
@@ -54,6 +55,7 @@ def feather2(
         high = __check_image(highres)
         low = __check_image(lowres)
         __comp_images(high, low)
+        print(f'compute beam area ratio at {time.time()-start}')
         beam_area_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __do_beam_quants(high, low)
         # The axes along which the FFT is applied must have only one chunk.
         # chunksize = high['shape'][:2].copy()
@@ -77,38 +79,55 @@ def feather2(
         # chunksize[2:] = 1
         # chunksize[3] = 4
         chunksize = tuple(chunksize)
+        print(f'compute high fft at {time.time()-start}')
         high['fft'], base_xds = __da_fft(high['ia'], chunksize)
         # persist() because we need to use this for the feather image caclulation
         # and the return dict
-        high['fft'] = high['fft'].persist()
-        low['fft'] = __da_fft(low['ia'], chunksize)[0].persist()
+        # print(f'persist high fft at {time.time()-start}')
+        # high['fft'] = high['fft'].persist()
+        print(f'compute low fft at {time.time()-start}')
+        low['fft'] = __da_fft(low['ia'], chunksize)[0]
+        print(f'compute w at {time.time()-start}')
         w = __do_w(
             shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
             bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
         )
         # one_minus_w needed for return struct as well, so persist()
+        print(f'compute and persist 1-w at {time.time()-start}')
         one_minus_w = (1 - w).persist()
+        print(f'compute (1-w)*high fft at {time.time()-start}')
         one_minus_w_high_fft = (one_minus_w*high['fft'])
+        print(f'compute s*B*low fft at {time.time()-start}')
         s_bar_low_fft = sdweight*beam_area_ratio*low['fft']
+        print(f'compute numerator at {time.time()-start}')
         numer = one_minus_w_high_fft + s_bar_low_fft
         # S*w needed for return struct as well, so persist()
+        print(f'compute and persist S*w at {time.time()-start}')
         sdweight_times_w = (sdweight*w).persist()
+        print(f'compute denom at {time.time()-start}')
         denom = one_minus_w + sdweight_times_w
         # term to be ifft'ed is used in return struct, so persist()
+        print(f'compute and persist fourier term at {time.time()-start}')
         fourier_term = (numer/denom).persist()
         # convert back to single precision
+        print(f'compute feather at {time.time()-start}')
         feather_da = __da_ifft(fourier_term).astype('float32')
+        print(f'set feather xds at {time.time()-start}')
         feather_xds = base_xds.copy(data={'IMAGE': feather_da})
+        print(f'write image at {time.time()-start}')
         write_image(
             feather_xds, imagename, portion='IMAGE', masks=False,
             history=True, verbose=False, execute=True
         )
+        print(f'finished at at {time.time()-start}')
+        """
         # uvscale is uv distance scale in wavelenghts/pixel
         uvscale = 1/(high['inc'][0]*high['shape'][0])
         return __create_return_struct(
             uvscale, high, low, sdweight, beam_area_ratio,
             one_minus_w, sdweight_times_w, fourier_term
         )
+        """
     finally:
         for d in (high, low):
             if 'ia' in d:
@@ -436,7 +455,7 @@ def __make_distance_matrix(height, width, ndim):
     if ndim == 2:
         return da.from_array(np.sqrt(dx*dx + dy*dy)).persist()
     elif ndim == 3:
-        da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1]).persist()
+        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1]).persist()
     elif ndim == 4:
         return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1]).persist()
     raise RuntimeError('unhandled number of dimensions')
@@ -631,27 +650,33 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 ########################################
 # local helper
 
-__feather_table_access_lock = False
+__feather_write_queue = []
 
 def write_image_slice(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
-    global __feather_table_access_lock
+    global __feather_write_queue
+    my_id = time.time()
+    __feather_write_queue.append(my_id)
     # trigger the DAG for this chunk and return values while the table is unlocked
     values = xda.compute().values
     tb_tool = table()
     incr = len(values.shape) * [1]
-    trc=np.array(starts) + np.array(values.shape) - 1
-    tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
+    trc = np.array(starts) + np.array(values.shape) - 1
     # avoid thread collisions that CASA seems to have but that python-casacore
     # appears not to have
-    while __feather_table_access_lock:
-        time.sleep(0.002)
-    __feather_table_access_lock = True
+    # count = 0
+    tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
+    while __feather_write_queue[0] != my_id:
+       time.sleep(0.02)
+    #    count += 1
+    #print(f'sleep cycles {count}')
+    #print('inside')
     tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
-    __feather_table_access_lock = False
     tb_tool.close()
+    __feather_write_queue.pop(0)
+    #print('done')
 
 
 ######################################################################################################
