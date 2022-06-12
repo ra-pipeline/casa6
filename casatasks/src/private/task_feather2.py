@@ -523,21 +523,11 @@ __feather_read_light = None
 def read_image_chunk(infile, shapes, starts):
     global __first_read
     global start
-    # global __feather_read_write_queue
-    # global __feather_read_lock
     global __feather_read_count
     global __feather_read_queue
     global __feather_read_light
-    global __feather_write_count
     global __feather_write_queue
     my_id = time.time()
-    """
-    if infile in __feather_read_write_queue:
-        __feather_read_write_queue[infile].append(my_id)
-    else:
-        __feather_read_write_queue[infile] = [my_id]
-    """
-    # __feather_read_write_queue.append(my_id)
     if __first_read:
         __first_read = False
         __feather_read_count = 0
@@ -546,8 +536,6 @@ def read_image_chunk(infile, shapes, starts):
         print(f'first read at {time.time() - start}')
     __feather_read_queue.append(my_id)
     tb_tool = table()
-    # while __feather_read_write_queue[infile][0] != my_id:
-    # while __feather_read_write_queue[0] != my_id:
     while (
         __feather_read_queue[0] != my_id
         or (
@@ -557,25 +545,14 @@ def read_image_chunk(infile, shapes, starts):
         )
     ):
         time.sleep(0.1)
-    print(
-        f'reading read light {__feather_read_light} len(write q) '
-        f'{len(__feather_write_queue)} first_write {__first_write}'
-    )
-    # while __feather_read_lock:
-    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
-    name = tb_tool.name()
     data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
     tb_tool.close()
-    # __feather_read_write_queue[infile].pop(0);
-    # __feather_read_lock = False;
-    # __feather_read_write_queue.pop(0);
     __feather_read_count += 1
     if __feather_read_count == 18:
         __feather_read_light = False
         __feather_read_count = 0
     __feather_read_queue.pop(0);
-    # print(f'blc={np.array(starts)} trc={np.array(starts) +np.array(shapes)-1} {name} read done at {time.time()-start}')
     return data
 
 
@@ -754,8 +731,6 @@ def write_image_slice(xda, outfile, col, starts):
     """
     global __first_write
     global start
-    # global __feather_read_write_queue
-    global __feather_read_count
     global __feather_read_queue
     global __feather_read_light
     global __feather_write_count
@@ -765,47 +740,26 @@ def write_image_slice(xda, outfile, col, starts):
     if __first_write:
         __first_write = False
         print(f'first write at {time.time() - start}')
-    """
-    if outfile in __feather_read_write_queue:
-        __feather_read_write_queue[outfile].append(my_id)
-    else:
-        __feather_read_write_queue[outfile] = [my_id]
-    """
-    # __feather_read_write_queue.append(my_id)
     # trigger the DAG for this chunk and return values while the table is unlocked
     values = xda.compute().values
     incr = len(values.shape) * [1]
     trc = np.array(starts) + np.array(values.shape) - 1
     # avoid thread collisions that CASA seems to have but that python-casacore
     # appears not to have
-    # count = 0
-    # while __feather_read_write_queue[outfile][0] != my_id:
     tb_tool = table()
     while (
         __feather_write_queue[0] != my_id
         or (__feather_read_light and len(__feather_read_queue) > 0)
     ):
         time.sleep(0.1)
-    print(
-        f'writing read light {__feather_read_light} len(read q) '
-        f'{len(__feather_read_queue)}'
-    )
     tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
-    #    count += 1
-    #print(f'sleep cycles {count}')
-    #print('inside')
     tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
     tb_tool.close()
-    # __feather_read_write_queue[outfile].pop(0)
-    # __feather_read_write_queue.pop(0)
     __feather_write_count += 1
     if __feather_write_count == 8:
         __feather_read_light = True
         __feather_write_count = 0
     __feather_write_queue.pop(0)
-    # print(f'blc={starts} trc={trc} write done at {time.time()-start}')
-    # print(f'current write queue {__feather_write_queue}')
-    #print('done')
 
 
 ######################################################################################################
@@ -927,7 +881,6 @@ def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose
 ####################################
 # local helper - return a dictionary of table attributes created from keywords and column descriptions
 def extract_table_attributes(infile):
-    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     tb_tool = table()
     tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
     kwd = tb_tool.getkeywords()
