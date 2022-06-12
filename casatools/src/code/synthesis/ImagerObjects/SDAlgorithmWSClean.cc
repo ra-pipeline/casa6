@@ -118,7 +118,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // find psf aspen from a masked PSF?! prob not
     // only needs to be done once at the beginning of the minor cycle
     // itsScale, itsScaleXfrs and itsScaleMask(?) are set here
-    itsCleaner.makePsfAspen(*(itsImages->psf()));
+    itsCleaner.makePsfAspen(tempMat);
 
   }
 
@@ -158,10 +158,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // update residual - this is critical
     itsMatResidual = itsCleaner.getterResidual();
+    
+    // debug
+    Matrix<Float> tempMat1;
+    tempMat1.reference(itsMatResidual);
+    cout << "itsMatResidual(1181,1165)" << tempMat1(1181,1665) << endl;
+    cout << "itsMatModel(1181,1165)" << tempModel(1181,1665) << endl;
+    cout << "writing out residual image within the minor cycle" << endl;
+    itsCleaner.writeMatrixToDisk("myresidual", tempMat1);
+    cout << "writing out model image within the minor cycle" << endl;
+    itsCleaner.writeMatrixToDisk("mymodel", tempModel);
+
 
     peakresidual = itsCleaner.getterPeakResidual();
     //cout << "SDAlg: peakres " << peakresidual << endl;
     modelflux = sum( itsMatModel );
+    cout << "modelflux " << modelflux << endl;
   }
 
   void SDAlgorithmWSClean::finalizeDeconvolver()

@@ -231,7 +231,6 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 
     // make single optimized scale image
     //os << LogIO::NORMAL3 << "Making optimized scale " << itsOptimumScaleSize << " at location " << itsPositionOptimum << LogIO::POST;
-    os << LogIO::NORMAL3 << "Making PSF aspen at location " << itsPositionOptimum << LogIO::POST;
 
     //makeScaleImage(itsScale, itsOptimumScaleSize, itsStrengthOptimum, itsPositionOptimum);
     
@@ -382,7 +381,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     Float scaleFactor;
     scaleFactor = itsGain;/* * itsStrengthOptimum;*/
     Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
-    modelSub += scaleFactor * scaleSub;
+    modelSub += scaleFactor * itsPeakResidual * scaleSub;
 
     // Now update the residual image
     // PSF * model for aspclean
@@ -393,7 +392,8 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
     Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);*/
-    //Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
+    Matrix<Float> psfSub = (*itsPsf)(blcPsf, trcPsf);
+    Matrix<Float> dirtySub = (*itsDirty)(blc,trc);
 
     /* debug info
     float maxvalue;
@@ -413,8 +413,11 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     os <<LogIO::NORMAL3 << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
 
     // subtract the peak that we found from the dirty image
+    // for wsclean, psf has the scale information, so there is no need of aspen * psf on RHS
     //dirtySub -= scaleFactor * psfSub;
-    (*itsDirty)(itsPositionOptimum) -= scaleFactor * itsPeakResidual;
+    cout << "itsDirty(1181,1165)" << (*itsDirty)(1181,1665) << endl;
+    cout << "model(1181,1165)" << model(1181,1665) << endl;
+    dirtySub -= scaleFactor * itsPeakResidual * psfSub;
 
 
     // update peakres
@@ -907,9 +910,13 @@ Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThres
 */
 
 // voigt fitting
-void WSMatrixCleaner::makePsfAspen(ImageInterface<Float>& psf)
+void WSMatrixCleaner::makePsfAspen(const Matrix<Float>& psf)
 {
   LogIO os(LogOrigin("WSMatrixCleaner", "makePsfAspen()", WHERE));
+
+  // set psf
+  itsPsf=new Matrix<Float>(psf.shape());
+  itsPsf->assign(psf);
 
   itsScale.resize(psfShape_p);
 
@@ -929,9 +936,8 @@ void WSMatrixCleaner::makePsfAspen(ImageInterface<Float>& psf)
   findMaxAbs(itsScale, maxval, posmax);
   cout << "psfaspen itsScale max " << maxval << " at " << posmax << endl;
 
-  Float volume=0.0;
-  volume = sum(itsScale);
-  itsScale /= volume;
+  // normalize the peak of the psf aspen to 1 
+  itsScale /= maxval;
   findMaxAbs(itsScale, maxval, posmax);
   cout << "normalized psfaspen itsScale max " << maxval << " at " << posmax << endl;  
 
@@ -1066,6 +1072,20 @@ void WSMatrixCleaner::makePsfAspen(ImageInterface<Float>& psf)
 
 
 }*/
+
+/* Save a matrix to disk */
+Int WSMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<Float>& themat)
+{
+  TabularCoordinate tab1(0, 1.0, 0, String("deg"), String("axis1"));
+  TabularCoordinate tab2(0, 1.0, 0, String("deg"), String("axis2"));
+  CoordinateSystem csys;
+  csys.addCoordinate(tab1);
+  csys.addCoordinate(tab2);
+  PagedImage<Float> limage(themat.shape(), csys, imagename);
+  limage.put(themat);
+  //return value does not seemed to be used so will make compiler happy
+  return 1;
+}
 
 
 

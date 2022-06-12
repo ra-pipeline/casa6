@@ -77,7 +77,7 @@ public:
   //void maxDirtyConvPsfAspen(float& strengthOptimum, casacore::IPosition& positionOptimum);
 
   // finds and sets PSF aspen (main lobe) for cleaning
-  void makePsfAspen(casacore::ImageInterface<casacore::Float>& psf);
+  void makePsfAspen(const casacore::Matrix<casacore::Float>& psf);
 
 
   void setOrigDirty(const casacore::Matrix<casacore::Float>& dirty);
@@ -87,6 +87,8 @@ public:
   float getterPsfWidth() { return itsPsfWidth; }
   casacore::Matrix<casacore::Float>  getterResidual() { return (*itsDirty); }
   float getterPeakResidual() { return itsPeakResidual; }
+
+  casacore::Int writeMatrixToDisk(casacore::String imagename, casacore::Matrix<casacore::Float> &themat);
 
   //void setBinSizeForSumFlux(const casacore::Int binSize = 4) { itsBinSizeForSumFlux = binSize ; } ;
   //void getFluxByBins(const std::vector<casacore::Float>& scaleSizes,const std::vector<casacore::Float>& optimum, casacore::Int binSize, std::vector<casacore::Float>&  sumFluxByBins, std::vector<casacore::Float>&  rangeFluxByBins);
@@ -110,6 +112,7 @@ private:
   casacore::Matrix<casacore::Float> itsScale;
   casacore::Matrix<casacore::Complex> itsScaleXfr;
   casacore::Matrix<casacore::Float> itsPsfConvScale;
+  casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsPsf;
 
   using MatrixCleaner::itsIteration;
   using MatrixCleaner::itsStartingIter;
@@ -125,6 +128,7 @@ private:
   using MatrixCleaner::destroyMasks;
   casacore::Bool destroyInitMasks();
   casacore::Float computeThreshold() const;
+
 
   using MatrixCleaner::itsIgnoreCenterBox;
   using MatrixCleaner::itsStopAtLargeScaleNegative;
