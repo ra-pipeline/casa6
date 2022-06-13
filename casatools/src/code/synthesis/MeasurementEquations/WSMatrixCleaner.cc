@@ -937,7 +937,11 @@ void WSMatrixCleaner::makePsfAspen(const Matrix<Float>& psf)
   cout << "psfaspen itsScale max " << maxval << " at " << posmax << endl;
 
   // normalize the peak of the psf aspen to 1 
+  // devide it by area of aspen so the unit is  
   itsScale /= maxval;
+  Float volume = sum(itsScale);
+  itsScale /= volume;
+
   findMaxAbs(itsScale, maxval, posmax);
   cout << "normalized psfaspen itsScale max " << maxval << " at " << posmax << endl;  
 
