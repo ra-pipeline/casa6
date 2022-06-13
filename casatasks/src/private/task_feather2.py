@@ -520,7 +520,7 @@ def __make_distance_matrix(height, width, ndim):
 __feather_read_count = None
 __feather_read_light = None
 
-def read_image_chunk(infile, shapes, starts):
+def read_image_chunk_old(infile, shapes, starts):
     global __first_read
     global start
     global __feather_read_count
@@ -553,6 +553,21 @@ def read_image_chunk(infile, shapes, starts):
         __feather_read_light = False
         __feather_read_count = 0
     __feather_read_queue.pop(0);
+    return data
+
+
+def read_image_chunk(infile, shapes, starts):
+    global start
+    global __feather_read_write_queue
+    my_id = time.time()
+    __feather_read_write_queue.append(my_id)
+    tb_tool = table()
+    while __feather_read_write_queue[0] != my_id:
+        time.sleep(0.1)
+    tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
+    tb_tool.close()
+    __feather_read_write_queue.pop(0);
     return data
 
 
@@ -725,7 +740,7 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 __feather_write_queue = None
 __feather_write_count = None
 
-def write_image_slice(xda, outfile, col, starts):
+def write_image_slice_old(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
@@ -760,6 +775,32 @@ def write_image_slice(xda, outfile, col, starts):
         __feather_read_light = True
         __feather_write_count = 0
     __feather_write_queue.pop(0)
+
+
+def write_image_slice(xda, outfile, col, starts):
+    """
+    Write image xda chunk to the corresponding image table slice
+    """
+    global start
+    global __feather_write_count
+    global __feather_read_write_queue
+    my_id = time.time()
+    __feather_read_write_queue.append(my_id)
+    # trigger the DAG for this chunk and return values while the table is unlocked
+    values = xda.compute().values
+    incr = len(values.shape) * [1]
+    trc = np.array(starts) + np.array(values.shape) - 1
+    # avoid thread collisions that CASA seems to have but that python-casacore
+    # appears not to have
+    tb_tool = table()
+    while __feather_read_write_queue[0] != my_id:
+        time.sleep(0.1)
+    tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
+    tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
+    tb_tool.close()
+    __feather_write_count += 1
+    print(f'write count {__feather_write_count}')
+    __feather_read_write_queue.pop(0)
 
 
 ######################################################################################################
