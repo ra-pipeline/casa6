@@ -1981,7 +1981,7 @@ using namespace casa::vi;
 			   skyMinFreq = casa::EVLABandMinFreqDefaults[bandID];
 			 }
 			 wbAWP=True; // Always true since the Freq. value is got from the coord. sys.
-			 fmAWP=False; // Follow up the fm pipes for it to be declared properly.
+			 fmAWP=True; // Follow up the fm pipes for it to be declared properly.
 			 wTermOn=(miscInfo.wValue > 0.0);
 
 			 CountedPtr<ConvolutionFunction> awCF = AWProjectFT::makeCFObject(miscInfo.telescopeName,

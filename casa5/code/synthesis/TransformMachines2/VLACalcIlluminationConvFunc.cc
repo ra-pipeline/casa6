@@ -422,8 +422,8 @@ namespace casa{
 
     //  if (doSquint==true)
     // {
-    //  String name("aperture.im");
-    //  storeImg(name,*(ap.aperture));
+    // //  String name("aperture.im");
+    // //  storeImg(name,*(ap.aperture));
     // }
 
     
@@ -433,8 +433,8 @@ namespace casa{
     
     //  if (doSquint==true)
     // {
-    //  String name("ftaperture.im");
-    //  storeImg(name,*(ap.aperture));
+    // //  String name("ftaperture.im");
+    // //  storeImg(name,*(ap.aperture));
     // }
     
   }
@@ -856,6 +856,7 @@ namespace casa{
     {
       //cout<<"####Temp - Proceeding with IQUV convolution function generation\n";
     Array<Complex> M0,M1,M2,M3;
+    Array<Complex> Mbuf;
     //Vector<Int> shape(buf.shape().asVector());
 //    IPosition shape=skyJones.shape();
 //    cout<<"The shape of sky Jones matrix is "<<shape<<"\n";
@@ -943,98 +944,155 @@ namespace casa{
     Jp(s0)=tmp(s0);Jpq(s0)=tmp(s1);
     Jqp(s0)=tmp(s2);Jq(s0)=tmp(s3);
     M0=M1=M2=M3=tmp;
+    Mbuf = tmp;
+    switch (muellerTerm){
+      case 0:
+        Mbuf(s0) = Jp*conj(Jp);
+        break;
+      case 1:
+        Mbuf(s0) = Jp*conj(Jpq);
+        break;
+      case 2:
+        Mbuf(s0) = Jpq*conj(Jp);
+        break;
+      case 3:
+        Mbuf(s0) = Jpq*conj(Jpq);
+        break;
+      case 4:
+        Mbuf(s0) = Jp*conj(Jqp);
+        break;
+      case 5:
+        Mbuf(s0) = Jp*conj(Jq);
+        break;
+      case 6:
+        Mbuf(s0) = Jpq*conj(Jqp);
+        break;
+      case 7:
+        Mbuf(s0) = Jpq*conj(Jqp);
+        break;
+      case 8:
+        Mbuf(s0) = Jpq*conj(Jq);
+        break;
+      case 9:
+        Mbuf(s0) = Jqp*conj(Jpq);
+        break;
+      case 10:
+        Mbuf(s0) = Jq*conj(Jp);
+        break;
+      case 11:
+        Mbuf(s0) = Jq*conj(Jpq);
+        break;
+      case 12:
+        Mbuf(s0) = Jqp*conj(Jqp);
+        break;
+      case 13:
+        Mbuf(s0) = Jqp*conj(Jq);
+        break;
+      case 14:
+        Mbuf(s0) = Jq*conj(Jqp);
+        break;
+      case 15:
+        Mbuf(s0) = Jq*conj(Jq);
+        break;
+
+    }
+    skyJones.put(Mbuf);
+    Mbuf.resize();
+    // String name2("MuellerTerm.im"+str(muellerTerm));
+    // storeImg(name2,skyJones);
+	  // cout<<"muellerTerm : "<< muellerTerm <<"\n";
 //  We will initialize the Mueller rows to zero as per need and then slice and return with only the first slice with written values
       
     // M0(s0)=Jp*conj(Jp); M0(s1)=Jp*conj(Jpq); M0(s2)=Jpq*conj(Jp); M0(s3)=Jpq*conj(Jpq);
     // M1(s0)=Jp*conj(Jqp); M1(s1)=Jp*conj(Jq); M1(s2)=Jpq*conj(Jqp); M1(s3)=Jpq*conj(Jq);
-    // M2(s0)=Jqp*conj(Jp); M2(s1)=Jqp*conj(Jpq); M2(s2)=Jq*conj(Jq); M2(s3)=Jq*conj(Jpq);
+    // M2(s0)=Jqp*conj(Jp); M2(s1)=Jqp*conj(Jpq); M2(s2)=Jq*conj(Jp); M2(s3)=Jq*conj(Jpq);
     // M3(s0)=Jqp*conj(Jqp); M3(s1)=Jqp*conj(Jq); M3(s2)=Jq*conj(Jqp); M3(s3)=Jq*conj(Jq);
 //  cout<<"Slicing Complete"<<"\n";
 //    cout<<"Mueller row selection in place is :" << muellerTerm << "\n";
-    if (muellerTerm <= 3)
-      {
-          M0=0;
-          if (muellerTerm==0) {
-              M0(s0)=Jp*conj(Jp);
-          }
-          else if (muellerTerm==1){
-              M0(s0)=Jp*conj(Jpq);
-          }
-          else if (muellerTerm==2){
-              M0(s0)=Jpq*conj(Jp);
-          }
-          else {
-              M0(s0)=Jpq*conj(Jpq);
-          }
-          skyJones.put(M0);
-          // String name2("M0.im");
-          // storeImg(name2,skyJones);
-	  // cout<<"Writing M0 to disk, muellerTerm : "<< muellerTerm <<"\n";
-          M0.resize();
-      }
-      else if ((4<=muellerTerm)&&(muellerTerm<8))
-      {
-          M1=0;
-          if (muellerTerm==4) {
-              M1(s0)=Jp*conj(Jqp);
-          }
-          else if (muellerTerm==5){
-              M1(s0)=Jp*conj(Jq);
-          }
-          else if (muellerTerm==6){
-             M1(s0)=Jpq*conj(Jqp);
-          }
-          else {
-              M1(s0)=Jpq*conj(Jq);
-          }
-          skyJones.put(M1);
-          // String name3("M1.im");
-          // storeImg(name3,skyJones);
-	  // cout<<"Writing M1 to disk, muellerTerm : "<< muellerTerm <<"\n";
-	  M1.resize();
-     }
-     else if ((8<=muellerTerm)&&(muellerTerm<12))
-     {
-          M2=0;
-          if (muellerTerm==8) {
-              M2(s0)=Jqp*conj(Jp);
-          }
-          else if (muellerTerm==9){
-              M2(s0)=Jqp*conj(Jpq);
-          }
-          else if (muellerTerm==10){
-              M2(s0)=Jq*conj(Jp);
-          }
-          else {
-              M2(s0)=Jq*conj(Jpq);
-          }
-          skyJones.put(M2);
-          // String name4("M2.im");
-          // storeImg(name4,skyJones);
-          // cout<<"Writing M2 to disk, muellerTerm : "<< muellerTerm <<"\n";
-	  M2.resize();
-     }
-     else if ((12<=muellerTerm)&&(muellerTerm<16))
-     {
-          M3=0;
-          if (muellerTerm==12) {
-              M3(s0)=Jqp*conj(Jqp);
-          }
-          else if (muellerTerm==13){
-              M3(s0)=Jqp*conj(Jq);
-          }
-          else if (muellerTerm==14){
-              M3(s0)=Jq*conj(Jqp);
-          }
-          else {
-              M3(s0)=Jq*conj(Jq);
-          }
-          skyJones.put(M3);
-          // String name5("M3.im");
-          // storeImg(name5,skyJones);
-          // cout<<"Writing M3 to disk, muellerTerm : "<< muellerTerm <<"\n";
-	  M3.resize();
-     }
+    // if (muellerTerm <= 3)
+    //   {
+    //       M0=0;
+    //       if (muellerTerm==0) {
+    //           M0(s0)=Jp*conj(Jp);
+    //       }
+    //       else if (muellerTerm==1){
+    //           M0(s0)=Jp*conj(Jpq);
+    //       }
+    //       else if (muellerTerm==2){
+    //           M0(s0)=Jpq*conj(Jp);
+    //       }
+    //       else {
+    //           M0(s0)=Jpq*conj(Jpq);
+    //       }
+    //       skyJones.put(M0);
+    //       // String name2("M0.im");
+    //       // storeImg(name2,skyJones);
+	  // // cout<<"Writing M0 to disk, muellerTerm : "<< muellerTerm <<"\n";
+    //       M0.resize();
+    //   }
+    //   else if ((4<=muellerTerm)&&(muellerTerm<8))
+    //   {
+    //       M1=0;
+    //       if (muellerTerm==4) {
+    //           M1(s0)=Jp*conj(Jqp);
+    //       }
+    //       else if (muellerTerm==5){
+    //           M1(s0)=Jp*conj(Jq);
+    //       }
+    //       else if (muellerTerm==6){
+    //          M1(s0)=Jpq*conj(Jqp);
+    //       }
+    //       else {
+    //           M1(s0)=Jpq*conj(Jq);
+    //       }
+    //       skyJones.put(M1);
+    // //       String name3("M1.im");
+    // //       storeImg(name3,skyJones);
+	  // // cout<<"Writing M1 to disk, muellerTerm : "<< muellerTerm <<"\n";
+	  // M1.resize();
+    //  }
+    //  else if ((8<=muellerTerm)&&(muellerTerm<12))
+    //  {
+    //       M2=0;
+    //       if (muellerTerm==8) {
+    //           M2(s0)=Jqp*conj(Jp);
+    //       }
+    //       else if (muellerTerm==9){
+    //           M2(s0)=Jqp*conj(Jpq);
+    //       }
+    //       else if (muellerTerm==10){
+    //           M2(s0)=Jq*conj(Jp);
+    //       }
+    //       else {
+    //           M2(s0)=Jq*conj(Jpq);
+    //       }
+    //       skyJones.put(M2);
+    //       // String name4("M2.im");
+    //       // storeImg(name4,skyJones);
+    //       // cout<<"Writing M2 to disk, muellerTerm : "<< muellerTerm <<"\n";
+	  // M2.resize();
+    //  }
+    //  else if ((12<=muellerTerm)&&(muellerTerm<16))
+    //  {
+    //       M3=0;
+    //       if (muellerTerm==12) {
+    //           M3(s0)=Jqp*conj(Jqp);
+    //       }
+    //       else if (muellerTerm==13){
+    //           M3(s0)=Jqp*conj(Jq);
+    //       }
+    //       else if (muellerTerm==14){
+    //           M3(s0)=Jq*conj(Jqp);
+    //       }
+    //       else {
+    //           M3(s0)=Jq*conj(Jq);
+    //       }
+    //       skyJones.put(M3);
+    //       // String name5("M3.im");
+    //       // storeImg(name5,skyJones);
+    //       // cout<<"Writing M3 to disk, muellerTerm : "<< muellerTerm <<"\n";
+	  // M3.resize();
+    //  }
 //    cout<<"Mueller Matrix row computation complete \n";	
      }
 //    skyJones.put(buf);
