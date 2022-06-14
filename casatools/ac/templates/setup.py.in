@@ -327,7 +327,8 @@ def clean_args(l):
 ## https://stackoverflow.com/questions/14320220/testing-python-c-libraries-get-build-path
 def distutils_dir_name(dname):
     """Returns the name of a distutils build directory"""
-    f = "{dirname}.{platform}-{version[0]}.{version[1]}"
+    #f = "{dirname}.{platform}-{version[0]}.{version[1]}"
+    f = "{dirname}.{platform}-cpython-{version[0]}{version[1]}"
     return f.format(dirname=dname,platform=sysconfig.get_platform(),version=sys.version_info)
 
 def distutils_shared_library_name(base):
@@ -822,33 +823,41 @@ def build_grpc( prefix, srcdir, collectdir ):
             print("copying the grpc source directory...")
             run_process( ["rsync","-aq","grpc-source/",srcdir], err='could not copy the grpc source tree' )
             #### need to set @rpath/ prefix for install name...
-            makefile = "%s/Makefile" % srcdir
-            if os.path.isfile(makefile):
-                with open(makefile) as fd:
-                    s = fd.read()
-                s = s.replace('-install_name ', '-install_name $(RPATH_DIR)')
-                if sys.platform == 'darwin' and real_gnu:
-                    s = s.replace('CXXFLAGS += -stdlib=libc++','')
-                    ### it could be that replacing DEFAULT_CXX should be done in all cases
-                    s = s.replace('$(DEFAULT_CXX)',props['build.compiler.cxx'])
-                if sys.platform =='darwin':
-                    proc = Popen( [ "/usr/bin/xcodebuild -version | grep Xcode" ], stdout=PIPE, stderr=PIPE, shell=True )
-                    out,err = pipe_decode(proc.communicate( ))
-                    print("Xcode version: " + out)
-                    xcodeversion = out.split(" ")[1].strip()
-                    xcode_parts = xcodeversion.split(".")
-                    xcodeversionmajor = xcode_parts[0];
-                    xcodeversionminor = xcode_parts[1]
-                    if int(xcodeversionmajor) >= 10:
-                        print("Xcode version is 10 or greater. Won't treat grpc build warnings as errors ")
-                        s = s.replace('CPPFLAGS += -g -Wall -Wextra -Werror','CPPFLAGS += -g -Wall -Wextra')
+            import pathlib
+            cmake_build_dir = srcdir + "/cmake/build"
+            pathlib.Path(cmake_build_dir).mkdir(parents=True, exist_ok=True)
+            my_path_str = str(pathlib.Path( __file__ ).absolute().parent)
+            run_process( [ "cmake", "-DgRPC_INSTALL=ON", "-DCMAKE_BUILD_TYPE=Release", "-DgRPC_BUILD_TESTS=OFF", "-DCMAKE_INSTALL_PREFIX=" + my_path_str + "/" + collectdir, my_path_str + "/" + cmake_build_dir + "/../.."],
+                         err='build of grpc failed', dir=cmake_build_dir, env=extra_env )
+            run_process( [ "make","-j","4"], err='build of grpc failed', dir=cmake_build_dir, env=extra_env )
+            run_process( [ "make", "install"], err='build of grpc failed', dir=cmake_build_dir, env=extra_env )
+            #makefile = "%s/Makefile" % srcdir
+            #if os.path.isfile(makefile):
+            #    with open(makefile) as fd:
+            #        s = fd.read()
+            #    s = s.replace('-install_name ', '-install_name $(RPATH_DIR)')
+            #    if sys.platform == 'darwin' and real_gnu:
+            #        s = s.replace('CXXFLAGS += -stdlib=libc++','')
+            #        ### it could be that replacing DEFAULT_CXX should be done in all cases
+            #        s = s.replace('$(DEFAULT_CXX)',props['build.compiler.cxx'])
+            #    if sys.platform =='darwin':
+            #        proc = Popen( [ "/usr/bin/xcodebuild -version | grep Xcode" ], stdout=PIPE, stderr=PIPE, shell=True )
+            #        out,err = pipe_decode(proc.communicate( ))
+            #        print("Xcode version: " + out)
+            #        xcodeversion = out.split(" ")[1].strip()
+            #        xcode_parts = xcodeversion.split(".")
+            #        xcodeversionmajor = xcode_parts[0];
+            #        xcodeversionminor = xcode_parts[1]
+            #        if int(xcodeversionmajor) >= 10:
+            #            print("Xcode version is 10 or greater. Won't treat grpc build warnings as errors ")
+            #            s = s.replace('CPPFLAGS += -g -Wall -Wextra -Werror','CPPFLAGS += -g -Wall -Wextra')
 
-                if gxx_version_number >= 8:
-                    print("g++ version is 8 or greater. Won't treat grpc build warnings as errors ")
-                    s = s.replace('CPPFLAGS += -g -Wall -Wextra -Werror','CPPFLAGS += -g -Wall -Wextra')
+            #    if gxx_version_number >= 8:
+            #        print("g++ version is 8 or greater. Won't treat grpc build warnings as errors ")
+            #        s = s.replace('CPPFLAGS += -g -Wall -Wextra -Werror','CPPFLAGS += -g -Wall -Wextra')
 
-                with open(makefile, "w") as fd:
-                    fd.write(s)
+            #    with open(makefile, "w") as fd:
+            #        fd.write(s)
 
         mkpath(prefix)
         create_ccache_bin( )
@@ -862,13 +871,13 @@ def build_grpc( prefix, srcdir, collectdir ):
             collectdir_arg = os.path.realpath(collectdir)
             mkpath(collectdir_arg)
 
-            print("building google grpc...")
-            run_process( [ "make", "RPATH_DIR=@rpath/", "prefix=%s" % prefix_arg, "HAS_SYSTEM_PROTOBUF=false",
-                           "PROTOBUF_CONFIG_OPTS=--prefix=%s" % collectdir_arg, "VERBOSE=1", "install"],
-                         err='build of grpc failed', dir=srcdir_arg, env=extra_env )
+            #print("building google grpc...")
+            #run_process( [ "make", "RPATH_DIR=@rpath/", "prefix=%s" % prefix_arg, "HAS_SYSTEM_PROTOBUF=false",
+            #               "PROTOBUF_CONFIG_OPTS=--prefix=%s" % collectdir_arg, "VERBOSE=1", "install"],
+            #             err='build of grpc failed', dir=srcdir_arg, env=extra_env )
 
-            print("installing google protobuf...")
-            run_process( ["make", "install"], err='building google protobuf failed', dir="%s/third_party/protobuf" % srcdir_arg, env=extra_env )
+            #print("installing google protobuf...")
+            #run_process( ["make", "install"], err='building google protobuf failed', dir="%s/third_party/protobuf" % srcdir_arg, env=extra_env )
 
             print("copying the protobuf includes...")
             run_process( ["rsync","-aq","%s/include/" % collectdir_arg,"%s/include" % prefix], err='could not copy the protobuf include tree' )
