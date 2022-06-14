@@ -1,20 +1,10 @@
 from __future__ import absolute_import
 import os
 
-from casatasks.private.casa_transition import is_CASA6
 from casatools import image, quanta, table 
-from casatasks import casalog #, xdsread, xdswrite 
+from casatasks import casalog 
 
-# from .cngi_io import read_image, write_image
-
-# from .ialib import pixels_to_da, da_to_pixels
-import dask
-import dask.array as da
-import math
-import numpy as np
-import time
-import xarray
-
+import dask, dask.array as da, math, numpy as np, time, xarray, zarr
 
 start = None
 __first_read = None
@@ -25,7 +15,7 @@ __first_write = None
 
 
 def feather2(
-    imagename=None, highres=None, lowres=None, sdweight=None, 
+    imagename, highres, lowres, sdweight, dozarr 
     # effdishdiam=None,
     # lowpassfiltersd=None
 ):
@@ -53,6 +43,7 @@ def feather2(
               observations.
     sdweight -- weight to give single dish image relative to interferometer
                 image
+    dozarr -- convert images to zarr and use zarr files for parallel processing
     """
     global start
     start = time.time()
@@ -82,79 +73,57 @@ def feather2(
         print(f'compute beam area ratio at {time.time()-start}')
         beam_area_ratio, low_bmaj, low_bmin, low_sin_pa, low_cos_pa = __do_beam_quants(high, low)
         # The axes along which the FFT is applied must have only one chunk.
-        # chunksize = high['shape'][:2].copy()
         shape = high['shape']
-        chunksize = (len(shape)) * [1]
-        chunksize[:2] = shape[:2]
-        # integer division, r is the number of channel, polarization
-        # planes a single chunk can hold
-        r = max(1, 33554432//(shape[0]*shape[1]))
-        if r > 1:
-            for i in (2, 3):
-                if len(shape) > i:
-                    p = min(shape[i], r)
-                    chunksize[i] = p
-                    # integer division
-                    r = r//p
-                    if r == 1:
-                        break
-                else:
-                    break
-        # chunksize needs to be 5-D for cngi
-        # -- but read_image takes care of that
-        # chunksize = np.append(chunksize, [1])
-        # chunksize[2:] = 1
-        # chunksize[3] = 4
-        chunksize = tuple(chunksize)
+        chunksize = get_processing_chunksize(shape)
         print(f'using chunksize {chunksize}')
+        if dozarr:
+            high['zarr'] = highres.strip(os.path.sep) + '.zarr'
+            print(f'create {high["zarr"]} at {time.time()-start}')
+            image_to_zarr(highres, high['zarr'], shape)
+            high_pixels = da.from_zarr(high['zarr'], chunks=chunksize)
+            low['zarr'] = lowres.strip(os.path.sep) + '.zarr'
+            print(f'create {low["zarr"]} at {time.time()-start}')
+            image_to_zarr(lowres, low['zarr'], shape)
+            low_pixels = da.from_zarr(low['zarr'], chunks=chunksize)
+        else:
+            high_xds = image_to_xds(highres, history=False, chunks=chunksize)
+            high_pixels = high_xds.IMAGE
+            low_xds = image_to_xds(lowres, history=False, chunks=chunksize)
+            low_pixels = low_xds.IMAGE
         print(f'compute high fft at {time.time()-start}')
-        high['fft'], base_xds = __da_fft(high['ia'], chunksize)
-        # persist() because we need to use this for the feather image caclulation
-        # and the return dict
-        # print(f'persist high fft at {time.time()-start}')
-        # high['fft'] = high['fft'].persist()
+        high['fft'] = __da_fft(high_pixels)
         print(f'compute low fft at {time.time()-start}')
-        low['fft'] = __da_fft(low['ia'], chunksize)[0]
+        low['fft'] = __da_fft(low_pixels)
         print(f'compute w at {time.time()-start}')
         w = __do_w(
-            shape=low['shape'], inc=abs(low['inc'][0]), bmaj=low_bmaj,
+            shape=shape, inc=abs(low['inc'][0]), bmaj=low_bmaj,
             bmin=low_bmin, sinpa=low_sin_pa, cospa=low_cos_pa
         )
-        # one_minus_w needed for return struct as well, so persist()
         print(f'compute 1-w at {time.time()-start}')
         one_minus_w = (1 - w)
-        # print(f'compute (1-w)*high fft at {time.time()-start}')
-        # one_minus_w_high_fft = (one_minus_w*high['fft'])
-        # print(f'compute s*B*low fft at {time.time()-start}')
-        # s_bar_low_fft = sdweight*beam_area_ratio*low['fft']
-        # print(f'compute numerator at {time.time()-start}')
-        # numer = one_minus_w_high_fft + s_bar_low_fft
-        # numer = one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft']
-        # S*w needed for return struct as well, so persist()
-        # print(f'compute and persist S*w at {time.time()-start}')
-        # sdweight_times_w = (sdweight*w).persist()
-        # print(f'compute denom at {time.time()-start}')
-        # denom = one_minus_w + sdweight_times_w
-        # denom = one_minus_w + sdweight*w
-        # term to be ifft'ed is used in return struct, so persist()
-        # print(f'compute fourier term at {time.time()-start}')
-        # fourier_term = (numer/denom).persist()
-        # fourier_term = (numer/denom)
 
-        # convert back to single precision
         print(f'compute feather at {time.time()-start}')
-        # feather_da = __da_ifft(fourier_term).astype('float32')
+        # convert back to single precision
         feather_da = __da_ifft(
             (one_minus_w*high['fft'] + sdweight*beam_area_ratio*low['fft'])
             /(one_minus_w + sdweight*w)
-        ).astype('float32')
-        print(f'set feather xds at {time.time()-start}')
-        feather_xds = base_xds.copy(data={'IMAGE': feather_da})
-        print(f'write image at {time.time()-start}')
-        write_image(
-            feather_xds, imagename, portion='IMAGE', masks=False,
-            history=True, verbose=False, execute=True
         )
+        if dozarr:
+            zarr_out = imagename.strip(os.path.sep) + '.zarr'
+            # this end point allows parallel processing to do parallel I/O to
+            # zarr file
+            feather_da.to_zarr(zarr_out, overwrite=True)
+            # once that's done, extract from zarr and place in output image
+            print(f'begin zarr_to_image at {time.time()-start}')
+            zarr_to_image(zarr_out, imagename, shape)
+        else:
+            print(f'set feather xds at {time.time()-start}')
+            feather_xds = high_xds.copy(data={'IMAGE': feather_da})
+            print(f'write image at {time.time()-start}')
+            xds_to_image(
+                feather_xds, imagename, portion='IMAGE', masks=False,
+                history=True, verbose=False, execute=True
+            )
         print(f'finished at at {time.time()-start}')
         """
         # uvscale is uv distance scale in wavelenghts/pixel
@@ -172,6 +141,39 @@ def feather2(
                 d['csys'].done()
         if ia:
             ia.done()
+
+
+def compute_chunksize(shape, r):
+    """
+    r is the maximum size in pixels allowed for a chunk
+    TODO currently assumes pixel values are single precision (4 byte)
+    floats, modify to take a numeric type and compute based on that
+    """
+    chunksize = (len(shape)) * [1]
+    chunksize[:2] = shape[:2]
+    # integer division, r is the number of channel, polarization
+    # planes a single chunk can hold
+    r = max(1, r//(shape[0]*shape[1]))
+    if r > 1:
+        for i in (2, 3):
+            if len(shape) > i:
+                p = min(shape[i], r)
+                chunksize[i] = p
+                # integer division
+                r = r//p
+                if r == 1:
+                    break
+            else:
+                break
+    return tuple(chunksize)
+
+
+def get_processing_chunksize(shape):
+    return compute_chunksize(shape, 33_554_432)
+
+
+def get_io_chunksize(shape):
+    return compute_chunksize(shape, 268_435_456)
 
 
 def __check_image(imagename):
@@ -287,39 +289,23 @@ def __comp_images(high, low):
                     raise RuntimeError(emsg)
 
 
-def __da_fft(ia, chunksize):
+def __da_fft(darr):
     """
     ia = open image tool
     return a dask array containing the fft'ed pixel values
     """
-    # pix = pixels_to_da(ia, chunksize)
-    # modify __da_fft to take an image name raather than image tool
-    xds = read_image(ia.name(), masks=False, history=False, chunks=chunksize, verbose=False) 
     axes = (0, 1)
     fft = da.fft.fftshift(
         da.fft.fft2(
-            da.fft.ifftshift(xds.IMAGE, axes=axes), axes=axes
+            da.fft.ifftshift(darr, axes=axes), axes=axes
         ), axes=axes
     )
-    return fft, xds
+    return fft
 
 
 def __da_ifft(pix):
     print(f'start da.fft.ifft at {time.time() - start}')
     myifft = da.fft.ifftshift(da.fft.ifft2(da.fft.fftshift(pix), axes=[0, 1]))
-    print(f'start da.max(da.absolute(da.imag(myifft))) at {time.time() - start}')
-    """
-    imagmax = da.max(da.absolute(da.imag(myifft)))
-    # this check is equivalent to compute() so triggers execution of the DAG
-    # which causes reads that are extremely expensive and will be repeated later
-    print(f'start imagmax > 1e-10 at {time.time() - start}')
-    if imagmax > 1e-10:
-        raise RuntimeError(
-            'ifft result should be real, but the maximum imaginary value is '
-            f'{imagmax}'
-        )
-    """
-    print(f'start da.real(myifft) at {time.time() - start}')
     return da.real(myifft)
 
 
@@ -424,7 +410,7 @@ def __beam_parts(beam):
     return bmaj_rad, bmin_rad, sin_bpa, cos_bpa
 
 
-def __create_return_struct(
+def __create_return_struct_old(
     uvscale, high, low, sdweight, beam_area_ratio, one_minus_w,
     sdweight_times_w, fourier_term
 ):
@@ -487,6 +473,40 @@ def __create_return_struct(
     return ret
     
         
+def __create_return_struct(
+    uvscale, high, low, sdweight, beam_area_ratio, one_minus_w,
+    sdweight_times_w, fourier_term
+):
+    """
+    scale is the uv distance scale in wavelengths/pixel
+    the beamareas are in pixels
+    """
+    ret = {}
+    def uvdist_radii_pixels(min_pix_dist, max_pix_dist, annular_width):
+        """
+        Returns a list of two element tuples representing the inner annulus
+        radius and the outer annular radius in pixels from min_pix_dist to
+        max_pix_dist in increments of annular width
+        """
+        return [
+            (r, r + annular_width)
+            for r in range(min_pix_dist, max_pix_dist, annular_width)
+        ]
+
+    ret['uvdist radii pixels'] = uvdist_radii_pixels
+
+    def uvdist_radii_wavelengths(min_pix_dist, max_pix_dist, annular_width):
+        """
+        Returns a list of two element tuples representing the inner annulus
+        radius and the outer annular radius in pixels from min_pix_dist to
+        max_pix_dist in increments of annular width
+        """
+    ret['uvdist radii wavelengths'] = [
+        (r*uvscale, uvscale*(r + annular_width))
+        for r in range(0, max_r, annular_width)
+    ]
+
+
 def __make_distance_matrix(height, width, ndim):
     """
     makes the matrix of distances in pixel units used to make the annular bins for
@@ -497,16 +517,8 @@ def __make_distance_matrix(height, width, ndim):
     x, y = np.ogrid[:height, :width]
     dx = x - center[0]
     dy = y - center[1]
-    if ndim == 2:
-        # return da.from_array(np.sqrt(dx*dx + dy*dy)).persist()
-        return da.from_array(np.sqrt(dx*dx + dy*dy))
-    elif ndim == 3:
-        # return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1]).persist()
-        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1])
-    elif ndim == 4:
-        # return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1]).persist()
-        return da.from_array(np.sqrt(dx*dx + dy*dy)).reshape([height, width, 1, 1])
-    raise RuntimeError('unhandled number of dimensions')
+    newaxes = [i for i in range(2, ndim)]
+    return da.from_array(np.expand_dims(np.sqrt(dx*dx + dy*dy), axis=newaxes))
 
 
 ##################################################################################################
@@ -516,23 +528,38 @@ def __make_distance_matrix(height, width, ndim):
 ##################################################################################################
 
 ###################################
+
+def __casa_type_to_np_dtype(casa_type):
+    if casa_type == 'float':
+        return np.float32
+    if casa_type == 'double':
+        return np.float64
+    if casa_type == 'complex':
+        return np.complex64
+    if casa_type == 'dcomplex':
+        return np.complex128
+
+
 # local helper
 __feather_read_count = None
 __feather_read_light = None
+__feather_total_read_count = None
 
-def read_image_chunk_old(infile, shapes, starts):
+def read_image_chunk(infile, shapes, starts):
     global __first_read
     global start
     global __feather_read_count
     global __feather_read_queue
     global __feather_read_light
     global __feather_write_queue
+    global __feather_total_read_count
     my_id = time.time()
     if __first_read:
         __first_read = False
         __feather_read_count = 0
         __feather_read_queue = []
         __feather_read_light = True
+        __feather_total_read_count = 0
         print(f'first read at {time.time() - start}')
     __feather_read_queue.append(my_id)
     tb_tool = table()
@@ -544,7 +571,7 @@ def read_image_chunk_old(infile, shapes, starts):
             )
         )
     ):
-        time.sleep(0.1)
+        time.sleep(0.05)
     tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
     data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
     tb_tool.close()
@@ -553,10 +580,12 @@ def read_image_chunk_old(infile, shapes, starts):
         __feather_read_light = False
         __feather_read_count = 0
     __feather_read_queue.pop(0);
+    __feather_total_read_count += 1
+    print(f'read {__feather_total_read_count} at {round(time.time() - start, 0)}')
     return data
 
 
-def read_image_chunk(infile, shapes, starts):
+def read_image_chunk_simple(infile, shapes, starts):
     global start
     global __feather_read_write_queue
     my_id = time.time()
@@ -568,20 +597,40 @@ def read_image_chunk(infile, shapes, starts):
     data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
     tb_tool.close()
     __feather_read_write_queue.pop(0);
+    print(f'end chunk read at {time.time() - start}')
     return data
+
+
+def image_to_xarray(infile, dimorder, chunks):
+    print('in image_to_xarray')
+    return xarray.DataArray(read_image_array(infile, chunks), dims=dimorder)
+
+
+def image_to_zarr(infile, outfile, shape):
+    # chunks = list(get_io_chunksize(shape))
+    chunks = list(get_io_chunksize(shape))
+    pixels = read_image_array(infile, chunks)
+    print(f'pixels {pixels} d')
+    pixels.to_zarr(outfile, overwrite=True)
 
 
 ###################################
 # local helper
-def read_image_array(infile, dimorder, chunks):
-    print(f'dimorder {dimorder}')
-    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
+def read_image_array(infile, chunks):
     tb_tool = table()
     tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
     print(f'read_image_array file {tb_tool.name()}')
     cshape = eval(tb_tool.getcolshapestring(tb_tool.colnames()[0])[0])
-    cdata = tb_tool.getcellslice(tb_tool.colnames()[0], 0, np.repeat(0, len(cshape)), np.repeat(0, len(cshape)))
+    print(f'cshape {cshape} chunks {chunks}')
+    # ndim = len(cshape)
+    # origin = np.repeat(0, ndim)
+    # cdata = tb_tool.getcellslice(tb_tool.colnames()[0], 0, origin, origin)
+    prec_type = __casa_type_to_np_dtype(
+        tb_tool.coldatatype(tb_tool.colnames()[0])
+    )
     tb_tool.close()
+    # prec_type = cdata.dtype
+    print(f'prec_type {prec_type}')
     # expand the actual data shape to the full 5 possible dims
     full_shape = cshape + [1 for rr in range(5) if rr >= len(cshape)]
     print(f'full_shape {full_shape}')
@@ -589,7 +638,6 @@ def read_image_array(infile, dimorder, chunks):
     full_chunks = chunks + [1 for rr in range(5) if rr >= len(chunks)]
     print(f'full chunks in read_image_array {full_chunks}')
     d0slices = []
-    # tb_tool = tables.table(infile, readonly=True, lockoptions={'option': 'usernoread'}, ack=False)
     for d0 in range(0, full_shape[0], full_chunks[0]):
         d0len = min(full_chunks[0], full_shape[0] - d0)
         d1slices = []
@@ -611,14 +659,12 @@ def read_image_array(infile, dimorder, chunks):
                         shapes = tuple([d0len, d1len, d2len, d3len, d4len][:len(cshape)])
                         starts = [d0, d1, d2, d3, d4][:len(cshape)]
                         delayed_array = dask.delayed(read_image_chunk)(infile, shapes, starts)
-                        d4slices += [dask.array.from_delayed(delayed_array, shapes, cdata.dtype)]
+                        d4slices += [dask.array.from_delayed(delayed_array, shapes, prec_type)]
                     d3slices += [dask.array.concatenate(d4slices, axis=4)] if len(cshape) > 4 else d4slices
                 d2slices += [dask.array.concatenate(d3slices, axis=3)] if len(cshape) > 3 else d3slices
             d1slices += [dask.array.concatenate(d2slices, axis=2)] if len(cshape) > 2 else d2slices
         d0slices += [dask.array.concatenate(d1slices, axis=1)] if len(cshape) > 1 else d1slices
-    # xda = xarray.DataArray(dask.array.concatenate(d0slices, axis=0), dims=dimorder[::-1]).transpose()
-    xda = xarray.DataArray(dask.array.concatenate(d0slices, axis=0), dims=dimorder)
-    return xda
+    return dask.array.concatenate(d0slices, axis=0)
 
 
 #############################################################################
@@ -626,7 +672,7 @@ def read_image_array(infile, dimorder, chunks):
 ## read_image() - read an image from casacore format to delayed xds
 ##
 #############################################################################
-def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
+def image_to_xds(infile, masks=True, history=True, chunks=None, verbose=False):
     """
     Read casacore format Image to xarray Image Dataset format
 
@@ -709,7 +755,7 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
     # wrap the actual image data reads in dask delayed calls returned as an xarray dataarray
     xds = xarray.Dataset(coords=coords)
     # xda = read_image_array(infile, dimorder, list(chunks))
-    xda = read_image_array(infile, dimorder, list(orig_chunks))
+    xda = image_to_xarray(infile, dimorder, list(orig_chunks))
     xda = xda.rename('IMAGE')
     xds[xda.name] = xda
 
@@ -717,8 +763,7 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
     if masks and 'masks' in attrs:
         for ii, mask in enumerate(list(attrs['masks'].keys())):
             if not os.path.isdir(os.path.join(infile, mask)): continue
-            # xda = read_image_array(os.path.join(infile, mask), dimorder, list(chunks))
-            xda = read_image_array(os.path.join(infile, mask), dimorder, list(orig_chunks))
+            xda = image_to_xarray(os.path.join(infile, mask), dimorder, list(orig_chunks))
             xda = xda.rename('IMAGE_%s' % mask)
             xds[xda.name] = xda
             attrs[mask+'_column_descriptions'] = extract_table_attributes(os.path.join(infile, mask))['column_descriptions']
@@ -739,8 +784,9 @@ def read_image(infile, masks=True, history=True, chunks=None, verbose=False):
 
 __feather_write_queue = None
 __feather_write_count = None
+__total_write_count = None
 
-def write_image_slice_old(xda, outfile, col, starts):
+def write_image_slice(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
@@ -750,10 +796,12 @@ def write_image_slice_old(xda, outfile, col, starts):
     global __feather_read_light
     global __feather_write_count
     global __feather_write_queue
+    global __total_write_count
     my_id = time.time()
     __feather_write_queue.append(my_id)
     if __first_write:
         __first_write = False
+        __total_write_count = 0
         print(f'first write at {time.time() - start}')
     # trigger the DAG for this chunk and return values while the table is unlocked
     values = xda.compute().values
@@ -766,7 +814,7 @@ def write_image_slice_old(xda, outfile, col, starts):
         __feather_write_queue[0] != my_id
         or (__feather_read_light and len(__feather_read_queue) > 0)
     ):
-        time.sleep(0.1)
+        time.sleep(0.05)
     tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
     tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
     tb_tool.close()
@@ -774,20 +822,31 @@ def write_image_slice_old(xda, outfile, col, starts):
     if __feather_write_count == 8:
         __feather_read_light = True
         __feather_write_count = 0
+    __total_write_count += 1
+    print(f'write count {__total_write_count} at {round(time.time() - start)} seconds')
     __feather_write_queue.pop(0)
 
 
-def write_image_slice(xda, outfile, col, starts):
+def write_image_slice_simple(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
     global start
     global __feather_write_count
     global __feather_read_write_queue
+    global __total_write_count
+    global __first_write
     my_id = time.time()
     __feather_read_write_queue.append(my_id)
-    # trigger the DAG for this chunk and return values while the table is unlocked
-    values = xda.compute().values
+    if __first_write:
+        __first_write = False
+        __total_write_count = 0
+        print(f'first write at {time.time() - start}')
+    if type(xda) is np.ndarray or type(xda) is zarr.core.Array:
+        values = xda
+    else:
+        # trigger the DAG for this chunk and return values while the table is unlocked
+        values = xda.compute().values
     incr = len(values.shape) * [1]
     trc = np.array(starts) + np.array(values.shape) - 1
     # avoid thread collisions that CASA seems to have but that python-casacore
@@ -799,7 +858,8 @@ def write_image_slice(xda, outfile, col, starts):
     tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
     tb_tool.close()
     __feather_write_count += 1
-    print(f'write count {__feather_write_count}')
+    __total_write_count += 1
+    print(f'write count {__total_write_count} at {round(time.time() - start)} seconds')
     __feather_read_write_queue.pop(0)
 
 
@@ -808,7 +868,7 @@ def write_image_slice(xda, outfile, col, starts):
 ## write_image() - write xds to casacore format image on disk
 ##
 ######################################################################################################
-def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose=False, execute=True):
+def xds_to_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose=False, execute=True):
     """
     Read casacore format Image to xarray Image Dataset format
 
@@ -918,6 +978,39 @@ def write_image(xds, outfile, portion='IMAGE', masks=True, history=True, verbose
     else:
         if verbose: print('returning delayed task list')
         return delayed_writes
+
+
+def zarr_to_image(zarr_file, imagename, cshapes):
+    chunks = get_io_chunksize(cshapes)
+    incr = len(cshapes) * [1]
+    z = zarr.open(zarr_file, mode='r')
+    tb_tool = table()
+    tb_tool.open(imagename, nomodify=False, lockoptions={'option': 'permanentwait'})
+    for d0 in range(0, cshapes[0], chunks[0]):
+        d0len = min(chunks[0], cshapes[0] - d0)
+
+        for d1 in range(0, cshapes[1] if len(cshapes) > 1 else 1, chunks[1] if len(chunks) > 1 else 1):
+            d1len = min(chunks[1], cshapes[1] - d1) if len(cshapes) > 1 else 0
+
+            for d2 in range(0, cshapes[2] if len(cshapes) > 2 else 1, chunks[2] if len(chunks) > 2 else 1):
+                d2len = min(chunks[2], cshapes[2] - d2) if len(cshapes) > 2 else 0
+
+                for d3 in range(0, cshapes[3] if len(cshapes) > 3 else 1, chunks[3] if len(chunks) > 3 else 1):
+                    d3len = min(chunks[3], cshapes[3] - d3) if len(cshapes) > 3 else 0
+
+                    for d4 in range(0, cshapes[4] if len(cshapes) > 4 else 1, chunks[4] if len(chunks) > 4 else 1):
+                        d4len = min(chunks[4], cshapes[4] - d4) if len(cshapes) > 4 else 0
+
+                        starts = [d0, d1, d2, d3, d4][:len(cshapes)]
+                        slices = (slice(d0, d0+d0len), slice(d1, d1+d1len), slice(d2, d2+d2len), slice(d3, d3+d3len), slice(d4, d4+d4len))[:len(cshapes)]
+                        zslice = z[slices]
+                        trc = np.array(starts) + np.array(zslice.shape) - 1
+                        print(f'slices {slices}')
+                        tb_tool.putcellslice('map', 0, zslice, blc=starts, trc=trc, incr=incr)
+                        # write_image_slice(zslice, imagename, 'map', starts=starts)
+    tb_tool.close()
+
+
 
 ####################################
 # local helper - return a dictionary of table attributes created from keywords and column descriptions

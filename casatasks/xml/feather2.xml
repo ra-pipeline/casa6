@@ -44,6 +44,11 @@ density normalization scale.
          </description>
          <value>1.0</value>
      </param>
+     <param name="dozarr" type="bool">
+         <shortdescription>Convert to/from zarr and use zarr files for parallel processing</shortdescription>
+         <description>Convert to/from zarr and use zarr files for parallel processing</description>
+         <value>false</value>
+     </param>
      <!--
         <param name="effdishdiam" type="double">
 <shortdescription>New effective SingleDish diameter to use in m</shortdescription>  
