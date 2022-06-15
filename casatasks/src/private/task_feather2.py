@@ -1,7 +1,7 @@
 from __future__ import absolute_import
 import os
 
-from casatools import image, quanta, table 
+from casatools import image, quanta, regionmanager, table 
 from casatasks import casalog 
 
 import dask, dask.array as da, math, numpy as np, time, xarray, zarr
@@ -545,7 +545,7 @@ __feather_read_count = None
 __feather_read_light = None
 __feather_total_read_count = None
 
-def read_image_chunk(infile, shapes, starts):
+def read_image_chunk_complex(infile, shapes, starts):
     global __first_read
     global start
     global __feather_read_count
@@ -585,19 +585,37 @@ def read_image_chunk(infile, shapes, starts):
     return data
 
 
-def read_image_chunk_simple(infile, shapes, starts):
+def read_image_chunk(infile, shapes, starts):
     global start
     global __feather_read_write_queue
+    global __feather_total_read_count
+    global __first_read
+    if __first_read:
+        __first_read = False
+        __feather_total_read_count = 0
     my_id = time.time()
     __feather_read_write_queue.append(my_id)
     tb_tool = table()
+    trc = np.array(starts) + np.array(shapes) - 1
+    rg = regionmanager()
+    reg = rg.box(starts, trc)
+    _ia = image()
     while __feather_read_write_queue[0] != my_id:
-        time.sleep(0.1)
-    tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
-    data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
-    tb_tool.close()
+        time.sleep(0.05)
+    # tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    # data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
+    # tb_tool.close()
+    print(f'open image {infile}')
+    res = _ia.open(infile)
+    print(f'open image res {res}')
+    print(f'get region')
+    data = _ia.getregion(region=reg)
+    print('got region, now close')
+    _ia.close()
+    print('image closed')
     __feather_read_write_queue.pop(0);
-    print(f'end chunk read at {time.time() - start}')
+    __feather_total_read_count += 1
+    print(f'end chunk read {__feather_total_read_count} at {round(time.time() - start, 0)}')
     return data
 
 
@@ -786,7 +804,7 @@ __feather_write_queue = None
 __feather_write_count = None
 __total_write_count = None
 
-def write_image_slice(xda, outfile, col, starts):
+def write_image_slice_complex(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
@@ -827,7 +845,7 @@ def write_image_slice(xda, outfile, col, starts):
     __feather_write_queue.pop(0)
 
 
-def write_image_slice_simple(xda, outfile, col, starts):
+def write_image_slice(xda, outfile, col, starts):
     """
     Write image xda chunk to the corresponding image table slice
     """
@@ -842,21 +860,24 @@ def write_image_slice_simple(xda, outfile, col, starts):
         __first_write = False
         __total_write_count = 0
         print(f'first write at {time.time() - start}')
-    if type(xda) is np.ndarray or type(xda) is zarr.core.Array:
-        values = xda
-    else:
-        # trigger the DAG for this chunk and return values while the table is unlocked
-        values = xda.compute().values
+    # trigger the DAG for this chunk and return values while the table is unlocked
+    values = xda.compute().values
     incr = len(values.shape) * [1]
     trc = np.array(starts) + np.array(values.shape) - 1
     # avoid thread collisions that CASA seems to have but that python-casacore
     # appears not to have
-    tb_tool = table()
+    rg = regionmanager()
+    reg = rg.box(starts, trc)
+    ia = image()
+    # tb_tool = table()
     while __feather_read_write_queue[0] != my_id:
         time.sleep(0.1)
-    tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
-    tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
-    tb_tool.close()
+    ia.open(outfile)
+    ia.putregion(values, region=reg)
+    ia.close()
+    # tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
+    # tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
+    # tb_tool.close()
     __feather_write_count += 1
     __total_write_count += 1
     print(f'write count {__total_write_count} at {round(time.time() - start)} seconds')

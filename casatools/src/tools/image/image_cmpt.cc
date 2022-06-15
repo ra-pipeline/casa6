@@ -2772,52 +2772,51 @@ variant* image::getregion(
     bool getmask, bool stretch
 ) {
     try {
-        auto regCopy = region;
-        const auto* rec = toRecord(regCopy.asRecord());
-        cout << "input record" << *rec << endl;
         _log << _ORIGIN;
         if (_detached()) {
             return nullptr;
         }
-        _getRegionMutex.lock();
-        cout << "mutex locked" << endl;
-        variant* ret;
+        unique_ptr<variant> ret;
         if (_imageF) {
-            ret = _getregion2(
-                _imageF, region, axes, mask, list,
-                dropdeg, getmask, stretch
+            ret.reset(
+                _getregion2(
+                    _imageF, region, axes, mask, list,
+                    dropdeg, getmask, stretch
+                )
             );
         }
         else if (_imageC) {
-            ret = _getregion2(
-                _imageC, region, axes, mask, list,
-                dropdeg, getmask, stretch
+            ret.reset(
+                _getregion2(
+                    _imageC, region, axes, mask, list,
+                    dropdeg, getmask, stretch
+                )
             );
         }
         else if (_imageD) {
-            ret = _getregion2(
-                _imageD, region, axes, mask, list,
-                dropdeg, getmask, stretch
+            ret.reset(
+                _getregion2(
+                    _imageD, region, axes, mask, list,
+                    dropdeg, getmask, stretch
+                )
             );
         }
         else if (_imageDC) {
-            ret = _getregion2(
-                _imageDC, region, axes, mask, list,
-                dropdeg, getmask, stretch
+            ret.reset(
+                _getregion2(
+                    _imageDC, region, axes, mask, list,
+                    dropdeg, getmask, stretch
+                )
             );
         }
         else {
             ThrowCc("Logic error");
         }
-        _getRegionMutex.unlock();
-        cout << "mutex unlocked" << endl;
-        return ret;
+        return ret.release();
     }
     catch (const AipsError& x) {
         _log << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
                 << LogIO::POST;
-        _getRegionMutex.unlock();
-        cout << "mutex unlocked" << endl;
         RETHROW(x);
     }
     return nullptr;

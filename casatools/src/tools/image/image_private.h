@@ -25,8 +25,6 @@ typedef casacore::GaussianBeam Angular2DGaussian;
 
 mutable casacore::LogIO _log = casacore::LogIO();
 
-std::mutex _getRegionMutex;
-
 // This class needs to be templated. For now, we maintain four pointers,
 // at least three of which will be zero for a valid object state.
 
