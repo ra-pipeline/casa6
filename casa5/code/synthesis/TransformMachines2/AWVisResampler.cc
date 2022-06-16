@@ -675,7 +675,7 @@ namespace casa{
 					  //runTimeG6_p += timer_p.real();
 
 
-					  convOrigin=cfShape/2;
+					  convOrigin=ceil(cfShape/2);
 					  //Bool psfOnly=((dopsf==true) && (accumCFs==false));
 					  // if (finitePointingOffsets )
 					  //   cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
@@ -735,7 +735,7 @@ namespace casa{
     Bool finitePointingOffset=cfb->finitePointingOffsets();
 
     //    Vector<Int> convOrigin = (cfShape-1)/2;
-    Vector<Int> convOrigin = (cfShape)/2;
+    Vector<Int> convOrigin = ceil(cfShape/2);
     Double cfRefFreq;//cfScale=1.0
 
     rbeg=0;
@@ -854,7 +854,7 @@ namespace casa{
 			      //
 			      if ((isOnGrid=onGrid(nx, ny, nw, loc, support))==false) break;
 			      cacheAxisIncrements(cfShape, cfInc_p);
-			      convOrigin = (cfShape)/2;
+			      convOrigin = ceil(cfShape/2);
 			      // if (finitePointingOffset)
 			      // 	cachePhaseGrad_p(pointingOffset, cfShape, convOrigin, cfRefFreq, vbs.imRefFreq(),
 			      // 			 vbSpw, vbFieldID);

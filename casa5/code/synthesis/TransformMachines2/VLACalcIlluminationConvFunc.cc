@@ -996,7 +996,7 @@ namespace casa{
         break;
 
     }
-    skyJones.put(Mbuf);
+    skyJones.put(conj(Mbuf));
     Mbuf.resize();
     // String name2("MuellerTerm.im"+str(muellerTerm));
     // storeImg(name2,skyJones);
