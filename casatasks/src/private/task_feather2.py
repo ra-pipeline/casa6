@@ -597,22 +597,11 @@ def read_image_chunk(infile, shapes, starts):
     __feather_read_write_queue.append(my_id)
     tb_tool = table()
     trc = np.array(starts) + np.array(shapes) - 1
-    rg = regionmanager()
-    reg = rg.box(starts, trc)
-    _ia = image()
     while __feather_read_write_queue[0] != my_id:
         time.sleep(0.05)
-    # tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
-    # data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, np.array(starts) + np.array(shapes) - 1)
-    # tb_tool.close()
-    print(f'open image {infile}')
-    res = _ia.open(infile)
-    print(f'open image res {res}')
-    print(f'get region')
-    data = _ia.getregion(region=reg)
-    print('got region, now close')
-    _ia.close()
-    print('image closed')
+    tb_tool.open(infile, nomodify=True, lockoptions={'option': 'usernoread'})
+    data = tb_tool.getcellslice(tb_tool.colnames()[0], 0, starts, trc)
+    tb_tool.close()
     __feather_read_write_queue.pop(0);
     __feather_total_read_count += 1
     print(f'end chunk read {__feather_total_read_count} at {round(time.time() - start, 0)}')
@@ -866,18 +855,12 @@ def write_image_slice(xda, outfile, col, starts):
     trc = np.array(starts) + np.array(values.shape) - 1
     # avoid thread collisions that CASA seems to have but that python-casacore
     # appears not to have
-    rg = regionmanager()
-    reg = rg.box(starts, trc)
-    ia = image()
-    # tb_tool = table()
+    tb_tool = table()
     while __feather_read_write_queue[0] != my_id:
         time.sleep(0.1)
-    ia.open(outfile)
-    ia.putregion(values, region=reg)
-    ia.close()
-    # tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
-    # tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
-    # tb_tool.close()
+    tb_tool.open(outfile, nomodify=False, lockoptions={'option': 'permanentwait'})
+    tb_tool.putcellslice(col, 0, values, blc=starts, trc=trc, incr=incr)
+    tb_tool.close()
     __feather_write_count += 1
     __total_write_count += 1
     print(f'write count {__total_write_count} at {round(time.time() - start)} seconds')
