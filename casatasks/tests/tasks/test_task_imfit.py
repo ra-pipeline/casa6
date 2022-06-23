@@ -26,7 +26,7 @@ import numpy
 
 from casatools import ctsys, table, image, quanta, componentlist, regionmanager, functional
 from casatools.platform import str2bytes
-from casatasks import imfit
+from casatasks import imfit, casalog
 
 _qa = quanta( )
 _tb = table( )
@@ -93,7 +93,8 @@ def check_image(got, expected):
     myia.done()
     return (gotpix - exppix == 0).all()
 
-# count the number of lines in the specified file in which the spcified string occurs
+# count the number of lines in the specified file in which the spcified string
+# occurs
 def count_matches(filename, match_string):
     count = 0
     for line in open(filename):
@@ -362,7 +363,7 @@ class imfit_test(unittest.TestCase):
             res = code()
             if (res['converged'][0]):
                 success = False
-                msgs += method + "fit unexpectedly converged\n"
+                msgs += test + ": fit unexpectedly converged\n"
     
         self.assertTrue(success,msgs)
     
@@ -415,7 +416,7 @@ class imfit_test(unittest.TestCase):
                 clist = res['results']
                 if (not res['converged'][0]):
                     success = False
-                    msgs += method + "fit did not converge unexpectedly"
+                    msgs += test + "fit did not converge unexpectedly"
                 epsilon = 1e-5
                 # I flux test
                 got = clist['component0']['flux']['value'][0]
@@ -488,9 +489,7 @@ class imfit_test(unittest.TestCase):
             model = 'model_' + str(code) + '.im'
             residual = 'resid_' + str(code) + '.im'
 
-            res = code(model, residual)
-            clist = res['results']
-    
+            res = code(model, residual)    
             self.assertTrue(res['converged'][0])
             self.assertTrue(check_image(residual, expected_residual))
             self.assertTrue(check_image(model, expected_model))
@@ -1084,15 +1083,13 @@ class imfit_test(unittest.TestCase):
 
                 mycl.done()
                 
-                j = j + 1
+                j += 1
 
     def test_fix_zero_level(self):
         """Test fixing zero level offset"""
         
         method = "test_fix_zero_level"
-        test = method
         mycl = componentlist()
-        myia = image()
         offset = -0.102277
         imagename = noisy_image
 
@@ -1154,7 +1151,7 @@ class imfit_test(unittest.TestCase):
             self.assertTrue(near(got, expected, epsilon))
             mycl.done()
                 
-            j = j + 1
+            j += 1
 
     def test_stretch(self):
         """imfit : test mask stretch"""
@@ -1383,7 +1380,6 @@ class imfit_test(unittest.TestCase):
         myia = image()
         residual = 'framework.resid.tmp'
         myia.open(imagename)
-        shape=myia.shape()
         plane = 23
         blc = [174, 164, 0, plane]
         trc = [213, 206, 0, plane]
