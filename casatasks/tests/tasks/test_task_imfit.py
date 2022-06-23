@@ -23,16 +23,17 @@ import hashlib
 import shutil
 import unittest
 import numpy
+import glob
 
 from casatools import ctsys, table, image, quanta, componentlist, regionmanager, functional
 from casatools.platform import str2bytes
 from casatasks import imfit, casalog
 
-_qa = quanta( )
-_tb = table( )
-_rg = regionmanager( )
+_qa = quanta()
+_tb = table()
+_rg = regionmanager()
 
-datapath=ctsys.resolve('unittest/imfit/')
+datapath = ctsys.resolve('unittest/imfit/')
 
 noisy_image = "gaussian_model_with_noise.im"
 noisy_image_xx = "gaussian_model_with_noise_xx.im"
@@ -45,20 +46,28 @@ stokes_image = "imfit_stokes.fits"
 two_gaussians_estimates = "estimates_2gauss.txt"
 expected_new_estimates = "expected_new_estimates.txt"
 gauss_no_pol = "gauss_no_pol.fits"
-jyperbeamkms = "jyperbeamkmpersec.fits";
+jyperbeamkms = "jyperbeamkmpersec.fits"
 masked_image = 'myout.im'
 multiplane_image = "gauss_multiplane.fits"
 multibeam_image = "gauss_multibeam.im"
-two_gauss_multiplane_estimates="estimates_2gauss_multiplane.txt"
+two_gauss_multiplane_estimates = "estimates_2gauss_multiplane.txt"
 msgs = ''
 twogim = "2g.im"
 twogest = "2g_estimates.txt"
 circular = "circular_gaussian.im"
 kimage = "bunitk.im"
 decon_im = "decon_test.im"
+badunits_im = 'bad_units.im'
+empty_txt = 'empty.txt'
+framework_resid_tmp = 'framework.resid.tmp'
+imfit_log = 'imfit.log'
+maskim = 'maskim'
+model_ = 'model_'
+resid_ = 'resid_'
 
-# are the two specified numeric values relatively close to each other? 
-def near (first, second, epsilon):
+
+# are the two specified numeric values relatively close to each other?
+def near(first, second, epsilon):
     if first == 0 and second == 0:
         return True
     denom = first
@@ -66,8 +75,11 @@ def near (first, second, epsilon):
         denom = second
     return (abs((first - second)/denom) <= abs(epsilon))
 
+
 def near_abs(first, second, epsilon):
     return abs(first - second) <= epsilon
+
+
 # Do the got and expected images match?
 # @param got The name of the test image
 # @param expected The name of the expected image
@@ -93,6 +105,7 @@ def check_image(got, expected):
     myia.done()
     return (gotpix - exppix == 0).all()
 
+
 # count the number of lines in the specified file in which the spcified string
 # occurs
 def count_matches(filename, match_string):
@@ -102,38 +115,47 @@ def count_matches(filename, match_string):
             count += 1
     return count
 
+
 class imfit_test(unittest.TestCase):
-    
+
     def setUp(self):
-        
         for f in [
             noisy_image, noisy_image_xx, expected_model, expected_residual, convolved_model,
             estimates_convolved, two_gaussians_image, two_gaussians_estimates,
             stokes_image, gauss_no_pol, jyperbeamkms,
             masked_image, multiplane_image, multibeam_image, two_gauss_multiplane_estimates,
             twogim, twogest
-        ] :
+        ]:
             if not os.path.exists(f):
-                resolved = os.path.join(datapath,f)
+                resolved = os.path.join(datapath, f)
                 if (os.path.isdir(resolved)):
-                    shutil.copytree(resolved,f)
+                    shutil.copytree(resolved, f)
                 if (os.path.isfile(resolved)):
-                    shutil.copy(resolved,f)
+                    shutil.copy(resolved, f)
 
     def tearDown(self):
         for f in [
             # removing this image with rmtree() etc fails on mac
             # noisy_image,
             noisy_image_xx, expected_model, expected_residual, convolved_model,
-            estimates_convolved, two_gaussians_estimates,
-            stokes_image, gauss_no_pol, jyperbeamkms,
-            masked_image, multiplane_image, multibeam_image, two_gauss_multiplane_estimates
-        ] :
+            estimates_convolved, two_gaussians_estimates, stokes_image,
+            gauss_no_pol, jyperbeamkms, masked_image, multiplane_image,
+            multibeam_image, two_gauss_multiplane_estimates, twogim, twogest,
+            badunits_im, decon_im, empty_txt, framework_resid_tmp, noisy_image,
+            maskim
+        ]:
             if (os.path.isdir(f)):
                 os.system("rm -rf " + f)
-                #shutil.rmtree(f)
-            if (os.path.isfile(f)):
+                # shutil.rmtree(f)
+            elif (os.path.isfile(f)):
                 os.remove(f)
+
+        for x in [imfit_log, model_, resid_]:
+            for f in glob.iglob(f'{x}*'):
+                if os.path.isdir(f):
+                    os.system(f'rm -rf "{f}"')
+                elif os.path.isfile(f):
+                    os.remove(f)
         self.assertTrue(len(_tb.showcache()) == 0)
 
     def test_fit_using_full_image(self):
@@ -160,6 +182,7 @@ class imfit_test(unittest.TestCase):
     def _check_results(self, res):
             success = True
             global msgs
+            method = '_check_results: '
             clist = res['results']
             if (not res['converged'][0]):
                 success = False
@@ -486,8 +509,8 @@ class imfit_test(unittest.TestCase):
                 model=model
             )
         for code in [run_fitcomponents, run_imfit]:
-            model = 'model_' + str(code) + '.im'
-            residual = 'resid_' + str(code) + '.im'
+            model = f'{model_}{code}.im'
+            residual = f'{resid_}{code}.im'
 
             res = code(model, residual)    
             self.assertTrue(res['converged'][0])
@@ -573,7 +596,7 @@ class imfit_test(unittest.TestCase):
             )
 
         # test empty estimates file throws exception
-        myest = "empty.txt"
+        myest = empty_txt
         f = open(myest,"w")
         f.close()
         myia = image()
@@ -614,7 +637,7 @@ class imfit_test(unittest.TestCase):
     def test_logfile(self):
         '''Imfit: Test logfile'''
         for i in [0, 1]:
-            logfile = os.getcwd() + "/imfit.log" + str(i)
+            logfile = f'{os.getcwd()}{imfit_log}{i}'
             box = "21, 159, 93, 237, 126, 89, 169, 131"
             if (i == 0):
                 def run_fitcomponents(append=None):
@@ -1160,7 +1183,7 @@ class imfit_test(unittest.TestCase):
         yy.open(imagename)
         mycsys = yy.coordsys().torecord()
         yy.done()
-        mymask = "maskim"
+        mymask = maskim
         yy.fromshape(mymask, [70, 70, 1])
         yy.setcoordsys(mycsys)
         yy.addnoise()
@@ -1340,7 +1363,7 @@ class imfit_test(unittest.TestCase):
         test = "test_strange_units: "
         myia.open(noisy_image)
         box = "130,89,170,129"
-        outname = "bad_units.im"
+        outname = badunits_im
         subim = myia.subimage(outname)
         myia.done()
         unit = "erg"
@@ -1378,7 +1401,7 @@ class imfit_test(unittest.TestCase):
         # from George's tests
         imagename = os.path.join(datapath, 'CAS-5093.im')
         myia = image()
-        residual = 'framework.resid.tmp'
+        residual = framework_resid_tmp
         myia.open(imagename)
         plane = 23
         blc = [174, 164, 0, plane]
