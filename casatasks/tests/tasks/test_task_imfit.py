@@ -64,6 +64,16 @@ imfit_log = 'imfit.log'
 maskim = 'maskim'
 model_ = 'model_'
 resid_ = 'resid_'
+modelimage_multi = 'modelimage_multi.im'
+complist_2595 = 'mycomplist_CAS-2595.tbl'
+complist_2999 = 'mycomplist_CAS-2999.tbl'
+mymodel = 'mymodel.im'
+myresid = 'myresid.im'
+new_est = 'newestimates'
+residualimage_multi = 'residualimage_multi.im'
+summary = 'summary'
+tmp = 'tmp'
+xx = 'xx'
 
 
 # are the two specified numeric values relatively close to each other?
@@ -73,7 +83,7 @@ def near(first, second, epsilon):
     denom = first
     if first == 0:
         denom = second
-    return (abs((first - second)/denom) <= abs(epsilon))
+    return (abs((first - second) / denom) <= abs(epsilon))
 
 
 def near_abs(first, second, epsilon):
@@ -124,7 +134,7 @@ class imfit_test(unittest.TestCase):
             estimates_convolved, two_gaussians_image, two_gaussians_estimates,
             stokes_image, gauss_no_pol, jyperbeamkms,
             masked_image, multiplane_image, multibeam_image, two_gauss_multiplane_estimates,
-            twogim, twogest
+            twogim, twogest, residualimage_multi
         ]:
             if not os.path.exists(f):
                 resolved = os.path.join(datapath, f)
@@ -142,7 +152,8 @@ class imfit_test(unittest.TestCase):
             gauss_no_pol, jyperbeamkms, masked_image, multiplane_image,
             multibeam_image, two_gauss_multiplane_estimates, twogim, twogest,
             badunits_im, decon_im, empty_txt, framework_resid_tmp, noisy_image,
-            maskim
+            maskim, modelimage_multi, complist_2595, complist_2999, mymodel,
+            myresid, residualimage_multi, two_gaussians_image
         ]:
             if (os.path.isdir(f)):
                 os.system("rm -rf " + f)
@@ -150,7 +161,7 @@ class imfit_test(unittest.TestCase):
             elif (os.path.isfile(f)):
                 os.remove(f)
 
-        for x in [imfit_log, model_, resid_]:
+        for x in [imfit_log, model_, resid_, new_est, summary, tmp, xx]:
             for f in glob.iglob(f'{x}*'):
                 if os.path.isdir(f):
                     os.system(f'rm -rf "{f}"')
@@ -161,12 +172,14 @@ class imfit_test(unittest.TestCase):
     def test_fit_using_full_image(self):
         '''Imfit: Fit using full image'''
         test = "fit_using_full_image: "
+
         def run_fitcomponents():
             myia = image()
             myia.open(noisy_image)
             res = myia.fitcomponents()
             myia.done()
             return res
+
         def run_imfit():
             return imfit(imagename=noisy_image)
     
@@ -512,7 +525,7 @@ class imfit_test(unittest.TestCase):
             model = f'{model_}{code}.im'
             residual = f'{resid_}{code}.im'
 
-            res = code(model, residual)    
+            res = code(model, residual)
             self.assertTrue(res['converged'][0])
             self.assertTrue(check_image(residual, expected_residual))
             self.assertTrue(check_image(model, expected_model))
@@ -627,43 +640,53 @@ class imfit_test(unittest.TestCase):
             got = error['latitude']['value']
             print("*** got ", got)
             self.assertTrue(abs(got) < 1e-6)
-    
             got = error['longitude']['value']
             self.assertTrue(abs(got) < 1e-6)
 
-        self.assertTrue(success,msgs)
-    
+        self.assertTrue(success, msgs)
+
+
     # test writing, appending, and overwriting log files
     def test_logfile(self):
         '''Imfit: Test logfile'''
         for i in [0, 1]:
-            logfile = f'{os.getcwd()}{imfit_log}{i}'
+            logfile = f'{imfit_log}{i}'
             box = "21, 159, 93, 237, 126, 89, 169, 131"
             if (i == 0):
                 def run_fitcomponents(append=None):
+                    # TODO: fitcomponents() tests should be moved to image
+                    # tool tests
                     myia = image()
                     myia.open(two_gaussians_image)
-                    if (append == None):
-                        res = myia.fitcomponents(box=box, estimates=two_gaussians_estimates, logfile=logfile)
+                    if (append is None):
+                        res = myia.fitcomponents(
+                            box=box, estimates=two_gaussians_estimates,
+                            logfile=logfile
+                        )
                     else:
-                        res = myia.fitcomponents(box=box, estimates=two_gaussians_estimates, logfile=logfile, append=append)
+                        res = myia.fitcomponents(
+                            box=box, estimates=two_gaussians_estimates,
+                            logfile=logfile, append=append
+                        )
                     myia.done()
                     return res
-                
                 code = run_fitcomponents
             else:
                 def run_imfit(append=None):
-                    if (append == None):
-                        return imfit(imagename=two_gaussians_image, box=box, estimates=two_gaussians_estimates, logfile=logfile)
+                    if (append is None):
+                        return imfit(
+                            imagename=two_gaussians_image, box=box,
+                            estimates=two_gaussians_estimates, logfile=logfile
+                        )
                     else:
                         return imfit(
-                            imagename=two_gaussians_image, box=box, estimates=two_gaussians_estimates,
-                            logfile=logfile, append=append
+                            imagename=two_gaussians_image, box=box,
+                            estimates=two_gaussians_estimates, logfile=logfile,
+                            append=append
                         )
                 code = run_imfit
             res = code()
-            self.assertTrue(os.path.exists(logfile), "logfile was not written")       
-       
+            self.assertTrue(os.path.exists(logfile), "logfile was not written")
             self.assertTrue(
                 count_matches(logfile, "****** Fit performed") == 1,
                 "unexpected logfile"
@@ -701,7 +724,7 @@ class imfit_test(unittest.TestCase):
         '''Imfit: Test new estimates'''
         box = "20, 157, 93, 233, 119, 87, 178, 133"
         for i in [0, 1]:
-            newestimates = "newestimates" + str(i) + ".txt"
+            newestimates = f'{new_est}{i}.txt'
             if (i == 0):
                 def run_fitcomponents():
                     myia = image()
@@ -931,7 +954,7 @@ class imfit_test(unittest.TestCase):
         method = "test_CAS_2595"
         test = "test_CAS_2595"
         mycl = componentlist()
-        complist = "mycomplist_CAS-2595.tbl"
+        complist = complist_2595
         def run_fitcomponents(imagename, estimates, overwrite, box=""):
             myia = image()
             myia.open(imagename)
@@ -981,15 +1004,13 @@ class imfit_test(unittest.TestCase):
  
     def test_CAS_2999(self):
         """Test multiplane fitting"""
-        
-        method = "test_CAS_2999"
         test = "test_CAS_2999"
         imagename = multiplane_image
-        complist = "mycomplist_CAS-2999.tbl"
+        complist = complist_2999
         estimates = two_gauss_multiplane_estimates
         chans = "0~3"
-        resid = "residualImage_multi"
-        model = "modelImage_multi"
+        resid = residualimage_multi
+        model = modelimage_multi
         mask = "gauss_multiplane.fits<15";
         def run_fitcomponents():
             myia = image()
@@ -1013,16 +1034,16 @@ class imfit_test(unittest.TestCase):
             mycl.open(complist)
             self.assertTrue(
                 mycl.length() == 8,
-                str(code) + " didn't get 8 component as expected from table"
+                f'{test}{code} did not get 8 component as expected from table'
             )
             mycl.done()
             self.assertTrue(
                 res['converged'].size == 4,
-                "Size of converged array is not 4"
+                f'{test} Size of converged array is not 4'
             )
             self.assertTrue(
                 all(res['converged']),
-                "One or more of the converged elements are False"
+                f'{test} One or more of the converged elements are False'
             )
 
     def test_zero_level(self):
@@ -1058,12 +1079,9 @@ class imfit_test(unittest.TestCase):
                 myshape = myia.shape()
                 csys = myia.coordsys().torecord()
                 myia.done()
-                myia.fromshape(
-                    "tmp" + str(i) + "_" + str(j) + ".im",
-                    myshape, csys
-                )
+                myia.fromshape(f'{tmp}{i}_{j}.im', myshape, csys)
                 myia.calc(noisy_image + "+" + str(off))
-                imagename = "xx" + str(i) + "_" + str(j) + ".im"
+                imagename = f'{xx}{i}_{j}.im'
                 subim = myia.subimage(imagename)
                 subim.done()
                 myia.done()
@@ -1792,8 +1810,8 @@ class imfit_test(unittest.TestCase):
 
     def test_CAS_7621(self):
         """Test that results are written to the proper channels in output images"""
-        resid = "myresid.im"
-        model = "mymodel.im"
+        resid = myresid
+        model = mymodel
         myia = image()
         imagename = os.path.join(datapath,"one_chan_out_of_ten.im")
         self.assertTrue(myia.open(imagename))
@@ -1817,8 +1835,8 @@ class imfit_test(unittest.TestCase):
         """Test history records are written"""
         myia = image( )
         im = os.path.join(datapath,convolved_model)
-        resid = "myres.im"
-        model = "mymod.im"
+        resid = myresid
+        model = mymodel
         myia.open(im)
         myia.fitcomponents(residual=resid, model=model)
         teststr = "ia.fitcomponents"
@@ -1844,14 +1862,14 @@ class imfit_test(unittest.TestCase):
         myia = image()
         im = os.path.join(datapath,"CAS-3478.im")
         estimates = os.path.join(datapath,"CAS-3478_estimates.txt")
-        summary = "summary1.txt"
+        summ = f'{summary}1.txt'
         myia.open(im)
-        zz = myia.fitcomponents(estimates=estimates, summary=summary)
+        zz = myia.fitcomponents(estimates=estimates, summary=summ)
         myia.done()
-        self.assertTrue(sum(1 for line in open(summary)) == 6, "summary line count")
-        summary = "summary2.txt"
-        zz = imfit(imagename=im, estimates=estimates, summary=summary)
-        self.assertTrue(sum(1 for line in open(summary)) == 6, "summary line count")
+        self.assertTrue(sum(1 for _ in open(summ)) == 6, "summary line count")
+        summ = f'{summary}2.txt'
+        zz = imfit(imagename=im, estimates=estimates, summary=summ)
+        self.assertTrue(sum(1 for _ in open(summ)) == 6, "summary line count")
         
     def test_precision(self):
         """Test double precision image works"""
