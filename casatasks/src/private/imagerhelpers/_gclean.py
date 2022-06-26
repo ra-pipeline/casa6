@@ -58,6 +58,9 @@ class gclean:
     '''
 
     def _tclean( self, *args, **kwargs ):
+        """ Calls tclean records the arguments in the local history of tclean calls.
+
+        The full tclean history for this instance can be retrieved via the cmds() method."""
         from casatasks import tclean
         arg_s = ', '.join( map( lambda a: self._history_filter(len(self._exe_cmds), None, repr(a)), args ) )
         kw_s = ', '.join( map( lambda kv: self._history_filter(len(self._exe_cmds), kv[0], "%s=%s" % (kv[0],repr(kv[1]))), kwargs.items()) )
@@ -69,12 +72,14 @@ class gclean:
         return tclean( *args, **kwargs )
 
     def cmds( self ):
+        """ Returns the history of all tclean calls for this instance. """
         return self._exe_cmds
 
     def update( self, msg ):
         """ Interactive clean parameters update.
 
-        msg: dict with possible keys 'niter', 'cycleniter', 'threshold', 'cyclefactor' and 'mask'
+        Args:
+            msg: dict with possible keys 'niter', 'cycleniter', 'nmajor', 'threshold', 'cyclefactor' and 'mask'
         """
         if 'niter' in msg:
             try:
@@ -126,6 +131,7 @@ class gclean:
         self._scales = scales
         self._exe_cmds = [ ]
         self._history_filter = history_filter
+        self._finalized = False
 
         if len(list(filter(lambda f: os.path.isdir(f) and f.startswith(self._imagename + '.'), os.listdir( os.curdir )))) > 0:
             raise RuntimeError("image files already exist")
@@ -207,6 +213,8 @@ class gclean:
 
         See also: gclean.__update_convergence(...)
         """
+        if self._finalized:
+            raise StopIteration
         if self._niter < 1:
             print("warning, nothing to run, niter == %s" % self._niter)
             return self._convergence_result
@@ -217,15 +225,15 @@ class gclean:
                                            specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
                                            start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
                                            cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
-
-                                           niter=1, gain=0.000001 )
+                                           
+                                           niter=1, gain=0.000001, calcres=True, restoration=False )
             else:
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
                                            specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
                                            start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
                                            cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
 
-                                           niter=self._niter, restart=True, calcpsf=False, calcres=False,
+                                           niter=self._niter, restart=True, calcpsf=False, calcres=False, restoration=False,
                                            threshold=self._threshold, cycleniter=self._cycleniter, nmajor=self._nmajor,
                                            maxpsffraction=1, minpsffraction=0, mask=self._mask )
 
@@ -250,3 +258,21 @@ class gclean:
 
     def __aiter__( self ):
         return self
+
+    def finalize(self):
+        """ Runs the restoration step, prevents any future cleaning, and returns a path to the restored image. """
+        if not self._finalized:
+            self._finalized = True
+            tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
+                                       specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
+                                       start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
+                                       cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
+
+                                       niter=0, restart=True, calcpsf=False, calcres=False, restoration=True,
+                                       mask=self._mask )
+        return {
+            "image": f"{self._imagename}.image"
+        }
+
+    def has_next(self):
+        return not self._finalized
