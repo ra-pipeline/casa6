@@ -61,6 +61,7 @@ public:
 
     for (vi2->origin(); vi2->more(); vi2->next())
       {
+	//cerr << "interVB: vol=" << vol << " " << nVB << endl;
 	if (dataCol==casa::refim::FTMachine::CORRECTED)
 	  vb->setVisCube(vb->visCubeCorrected());
 	else
@@ -80,6 +81,7 @@ public:
 
 	nVB++;
       }
+
     return vol;
   };
   //

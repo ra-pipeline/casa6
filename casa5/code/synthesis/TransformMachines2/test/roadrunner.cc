@@ -332,10 +332,10 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;dbgclgetBValp("spwdataiter",doSPWDataIter,i);
       EndCL();
     }
-  catch (clError& x)
+  catch (clError x)
     {
       x << x << endl;
-      if (x.Severity() == CL_FATAL) exit(1);
+      //      if (x.Severity() == CL_FATAL) exit(1);
       clRetry();
     }
 }
@@ -384,6 +384,7 @@ bool mdFromString(casacore::MDirection &theDir, const casacore::String &in)
 	 }
      }
    if (ntrials > 0) {rstat ? cerr << "success!" << endl : cerr << "failed." << endl;}
+
    return rstat;
 }
 
@@ -1130,6 +1131,8 @@ void CFServer(ThreadCoordinator& thcoord,
 	      casacore::Vector<double>& spwRefFreqList,
 	      int& nDataPol)
 {
+  //for(auto i : spwidList ) cerr << i << " ";
+  //cerr << endl;
   for(auto ispw : spwidList)
     {
       cerr << ".................prepCFEngine................" << endl;
@@ -1347,12 +1350,25 @@ int main(int argc, char **argv)
       // in tpl_finalize() (an exit handler) to complete the bcast if
       // needed
       bcastQuitOnExit= true;
-      UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
-         sowImageExt, cmplxGridName, NX, nW, cellSize,
-         stokes, refFreqStr, phaseCenter, weighting, rmode, robust,
-         ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-         doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
-         doSPWDataIter,msInflationFactor);
+      {
+	bool restart=false;
+      RESTART:
+	try{
+	  UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
+	     sowImageExt, cmplxGridName, NX, nW, cellSize,
+	     stokes, refFreqStr, phaseCenter, weighting, rmode, robust,
+	     ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
+	     doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
+	     doSPWDataIter,msInflationFactor);
+	}
+	catch (clError& x)
+	  {
+	    x << x << " " << endl;//x.Severity() << endl;
+	  
+	    if (x.Severity() != ErrorObj::Fatal) restart=true;
+	    if (restart) RestartUI(RESTART);
+	  }
+      }
       set_terminate(NULL);
       // do some input parameter checking now; return on error before
       // bcastQuitOnExit is set to false ensures bcast completion in
@@ -1731,11 +1747,14 @@ int main(int argc, char **argv)
 			       std::ref(spwidList),
 			       std::ref(spwRefFreqList),
 			       std::ref(nDataPol));
+
       thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
 
       //-------------------------------------------------------------------------------------------
-      // The following functions assume that the MS iteraters over the
-      // SPW axis.
+      // Lambda functions with the code to coordinate the two threads
+      // via the data iteration loops in the DataIterator object.  The
+      // following functions assume that the MS iteraters over the SPW
+      // axis.
       //
       // If the VB has a new SPW ID, increment the index into the list
       // of the selected SPW IDs, and wait for CFReady signal from the
@@ -1755,7 +1774,21 @@ int main(int argc, char **argv)
 	    {
 	      nVB=0;    // Reset the VB count for the new SPW
 	      spwNdx++; // Advance the SPW ID counter
+	      //
+	      // At this point the internal state of the
+	      // ThreadCoordinator object remains CFReady=True from an
+	      // earlier call to thcoord.waitForCFReady_or_EoD(), soon
+	      // after starting the CFServer thread
+	      // (std::async(&CFServer,...).  This earlier call is to
+	      // make sure that the code does not proceed to using the
+	      // data iterators till the first CFs are loaded and
+	      // ready for use in the memory.
+	      //
+	      // .setCFReady(false) explicitly sets the internal state
+	      // of the ThreadCoordinator object to CFReady=false.
+	      //
 	      thcoord.waitForCFReady_or_EoD(); // Wait for notification from the CFServer
+	      thcoord.setCFReady(false);
 	    }
 	  if (thcoord.newCF)
 	    {
@@ -1769,6 +1802,7 @@ int main(int argc, char **argv)
       auto notifyCFSent =
 	[&thcoord](const int& nVB)
 	{
+	  //cerr << "notifyCFSent: nVB=" << nVB << " !thcoord.isEod()="<<!thcoord.isEoD() << endl;
 	  if ((nVB==0) && (!thcoord.isEoD()))
 	    {
 	      cerr << "gridderEngine: CFSent notification" << endl;
@@ -1852,27 +1886,31 @@ int main(int argc, char **argv)
       //Bool normalize=false;
       ftm_g->getImage(weight, normalize);
 
-      // Save the SoW as an image.
-      //	if ((imagingMode=="residual")&& (modelImageName == "")) // Compute just the Principle Solution (first Dirty Image)
-      //	if ((imagingMode=="weight") && (modelImageName == ""))
-      if (doSow)
-        {
           casacore::Matrix<double> sow_dp=ftm_g->getSumWeights();
           IPosition shp=sow_dp.shape();
+	  // Save .sumwt in DP
+	  // .sumwt is REQUIRED to be a float image somewhere in the CASA framework!
           casacore::Array<float> sow(IPosition(4,shp(0),shp(1),1,1));
+          //casacore::Array<double> sow(IPosition(4,shp(0),shp(1),1,1));
 
           for (auto i=0;i<shp(0);i++)
             for (auto j=0;j<shp(1);j++)
               sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
 
-          log_l << "main: Sum of weights: " << sow << LogIO::POST;
+          log_l << "main: Sum of weights: " << sow << LogIO::POST; // casacore::LogIO is not inhereted from std::streams!  Can't use std::setprecision(). 
+          cerr << "main: Sum of weights: " << std::setprecision((std::numeric_limits<long double>::digits10 + 1)) << sow(IPosition(4,0,0,0,0)) << endl;
 
+      // Save the SoW as an image.
+      if (doSow)
+        {
           // Split any extension in imageName to construct a name with
           // same base name and extension given by sowImageExt
           std::string baseName=imageName;
           baseName=remove_extension(imageName);
 
           PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
+	  // Save .sumwt in DP
+          //PagedImage<double> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
 
           // Not sure what this info. is about, and if it is
           // necessary.  It is present in the SoW image written to
