@@ -1748,7 +1748,13 @@ int main(int argc, char **argv)
 			       std::ref(spwRefFreqList),
 			       std::ref(nDataPol));
 
-      thcoord.waitForCFReady_or_EoD();// First set of CFs have to be ready before proceeding
+      // First set of CFs have to be ready before proceeding. The
+      // ThreadCoordinator state after this remains CFReady=true,
+      // since the call to .waitForCFReady_or_EoD() in the
+      // DataIterator should immediately return.  The CFReady state is
+      // reset in the lambda function code passed to the DataIterator
+      // for thread coordination.
+      thcoord.waitForCFReady_or_EoD();
 
       //-------------------------------------------------------------------------------------------
       // Lambda functions with the code to coordinate the two threads
