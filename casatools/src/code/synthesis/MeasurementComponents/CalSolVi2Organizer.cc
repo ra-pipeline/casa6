@@ -272,7 +272,7 @@ void CalSolVi2Organizer::addCorrCombine() {
     AlwaysAssert(factories_.nelements()>0, AipsError);
 
   Record config;
-  config.define("mode", "default");
+  config.define("mode", "geometric");
   polave_= new PolAverageTVILayerFactory(config);
   this->appendFactory(polave_);
 }
