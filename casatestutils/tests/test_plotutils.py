@@ -34,8 +34,8 @@ class Test_plotutils(unittest.TestCase):
         self.img = ''
 
     def tearDown(self):
-        if os.path.exists(self.img):
-            os.system('rm -rf '+self.img+'*')
+        #if os.path.exists(self.img):
+        #    os.system('rm -rf '+self.img+'*')
         if os.path.exists(self.msfile):
             shutil.rmtree(self.msfile)
 
@@ -56,11 +56,12 @@ class Test_plotutils(unittest.TestCase):
             self.msfile = 'refim_point.ms'
             self.img = 'tstplot'
             shutil.copytree(self.datapath + self.msfile, self.msfile)
-            tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', niter=10, deconvolver='mtmfs',
+            tclean(vis=self.msfile, imagename=self.img, imsize=[100,120], cell='8.0arcsec', niter=10, deconvolver='mtmfs',
                    nterms=1, interactive=0, parallel=False)
             imglist = ['.psf.tt0', '.residual.tt0', '.image.tt0', '.model.tt0']
             for itype in imglist:
-                plotutils.plot_image(imname=self.img, imtype=itype)
+                #plotutils.plot_image(imname=self.img, imtype=itype, trim=True)
+                plotutils.plot_image(imname=self.img, imtype=itype, trim=True, pixrange=[-0.5,0.5])
                 self.assertTrue(os.path.exists(self.img + itype + '.png'))
         except ImportError:
             print('rror: Cannot import tclean')

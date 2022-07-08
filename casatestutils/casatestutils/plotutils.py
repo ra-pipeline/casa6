@@ -6,7 +6,7 @@ import subprocess
 
 from astropy.wcs import WCS
 
-def plot_image(imname: str, imtype="", chan=0, trim=False):
+def plot_image(imname: str, imtype="", chan=0, trim=False, pixrange=[]):
     """
         Utility function to produce a .png plot from a CASA image file.
 
@@ -15,6 +15,7 @@ def plot_image(imname: str, imtype="", chan=0, trim=False):
         imtype (str, optional):     Additional image type qualifiers. Defaults to "". Example: moment8, residual
         chan (int, optional):       Channel number. Defaults to 0.
         trim (bool, optional):      Apply imagemagik mogrify -trim to plot. Defaults to False.
+        pixrange (list, optional):  Set a range of pixel intesities to be plotted [min, max]
     """
 
     ia = image()
@@ -34,14 +35,24 @@ def plot_image(imname: str, imtype="", chan=0, trim=False):
 
     pl.subplot(projection=w)
 
-    p1 = int(shp[0] * 0.25)
-    p2 = int(shp[0] * 0.75)
+    #p1 = int(shp[0] * 0.25)
+    #p2 = int(shp[0] * 0.75)
+    p1 = int(shp[0]) - 1
+    p2 = int(shp[1]) - 1
 
-    pl.imshow(pix[p1:p2, p1:p2].transpose(), origin='lower', cmap=pl.cm.viridis)
+    if pixrange != [] and len(pixrange) == 2:
+        pmin = pixrange[0]
+        pmax = pixrange[1]
+    else:
+        pmin=None
+        pmax=None
+    #pl.imshow(pix[p1:p2, p1:p2].transpose(), origin='lower', cmap=pl.cm.viridis)
+    pl.imshow(pix[0:p1, 0:p2].transpose(), origin='lower', cmap=pl.cm.viridis)
     pl.xlabel('Right Ascension')
     pl.ylabel('Declination')
 
-    pl.imsave(imname + imtype + '.png', pix[p1:p2, p1:p2].transpose())
+    #pl.imsave(imname + imtype + '.png', pix[p1:p2, p1:p2].transpose())
+    pl.imsave(imname + imtype + '.png', pix[0:p1, 0:p2].transpose(), vmin=pmin, vmax=pmax)
 
     if trim is True:
         subprocess.call('mogrify -trim ' + imname + imtype + '.png', shell=True)
