@@ -728,7 +728,7 @@ void CFServer(ThreadCoordinator& thcoord,
       thcoord.setCFReady(false);
       int vbSPWID=(vb_g)->spectralWindows()(0);
       double spwRefFreq = spwRefFreqList[vbSPWID];//spwRefFreqList[ispw];
-      cerr << "iSPW: " << ispw << " " << vbSPWID  << " " << spwRefFreq << endl;
+      cerr << "iSPW: " << ispw << " VB SPWID: " << vbSPWID  << " SPW Ref. Freq.: " << spwRefFreq << endl;
       auto ret = prepCFEngine(mkCF,
 			      WBAwp, nW,
 			      //vbSPWID,
@@ -1427,8 +1427,11 @@ int main(int argc, char **argv)
   //-----------------------------------------------------------------------------------
 
   cerr << "Cumulative time in griddingEngine: " << griddingEngine_time << " sec" << endl;
-  unsigned long allVol=0;
+  unsigned long allVol=vol;
+#ifdef ROADRUNNER_USE_MPI 
+  allVol=0;
   mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
+#endif
   log_l << "Total rows processed: " << allVol << LogIO::POST;
   {
     // NB: to be safe, we ensure that value returned by getGridPtr()
