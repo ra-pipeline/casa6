@@ -728,7 +728,7 @@ void CFServer(ThreadCoordinator& thcoord,
       thcoord.setCFReady(false);
       int vbSPWID=(vb_g)->spectralWindows()(0);
       double spwRefFreq = spwRefFreqList[vbSPWID];//spwRefFreqList[ispw];
-      cerr << "iSPW: " << ispw << " VB SPWID: " << vbSPWID  << " SPW Ref. Freq.: " << spwRefFreq << endl;
+      cerr << "iSPW: " << ispw << " VB SPWID: " << vbSPWID  << " SPW Ref. Freq. (Hz): " << spwRefFreq << endl;
       auto ret = prepCFEngine(mkCF,
 			      WBAwp, nW,
 			      //vbSPWID,
@@ -1420,8 +1420,12 @@ int main(int argc, char **argv)
 
       griddingEngine_time += std::get<2>(ret);
       vol+= std::get<1>(ret);
+      // Trying to ensure that the CFServer thread gets the signal
+      // that EoD has been reached in the main thread.
       thcoord.setEoD(true);
-      //cfPrep.wait(); // Don't have to wait for the CFServer thread to exit.
+      thcoord.setCFSent(true);
+      thcoord.Notify_CFSent();
+      //cfPrep.wait(); // The main thread does not have to wait for the CFServer thread to exit.
     }
   // End of data iteration loops
   //-----------------------------------------------------------------------------------
