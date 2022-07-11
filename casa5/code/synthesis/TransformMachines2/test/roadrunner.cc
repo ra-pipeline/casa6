@@ -720,15 +720,20 @@ void CFServer(ThreadCoordinator& thcoord,
   //cerr << endl;
   for(auto ispw : spwidList)
     {
-      cerr << ".................prepCFEngine................" << endl;
+      cerr << ".................CFServer................" << endl;
 
       //Declare the in-memory CFCache dirty.  Specifically, the memory
       //accessed by the dcfa_sptr_g point should be considered dirty and
       //remain so till prepCFEngine returns.
       thcoord.setCFReady(false);
+      int vbSPWID=(vb_g)->spectralWindows()(0);
+      double spwRefFreq = spwRefFreqList[vbSPWID];//spwRefFreqList[ispw];
+      cerr << "iSPW: " << ispw << " " << vbSPWID  << " " << spwRefFreq << endl;
       auto ret = prepCFEngine(mkCF,
 			      WBAwp, nW,
-			      ispw, spwRefFreqList[ispw],nDataPol,
+			      //vbSPWID,
+			      ispw,
+			      spwRefFreq,nDataPol,
 			      skyImage,
 			      polMap,
 			      cfs2_l);
@@ -737,7 +742,12 @@ void CFServer(ThreadCoordinator& thcoord,
 
       thcoord.setCFReady(true);
       thcoord.Notify_CFReady();
-      cerr << ".................prepCFEngine waitForCFSent................" << endl;
+      cerr << ".................CFServer waitForCFSent................" << endl;
+      if (thcoord.isEoD())
+	{
+	  cerr << ".................EoD detected (CFServer exiting)................" << endl;
+	  return;
+	}
       thcoord.waitForCFSent();
 
       if (
@@ -1410,8 +1420,8 @@ int main(int argc, char **argv)
 
       griddingEngine_time += std::get<2>(ret);
       vol+= std::get<1>(ret);
-
-      cfPrep.wait();
+      thcoord.setEoD(true);
+      //cfPrep.wait(); // Don't have to wait for the CFServer thread to exit.
     }
   // End of data iteration loops
   //-----------------------------------------------------------------------------------
