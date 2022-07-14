@@ -694,7 +694,7 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
     {
       casa::refim::MyCFArray cfArray;
       cerr << "Make CF Array run time: " << runtimeMkCF.count() << " sec" << endl;
-      cerr << "W list: " << wNdxList << endl << "SPW List: " << spwNdxList << endl;
+      cerr << "CF W list: " << wNdxList << endl << "CF SPW List: " << spwNdxList << endl;
       cfsi_g = get<2>(ret);
 
       dcf_sptr = std::get<3>(ret);
@@ -726,9 +726,15 @@ void CFServer(ThreadCoordinator& thcoord,
       //accessed by the dcfa_sptr_g point should be considered dirty and
       //remain so till prepCFEngine returns.
       thcoord.setCFReady(false);
+      // Using the global VB to get SPWID.  While most reliable, vb_g
+      // is used in the main thread while CFServer runs in another
+      // thread.  This can lead to runtime issues. If this list can be
+      // determined up front before starting the data iteration (which
+      // uses two threads), this can be made reliable.
       int vbSPWID=(vb_g)->spectralWindows()(0);
-      double spwRefFreq = spwRefFreqList[vbSPWID];//spwRefFreqList[ispw];
-      cerr << "iSPW: " << ispw << " VB SPWID: " << vbSPWID  << " SPW Ref. Freq. (Hz): " << spwRefFreq << endl;
+      //double spwRefFreq = spwRefFreqList[vbSPWID];
+      double spwRefFreq = spwRefFreqList[ispw];//spwRefFreqList[ispw];
+      cerr << "iSPW: " << ispw << ", VB SPWID: " << vbSPWID  << ", SPW Ref. Freq. (Hz): " << spwRefFreq << endl;
       auto ret = prepCFEngine(mkCF,
 			      WBAwp, nW,
 			      //vbSPWID,
@@ -1093,8 +1099,6 @@ int main(int argc, char **argv)
   spwidList=std::get<0>(lists);
   fieldidList=std::get<1>(lists);
 
-  cerr << "Selected SPW ID list: " << spwidList << endl;
-
   if (WBAwp && (spwidList.nelements() > 1) && (nW > 1)) // AW-Projection.
     doSPWDataIter=true;  // Allow user to override the decision
 
@@ -1153,6 +1157,23 @@ int main(int argc, char **argv)
       fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
     vi2_g->setFrequencySelection (fsel);
   }
+  // {
+  //   std::vector<int> vb_SPWIDList;
+  //   vb_g=vi2_g->getVisBuffer();
+  //   vi2_g->originChunks();
+  //   for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
+  //     {
+  // 	vi2_g->origin(); // So that the global vb is valid
+  // 	vb_SPWIDList.push_back(vb_g->spectralWindows()(0));
+  //     }
+  //   // for(auto spw : vb_SPWIDList) cerr << spw << " ";
+  //   // cerr << endl;
+  //   log_l << "Done with SPWID list determination" << LogIO::POST;
+  //   spwidList.resize(vb_SPWIDList.size());
+  //   for(int i=0;i<vb_SPWIDList.size();i++) spwidList[i] = vb_SPWIDList[i];
+  // }
+
+  cerr << "Selected SPW ID list: " << spwidList << endl;
   // Global VB (seems to be needed for multi-threading)
   vb_g=vi2_g->getVisBuffer();
 
