@@ -1,12 +1,10 @@
 
-from casatools import image, quanta
+from casatools import image
 from matplotlib import pyplot as pl
-from matplotlib.patches import Ellipse
 import numpy as np
 import subprocess
 
 from astropy.wcs import WCS
-
 
 def plot_image(imname: str, imtype="", chan=0, trim=False, outsize="", pixrange=[]):
     """
@@ -22,15 +20,10 @@ def plot_image(imname: str, imtype="", chan=0, trim=False, outsize="", pixrange=
     """
 
     ia = image()
-    qa = quanta()
 
     ia.open(imname + imtype)
     pix = ia.getchunk()[:, :, 0, chan]
     csys = ia.coordsys()
-    bminfo = ia.restoringbeam()
-    beam = None
-    if len(bminfo):
-        beam = ia.commonbeam() 
     ia.close()
     shp = pix.shape
 
@@ -41,22 +34,12 @@ def plot_image(imname: str, imtype="", chan=0, trim=False, outsize="", pixrange=
     w.wcs.crval = csys.referencevalue()['numeric'][0:2] * rad_to_deg
     w.wcs.ctype = ['RA---SIN', 'DEC--SIN']
 
-    ax = pl.subplot(projection=w)
+    pl.subplot(projection=w)
 
     #p1 = int(shp[0] * 0.25)
     #p2 = int(shp[0] * 0.75)
     p1 = int(shp[0]) - 1
     p2 = int(shp[1]) - 1
-    # Plot beam if exists
-    if beam:
-        x = p1*0.1
-        y = p2*0.1
-        bmajd = qa.convert(beam['major'],'deg')['value']
-        bmind = qa.convert(beam['minor'],'deg')['value'] 
-        bpa = beam['pa']['value']
-        pixscale = w.wcs.cdelt[1]
-        el = Ellipse((x,y), width=bmind/pixscale, height=bmajd/pixscale, angle=bpa, fill=False, edgecolor="white")
-        ax.add_artist(el)
 
     if pixrange != [] and len(pixrange) == 2:
         pmin = pixrange[0]
