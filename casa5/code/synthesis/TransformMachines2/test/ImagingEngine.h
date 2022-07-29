@@ -5,35 +5,55 @@
 // std::ref(spwidList),
 // std::ref(spwRefFreqList),
 // std::ref(nDataPol));
-using namespace std;
+#include <images/Images/ImageInterface.h>
+#include <synthesis/TransformMachines2/MakeCFArray.h>
+#include <synthesis/TransformMachines2/ThreadCoordinator.h>
+#include <casa/Arrays/ArrayMath.h>
+#include <images/Images/PagedImage.h>
+# include <hpg/hpg.hpp>
 
+using namespace std;
 using namespace casacore;
 
-auto imagingEngine =
-  [&vi2_g,&ftm_g,&vb_g,&cfsi_g, &dcfa_sptr_g]
-  (std::function<void(ThreadCoordinator& thcoord,
-		      casa::refim::MakeCFArray& mkCF,
-		      bool WBAwp, int nW,
-		      casacore::ImageInterface<casacore::Float>& skyImage,
-		      casacore::Vector<Int>& polMap,
-		      casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
-		      casacore::Vector<int>& spwidList,
-		      casacore::Vector<double>& spwRefFreqList,
-		      int& nDataPol
-		      )> CFSrvr,
-   CountedPtr<refim::VisibilityResamplerBase>& visResampler,
-   CountedPtr<refim::CFCache>& cfc,
-   PagedImage<Complex>& cgrid,
-   PagedImage<float>& skyImage,
-   Matrix<Float> weight,
-   const Vector<int>& spwidList,
-   Vector<double>& spwRefFreqList,
-   const bool& doPSF,
-   const bool& normalize,
-   const bool& isRoot,
-   const bool& WBAwp,
-   const int& nW,
-   const string& imagingMode) -> double
+class ImagingEngine
+{
+public:
+  typedef std::function<void(ThreadCoordinator& thcoord)> CFServerType ;
+  // typedef std::function<void(ThreadCoordinator& thcoord// ,
+  // 			     casa::refim::MakeCFArray& mkCF,
+  // 			     bool& WBAwp, int& nW,
+  // 			     casacore::ImageInterface<casacore::Float>& skyImage,
+  // 			     casacore::Vector<Int>& polMap,
+  // 			     casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
+  // 			     casacore::Vector<int>& spwidList,
+  // 			     casacore::Vector<double>& spwRefFreqList,
+  // 			     int& nDataPol
+  // 			     )> CFServerType ;
+  ImagingEngine():
+    visResampler_p(NULL), cfc_p(NULL), cgrid_p(NULL), skyImage_p(NULL),
+    weight_p(NULL), spwidList_p(NULL), spwRefFreqList_p(NULL),
+    doPSF_p(false), normalize_p(false),isRoot_p(false),WBAwp_p(false),
+    nW_p(1), imagingMode_p(),
+    cfsi_g({1,false},{1,false},{1,true},{1,true}, 1)
+  {};
+  ~ImagingEngine() {};
+
+private:
+
+double run(CFServerType& CFSrvr,
+	   CountedPtr<refim::VisibilityResamplerBase>& visResampler,
+	   CountedPtr<refim::CFCache>& cfc,
+	   PagedImage<Complex>& cgrid,
+	   PagedImage<float>& skyImage,
+	   Matrix<Float> weight,
+	   const Vector<int>& spwidList,
+	   Vector<double>& spwRefFreqList,
+	   const bool& doPSF,
+	   const bool& normalize,
+	   const bool& isRoot,
+	   const bool& WBAwp,
+	   const int& nW,
+	   const string& imagingMode)
   {
     // If no normalization is requested, AWProjectWBFT should not grid
     // for .weight image.
@@ -119,15 +139,17 @@ auto imagingEngine =
 	
 	// Start the CFServer thread.
 	auto cfPrep = std::async(&CFSrvr,
-				 std::ref(thcoord),
-				 std::ref(mkCF),
-				 WBAwp, nW,
-				 std::ref(skyImage),
-				 std::ref(polMap),
-				 std::ref(cfs2_l),
-				 std::ref(spwidList),
-				 std::ref(spwRefFreqList),
-				 std::ref(nDataPol));
+				 std::ref(thcoord)// ,
+				 // std::ref(mkCF),
+				 // std::ref(WBAwp),
+				 // std::ref(nW),
+				 // std::ref(skyImage),
+				 // std::ref(polMap),
+				 // std::ref(cfs2_l),
+				 // std::ref(spwidList),
+				 // std::ref(spwRefFreqList),
+				 // std::ref(nDataPol)
+				 );
 	
 	// First set of CFs have to be ready before proceeding. The
 	// ThreadCoordinator state after this remains CFReady=true,
@@ -155,7 +177,7 @@ auto imagingEngine =
 	// which proceeds to load the next CF set.
 	//
 	auto waitForCFReady =
-	  [&thcoord, &spwidList, &visResampler](int& nVB, int& spwNdx)
+	  [this, &thcoord, &spwidList, &visResampler](int& nVB, int& spwNdx)
 	  {
 	    if (vb_g->spectralWindows()(0) != spwidList[spwNdx])
 	      {
@@ -187,7 +209,7 @@ auto imagingEngine =
 	  };
 	//-------------------------------------------------------------------------------------------
 	auto notifyCFSent =
-	  [&thcoord](const int& nVB)
+	  [this,&thcoord](const int& nVB)
 	  {
 	    //cerr << "notifyCFSent: nVB=" << nVB << " !thcoord.isEod()="<<!thcoord.isEoD() << endl;
 	    if ((nVB==0) && (!thcoord.isEoD()))
@@ -213,3 +235,30 @@ auto imagingEngine =
     // End of data iteration loops
     //-----------------------------------------------------------------------------------
   };
+
+
+
+  CFServerType CFSrvr_p;
+
+  CountedPtr<refim::VisibilityResamplerBase>* visResampler_p;
+  CountedPtr<refim::CFCache>* cfc_p;
+  PagedImage<Complex>* cgrid_p;
+  PagedImage<float>* skyImage_p;
+  Matrix<Float>* weight_p;
+  Vector<int>* spwidList_p;
+  Vector<double>* spwRefFreqList_p;
+
+  bool doPSF_p;
+  bool normalize_p;
+  bool isRoot_p;
+  bool WBAwp_p;
+  int nW_p;
+  string imagingMode_p;
+
+  vi::VisBuffer2 *vb_g;
+  vi::VisibilityIterator2 *vi2_g;
+  CountedPtr<refim::FTMachine> ftm_g;
+  hpg::CFSimpleIndexer cfsi_g;
+  std::shared_ptr<hpg::RWDeviceCFArray> dcfa_sptr_g;
+};
+

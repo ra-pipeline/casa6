@@ -266,6 +266,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       }
   // else
   //   clRetry();
+ REENTER:
       try
     {
       SMap watchPoints; VString exposedKeys;
@@ -336,7 +337,8 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
     {
       x << x << endl;
       if (x.Severity() == CL_FATAL) exit(1);
-      //      clRetry();
+      //clRetry();
+      RestartUI(REENTER);
     }
 }
 //
@@ -708,7 +710,7 @@ prepCFEngine(casa::refim::MakeCFArray& mkCF,
 //
 void CFServer(ThreadCoordinator& thcoord,
 	      casa::refim::MakeCFArray& mkCF,
-	      bool WBAwp, int nW,
+	      bool& WBAwp, int& nW,
 	      casacore::ImageInterface<casacore::Float>& skyImage,
 	      casacore::Vector<Int>& polMap,
 	      casacore::CountedPtr<casa::refim::CFStore2>& cfs2_l,
@@ -917,6 +919,11 @@ makeMNdx(const string& fileName,
 //
 //-------------------------------------------------------------------------
 //
+// #include <synthesis/TransformMachines2/test/ImagingEngine.h>
+//   ImagingEngine imgEngine();
+//
+//-------------------------------------------------------------------------
+//
 int main(int argc, char **argv)
 {
   //
@@ -960,24 +967,12 @@ int main(int argc, char **argv)
       // needed
       bcastQuitOnExit= true;
       {
-	bool restart=false;
-      RESTART:
-	try
-	  {
-	    UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
-	       sowImageExt, cmplxGridName, NX, nW, cellSize,
-	       stokes, refFreqStr, phaseCenter, weighting, rmode, robust,
-	       ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
-	       doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
-	       doSPWDataIter,msInflationFactor);
-	  }
-	catch (clError& x)
-	  {
-	    x << x << " " << endl;//x.Severity() << endl;
-	  
-	    if (x.Severity() != ErrorObj::Fatal) restart=true;
-	    if (restart) RestartUI(RESTART);
-	  }
+	UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
+	   sowImageExt, cmplxGridName, NX, nW, cellSize,
+	   stokes, refFreqStr, phaseCenter, weighting, rmode, robust,
+	   ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
+	   doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
+	   doSPWDataIter,msInflationFactor);
       }
       set_terminate(NULL);
       // do some input parameter checking now; return on error before
@@ -1255,8 +1250,6 @@ int main(int argc, char **argv)
     doPSF=(ftm_g->ftmType()==casa::refim::FTMachine::PSF);
   }
 
-  //#include <synthesis/TransformMachines2/test/ImagingEngine.h>
-
   //-------------------------------------------------------------------
   // Iterate over the MS, trigger the gridding.
   //
@@ -1356,7 +1349,7 @@ int main(int argc, char **argv)
       auto cfPrep = std::async(&CFServer,
 			       std::ref(thcoord),
 			       std::ref(mkCF),
-			       WBAwp, nW,
+			       std::ref(WBAwp), std::ref(nW),
 			       std::ref(skyImage),
 			       std::ref(polMap),
 			       std::ref(cfs2_l),
