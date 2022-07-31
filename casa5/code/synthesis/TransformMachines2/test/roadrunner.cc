@@ -532,7 +532,7 @@ std::string remove_extension(const std::string& path) {
 //
 // Moving the embedded MPI interfaces out of the (visual) way.  If
 // necessary in the future, MPI code should be implemented in a
-// separate class and this code appropraite re-factored to be used as
+// separate class and this code appropriate re-factored to be used as
 // an API for MPI class.  Ideally, MPI code should not be part of the
 // roadrunner (application layer) code.
 #include <synthesis/TransformMachines2/test/RR_MPI.h>
@@ -655,7 +655,9 @@ static const char* defaultFtmName = "awproject";
 //-------------------------------------------------------------------------
 //
 vi::VisBuffer2 *vb_g;
+//vi::VisBuffer2 *vb_cfsrvr;
 vi::VisibilityIterator2 *vi2_g;
+//vi::VisibilityIterator2 *vi2_cfsrvr;
 CountedPtr<refim::FTMachine> ftm_g;
 hpg::CFSimpleIndexer cfsi_g({1,false},{1,false},{1,true},{1,true}, 1);
 std::shared_ptr<hpg::RWDeviceCFArray> dcfa_sptr_g;
@@ -766,6 +768,12 @@ void CFServer(ThreadCoordinator& thcoord,
 	  thcoord.setEoD(true);
 	  return;
 	}
+      // if (vi2_cfsrvr->moreChunks())
+      // 	{
+      // 	  vi2_cfsrvr->nextChunk();
+      // 	  vi2_cfsrvr->origin(); // So that the associated vb is valid
+      // 	  cerr << "Next SPWID from vi2_cfsrvr: " << vb_cfsrvr->spectralWindows()(0) << endl;
+      // 	}
     }
 }
 //
@@ -812,7 +820,7 @@ readMNdxText(const string& fileName)
 // If the named file exist, it is expect to have the the map.
 // Validation of the contents of this file is not yet complete.  If
 // the file reading fails, a map is built based on the number grid
-// planes and lenght of the vis vector. A warning message is given
+// planes and length of the vis vector. A warning message is given
 // with the generated map and that the named file could not be read.
 //
 // The maps constructed here are translated in HPGVisBuffer to be
@@ -893,7 +901,7 @@ makeMNdx(const string& fileName,
       }
   }
 
-  // Do some elemintary error checks
+  // Do some elementary error checks
   if ((mndx.nelements() < (uint)nGridPlanes) || (mndx[0].nelements() != nDataPlanes))
     {
       LogIO log_l(LogOrigin("roadrunner","makeMNdx"));
@@ -1143,6 +1151,12 @@ int main(int argc, char **argv)
   // call after making the empty sky images below.
   //
   vi2_g = new vi::VisibilityIterator2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
+
+  // vi2_cfsrvr = new vi::VisibilityIterator2(subMS,vi::SortColumns(sortCols),true,0,timeSpan);
+  // vb_cfsrvr=vi2_cfsrvr->getVisBuffer();
+  // vi2_cfsrvr->originChunks();
+  // vi2_cfsrvr->origin();
+  // cerr << "First SPWID from vi2_cfsrvr: " << vb_cfsrvr->spectralWindows()(0) << endl;
   {
     Matrix<Double> freqSelection= msSelection.getChanFreqList(NULL,true);
     //      vi2_g.setInterval(50.0);
@@ -1152,21 +1166,28 @@ int main(int argc, char **argv)
       fsel.add(freqSelection(i,0), freqSelection(i,1), freqSelection(i,2));
     vi2_g->setFrequencySelection (fsel);
   }
-  // {
-  //   std::vector<int> vb_SPWIDList;
-  //   vb_g=vi2_g->getVisBuffer();
-  //   vi2_g->originChunks();
-  //   for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
-  //     {
-  // 	vi2_g->origin(); // So that the global vb is valid
-  // 	vb_SPWIDList.push_back(vb_g->spectralWindows()(0));
-  //     }
-  //   // for(auto spw : vb_SPWIDList) cerr << spw << " ";
-  //   // cerr << endl;
-  //   log_l << "Done with SPWID list determination" << LogIO::POST;
-  //   spwidList.resize(vb_SPWIDList.size());
-  //   for(int i=0;i<vb_SPWIDList.size();i++) spwidList[i] = vb_SPWIDList[i];
-  // }
+  // 
+  // Rebuild the spwList using the MS iterator.  This will get the actual SPW IDs in the MS,
+  // rather than rely on getting this info. from the sub-tables (since the latter aren't always
+  // made consistent with the main-table (this is not a deficiency of the MS structure)).  This
+  // may be a tad slower in the absolute sense, specially for large monolith MSes.  In a relative
+  // sense, its cost will remain insignificant for more imaging cases.
+  //
+  {
+    log_l << "Getting SPW ID list using VI..." << LogIO::POST;
+    std::vector<int> vb_SPWIDList;
+    vb_g=vi2_g->getVisBuffer();
+    vi2_g->originChunks();
+    for (vi2_g->originChunks();vi2_g->moreChunks(); vi2_g->nextChunk())
+      {
+  	vi2_g->origin(); // So that the global vb is valid
+  	vb_SPWIDList.push_back(vb_g->spectralWindows()(0));
+      }
+
+    log_l << "Done with SPWID list determination" << LogIO::POST;
+    spwidList.resize(vb_SPWIDList.size());
+    for(int i=0;i<vb_SPWIDList.size();i++) spwidList[i] = vb_SPWIDList[i];
+  }
 
   cerr << "Selected SPW ID list: " << spwidList << endl;
   // Global VB (seems to be needed for multi-threading)
@@ -1216,7 +1237,6 @@ int main(int argc, char **argv)
   // for ftmName='awproject' or AWVisResamplerHPG for
   // ftmName='awphpg')
   //
-  //FTMachine * ftm=nullptr;
   MPosition loc;
   MeasTable::Observatory(loc, MSColumns(subMS).observation().telescopeName()(0));
   Bool useDoublePrec=true, aTermOn=true, psTermOn=false, mTermOn=false, doPSF=false;
@@ -1291,7 +1311,6 @@ int main(int argc, char **argv)
 
   Vector<int> chanMap, polMap;
   visResampler->getMaps(chanMap, polMap);
-  //uint nDataPlanes = polMap.nelements();
   int nGridPlanes = skyImage.shape()[2]; 
   PolMapType mndx, conj_mndx;
   {
@@ -1319,7 +1338,6 @@ int main(int argc, char **argv)
     vi2_g->originChunks();
     vi2_g->origin();
     spwRefFreqList.assign(vb_g->subtableColumns().spectralWindow().refFrequency().getColumn());
-    //log_l << " Ref. Freq.: " << spwRefFreqList << LogIO::POST;
     nDataPol  = vb_g->flagCube().shape()[0];
   }
   //
@@ -1417,7 +1435,6 @@ int main(int argc, char **argv)
       auto notifyCFSent =
 	[&thcoord](const int& nVB)
 	{
-	  //cerr << "notifyCFSent: nVB=" << nVB << " !thcoord.isEod()="<<!thcoord.isEoD() << endl;
 	  if ((nVB==0) && (!thcoord.isEoD()))
 	    {
 	      cerr << "gridderEngine: CFSent notification" << endl;
@@ -1519,7 +1536,7 @@ int main(int argc, char **argv)
             for (auto j=0;j<shp(1);j++)
               sow(IPosition(4,i,j,0,0))=sow_dp(i,j);
 
-          log_l << "main: Sum of weights: " << sow << LogIO::POST; // casacore::LogIO is not inhereted from std::streams!  Can't use std::setprecision(). 
+          log_l << "main: Sum of weights: " << sow << LogIO::POST; // casacore::LogIO is not inherited from std::streams!  Can't use std::setprecision(). 
           cerr << "main: Sum of weights: " << std::setprecision((std::numeric_limits<long double>::digits10 + 1)) << sow(IPosition(4,0,0,0,0)) << endl;
 
       // Save the SoW as an image.
@@ -1531,8 +1548,6 @@ int main(int argc, char **argv)
           baseName=remove_extension(imageName);
 
           PagedImage<float> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
-	  // Save .sumwt in DP
-          //PagedImage<double> sowImage(sow.shape(),cgrid.coordinates(), baseName+"."+sowImageExt);
 
           // Not sure what this info. is about, and if it is
           // necessary.  It is present in the SoW image written to
@@ -1545,11 +1560,9 @@ int main(int argc, char **argv)
           sowImage.put(sow);
           //storeArrayAsImage(name+".sumwt", cgrid.coordinates(), sow);
         }
-      // Convert the skyImage (retrived in ftm->finalizeToSky()) and
+      // Convert the skyImage (retrieved in ftm->finalizeToSky()) and
       // convert it from Feed basis to Stokes basis.
       StokesImageUtil::To(skyImage, cgrid);
-
-      //cerr << "val at center " << cgrid.getAt(IPosition(4, NX/2, NX/2, 0, 0)) << endl;
     }
 
   //detach the ms for cleaning up
