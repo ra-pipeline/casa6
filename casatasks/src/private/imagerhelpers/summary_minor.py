@@ -147,9 +147,7 @@ class SummaryMinor:
 
         # reindex based on subimage index (aka chan/stoke index)
         for desc in SummaryMinor.getRowDescriptions():
-            ### KG: my best guess what rowidx was suppose to mean
-            ### used multifieldId
-            oldRowIdx = SummaryMinor.rowDescriptionsOldOrder.index('multifieldId')
+            oldRowIdx = SummaryMinor.rowDescriptionsOldOrder.index(desc)
             for colIdx in range(ncols):
                 chan = int(matrix[oldChanIdx][colIdx])
                 stoke = int(matrix[oldStokeIdx][colIdx])
