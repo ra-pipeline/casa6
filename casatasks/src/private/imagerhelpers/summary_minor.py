@@ -128,8 +128,8 @@ class SummaryMinor:
         # get some properties of the summary_minor matrix
         nrows = matrix.shape[0]
         ncols = matrix.shape[1]
-        oldChanIdx = SummaryMinor.rowDescriptionsOldOrder
-        oldStokeIdx  = SummaryMinor.rowDescriptionsOldOrder
+        oldChanIdx = SummaryMinor.rowDescriptionsOldOrder.index('chan')
+        oldStokeIdx  = SummaryMinor.rowDescriptionsOldOrder.index('stoke')
         chans = list(np.sort(np.unique(matrix[oldChanIdx])))
         chans = [int(x) for x in chans]
         stokes = list(np.sort(np.unique(matrix[oldStokeIdx])))
@@ -147,7 +147,9 @@ class SummaryMinor:
 
         # reindex based on subimage index (aka chan/stoke index)
         for desc in SummaryMinor.getRowDescriptions():
-            oldRowIdx = SummaryMinor.rowDescriptionsOldOrder
+            ### KG: my best guess what rowidx was suppose to mean
+            ### used multifieldId
+            oldRowIdx = SummaryMinor.rowDescriptionsOldOrder.index('multifieldId')
             for colIdx in range(ncols):
                 chan = int(matrix[oldChanIdx][colIdx])
                 stoke = int(matrix[oldStokeIdx][colIdx])
