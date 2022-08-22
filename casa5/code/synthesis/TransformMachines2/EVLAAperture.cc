@@ -93,7 +93,9 @@ namespace casa{
       else
 	if (telescopeName == "MeerKAT")
 	  {
-	    if      ((refFreq >= 0.8E9) && (refFreq <= 2.1E9))  return BeamCalc_EVLA_L;
+	    if      ((refFreq >= 0.5E9) && (refFreq <= 1.1E9))  return BeamCalc_MeerKAT_UHF;
+	    else if ((refFreq >= 0.8E9) && (refFreq <= 1.8E9))  return BeamCalc_MeerKAT_L;
+	    else if ((refFreq >= 1.8E9) && (refFreq <= 4.0E9))  return BeamCalc_MeerKAT_S;
 	  }
     ostringstream mesg;
     log_l << telescopeName << "/" << refFreq << "(Hz) combination not recognized." << LogIO::EXCEPTION;

@@ -58,6 +58,9 @@ namespace casa
     casacore::Double getPA(const vi::VisBuffer2& vb);
     void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Complex>& theImg, casacore::Bool writeReIm=false);
     void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Float>& theImg);
+    void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Complex>& theImg, casacore::CoordinateSystem cs_l, casacore::Bool writeReIm=false);
+    void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Float>& theImg, casacore::CoordinateSystem cs_l);
+
     void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Complex>& cf);
     void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::DComplex>& cf);
     void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Float>& cf);
@@ -124,6 +127,7 @@ namespace casa
       
       casacore::Vector<casacore::Int> mapSpwIDToDDID(const VisBuffer2& vb, const casacore::Int& spwID);
       casacore::Vector<casacore::Int> mapSpwIDToPolID(const VisBuffer2& vb, const casacore::Int& spwID);
+      casacore::Vector<casacore::Int> mapAntTypeToAntID(const VisBuffer2& vb);
       void calcIntersection(const casacore::Int blc1[2], const casacore::Int trc1[2], const casacore::Float blc2[2], const casacore::Float trc2[2],
 			    casacore::Float blc[2], casacore::Float trc[2]);
       casacore::Bool checkIntersection(const casacore::Int blc1[2], const casacore::Int trc1[2], const casacore::Float blc2[2], const casacore::Float trc2[2]);

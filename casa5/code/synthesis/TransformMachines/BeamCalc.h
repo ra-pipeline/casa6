@@ -164,6 +164,14 @@ namespace casa
     EVLABeamCalc_NumBandCodes	/* this line last */
   };
 
+  enum MeerKATBeamCalcBandCode{
+    BeamCalc_MeerKAT_UHF = 0,
+    BeamCalc_MeerKAT_L,
+    BeamCalc_MeerKAT_S,
+    
+    MeerKATBeamCalc_NumBandCodes	/* this line last */
+  };
+
 
   enum ALMABeamCalcBandCode{
     BeamCalc_ALMA_1 = 0,

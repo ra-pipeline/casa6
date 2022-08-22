@@ -886,7 +886,7 @@ namespace casa{
  //exit(-1);
 //    skyMuller(buf,shape, inStokes);
 
-    Float Normalizesq,pqscale=1.0;
+    Float Normalizesq;
     Int midx,midy;
     Normalizesq=0;
     midx = shape(0)/2; // This gives the central pixel(not the peak) of RR and LL.
@@ -943,6 +943,11 @@ namespace casa{
 
     Jp(s0)=tmp(s0);Jpq(s0)=tmp(s1);
     Jqp(s0)=tmp(s2);Jq(s0)=tmp(s3);
+
+    float pqscale=100;
+    Jpq *= pqscale;
+    Jqp *= pqscale;
+
     M0=M1=M2=M3=tmp;
     Mbuf = tmp;
     switch (muellerTerm){
@@ -968,10 +973,10 @@ namespace casa{
         Mbuf(s0) = Jpq*conj(Jqp);
         break;
       case 7:
-        Mbuf(s0) = Jpq*conj(Jqp);
+        Mbuf(s0) = Jpq*conj(Jq);
         break;
       case 8:
-        Mbuf(s0) = Jpq*conj(Jq);
+        Mbuf(s0) = Jqp*conj(Jp);
         break;
       case 9:
         Mbuf(s0) = Jqp*conj(Jpq);
@@ -998,8 +1003,8 @@ namespace casa{
     }
     skyJones.put(conj(Mbuf));
     Mbuf.resize();
-    // String name2("MuellerTerm.im"+str(muellerTerm));
-    // storeImg(name2,skyJones);
+    String name2("M"+std::to_string(muellerTerm)+".im");
+    storeImg(name2,skyJones);
 	  // cout<<"muellerTerm : "<< muellerTerm <<"\n";
 //  We will initialize the Mueller rows to zero as per need and then slice and return with only the first slice with written values
       
