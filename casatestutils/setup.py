@@ -82,6 +82,9 @@ import shutil, os
 runtest_path = os.path.join(os.getcwd(),"casatestutils","runtest.py")
 shutil.copyfile("runtest.py", runtest_path)
 
+runtestHelper_path = os.path.join(os.getcwd(),"casatestutils","runtestHelper.py")
+shutil.copyfile("runtestHelper.py", runtestHelper_path)
+
 setuptools.setup(
     name="casatestutils", # Replace with your own username
     version=casatestutils_version,
@@ -106,4 +109,6 @@ setuptools.setup(
 # Delete Copy of File to avoid accidental commit to this location
 if os.path.exists(runtest_path):
     os.remove(runtest_path)
+if os.path.exists(runtestHelper_path):
+    os.remove(runtestHelper_path)
 
