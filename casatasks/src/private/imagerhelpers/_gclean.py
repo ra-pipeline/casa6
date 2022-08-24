@@ -106,14 +106,17 @@ class gclean:
         if 'mask' in msg:
             self._mask = msg['mask']
 
-    def __init__( self, vis, imagename, imsize=[100], cell="1arcsec", specmode='cube', nchan=-1, start='',
-                  width='', interpolation='linear', gridder='standard', pblimit=0.2, deconvolver='hogbom',
-                  niter=0, threshold='0.1Jy', cycleniter=-1, nmajor=1, cyclefactor=1.0, scales=[],
+    def __init__( self, vis, imagename, field='', spw='', imsize=[100], cell=[ ], phasecenter='', stokes='I',
+                  specmode='cube', nchan=-1, start='', width='', interpolation='linear', gridder='standard',
+                  pblimit=0.2, deconvolver='hogbom', niter=0, threshold='0.1Jy', cycleniter=-1, nmajor=1,
+                  cyclefactor=1.0, scales=[], weighting='natural', robust=float(0.5),
                   history_filter=lambda index, arg, history_value: history_value ):
         self._vis = vis
         self._imagename = imagename
         self._imsize = imsize
         self._cell = cell
+        self._phasecenter = phasecenter
+        self._stokes = stokes
         self._specmode = specmode
         self._nchan = nchan
         self._start = start
@@ -132,6 +135,10 @@ class gclean:
         self._exe_cmds = [ ]
         self._history_filter = history_filter
         self._finalized = False
+        self._field = field
+        self._spw = spw
+        self._weighting = weighting
+        self._robust = robust
 
         if len(list(filter(lambda f: os.path.isdir(f) and f.startswith(self._imagename + '.'), os.listdir( os.curdir )))) > 0:
             raise RuntimeError("image files already exist")
@@ -222,17 +229,19 @@ class gclean:
             if self._convergence_result[0] is None:
                 # initial call to tclean(...) creates the initial dirty image with niter=0
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
-                                           specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
-                                           start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                           cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
-                                           
+                                           phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode,
+                                           interpolation=self._interpolation, nchan=self._nchan, start=self._start,
+                                           width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
+                                           cyclefactor=self._cyclefactor, scales=self._scales, field=self._field, spw=self._spw,
+                                           weighting=self._weighting, robust=self._robust, interactive=0,
                                            niter=1, gain=0.000001, calcres=True, restoration=False )
             else:
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
-                                           specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
-                                           start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                           cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
-
+                                           phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode,
+                                           interpolation=self._interpolation, nchan=self._nchan, start=self._start,
+                                           width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
+                                           cyclefactor=self._cyclefactor, scales=self._scales, field=self._field, spw=self._spw,
+                                           weighting=self._weighting, robust=self._robust, interactive=0,
                                            niter=self._niter, restart=True, calcpsf=False, calcres=False, restoration=False,
                                            threshold=self._threshold, cycleniter=self._cycleniter, nmajor=self._nmajor,
                                            maxpsffraction=1, minpsffraction=0, mask=self._mask )
@@ -264,10 +273,11 @@ class gclean:
         if not self._finalized:
             self._finalized = True
             tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
-                                       specmode=self._specmode, interpolation=self._interpolation, nchan=self._nchan,
-                                       start=self._start, width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                       cyclefactor=self._cyclefactor, scales=self._scales, interactive=0,
-
+                                       phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode,
+                                       interpolation=self._interpolation, nchan=self._nchan, start=self._start,
+                                       width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
+                                       cyclefactor=self._cyclefactor, scales=self._scales, field=self._field, spw=self._spw,
+                                       weighting=self._weighting, robust=self._robust, interactive=0,
                                        niter=0, restart=True, calcpsf=False, calcres=False, restoration=True,
                                        mask=self._mask )
         return {
