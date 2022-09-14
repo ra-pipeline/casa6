@@ -5860,7 +5860,7 @@ def recalcYlimits(plotrange, ylimits, amp):
             x1 = len(amp)-1
         if (len(amp) > x1 and x0 < x1):
             newmin = np.min(amp[x0:x1])
-            newmax = np.max(amp[x0:x1]) * UPPER_LIMIT_SCALE_FACTOR
+            newmax = np.max(amp[x0:x1])
             newmin = np.min([ylimits[0],newmin])
             newmax = np.max([ylimits[1],newmax])
             ylimits = [newmin, newmax]
