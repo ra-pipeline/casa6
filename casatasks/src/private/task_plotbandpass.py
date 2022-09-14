@@ -5780,7 +5780,7 @@ def recalcYlimitsFreq(chanrange, ylimits, amp, sideband,plotrange,xchannels,
     # amp is actual data plotted
     # prints file name, line number and function of the caller:
     # print(inspect.stack()[1][1],":",inspect.stack()[1][2],":",inspect.stack()[1][3])
-    UPPER_LIMIT_SCALE_FACTOR = 1.2
+    UPPER_LIMIT_SCALE_FACTOR = 1.2 #
     ylim_debug = False
     if (len(amp) < 1):
         return(pb.ylim()) # ylimits)
