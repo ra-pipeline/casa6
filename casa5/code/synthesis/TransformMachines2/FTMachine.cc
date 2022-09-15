@@ -509,6 +509,8 @@ using namespace casa::vi;
       polMap=-1;
       Int pol=0;
       Bool found=false;
+      cerr << "FTM: nvispol : "<<nvispol <<endl;
+      cerr << "polMap.size : "<<polMap.size() <<endl;
       // First we try matching Stokes in the visibilities to
       // Stokes in the image that we are gridding into.
       for (pol=0;pol<nvispol;pol++) {
@@ -517,6 +519,7 @@ using namespace casa::vi;
         	AlwaysAssert(p<npol, AipsError);
         	polMap(pol)=p;
         	found=true;
+		cerr << "Stokes::type(visPolMap(pol)) :" << Stokes::type(visPolMap(pol))<<endl;
         }
       }
       // If this fails then perhaps we were looking to grid I
@@ -563,8 +566,8 @@ using namespace casa::vi;
 	intpolmap[kk]=Int(visPolMap[kk]);
       }
       pop_p->initCFMaps(intpolmap, polMap);
-
-      cerr << "initmaps polmap "<< polMap << endl;
+      cerr << "initmaps polmap "<< intpolmap << " " << polMap << endl;
+      cerr << "initmaps polmap "<< intpolmap << " " << polMap << endl;
 
 
       

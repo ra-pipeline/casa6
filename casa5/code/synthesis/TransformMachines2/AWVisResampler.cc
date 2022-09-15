@@ -632,6 +632,7 @@ namespace casa{
 				      // ipol.
 				      // Swapping the looping index here so the rows are temporary - PJ 01/06/2022
 				      Vector<int> conjMRow = conjMNdx[ipol];
+
 				      // Vector<int> conjMRow = mNdx[ipol];
 				      //for (uInt mCols=0;mCols<conjMNdx[ipol].nelements(); mCols++)
 
@@ -663,7 +664,7 @@ namespace casa{
 					  // If the vis. vector element is flagged, don't grid it.
 					  if(((*(flagCube_ptr + visVecElement + ichan*nDataPol + irow*nDataPol*nDataChan)))) break;
 
-					  //cerr << "G: " << mCols << "-->" << visVecElement << "-->" << ipol << " " << polMap_p[ipol] << endl;
+					  // cerr << "G: " << mCols << "-->" << visVecElement << "-->" << ipol << " " << polMap_p[ipol] << endl;
 
 					  if(dopsf) nvalue=Complex(*(imgWts_ptr + ichan + irow*nDataChan));
 					  else      nvalue=Complex(*(imgWts_ptr+ichan+irow*nDataChan))*
@@ -845,10 +846,11 @@ namespace casa{
 				}
 			      // Set the polarization plane of the gridded data to use for predicting with the CF from mCols column
 			      //visGridElement=(int)(muellerElement%nDataPol);
-               // This was the source of the w based Q and U gridding error.
-
-               visGridElement=fabs(muellerElement%nDataPol - (nDataPol-1));
+			      // This was the source of the w based Q and U gridding error.
+			      
+			      visGridElement=fabs(muellerElement%nDataPol - (nDataPol-1));
 			      igrdpos[2]=polMap_p[visGridElement];
+			      cerr << "DG: " << visGridElement << "-->" << ipol << " " << polMap_p[visGridElement] << endl;
 			      //
 			      // Compute the incrmenets and center pixel for the current CF
 			      //
