@@ -48,17 +48,18 @@ namespace casa{
 
     for (uInt i=0;i<visPol2ImMap.nelements(); i++) 
       {
+	cfIndices_p.resize(visPol2ImMap.nelements(),true);
 	Int n;
-	if (visPol2ImMap(i) >= 0) 
+	// if (visPol2ImMap(i) >= 0) 
 	  {
 	    n=translateStokesToGeneric(vbPol(i));
-	    cfIndices_p.resize(n+1,true);
+	    cerr << "n in initCFMaps is :" << n <<endl;
 	    if (muellerType_p == DIAGONAL)	  cfIndices_p(n).resize(1);
 	    else if (muellerType_p == FULL)	  cfIndices_p(n).resize(4);
-	
 	    for(uInt j=0;j<cfIndices_p(n).nelements();j++) cfIndices_p(n)(j)=np++;
 	  }
-      }	  
+      }
+    cerr << "cfIndices_p: "<<cfIndices_p<<endl;
   }
   //---------------------------------------------------------------------
   //

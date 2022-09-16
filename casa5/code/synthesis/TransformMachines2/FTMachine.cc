@@ -519,7 +519,7 @@ using namespace casa::vi;
         	AlwaysAssert(p<npol, AipsError);
         	polMap(pol)=p;
         	found=true;
-		cerr << "Stokes::type(visPolMap(pol)) :" << Stokes::type(visPolMap(pol))<<endl;
+		cerr << "Stokes::type(visPolMap(pol)) :" << Stokes::type(visPolMap(pol))<< " p : "<< p << endl;
         }
       }
       // If this fails then perhaps we were looking to grid I

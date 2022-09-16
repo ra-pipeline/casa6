@@ -850,7 +850,7 @@ namespace casa{
 			      
 			      visGridElement=fabs(muellerElement%nDataPol - (nDataPol-1));
 			      igrdpos[2]=polMap_p[visGridElement];
-			      cerr << "DG: " << visGridElement << "-->" << ipol << " " << polMap_p[visGridElement] << endl;
+			      // cerr << "DG: " << visGridElement << "-->" << ipol << " " << polMap_p[visGridElement] << endl;
 			      //
 			      // Compute the incrmenets and center pixel for the current CF
 			      //
