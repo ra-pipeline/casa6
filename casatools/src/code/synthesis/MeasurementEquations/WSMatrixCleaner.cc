@@ -97,7 +97,8 @@ WSMatrixCleaner::WSMatrixCleaner():
   itsOrigDirty( ),
   //itsFusedThreshold(0.0),
   itsBinSizeForSumFlux(4),
-  itsUserLargestScale(-1.0)
+  itsUserLargestScale(-1.0),
+  itsSwitchedToHogbom(false)
 {
   itsScale = 0.0;
   itsScaleXfr.resize(); 
@@ -381,7 +382,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     Float scaleFactor;
     scaleFactor = itsGain;/* * itsStrengthOptimum;*/
     Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
-    modelSub += scaleFactor * itsPeakResidual * scaleSub * 2.5/** 5*/;
+    modelSub += scaleFactor * itsPeakResidual * scaleSub /** 2.5 /** 5*/;
 
     // Now update the residual image
     // PSF * model for aspclean
@@ -923,6 +924,13 @@ void WSMatrixCleaner::makePsfAspen(const Matrix<Float>& psf)
   const Int nx = psfShape_p(0);
   const Int ny = psfShape_p(1);
 
+  if (itsSwitchedToHogbom)
+  {
+    itsScale = 0;
+    itsScale(Int(nx/2), Int(ny/2)) = 1.0;
+
+    return;
+  }
   // aspclean way just to test the framwork 
   //makeScaleImage(itsScale, itsPsfWidth, 1/*itsStrengthOptimum*/, IPosition(2, nx/2, ny/2));
   
@@ -940,24 +948,39 @@ void WSMatrixCleaner::makePsfAspen(const Matrix<Float>& psf)
   Float volume0 = sum(itsScale);
   Float thres = 0.3;
 
+  uint count = 0;
   // threshold the aspen
   for (Int j=0 ; j < ny; ++j)
   {
     for (Int k =0 ; k < nx; ++k)
     {
         itsScale(k,j) =  itsScale(k,j) > thres ? itsScale(k,j) : 0.0;
+        
+        if (itsScale(k,j) > thres)
+          count += 1; 
     }
   }
 
-  // normalize the peak of the psf aspen to 1 
-  // devide it by area of aspen so the unit of model is Jy/pixel  
-  ////itsScale /= maxval; // with this only model is too high
-  Float volume = sum(itsScale);
-  itsScale /= volume;
+  const float radius = 20; //13; //40;//33;
+  if (sqrt(count/3.14) < radius)
+  {
+    itsScale = 0;
+    itsScale(Int(nx/2), Int(ny/2)) = 1.0;
+    cout << "switched to hogbom, radius is " << sqrt(count/3.14) << endl;
+    itsSwitchedToHogbom = true;
+  }
+  else
+  {
+    // normalize the peak of the psf aspen to 1 
+    // devide it by area of aspen so the unit of model is Jy/pixel  
+    ////itsScale /= maxval; // with this only model is too high
+    Float volume = sum(itsScale);
+    itsScale /= volume;
 
-  findMaxAbs(itsScale, maxval, posmax);
-  cout << "normalized psfaspen itsScale max " << maxval << " at " << posmax << endl;  
-  cout << "aspen keeps " << volume/volume0 << " of the flux" << endl;
+    findMaxAbs(itsScale, maxval, posmax);
+    cout << "normalized psfaspen itsScale max " << maxval << " at " << posmax << endl;  
+    cout << "aspen keeps " << volume/volume0 << " of the flux" << endl;
+  }
 
   // 2-step fitting approach. Moffat2d fit and then Gaussian2D fit
   // 1. Moffat2D fit

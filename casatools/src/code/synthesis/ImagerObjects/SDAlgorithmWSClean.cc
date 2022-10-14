@@ -160,14 +160,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsMatResidual = itsCleaner.getterResidual();
     
     // debug
-    Matrix<Float> tempMat1;
+    /*Matrix<Float> tempMat1;
     tempMat1.reference(itsMatResidual);
     cout << "itsMatResidual(1181,1165)" << tempMat1(1181,1665) << endl;
     cout << "itsMatModel(1181,1165)" << tempModel(1181,1665) << endl;
     cout << "writing out residual image within the minor cycle" << endl;
     itsCleaner.writeMatrixToDisk("myresidual", tempMat1);
     cout << "writing out model image within the minor cycle" << endl;
-    itsCleaner.writeMatrixToDisk("mymodel", tempModel);
+    itsCleaner.writeMatrixToDisk("mymodel", tempModel);*/
 
 
     peakresidual = itsCleaner.getterPeakResidual();

@@ -154,6 +154,7 @@ private:
   casacore::Int itsBinSizeForSumFlux ;   // number of bins for histogram of the sum of Flux
   float itsLargestInitScale; // estimated largest initial scale
   float itsUserLargestScale; // user-specified largest initial scale
+  bool itsSwitchedToHogbom;
 };
 
 } //# NAMESPACE CASA - END
