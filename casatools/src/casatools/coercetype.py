@@ -7,13 +7,16 @@ import sys
 import os
 import numpy
 
+ctsys = None
+
 class CasaCoerce:
 
     def __init__(self, *args, **kwargs):
-        self.ctsys = None
+        pass
 
     def set_ctsys(self, util_obj):
-        self.ctsys = util_obj
+        global ctsys
+        ctsys = util_obj
 
     def to_list(self,value):
         if isinstance(value,str):
@@ -123,13 +126,13 @@ class CasaCoerce:
         if os.path.exists(value):
             return value
 
-        if self.ctsys is None:
+        if ctsys is None:
             sys.exit("configuration error in CasaCoerce.expand_path( )...")
 
         ###
         ### cerberus validation is not reentrant...
         ###
-        return self.ctsys._swigobj.resolve(str_encode(value))
+        return ctsys._swigobj.resolve(str_encode(value))
 
     def expand_pathvec(self,value):
         if not isinstance(value,list):
@@ -145,13 +148,13 @@ class CasaCoerce:
         if all([ os.path.exists(v) for v in value ]):
             return value
 
-        if self.ctsys is None:
+        if ctsys is None:
             sys.exit("configuration error in CasaCoerce.expand_pathvec( )...")
 
         ###
         ### cerberus validation is not reentrant...
         ###
-        return [ self.ctsys._swigobj.resolve(str_encode(v)) for v in value ]
+        return [ ctsys._swigobj.resolve(str_encode(v)) for v in value ]
 
 coerce = CasaCoerce( )
 
