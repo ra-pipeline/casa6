@@ -308,6 +308,12 @@ def fetch_tests(work_dir, branch):
 
     repo_path = "https://open-bitbucket.nrao.edu/scm/casa/"
     source_dir = work_dir + "/casasources"
+    # Test if https is restricted
+    p1 = subprocess.Popen(shlex.split("curl -k -X GET https://open-bitbucket.nrao.edu/rest/api/1.0/projects/CASA/repos/casa6"), stdout=subprocess.PIPE)
+    p2 = subprocess.Popen(shlex.split('grep "not permitted"'), stdin=p1.stdout)
+    p2.communicate()
+    if (p2.returncode == 0):
+        repo_path = "ssh://git@open-bitbucket.nrao.edu:7999/casa/"
     if not os.path.exists(source_dir):
         os.makedirs(source_dir)
 
