@@ -31,6 +31,7 @@ import numpy
 from scipy.optimize import curve_fit
 
 from casatasks import sdsidebandsplit
+from casatasks.private import sdutil
 from casatools import ctsys, image, quanta
 
 datapath = ctsys.resolve('unittest/sdsidebandsplit/')
@@ -153,6 +154,8 @@ class sdsidebandsplitTestBase(unittest.TestCase):
         # test signal band image
         imagename = task_param['outfile'] + '.signalband'
         self.check_result(imagename, refcsys, refshape, reference['signal'])
+        self.check_beam(task_param['imagename'], imagename)
+
         # test image band image
         imagename = task_param['outfile'] + '.imageband'
         if task_param['getbothside']:
@@ -169,6 +172,7 @@ class sdsidebandsplitTestBase(unittest.TestCase):
             refcsys.setincrement(-inc, 'spectral')
 
             self.check_result(imagename, refcsys, refshape, reference['image'])
+            self.check_beam(task_param['imagename'], imagename, task_param['refval'])
 
     def get_image(self, imagename, getdata=False, getmask=False):
         """Return image coordinate system object, shape.
@@ -266,6 +270,38 @@ class sdsidebandsplitTestBase(unittest.TestCase):
             self.assertAlmostEqual(csys.increment()['numeric'][i],
                                    ref_csys.increment()['numeric'][i],
                                    ' does not match in dimension %d' % i)
+
+    def check_beam(self, image_list, output_image, refval=None):
+        """Test if proper beam information is set.
+
+        Parameters
+        ----------
+        image_list : List[str]
+            List of input images
+        output_image : str
+            Name of output image
+        refval : Any
+            Reference frequency for imageband image, by default None
+        """
+        for name in image_list:
+            with sdutil.tool_manager(name, image) as ia:
+                ref_beam = ia.restoringbeam()
+            if ref_beam:
+                break
+        else:
+            ref_beam = {}
+
+        with sdutil.tool_manager(output_image, image) as ia:
+            beam = ia.restoringbeam()
+
+        self.assertIsInstance(beam, dict)
+        if ref_beam:
+            self.assertEqual(len(beam), 3)
+            self.assertIn('major', beam)
+            self.assertIn('minor', beam)
+            self.assertIn('positionangle', beam)
+        else:
+            self.assertEqual(len(beam), 0)
 
 
 class failureTestCase(sdsidebandsplitTestBase):
@@ -510,6 +546,27 @@ class standardTestCase(sdsidebandsplitTestBase):
         for val, ref in zip((0.0001, 0.5, 0.9999), (ref_small, ref_mid, ref_large)):
             print('Threshold=%f' % val)
             self.run_test(ref, threshold=val, overwrite=True)
+
+    def test_nobeam(self):
+        """input images do not have beam information"""
+        reference = dict(
+            signal=[SpectralInfo(0, 1500, 4.0, 1.0, 2.86439, 898.70730, 30.33598, 1.09944),
+                    SpectralInfo(1500, 3000, 6.0, 1.0, 4.91510, 2297.94793, 19.555875, 1.10176954)])
+        imagename = self.standard_param['imagename'][:2]
+        signalshift = self.standard_param['signalshift'][:2]
+        imageshift = self.standard_param['imageshift'][:2]
+
+        # remove beam information from input images
+        for name in imagename:
+            with sdutil.table_manager(name, nomodify=False) as tb:
+                imageinfo = tb.getkeyword('imageinfo')
+                self.assertIn('restoringbeam', imageinfo)
+                imageinfo.pop('restoringbeam')
+                tb.putkeyword('imageinfo', imageinfo)
+                self.assertNotIn('restoringbeam', tb.getkeyword('imageinfo'))
+
+        self.run_test(reference, imagename=imagename,
+                      signalshift=signalshift, imageshift=imageshift)
 
 
 class MultiPixTestCase(sdsidebandsplitTestBase):
