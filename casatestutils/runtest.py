@@ -1,7 +1,6 @@
 ########################################################################################################################
 ############################################            Imports            #############################################
 ########################################################################################################################
-
 import argparse
 import os
 import shutil
@@ -12,22 +11,13 @@ import unittest
 import json
 import datetime
 import platform
-
-
-default_timeout = 1800
-sys.path.insert(0,'')
-
+import re
 ########################################################################################################################
 ######################################            Imports / Constants            #######################################
 ########################################################################################################################
 
-# mem mode variables
-HAVE_MEMTEST=True
-MEM = 0
-try:
-    import memTest
-except ImportError:
-    HAVE_MEMTEST = False
+default_timeout = 1800
+sys.path.insert(0,'')
 
 # cov mode variables
 HAVE_COVTEST=True
@@ -38,12 +28,8 @@ except ImportError:
     HAVE_COVTEST = False
 
 # pybot mode variables
-HAVE_ROBOT = True
+
 USE_PYBOT = 0
-try:
-    import robot
-except ImportError:
-    HAVE_ROBOT = False
 
 #### PYTEST IMPORT
 HAVE_PYTEST = True
@@ -52,41 +38,203 @@ try:
 except ImportError:
     HAVE_PYTEST = False
 
-#### NOSE IMPORT
-HAVE_NOSE = True
-try:
-    import nose
-except ImportError:
-    HAVE_NOSE = False
 
 IS_CASA6 = False
 CASA6 = False
-HAVE_CASA6 = False
+verbose = False
 
 # JIRA BRANCH TO CHECKOUT
 JIRA_BRANCH = None
 
-try:
-    from __main__ import default
-    from tasks import *
-    from taskinit import *
-except ImportError:
-    CASA6 = True
-    IS_CASA6 = True
-    HAVE_CASA6 = True
-
-# Use Nose attribute Functionality
-RUN_SUBTEST = False
-
 # Dry run of Tests
 DRY_RUN = False
-
-# Define which tests to run
-whichtests = 0
 
 ########################################################################################################################
 ###########################################            Functions            ############################################
 ########################################################################################################################
+# At the moment, this needs to be a sep function due to repr and escape characters, try/ except for osx
+def write_conftest_linux(filepath):
+    string = """
+import pytest
+import inspect
+import os
+
+@pytest.mark.trylast
+def pytest_configure(config):
+    terminal_reporter = config.pluginmanager.getplugin('terminalreporter')
+    config.pluginmanager.register(TestDescriptionPlugin(terminal_reporter), 'testdescription')
+
+class TestDescriptionPlugin:
+
+    def __init__(self, terminal_reporter):
+        self.terminal_reporter = terminal_reporter
+        self.desc = None
+        self.funcn = None
+
+    def pytest_runtest_protocol(self, item):
+        #from pprint import pprint
+        #d = item.__dict__
+        #pprint(d, indent=2)
+        self.desc = inspect.getdoc(item.obj)
+        #print(item._nodeid)
+        self.funcn = item._nodeid
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_runtest_logstart(self, nodeid, location):
+        #print("Verbosity Level: {}".format(self.terminal_reporter.verbosity))
+        if self.terminal_reporter.verbosity == 0:
+            yield
+            self.terminal_reporter.write(f'\\n{self.funcn} \\n')
+        else:
+            self.terminal_reporter.write('\\n')
+            yield
+            if self.desc:
+                    self.terminal_reporter.write(f'\\n{self.desc} \\n')
+            else:
+                    self.terminal_reporter.write(f'\\n')
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_makereport(item, call):
+        outcome = yield
+        report = outcome.get_result()
+        #print(dir(report))
+        report.start = call.start
+        report.stop = call.stop
+        if report.when=='teardown':
+            filepath = os.path.join(os.getcwd(),'short_summary.log')
+
+            file_obj = open(filepath, 'a' if os.path.isfile(filepath) else 'w')
+            file_obj.write("{} {}\\n".format(report.outcome.upper(), report.nodeid,))
+            file_obj.close()
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_makereport(item, call):
+        outcome = yield
+        report = outcome.get_result()
+        if report.when=='call':
+            filepath = os.path.join(os.getcwd(),'short_summary.log')
+            # write short summary to file
+            file_obj = open(filepath, 'a' if os.path.isfile(filepath) else 'w')
+            file_obj.write("{} {}\\n".format(report.outcome.upper(), report.nodeid))
+            file_obj.close()
+
+            # Write not pass to Textfile
+            if report.outcome != 'passed':
+                file_obj = open(filepath, 'a' if os.path.isfile(filepath) else 'w')
+                file_obj.write("\\tDuration: {}s\\n".format(round(report.duration,5)))
+                if report.outcome == 'failed':
+                    file_obj.write("\\tMessage : {}\\n".format(report.longrepr.reprcrash.message))
+                file_obj.close()
+                filepath = os.path.join(os.path.abspath(os.path.join(os.path.dirname( __file__ ), '..')),'summary_of_failed.log')
+                file_obj = open(filepath, 'a' if os.path.isfile(filepath) else 'w')
+                file_obj.write("{} {}\\n".format(report.outcome.upper(), report.nodeid))
+                file_obj.write("\\tDuration: {}s\\n".format(round(report.duration,5)))
+                if report.outcome == 'failed':
+                    file_obj.write("\\tMessage : {}\\n".format(report.longrepr.reprcrash.message))
+                file_obj.close()
+    """
+    file_obj = open(filepath,'w')
+    file_obj.write(string)
+    file_obj.close()
+
+# At the moment, this needs to be a sep function due to repr and escape characters, try/ except for osx
+def write_conftest_osx(filepath):
+    string = """
+import pytest
+import inspect
+import os
+
+@pytest.mark.trylast
+def pytest_configure(config):
+    terminal_reporter = config.pluginmanager.getplugin('terminalreporter')
+    try:
+        config.pluginmanager.unregister(TestDescriptionPlugin(terminal_reporter), 'testdescription')
+    except:
+        pass
+    config.pluginmanager.register(TestDescriptionPlugin(terminal_reporter), 'testdescription')
+
+class TestDescriptionPlugin:
+
+    def __init__(self, terminal_reporter):
+        self.terminal_reporter = terminal_reporter
+        self.desc = None
+        self.funcn = None
+
+    def pytest_runtest_protocol(self, item):
+        #from pprint import pprint
+        #d = item.__dict__
+        #pprint(d, indent=2)
+        self.desc = inspect.getdoc(item.obj)
+        #print(item._nodeid)
+        self.funcn = item._nodeid
+
+    @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+    def pytest_runtest_logstart(self, nodeid, location):
+        #print("Verbosity Level: {}".format(self.terminal_reporter.verbosity))
+        if self.terminal_reporter.verbosity == 0:
+            yield
+            self.terminal_reporter.write(f'\\n{self.funcn} \\n')
+        else:
+            self.terminal_reporter.write('\\n')
+            yield
+            if self.desc:
+                    self.terminal_reporter.write(f'\\n{self.desc} \\n')
+            else:
+                    self.terminal_reporter.write(f'\\n')
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_makereport(item, call):
+        outcome = yield
+        report = outcome.get_result()
+        if report.when=='call':
+            filepath = os.path.join(os.getcwd(),'short_summary.log')
+            # write short summary to file
+            file_obj = open(filepath, 'a' if os.path.isfile(filepath) else 'w')
+            file_obj.write("{} {}\\n".format(report.outcome.upper(), report.nodeid))
+            file_obj.close()
+
+            # Write not pass to Textfile
+            if report.outcome != 'passed':
+                file_obj = open(filepath, 'a' if os.path.isfile(filepath) else 'w')
+                file_obj.write("\\tDuration: {}s\\n".format(round(report.duration,5)))
+                if report.outcome == 'failed':
+                    file_obj.write("\\tMessage : {}\\n".format(report.longrepr.reprcrash.message))
+                file_obj.close()
+                filepath = os.path.join(os.path.abspath(os.path.join(os.path.dirname( __file__ ), '..')),'summary_of_failed.log')
+                file_obj = open(filepath, 'a' if os.path.isfile(filepath) else 'w')
+                file_obj.write("{} {}\\n".format(report.outcome.upper(), report.nodeid))
+                file_obj.write("\\tDuration: {}s\\n".format(round(report.duration,5)))
+                if report.outcome == 'failed':
+                    file_obj.write("\\tMessage : {}\\n".format(report.longrepr.reprcrash.message))
+                file_obj.close()
+    """
+    file_obj = open(filepath,'w')
+    file_obj.write(string)
+    file_obj.close()
+
+def write_pytestini(filepath, testname):
+    string = """
+[pytest]
+junit_suite_name = '{}'
+    """.format(testname)
+
+    file_obj = open(filepath,'w')
+    file_obj.write(string)
+    file_obj.close()
+
+def update_xml(filename):
+    import xml.etree.ElementTree as ET
+    xmlTree = ET.parse(filename)
+    rootElement = xmlTree.getroot()
+    for element in rootElement.iter():
+        if element.tag == 'testcase':
+            testname = element.attrib['name']
+            testscript = element.attrib['classname'].split(".")[0]
+            testclass = element.attrib['classname'].split(".")[1]
+            #print(name,testscript,testclass)
+            element.set("classname",testscript)
+            element.set("name",'.'.join([testclass,testname]))
+    xmlTree.write(filename,encoding='UTF-8',xml_declaration=True) 
 
 class casa_test:
     def __init__(self,
@@ -118,13 +266,23 @@ class casa_test:
     def __hash__(self):
         return hash(('name', self.name,'path', self.path, 'options', self.options))
 
+def read_conf(conf):
+    with open(conf) as f:
+        lines = [line.rstrip() for line in f]
+    outDict = dict(x.split('==') for x in lines)
+    for key in list(outDict.keys()):
+        if ".dev" in outDict[key]:
+            tag = re.findall(r"a([\s\S]*)$",outDict[key])[0]
+            outDict[key] = "CAS-" + tag.replace(".dev","-")
+    return outDict
+
 def fetch_tests(work_dir, branch):
 
     repo_path = "https://open-bitbucket.nrao.edu/scm/casa/"
     source_dir=work_dir + "/casasources"
     if not os.path.exists(source_dir):
         os.makedirs(source_dir)
-    repositories = ["casampi", "casaplotms", "almatasks", "casa6","casaviewer"]
+    repositories = ["casa6", "casampi", "casaplotms", "almatasks","casaviewer"]
     # All of the repositositories have their tests in different directories
     # so we need a mapping
     def get_repo_test_paths(x):
@@ -139,13 +297,43 @@ def fetch_tests(work_dir, branch):
     # Clone the repository and checkout branch
     for repo in repositories:
         cmd = ("git clone " + repo_path + repo).split()
+        print("Running: ", " ".join(str(x) for x in cmd))
+        try:
+            r = ShellRunner()
+            r.runshell(cmd, default_timeout, source_dir)
+        except:
+            cwd = os.getcwd()
+            os.chdir(source_dir)
+            subprocess.call(cmd, stdout = subprocess.DEVNULL, stderr=subprocess.STDOUT)
+            os.chdir(cwd)
+        if branch != 'master' and repo != 'casa6':
+            cmd = 'git ls-remote --heads {}{} {} | wc -l'.format(repo_path, repo, branch )
+            #print(cmd)
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, shell = True)
+            out = proc.stdout.read()
+            if int(out)== 0: 
+                if repo in ['casaplotserver', 'casaplotms','casaviewer','casampi','almatasks','casatelemetry']:
+                    print("build.conf location: " + source_dir + "/casa6/build.conf" )
+                    branchtag = "tags/{}".format(read_conf(source_dir+"/casa6/build.conf")[repo])
+                    print("branchtag" + branchtag)
+                cmd = ("git checkout " + branchtag).split()
+            else:
+                cmd = ("git checkout " + branch).split()
+        elif branch == 'master' and repo != 'casa6' and os.path.isfile(source_dir+"/casa6/build.conf"):
+            if repo in ['casaplotserver', 'casaplotms','casaviewer','casampi','almatasks','casatelemetry']:
+                branchtag = "tags/{}".format(read_conf(source_dir+"/casa6/build.conf")[repo])
+            cmd = ("git checkout " + branchtag).split()
+        else:
+            cmd = ("git checkout " + branch).split()
         print(cmd)
-        r = ShellRunner()
-        r.runshell(cmd, default_timeout, source_dir)
-        cmd = ("git checkout " + branch).split()
-        print(cmd)
-        r = ShellRunner()
-        r.runshell(cmd, default_timeout, source_dir + "/" + repo)
+        try:
+            r = ShellRunner()
+            r.runshell(cmd, default_timeout, source_dir + "/" + repo)
+        except:
+            cwd = os.getcwd()
+            os.chdir(source_dir + "/" + repo)
+            subprocess.call(cmd, stdout = subprocess.DEVNULL, stderr=subprocess.STDOUT)
+            os.chdir(cwd)
         for x in get_repo_test_paths(repo):
             test_paths.append(source_dir + "/" + x)
     return test_paths
@@ -173,82 +361,16 @@ def readfile(FILE):
 def list_tests():
     print('Full list of unit tests')
     print('-----------------------')
-    if IS_CASA6:
-        git_fetch_casa_tests(os.getcwd() +"/testlist/casa6")
-        gather_all_tests(os.getcwd() +"/testlist/casa6",os.getcwd() +"/testlist/")
-        tests = sorted(os.listdir(os.getcwd() +"/testlist/"))
-        for test in tests:
-            if test.startswith("test"):
-                print(test)
-    else:
-        for t in readfile(LISTofTESTS):
-            print(t)
-
-def git_fetch_casa_tests(path):
-
-    cwd = os.getcwd()
-    if os.path.exists(path):
-        try:
-            os.rmdir(path)
-        except:
-            shutil.rmtree(path)
-    os.makedirs(path)
-
-    os.chdir(path)
-    subprocess.call(["git","init", "--quiet"])
-    FNULL = open(os.devnull, 'w')
-    subprocess.call(["git","remote","add","-f","origin", "https://open-bitbucket.nrao.edu/scm/casa/casa6.git"], stdout=FNULL, stderr=subprocess.STDOUT)
-    subprocess.call(["git","config","core.sparseCheckout","true"])
-
-    print("casatasks/tests/tasks", file=open(".git/info/sparse-checkout", "a"))
-    
-    print("casatools/tests/tools/agentflagger", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/calanalysis", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/componentlist", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/coordsys", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/image", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/imagepol", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/measures", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/ms", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/msmetadata", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/regionmanager", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/sdm", file=open(".git/info/sparse-checkout", "a"))
-    print("casatools/tests/tools/vpmmanager", file=open(".git/info/sparse-checkout", "a"))
-
-    print("casatests/benchmarks", file=open(".git/info/sparse-checkout", "a"))
-    print("casatests/e2e", file=open(".git/info/sparse-checkout", "a"))
-    print("casatests/performance", file=open(".git/info/sparse-checkout", "a"))
-    print("casatests/pipeline", file=open(".git/info/sparse-checkout", "a"))
-    print("casatests/stakeholders", file=open(".git/info/sparse-checkout", "a"))
-
-    subprocess.call(["git","pull","--quiet","origin","master"])
-    os.chdir(cwd)
-
-def git_fetch_casa_tests_branch(path, branch):
-
-    cwd = os.getcwd()
-    if os.path.exists(path):
-        try:
-            os.rmdir(path)
-        except:
-            shutil.rmtree(path)
-    os.makedirs(path)
-
-    os.chdir(path)
-
-    FNULL = open(os.devnull, 'w')
-    print("CHECKING OUT BRANCH: {}".format(branch))
-    subprocess.call(["git","clone", "https://open-bitbucket.nrao.edu/scm/casa/casa6.git"], stdout=FNULL, stderr=subprocess.STDOUT)
-    os.chdir(path + 'casa6')
-    subprocess.call(["git","checkout","{}".format(branch)], stdout=FNULL, stderr=subprocess.STDOUT)
-    shutil.move(path + 'casa6/casatools', path + 'casatools')
-    shutil.move(path + 'casa6/casatasks', path + 'casatasks')
-    shutil.move(path + 'casa6/casatestutils', path + 'casatestutils')
-    shutil.move(path + 'casa6/casatests', path + 'casatests')
-    shutil.move(path + 'casa6/casa5', path + 'casa5')
-    shutil.rmtree(path + 'casa6')
-
-    os.chdir(cwd)
+    if os.path.isdir(os.getcwd() +"/testlist/"):
+        shutil.rmtree(os.getcwd() +"/testlist/")
+    os.makedirs(os.getcwd() +"/testlist/")
+    testpaths = fetch_tests(os.getcwd() +"/testlist/", 'master')
+    for path in testpaths:
+        gather_all_tests(path, os.getcwd() +"/testlist/")
+    tests = sorted(os.listdir(os.getcwd() +"/testlist/"))
+    for test in tests:
+        if test.startswith("test_"):
+            print(test)
 
 
 def gather_all_tests(path, workpath):
@@ -274,19 +396,13 @@ def gather_single_tests(path, workpath,test):
 
 def print_test_classes(testnames):
     for test in testnames:
-        if verbose:
-            pytest.main(["--collect-only", "-q", "-v", test])
-        else:
-            pytest.main(["--collect-only", test])
+        pytest.main(["--collect-only", "-q", "-v", test])
 
 def clean_working_directory(workdir):
 
     print("Cleaning: {}".format(workdir))
     if os.path.exists(workdir):
-        try:
-            os.rmdir(workdir)
-        except:
-            shutil.rmtree(workdir)
+        shutil.rmtree(workdir)
 
 def getname(testfile):
     '''Get the test name from the command-line
@@ -305,41 +421,6 @@ def gettests(testfile):
         temp = testfile[n0+1:n1]
         tests = temp.split(',')
         return tests
-
-def getclasses(tests):
-    if HAVE_PYTEST:
-        for test in tests:
-            if test.endswith(".py"):
-                pytest.main(["--fixtures",test])
-    else:
-        #logger.debug("Start def getclasses()")
-        '''Get the classes of a test script It will copy the test script to /tmp and remove it afterwards'''
-        here = os.getcwd()
-        tmpdir = '/tmp'
-        for filename in testnames:
-            if not filename.startswith("test_"):
-                #print "Cannot Get Classes for Regression Test"
-                #logger.error("Cannot Get Classes for Regression Test: %s",filename)
-                return
-        try:
-            os.chdir(tmpdir)
-            
-            for filename in testnames:
-                tt = UnitTest(filename)
-                tt.copyTest(copyto=tmpdir)
-                classes = tt.getTestClasses(filename)
-                for c in classes:
-                    pprint.pprint('Class '+c.__name__)
-                    for attr, value in c.__dict__.iteritems():
-                        if len(attr) >= len("test") and attr[:len("test")] == "test":
-                            print('\t{}'.format(c(attr)))
-                os.remove(filename+'.py')
-                os.remove(filename+'.pyc')
-            os.chdir(here)
-        except:
-            print('--> ERROR: Cannot copy script to {}'.format(tmpdir))
-            #logger.error('Failed to open file', exc_info=True)
-            return
 
 def haslist(name):
     '''Check if specific list of tests have been requested'''
@@ -373,8 +454,21 @@ def unpack_tarball(pkg, outputdir):
     print(cmd)
     r = ShellRunner()
     output = r.runshell(cmd, default_timeout, cwd=os.getcwd())
-    installpath = outputdir + "/" + os.path.basename(pkg).replace(".tar.xz","")
-    return installpath
+   
+    installpath = None
+    
+    print("outputdir contents:" + outputdir)
+    for root, dirs, files in os.walk(outputdir):
+        for d in dirs:
+            print(" " + d)
+            if d.startswith("casa-"):
+                installpath = d
+                print("installpath: " + installpath)
+        break
+
+    if installpath is None:
+        raise  RuntimeError("Couldn't find a directory that looks like a Casa distribution. Expected directory name to start with 'casa-'")  
+    return outputdir + "/" + installpath
 
 def get_casatestutils_exec_path(pkg_dir):
     # Since runtest is no longer part of casatestutils, this may be removed.
@@ -405,247 +499,228 @@ def unpack_pkg(pkg, work_dir, outputdir):
     if casatestutils_exec_path == None:
         raise Exception("Couldn't find casatestutils")
     return exec_path, casatestutils_exec_path
+    
+def build_xml(outfile, indir):
+    import pathlib
+    import xml.etree.ElementTree as ET
+
+    root = ET.Element("Tests")
+
+    for xml_file in pathlib.Path(indir).glob('**/*.xml'):
+        #print(xml_file)
+        test = str(xml_file).split("/")[-2]
+        #print(test)
+        xmlTree = ET.parse(xml_file)
+        rootElement = xmlTree.getroot()
+        root.append(rootElement)
+        for element in rootElement.iter():
+            if element.tag == 'testsuites':
+                element.set("testsuites",test)
+
+    tree = ET.ElementTree(root)
+    with open (outfile, "wb") as files :
+        tree.write(files, encoding = "UTF-8", xml_declaration = True)
 
 ########################################################################################################################
 ##############################################            Run            ###############################################
 ########################################################################################################################
 
-def run(testnames):
+def run(testnames, branch=None, DRY_RUN=False):
 
-    if IS_CASA6:
-        #sys.path.append(os.path.abspath(os.path.basename(__file__)))
-        if HAVE_PYTEST:
-            cwd = os.getcwd() + "/"
-            workpath = os.getcwd() +"/nosedir/"
-            workdir = os.getcwd() +"/nosedir/"
+    if not HAVE_PYTEST:
+            raise ImportError('No Module Named Pytest. Pytest is Required for runtest.py')
 
-            clean_working_directory(workpath)
-            # Copy Tests to Working Directory
-            os.makedirs(workdir)
+    if HAVE_PYTEST:
+        cwd = os.getcwd() + "/"
+        workpath = os.getcwd() +"/nosedir/"
+        workdir = os.getcwd() +"/nosedir/"
 
-            if RUN_ALL:
-                print("Gathering All Tests")
-                git_fetch_casa_tests( workpath + 'casa6')
-                os.makedirs(workdir + "all/")
-                gather_all_tests(workpath +'casa6/', workdir + "all/")
-                cmd = [ workdir ]
-                cmd = ["--continue-on-collection-errors"] + cmd
-                if verbose:
-                    cmd = ["--verbose"] + cmd
+        clean_working_directory(workpath)
+        # Copy Tests to Working Directory
+        os.makedirs(workdir)
 
+        # Remove Duplicates
+        # Since working directory is based on script name
+        # We need to remove multiple calls to the same script
+        setlist = []
+        for duplicate in list(set([ x.split("/")[-1] for x in testnames])):
+            inlist = True
+            for test in testnames:
+                if duplicate in test:
+                    if inlist:
+                        setlist.append(test)
+                        inlist = False
+        testnames = setlist
+        print("Tests: {}".format(sorted(testnames)))
+        gittest = True
+        if branch ==None:
+            branch = 'master'
+        # Only Checkout When Needed
+        if any([False if ".py" in x else True for x in testnames ]):
+            testpaths = fetch_tests(workdir, branch)
+            os.makedirs(workdir + "tests/")
+            for path in testpaths:
+                gather_all_tests(path, workdir + "tests/")
+            print(workdir + "tests/")
+
+        for testname in testnames:
+            #print(testname)
+            cmd = []
+
+            # Copy Test To nosedir Directory if in cwd
+            if testname.startswith("test"):
+                test = testname
+                # Check if specific tests are requested
+                if "[" and "]" in test:
+                    testname = getname(test)
+                    tests = gettests(test)
+
+                    teststring = ""
+                    if len(tests) == 1:
+                        teststring = tests[0]
+                    elif len(tests) > 1:
+                        print(tests)
+                        teststring = " or ".join(tests)
+
+                    cmd = ["-k {}".format(teststring)] + cmd
+                    test = testname
+
+                # Set up Test Working Directory
+                if not os.path.exists(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])):
+                    print("\nSetting Working Directory: {}".format(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])))
+                    os.makedirs(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
+                    cmd = [ workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]) ] + cmd
+
+                if test.endswith(".py"):
+                    try:
+                        print("Copying: {} to {}".format(test, workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])))
+                        shutil.copy2(test, workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
+                    except:
+                        traceback.print_exc()
+                else:
+                    try:
+                        print("Copying: {} to {}".format(workdir + "tests/",test), workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
+                        shutil.copy2("{}{}.py".format(workdir + "tests/",test), workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
+                    except:
+                        traceback.print_exc()
+                        
+                # https://docs.pytest.org/en/stable/usage.html
+                
+                cmd = ["--verbose"] + ["-ra"] + ["--tb=short"] + cmd
+                if DRY_RUN:
+                    cmd = ["--collect-only"] + cmd
+                
+                if not os.path.isdir(workpath + '/xml/{}/'.format(test if not test.endswith(".py") else test[:-3])):
+                    os.makedirs(workpath + '/xml/{}/'.format(test if not test.endswith(".py") else test[:-3]))
+                xmlfile = workpath + 'xml/{}/nose.xml'.format(test if not test.endswith(".py") else test[:-3])
+
+                cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
+                #print("Running Command: pytest {}".format(cmd))
+                #print("Work Path: {}".format(workpath))
+                if len(os.listdir(workpath)) < 1: # If only the XML dir was created
+                    print("No Tests to Run")
+                    sys.exit()
+                else:
+                    
+                    myworkdir = os.getcwd()
+                    os.chdir("{}".format(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])))
+                    print("Test Directory: {}\n".format(os.getcwd()))
+                    print("Running Command: pytest {}\n".format(cmd))
+                    conf_name = os.path.join(os.getcwd(),"conftest.py")
+                    write_pytestini(os.path.join(os.getcwd(),"pytest.ini"),test if not test.endswith(".py") else test[:-3])
+                    if platform.system() == 'Darwin':
+                        write_conftest_osx(conf_name)
+                    else:
+                        write_conftest_linux(conf_name)
+                    try: 
+                        from casampi.MPIEnvironment import MPIEnvironment
+                        if MPIEnvironment.is_mpi_enabled:
+                            pytest.main(cmd)
+                        else:
+                            subprocess.run([sys.executable,"-m","pytest"] + pytest_args + cmd , env={**os.environ})
+                    except:
+                        subprocess.run([sys.executable,"-m","pytest"] + pytest_args + cmd, env={**os.environ})
+                    update_xml(xmlfile)
+                    os.remove(conf_name)
+                    os.remove(os.path.join(os.getcwd(),"pytest.ini"))
+                    os.chdir(myworkdir)
+
+            ##################################################
+            ########## Real Path ##########
+            ##################################################
+             # Copy Test To nosedir Directory assuming it's in another location
+            elif testname.startswith("/"):
+                testpath = testname.split("[")[0]
+                cmd = []
+                dirname = testname.split("/")[-1]
+                test = dirname
+                if "[" and "]" in test:
+                    testname = getname(test)
+                    tests = gettests(test)
+                    teststring = ""
+                    if len(tests) == 1:
+                        teststring = tests[0]
+                    elif len(tests) > 1:
+                        print(tests)
+                        teststring = " or ".join(tests)
+                    cmd = ["-k {}".format(teststring)] + cmd
+                    dirname = testname
+
+                dirname = "{}".format(dirname if not dirname.endswith(".py") else dirname[:-3])
+
+                # Set up Test Working Directory
+                if not os.path.exists(workdir + "{}/".format(dirname)):
+                    print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
+                    os.makedirs(workdir + "{}/".format(dirname))
+                    cmd = [ workdir + "{}/".format(dirname) ] + cmd
+                try:
+                    shutil.copy2(testpath, workdir + "{}/".format(dirname))
+                except:
+                    traceback.print_exc()
+
+                cmd = ["--verbose"] + ["-ra"] + ["--tb=short"] + cmd
 
                 if DRY_RUN:
                     cmd = ["--collect-only"] + cmd
-                    
-                if not os.path.isdir(workpath + '/xml/all/'):
-                    os.makedirs(workpath +  '/xml/all/')
-                xmlfile = workpath + '/xml/all/nose.xml'
-
-                #########
-                #============================================================ warnings summary =====================================================
-                # ./lib/py/lib/python3.6/site-packages/_pytest/junitxml.py:436
-                # ./lib/py/lib/python3.6/site-packages/_pytest/junitxml.py:436:
-                # PytestDeprecationWarning: The 'junit_family' # default value will change to 'xunit2' in pytest 6.0.
-                # Add 'junit_family=xunit1' to your pytest.ini file to keep the current format in future versions of pytest and silence this warning.
-                #  _issue_warning_captured(deprecated.JUNIT_XML_DEFAULT_FAMILY, config.hook, 2)
-                #########
-                cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + cmd
-
-                if len(os.listdir(workdir + "all/")) == 0:
+                
+                if not os.path.isdir(workpath + '/xml/{}/'.format(dirname)):
+                    os.makedirs(workpath + '/xml/{}/'.format(dirname))
+                xmlfile = workpath + 'xml/{}/nose.xml'.format(dirname)
+                cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
+                if len(os.listdir(workpath)) < 1: # If only the XML dir was created
                     print("No Tests to Run")
+                    sys.exit()
                 else:
-                    print("Running Command: pytest {}".format(cmd))
-                    pytest.main(cmd)
-
-            else:
-                print("Tests: {}".format(testnames))
-                gittest = True
-
-                for testname in testnames:
-                    cmd = []
-
-                    # Copy Test To nosedir Directory if in cwd
-                    if testname.startswith("test"):
-                        test = testname
-                        # Check if specific tests are requested
-                        if "[" and "]" in test:
-                            testname = getname(test)
-                            tests = gettests(test)
-                            #print(testname)
-                            #print(tests)
-
-                            teststring = ""
-                            #print(len(tests))
-                            if len(tests) == 1:
-                                teststring = tests[0]
-                            elif len(tests) > 1:
-                                print(tests)
-                                teststring = " or ".join(tests)
-                            #workdir = os.getcwd() +"/workdir/nosedir/{}/".format(testname)
-                            #os.makedirs(workdir)
-                            #cmd = [ workdir ]
-                            #cmd = [ ".".join([testname,'py']), "-k {}".format(teststring)]
-                            cmd = ["-k {}".format(teststring)] + cmd
-                            test = testname
-
-                        # Set up Test Working Directory
-                        if not os.path.exists(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])):
-                            print("Setting Working Directory: {}".format(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])))
-                            os.makedirs(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
-                            cmd = [ workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]) ] + cmd
-
-                        # Check to see if tests need to be pulled from git. Only needs to be done once
-                        if not test.endswith(".py") and gittest == True:
-                            if JIRA_BRANCH is not None:
-                                git_fetch_casa_tests_branch(workpath + 'casa6/', JIRA_BRANCH)
-                                os.makedirs(workdir + "tests/")
-                                gather_all_tests(workpath +'casa6/', workdir + "tests/")
-                                gittest = False
-
-                            else:
-                                print("Fetching Tests From Git Main Since No Local Test is Given")
-                                git_fetch_casa_tests( workpath + 'casa6/')
-                                os.makedirs(workdir + "tests/")
-                                gather_all_tests(workpath +'casa6/', workdir + "tests/")
-                                gittest = False
-
-                        if test.endswith(".py"):
-                            try:
-                                print("Copying: {} to {}".format(test, workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])))
-                                shutil.copy2(test, workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
-                            except:
-                                traceback.print_exc()
-                        else:
-                            try:
-                                print("Copying: {} to {}".format(workdir + "tests/",test), workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
-                                shutil.copy2("{}{}.py".format(workdir + "tests/",test), workdir + "{}/".format(test if not test.endswith(".py") else test[:-3]))
-                            except:
-                                traceback.print_exc()
-                                
-                        # https://docs.pytest.org/en/stable/usage.html
-                        if verbose:
-                            cmd = ["--verbose"] + ["--tb=long"] + cmd
-                        elif not verbose:
-                            cmd = ["-ra"] + ["--tb=short"] + cmd
-                            #cmd = ["-ra"] + ["--tb=long"] + cmd
-
-                        if DRY_RUN:
-                            cmd = ["--collect-only"] + cmd
-                        
-                        if not os.path.isdir(workpath + '/xml/{}/'.format(test if not test.endswith(".py") else test[:-3])):
-                            os.makedirs(workpath + '/xml/{}/'.format(test if not test.endswith(".py") else test[:-3]))
-                        xmlfile = workpath + 'xml/{}/nose.xml'.format(test if not test.endswith(".py") else test[:-3])
-
-                        #########
-                        #============================================================ warnings summary =====================================================
-                        # ./lib/py/lib/python3.6/site-packages/_pytest/junitxml.py:436
-                        # ./lib/py/lib/python3.6/site-packages/_pytest/junitxml.py:436:
-                        # PytestDeprecationWarning: The 'junit_family' # default value will change to 'xunit2' in pytest 6.0.
-                        # Add 'junit_family=xunit1' to your pytest.ini file to keep the current format in future versions of pytest and silence thiswarning.
-                        #  _issue_warning_captured(deprecated.JUNIT_XML_DEFAULT_FAMILY, config.hook, 2)
-                        #########
-                        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
-                        #print("Running Command: pytest {}".format(cmd))
-                        #print("Work Path: {}".format(workpath))
-                        if len(os.listdir(workpath)) < 1: # If only the XML dir was created
-                            print("No Tests to Run")
-                            sys.exit()
-                        else:
-
-                            myworkdir = os.getcwd()
-                            os.chdir("{}".format(workdir + "{}/".format(test if not test.endswith(".py") else test[:-3])))
-                            print("Test Directory: {}".format(os.getcwd()))
-                            print("Running Command: pytest {}".format(cmd))
+                    myworkdir = os.getcwd()
+                    os.chdir(workdir + "{}/".format(dirname))
+                    print("Test Directory: {}\n".format(os.getcwd()))
+                    print("Running Command: pytest {}\n".format(cmd))
+                    conf_name = os.path.join(os.getcwd(),"conftest.py")
+                    write_pytestini(os.path.join(os.getcwd(),"pytest.ini"),dirname)
+                    if platform.system() == 'Darwin':
+                        write_conftest_osx(conf_name)
+                    else:
+                        write_conftest_linux(conf_name)
+                    try: 
+                        from casampi.MPIEnvironment import MPIEnvironment
+                        if MPIEnvironment.is_mpi_enabled:
                             pytest.main(cmd)
-                            os.chdir(myworkdir)
-
-                    ##################################################
-                    ########## Real Path ##########
-                    ##################################################
-                     # Copy Test To nosedir Directory assuming it's in another location
-                    elif testname.startswith("/"):
-                        testpath = testname.split("[")[0]
-                        cmd = []
-                        dirname = testname.split("/")[-1]
-                        test = dirname
-                        if "[" and "]" in test:
-                            testname = getname(test)
-                            tests = gettests(test)
-                            #print(testname)
-                            #print(tests)
-
-                            teststring = ""
-                            #print(len(tests))
-                            if len(tests) == 1:
-                                teststring = tests[0]
-                            elif len(tests) > 1:
-                                print(tests)
-                                teststring = " or ".join(tests)
-                            #workdir = os.getcwd() +"/workdir/nosedir/{}/".format(testname)
-                            #os.makedirs(workdir)
-                            #cmd = [ workdir ]
-                            #cmd = [ ".".join([testname,'py']), "-k {}".format(teststring)]
-                            cmd = ["-k {}".format(teststring)] + cmd
-                            dirname = testname
-                        
-                        dirname = "{}".format(dirname if not dirname.endswith(".py") else dirname[:-3])
-
-                        # Set up Test Working Directory
-                        if not os.path.exists(workdir + "{}/".format(dirname)):
-                            print("Setting Working Directory: {}".format(workdir + "{}/".format(dirname)))
-                            os.makedirs(workdir + "{}/".format(dirname))
-                            cmd = [ workdir + "{}/".format(dirname) ] + cmd
-                        try:
-                            shutil.copy2(testpath, workdir + "{}/".format(dirname))
-                        except:
-                            traceback.print_exc()
-
-                        if verbose:
-                            cmd = ["--verbose"] + ["--tb=long"] + cmd
-                        elif not verbose:
-                            cmd = ["-ra"] + ["--tb=short"] + cmd
-                            #cmd = ["-ra"] + ["--tb=long"] + cmd
-
-
-                        if DRY_RUN:
-                            cmd = ["--collect-only"] + cmd
-                        
-                        if not os.path.isdir(workpath + '/xml/{}/'.format(dirname)):
-                            os.makedirs(workpath + '/xml/{}/'.format(dirname))
-                        xmlfile = workpath + 'xml/{}/nose.xml'.format(dirname)
-
-                        #########
-                        #============================================================ warnings summary =====================================================
-                        # ./lib/py/lib/python3.6/site-packages/_pytest/junitxml.py:436
-                        # ./lib/py/lib/python3.6/site-packages/_pytest/junitxml.py:436:
-                        # PytestDeprecationWarning: The 'junit_family' # default value will change to 'xunit2' in pytest 6.0.
-                        # Add 'junit_family=xunit1' to your pytest.ini file to keep the current format in future versions of pytest and silence thiswarning.
-                        #  _issue_warning_captured(deprecated.JUNIT_XML_DEFAULT_FAMILY, config.hook, 2)
-                        #########
-                        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
-                        #print("Running Command: pytest {}".format(cmd))
-                        #print("Work Path: {}".format(workpath))
-                        if len(os.listdir(workpath)) < 1: # If only the XML dir was created
-                            print("No Tests to Run")
-                            sys.exit()
                         else:
-                            myworkdir = os.getcwd()
-                            os.chdir(workdir + "{}/".format(dirname))
-                            print("Test Directory: {}".format(os.getcwd()))
-                            print("Running Command: pytest {}".format(cmd))
-                            pytest.main(cmd)
-                            os.chdir(myworkdir)
-            os.chdir(cwd)
-
-        if not HAVE_PYTEST:
-            print("Missing Pytest")
-
+                            subprocess.run([sys.executable,"-m","pytest"] + pytest_args + cmd , env={**os.environ})
+                    except:
+                        subprocess.run([sys.executable,"-m","pytest"] + pytest_args + cmd , env={**os.environ})
+                    update_xml(xmlfile)
+                    os.remove(conf_name)
+                    os.remove(os.path.join(os.getcwd(),"pytest.ini"))
+                    os.chdir(myworkdir)
+        #build_xml(workpath + '/xml/xUnit.xml', workpath + '/xml/')
+        os.chdir(cwd)
 
 ########################################################################################################################
 #######################################            Run Bamboo Option            ########################################
 ########################################################################################################################
 
-def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None, test_paths = [], test_config_path=None, ncores=2, verbosity=False, pmode=None):
+def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None, test_paths = [], test_config_path=None, ncores=2, verbosity=False, pmode=None, tests_to_ignore=None):
 
     if test_list is not None:
         test_list = [x.strip() for x in test_list.split(',')]
@@ -653,8 +728,10 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
         test_group = [x.strip() for x in test_group.split(',')]
 
     # Unpack the distribution
+    print ("run_bamboo")
     print ("Test list: " + str (test_list))
     print ("Test group: " + str (test_group))
+
     if pkg is None:
         raise Exception("Missing pkg")
     if work_dir is None:
@@ -672,6 +749,8 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
     if args.branch == None:
         branch = "master"
 
+    print ("run_bamboo fetch_tests branch" + branch)
+    
     # Clone a default set of repositories to if test paths are not provided from command line
     if len(test_paths) == 0 :
         test_paths = fetch_tests(str(work_dir), branch)
@@ -687,7 +766,6 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
     # Get the actual tests as list
     test_config_elems = test_config['testlist']
 
-    #print(test_config_elems)
     print("Test Paths: ", test_paths)
 
     # Match the test names provided in the JSON file to the actual test locations.
@@ -783,6 +861,15 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
 
     # Run tests
     print("")
+
+    if tests_to_ignore is not None:
+        print("\nTests to Ignore: ",tests_to_ignore )
+        indices = []
+        for i, t in enumerate(tests_to_run):
+            if t.name in tests_to_ignore:
+                indices.append(i)
+        tests_to_run = [v for i,v in enumerate(tests_to_run) if i not in indices]
+
     for test in tests_to_run:
         r = ShellRunner()
         xunit = Xunit()
@@ -792,7 +879,7 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
         if "mpi" in test.options and sys.platform != "darwin" and ( pmode == 'parallel' or pmode == 'both'):
             print("Running test: {} in MPI mode".format(test.name))
             casa_exe = exec_path + "/mpicasa"
-            casaopts = "-n " + str(ncores) + " " + exec_path + "/casa" + " --nogui --nologger --log2term --agg "
+            casaopts = "-n " + str(ncores) + " " + exec_path + "/casa" + " --nogui --nologger --log2term --agg " + rcdir + " "
             assert (test != None)
             cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
             cwd = work_dir + "/" + test.name
@@ -885,25 +972,20 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
 
 if __name__ == "__main__":
 
-    print("HAVE_MEMTEST: {}".format(HAVE_MEMTEST))
     print("HAVE_COVTEST: {}".format(HAVE_COVTEST))
-    print("HAVE_ROBOT: {}".format(HAVE_ROBOT))
     print("HAVE_PYTEST: {}".format(HAVE_PYTEST))
-    print("HAVE_NOSE: {}".format(HAVE_NOSE))
-    print("HAVE_CASA6: {}".format(HAVE_CASA6))
     print("")
-
-    verbose = False
 
     # List of tests to run
     testnames = []
+    test_paths = []
 
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("-a", "--all", action='store_true',help='run all tests defined in trunk/gcwrap/python/scripts/tests/uTest_list.json.')
-    parser.add_argument("-i", "--list",action='store_true',help='print the list of tests & tags defined in ')
+
+    parser.add_argument("-i", "--list",action='store_true',help='print the list of tests & tags defined in component_to_test_map.json')
     parser.add_argument("-v", "--verbose",action='store_true',help="Verbose Test Execution")
     parser.add_argument("-x", "--dry-run",action='store_true',help="dry run Test Execution")
-    parser.add_argument("-s", "--classes",nargs='+',metavar='test',help='print the classes from a test script')
+    parser.add_argument("-s", "--classes",nargs='+',metavar='test',help='print the classes from a test script') # copy of Dry-Run
     parser.add_argument("-f", "--file",nargs='?', type=argparse.FileType('r'),help='run the tests defined in an ASCII file <list>; one test per line')
 
     # Component Arguments
@@ -920,23 +1002,35 @@ if __name__ == "__main__":
     parser.add_argument('-j','--test_group',  help='Filter tests by a comma separated list of components', required=False)
     parser.add_argument('-m','--pmode',  help='Parallelization mode: serial, parallel, both', required=False)
     parser.add_argument('--bamboo', help='Set Bamboo Flag to True',default=False,action='store_true', required=False)
+    parser.add_argument('-r','--rcdir',  help='Casa rcdir', required=False)
 
-    if not IS_CASA6:
-        if "-c" in sys.argv:
-            i = sys.argv.index("-c")
-        args, unknownArgs = parser.parse_known_args(sys.argv[i+2:])
-    else:
-        args, unknownArgs = parser.parse_known_args()
+    parser.add_argument('--ignore_list',  help='map file of tests to ignore', required=False)
+
+    args, unknownArgs = parser.parse_known_args()
     
     print(args)
+
     print("")
+
+    tests_to_ignore = None
+    if args.ignore_list is not None:
+        if args.ignore_list.endswith(".json"):
+            ignore_test_map = json.load(open(args.ignore_list))
+            tests_to_ignore = [x["testScript"].strip() for x in ignore_test_map["testlist"]]
+        else:
+            tests_to_ignore = [x.strip() for x in args.ignore_list.split(",")]
 
     print("Operating system: " +  platform.system())
     print("")
+    rcdir=""
+
+    if args.rcdir is not None:
+        rcdir="--rcdir=" + args.rcdir
+    print("rcdir: " + rcdir)
 
     if args.test_group is not None:
         components = args.test_group
-        components = components.split(",")
+        components = [x.strip() for x in components.split(",")]
         print("Testing Components" + str(components))
         print("")
         
@@ -950,39 +1044,52 @@ if __name__ == "__main__":
                         component_to_test_map = json.load(ctt)
                 except:
                     print("No JSON file to Map")
-            
+            no_test_components = []
             for c in components:
                 _isComponent = False
                 component = c.strip()
                 for myDict in component_to_test_map["testlist"]:
                     #print(component, myDict["testGroup"])
+                    if component in myDict["testGroup"] or component in myDict["testType"]:
+                        _isComponent = True
+                        if (myDict["testScript"] not in testnames):
+                            if tests_to_ignore is not None:
+                                if myDict["testScript"] in tests_to_ignore:
+                                    continue
+                            testnames.append(myDict["testScript"])
+                if not _isComponent:
+                    print("No Tests for Component: {}".format(component))
+                    no_test_components.append(component)
+
+            if len(testnames)==0:
+                if len(no_test_components) > 0:
+                    print("No Test Suite for Component(s): {}".format(no_test_components))
+                print("Generating Suite Using Component 'default'")
+                component = 'default'
+                for myDict in component_to_test_map["testlist"]:
                     if component in myDict["testGroup"]:
                         _isComponent = True
                         testnames.append(myDict["testScript"])
-                if not _isComponent:
-                    print("No Tests for Component: {}".format(component))
 
     if args.verbose:
         verbose = True
     if args.list:
-        list_tests()
-        sys.exit()
+        try:
+            tmp = {}
+            import casatestutils as _;
+            with open("{}/{}".format(_.__path__[0], "component_to_test_map.json")) as ctt:
+                component_to_test_map = json.load(ctt)
+            for myDict in component_to_test_map["testlist"]:
+                tmp[myDict["testScript"]] = myDict["testGroup"]
+            for key, value in tmp.items():
+                print(key,value)
+        except:
+            list_tests()
+        sys.exit(1)
 
     ## Dry Run
-    DRY_RUN = False
-    if args.dry_run:
+    if args.dry_run or (args.classes is not None):
         DRY_RUN = True
-
-    ## RUN ALL
-    RUN_ALL = False
-    if args.all:
-        RUN_ALL = True
-        testnames = ["all"]
-
-    if args.classes is not None:
-        print(args.classes)
-        getclasses(args.classes)
-        os._exit(0)
 
     if args.file is not None:
         #logger.info('Reading Test List from %s: ', args.file)
@@ -996,37 +1103,68 @@ if __name__ == "__main__":
     if args.branch is not None:
         JIRA_BRANCH = args.branch
 
-    test_paths = []
+
     if args.test_paths is not None:
         test_paths = [x.strip() for x in args.test_paths.split(',')]
 
+    temp_storage = []
+    pytest_args = []
     for arg in unknownArgs:
-        
         if arg.startswith(("-", "--")):
-            raise ValueError('unrecognized argument: %s'%(arg))
-            sys.exit()
-        
+            pytest_args.append(arg)
+            #raise ValueError('unrecognized argument: %s'%(arg))
+            #sys.exit()
         else:
-
-            if arg.startswith("test") and not RUN_ALL:
-                testnames.append(arg)
-            # local Path file
-            #elif arg.startswith("./") and arg.endswith(".py") and not RUN_ALL:
-            elif arg.startswith("./") and ".py" in arg and not RUN_ALL:
-
+            if '[' in arg:
+                tests = [x.strip() for x in arg.split("],")]
+                for i in range(len(tests)):
+                    test = tests[i]
+                    if '[' in test and not test.endswith("]"):
+                        tests[i] = tests[i] + "]"
+                for i in range(len(tests)):
+                    test = tests[i]
+                    #print(tests)
+                    if test.find(",") < test.find('['):
+                        temp_storage = temp_storage + test.split(',',1)
+                    else:
+                        temp_storage.append(test)
+                tests = temp_storage
+            else:
+                tests = [x.strip() for x in arg.split(",")]
+            for test in tests:
                 try:
-                    real_path = os.path.realpath(arg[2:])
-                    testnames.append(real_path)
+                    testcases = None
+                    # Check if testcases are provided
+                    if "[" in test:
+                        listarray = test.split("[")
+                        if not listarray[0].endswith(".py"):
+                            testnames.append(test)
+                        else:
+                            test = listarray[0]
+                            testcases = listarray[1]
+                            real_path = os.path.realpath(test)
+                            if ("test_" not in real_path) or  ("test_" not in real_path) or ( os.path.exists(real_path) ==False):
+                                print("{} is not a Test File".format(test))
+                                continue
+                            else:
+                                if testcases is not None: real_path = os.path.realpath(test) + "[" + testcases
+                                testnames.append(real_path)
+
+                    # Check if test is real path are provided
+                    elif test.endswith(".py"):
+                        real_path = os.path.realpath(test)
+                        if ("test_" not in real_path) or  ("test_" not in real_path) or ( os.path.exists(real_path) ==False):
+                            print("{} is not a Test File".format(test))
+                            continue
+                        else:
+                            testnames.append(real_path)
+
+                    # else Assume test exists in bitbucket
+                    else:
+                        testnames.append(test)
                 except:
                     traceback.print_exc()
-
-            elif (arg.startswith("../") or arg.startswith("/"))  and ".py" in arg and not RUN_ALL:
-                try:
-                    real_path = os.path.realpath(arg)
-                    testnames.append(real_path)
-                except:
-                    traceback.print_exc()
-
+    print("Arguments Sent Direct To Pytest : ",pytest_args)
     try:
         if args.bamboo:
             from testrunner.shell_runner import ShellRunner
@@ -1037,11 +1175,13 @@ if __name__ == "__main__":
             print("Test configuration file: " + str(args.test_config))
             print("Number of cores: " + str(args.ncores))
             print("Workdir: " + str(args.work_dir))
+            print("branch: " + str(args.branch))
             pmodes = ['serial','parallel','both']
             if args.pmode not in pmodes:
                 raise Exception("Invalid pmode: '{}'. Valid modes: '{}'".format(args.pmode ,str(pmodes)))
 
-            run_bamboo(args.pkg, args.work_dir, args.branch, args.test_group, args.test_list, test_paths, args.test_config, args.ncores, args.verbose, args.pmode)
+
+            run_bamboo(args.pkg, args.work_dir, args.branch, args.test_group, args.test_list, test_paths, args.test_config, args.ncores, args.verbose, args.pmode, tests_to_ignore)
 
         else:
             #If no tests are given, no subet tag or --all option
@@ -1054,7 +1194,7 @@ if __name__ == "__main__":
                         for root, dirs, files in os.walk(test_path):
                             for file in files:
                                 if file.endswith(".py") and file.startswith("test_"):
-                                     tests.append(os.path.join(root, file))
+                                     tests.append(os.path.realpath(os.path.join(root, file)))
                 else:
                     for test_path in test_paths:
                         #print(test_path)
@@ -1065,20 +1205,25 @@ if __name__ == "__main__":
                             for root, dirs, files in os.walk(test_path):
                                 for file in files:
                                     if file == test:
-                                        tests.append(os.path.join(root, file))
+                                        tests.append(os.path.realpath(os.path.join(root, file)))
                 testnames = tests
 
-            print("Testnames: {}".format(testnames))
-            #print("Test: {}".format(tests))
-            #sys.exit()
+            # This section is duplicate. TO be removed with CAS-13820
+            if tests_to_ignore is not None:
+                print("\nTests to Ignore: ",tests_to_ignore )
+                indices = []
+                for i, t in enumerate(testnames):
+                     if t.split("/")[-1].replace(".py","") in tests_to_ignore:
+                        indices.append(i)
+                testnames = [v for i,v in enumerate(testnames) if i not in indices]
+
             if testnames == [] or len(testnames) == 0:
                 print("List of tests is empty")
                 parser.print_help(sys.stderr)
                 sys.exit(1)
-                #sys.exit()
-                #raise Exception("List of tests is empty")
-            run(testnames)
+
+            print("Running {} Test(s)".format(len(testnames)))
+            run(testnames, args.branch, DRY_RUN)
     except:
         traceback.print_exc()
-
 
