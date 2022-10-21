@@ -5778,9 +5778,6 @@ def recalcYlimitsFreq(chanrange, ylimits, amp, sideband,plotrange,xchannels,
     # Used by plots with xaxis='freq'
     # xchannels are the actual channel numbers of unflagged data, i.e. displayed points
     # amp is actual data plotted
-    # prints file name, line number and function of the caller:
-    # print(inspect.stack()[1][1],":",inspect.stack()[1][2],":",inspect.stack()[1][3])
-    UPPER_LIMIT_SCALE_FACTOR = 1.2 #
     ylim_debug = False
     if (len(amp) < 1):
         return(pb.ylim()) # ylimits)
@@ -5792,7 +5789,7 @@ def recalcYlimitsFreq(chanrange, ylimits, amp, sideband,plotrange,xchannels,
             ylimits = [amp[0]-0.2, amp[0]+0.2]
         else:
             newmin = np.min(amp)
-            newmax = np.max(amp) * UPPER_LIMIT_SCALE_FACTOR
+            newmax = np.max(amp)
             newmin = np.min([ylimits[0],newmin])
             newmax = np.max([ylimits[1],newmax])
             ylimits = [newmin, newmax]
@@ -5810,7 +5807,7 @@ def recalcYlimitsFreq(chanrange, ylimits, amp, sideband,plotrange,xchannels,
             print("len(amp): %d" % (len(amp)))
             print("Examining values: amp[mylist] = %s" % (str(amp[mylist])))
         newmin = np.min(amp[mylist])
-        newmax = np.max(amp[mylist]) * UPPER_LIMIT_SCALE_FACTOR
+        newmax = np.max(amp[mylist])
         newmin = np.min([ylimits[0],newmin])
         newmax = np.max([ylimits[1],newmax])
         #  The following presents a problem with overlays, as it keeps widening forever
@@ -5839,7 +5836,7 @@ def recalcYlimitsFreq(chanrange, ylimits, amp, sideband,plotrange,xchannels,
           print("type(amp) = %s" % (str(type(amp))))
           print("Examining values: amp[mylist] = %s" % (str(amp[mylist])))
       newmin = np.min(amp[mylist])
-      newmax = np.max(amp[mylist]) * UPPER_LIMIT_SCALE_FACTOR
+      newmax = np.max(amp[mylist])
       newmin = np.min([ylimits[0],newmin])
       newmax = np.max([ylimits[1],newmax])
       ylimits = [newmin, newmax]
@@ -5870,6 +5867,7 @@ def recalcYlimits(plotrange, ylimits, amp):
     return(ylimits)
 
 def SetNewYLimits(newylimits):
+#    print("Entered SetNewYLimits with ", newylimits )
     newrange = newylimits[1]-newylimits[0]
     if (newrange > 0):
         pb.ylim([newylimits[0]-0.0*newrange, newylimits[1]+0.0*newrange])
