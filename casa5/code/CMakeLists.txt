@@ -40,6 +40,7 @@ add_definitions(-DUSE_THREADS)                 # new casacore requirement:
                                                # https://github.com/casacore/casacore/commit/2184df898452e1de695a04eb2e785419f707434c
 
 option(USE_CXX11_ABI "Build with C++11 ABI" OFF)
+#option(USE_CXX11_ABI "Build with C++11 ABI" ON)
 
 set( CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/install )
 
@@ -87,7 +88,7 @@ endif( )
 ###
 ### by default, look for Qt4 in the standard places... (with casa01-* RPMs and linux, we avoid system places)...
 ###
-set( qt4 system-qt )
+#set( qt4 system-qt )
 
 enable_language (Fortran)
 
@@ -1207,102 +1208,102 @@ endif( )
 #)
 
 # XML2
-casa_find( LIBXML2
-  VERSION 2.6.16
-  PREFIX_HINTS ${LIBXML2_ROOT_DIR}
-  INCLUDES libxml/xmlversion.h
-  INCLUDES_SUFFIXES libxml2
-  LIBS xml2
-  CPP_VERSION LIBXML_DOTTED_VERSION
-  RUN_VERSION "LIBXML_DOTTED_VERSION; LIBXML_TEST_VERSION;"
-  )
+#casa_find( LIBXML2
+#  VERSION 2.6.16
+#  PREFIX_HINTS ${LIBXML2_ROOT_DIR}
+#  INCLUDES libxml/xmlversion.h
+#  INCLUDES_SUFFIXES libxml2
+#  LIBS xml2
+#  CPP_VERSION LIBXML_DOTTED_VERSION
+#  RUN_VERSION "LIBXML_DOTTED_VERSION; LIBXML_TEST_VERSION;"
+#  )
 
 # XSLT
-casa_find( LIBXSLT
-  VERSION 1.1.17
-  PREFIX_HINTS ${LIBXSLT_ROOT_DIR}
-  INCLUDES libxslt/xsltconfig.h
-  INCLUDES_SUFFIXES libxslt
-  LIBS xslt
-  CPP_VERSION LIBXSLT_DOTTED_VERSION
-  RUN_VERSION "LIBXSLT_DOTTED_VERSION; LIBXSLT_VERSION;"
-  )
+#casa_find( LIBXSLT
+#  VERSION 1.1.17
+#  PREFIX_HINTS ${LIBXSLT_ROOT_DIR}
+#  INCLUDES libxslt/xsltconfig.h
+#  INCLUDES_SUFFIXES libxslt
+#  LIBS xslt
+#  CPP_VERSION LIBXSLT_DOTTED_VERSION
+#  RUN_VERSION "LIBXSLT_DOTTED_VERSION; LIBXSLT_VERSION;"
+#  )
 
 # Do not reuse FindLibXml2.cmake, except this excerpt
-IF (NOT WIN32)
-   # use pkg-config to get the directories and then use these values
-   # in the FIND_PATH() and FIND_LIBRARY() calls
-   FIND_PACKAGE(PkgConfig)
-   PKG_CHECK_MODULES(PC_LIBXML libxml-2.0)
-   SET(LIBXML2_DEFINITIONS ${LIBXML2_DEFINITIONS} ${PC_LIBXML_CFLAGS_OTHER})
-ENDIF (NOT WIN32)
+#IF (NOT WIN32)
+#   # use pkg-config to get the directories and then use these values
+#   # in the FIND_PATH() and FIND_LIBRARY() calls
+#   FIND_PACKAGE(PkgConfig)
+#   PKG_CHECK_MODULES(PC_LIBXML libxml-2.0)
+#   SET(LIBXML2_DEFINITIONS ${LIBXML2_DEFINITIONS} ${PC_LIBXML_CFLAGS_OTHER})
+#ENDIF (NOT WIN32)
 
 
 # QT4  4.3.4 or 4.5.1
 
-if( ${qt4} STREQUAL casa-qt )
-  ### cmake is so lame...
-  if ( EXISTS /opt/casa/02/bin/qmake )
-      set( QT_QMAKE_EXECUTABLE /opt/casa/02/bin/qmake )
-  elseif ( EXISTS /opt/casa/02/libexec/qt4/bin/qmake )
-      set( QT_QMAKE_EXECUTABLE /opt/casa/02/libexec/qt4/bin/qmake )
-  else( )
-      set( QT_QMAKE_EXECUTABLE /usr/lib64/casa/01/bin/qmake )
-  endif( )
-  message( STATUS "Explicitly setting qmake: ${QT_QMAKE_EXECUTABLE}" )
-  set( qt4-version 4.8.5 )
-else()
-  set( qt4-version 4.3.4 )
-endif()
+#if( ${qt4} STREQUAL casa-qt )
+#  ### cmake is so lame...
+#  if ( EXISTS /opt/casa/02/bin/qmake )
+#      set( QT_QMAKE_EXECUTABLE /opt/casa/02/bin/qmake )
+#  elseif ( EXISTS /opt/casa/02/libexec/qt4/bin/qmake )
+#      set( QT_QMAKE_EXECUTABLE /opt/casa/02/libexec/qt4/bin/qmake )
+#  else( )
+#      set( QT_QMAKE_EXECUTABLE /usr/lib64/casa/01/bin/qmake )
+#  endif( )
+#  message( STATUS "Explicitly setting qmake: ${QT_QMAKE_EXECUTABLE}" )
+#  set( qt4-version 4.8.5 )
+#else()
+#  set( qt4-version 4.3.4 )
+#endif()
+#
+#if(CMAKE_SYSTEM_NAME STREQUAL Linux AND EXISTS /usr/lib64/libqwt.so.6 )
+#  find_package(
+#    Qt4 ${qt4-version}
+#    COMPONENTS QtCore QtGui QtDBus QtXml QtUiTools QtSvg QtOpenGL)
+#    set( QT_OPENGL ${QT_QTOPENGL_LIBRARY} )
+#else( )
+#  find_package(
+#    Qt4 ${qt4-version}
+#    COMPONENTS QtCore QtGui QtDBus QtXml QtUiTools QtSvg )
+#endif( )
+#if( NOT QT4_FOUND )
+#  message( FATAL_ERROR "Qt4 could not be found. Please check!" )
+#endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL Linux AND EXISTS /usr/lib64/libqwt.so.6 )
-  find_package(
-    Qt4 ${qt4-version}
-    COMPONENTS QtCore QtGui QtDBus QtXml QtUiTools QtSvg QtOpenGL)
-    set( QT_OPENGL ${QT_QTOPENGL_LIBRARY} )
-else( )
-  find_package(
-    Qt4 ${qt4-version}
-    COMPONENTS QtCore QtGui QtDBus QtXml QtUiTools QtSvg )
-endif( )
-if( NOT QT4_FOUND )
-  message( FATAL_ERROR "Qt4 could not be found. Please check!" )
-endif()
-
-set( QT4_INCLUDE_DIRS ${QT_INCLUDES} CACHE PATH "QT4 include directories" FORCE )
-set( QT4_DEFINITIONS ${QT_DEFINITIONS} -DQT_NO_DEBUG CACHE STRING "QT4 preprocessor flags" FORCE )
-set( QT4_LIBRARIES
-  ${QT_QTCORE_LIBRARY}
-  ${QT_QTGUI_LIBRARY}
-  ${QT_QTDBUS_LIBRARY}
-  ${QT_QTXML_LIBRARY} ${QT_QTUITOOLS_LIBRARY} ${QT_QTSVG_LIBRARY} ${QT_OPENGL}
-  CACHE FILEPATH "QT4 libraries" FORCE )
-list( REMOVE_ITEM QT4_LIBRARIES "optimized" )
-list( REMOVE_ITEM QT4_LIBRARIES "debug" )
-set( QT4_FOUND TRUE CACHE BOOL "Was QT4 found?" )
-
+#set( QT4_INCLUDE_DIRS ${QT_INCLUDES} CACHE PATH "QT4 include directories" FORCE )
+#set( QT4_DEFINITIONS ${QT_DEFINITIONS} -DQT_NO_DEBUG CACHE STRING "QT4 preprocessor flags" FORCE )
+#set( QT4_LIBRARIES
+#  ${QT_QTCORE_LIBRARY}
+#  ${QT_QTGUI_LIBRARY}
+#  ${QT_QTDBUS_LIBRARY}
+#  ${QT_QTXML_LIBRARY} ${QT_QTUITOOLS_LIBRARY} ${QT_QTSVG_LIBRARY} ${QT_OPENGL}
+#  CACHE FILEPATH "QT4 libraries" FORCE )
+#list( REMOVE_ITEM QT4_LIBRARIES "optimized" )
+#list( REMOVE_ITEM QT4_LIBRARIES "debug" )
+#set( QT4_FOUND TRUE CACHE BOOL "Was QT4 found?" )
+#
 # Detecting QT4 takes a bit of time, but does not seem possible to skip.
 # If doing so, then "include( ${QT_USE_FILE} )" does not work (because QT_USE_FILE is not cached?).
 
 
 # QWT (requires Qt)
-casa_find( QWT
-  VERSION 5.1.1
-  INCLUDES qwt_global.h
-  INCLUDES_SUFFIXES qwt qt4/qwt qwt-qt4 qwt5
-  PREFIX_HINTS
-    ${QWT_ROOT_DIR}
-    ${casa_packages}/qwt-5.2.0
-    ${casa_packages}/qwt-5.2.1-svn
-    ${casa_packages}/qwt-5.2.3-svn
-    ${casa_packages}/libexec/qt4
-  LIBS qwt
-  CPP_VERSION QWT_VERSION_STR
-  DEPENDS QT4 )
-
-if (QWT_VERSION VERSION_EQUAL 6 OR QWT_VERSION VERSION_GREATER 6)
-    add_definitions( -DQWT6 )
-endif()
+#casa_find( QWT
+#  VERSION 5.1.1
+#  INCLUDES qwt_global.h
+#  INCLUDES_SUFFIXES qwt qt4/qwt qwt-qt4 qwt5
+#  PREFIX_HINTS
+#    ${QWT_ROOT_DIR}
+#    ${casa_packages}/qwt-5.2.0
+#    ${casa_packages}/qwt-5.2.1-svn
+#    ${casa_packages}/qwt-5.2.3-svn
+#    ${casa_packages}/libexec/qt4
+#  LIBS qwt
+#  CPP_VERSION QWT_VERSION_STR
+#  DEPENDS QT4 )
+#
+#if (QWT_VERSION VERSION_EQUAL 6 OR QWT_VERSION VERSION_GREATER 6)
+#    add_definitions( -DQWT6 )
+#endif()
 
 # Xerces
 casa_find( XERCES
@@ -1410,10 +1411,11 @@ else()
   endif()
 endif()
 
-SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
-SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
-#SET(HPG_LIBRARIES /home/yaghan3/sanjay/HPG_SB/lib64/libhpg.so)
-#SET(HPG_INCLUDE_DIRS /home/yaghan3/sanjay/HPG_SB/include)
+#SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
+#SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
+SET(HPG_LIBRARIES /home/yaghan3/sanjay/HPG_SB/lib64/libhpg.so)
+#SET(HPG_LIBRARIES /home/yaghan3/sanjay/HPG_SB//libhpg/hpg/src/libhpg.so)
+SET(HPG_INCLUDE_DIRS /home/yaghan3/sanjay/HPG_SB/include)
 #SET(PARAFEED_INCLUDES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
 #SET(PARAFEED_LIBRARIES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/lib.activedev/libparafeed.a /lib64/libreadline.so)
 SET(PARAFEED_INCLUDES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.sb_sandbox)
@@ -1423,20 +1425,20 @@ casa_add_module( casatools CASACORE )
 casa_add_module( stdcasa CASACORE )
 casa_add_module( parallel CASACORE )
 casa_add_module( casadbus CASACORE DBUS )
-casa_add_module( casaqt CASACORE QT4 QWT XERCES graphics stdcasa )
+#casa_add_module( casaqt CASACORE QT4 QWT XERCES graphics stdcasa )
 casa_add_module( components stdcasa casatools CASACORE GSL )
 casa_add_module( imageanalysis CASACORE components)
 casa_add_module( asdmstman CASACORE )
 casa_add_module( msvis CASACORE asdmstman ) # WarningsAsErrors)
 casa_add_module( mstransform CASACORE stdcasa imageanalysis msvis atmosphere)
 casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE ${CASAMPI} imageanalysis msvis mstransform LIBSAKURA HPG PARAFEED)
-casa_add_module( flagging CASACORE stdcasa casadbus synthesis casaqt QT4 msvis mstransform)
+#casa_add_module( flagging CASACORE stdcasa casadbus synthesis casaqt QT4 msvis mstransform)
 casa_add_module( spectrallines CASACORE imageanalysis SQLITE)
-casa_add_module( guitools CASACORE QT4 QWT synthesis)
-casa_add_module( display CASACORE WCSLIB QT4 casaqt guitools synthesis imageanalysis stdcasa casadbus spectrallines components)
-casa_add_module( plotms CASACORE QT4 casaqt synthesis )
-casa_add_module( calanalysis CASACORE synthesis )
-casa_add_module( alma CASACORE LIBXML2 LIBXSLT synthesis msvis)
+#casa_add_module( guitools CASACORE QT4 QWT synthesis)
+#casa_add_module( display CASACORE WCSLIB QT4 casaqt guitools synthesis imageanalysis stdcasa casadbus spectrallines components)
+#casa_add_module( plotms CASACORE QT4 casaqt synthesis )
+#casa_add_module( calanalysis CASACORE synthesis )
+#casa_add_module( alma CASACORE LIBXML2 LIBXSLT synthesis msvis)
 #casa_add_module( alma_v3 CASACORE LIBXML2 LIBXSLT synthesis)
 #casa_add_module( oldalma CASACORE LIBXML2 )
 casa_add_module( nrao CASACORE )
@@ -1446,7 +1448,7 @@ casa_add_module( casa_sakura CASACORE LIBSAKURA)
 casa_add_module( singledishfiller CASACORE )
 casa_add_module( singledish CASACORE casa_sakura singledishfiller msvis mstransform)
 casa_add_module( bnmin1 Boost GSL GSLCBLAS CASACORE )
-casa_add_module( air_casawvr CASACORE bnmin1 Boost synthesis WCSLIB CFITSIO LAPACK )
+#casa_add_module( air_casawvr CASACORE bnmin1 Boost synthesis WCSLIB CFITSIO LAPACK )
 casa_add_module( crash )
 
 add_subdirectory( doc/userman )
