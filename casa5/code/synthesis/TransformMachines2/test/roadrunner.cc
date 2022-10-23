@@ -27,37 +27,40 @@
 #define ROADRUNNER_USE_HPG 1
 //#undef ROADRUNNER_USE_MPI 
 
-#include <measures/Measures/Stokes.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
 #include <casa/Arrays/ArrayMath.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Images/PagedImage.h>
-#include <tables/TaQL/ExprNode.h>
-#include <ms/MSSel/MSSelection.h>
-#include <msvis/MSVis/VisibilityIterator2.h>
-#include <msvis/MSVis/VisBuffer2.h>
 #include <casa/namespace.h>
 #include <casa/OS/Directory.h>
 #include <casa/Utilities/Regex.h>
 #include <casa/Logging/LogFilter.h>
+#include <casa/System/ProgressMeter.h>
+
+#include <measures/Measures/Stokes.h>
+#include <coordinates/Coordinates/CoordinateSystem.h>
+#include <images/Images/ImageInterface.h>
+#include <images/Images/PagedImage.h>
+#include <tables/TaQL/ExprNode.h>
+
+#include <ms/MSSel/MSSelection.h>
+#include <msvis/MSVis/VisibilityIterator2.h>
+#include <msvis/MSVis/VisBuffer2.h>
+#include <msvis/MSVis/ViFrequencySelection.h>
+
 #include <synthesis/TransformMachines2/FTMachine.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
-#include <casa/System/ProgressMeter.h>
-#include <msvis/MSVis/ViFrequencySelection.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
-//
-// Following are from the parafeed project
-#include <cl.h> // C++ized version
-#include <clinteract.h>
-
-#ifdef ROADRUNNER_USE_HPG
 # include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 # include <synthesis/TransformMachines2/AWProjectWBFTHPG.h>
 # include <synthesis/TransformMachines2/MakeCFArray.h>
 # include <synthesis/TransformMachines2/ThreadCoordinator.h>
 # include <hpg/hpg.hpp>
-#endif
+
+//
+// Following are from the parafeed project (the UI library)
+//
+#include <cl.h> // C++ized version
+#include <clinteract.h>
+
 #ifdef ROADRUNNER_USE_MPI
 # include <mpi.h>
 #endif
@@ -68,13 +71,12 @@
 #include <future>
 #include <fstream>
 #include <strstream>
-
-//#include <synthesis/TransformMachines2/HPGModelImage.h>
-
+//
+//================================================================================
+//
 using namespace casa;
 using namespace casa::refim;
 using namespace casacore;
-//using namespace casa::test;
 
 #include <synthesis/TransformMachines2/test/rWeightor.cc>
 #include <synthesis/TransformMachines2/test/DataIterations.h>
@@ -140,12 +142,9 @@ createAWPFTMachine(const String ftmName,
   // Construct the appropriate re-sampler.
   //
   CountedPtr<refim::VisibilityResamplerBase> visResampler;
-#ifdef ROADRUNNER_USE_HPG
   if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG(false);
   else visResampler = new refim::AWVisResampler();
-#else // !ROADRUNNER_USE_HPG
   visResampler = new refim::AWVisResampler();
-#endif // ROADRUNNER_USE_HPG
   visResampler->setModelImage(modelImageName);
   //
   // Construct and initialize the CF cache object.
@@ -283,11 +282,8 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       // i=1;clgetIValp("nchan", MSNChan,i);  
       // i=1;clgetIValp("nint", MSNInt,i);  
       i=1;clgetIValp("wplanes", nW,i);  
-#ifdef ROADRUNNER_USE_HPG
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awphpg","awproject"});
-#else // !ROADRUNNER_USE_HPG
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awproject"});
-#endif // ROADRUNNER_USE_HPG
       i=1;clgetSValp("cfcache", CFCache,i);
       i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","snrpsf","residual","predict"});
       i=1;clgetBValp("wbawp", WBAwp,i); 
@@ -1167,7 +1163,7 @@ int main(int argc, char **argv)
 
     log_l << "Done with SPWID list determination" << LogIO::POST;
     spwidList.resize(vb_SPWIDList.size());
-    for(int i=0;i<vb_SPWIDList.size();i++) spwidList[i] = vb_SPWIDList[i];
+    for(uint i=0;i<vb_SPWIDList.size();i++) spwidList[i] = vb_SPWIDList[i];
   }
 
   cerr << "Selected SPW ID list: " << spwidList << endl;
