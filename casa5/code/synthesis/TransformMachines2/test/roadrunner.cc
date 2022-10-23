@@ -29,45 +29,27 @@
 
 #include <measures/Measures/Stokes.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <coordinates/Coordinates/Projection.h>
 #include <casa/Arrays/ArrayMath.h>
 #include <images/Images/ImageInterface.h>
 #include <images/Images/PagedImage.h>
-#include <images/Images/TempImage.h>
-#include <components/ComponentModels/ComponentList.h>
-#include <components/ComponentModels/ComponentShape.h>
-#include <components/ComponentModels/Flux.h>
 #include <tables/TaQL/ExprNode.h>
-#include <measures/Measures/MeasTable.h>
 #include <ms/MSSel/MSSelection.h>
-#include <synthesis/TransformMachines2/SimpleComponentFTMachine.h>
-#include <msvis/MSVis/VisImagingWeight.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <casa/namespace.h>
 #include <casa/OS/Directory.h>
 #include <casa/Utilities/Regex.h>
 #include <casa/Logging/LogFilter.h>
-#include <synthesis/TransformMachines2/test/MakeMS.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
-#include <synthesis/TransformMachines2/EVLAAperture.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
-#include <synthesis/TransformMachines2/VBStore.h>
-#include <images/Images/ImageUtilities.h>
-#include <images/Images/ImageOpener.h>
-#include <images/Images/ImageSummary.h>
 #include <casa/System/ProgressMeter.h>
-#include <casa/OS/Timer.h>
-#include <synthesis/TransformMachines2/CFDefs.h>
-
-#include <cl.h> // C++ized version
-#include <clinteract.h>
 #include <msvis/MSVis/ViFrequencySelection.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
+//
+// Following are from the parafeed project
+#include <cl.h> // C++ized version
+#include <clinteract.h>
 
 #ifdef ROADRUNNER_USE_HPG
 # include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
@@ -90,10 +72,9 @@
 //#include <synthesis/TransformMachines2/HPGModelImage.h>
 
 using namespace casa;
-using namespace casacore;
 using namespace casa::refim;
 using namespace casacore;
-using namespace casa::test;
+//using namespace casa::test;
 
 #include <synthesis/TransformMachines2/test/rWeightor.cc>
 #include <synthesis/TransformMachines2/test/DataIterations.h>
