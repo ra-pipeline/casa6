@@ -144,7 +144,6 @@ createAWPFTMachine(const String ftmName,
   CountedPtr<refim::VisibilityResamplerBase> visResampler;
   if (ftmName == "awphpg") visResampler = new refim::AWVisResamplerHPG(false);
   else visResampler = new refim::AWVisResampler();
-  visResampler = new refim::AWVisResampler();
   visResampler->setModelImage(modelImageName);
   //
   // Construct and initialize the CF cache object.
@@ -283,7 +282,6 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       // i=1;clgetIValp("nint", MSNInt,i);  
       i=1;clgetIValp("wplanes", nW,i);  
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awphpg","awproject"});
-      i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awproject"});
       i=1;clgetSValp("cfcache", CFCache,i);
       i=1;clgetSValp("mode", imagingMode,i); clSetOptions("mode",{"weight","psf","snrpsf","residual","predict"});
       i=1;clgetBValp("wbawp", WBAwp,i); 
