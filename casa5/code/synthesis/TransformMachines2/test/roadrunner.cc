@@ -47,13 +47,13 @@
 
 #include <synthesis/TransformMachines2/FTMachine.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
-#include <synthesis/TransformMachines2/PointingOffsets.h>
+//#include <synthesis/TransformMachines2/PointingOffsets.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
-# include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
-# include <synthesis/TransformMachines2/AWProjectWBFTHPG.h>
-# include <synthesis/TransformMachines2/MakeCFArray.h>
-# include <synthesis/TransformMachines2/ThreadCoordinator.h>
-# include <hpg/hpg.hpp>
+#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
+#include <synthesis/TransformMachines2/AWProjectWBFTHPG.h>
+#include <synthesis/TransformMachines2/MakeCFArray.h>
+#include <synthesis/TransformMachines2/ThreadCoordinator.h>
+#include <hpg/hpg.hpp>
 
 //
 // Following are from the parafeed project (the UI library)
@@ -78,7 +78,7 @@ using namespace casa;
 using namespace casa::refim;
 using namespace casacore;
 
-#include <synthesis/TransformMachines2/test/rWeightor.cc>
+#include <synthesis/TransformMachines2/test/rWeightor.inc>
 #include <synthesis/TransformMachines2/test/DataIterations.h>
 
 std::tuple<CountedPtr<refim::CFCache>,CountedPtr<refim::VisibilityResamplerBase>>
@@ -134,10 +134,14 @@ createAWPFTMachine(const String ftmName,
 									 aTermOn,
 									 psTermOn, true, mTermOn, wbAWP,
 									 false);
-   CountedPtr<refim::PointingOffsets> po = new refim::PointingOffsets();
-   po->setOverSampling(awConvFunc->getOversampling());
-   po->setDoPointing(doPointing);
-   // awConvFunc->setPointingOffsets(po);
+  //
+  // PointingOffsets is now a private object in AWP.
+  //
+  // CountedPtr<refim::PointingOffsets> po = new refim::PointingOffsets();
+  // po->setOverSampling(awConvFunc->getOversampling());
+  // po->setDoPointing(doPointing);
+  // awConvFunc->setPointingOffsets(po);
+
   //
   // Construct the appropriate re-sampler.
   //
@@ -194,12 +198,11 @@ createAWPFTMachine(const String ftmName,
   Quantity rotateOTF(rotatePAStep,"deg");
   static_cast<refim::AWProjectFT &>(*theFT).setObservatoryLocation(observatoryLocation);
   static_cast<refim::AWProjectFT &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
-  // static_cast<refim::AWProjectWBFTHPG &>(*theFT).setObservatoryLocation(observatoryLocation);
-  // static_cast<refim::AWProjectWBFTHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
-  
-  //  theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
-  
-  //// Send in Freq info.
+
+  // Send in Freq info. Reference code for enabling arbitrary
+  // freq. resolution for wbawp imaging (currently it is set to SPW
+  // resolution).
+  //
   // os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
   // theFT->setSpwFreqSelection( mssFreqSel_p );
   // theIFT->setSpwFreqSelection( mssFreqSel_p );
@@ -220,18 +223,15 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
 	float& cellSize, string& stokes, string& refFreqStr,
 	string& phaseCenter, string& weighting,
 	string& rmode, float& robust,
-	//	int& CFBuf,int& CFOverSampling, int& MSNChan,int& MSNInt,
 	string& FTMName, string& CFCache, string& imagingMode,
 	Bool& WBAwp,string& fieldStr, string& spwStr,
 	string& uvDistStr,
-	//float& refFreq, float& freqBW,
 	Bool& doPointing, Bool& normalize,
 	Bool& doPBCorr,
 	Bool& conjBeams,
 	Float& pbLimit,
 	vector<float> &posigdev,
-	Bool& doSPWDataIter,
-	int& msInflationFactor)
+	Bool& doSPWDataIter)
 {
   if (!restart)
     {
@@ -250,7 +250,7 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
     {
       SMap watchPoints; VString exposedKeys;
       int i;
-      MSNBuf="";//OutMSBuf=timeStr=baselineStr=uvdistStr=scanStr=arrayStr=polnStr=stateObsModeStr="";
+      MSNBuf="";
       i=1;clgetSValp("ms", MSNBuf,i);  
       i=1;clgetSValp("imagename", imageName,i);  
       i=1;clgetSValp("modelimagename", modelImageName,i);  
@@ -276,10 +276,6 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetFValp("robust", robust,i);  
       
 
-      // i=1;clgetIValp("cfbuf", CFBuf,i);  
-      // i=1;clgetIValp("oversampling", CFOverSampling,i);  
-      // i=1;clgetIValp("nchan", MSNChan,i);  
-      // i=1;clgetIValp("nint", MSNInt,i);  
       i=1;clgetIValp("wplanes", nW,i);  
       i=1;clgetSValp("ftm", FTMName,i); clSetOptions("ftm",{"awphpg","awproject"});
       i=1;clgetSValp("cfcache", CFCache,i);
@@ -291,11 +287,6 @@ void UI(Bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetBValp("pbcor", doPBCorr,i);
       i=1;clgetBValp("conjbeams", conjBeams,i);
       i=1;clgetFValp("pblimit", pbLimit,i);
-#ifdef ROADRUNNER_SUPPORT_MS_INFLATION
-      i=1;clgetIValp("msinflation", msInflationFactor,i);
-#else // !ROADRUNNER_SUPPORT_MS_INFLATION
-      msInflationFactor = 1;
-#endif // ROADRUNNER_SUPPORT_MS_INFLATION
       InitMap(watchPoints,exposedKeys);
       exposedKeys.push_back("pointingoffsetsigdev");
       watchPoints["1"]=exposedKeys;
@@ -592,28 +583,28 @@ void tpl_initialize(int* argc, char*** argv)
   startTime = std::chrono::steady_clock::now();
   //hpg_initialize();
   libhpg->initialize();
-  UIParams::datatype = UIParams::compute_datatype();
-  mpi_type_commit(&UIParams::datatype);
+  // UIParams::datatype = UIParams::compute_datatype();
+  // mpi_type_commit(&UIParams::datatype);
 }
 
 void tpl_finalize()
 {
-  if (bcastQuitOnExit) {
-    UIParams params;
-    params.doQuit = true;
-    mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
-  }
-  mpi_type_free(&UIParams::datatype);
+  // if (bcastQuitOnExit) {
+  //   UIParams params;
+  //   params.doQuit = true;
+  //   mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
+  // }
+  // mpi_type_free(&UIParams::datatype);
   //hpg_finalize();
   delete libhpg;
   
-  mpi_barrier(MPI_COMM_WORLD);
+  // mpi_barrier(MPI_COMM_WORLD);
   auto endTime = std::chrono::steady_clock::now();
   std::chrono::duration<double> runtime = endTime - startTime;
-  int rank;
-  mpi_comm_rank(MPI_COMM_WORLD, &rank);
-  mpi_finalize();
-  if (rank == 0)
+  // int rank;
+  // mpi_comm_rank(MPI_COMM_WORLD, &rank);
+  // mpi_finalize();
+  // if (rank == 0)
     std::cerr << "roadrunner runtime: " << runtime.count()
               << " sec" << std::endl;
 }
@@ -621,10 +612,10 @@ void tpl_finalize()
 //-------------------------------------------------------------------------
 //
 #ifdef ROADRUNNER_USE_HPG
-static const char* defaultFtmName = "awphpg";
+static const string defaultFtmName = "awphpg";
 #else // !ROADRUNNER_USE_HPG
 
-static const char* defaultFtmName = "awproject";
+static const string defaultFtmName = "awproject";
 #endif // ROADRUNNER_USE_HPG
 //
 //-------------------------------------------------------------------------
@@ -912,6 +903,7 @@ int main(int argc, char **argv)
   //
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
+  // The Factory Settings.
   string MSNBuf,ftmName=defaultFtmName,
     cfCache, fieldStr="", spwStr="*", uvDistStr="",
     imageName, modelImageName,cmplxGridName="",phaseCenter, stokes="I",
@@ -930,71 +922,64 @@ int main(int argc, char **argv)
   Float pbLimit=1e-3;
   Bool doSPWDataIter=false;
   vector<float> posigdev = {300.0,300.0};
-  int msInflationFactor=1;
 
-  int rank;
-  int numRanks;
-  mpi_comm_size(MPI_COMM_WORLD, &numRanks);
-  mpi_comm_rank(MPI_COMM_WORLD, &rank);
-  bool const isRoot = rank == 0;
+  // int rank;
+  // int numRanks;
+  // mpi_comm_size(MPI_COMM_WORLD, &numRanks);
+  // mpi_comm_rank(MPI_COMM_WORLD, &rank);
+  bool const isRoot = true;
 
   // get UI parameter: load on root, then broadcast
-  UIParams params;
-  int nIntDummy=0, nchanDummy=0; // SB NOTE: Ultimately delete these.  They aren't used any more.
-  if (isRoot)
+  // UIParams params;
+  //  if (isRoot)
     {
       // because UI may call std::exit on root, while other ranks go
       // straight to mpi_bcast, we track whether parameter processing
       // completed normally through a global variable, which is used
       // in tpl_finalize() (an exit handler) to complete the bcast if
       // needed
-      bcastQuitOnExit= true;
+      // bcastQuitOnExit= true;
       {
 	UI(restartUI, argc, argv, MSNBuf,imageName, modelImageName,
 	   sowImageExt, cmplxGridName, NX, nW, cellSize,
 	   stokes, refFreqStr, phaseCenter, weighting, rmode, robust,
 	   ftmName,cfCache, imagingMode, WBAwp,fieldStr,spwStr,uvDistStr,
 	   doPointing,normalize,doPBCorr, conjBeams, pbLimit, posigdev,
-	   doSPWDataIter,msInflationFactor);
+	   doSPWDataIter);
       }
       set_terminate(NULL);
       // do some input parameter checking now; return on error before
       // bcastQuitOnExit is set to false ensures bcast completion in
       // that cast
-      if (phaseCenter == "")
-        {
-          cerr << "The phasecenter parameter needs to be set" << endl;
-          return 1;
-        }
-      if (refFreqStr == "")
-        {
-          cerr << "The reffreq parameter needs to be set" << endl;
-          return 1;
-        }
-      if (NX <= 0)
-        {
-          cerr << "The imsize parameter needs to be set to a positive finite value" << endl;
-          return 1;
-        }
-      if (cellSize <= 0)
-        {
-          cerr << "The cellsize parameter needs to be set to a positive finite value" << endl;
-          return 1;
-        }
-      if (numRanks % msInflationFactor != 0)
-        {
-          cerr << "MS inflation factor must divide number of ranks" << endl;
-          return 1;
-        }
+      // if (phaseCenter == "")
+      //   {
+      //     cerr << "The phasecenter parameter needs to be set" << endl;
+      //     return 1;
+      //   }
+      // if (refFreqStr == "")
+      //   {
+      //     cerr << "The reffreq parameter needs to be set" << endl;
+      //     return 1;
+      //   }
+      // if (NX <= 0)
+      //   {
+      //     cerr << "The imsize parameter needs to be set to a positive finite value" << endl;
+      //     return 1;
+      //   }
+      // if (cellSize <= 0)
+      //   {
+      //     cerr << "The cellsize parameter needs to be set to a positive finite value" << endl;
+      //     return 1;
+      //   }
 
-      UIParams rootParams(
-			  MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
-			  imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
-			  refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
-			  cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
-			  normalize, doPBCorr, conjBeams, pbLimit, posigdev,
-			  doSPWDataIter, msInflationFactor);
-      params = rootParams;
+      // UIParams rootParams(
+      // 			  MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
+      // 			  imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
+      // 			  refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
+      // 			  cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
+      // 			  normalize, doPBCorr, conjBeams, pbLimit, posigdev,
+      // 			  doSPWDataIter);
+      // params = rootParams;
     }
 
   libhpg  = (new LibHPG(ftmName=="awphpg"));
@@ -1003,29 +988,29 @@ int main(int argc, char **argv)
   
   bcastQuitOnExit = false;
   // broadcast params
-  mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
-  if (params.doQuit) // quit when root has told us to quit
+  // mpi_bcast(&params, 1, UIParams::datatype, 0, MPI_COMM_WORLD);
+  // if (params.doQuit) // quit when root has told us to quit
 
-  params.unpack(
-    MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
-    imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
-    refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
-    cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
-    normalize, doPBCorr, conjBeams, pbLimit, posigdev,
-    doSPWDataIter, msInflationFactor);
+  // params.unpack(
+  //   MSNBuf, ftmName, cfCache, fieldStr, spwStr, uvDistStr,
+  //   imageName, modelImageName, cmplxGridName, phaseCenter, stokes,
+  //   refFreqStr, weighting, rmode, robust, sowImageExt, imagingMode,
+  //   cellSize, NX, nW, nIntDummy, nchanDummy, WBAwp, restartUI, doPointing,
+  //   normalize, doPBCorr, conjBeams, pbLimit, posigdev,
+  //   doSPWDataIter, msInflationFactor);
   bool const doSow = sowImageExt != "";
   // to prevent using the same image name by all ranks, we insert
   // substrings into the given image name that encode the rank number
   // on all ranks but the root
   string imageNamePrefix =
     imageName.substr(0, imageName.find_last_of("."));
-  if (!isRoot)
-    {
-      string imageNameSuffix =
-        imageName.substr(imageName.find_last_of("."));
-      imageName =
-        imageNamePrefix + "." + std::to_string(rank) + imageNameSuffix;
-    }
+  //  if (!isRoot)
+    // {
+    //   string imageNameSuffix =
+    //     imageName.substr(imageName.find_last_of("."));
+    //   imageName =
+    //     imageNamePrefix + "." + std::to_string(rank) + imageNameSuffix;
+    // }
 
   //
   // -------------------------------------- End of UI -------------------------------------------------------------------
@@ -1039,7 +1024,7 @@ int main(int argc, char **argv)
   // to have the program crash than hang due to uncompleted collective
   // MPI calls. Exception handling could be re-introduced, but only
   // with careful consideration of all MPI function call sequences.
-  unsigned const ranksPerMS = numRanks / msInflationFactor;
+  // unsigned const ranksPerMS = numRanks / msInflationFactor;
 
   {
     Directory dirObj(modelImageName);
@@ -1080,19 +1065,20 @@ int main(int argc, char **argv)
   if (WBAwp && (spwidList.nelements() > 1) && (nW > 1)) // AW-Projection.
     doSPWDataIter=true;  // Allow user to override the decision
 
-  log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
+  //  log_l << "No. of rows selected: " << msInflationFactor * selectedMS.nrow() << LogIO::POST;
+  log_l << "No. of rows selected: " << selectedMS.nrow() << LogIO::POST;
   MS subMS;
-  if (ranksPerMS > 1)
-    {
-      size_t const idx = rank % ranksPerMS;
-      size_t const nRow = selectedMS.nrow();
-      size_t const minRowPerRank = nRow / ranksPerMS;
-      size_t const rem = nRow % ranksPerMS;
-      size_t const offset = idx * minRowPerRank + std::min(idx, rem);
-      size_t const maxRow = minRowPerRank + ((idx < rem) ? 1 : 0);
-      subMS = selectedMS(TableExprNode(), maxRow, offset);
-    }
-  else
+  // if (ranksPerMS > 1)
+  //   {
+  //     size_t const idx = rank % ranksPerMS;
+  //     size_t const nRow = selectedMS.nrow();
+  //     size_t const minRowPerRank = nRow / ranksPerMS;
+  //     size_t const rem = nRow % ranksPerMS;
+  //     size_t const offset = idx * minRowPerRank + std::min(idx, rem);
+  //     size_t const maxRow = minRowPerRank + ((idx < rem) ? 1 : 0);
+  //     subMS = selectedMS(TableExprNode(), maxRow, offset);
+  //   }
+  // else
     {
       subMS = selectedMS;
     }
@@ -1272,7 +1258,7 @@ int main(int argc, char **argv)
     ftm_g->initializeToSky(cgrid, weight, *vb_g);
 
   // barrier needed for accurate elapsed time measurement
-  mpi_barrier(MPI_COMM_WORLD);
+  // mpi_barrier(MPI_COMM_WORLD);
   timer.mark();
 
   CountedPtr<casa::refim::CFStore2> cfs2_l;
@@ -1438,10 +1424,10 @@ int main(int argc, char **argv)
 
   cerr << "Cumulative time in griddingEngine: " << griddingEngine_time << " sec" << endl;
   unsigned long allVol=vol;
-#ifdef ROADRUNNER_USE_MPI 
-  allVol=0;
-  mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
-#endif
+// #ifdef ROADRUNNER_USE_MPI 
+//   allVol=0;
+//   mpi_reduce(&vol, &allVol, 1, MPI_UNSIGNED_LONG, MPI_SUM, 0, MPI_COMM_WORLD);
+// #endif
   log_l << "Total rows processed: " << allVol << LogIO::POST;
   {
     // NB: to be safe, we ensure that value returned by getGridPtr()
@@ -1451,32 +1437,33 @@ int main(int argc, char **argv)
     size_t gridValuesCount;
     auto gridValuesPtr = ftm_g->getGridPtr(gridValuesCount);
     assert((size_t)((int)gridValuesCount) == gridValuesCount);
-    mpi_reduce(
-      (isRoot ? MPI_IN_PLACE : gridValuesPtr.get()),
-      gridValuesPtr.get(),
-      static_cast<int>(gridValuesCount),
-      gridValueDatatype,
-      MPI_SUM,
-      0,
-      MPI_COMM_WORLD);
+    // mpi_reduce(
+    //   (isRoot ? MPI_IN_PLACE : gridValuesPtr.get()),
+    //   gridValuesPtr.get(),
+    //   static_cast<int>(gridValuesCount),
+    //   gridValueDatatype,
+    //   MPI_SUM,
+    //   0,
+    //   MPI_COMM_WORLD);
     if (doSow) {
       // NB: similar caution (as getSumWeightsPtr() value) is
       // warranted for value returned by getGridPtr()
       size_t gridWeightsCount;
       auto gridWeightsPtr = ftm_g->getSumWeightsPtr(gridWeightsCount);
-      mpi_reduce(
-        (isRoot ? MPI_IN_PLACE : gridWeightsPtr.get()),
-        gridWeightsPtr.get(),
-        static_cast<int>(gridWeightsCount),
-        gridWeightDatatype,
-        MPI_SUM,
-        0,
-        MPI_COMM_WORLD);
+      // mpi_reduce(
+      //   (isRoot ? MPI_IN_PLACE : gridWeightsPtr.get()),
+      //   gridWeightsPtr.get(),
+      //   static_cast<int>(gridWeightsCount),
+      //   gridWeightDatatype,
+      //   MPI_SUM,
+      //   0,
+      //   MPI_COMM_WORLD);
     }
   }
 
   // complete the gridding only on the root, after reduction
-  if (isRoot && (imagingMode!="predict"))
+  //if (isRoot && (imagingMode!="predict"))
+  if (imagingMode!="predict")
     {
       griddingTime += timer.real();
       log_l << "Gridding time: " << griddingTime << ". No. of rows processed: " << allVol << ".  Data rate: " << allVol/griddingTime << " rows/s" << LogIO::POST;

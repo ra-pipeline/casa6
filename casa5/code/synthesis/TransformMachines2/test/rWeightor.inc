@@ -1,3 +1,10 @@
+//-*-C++-*-
+//
+// Embedded code in roadrunner.cc put in this file to minimize visual
+// overload by code that should not require attention (or even deeper
+// understanding). This is code extract from CASA systhesis module
+// into a stand-alone function to reduce the dependency graph.
+//
 #include <msvis/MSVis/VisImagingWeight.h>
 //class casa::VisImagingWeight;
 //casa::VisImagingWeight
