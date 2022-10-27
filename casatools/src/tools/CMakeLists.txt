@@ -78,6 +78,8 @@ pkg_check_modules(CASACPP REQUIRED IMPORTED_TARGET casacpp)
 # some tools depend on casacore directly
 pkg_check_modules(CASACORE REQUIRED IMPORTED_TARGET casacore)
 
+pkg_check_modules(GSL REQUIRED IMPORTED_TARGET gsl)
+
 # OpenMP dependency
 find_package(OpenMP)
 
@@ -183,6 +185,10 @@ target_include_directories(casatools PRIVATE ${PRIVATE_INCLUDES})
 # Include SWIG bindings to the includes list of casatools
 target_include_directories(casatools PRIVATE ${CMAKE_SOURCE_DIR}/../../binding/include)
 
+# GSL headers
+MESSAGE( STATUS "GSL INCLUDE DIRS: " ${GSL_INCLUDE_DIRS} )
+target_include_directories(casatools PUBLIC ${GSL_INCLUDE_DIRS})
+
 # CASACPP dependency
 target_link_libraries(casatools PUBLIC PkgConfig::CASACPP)
 
@@ -218,6 +224,7 @@ macro(declare_casatool_component name)
 
   # Add dependencies
   target_link_libraries(${name} PRIVATE PkgConfig::CASACPP)
+  target_link_libraries(${name} PRIVATE PkgConfig::GSL)
   target_link_libraries(${name} PRIVATE casatools)
   target_link_libraries(${name} PRIVATE Python3::Module)
   target_link_libraries(${name} PRIVATE Python3::NumPy)
