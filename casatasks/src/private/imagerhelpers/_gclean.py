@@ -106,10 +106,10 @@ class gclean:
         if 'mask' in msg:
             self._mask = msg['mask']
 
-    def __init__( self, vis, imagename, field='', spw='', imsize=[100], cell=[ ], phasecenter='', stokes='I',
-                  specmode='cube', nchan=-1, start='', width='', interpolation='linear', gridder='standard',
-                  pblimit=0.2, deconvolver='hogbom', niter=0, threshold='0.1Jy', cycleniter=-1, nmajor=1,
-                  cyclefactor=1.0, scales=[], weighting='natural', robust=float(0.5),
+    def __init__( self, vis, imagename, field='', spw='', timerange='', uvrange='', datacolumn='corrected', imsize=[100], cell=[ ], phasecenter='', stokes='I',
+                  specmode='cube', reffreq='', nchan=-1, start='', width='', interpolation='linear', gridder='standard', wprojplanes=int(1),
+                  mosweight=True, psterm=False, wbawp=True, conjbeams=False, usepointing=False, pointingoffsetsigdev=[  ], pblimit=0.2, deconvolver='hogbom', niter=0, threshold='0.1Jy', cycleniter=-1, nmajor=1,
+                  cyclefactor=1.0, scales=[], nterms=int(2), weighting='natural', robust=float(0.5), gain=float(0.1),
                   history_filter=lambda index, arg, history_value: history_value ):
         self._vis = vis
         self._imagename = imagename
@@ -118,11 +118,19 @@ class gclean:
         self._phasecenter = phasecenter
         self._stokes = stokes
         self._specmode = specmode
+        self._reffreq = reffreq
         self._nchan = nchan
         self._start = start
         self._width = width
         self._interpolation = interpolation
         self._gridder = gridder
+        self._wprojplanes = wprojplanes
+        self._mosweight = mosweight
+        self._psterm = psterm
+        self._wbawp = wbawp
+        self._conjbeams = conjbeams
+        self._usepointing = usepointing
+        self._pointingoffsetsigdev = pointingoffsetsigdev
         self._pblimit = pblimit
         self._deconvolver = deconvolver
         self._niter = niter
@@ -132,13 +140,18 @@ class gclean:
         self._cyclefactor = cyclefactor
         self._mask = ''
         self._scales = scales
+        self._nterms = nterms
         self._exe_cmds = [ ]
         self._history_filter = history_filter
         self._finalized = False
         self._field = field
         self._spw = spw
+        self._timerange = timerange
+        self._uvrange = uvrange
+        self._datacolumn = datacolumn
         self._weighting = weighting
         self._robust = robust
+        self._gain = gain
 
         if len(list(filter(lambda f: os.path.isdir(f) and f.startswith(self._imagename + '.'), os.listdir( os.curdir )))) > 0:
             raise RuntimeError("image files already exist")
@@ -220,31 +233,39 @@ class gclean:
 
         See also: gclean.__update_convergence(...)
         """
+        from casatasks import deconvolve
+
         if self._finalized:
             raise StopIteration
         if self._niter < 1:
             print("warning, nothing to run, niter == %s" % self._niter)
             return self._convergence_result
         else:
+            ###
+            ### CALL SEQUENCE:
+            ###       tclean(niter=0),deconvolve(niter=0),tclean(niter=100),deconvolve(niter=0),tclean(niter=100),tclean(niter=0,restoration=True)
+            ###
             if self._convergence_result[0] is None:
                 # initial call to tclean(...) creates the initial dirty image with niter=0
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
-                                           phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode,
-                                           interpolation=self._interpolation, nchan=self._nchan, start=self._start,
-                                           width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                           cyclefactor=self._cyclefactor, scales=self._scales, field=self._field, spw=self._spw,
-                                           weighting=self._weighting, robust=self._robust, interactive=0,
+                                           phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
+                                           gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp, conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation, nchan=self._nchan, start=self._start,
+                                           width=self._width, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit, deconvolver=self._deconvolver,
+                                           cyclefactor=self._cyclefactor, scales=self._scales, nterms=self._nterms, field=self._field, spw=self._spw,
+                                           timerange=self._timerange, uvrange=self._uvrange, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, interactive=0,
                                            niter=1, gain=0.000001, calcres=True, restoration=False )
+                deconvolve( imagename=self._imagename, niter=0, usemask='auto-multithresh', restoration=False )
             else:
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
-                                           phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode,
-                                           interpolation=self._interpolation, nchan=self._nchan, start=self._start,
-                                           width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                           cyclefactor=self._cyclefactor, scales=self._scales, field=self._field, spw=self._spw,
-                                           weighting=self._weighting, robust=self._robust, interactive=0,
+                                           phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
+                                           gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp, conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation, nchan=self._nchan, start=self._start,
+                                           width=self._width, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit, deconvolver=self._deconvolver,
+                                           cyclefactor=self._cyclefactor, scales=self._scales, nterms=self._nterms, field=self._field, spw=self._spw,
+                                           timerange=self._timerange, uvrange=self._uvrange, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, interactive=0,
                                            niter=self._niter, restart=True, calcpsf=False, calcres=False, restoration=False,
                                            threshold=self._threshold, cycleniter=self._cycleniter, nmajor=self._nmajor,
-                                           maxpsffraction=1, minpsffraction=0, mask=self._mask )
+                                           gain=self._gain, maxpsffraction=1, minpsffraction=0, mask=self._mask )
+                deconvolve( imagename=self._imagename, niter=0, usemask='auto-multithresh', restoration=False )
 
             new_summaryminor_rec = gclean.__filter_convergence(tclean_ret['summaryminor'])
             self._convergence_result = ( tclean_ret['stopcode'] if 'stopcode' in tclean_ret else 0,
@@ -260,7 +281,8 @@ class gclean:
 
     async def __anext__( self ):
         loop = asyncio.get_event_loop( )
-        return await loop.run_in_executor( None, self.__reflect_stop )
+        result = await loop.run_in_executor( None, self.__reflect_stop )
+        return result
 
     def __iter__( self ):
         return self
@@ -273,11 +295,11 @@ class gclean:
         if not self._finalized:
             self._finalized = True
             tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
-                                       phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode,
-                                       interpolation=self._interpolation, nchan=self._nchan, start=self._start,
-                                       width=self._width, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                       cyclefactor=self._cyclefactor, scales=self._scales, field=self._field, spw=self._spw,
-                                       weighting=self._weighting, robust=self._robust, interactive=0,
+                                       phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
+                                       gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp, conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation, nchan=self._nchan, start=self._start,
+                                       width=self._width, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit, deconvolver=self._deconvolver,
+                                       cyclefactor=self._cyclefactor, scales=self._scales, nterms=self._nterms, field=self._field, spw=self._spw,
+                                       timerange=self._timerange, uvrange=self._uvrange, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, gain=self._gain, interactive=0,
                                        niter=0, restart=True, calcpsf=False, calcres=False, restoration=True,
                                        mask=self._mask )
         return {
