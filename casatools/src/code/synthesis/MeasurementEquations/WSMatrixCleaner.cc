@@ -66,13 +66,10 @@
 // Additional include files
 #include <algorithm>
 #include <chrono>
+#include <fstream>
+#include <cstdio>
 
-#include<synthesis/MeasurementEquations/WSMatrixCleaner.h>
-
-// for fitting
-#include <casacore/scimath/Fitting/NonLinearFitLM.h>
-#include <casacore/scimath/Functionals/Gaussian2D.h>
-#include <images/Images/PagedImage.h>
+#include <synthesis/MeasurementEquations/WSMatrixCleaner.h>
 
 //for gsl bfgs
 //#include <synthesis/MeasurementEquations/gslobjfunc.h>
@@ -80,40 +77,60 @@
 //using Eigen::VectorXd;
 
 // for alglib
-//#include <synthesis/MeasurementEquations/objfunc_alglib.h>
-//using namespace alglib;
+#include <synthesis/MeasurementEquations/ws_objfunc_alglib.h>
+using namespace alglib;
 
 using namespace casacore;
 using namespace std::chrono;
 namespace casa { //# NAMESPACE CASA - BEGIN
 WSMatrixCleaner::WSMatrixCleaner():
   MatrixCleaner(),
-  //itsInitScaleSizes(0),
-  //itsNInitScales(5),
+  itsInitGaussianScaleSizes(0),
+  itsInitMoffatWidth(0),
+  itsInitMoffatPower(0),
+  //itsAspScaleSizes(0),
+  //itsAspAmplitude(0),
+  itsNInitScales(5),
   itsPsfWidth(0.0),
-  itsOptimumScaleSize(0.0),
+  itsSwitchedToHogbom(false),
+  itsNumHogbomIter(0),
+  itsNthHogbom(0),
+  itsOptimumScale(0),
+  itsOptimumGaussianScaleSize(0.0),
   itsPeakResidual(1000.0), // temp. should this be changed to MAX?
   itsPrevPeakResidual(0.0),
   itsOrigDirty( ),
-  //itsFusedThreshold(0.0),
+  itsFusedThreshold(0.0),
+  itsNumNoChange(0),
   itsBinSizeForSumFlux(4),
   itsUserLargestScale(-1.0),
-  itsSwitchedToHogbom(false)
+  itsGaussianWidth(0.0),
+  itsMoffatWidth(0.0),
+  itsMoffatPower(0.0),
+  itsOptimumMoffatWidth(0.0),
+  itsOptimumMoffatPower(0.0)
 {
-  itsScale = 0.0;
-  itsScaleXfr.resize(); 
-  itsPsfConvScale =0.0;
-
+  itsInitScales.resize(0);
+  itsInitScaleXfrs.resize(0);
+  itsDirtyConvInitScales.resize(0);
+  itsInitScaleMasks.resize(0);
+  itsPsfConvInitScales.resize(0);
+  itsNumIterNoGoodAspen.resize(0);
+  //itsAspCenter.resize(0);
+  itsGoodAspActiveSet.resize(0);
+  itsGoodAspAmplitude.resize(0);
+  itsGoodAspCenter.resize(0);
+  //itsPrevAspActiveSet.resize(0);
+  //itsPrevAspAmplitude.resize(0);
   itsUsedMemoryMB = double(HostInfo::memoryUsed()/2014);
-  //itsNormMethod = casa::refim::SynthesisUtils::getenv("ASP_NORM", itsDefaultNorm);
+  itsNormMethod = casa::refim::SynthesisUtils::getenv("ASP_NORM", itsDefaultNorm);
 }
 
 WSMatrixCleaner::~WSMatrixCleaner()
 {
-  itsScale.resize();
-  itsScaleXfr.resize();
-  itsPsfConvScale.resize();
-
+  destroyAspScales();
+  destroyInitMasks();
+  destroyInitScales();
   if(!itsMask.null())
     itsMask=0;
 }
@@ -136,10 +153,13 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 {
   AlwaysAssert(model.shape()==itsDirty->shape(), AipsError);
 
-  LogIO os(LogOrigin("WSMatrixCleaner", "wsclean()", WHERE));
-  os << LogIO::NORMAL1 << "Wide-scale clean algorithm" << LogIO::POST;
+  LogIO os(LogOrigin("WSMatrixCleaner", "aspclean()", WHERE));
+  os << LogIO::NORMAL1 << "Asp clean algorithm" << LogIO::POST;
 
 
+  //Int scale;
+
+  AlwaysAssert(itsScalesValid, AipsError);
   //no need to use all cores if possible
   Int nth = itsNscales;
 #ifdef _OPENMP
@@ -148,6 +168,92 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 
 #endif
 
+  // Define a subregion for the inner quarter. No longer used
+  /*IPosition blcDirty(model.shape().nelements(), 0);
+  IPosition trcDirty(model.shape()-1);
+
+  if(!itsMask.null())
+  {
+    os << "Cleaning using given mask" << LogIO::POST;
+    if (itsMaskThreshold < 0)
+    {
+        os << LogIO::NORMAL
+           << "Mask thresholding is not used, values are interpreted as weights"
+           <<LogIO::POST;
+    }
+    else
+    {
+      // a mask that does not allow for clean was sent
+      if(noClean_p)
+        return 0;
+
+      os << LogIO::NORMAL
+         << "Cleaning pixels with mask values above " << itsMaskThreshold
+         << LogIO::POST;
+    }
+
+    Int nx=model.shape()(0);
+    Int ny=model.shape()(1);
+
+    AlwaysAssert(itsMask->shape()(0)==nx, AipsError);
+    AlwaysAssert(itsMask->shape()(1)==ny, AipsError);
+    Int xbeg=nx-1;
+    Int ybeg=ny-1;
+    Int xend=0;
+    Int yend=0;
+    for (Int iy=0;iy<ny;iy++)
+    {
+      for (Int ix=0;ix<nx;ix++)
+      {
+        if((*itsMask)(ix,iy)>0.000001)
+        {
+          xbeg=min(xbeg,ix);
+          ybeg=min(ybeg,iy);
+          xend=max(xend,ix);
+          yend=max(yend,iy);
+        }
+      }
+    }
+
+    if (!itsIgnoreCenterBox) // this is false
+    {
+      if((xend - xbeg)>nx/2)
+      {
+        xbeg=nx/4-1; //if larger than quarter take inner of mask
+        os << LogIO::WARN << "Mask span over more than half the x-axis: Considering inner half of the x-axis"  << LogIO::POST;
+      }
+      if((yend - ybeg)>ny/2)
+      {
+        ybeg=ny/4-1;
+        os << LogIO::WARN << "Mask span over more than half the y-axis: Considering inner half of the y-axis" << LogIO::POST;
+      }
+      xend=min(xend,xbeg+nx/2-1);
+      yend=min(yend,ybeg+ny/2-1);
+    }
+
+    blcDirty(0)=xbeg;
+    blcDirty(1)=ybeg;
+    trcDirty(0)=xend;
+    trcDirty(1)=yend;
+  }
+  else
+  {
+    if (itsIgnoreCenterBox) {
+      os << LogIO::NORMAL << "Cleaning entire image" << LogIO::POST;
+      os << LogIO::NORMAL1 << "as per MF/WF" << LogIO::POST; // ???
+    }
+    else {
+      os << "Cleaning inner quarter of the image" << LogIO::POST;
+      for (Int i=0;i<Int(model.shape().nelements());i++)
+      {
+        blcDirty(i)=model.shape()(i)/4;
+        trcDirty(i)=blcDirty(i)+model.shape()(i)/2-1;
+        if(trcDirty(i)<0)
+          trcDirty(i)=1;
+      }
+    }
+  }
+  LCBox centerBox(blcDirty, trcDirty, model.shape());*/
 
   // Start the iteration
   Float totalFlux=0.0;
@@ -159,49 +265,45 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
   float initModelFlux = 0.0;
 
   os <<LogIO::NORMAL3<< "Starting iteration"<< LogIO::POST;
-
+  vector<Float> tempScaleSizes;
   itsIteration = itsStartingIter; // 0
 
-  //Matrix<Float> itsScale = Matrix<Float>(psfShape_p);
-  //Matrix<Complex>itsScaleXfr = Matrix<Complex> ();
+  Matrix<Float> itsScale0 = Matrix<Float>(psfShape_p);
+  Matrix<Complex>itsScaleXfr0 = Matrix<Complex> ();
 
-  // Define a subregion so that the peak is centered genie re-check
-  // genie maybe a subregion is not required for WS since the "scale" is from PSF, not an estimate.
-  // but in this case, itsScale needs to be "masked"
-  // genie need to redefine "support"
+  Matrix<Float> itsScale = Matrix<Float>(psfShape_p);
+  Matrix<Complex>itsScaleXfr = Matrix<Complex> ();
+
+  // Define a subregion so that the peak is centered
   IPosition support(model.shape());
-  //support(0) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(0));
-  //support(1) = max(Int(itsInitScaleSizes[itsNInitScales-1] + 0.5), support(1));
-  support(0) = Int(itsPsfWidth * 20 + 0.5);
-  support(1) = Int(itsPsfWidth * 20 + 0.5);
+  //support(0) = max(Int(itsInitGaussianScaleSizes[itsNInitScales-1] + 0.5), support(0));
+  //support(1) = max(Int(itsInitGaussianScaleSizes[itsNInitScales-1] + 0.5), support(1));
+  // genie temp
+  support(0) = max(Int(300 + 0.5), support(0));
+  support(1) = max(Int(300 + 0.5), support(1));
   IPosition inc(model.shape().nelements(), 1);
 
   // get init peakres
   // this is important so we have correct peakres for each channel in cube imaging
   Float maxVal=0;
+  IPosition posmin((*itsDirty).shape().nelements(), 0);
+  Float minVal=0;
   IPosition posmax((*itsDirty).shape().nelements(), 0);
-  //minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), (*itsMask));
-  //itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
-  if (!itsMask.null())
-    findMaxAbsMask((*itsDirty), (*itsMask), maxVal, posmax);
-  else
-    findMaxAbs((*itsDirty), maxVal, posmax);
-
-  itsPeakResidual = maxVal;
-  itsStrengthOptimum = itsPeakResidual;
-  itsPositionOptimum = posmax;
+  minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
+  itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
 
   vector<Float> vecItsStrengthOptimum;
-  //vector<Float> vecItsOptimumScaleSize;
+  vector<Float> vecItsOptimumScaleSize;
   vecItsStrengthOptimum.clear();
-  //vecItsOptimumScaleSize.clear();
+  vecItsOptimumScaleSize.clear();
 
   // calculate rms residual
   float rms = 0.0;
-  int num = int(model.shape()(0) * model.shape()(1));
-  for (int j = 0; j < model.shape()(1); ++j)
+  // should be masked
+  int num = int((trcDirty(0) -blcDirty(0))* (trcDirty(1) - blcDirty(1))); 
+  for (int j = blcDirty(1); j <= trcDirty(1); ++j)
   {
-    for (int i = 0; i < model.shape()(0); ++i)
+    for (int i = blcDirty(0); i <= trcDirty(0); ++i)
     {
       rms += pow((*itsDirty)(i, j), 2);
     }
@@ -213,7 +315,6 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
   initModelFlux = sum(model); 
   //os << LogIO::NORMAL3 << "initial model flux " << initModelFlux << LogIO::POST; 
 
-
   for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
   {
     //cout << "cur iter " << itsIteration << " max iter is "<< itsMaxNiter << endl;
@@ -221,9 +322,9 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 
     // calculate rms residual
     rms = 0.0;
-    for (int j = 0; j < model.shape()(1); ++j)
+    for (int j = blcDirty(1); j <= trcDirty(1); ++j)
     {
-      for (int i = 0; i < model.shape()(0); ++i)
+      for (int i = blcDirty(0); i <= trcDirty(0); ++i)
       {
         rms += pow((*itsDirty)(i, j), 2);
       }
@@ -231,35 +332,108 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     rms = rms / num;
 
     // make single optimized scale image
-    //os << LogIO::NORMAL3 << "Making optimized scale " << itsOptimumScaleSize << " at location " << itsPositionOptimum << LogIO::POST;
+    os << LogIO::NORMAL3 << "Making optimized scale " << itsOptimumGaussianScaleSize << ", " << itsOptimumMoffatWidth;
+    os << LogIO::NORMAL3 << ", " <<  itsOptimumMoffatPower << " at location " << itsPositionOptimum << LogIO::POST;
 
-    //makeScaleImage(itsScale, itsOptimumScaleSize, itsStrengthOptimum, itsPositionOptimum);
-    
-    // sets itsScale (i.e. PSF "main lobe") 
-    // only needs to be done once at the beginning of the minor cycle 
-    /*makePsfAspen();
-    itsScaleXfr.resize();
-    fft.fft0(itsScaleXfr, itsScale);*/
-    
-    
-    // update peakres
-    itsPrevPeakResidual = itsPeakResidual;
-    maxVal=0;
-    posmax = 0;
-    
-    if (!itsMask.null())
-      findMaxAbsMask((*itsDirty), (*itsMask), maxVal, posmax);
+    if (itsSwitchedToHogbom)
+    {
+      makeScaleImage(itsScale0, 0.0, itsStrengthOptimum, itsPositionOptimum, 0.0, 0.0);
+      fft.fft0(itsScaleXfr0, itsScale0);
+    	itsScale = 0.0;
+    	itsScale = itsScale0;
+    	itsScaleXfr.resize();
+      itsScaleXfr = itsScaleXfr0;
+      vecItsStrengthOptimum.push_back(itsStrengthOptimum);
+      vecItsOptimumScaleSize.push_back(0);
+    }
     else
-      findMaxAbs((*itsDirty), maxVal, posmax);
+    {
+      makeScaleImage(itsScale, itsOptimumGaussianScaleSize, itsStrengthOptimum, itsPositionOptimum, itsOptimumMoffatWidth, itsOptimumMoffatPower);
+      itsScaleXfr.resize();
+      fft.fft0(itsScaleXfr, itsScale);
+      vecItsStrengthOptimum.push_back(itsStrengthOptimum);
+      vecItsOptimumScaleSize.push_back(itsOptimumGaussianScaleSize);
+    }
 
-    itsPeakResidual = maxVal;
-    itsStrengthOptimum = itsPeakResidual;
-    itsPositionOptimum = posmax;
-    os <<LogIO::NORMAL3 << "current peakres " << itsPeakResidual << LogIO::POST;
-    cout << "before: current peakres " << itsPeakResidual << " at " << itsPositionOptimum << endl;
+    // trigger hogbom when
+    // (1) itsStrengthOptimum is small enough & peakres rarely changes or itsPeakResidual is small enough
+    // (2) peakres rarely changes
+    if (itsNormMethod == 1) // only Norm Method 1 needs hogbom for speedup
+    {
+    	//if (!itsSwitchedToHogbom && abs(itsStrengthOptimum) < 0.001) // M31 value - new Asp + gaussian
+      //if (!itsSwitchedToHogbom && abs(itsStrengthOptimum) < 2.8) // M31 value-new asp: 1k->5k
+      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 8e-5 && abs(itsStrengthOptimum) < 1e-4) // G55
+      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 7e-3 && abs(itsStrengthOptimum) < 1e-7) // Points
+      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 0.138) //GSL M100 channel 22
+      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 0.15) // GSL M100 channel 22 & 23 & others
+      //if (!itsSwitchedToHogbom && (abs(itsPeakResidual) < 2.5 || abs(itsStrengthOptimum) < 1e-3)) // GSL, CygA
 
-    vecItsStrengthOptimum.push_back(itsStrengthOptimum);
-    //vecItsOptimumScaleSize.push_back(itsOptimumScaleSize);
+      /*if(!itsSwitchedToHogbom && (abs(itsPeakResidual) < itsFusedThreshold
+         || abs(itsStrengthOptimum) < (5e-4 * itsFusedThreshold)))*/ // GSL, CygA.
+      if(!itsSwitchedToHogbom && (abs(itsPeakResidual) < itsFusedThreshold
+         || ((abs(itsStrengthOptimum) < (5e-4 * itsFusedThreshold)) && (itsNumNoChange >= 2))))
+      	// 5e-4 is a experimental number here assuming under that threshold itsStrengthOptimum is too small to take affect.
+      {
+  	    os << LogIO::NORMAL3 << "Switch to hogbom b/c peak residual or optimum strength is small enough: " << itsFusedThreshold << LogIO::POST;
+  	    
+        bool runlong = false;
+        
+        //option 1: use rms residual to detect convergence
+        if (initRMSResidual > rms && initRMSResidual/rms < 1.5)
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. initial rms " << initRMSResidual << " rms " << rms << LogIO::POST;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01))
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. init model flux " << initModelFlux << " model flux " << modelFlux << LogIO::POST;
+        }*/
+
+        switchedToHogbom(runlong);
+
+        if (itsNumNoChange >= 2)
+          itsNumNoChange = 0;
+      }
+      if (!itsSwitchedToHogbom && itsNumNoChange >= 2)
+      {
+        os << LogIO::NORMAL3 << "Switched to hogbom at iteration "<< ii << " b/c peakres rarely changes" << LogIO::POST;
+        itsNumNoChange = 0;
+
+        os << LogIO::NORMAL3 << "total flux " << totalFlux << " model flux " << sum(model) << LogIO::POST; 
+        bool runlong = false;
+
+        //option 1: use rms residual to detect convergence
+        if (initRMSResidual > rms && initRMSResidual/rms < 1.5)
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. initial rms " << initRMSResidual << " rms " << rms << LogIO::POST;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01))
+        {
+          runlong = true;
+          os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. init model flux " << initModelFlux << " model flux " << modelFlux << LogIO::POST;
+        }*/
+
+        switchedToHogbom(runlong);
+      }
+    }
+
+    if (!itsSwitchedToHogbom)
+    {
+	    if (itsNumIterNoGoodAspen.size() >= 10)
+	  	  itsNumIterNoGoodAspen.pop_front(); // only track the past 10 iters
+	    if (itsOptimumGaussianScaleSize == 0)
+	      itsNumIterNoGoodAspen.push_back(1); // Zhang 2018 fused-Asp approach
+	    else
+	      itsNumIterNoGoodAspen.push_back(0);
+    }
 
     // Now add to the total flux
     totalFlux += (itsStrengthOptimum*itsGain);
@@ -288,12 +462,26 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
             ii << LogIO::POST;
       os << "peakres is " << abs(itsPeakResidual) << LogIO::POST;
       converged = 1;
+      itsSwitchedToHogbom = false;
       os << LogIO::NORMAL3 << "final rms residual " << rms << ", model flux " << sum(model) << LogIO::POST; 
      
       break;
     }
+    //    1. stop if below threshold. 1e-6 is an experimental number
+    if (abs(itsStrengthOptimum) < (1e-6 * itsFusedThreshold))
+    {
+    	//cout << "Reached stopping threshold " << 1e-6 * itsFusedThreshold << " at iteration "<< ii << endl;
+      os << LogIO::NORMAL3 << "Reached stopping threshold " << 1e-6 * itsFusedThreshold << " at iteration "<<
+            ii << LogIO::POST;
+      os <<LogIO::NORMAL3 << "Optimum flux is " << abs(itsStrengthOptimum) << LogIO::POST;
+      converged = 1;
+      itsSwitchedToHogbom = false;
+      os << LogIO::NORMAL3 << "final rms residual " << rms << ", modelflux " << sum(model) << LogIO::POST; 
+
+      break;
+    }
     //    2. negatives on largest scale?
-    /*if ((itsNscales > 1) && itsStopAtLargeScaleNegative &&
+    if ((itsNscales > 1) && itsStopAtLargeScaleNegative &&
     	  itsOptimumScale == (itsNInitScales - 1) &&
         itsStrengthOptimum < 0.0)
 
@@ -301,7 +489,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
       os <<LogIO::NORMAL3 << "Reached negative on largest scale" << LogIO::POST;
       converged = -2;
       break;
-    }*/
+    }
     //  3. stop point mode at work
     if (itsStopPointMode > 0)
     {
@@ -342,6 +530,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
       os << LogIO::NORMAL3 << "minMaximumResidual " << abs(minMaximumResidual) << LogIO::POST;
 
       converged=-3;
+      itsSwitchedToHogbom = false;
       os << LogIO::NORMAL3 << "final rms residual " << rms << ", modelflux " << sum(model) << LogIO::POST;
 
       break;
@@ -357,6 +546,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
          << totalFlux <<LogIO::POST;
     }
 
+
     IPosition blc(itsPositionOptimum - support/2);
     IPosition trc(itsPositionOptimum + support/2 - 1);
     // try 2.5 sigma
@@ -365,36 +555,27 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     IPosition trc(itsPositionOptimum + sigma5 -1);*/
 
     LCBox::verify(blc, trc, inc, model.shape());
-    //IPosition blcPsf(blc); for aspclean
-    //IPosition trcPsf(trc);
-    IPosition blcPsf(blc+itsPositionPeakPsf-itsPositionOptimum);
-    IPosition trcPsf(trc+itsPositionPeakPsf-itsPositionOptimum);
-    LCBox::verify(blcPsf, trcPsf, inc, model.shape());
-    makeBoxesSameSize(blc,trc,blcPsf,trcPsf);
-    cout << "blcPsf " << blcPsf.asVector() << " trcPsf " << trcPsf.asVector() << endl;
-    cout << "blc " << blc.asVector() << " trc " << trc.asVector() << endl;
-
+    IPosition blcPsf(blc);
+    IPosition trcPsf(trc);
     //blcDirty = blc;  // update blcDirty/trcDirty is bad for Asp
     //trcDirty = trc;
 
     // Update the model image
     Matrix<Float> modelSub = model(blc, trc);
     Float scaleFactor;
-    scaleFactor = itsGain;/* * itsStrengthOptimum;*/
+    scaleFactor = itsGain * itsStrengthOptimum;
     Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
-    modelSub += scaleFactor * itsPeakResidual * scaleSub /** 2.5 /** 5*/;
+    modelSub += scaleFactor * scaleSub;
 
     // Now update the residual image
-    // PSF * model for aspclean
-    // PSF * peakres for wsclean
-    /*Matrix<Complex> cWork;
+    // PSF * model
+    Matrix<Complex> cWork;
     cWork = ((*itsXfr)*(itsScaleXfr)); //Asp's
-    itsPsfConvScale.resize(psfShape_p);
+    Matrix<Float> itsPsfConvScale = Matrix<Float>(psfShape_p);
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
-    Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);*/
-    Matrix<Float> psfSub = (*itsPsf)(blcPsf, trcPsf);
-    Matrix<Float> dirtySub = (*itsDirty)(blc,trc);
+    Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
+    Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
 
     /* debug info
     float maxvalue;
@@ -414,34 +595,67 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     os <<LogIO::NORMAL3 << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
 
     // subtract the peak that we found from the dirty image
-    // for wsclean, psf has the scale information, so there is no need of aspen * psf on RHS
-    //dirtySub -= scaleFactor * psfSub;
-    cout << "itsDirty(1181,1165)" << (*itsDirty)(1181,1665) << endl;
-    cout << "model(1181,1165)" << model(1181,1665) << endl;
-    dirtySub -= scaleFactor * itsPeakResidual * psfSub;
+    dirtySub -= scaleFactor * psfSub;
 
 
     // update peakres
     itsPrevPeakResidual = itsPeakResidual;
     maxVal=0;
+    posmin = 0;
+    minVal=0;
     posmax = 0;
-    
-    if (!itsMask.null())
-      findMaxAbsMask((*itsDirty), (*itsMask), maxVal, posmax);
-    else
-      findMaxAbs((*itsDirty), maxVal, posmax);
-
-    itsPeakResidual = maxVal;
-    itsStrengthOptimum = itsPeakResidual;
-    itsPositionOptimum = posmax;
-
+    minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
+    itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
     os <<LogIO::NORMAL3 << "current peakres " << itsPeakResidual << LogIO::POST;
-    cout << "after: current peakres " << maxVal << " at " << posmax << endl;
 
+    if (!itsSwitchedToHogbom &&
+        (fabs(itsPeakResidual - itsPrevPeakResidual) < 1e-4)) //peakres rarely changes
+      itsNumNoChange += 1;
+    //cout << "after: itsDirty optPos " << (*itsDirty)(itsPositionOptimum) << endl;
+
+    // If we switch to hogbom (i.e. only have 0 scale size),
+    // we still need to do the following Aspen update to get the new optimumStrength
+    if (itsSwitchedToHogbom)
+    {
+      if (itsNumHogbomIter == 0)
+      {
+        itsSwitchedToHogbom = false;
+
+        os << LogIO::NORMAL3 << "switched back to Asp." << LogIO::POST;
+
+        //option 1: use rms residual to detect convergence
+        if (!(initRMSResidual > rms && initRMSResidual/rms < 1.5))
+        {
+          os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
+          converged = 1;
+          os << LogIO::NORMAL3 << "initial rms " << initRMSResidual << " final rms residual " << rms << LogIO::POST; 
+
+          break;
+        }
+        //option 2: use model flux to detect convergence
+        /*float modelFlux = 0.0;
+        modelFlux = sum(model);
+        if (!(initModelFlux != 0 && (abs(initModelFlux - modelFlux)/initModelFlux < 0.01)))
+        {
+          os << "Reached convergence at iteration "<< ii << " b/c hogbom finished" << LogIO::POST;
+          converged = 1;
+          os << LogIO::NORMAL3 << "initial model flux " << initModelFlux << " final model flux " << modelFlux << LogIO::POST; 
+
+          break;
+        }*/
+      }
+      else
+        itsNumHogbomIter -= 1;
+    }
+
+    tempScaleSizes.clear();
+    tempScaleSizes = getActiveSetAspen();
+    tempScaleSizes.push_back(0.0); // put 0 scale
+    defineAspScales(tempScaleSizes);
   }
   // End of iteration
 
-   /*vector<Float> sumFluxByBins(itsBinSizeForSumFlux,0.0);
+   vector<Float> sumFluxByBins(itsBinSizeForSumFlux,0.0);
    vector<Float> rangeFluxByBins(itsBinSizeForSumFlux+1,0.0);
 
    getFluxByBins(vecItsOptimumScaleSize,vecItsStrengthOptimum,itsBinSizeForSumFlux,sumFluxByBins,rangeFluxByBins);
@@ -453,8 +667,11 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
   for (Int ii = 0; ii < itsBinSizeForSumFlux ; ii++)
   {
     os << " Bin " << ii << "(" << rangeFluxByBins[ii] * itsGain << " , " << rangeFluxByBins[ii+1] * itsGain << "). Sum of Flux : " << sumFluxByBins[ii] * itsGain << LogIO :: POST;
-  }*/
+  }
 
+  // memory used
+  //itsUsedMemoryMB = double(HostInfo::memoryUsed()/1024);
+  //cout << "Memory allocated in aspclean " << itsUsedMemoryMB << " MB." << endl;
 
   if(!converged)
     os << "Failed to reach stopping threshold" << LogIO::POST;
@@ -463,7 +680,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 }
 
 
-/*Bool AspMatrixCleaner::destroyAspScales()
+Bool WSMatrixCleaner::destroyAspScales()
 {
 	destroyInitScales();
   destroyScales();
@@ -476,7 +693,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
   return true;
 }
 
-Bool AspMatrixCleaner::destroyInitScales()
+Bool WSMatrixCleaner::destroyInitScales()
 {
   for(uInt scale=0; scale < itsInitScales.nelements(); scale++)
     itsInitScales[scale].resize();
@@ -492,7 +709,7 @@ Bool AspMatrixCleaner::destroyInitScales()
   return true;
 }
 
-Bool AspMatrixCleaner::destroyInitMasks()
+Bool WSMatrixCleaner::destroyInitMasks()
 {
   for(uInt scale=0; scale<itsInitScaleMasks.nelements();scale++)
     itsInitScaleMasks[scale].resize();
@@ -500,7 +717,7 @@ Bool AspMatrixCleaner::destroyInitMasks()
   itsInitScaleMasks.resize(0);
 
   return true;
-}*/
+}
 
 
 float WSMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
@@ -539,17 +756,73 @@ float WSMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
   return itsPsfWidth;
 }
 
+// Make a single initial scale size image by Gaussian + Moffat
+void WSMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& scaleSize, const Float& mwidth, const Float& mpower)
+{
+  LogIO os( LogOrigin("WSMatrixCleaner","makeInitScaleImage",WHERE) );
 
+  const Int nx = iscale.shape()(0);
+  const Int ny = iscale.shape()(1);
+  iscale = 0.0;
+
+  const Double refi = nx/2;
+  const Double refj = ny/2;
+
+  if(scaleSize == 0.0 || mwidth == 0.0)
+    iscale(Int(refi), Int(refj)) = 1.0;
+  else
+  {
+    AlwaysAssert(scaleSize>0.0, AipsError);
+
+    Matrix<Float> mscale;
+    mscale.resize(nx, ny);
+
+    /* const Int mini = max(0, (Int)(refi - scaleSize));
+    const Int maxi = min(nx-1, (Int)(refi + scaleSize));
+    const Int minj = max(0, (Int)(refj - scaleSize));
+    const Int maxj = min(ny-1, (Int)(refj + scaleSize));*/
+
+    os << "Initial scale size " << scaleSize << ", " << mwidth << " pixels." << LogIO::POST;
+
+    //Gaussian2D<Float> gbeam(1.0/(sqrt(2*M_PI)*scaleSize), 0, 0, scaleSize, 1, 0);
+
+    // 04/06/2022 Has to make the whole scale image. If only using min/max i/j, 
+    // .image looks spotty and not as smooth as before.
+    for (int j = 0; j < ny; j++)
+    {
+      for (int i = 0; i < nx; i++)
+      {
+        mscale(i,j) = pow(1.0 + ((pow(i-refi,2) + pow(j-refj,2))/pow(mwidth,2)), -mpower); 
+      }
+    }
+
+    Float volume = sum(mscale);
+    mscale /= volume;
+
+    for (int j = 0; j < ny; j++)
+    {
+      for (int i = 0; i < nx; i++)
+      {
+        //const int px = i - refi;
+        //const int py = j - refj;
+        //iscale(i,j) = gbeam(px, py); // gbeam with the above def is equivalent to the following
+        iscale(i,j) = (1.0/(sqrt(2*M_PI)*scaleSize))*exp(-(pow(i-refi,2) + pow(j-refj,2))*0.5/pow(scaleSize,2))
+                      + mscale(i,j);
+      }
+    }
+
+  }
+}
 
 // Make a single scale size image by Gaussian
-void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSize, const Float& amp, const IPosition& center)
+void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSize, const Float& amp, const IPosition& center, const Float& mwidth, const Float& mpower)
 {
 
   const Int nx = iscale.shape()(0);
   const Int ny = iscale.shape()(1);
   iscale = 0.0;
 
-  if(scaleSize == 0.0)
+  if(scaleSize == 0.0 || mwidth == 0.0)
     iscale(Int(center[0]), Int(center[1])) = 1.0;
   else
   {
@@ -561,6 +834,7 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
     const Int maxi = min(nx-1, (Int)(refi + scaleSize));
     const Int minj = max(0, (Int)(refj - scaleSize));
     const Int maxj = min(ny-1, (Int)(refj + scaleSize));*/
+    //cout << "makeScaleImage: scalesize " << scaleSize << " center " << center << " amp " << amp << endl;
 
     ////Gaussian2D<Float> gbeam(1.0 / (sqrt(2*M_PI)*scaleSize), center[0], center[1], scaleSize, 1, 0);
 
@@ -571,6 +845,21 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
     //Gaussian2D<Float> gbeam(amp / (2*M_PI), center[0], center[1], scaleSize, 1, 0);
     //Gaussian2D<Float> gbeam(amp / pow(2,scaleSize-1), center[0], center[1], itsInitScaleSizes[scaleSize], 1, 0);
 
+    Matrix<Float> mscale;
+    mscale.resize(nx, ny);
+
+    for (int j = 0; j < ny; j++)
+    {
+      for (int i = 0; i < nx; i++)
+      {
+        // Note that "amp" is not used in the expression
+        mscale(i,j) = pow(1.0 + ((pow(i-center[0],2) + pow(j-center[1],2))/pow(mwidth,2)), -mpower);
+      }
+    }
+
+    Float volume = sum(mscale);
+    mscale /= volume;
+
     for (int j = 0; j < ny; j++)
     {
       for (int i = 0; i < nx; i++)
@@ -580,7 +869,8 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
         // iscale(i,j) = gbeam(px, py); // this is equivalent to the following with the above gbeam definition
         // This is for 1D, but represents Sanjay's and gives good init scale
         // Note that "amp" is not used in the expression
-        iscale(i,j) = (1.0/(sqrt(2*M_PI)*scaleSize))*exp(-(pow(i-center[0],2) + pow(j-center[1],2))*0.5/pow(scaleSize,2));
+        iscale(i,j) = (1.0/(sqrt(2*M_PI)*scaleSize))*exp(-(pow(i-center[0],2) + pow(j-center[1],2))*0.5/pow(scaleSize,2))
+                      + mscale(i,j);
 
         // This is for 2D, gives unit area but bad init scale (always picks 0)
         // iscale(i,j) = (1.0/(2*M_PI*pow(scaleSize,2)))*exp(-(pow(i-center[0],2) + pow(j-center[1],2))*0.5/pow(scaleSize,2));
@@ -591,9 +881,9 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
 }
 
 
-/*void AspMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
+void WSMatrixCleaner::getLargestScaleSize(ImageInterface<Float>& psf)
 {
-  LogIO os( LogOrigin("AspMatrixCleaner","getLargestScaleSize",WHERE) );
+  LogIO os( LogOrigin("WSMatrixCleaner","getLargestScaleSize",WHERE) );
 
   //cout << "user's largest scale " << itsUserLargestScale << endl;
 
@@ -664,11 +954,13 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
     }
   }
 
-}*/
+}
 
-/*void AspMatrixCleaner::setInitScales()
+/* // think later for wsclean + user's largest scale
+
+void WSMatrixCleaner::setInitScales()
 {
-  LogIO os(LogOrigin("AspMatrixCleaner", "setInitScales()", WHERE));
+  LogIO os(LogOrigin("WSMatrixCleaner", "setInitScales()", WHERE));
 
   // if user does not provide the largest scale, use the default.
   if (itsUserLargestScale < 0)
@@ -698,6 +990,9 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
     }
     else 
     {
+      itsInitScaleSizes.resize(1, false);
+      itsInitScaleSizes[0] = 0.0f;
+
       Int scale = 1;
       while (((itsPsfWidth * pow(2, scale-1)) < itsUserLargestScale) && (scale < 5))
       {
@@ -708,7 +1003,7 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
       if (scale <= 4) // restricted the # init scales based on `largestscale"
         itsInitScaleSizes.push_back(itsUserLargestScale);
 
-      itsNInitScales = itsInitScaleSizes.size();      
+      itsNInitScales = itsInitScaleSizes.size();     
     }
 
   }
@@ -717,7 +1012,7 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
 
 
 
-/*void AspMatrixCleaner::setInitScaleXfrs(const Float width)
+void WSMatrixCleaner::setInitScaleXfrs()
 {
   if(itsInitScales.nelements() > 0)
     destroyAspScales();
@@ -725,15 +1020,28 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
   if (itsSwitchedToHogbom)
   {
   	itsNInitScales = 1;
-  	itsInitScaleSizes.resize(itsNInitScales, false);
-    itsInitScaleSizes = {0.0f};
+  	itsInitGaussianScaleSizes.resize(itsNInitScales, false);
+    itsInitMoffatWidth.resize(itsNInitScales, false);
+    itsInitMoffatPower.resize(itsNInitScales, false);
+
+    itsInitGaussianScaleSizes = {0.0f};
+    itsInitMoffatWidth = {0.0f};
+    itsInitMoffatPower = {0.0f};
   }
   else
   {
   	itsNInitScales = 5;
-  	itsInitScaleSizes.resize(itsNInitScales, false);
-  
-    setInitScales();
+  	itsInitGaussianScaleSizes.resize(itsNInitScales, false);
+    itsInitMoffatWidth.resize(itsNInitScales, false);
+    itsInitMoffatPower.resize(itsNInitScales, false);
+
+    // old approach may cause Asp to pick unreasonable large scale but this can be avoided by setting `largestscalesize`.
+    // try 0, width, 2width, 4width and 8width which is also restricted by `largestscale` if provided
+    itsInitGaussianScaleSizes = {0.0f, itsGaussianWidth, 2.0f*itsGaussianWidth, 4.0f*itsGaussianWidth, 8.0f*itsGaussianWidth};
+    itsInitMoffatWidth = {0.0f, itsMoffatWidth, 2.0f*itsMoffatWidth, 4.0f*itsMoffatWidth, 8.0f*itsMoffatWidth};
+    itsInitMoffatPower = {0.0f, itsMoffatPower, 2.0f*itsMoffatPower, 4.0f*itsMoffatPower, 8.0f*itsMoffatPower};
+    // comment it for now to think about later
+    //setInitScales();
   }
 
   itsInitScales.resize(itsNInitScales, false);
@@ -742,22 +1050,20 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
   for (int scale = 0; scale < itsNInitScales; scale++)
   {
     itsInitScales[scale] = Matrix<Float>(psfShape_p);
-    makeInitScaleImage(itsInitScales[scale], itsInitScaleSizes[scale]);
+    makeInitScaleImage(itsInitScales[scale], itsInitGaussianScaleSizes[scale], itsInitMoffatWidth[scale], itsInitMoffatPower[scale]);
     //cout << "made itsInitScales[" << scale << "] = " << itsInitScaleSizes[scale] << endl;
     itsInitScaleXfrs[scale] = Matrix<Complex> ();
     fft.fft0(itsInitScaleXfrs[scale], itsInitScales[scale]);
   }
-}*/
-
+}
 
 
 // Set up the masks for the initial scales (i.e. 0, 1.5width, 5width and 10width)
-Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThreshold)
+Bool WSMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float& maskThreshold)
 {
-  LogIO os(LogOrigin("WSMatrixCleaner", "setMask()", WHERE));
+  LogIO os(LogOrigin("WSMatrixCleaner", "setInitScaleMasks()", WHERE));
 
-  if(!itsMask.null())
-    itsMask=0;
+  destroyMasks();
 
   Matrix<Float> mask(arrmask);
   itsMask = new Matrix<Float>(mask.shape());
@@ -768,29 +1074,137 @@ Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThres
   if(itsMask.null() || noClean_p)
     return false;
 
+  // make scale masks
+  if(itsInitGaussianScaleSizes.size() < 1)
+  {
+    os << "Initial scales are not yet set - cannot set initial scale masks"
+       << LogIO::EXCEPTION;
+  }
 
   AlwaysAssert((itsMask->shape() == psfShape_p), AipsError);
 
- 
-    /*for (Int j=0 ; j < (itsMask->shape())(1); ++j)
+  Matrix<Complex> maskFT;
+  fft.fft0(maskFT, *itsMask);
+  itsInitScaleMasks.resize(itsNInitScales);
+  // Now we can do all the convolutions
+  Matrix<Complex> cWork;
+  for (int scale=0; scale < itsNInitScales; scale++)
+  {
+    // Mask * scale
+    // Allow only 10% overlap by default, hence 0.9 is a default mask threshold
+    // if thresholding is not used, just extract the real part of the complex mask
+    itsInitScaleMasks[scale] = Matrix<Float>(itsMask->shape());
+    cWork=((maskFT)*(itsInitScaleXfrs[scale]));
+    fft.fft0(itsInitScaleMasks[scale], cWork, false);
+    fft.flip(itsInitScaleMasks[scale], false, false);
+    for (Int j=0 ; j < (itsMask->shape())(1); ++j)
     {
       for (Int k =0 ; k < (itsMask->shape())(0); ++k)
       {
         if(itsMaskThreshold > 0)
-          (*itsMask)(k,j) =  (*itsMask)(k,j) > itsMaskThreshold ? 1.0 : 0.0;
+          (itsInitScaleMasks[scale])(k,j) =  (itsInitScaleMasks[scale])(k,j) > itsMaskThreshold ? 1.0 : 0.0;
       }
-    }*/
- 
+    }
+    Float mysum = sum(itsInitScaleMasks[scale]);
+    if (mysum <= 0.1) {
+      os << LogIO::WARN << "Ignoring initial scale " << itsInitGaussianScaleSizes[scale] <<
+  " since it is too large to fit within the mask" << LogIO::POST;
+    }
+
+  }
+
+   Int nx = itsInitScaleMasks[0].shape()(0);
+   Int ny = itsInitScaleMasks[0].shape()(1);
+
+   /* Set the edges of the masks according to the scale size */
+   // Set the values OUTSIDE the box to zero....
+  for(Int scale=0; scale < itsNInitScales; scale++)
+  {
+    Int border = (Int)(itsInitGaussianScaleSizes[scale]*1.5);  //genie rethink this
+    // bottom
+    IPosition blc1(2, 0 , 0 );
+    IPosition trc1(2, nx-1, border);
+    IPosition inc1(2, 1);
+    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
+    (itsInitScaleMasks[scale])(blc1, trc1) = 0.0;
+    // top
+    blc1[0]=0; blc1[1] = ny-border-1;
+    trc1[0] = nx-1; trc1[1] = ny-1;
+    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
+    (itsInitScaleMasks[scale])(blc1, trc1) = 0.0;
+    // left
+    blc1[0]=0; blc1[1]=border;
+    trc1[0]=border; trc1[1] = ny-border-1;
+    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
+    (itsInitScaleMasks[scale])(blc1, trc1) = 0.0;
+    // right
+    blc1[0] = nx-border-1; blc1[1]=border;
+    trc1[0] = nx; trc1[1] = ny-border-1;
+    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
+    (itsInitScaleMasks[scale])(blc1,trc1) = 0.0;
+  }
+
+  // set blcDirty and trcDirty here for speedup
+  blcDirty = IPosition(itsInitScaleMasks[0].shape().nelements(), 0);
+  trcDirty = IPosition(itsInitScaleMasks[0].shape() - 1);
+
+  if(!itsMask.null())
+  {
+    os << LogIO::NORMAL3 << "Finding initial scales for WSClean using given mask" << LogIO::POST;
+    if (itsMaskThreshold < 0)
+    {
+        os << LogIO::NORMAL3
+           << "Mask thresholding is not used, values are interpreted as weights"
+           <<LogIO::POST;
+    }
+    else
+    {
+      // a mask that does not allow for clean was sent
+      if(noClean_p)
+        return true;
+
+      os << LogIO::NORMAL3
+         << "Finding initial scales with mask values above " << itsMaskThreshold
+         << LogIO::POST;
+    }
+
+    AlwaysAssert(itsMask->shape()(0) == nx, AipsError);
+    AlwaysAssert(itsMask->shape()(1) == ny, AipsError);
+    Int xbeg=nx-1;
+    Int ybeg=ny-1;
+    Int xend=0;
+    Int yend=0;
+    for (Int iy=0;iy<ny;iy++)
+    {
+      for (Int ix=0;ix<nx;ix++)
+      {
+        if((*itsMask)(ix,iy)>0.000001)
+        {
+          xbeg=min(xbeg,ix);
+          ybeg=min(ybeg,iy);
+          xend=max(xend,ix);
+          yend=max(yend,iy);
+        }
+      }
+    }
+    blcDirty(0)=xbeg;
+    blcDirty(1)=ybeg;
+    trcDirty(0)=xend;
+    trcDirty(1)=yend;
+  }
+  else
+    os << LogIO::NORMAL3 << "Finding initial scales using the entire image" << LogIO::POST; 
+
 
   return true;
 }
 
-/*void AspMatrixCleaner::maxDirtyConvPsfAspen(float& strengthOptimum, int& optimumScale, IPosition& positionOptimum)
+void WSMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optimumScale, IPosition& positionOptimum)
 {
-  LogIO os(LogOrigin("WSMatrixCleaner", "maxDirtyConvPsfAspen()", WHERE));
+  LogIO os(LogOrigin("WSMatrixCleaner", "maxDirtyConvInitScales()", WHERE));
 
-  // /* We still need the following to define a region. Using minMaxMasked itself is NOT sufficient and results in components outside of mask.
-
+  /* We still need the following to define a region. Using minMaxMasked itself is NOT sufficient and results in components outside of mask.
+  // this can be done only once at setup since maxDirtyConvInitScales is called every iter
   const int nx = itsDirty->shape()[0];
   const int ny = itsDirty->shape()[1];
 
@@ -842,7 +1256,7 @@ Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThres
     trcDirty(1)=yend;
   }
   else
-    os << LogIO::NORMAL3 << "Finding initial scales using the entire image" << LogIO::POST;  // * /
+    os << LogIO::NORMAL3 << "Finding initial scales using the entire image" << LogIO::POST;  */
 
 
   Vector<Float> maxima(itsNInitScales);
@@ -864,9 +1278,11 @@ Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThres
     IPosition posmax((*itsDirty).shape().nelements(), 0);
     minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
     cout << "orig itsDirty : min " << minVal << " max " << maxVal << endl;
-    cout << "posmin " << posmin << " posmax " << posmax << endl; * /
+    cout << "posmin " << posmin << " posmax " << posmax << endl; */
 
     IPosition gip;
+    const int nx = itsDirty->shape()[0];
+    const int ny = itsDirty->shape()[1];
     gip = IPosition(2, nx, ny);
     Block<casacore::Matrix<Float>> vecWork_p;
     vecWork_p.resize(itsNInitScales);
@@ -882,16 +1298,17 @@ Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThres
       maxima(scale) = 0;
       posMaximum[scale] = IPosition(itsDirty->shape().nelements(), 0);
 
-      /* debug info
+      //debug info
       Float maxVal=0;
       Float minVal=0;
       IPosition posmin(itsDirty->shape().nelements(), 0);
       IPosition posmax(itsDirty->shape().nelements(), 0);
       minMaxMasked(minVal, maxVal, posmin, posmax, itsDirtyConvInitScales[scale], itsInitScaleMasks[scale]);
       cout << "DirtyConvInitScale " << scale << ": min " << minVal << " max " << maxVal << endl;
-      cout << "posmin " << posmin << " posmax " << posmax << endl; * /
+      cout << "posmin " << posmin << " posmax " << posmax << endl; 
 
       // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
+      // this is using patch already
       if (!itsMask.null())
       {
         findMaxAbsMask(vecWork_p[scale], itsInitScaleMasks[scale],
@@ -899,210 +1316,260 @@ Bool WSMatrixCleaner::setMask(const Array<Float> arrmask, const Float& maskThres
       }
       else
         findMaxAbs(vecWork_p[scale], maxima(scale), posMaximum[scale]);
-    }
 
+      if (itsNormMethod == 2)
+      {
+        if (scale > 0)
+        {
+  	      float normalization;
+  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 2); //sanjay's
+  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 1); // this looks good on M31 but bad on G55
+          normalization = sqrt(2 * M_PI *itsInitGaussianScaleSizes[scale]); //GSL. Need to recover and re-norm later
+  	      maxima(scale) /= normalization;
+        } //sanjay's code doesn't normalize peak here.
+         // Norm Method 2 may work fine with GSL with derivatives, but Norm Method 1 is still the preferred approach.
+      }
+    }
   //}//End parallel section
 
-  // Find the peak from the smoothed residual 
-      strengthOptimum = maxima(0);
-      positionOptimum = posMaximum[0];
-
-}
-*/
-
-// voigt fitting
-void WSMatrixCleaner::makePsfAspen(const Matrix<Float>& psf)
-{
-  LogIO os(LogOrigin("WSMatrixCleaner", "makePsfAspen()", WHERE));
-
-  // set psf
-  itsPsf=new Matrix<Float>(psf.shape());
-  itsPsf->assign(psf);
-
-  itsScale.resize(psfShape_p);
-
-  const Int nx = psfShape_p(0);
-  const Int ny = psfShape_p(1);
-
-  if (itsSwitchedToHogbom)
+  // Find the peak residual among the 4 initial scales, which will be the next Aspen
+  for (int scale = 0; scale < itsNInitScales; scale++)
   {
-    itsScale = 0;
-    itsScale(Int(nx/2), Int(ny/2)) = 1.0;
-
-    return;
-  }
-  // aspclean way just to test the framwork 
-  //makeScaleImage(itsScale, itsPsfWidth, 1/*itsStrengthOptimum*/, IPosition(2, nx/2, ny/2));
-  
-  // read the psf aspen from an image file generated by 2D fit python script for now
-  PagedImage<Float> psfaspen("psfaspen");
-  cout << "read in psfaspen well" << endl;
-  itsScale = psfaspen.get();
-  cout << "psf aspen shape " << itsScale.shape() << endl;
-  //debug
-  Float maxval=0;
-  IPosition posmax(psf.shape().nelements(), 0);
-  findMaxAbs(itsScale, maxval, posmax);
-  cout << "psfaspen itsScale max " << maxval << " at " << posmax << endl;
-
-  Float volume0 = sum(itsScale);
-  Float thres = 0.3;
-
-  uint count = 0;
-  // threshold the aspen
-  for (Int j=0 ; j < ny; ++j)
-  {
-    for (Int k =0 ; k < nx; ++k)
+    if(abs(maxima(scale)) > abs(strengthOptimum))
     {
-        itsScale(k,j) =  itsScale(k,j) > thres ? itsScale(k,j) : 0.0;
-        
-        if (itsScale(k,j) > thres)
-          count += 1; 
+      optimumScale = scale;
+      strengthOptimum = maxima(scale);
+      positionOptimum = posMaximum[scale];
     }
   }
 
-  const float radius = 20; //13; //40;//33;
-  if (sqrt(count/3.14) < radius)
+  if (optimumScale > 0)
   {
-    itsScale = 0;
-    itsScale(Int(nx/2), Int(ny/2)) = 1.0;
-    cout << "switched to hogbom, radius is " << sqrt(count/3.14) << endl;
-    itsSwitchedToHogbom = true;
+    //const float normalization = 2 * M_PI / (pow(1.0/itsPsfWidth, 2) + pow(1.0/itsInitScaleSizes[optimumScale], 2)); // sanjay
+    const float normalization = sqrt(2 * M_PI / (pow(1.0/itsPsfWidth, 2) + pow(1.0/itsInitGaussianScaleSizes[optimumScale], 2))); // this is good.
+
+    // norm method 2 recovers the optimal strength and then normalize it to get the init guess
+    if (itsNormMethod == 2)
+      strengthOptimum *= sqrt(2 * M_PI *itsInitGaussianScaleSizes[optimumScale]); // this is needed if we also first normalize and then compare.
+
+    strengthOptimum /= normalization;
+    cout << "normalization " << normalization << " strengthOptimum " << strengthOptimum << endl;
   }
+
+  AlwaysAssert(optimumScale < itsNInitScales, AipsError);
+}
+
+// ALGLIB
+vector<Float> WSMatrixCleaner::getActiveSetAspen()
+{
+  LogIO os(LogOrigin("WSMatrixCleaner", "getActiveSetAspen()", WHERE));
+
+  if(int(itsInitScaleXfrs.nelements()) == 0)
+    throw(AipsError("Initial scales for Asp are not defined"));
+
+  if (!itsSwitchedToHogbom &&
+  	  accumulate(itsNumIterNoGoodAspen.begin(), itsNumIterNoGoodAspen.end(), 0) >= 5)
+  {
+  	os << "Switched to hogbom because of frequent small components." << LogIO::POST;
+    switchedToHogbom();
+  }
+
+  if (itsSwitchedToHogbom)
+  	itsNInitScales = 1;
+  else
+  	itsNInitScales = itsInitGaussianScaleSizes.size();
+
+  // Dirty * initial scales
+  Matrix<Complex> dirtyFT;
+  fft.fft0(dirtyFT, *itsDirty);
+  itsDirtyConvInitScales.resize(0);
+  itsDirtyConvInitScales.resize(itsNInitScales); // 0, 1width, 2width, 4width and 8width
+  //cout << "itsInitScaleSizes.size() " << itsInitScaleSizes.size() << " itsInitScales.size() " << itsInitScales.size() << " NInitScales # " << itsNInitScales << endl;
+  for (int scale=0; scale < itsNInitScales; scale++)
+  {
+    Matrix<Complex> cWork;
+
+    itsDirtyConvInitScales[scale] = Matrix<Float>(itsDirty->shape());
+    cWork=((dirtyFT)*(itsInitScaleXfrs[scale]));
+    fft.fft0((itsDirtyConvInitScales[scale]), cWork, false);
+    fft.flip((itsDirtyConvInitScales[scale]), false, false);
+
+    //cout << "remake itsDirtyConvInitScales " << scale << " max itsInitScales[" << scale << "] = " << max(fabs(itsInitScales[scale])) << endl;
+    //cout << " max itsInitScaleXfrs[" << scale << "] = " << max(fabs(itsInitScaleXfrs[scale])) << endl;
+  }
+
+  float strengthOptimum = 0.0;
+  int optimumScale = 0;
+  IPosition positionOptimum(itsDirty->shape().nelements(), 0);
+  itsGoodAspActiveSet.resize(0);
+  itsGoodAspAmplitude.resize(0);
+  itsGoodAspCenter.resize(0);
+
+  maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
+
+  os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
+  // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
+  // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
+
+
+  itsStrengthOptimum = strengthOptimum;
+  itsPositionOptimum = positionOptimum;
+  itsOptimumScale = optimumScale;
+  itsOptimumGaussianScaleSize = itsInitGaussianScaleSizes[optimumScale];
+  itsOptimumMoffatWidth = itsInitMoffatWidth[optimumScale];
+  itsOptimumMoffatPower = itsInitMoffatPower[optimumScale];
+
+  // debug
+    os << LogIO::NORMAL3 << "before: strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumGaussianScaleSize << LogIO::POST;
+    os << LogIO::NORMAL3 << "before: OptimumMoffatWidth " << itsOptimumMoffatWidth << " OptimumMoffatPower " << itsOptimumMoffatPower << LogIO::POST;
+
+  // initial scale size = 0 gives the peak res, so we don't
+  // need to do the LBFGS optimization for it
+  if (itsOptimumScale == 0)
+    return {};
   else
   {
-    // normalize the peak of the psf aspen to 1 
-    // devide it by area of aspen so the unit of model is Jy/pixel  
-    ////itsScale /= maxval; // with this only model is too high
-    Float volume = sum(itsScale);
-    itsScale /= volume;
+    // the new aspen is always added to the active-set
+    vector<Float> tempx;
+    vector<IPosition> activeSetCenter;
 
-    findMaxAbs(itsScale, maxval, posmax);
-    cout << "normalized psfaspen itsScale max " << maxval << " at " << posmax << endl;  
-    cout << "aspen keeps " << volume/volume0 << " of the flux" << endl;
-  }
+    tempx.push_back(strengthOptimum);
+    tempx.push_back(itsInitGaussianScaleSizes[optimumScale]);
+    tempx.push_back(itsInitMoffatWidth[optimumScale]);
+    tempx.push_back(itsInitMoffatPower[optimumScale]);
+    activeSetCenter.push_back(positionOptimum);
 
-  // 2-step fitting approach. Moffat2d fit and then Gaussian2D fit
-  // 1. Moffat2D fit
+    // initialize alglib option
+	  unsigned int length = tempx.size();
+    real_1d_array x;
+	  x.setlength(length);
 
-  // 2. Gaussian2D fit
-  /*Vector<Float> gparam2d(3);
+	  // initialize starting point
+	  for (unsigned int i = 0; i < length; i+=4)
+	  {
+	      x[i] = tempx[i];
+	      x[i+1] = tempx[i+1];
+        x[i+2] = tempx[i+2];
+        x[i+3] = tempx[i+3];
+	  }
 
-  try
+	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
+    ParamAlglibObj *ptrParam;
+    ptrParam = &optParam;
+
+	  real_1d_array s = "[1,1,1,1]";
+	  double epsg = 1e-3;
+	  double epsf = 1e-3;
+	  double epsx = 1e-3;
+	  ae_int_t maxits = 5;
+	  minlbfgsstate state;
+	  minlbfgscreate(1, x, state);
+	  minlbfgssetcond(state, epsg, epsf, epsx, maxits);
+	  minlbfgssetscale(state, s);
+	  minlbfgsreport rep;
+	  alglib::minlbfgsoptimize(state, ws_objfunc_alglib, NULL, (void *) ptrParam);
+	  minlbfgsresults(state, x, rep);
+	  
+    double *x1 = x.getcontent();
+	  cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << " x1[2] " << x1[2] << " x1[3] " << x1[3] << endl;
+
+	  // end alglib bfgs optimization
+
+    double amp = x[0]; // i
+    double scale = x[1]; // i+1
+    double mwidth = x[2]; 
+    double mpower = x[3];
+
+    if (fabs(scale) < 0.4)
+    {
+      scale = 0;
+      amp = (*itsDirty)(itsPositionOptimum); // This is to avoid divergence due to amp being too large.
+                                             // amp=strengthOptimum gives similar results
+    }
+    else if (fabs(mwidth) < 0.4)
+    {
+      mwidth = 0;
+      amp = (*itsDirty)(itsPositionOptimum); // This is to avoid divergence due to amp being too large.
+                                             // amp=strengthOptimum gives similar results
+    }
+    else
+    {
+      scale = fabs(scale);
+      mwidth = fabs(mwidth);
+    }
+
+    itsGoodAspAmplitude.push_back(amp); // active-set amplitude
+    itsGoodAspActiveSet.push_back(scale); // active-set
+
+    itsStrengthOptimum = amp;
+    itsOptimumGaussianScaleSize = scale;
+    itsOptimumMoffatWidth = mwidth;
+    itsOptimumMoffatPower = mpower;
+    itsGoodAspCenter = activeSetCenter;
+
+    // debug
+    os << LogIO::NORMAL3 << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumGaussianScaleSize << LogIO::POST;
+    os << LogIO::NORMAL3 << "optimized OptimumMoffatWidth " << itsOptimumMoffatWidth << " OptimumMoffatPower " << itsOptimumMoffatPower << LogIO::POST;
+    //cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << endl;
+
+  } // finish bfgs optimization
+
+  AlwaysAssert(itsGoodAspCenter.size() == itsGoodAspActiveSet.size(), AipsError);
+  AlwaysAssert(itsGoodAspAmplitude.size() == itsGoodAspActiveSet.size(), AipsError);
+
+  // debug info
+  /*for (unsigned int i = 0; i < itsAspAmplitude.size(); i++)
   {
-      StokesImageUtil::FitGaussian2DParamPSF(psf, gparam2d);
-  }
-  catch(AipsError &x)
-  {
-    os << "Error in fitting a Gaussian to the PSF : " << x.getMesg() << LogIO::POST;
-    throw( AipsError("Error in fitting a Gaussian to the PSF" + x.getMesg()) );
-  }
-
-  GaussianBeam beam;
-
-  try
-  {
-      StokesImageUtil::FitGaussianPSF(psf, beam);
-  }
-  catch(AipsError &x)
-  {
-    os << "Error in fitting a Gaussian to the PSF : " << x.getMesg() << LogIO::POST;
-    throw( AipsError("Error in fitting a Gaussian to the PSF" + x.getMesg()) );
-  }
-
-  CoordinateSystem cs = psf.coordinates();
-  String dirunit = cs.worldAxisUnits()(0);
-  Vector<String> unitas = cs.worldAxisUnits();
-  unitas(0) = "arcsec";
-  unitas(1) = "arcsec";
-  cs.setWorldAxisUnits(unitas);
-
-  os << "major width " << beam.getMajor("arcsec") << " in " << cs.worldAxisUnits()(0) << LogIO::POST;
-  os << "minor width " << beam.getMinor("arcsec") << LogIO::POST;
-  os << " pixel sizes are " << abs(cs.increment()(0)) << " and ";
-  os << abs(cs.increment()(1)) << LogIO::POST;
-  const auto xpixels = beam.getMajor("arcsec") / abs(cs.increment()(0));
-  const auto ypixels = beam.getMinor("arcsec") / abs(cs.increment()(1));
-  os << "xpixels " << xpixels << " ypixels " << ypixels << LogIO::POST;*/
-   // construct the function to be fitted
-  /*Gaussian2D<AutoDiff<Float> > gauss2d_auto;
-  Vector<AutoDiff<Float> > V(2);
-  V(0) = AutoDiff<Float>(nx/2, 6, Gaussian2D<AutoDiff<Float> >::XCENTER);
-  V(1) = AutoDiff<Float>(ny/2, 6, Gaussian2D<AutoDiff<Float> >::YCENTER);
-  gauss2d_auto.setHeight(AutoDiff<Float>
-                         (1.0, 6, Gaussian2D<AutoDiff<Float> >::HEIGHT));
-  gauss2d_auto.setCenter(V);
-  gauss2d_auto[Gaussian2D<AutoDiff<Float> >::YWIDTH] =
-    AutoDiff<Float>(itsPsfWidth, 6, Gaussian2D<AutoDiff<Float> >::YWIDTH);
-  
-  gauss2d_auto.mask(4) = False; //ratio
-  gauss2d_auto.mask(5) = False; //PA
-
-  Gaussian2D<AutoDiff<Float> > gauss2d2 = gauss2d_auto;
-
-  NonLinearFitLM<Float> afitter;
-
-  // Set the function
-  afitter.setFunction(gauss2d2);
-
-  afitter.setMaxIter(100);
-  afitter.setCriteria(0.0001);
-
-  // perform fit
-  Vector<Float> solution;
-  solution.resize(0);
-  solution = afitter.fit(z, y, 1);
-
-  // compute new chi-square for the solution
-  newChiSquare = afitter.chiSquare();
-
-  if (afitter.converged()) {
-    cout << endl;
-    cout << "*** Test Four: fit a circular 2D gaussian "
-      "function to circular data ***" << endl;
-    cout << "Converged after " <<
-      afitter.currentIteration() << " iterations" << endl;
-    cout << "Expected values for fitted parameters " <<
-      gauss2d1.parameters().getParameters() << endl;
-    cout << "Initial guess for fitted parameters " <<
-      parameters << endl;
-    cout << "chi-square after convergence " <<  newChiSquare << endl;
-    cout << "Converge criteria " << afitter.getCriteria() << endl;
-    cout << "Test four succeeded" << endl;
-  } else {
-    cout << "Did not converge after " << afitter.currentIteration();
-    cout << " interations." << endl;
-    cout << "failed" << endl;
+    //cout << "After opt AspApm[" << i << "] = " << itsAspAmplitude[i] << endl;
+    //cout << "After opt AspScale[" << i << "] = " << itsAspScaleSizes[i] << endl;
+    //cout << "After opt AspCenter[" << i << "] = " << itsAspCenter[i] << endl;
+    cout << "AspScale[ " << i << " ] = " << itsAspScaleSizes[i] << " center " << itsAspCenter[i] << endl;
   }*/
 
-
-
-  //
-  // todo: construct the aspen using Gaussian2D from the fitted param above
-
-
-  // wsclean actually does not need this
-  itsScaleXfr.resize();
-  fft.fft0(itsScaleXfr, itsScale);
-
-  //for wsclean debugging
-  /*itsScale=0.0;
-  
-  Double refi=nx/2;
-  Double refj=ny/2;
-  
-  itsScale(Int(refi), Int(refj)) = 1.0;
-  maxval=0;
-  findMaxAbs(itsScale, maxval, posmax);
-  cout << "debug: psfaspen itsScale max " << maxval << " at " << posmax << endl;*/
-  
+  return itsGoodAspActiveSet; // return optimized scale
 }
 
 
+// Define the Asp scales without doing anything else
+void WSMatrixCleaner::defineAspScales(vector<Float>& scaleSizes)
+{
+  sort(scaleSizes.begin(), scaleSizes.end());
+  // No longe needed since we only update with the latest Aspen. Remove the duplicated scales
+  // scaleSizes.erase(unique(scaleSizes.begin(),scaleSizes.end(),[](Float l, Float r) { return abs(l - r) < 1e-3; }), scaleSizes.end());
+
+  itsNscales = Int(scaleSizes.size());
+  itsScaleSizes.resize(itsNscales);
+  itsScaleSizes = Vector<Float>(scaleSizes);  // make a copy that we can call our own
 
 
+  itsScalesValid = true;
+}
 
-/*void AspMatrixCleaner::getFluxByBins(const vector<Float>& scaleSizes,const vector<Float>& optimum, Int binSize, vector<Float>&  sumFluxByBins,vector<Float>& rangeFluxByBins) {
+void WSMatrixCleaner::switchedToHogbom(bool runlong)
+{
+	LogIO os(LogOrigin("WSMatrixCleaner", "switchedToHogbom", WHERE));
+
+	itsSwitchedToHogbom = true;
+  itsNthHogbom += 1;
+  itsNumIterNoGoodAspen.resize(0);
+  //itsNumHogbomIter = ceil(100 + 50 * (exp(0.05*itsNthHogbom) - 1)); // zhang's formula
+  //itsNumHogbomIter = ceil(50 + 2 * (exp(0.05*itsNthHogbom) - 1)); // genie's formula
+  itsNumHogbomIter = 51; // genie's formula - removed itsNthHogbom to remove the state dependency. The diff from the above is neligible
+
+  if (runlong)
+    //itsNumHogbomIter = ceil(500 + 50 * (exp(0.05*itsNthHogbom) - 1));
+    itsNumHogbomIter = 510;
+
+  os << LogIO::NORMAL3 << "Run hogbom for " << itsNumHogbomIter << " iterations." << LogIO::POST;
+}
+
+void WSMatrixCleaner::setOrigDirty(const Matrix<Float>& dirty){
+  itsOrigDirty=new Matrix<Float>(dirty.shape());
+  itsOrigDirty->assign(dirty);
+}
+
+
+void WSMatrixCleaner::getFluxByBins(const vector<Float>& scaleSizes,const vector<Float>& optimum, Int binSize, vector<Float>&  sumFluxByBins,vector<Float>& rangeFluxByBins) {
 
   double maxScaleSize = *std::max_element(scaleSizes.begin(),scaleSizes.end());
   double minScaleSize = *std::min_element(scaleSizes.begin(),scaleSizes.end());
@@ -1124,20 +1591,61 @@ void WSMatrixCleaner::makePsfAspen(const Matrix<Float>& psf)
   }
 
 
-}*/
+}
 
-/* Save a matrix to disk */
-Int WSMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<Float>& themat)
+
+// voigt fitting
+void WSMatrixCleaner::readPsfAspen(const Matrix<Float>& psf)
 {
-  TabularCoordinate tab1(0, 1.0, 0, String("deg"), String("axis1"));
-  TabularCoordinate tab2(0, 1.0, 0, String("deg"), String("axis2"));
-  CoordinateSystem csys;
-  csys.addCoordinate(tab1);
-  csys.addCoordinate(tab2);
-  PagedImage<Float> limage(themat.shape(), csys, imagename);
-  limage.put(themat);
-  //return value does not seemed to be used so will make compiler happy
-  return 1;
+  LogIO os(LogOrigin("WSMatrixCleaner", "readPsfAspen()", WHERE));
+
+
+  const Int nx = psfShape_p(0);
+  const Int ny = psfShape_p(1);
+
+  std::vector<casacore::Float> AspenParam(4,0);
+  //casacore::Matrix<casacore::Float> AspenParam;
+  //AspenParam.resize(psfShape_p);
+
+  if (itsSwitchedToHogbom)
+    return;
+
+  
+  // read the psf aspen from an image file generated by 2D fit python script for now
+  /*cout << "start to read psfaspenparams" << endl;
+  PagedImage<Float> psfaspen("psfaspenparam");
+  cout << "read in psfaspen well" << endl;
+  AspenParam = psfaspen.get();
+  cout << "psf aspen shape " << AspenParam.shape() << endl;*/
+  cout << "start to read psfaspenparams" << endl;
+  /*ifstream fin("psfaspenparam.txt");
+  if (fin.is_open())
+  {
+    fin >> AspenParam[0];
+    fin >> AspenParam[1];
+    fin >> AspenParam[2];
+    fin >> AspenParam[3];
+    cout << "read in psfaspen well" << endl;
+    cout << "psfaspen param " << AspenParam[0] << " " << AspenParam[1] << " " << AspenParam[2] << " " << AspenParam[3] << endl;
+  }
+  else
+    cout << "psfaspenparam.txt can't be opened" << endl;*/
+
+  int display;
+  FILE* fp = fopen("psfaspenparam.txt","r");
+  
+  while (fscanf(fp,"%f %f %f %f", &AspenParam[0], &AspenParam[1], &AspenParam[2], &AspenParam[3]) != EOF)
+    cout << "psfaspen param " << AspenParam[0] << " " << AspenParam[1] << " " << AspenParam[2] << " " << AspenParam[3] << endl;
+
+  fclose(fp);
+  
+  itsMoffatWidth = AspenParam[0];
+  itsMoffatPower = AspenParam[1];
+  itsGaussianWidth = AspenParam[2];
+  itsSwitchedToHogbom = (AspenParam[3] == 0) ? false : true;  
+
+  cout << "2. psfaspen param " << itsMoffatWidth << " " << itsMoffatPower << " " << itsGaussianWidth << " " << itsSwitchedToHogbom << endl;
+  
 }
 
 

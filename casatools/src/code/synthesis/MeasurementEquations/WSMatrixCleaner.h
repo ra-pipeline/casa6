@@ -1,4 +1,4 @@
-//# AspMatrixCleaner.h: Minor Cycle for Asp deconvolution
+//# WSMatrixCleaner.h: Minor Cycle for Asp deconvolution
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -61,37 +61,46 @@ public:
   // -3 = clean is diverging rather than converging
   casacore::Int wsclean(casacore::Matrix<casacore::Float> & model, casacore::Bool doPlotProgress=false);
 
-  // helper functions for WS
+  // helper functions 
   float getPsfGaussianWidth(casacore::ImageInterface<casacore::Float>& psf);
-  //void getLargestScaleSize(casacore::ImageInterface<casacore::Float>& psf);
+  void getLargestScaleSize(casacore::ImageInterface<casacore::Float>& psf);
 
   // Make an image of the specified scale by Gaussian
-  void makeScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, const casacore::Float& amp, const casacore::IPosition& center);
+  void makeInitScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, const casacore::Float& mwidth, const casacore::Float& mpower);
+  void makeScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, const casacore::Float& amp, const casacore::IPosition& center, const casacore::Float& mwidth, const casacore::Float& mpower);
 
-  //void setInitScales();
-  //void setInitScaleXfrs(const casacore::Float width);
+  // void setInitScales(); // think later
+  void setInitScaleXfrs();
 
 
-  casacore::Bool setMask(const casacore::Array<casacore::Float> arrmask, const casacore::Float& maskThreshold = 0.99);
+  casacore::Bool setInitScaleMasks(const casacore::Array<casacore::Float> arrmask, const casacore::Float& maskThreshold = 0.99);
 
-  //void maxDirtyConvPsfAspen(float& strengthOptimum, casacore::IPosition& positionOptimum);
+  void maxDirtyConvInitScales(float& strengthOptimum, int& optimumScale, casacore::IPosition& positionOptimum);
+
+  // returns the active-set aspen for cleaning
+  std::vector<casacore::Float> getActiveSetAspen();
+
+  // Juat define the active-set aspen scales
+  void defineAspScales(std::vector<casacore::Float>& scaleSizes);
+
+  void switchedToHogbom(bool runlong= false);
+  void setOrigDirty(const casacore::Matrix<casacore::Float>& dirty);
+  void setFusedThreshold(const casacore::Float fusedThreshold = 0.0) { itsFusedThreshold = fusedThreshold; }
+  void setUserLargestScale(const casacore::Int largestScale = -1) { itsUserLargestScale = float(largestScale); }
 
   // finds and sets PSF aspen (main lobe) for cleaning
-  void makePsfAspen(const casacore::Matrix<casacore::Float>& psf);
+  void readPsfAspen(const casacore::Matrix<casacore::Float>& psf);
 
 
-  void setOrigDirty(const casacore::Matrix<casacore::Float>& dirty);
-  void setUserLargestScale(const casacore::Int largestScale = -1) { itsUserLargestScale = float(largestScale); }
 
   // setter/getter
   float getterPsfWidth() { return itsPsfWidth; }
+  bool getterSwitchedHogbom() { return itsSwitchedToHogbom; }
   casacore::Matrix<casacore::Float>  getterResidual() { return (*itsDirty); }
   float getterPeakResidual() { return itsPeakResidual; }
 
-  casacore::Int writeMatrixToDisk(casacore::String imagename, casacore::Matrix<casacore::Float> &themat);
-
-  //void setBinSizeForSumFlux(const casacore::Int binSize = 4) { itsBinSizeForSumFlux = binSize ; } ;
-  //void getFluxByBins(const std::vector<casacore::Float>& scaleSizes,const std::vector<casacore::Float>& optimum, casacore::Int binSize, std::vector<casacore::Float>&  sumFluxByBins, std::vector<casacore::Float>&  rangeFluxByBins);
+  void setBinSizeForSumFlux(const casacore::Int binSize = 4) { itsBinSizeForSumFlux = binSize ; } ;
+  void getFluxByBins(const std::vector<casacore::Float>& scaleSizes,const std::vector<casacore::Float>& optimum, casacore::Int binSize, std::vector<casacore::Float>&  sumFluxByBins, std::vector<casacore::Float>&  rangeFluxByBins);
 
 
 //protected:
@@ -109,10 +118,11 @@ private:
   using MatrixCleaner::itsDirty;
   using MatrixCleaner::itsXfr;
   using MatrixCleaner::itsScaleSizes;
-  casacore::Matrix<casacore::Float> itsScale;
-  casacore::Matrix<casacore::Complex> itsScaleXfr;
-  casacore::Matrix<casacore::Float> itsPsfConvScale;
-  casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsPsf;
+  casacore::Block<casacore::Matrix<casacore::Float> > itsInitScales;
+  casacore::Block<casacore::Matrix<casacore::Complex> > itsInitScaleXfrs;
+  casacore::Block<casacore::Matrix<casacore::Float> > itsDirtyConvInitScales;
+  casacore::Block<casacore::Matrix<casacore::Float> > itsInitScaleMasks;
+  casacore::Block<casacore::Matrix<casacore::Float> > itsPsfConvInitScales;
 
   using MatrixCleaner::itsIteration;
   using MatrixCleaner::itsStartingIter;
@@ -129,7 +139,6 @@ private:
   casacore::Bool destroyInitMasks();
   casacore::Float computeThreshold() const;
 
-
   using MatrixCleaner::itsIgnoreCenterBox;
   using MatrixCleaner::itsStopAtLargeScaleNegative;
   using MatrixCleaner::itsStopPointMode;
@@ -140,21 +149,47 @@ private:
   // FFTServer
   casacore::FFTServer<casacore::Float,casacore::Complex> fft;
 
-
+  // set to 0, 1*, 2*, 4*, and 8* width for initial scales in Asp
+  //std::vector<casacore::Float> itsInitScaleSizes;
+  std::vector<casacore::Float> itsInitGaussianScaleSizes;
+  std::vector<casacore::Float> itsInitMoffatWidth;
+  std::vector<casacore::Float> itsInitMoffatPower;
+  //std::vector<casacore::Float> itsAspScaleSizes; // No longer needed. permanent list for making model image
+  //std::vector<casacore::Float> itsAspAmplitude;
+  //std::vector<casacore::IPosition> itsAspCenter;
+  casacore::Int itsNInitScales;
+  std::deque<int> itsNumIterNoGoodAspen;
   float itsPsfWidth;
-
+  bool itsSwitchedToHogbom;
+  unsigned int itsNumHogbomIter;
+  unsigned int itsNthHogbom;
+  std::vector<casacore::Float> itsGoodAspActiveSet; // avtice-set of aspens (updated)
+  std::vector<casacore::Float> itsGoodAspAmplitude; // amplitude of avtice-set of aspens (updated)
+  std::vector<casacore::IPosition> itsGoodAspCenter; // center of aspens in active-set
+  //std::vector<casacore::Float> itsPrevAspActiveSet; // No longer needed. avtice-set of aspens (before bfgs)
+  //std::vector<casacore::Float> itsPrevAspAmplitude; // No longer needed. amplitude of avtice-set of aspens (before bfgs)
   casacore::Int itsOptimumScale;
   casacore::IPosition itsPositionOptimum;
-  casacore::Float itsOptimumScaleSize;
+  casacore::Float itsOptimumGaussianScaleSize;
+  casacore::Float itsOptimumMoffatWidth;
+  casacore::Float itsOptimumMoffatPower;
+
   double itsUsedMemoryMB;
   float itsPeakResidual;
   float itsPrevPeakResidual;
   casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsOrigDirty;
 
+  const casacore::Int itsDefaultNorm = 1;
+  casacore::Int itsNormMethod;
+  casacore::Float itsFusedThreshold;
   casacore::Int itsBinSizeForSumFlux ;   // number of bins for histogram of the sum of Flux
+  unsigned int itsNumNoChange; // number of times peakres rarely changes
   float itsLargestInitScale; // estimated largest initial scale
   float itsUserLargestScale; // user-specified largest initial scale
-  bool itsSwitchedToHogbom;
+  casacore::IPosition blcDirty, trcDirty;
+  float itsGaussianWidth;
+  float itsMoffatWidth;
+  float itsMoffatPower;
 };
 
 } //# NAMESPACE CASA - END

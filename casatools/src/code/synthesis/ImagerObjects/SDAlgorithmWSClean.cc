@@ -94,31 +94,40 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Matrix<Float> tempMat(itsMatPsf);
       itsCleaner.setPsf(tempMat);
       
+    // read psf Aspen (Moffat+Gaussian) parameter values to set up the initial scales
+    // This is like the "getPSFGaussianWidth" before but provides 
+    // width and beta from the Moffat+Gaussian fit
+    // only needs to be done once at the beginning of the minor cycle
+    
+    itsCleaner.readPsfAspen(tempMat);
+    
+    // don't need this. Keep it for development
     const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
+    
       //if user does not provide the largest scale, we calculate it internally.
       itsCleaner.setUserLargestScale(itsUserLargestScale);
-     
+     // itsScale, itsScaleXfrs are set here
+      itsCleaner.setInitScaleXfrs();
 
-      /*if (itsPrevPsfWidth != width)
-      {
-        itsPrevPsfWidth = width;
-        itsCleaner.setInitScaleXfrs(width);
-      }*/
 
       itsCleaner.stopPointMode( itsStopPointMode );
       itsCleaner.ignoreCenterBox( true ); // Clean full image
 
-    itsCleaner.setMask(itsMatMask);
+      itsCleaner.setFusedThreshold(itsFusedThreshold);
+
+
+    itsCleaner.setInitScaleMasks(itsMatMask);
     itsCleaner.setwscontrol(0, 0, 0, Quantity(0.0, "%"));/// Needs to come before the rest
 
     Matrix<Float> tempMat1;
     tempMat1.reference(itsMatResidual);
     itsCleaner.setDirty( tempMat1 );
-    
-    // find psf aspen from a masked PSF?! prob not
-    // only needs to be done once at the beginning of the minor cycle
-    // itsScale, itsScaleXfrs and itsScaleMask(?) are set here
-    itsCleaner.makePsfAspen(tempMat);
+
+    // InitScaleXfrs and InitScaleMasks should already be set
+    itsScaleSizes.clear();
+    itsScaleSizes = itsCleaner.getActiveSetAspen();
+    itsScaleSizes.push_back(0.0); // put 0 scale
+    itsCleaner.defineAspScales(itsScaleSizes);
 
   }
 

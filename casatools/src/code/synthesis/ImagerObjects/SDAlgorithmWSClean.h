@@ -68,7 +68,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     WSMatrixCleaner itsCleaner;
-    //std::vector<casacore::Float> itsScaleSizes;
+    std::vector<casacore::Float> itsScaleSizes;
+    casacore::Float itsFusedThreshold;
     casacore::Int itsStopPointMode;
     casacore::Int itsUserLargestScale;
 
