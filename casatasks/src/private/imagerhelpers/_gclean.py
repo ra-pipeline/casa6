@@ -71,6 +71,20 @@ class gclean:
         self._exe_cmds.append( "tclean( %s )" % parameters )
         return tclean( *args, **kwargs )
 
+    def _deconvolve( self, *args, **kwargs ):
+        """ Calls deconvolve records the arguments in the local history of deconvolve calls.
+
+        The full deconvolve history for this instance can be retrieved via the cmds() method."""
+        from casatasks import deconvolve
+        arg_s = ', '.join( map( lambda a: self._history_filter(len(self._exe_cmds), None, repr(a)), args ) )
+        kw_s = ', '.join( map( lambda kv: self._history_filter(len(self._exe_cmds), kv[0], "%s=%s" % (kv[0],repr(kv[1]))), kwargs.items()) )
+        if len(arg_s) > 0 and len(ks_s) > 0:
+            parameters = arg_s + ", " + kw_s
+        else:
+            parameters = arg_s + kw_s
+        self._exe_cmds.append( "deconvolve( %s )" % parameters )
+        return deconvolve( *args, **kwargs )
+
     def cmds( self ):
         """ Returns the history of all tclean calls for this instance. """
         return self._exe_cmds
@@ -108,8 +122,10 @@ class gclean:
 
     def __init__( self, vis, imagename, field='', spw='', timerange='', uvrange='', datacolumn='corrected', imsize=[100], cell=[ ], phasecenter='', stokes='I',
                   specmode='cube', reffreq='', nchan=-1, start='', width='', interpolation='linear', gridder='standard', wprojplanes=int(1),
-                  mosweight=True, psterm=False, wbawp=True, conjbeams=False, usepointing=False, pointingoffsetsigdev=[  ], pblimit=0.2, deconvolver='hogbom', niter=0, threshold='0.1Jy', cycleniter=-1, nmajor=1,
+                  mosweight=True, psterm=False, wbawp=True, conjbeams=False, usepointing=False, pointingoffsetsigdev=[  ], pblimit=0.2,
+                  deconvolver='hogbom', niter=0, threshold='0.1Jy', cycleniter=-1, nmajor=1,
                   cyclefactor=1.0, scales=[], nterms=int(2), weighting='natural', robust=float(0.5), gain=float(0.1),
+                  usemask='user', mask='',
                   history_filter=lambda index, arg, history_value: history_value ):
         self._vis = vis
         self._imagename = imagename
@@ -152,6 +168,8 @@ class gclean:
         self._weighting = weighting
         self._robust = robust
         self._gain = gain
+        self._usemask = usemask
+        self._mask = mask
 
         if len(list(filter(lambda f: os.path.isdir(f) and f.startswith(self._imagename + '.'), os.listdir( os.curdir )))) > 0:
             raise RuntimeError("image files already exist")
@@ -233,8 +251,6 @@ class gclean:
 
         See also: gclean.__update_convergence(...)
         """
-        from casatasks import deconvolve
-
         if self._finalized:
             raise StopIteration
         if self._niter < 1:
@@ -254,7 +270,7 @@ class gclean:
                                            cyclefactor=self._cyclefactor, scales=self._scales, nterms=self._nterms, field=self._field, spw=self._spw,
                                            timerange=self._timerange, uvrange=self._uvrange, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, interactive=0,
                                            niter=1, gain=0.000001, calcres=True, restoration=False )
-                deconvolve( imagename=self._imagename, niter=0, usemask='auto-multithresh', restoration=False )
+                self._deconvolve( imagename=self._imagename, niter=0, usemask=self._usemask, mask=self._mask, restoration=False, deconvolver=self._deconvolver )
             else:
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
                                            phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
@@ -265,7 +281,7 @@ class gclean:
                                            niter=self._niter, restart=True, calcpsf=False, calcres=False, restoration=False,
                                            threshold=self._threshold, cycleniter=self._cycleniter, nmajor=self._nmajor,
                                            gain=self._gain, maxpsffraction=1, minpsffraction=0, mask=self._mask )
-                deconvolve( imagename=self._imagename, niter=0, usemask='auto-multithresh', restoration=False )
+                self._deconvolve( imagename=self._imagename, niter=0, usemask=self._usemask, mask=self._mask, restoration=False, deconvolver=self._deconvolver )
 
             new_summaryminor_rec = gclean.__filter_convergence(tclean_ret['summaryminor'])
             self._convergence_result = ( tclean_ret['stopcode'] if 'stopcode' in tclean_ret else 0,
