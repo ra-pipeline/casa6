@@ -67,7 +67,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsCleaner(),
     itsStopPointMode(stoppointmode),
     //itsMCsetup(true),
-    //itsFusedThreshold(fusedThreshold),
+    //itsFusedThreshold(fusedThreshold), // need to revisit if WSClean needs fusedthrehold
     //itsPrevPsfWidth(0),
     //itsIsSingle(isSingle),
     itsUserLargestScale(largestScale)

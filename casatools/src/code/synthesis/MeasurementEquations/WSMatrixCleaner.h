@@ -67,7 +67,7 @@ public:
 
   // Make an image of the specified scale by Gaussian
   void makeInitScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, const casacore::Float& mwidth, const casacore::Float& mpower);
-  void makeScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, const casacore::Float& amp, const casacore::IPosition& center, const casacore::Float& mwidth, const casacore::Float& mpower);
+  void makeScaleImage(casacore::Matrix<casacore::Float>& iscale, const casacore::Float& scaleSize, const casacore::Float& amp, const casacore::IPosition& center, const casacore::Float& mwidth, const casacore::Float& mpower, const casacore::Float& mamp);
 
   // void setInitScales(); // think later
   void setInitScaleXfrs();
@@ -190,6 +190,7 @@ private:
   float itsGaussianWidth;
   float itsMoffatWidth;
   float itsMoffatPower;
+  float itsStrengthOptimumMoffat;
 };
 
 } //# NAMESPACE CASA - END

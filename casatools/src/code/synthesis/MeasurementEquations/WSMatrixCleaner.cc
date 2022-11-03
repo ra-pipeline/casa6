@@ -108,7 +108,8 @@ WSMatrixCleaner::WSMatrixCleaner():
   itsMoffatWidth(0.0),
   itsMoffatPower(0.0),
   itsOptimumMoffatWidth(0.0),
-  itsOptimumMoffatPower(0.0)
+  itsOptimumMoffatPower(0.0),
+  itsStrengthOptimumMoffat(0.0)
 {
   itsInitScales.resize(0);
   itsInitScaleXfrs.resize(0);
@@ -337,7 +338,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 
     if (itsSwitchedToHogbom)
     {
-      makeScaleImage(itsScale0, 0.0, itsStrengthOptimum, itsPositionOptimum, 0.0, 0.0);
+      makeScaleImage(itsScale0, 0.0, itsStrengthOptimum, itsPositionOptimum, 0.0, 0.0, itsStrengthOptimumMoffat);
       fft.fft0(itsScaleXfr0, itsScale0);
     	itsScale = 0.0;
     	itsScale = itsScale0;
@@ -348,7 +349,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     }
     else
     {
-      makeScaleImage(itsScale, itsOptimumGaussianScaleSize, itsStrengthOptimum, itsPositionOptimum, itsOptimumMoffatWidth, itsOptimumMoffatPower);
+      makeScaleImage(itsScale, itsOptimumGaussianScaleSize, itsStrengthOptimum, itsPositionOptimum, itsOptimumMoffatWidth, itsOptimumMoffatPower, itsStrengthOptimumMoffat);
       itsScaleXfr.resize();
       fft.fft0(itsScaleXfr, itsScale);
       vecItsStrengthOptimum.push_back(itsStrengthOptimum);
@@ -360,17 +361,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     // (2) peakres rarely changes
     if (itsNormMethod == 1) // only Norm Method 1 needs hogbom for speedup
     {
-    	//if (!itsSwitchedToHogbom && abs(itsStrengthOptimum) < 0.001) // M31 value - new Asp + gaussian
-      //if (!itsSwitchedToHogbom && abs(itsStrengthOptimum) < 2.8) // M31 value-new asp: 1k->5k
-      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 8e-5 && abs(itsStrengthOptimum) < 1e-4) // G55
-      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 7e-3 && abs(itsStrengthOptimum) < 1e-7) // Points
-      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 0.138) //GSL M100 channel 22
-      //if (!itsSwitchedToHogbom && abs(itsPeakResidual) < 0.15) // GSL M100 channel 22 & 23 & others
-      //if (!itsSwitchedToHogbom && (abs(itsPeakResidual) < 2.5 || abs(itsStrengthOptimum) < 1e-3)) // GSL, CygA
-
       /*if(!itsSwitchedToHogbom && (abs(itsPeakResidual) < itsFusedThreshold
-         || abs(itsStrengthOptimum) < (5e-4 * itsFusedThreshold)))*/ // GSL, CygA.
-      if(!itsSwitchedToHogbom && (abs(itsPeakResidual) < itsFusedThreshold
          || ((abs(itsStrengthOptimum) < (5e-4 * itsFusedThreshold)) && (itsNumNoChange >= 2))))
       	// 5e-4 is a experimental number here assuming under that threshold itsStrengthOptimum is too small to take affect.
       {
@@ -391,13 +382,13 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
         {
           runlong = true;
           os << LogIO::NORMAL3 << "Run hogbom for longer iterations b/c it's approaching convergence. init model flux " << initModelFlux << " model flux " << modelFlux << LogIO::POST;
-        }*/
+        }* /
 
         switchedToHogbom(runlong);
 
         if (itsNumNoChange >= 2)
           itsNumNoChange = 0;
-      }
+      }*/
       if (!itsSwitchedToHogbom && itsNumNoChange >= 2)
       {
         os << LogIO::NORMAL3 << "Switched to hogbom at iteration "<< ii << " b/c peakres rarely changes" << LogIO::POST;
@@ -468,7 +459,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
       break;
     }
     //    1. stop if below threshold. 1e-6 is an experimental number
-    if (abs(itsStrengthOptimum) < (1e-6 * itsFusedThreshold))
+    /*if (abs(itsStrengthOptimum) < (1e-6 * itsFusedThreshold))
     {
     	//cout << "Reached stopping threshold " << 1e-6 * itsFusedThreshold << " at iteration "<< ii << endl;
       os << LogIO::NORMAL3 << "Reached stopping threshold " << 1e-6 * itsFusedThreshold << " at iteration "<<
@@ -479,7 +470,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
       os << LogIO::NORMAL3 << "final rms residual " << rms << ", modelflux " << sum(model) << LogIO::POST; 
 
       break;
-    }
+    }*/
     //    2. negatives on largest scale?
     if ((itsNscales > 1) && itsStopAtLargeScaleNegative &&
     	  itsOptimumScale == (itsNInitScales - 1) &&
@@ -563,9 +554,12 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     // Update the model image
     Matrix<Float> modelSub = model(blc, trc);
     Float scaleFactor;
-    scaleFactor = itsGain * itsStrengthOptimum;
+    // scaleFactor = itsGain * itsStrengthOptimum; // itsStrengthOptimum is embedded in itsScale now
+    scaleFactor = itsGain;
     Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
+    cout << "before: modelSub optPos " << modelSub(itsPositionOptimum) << endl;
     modelSub += scaleFactor * scaleSub;
+    cout << "after: modelSub optPos " << modelSub(itsPositionOptimum) << endl;
 
     // Now update the residual image
     // PSF * model
@@ -577,7 +571,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
     Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
 
-    /* debug info
+    //debug info
     float maxvalue;
     IPosition peakpos;
     findMaxAbs(psfSub, maxvalue, peakpos);
@@ -591,8 +585,11 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     findMaxAbs((*itsDirty), maxvalue, peakpos);
     cout << "itsDirty pos " << peakpos << " maxval " << (*itsDirty)(peakpos) << endl;
     cout << "itsPositionOptimum " << itsPositionOptimum << endl;
-    cout << " maxPsfSub " << max(fabs(psfSub)) << " maxPsfConvScale " << max(fabs(itsPsfConvScale)) << " itsGain " << itsGain << endl;*/
+    cout << " maxPsfSub " << max(fabs(psfSub)) << " maxPsfConvScale " << max(fabs(itsPsfConvScale)) << " itsGain " << itsGain << endl;
+    
     os <<LogIO::NORMAL3 << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
+    cout << "before: itsDirty optPos " << (*itsDirty)(itsPositionOptimum) << endl;
+    cout << "itsPsfConvScale optPos " << itsPsfConvScale(itsPositionOptimum) << endl;
 
     // subtract the peak that we found from the dirty image
     dirtySub -= scaleFactor * psfSub;
@@ -607,11 +604,12 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     minMaxMasked(minVal, maxVal, posmin, posmax, (*itsDirty), itsInitScaleMasks[0]);
     itsPeakResidual = (fabs(maxVal) > fabs(minVal)) ? fabs(maxVal) : fabs(minVal);
     os <<LogIO::NORMAL3 << "current peakres " << itsPeakResidual << LogIO::POST;
+    cout << "after: itsDirty optPos " << (*itsDirty)(itsPositionOptimum) << endl;
 
     if (!itsSwitchedToHogbom &&
         (fabs(itsPeakResidual - itsPrevPeakResidual) < 1e-4)) //peakres rarely changes
       itsNumNoChange += 1;
-    //cout << "after: itsDirty optPos " << (*itsDirty)(itsPositionOptimum) << endl;
+    
 
     // If we switch to hogbom (i.e. only have 0 scale size),
     // we still need to do the following Aspen update to get the new optimumStrength
@@ -815,7 +813,7 @@ void WSMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& sca
 }
 
 // Make a single scale size image by Gaussian
-void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSize, const Float& amp, const IPosition& center, const Float& mwidth, const Float& mpower)
+void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSize, const Float& amp, const IPosition& center, const Float& mwidth, const Float& mpower, const Float& mamp)
 {
 
   const Int nx = iscale.shape()(0);
@@ -852,7 +850,6 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
     {
       for (int i = 0; i < nx; i++)
       {
-        // Note that "amp" is not used in the expression
         mscale(i,j) = pow(1.0 + ((pow(i-center[0],2) + pow(j-center[1],2))/pow(mwidth,2)), -mpower);
       }
     }
@@ -869,8 +866,8 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
         // iscale(i,j) = gbeam(px, py); // this is equivalent to the following with the above gbeam definition
         // This is for 1D, but represents Sanjay's and gives good init scale
         // Note that "amp" is not used in the expression
-        iscale(i,j) = (1.0/(sqrt(2*M_PI)*scaleSize))*exp(-(pow(i-center[0],2) + pow(j-center[1],2))*0.5/pow(scaleSize,2))
-                      + mscale(i,j);
+        iscale(i,j) = amp * (1.0/(sqrt(2*M_PI)*scaleSize))*exp(-(pow(i-center[0],2) + pow(j-center[1],2))*0.5/pow(scaleSize,2))
+                      + (mamp * mscale(i,j));
 
         // This is for 2D, gives unit area but bad init scale (always picks 0)
         // iscale(i,j) = (1.0/(2*M_PI*pow(scaleSize,2)))*exp(-(pow(i-center[0],2) + pow(j-center[1],2))*0.5/pow(scaleSize,2));
@@ -1408,6 +1405,7 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
   maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
 
   os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
+  cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
   // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
   // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
 
@@ -1418,10 +1416,12 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
   itsOptimumGaussianScaleSize = itsInitGaussianScaleSizes[optimumScale];
   itsOptimumMoffatWidth = itsInitMoffatWidth[optimumScale];
   itsOptimumMoffatPower = itsInitMoffatPower[optimumScale];
+  itsStrengthOptimumMoffat = strengthOptimum;
 
   // debug
     os << LogIO::NORMAL3 << "before: strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumGaussianScaleSize << LogIO::POST;
     os << LogIO::NORMAL3 << "before: OptimumMoffatWidth " << itsOptimumMoffatWidth << " OptimumMoffatPower " << itsOptimumMoffatPower << LogIO::POST;
+    os << LogIO::NORMAL3 << "before: strengthOptimumMoffat " << itsStrengthOptimumMoffat << LogIO::POST;
 
   // initial scale size = 0 gives the peak res, so we don't
   // need to do the LBFGS optimization for it
@@ -1433,10 +1433,12 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
     vector<Float> tempx;
     vector<IPosition> activeSetCenter;
 
-    tempx.push_back(strengthOptimum);
+    tempx.push_back(itsStrengthOptimum); // for Gaussian
     tempx.push_back(itsInitGaussianScaleSizes[optimumScale]);
     tempx.push_back(itsInitMoffatWidth[optimumScale]);
     tempx.push_back(itsInitMoffatPower[optimumScale]);
+    tempx.push_back(itsStrengthOptimumMoffat); // for moffat
+
     activeSetCenter.push_back(positionOptimum);
 
     // initialize alglib option
@@ -1445,19 +1447,20 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
 	  x.setlength(length);
 
 	  // initialize starting point
-	  for (unsigned int i = 0; i < length; i+=4)
+	  for (unsigned int i = 0; i < length; i+=5)
 	  {
 	      x[i] = tempx[i];
 	      x[i+1] = tempx[i+1];
         x[i+2] = tempx[i+2];
         x[i+3] = tempx[i+3];
+        x[i+4] = tempx[i+4];
 	  }
 
 	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
     ParamAlglibObj *ptrParam;
     ptrParam = &optParam;
 
-	  real_1d_array s = "[1,1,1,1]";
+	  real_1d_array s = "[1,1,1,1,1]";
 	  double epsg = 1e-3;
 	  double epsf = 1e-3;
 	  double epsx = 1e-3;
@@ -1471,7 +1474,7 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
 	  minlbfgsresults(state, x, rep);
 	  
     double *x1 = x.getcontent();
-	  cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << " x1[2] " << x1[2] << " x1[3] " << x1[3] << endl;
+	  cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << " x1[2] " << x1[2] << " x1[3] " << x1[3] << " x1[4] " << x1[4] << endl;
 
 	  // end alglib bfgs optimization
 
@@ -1479,18 +1482,21 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
     double scale = x[1]; // i+1
     double mwidth = x[2]; 
     double mpower = x[3];
+    double mamp = x[4];
 
     if (fabs(scale) < 0.4)
     {
       scale = 0;
       amp = (*itsDirty)(itsPositionOptimum); // This is to avoid divergence due to amp being too large.
                                              // amp=strengthOptimum gives similar results
+      mamp = 0; // only 1 delta func
     }
     else if (fabs(mwidth) < 0.4)
     {
       mwidth = 0;
-      amp = (*itsDirty)(itsPositionOptimum); // This is to avoid divergence due to amp being too large.
+      mamp = (*itsDirty)(itsPositionOptimum); // This is to avoid divergence due to amp being too large.
                                              // amp=strengthOptimum gives similar results
+      amp = 0; // only 1 delta func
     }
     else
     {
@@ -1506,10 +1512,12 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
     itsOptimumMoffatWidth = mwidth;
     itsOptimumMoffatPower = mpower;
     itsGoodAspCenter = activeSetCenter;
+    itsStrengthOptimumMoffat = mamp;
 
     // debug
     os << LogIO::NORMAL3 << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumGaussianScaleSize << LogIO::POST;
     os << LogIO::NORMAL3 << "optimized OptimumMoffatWidth " << itsOptimumMoffatWidth << " OptimumMoffatPower " << itsOptimumMoffatPower << LogIO::POST;
+    os << LogIO::NORMAL3 << "optimized strengthOptimumMoffat " << itsStrengthOptimumMoffat << LogIO::POST;
     //cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << endl;
 
   } // finish bfgs optimization
