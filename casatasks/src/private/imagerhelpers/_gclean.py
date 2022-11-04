@@ -120,12 +120,13 @@ class gclean:
         if 'mask' in msg:
             self._mask = msg['mask']
 
-    def __init__( self, vis, imagename, field='', spw='', timerange='', uvrange='', datacolumn='corrected', imsize=[100], cell=[ ], phasecenter='', stokes='I',
-                  specmode='cube', reffreq='', nchan=-1, start='', width='', interpolation='linear', gridder='standard', wprojplanes=int(1),
-                  mosweight=True, psterm=False, wbawp=True, conjbeams=False, usepointing=False, pointingoffsetsigdev=[  ], pblimit=0.2,
-                  deconvolver='hogbom', niter=0, threshold='0.1Jy', cycleniter=-1, nmajor=1,
-                  cyclefactor=1.0, scales=[], nterms=int(2), weighting='natural', robust=float(0.5), gain=float(0.1),
-                  usemask='user', mask='',
+    def __init__( self, vis, imagename, field='', spw='', timerange='', uvrange='', antenna='', scan='', intent='', datacolumn='corrected', imsize=[100],
+                  cell=[ ], phasecenter='', stokes='I', specmode='cube', reffreq='', nchan=-1, start='', width='', outframe='LSRK', interpolation='linear',
+                  perchanweightdensity=True, gridder='standard', wprojplanes=int(1), mosweight=True, psterm=False, wbawp=True, conjbeams=False, usepointing=False,
+                  pointingoffsetsigdev=[  ], pblimit=0.2, deconvolver='hogbom', niter=0, threshold='0.1Jy', nsigma=0.0, cycleniter=-1, nmajor=1, cyclefactor=1.0,
+                  scales=[], restoringbeam='', pbcor=False, nterms=int(2), weighting='natural', robust=float(0.5), npixels=0, gain=float(0.1), sidelobethreshold=3.0,
+                  noisethreshold=5.0, lownoisethreshold=1.5, negativethreshold=0.0, minbeamfrac=0.3, growiterations=75, dogrowprune=True, minpercentchange=-1.0,
+                  fastnoise=True, savemodel='none', usemask='user', mask='', parallel=False,
                   history_filter=lambda index, arg, history_value: history_value ):
         self._vis = vis
         self._imagename = imagename
@@ -138,7 +139,9 @@ class gclean:
         self._nchan = nchan
         self._start = start
         self._width = width
+        self._outframe = outframe
         self._interpolation = interpolation
+        self._perchanweightdensity = perchanweightdensity
         self._gridder = gridder
         self._wprojplanes = wprojplanes
         self._mosweight = mosweight
@@ -152,10 +155,13 @@ class gclean:
         self._niter = niter
         self._threshold = threshold
         self._cycleniter = cycleniter
+        self._nsigma = nsigma
         self._nmajor = nmajor
         self._cyclefactor = cyclefactor
         self._mask = ''
         self._scales = scales
+        self._restoringbeam = restoringbeam
+        self._pbcor = pbcor
         self._nterms = nterms
         self._exe_cmds = [ ]
         self._history_filter = history_filter
@@ -164,10 +170,25 @@ class gclean:
         self._spw = spw
         self._timerange = timerange
         self._uvrange = uvrange
+        self._antenna = antenna
+        self._scan = scan
+        self._intent = intent
         self._datacolumn = datacolumn
         self._weighting = weighting
         self._robust = robust
+        self._npixels = npixels
         self._gain = gain
+        self._sidelobethreshold = sidelobethreshold
+        self._noisethreshold = noisethreshold
+        self._lownoisethreshold = lownoisethreshold
+        self._negativethreshold = negativethreshold
+        self._minbeamfrac = minbeamfrac
+        self._growiterations = growiterations
+        self._dogrowprune = dogrowprune
+        self._minpercentchange = minpercentchange
+        self._fastnoise = fastnoise
+        self._savemodel = savemodel
+        self._parallel = parallel
         self._usemask = usemask
         self._mask = mask
 
@@ -265,22 +286,33 @@ class gclean:
                 # initial call to tclean(...) creates the initial dirty image with niter=0
                 tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
                                            phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
-                                           gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp, conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation, nchan=self._nchan, start=self._start,
-                                           width=self._width, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                           cyclefactor=self._cyclefactor, scales=self._scales, nterms=self._nterms, field=self._field, spw=self._spw,
-                                           timerange=self._timerange, uvrange=self._uvrange, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, interactive=0,
-                                           niter=1, gain=0.000001, calcres=True, restoration=False )
+                                           gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp,
+                                           conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation,
+                                           perchanweightdensity=self._perchanweightdensity, nchan=self._nchan, start=self._start, width=self._width,
+                                           outframe=self._outframe, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit,
+                                           deconvolver=self._deconvolver, cyclefactor=self._cyclefactor, scales=self._scales,
+                                           restoringbeam=self._restoringbeam, pbcor=self._pbcor, nterms=self._nterms, field=self._field, spw=self._spw,
+                                           timerange=self._timerange, uvrange=self._uvrange, antenna=self._antenna, scan=self._scan, intent=self._intent,
+                                           datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, npixels=self._npixels, interactive=0,
+                                           niter=1, gain=0.000001, calcres=True, restoration=False, parallel=self._parallel )
                 self._deconvolve( imagename=self._imagename, niter=0, usemask=self._usemask, mask=self._mask, restoration=False, deconvolver=self._deconvolver )
             else:
-                tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
-                                           phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
-                                           gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp, conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation, nchan=self._nchan, start=self._start,
-                                           width=self._width, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                           cyclefactor=self._cyclefactor, scales=self._scales, nterms=self._nterms, field=self._field, spw=self._spw,
-                                           timerange=self._timerange, uvrange=self._uvrange, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, interactive=0,
-                                           niter=self._niter, restart=True, calcpsf=False, calcres=False, restoration=False,
-                                           threshold=self._threshold, cycleniter=self._cycleniter, nmajor=self._nmajor,
-                                           gain=self._gain, maxpsffraction=1, minpsffraction=0, mask=self._mask )
+                tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell, phasecenter=self._phasecenter,
+                                           stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq, gridder=self._gridder,
+                                           wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp,
+                                           conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation,
+                                           perchanweightdensity=self._perchanweightdensity, nchan=self._nchan, start=self._start, width=self._width,
+                                           outframe=self._outframe, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit,
+                                           deconvolver=self._deconvolver, cyclefactor=self._cyclefactor, scales=self._scales, restoringbeam=self._restoringbeam,
+                                           pbcor=self._pbcor, nterms=self._nterms, field=self._field, spw=self._spw, timerange=self._timerange,
+                                           uvrange=self._uvrange, antenna=self._antenna, scan=self._scan, intent=self._intent, datacolumn=self._datacolumn,
+                                           weighting=self._weighting, robust=self._robust, npixels=self._npixels, interactive=0, niter=self._niter,
+                                           restart=True, calcpsf=False, calcres=False, restoration=False, threshold=self._threshold, nsigma=self._nsigma,
+                                           cycleniter=self._cycleniter, nmajor=self._nmajor, gain=self._gain, sidelobethreshold=self._sidelobethreshold,
+                                           noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
+                                           negativethreshold=self._negativethreshold, minbeamfrac=self._minbeamfrac, growiterations=self._growiterations,
+                                           dogrowprune=self._dogrowprune, minpercentchange=self._minpercentchange, fastnoise=self._fastnoise,
+                                           savemodel=self._savemodel, maxpsffraction=1, minpsffraction=0, mask=self._mask, parallel=self._parallel )
                 self._deconvolve( imagename=self._imagename, niter=0, usemask=self._usemask, mask=self._mask, restoration=False, deconvolver=self._deconvolver )
 
             new_summaryminor_rec = gclean.__filter_convergence(tclean_ret['summaryminor'])
@@ -312,12 +344,20 @@ class gclean:
             self._finalized = True
             tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
                                        phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
-                                       gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp, conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation, nchan=self._nchan, start=self._start,
-                                       width=self._width, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit, deconvolver=self._deconvolver,
-                                       cyclefactor=self._cyclefactor, scales=self._scales, nterms=self._nterms, field=self._field, spw=self._spw,
-                                       timerange=self._timerange, uvrange=self._uvrange, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust, gain=self._gain, interactive=0,
+                                       gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm, wbawp=self._wbawp,
+                                       conjbeams=self._conjbeams, usepointing=self._usepointing, interpolation=self._interpolation,
+                                       perchanweightdensity=self._perchanweightdensity, nchan=self._nchan, start=self._start, width=self._width,
+                                       outframe=self._outframe, pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit,
+                                       deconvolver=self._deconvolver, cyclefactor=self._cyclefactor, scales=self._scales, restoringbeam=self._restoringbeam,
+                                       pbcor=self._pbcor, nterms=self._nterms, field=self._field, spw=self._spw, timerange=self._timerange,
+                                       uvrange=self._uvrange, antenna=self._antenna, scan=self._scan, intent=self._intent, datacolumn=self._datacolumn,
+                                       weighting=self._weighting, robust=self._robust, npixels=self._npixels, gain=self._gain,
+                                       sidelobethreshold=self._sidelobethreshold, noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
+                                       negativethreshold=self._negativethreshold, minbeamfrac=self._minbeamfrac, growiterations=self._growiterations,
+                                       dogrowprune=self._dogrowprune, minpercentchange=self._minpercentchange, fastnoise=self._fastnoise,
+                                       savemodel=self._savemodel, nsigma=self._nsigma, interactive=0,
                                        niter=0, restart=True, calcpsf=False, calcres=False, restoration=True,
-                                       mask=self._mask )
+                                       mask=self._mask, parallel=self._parallel )
         return {
             "image": f"{self._imagename}.image"
         }
