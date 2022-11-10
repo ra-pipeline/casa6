@@ -75,7 +75,7 @@ public:
 
   casacore::Bool setInitScaleMasks(const casacore::Array<casacore::Float> arrmask, const casacore::Float& maskThreshold = 0.99);
 
-  void maxDirtyConvInitScales(float& strengthOptimum, int& optimumScale, casacore::IPosition& positionOptimum);
+  void maxDirtyConvInitScales(float& strengthOptimum, int& optimumScalei, int& optimumScalej, casacore::IPosition& positionOptimum);
 
   // returns the active-set aspen for cleaning
   std::vector<casacore::Float> getActiveSetAspen();
@@ -118,11 +118,15 @@ private:
   using MatrixCleaner::itsDirty;
   using MatrixCleaner::itsXfr;
   using MatrixCleaner::itsScaleSizes;
-  casacore::Block<casacore::Matrix<casacore::Float> > itsInitScales;
+  /*casacore::Block<casacore::Matrix<casacore::Float> > itsInitScales;
   casacore::Block<casacore::Matrix<casacore::Complex> > itsInitScaleXfrs;
   casacore::Block<casacore::Matrix<casacore::Float> > itsDirtyConvInitScales;
-  casacore::Block<casacore::Matrix<casacore::Float> > itsInitScaleMasks;
-  casacore::Block<casacore::Matrix<casacore::Float> > itsPsfConvInitScales;
+  casacore::Block<casacore::Matrix<casacore::Float> > itsInitScaleMasks;*/
+  casacore::Block<casacore::Block<casacore::Matrix<casacore::Float> > > itsInitScales;
+  casacore::Block<casacore::Block<casacore::Matrix<casacore::Complex> > > itsInitScaleXfrs;
+  casacore::Block<casacore::Block<casacore::Matrix<casacore::Float> > > itsDirtyConvInitScales;
+  casacore::Block<casacore::Block<casacore::Matrix<casacore::Float> > > itsInitScaleMasks;
+  
 
   using MatrixCleaner::itsIteration;
   using MatrixCleaner::itsStartingIter;
@@ -168,7 +172,8 @@ private:
   std::vector<casacore::IPosition> itsGoodAspCenter; // center of aspens in active-set
   //std::vector<casacore::Float> itsPrevAspActiveSet; // No longer needed. avtice-set of aspens (before bfgs)
   //std::vector<casacore::Float> itsPrevAspAmplitude; // No longer needed. amplitude of avtice-set of aspens (before bfgs)
-  casacore::Int itsOptimumScale;
+  casacore::Int itsOptimumScalei;
+  casacore::Int itsOptimumScalej;
   casacore::IPosition itsPositionOptimum;
   casacore::Float itsOptimumGaussianScaleSize;
   casacore::Float itsOptimumMoffatWidth;

@@ -95,7 +95,8 @@ WSMatrixCleaner::WSMatrixCleaner():
   itsSwitchedToHogbom(false),
   itsNumHogbomIter(0),
   itsNthHogbom(0),
-  itsOptimumScale(0),
+  itsOptimumScalei(0),
+  itsOptimumScalej(0),
   itsOptimumGaussianScaleSize(0.0),
   itsPeakResidual(1000.0), // temp. should this be changed to MAX?
   itsPrevPeakResidual(0.0),
@@ -111,11 +112,10 @@ WSMatrixCleaner::WSMatrixCleaner():
   itsOptimumMoffatPower(0.0),
   itsStrengthOptimumMoffat(0.0)
 {
-  itsInitScales.resize(0);
-  itsInitScaleXfrs.resize(0);
-  itsDirtyConvInitScales.resize(0);
-  itsInitScaleMasks.resize(0);
-  itsPsfConvInitScales.resize(0);
+  itsInitScales.resize(0,0);
+  itsInitScaleXfrs.resize(0,0);
+  itsDirtyConvInitScales.resize(0,0);
+  itsInitScaleMasks.resize(0,0);
   itsNumIterNoGoodAspen.resize(0);
   //itsAspCenter.resize(0);
   itsGoodAspActiveSet.resize(0);
@@ -473,7 +473,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     }*/
     //    2. negatives on largest scale?
     if ((itsNscales > 1) && itsStopAtLargeScaleNegative &&
-    	  itsOptimumScale == (itsNInitScales - 1) &&
+    	  (itsOptimumScalei == (itsNInitScales - 1) || itsOptimumScalej == (itsNInitScales - 1)) &&
         itsStrengthOptimum < 0.0)
 
     {
@@ -484,7 +484,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     //  3. stop point mode at work
     if (itsStopPointMode > 0)
     {
-      if (itsOptimumScale == 0)
+      if (itsOptimumScalei == 0 || itsOptimumScalej == 0)
         stopPointModeCounter++;
       else
         stopPointModeCounter = 0;
@@ -683,36 +683,54 @@ Bool WSMatrixCleaner::destroyAspScales()
 	destroyInitScales();
   destroyScales();
 
-  for(uInt scale=0; scale < itsDirtyConvInitScales.nelements(); scale++)
-    itsDirtyConvInitScales[scale].resize();
+  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
+  {  
+    for(uInt scalej=0; scalej < itsNInitScales; scalej++)
+    {
+      itsDirtyConvInitScales[scalei][scalej].resize();
+    }
+  }
 
-  itsDirtyConvInitScales.resize(0, true);
+  itsDirtyConvInitScales.resize(0, 0);
 
   return true;
 }
 
 Bool WSMatrixCleaner::destroyInitScales()
 {
-  for(uInt scale=0; scale < itsInitScales.nelements(); scale++)
-    itsInitScales[scale].resize();
-  for(uInt scale=0; scale < itsInitScaleXfrs.nelements(); scale++)
-    itsInitScaleXfrs[scale].resize();
-  for(uInt scale=0; scale < itsPsfConvInitScales.nelements(); scale++)
-    itsPsfConvInitScales[scale].resize();
+  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
+  {  
+    for(uInt scalej=0; scalej < itsNInitScales; scalej++)
+    {
+      itsInitScales[scalei][scalej].resize();
+    }
+  }
 
-  itsInitScales.resize(0, true);
-  itsInitScaleXfrs.resize(0, true);
-  itsPsfConvInitScales.resize(0, true);
+  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
+  {  
+    for(uInt scalej=0; scalej < itsNInitScales; scalej++)
+    {
+      itsInitScaleXfrs[scalei][scalej].resize();
+    }
+  }
+
+  itsInitScales.resize(0, 0);
+  itsInitScaleXfrs.resize(0, 0);
 
   return true;
 }
 
 Bool WSMatrixCleaner::destroyInitMasks()
 {
-  for(uInt scale=0; scale<itsInitScaleMasks.nelements();scale++)
-    itsInitScaleMasks[scale].resize();
+  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
+  {  
+    for(uInt scalej=0; scalej < itsNInitScales; scalej++)
+    {
+      itsInitScaleMasks[scalei][scalej].resize();
+    }
+  }
 
-  itsInitScaleMasks.resize(0);
+  itsInitScaleMasks.resize(0,0);
 
   return true;
 }
@@ -1011,7 +1029,7 @@ void WSMatrixCleaner::setInitScales()
 
 void WSMatrixCleaner::setInitScaleXfrs()
 {
-  if(itsInitScales.nelements() > 0)
+  if(itsInitScales[0].nelements() > 0)
     destroyAspScales();
 
   if (itsSwitchedToHogbom)
@@ -1041,16 +1059,19 @@ void WSMatrixCleaner::setInitScaleXfrs()
     //setInitScales();
   }
 
-  itsInitScales.resize(itsNInitScales, false);
-  itsInitScaleXfrs.resize(itsNInitScales, false);
+  itsInitScales.resize(itsNInitScales, itsNInitScales);
+  itsInitScaleXfrs.resize(itsNInitScales, itsNInitScales);
   fft = FFTServer<Float,Complex>(psfShape_p);
-  for (int scale = 0; scale < itsNInitScales; scale++)
+  for (int scalei = 0; scalei < itsNInitScales; scalei++)
   {
-    itsInitScales[scale] = Matrix<Float>(psfShape_p);
-    makeInitScaleImage(itsInitScales[scale], itsInitGaussianScaleSizes[scale], itsInitMoffatWidth[scale], itsInitMoffatPower[scale]);
-    //cout << "made itsInitScales[" << scale << "] = " << itsInitScaleSizes[scale] << endl;
-    itsInitScaleXfrs[scale] = Matrix<Complex> ();
-    fft.fft0(itsInitScaleXfrs[scale], itsInitScales[scale]);
+    for (int scalej = 0; scalej < itsNInitScales; scalej++)
+    {
+      itsInitScales[scalei][scalej] = Matrix<Float>(psfShape_p);
+      makeInitScaleImage(itsInitScales[scalei][scalej], itsInitGaussianScaleSizes[scale], itsInitMoffatWidth[scale], itsInitMoffatPower[scale]);
+      //cout << "made itsInitScales[" << scale << "] = " << itsInitScaleSizes[scale] << endl;
+      itsInitScaleXfrs[scalei][scalej] = Matrix<Complex> ();
+      fft.fft0(itsInitScaleXfrs[scalei][scalej], itsInitScales[scalei][scalej]);
+    }
   }
 }
 
@@ -1082,68 +1103,73 @@ Bool WSMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float&
 
   Matrix<Complex> maskFT;
   fft.fft0(maskFT, *itsMask);
-  itsInitScaleMasks.resize(itsNInitScales);
+  itsInitScaleMasks.resize(itsNInitScales, itsNInitScales);
   // Now we can do all the convolutions
   Matrix<Complex> cWork;
-  for (int scale=0; scale < itsNInitScales; scale++)
+  for (int scalei=0; scalei < itsNInitScales; scalei++)
   {
-    // Mask * scale
-    // Allow only 10% overlap by default, hence 0.9 is a default mask threshold
-    // if thresholding is not used, just extract the real part of the complex mask
-    itsInitScaleMasks[scale] = Matrix<Float>(itsMask->shape());
-    cWork=((maskFT)*(itsInitScaleXfrs[scale]));
-    fft.fft0(itsInitScaleMasks[scale], cWork, false);
-    fft.flip(itsInitScaleMasks[scale], false, false);
-    for (Int j=0 ; j < (itsMask->shape())(1); ++j)
+    for (int scalej=0; scalej < itsNInitScales; scalej++)
     {
-      for (Int k =0 ; k < (itsMask->shape())(0); ++k)
+      // Mask * scale
+      // Allow only 10% overlap by default, hence 0.9 is a default mask threshold
+      // if thresholding is not used, just extract the real part of the complex mask
+      itsInitScaleMasks[scalei][scalej] = Matrix<Float>(itsMask->shape());
+      cWork=((maskFT)*(itsInitScaleXfrs[scalei][scalej]));
+      fft.fft0(itsInitScaleMasks[scalei][scalej], cWork, false);
+      fft.flip(itsInitScaleMasks[scalei][scalej], false, false);
+      for (Int j=0 ; j < (itsMask->shape())(1); ++j)
       {
-        if(itsMaskThreshold > 0)
-          (itsInitScaleMasks[scale])(k,j) =  (itsInitScaleMasks[scale])(k,j) > itsMaskThreshold ? 1.0 : 0.0;
+        for (Int k =0 ; k < (itsMask->shape())(0); ++k)
+        {
+          if(itsMaskThreshold > 0)
+            (itsInitScaleMasks[scalei][scalej])(k,j) =  (itsInitScaleMasks[scalei][scalej])(k,j) > itsMaskThreshold ? 1.0 : 0.0;
+        }
+      }
+      Float mysum = sum(itsInitScaleMasks[scalei][scalej]);
+      if (mysum <= 0.1) {
+        os << LogIO::WARN << "Ignoring initial scale " << itsInitGaussianScaleSizes[scale] <<
+    " since it is too large to fit within the mask" << LogIO::POST;
       }
     }
-    Float mysum = sum(itsInitScaleMasks[scale]);
-    if (mysum <= 0.1) {
-      os << LogIO::WARN << "Ignoring initial scale " << itsInitGaussianScaleSizes[scale] <<
-  " since it is too large to fit within the mask" << LogIO::POST;
-    }
-
   }
 
-   Int nx = itsInitScaleMasks[0].shape()(0);
-   Int ny = itsInitScaleMasks[0].shape()(1);
+   Int nx = itsInitScaleMasks[0][0].shape()(0);
+   Int ny = itsInitScaleMasks[0][0].shape()(1);
 
    /* Set the edges of the masks according to the scale size */
    // Set the values OUTSIDE the box to zero....
-  for(Int scale=0; scale < itsNInitScales; scale++)
+  for(Int scalei=0; scalei < itsNInitScales; scalei++)
   {
-    Int border = (Int)(itsInitGaussianScaleSizes[scale]*1.5);  //genie rethink this
-    // bottom
-    IPosition blc1(2, 0 , 0 );
-    IPosition trc1(2, nx-1, border);
-    IPosition inc1(2, 1);
-    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
-    (itsInitScaleMasks[scale])(blc1, trc1) = 0.0;
-    // top
-    blc1[0]=0; blc1[1] = ny-border-1;
-    trc1[0] = nx-1; trc1[1] = ny-1;
-    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
-    (itsInitScaleMasks[scale])(blc1, trc1) = 0.0;
-    // left
-    blc1[0]=0; blc1[1]=border;
-    trc1[0]=border; trc1[1] = ny-border-1;
-    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
-    (itsInitScaleMasks[scale])(blc1, trc1) = 0.0;
-    // right
-    blc1[0] = nx-border-1; blc1[1]=border;
-    trc1[0] = nx; trc1[1] = ny-border-1;
-    LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scale].shape());
-    (itsInitScaleMasks[scale])(blc1,trc1) = 0.0;
+    for(Int scalej=0; scalej < itsNInitScales; scalej++)
+    {
+      Int border = (Int)(itsInitGaussianScaleSizes[scale]*1.5);  //genie rethink this
+      // bottom
+      IPosition blc1(2, 0 , 0 );
+      IPosition trc1(2, nx-1, border);
+      IPosition inc1(2, 1);
+      LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scalei][scalej].shape());
+      (itsInitScaleMasks[scalei][scalej])(blc1, trc1) = 0.0;
+      // top
+      blc1[0]=0; blc1[1] = ny-border-1;
+      trc1[0] = nx-1; trc1[1] = ny-1;
+      LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scalei][scalej].shape());
+      (itsInitScaleMasks[scalei][scalej])(blc1, trc1) = 0.0;
+      // left
+      blc1[0]=0; blc1[1]=border;
+      trc1[0]=border; trc1[1] = ny-border-1;
+      LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scalei][scalej].shape());
+      (itsInitScaleMasks[scalei][scalej])(blc1, trc1) = 0.0;
+      // right
+      blc1[0] = nx-border-1; blc1[1]=border;
+      trc1[0] = nx; trc1[1] = ny-border-1;
+      LCBox::verify(blc1, trc1, inc1, itsInitScaleMasks[scalei][scalej].shape());
+      (itsInitScaleMasks[scalei][scalej])(blc1,trc1) = 0.0;
+    }
   }
 
   // set blcDirty and trcDirty here for speedup
-  blcDirty = IPosition(itsInitScaleMasks[0].shape().nelements(), 0);
-  trcDirty = IPosition(itsInitScaleMasks[0].shape() - 1);
+  blcDirty = IPosition(itsInitScaleMasks[0][0].shape().nelements(), 0);
+  trcDirty = IPosition(itsInitScaleMasks[0][0].shape() - 1);
 
   if(!itsMask.null())
   {
@@ -1196,7 +1222,7 @@ Bool WSMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float&
   return true;
 }
 
-void WSMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optimumScale, IPosition& positionOptimum)
+void WSMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optimumScalei, int& optimumScalej, IPosition& positionOptimum)
 {
   LogIO os(LogOrigin("WSMatrixCleaner", "maxDirtyConvInitScales()", WHERE));
 
@@ -1256,8 +1282,8 @@ void WSMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optimu
     os << LogIO::NORMAL3 << "Finding initial scales using the entire image" << LogIO::POST;  */
 
 
-  Vector<Float> maxima(itsNInitScales);
-  Block<IPosition> posMaximum(itsNInitScales);
+  Vector<Vector<Float>> maxima(itsNInitScales,itsNInitScales);
+  Block<Block<IPosition>> posMaximum(itsNInitScales,itsNInitScales);
 
   /*int nth = itsNInitScales;
   #ifdef _OPENMP
@@ -1281,87 +1307,79 @@ void WSMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optimu
     const int nx = itsDirty->shape()[0];
     const int ny = itsDirty->shape()[1];
     gip = IPosition(2, nx, ny);
-    Block<casacore::Matrix<Float>> vecWork_p;
-    vecWork_p.resize(itsNInitScales);
+    Block<Block<Matrix<Float>>> vecWork_p;
+    vecWork_p.resize(itsNInitScales,itsNInitScales);
 
-    for (int scale = 0; scale < itsNInitScales; ++scale)
+    for (int scalei = 0; scalei < itsNInitScales; ++scalei)
     {
-      // Find absolute maximum of each smoothed residual
-      vecWork_p[scale].resize(gip);
-      Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
-      work = 0.0;
-      work = work + (itsDirtyConvInitScales[scale])(blcDirty,trcDirty);
-
-      maxima(scale) = 0;
-      posMaximum[scale] = IPosition(itsDirty->shape().nelements(), 0);
-
-      //debug info
-      Float maxVal=0;
-      Float minVal=0;
-      IPosition posmin(itsDirty->shape().nelements(), 0);
-      IPosition posmax(itsDirty->shape().nelements(), 0);
-      minMaxMasked(minVal, maxVal, posmin, posmax, itsDirtyConvInitScales[scale], itsInitScaleMasks[scale]);
-      cout << "DirtyConvInitScale " << scale << ": min " << minVal << " max " << maxVal << endl;
-      cout << "posmin " << posmin << " posmax " << posmax << endl; 
-
-      // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
-      // this is using patch already
-      if (!itsMask.null())
+      for (int scalej = 0; scalej < itsNInitScales; ++scalej)
       {
-        findMaxAbsMask(vecWork_p[scale], itsInitScaleMasks[scale],
-          maxima(scale), posMaximum[scale]);
-      }
-      else
-        findMaxAbs(vecWork_p[scale], maxima(scale), posMaximum[scale]);
+        // Find absolute maximum of each smoothed residual
+        vecWork_p[scalei][scalej].resize(gip);
+        Matrix<Float> work = (vecWork_p[scalei][scalej])(blcDirty,trcDirty);
+        work = 0.0;
+        work = work + (itsDirtyConvInitScales[scalei][scalej])(blcDirty,trcDirty);
 
-      if (itsNormMethod == 2)
-      {
-        if (scale > 0)
+        maxima(scalei, scalej) = 0;
+        posMaximum[scalei][scalej] = IPosition(itsDirty->shape().nelements(), 0);
+
+        //debug info
+        Float maxVal=0;
+        Float minVal=0;
+        IPosition posmin(itsDirty->shape().nelements(), 0);
+        IPosition posmax(itsDirty->shape().nelements(), 0);
+        minMaxMasked(minVal, maxVal, posmin, posmax, itsDirtyConvInitScales[scalei][scalej], itsInitScaleMasks[scalei][scalej]);
+        cout << "DirtyConvInitScale " << scale << ": min " << minVal << " max " << maxVal << endl;
+        cout << "posmin " << posmin << " posmax " << posmax << endl; 
+
+        // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
+        // this is using patch already
+        if (!itsMask.null())
         {
-  	      float normalization;
-  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 2); //sanjay's
-  	      //normalization = 2 * M_PI / pow(itsInitScaleSizes[scale], 1); // this looks good on M31 but bad on G55
-          normalization = sqrt(2 * M_PI *itsInitGaussianScaleSizes[scale]); //GSL. Need to recover and re-norm later
-  	      maxima(scale) /= normalization;
-        } //sanjay's code doesn't normalize peak here.
-         // Norm Method 2 may work fine with GSL with derivatives, but Norm Method 1 is still the preferred approach.
+          findMaxAbsMask(vecWork_p[scalei][scalej], itsInitScaleMasks[scalei][scalej],
+            maxima(scalei, scalej), posMaximum[scalei][scalej]);
+        }
+        else
+          findMaxAbs(vecWork_p[scalei][scalej], maxima(scalei, scalej), posMaximum[scalei][scalej]);
       }
     }
   //}//End parallel section
 
   // Find the peak residual among the 4 initial scales, which will be the next Aspen
-  for (int scale = 0; scale < itsNInitScales; scale++)
+  for (int scalei = 0; scalei < itsNInitScales; scalei++)
   {
-    if(abs(maxima(scale)) > abs(strengthOptimum))
+     for (int scalej = 0; scalej < itsNInitScales; scalej++)
     {
-      optimumScale = scale;
-      strengthOptimum = maxima(scale);
-      positionOptimum = posMaximum[scale];
+      if(abs(maxima(scalei,scalej)) > abs(strengthOptimum))
+      {
+        optimumScalei = scalei;
+        optimumScalej = scalej;
+        strengthOptimum = maxima(scalei,scalej);
+        positionOptimum = posMaximum[scalei][scalej];
+      }
     }
   }
 
-  if (optimumScale > 0)
+  if (optimumScalei > 0)
   {
     //const float normalization = 2 * M_PI / (pow(1.0/itsPsfWidth, 2) + pow(1.0/itsInitScaleSizes[optimumScale], 2)); // sanjay
-    const float normalization = sqrt(2 * M_PI / (pow(1.0/itsPsfWidth, 2) + pow(1.0/itsInitGaussianScaleSizes[optimumScale], 2))); // this is good.
-
-    // norm method 2 recovers the optimal strength and then normalize it to get the init guess
-    if (itsNormMethod == 2)
-      strengthOptimum *= sqrt(2 * M_PI *itsInitGaussianScaleSizes[optimumScale]); // this is needed if we also first normalize and then compare.
+    const float normalization = sqrt(2 * M_PI / (pow(1.0/itsPsfWidth, 2) + pow(1.0/itsInitGaussianScaleSizes[optimumScalei], 2))); // this is good.
 
     strengthOptimum /= normalization;
     cout << "normalization " << normalization << " strengthOptimum " << strengthOptimum << endl;
   }
 
-  AlwaysAssert(optimumScale < itsNInitScales, AipsError);
+  AlwaysAssert(optimumScalei < itsNInitScales, AipsError);
+  AlwaysAssert(optimumScalej < itsNInitScales, AipsError);
 }
+
 
 // ALGLIB
 vector<Float> WSMatrixCleaner::getActiveSetAspen()
 {
   LogIO os(LogOrigin("WSMatrixCleaner", "getActiveSetAspen()", WHERE));
 
-  if(int(itsInitScaleXfrs.nelements()) == 0)
+  if(int(itsInitScaleXfrs[0].nelements()) == 0)
     throw(AipsError("Initial scales for Asp are not defined"));
 
   if (!itsSwitchedToHogbom &&
@@ -1379,43 +1397,48 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
   // Dirty * initial scales
   Matrix<Complex> dirtyFT;
   fft.fft0(dirtyFT, *itsDirty);
-  itsDirtyConvInitScales.resize(0);
-  itsDirtyConvInitScales.resize(itsNInitScales); // 0, 1width, 2width, 4width and 8width
+  itsDirtyConvInitScales.resize(0, 0);
+  itsDirtyConvInitScales.resize(itsNInitScales, itsNInitScales); // 0, 1width, 2width, 4width and 8width
   //cout << "itsInitScaleSizes.size() " << itsInitScaleSizes.size() << " itsInitScales.size() " << itsInitScales.size() << " NInitScales # " << itsNInitScales << endl;
-  for (int scale=0; scale < itsNInitScales; scale++)
+  for (int scalei=0; scalei < itsNInitScales; scalei++)
   {
-    Matrix<Complex> cWork;
+    for (int scalej=0; scalej < itsNInitScales; scalej++)
+    {
+      Matrix<Complex> cWork;
 
-    itsDirtyConvInitScales[scale] = Matrix<Float>(itsDirty->shape());
-    cWork=((dirtyFT)*(itsInitScaleXfrs[scale]));
-    fft.fft0((itsDirtyConvInitScales[scale]), cWork, false);
-    fft.flip((itsDirtyConvInitScales[scale]), false, false);
+      itsDirtyConvInitScales[scalei][scalej] = Matrix<Float>(itsDirty->shape());
+      cWork=((dirtyFT)*(itsInitScaleXfrs[scalei][scalej]));
+      fft.fft0((itsDirtyConvInitScales[scalei][scalej]), cWork, false);
+      fft.flip((itsDirtyConvInitScales[scalei][scalej]), false, false);
 
-    //cout << "remake itsDirtyConvInitScales " << scale << " max itsInitScales[" << scale << "] = " << max(fabs(itsInitScales[scale])) << endl;
-    //cout << " max itsInitScaleXfrs[" << scale << "] = " << max(fabs(itsInitScaleXfrs[scale])) << endl;
+      //cout << "remake itsDirtyConvInitScales " << scale << " max itsInitScales[" << scale << "] = " << max(fabs(itsInitScales[scale])) << endl;
+      //cout << " max itsInitScaleXfrs[" << scale << "] = " << max(fabs(itsInitScaleXfrs[scale])) << endl;
+    }
   }
 
   float strengthOptimum = 0.0;
-  int optimumScale = 0;
+  int optimumScalei = 0;
+  int optimumScalej = 0;
   IPosition positionOptimum(itsDirty->shape().nelements(), 0);
   itsGoodAspActiveSet.resize(0);
   itsGoodAspAmplitude.resize(0);
   itsGoodAspCenter.resize(0);
 
-  maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
+  maxDirtyConvInitScales(strengthOptimum, optimumScalei, optimumScalej, positionOptimum);
 
-  os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
-  cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
+  os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScalei << ", " << optimumScalej << LogIO::POST;
+  cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScalei << ", " << optimumScalej << endl;
   // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
   // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
 
 
   itsStrengthOptimum = strengthOptimum;
   itsPositionOptimum = positionOptimum;
-  itsOptimumScale = optimumScale;
-  itsOptimumGaussianScaleSize = itsInitGaussianScaleSizes[optimumScale];
-  itsOptimumMoffatWidth = itsInitMoffatWidth[optimumScale];
-  itsOptimumMoffatPower = itsInitMoffatPower[optimumScale];
+  itsOptimumScalei = optimumScalei;
+  itsOptimumScalej = optimumScalej;
+  itsOptimumGaussianScaleSize = itsInitGaussianScaleSizes[optimumScalei];
+  itsOptimumMoffatWidth = itsInitMoffatWidth[optimumScalej];
+  itsOptimumMoffatPower = itsInitMoffatPower[optimumScalej];
   itsStrengthOptimumMoffat = strengthOptimum;
 
   // debug
