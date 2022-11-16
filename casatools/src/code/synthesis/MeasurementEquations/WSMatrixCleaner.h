@@ -161,7 +161,7 @@ private:
   //std::vector<casacore::Float> itsAspScaleSizes; // No longer needed. permanent list for making model image
   //std::vector<casacore::Float> itsAspAmplitude;
   //std::vector<casacore::IPosition> itsAspCenter;
-  casacore::Int itsNInitScales;
+  casacore::uInt itsNInitScales;
   std::deque<int> itsNumIterNoGoodAspen;
   float itsPsfWidth;
   bool itsSwitchedToHogbom;
