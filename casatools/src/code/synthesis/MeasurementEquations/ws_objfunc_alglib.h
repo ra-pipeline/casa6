@@ -176,7 +176,7 @@ void ws_objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::rea
       gscale = 0.0;
       dAspdMamp = 0.0;
 
-      const double sigma5 = 5 * scale / 2;
+      const double sigma5 = 5 * std::max((int)scale, (int)mwidth) / 2;
       const int minI = std::max(0, (int)(center[k][0] - sigma5));
       const int maxI = std::min(nX-1, (int)(center[k][0] + sigma5));
       const int minJ = std::max(0, (int)(center[k][1] - sigma5));

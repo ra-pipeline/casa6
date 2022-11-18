@@ -277,11 +277,11 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 
   // Define a subregion so that the peak is centered
   IPosition support(model.shape());
-  //support(0) = max(Int(itsInitGaussianScaleSizes[itsNInitScales-1] + 0.5), support(0));
-  //support(1) = max(Int(itsInitGaussianScaleSizes[itsNInitScales-1] + 0.5), support(1));
+  support(0) = max(Int(itsInitGaussianScaleSizes[itsNInitScales-1] + 0.5), support(0));
+  support(1) = max(Int(itsInitGaussianScaleSizes[itsNInitScales-1] + 0.5), support(1));
   // genie temp
-  support(0) = max(Int(300 + 0.5), support(0));
-  support(1) = max(Int(300 + 0.5), support(1));
+  //support(0) = max(Int(300 + 0.5), support(0));
+  //support(1) = max(Int(300 + 0.5), support(1));
   IPosition inc(model.shape().nelements(), 1);
 
   // get init peakres
@@ -339,11 +339,13 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     if (itsSwitchedToHogbom)
     {
       makeScaleImage(itsScale0, 0.0, itsStrengthOptimum, itsPositionOptimum, 0.0, 0.0, itsStrengthOptimumMoffat);
-      fft.fft0(itsScaleXfr0, itsScale0);
+      //fft.fft0(itsScaleXfr0, itsScale0);
     	itsScale = 0.0;
-    	itsScale = itsScale0;
+    	itsScale = itsScale0 * (*itsDirty)(itsPositionOptimum); //amp should be embedded in itsScale since we remobe it from scalefactor later
+      cout << "In Hogbom, peakres " << (*itsDirty)(itsPositionOptimum) << " strengthOpt " << itsStrengthOptimum << " " << itsStrengthOptimumMoffat << endl;
     	itsScaleXfr.resize();
-      itsScaleXfr = itsScaleXfr0;
+      //itsScaleXfr = itsScaleXfr0;
+      fft.fft0(itsScaleXfr, itsScale);
       vecItsStrengthOptimum.push_back(itsStrengthOptimum);
       vecItsOptimumScaleSize.push_back(0);
     }
@@ -427,7 +429,7 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     }
 
     // Now add to the total flux
-    totalFlux += (itsStrengthOptimum*itsGain);
+    totalFlux = totalFlux + (itsStrengthOptimum*itsGain + itsStrengthOptimumMoffat*itsGain);
     itsTotalFlux = totalFlux;
 
     if(ii == itsStartingIter)
@@ -575,6 +577,8 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     float maxvalue;
     IPosition peakpos;
     findMaxAbs(psfSub, maxvalue, peakpos);
+    cout << "blcDirty " << blcDirty << " trcDirty " << trcDirty << endl;
+    cout << "blc " << blc << " trc " << trc << endl;
     cout << "psfSub pos " << peakpos << " maxval " << psfSub(peakpos) << endl;
     cout << "dirtySub pos " << peakpos << " val " << dirtySub(peakpos) << endl;
     findMaxAbs(itsPsfConvScale, maxvalue, peakpos);
@@ -1528,6 +1532,14 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
     {
       scale = fabs(scale);
       mwidth = fabs(mwidth);
+    }
+
+    // genie trial to avoid "too nagetive" components 
+    // can also try if one of them is neg, make it delta or both are -1e-6
+    if (amp < 0 && mamp < 0)
+    {
+      amp = -1e-6;
+      mamp = -1e-6;
     }
 
     itsGoodAspAmplitude.push_back(amp); // active-set amplitude
