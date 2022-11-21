@@ -339,9 +339,9 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
     if (itsSwitchedToHogbom)
     {
       makeScaleImage(itsScale0, 0.0, itsStrengthOptimum, itsPositionOptimum, 0.0, 0.0, itsStrengthOptimumMoffat);
-      //fft.fft0(itsScaleXfr0, itsScale0);
     	itsScale = 0.0;
-    	itsScale = itsScale0 * (*itsDirty)(itsPositionOptimum); //amp should be embedded in itsScale since we remobe it from scalefactor later
+    	//itsScale = itsScale0 * (*itsDirty)(itsPositionOptimum); //handled earlier already
+      itsScale = itsScale0;
       cout << "In Hogbom, peakres " << (*itsDirty)(itsPositionOptimum) << " strengthOpt " << itsStrengthOptimum << " " << itsStrengthOptimumMoffat << endl;
     	itsScaleXfr.resize();
       //itsScaleXfr = itsScaleXfr0;
@@ -684,10 +684,20 @@ Int WSMatrixCleaner::wsclean(Matrix<Float>& model,
 
 Bool WSMatrixCleaner::destroyAspScales()
 {
-	destroyInitScales();
-  destroyScales();
+  if(itsInitScales.nelements() == 0)
+    return true;
 
-  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
+	destroyInitScales();
+
+  for (int scalei = 0; scalei < itsInitScales[0].nelements(); ++scalei)
+  {
+    for (int scalej = 0; scalej < itsInitScales[0].nelements(); ++scalej)
+    {
+      itsDirtyConvInitScales[scalei][scalej].resize();
+    }
+  }
+
+  for(uInt scalei=0; scalei < itsInitScales[0].nelements(); scalei++)
   {  
       itsDirtyConvInitScales[scalei].resize(0);
   }
@@ -699,16 +709,24 @@ Bool WSMatrixCleaner::destroyAspScales()
 
 Bool WSMatrixCleaner::destroyInitScales()
 { 
-  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
+  if(itsInitScales.nelements() == 0)
+    return true;
+
+  // resize matrix to 0 is critical or it gets runtime error in fft0 of ScalesXfrs
+  for (int scalei = 0; scalei < itsInitScales[0].nelements(); ++scalei)
+  {
+    for (int scalej = 0; scalej < itsInitScales[0].nelements(); ++scalej)
+    {
+      itsInitScales[scalei][scalej].resize();
+      itsInitScaleXfrs[scalei][scalej].resize();
+    }
+  }
+
+  for(uInt scalei=0; scalei < itsInitScales[0].nelements(); scalei++)
   {  
     itsInitScales[scalei].resize(0);
-  } 
-  
-
-  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
-  {  
     itsInitScaleXfrs[scalei].resize(0);
-  }
+  } 
   
   itsInitScales.resize(0);
   itsInitScaleXfrs.resize(0);
@@ -718,7 +736,17 @@ Bool WSMatrixCleaner::destroyInitScales()
 
 Bool WSMatrixCleaner::destroyInitMasks()
 {
-  for(uInt scalei=0; scalei < itsNInitScales; scalei++)
+  if(itsInitScales.nelements() == 0)
+    return true;
+
+   for (int scalei = 0; scalei < itsInitScales[0].nelements(); ++scalei)
+  {
+    for (int scalej = 0; scalej < itsInitScales[0].nelements(); ++scalej)
+    {
+       itsInitScaleMasks[scalei][scalej].resize(); 
+    }
+  }
+  for(uInt scalei=0; scalei < itsInitScales[0].nelements(); scalei++)
   {  
       itsInitScaleMasks[scalei].resize(0);
   }
@@ -778,7 +806,10 @@ void WSMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& sca
   const Double refj = ny/2;
 
   if(scaleSize == 0.0 || mwidth == 0.0)
+  { cout << " I'm fine 3" << endl;
     iscale(Int(refi), Int(refj)) = 1.0;
+    cout << " I'm fine 4" << endl;
+  }
   else
   {
     AlwaysAssert(scaleSize>0.0, AipsError);
@@ -832,7 +863,10 @@ void WSMatrixCleaner::makeScaleImage(Matrix<Float>& iscale, const Float& scaleSi
   iscale = 0.0;
 
   if(scaleSize == 0.0 || mwidth == 0.0)
-    iscale(Int(center[0]), Int(center[1])) = 1.0;
+  {
+    iscale(Int(center[0]), Int(center[1])) = 1.0 * (*itsDirty)(itsPositionOptimum); // or center
+    cout << "delta component, peakres " << (*itsDirty)(itsPositionOptimum) << " strengthOpt " << itsStrengthOptimum << " " << itsStrengthOptimumMoffat << endl;
+  }
   else
   {
     AlwaysAssert(scaleSize>0.0, AipsError);
@@ -1022,10 +1056,9 @@ void WSMatrixCleaner::setInitScales()
 
 void WSMatrixCleaner::setInitScaleXfrs()
 { 
-  if(itsInitScales.nelements() > 0)
-  { 
+  if(itsInitScales.nelements() > 0) 
     destroyAspScales();
-  }
+  
   
 
   if (itsSwitchedToHogbom)
@@ -1069,8 +1102,10 @@ void WSMatrixCleaner::setInitScaleXfrs()
       itsInitScales[scalei][scalej] = Matrix<Float>(psfShape_p);
       makeInitScaleImage(itsInitScales[scalei][scalej], itsInitGaussianScaleSizes[scalei], itsInitMoffatWidth[scalej], itsInitMoffatPower[scalej]);
       //cout << "made itsInitScales[" << scale << "] = " << itsInitScaleSizes[scale] << endl;
+     
       itsInitScaleXfrs[scalei][scalej] = Matrix<Complex> ();
       fft.fft0(itsInitScaleXfrs[scalei][scalej], itsInitScales[scalei][scalej]);
+     
     }
   }
 }
@@ -1538,8 +1573,12 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
     // can also try if one of them is neg, make it delta or both are -1e-6
     if (amp < 0 && mamp < 0)
     {
-      amp = -1e-6;
-      mamp = -1e-6;
+      //amp = -1e-6;
+      //mamp = -1e-6;
+      scale = 0.0;
+      mwidth = 0.0;
+      mamp = (*itsDirty)(itsPositionOptimum);
+      amp = (*itsDirty)(itsPositionOptimum);
     }
 
     itsGoodAspAmplitude.push_back(amp); // active-set amplitude
@@ -1656,7 +1695,8 @@ void WSMatrixCleaner::readPsfAspen(const Matrix<Float>& psf)
   if (itsSwitchedToHogbom)
     return;
 
-  
+  itsNInitScales = 5; // somehow it can be reset to 1 at a new cycle
+
   // read the psf aspen from an image file generated by 2D fit python script for now
   /*cout << "start to read psfaspenparams" << endl;
   PagedImage<Float> psfaspen("psfaspenparam");
