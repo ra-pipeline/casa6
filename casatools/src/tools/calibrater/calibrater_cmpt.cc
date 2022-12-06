@@ -368,11 +368,8 @@ calibrater::setsolve(const std::string& type,
                      const bool smooth,
                      const bool zerorates,
                      const bool globalsolve,
-<<<<<<< HEAD:gcwrap/tools/synthesis/calibrater_cmpt.cc
-                     const int weightfactor,
-=======
+                     const long weightfactor,
                      const long niter,
->>>>>>> master:casatools/src/tools/calibrater/calibrater_cmpt.cc
                      const vector<double>& delaywindow,
                      const vector<double>& ratewindow,
                      const vector<bool>& paramactive,
@@ -410,11 +407,7 @@ calibrater::setsolve(const std::string& type,
 			    toCasaString(refant),refantmode,
 			    solnorm,normtype, minsnr,combine,fillgaps,
 			    cfcache, painc, fitorder, fraction, numedge, radius, smooth,
-<<<<<<< HEAD:gcwrap/tools/synthesis/calibrater_cmpt.cc
-                            zerorates, globalsolve, weightfactor, delaywindow, ratewindow, solmode, rmsthresh);
-=======
-                            zerorates, globalsolve, niter, delaywindowV, ratewindowV, paramactiveV, solmode, rmsthreshV);
->>>>>>> master:casatools/src/tools/calibrater/calibrater_cmpt.cc
+                            zerorates, globalsolve, weightfactor, niter, delaywindowV, ratewindowV, paramactiveV, solmode, rmsthreshV);
   } catch(AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);

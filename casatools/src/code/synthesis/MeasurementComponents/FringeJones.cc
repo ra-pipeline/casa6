@@ -714,8 +714,7 @@ public:
         nCorrelations(sdbs.nCorrelations() > 1 ? 2 : 1),
         corrStep(sdbs.nCorrelations() > 2 ? 3 : 1),
         activeAntennas(activeAntennas_),
-        activeCorr(-1),
-        weightfactor(weightfactor_)
+        weightfactor(weightfactor_),
         parameterFlags(),
         parameterMap(),
         activeCorr(-1)

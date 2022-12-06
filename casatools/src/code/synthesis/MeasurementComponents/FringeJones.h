@@ -294,12 +294,9 @@ private:
   casacore::Bool globalSolve_;
   casacore::Array<casacore::Double> delayWindow_;
   casacore::Array<casacore::Double> rateWindow_;
-<<<<<<< HEAD:code/synthesis/MeasurementComponents/FringeJones.h
   casacore::Int weightFactor_;
-=======
   casacore::Array<casacore::Bool> paramActive_;
   casacore::Int maxits_;
->>>>>>> master:casatools/src/code/synthesis/MeasurementComponents/FringeJones.h
 };
 
 
