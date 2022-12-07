@@ -353,6 +353,34 @@ TEST_F(FringeJonesTest, FringeJones_selfSolveOneTest) {
   ASSERT_TRUE(allNearAbs(p(6, 1), rate2, 1e-5));
 
   ASSERT_TRUE(FJsol.refant()==0);
+  // Simply change weightfactor and try again
+  // We reuse all the bits we don't change
+  solvePar.define("weightfactor", 1);
+  FJsol.setSolve(solvePar);
+  FJsol.selfSolveOne(sdbs);
+
+  // Add comparison tests here
+  p = FJsol.solveRPar().nonDegenerate();
+  delay1 = 2.3;
+  delay2 = -1.7;
+  rate1 = 0.0;
+  rate2 = 0.0;    
+
+  if (FRINGEJONES_TEST_VERBOSE) {
+    cerr << "delay1 results " << p(1,1) << endl;
+    cerr << "delay2 results " << p(4,1) << endl;
+    cerr << "rate1 results " << p(2,1) << endl;
+    cerr << "rate2 results " << p(5,1) << endl;
+    cerr << "Parameters out: " << p << endl;
+  }
+  ASSERT_TRUE(allNearAbs(p(1, 1), delay1, 2e-2));
+  ASSERT_TRUE(allNearAbs(p(4, 1), delay2, 2e-2));
+  
+  ASSERT_TRUE(allNearAbs(p(2, 1), rate1, 1e-5));
+  ASSERT_TRUE(allNearAbs(p(5, 1), rate2, 1e-5));
+
+  ASSERT_TRUE(FJsol.refant()==0);
+
 }
 
 
@@ -428,3 +456,6 @@ TEST_F(FringeJonesTest, FringeJones_paramActiveTest) {
 
   ASSERT_TRUE(FJsol.refant()==0);
 }
+
+
+

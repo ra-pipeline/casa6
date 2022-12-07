@@ -705,14 +705,16 @@ private:
     Int nParams;
     std::map< Int, Int > parameterMap;
     Int activeCorr;
+    Int weightfactor;
 public:
-    AuxParamBundle(SDBList& sdbs_, size_t refant, const std::map< Int, std::set<Int> >& activeAntennas_, Vector<Bool> paramActive) :
+    AuxParamBundle(SDBList& sdbs_, size_t refant, const std::map< Int, std::set<Int> >& activeAntennas_, Int weightfactor_, Vector<Bool> paramActive) :
         sdbs(sdbs_),
         nCalls(0),
         refant(refant),
         nCorrelations(sdbs.nCorrelations() > 1 ? 2 : 1),
         corrStep(sdbs.nCorrelations() > 2 ? 3 : 1),
         activeAntennas(activeAntennas_),
+        weightfactor(weightfactor_),
         parameterFlags(),
         parameterMap(),
         activeCorr(-1)
@@ -745,6 +747,20 @@ public:
     }
     Double get_t0() {
         return t0;
+    }
+    Double
+    get_weightExponent() {
+        Double weightExponent;
+        if (weightfactor == 0) {
+            weightExponent = 0;
+        } else if (weightfactor == 1) {
+            weightExponent = 0.25;
+        } else if (weightfactor == 2) {
+            weightExponent = 0.5;
+        } else {
+            throw(AipsError("Invalid weightfactor - must be 0, 1 or 2."));
+        }
+        return weightExponent;
     }
     Double
     get_ref_time() {
@@ -858,6 +874,7 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
     AuxParamBundle *bundle = (AuxParamBundle *)d;
     SDBList& sdbs = bundle->sdbs;
     Double refTime = bundle->get_t0();
+    Double weightExponent = bundle->get_weightExponent();
     
     gsl_vector_set_zero(f);
     //    Vector<Double> freqs = sdbs.freqs();
@@ -928,15 +945,7 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
 
                 Complex vis = v(dcorr, ichan, irow);
                 Double w0 = weights(dcorr, ichan, irow);
-                // FIXME: what should we use to scale the weights?
-                // Double weightScale = norm(vis);
-                // Double weightScale = abs(vis);
-                // Double weightScale = 1;
-                // Double weightScale = 1/sqrt(w0); // Actually AIPS 0, not AIPS 1!
-                // Double weightScale = pow(w0, -0.75); // AIPS 2
-                //  Double weightScale = 1/w0; // AIPS 3
-                // Double weightScale = norm(vis); // Casa 1, I guess
-                Double w = sqrt(w0);
+                Double w = pow(w0, weightExponent);
                 sumwt += w*w;
                 if (fabs(w) < FLT_EPSILON) continue;
                 // We have to turn the delay back into seconds from nanoseconds.
@@ -985,7 +994,8 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
     //Vector<Double> freqs = sdbs.freqs();
 
     const Double reffreq0=sdbs(0).freqs()(0);  // First freq in first SDB
-
+    Double weightExponent = bundle->get_weightExponent();
+    
     size_t count = 0; // This is the master index.
 
     gsl_vector_set_zero(v);
@@ -1059,7 +1069,7 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
             for (size_t ichan = 0; ichan != vis.ncolumn(); ichan++) {
                 if (fl(dcorr, ichan, irow)) continue;
                 Double w0 = weights(dcorr, ichan, irow);
-                Double w = sqrt(w0);
+                Double w = pow(w0, weightExponent);
                 if (fabs(w) < FLT_EPSILON) continue;
                 found_data = true;
 
@@ -1249,6 +1259,7 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
     gsl_matrix_set_zero(hess);
 
     const Double reffreq0=sdbs(0).freqs()(0);  // First freq in first SDB
+    Double weightExponent = bundle->get_weightExponent();
 
     size_t nobs = 0;
     Double sumwt = 0;
@@ -1313,8 +1324,8 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 Complex vis = v(dcorr, ichan, irow);
                 // Fixme: this isn't a square root.
                 Double w0 = weights(dcorr, ichan, irow);
-                sumwt += w0;
-                Double w = w0;
+                Double w = pow(w0, weightExponent);
+                sumwt += w;
                 nobs++;
                 if (fabs(w) < FLT_EPSILON) continue;
                 
@@ -1541,6 +1552,7 @@ print_gsl_vector(gsl_vector *v)
 }
 
 void
+
 print_max_gsl3(gsl_vector *v)
 {
     double phi_max = 0.0;
@@ -1650,13 +1662,13 @@ least_squares_inner_driver (const size_t maxiter,
 
 void
 least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& casa_flags, Matrix<Float>& casa_snr, Int refant,
-                     const std::map< Int, std::set<Int> >& activeAntennas, Int maxits, Vector<Bool> paramActive, LogIO& logSink) {
+                     const std::map< Int, std::set<Int> >& activeAntennas, Int maxits, Int weightFactor, Vector<Bool> paramActive, LogIO& logSink) {
     // The variable casa_param is the Casa calibration framework's RParam matrix; we transcribe our results into it only at the end.
     // n below is number of variables,
     // p is number of parameters
 
-    // We could pass in an AuxParamBundle instead I guess?
-    AuxParamBundle bundle(sdbs, refant, activeAntennas, paramActive);
+    AuxParamBundle bundle(sdbs, refant, activeAntennas, weightFactor, paramActive);
+    
     for (size_t icor=0; icor != bundle.get_num_corrs(); icor++) {
         bundle.set_active_corr(icor);
         if (bundle.get_num_antennas() == 0) {
@@ -2125,6 +2137,9 @@ void FringeJones::setSolve(const Record& solve) {
     } else {
         cerr << "No rate window!" << endl;
     }
+    if (solve.isDefined("weightfactor")) {
+        weightFactor() = solve.asInt("weightfactor");
+    } 
     if (solve.isDefined("niter")) {
         maxits() = solve.asInt("niter");
     }
@@ -2359,7 +2374,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         // reference.  Note also that sRP is passed by reference and
         // altered in place.
         least_squares_driver(sdbs, sRP, sPok, sSNR, refant(), drf.getActiveAntennas(), maxits(),
-                             paramActive(), logSink());
+                             weightFactor(), paramActive(), logSink());
     }
     else {
         logSink() << "Skipping least squares optimisation." << LogIO::POST;
