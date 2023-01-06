@@ -2989,7 +2989,7 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
         innerquart.set(False);
         LatticeExprNode plobe( max( iif(outerMask,*psf(),0) ) );
 	Float maxOuter = plobe.getFloat();
-        cerr << " min sidelobe " << minLobe << " outer " << maxOuter << endl;
+        //cerr << " min sidelobe " << minLobe << " outer " << maxOuter << endl;
         itsPSFSideLobeLevel=max(maxOuter, minLobe);
         return itsPSFSideLobeLevel;
 	//------------------------------------------------------------
