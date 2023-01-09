@@ -2980,7 +2980,7 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
         
         IPosition blc(theShp.nelements(),0);
         IPosition shp=theShp;
-        Float fract=0.1;
+        Float fract=0.25;
         shp[0]=Int(theShp[0]*fract); shp[1]=Int(theShp[1]*fract);
         blc[0]=(itsImageShape[0]-Int(theShp[0]*fract))/2;
         blc[1]=(itsImageShape[1]-Int(theShp[1]*fract))/2;
@@ -2989,11 +2989,11 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
         innerquart.set(False);
         LatticeExprNode plobe( max( iif(outerMask,*psf(),0) ) );
 	Float maxOuter = plobe.getFloat();
-        //cerr << " min sidelobe " << minLobe << " outer " << maxOuter << endl;
-        itsPSFSideLobeLevel=max(maxOuter, minLobe);
-        return itsPSFSideLobeLevel;
+        cerr << " min sidelobe " << minLobe << " outer " << maxOuter << endl;
+        //itsPSFSideLobeLevel=max(maxOuter, minLobe);
+        //return itsPSFSideLobeLevel;
 	//------------------------------------------------------------
-	/*  To be removed
+	//  To be removed
           IPosition oneplaneshape( itsImageShape );
 	AlwaysAssert( oneplaneshape.nelements()==4, AipsError );
 	oneplaneshape[2]=1; oneplaneshape[3]=1;
@@ -3017,10 +3017,6 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 								       pol, itsImageShape[2], 
 								       (*psf()) );
 		
-		std::shared_ptr<ImageInterface<Float> > onedelobed=makeSubImage(0,1, 
-								       chan, itsImageShape[3],
-								       pol, itsImageShape[2], 
-								       delobedpsf );
 		
 		Vector<Float> abeam(3); // Holds bmaj, bmin, pa  in asec, asec, deg 
 		abeam[0] = beam.getMajor().get("arcsec").getValue() * C::arcsec;
@@ -3035,7 +3031,6 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 	
 		//Subtract from PSF plane
 		LatticeExpr<Float> delobed(  (*onepsf) - psfbeam  );
-		onedelobed->copyData(delobed);
 		// For debugging
 		//onepsf->copyData( delobed );
 		
@@ -3061,7 +3056,7 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 
 	//os << "PSF min : " << allmin << " max : " << allmax << " psfsidelobelevel : " << itsPSFSideLobeLevel << LogIO::POST;
         
-        */
+        cerr << "returned Sidelobe " << itsPSFSideLobeLevel << endl;
         clock_t end = clock();
  
         os << LogIO::DEBUG2 << "Time to get peak sidelobe of PSF " << double(end - begin) / CLOCKS_PER_SEC << LogIO::POST;
