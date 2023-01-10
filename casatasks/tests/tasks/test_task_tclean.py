@@ -248,7 +248,7 @@ class test_onefield(testref_base):
           """ [onefield] Test_Onefield_mem : mfs with mem minor cycle """
           self.prepData('refim_eptwochan.ms')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=200,cell='8.0arcsec',niter=10,deconvolver='mem',interactive=0,parallel=self.parallel)
-          report=self.th.checkall(ret=ret, peakres=12.7, modflux=6.98, iterdone=10, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image',self.img+'.model'], imgval=[(self.img+'.psf',1.0,[100,100,0,0])])
+          report=self.th.checkall(ret=ret, peakres=7.847, modflux=6.49, iterdone=10, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image',self.img+'.model'], imgval=[(self.img+'.psf',1.0,[100,100,0,0])])
           self.assertTrue(self.check_final(pstr=report))
 
      def test_onefield_multiscale(self):
@@ -289,7 +289,7 @@ class test_onefield(testref_base):
           ext_loc_4=[275,330,0,4]
 
           ## case 1: default settings
-          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',gain=0.8,interactive=0,parallel=self.parallel)
+          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',gain=0.8,cyclefactor=3.0, interactive=0,parallel=self.parallel)
           #report1=self.th.checkall(ret=ret1, peakres=0.3803, modflux=145.524, imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], imgval=[(self.img+'1.psf',1.0,[256,256,0,0])])
           report1=self.th.checkall(ret=ret1, 
                                    imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], 
@@ -837,7 +837,7 @@ class test_iterbot(testref_base):
           """ [iterbot] Test_Iterbot_Mfs_4 : Iterations with high gain """
           self.prepData('refim_twochan.ms')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10, gain=0.5,interactive=0,parallel=self.parallel)
-          report=self.th.checkall(ret=ret, peakres=0.024, modflux=1.274, iterdone=10, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
+          report=self.th.checkall(ret=ret, peakres=0.026, modflux=1.274, iterdone=10, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
 
@@ -845,7 +845,7 @@ class test_iterbot(testref_base):
           """ [iterbot] Test_Iterbot_Mfs_5 : Threshold test """
           self.prepData('refim_twochan.ms')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10,threshold='0.1Jy',gain=0.5,interactive=0,parallel=self.parallel)
-          report=self.th.checkall(ret=ret, peakres=0.0924, modflux=1.129, iterdone=5, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
+          report=self.th.checkall(ret=ret, peakres=0.0924, modflux=1.129, iterdone=5, nmajordone=2,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
 
@@ -959,16 +959,16 @@ class test_iterbot(testref_base):
           # clark, hogbom and multiscale reach niter. Check peakres and iterdone
           self.prepData('refim_eptwochan.ms')
           ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=200,cell='10.0arcsec',niter=100,threshold='0.1Jy', interactive=0,deconvolver='clark',specmode='cube',interpolation='nearest',parallel=self.parallel)
-          report1=self.th.checkall(ret=ret1, iterdone=114, nmajordone=2,imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image'],
-                                   imgval=[(self.img+'1.image',0.935,[100,100,0,0]), (self.img+'1.image',0.282,[100,100,0,2])  ])
+          report1=self.th.checkall(ret=ret1, iterdone=286, nmajordone=2,imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image'],
+                                   imgval=[(self.img+'1.image',0.877,[100,100,0,0]), (self.img+'1.image',0.207,[100,100,0,2])  ])
 
           ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=200,cell='10.0arcsec',niter=100,threshold='0.1Jy', interactive=0,deconvolver='hogbom',specmode='cube',interpolation='nearest',parallel=self.parallel)
-          report2=self.th.checkall(ret=ret2, iterdone=116, nmajordone=2,imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image'],
-                                   imgval=[(self.img+'2.image',0.939,[100,100,0,0]), (self.img+'2.image',0.282,[100,100,0,2])  ])
+          report2=self.th.checkall(ret=ret2, iterdone=284, nmajordone=2,imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image'],
+                                   imgval=[(self.img+'2.image',0.882,[100,100,0,0]), (self.img+'2.image',0.208,[100,100,0,2])  ])
 
           ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=200,cell='10.0arcsec',niter=100,threshold='0.1Jy', interactive=0,deconvolver='multiscale',specmode='cube',interpolation='nearest',parallel=self.parallel,smallscalebias=0.6,scales=[0,6,10,20,40])
-          report3=self.th.checkall(ret=ret3, iterdone=100, nmajordone=3,imgexist=[self.img+'3.psf', self.img+'3.residual', self.img+'3.image'], 
-                                   imgval=[(self.img+'3.image',0.888,[100,100,0,0]), (self.img+'3.image',0.1601,[100,100,0,2])  ])
+          report3=self.th.checkall(ret=ret3, iterdone=135, nmajordone=3,imgexist=[self.img+'3.psf', self.img+'3.residual', self.img+'3.image'], 
+                                   imgval=[(self.img+'3.image',0.833,[100,100,0,0]), (self.img+'3.image',0.1507,[100,100,0,2])  ])
 
           self.assertTrue(self.check_final(report1+report2+report3))
 
@@ -984,7 +984,7 @@ class test_iterbot(testref_base):
           else:
             ret=retpar 
 
-          report=self.th.checkall(ret=ret,iterdone=151,nmajordone=4,stopcode=2,imgexist=[self.img+'.psf', self.img+'.residual'])
+          report=self.th.checkall(ret=ret,iterdone=153,nmajordone=4,stopcode=2,imgexist=[self.img+'.psf', self.img+'.residual'])
 
           self.assertTrue(self.check_final(report))
 
@@ -1025,8 +1025,8 @@ class test_iterbot(testref_base):
             ret=retpar 
           
           # check initial cyclethreshold
-          # true value: 0.14600408
-          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.200,[256,256,0,0])], firstcyclethresh=0.14600408)
+          # true value: 0.0652
+          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.200,[256,256,0,0])], firstcyclethresh=0.0652)
           #report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.200,[256,256,0,0])], firstcyclethresh=0.55600408)
           self.assertTrue(self.check_final(report))
 
@@ -1052,8 +1052,8 @@ class test_iterbot(testref_base):
           
           # check initial cyclethreshold
           # true value: 
-          # 0.1988602
-          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.94,[256,256,0,0]),(self.img+'.model', 0.53, [256,256,0,1])], firstcyclethresh=0.1988602)
+          # 0.1143
+          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.94,[256,256,0,0]),(self.img+'.model', 0.53, [256,256,0,1])], firstcyclethresh=0.1143)
 
           self.assertTrue(self.check_final(report))
 
@@ -1075,7 +1075,7 @@ class test_iterbot(testref_base):
           
           # check initial cyclethreshold
           # true value: 0.14600408
-          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.20,[256,256,0,0])], firstcyclethresh=0.1460498)
+          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.20,[256,256,0,0])], firstcyclethresh=0.0652)
 
           self.assertTrue(self.check_final(report))
 
@@ -1095,9 +1095,9 @@ class test_iterbot(testref_base):
             ret=retpar 
           
           # check initial cyclethreshold
-          # true value:0.186613 
+          # true value:0.107 
           #report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.37,[256,256,0,0]),(self.img+'.model', 0.15, [256,256,0,1])],firstcyclethresh=0.68944335)
-          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.74,[256,256,0,0]),(self.img+'.model', 0.54, [256,256,0,1])],firstcyclethresh=0.18661306)
+          report=self.th.checkall(ret=ret,imgexist=[self.img+'.psf', self.img+'.residual'], imgval=[(self.img+'.model',0.74,[256,256,0,0]),(self.img+'.model', 0.54, [256,256,0,1])],firstcyclethresh=0.107)
 
           self.assertTrue(self.check_final(report))
 
@@ -1124,14 +1124,14 @@ class test_iterbot(testref_base):
           report2 = self.th.check_val(len(iterDone_vec), 2,valname='iterdone len:', exact=True)
           report = report + report2[1]
           if report2[0]==True:
-                report = report + (self.th.check_val(iterDone_vec[0], 15,valname='iterdone test1:', exact=True))[1]
+                report = report + (self.th.check_val(iterDone_vec[0], 17,valname='iterdone test1:', exact=True))[1]
                 ## See the documentation note for 'iterDone' in the table being cumulative across cycles for 
                 ## MPI runs with use_small_summaryminor=True (i.e. the default for MPI runs). 
                 ## https://casadocs.readthedocs.io/en/latest/notebooks/synthesis_imaging.html#Returned-Dictionary
                 if ParallelTaskHelper.isMPIEnabled():
-                     iterdone2=15+15  
+                     iterdone2=35 
                 else:
-                     iterdone2=15
+                     iterdone2=18
                 report = report + (self.th.check_val(iterDone_vec[1], iterdone2,valname='iterdone test2:', exact=True))[1]
 
           if not ParallelTaskHelper.isMPIEnabled(): ## This tests the default setting of USE_SMALL_SUMMARYMINOR='false' with serial runs (full dictionary exists)
@@ -1160,7 +1160,7 @@ class test_multifield(testref_base):
           self.th.write_file(self.img+'.out.txt', 'imagename='+self.img+'1\nnchan=1\nimsize=[80,80]\ncell=[8.0arcsec,8.0arcsec]\nphasecenter=J2000 19:58:40.895 +40.55.58.543\nusemask=user\nmask=circle[[40pix,40pix],10pix]')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",outlierfile=self.img+'.out.txt',niter=10,deconvolver='hogbom',interactive=0,parallel=self.parallel)
           report=self.th.checkall(ret=ret, 
-                        iterdone=13, 
+                        iterdone=16, 
                         nmajordone=2,
                         imgexist=[self.img+'.image', self.img+'1.image'],
                         imgval=[(self.img+'.image',1.075,[50,50,0,0]),
@@ -1178,7 +1178,7 @@ class test_multifield(testref_base):
           self.th.write_file(self.img+'.out.txt', 'imagename='+self.img+'1\n\nimsize=[80,80]\ncell=[8.0arcsec,8.0arcsec]\nphasecenter=J2000 19:58:40.895 +40.55.58.543\nusemask=user\nmask=circle[[40pix,40pix],10pix]')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",outlierfile=self.img+'.out.txt',niter=10,deconvolver='mtmfs',interactive=0,parallel=self.parallel)
           report=self.th.checkall(ret=ret, 
-                        iterdone=13,
+                        iterdone=16,
                         nmajordone=2,
                         imgexist=[self.img+'.image.tt0', self.img+'1.image.tt0',self.img+'.image.tt1', self.img+'1.image.tt1', self.img+'.alpha', self.img+'1.alpha'],
                         imgval=[(self.img+'.image.tt0',1.094,[50,50,0,0]),
@@ -1204,7 +1204,7 @@ class test_multifield(testref_base):
             #else:
             #  iterdone_expected=46
           #else:
-          iterdone_expected=42
+          iterdone_expected=41
           ret=retpar 
           report=self.th.checkall(ret=ret, 
                         #iterdone=42,
@@ -1239,7 +1239,7 @@ class test_multifield(testref_base):
           else:
             ret=retpar 
           report=self.th.checkall(ret=ret, 
-                        iterdone=22,
+                        iterdone=21,
                         nmajordone=2,
                         imgexist=[self.img+'.image', self.img+'1.image'],
                         imgval=[(self.img+'.image',1.434,[50,50,0,0]),
@@ -1277,7 +1277,7 @@ class test_multifield(testref_base):
           self.th.write_file(self.img+'.out.txt', 'imagename='+self.img+'1\nimsize=[80,80]\ncell=[8.0arcsec,8.0arcsec]\nphasecenter=J2000 19:58:40.895 +40.55.58.543\nreffreq=1.5GHz\ndeconvolver=mtmfs\n')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",outlierfile=self.img+'.out.txt',niter=10,deconvolver='hogbom',interactive=0,parallel=self.parallel)
           report=self.th.checkall(ret=ret, 
-                        iterdone=13,
+                        iterdone=16,
                         nmajordone=2,
                         imgexist=[self.img+'.image', self.img+'1.image.tt0',self.img+'1.alpha'],
                         imgval=[(self.img+'.image',1.094,[50,50,0,0]),
@@ -1316,7 +1316,7 @@ class test_multifield(testref_base):
 #          self.th.write_file(self.img+'.out.txt', 'imagename='+self.img+'1\nimsize=[80,80]\ncell=[8.0arcsec,8.0arcsec]\nphasecenter=J2000 19:58:40.895 +40.55.58.543\nmask=circle[[40pix,40pix],10pix]\ngridder=wproject\nwprojplanes=6')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",outlierfile=self.img+'.out.txt',niter=10,deconvolver='hogbom',gridder='wproject',wprojplanes=4,interactive=0,parallel=self.parallel)
           report=self.th.checkall(ret=ret, 
-                        iterdone=13,
+                        iterdone=16,
                         nmajordone=2,
                         imgexist=[self.img+'.image', self.img+'1.image'],
                         imgval=[(self.img+'.image',1.075,[50,50,0,0]),
@@ -3205,7 +3205,7 @@ class test_mask(testref_base):
           self.prepData('refim_twochan.ms')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=1000,cell='8.0arcsec',niter=10,deconvolver='hogbom',interactive=0,usemask='auto-multithresh',
           minbeamfrac=0.3,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.mask'], imgval=[(self.img+'.mask',1.0,[500,500,0,0]),(self.img+'.mask',0.0,[500,510,0,0])])
+          report=self.th.checkall(imgexist=[self.img+'.mask'], imgval=[(self.img+'.mask',1.0,[500,500,0,0]),(self.img+'.mask',0.0,[500,522,0,0])])
           self.assertTrue(self.check_final(report))
 
      def test_mask_autobox_multithresh_with_stopmask(self):
@@ -3215,7 +3215,7 @@ class test_mask(testref_base):
           self.prepData('refim_twochan.ms')
           ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=100,deconvolver='hogbom',interactive=0,
            usemask='auto-multithresh', minbeamfrac=0.3, minpercentchange=0.2,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.mask'], imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',0.0,[63,50,0,0])])
+          report=self.th.checkall(imgexist=[self.img+'.mask'], imgval=[(self.img+'.mask',1.0,[50,50,0,0]),(self.img+'.mask',0.0,[65,50,0,0])])
           self.assertTrue(self.check_final(report))
 
      def test_mask_autobox_multithresh_with_absorption(self):

@@ -2957,44 +2957,57 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
   Float SIImageStore::getPSFSidelobeLevel()
   {
     LogIO os( LogOrigin("SIImageStore","getPSFSidelobeLevel",WHERE) );
-    //cerr << "*****PSF sidelobe "<< itsPSFSideLobeLevel << endl;
-    /// Calculate only once, store and return for all subsequent calls.
+      /// Calculate only once, store and return for all subsequent calls.
     clock_t begin = clock();
     if( itsPSFSideLobeLevel == 0.0 )
       {
         Vector<String> worldunits=itsCoordSys.worldAxisUnits();
 	ImageBeamSet thebeams = getBeamSet();
         Double maxArea=thebeams.getMaxAreaBeam().getArea(worldunits[0]+"."+worldunits[1]);
-        //cerr << "@@@@maxArea " << maxArea << endl;
         if(maxArea < (itsCoordSys.increment()[0]*itsCoordSys.increment()[1]))
           {
             itsPSFSideLobeLevel=0.22;
-           return 0.22;   ///side lobe of sinc...in case psf is with 1 pixel
+            return 0.22;   ///side lobe of sinc...in case psf is with 1 pixel
           }
+        //Find major axis of max area. and let us see if beam occupy more that 1/4
+        //of each side of of in image ...search for max sidelobes outside innner 1/4 x 1//4
+        
+        IPosition maxLoc=thebeams.getMaxAreaBeamPosition();
+        GaussianBeam beam = thebeams.getBeam(maxLoc[0], maxLoc[1]);
+        
+        Float fracbeam = 2.0* fabs(beam.getMajor().get(worldunits[0]).getValue() / itsCoordSys.increment()[0] / min(itsImageShape[0], itsImageShape[1]));
         LatticeLocker lock2 (*(psf()), FileLocker::Read);
         LatticeExprNode sidlobeval( min( *psf() ) );
         Float minLobe=fabs(sidlobeval.getFloat());
         IPosition theShp=psf()->shape();
         ArrayLattice<Bool> outerMask(theShp);
         outerMask.set(True);
-        
+         
         IPosition blc(theShp.nelements(),0);
         IPosition shp=theShp;
-        Float fract=0.25;
+        Float fract=(fracbeam > 0.25) ? fracbeam : 0.25;
+        //Case of Gaussian occupying more than the image size ..the negative then will
+        //determine sidelobe
+        if (fract > 1.0) fract=0.99;
         shp[0]=Int(theShp[0]*fract); shp[1]=Int(theShp[1]*fract);
         blc[0]=(itsImageShape[0]-Int(theShp[0]*fract))/2;
         blc[1]=(itsImageShape[1]-Int(theShp[1]*fract))/2;
+        //cerr << "blc " << blc << " shp " << shp << " fracbeam " << fracbeam << endl;
         Slicer sl(blc, shp);
         SubLattice<Bool> innerquart(outerMask, sl, True);
         innerquart.set(False);
         LatticeExprNode plobe( max( iif(outerMask,*psf(),0) ) );
 	Float maxOuter = plobe.getFloat();
-        cerr << " min sidelobe " << minLobe << " outer " << maxOuter << endl;
-        //itsPSFSideLobeLevel=max(maxOuter, minLobe);
-        //return itsPSFSideLobeLevel;
-	//------------------------------------------------------------
+        //cerr << " min sidelobe " << minLobe << " outer " << maxOuter << endl;
+        //Most psf will have min sidelobe behaving as sinc (thus the peak sidelobe
+        //...but due to edge effect ring may cause some outer sidelobes to be higher..so pick
+        // maximum of the 2.
+        itsPSFSideLobeLevel=max(maxOuter, minLobe);
+         /*
+ 	//------------------------------------------------------------
 	//  To be removed
-          IPosition oneplaneshape( itsImageShape );
+	//------------------------------------------------------------
+	IPosition oneplaneshape( itsImageShape );
 	AlwaysAssert( oneplaneshape.nelements()==4, AipsError );
 	oneplaneshape[2]=1; oneplaneshape[3]=1;
 	TempImage<Float> psfbeam( oneplaneshape, itsCoordSys );
@@ -3005,19 +3018,13 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 	  {
 	    for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
-
-
-                GaussianBeam beam = thebeams.getBeam( chan, pol );
-                //No need to proceed if psf is blank
-                if(beam.getMajor("arcsec")<1e-5)
-                  continue;
-
-                std::shared_ptr<ImageInterface<Float> > onepsf=makeSubImage(0,1, 
+		std::shared_ptr<ImageInterface<Float> > onepsf=makeSubImage(0,1, 
 								       chan, itsImageShape[3],
 								       pol, itsImageShape[2], 
 								       (*psf()) );
 		
 		
+		GaussianBeam beam = thebeams.getBeam( chan, pol );
 		Vector<Float> abeam(3); // Holds bmaj, bmin, pa  in asec, asec, deg 
 		abeam[0] = beam.getMajor().get("arcsec").getValue() * C::arcsec;
 		abeam[1] = beam.getMinor().get("arcsec").getValue() * C::arcsec;
@@ -3031,6 +3038,7 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 	
 		//Subtract from PSF plane
 		LatticeExpr<Float> delobed(  (*onepsf) - psfbeam  );
+		
 		// For debugging
 		//onepsf->copyData( delobed );
 		
@@ -3053,24 +3061,18 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 	//------------------------------------------------------------
 
 	itsPSFSideLobeLevel = max( fabs(allmin), fabs(allmax) );
-
-	//os << "PSF min : " << allmin << " max : " << allmax << " psfsidelobelevel : " << itsPSFSideLobeLevel << LogIO::POST;
-        
-        cerr << "returned Sidelobe " << itsPSFSideLobeLevel << endl;
+        */
         clock_t end = clock();
- 
         os << LogIO::DEBUG2 << "Time to get peak sidelobe of PSF " << double(end - begin) / CLOCKS_PER_SEC << LogIO::POST;
-        
+	//os << "PSF min : " << allmin << " max : " << allmax << " psfsidelobelevel : " << itsPSFSideLobeLevel << LogIO::POST;
+
       }// if changed.
     
     //    LatticeExprNode psfside( min( *psf() ) );
     //    itsPSFSideLobeLevel = fabs( psfside.getFloat() );
 
-    
-    
     //cout << "PSF sidelobe level : " << itsPSFSideLobeLevel << endl;
-    //return itsPSFSideLobeLevel;
-       
+    return itsPSFSideLobeLevel;
   }
 
   void SIImageStore::findMinMax(const Array<Float>& lattice,
