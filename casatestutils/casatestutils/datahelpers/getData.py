@@ -19,7 +19,7 @@ def get_fileid(filename=None):
         "datafiles": [
             {
                 "filename": "2017.1.00750.T_tclean_exe1.ms",
-                "filetype": "MS",
+                "filetype": "ms",
                 "fileid": "15wdAax8f32orq1Xqr4JS6KtN8Bi3U8DT",
                 "filetar":true
             },...]
@@ -34,8 +34,9 @@ def get_fileid(filename=None):
         print('Cannot find casatools in system')
 
     # Load data_map.json from casatestdata
-    data_map_file = ctsys.resolve('stakeholder/data_map.json')
-    with open(data_map_file, 'r') as dmj:
+    #data_map_file = ctsys.resolve('stakeholder/data_map.json')
+    with open('./data_map.json', 'r') as dmj:
+    #with open(data_map_file, 'r') as dmj:
         data_map_json = json.load(dmj)
 
     fileid: str = ''
@@ -74,7 +75,7 @@ def gdown_download_and_extract(fileid=None, filename=None, outputpath=None, quie
         data_tar = gdown.download(id=gfileid, quiet=quiet)
         retlist = gdown.extractall(data_tar,to=outputpath)
     except:
-        print('Cannot download or extract file from GDrive')
+        raise Exception('Cannot download or extract file from GDrive')
 
     if not keeptar:
         # Remove tarfile
