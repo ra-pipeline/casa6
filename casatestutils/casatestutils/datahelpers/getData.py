@@ -6,6 +6,7 @@
 import os
 import json
 import gdown
+from casatestutils import datahelpers as _;
 
 def get_fileid(filename=None):
     """
@@ -33,10 +34,8 @@ def get_fileid(filename=None):
     except ImportError:
         print('Cannot find casatools in system')
 
-    # Load data_map.json from casatestdata
-    #data_map_file = ctsys.resolve('stakeholder/data_map.json')
-    with open('./data_map.json', 'r') as dmj:
-    #with open(data_map_file, 'r') as dmj:
+    # Load data_map.json from casatestutils.datahelpers
+    with open("{}/{}".format(_.__path__[0], "data_map.json")) as dmj:
         data_map_json = json.load(dmj)
 
     fileid: str = ''
