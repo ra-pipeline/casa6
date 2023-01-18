@@ -1,0 +1,46 @@
+{
+  "datafiles": [
+    {
+      "filename": "2017.1.00750.T_tclean_exe1.ms",
+      "filetype": "MS",
+      "fileid": "15wdAax8f32orq1Xqr4JS6KtN8Bi3U8DT",
+      "filetar":true
+    },
+    {
+      "filename": "2017.1.00750.T_tclean_exe2.ms",
+      "filetype": "MS",
+      "fileid": "1wkxz9Kzt0jhhP0wQzQV6aBJeLdl5kno8",
+      "filetar":true
+    },
+    {
+      "filename": "2018.1.00879.S_tclean.ms",
+      "filetype": "MS",
+      "fileid": "18lM3N-ZS0yOfDJKxJRrWYwaWEtD-igM9",
+      "filetar":true
+    },
+    {
+      "filename": "E2E6.1.00020.S_tclean.ms",
+      "filetype": "MS",
+      "fileid": "1BH6qhFldwB9RlVwHiBHBsGif6HijiQjy",
+      "filetar":true
+    },
+    {
+      "filename": "E2E6.1.00034.S_tclean.ms",
+      "filetype": "MS",
+      "fileid": "1-EzUWjU0DlfFJoWr100dvW-_k2udyT4C",
+      "filetar":true
+    },
+    {
+      "filename": "test_stk_alma_pipeline_imaging_exp_dicts.json",
+      "filetype": "file",
+      "fileid": "1gV22ZsafZAIlx-5hw9tZsQPaCFtLKNG5",
+      "filetar":true
+    },
+    { 
+      "filename": "TDEM0001_sb1218006_1.55310.33439732639"
+      "filetype": "file",
+      "fileid": "1KSniMkN6UcPD-6wJDCzEs_UXe6fgEutE"
+      "filetar":true
+    }
+  ]
+}
