@@ -16,7 +16,7 @@ except:
     is_CASA6 = is_python3
 if is_CASA6:
     from casatasks import casalog
-
+    from casatasks.private.imagerhelpers.input_parameters import saveparams2last
     from casatools import image
     from casatasks.private.imagerhelpers.imager_deconvolver import PyDeconvolver
     from casatasks.private.imagerhelpers.input_parameters import ImagerParameters
@@ -131,6 +131,7 @@ def check_starmodel_model_collisions(startmodel, imagename, deconvolver):
 
     return sm_modim_map
 
+#@saveparams2last(multibackup=True) 
 def deconvolve(
     ####### Data Selection
     imagename,#='',
