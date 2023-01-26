@@ -704,23 +704,28 @@ namespace casac {
         itsMSCol->uvw().putColumnRange(slicer, uvw);
         itsMSCol->flagRow().putColumnRange(slicer, flagRow); 
 
-        int cRow0 = 0;
-        for (unsigned int cRow = itsMSMainRow; cRow < itsMSMainRow+theSize; cRow++) {      
-            int numChan = nChanNPol_[cRow0].first;
-            int numCorr = nChanNPol_[cRow0].second;
+        // weight, sigma, and flag are put in row by row, from the vector elements
+        // transforms scalars (in each row) to vectors or matrix by numCorr and numChan
+        for (unsigned int vElem = 0; vElem < theSize; vElem++) {  
+            // the row in the MS to receive these values
+            casacore::rownr_t cRow = itsMSMainRow + vElem;
 
-            Vector<float>   weight(IPosition(1, numCorr), weight_[cRow-itsMSMainRow]);
-            Vector<float>   sigma(IPosition(1, numCorr), sigma_[cRow-itsMSMainRow]); 
+            int numChan = nChanNPol_[vElem].first;
+            int numCorr = nChanNPol_[vElem].second;
+
+            Vector<float>   weight(IPosition(1, numCorr), weight_[vElem]);
+            Vector<float>   sigma(IPosition(1, numCorr), sigma_[vElem]); 
+
 
             itsMSCol->sigma().put(cRow, sigma);
             itsMSCol->weight().put(cRow, weight);
 
             // The flag cell (an array) is put at false.
             itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
-            cRow0++;
         }
 
 #if 0  
+        // // this code is not being used because of the #if #endif here, it's probably not well maintained
         // All the columns that could not be written in one shot are now filled row by row.
         //Matrix<Complex> uncorrected_data;
         Matrix<Complex> uncorrected_data;
@@ -728,10 +733,12 @@ namespace casac {
         Matrix<Float>   float_data;
         Matrix<Bool>    flag;
 
-        int cRow0 = 0;
-        for (unsigned int cRow = itsMSMainRow; cRow < itsMSMainRow+theSize; cRow++) {      
-            int numCorr = dataShape_.at(cRow0).at(0);
-            int numChan = dataShape_.at(cRow0).at(1);
+        for (unsigned int vElem = 0; vElem < theSize; vElem++) {      
+            // the row in the MS to receive these values
+            casacore::rownr_t cRow = itsMSMainRow + vElem;
+
+            int numCorr = dataShape_.at(vElem).at(0);
+            int numChan = dataShape_.at(vElem).at(1);
 
             Vector<float>   ones(IPosition(1, numCorr), 1.0);
 
@@ -739,8 +746,8 @@ namespace casac {
             {
                 if (complexData) {
                     // Uncorrected data
-                    if ( uncorrectedData_.at(cRow0) != 0) {
-                        uncorrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(uncorrectedData_.at(cRow0)), COPY);
+                    if ( uncorrectedData_.at(vElem) != 0) {
+                        uncorrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(uncorrectedData_.at(vElem)), COPY);
                     } else {
                         uncorrected_data.resize(numCorr, numChan);
                         uncorrected_data = 0.0;
@@ -748,8 +755,8 @@ namespace casac {
                     itsMSCol->data().put(cRow, uncorrected_data);
 
                     // Corrected data
-                    if ( correctedData_.at(cRow0) != 0) {
-                        corrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(correctedData_.at(cRow0)), COPY);
+                    if ( correctedData_.at(vElem) != 0) {
+                        corrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(correctedData_.at(vElem)), COPY);
                     } else {
                         corrected_data.resize(numCorr, numChan);
                         corrected_data = 0.0;
@@ -757,7 +764,7 @@ namespace casac {
                     itsMSCol->correctedData().put(cRow, corrected_data);
                 } else {
                     // Float data.
-                    float_data.takeStorage(IPosition(2, numCorr, numChan), uncorrectedData_.at(cRow0), SHARE);
+                    float_data.takeStorage(IPosition(2, numCorr, numChan), uncorrectedData_.at(vElem), SHARE);
                     itsMSCol->floatData().put(cRow, float_data);
                 }
             }
@@ -768,7 +775,6 @@ namespace casac {
             // The flag cell (an array) is put at false.
 
             itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
-            cRow0++;
         }
 #endif
         // Don't forget to increment itsMSMainRow.
@@ -876,10 +882,13 @@ namespace casac {
         Matrix<Float>   float_data;
         Matrix<Bool>    flag;
 
-        int cRow0 = 0;
-        for (unsigned int cRow = itsMSMainRow; cRow < itsMSMainRow+theSize; cRow++) {      
-            int numCorr = dataShape_.at(cRow0).at(0);
-            int numChan = dataShape_.at(cRow0).at(1);
+        // loop over the elemens of the vectors to be put
+        for (unsigned int vElem = 0; vElem < theSize; vElem++) { 
+            // the row in the MS to receive these values
+            casacore::rownr_t cRow = itsMSMainRow + vElem;
+
+            int numCorr = dataShape_.at(vElem).at(0);
+            int numChan = dataShape_.at(vElem).at(1);
 
             Vector<float>   ones(IPosition(1, numCorr), 1.0);
 
@@ -887,8 +896,8 @@ namespace casac {
             {
                 if (complexData) {
                     // Uncorrected data
-                    if ( uncorrectedData_.at(cRow0) != 0) {
-                        uncorrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(uncorrectedData_.at(cRow0)), COPY);
+                    if ( uncorrectedData_.at(vElem) != 0) {
+                        uncorrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(uncorrectedData_.at(vElem)), COPY);
                     } else {
                         uncorrected_data.resize(numCorr, numChan);
                         uncorrected_data = 0.0;
@@ -896,8 +905,8 @@ namespace casac {
                     itsMSCol->data().put(cRow, uncorrected_data);
 
                     // Corrected data
-                    if ( correctedData_.at(cRow0) != 0) {
-                        corrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(correctedData_.at(cRow0)), COPY);
+                    if ( correctedData_.at(vElem) != 0) {
+                        corrected_data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(correctedData_.at(vElem)), COPY);
                     } else {
                         corrected_data.resize(numCorr, numChan);
                         corrected_data = 0.0;
@@ -905,7 +914,7 @@ namespace casac {
                     itsMSCol->correctedData().put(cRow, corrected_data);
                 } else {
                     // Float data.
-                    float_data.takeStorage(IPosition(2, numCorr, numChan), uncorrectedData_.at(cRow0), SHARE);
+                    float_data.takeStorage(IPosition(2, numCorr, numChan), uncorrectedData_.at(vElem), SHARE);
                     itsMSCol->floatData().put(cRow, float_data);
                 }
             }
@@ -916,7 +925,6 @@ namespace casac {
             // The flag cell (an array) is put at false.
 
             itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
-            cRow0++;
         }
 #endif
         // Don't forget to increment itsMSMainRow.
@@ -1027,26 +1035,29 @@ namespace casac {
         Matrix<Float>   float_data;
         Matrix<Bool>    flag;
 
-        int cRow0 = 0;
         //printf("itsMSMainRow+theSize=%d\n", itsMSMainRow+theSize);
         //int maxrow = itsMSMainRow+theSize;
-        for (unsigned int cRow = itsMSMainRow; cRow < itsMSMainRow+theSize; cRow++) {      
-            int numCorr = dataShape_.at(cRow0).at(0);
-            int numChan = dataShape_.at(cRow0).at(1);
+        // loop over the elements of the vectors to be put
+        for (unsigned int vElem = 0; vElem < theSize; vElem++) {
+            // the row in the MS to receive these values
+            casacore::rownr_t cRow = itsMSMainRow + vElem;
 
-            Vector<float>   weight(IPosition(1, numCorr), weight_[cRow-itsMSMainRow]);
-            Vector<float>   sigma(IPosition(1, numCorr), sigma_[cRow-itsMSMainRow]);
+            int numCorr = dataShape_.at(vElem).at(0);
+            int numChan = dataShape_.at(vElem).at(1);
+
+            Vector<float>   weight(IPosition(1, numCorr), weight_[vElem]);
+            Vector<float>   sigma(IPosition(1, numCorr), sigma_[vElem]);
 
             //@pragma omp ordered
             { 
                 if (complexData) {
                     data.resize(numCorr,numChan);
-                    data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(data_.at(cRow0)), COPY);
+                    data.takeStorage(IPosition(2, numCorr, numChan), (Complex *)(data_.at(vElem)), COPY);
                     itsMSCol->data().put(cRow, data);
                     //printf("DONE writing complex data column %d %d\n", cRow, maxrow);
                 } else {
                     // Float data.
-                    float_data.takeStorage(IPosition(2, numCorr, numChan), data_.at(cRow0), SHARE);
+                    float_data.takeStorage(IPosition(2, numCorr, numChan), data_.at(vElem), SHARE);
                     itsMSCol->floatData().put(cRow, float_data);
                 }
             }
@@ -1056,7 +1067,6 @@ namespace casac {
             // The flag cell (an array) is put at false.
 
             itsMSCol->flag().put(cRow, Matrix<Bool>(IPosition(2, numCorr, numChan), false));
-            cRow0++;
         }
 #endif
         // Don't forget to increment itsMSMainRow.
@@ -1073,7 +1083,7 @@ namespace casac {
     // Add a record in the table DataDescription
     int  ASDM2MSFiller::addDataDescription( int spectral_window_id_,
                                             int polarization_id_ ) {
-        uInt crow;
+        casacore::rownr_t crow;
         MSDataDescription msdd = itsMS -> dataDescription();
         MSDataDescColumns msddCol(msdd);
 

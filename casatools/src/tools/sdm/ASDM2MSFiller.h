@@ -147,7 +147,7 @@ namespace casac {
         casacore::ScalarColumn<casacore::Int> *itsNumBinCol;
         casacore::ScalarColumn<casacore::String> *itsCorrBitCol;
         casacore::String     itsMSPath;
-        casacore::uInt     itsMSMainRow;
+        casacore::rownr_t itsMSMainRow;
         /*casacore::TiledDataStManAccessor itsImWgtAcc;*/
         casacore::Block<casacore::IPosition> itsDataShapes;
 
