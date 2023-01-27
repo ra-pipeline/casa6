@@ -1,4 +1,4 @@
-//# roadrunner.cc: Driver for the AWProject class of FTMachines
+//# tWilyCoyote.cc: Driver for the AWConvFunc class of FTMachines
 //# Copyright (C) 2021
 //# Associated Universities, Inc. Washington DC, USA.
 //#
@@ -43,7 +43,8 @@ void UI(bool restart, int argc, char **argv, string& MSNBuf,
 	string& imageName, int& ImSize, 
 	float& cellSize, string& stokes, string& refFreqStr,
   int& nW, string& CFCache, 
-	bool& WBAwp,string& fieldStr, string& spwStr,
+	bool& WBAwp, bool& aTerm, bool& psTerm,
+  string& fieldStr, string& spwStr, string& phaseCenter,
 	bool& conjBeams,
 	float& pbLimit,
   int& cfBufferSize,
@@ -77,9 +78,12 @@ void UI(bool restart, int argc, char **argv, string& MSNBuf,
 
       i=1;clgetIValp("wplanes", nW,i);  
       i=1;clgetSValp("cfcache", CFCache,i);
-      i=1;clgetBValp("wbawp", WBAwp,i); 
+      i=1;clgetBValp("wbawp", WBAwp,i);
+      i=1;clgetBValp("psterm", aTerm,i); 
+      i=1;clgetBValp("psterm", psTerm,i); 
       i=1;clgetSValp("field", fieldStr,i);
       i=1;clgetSValp("spw", spwStr,i);
+      i=1;clgetSValp("spw", phaseCenter,i);
       i=1;clgetBValp("conjbeams", conjBeams,i);
       i=1;clgetFValp("pblimit", pbLimit,i);
       i=1;clgetIValp("cfBufferSize", cfBufferSize,i);
@@ -135,12 +139,16 @@ int main(int argc, char **argv)
   bool doPointing=false;
   bool normalize=false;
   bool conjBeams= true;
+  bool psTerm = false;
+  bool aTerm = true;
   float pbLimit=1e-3;
   
   UI(restartUI, argc, argv, MSNBuf,imageName,
      NX, cellSize, stokes, refFreqStr, nW,
-     cfCache, WBAwp,fieldStr, spwStr, conjBeams, pbLimit, 
-     cfBufferSize, cfOversampling);
+     cfCache, WBAwp,
+     psTerm, aTerm, 
+     fieldStr, spwStr, phaseCenter, conjBeams,
+     pbLimit, cfBufferSize, cfOversampling);
 
   set_terminate(NULL);
 
@@ -149,8 +157,11 @@ int main(int argc, char **argv)
     Wilycoyote(restartUI, argc, argv, MSNBuf,imageName, 
 		 NX, cellSize,
 		 stokes, refFreqStr, nW,
-		 cfCache, WBAwp,fieldStr,spwStr,
-		 conjBeams, pbLimit, cfBufferSize, cfOversampling);
+		 cfCache, WBAwp,
+     psTerm, aTerm,
+     fieldStr,spwStr, phaseCenter,
+		 conjBeams,
+     pbLimit, cfBufferSize, cfOversampling);
 
     }
   catch(AipsError& er)
