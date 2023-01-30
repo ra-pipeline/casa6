@@ -136,6 +136,9 @@ public:
     virtual casacore::Bool moreChunks () const override;
     virtual void nextChunk () override;
 
+    // Pass results accumulated throughout iteration
+    void result(casacore::Record& res) const;
+
     // Report Name of slowest column that changes at end of current iteration
     virtual casacore::String keyChange() const override { return getVii()->keyChange(); };
 
@@ -160,6 +163,7 @@ public:
     // set, up to nRows can be returned in one go. The chunk
     // size determines the actual maximum.
 
+    casacore::rownr_t getRowBlocking() const;
     virtual void setRowBlocking (casacore::rownr_t nRows) override;
 
     virtual casacore::Bool existsColumn (VisBufferComponent2 id) const override;

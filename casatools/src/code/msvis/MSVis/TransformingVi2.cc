@@ -1,9 +1,9 @@
 #include <msvis/MSVis/TransformingVi2.h>
 
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MEpoch.h>
-#include <measures/Measures/MPosition.h>
-#include <msvis/MSVis/UtilJ.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MEpoch.h>
+#include <casacore/measures/Measures/MPosition.h>
+#include <stdcasa/UtilJ.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/VisBuffer2.h>
 
@@ -445,6 +445,12 @@ TransformingVi2::moreChunks ()  const
     return getVii()->moreChunks ();
 }
 
+void
+TransformingVi2::result(casacore::Record &res) const
+{
+    return getVii()->result(res);
+}
+
 const MeasurementSet &
 TransformingVi2::ms ()  const
 {
@@ -626,6 +632,12 @@ void
 TransformingVi2::setRowBlocking (rownr_t nRows)
 {
      getVii()->setRowBlocking (nRows);
+}
+
+rownr_t
+TransformingVi2::getRowBlocking () const
+{
+     return getVii()->getRowBlocking ();
 }
 
 void

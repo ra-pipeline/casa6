@@ -23,13 +23,13 @@
 #include <flagging/Flagging/FlagMSHandler.h>
 
 // Measurement Set selection
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <ms/MSSel/MSSelection.h>
-#include <ms/MeasurementSets/MSAntennaColumns.h>
-#include <ms/MeasurementSets/MSFieldColumns.h>
-#include <ms/MeasurementSets/MSPolColumns.h>
-#include <ms/MeasurementSets/MSSpWindowColumns.h>
-#include <ms/MeasurementSets/MSProcessorColumns.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MSSel/MSSelection.h>
+#include <casacore/ms/MeasurementSets/MSAntennaColumns.h>
+#include <casacore/ms/MeasurementSets/MSFieldColumns.h>
+#include <casacore/ms/MeasurementSets/MSPolColumns.h>
+#include <casacore/ms/MeasurementSets/MSSpWindowColumns.h>
+#include <casacore/ms/MeasurementSets/MSProcessorColumns.h>
 
 #include <msvis/MSVis/ViFrequencySelection.h>
 
@@ -53,11 +53,9 @@ FlagMSHandler::FlagMSHandler(string tablename, uShort iterationApproach, Double 
 {
 	selectedMeasurementSet_p = NULL;
 	originalMeasurementSet_p = NULL;
-	preAveragingVI_p = NULL;
 	visibilityIterator_p = NULL;
 	tableTye_p = MEASUREMENT_SET;
 	processorTableExist_p = false;
-
 }
 
 
@@ -67,7 +65,7 @@ FlagMSHandler::FlagMSHandler(string tablename, uShort iterationApproach, Double 
 FlagMSHandler::~FlagMSHandler()
 {
 	logger_p->origin(LogOrigin("FlagDataHandler",__FUNCTION__,WHERE));
-	*logger_p << LogIO::DEBUG1 << "FlagMSHandler::~FlagMSHandler()" << LogIO::POST;
+	*logger_p << LogIO::DEBUG2 << "FlagMSHandler::~FlagMSHandler()" << LogIO::POST;
 
 	// Delete MS objects
 	if (selectedMeasurementSet_p) delete selectedMeasurementSet_p;
@@ -75,9 +73,6 @@ FlagMSHandler::~FlagMSHandler()
 
 	// Delete VisibilityIterator
 	if (visibilityIterator_p) delete visibilityIterator_p;
-	// if (preAveragingVI_p) delete preAveragingVI_p; // No longer needed - Deleted by host TVI
-
-	return;
 }
 
 
@@ -490,7 +485,8 @@ FlagMSHandler::generateIterator()
       }
 
       //Create the final visibility iterator
-      visibilityIterator_p = new vi::VisibilityIterator2(factories);
+      Vector<vi::ViiLayerFactory*> const factoriesV(factories);
+      visibilityIterator_p = new vi::VisibilityIterator2(factoriesV);
     }
 
     // Do quack pre-sweep
@@ -514,7 +510,9 @@ FlagMSHandler::generateIterator()
       uLong maxChunkRows = selectedMeasurementSet_p->nrow();
       visibilityIterator_p->setRowBlocking(maxChunkRows);
 
-      *logger_p << LogIO::NORMAL <<  "Setting row blocking to number of row in selected table: " << maxChunkRows << LogIO::POST;
+      *logger_p << LogIO::NORMAL <<  "Setting row blocking to number of rows in selected table: " << maxChunkRows << LogIO::POST;
+
+
     }
 
     // Get Visibility Buffer reference from VisibilityIterator
@@ -848,19 +846,25 @@ FlagMSHandler::generateScanStartStopMap()
 bool
 FlagMSHandler::flushFlags()
 {
-	if (flushFlags_p)
-	{
-		visibilityIterator_p->writeFlag(modifiedFlagCube_p);
-		flushFlags_p = false;
-	}
+    logger_p->origin(LogOrigin("FlagMSHandler",__FUNCTION__,WHERE));
+    *logger_p << LogIO::DEBUG1
+              << "flushing modified flags cube of shape: " << modifiedFlagCube_p.shape()
+              << LogIO::POST;
 
-	if ((flushFlagRow_p) and (!inrowSelection_p))
-	{
-		visibilityIterator_p->writeFlagRow(modifiedFlagRow_p);
-		flushFlagRow_p = false;
-	}
+    if (flushFlags_p)
+    {
 
-	return true;
+        visibilityIterator_p->writeFlag(modifiedFlagCube_p);
+        flushFlags_p = false;
+    }
+
+    if ((flushFlagRow_p) and (!inrowSelection_p))
+    {
+        visibilityIterator_p->writeFlagRow(modifiedFlagRow_p);
+        flushFlagRow_p = false;
+    }
+
+    return true;
 }
 
 

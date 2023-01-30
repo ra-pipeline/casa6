@@ -27,19 +27,20 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //#
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Slice.h>
-#include <casa/Containers/Record.h>
-#include <tables/Tables/ScaColDesc.h>
-#include <tables/Tables/ArrColDesc.h>
-#include <tables/Tables/ScalarColumn.h>
-#include <tables/Tables/ArrayColumn.h>
-#include <tables/DataMan/StManAipsIO.h>
-#include <tables/DataMan/IncrementalStMan.h>
-#include <tables/DataMan/TiledShapeStMan.h>
-#include <tables/DataMan/StandardStMan.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Slice.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/tables/Tables/ScaColDesc.h>
+#include <casacore/tables/Tables/ArrColDesc.h>
+#include <casacore/tables/Tables/ScalarColumn.h>
+#include <casacore/tables/Tables/ArrayColumn.h>
+#include <casacore/tables/Tables/TableUtil.h>
+#include <casacore/tables/DataMan/StManAipsIO.h>
+#include <casacore/tables/DataMan/IncrementalStMan.h>
+#include <casacore/tables/DataMan/TiledShapeStMan.h>
+#include <casacore/tables/DataMan/StandardStMan.h>
 #include<msvis/MSVis/VisImagingWeight.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
@@ -152,7 +153,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 	//cerr << "STRING " << oss.str() << endl;;
 	imWgtColName_p=makeScratchImagingWeightTable(wgtTab_p, oss.str());
 	if(wgtTab_p->nrow()==nrows){
-	  //cerr << "REUSING " << endl;
+	  //cerr << "REUSING "<< wgtTab_p << endl;
 	  return imWgtColName_p;
 	}
 	else{
@@ -160,7 +161,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 	  wgtTab_p->removeRow(wgtTab_p->rowNumbers());
 
 	}
-	//cerr << "CREATING " << endl;
+	//cerr << "CREATING "<< wgtTab_p << endl;
 	vbrowms2wgtrow_p.clear();
 	if(fieldsToUse.size()==0)
 		fieldsToUse.push_back(make_pair(Int(-1),Int(-1)));
@@ -242,7 +243,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
       ft_p[0]->modifyConvFunc(convFunc, superUniformBox_p, 1);
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
         for (vi.origin(); vi.more(); vi.next()) {
-          //cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl; 
+          //cerr << "key and index "<< key << "   " << index << "   " << multiFieldMap_p[key] << endl;
           if((vb->fieldId()[0] == fieldsToUse[k].second &&  vb->msId()== fieldsToUse[k].first) || fieldsToUse[k].first==-1){
             ft_p[0]->put(*vb, -1, true, FTMachine::PSF);
           }
@@ -338,7 +339,7 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
       }
 		//myfile.close();
 		
-            
+           
     }
   
 	 ////Lets reset vi before returning 
@@ -466,12 +467,12 @@ String BriggsCubeWeightor::initImgWeightCol(vi::VisibilityIterator2& vi,
 
     //String wgtname=File::newUniqueName(".", "IMAGING_WEIGHT").absoluteName();
     String wgtname=Path("IMAGING_WEIGHT_"+filetag).absoluteName();
-    //cerr  << "NAME "  << wgtname  << endl;
     if(Table::isReadable(wgtname)){
       weightTable=new Table(wgtname, Table::Update);
       if(weightTable->nrow() >0)
 	return wgtname;
-
+      weightTable=nullptr;
+      TableUtil::deleteTable(wgtname, False);
     }
     
 	TableDesc td;
