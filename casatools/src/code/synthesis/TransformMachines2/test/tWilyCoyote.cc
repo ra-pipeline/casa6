@@ -40,10 +40,10 @@
 //#define RestartUI(Label)  {if(clIsInteractive()) {clRetry();goto Label;}}
 //
 void UI(bool restart, int argc, char **argv, string& MSNBuf,
-	string& imageName, int& ImSize, 
+	string& imageName, string& telescopeName, int& ImSize, 
 	float& cellSize, string& stokes, string& refFreqStr,
   int& nW, string& CFCache, 
-	bool& WBAwp, bool& aTerm, bool& psTerm,
+	bool& WBAwp, bool& aTerm, bool& psTerm, string& mType,
   string& fieldStr, string& spwStr, string& phaseCenter,
 	bool& conjBeams,
 	float& pbLimit,
@@ -70,6 +70,8 @@ void UI(bool restart, int argc, char **argv, string& MSNBuf,
       MSNBuf="";
       i=1;clgetSValp("ms", MSNBuf,i);  
       i=1;clgetSValp("imagename", imageName,i);  
+      i=1;clgetSValp("telescope", telescopeName,i);  
+      
 
       i=1;clgetIValp("imsize", ImSize,i);  
       i=1;clgetFValp("cellsize", cellSize,i);  
@@ -79,11 +81,12 @@ void UI(bool restart, int argc, char **argv, string& MSNBuf,
       i=1;clgetIValp("wplanes", nW,i);  
       i=1;clgetSValp("cfcache", CFCache,i);
       i=1;clgetBValp("wbawp", WBAwp,i);
-      i=1;clgetBValp("psterm", aTerm,i); 
+      i=1;clgetBValp("aterm", aTerm,i); 
       i=1;clgetBValp("psterm", psTerm,i); 
+      i=1;clgetSValp("muellertype", mType,i);
       i=1;clgetSValp("field", fieldStr,i);
       i=1;clgetSValp("spw", spwStr,i);
-      i=1;clgetSValp("spw", phaseCenter,i);
+      i=1;clgetSValp("phasecenter", phaseCenter,i);
       i=1;clgetBValp("conjbeams", conjBeams,i);
       i=1;clgetFValp("pblimit", pbLimit,i);
       i=1;clgetIValp("cfBufferSize", cfBufferSize,i);
@@ -130,7 +133,7 @@ int main(int argc, char **argv)
   // The Factory Settings.
   string MSNBuf="", cfCache="", fieldStr="", spwStr="*",
     imageName,cmplxGridName="",phaseCenter, stokes="I",
-    refFreqStr="3.0e9" ;
+    refFreqStr="3.0e9", telescopeName="EVLA", mType="diagonal" ;
   
   float cellSize;//refFreq=3e09, freqBW=3e9;
   int NX=0, nW=1, cfBufferSize=512, cfOversampling=20;
@@ -143,10 +146,10 @@ int main(int argc, char **argv)
   bool aTerm = true;
   float pbLimit=1e-3;
   
-  UI(restartUI, argc, argv, MSNBuf,imageName,
+  UI(restartUI, argc, argv, MSNBuf,imageName, telescopeName,
      NX, cellSize, stokes, refFreqStr, nW,
      cfCache, WBAwp,
-     psTerm, aTerm, 
+     psTerm, aTerm, mType,
      fieldStr, spwStr, phaseCenter, conjBeams,
      pbLimit, cfBufferSize, cfOversampling);
 
@@ -155,10 +158,10 @@ int main(int argc, char **argv)
   try
     {
     Wilycoyote(restartUI, argc, argv, MSNBuf,imageName, 
-		 NX, cellSize,
+		 telescopeName, NX, cellSize,
 		 stokes, refFreqStr, nW,
 		 cfCache, WBAwp,
-     psTerm, aTerm,
+     psTerm, aTerm, mType,
      fieldStr,spwStr, phaseCenter,
 		 conjBeams,
      pbLimit, cfBufferSize, cfOversampling);

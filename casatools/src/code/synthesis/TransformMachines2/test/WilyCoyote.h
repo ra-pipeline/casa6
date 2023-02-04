@@ -95,7 +95,7 @@ PagedImage<Complex> makeEmptySkyImage4CF(VisibilityIterator2& vi2,
   imageParams.cellsize=qCellSize;
   imageParams.phaseCenter = mphaseCenter;
   imageParams.stokes=stokes;
-  imageParams.mode="mfs";
+  imageParams.mode=String("mfs");
   imageParams.frame=String("LSRK");
   imageParams.veltype=String("radio");
 
@@ -120,12 +120,20 @@ PagedImage<Complex> makeEmptySkyImage4CF(VisibilityIterator2& vi2,
   return PagedImage<Complex>(imshape, csys, imageParams.imageName+".tmp");
 }
 
+CountedPtr<refim::PolOuterProduct> setPOP(vi::VisBuffer2 &vb2, std::string &stokes, std::string &mType)
+{
+	CountedPtr<refim::PolOuterProduct> pop_l = new PolOuterProduct;
+
+	return pop_l;
+}
+
 void Wilycoyote(bool &restartUI, int &argc, char **argv,
 				string &MSNBuf, string &imageName,
+				string &telescopeName,
 				int &NX, float &cellSize,
 				string &stokes, string &refFreqStr, int &nW,
 				string &cfCache,
-				bool &WBAwp, bool &psTerm, bool aTerm,
+				bool &WBAwp, bool &psTerm, bool aTerm, string &mType,
 				string &fieldStr, string &spwStr, string &phaseCenter,
 				bool &conjBeams,  
 				float &pbLimit,
@@ -135,13 +143,24 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
 	LogSink::globalSink().filter(filter);
 	LogIO log_l(LogOrigin("roadrunner", "Roadrunner_func"));
 
+	bool wTerm = false;
+	if (nW > 1) wTerm=true;
 	// Instantiate AWCF object so we can use it to make cf.
 	// The AWCF::makeConvFunc requires the following objects
-	CountedPtr<casa::refim::AWConvFunc> awcf_l;
+	// CountedPtr<refim::ConvolutionFunction> awcf_l = AWProjectFT::makeCFObject(telescopeName, 
+									//  aTerm,
+									//  psTerm, wTerm, true, WBAwp,
+									//  conjBeams);
+	CountedPtr<refim::PSTerm> PSTerm_l = new PSTerm();
+	CountedPtr<refim::ATerm> ATerm_l = AWProjectFT::createTelescopeATerm(telescopeName, aTerm);
+	CountedPtr<refim::WTerm> WTerm_l = new WTerm();
+	if (nW==1) WTerm_l->setOpCode(CFTerms::NOOP);
+	if (aTerm == 0) ATerm_l->setOpCode(CFTerms::NOOP);
+    if (psTerm == 0) PSTerm_l->setOpCode(CFTerms::NOOP);
+	CountedPtr<refim::ConvolutionFunction> awcf_l = new AWConvFunc(ATerm_l, PSTerm_l, WTerm_l, WBAwp, conjBeams);						
 	CountedPtr<casa::refim::CFCache> cfc_l;
 	CountedPtr<casa::refim::CFStore2> cfs2_l, cfswt2_l;
-	CountedPtr<casa::refim::PolOuterProduct> pop_l;
-	pop_l->init();
+
 
 	Vector<int> spwidList, fieldidList;
     Vector<double> spwRefFreqList;
@@ -152,8 +171,8 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
 
     DataBase db(MSNBuf, fieldStr, spwStr, uvDistStr, WBAwp, nW,
 		doSPWDataIter);
-	// vi2_l = new vi::VisibilityIterator2()
-	PagedImage<Complex> cgrid= makeEmptySkyImage4CF(*(db.vi2_l), db.selectedMS, db.msSelection, 
+
+	PagedImage<Complex> cgrid = makeEmptySkyImage4CF(*(db.vi2_l), db.selectedMS, db.msSelection, 
 						imageName, imSize, cellSize, phaseCenter, 
 						stokes, refFreqStr);
 	// Creating a complex image from the user inputed image.
@@ -175,8 +194,16 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
     uvOffset(0)=imSize[0];
     uvOffset(1)=imSize[1];
     uvOffset(2)=0;
+	// Replace this with the actual polarization parser.
+	Vector<int> polMap{4,0,1,2,3};
 
-	//  This is the call to be mimicked.
+	// Initialize pop to have the right values
+	
+	CountedPtr<refim::PolOuterProduct> pop_l = setPOP(*(db.vb_l), stokes, mType);
+	awcf_l->setPolMap(polMap);
+
+	cerr << "CF Oversampling inside AWCF is : " << awcf_l->getOversampling() <<endl;
+	
 	awcf_l->makeConvFunction(cgrid , *(db.vb_l), wConvSize,
 				    pop_l, pa, dpa, uvScale, uvOffset,
 					vbFreqSelection, *cfs2_l, *cfswt2_l, fillCF);
