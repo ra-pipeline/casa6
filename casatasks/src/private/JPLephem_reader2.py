@@ -21,6 +21,7 @@ import sys
 import scipy.special
 import time                  # We can always use more time.
 import numpy
+import shutil
 
 # get is_python3 and is_CASA6
 from casatasks.private.casa_transition import *
@@ -45,7 +46,22 @@ else:
 # Sample lines:
 #  Date__(UT)__HR:MN     R.A.___(ICRF/J2000.0)___DEC Ob-lon Ob-lat Sl-lon Sl-lat   NP.ang   NP.dist               r        rdot            delta      deldot    S-T-O   L_s
 #  2010-May-01 00:00     09 01 43.1966 +19 04 28.673 286.52  18.22 246.99  25.34 358.6230      3.44  1.661167637023  -0.5303431 1.28664311447968  15.7195833  37.3033   84.50
-# 
+#
+# Current header names for the required (by setjy) data columns
+req_headers = ['Date__(UT)__HR:MN',
+               'R.A.___(ICRF)___DEC',
+               'NP.ang',
+               'NP.dist',
+               'r',
+               'rdot',
+               'delta',
+               'deldot',
+               'S-T-O',
+               'ObsSub-LON',
+               'ObsSub-LAT',
+               'SunSub-LON',
+               'SunSub-LAT']
+
 # some mod to label names and comments so that they corresponds to
 # JPL-Horizons naming comvension
 cols = {
@@ -71,29 +87,34 @@ cols = {
              'comment': 'Illuminated fraction',
              'pat':    r'(?P<illu>[0-9.]+)',
              'unit': r'%'},
-    # put back to original heading...
+    # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    # 2020-06-26 TT: update for the new headers (changed in Feb 12, 2020) 
+    #     Obsrv_lon=>ObsSub-LON
+    #     Obsrv-lat=>ObsSub-LAT
+    #
     # TT: query result header name change (sometime in 2018) 
+    # actually this is only true for Moon??? - 2020-01-28
     # Ob_lon -> Obsrv_lon, Ob_lat->Obsrv_lat,  
     # Sl_lon -> Solar-lon, Sl_lat ->Solar-lat 
-    #'DiskLong': {'header': r'Ob-lon',
-    'DiskLong': {'header': r'Obsrv-lon',
+    #'DiskLong': {'header': r'Obsrv-lon',
+    'DiskLong': {'header': r'ObsSub-LON',
                'comment': 'Sub-observer longitude',
     #           'pat':    r'(?P<Obs_Long>[0-9.]+|n\.a\.)',
                'pat':    r'(?P<DiskLong>[0-9.]+|n\.a\.)',
                'unit': 'deg'},
-    #'DiskLat': {'header': r'Ob-lat',
-    'DiskLat': {'header': r'Obsrv-lat',
+    #'DiskLat': {'header': r'Obsrv-lat',
+    'DiskLat': {'header': r'ObsSub-LAT',
                'comment': 'Sub-observer latitude',
     #           'pat':    r'(?P<Obs_Lat>[-+0-9.]+|n\.a\.)',
                'pat':    r'(?P<DiskLat>[-+0-9.]+|n\.a\.)',
                'unit': 'deg'},
-    #'Sl_lon': {'header': r'Sl-lon',
-    'Sl_lon': {'header': r'Solar-lon',
+    #'Sl_lon': {'header': r'Solar-lon',
+    'Sl_lon': {'header': r'SunSub-LON',
                'comment': 'Sub-Solar longitude',
                'pat':    r'(?P<Sl_lon>[0-9.]+|n\.a\.)',
                'unit': 'deg'},
-    #'Sl_lat': {'header': r'Sl-lat',
-    'Sl_lat': {'header': r'Solar-lat',
+    #'Sl_lat': {'header': r'Solar-lat',
+    'Sl_lat': {'header': r'SunSub-LAT',
                'comment': 'Sub-Solar longitude',
                'pat':    r'(?P<Sl_lat>[-+0-9.]+|n\.a\.)',
                'unit': 'deg'},
@@ -287,6 +308,20 @@ def readJPLephem(fmfile,version=''):
                 comp_mismatches.append(re.sub(r'\s*$', '', line))
         elif re.match(r'^[>\s]*' + cols['MJD']['header'] + r'\s+'
                       + cols['RA']['header'], line):
+            ## check the headers
+            headerindata =line.split()
+            missing = []
+            for h in req_headers:
+                if not h in headerindata:
+                   print("Cannot find %s " % h)       
+                   missing.append(h) 
+  
+            if missing!=[]: 
+                print("Following data is missing from the input: %s " % str(missing))
+                break
+            else:
+                print ("All headers are found: %s" % req_headers)
+
             # need to modify regex to search for the header name for MJD containing second digits
             if re.match(r'^[>\s]*Date__\(UT\)__HR:MN:SC.fff', line):
                 cols['MJD']['pat'] = r'(?P<MJD>\d+-\w+-\d+ \d+:\d+:\d+.\d+)'
@@ -519,7 +554,7 @@ def readJPLephem(fmfile,version=''):
         casalog.post("The table will not be usable with me.framecomet because it lacks MJD.")
 
     # adding posrefsys keyword
-    if cols['RA']['comment'].count('J2000'):
+    if cols['RA']['comment'].count('J2000') or cols['RA']['comment'].count('ICRF'):
         retdict['posrefsys']='ICRF/J2000.0'
     if cols['RA']['comment'].count('B1950'):
         retdict['posrefsys']='FK4/B1950.0'
@@ -810,11 +845,11 @@ def dict_to_table(indict, tablepath, kwkeys=[], colkeys=[], info=None, keepcolor
             
         data = get_bare_col(data)
         datatype = type(data[0])
-        if datatype == float or datatype == numpy.float_:
+        if datatype == float or datatype == numpy.float:
             valtype = "float"
         elif datatype == numpy.float64:
             valtype = "double"
-        elif datatype == int or datatype == numpy.int32 or datatype == numpy.int16 or datatype == numpy.int_:
+        elif datatype == int or datatype == numpy.int32 or datatype == numpy.int16 or datatype == numpy.int:
             valtype = integer
         elif datatype == str:
             valtype = 'string'
@@ -831,6 +866,7 @@ def dict_to_table(indict, tablepath, kwkeys=[], colkeys=[], info=None, keepcolor
     # whether the table exists and is under svn control.
     svndir = None
     if os.path.isdir(tablepath):
+        #casalog.post("Tablepath="+tablepath)
         if os.path.isdir(tablepath + '/.svn'):
             # tempfile is liable to use /tmp, which can be too small and/or slow.
             # Use the directory that tablepath is in, since we know the user
@@ -839,7 +875,7 @@ def dict_to_table(indict, tablepath, kwkeys=[], colkeys=[], info=None, keepcolor
 
             svndir = tempfile.mkdtemp(dir=workingdir)
             shutil.move(tablepath + '/.svn', svndir)
-        casalog.post("Removing %s directory %s" % tablepath)
+        casalog.post("Removing %s directory " % tablepath)
         shutil.rmtree(tablepath)
 
     # Create and fill the table.

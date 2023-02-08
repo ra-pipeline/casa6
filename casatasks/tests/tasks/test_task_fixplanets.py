@@ -121,11 +121,11 @@ class fixplanets_test(unittest.TestCase):
             if os.path.exists(refcopy2):
                 shutil.rmtree(refcopy2)
 
-            if os.path.exists('titan.eml'):
-                os.remove('titan.eml')
+            if os.path.exists('titan_updated.eml'):
+                os.remove('titan_updated.eml')
 
-            if os.path.exists('titan.eml.tab'):
-                shutil.rmtree('titan.eml.tab')
+            if os.path.exists('titan_updated.eml.tab'):
+                shutil.rmtree('titan_updated.eml.tab')
 
             # test_fixplanets teardown
             shutil.rmtree(outms, ignore_errors=True)
@@ -327,10 +327,10 @@ class fixplanets_test(unittest.TestCase):
 
     def test_ephemerisMimeFormat(self):
         '''test9: Does a fixplanets with an ephemeris in mime format work'''
-        os.system('cp ' + os.path.join(datapath, 'titan.eml') + ' .')
+        os.system('cp ' + os.path.join(datapath, 'titan_updated.eml') + ' .')
         for myms in [outms, outms2]:
-            os.system("rm -rf titan.eml.tab")
-            fixplanets(vis=myms, field='Titan', fixuvw=True, direction='titan.eml')
+            os.system("rm -rf titan_updated.eml.tab")
+            fixplanets(vis=myms, field='Titan', fixuvw=True, direction='titan_updated.eml')
 
             self.assertTrue(os.path.exists(myms + '/FIELD/EPHEM0_Titan.tab'))
             self.assertTrue(self.verify(myms, 'Titan', 'J2000'))
