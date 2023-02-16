@@ -460,7 +460,8 @@ void ProfileFit1D<T>::copy(const ProfileFit1D& other)
 template <class T> 
 void ProfileFit1D<T>::checkType() const
 {
-   AlwaysAssert(casacore::whatType<T>()==casacore::TpDouble,casacore::AipsError);
+   T* p=0;
+   AlwaysAssert(casacore::whatType(p)==casacore::TpDouble,casacore::AipsError);
 }
 
 } //#End casa namespace

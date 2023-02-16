@@ -51,11 +51,11 @@ regionmanager::regionmanager()
 regionmanager::~regionmanager() {}
 
 void regionmanager::setup() {
-    if (! _regMan.get()) {
-        _regMan = std::unique_ptr<casa::CasacRegionManager>(new CasacRegionManager());
+    if (! _regMan.ptr()) {
+    	_regMan.set(new CasacRegionManager());
     }
-    if (! _log.get()) {
-        _log = std::unique_ptr<casacore::LogIO>(new LogIO());
+    if (! _log.ptr()) {
+    	_log.set(new LogIO());
     }
 }
 
@@ -102,7 +102,7 @@ regionmanager::box(const std::vector<double>& blc, const std::vector<double>& tr
 	    dblc.resize();
 	}
 	
-	std::unique_ptr<Record> lebox;
+	PtrHolder<Record> lebox;
 	if ( frac || useAllDefaults ) {
 	    if(inc.size()==1 && inc[0]==1)
 	    {
@@ -110,7 +110,7 @@ regionmanager::box(const std::vector<double>& blc, const std::vector<double>& tr
 		dinc.set(1.0);
 	    }
 
-	    lebox = std::unique_ptr<Record>(
+	    lebox.set(
 	    	_regMan->box(dblc, dtrc, dinc,
 	    	String(absrel), frac, String(comment))
 	    );
@@ -127,14 +127,14 @@ regionmanager::box(const std::vector<double>& blc, const std::vector<double>& tr
 		dinc.set(1.0);
 	    }
 
-	    lebox = std::unique_ptr<Record>(
+	    lebox.set(
 	    	_regMan->box(dblc, dtrc, dinc, String(absrel),
 	    	frac, String(comment))
 	    );
 	}
 	
 
-	if (lebox.get()){
+	if (lebox.ptr()){
 	    return fromRecord(*lebox);
 	}
 	return 0;
@@ -168,29 +168,29 @@ regionmanager::complement(
 
 	// Create a single region to find the complement of.
 	::casac::variant localvar(regions); //cause its const
-	std::unique_ptr<casacore::ImageRegion> unionReg;
-	std::unique_ptr<casacore::Record> lesRegions(toRecord((localvar.asRecord())));
+	PtrHolder<casacore::ImageRegion> unionReg;
+	PtrHolder<casacore::Record> lesRegions(toRecord((localvar.asRecord())));
 
 	// If the "isRegion" field exists then we assume the record
 	// is a region, otherwise we have a set of regions.
 	if(lesRegions->fieldNumber("isRegion")==-1 && lesRegions->nfields() > 1 ) {
-	    unionReg = std::unique_ptr<casacore::ImageRegion>(dounion(lesRegions));
+	    unionReg.set(dounion(lesRegions));
 	}
 	else {
 	    if ( lesRegions->fieldNumber("isRegion")==-1 ) {
 		TableRecord theRec;
 		theRec.assign( lesRegions->asRecord(casacore::RecordFieldId(0) ) );
-		unionReg = std::unique_ptr<casacore::ImageRegion>(ImageRegion::fromRecord( theRec, "" ));
+		unionReg.set(ImageRegion::fromRecord( theRec, "" ));
 	   }
 	    else {
-            unionReg = std::unique_ptr<casacore::ImageRegion>(ImageRegion::fromRecord( *lesRegions, "" ));
+	    	unionReg.set(ImageRegion::fromRecord( *lesRegions, "" ));
 	    }
 	}
 	
 	// And find the complement
-	std::unique_ptr<casacore::ImageRegion> leComplementReg;
-	if( unionReg.get() ){
-	    leComplementReg = std::unique_ptr<casacore::ImageRegion>(_regMan->doComplement(*unionReg));
+	PtrHolder<casacore::ImageRegion> leComplementReg;
+	if( unionReg.ptr() ){
+	    leComplementReg.set(_regMan->doComplement(*unionReg));
 	}
 	
 	casacore::Record returnRec;
@@ -235,11 +235,11 @@ regionmanager::concatenation(
 	// ALgorihtm
 	//   1. convert incoming image record to a Casacore::Record(s)
 	::casac::variant localregs(regions); //cause its const
-	std::unique_ptr<casacore::Record> lesRegions(toRecord((localregs.asRecord())));
+	PtrHolder<casacore::Record> lesRegions(toRecord((localregs.asRecord())));
 	
 	//   2. convert incoming box record to a TableRecord
 	::casac::variant localbox(box); //cause its const
-	std::unique_ptr<casacore::Record> boxRec(toRecord((localbox.asRecord())));
+	PtrHolder<casacore::Record> boxRec(toRecord((localbox.asRecord())));
 	ThrowIf(
 		boxRec->fieldNumber("isRegion")==-1,
 	    "parameter 'box' has to be a region record. Invalid region record given"
@@ -248,7 +248,7 @@ regionmanager::concatenation(
 	boxTblRec.assign( *boxRec );
 	
 	//   3. call doConcatenation from in itsRegMgr object
-	std::unique_ptr<ImageRegion> leConcatReg(
+	PtrHolder<ImageRegion> leConcatReg(
 		_regMan->doConcatenation( *lesRegions, boxTblRec )
 	);
 	
@@ -296,8 +296,8 @@ regionmanager::difference(const ::casac::record& region1, const ::casac::record&
     
     try {
 	// Get the incoming records into TableRecords.
-	std::unique_ptr<casacore::Record> reg1(toRecord(region1));
-	std::unique_ptr<casacore::Record> reg2(toRecord(region2));
+	PtrHolder<casacore::Record> reg1(toRecord(region1));
+	PtrHolder<casacore::Record> reg2(toRecord(region2));
 
 	TableRecord rec1;
 	rec1.assign(*reg1);
@@ -310,17 +310,17 @@ regionmanager::difference(const ::casac::record& region1, const ::casac::record&
 		<< LogIO::POST;
 	
 	// Now turn them into image regions
-	std::unique_ptr<ImageRegion> imgReg1(ImageRegion::fromRecord(rec1,""));
-	std::unique_ptr<ImageRegion> imgReg2(ImageRegion::fromRecord(rec2,""));
+	PtrHolder<ImageRegion> imgReg1(ImageRegion::fromRecord(rec1,""));
+	PtrHolder<ImageRegion> imgReg2(ImageRegion::fromRecord(rec2,""));
 	
 	ThrowIf (
-		! imgReg1.get() || ! imgReg2.get(),
+		! imgReg1.ptr() || ! imgReg2.ptr(),
 		"Unable to convert input to Image Regions"
 	);
-	std::unique_ptr<ImageRegion> diffReg(_regMan->doDifference(*imgReg1, *imgReg2));
+	PtrHolder<ImageRegion> diffReg(_regMan->doDifference(*imgReg1, *imgReg2));
 
 	ThrowIf(
-		! diffReg.get(),
+		! diffReg.ptr(),
 		"An error has occured while creating the difference of the two regions"
 	);
 
@@ -345,8 +345,8 @@ regionmanager::difference(const ::casac::record& region1, const ::casac::record&
 bool
 regionmanager::done()
 {
-	_regMan.reset( );
-	_log.reset( );
+	_regMan.set(0);
+	_log.set(0);
     return true;
 }
 
@@ -363,19 +363,19 @@ regionmanager::fromtextfile(
     		"Illegal shape. Please provide a legal image "
     		"shape consistent with the supplied coordinate system"
     	);
-    	std::unique_ptr<CoordinateSystem> ncsys;
+    	PtrHolder<CoordinateSystem> ncsys;
     	IPosition myShape(vector<int>(shape.begin(),shape.end()));
-    	std::unique_ptr<Record> csysRec(toRecord(csys));
+    	PtrHolder<Record> csysRec(toRecord(csys));
 
     	if((csysRec->nfields()) > 0){
     	    ThrowIf(
     	    	csysRec->nfields() < 2,
     	    	"Given coordsys parameter is not a valid coordsystem record"
     	    );
-            ncsys = std::unique_ptr<CoordinateSystem>((CoordinateSystem::restore(*csysRec, "")));
+    	    ncsys.set((CoordinateSystem::restore(*csysRec, "")));
     	}
     	RegionTextList annList(
-    		filename, ncsys.get() ? *ncsys : _regMan->getcoordsys(),
+    		filename, ncsys.ptr() ? *ncsys : _regMan->getcoordsys(),
             myShape
     	);
 		return fromRecord(annList.regionAsRecord());
@@ -397,13 +397,13 @@ regionmanager::fromtext(
     try {
     	CoordinateSystem coordsys;
     	IPosition myShape(vector<int>(shape.begin(),shape.end()));
-    	std::unique_ptr<Record> csysRec(toRecord(csys));
+    	PtrHolder<Record> csysRec(toRecord(csys));
         if((csysRec->nfields()) != 0){
     	    ThrowIf(
     	    	csysRec->nfields() < 2,
     	    	"Given coordsys parameter is not a valid coordsystem record"
     	    );
-    	    std::unique_ptr<CoordinateSystem> c(
+    	    PtrHolder<CoordinateSystem> c(
     	    	CoordinateSystem::restore(*csysRec, "")
     	    );
     	    coordsys = CoordinateSystem(*c);
@@ -430,7 +430,7 @@ regionmanager::fromfiletorecord(
 	setup();
     *_log << LogOrigin("regionmanager", __func__);
     try {
-    	std::unique_ptr<Record> leReg(RegionManager::readImageFile(filename, regionName));
+    	PtrHolder<Record> leReg(RegionManager::readImageFile(filename, regionName));
     	return fromRecord(*leReg);
     }
     catch (const AipsError& x) {
@@ -444,7 +444,7 @@ regionmanager::tofile(const std::string& filename, const ::casac::record& region
     setup();
     *_log << LogOrigin("regionmanager", __func__);
     try{
-      std::unique_ptr<casacore::Record> leRegion(toRecord(region));
+      PtrHolder<casacore::Record> leRegion(toRecord(region));
       //the string lolo below does not matter its being ignored it seems.
       //may be it was meant for future use
       return RegionManager::writeImageFile(String(filename), "lolo", *leRegion);
@@ -466,7 +466,7 @@ regionmanager::fromrecordtotable(const std::string& tablename,
 
     try {
 	*_log << LogOrigin("regionmanager", "fromrecordtotable");
-	std::unique_ptr<casacore::Record> leRec(toRecord(regionrec));
+	PtrHolder<casacore::Record> leRec(toRecord(regionrec));
     
 	String elname=toCasaString(regionname);
 	return (
@@ -488,9 +488,9 @@ regionmanager::fromtabletorecord(
   try {
     String elname=toCasaString(regionname);
     
-    std::unique_ptr<casacore::Record> leRec(_regMan->tableToRecord(String(tablename), elname));
-    if(! leRec.get()) {
-        leRec = std::unique_ptr<casacore::Record>(new Record());
+    PtrHolder<casacore::Record> leRec(_regMan->tableToRecord(String(tablename), elname));
+    if(! leRec.ptr()) {
+    	leRec.set(new Record());
     }
     return fromRecord(*leRec);
   }
@@ -513,8 +513,8 @@ regionmanager::intersection(const ::casac::variant& regions, const std::string& 
 	);
 
 	    ::casac::variant localvar(regions); //cause its const
-	    std::unique_ptr<casacore::Record> lesRegions(toRecord((localvar.asRecord())));
-	    std::unique_ptr<ImageRegion> intersectReg;
+	    PtrHolder<casacore::Record> lesRegions(toRecord((localvar.asRecord())));
+	    PtrHolder<ImageRegion> intersectReg;
 	    ThrowIf(
 	    	lesRegions->nfields() < 2,
 	    	"need 2 or more regions to make an intersection"
@@ -529,18 +529,18 @@ regionmanager::intersection(const ::casac::variant& regions, const std::string& 
 		    << "\nRegionManager val 2 " << rec2.asInt("isRegion") 
 		    << LogIO::POST;
             
-	    std::unique_ptr<ImageRegion> reg0(ImageRegion::fromRecord(rec1,""));
-	    std::unique_ptr<ImageRegion> reg1(ImageRegion::fromRecord(rec2,""));
+	    PtrHolder<ImageRegion> reg0(ImageRegion::fromRecord(rec1,""));
+	    PtrHolder<ImageRegion> reg1(ImageRegion::fromRecord(rec2,""));
 
-	    if(reg0.get() && reg1.get()) {
-	        intersectReg = std::unique_ptr<ImageRegion>(_regMan->doIntersection(*reg0, *reg1));
+	    if(reg0.ptr() && reg1.ptr()) {
+	    	intersectReg.set(_regMan->doIntersection(*reg0, *reg1));
 	    }
 	    for (uInt k=2; k < (lesRegions->nfields()); ++k){
 		rec1.assign(lesRegions->asRecord(casacore::RecordFieldId(k)));
 
-		reg0 = std::unique_ptr<ImageRegion>(ImageRegion::fromRecord(rec1, ""));
+		reg0.set(ImageRegion::fromRecord(rec1, ""));
 		ImageRegion reg3(*intersectReg);
-		intersectReg = std::unique_ptr<ImageRegion>(_regMan->doIntersection(*reg0, reg3));
+		intersectReg.set(_regMan->doIntersection(*reg0, reg3));
 	    }
 
 	    casacore::Record intersectrec;
@@ -567,10 +567,10 @@ regionmanager::ispixelregion(const ::casac::record& region)
 	setup();
     *_log << LogOrigin("regionmanager", __func__);
     try {
-    	std::unique_ptr<casacore::Record> localvar(toRecord(region));
+    	PtrHolder<casacore::Record> localvar(toRecord(region));
     	TableRecord letblrec;
     	letblrec.assign(*localvar);
-    	std::unique_ptr<ImageRegion> reg(ImageRegion::fromRecord(letblrec, ""));
+    	PtrHolder<ImageRegion> reg(ImageRegion::fromRecord(letblrec, ""));
     	return RegionManager::isPixelRegion(*reg);
     }
     catch (const AipsError& x) {
@@ -588,10 +588,10 @@ regionmanager::isworldregion(const ::casac::record& region)
 
 
     try {
-	std::unique_ptr<casacore::Record> localvar(toRecord(region));
+	PtrHolder<casacore::Record> localvar(toRecord(region));
 	TableRecord letblrec;
 	letblrec.assign(*localvar);
-	std::unique_ptr<ImageRegion> reg(ImageRegion::fromRecord(letblrec, ""));
+	PtrHolder<ImageRegion> reg(ImageRegion::fromRecord(letblrec, ""));
 	return RegionManager::isWorldRegion(*reg);
     } catch (AipsError x) {
 	*_log << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -624,14 +624,14 @@ regionmanager::setcoordinates(const ::casac::record& csys)
     *_log << LogOrigin("regionmanager", __func__);
 
     try {
-	std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
+	PtrHolder<casacore::Record> csysRec(toRecord(csys));
 	ThrowIf(
 		csysRec->nfields() <2,
 		"Given coorsys parameter does not appear to be a valid coordsystem record"
 	);
-	std::unique_ptr<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
+	PtrHolder<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
 	ThrowIf(
-		! coordsys.get(),
+		! coordsys.ptr(),
 		"Could not convert given record to a coordsys"
 	);
 
@@ -657,8 +657,8 @@ regionmanager::makeunion(const ::casac::variant& regions, const std::string& com
     	);
 
     	::casac::variant localvar(regions); //cause its const
-    	std::unique_ptr<casacore::Record> lesRegions(toRecord((localvar.asRecord())));
-    	std::unique_ptr<ImageRegion> unionReg(dounion(lesRegions));
+    	PtrHolder<casacore::Record> lesRegions(toRecord((localvar.asRecord())));
+    	PtrHolder<ImageRegion> unionReg(dounion(lesRegions));
 
     	casacore::Record unionrec;
     	unionrec.assign(unionReg->toRecord(""));
@@ -718,7 +718,7 @@ vector<long> regionmanager::selectedchannels(
 }
 
 // Implementation courtesy of Honglin (https://bugs.aoc.nrao.edu/browse/CAS-1666, 2009dec16)
-casacore::ImageRegion* regionmanager::dounion(const std::unique_ptr<casacore::Record>& regions) {
+casacore::ImageRegion* regionmanager::dounion(const PtrHolder<casacore::Record>& regions) {
     ThrowIf(
     	regions->nfields() < 2 || regions->fieldNumber("isRegion") != -1,
     	"need 2 or more regions to make a union"
@@ -733,12 +733,12 @@ casacore::ImageRegion* regionmanager::dounion(const std::unique_ptr<casacore::Re
         unionRegions[i] = ImageRegion::fromRecord(trec, "");
     }
     WCUnion leUnion(unionRegions);
-    std::unique_ptr<ImageRegion> retval(new ImageRegion(leUnion));
+    SPtrHolder<ImageRegion> retval(new ImageRegion(leUnion));
     for (uInt i = 0; i < nreg; i++) {
     	delete unionRegions[i];
     }
 
-    return retval.release( );
+    return retval.transfer();
 }
 
 ::casac::record*
@@ -749,7 +749,7 @@ regionmanager::wbox(const ::casac::variant& blc, const ::casac::variant& trc, co
     try {
       casacore::Vector<casacore::String> losBlc;
 	casacore::Vector<casacore::String> losTrc;
-	std::unique_ptr<casacore::Record> leRegion;
+	PtrHolder<casacore::Record> leRegion;
 
 	if(blc.type() == ::casac::variant::STRING ){
 	  sepCommaEmptyToVectorStrings(losBlc, blc.toString());
@@ -772,18 +772,18 @@ regionmanager::wbox(const ::casac::variant& blc, const ::casac::variant& trc, co
 	}
  
 	Vector<Int>pixaxes(pixelaxes);
-	std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
+	PtrHolder<casacore::Record> csysRec(toRecord(csys));
 	if((csysRec->nfields()) != 0){ 
-	    std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
+	    PtrHolder<casacore::Record> csysRec(toRecord(csys));
 	    ThrowIf(
 	    	csysRec->nfields() <2,
 	    	"Given coordsys parameter does not appear to be a valid coordsystem record"
 	    );
-	    std::unique_ptr<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
-	    leRegion = std::unique_ptr<casacore::Record>(_regMan->wbox(losBlc, losTrc,  pixaxes, *coordsys, String(absrel), String(comment)));
+	    PtrHolder<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
+	    leRegion.set(_regMan->wbox(losBlc, losTrc,  pixaxes, *coordsys, String(absrel), String(comment)));
 	} else {
 	    //user has set csys already
-	    leRegion = std::unique_ptr<casacore::Record>(
+	    leRegion.set(
 	    	_regMan->wbox(
 	    		losBlc, losTrc, pixaxes, String(absrel), String(comment)
 	    	)
@@ -826,28 +826,28 @@ regionmanager::wpolygon(const ::casac::variant& x, const ::casac::variant& y,
 	    throw(AipsError("trc has to be a string or vector of strings")); 
 	}
 
-	std::unique_ptr<ImageRegion> leRegion;
+	PtrHolder<ImageRegion> leRegion;
 
 	Vector<Int>pixaxes(pixelaxes);
-	std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
+	PtrHolder<casacore::Record> csysRec(toRecord(csys));
 	if((csysRec->nfields()) != 0){ 
-	    std::unique_ptr<casacore::Record> csysRec(toRecord(csys));
+	    PtrHolder<casacore::Record> csysRec(toRecord(csys));
 	    ThrowIf(
 	    	csysRec->nfields() <2,
 	    	"Given coorsys parameter does not appear to be a valid coordsystem record"
 	    );
-	    std::unique_ptr<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
-	    leRegion = std::unique_ptr<ImageRegion>(_regMan->wpolygon(losX, losY,  pixaxes, *coordsys,
+	    PtrHolder<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
+	    leRegion.set(_regMan->wpolygon(losX, losY,  pixaxes, *coordsys,
 				   String(absrel)));
 	}
 	else{
 	    //user has set csys already
-	    leRegion = std::unique_ptr<ImageRegion>(_regMan->wpolygon(losX, losY, pixaxes, String(absrel)));
+	    leRegion.set(_regMan->wpolygon(losX, losY, pixaxes, String(absrel)));
 	}
 
-	if(leRegion.get()){
+	if(leRegion.ptr()){
       
-	    std::unique_ptr<casacore::Record> leRec(new casacore::Record());
+	    PtrHolder<casacore::Record> leRec(new casacore::Record());
 	    leRec->assign(leRegion->toRecord(String("")));
 	    leRec->define("comment", comment);
 	    return fromRecord(*leRec);
@@ -872,13 +872,13 @@ record* regionmanager::frombcs(
 
     try {
     	String regionString;
-    	std::unique_ptr<Record> regionPtr;
+    	PtrHolder<Record> regionPtr;
     	if(region.type() == variant::STRING) {
     		regionString = region.toString();
     	}
     	else if (region.type() == variant::RECORD) {
-    		std::unique_ptr<variant> clone(region.clone());
-            regionPtr = std::unique_ptr<Record>(toRecord(clone->asRecord()));
+    		PtrHolder<variant> clone(region.clone());
+    		regionPtr.set(toRecord(clone->asRecord()));
     	}
     	else if (region.type() == variant::BOOLVEC) {
     		// default type for variants apparently, nothing to do
@@ -902,17 +902,17 @@ record* regionmanager::frombcs(
     		ThrowCc("Unsupported value for stokescontrol: " + stokescontrol);
     	}
     	if (! csys.empty()) {
-    		std::unique_ptr<Record> csysRec(toRecord(csys));
+    		PtrHolder<Record> csysRec(toRecord(csys));
     		ThrowIf(
     			csysRec->nfields() < 2,
     			"Given coordsys parameter does not appear "
     			"to be a valid coordsystem record"
     		);
-    		std::unique_ptr<CoordinateSystem> coordsys(
+    		PtrHolder<CoordinateSystem> coordsys(
     			CoordinateSystem::restore(*csysRec, "")
     		);
     		ThrowIf(
-    			! coordsys.get(),
+    			! coordsys.ptr(),
     			"Could not convert given csys record "
     			"to a CoordinateSystem object"
     		);
@@ -927,7 +927,7 @@ record* regionmanager::frombcs(
     	return fromRecord(
     		_regMan->fromBCS(
     			diagnostics, nSelectedChannels, myStokes,
-    			regionPtr.get(), regionString, myChans, sControl, myBox,
+    			regionPtr.ptr(), regionString, myChans, sControl, myBox,
     			imShape
     		)
     	);

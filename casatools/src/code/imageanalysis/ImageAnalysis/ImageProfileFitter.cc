@@ -395,19 +395,19 @@ void ImageProfileFitter::setPolyOrder(Int p) {
 }
 
 void ImageProfileFitter::setGoodAmpRange(const Double minv, const Double maxv) {
-    _goodAmpRange.reset(
+    _goodAmpRange.set(
         new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
     );
 }
 
 void ImageProfileFitter::setGoodCenterRange(const Double minv, const Double maxv) {
-    _goodCenterRange.reset(
+    _goodCenterRange.set(
         new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
     );
 }
 
 void ImageProfileFitter::setGoodFWHMRange(const Double minv, const Double maxv) {
-    _goodFWHMRange.reset(
+    _goodFWHMRange.set(
         new std::pair<Double, Double>(min(minv, maxv), max(minv, maxv))
     );
 }
@@ -813,9 +813,9 @@ void ImageProfileFitter::_loopOverFits(
             }
         }
     }
-    std::unique_ptr<const PolynomialSpectralElement> polyEl;
+    PtrHolder<const PolynomialSpectralElement> polyEl;
     if (_polyOrder >= 0) {
-        polyEl.reset(new PolynomialSpectralElement(Vector<Double>(_polyOrder + 1, 0)));
+        polyEl.set(new PolynomialSpectralElement(Vector<Double>(_polyOrder + 1, 0)));
         if (newEstimates.nelements() > 0) {
             newEstimates.add(*polyEl);
         }
@@ -939,7 +939,7 @@ void ImageProfileFitter::_updateModelAndResidual(
 
 Bool ImageProfileFitter::_setFitterElements(
     ImageFit1D<Float>& fitter, SpectralList& newEstimates,
-    const std::unique_ptr<const PolynomialSpectralElement>& polyEl,
+    const PtrHolder<const PolynomialSpectralElement>& polyEl,
     const std::vector<IPosition>& goodPos,
     const IPosition& fitterShape, const IPosition& curPos,
     uInt nOrigComps
@@ -969,7 +969,7 @@ Bool ImageProfileFitter::_setFitterElements(
                 _haveWarnedAboutGuessingGaussians = True;
             }
         }
-        if (polyEl.get()) {
+        if (polyEl.ptr()) {
             fitter.addElement(*polyEl);
         }
         else {

@@ -170,7 +170,8 @@ template <class T> SPIIT ImageFactory::createImage(
             "Failed to create PagedImage"
         );
     }
-    auto creationMsg = _imageCreationMessage(outfile, shape, whatType<T>());
+    T *x = 0;
+    auto creationMsg = _imageCreationMessage(outfile, shape, whatType(x));
     ImageHistory<T> hist(image);
     if (msgs) {
         hist.addHistory(*msgs);

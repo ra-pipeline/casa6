@@ -486,7 +486,8 @@ void ImageFit1D<T>::checkType() const
 // at the moment.  Later X<T> and Y<T> can be separated
  //
 {
-   casacore::DataType tp = casacore::whatType<FitterType>();
+   FitterType* p=0;
+   casacore::DataType tp = whatType(p);
    AlwaysAssert(tp==casacore::TpDouble, casacore::AipsError);
 }
 

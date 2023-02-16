@@ -32,7 +32,7 @@
     casacore::Array<casacore::Double> tmpDouble;
     casacore::IPosition shp;
     bool del;
-    if((whatType<Array<T>>()==casacore::TpArrayComplex)){
+    if((whatType(&thegrid)==casacore::TpArrayComplex)){
 	if(useDoubleGrid_p){
 	  griddedData.resize(griddedData2.shape());
 	  convertArray(griddedData, griddedData2);
@@ -42,7 +42,7 @@
 	 ptr=griddedData.getStorage(del);
 	 shp=griddedData.shape();
     }
-    else if(whatType<Array<T>>()==casacore::TpArrayDComplex){
+    else if(whatType(&thegrid)==casacore::TpArrayDComplex){
       if(!useDoubleGrid_p){
 	griddedData2.resize(griddedData.shape());
 	convertArray(griddedData2, griddedData);
@@ -54,7 +54,7 @@
 	
 
     }
-    else if(((whatType<Array<T>>()==casacore::TpArrayFloat))){
+    else if(((whatType(&thegrid)==casacore::TpArrayFloat))){
       if(!useDoubleGrid_p){
 	tmpFloat.resize(griddedData.shape());
 	
@@ -108,7 +108,7 @@
       ptr=tmpFloat.getStorage(del);
       //ptr=griddedData.getStorage(del);
     }
-    else if(((whatType<Array<T>>()==casacore::TpArrayDouble))){
+    else if(((whatType(&thegrid)==casacore::TpArrayDouble))){
        if(useDoubleGrid_p){
 	 tmpDouble.resize(griddedData2.shape());	
        }

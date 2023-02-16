@@ -52,7 +52,8 @@ ImageMoments<T>::~ImageMoments () {}
 
 template <class T> 
 Bool ImageMoments<T>::setNewImage(const casacore::ImageInterface<T>& image) {
-    DataType imageType = whatType<T>();
+    T *dummy = nullptr;
+    DataType imageType = whatType(dummy);
 
     ThrowIf(
         imageType != TpFloat && imageType != TpDouble,

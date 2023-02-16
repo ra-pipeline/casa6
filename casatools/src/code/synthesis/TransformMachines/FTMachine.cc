@@ -221,15 +221,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   /*  template <typename T> void  FTMachine::getGrid(Array<T>& thegrid){
     thegrid.resize();
-    if(whatType<Array<T>>()==TpArrayComplex)
+    if(whatType(&thegrid)==TpArrayComplex)
       thegrid.assign(griddedData);
-      else if((whatType<Array<T>>()==TpArrayDComplex))
+    else if((whatType(&thegrid)==TpArrayDComplex))
       thegrid.assign(griddedData2);
-      else if(((whatType<Array<T>>()==TpArrayFloat))){
+    else if(((whatType(&thegrid)==TpArrayFloat))){
       thegrid.resize(griddedData.shape());
       thegrid=real(griddedData);
     }
-    else if(((whatType<Array<T>>()==TpArrayDouble))){
+    else if(((whatType(&thegrid)==TpArrayDouble))){
       thegrid.resize(griddedData2.shape());
       thegrid=real(griddedData2);
     }  

@@ -19,6 +19,7 @@ namespace casacore{
 	class LatticeBase;
 	class LogIO;
 	template<class T> class ImageStatistics;
+	template<class T> class PtrHolder;
 	template<class T> class SubImage;
 	class LatticeExprNode;
     class String;

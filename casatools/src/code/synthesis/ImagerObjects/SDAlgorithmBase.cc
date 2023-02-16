@@ -76,7 +76,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void SDAlgorithmBase::deconvolve( SIMinorCycleController &loopcontrols, 
 				    std::shared_ptr<SIImageStore> &imagestore,
 				    Int deconvolverid,
-                                    Bool isautomasking, Bool fastnoise, Record robuststats, bool fullsummary)
+                                    Bool isautomasking, Bool fastnoise, Record robuststats)
   {
     LogIO os( LogOrigin("SDAlgorithmBase","deconvolve",WHERE) );
 
@@ -342,13 +342,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 
 	    int chunkId = chanid; // temporary CAS-13683 workaround
-	    //if (SIMinorCycleController::useSmallSummaryminor()) { // temporary CAS-13683 workaround
-	    if (!fullsummary) { // temporary CAS-13683 workaround
+	    if (SIMinorCycleController::useSmallSummaryminor()) { // temporary CAS-13683 workaround
 	        chunkId = chanid + nSubChans*polid;
 	    }
 	    loopcontrols.addSummaryMinor( deconvolverid, chunkId, polid, cycleStartIteration,
 	                                  startiteration, startmodelflux, startpeakresidual, startpeakresidualnomask,
-	                                  modelflux, peakresidual, peakresidualnomask, masksum, rank, stopCode, fullsummary);
+	                                  modelflux, peakresidual, peakresidualnomask, masksum, rank, stopCode);
 
 	    loopcontrols.resetCycleIter(); 
 
