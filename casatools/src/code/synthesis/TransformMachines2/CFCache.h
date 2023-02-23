@@ -42,7 +42,7 @@
 #include <casacore/lattices/Lattices/LatticeCache.h>
 #include <casacore/lattices/Lattices/ArrayLattice.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
-#include <synthesis/TransformMachines/VPSkyJones.h>
+//#include <synthesis/TransformMachines/VPSkyJones.h>
 #include <synthesis/TransformMachines2/CFStore.h>
 #include <synthesis/TransformMachines2/CFDefs.h>
 #include <synthesis/TransformMachines2/CFStore2.h>

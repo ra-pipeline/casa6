@@ -36,7 +36,7 @@
 #include <components/ComponentModels/SkyComponent.h>
 #include <casacore/casa/Utilities/CompositeNumber.h>
 #include <msvis/MSVis/VisBuffer2.h>
-#include <synthesis/TransformMachines/SkyJones.h>
+//#include <synthesis/TransformMachines/SkyJones.h>
 
 namespace casacore{
 

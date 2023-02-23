@@ -33,12 +33,12 @@
 #include <synthesis/MeasurementComponents/GSpline.h>
 #include <synthesis/MeasurementComponents/BPoly.h>
 #include <synthesis/MeasurementComponents/EJones.h>
-#include <synthesis/MeasurementComponents/EPJones.h>
+//#include <synthesis/MeasurementComponents/EPJones.h>
 #include <synthesis/MeasurementComponents/FJones.h>
 #include <synthesis/MeasurementComponents/FringeJones.h>
 #include <synthesis/MeasurementComponents/AccorJones.h>
 #include <synthesis/MeasurementComponents/KJones.h>
-#include <synthesis/MeasurementComponents/LJJones.h>
+//#include <synthesis/MeasurementComponents/LJJones.h>
 #include <synthesis/MeasurementComponents/AMueller.h>
 #include <synthesis/MeasurementComponents/TsysGainCal.h>
 #include <synthesis/MeasurementComponents/EVLASwPow.h>
@@ -162,11 +162,11 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
   else if (uptype=="JF" || uptype=="JF JONES")
     return new JfJones(vs);
 
-  else if (uptype == "EP" || uptype == "EP JONES")
-    return new EPJones(vs);
-
-  else if (uptype == "LJ" || uptype == "LJ JONES")
-    return new LJJones(vs);
+//  else if (uptype == "EP" || uptype == "EP JONES")
+//    return new EPJones(vs);
+//
+//  else if (uptype == "LJ" || uptype == "LJ JONES")
+//    return new LJJones(vs);
 
   else if (uptype=="M" || uptype=="M MUELLER")
     return new MMueller(vs);
@@ -316,8 +316,8 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, Int MSnA
   else if (uptype=="JF" || uptype=="JF JONES")
     return new JfJones(msname,MSnAnt,MSnSpw);
 
-  else if (uptype == "EP" || uptype == "EP JONES")
-    throw(AipsError(uptype+" not yet supported via EPJones(msname,MSnAnt,MSnSpw)"));
+//  else if (uptype == "EP" || uptype == "EP JONES")
+//    throw(AipsError(uptype+" not yet supported via EPJones(msname,MSnAnt,MSnSpw)"));
   //    return new EPJones(msname,MSnAnt,MSnSpw);
 
   else if (uptype == "LJ" || uptype == "LJ JONES")
@@ -476,8 +476,8 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
     throw(AipsError(uptype+" not yet supported via EPJones(msmc)"));
   //    return new EPJones(msmc);
 
-  else if (uptype == "LJ" || uptype == "LJ JONES")
-    throw(AipsError(uptype+" not yet supported via LJJones(msmc)"));
+//  else if (uptype == "LJ" || uptype == "LJ JONES")
+//    throw(AipsError(uptype+" not yet supported via LJJones(msmc)"));
   //    return new LJJones(msmc);
 
   else if (uptype=="M" || uptype=="M MUELLER")

@@ -1,0 +1,24 @@
+/home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/MultiThreadedVisResampler.cc:32:10: fatal error: synthesis/TransformMachines/Util
+gmake[3]: *** [synthesis/CMakeFiles/casacpp_synthesis.dir/build.make:1571: synthesis/CMakeFiles/casacpp_synthesis.dir/MeasurementComponents/ResamplerWorklet.cc.o] Error 1
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/PixelatedConvFunc.cc:29:
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/PBMosaicFT.cc:44:
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/MakeApproxPSFAlgorithm.cc:52:
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/PredictAlgorithm.cc:40:
+gmake[3]: *** [synthesis/CMakeFiles/casacpp_synthesis.dir/build.make:1473: synthesis/CMakeFiles/casacpp_synthesis.dir/MeasurementComponents/MakeApproxPSFAlgorithm.cc.o] Error 1
+gmake[3]: *** [synthesis/CMakeFiles/casacpp_synthesis.dir/build.make:1543: synthesis/CMakeFiles/casacpp_synthesis.dir/MeasurementComponents/PredictAlgorithm.cc.o] Error 1
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/ResidualAlgorithm.cc:40:
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/SDGrid.cc:77:
+
+
+/home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementEquations/CubeSkyEquation.cc:44:10
+/home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/Parallel/Applicator.cc:36:10: fatal error: synthesis/MeasurementComponents/MakeApproxPSFAlgorithm.h: No
+/home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementEquations/VPManager.cc:45:10: fatal error: synthesis/TransformMachines/PBMathInterface.h: No
+gmake[3]: *** [synthesis/CMakeFiles/casacpp_synthesis.dir/build.make:2117: synthesis/CMakeFiles/casacpp_synthesis.dir/MeasurementEquations/VPManager.cc.o] Error 1
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementEquations/AspMatrixCleaner.cc:59:
+/home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/TransformMachines2/Utils.h:41:10: fatal error: synthesis/TransformMachines/CFCell.h: No such fil
+
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementComponents/SteepestDescentSolver.cc:29:
+/home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/MeasurementEquations/Simulator.cc:76:10: fatal error: synthesis/MeasurementEquations/SkyEquation.h: No 
+gmake[3]: *** [synthesis/CMakeFiles/casacpp_synthesis.dir/build.make:2089: synthesis/CMakeFiles/casacpp_synthesis.dir/MeasurementEquations/Simulator.cc.o] Error 1
+gmake[3]: *** [synthesis/CMakeFiles/casacpp_synthesis.dir/build.make:1697: synthesis/CMakeFiles/casacpp_synthesis.dir/MeasurementComponents/VisCalGlobals.cc.o] Error 1
+In file included from /home/dhruva/disk1/sanjay/Packages/HPG-CASA6-RR-Build/casa6/casatools/src/code/synthesis/TransformMachines/StokesImageUtil.cc:71:
