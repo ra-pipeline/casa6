@@ -806,9 +806,8 @@ void WSMatrixCleaner::makeInitScaleImage(Matrix<Float>& iscale, const Float& sca
   const Double refj = ny/2;
 
   if(scaleSize == 0.0 || mwidth == 0.0)
-  { cout << " I'm fine 3" << endl;
+  { 
     iscale(Int(refi), Int(refj)) = 1.0;
-    cout << " I'm fine 4" << endl;
   }
   else
   {
@@ -1571,7 +1570,7 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
 
     // genie trial to avoid "too nagetive" components 
     // can also try if one of them is neg, make it delta or both are -1e-6
-    if (amp < 0 && mamp < 0)
+    if ((amp < 0 || mamp < 0) && (amp < mamp))
     {
       //amp = -1e-6;
       //mamp = -1e-6;
