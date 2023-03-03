@@ -128,7 +128,7 @@ VLADiskInput::~VLADiskInput() {
 Bool VLADiskInput::read() {
   // Clear the internal buffers and reset the flags as we will try to read some
   // more data.
-  itsMemIO.clear();
+  itsMemIO->clear();
   // Find an initial record. 
   Short n = 1, m;
   uInt curRecSize(0);
@@ -144,14 +144,14 @@ Bool VLADiskInput::read() {
      try {
         itsRecord >> logicalRecordSize;
         logicalRecordSize *= 2;
-        curRecSize = itsMemIO.length();
+        curRecSize = itsMemIO->length();
         bytesToRead = logicalRecordSize - curRecSize;
   // make the buffer a bit bigger than necessary as we may need to read up to
   // VLAArchiveInput::BlockSize - 1 extra bytes (to pad out the block).
 	// cerr << "Uno Setting buffer size: " << logicalRecordSize << " " << VLAArchiveInput::BlockSize << endl;
 	if(logicalRecordSize > MAX_LOGICAL_RECORD_SIZE)
 		return false;
-        recordPtr = itsMemIO.setBuffer(logicalRecordSize + 
+        recordPtr = itsMemIO->setBuffer(logicalRecordSize + 
 				     VLAArchiveInput::BlockSize-1);
      } catch (AipsError x) {
 	     std::cerr << "end of file???" << std::endl;
@@ -164,14 +164,14 @@ Bool VLADiskInput::read() {
     //std::cerr << "Waiting..." << std::endl;
     if(!onlineFill){
         cerr << "VLADiskInput::read end of file encountered." << endl;
-        itsMemIO.clear();
+        itsMemIO->clear();
         return false;
     }
         // I'm online so check to see if the day changed and we need
         // to move to the next day's file otherwise sleep and see if
         // we've got some more data.
     sleep(10);
-    itsMemIO.clear();
+    itsMemIO->clear();
     itsRecord.seek(0);
     Int curDay = whatsToday();
     if(oldDay != curDay){
@@ -185,12 +185,12 @@ Bool VLADiskInput::read() {
           itsRecord >> logicalRecordSize;
         // A new record has arrived, march on!
           logicalRecordSize *= 2;
-          curRecSize = itsMemIO.length();
+          curRecSize = itsMemIO->length();
           bytesToRead = logicalRecordSize - curRecSize;
 	// cerr << "Dos Setting buffer size: " << logicalRecordSize << " " << VLAArchiveInput::BlockSize << endl;
 	if(logicalRecordSize > MAX_LOGICAL_RECORD_SIZE)
 		return false;
-          recordPtr = itsMemIO.setBuffer(logicalRecordSize + 
+          recordPtr = itsMemIO->setBuffer(logicalRecordSize + 
 				  VLAArchiveInput::BlockSize-1);
        }
     }
@@ -200,11 +200,11 @@ Bool VLADiskInput::read() {
   while (bytesToRead > 0) {
     thisReadSize = VLAArchiveInput::HeaderSize;
     DebugAssert(static_cast<Int64>(curRecSize + VLAArchiveInput::HeaderSize) <=
-                itsMemIO.length(), AipsError);
+                itsMemIO->length(), AipsError);
     Int bytesRead =
       itsFile->read(VLAArchiveInput::HeaderSize, recordPtr+curRecSize, false);
     if (bytesRead < static_cast<Int>(VLAArchiveInput::HeaderSize)) {
-      itsMemIO.clear();
+      itsMemIO->clear();
       return false;
     }
     // Check the sequence numbers
@@ -214,7 +214,7 @@ Bool VLADiskInput::read() {
       itsRecord >> newn;
       itsRecord >> newm;
       if (newm != m || ++n != newn) {
- 	itsMemIO.clear();
+ 	itsMemIO->clear();
  	return false;
       }
     }
@@ -229,11 +229,11 @@ Bool VLADiskInput::read() {
 	VLAArchiveInput::MaxBlocksPerPhysicalRecord;
     }
     thisReadSize -= VLAArchiveInput::HeaderSize;
-    DebugAssert(static_cast<Int64>(curRecSize+thisReadSize)<=itsMemIO.length(),
+    DebugAssert(static_cast<Int64>(curRecSize+thisReadSize)<=itsMemIO->length(),
 		AipsError);
     bytesRead = itsFile->read(thisReadSize, recordPtr+curRecSize, false);
     if (bytesRead < thisReadSize) {
-      itsMemIO.clear();
+      itsMemIO->clear();
       return false;
     }
     curRecSize += thisReadSize;
@@ -241,7 +241,7 @@ Bool VLADiskInput::read() {
     cerr << "File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
   }
   cerr << "C File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
-  itsMemIO.setUsed(logicalRecordSize);
+  itsMemIO->setUsed(logicalRecordSize);
   itsRecord.seek(0);
   return true;
 }
@@ -250,11 +250,11 @@ Bool VLADiskInput::read() {
 
 Bool VLADiskInput::read() {
    Bool rstatus(true);
-   itsMemIO.clear();
+   itsMemIO->clear();
    Long logicalRecordSize(MAX_LOGICAL_RECORD_SIZE);
-   Char* recordPtr = (Char *)itsMemIO.setBuffer(logicalRecordSize);
+   Char* recordPtr = (Char *)itsMemIO->setBuffer(logicalRecordSize);
    logicalRecordSize = readVLALogRec(recordPtr);
-   itsMemIO.setUsed(logicalRecordSize);
+   itsMemIO->setUsed(logicalRecordSize);
    itsRecord.seek(0);
    if(!logicalRecordSize)
       rstatus = false;
@@ -281,7 +281,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
     // Search for the correct sequence number or give up after a while.
     Bool maybe(false);
     uInt logicalRecordSize;
-    uChar* recordPtr = itsMemIO.setBuffer(VLAArchiveInput::HeaderSize);
+    uChar* recordPtr = itsMemIO->setBuffer(VLAArchiveInput::HeaderSize);
     while (!maybe && (bytesSearched <= maxBytesToSearch)) {
       //std::cerr << n << " " << m << std::endl;
       if (bytesSearched > 0) {
@@ -298,7 +298,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
 	itsFile->read(VLAArchiveInput::HeaderSize, recordPtr, false);
       cerr << "BB File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
       if (bytesRead < static_cast<Int>(VLAArchiveInput::HeaderSize)) {
-	itsMemIO.clear();
+	itsMemIO->clear();
 	return false;
       }
       // Find out what the sequence numbers are.
@@ -321,7 +321,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
     }
     //cerr << n << " " << m << endl;
     if (bytesSearched > maxBytesToSearch) {
-      itsMemIO.clear();
+      itsMemIO->clear();
       return false;
     }
   }
@@ -337,12 +337,12 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
     itsRecord.seek(0);
     const Int bytesToRead =
       VLAArchiveInput::BlockSize - VLAArchiveInput::HeaderSize;
-    uChar* recordPtr = itsMemIO.setBuffer(bytesToRead);
+    uChar* recordPtr = itsMemIO->setBuffer(bytesToRead);
     // cerr << "Bytes to read " << bytesToRead << endl;
     const Int bytesRead = itsFile->read(bytesToRead, recordPtr, false);
     cerr << "CC File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
     if (bytesRead < bytesToRead) {
-      itsMemIO.clear();
+      itsMemIO->clear();
       return false;
     }
     itsRecord.seek(0);
@@ -355,12 +355,12 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
     offset = bytesToRead;
   }
   if (bytesToCopy > 0) {
-    uChar* recordPtr = itsMemIO.setBuffer(bytesToCopy+offset);
+    uChar* recordPtr = itsMemIO->setBuffer(bytesToCopy+offset);
     // cerr << "Bytes to copy " << bytesToCopy << endl;
     Int bytesRead = itsFile->read(bytesToCopy, recordPtr+offset, false);
     cerr << "DD File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
     if (bytesRead < bytesToCopy) {
-      itsMemIO.clear();
+      itsMemIO->clear();
       return false;
     }
   }

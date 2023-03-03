@@ -233,8 +233,8 @@ Int MPITransport::put(const Bool &b){
 
 Int MPITransport::put(const Record &r){
    setDestAndTag(sendTo, myOp);
-   MemoryIO buffer;
-   AipsIO rBuf(&buffer);
+   auto mio = std::make_shared<MemoryIO>();
+   AipsIO rBuf(mio);
    rBuf.putstart("MPIRecord",1);
    rBuf << r;
    rBuf.putend();
@@ -242,7 +242,7 @@ Int MPITransport::put(const Record &r){
     //cerr << "Bytes 2 send " << bytes2send << endl;
    // warning: sstat set but not used!
    Int sstat = MPI_Send((void *)&bytes2send, 1, MPI_UNSIGNED, sendTo, myOp, MPI_COMM_WORLD);
-   sstat = MPI_Send((void *)buffer.getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp,
+   sstat = MPI_Send((void *)mio->getBuffer(), bytes2send, MPI_UNSIGNED_CHAR, sendTo, myOp,
                     MPI_COMM_WORLD);
    (void) sstat; // warning: unused sstat
    return(0);
@@ -465,8 +465,8 @@ Int MPITransport::get(Record &r){
    // Now fill the buffer full of bytes from the record
    std::vector<uChar> buffer(bytesSent);
    MPI_Recv(buffer.data(), bytesSent, MPI_UNSIGNED_CHAR, getFrom, myOp, MPI_COMM_WORLD, &status);
-   MemoryIO nBuf(buffer.data(), bytesSent);
-   AipsIO rBuf(&nBuf);
+   auto mio = std::make_shared<MemoryIO>(buffer.data(), bytesSent);
+   AipsIO rBuf(mio);
    uInt version = rBuf.getstart("MPIRecord");
    (void)version; // warning: unused version
    rBuf >> r;
