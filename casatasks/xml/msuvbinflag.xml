@@ -1,0 +1,146 @@
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<task type="function" name="msuvbinflag" category="manipulation, imaging" visibility="experimental">
+  <shortdescription>An algorithm to identify outliers in the UV plane through defined uniform grids by msuvbin.
+      Both msuvbin and msuvbinflag tasks are experimental
+  </shortdescription>
+  <description>
+          Msuvbinflag is an automatic flagging algorithm for the identification of Radio Frequency Interference (RFI)
+          in the UV plane for experimental purpose. The visibilities in input CASA Measurements Set (MS) is
+          first gridded into an uniformed UV plane with msuvbin task.
+          Then the significant outliers are computed for entire UV grid based on the settings configurable by users for
+          three method options: radian, regional mean and gradient. After computing flags for each visibility in each
+          uniformed UV bin, the visibilities are transformed back to original order in the MS file with flagging information.
+          The first msuvbinflag release version is for NRAO internal users to evaluate the performance for both
+          computational and numerical analysis.
+
+  </description>
+  <input>
+    <param type="string" name="binnedvis" mustexist="true">
+       <shortdescription>Name of input binned MS from msuvbin task.</shortdescription>
+       <description>Name of input uniform binned visibility data (MS) set on UV plane using msuvbin task.
+                    default: none;
+                    example: binnedvis='snrBinnedvis.ms'
+       </description>
+    </param>
+
+    <param type="bool" name="improvedImp">
+     <shortdescription>Improved original implementation through vectorization</shortdescription>
+        <description> Original implementation has been improved through vectorization. The computation performance is about 40 times.
+                      The original implementation is kept for numerical and speed performance comparison.
+                       default: True
+                       Example :  improvedImplementation=True .
+                       By default, use the improvement version for faster performance.
+        </description>
+      <value type="bool">True</value>
+     </param>
+
+
+    <param type="any" name="method" required="true">
+       <shortdescription>Flagging method option.</shortdescription>
+       <description>There are four algorithm options for selecting the outliers as flags (radial. regionalMean, gradient)
+                    method='radial':  This algorithm is converted the uv in cartesian coordinates into polarization coordinates along with
+                                      frequency and weighting data. Then average values are calculated for each annular circle with one unit equal spacing.
+                                      A binary linear least square fitting is generated followed by the comparison analysis between the original value and the
+                                      fitting value. A point is treated as an outliers to be flagged if original value is greater than the sum of
+                                      the fitting value and the multiple of the user defined sigma and the interpolated value.
+                                      eg: originalValue[x,y] > radiafitValue[r]+sigma*interpolateValue[r].
+
+                    method='regionalMean': This algorithm is to compute the statistical mean, median and standard deviation for every point
+                                           as a center within a square region which the size is defined by user. A point is treated as an
+                                           outliers to be flagged if it is beyond the certain criteria threshold.
+                                           eg: originalValue[x,y]) > regionalMean+sigma*regionalStd
+
+                    method='peak': This algorithm is to compute the peak.
+
+                    method='gradient': This algorithm is to compute the gradient for every point. It is usually called after the peak falgging algorithm.
+                                        Then a point is treated as an outliers to be flagged if the gradient is greater than the user
+                                       defined sigma. eg: gradient > sigmaGradient. After running through second time msuvbin, another comparison between
+                                        user defined size of square regional median to total median, a point is treated as an outliers to be flagged if
+                                        it is beyond the certain criteria threshold. eg: originalValue[x,y] > sigma * regionalStd[x,y]*median/regionalMedian.
+
+                    default: radial
+                    example: method='radial'
+       </description>
+            <value type="string">radial</value>
+            <allowed kind="enum">
+                <value>radial</value>
+                <value>regionalMean</value>
+                <value>peak</value>
+                <value>gradient</value>
+            </allowed>
+    </param>
+
+
+      <param type="double" name="sigma" subparam="true">
+          <shortdescription>User defined scale value for comparison for radial algorithm.  </shortdescription>
+          <description>
+                          User defined scale value for comparison for radia algorithm. It is double type.
+                          The default value is 5.
+          </description>
+          <value type="double"> 5 </value>
+      </param>
+
+      <param type="double" name="sizeRegion" subparam="true">
+          <shortdescription>User defined local square regional size.</shortdescription>
+          <description>
+                        User defined local square regional size for "regionalMean" and "gradient" algorithm option.
+                        It is more like the size of a moving window in Numpy 2D convolution.
+          </description>
+          <value type="double"> 20 </value>
+      </param>
+
+
+      <param type="double" name="sigmaGradient" subparam="true">
+          <shortdescription>User defined scale value for gradient comparison for gradient algorithm. </shortdescription>
+          <description>
+                          User defined scale value for gradient comparison for gradient algorithm. It is double type.
+                          The default value is 1.
+
+          </description>
+          <value type="double"> 1 </value>
+      </param>
+
+
+
+    <constraints>
+         <when param="method">
+            <equals type="string" value="Radial">
+                <default param="sigma"><value>5</value></default>
+            </equals>
+            <equals type="string" value="RegionalMean">
+                <default param="sizeRegion"><value>20</value></default>
+                <default param="sigma"><value>5.0</value></default>
+            </equals>
+            <equals type="string" value="Gradient">
+                <default param="sizeRegion"><value>10</value></default>
+                <default param="sigmaGradient"><value>1</value></default>
+                <default param="sigma"><value>0.3</value></default>
+       </equals>
+    </when>
+    </constraints>
+    
+
+  </input>
+<returns type="void"/>
+
+<example>
+
+
+      msuvbinflag(binnedvis='SNR_G55_10s.ms', imporvedImp=True, method='radial', sigma=5)
+
+       Keyword arguments:
+       binnedvis -- Name of input binned visibility file which is output from msuvbin.
+                    After msuvbinflag, binnedvis is modified with flagging info.
+
+       improvedImp -- Improved implementation option.
+                default improvedImp = True
+
+       method -- Three method options: "radian", "gradient", "regional mean"
+                default: 'radian'
+
+       sigmaRadian -- User set sigma value for radian algorithm.
+                default=5.0
+
+ </example>
+ </task>
+ </casaxml>
