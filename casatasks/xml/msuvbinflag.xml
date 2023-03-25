@@ -19,25 +19,14 @@
        <shortdescription>Name of input binned MS from msuvbin task.</shortdescription>
        <description>Name of input uniform binned visibility data (MS) set on UV plane using msuvbin task.
                     default: none;
-                    example: binnedvis='snrBinnedvis.ms'
+                    example: binnedvis='SNR_Binnedvis.ms'
        </description>
     </param>
-
-    <param type="bool" name="improvedImp">
-     <shortdescription>Improved original implementation through vectorization</shortdescription>
-        <description> Original implementation has been improved through vectorization. The computation performance is about 40 times.
-                      The original implementation is kept for numerical and speed performance comparison.
-                       default: True
-                       Example :  improvedImplementation=True .
-                       By default, use the improvement version for faster performance.
-        </description>
-      <value type="bool">True</value>
-     </param>
 
 
     <param type="any" name="method" required="true">
        <shortdescription>Flagging method option.</shortdescription>
-       <description>There are four algorithm options for selecting the outliers as flags (radial. regionalMean, gradient)
+       <description>There are four algorithm options for selecting the outliers as flags (radial. regionalMean, peak,gradient)
                     method='radial':  This algorithm is converted the uv in cartesian coordinates into polarization coordinates along with
                                       frequency and weighting data. Then average values are calculated for each annular circle with one unit equal spacing.
                                       A binary linear least square fitting is generated followed by the comparison analysis between the original value and the
@@ -50,7 +39,7 @@
                                            outliers to be flagged if it is beyond the certain criteria threshold.
                                            eg: originalValue[x,y]) > regionalMean+sigma*regionalStd
 
-                    method='peak': This algorithm is to compute the peak.
+                    method='median': This algorithm is to flag according to median criteria.
 
                     method='gradient': This algorithm is to compute the gradient for every point. It is usually called after the peak falgging algorithm.
                                         Then a point is treated as an outliers to be flagged if the gradient is greater than the user
@@ -65,16 +54,16 @@
             <allowed kind="enum">
                 <value>radial</value>
                 <value>regionalMean</value>
-                <value>peak</value>
+                <value>median</value>
                 <value>gradient</value>
             </allowed>
     </param>
 
 
       <param type="double" name="sigma" subparam="true">
-          <shortdescription>User defined scale value for comparison for radial algorithm.  </shortdescription>
+          <shortdescription>User defined sigma value for comparison for radial algorithm and gradient algorithm.  </shortdescription>
           <description>
-                          User defined scale value for comparison for radia algorithm. It is double type.
+                          User defined sigma value for comparison for radia algorithm. It is double type.
                           The default value is 5.
           </description>
           <value type="double"> 5 </value>
@@ -89,11 +78,10 @@
           <value type="double"> 20 </value>
       </param>
 
-
-      <param type="double" name="sigmaGradient" subparam="true">
-          <shortdescription>User defined scale value for gradient comparison for gradient algorithm. </shortdescription>
+      <param type="double" name="radius" subparam="true">
+          <shortdescription>User defined radius value for gradient algorithm. </shortdescription>
           <description>
-                          User defined scale value for gradient comparison for gradient algorithm. It is double type.
+                          User defined radius value for gradient algorithm. It is double type.
                           The default value is 1.
 
           </description>
@@ -101,22 +89,32 @@
       </param>
 
 
+      <param type="bool" name="ignorPoint" subparam="true">
+          <shortdescription>User defined weather ignore the current point regional mmean algorithm. </shortdescription>
+          <description>
+                          User defined scale value for gradient comparison for gradient algorithm. It is bool type.
+                          The default value is False.
+
+          </description>
+          <value type="bool"> True </value>
+      </param>
+
 
     <constraints>
          <when param="method">
-            <equals type="string" value="Radial">
-                <default param="sigma"><value>5</value></default>
-            </equals>
-            <equals type="string" value="RegionalMean">
+
+            <equals type="string" value="regionalMean">
                 <default param="sizeRegion"><value>20</value></default>
-                <default param="sigma"><value>5.0</value></default>
+                <default param="ignorPoint"><value>True</value></default>
             </equals>
-            <equals type="string" value="Gradient">
-                <default param="sizeRegion"><value>10</value></default>
-                <default param="sigmaGradient"><value>1</value></default>
+            <equals type="string" value="median">
                 <default param="sigma"><value>0.3</value></default>
-       </equals>
-    </when>
+            </equals>
+            <equals type="string" value="gradient">
+                <default param="radius"><value>10</value></default>
+                <default param="sigma"><value>0.3</value></default>
+           </equals>
+         </when>
     </constraints>
     
 
@@ -126,16 +124,13 @@
 <example>
 
 
-      msuvbinflag(binnedvis='SNR_G55_10s.ms', imporvedImp=True, method='radial', sigma=5)
+      msuvbinflag(binnedvis='SNR_G55_10s.ms', improveImp=True, method='radial', sigma=5)
 
        Keyword arguments:
        binnedvis -- Name of input binned visibility file which is output from msuvbin.
                     After msuvbinflag, binnedvis is modified with flagging info.
 
-       improvedImp -- Improved implementation option.
-                default improvedImp = True
-
-       method -- Three method options: "radian", "gradient", "regional mean"
+       method -- Three method options: "radian", "regional mean","median","gradient"
                 default: 'radian'
 
        sigmaRadian -- User set sigma value for radian algorithm.
