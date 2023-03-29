@@ -273,6 +273,7 @@ xml_files = [ 'xml/imhead.xml',
               'xml/sdsidebandsplit.xml',
               'xml/plotprofilemap.xml',
               'xml/imbaseline.xml',
+              'xml/msuvbinflag.xml',
 ]
 
 if pyversion < 3:
