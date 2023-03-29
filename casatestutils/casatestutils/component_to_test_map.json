@@ -821,6 +821,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_msuvbinflag",
+            "testType":"casatasks",
+            "maintainer":"Wei Xiong",
+            "maintainerEmail":"wxiong@nrao.edu",
+            "testOptions":[],
+            "testGroup":["msuvbinflag"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_msview",
             "testType":"casaviewer",
             "maintainer":"Bob Garwood",
