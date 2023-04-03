@@ -287,7 +287,10 @@ namespace casac {
 
         // create result
         auto result = PyDict_New( );
-        if ( result == nullptr ) throw PyExc_MemoryError;
+        if ( result == nullptr ) {
+            PyErr_SetString( PyExc_MemoryError, "object creation failed" );
+            return NULL;
+        }
         // loop through record fields
         for ( uInt i=0; i < rec.nfields( ); ++i ) {
             auto func = function_map.find( rec.dataType(i) );
@@ -300,13 +303,15 @@ namespace casac {
                     Py_DECREF(result);
                     Py_DECREF(newobj);
                     Py_DECREF(name);
-                    throw PyExc_ValueError;
+                    PyErr_SetString( PyExc_ValueError, "setting dictionary element failed" );
+                    return NULL;
                 }
                 Py_DECREF(newobj);
                 Py_DECREF(name);
             } else {
                 Py_DECREF(result);
-                throw PyExc_TypeError;
+                PyErr_SetString( PyExc_TypeError, "no conversion function found" );
+                return NULL;
             }
         }
         return result;
@@ -322,42 +327,66 @@ namespace casac {
                 Py_DECREF(pylong);
                 if ( index >= 0 && index < itsProxy->nrows( ) )
                     return toPy( itsRow->get( index ) );
-                else
-                    throw PyExc_IndexError;
+                else {
+                    PyGILState_STATE state = PyGILState_Ensure( );
+                    PyErr_SetString( PyExc_IndexError, "index out of range" );
+                    PyGILState_Release(state);
+                    return NULL;
+                }
             }
-            throw PyExc_IndexError;
+            PyGILState_STATE state = PyGILState_Ensure( );
+            PyErr_SetString( PyExc_IndexError, "single row index expected" );
+            PyGILState_Release(state);
+            return NULL;
         } else if ( PySlice_Check(obj) ) {
 
             // index indicates a slice
             if ( itsProxy && itsRow ) {
                 Py_ssize_t start, stop, step;
                 if ( PySlice_Unpack( obj, &start, &stop, &step ) < 0 ) {
-                    throw PyExc_IndexError;
+                    PyGILState_STATE state = PyGILState_Ensure( );
+                    PyErr_SetString( PyExc_IndexError, "slice error" );
+                    PyGILState_Release(state);
+                    return NULL;
                 }
                 auto slice_length = PySlice_AdjustIndices( itsProxy->nrows( ), &start, &stop, step );
-                auto result = PyList_New( slice_length );
-                for ( ssize_t i=0, row=start; i < slice_length; ++i, row += step ) {
-                    if ( row < 0 || row >= itsProxy->nrows( ) ) throw PyExc_IndexError;
-                    PyObject *newobj = 0;
-                    PyGILState_STATE state;  // Needed for PyGILState_Ensure() and PyGILState_Release()
-                    state = PyGILState_Ensure( );
-                    try {
-                        newobj = toPy( itsRow->get( row ) );
-                        PyGILState_Release(state);
-                    } catch (...) {
-                        PyGILState_Release(state);
+                PyGILState_STATE state;  // Needed for PyGILState_Ensure() and PyGILState_Release()
+                state = PyGILState_Ensure( );
+                try {
+                    auto result = PyList_New( slice_length );
+                    for ( ssize_t i=0, row=start; i < slice_length; ++i, row += step ) {
+                        if ( row < 0 || row >= itsProxy->nrows( ) ) {
+                            PyGILState_STATE state = PyGILState_Ensure( );
+                            PyErr_SetString( PyExc_IndexError, "index out of range" );
+                            PyGILState_Release(state);
+                            return NULL;
+                        }
+                        PyObject *newobj = toPy( itsRow->get( row ) );
+                        if ( PyList_SetItem( result, i, newobj ) < 0 ) {
+                            Py_DECREF(result);
+                            Py_DECREF(newobj);
+                            PyErr_SetString( PyExc_ValueError, "list creation failed" );
+                            PyGILState_Release(state);
+                            return NULL;
+                        }
                     }
-                    if ( PyList_SetItem( result, i, newobj ) < 0 ) {
-                        Py_DECREF(result);
-                        Py_DECREF(newobj);
-                        throw PyExc_ValueError;
-                    }
+                    PyGILState_Release(state);
+                    return result;
+                } catch (...) {
+                    PyErr_SetString( PyExc_RuntimeError, "exception occurred" );
+                    PyGILState_Release(state);
+                    return NULL;
                 }
-                return result;
             }
-            throw PyExc_IndexError;
+            PyGILState_STATE state = PyGILState_Ensure( );
+            PyErr_SetString( PyExc_IndexError, "slice index expected" );
+            PyGILState_Release(state);
+            return NULL;
         } else {
-            throw PyExc_IndexError;
+            PyGILState_STATE state = PyGILState_Ensure( );
+            PyErr_SetString( PyExc_IndexError, "index is not a slice" );
+            PyGILState_Release(state);
+            return NULL;
         }
         return 0;
     }

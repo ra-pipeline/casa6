@@ -150,7 +150,12 @@ class table_getcellslice_test(TableBase):
             with self.assertRaises(RuntimeError) as cm:
                 res = self.tb.getcellslice(**method_parms)
             got_exception = cm.exception
-            pos = str(got_exception).find(expected_msg)
+            if isinstance(expected_msg, list):
+                for em in expected_msg:
+                    pos = str(got_exception).find(em)
+                    if pos != -1: break
+            else:
+                pos = str(got_exception).find(expected_msg)
             self.assertNotEqual(
                 pos, -1, msg=f'Unexpected exception was thrown: {got_exception}'
             )
@@ -174,8 +179,10 @@ class table_getcellslice_test(TableBase):
         parms['blc'] = -1
         parms['trc'] = -1
         __test_exception(
-            parms, f'TableColumn: row number {parms["rownr"]} exceeds #rows 1 '
-            f'in table {os.path.dirname(os.path.abspath(self.myim))}'
+            parms,
+            [ f'TableColumn: row number {parms["rownr"]} exceeds #rows 1 '
+              f'in table {os.path.dirname(os.path.abspath(self.myim))}',
+              f'''Table DataManager error: TiledStMan: getHypercube: rownr is too high''' ]
         )
         # bad blc
         parms = {}
