@@ -1892,22 +1892,10 @@ def evaluateNumpyType(elem):
     
     val = None
 
-    if (isinstance(elem, np.int_) or isinstance(elem, np.int8) or
-            isinstance(elem, np.int16) or isinstance(elem, np.int32) or
-            isinstance(elem, np.int64)):
+    if isinstance(elem, np.integer):
         val = int(elem)
-
-    elif(isinstance(elem,np.float16) or
-         isinstance(elem,np.float32) or isinstance(elem,np.float64)):
-           val = float(elem)
-
-    elif (hasattr(np, "float")) and isinstance(elem,np.float):
-           val = float(elem)
-    # float128 is not available on all platforms
-    elif (hasattr(np, "float128")) and isinstance(elem,np.float128):
-           val = float(elem)
-
-        
+    elif isinstance(elem, np.floating):
+        val = float(elem)
     else:
         # it is none of the above numpy types
         val = elem
