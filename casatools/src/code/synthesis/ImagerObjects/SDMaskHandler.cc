@@ -76,9 +76,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   SDMaskHandler::SDMaskHandler()
   {
-#if ! defined(CASATOOLS)
-    interactiveMasker_p = new InteractiveMasking();
-#endif
     itsMax = DBL_MAX;
     itsRms = DBL_MAX;
     itsSidelobeLevel = 0.0;
@@ -97,10 +94,6 @@ itsTooLongForFname = false;
 
   SDMaskHandler::~SDMaskHandler()
   {
-#if ! defined(CASATOOLS)
-    if (interactiveMasker_p != 0)
-      delete interactiveMasker_p;
-#endif
   }
   
   void SDMaskHandler::resetMask(std::shared_ptr<SIImageStore> imstore)
@@ -705,7 +698,7 @@ itsTooLongForFname = false;
       SubImage<Float> chanMask(outImageMask, sl, true);
       ImageRegrid<Float> imregrid;
       TempImage<Float> tempInImageMask(chanMask.shape(), chanMask.coordinates(),memoryToUse());
-      PtrHolder<ImageInterface<Float> > outmaskim_ptr;
+      std::unique_ptr<ImageInterface<Float> > outmaskim_ptr;
       if ( chanMask.shape().nelements() >  inImageMask.shape().nelements() ) {
         String stokesStr;
         if (inNpol==1) {
@@ -804,7 +797,7 @@ itsTooLongForFname = false;
       SubImage<Float> stokesMask(outImageMask, slStokes, true);
       ImageRegrid<Float> imregrid2;
       TempImage<Float> tempInStokesImageMask(stokesMask.shape(), stokesMask.coordinates(),memoryToUse());
-      PtrHolder<ImageInterface<Float> > outstokesmaskim_ptr;
+      std::unique_ptr<ImageInterface<Float> > outstokesmaskim_ptr;
       Vector<Stokes::StokesTypes> outWhichPols;
       if ( stokesMask.shape().nelements() >  inImageMask.shape().nelements() ) {
         casacore::ImageUtilities::addDegenerateAxes(os, outstokesmaskim_ptr, inImageMask,"",False, addSpecAxis, "I", False, False, True); 
@@ -936,11 +929,6 @@ itsTooLongForFname = false;
     cout << "Before interaction : niter : " << niter << " cycleniter : " << cycleniter << " thresh : " << threshold << "  cyclethresh : " << cyclethreshold << endl;
     //    ret = interactiveMasker_p->interactivemask(imageName, maskName,
     //                                            niter, ncycles, threshold);
-#if ! defined(CASATOOLS)
-    ret = interactiveMasker_p->interactivemask(imageName, maskName,
-                                               niter, cycleniter, threshold, cyclethreshold);
-    cout << "After interaction : niter : " << niter << " cycleniter : " << cycleniter << " thresh : " << threshold << " cyclethresh : " << cyclethreshold << "  ------ ret : " << ret << endl;
-#endif
     return ret;
   }
 
