@@ -73,6 +73,22 @@ inline size_t non_zero( size_t val ) {
 
 namespace casac {
 
+    // RAII for PyGILState_Ensure()/Release()
+    class GILState_Ensurer {
+        PyGILState_STATE state;
+        bool inited;
+    public:
+        void release() { if (inited) { PyGILState_Release(state); inited = false; } }
+        GILState_Ensurer() : inited(true), state(PyGILState_Ensure()) {}
+        ~GILState_Ensurer() { release(); }
+    };
+
+    PyObject *PyError( PyObject *err, const char *message ) {
+        GILState_Ensurer mutex;
+        PyErr_SetString( err, message );
+        return NULL;
+    }
+
     // constructor used by from python to construct a tablerow object
     tablerow::tablerow( const casac::table *_table, const std::vector<std::string> &_columnnames, bool _exclude ) :
         itsLog(new casacore::LogIO)
@@ -287,10 +303,9 @@ namespace casac {
 
         // create result
         auto result = PyDict_New( );
-        if ( result == nullptr ) {
-            PyErr_SetString( PyExc_MemoryError, "object creation failed" );
-            return NULL;
-        }
+        if ( result == nullptr )
+            return PyError( PyExc_MemoryError, "object creation failed" );
+
         // loop through record fields
         for ( uInt i=0; i < rec.nfields( ); ++i ) {
             auto func = function_map.find( rec.dataType(i) );
@@ -303,15 +318,13 @@ namespace casac {
                     Py_DECREF(result);
                     Py_DECREF(newobj);
                     Py_DECREF(name);
-                    PyErr_SetString( PyExc_ValueError, "setting dictionary element failed" );
-                    return NULL;
+                    return PyError( PyExc_ValueError, "setting dictionary element failed" );
                 }
                 Py_DECREF(newobj);
                 Py_DECREF(name);
             } else {
                 Py_DECREF(result);
-                PyErr_SetString( PyExc_TypeError, "no conversion function found" );
-                return NULL;
+                return PyError( PyExc_TypeError, "no conversion function found" );
             }
         }
         return result;
@@ -328,26 +341,19 @@ namespace casac {
                 if ( index >= 0 && index < itsProxy->nrows( ) )
                     return toPy( itsRow->get( index ) );
                 else {
-                    PyGILState_STATE state = PyGILState_Ensure( );
-                    PyErr_SetString( PyExc_IndexError, "index out of range" );
-                    PyGILState_Release(state);
-                    return NULL;
+                    return PyError( PyExc_IndexError, "index out of range" );
                 }
             }
-            PyGILState_STATE state = PyGILState_Ensure( );
-            PyErr_SetString( PyExc_IndexError, "single row index expected" );
-            PyGILState_Release(state);
-            return NULL;
+
+            return PyError( PyExc_IndexError, "single row index expected" );
+
         } else if ( PySlice_Check(obj) ) {
 
             // index indicates a slice
             if ( itsProxy && itsRow ) {
                 Py_ssize_t start, stop, step;
                 if ( PySlice_Unpack( obj, &start, &stop, &step ) < 0 ) {
-                    PyGILState_STATE state = PyGILState_Ensure( );
-                    PyErr_SetString( PyExc_IndexError, "slice error" );
-                    PyGILState_Release(state);
-                    return NULL;
+                    return PyError( PyExc_IndexError, "slice error" );
                 }
                 auto slice_length = PySlice_AdjustIndices( itsProxy->nrows( ), &start, &stop, step );
                 PyGILState_STATE state;  // Needed for PyGILState_Ensure() and PyGILState_Release()
@@ -356,10 +362,7 @@ namespace casac {
                     auto result = PyList_New( slice_length );
                     for ( ssize_t i=0, row=start; i < slice_length; ++i, row += step ) {
                         if ( row < 0 || row >= itsProxy->nrows( ) ) {
-                            PyGILState_STATE state = PyGILState_Ensure( );
-                            PyErr_SetString( PyExc_IndexError, "index out of range" );
-                            PyGILState_Release(state);
-                            return NULL;
+                            return PyError( PyExc_IndexError, "index out of range" );
                         }
                         PyObject *newobj = toPy( itsRow->get( row ) );
                         if ( PyList_SetItem( result, i, newobj ) < 0 ) {
@@ -378,15 +381,13 @@ namespace casac {
                     return NULL;
                 }
             }
-            PyGILState_STATE state = PyGILState_Ensure( );
-            PyErr_SetString( PyExc_IndexError, "slice index expected" );
-            PyGILState_Release(state);
-            return NULL;
+
+            return PyError( PyExc_IndexError, "slice index expected" );
+
         } else {
-            PyGILState_STATE state = PyGILState_Ensure( );
-            PyErr_SetString( PyExc_IndexError, "index is not a slice" );
-            PyGILState_Release(state);
-            return NULL;
+
+            return PyError( PyExc_IndexError, "index is not a slice" );
+
         }
         return 0;
     }
