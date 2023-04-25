@@ -154,6 +154,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {
       paNdx  = paHashFunction(pa,paTol);
       antNdx = antHashFunction(ant1,ant2);
+      cerr << "CFStore2 arrays in getIndex pa  "<< pa << 
+      " paTol " << paTol << " ant1 " << ant1 << " ant2 "<< ant2 
+      << " paNdx " << paNdx << " antNdx "<< antNdx << endl;
+
     }
 
     // virtual casacore::Int wHashFunction(const casacore::Double& wValue)

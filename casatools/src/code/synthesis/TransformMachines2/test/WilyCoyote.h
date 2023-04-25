@@ -49,6 +49,7 @@
 #include <synthesis/TransformMachines2/ThreadCoordinator.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
+#include <synthesis/TransformMachines2/AWProjectFT.h>
 #include <synthesis/TransformMachines2/CFCache.h>
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
 #include <synthesis/TransformMachines2/test/rWeightor.h>
@@ -122,8 +123,12 @@ PagedImage<Complex> makeEmptySkyImage4CF(VisibilityIterator2& vi2,
 
 CountedPtr<refim::PolOuterProduct> setPOP(vi::VisBuffer2 &vb2, std::string &stokes, std::string &mType)
 {
-	CountedPtr<refim::PolOuterProduct> pop_l = new PolOuterProduct;
-
+	bool fmAWP = false;
+	if (mType == "full") fmAWP = true;
+	else if(mType == "diagonal") fmAWP = false; 
+	CountedPtr<refim::PolOuterProduct> pop_l = new PolOuterProduct();
+	cerr << "Correlation Type : " <<  vb2.correlationTypes() <<endl; 
+	pop_l->init();
 	return pop_l;
 }
 
@@ -145,6 +150,7 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
 
 	bool wTerm = false;
 	if (nW > 1) wTerm=true;
+
 	// Instantiate AWCF object so we can use it to make cf.
 	// The AWCF::makeConvFunc requires the following objects
 	// CountedPtr<refim::ConvolutionFunction> awcf_l = AWProjectFT::makeCFObject(telescopeName, 
@@ -157,10 +163,13 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
 	if (nW==1) WTerm_l->setOpCode(CFTerms::NOOP);
 	if (aTerm == 0) ATerm_l->setOpCode(CFTerms::NOOP);
     if (psTerm == 0) PSTerm_l->setOpCode(CFTerms::NOOP);
-	CountedPtr<refim::ConvolutionFunction> awcf_l = new AWConvFunc(ATerm_l, PSTerm_l, WTerm_l, WBAwp, conjBeams);						
-	CountedPtr<casa::refim::CFCache> cfc_l;
-	CountedPtr<casa::refim::CFStore2> cfs2_l, cfswt2_l;
+	CountedPtr<refim::AWConvFunc> awcf_l = new AWConvFunc(ATerm_l, PSTerm_l, WTerm_l, WBAwp, conjBeams);						
+	CountedPtr<casa::refim::CFCache> cfc_l = new CFCache(cfCache.c_str()); 
+	CountedPtr<casa::refim::CFStore2> cfs2_l = new CFStore2();
+	CountedPtr<casa::refim::CFStore2> cfswt2_l = new CFStore2();
 
+	// cfswt2_l =  CountedPtr<casa::refim::CFStore2>(&cfc_l->memCacheWt2_p[0],false);//
+	// cfs2_l = CountedPtr<casa::refim::CFStore2>(&cfc_l->memCache2_p[0],false);//
 
 	Vector<int> spwidList, fieldidList;
     Vector<double> spwRefFreqList;
@@ -171,6 +180,10 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
 
     DataBase db(MSNBuf, fieldStr, spwStr, uvDistStr, WBAwp, nW,
 		doSPWDataIter);
+
+	cerr << "refFreqStr : " << refFreqStr << endl;
+	double tempfreq = std::atof(refFreqStr.c_str())/1e9 ;
+	refFreqStr = to_string(tempfreq);
 
 	PagedImage<Complex> cgrid = makeEmptySkyImage4CF(*(db.vi2_l), db.selectedMS, db.msSelection, 
 						imageName, imSize, cellSize, phaseCenter, 
@@ -184,10 +197,10 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
 
     // cgrid.table().markForDelete();
 
-	Int wConvSize = 0;
-	Float pa=0.0, dpa=0.0;
+	Int wConvSize = 1;
+	Float pa=360.0, dpa=360.0;
 	const Vector<Double> uvScale(3,0);
-	Bool fillCF = false;
+	Bool fillCF = true;
 	
 	Vector<Double> uvOffset;
     uvOffset.resize(3);
@@ -195,18 +208,90 @@ void Wilycoyote(bool &restartUI, int &argc, char **argv,
     uvOffset(1)=imSize[1];
     uvOffset(2)=0;
 	// Replace this with the actual polarization parser.
-	Vector<int> polMap{4,0,1,2,3};
+	Vector<int> awcf_polMap{1,-1,-1,1};
+	Matrix<Int> testmatrix{4,4,-1};
+	testmatrix[0][0] = 0;
+	testmatrix[3][3] = 0;
+ 	cerr << "Matrix value is : " << testmatrix << endl;
+
+	ParAngleChangeDetector paChangeDetector;
+	Float dPA = paChangeDetector.getParAngleTolerance().getValue("rad");
+ 	Quantity dPAQuant = Quantity(paChangeDetector.getParAngleTolerance());
+    
+	// if (!paChangeDetector.changed(*(db.vb_l),0)) return;
+    Int cfSource=refim::CFDefs::NOTCACHED;
+    CoordinateSystem ftcoords;
+
+	Float lastPAUsedForWtImg ; Float currentCFPA ;
+	lastPAUsedForWtImg = currentCFPA = pa;
+	Int doPointing = 0;
+	Vector<Int> chanMap{1,0};
+
+	CountedPtr<PointingOffsets> po_l ;
+	CountedPtr<VB2CFBMap> vb2CFBMap_l ; 
+
+	po_l = new PointingOffsets();
+	vb2CFBMap_l = new VB2CFBMap();
+	vb2CFBMap_l->setDoPointing(doPointing);
+	po_l->setOverSampling(cfOversampling);
+	po_l->fetchPointingOffset(cgrid,*(db.vb_l), doPointing);
+
+
+	cfSource = vb2CFBMap_l->makeVBRow2CFBMap(*cfs2_l,
+					       *(db.vb_l),
+					       dPAQuant,
+					       chanMap,awcf_polMap,po_l);
+
+	cerr << "uvOffset : " << uvOffset << endl;
+	cerr << "uvScale : " << uvScale <<endl;
+	cerr << "telescopename : " << MSColumns(db.selectedMS).observation().telescopeName()(0) << endl;
 
 	// Initialize pop to have the right values
+	cerr << "vb.polarization frame : " << (*(db.vb_l)).polarizationFrame() << endl;
+	CountedPtr<refim::PolOuterProduct> pop_l = new PolOuterProduct(testmatrix);
+	// CountedPtr<refim::PolOuterProduct> pop_l = setPOP(*(db.vb_l), stokes, mType);
+	awcf_l->setPolMap(awcf_polMap);
 	
-	CountedPtr<refim::PolOuterProduct> pop_l = setPOP(*(db.vb_l), stokes, mType);
-	awcf_l->setPolMap(polMap);
+	Matrix<Double> mssFreqSel;
+	mssFreqSel  = db.msSelection.getChanFreqList(NULL,true);
+	awcf_l->setSpwFreqSelection(mssFreqSel);
 
+
+
+	cerr << "polMap : " << awcf_polMap << endl;
+	cerr << "pop_l->getPolMap" << pop_l->getPolMap() <<endl;
 	cerr << "CF Oversampling inside AWCF is : " << awcf_l->getOversampling() <<endl;
-	
+
+if (cfSource == refim::CFDefs::NOTCACHED)
+      {
+	PolMapType polMat, polIndexMat, conjPolMat, conjPolIndexMat;
+	Vector<Int> visPolMap(db.vb_l->correlationTypes());
+	pop_l->initCFMaps(visPolMap, awcf_polMap);
+
+	polMat = pop_l->makePolMat(visPolMap,awcf_polMap);
+	polIndexMat = pop_l->makePol2CFMat(visPolMap,awcf_polMap);
+
+	// polMat = pop_p->makePolMat(visPolMap,polMap);
+	// polIndexMat = pop_p->makePol2CFMat(visPolMap,polMap);
+
+	conjPolMat = pop_l->makeConjPolMat(visPolMap,awcf_polMap);
+	conjPolIndexMat = pop_l->makeConjPol2CFMat(visPolMap,awcf_polMap);
+	  }
+	cerr << "WC::wConvSize : " << wConvSize << endl;
+	cerr << "freqval in ms is : " << db.vb_l->subtableColumns().spectralWindow().refFrequency().getColumn() << endl;
+
+	ScalarColumn<String> spwNames=db.vb_l->subtableColumns().spectralWindow().name();
+
+	cerr << "spwNames : " << spwNames.getColumn()<< endl;
+	cerr << "spwNames : " << spwNames.getColumn()<< endl;
+	// awcf_l->makeConvFunction2(cfCache, uvScale, uvOffset, vbFreqSelection, *cfs2_l, *cfswt2_l,psTerm, aTerm, conjBeams);
 	awcf_l->makeConvFunction(cgrid , *(db.vb_l), wConvSize,
 				    pop_l, pa, dpa, uvScale, uvOffset,
 					vbFreqSelection, *cfs2_l, *cfswt2_l, fillCF);
+
+	cfs2_l->makePersistent(cfc_l->getCacheDir().c_str(),"","",    Quantity(pa,"rad"),dPAQuant,0,0);
+	cfswt2_l->makePersistent(cfc_l->getCacheDir().c_str(),"","WT",Quantity(pa,"rad"),dPAQuant,0,0);
+
 
 }
 

@@ -79,7 +79,7 @@ namespace casa{
 			       const Int& ant1, const Int& ant2,
 			       Bool retainValues)
   {
-    Int paNdx, antNdx;
+    Int paNdx = 0, antNdx = 0;
     //    getIndex(pa,wValue,ant1,ant2,paNdx, antNdx, wNdx);
     getIndex(pa,paTol,ant1,ant2,paNdx, antNdx);
 
@@ -125,10 +125,12 @@ namespace casa{
 					      const Quantity& paTol, 
 					      const Int& ant1, const Int& ant2)
   {
-    Int paNdx, antNdx;
+    Int antNdx, paNdx ;
     getIndex(pa,paTol,ant1,ant2,paNdx, antNdx);
+    
+    cerr << "paNdx : "<< paNdx << " antNdx : "<< antNdx <<endl;
     if ((paNdx < 0) || (antNdx < 0)) 
-	throw(CFNotCached("CFStore2::getIndex: Index not found"));
+	    throw(CFNotCached("CFStore2::getIndex: Index not found"));
       
     return getCFBuffer(paNdx, antNdx);
   }

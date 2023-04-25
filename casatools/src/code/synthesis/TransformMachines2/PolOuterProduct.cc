@@ -70,12 +70,18 @@ namespace casa{
 					       const Vector<Int>& vbPol2ImMap,
 					       PolMapType& outerProdNdx2VBPolMap)
   {
+    cerr << "vbPol in POP is : " << vbPol <<endl;
+    cerr << "vbPol2ImMap in POP is : " << vbPol2ImMap <<endl;
+    cerr << "outerProdNdx2VBPolMap in POP is : " << outerProdNdx2VBPolMap <<endl;
+    
     Int nVBPol=vbPol.nelements();
     outerProdNdx2VBPolMap.resize(nVBPol);
     for (Int i=0;i<nVBPol; i++)
       if (vbPol2ImMap(i) >= 0)
 	{
 	  Int n = translateStokesToGeneric(vbPol(i));
+    cerr << "n in pop is : " << n <<endl;
+    cerr << "cfIndices_p is : "<< cfIndices_p <<endl;
 	  outerProdNdx2VBPolMap(i).assign(cfIndices_p(n));
 	}
     return outerProdNdx2VBPolMap;

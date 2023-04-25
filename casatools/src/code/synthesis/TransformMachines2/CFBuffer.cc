@@ -237,6 +237,7 @@ namespace casa{
 					  const String& telescopeName,
 					  const Float& diameter)
   {
+    cerr << "CFBuffer::setParams: " << inu << " " << iw << " " << muellerElement << " " << freqValue << " " << wValue << " " << fileName << " " << conjFreq << " " << conjPoln << " " << telescopeName << " " << diameter << endl;
     RigidVector<Int,3> ndx=getIndex(freqValue, wValue, muellerElement);
     ndx(0)=inu; ndx(1)=iw;//ndx(2) = muellerElements_p(ipx)(ipy);
     cfCells_p(ndx(0),ndx(1),ndx(2))->sampling_p = sampling;
@@ -367,6 +368,8 @@ namespace casa{
     RigidVector<Int,3> ndx(-1);
     Int nF=cfCells_p.shape()(0), nW=cfCells_p.shape()(1), nM=cfCells_p.shape()(2);
     Int i,j,k;
+    cerr << "CFBuffer::getIndex: freqValues: " << freqValue << " wValue: " << wValue << " muellerElement: " << muellerElement << endl;
+    cerr << "CFBuffer::getIndex: " << nF << " " << nW << " " << nM << endl;   
     //UNUSED: Int di;
 
     // Double dfMin=0;di=0;
@@ -376,12 +379,20 @@ namespace casa{
     // 	if (df < dfMin) {dfMin=df; di=i;}
     //   }
     // i=di;
-    for (i=0; i<nF; i++)
+    for (i=0; i<nF; i++){
       //      if ((fabs(cfCells_p(i,0,0)->freqValue_p - freqValue) < cfCells_p(i,0,0)->freqIncr_p))
+      // cerr << "" << i << " " << cfCells_p(i,0,0)->freqValue_p << " " << cfCells_p(i,0,0)->freqIncr_p << endl;
       if (cfCells_p(i,0,0)->freqValue_p == freqValue) break;
-    for(j=0; j<nW; j++)   if (cfCells_p(i,j,0)->wValue_p == wValue) break;
-    for (k=0; k<nM; k++)  if (cfCells_p(i,j,k)->muellerElement_p == muellerElement) break;
-
+    }
+    for(j=0; j<=nW; j++) { 
+    cerr << "" << j << " " << cfCells_p(i,j,0)->wValue_p << endl;
+    if (cfCells_p(i,j,0)->wValue_p == wValue) break;
+    }
+    for (k=0; k<=nM; k++) {
+      cerr << "" << k << " " << cfCells_p(i,j,k)->muellerElement_p << endl; 
+      if (cfCells_p(i,j,k)->muellerElement_p == muellerElement) break;
+    }
+  // if (nW == 0) j=0;
     ndx(0)=i;ndx(1)=j;ndx(2)=k;
     // for (Int i=0;i<nF;i++)
     //   for(Int j=0;j<nW;j++)
@@ -407,7 +418,7 @@ namespace casa{
     //   if (wValue==wValues_p(i)) {ndx(1)=i;break;}
 
     // ndx(2)=muellerElements_p(muellerElement(0),muellerElement(1));
-
+    cerr << "ndx: " << ndx << endl;
     return ndx;
   }
   //
@@ -419,6 +430,7 @@ namespace casa{
 			   const Double& freqVal, const Double& wValue, 
 			   const Int& muellerElement)
   {
+    cerr << "CFB::getparams Values : " << freqVal << " " << wValue << " " << muellerElement << endl;
     RigidVector<Int,3> ndx=getIndex(freqVal, wValue, muellerElement);
     getParams(cs, sampling, xSupport, ySupport, bandName, ndx(0), ndx(1), ndx(2));
   }

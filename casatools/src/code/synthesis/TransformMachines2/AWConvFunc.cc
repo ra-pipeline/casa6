@@ -745,6 +745,11 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 
     return freqRangePerSpw;
   } 
+//   Vector<Double> AWConvFunc::makeBandNamesList(const VisBuffer2& vb, Vector<String>& bandNames)
+//   {
+	// Vector<Double> bandNames;
+	// return bandNames;
+//   }
   //
   //----------------------------------------------------------------------
   // Given the VB and the uv-grid, make a list of frequency values to
@@ -763,11 +768,13 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     (void)uvGrid; (void)dNU; (void)vb;
     Vector<Double> fValues;
     Int nSpw = spwFreqSelection_p.shape()(0);
+	cerr << "AWConvFunc::makeFreqValList: spwFreqSelection_p = " << spwFreqSelection_p << endl;
     if (wbAWP_p==false)
       {
 	// Return the sky-image ref. freq.
 	fValues.resize(1);
 	fValues[0]=imRefFreq_p;
+	cerr << "AWConvFunc::makeFreqValList: imRefFreq_p = " << imRefFreq_p << endl;
       }
     else
       {
@@ -775,9 +782,10 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 	for(Int i=0;i<nSpw;i++) 
 	  fValues(i)=spwFreqSelection_p(i,2);
       }
-    
+	
     bandNames.resize(nSpw);
     ScalarColumn<String> spwNames=vb.subtableColumns().spectralWindow().name();
+	cerr << "AWConvFunc::makeFreqValList: nSpw = " << nSpw << endl;
     for(Int i=0;i<nSpw;i++) 
       {
 	int s=spwFreqSelection_p(i,0);
@@ -787,6 +795,8 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 	//    << LogIO::WARN;
 
 	bandNames(i)=spwNames.getColumn()[s];
+	cerr << "Spw"<<s<<": " << spwNames.getColumn()[s]
+	<<" " << nSpw << " bandNames " << bandNames << endl;
       }
     return fValues;
   }
@@ -810,7 +820,7 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     Int convSize, convSampling, polInUse;
     Double wScale=0.0;
     Array<Complex> convFunc_l, convWeights_l;
-    Double cfRefFreq=-1, freqScale=1e8;
+    Double cfRefFreq=-1, freqScale=1e9;
     Quantity paQuant(pa,"rad");
 
     
@@ -981,9 +991,9 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
     //   }
     log_l << "CFB Freq. axis [N, Min, Max, Incr. (GHz)]: " 
 	  << freqValues.nelements()  << " "
-	  << min(freqValues)/1e9 << " " 
-	  << max(freqValues)/1e9 << " "
-	  << freqScale/1e9 
+	  << min(freqValues) << " " 
+	  << max(freqValues) << " "
+	  << freqScale 
 	  << LogIO::POST;
     //
     // Re-size the CFStore object.  It holds CFBuffers index by PA and
@@ -1098,6 +1108,12 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		      // cfwtb_p->setParams(convSize,convSize,cfb_cs,s,
 		      // 			 convSize, convSize, 
 		      // 			 freqValues(inu), wValues(iw), polMap(ipolx)(ipoly));
+			  cerr << "Setting params for " << inu << " " << iw << " " << ipolx << " " << ipoly << endl;
+			  cerr << "PolMap: " << polMap(ipolx)(ipoly) << endl;
+			  cerr << "Freq: " << freqValues(inu) << endl;
+			  cerr << "Band: " << bandNames(inu) << endl;
+			  cerr << "W: " << wValues(iw) << endl;
+
 		      cfb_p->setParams(inu, iw, ipolx,ipoly,//polMap(ipolx)(ipoly),
 		      		       freqValues(inu), bandNames(inu), wValues(iw), polMap(ipolx)(ipoly),
 				       cfb_cs, s, convSize, convSize);

@@ -98,7 +98,7 @@ namespace casa{
     M=polMap_p_base.nelements();
     for(Int i=0;i<M;i++) if (polMap_p_base(i) > -1) NPol++;
     Vector<Int> poln(NPol);
-    
+    cerr << "Polarization value is  : "<< poln << " polMap_p_base"  <<polMap_p_base <<endl;
     Int index;
     Vector<Int> inStokes;
     index = feedCoord.findCoordinate(Coordinate::STOKES);
@@ -106,7 +106,7 @@ namespace casa{
     N = 0;
     try
       {
-	//	cerr << "### " << polMap_p_base << " " << vb.corrType() << endl;
+		// cerr << "### " << polMap_p_base << " " << vb.corrType() << endl;
 	for(Int i=0;i<M;i++) if (polMap_p_base(i) > -1) {poln(N) = vbCorrType(i);N++;}
 	StokesCoordinate polnCoord(poln);
 	Int StokesIndex = feedCoord.findCoordinate(Coordinate::STOKES);

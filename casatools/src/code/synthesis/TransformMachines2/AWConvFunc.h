@@ -132,6 +132,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 							       const VisBuffer2& vb, 
 							       const casacore::ImageInterface<casacore::Complex>& uvGrid,
 							       casacore::Vector<casacore::String>& bandNames);
+    // virtual casacore::Vector<casacore::Double> AWConvFunc::makeBandNamesList(const VisBuffer2& vb, casacore::Vector<casacore::String>& bandNames);
     virtual casacore::Vector<casacore::Double> makeWValList(const casacore::Double &dW, const casacore::Int &nW);
 
     virtual void setMiscInfo(const casacore::RecordInterface& params);
