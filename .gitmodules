@@ -3,4 +3,8 @@
 	url = https://github.com/grpc/grpc
 [submodule "casatools/casacore"]
 	path = casatools/casacore
-	url = https://github.com/casacore/casacore.git
+    url = https://github.com/casacore/casacore.git
+[submodule "casadocs"]
+	path = casadocs
+    url = https://github.com/casangi/casadocs.git
+
