@@ -1561,7 +1561,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     ParamAlglibObj *ptrParam;
     ptrParam = &optParam;
 
-    real_1d_array s = "[1,1]";
+    //real_1d_array s = "[1,1]";
+    real_1d_array s = "[1,10]";
     double epsg = 1e-3;
     double epsf = 1e-3;
     double epsx = 1e-3;
@@ -1570,6 +1571,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     minlbfgscreate(1, x, state);
     minlbfgssetcond(state, epsg, epsf, epsx, maxits);
     minlbfgssetscale(state, s);
+    minlbfgssetprecscale(state);
     minlbfgsreport rep;
     alglib::minlbfgsoptimize(state, objfunc_alglib, NULL, (void *) ptrParam);
     minlbfgsresults(state, x, rep);
@@ -1585,16 +1587,21 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     amp = x[0]; // i
     beta = fabs(x[1]); // i+1
 
-    scale = sqrt(1/(2.0 * beta)) ;
-
-    if (fabs(scale) < 0.4 || isnan(amp) || isnan(scale))
+    if (isnan(amp) || isnan(beta) || beta == 0)
     {
       scale = 0;
       amp = (*itsDirty)(itsPositionOptimum); // This is to avoid divergence due to amp being too large.
                                              // amp=strengthOptimum gives similar results
     }
-    else
-      scale = fabs(scale);
+    else{
+      scale = sqrt(1/(2.0 * beta)) ;
+      if (scale < 0.4)
+      {
+        scale = 0;
+        amp = (*itsDirty)(itsPositionOptimum);
+      }
+    }
+
 
     itsGoodAspAmplitude.push_back(amp); // active-set amplitude
     itsGoodAspActiveSet.push_back(scale); // active-set

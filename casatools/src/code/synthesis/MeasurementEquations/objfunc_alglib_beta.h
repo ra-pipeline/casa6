@@ -112,7 +112,7 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
     {
         amp = x[2*k];
         double beta = x[2*k+1];
-        //std::cout << "f: amp " << amp << " scale " << scale << std::endl;
+        std::cout << "f: amp " << amp << " beta " << beta << std::endl;
 
       if (isnan(amp) || isnan(beta)) // GSL scale < 0
       {
@@ -199,7 +199,7 @@ void objfunc_alglib(const alglib::real_1d_array &x, double &func, alglib::real_1
         dBeta += double((-2) * amp * newResidual(i,j) * dAspConvPsf(i,j));
       }
     }
-    //std::cout << "after f " << func << std::endl;
+    std::cout << "after f " << func << std::endl;
 
     grad[0] = dA;
     grad[1] = dBeta; 
