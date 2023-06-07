@@ -818,8 +818,8 @@ namespace casa{
     Float SynthesisUtils::getenv(const char *name, const Float defaultVal);
     template 
     double SynthesisUtils::getenv(const char *name, const double defaultVal);
-  template 
-    String SynthesisUtils::getenv(const char *name, const String defaultVal);
+    template 
+    string SynthesisUtils::getenv(const char *name, const string defaultVal);
 
   Float SynthesisUtils::libreSpheroidal(Float nu) 
   {
