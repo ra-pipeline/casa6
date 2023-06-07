@@ -31,7 +31,7 @@
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 #include <synthesis/TransformMachines2/AWProjectFT.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
-#include <images/Images/ImageInterface.h>
+#include <casacore/images/Images/ImageInterface.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <synthesis/TransformMachines/BeamCalc.h>
 #include <synthesis/TransformMachines2/CFStore.h>
@@ -43,15 +43,15 @@
 #include <synthesis/TransformMachines2/VLACalcIlluminationConvFunc.h>
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/LinearCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <casa/System/ProgressMeter.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <casa/Utilities/CompositeNumber.h>
-#include <casa/OS/Directory.h>
-#include <casa/OS/Timer.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/LinearCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/casa/System/ProgressMeter.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/casa/Utilities/CompositeNumber.h>
+#include <casacore/casa/OS/Directory.h>
+#include <casacore/casa/OS/Timer.h>
 #include <ostream>
 #ifdef _OPENMP
 #include <omp.h>
@@ -510,7 +510,8 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		    Int supportBuffer = (Int)(getOversampling(psTerm, wTerm, aTerm)*2.0);
 		    if (!isDryRun)
 		      {
-			if (iw==0) wtcpeak = max(cfWtBuf);
+			//			if (iw==0)
+			  wtcpeak = max(cfWtBuf);
 			cfWtBuf /= wtcpeak;
 		      }
 		    //tim.show("Norm");
@@ -585,15 +586,21 @@ AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
 		    ftRef(0)=cfBuf.shape()(0)/2.0;
 		    ftRef(1)=cfBuf.shape()(1)/2.0;
 
+		    // if (!isDryRun && iw==0)
+		    // {
+		    //   cpeak = max(cfBuf);
+		    //   cfBuf /= cpeak;
+		    // }
+		    // cerr << "Peak: " << cpeak << " " << max(cfBuf) << endl;
 		    //tim.mark();
 		    cfNorm=cfWtNorm=1.0;
 		    //if ((iw == 0) && (!isDryRun))
-		    if (!isDryRun)
-		      {
-			cfNorm=0; cfWtNorm=0;
-			cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
-			cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
-		      }
+		    // if (!isDryRun)
+		    //   {
+		    // 	cfNorm=0; cfWtNorm=0;
+		    // 	cfNorm = AWConvFunc::cfArea(cfBufMat, xSupport, ySupport, sampling);
+		    // 	cfWtNorm = AWConvFunc::cfArea(cfWtBufMat, xSupportWt, ySupportWt, sampling);
+		    //   }
 		    //tim.show("Area*2:");
 
 		    //tim.mark();

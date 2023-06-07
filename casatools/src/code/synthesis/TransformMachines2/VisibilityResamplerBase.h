@@ -34,15 +34,21 @@
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <synthesis/TransformMachines2/VBStore.h>
+#include <synthesis/TransformMachines2/MyCFArray.h>
 #include <msvis/MSVis/VisBuffer2.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/Vector.h>
-#include <msvis/MSVis/AsynchronousTools.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <stdcasa/thread/AsynchronousTools.h>
 
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/OS/Timer.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/OS/Timer.h>
+#include <hpg/hpg.hpp>
+#include <hpg/hpg_indexing.hpp>
+//#include <hpg.hpp>
+
+using sumofweight_fp = std::vector<std::vector<double>>;
 
 namespace casa { //# NAMESPACE CASA - BEGIN
   using namespace vi;
@@ -50,8 +56,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class VisibilityResamplerBase
   {
   public: 
+
+
     VisibilityResamplerBase(): 
       runTimeG_p(0.0), runTimeDG_p(0.0),runTimeG1_p(0.0), runTimeG2_p(0.0), runTimeG3_p(0.0), runTimeG4_p(0.0), runTimeG5_p(0.0), runTimeG6_p(0.0), runTimeG7_p(0.0),
+      griddingTime(0.0),
       timer_p(),
       uvwScale_p(), offset_p(), chanMap_p(), polMap_p(), spwChanFreq_p(), spwChanConjFreq_p (), convFuncStore_p(), inc_p(),
       cfMap_p(), conjCFMap_p(), paTolerance_p(360.0), cached_phaseGrad_p(),vb2CFBMap_p()
@@ -67,6 +76,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       cfMap_p(), conjCFMap_p(), paTolerance_p(360.0),vb2CFBMap_p()
     {copy(other);}
 
+    virtual String name() {return String("CPUResampler");}
+    virtual Bool needCFPhaseScreen()=0;
     virtual ~VisibilityResamplerBase() {};
 
     VisibilityResamplerBase& operator=(const VisibilityResamplerBase& other);
@@ -79,6 +90,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   const casacore::Vector<casacore::Double>& dphase) = 0;
 
     virtual void setMaps(const casacore::Vector<casacore::Int>& chanMap, const casacore::Vector<casacore::Int>& polMap) = 0;
+    virtual void getMaps(casacore::Vector<casacore::Int>& chanMap, casacore::Vector<casacore::Int>& polMap) = 0;
     virtual void setCFMaps(const casacore::Vector<casacore::Int>& cfMap, const casacore::Vector<casacore::Int>& conjCFMap)=0;
     virtual void setFreqMaps(const casacore::Matrix<casacore::Double>& spwChanFreqs, const casacore::Matrix<casacore::Double>& spwnChanConjFreqs) = 0;
 
@@ -120,12 +132,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void initializePutBuffers(const casacore::Array<casacore::Complex>& griddedData,
 				      const casacore::Matrix<casacore::Double>& sumwt) = 0;
     virtual void initializeDataBuffers(VBStore& vbs)=0;
+    virtual void initGridder(const uInt& /*NProcs*/,
+			     const std::array<unsigned, 4>& /*grid_size*/,
+			     const std::array<float, 2>& /*grid_scale*/) {};
+    virtual sumofweight_fp resetGridder(casacore::Array<casacore::DComplex>& /*griddedData2*/) {sumofweight_fp tt; return tt;};
     //
     // Aliases for more readable code at the FTMachine layer.
     //
-    inline void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+    virtual inline void finalizeToSky(casacore::Array<casacore::DComplex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
     {GatherGrids(griddedData, sumwt);};
-    inline void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
+    virtual inline void finalizeToSky(casacore::Array<casacore::Complex>& griddedData, casacore::Matrix<casacore::Double>& sumwt) 
     {GatherGrids(griddedData, sumwt);};
     inline void initializeToSky(const casacore::Array<casacore::DComplex>& griddedData,const casacore::Matrix<casacore::Double>& sumwt) 
     {initializePutBuffers(griddedData, sumwt);};
@@ -134,7 +150,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     const casacore::Vector<casacore::Int> getCFMap() {return cfMap_p;};
     const casacore::Vector<casacore::Int> getConjCFMap() {return conjCFMap_p;};
 
-    
+    virtual hpg::CFSimpleIndexer setCFSI(const hpg::CFSimpleIndexer cfsi) = 0;
+    virtual bool set_cf(casa::refim::MyCFArray& ) = 0;
+    virtual bool set_cf(std::shared_ptr<hpg::DeviceCFArray>& dcfArray) = 0;
+    virtual bool set_cf(std::shared_ptr<hpg::RWDeviceCFArray>& rwdcfArray) = 0;
+    virtual bool set_cf(std::shared_ptr<hpg::RWDeviceCFArray>&& rwdcfArray) = 0;
+   // get pointers to storage for gridded visibilities or weight;
+    // size to number of elements in storage; may not be implemented
+    // by all sub-classes, if not, will return empty shared_ptr and
+    // size equal to 0
+     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const;
+    virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const;
+
     virtual void releaseBuffers() = 0;
 //    VBRow2CFMapType& getVBRow2CFMap() {return vbRow2CFMap_p;};
     VB2CFBMap& getVBRow2CFBMap() {return *vb2CFBMap_p;};
@@ -147,8 +174,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     void setFieldPhaseGrad(const casacore::Matrix<casacore::Complex>& phaseGrad) {cached_phaseGrad_p.reference(phaseGrad);};
     void setVB2CFMap(const casacore::CountedPtr<refim::VB2CFBMap>& thisMap);
+    //    virtual void setModelImage(const std::unique_ptr<hpg::GridValueArray> /*HPGModelImage*/) {};
+    virtual void setModelImage(const std::string& /*HPGModelImage*/) {};
 
-    casacore::Double runTimeG_p, runTimeDG_p, runTimeG1_p, runTimeG2_p, runTimeG3_p, runTimeG4_p, runTimeG5_p, runTimeG6_p, runTimeG7_p;
+    virtual void saveGriddedData(const std::string&,const casacore::CoordinateSystem&) {};
+ 
+    casacore::Double runTimeG_p, runTimeDG_p, runTimeG1_p, runTimeG2_p, runTimeG3_p, runTimeG4_p, runTimeG5_p, runTimeG6_p, runTimeG7_p,griddingTime;
     casacore::Timer timer_p;
     //
     //------------------------------------------------------------------------------
