@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISIBILITYITERATOR2_H
 #define MSVIS_VISIBILITYITERATOR2_H
 
+#include <memory>
+
 #include <casacore/casa/aips.h>
 
 #include <casacore/ms/MeasurementSets/MSIter.h>
@@ -483,10 +485,10 @@ public:
                        casacore::Double timeInterval = 0);
 
   VisibilityIterator2 (const ViFactory & factory);
-  
+
   // Creates an iterator from a stack of VI factories
   // <thrown>
-  //    <li>  AipsError if the last factory is NULL 
+  //    <li>  AipsError if the last factory is NULL
   // </thrown>
   VisibilityIterator2 (const casacore::Vector<ViiLayerFactory*> & factories);
 

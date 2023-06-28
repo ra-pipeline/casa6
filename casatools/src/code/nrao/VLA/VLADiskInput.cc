@@ -91,7 +91,7 @@ void VLADiskInput::reattachCurrent(){
 
 // Here's the online version to read data from the VLA online data repository
 
-VLADiskInput::VLADiskInput(const String& onlineFlag) 
+VLADiskInput::VLADiskInput(const String& onlineFlag)
   :VLAArchiveInput()
 {
    // Need to check for :-x to set the relative day.
@@ -111,7 +111,7 @@ VLADiskInput::VLADiskInput(const String& onlineFlag)
    }
 }
 
-VLADiskInput::VLADiskInput(const Path& fileName) 
+VLADiskInput::VLADiskInput(const Path& fileName)
   :VLAArchiveInput(),
    itsFile(new RegularFileIO(fileName)), onlineFill(false)
 {
@@ -128,8 +128,8 @@ VLADiskInput::~VLADiskInput() {
 Bool VLADiskInput::read() {
   // Clear the internal buffers and reset the flags as we will try to read some
   // more data.
-  itsMemIO->clear();
-  // Find an initial record. 
+  itsMemIO.clear();
+  // Find an initial record.
   Short n = 1, m;
   uInt curRecSize(0);
   Int bytesToRead(0);
@@ -144,14 +144,14 @@ Bool VLADiskInput::read() {
      try {
         itsRecord >> logicalRecordSize;
         logicalRecordSize *= 2;
-        curRecSize = itsMemIO->length();
+        curRecSize = itsMemIO.length();
         bytesToRead = logicalRecordSize - curRecSize;
   // make the buffer a bit bigger than necessary as we may need to read up to
   // VLAArchiveInput::BlockSize - 1 extra bytes (to pad out the block).
 	// cerr << "Uno Setting buffer size: " << logicalRecordSize << " " << VLAArchiveInput::BlockSize << endl;
 	if(logicalRecordSize > MAX_LOGICAL_RECORD_SIZE)
 		return false;
-        recordPtr = itsMemIO->setBuffer(logicalRecordSize + 
+        recordPtr = itsMemIO.setBuffer(logicalRecordSize +
 				     VLAArchiveInput::BlockSize-1);
      } catch (AipsError x) {
 	     std::cerr << "end of file???" << std::endl;
@@ -164,14 +164,14 @@ Bool VLADiskInput::read() {
     //std::cerr << "Waiting..." << std::endl;
     if(!onlineFill){
         cerr << "VLADiskInput::read end of file encountered." << endl;
-        itsMemIO->clear();
+        itsMemIO.clear();
         return false;
     }
         // I'm online so check to see if the day changed and we need
         // to move to the next day's file otherwise sleep and see if
         // we've got some more data.
     sleep(10);
-    itsMemIO->clear();
+    itsMemIO.clear();
     itsRecord.seek(0);
     Int curDay = whatsToday();
     if(oldDay != curDay){
@@ -185,26 +185,26 @@ Bool VLADiskInput::read() {
           itsRecord >> logicalRecordSize;
         // A new record has arrived, march on!
           logicalRecordSize *= 2;
-          curRecSize = itsMemIO->length();
+          curRecSize = itsMemIO.length();
           bytesToRead = logicalRecordSize - curRecSize;
 	// cerr << "Dos Setting buffer size: " << logicalRecordSize << " " << VLAArchiveInput::BlockSize << endl;
 	if(logicalRecordSize > MAX_LOGICAL_RECORD_SIZE)
 		return false;
-          recordPtr = itsMemIO->setBuffer(logicalRecordSize + 
+          recordPtr = itsMemIO.setBuffer(logicalRecordSize +
 				  VLAArchiveInput::BlockSize-1);
        }
     }
   }
-  
+
   cerr << "B File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
   while (bytesToRead > 0) {
     thisReadSize = VLAArchiveInput::HeaderSize;
     DebugAssert(static_cast<Int64>(curRecSize + VLAArchiveInput::HeaderSize) <=
-                itsMemIO->length(), AipsError);
+                itsMemIO.length(), AipsError);
     Int bytesRead =
       itsFile->read(VLAArchiveInput::HeaderSize, recordPtr+curRecSize, false);
     if (bytesRead < static_cast<Int>(VLAArchiveInput::HeaderSize)) {
-      itsMemIO->clear();
+      itsMemIO.clear();
       return false;
     }
     // Check the sequence numbers
@@ -214,12 +214,12 @@ Bool VLADiskInput::read() {
       itsRecord >> newn;
       itsRecord >> newm;
       if (newm != m || ++n != newn) {
- 	itsMemIO->clear();
+ 	itsMemIO.clear();
  	return false;
       }
     }
     // The sequence numbers are OK so read the rest of the data
-    if (bytesToRead < 
+    if (bytesToRead <
 	static_cast<Int>(VLAArchiveInput::BlockSize*
 			 VLAArchiveInput::MaxBlocksPerPhysicalRecord)) {
       thisReadSize = (bytesToRead-1)/VLAArchiveInput::BlockSize + 1;
@@ -229,11 +229,11 @@ Bool VLADiskInput::read() {
 	VLAArchiveInput::MaxBlocksPerPhysicalRecord;
     }
     thisReadSize -= VLAArchiveInput::HeaderSize;
-    DebugAssert(static_cast<Int64>(curRecSize+thisReadSize)<=itsMemIO->length(),
+    DebugAssert(static_cast<Int64>(curRecSize+thisReadSize)<=itsMemIO.length(),
 		AipsError);
     bytesRead = itsFile->read(thisReadSize, recordPtr+curRecSize, false);
     if (bytesRead < thisReadSize) {
-      itsMemIO->clear();
+      itsMemIO.clear();
       return false;
     }
     curRecSize += thisReadSize;
@@ -241,7 +241,7 @@ Bool VLADiskInput::read() {
     cerr << "File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
   }
   cerr << "C File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
-  itsMemIO->setUsed(logicalRecordSize);
+  itsMemIO.setUsed(logicalRecordSize);
   itsRecord.seek(0);
   return true;
 }
@@ -294,7 +294,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
       // std::cerr << bytesSearched << std::endl;
 
       // std::cerr << this->bytesRead() << " " << this->totalBytes() << std::endl;
-      Int bytesRead = 
+      Int bytesRead =
 	itsFile->read(VLAArchiveInput::HeaderSize, recordPtr, false);
       cerr << "BB File position is " << itsFile->seek(0, ByteIO::Current) << " " << endl;
       if (bytesRead < static_cast<Int>(VLAArchiveInput::HeaderSize)) {
@@ -328,7 +328,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
   // OK so we have found the beginning of the first physical record. Now read
   // the data into the logical record.
   uInt offset = 0;
-  Int bytesToCopy = 
+  Int bytesToCopy =
     VLAArchiveInput::MaxBlocksPerPhysicalRecord * VLAArchiveInput::BlockSize -
     VLAArchiveInput::HeaderSize;
   if (m == 1) { // If m=1 we may need to copy less than the maximum number of
@@ -350,7 +350,7 @@ Bool VLADiskInput::findFirstRecord(Short& m) {
     itsRecord >> logicalRecordSize;
     logicalRecordSize *= 2;
     bytesToCopy =
-      ((logicalRecordSize - bytesToRead)/VLAArchiveInput::BlockSize + 1) * 
+      ((logicalRecordSize - bytesToRead)/VLAArchiveInput::BlockSize + 1) *
       VLAArchiveInput::BlockSize;
     offset = bytesToRead;
   }
@@ -376,7 +376,7 @@ uInt VLADiskInput::bytesRead() {
 uInt VLADiskInput::totalBytes() {
   return itsFile->length();
 }
-  
-// Local Variables: 
+
+// Local Variables:
 // compile-command: "gmake VLADiskInput; cd test; gmake OPTLIB=1 tVLADiskInput"
-// End: 
+// End:

@@ -45,7 +45,8 @@ const ByteSource& VLAArchiveInput::logicalRecord() const {
 }
 
 Bool VLAArchiveInput::hasData() const {
-  return itsMemIO->length() != 0 ? true: false;
+  MemoryIO *nonconstmemio = const_cast<MemoryIO *>(itsMemIO.get());
+  return nonconstmemio->length() != 0 ? true: false;
 }
 
 VLAArchiveInput::VLAArchiveInput()
@@ -55,6 +56,6 @@ VLAArchiveInput::VLAArchiveInput()
    itsRecord(itsCtrIO)
 {
 }
-// Local Variables: 
+// Local Variables:
 // compile-command: "gmake VLAArchiveInput"
-// End: 
+// End:

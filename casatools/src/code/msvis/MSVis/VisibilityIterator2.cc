@@ -187,7 +187,7 @@ VisibilityIterator2::VisibilityIterator2 (const Vector<ViiLayerFactory*> & facto
 {
 
     Int nfactory=factories.nelements();
-    
+
     if(factories(nfactory-1) == nullptr)
         throw(AipsError("ViiLayerFactory in factories is null"));
 
@@ -224,10 +224,10 @@ VisibilityIterator2::~VisibilityIterator2 ()
 	delete impl_p;
 }
 
-String 
+String
 VisibilityIterator2::ViiType() const
-{ 
-  return impl_p->ViiType (); 
+{
+  return impl_p->ViiType ();
 }
 
 
@@ -346,9 +346,9 @@ VisibilityIterator2::result(casacore::Record& res) const
 }
 
 // Report Name of slowest column that changes at end of current iteration
-String VisibilityIterator2::keyChange() const 
-{ 
-  return impl_p->keyChange(); 
+String VisibilityIterator2::keyChange() const
+{
+  return impl_p->keyChange();
 }
 
 
@@ -453,7 +453,7 @@ VisibilityIterator2::useImagingWeight (const VisImagingWeight & viw)
     impl_p->useImagingWeight(viw);
 }
 
-const VisImagingWeight & 
+const VisImagingWeight &
 VisibilityIterator2::getImagingWeightGenerator () const
 {
     CheckImplementationPointer ();
