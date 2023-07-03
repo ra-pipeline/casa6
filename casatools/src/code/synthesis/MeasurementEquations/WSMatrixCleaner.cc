@@ -1510,6 +1510,9 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
     real_1d_array x;
 	  x.setlength(length);
 
+    real_1d_array s;
+    s.setlength(length);
+
 	  // initialize starting point
 	  for (unsigned int i = 0; i < length; i+=5)
 	  {
@@ -1518,13 +1521,19 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
         x[i+2] = tempx[i+2];
         x[i+3] = tempx[i+3];
         x[i+4] = tempx[i+4];
+
+        s[i] = tempx[i];
+        s[i+1] = tempx[i+1];
+        s[i+2] = tempx[i+2];
+        s[i+3] = tempx[i+3];
+        s[i+4] = tempx[i+4];
 	  }
 
 	  ParamAlglibObj optParam(*itsDirty, *itsXfr, activeSetCenter, fft);
     ParamAlglibObj *ptrParam;
     ptrParam = &optParam;
 
-	  real_1d_array s = "[1,1,1,1,1]";
+	  //real_1d_array s = "[1,1,1,1,1]";
 	  double epsg = 1e-3;
 	  double epsf = 1e-3;
 	  double epsx = 1e-3;
@@ -1538,7 +1547,7 @@ vector<Float> WSMatrixCleaner::getActiveSetAspen()
 	  minlbfgsresults(state, x, rep);
 	  
     double *x1 = x.getcontent();
-	  cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << " x1[2] " << x1[2] << " x1[3] " << x1[3] << " x1[4] " << x1[4] << endl;
+	  //cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << " x1[2] " << x1[2] << " x1[3] " << x1[3] << " x1[4] " << x1[4] << endl;
 
 	  // end alglib bfgs optimization
 

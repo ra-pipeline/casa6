@@ -1849,7 +1849,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
   maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
 
   os << LogIO::NORMAL << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
-  cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
+  //cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
   // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
   // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
 
@@ -1935,7 +1935,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
     // debug
     os << LogIO::NORMAL << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << LogIO::POST;
-    cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << " at " << itsPositionOptimum << endl;
+    //cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << " at " << itsPositionOptimum << endl;
 
   } // finish bfgs optimization
 
@@ -2004,8 +2004,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
   maxDirtyConvInitScales(strengthOptimum, optimumScale, positionOptimum);
 
-  os << LogIO::NORMAL << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
-  cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
+  os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
+  //cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
   // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
   // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
 
@@ -2053,7 +2053,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     ptrParam = &optParam;
 
 	  //real_1d_array s = "[1,1]";
-    //real_1d_array s = "[0.001,10]";
+      //real_1d_array s = "[0.001,10]";
 	  double epsg = 1e-3;
 	  double epsf = 1e-3;
 	  double epsx = 1e-3;
@@ -2066,7 +2066,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 	  alglib::minlbfgsoptimize(state, objfunc_alglib, NULL, (void *) ptrParam);
 	  minlbfgsresults(state, x, rep);
 	  double *x1 = x.getcontent();
-	  cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << endl;
+	  //cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << endl;
 
 	  // end alglib bfgs optimization
 
@@ -2090,8 +2090,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     itsGoodAspCenter = activeSetCenter;
 
     // debug
-    os << LogIO::NORMAL << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << LogIO::POST;
-    cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << " at " << itsPositionOptimum << endl;
+    os << LogIO::NORMAL3 << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << LogIO::POST;
+    //cout << "optimized strengthOptimum " << itsStrengthOptimum << " scale size " << itsOptimumScaleSize << " at " << itsPositionOptimum << endl;
 
   } // finish bfgs optimization
 
@@ -2358,7 +2358,7 @@ void AspMatrixCleaner::switchedToHogbom(bool runlong)
 {
 	LogIO os(LogOrigin("AspMatrixCleaner", "switchedToHogbom", WHERE));
 
-	itsSwitchedToHogbom = true;
+  itsSwitchedToHogbom = true;
   //itsSwitchedToHogbom = false;
   itsNthHogbom += 1;
   itsNumIterNoGoodAspen.resize(0);
