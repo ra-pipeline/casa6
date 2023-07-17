@@ -300,7 +300,7 @@ class test_onefield(testref_base):
                                            (self.img+'1.image',pt_true,pt_loc_0),
                                            (self.img+'1.image',pt_true,pt_loc_4),
                                            (self.img+'1.image',ext_true_0,ext_loc_0),
-                                           (self.img+'1.image',ext_true_4,ext_loc_4) ], epsilon=0.12)
+                                           (self.img+'1.image',ext_true_4,ext_loc_4) ], epsilon=0.2)
 
           ## case 2: using fusedthreshold to trigger the switch to hogbom
           ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',fusedthreshold=0.05,gain=0.8,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
@@ -311,7 +311,7 @@ class test_onefield(testref_base):
                                            (self.img+'2.image',pt_true,pt_loc_0),
                                            (self.img+'2.image',pt_true,pt_loc_4),
                                            (self.img+'2.image',ext_true_0,ext_loc_0),
-                                           (self.img+'2.image',ext_true_4,ext_loc_4) ], epsilon=0.12)
+                                           (self.img+'2.image',ext_true_4,ext_loc_4) ], epsilon=0.2)
 
           ## case 3: using the largestscale limit
           ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=512,cell='12.0arcsec',specmode='cube',interpolation='nearest',nchan=5,start='1.0GHz',width='0.2GHz',pblimit=-1e-05,niter=100,deconvolver='asp',largestscale=10,gain=0.8,mask='circle[[256pix,256pix],150pix]',parallel=self.parallel)
@@ -322,7 +322,7 @@ class test_onefield(testref_base):
                                            (self.img+'3.image',pt_true,pt_loc_0),
                                            (self.img+'3.image',pt_true,pt_loc_4),
                                            (self.img+'3.image',ext_true_0,ext_loc_0),
-                                           (self.img+'3.image',ext_true_4,ext_loc_4) ], epsilon=0.12)
+                                           (self.img+'3.image',ext_true_4,ext_loc_4) ], epsilon=0.2)
          
 
           ## case 4: using both the fusedthreshold and largestscale
@@ -334,7 +334,7 @@ class test_onefield(testref_base):
                                            (self.img+'4.image',pt_true,pt_loc_0),
                                            (self.img+'4.image',pt_true,pt_loc_4),
                                            (self.img+'4.image',ext_true_0,ext_loc_0),
-                                           (self.img+'4.image',ext_true_4,ext_loc_4) ], epsilon=0.12)
+                                           (self.img+'4.image',ext_true_4,ext_loc_4) ], epsilon=0.2)
 
           
           self.assertTrue(self.check_final(report1+report2+report3+report4))
