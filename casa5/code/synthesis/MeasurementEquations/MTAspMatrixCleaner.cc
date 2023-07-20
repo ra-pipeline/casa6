@@ -164,10 +164,11 @@ Int MTAspMatrixCleaner::mtaspclean()
   
   // calculate rms residual
   float rms = 0.0;
-  int num = int(nx_p * ny_p);
-  for (int j = 0; j < ny_p; ++j)
-  { 
-    for (int i = 0; i < nx_p; ++i)
+  // should be masked
+  int num = int((trcDirty(0) -blcDirty(0))* (trcDirty(1) - blcDirty(1))); 
+  for (int j = blcDirty(1); j <= trcDirty(1); ++j)
+  {
+    for (int i = blcDirty(0); i <= trcDirty(0); ++i)
     {
       rms += pow((matR_p[IND2(0,0)])(i, j), 2);
     }
@@ -186,10 +187,11 @@ Int MTAspMatrixCleaner::mtaspclean()
 
     // calculate rms residual
     float rms = 0.0;
-    int num = int(nx_p * ny_p);
-    for (int j = 0; j < ny_p; ++j)
+    // should be masked
+    int num = int((trcDirty(0) -blcDirty(0))* (trcDirty(1) - blcDirty(1))); 
+    for (int j = blcDirty(1); j <= trcDirty(1); ++j)
     { 
-      for (int i = 0; i < nx_p; ++i)
+      for (int i = blcDirty(0); i <= trcDirty(0); ++i)
       {
         rms += pow((matR_p[IND2(0,0)])(i, j), 2);
       }
@@ -684,6 +686,37 @@ Int MTAspMatrixCleaner::allocateMemory(casacore::Int nx,casacore::Int ny)
     matR_p[i].resize(gip);
     matCoeffs_p[i].resize(gip);
     matCoeffs_p[i] = 0.0;
+  }
+
+  // set trc, blc for efficiency
+  blcDirty=IPosition(2/*itsDirty->shape().nelements()*/, 0);
+  trcDirty=IPosition(2, nx -1, ny -1/*itsDirty->shape() - 1*/);
+
+  if(!itsMask.null())
+  {
+    AlwaysAssert(itsMask->shape()(0) == nx, AipsError);
+    AlwaysAssert(itsMask->shape()(1) == ny, AipsError);
+    Int xbeg=nx-1;
+    Int ybeg=ny-1;
+    Int xend=0;
+    Int yend=0;
+    for (Int iy=0;iy<ny;iy++)
+    {
+      for (Int ix=0;ix<nx;ix++)
+      {
+        if((*itsMask)(ix,iy)>0.000001)
+        {
+          xbeg=min(xbeg,ix);
+          ybeg=min(ybeg,iy);
+          xend=max(xend,ix);
+          yend=max(yend,iy);
+        }
+      }
+    }
+    blcDirty(0)=xbeg;
+    blcDirty(1)=ybeg;
+    trcDirty(0)=xend;
+    trcDirty(1)=yend;
   }
 
   return 0;

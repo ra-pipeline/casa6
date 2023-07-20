@@ -164,6 +164,8 @@ private:
   casacore::Matrix<casacore::Complex> cWork_p; // Temporary work-holder
   casacore::Block<casacore::Matrix<casacore::Float> > vecWork_p; // Temporary work-holder
   casacore::Matrix<casacore::Complex> dirtyFT_p;
+  casacore::IPosition blcDirty;
+  casacore::IPosition trcDirty;
 
   // h(s) [nx,ny,nscales]
   casacore::Block<casacore::Matrix<casacore::Float> > vecScales_p;
