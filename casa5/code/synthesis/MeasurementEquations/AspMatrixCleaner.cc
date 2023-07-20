@@ -1018,6 +1018,9 @@ void AspMatrixCleaner::setInitScales()
     }
     else 
     {
+      itsInitScaleSizes.resize(1, false);
+      itsInitScaleSizes[0] = 0.0f;
+      
       Int scale = 1;
       while (((itsPsfWidth * pow(2, scale-1)) < itsUserLargestScale) && (scale < 5))
       {
