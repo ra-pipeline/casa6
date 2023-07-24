@@ -144,12 +144,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (itsIsSingle)
         itsMCsetup = false;
 
-      if (itsFusedThreshold < 0)
-      {
-        os << LogIO::WARN << "Acceptable fusedthreshld values are >= 0. Changing fusedthreshold from " << itsFusedThreshold << " to 0." << LogIO::POST;
-        itsFusedThreshold = 0.0;
-      }
-
       itsCleaner.setFusedThreshold(itsFusedThreshold);
     }
 
