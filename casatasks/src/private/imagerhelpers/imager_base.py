@@ -96,12 +96,11 @@ class PySynthesisImager:
         # which uses CFCache.
         if exists:
             casalog.post("CFCache already exists")
-        else:
+        else:           
             self.dryGridding();
             self.fillCFCache();
             self.reloadCFCache();
         
-#############################################
     def initializeImagers(self):
 
         ## Initialize the tool for the current node
