@@ -4042,6 +4042,7 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
                           for f in fieldIndicesToPlot:
                             if (len(uniqueTimesPerFieldPerSpw[ispwInCalTable][f]) > 0):
                               if ((uniqueTimes[mytime] < uniqueTimesPerFieldPerSpw[ispwInCalTable][f][-1]-solutionTimeThresholdSeconds) and
+                                  scansForUniqueTimes[mytime] != scansForUniqueTimes[-1]  and            # fix for CAS-14096
                                   (uniqueTimes[mytime] < timerangeListTimes[-1])):
                                   if (debug):
                                       print("-----------Not done because %.0f < %.0f-%d for fieldIndex=%d and <%.0f" % (uniqueTimes[mytime], uniqueTimesPerFieldPerSpw[ispwInCalTable][f][-1], solutionTimeThresholdSeconds, f, timerangeListTimes[-1]))
@@ -4841,11 +4842,12 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
                               pb.text(xstartTitle, ystartTitle, caltableTitle, size=titlesize, color='k',
                                       transform=pb.gcf().transFigure)
                               DrawAntennaNames(msAnt, antennasToPlot, msFound, mysize)
-                      elif (overlayTimes==True and bOverlay == False 
+                      elif (overlayTimes==True and bOverlay == False
                             and overlayAntennas==False):  # try to support antenna,time
                           doneOverlayTime = True # assumed until proven otherwise in the 'for' loop
                           for f in fieldIndicesToPlot:
                               if (uniqueTimes[mytime] < uniqueTimesPerFieldPerSpw[ispwInCalTable][f][-1]-solutionTimeThresholdSeconds and
+                                  scansForUniqueTimes[mytime] != scansForUniqueTimes[-1]  and            # fix for CAS-14096
                                   uniqueTimes[mytime] < timerangeListTimes[-1]):
                                   doneOverlayTime = False
                           if (doneOverlayTime):
@@ -7090,8 +7092,8 @@ def getWeather(vis='', scan='', antenna='0',verbose=False, mymsmd=None):
             conditions['winddirection'] = 0
             print("WARNING: No weather data found in the WEATHER table!")
         else:
-          if (type(selectedValues) == np.int64 or type(selectedValues) == np.int32 or  
-              type(selectedValues) == np.int):
+          if (type(selectedValues) == np.int64 or type(selectedValues) == np.int32 or
+              type(selectedValues) == int):
               conditions['readings'] = 1
               if (verbose):
                   print("selectedValues=%d, myTimes[0]=%.0f, len(matches)=%d, len(matches2)=%d" % (selectedValues,
