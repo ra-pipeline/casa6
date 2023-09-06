@@ -1646,11 +1646,18 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
   
 
-  void SIImageStore::dividePSFByWeight(const Float /* pblimit*/)
+  void SIImageStore::dividePSFByWeight(const Float pblimit)
   {
     LogIO os( LogOrigin("SIImageStore","dividePSFByWeight",WHERE) );
 
     LatticeLocker lock1 (*(psf()), FileLocker::Write);
+
+    // If using an AProj gridder, the PB is in the PSF.
+    // Take out the PB, before normalizing by the peak.
+    // This will preserve the relative magnitude of the PSF sidelobes in relation to the peak, when the PSF is made away from a pointing center.
+    dividePSFByPB(pblimit);
+
+    // Divide by the PSF peak, to send it to 1.0  
     normPSF();
 
     if( itsUseWeight )
@@ -1795,6 +1802,71 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
   }
   
+
+  // This one is for the PSF.
+  void SIImageStore::dividePSFByPB(Float pblimit)
+  {
+    LogIO os( LogOrigin("SIImageStore","divideResidualByPB",WHERE) );
+    LatticeLocker lock1 (*(psf()), FileLocker::Write);
+
+    // Normalize by the sumwt, per plane. 
+    //Bool didNorm = divideImageByWeightVal( *residual() );
+    if( itsUseWeight )
+      {
+	/// For normtype='flatnoise', residual has (PB * Sky) x PSF            ==> Normalization of PSF should be flatsky. The one PB introduced during gridding should be divided one.
+	/// For normtype='flatsky', residual has  ( (PB * Sky) x PSF )/PB    ==> The PSF is by-definition ill-defined here.  Sticking to "flatsky" to at least be valid within central regions of mosaic.
+	/// For normtype='pbsquare', residual has ( (PB * Sky) x PSF ) * PB  ==> The PSF is by-definition ill-defined here. Sticking to "flatsky". 
+
+       for(Int pol=0; pol<itsImageShape[2]; pol++)
+         {
+           for(Int chan=0; chan<itsImageShape[3]; chan++)
+             {
+
+               itsPBScaleFactor = getPbMax(pol,chan);
+               //      cout << " pbscale : " << itsPBScaleFactor << endl;
+               if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for C:" << chan << " P:" << pol << " because pb max is zero " << LogIO::POST;}
+               else {
+
+               CountedPtr<ImageInterface<Float> > wtsubim=makeSubImage(0,1, 
+                                                                     chan, itsImageShape[3],
+                                                                     pol, itsImageShape[2], 
+                                                                     *weight() );
+               CountedPtr<ImageInterface<Float> > psfsubim=makeSubImage(0,1, 
+                                                                     chan, itsImageShape[3],
+                                                                     pol, itsImageShape[2], 
+                                                                     *psf() );
+
+
+               LatticeExpr<Float> ratio;
+               Float scalepb=1.0;
+
+               LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt(abs( *(wtsubim)) ) );
+               os << LogIO::NORMAL1 ;
+               os <<  "[C" +String::toString(chan) + ":P" + String::toString(pol) + "] ";
+               os << "Dividing " << itsImageName+String(".psf") ;
+               os << " by [ sqrt(weight) = PB ] to get a PSF without any primary beam applied to it"<< LogIO::POST;
+               //scalepb=fabs(pblimit*pblimit)*itsPBScaleFactor*itsPBScaleFactor;
+               scalepb=fabs(pblimit)*itsPBScaleFactor;
+
+               LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
+               LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
+               ratio=( ( (*(psfsubim)) * mask ) / ( deno + maskinv ) );
+
+               psfsubim->copyData(ratio);
+
+               //cout << "Val of residual before|after normalizing at center for pol " << pol << " chan " << chan << " : " << resval << "|" << ressubim->getAt(ip) << " weight : " << wtsubim->getAt(ip) << endl;
+               }// if not zero
+             }//chan
+         }//pol
+
+      }
+    
+    psf()->unlock();
+
+
+  } // Divide PSF by PB
+  
+
 
   void SIImageStore::divideModelByWeight(Float pblimit, const String normtype)
   {

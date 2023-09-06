@@ -838,15 +838,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
   }
 
-  void SIImageStoreMultiTerm::dividePSFByWeight(const Float /*pblimit*/)
+  void SIImageStoreMultiTerm::dividePSFByWeight(const Float pblimit)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","dividePSFByWeight",WHERE) );
 
+    // If using an AProj gridder, the PB is in the PSF.
+    // Take out the PB, before normalizing by the peak.
+    // This will preserve the relative magnitude of the PSF sidelobes in relation to the peak, when the PSF is made away from a pointing center.
+    dividePSFByPB(pblimit);
+
+    
     ////    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
     for(Int tix=2*itsNTerms-1-1;tix>-1;tix--) // AAH go backwards so that zeroth term is normalized last..... sigh sigh sigh.
       {
 
 	//cout << "npsfs : " << itsPsfs.nelements() << " and tix : " << tix << endl;
+
 
 	normPSF(tix);
 	
@@ -934,6 +941,65 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
   }
 
+
+  // This one is for the PSF.
+  void SIImageStoreMultiTerm::dividePSFByPB(Float pblimit)
+  {
+    LogIO os( LogOrigin("SIImageStore","divideResidualByPB",WHERE) );
+
+    // Normalize by the sumwt, per plane. 
+    //Bool didNorm = divideImageByWeightVal( *residual() );
+    if( itsUseWeight )
+      {
+	/// For normtype='flatnoise', residual has (PB * Sky) x PSF            ==> Normalization of PSF should be flatsky. The one PB introduced during gridding should be divided one.
+	/// For normtype='flatsky', residual has  ( (PB * Sky) x PSF )/PB    ==> The PSF is by-definition ill-defined here.  Sticking to "flatsky" to at least be valid within central regions of mosaic.
+	/// For normtype='pbsquare', residual has ( (PB * Sky) x PSF ) * PB  ==> The PSF is by-definition ill-defined here. Sticking to "flatsky". 
+
+	
+	// CHECK THIS : For multi-term, divide all terms' PSFs by the sqrt(weight(0)).  This, however, will not help undo the PB effects from the PSF_ttx where x>0 because those aren't sums.  Need to instead divide by per-term  sqrt(abs(weight(0)))...... and then watch for 'division by small numbers'. 
+	
+	itsPBScaleFactor = getPbMax();
+
+	for(uInt tix=0;tix<itsNTerms;tix++)
+	  {
+	    LatticeLocker lock1 (*(psf(tix)), FileLocker::Write);
+	
+               //      cout << " pbscale : " << itsPBScaleFactor << endl;
+	    if(itsPBScaleFactor<=0){os << LogIO::NORMAL1 << "Skipping normalization for " << itsImageName+String(".psf.tt")+String::toString(tix) << " because pb max is zero " << LogIO::POST;}
+               else {
+
+               LatticeExpr<Float> ratio;
+               Float scalepb=1.0;
+
+               LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt(abs( *(weight(0) )) ) );
+               os << LogIO::NORMAL1 ;
+	      os << "Dividing " << itsImageName+String(".psf.tt")+String::toString(tix) ;
+	      os << " by [ sqrt(weight) = PB ] ";
+	      os << " to get PSFs without primary beams applied to it."<< LogIO::POST;
+               //scalepb=fabs(pblimit*pblimit)*itsPBScaleFactor*itsPBScaleFactor;
+               scalepb=fabs(pblimit)*itsPBScaleFactor;
+
+               LatticeExpr<Float> mask( iif( (deno) > scalepb , 1.0, 0.0 ) );
+               LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
+               ratio=( ( (*(psf(tix))) * mask ) / ( deno + maskinv ) );
+
+               psf(tix)->copyData(ratio);
+
+
+               }// if not zero
+
+	       psf(tix)->unlock();
+	       
+	  }// nterms
+
+      }
+    
+
+
+  } // Divide PSF by PB
+
+
+  
   void SIImageStoreMultiTerm::divideModelByWeight(Float pblimit, const String normtype)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","divideModelByWeight",WHERE) );
