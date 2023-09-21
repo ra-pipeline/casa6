@@ -95,15 +95,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // get new psf from roadrunner
     //if (itsMCsetup)
     //{
+      //if user does not provide the largest scale, we calculate it internally.
+      itsCleaner.setUserLargestScale(itsUserLargestScale);
+      // we do not use the shortest baseline approach below b/c of reasons in CAS-940 dated around Jan 2022
+
       Matrix<Float> tempMat(itsMatPsf);
       itsCleaner.setPsf(tempMat);
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
       const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
-      //if user does not provide the largest scale, we calculate it internally.
-      itsCleaner.setUserLargestScale(itsUserLargestScale);
-      // we do not use the shortest baseline approach below b/c of reasons in CAS-940 dated around Jan 2022
-      // itsCleaner.getLargestScaleSize(*(itsImages->psf()));
+      
 
       // Commented for now. We can consider save time later for roadrunner
       ////if (itsPrevPsfWidth != width)

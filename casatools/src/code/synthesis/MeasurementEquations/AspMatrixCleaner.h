@@ -154,6 +154,7 @@ private:
   casacore::Int itsNInitScales;
   std::deque<int> itsNumIterNoGoodAspen;
   float itsPsfWidth;
+  float itsOrigPsfWidth;
   bool itsUseZhang;
   bool itsSwitchedToHogbom;
   unsigned int itsNumHogbomIter;
@@ -179,6 +180,8 @@ private:
   float itsLargestInitScale; // estimated largest initial scale
   float itsUserLargestScale; // user-specified largest initial scale
   casacore::IPosition blcDirty, trcDirty;
+
+
 };
 
 } //# NAMESPACE CASA - END
