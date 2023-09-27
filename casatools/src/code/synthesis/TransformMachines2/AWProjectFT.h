@@ -41,30 +41,30 @@
 //#include <synthesis/MeasurementComponents/CFCache.h>
 #include <synthesis/TransformMachines2/Utils.h>
 
-#include <scimath/Mathematics/FFTServer.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
 //#include <msvis/MSVis/VisBuffer.h>
 
-#include <casa/Containers/Block.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Matrix.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Matrix.h>
 
-#include <scimath/Mathematics/ConvolveGridder.h>
-#include <lattices/Lattices/LatticeCache.h>
-#include <lattices/Lattices/ArrayLattice.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <measures/Measures/Measure.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MPosition.h>
-#include <images/Images/ImageInterface.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/scimath/Mathematics/ConvolveGridder.h>
+#include <casacore/lattices/Lattices/LatticeCache.h>
+#include <casacore/lattices/Lattices/ArrayLattice.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/measures/Measures/Measure.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MPosition.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 #include <synthesis/TransformMachines2/ATerm.h>
 #include <synthesis/TransformMachines2/VB2CFBMap.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
 
-#include <casa/OS/Timer.h>
+#include <casacore/casa/OS/Timer.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
   
@@ -292,7 +292,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
 	     FTMachine::Type type=FTMachine::OBSERVED);
-    
+
+    virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
+    virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
+
     // Make the entire image using a ROVisIter
     // virtual void makeImage(FTMachine::Type,
     // 			   ROVisibilityIterator&,
@@ -311,6 +314,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Get the final weights image
     void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+    //Put the weights image so that it is not calculated again
+    virtual void setWeightImage(casacore::ImageInterface<casacore::Float>& weightImage);
+    
     
     // Save and restore the AWProjectFT to and from a record
     casacore::Bool toRecord(casacore::RecordInterface& outRec,  casacore::Bool withImage=false);
@@ -423,6 +429,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFBStruct cfbst_pub;
     // Image Scaling and offset
     casacore::Vector<casacore::Double> uvScale, uvOffset;
+    CountedPtr<CFBuffer> getCFB(const int irow) {return (*vb2CFBMap_p)[irow];}
   protected:
     
     casacore::Int nint(casacore::Double val) {return casacore::Int(floor(val+0.5));};
@@ -568,6 +575,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::CountedPtr<refim::VB2CFBMap> vb2CFBMap_p;
     casacore::CountedPtr<refim::PointingOffsets> po_p;
 
+    Bool wbAWP_p;
 #include "AWProjectFT.FORTRANSTUFF.INC"
   };
 } //# NAMESPACE CASA - END

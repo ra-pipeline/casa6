@@ -29,12 +29,12 @@
 #define SYNTHESIS_CFCELL_H
 #include <synthesis/TransformMachines/CFDefs.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogOrigin.h>
-#include <casa/Utilities/CountedPtr.h>
-#include <images/Images/ImageInterface.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/images/Images/ImageInterface.h>
 #include <msvis/MSVis/VisBuffer.h>
 //
 // <summary> 
@@ -152,7 +152,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void makePersistent(const char *dir, const char *cfName="");
     casacore::CountedPtr<CFCell> clone();
     void setParams(const CFCell& other);
-    void initCache(const casacore::Bool& releaseSpace=false) {shape_p=getShape(); cfShape_p.assign(shape_p.asVector());casacore::IPosition tt=shape_p;tt=0;tt[0]=tt[1]=0;if (releaseSpace) storage_p->resize(tt);};
+    void initCache(const casacore::Bool& releaseSpace=false)
+    {
+      //shape_p=getShape();
+      cfShape_p.assign(getShape().asVector());
+      // casacore::IPosition tt(0,0);
+      // tt=0;tt[0]=tt[1]=0;
+      if (releaseSpace) storage_p->resize(casacore::IPosition(0,0));
+    };
     casacore::IPosition getShape() {return storage_p->shape();}
     //
     //============================= casacore::Functional Parts ============================

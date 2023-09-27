@@ -92,6 +92,12 @@
 #17. Single pointing test with INT-only data from refim_point.ms : Compare with tclean mtmfs
 #testname: test_intonly_mfs_compare_with_tclean
 #
+#18. Single pointing test : mtmfs : with nmajor
+#testname: test_singlepointing_mtmfs_nmajor
+#
+#19. Single pointing test : cube : with nmajor
+#testname: test_singlepointing_cube_nmajor
+#
 ###########################################################################
 import os
 import sys
@@ -278,6 +284,7 @@ class test_singlepointing(testref_base):
                                    (outimg+'.alpha', -0.957, [350,433,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', 0.179, [300,400,0,0]) ])      # extended emission with alpha=0
         
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
     #Test 2
@@ -316,6 +323,7 @@ class test_singlepointing(testref_base):
                                    (outimg+'.alpha', -0.996, [350,433,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', -2.35, [300,400,0,0]) ])      # extended emission with alpha=0 ( will be steep for intonly)
         ## Since this is int_only, the values will be wrong.
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -355,6 +363,7 @@ class test_singlepointing(testref_base):
                                    (outimg+'.image.tt0', 15.3, [300,400,0,0]),        # extended emission with alpha=0
                                    (outimg+'.alpha', -0.137, [350,433,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', 0.018, [300,400,0,0]) ])      # extended emission with alpha=0
+        ##self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -394,6 +403,7 @@ class test_singlepointing(testref_base):
                                    (outimg+'.image', 1.084, [350,433,0,1]),    # point source of 1 Jy
                                    (outimg+'.image', 0.230, [300,400,0,1]) ])      # extended emission with alpha=0
         ## Check multiple channels. point source flux is same, extended emission will be different because of resolution change.
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -433,8 +443,8 @@ class test_singlepointing(testref_base):
                                    (outimg+'.image', 0.347, [300,400,0,0]),        # extended emission with alpha=0
                                    (outimg+'.image', 0.9607, [350,433,0,1]),    # point source of 1 Jy
                                    (outimg+'.image', 0.0025, [300,400,0,1]) ])      # extended emission with alpha=0
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
-
 
     #Test6
     # @unittest.skip("Skip test. check_keywords is failing")
@@ -473,6 +483,7 @@ class test_singlepointing(testref_base):
                                    (outimg+'.image', 33.15, [300,400,0,0]),        # extended emission with alpha=0
                                    (outimg+'.image', 8.234, [350,433,0,1]),    # point source of 1 Jy
                                    (outimg+'.image', 16.149, [300,400,0,1]) ])      # extended emission with alpha=0
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
     # Test 13
@@ -515,6 +526,7 @@ class test_singlepointing(testref_base):
                                    (outimg+'.alpha', -1.30, [350,433,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', 0.0727, [300,400,0,0]) ])      # extended emission with alpha=0
         
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
     #Test 14
@@ -557,6 +569,7 @@ class test_singlepointing(testref_base):
                                    (outimg+'.image', 0, [350,433,0,2]),    # point source of 1 Jy
                                    (outimg+'.image', 0, [300,400,0,2]) ])      # extended emission with alpha=0
         ## Check multiple channels. point source flux is same, extended emission will be different because of resolution change.
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
     #Test 15 
@@ -596,9 +609,87 @@ class test_singlepointing(testref_base):
                                    (outimg+'.alpha', -0.950, [350,433,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', 0.126, [300,400,0,0]) ])      # extended emission with alpha=0
         
+        #self.assertTrue(self.checkfinal(pstr=report))
+        self.checkfinal(pstr=report)
+
+    # Test 18
+    #@unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. Cube Parallel Output Can't be used. Revisit after CAS-9386")
+    def test_singlepointing_mtmfs_nmajor(self):
+        # Equivalent to onetest(runtype='SinglePointing', specmode='mfs', usedata='sdint')
+        """ [singlePointing] Test_singlepointing_mtmfs_nmajor """
+        ######################################################################################
+        # Test single field imaging for sd+int combination - mfs 
+        # main parameters to be tested: specmode='mfs', usedata='sdint', gridder='standard', nmajor
+        # with the default weighting (='natural')
+        ######################################################################################
+        # inputdata: set of the data to be copied from the data repos or else where during setup. 
+        inputdata={'msname':'papersky_standard.ms',
+                   'sdimage':'papersky_standard.sdimage',
+                   'sdpsf':'papersky_standard.sdpsf',
+                   'mask':'papersky_standard.true.im.masklist'}
+        # data specific parameters 
+        # imsize, cell, phasecenter, reffreq, nchan, scales 
+        # set to the default values for sdgain (1.0) and dishdia (100.0)
+        #
+        # Other secondary non-default parameters: 
+        deconvolver='mtmfs'
+        # iterations may need to be shorten for the final version of test
+        self.prepData(inputdata=inputdata)
+
+        imname=self.img+'.sp_mfs_sdint'
+        if self.niter==100:
+            incycleniter=20 # overwrite the initial setup for niter=100 to make the test pass for 6.1 (need furhter investigation)
+
+        ret = sdintimaging(usedata='sdint', sdimage=self.sdimage, sdpsf=self.sdpsf, vis=self.msfile,imagename=imname,imsize=self.imsize,cell=self.cell,phasecenter=self.phasecenter, specmode='mfs', gridder='standard', nchan=self.nchan, reffreq=self.reffreq, pblimit=self.pblimit,interpolation=self.interpolation, deconvolver=deconvolver, scales=self.scales, niter=self.niter, cycleniter=incycleniter, mask=self.mask, interactive=0,pbmask=0.0,nmajor=2)
+
+        outimg = imname+'.joint.multiterm'
+        report=th.checkall(imgexist=[outimg+'.psf.tt0', 
+                                     outimg+'.residual.tt0', outimg+'.image.tt0', 
+                                     outimg+'.image.tt1',outimg+'.alpha'], 
+                           ret=ret, nmajordone=3,iterdone=40)   
+
         self.checkfinal(pstr=report)
 
 
+    # Test 19
+    #@unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. Cube Parallel Output Can't be used. Revisit after CAS-9386")
+    def test_singlepointing_cube_nmajor(self):
+        # Equivalent to onetest(runtype='SinglePointing', specmode='mfs', usedata='sdint')
+        """ [singlePointing] Test_singlepointing_cube_nmajor """
+        ######################################################################################
+        # Test single field imaging for sd+int combination - mfs 
+        # main parameters to be tested: specmode='mfs', usedata='sdint', gridder='standard', nmajor
+        # with the default weighting (='natural')
+        ######################################################################################
+        # inputdata: set of the data to be copied from the data repos or else where during setup. 
+        inputdata={'msname':'papersky_standard.ms',
+                   'sdimage':'papersky_standard.sdimage',
+                   'sdpsf':'papersky_standard.sdpsf',
+                   'mask':'papersky_standard.true.im.masklist'}
+        # data specific parameters 
+        # imsize, cell, phasecenter, reffreq, nchan, scales 
+        # set to the default values for sdgain (1.0) and dishdia (100.0)
+        #
+        # Other secondary non-default parameters: 
+        deconvolver='hogbom'
+        # iterations may need to be shorten for the final version of test
+        self.prepData(inputdata=inputdata)
+
+        imname=self.img+'.sp_cube_sdint'
+        if self.niter==100:
+            incycleniter=20 # overwrite the initial setup for niter=100 to make the test pass for 6.1 (need furhter investigation)
+
+        ret = sdintimaging(usedata='sdint', sdimage=self.sdimage, sdpsf=self.sdpsf, vis=self.msfile,imagename=imname,imsize=self.imsize,cell=self.cell,phasecenter=self.phasecenter, specmode='cube', gridder='standard', nchan=self.nchan, reffreq=self.reffreq, pblimit=self.pblimit,interpolation=self.interpolation, deconvolver=deconvolver, gain=0.01,scales=self.scales, niter=self.niter, cycleniter=incycleniter, mask=self.mask, interactive=0,pbmask=0.0,nmajor=2)
+
+  
+        outimg = imname+'.joint.cube'
+        report=th.checkall(imgexist=[outimg+'.psf', 
+                                     outimg+'.residual', outimg+'.image'],
+                                     check_keywords_misc=False, # sdonly images don't go through the vivb2 and don't need the keywords from CAS-12204
+                           ret = ret, nmajordone=3, iterdone=incycleniter*self.nchan*2)     
+        self.checkfinal(pstr=report)
+
+     
 class test_mosaic(testref_base):
 
     def setUp(self):
@@ -656,6 +747,7 @@ class test_mosaic(testref_base):
                                    (outimg+'.image.tt0', 0.268, [650,720,0,0]),        # extended emission with alpha=0
                                    (outimg+'.alpha', -0.95, [700,783,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', 0.248, [650,720,0,0]) ])      # extended emission with alpha=0
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -694,6 +786,7 @@ class test_mosaic(testref_base):
                                    (outimg+'.image.tt0', 0.147, [650,720,0,0]),        # extended emission with alpha=0
                                    (outimg+'.alpha', -1.016, [700,783,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', -0.78, [650,720,0,0]) ])      # extended emission with alpha=0 (steep with intonly)
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -732,6 +825,7 @@ class test_mosaic(testref_base):
                                    (outimg+'.image.tt0', 15.68, [650,720,0,0]),        # extended emission with alpha=0
                                    (outimg+'.alpha', -0.12, [700,783,0,0]),    # point source with alpha=-1
                                    (outimg+'.alpha', 0.013, [650,720,0,0]) ])      # extended emission with alpha=0
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -769,6 +863,7 @@ class test_mosaic(testref_base):
                                    (outimg+'.image', 0.485, [650,720,0,0]),        # extended emission with alpha=0
                                    (outimg+'.image', 1.043, [700,783,0,1]),    # point source of 1 Jy
                                    (outimg+'.image', 0.227, [650,720,0,1]) ])      # extended emission with alpha=0
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -807,6 +902,7 @@ class test_mosaic(testref_base):
                                    (outimg+'.image', 0.41, [650,720,0,0]),        # extended emission with alpha=0
                                    (outimg+'.image', 0.966, [700,783,0,1]),    # point source of 1 Jy
                                    (outimg+'.image', 0.114, [650,720,0,1]) ])      # extended emission with alpha=0
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 
@@ -845,8 +941,8 @@ class test_mosaic(testref_base):
                                    (outimg+'.image', 33.16, [650,720,0,0]),        # extended emission with alpha=0
                                    (outimg+'.image', 8.244, [700,783,0,1]),    # point source of 1 Jy
                                    (outimg+'.image', 17.129, [650,720,0,1]) ])      # extended emission with alpha=0
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
-
 
 ######################################
 ##### Compare with tclean
@@ -884,6 +980,7 @@ class test_compare_sdint_tclean(testref_base):
                                    (imname2+'.image', 1.3766, [100,100,0,0]),
                                    (outimname1+'.image', 1.3561, [100,100,0,1]),
                                    (imname2+'.image', 1.3561, [100,100,0,1]) ])
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
     #Test17
@@ -910,6 +1007,7 @@ class test_compare_sdint_tclean(testref_base):
                                    (imname2+'.image.tt0', 1.04, [100,100,0,0]),
                                    (outimname1+'.alpha', -1.06, [100,100,0,0]),
                                    (imname2+'.alpha', -1.06, [100,100,0,0]) ])
+        #self.assertTrue(self.checkfinal(pstr=report))
         self.checkfinal(pstr=report)
 
 if __name__ == '__main__':

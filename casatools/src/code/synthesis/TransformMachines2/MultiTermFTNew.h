@@ -30,20 +30,20 @@
 #define SYNTHESIS_TRANSFORM2_MULTITERMFTNEW_H
 
 #include <synthesis/TransformMachines2/FTMachine.h>
-#include <casa/Arrays/Matrix.h>
-#include <scimath/Mathematics/FFTServer.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
 #include <msvis/MSVis/VisBuffer2.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Images/ImageInterface.h>
-#include <casa/Containers/Block.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Matrix.h>
-#include <scimath/Mathematics/ConvolveGridder.h>
-#include <lattices/Lattices/LatticeCache.h>
-#include <lattices/Lattices/ArrayLattice.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/scimath/Mathematics/ConvolveGridder.h>
+#include <casacore/lattices/Lattices/LatticeCache.h>
+#include <casacore/lattices/Lattices/ArrayLattice.h>
 //#include <synthesis/MeasurementComponents/SynthesisPeek.h>
-#include <casa/OS/Timer.h>
+#include <casacore/casa/OS/Timer.h>
 
 namespace casacore{
 
@@ -108,7 +108,9 @@ public:
   virtual void finalizeToSkyNew(casacore::Bool dopsf, 
 					   const vi::VisBuffer2& vb,
 					   casacore::CountedPtr<SIImageStore> imstore  );
-
+  
+  virtual void finalizeToWeightImage(const vi::VisBuffer2& vb,
+					   casacore::CountedPtr<SIImageStore> imstore  );
   //  void normalizeToSky(casacore::ImageInterface<casacore::Complex>& compImage, casacore::ImageInterface<casacore::Float>& resImage, casacore::ImageInterface<casacore::Float>& weightImage, casacore::Bool dopsf, casacore::Matrix<casacore::Float>& weights)
   // {throw(casacore::AipsError("MultiTermFTNew::normalizeToSky should not get called !"));};
 
@@ -122,6 +124,8 @@ public:
   void put(const vi::VisBuffer2& /*vb*/, casacore::Int /*row=-1*/, casacore::Bool /*dopsf=false*/,
     	   refim::FTMachine::Type /*type=FTMachine::OBSERVED*/)
   {throw(casacore::AipsError("Internal error: called MultiTermFTNew::put(const VB2)"));};
+
+  virtual void gridImgWeights(const vi::VisBuffer2& vb); 
   // Calculate residual visibilities if possible.
   // The purpose is to allow rGridFT to make this multi-threaded
   virtual void ComputeResiduals(vi::VisBuffer2& vb, casacore::Bool useCorrected);

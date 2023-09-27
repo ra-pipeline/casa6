@@ -28,10 +28,10 @@
 #include <synthesis/ImagerObjects/CubeMajorCycleAlgorithm.h>
 #include <synthesis/ImagerObjects/SynthesisImagerVi2.h>
 #include <synthesis/ImagerObjects/SynthesisNormalizer.h>
-#include <casa/Containers/Record.h>
+#include <casacore/casa/Containers/Record.h>
 #include <synthesis/ImagerObjects/SimpleSIImageStore.h>
 #include <imageanalysis/Utilities/SpectralImageUtil.h>
-#include <casa/OS/Timer.h>
+#include <casacore/casa/OS/Timer.h>
 #include <chrono>
 #include <thread>
 using namespace casacore;
@@ -193,7 +193,8 @@ void CubeMajorCycleAlgorithm::task(){
           }
           subImgr.setCubeGridding(False);
           // TO DO get weight param and set weight
-          if(!weightParams_p.isDefined("type") || weightParams_p.asString("type")=="natural"){
+          // Modified to fix CAS-13660 bug for natural weight setting with uvtaper
+          if(!weightParams_p.isDefined("type") ){
             subImgr.weight("natural");
           }
           else{
@@ -277,7 +278,9 @@ void CubeMajorCycleAlgorithm::task(){
 	    }
 	    ////tclean expects a PB to be always there...
 	    //so for standard make it
-	    subImgr.makePB();
+            if(doPB_p){
+              subImgr.makePB();
+            }
             for(uInt k=0; k < subImStor.nelements(); ++k){
               if(controlRecord_p.isDefined("dividebyweight") && controlRecord_p.asBool("dividebyweight"))
 		{
@@ -294,6 +297,8 @@ void CubeMajorCycleAlgorithm::task(){
                     norm.setImageStore(subImStorShared[k]);
                     norm.dividePSFByWeight();
 		    copyBeamSet(*(subImStorShared[k]->psf()), k);
+                    //if(doPB_p)
+                    //  norm.normalizePrimaryBeam();
                   }
                   else{
                     LatticeLocker lock1 (*(subImStor[k]->psf()), FileLocker::Write);
@@ -341,7 +346,7 @@ void CubeMajorCycleAlgorithm::task(){
           status_p=false;
         }
         catch(std::exception& exc) {
-          logger << "Exception (std): " << exc.what() << LogIO::SEVERE;
+          logger << LogIO::SEVERE << "Exception (std): " << exc.what() << LogIO::POST;
           returnRec_p=Record();
         }
         catch(...){
@@ -356,7 +361,7 @@ void CubeMajorCycleAlgorithm::task(){
 	    os  << LogIO::WARN << "Unknown Exception for chan range "  << chanRange_p  << " ---   "<<  a.what()   << LogIO::POST;
 	  }
 
-          logger << "Unknown exception "  << LogIO::SEVERE;
+          logger << LogIO::SEVERE << "Unknown exception "  << LogIO::POST;
           status_p=False;
         }
 }
