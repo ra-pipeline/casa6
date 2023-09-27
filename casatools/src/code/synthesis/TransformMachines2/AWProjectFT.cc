@@ -2144,12 +2144,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     po_p->fetchPointingOffset(*image, vb, doPointing);
     
     if (makingPSF || (vbs.ftmType_p==casa::refim::FTMachine::WEIGHT)){
-      cfwts2_p->invokeGC(vbs.spwID_p);
-      vb2CFBMap_p->setDoPointing(doPointing);
-      vb2CFBMap_p->makeVBRow2CFBMap(*cfwts2_p,
-				      vb,
-				      paChangeDetector.getParAngleTolerance(),
-				      chanMap,polMap,po_p);
+     //  cfwts2_p->invokeGC(vbs.spwID_p);
+    //   vb2CFBMap_p->setDoPointing(doPointing);
+    //   vb2CFBMap_p->makeVBRow2CFBMap(*cfwts2_p,
+    // 				      vb,
+    // 				      paChangeDetector.getParAngleTolerance(),
+    // 				      chanMap,polMap,po_p);
+      cfs2_p->invokeGC(vbs.spwID_p);
+	vb2CFBMap_p->setDoPointing(doPointing);
+	vb2CFBMap_p->makeVBRow2CFBMap(*cfs2_p, vb,
+				       paChangeDetector.getParAngleTolerance(),
+				       chanMap,polMap,po_p);
     }
     else
       {
