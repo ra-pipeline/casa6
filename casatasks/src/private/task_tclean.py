@@ -371,16 +371,16 @@ def tclean(
         ## Make PSF
         if calcpsf==True:
             t0=time.time();
-            imager.makePSF()    #### make it once, with the user-specified gridder. 
+            if specmode=='mfs' and deconvolver=='mtmfs' and gridder in ['mosaic','awproject']:
+                imager.makePSF()    #### make it once, with the user-specified gridder.  This extra step is needed for 'mtmfs'.  Need to check what happens with nterms=1 though.
 
-            if  bparm['gridder'] != 'standard' :
-                ### Make the PSF AGAIN, always with the standard gridder.  Hopefully this will overwrite the ones that exist ? 
-                imager_psf = imager_psf_Inst(params=psf_ParamList)
-                imager_psf.initializeImagers()
-                imager_psf.initializeNormalizers()
-                imager_psf.setWeighting()
-                imager_psf.makePSF()
-                imager_psf.deleteTools()
+            #### Make the PSF AGAIN, always with the standard gridder.  Hopefully this will overwrite the ones that exist ? 
+            imager_psf = imager_psf_Inst(params=psf_ParamList)
+            imager_psf.initializeImagers()
+            imager_psf.initializeNormalizers()
+            imager_psf.setWeighting()
+            imager_psf.makePSF()
+            imager_psf.deleteTools()
             
             if((psfphasecenter != '') and ('mosaic' in gridder)):
                 ###for some reason imager keeps the psf open delete it and recreate it afterwards
