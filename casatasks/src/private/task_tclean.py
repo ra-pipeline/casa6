@@ -237,6 +237,7 @@ def tclean(
     #####################################################
 
     imager = None
+    imager_psf = None
     paramList = None
 
     # Put all parameters into dictionaries and check them.
@@ -306,16 +307,23 @@ def tclean(
     #casalog.post('parameters {}'.format(bparm))    
     paramList=ImagerParameters(**bparm)
 
+    psf_bparm = bparm.copy()
+    psf_bparm['gridder']='standard'
+    psf_ParamList=ImagerParameters(**psf_bparm)
+
     ## Setup Imager objects, for different parallelization schemes.
     imagerInst=PySynthesisImager
     if parallel==False and pcube==False:
          imager = PySynthesisImager(params=paramList)
+         imager_psf_Inst =  PySynthesisImager
          imagerInst=PySynthesisImager
     elif parallel==True:
          imager = PyParallelContSynthesisImager(params=paramList)
+         imager_psf_Inst = PyParallelContSynthesisImager
          imagerInst=PySynthesisImager
     elif pcube==True:
          imager = PyParallelCubeSynthesisImager(params=paramList)
+         imager_psf_Inst = PyParallelCubeSynthesisImager
          imagerInst=PyParallelCubeSynthesisImager
          # virtualconcat type - changed from virtualmove to virtualcopy 2016-07-20
          #using ia.imageconcat now the name changed to copyvirtual 2019-08-12
@@ -363,8 +371,17 @@ def tclean(
         ## Make PSF
         if calcpsf==True:
             t0=time.time();
-             
-            imager.makePSF()
+            imager.makePSF()    #### make it once, with the user-specified gridder. 
+
+            if  bparm['gridder'] != 'standard' :
+                ### Make the PSF AGAIN, always with the standard gridder.  Hopefully this will overwrite the ones that exist ? 
+                imager_psf = imager_psf_Inst(params=psf_ParamList)
+                imager_psf.initializeImagers()
+                imager_psf.initializeNormalizers()
+                imager_psf.setWeighting()
+                imager_psf.makePSF()
+                imager_psf.deleteTools()
+            
             if((psfphasecenter != '') and ('mosaic' in gridder)):
                 ###for some reason imager keeps the psf open delete it and recreate it afterwards
                 imager.deleteTools()
@@ -409,7 +426,8 @@ def tclean(
                 casalog.post("***Time for making PSF and PB: "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
             else:
                 casalog.post("***Time for making PSF: "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
-            
+
+            print("*************************************** makePB ***********")
             imager.makePB()
 
             t2=time.time();

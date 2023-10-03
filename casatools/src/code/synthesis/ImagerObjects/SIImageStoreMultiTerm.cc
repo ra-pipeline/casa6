@@ -845,7 +845,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // If using an AProj gridder, the PB is in the PSF.
     // Take out the PB, before normalizing by the peak.
     // This will preserve the relative magnitude of the PSF sidelobes in relation to the peak, when the PSF is made away from a pointing center.
-    dividePSFByPB(pblimit);
+    //dividePSFByPB(pblimit);
 
     
     ////    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
@@ -854,9 +854,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	//cout << "npsfs : " << itsPsfs.nelements() << " and tix : " << tix << endl;
 
+	IPosition ipos(4,512,512,0,0);
+	Array<Float> thepsf;
+	psf(tix)->get(thepsf,False);
+	cout << "PSF value for : " << tix << " before : " << thepsf(ipos) << endl;
+	
 
 	normPSF(tix);
 	
+	psf(tix)->get(thepsf,False);
+	cout << "PSF value for : " << tix << " after : " << thepsf(ipos) << endl;
+
+
 	if ( itsUseWeight) {
 	  divideImageByWeightVal( *weight(tix) ); 
 	}
@@ -960,7 +969,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	
 	itsPBScaleFactor = getPbMax();
 
-	for(uInt tix=0;tix<itsNTerms;tix++)
+	for(uInt tix=0;tix<2*itsNTerms-1;tix++)
 	  {
 	    LatticeLocker lock1 (*(psf(tix)), FileLocker::Write);
 	
@@ -971,11 +980,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                LatticeExpr<Float> ratio;
                Float scalepb=1.0;
 
-               LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt(abs( *(weight(0) )) ) );
+	       //  LatticeExpr<Float> deno = LatticeExpr<Float> ( sqrt(abs( *(weight(0) )) ) );
+               LatticeExpr<Float> deno = LatticeExpr<Float> ( (abs( *(weight(0) )) ) );
                os << LogIO::NORMAL1 ;
 	      os << "Dividing " << itsImageName+String(".psf.tt")+String::toString(tix) ;
 	      os << " by [ sqrt(weight) = PB ] ";
-	      os << " to get PSFs without primary beams applied to it."<< LogIO::POST;
+	      os << " to get spectral PSFs that have been normalized by the sum-of-weights-across-freq."<< LogIO::POST;
                //scalepb=fabs(pblimit*pblimit)*itsPBScaleFactor*itsPBScaleFactor;
                scalepb=fabs(pblimit)*itsPBScaleFactor;
 
@@ -983,7 +993,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                LatticeExpr<Float> maskinv( iif( (deno) > scalepb , 0.0, 1.0 ) );
                ratio=( ( (*(psf(tix))) * mask ) / ( deno + maskinv ) );
 
+	       
+	       //LatticeExprNode maxPSF = max( *( psf(tix) ) );
+	       //cout << "PSF max before norm for tt" << tix << "is " <<  maxPSF.getFloat() << endl;
+	       
                psf(tix)->copyData(ratio);
+	       //cout << "PSF max after norm for tt" << tix << "is " <<  maxPSF.getFloat() << endl;
 
 
                }// if not zero

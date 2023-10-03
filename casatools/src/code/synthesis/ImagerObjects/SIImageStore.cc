@@ -1653,7 +1653,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     // If using an AProj gridder, the PB is in the PSF.
     // Take out the PB, before normalizing by the peak.
     // This will preserve the relative magnitude of the PSF sidelobes in relation to the peak, when the PSF is made away from a pointing center.
-    dividePSFByPB(pblimit);
+    //dividePSFByPB(pblimit);
 
     // Divide by the PSF peak, to send it to 1.0  
     normPSF();
@@ -2946,7 +2946,7 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 
 	    LatticeExprNode themax( max(*(subim0)) );
 	    Float maxim = themax.getFloat();
-	    
+
 	    if ( maxim > 1e-07 )
 	      {
 		LatticeExpr<Float> normed( (*(subim)) / maxim );
@@ -2956,6 +2956,7 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	      {
 		subim->set(0.0);
 	      }
+
 	  }//chan
       }//pol
 
