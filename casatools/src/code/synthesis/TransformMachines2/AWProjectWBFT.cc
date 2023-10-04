@@ -707,6 +707,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
  void  AWProjectWBFT::gridImgWeights(const VisBuffer2& vb)
  {
+   cout << "in AWP::gridImgWts, avgPBready : " << avgPBReady_p << endl;
    if(avgPBReady_p)
      return;
    else

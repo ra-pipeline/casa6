@@ -378,6 +378,19 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
     else throw(AipsError("MultiTerm::ComputeResiduals : subftm of MultiTermFTNew cannot compute its own residuals !"));
     
   }
+
+  
+  //---- This is the call to grid weights for mosaic/awproject separate from the PSF
+  void MultiTermFTNew::gridImgWeights(const VisBuffer2 &vb)
+  {
+    for(uInt tix=0;tix<2*nterms_p-1;tix++) // This is for .weight.ttx and so there are  2nterms-1 of them. 
+      {
+	subftms_p[tix]->gridImgWeights(vb);
+      }
+  }
+
+
+
   
   //---------------------------------------------------------------------------------------------------
   //----------------------  Gridding --------------------------------------------------------------
@@ -505,6 +518,39 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
     //    if( dopsf ) donePSF_p = true;
     
   }//end of finalizeToSkyNew
+
+
+void MultiTermFTNew::finalizeToWeightImage(const vi::VisBuffer2& vb,
+					   CountedPtr<SIImageStore> imstore )
+{
+  for(uInt taylor=0;taylor<psfnterms_p ;taylor++) 
+      {
+	cout << "taylor : " << taylor << " useweight? : " << subftms_p[taylor]->useWeightImage() << endl;
+	Matrix<Float> sumWeights;
+	if( subftms_p[taylor]->useWeightImage() ){
+	  subftms_p[taylor]->finalizeToSky();
+          LatticeLocker lock1 (*(imstore->weight(taylor)), FileLocker::Write);
+	  cout << "MTFT : before calling FTM->getweightimage " << endl;
+	  subftms_p[taylor]->getWeightImage(*(imstore->weight(taylor)), sumWeights);
+	  cout << "MTFT : after calling FTM->getweightimage " << endl;
+	  imstore->weight(taylor)->unlock();
+	}
+
+	// Take sumWeights from corrToStokes here....
+	LatticeLocker lock1 (*(imstore->sumwt(taylor)), FileLocker::Write);
+	Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
+	StokesImageUtil::ToStokesSumWt( sumWeightStokes, sumWeights );
+
+	AlwaysAssert( ( (imstore->sumwt(taylor))->shape()[2] == sumWeightStokes.shape()[0] ) && 
+		      ((imstore->sumwt(taylor))->shape()[3] == sumWeightStokes.shape()[1] ) , AipsError );
+	(imstore->sumwt(taylor))->put( sumWeightStokes.reform((imstore->sumwt(taylor))->shape()) );
+	imstore->sumwt(taylor)->unlock();
+
+	cout << " MTFT : finalizeToWeightImage : taylor : " << taylor << "   sumwt : " << sumWeights << endl;
+
+      }// end for taylor
+  
+}//end of finalizeToWeightImage
 
 
   //---------------------------------------------------------------------------------------------------

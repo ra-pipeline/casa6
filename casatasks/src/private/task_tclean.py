@@ -367,20 +367,27 @@ def tclean(
             imager.initializeIterationControl()
             t1=time.time();
             casalog.post("***Time for initializing iteration controller: "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
-        
+
         ## Make PSF
         if calcpsf==True:
+
             t0=time.time();
-            if specmode=='mfs' and deconvolver=='mtmfs' and gridder in ['mosaic','awproject']:
+            if gridder in ['awproject'] and deconvolver=='mtmfs' and specmode=='mfs':
                 imager.makePSF()    #### make it once, with the user-specified gridder.  This extra step is needed for 'mtmfs'.  Need to check what happens with nterms=1 though.
 
-            #### Make the PSF AGAIN, always with the standard gridder.  Hopefully this will overwrite the ones that exist ? 
+            #### Make the PSF with the standard gridder.  
             imager_psf = imager_psf_Inst(params=psf_ParamList)
             imager_psf.initializeImagers()
             imager_psf.initializeNormalizers()
             imager_psf.setWeighting()
             imager_psf.makePSF()
             imager_psf.deleteTools()
+            if gridder in ['mosaic']:
+                #### Mos Cube needs this deletion, otherwise PB is wrong because makePB() won't remake it if it exists.
+                #### AWP cube should not get this deletion because if it does.... it will seg-fault in makePB()
+                print("Deleting PB from standard gridder's makePSF")
+                os.system('rm -rf ' + bparm['imagename']+'.pb*')
+                os.system('rm -rf ' + bparm['imagename']+'.sumwt*')
             
             if((psfphasecenter != '') and ('mosaic' in gridder)):
                 ###for some reason imager keeps the psf open delete it and recreate it afterwards
@@ -427,9 +434,10 @@ def tclean(
             else:
                 casalog.post("***Time for making PSF: "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
 
-            print("*************************************** makePB ***********")
+            print("*************************************** making the PB ***********")
             imager.makePB()
-
+            print("*************************************** made the PB ***********")
+                
             t2=time.time();
             if(specmode=='mfs' and ('stand' in gridder)):
                 casalog.post("***Time for making PB: "+"%.2f"%(t2-t1)+" sec", "INFO3", "task_tclean");

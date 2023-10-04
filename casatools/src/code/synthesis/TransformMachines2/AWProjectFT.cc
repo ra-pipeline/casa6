@@ -1829,8 +1829,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     convertArray(weights,sumWeight);
     
     const IPosition latticeShape = weightImage.shape();
+    cout << "AWP:getWtIm : Inside... and avgPB_p ... before seg-fault: " << avgPB_p << endl;
     const IPosition avgpbShape = avgPB_p->shape();
-    //cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " nelems " << avgpbShape.nelements()<< "  " << sumWeight << endl;
+    cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " nelems " << avgpbShape.nelements()<< "  " << sumWeight << endl;
      if(avgpbShape.nelements()==0 || ( avgpbShape != latticeShape) )
       avgPB_p->resize(weightImage.shape());
     

@@ -3164,6 +3164,7 @@ void SynthesisImagerVi2::unlockMSs()
   }
     //////////////////
    bool  SynthesisImagerVi2::makeMosaicSensitivity(){
+     cout << "Making mosaic sensitivity...." << endl;
      ///We will bother with the first image. As A projection style gridding
      ///usually is done on that first image.
      /// if necessary in the future we will need to migrate this to SIMapper to
@@ -3183,7 +3184,9 @@ void SynthesisImagerVi2::unlockMSs()
       
 
       ///This will initialize weight grid too.
+      cout << "makeMosSen : Initializing :" << endl;
       itsMappers.initializeGrid(*vi_p,True);
+      cout << "Now do the gridImgWeights" << endl;
       for (vi_p->originChunks(); vi_p->moreChunks();vi_p->nextChunk())
     	{
           
@@ -3198,6 +3201,7 @@ void SynthesisImagerVi2::unlockMSs()
     		}
     	}
       //now load the images in weight and sumwt
+      cout << "makeMosSen : finalizing :" << endl;
       itsMappers.getFTM2(0)-> finalizeToWeightImage(*vb, imageStore(0));  
       //cerr << "@@@@@@@MAKING PB " << endl;
       return True;
@@ -3208,23 +3212,60 @@ void SynthesisImagerVi2::unlockMSs()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   Bool SynthesisImagerVi2::loadMosaicSensitivity(){
     String ftmname=itsMappers.getFTM2(0)->name();
+
+    cout << "In loadMosaicSen" << ftmname << endl;
     
     if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
       //sumwt has been calcuated
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
       //cerr << "Done sumwght " << donesumwt << max(itsMappers.imageStore(0)->sumwt()->get()) << endl;
       if(donesumwt){
-        IPosition shp=itsMappers.imageStore(0)->weight()->shape();
-        CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
-        CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
-        wgtim->copyData(*(itsMappers.imageStore(0)->weight()));
-        (static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,False)))).setWeightImage(*wgtim);
-        static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,True))).setWeightImage(*wgtim);
-        return true;
+	IPosition shp=itsMappers.imageStore(0)->weight()->shape();
+	CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
+	CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
+	wgtim->copyData(*(itsMappers.imageStore(0)->weight()));
+	(static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,False)))).setWeightImage(*wgtim);
+	static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,True))).setWeightImage(*wgtim);
+	return true;
       }
 
-
     }
+    else
+      {
+	if(ftmname.contains("MultiTermFTNew" && itsMappers.getFTM2(0)->useWeightImage())) // Only mos/awp
+	{
+	  cout << "In loadMosaicSen :  MultiTerm with mos/awp " << endl;
+
+	  refim::MultiTermFTNew *mtft=static_cast<refim::MultiTermFTNew *>( (itsMappers.getFTM2(0)).get());
+
+	  //Check that sumwt has been calcuated for all Taylor terms
+	  Bool sumwtdone=true;
+	  for(uInt taylor=0;taylor<(uInt)mtft->psfNTerms();taylor++){
+	    sumwtdone = sumwtdone & (abs(max(itsMappers.imageStore(0)->sumwt(taylor)->get())) > 0.0);
+	  }
+	  cerr << "Done sumwght " << sumwtdone << max(itsMappers.imageStore(0)->sumwt()->get()) << endl;
+	  if(sumwtdone)
+	    {
+	      for(uInt taylor=0;taylor<(uInt)mtft->psfNTerms();taylor++)
+	      {
+		cout << "Calling setWeightImage for taylor " << taylor << endl;
+		IPosition shp=itsMappers.imageStore(0)->weight(taylor)->shape();
+		CoordinateSystem cs=itsMappers.imageStore(0)->weight(taylor)->coordinates();
+		CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
+		wgtim->copyData(*(itsMappers.imageStore(0)->weight(taylor)));
+		static_cast<refim::MultiTermFTNew &>( *(itsMappers.getFTM2(0,False))).setWeightImage(*wgtim,taylor);
+		static_cast<refim::MultiTermFTNew &>( *(itsMappers.getFTM2(0,True))).setWeightImage(*wgtim,taylor);
+
+		//		(static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,False)))).setWeightImage(*wgtim,taylor);
+		//		static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,True))).setWeightImage(*wgtim,taylor);
+		
+	      }
+	    return true;
+	    }//sumwtdone
+	}//if multi-term
+      }
+
+    cout <<" load Mosaic Sen : False" << endl;
     return false;
   }
   /////////////////////////////////////////////////
@@ -3341,7 +3382,7 @@ void SynthesisImagerVi2::unlockMSs()
 
       if( itsMakeVP==False )
 	{
-          if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
+	  //          if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
             if(!loadMosaicSensitivity()){
               if(!makeMosaicSensitivity())
                 throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
