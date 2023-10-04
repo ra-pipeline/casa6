@@ -3,6 +3,8 @@ from __future__ import absolute_import
 import os
 import re
 import numpy
+import shutil
+import string
 
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
@@ -22,6 +24,7 @@ else:
     import sdbeamutil
     from cleanhelper import cleanhelper
 
+
 @sdutil.sdtask_decorator
 def sdimaging(infiles, outfile, overwrite, field, spw, antenna, scan, intent,
               mode, nchan, start, width, veltype, outframe,
@@ -33,11 +36,20 @@ def sdimaging(infiles, outfile, overwrite, field, spw, antenna, scan, intent,
         worker.execute()
         worker.finalize()
 
+
 def is_string_type(val):
     """
     Returns True if the argument is string type.
     """
     return type(val) in [str, numpy.string_]
+
+
+def smart_remove(path):
+    if os.path.isdir(path):
+        shutil.rmtree(path)
+    else:
+        os.remove(path)
+
 
 class sdimaging_worker(sdutil.sdtask_template_imaging):
     def __init__(self, **kwargs):
@@ -183,7 +195,7 @@ class sdimaging_worker(sdutil.sdtask_template_imaging):
 
                 spwid = [int(idx) for idx in spwinfo.keys()]
             else:
-                raise RuntimeError("Invalid spw selction, %s ,for MS %d" (str(spw), file_idx))
+                raise RuntimeError("Invalid spw selction, %s ,for MS %d" % (str(spw), file_idx))
 
             return {'field': fieldid, 'spw': spwid, 'baseline': baseline, 'scan': scanid, 'intent': intent, 'antenna1': sel_ids['antenna1']}
         else:
@@ -335,10 +347,9 @@ class sdimaging_worker(sdutil.sdtask_template_imaging):
 
         # outfile
         if os.path.exists(self.outfile) and self.overwrite:
-            os.system('rm -rf %s'%(self.outfile))
-        if os.path.exists(self.outfile+'.weight') and self.overwrite:
-            os.system('rm -rf %s'%(self.outfile+'.weight'))
-
+            smart_remove(self.outfile)
+        if os.path.exists(self.outfile + '.weight') and self.overwrite:
+            smart_remove(self.outfile + '.weight')
 
         # cell
         cell = self.cell
@@ -418,8 +429,6 @@ class sdimaging_worker(sdutil.sdtask_template_imaging):
 
         self.imager_param['projection'] = self.projection
 
-
-
     def execute(self):
         # imaging
         casalog.post("Start imaging...", "INFO")
@@ -465,15 +474,22 @@ class sdimaging_worker(sdutil.sdtask_template_imaging):
         self.imager.defineimage(**self.imager_param)#self.__get_param())
         self.imager.setoptions(ftmachine='sd', gridfunction=self.gridfunction)
         self.imager.setsdoptions(pointingcolumntouse=self.pointingcolumn, convsupport=self.convsupport, truncate=self.truncate, gwidth=self.gwidth, jwidth=self.jwidth, minweight = 0., clipminmax=self.clipminmax)
-        self.imager.makeimage(type='singledish', image=self.outfile)
-        weightfile = self.outfile+".weight"
-        self.imager.makeimage(type='coverage', image=weightfile)
+
+        # Create images
+        imgtype_suffix = {'singledish': '', 'coverage' : '.weight'}
+        for img_type, img_suffix in imgtype_suffix.items():
+            img_file = self.outfile + img_suffix
+            msg_fmt = string.Template("$state {img_type} image {img_file}".format(
+                                img_type=img_type,
+                                img_file=img_file))
+            casalog.post(msg_fmt.substitute(state="Generating"), "INFO")
+            self.imager.makeimage(type=img_type, image=img_file)
+            if not os.path.exists(img_file):
+                raise RuntimeError(msg_fmt.substitute(state="Failed to generate"))
+            casalog.post(msg_fmt.substitute(state="Generated"), "INFO")
+        # Close imager
         self.close_imager()
 
-        if not os.path.exists(self.outfile):
-            raise RuntimeError("Failed to generate output image '%s'" % self.outfile)
-        if not os.path.exists(weightfile):
-            raise RuntimeError("Failed to generate weight image '%s'" % weightfile)
         # Convert output images to proper output frame and set brightness unit (if necessary)
         my_ia = image()
         my_ia.open(self.outfile)
@@ -484,6 +500,12 @@ class sdimaging_worker(sdutil.sdtask_template_imaging):
             casalog.post("Setting brightness unit '%s' to image." % self.image_unit)
             my_ia.setbrightnessunit(self.image_unit)
         csys.done()
+        my_ia.close()
+
+        # CAS-12984 set brightness unit for weight image to ''
+        weightfile = self.outfile + imgtype_suffix['coverage']
+        my_ia.open(weightfile)
+        my_ia.setbrightnessunit('')
         my_ia.close()
 
         # Mask image pixels whose weight are smaller than minweight.
@@ -789,7 +811,6 @@ class sdimaging_worker(sdutil.sdtask_template_imaging):
         self.observation_table = sdutil.get_subtable_name(keys['OBSERVATION'])
         self.pointing_table = sdutil.get_subtable_name(keys['POINTING'])
         self.data_desc_table = sdutil.get_subtable_name(keys['DATA_DESCRIPTION'])
-        self.pointing_table = sdutil.get_subtable_name(keys['POINTING'])
 
     def _get_average_antenna_diameter(self, antenna):
         my_qa = quanta()

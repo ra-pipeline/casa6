@@ -33,38 +33,15 @@ if (UseCcache)
     endif(CCACHE_FOUND)
 endif()
 
+add_definitions(-DIMPLICIT_CTDS_32BIT)
 add_definitions ("-DUseCasacoreNamespace")
 add_definitions ("-DWITHOUT_BOOST")
 add_definitions(-DUSE_THREADS)                 # new casacore requirement:
                                                # https://github.com/casacore/casacore/commit/2184df898452e1de695a04eb2e785419f707434c
 
+option(USE_CXX11_ABI "Build with C++11 ABI" OFF)
+
 set( CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/install )
-
-execute_process( COMMAND svn info
-                   RESULT_VARIABLE SVNINFOSTATUS
-                   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-)
-message("SVNINFOSTATUS: ${SVNINFOSTATUS}")
-
-if(${SVNINFOSTATUS} STREQUAL "0")
-    message("Running svn scripts.")
-    set( CASA_svngen ${CMAKE_SOURCE_DIR}/install/generate-svninfo )
-    execute_process( COMMAND ${CASA_svngen} -revision url=${CMAKE_SOURCE_DIR}
-                   OUTPUT_VARIABLE SVNREVISION
-                   OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    execute_process( COMMAND ${CASA_svngen} -date url=${CMAKE_SOURCE_DIR}
-                   OUTPUT_VARIABLE SVNDATE
-                   OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    execute_process( COMMAND ${CASA_svngen} -url url=${CMAKE_SOURCE_DIR}
-                   OUTPUT_VARIABLE CASASRCURL
-                   OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-else ()
-    message("Couldn't detect svn. Not running svn scripts.")
-endif ()
-
 
 include( config )
 include( ui )
@@ -72,7 +49,7 @@ include( target )
 include( CASA )
 
 set( CASA_VERSION_MAJOR   5   )
-set( CASA_VERSION_MINOR   7   )
+set( CASA_VERSION_MINOR   9   )
 set( CASA_VERSION_PATCH   0   )
 set( CASA_VERSION_FEATURE 0 CACHE STRING "feature version" )
 set( CASA_VERSION_DESC    "" )
@@ -80,38 +57,20 @@ set( CASA_VERSION_DESC    "" )
 set( CASA_VARIANT  "" )
 
 if( CASA_VERSION_FEATURE STREQUAL "0" )
-    execute_process( COMMAND svn info
-                     RESULT_VARIABLE SVNINFOSTATUS
-                     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} )
-
-    ### hash-bound git will need another solution
-    if ( ${SVNINFOSTATUS} STREQUAL "0" )
-        execute_process(    COMMAND svnversion
-                            OUTPUT_VARIABLE SUBVERSION_REVISION
-                            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-                            OUTPUT_STRIP_TRAILING_WHITESPACE )
-
-        execute_process(    COMMAND curl --silent https://svn.cv.nrao.edu/cgi-bin/casa-version-match?rev=${SUBVERSION_REVISION}
-                            COMMAND perl -pe "s|^\\d+\\.\\d+\\.(\\d+)\\s+\\d+\n*$|$1|"
-                            OUTPUT_VARIABLE CASA_VERSION_FEATURE
-                            OUTPUT_STRIP_TRAILING_WHITESPACE )
-
-    else( )
-        execute_process( COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/install/resolvegitrevision.pl
-                         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-                         OUTPUT_VARIABLE CASA_VERSION_FEATURE_AND_BRANCH_TAG # Getting a list
-                         OUTPUT_STRIP_TRAILING_WHITESPACE )
-        message("resolvegitrevision: ${CASA_VERSION_FEATURE_AND_BRANCH_TAG}")
-        list(LENGTH CASA_VERSION_FEATURE_AND_BRANCH_TAG len)
-        message(STATUS "len = ${len}")
-        list ( GET CASA_VERSION_FEATURE_AND_BRANCH_TAG 0 CASA_VERSION_FEATURE)
-        list ( GET CASA_VERSION_FEATURE_AND_BRANCH_TAG 1 BRANCH_TAG)
-        list ( GET CASA_VERSION_FEATURE_AND_BRANCH_TAG 2 CASA_VARIANT)
-        message("CASA_VERSION_FEATURE: ${CASA_VERSION_FEATURE}")
-        message("CASA_VERSION_DESC: ${BRANCH_TAG}")
-        message("CASA_VARIANT: ${CASA_VARIANT}")
-        set(CASA_VERSION_DESC " ${BRANCH_TAG}")
-    endif( )
+    execute_process( COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/install/resolvegitrevision.pl
+                     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                     OUTPUT_VARIABLE CASA_VERSION_FEATURE_AND_BRANCH_TAG # Getting a list
+                     OUTPUT_STRIP_TRAILING_WHITESPACE )
+    message("resolvegitrevision: ${CASA_VERSION_FEATURE_AND_BRANCH_TAG}")
+    list(LENGTH CASA_VERSION_FEATURE_AND_BRANCH_TAG len)
+    message(STATUS "len = ${len}")
+    list ( GET CASA_VERSION_FEATURE_AND_BRANCH_TAG 0 CASA_VERSION_FEATURE)
+    list ( GET CASA_VERSION_FEATURE_AND_BRANCH_TAG 1 BRANCH_TAG)
+    list ( GET CASA_VERSION_FEATURE_AND_BRANCH_TAG 2 CASA_VARIANT)
+    message("CASA_VERSION_FEATURE: ${CASA_VERSION_FEATURE}")
+    message("CASA_VERSION_DESC: ${BRANCH_TAG}")
+    message("CASA_VARIANT: ${CASA_VARIANT}")
+    set(CASA_VERSION_DESC " ${BRANCH_TAG}")
 endif( )
 
 set( CASA_API_VERSION "${CASA_VERSION_MAJOR}.${CASA_VERSION_MINOR}.${CASA_VERSION_PATCH}-${CASA_VERSION_FEATURE}" )
@@ -588,6 +547,9 @@ set( CMAKE_MODULE_LINKER_FLAGS ${CMAKE_SHARED_LINKER_FLAGS} )
 
 if( NOT CMAKE_CXX_FLAGS )
   set( CMAKE_CXX_FLAGS "${DEFAULT_CXX_FLAGS} ${EXTRA_CXX_FLAGS}" )
+endif()
+if( NOT USE_CXX11_ABI )
+  set( CMAKE_CXX_FLAGS "-D_GLIBCXX_USE_CXX11_ABI=0 ${CMAKE_CXX_FLAGS}" )
 endif()
 
 if( NOT CMAKE_C_FLAGS )
@@ -1110,14 +1072,24 @@ if( CMAKE_SYSTEM_NAME STREQUAL Linux )
     )
 endif()
 
-option(USE_MPI "Use MPI compiler" NO)
+option(USE_MPI "Use MPI compiler" YES)
 set( CASAMPI "" )
 if (USE_MPI)
-  find_package(MPI)
+  message("Looking for MPI...")
+  find_package(MPI REQUIRED)
   if( MPI_CXX_FOUND )
-    set( CASACORE_DEFINITIONS ${CASACORE_DEFINITIONS}
-      -DHAVE_MPI
-      )
+    message("Found MPI.")
+#    MP: don't set the following, unless casacore was built with MPI
+#    support (used for parallel I/O and disables table locking);
+#    setting HAVE_MPI here when casacore was not configured with
+#    USE_MPI will result in link errors if we let CMake decide how
+#    to build CASA libraries that use MPI (rather then doing something
+#    like -DCMAKE_CXX_COMPILER=mpicxx, which is not recommended)
+#
+#    set( CASACORE_DEFINITIONS ${CASACORE_DEFINITIONS}
+#      -DHAVE_MPI
+#      )
+
     set( CASAMPI "MPI" )
   endif()
 endif()
@@ -1137,6 +1109,10 @@ casa_find( GSL
    	      DEPENDS GSLCBLAS
 	      PREFIX_HINTS /opt/casa/03 /opt/casa/02 )
 
+if( APPLE )
+    message(STATUS "Including eigen3")
+    INCLUDE_DIRECTORIES ( "${casa_packages}/include/eigen3" )
+endif()
 #
 # gsl drags in dependencencies on atlas libraries, if they are not explicitly
 # referenced, loading is left until runtime based upon transitive dependencies.
@@ -1437,6 +1413,15 @@ else()
     casa_add_module( graphics CASACORE X11 WCSLIB )
   endif()
 endif()
+
+SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
+SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
+#SET(HPG_LIBRARIES /home/yaghan3/sanjay/HPG_SB/lib64/libhpg.so)
+#SET(HPG_INCLUDE_DIRS /home/yaghan3/sanjay/HPG_SB/include)
+#SET(PARAFEED_INCLUDES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
+#SET(PARAFEED_LIBRARIES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/lib.activedev/libparafeed.a /lib64/libreadline.so)
+SET(PARAFEED_INCLUDES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.sb_sandbox)
+SET(PARAFEED_LIBRARIES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/lib.sb_sandbox/libparafeed.a /lib64/libreadline.so)
 casa_add_module( atmosphere )
 casa_add_module( casatools CASACORE )
 casa_add_module( stdcasa CASACORE )
@@ -1447,8 +1432,8 @@ casa_add_module( components stdcasa casatools CASACORE GSL )
 casa_add_module( imageanalysis CASACORE components)
 casa_add_module( asdmstman CASACORE )
 casa_add_module( msvis CASACORE asdmstman ) # WarningsAsErrors)
-casa_add_module( mstransform CASACORE stdcasa imageanalysis msvis)
-casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE ${CASAMPI} imageanalysis msvis mstransform LIBSAKURA)
+casa_add_module( mstransform CASACORE stdcasa imageanalysis msvis atmosphere)
+casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE ${CASAMPI} imageanalysis msvis mstransform LIBSAKURA HPG PARAFEED)
 casa_add_module( flagging CASACORE stdcasa casadbus synthesis casaqt QT4 msvis mstransform)
 casa_add_module( spectrallines CASACORE imageanalysis SQLITE)
 casa_add_module( guitools CASACORE QT4 QWT synthesis)
@@ -1467,49 +1452,6 @@ casa_add_module( singledish CASACORE casa_sakura singledishfiller msvis mstransf
 casa_add_module( bnmin1 Boost GSL GSLCBLAS CASACORE )
 casa_add_module( air_casawvr CASACORE bnmin1 Boost synthesis WCSLIB CFITSIO LAPACK )
 casa_add_module( crash )
-
-#
-# ASAP's build depends on something called a makedefs file. Fake one of those.
-#
-
-# Get library paths from the first of the rpfits/cfitsio library full paths.
-list( GET RPFITS_LIBRARIES 0 rpfits_lib )
-get_filename_component(rpfitslibd ${rpfits_lib} PATH)
-
-list( GET CFITSIO_LIBRARIES 0 cfitsio_lib )
-get_filename_component(cfitsiolibd ${cfitsio_lib} PATH)
-
-set( _cc "" )
-foreach( _c ${CASACORE_LIBRARIES} )
-  if( _c MATCHES Framework )
-    # skip
-  else()
-    set( _cc "${_cc} ${_c}" )
-  endif()
-endforeach()
-
-get_property( MYDEFINES DIRECTORY PROPERTY COMPILE_DEFINITIONS )
-# convert semicolons to -Dmydefine...
-set( _dd "" )
-foreach( _d ${MYDEFINES} )
-  set( _dd "${_dd} -D${_d}" )
-endforeach()
-
-file( WRITE ${CMAKE_INSTALL_PREFIX}/makedefs
-  "# This file exists only for ASAP\n"
-  CXXFLAGS = \"${CMAKE_CXX_FLAGS}\"\n
-  COPTFLAGS = \"${_dd}\"\n
-  LD_FLAGS = \"${CMAKE_SHARED_LINKER_FLAGS}\"\n
-  COREINCD = ${CASACORE_casa/aips.h}\n
-  CORELIB = ${_cc}\n
-  WCSLIBLIB = ${WCSLIB_wcs}\n
-  WCSLIBLIBD = .\n
-  RPFITSLIBD = ${rpfitslibd}\n
-  CFITSIOLIBD = ${cfitsiolibd}\n
-  CFITSIOINCD =  ${CFITSIO_INCLUDE_DIRS}\n
-  eval_vars :\n
-  \t@\ echo\ \"$(foreach\ V,$(VARS),$V=\\\"$($V)\\\")\ \;\ export\ $(VARS)\"\n
-)
 
 add_subdirectory( doc/userman )
 
