@@ -385,6 +385,22 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     binModels[4] = binModel4.get();
     os <<LogIO::NORMAL<< "set up fine 4. " << LogIO::POST;     
   }
+
+  vector<Float> binScaleSizes(itsBinSizeForSumFlux+1, 0.0);
+    // largestscale=26, method 6
+    /*binScaleSizes[0] = 0.0;
+    binScaleSizes[1] = 10.0;
+    binScaleSizes[2] = 12.5;
+    binScaleSizes[3] = 14.5;
+    binScaleSizes[4] = 19.5;*/
+
+    // largestscale=100, method6
+    binScaleSizes[0] = 0.0;
+    binScaleSizes[1] = 15;
+    binScaleSizes[2] = 25;
+    binScaleSizes[3] = 50;
+    binScaleSizes[4] = 70;
+
   //
 
   for (Int ii = itsStartingIter; ii < itsMaxNiter; ii++)
@@ -638,16 +654,17 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
     modelSub += scaleFactor * scaleSub;
 
+
     // update the model images for each bin of scale sizes
-    for(Int j=0; j < itsNInitScales; j++)
+    for(Int j=0; j <= itsBinSizeForSumFlux; j++)
     { os <<LogIO::NORMAL <<  "entered... " << j << "'s bin" <<LogIO::POST;
       Matrix<Float> work = (binModels[j])(blc,trc);
-      if (j == (itsNInitScales -1) && (itsOptimumScaleSize >= itsInitScaleSizes[j]))
+      if ((j == itsBinSizeForSumFlux) && (itsOptimumScaleSize >= binScaleSizes[j]))
       {
         work += scaleFactor * scaleSub;
         os <<LogIO::NORMAL <<  "opt scale size " << itsOptimumScaleSize << " added to Bin Model " << j <<LogIO::POST;
       }
-      else if (itsOptimumScaleSize < itsInitScaleSizes[j+1]  && (itsOptimumScaleSize >= itsInitScaleSizes[j] ))
+      else if (itsOptimumScaleSize < binScaleSizes[j+1]  && (itsOptimumScaleSize >= binScaleSizes[j] ))
       {  
         work += scaleFactor * scaleSub;
         os <<LogIO::NORMAL <<  "opt scale size " << itsOptimumScaleSize << " added to Bin Model " << j <<LogIO::POST;
@@ -764,7 +781,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   writeMatrixToDisk("binModel2", binModels[2]);
   writeMatrixToDisk("binModel3", binModels[3]);
   writeMatrixToDisk("binModel4", binModels[4]);
-
+  binScaleSizes.resize(0); // destroy
 
   // memory used
   //itsUsedMemoryMB = double(HostInfo::memoryUsed()/1024);
