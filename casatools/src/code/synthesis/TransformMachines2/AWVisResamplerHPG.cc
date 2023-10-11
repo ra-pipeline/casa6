@@ -112,19 +112,20 @@ namespace casa{
   // This is a global method, used in AWVRHPG::DataToGrid_impl().
   template <unsigned N>
   hpg::Gridder* initGridder2(const hpg::Device HPGDevice_l,
-						const uInt& NProcs,
-						const hpg::CFArray* cfArray_ptr,
-						const std::array<unsigned, 4>& grid_size,
-						const std::array<double, 2>& grid_scale,
-						const PolMapType& mNdx,
-						const PolMapType& mVals,
-						const PolMapType& conjMNdx,
-						const PolMapType& conjMVals,
-						const int& nAntenna,
-						const int& nChannel
-						// std::vector<std::array<int, N> > mueller_indexes,
-						// std::vector<std::array<int, N> > conjugate_mueller_indexes
-						)
+			     const uInt& NProcs,
+			     const hpg::CFArray* cfArray_ptr,
+			     const std::array<unsigned, 4>& grid_size,
+			     const std::array<double, 2>& grid_scale,
+			     const PolMapType& mNdx,
+			     const PolMapType& mVals,
+			     const PolMapType& conjMNdx,
+			     const PolMapType& conjMVals,
+			     const int& nAntenna,
+			     const int& nChannel,
+			     const unsigned& nVBsPerBucket
+			     // std::vector<std::array<int, N> > mueller_indexes,
+			     // std::vector<std::array<int, N> > conjugate_mueller_indexes
+			     )
   {
     //
     // FYI:  gridSize{(uInt)nx,(uInt)ny,(uInt)nGridPol,(uInt)nGridChan};
@@ -147,8 +148,10 @@ namespace casa{
       
       
       //size_t max_visibilities_batch_size = 351*2*1000;
-      size_t max_visibilities_batch_size = (nAntenna*(nAntenna-1)/2)*2*nChannel;
-      
+
+      unsigned nRows=(nAntenna*(nAntenna-1)/2)*2*nChannel;
+      size_t max_visibilities_batch_size = nRows*nVBsPerBucket;
+
       cerr << "Mueller indexes: initgridder2: " << endl;
       cerr << "M: " << endl;
       for(unsigned ir=0;ir<mueller_indexes.size();ir++)
@@ -204,9 +207,16 @@ namespace casa{
   {
     String hpgDevice="cuda";
     hpg::Device Device=hpg::Device::Cuda;
-    //hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice); // SB: Why was this diabled?!!
-    if (hpgDevice=="serial") Device=hpg::Device::Serial;
-    
+
+    hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
+    if      (hpgDevice=="cuda")    Device=hpg::Device::Cuda;
+    else if (hpgDevice=="serial")  Device=hpg::Device::Serial;
+    else
+      throw(
+	    SynthesisFTMachineError("HPGDEVICE env. var. setting incorrect: " +
+				    hpgDevice)
+	    );
+
     return std::make_tuple(hpgDevice,Device);
   }
   //
@@ -222,7 +232,16 @@ namespace casa{
   {
     LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","finalizeToSky(DCompelx)"));
     log_l << "Finalizing gridding..." << LogIO::POST;
-    
+    if (hpgVBBucket_p.counter() != 0)
+      {
+	log_l << "Sending the last of the " << hpgVBBucket_p.counter() << " data points!!!" << LogIO::POST;
+	// log_l << "nVisGridded_p<--in: " << nVisGridded_p << LogIO::POST;
+	griddingTime += sendData(hpgVBBucket_p, nVisGridded_p, nDataBytes_p,
+				 sizeofVisData_p, (HPGModelImageName_p != ""));
+	// log_l << "nVisGridded_p-->out: " << nVisGridded_p << LogIO::POST;
+	hpgGridder_p->fence();
+	assert(hpgVBBucket_p.size()==0);
+      }
     
     hpgGridder_p->shift_grid(ShiftDirection::FORWARD);
     hpgGridder_p->apply_grid_fft();
@@ -484,18 +503,31 @@ namespace casa{
     // std::vector<std::array<int, HPGNPOL> > mueller_indexes,conjugate_mueller_indexes;
     // makeMuellerIndexes<HPGNPOL>(mNdx, mVals, (uInt)nGridPol, mueller_indexes);
     // makeMuellerIndexes<HPGNPOL>(conjMNdx, conjMVals, (uInt)nGridPol, conjugate_mueller_indexes);
-    
-    uint nProcs = 2;
+    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","createHPG"));
+
+    int nProcs=2;
+
+    nProcs=refim::SynthesisUtils::getenv("NPROCS",nProcs);
+    log_l << "NPROCS: " << nProcs << endl;
+
+    // uint nProcs = 2;
     //    hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,nProcs,&cfArray_p, gridSize, gridScale,
     hpgGridder_p = initGridder2<HPGNPOL>(HPGDevice_p,nProcs,rwdcf_ptr_p.get(), gridSize, gridScale,
 					 mNdx,mVals,conjMNdx,conjMVals,
-					 nVBAntenna, nVBChannels);
+					 nVBAntenna, nVBChannels,nVBsPerBucket_p);
+
+    
+    unsigned nRows=(nVBAntenna*(nVBAntenna-1)/2);
+    log_l << "Resizing HPGVB Bucket: " << HPGNPOL << " " << nVBChannels << " " << nRows
+	  << " x " << nVBsPerBucket_p << endl;
+
+    hpgVBBucket_p.resize(HPGNPOL, nVBChannels, nRows*nVBsPerBucket_p);
+
     cerr << "Gridder initialized..." << endl;
     bool do_degrid;
     do_degrid = sendModelImage(HPGModelImageName_p,gridSize);
     if (do_degrid)
       {
-	LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","createHPG"));
 	log_l << "Running degrid_grid GPU kernel" << LogIO::POST;
       }
     return do_degrid;
@@ -560,6 +592,58 @@ namespace casa{
   }
   //
   //-----------------------------------------------------------------------------------
+  // Method to send the data to HPG
+  //
+  double AWVisResamplerHPG::sendData(HPGVisBufferBucket<HPGNPOL>& VBBucket,
+				     double& nVisGridded, long unsigned int& nDataBytes,
+				     //const uint& hpgVBNRows,
+				     const uint& sizeofVisData,
+				     const bool& do_degrid)
+  {
+    //if (VBBucket.isFull() && (hpgVBNRows>0))
+    //if (VBBucket.isFull() && (VBBucket.counter()>0))
+    if (VBBucket.counter()>0)
+      {
+	// Shrink the internal storage of the bucket to be length to
+	// which it is filled (so that unfilled content does not reach
+	// the gridder).
+	hpgVBBucket_p.shrink();
+
+
+	timer_p.mark();
+	unsigned nHPGVBRows = VBBucket.counter();
+
+	// cerr << nHPGVBRows << " " << VBBucket.totalUnits() << " " << VBBucket.size() << endl;
+	nVisGridded += nHPGVBRows*HPGNPOL;
+	nDataBytes += sizeofVisData*nHPGVBRows;
+
+	hpg::opt_t<hpg::Error> err;
+	//cerr << "HPG VB: " << hpgVBList_p[i].size() << endl;
+	if (do_degrid)
+	  err = hpgGridder_p->degrid_grid_visibilities(
+						       hpg::Device::OpenMP,
+						       //std::move(hpgVBList_p[i])
+						       std::move(VBBucket.hpgVB_p)
+						       );
+	else
+	  err = hpgGridder_p->grid_visibilities(
+						hpg::Device::OpenMP,
+						//std::move(hpgVBList_p[i])
+						std::move(VBBucket.hpgVB_p)
+						);
+	VBBucket.reset();
+	    
+	if (err)
+	  {
+	    LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","sendData"));
+	    log_l << "Failed hpg::" << ((do_degrid)?"degrid_grid_visibilities()":"grid_visibilities()")
+		  << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
+	  }
+      }
+    return timer_p.real();
+  }
+  //
+  //-----------------------------------------------------------------------------------
   // Template implementation for DataToGrid
   //
   template <class T>
@@ -602,68 +686,92 @@ namespace casa{
     //
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
 
-    std::vector<hpg::VisData<HPGNPOL> >
-      hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
-					vbs,
-					vb2CFBMap_p,
-					nGridPol, nGridChan, nVisPol,
-					rbeg, rend, startChan, endChan,
-					chanMap_p, polMap_p,
-					conjMNdx, conjMVals,
-					dphase_p,pointingOffsets,
-					cfsi_p);
-    
-    // Add to the list only if the hpgVB holds any data. This guard
-    // is required since in the loop below we also count the number
-    // visibilities gridded (the nVisGridded_p).
-
-    if (hpgVB.size() > 0)
-      hpgVBList_p.push_back(hpgVB);
-    
-    std::chrono::duration<double> thisVB_duration = std::chrono::steady_clock::now() - mkHPGVB_startTime;
-    
-    mkHPGVB_duration += thisVB_duration;
-
-    //     cerr << "Done making hpg::VisData<N> (" << thisVB_duration.count() << ")" << endl;
-    //
-    // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
-    // std::move() empties the storage of its argument.
-    //
-    timer_p.mark();
-    if (hpgVBList_p.size() >= maxVBList_p)
+    //    std::vector<hpg::VisData<HPGNPOL> > hpgVB;
+    // = makeHPGVisBuffer<HPGNPOL>(sumwt,
+    unsigned int hpgVBNRows =
+      makeHPGVisBuffer<HPGNPOL>(//hpgVB_p,
+				hpgVBBucket_p,
+				sumwt,
+				vbs,
+				vb2CFBMap_p,
+				nGridPol, nGridChan, nVisPol,
+				rbeg, rend, startChan, endChan,
+				chanMap_p, polMap_p,
+				conjMNdx, conjMVals,
+				dphase_p,pointingOffsets,
+				cfsi_p);
+				
+    //    cerr << "MkHPGVB: " << rbeg << " " << rend << " " << hpgVBNRows << " " << hpgVBBucket_p.filledUnits() << endl;
+    // Resize so that there are no unused VisData in the hpgVB at the end.
+    if (!hpgVBBucket_p.isFull())
       {
-	for(unsigned i=0;i<hpgVBList_p.size();i++)
-	  {
-	    nVisGridded_p += hpgVBList_p[i].size()*HPGNPOL;
-	    nDataBytes_p += sizeofVisData_p*hpgVBList_p[i].size();
-	    hpg::opt_t<hpg::Error> err;
-
-	    //cerr << "HPG VB: " << hpgVBList_p[i].size() << endl;
-	    if (do_degrid)
-	      {
-		err = hpgGridder_p->degrid_grid_visibilities(
-							     hpg::Device::OpenMP,
-							     std::move(hpgVBList_p[i])
-							     );
-	      }
-	    else
-	      {
-		err = hpgGridder_p->grid_visibilities(
-						      hpg::Device::OpenMP,
-						      std::move(hpgVBList_p[i])
-						      );
-	      }
-	    
-	    if (err)
-	      {
-		LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","DataToGrid_impl"));
-		log_l << "Failed hpg::" << ((do_degrid)?"degrid_grid_visibilities()":"grid_visibilities()")
-		      << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
-	      }
-	  }
-	hpgVBList_p.resize(0);
+	//	cerr << "VisData bucket not yet full. HPGList, hpgRows: " << hpgVB_p.size() << " " << hpgVBNRows << endl;
       }
-    griddingTime += timer_p.real();
+    else
+      {
+	// Add to the list only if the hpgVB holds any data. This guard
+	// is required since in the loop below we also count the number
+	// visibilities gridded (the nVisGridded_p).
+
+	// This makes a list of hpgVB by making a copy!  Ultimately,
+	// make a the hpgVBList a list of pointers to hpgVBBucket_p
+	// (of course, this needs some careful design thinking --
+	// perhaps meant for production rather than this "prototype").
+	// if (hpgVBBucket_p.size() > 0)
+	//   hpgVBList_p.push_back(hpgVBBucket_p.hpgVB_p);
+
+	// hpgVBBucket_p.reset();
+
+	std::chrono::duration<double> thisVB_duration = std::chrono::steady_clock::now() - mkHPGVB_startTime;
+    
+	mkHPGVB_duration += thisVB_duration;
+
+	//
+	// If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
+	// std::move() empties the storage of its argument.
+	//
+	//    if (hpgVBList_p.size() >= maxVBList_p)
+	griddingTime += sendData(hpgVBBucket_p, nVisGridded_p, nDataBytes_p,
+				 //hpgVBNRows,
+				 sizeofVisData_p, do_degrid);
+      }    
+    // if (hpgVBBucket_p.isFull() && (hpgVBNRows>0))
+    //   {
+    // 	timer_p.mark();
+    // 	// for(unsigned i=0;i<hpgVBList_p.size();i++)
+    // 	  {
+    // 	    //	    unsigned nHPGVBRows = hpgVBList_p[i].size()
+    // 	    unsigned nHPGVBRows = hpgVBBucket_p.size();
+
+    // 	    nVisGridded_p += nHPGVBRows*HPGNPOL;
+    // 	    nDataBytes_p += sizeofVisData_p*nHPGVBRows;
+
+    // 	    hpg::opt_t<hpg::Error> err;
+    // 	    //cerr << "HPG VB: " << hpgVBList_p[i].size() << endl;
+    // 	    if (do_degrid)
+    // 	      err = hpgGridder_p->degrid_grid_visibilities(
+    // 							   hpg::Device::OpenMP,
+    // 							   //std::move(hpgVBList_p[i])
+    // 							   std::move(hpgVBBucket_p.hpgVB_p)
+    // 							   );
+    // 	    else
+    // 	      err = hpgGridder_p->grid_visibilities(
+    // 						    hpg::Device::OpenMP,
+    // 						    //std::move(hpgVBList_p[i])
+    // 						    std::move(hpgVBBucket_p.hpgVB_p)
+    // 						    );
+    // 	    hpgVBBucket_p.reset();
+	    
+    // 	    if (err)
+    // 	      {
+    // 		LogIO log_l(LogOrigin("AWVisResamplerHPG[R&D]","DataToGrid_impl"));
+    // 		log_l << "Failed hpg::" << ((do_degrid)?"degrid_grid_visibilities()":"grid_visibilities()")
+    // 		      << " Error type: " << static_cast<int>(err->type()) << LogIO::SEVERE;
+    // 	      }
+    // 	    griddingTime += timer_p.real();
+    // 	  }
+    // 	  //	hpgVBList_p.resize(0);
+    //   }
     return;
   }
   //
@@ -711,21 +819,27 @@ namespace casa{
     cfb->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
     Matrix<Double> sumwt(IPosition(2,nGridPol,nGridChan));// This is not used for degridding
     bool useFlaggedData=true;
-    std::vector<hpg::VisData<HPGNPOL> >
-      hpgVB = makeHPGVisBuffer<HPGNPOL>(sumwt,
-					vbs,
-					vb2CFBMap_p,
-					nGridPol, nGridChan, nVisPol,
-					rbeg, rend, startChan, endChan,
-					chanMap_p, polMap_p,
-					conjMNdx, conjMVals,
-					dphase_p,pointingOffsets,
-					cfsi_p,useFlaggedData);
-    
+
+    //    std::vector<hpg::VisData<HPGNPOL> > hpgVB;
+    unsigned int hpgVBNRows = makeHPGVisBuffer<HPGNPOL>(hpgVB_p,
+							sumwt,
+							vbs,
+							vb2CFBMap_p,
+							nGridPol, nGridChan, nVisPol,
+							rbeg, rend, startChan, endChan,
+							chanMap_p, polMap_p,
+							conjMNdx, conjMVals,
+							dphase_p,pointingOffsets,
+							cfsi_p,useFlaggedData);
+
+    // Resize so that there are no unused VisData in the hpgVB at the end.
+    hpgVB_p.resize(hpgVBNRows);    
+    bool visDataBucketFull=(hpgVB_p.size()==hpgVBNRows);
+
     // Add to the list only if the hpgVB holds any data. This guard
     // is required since in the loop below we also count the number
     // visibilities gridded (the nVisGridded_p).
-    if (hpgVB.size() > 0) hpgVBList_p.push_back(hpgVB);
+    if (hpgVB_p.size() > 0) hpgVBList_p.push_back(hpgVB_p);
     
     std::chrono::duration<double> thisVB_duration = std::chrono::steady_clock::now() - mkHPGVB_startTime;
     
@@ -735,10 +849,14 @@ namespace casa{
     // If the vbsList_p is full, send the VBs loaded in vbsList_p for gridding, and empty vbsList_p.
     // std::move() empties the storage of its argument.
     //
-    timer_p.mark();
 
+    if (!visDataBucketFull)
+      {
+	cerr << "VisData bucket not yet full. " << hpgVB_p.size() << " " << hpgVBNRows << endl;
+      }
     if (hpgVBList_p.size() >= maxVBList_p)
       {
+	timer_p.mark();
 	for(unsigned i=0;i<hpgVBList_p.size();i++)
 	  {
 	    nVisGridded_p += hpgVBList_p[i].size()*HPGNPOL;
@@ -774,10 +892,10 @@ namespace casa{
 		makeCASAVisBuffer<HPGNPOL>(//nVisRow, nVisChan, nVisPol,
 					   polMap_p, vbs, hpgModelVis);
 	      }
+	    griddingTime += timer_p.real();
 	  }
 	hpgVBList_p.resize(0);
       }
-    griddingTime += timer_p.real();
     return;
   }
   //
