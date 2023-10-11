@@ -76,6 +76,7 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
 			const Bool psTermOn= true,
 			const Bool mTermOn= false,
 			const Bool wbAWP= true,
+			const Bool fmAWP= false,
 			const String cfCache= "testCF.cf",
 			const Bool doPointing= false,
 			const Bool doPBCorr= true,
@@ -108,7 +109,7 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
   // String telescopeName=msoc.telescopeName()(0);
   CountedPtr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
 									 aTermOn,
-									 psTermOn, true, mTermOn, wbAWP,
+										psTermOn, true, mTermOn, wbAWP,false,
 									 false);
    CountedPtr<refim::PointingOffsets> po = new refim::PointingOffsets();
    po->setOverSampling(awConvFunc->getOversampling());
