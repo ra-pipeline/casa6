@@ -1223,7 +1223,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					       vb,
 					       dPAQuant,
 					       chanMap,polMap,pointingOffsets_p);
->>>>>>> rattler_get_6:casatools/src/code/synthesis/TransformMachines2/AWProjectFT.cc
+
 
     if (cfSource == CFDefs::NOTCACHED)
       {

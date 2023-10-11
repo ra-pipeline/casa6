@@ -122,7 +122,7 @@ void createAWPFTMachine(const String ftmName,
   // String telescopeName=msoc.telescopeName()(0);
   CountedPtr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
 									 aTermOn,
-									 psTermOn, true, mTermOn, wbAWP,
+										psTermOn, true, mTermOn, wbAWP, false,
 									 false);
    CountedPtr<refim::PointingOffsets> po = new refim::PointingOffsets();
    po->setOverSampling(awConvFunc->getOversampling());
