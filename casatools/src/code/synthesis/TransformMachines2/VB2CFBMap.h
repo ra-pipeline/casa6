@@ -28,21 +28,21 @@
 #ifndef SYNTHESIS_TRANSFORM2_VB2CFBMAP_H
 #define SYNTHESIS_TRANSFORM2_VB2CFBMAP_H
 
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Vector.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/BaselineType.h>
-#include <casa/Utilities/CountedPtr.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Images/TempImage.h>
+#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Images/TempImage.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 #include <synthesis/TransformMachines2/Utils.h>
-#include <casa/OS/Timer.h>
+#include <casacore/casa/OS/Timer.h>
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
  namespace refim{
@@ -52,15 +52,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    public:
      VB2CFBMap();
      
-     ~VB2CFBMap() 
-     {
-       LogIO log_l(LogOrigin("VB2CFBMap", "~VB2CFMap[R&D]"));
-
-       log_l << "Total extra cost of heterogeneous array pointing correction = " << totalCost_p << "sec.  Total VBs processed =  " << totalVB_p << 
-	 ". The pointingoffsetsigdev used was = "<< sigmaDev <<LogIO::POST;
-       
-     };
+     ~VB2CFBMap() {adios();};
      
+     void adios();
      VB2CFBMap& operator=(const VB2CFBMap& other);
      const casacore::CountedPtr<CFBuffer >& operator[](const int& i) {return vb2CFBMap_p[i];};
      
@@ -109,6 +103,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      Vector<int> maxCFShape_p;
      casacore::Timer timer_p;
      float totalCost_p, totalVB_p;
+     casacore::Bool  computePhaseScreen_p;
    };
  }
 }

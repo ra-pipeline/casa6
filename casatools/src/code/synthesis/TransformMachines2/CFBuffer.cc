@@ -28,8 +28,8 @@
 #include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <casacore/casa/Utilities/BinarySearch.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <casa/Utilities/Assert.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/casa/Utilities/Assert.h>
 
 using namespace casacore;
 using namespace casa::vi;
@@ -552,9 +552,9 @@ namespace casa{
 
     
     // cerr << "CFBuffer::initMaps: " 
-    // 	 << freqSelection << endl
-    // 	 << freqValues_p << endl
-    // 	 << freqNdxMap_p << endl
+    // 	 << freqSelection << endl << endl
+    // 	 << freqValues_p << endl << endl
+    // 	 << freqNdxMap_p << endl<< endl
     // 	 << conjFreqNdxMap_p << endl;
 
   }
