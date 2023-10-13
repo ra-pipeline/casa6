@@ -28,17 +28,17 @@
 #ifndef SYNTHESIS_TRANSFORM2_CFBUFFER_H
 #define SYNTHESIS_TRANSFORM2_CFBUFFER_H
 #include <synthesis/TransformMachines/SynthesisError.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <synthesis/TransformMachines2/CFDefs.h>
 #include <synthesis/TransformMachines/CFCell.h>
 #include <synthesis/TransformMachines2/Utils.h>
-#include <images/Images/ImageInterface.h>
-#include <casa/Utilities/CountedPtr.h>
-#include <casa/Utilities/Sort.h>
-#include <casa/Logging/LogOrigin.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/Sort.h>
+#include <casacore/casa/Logging/LogOrigin.h>
 #include <msvis/MSVis/VisBuffer2.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogIO.h>
 
 //
 // <summary> defines interface for the storage for convolution functions </summary>
@@ -251,14 +251,14 @@ using namespace casa::vi;
     
     inline casacore::Int nearestWNdx(const casacore::Double& wVal) 
     {
-      //      return SynthesisUtils::nint(sqrt(wValIncr_p*abs(wVal)));
-      // cerr << " sqrt(wValIncr_p*abs(wVal)) : "<< sqrt(wValIncr_p*abs(wVal)) << " wVal : "<<wVal << " wndxold : "<<  max(0,min((int)(sqrt(wValIncr_p*abs(wVal))),(int)wValues_p.nelements())-1) << " wNdx : " << max(0,(int)round(sqrt(wValIncr_p*abs(wVal)))) << endl;
-      // return max(0,min((int)(sqrt(wValIncr_p*abs(wVal))),(int)wValues_p.nelements())-1);
-      return max(0,min((int)round(sqrt(wValIncr_p*abs(wVal))),(int)(wValues_p.nelements()-1)));
-      // Int ndx=(int)(sqrt(wValIncr_p*abs(wVal)));
-      // if ((uInt)ndx >= wValues_p.nelements())
-      // 	cerr << endl << endl << ndx << " " <<  wVal << " " << wValIncr_p << endl << endl;
-      // return min(ndx,wValues_p.nelements()-1);
+      return max(0,
+		 min(
+		     (int)round(sqrt(wValIncr_p*abs(wVal))),
+		     (int)(wValues_p.nelements()-1)
+		     )
+		 ); // CAS-13191
+      //return max(0,min((int)round(sqrt(abs(wVal)/wValIncr_p)),(int)(wValues_p.nelements()-1))); // CAS-13191
+
     }
     
     casacore::Double nearest(casacore::Bool& found, const casacore::Double& val, const casacore::Vector<casacore::Double>& valList, const casacore::Double& incr);
@@ -411,6 +411,7 @@ using namespace casa::vi;
 
     int getMaxCFSize();
     bool finitePointingOffsets();
+    casacore::Double wValIncr_p, freqValIncr_p;
     //
     //============================= Protected Parts ============================
     //------------------------------------------------------------------
@@ -424,9 +425,8 @@ using namespace casa::vi;
     //
     casacore::Cube<casacore::CountedPtr<CFCell> > cfCells_p;// freqValues x wValues x muellerElements
     casacore::Vector<casacore::Double> wValues_p, freqValues_p;
-    // PolMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
-    PMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
-    casacore::Double wValIncr_p, freqValIncr_p;
+    PolMapType muellerElements_p, muellerElementsIndex_p,conjMuellerElements_p,conjMuellerElementsIndex_p; 
+
     MuellerMatrixType muellerMask_p;
     
     casacore::Int nPol_p, nChan_p, nW_p, maxXSupport_p, maxYSupport_p;

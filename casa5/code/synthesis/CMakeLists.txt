@@ -27,6 +27,12 @@ FLEX_TARGET (CalLibraryGram CalLibrary/CalLibraryGram.ll ${CMAKE_CURRENT_BINARY_
 include_directories (${CMAKE_CURRENT_BINARY_DIR}
                      "/usr/include/eigen3")
 
+include_directories (/home/gpuhost001/mpokorny/casa_hpg/include)
+#include_directories (/home/yaghan3/sanjay/HPG_SB/include)
+#include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
+include_directories (/home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.sb_sandbox)
+
+
 casa_add_library( synthesis
  TransformMachines2/Utils.cc
   TransformMachines2/BeamSkyJones.cc
@@ -68,8 +74,16 @@ casa_add_library( synthesis
  TransformMachines2/PhaseGrad.cc
  TransformMachines2/AWConvFunc.cc
   TransformMachines2/PolOuterProduct.cc
+
   TransformMachines2/PolarizationMapper.cc
-  TransformMachines2/AWVisResampler.cc		
+  TransformMachines2/AWVisResampler.cc
+  TransformMachines2/AWVisResamplerHPG.cc
+  TransformMachines2/MakeCFArray.cc
+# TransformMachines2/hpg.hpp
+# TransformMachines2/hpg_export.h
+# TransformMachines2/hpg_config.hpp
+# TransformMachines2/hpg_impl.hpp
+
   TransformMachines2/VB2CFBMap.cc
  TransformMachines2/ZernikePolyCalc.cc
   TransformMachines2/ZernikeCalc.cc	
@@ -745,7 +759,12 @@ install (FILES
 	TransformMachines2/AWProjectFT.h
 	TransformMachines2/AWProjectWBFT.h
 	TransformMachines2/AWProjectWBFTNew.h
+	TransformMachines2/AWProjectWBFTHPG.h
 	TransformMachines2/AWVisResampler.h
+	TransformMachines2/ThreadCoordinator.h
+	TransformMachines2/AWVisResamplerHPG.h
+	TransformMachines2/MakeCFArray.h
+	TransformMachines2/MyCFArrayShape.h
 	TransformMachines2/AzElAperture.h
 	TransformMachines2/BeamSkyJones.h
 	TransformMachines2/BriggsCubeWeightor.h
@@ -780,6 +799,7 @@ install (FILES
 	TransformMachines2/TabulatedConvFunc.h
 	TransformMachines2/Utils.h
 	TransformMachines2/VBStore.h
+	TransformMachines2/VBStoreHPG.h
 	TransformMachines2/VB2CFBMap.h
 	TransformMachines2/ZernikePolyCalc.h
 	TransformMachines2/ZernikeCalc.h	
@@ -884,6 +904,9 @@ install (FILES
 	Utilities/SDPosInterpolator.h
 	DESTINATION include/casacode/synthesis/Utilities
 	)
+
+##SET(CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} -lhpg")
+
 casa_add_executable( synthesis casasplit apps/casasplit/casasplit.cc )
 casa_add_executable( synthesis imageconcat apps/utils/imageconcat.cc )
 casa_add_demo( synthesis ImagerObjects/test/dMPICubeImager.cc TransformMachines2/test/MakeMS.cc )
@@ -942,6 +965,7 @@ casa_add_test( synthesis CalLibrary/test/tCalLibraryParse.cc )
 casa_add_unit_test( MODULES synthesis SOURCES MeasurementEquations/test/tAntennaResponses.cc )
 casa_add_unit_test( MODULES synthesis SOURCES MeasurementEquations/test/tPredictComp.cc TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tAWPFTM.cc TransformMachines2/test/MakeMS.cc )
+
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tFTMachine.cc TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tCubeBriggsWeightor.cc TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tGridFT.cc TransformMachines2/test/MakeMS.cc )
@@ -949,6 +973,7 @@ casa_add_unit_test( MODULES synthesis SOURCES TransformMachines/test/tPBMath1DEV
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSynthesisImager.cc  TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES Parallel/test/tApplicator.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSynthesisImagerVi2.cc  TransformMachines2/test/MakeMS.cc )
+casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tAWProjectCube.cc  TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSIMakeImage.cc  TransformMachines2/test/MakeMS.cc )
 casa_add_unit_test( MODULES synthesis SOURCES Utilities/test/tFFT2D.cc  )
 casa_add_unit_test( MODULES synthesis SOURCES CalTables/test/tCTPatchedInterp.cc )
@@ -956,7 +981,7 @@ casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tLabelandFindRe
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tLabelandFindRegionsFullCube.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tBinaryDilation.cc )
 casa_add_unit_test( MODULES synthesis SOURCES ImagerObjects/test/tSkipChannels.cc )
-
+casa_add_unit_test( MODULES synthesis SOURCES TransformMachines2/test/tHPG.cc )
 
 
 casa_add_google_test( MODULES mstransform SOURCES ../mstransform/MSTransform/test/tMSTransformIterator.cc  ../msvis/MSVis/test/TestUtilsTVI.cc ../msvis/MSVis/test/MsFactory.cc)

@@ -1,9 +1,84 @@
+//# FTMachine.cc: Implementation of FTMachine class
+//# Copyright (C) 1997-2016
+//# Associated Universities, Inc. Washington DC, USA.
+//#
+//# This library is free software; you can redistribute it and/or modify it
+//# under the terms of the GNU General Public License as published by
+//# the Free Software Foundation; either version 2 of the License, or (at your
+//# option) any later version.
+//#
+//# This library is distributed in the hope that it will be useful, but WITHOUT
+//# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+//# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library General Public
+//# License for more details.
+//#
+//# You should have received a copy of the GNU General Public License
+//# along with this library; if not, write to the Free Software Foundation,
+//# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
+//#
+//# Correspondence concerning AIPS++ should be addressed as follows:
+//#        Internet email: aips2-request@nrao.edu.
+//#        Postal address: AIPS++ Project Office
+//#                        National Radio Astronomy Observatory
+//#                        520 Edgemont Road
+//#                        Charlottesville, VA 22903-2475 USA
+//#
+//# $Id$
+#include <cmath>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/casa/Quanta/UnitMap.h>
+#include <casacore/casa/Quanta/UnitVal.h>
+#include <casacore/measures/Measures/Stokes.h>
+#include <casacore/casa/Quanta/Euler.h>
+#include <casacore/casa/Quanta/RotMatrix.h>
+#include <casacore/measures/Measures/MFrequency.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/Projection.h>
+#include <casacore/lattices/Lattices/LatticeLocker.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <synthesis/TransformMachines2/FTMachine.h>
+#include <synthesis/TransformMachines2/SkyJones.h>
+#include <synthesis/TransformMachines2/VisModelData.h>
+#include <synthesis/TransformMachines2/BriggsCubeWeightor.h>
+#include <casacore/scimath/Mathematics/RigidVector.h>
+#include <synthesis/TransformMachines/StokesImageUtil.h>
+#include <synthesis/TransformMachines2/Utils.h>
+#include <msvis/MSVis/VisibilityIterator2.h>
+#include <msvis/MSVis/VisBuffer2.h>
+#include <msvis/MSVis/StokesVector.h>
+#include <msvis/MSVis/MSUtil.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/images/Images/ImageUtilities.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Arrays/ArrayIter.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/MatrixMath.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/MatrixIter.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/BinarySearch.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/scimath/Mathematics/NNGridder.h>
+#include <casacore/scimath/Mathematics/ConvolveGridder.h>
+#include <casacore/measures/Measures/UVWMachine.h>
+>>>>>>> rattler_get_6
 
-#include <casa/System/ProgressMeter.h>
+#include <casacore/casa/System/ProgressMeter.h>
 
-#include <casa/OS/Timer.h>
-#include <casa/sstream.h>
-#include <casa/iostream.h>
+#include <casacore/casa/OS/Timer.h>
+#include <sstream>
+#include <iostream>
 #include <iomanip>
 using namespace casacore;
 namespace casa{//# CASA namespace
@@ -26,7 +101,7 @@ using namespace casa::vi;
 			   pointingDirCol_p("DIRECTION"),
 			   cfStokes_p(), cfCache_p(), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(), 
 			   canComputeResiduals_p(false), toVis_p(true), 
-                           numthreads_p(-1), pbLimit_p(0.05),sj_p(0), cmplxImage_p( ), vbutil_p(), phaseCenterTime_p(-1.0), doneThreadPartition_p(-1), briggsWeightor_p(nullptr), tempFileNames_p(0)
+        numthreads_p(-1), pbLimit_p(0.05),sj_p(0), cmplxImage_p( ), vbutil_p(), phaseCenterTime_p(-1.0), doneThreadPartition_p(-1), briggsWeightor_p(nullptr), tempFileNames_p(0), ftmType_p(FTMachine::CORRECTED), avgPBReady_p(false)
   {
     spectralCoord_p=SpectralCoordinate();
     isPseudoI_p=false;
@@ -48,7 +123,7 @@ using namespace casa::vi;
     pointingDirCol_p("DIRECTION"),
     cfStokes_p(), cfCache_p(cfcache), cfs_p(), cfwts_p(), cfs2_p(), cfwts2_p(),
     convFuncCtor_p(cf),canComputeResiduals_p(false), toVis_p(true), numthreads_p(-1), 
-    pbLimit_p(0.05),sj_p(0), cmplxImage_p( ), vbutil_p(), phaseCenterTime_p(-1.0), doneThreadPartition_p(-1), briggsWeightor_p(nullptr), tempFileNames_p(0)
+    pbLimit_p(0.05),sj_p(0), cmplxImage_p( ), vbutil_p(), phaseCenterTime_p(-1.0), doneThreadPartition_p(-1), briggsWeightor_p(nullptr), tempFileNames_p(0), ftmType_p(FTMachine::CORRECTED), avgPBReady_p(false)
   {
     spectralCoord_p=SpectralCoordinate();
     isPseudoI_p=false;
@@ -156,6 +231,8 @@ using namespace casa::vi;
       mtype_p=other.mtype_p;
       briggsWeightor_p=other.briggsWeightor_p;
       ft_p=other.ft_p;
+      ftmType_p = other.ftmType_p;
+      avgPBReady_p = other.avgPBReady_p;
     };
     return *this;
   };
@@ -424,8 +501,69 @@ using namespace casa::vi;
         logIO() << "Illegal Channel Map: " << chanMap << LogIO::EXCEPTION;
       }
 
+// <<<<<<< HEAD:casa5/code/synthesis/TransformMachines2/FTMachine.cc
+//       // Polarization map
+//       Int stokesIndex=coords.findCoordinate(Coordinate::STOKES);
+//       AlwaysAssert(stokesIndex>-1, AipsError);
+//       StokesCoordinate stokesCoord=coords.stokesCoordinate(stokesIndex);
+//       Vector<Stokes::StokesTypes> visPolMap(vb.getCorrelationTypesSelected());
+//       nvispol=visPolMap.nelements();
+//       AlwaysAssert(nvispol>0, AipsError);
+//       polMap.resize(nvispol);
+//       polMap=-1;
+//       Int pol=0;
+//       Bool found=false;
+//       // First we try matching Stokes in the visibilities to
+//       // Stokes in the image that we are gridding into.
+//       for (pol=0;pol<nvispol;pol++) {
+//         Int p=0;
+//         if(stokesCoord.toPixel(p, Stokes::type(visPolMap(pol)))) {
+//         	AlwaysAssert(p<npol, AipsError);
+//         	polMap(pol)=p;
+//         	found=true;
+//         }
+//       }
+//       // If this fails then perhaps we were looking to grid I
+//       // directly. If so then we need to check that the parallel
+//       // hands are present in the visibilities.
+//       if(!found) {
+//     	  Int p=0;
+//     	  if(stokesCoord.toPixel(p, Stokes::I)) {
+//     		  polMap=-1;
+//     		  if(vb.polarizationFrame()==MSIter::Linear) {
+//     			  p=0;
+//     			  for (pol=0;pol<nvispol;pol++) {
+//     				  if(Stokes::type(visPolMap(pol))==Stokes::XX)
+//     				  {polMap(pol)=0;p++;found=true;};
+//     				  if(Stokes::type(visPolMap(pol))==Stokes::YY)
+//     				  {polMap(pol)=0;p++;found=true;};
+//     			  }
+//         	}
+//         	else {
+//         		p=0;
+//         		for (pol=0;pol<nvispol;pol++) {
+//         			if(Stokes::type(visPolMap(pol))==Stokes::LL)
+//         			{polMap(pol)=0;p++;found=true;};
+//         			if(Stokes::type(visPolMap(pol))==Stokes::RR)
+//         			{polMap(pol)=0;p++;found=true;};
+//         		}
+//         	}
+//     		if(!found) {
+//     			logIO() <<  "Cannot find polarization map: visibility polarizations = "
+//     					<< visPolMap << LogIO::EXCEPTION;
+//     		}
+//     	else {
+    		
+//     		//logIO() << LogIO::DEBUGGING << "Transforming I only" << LogIO::POST;
+//     	}
+//     	  };
+//       }
+//       // logIO() //<< LogIO::DEBUGGING
+//       // 	      << "Polarization map = "<< polMap
+//       // 	      << LogIO::POST;
+// =======
+// >>>>>>> CAS-13857-WITH-HPG:casatools/src/code/synthesis/TransformMachines2/FTMachine.cc
 
-      
       initPolInfo(vb);
       Vector<Int> intpolmap(visPolMap_p.nelements());
       for (uInt kk=0; kk < intpolmap.nelements(); ++kk){
@@ -433,7 +571,8 @@ using namespace casa::vi;
       }
       pop_p->initCFMaps(intpolmap, polMap);
 
-      //cerr << "initmaps polmap "<< polMap << endl;
+      
+
 
 
       
@@ -621,12 +760,12 @@ using namespace casa::vi;
         // e.g.
         
         
-        flags.resize(modflagCube.shape());
-        flags=0;
-        //flags(vb.flagCube())=true;
+	flags.resize(modflagCube.shape());
+	flags=0;
+	flags(vb.flagCube())=true;
 	
 	flags(modflagCube)=true;
-	
+
         weight.reference(wt);
         interpVisFreq_p.resize();
         interpVisFreq_p=lsrFreq_p;
@@ -1753,6 +1892,7 @@ using namespace casa::vi;
      // doConversion_p[spw]=freqFrameValid_p;
 
       if(lsrFreq.nelements() ==0){
+        matchPol(vb);
         return false;
       }
       lsrFreq_p.resize(lsrFreq.nelements());
@@ -1844,6 +1984,7 @@ using namespace casa::vi;
   	<<      " of ms " << vb.msId() << " is not being used "
   	<< LogIO::WARN << LogIO::POST;
         */
+        matchPol(vb); ///sometimes the polmap is needed even if chanmap failed
         return false;
       }
 
@@ -2466,9 +2607,9 @@ using namespace casa::vi;
 	
 	// Take sumWeights from corrToStokes here....
         LatticeLocker lock1 (*(imstore->sumwt()), FileLocker::Write);
-        Matrix<Float> sumWeightStokes((imstore->sumwt())->shape()(2), (imstore->sumwt())->shape()(3));
-        
-        //  convertArray(sumWtComp, sumWeights);
+        Bool donesumwt=(max(imstore->sumwt()->get()) > 0.0);
+        if(!donesumwt){
+          Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
         CoordinateSystem incoord=image->coordinates();
         CoordinateSystem outcoord=imstore->sumwt()->coordinates();
         StokesImageUtil::ToStokesSumWt(sumWeightStokes, sumWeights, outcoord, incoord);
@@ -2481,10 +2622,11 @@ using namespace casa::vi;
         sumWtArr(blc, trc).reform(sumWeightStokes.shape())=sumWeightStokes;
         
 	//StokesImageUtil::ToStokesSumWt( sumWeightStokes, sumWeights );
-	AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeightStokes.shape()[0] ) && 
+		AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeightStokes.shape()[0] ) && 
 		      ((imstore->sumwt())->shape()[3] == sumWeightStokes.shape()[1] ) , AipsError );
 
-	(imstore->sumwt())->put( sumWeightStokes.reform((imstore->sumwt())->shape()) );
+		(imstore->sumwt())->put( sumWeightStokes.reform((imstore->sumwt())->shape()) );
+        }
         imstore->sumwt()->unlock();
 	
       }
@@ -2548,6 +2690,89 @@ using namespace casa::vi;
     return;
   };
 
+/////------------------------------------------------
+void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
+				   CountedPtr<SIImageStore> imstore  )				   
+  {
+    // Check vector lengths. 
+    AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
+
+    Matrix<Float> sumWeights;
+
+    //------------------------------------------------------------------------------------
+    // Straightforward case. No extra primary beams. No image mosaic
+    if(sj_p.nelements() == 0 ) 
+      {
+       
+        
+	if( useWeightImage()  ) {
+          if( name().contains("Mosaic") ){
+              finalizeToSky();
+            }
+          LatticeLocker lock1 (*(imstore->weight()), FileLocker::Write);
+	  getWeightImage( *(imstore->weight())  , sumWeights);
+          imstore->weight()->unlock();
+
+	  // Fill weight image only once, during PSF generation. Remember.... it is normalized only once
+	  // during PSF generation.
+	}
+	if(sumWeights.nelements() >0){
+          // Take sumWeights from corrToStokes here....
+          LatticeLocker lock1 (*(imstore->sumwt()), FileLocker::Write);
+          Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
+          StokesImageUtil::ToStokesSumWt( sumWeightStokes, sumWeights );
+          
+          AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeightStokes.shape()[0] ) && 
+                        ((imstore->sumwt())->shape()[3] == sumWeightStokes.shape()[1] ) , AipsError );
+          
+          (imstore->sumwt())->put( sumWeightStokes.reform((imstore->sumwt())->shape()) );
+          imstore->sumwt()->unlock();
+        }
+	
+      }
+    //------------------------------------------------------------------------------------
+    // Image Mosaic only :  Multiply the residual, and weight image by the PB.
+    else 
+      {
+      
+      // Now, do the same with the weight image and sumwt ( only on the first pass )
+	{
+	  SubImage<Float>  weightImage(  *(imstore->weight()) , true);
+	  TempImage<Float> temp(weightImage.shape(), weightImage.coordinates());
+	  getWeightImage(temp, sumWeights);
+
+	  for (uInt k=0; k < sj_p.nelements(); ++k){
+	    (sj_p(k))->applySquare(temp,temp, vb, -1);
+	  }
+
+	  LatticeExpr<Float> addToWgt( weightImage + temp );
+	  weightImage.copyData(addToWgt);
+	  
+	  AlwaysAssert( ( (imstore->sumwt())->shape()[2] == sumWeights.shape()[0] ) && 
+			((imstore->sumwt())->shape()[3] == sumWeights.shape()[1] ) , AipsError );
+
+	  SubImage<Float>  sumwtImage(  *(imstore->sumwt()) , true);
+	  TempImage<Float> temp2(sumwtImage.shape(), sumwtImage.coordinates());
+	  temp2.put( sumWeights.reform(sumwtImage.shape()) );
+	  LatticeExpr<Float> addToWgt2( sumwtImage + temp2 );
+	  sumwtImage.copyData(addToWgt2);
+	  
+	  //cout << "In finalizeGridCoreMos : sumwt : " << sumwtImage.get() << endl;
+	  
+	}
+
+      }
+    //------------------------------------------------------------------------------------
+
+
+    
+    return;
+  };
+
+
+
+  
+/////-----------------------------------------------
   Bool FTMachine::changedSkyJonesLogic(const vi::VisBuffer2& vb, Bool& firstRow, Bool& internalRow)
   {
     firstRow=false;
@@ -2567,7 +2792,20 @@ using namespace casa::vi;
     }
     return (firstRow || internalRow) ;
   }
-  void FTMachine::setCFCache(CountedPtr<CFCache>& /*cfc*/, const Bool /*loadCFC*/) 
+
+  std::shared_ptr<std::complex<double>> FTMachine::getGridPtr(size_t& size) const
+  {
+    size = 0;
+    return std::shared_ptr<std::complex<double>>();
+  }
+
+  std::shared_ptr<double> FTMachine::getSumWeightsPtr(size_t& size) const
+  {
+    size = 0;
+    return std::shared_ptr<double>();
+  }
+
+  void FTMachine::setCFCache(CountedPtr<CFCache>& /*cfc*/, const Bool /*loadCFC*/)
   {
     throw(AipsError("FTMachine::setCFCache() directly called!"));
   }

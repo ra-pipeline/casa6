@@ -25,30 +25,30 @@
 //#
 //# $Id$
 
-#include <casa/Exceptions/Error.h>
-#include <casa/iostream.h>
-#include <casa/sstream.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <iostream>
+#include <sstream>
 
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
 
-#include <casa/Logging.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
 
-#include <casa/OS/DirectoryIterator.h>
-#include <casa/OS/File.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/OS/DirectoryIterator.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/casa/OS/Path.h>
 
-#include <casa/OS/HostInfo.h>
+#include <casacore/casa/OS/HostInfo.h>
 
-#include <images/Images/TempImage.h>
-#include <images/Images/SubImage.h>
-#include <images/Regions/ImageRegion.h>
-#include <lattices/Lattices/LatticeLocker.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/SubImage.h>
+#include <casacore/images/Regions/ImageRegion.h>
+#include <casacore/lattices/Lattices/LatticeLocker.h>
 #include <synthesis/ImagerObjects/CubeMinorCycleAlgorithm.h>
 #include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
 #include <synthesis/ImagerObjects/SynthesisDeconvolver.h>
@@ -220,6 +220,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsFastNoise = decpars.fastnoise;
 	      itsIsInteractive = decpars.interactive;
         itsNsigma = decpars.nsigma;
+        itsNoRequireSumwt = decpars.noRequireSumwt;
       }
     catch(AipsError &x)
       {
@@ -247,7 +248,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /////IMPORTANT initMinorCycle has to be called before setupMask...that order has to be kept !
 
     if(!itsImages)
-      itsImages=makeImageStore(itsImageName);
+      itsImages=makeImageStore(itsImageName, itsNoRequireSumwt);
     //For cubes as we are not doing a post major cycle residual automasking
     //Force recalculation of robust stats to update nsigmathreshold with
     //most recent residual
@@ -367,7 +368,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
           os<<LogIO::DEBUG1<<"Calling calcRobustRMS .. "<<LogIO::POST;
           robustrms = itsImages->calcRobustRMS(medians, itsPBMask, itsFastNoise);
+// <<<<<<< HEAD:casa5/code/synthesis/ImagerObjects/SynthesisDeconvolver.cc
+//           itsImages->releaseLocks();
+//           os<< LogIO::NORMAL << "time for calcRobustRMS:  real "<< timer.real() << "s ( user " << timer.user() 
+// =======
           os<< LogIO::NORMAL << "time for calcRobustRMS:  real "<< timer.real() << "s ( user " << timer.user()
+// >>>>>>> CAS-13857-WITH-HPG:casatools/src/code/synthesis/ImagerObjects/SynthesisDeconvolver.cc
              <<"s, system "<< timer.system() << "s)" << LogIO::POST;
           //reset itsRobustStats
           //cerr << "medians " << medians << " pbmask " << itsPBMask << endl;
@@ -507,9 +513,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  iterRec.get("iterdone",iterdone);
 	}
       else throw(AipsError("SD::interactiveGui() needs valid niter, cycleniter, threshold to start up."));
-
-      if( ! itsImages ) itsImages = makeImageStore( itsImageName );
-
+      
+      if( ! itsImages ) itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
+      
       //      SDMaskHandler masker;
       String strthresh = String::toString(threshold)+"Jy";
       String strcycthresh = String::toString(cyclethreshold)+"Jy";
@@ -840,7 +846,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( ! itsImages )
       {
-	itsImages = makeImageStore( itsImageName );
+	itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
       }
 
     SynthesisUtilMethods::getResource("Restoration");
@@ -932,7 +938,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( ! itsImages )
       {
-	itsImages = makeImageStore( itsImageName );
+	itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
       }
 
     itsDeconvolver->pbcor(itsImages);
@@ -946,13 +952,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ////    Internal Functions start here.  These are not visible to the tool layer.
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename )
+  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename, Bool noRequireSumwt )
   {
     std::shared_ptr<SIImageStore> imstore;
     if( itsDeconvolver->getAlgorithmName() == "mtmfs" )
-      {  imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true ) ); }
+      {  imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true, noRequireSumwt ) ); }
     else
-      {  imstore.reset( new SIImageStore( imagename, true ) ); }
+      {  imstore.reset( new SIImageStore( imagename, true, noRequireSumwt ) ); }
 
     return imstore;
 
@@ -1037,7 +1043,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  os << "[" << itsImages->getName() << "] Setting up a PB based mask" << LogIO::POST;
           itsMaskHandler->makePBMask(itsImages, itsPBMask);
         }
-
+        itsImages->releaseLocks();
 	os << "----------------------------------------------------------------------------------------------------------------------------------------" << LogIO::POST;
 
       } else {
@@ -1118,6 +1124,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        //cerr <<this << " SETAutoMask " << itsRobustStats << endl;
        //cerr << "SUM of chanFlag AFTER " << ntrue(itsChanFlag) << endl;
      }
+     itsImages->releaseLocks();
   }
 
   // check if restoring beam is reasonable
@@ -1126,8 +1133,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os( LogOrigin("SynthesisDeconvolver","checkRestoringBeam",WHERE) );
     //check for a bad restoring beam
     GaussianBeam beam;
-
-    if( ! itsImages ) itsImages = makeImageStore( itsImageName );
+    
+    if( ! itsImages ) itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
     ImageInfo psfInfo = itsImages->psf()->imageInfo();
     if (psfInfo.hasSingleBeam()) {
       beam = psfInfo.restoringBeam();
@@ -1223,6 +1230,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	outRec.define(*it, tmp(IPosition(2, 0, chanBeg), IPosition(2, tmp.shape()[0]-1, chanEnd)));
       }
     }
+
+    // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
+    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    itsImages->releaseImage( resimg );
+
     //cerr <<"chanbeg " << chanBeg << " chanend " << chanEnd << endl;
     //cerr << "GETSUB " << outRec << endl;
     return outRec;
@@ -1252,6 +1264,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	itsRobustStats.define(*it, outvec);
       }
     }
+
+    // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
+    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    itsImages->releaseImage( resimg );
 
     //cerr << "SETT " << itsRobustStats << endl;
     //cerr << "SETT::ItsRobustStats " << Vector<Double>(itsRobustStats.asArrayDouble("min")) << endl;
