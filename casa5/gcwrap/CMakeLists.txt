@@ -51,6 +51,8 @@ add_definitions ("-DWITHOUT_BOOST")
 add_definitions(-DUSE_THREADS)                 # new casacore requirement:
                                                # https://github.com/casacore/casacore/commit/2184df898452e1de695a04eb2e785419f707434c
 
+option(USE_CXX11_ABI "Build with C++11 ABI" OFF)
+
 set( CASA_svngen ${CMAKE_SOURCE_DIR}/install/generate-gitinfo )
 execute_process( COMMAND %{CASA_svngen} "u=+%a %Y/%m/%d %H:%M:%S UTC"
                  OUTPUT_VARIABLE BUILDTIME
@@ -64,7 +66,7 @@ include( target )
 include( CASA )
 
 set( CASA_MAJOR_VERSION 5 )
-set( CASA_MINOR_VERSION 8 )
+set( CASA_MINOR_VERSION 9 )
 set( CASA_PATCH_VERSION 0 )
 set( CASA_API_VERSION "${CASA_MAJOR_VERSION}.${CASA_MINOR_VERSION}.${CASA_PATCH_VERSION}" )
 
@@ -511,6 +513,9 @@ set( CMAKE_MODULE_LINKER_FLAGS ${CMAKE_SHARED_LINKER_FLAGS} )
 
 if( NOT CMAKE_CXX_FLAGS )
   set( CMAKE_CXX_FLAGS "${DEFAULT_CXX_FLAGS} ${EXTRA_CXX_FLAGS}" )
+endif()
+if( NOT USE_CXX11_ABI )
+  set( CMAKE_CXX_FLAGS "-D_GLIBCXX_USE_CXX11_ABI=0 ${CMAKE_CXX_FLAGS}" )
 endif()
 
 if( NOT CMAKE_C_FLAGS )

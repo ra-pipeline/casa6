@@ -86,7 +86,6 @@ def tclean(
     gridder,#='ft',
     facets,#=1,
     psfphasecenter,#='',
-    chanchunks,#=1,
 
     wprojplanes,#=1,
 
@@ -193,6 +192,9 @@ def tclean(
     inpparams['loopgain']=inpparams.pop('gain')
     inpparams['scalebias']=inpparams.pop('smallscalebias')
 
+    # Force chanchunks=1 always now (CAS-13400)
+    inpparams['chanchunks']=1
+
     if specmode=='cont':
         specmode='mfs'
         inpparams['specmode']='mfs'
@@ -204,15 +206,10 @@ def tclean(
         casalog.post( "The MSMFS algorithm (deconvolver='mtmfs') with specmode='cube' is not supported", "WARN", "task_tclean" )
         return
 
-    if(chanchunks!=-1):
-        casalog.post( "The parameter chanchunks is only used for spectral cubes with gridder='awproject'. chanchunks will be removed in a future release and awproject for cube is using pre-refactor code so is not fully commissioned.", "WARN", "task_tclean" )
 
-    if((specmode=='cube' or specmode=='cubedata') and parallel==False and mpi_available and MPIEnvironment.is_mpi_enabled):
-        casalog.post( "Setting parameter parallel=False with specmode='cube' when launching CASA with mpi has no effect except for awproject.", "WARN", "task_tclean" )
+    if((specmode=='cube' or specmode=='cubedata') and (parallel==False and mpi_available and   MPIEnvironment.is_mpi_enabled) ):
+        casalog.post( "Setting parameter parallel=False with specmode='cube' when launching CASA with mpi has no effect", "WARN", "task_tclean" )
         
-    if((specmode=='cube' or specmode=='cubedata') and gridder=='awproject') and (parallel):
-        casalog.post( "The awproject gridder still uses the old form python mpi parallelism pre CAS-9386.\n", "WARN", "task_tclean" )
-        #return
       
     if(perchanweightdensity==False and weighting=='briggsbwtaper'):
         casalog.post( "The briggsbwtaper weighting scheme is not compatable with perchanweightdensity=False.", "WARN", "task_tclean" )
@@ -254,6 +251,8 @@ def tclean(
     if(bparm['mosweight']==True and bparm['gridder'].find("mosaic") == -1):
         bparm['mosweight']=False
 
+    if specmode=='mfs':
+        bparm['perchanweightdensity'] = False
     
     # deprecation message
     if usemask=='auto-thresh' or usemask=='auto-thresh2':
@@ -294,7 +293,10 @@ def tclean(
         cppparallel=True
         ###ignore chanchunk
         bparm['chanchunks']=1
-
+    if(gridder=='awphpg'):
+        localsi=synthesisimager();
+        localsi.inithpg();
+    
     # catch non operational case (parallel cube tclean with interative=T)
     if pcube and interactive:
         casalog.post( "Interactive mode is not currently supported with parallel apwproject cube CLEANing, please restart by setting interactive=F", "WARN", "task_tclean" )
@@ -427,8 +429,9 @@ def tclean(
                 t0=time.time();
                 isit = imager.hasConverged()
                 imager.updateMask()
-                if((type(usemask)==str) and ('auto' in usemask)):  
-                    isit = imager.hasConverged()
+                #if((type(usemask)==str) and ('auto' in usemask)):  
+                #    isit = imager.hasConverged()
+                isit = imager.hasConverged()
                 t1=time.time();
                 casalog.post("***Time to update mask: "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_tclean");
                 while ( not isit ):
@@ -452,6 +455,14 @@ def tclean(
                 ## Get summary from iterbot
                 if type(interactive) != bool:
                     retrec=imager.getSummary();
+                
+                if savemodel!='none' and (interactive==True or usemask=='auto-multithresh' or nsigma>0.0):
+                    paramList.resetParameters()
+                    if parallel and specmode=='mfs':
+                        # For parallel mfs, also needs to reset the parameters for each node
+                        imager.resetSaveModelParams(paramList)
+                    imager.initializeImagers()
+                    imager.predictModel()
 
             ## Restore images.
             if restoration==True:  
