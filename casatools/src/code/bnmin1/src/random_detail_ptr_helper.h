@@ -7,12 +7,14 @@
  * Distributed under the Boost Software License, Version 1.0. (See
  * http://www.boost.org/LICENSE_1_0.txt)
 
+   Renamed to random_detail_ptr_helper.h 2023
+
  */
 
 #ifndef _BNMIN1_RANDOM_DETAIL_PTR_HELPER_HXX__
 #define _BNMIN1_RANDOM_DETAIL_PTR_HELPER_HXX__
 
-#include <boost/config.hpp>
+//#include <boost/config.hpp>
 
 
 namespace bnmin1boost {

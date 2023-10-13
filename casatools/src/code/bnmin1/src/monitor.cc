@@ -6,14 +6,14 @@
    Public License version 2
 
    \file monitor.cxx
-
+   Renamed to monitor.cc 2023
 
 */
 
-#include "monitor.hxx"
+#include "monitor.h"
 
-#include "minim.hxx"
-#include "minimio.hxx"
+#include "minim.h"
+#include "minimio.h"
 
 #include <iostream>
 

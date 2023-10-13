@@ -6,6 +6,7 @@
    Public License version 2
 
    \file nestedsampler.hxx
+   Renamed to nestedsampler.h 2023
 
    The nested sampler 
 */
@@ -17,11 +18,11 @@
 #include <vector>
 #include <list>
 
-#include <boost/scoped_ptr.hpp>
+#include <memory>
 
-#include "mcpoint.hxx"
-#include "minim.hxx"
-#include "nestederr.hxx"
+#include "mcpoint.h"
+#include "minim.h"
+#include "nestederr.h"
 
 namespace Minim {
 
@@ -61,7 +62,7 @@ namespace Minim {
 
     /** \brief The constrained prior sampler to replace points
      */
-    boost::scoped_ptr<CPriorSampler> ps;
+    std::unique_ptr<CPriorSampler> ps;
 
     /** \brief Points describing the posterior
 	
@@ -71,7 +72,7 @@ namespace Minim {
     std::list<WPPoint> post;
 
     /// The strategy for picking the inital point
-    boost::scoped_ptr<NestedInitial> initials;
+    std::unique_ptr<NestedInitial> initials;
     
   public:
 

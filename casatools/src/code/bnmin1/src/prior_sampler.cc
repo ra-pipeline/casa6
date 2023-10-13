@@ -1,20 +1,22 @@
 /**
-   \file prior_sampler.hxx
    Bojan Nikolic <bojan@bnikolic.co.uk>, <b.nikolic@mrao.cam.ac.uk>
+
+   \file prior_sampler.hxx
+   Renamed to prior_sampler.h
 
 */
 
-#include <boost/bind.hpp>
+#include <functional> // was <boost/bind.hpp>
 
-#include "prior_sampler.hxx"
+#include "prior_sampler.h"
 
-#include "priors.hxx"
-#include "metro_propose.hxx"
-#include "bnmin_main.hxx"
-#include "mcpoint.hxx"
-#include "mcmonitor.hxx"
-#include "markovchain.hxx"
-#include "nestedsampler.hxx"
+#include "priors.h"
+#include "metro_propose.h"
+#include "bnmin_main.h"
+#include "mcpoint.h"
+#include "mcmonitor.h"
+#include "markovchain.h"
+#include "nestedsampler.h"
 
 namespace Minim
 {
@@ -128,15 +130,15 @@ namespace Minim
     CPriorSampler(ml,md),
     sigmas(initSigmas)
   {
-    MarkovChain::fx_t flkl=boost::bind(likelihood, 
-				       boost::ref(md),
-				       boost::ref(ml), 
-				       _1);
+    MarkovChain::fx_t flkl=std::bind(likelihood, 
+				     std::ref(md),
+				     std::ref(ml), 
+				     _1);
 
-    MarkovChain::fx_t fprior=boost::bind(prior, 
-					 boost::ref(md),
-					 boost::ref(ml), 
-					 _1);
+    MarkovChain::fx_t fprior=std::bind(prior, 
+				       std::ref(md),
+				       std::ref(ml), 
+				       _1);
     std::vector<double> ic(sigmas.size());
     md.get(ic);
 
@@ -207,15 +209,15 @@ namespace Minim
 
   void CSRMSSS::initChain(void)
   {
-    MarkovChain::fx_t flkl=boost::bind(likelihood, 
-				       boost::ref(md),
-				       boost::ref(ml), 
-				       _1);
+    MarkovChain::fx_t flkl=std::bind(likelihood, 
+				     std::ref(md),
+				     std::ref(ml), 
+				     _1);
     
-    MarkovChain::fx_t fprior=boost::bind(prior, 
-					 boost::ref(md),
-					 boost::ref(ml), 
-					 _1);
+    MarkovChain::fx_t fprior=std::bind(prior, 
+				       std::ref(md),
+				       std::ref(ml), 
+				       _1);
     std::vector<double> ic(ss.begin()->p.size());
     md.get(ic);
 

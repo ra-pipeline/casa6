@@ -13,11 +13,17 @@
 #define _BNMIN1_RANDOM_UNIFORM_01_HXX
 
 #include <iostream>
-#include <boost/config.hpp>
-#include <boost/limits.hpp>
-#include <boost/static_assert.hpp>
-#include <boost/random/detail/config.hpp>
-#include "random_detail_pass_through_engine.hxx"
+//#include <boost/config.hpp>
+#include <limits>
+//#include <boost/static_assert.hpp>
+//#include <boost/random/detail/config.hpp>
+#include "random_detail_pass_through_engine.h"
+
+#ifndef BNMIN1_STATIC_CONSTANT
+#  define BNMIN1_STATIC_CONSTANT(type, assignment) static const type assignment
+#endif
+
+#define BOOST_PREVENT_MACRO_SUBSTITUTION
 
 namespace bnmin1boost {
 
@@ -73,12 +79,14 @@ public:
   typedef UniformRandomNumberGenerator base_type;
   typedef RealType result_type;
 
-  BOOST_STATIC_CONSTANT(bool, has_fixed_range = false);
+  BNMIN_STATIC_CONSTANT(bool, has_fixed_range = false);
 
-#if !defined(BOOST_NO_LIMITS_COMPILE_TIME_CONSTANTS) && !(defined(BOOST_MSVC) && BOOST_MSVC <= 1300)
-  BOOST_STATIC_ASSERT(!std::numeric_limits<RealType>::is_integer);
-#endif
+  //#if !defined(BOOST_NO_LIMITS_COMPILE_TIME_CONSTANTS) && !(defined(BOOST_MSVC) && BOOST_MSVC <= 1300)
+  //  BOOST_STATIC_ASSERT(!std::numeric_limits<RealType>::is_integer);
+  //#endif
+  static_assert(!std::numeric_limits<RealType>::is_integer, "COMPILE-TIME ERROR in random_uniform_01.h")
 
+  
   explicit backward_compatible_uniform_01(typename traits::rvalue_type rng)
     : _rng(rng),
       _factor(result_type(1) /
@@ -179,9 +187,9 @@ struct select_uniform_01<long double>
 // conversion plus float multiplication
 template<class UniformRandomNumberGenerator = double, class RealType = double>
 class uniform_01
-  : public detail::select_uniform_01<UniformRandomNumberGenerator>::BOOST_NESTED_TEMPLATE apply<RealType>::type
+  : public detail::select_uniform_01<UniformRandomNumberGenerator>::template apply<RealType>::type // template needs to be removed for some compilers
 {
-  typedef typename detail::select_uniform_01<UniformRandomNumberGenerator>::BOOST_NESTED_TEMPLATE apply<RealType>::type impl_type;
+  typedef typename detail::select_uniform_01<UniformRandomNumberGenerator>::template apply<RealType>::type impl_type;
   typedef random::detail::ptr_helper<UniformRandomNumberGenerator> traits;
 public:
 

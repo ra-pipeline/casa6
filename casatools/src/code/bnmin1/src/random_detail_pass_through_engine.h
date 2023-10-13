@@ -7,14 +7,17 @@
  * Distributed under the Boost Software License, Version 1.0. (See
  * http://www.boost.org/LICENSE_1_0.txt)
 
+ Renamed to random_detail_pass_through_engine.h 2023
+
  */
 
 #ifndef _BNMIN1_RANDOM_DETAIL_PASS_THROUGH_ENGINE_HXX_
 #define _BNMIN1_RANDOM_DETAIL_PASS_THROUGH_ENGINE_HXX_
 
-#include <boost/config.hpp>
-#include "random_detail_ptr_helper.hxx"
+//#include <boost/config.hpp>
+#include "random_detail_ptr_helper.h"
 
+#define BOOST_PREVENT_MACRO_SUBSTITUTION
 
 namespace bnmin1boost {
 namespace random {

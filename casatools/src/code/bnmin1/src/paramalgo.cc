@@ -1,11 +1,13 @@
 /**
-   \file paramalgo.cxx
    
    Bojan Nikolic <bojan@bnikolic.co.uk>, <b.nikolic@mrao.cam.ac.uk>
+
+   \file paramalgo.cxx
+   Renamed to paramalgo.cc 2023
    
 */
 
-#include "paramalgo.hxx"
+#include "paramalgo.h"
 
 namespace Minim {
 

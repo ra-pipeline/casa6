@@ -12,10 +12,11 @@
 #ifndef _BNMIN1_RANDOM_DETAIL_UNIFORM_INT_FLOAT_HXX__
 #define _BNMIN1_RANDOM_DETAIL_UNIFORM_INT_FLOAT_HXX__
 
-#include <boost/config.hpp>
-#include <boost/random/detail/config.hpp>
-#include "random_uniform_01.hxx"
+//#include <boost/config.hpp>
+//#include <boost/random/detail/config.hpp>
+#include "random_uniform_01.h"
 
+#define BOOST_PREVENT_MACRO_SUBSTITUTION
 
 namespace bnmin1boost {
 namespace random {
@@ -44,7 +45,7 @@ public:
     return static_cast<IntType>(_rng() * _range) + _min;
   }
 
-#ifndef BOOST_RANDOM_NO_STREAM_OPERATORS
+  //#ifndef BOOST_RANDOM_NO_STREAM_OPERATORS
   template<class CharT, class Traits>
   friend std::basic_ostream<CharT,Traits>&
   operator<<(std::basic_ostream<CharT,Traits>& os, const uniform_int_float& ud)
@@ -61,7 +62,7 @@ public:
     ud.init();
     return is;
   }
-#endif
+  //#endif
 
 private:
   void init()

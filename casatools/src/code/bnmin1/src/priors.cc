@@ -1,12 +1,14 @@
 /**
-   \file priors.cxx
-
    Bojan Nikolic <bojan@bnikolic.co.uk>, <b.nikolic@mrao.cam.ac.uk>
+
+   \file priors.cxx
+   Renamed to priors.cc 2023
+
 */
 
-#include "priors.hxx"
+#include "priors.h"
 
-#include "paramalgo.hxx"
+#include "paramalgo.h"
 #include <cmath>
 
 namespace Minim {
@@ -37,8 +39,8 @@ namespace Minim {
   }
 
   void IndependentPriors::AddPrior( const std::string & pname,
-					double low,
-					double high)
+				    double low,
+				    double high)
   {
     fprior_t pr;
     

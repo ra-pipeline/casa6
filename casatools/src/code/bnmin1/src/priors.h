@@ -1,7 +1,8 @@
 /**
-   \file priors.hxx
-
    Bojan Nikolic <bojan@bnikolic.co.uk>, <b.nikolic@mrao.cam.ac.uk>
+
+   \file priors.hxx
+   Renamed to priors.h 2023
 
    Mechanism to include prior information when sampling posterior
    distributions
@@ -9,10 +10,10 @@
 #ifndef _BNMIN_PRIORS_HXX__
 #define _BNMIN_PRIORS_HXX__
 
-#include "minimmodel.hxx"
+#include "minimmodel.h"
 
 #include <list>
-#include <boost/scoped_ptr.hpp>
+#include <memory>
 
 namespace Minim {
 
@@ -25,7 +26,7 @@ namespace Minim {
     public MLikelihood
   {
     /// Keeps the encapsulated likelihoood model
-    boost::scoped_ptr<MLikelihood> _mod;
+    std::unique_ptr<MLikelihood> _mod;
     
   public:
 

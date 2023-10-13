@@ -6,14 +6,15 @@
    Public License version 2
 
    \file nestedinitial.cxx
+   Renamed to nestedinitial.cc
 
 */
 
 #include <set>
 #include <iostream>
 
-#include "nestedinitial.hxx"
-#include "nestedsampler.hxx"
+#include "nestedinitial.h"
+#include "nestedsampler.h"
 
 
 namespace Minim {

@@ -6,6 +6,7 @@
    Public License version 2
 
    \file monitor.hxx
+   Renamed to monitor.h 2023
 
    A base class for monitoring the progress of minimisation
 */

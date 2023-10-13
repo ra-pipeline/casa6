@@ -6,25 +6,28 @@
    Public License version 2
 
    \file nestedsampler.cxx
+   Renamed to nestedsampler.cc 2023
 
 */
 
 #include <cmath>
 #include <iostream>
 
-#include <boost/random.hpp>
-#include <boost/random/mersenne_twister.hpp>
-#include <boost/random/uniform_real.hpp>
+//#include <boost/random.hpp>
+//#include <boost/random/mersenne_twister.hpp>
+//#include <boost/random/uniform_real.hpp>
+#include "random_mersenne_twister.h"
+#include "random_uniform_real.h"
 
-#include <boost/assign/list_of.hpp>
+//#include <boost/assign/list_of.hpp>
 
-#include "nestedsampler.hxx"
-#include "priors.hxx"
-#include "minim.hxx"
-#include "prior_sampler.hxx"
-#include "nestederr.hxx"
-#include "mcmonitor.hxx"
-#include "nestedinitial.hxx"
+#include "nestedsampler.h"
+#include "priors.h"
+#include "minim.h"
+#include "prior_sampler.h"
+#include "nestederr.h"
+#include "mcmonitor.h"
+#include "nestedinitial.h"
 
 namespace Minim {
 
@@ -89,8 +92,10 @@ namespace Minim {
     ps.reset(new CSRMSSS(ml, 
 			 *this, 
 			 g_ss()));
-    Zseq=boost::assign::list_of(0.0).convert_to_container<std::vector<double> >( );
-    Xseq=boost::assign::list_of(1.0).convert_to_container<std::vector<double> >( );
+    Zseq.clear();
+    Zseq.push_back(0.0);
+    Xseq.clear();
+    Xseq.push_back(1.0);
     llPoint(ml,
 	    *this,
 	    start,
@@ -222,8 +227,8 @@ namespace Minim {
   {
     const size_t nprior=prior.npriors();
 
-    boost::mt19937 rng(seed);
-    boost::uniform_01<boost::mt19937> zo(rng);
+    bnmin1boost::mt19937 rng(seed);
+    bnmin1boost::uniform_01<bnmin1boost::mt19937> zo(rng);
 
     Minim::MCPoint p(nprior); 
     for(size_t i=0; i<n; ++i)

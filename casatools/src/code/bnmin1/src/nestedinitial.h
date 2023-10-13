@@ -6,6 +6,7 @@
    Public License version 2
 
    \file nestedinitial.hxx
+   Renamed to nestedinitial.h 2023
 
    Strategies for picking the initial point to start from when doing
    constrained prior sampling
@@ -14,8 +15,8 @@
 #ifndef _BNMIN1_NESTEDINITIAL_HXX__
 #define _BNMIN1_NESTEDINITIAL_HXX__
 
-#include "random_uniform_int.hxx"
-#include "random_mersenne_twister.hxx"
+#include "random_uniform_int.h"
+#include "random_mersenne_twister.h"
 
 namespace Minim {
 

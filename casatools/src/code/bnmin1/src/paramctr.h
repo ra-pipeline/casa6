@@ -1,7 +1,8 @@
 /**
-   \file paramctr.hxx
-
    Bojan Nikolic <bojan@bnikolic.co.uk>
+
+   \file paramctr.hxx
+   Renamed to paramctr.h 2023
 
    Control of parameters
 */
@@ -11,7 +12,7 @@
 
 #include <string>
 
-#include "bnmin_main.hxx"
+#include "bnmin_main.h"
 
 namespace Minim {
 

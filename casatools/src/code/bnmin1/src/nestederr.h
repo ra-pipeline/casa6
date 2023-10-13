@@ -6,6 +6,7 @@
    Public License version 2
 
    \file nestederr.hxx
+   Renamed to nestederr.h 2023
 
    Error hirearchy for the nested sampler
 */
@@ -15,9 +16,9 @@
 
 #include <list>
 
-#include "bnmin_main.hxx"
+#include "bnmin_main.h"
 
-#include "mcpoint.hxx"
+#include "mcpoint.h"
 
 namespace Minim {
 

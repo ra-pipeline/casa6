@@ -15,15 +15,20 @@
 #include <iostream>
 #include <algorithm>     // std::copy
 #include <stdexcept>
-#include <boost/config.hpp>
-#include <boost/limits.hpp>
-#include <boost/static_assert.hpp>
-#include <boost/integer_traits.hpp>
-#include <boost/cstdint.hpp>
-#include <boost/random/linear_congruential.hpp>
-#include <boost/random/detail/config.hpp>
-#include "random_detail_ptr_helper.hxx"
-#include "random_detail_seed.hxx"
+//#include <boost/config.hpp>
+#include <limits>
+//#include <boost/static_assert.hpp>
+//#include <boost/integer_traits.hpp>
+//#include <boost/cstdint.hpp>
+//#include <boost/random/linear_congruential.hpp>
+//#include <boost/random/detail/config.hpp>
+#include "random_detail_ptr_helper.h"
+#include "random_detail_seed.h"
+
+#ifndef BNMIN1_STATIC_CONSTANT
+#  define BNMIN1_STATIC_CONSTANT(type, assignment) static const type assignment
+#endif
+#define BOOST_PREVENT_MACRO_SUBSTITUTION
 
 namespace bnmin1boost {
 namespace random {
@@ -35,19 +40,19 @@ class mersenne_twister
 {
 public:
   typedef UIntType result_type;
-  BOOST_STATIC_CONSTANT(int, word_size = w);
-  BOOST_STATIC_CONSTANT(int, state_size = n);
-  BOOST_STATIC_CONSTANT(int, shift_size = m);
-  BOOST_STATIC_CONSTANT(int, mask_bits = r);
-  BOOST_STATIC_CONSTANT(UIntType, parameter_a = a);
-  BOOST_STATIC_CONSTANT(int, output_u = u);
-  BOOST_STATIC_CONSTANT(int, output_s = s);
-  BOOST_STATIC_CONSTANT(UIntType, output_b = b);
-  BOOST_STATIC_CONSTANT(int, output_t = t);
-  BOOST_STATIC_CONSTANT(UIntType, output_c = c);
-  BOOST_STATIC_CONSTANT(int, output_l = l);
+  BNMIN1_STATIC_CONSTANT(int, word_size = w);
+  BNMIN1_STATIC_CONSTANT(int, state_size = n);
+  BNMIN1_STATIC_CONSTANT(int, shift_size = m);
+  BNMIN1_STATIC_CONSTANT(int, mask_bits = r);
+  BNMIN1_STATIC_CONSTANT(UIntType, parameter_a = a);
+  BNMIN1_STATIC_CONSTANT(int, output_u = u);
+  BNMIN1_STATIC_CONSTANT(int, output_s = s);
+  BNMIN1_STATIC_CONSTANT(UIntType, output_b = b);
+  BNMIN1_STATIC_CONSTANT(int, output_t = t);
+  BNMIN1_STATIC_CONSTANT(UIntType, output_c = c);
+  BNMIN1_STATIC_CONSTANT(int, output_l = l);
 
-  BOOST_STATIC_CONSTANT(bool, has_fixed_range = false);
+  BNMIN1_STATIC_CONSTANT(bool, has_fixed_range = false);
   
   mersenne_twister() { seed(); }
 
@@ -81,9 +86,10 @@ public:
   // out-of-line definitions of member function templates.
   BNMIN1_RANDOM_DETAIL_GENERATOR_SEED(mersenne_twister, Generator, gen)
   {
-#ifndef BOOST_NO_LIMITS_COMPILE_TIME_CONSTANTS
-    BOOST_STATIC_ASSERT(!std::numeric_limits<result_type>::is_signed);
-#endif
+    //#ifndef BOOST_NO_LIMITS_COMPILE_TIME_CONSTANTS
+    //BOOST_STATIC_ASSERT(!std::numeric_limits<result_type>::is_signed);
+    //#endif
+    static_assert(!std::numeric_limits<result_type>::is_signed, "COMPILE_TIME ERROR in random_mersenne_twister.h");
     // I could have used std::generate_n, but it takes "gen" by value
     for(int j = 0; j < n; j++)
       x[j] = gen();
@@ -281,8 +287,8 @@ typedef random::mersenne_twister<uint32_t,32,351,175,19,0xccab8ee7,11,
 typedef random::mersenne_twister<uint32_t,32,624,397,31,0x9908b0df,11,
   7,0x9d2c5680,15,0xefc60000,18, 3346425566U> mt19937;
 
-} 
+} // namespace bnmin1boost 
 
-BNMIN1_RANDOM_PTR_HELPER_SPEC(boost::mt19937)
+BNMIN1_RANDOM_PTR_HELPER_SPEC(bnmin1boost::mt19937)
 
 #endif

@@ -1,7 +1,8 @@
 /**
-   \file paramalgo.hxx
-   
    Bojan Nikolic <bojan@bnikolic.co.uk>, <b.nikolic@mrao.cam.ac.uk>
+
+   \file paramalgo.hxx
+   Renamed to paramalgo.h 2023
    
    Algorithms on parameters
 */
@@ -9,7 +10,7 @@
 #define _BNMIN_PARAMALGO_HXX__
 
 #include <vector>
-#include "paramctr.hxx"
+#include "paramctr.h"
 
 namespace Minim {
 
