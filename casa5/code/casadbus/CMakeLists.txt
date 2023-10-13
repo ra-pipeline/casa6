@@ -99,7 +99,10 @@ casa_add_library( casadbus
   viewer/ViewerProxy.proxy.h
 )
 endif()
+<<<<<<< HEAD
 
+=======
+>>>>>>> rattler_get_6
 target_link_libraries(libcasadbus -pthread)
 
 install (FILES

@@ -548,6 +548,9 @@ set( CMAKE_MODULE_LINKER_FLAGS ${CMAKE_SHARED_LINKER_FLAGS} )
 if( NOT CMAKE_CXX_FLAGS )
   set( CMAKE_CXX_FLAGS "${DEFAULT_CXX_FLAGS} ${EXTRA_CXX_FLAGS}" )
 endif()
+if( NOT USE_CXX11_ABI )
+  set( CMAKE_CXX_FLAGS "-D_GLIBCXX_USE_CXX11_ABI=0 ${CMAKE_CXX_FLAGS}" )
+endif()
 
 if( NOT USE_CXX11_ABI )
   set( CMAKE_CXX_FLAGS "-D_GLIBCXX_USE_CXX11_ABI=0 ${CMAKE_CXX_FLAGS}" )
@@ -1080,10 +1083,17 @@ if (USE_MPI)
   find_package(MPI REQUIRED)
   if( MPI_CXX_FOUND )
     message("Found MPI.")
+#    MP: don't set the following, unless casacore was built with MPI
+#    support (used for parallel I/O and disables table locking);
+#    setting HAVE_MPI here when casacore was not configured with
+#    USE_MPI will result in link errors if we let CMake decide how
+#    to build CASA libraries that use MPI (rather then doing something
+#    like -DCMAKE_CXX_COMPILER=mpicxx, which is not recommended)
+#
 #    set( CASACORE_DEFINITIONS ${CASACORE_DEFINITIONS}
 #      -DHAVE_MPI
 #      )
-#     set( CASAMPI "MPI_CXX" ) genie
+
     set( CASAMPI "MPI" )
   endif()
 endif()
@@ -1103,6 +1113,10 @@ casa_find( GSL
    	      DEPENDS GSLCBLAS
 	      PREFIX_HINTS /opt/casa/03 /opt/casa/02 )
 
+if( APPLE )
+    message(STATUS "Including eigen3")
+    INCLUDE_DIRECTORIES ( "${casa_packages}/include/eigen3" )
+endif()
 #
 # gsl drags in dependencencies on atlas libraries, if they are not explicitly
 # referenced, loading is left until runtime based upon transitive dependencies.
@@ -1404,6 +1418,7 @@ else()
   endif()
 endif()
 
+<<<<<<< HEAD
 #find_package(CudaLBFGS REQUIRED)
 #SET(LBFGS_LIBRARIES /home/tesla/mhsieh/work/dev/bfgsGPU/build/liblbfgs.so)
 #SET(LBFGS_INCLUDES /home/tesla/mhsieh/work/dev/bfgsGPU/include/CudaLBFGS)
@@ -1414,6 +1429,16 @@ endif()
 SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
 SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
 
+=======
+SET(HPG_LIBRARIES /home/gpuhost001/mpokorny/casa_hpg/lib64/libhpg.so)
+SET(HPG_INCLUDE_DIRS /home/gpuhost001/mpokorny/casa_hpg/include)
+#SET(HPG_LIBRARIES /home/yaghan3/sanjay/HPG_SB/lib64/libhpg.so)
+#SET(HPG_INCLUDE_DIRS /home/yaghan3/sanjay/HPG_SB/include)
+#SET(PARAFEED_INCLUDES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.activedev)
+#SET(PARAFEED_LIBRARIES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/lib.activedev/libparafeed.a /lib64/libreadline.so)
+SET(PARAFEED_INCLUDES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/include.sb_sandbox)
+SET(PARAFEED_LIBRARIES /home/dhruva/disk1/sanjay/Projects/parafeed/linux_gnu/lib.sb_sandbox/libparafeed.a /lib64/libreadline.so)
+>>>>>>> rattler_get_6
 casa_add_module( atmosphere )
 casa_add_module( casatools CASACORE )
 casa_add_module( stdcasa CASACORE )
@@ -1425,7 +1450,11 @@ casa_add_module( imageanalysis CASACORE components)
 casa_add_module( asdmstman CASACORE )
 casa_add_module( msvis CASACORE asdmstman ) # WarningsAsErrors)
 casa_add_module( mstransform CASACORE stdcasa imageanalysis msvis atmosphere)
+<<<<<<< HEAD
 casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE ${CASAMPI} imageanalysis msvis mstransform LIBSAKURA HPG)
+=======
+casa_add_module( synthesis CASACORE atmosphere stdcasa casadbus asdmstman SQLITE ${CASAMPI} imageanalysis msvis mstransform LIBSAKURA HPG PARAFEED)
+>>>>>>> rattler_get_6
 casa_add_module( flagging CASACORE stdcasa casadbus synthesis casaqt QT4 msvis mstransform)
 casa_add_module( spectrallines CASACORE imageanalysis SQLITE)
 casa_add_module( guitools CASACORE QT4 QWT synthesis)
