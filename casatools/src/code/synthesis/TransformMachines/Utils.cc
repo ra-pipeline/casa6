@@ -72,41 +72,10 @@ namespace casa{
 	}
       }
   }
-
-    void storeImg(String fileName,ImageInterface<Complex>& theImg, CoordinateSystem cs_l, Bool writeReIm)
-    {
-      PagedImage<Complex> ctmp(theImg.shape(), cs_l, fileName);
-      LatticeExpr<Complex> le(theImg);
-      ctmp.copyData(le);
-      if (writeReIm)
-	{
-	  ostringstream reName,imName;
-	  reName << "re" << fileName;
-	  imName << "im" << fileName;
-	  {
-	    PagedImage<Float> tmp(theImg.shape(), cs_l, reName);
-	    LatticeExpr<Float> le(abs(theImg));
-	    tmp.copyData(le);
-	  }
-	  {
-	    PagedImage<Float> tmp(theImg.shape(), cs_l, imName);
-	    LatticeExpr<Float> le(arg(theImg));
-	    tmp.copyData(le);
-	  }
-	}
-    }
-
   
   void storeImg(String fileName,ImageInterface<Float>& theImg)
   {
     PagedImage<Float> tmp(theImg.shape(), theImg.coordinates(), fileName);
-    LatticeExpr<Float> le(theImg);
-    tmp.copyData(le);
-  }
-
-    void storeImg(String fileName,ImageInterface<Float>& theImg, CoordinateSystem cs_l)
-  {
-    PagedImage<Float> tmp(theImg.shape(), cs_l, fileName);
     LatticeExpr<Float> le(theImg);
     tmp.copyData(le);
   }
@@ -805,21 +774,12 @@ namespace casa{
 	}
       return val;
     }
-
-    template 
-    Int SynthesisUtils::getenv(const char *name, const Int defaultVal);
-    template 
-    Bool SynthesisUtils::getenv(const char *name, const Bool defaultVal);
-    template 
-    Float SynthesisUtils::getenv(const char *name, const Float defaultVal);
-    template 
-    string SynthesisUtils::getenv(const char *name, const string defaultVal);
-    template 
-    double SynthesisUtils::getenv(const char *name, const double defaultVal);
-    template 
-    Double SynthesisUtils::getenv(const char *name, const Double defaultVal);
-
-
+  template 
+  Int SynthesisUtils::getenv(const char *name, const Int defaultVal);
+  template 
+  Bool SynthesisUtils::getenv(const char *name, const Bool defaultVal);
+  template 
+  Double SynthesisUtils::getenv(const char *name, const Double defaultVal);
   Float SynthesisUtils::libreSpheroidal(Float nu) 
   {
     Double top, bot, nuend, delnusq;
@@ -1071,45 +1031,9 @@ namespace casa{
     return polIDList;
   }
 
-  Vector<Int> SynthesisUtils::mapAntTypeToAntID(const VisBuffer2& vb)
-  {
-
-    const MSAntennaColumns& ac=vb.subtableColumns().antenna();
-    Vector<Double> dishDiam=ac.dishDiameter().getColumn();
-    Vector<String>antennaName = ac.name().getColumn();
-    String tname=vb.subtableColumns().observation().telescopeName()(0);
-    Vector<Int> antennaTypeList;
-    int N = antennaName.nelements();
-    antennaTypeList.resize(N, -1);
-
-    //
-    //The goal here is to make a list of antenna types so we can make
-    //baselinetypes that are not default for the telescopes. The only
-    //explicitly heterogeneous case of generation of Jones is ALMA
-    //for now and that is what this code is looking for.
-    //it will return a list containing antenna types.
-    // Fully het case is a different Jones for each antenna.
-
-    if(tname == "ALMA"){
-      for (Int i=0; i<N; i++){
-	string antName = antennaName[i];
-	if (antName.substr(0,2) == "DV")
-	  antennaTypeList[i] = 0;
-	else if (antName.substr(0,2) == "DA")
-	  antennaTypeList[i] = 1;
-	else if (antName.substr(0,2) == "PM")
-	  antennaTypeList[i] = 2;
-	else
-	  antennaTypeList[i] = -1; 
-      }
-    }
-      
-    return antennaTypeList;
-  }
-
 
   // 
-  // Calculate the BLC, TRC of the intersection of two rectangles (courtesy U.Rau)
+  // Calcualte the BLC, TRC of the intersection of two rectangles (courtesy U.Rau)
   //
   void SynthesisUtils::calcIntersection(const Int blc1[2], const Int trc1[2], 
 					const Float blc2[2], const Float trc2[2],

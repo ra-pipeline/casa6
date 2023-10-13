@@ -79,7 +79,6 @@ namespace casa
     casacore::Double pa;			/* Parallactic angle, radians */
     casacore::Double freq;			/* GHz */
     casacore::Int band;
-	 string telescopeName;
   } ApertureCalcParams;
 
   /*
@@ -164,14 +163,6 @@ namespace casa
     EVLABeamCalc_NumBandCodes	/* this line last */
   };
 
-  enum MeerKATBeamCalcBandCode{
-    BeamCalc_MeerKAT_UHF = 0,
-    BeamCalc_MeerKAT_L,
-    BeamCalc_MeerKAT_S,
-    
-    MeerKATBeamCalc_NumBandCodes	/* this line last */
-  };
-
 
   enum ALMABeamCalcBandCode{
     BeamCalc_ALMA_1 = 0,
@@ -193,8 +184,6 @@ namespace casa
   extern BeamCalcGeometry VLABeamCalcGeometryDefaults[VLABeamCalc_NumBandCodes];
   extern casacore::Double EVLABandMinFreqDefaults[EVLABeamCalc_NumBandCodes];
   extern casacore::Double EVLABandMaxFreqDefaults[EVLABeamCalc_NumBandCodes];
-  extern casacore::Double MeerKATBandMinFreqDefaults[EVLABeamCalc_NumBandCodes];
-  extern casacore::Double MeerKATBandMaxFreqDefaults[EVLABeamCalc_NumBandCodes];
   extern BeamCalcGeometry EVLABeamCalcGeometryDefaults[EVLABeamCalc_NumBandCodes];
   extern casacore::Double ALMABandMinFreqDefaults[ALMABeamCalc_NumBandCodes];
   extern casacore::Double ALMABandMaxFreqDefaults[ALMABeamCalc_NumBandCodes];

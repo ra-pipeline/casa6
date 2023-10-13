@@ -1209,7 +1209,7 @@ using namespace casa::vi;
 	ostringstream msg;
 	msg << "Convolution function support size > N/2.  Limiting it to N/2 "
 	    << "(threshold = " << threshold << ").";// << LogIO::WARN;
-	throw(CFBufferLimitHit(msg.str().c_str()));
+	throw(CFBuffer(msg.str().c_str()));
 	xSupport = ySupport = (Int)(convFuncOrigin/sampling-1);
       }
 

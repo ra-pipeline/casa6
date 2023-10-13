@@ -67,11 +67,5 @@ CFNotCached::CFNotCached(const String& str, Category c)
 CFNotCached::~CFNotCached() throw()
 {};
 
-CFBufferLimitHit::CFBufferLimitHit(const String& str, Category c)
-  :SynthesisError(str,c) 
-{}
-CFBufferLimitHit::~CFBufferLimitHit() throw()
-{};
-
 } //# NAMESPACE CASA - END
 

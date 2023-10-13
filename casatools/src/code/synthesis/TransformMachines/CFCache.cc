@@ -151,7 +151,7 @@ namespace casa{
     if (cfsInfo)
       {
 	log_l << "PA: ";
-	for (Int iBL=0; iBL<cfsShp(1); iBL++) // This is loop over baselinetype - PJ 02/08/22
+	for (Int iBL=0; iBL<cfsShp(1); iBL++)
 	  for (Int iPA=0; iPA<cfsShp(0); iPA++)
 	    {
 	      Quantity pa; Int ant1, ant2;
@@ -964,7 +964,6 @@ namespace casa{
       }
     log_l << "Loaded \"" << name.str() << "\"" << LogIO::POST;
     avgPBReady_p=true;
-	cerr << "loaded avg PB from CFC"<<endl;
     return DISKCACHE;
   }
   //
