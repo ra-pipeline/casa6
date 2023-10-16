@@ -12,14 +12,15 @@
 #ifndef _BNMIN1_RANDOM_RANDOM_GENERATOR_HXX__
 #define _BNMIN1_RANDOM_RANDOM_GENERATOR_HXX__
 
-#include <boost/config.hpp>
+//#include <boost/config.hpp>
 
 // implementation details
-#include "random_uniform_01.hxx"
-#include "random_detail_pass_through_engine.hxx"
-#include "random_detail_uniform_int_float.hxx"
-#include "random_detail_ptr_helper.hxx"
+#include "random_uniform_01.h"
+#include "random_detail_pass_through_engine.h"
+#include "random_detail_uniform_int_float.h"
+#include "random_detail_ptr_helper.h"
 
+#define BOOST_PREVENT_MACRO_SUBSTITUTION
 
 namespace bnmin1boost {
 

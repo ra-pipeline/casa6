@@ -14,15 +14,78 @@
 
 #include <cassert>
 #include <iostream>
-#include <boost/config.hpp>
-#include <boost/limits.hpp>
-#include <boost/static_assert.hpp>
-#include <boost/random/detail/config.hpp>
-#include <boost/random/detail/signed_unsigned_tools.hpp>
-#include <boost/type_traits/make_unsigned.hpp>
+//#include <boost/config.hpp>
+#include <limits>
+//#include <boost/static_assert.hpp>
+//#include <boost/random/detail/config.hpp>
+//#include <boost/random/detail/signed_unsigned_tools.hpp>
+#include <type_traits>
+
+#define BOOST_PREVENT_MACRO_SUBSTITUTION
 
 namespace bnmin1boost {
 
+/*
+ * Compute x - y, we know that x >= y, return an unsigned value.
+ */
+
+template<class T, bool sgn = std::numeric_limits<T>::is_signed && std::numeric_limits<T>::is_bounded>
+struct subtract { };
+
+template<class T>
+struct subtract<T, /* signed */ false>
+{
+  typedef T result_type;
+  result_type operator()(T x, T y) { return x - y; }
+};
+
+template<class T>
+struct subtract<T, /* signed */ true>
+{
+  typedef typename std::make_unsigned_t<T>::type result_type;
+  result_type operator()(T x, T y)
+  {
+    if (y >= 0)   // because x >= y, it follows that x >= 0, too
+      return result_type(x) - result_type(y);
+    if (x >= 0)   // y < 0
+      // avoid the nasty two's complement case for y == min()
+      return result_type(x) + result_type(-(y+1)) + 1;
+    // both x and y are negative: no signed overflow
+    return result_type(x - y);
+  }
+};
+
+/*
+ * Compute x + y, x is unsigned, result fits in type of "y".
+ */
+
+template<class T1, class T2, bool sgn = (std::numeric_limits<T2>::is_signed && (std::numeric_limits<T1>::digits >= std::numeric_limits<T2>::digits))>
+struct add { };
+
+template<class T1, class T2>
+struct add<T1, T2, /* signed or else T2 has more digits than T1 so the cast always works - needed when T2 is a multiprecision type and T1 is a native integer */ false>
+{
+  typedef T2 result_type;
+  result_type operator()(T1 x, T2 y) { return T2(x) + y; }
+};
+
+template<class T1, class T2>
+struct add<T1, T2, /* signed */ true>
+{
+  typedef T2 result_type;
+  result_type operator()(T1 x, T2 y)
+  {
+    if (y >= 0)
+      return T2(x) + y;
+    // y < 0
+    if (x > T1(-(y+1)))  // result >= 0 after subtraction
+      // avoid the nasty two's complement edge case for y == min()
+      return T2(x - T1(-(y+1)) - 1);
+    // abs(x) < abs(y), thus T2 able to represent x
+    return T2(x) + y;
+  }
+};
+  
 // uniform integer distribution on [min, max]
 template<class IntType = int>
 class uniform_int
@@ -30,15 +93,15 @@ class uniform_int
 public:
   typedef IntType input_type;
   typedef IntType result_type;
-  typedef typename boost::make_unsigned<result_type>::type range_type;
+  typedef typename std::make_unsigned_t<result_type>::type range_type;
 
   explicit uniform_int(IntType min_arg = 0, IntType max_arg = 9)
     : _min(min_arg), _max(max_arg)
   {
-#ifndef BOOST_NO_LIMITS_COMPILE_TIME_CONSTANTS
+    //#ifndef BOOST_NO_LIMITS_COMPILE_TIME_CONSTANTS
     // MSVC fails BOOST_STATIC_ASSERT with std::numeric_limits at class scope
-    BOOST_STATIC_ASSERT(std::numeric_limits<IntType>::is_integer);
-#endif
+    static_assert(std::numeric_limits<IntType>::is_integer);
+    //#endif
     assert(min_arg <= max_arg);
     init();
   }
@@ -92,18 +155,17 @@ private:
   {
     typedef typename Engine::result_type base_result;
     // ranges are always unsigned
-    typedef typename boost::make_unsigned<base_result>::type base_unsigned;
+    typedef typename std::make_unsigned_t<base_result>::type base_unsigned;
     const base_result bmin = (eng.min)();
-    const base_unsigned brange =
-      boost::random::detail::subtract<base_result>()((eng.max)(), (eng.min)());
+    const base_unsigned brange = bnmin1boost::subtract<base_result>()((eng.max)(), (eng.min)());
 
     if(range == 0) {
       return min_value;    
     } else if(brange == range) {
       // this will probably never happen in real life
       // basically nothing to do; just take care we don't overflow / underflow
-      base_unsigned v = boost::random::detail::subtract<base_result>()(eng(), bmin);
-      return boost::random::detail::add<base_unsigned, result_type>()(v, min_value);
+      base_unsigned v = bnmin1boost::subtract<base_result>()(eng(), bmin);
+      return bnmin1boost::add<base_unsigned, result_type>()(v, min_value);
     } else if(brange < range) {
       // use rejection method to handle things like 0..3 --> 0..4
       for(;;) {
@@ -150,7 +212,7 @@ private:
           //           mult+mult*brange                  by (2), (3)         (4)
           // Therefore result+(eng()-bmin)*mult <
           //           mult*(brange+1)                   by (4)
-          result += static_cast<range_type>(boost::random::detail::subtract<base_result>()(eng(), bmin) * mult);
+          result += static_cast<range_type>(bnmin1boost::subtract<base_result>()(eng(), bmin) * mult);
 
           // equivalent to (mult * (brange+1)) == range+1, but avoids overflow.
           if(mult * range_type(brange) == range - mult + 1) {
@@ -214,7 +276,7 @@ private:
           // Too big.  Reject.
           continue;
         }
-        return boost::random::detail::add<range_type, result_type>()(result, min_value);
+        return bnmin1boost::add<range_type, result_type>()(result, min_value);
       }
     } else {                   // brange > range
       base_unsigned bucket_size;
@@ -231,20 +293,19 @@ private:
         bucket_size = (brange+1) / (static_cast<base_unsigned>(range)+1);
       }
       for(;;) {
-        base_unsigned result =
-          boost::random::detail::subtract<base_result>()(eng(), bmin);
+        base_unsigned result = bnmin1boost::subtract<base_result>()(eng(), bmin);
         result /= bucket_size;
         // result and range are non-negative, and result is possibly larger
         // than range, so the cast is safe
         if(result <= static_cast<base_unsigned>(range))
-          return boost::random::detail::add<base_unsigned, result_type>()(result, min_value);
+          return bnmin1boost::add<base_unsigned, result_type>()(result, min_value);
       }
     }
   }
 
   void init()
   {
-    _range = boost::random::detail::subtract<result_type>()(_max, _min);
+    _range = bnmin1boost::subtract<result_type>()(_max, _min);
   }
 
   // The result_type may be signed or unsigned, but the _range is always

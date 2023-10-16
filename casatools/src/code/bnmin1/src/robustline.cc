@@ -1,12 +1,13 @@
 /**
-   \file robustline.cxx
-   
    Bojan Nikolic <bojan@bnikolic.co.uk>, <b.nikolic@mrao.cam.ac.uk>
    Initial version 2008
 
+   \file robustline.cxx
+   Renamed to robustline.cc 2023
+
 */
 
-#include "robustline.hxx"
+#include "robustline.h"
 
 #include <cmath>
 #include <iostream>
