@@ -62,6 +62,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_definitions(-DCASACORE_NEEDS_RETHROW)
 add_definitions(-DAIPS_DEBUG)
 
+# Add test coverage
+message(STATUS "Setting build type to 'Debug' to turn off optimizations that might skew coverage reports.")
+set(CMAKE_BUILD_TYPE "Debug" CACHE
+    STRING "Choose the type of build." FORCE)
+message (STATUS "Adding gcov test coverage build flags")
+add_compile_options(-shared -fPIC --coverage)
+link_libraries(gcov)
+
 ## Check for dependencies
 
 # casacore dependency
