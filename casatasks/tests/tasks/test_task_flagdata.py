@@ -5358,5 +5358,22 @@ class test_auto_methods_display(test_base):
         flagdata(vis=self.vis, flagbackup=False, mode='list', inpfile=inplist,
                  display='data')
 
+class test_summary(test_base):
+    """ Test summary mode parameters """
+
+    def setUp(self):
+        """ This MS has 1 field, 2 scans, 16 spws, with 64 channels each and 4 corr"""
+        self.setUp_data4tfcrop()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        os.system('rm -rf Four_ants_3C286.ms*')
+
+    def test_summary_spwcorr(self):
+        """ Flag manually spw and correlation and check spwcorr parameter of summary mode"""
+        flagdata(vis=self.vis, mode='manual', spw='3', correlation='LL', flagbackup=False)
+        res = flagdata(vis=self.vis, mode='summary', spw='3', spwcorr=True)
+        self.assertEqual(res['spw:correlation']['3:LL']['flagged'],res['flagged'])
+
 if __name__ == '__main__':
     unittest.main()
