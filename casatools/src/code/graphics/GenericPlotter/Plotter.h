@@ -318,7 +318,7 @@ protected:
     PlotAxis axisLocationX;
     PlotAxis axisLocationY;
 };
-typedef casacore::CountedPtr<Plotter> PlotterPtr;
+typedef std::shared_ptr<Plotter> PlotterPtr;
 
 }
 

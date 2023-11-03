@@ -49,7 +49,7 @@ class SIMapperCollection
   SIMapperCollection();
   ~SIMapperCollection();
 
-  void addMapper(casacore::CountedPtr <SIMapper> map);
+  void addMapper(std::shared_ptr <SIMapper> map);
   casacore::Int nMappers();
   casacore::Vector<casacore::String> getImageNames();
 
@@ -61,8 +61,8 @@ class SIMapperCollection
   void addMapper( casacore::Int mapperId, 
 		  casacore::String mapperType,
 		  casacore::uInt nTaylorTerms,
-		  casacore::CountedPtr<FTMachine> ftm,
-		  casacore::CountedPtr<FTMachine> iftm,
+		  std::shared_ptr<FTMachine> ftm,
+		  std::shared_ptr<FTMachine> iftm,
 		  casacore::String imageName,
 		  casacore::CoordinateSystem& cSys,
 		  casacore::IPosition imShape, 
@@ -80,7 +80,7 @@ class SIMapperCollection
 
   casacore::Record getFTMRecord(casacore::Int mapperid);
 
-  casacore::CountedPtr<SIImageStore> imageStore(const casacore::Int id=0);
+  std::shared_ptr<SIImageStore> imageStore(const casacore::Int id=0);
   casacore::Bool releaseImageLocks();
 
   void checkOverlappingModels(casacore::String action); // action='blank' or 'restore'
@@ -89,7 +89,7 @@ protected:
 
   ///////////////////// Member Objects
 
-  casacore::Block<casacore::CountedPtr<SIMapper> >  itsMappers;
+  casacore::Block<std::shared_ptr<SIMapper> >  itsMappers;
   casacore::Int oldMsId_p;
 
 };

@@ -131,7 +131,7 @@ class SynthesisImager
 			   const casacore::Float rotatePAStep=5.0
 			   );
   //Define image via a predefine SIImageStore object
-  virtual casacore::Bool defineImage(casacore::CountedPtr<SIImageStore> imstor, 
+  virtual casacore::Bool defineImage(std::shared_ptr<SIImageStore> imstor, 
 			   const casacore::String& ftmachine);
   //Defining componentlist to use while degriding
   //This should be called once...if multiple lists are used..they can be merged in one
@@ -153,7 +153,7 @@ class SynthesisImager
   //the following get rid of the mappers in this object
   void resetMappers();
 
-  casacore::CountedPtr<SIImageStore> imageStore(const casacore::Int id=0);
+  std::shared_ptr<SIImageStore> imageStore(const casacore::Int id=0);
 
   //casacore::Record getMajorCycleControls();
   void executeMajorCycle(const casacore::Record& controls);
@@ -172,8 +172,8 @@ protected:
   /////////////// Internal Functions
 
   // Choose between different types of FTMs
-  void createFTMachine(casacore::CountedPtr<refim::FTMachine>& theFT, 
-		       casacore::CountedPtr<refim::FTMachine>& theIFT,  
+  void createFTMachine(std::shared_ptr<refim::FTMachine>& theFT, 
+		       std::shared_ptr<refim::FTMachine>& theIFT,  
 		       const casacore::String& ftname,
 		       const casacore::uInt nTaylorTerms=1, 
 		       const casacore::String mType="default",
@@ -201,7 +201,7 @@ protected:
 		       const casacore::Int tile=16);
 
   // Choose between different types of ImageStore types (single term, multiterm, faceted)
-  casacore::CountedPtr<SIImageStore> createIMStore(casacore::String imageName, 
+  std::shared_ptr<SIImageStore> createIMStore(casacore::String imageName, 
 					 casacore::CoordinateSystem& cSys,
 					 casacore::IPosition imShape, 
 					 const casacore::Bool overwrite,
@@ -212,22 +212,22 @@ protected:
 					 casacore::Bool useweightimage=false);
   
   // Choose between different types of Mappers (single term, multiterm, imagemosaic, faceted)
-  casacore::CountedPtr<SIMapper> createSIMapper(casacore::String mappertype,  
-					  casacore::CountedPtr<SIImageStore> imagestore, //// make this inside !!!!!
-				      casacore::CountedPtr<refim::FTMachine> ftmachine,
-				      casacore::CountedPtr<refim::FTMachine> iftmachine,
+  std::shared_ptr<SIMapper> createSIMapper(casacore::String mappertype,  
+					  std::shared_ptr<SIImageStore> imagestore, //// make this inside !!!!!
+				      std::shared_ptr<refim::FTMachine> ftmachine,
+				      std::shared_ptr<refim::FTMachine> iftmachine,
 					  casacore::uInt ntaylorterms=1);
 
-  casacore::Block<casacore::CountedPtr<SIImageStore> > createFacetImageStoreList(
-							     casacore::CountedPtr<SIImageStore> imagestore,
+  casacore::Block<std::shared_ptr<SIImageStore> > createFacetImageStoreList(
+							     std::shared_ptr<SIImageStore> imagestore,
 							     casacore::Int facets);
   void setPsfFromOneFacet();
 
-  casacore::Bool toUseWeightImage(casacore::CountedPtr<refim::FTMachine>& ftm, casacore::String mappertype);
+  casacore::Bool toUseWeightImage(std::shared_ptr<refim::FTMachine>& ftm, casacore::String mappertype);
 
   void createVisSet(const casacore::Bool writeaccess=false);
   
-  void createAWPFTMachine(casacore::CountedPtr<FTMachine>& theFT, casacore::CountedPtr<FTMachine>& theIFT, 
+  void createAWPFTMachine(std::shared_ptr<FTMachine>& theFT, std::shared_ptr<FTMachine>& theIFT, 
 			  const casacore::String& ftmName,
 			  const casacore::Int facets,          
 			  //----------------------------
@@ -263,8 +263,8 @@ protected:
   void appendToMapperList(casacore::String imagename, 
 			  casacore::CoordinateSystem& csys, 
 			  casacore::IPosition imshape,
-			  casacore::CountedPtr<refim::FTMachine>& ftm,
-			  casacore::CountedPtr<refim::FTMachine>& iftm,
+			  std::shared_ptr<refim::FTMachine>& ftm,
+			  std::shared_ptr<refim::FTMachine>& iftm,
 		  	  casacore::Quantity distance=casacore::Quantity(0.0, "m"), 
 			  casacore::Int facets=1, 
 			  const casacore::Bool overwrite=false,
@@ -274,7 +274,7 @@ protected:
 
   SIMapperCollection itsMappers;
   ///if facetting this storage will keep the unsliced version 
-  casacore::CountedPtr<SIImageStore> unFacettedImStore_p;
+  std::shared_ptr<SIImageStore> unFacettedImStore_p;
 
 
   casacore::CoordinateSystem itsMaxCoordSys;
@@ -290,7 +290,7 @@ protected:
   // Other Options
   casacore::Block<const casacore::MeasurementSet *> mss_p;
   vi::FrequencySelections fselections_p;
-  casacore::CountedPtr<vi::VisibilityIterator2>  vi_p;
+  std::shared_ptr<vi::VisibilityIterator2>  vi_p;
 
   /////////////////////////////////////////////////////////////////////////////////
   casacore::Bool writeAccess_p;

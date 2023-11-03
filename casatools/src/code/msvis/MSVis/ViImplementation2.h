@@ -428,9 +428,9 @@ public:
     virtual void sigmaSpectrum (casacore::Vector<casacore::Cube<casacore::Float>> & wtsp) const = 0;
 
 
-    virtual void setWeightScaling (casacore::CountedPtr<WeightScaling> weightscaling) = 0;
+    virtual void setWeightScaling (std::shared_ptr<WeightScaling> weightscaling) = 0;
     virtual casacore::Bool hasWeightScaling () const = 0;
-    virtual casacore::CountedPtr<WeightScaling> getWeightScaling () const = 0;
+    virtual std::shared_ptr<WeightScaling> getWeightScaling () const = 0;
 
     // Return the number of sub-intervals in the current chunk
 

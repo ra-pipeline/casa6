@@ -591,7 +591,7 @@ public:
     virtual const casacore::Vector<casacore::Int> & spectralWindows () const = 0; // [nR]
     virtual void setSpectralWindows (const casacore::Vector<casacore::Int> & spectralWindows) = 0;
 
-    virtual casacore::CountedPtr<WeightScaling> getWeightScaling () const = 0;
+    virtual std::shared_ptr<WeightScaling> getWeightScaling () const = 0;
 
 protected:
 
@@ -605,7 +605,7 @@ protected:
                                        const casacore::Vector<casacore::Int> & correlations,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsDefined,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsSelected,
-                                       casacore::CountedPtr<WeightScaling> weightScaling) = 0;
+                                       std::shared_ptr<WeightScaling> weightScaling) = 0;
     virtual void invalidate() = 0;
     virtual casacore::Bool isRekeyable () const = 0;
     virtual void setFillable (casacore::Bool isFillable) = 0;

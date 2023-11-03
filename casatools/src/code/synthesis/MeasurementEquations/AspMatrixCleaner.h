@@ -170,7 +170,7 @@ private:
   double itsUsedMemoryMB;
   float itsPeakResidual;
   float itsPrevPeakResidual;
-  casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsOrigDirty;
+  std::shared_ptr<casacore::Matrix<casacore::Float> > itsOrigDirty;
 
   const casacore::Int itsDefaultNorm = 1;
   casacore::Int itsNormMethod;

@@ -61,7 +61,7 @@ class SingleDishBeamUtil
   // Longitude is reorganized to in -pi~+pi range, if map area corsses 2pi. 
   casacore::Bool getMapPointings(
 		       casacore::Matrix<casacore::Double> &pointingList);
-  casacore::CountedPtr<casacore::MeasurementSet> ms_;
+  std::shared_ptr<casacore::MeasurementSet> ms_;
   const casacore::String referenceFrame_;
   const casacore::String movingSource_;
   const casacore::String pointingColumn_;

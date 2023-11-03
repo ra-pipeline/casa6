@@ -571,7 +571,7 @@ private:
     ConvertFirst processingScheme;
 
     casacore::MSPointing ramPointingTable;
-    casacore::CountedPtr<casacore::MSPointingColumns> ramPointingColumnsPtr;
+    std::shared_ptr<casacore::MSPointingColumns> ramPointingColumnsPtr;
 
     // Control logic
     // Decide if we must convert the user-specified pointing column

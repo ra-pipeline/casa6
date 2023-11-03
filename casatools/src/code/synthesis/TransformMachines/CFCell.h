@@ -146,11 +146,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       cfst.bandName = bandName_p;
       cfst.isRotationallySymmetric=isRotationallySymmetric_p;
     }
-    casacore::CountedPtr<casacore::Array<TT> >& getStorage() {return storage_p;}
+    std::shared_ptr<casacore::Array<TT> >& getStorage() {return storage_p;}
     void setStorage(casacore::Array<TT>& val) {getStorage()->assign(val); cfShape_p=val.shape().asVector();};
     void clear();
     void makePersistent(const char *dir, const char *cfName="");
-    casacore::CountedPtr<CFCell> clone();
+    std::shared_ptr<CFCell> clone();
     void setParams(const CFCell& other);
     void initCache(const casacore::Bool& releaseSpace=false) {shape_p=getShape(); cfShape_p.assign(shape_p.asVector());casacore::IPosition tt=shape_p;tt=0;tt[0]=tt[1]=0;if (releaseSpace) storage_p->resize(tt);};
     casacore::IPosition getShape() {return storage_p->shape();}
@@ -161,7 +161,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void show(const char *Mesg,ostream &os);
 
     casacore::IPosition shape_p;
-    casacore::CountedPtr<casacore::Array<TT> > storage_p; // Nx x Ny
+    std::shared_ptr<casacore::Array<TT> > storage_p; // Nx x Ny
     casacore::CoordinateSystem coordSys_p;
     casacore::Float sampling_p, diameter_p;
     casacore::Int xSupport_p,ySupport_p, conjPoln_p;

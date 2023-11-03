@@ -110,7 +110,7 @@ protected:
   /*  casacore::Vector<casacore::String> itsImageList;
   casacore::Vector<casacore::Int> itsNTermList;
   casacore::Vector<casacore::Int> itsActionCodes;
-  casacore::CountedPtr<InteractiveMasking> itsInteractiveMasker;
+  std::shared_ptr<InteractiveMasking> itsInteractiveMasker;
   */
 };
 
@@ -134,7 +134,7 @@ protected:
   casacore::Vector<casacore::String> itsImageList;
   casacore::Vector<casacore::Bool> itsMultiTermList;
   casacore::Vector<casacore::Int> itsActionCodes;
-  casacore::CountedPtr<InteractiveMasking> itsInteractiveMasker;
+  std::shared_ptr<InteractiveMasking> itsInteractiveMasker;
 
   };
 

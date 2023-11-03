@@ -145,9 +145,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     WOnlyProjectFT(casacore::Int nFacets, casacore::Long cachesize, 
-		   casacore::CountedPtr<CFCache>& cfcache,
-		   casacore::CountedPtr<ConvolutionFunction>& cf,
-		   casacore::CountedPtr<VisibilityResampler>& reSampler,
+		   std::shared_ptr<CFCache>& cfcache,
+		   std::shared_ptr<ConvolutionFunction>& cf,
+		   std::shared_ptr<VisibilityResampler>& reSampler,
 		   casacore::Int tilesize=16, 
 		   casacore::Float pbLimit=5e-2,
 		   casacore::Bool usezero=false);
@@ -304,11 +304,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Bool isTiled;
     
     // casacore::Array lattice
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
+    std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
     
     casacore::Float maxAbsData;
     
@@ -327,10 +327,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Grid/degrid zero spacing points?
     casacore::Bool usezero_p;
     
-    //    casacore::CountedPtr<ConvolutionFunction> telescopeConvFunc_p;
+    //    std::shared_ptr<ConvolutionFunction> telescopeConvFunc_p;
     //    CFStore cfs_p, cfwts_p;
     casacore::Array<casacore::Complex> convFunc_p, convWeights_p;
-    casacore::CountedPtr<VisibilityResampler> reSampler_p;
+    std::shared_ptr<VisibilityResampler> reSampler_p;
     //
     // casacore::Vector to hold the support size info. for the convolution
     // functions pointed to by the elements of convFunctions_p.  The

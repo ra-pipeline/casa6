@@ -544,7 +544,7 @@ public:
     virtual PlotPointDataPtr histogramData(PlotSingleDataPtr data,
             unsigned int numBins) const;
 };
-typedef casacore::CountedPtr<PlotFactory> PlotFactoryPtr;
+typedef std::shared_ptr<PlotFactory> PlotFactoryPtr;
 
 }
 

@@ -68,7 +68,7 @@ public:
 
 	// this version is deprecated, use the version that returns
 	// std::shared_ptr instead
-	virtual casacore::CountedPtr<const casacore::WCRegion> getRegion() const;
+	virtual std::shared_ptr<const casacore::WCRegion> getRegion() const;
 
 	virtual std::shared_ptr<const casacore::WCRegion> getRegion2() const;
 

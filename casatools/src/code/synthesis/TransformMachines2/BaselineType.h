@@ -55,15 +55,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /* inline void setTelescopeType(const casacore::String& telescopeName){telescopeName_p = telescopeName;}; */
     int numPhaseGrads(const int& nG);
 
-    casacore::Matrix<casacore::Complex> setBLPhaseGrad(const casacore::CountedPtr<PointingOffsets>& pointingOffset_p,
-						       const casacore::CountedPtr<CFBuffer>& cfb,
+    casacore::Matrix<casacore::Complex> setBLPhaseGrad(const std::shared_ptr<PointingOffsets>& pointingOffset_p,
+						       const std::shared_ptr<CFBuffer>& cfb,
 						       const vi::VisBuffer2& vb,
 						       const int& row,
 						       const double& sigmaDev);
 
 
     casacore::Matrix<vector<int> > findAntennaGroups(const vi::VisBuffer2& vb, 
-						     const casacore::CountedPtr<PointingOffsets>& pointingOffsets_p, 
+						     const std::shared_ptr<PointingOffsets>& pointingOffsets_p, 
 						     const double& sigmaDev);
     vector<vector<double> >pairSort(const vector<int>& antArray, const vector< vector<double> >& poArray);
 
@@ -86,7 +86,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      
      int vbRows_p;
      bool doPointing_p, newPhaseGradComputed_p, cachedGroups_p;
-     casacore::Vector< casacore::CountedPtr<PhaseGrad> >vectorPhaseGradCalculator_p;
+     casacore::Vector< std::shared_ptr<PhaseGrad> >vectorPhaseGradCalculator_p;
      casacore::Int PO_DEBUG_P, totalGroups_p;
      casacore::Matrix< vector<int> > antennaGroups_p, cachedAntennaGroups_p;
      casacore::Matrix< vector < vector <double> > > antennaPO_p, cachedAntennaPO_p;

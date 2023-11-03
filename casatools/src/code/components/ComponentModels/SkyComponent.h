@@ -155,7 +155,7 @@ public:
   // The copy Constructor uses reference semantics
   SkyComponent(const SkyComponent & other);
 
-  // the destructor does nothing obvious (its all done by the casacore::CountedPtr)
+  // the destructor does nothing obvious (its all done by the std::shared_ptr)
   virtual ~SkyComponent();
 
   // The assignment operator uses reference semantics
@@ -300,7 +300,7 @@ public:
   ) const;
 
 private:
-  casacore::CountedPtr<SkyCompRep> itsCompPtr;
+  std::shared_ptr<SkyCompRep> itsCompPtr;
 
   static std::pair<casacore::String, casacore::String> _axisLabels(
 		const casacore::DirectionCoordinate *const &dc

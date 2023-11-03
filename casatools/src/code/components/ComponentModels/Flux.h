@@ -725,7 +725,7 @@ public:
 		     casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& in);
 
 private:
-  casacore::CountedPtr<FluxRep<T> > itsFluxPtr;
+  std::shared_ptr<FluxRep<T> > itsFluxPtr;
 };
 
 

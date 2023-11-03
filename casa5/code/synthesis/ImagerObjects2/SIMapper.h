@@ -62,9 +62,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  public:
   // Default constructor
 
-  SIMapper( casacore::CountedPtr<SIImageStore>& imagestore,
-            casacore::CountedPtr<FTMachine>& ftm, 
-	    casacore::CountedPtr<FTMachine>& iftm);
+  SIMapper( std::shared_ptr<SIImageStore>& imagestore,
+            std::shared_ptr<FTMachine>& ftm, 
+	    std::shared_ptr<FTMachine>& iftm);
   SIMapper(const ComponentList& cl, 
 	   casacore::String& whichMachine);
   virtual ~SIMapper();
@@ -85,17 +85,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   casacore::Bool getFTMRecord(casacore::Record& rec, const casacore::String diskimage="");
 
   virtual casacore::String getImageName(){return itsImages->getName();};
-  virtual casacore::CountedPtr<SIImageStore> imageStore(){return itsImages;};
+  virtual std::shared_ptr<SIImageStore> imageStore(){return itsImages;};
   virtual casacore::Bool releaseImageLocks(){return itsImages->releaseLocks();};
 
 protected:
 
-  casacore::CountedPtr<FTMachine> ft_p, ift_p; 
+  std::shared_ptr<FTMachine> ft_p, ift_p; 
 
-  casacore::CountedPtr<ComponentFTMachine> cft_p;
+  std::shared_ptr<ComponentFTMachine> cft_p;
   ComponentList cl_p;
 
-  casacore::CountedPtr<SIImageStore> itsImages;
+  std::shared_ptr<SIImageStore> itsImages;
 
 };
 
