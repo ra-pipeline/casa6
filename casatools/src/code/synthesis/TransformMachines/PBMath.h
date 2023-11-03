@@ -433,7 +433,7 @@ protected:
 
 private:    
   
-  casacore::CountedPtr<PBMathInterface> pb_pointer_p;
+  std::shared_ptr<PBMathInterface> pb_pointer_p;
   
 
   // These should probably move to casacore::RecordInterface when we are happy with their performance

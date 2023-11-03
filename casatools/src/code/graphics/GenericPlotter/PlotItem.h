@@ -95,7 +95,7 @@ public:
     // DEFAULT IMPLEMENTATION.
     virtual unsigned int drawSegments(unsigned int segmentThreshold) const;
 };
-typedef casacore::CountedPtr<PlotItem> PlotItemPtr;
+typedef std::shared_ptr<PlotItem> PlotItemPtr;
 
 }
 

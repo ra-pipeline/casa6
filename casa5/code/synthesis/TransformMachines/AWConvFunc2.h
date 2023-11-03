@@ -59,9 +59,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class AWConvFunc2 : public AWConvFunc
   {
   public:
-    AWConvFunc2(const casacore::CountedPtr<ATerm> ATerm,
-	       const casacore::CountedPtr<PSTerm> psTerm,
-	       const casacore::CountedPtr<WTerm> wTerm,
+    AWConvFunc2(const std::shared_ptr<ATerm> ATerm,
+	       const std::shared_ptr<PSTerm> psTerm,
+	       const std::shared_ptr<WTerm> wTerm,
 	       const casacore::Bool wbAWP=false):
       AWConvFunc(ATerm, psTerm, wTerm, wbAWP)
     {}

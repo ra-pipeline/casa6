@@ -99,7 +99,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Unit timeUnit_p;
     casacore::MDirection direction1_p;
     casacore::MDirection direction2_p;
-    casacore::CountedPtr<SolvableVisJones> epJ_p;
+    std::shared_ptr<SolvableVisJones> epJ_p;
     bool doPointing_p;
     VisBufferUtil vbUtils_p;
     casacore::Vector<casacore::Vector<casacore::Double> > cachedPointingOffsets_p, cachedAntGridPointingOffsets_p;

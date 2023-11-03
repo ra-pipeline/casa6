@@ -138,15 +138,15 @@ public:
   // mTangent is specified then the uvw rotation is done for
   // that location iso the image center.
   // <group>
-  rGridFT(casacore::Long cachesize, casacore::Int tilesize, casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+  rGridFT(casacore::Long cachesize, casacore::Int tilesize, std::shared_ptr<VisibilityResamplerBase>& visResampler,
 	  casacore::String convType="SF", casacore::Float padding=1.0, casacore::Bool usezero=true, casacore::Bool useDoublePrec=false);
-  rGridFT(casacore::Long cachesize, casacore::Int tilesize,  casacore::CountedPtr<VisibilityResamplerBase>& visResampler, casacore::String convType,
+  rGridFT(casacore::Long cachesize, casacore::Int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler, casacore::String convType,
 	 casacore::MPosition mLocation, casacore::Float padding=1.0, casacore::Bool usezero=true, 
 	 casacore::Bool useDoublePrec=false);
-  rGridFT(casacore::Long cachesize, casacore::Int tilesize,  casacore::CountedPtr<VisibilityResamplerBase>& visResampler,casacore::String convType,
+  rGridFT(casacore::Long cachesize, casacore::Int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler,casacore::String convType,
 	 casacore::MDirection mTangent, casacore::Float padding=1.0, casacore::Bool usezero=true,
 	 casacore::Bool useDoublePrec=false);
-  rGridFT(casacore::Long cachesize, casacore::Int tilesize,  casacore::CountedPtr<VisibilityResamplerBase>& visResampler,casacore::String convType,
+  rGridFT(casacore::Long cachesize, casacore::Int tilesize,  std::shared_ptr<VisibilityResamplerBase>& visResampler,casacore::String convType,
 	 casacore::MPosition mLocation, casacore::MDirection mTangent, casacore::Float passing=1.0,
 	 casacore::Bool usezero=true, casacore::Bool useDoublePrec=false);
   // </group>
@@ -257,11 +257,11 @@ protected:
   casacore::Bool isTiled;
 
   // casacore::Array lattice
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > arrayLattice;
 
   // Lattice. For non-tiled gridding, this will point to arrayLattice,
   //  whereas for tiled gridding, this points to the image
-  casacore::CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
+  std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
 
   casacore::String convType;
 
@@ -294,8 +294,8 @@ protected:
 
   // VisibilityResampler - a.k.a the "gridder" object
   //  VisibilityResampler visResampler_p;
-  //  casacore::CountedPtr<MultiThreadedVisibilityResampler> visResampler_p;
-  casacore::CountedPtr<VisibilityResamplerBase> visResampler_p;
+  //  std::shared_ptr<MultiThreadedVisibilityResampler> visResampler_p;
+  std::shared_ptr<VisibilityResamplerBase> visResampler_p;
 };
 
 } //# NAMESPACE CASA - END

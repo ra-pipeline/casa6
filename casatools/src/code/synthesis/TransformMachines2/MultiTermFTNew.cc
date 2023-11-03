@@ -519,8 +519,8 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   }
   void MultiTermFTNew::makeMTImages(refim::FTMachine::Type type,
 				    vi::VisibilityIterator2& vi,
-				    casacore::Vector<casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > >& theImage,
-				    casacore::Vector<casacore::CountedPtr<casacore::Matrix<casacore::Float> > >& weight){
+				    casacore::Vector<std::shared_ptr<casacore::ImageInterface<casacore::Complex> > >& theImage,
+				    casacore::Vector<std::shared_ptr<casacore::Matrix<casacore::Float> > >& weight){
     Int ntaylor= (type== refim::FTMachine::PSF) ? psfnterms_p : nterms_p; 
     
 
@@ -653,7 +653,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
   //
   // Set the supplied CFCache for all internal FTMs if they do use CFCache mechanism
   //
-  void MultiTermFTNew::setCFCache(casacore::CountedPtr<CFCache>& cfc, const casacore::Bool resetCFC)
+  void MultiTermFTNew::setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC)
   {
     for (unsigned int i=0;i<subftms_p.nelements();i++)
       {

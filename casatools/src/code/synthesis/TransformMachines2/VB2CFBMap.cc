@@ -73,7 +73,7 @@ namespace casa{
     };
 
     // void VB2CFBMap::setPhaseGradPerRow(const CountedPtr<PointingOffsets>& pointingOffset,
-    // 				       const casacore::CountedPtr<CFBuffer>& cfb,
+    // 				       const std::shared_ptr<CFBuffer>& cfb,
     // 				       const vi::VisBuffer2& vb,
     // 				       const int& row)
     // {

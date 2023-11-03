@@ -58,9 +58,9 @@
 
 using namespace casacore;
 namespace casa{
-  AWConvFunc::AWConvFunc(const casacore::CountedPtr<ATerm> aTerm,
-			 const casacore::CountedPtr<PSTerm> psTerm,
-			 const casacore::CountedPtr<WTerm> wTerm,
+  AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
+			 const std::shared_ptr<PSTerm> psTerm,
+			 const std::shared_ptr<WTerm> wTerm,
 			 const casacore::Bool wbAWP,
 			 const casacore::Bool conjPB):
     ConvolutionFunction(),aTerm_p(aTerm),psTerm_p(psTerm), wTerm_p(wTerm), pixFieldGrad_p(), 

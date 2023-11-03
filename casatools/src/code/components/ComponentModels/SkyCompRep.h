@@ -337,8 +337,8 @@ public:
 	);
 
 private:
-  casacore::CountedPtr<ComponentShape> itsShapePtr;
-  casacore::CountedPtr<SpectralModel> itsSpectrumPtr;
+  std::shared_ptr<ComponentShape> itsShapePtr;
+  std::shared_ptr<SpectralModel> itsSpectrumPtr;
   Flux<casacore::Double> itsFlux;
   casacore::String itsLabel;
   casacore::Vector<casacore::Double> itsOptParms;

@@ -151,7 +151,7 @@ private:
 	casacore::Vector<casacore::Int> whichStokes_p;
 	casacore::Bool existOut_p;
 	casacore::String outMSName_p;
-	casacore::CountedPtr<casacore::MeasurementSet> outMsPtr_p;
+	std::shared_ptr<casacore::MeasurementSet> outMsPtr_p;
   //This has to be as it is because of vi2 constructor where this is used
 	casacore::Block<const casacore::MeasurementSet *> mss_p;
 	VisBufferUtil vbutil_p;

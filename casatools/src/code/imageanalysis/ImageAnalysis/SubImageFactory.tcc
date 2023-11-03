@@ -46,7 +46,7 @@
 namespace casa {
 
 template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::createSubImageRW(
-    casacore::CountedPtr<casacore::ImageRegion>& outRegion, casacore::CountedPtr<casacore::ImageRegion>& outMask,
+    std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
     casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
@@ -108,8 +108,8 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
     const casacore::AxesSpecifier& axesSpecifier,
     casacore::Bool extendMask, casacore::Bool preserveAxesOrder
 ) {
-    casacore::CountedPtr<casacore::ImageRegion> pRegion;
-    casacore::CountedPtr<casacore::ImageRegion> pMask;
+    std::shared_ptr<casacore::ImageRegion> pRegion;
+    std::shared_ptr<casacore::ImageRegion> pMask;
     return createSubImageRW(
         pRegion, pMask, inImage, region,
         mask, os, axesSpecifier,
@@ -118,7 +118,7 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
 }
 
 template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<T>::createSubImageRO(
-    casacore::CountedPtr<casacore::ImageRegion>& outRegion, casacore::CountedPtr<casacore::ImageRegion>& outMask,
+    std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
     const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
     const casacore::String& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
@@ -181,8 +181,8 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
     const casacore::AxesSpecifier& axesSpecifier,
     casacore::Bool extendMask, casacore::Bool preserveAxesOrder
 ) {
-    casacore::CountedPtr<casacore::ImageRegion> pRegion;
-    casacore::CountedPtr<casacore::ImageRegion> pMask;
+    std::shared_ptr<casacore::ImageRegion> pRegion;
+    std::shared_ptr<casacore::ImageRegion> pMask;
     return createSubImageRO(
         pRegion, pMask, inImage, region,
         mask, os, axesSpecifier,
@@ -270,7 +270,7 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
 }
 
 template<class T> void SubImageFactory<T>::_getMask(
-    casacore::CountedPtr<casacore::ImageRegion>& outMask, const casacore::String& mask,
+    std::shared_ptr<casacore::ImageRegion>& outMask, const casacore::String& mask,
     casacore::Bool extendMask, const casacore::IPosition& imageShape,
     const casacore::CoordinateSystem& csys
 ) {

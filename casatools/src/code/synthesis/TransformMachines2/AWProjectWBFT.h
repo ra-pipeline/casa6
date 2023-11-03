@@ -50,9 +50,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // <group>
     //
     AWProjectWBFT(casacore::Int nFacets, casacore::Long cachesize,
-		  casacore::CountedPtr<CFCache>& cfcache,
-		  casacore::CountedPtr<ConvolutionFunction>& cf,
-		  casacore::CountedPtr<VisibilityResamplerBase>& visResampler,
+		  std::shared_ptr<CFCache>& cfcache,
+		  std::shared_ptr<ConvolutionFunction>& cf,
+		  std::shared_ptr<VisibilityResamplerBase>& visResampler,
 		  casacore::Bool applyPointingOffset=true,
 		  vector<float> pointingOffsetSigDev={10,10},
 		  casacore::Bool doPBCorr=true,
@@ -164,7 +164,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual casacore::Bool computeAvgPB(const casacore::Double& /*actualPA*/, const casacore::Double& /*lastPAUsedForWtImg*/) 
     {return (avgPBReady_p==false);};
 
-    virtual void setCFCache(casacore::CountedPtr<CFCache>& cfc, const casacore::Bool resetCFC=true);
+    virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const casacore::Bool resetCFC=true);
     void gridImgWeights(const VisBuffer2& vb);
     
 
@@ -191,7 +191,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::TempImage<casacore::Complex> griddedWeights;
     casacore::TempImage<casacore::DComplex> griddedWeights_D;
     CFStore rotatedCFWts_p;
-    casacore::CountedPtr<VisibilityResamplerBase> visResamplerWt_p;
+    std::shared_ptr<VisibilityResamplerBase> visResamplerWt_p;
     casacore::Bool oneTimeMessage_p;
   };
 } //# NAMESPACE CASA - END

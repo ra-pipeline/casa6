@@ -70,7 +70,7 @@ public:
     // deconstruction or not.
     virtual void setDeleteData(bool del = true) = 0;
 };
-typedef casacore::CountedPtr<PlotData> PlotDataPtr;
+typedef std::shared_ptr<PlotData> PlotDataPtr;
 
 
 // A single source of data that basically provides indexing of its values.

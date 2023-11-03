@@ -83,8 +83,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void resize(casacore::IPosition imShape, casacore::Bool retainValues=false);
 
 
-    casacore::CountedPtr<CFType> data;
-    casacore::CountedPtr<CFTypeReal> rdata;
+    std::shared_ptr<CFType> data;
+    std::shared_ptr<CFTypeReal> rdata;
     casacore::CoordinateSystem coordSys;
     casacore::Vector<casacore::Float> sampling;
     casacore::Vector<casacore::Int> xSupport,ySupport;

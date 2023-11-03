@@ -329,7 +329,7 @@ class BasePlot
       // Traverse the TaQL parse tree and collect TaQL index ranges
       void ptTraverse(const casacore::TableExprNodeRep *tenr);
 
-      void ptTraverse(const casacore::CountedPtr<casacore::TableExprNodeRep>& ptr) {
+      void ptTraverse(const std::shared_ptr<casacore::TableExprNodeRep>& ptr) {
           ptTraverse(ptr.get());
       }
 

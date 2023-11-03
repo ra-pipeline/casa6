@@ -46,8 +46,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // <group>
     //
     MultiTermAWProjectWBFT(casacore::Int nFacets, casacore::Long cachesize,
-			   casacore::CountedPtr<CFCache>& cfcache,
-			   casacore::CountedPtr<ConvolutionFunction>& cf,
+			   std::shared_ptr<CFCache>& cfcache,
+			   std::shared_ptr<ConvolutionFunction>& cf,
 			   casacore::Bool applyPointingOffset=true,
 			   casacore::Bool doPBCorr=true,
 			   casacore::Int tilesize=16, 

@@ -430,8 +430,8 @@ public:
     
     // Gets the log sink interface.
     // <group>
-    casacore::CountedPtr<casacore::LogSinkInterface> sink();
-    const casacore::CountedPtr<casacore::LogSinkInterface> sink() const;
+    std::shared_ptr<casacore::LogSinkInterface> sink();
+    const std::shared_ptr<casacore::LogSinkInterface> sink() const;
     // </group>
     
     // Gets a copy of the log sink interface, IF it is not the global.
@@ -505,7 +505,7 @@ public:
     
 private:
     // Log sink.
-    casacore::CountedPtr<casacore::LogSinkInterface> m_logger;
+    std::shared_ptr<casacore::LogSinkInterface> m_logger;
     
     // Log filter.
     PlotLoggerFilter m_filter;
@@ -531,7 +531,7 @@ private:
     // Disabled old global filter, or null.
     static casacore::LogFilterInterface* DISABLED_GLOBAL_FILTER;
 };
-typedef casacore::CountedPtr<PlotLogger> PlotLoggerPtr;
+typedef std::shared_ptr<PlotLogger> PlotLoggerPtr;
 
 }
 

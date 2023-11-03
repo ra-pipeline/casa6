@@ -236,7 +236,7 @@ public:
     virtual casacore::Float getSigmaScaled (casacore::Int /* row */) const { return 0;}
     virtual casacore::Float getSigmaScaled (casacore::Int /* correlation */, casacore::Int /* row */) const { return 0;}
     virtual casacore::Float getSigmaScaled (casacore::Int /* correlation */, casacore::Int /* channel */, casacore::Int /* row */) const { return 0;}
-    virtual casacore::CountedPtr<vi::WeightScaling> getWeightScaling () const { return 0; }
+    virtual std::shared_ptr<vi::WeightScaling> getWeightScaling () const { return 0; }
 
     virtual void phaseCenterShift(const casacore::Vector<casacore::Double>& /* phase */) {};
     virtual void phaseCenterShift(casacore::Double /* dx */, casacore::Double /* dy */) {};
@@ -253,7 +253,7 @@ protected:
                                        const casacore::Vector<casacore::Int> & /*correlations*/,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> &,
                                        const casacore::Vector<casacore::Stokes::StokesTypes> &,
-                                       casacore::CountedPtr <vi::WeightScaling> /*weightScaling*/) {}
+                                       std::shared_ptr <vi::WeightScaling> /*weightScaling*/) {}
     virtual void invalidate() {}
     virtual casacore::Bool isRekeyable () const {static casacore::Bool dummy; return dummy;}
     virtual void setRekeyable (casacore::Bool /*isRekeable*/) {}

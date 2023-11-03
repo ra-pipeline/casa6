@@ -225,7 +225,7 @@ public:
 private: 
   //# A pointer to a class which can read VLA Archives from a variety of
   //# sources
-  casacore::CountedPtr<VLAArchiveInput> itsRecordPtr;
+  std::shared_ptr<VLAArchiveInput> itsRecordPtr;
 
   //# The class which can interpret the casacore::Record Control Area portion of the
   //# logical record.

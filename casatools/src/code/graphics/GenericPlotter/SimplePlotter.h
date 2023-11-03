@@ -408,7 +408,7 @@ private:
     PlotAreaFillPtr m_areaFill;
 };
 
-typedef casacore::CountedPtr<SimplePlotter> SimplePlotterPtr;
+typedef std::shared_ptr<SimplePlotter> SimplePlotterPtr;
 
 }
 

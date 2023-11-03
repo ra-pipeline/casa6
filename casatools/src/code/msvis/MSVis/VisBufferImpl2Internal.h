@@ -1293,7 +1293,7 @@ public:
     casacore::Vector<casacore::Vector<casacore::IPosition>> validVectorShapes_p;
     ViImplementation2 * vi_p; // [use]
     mutable VisModelDataI * visModelData_p;
-    casacore::CountedPtr <WeightScaling> weightScaling_p;
+    std::shared_ptr <WeightScaling> weightScaling_p;
 };
 
 
