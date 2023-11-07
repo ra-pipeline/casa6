@@ -25,18 +25,6 @@ namespace Minim {
   {
   }
 
-  // NParsErr::NParsErr(const std::string &fname,
-  // 		     size_t expected,
-  // 		     size_t received):
-  //   std::string tmp_string;
-    
-    
-  //   BaseErr( (boost::format("In function %s expected %i but received %i pars ") 
-  // 	      % fname
-  // 	      % expected
-  // 	      % received).str())
-  // {
-  // }
 
 }
 

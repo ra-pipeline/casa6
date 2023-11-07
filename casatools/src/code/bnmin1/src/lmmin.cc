@@ -80,40 +80,40 @@ namespace Minim {
     ipvt.resize(n);
     
     
-// #ifndef BNMIN1_NO_PDA
+#ifndef BNMIN1_NO_PDA
 
-//     std::vector< double>    diag( n);
-//     int mode =1;
-//     double factor = 100.0;
-//     int nprint = 0;
-//     int info=0;
-//     int nfev=0;
+    std::vector< double>    diag( n);
+    int mode =1;
+    double factor = 100.0;
+    int nprint = 0;
+    int info=0;
+    int nfev=0;
     
-//     std::vector<double> qtf ( n);
+    std::vector<double> qtf ( n);
     
-//     std::vector<double> wa1( n) , wa2( n), wa3( n) , wa4( m);
+    std::vector<double> wa1( n) , wa2( n), wa3( n) , wa4( m);
     
-//     pda_lmdif__( LMMin_helper,
-// 		 &m,
-// 		 &n,
-// 		 &x0[0],
-// 		 &fvec[0],
-// 		 &ftol, &xtol , &gtol , &maxfev, &epsfcn,
-// 		 &diag[0],
-// 		 &mode ,
-// 		 &factor,
-// 		 &nprint, 
-// 		 &info,
-// 		 &nfev,
-// 		 &fjac[0],
-// 		 &ldfjac,
-// 		 &ipvt[0],
-// 		 &qtf[0],
-// 		 &wa1[0],&wa2[0],&wa3[0],&wa4[0]
-// 		 );
-// #else
+    pda_lmdif__( LMMin_helper,
+		 &m,
+		 &n,
+		 &x0[0],
+		 &fvec[0],
+		 &ftol, &xtol , &gtol , &maxfev, &epsfcn,
+		 &diag[0],
+		 &mode ,
+		 &factor,
+		 &nprint, 
+		 &info,
+		 &nfev,
+		 &fjac[0],
+		 &ldfjac,
+		 &ipvt[0],
+		 &qtf[0],
+		 &wa1[0],&wa2[0],&wa3[0],&wa4[0]
+		 );
+#else
     throw "No PDA algorithms so don't know how to do Lavenberg-Marquarndt";
-// #endif
+#endif
     
     LMMin_lock  =0;
   }

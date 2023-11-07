@@ -14,14 +14,12 @@
 
 namespace Minim {
 
+  
   ChainBase::ChainBase(const v_t &ic,
 		       fx_t fLkl,
 		       fx_t fPr):
     fLkl(fLkl),
     fPr(fPr),
-    ngen(igen,
-	 norm_dist),
-    u01gen(igen),
     n(ic.size())
   {
     reset(ic);
@@ -31,11 +29,22 @@ namespace Minim {
   {
   }
 
-  void ChainBase::reset(const v_t &x)
+  ChainBase::ngen(){
+    return norm_dist(igen);
+  }
+
+  ChainBase::u01gen(){
+    return u_dist(igen);
+  }
+  
+  void ChainBase::reset(const v_t &x, unsigned seed=0 )
   {
     c.x=x;
     c.l=fLkl(x);
-    c.p=fPr(x);    
+    c.p=fPr(x);
+    if(seed != 0){
+      igen.seed(seed); // re-seed the generator
+    }
   }
 
   MarkovChain::MarkovChain(const v_t &ic,
@@ -109,9 +118,9 @@ namespace Minim {
     return false;
   }
 
-  void InitPntChain::reset(const v_t &x)
+  void InitPntChain::reset(const v_t &x, unsigned seed=0)
   {
-    ChainBase::reset(x);
+    ChainBase::reset(x, seed);
     f=c;
   }
 
@@ -152,9 +161,9 @@ namespace Minim {
   }
 
   void ILklChain::reset(const v_t &x,
-			double Ls)
+			double Ls, unsigned seed=0)
   {
-    ChainBase::reset(x);
+    ChainBase::reset(x, seed);
     L=Ls;
   }
 

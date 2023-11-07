@@ -14,10 +14,7 @@
 
 #include <vector>
 
-#include "random_mersenne_twister.h"
-#include "random_normal_distribution.h"
-#include "random_uniform_real.h"
-#include "random_variate_generator.h"
+#include <random>
 
 #include <functional> // was: <boost/function.hpp>
 
@@ -44,7 +41,7 @@ namespace Minim {
   public:
 
     /// Type of the integer random number generator
-    typedef bnmin1boost::mt19937  irg_t;
+    typedef std::mt19937  irg_t;
 
     /// Vector type
     typedef std::vector<double>  v_t;
@@ -54,11 +51,14 @@ namespace Minim {
 
   private:
     
-    /// The integer random number generator
+    /// The random number generator
     irg_t igen;
-    
-    bnmin1boost::normal_distribution<> norm_dist;
 
+    /// The distributions
+    std::normal_distribution<double> norm_dist(0.,1.); 
+
+    std::uniform_real_distribution<double> u_dist(0.,1.);
+    
   protected:
 
     /// The likelihood function
@@ -75,19 +75,12 @@ namespace Minim {
     
   public:
 
-    /// The normal distribution generator
-    mutable
-    bnmin1boost::variate_generator<irg_t&, 
-				   bnmin1boost::normal_distribution<> > 
-    ngen;
-
-    /**  Uniform random numbers between 0 and 1
-
-	 \note The generator is take by copy
-    */
-    mutable
-    bnmin1boost::uniform_01<irg_t> u01gen;
+    /// The normal distribution generator (between 0 and 1)
+    double ngen();
     
+    // Uniform random numbers between 0 and 1
+
+    double u01gen();
 
     // ---------- Public data -----------------------------    
 
@@ -105,8 +98,8 @@ namespace Minim {
     // ---------- Public interface --------------------------
 
     /** Reset the chain, discard existing data and set x as the
-	starting point*/
-    void reset(const v_t &x);
+	starting point, optionally reset the seed (default 0 = do not reset) */
+    void reset(const v_t &x, unsigned seed=0); 
 
     /** \brief Propose x as the next point in chain
 	
@@ -202,7 +195,7 @@ namespace Minim {
      */
     bool propose(const v_t &x);
 
-    void reset(const v_t &x);
+    void reset(const v_t &x, unsigned seed=0);
 
   };
 
@@ -244,7 +237,7 @@ namespace Minim {
     bool propose(const v_t &x);
 
     void reset(const v_t &x,
-	       double L);
+	       double L, unsigned seed=0);
 
   };
 
