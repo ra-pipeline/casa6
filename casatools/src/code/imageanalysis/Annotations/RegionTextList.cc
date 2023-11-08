@@ -119,7 +119,7 @@ Record RegionTextList::regionAsRecord() const {
     return getRegion()->toRecord("");
 }
 
-CountedPtr<const WCRegion> RegionTextList::getRegion() const {
+std::shared_ptr<const WCRegion> RegionTextList::getRegion() const {
     if (_composite) {
         return _composite;
     }

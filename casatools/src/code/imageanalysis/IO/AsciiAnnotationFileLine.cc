@@ -49,7 +49,7 @@ AsciiAnnotationFileLine::AsciiAnnotationFileLine(
 }
 
 AsciiAnnotationFileLine::AsciiAnnotationFileLine(
-	CountedPtr<const AnnotationBase> annotationBase
+	std::shared_ptr<const AnnotationBase> annotationBase
 ) : _type(ANNOTATION), _comment(""),
 	_annotationBase(annotationBase),
 	_globals() {}
@@ -81,7 +81,7 @@ std::map<AnnotationBase::Keyword, String> AsciiAnnotationFileLine::getGloabalPar
 	return _globals;
 }
 
-CountedPtr<const AnnotationBase> AsciiAnnotationFileLine::getAnnotationBase() const {
+std::shared_ptr<const AnnotationBase> AsciiAnnotationFileLine::getAnnotationBase() const {
 	return _annotationBase;
 }
 

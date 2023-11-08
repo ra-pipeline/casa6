@@ -813,7 +813,7 @@ void RegionTextParser::_createAnnotation(
     const Bool annOnly, const Bool isDifference,
     const String& preamble, Bool requireImageRegion
 ) {
-    CountedPtr<AnnotationBase> annotation;
+    std::shared_ptr<AnnotationBase> annotation;
     Vector<Stokes::StokesTypes> stokes(0);
     if (
         currentParamSet.find(AnnotationBase::CORR) != currentParamSet.end()
@@ -841,27 +841,27 @@ void RegionTextParser::_createAnnotation(
     try {
     switch (annType) {
         case AnnotationBase::RECT_BOX:
-            annotation = new AnnRectBox(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnRectBox(
                 qDirs[0], qDirs[1], qDirs[2], qDirs[3],
                 dirRefFrame, _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq, stokes,
                 annOnly, requireImageRegion
-            );
+            ));
             break;
         case AnnotationBase::CENTER_BOX:
-            annotation = new AnnCenterBox(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnCenterBox(
                 qDirs[0], qDirs[1], quantities[0], quantities[1],
                 dirRefFrame, _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq, stokes,
                 annOnly, requireImageRegion
-            );
+            ));
             break;
         case AnnotationBase::ROTATED_BOX:
-            annotation = new AnnRotBox(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnRotBox(
                 qDirs[0], qDirs[1], quantities[0], quantities[1],
                 quantities[2], dirRefFrame, _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
-            );
+            ));
             break;
         case AnnotationBase::POLYGON:
             {
@@ -871,10 +871,10 @@ void RegionTextParser::_createAnnotation(
                     x[i] = qDirs[2*i];
                     y[i] = qDirs[2*i + 1];
                 }
-                annotation = new AnnPolygon(
+                annotation = std::shared_ptr<casa::AnnotationBase>(new AnnPolygon(
                     x, y, dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                     freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
-                );
+                ));
             }
             break;
         case AnnotationBase::CIRCLE:
@@ -884,64 +884,64 @@ void RegionTextParser::_createAnnotation(
             ) {
                 // radius specified in pixels and pixels are not square, use
                 // an AnnEllipse
-                annotation = new AnnEllipse(
+                annotation = std::shared_ptr<casa::AnnotationBase>(new AnnEllipse(
                     qDirs[0], qDirs[1], quantities[0], quantities[0], Quantity(0, "deg"),
                     dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                     freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
-                );
+                ));
             }
             else {
-                annotation = new AnnCircle(
+                annotation = std::shared_ptr<casa::AnnotationBase>(new AnnCircle(
                     qDirs[0], qDirs[1], quantities[0],
                     dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                     freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
-                );
+                ));
             }
             break;
         case AnnotationBase::ANNULUS:
-            annotation = new AnnAnnulus(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnAnnulus(
                 qDirs[0], qDirs[1], quantities[0], quantities[1],
                 dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
-            );
+            ));
             break;
         case AnnotationBase::ELLIPSE:
-            annotation = new AnnEllipse(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnEllipse(
                 qDirs[0], qDirs[1], quantities[0], quantities[1], quantities[2],
                 dirRefFrame,  _csys, _imShape, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes, annOnly, requireImageRegion
-            );
+            ));
             break;
         case AnnotationBase::LINE:
-            annotation = new AnnLine(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnLine(
                 qDirs[0], qDirs[1], qDirs[2],
                 qDirs[3], dirRefFrame,  _csys,
                 qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes
-            );
+            ));
             break;
         case AnnotationBase::VECTOR:
-            annotation = new AnnVector(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnVector(
                 qDirs[0], qDirs[1], qDirs[2],
                 qDirs[3], dirRefFrame,  _csys,
                 qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes
-            );
+            ));
             break;
         case AnnotationBase::TEXT:
-            annotation = new AnnText(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnText(
                 qDirs[0], qDirs[1], dirRefFrame,
                 _csys, textString, qFreqs.first, qFreqs.second,
                 freqRefFrame, doppler, restfreq,  stokes
-            );
+            ));
             break;
         case AnnotationBase::SYMBOL:
-            annotation = new AnnSymbol(
+            annotation = std::shared_ptr<casa::AnnotationBase>(new AnnSymbol(
                 qDirs[0], qDirs[1], dirRefFrame,
                 _csys, textString.firstchar(),
                 qFreqs.first, qFreqs.second, freqRefFrame,
                 doppler, restfreq,  stokes
-            );
+            ));
             break;
         default:
             ThrowCc(

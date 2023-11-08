@@ -133,11 +133,11 @@ ImageRegion AnnRegion::asImageRegion() const {
 	return _imageRegion;
 }
 
-CountedPtr<const WCRegion>  AnnRegion::getRegion() const {
+std::shared_ptr<const WCRegion>  AnnRegion::getRegion() const {
 	if (hasImageRegion()) {
-		return _imageRegion.asWCRegionPtr()->cloneRegion();
+		return std::shared_ptr<const WCRegion>(_imageRegion.asWCRegionPtr()->cloneRegion());
 	} else {
-		return CountedPtr<const WCRegion>(nullptr);
+		return std::shared_ptr<const WCRegion>(nullptr);
 	}
 }
 
