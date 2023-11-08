@@ -356,7 +356,7 @@ AveragingVi2Factory::createVi () const
                                                                   chunkInterval,
                                                                   isWriteable);
 
-    vii2->setWeightScaling (parameters_p.getWeightScaling());
+    vii2->setWeightScaling (std::shared_ptr<casa::vi::WeightScaling>(parameters_p.getWeightScaling()));
 
     AveragingTvi2 * averagingTvi2 = new AveragingTvi2 (vii2, parameters_p);
 

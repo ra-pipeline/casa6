@@ -1125,7 +1125,7 @@ VisBufferImpl2::setIterationInfo (Int msId,
                                   const Vector<Int> & correlations,
                                   const Vector<Stokes::StokesTypes> & correlationsDefined,
                                   const Vector<Stokes::StokesTypes> & correlationsSelected,
-                                  CountedPtr <WeightScaling> weightScaling)
+                                  std::shared_ptr <WeightScaling> weightScaling)
 {
     // Set the iteration attributes into this VisBuffer
 
@@ -1165,7 +1165,7 @@ VisBufferImpl2::configureNewSubchunk (Int msId,
                                       const Vector<Int> & correlations,
                                       const Vector<Stokes::StokesTypes> & correlationsDefined,
                                       const Vector<Stokes::StokesTypes> & correlationsSelected,
-                                      CountedPtr<WeightScaling> weightScaling)
+                                      std::shared_ptr<WeightScaling> weightScaling)
 {
     // Prepare this VisBuffer for the new subchunk
 
@@ -3213,7 +3213,7 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int row) const
 
         Float theWeight = weight () (correlation, row);
 
-        if (! state_p->weightScaling_p.null()){
+        if (state_p->weightScaling_p != nullptr){
             theWeight = (* state_p->weightScaling_p) (theWeight);
         }
 
@@ -3240,7 +3240,7 @@ VisBufferImpl2::getWeightScaled (Int correlation, Int channel, Int row) const
 
     // If there is a scaling function, the apply that to the weight
 
-    if (! state_p->weightScaling_p.null()){
+    if (state_p->weightScaling_p != nullptr){
         theWeight = (* state_p->weightScaling_p) (theWeight);
     }
 
@@ -3285,7 +3285,7 @@ VisBufferImpl2::getSigmaScaled (Int correlation, Int row) const
 
         Float theWeight = weight () (correlation, row);
 
-        if (! state_p->weightScaling_p.null()){
+        if (state_p->weightScaling_p != nullptr){
             theWeight = (* state_p->weightScaling_p) (theWeight);
         }
 
@@ -3312,14 +3312,14 @@ VisBufferImpl2::getSigmaScaled (Int correlation, Int channel, Int row) const
 
     // If there is a scaling function, the apply that to the weight
 
-    if (! state_p->weightScaling_p.null()){
+    if (state_p->weightScaling_p != nullptr){
         theWeight = (* state_p->weightScaling_p) (theWeight);
     }
 
     return theWeight;
 }
 
-CountedPtr<WeightScaling>
+std::shared_ptr<WeightScaling>
 VisBufferImpl2::getWeightScaling () const
 {
     return state_p->weightScaling_p;

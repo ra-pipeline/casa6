@@ -1061,7 +1061,7 @@ const casacore::Vector<casacore::Float>& SimpleSimVi2::feed_pa (casacore::Double
   //   +=========================+
 
 
-CountedPtr<WeightScaling> SimpleSimVi2::getWeightScaling () const {
+std::shared_ptr<WeightScaling> SimpleSimVi2::getWeightScaling () const {
   return WeightScaling::generateUnityWeightScaling();
 }
 

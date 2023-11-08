@@ -227,7 +227,7 @@ private:
 
 
 template<typename F>
-std::shared_ptr <WeightScaling> generateWeightScaling (F f) { return new WeightScalingImpl<F> (f);}
+std::shared_ptr <WeightScaling> generateWeightScaling (F f) { return std::shared_ptr<casa::vi::WeightScaling>(new WeightScalingImpl<F> (f));}
 
 class SortColumns {
 public:

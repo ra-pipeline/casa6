@@ -127,19 +127,19 @@ SortColumns::sortingDefinition() const
     return sortingDefinition_p;
 }
 
-CountedPtr <WeightScaling>
+std::shared_ptr <WeightScaling>
 WeightScaling::generateUnityWeightScaling ()
 {
     return generateWeightScaling (WeightScaling::unity);
 }
 
-CountedPtr <WeightScaling>
+std::shared_ptr <WeightScaling>
 WeightScaling::generateIdentityWeightScaling ()
 {
     return  generateWeightScaling (WeightScaling::identity);
 }
 
-CountedPtr <WeightScaling>
+std::shared_ptr <WeightScaling>
 WeightScaling::generateSquareWeightScaling ()
 {
     return  generateWeightScaling (WeightScaling::square);
@@ -520,7 +520,7 @@ VisibilityIterator2::initWeightSpectrum (const Cube<Float>& wtsp)
 }
 
 void
-VisibilityIterator2::setWeightScaling (CountedPtr<WeightScaling> weightScaling)
+VisibilityIterator2::setWeightScaling (std::shared_ptr<WeightScaling> weightScaling)
 {
   CheckImplementationPointer ();
 
@@ -654,7 +654,7 @@ const casacore::MSWeatherColumns& VisibilityIterator2::weatherSubtablecols() con
   return impl_p->weatherSubtablecols ();
 }
 
-SubtableColumns::SubtableColumns (CountedPtr <MSIter> msIter)
+SubtableColumns::SubtableColumns (std::shared_ptr <MSIter> msIter)
 : msIter_p (msIter)
 {}
 
