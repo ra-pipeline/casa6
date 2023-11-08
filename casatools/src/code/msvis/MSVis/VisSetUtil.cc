@@ -669,7 +669,7 @@ void VisSetUtil::remScrCols(MeasurementSet& ms, Bool remModel, Bool remCorr) {
 
 void VisSetUtil::remOTFModel(MeasurementSet& ms) {
 
-    CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+    std::shared_ptr<VisModelDataI> visModelData = std::shared_ptr<VisModelDataI>(VisModelDataI::create());
     visModelData->clearModelI(ms);
 }
 

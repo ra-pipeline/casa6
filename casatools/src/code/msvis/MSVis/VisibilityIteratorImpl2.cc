@@ -1199,7 +1199,7 @@ VisibilityIteratorImpl2 &
 VisibilityIteratorImpl2::operator=(const VisibilityIteratorImpl2& vii)
 {
     // clone msIter_p
-    msIter_p = vii.msIter_p->clone();
+    msIter_p = std::shared_ptr<casacore::MSIter>(vii.msIter_p->clone());
 
     // copy cache
     cache_p = vii.cache_p;
@@ -1465,18 +1465,18 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss,
 
         // This version uses the MSSmartInterval for time comparisons in the
         // Table sort/iteration
-        msIter_p = new MSIter2(measurementSets_p,
+        msIter_p = std::shared_ptr<casa::vi::MSIter2> (new MSIter2(measurementSets_p,
                 sortColumns_p.getColumnIds(),
                 timeInterval_p,
                 sortColumns_p.shouldAddDefaultColumns(),
-                false);
+                false));
     else
         // The old-fashioned version
-        msIter_p = new MSIter(measurementSets_p,
+        msIter_p = std::shared_ptr<casacore::MSIter> (new MSIter(measurementSets_p,
                 sortColumns_p.getColumnIds(),
                 timeInterval_p,
                 sortColumns_p.shouldAddDefaultColumns(),
-                false);
+                false));
 
     subtableColumns_p = new SubtableColumns(msIter_p);
 
@@ -1529,8 +1529,8 @@ VisibilityIteratorImpl2::initialize(const Block<const MeasurementSet *> &mss)
         (*tileCacheIsSet_p)[k] = false;
     }
 
-    msIter_p = new MSIter(measurementSets_p,
-                sortColumns_p.sortingDefinition());
+    msIter_p = std::shared_ptr<casacore::MSIter> (new MSIter(measurementSets_p,
+                sortColumns_p.sortingDefinition()));
 
     subtableColumns_p = new SubtableColumns(msIter_p);
 
@@ -3541,16 +3541,12 @@ VisibilityIteratorImpl2::exposure(Vector<Double> & expo) const
 void
 VisibilityIteratorImpl2::visibilityCorrected(Cube<Complex> & vis) const
 {
-  if(columns_p.corrVis_p.isNull())
-    throw AipsError("Requesting visibilityCorrected but column is null");
     getColumnRows(columns_p.corrVis_p, vis);
 }
 
 void
 VisibilityIteratorImpl2::visibilityCorrected(Vector<Cube<Complex>> & vis) const
 {
-  if(columns_p.corrVis_p.isNull())
-    throw AipsError("Requesting visibilityCorrected but column is null");
     getColumnRows(columns_p.corrVis_p, vis);
 }
 
@@ -3881,7 +3877,7 @@ VisibilityIteratorImpl2::sigmaSpectrum(Vector<Cube<Float>> & spectrum) const
 
 void
 VisibilityIteratorImpl2::setWeightScaling(
-	CountedPtr<WeightScaling> weightScaling)
+	std::shared_ptr<WeightScaling> weightScaling)
 {
 	weightScaling_p = weightScaling;
 }
@@ -3889,10 +3885,10 @@ VisibilityIteratorImpl2::setWeightScaling(
 Bool
 VisibilityIteratorImpl2::hasWeightScaling() const
 {
-	return !weightScaling_p.null();
+	return weightScaling_p != nullptr;
 }
 
-CountedPtr<WeightScaling>
+std::shared_ptr<WeightScaling>
 VisibilityIteratorImpl2::getWeightScaling() const
 {
 	return weightScaling_p;
@@ -4292,7 +4288,7 @@ VisibilityIteratorImpl2::writeModel(
 	 chansel.column(1)=firstChannels;
 	 chansel.column(2)=nChannels;
 	 chansel.column(3)=channelIncrement;
-	CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+	std::shared_ptr<VisModelDataI> visModelData = std::shared_ptr<VisModelDataI>(VisModelDataI::create());
 
 	/*visModelData->putModelI(
 		ms(), rec, fields, selectedWindows, firstChannels, nChannels,

@@ -68,7 +68,7 @@ VisBuffer::VisBuffer()
 
     std::unique_ptr<casa::VisModelDataI> check(VisModelDataI::create());
     if (check)
-        visModelData_p = check.release();
+        visModelData_p = std::move(check);
 }
 
 VisBuffer::VisBuffer(ROVisibilityIterator & iter)
@@ -82,7 +82,7 @@ VisBuffer::VisBuffer(ROVisibilityIterator & iter)
 
     std::unique_ptr<casa::VisModelDataI> check(VisModelDataI::create());
     if (check)
-        visModelData_p = check.release();
+        visModelData_p = std::move(check);
 }
 
 VisBuffer::VisBuffer(const VisBuffer & vb)
@@ -105,7 +105,7 @@ VisBuffer & VisBuffer::operator=(const VisBuffer & other)
 VisBuffer &
 VisBuffer::assign(const VisBuffer & other, Bool copy)
 {
-    if (not other.visModelData_p.null()) visModelData_p = other.visModelData_p->clone();
+    if (other.visModelData_p) visModelData_p = std::shared_ptr<casa::VisModelDataI>(other.visModelData_p);
 
     if (other.corrSorted_p) {
         throw(AipsError("Cannot assign a VisBuffer that has had correlations sorted!"));
@@ -2476,7 +2476,7 @@ Cube<Complex>& VisBuffer::fillVisCube(VisibilityIterator::DataColumn whichOne)
 	  String modelkey; //=String("definedmodel_field_")+String::toString(fieldId());
 	  Int snum;
 	  Bool hasmodkey = False;
-	  if (not visModelData_p.null()) hasmodkey = visModelData_p->isModelDefinedI(fieldId(), visIter_p->ms(), modelkey, snum);
+	  if (visModelData_p) hasmodkey = visModelData_p->isModelDefinedI(fieldId(), visIter_p->ms(), modelkey, snum);
 	  if( hasmodkey || !(visIter_p->ms().tableDesc().isColumn("MODEL_DATA")))
 	  {
 	    

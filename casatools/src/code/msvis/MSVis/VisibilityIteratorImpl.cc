@@ -3411,7 +3411,7 @@ VisibilityIteratorWriteImpl::putModel(const RecordInterface& rec, Bool iscompone
   chansel.column(2)=nchan;
   chansel.column(3)=incr;
 
-  CountedPtr<VisModelDataI> visModelData = VisModelDataI::create();
+  std::shared_ptr<VisModelDataI> visModelData =  std::shared_ptr<VisModelDataI>(VisModelDataI::create());
 
   //visModelData->putModelI (getReadImpl()->ms (), rec, fields, spws, starts, nchan, incr,
   //                           iscomponentlist, incremental);

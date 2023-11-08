@@ -89,7 +89,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       String mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId());
       multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(mapid, 0));
-      gwt_p[0]=new TempLattice<Float>(IPosition(2, nx,ny), 0);
+      gwt_p[0]=std::shared_ptr<casacore::TempLattice<float>>(new TempLattice<Float>(IPosition(2, nx,ny), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
       a_gwt_p.set(0.0);
@@ -104,7 +104,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
                           gwt_p.resize(fields+1);
-                          gwt_p[fields]=new TempLattice<Float>(IPosition(2, nx_p,ny_p),0);
+                          gwt_p[fields]=std::shared_ptr<casacore::TempLattice<float>>(new TempLattice<Float>(IPosition(2, nx_p,ny_p),0));
                           gwt_p[fields]->set(0.0);
                       }
                   }
@@ -227,7 +227,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<CountedPtr<TempLattice<Float> > >& grids, const String& rmode, const Quantity& noise,
+  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<std::shared_ptr<TempLattice<Float> > >& grids, const String& rmode, const Quantity& noise,
                                      const Double robust, const Quantity& cellx, const Quantity& celly,
                                      const Bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise) {
 
@@ -325,7 +325,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       String mapid=String::toString(vb->msId())+String("_")+String::toString(vb->fieldId()[0]);
 
       multiFieldMap_p.insert( std::pair<casacore::String, casacore::Int>(mapid, 0) );
-      gwt_p[0]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+      gwt_p[0]=std::shared_ptr<casacore::TempLattice<float>>(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
       a_gwt_p.set(0.0);
@@ -343,7 +343,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) ){
                           fields+=1;
                           gwt_p.resize(fields+1);
-                          gwt_p[fields]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+                          gwt_p[fields]=std::shared_ptr<casacore::TempLattice<float>>(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
                           gwt_p[fields]->set(0.0);
                       }
                   }
@@ -496,7 +496,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       IPosition blc(Vector<Int>(5,0));
       for (Int fid=0;fid<nplanes;fid++)
         {
-          gwt_p[fid]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+          gwt_p[fid]=std::shared_ptr<casacore::TempLattice<float>>(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
           Array<Float> lala;
           blc[4]=fid;
           im.getSlice(lala, blc, IPosition(5, nx_p, ny_p,1,1,1), True);
@@ -507,7 +507,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else{
       Array<Float> lala;
       im.get(lala, True);
-      gwt_p[0]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
+      gwt_p[0]=std::shared_ptr<casacore::TempLattice<float>>(new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0));
       gwt_p[0]->put( lala.reform(IPosition(2, nx_p, ny_p)));
 
     }
@@ -892,7 +892,7 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
       gwt_p.resize(density.nelements(), true, false);
       for (uInt k=0; k < gwt_p.nelements(); ++k){
     //gwt_p[k].resize();
-    gwt_p[k]=new TempLattice<Float>(IPosition(2, density[k].shape()[0],  density[k].shape()[1]),0);
+    gwt_p[k]=std::shared_ptr<casacore::TempLattice<float>>(new TempLattice<Float>(IPosition(2, density[k].shape()[0],  density[k].shape()[1]),0));
     gwt_p[k]->put(density[k]);
       }
       //break any old reference
