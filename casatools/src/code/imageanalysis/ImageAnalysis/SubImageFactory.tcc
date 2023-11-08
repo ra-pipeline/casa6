@@ -69,10 +69,10 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
         );
     }
     else {
-        outRegion = casacore::ImageRegion::fromRecord(
+        outRegion = std::shared_ptr<casacore::ImageRegion>(casacore::ImageRegion::fromRecord(
             os, inImage.coordinates(),
             inImage.shape(), region
-        );
+        ));
         if (! outMask) {
             subImage.reset(
                 new casacore::SubImage<T>(
@@ -141,10 +141,10 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
         );
     }
     else {
-        outRegion = casacore::ImageRegion::fromRecord(
+        outRegion = std::shared_ptr<casacore::ImageRegion>(casacore::ImageRegion::fromRecord(
             os, inImage.coordinates(),
             inImage.shape(), region
-        );
+        ));
         if (! outMask) {
             subImage.reset(
                 new casacore::SubImage<T>(
@@ -277,7 +277,7 @@ template<class T> void SubImageFactory<T>::_getMask(
     casacore::String mymask = mask;
     for (casacore::uInt i=0; i<2; i++) {
         try {
-            outMask = casacore::ImageRegion::fromLatticeExpression(mymask);
+            outMask = std::shared_ptr<casacore::ImageRegion>(casacore::ImageRegion::fromLatticeExpression(mymask));
             break;
         }
         catch (const casacore::AipsError& x) {
@@ -307,7 +307,7 @@ template<class T> void SubImageFactory<T>::_getMask(
             }
             try {
                 casacore::ExtendImage<casacore::Bool> exIm(*myExpression, imageShape, csys);
-                outMask = new casacore::ImageRegion(casacore::LCMask(exIm));
+                outMask = std::shared_ptr<casacore::ImageRegion>(new casacore::ImageRegion(casacore::LCMask(exIm)));
             }
             catch ( const std::exception &x ) {
                 ThrowCc( String("Unable to extend mask: ") + x.what() );
