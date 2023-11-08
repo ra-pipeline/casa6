@@ -125,8 +125,8 @@ SkyCompRep::~SkyCompRep() {}
 
 SkyCompRep& SkyCompRep::operator=(const SkyCompRep& other) {
   if (this != &other) {
-    itsShapePtr = std::make_shared<ComponentShape>(other.itsShapePtr);
-    itsSpectrumPtr = std::make_shared<SpectralModel>(other.itsSpectrumPtr);
+    itsShapePtr = std::shared_ptr<ComponentShape>(other.itsShapePtr->clone());
+    itsSpectrumPtr = std::shared_ptr<SpectralModel>(other.itsSpectrumPtr->clone());
     itsFlux = other.itsFlux.copy();
     itsLabel = other.itsLabel;
     itsOptParms = other.itsOptParms;
@@ -153,7 +153,7 @@ ComponentShape& SkyCompRep::shape() {
 }
 
 void SkyCompRep::setShape(const ComponentShape& newShape) {
-  itsShapePtr = std::make_shared<ComponentShape>(newShape);
+  itsShapePtr = std::shared_ptr<ComponentShape>(newShape.clone());
 }
 
 SpectralModel& SkyCompRep::spectrum() {
@@ -165,7 +165,7 @@ const SpectralModel& SkyCompRep::spectrum() const {
 }
 
 void SkyCompRep::setSpectrum(const SpectralModel& newSpectrum) {
-  itsSpectrumPtr = std::make_shared<SpectralModel>(newSpectrum);
+  itsSpectrumPtr = std::shared_ptr<SpectralModel>(newSpectrum.clone());
 }
 
 String& SkyCompRep::label() {
