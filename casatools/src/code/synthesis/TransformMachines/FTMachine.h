@@ -248,7 +248,7 @@ public:
   // All FTMachines that fill weightimage, need to set this.
   // TODO : Make this pure virtual.
   virtual casacore::Bool useWeightImage(){return false;}; 
-  virtual casacore::Bool isSkyJonesSet(){return (sj_p.nelements()>0) && !(sj_p[0]).null()  ;}
+  virtual casacore::Bool isSkyJonesSet(){return (sj_p.nelements()>0) && (sj_p[0]) != nullptr  ;}
   virtual casacore::Bool isSkyJonesChanged(VisBuffer& vb, casacore::Int row){if(sj_p.nelements()>0){return sj_p[0]->changed(vb,row);} else {return false;} };
 
   // Set SkyJones if image domain corrections /applycation are needed
@@ -393,7 +393,7 @@ public:
   virtual casacore::Bool isUsingCFCache() 
   {
     // cerr << "@#%$@% = " << cfCache_p.nrefs() << endl;
-    return (cfCache_p.nrefs()!=0);
+    return (cfCache_p.use_count()!=0);
   }
   casacore::Bool isDryRun;
 

@@ -52,13 +52,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       data(),rdata(), coordSys(cs), sampling(samp),
       xSupport(xsup), ySupport(ysup), maxXSupport(maxXSup),
       maxYSupport(maxYSup), pa(PA), mosPointingPos(mosPointing)
-    {data = new CFType(*dataPtr);};
+    {data = std::shared_ptr<casacore::Array<std::complex<float>>>(new CFType(*dataPtr));};
 
     ~CFStore() {};
 
     CFStore& operator=(const CFStore& other);
     void show(const char *Mesg=NULL,std::ostream &os=std::cerr);
-    casacore::Bool null() {return data.null();};
+    casacore::Bool null() {return data == nullptr;};
     void set(const CFStore& other)
     {
       coordSys = other.coordSys; sampling.assign(other.sampling); 
@@ -70,7 +70,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	     casacore::Vector<casacore::Int>& xsup, casacore::Vector<casacore::Int>& ysup, casacore::Int maxXSup, casacore::Int maxYSup,
 	     casacore::Quantity PA, const casacore::Int mosPointing=0)
     {
-      data=dataPtr; coordSys=cs; sampling.assign(samp); 
+      data = std::shared_ptr<casacore::Array<std::complex<float>>>(dataPtr); 
+      coordSys = cs;
+      sampling.assign(samp); 
       xSupport.assign(xsup); ySupport.assign(ysup);
       maxXSupport=maxXSup;maxYSupport=maxYSup;
       pa=PA;

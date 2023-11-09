@@ -75,10 +75,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if(entropy=="entropy") {
       //      os << "Deconvolving image using maximum entropy algorithm" << LogIO::POST;
-      itsEnt = new EntropyI;
+      itsEnt = std::shared_ptr<casa::Entropy>(new EntropyI);
     }
     else if (entropy=="emptiness") {
-      itsEnt = new EntropyEmptiness;
+      itsEnt = std::shared_ptr<casa::Entropy>(new EntropyEmptiness);
     }
     else {
       // Put check in Deconvolver parameter object.
