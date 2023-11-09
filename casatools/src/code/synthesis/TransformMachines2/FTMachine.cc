@@ -110,7 +110,7 @@ using namespace casa::vi;
     ft_p=FFT2D(true);
   }
   
-  FTMachine::FTMachine(CountedPtr<CFCache>& cfcache,CountedPtr<ConvolutionFunction>& cf):
+  FTMachine::FTMachine(std::shared_ptr<CFCache>& cfcache,std::shared_ptr<ConvolutionFunction>& cf):
     isDryRun(false), image(0), uvwMachine_p(0), 
     tangentSpecified_p(false), fixMovingSource_p(false), 
     ephemTableName_p(""), 
@@ -597,7 +597,7 @@ using namespace casa::vi;
   }
 
   
-  Long FTMachine::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+  Long FTMachine::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
     //not set up yet 
     if(!image && !imstor)
       return -1;
@@ -2278,7 +2278,7 @@ using namespace casa::vi;
   //------------  Also, Correlation / Stokes conversions and gS/ggS normalizations.
  
 
-  void FTMachine::setSkyJones(Vector<CountedPtr<casa::refim::SkyJones> >& sj){
+  void FTMachine::setSkyJones(Vector<std::shared_ptr<casa::refim::SkyJones> >& sj){
     sj_p.resize();
     sj_p=sj;
     cout << "FTM : Set Sky Jones of length " << sj_p.nelements() << " and types ";
@@ -2455,7 +2455,7 @@ using namespace casa::vi;
 
   // Vectorized InitializeToVis
   void FTMachine::initializeToVisNew(const VisBuffer2& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
 
@@ -2495,7 +2495,7 @@ using namespace casa::vi;
   // Vectorized InitializeToSky
   void FTMachine::initializeToSkyNew(const Bool dopsf, 
 				     const VisBuffer2& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
     
   {
     AlwaysAssert(imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2515,7 +2515,7 @@ using namespace casa::vi;
   // Vectorized finalizeToSky
   void FTMachine::finalizeToSkyNew(Bool dopsf, 
 				   const VisBuffer2& vb,
-				   CountedPtr<SIImageStore> imstore  )				   
+				   std::shared_ptr<SIImageStore> imstore  )				   
   {
     // Check vector lengths. 
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2633,7 +2633,7 @@ using namespace casa::vi;
 
 /////------------------------------------------------
 void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
-				   CountedPtr<SIImageStore> imstore  )				   
+				   std::shared_ptr<SIImageStore> imstore  )				   
   {
     // Check vector lengths. 
     AlwaysAssert( imstore->getNTaylorTerms(false)==1, AipsError);
@@ -2723,7 +2723,7 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
     if( sj_p.nelements()==0 ) 
       {throw(AipsError("Internal Error : Checking changedSkyJones, but it is not yet set."));}
 
-    CountedPtr<SkyJones> ej = sj_p[0];
+    std::shared_ptr<SkyJones> ej = sj_p[0];
     if(ej.null())
       return false;
     if(ej->changed(vb,0))
@@ -2747,7 +2747,7 @@ void FTMachine::finalizeToWeightImage(const VisBuffer2& vb,
     return std::shared_ptr<double>();
   }
 
-  void FTMachine::setCFCache(CountedPtr<CFCache>& /*cfc*/, const Bool /*loadCFC*/) 
+  void FTMachine::setCFCache(std::shared_ptr<CFCache>& /*cfc*/, const Bool /*loadCFC*/) 
   {
     throw(AipsError("FTMachine::setCFCache() directly called!"));
   }

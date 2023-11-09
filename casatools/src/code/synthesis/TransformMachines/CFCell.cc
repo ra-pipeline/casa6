@@ -33,9 +33,9 @@ using namespace casacore;
 namespace casa{
 
   
-  CountedPtr<CFCell> CFCell::clone()
+  std::shared_ptr<CFCell> CFCell::clone()
   {
-    CountedPtr<CFCell> clone=new CFCell();
+    std::shared_ptr<CFCell> clone=new CFCell();
     clone->setParams(*this);
     clone->storage_p = new Array<TT>(*storage_p);
     return clone;

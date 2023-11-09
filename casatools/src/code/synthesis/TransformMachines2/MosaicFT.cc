@@ -257,7 +257,7 @@ MosaicFT::~MosaicFT() {
 }
 
 
-void MosaicFT::setConvFunc(CountedPtr<SimplePBConvFunc>& pbconvFunc){
+void MosaicFT::setConvFunc(std::shared_ptr<SimplePBConvFunc>& pbconvFunc){
 
 
   pbConvFunc_p=pbconvFunc;
@@ -265,7 +265,7 @@ void MosaicFT::setConvFunc(CountedPtr<SimplePBConvFunc>& pbconvFunc){
 
 }
 
-CountedPtr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
+std::shared_ptr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
   return pbConvFunc_p;
 }
 
@@ -515,7 +515,7 @@ void MosaicFT::initializeToSky(ImageInterface<Complex>& iimage,
   /*if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> >(image, false);
+    lattice=std::shared_ptr<Lattice<Complex> >(image, false);
     if( !doneWeightImage_p && (convWeightImage_p==0)){
       
       convWeightImage_p=new  TempImage<Complex> (iimage.shape(), 
@@ -720,10 +720,10 @@ void MosaicFT::finalizeToSky()
   if(pointingToImage) delete pointingToImage; pointingToImage=0;
 }
 
-void MosaicFT::setWeightImage(CountedPtr<ImageInterface<Float> >& wgtimage){
+void MosaicFT::setWeightImage(std::shared_ptr<ImageInterface<Float> >& wgtimage){
   IPosition shp=wgtimage->shape();
   CoordinateSystem cs=wgtimage->coordinates();
-  CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
+  std::shared_ptr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
   wgtim->copyData(*(wgtimage));
   skyCoverage_p=wgtim;
   Record rec=skyCoverage_p->miscInfo();
@@ -2088,7 +2088,7 @@ void MosaicFT::getFluxImage(ImageInterface<Float>& fluxImage) {
   }
 }
 
-CountedPtr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
+std::shared_ptr<TempImage<Float> >& MosaicFT::getConvWeightImage(){
   if(!doneWeightImage_p)
     finalizeToSky();
   return skyCoverage_p;

@@ -147,8 +147,8 @@ void CubeMajorCycleAlgorithm::task(){
           
           //imgr.defineImage(imSel_p,gridSel_p);
           // need to find how many subfields/outliers have been set
-          //CountedPtr<SIImageStore> imstor =imgr.imageStore(0);
-          //CountedPtr<ImageInterface<Float> > resid=imstor->residual();
+          //std::shared_ptr<SIImageStore> imstor =imgr.imageStore(0);
+          //std::shared_ptr<ImageInterface<Float> > resid=imstor->residual();
           //Int nchan = resid->shape()(3);
           //std::shared_ptr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
           

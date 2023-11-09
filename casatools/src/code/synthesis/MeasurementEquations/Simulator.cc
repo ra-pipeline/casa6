@@ -2430,7 +2430,7 @@ Bool Simulator::createSkyEquation(const Vector<String>& image,
 	  } else {
 	    os << "For model images, will use Airy PB scaled to dish diameter."<<LogIO::POST;
 	  }
-	  CountedPtr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, "");
+	  std::shared_ptr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, "");
 	  static_cast<MosaicFTNew &>(*ft_p).setConvFunc(mospb);
 	}
 	//gvp_p->summary();

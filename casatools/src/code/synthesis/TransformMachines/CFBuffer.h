@@ -33,7 +33,6 @@
 #include <synthesis/TransformMachines/CFCell.h>
 #include <synthesis/TransformMachines/Utils.h>
 #include <casacore/images/Images/ImageInterface.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 #include <casacore/casa/Utilities/Sort.h>
 #include <casacore/casa/Logging/LogOrigin.h>
 #include <msvis/MSVis/VisBuffer.h>

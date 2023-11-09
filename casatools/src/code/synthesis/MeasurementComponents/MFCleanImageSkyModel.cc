@@ -46,7 +46,7 @@
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Assert.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 
 #include <sstream>
 

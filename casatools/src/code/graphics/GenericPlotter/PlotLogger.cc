@@ -513,8 +513,8 @@ PlotLogger::PlotLogger(Plotter*, int filterEventFlags,
 
 PlotLogger::~PlotLogger() { }
 
-CountedPtr<LogSinkInterface> PlotLogger::sink() { return m_logger; }
-const CountedPtr<LogSinkInterface> PlotLogger::sink() const {
+std::shared_ptr<LogSinkInterface> PlotLogger::sink() { return m_logger; }
+const std::shared_ptr<LogSinkInterface> PlotLogger::sink() const {
     return m_logger; }
 
 LogSinkInterface* PlotLogger::localSinkCopy() const {
@@ -529,10 +529,10 @@ LogSinkInterface* PlotLogger::localSinkCopy() const {
 
 const String& PlotLogger::sinkLocation() const { return m_loggerLocation; }
 void PlotLogger::setSinkLocation(const String& logFile) {
-    CountedPtr<LogSinkInterface> oldSink = m_logger;
+    std::shared_ptr<LogSinkInterface> oldSink = m_logger;
     try {
         if(logFile.empty())
-            m_logger = CountedPtr<LogSinkInterface>(&LogSink::globalSink(),
+            m_logger = std::shared_ptr<LogSinkInterface>(&LogSink::globalSink(),
                        false);
         else
             m_logger = new StreamLogSink(LogMessage::NORMAL,

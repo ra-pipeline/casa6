@@ -46,7 +46,7 @@ using casa::vi::VisBufferComponents2;
 
 namespace casacore{
 
-template <typename T> class CountedPtr;
+//template <typename T> class std::shared_ptr;
 class MDirection;
 template <typename T, Int N> class SquareMatrix;
 class MeasurementSet;

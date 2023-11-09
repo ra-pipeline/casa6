@@ -29,7 +29,7 @@
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
 #include <casacore/casa/Quanta/UnitVal.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -305,11 +305,11 @@ WProjectFT::~WProjectFT() {
 }
 
 
-void WProjectFT::setConvFunc(CountedPtr<WPConvFunc>& pbconvFunc){
+void WProjectFT::setConvFunc(std::shared_ptr<WPConvFunc>& pbconvFunc){
 
   wpConvFunc_p=pbconvFunc;
 }
-CountedPtr<WPConvFunc>& WProjectFT::getConvFunc(){
+std::shared_ptr<WPConvFunc>& WProjectFT::getConvFunc(){
 
   return wpConvFunc_p;
 }
@@ -362,7 +362,7 @@ void WProjectFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   /*if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> > (image, false);
+    lattice=std::shared_ptr<Lattice<Complex> > (image, false);
   }
   else {
    }
@@ -505,7 +505,7 @@ void WProjectFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> > (image, false);
+    lattice=std::shared_ptr<Lattice<Complex> > (image, false);
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -1675,7 +1675,7 @@ Bool WProjectFT::toRecord(String& error,
 
   /*
 
-  CountedPtr<WPConvFunc> wpConvFunc_p;
+  std::shared_ptr<WPConvFunc> wpConvFunc_p;
   */
 
   // Save the current WProjectFT object to an output state record

@@ -31,7 +31,6 @@
 
 // VisBuffer class only accessible from this class
 #include <mstransform/MSTransform/MSTransformBufferImpl.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 
 namespace casa {
 

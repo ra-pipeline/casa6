@@ -27,7 +27,7 @@
 //# $Id$
 
 
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/OS/Timer.h>
@@ -1224,7 +1224,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 
 
 
-  void VisModelData::getMatchingMachines(Vector<CountedPtr<FTMachine> >& ft, Vector<CountedPtr<ComponentList> >& cl, const vi::VisBuffer2& vb){
+  void VisModelData::getMatchingMachines(Vector<std::shared_ptr<FTMachine> >& ft, Vector<std::shared_ptr<ComponentList> >& cl, const vi::VisBuffer2& vb){
     if(isVersion2()){
       Vector<Vector<Int> > combindx;
       getUniqueIndicesComb(vb, combindx);
@@ -1444,10 +1444,10 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
   
   Bool VisModelData::getModelVis(VisBuffer2& vb){
 
-    //Vector<CountedPtr<ComponentList> >cl=getCL(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
-    //Vector<CountedPtr<FTMachine> > ft=getFT(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
-    Vector<CountedPtr<ComponentList> >cl(0);
-    Vector<CountedPtr<FTMachine> > ft(0);
+    //Vector<std::shared_ptr<ComponentList> >cl=getCL(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
+    //Vector<std::shared_ptr<FTMachine> > ft=getFT(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
+    Vector<std::shared_ptr<ComponentList> >cl(0);
+    Vector<std::shared_ptr<FTMachine> > ft(0);
     getMatchingMachines(ft, cl, vb);
     //Fill the buffer with 0.0; also prevents reading from disk if MODEL_DATA exists
     ///Oh boy this is really dangerous...
@@ -1510,27 +1510,27 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
   }
 
 
-  Vector<CountedPtr<ComponentList> > VisModelData::getCL(const Int msId, const Int fieldId, const Int spwId){
+  Vector<std::shared_ptr<ComponentList> > VisModelData::getCL(const Int msId, const Int fieldId, const Int spwId){
     if(!hasModel(msId, fieldId, spwId))
-      return Vector<CountedPtr<ComponentList> >(0);
+      return Vector<std::shared_ptr<ComponentList> >(0);
     Int indx=clindex_p(spwId, fieldId, msId);
     //  cerr << "indx " << indx << "   " << clholder_p[indx].nelements() <<  " spw " << spwId << " field " << fieldId << endl;
     if(indx <0)
-      return Vector<CountedPtr<ComponentList> >(0);
+      return Vector<std::shared_ptr<ComponentList> >(0);
     // cerr << "CL " << clholder_p[indx][0]->summarize(0) << endl;
     return clholder_p[indx];
 	
 
   }
 
-  Vector<CountedPtr<FTMachine> >VisModelData::getFT(const Int msId, const Int fieldId, Int spwId){
+  Vector<std::shared_ptr<FTMachine> >VisModelData::getFT(const Int msId, const Int fieldId, Int spwId){
 
     if(!hasModel(msId, fieldId, spwId))
-      return Vector<CountedPtr<FTMachine> >(0);
+      return Vector<std::shared_ptr<FTMachine> >(0);
     Int indx=ftindex_p(spwId, fieldId, msId);
     //cerr << "indx " << indx << endl;
     if(indx <0)
-      return Vector<CountedPtr<FTMachine> >(0);
+      return Vector<std::shared_ptr<FTMachine> >(0);
     return ftholder_p[indx];
   }
 

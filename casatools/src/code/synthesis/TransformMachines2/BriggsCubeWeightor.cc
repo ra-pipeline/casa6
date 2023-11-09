@@ -488,7 +488,7 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
 }
 
 String BriggsCubeWeightor::makeScratchImagingWeightTable(
-    CountedPtr<Table> &weightTable, const String &filetag) {
+    std::shared_ptr<Table> &weightTable, const String &filetag) {
 
   // String wgtname=File::newUniqueName(".", "IMAGING_WEIGHT").absoluteName();
   String wgtname = Path("IMAGING_WEIGHT_" + filetag).absoluteName();

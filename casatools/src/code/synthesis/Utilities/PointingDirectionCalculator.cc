@@ -115,8 +115,8 @@ SCALAR_DIRECTION(encoder)
 // proper reference frame. Also, convertToCelestial must refer proper
 // reference frame.
 inline void performMovingSourceCorrection(
-        CountedPtr<MDirection::Convert> &convertToAzel,
-        CountedPtr<MDirection::Convert> &convertToCelestial,
+        std::shared_ptr<MDirection::Convert> &convertToAzel,
+        std::shared_ptr<MDirection::Convert> &convertToCelestial,
         Vector<Double> &direction) {
     // moving source handling
     // If moving source is specified, output direction list is always
@@ -135,8 +135,8 @@ inline void performMovingSourceCorrection(
 }
 
 inline void skipMovingSourceCorrection(
-        CountedPtr<MDirection::Convert> &/*convertToAzel*/,
-        CountedPtr<MDirection::Convert> &/*convertToCelestial*/,
+        std::shared_ptr<MDirection::Convert> &/*convertToAzel*/,
+        std::shared_ptr<MDirection::Convert> &/*convertToCelestial*/,
         Vector<Double> &/*direction*/) {
 
         debuglog << "MovingSourceCorrection <NO ACTION>" << debugpost;

@@ -283,7 +283,7 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
                           if(!Table::isReadable(recs[recordToUse].asString("realimage")))
 			    throw(AipsError("real part of VP "+recs[recordToUse].asString("realimage")+ " is not readable"));
                           PagedImage<Float> realim(recs[recordToUse].asString("realimage"));
-                          CountedPtr<ImageInterface<Float> >imagim;
+                          std::shared_ptr<ImageInterface<Float> >imagim;
                           if(recs[recordToUse].asString("imagimage").size()==0){
                             imagim=new TempImage<Float>(realim.shape(), realim.coordinates());
                             imagim->set(0.0);

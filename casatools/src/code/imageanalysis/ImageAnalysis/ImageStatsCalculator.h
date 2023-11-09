@@ -34,7 +34,7 @@
 
 namespace casacore{
 
-template <class T> class CountedPtr;
+template <class T> class std::shared_ptr;
 }
 
 namespace casa {

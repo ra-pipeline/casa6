@@ -701,7 +701,7 @@ bool SynthesisImager::unlockImages()
       os << "SelectData has to be run before defineImage" << LogIO::EXCEPTION;
 
     CoordinateSystem csys;
-    CountedPtr<FTMachine> ftm, iftm;
+    std::shared_ptr<FTMachine> ftm, iftm;
 
     impars_p = impars;
     gridpars_p = gridpars;
@@ -790,10 +790,10 @@ bool SynthesisImager::unlockImages()
     return mem;
   }
   
-  Bool SynthesisImager::defineImage(CountedPtr<SIImageStore> imstor, 
+  Bool SynthesisImager::defineImage(std::shared_ptr<SIImageStore> imstor, 
 				    const String& ftmachine)
   {
-    CountedPtr<FTMachine> ftm, iftm;
+    std::shared_ptr<FTMachine> ftm, iftm;
 
     // The following call to createFTMachine() uses the
     // following defaults
@@ -902,7 +902,7 @@ bool SynthesisImager::unlockImages()
 	  String cft="SimpleComponentFTMachine";
 	  if(sdgrid)
 		  cft="SimpCompGridFTMachine";
-	  CountedPtr<SIMapper> sm=new SIMapper(cl, cft);
+	  std::shared_ptr<SIMapper> sm=new SIMapper(cl, cft);
 	  itsMappers.addMapper(sm);
 	  ////itsMappers.addMapper(  createSIMapper( mappertype, imstor, ftm, iftm, id) );
 
@@ -920,7 +920,7 @@ bool SynthesisImager::unlockImages()
   }
 //////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////
-  CountedPtr<SIImageStore> SynthesisImager::imageStore(const Int id)
+  std::shared_ptr<SIImageStore> SynthesisImager::imageStore(const Int id)
   {
     AlwaysAssert( ! ( facetsStore_p>1 && chanChunksStore_p>1 ) , AipsError);
 
@@ -1307,7 +1307,7 @@ bool SynthesisImager::unlockImages()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////
   ////////////This should be called  at each defineimage
-  CountedPtr<SIImageStore> SynthesisImager::createIMStore(String imageName, 
+  std::shared_ptr<SIImageStore> SynthesisImager::createIMStore(String imageName, 
 							  CoordinateSystem& cSys,
 							  IPosition imShape, 
 							  const Bool overwrite,
@@ -1322,7 +1322,7 @@ bool SynthesisImager::unlockImages()
   {
     LogIO os( LogOrigin("SynthesisImager","createIMStore",WHERE) );
 
-    CountedPtr<SIImageStore> imstor;
+    std::shared_ptr<SIImageStore> imstor;
 
     try
       {
@@ -1347,7 +1347,7 @@ bool SynthesisImager::unlockImages()
 	  }
 	else if (mappertype == "multiterm" )  // Currently does not support imagemosaic.
 	  {
-            // upcast with shared_ptr and then assign to CountedPtr<SIImageStore>
+            // upcast with shared_ptr and then assign to std::shared_ptr<SIImageStore>
             std::shared_ptr<SIImageStore> multiTermStore =
                 std::make_shared<SIImageStoreMultiTerm>(imageName, cSys, imShape,
                                                         objectName, miscInfo, facets,
@@ -1400,15 +1400,15 @@ bool SynthesisImager::unlockImages()
     return imstor;
   }
   
-  CountedPtr<SIMapper> SynthesisImager::createSIMapper(String mappertype,  
-							   CountedPtr<SIImageStore> imagestore,
-							   CountedPtr<FTMachine> ftmachine,
-							   CountedPtr<FTMachine> iftmachine,
+  std::shared_ptr<SIMapper> SynthesisImager::createSIMapper(String mappertype,  
+							   std::shared_ptr<SIImageStore> imagestore,
+							   std::shared_ptr<FTMachine> ftmachine,
+							   std::shared_ptr<FTMachine> iftmachine,
 						       uInt /*ntaylorterms*/)
   {
     LogIO os( LogOrigin("SynthesisImager","createSIMapper",WHERE) );
     
-    CountedPtr<SIMapper> localMapper;
+    std::shared_ptr<SIMapper> localMapper;
 
     try
       {
@@ -1434,15 +1434,15 @@ bool SynthesisImager::unlockImages()
   }
   
 
-  Block<CountedPtr<SIImageStore> > SynthesisImager::createFacetImageStoreList(
-									      CountedPtr<SIImageStore> imagestore,
+  Block<std::shared_ptr<SIImageStore> > SynthesisImager::createFacetImageStoreList(
+									      std::shared_ptr<SIImageStore> imagestore,
 									      Int facets)
   {
       LogIO os(LogOrigin("SynthesisImager", "createFacetImageStoreList"));
 
       os << "Creating " << facets*facets << " facets in total " << LogIO::POST;
 
-    Block<CountedPtr<SIImageStore> > facetList( facets*facets );
+    Block<std::shared_ptr<SIImageStore> > facetList( facets*facets );
 
     if( facets==1 ) { facetList[0] = imagestore;  return facetList; }
 
@@ -1502,8 +1502,8 @@ bool SynthesisImager::unlockImages()
   }
   */
 
-  Block<CountedPtr<SIImageStore> > SynthesisImager::createChanChunkImageStoreList(
-									      CountedPtr<SIImageStore> imagestore,
+  Block<std::shared_ptr<SIImageStore> > SynthesisImager::createChanChunkImageStoreList(
+									      std::shared_ptr<SIImageStore> imagestore,
 									      Int chanchunks)
   {
       LogIO os(LogOrigin("SynthesisImager", "createChanChunkImageStoreList"));
@@ -1537,7 +1537,7 @@ bool SynthesisImager::unlockImages()
       
       os << "Creating " << chanchunks +extrachunks << " reference subCubes (channel chunks) for gridding " << LogIO::POST;
 
-      Block<CountedPtr<SIImageStore> > chunkList( chanchunks + extrachunks );
+      Block<std::shared_ptr<SIImageStore> > chunkList( chanchunks + extrachunks );
 
     if( chanchunks==1 ) { chunkList[0] = imagestore;  return chunkList; }
 
@@ -1562,8 +1562,8 @@ bool SynthesisImager::unlockImages()
   void SynthesisImager::appendToMapperList(String imagename,  
 					   CoordinateSystem& csys, 
 					   IPosition imshape,
-					   CountedPtr<FTMachine>& ftm,
-					   CountedPtr<FTMachine>& iftm,
+					   std::shared_ptr<FTMachine>& ftm,
+					   std::shared_ptr<FTMachine>& iftm,
 					   Quantity distance, 
 					   Int facets,
 					   Int chanchunks,
@@ -1667,7 +1667,7 @@ bool SynthesisImager::unlockImages()
       //---------------------------------------------
 
       // Create the ImageStore object
-      CountedPtr<SIImageStore> imstor;
+      std::shared_ptr<SIImageStore> imstor;
       MSColumns msc(mss4vi_p[0]);
       imstor = createIMStore(imagename, csys, imshape, overwrite, msc, mappertype, ntaylorterms, distance, procInfo, facets, iftm->useWeightImage(), startmodel );
 
@@ -1682,10 +1682,10 @@ bool SynthesisImager::unlockImages()
 	  if ( facets>1 && chanchunks==1 )
 	    {
 	      // Make and connect the list.
-	      Block<CountedPtr<SIImageStore> > imstorList = createFacetImageStoreList( imstor, facets );
+	      Block<std::shared_ptr<SIImageStore> > imstorList = createFacetImageStoreList( imstor, facets );
 	      for( uInt facet=0; facet<imstorList.nelements(); facet++)
 		{
-		  CountedPtr<FTMachine> new_ftm, new_iftm;
+		  std::shared_ptr<FTMachine> new_ftm, new_iftm;
 		  if(facet==0){ new_ftm = ftm;  new_iftm = iftm; }
 		  else{ new_ftm=ftm->cloneFTM();  new_iftm=iftm->cloneFTM(); }
 		  itsMappers.addMapper(createSIMapper( mappertype, imstorList[facet], new_ftm, new_iftm, ntaylorterms));
@@ -1694,10 +1694,10 @@ bool SynthesisImager::unlockImages()
 	  else if ( facets==1 && chanchunks>1 )
 	    {
 	      // Make and connect the list.
-	      Block<CountedPtr<SIImageStore> > imstorList = createChanChunkImageStoreList( imstor, chanchunks );
+	      Block<std::shared_ptr<SIImageStore> > imstorList = createChanChunkImageStoreList( imstor, chanchunks );
 	      for( uInt chunk=0; chunk<imstorList.nelements(); chunk++)
 		{
-		  CountedPtr<FTMachine> new_ftm, new_iftm;
+		  std::shared_ptr<FTMachine> new_ftm, new_iftm;
 		  if(chunk==0){ new_ftm = ftm;  new_iftm = iftm; }
 		  else{ new_ftm=ftm->cloneFTM();  new_iftm=iftm->cloneFTM(); }
 		  itsMappers.addMapper(createSIMapper( mappertype, imstorList[chunk], new_ftm, new_iftm, ntaylorterms));
@@ -1714,7 +1714,7 @@ bool SynthesisImager::unlockImages()
 
   /////////////////////////
   /*
-  Bool SynthesisImager::toUseWeightImage(CountedPtr<FTMachine>& ftm, String mappertype)
+  Bool SynthesisImager::toUseWeightImage(std::shared_ptr<FTMachine>& ftm, String mappertype)
   {
     if( (ftm->name() == "GridFT" || ftm->name() == "WProjectFT")&&(mappertype!="imagemosaic") )  
       { return false; }
@@ -1724,8 +1724,8 @@ bool SynthesisImager::unlockImages()
   */
 
   // Make the FT-Machine and related objects (cfcache, etc.)
-  void SynthesisImager::createFTMachine(CountedPtr<FTMachine>& theFT, 
-					CountedPtr<FTMachine>& theIFT, 
+  void SynthesisImager::createFTMachine(std::shared_ptr<FTMachine>& theFT, 
+					std::shared_ptr<FTMachine>& theIFT, 
 					const String& ftname,
 					const uInt nTaylorTerms,
 					const String mType,
@@ -1787,7 +1787,7 @@ bool SynthesisImager::unlockImages()
       theIFT=new WProjectFT(wprojplane,  mLocation_p,
 			    cache/2, tile, useAutocorr, padding, useDoublePrec, minW, maxW, rmsW);
     }
-      CountedPtr<WPConvFunc> sharedconvFunc=static_cast<WProjectFT &>(*theFT).getConvFunc();
+      std::shared_ptr<WPConvFunc> sharedconvFunc=static_cast<WProjectFT &>(*theFT).getConvFunc();
       //static_cast<WProjectFT &>(*theFT).setConvFunc(sharedconvFunc);
       static_cast<WProjectFT &>(*theIFT).setConvFunc(sharedconvFunc);
     }
@@ -1817,8 +1817,8 @@ bool SynthesisImager::unlockImages()
       {
 	AlwaysAssert( nTaylorTerms>=1 , AipsError );
 
-	CountedPtr<FTMachine> theMTFT = new MultiTermFTNew( theFT , nTaylorTerms, true/*forward*/ );
-	CountedPtr<FTMachine> theMTIFT = new MultiTermFTNew( theIFT , nTaylorTerms, false/*forward*/ );
+	std::shared_ptr<FTMachine> theMTFT = new MultiTermFTNew( theFT , nTaylorTerms, true/*forward*/ );
+	std::shared_ptr<FTMachine> theMTIFT = new MultiTermFTNew( theIFT , nTaylorTerms, false/*forward*/ );
 
 	theFT = theMTFT;
 	theIFT = theMTIFT;
@@ -1831,13 +1831,13 @@ bool SynthesisImager::unlockImages()
     if( mType=="imagemosaic" && 
 	(ftname != "awprojectft" && ftname != "mawprojectft" && ftname != "proroft") )
       {
-	CountedPtr<SkyJones> vp;
+	std::shared_ptr<SkyJones> vp;
 	MSColumns msc(mss4vi_p[0]);
 	Quantity parang(0.0,"deg");
 	Quantity skyposthreshold(0.0,"deg");
 	vp = new VPSkyJones(msc, true,  parang, BeamSquint::NONE,skyposthreshold);
 
-	Vector<CountedPtr<SkyJones> > skyJonesList(1);
+	Vector<std::shared_ptr<SkyJones> > skyJonesList(1);
 	skyJonesList(0) = vp;
 	theFT->setSkyJones(  skyJonesList );
 	theIFT->setSkyJones(  skyJonesList );
@@ -1864,7 +1864,7 @@ bool SynthesisImager::unlockImages()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  void SynthesisImager::createAWPFTMachine(CountedPtr<FTMachine>& theFT, CountedPtr<FTMachine>& theIFT, 
+  void SynthesisImager::createAWPFTMachine(std::shared_ptr<FTMachine>& theFT, std::shared_ptr<FTMachine>& theIFT, 
 					   const String&,// ftmName,
 					   const Int,// facets,            //=1
 					   //------------------------------
@@ -1907,9 +1907,9 @@ bool SynthesisImager::unlockImages()
     // 	os << LogIO::NORMAL << "Performing WBAW-Projection" << LogIO::POST; // Loglevel PROGRESS
     //   }
 
-    // CountedPtr<ATerm> apertureFunction = createTelescopeATerm(mss4vi_p[0], aTermOn);
-    // CountedPtr<PSTerm> psTerm = new PSTerm();
-    // CountedPtr<WTerm> wTerm = new WTerm();
+    // std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(mss4vi_p[0], aTermOn);
+    // std::shared_ptr<PSTerm> psTerm = new PSTerm();
+    // std::shared_ptr<WTerm> wTerm = new WTerm();
     
     // //
     // // Selectively switch off CFTerms.
@@ -1920,9 +1920,9 @@ bool SynthesisImager::unlockImages()
     // //
     // // Construct the CF object with appropriate CFTerms.
     // //
-    // CountedPtr<ConvolutionFunction> tt;
+    // std::shared_ptr<ConvolutionFunction> tt;
     // tt = AWProjectFT::makeCFObject(aTermOn, psTermOn, true, mTermOn, wbAWP);
-    // CountedPtr<ConvolutionFunction> awConvFunc;
+    // std::shared_ptr<ConvolutionFunction> awConvFunc;
     // //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP);
     // if ((ftmName=="mawprojectft") || (mTermOn))
     //   awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm,wbAWP);
@@ -1931,31 +1931,31 @@ bool SynthesisImager::unlockImages()
 
     MSObservationColumns msoc(mss4vi_p[0].observation());
     String telescopeName=msoc.telescopeName()(0);
-    CountedPtr<ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
+    std::shared_ptr<ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
 									   aTermOn,
 									   psTermOn, (wprojPlane > 1),
 									   mTermOn, wbAWP, conjBeams);
     //
     // Construct the appropriate re-sampler.
     //
-    CountedPtr<VisibilityResamplerBase> visResampler;
+    std::shared_ptr<VisibilityResamplerBase> visResampler;
     //    if (ftmName=="protoft") visResampler = new ProtoVR();
     //elsef
       visResampler = new AWVisResampler();
-    //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+    //    std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
     //
     // Construct and initialize the CF cache object.
     //
 
 
-    // CountedPtr<CFCache> cfCacheObj = new CFCache();
+    // std::shared_ptr<CFCache> cfCacheObj = new CFCache();
     // cfCacheObj->setCacheDir(cfCache.data());
     // //    cerr << "Setting wtImagePrefix to " << imageNamePrefix.c_str() << endl;
     // cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
     // cfCacheObj->initCache2();
 
-      CountedPtr<CFCache> cfCacheObj;
+      std::shared_ptr<CFCache> cfCacheObj;
       
 
     //
@@ -2082,7 +2082,7 @@ bool SynthesisImager::unlockImages()
   }// get VPRecord
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SynthesisImager:: createMosFTMachine(CountedPtr<FTMachine>& theFT,CountedPtr<FTMachine>&  theIFT, const Float /*padding*/, const Bool useAutoCorr, const Bool useDoublePrec, const Float rotatePAStep, const String stokes, const Bool /*doConjBeam*/){
+  void SynthesisImager:: createMosFTMachine(std::shared_ptr<FTMachine>& theFT,std::shared_ptr<FTMachine>&  theIFT, const Float /*padding*/, const Bool useAutoCorr, const Bool useDoublePrec, const Float rotatePAStep, const String stokes, const Bool /*doConjBeam*/){
     
     LogIO os(LogOrigin("SynthesisImager", "createMosFTMachine",WHERE));
    
@@ -2156,7 +2156,7 @@ bool SynthesisImager::unlockImages()
     ///Added EVLA in it to use different beam models for different frequencies
     if((kpb == PBMath::UNKNOWN) || (kpb==PBMath::OVRO) || (kpb==PBMath::ACA)
        || (kpb==PBMath::ALMA) || (kpb==PBMath::EVLA) || multiTel){
-      CountedPtr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, "");
+      std::shared_ptr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, "");
       static_cast<MosaicFTNew &>(*theFT).setConvFunc(mospb);
     }
     ///////////////////make sure both FTMachine share the same conv functions.
@@ -2639,8 +2639,8 @@ bool SynthesisImager::unlockImages()
 
       Bool aTermIsOff=False;
       {
-	CountedPtr<FTMachine> ftm=itsMappers.getFTM(whichFTM,True);
-	CountedPtr<ConvolutionFunction> cf=ftm->getAWConvFunc();
+	std::shared_ptr<FTMachine> ftm=itsMappers.getFTM(whichFTM,True);
+	std::shared_ptr<ConvolutionFunction> cf=ftm->getAWConvFunc();
 	//      Bool aTermIsOff =	  (((static_cast<AWConvFunc &> (*cf)).getTerm("ATerm")))->isNoOp();
 	aTermIsOff = cf->getTerm("ATerm")->isNoOp();
       }
@@ -2704,13 +2704,13 @@ bool SynthesisImager::unlockImages()
 
       //cerr << "Path = " << path << endl;
 
-      // CountedPtr<AWProjectWBFTNew> tmpFT = new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM))));
+      // std::shared_ptr<AWProjectWBFTNew> tmpFT = new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM))));
 
 
       Float dPA=360.0,selectedPA=2*360.0;
       if (cfList.nelements() > 0)
       {
-	  CountedPtr<CFCache> cfCacheObj = new CFCache();
+	  std::shared_ptr<CFCache> cfCacheObj = new CFCache();
 	  //Vector<String> wtCFList; wtCFList.resize(cfList.nelements());
 	  //for (Int i=0; i<wtCFList.nelements(); i++) wtCFList[i] = "WT"+cfList[i];
 	  //Directory dir(path);
@@ -2729,8 +2729,8 @@ bool SynthesisImager::unlockImages()
 	  // tmpFT->setCFCache(cfCacheObj);
 	  Vector<Double> uvScale, uvOffset;
 	  Matrix<Double> vbFreqSelection;
-	  CountedPtr<CFStore2> cfs2 = CountedPtr<CFStore2>(&cfCacheObj->memCache2_p[0],false);//new CFStore2;
-	  CountedPtr<CFStore2> cfwts2 =  CountedPtr<CFStore2>(&cfCacheObj->memCacheWt2_p[0],false);//new CFStore2;
+	  std::shared_ptr<CFStore2> cfs2 = std::shared_ptr<CFStore2>(&cfCacheObj->memCache2_p[0],false);//new CFStore2;
+	  std::shared_ptr<CFStore2> cfwts2 =  std::shared_ptr<CFStore2>(&cfCacheObj->memCacheWt2_p[0],false);//new CFStore2;
 
 	  //
 	  // Get whichFTM from itsMappers (SIMapperCollection) and
@@ -2765,7 +2765,7 @@ bool SynthesisImager::unlockImages()
       String path = itsMappers.getFTM(whichFTM)->getCacheDir();
       String imageNamePrefix=itsMappers.getFTM(whichFTM)->getCFCache()->getWtImagePrefix();
 
-      CountedPtr<CFCache> cfCacheObj = new CFCache();
+      std::shared_ptr<CFCache> cfCacheObj = new CFCache();
       cfCacheObj->setCacheDir(path.data());
       cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
       cfCacheObj->initCache2();

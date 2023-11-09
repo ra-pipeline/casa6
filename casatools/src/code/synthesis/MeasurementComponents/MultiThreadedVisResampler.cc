@@ -55,7 +55,7 @@ namespace casa{
   //---------------------------------------------------------------------------------------
   //
   MultiThreadedVisibilityResampler::MultiThreadedVisibilityResampler(const Bool& doublePrecision,
-								     CountedPtr<VisibilityResamplerBase>& visResampler, 
+								     std::shared_ptr<VisibilityResamplerBase>& visResampler, 
 								     const Int& n):
     resamplers_p(), doubleGriddedData_p(), singleGriddedData_p(), sumwt_p(), gridderWorklets_p(), 
     vbsVec_p(), threadClerk_p(),threadStarted_p(false), visResamplerCtor_p(visResampler), 

@@ -78,7 +78,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   WPConvFunc::~WPConvFunc(){
-    //usage of CountedPtr keeps this simple
+    //usage of std::shared_ptr keeps this simple
 
   }
 

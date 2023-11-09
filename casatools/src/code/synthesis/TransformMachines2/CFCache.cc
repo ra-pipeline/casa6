@@ -486,7 +486,7 @@ namespace casa{
 
 		Quantity paQuant(paList_p[ipa],"deg"), dPA(1.0,"deg");
 		memStore[0].resize(paQuant, dPA, 0,0);
-		CountedPtr<CFBuffer> cfb=memStore[0].getCFBuffer(paQuant, dPA, 0, 0);
+		std::shared_ptr<CFBuffer> cfb=memStore[0].getCFBuffer(paQuant, dPA, 0, 0);
 
 		//
 		// Get the list of f, w, mVals from cfCacheTable_l for

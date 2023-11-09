@@ -28,7 +28,7 @@
 #define PLOTOPERATION_H_
 
 #include <casacore/casa/BasicSL/String.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 
 #include <vector>
 

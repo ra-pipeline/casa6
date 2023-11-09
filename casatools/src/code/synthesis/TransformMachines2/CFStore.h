@@ -33,7 +33,6 @@
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/Logging/LogOrigin.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <msvis/MSVis/VisBuffer2.h>
 namespace casa { //# NAMESPACE CASA - BEGIN

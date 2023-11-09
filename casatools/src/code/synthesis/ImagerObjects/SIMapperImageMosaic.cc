@@ -64,10 +64,10 @@ using namespace std;
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   
-  SIMapperImageMosaic::SIMapperImageMosaic( CountedPtr<SIImageStore>& imagestore, 
-					    CountedPtr<FTMachine>& ftm, 
-					    CountedPtr<FTMachine>& iftm)
-    //		      CountedPtr<VPSkyJones>& vp)
+  SIMapperImageMosaic::SIMapperImageMosaic( std::shared_ptr<SIImageStore>& imagestore, 
+					    std::shared_ptr<FTMachine>& ftm, 
+					    std::shared_ptr<FTMachine>& iftm)
+    //		      std::shared_ptr<VPSkyJones>& vp)
     : SIMapper( imagestore, ftm, iftm )
     //    vb_p (vi::VisBuffer2::factory (vi::VbRekeyable))
   {
@@ -87,10 +87,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     firstaccess_p = true;
 
   }
-  SIMapperImageMosaic::SIMapperImageMosaic( CountedPtr<SIImageStore>& imagestore, 
-					    CountedPtr<refim::FTMachine>& ftm, 
-					    CountedPtr<refim::FTMachine>& iftm)
-    //		      CountedPtr<VPSkyJones>& vp)
+  SIMapperImageMosaic::SIMapperImageMosaic( std::shared_ptr<SIImageStore>& imagestore, 
+					    std::shared_ptr<refim::FTMachine>& ftm, 
+					    std::shared_ptr<refim::FTMachine>& iftm)
+    //		      std::shared_ptr<VPSkyJones>& vp)
     : SIMapper( imagestore, ftm, iftm ), vb_p (vi::VisBuffer2::factory (vi::VbRekeyable))
   {
     LogIO os( LogOrigin("SIMapperImageMosaic","Constructor",WHERE) );
@@ -111,7 +111,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   SIMapperImageMosaic::SIMapperImageMosaic(const ComponentList& cl, 
 					   String& whichMachine)
-    //		     CountedPtr<VPSkyJones>& vp)
+    //		     std::shared_ptr<VPSkyJones>& vp)
     : SIMapper(cl, whichMachine ), vb_p (vi::VisBuffer2::factory (vi::VbRekeyable))
   {
 
@@ -524,7 +524,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Bool SIMapperImageMosaic::changedSkyJonesLogic(const vi::VisBuffer2& vb, Bool& firstRow, Bool& internalRow, const Bool grid){
       firstRow=false;
       internalRow=false;
-      CountedPtr<VPSkyJones> ej= grid ? ejgrid_p : ejdegrid_p;
+      std::shared_ptr<VPSkyJones> ej= grid ? ejgrid_p : ejdegrid_p;
       if(ej.null())
     	  return false;
 	  if(ej->changed(vi::VisBuffer2Adapter(&vb),0))
@@ -539,7 +539,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   Bool SIMapperImageMosaic::changedSkyJonesLogic(const VisBuffer& vb, Bool& firstRow, Bool& internalRow, const Bool grid){
         firstRow=false;
         internalRow=false;
-        CountedPtr<VPSkyJones> ej= grid ? ejgrid_p : ejdegrid_p;
+        std::shared_ptr<VPSkyJones> ej= grid ? ejgrid_p : ejdegrid_p;
         if(ej.null())
       	  return false;
   	  if(ej->changed(vb,0))

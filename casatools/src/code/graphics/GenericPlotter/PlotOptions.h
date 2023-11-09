@@ -31,7 +31,7 @@
 #include <cctype>
 #include <vector>
 
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/casa/Containers/Record.h>
 
 namespace casa {

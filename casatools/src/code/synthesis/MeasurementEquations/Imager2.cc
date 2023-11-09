@@ -1992,7 +1992,7 @@ Bool Imager::restoreImages(const Vector<String>& restoredNames, Bool modresidual
 
     Double availablemem=Double(HostInfo::memoryFree())*1024.0;
     Bool nomemory=false;
-    Block<CountedPtr< TempImage<Float> > > tempfluximage(modelNames.nelements());
+    Block<std::shared_ptr< TempImage<Float> > > tempfluximage(modelNames.nelements());
     //The convolution needs in ram 3 complex x-y planes ...lets multiply it by 5 for safety
     if((availablemem < Double(nx_p*ny_p)*15.0*8.0 ) && (ft_p->name() != "MosaicFT") && !(doWideBand_p && ntaylor_p>1)){
       // very large for convolution ...destroy Skyequations to release memory
@@ -2679,10 +2679,10 @@ Bool Imager::createFTMachine()
     /*
     // Make the re-gridder components.  Here, make the basic
     // re-sampler.
-    CountedPtr<VisibilityResamplerBase> visResamplerCtor = new VisibilityResampler();
+    std::shared_ptr<VisibilityResamplerBase> visResamplerCtor = new VisibilityResampler();
     // Make the multi-threaded re-sampler and supply the basic
     // re-sampler used in the worklet threads.
-    CountedPtr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
+    std::shared_ptr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
 											       visResamplerCtor);
     */
     // Now make the FTMachine
@@ -2730,9 +2730,9 @@ Bool Imager::createFTMachine()
 	os << LogIO::NORMAL << "Performing WBAW-Projection" << LogIO::POST; // Loglevel PROGRESS
       }
 
-    CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p, aTermOn_p);
-    CountedPtr<PSTerm> psTerm = new PSTerm();
-    CountedPtr<WTerm> wTerm = new WTerm();
+    std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(*ms_p, aTermOn_p);
+    std::shared_ptr<PSTerm> psTerm = new PSTerm();
+    std::shared_ptr<WTerm> wTerm = new WTerm();
     
     //
     // Selectively switch off CFTerms.
@@ -2743,7 +2743,7 @@ Bool Imager::createFTMachine()
     //
     // Construct the CF object with appropriate CFTerms.
     //
-    CountedPtr<ConvolutionFunction> awConvFunc;
+    std::shared_ptr<ConvolutionFunction> awConvFunc;
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP_p);
     // if ((ftmachine_p=="mawproject") || (mTermOn_p))
     //   awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm,wbAWP_p);
@@ -2753,13 +2753,13 @@ Bool Imager::createFTMachine()
     //
     // Construct the appropriate re-sampler.
     //
-    CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
-    //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+    std::shared_ptr<VisibilityResamplerBase> visResampler = new AWVisResampler();
+    //    std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
     //
     // Construct and initialize the CF cache object.
     //
-    CountedPtr<CFCache> cfcache = new CFCache();
+    std::shared_ptr<CFCache> cfcache = new CFCache();
     cfcache->setCacheDir(cfCacheDirName_p.data());
     cfcache->initCache2();
 
@@ -3312,7 +3312,7 @@ void Imager::destroySkyEquation()
  
   
   for (Int model=0;model<Int(nmodels_p); ++model) {
-    //As these are CountedPtrs....just assigning them to NULL 
+    //As these are std::shared_ptrs....just assigning them to NULL 
     //get the objects out of context
     if(!images_p[model].null())  
       images_p[model]=0;
@@ -4280,7 +4280,7 @@ void Imager::setMosaicFTMachine(Bool useDoublePrec){
     else{
       vpTableStr_p="";
     }
-    CountedPtr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, vpTableStr_p);
+    std::shared_ptr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, vpTableStr_p);
 	
     static_cast<MosaicFT &>(*ft_p).setConvFunc(mospb);
   }
@@ -4735,21 +4735,21 @@ Bool Imager::pointingSampling(const String &referenceFrame,
   //   //                            skyPosThreshold_p);
   //   //   }
   //   useDoublePrecGrid=false;
-  //   CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
-  //   CountedPtr<PSTerm> psTerm = new PSTerm();
-  //   CountedPtr<WTerm> wTerm = new WTerm();
+  //   std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
+  //   std::shared_ptr<PSTerm> psTerm = new PSTerm();
+  //   std::shared_ptr<WTerm> wTerm = new WTerm();
   //   //    psTerm->setOpCode(CFTerms::NOOP);
-  //   CountedPtr<ConvolutionFunction> awConvFunc;
+  //   std::shared_ptr<ConvolutionFunction> awConvFunc;
   //   if (ftmachine_p=="wbawp") awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm);
   //   else                      awConvFunc = new AWConvFuncEPJones(apertureFunction,psTerm,wTerm);
 
-  //   CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
+  //   std::shared_ptr<VisibilityResamplerBase> visResampler = new AWVisResampler();
 
-  //   //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+  //   //    std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
-  //   // CountedPtr<VisibilityResamplerBase> mthVisResampler = 
+  //   // std::shared_ptr<VisibilityResamplerBase> mthVisResampler = 
   //   //   new MultiThreadedVisibilityResampler(useDoublePrecGrid, visResampler);
-  //   CountedPtr<CFCache> cfcache = new CFCache();
+  //   std::shared_ptr<CFCache> cfcache = new CFCache();
   //   cfcache->setCacheDir(cfCacheDirName_p.data());
   //   cerr << "cfcache->initCache2()" << endl;
   //   cfcache->initCache2();
@@ -4830,18 +4830,18 @@ Bool Imager::pointingSampling(const String &referenceFrame,
   //     // 	  gvp_p = new VPSkyJones(*ms_p, true, parAngleInc_p, squintType_p,
   //     // 				 skyPosThreshold_p);
   //     // 	}
-  //     //      CountedPtr<ATerm> evlaAperture = new EVLAAperture();
+  //     //      std::shared_ptr<ATerm> evlaAperture = new EVLAAperture();
   //     useDoublePrecGrid=false;
-  //     CountedPtr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
-  //     CountedPtr<PSTerm> psTerm = new PSTerm();
-  //     CountedPtr<WTerm> wTerm = new WTerm();
+  //     std::shared_ptr<ATerm> apertureFunction = createTelescopeATerm(*ms_p,true);
+  //     std::shared_ptr<PSTerm> psTerm = new PSTerm();
+  //     std::shared_ptr<WTerm> wTerm = new WTerm();
   //     psTerm->setOpCode(CFTerms::NOOP);
-  //     CountedPtr<ConvolutionFunction> awConvFunc=new AWConvFunc(apertureFunction,psTerm,wTerm);
-  //     CountedPtr<VisibilityResamplerBase> visResampler = new AWVisResampler();
-  //     //      CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
-  //     // CountedPtr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
+  //     std::shared_ptr<ConvolutionFunction> awConvFunc=new AWConvFunc(apertureFunction,psTerm,wTerm);
+  //     std::shared_ptr<VisibilityResamplerBase> visResampler = new AWVisResampler();
+  //     //      std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
+  //     // std::shared_ptr<VisibilityResamplerBase> mthVisResampler = new MultiThreadedVisibilityResampler(useDoublePrecGrid,
   //     // 												 visResampler);
-  //     CountedPtr<CFCache> cfcache=new CFCache();
+  //     std::shared_ptr<CFCache> cfcache=new CFCache();
   //     cfcache->setCacheDir(cfCacheDirName_p.data());
   //     cfcache->initCache2();
   //     ft_p = new AWProjectFT(wprojPlanes_p, cache_p/2,

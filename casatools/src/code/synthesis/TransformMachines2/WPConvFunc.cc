@@ -125,7 +125,7 @@ WPConvFunc::WPConvFunc(const WPConvFunc& other):
   }
 
   WPConvFunc::~WPConvFunc(){
-    //usage of CountedPtr keeps this simple
+    //usage of std::shared_ptr keeps this simple
 
   }
 

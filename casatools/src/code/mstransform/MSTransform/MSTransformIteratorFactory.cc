@@ -21,7 +21,6 @@
 //# $Id: $
 #include <ctime>
 #include <mstransform/MSTransform/MSTransformIteratorFactory.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 using namespace casacore;
 namespace casa
 {

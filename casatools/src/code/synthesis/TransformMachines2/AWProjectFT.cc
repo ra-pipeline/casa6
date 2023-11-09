@@ -130,7 +130,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return NULL;
   }
 
-  CountedPtr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
+  std::shared_ptr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
 							    const Bool aTermOn,
 							    const Bool psTermOn,
 							    const Bool wTermOn,
@@ -139,9 +139,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 							    const Bool conjBeams)
   {
     (void)wTermOn;//Unused
-    CountedPtr<ATerm> apertureFunction = AWProjectFT::createTelescopeATerm(telescopeName, aTermOn);
-    CountedPtr<PSTerm> psTerm = new PSTerm();
-    CountedPtr<WTerm> wTerm = new WTerm();
+    std::shared_ptr<ATerm> apertureFunction = AWProjectFT::createTelescopeATerm(telescopeName, aTermOn);
+    std::shared_ptr<PSTerm> psTerm = new PSTerm();
+    std::shared_ptr<WTerm> wTerm = new WTerm();
     //if (cfBufferSize > 0) apertureFunction->setConvSize(cfBufferSize);
     //
     // Selectively switch off CFTerms.
@@ -152,7 +152,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Construct the CF object with appropriate CFTerms.
     //
-    CountedPtr<ConvolutionFunction> awConvFunc;
+    std::shared_ptr<ConvolutionFunction> awConvFunc;
     //    awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm, !wbAWP);
     //if ((ftmName=="mawprojectft") || (mTermOn))
 
@@ -214,9 +214,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   AWProjectFT::AWProjectFT(Int nWPlanes, Long icachesize, 
-			   CountedPtr<CFCache>& cfcache,
-			   CountedPtr<ConvolutionFunction>& cf,
-			   CountedPtr<VisibilityResamplerBase>& visResampler,
+			   std::shared_ptr<CFCache>& cfcache,
+			   std::shared_ptr<ConvolutionFunction>& cf,
+			   std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			   Bool applyPointingOffset,
 			   vector<float> pointingOffsetSigDev,
 			   Bool doPBCorr,
@@ -265,8 +265,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     canComputeResiduals_p=DORES;
     if (!cfCache_p.null())
       {
-	cfs2_p = CountedPtr<CFStore2>(&(cfCache_p->memCache2_p)[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&(cfCache_p->memCache2_p)[0],false);//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
       }
     pop_p->init();
     useDoubleGrid_p=doublePrecGrid;
@@ -304,8 +304,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     canComputeResiduals_p=DORES;
     if (!cfCache_p.null())
       {
-	cfs2_p = CountedPtr<CFStore2>(&cfCache_p->memCache2_p[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0],false);//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
       }
     pop_p->init();
     //    self_p.reset(this);
@@ -957,7 +957,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     paList   = cfs.getPAList();
 
     if (paNdxProcessed_p.nelements() == 0) {paNdxProcessed_p.resize(1); paNdxProcessed_p[0]=false;}
-    CountedPtr<CFBuffer> cfb_l, cfb_clone;
+    std::shared_ptr<CFBuffer> cfb_l, cfb_clone;
     Quantity dPA(360.0,"deg");
     for (uInt pa=0;pa<paList.nelements();pa++)
       for (uint a1=0;a1<ant1List.nelements(); a1++)
@@ -975,7 +975,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		cfb_clone=cfb_l->clone();
 		cfb_clone->getCoordList(fVals,wVals,mNdx, mVals, conjMNdx, conjMVals, fIncr, wIncr);
 
-		CountedPtr<Array<Complex> > cfc_l, conjCFC_l, result_l;
+		std::shared_ptr<Array<Complex> > cfc_l, conjCFC_l, result_l;
 		//
 		// Damn!  Convolver does not work for complex convolution!
 		//		Convolver<Complex> convolver;
@@ -1177,7 +1177,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // and supplies flat-sky model for prediction.  This can probably be
   // achieve with fewer operations and same memory buffers....but that
   // for later (SB)
-  void AWProjectFT::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,
+  void AWProjectFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,
 				    PtrBlock<SubImage<Float> *> & modelImageVec, 
 				    PtrBlock<SubImage<Float> *>& weightImageVec, 
 				    PtrBlock<SubImage<Float> *>& /*fluxScaleVec*/, 
@@ -1449,7 +1449,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, false);
       }
     else 
       {
@@ -2015,7 +2015,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, false);
+    	  lattice=std::shared_ptr<Lattice<Complex> > (image, false);
 	else 
 	  {
 	    //

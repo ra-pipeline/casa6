@@ -2303,7 +2303,7 @@ Bool Deconvolver::mtopen(const Int nTaylor,
   os << "Initializing MT-Clean with " << mt_nterms_p << " Taylor terms, " << userScaleSizes.nelements() << " scales and " << psfs.nelements() << " unique Hessian elements (psfs)" << LogIO::POST;
 
   // Open all the PSFs...
-  Block<CountedPtr<PagedImage<Float> > > mt_psfs(mt_npsftaylor);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_psfs(mt_npsftaylor);
 
   // Open the first PSF and extract shape info.
   mt_psfs[0] = new PagedImage<Float>(psfs[0]);
@@ -2321,7 +2321,7 @@ Bool Deconvolver::mtopen(const Int nTaylor,
       if( mt_psfs[i]->shape()(0) != nx_p || mt_psfs[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied PSFs are of different shapes. Please try again." << LogIO::POST;
-	  mt_psfs.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_psfs.resize(0); // Not sure if this is safe, with std::shared_ptrs. WARN.
 	  return false;
 	}
     }
@@ -2359,7 +2359,7 @@ Bool Deconvolver::mtopen(const Int nTaylor,
       return false;
     }
 
-  // mt_psfs goes out of scope and CountedPtrs delete themselves automatically.
+  // mt_psfs goes out of scope and std::shared_ptrs delete themselves automatically.
 
   mt_valid_p=true;
   
@@ -2399,8 +2399,8 @@ Bool Deconvolver::mtclean(const Vector<String>& residuals,
     }
 
   // Send in the residuals and model images.
-  Block<CountedPtr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
-  Block<CountedPtr<PagedImage<Float> > > mt_models(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_models(mt_nterms_p);
   for (Int i=0;i<mt_nterms_p;i++)
     {
       mt_residuals[i] = new PagedImage<Float>(residuals[i]);
@@ -2408,7 +2408,7 @@ Bool Deconvolver::mtclean(const Vector<String>& residuals,
       if( mt_residuals[i]->shape()(0) != nx_p || mt_residuals[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied Residual images don't match PSF shapes." << LogIO::POST;
-	  mt_residuals.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_residuals.resize(0); // Not sure if this is safe, with std::shared_ptrs. WARN.
 	  return false;
 	}
 
@@ -2417,7 +2417,7 @@ Bool Deconvolver::mtclean(const Vector<String>& residuals,
       if( mt_models[i]->shape()(0) != nx_p || mt_models[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied Model images don't match PSF shapes." << LogIO::POST;
-	  mt_models.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_models.resize(0); // Not sure if this is safe, with std::shared_ptrs. WARN.
 	  return false;
 	}
 
@@ -2479,7 +2479,7 @@ Bool Deconvolver::mtrestore(const Vector<String>& models,
   
   os << "Restoring Taylor-coefficient images" << LogIO::POST;
 
-  Block<CountedPtr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
+  Block<std::shared_ptr<PagedImage<Float> > > mt_residuals(mt_nterms_p);
   for (Int i=0;i<mt_nterms_p;i++)
     {
       mt_residuals[i] = new PagedImage<Float>(residuals[i]);
@@ -2487,7 +2487,7 @@ Bool Deconvolver::mtrestore(const Vector<String>& models,
       if( mt_residuals[i]->shape()(0) != nx_p || mt_residuals[i]->shape()(1) != ny_p )
 	{
 	  os << LogIO::SEVERE << "Supplied Residual images don't match PSF shapes." << LogIO::POST;
-	  mt_residuals.resize(0); // Not sure if this is safe, with CountedPtrs. WARN.
+	  mt_residuals.resize(0); // Not sure if this is safe, with std::shared_ptrs. WARN.
 	  return false;
 	}
     }

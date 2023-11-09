@@ -98,7 +98,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(lBeam_p.isNull())
       throw(AipsError("No Single dish restoring beam info in image"));
     CoordinateSystem csyslow=SDImage.coordinates();
-    CountedPtr<ImageInterface<Float> > sdcopy;
+    std::shared_ptr<ImageInterface<Float> > sdcopy;
     sdcopy=new TempImage<Float>(SDImage.shape(), csyslow);
     (*sdcopy).copyData(SDImage);
     ImageUtilities::copyMiscellaneous(*sdcopy, SDImage);
@@ -115,7 +115,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ImageUtilities::addDegenerateAxes (os, copyPtr, *sdcopy, "",
 					 false, false,"I", false, false,
 					 true);
-      sdcopy=CountedPtr<ImageInterface<Float> >(copyPtr.get(), false);
+      sdcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr.get(), false);
       
     }
     if(CoordinateUtil::findSpectralAxis(csyslow) <0){
@@ -124,7 +124,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 false, true,
 					 "", false, false,
 					 true);
-      sdcopy=CountedPtr<ImageInterface<Float> >(copyPtr2.get(), false);
+      sdcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr2.get(), false);
     }
     lowIm_p=new TempImage<Float>(highIm_p->shape(), csysHigh_p);
     // regrid the single dish image
@@ -189,7 +189,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(hBeam_p.isNull())
       throw(AipsError("No high-resolution restoring beam info in image"));
     csysHigh_p=INTImage.coordinates();
-    CountedPtr<ImageInterface<Float> > intcopy=new TempImage<Float>(INTImage.shape(), csysHigh_p);
+    std::shared_ptr<ImageInterface<Float> > intcopy=new TempImage<Float>(INTImage.shape(), csysHigh_p);
     (*intcopy).copyData(INTImage);
     ImageUtilities::copyMiscellaneous(*intcopy, INTImage);
     if(INTImage.getDefaultMask() != "")
@@ -204,7 +204,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       ImageUtilities::addDegenerateAxes (os, copyPtr, *intcopy, "",
 					 false, false,"I", false, false,
 					 true);
-      intcopy=CountedPtr<ImageInterface<Float> >(copyPtr.get(), false);
+      intcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr.get(), false);
       
     }
     if(CoordinateUtil::findSpectralAxis(csysHigh_p) <0){
@@ -213,7 +213,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 false, true,
 					 "", false, false,
 					 true);
-      intcopy=CountedPtr<ImageInterface<Float> >(copyPtr2.get(), false);
+      intcopy=std::shared_ptr<ImageInterface<Float> >(copyPtr2.get(), false);
     }
 
 

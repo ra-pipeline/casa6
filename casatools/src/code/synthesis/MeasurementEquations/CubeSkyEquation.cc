@@ -34,7 +34,7 @@
 #include <casacore/casa/Arrays/MatrixMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <casacore/casa/System/ProgressMeter.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -141,7 +141,7 @@ void CubeSkyEquation::init(FTMachine& ft){
     ift_=new WProjectFT(static_cast<WProjectFT &>(ft));
     ftm_p[0]=ft_;
     iftm_p[0]=ift_;
-    CountedPtr<WPConvFunc> sharedconvFunc= new WPConvFunc( *(static_cast<WProjectFT &>(ft).getConvFunc()));
+    std::shared_ptr<WPConvFunc> sharedconvFunc= new WPConvFunc( *(static_cast<WProjectFT &>(ft).getConvFunc()));
     static_cast<WProjectFT &>(ft).setConvFunc(sharedconvFunc);
     static_cast<WProjectFT &>(*ftm_p[0]).setConvFunc(sharedconvFunc);
     static_cast<WProjectFT &>(*iftm_p[0]).setConvFunc(sharedconvFunc);
@@ -231,7 +231,7 @@ void CubeSkyEquation::init(FTMachine& ft){
   else if (ft.name() == "SetJyGridFT") {
     ft_=new SetJyGridFT(static_cast<SetJyGridFT &>(ft));
     ift_=new SetJyGridFT(static_cast<SetJyGridFT &>(ft));
-    // ftm_p[0]=CountedPtr<FTMachine>(ft_, false);
+    // ftm_p[0]=std::shared_ptr<FTMachine>(ft_, false);
     ftm_p[0]=ft_;
     iftm_p[0]=ift_;
     for (Int k=1; k < (nmod); ++k){ 
@@ -278,7 +278,7 @@ void CubeSkyEquation::init(FTMachine& ft){
   else {
     ft_=new GridFT(static_cast<GridFT &>(ft));
     ift_=new GridFT(static_cast<GridFT &>(ft));
-    // ftm_p[0]=CountedPtr<FTMachine>(ft_, false);
+    // ftm_p[0]=std::shared_ptr<FTMachine>(ft_, false);
     ftm_p[0]=ft_;
     iftm_p[0]=ift_;
     for (Int k=1; k < (nmod); ++k){ 
@@ -1168,7 +1168,7 @@ void CubeSkyEquation::newInitializePutSlice(const VisBuffer& vb, Bool dopsf,
     Int ntaylors = sm_->numberOfTaylorTerms();
     if(dopsf) ntaylors = 2 * sm_->numberOfTaylorTerms() - 1;
 
-    Block<CountedPtr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
+    Block<std::shared_ptr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
     Block<Matrix<Float> > weightSliceVec(ntaylors);
     for(Int taylor=0; taylor < ntaylors ; ++taylor) 
       {
@@ -1345,7 +1345,7 @@ void CubeSkyEquation::newFinalizePutSlice(const VisBuffer& vb,  Bool dopsf,
 	  PtrBlock<SubImage<Float> *> gSSliceVec(ntaylors);
 	  PtrBlock<SubImage<Float> *> ggSSliceVec(ntaylors);
 	  PtrBlock<SubImage<Float> *> fluxScaleVec(ntaylors);
-	  Block<CountedPtr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
+	  Block<std::shared_ptr<ImageInterface<Complex> > > imPutSliceVec(ntaylors);
 	  Block<Matrix<Float> > weightSliceVec(ntaylors); // this is by value
 	  for (Int taylor=0; taylor < ntaylors; ++taylor)
 	    {
@@ -1486,7 +1486,7 @@ void CubeSkyEquation::newInitializeGetSlice(const VisBuffer& vb,
       ft_=&(*ftm_p[field]);
       ift_=&(*iftm_p[field]);
       
-      Block<CountedPtr<ImageInterface<Complex> > > imGetSliceVec(sm_->numberOfTaylorTerms());
+      Block<std::shared_ptr<ImageInterface<Complex> > > imGetSliceVec(sm_->numberOfTaylorTerms());
       PtrBlock<SubImage<Float> *> modelSliceVec(sm_->numberOfTaylorTerms());
       PtrBlock<SubImage<Float> *> weightSliceVec(sm_->numberOfTaylorTerms());
       PtrBlock<SubImage<Float> *> fluxScaleVec(sm_->numberOfTaylorTerms());
@@ -1560,7 +1560,7 @@ void CubeSkyEquation::oldInitializeGetSlice(const VisBuffer& vb,
   
 }
 
-void CubeSkyEquation::sliceCube(CountedPtr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice, 
+void CubeSkyEquation::sliceCube(std::shared_ptr<ImageInterface<Complex> >& slice,Int model, Int cubeSlice, 
 				Int nCubeSlice, Int typeOfSlice){
   
   IPosition blc(4,0,0,0,0);

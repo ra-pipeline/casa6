@@ -35,7 +35,7 @@
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Quanta/Unit.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace casa {

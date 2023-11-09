@@ -41,7 +41,6 @@
 #include <synthesis/TransformMachines/BeamSquint.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/measures/Measures.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 
 namespace casacore{
 

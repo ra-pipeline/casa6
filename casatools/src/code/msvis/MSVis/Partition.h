@@ -35,7 +35,7 @@
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/Vector.h>
-//#include <casa/Utilities/CountedPtr.h>
+//#include <casa/Utilities/std::shared_ptr.h>
 #include <msvis/MSVis/SubMS.h>
 
 #ifndef MSVIS_PARTITION_H

@@ -203,7 +203,7 @@ Bool MFMSCleanImageSkyModel::solve(SkyEquation& se) {
     progress_p = new LatticeCleanProgress( pgplotter_p );
     }*/
 
-  Block<CountedPtr<ImageMSCleaner > > cleaner(numberOfModels());
+  Block<std::shared_ptr<ImageMSCleaner > > cleaner(numberOfModels());
   cleaner=0;
 
   Int cycle=0;

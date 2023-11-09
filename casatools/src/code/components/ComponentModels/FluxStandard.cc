@@ -43,7 +43,6 @@
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/OS/File.h>
 #include <casacore/casa/OS/Path.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 #include <sstream>
 #include <iomanip>
 #include <casacore/measures/Measures/MDirection.h>
@@ -164,21 +163,21 @@ Bool FluxStandard::compute(const String& sourceName,
   // (std, src) state?  It is more convenient than adding a loop over
   // log10(frequency) inside each switch case.
 
-  //CountedPtr<FluxCalcQS> fluxStdPtr;
-  CountedPtr<FluxCalcVQS> fluxStdPtr;
+  //std::shared_ptr<FluxCalcQS> fluxStdPtr;
+  std::shared_ptr<FluxCalcVQS> fluxStdPtr;
   Bool timeVariable(false);
   if(itsFluxScale == BAARS)
-    fluxStdPtr = new NSTDS::FluxStdBaars;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS>(new NSTDS::FluxStdBaars);
   else if(itsFluxScale == PERLEY_90)
-    fluxStdPtr = new NSTDS::FluxStdPerley90;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS>(new NSTDS::FluxStdPerley90);
   else if(itsFluxScale == PERLEY_TAYLOR_95)
-    fluxStdPtr = new NSTDS::FluxStdPerleyTaylor95;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS>(new NSTDS::FluxStdPerleyTaylor95);
   else if(itsFluxScale == PERLEY_TAYLOR_99)
-    fluxStdPtr = new NSTDS::FluxStdPerleyTaylor99;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS>(new NSTDS::FluxStdPerleyTaylor99);
   else if(itsFluxScale == PERLEY_BUTLER_2010)
-    fluxStdPtr = new NSTDS::FluxStdPerleyButler2010;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS>(new NSTDS::FluxStdPerleyButler2010);
   else if(itsFluxScale == PERLEY_BUTLER_2013) {
-    fluxStdPtr = new NSTDS::FluxStdPerleyButler2013;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS>(new NSTDS::FluxStdPerleyButler2013);
     timeVariable=true; // to read from the table 
     if (interpmethod_p=="") {
       ostringstream oss;
@@ -187,11 +186,11 @@ Bool FluxStandard::compute(const String& sourceName,
     }
   }
   else if(itsFluxScale == SCAIFE_HEALD_2012)
-    fluxStdPtr = new NSTDS::FluxStdScaifeHeald2012;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS> (new NSTDS::FluxStdScaifeHeald2012);
   else if(itsFluxScale == STEVENS_REYNOLDS_2016)
-    fluxStdPtr = new NSTDS::FluxStdStevensReynolds2016;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS> (new NSTDS::FluxStdStevensReynolds2016);
   else if(itsFluxScale == PERLEY_BUTLER_2017) {
-    fluxStdPtr = new NSTDS::FluxStdPerleyButler2017;
+    fluxStdPtr = std::shared_ptr<casa::FluxCalcVQS> (new NSTDS::FluxStdPerleyButler2017);
     timeVariable=true; // to read from the table 
     if (interpmethod_p=="") {
       ostringstream oss;

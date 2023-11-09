@@ -33,7 +33,6 @@
 #include <msvis/MSVis/VisBuffer2.h>
 #include <synthesis/TransformMachines2/CFBuffer.h>
 #include <synthesis/TransformMachines2/PhaseGrad.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN

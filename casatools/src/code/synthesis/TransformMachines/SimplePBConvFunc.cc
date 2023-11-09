@@ -209,7 +209,7 @@ SimplePBConvFunc::SimplePBConvFunc(): nchan_p(-1),
     }
   }
 
-  void SimplePBConvFunc::setWeightImage(CountedPtr<TempImage<Float> >& wgtimage){
+  void SimplePBConvFunc::setWeightImage(std::shared_ptr<TempImage<Float> >& wgtimage){
     convWeightImage_p=wgtimage;
     calcFluxScale_p=true;
 

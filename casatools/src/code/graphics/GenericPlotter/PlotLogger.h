@@ -30,7 +30,7 @@
 #include <graphics/GenericPlotter/PlotOptions.h>
 
 #include <casacore/casa/Logging/LogSinkInterface.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 
 #include <map>
 #include <time.h>

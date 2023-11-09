@@ -33,7 +33,7 @@
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/Array.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
 #include <synthesis/TransformMachines2/CFBuffer.h>
@@ -72,7 +72,7 @@ namespace casa{
       return *this;
     };
 
-    // void VB2CFBMap::setPhaseGradPerRow(const CountedPtr<PointingOffsets>& pointingOffset,
+    // void VB2CFBMap::setPhaseGradPerRow(const std::shared_ptr<PointingOffsets>& pointingOffset,
     // 				       const std::shared_ptr<CFBuffer>& cfb,
     // 				       const vi::VisBuffer2& vb,
     // 				       const int& row)
@@ -122,7 +122,7 @@ namespace casa{
 				    const Quantity& dPA,
 				    const Vector<Int>& /*dataChan2ImChanMap*/,
 				    const Vector<Int>& /*dataPol2ImPolMap*/,
-				    const CountedPtr<PointingOffsets>& pointingOffsets_p)
+				    const std::shared_ptr<PointingOffsets>& pointingOffsets_p)
     //const Bool& /*doPointing*/)
     {
       //    VBRow2CFMapType& vbRow2CFMap_p,
@@ -297,7 +297,7 @@ namespace casa{
 	  // baselines will map to a single antenna-type pair.
 	  //
 	  
-	  CountedPtr<CFBuffer> cfb_l;
+	  std::shared_ptr<CFBuffer> cfb_l;
 	  try
 	    {
 	      cfb_l = cfs.getCFBuffer(pa, dPA, ant1Type, ant2Type);
@@ -368,7 +368,7 @@ namespace casa{
       return statusCode;
     }
 
-    Matrix<Complex> VB2CFBMap::setBLPhaseGrad(const CountedPtr<PointingOffsets>& pointingOffsets_p ,
+    Matrix<Complex> VB2CFBMap::setBLPhaseGrad(const std::shared_ptr<PointingOffsets>& pointingOffsets_p ,
 					      const vi::VisBuffer2& vb,
 					      const int& row,
 					      const double& /*sigmaDev*/)

@@ -29,7 +29,7 @@
 #define NRAO_VLALOGICALRECORD_H
 
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/casa/aips.h>
 #include <nrao/VLA/VLAADA.h>
 #include <nrao/VLA/VLAArchiveInput.h>

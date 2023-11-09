@@ -2009,7 +2009,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     isTiled=false;
 
     if(isTiled){
-    	lattice=CountedPtr<Lattice<Complex> > (image, false);
+    	lattice=std::shared_ptr<Lattice<Complex> > (image, false);
     }
     else 
       {
@@ -2208,7 +2208,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	imageCache->flush();
 	image->set(Complex(0.0));
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, false);
       }
     else 
       {
@@ -3930,7 +3930,7 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
 	init(); 
 	
 	if(isTiled) 
-    	  lattice=CountedPtr<Lattice<Complex> > (image, false);
+    	  lattice=std::shared_ptr<Lattice<Complex> > (image, false);
 	else 
 	  {
 	    //

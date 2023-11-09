@@ -122,8 +122,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MS::PredefinedColumns whichCol=MS::DATA;
     if(thisms.tableDesc().isColumn("CORRECTED_DATA"))
       whichCol=MS::CORRECTED_DATA;
-    CountedPtr<MeasurementSet> subMS(splitter.makeMemSubMS(whichCol), true);
-    //CountedPtr<MeasurementSet> subMS(splitter.makeScratchSubMS(Vector<MS::PredefinedColumns>(1,whichCol), true), true);
+    std::shared_ptr<MeasurementSet> subMS(splitter.makeMemSubMS(whichCol), true);
+    //std::shared_ptr<MeasurementSet> subMS(splitter.makeScratchSubMS(Vector<MS::PredefinedColumns>(1,whichCol), true), true);
     return setDataOnThisMS(*subMS);
 
   }

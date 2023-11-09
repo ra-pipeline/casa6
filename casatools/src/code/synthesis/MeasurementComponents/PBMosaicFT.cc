@@ -1211,7 +1211,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	imageCache->flush();
 	image->set(Complex(0.0));
 	//lattice=image;
-	lattice=CountedPtr<Lattice<Complex> > (image, false);
+	lattice=std::shared_ptr<Lattice<Complex> > (image, false);
       }
     else 
       {

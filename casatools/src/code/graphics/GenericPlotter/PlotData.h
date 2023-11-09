@@ -33,7 +33,7 @@
 #include <casacore/casa/Arrays/Vector.h>
 
 #include <casacore/casa/BasicSL/String.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/casa/BasicMath/Math.h>
 
 namespace casa {

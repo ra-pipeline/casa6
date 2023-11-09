@@ -63,8 +63,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	 }
 	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const Int nx, const Int ny,
-				   Vector<CountedPtr<ImageInterface<Float> > >& ims,
-				   Vector<CountedPtr<ImageInterface<Float> > >& wgtims, const Int linmostype) : linmosType_p(linmostype){
+				   Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
+				   Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims, const Int linmostype) : linmosType_p(linmostype){
 		Int nchan=ims[0]->shape()[3];
 		Int npol=ims[0]->shape()[2];
 		for (uInt k=0; k< ims.nelements(); ++k){
@@ -86,8 +86,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		linmosType_p=linmostype;
 	}
 	Bool LinearMosaic::makeMosaic(ImageInterface<Float>& outim, ImageInterface<Float>& outwgt,
-				      Vector<CountedPtr<ImageInterface<Float> > >& ims,
-				      Vector<CountedPtr<ImageInterface<Float> > >& wgtims){
+				      Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
+				      Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims){
 
 		Bool retval=true;
 		if(ims.nelements() != wgtims.nelements())
@@ -99,8 +99,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	}
 	Bool LinearMosaic::makeMosaic(
-				  	  Vector<CountedPtr<ImageInterface<Float> > >& ims,
-				  	  Vector<CountedPtr<ImageInterface<Float> > >& wgtims){
+				  	  Vector<std::shared_ptr<ImageInterface<Float> > >& ims,
+				  	  Vector<std::shared_ptr<ImageInterface<Float> > >& wgtims){
 
 			Bool retval=true;
 			if(outImage_p.null() && outImName_p=="")
@@ -118,8 +118,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		}
 	void LinearMosaic::setOutImages(ImageInterface<Float>& outim, ImageInterface<Float>& outwgt, const Int imageWeightType, const Int weightType){
-		outImage_p=CountedPtr<ImageInterface<Float> >(&outim, false);
-		outWgt_p = CountedPtr<ImageInterface<Float> >(&outwgt, false);
+		outImage_p=std::shared_ptr<ImageInterface<Float> >(&outim, false);
+		outWgt_p = std::shared_ptr<ImageInterface<Float> >(&outwgt, false);
 		imageWeightType_p=imageWeightType;
 		weightType_p=weightType;
 	}

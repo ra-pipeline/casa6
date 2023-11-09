@@ -47,7 +47,7 @@
 namespace casacore{
 
 template <typename T> class ArrayColumn;
-template <typename T> class CountedPtr;
+//template <typename T> class std::shared_ptr;
 class VisModelDataI;
 template <typename T> class ArrayColumn;
 template <typename T, Int N> class RigidVector;

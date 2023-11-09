@@ -34,7 +34,6 @@
 #include <casacore/scimath/Mathematics/NumericTraits.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <casacore/casa/Quanta/Unit.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 #include <components/ComponentModels/ComponentType.h>
 
 namespace casacore{

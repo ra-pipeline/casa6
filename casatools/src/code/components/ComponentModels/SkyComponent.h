@@ -30,7 +30,6 @@
 #define COMPONENTS_SKYCOMPONENT_H
 
 #include <casacore/casa/aips.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SkyCompBase.h>

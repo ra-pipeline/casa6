@@ -186,7 +186,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     memer.setMask(*(itsImages->mask()));
 
-    CountedPtr<ResidualEquation<Lattice<Float> > > residEqn;
+    std::shared_ptr<ResidualEquation<Lattice<Float> > > residEqn;
 
     if (imagePlane) {
       residEqn = new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual()));

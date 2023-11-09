@@ -517,7 +517,7 @@ BeamSkyJones::apply(SkyComponent& in,
                fs[k]=MVFrequency(Quantity(freqs(k), "Hz"));
 	     
 	   }
-	   CountedPtr<SpectralModel> spModel;
+	   std::shared_ptr<SpectralModel> spModel;
 	   if(fs.nelements() >1){
 	     spModel=new TabularSpectrum();
 	     static_cast<TabularSpectrum *>(spModel.get())->setValues(fs, vals, MFrequency::Ref(MFrequency::LSRK));

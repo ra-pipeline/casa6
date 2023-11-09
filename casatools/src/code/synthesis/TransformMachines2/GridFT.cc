@@ -214,7 +214,7 @@ GridFT::GridFT(const GridFT& other) : FTMachine(), machineName_p("GridFT")
   }
 
   //===============================
- Long GridFT::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+ Long GridFT::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
    Long mem=FTMachine::estimateRAM(imstor);
    mem=mem*padding_p*padding_p;
    return mem;

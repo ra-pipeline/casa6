@@ -402,7 +402,7 @@ void StatWtTVI::_configureStatAlg(const Record& config) {
             else {
                 ThrowCc("Unsupported value for 'statalg'");
             }
-            // clone needed for CountedPtr -> shared_ptr hand off
+            // clone needed for std::shared_ptr -> shared_ptr hand off
             _statAlg.reset(saf.createStatsAlgorithm()->clone());
         }
     }

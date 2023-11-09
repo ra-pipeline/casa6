@@ -31,7 +31,7 @@
 
 //# Includes
 #include <synthesis/MeasurementEquations/MatrixNACleaner.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{

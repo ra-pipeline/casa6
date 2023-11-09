@@ -121,7 +121,7 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  CountedPtr<CFBuffer>& CFStore2::getCFBuffer(const Quantity& pa, 
+  std::shared_ptr<CFBuffer>& CFStore2::getCFBuffer(const Quantity& pa, 
 					      const Quantity& paTol, 
 					      const Int& ant1, const Int& ant2)
   {
@@ -136,7 +136,7 @@ namespace casa{
   //---------------------------------------------------------------
   //
   // Get CFBuffer by direct indexing
-  CountedPtr<CFBuffer>& CFStore2::getCFBuffer(const Int& paNdx, const Int& antNdx)
+  std::shared_ptr<CFBuffer>& CFStore2::getCFBuffer(const Int& paNdx, const Int& antNdx)
   {
     return storage_p(paNdx, antNdx);
   }
