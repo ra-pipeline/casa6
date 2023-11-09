@@ -31,7 +31,6 @@
 #include <casacore/casa/Arrays/Vector.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <msvis/MSVis/VisBufferUtil.h>
 #include <synthesis/Utilities/FFT2D.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>

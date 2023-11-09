@@ -32,7 +32,6 @@
 
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Block.h>
-#include <casacore/casa/Utilities/std::shared_ptr.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{

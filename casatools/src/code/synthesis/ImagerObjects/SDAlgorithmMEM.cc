@@ -189,9 +189,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::shared_ptr<ResidualEquation<Lattice<Float> > > residEqn;
 
     if (imagePlane) {
-      residEqn = new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual()));
+      residEqn = std::shared_ptr<casa::ResidualEquation<casacore::Lattice<float>>> (new IPLatConvEquation (*(itsImages->psf()), *(itsImages->residual())));
     } else {
-      residEqn = new LatConvEquation (*(itsImages->psf()), *(itsImages->residual()));
+      residEqn =  std::shared_ptr<casa::ResidualEquation<casacore::Lattice<float>>> (new LatConvEquation (*(itsImages->psf()), *(itsImages->residual())));
     }    
     
     //Bool result=

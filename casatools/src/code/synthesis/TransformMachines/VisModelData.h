@@ -38,7 +38,7 @@
 namespace casacore{
 
   class MeasurementSet;
-  template <class T> class std::shared_ptr;
+  //template <class T> class std::shared_ptr;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
