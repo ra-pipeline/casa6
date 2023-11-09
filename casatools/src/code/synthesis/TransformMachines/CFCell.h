@@ -109,14 +109,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CFCell(casacore::Array<TT> &dataPtr, casacore::CoordinateSystem& cs, casacore::Float& /*samp*/):
       isRotationallySymmetric_p(false)
     {
-      if (storage_p.null()) storage_p = new casacore::Array<TT>(dataPtr);
+      if (storage_p == nullptr) storage_p = std::shared_ptr<casacore::Array<std::complex<float>>>(new casacore::Array<TT>(dataPtr));
       coordSys_p = cs;
       cfShape_p.assign(storage_p->shape().asVector());
     };
 
     ~CFCell() 
     {
-      if (!storage_p.null()) 
+      if (storage_p != nullptr) 
 	{
 	  //cerr << "############### " << "~CFCell() called " << storage_p->shape() << endl;
 	  storage_p->resize();

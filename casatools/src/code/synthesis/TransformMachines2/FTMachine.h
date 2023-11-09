@@ -244,7 +244,7 @@ public:
   // All FTMachines that fill weightimage, need to set this.
   // TODO : Make this pure virtual.
   virtual casacore::Bool useWeightImage(){return false;}; 
-  virtual casacore::Bool isSkyJonesSet(){return (sj_p.nelements()>0) && !( sj_p[0]).null()  ;}
+  virtual casacore::Bool isSkyJonesSet(){return (sj_p.nelements()>0) && ( sj_p[0] != nullptr)  ;}
   virtual casacore::Bool isSkyJonesChanged(vi::VisBuffer2& vb, casacore::Int row){if(sj_p.nelements()>0){return sj_p[0]->changed(vb,row);} else {return false;} };
 
   // Set SkyJones if image domain corrections /applycation are needed
@@ -381,7 +381,7 @@ public:
 
   virtual void setDryRun(casacore::Bool val) {isDryRun=val;};
   virtual casacore::Bool dryRun() {return isDryRun;}
-  virtual casacore::Bool isUsingCFCache() {return (cfCache_p.nrefs()!=0);}
+  virtual casacore::Bool isUsingCFCache() {return (cfCache_p.use_count()!=0);}
 
   virtual const std::shared_ptr<refim::FTMachine>& getFTM2(const casacore::Bool ) 
   {throw(casacore::AipsError("FTMachine::getFTM2() called directly!"));}
