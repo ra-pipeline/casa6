@@ -32,10 +32,10 @@
 
 #include <casacore/casa/namespace.h>
 
-namespace casacore{
-
-template <class T> class std::shared_ptr;
-}
+//namespace casacore{
+//
+//template <class T> class std::shared_ptr;
+//}
 
 namespace casa {
 
