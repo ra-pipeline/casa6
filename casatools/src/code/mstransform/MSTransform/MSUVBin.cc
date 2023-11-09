@@ -162,9 +162,9 @@ void MSUVBin::createOutputMS(const Int nrrow){
 	tileShape[0]=4; tileShape[1]=200; tileShape[2]=500;
         auto wtSpec = MSColumns(*mss_p[0]).weightSpectrum();
         //auto createdWeightSpectrumCols = !wtSpec.isNull() && wtSpec.isDefined(0);
-        outMsPtr_p = MSTransformDataHandler::setupMS(outMSName_p, nchan_p, npol_p,
+        outMsPtr_p = std::shared_ptr<casacore::MeasurementSet> (MSTransformDataHandler::setupMS(outMSName_p, nchan_p, npol_p,
                                                      Vector<MS::PredefinedColumns>(1, MS::DATA),
-                                                     True, tileShape);
+                                                     True, tileShape));
 	outMsPtr_p->addRow(nrrow, true);
 	//cerr << "mss Info " << mss_p[0]->tableName() << "  " << mss_p[0]->nrow() <<endl;
 	MSTransformDataHandler::addOptionalColumns(mss_p[0]->spectralWindow(),
@@ -283,7 +283,7 @@ bool MSUVBin::checkOutputGridParams(){
 
 }
 Int MSUVBin::recoverGridInfo(const String& msname){
-	outMsPtr_p=new MeasurementSet(msname, Table::Update);
+	outMsPtr_p= std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(msname, Table::Update));
 	if(!outMsPtr_p->keywordSet().isDefined("MSUVBIN")){
 		throw(AipsError("The ms "+msname+" was not made with the UV binner"));
 	}
