@@ -13,13 +13,7 @@
 #include <cmath>
 #include <iostream>
 
-//#include <boost/random.hpp>
-//#include <boost/random/mersenne_twister.hpp>
-//#include <boost/random/uniform_real.hpp>
-#include "random_mersenne_twister.h"
-#include "random_uniform_real.h"
-
-//#include <boost/assign/list_of.hpp>
+#include <random>
 
 #include "nestedsampler.h"
 #include "priors.h"
@@ -227,8 +221,8 @@ namespace Minim {
   {
     const size_t nprior=prior.npriors();
 
-    bnmin1boost::mt19937 rng(seed);
-    bnmin1boost::uniform_01<bnmin1boost::mt19937> zo(rng);
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<double> zo(0.,1.);
 
     Minim::MCPoint p(nprior); 
     for(size_t i=0; i<n; ++i)
@@ -238,7 +232,7 @@ namespace Minim {
 	   dimp != prior.pend();
 	   ++dimp)
       {
-	p.p[j]=dimp->pmin+ (dimp->pmax - dimp->pmin)* zo();
+	p.p[j]=dimp->pmin+ (dimp->pmax - dimp->pmin)* zo(rng);
 	++j;
       }
       res.push_back(p);

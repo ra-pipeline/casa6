@@ -16,18 +16,25 @@ namespace Minim {
 
   MetroPropose::MetroPropose(const std::vector<double> & sigmas,
 			     unsigned seed):
-    sigmas(sigmas),
-    generator(seed),
-    uni_dist(0,1),
-    norm(generator, norm_dist),
-    uni(generator, uni_dist)
+    sigmas(sigmas)
   {
+    if(seed != 0){
+      generator.seed(seed);
+    }
   }
 
   MetroPropose::~MetroPropose()
   {
   }
 
+  double MetroPropose::norm(){
+    return norm_dist(generator);
+  }
+
+  double MetroPropose::uni(){
+    return uni_dist(generator);
+  }
+  
   void MetroPropose::displace( std::vector<double> &x)
   {
     for (size_t i =0 ; i < sigmas.size() ; ++i)

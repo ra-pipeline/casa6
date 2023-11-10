@@ -7,6 +7,8 @@
     Maximum likelihood tools for fitting a line to two noisy
     coordinates
 
+    Renamed to twoerrline_ml.h 2023
+
 */
 #ifndef _BNMIN1_TWOERRLINE_ML_HXX__
 #define _BNMIN1_TWOERRLINE_ML_HXX__

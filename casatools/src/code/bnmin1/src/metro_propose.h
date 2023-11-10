@@ -15,10 +15,7 @@
 
 #include <vector>
 
-#include "random_mersenne_twister.h"
-#include "random_normal_distribution.h"
-#include "random_uniform_real.h"
-#include "random_variate_generator.h"
+#include <random>
 
 namespace Minim {
 
@@ -39,17 +36,11 @@ namespace Minim {
     std::vector<double> sigmas;
 
     // Stuff for random numbers
-    typedef bnmin1boost::mt19937  base_generator_type;
+    typedef std::mt19937  base_generator_type;
     base_generator_type generator;
-    bnmin1boost::normal_distribution<> norm_dist;
-    bnmin1boost::uniform_real<> uni_dist;
-    
-    /// Normal distribution for creating proposal points
-    bnmin1boost::variate_generator<base_generator_type&, bnmin1boost::normal_distribution<> > norm;
-
-    /// Uniform distribution for accepting according to probability
-    bnmin1boost::variate_generator<base_generator_type&, bnmin1boost::uniform_real<> > uni;
-    
+    std::normal_distribution<double> norm_dist(0.,1.);
+    std::uniform_real_distribution<double> uni_dist(0.,1.);
+        
     
   public:
     
@@ -66,6 +57,12 @@ namespace Minim {
 
     // ---------- Public interface --------------------------
 
+    /// Normal distribution for creating proposal points
+    double norm();
+
+    /// Uniform distribution for accepting according to probability
+    double uni();
+    
     /**
        Generate a proposad point by displacing the point x
     */

@@ -4,10 +4,11 @@
     Bojan Nikolic <bojan@bnikolic.co.uk>, <b.nikolic@mrao.cam.ac.uk>
     Initial version 2009    
 
+    Renamed to twoerrline_ml.cc 2023
 
 */
 
-#include "twoerrline_ml.hxx"
+#include "twoerrline_ml.h"
 
 #include <boost/numeric/ublas/storage.hpp>
 #include <boost/numeric/ublas/io.hpp>

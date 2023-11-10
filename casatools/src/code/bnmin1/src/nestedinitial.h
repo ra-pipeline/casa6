@@ -15,8 +15,7 @@
 #ifndef _BNMIN1_NESTEDINITIAL_HXX__
 #define _BNMIN1_NESTEDINITIAL_HXX__
 
-#include "random_uniform_int.h"
-#include "random_mersenne_twister.h"
+#include <random>
 
 namespace Minim {
 
@@ -57,8 +56,8 @@ namespace Minim {
   class InitialRandom:
     public NestedInitial
   {
-    bnmin1boost::mt19937 eng;
-    bnmin1boost::uniform_int<size_t> gen;
+    std::mt19937 eng;
+    std::uniform_int_distribution<size_t> gen;
 			   
   public:
 
