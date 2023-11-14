@@ -23,6 +23,9 @@
 # Declare this component using the function in the top level CMakeList.txt
 declare_casacpp_component("bnmin1")
 
+# Fortran compiler option
+target_compile_options(casacpp_bnmin1 PRIVATE $<$<COMPILE_LANGUAGE:Fortran>:-fno-range-check>)
+
 # External dependencies ### t.b.d.
 ##target_link_libraries(casacpp_bnmin1 PUBLIC PkgConfig::CASACORE)
 
@@ -31,35 +34,4 @@ declare_casacpp_component("bnmin1")
 target_include_directories(casacpp_bnmin1 PUBLIC ${CMAKE_SOURCE_DIR})
 
 
-#casa_add_library ( bnmin1
-#    src/bnmin_main.cxx
-#    src/gradientminim.cxx
-#    src/gradientmodel.cxx
-#    src/linemodel.cxx
-#    src/lmmin.cxx
-#    src/lmminutils.cxx
-#    src/markovchain.cxx
-#    src/mcmonitor.cxx
-#    src/mcpoint.cxx
-#    src/metropolis.cxx
-#    src/metro_propose.cxx
-#    src/minim.cxx
-#    src/minimio.cxx
-#    src/minimmodel.cxx
-#    src/monitor.cxx
-#    src/nestederr.cxx
-#    src/nestedinitial.cxx
-#    src/nestedsampler.cxx
-#    src/paramalgo.cxx
-#    src/prior_sampler.cxx
-#    src/priors.cxx
-#    src/robustline.cxx
-#    src/twoerrline.cxx
-#    src/twoerrline_ml.cxx
-#    src/apps/bayesline.cxx
-#    src/apps/gaussmodel.cxx
-#    src/tests/nestedgauss.cpp
-#)
-#
-#add_subdirectory( test )
 

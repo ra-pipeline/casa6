@@ -29,6 +29,7 @@ target_link_libraries(casacpp_air_casawvr PUBLIC PkgConfig::CASACORE)
 # Internal dependencies
 # the top level source directory, so that we can find all the includes
 target_include_directories(casacpp_air_casawvr PUBLIC ${CMAKE_SOURCE_DIR})
+target_link_libraries(casacpp_air_casawvr PRIVATE casacpp_bnmin1)
 
 #casa_add_library( air_casawvr
 #  casawvr/casawvr_main.cpp

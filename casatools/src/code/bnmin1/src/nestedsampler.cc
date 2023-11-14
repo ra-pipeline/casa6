@@ -32,11 +32,9 @@ namespace Minim {
     Zseq(1,0.0),
     Xseq(1,1.0),
     ml(ml),
-    //ps(new CSPMetro(ml, sigmas, seed)),
-    //ps(new CSPAdaptive(ml, *this, sigmas)),
     ps(new CSRMSSS(ml, *this, g_ss())),
     initials(new InitialWorst()),
-    mon(NULL),
+    mon(nullptr),
     n_psample(100)
   {
     llPoint(ml,
@@ -57,9 +55,9 @@ namespace Minim {
     Zseq(1,0.0),
     Xseq(1,1.0),
     ml(ml),
-    ps(NULL),
+    ps(nullptr),
     initials(new InitialWorst()),
-    mon(NULL),
+    mon(nullptr),
     n_psample(100)
   {
   }

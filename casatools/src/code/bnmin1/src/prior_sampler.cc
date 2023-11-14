@@ -20,6 +20,8 @@
 
 namespace Minim
 {
+
+  using namespace std::placeholders;
   
   CPriorSampler::CPriorSampler(PriorNLikelihood &ml,
 			       ModelDesc &md):

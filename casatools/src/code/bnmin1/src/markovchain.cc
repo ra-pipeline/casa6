@@ -20,7 +20,9 @@ namespace Minim {
 		       fx_t fPr):
     fLkl(fLkl),
     fPr(fPr),
-    n(ic.size())
+    n(ic.size()),
+    norm_dist(0.,1.),
+    u_dist(0.,1.)
   {
     reset(ic);
   }
@@ -29,15 +31,15 @@ namespace Minim {
   {
   }
 
-  ChainBase::ngen(){
+  double ChainBase::ngen(){
     return norm_dist(igen);
   }
 
-  ChainBase::u01gen(){
+  double ChainBase::u01gen(){
     return u_dist(igen);
   }
   
-  void ChainBase::reset(const v_t &x, unsigned seed=0 )
+  void ChainBase::reset(const v_t &x, unsigned seed)
   {
     c.x=x;
     c.l=fLkl(x);
@@ -118,7 +120,7 @@ namespace Minim {
     return false;
   }
 
-  void InitPntChain::reset(const v_t &x, unsigned seed=0)
+  void InitPntChain::reset(const v_t &x, unsigned seed)
   {
     ChainBase::reset(x, seed);
     f=c;
@@ -161,7 +163,7 @@ namespace Minim {
   }
 
   void ILklChain::reset(const v_t &x,
-			double Ls, unsigned seed=0)
+			double Ls, unsigned seed)
   {
     ChainBase::reset(x, seed);
     L=Ls;

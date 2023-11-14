@@ -16,7 +16,9 @@ namespace Minim {
 
   MetroPropose::MetroPropose(const std::vector<double> & sigmas,
 			     unsigned seed):
-    sigmas(sigmas)
+    sigmas(sigmas),
+    norm_dist(0.,1.),
+    uni_dist(0.,1.)
   {
     if(seed != 0){
       generator.seed(seed);

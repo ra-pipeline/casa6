@@ -10,7 +10,7 @@
 
 */
 
-#include "minimmodel.hxx"
+#include "minimmodel.h"
 #include <cmath>
 
 namespace Minim {

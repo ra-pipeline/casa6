@@ -38,8 +38,8 @@ namespace Minim {
     // Stuff for random numbers
     typedef std::mt19937  base_generator_type;
     base_generator_type generator;
-    std::normal_distribution<double> norm_dist(0.,1.);
-    std::uniform_real_distribution<double> uni_dist(0.,1.);
+    std::normal_distribution<double> norm_dist;
+    std::uniform_real_distribution<double> uni_dist;
         
     
   public:
