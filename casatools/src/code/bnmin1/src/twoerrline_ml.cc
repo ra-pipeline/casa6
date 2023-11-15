@@ -10,9 +10,7 @@
 
 #include "twoerrline_ml.h"
 
-#include <boost/numeric/ublas/storage.hpp>
-#include <boost/numeric/ublas/io.hpp>
-
+#include <casacore/casa/Arrays/MatrixMath.h>
 
 namespace Minim {
 
@@ -33,16 +31,16 @@ namespace Minim {
     }
   }
 
-  void LineTwoErrML::residuals(u::vector<double> &res) const
+  void LineTwoErrML::residuals(casacore::Vector<double> &res) const
   {
-    u::scalar_vector<double> ub(xobs.size(),b);
+    casacore::Vector<double> ub(xobs.size(),b); // initialize with all vector elements == b
     res=yobs-xobs*a-ub;
   }
 
   double LineTwoErrML::lLikely(void) const
   {
-    u::scalar_vector<double> ub(xobs.size(),b);
-    const double ressq=std::pow(u::norm_2(yobs-xobs*a-ub),2);
+    casacore::Vector<double> ub(xobs.size(),b);
+    const double ressq=std::pow(casacore::norm(yobs-xobs*a-ub),2);
     const double r=0.5*ressq/(pow(sigmay,2)+ pow(sigmax*a,2));
     return r;
   }
@@ -50,13 +48,13 @@ namespace Minim {
   void LineTwoErrML::lGrd(std::vector< double > &res) const
   {
     res.resize(2);
-    u::scalar_vector<double> ub(xobs.size(),b);
-    const u::vector<double> rr(yobs-xobs*a-ub);
+    casacore::Vector<double> ub(xobs.size(),b);
+    const casacore::Vector<double> rr(yobs-xobs*a-ub);
     
     const double st=(pow(sigmay,2)+ pow(sigmax*a,2));
 
-    res[0]= -1.0* u::inner_prod(xobs,rr) / st - u::inner_prod(rr,rr)/ pow(st,2)* a* pow(sigmax,2);
-    res[1]= -1.0* u::sum(rr) / st;
+    res[0]= -1.0* casacore::innerProduct(xobs,rr) / st - casacore::innerProduct(rr,rr)/ pow(st,2)* a* pow(sigmax,2);
+    res[1]= -1.0* casacore::innerProduct(rr,rr) / st;
   }
 
   LineTwoErr_LavMarq::LineTwoErr_LavMarq(const std::vector<double> &xvals,
@@ -81,7 +79,7 @@ namespace Minim {
   void  LineTwoErr_LavMarq::residuals (std::vector<double> &res) const
   {
     res.resize(m.nobs);
-    u::vector<double> rr(m.nobs);
+    casacore::Vector<double> rr(m.nobs);
     m.residuals(rr);
     const double st= pow((pow(m.sigmay,2)+ pow(m.sigmax*m.a,2)), 0.5);
     rr=rr/st;

@@ -26,8 +26,8 @@ declare_casacpp_component("bnmin1")
 # Fortran compiler option
 target_compile_options(casacpp_bnmin1 PRIVATE $<$<COMPILE_LANGUAGE:Fortran>:-fno-range-check>)
 
-# External dependencies ### t.b.d.
-##target_link_libraries(casacpp_bnmin1 PUBLIC PkgConfig::CASACORE)
+# External dependencies
+target_link_libraries(casacpp_bnmin1 PUBLIC PkgConfig::CASACORE)
 
 # Internal dependencies
 # the top level source directory, so that we can find all the includes

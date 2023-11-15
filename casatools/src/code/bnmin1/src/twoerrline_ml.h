@@ -13,14 +13,14 @@
 #ifndef _BNMIN1_TWOERRLINE_ML_HXX__
 #define _BNMIN1_TWOERRLINE_ML_HXX__
 
-#include <boost/numeric/ublas/vector.hpp>
+#include <casacore/casa/Arrays/MatrixMath.h>
 
-#include "linemodel.hxx"
-#include "minimmodel.hxx"
+#include "linemodel.h"
+#include "minimmodel.h"
 
 namespace Minim {
 
-  namespace u = boost::numeric::ublas;
+  //namespace u = boost::numeric::ublas;
 
   /**
      \brief Fit straight-line model to data with noise in both coordinates
@@ -30,8 +30,8 @@ namespace Minim {
     public LineMod
   {
 
-    u::vector<double> xobs;
-    u::vector<double> yobs;
+    casacore::Vector<double> xobs;
+    casacore::Vector<double> yobs;
 
   public:
 
@@ -53,7 +53,7 @@ namespace Minim {
     // ------------- Public interface -------------------------
 
     /// Evalute the residuals from the current line
-    void residuals(u::vector<double> &res) const;
+    void residuals(casacore::Vector<double> &res) const;
 
     // -------------------- Inherited functions ---------------
     double lLikely(void) const;
