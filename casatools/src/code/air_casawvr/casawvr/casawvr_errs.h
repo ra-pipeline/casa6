@@ -7,6 +7,7 @@
    License Version 2
    
    \file casaswvr_errs.hpp
+   Renamed to casawvr_errs.h 2023
 
    Error hirerarchy for the casaWVR module
 */

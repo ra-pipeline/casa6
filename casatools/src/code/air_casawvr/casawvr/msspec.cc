@@ -7,10 +7,11 @@
    License Version 2
    
    \file msspec.cpp
+   Renamed msspec.cc 2023
    
 */
 
-#include "msspec.hpp"
+#include "msspec.h"
 
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/tables/Tables/Table.h>

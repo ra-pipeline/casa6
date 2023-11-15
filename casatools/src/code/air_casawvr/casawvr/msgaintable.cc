@@ -7,12 +7,13 @@
    License Version 2
    
    \file msgaintable.cpp
+   Renamed msgaintable.cc 2023
 
    
 */
 
-#include "msgaintable.hpp"
-#include "msspec.hpp"
+#include "msgaintable.h"
+#include "msspec.h"
 
 #include <synthesis/CalTables/NewCalTable.h>
 #include <synthesis/CalTables/CalTable.h>
@@ -20,9 +21,9 @@
 #include <synthesis/CalTables/CalSet.h>
 #include <synthesis/CalTables/CalHistRecord.h>
 
-#include "../src/libair_main.hpp"
-#include "../src/apps/arraygains.hpp"
-#include "../src/dispersion.hpp"
+#include "../src/libair_main.h"
+#include "../src/apps/arraygains.h"
+#include "../src/dispersion.h"
 
 // These are used to turn the directory where the data files live into
 // a string

@@ -7,11 +7,12 @@
    License Version 2
    
    \file msutils.cpp
+   Renamed msutils.cc 2023
 
 */
 
 #include <stdexcept>
-#include "msutils.hpp"
+#include "msutils.h"
 
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/tables/Tables/Table.h>

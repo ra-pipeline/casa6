@@ -6,7 +6,8 @@
    This file is part of LibAIR and is licensed under GNU Public
    License Version 2
    
-   \file mswvrdata.hpp
+   \file msantdata.hpp
+   Renamed to msantdata.h 2023
 
    Extraction of information related to antennas
 */
@@ -16,8 +17,8 @@
 #include <map>
 #include <string>
 
-#include "../src/apps/antennautils.hpp"
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include "../src/apps/antennautils.h"
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace LibAIR2 {
 

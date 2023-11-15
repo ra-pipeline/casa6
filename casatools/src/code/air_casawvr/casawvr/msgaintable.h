@@ -7,6 +7,7 @@
    License Version 2
    
    \file msgaintable.hpp
+   Renamed msgaintable.h 2023
 
    Notes on how to create a gain table:
 
@@ -20,8 +21,8 @@
 #include <set>
 #include <string>
 
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include "../src/apps/antennautils.hpp"
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include "../src/apps/antennautils.h"
 
 namespace LibAIR2 {
 

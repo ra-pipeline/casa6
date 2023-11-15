@@ -7,6 +7,7 @@
    License Version 2
    
    \file msspec.hpp 
+   Renamed msspec.h 2023
    
    Tools for dealing with measurement set spectral setups, i.e.,
    spectral windows, frequencies, etc
@@ -19,7 +20,7 @@
 #include <vector>
 #include <map>
 
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace LibAIR2 {
 

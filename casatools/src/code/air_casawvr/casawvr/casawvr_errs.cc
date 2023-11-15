@@ -7,10 +7,11 @@
    License Version 2
    
    \file casaswvr_errs.cpp
+   Renamed casawvr_errs.cc
 
 */
 
-#include "casawvr_errs.hpp"
+#include "casawvr_errs.h"
 
 namespace LibAIR2 {
 

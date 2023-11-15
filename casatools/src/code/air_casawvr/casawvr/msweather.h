@@ -7,13 +7,14 @@
    License Version 2
    
    \file msweather.hpp
+   Renamed msweather.h 2023
 
    Tools for extracting weather data from the measurement set
 */
 #ifndef _LIBAIR_CASAWVR_MSWEATHER_HPP__
 #define _LIBAIR_CASAWVR_MSWEATHER_HPP__
 
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace LibAIR2 {
 

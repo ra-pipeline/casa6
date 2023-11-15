@@ -7,6 +7,7 @@
    License Version 2
    
    \file mswvrdata.cpp
+   Renamed mswvrdata.cc 2023
 
 */
 
@@ -15,10 +16,10 @@
 #include <iostream>
 #include <iomanip>
 
-#include "mswvrdata.hpp"
-#include "msspec.hpp"
-#include "msutils.hpp"
-#include "casawvr_errs.hpp"
+#include "mswvrdata.h"
+#include "msspec.h"
+#include "msutils.h"
+#include "casawvr_errs.h"
 
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSProcessor.h>
@@ -29,7 +30,7 @@
 #include <casa/Arrays/Vector.h>
 #include <casa/Quanta/MVTime.h>
 
-#include "../src/apps/arraydata.hpp"
+#include "../src/apps/arraydata.h"
 
 
 namespace LibAIR2 {

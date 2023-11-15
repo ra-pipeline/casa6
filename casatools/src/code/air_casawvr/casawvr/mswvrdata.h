@@ -7,6 +7,7 @@
    License Version 2
    
    \file mswvrdata.hpp
+   Renamed mswvrdata.h 2023
 
    Tools for handling of WVR data in measurement sets
 */
@@ -17,8 +18,8 @@
 #include <set>
 #include <vector>
 
-#include "../src/apps/antennautils.hpp"
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include "../src/apps/antennautils.h"
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace LibAIR2 {
 

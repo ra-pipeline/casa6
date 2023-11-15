@@ -7,6 +7,7 @@
    License Version 2
    
    \file msutils.hpp
+   Renamed msutils.h 2023
 
    Utilties for dealing with measurement sets and functions to extract
    non-WVR data from them. For handling of WVR data see mswvrdata.hpp
@@ -19,7 +20,7 @@
 #include <map>
 #include <set>
 
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <csaacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace LibAIR2 {
 

@@ -6,11 +6,12 @@
    This file is part of LibAIR and is licensed under GNU Public
    License Version 2
    
-   \file mswvrdata.cpp
+   \file msantdata.cpp
+   Renamed to msantdata.cc 2023
 
 */
 
-#include "msantdata.hpp"
+#include "msantdata.h"
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSAntenna.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
