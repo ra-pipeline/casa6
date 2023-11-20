@@ -20,7 +20,7 @@ protected:
 	virtual ~PageHeaderDataModel() {}
 };
 
-typedef std::shared_ptr<PageHeaderDataModel> PageHeaderDataModelPtr;
+typedef casacore::CountedPtr<PageHeaderDataModel> PageHeaderDataModelPtr;
 
 }
 

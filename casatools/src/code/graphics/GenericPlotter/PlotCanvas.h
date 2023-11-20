@@ -74,7 +74,7 @@ public:
     virtual bool canvasDrawBeginning(PlotOperationPtr drawOperation,
             bool drawingIsThreaded, int drawnLayersFlag) = 0;
 };
-typedef std::shared_ptr<PlotDrawWatcher> PlotDrawWatcherPtr;
+typedef casacore::CountedPtr<PlotDrawWatcher> PlotDrawWatcherPtr;
 
 
 // PlotCanvas is an area for different PlotItems to be attached and drawn.  It
@@ -1050,7 +1050,7 @@ protected:
             int newWidth, int newHeight);
     // </group>
 };
-typedef std::shared_ptr<PlotCanvas> PlotCanvasPtr;
+typedef casacore::CountedPtr<PlotCanvas> PlotCanvasPtr;
 
 }
 

@@ -155,7 +155,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SIMapperCollection::addMapper( CountedPtr<SIMapper> map){
+  void SIMapperCollection::addMapper( std::shared_ptr<SIMapper> map){
     Int nMappers = itsMappers.nelements();
     itsMappers.resize(nMappers+1, true);
     itsMappers[nMappers]=map;
@@ -651,7 +651,7 @@ void SIMapperCollection::initializeGrid(vi::VisibilityIterator2& vi, Bool dopsf,
 
   ///////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////
-  CountedPtr<SIImageStore> SIMapperCollection::imageStore(Int id)
+  std::shared_ptr<SIImageStore> SIMapperCollection::imageStore(Int id)
   {
 	if(uInt(id) < itsMappers.nelements())
 	{

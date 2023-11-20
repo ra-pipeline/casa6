@@ -155,18 +155,18 @@ public:
 
 // Smart Pointer Definitions //
 
-typedef std::shared_ptr<PlotSelectEventHandler> PlotSelectEventHandlerPtr;
-typedef std::shared_ptr<PlotClickEventHandler> PlotClickEventHandlerPtr;
-typedef std::shared_ptr<PlotMousePressEventHandler> PlotMousePressEventHandlerPtr;
-typedef std::shared_ptr<PlotMouseReleaseEventHandler>
+typedef casacore::CountedPtr<PlotSelectEventHandler> PlotSelectEventHandlerPtr;
+typedef casacore::CountedPtr<PlotClickEventHandler> PlotClickEventHandlerPtr;
+typedef casacore::CountedPtr<PlotMousePressEventHandler> PlotMousePressEventHandlerPtr;
+typedef casacore::CountedPtr<PlotMouseReleaseEventHandler>
         PlotMouseReleaseEventHandlerPtr;
-typedef std::shared_ptr<PlotMouseDragEventHandler> PlotMouseDragEventHandlerPtr;
-typedef std::shared_ptr<PlotMouseMoveEventHandler> PlotMouseMoveEventHandlerPtr;
-typedef std::shared_ptr<PlotWheelEventHandler> PlotWheelEventHandlerPtr;
-typedef std::shared_ptr<PlotKeyEventHandler> PlotKeyEventHandlerPtr;
-typedef std::shared_ptr<PlotResizeEventHandler> PlotResizeEventHandlerPtr;
-typedef std::shared_ptr<PlotButtonEventHandler> PlotButtonEventHandlerPtr;
-typedef std::shared_ptr<PlotCheckboxEventHandler> PlotCheckboxEventHandlerPtr;
+typedef casacore::CountedPtr<PlotMouseDragEventHandler> PlotMouseDragEventHandlerPtr;
+typedef casacore::CountedPtr<PlotMouseMoveEventHandler> PlotMouseMoveEventHandlerPtr;
+typedef casacore::CountedPtr<PlotWheelEventHandler> PlotWheelEventHandlerPtr;
+typedef casacore::CountedPtr<PlotKeyEventHandler> PlotKeyEventHandlerPtr;
+typedef casacore::CountedPtr<PlotResizeEventHandler> PlotResizeEventHandlerPtr;
+typedef casacore::CountedPtr<PlotButtonEventHandler> PlotButtonEventHandlerPtr;
+typedef casacore::CountedPtr<PlotCheckboxEventHandler> PlotCheckboxEventHandlerPtr;
 
 }
 

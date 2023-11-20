@@ -59,7 +59,7 @@ public:
     // Sets the tooltip for this widget.
     virtual void setTooltip(const casacore::String& text) = 0;
 };
-typedef std::shared_ptr<PlotWidget> PlotWidgetPtr;
+typedef casacore::CountedPtr<PlotWidget> PlotWidgetPtr;
 
 
 // Generic class for a button that goes on a PlotPanel.  A button has
@@ -185,7 +185,7 @@ public:
 
 INHERITANCE_POINTER2(PlotButton, PlotButtonPtr, PlotWidget, PlotWidgetPtr)
 INHERITANCE_POINTER2(PlotCheckbox, PlotCheckboxPtr, PlotWidget, PlotWidgetPtr)
-typedef std::shared_ptr<PlotPanel> PlotPanelPtr;
+typedef casacore::CountedPtr<PlotPanel> PlotPanelPtr;
 
 }
 

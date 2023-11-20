@@ -500,7 +500,7 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
 ) {
     LogOrigin myOrigin(_class, __func__);
     *this->_getLog() << myOrigin;
-    CountedPtr<ImageRegion> region, mask;
+    std::shared_ptr<ImageRegion> region, mask;
     String mtmp = this->_getMask();
     if (mtmp == "false" || mtmp == "[]") {
         mtmp = "";

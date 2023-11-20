@@ -192,7 +192,7 @@ protected:
     static const casacore::String REC_ALPHA;       // double
     // </group>
 };
-typedef std::shared_ptr<PlotColor> PlotColorPtr;
+typedef casacore::CountedPtr<PlotColor> PlotColorPtr;
 
 
 // Abstract class for fonts.  A font has a family, size, color, bold, italics,
@@ -288,7 +288,7 @@ protected:
     static const casacore::String REC_UNDERLINE; // bool
     // </group>
 };
-typedef std::shared_ptr<PlotFont> PlotFontPtr;
+typedef casacore::CountedPtr<PlotFont> PlotFontPtr;
 
 
 // Abstract class for area fill.  An area fill consists of a color and a
@@ -361,7 +361,7 @@ protected:
     static const casacore::String REC_PATTERN; // int
     // </group>
 };
-typedef std::shared_ptr<PlotAreaFill> PlotAreaFillPtr;
+typedef casacore::CountedPtr<PlotAreaFill> PlotAreaFillPtr;
 
 
 // Abstract class for a line.  A line has a color, style, and width.
@@ -443,7 +443,7 @@ protected:
     static const casacore::String REC_COLOR; // Record
     // </group>
 };
-typedef std::shared_ptr<PlotLine> PlotLinePtr;
+typedef casacore::CountedPtr<PlotLine> PlotLinePtr;
 
 
 // Abstract class for a symbol.  A symbol has a style, size, line, and area
@@ -601,7 +601,7 @@ private:
     const casacore::String DEFAULT_COLOR;
     casacore::String currentColor;
 };
-typedef std::shared_ptr<PlotSymbol> PlotSymbolPtr;
+typedef casacore::CountedPtr<PlotSymbol> PlotSymbolPtr;
 
 
 //////////////////////////////

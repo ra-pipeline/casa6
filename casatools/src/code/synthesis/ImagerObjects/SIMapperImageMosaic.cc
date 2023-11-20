@@ -64,10 +64,9 @@ using namespace std;
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   
-  SIMapperImageMosaic::SIMapperImageMosaic( CountedPtr<SIImageStore>& imagestore, 
-					    CountedPtr<FTMachine>& ftm, 
-					    CountedPtr<FTMachine>& iftm)
-    //		      CountedPtr<VPSkyJones>& vp)
+  SIMapperImageMosaic::SIMapperImageMosaic( std::shared_ptr<SIImageStore>& imagestore, 
+					    std::shared_ptr<FTMachine>& ftm, 
+					    std::shared_ptr<FTMachine>& iftm)
     : SIMapper( imagestore, ftm, iftm )
     //    vb_p (vi::VisBuffer2::factory (vi::VbRekeyable))
   {
@@ -87,10 +86,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     firstaccess_p = true;
 
   }
-  SIMapperImageMosaic::SIMapperImageMosaic( CountedPtr<SIImageStore>& imagestore, 
-					    CountedPtr<refim::FTMachine>& ftm, 
-					    CountedPtr<refim::FTMachine>& iftm)
-    //		      CountedPtr<VPSkyJones>& vp)
+  SIMapperImageMosaic::SIMapperImageMosaic( std::shared_ptr<SIImageStore>& imagestore, 
+					    std::shared_ptr<refim::FTMachine>& ftm, 
+					    std::shared_ptr<refim::FTMachine>& iftm)
     : SIMapper( imagestore, ftm, iftm ), vb_p (vi::VisBuffer2::factory (vi::VbRekeyable))
   {
     LogIO os( LogOrigin("SIMapperImageMosaic","Constructor",WHERE) );
@@ -111,7 +109,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   SIMapperImageMosaic::SIMapperImageMosaic(const ComponentList& cl, 
 					   String& whichMachine)
-    //		     CountedPtr<VPSkyJones>& vp)
     : SIMapper(cl, whichMachine ), vb_p (vi::VisBuffer2::factory (vi::VbRekeyable))
   {
 
@@ -147,7 +144,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(!useViVb2_p)
       throw(AipsError("Programmer Error: using vi2 mode with vi1 constructor"));
     //Componentlist FTM has nothing to do
-    if(ift2_p.null())
+    if(ift2_p == nullptr)
       return;
     
     ift2_p->initializeToSkyNew( dopsf, vb, itsImages);
@@ -170,7 +167,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(useViVb2_p)
       throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
     //Componentlist FTM has nothing to do
-    if(ift_p.null())
+    if(ift_p ==nullptr)
       return;
     
     ift_p->initializeToSkyNew( dopsf, vb, itsImages);
@@ -191,7 +188,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if(!useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi2 mode with vi1 constructor"));
      //Componentlist FTM has no gridding to do
-     if(ift2_p.null())
+     if(ift2_p == nullptr)
        return;
      
       Int nRow=vb.nRows();
@@ -247,7 +244,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if(useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
      //Componentlist FTM has no gridding to do
-     if(ift_p.null())
+     if(ift_p == nullptr)
        return;
      
       Int nRow=vb.nRow();
@@ -301,7 +298,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if(!useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi2 mode with vi1 constructor"));
       
-      if(ift2_p.null())
+      if(ift2_p == nullptr)
       	return;
 
       ift2_p->finalizeToSkyNew( dopsf, vb, itsImages );
@@ -314,7 +311,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      if(useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
       
-      if(ift_p.null())
+      if(ift_p == nullptr)
       	return;
 
       ift_p->finalizeToSkyNew( dopsf, vb, itsImages );
@@ -325,7 +322,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os( LogOrigin("SIMapperImageMosaic", "initializeDegrid",WHERE) );
      if(!useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi2 mode with vi1 constructor"));
-    if(ft2_p.null() && cft2_p.null())
+    if(ft2_p == nullptr && cft2_p == nullptr)
       return;
 
     ft2_p->initializeToVisNew(vb, itsImages);
@@ -364,7 +361,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os( LogOrigin("SIMapperImageMosaic", "initializeDegrid",WHERE) );
      if(useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
-    if(ft_p.null() && cft_p.null())
+    if(ft_p == nullptr && cft_p == nullptr)
       return;
 
     ft_p->initializeToVisNew(vb, itsImages);
@@ -403,7 +400,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if(!useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi2 mode with vi1 constructor"));
       ///This should not be called even but heck let's ignore
-      if(ft2_p.null() and cft2_p.null())
+      if((ft2_p == nullptr) and (cft2_p == nullptr))
       	return;
 
       Cube<Complex> origCube;
@@ -413,8 +410,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Bool internalChanges=false;  // Does this VB change inside itself?
       Bool firstOneChanges=false;  // Has this VB changed from the previous one?
       
-      if((!ft2_p.null() && (ft2_p->name() != "MosaicFT")    && (ft2_p->name() != "PBWProjectFT") &&
-	  (ft2_p->name() != "AWProjectFT") && (ft2_p->name() != "AWProjectWBFT")) || (!cft2_p.null())) {
+      if((ft2_p != nullptr && (ft2_p->name() != "MosaicFT")    && (ft2_p->name() != "PBWProjectFT") &&
+	  (ft2_p->name() != "AWProjectFT") && (ft2_p->name() != "AWProjectWBFT")) || (cft2_p != nullptr)) {
 	ft2_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //anyways right now we are allowing only 1 ftmachine for GridBoth
@@ -435,7 +432,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  finalizeDegrid();
 		  initializeDegrid(vb,row);
 		}
-	      ft2_p.null() ? cft2_p->get(vb, clCorrupted_p, row) : ft2_p->get(vb, row);
+	      ft2_p == nullptr ? cft2_p->get(vb, clCorrupted_p, row) : ft2_p->get(vb, row);
 	      
 	    }
 	  
@@ -447,10 +444,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	finalizeDegrid();
 	initializeDegrid(vb, 0);
 
-	ft2_p.null() ? cft2_p->get(vb, clCorrupted_p) : ft2_p->get(vb);
+	ft2_p == nullptr ? cft2_p->get(vb, clCorrupted_p) : ft2_p->get(vb);
       }
       else {
-	ft2_p.null() ? cft2_p->get(vb, clCorrupted_p) : ft2_p->get(vb);
+	ft2_p == nullptr ? cft2_p->get(vb, clCorrupted_p) : ft2_p->get(vb);
       }
       origCube+=vb.visCubeModel();
       vb.setVisCubeModel(origCube);
@@ -465,7 +462,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if(useViVb2_p)
 	 throw(AipsError("Programmer Error: using vi1 mode with vi2 constructor"));
       ///This should not be called even but heck let's ignore
-      if(ft_p.null() and cft_p.null())
+      if(ft_p == nullptr and cft_p == nullptr)
       	return;
 
       Cube<Complex> origCube;
@@ -475,8 +472,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       Bool internalChanges=false;  // Does this VB change inside itself?
       Bool firstOneChanges=false;  // Has this VB changed from the previous one?
       
-      if((!ft_p.null() && (ft_p->name() != "MosaicFT")    && (ft_p->name() != "PBWProjectFT") &&
-	  (ft_p->name() != "AWProjectFT") && (ft_p->name() != "AWProjectWBFT")) || (!cft_p.null())) {
+      if((ft_p != nullptr && (ft_p->name() != "MosaicFT")    && (ft_p->name() != "PBWProjectFT") &&
+	  (ft_p->name() != "AWProjectFT") && (ft_p->name() != "AWProjectWBFT")) || (cft_p != nullptr)) {
 	ft_p->changedSkyJonesLogic(vb, firstOneChanges, internalChanges);
       }
       //anyways right now we are allowing only 1 ftmachine for GridBoth
@@ -497,7 +494,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  finalizeDegrid();
 		  initializeDegrid(vb,row);
 		}
-	      ft_p.null() ? cft_p->get(vb, clCorrupted_p, row) : ft_p->get(vb, row);
+	      ft_p == nullptr ? cft_p->get(vb, clCorrupted_p, row) : ft_p->get(vb, row);
 	      
 	    }
 	  
@@ -509,10 +506,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	finalizeDegrid();
 	initializeDegrid(vb, 0);
 
-	ft_p.null() ? cft_p->get(vb, clCorrupted_p) : ft_p->get(vb);
+	ft_p == nullptr ? cft_p->get(vb, clCorrupted_p) : ft_p->get(vb);
       }
       else {
-	ft_p.null() ? cft_p->get(vb, clCorrupted_p) : ft_p->get(vb);
+	ft_p == nullptr ? cft_p->get(vb, clCorrupted_p) : ft_p->get(vb);
       }
       
       vb.modelVisCube()+=origCube;
@@ -520,37 +517,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
 
-  /*
-  Bool SIMapperImageMosaic::changedSkyJonesLogic(const vi::VisBuffer2& vb, Bool& firstRow, Bool& internalRow, const Bool grid){
-      firstRow=false;
-      internalRow=false;
-      CountedPtr<VPSkyJones> ej= grid ? ejgrid_p : ejdegrid_p;
-      if(ej.null())
-    	  return false;
-	  if(ej->changed(vi::VisBuffer2Adapter(&vb),0))
-		  firstRow=true;
-	  Int row2temp=0;
-	  if(ej->changedBuffer(vi::VisBuffer2Adapter(&vb),0,row2temp)) {
-	     internalRow=true;
-	   }
-	   return (firstRow || internalRow) ;
-  }
-  ////////////Old VB version
-  Bool SIMapperImageMosaic::changedSkyJonesLogic(const VisBuffer& vb, Bool& firstRow, Bool& internalRow, const Bool grid){
-        firstRow=false;
-        internalRow=false;
-        CountedPtr<VPSkyJones> ej= grid ? ejgrid_p : ejdegrid_p;
-        if(ej.null())
-      	  return false;
-  	  if(ej->changed(vb,0))
-  		  firstRow=true;
-  	  Int row2temp=0;
-  	  if(ej->changedBuffer(vb,0,row2temp)) {
-  	     internalRow=true;
-  	   }
-  	   return (firstRow || internalRow) ;
-    }
-  */
 
 
 } //# NAMESPACE CASA - END

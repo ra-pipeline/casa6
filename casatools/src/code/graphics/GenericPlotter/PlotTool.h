@@ -154,7 +154,7 @@ protected:
     virtual void detach();
 };
 
-typedef std::shared_ptr<PlotTool> PlotToolPtr;
+typedef casacore::CountedPtr<PlotTool> PlotToolPtr;
 
 
 

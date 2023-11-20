@@ -61,7 +61,7 @@ public:
     // success (mutex is now locked), or false (mutex is unavailable).
     virtual bool tryLock() = 0;
 };
-typedef std::shared_ptr<PlotMutex> PlotMutexPtr;
+typedef casacore::CountedPtr<PlotMutex> PlotMutexPtr;
 
 
 // Simple object to synchronize operation progress information across threads.
@@ -138,7 +138,7 @@ private:
     // Notifies any registered watchers that the operation has changed.
     void notifyWatchers() const;
 };
-typedef std::shared_ptr<PlotOperation> PlotOperationPtr;
+typedef casacore::CountedPtr<PlotOperation> PlotOperationPtr;
 
 
 // Abstract interface for any object that wants to watch a PlotOperation object
