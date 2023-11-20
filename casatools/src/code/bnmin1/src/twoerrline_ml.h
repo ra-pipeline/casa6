@@ -20,8 +20,6 @@
 
 namespace Minim {
 
-  //namespace u = boost::numeric::ublas;
-
   /**
      \brief Fit straight-line model to data with noise in both coordinates
      
