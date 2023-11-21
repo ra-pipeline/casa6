@@ -197,7 +197,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ~AWProjectFT();
     
     //   void setEPJones(EPJones* ep_j) {epJ = ep_j;}
-    void setEPJones(SolvableVisJones* ep_j) {epJ_p = ep_j;}
+    void setEPJones(SolvableVisJones* ep_j) {epJ_p = std::shared_ptr<casa::SolvableVisJones>(ep_j);}
     
     virtual void setDOPBCorrection(casacore::Bool doit=true) {doPBCorrection=doit;};
     virtual casacore::Bool getDOPBCorrection() {return doPBCorrection;};
