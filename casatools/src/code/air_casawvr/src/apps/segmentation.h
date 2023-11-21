@@ -7,7 +7,8 @@
    License Version 2
 
    \file segmentation.hpp
-   
+   Renamed segmentation.h 2023
+
    Segmentation of observations into pieces over which the phase
    correction coefficients do not vary too much
 */

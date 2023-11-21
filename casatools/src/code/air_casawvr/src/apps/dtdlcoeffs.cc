@@ -7,27 +7,25 @@
    License Version 2
 
    \file dtdlcoeffs.cpp
+   Renamed dtdlcoeffs.cc 2023
 
 */
 
 #include <algorithm> 
 #include <numeric>
-#include <boost/format.hpp>
-#include <boost/lambda/lambda.hpp>
-#include <boost/lambda/bind.hpp>
-#include <boost/lambda/algorithm.hpp>
 
 #include <cmath>
 #include <iostream>
+#include <stdio.h>            /*** for sprintf(...) ***/
 
-#include "dtdlcoeffs.hpp"
-#include "almaresults.hpp"
+#include "dtdlcoeffs.h"
+#include "almaresults.h"
 
 namespace LibAIR2 {
 
   dTdLCoeffsBase::dTdLCoeffsBase()
   {
-    boost::array<double, 4> _chmask={{1,1,1,1}};
+    std::array<double, 4> _chmask={1,1,1,1};
     chmask=_chmask;
   }
 
@@ -94,19 +92,10 @@ namespace LibAIR2 {
     err=e;
   }
 
-#if __cplusplus < 201103L
-struct hack01 {
-	bool operator()(bool acc, double v) { return acc || std::isnan(v); }
-};
-#endif
 
   bool dTdLCoeffsSingle::isnan(void) const
   {
-#if __cplusplus >= 201103L
     return std::accumulate(c.begin(),c.end(),false,[](bool acc, double v) { return acc || std::isnan(v); });
-#else
-    return std::accumulate(c.begin(),c.end(),false,hack01( ));
-#endif
   }
 
   dTdLCoeffsIndiv::dTdLCoeffsIndiv(const coeff_t &c):
@@ -115,7 +104,7 @@ struct hack01 {
   }
 
   dTdLCoeffsIndiv::dTdLCoeffsIndiv(size_t nAnts):
-    coeff(boost::extents[4][nAnts][3])
+    coeff(4,nAnts,3,0.)
   {
   }
 
@@ -125,8 +114,8 @@ struct hack01 {
   {
     for(size_t k=0; k<4; ++k)
     {
-      coeff[k][i][0]=c[k];
-      coeff[k][i][1]=e[k];
+      coeff(k,i,0)=c[k];
+      coeff(k,i,1)=e[k];
     }
   }
 
@@ -139,13 +128,13 @@ struct hack01 {
     (void) time; // use not yet implemented
     (void) el;
 
-    const size_t nc=coeff.shape()[0];
+    const size_t nc=4; //coeff.shape()[0];
     res.resize(nc);
     res2.resize(nc);
     for(size_t k=0; k<nc; ++k)
     {
-      res[k]=coeff[k][i][0]*chmask[k];
-      res2[k]=coeff[k][i][2];
+      res[k]=coeff(k,i,0)*chmask[k];
+      res2[k]=coeff(k,i,2);
     }
   }
 
@@ -153,33 +142,45 @@ struct hack01 {
   {
     os<<"Coefficients: ";
     for(size_t i=0; i<4; ++i)
-      os<<coeff[i][0][0]<<", ";
+      os<<coeff(i,0,0)<<", ";
     os<<std::endl;
   }
 
   void dTdLCoeffsIndiv::repr(std::vector<double> &res,
 			     std::vector<double> &err) const
   {
-    const size_t nc=coeff.shape()[0];
+    const size_t nc=4; //coeff.shape()[0];
     res.resize(nc);
     err.resize(nc);
     for(size_t k=0; k<nc; ++k)
     {
-      res[k]=coeff[k][0][0];
-      err[k]=coeff[k][0][1];
+      res[k]=coeff(k,0,0);
+      err[k]=coeff(k,0,1);
     }
   }
 
   bool dTdLCoeffsIndiv::isnan(void) const
   {
-    return std::accumulate(coeff.origin(), 
-             coeff.origin()+(coeff.shape()[0]*coeff.shape()[1]*coeff.shape()[2]), false,
-#if __cplusplus >= 201103L
-             [](bool acc, double v) { return acc || std::isnan(v); }
-#else
-             hack01( )
-#endif
-);
+    // return True if one of the elements of coeff is a NaN
+    if (coeff.contiguousStorage()) {
+      return std::accumulate(coeff.cbegin(), 
+			     coeff.cend(),
+			     false,
+			     [](bool acc, double v) { return acc || std::isnan(v); }
+			     );
+    } else {
+      return std::accumulate(coeff.begin(), 
+			     coeff.end(),
+			     false,
+			     [](bool acc, double v) { return acc || std::isnan(v); }
+			     );
+    }
+    
+    //return std::accumulate(coeff.origin(), 
+    //			   coeff.origin()+(coeff.shape()[0]*coeff.shape()[1]*coeff.shape()[2]),
+    //			   false,
+    //			   [](bool acc, double v) { return acc || std::isnan(v); }
+    //			   );
   }
 
 
@@ -188,8 +189,8 @@ struct hack01 {
   }
 
   void dTdLCoeffsSingleInterpolated::insert(double time,
-					    const boost::array<double, 4> &coeffs,
-					    const boost::array<double, 4> &err)
+					    const std::array<double, 4> &coeffs,
+					    const std::array<double, 4> &err)
   {
     ret_t t;
     t.time=time;
@@ -275,13 +276,15 @@ struct hack01 {
 	i!=retrievals.end();
 	++i)
     {
-      os<<boost::format("Retrieval at %f is: [") % i->time;
+      char tstr[120];
+      sprintf(tstr, "Retrieval at %f is: [", i->time); 
+      os << tstr;
       for(size_t j=0; j<4; ++j)
       {
-	os<<i->coeffs[j]<<",";
+	os << i->coeffs[j] <<",";
       }
-      os<<"]"
-	<<std::endl;
+      os << "]"
+	 << std::endl;
     }
   }
 

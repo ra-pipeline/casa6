@@ -7,10 +7,11 @@
    License Version 2
 
    \file segmentation.cpp
+   Renamed segmentation.cc 2023
 
 */
 
-#include "segmentation.hpp"
+#include "segmentation.h"
 
 namespace LibAIR2 {
 
