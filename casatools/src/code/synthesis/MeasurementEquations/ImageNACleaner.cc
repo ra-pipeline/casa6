@@ -44,8 +44,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ImageNACleaner::ImageNACleaner(ImageInterface<Float>& psf, 
 				 ImageInterface<Float>& dirty):  mask_p(nullptr), 
 								      nMaskChan_p(0), nMaskPol_p(0),maxResidual_p(0.0){
-    psf_p=CountedPtr<ImageInterface<Float> >(&psf, false); 
-    dirty_p=CountedPtr<ImageInterface<Float> >(&dirty, false); 
+    psf_p=std::shared_ptr<ImageInterface<Float>>(&psf, [](ImageInterface<Float>*){});  // Shared_ptr not deleted
+    dirty_p=std::shared_ptr<ImageInterface<Float>>(&dirty, [](ImageInterface<Float>*){}); // Shared_ptr not deleted
     chanAxis_p=CoordinateUtil::findSpectralAxis(dirty_p->coordinates());
     Vector<Stokes::StokesTypes> whichPols;
     polAxis_p=CoordinateUtil::findStokesAxis(whichPols, dirty_p->coordinates());
@@ -87,7 +87,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return *this;
   }
   void ImageNACleaner::setDirty(ImageInterface<Float>& dirty){
-    dirty_p=CountedPtr<ImageInterface<Float> >(&dirty, false);
+    dirty_p=std::shared_ptr<ImageInterface<Float> >(&dirty, [](ImageInterface<Float>*){}); // Shared_ptr not deleted
     chanAxis_p=CoordinateUtil::findSpectralAxis(dirty_p->coordinates());
     Vector<Stokes::StokesTypes> whichPols;
     polAxis_p=CoordinateUtil::findStokesAxis(whichPols, dirty_p->coordinates());
@@ -104,7 +104,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   void ImageNACleaner::setPsf(ImageInterface<Float> & psf){
-    psf_p=CountedPtr<ImageInterface<Float> >(&psf,false);
+    psf_p=std::shared_ptr<ImageInterface<Float> >(&psf, [](ImageInterface<Float>*){}); // Shared_ptr not deleted
     Int chanAxis=CoordinateUtil::findSpectralAxis(psf_p->coordinates());
     Vector<Stokes::StokesTypes> whichPols;
     Int polAxis=CoordinateUtil::findStokesAxis(whichPols, psf_p->coordinates());
@@ -138,7 +138,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void ImageNACleaner::setMask(ImageInterface<Float> & mask){
   
    
-    mask_p=CountedPtr<ImageInterface<Float> >(&mask, false);
+    mask_p=std::shared_ptr<ImageInterface<Float> >(&mask, [](ImageInterface<Float>*){}); // Shared_ptr not deleted
     Int chanAxis=CoordinateUtil::findSpectralAxis(mask_p->coordinates());
     Vector<Stokes::StokesTypes> whichPols;
     Int polAxis=CoordinateUtil::findStokesAxis(whichPols, mask_p->coordinates());
@@ -186,10 +186,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //cerr << "nChan " << nMaskChan_p << " " << nPsfChan_p << " " << nImChan_p << endl;
     if( (nMaskPol_p >1) && (nMaskPol_p != nImPol_p))
       throw(AipsError("Donot know how to deal with mask that has different pol axis as Image")); 
-    CountedPtr<ImageInterface<Float> > somemask;
+    std::shared_ptr<ImageInterface<Float> > somemask;
     if(!mask_p){
       //make one
-      somemask=CountedPtr<TempImage<Float> > (new TempImage<Float>((*dirty_p).shape(), (*dirty_p).coordinates())) ;
+      somemask=std::shared_ptr<TempImage<Float> > (new TempImage<Float>((*dirty_p).shape(), (*dirty_p).coordinates())) ;
       setMask(*somemask);
     }
     
