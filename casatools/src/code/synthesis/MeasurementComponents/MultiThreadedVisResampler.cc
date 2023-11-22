@@ -55,7 +55,7 @@ namespace casa{
   //---------------------------------------------------------------------------------------
   //
   MultiThreadedVisibilityResampler::MultiThreadedVisibilityResampler(const Bool& doublePrecision,
-								     CountedPtr<VisibilityResamplerBase>& visResampler, 
+								     std::shared_ptr<VisibilityResamplerBase>& visResampler, 
 								     const Int& n):
     resamplers_p(), doubleGriddedData_p(), singleGriddedData_p(), sumwt_p(), gridderWorklets_p(), 
     vbsVec_p(), threadClerk_p(),threadStarted_p(false), visResamplerCtor_p(visResampler), 
@@ -175,11 +175,11 @@ namespace casa{
     //
     // Fill the various containers (allocate buffers)
     //----------------------------------------------------------------
-    if (threadClerk_p.null()) threadClerk_p = new ThreadCoordinator<Int>(nelements());
+    if (threadClerk_p == nullptr) threadClerk_p = std::shared_ptr<casa::ThreadCoordinator<int>>(new ThreadCoordinator<Int>(nelements()));
     for (Int i=0;i<nelements();i++)
       {
-	resamplers_p[i] = visResamplerCtor_p->clone();
-	gridderWorklets_p[i] = new ResamplerWorklet();
+	resamplers_p[i] = std::shared_ptr<casa::VisibilityResamplerBase>(visResamplerCtor_p->clone());
+	gridderWorklets_p[i] = std::shared_ptr<casa::ResamplerWorklet>(new ResamplerWorklet());
       }
   }
   //
@@ -195,9 +195,9 @@ namespace casa{
 	// *(for gridding) and accumulating sum-of-weights (also
 	// *during gridding).  These may or may not be shared.
 	//
-	if (doublePrecision_p) doubleGriddedData_p[i] = new Array<DComplex>;
-	else                   singleGriddedData_p[i] = new Array<Complex>;
-	sumwt_p[i] = new Matrix<Double>;
+	if (doublePrecision_p) doubleGriddedData_p[i] = std::shared_ptr<casacore::Array<std::complex<double>>>(new Array<DComplex>);
+	else                   singleGriddedData_p[i] = std::shared_ptr<casacore::Array<std::complex<float>>>(new Array<Complex>);
+	sumwt_p[i] = std::shared_ptr<casacore::Matrix<double>>(new Matrix<Double>);
 	if (!threadStarted_p)
 	  {
 	    if (doublePrecision_p) totalMem += (*doubleGriddedData_p[i]).size()*sizeof(DComplex);
@@ -233,7 +233,7 @@ namespace casa{
     Double totalMem=0;
     //    if (nelements() > 1)
       {
-	if (visResamplerCtor_p.null())
+	if (visResamplerCtor_p == nullptr)
 	  log_p << "Internal Error: VisResampler Ctor not initialized" << LogIO::EXCEPTION;
 
 	log_p << "Allocating buffers per thread.  No. of threads = " << nelements() << endl;

@@ -405,7 +405,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
     //casacore::Lattice<casacore::Complex>* lattice;
-    std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
+    CountedPtr<casacore::Lattice<casacore::Complex> > lattice;
     
     casacore::Float maxAbsData;
     

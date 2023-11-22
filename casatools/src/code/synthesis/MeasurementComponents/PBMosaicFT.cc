@@ -1219,7 +1219,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
 //	if(arrayLattice) delete arrayLattice; arrayLattice=0;
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::shared_ptr<casacore::Lattice<std::complex<float>>>(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
     //AlwaysAssert(lattice, AipsError);

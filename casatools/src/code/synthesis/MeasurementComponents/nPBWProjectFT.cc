@@ -2025,7 +2025,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	IPosition start(4, 0);
 	griddedData(blc, trc) = image->getSlice(start, image->shape());
 	
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::shared_ptr<casacore::Lattice<std::complex<float>>>(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
 
@@ -2215,7 +2215,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	IPosition gridShape(4, nx, ny, npol, nchan);
 	griddedData.resize(gridShape);
 	griddedData=Complex(0.0);
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::shared_ptr<casacore::Lattice<std::complex<float>>>(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
     PAIndex = -1;
@@ -3948,7 +3948,7 @@ Bool nPBWProjectFT::fromRecord(String&, //error,
 	    IPosition trc(blc+image->shape()-stride);
 	    griddedData(blc, trc) = image->getSlice(start, image->shape());
 	    
-	    arrayLattice = new ArrayLattice<Complex>(griddedData);
+	    arrayLattice = std::shared_ptr<casacore::Lattice<std::complex<float>>>(new ArrayLattice<Complex>(griddedData));
 	    lattice=arrayLattice;
 	  }
 	
