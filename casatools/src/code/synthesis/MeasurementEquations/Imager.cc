@@ -365,7 +365,7 @@ Imager::Imager(const Imager & other)
 
 Imager &Imager::operator=(const Imager & other)
 {
-  if (!ms_p.null() && this != &other) {
+  if (ms_p != nullptr && this != &other) {
     *ms_p = *(other.ms_p);
   }
   if(this != &other){
@@ -387,7 +387,7 @@ Imager &Imager::operator=(const Imager & other)
     trackDir_p=other.trackDir_p;
     smallScaleBias_p=other.smallScaleBias_p;
     numMS_p=other.numMS_p;
-    if (!mssel_p.null() && this != &other) {
+    if (mssel_p != nullptr && this != &other) {
       *mssel_p = *(other.mssel_p);
     }
     if (vs_p && this != &other) {
@@ -495,11 +495,11 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
 
   LogIO os(LogOrigin("Imager", "open()", WHERE));
   
-  if (!ms_p.null()) {
+  if (ms_p != nullptr) {
     *ms_p = theMs;
   } else {
-    ms_p = new MeasurementSet(theMs);
-    AlwaysAssert(!ms_p.null(), AipsError);
+    ms_p = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(theMs));
+    AlwaysAssert(ms_p != nullptr, AipsError);
   }
   
 
@@ -538,7 +538,7 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
     // Now open the selected MeasurementSet to be initially the
     // same as the original MeasurementSet
 
-    mssel_p=new MeasurementSet(*ms_p);
+    mssel_p=std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(*ms_p));
     useModelCol_p=useModelCol;
     
     // Now create the VisSet
@@ -1281,7 +1281,7 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
   logSink_p.clearLocally();
   LogIO os(LogOrigin("imager", "data selection"), logSink_p);
 
-  if(ms_p.null()) {
+  if(ms_p == nullptr) {
     os << LogIO::SEVERE << "Program logic error: MeasurementSet pointer ms_p not yet set"
        << LogIO::EXCEPTION;
     nullSelect_p=true;
@@ -1588,21 +1588,21 @@ Bool Imager::setdata(const String& mode, const Vector<Int>& nchan,
       }
     }
     if(!(exprNode.isNull())){
-      mssel_p = new MeasurementSet((*ms_p)(exprNode), &* ms_p);
+      mssel_p = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet((*ms_p)(exprNode), &* ms_p));
     }
     else{
       // Null take all the ms ...setdata() blank means that
-      mssel_p = new MeasurementSet(*ms_p);
+      mssel_p = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(*ms_p));
     }
 
-    AlwaysAssert(!mssel_p.null(), AipsError);
+    AlwaysAssert(mssel_p != nullptr, AipsError);
     if(mssel_p->nrow()==0) {
       //delete mssel_p; 
       mssel_p=0;
       os << (be_calm ? LogIO::NORMAL4 : LogIO::WARN)
          << "Selection is empty: reverting to sorted MeasurementSet"
 	 << LogIO::POST;
-      mssel_p=new MeasurementSet(*ms_p);
+      mssel_p=std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(*ms_p));
       nullSelect_p=true;
     }
     else {
@@ -2638,7 +2638,7 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
 
     this->lock();
       
-    if(mssel_p.null()){ os << "Please setdata first before using uvrange " << LogIO::POST; return false; }
+    if(mssel_p == nullptr){ os << "Please setdata first before using uvrange " << LogIO::POST; return false; }
 
 
      // use the average wavelength for the selected windows to convert
@@ -2705,13 +2705,13 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
 	    << LogIO::POST;
 	 delete mssel_p2;
      } else {
-       if (!mssel_p.null()) {
+       if (mssel_p != nullptr) {
 	     os << LogIO::NORMAL // Loglevel INFO
                 << "By UVRANGE selection previously selected number of rows "
                 << mssel_p->nrow() << "  are now reduced to "
                 << mssel_p2->nrow() << LogIO::POST; 
 	     //delete mssel_p; 
-	     mssel_p=mssel_p2;
+	     mssel_p=std::shared_ptr<casacore::MeasurementSet>(mssel_p2);
 	     mssel_p->flush();
 	 }
      }
@@ -3293,7 +3293,7 @@ Bool Imager::updateresidual(const Vector<String>& model,
 	throw(AipsError("Could not do an updateresidual please use restore"));      
     addResiduals(residual);
     for (Int thismodel=0;thismodel<Int(residuals_p.nelements());++thismodel) {
-      if(!residuals_p[thismodel].null()) 
+      if(residuals_p[thismodel] != nullptr) 
 	sm_p->addResidual(thismodel, *residuals_p[thismodel]);   
     }
     sm_p->solveResiduals(*se_p);
@@ -4618,7 +4618,7 @@ Record Imager::setjy(const Vector<Int>& /*fieldid*/,
     Vector<Int> selToRawSpwIds(mssel.getSpwList());
     // if intent is given try to do AND with fieldIds
     if (intentstr!="") {
-      mssel_p = new MeasurementSet((*ms_p)(exprNode), &(*ms_p));
+      mssel_p = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet((*ms_p)(exprNode), &(*ms_p)));
       MSColumns tmpmsc(*mssel_p);
       Vector<Int> fldidv=tmpmsc.fieldId().getColumn();
       if (fldidv.nelements()==0) 
@@ -5164,7 +5164,7 @@ Bool Imager::sjy_make_visibilities(TempImage<Float> *tmodimage, LogIO& os,
   stepsize[0] = 1;
   //TempImage<Float> tmodimage = tmodimages[0];
   if(tmodimage || clname != "") {
-  //if(!tmodimages[0].null() || clname != "")
+  //if(!tmodimages[0] == nullptr || clname != "")
     setdata("channel", numDeChan, begin, stepsize, MRadialVelocity(), 
             MRadialVelocity(),
             selectSpw, selectField, msSelectString, timerange, "",
@@ -5175,9 +5175,9 @@ Bool Imager::sjy_make_visibilities(TempImage<Float> *tmodimage, LogIO& os,
     Vector<String> modelv;
  
     if(tmodimage){
-    //if(!tmodimages[0].null()){
+    //if(!tmodimages[0] == nullptr){
       //for (uInt imod=0; imod<tmodimages.nelements();imod++) {
-      //if(!tmodimages[imod].null()) {
+      //if(!tmodimages[imod] == nullptr) {
       if(sm_p)
         destroySkyEquation();
       // do if for each spw?
@@ -6917,7 +6917,7 @@ Bool Imager::plotsummary()
 
 Bool Imager::detached() const
 {
-  if (ms_p.null()) {
+  if (ms_p == nullptr) {
     LogIO os(LogOrigin("imager", "detached()", WHERE));
     os << LogIO::SEVERE << 
       "imager is detached - cannot perform operation." << endl <<
@@ -7143,7 +7143,7 @@ Int Imager::interactivemask(const String& image, const String& mask,
     logSink_p.clearLocally();
     LogIO os(LogOrigin("imager", "iClean()"), logSink_p);
 
-    if(!ms_p.null()) {
+    if(ms_p != nullptr) {
       //try
        {
        
