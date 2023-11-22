@@ -1822,8 +1822,8 @@ bool SynthesisImager::unlockImages()
       {
 	AlwaysAssert( nTaylorTerms>=1 , AipsError );
 
-	std::shared_ptr<FTMachine> theMTFT = new MultiTermFTNew( theFT , nTaylorTerms, true/*forward*/ );
-	std::shared_ptr<FTMachine> theMTIFT = new MultiTermFTNew( theIFT , nTaylorTerms, false/*forward*/ );
+	std::shared_ptr<FTMachine> theMTFT = std::shared_ptr<FTMachine>(new MultiTermFTNew( theFT , nTaylorTerms, true/*forward*/ ));
+	std::shared_ptr<FTMachine> theMTIFT = std::shared_ptr<FTMachine>(new MultiTermFTNew( theIFT , nTaylorTerms, false/*forward*/ ));
 
 	theFT = theMTFT;
 	theIFT = theMTIFT;
@@ -1840,7 +1840,7 @@ bool SynthesisImager::unlockImages()
 	MSColumns msc(mss4vi_p[0]);
 	Quantity parang(0.0,"deg");
 	Quantity skyposthreshold(0.0,"deg");
-	vp = new VPSkyJones(msc, true,  parang, BeamSquint::NONE,skyposthreshold);
+	vp = std::shared_ptr<casa::SkyJones>(new VPSkyJones(msc, true,  parang, BeamSquint::NONE,skyposthreshold));
 
 	Vector<std::shared_ptr<SkyJones> > skyJonesList(1);
 	skyJonesList(0) = vp;
@@ -1936,17 +1936,17 @@ bool SynthesisImager::unlockImages()
 
     MSObservationColumns msoc(mss4vi_p[0].observation());
     String telescopeName=msoc.telescopeName()(0);
-    std::shared_ptr<ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
+    std::shared_ptr<ConvolutionFunction> awConvFunc =  std::shared_ptr<ConvolutionFunction>(AWProjectFT::makeCFObject(telescopeName, 
 									   aTermOn,
 									   psTermOn, (wprojPlane > 1),
-									   mTermOn, wbAWP, conjBeams);
+									   mTermOn, wbAWP, conjBeams));
     //
     // Construct the appropriate re-sampler.
     //
     std::shared_ptr<VisibilityResamplerBase> visResampler;
     //    if (ftmName=="protoft") visResampler = new ProtoVR();
     //elsef
-      visResampler = new AWVisResampler();
+      visResampler = std::shared_ptr<casa::VisibilityResamplerBase>(new AWVisResampler());
     //    std::shared_ptr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
     //
@@ -1968,14 +1968,14 @@ bool SynthesisImager::unlockImages()
     // Re-sampler objects.  
     //
     Float pbLimit_l=1e-2;
-    theFT = new AWProjectWBFTNew(wprojPlane, cache/2, 
+    theFT = std::shared_ptr<casa::FTMachine>(new AWProjectWBFTNew(wprojPlane, cache/2, 
 			      cfCacheObj, awConvFunc, 
 			      visResampler,
 			      /*true */usePointing, doPBCorr, 
 			      tile, computePAStep, pbLimit_l, true,conjBeams,
-			      useDoublePrec);
+			      useDoublePrec));
 
-    cfCacheObj = new CFCache();
+    cfCacheObj = std::shared_ptr<casa::CFCache>(new CFCache());
     cfCacheObj->setCacheDir(cfCache.data());
     // Get the LAZYFILL setting from the user configuration.  If not
     // found, default to False.
@@ -2006,7 +2006,7 @@ bool SynthesisImager::unlockImages()
     // static_cast<AWProjectWBFT &>(*theIFT).setObservatoryLocation(mLocation_p);
     // static_cast<AWProjectWBFT &>(*theIFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
 
-    theIFT = new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &>(*theFT));
+    theIFT = std::shared_ptr<casa::FTMachine>(new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &>(*theFT)));
 
     //// Send in Freq info.
     os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
@@ -2152,8 +2152,8 @@ bool SynthesisImager::unlockImages()
 
     //cerr << "SImager tel " << ((vps) ? vps->telescope(): "NOTEL " )  << " multiTel " << multiTel << endl;
  
-    theFT = new MosaicFTNew(vps, mLocation_p, stokes, 1000000000, 16, useAutoCorr, 
-		      useDoublePrec);
+    theFT = std::shared_ptr<casa::FTMachine>(new MosaicFTNew(vps, mLocation_p, stokes, 1000000000, 16, useAutoCorr, 
+		      useDoublePrec));
     PBMathInterface::PBClass pbtype=((kpb==PBMath::EVLA) || multiTel)? PBMathInterface::COMMONPB: PBMathInterface::AIRY;
     if(rec.asString("name")=="IMAGE")
        pbtype=PBMathInterface::IMAGE;
@@ -2161,11 +2161,11 @@ bool SynthesisImager::unlockImages()
     ///Added EVLA in it to use different beam models for different frequencies
     if((kpb == PBMath::UNKNOWN) || (kpb==PBMath::OVRO) || (kpb==PBMath::ACA)
        || (kpb==PBMath::ALMA) || (kpb==PBMath::EVLA) || multiTel){
-      std::shared_ptr<SimplePBConvFunc> mospb=new HetArrayConvFunc(pbtype, "");
+      std::shared_ptr<SimplePBConvFunc> mospb=std::shared_ptr<SimplePBConvFunc>(new HetArrayConvFunc(pbtype, ""));
       static_cast<MosaicFTNew &>(*theFT).setConvFunc(mospb);
     }
     ///////////////////make sure both FTMachine share the same conv functions.
-    theIFT= new MosaicFTNew(static_cast<MosaicFTNew &>(*theFT));
+    theIFT= std::shared_ptr<casa::FTMachine>(new MosaicFTNew(static_cast<MosaicFTNew &>(*theFT)));
 
     
   }
@@ -2715,7 +2715,7 @@ bool SynthesisImager::unlockImages()
       Float dPA=360.0,selectedPA=2*360.0;
       if (cfList.nelements() > 0)
       {
-	  std::shared_ptr<CFCache> cfCacheObj = new CFCache();
+	  std::shared_ptr<CFCache> cfCacheObj = std::shared_ptr<CFCache>(new CFCache());
 	  //Vector<String> wtCFList; wtCFList.resize(cfList.nelements());
 	  //for (Int i=0; i<wtCFList.nelements(); i++) wtCFList[i] = "WT"+cfList[i];
 	  //Directory dir(path);
@@ -2734,8 +2734,8 @@ bool SynthesisImager::unlockImages()
 	  // tmpFT->setCFCache(cfCacheObj);
 	  Vector<Double> uvScale, uvOffset;
 	  Matrix<Double> vbFreqSelection;
-	  std::shared_ptr<CFStore2> cfs2 = std::shared_ptr<CFStore2>(&cfCacheObj->memCache2_p[0],false);//new CFStore2;
-	  std::shared_ptr<CFStore2> cfwts2 =  std::shared_ptr<CFStore2>(&cfCacheObj->memCacheWt2_p[0],false);//new CFStore2;
+	  CountedPtr<CFStore2> cfs2 =  CountedPtr<CFStore2>(&cfCacheObj->memCache2_p[0],false);//new CFStore2;
+	  CountedPtr<CFStore2> cfwts2 =  CountedPtr<CFStore2>(&cfCacheObj->memCacheWt2_p[0],false);//new CFStore2;
 
 	  //
 	  // Get whichFTM from itsMappers (SIMapperCollection) and
@@ -2770,7 +2770,7 @@ bool SynthesisImager::unlockImages()
       String path = itsMappers.getFTM(whichFTM)->getCacheDir();
       String imageNamePrefix=itsMappers.getFTM(whichFTM)->getCFCache()->getWtImagePrefix();
 
-      std::shared_ptr<CFCache> cfCacheObj = new CFCache();
+      std::shared_ptr<CFCache> cfCacheObj = std::shared_ptr<CFCache>(new CFCache());
       cfCacheObj->setCacheDir(path.data());
       cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
       cfCacheObj->initCache2();
