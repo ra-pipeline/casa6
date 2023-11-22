@@ -226,8 +226,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //Will need to rethink this when in parallel mode with multi-cpu access
     blockMSSel_p[numMS_p-1]=thisms;
     //breaking reference
-    if(ms_p.null())
-      ms_p=new MeasurementSet();
+    if(ms_p == nullptr)
+      ms_p=std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet());
     else
       (*ms_p)=MeasurementSet();
     (*ms_p)=thisms;
@@ -509,13 +509,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       // Now remake the selected ms
       if(!(exprNode.isNull())){
-	mssel_p = new MeasurementSet(thisms(exprNode));
+	mssel_p = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(thisms(exprNode)));
       }
       else{
 	// Null take all the ms ...setdata() blank means that
-	mssel_p = new MeasurementSet(thisms);
+	mssel_p = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(thisms));
       } 
-      AlwaysAssert(!mssel_p.null(), AipsError);
+      AlwaysAssert(mssel_p != nullptr, AipsError);
       if(mssel_p->nrow()==0) {
 	//delete mssel_p; 
 	mssel_p=0;
@@ -596,7 +596,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       blockSpw_p.resize(numMS_p, true);
       //point it back to the previous ms
       if(numMS_p >0){
-	mssel_p=new MeasurementSet(blockMSSel_p[numMS_p-1]);
+	mssel_p=std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(blockMSSel_p[numMS_p-1]));
       }
       throw(AipsError(x));
     }
@@ -821,7 +821,7 @@ Bool ImagerMultiMS::setimage(const Int nx, const Int ny,
 
               historytab_p=Table(ms_p->historyTableName(), TableLock(), Table::Update);
 
-              hist_p= new MSHistoryHandler(*ms_p, "imager");
+              hist_p= std::shared_ptr<casacore::MSHistoryHandler>(new MSHistoryHandler(*ms_p, "imager"));
           }
       }
 
