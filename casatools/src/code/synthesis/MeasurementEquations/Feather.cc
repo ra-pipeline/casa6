@@ -92,7 +92,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   void Feather::setSDImage(const ImageInterface<Float>& SDImage){
     LogIO os(LogOrigin("Feather", "setSDImage()", WHERE));
-    if(highIm_p.null())
+    if(highIm_p == nullptr)
       throw(AipsError("High res image has to be defined before SD image"));
     ImageInfo lowInfo=SDImage.imageInfo();
     lBeam_p=lowInfo.restoringBeam();
@@ -127,7 +127,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 true);
       sdcopy=CountedPtr<ImageInterface<Float> >(copyPtr2.get(), false);
     }
-    lowIm_p=new TempImage<Float>(highIm_p->shape(), csysHigh_p);
+    lowIm_p=std::shared_ptr<casacore::ImageInterface<float>>(new TempImage<Float>(highIm_p->shape(), csysHigh_p));
     // regrid the single dish image
     {
       Vector<Int> dirAxes=CoordinateUtil::findDirectionAxes(csysHigh_p);
@@ -149,8 +149,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     */
     
-    if(lowImOrig_p.null()){
-      lowImOrig_p=new TempImage<Float>(lowIm_p->shape(), lowIm_p->coordinates(),0);
+    if(lowImOrig_p == nullptr){
+      lowImOrig_p=std::shared_ptr<casacore::ImageInterface<float>>(new TempImage<Float>(lowIm_p->shape(), lowIm_p->coordinates(),0));
       lowImOrig_p->copyData(*lowIm_p);
       lBeamOrig_p=lBeam_p;
     }   
@@ -218,7 +218,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
 
-    highIm_p=new TempImage<Float>(intcopy->shape(), csysHigh_p);
+    highIm_p=std::shared_ptr<casacore::ImageInterface<float>>(new TempImage<Float>(intcopy->shape(), csysHigh_p));
     
     highIm_p->copyData(*intcopy);
     ImageUtilities::copyMiscellaneous(*highIm_p, *intcopy);
@@ -375,9 +375,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(cweightApplied_p)
       return;
     calcCWeightImage();
-    if(highIm_p.null())
+    if(highIm_p == nullptr)
       throw(AipsError("No high resolution image set"));
-    cwHighIm_p=new TempImage<Complex>(highIm_p->shape(), highIm_p->coordinates() );
+    cwHighIm_p=std::shared_ptr<casacore::ImageInterface<std::complex<float>>>(new TempImage<Complex>(highIm_p->shape(), highIm_p->coordinates()));
     StokesImageUtil::From(*cwHighIm_p, *highIm_p);
     LatticeFFT::cfft2d( *cwHighIm_p );
     Vector<Int> extraAxes(cwHighIm_p->shape().nelements()-2);
@@ -413,7 +413,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void Feather::calcCWeightImage(){
     if(cweightCalced_p)
       return;
-    if(highIm_p.null())
+    if(highIm_p == nullptr)
       throw(AipsError("No Interferometer image was defined"));
     IPosition myshap(highIm_p->shape());
     Vector<Int> dirAxes;
@@ -423,7 +423,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	myshap(k)=1;
     }
       
-    cwImage_p=new TempImage<Complex>(myshap, highIm_p->coordinates());
+    cwImage_p=std::shared_ptr<casacore::ImageInterface<std::complex<float>>>(new TempImage<Complex>(myshap, highIm_p->coordinates()));
     {
       TempImage<Float> lowpsf(myshap, cwImage_p->coordinates());
       lowpsf.set(0.0);

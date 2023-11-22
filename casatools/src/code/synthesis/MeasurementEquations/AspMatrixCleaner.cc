@@ -119,7 +119,7 @@ AspMatrixCleaner::~AspMatrixCleaner()
   destroyAspScales();
   destroyInitMasks();
   destroyInitScales();
-  if(!itsMask.null())
+  if(itsMask != nullptr)
     itsMask=0;
 }
 
@@ -160,7 +160,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   /*IPosition blcDirty(model.shape().nelements(), 0);
   IPosition trcDirty(model.shape()-1);
 
-  if(!itsMask.null())
+  if(!itsMask == nullptr)
   {
     os << "Cleaning using given mask" << LogIO::POST;
     if (itsMaskThreshold < 0)
@@ -427,7 +427,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
       itsMaximumResidual = abs(itsPeakResidual);
       tmpMaximumResidual = itsMaximumResidual;
       os <<LogIO::NORMAL3 << "Initial maximum residual is " << itsMaximumResidual;
-      if( !itsMask.null() )
+      if( itsMask != nullptr )
         os <<LogIO::NORMAL3 << " within the mask ";
 
       os <<LogIO::NORMAL3 << LogIO::POST;
@@ -1160,12 +1160,12 @@ Bool AspMatrixCleaner::setInitScaleMasks(const Array<Float> arrmask, const Float
   destroyMasks();
 
   Matrix<Float> mask(arrmask);
-  itsMask = new Matrix<Float>(mask.shape());
+  itsMask = std::shared_ptr<casacore::Matrix<float>>(new Matrix<Float>(mask.shape()));
   itsMask->assign(mask);
   itsMaskThreshold = maskThreshold;
   noClean_p=(max(*itsMask) < itsMaskThreshold) ? true : false;
 
-  if(itsMask.null() || noClean_p)
+  if(itsMask == nullptr || noClean_p)
     return false;
 
   // make scale masks
@@ -1253,7 +1253,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
   IPosition blcDirty(itsDirty->shape().nelements(), 0);
   IPosition trcDirty(itsDirty->shape() - 1);
 
-  if(!itsMask.null())
+  if(itsMask != nullptr)
   {
     os << LogIO::NORMAL3 << "Finding initial scales for Asp using given mask" << LogIO::POST;
     if (itsMaskThreshold < 0)
@@ -1348,7 +1348,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
       cout << "posmin " << posmin << " posmax " << posmax << endl; */
 
       // Note, must find peak from the (blcDirty, trcDirty) subregion to ensure components are within mask
-      if (!itsMask.null())
+      if (itsMask != nullptr)
       {
         findMaxAbsMask(vecWork_p[scale], itsInitScaleMasks[scale],
           maxima(scale), posMaximum[scale]);
@@ -1806,7 +1806,7 @@ void AspMatrixCleaner::switchedToHogbom(bool runlong)
 }
 
 void AspMatrixCleaner::setOrigDirty(const Matrix<Float>& dirty){
-  itsOrigDirty=new Matrix<Float>(dirty.shape());
+  itsOrigDirty=std::shared_ptr<casacore::Matrix<float>>(new Matrix<Float>(dirty.shape()));
   itsOrigDirty->assign(dirty);
 }
 
