@@ -333,7 +333,7 @@ void GridFT::initializeToVis(ImageInterface<Complex>& iimage,
   // If we are memory-based then read the image in and create an
   // ArrayLattice otherwise just use the PagedImage
   /*if(isTiled) {
-    lattice=CountedPtr<Lattice<Complex> >(image, false);
+    lattice=std::shared_ptr<Lattice<Complex> >(image, false);
   }
   else {
      
@@ -363,7 +363,7 @@ void GridFT::prepGridForDegrid(){
   griddedData(blc, trc) = image->getSlice(start, image->shape());
   
   //if(arrayLattice) delete arrayLattice; arrayLattice=0;
-  arrayLattice = new ArrayLattice<Complex>(griddedData);
+  arrayLattice = std::shared_ptr<casacore::Lattice<std::complex<float>>>(new ArrayLattice<Complex>(griddedData));
   lattice=arrayLattice;
   //logIO() << LogIO::DEBUGGING
   //	  << "Starting grid correction and FFT of image" << LogIO::POST;
@@ -398,8 +398,8 @@ void GridFT::finalizeToVis()
   //cerr <<"Time to degrid " << timedegrid_p << endl;
   timedegrid_p=0.0;
 
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
 
   if(isTiled) {
@@ -443,7 +443,7 @@ void GridFT::initializeToSky(ImageInterface<Complex>& iimage,
   if(isTiled) {
     imageCache->flush();
     image->set(Complex(0.0));
-    lattice=CountedPtr<Lattice<Complex> >(image, false);
+    lattice=std::shared_ptr<Lattice<Complex> >(image, [](Lattice<Complex>*){}); // Shared_ptr not deleted
   }
   else {
     IPosition gridShape(4, nx, ny, npol, nchan);
@@ -1252,11 +1252,11 @@ ImageInterface<Complex>& GridFT::getImage(Matrix<Float>& weights, Bool normalize
 	
 	//Don't need the double-prec grid anymore...
 	griddedData2.resize();
-	arrayLattice = new ArrayLattice<Complex>(griddedData);
+	arrayLattice = std::shared_ptr<casacore::Lattice<std::complex<float>>>(new ArrayLattice<Complex>(griddedData));
 	lattice=arrayLattice;
       }
     else{
-      arrayLattice = new ArrayLattice<Complex>(griddedData);
+      arrayLattice = std::shared_ptr<casacore::Lattice<std::complex<float>>>(new ArrayLattice<Complex>(griddedData));
       //storeArrayAsImage(String("cgrid_ft.im"), image->coordinates(), griddedData);
       lattice=arrayLattice;
       LatticeFFT::cfft2d(*lattice,false);
@@ -1309,8 +1309,8 @@ ImageInterface<Complex>& GridFT::getImage(Matrix<Float>& weights, Bool normalize
   image->flush();
   image->clearCache();
 
-  if(!arrayLattice.null()) arrayLattice=0;
-  if(!lattice.null()) lattice=0;
+  if(arrayLattice != nullptr) arrayLattice=0;
+  if(lattice != nullptr) lattice=0;
   griddedData.resize();
 
   return *image;
@@ -1414,12 +1414,12 @@ Bool GridFT::fromRecord(String& error,
   machineName_p="GridFT";
   ///setup some of the parameters
   init();
-  /*if(!cmplxImage_p.null()){
+  /*if(!cmplxImage_p == nullptr){
     //FTMachine::fromRecord would have recovered the image
     // Might be changing the shape of sumWeight
 
     if(isTiled) {
-      lattice=CountedPtr<Lattice<Complex> >(image, false);
+      lattice=std::shared_ptr<Lattice<Complex> >(image, false);
     }
     else {
       // Make the grid the correct shape and turn it into an array lattice

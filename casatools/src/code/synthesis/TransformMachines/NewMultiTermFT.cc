@@ -83,7 +83,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt termindex=0;termindex<2*nterms_p-1;termindex++)
       {
         if(dbg_p) cout << "Creating new FTM of type : " << subftm->name() << endl;
-	subftms_p[termindex] = getNewFTM(subftm);
+	subftms_p[termindex] = std::shared_ptr<casa::FTMachine>(getNewFTM(subftm));
 	subftms_p[termindex]->setMiscInfo(termindex); 
       }
     if(dbg_p)
@@ -167,7 +167,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	subftms_p.resize(other.subftms_p.nelements());
 	for (uInt termindex=0;termindex<other.subftms_p.nelements();termindex++)
 	  {
-	    subftms_p[termindex] = getNewFTM(  &(*(other.subftms_p[termindex])) );
+	    subftms_p[termindex] = std::shared_ptr<casa::FTMachine>(getNewFTM(  &(*(other.subftms_p[termindex])) ));
 	    subftms_p[termindex]->setMiscInfo(termindex);
 	  }
 	//	   subftms_p[termindex] = getNewFTM(  &(*(other.subftms_p[termindex])) );
@@ -292,7 +292,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //----------------------  Prediction and De-gridding -----------------------------------
   //---------------------------------------------------------------------------------------------------
   
-  void NewMultiTermFT::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<Float> *> & modelImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
+  void NewMultiTermFT::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<Float> *> & modelImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
   {
     if(dbg_p) cout << "MTFT::initializeToVis " << endl;
     AlwaysAssert(compImageVec.nelements()==nterms_p, AipsError);
@@ -461,7 +461,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //----------------------  Gridding --------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
   
-  void NewMultiTermFT::initializeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec, Block<Matrix<Float> >& weightsVec, const VisBuffer& vb, const Bool dopsf)
+  void NewMultiTermFT::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, Block<Matrix<Float> >& weightsVec, const VisBuffer& vb, const Bool dopsf)
   {
     if(dbg_p) cout << "MTFT::initializeToSky with dopsf :  " << dopsf << endl;
     
@@ -523,7 +523,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }// end of put
   
   //----------------------------------------------------------------------
-  void NewMultiTermFT::finalizeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
+  void NewMultiTermFT::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
   {
     uInt gridnterms=nterms_p;
     if(dopsf==true) { gridnterms=2*nterms_p-1; }

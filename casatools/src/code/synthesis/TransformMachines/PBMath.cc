@@ -74,7 +74,7 @@ PBMath::PBMath()
 };
 
   PBMath::PBMath(const RecordInterface& rec){
-    pb_pointer_p=pbMathInterfaceFromRecord(rec);
+    pb_pointer_p=std::shared_ptr<casa::PBMathInterface>(pbMathInterfaceFromRecord(rec));
     
 
   }
@@ -322,8 +322,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, Quantity halfWidth,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::GAUSS) {
-    pb_pointer_p = new  PBMath1DGauss(halfWidth, maxRad, refFreq,
-				      isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath1DGauss(halfWidth, maxRad, refFreq,
+				      isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:1" << LogIO::EXCEPTION;
   }
@@ -335,19 +335,19 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& avector,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::POLY) {
-    pb_pointer_p = new  PBMath1DPoly(avector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath1DPoly(avector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else if (theClass == PBMathInterface::IPOLY) {
-    pb_pointer_p = new  PBMath1DIPoly(avector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath1DIPoly(avector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else if (theClass == PBMathInterface::NUMERIC) {
     Vector<Float> aTempVector;
     aTempVector.resize(avector.nelements());
     for (uInt i = 0; i< avector.nelements(); i++) {
       aTempVector(i) = (Float)avector(i);
     }
-    pb_pointer_p = new  PBMath1DNumeric(aTempVector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath1DNumeric(aTempVector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -358,8 +358,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Float>& avector, 
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::NUMERIC) {
-    pb_pointer_p = new  PBMath1DNumeric(avector, maxRad, refFreq,
-				     isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath1DNumeric(avector, maxRad, refFreq,
+				     isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -370,7 +370,7 @@ PBMath::PBMath(PBMathInterface::PBClass theClass,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::IMAGE) {
-    pb_pointer_p = new  PBMath2DImage(reJones);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath2DImage(reJones));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -382,7 +382,7 @@ PBMath::PBMath(PBMathInterface::PBClass theClass,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::IMAGE) {
-    pb_pointer_p = new  PBMath2DImage(reJones, imJones);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath2DImage(reJones, imJones));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:2" << LogIO::EXCEPTION;
   }
@@ -397,8 +397,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, const Vector<Double>& coeff,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::COSPOLY) {
-    pb_pointer_p = new  PBMath1DCosPoly(coeff, scales, maxRad, refFreq,
-					isThisVP, squint, useSymmetricBeam);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath1DCosPoly(coeff, scales, maxRad, refFreq,
+					isThisVP, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:3" << LogIO::EXCEPTION;
   }    
@@ -411,8 +411,8 @@ PBMath::PBMath(PBMathInterface::PBClass theClass, Quantity dishDiam,
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
   if (theClass == PBMathInterface::AIRY) {
-  pb_pointer_p = new  PBMath1DAiry(dishDiam, blockDiam, maxRad, 
-				   refFreq, squint, useSymmetricBeam);
+  pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new  PBMath1DAiry(dishDiam, blockDiam, maxRad, 
+				   refFreq, squint, useSymmetricBeam));
   } else {
     os << "Unrecognized voltage pattern class type for this constructor:4" << LogIO::EXCEPTION;
   }
@@ -624,7 +624,7 @@ PBMath::apply(SkyComponent& in,
 
 Bool PBMath::ok() const
 {
-  if (pb_pointer_p.null()) {
+  if (pb_pointer_p == nullptr) {
     return false;
   } else {
     return pb_pointer_p->ok();
@@ -1090,8 +1090,8 @@ void PBMath::initByDiameter(Double diameter, Bool /*useSymmetricBeam*/,
 
   if(diameter>0.){
     Double scalesize = 1.1998662 * 25.0/diameter;
-    pb_pointer_p = new PBMath1DNumeric(vlanum, Quantity(scalesize,"'"), 
-				       Quantity(43.0,"GHz"), false);
+    pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(new PBMath1DNumeric(vlanum, Quantity(scalesize,"'"), 
+				       Quantity(43.0,"GHz"), false));
   }
   else if(diameter==0.){
     throw(AipsError("Attempt to initialize PBMath with zero dish diameter."));
@@ -1739,7 +1739,7 @@ void PBMath::initByTelescope(PBMath::CommonPB myPBType,
 {
 
 
-  pb_pointer_p = pbMathInterfaceForCommonPB(myPBType, useSymmetricBeam);
+  pb_pointer_p = std::shared_ptr<casa::PBMathInterface>(pbMathInterfaceForCommonPB(myPBType, useSymmetricBeam));
  // Remember, these are fit parameters for the PB, not the PB
   
 

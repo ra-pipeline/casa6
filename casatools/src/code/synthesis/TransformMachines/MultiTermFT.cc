@@ -121,9 +121,9 @@ MultiTermFT& MultiTermFT::operator=(const MultiTermFT& other)
 	 // Make the new instance of subftm_p here. 
 	 // Ideally, this should call "clone" of that ftm, so that the if/else stuff can all go away.
 	 if(other.subFTMname_p=="GridFT") 
-	   { subftm_p = new GridFT(static_cast<const GridFT&>(*other.subftm_p)); }
+	   { subftm_p = std::shared_ptr<casa::FTMachine>(new GridFT(static_cast<const GridFT&>(*other.subftm_p))); }
 	 else if(other.subFTMname_p=="WProjectFT") 
-	   { subftm_p = new WProjectFT(static_cast<const WProjectFT&>(*other.subftm_p)); }
+	   { subftm_p = std::shared_ptr<casa::FTMachine>(new WProjectFT(static_cast<const WProjectFT&>(*other.subftm_p))); }
 	 /*	 else if(other.subFTMname_p=="wbawp") 
 	   { subftm_p = new AWProjectWBFT(static_cast<const AWProjectWBFT&>(*other.subftm_p)); }
 	 else if(other.subFTMname_p=="nift") 
@@ -390,8 +390,8 @@ Bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, Bool withImag
       return false;
 
     Record subFTMRec=inRec.asRecord("subftm");
-    subftm_p=VisModelData::NEW_FT(subFTMRec);
-    if (subftm_p.null())
+    subftm_p=std::shared_ptr<casa::FTMachine>(VisModelData::NEW_FT(subFTMRec));
+    if (subftm_p == nullptr)
       return false;
     
     
