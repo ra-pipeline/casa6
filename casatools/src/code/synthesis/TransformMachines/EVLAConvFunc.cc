@@ -408,10 +408,10 @@ namespace casa{
     // // 							  wConvSize,polInUse));
     // // convWeightsCache[PAIndex] = new Array<Complex>(IPosition(4,convSize,convSize,
     // //    							     wConvSize,polInUse));
-    cfs.data = new Array<Complex>(IPosition(4,convSize,convSize,
-					    wConvSize,polInUse));
-    cfwts.data = new Array<Complex>(IPosition(4,convSize,convSize,
-					 wConvSize,polInUse));
+    cfs.data = std::shared_ptr<casacore::Array<std::complex<float>>>(new Array<Complex>(IPosition(4,convSize,convSize,
+					    wConvSize,polInUse)));
+    cfwts.data = std::shared_ptr<casacore::Array<std::complex<float>>>(new Array<Complex>(IPosition(4,convSize,convSize,
+					 wConvSize,polInUse)));
     convFunc_l.reference(*cfs.data);
     convWeights_l.reference(*cfwts.data);
     convFunc_l=0;

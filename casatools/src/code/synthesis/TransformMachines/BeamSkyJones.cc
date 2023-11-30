@@ -285,7 +285,7 @@ void BeamSkyJones::update(const VisBuffer& vb, Int row)
   lastMSId_p=vb.msId();
   lastTime_p=vb.time()(0);
   if(!vbutil_p){
-    vbutil_p=new VisBufferUtil(vb);
+    vbutil_p=std::shared_ptr<casa::VisBufferUtil>(new VisBufferUtil(vb));
   }
   // The pointing direction depends on feed, antenna, pointing errors, etc  
   //MDirection pointingDirection1_p = vb.direction1()(row);

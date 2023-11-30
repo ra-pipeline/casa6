@@ -100,9 +100,9 @@ namespace casa{
     ant2_p[antNdx] = ant2;
 
     Vector<Int> pos(2);pos(0)=paNdx;pos(1)=antNdx;
-    if (storage_p(pos(0),pos(1)).null())
+    if (storage_p(pos(0),pos(1)) == nullptr)
       {
-	storage_p(pos(0),pos(1)) = new CFBuffer;
+	storage_p(pos(0),pos(1)) = std::shared_ptr<casa::CFBuffer>(new CFBuffer);
 	storage_p(pos(0),pos(1))->setDir(cfCacheDir_p);
       }
     return pos;
