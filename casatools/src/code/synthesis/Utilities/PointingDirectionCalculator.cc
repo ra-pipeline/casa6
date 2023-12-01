@@ -115,8 +115,8 @@ SCALAR_DIRECTION(encoder)
 // proper reference frame. Also, convertToCelestial must refer proper
 // reference frame.
 inline void performMovingSourceCorrection(
-        CountedPtr<MDirection::Convert> &convertToAzel,
-        CountedPtr<MDirection::Convert> &convertToCelestial,
+        std::shared_ptr<MDirection::Convert> &convertToAzel,
+        std::shared_ptr<MDirection::Convert> &convertToCelestial,
         Vector<Double> &direction) {
     // moving source handling
     // If moving source is specified, output direction list is always
@@ -135,8 +135,8 @@ inline void performMovingSourceCorrection(
 }
 
 inline void skipMovingSourceCorrection(
-        CountedPtr<MDirection::Convert> &/*convertToAzel*/,
-        CountedPtr<MDirection::Convert> &/*convertToCelestial*/,
+        std::shared_ptr<MDirection::Convert> &/*convertToAzel*/,
+        std::shared_ptr<MDirection::Convert> &/*convertToCelestial*/,
         Vector<Double> &/*direction*/) {
 
         debuglog << "MovingSourceCorrection <NO ACTION>" << debugpost;
@@ -177,7 +177,7 @@ PointingDirectionCalculator::PointingDirectionCalculator(
     sortColumns[0] = "ANTENNA1";
     sortColumns[1] = "TIME";
 
-    selectedMS_ = new MeasurementSet(originalMS_->sort(sortColumns));
+    selectedMS_ = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(originalMS_->sort(sortColumns)));
     debuglog << "Calling init()" << debugpost;
     init();
 
@@ -234,11 +234,11 @@ void PointingDirectionCalculator::selectData(String const &antenna,
     sortColumns[1] = "TIME";
     if (exprNode.isNull()) {
         debuglog << "NULL selection" << debugpost;
-        selectedMS_ = new MeasurementSet(originalMS_->sort(sortColumns));
+        selectedMS_ = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(originalMS_->sort(sortColumns)));
     } else {
         debuglog << "Sort of selection" << debugpost;
         MeasurementSet tmp = (*originalMS_)(exprNode);
-        selectedMS_ = new MeasurementSet(tmp.sort(sortColumns));
+        selectedMS_ = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(tmp.sort(sortColumns)));
     }
     debuglog << "selectedMS_->nrow() = " << selectedMS_->nrow() << debugpost;
     if (selectedMS_->nrow() == 0) {
@@ -285,9 +285,9 @@ void PointingDirectionCalculator::selectData(String const &antenna,
 
 void PointingDirectionCalculator::configureMovingSourceCorrection() {
 #if 0   // Causes Crash //
-    if (!movingSource_.null() || directionColumnName_.contains("OFFSET")) {
+    if (!movingSource_ == nullptr || directionColumnName_.contains("OFFSET")) {
 #else   // FIXED //
-    if ( !movingSource_.null() && !directionColumnName_.contains("OFFSET") )
+    if ( movingSource_ != nullptr && !directionColumnName_.contains("OFFSET") )
     {
 #endif
         debuglog << "configureMovingSourceCorrection::Perfrom." << debugpost;
@@ -387,8 +387,8 @@ void PointingDirectionCalculator::setFrame(String const frameType) {
     MDirection::Ref outReference(directionType_, referenceFrame_);
 
     // Conversion
-    directionConvert_ = new MDirection::Convert(nominalInputMeasure,
-            outReference);
+    directionConvert_ = std::shared_ptr<casacore::MeasConvert<casacore::MDirection>>(new MDirection::Convert(nominalInputMeasure,
+            outReference));
     // Epoch
     const MEpoch *e = dynamic_cast<const MEpoch *>(referenceFrame_.epoch());
     const MPosition *p =
@@ -412,24 +412,24 @@ void PointingDirectionCalculator::setMovingSource(String const sourceName) {
 
 void PointingDirectionCalculator::setMovingSource(
         MDirection const &sourceDirection) {
-    movingSource_ = dynamic_cast<MDirection *>(sourceDirection.clone());
+    movingSource_ = std::shared_ptr<casacore::MDirection>(dynamic_cast<MDirection *>(sourceDirection.clone()));
 
     // create conversion engine for moving source
     MDirection::Ref refAzel(MDirection::AZEL, referenceFrame_);
-    movingSourceConvert_ = new MDirection::Convert(*movingSource_, refAzel);
+    movingSourceConvert_ = std::shared_ptr<casacore::MeasConvert<casacore::MDirection>>(new MDirection::Convert(*movingSource_, refAzel));
 
     configureMovingSourceCorrection();
 }
 
 void PointingDirectionCalculator::unsetMovingSource() {
-  if (!movingSource_.null()) {
+  if (movingSource_ != nullptr) {
     movingSource_ = nullptr;
   }
 }
 
 
 Matrix<Double> PointingDirectionCalculator::getDirection() {
-    assert(!selectedMS_.null());
+    assert(!selectedMS_ == nullptr);
     uInt const nrow = selectedMS_->nrow();
     debuglog << "selectedMS_->nrow() = " << nrow << debugpost;
     Vector<Double> outDirectionFlattened(2 * nrow);
@@ -711,7 +711,7 @@ void PointingDirectionCalculator::inspectAntenna() {
 }
 
 void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
-    if (!pointingTable_.null() && !pointingColumns_.null()
+    if (pointingTable_ != nullptr && pointingColumns_ != nullptr
             && pointingTable_->nrow() > 0
             && pointingColumns_->antennaId()(0) == antennaId) {
         // no need to update
@@ -737,10 +737,10 @@ void PointingDirectionCalculator::initPointingTable(Int const antennaId) {
         }
     }
     debuglog << "selected pointing rows " << selected.nrow() << debugpost;
-    pointingTable_ = new MSPointing(selected.sort("TIME"));
+    pointingTable_ = std::shared_ptr<casacore::MSPointing>(new MSPointing(selected.sort("TIME")));
 
     // attach columns
-    pointingColumns_ = new MSPointingColumns(*pointingTable_);
+    pointingColumns_ = std::shared_ptr<casacore::MSPointingColumns>(new MSPointingColumns(*pointingTable_));
 
     // initialize pointingTimeUTC_
     uInt const nrowPointing = pointingTable_->nrow();

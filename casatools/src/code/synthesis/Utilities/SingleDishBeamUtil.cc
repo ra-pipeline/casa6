@@ -29,7 +29,7 @@ SingleDishBeamUtil::SingleDishBeamUtil(const MeasurementSet &ms,
        : referenceFrame_(referenceFrame), movingSource_(movingSource),
 	 pointingColumn_(pointingColumn), antSel_(antenna)
 {
-  ms_ = new MeasurementSet(ms);
+  ms_ = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(ms));
   directionUnit_ = Unit("rad");
 }
 
@@ -118,7 +118,7 @@ Bool SingleDishBeamUtil::getMapPointings(Matrix<Double> &pointingList) {
 	throw(AipsError("Invalid antenna selection"));
       }
       MeasurementSet tmp = (*ms_)(exprNode);
-      CountedPtr<MeasurementSet> sortedMS = new MeasurementSet(tmp.sort(sortColumns));
+      std::shared_ptr<MeasurementSet> sortedMS = std::shared_ptr<casacore::MeasurementSet>(new MeasurementSet(tmp.sort(sortColumns)));
       AlwaysAssert(sortedMS->nrow() == pointingList.column(0).size(), AipsError);
       ScalarMeasColumn<MEpoch> timeColumn_;
       timeColumn_.attach(*sortedMS, "TIME");
