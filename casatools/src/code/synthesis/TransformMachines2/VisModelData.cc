@@ -27,7 +27,6 @@
 //# $Id$
 
 
-#include <casacore/casa/Utilities/CountedPtr.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/OS/Timer.h>
@@ -80,7 +79,7 @@ using namespace casacore;
 using namespace casa::vi;
   VisModelData::VisModelData(): clholder_p(0), ftholder_p(0), flatholder_p(0), version_p(-1){
   
-  cft_p=new SimpleComponentFTMachine();
+  cft_p=std::shared_ptr<casa::refim::ComponentFTMachine>(new SimpleComponentFTMachine());
   }
 
   VisModelData::~VisModelData(){
@@ -1077,7 +1076,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 	    indexft=ftholder_p.nelements();
 	    ftholder_p.resize(indexft+1, false, true);
 	    ftholder_p[indexft].resize(1);
-	    ftholder_p[indexft][0]=NEW_FT(ftrec.asRecord("container"));
+	    ftholder_p[indexft][0]=std::shared_ptr<casa::refim::FTMachine>(NEW_FT(ftrec.asRecord("container")));
 	    if(!(ftholder_p[indexft][0]))
 	      throw(AipsError("Unknown FTMachine saved in virtual model"));
 	    ftholder_p[indexft][0]->initMaps(vb);
@@ -1128,7 +1127,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 	    indexcl=clholder_p.nelements();
 	    clholder_p.resize(indexcl+1, false, true);
 	    clholder_p[indexcl].resize(1);
-	    clholder_p[indexcl][0]=new ComponentList();
+	    clholder_p[indexcl][0]=std::shared_ptr<casa::ComponentList>(new ComponentList());
 	    String err;
 	    if(!((clholder_p[indexcl][0])->fromRecord(err, clrec.asRecord("container"))))
 	      throw(AipsError("Component model failed to load for field "+String::toString(fields)));
@@ -1224,7 +1223,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 
 
 
-  void VisModelData::getMatchingMachines(Vector<CountedPtr<FTMachine> >& ft, Vector<CountedPtr<ComponentList> >& cl, const vi::VisBuffer2& vb){
+  void VisModelData::getMatchingMachines(Vector<std::shared_ptr<FTMachine> >& ft, Vector<std::shared_ptr<ComponentList> >& cl, const vi::VisBuffer2& vb){
     if(isVersion2()){
       Vector<Vector<Int> > combindx;
       getUniqueIndicesComb(vb, combindx);
@@ -1315,7 +1314,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 		  indexft=ftholder_p.nelements();
 		  ftholder_p.resize(indexft+1, false, true);
 		  ftholder_p[indexft].resize(1);
-		  ftholder_p[indexft][0]=NEW_FT(ftrec.asRecord("container"));
+		  ftholder_p[indexft][0]=std::shared_ptr<casa::refim::FTMachine>(NEW_FT(ftrec.asRecord("container")));
 		  if(!( ftholder_p[indexft][0]))
 		    throw(AipsError("Unsupported FTMachine found in virtual MODEL_DATA column")); 
 		  ftholder_p[indexft][0]->initMaps(vb);
@@ -1366,7 +1365,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 		      indexcl=clholder_p.nelements();
 		      clholder_p.resize(indexcl+1, false, true);
 		      clholder_p[indexcl].resize(1);
-		      clholder_p[indexcl][0]=new ComponentList();
+		      clholder_p[indexcl][0]=std::shared_ptr<casa::ComponentList>(new ComponentList());
 		      String err;
 		      if(!((clholder_p[indexcl][0])->fromRecord(err, clrec.asRecord("container"))))
 			throw(AipsError("Component model failed to load for field "+String::toString(clcombind.column(0))));
@@ -1444,10 +1443,10 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
   
   Bool VisModelData::getModelVis(VisBuffer2& vb){
 
-    //Vector<CountedPtr<ComponentList> >cl=getCL(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
-    //Vector<CountedPtr<FTMachine> > ft=getFT(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
-    Vector<CountedPtr<ComponentList> >cl(0);
-    Vector<CountedPtr<FTMachine> > ft(0);
+    //Vector<std::shared_ptr<ComponentList> >cl=getCL(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
+    //Vector<std::shared_ptr<FTMachine> > ft=getFT(vb.msId(), vb.fieldId()(0), vb.spectralWindows()(0));
+    Vector<std::shared_ptr<ComponentList> >cl(0);
+    Vector<std::shared_ptr<FTMachine> > ft(0);
     getMatchingMachines(ft, cl, vb);
     //Fill the buffer with 0.0; also prevents reading from disk if MODEL_DATA exists
     ///Oh boy this is really dangerous...
@@ -1459,7 +1458,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
     if( cl.nelements()>0){
       //     cerr << "In cft " << cl.nelements() << endl;
       for (uInt k=0; k < cl.nelements(); ++k)
-	if(!cl[k].null()){
+	if(cl[k] != nullptr){
 	  cft_p->get(vb, *(cl[k]), -1); 
 	  //cerr << "max " << max(vb.visCubeModel()) << endl;
 	  //cout << "max " << max(vb.visCubeModel()) << endl;
@@ -1472,7 +1471,7 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
 	tmpModel.assign(vb.visCubeModel());
       Bool allnull=true;
       for (uInt k=0; k < ft.nelements(); ++k){
-	if(!ft[k].null()){
+	if(ft[k] != nullptr){
 	  if(k >0) vb.setVisCubeModel(Cube<Complex> (vb.nCorrelations(), vb.nChannels(), vb.nRows(), Complex(0.0)));
     
 	  ft[k]->get(vb, -1);
@@ -1510,27 +1509,27 @@ void VisModelData::putModel(const MeasurementSet& thems, const RecordInterface& 
   }
 
 
-  Vector<CountedPtr<ComponentList> > VisModelData::getCL(const Int msId, const Int fieldId, const Int spwId){
+  Vector<std::shared_ptr<ComponentList> > VisModelData::getCL(const Int msId, const Int fieldId, const Int spwId){
     if(!hasModel(msId, fieldId, spwId))
-      return Vector<CountedPtr<ComponentList> >(0);
+      return Vector<std::shared_ptr<ComponentList> >(0);
     Int indx=clindex_p(spwId, fieldId, msId);
     //  cerr << "indx " << indx << "   " << clholder_p[indx].nelements() <<  " spw " << spwId << " field " << fieldId << endl;
     if(indx <0)
-      return Vector<CountedPtr<ComponentList> >(0);
+      return Vector<std::shared_ptr<ComponentList> >(0);
     // cerr << "CL " << clholder_p[indx][0]->summarize(0) << endl;
     return clholder_p[indx];
 	
 
   }
 
-  Vector<CountedPtr<FTMachine> >VisModelData::getFT(const Int msId, const Int fieldId, Int spwId){
+  Vector<std::shared_ptr<FTMachine> >VisModelData::getFT(const Int msId, const Int fieldId, Int spwId){
 
     if(!hasModel(msId, fieldId, spwId))
-      return Vector<CountedPtr<FTMachine> >(0);
+      return Vector<std::shared_ptr<FTMachine> >(0);
     Int indx=ftindex_p(spwId, fieldId, msId);
     //cerr << "indx " << indx << endl;
     if(indx <0)
-      return Vector<CountedPtr<FTMachine> >(0);
+      return Vector<std::shared_ptr<FTMachine> >(0);
     return ftholder_p[indx];
   }
 

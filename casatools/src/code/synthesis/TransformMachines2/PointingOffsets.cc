@@ -85,7 +85,7 @@ namespace casa{
     Vector<Vector<double> >antOffsets;
     storeImageParams(image,vb);
 
-    if (epJ_p.null())
+    if (epJ_p == nullptr)
       {
 	int numRow_p = vb.nRows();
 	antOffsets.resize(numRow_p); // The array is resized to fit for a given vb

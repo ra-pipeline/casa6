@@ -33,7 +33,6 @@
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/Array.h>
-#include <casacore/casa/Utilities/CountedPtr.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
 #include <synthesis/TransformMachines2/CFBuffer.h>
@@ -47,7 +46,7 @@ namespace casa{
 
     VB2CFBMap::VB2CFBMap(): vb2CFBMap_p(), cfPhaseGrad_p(), baselineType_p(), vectorPhaseGradCalculator_p(), doPointing_p(false), cachedFieldId_p(-1), vbRow2BLMap_p(), vbRows_p(0), sigmaDev(2), cachedCFBPtr_p(), maxCFShape_p(2), timer_p(),computePhaseScreen_p(true)
     {
-      baselineType_p = new BaselineType();
+      baselineType_p = std::shared_ptr<casa::refim::BaselineType>(new BaselineType());
       needsNewPOPG_p = false;
       needsNewFieldPG_p = false;
       totalCost_p=totalVB_p = 0.0;
@@ -72,7 +71,7 @@ namespace casa{
       return *this;
     };
 
-    // void VB2CFBMap::setPhaseGradPerRow(const CountedPtr<PointingOffsets>& pointingOffset,
+    // void VB2CFBMap::setPhaseGradPerRow(const std::shared_ptr<PointingOffsets>& pointingOffset,
     // 				       const std::shared_ptr<CFBuffer>& cfb,
     // 				       const vi::VisBuffer2& vb,
     // 				       const int& row)
@@ -122,7 +121,7 @@ namespace casa{
 				    const Quantity& dPA,
 				    const Vector<Int>& /*dataChan2ImChanMap*/,
 				    const Vector<Int>& /*dataPol2ImPolMap*/,
-				    const CountedPtr<PointingOffsets>& pointingOffsets_p)
+				    const std::shared_ptr<PointingOffsets>& pointingOffsets_p)
     //const Bool& /*doPointing*/)
     {
       //    VBRow2CFMapType& vbRow2CFMap_p,
@@ -297,7 +296,7 @@ namespace casa{
 	  // baselines will map to a single antenna-type pair.
 	  //
 	  
-	  CountedPtr<CFBuffer> cfb_l;
+	  std::shared_ptr<CFBuffer> cfb_l;
 	  try
 	    {
 	      cfb_l = cfs.getCFBuffer(pa, dPA, ant1Type, ant2Type);
@@ -368,7 +367,7 @@ namespace casa{
       return statusCode;
     }
 
-    Matrix<Complex> VB2CFBMap::setBLPhaseGrad(const CountedPtr<PointingOffsets>& pointingOffsets_p ,
+    Matrix<Complex> VB2CFBMap::setBLPhaseGrad(const std::shared_ptr<PointingOffsets>& pointingOffsets_p ,
 					      const vi::VisBuffer2& vb,
 					      const int& row,
 					      const double& /*sigmaDev*/)
@@ -415,9 +414,9 @@ namespace casa{
 	      // cerr<<"vbRow2BLMap_p [row] doP=T "<< vbRow2BLMap_p[row] << " " <<row << " " << maxVB2BLMap+1 << endl;
 	      // vectorPhaseGradCalculator_p.resize(vbRow2BLMap_p[myrow]+1,true); // Revisit this.
 	      for (unsigned int i=0;i<vectorPhaseGradCalculator_p.nelements(); i++)
-		if (vectorPhaseGradCalculator_p[i].null())
+		if (vectorPhaseGradCalculator_p[i] == nullptr)
 		  {
-		    vectorPhaseGradCalculator_p[i]=new PhaseGrad();
+		    vectorPhaseGradCalculator_p[i]=std::shared_ptr<casa::refim::PhaseGrad>(new PhaseGrad());
 		    vectorPhaseGradCalculator_p[i]->needCFPhaseGrad_p=computePhaseScreen_p;
 		    // blNeedsNewPOPG_p[i] = true;
 		  }
@@ -453,8 +452,8 @@ namespace casa{
 	    {
 	      //	    cerr<<"vbRow2BLMap_p [row] doP=F "<< vbRow2BLMap_p[myrow] << " " <<myrow <<endl;
 	      vectorPhaseGradCalculator_p.resize(1);
-	      if (vectorPhaseGradCalculator_p[myrow].null())
-		vectorPhaseGradCalculator_p[myrow]=new PhaseGrad();
+	      if (vectorPhaseGradCalculator_p[myrow] == nullptr)
+		vectorPhaseGradCalculator_p[myrow]=std::shared_ptr<casa::refim::PhaseGrad>(new PhaseGrad());
 	      vectorPhaseGradCalculator_p[myrow]->needCFPhaseGrad_p=computePhaseScreen_p;
 	    }
 	  // vectorPhaseGradCalculator_p[vbRow2BLMap_p[myrow]]->ComputeFieldPointingGrad(pointingOffsets_p,cfb,vb,0);    

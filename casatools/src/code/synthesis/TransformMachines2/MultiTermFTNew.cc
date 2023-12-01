@@ -79,7 +79,7 @@ using namespace casa::vi;
   //---------------------------------------------------------------------- 
   //-------------------- constructors and descructors ---------------------- 
   //---------------------------------------------------------------------- 
-  MultiTermFTNew::MultiTermFTNew(CountedPtr<FTMachine>&subftm,  Int nterms, Bool forward)
+  MultiTermFTNew::MultiTermFTNew(std::shared_ptr<FTMachine>&subftm,  Int nterms, Bool forward)
     :FTMachine(), nterms_p(nterms), 
      reffreq_p(0.0), imweights_p(Matrix<Float>(0,0)), machineName_p("MultiTermFTNew")
      //     donePSF_p(false)
@@ -168,10 +168,10 @@ using namespace casa::vi;
     
   }
   
-  CountedPtr<FTMachine> MultiTermFTNew::getNewFTM(const CountedPtr<FTMachine>& ftm)
+  std::shared_ptr<FTMachine> MultiTermFTNew::getNewFTM(const std::shared_ptr<FTMachine>& ftm)
   {
 
-    return ftm->cloneFTM();
+    return std::shared_ptr<casa::refim::FTMachine>(ftm->cloneFTM());
 
     /*
     if(ftm->name()=="GridFT")
@@ -307,10 +307,10 @@ using namespace casa::vi;
   //----------------------  Prediction and De-gridding -----------------------------------
   //---------------------------------------------------------------------------------------------------
 
-//  void MultiTermFTNew::initializeToVis(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<Float> *> & modelImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
+//  void MultiTermFTNew::initializeToVis(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec,PtrBlock<SubImage<Float> *> & modelImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec,Block<Matrix<Float> >& weightsVec, const VisBuffer& vb)
   
 void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
-				     CountedPtr<SIImageStore> imstore)
+				     std::shared_ptr<SIImageStore> imstore)
 {
   
   // Convert Stokes planes to correlation planes..
@@ -383,9 +383,9 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
   //----------------------  Gridding --------------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
 
-///  void MultiTermFTNew::initializeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageV
+///  void MultiTermFTNew::initializeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageV
 //ec, Block<Matrix<Float> >& weightsVec, const VisBuffer& vb, const Bool dopsf)
- Long MultiTermFTNew::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+ Long MultiTermFTNew::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
    Long mem=0;
    for(uInt k=0; k < subftms_p.nelements(); ++k){
 
@@ -397,7 +397,7 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
 
   void MultiTermFTNew::initializeToSkyNew(const Bool dopsf, 
 					const VisBuffer2& vb,
-					CountedPtr<SIImageStore> imstore)
+					std::shared_ptr<SIImageStore> imstore)
 {
   
   // If PSF is already done, don't ask again !
@@ -468,11 +468,11 @@ void MultiTermFTNew::initializeToVisNew(const VisBuffer2& vb,
   
   //----------------------------------------------------------------------
 
-//  void MultiTermFTNew::finalizeToSky(Block<CountedPtr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
+//  void MultiTermFTNew::finalizeToSky(Block<std::shared_ptr<ImageInterface<Complex> > > & compImageVec, PtrBlock<SubImage<Float> *> & resImageVec, PtrBlock<SubImage<Float> *>& weightImageVec, PtrBlock<SubImage<Float> *>& fluxScaleVec, Bool dopsf, Block<Matrix<Float> >& weightsVec, const VisBuffer& /*vb*/)
 
 void MultiTermFTNew::finalizeToSkyNew(Bool dopsf, 
 				   const VisBuffer2& /*vb*/,
-				   CountedPtr<SIImageStore> imstore  )			
+				   std::shared_ptr<SIImageStore> imstore  )			
   {
     
     // Collect images and weights from all FTMs
@@ -631,8 +631,8 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
     for(Int tix=0;tix<nftms;tix++)
       {
 	Record subFTMRec=inRec.asRecord("subftm_"+String::toString(tix));
-	subftms_p[tix]=VisModelData::NEW_FT(subFTMRec);
-	if(subftms_p[tix].null())
+	subftms_p[tix]=std::shared_ptr<casa::refim::FTMachine>(VisModelData::NEW_FT(subFTMRec));
+	if(subftms_p[tix] == nullptr)
 	  throw(AipsError("Could not recover from record term "+String::toString(tix)+" ftmachine"));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));
 	if(!retval) throw(AipsError("Could not recover term "+String::toString(tix)+" ftmachine; \n Error being "+error));
