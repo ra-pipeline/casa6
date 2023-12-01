@@ -68,7 +68,7 @@ namespace casa{
   {
     if (imShape.nelements() > CFDefs::NWPOS)
       resize(imShape(CFDefs::NWPOS), retainValues);
-    if ((imShape.nelements() > 0) && (!data.null()))
+    if ((imShape.nelements() > 0) && (data != nullptr))
       data->resize(imShape,retainValues);
   }
 } // end casa namespace

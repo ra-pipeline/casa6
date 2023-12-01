@@ -83,9 +83,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------
   //
   AWProjectWBFT::AWProjectWBFT(Int nWPlanes, Long icachesize, 
-			       CountedPtr<CFCache>& cfcache,
-			       CountedPtr<ConvolutionFunction>& cf,
-			       CountedPtr<VisibilityResamplerBase>& visResampler,
+			       std::shared_ptr<CFCache>& cfcache,
+			       std::shared_ptr<ConvolutionFunction>& cf,
+			       std::shared_ptr<VisibilityResamplerBase>& visResampler,
 			       Bool applyPointingOffset,
 			       vector<float> pointingOffsetSigDev,
 			       Bool doPBCorr,
@@ -556,7 +556,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (!avgPBReady_p)
       {
 	// Make a copy of the re-sampler and set it up.
-	if (visResamplerWt_p.null()) visResamplerWt_p = visResampler_p->clone();
+	if (visResamplerWt_p == nullptr) visResamplerWt_p = std::shared_ptr<casa::refim::VisibilityResamplerBase>(visResampler_p->clone());
 	visResamplerWt_p = visResampler_p;
 	visResamplerWt_p->setMaps(chanMap, polMap);
 	if (useDoubleGrid_p)
@@ -762,13 +762,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
  }
   
-  void AWProjectWBFT::setCFCache(CountedPtr<CFCache>& cfc, const Bool resetCFC) 
+  void AWProjectWBFT::setCFCache(std::shared_ptr<CFCache>& cfc, const Bool resetCFC) 
   {
     if (resetCFC) cfCache_p = cfc;
-    if (!cfCache_p.null())
+    if (cfCache_p != nullptr)
       {
-	cfs2_p = CountedPtr<CFStore2>(&cfCache_p->memCache2_p[0],false);//new CFStore2;
-	cfwts2_p =  CountedPtr<CFStore2>(&cfCache_p->memCacheWt2_p[0],false);//new CFStore2;
+	cfs2_p = std::shared_ptr<CFStore2>(&cfCache_p->memCache2_p[0],[](CFStore2*){}); // Shared_ptr not deleted//new CFStore2;
+	cfwts2_p =  std::shared_ptr<CFStore2>(&cfCache_p->memCacheWt2_p[0],[](CFStore2*){}); // Shared_ptr not deleted//new CFStore2;
 	
 	avgPBReady_p=false;
       }

@@ -488,12 +488,12 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
 }
 
 String BriggsCubeWeightor::makeScratchImagingWeightTable(
-    CountedPtr<Table> &weightTable, const String &filetag) {
+    std::shared_ptr<Table> &weightTable, const String &filetag) {
 
   // String wgtname=File::newUniqueName(".", "IMAGING_WEIGHT").absoluteName();
   String wgtname = Path("IMAGING_WEIGHT_" + filetag).absoluteName();
   if (Table::isReadable(wgtname)) {
-    weightTable = new Table(wgtname, Table::Update);
+    weightTable = std::shared_ptr<casacore::Table>(new Table(wgtname, Table::Update));
     if (weightTable->nrow() > 0)
       return wgtname;
     weightTable = nullptr;
@@ -516,7 +516,7 @@ String BriggsCubeWeightor::makeScratchImagingWeightTable(
   newtab.bindColumn("ROWID", aipsStMan);
   TiledShapeStMan tiledStMan("TiledImagingWeight", IPosition(2, 50, 500));
   newtab.bindColumn("IMAGING_WEIGHT", tiledStMan);
-  weightTable = new Table(newtab);
+  weightTable = std::shared_ptr<casacore::Table>(new Table(newtab));
   // weightTable->markForDelete();
   return wgtname;
 }
@@ -673,7 +673,7 @@ void BriggsCubeWeightor::weightUniform(Matrix<Float> &imweight,
 
   // cout << "BriggsCubeWeightor::weightUniform" << endl;
 
-  if (!wgtTab_p.null())
+  if (wgtTab_p != nullptr)
     return readWeightColumn(imweight, vb);
 
   if (multiFieldMap_p.size() == 0)
@@ -896,7 +896,7 @@ void BriggsCubeWeightor::initializeFTMachine(
     d2_p[index] = Vector<Float>(nchan, 0.0);
   }
   ft_p[index] =
-      new refim::GridFT(Long(1000000), Int(200), "BOX", 1.0, true, false);
+      std::shared_ptr<casa::refim::GridFT>(new refim::GridFT(Long(1000000), Int(200), "BOX", 1.0, true, false));
   Int tmpInt;
   inRec.get("freqinterpmethod", tmpInt);
   freqInterpMethod_p =
@@ -911,8 +911,8 @@ void BriggsCubeWeightor::initializeFTMachine(
         "BriggsCubeWeightor could not get the state of the ftmachine:" +
         error));
   // remember to make the stokes I
-  grids_p[index] = new TempImage<Float>(templateimage.shape(),
-                                        templateimage.coordinates(), 0.0);
+  grids_p[index] = std::shared_ptr<casacore::ImageInterface<float>>(new TempImage<Float>(templateimage.shape(),
+                                        templateimage.coordinates(), 0.0));
 }
 void BriggsCubeWeightor::cube2Matrix(const Cube<Bool> &fcube,
                                      Matrix<Bool> &fMat) {

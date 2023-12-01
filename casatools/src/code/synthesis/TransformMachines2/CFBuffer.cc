@@ -66,9 +66,9 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //
-  CountedPtr<CFBuffer> CFBuffer::clone()
+  std::shared_ptr<CFBuffer> CFBuffer::clone()
   {
-    CountedPtr<CFBuffer> clone=new CFBuffer();
+    std::shared_ptr<CFBuffer> clone=std::shared_ptr<casa::refim::CFBuffer>(new CFBuffer());
     clone->setParams(*this);
 
     IPosition shp(cfCells_p.shape());
@@ -77,7 +77,7 @@ namespace casa{
     // clone->show("####CLONE: ",cerr);
     return clone;
   }
-  void CFBuffer::allocCells(const Cube<CountedPtr<CFCell> >& cells)
+  void CFBuffer::allocCells(const Cube<std::shared_ptr<CFCell> >& cells)
   {
     IPosition shp(cells.shape());
     for (Int i=0;i < shp[0]; i++)
@@ -158,8 +158,8 @@ namespace casa{
 	  for(uInt prow=0;prow<muellerElements_p.nelements();prow++)
 	    for(uInt pcol=0;pcol<muellerElements_p(prow).nelements();pcol++)
 	      {
-		if (cfCells_p(i,j,k).null()) cfCells_p(i,j,k) = new CFCell;
-		if (cfCells_p(i,j,k)->storage_p.null()) cfCells_p(i,j,k)->storage_p=new Array<TT>;
+		if (cfCells_p(i,j,k) == nullptr) cfCells_p(i,j,k) = std::shared_ptr<casa::CFCell>(new CFCell);
+		if (cfCells_p(i,j,k)->storage_p == nullptr) cfCells_p(i,j,k)->storage_p=std::shared_ptr<casacore::Array<std::complex<float>>>(new Array<TT>);
 		cfCells_p(i,j,k)->freqValue_p = freqValues(i);
 		cfCells_p(i,j,k)->freqIncr_p = freqIncr;
 		cfCells_p(i,j,k)->wValue_p = wValues(j);
@@ -322,7 +322,7 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template<class T>  Array<T>& CFBuffer<T>::
-  CountedPtr<CFCell>& CFBuffer::getCFCellPtr(const Int& i/*FreqNdx*/, const Int& j/*WNdx*/, const Int& k/*MuellerNdx*/)
+  std::shared_ptr<CFCell>& CFBuffer::getCFCellPtr(const Int& i/*FreqNdx*/, const Int& j/*WNdx*/, const Int& k/*MuellerNdx*/)
   {
     // IPosition shp=cfCells_p.shape();
     // if (cfHitsStats.shape().product()==0)
@@ -348,7 +348,7 @@ namespace casa{
   //---------------------------------------------------------------
   //
   //  template <class T>  Array<T>& CFBuffer<T>
-  CountedPtr<CFCell>& CFBuffer::getCFCellPtr(const Double& freqVal, 
+  std::shared_ptr<CFCell>& CFBuffer::getCFCellPtr(const Double& freqVal, 
 					     const Double& wValue, 
 					     const Int & muellerElement)
   {
@@ -620,7 +620,7 @@ namespace casa{
     Bool dummy;
     Int n=cfCells_p.nelements();
     if (doAlloc) st.CFBStorage = (CFCStruct *)malloc(n*sizeof(CFCStruct));
-    CountedPtr<CFCell> *cfstore=cfCells_p.getStorage(dummy);
+    std::shared_ptr<CFCell> *cfstore=cfCells_p.getStorage(dummy);
     for (int i=0;i<n;i++)
       {
 	//	  st.CFBStorage[i]=(CFCStruct *)malloc(sizeof(CFCStruct));

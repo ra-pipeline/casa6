@@ -188,7 +188,7 @@ namespace casa{
 		for (Int inu=0; inu<cfbShp[0]; inu++)
 		  {
 		    CFCell& cc=cfb(inu,iw,ipol);
-		    if (!cc.storage_p.null())
+		    if (cc.storage_p != nullptr)
 		      log_l << cfb(inu, iw, ipol).xSupport_p << " ";
 		  }
 		log_l << LogIO::NORMAL1;
@@ -879,7 +879,7 @@ namespace casa{
   void CFCache::cacheConvFunction(const Float pa, CFStore& cfs, 
 				  String nameQualifier,Bool savePA)
   {
-    if (cfs.data.null())
+    if (cfs.data != nullptr)
       throw(SynthesisError(LogMessage("Won't cache a NULL CFStore",
 				      LogOrigin("CFCache::cacheConvFunction")).message()));
     CoordinateSystem ftcoords;
@@ -1152,7 +1152,7 @@ namespace casa{
     if (Dir.length() == 0) 
       throw(SynthesisFTMachineError("Cache dir. name not set"));
       
-    if (where < (Int)convFuncCache.nelements() && (!convFuncCache[where].data.null())) 
+    if (where < (Int)convFuncCache.nelements() && (convFuncCache[where].data != nullptr)) 
       return MEMCACHE;
 
     Int wConvSize, polInUse=2;
@@ -1200,7 +1200,7 @@ namespace casa{
 	    polInUse = tmp.shape()(2);
 	    IPosition ts=tmp.shape(),ndx(4,0,0,0,0),ts2(4,0,0,0,0);
 	    Array<Complex> imBuf=tmp.get();
-	    if (convFuncCache[where].data.null())
+	    if (convFuncCache[where].data != nullptr)
 	      cfBuf.resize(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	    //	      cfBuf = new CFType(IPosition(4,ts(0),ts(1), wConvSize,polInUse));
 	

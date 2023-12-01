@@ -163,7 +163,7 @@ namespace casa{
 
 
   Matrix<vector<int> > BaselineType::findAntennaGroups(const vi::VisBuffer2& vb, 
-						      const CountedPtr<PointingOffsets>& pointingOffsets_p, 
+						      const std::shared_ptr<PointingOffsets>& pointingOffsets_p, 
 						      const double& sigmaDev)
     {
       if (doPointing_p==false) return antennaGroups_p;
