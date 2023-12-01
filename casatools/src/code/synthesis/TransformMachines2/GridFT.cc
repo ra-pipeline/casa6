@@ -214,7 +214,7 @@ GridFT::GridFT(const GridFT& other) : FTMachine(), machineName_p("GridFT")
   }
 
   //===============================
- Long GridFT::estimateRAM(const CountedPtr<SIImageStore>& imstor){
+ Long GridFT::estimateRAM(const std::shared_ptr<SIImageStore>& imstor){
    Long mem=FTMachine::estimateRAM(imstor);
    mem=mem*padding_p*padding_p;
    return mem;
@@ -1404,7 +1404,7 @@ Bool GridFT::fromRecord(String& error,
   ///setup some of the parameters if there is an image
   if(inRec.isDefined("image") || inRec.isDefined("diskimage"))
     init();
-  /*if(!cmplxImage_p.null()){
+  /*if(!cmplxImage_p == nullptr){
     //FTMachine::fromRecord would have recovered the image
     // Might be changing the shape of sumWeight
 
