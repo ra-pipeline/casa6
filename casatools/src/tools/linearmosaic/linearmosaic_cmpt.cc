@@ -125,31 +125,31 @@ bool linearmosaic::setlinmostype(const  string& linmostype){
 
 	  if(images.nelements() != weightimages.nelements())
 		  throw(AipsError("number of images and weightimages not equal"));
-	  Vector<CountedPtr<ImageInterface<Float> > > im(images.nelements()), wgt(images.nelements());
+	  Vector<std::shared_ptr<ImageInterface<Float> > > im(images.nelements()), wgt(images.nelements());
 	  for (uInt k=0; k < images.nelements(); ++k){
 
           if(wgttype==1){
-        	  wgt[k]=new casacore::PagedImage<Float>(weightimages[k]);
+        	  wgt[k]=std::shared_ptr<casacore::ImageInterface<float>>(new casacore::PagedImage<Float>(weightimages[k]));
           }
           else if(wgttype==2){
         	  PagedImage<Float>tmp(weightimages[k]);
-        	  wgt[k]=new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates());
+        	  wgt[k]=std::shared_ptr<casacore::ImageInterface<float>>(new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates()));
         	  wgt[k]->copyData((LatticeExpr<Float>)(sqrt(abs(tmp))));
 		  if(tmp.getDefaultMask() != "")
 		    casa::Imager::copyMask(*wgt[k], tmp,  tmp.getDefaultMask());
           }
 	  if(imagewgttype==1)
-	    im[k]=new casacore::PagedImage<Float>(images[k]);
+	    im[k]=std::shared_ptr<casacore::ImageInterface<float>>(new casacore::PagedImage<Float>(images[k]));
 	  else if(imagewgttype==0){
 	    PagedImage<Float>tmp(images[k]);
-	    im[k]=new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates());
+	    im[k]=std::shared_ptr<casacore::ImageInterface<float>>(new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates()));
 	    im[k]->copyData((LatticeExpr<Float>)(tmp*(*wgt[k])));
 	    if(tmp.getDefaultMask() != "")
 	      casa::Imager::copyMask(*im[k], tmp,  tmp.getDefaultMask());
 	  }
 	  else if(imagewgttype==2){
 	    PagedImage<Float>tmp(images[k]);
-	    im[k]=new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates());
+	    im[k]=std::shared_ptr<casacore::ImageInterface<float>>(new casacore::TempImage<Float>(tmp.shape(), tmp.coordinates()));
 	    im[k]->copyData((LatticeExpr<Float>)(iif(*(wgt[k]) > (0.0),
 						     (tmp/(*wgt[k])), 0)));
 	    if(tmp.getDefaultMask() != "")
