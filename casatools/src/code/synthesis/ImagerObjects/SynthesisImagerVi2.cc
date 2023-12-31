@@ -1,5 +1,5 @@
 //# SynthesisImagerVi2.cc: Implementation of SynthesisImager.h
-//# Copyright (C) 1997-2019
+//# Copyright (C) 1997-2021
 //# Associated Universities, Inc. Washington DC, USA.
 //# This library is free software; you can redistribute it and/or modify it
 //# under the terms of the GNU General Public License as published by
@@ -81,11 +81,12 @@
 #include <synthesis/TransformMachines2/AWProjectFT.h>
 #include <synthesis/TransformMachines2/HetArrayConvFunc.h>
 #include <synthesis/TransformMachines2/MosaicFTNew.h>
+#include <synthesis/TransformMachines2/AWPLPG.h>
 #include <synthesis/TransformMachines2/MultiTermFTNew.h>
-#include <synthesis/TransformMachines2/AWProjectWBFTNew.h>
+#include <synthesis/TransformMachines2/AWProjectFT.h>
+#include <synthesis/TransformMachines2/AWProjectWBFTHPG.h>
+#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
-//#include <synthesis/TransformMachines2/AWConvFuncEPJones.h>
-#include <synthesis/TransformMachines2/NoOpATerm.h>
 #include <synthesis/TransformMachines2/SDGrid.h>
 #include <synthesis/TransformMachines/WProjectFT.h>
 #include <synthesis/TransformMachines2/BriggsCubeWeightor.h>
@@ -98,6 +99,9 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <iomanip>
+
+#include <chrono>
+#include <thread>
 #include <synthesis/Parallel/Applicator.h>
 
 using namespace std;
@@ -123,6 +127,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if(mss_p[k])
 	delete mss_p[k];
     }
+     
+    //if(gridparsVec_p[0].ftmachine=="awphpg")
+    //  hpg::finalize();
       SynthesisUtilMethods::getResource("End Run");
 }
 
@@ -152,7 +159,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      
 	      String mes=x.getMesg();
 	      if(mes.contains("FilebufIO::readBlock") || mes.contains("SOURCE")){
-		sleep(0.05);
+		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 		os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
 	      }
 	      else
@@ -598,7 +605,8 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 	
 
 	os << "Define image coordinates for [" << impars.imageName << "] : " << LogIO::POST;
-
+	//    cerr <<  "DEFIM " <<  gridpars_p.ftmachine <<  endl;
+	//    cerr <<  "###### gridpars compute " <<  gridpars.computePAStep <<  "   " <<  gridpars_p.computePAStep <<  endl;
 	csys = impars_p.buildCoordinateSystem( *vi_p, channelSelections_p, mss_p );
 	//use the location defined for coordinates frame;
 	mLocation_p=impars_p.obslocation;
@@ -652,9 +660,10 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 	os << "Set Gridding options for [" << impars_p.imageName << "] with ftmachine : " << gridpars.ftmachine << LogIO::POST;
 
 	itsVpTable=gridpars.vpTable;
-	itsMakeVP= ( gridpars.ftmachine.contains("mosaicft") ||
-		             gridpars.ftmachine.contains("awprojectft") )?False:True;
 
+	itsMakeVP= ( gridpars.ftmachine.contains("mosaicft") ||
+                     (gridpars.ftmachine.at(0,3)=="awp") )?False:True;
+       
 	//cerr << "DEFINEimage " << impars_p.toRecord() << endl; 				 
 					 
 	createFTMachine(ftm, iftm, gridpars.ftmachine, impars_p.nTaylorTerms, gridpars.mType, 
@@ -700,16 +709,22 @@ Bool SynthesisImagerVi2::defineImage(SynthesisParamsImage& impars,
 	//For now as awproject does not work with the c++ mpi cube gridding make sure it works the old way as mfs
 	//if(gridparsVec_p[0].ftmachine.contains("awproject"))
 	 //  setCubeGridding(False);
-        itsMakeVP= ( gridparsVec_p[0].ftmachine.contains("mosaicft") ||
+    itsMakeVP= ( gridparsVec_p[0].ftmachine.contains("mosaicft") ||
                      (gridparsVec_p[0].ftmachine.at(0,3)=="awp") )?False:True;
+
     return true;
   }
 Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, SynthesisParamsImage& impars, 
 			   const SynthesisParamsGrid& gridpars){
-	
+
+  gridpars_p=gridpars;
 	Int id=itsMappers.nMappers();
     CoordinateSystem csys =imstor->getCSys();
     IPosition imshape=imstor->getShape();
+
+    cerr << "XXXXXXXXXXXXXXXINDEFINEIM shape " << imshape << endl;
+
+
     Int nx=imshape[0], ny=imshape[1];
     if( (id==0) || (nx*ny > itsMaxShape[0]*itsMaxShape[1]))
       {
@@ -1114,7 +1129,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
       if(chanchunks > 1) itsDataLoopPerMapper=true;
       
       AlwaysAssert( ( ( ! (ftm->name()=="MosaicFTNew" && mappertype=="imagemosaic") )  && 
-      		      ( ! (ftm->name()=="AWProjectWBFT" && mappertype=="imagemosaic") )) ,
+		      ( ! (ftm->name()=="AWProjectWBFT" && mappertype=="imagemosaic") )) ,
 		    AipsError );
       //---------------------------------------------
 
@@ -1225,6 +1240,8 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
               // TODO make chanchunks a divisor of nchannels?
 	}
 	nsubcube = nsubcube < 1 ? 1 : nsubcube;
+
+        
         if( (imshape[3] >= nworkers) && (nsubcube < nworkers)){
           nsubcube=nworkers;
           ///TESTOO
@@ -1232,9 +1249,14 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
           //  nsubcube=2*nworkers;
 
         }
-	 else if(imshape[3] < (applicator.numProcs()-1)){
+        else if(imshape[3] < (applicator.numProcs()-1)){
 		nsubcube=imshape[3]; 
-	 }
+        }
+        cerr << "FTM name " << gridpars_p.ftmachine << endl;
+        if(gridpars_p.ftmachine.at(0,3)=="awp")
+          nsubcube=imshape[3];
+        cerr << "SUBCUBE " << nsubcube << " shp  " << imshape[3] << endl;
+        
 	Int chunksize=imshape[3]/nsubcube;
 	Int rem=imshape[3] % nsubcube;
 	//case of nchan < numprocs
@@ -1332,6 +1354,13 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
       vi::VisBuffer2* vb=vi_p->getVisBuffer();
       vi_p->originChunks();
       vi_p->origin();
+      /////////////////////////////////////
+      /////////////////
+      if(gridparsVec_p[0].ftmachine=="awphpg"){
+        //reset the ftmachine as it keeps dying on second run
+        resetAWPHPG();
+      }
+      //////////////////////////////////
       Double numcoh=0;
       for (uInt k=0; k< mss_p.nelements(); ++k)
 	numcoh+=Double(mss_p[k]->nrow());
@@ -1344,6 +1373,8 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
     	itsMappers.initializeGrid(*vi_p,dopsf);
 	SynthesisUtilMethods::getResource("After initGrid for all mappers");
         ////Under some peculiar selection criterion and low channel ms  vb2 seems to return more channels than in spw
+        
+        if (gridparsVec_p[0].ftmachine.at(0,3) != "awp")
         {
           vi_p->originChunks();
           vi_p->origin();
@@ -1353,7 +1384,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
           //cerr << "chans " << nchaninms << "   " << nchannow << endl;
          
           if (nchaninms < nchannow){
-            cerr << "NCHANS ms" << nchaninms << " now " << nchannow << " spw " << spwnow << "   " << vb->spectralWindows() << endl;
+            cerr << "NCHANS ms" << nchaninms << " now " << nchannow << " spw " << spwnow << "   " << vb->spectralWindows()[0] << endl;
             throw(AipsError("A nasty Visbuffer2 error occured...wait for CNGI"));
           }
         }
@@ -1371,12 +1402,13 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 			  { Cube<Complex> mod(vb->nCorrelations(), vb->nChannels(), vb->nRows(), Complex(0.0));
 			    vb->setVisCubeModel(mod); 
 			  }
-			  itsMappers.degrid(*vb, savevirtualmodel );
-			  if(savemodelcolumn && writeAccess_p ){	
-				const_cast<MeasurementSet& >((vi_p->ms())).lock(true);
-			    vi_p->writeVisModel(vb->visCubeModel());
-				const_cast<MeasurementSet& >((vi_p->ms())).unlock();
-				
+                          if(gridparsVec_p[0].ftmachine !="awphpg"){
+                            itsMappers.degrid(*vb, savevirtualmodel );
+                            if(savemodelcolumn && writeAccess_p ){	
+                              const_cast<MeasurementSet& >((vi_p->ms())).lock(true);
+                              vi_p->writeVisModel(vb->visCubeModel());
+                              const_cast<MeasurementSet& >((vi_p->ms())).unlock();
+                            }
 			    //static_cast<VisibilityIteratorImpl2 *> (vi_p->getImpl())->writeVisModel(vb->visCubeModel());
 
 			    // Cube<Complex> tt=vb->visCubeModel();
@@ -1411,7 +1443,25 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 
   }// end runMajorCycle
 
- 
+
+
+  void SynthesisImagerVi2::resetAWPHPG(){
+    CountedPtr<refim::FTMachine> theFT=nullptr;
+    CountedPtr<refim::FTMachine> theIFT=nullptr;
+    SynthesisParamsGrid *gp= &(gridparsVec_p[0]);
+    createAWPFTMachine(theFT, theIFT, gp->ftmachine, gp->facets,
+                       gp->wprojplanes, 
+                       gp->padding, gp->useAutoCorr, gp->useDoublePrec,
+                       gp->convFunc, //gridFunction,
+                       gp->aTermOn, gp->psTermOn, gp->mTermOn, gp->wbAWP,
+                       gp->cfCache, gp->usePointing, (gp->pointingOffsetSigDev).tovector(),
+                       gp->doPBCorr, gp->conjBeams, gp->computePAStep,
+                       gp->rotatePAStep, 1000000000,16,imparsVec_p[0].imageName);
+    itsMappers.setFTM2(0, theIFT, true);
+    itsMappers.setFTM2(0, theFT, false);
+    loadMosaicSensitivity();
+
+  }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1724,6 +1774,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 					(itsMappers.imageStore(k))->psf(j)->unlock();
                                         (itsMappers.imageStore(k))->pb()->unlock();
 				}
+                                
 			}
 			else{
 				for(uInt j =0; j <(itsMappers.imageStore(k)->getNTaylorTerms(false)); ++j){
@@ -1746,6 +1797,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 				//(itsMappers.imageStore(k))->releaseLocks();
 			}
                         (itsMappers.imageStore(k))->releaseLocks();   
+
 	}		
 		//Send the working directory as the child and master may be at different places
 		
@@ -1787,7 +1839,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
                 assigned = casa::applicator.nextAvailProcess ( cmc, rank );
 
             }
-
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
             ///send process info
             // put data sel params #1
             applicator.put ( vecSelParsRec );
@@ -2386,7 +2438,7 @@ void SynthesisImagerVi2::unlockMSs()
 
   {
     LogIO os( LogOrigin("SynthesisImagerVi2","createFTMachine",WHERE));
-
+    //    cerr <<  "####FTNAME " <<  ftname <<  endl;
     if(ftname=="gridft"){
       if(facets >1){
 	theFT=new refim::GridFT(cache, tile, gridFunction, mLocation_p, phaseCenter_p, padding, useAutocorr, useDoublePrec);
@@ -2420,6 +2472,11 @@ void SynthesisImagerVi2::unlockMSs()
       //static_cast<WProjectFT &>(*theFT).setConvFunc(sharedconvFunc);
     static_cast<refim::WProjectFT &>(*theIFT).setConvFunc(sharedconvFunc);
     }
+
+    else if ( ftname == "mosaic" || ftname== "mosft" || ftname == "mosaicft" || ftname== "MosaicFT" || ftname == "awp2"){
+
+      createMosFTMachine(theFT, theIFT, padding, useAutocorr, useDoublePrec, rotatePAStep, stokes, conjBeams);
+    } 
     else if ((ftname.at(0,3)=="awp") || (ftname== "mawprojectft") || (ftname == "protoft")) {
       createAWPFTMachine(theFT, theIFT, ftname, facets, wprojplane, 
 			 padding, useAutocorr, useDoublePrec, gridFunction,
@@ -2427,10 +2484,7 @@ void SynthesisImagerVi2::unlockMSs()
 			 usePointing, pointingOffsetSigDev, doPBCorr, conjBeams, computePAStep,
 			 rotatePAStep, cache,tile,imageNamePrefix);
     }
-    else if ( ftname == "mosaic" || ftname== "mosft" || ftname == "mosaicft" || ftname== "MosaicFT"){
-
-      createMosFTMachine(theFT, theIFT, padding, useAutocorr, useDoublePrec, rotatePAStep, stokes, conjBeams);
-    } else if (ftname == "sd") {
+    else if (ftname == "sd") {
       createSDFTMachine(theFT, theIFT, pointingDirCol, skyPosThreshold, doPBCorr, rotatePAStep,
           gridFunction, convSupport, truncateSize, gwidth, jwidth,
           minWeight, clipMinMax, cache, tile, stokes);
@@ -2590,7 +2644,19 @@ void SynthesisImagerVi2::unlockMSs()
     CountedPtr<refim::VisibilityResamplerBase> visResampler;
     //    if (ftmName=="protoft") visResampler = new ProtoVR();
     //elsef
-    visResampler = new refim::AWVisResampler();
+    //cerr << "############ Starting " << ftmName << endl;
+    if (ftmName=="awphpg")
+      {  //hpg::initialize();
+#ifndef USE_HPG
+        throw(AipsError("Code has not been built with gpu libraries"));
+#else
+        cerr << "DOING HPG" << endl;
+        visResampler = new refim::AWVisResamplerHPG(false);
+        visResampler->setModelImage("");
+#endif
+      }
+    else
+      visResampler = new refim::AWVisResampler();
     //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
     //
@@ -2612,14 +2678,24 @@ void SynthesisImagerVi2::unlockMSs()
     // Re-sampler objects.  
     //
     Float pbLimit_l=1e-3;
-
-    theFT = new refim::AWProjectWBFT(wprojPlane, cache/2, 
-			      cfCacheObj, awConvFunc, 
-			      visResampler,
-					/*true */usePointing, pointingOffsetSigDev ,doPBCorr, 
-			      tile, computePAStep, pbLimit_l, true,conjBeams,
-			      useDoublePrec);
-    
+    if(ftmName=="awphpg"){
+      theFT=new refim::AWProjectWBFTHPG(wprojPlane, cache/2, 
+					   cfCacheObj, awConvFunc,
+					   visResampler,
+					   /*true */usePointing, pointingOffsetSigDev, doPBCorr,
+					   tile, computePAStep, pbLimit_l, true,conjBeams,
+					   useDoublePrec);
+      theFT->setPBReady(true);
+    }
+    else{
+      theFT = new refim::AWProjectWBFT(wprojPlane, cache/2,
+				       cfCacheObj, awConvFunc,
+				       visResampler,
+				       /*true */usePointing, pointingOffsetSigDev ,doPBCorr,
+				       tile, computePAStep, pbLimit_l, true,conjBeams,
+				       useDoublePrec);
+    }
+  if(ftmName != "awphpg"){
     cfCacheObj = new refim::CFCache();
     cfCacheObj->setCacheDir(cfCache.data());
     // Get the LAZYFILL setting from the user configuration.  If not
@@ -2628,21 +2704,21 @@ void SynthesisImagerVi2::unlockMSs()
     // With lazy fill ON, CFCache loads the required CFs on-demand
     // from the disk.  And periodically triggers garbage collection to
     // release CFs that aren't required immediately.
-    if(impars_p.mode.contains("cube")){
-      cfCacheObj->setLazyFill(False);
-    }
-    else
-      cfCacheObj->setLazyFill(refim::SynthesisUtils::getenv("CFCache.LAZYFILL",1)==1);
+    //cfCacheObj->setLazyFill(refim::SynthesisUtils::getenv("CFCache.LAZYFILL",1)==1);
+    cfCacheObj->setLazyFill(False);
+
     //    cerr << "Setting wtImagePrefix to " << imageNamePrefix.c_str() << endl;
     cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
     cfCacheObj->initCache2(CFC_VERBOSE);
 
     theFT->setCFCache(cfCacheObj);
-    
-
     Quantity rotateOTF(rotatePAStep,"deg");
-    static_cast<refim::AWProjectWBFT &>(*theFT).setObservatoryLocation(mLocation_p);
     static_cast<refim::AWProjectWBFT &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+    static_cast<refim::AWProjectWBFT &>(*theFT).setObservatoryLocation(mLocation_p);
+  }
+
+   
+   
 
     // theIFT = new AWProjectWBFT(wprojPlane, cache/2, 
     // 			       cfCacheObj, awConvFunc, 
@@ -2653,13 +2729,18 @@ void SynthesisImagerVi2::unlockMSs()
 
     // static_cast<AWProjectWBFT &>(*theIFT).setObservatoryLocation(mLocation_p);
     // static_cast<AWProjectWBFT &>(*theIFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
-
-    theIFT = new refim::AWProjectWBFT(static_cast<refim::AWProjectWBFT &>(*theFT));
+    if(ftmName=="awphpg"){
+      /// the gridder and degridder (for hpg) are the same except it needs to load the modelimage
+      static_cast<refim::AWProjectWBFTHPG &>(*theFT).setObservatoryLocation(mLocation_p);
+      //static_cast<refim::AWProjectWBFTHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+      theIFT = theFT;
+    }
+    else
+      theIFT = new refim::AWProjectWBFT(static_cast<refim::AWProjectWBFT &>(*theFT));
 
     os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
     theFT->setSpwFreqSelection( mssFreqSel_p );
     theIFT->setSpwFreqSelection( mssFreqSel_p );
-    
 
   }
 
@@ -2703,8 +2784,25 @@ void SynthesisImagerVi2::unlockMSs()
     vpman->getvp(rec, telescop);
     */
 
-   refim::VPSkyJones* vps=NULL;
+   refim::VPSkyJones* vps= nullptr;
    //cerr << "rec " << rec << " kpb " << kpb << endl;
+   //cerr <<  "createMOs ftname " <<  gridpars_p.ftmachine <<  endl;
+   if (!gridpars_p.ftmachine.contains("mos")) {
+     cerr <<  "PASTERP " <<  rotatePAStep <<  "   " <<  gridpars_p.computePAStep <<  endl;
+     bool dosquint = (gridpars_p.computePAStep < 180);       //anything beneath 180 deg ...you are not serious about squint correction  
+    //  TESTOO
+    dosquint = False;
+    ///////
+    
+    cerr <<  "Doing AWPLPG" <<   " wprojplanes " << gridpars_p.wprojplanes << endl;
+     theFT = new refim::AWPLPG(vps , gridpars_p.wprojplanes, dosquint, rotatePAStep*(C::pi)/180.0, mLocation_p, stokes, useAutoCorr, useDoublePrec, gridpars_p.usePointing);
+     theIFT = new refim::AWPLPG(vps , gridpars_p.wprojplanes, dosquint, rotatePAStep*(C::pi)/180.0, mLocation_p, stokes, useAutoCorr, useDoublePrec, gridpars_p.usePointing);
+     CountedPtr<refim::SimplePBConvFunc> mospb=new refim::HetArrayConvFunc();
+      static_cast<refim::AWPLPG &>(*theFT).setConvFunc(mospb);
+      static_cast<refim::AWPLPG &>(*theIFT).setConvFunc(mospb);
+      
+   }
+   else{
     if(rec.asString("name")=="COMMONPB" && kpb !=PBMath::UNKNOWN ){
       vps= new refim::VPSkyJones(msc, true, Quantity(rotatePAStep, "deg"), BeamSquint::GOFIGURE, Quantity(360.0, "deg"));
       /////Don't know which parameter has pb threshold cutoff that the user want 
@@ -2734,8 +2832,7 @@ void SynthesisImagerVi2::unlockMSs()
     }
     ///////////////////make sure both FTMachine share the same conv functions.
     theIFT= new refim::MosaicFTNew(static_cast<refim::MosaicFTNew &>(*theFT));
-
-    
+   }
   }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -3035,7 +3132,7 @@ void SynthesisImagerVi2::unlockMSs()
       // useful to extend it to other projection FTMs -- but later.
       // String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
 
-      if (!ftmName.contains("awproject") and
+      if ( !(ftmName.at(0,3)=="awp") &&
 	  !ftmName.contains("multitermftnew")) return;
       //if (!ftmName.contains("awproject")) return;
       
@@ -3047,7 +3144,7 @@ void SynthesisImagerVi2::unlockMSs()
       //cerr << "Path = " << path << endl;
 
       // CountedPtr<AWProjectWBFTNew> tmpFT = new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM))));
-
+      cerr << "@@@@IN making CFCache" << endl; 
 
       Float dPA=360.0,selectedPA=2*360.0;
       if (cfList.nelements() > 0)
@@ -3162,7 +3259,8 @@ void SynthesisImagerVi2::unlockMSs()
       // 	  fftm->setCFCache(cfCacheObj,true);
       // 	}
   }
-    //////////////////
+  //////////////////
+
    bool  SynthesisImagerVi2::makeMosaicSensitivity(){
      ///We will bother with the first image. As A projection style gridding
      ///usually is done on that first image.
@@ -3171,6 +3269,14 @@ void SynthesisImagerVi2::unlockMSs()
      if(!itsMappers.getFTM2(0))
        return False;
      /////////////////
+       /////////////////
+     if(gridparsVec_p[0].ftmachine=="awphpg"){
+       //reset the ftmachine as it keeps dying on second run
+       resetAWPHPG();
+     }
+
+          
+
     vi::VisBuffer2* vb=vi_p->getVisBuffer();
      vi_p->originChunks();
      vi_p->origin();
@@ -3184,6 +3290,11 @@ void SynthesisImagerVi2::unlockMSs()
 
       ///This will initialize weight grid too.
       itsMappers.initializeGrid(*vi_p,True);
+      //These 2 lines are for AWProj ftmachines
+      itsMappers.getFTM2(0)->setPBReady(false);
+      itsMappers.getFTM2(0)->setFTMType(casa::refim::FTMachine::WEIGHT);
+
+
       for (vi_p->originChunks(); vi_p->moreChunks();vi_p->nextChunk())
     	{
           
@@ -3191,7 +3302,8 @@ void SynthesisImagerVi2::unlockMSs()
             {
               if (SynthesisUtilMethods::validate(*vb)!=SynthesisUtilMethods::NOVALIDROWS)
 		    {
-                      itsMappers.getFTM2(0)->gridImgWeights(*vb);
+                      itsMappers.getFTM2(0)->gridImgWeights(*vb);//This just calls AWP::put();
+
                       cohDone += vb->nRows();
                       pm.update(Double(cohDone));
 		    }
@@ -3199,28 +3311,32 @@ void SynthesisImagerVi2::unlockMSs()
     	}
       //now load the images in weight and sumwt
       itsMappers.getFTM2(0)-> finalizeToWeightImage(*vb, imageStore(0));  
+      itsMappers.getFTM2(0)->setPBReady(false);
+
       //cerr << "@@@@@@@MAKING PB " << endl;
       return True;
      
 
    }
-
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  Bool SynthesisImagerVi2::loadMosaicSensitivity(){
+  bool  SynthesisImagerVi2::loadMosaicSensitivity(){
+    if(!itsMappers.getFTM2(0))
+      return False;
     String ftmname=itsMappers.getFTM2(0)->name();
-    
+    //cerr << "########Trying to load PB" << endl;
     if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
       //sumwt has been calcuated
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
-      //cerr << "Done sumwght " << donesumwt << max(itsMappers.imageStore(0)->sumwt()->get()) << endl;
       if(donesumwt){
         IPosition shp=itsMappers.imageStore(0)->weight()->shape();
         CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
-        CountedPtr<TempImage<Float> > wgtim=new TempImage<Float>(shp, cs);
+        CountedPtr<ImageInterface<Float> > wgtim=new TempImage<Float>(shp, cs);
         wgtim->copyData(*(itsMappers.imageStore(0)->weight()));
-        (static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,False)))).setWeightImage(*wgtim);
-        static_cast<refim::FTMachine &>( *(itsMappers.getFTM2(0,True))).setWeightImage(*wgtim);
+        (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,False)))->setWeightImage(*wgtim);
+        (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,True)))->setWeightImage(*wgtim);
+        //cerr <<"@@@@@@@@LOADING PB" << endl;
         return true;
+
       }
 
 

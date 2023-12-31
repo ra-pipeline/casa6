@@ -254,7 +254,8 @@ public:
   std::tuple<TcleanProcessingInfo, casacore::Vector<casacore::Int>, casacore::Vector<casacore::Int> > nSubCubeFitInMemory(const casacore::Int fudge_factor, const casacore::IPosition& imshape, const casacore::Float padding=1.0);
 
   void updateImageBeamSet(casacore::Record& returnRec);
-
+  //HPG FTMachine is not re-entrant so needs to recreate it every time it is needed
+  void resetAWPHPG();
    // Other Options
   //casacore::Block<const casacore::MeasurementSet *> mss_p;
   casacore::CountedPtr<vi::VisibilityIterator2>  vi_p;
