@@ -103,7 +103,7 @@ void createAWPFTMachine(const String ftmName,
   
 {
   LogIO os( LogOrigin("tAWPFTM","createAWPFTMachine",WHERE));
-  
+#ifdef USE_HPG
   if (wprojPlane<=1)
     {
       os << LogIO::NORMAL
@@ -191,7 +191,7 @@ void createAWPFTMachine(const String ftmName,
   // os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
   // theFT->setSpwFreqSelection( mssFreqSel_p );
   // theIFT->setSpwFreqSelection( mssFreqSel_p );
-  
+#endif
 }
 
 //
@@ -423,7 +423,9 @@ Int main(int argc, char **argv)
       // MS and the MSSelection objects are modified.  The selected
       // list of SPW and FIELD IDs are returned as a std::tuple.
       //
+#ifdef USE_HPG
       hpg::initialize();
+#endif
       MSSelection msSelection;
       MS theMS, selectedMS;
       {
@@ -700,7 +702,9 @@ Int main(int argc, char **argv)
       return(1);
     }
   cerr <<"OK" << endl;
+#ifdef USE_HPG
   hpg::finalize();
+#endif
   exit(0);
 }
 
