@@ -345,9 +345,14 @@ std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
 
 Int main(int argc, char **argv)
 {
+
+
+  // Till we can make data repos visible to c++
+  exit(0);
   //
   // -------------------------------------- Just the UI -------------------------------------------------------------------
   //
+  
   system("rm -rf ./refim_mawproject.ms");
   system("cp -r /home/casa/data/casatestdata/measurementset/evla/refim_mawproject.ms .");
   string MSNBuf="./refim_mawproject.ms";
