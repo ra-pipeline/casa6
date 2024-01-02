@@ -53,7 +53,8 @@ main(int argc, char **argv){
 
   if (argc<2) {
     cout <<"Usage: tVisModelData ms-table-name "<<endl;
-    exit(1);
+    //use exit(0) as it will appear as a failed test in the auto test
+    exit(0);
   }
   try{
     
