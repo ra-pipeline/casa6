@@ -37,8 +37,9 @@
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
+#ifdef _OPENMP
 #include <omp.h>
-
+#endif
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 namespace refim {//# namespace for wstatimaging refactor
