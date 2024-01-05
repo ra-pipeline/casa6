@@ -477,7 +477,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     AlwaysAssert(image, AipsError);
     LogIO log_l(LogOrigin("AWProjectWBFT2", "getImage[R&D]"));
-
     weights.resize(sumWeight.shape());
     convertArray(weights, sumWeight);//I suppose this converts a
 				     //Matrix<Double> (sumWeights) to
@@ -489,6 +488,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Return the result in avgPB_p.  Cache it in the cfCache_p
     // object.  And raise the avgPBReady_p flag so that this becomes a
     // null call the next time around.
+    if(!avgPBReady_p){
+      avgPB_p = new TempImage<Float>();
+    }
     if (useDoubleGrid_p)
       makeWBSensitivityImage(griddedWeights_D, *avgPB_p, weights, true);
     else
@@ -502,6 +504,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return *image;
   }
   //
+  //------------------------------------------------------------------
+
+  // Get weight image
+  void AWProjectWBFT::getWeightImage(ImageInterface<Float> &weightImage,
+                                   Matrix<Float> &weights) {
+
+    
+    if (!avgPBReady_p) {
+      avgPB_p = new TempImage<Float>();
+    }
+    if (useDoubleGrid_p)
+      makeWBSensitivityImage(griddedWeights_D, *avgPB_p, weights, true);
+    else
+      makeWBSensitivityImage(griddedWeights, *avgPB_p, weights, true);
+
+    AWProjectFT::getWeightImage(weightImage, weights);
+
+    
+    
+  }
   //---------------------------------------------------------------
   //
   // Initialize the FFT to the Sky. Here we have to setup and
@@ -543,7 +565,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cubeinfo=std::make_tuple(iimage.shape()(3),freqofBegChan);
 
     ///load AVGPB is quite the memory consumer for cubes as it will load the whole cube in memory a couple of times even.
-    //cerr << "###Avoiding loading of avgPB " << avgPBReady_p << endl;
+   // cerr << "###Avoiding loading of avgPB " << avgPBReady_p << endl;
     ////TESTOO need to oveload this init in HPG
     if(!avgPBReady_p)
       avgPBReady_p = (cfCache_p->loadAvgPB(avgPB_p,sensitivityPatternQualifierStr_p, cubeinfo) != CFDefs::NOTCACHED);
@@ -572,7 +594,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     	    Array<Complex> gwts; Bool removeDegenerateAxis=false;
     	    griddedWeights.get(gwts, removeDegenerateAxis);
     	    visResamplerWt_p->initializeToSky(gwts, sumCFWeight); //A NoOp right now.
-    	  }
+  
+  	  }
+
       }
   }
   //
@@ -587,8 +611,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(name()=="AWProjectWBFTHPG")
       return;
     ////
-    if(!visResamplerWt_p)
+    if(!visResamplerWt_p || avgPBReady_p)
       return;
+
 
     //
     // SB: Not sure why the follwing if-stmt (not by SB) needs to be
@@ -604,7 +629,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    Array<DComplex> gwts; Bool removeDegenerateAxis=false;
 	    griddedWeights_D.get(gwts, removeDegenerateAxis);
-	    visResamplerWt_p->finalizeToSky(gwts, sumCFWeight);
+            visResamplerWt_p->finalizeToSky(gwts, sumCFWeight);
 	    visResamplerWt_p->releaseBuffers();
 	  }
 	else
@@ -661,8 +686,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       visResamplerWt_p->setVB2CFMap(vb2CFBMap_p);
       vbs.startChan_p = 0; vbs.endChan_p = nDataChan;
-
-      visResamplerWt_p->DataToGrid(gwts, vbs, sumCFWeight, dopsf_l); 
+      visResamplerWt_p->DataToGrid(gwts, vbs, sumCFWeight, dopsf_l);
     }
   //
   //---------------------------------------------------------------
@@ -693,17 +717,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 Bool& dopsf) 
   {
     AWProjectFT::resampleDataToGrid(griddedData_l,vbs,vb,dopsf);
-    
-    if (!avgPBReady_p)
-      {
-	//
-	// Get a reference to the pixels of griddedWeights (a
-	// TempImage!)
-	//
-	Array<DComplex> gwts; Bool removeDegenerateAxis=false;
-	griddedWeights_D.get(gwts, removeDegenerateAxis);
-	resampleCFToGrid(gwts, vbs, vb);
-      }
+    if (!avgPBReady_p) {
+      //
+      // Get a reference to the pixels of griddedWeights (a
+      // TempImage!)
+      //
+      Array<DComplex> gwts;
+      Bool removeDegenerateAxis = false;
+      griddedWeights_D.get(gwts, removeDegenerateAxis);
+      resampleCFToGrid(gwts, vbs, vb);
+    }
   };
     
     ////-----------------------------------------------------------------

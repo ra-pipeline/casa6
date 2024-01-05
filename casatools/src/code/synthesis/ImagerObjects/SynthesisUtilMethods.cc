@@ -4002,6 +4002,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  { ftmachine="gridft"; }
 	else if( (gridder=="widefield" || gridder=="wproject" || gridder=="wprojectft" ) && (wprojplanes>1 || wprojplanes==-1))
 	  { ftmachine="wprojectft";}
+        //facetting alone use gridft
+        else if( (gridder=="widefield" || gridder=="wproject" || gridder=="wprojectft" ) && (wprojplanes==1))
+          {ftmachine=="gridft";}
 
 	else if(gridder=="ftmosaic" || gridder=="mosaicft" || gridder=="mosaic" )
 	  { ftmachine="mosaicft"; }

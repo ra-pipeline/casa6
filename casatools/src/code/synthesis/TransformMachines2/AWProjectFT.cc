@@ -1480,15 +1480,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     logIO() <<  LogIO::WARN << "time gridding " << timegrid_p << LogIO::POST;
    timemass_p=0.0;
    timegrid_p=0.0;
-   Matrix<Double> tmpSumWgt(sumWeight.shape());
-   tmpSumWgt=0.0;
+  
+   //These do not do anything except for HPG
    if(useDoubleGrid_p) 
-      visResampler_p->finalizeToSky(griddedData2, tmpSumWgt);
+      visResampler_p->finalizeToSky(griddedData2, sumWeight);
     else
-      visResampler_p->finalizeToSky(griddedData, tmpSumWgt);
-    sumWeight=tmpSumWgt;
-   
-    if(name()=="AWProjectWBFTHPG")
+      visResampler_p->finalizeToSky(griddedData, sumWeight);
+    if (name() == "AWProjectWBFTHPG")
       return;
     
     //
@@ -1502,10 +1500,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     paChangeDetector.reset();
     cfCache_p->flush();
-    if(useDoubleGrid_p) 
+    /*if(useDoubleGrid_p) 
       visResampler_p->finalizeToSky(griddedData2, sumWeight);
     else
       visResampler_p->finalizeToSky(griddedData, sumWeight);
+      */
   }
   //
   //---------------------------------------------------------------
@@ -1701,7 +1700,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO log_l(LogOrigin("AWProjectFT2", "getImage[R&D]"));
 
     AlwaysAssert(image, AipsError);
-
+  
     weights.resize(sumWeight.shape());
     convertArray(weights, sumWeight);
     //  
@@ -1709,7 +1708,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // we don't care.
     //
     if(max(weights)==0.0) 
-      log_l // UUU //<< LogIO::SEVERE
+      log_l //<< LogIO::SEVERE
 	    << "No useful data in " << name() << ".  Weights all zero"
 	    << LogIO::POST;
     else
@@ -1727,15 +1726,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//
 	if (useDoubleGrid_p)
 	  {
-	    ArrayLattice<DComplex> darrayLattice(griddedData2);
-	    LatticeFFT::cfft2d(darrayLattice,false);
-	    griddedData.resize(griddedData2.shape());
-	    convertArray(griddedData, griddedData2);
-	    SynthesisUtilMethods::getResource("mem peak in getImage");
-	
-	    //Don't need the double-prec grid anymore...
-	    griddedData2.resize();
-	    lattice=new ArrayLattice<Complex>(griddedData);
+          ArrayLattice<DComplex> darrayLattice(griddedData2);
+          LatticeFFT::cfft2d(darrayLattice, false);
+          griddedData.resize(griddedData2.shape());
+          convertArray(griddedData, griddedData2);
+          SynthesisUtilMethods::getResource("mem peak in getImage");
+
+          // Don't need the double-prec grid anymore...
+          griddedData2.resize();
+          lattice = new ArrayLattice<Complex>(griddedData);
 	  }
 	else
 	  {
@@ -1848,16 +1847,34 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void AWProjectFT::getWeightImage(ImageInterface<Float>& weightImage,
 				   Matrix<Float>& weights) 
   {
+
     weights.resize(sumWeight.shape());
     convertArray(weights,sumWeight);
-    
+
+/*    if (!avgPBReady_p || (avgPB_p && (avgPB_p->shape()).size() == 0))
+      avgPB_p = nullptr;
+    if (!avgPB_p) {
+      (getImage(weights, false));
+      cerr << "gWgtImage MAX image " << max(image->get()) << endl;
+      StokesImageUtil::ToStokesPSF(weightImage, *image);
+      setWeightImage(weightImage);
+    } else {
+      weightImage.resize(avgPB_p->shape());
+      weightImage.copyData(*avgPB_p);
+      weights.resize(sumWeight.shape());
+      convertArray(weights, sumWeight);
+    }
+    avgPBReady_p = True;
+    */
+    if(!avgPB_p)
+      throw(AipsError("Programmer's error: avgPB_p ptr is not ready"));
     const IPosition latticeShape = weightImage.shape();
     const IPosition avgpbShape = avgPB_p->shape();
 
     //cout << "AWP::getWeightImage : weightimage shape : " << latticeShape << "  and avgpb shape : " << avgpbShape << " nelems " << avgpbShape.nelements()<< "  " << sumWeight << endl;
      if(avgpbShape.nelements()==0 || ( avgpbShape != latticeShape) )
-      avgPB_p->resize(weightImage.shape());
-    
+       throw(AipsError("weight Images does not match "));
+
     Int nx=latticeShape(0);
     Int ny=latticeShape(1);
 
@@ -1917,6 +1934,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           lix.rwVectorCursor()*=correction;
         }
         }
+        setWeightImage(weightImage);
   }
   //---------------------------------------------------------------
     void AWProjectFT::setWeightImage(ImageInterface<Float>& weightImage){

@@ -134,6 +134,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     virtual casacore::ImageInterface<casacore::Complex>&
     getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
+    // Get the final weights image
+    virtual void getWeightImage(casacore::ImageInterface<casacore::Float> &,
+                                casacore::Matrix<casacore::Float> &);
+
     //
     // Method used to convert the pixel value of the PB image, passed
     // as pbPixValue, to a value used for PB-normalization.
@@ -143,9 +147,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // (this value is typically the user-defined parameter in the
     // private member variable pbLimit_p).
     //
-    inline virtual casacore::Float pbFunc(const casacore::Float& /*pbPixValue*/,
-					  const casacore::Float& /*pbLimit*/) 
-    {return  1.0;};
+    inline virtual casacore::Float
+    pbFunc(const casacore::Float & /*pbPixValue*/,
+           const casacore::Float & /*pbLimit*/) {
+      return 1.0;
+    };
 
     virtual void finalizeToSky();
     virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,

@@ -314,7 +314,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual casacore::ImageInterface<casacore::Complex>& getImage(casacore::Matrix<casacore::Float>&, casacore::Bool normalize=true);
 
     // Get the final weights image
-    void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+    virtual void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
     //Put the weights image so that it is not calculated again
     virtual void setWeightImage(casacore::ImageInterface<casacore::Float>& weightImage);
     
