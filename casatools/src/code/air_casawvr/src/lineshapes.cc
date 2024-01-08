@@ -4,11 +4,12 @@
    
    Initial version February 2008
    Maintained by ESO since 2013.
+   Renamed lineshapes.cc 2023
 
 */
 
-#include "lineshapes.hpp"
-#include "lineparams.hpp"
+#include "lineshapes.h"
+#include "lineparams.h"
 
 namespace LibAIR2 {
 

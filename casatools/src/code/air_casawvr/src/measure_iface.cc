@@ -1,13 +1,14 @@
 /**
    \file measure_iface.cpp
+   Renamed measure_iface.cc 2023
    
    Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>
 
 */
 
-#include "measure_iface.hpp"
-#include "model_iface.hpp"
-#include "numalgo.hpp"
+#include "measure_iface.h"
+#include "model_iface.h"
+#include "numalgo.h"
 
 namespace LibAIR2 {
 

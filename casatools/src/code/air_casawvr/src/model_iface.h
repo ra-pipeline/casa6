@@ -5,6 +5,7 @@
    License Version 2
 
    \file model_iface.hpp
+   Renamed model_iface.h 2023
    
    Model interfaces
 */
@@ -12,12 +13,12 @@
 #define _LIBAIR_MODEL_IFACE_HPP__
 
 #include <vector>
-#include <boost/scoped_ptr.hpp>
-#include <boost/array.hpp>
+#include <unique_ptr>
+#include <array>
 
-#include "bnmin1/src/minimmodel.hxx"
+#include "bnmin1/src/minimmodel.h"
 
-#include "model_enums.hpp"
+#include "model_enums.h"
 
 namespace LibAIR2 {
 
@@ -111,7 +112,7 @@ namespace LibAIR2 {
 	
 	\note Not a const function as we are changing the parameter
      */
-    virtual boost::array<double, 4>
+    virtual std::array<double, 4>
     evalFn(double x, const std::string &pname);
   };
     
@@ -124,7 +125,7 @@ namespace LibAIR2 {
     double coupling;
     double TTerm;
 
-    boost::scoped_ptr<WVRAtmoQuantModel> _am;
+    std::unique_ptr<WVRAtmoQuantModel> _am;
 
   public:
     /** Initialise from a model of the atmosphere.
@@ -176,7 +177,7 @@ namespace LibAIR2 {
     
     /// This is the underlying model which the absolute calibration
     /// model scales to represent calibration error
-    boost::scoped_ptr<WVRAtmoQuantModel> _am;
+    std::unique_ptr<WVRAtmoQuantModel> _am;
 
   public:
     

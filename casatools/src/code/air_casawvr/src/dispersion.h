@@ -7,6 +7,7 @@
    License Version 2
 
    \file dispersion.hpp
+   Renamed dispersion.h 2023
 
    Routines for dealing with dispersion
 */

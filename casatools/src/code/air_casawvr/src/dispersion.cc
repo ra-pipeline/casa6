@@ -7,15 +7,18 @@
    License Version 2
 
    \file dispersion.cpp
+   Renamed dispersion.cc 2023
+
 */
 #include <iostream>
 #include <fstream>
 
-#include <boost/tokenizer.hpp>
-#include <boost/lexical_cast.hpp>
-#include <boost/algorithm/string.hpp>
+#include <stdio.h> 
+#include <stdlib.h>
+#include <string.h>
+#include <casacore/casa/BasicSL/String.h>
 
-#include "dispersion.hpp"
+#include "dispersion.h"
 
 namespace LibAIR2 {
 
@@ -31,16 +34,6 @@ namespace LibAIR2 {
     const double f=(fnu-l.first)/(u.first-l.first);
     return l.second+ f*(u.second-l.second);
     
-  }
-
-  typedef boost::tokenizer<boost::escaped_list_separator<char> >  tok_t;
-
-  tok_t tokLine(const std::string &line)
-  {
-    return tok_t(line,
-		 boost::escaped_list_separator<char>( "\\",
-						      ",;",
-						      "\""));    
   }
 
   void loadCSV(const char *fname,
@@ -59,16 +52,18 @@ namespace LibAIR2 {
       if (scratch.size() < 5)
 	continue;
 
-      tok_t tok (tokLine(scratch));
-
-      std::string first  (*tok.begin());
-      std::string second (*(++tok.begin()));
-      boost::trim(first);
-      boost::trim(second);
+      char * pch;
+      pch = strtok(scratch, "\,;\"");
+      casacore::String first(*pch);
+      pch = strtok (NULL, "\,;\"");
+      casacore::String second(*pch)
+      
+      casacore::trim(first);
+      casacore::trim(second);
       try {
 	dt.insert(dt.end(),
-		  std::pair<double, double>(boost::lexical_cast<double>(first),
-					    boost::lexical_cast<double>(second)
+		  std::pair<double, double>(casacore::toDouble(first),
+					    casacore::toDouble(second)
 					    ));
       }
       catch (const std::bad_cast &bc)

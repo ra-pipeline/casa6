@@ -7,13 +7,14 @@
    License Version 2
 
    \file layers.hpp
+   Renamed layers.h 2023
 */
 
 #ifndef _LIBAIR_LAYER_HPP__
 #define _LIBAIR_LAYER_HPP__
 
 #include <deque>
-#include <boost/shared_ptr.hpp>
+#include <memory>
 
 namespace LibAIR2 {
 
@@ -33,7 +34,7 @@ namespace LibAIR2 {
 
   public:
 
-    typedef boost::shared_ptr<Slice> pSlice_t;
+    typedef std::shared_ptr<Slice> pSlice_t;
     typedef std::deque<pSlice_t> sliceL_t;
 
   protected:
@@ -75,7 +76,7 @@ namespace LibAIR2 {
     // ---------- Accessor elements  ---------------------
 
 
-    /// Iterator to the layer furthest from observr
+    /// Iterator to the layer furthest from observer
     sliceL_t::const_iterator 
     getFar(void) const ;
     

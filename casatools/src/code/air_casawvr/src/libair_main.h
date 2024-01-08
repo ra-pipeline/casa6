@@ -7,6 +7,7 @@
    License Version 2
 
    \file libair_main.hpp
+   Renamed libair_main.h 2023
    
    Main include file for libair
 */
@@ -24,6 +25,8 @@
 
    This library is designed for use either directly from C++, or from
    the Python interpreted language (see "pybind" directory).
+
+   Maintained by ESO since 2013.
    
    \section Structure 
    

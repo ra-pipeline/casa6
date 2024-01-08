@@ -1,27 +1,27 @@
 /**
    \file model_iface.cpp
+   Renamed model_iface.cc 2023
    
    Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>
    
 */
 
-#include "model_iface.hpp"
+#include "model_iface.h"
 
-#include <boost/foreach.hpp>
-#include <boost/format.hpp>
+#include <stdio.h>
 
-#include <bnmin1/src/minim.hxx>
+#include <bnmin1/src/minim.h>
 
-#include "models_basic.hpp"
-#include "radiometermeasure.hpp"
-#include "slice.hpp"
-#include "columns.hpp"
-#include "lineparams.hpp"
-#include "basicphys.hpp"
-#include "partitionsum.hpp"
-#include "partitionsum_testdata.hpp"
-#include "rtranfer.hpp"
-#include "layers.hpp"
+#include "models_basic.h"
+#include "radiometermeasure.h"
+#include "slice.h"
+#include "columns.h"
+#include "lineparams.h"
+#include "basicphys.h"
+#include "partitionsum.h"
+#include "partitionsum_testdata.h"
+#include "rtranfer.h"
+#include "layers.h"
  
 namespace LibAIR2 {
 
@@ -29,10 +29,10 @@ namespace LibAIR2 {
   {
   }
 
-  boost::array<double, 4>
+  std::array<double, 4>
   WVRAtmoQuantModel::evalFn(double x, const std::string &pname)
   {
-    boost::array<double, 4> res;
+    std::array<double, 4> res;
     Minim::ModelDesc md(*this);
     double oldval=*md[pname]->p;
     *md[pname]->p=x;
@@ -84,8 +84,10 @@ namespace LibAIR2 {
   {
     _am->dTdL_ND(res);
 
-    BOOST_FOREACH( double &x, res)
+    for( double &x: res)
+    {
       x*= coupling;
+    }
       
   }
   
@@ -146,29 +148,28 @@ namespace LibAIR2 {
 
   void AbsCalModel::AddParams(std::vector<Minim::DParamCtr> &pars)
   {
-    using namespace boost;
-
     _am->AddParams(pars);
-
+    char tstr[20];
+    
     for(size_t i=0; i<zero.size(); ++i)
     {
+      sprintf(tstr, "%i", (i+1));
+      std::string mychan(tstr);
       pars.push_back(Minim::DParamCtr(&zero[i],      
-				      (format("abszero%i") % (i+1)).str(), 
+				      std::string("abszero")+mychan, 
 				      true,                       
-				      (format("Absolute calibration zero of channel %i") % (i+1)).str()
+				      std::string("Absolute calibration zero of channel ")+mychan
 				      ));
 
       pars.push_back(Minim::DParamCtr(&scale[i],      
-				      (format("absscale%i") % (i+1)).str(), 
+				      std::string("absscale")+mychan,
 				      true,                       
-				      (format("Absolute calibration scaling of channel %i") % (i+1)).str()
+				      std::string("Absolute calibration scaling of channel ")+mychan
 				      ));
     }
   }
 
-  
 
-  
 
 }
 

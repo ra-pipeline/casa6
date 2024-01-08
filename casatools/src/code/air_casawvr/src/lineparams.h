@@ -7,6 +7,7 @@
    License Version 2
 
    \file lineparams.hpp
+   Renamed lineparams.h 2023
 
    Line parameter calculations.
 

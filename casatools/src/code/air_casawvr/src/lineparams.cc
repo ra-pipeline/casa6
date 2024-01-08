@@ -3,15 +3,16 @@
    Bojan Nikolic <bn204@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>
    Initial version February 2008
    Maintained by ESO since 2013.
+   Renamed lineparams.cc 2023
 
 */
 
-#include "lineparams.hpp"
+#include "lineparams.h"
 
 #include <cmath>
 #include <memory>
 
-#include "partitionsum.hpp"
+#include "partitionsum.h"
 
 #define H_ON_K	4.7992375e-2 	/* h/k [K / GHz] */
 

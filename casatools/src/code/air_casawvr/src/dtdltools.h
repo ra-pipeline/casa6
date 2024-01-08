@@ -71,7 +71,6 @@ namespace LibAIR2 {
 	       std::vector<double> &res);
   
 
-
 }
 
 #endif

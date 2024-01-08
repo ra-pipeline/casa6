@@ -7,6 +7,7 @@
   License Version 2
 
   \file model_make.hpp
+  Renamed model_make.h 2023
   
   Utilities to instantiate models
 */
@@ -14,7 +15,7 @@
 #ifndef _LIBAIR_MODEL_MAKE_HPP__
 #define _LIBAIR_MODEL_MAKE_HPP__
 
-#include "model_water.hpp"
+#include "model_water.h"
 
 namespace LibAIR2 {
 

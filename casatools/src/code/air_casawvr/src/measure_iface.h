@@ -5,13 +5,14 @@
    License Version 2
 
    \file measure_iface.hpp
+   Renamed measure_iface.h 2023
 
    Represetnation of WVR and related measurements
 */
 #ifndef _LIBAIR_MEASURE_IFACE_HPP__
 #define _LIBAIR_MEASURE_IFACE_HPP__
 
-#include "bnmin1/src/minimmodel.hxx"
+#include "bnmin1/src/minimmodel.h"
 
 namespace LibAIR2 {
 

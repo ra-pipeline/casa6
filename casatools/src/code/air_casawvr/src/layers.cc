@@ -4,10 +4,12 @@
    Initial version February 2008
    Maintained by ESO since 2013.
 
+   Renamed layers.cc 2023
+
 */
 
-#include "layers.hpp"
-#include "slice.hpp"
+#include "layers.h"
+#include "slice.h"
 
 namespace LibAIR2 {
 

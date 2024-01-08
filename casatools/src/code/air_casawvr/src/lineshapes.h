@@ -7,6 +7,7 @@
    License Version 2
 
    \file lineshapes.hpp
+   Renamed lineshapes.h 2023
 
    Definition of line shapes that are useful for modelling atmospheric
    transparency.
