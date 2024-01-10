@@ -7,6 +7,7 @@
    License Version 2
 
    \file partitionsum_testdata.hpp
+   Renamed partitionsum_testdata.h 2023
 
    Some data for testing/basic usage of partition tables
 */
@@ -14,7 +15,7 @@
 #ifndef __LIBAIR_PARTITIONSUM_TESTDATA_HPP__
 #define __LIBAIR_PARTITIONSUM_TESTDATA_HPP__
 
-#include "partitionsum.hpp"
+#include "partitionsum.h"
 
 namespace LibAIR2 {
 

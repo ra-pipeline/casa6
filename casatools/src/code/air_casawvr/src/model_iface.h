@@ -13,7 +13,7 @@
 #define _LIBAIR_MODEL_IFACE_HPP__
 
 #include <vector>
-#include <unique_ptr>
+#include <memory>
 #include <array>
 
 #include "bnmin1/src/minimmodel.h"

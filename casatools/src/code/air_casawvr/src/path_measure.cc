@@ -1,13 +1,15 @@
 /**
    \file path_measure.cpp
    
+   Renamed path_measure.cc 2023
+
    Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>
    
 */   
 
-#include "path_measure.hpp"
-#include "model_iface.hpp"
-#include "numalgo.hpp"
+#include "path_measure.h"
+#include "model_iface.h"
+#include "numalgo.h"
 
 namespace LibAIR2 {
 

@@ -2,12 +2,14 @@
    \file path_transfer.cpp
    
    Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>
+
+   Renamed path_transfer.cc 2023
    
 */   
 
-#include "path_transfer.hpp"
-#include "dipmodel_iface.hpp"
-#include "numalgo.hpp"
+#include "path_transfer.h"
+#include "dipmodel_iface.h"
+#include "numalgo.h"
 
 namespace LibAIR2 {
 

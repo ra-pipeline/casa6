@@ -6,25 +6,27 @@
    Revised 2009
    Maintained by ESO since 2013.
 
+   Renamed models_basic.cc 2023
+
 */
 
 #include <stdexcept>
 
-#include "models_basic.hpp"
+#include "models_basic.h"
 
-#include "radiometermeasure.hpp"
-#include "slice.hpp"
-#include "columns.hpp"
-#include "lineparams.hpp"
-#include "basicphys.hpp"
-#include "partitionsum.hpp"
-#include "partitionsum_testdata.hpp"
+#include "radiometermeasure.h"
+#include "slice.h"
+#include "columns.h"
+#include "lineparams.h"
+#include "basicphys.h"
+#include "partitionsum.h"
+#include "partitionsum_testdata.h"
 #include "rtranfer.hpp"
-#include "layers.hpp"
+#include "layers.h"
 
 namespace LibAIR2 {
 
-  boost::shared_ptr<Radiometer> SwitchRadiometer(RadiometerT r)
+  std::shared_ptr<Radiometer> SwitchRadiometer(RadiometerT r)
   {
     Radiometer *res;
     switch (r)
@@ -41,7 +43,7 @@ namespace LibAIR2 {
     default:
       throw std::runtime_error("Unknown radiometer type");
     }
-    return boost::shared_ptr<Radiometer>(res);
+    return std::shared_ptr<Radiometer>(res);
   }
 }
 

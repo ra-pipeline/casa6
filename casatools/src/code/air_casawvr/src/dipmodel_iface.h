@@ -12,7 +12,7 @@
 #ifndef _LIBAIR_DIPMODEL_IFACE_HPP__
 #define _LIBAIR_DIPMODEL_IFACE_HPP__
 
-#include <unique_ptr>
+#include <memory>
 
 #include "model_iface.h"
 

@@ -3,11 +3,12 @@
 // Maintained by ESO since 2013.
 
 /** \file model_water.cpp
+    Renamed model_water.cc 2023
 
  */
 
-#include "model_water.hpp"
-#include "singlelayerwater.hpp"
+#include "model_water.h"
+#include "singlelayerwater.h"
 
 namespace LibAIR2 {
 

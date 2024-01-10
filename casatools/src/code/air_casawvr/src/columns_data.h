@@ -11,7 +11,7 @@
 #ifndef _LIBAIR_COLUMNS_DATA_HPP__
 #define _LIBAIR_COLUMNS_DATA_HPP__
 
-#include <unique_ptr>
+#include <memory>
 
 #include "model_enums.h"
 

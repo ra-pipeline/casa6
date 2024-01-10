@@ -4,10 +4,11 @@
    
    Initial version February 2008
    Maintained by ESO since 2013.
+   Renamed partitionsum_testdata.cc 2023
 
 */
 
-#include "partitionsum_testdata.hpp"
+#include "partitionsum_testdata.h"
 
 
 namespace LibAIR2 {
@@ -2958,8 +2959,8 @@ static const double h2o_Qtab[] = {
 
   part_table_raw getH2ORawTable(void)
   {
-    return part_table_raw(h2o_Qtab,
-			  boost::extents[H2O_Q_ROWS][H2O_Q_COLS]);
+    casacore::IPosition shape(H2O_Q_ROWS, H2O_Q_COLS);
+    return part_table_raw(shape, h2o_Qtab, casacore::StorageInitPolicy::SHARE);
   }
 
 

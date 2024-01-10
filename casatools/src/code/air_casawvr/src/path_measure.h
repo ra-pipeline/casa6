@@ -5,12 +5,13 @@
    License Version 2
 
    \file path_measure.hpp
+   Renamed path_measure.h 2023
    
 */   
 #ifndef _LIBAIR_PATH_MEASURE_HPP__
 #define _LIBAIR_PATH_MEASURE_HPP__
 
-#include "measure_iface.hpp"
+#include "measure_iface.h"
 
 namespace LibAIR2 {
   

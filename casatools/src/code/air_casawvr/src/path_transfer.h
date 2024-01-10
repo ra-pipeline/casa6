@@ -5,12 +5,14 @@
    License Version 2
 
    \file path_transfer.hpp
+
+   Renamed path_transfer.h 2023
    
 */   
 #ifndef _LIBAIR_PATH_TRANSFER_HPP__
 #define _LIBAIR_PATH_TRANSFER_HPP__
 
-#include "path_measure.hpp"
+#include "path_measure.h"
 
 namespace LibAIR2 {
 

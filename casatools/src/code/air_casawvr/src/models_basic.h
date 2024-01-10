@@ -8,6 +8,7 @@
    License Version 2
 
    \file models_basic.hpp
+   Renamed models_basic.h 2023
 
    Models which expose conveniently a limited set of variable
    parameters and encapsulate other complexities.
@@ -17,15 +18,12 @@
 #define _LIBAIR_MODELS_BASIC_HPP__
 
 #include <vector>
+#include <memory>
 
-#include <boost/scoped_ptr.hpp>
-#include <boost/shared_ptr.hpp>
-#include <boost/utility.hpp> 
+#include "bnmin1/src/minimmodel.h"
+#include "singlelayerwater.h"
 
-#include "bnmin1/src/minimmodel.hxx"
-#include "singlelayerwater.hpp"
-
-#include "model_iface.hpp"
+#include "model_iface.h"
 
 
 namespace LibAIR2 {
@@ -38,7 +36,7 @@ namespace LibAIR2 {
 
       \returns the correct radiometer according to type supplied
    */
-  boost::shared_ptr<Radiometer> SwitchRadiometer(RadiometerT r);
+  std::shared_ptr<Radiometer> SwitchRadiometer(RadiometerT r);
 
 
 }

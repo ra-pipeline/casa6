@@ -13,7 +13,7 @@
 #define __LIBAIR__COLUMNS__HPP__
 
 #include <vector>
-#include <unique_ptr>
+#include <memory>
 
 namespace LibAIR2 {
 
