@@ -3,14 +3,15 @@
    Bojan Nikolic <bn204@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>
    Initial version February 2008
    Maintained by ESO since 2013.
+   Renamed slice.cc 2023
 
 */
 
-#include "slice.hpp"
+#include "slice.h"
 
 #include <cmath>
 
-#include "columns.hpp"
+#include "columns.h"
 
 
 namespace LibAIR2 {

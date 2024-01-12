@@ -3,11 +3,13 @@
    
    Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>
    
+   Renamed taumodel.cc 2023
+
 */
 
 #include <cmath>
-#include "taumodel.hpp"
-#include "tbutils.hpp"
+#include "taumodel.h"
+#include "tbutils.h"
 
 namespace LibAIR2 {
 

@@ -7,16 +7,17 @@
    License Version 2
 
    \file singlelayerwater.hpp
+   Renamed singlelayerwater.h 2023
+
 */
 #ifndef _LIBAIR_SINGLELAYERWATER_HPP__
 #define _LIBAIR_SINGLELAYERWATER_HPP__
 
 #include <vector>
-#include <boost/scoped_ptr.hpp>
-#include <boost/utility.hpp> 
+#include <memory>
 
-#include "model_enums.hpp"
-#include "columns_data.hpp"
+#include "model_enums.h"
+#include "columns_data.h"
 
 namespace LibAIR2 {
 
@@ -33,12 +34,14 @@ namespace LibAIR2 {
       a single layer water model
    */
   class ISingleLayerWater:
-    private WaterData,
-    boost::noncopyable
+    private WaterData
   {
 
   public:
-    
+    /// make non-copyable
+    ISingleLayerWater(const ISingleLayerWater&) = delete;
+    ISingleLayerWater& operator=(const ISingleLayerWater&) = delete;
+   
     // ---- Public data  --------------
 
     /// Water vapour column (mm pwv)
@@ -104,12 +107,12 @@ namespace LibAIR2 {
 
     // -------------- Private data -------------------------------------
     
-    boost::scoped_ptr<Slice>       s;
-    boost::scoped_ptr<IsoTLayer>   layer;
-    boost::scoped_ptr<RTResult> sr;
-    boost::scoped_ptr<Slice>       cmbslice;
+    std::unique_ptr<Slice>       s;
+    std::unique_ptr<IsoTLayer>   layer;
+    std::unique_ptr<RTResult> sr;
+    std::unique_ptr<Slice>       cmbslice;
     // Contains the background, i.e., 2.7K
-    boost::scoped_ptr<SliceResult> bckg;
+    std::unique_ptr<SliceResult> bckg;
     std::vector<double> scratch;
 
 

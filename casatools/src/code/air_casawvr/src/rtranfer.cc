@@ -4,16 +4,17 @@
    
    Initial version February 2008
    Maintained by ESO since 2013.
+   Renamed rtranfer.cc 2023
 
    Some code was previously in slice.hpp/slice.cpp 
 
 */
 
-#include "rtranfer.hpp"
+#include "rtranfer.h"
 
-#include "slice.hpp"
-#include "basicphys.hpp"
-#include "layers.hpp"
+#include "slice.h"
+#include "basicphys.h"
+#include "layers.h"
 
 namespace LibAIR2 {
   
@@ -76,7 +77,7 @@ namespace LibAIR2 {
 
   void LayerResult::UpdateI(const SliceResult & bckg)
   {
-    typedef boost::shared_ptr<SliceResult> sr_p;
+    typedef std::shared_ptr<SliceResult> sr_p;
 
     sr_p current( new SliceResult(bckg));
     for ( Layer::sliceL_t::const_iterator slice = layer.getFar();

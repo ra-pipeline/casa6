@@ -7,6 +7,7 @@
    License Version 2
 
    \file slice.hpp
+   Renamed slice.h 2023
 
 */
 

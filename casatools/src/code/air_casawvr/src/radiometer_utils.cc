@@ -4,14 +4,15 @@
    
    Initial version March 2008
    Maintained by ESO since 2013.
+   Renamed radiometer_utils.cc 2023
 
 */
 
-#include "radiometer_utils.hpp"
+#include "radiometer_utils.h"
 
 #include <algorithm>
 
-#include "radiometermeasure.hpp"
+#include "radiometermeasure.h"
 
 
 namespace LibAIR2 {

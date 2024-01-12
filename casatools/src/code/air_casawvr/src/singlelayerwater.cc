@@ -4,18 +4,19 @@
    Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>
    Initial version February 2009
    Maintained by ESO since 2013.
+   Renamed singlelayerwater.cc 2023
    
 */
 
-#include "slice.hpp"
-#include "columns.hpp"
-#include "basicphys.hpp"
-#include "partitionsum.hpp"
-#include "partitionsum_testdata.hpp"
-#include "rtranfer.hpp"
-#include "layers.hpp"
+#include "slice.h"
+#include "columns.h"
+#include "basicphys.h"
+#include "partitionsum.h"
+#include "partitionsum_testdata.h"
+#include "rtranfer.h"
+#include "layers.h"
 
-#include "singlelayerwater.hpp"
+#include "singlelayerwater.h"
 
 namespace LibAIR2 {
 

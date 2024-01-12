@@ -5,12 +5,13 @@
    License Version 2
 
    \file taumodel.hpp
+   Renamed taumodel.h 2023
    
 */
 #ifndef _LIBAIR_TAUMODEL_HPP__
 #define _LIBAIR_TAUMODEL_HPP__
 
-#include "model_iface.hpp"
+#include "model_iface.h"
 
 namespace LibAIR2 {
 

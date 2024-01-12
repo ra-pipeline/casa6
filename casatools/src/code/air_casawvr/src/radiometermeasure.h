@@ -7,6 +7,7 @@
    License Version 2
 
    \file radiometermeasure.hpp
+   Renamed radiometermeasure.h 2023
 
    Model the radiometer measurement process
 */
@@ -17,7 +18,7 @@
 #include <vector>
 #include <stdexcept>
 #include <string>
-#include <boost/smart_ptr.hpp>
+#include <memory>
 
 namespace LibAIR2 {
 
@@ -132,7 +133,7 @@ namespace LibAIR2 {
   class DSBRadio
   {
 
-    boost::scoped_ptr<Radiometer> r;
+    std::unique_ptr<Radiometer> r;
 
   public:
 

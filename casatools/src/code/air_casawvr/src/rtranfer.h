@@ -7,6 +7,7 @@
    License Version 2
 
    \file rtranfer.hpp
+   Renamed rtransfer.h 2023
 
    Radiative transfer. Some code was previously in slice.hpp/slice.cpp
 */
