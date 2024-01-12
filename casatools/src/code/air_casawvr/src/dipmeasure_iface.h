@@ -6,13 +6,15 @@
    License Version 2
    
    \file dipmeasure_iface.hpp
+   Renamed dipmeasure_iface.h 2023
+
 */
 #ifndef _LIBAIR_DIPMEASURE_IFACE_HPP__
 #define _LIBAIR_DIPMEASURE_IFACE_HPP__
 
-#include <boost/tuple/tuple.hpp>
+#include <tuple>
 
-#include "measure_iface.hpp"
+#include "measure_iface.h"
 
 namespace LibAIR2{
 
@@ -26,8 +28,8 @@ namespace LibAIR2{
     public NormalNoise
   {
     typedef std::vector<double> obs_t;
-    typedef boost::tuple< double, 
-			  obs_t> datum;
+    typedef std::tuple< double, 
+			obs_t> datum;
     std::vector<datum> obs;
     
     PPDipModel & _model;

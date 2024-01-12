@@ -1,12 +1,15 @@
 /**
    \file dipmeasure_iface.cpp
 
-   Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk>   
+   Bojan Nikolic <b.nikolic@mrao.cam.ac.uk>, <bojan@bnikolic.co.uk> 
+
+   Renamed dipmeasure_iface.cc 2023
+  
 */
 
-#include "dipmeasure_iface.hpp"
-#include "dipmodel_iface.hpp"
-#include "numalgo.hpp"
+#include "dipmeasure_iface.h"
+#include "dipmodel_iface.h"
+#include "numalgo.h"
 
 namespace LibAIR2{
   
@@ -20,7 +23,7 @@ namespace LibAIR2{
   void DipNormMeasure::addObs(double za,
 			      const std::vector<double> & skyTb)
   {
-    obs.push_back( boost::make_tuple(za, skyTb));
+    obs.push_back( std::make_tuple(za, skyTb));
   }
 
   double DipNormMeasure::lLikely (void) const
@@ -31,7 +34,7 @@ namespace LibAIR2{
     {
       double za;
       obs_t  skyT;
-      boost::tie(za, skyT) = obs[i];
+      std::tie(za, skyT) = obs[i];
 
       _model.setZA(za);
       _model.eval(scratch);
