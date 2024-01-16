@@ -15,7 +15,8 @@
 
 #include <stdio.h> 
 #include <stdlib.h>
-#include <string.h>
+#include <string>
+#include <cstring>
 #include <casacore/casa/BasicSL/String.h>
 
 #include "dispersion.h"
@@ -44,7 +45,7 @@ namespace LibAIR2 {
     {
       throw std::runtime_error(std::string("Could not open dispersion table ")+fname);
     }
-    std::string   scratch;
+    std::string scratch;
 
     while(ifs.good())
     {
@@ -53,17 +54,19 @@ namespace LibAIR2 {
 	continue;
 
       char * pch;
-      pch = strtok(scratch, "\,;\"");
+      char *s = new char[scratch.size()+1];
+      strcpy( s, scratch.c_str() );
+      pch = strtok(s, ",;\"");
       casacore::String first(*pch);
-      pch = strtok (NULL, "\,;\"");
-      casacore::String second(*pch)
+      pch = strtok (NULL, ",;\"");
+      casacore::String second(*pch);
       
       casacore::trim(first);
       casacore::trim(second);
       try {
 	dt.insert(dt.end(),
-		  std::pair<double, double>(casacore::toDouble(first),
-					    casacore::toDouble(second)
+		  std::pair<double, double>(casacore::String::toDouble(first),
+					    casacore::String::toDouble(second)
 					    ));
       }
       catch (const std::bad_cast &bc)
@@ -71,6 +74,7 @@ namespace LibAIR2 {
 	std::cerr<<"Could not interpret " << first << " and " << second
 		 <<std::endl;
       }
+      delete [] s;
     }
   }
 

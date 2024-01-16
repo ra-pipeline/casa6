@@ -14,7 +14,7 @@
 #include <vector>
 #include <list>
 
-#include <unique_ptr>
+#include <memory>
 
 #include "bnmin1/src/nestedsampler.h"
 #include "bnmin1/src/priors.h"

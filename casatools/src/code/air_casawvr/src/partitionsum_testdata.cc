@@ -2960,7 +2960,7 @@ static const double h2o_Qtab[] = {
   part_table_raw getH2ORawTable(void)
   {
     casacore::IPosition shape(H2O_Q_ROWS, H2O_Q_COLS);
-    return part_table_raw(shape, h2o_Qtab, casacore::StorageInitPolicy::SHARE);
+    return part_table_raw(shape, h2o_Qtab);
   }
 
 

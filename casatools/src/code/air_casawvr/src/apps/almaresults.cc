@@ -39,7 +39,7 @@ namespace LibAIR2 {
   {
     os<<ev<<"\t"
       <<c<<"\t"<<c_err<<"\t";
-    BOOST_FOREACH(const double &x, dTdL)
+    for (const double &x: dTdL)
       os<<x<<"\t";
     return os;
   }
@@ -56,7 +56,7 @@ namespace LibAIR2 {
 	iter_ptr_list != ptr_list.end();
 	iter_ptr_list++)
     {
-      delete iter_ptr_list;
+      delete *iter_ptr_list;
     }
 
     ptr_list.clear();
@@ -80,7 +80,7 @@ namespace LibAIR2 {
   {
     os<<ev<<"\t"
       <<c<<"\t"<<c_err<<"\t";
-    BOOST_FOREACH(const double &x, dTdL)
+    for(const double &x: dTdL)
       os<<x<<"\t";
     os<<tau183<<"\t"
       <<tau183_err;
@@ -121,13 +121,13 @@ namespace LibAIR2 {
   }
 
   std::ostream &operator<<(std::ostream &os,
-			   const boost::ptr_list<ALMAResBase> &i)
+			   const std::list<ALMAResBase*> &i)
   {
     if(i.size()>0){
-      i.begin()->header_inline(os)<<std::endl;
-      BOOST_FOREACH(const ALMAResBase &x, i)
+      (*(i.begin()))->header_inline(os)<<std::endl;
+      for(const ALMAResBase* x: i)
       {
-	x.str_inline(os)<<std::endl;
+	x->str_inline(os)<<std::endl;
       }
     }
     return os;

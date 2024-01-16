@@ -60,7 +60,7 @@ namespace LibAIR2 {
       else
       {
 	for (size_t i=0; i<=n; ++i)
-	  res[n]+=std::pow(-1.0,(int)i)*Combinatorics::choose(n,i)*f(c+(0.5*n-i)*delt);
+	  res[n]+=std::pow(-1.0,(int)i)*casacore::Combinatorics::choose(n,i)*f(c+(0.5*n-i)*delt);
 	res[n]/=std::pow(delt, (int)n);
       }
     }
@@ -102,7 +102,7 @@ namespace LibAIR2 {
       {
 	for (size_t i=0; i<=n; ++i)
 	{
-	  double coeff=std::pow(-1.0,(int)i)*Combinatorics::choose(n,i);
+	  double coeff=std::pow(-1.0,(int)i)*casacore::Combinatorics::choose(n,i);
 	  std::array<double, K> ir =f(c+(0.5*n-i)*delt);
 	  for(size_t k=0; k<K; ++k)
 	  {

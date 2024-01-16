@@ -11,9 +11,9 @@
 
 #include "almaabs_i.h"
 
-#include "../model_make.hpp"
-#include "../dtdltools.hpp"
-#include "bnmin1/src/nestedinitial.hxx"
+#include "../model_make.h"
+#include "../dtdltools.h"
+#include "bnmin1/src/nestedinitial.h"
 
 
 namespace LibAIR2 {

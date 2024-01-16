@@ -220,14 +220,14 @@ namespace LibAIR2 {
 
   Radiometer * MkFullALMAWVR(void)
   {
-    return MkFullWVR(std::bind(MkALMARadiometer,_1,0.0,0.0));
+    return MkFullWVR(std::bind(MkALMARadiometer,std::placeholders::_1,0.0,0.0));
   }
 
   Radiometer * MkALMAWVR_offset(double cf,
 				double bw)
   {
     return MkFullWVR(std::bind(MkALMARadiometer,
-			       _1,
+			       std::placeholders::_1,
 			       cf,
 			       bw));
   }
@@ -249,18 +249,22 @@ namespace LibAIR2 {
   Radiometer *MkALMAWVR(const ALMAWVRCharacter &c)
   {
     std::vector< std::shared_ptr<DSBRadio> > dsbv;
-    dsbv.push_back(new DSBBW_QuadRadio(183.31,
-				       c.cf1,
-				       c.bw1));
-    dsbv.push_back(new DSBBW_QuadRadio(183.31,
-				       c.cf2,
-				       c.bw2));
-    dsbv.push_back(new DSBBW_QuadRadio(183.31,
-				       c.cf3,
-				       c.bw3));
-    dsbv.push_back(new DSBBW_QuadRadio(183.31,
-				       c.cf4,
-				       c.bw4));
+    dsbv.push_back(std::shared_ptr<DSBRadio>(new DSBBW_QuadRadio(183.31,
+								 c.cf1,
+								 c.bw1))
+		   );
+    dsbv.push_back(std::shared_ptr<DSBRadio>(new DSBBW_QuadRadio(183.31,
+								 c.cf2,
+								 c.bw2))
+		   );
+    dsbv.push_back(std::shared_ptr<DSBRadio>(new DSBBW_QuadRadio(183.31,
+								 c.cf3,
+								 c.bw3))
+		   );
+    dsbv.push_back(std::shared_ptr<DSBRadio>(new DSBBW_QuadRadio(183.31,
+								 c.cf4,
+								 c.bw4))
+		   );
 
     std::vector<const Radiometer *>  rv;    
     for(size_t i=0; i<dsbv.size(); ++i)

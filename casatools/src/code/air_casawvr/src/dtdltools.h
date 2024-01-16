@@ -18,8 +18,8 @@
 #include <list>
 #include <vector>
 
-#include <bnmin1/src/minim.hxx>
-#include <bnmin1/src/minimmodel.hxx>
+#include <bnmin1/src/minim.h>
+#include <bnmin1/src/minimmodel.h>
 
 
 namespace LibAIR2 {

@@ -134,7 +134,7 @@ namespace LibAIR2 {
     const size_t midpoint=static_cast<size_t>(d.g_time().size() *0.5);
     for(size_t k=0; k<4; ++k)
     {
-      TObs[k]=d.g_wvrdata()[midpoint][refant][k];
+      TObs[k]=d.g_wvrdata()(midpoint, refant, k);
     }
     checkTObs(TObs);    
     el=d.g_el()[midpoint];
@@ -196,7 +196,7 @@ namespace LibAIR2 {
       }      
       a.antno=refant;
       for(size_t k=0; k<4; ++k)
-	a.TObs[k]=d.g_wvrdata()[row][refant][k];
+	a.TObs[k]=d.g_wvrdata()(row, refant, k);
       a.el=d.g_el()[row];
       a.time=d.g_time()[row];
       a.state=d.g_state()[row];
@@ -238,7 +238,7 @@ namespace LibAIR2 {
       a.antno=refant;
       for(size_t k=0; k<4; ++k)
       {
-	a.TObs[k]=d.g_wvrdata()[row][refant][k];
+	a.TObs[k]=d.g_wvrdata()(row, refant, k);
       }
       a.el=d.g_el()[row];
       a.time=d.g_time()[row];
@@ -424,7 +424,7 @@ namespace LibAIR2 {
       dTdLCoeffsSingleInterpolated *rr=new dTdLCoeffsSingleInterpolated();
       res=std::unique_ptr<dTdLCoeffsBase>(rr);
 
-      ALMAResBase *rp = r.ptr_list.begin();
+      ALMAResBase *rp = *(r.ptr_list.begin());
 
       for(ALMAAbsInpL::const_iterator i=inp.begin(); 
 	  i!=inp.end(); 
@@ -436,12 +436,12 @@ namespace LibAIR2 {
 	rr->insert(i->time,
 		   dTdL,
 		   dTdL_err);
-	if(rp != r.ptr_list.end())
+	if( rp != r.ptr_list.back() )
 	{
 	  rp++;
 	}
 	else{
-	  break; // should not happen
+	  break;
 	}
       }
       
@@ -455,18 +455,18 @@ namespace LibAIR2 {
 		 ALMAResBaseList &r)
   {
 
-    std::assert(fb.size()==r.ptr_list.size());
+    assert(fb.size()==r.ptr_list.size());
     
     std::unique_ptr<dTdLCoeffsSingleInterpolated> res(new dTdLCoeffsSingleInterpolated());
 
-    std::list<ALMAResBase>::iterator ir=r.ptr_list.begin();
+    std::list<ALMAResBase*>::iterator ir=r.ptr_list.begin();
     for(size_t i=0; i<fb.size(); ++i)
     {
     
       // Convert to units of K/meter
       std::array<double, 4> dTdL;
       std::array<double, 4> dTdL_err;
-      ALMAAbsRetP(&(*ir), dTdL, dTdL_err);
+      ALMAAbsRetP(*ir, dTdL, dTdL_err);
       res->insert(fb[i].first,
 		  dTdL,
 		  dTdL_err);

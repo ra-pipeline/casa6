@@ -21,7 +21,7 @@
 #include "basicphys.h"
 #include "partitionsum.h"
 #include "partitionsum_testdata.h"
-#include "rtranfer.hpp"
+#include "rtranfer.h"
 #include "layers.h"
 
 namespace LibAIR2 {

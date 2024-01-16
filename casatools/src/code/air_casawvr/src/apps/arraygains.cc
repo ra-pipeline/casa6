@@ -16,6 +16,7 @@
 #include "arraydata.h"
 #include "dtdlcoeffs.h"
 #include <cassert>
+#include <iostream>
 
 namespace LibAIR2 {
   
@@ -459,7 +460,7 @@ namespace LibAIR2 {
   {
     std::array<double, 4> noise =  { 0.1, 0.08, 0.08, 0.09 };
     const size_t n=coeffs.size(); // should be <=4!
-    std::assert(n<=4);
+    assert(n<=4);
 
     res.resize(n); 
     res2.resize(n);

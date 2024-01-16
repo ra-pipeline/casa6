@@ -45,7 +45,7 @@ namespace LibAIR2 {
     
   };
 
-  struct ALMAResBaseList: // simple replacement for what we need from boost::ptr_list
+  struct ALMAResBaseList // simple replacement for what we need from boost::ptr_list
   {
 
     ALMAResBaseList(void);
@@ -54,13 +54,13 @@ namespace LibAIR2 {
     
     std::list<ALMAResBase*> ptr_list;
     std::list<ALMAResBase*>::iterator iter_ptr_list;
-  }
+  };
   
   std::ostream &operator<<(std::ostream &os,
 			   const ALMAResBase &r);
 
   std::ostream &operator<<(std::ostream &os,
-			   const boost::ptr_list<ALMAResBase> &i);
+			   const std::list<ALMAResBase*> &i);
 
   struct ALMAContRes:
     public ALMAResBase {

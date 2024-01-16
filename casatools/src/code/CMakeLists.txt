@@ -136,7 +136,7 @@ endif()
 
 # Create a list with all the components
 set(casacpp_all_components
-  #air_casawvr
+  air_casawvr
   alma
   asdmstman
   atmosphere
