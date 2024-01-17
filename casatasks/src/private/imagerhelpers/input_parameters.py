@@ -37,6 +37,7 @@ Summary...
 
 
 
+
 class ImagerParameters:
     def __init__(
         self,
@@ -156,6 +157,7 @@ class ImagerParameters:
         clipminmax=False,
     ):
         self.allparameters = dict(locals())
+
         ############TESTOO for debugging Felipe's crash
         # params_str=pprint.pformat(self.allparameters)
         # casalog.post('ALLPARAMS : ' + params_str, 'WARN', 'CAS-9386-DEBUG')
