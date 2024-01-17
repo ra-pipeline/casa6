@@ -20,7 +20,7 @@
 #include <map>
 #include <set>
 
-#include <csaacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace LibAIR2 {
 

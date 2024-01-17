@@ -30,8 +30,8 @@ namespace LibAIR2 {
     time(time),
     el(el),
     state(state), field(field), source(source),
-    nAnt(nAnt),
-    path(time.size(),nAnt,0.)
+    path(time.size(),nAnt,0.),
+    nAnt(nAnt)
   {
   }
 
@@ -168,7 +168,7 @@ namespace LibAIR2 {
       if (oi==0)
       {
 	for(size_t j=0; j<nAnt; ++j)
-	  path[i][j]=opath[0][j];
+	  path[i][j]=opath(0,j);
       }
       else if (oi == notimes)
       {

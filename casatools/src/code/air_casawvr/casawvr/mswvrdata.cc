@@ -24,11 +24,10 @@
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSProcessor.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
-#include <casacore/casa/Utilities/GenSort.h>
 #include <casacore/ms/MSOper/MSDerivedValues.h>
-
-#include <casa/Arrays/Vector.h>
-#include <casa/Quanta/MVTime.h>
+#include <casacore/casa/Utilities/GenSort.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Quanta/MVTime.h>
 
 #include "../src/apps/arraydata.h"
 
