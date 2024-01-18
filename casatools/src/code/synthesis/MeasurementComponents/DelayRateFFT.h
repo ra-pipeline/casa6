@@ -35,7 +35,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           std::set< casacore::Double > times_;
           casacore::Int nt_;
      protected:
-          SDBList& sdbs_;
+       SDBList& sdbs_;
      public:
           virtual void describe() { std::cerr << "I'm a SDBListGridManager superclass!" << endl; }
           casacore::Int nSPW() { return spwins_.size(); }
@@ -47,7 +47,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                }
                return i;
           }
-          SDBListGridManager(SDBList& sdbs) :  sdbs_(sdbs) {}
+       SDBListGridManager(SDBList& sdbs) :
+	 sdbs_(sdbs)
+       {}
      };
      
 // A utility class that provides an API that allows clients to find
@@ -74,7 +76,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      class SDBListGridManagerConcat : public SDBListGridManager {
      public:
           casacore::Double fmin_, fmax_, df_;
-          casacore::Int totalChans_ = 0, nSPWChan_;
+          casacore::Int totalChans_ = 0; 
+          std::map<casacore::Int, casacore::Int> chansPerSPW_;
      private:
           // You can't store references in a map.
           // C++ 11 has a reference_wrapper type, but for now:
@@ -84,6 +87,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           casacore::Int bigFreqGridIndex(casacore::Double f) { return round( (f - fmin_)/df_ ); }
           casacore::Int swStartIndex(casacore::Int);
           casacore::Int nChannels() { return totalChans_;  }
+          void setNChans(casacore::Int spw, casacore::Int nchans) {
+	    chansPerSPW_.insert({spw, nchans});
+	    }
+          casacore::Int getNChans(casacore::Int spw) {
+	    return chansPerSPW_[spw];
+	  }
           void describe() { std::cerr << "I'm a SDBListGridManagerConcat" << endl; }
           void checkAllGridpoints();
      };
@@ -175,7 +184,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                             casacore::Array<casacore::Double>& rateWindow_
                );
           DelayRateFFTCombo(casacore::Array<casacore::Complex>& data, 
-                            casacore::Float f0, casacore::Float df, casacore::Float dt, SDBList& s,
+                            casacore::Float f0, casacore::Float df, casacore::Float dt, 
+			    SDBList& s,
                             casacore::Array<casacore::Double>& delayWindow_,
                             casacore::Array<casacore::Double>& rateWindow_
                );
@@ -208,7 +218,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                              casacore::Array<casacore::Double>& delayWindow_,
                              casacore::Array<casacore::Double>& rateWindow_);
           DelayRateFFTConcat(casacore::Array<casacore::Complex>& data, casacore::Int nPadFactor,
-                             casacore::Float f0, casacore::Float df, casacore::Float dt, SDBList& s,
+                             casacore::Float f0, casacore::Float df, casacore::Float dt, 
+			     SDBList& s,
                              casacore::Array<casacore::Double>& delayWindow_,
                              casacore::Array<casacore::Double>& rateWindow_);
           ~DelayRateFFTConcat() {};
