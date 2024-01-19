@@ -27,35 +27,35 @@
 #include <synthesis/MeasurementComponents/FringeJones.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
-#include <ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <synthesis/CalTables/CTIter.h>
 #include <synthesis/MeasurementEquations/VisEquation.h>  // *
 #include <synthesis/MeasurementComponents/SolveDataBuffer.h>
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
-#include <lattices/Lattices/ArrayLattice.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <scimath/Mathematics/FFTServer.h>
+#include <casacore/lattices/Lattices/ArrayLattice.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
 
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/MatrixMath.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/System/Aipsrc.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/MatrixMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/System/Aipsrc.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <measures/Measures/MCBaseline.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MEpoch.h>
-#include <measures/Measures/MeasTable.h>
+#include <casacore/measures/Measures/MCBaseline.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MEpoch.h>
+#include <casacore/measures/Measures/MeasTable.h>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Arrays/MaskArrMath.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/MaskArrMath.h>
 
 #include <gsl/gsl_rng.h>
 #include <gsl/gsl_randist.h>
@@ -400,7 +400,6 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
         const Cube<Float>& weights(s.weightSpectrum());
 
         Double t1 = s.time()(0);
-        // cerr << "ibuf " << ibuf << " t1 - t0 = " << t1 - t0 << endl;
         for (Int irow=0; irow!=s.nRows(); irow++) {
             if (s.flagRow()(irow)) continue;
 
@@ -409,7 +408,6 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
             
             if (ant1==ant2) continue;
             if (!bundle->isActive(ant1) || !bundle->isActive(ant2)) {
-                // cerr << "Skipping " << ant1 << ", " << ant2 << endl;                   
                 continue;
             }
 
@@ -1513,9 +1511,9 @@ void FringeJones::setSolve(const Record& solve) {
         concatSPWs() = solve.asBool("concatspws");
     }
     if (solve.isDefined("corrcomb")) {
-        cerr << "FringeJones::setsolve() Corrcomb is set! To:"
-             << solve.asString("corrcomb")
-             << endl;
+      //cerr << "FringeJones::setsolve() Corrcomb is set! To:"
+      //     << solve.asString("corrcomb")
+      //     << endl;
         corrcomb() = solve.asString("corrcomb");
     }
 }

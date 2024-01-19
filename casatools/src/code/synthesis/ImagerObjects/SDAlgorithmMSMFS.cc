@@ -25,36 +25,37 @@
 //#
 //# $Id$
 
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/OS/HostInfo.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmMSMFS.h>
 #include <components/ComponentModels/SkyComponent.h>
 #include <components/ComponentModels/ComponentList.h>
-#include <images/Images/TempImage.h>
-#include <images/Images/SubImage.h>
-#include <images/Regions/ImageRegion.h>
-#include <casa/OS/File.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <lattices/Lattices/TiledLineStepper.h>
-#include <lattices/Lattices/LatticeStepper.h>
-#include <lattices/Lattices/LatticeIterator.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/SubImage.h>
+#include <casacore/images/Regions/ImageRegion.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/Lattices/TiledLineStepper.h>
+#include <casacore/lattices/Lattices/LatticeStepper.h>
+#include <casacore/lattices/Lattices/LatticeIterator.h>
 #include <synthesis/TransformMachines/StokesImageUtil.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/OS/Directory.h>
-#include <tables/Tables/TableLock.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/OS/Directory.h>
+#include <casacore/tables/Tables/TableLock.h>
+#include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
 
 #include<synthesis/ImagerObjects/SIMinorCycleController.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
 
-#include <casa/System/Choice.h>
+#include <casacore/casa/System/Choice.h>
 #include <msvis/MSVis/StokesVector.h>
 
 
@@ -170,6 +171,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     	itsMTCleaner.setmodel( tix, tempMat2 );
     	//	itsMTCleaner.setmodel( tix, itsMatModels[tix] );
     }
+
+    // Print some useful info about the frequency setup for this MTMFS run
+    itsImages->calcFractionalBandwidth();
   }
 
   Long SDAlgorithmMSMFS::estimateRAM(const vector<int>& imsize){
@@ -224,9 +228,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //peakresidual = itsPeakResidual;
 
     peakresidual = itsMTCleaner.getpeakresidual();
+    // cout << "Peak res from matR : " << peakresidual << endl; // Uncomment for debugging
 
+
+    // Retrieve residual to be saved to the .residual file in finalizeDeconvolver
+    for(uInt tix=0; tix<itsNTerms; tix++)
+    {
+      casacore::Matrix<Float> tmp;
+      itsMTCleaner.getresidual(tix, tmp); // possible room for optimization here -> get residual without extra tmp copy? maybe change getResidual to accept an array?
+      itsMatResiduals[tix] = tmp;
+    }
+
+    peakresidual = max(abs(itsMatResiduals[0]*itsMatMask));
+    // cout << "Peak res from new math : " << peakresidual << endl; // Uncomment for debugging
     modelflux = sum( itsMatModels[0] ); // Performance hog ?
-  }
+
+  }	    
 
   void SDAlgorithmMSMFS::finalizeDeconvolver()
   {
@@ -241,19 +258,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  void SDAlgorithmMSMFS::restore(std::shared_ptr<SIImageStore> imagestore )
+  void SDAlgorithmMSMFS::restore(std::shared_ptr<SIImageStore> imagestore)
   {
 
     LogIO os( LogOrigin("SDAlgorithmMSMFS","restore",WHERE) );
 
     if( ! imagestore->hasResidualImage() ) return;
-
+    
     // Compute principal solution ( if it hasn't already been done to this ImageStore......  )
     //////  Put some image misc info in here, to say if it has been done or not.
 
     // Loop over polarization planes here, as MTC knows only about Matrices.
     Int nSubChans, nSubPols;
+    
     queryDesiredShape(nSubChans, nSubPols, imagestore->getShape());
+    
+    // CAS-13401 : Store restoring beam per plane, so it can be set in the final restored image.
+    ImageBeamSet restoringBeams;
+    restoringBeams.resize(nSubChans, nSubPols);
+
     for( Int chanid=0; chanid<nSubChans;chanid++) // redundant since only 1 chan
     {
 
@@ -319,15 +342,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Calculate restored image and alpha using modified residuals
     SDAlgorithmBase::restore( itsImages );
+    
+    // This is required because imageInfo() only contains the beam for this chan/pol.
+    GaussianBeam thisBeam = itsImages->image(0)->imageInfo().getBeamSet().getBeam(chanid, polid);
+    restoringBeams.setBeam(chanid, polid, thisBeam);
 
     // Put back original unmodified residuals.o
-    for(uInt tix=0; tix<itsNTerms; tix++)
-      {
-	(itsImages->residual(tix))->copyData( LatticeExpr<Float>( tempResOrig(tix) ) );
+    for(uInt tix=0; tix<itsNTerms; tix++) {
+      (itsImages->residual(tix))->copyData( LatticeExpr<Float>( tempResOrig(tix) ) );
       }
-
       } // for polid loop
     }// for chanid loop
+
 
     // This log message is important. This call of imagestore->image(...) is the first call if there is
     // a multi-channel or multi-pol image. This is what will set the units correctly. Ref. CAS-13153
@@ -335,6 +361,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0; tix<itsNTerms; tix++)
       {
 	os << LogIO::POST << imagestore->image(tix)->name() << "  (model=" << imagestore->model(tix)->name() << ") " ;
+
+      // CAS-13401 : Set the per-chan per-pol beam info for the restored image.
+      ImageInfo iminf = imagestore->image(tix)->imageInfo();
+      
+      iminf.removeRestoringBeam();
+
+      // If restoringbeam="common", then calculate and only set one beam
+      if (itsRestoringBeam.isNull() && itsUseBeam == "common"){
+        GaussianBeam cbeam = CasaImageBeamSet(restoringBeams).getCommonBeam();
+        iminf.setRestoringBeam(cbeam);
+      }
+      else if (! itsRestoringBeam.isNull()) {
+        iminf.setRestoringBeam(itsRestoringBeam);
+      }
+      else {
+        iminf.setBeams(restoringBeams);
+      }
+      imagestore->image(tix)->setImageInfo(iminf);
+
       }
     os << LogIO::POST << endl;
 

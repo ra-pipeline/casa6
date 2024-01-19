@@ -48,10 +48,12 @@ After all of the dependencies have been installed and the source code for CASAta
 
 The data repository used to run CASAtasks tests is the same for CASAtools tests, therefore if you have already checked out [casatestdata](https://open-bitbucket.nrao.edu/projects/CASA/repos/casatestdata/browse) you are all set to run CASAtasks tests. If not, refer to the instructions in the [CASAtools](https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/browse/casatools):
 
+A several of the tests use the casatestutils module. That is built independently from casatasks. 
+The path to a casatestutils build can be provided via PYTHONPATH prior to running the full suite of tests.
 
 Tests are actively being added, but you can run the existing tests with:
 ```
--bash-4.2$ PYTHONPATH=../casatools/build/lib.macosx-10.12-x86_64-3.6 ./setup.py test
+-bash-4.2$ PYTHONPATH=../casatools/build/lib.macosx-10.12-x86_64-3.6:../casatestutils/build/lib ./setup.py test
 ```
 
 Again, **substitute** the path to your build of [CASAtools](https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/browse/casatools) in the line above.
@@ -87,6 +89,8 @@ Again, **substitute** the path to your build of [CASAtools](https://open-bitbuck
 | ft            | Insert a source model as a visibility set                                                                                       |
 | gaincal       | Determine temporal gains from calibrator observations                                                                           |
 | gencal        | Specify Calibration Values of Various Types                                                                                     |
+| getcalmodval  | web service client to retrieve VLA calibrator model data                                                                        |
+| getephemtable | Get ephemeris data of a specific ephemeris object from JPL-Horizons system                                                      |
 | hanningsmooth | Hanning smooth frequency channel data to remove Gibbs ringing                                                                   |
 | imcollapse    | Collapse image along one axis, aggregating pixel values along that axis.                                                        |
 | imcontsub     | Estimates and subtracts continuum emission from an image cube                                                                   |

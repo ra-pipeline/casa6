@@ -10,13 +10,13 @@
  ***/
 
 #include <iostream>
-#include <casa/Exceptions/Error.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Containers/Record.h>
-#include <casa/Utilities/Assert.h>
-#include <ms/MeasurementSets.h>
-#include <ms/MeasurementSets/MSHistoryHandler.h>
-#include <casa/Logging/LogIO.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/ms/MeasurementSets.h>
+#include <casacore/ms/MeasurementSets/MSHistoryHandler.h>
+#include <casacore/casa/Logging/LogIO.h>
 
 #include <synthesis/ImagerObjects/SynthesisNormalizer.h>
 
@@ -167,11 +167,15 @@ bool synthesisnormalizer::gatherresidual()
   return rstat;
 }
 
-  bool synthesisnormalizer::divideresidualbyweight()
+  bool synthesisnormalizer::divideresidualbyweight(bool singledish)
 {
   Bool rstat(false);
   try {
+    if (singledish) {
+        itsNormalizer->divideResidualByWeightSD();
+    } else {
 	itsNormalizer->divideResidualByWeight( );
+    }
 	rstat=true;
   } catch  (AipsError x) {
     RETHROW(x);

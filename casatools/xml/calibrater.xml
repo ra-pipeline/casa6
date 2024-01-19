@@ -761,7 +761,7 @@ supported values are "none" and "all")
        <value>true</value>
      </param>
      
-     <param type="string" direction="in" name="solmode">
+     <param name="solmode" direction="in" type="string">
      <description>Solving mode: '', 'L1'; add 'R' for iterative outlier excision.</description>
      <value/>
      </param>

@@ -20,7 +20,6 @@ def fringefit(vis=None,caltable=None,
               solint=None,combine=None,refant=None,
               minsnr=None,zerorates=None,globalsolve=None,niter=None,
               delaywindow=None,ratewindow=None,append=None,
-<<<<<<< HEAD
 	      corrdepflags=None,
               corrcomb=None,
 	      docallib=None, callib=None, gaintable=None,gainfield=None,interp=None,spwmap=None,

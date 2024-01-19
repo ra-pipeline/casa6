@@ -27,13 +27,13 @@
 #ifndef SYNTHESIS_SYNTHESISPARSYNC_H
 #define SYNTHESIS_SYNTHESISPARSYNC_H
 
-#include <casa/aips.h>
-#include <casa/OS/Timer.h>
-#include <casa/Containers/Record.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <casa/Arrays/IPosition.h>
-#include <casa/Quanta/Quantum.h>
-#include <measures/Measures/MDirection.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MDirection.h>
 
 #include<synthesis/ImagerObjects/SDAlgorithmBase.h>
 #include<synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
@@ -55,7 +55,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 // <summary> Class that contains functions needed for imager </summary>
 
-class SynthesisNormalizer 
+class SynthesisNormalizer
 {
  public:
   // Default constructor
@@ -87,6 +87,7 @@ class SynthesisNormalizer
   void setImageStore( std::shared_ptr<SIImageStore>& imstore );
 
   void divideResidualByWeight();
+  void divideResidualByWeightSD();
   void dividePSFByWeight();
   void divideModelByWeight();
   void multiplyModelByWeight();
@@ -114,7 +115,7 @@ protected:
   casacore::Block<std::shared_ptr<SIImageStore> > itsFacetImageStores;
 
   casacore::IPosition itsImageShape;
-  
+
   casacore::String itsImageName;
   casacore::Vector<casacore::String> itsPartImageNames;
   casacore::String itsStartingModelName;
@@ -126,7 +127,7 @@ protected:
   casacore::String itsNormType;
 
   casacore::String itsUseBeam;
-    
+
   casacore::Float itsPsfcutoff;
 
 };

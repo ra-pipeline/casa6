@@ -45,27 +45,27 @@
 #include <components/ComponentModels/PowerLogPoly.h>
 #include <components/ComponentModels/SpectralIndex.h>
 #include <components/ComponentModels/TabularSpectrum.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/BasicSL/STLIO.h>
-#include <casa/Logging/LogOrigin.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Containers/Record.h>
-#include <casa/Arrays/IPosition.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/MUString.h>
-#include <casa/Quanta/Quantum.h>
-#include <casa/Quanta/QuantumHolder.h>
-#include <casa/Quanta/Unit.h>
-#include <casa/Quanta/MVAngle.h>
-#include <casa/Quanta/MVDirection.h>
-#include <casa/namespace.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/BasicSL/STLIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/MUString.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/casa/Quanta/QuantumHolder.h>
+#include <casacore/casa/Quanta/Unit.h>
+#include <casacore/casa/Quanta/MVAngle.h>
+#include <casacore/casa/Quanta/MVDirection.h>
+#include <casacore/casa/namespace.h>
+#include <casacore/casa/OS/Path.h>
 #include <components/ComponentModels/ComponentList.h>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/SkyComponent.h>
-#include <measures/Measures/MeasureHolder.h>
+#include <casacore/measures/Measures/MeasureHolder.h>
 
 using namespace std;
 
@@ -119,7 +119,7 @@ bool componentlist::open(const std::string& filename, const bool nomodify,
       itsBin = new ComponentList();
     }
     rstat=true;
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -146,7 +146,7 @@ long componentlist::asciitocomponentlist(const std::string& /*filename*/,
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -213,7 +213,7 @@ bool componentlist::concatenate(const ::casac::variant& list,
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -229,8 +229,8 @@ componentlist::remove(const std::vector<long>& which, const bool /*log*/)
   try{
     std::vector<int> intwhich(which.begin( ),which.end( ));
     if(itsList && itsBin){
-      const Vector<int> intVec = _checkIndices(intwhich, "remove",
-                                              "No components removed");
+      const Vector<int> intVec(_checkIndices(intwhich, "remove",
+                                             "No components removed"));
       for(uInt c = 0; c < intVec.nelements(); c++)
         itsBin->add(itsList->component(intVec(c)));
       itsList->remove(intVec);
@@ -241,7 +241,7 @@ componentlist::remove(const std::vector<long>& which, const bool /*log*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -261,7 +261,7 @@ bool componentlist::purge()
 	} else {
 	  *itsLog << LogIO::WARN << "componentlist is not opened, please open first" << LogIO::POST;
 	}
-  } catch (AipsError x){
+  } catch (AipsError& x){
 	  *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
   }
@@ -285,7 +285,7 @@ bool componentlist::recover(const bool /*log*/)
 	  *itsLog << LogIO::WARN << "componentlist is not opened, please open first" << LogIO::POST;
 	}
 
-  } catch (AipsError x){
+  } catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
   }
@@ -305,7 +305,7 @@ long componentlist::length()
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -352,7 +352,7 @@ bool componentlist::sort(const std::string& criteria, const bool /*log*/)
     } else {
       *itsLog << LogIO::WARN << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
   }
@@ -367,15 +367,15 @@ bool componentlist::isphysical(const std::vector<long>& which)
   try{
     std::vector<int> intwhich(which.begin( ),which.end( ));
     if(itsList && itsBin){
-      const Vector<Int> intVec = _checkIndices(intwhich, "is_physical",
-                                              "Not checking any components");
+      const Vector<Int> intVec(_checkIndices(intwhich, "is_physical",
+                                             "Not checking any components"));
       rstat = itsList->isPhysical(intVec);
     }
     else {
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -398,7 +398,7 @@ std::vector<double> componentlist::sample(const ::casac::variant& /*direction_*/
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -420,7 +420,7 @@ bool componentlist::rename(const std::string& filename, const bool /*log*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -443,7 +443,7 @@ bool componentlist::simulate(const long howmany, const bool /*log*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -482,7 +482,7 @@ bool componentlist::addcomponent(
             "Could not interpret direction parameter" 
         );
         MVDirection newDir = theDir.getValue();
-        const Vector<Int> intVec = (
+        const Vector<Int> intVec(
             _checkIndices(
                 which, __FUNCTION__,
                 "Direction not changed on any components"
@@ -527,22 +527,15 @@ bool componentlist::addcomponent(
 
 bool componentlist::close(const bool log)
 {
-  itsLog->origin(LogOrigin("componentlist", "close"));
-
   bool rstat(false);
   try {
-	  if(itsList)
-	     delete itsList;
-	  if(itsBin)
-	     delete itsBin;
-	  itsList = 0;
-          itsBin = 0;
-	  itsList = new ComponentList();
-	  itsBin = new ComponentList();
-	  if(log)
-	     *itsLog << LogIO::WARN << "componentlist closed" << LogIO::POST;
+      rstat = done();
+	  if(log) {
+          *itsLog << LogOrigin(LogOrigin("componentlist", __FUNCTION__))
+          << LogIO::WARN << "componentlist closed" << LogIO::POST;
+      }
 	  rstat=true;
-  } catch (AipsError x){
+  } catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
   }
@@ -572,26 +565,63 @@ bool componentlist::close(const bool log)
 
 bool componentlist::done()
 {
-  itsLog->origin(LogOrigin("componentlist", "done"));
-
+  itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
   bool rstat(false);
   try{
-    if(itsList)
-      delete itsList;
-    if(itsBin)
-      delete itsBin;
-    itsList = 0;
-    itsBin = 0;
+    if(itsList) {
+        delete itsList;
+        itsList = nullptr;
+    }
+       
+    if(itsBin) {
+        delete itsBin;
+        itsBin = nullptr;
+    }
     //bring it back to the state of construction
     itsList = new ComponentList();
     itsBin = new ComponentList();
     rstat=true;
   }
-  catch(AipsError x){
+  catch(const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
   return rstat;
+}
+
+bool componentlist::haskeyword(const string& keyword) {
+  itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
+    try {
+        return itsList->hasKeyword(String(keyword));
+    }
+    catch (const AipsError& x){
+	    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
+	    RETHROW(x)
+    }
+    return false;
+}
+
+void componentlist::putkeyword(const string& keyword, const variant& value) {
+  itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
+    try {
+        itsList->putKeyword(String(keyword), value);
+    }
+    catch (const AipsError& x){
+	    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
+	    RETHROW(x)
+    }
+}
+
+::casac::variant* componentlist::getkeyword(const std::string& keyword) {
+  itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
+    try {
+        return itsList->getKeyword(String(keyword));
+    }
+    catch (const AipsError& x){
+	    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
+	    RETHROW(x)
+    }
+    return nullptr;
 }
 
 bool componentlist::select(const std::vector<long>& which)
@@ -602,8 +632,8 @@ bool componentlist::select(const std::vector<long>& which)
   try{
     if(itsList && itsBin){
       std::vector<int> intwhich(which.begin( ),which.end( ));
-      const Vector<Int> intVec = _checkIndices(intwhich, "select",
-                                              "No components selected");
+      const Vector<Int> intVec(_checkIndices(intwhich, "select",
+                                             "No components selected"));
       itsList->select(intVec);
       rstat=true;
     }
@@ -612,7 +642,7 @@ bool componentlist::select(const std::vector<long>& which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -627,8 +657,8 @@ bool componentlist::deselect(const std::vector<long>& which)
   try{
     if(itsList && itsBin){
       std::vector<int> intwhich(which.begin( ),which.end( ));
-      const Vector<Int> intVec = _checkIndices(intwhich, "deselect",
-                                              "No components deselected");
+      const Vector<Int> intVec(_checkIndices(intwhich, "deselect",
+                                             "No components deselected"));
       itsList->deselect(intVec);
        rstat=true;
     } else {
@@ -636,7 +666,7 @@ bool componentlist::deselect(const std::vector<long>& which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -656,7 +686,7 @@ std::vector<long> componentlist::selected()
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -677,7 +707,7 @@ std::string componentlist::getlabel(const long which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -699,7 +729,7 @@ bool componentlist::setlabel(const long which, const std::string& value,
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -726,7 +756,7 @@ std::vector<double> componentlist::getfluxvalue(const long which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -748,7 +778,7 @@ std::string componentlist::getfluxunit(const long which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -769,7 +799,7 @@ std::string componentlist::getfluxpol(const long /*which*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -885,13 +915,13 @@ bool componentlist::setflux(
 				<< endl << "Flux not changed on any components"
 				<< LogIO::EXCEPTION;
 		}
-		const Vector<Int> intVec = _checkIndices(which, "setflux",
-				"Flux not changed on any components");
+		const Vector<Int> intVec(_checkIndices(which, "setflux",
+				"Flux not changed on any components"));
 		itsList->setFlux(intVec, newFlux);
 		rstat = true;
 
 	}
-	catch (AipsError x){
+	catch (const AipsError& x){
 		*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
 		RETHROW(x)
 	}
@@ -913,15 +943,15 @@ bool componentlist::convertfluxunit(const long which, const std::string& unit)
                 << LogIO::POST;
         return false;
       }
-      const Vector<Int> intVec = _checkIndices(which, "convertfluxunit", 
-                                              "Flux not changed on any components");
+      const Vector<Int> intVec(_checkIndices(which, "convertfluxunit",
+                                             "Flux not changed on any components"));
       itsList->convertFluxUnit(intVec, fluxUnit);
       rstat = true;
     } else {
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -935,8 +965,8 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
   bool rstat(false);
   try{
     if(itsList && itsBin){
-      const Vector<Int> intVec = _checkIndices(which, "convertfluxunit",
-                                              "Flux not changed on any components");
+      const Vector<Int> intVec(_checkIndices(which, "convertfluxunit",
+                                             "Flux not changed on any components"));
       itsList->convertFluxPol(intVec,
                        (ComponentType::Polarisation)_checkFluxPol(polarization));
       rstat=true;
@@ -946,7 +976,7 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch(AipsError x){
+  catch(const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -980,7 +1010,7 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1001,7 +1031,7 @@ std::string componentlist::getrefdirra(const long /*which*/, const std::string& 
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1023,7 +1053,7 @@ std::string componentlist::getrefdirdec(const long /*which*/, const std::string&
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1045,7 +1075,7 @@ std::string componentlist::getrefdirframe(const long which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1074,7 +1104,7 @@ bool componentlist::setrefdir(const long which, const ::casac::variant& ra,
 	} else {
 	  *itsLog << LogIO::WARN << "componentlist is not opened, please open first" << LogIO::POST;
 	}
-  } catch (AipsError x){
+  } catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
   }
@@ -1132,7 +1162,8 @@ bool componentlist::convertrefdir(const long which, const std::string& frame)
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } 
+  catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE
                   << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
@@ -1154,7 +1185,7 @@ componentlist::shapetype(const long which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x) {
+  catch (const AipsError& x) {
     *itsLog << LogIO::SEVERE
             << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
@@ -1187,7 +1218,7 @@ bool componentlist::fromrecord(const ::casac::record& rec)
     delete elRec;
     rstat=true;
 
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1213,7 +1244,7 @@ bool componentlist::fromrecord(const ::casac::record& rec)
 
     }
        
-  } catch (AipsError x){
+  } catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE
                   << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
@@ -1243,7 +1274,7 @@ bool componentlist::fromrecord(const ::casac::record& rec)
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE
                   << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
@@ -1345,7 +1376,7 @@ bool componentlist::setshape(const long which, const std::string& type,
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
 	  *itsLog << LogIO::SEVERE
                   << "Exception Reported: " << x.getMesg() << LogIO::POST;
 	  RETHROW(x)
@@ -1368,7 +1399,7 @@ bool componentlist::convertshape(const long /*which*/, const std::string& /*majo
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1389,7 +1420,7 @@ std::string componentlist::spectrumtype(const long which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x) {
+  catch (const AipsError& x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1417,7 +1448,7 @@ std::string componentlist::spectrumtype(const long which)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1474,7 +1505,7 @@ bool componentlist::setspectrum(
                 indexParam = index.toDoubleVec()[0];
             }
             else {
-                ThrowCc("Unrecognized type for index, must be double or doubleArray")
+                ThrowCc("Unrecognized type for index, must be double or doubleArray");
             }
             MFrequency refFreq = itsList->component(which).spectrum().refFrequency();
             spectrumPtr.reset(new SpectralIndex(refFreq, indexParam));
@@ -1486,7 +1517,8 @@ bool componentlist::setspectrum(
                 "for a spectrum='plp', index must be a list of numbers"
             );
             MFrequency refFreq = itsList->component(which).spectrum().refFrequency();
-            spectrumPtr.reset(new PowerLogPoly(refFreq, index.toDoubleVec()));
+            Vector<Double> const indexV(index.toDoubleVec());
+            spectrumPtr.reset(new PowerLogPoly(refFreq, indexV));
         }
         else if (type.startsWith("C")) {
             spectrumPtr.reset(new ConstantSpectrum());
@@ -1603,7 +1635,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1624,7 +1656,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1645,7 +1677,7 @@ double componentlist::getfreqvalue(const long /*which*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1666,7 +1698,7 @@ std::string componentlist::getfrequnit(const long /*which*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1687,7 +1719,7 @@ std::string componentlist::getfreqframe(const long /*which*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch(AipsError x){
+  catch(const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1714,7 +1746,7 @@ bool componentlist::setfreq(const long which, const double value,
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1744,7 +1776,7 @@ bool componentlist::setfreqframe(const long which, const std::string& frame,
       *itsLog << LogIO::WARN
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
-  } catch (AipsError x){
+  } catch (const AipsError& x){
     *itsLog << LogIO::SEVERE
             << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
@@ -1767,7 +1799,7 @@ bool componentlist::convertfrequnit(const long which, const std::string& unit)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1797,7 +1829,7 @@ bool componentlist::convertfrequnit(const long which, const std::string& unit)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE
             << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
@@ -1830,7 +1862,7 @@ bool componentlist::add(const ::casac::record& thecomponent, const bool /*iknow*
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1852,7 +1884,7 @@ bool componentlist::replace(const long /*which*/, const ::casac::record& /*list*
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch (AipsError x){
+  catch (const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
@@ -1879,7 +1911,7 @@ bool componentlist::summarize(const long which) {
 			rstat = false;
 		}
 	}
-	catch (AipsError x){
+	catch (const AipsError& x){
 		*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
 		RETHROW(x)
 	}
@@ -1902,7 +1934,7 @@ bool componentlist::iscomponentlist(const ::casac::variant& /*tool*/)
               << "componentlist is not opened, please open first" << LogIO::POST;
     }
   }
-  catch(AipsError x){
+  catch(const AipsError& x){
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x)
   }
