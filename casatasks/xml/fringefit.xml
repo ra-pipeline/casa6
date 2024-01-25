@@ -335,8 +335,7 @@ Previous calibrations should be applied on the fly.
     <value>True</value>
   </param>
     
-    <param name="parang" type="bool">
-    <param type="bool" name="parang">
+  <param type="bool" name="parang">
       <shortdescription>Apply parallactic angle correction on the fly</shortdescription>
         <description>Apply parallactic angle correction on the fly.
             </description> 
