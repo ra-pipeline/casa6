@@ -630,10 +630,10 @@ def drawAtmosphereAndFDM(showatm, showtsky, atmString, subplotRows, mysize, Tebb
         if (xaxis.find('freq')>=0 and showfdm and nChannels <= 256):
             if (tableFormat == 33):
                 showFDM(originalSpw_casa33, chanFreqGHz_casa33,
-                        baseband, showBasebandNumber, basebandDict)
+                        baseband, showBasebandNumber, basebandDict, overlayColors)
             else:
                 showFDM(originalSpw, chanFreqGHz,
-                        baseband, showBasebandNumber, basebandDict)
+                        baseband, showBasebandNumber, basebandDict, overlayColors)
             ylim = pb.ylim()  # CAS-11062 need to pass the new wider limits back up to calling function
     return ylim  # CAS-8655
 
@@ -4186,9 +4186,9 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
                               drewAtmosphere = True
                           if (xaxis.find('freq')>=0 and showfdm and nChannels <= 256):
                               if (tableFormat == 33):
-                                  showFDM(originalSpw_casa33, chanFreqGHz_casa33, baseband, showBasebandNumber, basebandDict)
+                                  showFDM(originalSpw_casa33, chanFreqGHz_casa33, baseband, showBasebandNumber, basebandDict, overlayColors)
                               else:
-                                  showFDM(originalSpw, chanFreqGHz, baseband, showBasebandNumber, basebandDict)
+                                  showFDM(originalSpw, chanFreqGHz, baseband, showBasebandNumber, basebandDict, overlayColors)
                       if (debug): print("done drawAtmosphere/FDM check")
           
                       if (bOverlay):
@@ -4984,9 +4984,9 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
                       
                           if (xaxis.find('freq')>=0 and showfdm and nChannels <= 256):
                               if (tableFormat == 33):
-                                  showFDM(originalSpw_casa33, chanFreqGHz_casa33, baseband, showBasebandNumber, basebandDict)
+                                  showFDM(originalSpw_casa33, chanFreqGHz_casa33, baseband, showBasebandNumber, basebandDict, overlayColors)
                               else:
-                                  showFDM(originalSpw, chanFreqGHz, baseband, showBasebandNumber, basebandDict)
+                                  showFDM(originalSpw, chanFreqGHz, baseband, showBasebandNumber, basebandDict, overlayColors)
           
                       if (bOverlay):
                           # draw polarization labels
@@ -6013,7 +6013,7 @@ def SetLimits(plotrange, chanrange, newylimits, channels, frequencies, pfrequenc
         SetNewYLimits([plotrange[2],plotrange[3]])
     return(0)
     
-def showFDM(originalSpw, chanFreqGHz, baseband, showBasebandNumber, basebandDict):
+def showFDM(originalSpw, chanFreqGHz, baseband, showBasebandNumber, basebandDict, overlayColors):
     """
     Draws a horizontal bar indicating the location of FDM spws in the dataset.
 
