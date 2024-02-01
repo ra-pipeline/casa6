@@ -128,6 +128,7 @@ def buildAntString(antID,msFound,msAnt):
         Antstring = antstring
     return(antstring, Antstring)
       
+
 def makeplot(figfile,msFound,msAnt,overlayAntennas,pages,pagectr,density,
              interactive,antennasToPlot,spwsToPlot,overlayTimes,overlayBasebands,
              locationCalledFrom, xant, ispw, subplot, resample='1', 
@@ -493,7 +494,7 @@ def drawOverlayTimeLegends(xframe,firstFrame,xstartTitle,ystartTitle,caltable,ti
                            fieldIndicesToPlot,ispwInCalTable,uniqueTimesPerFieldPerSpw,
                            timerangeListTimes, solutionTimeThresholdSeconds,debugSloppyMatch,
                            ystartOverlayLegend,debug,mysize, fieldsToPlot,myUniqueColor,
-                           timeHorizontalSpacing, fieldIndex,overlayColors,
+                           timeHorizontalSpacing, fieldIndex, overlayColors,
                            antennaVerticalSpacing, overlayAntennas, 
                            timerangeList, caltableTitle,
                            mytime, scansToPlot, scansForUniqueTimes):
@@ -595,7 +596,7 @@ def drawAtmosphereAndFDM(showatm, showtsky, atmString, subplotRows, mysize, Tebb
                          atmfreqImage,transmissionImage, firstFrame,showfdm,nChannels,tableFormat,
                          originalSpw_casa33, chanFreqGHz_casa33,originalSpw,chanFreqGHz,
                          overlayTimes, overlayAntennas, xant, antennasToPlot, overlaySpws,
-                         baseband, showBasebandNumber, basebandDict, overlayBasebands, 
+                         baseband, showBasebandNumber, basebandDict, overlayBasebands, overlayColors, 
                          drewAtmosphere):
     """
     If requested by the user at the command line, draw the atmospheric curve
@@ -606,7 +607,7 @@ def drawAtmosphereAndFDM(showatm, showtsky, atmString, subplotRows, mysize, Tebb
     if ((showatm or showtsky) and len(atmString) > 0): 
         ylim = DrawAtmosphere(showatm, showtsky, subplotRows, atmString,
                        mysize, TebbSky, plotrange, xaxis, atmchan,
-                       atmfreq, transmission, subplotCols,
+                       atmfreq, transmission, subplotCols, overlayColors,
                        showatmPoints=showatmPoints, xframe=xframe, 
                        channels=channels,
                        mylineno=mylineno,xant=xant,
@@ -3339,7 +3340,7 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
                                                        overlayTimes, overlayAntennas, xant, 
                                                        antennasToPlot, overlaySpws, baseband,
                                                        showBasebandNumber, basebandDict,
-                                                       overlayBasebands, drewAtmosphere)
+                                                       overlayBasebands, overlayColors, drewAtmosphere)
                                   drewAtmosphere = True
                               if (xctr == firstUnflaggedAntennaToPlot or overlayAntennas==False): # changed xant->xctr on 11-mar-2014
                                   DrawPolarizationLabelsForOverlayTime(xstartPolLabel,ystartPolLabel,corr_type,polsToPlot,
