@@ -79,6 +79,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Start of GSL compliant solver
 
+void my_gsl_error_handler (const char * reason,
+                           const char * file,
+                           int line,
+                           int gsl_errno) {
+    throw(AipsError(reason));
+} 
+
+  
 class AuxParamBundle {
 public:
     SDBList &sdbs;    
@@ -1047,6 +1055,8 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
     // n below is number of variables,
     // p is number of parameters
 
+    gsl_error_handler_t *old_handler = gsl_set_error_handler (&my_gsl_error_handler);
+
     // We could pass in an AuxParamBundle instead I guess?
     AuxParamBundle bundle(sdbs, refant, activeAntennas, paramActive);
     for (size_t icor=0; icor != bundle.get_num_corrs(); icor++) {
@@ -1211,6 +1221,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
             }
             logSink << LogIO::POST;
         }
+	gsl_set_error_handler(old_handler);
         gsl_vector_free(gp);
         gsl_vector_free(gp_orig);
         gsl_vector_free(snr_vector);
