@@ -128,7 +128,6 @@ def buildAntString(antID,msFound,msAnt):
         Antstring = antstring
     return(antstring, Antstring)
       
-
 def makeplot(figfile,msFound,msAnt,overlayAntennas,pages,pagectr,density,
              interactive,antennasToPlot,spwsToPlot,overlayTimes,overlayBasebands,
              locationCalledFrom, xant, ispw, subplot, resample='1', 
@@ -596,7 +595,7 @@ def drawAtmosphereAndFDM(showatm, showtsky, atmString, subplotRows, mysize, Tebb
                          atmfreqImage,transmissionImage, firstFrame,showfdm,nChannels,tableFormat,
                          originalSpw_casa33, chanFreqGHz_casa33,originalSpw,chanFreqGHz,
                          overlayTimes, overlayAntennas, xant, antennasToPlot, overlaySpws,
-                         baseband, showBasebandNumber, basebandDict, overlayBasebands, overlayColors, 
+                         baseband, showBasebandNumber, basebandDict, overlayBasebands, overlayColors,
                          drewAtmosphere):
     """
     If requested by the user at the command line, draw the atmospheric curve
@@ -607,7 +606,7 @@ def drawAtmosphereAndFDM(showatm, showtsky, atmString, subplotRows, mysize, Tebb
     if ((showatm or showtsky) and len(atmString) > 0): 
         ylim = DrawAtmosphere(showatm, showtsky, subplotRows, atmString,
                        mysize, TebbSky, plotrange, xaxis, atmchan,
-                       atmfreq, transmission, subplotCols, overlayColors,
+                       atmfreq, transmission, subplotCols,
                        showatmPoints=showatmPoints, xframe=xframe, 
                        channels=channels,
                        mylineno=mylineno,xant=xant,
