@@ -867,7 +867,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_1(self):
           """ [iterbot] Test_Iterbot_Mfs_1 : Zero Iterations """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=0,restoration=False,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',gridder='standard',niter=0,restoration=False,parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.psf', self.img+'.residual'], imgexistnot=[self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -875,7 +875,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_2(self):
           """ [iterbot] Test_Iterbot_Mfs_2 : Iterations with low gain """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10,gain=0.1,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',gridder='standard',niter=10,gain=0.1,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10,nmajordone=2,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -883,7 +883,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_3(self):
           """ [iterbot] Test_Iterbot_Mfs_3 : Cycleniter test """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10,cycleniter=3,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',gridder='standard', niter=10,cycleniter=3,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.392, modflux=0.732, iterdone=10, nmajordone=5,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -891,7 +891,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_4(self):
           """ [iterbot] Test_Iterbot_Mfs_4 : Iterations with high gain """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10, gain=0.5,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark', gridder='standard', niter=10, gain=0.5,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.024, modflux=1.274, iterdone=10, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -899,7 +899,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_5(self):
           """ [iterbot] Test_Iterbot_Mfs_5 : Threshold test """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10,threshold='0.1Jy',gain=0.5,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark', gridder='standard', niter=10,threshold='0.1Jy',gain=0.5,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.0924, modflux=1.129, iterdone=5, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -907,7 +907,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_6(self):
           """ [iterbot] Test_Iterbot_Mfs_6 : Cycleniter and threshold """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10, cycleniter=3, threshold='0.1Jy',gain=0.5,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark', gridder='standard', niter=10, cycleniter=3, threshold='0.1Jy',gain=0.5,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.0924, modflux=1.129, iterdone=5, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -915,7 +915,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_7(self):
           """ [iterbot] Test_Iterbot_Mfs_7 : Threshold + cyclefactor to trigger major cycles earlier """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10,threshold='0.01Jy', gain=0.5,cyclefactor=10.0,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=10, gridder='standard', threshold='0.01Jy', gain=0.5,cyclefactor=10.0,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.024, modflux=1.274, iterdone=10, nmajordone=9,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -923,7 +923,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_8(self):
           """ [iterbot] Test_Iterbot_Mfs_8 : minpsffraction to trigger major cycles earlier. """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=20,threshold='0.01Jy', minpsffraction = 0.5,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=20, gridder='standard', threshold='0.01Jy', minpsffraction = 0.5,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.16127, modflux=0.9919, iterdone=20, nmajordone=4,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -931,7 +931,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_9(self):
           """ [iterbot] Test_Iterbot_Mfs_9 : maxpsffraction """
           self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=20,threshold='0.01Jy', minpsffraction=0.8,maxpsffraction=0.5,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',deconvolver='clark',niter=20, gridder='standard', threshold='0.01Jy', minpsffraction=0.8,maxpsffraction=0.5,parallel=self.parallel)
           report=self.th.checkall(ret=ret, peakres=0.16127, modflux=0.9919, iterdone=20, nmajordone=4,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -941,7 +941,7 @@ class test_iterbot(testref_base):
      def test_iterbot_cube_1(self):
           """ [iterbot] Test_Iterbot_cube_1 : iteration counting across channels (>niter) """
           self.prepData('refim_point_withline.ms')
-          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10,threshold='0.75Jy',parallel=self.parallel)
+          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10, gridder='standard', threshold='0.75Jy',parallel=self.parallel)
           ret={}
           if self.parallel:
             ret=self.th.mergeParaCubeResults(retpar, ['iterdone', 'nmajordone'])
@@ -957,7 +957,7 @@ class test_iterbot(testref_base):
      def test_iterbot_cube_2(self):
           """ [iterbot] Test_Iterbot_cube_2 : High threshold, iterate only on line channels. """
           self.prepData('refim_point_withline.ms')
-          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10,threshold='1.75Jy',parallel=self.parallel)
+          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10, gridder='standard', threshold='1.75Jy',parallel=self.parallel)
 
           ret={}
           if self.parallel:
@@ -977,7 +977,7 @@ class test_iterbot(testref_base):
      def test_iterbot_cube_3(self): # test for returned summary/plot for no iteration case
           """ [iterbot] Test_Iterbot_cube_3 : Very high threshold, no iteration (verification of CAS-8576 fix) """
           self.prepData('refim_point_withline.ms')
-          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10,threshold='3.5Jy',parallel=self.parallel)
+          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10, gridder='standard', threshold='3.5Jy',parallel=self.parallel)
           ret={}
           if self.parallel:
             ret=self.th.mergeParaCubeResults(retpar, ['iterdone', 'nmajordone'])
@@ -990,7 +990,7 @@ class test_iterbot(testref_base):
      def test_iterbot_divergence(self):
           """ [iterbot] Test_Iterbot_divergence : Use negative loop gain to make it diverge (verification of CAS-9244 fix) """
           self.prepData('refim_point.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec', niter=50,cycleniter=5, gain=-0.2,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec', niter=50, gridder='standard', cycleniter=5, gain=-0.2,parallel=self.parallel)
           report=self.th.checkall(ret=ret,iterdone=10,nmajordone=3,imgexist=[self.img+'.psf', self.img+'.image'])
 
           self.assertTrue(self.check_final(report))
@@ -999,13 +999,13 @@ class test_iterbot(testref_base):
           """ [iterbot] : test_iterbot_deconvolvers : Do all minor cycle algorithms respond in the same way to iteration controls ? Now they do. """
           # clark and hogbom reach niter first, but multiscale gets to cyclethreshold first. Check peakres and iterdone.
           self.prepData('refim_twochan.ms')
-          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=100,cell='8.0arcsec',niter=10,threshold='0.1Jy',deconvolver='clark',parallel=self.parallel)
+          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=100,cell='8.0arcsec',niter=10, gridder='standard', threshold='0.1Jy',deconvolver='clark',parallel=self.parallel)
           report1=self.th.checkall(ret=ret1, peakres=0.3922, modflux=0.732, iterdone=10, nmajordone=2,imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image'])
 
-          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=100,cell='8.0arcsec',niter=10,threshold='0.1Jy',deconvolver='hogbom',parallel=self.parallel)
+          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=100,cell='8.0arcsec',niter=10, gridder='standard', threshold='0.1Jy',deconvolver='hogbom',parallel=self.parallel)
           report2=self.th.checkall(ret=ret2, peakres=0.3530, modflux=0.7719, iterdone=10, nmajordone=2,imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image'])
 
-          ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=100,cell='8.0arcsec',niter=10,threshold='0.1Jy',deconvolver='multiscale',parallel=self.parallel,smallscalebias=0.6)
+          ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=100,cell='8.0arcsec',niter=10, gridder='standard', threshold='0.1Jy',deconvolver='multiscale',parallel=self.parallel,smallscalebias=0.6)
           report3=self.th.checkall(ret=ret3, peakres=0.3922, modflux=0.7327, iterdone=10, nmajordone=2,imgexist=[self.img+'3.psf', self.img+'3.residual', self.img+'3.image'])
 
 
@@ -1015,15 +1015,15 @@ class test_iterbot(testref_base):
           """ [iterbot] : test_iterbot_deconvolvers : Do all minor cycle algorithms respond in the same way to iteration controls ? Let's see ! """
           # clark, hogbom and multiscale reach niter. Check peakres and iterdone
           self.prepData('refim_eptwochan.ms')
-          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=200,cell='10.0arcsec',niter=100,threshold='0.1Jy',deconvolver='clark',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret1 = tclean(vis=self.msfile,imagename=self.img+'1',imsize=200,cell='10.0arcsec',niter=100, gridder='standard', threshold='0.1Jy',deconvolver='clark',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report1=self.th.checkall(ret=ret1, iterdone=114, nmajordone=2,imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image'],
                                    imgval=[(self.img+'1.image',0.935,[100,100,0,0]), (self.img+'1.image',0.282,[100,100,0,2])  ])
 
-          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=200,cell='10.0arcsec',niter=100,threshold='0.1Jy',deconvolver='hogbom',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret2 = tclean(vis=self.msfile,imagename=self.img+'2',imsize=200,cell='10.0arcsec',niter=100, gridder='standard', threshold='0.1Jy',deconvolver='hogbom',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report2=self.th.checkall(ret=ret2, iterdone=116, nmajordone=2,imgexist=[self.img+'2.psf', self.img+'2.residual', self.img+'2.image'],
                                    imgval=[(self.img+'2.image',0.939,[100,100,0,0]), (self.img+'2.image',0.282,[100,100,0,2])  ])
 
-          ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=200,cell='10.0arcsec',niter=100,threshold='0.1Jy',deconvolver='multiscale',specmode='cube',interpolation='nearest',parallel=self.parallel,smallscalebias=0.6,scales=[0,6,10,20,40])
+          ret3 = tclean(vis=self.msfile,imagename=self.img+'3',imsize=200,cell='10.0arcsec',niter=100, gridder='standard', threshold='0.1Jy',deconvolver='multiscale',specmode='cube',interpolation='nearest',parallel=self.parallel,smallscalebias=0.6,scales=[0,6,10,20,40])
           report3=self.th.checkall(ret=ret3, iterdone=100, nmajordone=3,imgexist=[self.img+'3.psf', self.img+'3.residual', self.img+'3.image'],
                                    imgval=[(self.img+'3.image',0.888,[100,100,0,0]), (self.img+'3.image',0.1601,[100,100,0,2])  ])
 
@@ -1033,7 +1033,7 @@ class test_iterbot(testref_base):
      def test_iterbot_cube_tol(self):
           """ [iterbot] Test_Iterbot_cube_tol :threshold test to allow a tolerance (1/100)  (verification of CAS-11278 fix) """
           self.prepData('refim_point_withline.ms')
-          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=1000000,threshold='0.50001Jy',gain=0.1,cycleniter=5,parallel=self.parallel)
+          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=1000000, gridder='standard', threshold='0.50001Jy',gain=0.1,cycleniter=5,parallel=self.parallel)
 
           ret={}
           if self.parallel:
@@ -1049,7 +1049,7 @@ class test_iterbot(testref_base):
      def test_iterbot_cube_nsigma(self):
           """ [iterbot] Test_Iterbot_cube_nsigma : nsigma threshold for cube"""
           self.prepData('refim_point_withline.ms')
-          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=1000000,threshold='0.000001Jy', nsigma=10.0, gain=0.5, parallel=self.parallel)
+          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=1000000, gridder='standard', threshold='0.000001Jy', nsigma=10.0, gain=0.5, parallel=self.parallel)
           ret={}
           if self.parallel:
             ret=self.th.mergeParaCubeResults(retpar, ['iterdone', 'nmajordone', 'stopcode'])
@@ -1064,7 +1064,7 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_restart_updatedmask(self):
           """ [iterbot] Test_mfs_restart_updatedmask : restart mfs with an updated mask (CAS-13508 fix verification) """
           self.prepData('refim_twopoints_twochan.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',deconvolver='hogbom',niter=2,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',deconvolver='hogbom',niter=2, gridder='standard', parallel=self.parallel)
           os.system('rm -rf '+self.img+'.mask')
 
           # Create a new mask around the 1Jy source only.
@@ -1073,7 +1073,7 @@ class test_iterbot(testref_base):
           mask_around_dim_source=self.img+'.mask.dim.source'
 
           # 2nd clean with the updated mask
-          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',niter=1,calcres=False, calcpsf=False, restart=True, mask=mask_around_dim_source,parallel=self.parallel)
+          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',niter=1, gridder='standard', calcres=False, calcpsf=False, restart=True, mask=mask_around_dim_source,parallel=self.parallel)
 
           ret={}
           if self.parallel:
@@ -1090,7 +1090,7 @@ class test_iterbot(testref_base):
      def test_iterbot_cube_restart_updatedmask(self):
           """ [iterbot] Test_cube_restart_updatedmask : restart cube with an updated mask (CAS-13508 fix verification) """
           self.prepData('refim_twopoints_twochan.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=4,interpolation='nearest', parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=4, gridder='standard', interpolation='nearest', parallel=self.parallel)
           os.system('rm -rf '+self.img+'.mask')
 
           # Create a new mask around the 1Jy source only.
@@ -1099,7 +1099,7 @@ class test_iterbot(testref_base):
           mask_around_dim_source=self.img+'.mask.dim.source'
 
           # 2nd clean with the updated mask
-          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',niter=10,calcres=False, calcpsf=False, restart=True, mask=mask_around_dim_source,interpolation='nearest', parallel=self.parallel)
+          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',niter=10, gridder='standard', calcres=False, calcpsf=False, restart=True, mask=mask_around_dim_source,interpolation='nearest', parallel=self.parallel)
 
           ret={}
           if self.parallel:
@@ -1118,11 +1118,11 @@ class test_iterbot(testref_base):
      def test_iterbot_mfs_restart_pbmask(self):
           """ [iterbot] Test_mfs_restart_updatedmask : restart mfs with pbmask (CAS-13508 fix verification) """
           self.prepData('refim_twopoints_twochan.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',deconvolver='hogbom',niter=2,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',deconvolver='hogbom',niter=2, gridder='standard', parallel=self.parallel)
           os.system('rm -rf '+self.img+'.mask')
 
           # 2nd clean with pbmask
-          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',niter=1,calcres=False, calcpsf=False, restart=True, usemask='pb', pbmask=0.8,parallel=self.parallel)
+          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='mfs',niter=1, gridder='standard', calcres=False, calcpsf=False, restart=True, usemask='pb', pbmask=0.8,parallel=self.parallel)
 
           ret={}
           if self.parallel:
@@ -1139,11 +1139,11 @@ class test_iterbot(testref_base):
      def test_iterbot_cube_restart_pbmask(self):
           """ [iterbot] Test_cube_restart_updatedmask : restart cube with pbmask (CAS-13508 fix verification) """
           self.prepData('refim_twopoints_twochan.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=0,interpolation='nearest', parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',deconvolver='hogbom',niter=0, gridder='standard', interpolation='nearest', parallel=self.parallel)
           os.system('rm -rf '+self.img+'.mask')
 
           # 2nd clean with pbmask
-          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',niter=10,calcres=False, calcpsf=False, restart=True, usemask='pb', pbmask=0.8, interpolation='nearest', parallel=self.parallel)
+          retpar=tclean(vis=self.msfile, imagename=self.img,imsize=512,cell='8.0arcsec',specmode='cube',niter=10, gridder='standard', calcres=False, calcpsf=False, restart=True, usemask='pb', pbmask=0.8, interpolation='nearest', parallel=self.parallel)
 
           ret={}
           if self.parallel:
@@ -1162,9 +1162,9 @@ class test_iterbot(testref_base):
           """ [iterbot] Test_Iterbot_nmajor_0 : Performs zero major cycle iteration """
           self.prepData('refim_point_onespw0.ms') # smaller dataset for a faster test
           # create the initial residual, otherwise stopcode will be 2 for "threshold"
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',nmajor=0,niter=0,calcres=True,restoration=False,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',nmajor=0,niter=0, gridder='standard', calcres=True,restoration=False,parallel=self.parallel)
           # run tclean with nmajor=0
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',nmajor=0,niter=500,calcres=False,restoration=True,parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',nmajor=0,niter=500, gridder='standard', calcres=False,restoration=True,parallel=self.parallel)
           report=self.th.checkall(ret=ret, stopcode=9, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'],
                                   nmajordone=0)
           self.assertTrue(self.check_final(report))
@@ -1172,7 +1172,7 @@ class test_iterbot(testref_base):
      def test_iterbot_nmajor_2(self):
           """ [iterbot] Test_Iterbot_nmajor_2 : Performs two major cycle iterations """
           self.prepData('refim_point_onespw0.ms') # smaller dataset for a faster test
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',nmajor=2,niter=500,calcres=True, fullsummary=True, parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',nmajor=2,niter=500, gridder='standard', calcres=True, fullsummary=True, parallel=self.parallel)
           report=self.th.checkall(ret=ret, stopcode=9, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'],
                                   nmajordone=3) # 1 for calcres + 2 major cycle during cleaning
 
@@ -1181,15 +1181,6 @@ class test_iterbot(testref_base):
           report = report + report2[1]
           if report2[0]==True:
                 report = report + (self.th.check_val(iterDone_vec[0], 15,valname='iterdone test1:', exact=True))[1]
-                ## running with fullsummary default (currently = True)
-                ## Follling issue should have been fixed (as of 2022.12.01)
-
-                ## See the documentation note for 'iterDone' in the table being cumulative across cycles for
-                ## MPI runs with use_small_summaryminor=True (i.e. the default for MPI runs).
-                ## https://casadocs.readthedocs.io/en/latest/notebooks/synthesis_imaging.html#Returned-Dictionary
-                #if ParallelTaskHelper.isMPIEnabled():
-                #     iterdone2=15+15
-                #else:
                 iterdone2=15
                 report = report + (self.th.check_val(iterDone_vec[1], iterdone2,valname='iterdone test2:', exact=True))[1]
 
@@ -1201,74 +1192,6 @@ class test_iterbot(testref_base):
                 report = report + (self.th.check_val(stopCode_vec[0], 2,valname='stopcode test1:', exact=True))[1]
                 report = report + (self.th.check_val(stopCode_vec[1], 2,valname='stopcode test2:', exact=True))[1]
           self.assertTrue(self.check_final(report))
-
-     def test_iterbot_mfs_fullsummary_true(self):
-          """ [iterbot] Test_Iterbot_Mfs_Fullsummary_True : test fullsummary parameter = T (use hogbom deconvolver)"""
-          self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', deconvolver='hogbom', niter=20, threshold='0.01Jy', cycleniter=10, fullsummary=True, parallel=self.parallel)
-          #print('ret=',ret)
-
-          report=self.th.checkall(ret=ret, peakres=0.141896, modflux=1.0229007, iterdone=20, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
-
-          _, report2 = self.th.check_list_vals(ret['summaryminor'][0][0][0]['iterDone'], [10, 10], test='iterDone per cycle')
-          _, report3 = self.th.check_list_vals(ret['summaryminor'][0][0][0]['startIterDone'], [0, 10], test='startIterDone per cycle')
-          _, report4 = self.th.check_list_vals(ret['summaryminor'][0][0][0]['peakRes'], [0.35304, 0.14190], test='peakRes per cycle', epsilon=0.05)
-          self.assertTrue(self.check_final(report+report2+report3+report4))
-
-     def test_iterbot_mfs_fullsummary_false(self):
-          """ [iterbot] Test_Iterbot_Mfs_Fullsummary_False : test fullsummary parameter = F (use hogbom deconvolver)"""
-          self.prepData('refim_twochan.ms')
-          ret = tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', deconvolver='hogbom', niter=20, threshold='0.01Jy', cycleniter=10, fullsummary=False, parallel=self.parallel)
-          #print('ret=',ret)
-          report=self.th.checkall(ret=ret, peakres=0.141896, modflux=1.0229007, iterdone=20, nmajordone=3,imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
-
-          #_, report2 = self.th.check_list_vals(ret['summaryminor'][0][0][0]['iterDone'],[10.0, 20.0] , test='iterDone per cycle')
-          _, report2 = self.th.check_list_vals(ret['summaryminor'][0][0][0]['iterDone'],[10.0, 10.0] , test='iterDone per cycle')
-          _, report3 = self.th.check_list_vals(ret['summaryminor'][0][0][0]['peakRes'], [0.35304, 0.14190], test='peakRes per cycle', epsilon=0.05)
-          self.assertTrue(self.check_final(report+report2+report3))
-
-     def test_iterbot_cube_fullsummary_true(self):
-          """ [iterbot] Test_Iterbot_Cube_Fullsummry_True : test fullsummary paramater = True (cube)"""
-          self.prepData('refim_point_withline.ms')
-          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10,threshold='0.75Jy',fullsummary=True, parallel=self.parallel)
-          ret={}
-          if self.parallel:
-              ret=self.th.mergeParaCubeResults(retpar, ['iterdone', 'nmajordone'])
-          else:
-              ret=retpar
-          #print('ret=',ret)
-          report=self.th.checkall(ret=ret, iterdone=90,nmajordone=2,imgexist=[self.img+'.psf', self.img+'.residual'])
-          ## Only chans 6 and 7 reach cycleniter, others reach threshold in fewer than 10 iters per chan.
-          _, report2 = self.th.check_val(ret['summaryminor'][0][10][0]['iterDone'][0], 3, valname='chan10 iterDone', exact=True)
-          # only true for serial
-          #_, report3 = self.th.check_val(ret['summaryminor'][0][10][0]['startIterDone'][0], 70, valname='chan10 startIterDone', exact=True)
-          _, report3 = self.th.check_val(ret['summaryminor'][0][10][0]['peakRes'][0], 0.72901, valname='chan10 peakRes', exact=False)
-          self.assertTrue(self.check_final(report+report2+report3))
-
-     def test_iterbot_cube_fullsummary_false(self):
-          """ [iterbot] Test_Iterbot_Cube_Fullsummry_True : test fullsummary paramater = false (cube)"""
-          self.prepData('refim_point_withline.ms')
-          retpar = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',specmode='cube',deconvolver='clark',niter=10,threshold='0.75Jy',fullsummary=False, parallel=self.parallel)
-          ret={}
-          if self.parallel:
-              ret=self.th.mergeParaCubeResults(retpar, ['iterdone', 'nmajordone'])
-          else:
-              ret=retpar
-          #print('ret=',ret)
-          report=self.th.checkall(ret=ret, iterdone=90,nmajordone=2,imgexist=[self.img+'.psf', self.img+'.residual'])
-          ## Only chans 6 and 7 reach cycleniter, others reach threshold in fewer than 10 iters per chan.
-
-          # FIXED: non-cumulative iterDone will be reported for all cases as of 2022.12.01
-          # Currently the shorten summaryminor dict's iterDone gives cummulative value across chan/stoke for fullsummary=F
-          # for BOTH serial and MPI. For MPI it is cummulative within each node so the iterDone value changes with
-          # the number of nodes
-          # if it is not cummulative the following should pass
-          _, report2 = self.th.check_val(ret['summaryminor'][0][10][0]['iterDone'][0],3, valname='chan10 iterDone', exact=True)
-          # FIXED: this only passes with serial. For mpicasa run iterDone value can be different for different number of nodes used
-          #_, report2 = self.th.check_val(ret['summaryminor'][0][10][0]['iterDone'][0], 73, valname='chan10 iterDone', exact=True)
-          _, report3 = self.th.check_val(ret['summaryminor'][0][10][0]['peakRes'][0], 0.72901, valname='chan10 peakRes', exact=False)
-          self.assertTrue(self.check_final(report + str(report2) + str(report3)))
-          #self.assertTrue(self.check_final(report + str(report3)))
 
 ##############################################
 ##############################################
