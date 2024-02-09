@@ -19,6 +19,12 @@ namespace casatools {
         shutting_down = true;        
     }
 
+    std::string escape_spaces(std::string text)
+    {
+        std::replace(text.begin(), text.end(), ' ', '\ ');
+        return text;
+    }
+
     std::string State::resolve(const std::string &subdir) const {
         // This function overrides the base class casacore::AppState::resolve function to ensure
         // that when the subdir being resolved is found in the current working directory then a
@@ -36,6 +42,7 @@ namespace casatools {
         // return immediately if subdir is null string
         if ( subdir.size( ) <= 0 ) return subdir;
 
+
         // if subdir already resolves to a valid path, try to return a
         // fully qualified path...
         struct stat statbuf;
@@ -43,14 +50,14 @@ namespace casatools {
             if ( subdir[0] == '/' ) return subdir;
             char buf[PATH_MAX];
             if ( getcwd(buf,sizeof(buf)) ) {
-                return std::string(buf) + "/" + subdir;
+                return escape_spaces(std::string(buf) + "/" + subdir);
             }
-            return subdir;
+            return escape_spaces(subdir);
         }
 
         // otherwise, if data path must be searched leave it
         // to the base class resolve method...
-        return casacore::AppState::resolve( subdir );
+        return escape_spaces(casacore::AppState::resolve( subdir ));
     }
 
 }
