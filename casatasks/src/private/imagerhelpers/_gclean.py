@@ -287,6 +287,7 @@ class gclean:
         self.current_imdict = ImagingDict()
         self._major_done = 0
         self.hasit = False # Convergence flag
+        self._has_restored = False
         self.stopdescription = '' # Convergence flag
         self._initial_mask_exists = False
         self._convergence_result = (None,None,None,None,None,{ 'chan': None, 'major': None })
@@ -649,6 +650,10 @@ class gclean:
         imgparts = self.__split_filename( self._imagename )
         return f'{imgparts[0]}.mask'
 
+    def __del__(self):
+        if not self._has_restored:
+            self.restore()
+
     def mask(self):
         #return self.__default_mask_name() if self._mask == '' else self._mask
         return f'{self._imagename}.mask' if self._mask == '' else self._mask
@@ -664,12 +669,15 @@ class gclean:
                                      self._niter,
                                      self._convergence_result[5] )
 
+
     def restore(self):
         """ Restores the final image, and returns a path to the restored image. """
         deconv_ret = self._deconvolve(imagename=self._imagename,
                                       deconvolver=self._deconvolver,
                                       restoration=True, niter=0,
                                       fullsummary=True)
+
+        self._has_restored = True
 
         return { "image": f"{self._imagename}.image" }
 
