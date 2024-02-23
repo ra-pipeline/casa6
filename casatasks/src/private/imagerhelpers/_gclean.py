@@ -169,6 +169,25 @@ class gclean:
                 else:
                     return -1, f"threshold must be a number, or a number with units (Jy/mJy/uJy)"
 
+
+        if 'nsigma' in msg:
+            try:
+                self._nsigma = float(msg['nsigma'])
+                if self._nsigma < 0:
+                    return -1, f"nsigma must be >= 0"
+            except ValueError:
+                return -1, "nsigma must be a number"
+
+
+        if 'gain' in msg:
+            try:
+                self._gain = float(msg['gain'])
+                if self._gain <= 0:
+                    return -1, f"gain must be > 0"
+            except ValueError:
+                return -1, "gain must be a number"
+
+
         if 'cyclefactor' in msg:
             try:
                 self._cyclefactor = float(msg['cyclefactor'])
