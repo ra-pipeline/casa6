@@ -1485,112 +1485,112 @@ class test_stokes(testref_base):
      def test_stokes_mfs_I(self):
           """ [stokes] Test_Stokes_I_mfs mfs with stokes I"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='I',parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='I',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',1.0,[50,50,0,0])])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_mfs_IV(self):
           """ [stokes] Test_Stokes_mfs_IV : mfs with stokes IV"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='IV',parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IV',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',1.0,[50,50,0,0]),(self.img+'.image',4.0,[50,50,1,0])  ])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_mfs_QU(self):
           """ [stokes] Test_Stokes_mfs_QU : mfs with stokes QU"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='QU',parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='QU',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',2.0,[50,50,0,0]),(self.img+'.image',3.0,[50,50,1,0])  ])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_mfs_Q(self):
           """ [stokes] Test_Stokes_mfs_Q : mfs with stokes Q"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='Q',parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='Q',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',2.0,[50,50,0,0]) ] )
           self.assertTrue(self.check_final(report))
 
      def test_stokes_mfs_U(self):
           """ [stokes] Test_Stokes_mfs_U : mfs with stokes U"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='U',parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='U',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',3.0,[50,50,0,0]) ] )
           self.assertTrue(self.check_final(report))
 
      def test_stokes_mfs_V(self):
           """ [stokes] Test_Stokes_mfs_V : mfs with stokes V"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='V',parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='V',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',4.0,[50,50,0,0]) ] )
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_I(self):
           """ [stokes] Test_Stokes_cube_I : cube with stokes I"""
           self.prepData('refim_point_linRL.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='I',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='I',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',1.0,[50,50,0,0]),(self.img+'.image',1.0,[50,50,0,1]),(self.img+'.image',1.0,[50,50,0,2]) ] )
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_IV(self):
           """ [stokes] Test_Stokes_stokes_IV : cube with stokes V"""
           self.prepData('refim_point_linRL.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='IV',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IV',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',1.0,[50,50,0,0]),(self.img+'.image',1.0,[50,50,0,1]),(self.img+'.image',1.0,[50,50,0,2]),  (self.img+'.image',4.0,[50,50,1,0]),(self.img+'.image',4.0,[50,50,1,1]),(self.img+'.image',4.0,[50,50,1,2])] )
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_QU(self):
           """ [stokes] Test_Stokes_stokes_QU : cube with stokes QU"""
           self.prepData('refim_point_linRL.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='QU',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='QU',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',2.0,[50,50,0,0]),(self.img+'.image',2.0,[50,50,0,1]),(self.img+'.image',2.0,[50,50,0,2]),  (self.img+'.image',3.0,[50,50,1,0]),(self.img+'.image',3.0,[50,50,1,1]),(self.img+'.image',3.0,[50,50,1,2])] )
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_Q(self):
           """ [stokes] Test_Stokes_cube_Q : cube with stokes Q"""
           self.prepData('refim_point_linRL.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='Q',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='Q',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',2.0,[50,50,0,0]),(self.img+'.image',2.0,[50,50,0,1]) ,(self.img+'.image',2.0,[50,50,0,2]) ])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_U(self):
           """ [stokes] Test_Stokes_cube_U : cube with stokes U"""
           self.prepData('refim_point_linRL.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='U',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='U',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',3.0,[50,50,0,0]),(self.img+'.image',3.0,[50,50,0,1]) ,(self.img+'.image',3.0,[50,50,0,2]) ])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_V(self):
           """ [stokes] Test_Stokes_cube_V : cube with stokes V"""
           self.prepData('refim_point_linRL.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='V',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='V',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',4.0,[50,50,0,0]),(self.img+'.image',4.0,[50,50,0,1]) ,(self.img+'.image',4.0,[50,50,0,2]) ])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_IQUV_fromRL(self):
           """ [stokes] Test_Stokes_cube_IQUV_fromRL : cube with stokes IQUV"""
           self.prepData('refim_point_linRL.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',1.0,[50,50,0,1]),(self.img+'.image',2.0,[50,50,1,1]), (self.img+'.image',3.0,[50,50,2,1]),(self.img+'.image',4.0,[50,50,3,1]) ])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_cube_IQUV_fromXY(self):
           """ [stokes] Test_Stokes_cube_IQUV_fromXY : cube with stokes IQUV"""
           self.prepData('refim_point_linXY.ms')
-          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV',specmode='cube',interpolation='nearest',parallel=self.parallel)
+          ret = tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV',specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image'],imgval=[(self.img+'.image',1.0,[50,50,0,1]),(self.img+'.image',2.0,[50,50,1,1]), (self.img+'.image',3.0,[50,50,2,1]),(self.img+'.image',4.0,[50,50,3,1]) ])
           self.assertTrue(self.check_final(report))
 
      def test_stokes_mtmfs_Q(self):
           """ [stokes] Test_Stokes_mtmfs_Q : mtmfs with stokes Q"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='Q',deconvolver='mtmfs',nterms=2,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='Q',deconvolver='mtmfs',nterms=2,parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image.tt0'], imgexistnot=[self.img+'.image.alpha'], imgval=[(self.img+'.image.tt0',2.0,[50,50,0,0]) ] )
           self.assertTrue(self.check_final(report))
 
      def test_stokes_mtmfs_IQUV(self):
           """ [stokes] Test_Stokes_mtmfs_IQUV : mtmfs with stokes IQUV"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img,imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel)
           report=self.th.checkall(imgexist=[self.img+'.image.tt0'],imgexistnot=[self.img+'.image.alpha'], imgval=[(self.img+'.image.tt0',1.0,[50,50,0,0]),(self.img+'.image.tt0',2.0,[50,50,1,0]), (self.img+'.image.tt0',3.0,[50,50,2,0]),(self.img+'.image.tt0',4.0,[50,50,3,0]) ])
           _ia.open(self.img+'.image.tt0')
           if _ia.brightnessunit() == "Jy/beam":
@@ -1647,13 +1647,13 @@ class test_stokes(testref_base):
           i=0
           report=''
           for vis in vislist:
-               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='I',parallel=self.parallel)
+               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='I',parallel=self.parallel)
                report=report+self.th.checkall(imgexist=[self.img+'_'+str(i)+'.image'],imgval=[(self.img+'_'+str(i)+'.image',1.0,[50,50,0,0])])
                i = i+1
 
           ## Test mfs imaging of Stokes U on its own
           for vis in vislist:
-               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='U',parallel=self.parallel)
+               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='U',parallel=self.parallel)
                if i in [10,14]:
                     u_true=0.0
                else:
@@ -1702,13 +1702,13 @@ class test_stokes(testref_base):
                     #SKIP #7 : Fails : List of MS is not yet supported, across freq channels. It picks image shapes only from the first MS.
                     i=i+1
                     continue
-               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, specmode='cube',interpolation='nearest', stokes='I',parallel=self.parallel)
+               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, specmode='cube',interpolation='nearest', stokes='I',parallel=self.parallel)
                report=report+self.th.checkall(imgexist=[self.img+'_'+str(i)+'.image'],imgval=[(self.img+'_'+str(i)+'.image',i_true,[50,50,0,1])])  ## Check second channel
                i = i+1
 
           ## Test cube imaging of Stokes U on its own
           for vis in vislist:
-               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, specmode='cube',interpolation='nearest', stokes='U',parallel=self.parallel)
+               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, specmode='cube',interpolation='nearest', stokes='U',parallel=self.parallel)
                u_true = 3.0
                if i ==10:
                     u_true=0.0  # since there is no RL,LR
@@ -1753,7 +1753,7 @@ class test_stokes(testref_base):
           report=''
           ## Test MFS
           for vis in vislist:
-               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV',parallel=self.parallel)
+               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV',parallel=self.parallel)
                if i in [1,5]:
                     i_true=1.0
                     q_true=2.0
@@ -1810,7 +1810,7 @@ class test_stokes(testref_base):
                     i=i+1
                     continue
                ## Run tclean
-               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV', usemask='user', mask='box[[49.5pix, 49.5pix],[50.5pix,50.5pix]]',specmode='cube',interpolation='nearest',parallel=self.parallel)
+               tclean(vis=vis,imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV', usemask='user', mask='box[[49.5pix, 49.5pix],[50.5pix,50.5pix]]',specmode='cube',interpolation='nearest',parallel=self.parallel)
                ## Check outputs
                if i in [1,5]:
                     i_true=1.0
@@ -1832,7 +1832,7 @@ class test_stokes(testref_base):
 
           #5# Chan0 : IQ.  Chans1,2 : None. It makes a single channel image.
           i=5
-          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
+          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=report+self.th.checkall(imgexist=[self.img+'_'+str(i)+'.image'],
                                          imgval=[(self.img+'_'+str(i)+'.image',1.0,[50,50,0,0]) ,     # Check channel 0 since only that is made
                                                  (self.img+'_'+str(i)+'.image',2.0,[50,50,1,0]),
@@ -1841,7 +1841,7 @@ class test_stokes(testref_base):
 
           #6# Chan0 : None.  Chans1,2 : IQUV. Makes a 2-chan cube.
           i=6
-          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
+          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=report+self.th.checkall(imgexist=[self.img+'_'+str(i)+'.image'],
                                          imgval=[(self.img+'_'+str(i)+'.image',1.0,[50,50,0,0]) ,     # Check channel 0 (channel 1 in freq)
                                                  (self.img+'_'+str(i)+'.image',2.0,[50,50,1,0]),
@@ -1851,7 +1851,7 @@ class test_stokes(testref_base):
           #7# Chan0 : IQ, Chans1,2 : IQUV : Failing because it's creating a single channel cube from the first MS in the list.
           # Failing to make a cube with the default params should be in another ticket
           i=7
-          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
+          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=report+self.th.checkall(imgexist=[self.img+'_'+str(i)+'.image'],
                                          imgval=[(self.img+'_'+str(i)+'.image',1.0,[50,50,0,0]) ,
                                                  (self.img+'_'+str(i)+'.image',2.0,[50,50,1,0]),
@@ -1865,7 +1865,7 @@ class test_stokes(testref_base):
 
           #8# Chan0 : IQ, Chans1,2 : IQUV  : Correct
           i=8
-          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
+          tclean(vis=vislist[i],imagename=self.img+'_'+str(i),imsize=100,gridder='standard',cell='8.0arcsec',niter=10, stokes='IQUV', specmode='cube',interpolation='nearest',parallel=self.parallel)
           report=report+self.th.checkall(imgexist=[self.img+'_'+str(i)+'.image'],
                                          imgval=[(self.img+'_'+str(i)+'.image',1.0,[50,50,0,0]) ,
                                                  (self.img+'_'+str(i)+'.image',2.0,[50,50,1,0]),
