@@ -141,7 +141,7 @@ SDBListGridManagerCombo::getRefFreqFromLSPW(Int lspw) {
     return fs[0];
 }
    
-DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Array<Double>& delayWindow, Array<Double>& rateWindow) :
+DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, AxisWindow& delayWindow, AxisWindow& rateWindow) :
     f0_(sdbs.centroidFreq() / 1.e9),      // GHz, for delayrate calc
     refant_(refant),
     delayWindow_(delayWindow),
@@ -157,8 +157,8 @@ DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Array<Double>& delayWindow
 DelayRateFFT *
 DelayRateFFT::makeAChild(int concat, SDBList& sdbs,
                          Int refant,
-                         Array<Double>& delayWindow_,
-                         Array<Double>& rateWindow_)
+                         AxisWindow& delayWindow_,
+                         AxisWindow& rateWindow_)
 {
     if (concat) {
         return new DelayRateFFTConcat(sdbs, refant, delayWindow_, rateWindow_);
@@ -209,10 +209,10 @@ DelayRateFFT::printActive() {
 
 
 // DelayRateFFTCombo is modeled on DelayFFT in KJones.{cc|h}
-DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, Array<Double>& delayWindow,
-                                     Array<Double>& rateWindow) :
-    DelayRateFFT(sdbs, refant, delayWindow, rateWindow),
-    gm_(sdbs)
+DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, AxisWindow& delayWindow,
+                                     AxisWindow& rateWindow) :
+  DelayRateFFT(sdbs, refant, delayWindow, rateWindow),
+  gm_(sdbs)
 {
     if (DEVDEBUG) {
         gm_.describe();
@@ -228,14 +228,17 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, Array<Double>& d
     dt_ = gm_.dt_;
     df_ = gm_.df_ / 1.e9;
 
-    if (nt_ < 2) {
-        throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
+    if ((nt_ < 2) && rateWindow_.active) {
+        throw(AipsError("Is this even showing?!."));
     }
-    IPosition ds = delayWindow_.shape();
-    if (ds.size()!=1 || ds.nelements() != 1) {
+    if ((nt_ < 2) && !rateWindow_.active) { 
+      throw(AipsError("We can do a 1-dimensional FFT on a single timestep! We just haven't implemented that yet!"));
+    }   
+    IPosition ds = delayWindow_.window.shape();
+    if (ds.size()!=1 || ds.nelements() != 1 && delayWindow_.active) {
         throw AipsError("delaywindow must be a list of length 2.");
     }
-    IPosition rs = rateWindow_.shape();
+    IPosition rs = rateWindow_.window.shape();
     if (rs.size()!=1 || rs.nelements() != 1) {
         throw AipsError("ratewindow must be a list of length 2.");
     }
@@ -370,7 +373,7 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, Array<Double>& d
 
 // What even *is* this?
 DelayRateFFTCombo::DelayRateFFTCombo(Array<Complex>& data, Float f0, Float df, Float dt, SDBList& s,
-                                     Array<Double>& delayWindow, Array<Double>& rateWindow) :
+                                     AxisWindow& delayWindow, AxisWindow& rateWindow) :
     DelayRateFFT(s, -1, delayWindow, rateWindow),
     gm_(s)
 {
@@ -435,6 +438,9 @@ DelayRateFFTCombo::searchPeak() {
         flag_(icorr*3 + 0, refant()) = false; 
         flag_(icorr*3 + 1, refant()) = false;
         flag_(icorr*3 + 2, refant()) = false;
+	// FIXME: These are set but I don't see where they are used?!
+	Int i0, i1;
+	Int j0, j1;
         for (Int ielem=0; ielem<nElem_; ++ielem) {
             if (ielem==refant()) {
                 continue;
@@ -442,38 +448,48 @@ DelayRateFFTCombo::searchPeak() {
             if (activeAntennas_[icorr].find(ielem)==activeAntennas_[icorr].end()) {
                 continue;
             }
-
-            // Below is the gory details for turning delay window into index range
-            Int sgn = (ielem < refant()) ? 1 : -1;
-            Double d0 = sgn*delayWindow_(IPosition(1, 0));
-            Double d1 = sgn*delayWindow_(IPosition(1, 1));
-            if (d0 > d1) std::swap(d0, d1);
-            d0 = max(d0, -0.5/df_);
-            d1 = min(d1, (0.5-1/nChan_)/df_);
+	    Int sgn = (ielem < refant()) ? 1 : -1;
+	    if (delayWindow_.active) {
+	      // Below is the gory details for turning delay window into index range
+	      Double d0 = sgn*delayWindow_.window(IPosition(1, 0));
+	      Double d1 = sgn*delayWindow_.window(IPosition(1, 1));
+	      if (d0 > d1) std::swap(d0, d1);
+	      d0 = max(d0, -0.5/df_);
+	      d1 = min(d1, (0.5-1/nChan_)/df_);
     
-            // It's simpler to keep the ranges as signed integers and
-            // handle the wrapping of the FFT in the loop over
-            // indices. Recall that the FFT result returned has indices
-            // that run from 0 to nChan_/2 -1 and then from
-            // -nChan/2 to -1, so far as our delay is concerned.
-            Int i0 = bw*d0;
-            Int i1 = bw*d1;
-            i0 *= nPadFactor_;
-            i1 *= nPadFactor_;
-            if (i1==i0) i1++;
-            // Now for the gory details for turning rate window into index range
-            Double width = nt_*dt_*1e9*f0_;
-            Double r0 = sgn*rateWindow_(IPosition(1,0));
-            Double r1 = sgn*rateWindow_(IPosition(1,1));
-            if (r0 > r1) std::swap(r0, r1);
-            r0 = max(r0, -0.5/(dt_*1e9*f0_));
-            r1 = min(r1, (0.5 - 1/nt_)/(dt_*1e9*f0_));
+	      // It's simpler to keep the ranges as signed integers and
+	      // handle the wrapping of the FFT in the loop over
+	      // indices. Recall that the FFT result returned has indices
+	      // that run from 0 to nChan_/2 -1 and then from
+	      // -nChan/2 to -1, so far as our delay is concerned.
+	      i0 = bw*d0;
+	      i1 = bw*d1;
+	      i0 *= nPadFactor_;
+	      i1 *= nPadFactor_;
+	      if (i1==i0) i1++;
+	    } else {
+	      i0 = 0;
+	      i1 = 1;
+	    }
+	    if (rateWindow_.active) {
+	      // Now for the gory details for turning rate window into index range
+	      Double width = nt_*dt_*1e9*f0_;
+	      Double r0 = sgn*rateWindow_.window(IPosition(1,0));
+	      Double r1 = sgn*rateWindow_.window(IPosition(1,1));
+	      if (r0 > r1) std::swap(r0, r1);
+	      r0 = max(r0, -0.5/(dt_*1e9*f0_));
+	      r1 = min(r1, (0.5 - 1/nt_)/(dt_*1e9*f0_));
     
-            Int j0 = width*r0;
-            Int j1 = width*r1;
-            j0 *= nPadFactor_;
-            j1 *= nPadFactor_;
-            if (j1==j0) j1++;
+	      Int j0 = width*r0;
+	      Int j1 = width*r1;
+	      j0 *= nPadFactor_;
+	      j1 *= nPadFactor_;
+	      if (j1==j0) j1++;
+	    } else {
+	      j0 = 0;
+	      j1 = 1;
+	    }
+	     
             Array<Complex> blVis(
                 Vall_(Slicer(
                           IPosition(5, icorr, ielem,     0,   0,      0),
@@ -1180,8 +1196,8 @@ SDBListGridManagerConcat::swStartIndex(Int spw) {
     return bigFreqGridIndex(f0);
 }
    
-DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>& delayWindow,
-                                       Array<Double>& rateWindow) :
+DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, AxisWindow& delayWindow,
+                                       AxisWindow& rateWindow) :
     DelayRateFFT(sdbs, refant, delayWindow, rateWindow),
     gm_(sdbs)
 {
@@ -1191,7 +1207,11 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
     }
     nPadFactor_= max(2, 8  / gm_.nSPW());
     nt_ = gm_.nt_;
-    nPadT_ = nPadFactor_ * nt_;
+    if (nt_ > 1) {
+        nPadT_ = nPadFactor_ * nt_;
+    } else {
+        nPadT_ = nt_;
+    }
     nChan_ = gm_.nChannels();
     nPadChan_ = nPadFactor_*nChan_;
     dt_ = gm_.dt_;
@@ -1200,14 +1220,14 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
     df_all_ = gm_.fmax_ - gm_.fmin_;
     // This check should be commented out in production:
     // gm_.checkAllGridpoints();
-    if (nt_ < 2) {
-        throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
+    if ((nt_ < 2) && rateWindow_.active) {
+        throw(AipsError("Can't admit to doing a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
     }
-    IPosition ds = delayWindow_.shape();
+    IPosition ds = delayWindow_.window.shape();
     if (ds.size()!=1 || ds.nelements() != 1) {
         throw AipsError("delaywindow must be a list of length 2.");
     }
-    IPosition rs = rateWindow_.shape();
+    IPosition rs = rateWindow_.window.shape();
     if (rs.size()!=1 || rs.nelements() != 1) {
         throw AipsError("ratewindow must be a list of length 2.");
     }
@@ -1280,7 +1300,12 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
             Cube<Bool> fl = s.flagCube();
             Int spw = s.spectralWindow()(0);
             Int f_index = gm_.swStartIndex(spw);    // ditto!
-            Int t_index = gm_.getTimeIndex(s.time()(0));
+            Int t_index;
+            if (nt_ > 1) {
+                t_index = gm_.getTimeIndex(s.time()(0));
+            } else {
+                t_index = 0;
+            }
             Int spwchans = gm_.nSPWChan_;
             IPosition start(4,      0,      iant, t_index, f_index);
             IPosition stop(4,      nCorr_,    1,       1, spwchans);
@@ -1290,6 +1315,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
                        IPosition(3, nCorr_, spwchans, 1),
                        IPosition(3, corrStep,        1,  1), Slicer::endIsLength);
                 
+
             Slicer flagSlice(IPosition(3, 0,         0, irow),
                              IPosition(3, nCorr_, spwchans, 1),
                              IPosition(3, corrStep,        1, 1), Slicer::endIsLength);
@@ -1364,7 +1390,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
 }
 
 DelayRateFFTConcat::DelayRateFFTConcat(Array<Complex>& data, Int nPadFactor, Float f0, Float df, Float dt, SDBList& s,
-                           Array<Double>& delayWindow, Array<Double>& rateWindow) :
+                           AxisWindow& delayWindow, AxisWindow& rateWindow) :
     DelayRateFFT(s, 0, delayWindow, rateWindow),
     gm_(s),
     nPadFactor_(nPadFactor),
@@ -1399,7 +1425,11 @@ DelayRateFFTConcat::FFT() {
     }
     // Axes are 0: correlation (i.e., hand of polarization), 1: antenna, 2: time, 3: channel
     Vector<Bool> ax(4, false);
-    ax(2) = true;
+    if (nt_ > 1) {
+        ax(2) = true;
+    } else {
+        ax(2) = false;
+    }
     ax(3) = true;
     // Also copied from DelayFFT in KJones.
     // we make a copy to FFT in place.
@@ -1438,7 +1468,7 @@ DelayRateFFTConcat::searchPeak() {
     if (DEVDEBUG) {
         cerr << "nt_ " << nt_ << " nPadChan_ " << nPadChan_ << endl;
         cerr << "Vpad_.shape() " << Vpad_.shape() << endl;
-        cerr << "delayWindow_ " << delayWindow_ << endl;
+        cerr << "delayWindow_ " << delayWindow_.window << endl;
 
     }
     
@@ -1451,49 +1481,55 @@ DelayRateFFTConcat::searchPeak() {
                 continue;
             }
             // NB: Time, Channel
-            // And once again we fail at slicing
             IPosition start(4, icorr, ielem,      0,         0);
             IPosition stop(4,     1,     1, nPadT_, nPadChan_);
             IPosition step(4,     1,     1,       1,        1);
             Slicer sl(start, stop, step, Slicer::endIsLength);
-            Matrix<Complex> aS = Vpad_(sl).nonDegenerate();
+            // This goes wrong!
+            Matrix<Complex> aS = Vpad_(sl).reform(IPosition(2, nPadT_, nPadChan_));
+            const IPosition& vps(Vpad_.shape());
             Int sgn = (ielem < refant()) ? 1 : -1;
 
+	    Int i0, i1;
             // Below is the gory details for turning delay window into index range
-            Double bw = Float(nPadChan_)*df_;
-            Double d0 = sgn*delayWindow_(IPosition(1, 0));
-            Double d1 = sgn*delayWindow_(IPosition(1, 1));
-            if (d0 > d1) std::swap(d0, d1);
-            d0 = max(d0, -0.5/df_);
-            d1 = min(d1, (0.5-1/nPadChan_)/df_);
+	    if (delayWindow_.active) {
+	      Double bw = Float(nPadChan_)*df_;
+	      Double d0 = sgn*delayWindow_.window(IPosition(1, 0));
+	      Double d1 = sgn*delayWindow_.window(IPosition(1, 1));
+	      if (d0 > d1) std::swap(d0, d1);
+	      d0 = max(d0, -0.5/df_);
+	      d1 = min(d1, (0.5-1/nPadChan_)/df_);
 
-            // It's simpler to keep the ranges as signed integers and
-            // handle the wrapping of the FFT in the loop over
-            // indices. Recall that the FFT result returned has indices
-            // that run from 0 to nPadChan_/2 -1 and then from
-            // -nPadChan/2 to -1, so far as our delay is concerned.
-            Int i0 = bw*d0;
-            Int i1 = bw*d1;
-            if (i1==i0) i1++;
+	      // It's simpler to keep the ranges as signed integers and
+	      // handle the wrapping of the FFT in the loop over
+	      // indices. Recall that the FFT result returned has indices
+	      // that run from 0 to nPadChan_/2 -1 and then from
+	      // -nPadChan/2 to -1, so far as our delay is concerned.
+	      i0 = bw*d0;
+	      i1 = bw*d1;
+	      if (i1==i0) i1++;
+	    } else {
+	      i0 = 0;
+	      i1 = 1;
+	    }
+	    
+	    Int j0, j1;
             // Now for the gory details for turning rate window into index range
-            Double width = nPadT_*dt_*1e9*f0_;
-            Double r0 = sgn*rateWindow_(IPosition(1,0));
-            Double r1 = sgn*rateWindow_(IPosition(1,1));
-            if (r0 > r1) std::swap(r0, r1);
-            r0 = max(r0, -0.5/(dt_*1e9*f0_));
-            r1 = min(r1, (0.5 - 1/nPadT_)/(dt_*1e9*f0_));
-            
-            Int j0 = width*r0;
-            Int j1 = width*r1;
-            if (j1==j0) j1++;
-            if (DEVDEBUG) {
-                cerr << "Checking the windows for delay and rate search." << endl;
-                cerr << "bw " << bw << endl;
-                cerr << "d0 " << d0 << " d1 " << d1 << endl;
-                cerr << "i0 " << i0 << " i1 " << i1 << endl; 
-                cerr << "r0 " << r0 << " r1 " << r1 << endl;
-                cerr << "j0 " << j0 << " j1 " << j1 << endl; 
-            }
+	    if (rateWindow_.active) {
+	      Double width = nPadT_*dt_*1e9*f0_;
+	      Double r0 = sgn*rateWindow_.window(IPosition(1,0));
+	      Double r1 = sgn*rateWindow_.window(IPosition(1,1));
+	      if (r0 > r1) std::swap(r0, r1);
+	      r0 = max(r0, -0.5/(dt_*1e9*f0_));
+	      r1 = min(r1, (0.5 - 1/nPadT_)/(dt_*1e9*f0_));
+	      j0 = width*r0;
+	      j1 = width*r1;
+	      if (j1==j0) j1++;
+	    } else {
+	      j0 = 0;
+	      j1 = 1;
+	    }
+
             Matrix<Float> amp(amplitude(aS));
             Int ipkch(0);
             Int ipkt(0);
@@ -1503,7 +1539,6 @@ DelayRateFFTConcat::searchPeak() {
                 Int itime = (itime0 < 0) ? itime0 + nPadT_ : itime0;
                 for (Int ich0=i0; ich0 != i1; ich0++) {
                     Int ich = (ich0 < 0) ? ich0 + nPadChan_ : ich0;
-                    // cerr << "Gridpoint " << itime << ", " << ich << "->" << amp(itime, ich) << endl;
                     if (amp(itime, ich) > amax) {
                         ipkch = ich;
                         ipkt  = itime;
@@ -1511,54 +1546,56 @@ DelayRateFFTConcat::searchPeak() {
                     }
                 }
             }
+            
             // Finished grovelling. Now we have the location of the
             // maximum amplitude.
-            Float alo_ch = amp(ipkt, (ipkch > 0) ? ipkch-1 : nPadChan_-1);
-            Float ahi_ch = amp(ipkt, ipkch<(nPadChan_-1) ? ipkch+1 : 0);
-            std::pair<Bool, Float> maybeFpkch = xinterp(alo_ch, amax, ahi_ch);
+	    std::pair<Bool, Float> maybeFpkch;	    
+	    if (delayWindow_.active) {
+	      Float alo_ch = amp(ipkt, (ipkch > 0) ? ipkch-1 : nPadChan_-1);
+	      Float ahi_ch = amp(ipkt, ipkch<(nPadChan_-1) ? ipkch+1 : 0);
+	      maybeFpkch = xinterp(alo_ch, amax, ahi_ch);
+	    } else {
+                maybeFpkch = std::make_pair(True, 0);
+	    }
+	    
             // We handle wrapping while looking for neighbours
-            Float alo_t = amp(ipkt > 0 ? ipkt-1 : nPadT_ -1,     ipkch);
-            Float ahi_t = amp(ipkt < (nPadT_ -1) ? ipkt+1 : 0,   ipkch);
-            if (DEVDEBUG) {
-                cerr << "For element " << ielem << endl;
-                cerr << "In channel dimension ipkch " << ipkch << " alo " << alo_ch
-                     << " amax " << amax << " ahi " << ahi_ch << endl;
-                cerr << "In time dimension ipkt " << ipkt << " alo " << alo_t
-                     << " amax " << amax << " ahi " << ahi_t << endl;
-            }
-            std::pair<Bool, Float> maybeFpkt = xinterp(alo_t, amax, ahi_t);
+	    std::pair<Bool, Float> maybeFpkt;
+	    if (rateWindow_.active) {
+	      Float alo_t = amp(ipkt > 0 ? ipkt-1 : nPadT_ -1,     ipkch);
+	      Float ahi_t = amp(ipkt < (nPadT_ -1) ? ipkt+1 : 0,   ipkch);
+	      maybeFpkt = xinterp(alo_t, amax, ahi_t);
+	    } else {
+	      maybeFpkt = std::make_pair(True, 0.0);
+	    }
+	     
 
             if (maybeFpkch.first and maybeFpkt.first) {
                 // Phase
                 Complex c = aS(ipkt, ipkch);
                 Float phase = arg(c);
                 param_(icorr*3 + 0, ielem) = sgn*phase;
-                Float delay = (ipkch)/Float(nPadChan_);
-                if (delay > 0.5) delay -= 1.0;           // fold
-                delay /= df_;                           // nsec
-                param_(icorr*3 + 1, ielem) = sgn*delay; //
-                Double rate = (ipkt)/Float(nPadT_);
-                if (rate > 0.5) rate -= 1.0;
-                Double rate0 = rate/dt_;
-                Double rate1 = rate0/(1e9 * f0_); 
-
-                param_(icorr*3 + 2, ielem) = Float(sgn*rate1); 
-                if (DEVDEBUG) {
-                    cerr << "maybeFpkch.second=" << maybeFpkch.second
-                         << ", df_= " << df_ 
-                         << " fpkch=" << (ipkch + maybeFpkch.second) << endl;
-                    cerr << " maybeFpkt.second=" << maybeFpkt.second
-                         << " rate0=" << rate
-                         << " 1e9 * f0_=" << 1e9 * f0_ 
-                         << ", dt_=" << dt_
-                         << " fpkt=" << (ipkt + maybeFpkt.second) << endl;
-                        
-                }
+		if (delayWindow_.active) {
+		  Float delay = (ipkch)/Float(nPadChan_);
+		  if (delay > 0.5) delay -= 1.0;           // fold
+		  delay /= df_;                            // nsec
+		  param_(icorr*3 + 1, ielem) = sgn*delay;  
+		} else {
+		  param_(icorr*3 + 1, ielem) = 0.0; 
+		}
+		if (rateWindow_.active) {
+		  Double rate = (ipkt)/Float(nPadT_);
+		  if (rate > 0.5) rate -= 1.0;
+		  Double rate0 = rate/dt_;
+		  Double rate1 = rate0/(1e9 * f0_); 
+		  param_(icorr*3 + 2, ielem) = Float(sgn*rate1);
+		} else {
+		  param_(icorr*3 + 2, ielem) = 0.0;
+		}
+  		
                 if (DEVDEBUG) {
                     cerr << "Found peak for element " << ielem << " correlation " << icorr
                          << " ipkt=" << ipkt << "/" << nPadT_ << ", ipkch=" << ipkch << "/" << nPadChan_
                          << " peak=" << amax 
-                         << "; delay " << delay << ", rate " << rate
                          << ", phase " << arg(c) << " sign= " << sgn << endl;
                 }
                 // Set 3 flags.
@@ -1595,7 +1632,7 @@ DelayRateFFTConcat::snr(Int icorr, Int ielem, Float delay, Float rate) {
     rate *= dt_;
     if (rate < 0.0) rate += 1;
     Int itime = Int(rate*nPadT_ + 0.5);
-    if (itime == nPadT_) itime = 0;
+    if (itime == nPadT_ || nt_ == 1) itime = 0;
     // What about flags? If the datapoint closest to the computed
     // delay and rate values is flagged we probably shouldn't use
     // it, but what *should* we use?

@@ -89,6 +89,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      };
 
 
+     class AxisWindow {
+     public: 
+          casacore::Bool active;
+          casacore::Array<casacore::Double> window;
+
+     public:
+          AxisWindow() {
+               active = casacore::False;
+          }
+
+     };
+     
 // DelayRateFFT is responsible for the two-dimensional FFT of
 // visibility phases to find an estimate for deay. rate and phase
 // offset parameters during fringe-fitting.
@@ -107,8 +119,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           casacore::Int refant_;
           // SBDListGridManager handles all the sizing and interpolating of
           // multiple spectral windows onto a single frequency grid.
-          casacore::Array<casacore::Double>& delayWindow_;
-          casacore::Array<casacore::Double>& rateWindow_;
+          AxisWindow& delayWindow_;
+          AxisWindow& rateWindow_;
           casacore::Array<casacore::Complex> Vall_;
           casacore::Array<casacore::Int> xcount_;
           casacore::Array<casacore::Float> sumw_;
@@ -123,8 +135,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      public:
           DelayRateFFT(SDBList& sdbs,
                        casacore::Int refant,
-                       casacore::Array<casacore::Double>& delayWindow_,
-                       casacore::Array<casacore::Double>& rateWindow_
+                       AxisWindow& delayWindow_,
+                       AxisWindow& rateWindow_
                );
           virtual ~DelayRateFFT() {};
           // Declaring makeAChild static seems to upset the package builder
@@ -132,8 +144,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           // (which we do) is an error.
           static DelayRateFFT *makeAChild(int concat, SDBList& sdbs,
                                           casacore::Int refant,
-                                          casacore::Array<casacore::Double>& delayWindow_,
-                                          casacore::Array<casacore::Double>& rateWindow_);
+                                          AxisWindow& delayWindow_,
+                                          AxisWindow& rateWindow_);
           const casacore::Matrix<casacore::Float>& param() { return param_; }
           casacore::Int refant() const { return refant_; }
           const std::map<casacore::Int, std::set<casacore::Int> >& getActiveAntennas() const
@@ -171,13 +183,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      public:
           
           DelayRateFFTCombo(SDBList& sdbs, casacore::Int refant,
-                            casacore::Array<casacore::Double>& delayWindow_,
-                            casacore::Array<casacore::Double>& rateWindow_
+                            AxisWindow& delayWindow_,
+                            AxisWindow& rateWindow_
                );
           DelayRateFFTCombo(casacore::Array<casacore::Complex>& data, 
                             casacore::Float f0, casacore::Float df, casacore::Float dt, SDBList& s,
-                            casacore::Array<casacore::Double>& delayWindow_,
-                            casacore::Array<casacore::Double>& rateWindow_
+                            AxisWindow& delayWindow_,
+                            AxisWindow& rateWindow_
                );
           ~DelayRateFFTCombo() {};
           void FFT() override;
@@ -205,12 +217,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           SDBListGridManagerConcat gm_;
      public:
           DelayRateFFTConcat(SDBList& sdbs, casacore::Int refant,
-                             casacore::Array<casacore::Double>& delayWindow_,
-                             casacore::Array<casacore::Double>& rateWindow_);
+                             AxisWindow& delayWindow_,
+                             AxisWindow& rateWindow_);
           DelayRateFFTConcat(casacore::Array<casacore::Complex>& data, casacore::Int nPadFactor,
                              casacore::Float f0, casacore::Float df, casacore::Float dt, SDBList& s,
-                             casacore::Array<casacore::Double>& delayWindow_,
-                             casacore::Array<casacore::Double>& rateWindow_);
+                             AxisWindow& delayWindow_,
+                             AxisWindow& rateWindow_);
           ~DelayRateFFTConcat() {};
           casacore::Double get_df_all() { return df_all_; }
           std::pair<casacore::Bool, casacore::Float> xinterp(casacore::Float alo, casacore::Float amax,

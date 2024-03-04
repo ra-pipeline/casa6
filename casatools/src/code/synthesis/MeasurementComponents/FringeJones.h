@@ -153,8 +153,8 @@ public:
   virtual casacore::Bool& zeroRates() { return zeroRates_; }
   virtual casacore::Bool& globalSolve() { return globalSolve_; } 
   virtual casacore::Int& maxits() { return maxits_; }
-  virtual casacore::Array<casacore::Double>& delayWindow() { return delayWindow_; }
-  virtual casacore::Array<casacore::Double>& rateWindow() { return rateWindow_; }
+  virtual AxisWindow& delayWindow() { return delayWindow_; }
+  virtual AxisWindow& rateWindow() { return rateWindow_; }
   virtual casacore::Array<casacore::Bool>& paramActive() { return paramActive_; }
   virtual casacore::Bool& concatSPWs() { return concatspws_; }
   
@@ -195,8 +195,8 @@ private:
   casacore::Int refant_; // Override
   casacore::Bool zeroRates_;
   casacore::Bool globalSolve_;
-  casacore::Array<casacore::Double> delayWindow_;
-  casacore::Array<casacore::Double> rateWindow_;
+  AxisWindow delayWindow_;
+  AxisWindow rateWindow_;
   casacore::Array<casacore::Bool> paramActive_;
   casacore::Int maxits_;
   casacore::Bool concatspws_;

@@ -134,7 +134,6 @@ public:
                 throw(AipsError("No parameters specified!"));
             }
             nParams = i; // There's always at least one parameter!
-            // cerr << "AuxParamBundle reftime " << reftime << " t0 " << t0 <<" dt " << tlast - t0 << endl;
         }
 
     Int nParameters() {
@@ -1490,22 +1489,26 @@ void FringeJones::setSolve(const Record& solve) {
     if (solve.isDefined("globalsolve")) {
         globalSolve() = solve.asBool("globalsolve");
     }
-    if (solve.isDefined("delaywindow")) {
-        Array<Double> dw = solve.asArrayDouble("delaywindow");
-        delayWindow() = dw;
-    } else {
-        cerr << "No delay window!" << endl;
-    }
-    if (solve.isDefined("ratewindow")) {
-        rateWindow() = solve.asArrayDouble("ratewindow");
-    } else {
-        cerr << "No rate window!" << endl;
-    }
     if (solve.isDefined("niter")) {
         maxits() = solve.asInt("niter");
     }
     if (solve.isDefined("paramactive")) {
         paramActive() = solve.asArrayBool("paramactive");
+    }
+    // We now want to pass on to the FFT stage whether delays and rates
+    // are to be solved for because we want to allow a single timestep
+    // if rates aren't being solved
+    if (solve.isDefined("delaywindow")) {
+        delayWindow().active = paramActive()(IPosition(1,1));
+        delayWindow().window = solve.asArrayDouble("delaywindow");
+    } else {
+        cerr << "No delay window!" << endl;
+    }
+    if (solve.isDefined("ratewindow")) { 
+        rateWindow().active = paramActive()(IPosition(1,2));
+        rateWindow().window = solve.asArrayDouble("ratewindow");
+    } else {
+        cerr << "No rate window!" << endl;
     }
     if (solve.isDefined("concatspws")) {
         concatSPWs() = solve.asBool("concatspws");
@@ -1688,6 +1691,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     }
     drfp->FFT();
     drfp->searchPeak();
+    // This is possibly not OK any more:
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
@@ -1823,9 +1827,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
             }
         }
     } 
-    if (DEVDEBUG) {
-        std::cerr << "sPok " << sPok << endl;
-    }
     delete drfp;
 }
 
