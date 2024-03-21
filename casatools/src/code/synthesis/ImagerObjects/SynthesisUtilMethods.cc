@@ -2025,6 +2025,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( imsize.nelements() != 2 ){ err += "imsize must be a vector of 2 Ints\n"; }
     if( cellsize.nelements() != 2 ) { err += "cellsize must be a vector of 2 Quantities\n"; }
+    if( cellsize[0].getValue() == 0.0 || cellsize[1].getValue() == 0.0 ) {
+        err += "cellsize must be nonzero\n";
+    }
 
     //// default is nt=2 but deconvolver != mtmfs by default.
     //    if( nchan>1 and nTaylorTerms>1 )
@@ -2319,8 +2322,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    nChannels[k]=(it->second)[0];
 	    firstChannels[k]=(it->second)[1];
 	  }
-	  if(j==0)
+	  if(j==0) {
+      spwids0.resize();
 	    spwids0=spwids;
+    }
 	  // std::tie (spwids, nChannels, firstChannels, channelIncrement)=(static_cast<vi::VisibilityIteratorImpl2 * >(vi2.getImpl()))->getChannelInformation(false);
 	  
 	  //cerr << "SPWIDS "<< spwids <<  "  nchan " << nChannels << " firstchan " << firstChannels << endl;
@@ -2393,6 +2398,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  if(imStartFreq > 0.0 && imStartFreq >= freqmin && imStartFreq <= freqmax){
             if(mode != "cubesource"){
               minfmsid=j;
+              spwids0.resize();
               spwids0=spwids;
               vi2.originChunks();
               vi2.origin();
