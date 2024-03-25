@@ -1187,12 +1187,18 @@ class TestHelpers:
         return pstr
 
     def check_final(self, pstr=""):
-
         import re
         casalog.post(pstr, 'INFO')
         if len(re.findall(r"\(.?Fail",pstr)) > 0:
             return False
         return True
+
+    def extract_failing_lines(self, pstr=""):
+        import re
+        ret = []
+        for match in re.findall(r"(.*\(.?Fail.*)",pstr):
+            ret.append(match)
+        return os.linesep.join(ret)
         
     def write_file(self,filename,str_text):
         """Save the string in a text file"""
@@ -1278,3 +1284,19 @@ class TestHelpers:
             if isinstance(v, dict):
                 return self.checkKeyInNestedDict(k,v)
         return None
+
+    def check_mask(self, mname=''):
+        if os.path.exists(mname):
+            _ia.open(mname)
+            ss = _ia.statistics()['sum']
+            _ia.close()
+        else:
+            ss = -1
+        return ss
+
+    def fill_mask(self, mname='',val=0.0):
+        _ia.open(mname)
+        pix = _ia.getchunk()
+        pix.fill(val)
+        _ia.putchunk(pix)
+        _ia.close()
