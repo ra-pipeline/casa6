@@ -1145,7 +1145,6 @@ Bool Calibrater::setsolve (const String& type,
     svc = createSolvableVisCal(upType,*msmc_p);
     svc->setSolve(solvepar);
     
-    
     logSink() << LogIO::NORMAL << ".   "
 	      << svc->solveinfo()
 	      << LogIO::POST;
@@ -3796,7 +3795,6 @@ casacore::Bool Calibrater::genericGatherAndSolve()
       Int nChanSol=svc_p->sizeSolveParCurrSpw((svc_p->freqDepPar() ? sdbs.nChannels() : 1));
 
       if (svc_p->useGenericSolveOne()) {
-
         // We'll use the generic solver
         VisCalSolver2 vcs(svc_p->solmode(),svc_p->rmsthresh());
 
