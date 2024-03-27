@@ -259,6 +259,9 @@ def install_version_cc( major, minor, patch, feature,  verstr ):
                     .replace("@CASA_VARIANT@","")\
                     .replace("@CASA_VERSION_DESC@","CASAtools:v1.0.0")
             out.write(l)
+    with open("binding/source/empty.cc","w") as out:
+        out.write("/*** empty file for creating loadable tools with implementation supplied by a library ***/\n")
+
 
 print("generating version header...")
 install_version_header(casatools_major,casatools_minor,casatools_patch,casatools_feature,casatools_version)
@@ -2769,7 +2772,7 @@ if __name__ == '__main__':
         if sys.platform == 'darwin':
             rpath = [ '-Wl,-rpath,@loader_path/lib','-Wl,-rpath,@loader_path' ]
         # ext.append(Extension( module_name + ".__casac__._%s" % t, language='c++', sources=src, include_dirs=['binding'] + inc, extra_link_args=ldflags + ['-L'+libdir] + rpath + archflags + closure_ldflags, swig_opts=swig_opt, libraries=[module_name] + prop_libs + ['sqlite3','xslt','xml2','xerces-c','fftw3f_threads','fftw3f','fftw3_threads','fftw3','lapack','wcs','cfitsio','rpfits','blas','blas'] + grpc_libs + ['readline', 'gfortran', 'dl'] + lib + archlibs + closure_libraries ))
-        ext.append(Extension( module_name + ".__casac__._%s" % t, language='c++', sources=src, include_dirs=['src'] + grpc_incdir + inc, extra_link_args=gldflags + ['-L'+libdir] + rpath + archflags + closure_ldflags, swig_opts=swig_opt, libraries=[module_name] + gprop_libs + tp_libs + lib + archlibs + closure_libraries ))
+        ext.append(Extension( module_name + ".__casac__._%s" % t, language='c++', sources=["binding/source/empty.cc"] if len(src) == 0 else src, include_dirs=['src'] + grpc_incdir + inc, extra_link_args=gldflags + ['-L'+libdir] + rpath + archflags + closure_ldflags, swig_opts=swig_opt, libraries=[module_name] + gprop_libs + tp_libs + lib + archlibs + closure_libraries ))
 
     setup( name="casatools",version=casatools_version,
            maintainer="Darrell Schiebel",
