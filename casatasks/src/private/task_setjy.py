@@ -18,34 +18,18 @@ import shutil
 
 # get is_python3 and is_CASA6
 from casatasks.private.casa_transition import *
-if is_CASA6:
-    from .setjy_helper import * 
-    from .parallel.parallel_data_helper import ParallelDataHelper
-    from .parallel.parallel_task_helper import ParallelTaskHelper
-    from .mstools import write_history
-    from casatools import ctsys, ms, imager, calibrater
-    from casatasks import casalog
+from .setjy_helper import * 
+from .parallel.parallel_data_helper import ParallelDataHelper
+from .parallel.parallel_task_helper import ParallelTaskHelper
+from .mstools import write_history
+from casatools import ctsys, ms, imager, calibrater
+from casatasks import casalog
 
-    # used in one type comparison
-    strType = str
+# used in one type comparison
+strType = str
 
-    # default roots argument for findCalModels
-    defaultRoots = ['.']
-else:
-    from setjy_helper import * 
-    from taskinit import *
-    from taskinit import mstool as ms
-    from taskinit import imtool as imager
-    from taskinit import cbtool as calibrater
-    from mstools import write_history
-    from parallel.parallel_data_helper import ParallelDataHelper
-    from parallel.parallel_task_helper import ParallelTaskHelper
-
-    # used in one type comparison
-    strType = string
-
-    # default roots argument for findCalModels
-    defaultRoots = ['.', casa['dirs']['data']]
+# default roots argument for findCalModels
+defaultRoots = ['.']
 
 # Helper class for Multi-MS processing (by SC)
 class SetjyHelper():
@@ -202,7 +186,9 @@ def setjy_core(vis=None, field=None, spw=None,
               #casalog.post(vis + " must be a valid MS unless listmodels is True.",
               #             "SEVERE")
                 raise Exception("%s is not a valid MS" % vis) 
-
+            if 'Butler-JPL-Horizons' in standard and not usescratch:
+                raise RuntimeError(f"usescratch={usescratch} and standard={standard}. "
+                  +"Virtual model can not be used for an ephemeris object calibrator. Use usescratch=True.") 
             myms = ms()
             myim = imager()
             if ismms==None: ismms=False
@@ -337,6 +323,12 @@ def setjy_core(vis=None, field=None, spw=None,
                         for selfld in fieldidused:
                             #selspix=fluxdict[selfld]["spidx"][1]  # setjy only support alpha for now
                             selspix=fluxdict[selfld]["spidx"][1:]  # omit c0 (=log(So))
+                            if abs(selspix[0]) > 10.0:
+                                if selspix[0] < 0:
+                                    msg = 'less than -10!'
+                                else:
+                                    msg = 'greater than 10!'
+                                raise Exception(f'Field {selfld}: the spectral index is {msg}')
                             # set all (even if fluxdensity = -1
                             if spw=='':
                                 selspw = [] 
@@ -392,6 +384,14 @@ def setjy_core(vis=None, field=None, spw=None,
 
                     if spix==[]: # handle the default 
                         spix=0.0
+                    alpha = spix[0] if isinstance(spix,list) else spix
+                    if abs(alpha) > 10.0:
+                        if alpha < -10.0:
+                            msg = 'less than -10'
+                        else:
+                            msg = 'greater than 10'
+                        raise Exception(f'The spectral index is {msg}! Please check the spix parameter.')
+                        
                     # need to modify imager to accept double array for spix
                     retval=myim.setjy(field=field, spw=spw, modimage=model, fluxdensity=influxdensity, 
                                       spix=spix, reffreq=reffreq, standard=instandard, scalebychan=scalebychan, 
