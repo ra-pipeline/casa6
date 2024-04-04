@@ -36,7 +36,8 @@ Summary...
 ######################################################
 
 class ImagerParameters():
-    def __init__(self,
+    def __init__(
+            self,
             # Input Data: what gets in
             msname='',
 
@@ -46,7 +47,7 @@ class ImagerParameters():
             # The remaining parameters are Control Parameters:
             # they control How what gets in goes out
 
-            ## Data Selection
+            # Data Selection
             field='',
             spw='',
             timestr='',
@@ -56,14 +57,14 @@ class ImagerParameters():
             obs='',
             state='',
             datacolumn='corrected',
-            ## Image Definition
-            imsize=[1,1],
-            cell=[10.0,10.0],
+            # Image Definition
+            imsize=[1, 1],
+            cell=[10.0, 10.0],
             phasecenter='',
             stokes='I',
             projection='SIN',
             startmodel='',
-            ## Spectral Parameters
+            # Spectral Parameters
             specmode='mfs',
             reffreq='',
             nchan=1,
@@ -76,30 +77,30 @@ class ImagerParameters():
             sysvelframe='',
             interpolation='nearest',
             perchanweightdensity=False,
-            gridder="standard",
+            gridder='standard',
             # ftmachine='gridft',
             facets=1,
             chanchunks=1,
 
             wprojplanes=1,
 
-            vptable="",
+            vptable='',
             usepointing=False,
             mosweight=False,
             aterm=True,
             psterm=True,
             mterm=True,
-            wbawp = True,
-            cfcache = "",
-            dopbcorr = True,
-            conjbeams = True,
-            computepastep =360.0,
-            rotatepastep =360.0,
-            pointingoffsetsigdev = [30.0,30.0],
-                 
+            wbawp=True,
+            cfcache='',
+            dopbcorr=True,
+            conjbeams=True,
+            computepastep=360.0,
+            rotatepastep=360.0,
+            pointingoffsetsigdev=[30.0, 30.0],
+
             pblimit=0.01,
             normtype='flatnoise',
-                 
+
             psfcutoff=0.35,
 
             outlierfile='',
@@ -155,25 +156,25 @@ class ImagerParameters():
 
             # usescratch=True,
             # readonly=True,
-            savemodel="none",
+            savemodel='none',
             parallel=False,
 
             workdir='',
 
-            ## CFCache params
+            # CFCache params
             cflist=[],
-                 
-            ## single-dish imaging params
+
+            # single-dish imaging params
             gridfunction='SF',
             convsupport=-1,
-            truncate="-1",
-            gwidth="-1",
-            jwidth="-1",
+            truncate='-1',
+            gwidth='-1',
+            jwidth='-1',
             pointingcolumntouse='direction',
             convertfirst='never',
             minweight=0.0,
-            clipminmax=False
-        ):
+            clipminmax=False):
+
         self.allparameters = dict(locals())
         del self.allparameters['self']
 
@@ -268,7 +269,7 @@ class ImagerParameters():
             }
         }
         # ---- Weighting
-        if True: # Compute rmode and self.weightpars
+        if True:  # Compute rmode and self.weightpars
             rmode = 'none'
             if (weighting == 'briggsabs'):
                 rmode = 'abs'
@@ -291,7 +292,7 @@ class ImagerParameters():
             }
         # ---- Normalizers ( this is where flat noise, flat sky rules will go... )
         self.allnormpars = {
-            self.defaultKey : {
+            self.defaultKey: {
                 # pblimit group
                 'pblimit': pblimit,
                 'nterms': nterms,
