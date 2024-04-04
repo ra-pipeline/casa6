@@ -590,6 +590,42 @@ class gaincal_test(unittest.TestCase):
         
         self.assertTrue(np.all(tableComp(tempCal, typeCalSpline)[:,1] == 'True'))
         
+    def test_gainTypeTL1OutlierRejection(self):
+        '''
+            test_gainTypeTL1OutlierRejection
+            ------------------------------------
+            
+            Check that solmodes 'L1', 'R', and 'L1R' differ from default ''
+        '''
+        
+        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='')
+        
+        tb.open(tempCal)
+        defaultMode = tb.getcol('CPARAM')
+        tb.close()
+        
+        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='L1')
+        
+        tb.open(tempCal)
+        L1Mode = tb.getcol('CPARAM')
+        tb.close()
+        
+        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='R')
+        
+        tb.open(tempCal)
+        RMode = tb.getcol('CPARAM')
+        tb.close()
+        
+        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='L1R')
+        
+        tb.open(tempCal)
+        L1Mode = tb.getcol('CPARAM')
+        tb.close()
+        
+        self.assertFalse(np.all(np.isclose(defaultMode, L1Mode)))
+        self.assertFalse(np.all(np.isclose(defaultMode, RMode)))
+        self.assertFalse(np.all(np.isclose(defaultMode, L1RMode)))
+        
     def test_spwMap(self):
         '''
             test_spwMap
@@ -1080,6 +1116,7 @@ class gaincal_test(unittest.TestCase):
         for i in range(7, 10):
             ant = 'ant'+str(i)
             self.assertTrue(np.all(res['solvestats']['spw0'][ant]['above_minblperant'] == 0))
+            
 
 if __name__ == '__main__':
     unittest.main()
