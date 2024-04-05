@@ -4,7 +4,7 @@ import re
 import glob
 import pylab as pl
 
-from casatools import table, image, imager
+from casatools import table, image, imager, quanta
 from casatasks import casalog, sdimaging, imregrid, immath, concat, feather
 from . import sdbeamutil
 from casatasks.private import simutil
