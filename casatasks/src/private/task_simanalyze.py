@@ -5,9 +5,10 @@ import glob
 import pylab as pl
 
 from casatools import table, image, imager, quanta
-from casatasks import casalog, sdimaging, imregrid, immath, concat, feather
+from casatasks import casalog, sdimaging, imregrid, immath, concat
 from . import sdbeamutil
-from casatasks.private import simutil
+from casafeather import feather
+from .simutil import *
 
 tb = table( )
 ia = image( )
@@ -46,8 +47,11 @@ def simanalyze(
     casalog.origin('simanalyze')
     if verbose: casalog.filter(level="DEBUG2")
     
-    # create the utility object:    
-    myutil = simutil()
+    # create the utility object:
+    try:
+        myutil = simutil()
+    except TypeError as err:
+        myutil = simutil.simutil()
     if logfile: 
         myutil.reportfile=logfile
         myutil.openreport()
