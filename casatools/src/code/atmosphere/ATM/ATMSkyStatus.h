@@ -836,6 +836,14 @@ public:
   {
     return RefractiveIndexProfile::getAverageNO2LinesOpacity(spwid);
   }
+  Opacity getAverageHClLinesOpacity(unsigned int spwid)
+  {
+    return RefractiveIndexProfile::getAverageHClLinesOpacity(spwid);
+  }
+  Opacity getAverageHCNLinesOpacity(unsigned int spwid)
+  {
+    return RefractiveIndexProfile::getAverageHCNLinesOpacity(spwid);
+  }
   Opacity getAverageSO2LinesOpacity(unsigned int spwid)
   {
     return RefractiveIndexProfile::getAverageSO2LinesOpacity(spwid);
@@ -1109,7 +1117,9 @@ public:
         + getAverageN2OLinesPathLength(spwid)
         + getAverageCOLinesPathLength(spwid)
         + getAverageNO2LinesPathLength(spwid)
-        + getAverageSO2LinesPathLength(spwid);
+        + getAverageSO2LinesPathLength(spwid)
+        + getAverageHClLinesPathLength(spwid)
+        + getAverageHCNLinesPathLength(spwid);
   }
   Length getAverageDispersiveDryPathLength()
   {

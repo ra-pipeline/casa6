@@ -53,7 +53,7 @@ ATM_NAMESPACE_BEGIN
  *         - the layer thickness
  *         - the pressure P
  *         - the temperature T and
- *         - the gas densities for H2O, O3, CO, N2O, NO2, SO2.<br>
+ *         - the gas densities for H2O, O3, CO, N2O, NO2, HCl, HCN, SO2.<br>
  *
  *   This object is needed  for computing the absorption and
  *   phase coefficients, as well as for performing radiative transfer
@@ -69,7 +69,7 @@ ATM_NAMESPACE_BEGIN
  *   pressure P, the temperature T and the relative humidity at the ground, the altitude of
  *   the site, the tropospheric temperature lapse rate,... The profile is built as:
  *   thickness of the considered atmospheric layers above the site, and mean
- *   P,T,H2O,O3,CO,N2O, NO2, SO2 in
+ *   P,T,H2O,O3,CO,N2O, NO2, HCl, HCN, SO2 in
  *   them. The total number of atmospheric layers in the particular profile
  *   is also available (a negative value indicates an error).<br>
  *   The zenith column  of water vapor can be calculated
@@ -145,7 +145,7 @@ public:
 
   /** The user provides his own atmospheric profile (basic one: four vectors for layer thickness in m,
    average pressure in each layer in mb, average temperature in each layer in K, and average water
-   vapor density in each layer in kg/m**3). QUESTION: SHOULD O3, CO, N2O, NO2, SO2 PROFILES BE FILLED UP
+   vapor density in each layer in kg/m**3). QUESTION: SHOULD O3, CO, N2O, NO2, HCl, HCN, SO2 PROFILES BE FILLED UP
    INTERNALLY FROM A STANDARD ATMOSPHERE OR LEFT ITS ABUNDANCES EQUAL TO ZERO ? */
   AtmProfile(const Length &altitude,
 	     const vector<Length> &v_layerThickness,
@@ -170,7 +170,7 @@ public:
   /** The user provides his own atmospheric profile (in this case five vectors for layer thickness in m,
    average pressure in each layer in mb, average temperature in each layer in K, average water vapor
    density in each layer in kg/m**3, and average ozone number density in each layer in molecules/m**3)
-   QUESTION: SHOULD CO and N2O, NO2, SO2 PROFILES BE FILLED UP
+   QUESTION: SHOULD CO and N2O, NO2, HCl, HCN, SO2 PROFILES BE FILLED UP
    INTERNALLY FROM A STANDARD ATMOSPHERE OR LEFT ITS ABUNDANCES EQUAL TO ZERO ? */
 
   AtmProfile(const Length &altitude,
@@ -189,7 +189,7 @@ public:
   /** The user provides his own atmospheric profile (in this case seven vectors for layer thickness in m,
    average pressure in each layer in mb, average temperature in each layer in K, average water vapor
    density in each layer in kg/m**3, average ozone number density in each layer in molecules/m**3,
-   average CO number density in each layer in molecules/m**3, average N2O, NO2, SO2 number density in each
+   average CO number density in each layer in molecules/m**3, average N2O, NO2, HCl, HCN, SO2 number density in each
    layer in molecules/m**3) */
   AtmProfile(const Length &altitude,
 	     const vector<Length> &v_layerThickness,
@@ -200,7 +200,9 @@ public:
              const vector<NumberDensity> &v_layerCO,
              const vector<NumberDensity> &v_layerN2O,
              const vector<NumberDensity> &v_layerNO2,
-             const vector<NumberDensity> &v_layerSO2);
+             const vector<NumberDensity> &v_layerSO2,
+	     const vector<NumberDensity> &v_layerHCl,
+	     const vector<NumberDensity> &v_layerHCN);
 
   AtmProfile(const Length &altitude,
 	     const vector<Length> &v_layerThickness,
@@ -211,7 +213,9 @@ public:
              const vector<NumberDensity> &v_layerCO,
              const vector<NumberDensity> &v_layerN2O,
              const vector<NumberDensity> &v_layerNO2,
-             const vector<NumberDensity> &v_layerSO2);
+             const vector<NumberDensity> &v_layerSO2,
+	     const vector<NumberDensity> &v_layerHCl,
+	     const vector<NumberDensity> &v_layerHCN);
 
   AtmProfile(const AtmProfile &a); // copy constructor
 
@@ -444,6 +448,22 @@ public:
   void setLayerSO2(unsigned int i, const NumberDensity &layerSO2) { v_layerSO2_[i] = layerSO2.get(NumberDensity::UnitInverseCubicMeter); }
   //void setLayerSO2(const NumberDensity &layerSO2, unsigned int i) { setLayerSO2(i, layerSO2); }
 
+    /** Function to retrieve HCl density in a given layer (thickness of layers
+   *  in ThicknessProfile)   */
+  NumberDensity getLayerHCl(unsigned int i) const { return NumberDensity(v_layerHCl_[i], NumberDensity::UnitInverseCubicMeter); }
+  /** Setter for the average number density of HCl in layer i in molecules/m**3 (allows to touch one layer each
+   *  time once a profile has been defined) */
+  void setLayerHCl(unsigned int i, const NumberDensity &layerHCl) { v_layerHCl_[i] = layerHCl.get(NumberDensity::UnitInverseCubicMeter); }
+  //void setLayerHCl(const NumberDensity &layerHCl, unsigned int i) { setLayerHCl(i, layerHCl); }
+
+    /** Function to retrieve HCN density in a given layer (thickness of layers
+   *  in ThicknessProfile)   */
+  NumberDensity getLayerHCN(unsigned int i) const { return NumberDensity(v_layerHCN_[i], NumberDensity::UnitInverseCubicMeter); }
+  /** Setter for the average number density of HCN in layer i in molecules/m**3 (allows to touch one layer each
+   *  time once a profile has been defined) */
+  void setLayerHCN(unsigned int i, const NumberDensity &layerHCN) { v_layerHCN_[i] = layerHCN.get(NumberDensity::UnitInverseCubicMeter); }
+  //void setLayerHCN(const NumberDensity &layerHCN, unsigned int i) { setLayerHCN(i, layerHCN); }
+
   void setBasicAtmosphericParameterThresholds(const Length &altitudeThreshold,
 					     const Pressure &groundPressureThreshold,
 					     const Temperature &groundTemperatureThreshold,
@@ -469,6 +489,8 @@ public:
   void        setAltitudeThreshold(const Length &altitudeThreshold) {altitudeThreshold_=altitudeThreshold;};
   void        setGroundPressureThreshold(const Pressure &groundPressureThreshold) {groundPressureThreshold_=groundPressureThreshold;};
   void        setGroundTemperatureThreshold(const Temperature &groundTemperatureThreshold) {groundTemperatureThreshold_=groundTemperatureThreshold;};
+
+  vector<NumberDensity> st76(const Length &ha, unsigned int tip) const;
 
 
   //@}
@@ -512,6 +534,8 @@ protected:
   vector<double> v_layerN2O_; //!< N2O in molecules per m**3
   vector<double> v_layerNO2_; //!< NO2 in molecules per m**3
   vector<double> v_layerSO2_; //!< SO2 in molecules per m**3
+  vector<double> v_layerHCl_; //!< HCl in molecules per m**3
+  vector<double> v_layerHCN_; //!< HCN in molecules per m**3
   Length altitudeThreshold_;
   Pressure groundPressureThreshold_;
   Temperature groundTemperatureThreshold_;
@@ -550,7 +574,6 @@ protected:
 private:
   MassDensity rwat(const Temperature &t, const Humidity &rh, const Pressure &p) const;
   Humidity rwat_inv(const Temperature &tt, const MassDensity &dd, const Pressure &pp) const;
-  vector<NumberDensity> st76(const Length &ha, unsigned int tip) const;
   double poli2(double ha,
                double x1,
                double x2,

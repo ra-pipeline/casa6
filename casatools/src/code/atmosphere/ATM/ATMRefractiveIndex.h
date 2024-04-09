@@ -349,14 +349,14 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$N_2O\f$ m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_n2o(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_no2(temperature, pressure, frequency)* numberdensity;}
+    {return getSpecificRefractivity_n2o(temperature, pressure, frequency)* numberdensity;}
   
    /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$N_2O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$N_2O\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_n2o(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_no2(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getSpecificRefractivity_n2o(temperature, pressure, frequency, width, n)* numberdensity;}
   
   /*************************************************************************************************************/
 
@@ -802,14 +802,14 @@ public:
        \f$^{16}O^{17}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
   inline std::complex<double> getSpecificRefractivity_16o17o16o(double temperature,double pressure,double frequency)
-      {unsigned int species=22; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+      {unsigned int species=23; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
 
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
 	 \f$^{16}O^{17}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
   std::complex<double> getSpecificRefractivity_16o17o16o(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=22; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+    {unsigned int species=23; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$^{16}O^{17}O^{16}O\f$ (see \ref definitions) <br>
@@ -828,6 +828,72 @@ public:
 
   /*************************************************************************************************************/
 
+  
+  /************************** hcl (species 24) ******************************************************************/
+
+
+   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
+  inline std::complex<double> getSpecificRefractivity_hcl(double temperature,double pressure,double frequency)
+    {unsigned int species=24; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  
+    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
+      <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
+ std::complex<double> getSpecificRefractivity_hcl(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=24; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  
+  
+
+     /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
+      and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
+ inline std::complex<double> getRefractivity_hcl(double temperature,double pressure,double frequency,double numberdensity)
+    {return getSpecificRefractivity_hcl(temperature, pressure, frequency)* numberdensity;}
+  
+    /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
+      <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
+      and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
+ std::complex<double> getRefractivity_hcl(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
+    {return getSpecificRefractivity_hcl(temperature, pressure, frequency, width, n)* numberdensity;}
+  
+  /*************************************************************************************************************/
+
+
+  /************************** HCN (species 25) ******************************************************************/
+
+
+   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
+  inline std::complex<double> getSpecificRefractivity_hcn(double temperature,double pressure,double frequency)
+    {unsigned int species=25; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  
+    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
+      <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
+ std::complex<double> getSpecificRefractivity_hcn(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=25; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  
+  
+
+     /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
+      and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
+ inline std::complex<double> getRefractivity_hcn(double temperature,double pressure,double frequency,double numberdensity)
+    {return getSpecificRefractivity_hcn(temperature, pressure, frequency)* numberdensity;}
+  
+    /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
+      The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
+      <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
+      and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
+ std::complex<double> getRefractivity_hcn(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
+    {return getSpecificRefractivity_hcn(temperature, pressure, frequency, width, n)* numberdensity;}
+  
+  /*************************************************************************************************************/
+
+
+ 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$species\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
@@ -945,6 +1011,12 @@ private:
   std::complex<double> mkSpecificRefractivity_16o17o16o(double temperature,       /// 23
                                                    double pressure,
                                                    double frequency);
+  std::complex<double> mkSpecificRefractivity_hcl(double temperature,             /// 24
+                                             double pressure,
+                                             double frequency);
+  std::complex<double> mkSpecificRefractivity_hcn(double temperature,             /// 25
+                                             double pressure,
+                                             double frequency);
 
   unsigned int vpIndex(double nu);
   double linebroadening(double frequency,

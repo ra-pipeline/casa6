@@ -49,7 +49,7 @@ ATM_NAMESPACE_BEGIN
  *   The absorption coefficient in each layer can be used
  *   later for radiative transfer purposes. The atmospheric P/T/gas profile is inherited
  *   from an object of type AtmProfile. The absorption coefficient profile
- *   is provided separately for O2 lines, H2O lines, CO lines, O3 lines, N2O lines, NO2 lines,
+ *   is provided separately for O2 lines, H2O lines, CO lines, O3 lines, N2O lines, NO2, HCl, HCN lines,
  *   SO2 lines dry and wet continuum. The total absorption coefficient profile (addition of
  *   those just described) is also available, since it is the only profile really needed
  *   for the WaterVaporRetrieval class which derives from this
@@ -326,6 +326,7 @@ public:
     return InverseLength(imag((vv_N_N2OLinesPtr_[j]->at(nl))), InverseLength::UnitInverseMeter);
   }
 
+  
   /** Function to retrieve NO2 lines Absorption Coefficient at layer nl, for single frequency RefractiveIndexProfile object */
   InverseLength getAbsNO2Lines(unsigned int nl) const
   {
@@ -367,6 +368,46 @@ public:
 
 
 
+    /** Function to retrieve HCl lines Absorption Coefficient at layer nl, for single frequency RefractiveIndexProfile object */
+  InverseLength getAbsHClLines(unsigned int nl) const
+  {
+    return InverseLength(imag((vv_N_HClLinesPtr_[0]->at(nl))), InverseLength::UnitInverseMeter);
+  }
+  /** Function to retrieve HCl lines Absorption Coefficient at layer nl and frequency channel nf, for RefractiveIndexProfile object with a spectral grid */
+  InverseLength getAbsHClLines(unsigned int nf, unsigned int nl) const
+  {
+    return InverseLength(imag((vv_N_HClLinesPtr_[nf]->at(nl))), InverseLength::UnitInverseMeter);
+  }
+  /** Function to retrieve HCl lines Absorption Coefficient at layer nl, spectral window spwid and channel nf */
+  InverseLength getAbsHClLines(unsigned int spwid,
+                               unsigned int nf,
+                               unsigned int nl) const
+  {
+    unsigned int j = v_transfertId_[spwid] + nf;
+    return InverseLength(imag((vv_N_HClLinesPtr_[j]->at(nl))), InverseLength::UnitInverseMeter);
+  }
+
+
+
+  /** Function to retrieve HCN lines Absorption Coefficient at layer nl, for single frequency RefractiveIndexProfile object */
+  InverseLength getAbsHCNLines(unsigned int nl) const
+  {
+    return InverseLength(imag((vv_N_HCNLinesPtr_[0]->at(nl))), InverseLength::UnitInverseMeter);
+  }
+  /** Function to retrieve HCN lines Absorption Coefficient at layer nl and frequency channel nf, for RefractiveIndexProfile object with a spectral grid */
+  InverseLength getAbsHCNLines(unsigned int nf, unsigned int nl) const
+  {
+    return InverseLength(imag((vv_N_HCNLinesPtr_[nf]->at(nl))), InverseLength::UnitInverseMeter);
+  }
+  /** Function to retrieve HCN lines Absorption Coefficient at layer nl, spectral window spwid and channel nf */
+  InverseLength getAbsHCNLines(unsigned int spwid,
+                               unsigned int nf,
+                               unsigned int nl) const
+  {
+    unsigned int j = v_transfertId_[spwid] + nf;
+    return InverseLength(imag((vv_N_HCNLinesPtr_[j]->at(nl))), InverseLength::UnitInverseMeter);
+  }
+
 
 
   /** Function to retrieve total Dry Absorption Coefficient at layer nl, for single frequency RefractiveIndexProfile object */
@@ -381,7 +422,8 @@ public:
 			      vv_N_O2LinesPtr_[nf]->at(nl)
 			      + vv_N_DryContPtr_[nf]->at(nl) + vv_N_O3LinesPtr_[nf]->at(nl)
 			      + vv_N_COLinesPtr_[nf]->at(nl) + vv_N_N2OLinesPtr_[nf]->at(nl)
-			      + vv_N_NO2LinesPtr_[nf]->at(nl) + vv_N_SO2LinesPtr_[nf]->at(nl)), InverseLength::UnitInverseMeter);
+			      + vv_N_NO2LinesPtr_[nf]->at(nl) + vv_N_SO2LinesPtr_[nf]->at(nl)
+			      + vv_N_HClLinesPtr_[nf]->at(nl) + vv_N_HCNLinesPtr_[nf]->at(nl)), InverseLength::UnitInverseMeter);
   }
   /** Function to retrieve total Dry Absorption Coefficient at layer nl, spectral window spwid and channel nf */
   InverseLength getAbsTotalDry(unsigned int spwid,
@@ -393,7 +435,8 @@ public:
 			      vv_N_O2LinesPtr_[j]->at(nl)
 			      + vv_N_DryContPtr_[j]->at(nl) + vv_N_O3LinesPtr_[j]->at(nl)
 			      + vv_N_COLinesPtr_[j]->at(nl) + vv_N_N2OLinesPtr_[j]->at(nl)
-			      + vv_N_NO2LinesPtr_[j]->at(nl) + vv_N_SO2LinesPtr_[j]->at(nl)), InverseLength::UnitInverseMeter);
+			      + vv_N_NO2LinesPtr_[j]->at(nl) + vv_N_SO2LinesPtr_[j]->at(nl)
+			      + vv_N_HClLinesPtr_[j]->at(nl) + vv_N_HCNLinesPtr_[j]->at(nl)), InverseLength::UnitInverseMeter);
   }
 
   /** Function to retrieve total Wet Absorption Coefficient at layer nl, for single frequency RefractiveIndexProfile object */
@@ -422,6 +465,8 @@ public:
   Opacity getAverageN2OLinesOpacity(unsigned int spwid);
   Opacity getAverageNO2LinesOpacity(unsigned int spwid);
   Opacity getAverageSO2LinesOpacity(unsigned int spwid);
+  Opacity getAverageHClLinesOpacity(unsigned int spwid);
+  Opacity getAverageHCNLinesOpacity(unsigned int spwid);
   Opacity getAverageCOLinesOpacity(unsigned int spwid);
   Opacity getAverageDryContOpacity(unsigned int spwid);
 
@@ -474,6 +519,16 @@ public:
   /** Function to retrieve the integrated SO2 Lines Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
   Opacity getSO2LinesOpacity(unsigned int nc);
   Opacity getSO2LinesOpacity(unsigned int spwid, unsigned int nc);
+  /** Function to retrieve the integrated HCl Lines Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
+  Opacity getHClLinesOpacity();
+  /** Function to retrieve the integrated HCl Lines Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
+  Opacity getHClLinesOpacity(unsigned int nc);
+  Opacity getHClLinesOpacity(unsigned int spwid, unsigned int nc);
+  /** Function to retrieve the integrated HCN Lines Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
+  Opacity getHCNLinesOpacity();
+  /** Function to retrieve the integrated HCN Lines Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
+  Opacity getHCNLinesOpacity(unsigned int nc);
+  Opacity getHCNLinesOpacity(unsigned int spwid, unsigned int nc);
 
   /** Function to retrieve the integrated Wet Opacity along the atmospheric path
    corresponding to the 1st guess water column (from AtmProfile object) or the
@@ -779,7 +834,66 @@ public:
 
 
 
+  /** Function to retrieve the integrated Atmospheric Phase Delay (due to HCl lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for single frequency RefractiveIndexProfile object */
+  Angle getHClLinesPhaseDelay();
+  /** Function to retrieve the integrated Atmospheric Path length (due to HCl Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for single frequency RefractiveIndexProfile object */
+  Length getHClLinesPathLength();
+  /** Function to retrieve the integrated Atmospheric Phase Delay (due to HCl Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for channel nc in an RefractiveIndexProfile object with a spectral grid */
+  Angle getHClLinesPhaseDelay(unsigned int nc);
+  /** Function to retrieve the integrated Atmospheric Path length (due to HCl Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for channel nc in an RefractiveIndexProfile object with a spectral grid */
+  Length getHClLinesPathLength(unsigned int nc);
+  /** Function to retrieve the integrated Atmospheric Phase Delay (due to HCl Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for single frequency RefractiveIndexProfile object with several Spectral Grids */
+  Angle getHClLinesPhaseDelay(unsigned int spwid, unsigned int nc);
+  /** Function to retrieve the average integrated Atmospheric Phase Delay (due to HCl Lines) in spectral Window spwid */
+  Angle getAverageHClLinesPhaseDelay(unsigned int spwid);
+  /** Function to retrieve the integrated Atmospheric Path length (due to HCl Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for channel nc in an RefractiveIndexProfile object with everal Spectral Grids */
+  Length getHClLinesPathLength(unsigned int spwid, unsigned int nc);
+  /** Function to retrieve the average integrated Atmospheric Path Length (due to HCl Lines) in spectral Window spwid */
+  Length getAverageHClLinesPathLength(unsigned int spwid);
 
+
+
+
+  /** Function to retrieve the integrated Atmospheric Phase Delay (due to HCN lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for single frequency RefractiveIndexProfile object */
+  Angle getHCNLinesPhaseDelay();
+  /** Function to retrieve the integrated Atmospheric Path length (due to HCN Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for single frequency RefractiveIndexProfile object */
+  Length getHCNLinesPathLength();
+  /** Function to retrieve the integrated Atmospheric Phase Delay (due to HCN Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for channel nc in an RefractiveIndexProfile object with a spectral grid */
+  Angle getHCNLinesPhaseDelay(unsigned int nc);
+  /** Function to retrieve the integrated Atmospheric Path length (due to HCN Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for channel nc in an RefractiveIndexProfile object with a spectral grid */
+  Length getHCNLinesPathLength(unsigned int nc);
+  /** Function to retrieve the integrated Atmospheric Phase Delay (due to HCN Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for single frequency RefractiveIndexProfile object with several Spectral Grids */
+  Angle getHCNLinesPhaseDelay(unsigned int spwid, unsigned int nc);
+  /** Function to retrieve the average integrated Atmospheric Phase Delay (due to HCN Lines) in spectral Window spwid */
+  Angle getAverageHCNLinesPhaseDelay(unsigned int spwid);
+  /** Function to retrieve the integrated Atmospheric Path length (due to HCN Lines) along the atmospheric path
+   corresponding to a given water vapor column
+    for channel nc in an RefractiveIndexProfile object with everal Spectral Grids */
+  Length getHCNLinesPathLength(unsigned int spwid, unsigned int nc);
+  /** Function to retrieve the average integrated Atmospheric Path Length (due to HCN Lines) in spectral Window spwid */
+  Length getAverageHCNLinesPathLength(unsigned int spwid);
 
 
 
@@ -873,6 +987,8 @@ protected:
   vector<vector<std::complex<double> >*> vv_N_N2OLinesPtr_; //!< N2O lines absorption coefficient and delay term  (rad m^-1,m^-1)
   vector<vector<std::complex<double> >*> vv_N_NO2LinesPtr_; //!< NO2 lines absorption coefficient and delay term  (rad m^-1,m^-1)
   vector<vector<std::complex<double> >*> vv_N_SO2LinesPtr_; //!< SO2 lines absorption coefficient and delay term  (rad m^-1,m^-1)
+  vector<vector<std::complex<double> >*> vv_N_HClLinesPtr_; //!< HCl lines absorption coefficient and delay term  (rad m^-1,m^-1)
+  vector<vector<std::complex<double> >*> vv_N_HCNLinesPtr_; //!< HCN lines absorption coefficient and delay term  (rad m^-1,m^-1)
 
   /* vecteur de vecteurs ???? */
 
