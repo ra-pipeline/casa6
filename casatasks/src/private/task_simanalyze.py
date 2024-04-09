@@ -7,7 +7,6 @@ import pylab as pl
 from casatools import table, image, imager, quanta
 from casatasks import casalog, sdimaging, imregrid, immath, concat
 from . import sdbeamutil
-from casafeather import feather
 from .simutil import *
 
 tb = table( )
@@ -659,7 +658,16 @@ def simanalyze(
                 # TODO call with params?
                 msg("feather('"+imagename+".feather.image','"+imagename+".image','"+featherimage+"')",priority="info")
                 if not dryrun:
-                    feather(imagename+".feather.image",imagename+".image",featherimage)
+                    im.setvp(dovp=True)
+                    im.setsdoptions(scale=1.0)
+                    im.feather(
+                        image=imagename+".feather.image", 
+                        highres=imagename+".image", 
+                        lowres=featherimage, 
+                        effdishdiam=None, 
+                        lowpassfiltersd=None
+                    )
+                    im.done()
                     # copy residual flat image
                     shutil.copytree(imagename+".residual.flat",imagename+".feather.residual.flat")
                     imagename=imagename+".feather"
