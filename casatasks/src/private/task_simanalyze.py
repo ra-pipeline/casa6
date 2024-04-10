@@ -664,8 +664,8 @@ def simanalyze(
                         image=imagename+".feather.image", 
                         highres=imagename+".image", 
                         lowres=featherimage, 
-                        effdishdiam=None, 
-                        lowpassfiltersd=None
+                        effdishdiam=-1.0, 
+                        lowpassfiltersd=False
                     )
                     im.done()
                     # copy residual flat image
