@@ -524,45 +524,11 @@ class ImagerParameters():
             # casalog.post("Already in correct format")
             return errs
 
-        #print("allselpars=",self.allselpars)
-        # msname, field, spw, etc must all be equal-length lists of strings, or all except msname must be of length 1.
+        # msname, field, spw, etc must all be equal-length lists of strings,
+        # or all except msname must be of length 1.
         if not "msname" in self.allselpars:
             errs = errs + "MS name(s) not specified"
         else:
-            if type(self.allselpars['msname']) == list:
-                #(timesortedvislist, times) = sort_mslist(self.allselpars['msname'])
-                (timesortedvislist, times, newindex) = self.mslist_timesorting(self.allselpars['msname'])
-                if timesortedvislist != self.allselpars['msname']:
-                    self.allselpars['msname'] = timesortedvislist
-                    casalog.post("Sorting the vis list by time. The new vis list:"+ str(self.allselpars['msname']))
-                    for selp in ['spw','field','timestr','uvdist','antenna','scan','obs','state']:
-                        if len(self.allselpars[selp]) == len(newindex):
-                            self.allselpars[selp] = [self.allselpars[selp][i] for i in newindex]
-                       
-                #msdiff = check_mslist(self.allselpars['msname'], ignore_tables=['SORTED_TABLE', 'ASDM*'])
-                msdiff = check_mslist(self.allselpars['msname'], ignore_tables=['SORTED_TABLE', 'ASDM*'], testcontent=False)
-        
-                # Only call this if vis == list and there is mismatch in wtspec columns
-                # Maybe expanded for other checks later...
-                if msdiff != {}:
-                    #print("MS diff===",msdiff)
-                    noWtspecmslist=[]
-                    for msfile, diff_info in msdiff.items():
-                        # check Main 
-                        if 'Main' in diff_info:
-                            for diffkey in diff_info['Main']:
-                                if diffkey == "missingcol_a" or diffkey == "missingcol_b":
-                                    if ('WEIGHT_SPECTRUM' in diff_info['Main']['missingcol_a'] and 
-                                        self.allselpars['msname'][0] not in noWtspecmslist):
-                                        noWtspecmslist.append(self.allselpars['msname'][0])
-                                    if ('WEIGHT_SPECTRUM' in diff_info['Main']['missingcol_b'] and
-                                        msfile not in noWtspecmslist):
-                                        noWtspecmslist.append(msfile)
-                                        # repalce this by addwtspec(list_of_ms_withoutWtSpec)
-                                        #self.checkmsforwtspec`
-                    if noWtspecmslist!=[]:
-                        #print ("OK addwtspec to "+str(noWtspecmslist))
-                        self.addwtspec(noWtspecmslist)
 
             selkeys = self.allselpars.keys()
 
