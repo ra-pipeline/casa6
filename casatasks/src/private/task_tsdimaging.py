@@ -796,6 +796,20 @@ def tsdimaging(
         else:
             _spw = ['*' + v if v.startswith(':') else v for v in spw]
 
+        # Compute baseline selection string from antenna
+        def antenna_to_baseline(s):
+            if len(s) == 0:
+                return s
+            elif len(s) > 3 and s.endswith('&&&'):
+                return s
+            else:
+                return '{0}&&&'.format(s)
+
+        if isinstance(antenna, str):
+            baseline = antenna_to_baseline(antenna)
+        else:
+            baseline = [antenna_to_baseline(a) for a in antenna]
+
         # Handle image spectral axis parameters
         imnchan, imstart, imwidth = _configure_spectral_axis(
             mode, nchan, start, width, restfreq
@@ -828,25 +842,17 @@ def tsdimaging(
         sorted_intent = _sorted[5]
         sorted_timerange = _sorted[6]
 
-        def antenna_to_baseline(s):
-            if len(s) == 0:
-                return s
-            elif len(s) > 3 and s.endswith('&&&'):
-                return s
-            else:
-                return '{0}&&&'.format(s)
-
-        if isinstance(sorted_antenna, str):
-            sorted_baseline = antenna_to_baseline(sorted_antenna)
-        else:
-            sorted_baseline = [antenna_to_baseline(a) for a in sorted_antenna]
-
         # Handle image geometric parameters
         _ephemsrcname = ''
-        ephem_sources = ['MERCURY', 'VENUS', 'MARS', 'JUPITER', 'SATURN',
-                         'URANUS', 'NEPTUNE', 'PLUTO', 'SUN', 'MOON', 'TRACKFIELD']
-        if isinstance(phasecenter, str) and phasecenter.strip().upper() in ephem_sources:
+        ephem_sources = [
+            'MERCURY', 'VENUS', 'MARS', 'JUPITER', 'SATURN',
+            'URANUS', 'NEPTUNE', 'PLUTO', 'SUN', 'MOON', 'TRACKFIELD'
+        ]
+        if isinstance(phasecenter, str) and (
+            phasecenter.strip().upper() in ephem_sources
+        ):
             _ephemsrcname = phasecenter
+
         _imsize, _cell, _phasecenter = _handle_image_params(
             imsize, cell, phasecenter, sorted_vis,
             sorted_field, sorted_spw, sorted_antenna,
@@ -862,14 +868,14 @@ def tsdimaging(
         casalog.post('*** Creating paramList ***', origin=origin)
         paramList = ImagerParameters(
                 # input file name
-                msname=sorted_vis,  # 'sdimaging.ms',
+                msname=infiles,  # 'sdimaging.ms',
                 # data selection
-                field=sorted_field,  # '',
-                spw=sorted_spw,  # '0',
-                timestr=sorted_timerange,
-                antenna=sorted_baseline,
-                scan=sorted_scan,
-                state=sorted_intent,
+                field=field,  # '',
+                spw=_spw,  # '0',
+                timestr=timerange,
+                antenna=baseline,
+                scan=scan,
+                state=intent,
                 # image parameters
                 imagename=output_path_prefix,  # 'try2',
                 nchan=imnchan,  # 1024,
