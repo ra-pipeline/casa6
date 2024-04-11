@@ -815,10 +815,11 @@ def tsdimaging(
 
         # handle infiles parameter
         # sort input data to get results consistent with old sdimaging task
-        _sorted = sort_vis(
-            infiles, _spw, mode, imwidth, field,
-            antenna, scan, intent, timerange
-        )
+        # ---- sort input data using cleanhelper function to get results
+        #      consistent with older sdimaging task
+        old_way = OldImagerBasedTools()
+        _sorted = old_way.sort_vis(infiles, _spw, mode, imwidth, field,
+                                   antenna, scan, intent, timerange)
         sorted_vis = _sorted[0]
         sorted_field = _sorted[1]
         sorted_spw = _sorted[2]
