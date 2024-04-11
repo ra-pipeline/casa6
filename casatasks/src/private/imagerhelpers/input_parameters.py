@@ -276,27 +276,27 @@ class ImagerParameters():
             }
         }
         # ---- Weighting
-        if True:  # Compute rmode and self.weightpars
-            rmode = 'none'
-            if (weighting == 'briggsabs'):
-                rmode = 'abs'
-                weighting = 'briggs'
-            elif (weighting == 'briggs'):
-                rmode = 'norm'
-            elif (weighting == 'briggsbwtaper'):
-                rmode = 'bwtaper'
-                weighting = 'briggs'
+        rmode = 'none'
+        if weighting == 'briggsabs':
+            rmode = 'abs'
+            weighting = 'briggs'
+        elif weighting == 'briggs':
+            rmode = 'norm'
+        elif weighting == 'briggsbwtaper':
+            rmode = 'bwtaper'
+            weighting = 'briggs'
 
-            self.weightpars = {
-                'type': weighting,
-                'rmode': rmode,
-                'robust': robust,
-                'noise': noise,
-                'npixels': npixels,
-                'uvtaper': uvtaper,
-                'multifield': mosweight,
-                'usecubebriggs': perchanweightdensity
-            }
+        self.weightpars = {
+            'type': weighting,
+            'rmode': rmode,
+            'robust': robust,
+            'noise': noise,
+            'npixels': npixels,
+            'uvtaper': uvtaper,
+            'multifield': mosweight,
+            'usecubebriggs': perchanweightdensity
+        }
+
         # ---- Normalizers ( this is where flat noise, flat sky rules will go... )
         self.allnormpars = {
             self.defaultKey: {
