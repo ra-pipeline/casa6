@@ -317,27 +317,55 @@ class ImagerParameters():
         # ---- Deconvolution
         self.alldecpars = {
             self.defaultKey: {
-                'id':0, 'deconvolver':deconvolver, 'nterms':nterms,
-                'scales':scales, 'scalebias':scalebias, 'restoringbeam':restoringbeam, 'usemask':usemask,
-                'mask':mask, 'pbmask':pbmask, 'maskthreshold':maskthreshold,
-                'maskresolution':maskresolution, 'nmask':nmask,
+                'id': 0,
+                'deconvolver': deconvolver,
+                'nterms': nterms,
+                'scales': scales,
+                'scalebias': scalebias,
+                'restoringbeam': restoringbeam,
+                'usemask': usemask,
+                'mask': mask,
+                'pbmask': pbmask,
+                'maskthreshold': maskthreshold,
+                'maskresolution': maskresolution,
+                'nmask': nmask,
                 #'maskresolution':maskresolution, 'nmask':nmask,'autoadjust':autoadjust,
-                'sidelobethreshold':sidelobethreshold, 'noisethreshold':noisethreshold,
-                'lownoisethreshold':lownoisethreshold, 'negativethreshold':negativethreshold,'smoothfactor':smoothfactor,
-                'fusedthreshold':fusedthreshold, 'specmode':specmode,'largestscale':largestscale,
-
-                'minbeamfrac':minbeamfrac, 'cutthreshold':cutthreshold, 'growiterations':growiterations,
-                 'dogrowprune':dogrowprune, 'minpercentchange':minpercentchange, 'verbose':verbose, 'fastnoise':fastnoise,
-                'interactive':interactive, 'startmodel':startmodel, 'nsigma':nsigma,  'imagename':imagename, 'fullsummary':fullsummary
+                'sidelobethreshold': sidelobethreshold,
+                'noisethreshold': noisethreshold,
+                'lownoisethreshold': lownoisethreshold,
+                'negativethreshold': negativethreshold,
+                'smoothfactor': smoothfactor,
+                'fusedthreshold': fusedthreshold,
+                'specmode': specmode,
+                'largestscale': largestscale,
+                'minbeamfrac': minbeamfrac,
+                'cutthreshold': cutthreshold,
+                'growiterations': growiterations,
+                'dogrowprune': dogrowprune,
+                'minpercentchange': minpercentchange,
+                'verbose': verbose,
+                'fastnoise': fastnoise,
+                'interactive': interactive,
+                'startmodel': startmodel,
+                'nsigma': nsigma,
+                'imagename': imagename,
+                'fullsummary': fullsummary
             }
         }
         # ---- Iteration control
         self.iterpars = {
-            'niter':niter, 'cycleniter':cycleniter, 'threshold':threshold,
-            'loopgain':loopgain, 'interactive':interactive,
-            'cyclefactor':cyclefactor, 'minpsffraction':minpsffraction,
-            'maxpsffraction':maxpsffraction,
-            'savemodel':savemodel,'nsigma':nsigma, 'nmajor':nmajor, 'fullsummary':fullsummary
+            'niter': niter,
+            'cycleniter': cycleniter,
+            'threshold': threshold,
+            'loopgain': loopgain,
+            'interactive': interactive,
+            'cyclefactor': cyclefactor,
+            'minpsffraction': minpsffraction,
+            'maxpsffraction': maxpsffraction,
+            'savemodel': savemodel,
+            'nsigma': nsigma,
+            'nmajor': nmajor,
+            'fullsummary': fullsummary,
         }
         # ---- CFCache params
         self.cfcachepars = {
@@ -353,16 +381,24 @@ class ImagerParameters():
         # ---- List of supported parameters in outlier files.
         # All other parameters will default to the global values.
         self.outimparlist = [
-            'imagename','nchan','imsize','cell','phasecenter','startmodel',
-            'start','width',
-            'nterms','reffreq','specmode'
+            'imagename',
+            'nchan',
+            'imsize',
+            'cell',
+            'phasecenter',
+            'startmodel',
+            'start',
+            'width',
+            'nterms',
+            'reffreq',
+            'specmode'
         ]
-        self.outgridparlist = ['gridder','deconvolver','wprojplanes']
+        self.outgridparlist = ['gridder', 'deconvolver', 'wprojplanes']
         self.outweightparlist = []
         self.outdecparlist = [
-            'deconvolver','startmodel','nterms','usemask','mask'
+            'deconvolver', 'startmodel', 'nterms', 'usemask', 'mask'
         ]
-        self.outnormparlist = ['deconvolver','weightlimit','nterms']
+        self.outnormparlist = ['deconvolver', 'weightlimit', 'nterms']
 
         ret = self.checkParameters(parallel)
         if ret == False:
