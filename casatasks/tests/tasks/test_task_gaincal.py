@@ -619,7 +619,7 @@ class gaincal_test(unittest.TestCase):
         gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='L1R')
         
         tb.open(tempCal)
-        L1Mode = tb.getcol('CPARAM')
+        L1RMode = tb.getcol('CPARAM')
         tb.close()
         
         self.assertFalse(np.all(np.isclose(defaultMode, L1Mode)))
