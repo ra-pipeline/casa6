@@ -178,14 +178,21 @@ class ImagerParameters():
         self.allparameters = dict(locals())
         del self.allparameters['self']
 
-        self.defaultKey = "0"
+        self.defaultKey = '0'
         # ---- Selection params. For multiple MSs, all are lists.
         # For multiple nodes, the selection parameters are modified inside PySynthesisImager
         self.allselpars = {
-            'msname':msname, 'field':field, 'spw':spw, 'scan':scan,
-            'timestr':timestr, 'uvdist':uvdist, 'antenna':antenna, 'obs':obs,'state':state,
-            'datacolumn':datacolumn,
-            'savemodel':savemodel
+            'msname': msname,
+            'field': field,
+            'spw': spw,
+            'scan': scan,
+            'timestr': timestr,
+            'uvdist': uvdist,
+            'antenna': antenna,
+            'obs': obs,
+            'state': state,
+            'datacolumn': datacolumn,
+            'savemodel': savemodel
         }
         # ---- Imaging/deconvolution parameters
         # The outermost dictionary index is image field.
