@@ -157,6 +157,31 @@ class OldImagerBasedTools(object):
                                      pointingcolumntouse=pointingcolumntouse)
         return map_param
 
+    def sort_vis(self, vislist, spw, mode, width, field, antenna, scan, intent, timerange):
+        if isinstance(vislist, str) or len(vislist) == 1:
+            return vislist, field, spw, antenna, scan, intent, timerange
+        imhelper = cleanhelper(imtool=self.imager, vis=vislist, casalog=casalog)
+        imhelper.sortvislist(spw=spw, mode=mode, width=width)
+        sorted_idx = list(imhelper.sortedvisindx)
+        # reverse the order
+        sorted_idx.reverse()
+        sorted_vislist = [vislist[i] for i in sorted_idx]
+        fieldsel = SelectionHandler(field)
+        sorted_field = [fieldsel(i) for i in sorted_idx]
+        spwsel = SelectionHandler(spw)
+        sorted_spw = [spwsel(i) for i in sorted_idx]
+        antennasel = SelectionHandler(antenna)
+        sorted_antenna = [antennasel(i) for i in sorted_idx]
+        scansel = SelectionHandler(scan)
+        sorted_scan = [scansel(i) for i in sorted_idx]
+        intentsel = SelectionHandler(intent)
+        sorted_intent = [intentsel(i) for i in sorted_idx]
+        timerangesel = SelectionHandler(timerange)
+        sorted_timerange = [timerangesel(i) for i in sorted_idx]
+        return (sorted_vislist, sorted_field, sorted_spw, sorted_antenna, sorted_scan,
+                sorted_intent, sorted_timerange)
+
+
 def _configure_spectral_axis(mode, nchan, start, width, restfreq):
     # fix default
     if mode == 'channel':
