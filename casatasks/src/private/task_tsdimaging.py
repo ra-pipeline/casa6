@@ -1,11 +1,9 @@
 # sd task for imaging
 
-import collections
 import contextlib
 import os
 import re
 import shutil
-import time
 
 import numpy
 
@@ -14,7 +12,8 @@ from casatools import image, imager
 from casatools import ms as mstool
 from casatools import quanta
 
-from . import mslisthelper, sdbeamutil, sdutil
+from . import sdbeamutil, sdutil
+from .cleanhelper import cleanhelper
 # (1) Import the python application layer
 from .imagerhelpers.imager_base import PySynthesisImager
 from .imagerhelpers.input_parameters import ImagerParameters
