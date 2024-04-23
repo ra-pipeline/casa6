@@ -887,8 +887,9 @@ def tsdimaging(
         # Set up PySynthesisImager input parameters
         # - List all parameters that you need here
         # - Defaults will be assumed for unspecified parameters
-        # - Nearly all parameters are identical to that in the task. Please look at the
-        # list of parameters under __init__ using  " help ImagerParameters " )
+        # - Nearly all parameters are identical to that in the task.
+        # Please look at the list of parameters under __init__
+        # using  " help ImagerParameters "
         casalog.post('*** Creating paramList ***', origin=origin)
         paramList = ImagerParameters(
                 # input file name
