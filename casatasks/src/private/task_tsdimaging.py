@@ -995,7 +995,10 @@ def tsdimaging(
         image_unit = get_brightness_unit_from_ms(rep_ms)
     if len(image_unit) > 0:
         with open_ia(singledish_image_path) as ia:
-            casalog.post(f"Setting single-dish image's brightness unit to '{image_unit}'")
+            casalog.post(
+                "Setting single-dish image's brightness unit to "
+                f"'{image_unit}'"
+            )
             ia.setbrightnessunit(image_unit)
 
     # Update single-dish image's mask: mask low weight pixels
