@@ -259,6 +259,7 @@ class gclean:
         self._wbawp = wbawp
         self._conjbeams = conjbeams
         self._usepointing = usepointing
+        self._cfcache = cfcache
         self._pointingoffsetsigdev = pointingoffsetsigdev
         self._vpable = vptable
         self._computepastep = computepastep
@@ -528,7 +529,7 @@ class gclean:
                                                   niter = self._niter, gain=self._gain, threshold=self._threshold, nsigma=self._nsigma,
                                                   interactive = False, fullsummary=True, fastnoise=self._fastnoise, usemask=self._usemask,
                                                   mask = self._mask, pbmask=self._pbmask, sidelobethreshold=self._sidelobethreshold,
-                                                  noiseThreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
+                                                  noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
                                                   negativethreshold=self._negativethreshold, smoothfactor=self._smoothfactor,
                                                   minbeamfrac=self._minbeamfrac, cutthreshold=self._cutthreshold,
                                                   growiterations=self._growiterations, dogrowprune=self._dogrowprune,
