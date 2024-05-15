@@ -47,7 +47,12 @@
         
         <value>True</value>
     </param>
-    <param type="string" direction="in" name="mask"><shortdescription>Mask to use. Default is none.</shortdescription><description>Mask to use. Default is none.</description>
+    <param type="string" direction="in" name="mask"><shortdescription>LEL expresson which specifies the mask to use. Default is none.</shortdescription><description>LEL expression which specifies Mask to use. Default is none.
+
+Double quotes within the string can be used to excape a mask path to prevent digits
+within the path from being interpreted as an expression.
+See http://casa.nrao.edu/aips2_docs/notes/223/index.shtml which describes the
+the syntax and functionality of LEL in detail.</description>
         
         <value/>
     </param>

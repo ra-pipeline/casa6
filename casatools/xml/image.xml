@@ -9254,7 +9254,7 @@ ib.done()
   
      <param name="mask" type="any">
 	     <any type="variant"/>
-     <description>Mask to use. Default is none.</description>
+     <description>An LEL expresion which specifies the mask to use. Default is none.</description>
      <value type="string"/>
      </param>
   

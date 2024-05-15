@@ -415,7 +415,9 @@ class gclean:
         if not os.path.exists(maskname):
             maskname = ''
 
-        peakres = imstat(imagename=residname, mask=maskname)['max']
+        ### mask is an LEL expression and quotes prevents a name containing
+        ### numbers from being interpreted as an expression
+        peakres = imstat(imagename=residname, mask=f'''"{maskname}"''')['max']
         if len(maskname) > 0:
             masksum = imstat(imagename=maskname)['sum']
         else:
