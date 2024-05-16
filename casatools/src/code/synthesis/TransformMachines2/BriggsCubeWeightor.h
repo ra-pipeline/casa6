@@ -76,7 +76,8 @@ class BriggsCubeWeightor{
 	void readWeightColumn(casacore::Matrix<casacore::Float>& imweight, const vi::VisBuffer2& vb);
   void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const casacore::Int msid, std::vector<pair<casacore::Int, casacore::Int> >& fieldsToUse, const casacore::uInt swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
   casacore::Int estimateSwingChanPad(vi::VisibilityIterator2& vi, const casacore::Int msid, const casacore::CoordinateSystem& cs, const casacore::Int imNChan, const casacore::String& ephemtab="");
-
+  casacore::Bool compareframe(const casacore::MFrequency::Types frame,
+                            const vi::VisBuffer2& vb);
     casacore::Block<casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > > grids_p;
     
     casacore::Block<casacore::CountedPtr<refim::GridFT> >  ft_p;
