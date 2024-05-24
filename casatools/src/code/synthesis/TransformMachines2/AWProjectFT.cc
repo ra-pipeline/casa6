@@ -1691,8 +1691,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    << LogIO::POST;
     else
       {
-	log_l << "Sum of weights: " << weights << " " << max(griddedData2) << " " << min(griddedData2) << LogIO::POST;
-	cerr << "Sum of weights: " << setprecision(20) << weights << endl;
+	log_l << "Sum of weights: " << weights  <<  LogIO::POST;
+	//cerr << "Sum of weights: " << setprecision(20) << weights << endl;
       }
     // UUU else
       {
