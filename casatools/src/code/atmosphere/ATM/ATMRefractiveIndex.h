@@ -31,7 +31,8 @@
 
 #include "ATMCommon.h"
 #include <complex>
-
+#include <array>
+#include <vector>
 
 
 ATM_NAMESPACE_BEGIN
@@ -153,6 +154,11 @@ public:
   inline std::complex<double> getRefractivity_o3(double temperature, double pressure, double frequency, double numberdensity)
     {return getSpecificRefractivity_o3(temperature, pressure, frequency) * numberdensity;}
 
+  // Same but return the individual contributions from each O3 molecule
+  static constexpr size_t N_Isotopes_O3 = 8;
+
+  std::array<std::complex<double>, N_Isotopes_O3>
+  getRefractivity_o3_Contributions(double temperature,double pressure, double frequency, double numberdensity);
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$g=O_3\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
@@ -700,6 +706,10 @@ public:
   inline std::complex<double> getSpecificRefractivity_16o16o18o(double temperature,double pressure,double frequency)
       {unsigned int species=20; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
 
+  inline std::vector<std::complex<double> >
+  getSpecificRefractivity_16o16o18o_Contributions(double temperature, double pressure, double frequency)
+  { return mkSpecificRefractivity_16o16o18o_Contributions(temperature, pressure, frequency); }
+
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
 	 \f$^{16}O^{16}O^{18}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
@@ -936,6 +946,9 @@ private:
   std::complex<double> mkSpecificRefractivity_16o16o18o(double temperature,       /// 20
                                                    double pressure,
                                                    double frequency);
+  std::vector<std::complex<double> >
+  mkSpecificRefractivity_16o16o18o_Contributions(
+    double temperature, double pressure, double frequency);
   std::complex<double> mkSpecificRefractivity_16o16o17o(double temperature,       /// 21
                                                    double pressure,
                                                    double frequency);

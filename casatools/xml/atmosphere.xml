@@ -2670,6 +2670,111 @@ for s in range(at.getNumSpectralWindows()):
 </example>
 </method>
 
+<method name="getDryOpacityContributions" type="function">
+   <shortdescription>get individual Dry Opacity contributions along the atmospheric path for channel nc in spectral window swpId</shortdescription>
+   
+<description>
+
+Get the individual Dry Opacity contributions for one channel in a band.
+
+</description>
+
+<input>
+      <param name="nc" direction="in" type="int">
+      <description>Channel number (0-based; defaults to reference channel)</description>
+      <value>-1</value>
+     </param>
+      <param name="spwid" direction="in" type="int">
+      <description>Int standing for spectral window id (0-based). The value must be &gt;= 0.</description>
+      <value>0</value>
+     </param>
+</input>
+<returns type="doubleVec">The Dry Opacity contributions of channel nc in band spwid.</returns>
+
+<example>
+
+nb = 1
+fC = qa.quantity([850.0], 'GHz')
+fW = qa.quantity([0.5], 'GHz')
+fR = qa.quantity([0.5], 'GHz')
+at.initSpectralWindow(nb, fC, fW, fR)
+
+TODO
+
+
+</example>
+
+</method>
+
+<method name="getO3LinesOpacityContributions" type="function">
+   <shortdescription>Get individual Dry Opacity contributions from Ozone molecules along the atmospheric path for channel nc in spectral window swpId</shortdescription>
+   
+<description>
+
+   Get individual opacity contributions from Ozone molecule isotopes along the atmospheric path for channel nc in spectral window swpId
+
+</description>
+
+<input>
+      <param name="nc" direction="in" type="int">
+      <description>Channel number (0-based; defaults to reference channel)</description>
+      <value>-1</value>
+     </param>
+      <param name="spwid" direction="in" type="int">
+      <description>Int standing for spectral window id (0-based). The value must be &gt;= 0.</description>
+      <value>0</value>
+     </param>
+</input>
+<returns type="doubleVec">The opacity contribution of each Ozone isotope to channel nc in band spwid.</returns>
+
+<example>
+
+nb = 1
+fC = qa.quantity([850.0], 'GHz')
+fW = qa.quantity([0.5], 'GHz')
+fR = qa.quantity([0.5], 'GHz')
+at.initSpectralWindow(nb, fC, fW, fR)
+
+TODO
+
+
+</example>
+
+</method>
+
+<method name="getO3_16o16o18o_LinesOpacityContributions" type="function">
+   <shortdescription>Get individual Dry Opacity contributions from Ozone isotope 16o16o18o spectral lines along the atmospheric path for channel 0</shortdescription>
+   
+<description>
+
+   Get individual Dry Opacity contributions from Ozone isotope 16o16o18o along the atmospheric path for channel 0
+
+</description>
+
+<input>
+   <param name="layer" direction="in" type="int">
+   <description>Atmospheric model layer index (0-based)</description>
+   <value>0</value>
+  </param>
+</input>
+
+<returns type="doubleVec">The opacity contribution from each spectral line of Ozone isotope 16o16o18o for channel 0</returns>
+
+<example>
+
+nb = 1
+fC = qa.quantity([850.0], 'GHz')
+fW = qa.quantity([0.5], 'GHz')
+fR = qa.quantity([0.5], 'GHz')
+at.initSpectralWindow(nb, fC, fW, fR)
+
+TODO
+
+
+</example>
+
+</method>
+
 
 </tool>
 

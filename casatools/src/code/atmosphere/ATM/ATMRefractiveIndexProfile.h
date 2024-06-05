@@ -81,7 +81,7 @@ public:
   virtual ~RefractiveIndexProfile();
 
   //@}
-
+#pragma region setup_and_spectral_grid_methods
   //@{
   /** Setter to update the AtmProfile and RefractiveIndexProfile if some basic atmospheric parameter has changed.
    * @pre   an RefractiveIndexProfile already exists
@@ -190,6 +190,9 @@ public:
   }
   //@}
 
+#pragma endregion setup_and_spectral_grid_methods
+
+#pragma region first_physical_methods
   //@{
   /** Accessor to get H2O lines Absorption Coefficient at layer nl, for single frequency RefractiveIndexProfile object */
   InverseLength getAbsH2OLines(unsigned int nl) const
@@ -425,35 +428,76 @@ public:
   Opacity getAverageCOLinesOpacity(unsigned int spwid);
   Opacity getAverageDryContOpacity(unsigned int spwid);
 
+#pragma endregion first_physical_methods
+
   /** Function to retrieve the integrated Dry Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
   Opacity getDryOpacity(){return getDryOpacity(0);}
   Opacity getDryOpacityUpTo(Length refalti){return getDryOpacityUpTo(0,refalti);}
   /** Function to retrieve the integrated Dry Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
   Opacity getDryOpacity(unsigned int nc);
   Opacity getDryOpacityUpTo(unsigned int nc, Length refalti);
-  Opacity getDryOpacity(unsigned int spwid, unsigned int nc){ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0); return getDryOpacity(v_transfertId_[spwid] + nc);}
+  Opacity getDryOpacity(unsigned int spwid, unsigned int nc)
+  { 
+    if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+    return getDryOpacity(v_transfertId_[spwid] + nc);
+  }
   Opacity getDryOpacityUpTo(unsigned int spwid, unsigned int nc, Length refalti)
   {
     if(!spwidAndIndexAreValid(spwid, nc))return Opacity(-999.0);
     return getDryOpacityUpTo(v_transfertId_[spwid] + nc, refalti);
   }
   Opacity getAverageDryOpacity(unsigned int spwid);
+  // Function to retrieve individual Dry Opacity contributions
+  std::vector<double> getDryOpacityContributions()
+  {
+    return getDryOpacityContributions(0);
+  }
 
+  std::vector<double> getDryOpacityContributions(unsigned int nc);
+  std::vector<double> getDryOpacityContributions(unsigned int spwid, unsigned int nc)
+  { 
+    if(!spwidAndIndexAreValid(spwid, nc)) return std::vector<double>();
+    return getDryOpacityContributions(v_transfertId_[spwid] + nc);
+  }
+
+#pragma region first_opacity_contributors
   /** Function to retrieve the integrated Dry Continuum Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
   Opacity getDryContOpacity();
   /** Function to retrieve the integrated Dry Continuum Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
   Opacity getDryContOpacity(unsigned int nc);
   Opacity getDryContOpacity(unsigned int spwid, unsigned int nc);
+
   /** Function to retrieve the integrated O2 Lines Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
   Opacity getO2LinesOpacity();
   /** Function to retrieve the integrated O2 Lines Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
   Opacity getO2LinesOpacity(unsigned int nc);
   Opacity getO2LinesOpacity(unsigned int spwid, unsigned int nc);
+
+#pragma endregion first_opacity_contributors
+
   /** Function to retrieve the integrated O3 Lines Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
   Opacity getO3LinesOpacity();
   /** Function to retrieve the integrated O3 Lines Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
   Opacity getO3LinesOpacity(unsigned int nc);
   Opacity getO3LinesOpacity(unsigned int spwid, unsigned int nc);
+
+  // Same as above, but breakdown the integrated O3 Lines Opacity by isotope contribution
+  std::vector<double> getO3LinesOpacityContributions() {
+    return getO3LinesOpacityContributions(0);
+  }
+  std::vector<double> getO3LinesOpacityContributions(unsigned int nc);
+
+  std::vector<double>
+  getO3LinesOpacityContributions(unsigned int spwid, unsigned int nc) {
+      if(!spwidAndIndexAreValid(spwid, nc)) return std::vector<double>();
+    return getO3LinesOpacityContributions(v_transfertId_[spwid] + nc);
+  }
+
+  std::vector<double>
+  getO3_16o16o18o_LinesOpacityContributions(unsigned int layer); // For channel 0 only
+
+
+#pragma region remaining_public_methods
   /** Function to retrieve the integrated CO Lines Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
   Opacity getCOLinesOpacity();
   /** Function to retrieve the integrated CO Lines Opacity along the atmospheric path for channel nc in an RefractiveIndexProfile object with a spectral grid */
@@ -861,6 +905,8 @@ public:
   void updateNewSpectralWindows();
 
   //@}
+
+#pragma endregion remaining_public_methods
 
 protected:
 

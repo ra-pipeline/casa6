@@ -35,6 +35,9 @@ casac::Quantity DoSpGridSingleIdFuncQuantum(SpGridSingleIdFuncFreq func, long sp
 // return a double
 template<typename Func, typename ClassType>
 double doTwoIdATMFuncDouble(Func func, ClassType obj, long nc, long spwid);
+// return a vector<double>
+template<typename Func, typename ClassType>
+std::vector<double> doTwoIdATMFuncVectorOfDouble(Func func, ClassType obj, long nc, long spwid);
 // return a quantity
 template<typename Func, typename ClassType, typename UnitType>
 casac::Quantity doTwoIdATMFuncQuantum(Func func, ClassType pobj, long nc, long spwid, std::string const &qunits, UnitType units);

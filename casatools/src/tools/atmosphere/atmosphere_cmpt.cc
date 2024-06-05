@@ -794,7 +794,8 @@ atmosphere::getChanFreq(long chanNum, long spwid)
 
 
 // a helper function to invoke ATM functions in RefractiveIndexProfile and SkyStatus classes
-// for atmosphere functions which take two integer ids as paramters
+// for atmosphere functions which take two integer ids as paramters,
+// and return a double
 template<typename Func, typename ClassType>
 double atmosphere::doTwoIdATMFuncDouble(Func func, ClassType obj, long nc, long spwid)
 {
@@ -805,24 +806,25 @@ double atmosphere::doTwoIdATMFuncDouble(Func func, ClassType obj, long nc, long 
       unsigned int chan;
       unsigned int spw = static_cast<unsigned int>(spwid);
       if (nc < 0) {
-	chan = pSpectralGrid->getRefChan(spw);
-	*itsLog << LogIO::DEBUG1 << "Using reference channel " << chan << LogIO::POST;
+        chan = pSpectralGrid->getRefChan(spw);
+        *itsLog << LogIO::DEBUG1 << "Using reference channel " << chan << LogIO::POST;
       } else {
-	chan = static_cast<unsigned int>(nc);
+        chan = static_cast<unsigned int>(nc);
       }
       out_data = func(obj, spw,chan).get(Opacity::UnitNeper);
     } else {
       *itsLog << LogIO::WARN
-	      << "Please set spectral window(s) with initSpectralWindow first."
-	      << LogIO::POST;
+        << "Please set spectral window(s) with initSpectralWindow first."
+        << LogIO::POST;
     }
   } catch (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
-	    << LogIO::POST;
+      << LogIO::POST;
     RETHROW(x);
   }
   return out_data;
 }
+
 
 // a helper function to invoke ATM functions in RefractiveIndexProfile and SkyStatus classes
 // for atmosphere functions which take two integer ids as paramters
@@ -1600,6 +1602,81 @@ atmosphere::getTrjSkySpec(const long spwid, const Quantity& wh2o, Quantity& trjS
   }
   return nchan;
 }
+
+// a helper function to invoke ATM functions in RefractiveIndexProfile and SkyStatus classes
+// for atmosphere functions which take 2 integer parameters
+// and return a vector<double>
+template<typename Func, typename ClassType>
+vector<double> atmosphere::doTwoIdATMFuncVectorOfDouble(Func func, ClassType obj, long nc, long spwid)
+{
+  vector<double> out_data;
+  try {
+    assert_spwid(spwid);
+    if (obj) {//TODO: add check for obj class (allow only RIP and SS) or check for pSpectralGrid
+      unsigned int chan;
+      unsigned int spw = static_cast<unsigned int>(spwid);
+      if (nc < 0) {
+        chan = pSpectralGrid->getRefChan(spw);
+        *itsLog << LogIO::DEBUG1 << "Using reference channel " << chan << LogIO::POST;
+      } else {
+        chan = static_cast<unsigned int>(nc);
+      }
+      out_data = func(obj, spw, chan);
+    } else {
+      *itsLog << LogIO::WARN
+        << "Please set spectral window(s) with initSpectralWindow first."
+        << LogIO::POST;
+    }
+  } catch (AipsError x) {
+    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
+      << LogIO::POST;
+    RETHROW(x);
+  }
+  *itsLog << LogIO::DEBUG1
+    << "Contributions size: " << out_data.size()
+    << LogIO::POST;
+  return out_data;
+}
+
+
+// double
+// atmosphere::getDryOpacity(long nc, long spwid)
+// {
+//   auto myfunc = [](RefractiveIndexProfile *RIP, unsigned int spw_idx, unsigned int chan_idx) {
+//     return RIP->getDryOpacity(spw_idx, chan_idx);
+//   };
+//   return doTwoIdATMFuncDouble(myfunc, pRefractiveIndexProfile, nc, spwid);
+// }
+
+vector<double>
+atmosphere::getDryOpacityContributions(long nc, long spwid)
+{
+  auto myfunc = [](RefractiveIndexProfile *RIP, unsigned int spw_idx, unsigned int chan_idx) {
+    return RIP->getDryOpacityContributions(spw_idx, chan_idx);
+  };
+  return doTwoIdATMFuncVectorOfDouble(myfunc, pRefractiveIndexProfile, nc, spwid);
+}
+
+vector<double>
+atmosphere::getO3LinesOpacityContributions(long nc, long spwid)
+{
+  auto myfunc = [](RefractiveIndexProfile *RIP, unsigned int spw_idx, unsigned int chan_idx) {
+    return RIP->getO3LinesOpacityContributions(spw_idx, chan_idx);
+  };
+  return doTwoIdATMFuncVectorOfDouble(myfunc, pRefractiveIndexProfile, nc, spwid);
+}
+
+vector<double>
+atmosphere::getO3_16o16o18o_LinesOpacityContributions(long layer)
+{
+  // auto myfunc = [](RefractiveIndexProfile *RIP, unsigned int spw_idx, unsigned int chan_idx) {
+  //   return RIP->getO3LinesOpacityContributions(spw_idx, chan_idx);
+  // };
+  // return doTwoIdATMFuncVectorOfDouble(myfunc, pRefractiveIndexProfile, nc, spwid);
+  const auto _layer = static_cast<unsigned int>(layer);
+  return pRefractiveIndexProfile->getO3_16o16o18o_LinesOpacityContributions(_layer);
+}
+
 
 
 } // casac namespace

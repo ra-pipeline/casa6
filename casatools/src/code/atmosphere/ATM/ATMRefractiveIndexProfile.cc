@@ -29,11 +29,13 @@
 #include <math.h>
 #include <string>
 #include <vector>
+#include <array>
 
 
 
 ATM_NAMESPACE_BEGIN
 
+#pragma region first_methods
 // Constructors
 
 RefractiveIndexProfile::RefractiveIndexProfile(const Frequency &freq,
@@ -284,7 +286,7 @@ bool RefractiveIndexProfile::setBasicAtmosphericParameters(const Length &altitud
 
 void RefractiveIndexProfile::mkRefractiveIndexProfile()
 {
-
+#pragma region declarations
   //    static const double abun_18o=0.0020439;
   //    static const double abun_17o=0.0003750;
   //    static const double abun_D=0.000298444;
@@ -308,6 +310,8 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
   //we do not want to resize! ==> pas de setter pour SpectralGrid
 
   //cout << "vv_N_H2OLinesPtr_.size()=" << vv_N_H2OLinesPtr_.size() << std::endl;
+#pragma endregion declarations
+
   if(vv_N_H2OLinesPtr_.size() == 0) { // first time
     vv_N_H2OLinesPtr_.reserve(v_chanFreq_.size());
     vv_N_H2OContPtr_.reserve(v_chanFreq_.size());
@@ -322,7 +326,7 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
     if(vv_N_H2OLinesPtr_.size() == v_chanFreq_.size()) // there are new basic param
     rmRefractiveIndexProfile(); // delete all the layer profiles for all the frequencies
   }
-
+#pragma region pointers_declarations
   std::vector<std::complex<double> >* v_N_H2OLinesPtr;
   std::vector<std::complex<double> >* v_N_H2OContPtr;
   std::vector<std::complex<double> >* v_N_O2LinesPtr;
@@ -332,7 +336,9 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
   std::vector<std::complex<double> >* v_N_N2OLinesPtr;
   std::vector<std::complex<double> >* v_N_NO2LinesPtr;
   std::vector<std::complex<double> >* v_N_SO2LinesPtr;
+#pragma endregion pointers_declarations
 
+#pragma region ncmin
   // std::cout << "v_chanFreq_.size()=" << v_chanFreq_.size() << std::endl;
   // std::cout << "numLayer_=" << numLayer_ << std::endl;
   // std::cout << "v_chanFreq_[0]=" << v_chanFreq_[0] << std::endl;
@@ -343,9 +349,11 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
   if(newBasicParam_) ncmin = 0;
 
   //    std::cout << "ncmin=" << ncmin << std::endl;
+#pragma endregion ncmin
 
   for(unsigned int nc = ncmin; nc < v_chanFreq_.size(); nc++) {
 
+#pragma region allocate_pointers
     v_N_H2OLinesPtr = new std::vector<std::complex<double> > ;
     v_N_H2OContPtr = new std::vector<std::complex<double> > ;
     v_N_O2LinesPtr = new std::vector<std::complex<double> > ;
@@ -364,9 +372,11 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
     v_N_N2OLinesPtr->reserve(numLayer_);
     v_N_NO2LinesPtr->reserve(numLayer_);
     v_N_SO2LinesPtr->reserve(numLayer_);
+#pragma endregion allocate pointers
 
     nu = 1.0E-9 * v_chanFreq_[nc]; // ATM uses GHz units
 
+#pragma region comments_to_do_next_release
     // std::cout << "freq. points =" << v_chanFreq_.size() << std::endl;
 
     /*       TO BE IMPLEMENTED IN NEXT RELEASE
@@ -399,13 +409,14 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
 
     // nu2 = nu * nu;      // [-Wunused_but_set_variable]
     // nu_pi = nu / M_PI;    // [-Wunused_but_set_variable]
+#pragma endregion comments_to_do_next_release
 
     for(unsigned int j = 0; j < numLayer_; j++) {
 
       wv = v_layerWaterVapor_[j] * 1000.0; // se multiplica por 10**3 por cuestión de unidades en las rutinas fortran.
       wvt = wv * v_layerTemperature_[j] / 217.0; // v_layerWaterVapor_[j] está en kg/m**3
       // t = v_layerTemperature_[j] / 300.0;    // [-Wunused_but_set_variable]
-
+#pragma region debug_comments
 
       // std::cout <<"ATMRefractiveIndexProfile: " << v_layerTemperature_[j] << " K " << v_layerPressure_[j] << " mb "  << nu << " GHz " << std::endl;
       // std::cout <<"ATMRefractiveIndexProfile: O2" <<  atm.getRefractivity_o2(v_layerTemperature_[j],v_layerPressure_[j],wvt,nu) << std::endl;
@@ -416,7 +427,8 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       // std::cout << "ATMRefractiveIndexProfile: O3" << atm.getRefractivity_o3(v_layerTemperature_[j],v_layerPressure_[j],nu,width,npoints,v_layerO3_[j]) << std::endl;
       // std::cout <<"ATMRefractiveIndexProfile: CO" <<  atm.getSpecificRefractivity_co(v_layerTemperature_[j],v_layerPressure_[j],nu) << std::endl;
       // std::cout << "ATMRefractiveIndexProfile: CO" << atm.getSpecificRefractivity_co(v_layerTemperature_[j],v_layerPressure_[j],nu,width,npoints) << std::endl;
-
+#pragma endregion debug_comments
+#pragma region first_layers
       v_N_O2LinesPtr->push_back(atm.getRefractivity_o2(v_layerTemperature_[j],
                                                        v_layerPressure_[j],
                                                        wvt,
@@ -447,6 +459,7 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       }
 
       //	if(v_layerO3_[j]<0.0||j==10){cout << "v_layerO3_[" << j << "]=" << v_layerO3_[j] << std::endl;}
+#pragma endregion first_layers
 
       if(v_layerO3_[j] > 0) {
 
@@ -458,7 +471,7 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       } else {
         v_N_O3LinesPtr->push_back(0.0);
       }
-
+#pragma region remaining_layers
       if(v_layerCO_[j] > 0) {
         abun_CO = v_layerCO_[j] * 1E-6; // in cm^-3
         v_N_COLinesPtr->push_back(atm.getSpecificRefractivity_co(v_layerTemperature_[j],
@@ -498,6 +511,7 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       } else {
         v_N_SO2LinesPtr->push_back(0.0);
       }
+#pragma endregion remaining_layers
     }
 
     // if(vv_N_H2OLinesPtr_.size() == 0) first = true;  // [-Wunused_but_set_variable]
@@ -554,19 +568,80 @@ Opacity RefractiveIndexProfile::getDryOpacityUpTo(unsigned int nc, Length refalt
       return opacityout0+(opacityout1-opacityout0)*fractionLast;
   }
 }
+
+#pragma endregion first_methods
+
 Opacity RefractiveIndexProfile::getDryOpacity(unsigned int nc)
 {
   if(!chanIndexIsValid(nc)) return Opacity(-999.0);
   double kv = 0;
   for(unsigned int j = 0; j < numLayer_; j++) {
     kv = kv + imag(vv_N_O2LinesPtr_[nc]->at(j) + vv_N_DryContPtr_[nc]->at(j)
-		   + vv_N_O3LinesPtr_[nc]->at(j)  + vv_N_COLinesPtr_[nc]->at(j)
-		   + vv_N_N2OLinesPtr_[nc]->at(j) + vv_N_NO2LinesPtr_[nc]->at(j)
-		   + vv_N_SO2LinesPtr_[nc]->at(j)) * v_layerThickness_[j];
+       + vv_N_O3LinesPtr_[nc]->at(j)  + vv_N_COLinesPtr_[nc]->at(j)
+       + vv_N_N2OLinesPtr_[nc]->at(j) + vv_N_NO2LinesPtr_[nc]->at(j)
+       + vv_N_SO2LinesPtr_[nc]->at(j)) * v_layerThickness_[j];
   }
   return Opacity(kv);
 }
 
+std::vector<double>
+RefractiveIndexProfile::getDryOpacityContributions(unsigned int nc)
+{
+  vector<double> contributions;
+  if (not chanIndexIsValid(nc)) return contributions;
+
+  constexpr unsigned int n_contributors = 7;
+  contributions.reserve(numLayer_ * n_contributors);
+
+  // using Contributor = std::vector<std::vector<std::complex<double> >*>;
+  // std::array<Contributor, n_contributors> contributors {
+  //   vv_N_O2LinesPtr_,
+  //   vv_N_DryContPtr_,
+  //   vv_N_O3LinesPtr_,
+  //   vv_N_COLinesPtr_,
+  //   vv_N_N2OLinesPtr_,
+  //   vv_N_NO2LinesPtr_,
+  //   vv_N_SO2LinesPtr_
+  // };
+
+  for(unsigned int j = 0; j < numLayer_; j++) {
+    const auto layerThickness = v_layerThickness_[j];
+    // auto x = (vv_N_O2LinesPtr_[nc]->at(j)).imag();
+    // auto y = imag((vv_N_O2LinesPtr_[nc]->at(j)));
+    //auto y = x->at(j);
+    contributions.push_back(
+      vv_N_O2LinesPtr_[nc]->at(j).imag() * layerThickness
+    );
+    contributions.push_back(
+      vv_N_DryContPtr_[nc]->at(j).imag() * layerThickness
+    );
+    contributions.push_back(
+      vv_N_O3LinesPtr_[nc]->at(j).imag() * layerThickness
+    );
+    contributions.push_back(
+      vv_N_COLinesPtr_[nc]->at(j).imag() * layerThickness
+    );
+    contributions.push_back(
+      vv_N_N2OLinesPtr_[nc]->at(j).imag() * layerThickness
+    );
+    contributions.push_back(
+      vv_N_NO2LinesPtr_[nc]->at(j).imag() * layerThickness
+    );
+    contributions.push_back(
+      vv_N_SO2LinesPtr_[nc]->at(j).imag() * layerThickness
+    );
+
+    // for (const auto & contributor : contributors) {
+    //   auto contribution = (contributor.at(j)).imag() * c
+    //   contributions.push_back(contribution);
+    // }
+  }
+
+  return contributions;
+}
+
+
+#pragma region average_methods
 
 Opacity RefractiveIndexProfile::getAverageDryOpacity(unsigned int spwid)
 {
@@ -672,6 +747,10 @@ Opacity RefractiveIndexProfile::getAverageDryContOpacity(unsigned int spwid)
   totalaverage = totalaverage / getNumChan(spwid);
   return totalaverage;
 }
+
+#pragma endregion average_methods
+
+#pragma region first_opacity_contributors
 
 Opacity RefractiveIndexProfile::getDryContOpacity()
 {
@@ -806,6 +885,7 @@ Opacity RefractiveIndexProfile::getSO2LinesOpacity(unsigned int spwid,
   return getSO2LinesOpacity(v_transfertId_[spwid] + nc);
 }
 
+#pragma endregion first_opacity_contributors
 
 Opacity RefractiveIndexProfile::getO3LinesOpacity()
 {
@@ -828,6 +908,98 @@ Opacity RefractiveIndexProfile::getO3LinesOpacity(unsigned int spwid,
   if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
   return getO3LinesOpacity(v_transfertId_[spwid] + nc);
 }
+
+std::vector<double>
+RefractiveIndexProfile::getO3LinesOpacityContributions(unsigned int nc) {
+  if(!chanIndexIsValid(nc)) return std::vector<double>();
+
+  std::vector<double> contributions;
+  contributions.reserve(numLayer_ * RefractiveIndex::N_Isotopes_O3);
+
+  RefractiveIndex atm;
+  const double nu_GHz = 1.0E-9 * v_chanFreq_[nc];
+
+  for(unsigned int i = 0; i < numLayer_; ++i) {
+    const auto layer_O3_MoleculesPer_m3 = v_layerO3_[i]; // Unit: m^-3
+    if (layer_O3_MoleculesPer_m3 > 0) {
+      const auto isotopes_refractivity =
+        atm.getRefractivity_o3_Contributions(
+          v_layerTemperature_[i],
+          v_layerPressure_[i],
+          nu_GHz,
+          layer_O3_MoleculesPer_m3
+        ); // Units: (rad * m^-1, m^-1)
+      const auto layerThickness = v_layerThickness_[i]; // Unit: m
+      for(const auto & refractivity : isotopes_refractivity)
+        contributions.push_back(refractivity.imag() * layerThickness);
+
+    } else {
+      contributions.insert(contributions.end(),
+        RefractiveIndex::N_Isotopes_O3, 0.0
+      );
+    }
+  }
+
+  return contributions;
+
+}
+
+std::vector<double>
+RefractiveIndexProfile::getO3_16o16o18o_LinesOpacityContributions(unsigned int layer) {
+
+  // TODO: Runtime error: invalid argument
+  if (layer >= numLayer_) return std::vector<double>();
+
+  // Opacity = Refractivity * Layer Thickness
+  // Refractivity = SpecificRefractivity * ???
+  const auto layer_O3_MoleculesPer_m3 = v_layerO3_[layer]; // Unit: m^-3
+  const auto haveOzone = (layer_O3_MoleculesPer_m3 > 0);
+
+  if (not haveOzone) return std::vector<double>();
+
+  RefractiveIndex atm;
+  const auto layerTemperature = v_layerTemperature_[layer];
+  const auto layerPressure = v_layerPressure_[layer];
+  const auto layerThickness = v_layerThickness_[layer]; // Unit: m
+
+  const double nu_GHz = 1.0E-9 * v_chanFreq_[0];
+
+  auto specificRefractivity_16o16o18o_Contributions =
+    atm.getSpecificRefractivity_16o16o18o_Contributions(
+      layerTemperature,
+      layerPressure,
+      nu_GHz
+    ); // In SI units (rad m^2, m^2)
+  
+  static const double abun_18o=0.0020439;
+  static const double abun_17o=0.0003750;
+  static const double Tex_nu2=1009.5;   //(in Kelvin)  Degeneracy=1  http://www.cfa.harvard.edu/hitran/vibrational.html
+  static const double Tex_nu1=1588.41;  //(in Kelvin)  Degeneracy=1
+  static const double Tex_nu3=1500.48;  //(in Kelvin)  Degeneracy=1
+
+  double pob_v2=exp(-Tex_nu2/layerTemperature);
+  double pob_v1=exp(-Tex_nu1/layerTemperature);
+  double pob_v3=exp(-Tex_nu3/layerTemperature);
+
+  const double w = (1-pob_v2-pob_v1-pob_v3)/(1.0+3.0*(abun_18o+abun_17o));
+
+  std::vector<double> opacityContributions;
+  opacityContributions.reserve(
+    specificRefractivity_16o16o18o_Contributions.size()
+  );
+
+  for(const auto & spefificRefractivity : 
+      specificRefractivity_16o16o18o_Contributions) {
+    const auto refractivity = w * spefificRefractivity
+                                * (2 * abun_18o) * layer_O3_MoleculesPer_m3;
+    opacityContributions.push_back(refractivity.imag() * layerThickness);
+  }
+
+  return opacityContributions;
+
+}
+
+#pragma region remaining_physical_methods
 
 Opacity RefractiveIndexProfile::getWetOpacity(const Length &integratedwatercolumn)
 {
@@ -1784,6 +1956,8 @@ Length RefractiveIndexProfile::getAverageNonDispersiveH2OPathLength(const Length
   Length average(av, Length::UnitMeter);
   return average;
 }
+
+#pragma endregion remaining_physical_methods
 
 // NB: the function chanIndexIsValid will be overrided by ....
 bool RefractiveIndexProfile::chanIndexIsValid(unsigned int nc)
