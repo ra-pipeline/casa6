@@ -52,7 +52,11 @@ class imstat_test(unittest.TestCase):
     fourdim = '4dim.im'
     kimage = "ktest.im"
     res = None
-    inpfiles = [moment, s150, s15, s0_015, s0_0015, s0_00015, linear_coords, fourdim, kimage]
+    masknamegood = 'test_mask_name_mask.im'
+    masknameimage = 'test_mask_name.im'
+    masknamebad = '3test_mask_name_mask.im'
+    inpfiles = [ moment, s150, s15, s0_015, s0_0015, s0_00015, linear_coords, fourdim, kimage,
+                 masknamegood, masknameimage, masknamebad ]
 
     def _compare(self, resold, resnew, helpstr):
         mytype = type(resold)
@@ -225,7 +229,35 @@ class imstat_test(unittest.TestCase):
         )
         self.assertTrue(type(zz) == type({}) and (not zz == {}))
         yy.done()
-   
+
+    def test_mask_name(self):
+        im = image( )
+        imarr = np.arange(0, 12).reshape((3, 4))
+        im.fromarray(self.masknameimage,imarr,overwrite=True)
+        im.close()
+        badname = "3" + self.masknamegood
+        maskarr = np.ones((3, 4))
+        im.fromarray(self.masknamegood,maskarr,overwrite=True)
+        im.close()
+        OK = False
+        try:
+            zz = imstat(
+                imagename=self.masknameimage, mask=self.masknamegood
+            )
+            OK = True
+        except: pass
+        self.assertTrue(OK)
+        if not os.path.exists(badname): os.rename(self.masknamegood,badname)
+        OK = False
+        try:
+            zz = imstat(
+                imagename=self.masknameimage, mask=badname
+            )
+            OK = True
+        except: pass
+        self.assertFalse(OK)
+        im.done( )
+
     def test_logfile_param(self):
         """test logfile """
         logfile = "imstat.log"
