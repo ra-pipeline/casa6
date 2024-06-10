@@ -125,7 +125,7 @@ public:
 
   /** A short constructor of the atmospheric profile. With respect to the long constructor, this one considers
    the following (recomended) default values: pressureStep = 10 mb,
-   pressureStepFactor = 1.2, topAtmProfile = 48.0 km */
+   pressureStepFactor = 1.1, topAtmProfile = 48.0 km */
   AtmProfile(const Length &altitude,
              const Pressure &groundPressure,
              const Temperature &groundTemperature,
@@ -277,7 +277,8 @@ public:
    (no units) is the Pressure step change between consecutive layers when moving upwards.
    Pressure difference between the boundaries of the (n+1)-th layer (DP_n+1) will
    be DP_n**DP1. */
-  Pressure getPressureStepFactor() const { return pressureStepFactor_; }
+  
+  // Pressure getPressureStepFactor() const { return pressureStepFactor_; }
 
   /** Accessor to the ground altitude of site (length units) */
   Length getAltitude() const { return altitude_; }
@@ -490,7 +491,7 @@ public:
   void        setGroundPressureThreshold(const Pressure &groundPressureThreshold) {groundPressureThreshold_=groundPressureThreshold;};
   void        setGroundTemperatureThreshold(const Temperature &groundTemperatureThreshold) {groundTemperatureThreshold_=groundTemperatureThreshold;};
 
-  vector<NumberDensity> st76(const Length &ha, unsigned int tip) const;
+  vector<NumberDensity> st76(const Length &ha, unsigned int tip,unsigned int seasonal_diurnal) const;
 
 
   //@}
@@ -507,12 +508,12 @@ protected:
    used only to make an estimate
    of the water vapor column, first guess) */
   Length wvScaleHeight_; //!< scale height of water vapor distribution (km)
-  Pressure pressureStep_; //!< Pressure basic step (mb)
-  double pressureStepFactor_; /** Multiplicative factor for presure steps.
+  Pressure pressureStep_; //!< Pressure basic step (mb) (limited to be between 8 and 12 mb  05JUN2024)
+  double pressureStepFactor_; /** Multiplicative factor for presure steps (fixed to 1.1 05JUN2024) 
+   of one layer with respect to the previous one: 
    Example of pressure parameters:
-   P_ground=550; DP: 10; DP1:
-   1.2 ==> The pressure levels will
-   then be 550, 560, 572, 586.4, .... */
+   P_ground=550; pressureStep_: 10 mb; 
+   The pressure levels will then be 550, 560, 571, 583.1, 596.41.... */
 
   Length altitude_; //!< Altitude of the site (km)
   Length topAtmProfile_; //!< Top of atmospheric profile (km)

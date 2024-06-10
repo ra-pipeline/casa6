@@ -1,4 +1,4 @@
-/*******************************************************************************
+ /*******************************************************************************
  * ALMA - Atacama Large Millimiter Array
  * (c) CSIC - Instituto de Física Fundamental (Spain), 2024
  *
@@ -74,14 +74,19 @@ AtmProfile::AtmProfile(const Length &altitude,
       typeAtm_(atmType), groundTemperature_(groundTemperature),
       tropoLapseRate_(tropoLapseRate), groundPressure_(groundPressure),
       relativeHumidity_(relativeHumidity), wvScaleHeight_(wvScaleHeight),
-      pressureStep_(pressureStep), pressureStepFactor_(pressureStepFactor),
+      pressureStep_(pressureStep), pressureStepFactor_(1.075),        // pressureStepFactor_(pressureStepFactor),   05JUN2024
       altitude_(altitude), topAtmProfile_(topAtmProfile)
 {
+
+  if(pressureStep_.get("mb")<5.0 || pressureStep_.get("mb")>12.5){pressureStep_=Pressure(10,"mb");}
+  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be betwee 8 and 12 mb 05JUN2024
   numLayer_ = 0;
   numLayer_ = mkAtmProfile();
   // std::cout << "ad numLayer_=" << numLayer_ << std::endl;
   initBasicAtmosphericParameterThresholds();
   newBasicParam_ = true;
+
+
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
@@ -99,9 +104,11 @@ AtmProfile::AtmProfile(const Length &altitude,
       typeAtm_(atmType), groundTemperature_(groundTemperature),
       tropoLapseRate_(tropoLapseRate), groundPressure_(groundPressure),
       relativeHumidity_(relativeHumidity), wvScaleHeight_(wvScaleHeight),
-      pressureStep_(pressureStep), pressureStepFactor_(pressureStepFactor),
+      pressureStep_(pressureStep), pressureStepFactor_(1.075),   // pressureStepFactor_(pressureStepFactor),   05JUN2024
       altitude_(altitude), topAtmProfile_(topAtmProfile)
 {
+  if(pressureStep_.get("mb")<5.0 || pressureStep_.get("mb")>12.5){pressureStep_=Pressure(10,"mb");}
+  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be between 8 and 12 mb 05JUN2024
   numLayer_ = 0;
   numLayer_ = mkAtmProfile();
   initBasicAtmosphericParameterThresholds();
@@ -147,7 +154,7 @@ AtmProfile::AtmProfile(const Length &altitude,
       typeAtm_(atmType), groundTemperature_(groundTemperature),
       tropoLapseRate_(tropoLapseRate), groundPressure_(groundPressure),
       relativeHumidity_(relativeHumidity), wvScaleHeight_(wvScaleHeight),
-      pressureStep_(10.0, Pressure::UnitMilliBar), pressureStepFactor_(1.2), altitude_(altitude),
+      pressureStep_(10.0, Pressure::UnitMilliBar), pressureStepFactor_(1.075), altitude_(altitude),    //pressureStepFactor fixed to 1.1 05JUN2024
       topAtmProfile_(48.0, Length::UnitKiloMeter)
 {
   numLayer_ = 0;
@@ -1190,7 +1197,7 @@ Humidity AtmProfile::rwat_inv(const Temperature &tt, const MassDensity &dd, cons
   return Humidity(rinv, Percent::UnitPercent);
 }
 
-vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
+vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip, unsigned int seasonal_diurnal) const
 {
   unsigned int i1, i2, i3, i_layer;
   double x1, x2, x3, d;
@@ -1200,8 +1207,9 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
   static const double airmwt = 28.964;
   //    static const double h2omwt=18.015;
   double ha = h.get(Length::UnitKiloMeter);
-
-
+  // std::cout << "tip = " << tip << std::endl;
+  // if (tip > 10)  {seasonal_diurnal=tip-10; tip=1;}else{seasonal_diurnal=0;}
+  // std::cout << "in st76 seasonal_diurnal,tip = " << seasonal_diurnal << "," << tip << std::endl;
   static const double
       alt[50] = { 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0,
 		  13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0,
@@ -1428,6 +1436,8 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 				 6.43E-05,  6.21E-05,  6.02E-05,  5.88E-05,  5.75E-05,
 				 5.62E-05,  5.50E-05,  5.37E-05,  5.25E-05,  5.12E-05};
 
+
+ bool v2018 = false;
  
  //   --------------------------------------------[ altitude for interpolation ]
 
@@ -1512,75 +1522,43 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
       o3den= NumberDensity(poli2(ha, x1, x2, x3, ozone[tip - 1][i1], ozone[tip- 1][i2], ozone[tip - 1][i3])
 			   * 1e-12 * d * avogad / airmwt,NumberDensity::UnitInverseCubicCentiMeter);
 
-      
-      // FOR 20201206  20220825 20220901 20220903 20220905 /////////////////////////////////////////////////
-      if(i2 < 29){                
-        if(i2 < 24){
-	  o3den=o3den*0.785;     
-	}else{
-	  o3den=o3den*0.830;
-	}
-      }else{
-	if(i2 < 32){
-	  o3den=o3den*1.40;       
-	}else{
-	  if(i2 < 35){
-	    o3den=o3den*1.88;     
+      if(v2018){
+
+      }else{      
+	if (seasonal_diurnal == 1) {
+	  // std::cout <<  "MODEL Winter&Day (W/D): 20210624 20220511 20220825 20220828 20220901 20220903 20220905" << std::endl;
+	  if(i2 < 29){
+	    if(i2 < 24){o3den=o3den*0.650;}else{o3den=o3den*0.860;}    //0.770 0.830 1.35 1.65 2.40
 	  }else{
-	    o3den=o3den*2.40;         
-	  } 
-	}	
+	    if(i2 < 32){o3den=o3den*1.35;}else{if(i2 < 35){o3den=o3den*1.60;}else{o3den=o3den*2.45;} }     // 1.45 1.50 2.40 on APRIL 24, 2022
+	  }  
+	}else if(seasonal_diurnal == 2){
+	  // std::cout << "MODEL Winter&Night (W/N): 20220827" << std::endl;
+	  if(i2 < 29){
+	    if(i2 < 24){o3den=o3den*0.650;}else{o3den=o3den*0.890;}
+	  }else{
+	    if(i2 < 32){o3den=o3den*1.45;}else{if(i2 < 35){o3den=o3den*1.6;}else{o3den=o3den*2.55;}}	
+	  }
+	}else if(seasonal_diurnal == 3){
+	  // std::cout << "MODEL Summer&Day (S/D): 20201206 end of observing run" << std::endl; 
+	  if(i2 < 30){
+	    if(i2 < 24){o3den=o3den*0.500;}else{o3den=o3den*0.800;}    //PROBAR 0.600 0.850
+	  }else{
+	    if(i2 < 32){o3den=o3den*1.65;}else{if(i2 < 35){o3den=o3den*1.70;}else{o3den=o3den*2.40;}}   //PROBAR 1.67 2.25 2.95	
+	  }  
+	}else if(seasonal_diurnal == 4){
+	  // std::cout << "MODEL Summer&Night (S/N): 20201021 20201205 20201206 20211031" << std::endl;
+	  if(i2 < 30){
+	    if(i2 < 24){o3den=o3den*0.500;}else{o3den=o3den*0.800;}    //PROBAR 0.600 0.850
+	  }else{
+	    if(i2 < 32){o3den=o3den*1.65;}else{if(i2 < 35){o3den=o3den*1.70;}else{o3den=o3den*2.50;}}   //PROBAR 1.67 2.25 2.95	
+	  }  
+	}else{
+	// MODEL St76 Default
+	}
       }
-      //////////////////////////////////////////////////////////////////
       
-   
-      // FOR 20220828 DAYTIME /////////////////////////////////////////////////
-      /* if(i2 < 29){                
-        if(i2 < 24){
-	  o3den=o3den*0.750;     
-	}else{
-	  o3den=o3den*0.780;
-	}
-      }else{
-	if(i2 < 32){
-	  o3den=o3den*1.20;       
-	}else{
-	  if(i2 < 35){
-	    o3den=o3den*1.50;     
-	  }else{
-	    o3den=o3den*1.80;     
-	  } 
-	}	
-	} */
-      //////////////////////////////////////////////////////////////////
-   
-      
-
-      /*
-      // FOR 20220827 /////////////////////////////////////////////////
-      if(i2 < 29){             
-        if(i2 < 24){
-	  o3den=o3den*0.600;  
-	}else{
-	  o3den=o3den*0.850;
-	}
-      }else{
-	if(i2 < 32){
-	  o3den=o3den*1.67;       
-	}else{
-	  if(i2 < 35){
-	    o3den=o3den*2.25;     
-	  }else{
-	    o3den=o3den*2.95;     
-	  } 
-	}
-      }  
-      /////////////////////////////////////////////////////////////////
-      */
-
-      
-      
-      //        std::cout << "ha o3den " << ha << " " << o3den.get() << std::endl;
+      // std::cout << "ha o3den " << ha << " " << o3den.get() << std::endl;
 
       //  OZONO=A+B*HA+C*HA2     // en ppmv 
 
@@ -1588,7 +1566,14 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 
       n2oden = NumberDensity(poli2(ha, x1, x2, x3, n2o[tip - 1][i1], n2o[tip - 1][i2], n2o[tip - 1][i3])
 			     * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
-      if(ha>30.0){n2oden=n2oden*4.0;}   // 12FEB2024 increasing N2O below 30m to match observed lines at Chajnantor
+      if(v2018){
+
+      }else{
+	if(ha>36.0){n2oden=n2oden*1.5; }else if(ha>30){ n2oden=n2oden*2.5; }else{  }
+      }
+
+      
+       // 12FEB2024 increasing N2O above 30m to match observed lines at Chajnantor
       //  N2O=A+B*HA+C*HA2       // en ppmv
 
       //     --------------------------------------------[ NO2 ]
@@ -1603,23 +1588,35 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 
       hclden = NumberDensity(poli2(ha, x1, x2, x3, hcl[i1], hcl[i2], hcl[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
 
-      if(i2 < 30){           
-	hclden=hclden*1.0;           //   FIX 15/1/2024          
+      if(v2018){
+	hclden=0.0;
       }else{
-	hclden=hclden*3.5;
+
+	if(i2 < 30){           
+	  hclden=hclden*1.0;           //   FIX 15/1/2024          
+	}else{
+	  hclden=hclden*3.5;
+	}
+
       }
 
       //    --------------------------------------------[ HCN ]
 
       hcnden = NumberDensity(poli2(ha, x1, x2, x3, hcn[i1], hcn[i2], hcn[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
 
-      if(i2 < 25){           
-	hcnden=hcnden*0.9;           //   FIX 15/1/2024          
+      if(v2018){
+	hcnden=0.0;
       }else{
-	hcnden=hcnden*2.5;
-      }
 
+	if(i2 < 25){           
+	  hcnden=hcnden*0.9;           //   FIX 15/1/2024          
+	}else{
+	  hcnden=hcnden*2.5;
+	}
+
+      }
       
+
       //    --------------------------------------------[ SO2 ]
 
       so2den = NumberDensity(poli2(ha, x1, x2, x3, so2[i1], so2[i2], so2[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
@@ -1628,6 +1625,8 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 
       coden = NumberDensity(poli2(ha,x1,x2,x3,co[tip-1][i1],co[tip-1][i2],co[tip-1][i3])
 			    * 1e-12 * d * avogad / airmwt,NumberDensity::UnitInverseCubicCentiMeter);
+
+
 
     }
 
@@ -1722,9 +1721,29 @@ unsigned int AtmProfile::mkAtmProfile()
   double dt = tropoLapseRate_; // TODO implementer des unites (K/km) ici localement
   double prLimit;
   double minmin;
+  unsigned int seasonal_diurnal;
 
-  if(typeAtm_ == 1) {
-    prLimit = 100.0;   // 100.0 230.2;
+  if(dp<5.0 || dp>12.5){dp = 10.0; std::cout << "ATMProfile WARNING: Primary Pressure step fixed to 10 mb for numerical reasons" << std::endl; }
+  if(dp1<1.074 || dp1 > 1.076 ){dp = 1.075; std::cout << "ATMProfile WARNING: Pressure Step factor fixed to 1.075 for numerical reasons" << std::endl; }
+  
+  if(typeAtm_ == 1) {                             // TROPICAL US St. 76
+    prLimit = 125;    //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+  } else if(typeAtm_ == 11) {                     // CHAJNANTOR Winter + Daytime
+    typeAtm_ = 1;
+    seasonal_diurnal=1;
+    prLimit = 125.0;  //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+  } else if(typeAtm_ == 12) {                     // CHAJNANTOR Winter + Nighttime
+    typeAtm_ = 1; 
+    seasonal_diurnal=2;
+    prLimit = 125.0;  //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+  } else if(typeAtm_ == 13) {                     // CHAJNANTOR Summer + Daytime 
+    typeAtm_ = 1; 
+    seasonal_diurnal=3;
+    prLimit = 125.0;  //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+  } else if(typeAtm_ == 14) {                     // CHAJNANTOR Summer + Nighttime
+    typeAtm_ = 1; 
+    seasonal_diurnal=4;
+    prLimit = 125.0;
   } else if(typeAtm_ == 2) {
     prLimit = 100.0;   // 198.0;
   } else if(typeAtm_ == 3) {
@@ -1735,7 +1754,7 @@ unsigned int AtmProfile::mkAtmProfile()
     prLimit = 100.0;   // 332.0
   } else if(typeAtm_ == 6) {
     prLimit = 100.0;   // 332.0
-  } else {
+  } else { 
     typeAtm_ = 6;      // Default: US St76 Atm.
     prLimit = 100.0;   // 250.0;
   }
@@ -1859,11 +1878,11 @@ unsigned int AtmProfile::mkAtmProfile()
 
 	    j = k;
 
-	    /*	    std::cout << "P=" << v_layerPressure[i - 1] - dp * pow(dp1, i - 1)
+	    /* std::cout << "P=" << v_layerPressure[i - 1] - dp * pow(dp1, i - 1)
 		      << " prLimit=" << prLimit << " px[" << typeAtm_ - 1 << "][" << k << "]="
-		      << px[typeAtm_ - 1][k] << std::endl; */
+		      << px[typeAtm_ - 1][k] << std::endl;    FIXED 20240606   */
 	    minmin = fabs(v_layerPressure[i - 1] - dp * pow(dp1, i - 1) - px[typeAtm_ - 1][k]);
-	    // std::cout << " minmin=" << minmin << std::endl; */
+	    // std::cout << " minmin=" << minmin << std::endl;      FIXED 20240606   
 
 	  }
 
@@ -2050,7 +2069,8 @@ unsigned int AtmProfile::mkAtmProfile()
 
     //      std::cout << "going to minorden with atmType=" << atmType << std::endl;
 
-    minorden = st76(Length(altura, Length::UnitKiloMeter), atmType);
+    // std::cout << "Going to st76 seasonal_diurnal=" << seasonal_diurnal << std::endl;
+    minorden = st76(Length(altura, Length::UnitKiloMeter), atmType, seasonal_diurnal);
 
     //      std::cout << "Ozone: " << abun_ozono << "  " << ozono.get(NumberDensity::UnitInverseCubicCentiMeter) << std::endl;
     // std::cout << "N2O  : " << abun_n2o << "  " << n2o.get(NumberDensity::UnitInverseCubicCentiMeter) << std::endl;
