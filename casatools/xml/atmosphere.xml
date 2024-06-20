@@ -2761,19 +2761,39 @@ TODO
 <returns type="doubleVec">The opacity contribution from each spectral line of Ozone isotope 16o16o18o for channel 0</returns>
 
 <example>
-
-nb = 1
-fC = qa.quantity([850.0], 'GHz')
-fW = qa.quantity([0.5], 'GHz')
-fR = qa.quantity([0.5], 'GHz')
-at.initSpectralWindow(nb, fC, fW, fR)
-
 TODO
-
-
 </example>
 
 </method>
+
+</method>
+
+<method name="set_Patch_O3_16o16o18o_Spectral_Lines_Selection" type="function">
+   <shortdescription>Enable/disable patch on Spectral Lines Selection for Ozone isotope 16o16o18o at 216GHz, for layers where the pression is strictly less than 25 mbar</shortdescription>
+
+   <description>
+
+   Enable/disable patch on Spectral Lines Selection for Ozone isotope 16o16o18o at 216GHz, for layers where the pression is strictly less than 25 mbar
+
+   </description>
+
+   <input>
+      <param name="enable" direction="in" type="bool">
+         <description>Set to true to enable the patch, to false to disable it.</description>
+         <value>true</value>
+      </param>
+   </input>
+
+   <returns type="void">
+   </returns>
+
+   <example>
+   at.set_Patch_O3_16o16o18o_Spectral_Lines_Selection(true)
+   </example>
+
+</method>
+
+
 
 
 </tool>

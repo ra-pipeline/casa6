@@ -496,6 +496,8 @@ public:
   std::vector<double>
   getO3_16o16o18o_LinesOpacityContributions(unsigned int layer); // For channel 0 only
 
+  void set_Patch_O3_16o16o18o_Spectral_Lines_Selection(bool enable);
+
 
 #pragma region remaining_public_methods
   /** Function to retrieve the integrated CO Lines Opacity along the atmospheric path for single frequency RefractiveIndexProfile object */
@@ -920,7 +922,7 @@ protected:
   vector<vector<std::complex<double> >*> vv_N_NO2LinesPtr_; //!< NO2 lines absorption coefficient and delay term  (rad m^-1,m^-1)
   vector<vector<std::complex<double> >*> vv_N_SO2LinesPtr_; //!< SO2 lines absorption coefficient and delay term  (rad m^-1,m^-1)
 
-  /* vecteur de vecteurs ???? */
+  bool do_Patch_O3_16o16o18o_Spectral_Lines_Selection_;
 
   /**
    * Method to build the profile of the absorption coefficients,

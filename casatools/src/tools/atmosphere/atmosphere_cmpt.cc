@@ -1677,6 +1677,14 @@ atmosphere::getO3_16o16o18o_LinesOpacityContributions(long layer)
   return pRefractiveIndexProfile->getO3_16o16o18o_LinesOpacityContributions(_layer);
 }
 
+void
+atmosphere::set_Patch_O3_16o16o18o_Spectral_Lines_Selection(bool enable)
+{
+  pRefractiveIndexProfile->set_Patch_O3_16o16o18o_Spectral_Lines_Selection(
+    enable
+  );
+}
+
 
 
 } // casac namespace

@@ -851,11 +851,15 @@ public:
   std::complex<double> getSpecificRefractivity(unsigned int species,double temperature,double pressure,double frequency)
     {return mkSpecificRefractivity(species, temperature, pressure, frequency);}
 
-
+  void set_Patch_O3_16o16o18o_Spectral_Lines_Selection(bool enable) {
+    do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ = enable;
+  }
 
   //@}
 
 private:
+
+  bool do_Patch_O3_16o16o18o_Spectral_Lines_Selection_;
 
   std::complex<double> mkSpecificRefractivity(unsigned int species,    // species --> 1 to 23
 					 double temperature,                 

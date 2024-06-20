@@ -40,14 +40,16 @@ ATM_NAMESPACE_BEGIN
 
 RefractiveIndexProfile::RefractiveIndexProfile(const Frequency &freq,
                                                const AtmProfile &atmProfile) :
-  AtmProfile(atmProfile), SpectralGrid(freq)
+  AtmProfile(atmProfile), SpectralGrid(freq),
+  do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ {false}
 {
   mkRefractiveIndexProfile();
 }
 
 RefractiveIndexProfile::RefractiveIndexProfile(const SpectralGrid &spectralGrid,
                                                const AtmProfile &atmProfile) :
-  AtmProfile(atmProfile), SpectralGrid(spectralGrid)
+  AtmProfile(atmProfile), SpectralGrid(spectralGrid),
+  do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ {false}
 {
   mkRefractiveIndexProfile();
 }
@@ -135,6 +137,9 @@ RefractiveIndexProfile::RefractiveIndexProfile(const RefractiveIndexProfile & a)
   vv_assocNature_ = a.vv_assocNature_;
 
   v_transfertId_ = a.v_transfertId_;
+
+  do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ =
+    a.do_Patch_O3_16o16o18o_Spectral_Lines_Selection_;
 
   // level Absorption Profile
   vv_N_H2OLinesPtr_.reserve(a.v_chanFreq_.size());
@@ -303,6 +308,9 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
   // double width;
   // unsigned int npoints;
   RefractiveIndex atm;
+  atm.set_Patch_O3_16o16o18o_Spectral_Lines_Selection(
+    do_Patch_O3_16o16o18o_Spectral_Lines_Selection_
+  );
   //    double sumAbsO3Lines1, sumAbsCOLines1, sumAbsN2OLines1, sumAbsNO2Lines1, sumAbsSO2Lines1;
 
 
@@ -997,6 +1005,11 @@ RefractiveIndexProfile::getO3_16o16o18o_LinesOpacityContributions(unsigned int l
 
   return opacityContributions;
 
+}
+
+
+void RefractiveIndexProfile::set_Patch_O3_16o16o18o_Spectral_Lines_Selection(bool enable) {
+  do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ = enable;
 }
 
 #pragma region remaining_physical_methods
