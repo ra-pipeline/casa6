@@ -16,7 +16,7 @@
 #  test_mtmfsimgval              # validation of input images and copying/converting startmodel images for the mtmfs deconvolver
 #  test_residual_update          # .residual images should get updated between consecutive runs of deconvolve
 #
-# To run from within casapy :  
+# To run from within casapy :
 #
 #  runUnitTest.main(['test_req_task_deconvolve'])                                              # Run all tests
 #  runUnitTest.main(['test_req_task_deconvolve[test_onefield]'])                               # Run tests from test_onefield
@@ -363,7 +363,7 @@
 #testname: test_imgval_shapemismatch_pb
 #
 #69. Empty 'startmodel' Parameter String: Deconvolve should ignore all empty strings entered for the startmodel
-#startmodel='', startmodel=['', '', ''], startmodel=['', '', self.mname2, '', '']
+#startmodel='', startmodel=['', '', ''], startmodel=['', '', mname2, '', '']
 #testname: test_imgval_startmodel_empty
 #
 #70. Parameter 'startmodel' Does Not Exist: Throws an error if startmodel is set but does not exist
@@ -442,7 +442,7 @@
 #testname: test_mtmfsimgval_shapemismatch_pb
 #
 #88. Empty 'startmodel' Parameter String: Deconvolve should ignore all empty strings entered for the startmodel
-#startmodel='', startmodel=['', '', ''], startmodel=['', '', self.mname2, '', '']
+#startmodel='', startmodel=['', '', ''], startmodel=['', '', mname2, '', '']
 #testname: test_mtmfsimgval_startmodel_empty
 #
 #89. Parameter 'startmodel' Does Not Exist: Throws an error if startmodel is set but does not exist
@@ -694,19 +694,11 @@ th = TestHelpers()
 
 ## Base Test class with Utility functions
 class testref_base(unittest.TestCase):
-    inptbls = [".residual", ".psf", ".pb", ".model"]
-    img = "tst"
-
-    @classmethod
-    def setUpClass(cls):
-        casalog.setlogfile('testlog.log')
-        cls.msfile = ""           # the filename of the referenced ".ms" measurement set, with the ".ms" extension (note this variable is shadowed by and instance variable by the same name)
-        cls.cachedir = ""         # name of the local directory used in staticCopyToCache() and staticCopyFromCache()
+    #inptbls = [".residual", ".psf", ".pb", ".model"]
 
     def setUp(self):
         self.msfile = ""          # the filename of the referenced ".ms" measurement set, with the ".ms" extension (note this variable shadows the class variable by the same name)
-        self.imgsrc = ""          # the filename of the referenced ".ms" measurement set, without the ".ms" extension
-        self.img = type(self).img # prefix of the image names to generate
+        self.img = "tst"          # Default prefix of the image names to generate
         self.parallel = False     # whether to run tclean in parallel
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
@@ -717,111 +709,13 @@ class testref_base(unittest.TestCase):
         self.delData()
         # self.delData(delinput=False, deloutput=False) # Debugging: leave input and output data
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.staticDelData(cls.msfile, cls.img)
-        # cls.staticDelData(cls.msfile, cls.img, delinput=False, deloutput=False) # Debugging: leave input and output data
-        cls.staticClearCacheDir()
-
-    @classmethod
-    def staticClearCacheDir(cls):
-        """ Clears values copied during staticCopyToCache """
-        if cls.cachedir != "":
-            os.system('rm -rf '+cls.cachedir)
-            cls.cachedir = ""
-
-    def _setImgsrcField(self,msfile):
-        """ Set the self.msfile and self.imgsrc values based off of the given msfile """
-        imgsrc=msfile
-        if msfile.endswith(".ms"):
-            self.msfile = msfile
-            imgsrc = imgsrc[:-3]
-        if imgsrc != "":
-            self.imgsrc = imgsrc
-
-    def copyMS(self,msfile):
-        """ Copies the given measurement set file to the working directory """
-        self._setImgsrcField(msfile)
-        type(self).staticCopyMS(self.msfile)
-
-    @classmethod
-    def staticCopyMS(cls,msfile):
-        """ Copies the given measurement set file to the working directory """
-        if (cls.msfile == ""):
-            cls.msfile = msfile
-        shutil.copytree(os.path.join(refdatapath,msfile), msfile)
-
-    @classmethod
-    def staticCopyToCache(cls, msfile, imagename, cachedir):
-        """ Copy all "self.img".* generated image files (eg tst.model/tst.model.tt0) from the working directory to a local directory "cachedir".
-            Also creates the cachedir directory as necessary. """
-        cls.msfile = msfile
-        cls.img = imagename
-        cls.cachedir = cachedir
-        for tbl in cls.inptbls:
-            for ttn in ["", ".tt0", ".tt1", ".tt2", ".tt3", ".tt4", ".tt5"]:
-                ext = tbl+ttn
-                srctbl = imagename + ext
-                dsttbl = os.path.join(cachedir, msfile + ext)
-                if os.path.exists(srctbl):
-                    shutil.copytree(srctbl, dsttbl)
-
-    @classmethod
-    def staticCopyFromCache(cls, msfile="", imagename="", cachedir="", copytbls=None):
-        """ Copy all "self.img".* generated image files (eg tst.model/tst.model.tt0) from the local directory "cachedir" to the working directory.
-            If staticCopyToCache was previously used by this class (does not need to be the same instance of the class), then the msfile, imagename, and cachedir
-            from that staticCopyToCache call will be used. """
-        msfile    = msfile    if msfile!=""     else cls.msfile
-        imagename = imagename if imagename!=""  else cls.img
-        cachedir  = cachedir  if cachedir!=""   else cls.cachedir
-        copytbls  = copytbls  if copytbls!=None else cls.inptbls
-        for tbl in copytbls:
-            for ttn in ["", ".tt0", ".tt1", ".tt2", ".tt3", ".tt4", ".tt5"]:
-                ext = tbl+ttn
-                if os.path.exists(os.path.join(cachedir, msfile+ext)):
-                    shutil.copytree(os.path.join(cachedir, msfile+ext), imagename+ext)
-
-    @classmethod
-    def staticPrepData(cls,msfile="",tclean_args={},parallel=False):
+    def prepData(self, msfile="",tclean_args={},delold=True, parallel=False):
         """
-        Copies the msfile ".ms" file to the local directory and
-        prepares the tclean(niter=0) tst.* tables for use with deconvolve.
+        Deletes old data and uses run tclean on the input MS file.
 
-        1 supplement the given tclean_args with some default values, if those values aren't present
-        2 copy the msfile ms file to the working directory
-        3 execute tclean with the given tclean_args
-
-        @param msfile A measurement set ".ms" file (include ".ms" extension, don't include directory)
-        @param tclean_args Arguments to use when running tclean, for generating the input images to deconvolve.
-        @return the summation of the given tclean_args and the default tclean_args.
-        """
-        # (1) set some default values for tclean
-        defs = { 'vis'          : msfile,
-                 'imagename'    : cls.img,
-                 'niter'        : 0,
-                 'restoration'  : False,
-                 'calcres'      : True,
-                 'pbcor'        : True,
-                 'parallel'     : parallel }
-        for k in defs.keys():
-            tclean_args[k] = defs[k] if k not in tclean_args else tclean_args[k]
-        
-        # (2) copy msfile
-        cls.staticCopyMS(msfile)
-
-        # (3) create the residuals and other feeder tables
-        tclean(**tclean_args)
-
-        return tclean_args
-
-    # Separate functions here, for special-case tests that need their own MS.
-    def prepData(self,msfile="",tclean_args={},delold=True):
-        """
-        Deletes old data and uses staticPrepData to tclean new input images.
-
-        1 update self.imgsrc and self.msfile with the value from msfile
+        1 update self.msfile and generate a random name for self.img
         2 delete old data
-        3 copy the ms and evaluate tclean using staticPrepData
+        3 copy the ms and evaluate tclean using prepData
 
         @param msfile A measurement set ".ms" file (include ".ms" extension, don't include directory)
         @param tclean_args Arguments to use when running tclean, for generating the input images to deconvolve.
@@ -829,56 +723,49 @@ class testref_base(unittest.TestCase):
                       False is mostly useful when creating mask files, so that the newly created mask isn't removed
         @return the summation of the given tclean_args and the default tclean_args.
         """
-        # (1) update self.imgsrc and self.msfile
-        self._setImgsrcField(msfile)
+
+        self.msfile = msfile
+        self.img = 'tst'
 
         # (2) delete old data
         if delold:
             self.delData()
 
+        shutil.copytree(os.path.join(refdatapath,self.msfile), self.msfile)
+
         # print some debugging information
         print(refdatapath)
-        print(self.imgsrc)
 
-        # (3) evaluted with class method
-        tclean_args = type(self).staticPrepData(self.imgsrc+'.ms', tclean_args, self.parallel)
+        # set some default values for tclean
+        defs = { 'vis'          : msfile,
+                 'imagename'    : self.img,
+                 'niter'        : 0,
+                 'restoration'  : False,
+                 'calcres'      : True,
+                 'pbcor'        : True,
+                 'parallel'     : parallel }
+
+        for k in defs.keys():
+            tclean_args[k] = defs[k] if k not in tclean_args else tclean_args[k]
+
+        # create the residuals and other feeder tables
+        tclean(**tclean_args)
 
         return tclean_args
 
-    def copy_products(self, old_pname, new_pname, ignore=None):
-        """ function to copy iter0 images to iter1 images
-            (taken from test_stk_alma_pipeline_imaging.py, which in turn was taken from the pipeline)
-        """
-        imlist = glob.glob('%s.*' % old_pname)
-        imlist = [xx for xx in imlist if ignore is None or ignore not in xx]
-        for image_name in imlist:
-            newname = image_name.replace(old_pname, new_pname)
-            if image_name == old_pname + '.workdirectory':
-                mkcmd = 'mkdir '+ newname
-                os.system(mkcmd)
-                self.copy_products(os.path.join(image_name, old_pname), \
-                    os.path.join(newname, new_pname))
-            else:
-                shutil.copytree(image_name, newname, symlinks=True)
-
-    @classmethod
-    def staticDelData(cls,msfile="",imagename="",delinput=True,deloutput=True):
-        """ Delete the .ms, imagename.*, and usermask.mask.txt files/directories from the working directory.
-            If previously set from another static method, msfile and imagename will be provided default values. """
-        if (os.path.exists(msfile) and delinput):
-            os.system('rm -rf ' + msfile)
-        if (os.path.exists('usermask.mask.txt') and delinput):
-            os.system('rm -rf usermask.mask.txt')
-        if deloutput and imagename != "":
-            os.system('rm -rf ' + imagename+'*')
-
-    def delData(self,msfile="",delinput=True,deloutput=True):
-        """ Calls staticDelData with the instance values for self.img, and a default self.msfile is msfile isn't provided. """
+    def delData(self, msfile="",delinput=True,deloutput=True):
+        """ Calls delData with the instance values for self.img, and a default self.msfile is msfile isn't provided. """
         if msfile != "":
             self.msfile = msfile
         elif msfile == "":
             msfile = self.msfile
-        type(self).staticDelData(msfile, self.img, delinput, deloutput)
+
+        if (os.path.exists(msfile) and delinput):
+            os.system('rm -rf ' + msfile)
+        if (os.path.exists('usermask.mask.txt') and delinput):
+            os.system('rm -rf usermask.mask.txt')
+        if deloutput and self.img != "":
+            os.system('rm -rf ' + self.img+'*')
 
     def checkfinal(self,pstr=""):
         """ Fails the test via self.fail() if either of the strings '(Fail' or '( Fail' are present in the given pstr. """
@@ -886,7 +773,6 @@ class testref_base(unittest.TestCase):
         casalog.post(pstr,'INFO')
         if ( re.search('\( ?Fail', pstr) != None ):
             self.fail("\n"+pstr)
-
 
 ##############################################
 ##############################################
@@ -954,13 +840,13 @@ class test_onefield(testref_base):
         self.prepData('sim_data_VLA_jet.ms', tclean_args={'imsize':512, 'imagename':self.img+'1', 'cell':'12.0arcsec', 'specmode':'cube', 'interpolation':'nearest', 'nchan':5, 'start':'1.0GHz', 'width':'0.2GHz', 'pblimit':-1e-05, 'deconvolver':'asp'})
         #############################################################################
         ## Truth values : Pixel values taken from the true image (from the simulation that made the sim_data_VLA_jet.ms dataset)
-        ##                        smoothed to an angular resolution of 94.3asec x 81.5asec, pa=-89 for channel 0 
-        ##                        smoothed to an angular resolution of 52asec x 45asec, pa=-89 for channel 4 
+        ##                        smoothed to an angular resolution of 94.3asec x 81.5asec, pa=-89 for channel 0
+        ##                        smoothed to an angular resolution of 52asec x 45asec, pa=-89 for channel 4
         #############################################################################
         ## Tolerance : 12% relative error from the truth.
         ##                     - This includes reconstruction uncertainty, and is an absolute tolerance.
-        ##                     - The current ASP implementation uses a library that gives difference convergence profiles, depending on 
-        ##                        how the code is built. This threshold also includes current variability between local vs bamboo builds (as of Feb 2022). 
+        ##                     - The current ASP implementation uses a library that gives difference convergence profiles, depending on
+        ##                        how the code is built. This threshold also includes current variability between local vs bamboo builds (as of Feb 2022).
         #############################################################################
 
         ## Point source (core) : Flux = 1.0 Jy/bm at [256,209,0,0])   --> This should be the same in all channels. A flat-spectrum point source.
@@ -978,7 +864,7 @@ class test_onefield(testref_base):
         niter, threshold = 42, 2.19194
         results = deconvolve(imagename=self.img+'1', niter=niter, threshold=threshold, deconvolver='asp', gain=0.8)
         report  = th.checkall(ret=results, iterdone=42,
-                              imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], 
+                              imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'],
                               imgval=[(self.img+'1.psf',1.0,[256,256,0,0]),
                                       (self.img+'1.image',pt_true,pt_true_1major),
                                       (self.img+'1.image',pt_true,pt_loc_4),
@@ -1003,18 +889,9 @@ class test_onefield(testref_base):
 
 ##Task level tests : iteration controls
 class test_iterbot(testref_base):
-    @classmethod
-    def setUpClass(cls):
-        super(test_iterbot, cls).setUpClass()
-        msfile='refim_twochan.ms'
-        cls.staticDelData(msfile)
-        cls.staticPrepData(msfile, tclean_args={'imsize':100,'cell':'8.0arcsec','deconvolver':'clark'})
-        cls.staticCopyToCache(msfile, imagename=cls.img, cachedir='imgval_cache')
-
-    def ibsetup(self):
-        # we can use a cache here because tclean was run only run once, during setUpClass
-        self.delData()
-        type(self).staticCopyFromCache()
+    def setUp(self):
+        super(test_iterbot, self).setUp()
+        self.msfile = "refim_twochan.ms"
 
     # Test 7
     def test_iterbot_mfs_4(self):
@@ -1022,7 +899,7 @@ class test_iterbot(testref_base):
         ######################################################################################
         # Test Iterations with high gain. Should move most data to the model within a very small number of iterations.
         ######################################################################################
-        self.ibsetup()
+        self.prepData('refim_twochan.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'deconvolver':'clark'})
         results = deconvolve(imagename=self.img, deconvolver='clark', niter=14, gain=0.15)
         report=th.checkall(ret=results, stopcode=1, iterdone=14, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'],
                            imgval=[(self.img+'.model',0.937,[50,50,0,0])])
@@ -1035,7 +912,7 @@ class test_iterbot(testref_base):
         ######################################################################################
         # Threshold test. Should stop in only a few iterations after the threshold has been reached.
         ######################################################################################
-        self.ibsetup()
+        self.prepData('refim_twochan.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'deconvolver':'clark'})
         results = deconvolve(imagename=self.img, deconvolver='clark', niter=10, threshold='0.5Jy', gain=0.15)
         report=th.checkall(ret=results, stopcode=2, peakres=0.499, modflux=0.626, iterdone=5, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'],
                            imgval=[(self.img+'.model',0.626,[50,50,0,0])])
@@ -1048,7 +925,7 @@ class test_iterbot(testref_base):
         ######################################################################################
         # Threshold test, where the threshold is set with a string.
         ######################################################################################
-        self.ibsetup()
+        self.prepData('refim_twochan.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'deconvolver':'clark'})
         results = deconvolve(imagename=self.img, threshold='2mJy', niter=2000)
         report = th.checkall(ret=results, stopcode=2, iterdone=1080, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
@@ -1060,7 +937,7 @@ class test_iterbot(testref_base):
         ######################################################################################
         # Threshold test, where the threshold is set with a float.
         ######################################################################################
-        self.ibsetup()
+        self.prepData('refim_twochan.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'deconvolver':'clark'})
         results = deconvolve(imagename=self.img, threshold=2e-3, niter=2000)
         report = th.checkall(ret=results, stopcode=2, iterdone=1080, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
@@ -1069,12 +946,12 @@ class test_iterbot(testref_base):
     def test_iterbot_mfs_fullsummary_true(self):
         """ [iterbot] test_iterbot_mfs_fullsummary_true """
         ######################################################################################
-        # Return dictionary test. Fullsummary = True mfs 
+        # Return dictionary test. Fullsummary = True mfs
         ######################################################################################
         self.prepData('refim_twochan.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, deconvolver='hogbom', niter=10, threshold='0.5Jy', gain=0.15, fullsummary=True)
         report = th.checkall(ret=results, stopcode=2, iterdone=5, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
-       
+
         self.checkfinal(report)
 
     def test_iterbot_mfs_fullsummary_false(self):
@@ -1085,35 +962,36 @@ class test_iterbot(testref_base):
         self.prepData('refim_twochan.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, deconvolver='hogbom', niter=10, threshold='0.5Jy', gain=0.15, fullsummary=False)
         report = th.checkall(ret=results, stopcode=2, iterdone=5, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
-       
+
         self.checkfinal(report)
 
     def test_iterbot_cube_fullsummary_true(self):
         """ [iterbot] test_iterbot_cube_fullsummary_true """
         ######################################################################################
-        # Return dictionary test. Fullsummary = True cube 
+        # Return dictionary test. Fullsummary = True cube
         ######################################################################################
         self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'specmode':'cube', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, deconvolver='hogbom', niter=10, threshold='0.5Jy', gain=0.5, fullsummary=True)
         report = th.checkall(ret=results, stopcode=2, iterdone=31, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
-        _, report2 = th.check_val(results['summaryminor'][0][10][0]['iterDone'][0], 2, valname='chan10 iterDone', exact=True)  
-        _, report3 = th.check_val(results['summaryminor'][0][10][0]['peakRes'][0], 0.25000, valname='chan10 peakRes', exact=False)  
+        _, report2 = th.check_val(results['summaryminor'][0][10][0]['iterDone'][0], 2, valname='chan10 iterDone', exact=True)
+        _, report3 = th.check_val(results['summaryminor'][0][10][0]['peakRes'][0], 0.25000, valname='chan10 peakRes', exact=False)
         self.checkfinal(report+report2+report3)
 
     def test_iterbot_cube_fullsummary_false(self):
         """ [iterbot] test_iterbot_cube_fullsummary_false """
         ######################################################################################
-        # Return dictionary test. Fullsummary = True cube 
+        # Return dictionary test. Fullsummary = True cube
         ######################################################################################
         self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':'8.0arcsec', 'specmode':'cube', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, deconvolver='hogbom', niter=10, threshold='0.5Jy', gain=0.5, fullsummary=False)
         report = th.checkall(ret=results, stopcode=2, iterdone=31, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
-       
+
         # shorten version's summaryminor iterDone is still cummulative
-        #_, report2 = th.check_val(results['summaryminor'][0][10][0]['iterDone'][0], 22, valname='chan10 iterDone', exact=True)  
-        _, report2 = th.check_val(results['summaryminor'][0][10][0]['iterDone'][0], 2, valname='chan10 iterDone', exact=True)  
-        _, report3 = th.check_val(results['summaryminor'][0][10][0]['peakRes'][0], 0.25000, valname='chan10 peakRes', exact=False)  
+        #_, report2 = th.check_val(results['summaryminor'][0][10][0]['iterDone'][0], 22, valname='chan10 iterDone', exact=True)
+        _, report2 = th.check_val(results['summaryminor'][0][10][0]['iterDone'][0], 2, valname='chan10 iterDone', exact=True)
+        _, report3 = th.check_val(results['summaryminor'][0][10][0]['peakRes'][0], 0.25000, valname='chan10 peakRes', exact=False)
         self.checkfinal(report+report2+report3)
+
 ##############################################
 ##############################################
 
@@ -1122,6 +1000,7 @@ class test_multifield(testref_base):
     # n/a, outlier tests are for running a combined major cycle on many images
     # just run deconvolve on each of the individual images
     pass
+
 
 ##############################################
 ##############################################
@@ -1153,6 +1032,7 @@ class test_stokes(testref_base):
                            imgval=[(self.img+'.image.tt0',1.0,[50,50,0,0]),(self.img+'.image.tt0',2.0,[50,50,1,0]), (self.img+'.image.tt0',3.0,[50,50,2,0]),(self.img+'.image.tt0',4.0,[50,50,3,0]) ])
         self.checkfinal(report)
 
+
 ##############################################
 ##############################################
 
@@ -1177,11 +1057,11 @@ class test_cube(testref_base):
         mfstart=_me.frequency('LSRK',_qa.quantity("1.199989GHz"))
         mvstart=_me.radialvelocity('BARY',_qa.quantity("11977.6km/s"))
         #dop = _me.todoppler('radio',mfstart,_qa.quantity('1.0GHz'))
-        mfstart10=_me.frequency('LSRK',_qa.quantity(" 1.17999GHz"))                                                        
+        mfstart10=_me.frequency('LSRK',_qa.quantity(" 1.17999GHz"))
         # doppler with ch4 freq
-        dop = _me.todoppler('radio',mfstart,_qa.quantity('1.25GHz'))                                              
+        dop = _me.todoppler('radio',mfstart,_qa.quantity('1.25GHz'))
 
-        #1chan width 
+        #1chan width
         #qvwidth = _qa.quantity("11991.700km/s")
         #qvwidth = _qa.quantity("4796.7km/s")
         qvwidth = _qa.quantity("11991.7km/s")
@@ -1189,7 +1069,7 @@ class test_cube(testref_base):
 
         # restf = 1.25GHz
         # vel range: 59961.1 -  -31174.7 km/s (lsrk/radio)
-        #            74952.3 -  -28238.3 km/s (lsrk/optical)  
+        #            74952.3 -  -28238.3 km/s (lsrk/optical)
 
         self.testList = {
                     0:{'imagename':'Cubetest_chandefstdefwidth','spw':'0','start':0,'width':1,'outframe':'LSRK','veltype':'radio',
@@ -1200,8 +1080,8 @@ class test_cube(testref_base):
                       'desc':'channel, default start, width=2, LSRK'},
                     3:{'imagename':'Cubetest_chanst5wd1','spw':'0','start':5,'width':1, 'outframe':'LSRK','veltype':'radio',
                       'desc':'channel, start=5, default width, LSRK'},
-                    # this will result in blank channnel images (calcChanFreqs requires start and width in channel       
-                    # mode to be given in chan index                                                                 
+                    # this will result in blank channnel images (calcChanFreqs requires start and width in channel
+                    # mode to be given in chan index
                     4:{'imagename':'Cubetest_chandefstwd1spwsel','spw':'0:5~19','start':0,'width':1, 'outframe':'LSRK','veltype':'radio',
                       'desc':'channel, spw=0:5~19, LSRK'},
                     #5:{'imagename':'Cubetest_freqdefstwd2','spw':'0','start':'','width':'40MHz','outframe':'TOPO',
@@ -1223,7 +1103,7 @@ class test_cube(testref_base):
                       'desc':'velocity, start=\'11991.7km/s\', default width, TOPO'},
                    12:{'imagename':'Cubetest_velst4defwdbary','spw':'0','start':'11977.6km/s','width':'','outframe':'BARY','veltype':'radio',
                       'desc':'velocity, start=\'11977.6km/s\', default width, BARY'},
-                   # currently 13 is not quite properly working, investigating - 2014.08.27 TT 
+                   # currently 13 is not quite properly working, investigating - 2014.08.27 TT
                    # for refim_point.ms ch9=-41347.8km/s (opt)
                    #13:{'imagename':'Cubetest_optvelst10wdeflsrk','spw':'0','start':'-49962.6km/s','width':'',
                    13:{'imagename':'Cubetest_optvelst19wdlsrk','spw':'0','start':'-41347.8km/s','width':'20000km/s',
@@ -1254,9 +1134,9 @@ class test_cube(testref_base):
                    23:{'imagename':'Cubetest_defstspwchansel4','spw':'0:4~13','start':'','width':'','outframe':'TOPO','veltype':'radio',
                       'desc':'spw with channel selection( 0:4~13 ), default start, LSRK nearest'}
                   }
-        
+
         # self.test_cube_0.__func__.__doc__ %=self.testList[0]['desc']
-    
+
     def get_cubetclean_args(self, testid):
         """ core function to execute a cube tclean """
         if 'interpolation' in self.testList[testid]:
@@ -1414,8 +1294,8 @@ class test_cube(testref_base):
         # start 1.1GHz(TOPO)=chan2 spw=4~19
         # Currently different behaviors between serial and parallel on non-overlapping data and image
         # parameter selections.
-        # serial: result in chan 0&1 psf blanked  
-        # parallel: spw channel selection will be ignored and tuneselectdata will 
+        # serial: result in chan 0&1 psf blanked
+        # parallel: spw channel selection will be ignored and tuneselectdata will
         # select overlapping data and image selections (this seems to me more correct? behavior)
         # as of 2019.01.08, this is no longer true, psf blanked for chan 0 and 1 for parallel
         testid=7
@@ -1532,14 +1412,14 @@ class test_cube(testref_base):
         ######################################################################################
         # test_cube_13. Should produce the same results as tclean.
         ######################################################################################
-        # 
+        #
         testid=13
         print(" : " , self.testList[testid]['desc'])
         # use own tclean command as nchan need to modify
-        t = {"vis":"refim_point.ms", "field":'0', "imsize":100, "cell":'8.0arcsec', "niter":0, "specmode":'cube', "nchan":8, "restfreq":['1.25GHz'], 
-             "phasecenter":"J2000 19:59:28.500 +40.44.01.50", "deconvolver":'hogbom', "spw":self.testList[testid]['spw'], 
-             "imagename":self.img+self.testList[testid]['imagename'], "start":self.testList[testid]['start'], 
-             "width":self.testList[testid]['width'], "veltype":self.testList[testid]['veltype'], 
+        t = {"vis":"refim_point.ms", "field":'0', "imsize":100, "cell":'8.0arcsec', "niter":0, "specmode":'cube', "nchan":8, "restfreq":['1.25GHz'],
+             "phasecenter":"J2000 19:59:28.500 +40.44.01.50", "deconvolver":'hogbom', "spw":self.testList[testid]['spw'],
+             "imagename":self.img+self.testList[testid]['imagename'], "start":self.testList[testid]['start'],
+             "width":self.testList[testid]['width'], "veltype":self.testList[testid]['veltype'],
              "outframe":self.testList[testid]['outframe'], "parallel":self.parallel}
         self.prepData('refim_point.ms', tclean_args=t)
         deconvolve(imagename=self.img+self.testList[testid]['imagename'], niter=10, deconvolver=t['deconvolver'])
@@ -1770,7 +1650,7 @@ class test_mask(testref_base):
         ######################################################################################
         mstr = 'circle[[50pix,80pix],10pix]'
         self.delData('refim_twochan.ms') # delete data here, since we're not doing that in prepData
-        
+
         th.write_file(self.img+'.mask.txt', '#CRTFv0 CASA Region Text Format version 0\n'+mstr+'\n')
         # delold=False -> don't delete the mask file
         self.prepData('refim_twochan.ms', delold=False, tclean_args={'imsize':100,'cell':'8.0arcsec','deconvolver':'hogbom','usemask':'user','mask':self.img+'.mask.txt'})
@@ -1965,8 +1845,6 @@ class test_mask(testref_base):
         self.assertTrue((init_sum == 10000) and (final_sum == 0))
         self.assertTrue(ret1['stopcode'] == 3)
 
-
-
 ##############################################
 ##############################################
 
@@ -1981,16 +1859,15 @@ class test_multirun(testref_base):
         # Note: There is a known off-by-one error for hogbom, where iterations aren't counted correctly (niter=10 really means niter=11). See CAS-13200.
         ######################################################################################
         tca = {'imsize':100,'cell':'8.0arcsec','deconvolver':'hogbom','threshold':'1mJy'}
-        self.prepData('refim_twochan.ms', tclean_args=tca)
         try:
-            test_multirun.staticCopyToCache(self.msfile, self.img, 'tclean_output')
 
+            self.prepData('refim_twochan.ms', tclean_args=tca)
             results1 = deconvolve(imagename=self.img, deconvolver='hogbom', niter=399, threshold='1mJy')
             report1  = th.checkall(ret=results1, iterdone=399, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
             peakres, modflux, imgval = th.get_peak_res(results1), th.get_mod_flux(results1), th.get_pix(self.img+'.model',[50,50,0,0])
 
             self.delData(delinput=False)
-            test_multirun.staticCopyFromCache(self.msfile, self.img, 'tclean_output')
+            self.prepData('refim_twochan.ms', tclean_args=tca)
             results2 = deconvolve(imagename=self.img, deconvolver='hogbom', niter=199, threshold='1mJy', restoration=False)
             report2  = th.checkall(ret=results2, iterdone=199, imgexist=[self.img+'.psf', self.img+'.residual'], imgexistnot=[self.img+'.image'])
             results3 = deconvolve(imagename=self.img, deconvolver='hogbom', niter=199, threshold='1mJy')
@@ -1999,7 +1876,7 @@ class test_multirun(testref_base):
 
             self.checkfinal(report1 + report2 + report3)
         finally:
-            test_multirun.staticClearCacheDir()
+            self.delData()
 
     # Test 49
     def test_multirun_clarkclark(self):
@@ -2009,16 +1886,15 @@ class test_multirun(testref_base):
         # Note: We need to use a non-default value of gain so that clark doesn't exit due to its internal itsMaxNumberMajorCycles before completing our niter goal.
         ######################################################################################
         tca = {'imsize':100,'cell':'8.0arcsec','deconvolver':'clark','threshold':'1mJy'}
-        self.prepData('refim_twochan.ms', tclean_args=tca)
         try:
-            test_multirun.staticCopyToCache(self.msfile, self.img, 'tclean_output')
 
+            self.prepData('refim_twochan.ms', tclean_args=tca)
             results1 = deconvolve(imagename=self.img, deconvolver='clark', niter=400, threshold='1mJy', gain=0.03)
             report1  = th.checkall(ret=results1, iterdone=400, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
             peakres, modflux, imgval = th.get_peak_res(results1), th.get_mod_flux(results1), th.get_pix(self.img+'.model',[50,50,0,0])
 
             self.delData(delinput=False)
-            test_multirun.staticCopyFromCache(self.msfile, self.img, 'tclean_output')
+            self.prepData('refim_twochan.ms', tclean_args=tca)
             results2 = deconvolve(imagename=self.img, deconvolver='clark', niter=200, threshold='1mJy', gain=0.03, restoration=False)
             report2  = th.checkall(ret=results2, iterdone=200, imgexist=[self.img+'.psf', self.img+'.residual'], imgexistnot=[self.img+'.image'])
             results3 = deconvolve(imagename=self.img, deconvolver='clark', niter=200, threshold='1mJy', gain=0.03)
@@ -2027,7 +1903,7 @@ class test_multirun(testref_base):
 
             self.checkfinal(report1 + report2 + report3)
         finally:
-            test_multirun.staticClearCacheDir()
+            self.delData()
 
     # Test 50
     def test_multirun_clarkstokesclarkstokes(self):
@@ -2037,16 +1913,15 @@ class test_multirun(testref_base):
         # Note: We need to use a non-default value of gain so that clark doesn't exit due to its internal itsMaxNumberMajorCycles before completing our niter goal.
         ######################################################################################
         tca = {'imsize':100,'cell':'8.0arcsec','deconvolver':'clarkstokes','stokes':'I','threshold':'1mJy'}
-        self.prepData('refim_point_linRL.ms', tclean_args=tca)
         try:
-            test_multirun.staticCopyToCache(self.msfile, self.img, 'tclean_output')
 
+            self.prepData('refim_point_linRL.ms', tclean_args=tca)
             results1 = deconvolve(imagename=self.img, deconvolver='clarkstokes', niter=400, threshold='1mJy', gain=0.01)
             report1  = th.checkall(ret=results1, iterdone=400, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
             peakres, modflux, imgval = th.get_peak_res(results1), th.get_mod_flux(results1), th.get_pix(self.img+'.model',[50,50,0,0])
 
             self.delData(delinput=False)
-            test_multirun.staticCopyFromCache(self.msfile, self.img, 'tclean_output')
+            self.prepData('refim_point_linRL.ms', tclean_args=tca)
             results2 = deconvolve(imagename=self.img, deconvolver='clarkstokes', niter=200, threshold='1mJy', gain=0.01, restoration=False)
             report2  = th.checkall(ret=results2, iterdone=200, imgexist=[self.img+'.psf', self.img+'.residual'], imgexistnot=[self.img+'.image'])
             results3 = deconvolve(imagename=self.img, deconvolver='clarkstokes', niter=200, threshold='1mJy', gain=0.01)
@@ -2055,7 +1930,7 @@ class test_multirun(testref_base):
 
             self.checkfinal(report1 + report2 + report3)
         finally:
-            test_multirun.staticClearCacheDir()
+            self.delData()
 
     # Test 51
     def test_multirun_multiscalemultiscale(self):
@@ -2064,16 +1939,15 @@ class test_multirun(testref_base):
         # Test running multiscale twice in a row and show that it gets the same value as one run with twice the iterations. Should produce the same results as tclean.
         ######################################################################################
         tca={'imsize':100,'cell':'8.0arcsec','deconvolver':'multiscale','scales':[10,20,40,100]}
-        self.prepData('refim_twochan.ms', tclean_args=tca)
         try:
-            test_multirun.staticCopyToCache(self.msfile, self.img, 'tclean_output')
 
+            self.prepData('refim_twochan.ms', tclean_args=tca)
             results1 = deconvolve(imagename=self.img, deconvolver='multiscale', scales=[10,20,40,100], niter=400, threshold='1mJy' )
             report1  = th.checkall(ret=results1, iterdone=400, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
             peakres, modflux, imgval = th.get_peak_res(results1), th.get_mod_flux(results1), th.get_pix(self.img+'.model',[50,50,0,0])
 
             self.delData(delinput=False)
-            test_multirun.staticCopyFromCache(self.msfile, self.img, 'tclean_output')
+            self.prepData('refim_twochan.ms', tclean_args=tca)
             results2 = deconvolve(imagename=self.img, deconvolver='multiscale', scales=[10,20,40,100], niter=200, threshold='1mJy', restoration=False)
             report2  = th.checkall(ret=results2, iterdone=200, imgexist=[self.img+'.psf', self.img+'.residual'], imgexistnot=[self.img+'.image'])
             results3 = deconvolve(imagename=self.img, deconvolver='multiscale', scales=[10,20,40,100], niter=200, threshold='1mJy')
@@ -2082,7 +1956,7 @@ class test_multirun(testref_base):
 
             self.checkfinal(report1 + report2 + report3)
         finally:
-            test_multirun.staticClearCacheDir()
+            self.delData()
 
     # Test 52
     def test_multirun_mtmfsmtmfs(self):
@@ -2091,16 +1965,15 @@ class test_multirun(testref_base):
         # Test running mtmfs twice in a row and show that it gets the same value as one run with twice the iterations. Should produce the same results as tclean.
         ######################################################################################
         tca={'imsize':100,'cell':'8.0arcsec','deconvolver':'mtmfs','scales':[10,20,40]}
-        self.prepData('refim_eptwochan.ms', tclean_args=tca)
         try:
-            test_multirun.staticCopyToCache(self.msfile, self.img, 'tclean_output')
 
+            self.prepData('refim_eptwochan.ms', tclean_args=tca)
             results1 = deconvolve(imagename=self.img, deconvolver='mtmfs', scales=[10,20,40], niter=400, threshold='1mJy')
             report1  = th.checkall( ret=results1, iterdone=400, imgexist=[self.img+'.psf.tt0', self.img+'.psf.tt1', self.img+'.psf.tt2', self.img+'.residual.tt0', self.img+'.residual.tt1', self.img+'.image.tt0', self.img+'.image.tt1'])
             peakres, modflux, imgval0, imgval1 = th.get_peak_res(results1), th.get_mod_flux(results1), th.get_pix(self.img+'.model.tt0',[50,50,0,0]), th.get_pix(self.img+'.model.tt1',[50,50,0,0])
 
             self.delData(delinput=False)
-            test_multirun.staticCopyFromCache(self.msfile, self.img, 'tclean_output')
+            self.prepData('refim_eptwochan.ms', tclean_args=tca)
             results2 = deconvolve(imagename=self.img, deconvolver='mtmfs', scales=[10,20,40], niter=200, threshold='1mJy', restoration=False)
             report2  = th.checkall( ret=results2, iterdone=200, imgexist=[self.img+'.psf.tt0', self.img+'.psf.tt1', self.img+'.psf.tt2', self.img+'.residual.tt0', self.img+'.residual.tt1'], imgexistnot=[self.img+'.image.tt0', self.img+'.image.tt1'] )
             results3 = deconvolve(imagename=self.img, deconvolver='mtmfs', scales=[10,20,40], niter=200, threshold='1mJy')
@@ -2110,7 +1983,7 @@ class test_multirun(testref_base):
 
             self.checkfinal(report1 + report2 + report3)
         finally:
-            test_multirun.staticClearCacheDir()
+            self.delData()
 
     def test_multirun_mtmfs3x(self):
         """" [multirun] test_multirun_mtmfs3 """
@@ -2118,12 +1991,12 @@ class test_multirun(testref_base):
         # Test running mtmfs three times in a row and show that it gets the same value as one run with three times the iterations.
         ######################################################################################
         tca={'imsize':100, 'cell':'8.0arcsec','deconvolver':'mtmfs','scales':[10,20,40]}
-        self.prepData('refim_eptwochan.ms', tclean_args=tca)
         scales = [10,20,40]
 
         try:
             ## First, do tclean with 6 iterations. Same result, with or without cycleniter, but using it shows exact correspondence with deconvolve after the fix.
             os.system('rm -rf try1*')
+            self.prepData('refim_eptwochan.ms', tclean_args=tca)
             results1 = tclean(vis=self.msfile, imagename='try1', cell='8.0arcsec', imsize=100, specmode='mfs', deconvolver='mtmfs', nterms=2, niter=6,gain=0.5,scales=scales,cycleniter=2)
             report1  = th.checkall( ret=results1, iterdone=6, imgexist=['try1'+'.psf.tt0', 'try1'+'.psf.tt1', 'try1'+'.psf.tt2', 'try1'+'.residual.tt0', 'try1'+'.residual.tt1', 'try1'+'.image.tt0', 'try1'+'.image.tt1'])
             peakres, modflux, imgval0, imgval1 = th.get_peak_res(results1), th.get_mod_flux(results1), th.get_pix('try1'+'.model.tt0',[50,50,0,0]), th.get_pix('try1'+'.model.tt1',[50,50,0,0])
@@ -2151,7 +2024,7 @@ class test_multirun(testref_base):
             os.system('rm -rf try3*')
 
         finally:
-            test_multirun.staticClearCacheDir()
+            self.delData()
 
     # Test 53
     @unittest.skip("ASP deconvolver currently does not follow the same logic for deconvolve as it does for tclean by the most basic measure, iterdone. To be fixed in CAS-13570")
@@ -2172,23 +2045,22 @@ class test_multirun(testref_base):
         ext_loc_4=[275,330,0,4]
 
         tca = {'imsize':512, 'imagename':self.img+'1', 'cell':'12.0arcsec', 'specmode':'cube', 'interpolation':'nearest', 'nchan':5, 'start':'1.0GHz', 'width':'0.2GHz', 'pblimit':-1e-05, 'deconvolver':'asp'}
-        self.prepData('sim_data_VLA_jet.ms', tclean_args=tca)
         try:
-            test_multirun.staticCopyToCache(self.msfile, self.img, 'tclean_output')
 
+            self.prepData('sim_data_VLA_jet.ms', tclean_args=tca)
             results1 = deconvolve(imagename=self.img+'1', niter=400, deconvolver='asp', gain=0.8)
             report1  = th.checkall(ret=results1, iterdone=400,
                                    imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'])
             imgval0, imgval1, imgval2 = th.get_pix(self.img+'1.image', pt_loc_4), th.get_pix(self.img+'1.image', ext_loc_0), th.get_pix(self.img+'1.image', ext_loc_4)
 
             self.delData(delinput=False)
-            test_multirun.staticCopyFromCache(self.msfile, self.img, 'tclean_output')
+            self.prepData('sim_data_VLA_jet.ms', tclean_args=tca)
             results2 = deconvolve(imagename=self.img+'1', niter=200, deconvolver='asp', gain=0.8 )
             report2  = th.checkall(ret=results2, iterdone=200,
                                    imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'])
             results3 = deconvolve(imagename=self.img+'1', niter=200, deconvolver='asp', gain=0.8 )
             report3  = th.checkall(ret=results3, iterdone=200,
-                                   imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'], 
+                                   imgexist=[self.img+'1.psf', self.img+'1.residual', self.img+'1.image',self.img+'1.model'],
                                    imgval=[(self.img+'1.psf',1.0,[256,256,0,0]),
                                            (self.img+'1.image',imgval0,pt_loc_4),
                                            (self.img+'1.image',imgval1,ext_loc_0),
@@ -2196,7 +2068,7 @@ class test_multirun(testref_base):
 
             self.checkfinal(report1 + report2 + report3)
         finally:
-            test_multirun.staticClearCacheDir()
+            self.delData()
 
     # Test 54
     def test_multirun_multiscalehog(self):
@@ -2232,24 +2104,7 @@ class test_multirun(testref_base):
 ##############################################
 
 ##Task level tests : test validation of input images and copying/converting startmodel images for the hogbom deconvolver
-# Note that all of these tests utilize using the same ms and same tclean args in order to be able to cache the results
-# from tclean in order to execute faster.
 class test_imgval(testref_base):
-    @classmethod
-    def setUpClass(cls):
-        super(test_imgval, cls).setUpClass()
-        msfile='refim_point.ms'
-        cls.staticDelData(msfile)
-        cls.staticPrepData(msfile, tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
-        cls.staticCopyToCache(msfile, imagename=cls.img, cachedir='imgval_cache')
-
-    def ivsetup(self):
-        # we can use a cache here because tclean was run only run once, during setUpClass
-        self.delData()
-        type(self).staticCopyFromCache()
-        self.mname = self.img + ".model"
-        self.mname2 = self.img + "_2.model"
-
     def tearDown(self):
         super(test_imgval, self).tearDown()
 
@@ -2285,7 +2140,8 @@ class test_imgval(testref_base):
 
     def helper_imgval_missingimgs(self, ext):
         # helper method for test_imgval_missingimgs_*
-        self.ivsetup()
+        mname = self.img + ".model"
+        mname2 = self.img + "_2.model"
         os.system("mv {0}{1} {0}_bak{1}".format(self.img, ext))
 
         strcheck = r"missing one or more of the required images"
@@ -2294,7 +2150,6 @@ class test_imgval(testref_base):
 
     def helper_imgval_axesmismatch(self, ext, deconvolve_args={}):
         # helper method for test_imgval_axesmismatch_*
-        self.ivsetup()
 
         # cause the tst.model image to exist prior to looking for it
         deconvolve(imagename=self.img, niter=1, restoration=False, **deconvolve_args)
@@ -2312,7 +2167,6 @@ class test_imgval(testref_base):
 
     def helper_imgval_shapemismatch(self, ext, deconvolve_args={}):
         """All input images should have the same shape as the tst.residual image"""
-        self.ivsetup()
 
         # cause the tst.model image to exist prior to looking for it
         deconvolve(imagename=self.img, niter=1, restoration=False, **deconvolve_args)
@@ -2332,6 +2186,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # tst.residual and tst.psf are always required
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_missingimgs(".residual")
 
     # Test 57
@@ -2341,6 +2196,7 @@ class test_imgval(testref_base):
         # tst.residual and tst.psf are always required
         ######################################################################################
         # Note: cpp code doesn't throw an exception when psf is missing, just prints a warning
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_missingimgs(".psf")
 
     # Test 58
@@ -2349,7 +2205,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # tst.model is used to continue deconvolution, but is not required.
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         if (os.path.exists(self.img+'.model')):
             os.system("rm -rf "+self.img+".model")
         deconvolve(imagename=self.img, niter=10)
@@ -2360,7 +2216,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # tst.sumwt is never required
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         if (os.path.exists(self.img+'.sumwt')):
             os.system("rm -rf "+self.img+".sumwt")
 
@@ -2373,6 +2229,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # all input images must have the axes as they are given in tclean
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_axesmismatch(".residual")
 
     # Test 61
@@ -2381,6 +2238,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # all input images must have the axes as they are given in tclean
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_axesmismatch(".psf")
 
     # Test 62
@@ -2389,6 +2247,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # all input images must have the axes as they are given in tclean
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_axesmismatch(".model")
 
     # Test 63
@@ -2397,6 +2256,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # all input images must have the axes as they are given in tclean
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_axesmismatch(".pb", deconvolve_args={'usemask':'pb', 'pbmask':0.2})
 
     # Test 64
@@ -2405,6 +2265,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # All input images should have the same shape as the tst.residual image
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_shapemismatch(".residual")
 
     # Test 65
@@ -2413,6 +2274,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # All input images should have the same shape as the tst.residual image
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_shapemismatch(".psf")
 
     # Test 66
@@ -2421,6 +2283,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # All input images should have the same shape as the tst.residual image
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_shapemismatch(".model")
 
     # Test 67
@@ -2430,18 +2293,19 @@ class test_imgval(testref_base):
         ######################################################################################
         # All input images should have the same shape as the tst.residual image
         ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         self.helper_imgval_shapemismatch(".pb", deconvolve_args={'usemask':'pb', 'pbmask':0.2})
-    
+
     # TODO figure out why running the startmodel_axesmismatch test immediately before this test causes an exception to be thrown
     # Test 68
-    @unittest.skip("if test_imgval_startmodel_axesmismatch executes immediately before this test then this test fails")
+    #@unittest.skip("if test_imgval_startmodel_axesmismatch executes immediately before this test then this test fails")
     def test_imgval_startmodel_empty(self):
         """ [imgval] test_imgval_startmodel_empty """
         ######################################################################################
         # Deconvolve should ignore all empty strings entered for the startmodel
         ######################################################################################
         # self.test_imgval_startmodel_axesmismatch()
-        self.ivsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
 
         # basic test with empty string as startmodel
         deconvolve(imagename=self.img, niter=10, startmodel='')
@@ -2450,10 +2314,10 @@ class test_imgval(testref_base):
         deconvolve(imagename=self.img, niter=10, startmodel=['', '', ''])
 
         # basic copy test where empty string is discarded from list
-        self.mname = self.img + ".model"
-        self.mname2 = self.img + "_2.model"
-        os.system("mv {0} {1}".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=['', '', self.mname2, '', ''])
+        mname = self.img + ".model"
+        mname2 = self.img + "_2.model"
+        os.system("mv {0} {1}".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=['', '', mname2, '', ''])
 
     # Test 69
     def test_imgval_startmodel_dne(self):
@@ -2461,7 +2325,7 @@ class test_imgval(testref_base):
         ######################################################################################
         # Throws an error if startmodel is set but does not exist
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         strcheck = r"does not exist"
         with self.assertRaisesRegex(RuntimeError, strcheck):
             deconvolve(imagename=self.img, niter=10, startmodel='doesnotexists.model')
@@ -2472,46 +2336,86 @@ class test_imgval(testref_base):
         ######################################################################################
         # Throws an error if startmodel is set and tst.model exists (must be one or the other, not both)
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         deconvolve(imagename=self.img, niter=10)
-        shutil.copytree(self.mname, self.mname2)
-        
+        mname = self.img + '.model'
+        mname2 = self.img + '_2.model'
+        shutil.copytree(mname, mname2)
+
         strcheck = r"exists"
         with self.assertRaisesRegex(RuntimeError, strcheck):
-            deconvolve(imagename=self.img, niter=10, startmodel=self.mname2)
+            deconvolve(imagename=self.img, niter=10, startmodel=mname2)
+
+    # Test 71
+    def test_imgval_startmodel_axesmismatch(self):
+        """ [imgval] test_imgval_startmodel_axesmismatch """
+        ######################################################################################
+        # Tests the existing functionality. If in the future the logic is added to auto-translate images, this test can be removed.
+        ######################################################################################
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
+        deconvolve(imagename=self.img, niter=10, restoration=False) # generate the first model to work off of
+
+        mname = self.img + '.model'
+        mname2 = self.img + '_trans.model'
+
+        imtrans(imagename=mname, outfile=mname2, order="3012")
+
+        if os.path.exists(mname):
+            shutil.rmtree(mname)
+
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get transposed to {1}!".format(mname, mname2))
+        strcheck = r"Error in setting"
+        with self.assertRaisesRegex(RuntimeError, strcheck):
+            deconvolve(imagename=self.img, niter=10, startmodel=mname2)
 
     # TODO figure out why running the startmodel_axesmismatch test immediately before this test causes an exception to be thrown
-    # Test 71
-    @unittest.skip("if test_imgval_startmodel_axesmismatch executes immediately before this test then this test fails")
+    # Test 72
     def test_imgval_startmodel_basic_copy(self):
         """ [imgval] test_imgval_startmodel_basic_copy """
         ######################################################################################
         # Tests ability of deconvolve to copy startmodel to tst.model before starting deconvolution
         ######################################################################################
         # self.test_imgval_startmodel_axesmismatch()
-        self.ivsetup()
+        self.delData()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         deconvolve(imagename=self.img, niter=10, restoration=False) # generate the first model to work off of
-        os.system("mv {0} {1}".format(self.mname, self.mname2))
-            
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get moved to {1}!".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=self.mname2)
-        self.assertTrue(os.path.exists(self.mname), "File {0} did not get copied!".format(self.mname))
 
-    # Test 72
-    def test_imgval_startmodel_axesmismatch(self):
-        """ [imgval] test_imgval_startmodel_axesmismatch """
-        ######################################################################################
-        # Tests the existing functionality. If in the future the logic is added to auto-translate images, this test can be removed.
-        ######################################################################################
-        self.ivsetup()
-        deconvolve(imagename=self.img, niter=10, restoration=False) # generate the first model to work off of
-        imtrans(imagename=self.mname, outfile=self.mname2, order="3012")
-            
-        os.system("rm -rf "+self.mname)
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get translated to {1}!".format(self.mname, self.mname2))
-        strcheck = r"Error in setting"
-        with self.assertRaisesRegex(RuntimeError, strcheck):
-            deconvolve(imagename=self.img, niter=10, startmodel=self.mname2)
+        ia = image()
+        print(f"name is ", ia.name())
+
+        mname = self.img + '.model'
+        mname2 = self.img + '_2.model'
+
+        ia.open(mname)
+        print(f"Image {mname} has shape {ia.shape()}")
+        ia.close()
+
+        print(f"mname {mname}, mname2 {mname2}")
+
+        if os.path.exists(mname2):
+            print(f"Wiping {mname2}")
+            shutil.rmtree(mname2)
+
+        #os.system("mv {0} {1}".format(mname, mname2))
+        #os.rename(mname, mname2)
+        #imtrans(imagename=mname, outfile=mname2, order="0123")
+        #shutil.rmtree(mname2)
+        shutil.copytree(mname, mname2)
+        ia.open(mname)
+        print(f"Image {mname} has shape {ia.shape()} after copytree")
+        ia.close()
+
+        ia.open(mname2)
+        print(f"mname exists : {os.path.exists(mname)} mname2 exists : {os.path.exists(mname2)}")
+        print(f"Image {mname2} has shape {ia.shape()}")
+        ia.close()
+
+        shutil.rmtree(mname)
+
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get moved to {1}!".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=mname2, restoration=False)
+        self.assertTrue(os.path.exists(mname), "File {0} did not get generated!".format(mname))
+
 
     # Test 73
     def test_imgval_startmodel_csysmismatch(self):
@@ -2519,25 +2423,28 @@ class test_imgval(testref_base):
         ######################################################################################
         # Tests the ability of the deconvolve regrid the csys of the startmodel to that of tst.residual
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         deconvolve(imagename=self.img, niter=10, restoration=False) # generate the first model to work off of
-        os.system("mv {0} {1}".format(self.mname, self.mname2))
+        mname = self.img + '.model'
+        mname2 = self.img + '_2.model'
+
+        os.system("mv {0} {1}".format(mname, mname2))
 
         # change csys
-        csys, oldpnt = self.get_csys_crval0(self.mname2)
+        csys, oldpnt = self.get_csys_crval0(mname2)
         newpnt = 51#oldpnt * 0.9999
         self.assertNotEqual(oldpnt, newpnt, "Change amount not big enough")
-        self.set_crval0(self.mname2, newpnt)
-        csys2, newpnt2 = self.get_csys_crval0(self.mname2)
-        self.assertEqual(newpnt2, newpnt, "Image {0} did not get its csys.direction0.crval[0] value updated properly from {1} to the expected {2}! (actual value is {3})".format(self.mname2, oldpnt, newpnt, newpnt2))
+        self.set_crval0(mname2, newpnt)
+        csys2, newpnt2 = self.get_csys_crval0(mname2)
+        self.assertEqual(newpnt2, newpnt, "Image {0} did not get its csys.direction0.crval[0] value updated properly from {1} to the expected {2}! (actual value is {3})".format(mname2, oldpnt, newpnt, newpnt2))
 
         # test that deconvolve regrids the image
-        os.system("rm -rf "+self.mname)
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get rebinned to {1}!".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=self.mname2)
-        self.assertTrue(os.path.exists(self.mname), "File {0} did not get regridded back!".format(self.mname))
-        csys3, regridpnt = self.get_csys_crval0(self.mname)
-        self.assertAlmostEqual(regridpnt, oldpnt, "Image {0} did not get its csys.direction0.crval[0] value regridded properly from {1} to {2}! (actual value is {3})".format(self.mname2, newpnt, oldpnt, regridpnt))
+        os.system("rm -rf "+mname)
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get rebinned to {1}!".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=mname2)
+        self.assertTrue(os.path.exists(mname), "File {0} did not get regridded back!".format(mname))
+        csys3, regridpnt = self.get_csys_crval0(mname)
+        self.assertAlmostEqual(regridpnt, oldpnt, "Image {0} did not get its csys.direction0.crval[0] value regridded properly from {1} to {2}! (actual value is {3})".format(mname2, newpnt, oldpnt, regridpnt))
 
     # Test 74
     def test_imgval_startmodel_shapemismatch(self):
@@ -2545,25 +2452,29 @@ class test_imgval(testref_base):
         ######################################################################################
         # Tests the ability of the deconvolve regrid the shape of the startmodel to that of tst.residual
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','30.0arcsec']})
         deconvolve(imagename=self.img, niter=10, restoration=False) # generate the first model to work off of
 
+        mname = self.img + '.model'
+        mname2 = self.img + '_2.model'
+
         # change shape
-        s = self.get_shape(self.mname)
+        s = self.get_shape(mname)
         self.assertEqual([s[0], s[1]], [100, 100], "Image shape ({0}) didn't start as expected ({1})".format(s, [100, 100]))
-        imrebin(imagename=self.mname, outfile=self.mname2, factor=[2,2])
+        imrebin(imagename=mname, outfile=mname2, factor=[2,2])
 
         # sanity: make sure the shape changed
-        s = self.get_shape(self.mname2)
+        s = self.get_shape(mname2)
         self.assertEqual([s[0], s[1]], [50, 50], "Image shape ({0}) didn't get rebinned as expected ({1})".format(s, [50, 50]))
 
         # run deconvolve and make sure the shape gets regridded back in
-        os.system("rm -rf "+self.mname)
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get rebinned to {1}!".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=self.mname2)
-        self.assertTrue(os.path.exists(self.mname), "File {0} did not get regridded back!".format(self.mname))
-        s = self.get_shape(self.mname)
+        os.system("rm -rf "+mname)
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get rebinned to {1}!".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=mname2)
+        self.assertTrue(os.path.exists(mname), "File {0} did not get regridded back!".format(mname))
+        s = self.get_shape(mname)
         self.assertEqual([s[0], s[1]], [100, 100], "Image shape ({0}) didn't get regridded as expected ({1})".format(s, [100, 100]))
+
 
 ##############################################
 ##############################################
@@ -2572,21 +2483,6 @@ class test_imgval(testref_base):
 # Note that all of these tests utilize using the same ms and same tclean args in order to be able to cache the results
 # from tclean in order to execute faster.
 class test_mtmfsimgval(testref_base):
-    @classmethod
-    def setUpClass(cls):
-        super(test_mtmfsimgval, cls).setUpClass()
-        msfile='refim_eptwochan.ms'
-        cls.staticDelData(msfile)
-        cls.staticPrepData(msfile, tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
-        cls.staticCopyToCache(msfile, imagename=cls.img, cachedir='mtmfsimgval_cache')
-
-    def ivsetup(self):
-        # we can use a cache here because tclean was run only run once, during setUpClass
-        self.delData()
-        type(self).staticCopyFromCache()
-        self.mname = self.img + ".model.tt1"
-        self.mname2 = self.img + "_2.model.tt1"
-
     def tearDown(self):
         super(test_mtmfsimgval, self).tearDown()
 
@@ -2621,7 +2517,7 @@ class test_mtmfsimgval(testref_base):
 
     def helper_mtmfsimgval_missingimgs(self, ext):
         # helper method for test_mtmfsimgval_missingimgs_*
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         os.system("mv {0}{1}.tt1 {0}_bak{1}.tt1".format(self.img, ext))
 
         strcheck = r"missing one or more of the required images"
@@ -2630,25 +2526,34 @@ class test_mtmfsimgval(testref_base):
 
     def helper_mtmfsimgval_axesmismatch(self, ext, ttn=".tt1", deconvolve_args={}):
         # helper method for test_mtmfsimgval_axesmismatch_*
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
 
         # cause the tst.model image to exist prior to looking for it
         deconvolve(imagename=self.img, niter=1, restoration=False, deconvolver='mtmfs', **deconvolve_args)
 
         # verify the images have the wrong format and an exception is thrown
         # Note: cpp code does not mind that the .pb image has a weird axes order
-        fn1 = self.img + ext + ttn
-        fn2 = self.img + "_bak" + ext + ttn
-        os.system("mv {0} {1}".format(fn1, fn2))
+        mname = self.img + f'{ext}{ttn}'
+        mname2 = self.img + f'{ext}_trans{ttn}'
 
-        imtrans(imagename=self.img+"_bak"+ext+ttn, outfile=self.img+ext+ttn, order="3012")
+        #fn1 = self.img + ext + ttn
+        #fn2 = self.img + "_bak" + ext + ttn
+        #os.system("mv {0} {1}".format(fn1, fn2))
+
+        #imtrans(imagename=self.img+"_bak"+ext+ttn, outfile=self.img+ext+ttn, order="3012")
+        imtrans(imagename=mname, outfile=mname2, order="3012")
+
+        if os.path.exists(mname):
+            shutil.rmtree(mname)
+        os.rename(mname2, mname)
+
         strcheck = r"(There is a shape mismatch between existing images|There is a coordinate system mismatch between existing images on disk and current parameters)"
         with self.assertRaisesRegex(RuntimeError, strcheck):
             deconvolve(imagename=self.img, niter=10, deconvolver='mtmfs', **deconvolve_args)
 
     def helper_mtmfsimgval_shapemismatch(self, ext, ttn=".tt1", deconvolve_args={}):
         """All input images should have the same shape as the tst.residual image"""
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
 
         # cause the tst.model image to exist prior to looking for it
         deconvolve(imagename=self.img, niter=1, restoration=False, deconvolver='mtmfs', **deconvolve_args)
@@ -2685,7 +2590,7 @@ class test_mtmfsimgval(testref_base):
         ######################################################################################
         # tst.model is used to continue deconvolution, but is not required.
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         if (os.path.exists(self.img+'.model')):
             os.system("rm -rf "+self.img+".model")
 
@@ -2698,7 +2603,7 @@ class test_mtmfsimgval(testref_base):
         ######################################################################################
         # tst.sumwt is never required
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         if (os.path.exists(self.img+'.sumwt')):
             os.system("rm -rf "+self.img+".sumwt")
 
@@ -2768,17 +2673,15 @@ class test_mtmfsimgval(testref_base):
         # All input images should have the same shape as the tst.residual image
         ######################################################################################
         self.helper_mtmfsimgval_shapemismatch(".pb", ttn=".tt0", deconvolve_args={'usemask':'pb', 'pbmask':0.2})
-    
-    # TODO figure out why running the startmodel_axesmismatch test immediately before this test causes an exception to be thrown
+
     # Test 87
-    @unittest.skip("if test_mtmfsimgval_startmodel_axesmismatch executes immediately before this test then this test fails")
     def test_mtmfsimgval_startmodel_empty(self):
         """ [mtmfsimgval] test_mtmfsimgval_startmodel_empty """
         ######################################################################################
         # Deconvolve should ignore all empty strings entered for the startmodel
         ######################################################################################
         # self.test_mtmfsimgval_startmodel_axesmismatch()
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
 
         # basic test with empty string as startmodel
         deconvolve(imagename=self.img, niter=10, startmodel='', deconvolver='mtmfs')
@@ -2787,10 +2690,10 @@ class test_mtmfsimgval(testref_base):
         deconvolve(imagename=self.img, niter=10, startmodel=['', '', ''], deconvolver='mtmfs')
 
         # basic copy test where empty string is discarded from list
-        self.mname = self.img + ".model.tt1"
-        self.mname2 = self.img + "_2.model.tt1"
-        os.system("mv {0} {1}".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=['', '', self.mname2, '', ''], deconvolver='mtmfs')
+        mname = self.img + ".model.tt1"
+        mname2 = self.img + "_empty.model.tt1"
+        os.system("mv {0} {1}".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=['', '', mname2, '', ''], deconvolver='mtmfs')
 
     # Test 88
     def test_mtmfsimgval_startmodel_dne(self):
@@ -2798,7 +2701,7 @@ class test_mtmfsimgval(testref_base):
         ######################################################################################
         # Throws an error if startmodel is set but does not exist
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         strcheck = r"does not exist"
         with self.assertRaisesRegex(RuntimeError, strcheck):
             deconvolve(imagename=self.img, niter=10, startmodel='doesnotexists.model', deconvolver='mtmfs')
@@ -2809,30 +2712,36 @@ class test_mtmfsimgval(testref_base):
         ######################################################################################
         # Throws an error if startmodel is set and tst.model exists (must be one or the other, not both)
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         deconvolve(imagename=self.img, niter=10, deconvolver='mtmfs')
-        shutil.copytree(self.mname, self.mname2)
-        
+
+        mname = self.img + ".model.tt1"
+        mname2 = self.img + "_2.model.tt1"
+
+        shutil.copytree(mname, mname2)
+
         strcheck = r"exists"
         with self.assertRaisesRegex(RuntimeError, strcheck):
-            deconvolve(imagename=self.img, niter=10, startmodel=self.mname2, deconvolver='mtmfs')
+            deconvolve(imagename=self.img, niter=10, startmodel=mname2, deconvolver='mtmfs')
 
-    # TODO figure out why running the startmodel_axesmismatch test immediately before this test causes an exception to be thrown
     # Test 90
-    @unittest.skip("if test_mtmfsimgval_startmodel_axesmismatch executes immediately before this test then this test fails")
     def test_mtmfsimgval_startmodel_basic_copy(self):
         """ [mtmfsimgval] test_mtmfsimgval_startmodel_basic_copy """
         ######################################################################################
         # Tests ability of deconvolve to copy startmodel to tst.model before starting deconvolution
         ######################################################################################
         # self.test_mtmfsimgval_startmodel_axesmismatch()
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         deconvolve(imagename=self.img, niter=10, restoration=False, deconvolver='mtmfs') # generate the first model to work off of
-        os.system("mv {0} {1}".format(self.mname, self.mname2))
-            
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get moved to {1}!".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=self.mname2, deconvolver='mtmfs')
-        self.assertTrue(os.path.exists(self.mname), "File {0} did not get copied!".format(self.mname))
+
+        mname = self.img + ".model.tt0"
+        mname2 = self.img + "_copy.model.tt0"
+
+        os.system("mv {0} {1}".format(mname, mname2))
+
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get moved to {1}!".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=mname2, deconvolver='mtmfs')
+        self.assertTrue(os.path.exists(mname), "File {0} did not get copied!".format(mname))
 
     # Test 91
     def test_mtmfsimgval_startmodel_axesmismatch(self):
@@ -2840,15 +2749,21 @@ class test_mtmfsimgval(testref_base):
         ######################################################################################
         # Tests the existing functionality. If in the future the logic is added to auto-translate images, this test can be removed.
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         deconvolve(imagename=self.img, niter=10, restoration=False, deconvolver='mtmfs') # generate the first model to work off of
-        imtrans(imagename=self.mname, outfile=self.mname2, order="3012")
-            
-        os.system("rm -rf "+self.mname)
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get translated to {1}!".format(self.mname, self.mname2))
+
+        mname = self.img + ".model.tt1"
+        mname2 = self.img + "_2.model.tt1"
+
+        imtrans(imagename=mname, outfile=mname2, order="3012")
+
+        if os.path.exists(mname):
+            shutil.rmtree(mname)
+
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get translated to {1}!".format(mname, mname2))
         strcheck = r"Error in setting"
         with self.assertRaisesRegex(RuntimeError, strcheck):
-            deconvolve(imagename=self.img, niter=10, startmodel=self.mname2, deconvolver='mtmfs')
+            deconvolve(imagename=self.img, niter=10, startmodel=mname2, deconvolver='mtmfs')
 
     # Test 92
     def test_mtmfsimgval_startmodel_csysmismatch(self):
@@ -2856,25 +2771,29 @@ class test_mtmfsimgval(testref_base):
         ######################################################################################
         # Tests the ability of the deconvolve regrid the csys of the startmodel to that of tst.residual
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         deconvolve(imagename=self.img, niter=10, restoration=False, deconvolver='mtmfs') # generate the first model to work off of
-        os.system("mv {0} {1}".format(self.mname, self.mname2))
+
+        mname = self.img + ".model.tt1"
+        mname2 = self.img + "_2.model.tt1"
+
+        os.system("mv {0} {1}".format(mname, mname2))
 
         # change csys
-        csys, oldpnt = self.get_csys_crval0(self.mname2)
+        csys, oldpnt = self.get_csys_crval0(mname2)
         newpnt = 51#oldpnt * 0.9999
         self.assertNotEqual(oldpnt, newpnt, "Change amount not big enough")
-        self.set_crval0(self.mname2, newpnt)
-        csys2, newpnt2 = self.get_csys_crval0(self.mname2)
-        self.assertEqual(newpnt2, newpnt, "Image {0} did not get its csys.direction0.crval[0] value updated properly from {1} to the expected {2}! (actual value is {3})".format(self.mname2, oldpnt, newpnt, newpnt2))
+        self.set_crval0(mname2, newpnt)
+        csys2, newpnt2 = self.get_csys_crval0(mname2)
+        self.assertEqual(newpnt2, newpnt, "Image {0} did not get its csys.direction0.crval[0] value updated properly from {1} to the expected {2}! (actual value is {3})".format(mname2, oldpnt, newpnt, newpnt2))
 
         # test that deconvolve regrids the image
-        os.system("rm -rf "+self.mname)
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get rebinned to {1}!".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=self.mname2, deconvolver='mtmfs')
-        self.assertTrue(os.path.exists(self.mname), "File {0} did not get regridded back!".format(self.mname))
-        csys3, regridpnt = self.get_csys_crval0(self.mname)
-        self.assertAlmostEqual(regridpnt, oldpnt, "Image {0} did not get its csys.direction0.crval[0] value regridded properly from {1} to {2}! (actual value is {3})".format(self.mname2, newpnt, oldpnt, regridpnt))
+        os.system("rm -rf "+mname)
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get rebinned to {1}!".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=mname2, deconvolver='mtmfs')
+        self.assertTrue(os.path.exists(mname), "File {0} did not get regridded back!".format(mname))
+        csys3, regridpnt = self.get_csys_crval0(mname)
+        self.assertAlmostEqual(regridpnt, oldpnt, "Image {0} did not get its csys.direction0.crval[0] value regridded properly from {1} to {2}! (actual value is {3})".format(mname2, newpnt, oldpnt, regridpnt))
 
     # Test 93
     def test_mtmfsimgval_startmodel_shapemismatch(self):
@@ -2882,24 +2801,27 @@ class test_mtmfsimgval(testref_base):
         ######################################################################################
         # Tests the ability of the deconvolve regrid the shape of the startmodel to that of tst.residual
         ######################################################################################
-        self.ivsetup()
+        self.prepData('refim_eptwochan.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'mtmfs'})
         deconvolve(imagename=self.img, niter=10, restoration=False, deconvolver='mtmfs') # generate the first model to work off of
 
+        mname = self.img + ".model.tt1"
+        mname2 = self.img + "_2.model.tt1"
+
         # change shape
-        s = self.get_shape(self.mname)
+        s = self.get_shape(mname)
         self.assertEqual([s[0], s[1]], [10, 10], "Image shape ({0}) didn't start as expected ({1})".format(s, [10, 10]))
-        imrebin(imagename=self.mname, outfile=self.mname2, factor=[2,2])
+        imrebin(imagename=mname, outfile=mname2, factor=[2,2])
 
         # sanity: make sure the shape changed
-        s = self.get_shape(self.mname2)
+        s = self.get_shape(mname2)
         self.assertEqual([s[0], s[1]], [5, 5], "Image shape ({0}) didn't get rebinned as expected ({1})".format(s, [5, 5]))
 
         # run deconvolve and make sure the shape gets regridded back in
-        os.system("rm -rf "+self.mname)
-        self.assertTrue(os.path.exists(self.mname2) and not os.path.exists(self.mname), "File {0} did not get rebinned to {1}!".format(self.mname, self.mname2))
-        deconvolve(imagename=self.img, niter=10, startmodel=self.mname2, deconvolver='mtmfs')
-        self.assertTrue(os.path.exists(self.mname), "File {0} did not get regridded back!".format(self.mname))
-        s = self.get_shape(self.mname)
+        os.system("rm -rf "+mname)
+        self.assertTrue(os.path.exists(mname2) and not os.path.exists(mname), "File {0} did not get rebinned to {1}!".format(mname, mname2))
+        deconvolve(imagename=self.img, niter=10, startmodel=mname2, deconvolver='mtmfs')
+        self.assertTrue(os.path.exists(mname), "File {0} did not get regridded back!".format(mname))
+        s = self.get_shape(mname)
         self.assertEqual([s[0], s[1]], [10, 10], "Image shape ({0}) didn't get regridded as expected ({1})".format(s, [10, 10]))
 
 ##############################################
@@ -3024,32 +2946,19 @@ class test_residual_update(testref_base):
         ######################################################################################
         self.helper_residual_update('mtmfs')
 
+
 ##############################################
 ##############################################
 
 ##Task level tests : verify that image restoration can be controlled with the restoration parameters
 class test_restoration(testref_base):
-    @classmethod
-    def setUpClass(cls):
-        super(test_restoration, cls).setUpClass()
-        msfile='refim_point.ms'
-        cls.staticDelData(msfile)
-        cls.staticPrepData(msfile, tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'hogbom'})
-        cls.staticCopyToCache(msfile, imagename=cls.img, cachedir='restoration_cache')
-
-    def rsetup(self):
-        # we can use a cache here because tclean was run only run once, during setUpClass
-        self.delData()
-        type(self).staticCopyFromCache()
-        os.system("rm -rf {}.image".format(self.img))
-
     # Test 99
     def test_restoration_none(self):
         """ [restoration] test_restoration_none """
         ######################################################################################
         # Deconvolve but don't restore: should not create a .image image
         ######################################################################################
-        self.rsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, niter=10, restoration=False)
         report = th.checkall(ret=results,
                              imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.mask',self.img+'.model'],
@@ -3062,7 +2971,7 @@ class test_restoration(testref_base):
         ######################################################################################
         # Deconvolve and restore, and compare results with those from a tclean run
         ######################################################################################
-        self.rsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, niter=10, restoration=True)
         report = th.checkall(ret=results,
                              imgval=[(self.img+'.image',1.060,[5,5,0,0])],
@@ -3075,7 +2984,7 @@ class test_restoration(testref_base):
         ######################################################################################
         # Deconvolve and don't restore, then restore and compare results with those from a tclean run
         ######################################################################################
-        self.rsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, niter=10, restoration=False)
         report = th.checkall(ret=results, peakres=0.333, imgval=[(self.img+'.model',0.727,[5,5,0,0])],
                              imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.mask',self.img+'.model'],
@@ -3091,7 +3000,7 @@ class test_restoration(testref_base):
         ######################################################################################
         # Deconvolve and restore with a gigantic beam, then restore and compare results with those from a tclean run with a gigantic beam
         ######################################################################################
-        self.rsetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':10, 'cell':'8.0arcsec', 'deconvolver':'hogbom'})
         results = deconvolve(imagename=self.img, niter=10, restoration=True, restoringbeam='100.0arcsec')
         report = th.checkall(ret=results,
                              imgval=[(self.img+'.image',1.436,[5,5,0,0])],
@@ -3103,17 +3012,6 @@ class test_restoration(testref_base):
 
 ##Task level tests : verify that we perform the same number of iterations as tclean for the same iteration parameters
 class test_niterparms(testref_base):
-    imsize = 500
-    niter = 300
-
-    @classmethod
-    def setUpClass(cls):
-        super(test_niterparms, cls).setUpClass()
-        msfile='refim_twochan.ms'
-        cls.staticDelData(msfile)
-        cls.staticPrepData(msfile, tclean_args={'imsize':cls.imsize, 'cell':'8.0arcsec'})
-        cls.staticCopyToCache(msfile, imagename=cls.img, cachedir='niterparms_cache')
-
     def print_pars(self, funcname, **wargs):
         args_str = str(wargs)[2:-1].replace("': ", "=").replace(", '", ", ")
         casalog.post(f"{funcname}({args_str})", "SEVERE")
@@ -3121,12 +3019,15 @@ class test_niterparms(testref_base):
     def helper_deconvolve_check_iterdone(self, param_name='', param_val=None, expected_iter=0, extra_params=None):
         # casalog.post("Executing deconvolve with {}={}, expected iterations: {}".format(param_name, param_val, expected_iter), "WARN")
 
+        imsize = 500
+        niter = 300
+
         # prepare arguments dicts
         da = {'gain':0.1}
         if param_val != None:
             da[param_name] = param_val
         if param_name != 'niter':
-            da['niter'] = test_niterparms.niter
+            da['niter'] = niter
         if extra_params != None:
             for ep_name in extra_params:
                 da[ep_name] = extra_params[ep_name]
@@ -3135,7 +3036,7 @@ class test_niterparms(testref_base):
         # self.prepData('refim_twochan.ms', tclean_args=ta)
         # copytbls = copytbls if copytbls != None else [".residual", ".psf"]
         self.delData()
-        type(self).staticCopyFromCache()
+        self.prepData('refim_twochan.ms', tclean_args={'imsize':imsize, 'cell':'8.0arcsec'})
 
         # run deconvolve
         results = deconvolve(imagename=self.img, deconvolver='clark', restoration=False, **da)
@@ -3243,19 +3144,13 @@ class test_niterparms(testref_base):
 
 ##Task level tests : verify that the minimal set of images (.residual and .psf) can be used with each of the other parameters
 class test_minimages(testref_base):
-    @classmethod
-    def setUpClass(cls):
-        super(test_minimages, cls).setUpClass()
-        msfile='refim_point.ms'
-        cls.staticDelData(msfile)
-        cls.staticPrepData(msfile, tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
-        cls.staticCopyToCache(msfile, imagename=cls.img, cachedir='imgval_cache')
 
-    def misetup(self, copytbls=None):
-        # we can use a cache here because tclean was run only run once, during setUpClass
-        copytbls = copytbls if copytbls != None else [".residual", ".psf"]
-        self.delData()
-        type(self).staticCopyFromCache(copytbls=copytbls)
+    def _keep_files(self, file_exts=['.residual', '.psf']):
+        import glob
+        ims = glob.glob(self.img + '.*')
+        for im in ims:
+            if not any([im.endswith(ext) for ext in file_exts]):
+                shutil.rmtree(im)
 
     # Test 111
     def test_minimages_deconvolver_clark(self):
@@ -3263,7 +3158,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for deconvolver_clark with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, deconvolver="clark")#='hogbom',
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3273,7 +3170,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for deconvolver_multiscale with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, deconvolver="multiscale", scales=[5,10,50])#='hogbom',
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3295,7 +3194,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for smallscalebias with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, deconvolver="clark", smallscalebias=1.0)#=0.0
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3306,7 +3207,9 @@ class test_minimages(testref_base):
         # Test non-default value for restoration with only the .residual and .psf present
         ######################################################################################
         # just make sure we don't throw an exception or crash
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, restoration=False)#=True,
 
     # Test 116
@@ -3315,7 +3218,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for restoringbeam with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, restoringbeam='5.0arcsec')#=[],
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3325,7 +3230,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for niter with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10)#=0, 
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3335,7 +3242,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for gain with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, gain=0.5)#=0.1,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3345,7 +3254,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for threshold with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, threshold="1Jy")#=0.0, 
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3355,7 +3266,9 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for nsigma with the .residual, .psf, and .pb present
         ######################################################################################
-        self.misetup(['.residual', '.psf', '.pb'])
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        # Wipe everything except residual and psf
+        self._keep_files(file_exts=['.residual', '.psf', '.pb'])
         deconvolve(imagename=self.img, niter=10, nsigma=1.5, threshold="1Jy")
         report=th.checkall(imgexist=[self.img+'.image'])
 
@@ -3365,7 +3278,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for nsigma with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         strcheck = r"require.*\.pb .*image"
         with self.assertRaisesRegex(RuntimeError, strcheck):
             deconvolve(imagename=self.img, niter=10, nsigma=1.5)#=0.0
@@ -3401,7 +3315,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for fullsummary with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, fullsummary=True)#=False,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3411,7 +3326,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for fastnoise with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, fastnoise=False)#=True,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3421,7 +3337,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for usemask with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         strcheck = r"Need .*(pb|PB).* image"
         with self.assertRaisesRegex(RuntimeError, strcheck):
             deconvolve(imagename=self.img, niter=10, usemask="pb", pbmask=0.2)#='user',
@@ -3432,7 +3349,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for mask with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, mask='circle[[40pix,40pix],10pix]')#='',
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3442,7 +3360,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for sidelobethreshold with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", sidelobethreshold=10.0)#=5.0,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3452,7 +3371,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for noisethreshold with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", noisethreshold=10.0)#=3.0,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3462,7 +3382,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for lownoisethreshold with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", lownoisethreshold=10.0)#=3.0,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3472,7 +3393,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for negativethreshold with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", negativethreshold=0.5)#=0.0,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3482,7 +3404,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for smoothfactor with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", smoothfactor=0.5)#=1.0,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3492,7 +3415,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for minbeamfrac with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", minbeamfrac=0.5)#=0.3, 
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3502,7 +3426,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for cutthreshold with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", cutthreshold=0.5)#=0.01,
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3512,7 +3437,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for growiterations with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", growiterations=1)#=100
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3522,7 +3448,8 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for dogrowprune with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, usemask="auto-multithresh", dogrowprune=False)#=True
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
@@ -3532,9 +3459,13 @@ class test_minimages(testref_base):
         ######################################################################################
         # Test non-default value for verbose with only the .residual and .psf present
         ######################################################################################
-        self.misetup()
+        self.prepData('refim_point.ms', tclean_args={'imsize':100, 'cell':['10.0arcsec','10.0arcsec']})
+        self._keep_files()
         deconvolve(imagename=self.img, niter=10, verbose=True)#=False
         report=th.checkall(imgexist=[self.img+'.image'], imgval=[(self.img+'.image',0.482,[50,49,0,0])] )
 
+
+
 if __name__ == '__main__':
     unittest.main()
+
