@@ -2766,8 +2766,6 @@ TODO
 
 </method>
 
-</method>
-
 <method name="set_Patch_O3_16o16o18o_Spectral_Lines_Selection" type="function">
    <shortdescription>Enable/disable patch on Spectral Lines Selection for Ozone isotope 16o16o18o at 216GHz, for layers where the pression is strictly less than 25 mbar</shortdescription>
 
