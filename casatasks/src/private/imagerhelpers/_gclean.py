@@ -457,7 +457,7 @@ class gclean:
         if not os.path.exists(maskname):
             maskname = ''
 
-        peakres = imstat(imagename=residname, mask=maskname)['max']
+        peakres = imstat(imagename=residname, mask=f'''"{maskname}"''')['max']
         if len(maskname) > 0:
             masksum = imstat(imagename=maskname)['sum']
         else:
