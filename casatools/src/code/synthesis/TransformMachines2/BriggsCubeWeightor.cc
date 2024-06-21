@@ -186,9 +186,14 @@ String BriggsCubeWeightor::initImgWeightCol(
   }
   if (msInUse.size() > 1) {
 
-    if ((allSwingPad > 4) &&
-        (allSwingPad > uInt(templateimage.shape()[3] / 10)))
+     SpectralCoordinate spCoord =
+        cs.spectralCoordinate(cs.findCoordinate(Coordinate::SPECTRAL));
+    MFrequency::Types freqframe = spCoord.frequencySystem(True);
+    if (((allSwingPad > 4) &&
+        (allSwingPad > uInt(templateimage.shape()[3] / 10))) 
+         || ephemtab.size() > 0 || freqframe==MFrequency::REST){
       inOneGo = False;
+    }
     // cerr << "allSwingPad " << allSwingPad << " inOneGo " << inOneGo << endl;
   }
   ///////////////
@@ -391,6 +396,8 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
   // so no need of padding frequency
   if(freqframe == MFrequency::Undefined)
     return 0;
+  Bool sameframe = True;
+  
   uInt swingpad = 16;
   Double swingFreq = 0.0;
   Double minFreq = 1e99;
@@ -409,6 +416,8 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
       // process for required msid
       if ((msid < 0) || (msid == vb->msId())) {
         if ((msID != vb->msId()) || (fieldID != vb->fieldId()(0))) {
+          if((spwID != vb->spectralWindows()(0)) || (!sameframe) )  // if already not sameframe no need to test further
+            sameframe = sameframe && compareframe(freqframe, *vb);
           msID = vb->msId();
           fieldID = vb->fieldId()(0);
           spwID = vb->spectralWindows()(0);
@@ -462,7 +471,13 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
       } // input msid
     }
   }
-
+  vi.originChunks();
+  vi.origin();
+  if(sameframe)    //no channel swing will happen
+    return 0;
+  // no matching spw for field and  in this data selection
+  if(firstchanfreq.size()==0)
+    return 0;
   auto itf = firstchanfreq.begin();
   auto itmax = localmaxfreq.begin();
   Double firstchanshift = 0.0;
@@ -485,6 +500,13 @@ Int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
   // (firstchanshift/freqincr) << " SWINGPAD " << swingpad << endl;
   ////////////////
   return swingpad;
+}
+
+  Bool BriggsCubeWeightor::compareframe(const MFrequency::Types freqFrame, const vi::VisBuffer2& vb){
+  Int spwId = vb.spectralWindows()(0);
+  MFrequency::Types dataFrame =
+      (MFrequency::Types)vb.subtableColumns().spectralWindow().measFreqRef()(spwId);
+  return (freqFrame == dataFrame);
 }
 
 String BriggsCubeWeightor::makeScratchImagingWeightTable(
@@ -910,6 +932,21 @@ void BriggsCubeWeightor::initializeFTMachine(
     throw(AipsError(
         "BriggsCubeWeightor could not get the state of the ftmachine:" +
         error));
+  Record rec = inRec.asRecord("movingdir_rec");
+  MeasureHolder mh;
+  if(!mh.fromRecord(error, rec))
+    throw(AipsError(
+        "BriggsCubeWeightor could not get movingdir_rec from the state of the ftmachine:" +
+        error));
+  MDirection movingdir=mh.asMDirection();
+  if (inRec.isDefined("ephemeristable") && movingdir.getRefString().contains("COMET")) {
+     String ephemtabname;
+     inRec.get("ephemeristable", ephemtabname);
+     ft_p[index]->setMovingSource(ephemtabname);
+  }
+  else if(movingdir.getRefString().contains("APP")){
+    ft_p[index]->setMovingSource("TRACKFIELD");
+  }
   // remember to make the stokes I
   grids_p[index] = new TempImage<Float>(templateimage.shape(),
                                         templateimage.coordinates(), 0.0);
