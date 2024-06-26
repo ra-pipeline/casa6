@@ -58,7 +58,8 @@ atmosphere::atmosphere()
   : pAtmProfile(0),
     pSpectralGrid(0),
     pRefractiveIndexProfile(0),
-    pSkyStatus(0)
+    pSkyStatus(0),
+    do_Patch_O3_16o16o18o_Spectral_Lines_Selection {false}
 {
   try {
     itsLog = new LogIO();
@@ -489,8 +490,9 @@ atmosphere::getProfile(Quantity& thickness, Quantity& temperature,
 }
 
 long
-atmosphere::initSpectralWindow(long nbands, const Quantity& fCenter,
-		       const Quantity& fWidth, const Quantity& fRes)
+atmosphere::initSpectralWindow(
+  long nbands,
+  const Quantity& fCenter, const Quantity& fWidth, const Quantity& fRes)
 {
   int rstat(-1);
   try {
@@ -499,12 +501,13 @@ atmosphere::initSpectralWindow(long nbands, const Quantity& fCenter,
       vector<double> fC = fCenter.value;
       vector<double> fW = fWidth.value;
       vector<double> fR = fRes.value;
-      if ( ((int)fC.size() != nbands) || ((int)fW.size() != nbands) ||
-	   ((int)fR.size() != nbands) ) {
-	*itsLog << LogIO::WARN
-		<< "Dimensions of fCenter, fWidth and fRes != nbands!"
-		<< LogIO::POST;
-	return rstat;
+      if ( ((int)fC.size() != nbands) || 
+           ((int)fW.size() != nbands) ||
+           ((int)fR.size() != nbands) ) {
+        *itsLog << LogIO::WARN
+          << "Dimensions of fCenter, fWidth and fRes != nbands!"
+          << LogIO::POST;
+        return rstat;
       }
       vector<int> numChan(nbands);
       vector<int> refChan(nbands);
@@ -515,41 +518,52 @@ atmosphere::initSpectralWindow(long nbands, const Quantity& fCenter,
       Unit ufR(fRes.units);
       // Use BW = nchan * resolution = nchan * channel_separation
       for (int i = 0; i < nbands; i++) {
-	if (fR[i] == 0) {
-	  numChan[i] = 1;
-	} else {
-	  numChan[i] = (int)ceil((casacore::Quantity(fW[i],ufW).getValue(ufR) / fR[i]));
-	}
-	refChan[i] = (numChan[i] - 1)/2;
-	refFreq[i] = Frequency(fC[i],fCenter.units);
-	chanSep[i] = Frequency(fR[i],fRes.units);
-	if (numChan[i] % 2 == 0) {
-		// in case of even number of channels, the band center becomes channel boundary
-		refFreq[i] = refFreq[i] - chanSep[i]*0.5;
-	}
+        if (fR[i] == 0) {
+          numChan[i] = 1;
+        } else {
+          numChan[i] = (int)ceil(
+            casacore::Quantity(fW[i], ufW).getValue(ufR) / fR[i]
+          );
+        }
+        refChan[i] = (numChan[i] - 1)/2;
+        refFreq[i] = Frequency(fC[i], fCenter.units);
+        chanSep[i] = Frequency(fR[i], fRes.units);
+        if (numChan[i] % 2 == 0) {
+          // in case of even number of channels,
+          // the band center becomes channel boundary
+          refFreq[i] = refFreq[i] - chanSep[i]*0.5;
+        }
       }
+
       if (pSpectralGrid != 0) delete pSpectralGrid;
-      pSpectralGrid = new SpectralGrid(numChan[0],refChan[0],
-				       refFreq[0],chanSep[0]);
-      for (int i = 1; i < nbands; i++) {
-	pSpectralGrid->add(numChan[i],refChan[i],refFreq[i],chanSep[i]);
-      }
+      pSpectralGrid = new SpectralGrid(
+        numChan[0],
+        refChan[0], refFreq[0], chanSep[0]
+      );
+      for (int i = 1; i < nbands; i++)
+        pSpectralGrid->add(numChan[i], refChan[i], refFreq[i], chanSep[i]);
+
       if (pRefractiveIndexProfile != 0) delete pRefractiveIndexProfile;
-      pRefractiveIndexProfile = new RefractiveIndexProfile(*pSpectralGrid,
-							   *pAtmProfile);
+      pRefractiveIndexProfile = new RefractiveIndexProfile(
+        *pSpectralGrid,
+        *pAtmProfile,
+        do_Patch_O3_16o16o18o_Spectral_Lines_Selection
+      );
+
       if (pSkyStatus != 0) delete pSkyStatus;
       pSkyStatus = new SkyStatus(*pRefractiveIndexProfile);
       // WORK AROUND to set the 1st guess water column as a coefficient
       pSkyStatus->setUserWH2O(pSkyStatus->getGroundWH2O());
+
       rstat = numChan[0];
     } else {
       *itsLog << LogIO::WARN
-	      << "Initialize atmospheric profile with initAtmProfile first."
-	      << LogIO::POST;
+        << "Initialize atmospheric profile with initAtmProfile first."
+        << LogIO::POST;
     }
   } catch (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
-	    << LogIO::POST;
+      << LogIO::POST;
     RETHROW(x);
   }
   return rstat;
@@ -1669,20 +1683,21 @@ atmosphere::getO3LinesOpacityContributions(long nc, long spwid)
 vector<double>
 atmosphere::getO3_16o16o18o_LinesOpacityContributions(long layer)
 {
-  // auto myfunc = [](RefractiveIndexProfile *RIP, unsigned int spw_idx, unsigned int chan_idx) {
-  //   return RIP->getO3LinesOpacityContributions(spw_idx, chan_idx);
-  // };
-  // return doTwoIdATMFuncVectorOfDouble(myfunc, pRefractiveIndexProfile, nc, spwid);
+  if (not pRefractiveIndexProfile) return vector<double>();
+
   const auto _layer = static_cast<unsigned int>(layer);
   return pRefractiveIndexProfile->getO3_16o16o18o_LinesOpacityContributions(_layer);
 }
 
-void
-atmosphere::set_Patch_O3_16o16o18o_Spectral_Lines_Selection(bool enable)
+void atmosphere::set_Patch_O3_16o16o18o_Spectral_Lines_Selection(bool enable)
 {
-  pRefractiveIndexProfile->set_Patch_O3_16o16o18o_Spectral_Lines_Selection(
-    enable
-  );
+  do_Patch_O3_16o16o18o_Spectral_Lines_Selection = enable;
+}
+
+vector<double> atmosphere::get_O3_16o16o18o_Spectral_Lines()
+{
+  atm::RefractiveIndex refractiveIndex;
+  return refractiveIndex.get_O3_16o16o18o_Spectral_Lines();
 }
 
 

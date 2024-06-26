@@ -33,6 +33,7 @@
 #include <complex>
 #include <array>
 #include <vector>
+#include <utility>
 
 
 ATM_NAMESPACE_BEGIN
@@ -855,6 +856,8 @@ public:
     do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ = enable;
   }
 
+  std::vector<double> get_O3_16o16o18o_Spectral_Lines();
+
   //@}
 
 private:
@@ -947,12 +950,21 @@ private:
   std::complex<double> mkSpecificRefractivity_16o16o16o_v3(double temperature,    /// 19
                                                    double pressure,
                                                    double frequency);
+
+  std::pair<unsigned int, unsigned int>
+  select_O3_16o16o18o_Spectral_Lines(unsigned int vp, double pression);
+
   std::complex<double> mkSpecificRefractivity_16o16o18o(double temperature,       /// 20
                                                    double pressure,
                                                    double frequency);
+
   std::vector<std::complex<double> >
   mkSpecificRefractivity_16o16o18o_Contributions(
-    double temperature, double pressure, double frequency);
+    double temperature,
+    double pressure,
+    double frequency
+  );
+
   std::complex<double> mkSpecificRefractivity_16o16o17o(double temperature,       /// 21
                                                    double pressure,
                                                    double frequency);

@@ -69,8 +69,11 @@ public:
   /** A full constructor for the case of a profile of absorption coefficients
    *  for a set of frequency points.
    */
-  RefractiveIndexProfile(const SpectralGrid &spectralGrid,
-                         const AtmProfile &atmProfile);
+  RefractiveIndexProfile(
+    const SpectralGrid &spectralGrid,
+    const AtmProfile &atmProfile,
+    bool patch_O3_16o16o18o_Spectral_Lines_Selection=false
+  );
 
   /** A copy constructor for deep copy
    */

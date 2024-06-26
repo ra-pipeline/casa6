@@ -72,4 +72,5 @@ atm::SpectralGrid *pSpectralGrid;
 atm::RefractiveIndexProfile *pRefractiveIndexProfile;
 atm::SkyStatus *pSkyStatus;
 casacore::LogIO *itsLog;
+bool do_Patch_O3_16o16o18o_Spectral_Lines_Selection;
 

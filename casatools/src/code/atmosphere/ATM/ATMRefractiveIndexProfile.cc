@@ -46,10 +46,15 @@ RefractiveIndexProfile::RefractiveIndexProfile(const Frequency &freq,
   mkRefractiveIndexProfile();
 }
 
-RefractiveIndexProfile::RefractiveIndexProfile(const SpectralGrid &spectralGrid,
-                                               const AtmProfile &atmProfile) :
-  AtmProfile(atmProfile), SpectralGrid(spectralGrid),
-  do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ {false}
+RefractiveIndexProfile::RefractiveIndexProfile(
+  const SpectralGrid &spectralGrid,
+  const AtmProfile &atmProfile,
+  bool do_Patch_O3_16o16o18o_Spectral_Lines_Selection
+  ) :
+  AtmProfile(atmProfile),
+  SpectralGrid(spectralGrid),
+  do_Patch_O3_16o16o18o_Spectral_Lines_Selection_ 
+    {do_Patch_O3_16o16o18o_Spectral_Lines_Selection}
 {
   mkRefractiveIndexProfile();
 }
