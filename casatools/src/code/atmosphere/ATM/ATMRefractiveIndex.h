@@ -951,8 +951,13 @@ private:
                                                    double pressure,
                                                    double frequency);
 
+public:
+  std::pair<long, long>
+  get_O3_16o16o18o_Spectral_Lines_Selection(double frequency, double pressure);
+
+private:
   std::pair<unsigned int, unsigned int>
-  select_O3_16o16o18o_Spectral_Lines(unsigned int vp, double pression);
+  select_O3_16o16o18o_Spectral_Lines(unsigned int vp, double pressure);
 
   std::complex<double> mkSpecificRefractivity_16o16o18o(double temperature,       /// 20
                                                    double pressure,

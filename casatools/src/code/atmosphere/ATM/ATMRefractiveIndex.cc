@@ -4645,6 +4645,7 @@ namespace species {
       /*  882 */  665.84525,667.39255,667.85380,669.04196,669.60675,672.54626,672.55760,673.18126,673.18173,675.10720,677.08732,677.20242,677.20263,677.43809,677.87139,678.40771,678.98427,679.78431,
 
       // 0900 - 1375
+      //                  0,        1,        2,        3,        4,        5,        6,        7,        8,        9,       10,       11,       12,       13,       14,       15,       16,       17,
       /*  900 */  680.29571,681.63063,681.63093,682.06554,682.27075,683.22329,683.82297,684.01971,686.64712,687.69645,687.69673,688.90380,688.90383,689.29147,689.99789,689.99798,690.43686,693.11450,
       /*  918 */  695.11110,696.93648,697.18129,697.18157,697.67762,697.73402,700.37592,701.32367,701.32381,702.69069,702.86925,703.94073,705.13677,705.53068,705.53082,705.58801,705.68098,705.73165,
       /*  936 */  705.85869,706.59435,708.21471,708.37987,711.75551,711.75568,714.12279,714.12285,714.44306,717.84641,719.78800,720.82789,721.15460,721.15475,721.66234,723.87750,724.39538,724.42402,
@@ -5071,15 +5072,39 @@ namespace optimization {
   } // o3
 } // optimization
 
+  std::pair<long, long>
+  RefractiveIndex::get_O3_16o16o18o_Spectral_Lines_Selection(
+    double frequency,
+    double pressure
+  )
+  {
+    long start {2};
+    long stop {1};
+
+    if (frequency < 0.0 or frequency > 999.9)
+      return std::make_pair(start, stop); // Empty selection
+
+    const auto vp = vpIndex(frequency);
+    const auto uint_pair = select_O3_16o16o18o_Spectral_Lines(
+      vp, pressure
+    );
+
+    start = static_cast<long>(uint_pair.first);
+    stop = static_cast<long>(uint_pair.second);
+
+    return std::make_pair(start, stop);
+
+  }
+
   std::pair<unsigned int, unsigned int>
   RefractiveIndex::select_O3_16o16o18o_Spectral_Lines(
-    unsigned int vp, double pression) {
+    unsigned int vp, double pressure) {
     unsigned int ini;
     unsigned int ifin;
 
     using namespace optimization::o3::_16o16o18o;
 
-    if (pression < 25) {
+    if (pressure < 25) {
       ini = ini3[vp];
       ifin = ifin3[vp];
       if (do_Patch_O3_16o16o18o_Spectral_Lines_Selection_) {
@@ -5103,7 +5128,7 @@ namespace optimization {
           ifin = 574; // frequency[574 - 1] = 465.99368 GHz
         }
       }
-    } else if (pression < 300) {
+    } else if (pressure < 300) {
       ini = ini2[vp];
       ifin = ifin2[vp];
     } else {

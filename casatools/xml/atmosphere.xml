@@ -2795,8 +2795,8 @@ TODO
    <shortdescription>Returns O3 16o16o18o Spectral Lines Data stored in the ATM Model</shortdescription>
 
    <description>
-   Returns O3 16o16o18o Spectral Lines Data stored in the ATM Model.
-   1 dimensional vector storing:
+   Returns O3 16o16o18o Spectral Lines Data stored in the ATM Model,
+   as a vector storing:
    - 1376 spectral lines frequencies, followed by
    - 1376 spectral lines intensities
 
@@ -2806,13 +2806,49 @@ TODO
    </returns>
 
    <example>
-   at.get_O3_16o16o18o_Spectral_Lines()
+   matrix = at.get_O3_16o16o18o_Spectral_Lines().reshape((2, 1376))
+   row_0 = matrix[0]
+   row_1 = matrix[1]
+   frequencies, intensities = row_0, row_1
    </example>
 
 </method>
 
+<method name="get_O3_16o16o18o_Spectral_Lines_Selection" type="function">
+   <shortdescription>Returns O3 16o16o18o Spectral Lines Selection for the given pressure and frequency</shortdescription>
 
+   <description>
+   Returns O3 16o16o18o Spectral Lines Selection for the given layer and frequency,
+   as a vector of 2 integers storing:
+   - the 0-based index of the first selected spectral line
+   - the 0-based index of the last selected spectral line
 
+   </description>
+
+   <input>
+      <param name="pressure" direction="in" type="double">
+         <description>Pressure in mbar units</description>
+      </param>
+
+      <param name="frequency" direction="in" type="double">
+         <description>Frequency in GHz units</description>
+      </param>
+   </input>
+
+   <returns type="intVec">
+   </returns>
+
+   <example>
+   pressure = 10  # mbar
+   frequency = 463.5  # GHz
+   v = at.get_O3_16o16o18o_Spectral_Lines_Selection(
+      pressure,
+      frequency
+   )
+   first_line_index, last_line_index = v[0], v[1]
+   </example>
+
+</method>
 
 </tool>
 

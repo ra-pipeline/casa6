@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <utility>
 
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -1698,6 +1699,28 @@ vector<double> atmosphere::get_O3_16o16o18o_Spectral_Lines()
 {
   atm::RefractiveIndex refractiveIndex;
   return refractiveIndex.get_O3_16o16o18o_Spectral_Lines();
+}
+
+vector<long> atmosphere::get_O3_16o16o18o_Spectral_Lines_Selection(
+  double pressure,  // in mbar
+  double frequency  // in GHz
+)
+{
+  vector<long> start_stop {2, 1}; // stop=1 < start=2: empty selection
+
+  atm::RefractiveIndex refractiveIndex;
+
+  refractiveIndex.set_Patch_O3_16o16o18o_Spectral_Lines_Selection(
+    do_Patch_O3_16o16o18o_Spectral_Lines_Selection
+  );
+
+  std::tie(start_stop[0], start_stop[1]) = 
+    refractiveIndex.get_O3_16o16o18o_Spectral_Lines_Selection(
+      frequency, pressure
+    );
+
+  return start_stop;
+
 }
 
 
