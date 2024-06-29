@@ -540,6 +540,9 @@ class gclean:
         See also: gclean.__update_convergence(...)
         """
 
+        tclean_ret = {}
+        deconv_ret = {}
+
         #                      vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv------------>>> is done to produce an initial dirty image
         if self._niter < 1 and self._convergence_result[2] is not None:
             self._convergence_result = ( f'nothing to run, niter == {self._niter}',
@@ -558,7 +561,9 @@ class gclean:
 
                     # initial call to tclean(...) creates the initial dirty image with niter=0
 
-                    tclean_ret = self._tclean( vis=self._vis, mask=self._mask, imagename=self._imagename, imsize=self._imsize, cell=self._cell, selectdata=self._selectdata, phasecenter=self._phasecenter, stokes=self._stokes,
+                    # If calcres and calcpsf are False, no need to run initial tclean - assume image products already on disk.
+                    if not (self._calcres == False and self._calcpsf == False):
+                        tclean_ret = self._tclean( vis=self._vis, mask=self._mask, imagename=self._imagename, imsize=self._imsize, cell=self._cell, selectdata=self._selectdata, phasecenter=self._phasecenter, stokes=self._stokes,
                                               startmodel=self._startmodel, specmode=self._specmode, projection=self._projection, reffreq=self._reffreq, gridder=self._gridder, wprojplanes=self._wprojplanes, facets=self._facets,
                                               mosweight=self._mosweight, psfphasecenter = self._psfphasecenter, aterm=self._aterm, psterm=self._psterm, wbawp=self._wbawp, conjbeams=self._conjbeams, cfcache=self._cfcache,
                                               usepointing=self._usepointing, computepastep=self._computepastep, rotatepastep=self._rotatepastep, normtype=self._normtype, fusedthreshold=self._fusedthreshold,
@@ -588,7 +593,16 @@ class gclean:
                     # If no mask from a previous run exists, over-write the ones with zeros for the default mask
                     self._fix_initial_mask()
 
-                    self.current_imdict.returndict = self.current_imdict.merge(tclean_ret, deconv_ret)
+
+                    if len(tclean_ret) > 0 and len(deconv_ret) > 0:
+                        self.current_imdict.returndict = self.current_imdict.merge(tclean_ret, deconv_ret)
+                    elif len(tclean_ret) > 0 and len(deconv_ret) == 0:
+                        self.current_imdict.returndict = copy.deepcopy(tclean_ret)
+                    elif len(tclean_ret) == 0 and len(deconv_ret) > 0:
+                        self.current_imdict.returndict = copy.deepcopy(deconv_ret)
+                    else: # Both dicts are empty, this should never happen
+                        raise ValueError("Both tclean and deconvolve return dicts are empty. This should never happen.")
+
                     self.global_imdict.returndict = self.current_imdict.returndict
 
                     ## Initial call where niterleft and nmajorleft are same as original input values.
