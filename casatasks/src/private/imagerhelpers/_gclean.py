@@ -196,6 +196,56 @@ class gclean:
             except ValueError:
                 return -1, "cyclefactor must be a number"
 
+        ### Automasking parameters
+
+        if 'dogrowprune' in msg:
+            try:
+                self._dogrowprune = bool(msg['dogrowprune'])
+            except ValueError:
+                return -1, "dogrowprune must be a boolean"
+
+        if 'noisethreshold' in msg:
+            try:
+                self._noisethreshold = float(msg['noisethreshold'])
+                if self._noisethreshold < 0:
+                    return -1, f"noisethreshold must be >= 0"
+            except ValueError:
+                return -1, "noisethreshold must be a number"
+
+        if 'sidelobethreshold' in msg:
+            try:
+                self._sidelobethreshold = float(msg['sidelobethreshold'])
+                if self._sidelobethreshold < 0:
+                    return -1, f"sidelobethreshold must be >= 0"
+            except ValueError:
+                return -1, "sidelobethreshold must be a number"
+
+        if 'lownoisethreshold' in msg:
+            try:
+                self._lownoisethreshold = float(msg['lownoisethreshold'])
+                if self._lownoisethreshold < 0:
+                    return -1, f"lownoisethreshold must be >= 0"
+            except ValueError:
+                return -1, "lownoisethreshold must be a number"
+
+        if 'minbeamfrac' in msg:
+            try:
+                self._minbeamfrac = float(msg['minbeamfrac'])
+                if self._minbeamfrac < 0:
+                    return -1, f"minbeamfrac must be >= 0"
+            except ValueError:
+                return -1, "minbeamfrac must be a number"
+
+        if 'negativethreshold' in msg:
+            try:
+                self._negativethreshold = float(msg['negativethreshold'])
+                if self._negativethreshold < 0:
+                    return -1, f"negativethreshold must be >= 0"
+            except ValueError:
+                return -1, "negativethreshold must be a number"
+
+
+
         return 0, ""
 
 
@@ -615,8 +665,10 @@ class gclean:
                     self.global_imdict.returndict['stopcode'] = self.hasit
                     self.global_imdict.returndict['stopDescription'] = self.stopdescription
 
-                    if not self.hasit:
+                    if not self.hasit and self._usemask == 'auto-multithresh':
                         # If we haven't converged, run deconvolve to update the mask
+                        # Note : This is only necessary if using auto-multithresh. If using the interactive viewer to draw, the mask gets updated as the regions
+                        # are added or removed in the interactive viewer.
                         self._deconvolve(imagename=self._imagename, startmodel=self._startmodel, deconvolver=self._deconvolver, restoration=False, threshold=self._threshold, niter=0,
                                          nsigma=self._nsigma, fullsummary=True, fastnoise=self._fastnoise, usemask=self._usemask, mask='', pbmask=self._pbmask,
                                          sidelobethreshold=self._sidelobethreshold, noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
