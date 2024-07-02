@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -151,6 +151,16 @@ namespace casac {
         throw AipsError( "use of uninitialized table row" );
     }
 
+    // RAII for PyGILState_Ensure()/Release()
+    class GILState_Ensurer {
+        PyGILState_STATE state;
+        bool inited;
+    public:
+        void release() { if (inited) { PyGILState_Release(state); inited = false; } }
+        GILState_Ensurer() : inited(true), state(PyGILState_Ensure()) {}
+        ~GILState_Ensurer() { release(); }
+    };
+
     PyObj* tablerow::__getitem__( PyObj *rownr ) {
         PyObject *obj = (PyObject*) rownr;
         if ( PyNumber_Check(obj) ) {
@@ -170,11 +180,13 @@ namespace casac {
             // index indicates a slice
             if ( itsProxy && itsRow ) {
                 Py_ssize_t start, stop, step;
+                GILState_Ensurer gilState;
                 if ( PySlice_Unpack( obj, &start, &stop, &step ) < 0 ) {
                     throw PyExc_IndexError;
                 }
                 auto slice_length = PySlice_AdjustIndices( itsProxy->nrows( ), &start, &stop, step );
                 auto result = PyList_New( slice_length );
+                gilState.release();
                 for ( ssize_t i=0, row=start; i < slice_length; ++i, row += step ) {
                     if ( row < 0 || row >= itsProxy->nrows( ) ) throw PyExc_IndexError;
                     PyObject *newobj = 0;
