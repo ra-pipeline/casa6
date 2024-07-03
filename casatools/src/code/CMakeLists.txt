@@ -65,11 +65,8 @@ add_definitions(-DCASACORE_NEEDS_RETHROW)
 add_definitions(-DAIPS_DEBUG)
 
 # Add test coverage
-message("$ENV{optimization}")
-if(DEFINED ENV{optimization} AND "$ENV{optimization}" MATCHES "Debug")
-  message(STATUS "Found defined variable ${optimization}; using it to set build type. ")
-  set(CMAKE_BUILD_TYPE ${optimization} CACHE
-      STRING "Choose the type of build." FORCE)
+option (USE_GCOV "Enable coverage instrumentation" NO)
+if(USE_GCOV AND CMAKE_BUILD_TYPE MATCHES "Debug")
   message (STATUS "Adding gcov instrumentation flags: shared, fPIC, coverage")
   add_compile_options(-shared -fPIC --coverage)
   link_libraries(gcov)
