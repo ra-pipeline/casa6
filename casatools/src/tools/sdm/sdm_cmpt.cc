@@ -3154,10 +3154,12 @@ namespace casac {
                                 infostream << vmsDataPtr->v_antennaId1.size()  << " MS Main rows." << endl;
                                 info(infostream.str());
                                 numberOfMSMainRows += vmsDataPtr->v_antennaId1.size();
-                                infostream.str("");
-                                infostream << "ASDM Main row #" << mainRowIndex[i] << "produced a total of " << numberOfMSMainRows << " MS Main rows." << endl;
                             }
                         }
+                        // summarize the total number of rows added by this main row
+                        infostream.str("");
+                        infostream << "ASDM Main row #" << mainRowIndex[i] << " produced a total of " << numberOfMSMainRows << " MS Main rows." << endl;
+                        info(infostream.str());
                     }
                 } catch ( ConversionException& e) {
                     infostream.str("");
