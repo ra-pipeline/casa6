@@ -65,7 +65,8 @@ add_definitions(-DCASACORE_NEEDS_RETHROW)
 add_definitions(-DAIPS_DEBUG)
 
 # Add test coverage
-if(DEFINED ENV{optimization} AND ENV{optimization} MATCHES "Debug")
+message("$ENV{optimization}")
+if(DEFINED ENV{optimization} AND "$ENV{optimization}" MATCHES "Debug")
   message(STATUS "Found defined variable ${optimization}; using it to set build type. ")
   set(CMAKE_BUILD_TYPE ${optimization} CACHE
       STRING "Choose the type of build." FORCE)
