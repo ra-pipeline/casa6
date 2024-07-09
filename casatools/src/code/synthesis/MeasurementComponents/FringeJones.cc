@@ -112,8 +112,8 @@ public:
         activeAntennas(activeAntennas_),
         parameterFlags(),
         parameterMap(),
-        activeCorr(-1)
-        // corrStep(3)
+        activeCorr(-1),
+        corrStep(3)
         {
             Int last_index = sdbs.nSDB() - 1 ;
             t0 = sdbs(0).time()(0);
@@ -134,7 +134,6 @@ public:
                 throw(AipsError("No parameters specified!"));
             }
             nParams = i; // There's always at least one parameter!
-            // cerr << "AuxParamBundle reftime " << reftime << " t0 " << t0 <<" dt " << tlast - t0 << endl;
         }
 
     Int nParameters() {
@@ -167,26 +166,17 @@ public:
         }
         return *(activeAntennas.find(activeCorr)->second.rbegin());
     }
-    // Sometimes there is Int, sometimes size_t; the following ones are casacore::Int.
-    Int
-    get_num_data_points() {
-        Int nTotalRows = 0;
-        for (Int i = 0; i != sdbs.nSDB(); i++) {
-            nTotalRows += sdbs(i).nRows();
-        }
-        return nTotalRows * sdbs.nChannels();
-    }
     Int
     get_actual_num_data_points() {
-        Int nTotalRows = 0;
+        Int nTotalPoints = 0;
         for (Int i = 0; i != sdbs.nSDB(); i++) {
             SolveDataBuffer& s (sdbs(i));
             for (Int irow=0; irow!=s.nRows(); irow++) {
                 if (s.flagRow()(irow)) continue;
-                nTotalRows++;
+                nTotalPoints += s.nChannels();
             }
         }
-        return nTotalRows * sdbs.nChannels();
+        return nTotalPoints;
     }
     size_t 
     get_data_corr_index(size_t icorr) {
@@ -1065,7 +1055,6 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         // We need to store complex visibilities in a real matrix so we
         // just store real and imaginary components separately.
         size_t n = 2 * bundle.get_actual_num_data_points();
-
         if (DEVDEBUG) {
             cerr << "bundle.nParameters() " << bundle.nParameters()
                  << " bundle.get_num_antennas() " <<bundle.get_num_antennas() << endl;
