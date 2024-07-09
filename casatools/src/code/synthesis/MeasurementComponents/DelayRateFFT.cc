@@ -154,7 +154,6 @@ SDBListGridManagerCombo::SDBListGridManagerCombo(SDBList& sdbs) :
         }
     }
     nt_ = times_.size();
-    // nt_ = sdbs_.nSDB()/spwins_.size();
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
     dt_ = (tmax_ - tmin_)/(nt_ - 1);
@@ -319,6 +318,7 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant,
         for (Int irow=0; irow!=s.nRows(); irow++) {
             if (s.flagRow()(irow))
                 continue;
+            Int nActualChannels = s.nChannels();
             Int iant;
             Int a1(s.antenna1()(irow)), a2(s.antenna2()(irow));
             if (a1 == a2) { continue; } // we don't do autocorrelations
@@ -339,7 +339,7 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant,
             // windows, the spectral-window dimension of our target
             // array will always have size 1
             IPosition start (5,        0,   iant, ispw, t_index,      0);
-            IPosition stop  (5,   nCorr_,      1,    1,       1, nChan_);
+            IPosition stop  (5,   nCorr_,      1,    1,       1, nActualChannels);
             IPosition stride(5,        1,      1,    1,       1,      1);
             Slicer target_slice(start, stop, stride, Slicer::endIsLength); 
             // Slicer::endIsLast is also possible
@@ -359,11 +359,11 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant,
                      << endl;
             }
             Slicer source_slice(IPosition(3, 0,         0, irow),
-                                IPosition(3, nCorr_,  nChan_, 1),
+                                IPosition(3, nCorr_,  nActualChannels, 1),
                                 IPosition(3, corrStep,      1,  1), Slicer::endIsLength);
                 
             Slicer flagSlice(IPosition(3, 0,             0, irow),
-                             IPosition(3, nCorr_,    nChan_, 1),
+                             IPosition(3, nCorr_,    nActualChannels, 1),
                              IPosition(3, corrStep,       1, 1), Slicer::endIsLength);
             nr++;
             Array<Complex>rhs( v(source_slice).nonDegenerate(1) );
@@ -381,7 +381,7 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant,
                     IPosition p(3, icorr, iant, ispw);
                     Bool actually = false;
                     activeAntennas_[icorr].insert(iant);
-                    for (Int ichan=0; ichan != (Int) nChan_; ichan++) {
+                    for (Int ichan=0; ichan != (Int) nActualChannels; ichan++) {
                         IPosition pchan(2, icorr, ichan);
                         if (!flagged(pchan)) {
                             Float wv = weights(pchan);
@@ -1244,28 +1244,19 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
 	// If we haven't seen this spectral window before, handle it
         if (spwins_.find(spw) == spwins_.end()) {
 	    spwins_.insert(spw);
-            Int pspw = sdb.spectralWindow()(0);
-	    Int ddi = sdb.dataDescriptionIds()(0);
-	    // The data description ID doesn't index into anything?!
-	    // ct_->dataDescription();
-	    // Is this right? I don't think this is right
-	    // Get spectral window table and read frequency from there instead!
-	    // MSSpWindowColumns::numChan();
-	    Int nchan = sdb.nChannels();
-	    setNChans(pspw, nchan);
+	    Int nActualChannels = sdb.nChannels();
+            setNChans(spw, nActualChannels);
             const Vector<Double>& fs = sdb.freqs();
             spwIdToFreqMap_[spw] = &(sdb.freqs());
-            fmaxes.insert(fs(nchan-1));
+            fmaxes.insert(fs(nActualChannels-1));
             fmins.insert(fs(0));
-            // We assume they're all at the same time.
-            totalChans0 += nchan;
+            totalChans0 += nActualChannels;
 	    cerr << "After spw " << spw << " we have " << totalChans0 << " channels " << endl; 
-            dfn = (fs(nchan-1) - fs(0))/(nchan-1);
+            dfn = (fs(nActualChannels-1) - fs(0))/(nActualChannels-1);
         } else {
             continue;
         }
     }
-    // nt_ = sdbs_.nSDB()/spwins_.size();
     nt_ = times_.size();
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
@@ -1331,12 +1322,14 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant,
     nPadFactor_= max(2, 8  / gm_.nSPW());
     nt_ = gm_.nt_;
     nPadT_ = nPadFactor_ * nt_;
+    // This is the total number of channels in the full set of spws
     nChan_ = gm_.nChannels();
     nPadChan_ = nPadFactor_*nChan_;
     dt_ = gm_.dt_;
     f0_ = sdbs.centroidFreq() / 1.e9;      // GHz, for delayrate calc
     df_ = gm_.df_ / 1.e9;
     df_all_ = gm_.fmax_ - gm_.fmin_;
+
     // This check should be commented out in production:
     // gm_.checkAllGridpoints();
 
@@ -1418,10 +1411,10 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant,
             Cube<Complex> v = s.visCubeCorrected();
             Cube<Float> w = s.weightSpectrum();
             Cube<Bool> fl = s.flagCube();
-            Int spw = s.spectralWindow()(0);
+            Int spw = s.spectralWindow()(irow);
 	    // This will need some fixing too! 
             Int f_index = gm_.swStartIndex(spw);    
-            Int t_index = gm_.getTimeIndex(s.time()(0));
+            Int t_index = gm_.getTimeIndex(s.time()(irow));
             Int spwchans = gm_.getNChans(spw);
             IPosition start(4,      0,      iant, t_index, f_index);
             IPosition stop(4,      nCorr_,    1,       1, spwchans);
@@ -1437,8 +1430,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant,
             IPosition shapeofthis = v.shape();
             cerr << "Shape of array " << shapeofthis << endl;
             nr++;
-	    // Turn this back on for a moment:
-            if (DEVDEBUG) {
+            if (DEVDEBUG && 0) {
                 cerr << "nr " << nr
                      << " irow " << endl
                      << "Vpad shape " << Vpad_.shape() << endl
