@@ -112,8 +112,7 @@ public:
         activeAntennas(activeAntennas_),
         parameterFlags(),
         parameterMap(),
-        activeCorr(-1),
-        corrStep(3)
+        activeCorr(-1)
         {
             Int last_index = sdbs.nSDB() - 1 ;
             t0 = sdbs(0).time()(0);
