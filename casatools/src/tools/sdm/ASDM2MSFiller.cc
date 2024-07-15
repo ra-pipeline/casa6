@@ -808,7 +808,7 @@ namespace casac {
                                   vector<float *>           &correctedData_,
                                   vector<unsigned int>      &flag_ ) {
   
-        //cout << "Entering addData" << endl;
+        cout << "Entering addData #1" << endl;
 
         unsigned int theSize = time_.size();
         Bool *flag_row__  = new Bool[theSize];
@@ -847,12 +847,21 @@ namespace casac {
         // The flag                "
 
         // Define  a slicer to write blocks of values in each column of the main table.
+        cout << "making slicer : itsMSMainRow " << itsMSMainRow << " theSize " << theSize << endl;
+        cout << "the sum is : " << (itsMSMainRow+theSize-1) << endl;
+        cout << "sizeof(itsMSMainRow) " << sizeof(itsMSMainRow) << endl;
+        cout << "sizeof(theSize) " << sizeof(theSize) << endl;
+        cout << "sizeof(itsMSMainRow+theSize-1) " << sizeof(itsMSMainRow+theSize-1) << endl;
+        cout << "MS before adding rows, size = " << itsMS->nrow() << endl;
+        cout << "making the slicer" << endl;
         Slicer slicer( IPosition(1,itsMSMainRow),
                        IPosition(1, (itsMSMainRow+theSize-1)),
                        Slicer::endIsLast );
+        cout << "slicer made, adding rows " << endl;
 
         // Let's create nBaseLines empty rows into the main table.
         itsMS->addRow(theSize);
+        cout << "rows added, size is now : " << itsMS->nrow() << endl;
 
         // Now it's time to write all these Arrays into the relevant columns.
 
@@ -928,11 +937,13 @@ namespace casac {
         }
 #endif
         // Don't forget to increment itsMSMainRow.
+        cout << "incrementing itsMSMainRow " << endl;
         itsMSMainRow += theSize;
+        cout << "itsMSMainRow is now " << itsMSMainRow << endl;
   
         // Flush
         // itsMS->flush();   
-        //cout << "Exiting addData" << endl;
+        //cout << "Exiting addData #1" << endl;
 
         delete[] flag_row__;
     }
@@ -960,7 +971,7 @@ namespace casac {
                                   vector<double> &		 weight_,
                                   vector<double> &            sigma_ ) {
 
-        //cout << "Entering addData" << endl;
+        cout << "Entering addData #2" << endl;
         //printf("entering addData ...\n");
 
         unsigned int theSize = time_.size();
@@ -1001,13 +1012,22 @@ namespace casac {
         // The flag                "
 
         // Define  a slicer to write blocks of values in each column of the main table.
+        cout << "making slicer : itsMSMainRow " << itsMSMainRow << " theSize " << theSize << endl;
+        cout << "the sum is : " << (itsMSMainRow+theSize-1) << endl;
+        cout << "sizeof(itsMSMainRow) " << sizeof(itsMSMainRow) << endl;
+        cout << "sizeof(theSize) " << sizeof(theSize) << endl;
+        cout << "sizeof(itsMSMainRow+theSize-1) " << sizeof(itsMSMainRow+theSize-1) << endl;
+        cout << "MS before adding rows, size = " << itsMS->nrow() << endl;
+        cout << "making the slicer" << endl;
         Slicer slicer( IPosition(1,itsMSMainRow),
                        IPosition(1, (itsMSMainRow+theSize-1)),
                        Slicer::endIsLast );
+        cout << "slicer made, adding rows " << endl;
     
         // Let's create nBaseLines empty rows into the main table.
         //printf("addRow \n");
         itsMS->addRow(theSize);
+        cout << "rows added, size is now : " << itsMS->nrow() << endl;
 
         // Now it's time to write all these Arrays into the relevant columns.
 
@@ -1070,11 +1090,13 @@ namespace casac {
         }
 #endif
         // Don't forget to increment itsMSMainRow.
+        cout << "incrementing itsMSMainRow " << endl;
         itsMSMainRow += theSize;
+        cout << "itsMSMainRow is now " << itsMSMainRow << endl;
 
         // Flush
         // itsMS->flush();   
-        //cout << "Exiting addData" << endl;
+        cout << "Exiting addData #2" << endl;
 
         delete[] flag_row__;
     }

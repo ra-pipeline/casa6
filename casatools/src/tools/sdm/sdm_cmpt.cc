@@ -3054,6 +3054,9 @@ namespace casac {
 
                     // Populate the State table.
                     try {
+                        infostream.str("");
+                        infostream << "populating the State table for this MAIN row" << endl;
+                        info(infostream.str());
                         fillState(v[i]);
                     } catch (ASDM2MSException e) {
                         // The State table could not be filled, then let's forget this Main table row.
@@ -3121,19 +3124,41 @@ namespace casac {
                         int32_t			numberOfMSMainRows	 = 0;
                         int32_t			numberOfIntegrations	 = 0;
                         int32_t			numberOfReadIntegrations = 0;
+
+                        infostream.str("");
+                        infostream << "total number of slices " << integrationSlices.size() << endl;
+                        info(infostream.str());
 	  
                         // For each slice of the BDF with a size approx equal to the required size
                         for ( unsigned int j = 0; j < integrationSlices.size(); j++ ) {
                             numberOfIntegrations = integrationSlices[j];
                             if (numberOfIntegrations) {
                                 infostream.str("");
-                                infostream << "ASDM Main row #" << mainRowIndex[i] << " - " << numberOfReadIntegrations  << " integrations done so far - the next " << numberOfIntegrations << " integrations produced " ;
+                                infostream << "starting on slice " << j << endl;
+                                infostream << "ASDM Main row #" << mainRowIndex[i] << " - " << numberOfReadIntegrations  << " integrations done so far - the next " << numberOfIntegrations << " integrations produced ";
+                                infostream << endl;
+                                info(infostream.str());
                                 vmsDataPtr = sdmBinData.getNextMSMainCols(numberOfIntegrations);
-
+                                infostream.str("");
+                                infostream << "retrived integrations into vmsDataPtr" << endl;
+                                info(infostream.str());
                                 msMainRowsInSubscanChecker.check(vmsDataPtr, v[i], mainRowIndex[i], absBDFpath);
+                                infostream.str("");
+                                infostream << "check returns" << endl;
+                                info(infostream.str());
+                                infostream.str("");
+                                infostream << "adding " << numberOfIntegrations << " to " << numberOfReadIntegrations << endl;
+                                infostream << " and " << vmsDataPtr->v_antennaId1.size() << " to " << numberOfMSMainRows << endl;
+                                info(infostream.str());
                                 numberOfReadIntegrations += numberOfIntegrations;
                                 numberOfMSMainRows += vmsDataPtr->v_antennaId1.size();
+                                if (numberOfMSMainRows > std::numeric_limits<unsigned int>::max()) {
+                                    cout << "number of rows will exceed the unsigned int limit on this call" << endl;
+                                }
+                                infostream.str("");
                                 fillMain(v[i], sdmBinData, vmsDataPtr, uvwCoords, effectiveBwPerDD_m, complexData,  mute, ac_xc_per_timestamp);
+                                infostream.str("");
+                                infostream << "finished with this slice ... ";
                                 infostream << vmsDataPtr->v_antennaId1.size()  << " MS Main rows." << endl;
                                 info(infostream.str());
                             }
