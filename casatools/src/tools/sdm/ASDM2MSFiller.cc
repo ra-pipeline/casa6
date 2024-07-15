@@ -808,7 +808,7 @@ namespace casac {
                                   vector<float *>           &correctedData_,
                                   vector<unsigned int>      &flag_ ) {
   
-        cout << "Entering addData #1" << endl;
+        cout << "Entering addData #1 " << endl;
 
         unsigned int theSize = time_.size();
         Bool *flag_row__  = new Bool[theSize];
