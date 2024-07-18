@@ -36,6 +36,7 @@ import subprocess
 
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict
 from casatasks import deconvolve, tclean, imstat
+from casatasks import casalog
 
 ###
 ### import check versions
