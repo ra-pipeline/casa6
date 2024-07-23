@@ -147,7 +147,8 @@ dminfo_gc = {'*1': {'COLUMNS': np.array(['ANTENNA_ID', 'FEED_ID', 'GAIN', 'INTER
 
 #################################################################################################
 # Main task
-def appendantab(vis=None, outvis=None, antab=None, overwrite=False):
+def appendantab(vis=None, outvis=None, antab=None, 
+                overwrite=False, append_tsys=True, append_gc=True):
 
     # get info from vis
     msmd.open(vis)
@@ -468,7 +469,7 @@ def get_timetuple(ts):
         tm_sec = float(ts.split(':')[2])
     return tm_hour, tm_min, tm_sec
 
-def process(infp, keys, pols, data, n_band, spws, first_time, last_time, ant_names):
+def process_tsys(infp, keys, pols, data, n_band, spws, first_time, last_time, ant_names):
     # Get the antenna name
     antenna_name = find_antenna(keys[0], ['SRC/SYS'])
     # Skip if no antenna name found
@@ -636,7 +637,7 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
             except RuntimeError:
                 pass
             if tsys and tsys[0] and tsys[0][0][0] == 'TSYS':
-                process(fp, tsys, pols, data, n_band, spws, first_time, last_time, ant_names)
+                process_tsys(fp, tsys, pols, data, n_band, spws, first_time, last_time, ant_names)
                 pass
             elif tsys and tsys[0] and tsys[0][0][0] == 'GAIN':
                 process_gc(fp, tsys, pols, data_gc, ant_names)
@@ -644,9 +645,9 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
             continue
         continue
     
-    # Create the subtable for syscal
-    create_syscal_subtable(data, outvis, spws)
-    create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time)
+    # Create the subtable for syscal if selected in params
+    if append_tsys: create_syscal_subtable(data, outvis, spws)
+    if append_gc: create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time)
 
 def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
     # Create the subtable for gain curve
