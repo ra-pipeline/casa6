@@ -10,13 +10,6 @@ import casatools
 msmd = casatools.msmetadata()
 tb = casatools.table()
 
-root = "/export/home/sazed/nschweig/import_casa_testing_py3/CASA6/ANTAB/casa-6.6.4-17-py3.10.el7/bin/"
-
-#idifile = root + "VLBA.idifits"
-idi2ms = root + "idi1.ms"
-antabfile = root + "n14c3.antab"
-idicopy = "idicopy.ms"
-
 desc = {'ANTENNA_ID': {'comment': 'ID of antenna in this array',
   'dataManagerGroup': 'StandardStMan',
   'dataManagerType': 'StandardStMan',
@@ -154,7 +147,7 @@ dminfo_gc = {'*1': {'COLUMNS': np.array(['ANTENNA_ID', 'FEED_ID', 'GAIN', 'INTER
 
 #################################################################################################
 # Main task
-def appendantab(vis=None, outvis=None, antab=None):
+def appendantab(vis=None, outvis=None, antab=None, overwrite=False):
 
     # get info from vis
     msmd.open(vis)
@@ -177,10 +170,12 @@ def appendantab(vis=None, outvis=None, antab=None):
     tb.close()
 
     # remove existing data copy
-    if os.path.exists(outvis):
+    if os.path.exists(outvis) and overwrite:
         print("REMOVING EXISTING COPY")
         shutil.rmtree(outvis)
-        
+    else os.path.exits(outvis) and not overwrite:
+        print("File ", outvis, " already exists, set overwrite=True or change outvis name")
+        return        
     # run the antab parsing and table filling
     shutil.copytree(vis, outvis)
     antab_interp(vis, outvis, antab, ant_names, n_band, spws,
