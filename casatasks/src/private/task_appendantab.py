@@ -180,7 +180,8 @@ def appendantab(vis=None, outvis=None, antab=None,
     # run the antab parsing and table filling
     shutil.copytree(vis, outvis)
     antab_interp(vis, outvis, antab, ant_names, n_band, spws,
-                    gc_interval, gc_time, first_time, last_time)
+                    gc_interval, gc_time, first_time, last_time,
+                    append_tsys, append_gc)
 
 
 
@@ -619,7 +620,8 @@ def process_gc(infp, keys, pols, data, ant_names):
     return
 
 def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
-                    gc_interval, gc_time, first_time, last_time):
+                    gc_interval, gc_time, first_time, last_time,
+                    append_tsys, append_gc):
     pols = []
     data = TSysTable()
     data_gc = GainCurveTable()
