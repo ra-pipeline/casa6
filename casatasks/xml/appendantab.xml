@@ -38,6 +38,33 @@ in the antab file.
         <value/>
     </param>
 
+    <param name="overwrite" type="bool">
+<shortdescription>Allow overwrite of outvis</shortdescription>
+<description>Allows the outvis file to be overwritten
+                     Default: False
+
+</description>
+        <value>False</value>
+    </param>
+
+    <param name="append_tsys" type="bool">
+<shortdescription>Append the SYSCAL subtable</shortdescription>
+<description>Use the information from the antab file to create and fill the SYSCAL subtable
+                     Default: True
+
+</description>
+        <value>True</value>
+    </param>
+
+    <param name="append_gc" type="bool">
+<shortdescription>Append the GAIN_CURVE subtable</shortdescription>
+<description>Use the information from the antab file to create and fill the GAIN_CURVE subtable
+                     Default: True
+
+</description>
+        <value>True</value>
+    </param>
+
 </input>
 <example>
 

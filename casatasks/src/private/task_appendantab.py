@@ -174,7 +174,7 @@ def appendantab(vis=None, outvis=None, antab=None,
     if os.path.exists(outvis) and overwrite:
         print("REMOVING EXISTING COPY")
         shutil.rmtree(outvis)
-    elif os.path.exits(outvis) and not overwrite:
+    elif os.path.exists(outvis) and not overwrite:
         print("File ", outvis, " already exists, set overwrite=True or change outvis name")
         return        
     # run the antab parsing and table filling
@@ -426,14 +426,14 @@ def mjd_to_date(mjd):
 
 def mjd_seconds(yy, mm, dd, d=0):
     if (mm < 3):
-	    yy -= 1
+        yy -= 1
         mm += 12
 
     dd += d
     b = 0
 
     if (yy>1582 or (yy==1582 and (mm>10 or (mm==10 and dd >= 15)))): 
-	    b = np.floor(yy/100.)
+        b = np.floor(yy/100.)
         b = 2 - b + int(b/4)
     
     val = np.floor(365.25*yy) + np.floor(30.6001*(mm+1)) + dd - 679006.0 + b
