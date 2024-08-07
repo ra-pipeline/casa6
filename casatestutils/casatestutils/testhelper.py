@@ -60,6 +60,16 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
 
     rval = True
 
+    rel_tol = abs_tol = 0.0
+    if mode == "both":
+        rel_tol = tolerance[0]
+        abs_tol = tolerance[1]
+        mode = "percentage"
+    elif mode == "percentage":
+        rel_tol = tolerance
+    else:
+        abs_tol = tolerance
+
     tb_local.open(referencetab)
     cnames = tb_local.colnames()
 
@@ -101,26 +111,25 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
                 if not (a==b).all():
                     for i in range(0,len(a)):
                         if (isinstance(a[i],float)):
-                            if ((mode=="percentage") and not math.isclose(a[i], b[i], rel_tol=tolerance)) or ((mode=="absolute") and not math.isclose(a[i], b[i], abs_tol=tolerance)):
+                            if not math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
                                 print("Reference file value: " + str(a[i]))
                                 print("Input file value: " + str(b[i]))
                                 if (mode=="percentage"):
-                                    print("Tolerance is {0}%; observed difference was {1} %".format (tolerance * 100, 100*abs(a[i]-b[i])/abs(a[i])))
-                                    rval = math.isclose(a[i], b[i], rel_tol=tolerance)
+                                    print("Tolerance is {0}%; observed difference was {1} %".format (rel_tol * 100, 100*abs(a[i]-b[i])/abs(a[i])))
                                 else:
-                                    print("Absolute tolerance is {0}; observed difference: {1}".format (tolerance, (abs(a[i]-b[i]))))
-                                    rval = math.isclose(a[i], b[i], abs_tol=tolerance)
+                                    print("Absolute tolerance is {0}; observed difference: {1}".format (abs_tol, (abs(a[i]-b[i]))))
+                                rval = math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol)
                                 differs = True
                                 break
                         elif (isinstance(a[i],int) or isinstance(a[i],np.int32)):
-                            if not math.isclose(a[i], b[i], abs_tol=tolerance):
+                            if not math.isclose(a[i], b[i], abs_tol=abs_tol):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
                                 print("Reference file value: " + str(a[i]))
                                 print("Input file value: " + str(b[i]))
-                                rval = math.isclose(a[i], b[i], abs_tol=tolerance)
+                                rval = math.isclose(a[i], b[i], abs_tol=abs_tol)
                                 differs = True
                                 break
                         elif (isinstance(a[i],str) or isinstance(a[i],np.bool_)):
@@ -140,33 +149,30 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
                             for j in range(0,len(a[i])):
                                 if differs: break
                                 if ((isinstance(a[i][j],float)) or (isinstance(a[i][j],int))):
-                                    if ((mode=="percentage") and not math.isclose(a[i][j], b[i][j], rel_tol=tolerance)) or ((mode=="absolute") and not math.isclose(a[i][j], b[i][j], abs_tol=tolerance)):
+                                    if not math.isclose(a[i][j], b[i][j], rel_tol=rel_tol, abs_tol=abs_tol):
                                         print("Column " + c + " differs")
                                         print("(Row,Element)=(" + str(j) + "," + str(i) + ")")
                                         print("Reference file value: " + str(a[i][j]))
                                         print("Input file value: " + str(b[i][j]))
                                         if (mode=="percentage"):
                                             print("Tolerance in % should be " + str(100*abs(a[i][j]-b[i][j])/abs(a[i][j])))
-                                            rval = math.isclose(a[i], b[i], rel_tol=tolerance)
                                         else:
                                             print("Absolute tolerance should be " + str(abs(a[i][j]-b[i][j])))
-                                            rval = math.isclose(a[i], b[i], abs_tol=tolerance)
+                                        rval = math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol)
                                         differs = True
                                         break
                                 elif (isinstance(a[i][j],list)) or (isinstance(a[i][j],np.ndarray)):
                                     it = range(0,len(a[i][j]))
                                     if mode=="percentage":
-                                        diff = np.abs(np.subtract(a[i][j], b[i][j])) > tolerance * np.abs(a[i][j])
+                                        diff = np.abs(np.subtract(a[i][j], b[i][j])) > rel_tol * np.abs(a[i][j])
                                         it = np.where(diff)[0]
                                     elif (mode=="absolute"):
-                                        diff = np.abs(np.subtract(a[i][j], b[i][j])) > tolerance
+                                        diff = np.abs(np.subtract(a[i][j], b[i][j])) > abs_tol
                                         it = np.where(diff)[0]
                                     for k in it:
                                         if differs: break
-                                        if ( ((mode=="percentage") and (abs(a[i][j][k]-b[i][j][k]) > tolerance*abs(a[i][j][k]))) \
-                                                 or ((mode=="absolute") and (abs(a[i][j][k]-b[i][j][k]) > tolerance)) \
-                                                 or ((mode=="phaseabsdeg") and (phasediffabsdeg(a[i][j][k],b[i][j][k])>tolerance)) \
-                                                 ):
+                                        if ( ((mode=="phaseabsdeg") and (phasediffabsdeg(a[i][j][k],b[i][j][k]) > abs_tol)) \
+                                                 or not math.isclose(a[i][j][k], b[i][j][k], rel_tol=rel_tol, abs_tol=abs_tol)):
                                             print("Column " + c + " differs")
                                             print("(Row,Channel,Corr)=(" + str(k) + "," + str(j) + "," + str(i) + ")")
                                             print("Reference file value: " + str(a[i][j][k]))
