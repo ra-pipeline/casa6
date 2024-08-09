@@ -41,7 +41,10 @@ append_data = "appendedData.ms"
 evn_ref = os.path.join(datapath, "appendantab_test.ms")
 data_copy = "dataCopy.ms"
 
-'''def compare_tsys(res, ref):
+
+### This was for some local testing will remove when passing in bamboo ###
+
+def compare_tsys(res):
     compare_table = {}
     result = True
     # get all the cols from result
@@ -53,19 +56,31 @@ data_copy = "dataCopy.ms"
     tb.close()
 
     # get all the cols from ref table
-    tb.open(ref + "/SYSCAL")
+    tb.open(evn_ref+ "/SYSCAL")
     ref_cols  = tb.colnames()
+    print("------------------------------------")
+    print(ref_cols)
     for col in ref_cols:
         if col not in compare_table:
             result = False
         
-        print(tb.getcol(ref) == compare_table[col])
+        print(col)
+        print(np.isclose(tb.getcol(col), compare_table[col], rtol=1e-6))
+        if col == "TSYS":
+            res = sorted(tb.getcol(col)[0])
+            orig = sorted(compare_table[col][0])
+            print("---------------------------")
+            #print(np.all(np.isclose(sorted(res[0]), sorted(orig[0]))))
+            for i, a in enumerate(res):
+                print('RES: ', a, ' || ORIG: ', orig[i])
+
         #diff = np.all(np.isclose(tb.getcol(ref), compare_table[col]))
         #if not diff:
         #    result = False
     tb.close()
 
-    return result'''
+    return False
+    
 
 class appendantab_test(unittest.TestCase):
 
@@ -98,8 +113,8 @@ class appendantab_test(unittest.TestCase):
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=True)
 
         # compare to ref syscal and gain_curve table
-        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL"))
-        self.assertTrue(th.compTables(append_data + "/GAIN_CURVE", evn_ref + "/GAIN_CURVE"))
+        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute'))
+        self.assertTrue(th.compTables(append_data + "/GAIN_CURVE", evn_ref + "/GAIN_CURVE", [], mode='absolute'))
 
     def test_appendGainCurve(self):
         """ Test appending just the GAIN_CURVE table """
@@ -109,7 +124,7 @@ class appendantab_test(unittest.TestCase):
         self.assertFalse(os.path.exists(append_data + "/SYSCAL"))
 
         # compare to ref gain_curve table
-        self.assertTrue(th.compTables(append_data + "/GAIN_CURVE", evn_ref + "/GAIN_CURVE"))
+        self.assertTrue(th.compTables(append_data + "/GAIN_CURVE", evn_ref + "/GAIN_CURVE", [], mode='absolute'))
 
     def test_appendSysCal(self):
         """ Test appending just the SYSCAL table """
@@ -119,8 +134,7 @@ class appendantab_test(unittest.TestCase):
         self.assertFalse(os.path.exists(append_data + "/GAIN_CURVE"))
 
         # compare to ref gain_curve table
-        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL"))
-        #self.assertTrue(compare_tsys(append_data, evn_ref))
+        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute'))
 
     def test_Overwrite(self):
         """ Test overwriting an existing table """

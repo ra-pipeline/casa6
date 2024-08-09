@@ -637,7 +637,8 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
             try:
                 tsys = read_keyfile(keys)
             except RuntimeError:
-                pass
+                print("\n", keys.getvalue(), file=sys.stderr)
+                raise RuntimeError('error parsing ANTAB file')
             if tsys and tsys[0] and tsys[0][0][0] == 'TSYS':
                 process_tsys(fp, tsys, pols, data, n_band, spws, first_time, last_time, ant_names)
                 pass
@@ -648,8 +649,10 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
         continue
     
     # Create the subtable for syscal if selected in params
-    if append_tsys: create_syscal_subtable(data, outvis, spws)
-    if append_gc: create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time)
+    if append_tsys: 
+        create_syscal_subtable(data, outvis, spws)
+    if append_gc: 
+        create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time)
 
 def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
     # Create the subtable for gain curve
@@ -717,6 +720,8 @@ def create_syscal_subtable(data, outvis, spws):
     SPW_ID = []
     TIME = []
     TSYS = [[],[]]
+    data.tsys_1 = np.asarray(data.tsys_1)
+    data.tsys_2 = np.asarray(data.tsys_2)
 
     # Fill the arrays
     for i in range(len(data.time)):
@@ -728,9 +733,12 @@ def create_syscal_subtable(data, outvis, spws):
             TIME.append(data.time[i])
             #TIME.append(ref_time + data.time[i]*86400)
             # Still need to figure out tsys...
-            idx = int(i/len(spws))
-            TSYS[0].append(data.tsys_1[idx][j])
-            TSYS[1].append(data.tsys_2[idx][j])
+            #idx = int(i / len(spws))
+            #TSYS[0].append(data.tsys_1[idx][j])
+            #TSYS[1].append(data.tsys_2[idx][j])
+    for i in range(len(data.tsys_1)):
+        TSYS[0].extend(data.tsys_1[i])
+        TSYS[1].extend(data.tsys_2[i])
 
     # Add the columns to the table
     tb.open(f'{outvis}/SYSCAL', nomodify=False)
