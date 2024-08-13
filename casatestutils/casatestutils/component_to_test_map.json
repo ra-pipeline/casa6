@@ -201,6 +201,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_appendantab",
+            "testType":"casatasks",
+            "maintainer":"Neal Schweighart",
+            "maintainerEmail":"nschweig@nrao.edu",
+            "testOptions":[],
+            "testGroup":["appendantab","Calibration"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_applycal",
             "testType":"casatasks",
             "maintainer":"George Moellenbrock",
