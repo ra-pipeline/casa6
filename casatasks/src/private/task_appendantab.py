@@ -489,7 +489,8 @@ def process_tsys(infp, keys, pols, data, n_band, spws, first_time, last_time, an
     spws = []
     spwmap = {}
     
-    update_map(pols, spws, spwmap, keys['INDEX'])
+    if 'INDEX' in keys:
+        update_map(pols, spws, spwmap, keys['INDEX'])
     if 'INDEX2' in keys:
         update_map(pols, spws, spwmap, keys['INDEX2'])
         pass
@@ -655,9 +656,14 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
         create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time)
 
 def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
-    # Create the subtable for gain curve
-    tb.create(f'{outvis}/GAIN_CURVE', desc_gc, dminfo=dminfo_gc)
-    tb.putkeyword('GAIN_CURVE', f'Table: {outvis}/GAIN_CURVE')
+    # If overwriting and subtable exists
+    if overwite and os.path.exists(f'{outvis}/GAIN_CURVE'):
+        print("Overwriting existint GAIN_CURVE subtable")
+        shutil.rmtree(f'{outvis}/GAIN_CURVE')
+    if not os.path.exits(f'{outvis}/GAIN_CURVE'):
+        # Create the subtable for gain curve
+        tb.create(f'{outvis}/GAIN_CURVE', desc_gc, dminfo=dminfo_gc)
+        tb.putkeyword('GAIN_CURVE', f'Table: {outvis}/GAIN_CURVE')
 
     # assemble columns
     ANTENNA_ID = []
@@ -686,6 +692,16 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
             SENSITIVITY[0].append(data.sens_1[i])
             SENSITIVITY[1].append(data.sens_2[i])
 
+    # If appending get existing cols and append values to it
+    if not overwite:
+        tb.open(f'{outvis}/GAIN_CURVE')
+        TIME = np.append(tb.getcol('TIME'), TIME)
+        ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
+        FEED_ID = np.append(tb.getcol('FEED_ID'), FEED_ID)
+        INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
+        TYPE = np.append(tb.getcol('TYPE'), TYPE)
+        NUM_POLY = np.append(tb.getcol('NUM_POLY'), NUM_POLY)
+
     # Add the columns to the table
     tb.open(f'{outvis}/GAIN_CURVE', nomodify=False)
     tb.addrows(len(ANTENNA_ID))
@@ -709,9 +725,20 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
 
 
 def create_syscal_subtable(data, outvis, spws):
-    # Create the subtable for syscal
-    tb.create(f'{outvis}/SYSCAL', desc, dminfo=dminfo)
-    tb.putkeyword('SYSCAL', f'Table: {outvis}/SYSCAL')
+    ### What to do if in append regime? ###
+    # If not overwriting then check if sys cal exists
+    # If overwriting then get rid of the existing subtable and create a new one
+    # If appending get the new indexs of added rows and apply to them?
+    # just use getcol, append to that, then putcol
+    
+    # If overwriting and subtable exists
+    if overwite and os.path.exists(f'{outvis}/SYSCAL'):
+        print("Overwriting existint SYSCAL subtable")
+        shutil.rmtree(f'{outvis}/SYSCAL')
+    if not os.path.exits(f'{outvis}/SYSCAL'):
+        # Create the subtable for syscal
+        tb.create(f'{outvis}/SYSCAL', desc, dminfo=dminfo)
+        tb.putkeyword('SYSCAL', f'Table: {outvis}/SYSCAL')
 
     # Assemble columns
     ANTENNA_ID = []
@@ -731,14 +758,18 @@ def create_syscal_subtable(data, outvis, spws):
             INTERVAL.append(data.time_interval[i])
             SPW_ID.append(int(j))
             TIME.append(data.time[i])
-            #TIME.append(ref_time + data.time[i]*86400)
-            # Still need to figure out tsys...
-            #idx = int(i / len(spws))
-            #TSYS[0].append(data.tsys_1[idx][j])
-            #TSYS[1].append(data.tsys_2[idx][j])
     for i in range(len(data.tsys_1)):
         TSYS[0].extend(data.tsys_1[i])
         TSYS[1].extend(data.tsys_2[i])
+
+    # If appending get existing cols and append values to it
+    if not overwite:
+        tb.open(f'{outvis}/SYSCAL')
+        TIME = np.append(tb.getcol('TIME'), TIME)
+        ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
+        INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
+        SPW_ID = np.append(tb.getcol('SPW_ID'), SPW_ID)
+        TSYS = np.append(tb.getcol('TSYS'), TSYS)
 
     # Add the columns to the table
     tb.open(f'{outvis}/SYSCAL', nomodify=False)
