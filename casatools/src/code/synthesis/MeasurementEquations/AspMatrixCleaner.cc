@@ -104,7 +104,9 @@ AspMatrixCleaner::AspMatrixCleaner():
   itsInitScaleSizes(0),
   //itsAspScaleSizes(0),
   //itsAspAmplitude(0),
-  itsNInitScales(5),
+  //itsNInitScales(5),
+  itsNInitScales(2),
+  //itsNInitScales(3),
   itsPsfWidth(0.0),
   itsOrigPsfWidth(0.0),
   itsUseZhang(false),
@@ -395,11 +397,31 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     binScaleSizes[4] = 19.5;*/
 
     // largestscale=100, method6
-    binScaleSizes[0] = 0.0;
+    /*binScaleSizes[0] = 0.0;
     binScaleSizes[1] = 15;
     binScaleSizes[2] = 25;
     binScaleSizes[3] = 50;
-    binScaleSizes[4] = 70;
+    binScaleSizes[4] = 70;*/
+
+    // itsPsfWidth = 80/3 = 26 method7
+    /*binScaleSizes[0] = 0.0;
+    binScaleSizes[1] = 10.0;
+    binScaleSizes[2] = 12.0;
+    binScaleSizes[3] = 15.0;
+    binScaleSizes[4] = 20.0;*/
+
+    // itsPsfWidth = 80/2 = 40 method8
+    /*binScaleSizes[0] = 0.0;
+    binScaleSizes[1] = 10.0;
+    binScaleSizes[2] = 20.0;
+    binScaleSizes[3] = 30.0;
+    binScaleSizes[4] = 40.0;*/
+
+    binScaleSizes[0] = 0.0;
+    binScaleSizes[1] = 3.0;
+    binScaleSizes[2] = 10.0;
+    binScaleSizes[3] = 15.0;
+    binScaleSizes[4] = 20.0;
 
   //
 
@@ -673,13 +695,16 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     //
 
     // Now update the residual image
-    // PSF * model
+    // PSF * model for aspclean
+    // PSF for wsclean
     Matrix<Complex> cWork;
     cWork = ((*itsXfr)*(itsScaleXfr)); //Asp's
     Matrix<Float> itsPsfConvScale = Matrix<Float>(psfShape_p);
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
     Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
+    
+    //Matrix<Float> psfSub = (*itsPsf)(blcPsf, trcPsf);
     Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
 
     /* debug info
@@ -700,7 +725,11 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     os <<LogIO::NORMAL << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
 
     // subtract the peak that we found from the dirty image
-    dirtySub -= scaleFactor * psfSub;
+    dirtySub -= scaleFactor * psfSub; //aspclean
+    //dirtySub -= itsGain * itsStrengthOptimum * sum(scaleSub) * psfSub; //try 1. does not work
+    //dirtySub -= itsGain * itsPeakResidual * psfSub; //try 2. Does not work. Diverge
+    //dirtySub -= itsGain * max(itsStrengthOptimum * scaleSub) * psfSub; //try 3. Does not work. Diverge.
+    //dirtySub -= itsGain * max(itsStrengthOptimum * scaleSub / sum(scaleSub)) * psfSub; // try 4. Does not work, Diverge. 
 
 
     // update peakres
@@ -834,9 +863,13 @@ Bool AspMatrixCleaner::destroyInitMasks()
 }
 
 
-float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
+float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf, const Matrix<Float>& m_psf)
 {
 	LogIO os( LogOrigin("AspMatrixCleaner","getPsfGaussianWidth",WHERE) );
+  
+  // set psf
+  itsPsf=new Matrix<Float>(m_psf.shape());
+  itsPsf->assign(m_psf);
 
   GaussianBeam beam;
   try
@@ -909,6 +942,7 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
   }*/
 
   // method 6
+  /*
   if (itsUserLargestScale > 0 && itsPsfWidth > itsUserLargestScale)
   	itsPsfWidth = floor(itsUserLargestScale / 8); 
   else
@@ -918,7 +952,12 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
     if (itsPsfWidth < 1)
   	  itsPsfWidth = 1.0;
   }
+  */
+  // method 7, for fitted psf aspen V2
+  itsPsfWidth = floor(itsPsfWidth / 3);
   
+  // method 8, for fitted psf aspen V2
+  //itsPsfWidth = floor(itsPsfWidth / 2);
 
   return itsPsfWidth;
 }
@@ -1100,7 +1139,10 @@ void AspMatrixCleaner::setInitScales()
   // if user does not provide the largest scale, use the default.
   if (itsUserLargestScale < 0)
   {
-    itsInitScaleSizes = {0.0f, itsPsfWidth, 2.0f*itsPsfWidth, 4.0f*itsPsfWidth, 8.0f*itsPsfWidth};
+    //itsInitScaleSizes = {0.0f, itsPsfWidth, 2.0f*itsPsfWidth, 4.0f*itsPsfWidth, 8.0f*itsPsfWidth};
+    itsInitScaleSizes = {0.0f, itsPsfWidth};
+    //itsInitScaleSizes = {0.0f, 7.0f, 25.0f};
+
     return;
   }
   else
@@ -1211,7 +1253,8 @@ void AspMatrixCleaner::setInitScaleXfrs(const Float width)
   }
   else
   {
-  	itsNInitScales = 5;
+  	//itsNInitScales = 5;
+	itsNInitScales = 2;
   	itsInitScaleSizes.resize(itsNInitScales, false);
     // shortest baseline approach below is no longer used (see CAS-940 in Jan 2022). Switched back to the original approach.
     // set initial scale sizes from power-law distribution with min scale=PsfWidth and max scale = c/nu/baseline
@@ -1560,7 +1603,7 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     if (itsNormMethod == 2)
       strengthOptimum *= sqrt(2 * M_PI *itsInitScaleSizes[optimumScale]); // this is needed if we also first normalize and then compare.
 
-    strengthOptimum /= normalization;
+    strengthOptimum /= normalization;  
     // cout << "normalization " << normalization << " strengthOptimum " << strengthOptimum << endl;
   }
 
@@ -2155,7 +2198,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
 	  //real_1d_array s = "[1,1]";
       //real_1d_array s = "[0.001,10]";
-	  double epsg = 1e-3;
+	  /*double epsg = 1e-3;
 	  double epsf = 1e-3;
 	  double epsx = 1e-3;
 	  ae_int_t maxits = 5;
@@ -2166,7 +2209,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 	  minlbfgsreport rep;
 	  alglib::minlbfgsoptimize(state, objfunc_alglib, NULL, (void *) ptrParam);
 	  minlbfgsresults(state, x, rep);
-	  double *x1 = x.getcontent();
+	  double *x1 = x.getcontent();*/
 	  //cout << "x1[0] " << x1[0] << " x1[1] " << x1[1] << endl;
 
 	  // end alglib bfgs optimization
@@ -2460,6 +2503,7 @@ void AspMatrixCleaner::switchedToHogbom(bool runlong)
 	LogIO os(LogOrigin("AspMatrixCleaner", "switchedToHogbom", WHERE));
 
   itsSwitchedToHogbom = true;
+  runlong = false;
 
   // if users set it, do not automatically switch to hogbom 
   // this makes G55 result even better 

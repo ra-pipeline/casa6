@@ -103,7 +103,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       itsCleaner.setPsf(tempMat);
       // Initial scales are unchanged and only need to be
       // computed when psf width is updated
-      const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()));
+      const Float width = itsCleaner.getPsfGaussianWidth(*(itsImages->psf()),tempMat);
       
 
       // Commented for now. We can consider save time later for roadrunner

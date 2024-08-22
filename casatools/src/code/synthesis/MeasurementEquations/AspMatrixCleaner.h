@@ -62,7 +62,7 @@ public:
   casacore::Int aspclean(casacore::Matrix<casacore::Float> & model, casacore::Bool doPlotProgress=false);
 
   // helper functions for ASP
-  float getPsfGaussianWidth(casacore::ImageInterface<casacore::Float>& psf);
+  float getPsfGaussianWidth(casacore::ImageInterface<casacore::Float>& psf, const casacore::Matrix<casacore::Float>& m_psf);
   void getLargestScaleSize(casacore::ImageInterface<casacore::Float>& psf);
 
   // Make an image of the specified scale by Gaussian
@@ -120,6 +120,7 @@ private:
   casacore::Block<casacore::Matrix<casacore::Float> > itsDirtyConvInitScales;
   casacore::Block<casacore::Matrix<casacore::Float> > itsInitScaleMasks;
   casacore::Block<casacore::Matrix<casacore::Float> > itsPsfConvInitScales;
+  casacore::CountedPtr<casacore::Matrix<casacore::Float> > itsPsf;
 
   using MatrixCleaner::itsIteration;
   using MatrixCleaner::itsStartingIter;
