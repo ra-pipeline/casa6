@@ -40,7 +40,7 @@ import numpy as np
 import pandas as pd
 import glob
 import tarfile
-from ipywidgets import interact
+#`from ipywidgets import interact
 
 # Instantiate all the required tools
 msmd = msmetadata()
@@ -194,8 +194,8 @@ def make_list(datadir='',showlist=True):
     for dirname in diroption:
         if os.path.exists(f'{dirname}_listobs_for_listMSdata'):
             os.system(f'rm -rf {dirname}_listobs_for_listMSdata')
-        os.system(f'mkdir {dirname}_listobs_for_listMSdata')
-        print(f'Created listobs output directory, {dirname}_listobs_for_listMSdata')
+        os.system(f'mkdir {dirname}_listobs')
+        print(f'Created listobs output directory, {dirname}_listobs')
 
 
     # __Run listobs on the MS data in the selected subdirectory__
@@ -223,6 +223,6 @@ def make_list(datadir='',showlist=True):
                 except:
                     print('{} is not valid MS'.format(vis))
 
-　　　   if validmslist:
-    　　　　 excludedlist = [x for x in datalist if x not in validmslist] 
-        　　create_htmltable(os.path.basename(subdir), validmslist, excludedlist)
+        if validmslist:
+            excludedlist = [x for x in datalist if x not in validmslist] 
+            create_htmltable(os.path.basename(subdir), validmslist, excludedlist)
