@@ -657,7 +657,7 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
 
 def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
     # If overwriting and subtable exists
-    if overwite and os.path.exists(f'{outvis}/GAIN_CURVE'):
+    if overwrite and os.path.exists(f'{outvis}/GAIN_CURVE'):
         print("Overwriting existint GAIN_CURVE subtable")
         shutil.rmtree(f'{outvis}/GAIN_CURVE')
     if not os.path.exits(f'{outvis}/GAIN_CURVE'):
@@ -693,7 +693,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
             SENSITIVITY[1].append(data.sens_2[i])
 
     # If appending get existing cols and append values to it
-    if not overwite:
+    if not overwrite:
         tb.open(f'{outvis}/GAIN_CURVE')
         TIME = np.append(tb.getcol('TIME'), TIME)
         ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
@@ -732,7 +732,7 @@ def create_syscal_subtable(data, outvis, spws):
     # just use getcol, append to that, then putcol
     
     # If overwriting and subtable exists
-    if overwite and os.path.exists(f'{outvis}/SYSCAL'):
+    if overwrite and os.path.exists(f'{outvis}/SYSCAL'):
         print("Overwriting existint SYSCAL subtable")
         shutil.rmtree(f'{outvis}/SYSCAL')
     if not os.path.exits(f'{outvis}/SYSCAL'):
@@ -763,7 +763,7 @@ def create_syscal_subtable(data, outvis, spws):
         TSYS[1].extend(data.tsys_2[i])
 
     # If appending get existing cols and append values to it
-    if not overwite:
+    if not overwrite:
         tb.open(f'{outvis}/SYSCAL')
         TIME = np.append(tb.getcol('TIME'), TIME)
         ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)

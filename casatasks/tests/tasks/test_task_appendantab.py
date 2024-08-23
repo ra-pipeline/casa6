@@ -138,7 +138,7 @@ class appendantab_test(unittest.TestCase):
 
     def test_Overwrite(self):
         """ Test overwriting an existing table """
-        # Don't overwite the data on the first run
+        # Don't overwrite the data on the first run
         appendantab(vis=data_copy, outvis=data_copy, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
 
         # No subtables should be created
