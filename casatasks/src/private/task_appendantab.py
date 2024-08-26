@@ -181,7 +181,7 @@ def appendantab(vis=None, outvis=None, antab=None,
     shutil.copytree(vis, outvis)
     antab_interp(vis, outvis, antab, ant_names, n_band, spws,
                     gc_interval, gc_time, first_time, last_time,
-                    append_tsys, append_gc)
+                    append_tsys, append_gc, overwrite)
 
 
 
@@ -622,7 +622,7 @@ def process_gc(infp, keys, pols, data, ant_names):
 
 def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
                     gc_interval, gc_time, first_time, last_time,
-                    append_tsys, append_gc):
+                    append_tsys, append_gc, overwrite):
     pols = []
     data = TSysTable()
     data_gc = GainCurveTable()
@@ -651,11 +651,11 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
     
     # Create the subtable for syscal if selected in params
     if append_tsys: 
-        create_syscal_subtable(data, outvis, spws)
+        create_syscal_subtable(data, outvis, spws, overwrite)
     if append_gc: 
-        create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time)
+        create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time, overwrite)
 
-def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
+def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrite):
     # If overwriting and subtable exists
     if overwrite and os.path.exists(f'{outvis}/GAIN_CURVE'):
         print("Overwriting existint GAIN_CURVE subtable")
@@ -724,7 +724,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time):
     tb.close()
 
 
-def create_syscal_subtable(data, outvis, spws):
+def create_syscal_subtable(data, outvis, spws, overwrite):
     ### What to do if in append regime? ###
     # If not overwriting then check if sys cal exists
     # If overwriting then get rid of the existing subtable and create a new one
