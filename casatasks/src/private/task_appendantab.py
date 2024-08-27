@@ -660,7 +660,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
     if overwrite and os.path.exists(f'{outvis}/GAIN_CURVE'):
         print("Overwriting existint GAIN_CURVE subtable")
         shutil.rmtree(f'{outvis}/GAIN_CURVE')
-    if not os.path.exits(f'{outvis}/GAIN_CURVE'):
+    if not os.path.exists(f'{outvis}/GAIN_CURVE'):
         # Create the subtable for gain curve
         tb.create(f'{outvis}/GAIN_CURVE', desc_gc, dminfo=dminfo_gc)
         tb.putkeyword('GAIN_CURVE', f'Table: {outvis}/GAIN_CURVE')
@@ -693,7 +693,8 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
             SENSITIVITY[1].append(data.sens_2[i])
 
     # If appending get existing cols and append values to it
-    if not overwrite:
+    tb.open(f'{outvis}/GAIN_CURVE')
+    if not overwrite and tb.nrows() > 0:
         tb.open(f'{outvis}/GAIN_CURVE')
         TIME = np.append(tb.getcol('TIME'), TIME)
         ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
@@ -701,6 +702,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
         INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
         TYPE = np.append(tb.getcol('TYPE'), TYPE)
         NUM_POLY = np.append(tb.getcol('NUM_POLY'), NUM_POLY)
+    tb.close()
 
     # Add the columns to the table
     tb.open(f'{outvis}/GAIN_CURVE', nomodify=False)
@@ -735,7 +737,7 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
     if overwrite and os.path.exists(f'{outvis}/SYSCAL'):
         print("Overwriting existint SYSCAL subtable")
         shutil.rmtree(f'{outvis}/SYSCAL')
-    if not os.path.exits(f'{outvis}/SYSCAL'):
+    if not os.path.exists(f'{outvis}/SYSCAL'):
         # Create the subtable for syscal
         tb.create(f'{outvis}/SYSCAL', desc, dminfo=dminfo)
         tb.putkeyword('SYSCAL', f'Table: {outvis}/SYSCAL')
@@ -762,22 +764,26 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
         TSYS[0].extend(data.tsys_1[i])
         TSYS[1].extend(data.tsys_2[i])
 
-    # If appending get existing cols and append values to it
-    if not overwrite:
-        tb.open(f'{outvis}/SYSCAL')
+    # If appending get existing cols and append values to it also check if empty
+    tb.open(f'{outvis}/SYSCAL')
+    if not overwrite and tb.nrows() > 0:
         TIME = np.append(tb.getcol('TIME'), TIME)
         ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
         INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
-        SPW_ID = np.append(tb.getcol('SPW_ID'), SPW_ID)
-        TSYS = np.append(tb.getcol('TSYS'), TSYS)
+        SPW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPW_ID)
+        TSYS[0] = np.append(tb.getcol('TSYS')[0], TSYS[0])
+        TSYS[1] = np.append(tb.getcol('TSYS')[1], TSYS[1])
+    tb.close()
+
 
     # Add the columns to the table
     tb.open(f'{outvis}/SYSCAL', nomodify=False)
+
     tb.addrows(len(TIME))
     tb.putcol('TIME', TIME)
     tb.putcol('ANTENNA_ID', ANTENNA_ID)
     tb.putcol('INTERVAL', INTERVAL)
     tb.putcol('SPECTRAL_WINDOW_ID', SPW_ID)
-    tb.putcol('TSYS', TSYS)
+    #tb.putcol('TSYS', TSYS)
     #tb.flush()
     tb.close()
