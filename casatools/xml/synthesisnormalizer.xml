@@ -114,8 +114,17 @@ This is used to construct {\tt synthesisnormalizer} tool.
 <input/>
 
 <returns type="bool"/>
-</method>
+   </method>
+   
+<method name="makepsfbeamset" type="function">
+   <shortdescription>make the psf beamset and store it in the psf image</shortdescription>
 
+<description>
+</description>
+<input/>
+
+<returns type="bool"/>
+</method>
 
 
    <method name="normalizeprimarybeam" type="function">
@@ -132,7 +141,12 @@ This is used to construct {\tt synthesisnormalizer} tool.
 
    <method name="divideresidualbyweight" type="function">
    <shortdescription>Divide residual by weight</shortdescription>
-
+   <input>
+     <param type="bool" name="singledish">
+       <shortdescription>True if the method tries to handle single dish images.</shortdescription>
+       <value>false</value>
+     </param>
+   </input>
 <description>
 </description>
 <input/>

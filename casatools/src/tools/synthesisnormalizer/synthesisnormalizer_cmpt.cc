@@ -154,7 +154,16 @@ bool synthesisnormalizer::gatherresidual()
   }
   return rstat;
 }
-
+bool synthesisnormalizer::makepsfbeamset() {
+  Bool rstat(false);
+  try {
+    itsNormalizer->makePSFBeamset();
+    rstat = true;
+  } catch (AipsError x) {
+    RETHROW(x);
+  }
+  return rstat;
+}
   bool synthesisnormalizer::normalizeprimarybeam()
 {
   Bool rstat(false);
@@ -167,11 +176,15 @@ bool synthesisnormalizer::gatherresidual()
   return rstat;
 }
 
-  bool synthesisnormalizer::divideresidualbyweight()
+  bool synthesisnormalizer::divideresidualbyweight(bool singledish)
 {
   Bool rstat(false);
   try {
+    if (singledish) {
+        itsNormalizer->divideResidualByWeightSD();
+    } else {
 	itsNormalizer->divideResidualByWeight( );
+    }
 	rstat=true;
   } catch  (AipsError x) {
     RETHROW(x);
