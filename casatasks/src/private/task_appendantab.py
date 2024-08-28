@@ -150,6 +150,11 @@ dminfo_gc = {'*1': {'COLUMNS': np.array(['ANTENNA_ID', 'FEED_ID', 'GAIN', 'INTER
 def appendantab(vis=None, outvis=None, antab=None, 
                 overwrite=False, append_tsys=True, append_gc=True):
 
+    # disallow writing to the input vis
+    if vis == outvis:
+        print("Please provide a path for outvis different to the input vis")
+        return
+    
     # get info from vis
     msmd.open(vis)
     ant_names = msmd.antennastations()
@@ -685,8 +690,6 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
             INTERVAL.append(gc_interval)
             TYPE.append(str(data.y_typ[i]))
             NUM_POLY.append(data.nterm[i])
-            # ASK GEORGE ABOUT THIS. SHAPE OF EACH ELEMENT VARIES
-            # Might be an existing bug...
             GAIN.append(data.gain[i])
             SPECTRAL_WINDOW_ID.append(int(j))
             SENSITIVITY[0].append(data.sens_1[i])
@@ -702,6 +705,10 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
         INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
         TYPE = np.append(tb.getcol('TYPE'), TYPE)
         NUM_POLY = np.append(tb.getcol('NUM_POLY'), NUM_POLY)
+        GAIN = tb.getcol('GAIN').extend(GAIN)
+        SPECTRAL_WINDOW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPECTRAL_WINDOW_ID)
+        SENSITIVITY[0] = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
+        SENSITIVITY[1] = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
     tb.close()
 
     # Add the columns to the table
@@ -775,7 +782,6 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
         TSYS[1] = np.append(tb.getcol('TSYS')[1], TSYS[1])
     tb.close()
 
-
     # Add the columns to the table
     tb.open(f'{outvis}/SYSCAL', nomodify=False)
 
@@ -784,6 +790,6 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
     tb.putcol('ANTENNA_ID', ANTENNA_ID)
     tb.putcol('INTERVAL', INTERVAL)
     tb.putcol('SPECTRAL_WINDOW_ID', SPW_ID)
-    #tb.putcol('TSYS', TSYS)
+    tb.putcol('TSYS', TSYS)
     #tb.flush()
     tb.close()
