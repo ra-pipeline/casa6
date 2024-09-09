@@ -186,6 +186,12 @@ int BaselineTable::getFPar(uInt irow, uInt ipol) const
   return static_cast<int>(fpar[ipol]);
 }
 
+int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
+{
+  Matrix<Int> fparsin = fparCol_.get(irow);
+  return static_cast<int>(fparsin(ipol, fparsin[ipol].size()-1));
+}
+
 void BaselineTable::setbasedata(uInt irow, uInt scanno, uInt beamno, uInt antno, 
 				uInt ifno, uInt freqid, Double time)
 {

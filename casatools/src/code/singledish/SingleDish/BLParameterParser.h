@@ -178,7 +178,7 @@ protected:
 
 }; // class BLParameterParser -END
 
-struct BLIdSet {};
+//struct BLIdSet {};
 
 class BLTableParser : public BLParameterParser {
  public:

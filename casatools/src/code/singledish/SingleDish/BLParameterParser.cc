@@ -292,6 +292,8 @@ void BLTableParser::initialize()
 uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type, 
                                      uInt const irow, uInt const ipol)
 {
+  LogIO os(_ORIGIN);
+  os << "GetTypeOrder : start" << LogIO::POST;
   switch (baseline_type)
   {
   case BaselineType_kPolynomial:
@@ -309,8 +311,12 @@ uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type,
     }
   case BaselineType_kSinusoid:
   {
+    os << "GetTypeOrder : sinusoid" << LogIO::POST;
+    os << "GetTypeOrder : " << bt_->getFPar(irow, ipol, BaselineType_kSinusoid) << LogIO::POST;
     // TODO: revisit this line in CAS-13671
-    return static_cast<uint16_t>(bt_->getFPar(irow, ipol));
+    return static_cast<uint16_t>(bt_->getFPar(irow, ipol, BaselineType_kSinusoid));
+    // TODO: revisit this line in CAS-13671
+    //return static_cast<uint16_t>(bt_->getFPar(irow, ipol));
     break;
   }
 // Previous comment:
@@ -320,10 +326,13 @@ uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type,
   default:
     throw(AipsError("Unsupported baseline type."));
   }
+  os << "GetTypeOrder : gettypeorder end" << LogIO::POST;
 }
 
 void BLTableParser::parse()
 {
+  LogIO os(_ORIGIN);
+  os << "BLTableParser::parse::begin" << LogIO::POST;
   uInt const npol = 2;
   size_t nrow = bt_->nrow();
   std::map<string, std::map<double, uInt> > sorted;
@@ -472,7 +481,9 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
                                          Vector<size_t> &boundary,
                                          std::vector<bool> &masklist,
                                          BLParameterSet &bl_param)
-{
+{  
+  LogIO os(_ORIGIN);
+  os << "GetFitParameterByIdx:477" << LogIO::POST;
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
   size_t const type = bt_->getBaselineType(idx, ipol);
@@ -496,7 +507,26 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
     coeff.resize(bl_param.npiece * 4);
     for (size_t i = 0; i < coeff.size(); ++i) {
       coeff[i] = bt_->getResult(idx).row(ipol)[i];
-    }
+    }    
+    break;
+    case BaselineType_kSinusoid:
+      bl_param.nwave.reserve(fpar.size());
+      std::copy(fpar.begin(), fpar.end(), std::back_inserter(bl_param.nwave));
+      for(auto i : bl_param.nwave){
+        os << "NWAWE" << i << LogIO::POST;
+      }
+      //bl_param.nwave = static_cast<vector<size_t> >(fpar.tovector());
+      //bl_param.nwave = fpar.tovector();
+      if (bl_param.nwave[0] == 0) 
+        coeff.resize(bl_param.nwave.size() * 2 - 1);
+      else
+        coeff.resize(bl_param.nwave.size() * 2);
+      for (size_t i = 0; i < coeff.size(); ++i){
+        coeff[i] = bt_->getResult(idx).row(ipol)[i];
+      }
+      for(auto i : coeff){
+        os << "COEFF" << i << LogIO::POST;
+      }    
     break;
   default:
     throw(AipsError("Unsupported baseline type."));
