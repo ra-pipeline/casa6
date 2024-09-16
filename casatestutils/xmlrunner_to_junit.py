@@ -105,6 +105,7 @@ def convert(filename, outfile):
         runtime = runtime + float(root.attrib['time'])
 
         for i in range(len(root)):
+
             if not root[i].attrib: continue
             #print(root[i].attrib)
             s_elem1 = ET.SubElement(element1, 'testcase')
@@ -112,8 +113,8 @@ def convert(filename, outfile):
             s_elem1.set('name', "{}.{}".format(root[i].attrib['classname'],root[i].attrib['name']))
             s_elem1.set('time', root[i].attrib['time'])
 
-            if len(root[i].getchildren()) != 0:
-                for child in root[i].getchildren():
+            if len(list(root[i])) != 0:
+                for child in list(root[i]):
                     if child.attrib['type'] == 'skip':
                         ss_elem1 = ET.SubElement(s_elem1, 'skipped')
                         skipped = skipped + 1
