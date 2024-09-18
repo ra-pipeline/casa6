@@ -278,7 +278,7 @@ public:
    Pressure difference between the boundaries of the (n+1)-th layer (DP_n+1) will
    be DP_n**DP1. */
   
-  Pressure getPressureStepFactor() const { return pressureStepFactor_; }
+  // Pressure getPressureStepFactor() const { return pressureStepFactor_; }
 
   /** Accessor to the ground altitude of site (length units) */
   Length getAltitude() const { return altitude_; }

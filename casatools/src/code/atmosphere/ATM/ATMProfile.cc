@@ -1721,7 +1721,7 @@ unsigned int AtmProfile::mkAtmProfile()
   double dt = tropoLapseRate_; // TODO implementer des unites (K/km) ici localement
   double prLimit;
   double minmin;
-  unsigned int seasonal_diurnal;
+  unsigned int seasonal_diurnal = 0;
 
   if(dp<5.0 || dp>12.5){dp = 10.0; std::cout << "ATMProfile WARNING: Primary Pressure step fixed to 10 mb for numerical reasons" << std::endl; }
   if(dp1<1.074 || dp1 > 1.076 ){dp = 1.075; std::cout << "ATMProfile WARNING: Pressure Step factor fixed to 1.075 for numerical reasons" << std::endl; }
