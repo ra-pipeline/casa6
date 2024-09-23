@@ -29,6 +29,13 @@
 #include <iostream>
 #include <math.h>
 
+#include <string>
+#include <vector>
+#include <fstream>
+#include <string.h>
+#include <stdlib.h>
+#include <iomanip>
+
 using namespace std;
 
 using std::cout;
@@ -46,129 +53,186 @@ ATM_NAMESPACE_BEGIN
     // rmRefractiveIndex();  // nonexistent method
   }
 
-  std::complex<double> RefractiveIndex::getRefractivity_o2(double temperature, double pressure, double wvpressure, double frequency){
 
-    static const double abun_18o=0.0020439;
-    static const double abun_17o=0.0003750;
-    static const double o2_mixing_ratio=0.2092;
+std::complex<double> RefractiveIndex::getRefractivity_o2(double temperature, double pressure, double wvpressure, double frequency){
+    unsigned int species_16o16o=1; unsigned int species_16o16o_vib=2; unsigned int species_16o18o=3;   unsigned int species_16o17o=4;
+    return (mkEarthSpecificRefractivity(species_16o16o,temperature,pressure,wvpressure,frequency)
+	    +mkEarthSpecificRefractivity(species_16o16o_vib,temperature,pressure,wvpressure,frequency)
+	    +mkEarthSpecificRefractivity(species_16o18o,temperature,pressure,wvpressure,frequency)
+	    +mkEarthSpecificRefractivity(species_16o17o,temperature,pressure,wvpressure,frequency))
+    *0.2092*pressure*100.0/(1.380662e-23*temperature);   //  static const double o2_mixing_ratio=0.2092;
+}
 
-    std::complex<double> ccc = (mkSpecificRefractivity_16o16o(temperature,pressure,wvpressure,frequency)*(1.0-2.0*(abun_18o+abun_17o))*
-			   (1.0-exp(-1556.38*1.43/temperature))+
-			   mkSpecificRefractivity_16o16o_vib(temperature,pressure,wvpressure,frequency)*(1.0-2.0*(abun_18o+abun_17o))*
-			   exp(-1556.38*1.43/temperature)
-			   +mkSpecificRefractivity_16o18o(temperature,pressure,wvpressure,frequency)*2.0*abun_18o
-			   +mkSpecificRefractivity_16o17o(temperature,pressure,wvpressure,frequency)*2.0*abun_17o
-			   )*o2_mixing_ratio*pressure*100.0/(1.380662e-23*temperature);
-
-    //      if(frequency<143&&frequency>142.21){cout << "O2: " << frequency << "  " << ccc << "  " << pressure <<  endl;}
-
-    return ccc;
-
+std::complex<double> RefractiveIndex::getRefractivity_16o16o(double temperature, double pressure, double wvpressure, double frequency){
+  unsigned int species_16o16o=1;
+  return mkEarthSpecificRefractivity(species_16o16o,temperature,pressure,wvpressure,frequency)
+    *0.2092*pressure*100.0/(1.380662e-23*temperature);   //  static const double o2_mixing_ratio=0.2092;
   }
+
+std::complex<double> RefractiveIndex::getRefractivity_16o16o_vib(double temperature, double pressure, double wvpressure, double frequency){
+  unsigned int species_16o16o_vib=2;
+  return mkEarthSpecificRefractivity(species_16o16o_vib,temperature,pressure,wvpressure,frequency)
+    *0.2092*pressure*100.0/(1.380662e-23*temperature);   //  static const double o2_mixing_ratio=0.2092;
+  }
+
+std::complex<double> RefractiveIndex::getRefractivity_16o18o(double temperature, double pressure, double wvpressure, double frequency){
+  unsigned int species_16o18o=3;
+  return mkEarthSpecificRefractivity(species_16o18o,temperature,pressure,wvpressure,frequency)
+    *0.2092*pressure*100.0/(1.380662e-23*temperature);   //  static const double o2_mixing_ratio=0.2092;
+  }
+
+std::complex<double> RefractiveIndex::getRefractivity_16o17o(double temperature, double pressure, double wvpressure, double frequency){
+  unsigned int species_16o17o=4;
+  return mkEarthSpecificRefractivity(species_16o17o,temperature,pressure,wvpressure,frequency)
+    *0.2092*pressure*100.0/(1.380662e-23*temperature);   //  static const double o2_mixing_ratio=0.2092;
+  }
+
 
   std::complex<double> RefractiveIndex::getRefractivity_o2(double temperature,double pressure,double wvpressure,
 						      double frequency,double width,unsigned int n)
-  {
-    std::complex<double> average(0.0,0.0);
-    double newfreq;
+  { std::complex<double> average(0.0,0.0); double newfreq;
     for(unsigned int i=0; i<n; i++){
-      if(n==1){
-	newfreq=frequency;
-      }else{
-	newfreq=frequency-(width/2.0)+(width/(n-1))*i;
-      }
+      if(n==1){newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i;}
       average=average+getRefractivity_o2(temperature,pressure,wvpressure,newfreq);
     }
     std::complex<double> averagen(real(average)/n,imag(average)/n);
-    return averagen;
-  }
+    return averagen;}
 
-
-
-  std::complex<double> RefractiveIndex::getRefractivity_h2o(double temperature, double pressure, double wvpressure, double frequency){
-
-    static const double abun_18o=0.0020439;
-    static const double abun_17o=0.0003750;
-    static const double abun_D=0.000298444;
-    static const double mmol_h2o=18.005059688;
-
-    return (mkSpecificRefractivity_hh16o(temperature,pressure,wvpressure,frequency)*(1-abun_18o-abun_17o-2.0*abun_D)*
-	    (1.0-exp(-2322.92/temperature))+
-	    mkSpecificRefractivity_hh16o_v2(temperature,pressure,wvpressure,frequency)*(1-abun_18o-abun_17o-2.0*abun_D)*
-	    exp(-2322.92/temperature)+
-	    mkSpecificRefractivity_hh18o(temperature,pressure,wvpressure,frequency)*abun_18o+
-	    mkSpecificRefractivity_hh17o(temperature,pressure,wvpressure,frequency)*abun_17o+  //)* //+
-            mkSpecificRefractivity_hdo(temperature,pressure,frequency)*2.0*abun_D)*
-      (6.023e23*wvpressure*217.0/(temperature*mmol_h2o));
-  }
-
-  std::complex<double> RefractiveIndex::getRefractivity_h2o(double temperature,double pressure,double wvpressure,
-						       double frequency,double width,unsigned int n)
-  {
-    std::complex<double> average(0.0,0.0);
-    double newfreq;
+  std::complex<double> RefractiveIndex::getRefractivity_16o16o(double temperature,double pressure,double wvpressure,
+						      double frequency,double width,unsigned int n)
+  { std::complex<double> average(0.0,0.0); double newfreq;
     for(unsigned int i=0; i<n; i++){
-      if(n==1){
-	newfreq=frequency;
-      }else{
-	newfreq=frequency-(width/2.0)+(width/(n-1))*i;
-      }
+      if(n==1){newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i;}
+      average=average+getRefractivity_16o16o(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;}
+
+  std::complex<double> RefractiveIndex::getRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,
+						      double frequency,double width,unsigned int n)
+  { std::complex<double> average(0.0,0.0); double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i;}
+      average=average+getRefractivity_16o16o_vib(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;}
+
+std::complex<double> RefractiveIndex::getRefractivity_16o18o(double temperature,double pressure,double wvpressure,
+						      double frequency,double width,unsigned int n)
+  { std::complex<double> average(0.0,0.0); double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i;}
+      average=average+getRefractivity_16o18o(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;}
+
+  std::complex<double> RefractiveIndex::getRefractivity_16o17o(double temperature,double pressure,double wvpressure,
+						      double frequency,double width,unsigned int n)
+  { std::complex<double> average(0.0,0.0); double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i;}
+      average=average+getRefractivity_16o17o(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;}
+
+
+
+
+std::complex<double> RefractiveIndex::getRefractivity_h2o(double temperature, double pressure, double wvpressure, double frequency){
+    unsigned int species_hh16o=11; unsigned int species_hh16ov2=12; unsigned int species_hh18o=13;
+    unsigned int species_hh17o=14; unsigned int species_hdo=15;
+    return (mkEarthSpecificRefractivity(species_hh16o,temperature,pressure,wvpressure,frequency)
+	    +mkEarthSpecificRefractivity(species_hh16ov2,temperature,pressure,wvpressure,frequency)
+	    +mkEarthSpecificRefractivity(species_hh18o,temperature,pressure,wvpressure,frequency)
+	    +mkEarthSpecificRefractivity(species_hh17o,temperature,pressure,wvpressure,frequency)
+	    +mkEarthSpecificRefractivity(species_hdo,temperature,pressure,frequency))
+            *(6.023e23*wvpressure*217.0/(temperature*18.005059688));    //    static const double mmol_h2o=18.005059688;
+  }
+  std::complex<double> RefractiveIndex::getRefractivity_h2o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n){
+    std::complex<double> average(0.0,0.0);   double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){ newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i; }
       average=average+getRefractivity_h2o(temperature,pressure,wvpressure,newfreq);
     }
     std::complex<double> averagen(real(average)/n,imag(average)/n);
     return averagen;
   }
 
-
-  std::complex<double> RefractiveIndex::getSpecificRefractivity_o3(double temperature, double pressure, double frequency){
-
-    static const double abun_18o=0.0020439;
-    static const double abun_17o=0.0003750;
-    static const double Tex_nu2=1009.5;   //(in Kelvin)  Degeneracy=1  http://www.cfa.harvard.edu/hitran/vibrational.html
-    static const double Tex_nu1=1588.41;  //(in Kelvin)  Degeneracy=1
-    static const double Tex_nu3=1500.48;  //(in Kelvin)  Degeneracy=1
-
-
-    double pob_v2=exp(-Tex_nu2/temperature);
-    double pob_v1=exp(-Tex_nu1/temperature);
-    double pob_v3=exp(-Tex_nu3/temperature);
-
-
-    std::complex<double> ccc =
-      ((1-pob_v2-pob_v1-pob_v3)/(1.0+3.0*(abun_18o+abun_17o)))*
-      (
-       mkSpecificRefractivity_16o16o16o(temperature,pressure,frequency)
-       +mkSpecificRefractivity_16o16o17o(temperature,pressure,frequency)*(2*abun_17o)
-       +mkSpecificRefractivity_16o16o18o(temperature,pressure,frequency)*(2*abun_18o)
-       +mkSpecificRefractivity_16o17o16o(temperature,pressure,frequency)*(abun_17o)
-       +mkSpecificRefractivity_16o18o16o(temperature,pressure,frequency)*(abun_18o)
-       )
-      +mkSpecificRefractivity_16o16o16o_v2(temperature,pressure,frequency)*pob_v2
-      +mkSpecificRefractivity_16o16o16o_v1(temperature,pressure,frequency)*pob_v1
-      +mkSpecificRefractivity_16o16o16o_v3(temperature,pressure,frequency)*pob_v3;    //m^2
-
-    //cout << "temperature=" << temperature << " pob_v2=" << pob_v2 << endl;
-
-    return ccc;
-
+  std::complex<double> RefractiveIndex::getRefractivity_hh16o(double temperature, double pressure, double wvpressure, double frequency){
+    return getEarthSpecificRefractivity_hh16o(temperature, pressure, wvpressure, frequency)
+      *(6.023e23*wvpressure*217.0/(temperature*18.005059688));    //    static const double mmol_h2o=18.005059688;
   }
-
-  std::complex<double> RefractiveIndex::getSpecificRefractivity_o3(double temperature,double pressure,double frequency,
-							      double width,unsigned int n)
-  {
-    std::complex<double> average(0.0,0.0);
-    double newfreq;
+  std::complex<double> RefractiveIndex::getRefractivity_hh16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n){
+    std::complex<double> average(0.0,0.0);   double newfreq;
     for(unsigned int i=0; i<n; i++){
-      if(n==1){
-	newfreq=frequency;
-      }else{
-	newfreq=frequency-(width/2.0)+(width/(n-1))*i;
-      }
-      average=average+getSpecificRefractivity_o3(temperature,pressure,newfreq);
+      if(n==1){ newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i; }
+      average=average+getRefractivity_hh16o(temperature,pressure,wvpressure,newfreq);
     }
     std::complex<double> averagen(real(average)/n,imag(average)/n);
     return averagen;
   }
+
+  std::complex<double> RefractiveIndex::getRefractivity_hh16ov2(double temperature, double pressure, double wvpressure, double frequency){
+    return getEarthSpecificRefractivity_hh16ov2(temperature, pressure, wvpressure, frequency)
+      *(6.023e23*wvpressure*217.0/(temperature*18.005059688));    //    static const double mmol_h2o=18.005059688;
+  }
+  std::complex<double> RefractiveIndex::getRefractivity_hh16ov2(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n){
+    std::complex<double> average(0.0,0.0);   double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){ newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i; }
+      average=average+getRefractivity_hh16ov2(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;
+  }
+
+  std::complex<double> RefractiveIndex::getRefractivity_hh18o(double temperature, double pressure, double wvpressure, double frequency){
+    return getEarthSpecificRefractivity_hh18o(temperature, pressure, wvpressure, frequency)
+      *(6.023e23*wvpressure*217.0/(temperature*18.005059688));    //    static const double mmol_h2o=18.005059688;
+  }
+/*  std::complex<double> RefractiveIndex::getRefractivity_hh18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n){
+    std::complex<double> average(0.0,0.0);   double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){ newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i; }
+      average=average+getRefractivity_hh18o(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;
+    }*/
+
+  std::complex<double> RefractiveIndex::getRefractivity_hh17o(double temperature, double pressure, double wvpressure, double frequency){
+    return getEarthSpecificRefractivity_hh17o(temperature, pressure, wvpressure, frequency)
+      *(6.023e23*wvpressure*217.0/(temperature*18.005059688));    //    static const double mmol_h2o=18.005059688;
+  }
+  std::complex<double> RefractiveIndex::getRefractivity_hh17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n){
+    std::complex<double> average(0.0,0.0);   double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){ newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i; }
+      average=average+getRefractivity_hh17o(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;
+  }
+
+  std::complex<double> RefractiveIndex::getRefractivity_hdo(double temperature, double pressure, double wvpressure, double frequency){
+    return getEarthSpecificRefractivity_hdo(temperature, pressure, wvpressure, frequency)
+      *(6.023e23*wvpressure*217.0/(temperature*18.005059688));    //    static const double mmol_h2o=18.005059688;
+  }
+  std::complex<double> RefractiveIndex::getRefractivity_hdo(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n){
+    std::complex<double> average(0.0,0.0);   double newfreq;
+    for(unsigned int i=0; i<n; i++){
+      if(n==1){ newfreq=frequency; }else{ newfreq=frequency-(width/2.0)+(width/(n-1))*i; }
+      average=average+getRefractivity_hdo(temperature,pressure,wvpressure,newfreq);
+    }
+    std::complex<double> averagen(real(average)/n,imag(average)/n);
+    return averagen;
+  }
+
+
+
 
   unsigned int RefractiveIndex::vpIndex(double nu)
   {
@@ -176,20 +240,21 @@ ATM_NAMESPACE_BEGIN
     if(nu<1.0){
       vp=0;
     }else{
-      vp = (int) round((nu+1.0)/2.0);
+      vp = (int) round((nu+1.0)/2.0);     
       vp=vp-1;
     }
-    return vp;
+    return vp;   // index for look-up tables to constrain the number of catalog      
+                 // lines considered for spectral calculations at frequency nu
+                 // 18JUL2024
   }
 
   double RefractiveIndex::linebroadening(double nu, double temp, double pr, double mmol, double dv0_lines, double texp_lines){
 
-    // pr = pp.get(Pressure::UnitMilliBar);
-    // temp = tt.get(Temperature::UnitKelvin);
+    // pr = pp.get(Pressure::UnitMilliBar);   temp = tt.get(Temperature::UnitKelvin);
     double dv0;
     double dv;
 
-    dv0=dv0_lines*pr*pow(300/temp,texp_lines); // EN GHz
+    dv0=dv0_lines*pr*pow(300/temp,texp_lines); // Unit: GHz
 
     double beta_dop=4.30e-7*nu*sqrt(temp/mmol);
     if((dv0/beta_dop)<1.25){
@@ -197,11 +262,11 @@ ATM_NAMESPACE_BEGIN
     }else{
       dv=dv0;
     }
-    return dv;   //in GHz
+    return dv;   //Unit: GHz
   }
 
 
-  double RefractiveIndex::linebroadening_o2(double nu, double temp, double pr, double eh2o, double mmol, double ensanche1, double ensanche2){
+  double RefractiveIndex::linebroadening_o2(double nu, double temp, double pr, double eh2o, double mmol, double broadening1, double broadening2){
 
     // pr = pp.get(Pressure::UnitMilliBar);
     // eh2o = ph2o.get(Pressure::UnitMilliBar);
@@ -210,37 +275,37 @@ ATM_NAMESPACE_BEGIN
     double dv0;
     double dv;
 
-    dv0=1e-3*ensanche1*((pr-eh2o)*pow(300/temp,ensanche2)+1.1*eh2o*300/temp);             // EN GHz
+    dv0=1e-3*broadening1*((pr-eh2o)*pow(300/temp,broadening2)+1.1*eh2o*300/temp);             // Unit: GHz
 
     double beta_dop=4.30e-7*nu*sqrt(temp/mmol);
 
     if((dv0/beta_dop)<1.25){
       dv=0.535*dv0+sqrt(0.217*pow(dv0,2)+0.6931*pow(beta_dop,2));   // "Atmospheric Remote Sensing", Janssen, pag. 59
-      //      cout << pp.get(Pressure::UnitMilliBar) << "mb: usando beta_dop" << endl;
+
     }else{
       dv=dv0;
     }
 
-    return dv;   // in GHz
+    return dv;   // Unit: GHz
 
   }
 
 
-  double RefractiveIndex::interf_o2(double temp, double pp, double ensanche3,double ensanche4){
+  double RefractiveIndex::interf_o2(double temp, double pp, double broadening3,double broadening4){
 
     // temp = tt.get(Temperature::UnitKelvin);
 
-    double interf=1e-3*(ensanche3+ensanche4*(300/temp))*pp*pow(300/temp,0.8);
-    return interf;   // GHz
+    double interf=1e-3*(broadening3+broadening4*(300/temp))*pp*pow(300/temp,0.8);
+    return interf;   // Unit: GHz
 
   }
 
 
-  double RefractiveIndex::linebroadening_water(double nu, double temp, double pr, double eh2o, double ensanche1, double ensanche2, double ensanche3, double ensanche4){
+  double RefractiveIndex::linebroadening_water(double nu, double temp, double pr, double eh2o, double broadening1, double broadening2, double broadening3, double broadening4){
 
     static const double mmol=18.0;
 
-    // nu GHz
+    // nu in GHz
     // pr = pp.get(Pressure::UnitMilliBar);
     // eh2o = ph2o.get(Pressure::UnitMilliBar);
     // temp = tt.get(Temperature::UnitKelvin);
@@ -248,24 +313,21 @@ ATM_NAMESPACE_BEGIN
     double dv;
 
 
-    if(ensanche2>0){
-      dv0=1e-3*ensanche1*((pr-eh2o)*pow(300/temp,ensanche3)+ensanche2*eh2o*pow(300.0/temp,ensanche4));             // EN GHz
+    if(broadening2>0){
+      dv0=1e-3*broadening1*((pr-eh2o)*pow(300/temp,broadening3)+broadening2*eh2o*pow(300.0/temp,broadening4));          // Unit: GHz
     }else{
-      dv0=1e-3*ensanche1*((pr-eh2o)*pow(300/temp,0.68)+4.50*eh2o*pow(300.0/temp,0.80));             // EN GHz
+      dv0=1e-3*broadening1*((pr-eh2o)*pow(300/temp,0.68)+4.50*eh2o*pow(300.0/temp,0.80));                               // Unit: GHz
     }
 
     double beta_dop=3.58e-7*nu*sqrt(temp/mmol);
 
     if((dv0/beta_dop)<1.25){
       dv=0.535*dv0+sqrt(0.217*pow(dv0,2)+0.6931*pow(beta_dop,2));   // "Atmospheric Remote Sensing", Janssen, pag. 59
-      //      cout << pp.get(Pressure::UnitMilliBar) << "mb: usando beta_dop" << endl;
     }else{
       dv=dv0;
     }
 
-    //    cout << nu.get(Frequency::UnitGigaHertz) << "  " << pr << "  " <<  eh2o << "  " << dv << endl;
-
-    return dv; // GHz
+    return dv; // unit: GHz
   }
 
   double RefractiveIndex::linebroadening_hh18o_hh17o(double temp, double pr, double eh2o, double dv0, double dvlm, double temp_exp){
@@ -274,12 +336,12 @@ ATM_NAMESPACE_BEGIN
     // eh2o = ph2o.get(Pressure::UnitMilliBar);
     // temp = tt.get(Temperature::UnitKelvin);
     double dv;
-    double rho=18.0*eh2o*100/(8.315727226*temp);   // Na*Kb=8.315727226
+    double rho=18.0*eh2o*100/(8.315727226*temp);   // Na*Kb=8.315727226 (Avogadro's number x Boltmann's constant)
     double c2=4.6E-03*rho*temp/pr;
 
     dv=(dv0*(pr/1013.0)/(pow(temp/300.0,temp_exp)))*(1.+c2*(dvlm/dv0-1.));
 
-    return dv; // GHz
+    return dv; // Unit: GHz
   }
 
   //  std::complex<double>  RefractiveIndex::lineshape(Frequency nu, Frequency linefreq, Frequency linebroad, Frequency interf){
@@ -325,9 +387,18 @@ ATM_NAMESPACE_BEGIN
   //  Jan-24  5: co         11: hh16o      17: 16o16o16o_v2   23: 16o17o16o     //
   //   2011   6: n2o        12: hh16o_v2   18: 16o16o16o_v1   24: HCl           //
   ////////////////////////////////////////////////////////////////////////////////
+  //                                                                            //
+  // EarthSpecificRefractivity for [species] is a complex number with the       //
+  // following units: [rad*cm^2,cm^2] already taking into account the           //
+  // fractional abundance of [species] within the total abundance of its parent //
+  // [SPECIES]. Multiplication by the number density of [SPECIES] in cm^-3      //
+  // gives a complex number with units [rad*cm^-1,cm^-1]. Multiplication by     //
+  // the path with constant physical conditions, in cm, gives [rad,np] (phase   //
+  // and opacity along that path.                                               //
+  //                                                                            //
+  ////////////////////////////////////////////////////////////////////////////////
 
-
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity(unsigned int species,
+  std::complex<double>  RefractiveIndex::mkEarthSpecificRefractivity(unsigned int species,
 							   double tt, double pp, double eh2o,
 							   double nu, double width, unsigned int n)
   {
@@ -339,45 +410,83 @@ ATM_NAMESPACE_BEGIN
       }else{
 	newfreq=nu-(width/2.0)+(width/(n-1))*i;
       }
-      // average=average+mkSpecificRefractivity(species,tt,pp,eh2o,nu);
-      average=average+mkSpecificRefractivity(species,tt,pp,eh2o,newfreq);  // 2015-11-30 replace nu with newfreq
+      average=average+mkEarthSpecificRefractivity(species,tt,pp,eh2o,newfreq);  // 2015-11-30 replace nu with newfreq
     }
     std::complex<double> averagen(real(average)/n,imag(average)/n);
     return averagen;
   }
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity(unsigned int species,
+
+
+
+  std::complex<double>  RefractiveIndex::mkEarthSpecificRefractivity(unsigned int species,
 							   double tt, double pp, double eh2o,
 							   double nu)
   {
-    // std::cout << "species=" << species << std::endl;
-    if(species==1){return mkSpecificRefractivity_16o16o(tt,pp,eh2o,nu);}
-    if(species==2){return mkSpecificRefractivity_16o16o_vib(tt,pp,eh2o,nu);}
-    if(species==3){return mkSpecificRefractivity_16o18o(tt,pp, eh2o, nu);}
-    if(species==4){return mkSpecificRefractivity_16o17o(tt, pp, eh2o, nu);}
+
+    static const double abun_18o=0.0020439;      // 18O/16O isoyopic ratio
+    static const double abun_17o=0.0003750;      // 17O/16O isotopic tatio
+    static const double abun_d= 0.000298444;     // D/H isotopic ratio
+    static const double Tex_h2ovib=2322.92;       // vib energy of O2 in K
+    static const double Tex_o2vib=2239.273;      // vib energy of O2 (1556.38 cm-1, conversion factor: 1 cm-1 = 1.438777 K)
+    static const double Tex_o3nu2=1009.50;       // Energy of nu2=1 vibrational state of O3 (in K)  Degeneracy=1  http://www.cfa.harvard.edu/hitran/vibrational.html
+    static const double Tex_o3nu1=1588.41;       // Energy of nu1=1 vibrational state of O3 (in K)  Degeneracy=1  http://www.cfa.harvard.edu/hitran/vibrational.html
+    static const double Tex_o3nu3=1500.48;       // Energy of nu3=1 vibrational state of O3 (in K)  Degeneracy=1  http://www.cfa.harvard.edu/hitran/vibrational.html
+    double ratio16O16O16O_nu0 = (1-exp(-Tex_o3nu1/tt)-exp(-Tex_o3nu2/tt)-exp(-Tex_o3nu3/tt))/(1.0+3.0*(abun_18o+abun_17o));
+    double ratio16O16O16O_nu1 = exp(-Tex_o3nu1/tt)/(1.0+3.0*(abun_18o+abun_17o)); 
+    double ratio16O16O16O_nu2 = exp(-Tex_o3nu2/tt)/(1.0+3.0*(abun_18o+abun_17o)); 
+    double ratio16O16O16O_nu3 = exp(-Tex_o3nu3/tt)/(1.0+3.0*(abun_18o+abun_17o)); 
+    double ratio16O16O18O = 2.0*abun_18o/(1.0+3.0*(abun_18o+abun_17o));
+    double ratio16O16O17O = 2.0*abun_17o/(1.0+3.0*(abun_18o+abun_17o));
+    double ratio16O18O16O = abun_18o/(1.0+3.0*(abun_18o+abun_17o));
+    double ratio16O17O16O = abun_17o/(1.0+3.0*(abun_18o+abun_17o));
+    double ratio16O16O = (1.0-exp(-Tex_o2vib/tt))/(1.0+2.0*(abun_18o+abun_17o));
+    double ratio16o16ovib = exp(-Tex_o2vib/tt)/(1.0+2.0*(abun_18o+abun_17o));
+    double ratio16O18O = 2.0*abun_18o/(1.0+2.0*(abun_18o+abun_17o));
+    double ratio16O17O = 2.0*abun_17o/(1.0+2.0*(abun_18o+abun_17o));
+    double ratiohh16o = (1-exp(-Tex_h2ovib/tt))/(1+abun_18o+abun_17o+2*abun_d);
+    double ratiohh16ovib =exp(-Tex_h2ovib/tt)/(1+abun_18o+abun_17o+2*abun_d);
+    double ratiohh18o = abun_18o/(1+abun_18o+abun_17o+2.0*abun_d);
+    double ratiohh17o = abun_18o/(1+abun_18o+abun_17o+2.0*abun_d);
+    double ratiohdo = 2.0*abun_d/(1+abun_18o+abun_17o+2-0*abun_d);
+
+    unsigned int vp;
+    vp = vpIndex(nu);
+
+    //cout << " species = " << species << endl;
+    
     if(species==5){return mkSpecificRefractivity_co(tt, pp, nu);}
     if(species==6){return mkSpecificRefractivity_n2o(tt, pp, nu);}
     if(species==7){return mkSpecificRefractivity_no2(tt, pp, nu);}
     if(species==8){return mkSpecificRefractivity_so2(tt, pp, nu);}
-    if(species==9){return mkSpecificRefractivity_cnth2o(tt, pp, eh2o, nu);}
-    if(species==10){return mkSpecificRefractivity_cntdry(tt, pp, eh2o, nu);}
-    if(species==11){return mkSpecificRefractivity_hh16o(tt, pp, eh2o, nu);}
-    if(species==12){return mkSpecificRefractivity_hh16o_v2(tt, pp, eh2o, nu);}
-    if(species==13){return mkSpecificRefractivity_hh18o(tt, pp, eh2o, nu);}
-    if(species==14){return mkSpecificRefractivity_hh17o(tt, pp, eh2o, nu);}
-    //if(species==15){return mkSpecificRefractivity_hdo(tt, pp, eh2o, nu);}    // eh2o removed (unused parameter)
-    if(species==15){return mkSpecificRefractivity_hdo(tt, pp, nu);}
-    if(species==16){return mkSpecificRefractivity_16o16o16o(tt, pp, nu);}
-    if(species==17){return mkSpecificRefractivity_16o16o16o_v2(tt, pp, nu);}
-    if(species==18){return mkSpecificRefractivity_16o16o16o_v1(tt, pp, nu);}
-    if(species==19){return mkSpecificRefractivity_16o16o16o_v3(tt, pp, nu);}
-    if(species==20){return mkSpecificRefractivity_16o16o18o(tt, pp, nu);}
-    if(species==21){return mkSpecificRefractivity_16o16o17o(tt, pp, nu);}
-    if(species==22){return mkSpecificRefractivity_16o18o16o(tt, pp, nu);}
-    if(species==23){return mkSpecificRefractivity_16o17o16o(tt, pp, nu);}
     if(species==24){return mkSpecificRefractivity_hcl(tt, pp, nu);}
     if(species==25){return mkSpecificRefractivity_hcn(tt, pp, nu);}
+
+    if(species==9){return mkRefractivity_cnth2o(tt, pp, eh2o, nu);}
+    if(species==10){return mkRefractivity_cntdry(tt, pp, eh2o, nu);}
+
+    if(species==1){return mkSpecificRefractivity_16o16o(tt,pp,eh2o,nu)*ratio16O16O;}
+    if(species==2){return mkSpecificRefractivity_16o16o_vib(tt,pp,eh2o,nu)*ratio16o16ovib;}
+    if(species==3){return mkSpecificRefractivity_16o18o(tt,pp, eh2o, nu)*ratio16O18O;}
+    if(species==4){return mkSpecificRefractivity_16o17o(tt, pp, eh2o, nu)*ratio16O17O;}
+
+    if(species==11){return mkSpecificRefractivity_hh16o(tt, pp, eh2o, nu)*ratiohh16o;}
+    if(species==12){return mkSpecificRefractivity_hh16o_v2(tt, pp, eh2o, nu)*ratiohh16ovib;}
+    if(species==13){return mkSpecificRefractivity_hh18o(tt, pp, eh2o, nu)*ratiohh18o;}
+    if(species==14){return mkSpecificRefractivity_hh17o(tt, pp, eh2o, nu)*ratiohh17o;}
+    //if(species==15){return mkSpecificRefractivity_hdo(tt, pp, eh2o, nu);}    // eh2o removed (unused parameter)
+    if(species==15){return mkSpecificRefractivity_hdo(tt, pp, nu)*ratiohdo;} 
+
+    if(species==16){return (mkSpecificRefractivity_16o16o16o(tt, pp, nu, vp)*ratio16O16O16O_nu0);}
+    if(species==17){return mkSpecificRefractivity_16o16o16o_v2(tt, pp, nu, vp) * ratio16O16O16O_nu2;}
+    if(species==18){return mkSpecificRefractivity_16o16o16o_v1(tt, pp, nu, vp) * ratio16O16O16O_nu1;}
+    if(species==19){return mkSpecificRefractivity_16o16o16o_v3(tt, pp, nu, vp) * ratio16O16O16O_nu3;}
+    if(species==20){return mkSpecificRefractivity_16o16o18o(tt, pp, nu, vp) * ratio16O16O18O;}
+    if(species==21){return mkSpecificRefractivity_16o16o17o(tt, pp, nu, vp) * ratio16O16O17O;}
+    if(species==22){return mkSpecificRefractivity_16o18o16o(tt, pp, nu, vp) * ratio16O18O16O;}
+    if(species==23){return mkSpecificRefractivity_16o17o16o(tt, pp, nu, vp) * ratio16O17O16O;}
     std::complex<double> aa(0.0,0.0);
     return aa;
+
   }
 
 
@@ -572,7 +681,7 @@ ATM_NAMESPACE_BEGIN
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
-            0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+	    0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
@@ -583,29 +692,34 @@ ATM_NAMESPACE_BEGIN
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=1.62;  //Debyes
+    static const double mu=1.62;  // dipole moment in Debyes
     static const double mmol=64.0644;
 
-    //double q=1.1346738633*pow(tt,1.5);
     double q=1.1346738633*tt*sqrt(tt);
     unsigned int vp;
     unsigned int ini;
-    unsigned int ifin;
+    unsigned int ifin; 
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
-    // std::cout << "in so2" << std::endl;
-    
     if(nu>499.99){
 
       return std::complex<double> (0.0,0.0);
 
     }else{
 
-      vp = vpIndex(nu);
+      vp = vpIndex(nu); 
 
-      ini=ini1[vp];
-      ifin=ifin1[vp];
+      if(vp>2){
+	ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      }else{
+	ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      }
+      
+      if(allfreqs){ ini=0; ifin=593; }
 
       if(ifin==0||ifin<ini){
 
@@ -615,8 +729,7 @@ ATM_NAMESPACE_BEGIN
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdSO2air[i]*0.001,0.75),0.0);   // broadening en GHz/mb 14/11/2018
-	  //lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);   //2.5 MHz/mb
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdSO2air[i]*0.001,0.75),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
 
@@ -625,10 +738,8 @@ ATM_NAMESPACE_BEGIN
 	}
 
 	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
-	                                                                                                  // real part: delay in rad*cm^2
-
-	return lshapeacum*1e-4;    // to give it in SI units (m^2)    // (  rad m^2 , m^2 )
-
+	                                                                                   // real part: delay in rad*cm^2
+	return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2, m^2)
 
       }
 
@@ -650,7 +761,7 @@ ATM_NAMESPACE_BEGIN
     
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;      // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.816;  //Debyes
+    static const double mu=0.816;  // dipole moment in Debyes
     static const double mmol=36.0;
     
     //double q=0.430965924*pow(tt,1.5);
@@ -659,20 +770,17 @@ ATM_NAMESPACE_BEGIN
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
-    // std::cout << "in hcl,   nu=" << nu << std::endl;
     
     if(nu>624.0 && nu<627.8){
 
-      // std::cout << "calculando hcl" << std::endl;
       
       for(unsigned int i=0; i<3; i++){
-	lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdHClair[i]*0.001,texpHCl[i]),0.0);   // broadening en GHz/mb 14/11/2018
-	//lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+	lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdHClair[i]*0.001,texpHCl[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
 	lshapeacum=lshapeacum+lshape;
       }
       lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
-      // real part: delay in rad*cm^2
+                                                                                         // real part: delay in rad*cm^2
       return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )  
     }else{
       return std::complex<double> (0.0,0.0);
@@ -695,7 +803,7 @@ ATM_NAMESPACE_BEGIN
     
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=2.98;  //Debyes
+    static const double mu=2.98;  // dipole moment in Debyes
     static const double mmol=27.0;
     
     //double q=0.430965924*pow(tt,1.5);
@@ -704,15 +812,13 @@ ATM_NAMESPACE_BEGIN
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
-    // std::cout << "EN mkSpecificRefractivity_hcn " << endl;
     for(unsigned int i=0; i<18; i++){
-      lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdHCNair[i]*0.001,texpHCN[i]),0.0);   // broadening en GHz/mb 14/11/2018
-      //lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+      lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdHCNair[i]*0.001,texpHCN[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
       lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
       lshapeacum=lshapeacum+lshape;
     }
     lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
-    // real part: delay in rad*cm^2
+                                                                                       // real part: delay in rad*cm^2
     return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )  
   }
 
@@ -871,7 +977,7 @@ ATM_NAMESPACE_BEGIN
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.3161;  //Debyes
+    static const double mu=0.3161;  // dipole moment in Debyes
     static const double mmol=46.0;
 
     //double q=0.430965924*pow(tt,1.5);
@@ -879,24 +985,29 @@ ATM_NAMESPACE_BEGIN
     unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499; 
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
     vp = vpIndex(nu);
 
-    
     if(nu>999.9 || (nu>20.0 && vp==0) ){
 
       return std::complex<double> (0.0,0.0);
 
     }else{
 
-      ini=ini1[vp]; 
-      ifin=ifin1[vp];
-
+      if(vp>2){
+	ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;   
+      }else{
+	ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;   
+      }
+      
+      if(allfreqs){ini=0; ifin=247;}
       //if(ini>0){ini=ini-1;}else{ifin=0;}
       //if(ifin>0){ifin=ifin-1;}else{ifin=0;}
-      // std::cout << "no2 ini " << fre[ini] << " ifin " << fre[ifin] << std::endl;    PRUEBAS 2024017
 
       if(ifin==0||ifin<ini){
 
@@ -905,8 +1016,8 @@ ATM_NAMESPACE_BEGIN
       }else{
 
 	for(unsigned int i=ini; i<ifin+1; i++){
-	  //std::cout << "aqui dentro " << fre[i] << " GHz" << std::endl;     // PRUEBAS 20240117
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdNO2air[i]*0.001,texpNO2[i]),0.0);   // broadening en GHz/mb 
+
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdNO2air[i]*0.001,texpNO2[i]),0.0);   // broadening parameter brdHClair[i] in GHz/mb 14/11/2018
 
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
 
@@ -917,8 +1028,6 @@ ATM_NAMESPACE_BEGIN
 	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
 	                                                                                                  // real part: delay in rad*cm^2
 
-
-	// std::cout << nu << " " << lshapeacum << std::endl;
 	return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )
 
 
@@ -978,7 +1087,7 @@ ATM_NAMESPACE_BEGIN
       32,  32,  32,  32,  32,  32,  32,  32,  32,  32, 33,  33,  33,  33,  33,  33,  33,  33,  33,  33, 33,  33,  34,  34,  34,  34,  34,  34,  34,  34,
       34,  34,  34,  34,  34,  35,  35,  35,  35,  35, 35,  35,  35,  35,  35,  35,  35,  36,  36,  36, 36,  36,  36,  36,  36,  36,  36,  36,  36,  36,
       37,  37,  37,  37,  37,  37,  37,  37,  37,  37, 37,  37,  38,  38,  38,  38,  38,  38,  38,  38, 38,  38,  38,  38,  38,  39,  39,  39,  39,  39,
-      39,  39,  39,  39,  39,  39,  39,  39,  39,  39, 39,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      39,  39,  39,  39,  39,  39,  39,  39,  39,  39, 39,  39,  39,  39,  39,  39,  39,  39,  39,  39};
 
     static const unsigned int ini1[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   2,   2,   2,   2,   2,  2,   2,   2,   2,   2,   2,   2,   3,   3,   3,
@@ -997,7 +1106,7 @@ ATM_NAMESPACE_BEGIN
       31,  32,  32,  32,  32,  32,  32,  32,  32,  32, 32,  32,  32,  32,  33,  33,  33,  33,  33,  33, 33,  33,  33,  33,  33,  33,  34,  34,  34,  34,
       34,  34,  34,  34,  34,  34,  34,  34,  34,  35, 35,  35,  35,  35,  35,  35,  35,  35,  35,  35, 35,  36,  36,  36,  36,  36,  36,  36,  36,  36,
       36,  36,  36,  36,  37,  37,  37,  37,  37,  37, 37,  37,  37,  37,  37,  37,  38,  38,  38,  38, 38,  38,  38,  38,  38,  38,  38,  38,  38,  39,
-      39,  39,  39,  39,  39,  39,  39,  39,  39,  39, 39,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      39,  39,  39,  39,  39,  39,  39,  39,  39,  39, 39,  39,  39,  39,  39,  39,  39,  39,  39,  39};
 
     static const unsigned int ifin2[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   2,   2,   2,   2,   2,   2,   2,   2,  2,   2,   2,   2,   3,   3,   3,   3,   3,   3,
@@ -1016,7 +1125,7 @@ ATM_NAMESPACE_BEGIN
       32,  32,  32,  32,  32,  32,  32,  32,  32,  32, 32,  33,  33,  33,  33,  33,  33,  33,  33,  33, 33,  33,  33,  34,  34,  34,  34,  34,  34,  34,
       34,  34,  34,  34,  34,  34,  35,  35,  35,  35, 35,  35,  35,  35,  35,  35,  35,  35,  36,  36, 36,  36,  36,  36,  36,  36,  36,  36,  36,  36,
       36,  37,  37,  37,  37,  37,  37,  37,  37,  37, 37,  37,  37,  38,  38,  38,  38,  38,  38,  38, 38,  38,  38,  38,  38,  38,  39,  39,  39,  39,
-      39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      39,  39,  39,  39,  39,  39,  39,  39,  39,  39, 39,  39,  39,  39,  39,  39,  39,  39,  39,  39};
 
     static const unsigned int ini2[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   2,   2,   2,   2,   2,   2,   2,  2,   2,   2,   2,   2,   2,   3,   3,   3,   3,
@@ -1035,7 +1144,7 @@ ATM_NAMESPACE_BEGIN
       32,  32,  32,  32,  32,  32,  32,  32,  32,  32, 32,  32,  33,  33,  33,  33,  33,  33,  33,  33, 33,  33,  33,  33,  33,  34,  34,  34,  34,  34,
       34,  34,  34,  34,  34,  34,  34,  35,  35,  35, 35,  35,  35,  35,  35,  35,  35,  35,  35,  35, 36,  36,  36,  36,  36,  36,  36,  36,  36,  36,
       36,  36,  37,  37,  37,  37,  37,  37,  37,  37, 37,  37,  37,  37,  37,  38,  38,  38,  38,  38, 38,  38,  38,  38,  38,  38,  38,  38,  39,  39,
-      39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      39,  39,  39,  39,  39,  39,  39,  39,  39,  39, 39,  39,  39,  39,  39,  39,  39,  39,  39,  39};
 
     static const unsigned int ifin3[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   3,   3,   3,   3,   3,
@@ -1054,7 +1163,7 @@ ATM_NAMESPACE_BEGIN
       32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  33,  33,  33,  33,  33,  33,  33,  33,  33,  33,  33,  33,  33,  34,  34,  34,  34,  34,  34,
       34,  34,  34,  34,  34,  34,  35,  35,  35,  35,  35,  35,  35,  35,  35,  35,  35,  35,  35,  36,  36,  36,  36,  36,  36,  36,  36,  36,  36,  36,
       36,  37,  37,  37,  37,  37,  37,  37,  37,  37,  37,  37,  37,  37,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  39,  39,  39,
-      39,  39,  39,  39,  39,  39,  39,  39,  39,  39,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39};
 
     static const unsigned int ini3[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   3,   3,   3,   3,   3,
@@ -1073,18 +1182,21 @@ ATM_NAMESPACE_BEGIN
       32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  33,  33,  33,  33,  33,  33,  33,  33,  33,  33,  33,  33,  34,  34,  34,  34,  34,  34,
       34,  34,  34,  34,  34,  34,  34,  35,  35,  35,  35,  35,  35,  35,  35,  35,  35,  35,  35,  36,  36,  36,  36,  36,  36,  36,  36,  36,  36,  36,
       36,  36,  37,  37,  37,  37,  37,  37,  37,  37,  37,  37,  37,  37,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  39,  39,  39,
-      39,  39,  39,  39,  39,  39,  39,  39,  39,  39,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39,  39};
 
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.161;  //Debyes
+    static const double mu=0.161;  // dipole moment in Debyes
     static const double mmol=44.0;
 
     double q=1.65873970*tt;
     unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -1094,15 +1206,40 @@ ATM_NAMESPACE_BEGIN
 
     }else{
 
-      vp = vpIndex(nu);
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
+      vp = vpIndex(nu); 
 
-      if(ini>4){ini=ini-3;}else{ini=1;}        // NEW PATCH 02 SEP 2016
-      if(ifin<37){ifin=ifin+3;}else{ifin=39;}  // NEW PATCH 02 SEP 2016
+      if(vp>2){
+      
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=ini2[max((vp-2),zero)]-1; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=ini1[max((vp-2),zero)]-1; ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}       
 
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      }else{
 
+	if(pp<25){
+	  ini=0; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=0; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=0; ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}       
+
+      }
+      //      if(ini>4){ini=ini-3;}else{ini=1;}        // NEW PATCH 02 SEP 2016
+      // if(ifin<37){ifin=ifin+3;}else{ifin=39;}  // NEW PATCH 02 SEP 2016
+      // if(ini>0){ini=ini-1;}else{ifin=0;}
+      // if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+
+
+      if(allfreqs){ini=0; ifin=38;}
+
+      
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -1111,7 +1248,7 @@ ATM_NAMESPACE_BEGIN
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdN2Oair[i]*0.001,texpN2O[i]),0.0);   // broadening en GHz/mb 14/11/2018
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdN2Oair[i]*0.001,texpN2O[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  // lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
 
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
@@ -1136,7 +1273,7 @@ ATM_NAMESPACE_BEGIN
 
   std::complex<double>  RefractiveIndex::mkSpecificRefractivity_co(double tt, double pp, double nu){
 
-    static const double fre[8] = {115.271203,230.538000,345.796000,461.04075,576.267938,691.47300,806.651688,921.799563};
+    static const double fre[8] = {115.271203,230.538000,345.796000,461.04075,576.267938,691.4730762,806.651688,921.799563};
     static const double flin[8] = {0.100E+01,0.200E+01,0.300E+01,0.400E+01,0.500E+01,0.600E+01,0.700E+01,0.800E+01};
     static const double el[8] = {0.0, 5.5,  16.6,  33.2,  55.3,83.0, 116.2, 154.9};
 
@@ -1163,8 +1300,8 @@ ATM_NAMESPACE_BEGIN
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
       8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
-      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8};
 
     static const unsigned int ini1[500]={
       1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
@@ -1182,8 +1319,8 @@ ATM_NAMESPACE_BEGIN
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
       8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
-      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8};
 
 
     static const unsigned int ifin2[500]={
@@ -1202,8 +1339,8 @@ ATM_NAMESPACE_BEGIN
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
       8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
-      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8};
 
     static const unsigned int ini2[500]={
       1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
@@ -1221,8 +1358,8 @@ ATM_NAMESPACE_BEGIN
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
       8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
-      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8};
 
     static const unsigned int ifin3[500]={
       1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
@@ -1240,8 +1377,8 @@ ATM_NAMESPACE_BEGIN
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
       8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
-      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8};
 
     static const unsigned int ini3[500]={
       1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
@@ -1259,46 +1396,60 @@ ATM_NAMESPACE_BEGIN
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   7,   7,   7,   7,   7,   7,
       7,   7,   7,   7,   7,   7,   7,   7,   7,   7,  7,   7,   7,   7,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
       8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
-      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8,
+      8,   8,   8,   8,   8,   8,   8,   8,   8,   8,  8,   8,   8,   8,   8,   8,   8,   8,   8,   8};
 
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.112;  //Debyes
+    static const double mu=0.112;  // dipole moment in Debyes
     static const double mmol=28.0;
 
     double q=0.3615187262*tt;
     unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
-
+    
     if(nu>999.9){
 
       return std::complex<double> (0.0,0.0);
 
     }else{
 
-      vp = vpIndex(nu);
+      vp = vpIndex(nu); 
 
-      if(pp<25){
-	ini=ini3[vp];
-	ifin=ifin3[vp];
+      if(vp>2){
+      
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=ini2[max((vp-2),zero)]-1; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	} 
+
       }else{
-      	if(pp<300){
-      	  ini=ini2[vp];
-      	  ifin=ifin2[vp];
-      	}else{
-      	  ini=ini1[vp];
-      	  ifin=ifin1[vp];
-      	}
+
+	if(pp<25){
+	  ini=0; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=0; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	} 
+	
       }
-
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
-
+      //if(ini>0){ini=ini-1;}else{ifin=0;}
+      //if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      if(allfreqs){ini=0; ifin=7;}
+      
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -1307,7 +1458,7 @@ ATM_NAMESPACE_BEGIN
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdCOair[i]*0.001,texpCO[i]),0.0);   // broadening en GHz/mb 14/11/2018
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdCOair[i]*0.001,texpCO[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  //lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
 
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
@@ -1330,7 +1481,7 @@ ATM_NAMESPACE_BEGIN
 
   //////////////////////// Opacity Source Number: 9 //////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_cnth2o(double tt, double pp, double eh2o, double nu){
+  std::complex<double>  RefractiveIndex::mkRefractivity_cnth2o(double tt, double pp, double eh2o, double nu){
 
     //     cnth2o, empirical
 
@@ -1361,7 +1512,7 @@ ATM_NAMESPACE_BEGIN
 
   //////////////////////// Opacity Source Number: 10 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_cntdry(double tt, double pp, double eh2o, double nu){
+  std::complex<double>  RefractiveIndex::mkRefractivity_cntdry(double tt, double pp, double eh2o, double nu){
 
     //     cntdry, empirical
 
@@ -1371,35 +1522,22 @@ ATM_NAMESPACE_BEGIN
     double gamma0=5.6E-04*pp*pow(t300,0.8);
 
 
-    double nsec1=6.14e-5*ppp*pow(t300,2)*nu*gamma0/(pow(nu,2)+pow(gamma0,2));
+    double nsec1=6.14e-5*ppp*pow(t300,2)*nu*gamma0/(pow(nu,2)+pow(gamma0,2));  // Non-resonant O2 spectrum, from Liebe 1993
     //double nsec2=1.4E-12*pow(ppp,2)*pow(t300,3.5)*nu;   //(1+1.9e-5*pow(nu,1.5));
     double nsec2=1.4E-12*pow(ppp,2)*pow(t300,3.5)*nu;   //(1+1.9e-5*nu*sqrt(nu));
+    double cntair=(nsec1+0.85633*nsec2)*nu*0.1820/4.34294482e3;   // From fitting FTS data, JQSRT, Pardo et al. 2001
+                                                                  // Factor 1/4.34294482e3 is used to pass for db/km to m^-1
 
-
-    double cntair=(nsec1+0.85633*nsec2)*nu*0.1820/4.34e3;   // From fitting FTS data, JQSRT, Pardo et al. 2001
-
+    //double cntair=2.60999814e-6*pow((ppp/1013),2)*pow(t300,3.5)*pow((nu/225),2);  // nsec2 only (N2-N2, N2-O2, O2-O2 CIA)
+    
     double delaydry=(0.2588*ppp*t300
-		     -6.14e-5*ppp*pow(t300,2)*pow(nu,2)/(pow(nu,2)+pow(gamma0,2))
-		     )*nu*1.2008e-3/57.29578;
+		     -6.14e-5*ppp*pow(t300,2)*pow(nu,2)/(pow(nu,2)+pow(gamma0,2))   // From Liebe et al. 1993
+		     )*nu*1.2008e-3/57.29578; 
 
-
-//     double delaydry_deltap=(0.2588*(pp+1.0-eh2o)*t300
-// 			    -6.14e-5*(pp+1.0-eh2o)*pow(t300,2)*pow(nu,2)/(pow(nu,2)+pow(gamma0,2))
-// 		     )*nu*1.2008e-3/57.29578;
-
-//     double delaydry_deltat=(0.2588*ppp*(300/(tt+1.0))
-// 		     -6.14e-5*ppp*pow((300/(tt+1.0)),2)*pow(nu,2)/(pow(nu,2)+pow(gamma0,2))
-// 		     )*nu*1.2008e-3/57.29578;
-
-
-    //    cout << "tt=" << tt << " K" << " ppp=" << ppp << " mb" << " delaydry=" << delaydry << "  " << delaydry_deltap/delaydry << "  " << delaydry_deltat/delaydry << endl;
-
-
-    // return std::complex<double> (0.0,0.0);   esto para pruebas 20/NOV/2023. Comentar esta línea una vez finalizadas las pruebas 
     return std::complex<double> (delaydry,cntair);     // (  rad m^-1 , m^-1 )
 
   }
-
+  
 
   //////////////////////// Opacity Source Number: 12 /////////////////////////////
 
@@ -1513,7 +1651,7 @@ ATM_NAMESPACE_BEGIN
       1548.327, 3803.091, 3803.090, 1884.854, 3811.560, 3811.566, 3727.730, 3725.638, 1157.466, 2255.554,
       1156.357, 1167.583, 1167.580, 2656.737, 1216.198};
 
-    static const double ensanche[335][4]={
+    static const double broadening[335][4]={
       {2.788,4.50,0.68,0.80},{2.001,4.50,0.68,0.80},{2.838,4.50,0.68,0.80},{1.808,4.50,0.68,0.80},{1.657,4.50,0.68,0.80},{1.172,4.50,0.68,0.80},
       {1.166,4.50,0.68,0.80},{1.423,4.50,0.68,0.80},{1.382,4.50,0.68,0.80},{2.681,4.50,0.68,0.80},{1.418,4.50,0.68,0.80},{1.225,4.50,0.68,0.80},
       {1.252,4.50,0.68,0.80},{1.527,4.50,0.68,0.80},{2.524,4.50,0.68,0.80},{1.716,4.50,0.68,0.80},{2.424,4.50,0.68,0.80},{1.986,4.50,0.68,0.80},
@@ -1769,13 +1907,17 @@ ATM_NAMESPACE_BEGIN
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=1.82332;  //Debyes
+    static const double mu=1.82332;  // dipole moment in Debyes
 
     //double q=0.034256116*pow(tt,1.5);    // Q(300 K)=178.120 JPL Line Catalog
     double q=0.034256116*tt*sqrt(tt);    // Q(300 K)=178.120 JPL Line Catalog
     unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 799; 
+      
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -1786,11 +1928,33 @@ ATM_NAMESPACE_BEGIN
 
     }else{
 
-      vp=vpIndex(nu);
+      vp = vpIndex(nu); 
 
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      if(vp>2){
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=ini2[max((vp-2),zero)]-1; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
+      }else{
+	if(pp<25){
+	  ini=0; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=0; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
+      }
+
+      //if(ini>0){ini=ini-1;}else{ifin=0;}
+      //if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      if(allfreqs){ini=0; ifin=334;}
+
+      
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -1799,7 +1963,7 @@ ATM_NAMESPACE_BEGIN
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening_water(fre[i],tt,pp,eh2o,ensanche[i][0],ensanche[i][1],ensanche[i][2],ensanche[i][3]),0.0);
+	  lshape=lineshape(nu,fre[i],linebroadening_water(fre[i],tt,pp,eh2o,broadening[i][0],broadening[i][1],broadening[i][2],broadening[i][3]),0.0);
 
 	  lshape=lshape*flin[i]*gl[i]*exp(-el[i]/tt)*(1-exp(-0.047992745509*fre[i]/tt));
 
@@ -1935,7 +2099,7 @@ ATM_NAMESPACE_BEGIN
       5785.881, 2609.006, 3491.045,  249.453, 1175.166, 4954.311, 3030.138, 3828.803, 3828.803, 3671.276, 3786.131, 3786.100, 3670.470,  468.164, 1339.936,
       4198.961, 1278.718, 1278.662, 4776.305, 4776.302};
 
-    static const double ensanche[522][4] ={
+    static const double broadening[522][4] ={
       {2.811,4.80,0.69,1.00},{3.050,5.30,0.64,0.85},{2.303,4.69,0.67,0.54}, {2.783,4.85,0.68,0.74},{2.873,5.38,0.54,0.89},{2.152,4.81,0.63,0.55},
       {1.845,4.23,0.60,0.48},{2.100,4.29,0.63,0.52},{1.860,4.23,0.60,0.50}, {2.632,4.84,0.66,0.67},{2.152,4.57,0.66,0.65},{2.355,4.65,0.65,0.64},
       {2.602,5.04,0.69,0.72},{1.612,3.98,0.61,0.43},{1.612,4.01,0.61,0.45}, {3.210,4.11,0.69,1.00},{2.438,4.68,0.71,0.68},{3.060,4.09,0.68,0.84},
@@ -2237,13 +2401,15 @@ ATM_NAMESPACE_BEGIN
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=1.855;  //Debyes
+    static const double mu=1.855;                        // dipole moment in Debyes
 
-    //double q=0.034278209*pow(tt,1.5);    // Q(300 K)=178.120 JPL Line Catalog
     double q=0.034278209*tt*sqrt(tt);    // Q(300 K)=178.120 JPL Line Catalog
     unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 799;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -2256,39 +2422,52 @@ ATM_NAMESPACE_BEGIN
 
     }else{
 
-      vp=vpIndex(nu);
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; if(ini>2){ini=ini-2;} if(ifin<520){ifin=ifin+2;} }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      vp = vpIndex(nu); 
 
+      if(vp>2){
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=ini2[max((vp-2),zero)]-1;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
+      }else{
+	if(pp<25){
+	  ini=0;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=0;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}	
+      }
     }
 
-    // ifin=20; // lineas hasta 1 THZ OJO, esto para pruebas 20/NOV/2023. Comentar esta línea una vez finalizadas las pruebas 
-
+    if(allfreqs){ini=0; ifin=521;}
+    
     if(ifin==0||ifin<ini){
 
       return std::complex<double> (0.0,0.0);
 
     }else{
 
-      //  cout << "nu=" << nu << " GHz: including lines from " << fre[ini] << " GHz to " << fre[ifin] << " GHz" << endl;
-      
       for(unsigned int i=ini; i<ifin+1; i++){
 
-	lshape=lineshape(nu,fre[i],linebroadening_water(fre[i],tt,pp,eh2o,ensanche[i][0],ensanche[i][1],ensanche[i][2],ensanche[i][3]),0.0);
+	lshape=lineshape(nu,fre[i],linebroadening_water(fre[i],tt,pp,eh2o,broadening[i][0],broadening[i][1],broadening[i][2],broadening[i][3]),0.0);
 	lshape=lshape*flin[i]*gl[i]*exp(-el[i]/tt)*(1-exp(-0.047992745509*fre[i]/tt));
 	lshapeacum=lshapeacum+lshape;
 
       }
 
-      lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q); // imaginary part: absorption coefficient in cm^2
-      // real part: delay in rad*cm^2
-
-      return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )
+      lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q);    // imaginary part: absorption coefficient in cm^2
+                                                                       // real part: delay in rad*cm^2
+      return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2,m^2)
 
     }
-
-
 
   }
 
@@ -2416,7 +2595,7 @@ ATM_NAMESPACE_BEGIN
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  15,  15,  15,  15,  15,  15,  15,  15,  15,
-      15,  15,  15,  15,  15,  15,  15,  15,  15,  15, 15,  15,  16,  16,  16,  16,  16,   0,   0,   0};
+      15,  15,  15,  15,  15,  15,  15,  15,  15,  15, 15,  15,  16,  16,  16,  16,  16,  16,  16,  16};
 
     static const unsigned int ini3[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   2,   2,  2,   2,   2,   2,   2,   2,   2,   2,   2,   2,  2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
@@ -2435,18 +2614,20 @@ ATM_NAMESPACE_BEGIN
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  14,  14,  14,  14,  14,  14, 14,  14,  14,  14,  15,  15,  15,  15,  15,  15,
-      15,  15,  15,  15,  15,  15,  15,  15,  15,  15, 15,  15,  15,  15,  15,  16,  16,   0,   0,   0};
+      15,  15,  15,  15,  15,  15,  15,  15,  15,  15, 15,  15,  15,  15,  15,  16,  16,  16,  16,  16};
 
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=1.855;  //Debyes
+    static const double mu=1.855;                        // dipole moment in Debyes
 
-    //double q=0.034412578*pow(tt,1.5);   // Q(300 K)=178.813   JPL Line Catalog
-    double q=0.034412578*tt*sqrt(tt);   // Q(300 K)=178.813   JPL Line Catalog
+    double q=0.034412578*tt*sqrt(tt);                    // Q(300 K)=178.813   JPL Line Catalog
     unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -2457,11 +2638,36 @@ ATM_NAMESPACE_BEGIN
 
     }else{
 
-      vp=vpIndex(nu);
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      vp = vpIndex(nu); 
 
+      if(vp>2){
+	
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=ini2[max((vp-2),zero)]-1;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
+	
+      }else{
+
+	if(pp<25){
+	  ini=0;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=0;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
+
+      }
+
+      if(allfreqs){ini=0; ifin=15;}
+      
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -2476,7 +2682,7 @@ ATM_NAMESPACE_BEGIN
 
 	}
 
-	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q); // imaginary part: absorption coefficient in cm^2
+	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q);       // imaginary part: absorption coefficient in cm^2
 	                                                                    // real part: delay in rad*cm^2
 	return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )
 
@@ -2488,7 +2694,6 @@ ATM_NAMESPACE_BEGIN
 
   //////////////////////// Opacity Source Number: 15 /////////////////////////////
 
-//   std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, double pp, double eh2o, double nu){
 std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, double pp, double nu){    // eh2o removed (unused parameter)
 
     static const double fre[58]={
@@ -2512,10 +2717,6 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       312.3,  42.9,  22.4, 983.7,  66.4, 675.8, 131.4, 983.6, 983.2, 223.6, 538.7,1558.1,
       837.3, 983.2, 537.7,   0.0, 537.7,1236.6, 1024.2,1164.6, 216.1,  83.6};
 
-    /*    static const double tr[58]={
-      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,
-      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-      1,1,1,1,1,1}; */
 
     static const unsigned int ifin11[500]={
        3,   4,   4,   4,   4,   4,   4,   4,   4,   4,  4,   4,   4,   4,   4,   5,   5,   5,   5,   5,  5,   5,   6,   6,   6,   6,   6,   6,   6,   6,
@@ -2533,8 +2734,8 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  19,
       19,  19,  19,  19,  19,  19,  19,  19,  19,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19, 19,  19,  19,  19,  20,  20,  20,  20,  20,  20,
       20,  21,  21,  21,  21,  21,  21,  21,  21,  21, 21,  21,  21,  21,  21,  22,  22,  22,  22,  22, 22,  22,  22,  22,  22,  22,  22,  22,  22,  22,
-      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22,
+      22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,  22};
 
     static const unsigned int ini11[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   2,   2,   3,   3,   3,   3,   3,  3,   4,   4,   4,   4,   4,   4,   4,   4,   4,
@@ -2552,8 +2753,8 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18,
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19,
       19,  19,  19,  19,  19,  19,  19,  19,  19,  19, 19,  19,  19,  19,  20,  20,  20,  20,  20,  20, 20,  21,  21,  21,  21,  21,  21,  21,  21,  21,
-      21,  21,  21,  21,  21,  22,  22,  22,  22,  22, 22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      21,  21,  21,  21,  21,  22,  22,  22,  22,  22, 22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22,
+      22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22};
 
     static const unsigned int ifin21[500]={
        2,   2,   3,   3,   3,   3,   3,   3,   4,   4,  4,   4,   4,   4,   4,   4,   4,   4,   4,   4,  4,   4,   5,   5,   5,   5,   5,   5,   5,   6,
@@ -2571,8 +2772,8 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18,
       18,  18,  18,  18,  18,  18,  19,  19,  19,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19,
       19,  20,  20,  20,  20,  20,  20,  20,  21,  21, 21,  21,  21,  21,  21,  21,  21,  21,  21,  21, 21,  21,  22,  22,  22,  22,  22,  22,  22,  22,
-      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,  22,  22,   0,   0,   0,   0,   0,   0,   0, 0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,  22,  22,   22,   22,   22,   22,   22,   22,   22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22,
+      22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22};
 
     static const unsigned int ini21[500]={
        1,   1,   1,   1,   1,   1,   2,   2,   3,   3,  3,   3,   3,   3,   4,   4,   4,   4,   4,   4,  4,   4,   4,   4,   4,   4,   4,   4,   5,   5,
@@ -2590,8 +2791,8 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18,
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  19,  19,  19,  19,  19,  19,  19,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19,
       19,  19,  19,  19,  19,  19,  19,  20,  20,  20, 20,  20,  20,  20,  21,  21,  21,  21,  21,  21, 21,  21,  21,  21,  21,  21,  21,  21,  22,  22,
-      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,  22,  22,   0,   0,   0,   0,   0,   0,   0, 0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,  22,  22,   22,   22,   22,   22,   22,   22,   22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22,
+      22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22};
 
     static const unsigned int ifin31[500]={
        1,   1,   2,   2,   3,   3,   3,   3,   3,   3,  4,   4,   4,   4,   4,   4,   4,   4,   4,   4,  4,   4,   4,   4,   5,   5,   5,   5,   5,   5,
@@ -2609,8 +2810,8 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18,
       18,  18,  18,  18,  18,  18,  18,  18,  19,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19,
       19,  19,  19,  20,  20,  20,  20,  20,  20,  20, 21,  21,  21,  21,  21,  21,  21,  21,  21,  21, 21,  21,  21,  21,  22,  22,  22,  22,  22,  22,
-      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22,
+      22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,  22};
 
     static const unsigned int ini31[500]={
        1,   1,   1,   1,   2,   2,   3,   3,   3,   3,  3,   3,   4,   4,   4,   4,   4,   4,   4,   4,  4,   4,   4,   4,   4,   4,   5,   5,   5,   5,
@@ -2628,8 +2829,8 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 18,  18,  18,  18,  18,  18,  18,  18,  18,  18,
       18,  18,  18,  18,  18,  18,  18,  18,  18,  18, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19, 19,  19,  19,  19,  19,  19,  19,  19,  19,  19,
       19,  19,  19,  19,  19,  20,  20,  20,  20,  20, 20,  20,  21,  21,  21,  21,  21,  21,  21,  21, 21,  21,  21,  21,  21,  21,  22,  22,  22,  22,
-      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-      0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
+      22,  22,  22,  22,  22,  22,  22,  22,  22,  22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22, 22,   22,   22,   22,   22,   22,   22,   22,   22,   22,
+      22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,   22,  22};
 
     static const unsigned int ifin12[500]={
       24,  24,  24,  24,  24,  24,  24,  24,  24,  24, 24,  24,  24,  24,  24,  24,  24,  24,  24,  24, 24,  25,  25,  25,  25,  25,  25,  25,  25,  25,
@@ -2648,7 +2849,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       46,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  46,  47,  47,  47,  47,  48,  50, 50,  50,  50,  50,  50,  50,  50,  51,  51,  51,
       52,  52,  52,  52,  52,  52,  52,  52,  52,  52, 52,  52,  52,  52,  52,  52,  52,  53,  54,  54, 54,  54,  55,  55,  55,  55,  55,  55,  55,  55,
       55,  55,  55,  55,  55,  55,  55,  55,  55,  56, 56,  56,  56,  56,  56,  56,  56,  56,  56,  57, 57,  57,  57,  57,  57,  57,  57,  57,  57,  57,
-      57,  57,  58,  58,  58,  58,  58,  58,   0,   0,  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   };
+      57,  57,  58,  58,  58,  58,  58,  58,  58,  58, 58,  58,  58,  58,  58,  58,  58,  58,  58,  58   };
 
     static const unsigned int ini12[500]={
       23,  23,  23,  23,  23,  23,  23,  23,  23,  23, 23,  23,  23,  23,  23,  23,  23,  23,  23,  23, 24,  24,  24,  24,  24,  24,  24,  24,  24,  24,
@@ -2687,7 +2888,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       46,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  47,  47,  47,  47,  48,  50,  50,  50,  50,
       50,  50,  50,  50,  51,  51,  51,  52,  52,  52, 52,  52,  52,  52,  52,  52,  52,  52,  52,  52, 52,  52,  52,  52,  53,  54,  54,  54,  54,  55,
       55,  55,  55,  55,  55,  55,  55,  55,  55,  55, 55,  55,  55,  55,  55,  55,  56,  56,  56,  56, 56,  56,  56,  56,  56,  56,  57,  57,  57,  57,
-      57,  57,  57,  57,  57,  57,  57,  57,  57,  58, 58,  58,  58,  58,  58,   0,   0,   0,   0,   0};
+      57,  57,  57,  57,  57,  57,  57,  57,  57,  58, 58,  58,  58,  58,  58,   58,   58,   58,   58,  58};
 
     static const unsigned int ini22[500]={
       23,  23,  23,  23,  23,  23,  23,  23,  23,  23, 23,  23,  23,  24,  24,  24,  24,  24,  24,  24, 24,  24,  24,  24,  24,  24,  24,  24,  24,  24,
@@ -2725,7 +2926,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       46,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  47,  47,  47,  47,  48,  50,  50,
       50,  50,  50,  50,  50,  50,  51,  51,  51,  52, 52,  52,  52,  52,  52,  52,  52,  52,  52,  52, 52,  52,  52,  52,  52,  52,  53,  54,  54,  54,
       54,  55,  55,  55,  55,  55,  55,  55,  55,  55, 55,  55,  55,  55,  55,  55,  55,  55,  56,  56, 56,  56,  56,  56,  56,  56,  56,  56,  57,  57,
-      57,  57,  57,  57,  57,  57,  57,  57,  57,  57, 57,  58,  58,  58,  58,  58,  58,   0,   0,   0};
+      57,  57,  57,  57,  57,  57,  57,  57,  57,  57, 57,  58,  58,  58,  58,  58,  58,  58,  58,  58};
 
     static const unsigned int ini32[500]={
       23,  23,  23,  23,  23,  23,  23,  23,  23,  23, 23,  24,  24,  24,  24,  24,  24,  24,  24,  24, 24,  24,  24,  24,  24,  24,  24,  24,  24,  24,
@@ -2744,80 +2945,108 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       46,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  46,  46,  47,  47,  47,  47,  48,
       50,  50,  50,  50,  50,  50,  50,  50,  51,  51, 51,  52,  52,  52,  52,  52,  52,  52,  52,  52, 52,  52,  52,  52,  52,  52,  52,  52,  53,  54,
       54,  54,  54,  55,  55,  55,  55,  55,  55,  55, 55,  55,  55,  55,  55,  55,  55,  55,  55,  55, 56,  56,  56,  56,  56,  56,  56,  56,  56,  56,
-      57,  57,  57,  57,  57,  57,  57,  57,  57,  57, 57,  57,  57,  58,  58,  58,  58,  58,  58,   0};
+      57,  57,  57,  57,  57,  57,  57,  57,  57,  57, 57,  57,  57,  58,  58,  58,  58,  58,  58,  58};
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mua=0.657;  //Debyes
-    static const double mub=1.732;  //Debyes
+    static const double mua=0.657;                       // dipole moment in Debyes (a component)
+    static const double mub=1.732;                       // dipole moment in Debyes (b component)
 
-    //double q=0.028263028*pow(tt,1.5);   // Q(300 K)=179.639   JPL Line Catalog
-    double q=0.028263028*tt*sqrt(tt);   // Q(300 K)=179.639   JPL Line Catalog
+    double q=0.028263028*tt*sqrt(tt);                    // Q(300 K)=179.639   JPL Line Catalog
     unsigned int vp;
     unsigned int ini1, ini2;
     unsigned int ifin1, ifin2;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
 
     if(nu>999.9){
-
+      
       return std::complex<double> (0.0,0.0);
-
+      
     }else{
+      
+      vp = vpIndex(nu); 
 
-      vp=vpIndex(nu);
-
-      if(pp<25){ ini1=ini31[vp]; ifin1=ifin31[vp]; ini2=ini32[vp]; ifin2=ifin32[vp]; }else{ if(pp<300){ ini1=ini21[vp]; ifin1=ifin21[vp]; ini2=ini22[vp]; ifin2=ifin22[vp]; }else{ ini1=ini11[vp]; ifin1=ifin11[vp]; ini2=ini12[vp]; ifin2=ifin12[vp]; } }
-      if(ini1>0){ini1=ini1-1;}else{ifin1=0;}
-      if(ifin1>0){ifin1=ifin1-1;}else{ifin1=0;}
-      if(ini2>0){ini2=ini2-1;}else{ifin2=0;}
-      if(ifin2>0){ifin2=ifin2-1;}else{ifin2=0;}
-
-
-      std::complex<double>  lshapeacum1(0.0,0.0);
-
-      if(ifin1==0||ifin1<ini1){
-
+      if(vp>2){
+	
+	if(pp<25){
+	  ini1=ini31[max((vp-2),zero)]-1;   ifin1=ifin31[min((vp+2),nmaxvp)]-1; ini2=ini32[max((vp-2),zero)]-1;   ifin2=ifin32[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){
+	    ini1=ini21[max((vp-2),zero)]-1;   ifin1=ifin21[min((vp+2),nmaxvp)]-1; ini2=ini22[max((vp-2),zero)]-1;   ifin2=ifin22[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini1=ini11[max((vp-2),zero)]-1;   ifin1=ifin11[min((vp+2),nmaxvp)]-1; ini2=ini12[max((vp-2),zero)]-1;   ifin2=ifin12[min((vp+2),nmaxvp)]-1;
+	  }
+	}   
 
       }else{
 
-	for(unsigned int i=ini1; i<ifin1+1; i++){
+	if(pp<25){
+	  ini1=0;   ifin1=ifin31[min((vp+2),nmaxvp)]-1; ini2=22;   ifin2=ifin32[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){
+	    ini1=0;   ifin1=ifin21[min((vp+2),nmaxvp)]-1; ini2=22;   ifin2=ifin22[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini1=0;   ifin1=ifin11[min((vp+2),nmaxvp)]-1; ini2=22;   ifin2=ifin12[min((vp+2),nmaxvp)]-1;
+	  }
+	}   
 
+      }
+      
+      std::complex<double>  lshapeacum1(0.0,0.0);
+      
+      if(allfreqs){ini1=0; ifin1=21;}
+
+      
+      if(ifin1==0||ifin1<ini1){
+	
+      }else{
+	
+	for(unsigned int i=ini1; i<ifin1+1; i++){
+	  
 	  lshape=lineshape(nu,fre[i],0.003*pp*pow((300/tt),0.7),0.0);
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*(1-exp(-0.047992745509*fre[i]/tt));
-          lshapeacum1=lshapeacum1+lshape;
-
+	  lshapeacum1=lshapeacum1+lshape;
+	  
 	}
-
-	lshapeacum1=lshapeacum1*(nu/pi)*(picube8div3hcesu*pow(mua,2)/q); // imaginary part: absorption coefficient in cm^2
-	                                                                    // real part: delay in rad*cm^2
+	
+	lshapeacum1=lshapeacum1*(nu/pi)*(picube8div3hcesu*pow(mua,2)/q);    // imaginary part: absorption coefficient in cm^2
+	// real part: delay in rad*cm^2
       }
-
+      
       std::complex<double>  lshapeacum2(0.0,0.0);
-
+      
+      if(allfreqs){ini2=22; ifin2=57;}
+      
       if(ifin2==0||ifin2<ini2){
-
-
+	
+	
       }else{
-
+	
 	for(unsigned int i=ini2; i<ifin2+1; i++){
-
+	  
 	  lshape=lineshape(nu,fre[i],0.003*pp,0.0);
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*(1-exp(-0.047992745509*fre[i]/tt));
-          lshapeacum2=lshapeacum2+lshape;
-
+	  lshapeacum2=lshapeacum2+lshape;
+	  
 	}
-
-	lshapeacum2=lshapeacum2*(nu/pi)*(picube8div3hcesu*pow(mub,2)/q); // imaginary part: absorption coefficient in cm^2
-	                                                                    // real part: delay in rad*cm^2
+	
+	lshapeacum2=lshapeacum2*(nu/pi)*(picube8div3hcesu*pow(mub,2)/q);    // imaginary part: absorption coefficient in cm^2
+	// real part: delay in rad*cm^2
       }
-
-      return (lshapeacum1+lshapeacum2)*1e-4*0.25;    // to give it in SI units (  rad m^2 , m^2 )  (20181121: 0.25 is an empirical factor to fit FTS Data from Mauna Kea)
-
-
+      
+      return (lshapeacum1+lshapeacum2)*1e-4*0.25;    // 1e-4 is the factor to pass to SI units (rad m^2 , m^2)
+      // (20181121: 0.25 is an empirical factor to fit FTS Data from Mauna Kea,
+      // check for Chajnantor)
+      
     }
-
+    
   }
 
 
@@ -2825,47 +3054,33 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
 
   std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hh18o(double tt, double pp, double eh2o, double nu){
 
-
     static const double fre[15]={
-      5.624962,203.407381,322.464764,390.607954, 525.168274,520.138510,531.577390,489.054219,
-      554.860949,537.337649,547.676612,692.079249, 745.320024,970.300490,994.634718};
+      5.624962,203.407381,322.464764,390.607954,489.054219,520.138510,525.168274,531.577390,
+      537.337649,547.676612,554.860949,692.079249,745.320024,970.300490,994.634718};
 
     static const double gl[15]={
-      3.,1.,1.,3.,1.,3.,3.,3.,1.,1.,3.,3.,1.,1.,1.};
+      3.,1.,1.,3.,3.,3.,1.,3.,
+      1.,3.,1.,3.,1.,1.,1.};
 
     static const double flin[15]={
-      .053,.100,.086,.119,.090,.103,.090, .132,.103,.119,1.5,.123,2.060,.165,.764};
+      .053,.100,.086,.119,.132,.103,.090,.090, 
+      .119,1.5,.103,.123,2.060,.165,.764};
 
      static const double el[15]={
-     640.5,203.7,467.9,322.1,1512.3, 1080.7,1512.6,429.7,1082.3,720.3, 60.5,727.7,136.4,452.5,100.6};
+     640.5,203.7,467.9,322.1,429.7,1080.7,1512.3, 1512.6,
+     720.3, 60.5,1082.3,727.7,136.4,452.5,100.6};
 
     static const double dv0[15]={
-      2.85,2.68,3.03,3.19,1.5,1.94,1.51, 2.47,1.89,2.07,3.33,2.28,3.13,2.59,3.09};
+      2.85,2.68,3.03,3.19,2.47,1.94,1.5,1.51, 
+      2.07,3.33,1.89,2.28,3.13,2.59,3.09};
 
     static const double dvlm[15]={
-      13.68,14.49,15.21,15.84,7.94,10.44,8.13, 14.24,10.56,11.95,14.66,12.78,13.93,14.06,15.20};
+      13.68,14.49,15.21,15.84,14.24,10.44,7.94,8.13, 
+      11.95,14.66,10.56,12.78,13.93,14.06,15.20};
 
     static const double temp_exp[15]={
-      .626,.649,.619,.63,.29,.36,.332,.51, .380,.38,.645,.6,.69,.676,.66};
-
-    static const unsigned int ifin1[500]={
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,
-       4,   4,   4,   4,   4,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   7,   7,   7,   9,   9,   9,   9,   9,   9,   9,   9,   9,   9,   9,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,
-      13,  13,  13,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  15,  15,  15,  15,  15,
-      15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15};
+      .626,.649,.619,.63,.51,.36,.29,.332,
+      .38,.645,.380,.6,.69,.676,.66};
 
     static const unsigned int ini1[500]={
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
@@ -2877,7 +3092,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
        4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   5,   5,   5,   5,   5,
        5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
        5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   7,   7,   7,   9,   9,   9,   9,   9,   9,   9,   9,   9,   9,   9,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
+       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
       12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
       12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  13,  13,  13,  13,
       13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  14,  14,  14,  14,  14,  14,  14,
@@ -2886,93 +3101,39 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  15,  15,  15,  15,  15};
 
-    static const unsigned int ifin2[500]={
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,
-       4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   7,   7,   7,   9,   9,   9,   9,   9,   9,   9,
-       9,   9,   9,   9,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,
-      13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15};
 
-    static const unsigned int ini2[500]={
-       1,   1,   1,   1,   1,   1,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
+    static const unsigned int ifin1[500]={
        2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
        2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
+       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
+       2,   2,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
        3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,
-       4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
+       3,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,
+       4,   4,   4,   4,   4,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
        5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   7,   7,   7,   9,
-       9,   9,   9,   9,   9,   9,   9,   9,   9,   9,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
       12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,
-      13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15};
-
-    static const unsigned int ifin3[500]={
-       1,   1,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,
-       4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   7,   7,   7,   9,   9,   9,   9,   9,
-       9,   9,   9,   9,   9,   9,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
       12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,
-      13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15};
-
-    static const unsigned int ini3[500]={
-       1,   1,   1,   1,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,
-       2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,
-       3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,
-       4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   4,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,
-       5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   5,   7,   7,   7,   9,   9,   9,
-       9,   9,   9,   9,   9,   9,   9,   9,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
       12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,
-      12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  12,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,
-      13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
+      12,  12,  12,  12,  12,  12,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,  13,
+      13,  13,  13,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
       14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,
-      14,  14,  14,  14,  14,  14,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15};
-
+      14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  14,  15,  15,  15,  15,  15,
+      15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15,  15};
 
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=1.855;  //Debyes
+    static const double mu=1.855;                        // dipole moment in Debyes
 
-    //double q=0.034571542*pow(tt,1.5);   // Q(300 K)=179.639   JPL Line Catalog
     double q=0.034571542*tt*sqrt(tt);   // Q(300 K)=179.639   JPL Line Catalog
     unsigned int vp;
+
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -2983,11 +3144,15 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
 
     }else{
 
-      vp=vpIndex(nu);
+      vp = vpIndex(nu); 
 
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      if(vp>2){
+	ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      }else{
+	ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      }
+      
+      if(allfreqs){ini=0; ifin=14;}
 
       if(ifin==0||ifin<ini){
 
@@ -3003,10 +3168,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
 
 	}
 
-	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q); // imaginary part: absorption coefficient in cm^2
+	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q);       // imaginary part: absorption coefficient in cm^2
 	                                                                    // real part: delay in rad*cm^2
 
-	return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )
+	return lshapeacum*1e-4;    // 1e-4 is the factor to pass to SI units (rad m^2,m^2)
 
       }
 
@@ -3026,7 +3191,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.0186;  //Debyes (M1 Transitions)
+    static const double mu=0.0186;                       // dipole moment in Debyes (M1 Transitions)
 
     double q=0.72923*tt;
     std::complex<double>  lshape;
@@ -3044,10 +3209,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
 
     }
 
-    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q); // imaginary part: absorption coefficient in cm^2
-                                                                        // real part: delay in rad*cm^2
+    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q);    // imaginary part: absorption coefficient in cm^2
+                                                                     // real part: delay in rad*cm^2
 
-    return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )
+    return lshapeacum*1e-4;    // 1e-4 is the factor to convert to SI units (  rad m^2 , m^2 )
 
   }
 
@@ -3073,7 +3238,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.0186;  //Debyes (M1 Transitions)
+    static const double mu=0.0186;                       // dipole moment in Debyes (M1 Transitions)
 
     double q=1.536568889*tt;
     std::complex<double>  lshape;
@@ -3094,9 +3259,9 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
     }
 
     lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q); // imaginary part: absorption coefficient in cm^2
-    // real part: delay in rad*cm^2
-
-    return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )
+                                                                  // real part: delay in rad*cm^2
+    
+    return lshapeacum*1e-4;    // 1e-4, factor to transform to SI units (rad m^2 , m^2)
 
   }
 
@@ -3122,7 +3287,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.0186;  //Debyes (M1 Transitions)
+    static const double mu=0.0186;                       // dipole moment in Debyes (M1 Transitions)
 
     double q=1.536568889*tt;
     std::complex<double>  lshape;
@@ -3140,10 +3305,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     }
 
-    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q); // imaginary part: absorption coefficient in cm^2
-	                                                                    // real part: delay in rad*cm^2
+    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q);    // imaginary part: absorption coefficient in cm^2
+	                                                             // real part: delay in rad*cm^2
 
-    return lshapeacum*1e-4;    // to give it in SI units (m^2)    // (  rad m^2 , m^2 )
+    return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2, m^2)
 
   }
 
@@ -3151,14 +3316,13 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
   std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o(double tt, double pp, double eh2o, double nu){
 
-    
     ///// Adding mesospheric O2-1Delta Jan 23, 2024 /////////////////////////////////////////////////////////////////////////////////////
     static const double freextra[9]={255.017937,340.006779,424.980983,509.936752,594.870607,679.778668,764.657384,849.503006,934.311969};
     static const double flinextra[9]={0.0013,0.0023,0.0032,0.0041,0.0050,0.0058,0.0066,0.0074,0.0082};
     static const double euextra[9]={  11274.49,  11290.89,  11311.29,  11335.69, 11363.29, 11396.89, 11433.59, 11483.39, 11519.19};
     static const double texpO2extra[9] ={0.76,0.76,0.76,0.76,0.76,0.76,0.76,0.76,0.76};
     static const double brdO2airextra[9] ={2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3,2.3};
-    /*static const double ensancheextra[9][4]={ {1.920 ,  .2 ,  .0 ,  .0},{1.810 ,  .2 ,  .0 ,  .0},{1.820 ,  .2 ,  .0 ,  .0},
+    /*static const double broadeningextra[9][4]={ {1.920 ,  .2 ,  .0 ,  .0},{1.810 ,  .2 ,  .0 ,  .0},{1.820 ,  .2 ,  .0 ,  .0},
 					      {1.900 ,  .2 ,  .0 ,  .0},{1.900 ,  .2 ,  .0 ,  .0},{1.900 ,  .2 ,  .0 ,  .0},
 					      {1.900 ,  .2 ,  .0 ,  .0},{1.900 ,  .2 ,  .0 ,  .0},{1.900 ,  .2 ,  .0 ,  .0}}; */
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -3187,7 +3351,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       3.0,  26.5,  23.6,  23.6,  63.6,60.8,  60.8, 117.4, 114.5, 114.5,
       187.7, 184.7, 184.7, 274.5, 271.5};
 
-    static const double ensanche[55][4]={
+    static const double broadening[55][4]={
       {.890 ,  .8 ,  .240 ,  .790},{.910 ,  .8 ,  .220 ,  .780},{.940 ,  .8 ,  .197 ,  .774},{.970 ,  .8 ,  .166 ,  .764},
       {.990 ,  .8 ,  .136 ,  .751},{1.020 ,  .8 ,  .131 ,  .714},{1.050 ,  .8 ,  .230 ,  .584},{1.070 ,  .8 ,  .335 ,  .431},
       {1.100 ,  .8 ,  .374 ,  .305},{1.130 ,  .8 ,  .258 ,  .339},{1.170 ,  .8 ,  -0.166 ,  .705},{1.730 ,  .8 ,  .390 ,  -0.113},
@@ -3204,7 +3368,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       {1.900 ,  .2 ,  .0 ,  .0},{1.900 ,  .2 ,  .0 ,  .0},{1.900 ,  .2 ,  .0 ,  .0}};
 
 
-    static const unsigned int ifin1[800]={                 // NEW PATCH 16 SEP 2016
+    static const unsigned int ifin1[800]={                
       41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,
       41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,
       41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,  41,
@@ -3231,9 +3395,9 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,
       53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,
       53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,
-      53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  54,  54};    // NEW PATCH 16 SEP 2016
+      53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  53,  54,  54};    
 
-    static const unsigned int ini1[800]={                  // NEW PATCH 16 SEP 2016
+    static const unsigned int ini1[800]={                 
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
       38,  38,  38,  38,  38,  38,  38,  38,  38,  38, 38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,
@@ -3260,9 +3424,9 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       45,  45,  45,  45,  45,  45,  45,  45,  45,  45, 45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,
       45,  45,  45,  45,  45,  45,  45,  45,  45,  45, 45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,
       45,  45,  45,  45,  45,  45,  45,  45,  45,  45, 45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,  45,
-      45,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  46,  46,  46,  46,  46,  46,  46};  // NEW PATCH 16 SEP 2016
+      45,  46,  46,  46,  46,  46,  46,  46,  46,  46, 46,  46,  46,  46,  46,  46,  46,  46,  46,  46};  
 
-    static const unsigned int ifin2[800]={                 // NEW PATCH 16 SEP 2016
+    static const unsigned int ifin2[800]={                 
       37,  37,  37,  37,  37,  37,  37,  37,  37,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,
       38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,
       38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,  38,
@@ -3289,9 +3453,9 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  50,  50,  50,  50,  50,  50,  50,
       50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,
       50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,
-      50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50};    // NEW PATCH 16 SEP 2016
+      50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50};    
 
-    static const unsigned int ini2[800]={     // NEW PATCH 16 SEP 2016
+    static const unsigned int ini2[800]={     
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
        1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,
@@ -3318,23 +3482,25 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,
       48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,  48,
       48,  48,  48,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,  49,
-      49,  49,  49,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50};    // NEW PATCH 16 SEP 2016
+      49,  49,  49,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50,  50};    
 
 
     static const double pi=3.141592654;
-    static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.0186;  //Debyes (M1 Transitions)
+    static const double picube8div3hcesu=4.1623755E-19;    // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
+    static const double mu=0.0186;                         // dipole moment in Debyes (M1 Transitions)
 
     double q=0.72923*tt;
     unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 799;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
     static const double mmol=32.0;
 
 
-    if(nu>1599.9){                                         // FIXED 15/11/2018  999.0 --> 1599.9
+    if(nu>1599.9){                                         
       
       return std::complex<double> (0.0,0.0);
       
@@ -3344,45 +3510,58 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
 	lshape=lineshape(nu,freextra[i],linebroadening(freextra[i],tt,pp,mmol,brdO2airextra[i]*0.001,texpO2extra[i]),0.0);   
 	lshape=lshape*flinextra[i]*exp(-(euextra[i]-0.0479924207*freextra[i])/tt)*freextra[i];
-	//	lshape=lineshape(nu,freextra[i],linebroadening_o2(freextra[i],tt,pp,eh2o,32.0,ensancheextra[i][0],ensancheextra[i][1]),
-	//		 interf_o2(tt,pp,ensancheextra[i][2],ensancheextra[i][3]));	
-	// lshape=lshape*flinextra[i]*exp(-(euextra[i]-0.0479924207*freextra[i])/tt)*(1-exp(-0.047992745509*freextra[i]/tt));
-	if(pp<1.7){lshape=lshape*30000000000000.0; }  //std::cout << "pp=" << pp << std::endl;}
+	if(pp<1.7){lshape=lshape*30000000000000.0; }     // NEEDS VERIFICATION
 	lshapeacum=lshapeacum+lshape;
 	
       }
+
+      vp = vpIndex(nu);
+
+      if(vp>2){
 	
-      vp=vpIndex(nu);
-      
-      if(pp<25){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ if(pp<300){ ini=ini1[vp]; ifin=ifin1[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp];  }}  // NEW PATCH 16 SEP 2016
-      
-      
-      if(ini<38&&nu>135.0){ini=38;}
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
-      
-      if(ifin==0||ifin<ini||(ini>0&&ifin==36)){
+	if(pp<25){
+	  ini=ini2[max((vp-2),zero)]-1; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=ini1[max((vp-2),zero)]-1; ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=ini1[max((vp-2),zero)]-1; ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
 	
-	// return std::complex<double> (0.0,0.0);
+      }else{
 	
+	if(pp<25){
+	  ini=0; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ini=0; ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }else{
+	    ini=0; ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
+	
+      }
+	
+      
+      if(ifin==0||ifin<ini){      
+	
+	return std::complex<double> (0.0,0.0);
+
       }else{
 	
 	for(unsigned int i=ini; i<ifin+1; i++){
 	  
-	  lshape=lineshape(nu,fre[i],linebroadening_o2(fre[i],tt,pp,eh2o,32.0,ensanche[i][0],ensanche[i][1]),
-			   interf_o2(tt,pp,ensanche[i][2],ensanche[i][3]));
-	  
+	  lshape=lineshape(nu,fre[i],linebroadening_o2(fre[i],tt,pp,eh2o,32.0,broadening[i][0],broadening[i][1]),
+			   interf_o2(tt,pp,broadening[i][2],broadening[i][3]));
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*(1-exp(-0.047992745509*fre[i]/tt));
           lshapeacum=lshapeacum+lshape;
 	  
 	}
 	
-	
       }
       
-      lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q); // imaginary part: absorption coefficient in cm^2
-      // real part: delay in rad*cm^2
-      return lshapeacum*1e-4;    // to give it in SI units (m^2)    // (  rad m^2 , m^2 )
+      lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
+                                                                     // real part: delay in rad*cm^2
+      return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2, m^2)
             
     }
     
@@ -3390,7 +3569,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
   //////////////////////// Opacity Source Number: 18 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o_v1(double tt, double pp, double nu){
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o_v1(double tt, double pp, double nu, unsigned int vp){
 
     static const double fre[666] = {
        56.32262, 60.12735,  60.56912,  66.33307,  69.29689,  71.61163, 77.99631, 84.18972,  85.54551,  91.15601,  93.31576,  96.15456, 98.34086, 98.85639, 100.60193, 101.21991, 103.23577, 106.45254,
@@ -3573,21 +3752,21 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  3,  3,  3,  4,  5,  6,  6,  6,
             0,  7,  7,  7,  9,  9,  9, 10, 11, 11, 12, 14, 16, 17, 17, 18, 20, 20, 21, 21,
-           22, 23, 24, 25, 25,  0,  0, 28, 28, 28, 29, 32, 33, 34, 34, 34,  0, 35, 35, 35,
+           22, 23, 24, 25, 25,  25, 25, 28, 28, 28, 29, 32, 33, 34, 34, 34, 34, 35, 35, 35,
            36, 38, 38, 39, 40, 42, 42, 43, 43, 45, 46, 46, 49, 50, 50, 51, 52, 53, 54, 54,
-           56, 56, 57, 57, 57, 59, 60, 62, 63, 64, 65,  0, 66, 66, 66, 68, 69, 69, 70, 70,
+           56, 56, 57, 57, 57, 59, 60, 62, 63, 64, 65, 65, 66, 66, 66, 68, 69, 69, 70, 70,
            72, 74, 75, 75, 79, 80, 80, 82, 84, 85, 88, 88, 90, 91, 91, 93, 95, 95, 95, 97,
-           98,  0,101,101,101,103,104,105,106,107,108,110,113,114,  0,115,115,115,117,118,
+           98, 98,101,101,101,103,104,105,106,107,108,110,113,114,114,115,115,115,117,118,
           118,119,120,121,122,122,125,127,129,129,130,131,132,132,133,135,137,137,137,139,
-          141,142,143,144,145,148,150,151,  0,153,153,153,154,156,157,158,159,159,161,161,
+          141,142,143,144,145,148,150,151,151,153,153,153,154,156,157,158,159,159,161,161,
           161,163,166,167,171,171,172,172,173,177,177,180,181,181,182,184,185,187,189,191,
           191,191,192,194,198,199,200,201,203,205,205,207,208,208,211,214,219,222,224,227,
           228,231,235,237,241,242,243,246,247,249,249,249,251,253,255,259,260,261,261,262,
           265,268,270,271,272,274,274,278,278,279,280,280,281,282,285,286,288,289,290,291,
           293,293,295,295,295,301,302,307,308,309,310,310,310,311,312,316,318,318,322,324,
           325,327,327,329,330,331,332,332,335,335,337,340,342,345,346,347,347,348,352,352,
-          353,355,355,356,359,362,363,364,367,369,384,386,388,389,392,393,393,398,  0,  0,
-            0,  0,  0,  0,  0,  0,  0,  0,399,399,399,400,400,404,404,404,406,406,407,407,
+          353,355,355,356,359,362,363,364,367,369,384,386,388,389,392,393,393,398,398,398,
+          398,398,398,399,399,399,399,399,399,399,399,400,400,404,404,404,406,406,407,407,
           412,414,415,417,418,418,421,422,422,424,425,426,429,429,430,432,435,435,436,436,
           438,441,443,445,445,447,447,447,450,451,452,454,455,457,459,462,464,464,466,467,
           468,471,472,473,476,480,482,485,487,487,489,490,491,493,493,494,497,498,502,507,
@@ -3601,21 +3780,21 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  0,  0,  0,  0,  0,  0,  0,  2,  2,  2,  3,  4,  5,  5,  5,  6,  6,  6,
             0,  8,  8,  8,  9, 10, 10, 11, 13, 15, 16, 16, 17, 19, 19, 20, 20, 21, 22, 23,
-           24, 24, 27, 27, 27,  0,  0, 28, 31, 32, 33, 33, 33, 34, 34, 34,  0, 35, 37, 37,
+           24, 24, 27, 27, 27,  28,  28, 28, 31, 32, 33, 33, 33, 34, 34, 34,  35, 35, 37, 37,
            38, 39, 41, 41, 42, 42, 44, 45, 45, 48, 49, 49, 50, 51, 52, 53, 53, 55, 55, 56,
-           56, 56, 58, 59, 61, 62, 63, 64, 65, 65, 65,  0, 67, 68, 68, 69, 69, 71, 73, 74,
+           56, 56, 58, 59, 61, 62, 63, 64, 65, 65, 65, 67, 67, 68, 68, 69, 69, 71, 73, 74,
            74, 78, 79, 79, 81, 83, 84, 87, 87, 89, 90, 90, 92, 94, 94, 94, 96, 97,100,100,
-          100,  0,102,103,104,105,106,107,109,112,113,114,114,114,  0,116,117,117,118,119,
+          100, 102,102,103,104,105,106,107,109,112,113,114,114,114, 116,116,117,117,118,119,
           120,121,121,124,126,128,128,129,130,131,131,132,134,136,136,136,138,140,141,142,
-          143,144,147,149,150,152,152,152,  0,153,155,156,157,158,158,160,160,160,162,165,
+          143,144,147,149,150,152,152,152,152,153,155,156,157,158,158,160,160,160,162,165,
           166,170,170,171,171,172,176,176,179,180,180,181,183,184,186,188,190,190,190,191,
           193,197,198,199,200,202,204,204,206,207,207,210,213,218,221,223,226,227,230,234,
           236,240,241,242,245,246,248,248,248,250,252,254,258,259,260,260,261,264,267,269,
           270,271,273,273,277,277,278,279,279,280,281,284,285,287,288,289,290,292,292,294,
           294,294,300,301,306,307,308,309,309,309,310,311,315,317,317,321,323,324,326,326,
           328,329,330,331,331,334,334,336,339,341,344,345,346,346,347,351,351,352,354,354,
-          355,358,361,362,363,366,368,383,385,387,388,391,392,392,397,398,398,398,  0,  0,
-            0,  0,  0,  0,  0,  0,  0,  0,399,399,403,403,403,405,405,406,406,411,413,414,
+          355,358,361,362,363,366,368,383,385,387,388,391,392,392,397,398,398,398,398,398,
+          398,398,398,399,399,399,399,399,399,399,403,403,403,405,405,406,406,411,413,414,
           416,417,417,420,421,421,423,424,425,428,428,429,431,434,434,435,435,437,440,442,
           444,444,446,446,446,449,450,451,453,454,456,458,461,463,463,465,466,467,470,471,
           472,475,479,481,484,486,486,488,489,490,492,492,493,496,497,501,506,510,517,523,
@@ -3626,29 +3805,32 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
        
 
     static const double pi=3.141592654;
-    static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.53;  //Debyes
+    static const double picube8div3hcesu=4.1623755E-19;    // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
+    static const double mu=0.53;                           // dipole moment in Debyes
     static const double mmol=48.0;
 
     //double q=0.6531261*pow(tt,1.5);
     double q=0.6531261*tt*sqrt(tt);
-    unsigned int vp;
+    // unsigned int vp;
+
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
-    
     //lshapeacum = std::complex<double>(0.0,0.0);
-    
-
-    
+        
     if(nu<999.99){
       
-      vp=vpIndex(nu);
+      // vp = vpIndex(nu); 
+
+      if(vp>2){	ini=ini1[max((vp-2),zero)]-1; ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      }else{ini=0; ifin=ifin1[min((vp+2),nmaxvp)]-1;}
       
-      ini=ini1[vp];
-      ifin=ifin1[vp];
+      if(allfreqs){ ini=0; ifin=665; }
       
       if(ifin==0||ifin<ini){
 	
@@ -3658,9 +3840,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 	
 	for(unsigned int i=ini; i<ifin+1; i++){
 	  
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // BROADENING EN GHZ/MB 13/11/2018
-	  //  lshape=lineshape(nu,FRE[I],linebroadening(FRE[I],TT,PP,MMOL,0.0025,0.76),0.0);
-	  
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
           lshapeacum=lshapeacum+lshape;
 	  
@@ -3670,9 +3850,9 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       
     }
         
-    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)  // IMAGINARY PART: ABSORPTION COEFFICIENT IN CM^2
-      *(0.047992745509/tt);                                                               // REAL PART: DELAY IN RAD*CM^2
-    return lshapeacum*1e-4;    // TO GIVE IT IN SI UNITS (M^2)    // (  RAD M^2 , M^2 )
+    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)    // IMAGINARY PART: ABSORPTION COEFFICIENT IN CM^2
+      *(0.047992745509/tt);                                         // REAL PART: DELAY IN RAD*CM^2
+    return lshapeacum*1e-4;    // 1e-4 TO trnasform to SI UNITS (RAD M^2 , M^2)
     
   }
 
@@ -3680,7 +3860,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
   //////////////////////// OPACITY SOURCE nuMBER: 19 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o_v3(double tt, double pp, double nu){
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o_v3(double tt, double pp, double nu, unsigned int vp){
 
     static const double fre[714] = {
        39.09919, 46.68817,  56.31397,  59.37148,  70.67795,  71.31757, 81.40063, 81.69261,  81.84813,  81.85942,  83.18435,  93.32343, 96.01244, 97.45686,  98.08377,  98.33634,  99.87943, 100.44234,
@@ -3885,7 +4065,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  1,  1,  1,  0,  0,  2,  2,  2,  3,  0,  0,  0,  4,  4,  4,  0,  0,  6,
             6,  6, 10,  0,  0, 11, 11, 11, 12, 12, 14, 17, 19, 19, 20, 20, 20, 22, 22, 23,
-           24, 26, 27, 29,  0,  0, 30, 30, 30, 31, 31, 34, 35, 35, 36, 38, 38, 39, 40, 41,
+           24, 26, 27, 29,  29,  29, 30, 30, 30, 31, 31, 34, 35, 35, 36, 38, 38, 39, 40, 41,
            43, 44, 45, 46, 46, 46, 47, 47, 47, 49, 51, 51, 52, 54, 56, 57, 58, 58, 58, 59,
            61, 62, 62, 63, 63, 64, 64, 64, 66, 67, 68, 68, 69, 69, 72, 72, 73, 74, 76, 79,
            80, 80, 81, 82, 82, 84, 86, 86, 86, 87, 90, 92, 92, 96, 97, 99,101,102,103,103,
@@ -3898,10 +4078,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
           267,269,271,275,279,281,282,286,288,290,293,296,296,296,297,299,300,302,305,305,
           306,307,309,311,312,313,314,316,317,322,325,326,329,330,333,335,336,336,336,337,
           338,341,342,345,347,349,351,352,352,355,356,357,361,362,364,365,369,371,373,376,
-          377,379,381,383,392,401,401,404,404,407,409,411,413,414,416,417,417,  0,  0,  0,
-            0,  0,  0,  0,  0,  0,  0,421,421,421,422,423,424,427,430,432,432,433,435,436,
-          437,437,438,443,444,446,447,  0,450,450,450,453,456,458,460,463,464,465,467,469,
-            0,471,471,471,472,473,474,476,477,479,482,483,487,489,489,489,491,492,493,494,
+          377,379,381,383,392,401,401,404,404,407,409,411,413,414,416,417,417,417,417,417,
+          417,417,417,417,417,417,417,421,421,421,422,423,424,427,430,432,432,433,435,436,
+          437,437,438,443,444,446,447,447,450,450,450,453,456,458,460,463,464,465,467,469,
+          469,471,471,471,472,473,474,476,477,479,482,483,487,489,489,489,491,492,493,494,
           496,501,503,505,509,511,511,513,514,515,519,523,526,531,536,539,550,560,562,564,
           564,566,567,567,568,570,575,577,578,580,583,583,584,585,587,587,590,593,596,596,
           596,599,600,605,606,606,609,610,610,612,614,614,616,617,619,622,623,624,624,627,
@@ -3913,7 +4093,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
             0,  0,  1,  1,  1,  0,  0,  2,  3,  3,  3,  0,  0,  0,  5,  5,  5,  0,  0,  9,
            10, 10, 10,  0,  0, 11, 11, 13, 16, 18, 18, 19, 19, 19, 21, 21, 22, 23, 25, 26,
-           28, 29, 29, 29,  0,  0, 30, 30, 33, 34, 34, 35, 37, 37, 38, 39, 40, 42, 43, 44,
+           28, 29, 29, 29,  30,  30, 30, 30, 33, 34, 34, 35, 37, 37, 38, 39, 40, 42, 43, 44,
            45, 45, 45, 46, 46, 46, 48, 50, 50, 51, 53, 55, 56, 57, 57, 57, 58, 60, 61, 61,
            62, 62, 63, 63, 63, 65, 66, 67, 67, 68, 68, 71, 71, 72, 73, 75, 78, 79, 79, 80,
            81, 81, 83, 85, 85, 85, 86, 89, 91, 91, 95, 96, 98,100,101,102,102,103,104,106,
@@ -3926,10 +4106,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
           274,278,280,281,285,287,289,292,295,295,295,296,298,299,301,304,304,305,306,308,
           310,311,312,313,315,316,321,324,325,328,329,332,334,335,335,335,336,337,340,341,
           344,346,348,350,351,351,354,355,356,360,361,363,364,368,370,372,375,376,378,380,
-          382,391,400,400,403,403,406,408,410,412,413,415,416,416,420,420,420,  0,  0,  0,
-            0,  0,  0,  0,  0,  0,  0,421,422,423,426,429,431,431,432,434,435,436,436,437,
-          442,443,445,446,449,449,449,  0,452,455,457,459,462,463,464,466,468,470,470,470,
-            0,471,472,473,475,476,478,481,482,486,488,488,488,490,491,492,493,495,500,502,
+          382,391,400,400,403,403,406,408,410,412,413,415,416,416,420,420,420,420,420,420,
+          421,421,421,421,421,421,421,421,422,423,426,429,431,431,432,434,435,436,436,437,
+          442,443,445,446,449,449,449,449,452,455,457,459,462,463,464,466,468,470,470,470,
+          470,471,472,473,475,476,478,481,482,486,488,488,488,490,491,492,493,495,500,502,
           504,508,510,510,512,513,514,518,522,525,530,535,538,549,559,561,563,563,565,566,
           566,567,569,574,576,577,579,582,582,583,584,586,586,589,592,595,595,595,598,599,
           604,605,605,608,609,609,611,613,613,615,616,618,621,622,623,623,626,628,630,630,
@@ -3940,14 +4120,18 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 		  
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755e-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755e-19
-    static const double mu=0.53;  //debyes
+    static const double mu=0.53;                         // debyes
     static const double mmol=48.0;
 
     //double q=1.321477358*pow(tt,1.5);
     double q=1.321477358*tt*sqrt(tt);
-    unsigned int vp;
+    // unsigned int vp;
+
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -3957,11 +4141,14 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     }else{
 
-      vp=vpIndex(nu);
+      // vp = vpIndex(nu);
 
-      ini=ini1[vp];
-      ifin=ifin1[vp];
+      if(vp>2){ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      }else{ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1; }
+      
+      if(allfreqs){ ini=0; ifin=713;}
 
+      
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -3970,18 +4157,16 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening en ghz/mb 13/11/2018
-	  //     lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
           lshapeacum=lshapeacum+lshape;
 
 	}
 
-	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)  // imaginary part: absorption coefficient in cm^2
-	  *(0.047992745509/tt);                                                               // real part: delay in rad*cm^2
+	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)     // imaginary part: absorption coefficient in cm^2
+	  *(0.047992745509/tt);                                          // real part: delay in rad*cm^2
 
-	return lshapeacum*1e-4;    // to give it in si units (m^2)    // (  rad m^2 , m^2 )
-
+	return lshapeacum*1e-4;    // 1e-4 to transform to SI units (rad m^2 , m^2)
 
       }
 
@@ -3992,7 +4177,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
   //////////////////////// opacity source number: 17 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o_v2(double tt, double pp, double nu){
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o_v2(double tt, double pp, double nu, unsigned int vp){
 
 
     static const double fre[568] ={
@@ -4194,18 +4379,18 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
    static const unsigned int ini1[500]={
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  1,  2,  2,  3,  4,  4,  4,  5,
             6,  9, 10, 13, 14, 14, 14,  0, 17, 17, 17, 19, 19, 19, 20, 21, 21, 22, 24, 24,
-           24, 25, 27,  0, 28, 28, 28, 30, 30, 30, 31, 31, 34,  0, 36, 36, 36, 38, 39, 41,
-           42, 44, 46, 47, 47,  0, 49, 49, 49, 50, 52, 54, 54, 54, 55, 55, 55, 56, 58, 58,
+           24, 25, 27,  27, 28, 28, 28, 30, 30, 30, 31, 31, 34,  34, 36, 36, 36, 38, 39, 41,
+           42, 44, 46, 47, 47,  47, 49, 49, 49, 50, 52, 54, 54, 54, 55, 55, 55, 56, 58, 58,
            58, 59, 61, 62, 62, 64, 65, 66, 67, 67, 69, 70, 70, 71, 71, 73, 74, 74, 75, 75,
-           75, 76, 76, 76, 77, 79, 80, 81, 81, 82, 83, 84, 84,  0, 85, 85, 85, 86, 86, 87,
+           75, 76, 76, 76, 77, 79, 80, 81, 81, 82, 83, 84, 84, 84, 85, 85, 85, 86, 86, 87,
            87, 89, 91, 93, 93, 95, 95, 96, 98,100,100,101,102,103,104,104,107,108,109,110,
-          110,112,113,113,115,115,117,119,119,120,120,123,123,124,124,124,125,126,  0,127,
-          127,127,128,130,130,  0,134,134,134,135,137,138,139,139,139,140,141,142,145,145,
-          147,150,150,152,155,155,155,156,158,158,159,161,161,164,165,165,166,  0,168,168,
+          110,112,113,113,115,115,117,119,119,120,120,123,123,124,124,124,125,126,126,127,
+          127,127,128,130,130,130,134,134,134,135,137,138,139,139,139,140,141,142,145,145,
+          147,150,150,152,155,155,155,156,158,158,159,161,161,164,165,165,166,166,168,168,
           168,169,171,172,175,175,177,178,178,180,181,182,182,182,184,184,185,186,187,189,
           190,192,195,195,197,197,197,199,199,201,202,202,203,203,205,207,207,209,210,211,
           216,219,222,223,225,227,229,229,232,233,234,234,236,237,239,240,240,242,244,244,
-          249,250,  0,252,252,252,254,256,257,257,257,259,259,261,262,263,265,265,267,268,
+          249,250,250,252,252,252,254,256,257,257,257,259,259,261,262,263,265,265,267,268,
           269,269,270,272,273,274,276,278,278,279,280,280,283,285,287,287,287,288,288,290,
           290,291,291,294,295,297,297,297,298,298,300,301,303,303,305,307,310,313,313,314,
           314,315,316,316,318,318,319,321,324,324,327,329,329,330,333,350,351,353,354,355,
@@ -4220,19 +4405,19 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
    
    static const unsigned int ifin1[500]={
             0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  2,  3,  3,  3,  4,  5,  8,  9,
-           12, 13, 13, 13, 16, 16, 16,  0, 18, 18, 18, 19, 20, 20, 21, 23, 23, 23, 24, 26,
-           27, 27, 27,  0, 29, 29, 29, 30, 30, 33, 35, 35, 35,  0, 37, 38, 40, 41, 43, 45,
-           46, 46, 48, 48, 48,  0, 49, 51, 53, 53, 53, 54, 54, 54, 55, 57, 57, 57, 58, 60,
+           12, 13, 13, 13, 16, 16, 16,  18, 18, 18, 18, 19, 20, 20, 21, 23, 23, 23, 24, 26,
+           27, 27, 27,  29, 29, 29, 29, 30, 30, 33, 35, 35, 35, 37, 37, 38, 40, 41, 43, 45,
+           46, 46, 48, 48, 48, 49, 49, 51, 53, 53, 53, 54, 54, 54, 55, 57, 57, 57, 58, 60,
            61, 61, 63, 64, 65, 66, 66, 68, 69, 69, 70, 70, 72, 73, 73, 74, 74, 74, 75, 75,
-           75, 76, 78, 79, 80, 80, 81, 82, 83, 83, 84, 84, 84,  0, 85, 85, 86, 86, 88, 90,
+           75, 76, 78, 79, 80, 80, 81, 82, 83, 83, 84, 84, 84, 85, 85, 85, 86, 86, 88, 90,
            92, 92, 94, 94, 95, 97, 99, 99,100,101,102,103,103,106,107,108,109,109,111,112,
-          112,114,114,116,118,118,119,119,122,122,123,123,123,124,125,126,126,126,  0,127,
-          129,129,133,133,133,  0,134,136,137,138,138,138,139,140,141,144,144,146,149,149,
-          151,154,154,154,155,157,157,158,160,160,163,164,164,165,167,167,167,  0,168,170,
+          112,114,114,116,118,118,119,119,122,122,123,123,123,124,125,126,126,126, 127,127,
+          129,129,133,133,133,134,134,136,137,138,138,138,139,140,141,144,144,146,149,149,
+          151,154,154,154,155,157,157,158,160,160,163,164,164,165,167,167,167,168,168,170,
           171,174,174,176,177,177,179,180,181,181,181,183,183,184,185,186,188,189,191,194,
           194,196,196,196,198,198,200,201,201,202,202,204,206,206,208,209,210,215,218,221,
           222,224,226,228,228,231,232,233,233,235,236,238,239,239,241,243,243,248,249,251,
-          251,251,  0,253,255,256,256,256,258,258,260,261,262,264,264,266,267,268,268,269,
+          251,251,253,253,255,256,256,256,258,258,260,261,262,264,264,266,267,268,268,269,
           271,272,273,275,277,277,278,279,279,282,284,286,286,286,287,287,289,289,290,290,
           293,294,296,296,296,297,297,299,300,302,302,304,306,309,312,312,313,313,314,315,
           315,317,317,318,320,323,323,326,328,328,329,332,349,350,352,353,354,355,357,358,
@@ -4252,9 +4437,13 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     //double q=0.647739935*pow(tt,1.5);
     double q=0.647739935*tt*sqrt(tt);
-    unsigned int vp;
+    // unsigned int vp;
+
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -4264,11 +4453,13 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     }else{
 
-      vp=vpIndex(nu);
+      // vp = vpIndex(nu); 
 
-      ini=ini1[vp];
-      ifin=ifin1[vp];
-            
+      if(vp>2){ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      }else{ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;}
+      
+      if(allfreqs){ini=0; ifin=567;}
+
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -4277,19 +4468,22 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdo3air[i]*0.001,texpo3[i]),0.0);   // broadening en ghz/mb 13/11/2018
-	  //    lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+	  /*  if(pp<5.0){
+	    cout << "16O16O16O_V2   "  << fixed << showpoint << setprecision(4) << setw(10) << " " << pp << " mb " 
+		 << "Fre_o3v2= " << fre[i] << " GHz "   << "    reffreq = " << nu << " GHz "  << endl;  
+		 } */
 
+	  
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdo3air[i]*0.001,texpo3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
           lshapeacum=lshapeacum+lshape;
 
 	}
 
-	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)  // imaginary part: absorption coefficient in cm^2
-	  *(0.047992745509/tt);                                                               // real part: delay in rad*cm^2
+	lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)   // imaginary part: absorption coefficient in cm^2
+	  *(0.047992745509/tt);                                        // real part: delay in rad*cm^2
 
-	return lshapeacum*1e-4;    // to give it in si units (m^2)    // (  rad m^2 , m^2 )
-
+	return lshapeacum*1e-4;    // to transform to SI units (rad m^2 , m^2)
 
       }
 
@@ -4298,15 +4492,11 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
   }
 
 
-    //    return std::complex<double> (0.0,0.0);
-
-
-
   //////////////////////// opacity source number: 16 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o(double tt, double pp, double nu){
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o(double tt, double pp, double nu, unsigned int vp){
 
-    static const double fre[1151] ={
+    static const double fre[1154] ={
          .78976,  1.08767,  2.59593,  9.20030, 10.22572, 10.61320, 11.07245, 14.82086, 14.86659, 16.16240, 23.85967, 25.22979, 25.51069, 25.65096, 27.45849, 27.86192, 28.96050, 30.05176,
        30.18124, 30.52406, 32.10058, 36.02192, 37.83244, 39.43795, 42.83246, 43.65329, 43.85406, 44.87117, 50.03501, 51.05293, 51.97576, 51.98456, 53.68814, 55.35451, 56.97138, 58.09390,
        58.41096, 61.34749, 61.92676, 63.07862, 65.23609, 66.05852, 67.24960, 67.35624, 67.83418, 68.42197, 73.91994, 75.84892, 76.39355, 76.53375, 77.60251, 78.99297, 80.84080, 81.28997,
@@ -4328,10 +4518,16 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       523.30879,523.53191,529.68389,530.50108,531.07699,534.27304,535.92257,537.71873,539.37266,540.35606,542.58044,543.59397,543.61287,544.85750,548.76415,549.07066,549.82036,550.98944,
       551.43571,556.71114,557.97024,559.47804,559.83438,563.43980,565.70359,566.29352,566.73496,569.34609,570.09715,570.99933,572.87715,573.60274,574.51809,574.54071,576.51486,582.14407,
       582.30716,583.47499,589.10641,590.33759,591.00445,591.24880,592.63069,595.05617,595.08096,599.97903,600.23048,607.84932,609.73051,610.26257,610.36515,611.27659,611.98653,614.72956,   // 714.73166, CORRECCION FRECUENCIA FEB2024
-      614.78406,616.27977,616.28251,617.30449,620.68671,620.72197,620.82566,623.68767,625.37152,625.90529,632.17691,633.35354,634.46153,634.52013,638.53512,638.90302,639.54779,640.09254,   // 638.53691
-      640.31195,641.53424,642.34964,644.80494,645.66998,646.343996,647.84000,650.73303,651.47581,651.54302,651.55697,653.76244,654.71344,654.85300,655.00521,655.12032,655.20355,655.29016,
+      614.78406,
+	  615.65402,
+      616.27977,616.28251,617.30449,620.68671,620.72197,620.82566,623.68767,625.37152,625.90529,
+	  630.67635,
+      632.17691,633.35354,634.46153,634.52013,638.53512,638.90302,639.54779,640.09254,                                                                                                        // 638.53691
+      640.31195,641.53424,642.34964,644.80494,645.66998,646.34400,647.84000,650.73303,651.47581,651.54302,651.55697,653.76244,654.71344,654.85300,655.00521,655.12032,655.20355,655.29016,
       655.60630,655.87260,655.96211,656.00568,656.22377,656.25258,656.38405,656.41983,656.46161,656.47779,657.51496,658.03858,658.81583,661.45825,664.48703,665.67764,665.85431,666.63088,    // 664.48824
-      666.76787,669.85708,671.66925,671.80444,671.93207,672.45339,672.79461,673.91438,676.06188,676.90232,677.14338,677.14643,683.63910,684.24403,691.35579,691.66464,691.98609,692.36851,    // 671.93737 676.90348 691.35879,691.66547
+      666.76787,669.85708,671.66925,671.80444,671.93207,672.45339,672.79461,673.91438,676.06188,676.90232,677.14338,677.14643,
+	  679.30443,
+      683.63910,684.24403,691.35579,691.66464,691.98609,692.36851,                                                                                                                            // 671.93737 676.90348 691.35879,691.66547
       693.47373,694.76090,696.09057,697.48595,698.98040,700.85298,701.36487,701.50803,702.70607,707.09907,708.14345,709.63870,711.49549,716.82967,718.29616,718.35952,719.79226,723.01028,    // 697.49073 702.71667
       723.37729,726.64407,727.08660,728.25588,730.01142,731.02271,732.62802,734.38955,735.00438,736.48234,740.36731,742.26844,743.16504,745.87234,746.50099,746.87407,748.49865,748.71056,
       751.17579,751.30176,751.72060,751.90349,753.76544,754.45631,757.24983,758.13032,760.34313,765.10202,766.30130,767.67812,773.95746,776.26805,776.62787,777.14588,779.24717,779.71446,
@@ -4378,7 +4574,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       1742.663208, 1742.934082, 1745.172485, 1745.701538, 1746.027344, 1746.201660, 1747.452515, 1751.242554, 1753.478149, 1753.956055, 1754.058228, 1754.780518, 1755.550659, 1756.272827, 1756.946533,
       1757.575439, 1758.160645, 1758.704712, 1759.209351, 1759.676636, 1760.108032, 1760.505737, 1760.871094, 1761.206299, 1761.512329};
 
-    static const double texpO3[1151] ={
+    static const double texpO3[1154] ={
       0.81,0.81,0.76,0.79,0.77,0.82,0.76,0.83,0.79,0.80,0.78,0.76,0.83,0.78,0.82, 0.83,0.79,0.78,0.78,0.78,0.76,0.79,0.78,0.81,0.76,0.77,0.82,0.79,0.81,0.82,
       0.79,0.76,0.77,0.79,0.76,0.80,0.81,0.80,0.78,0.81,0.77,0.80,0.80,0.76,0.76, 0.79,0.83,0.83,0.79,0.77,0.79,0.82,0.84,0.84,0.77,0.77,0.81,0.76,0.82,0.79,
       0.82,0.76,0.80,0.78,0.78,0.76,0.76,0.84,0.76,0.76,0.80,0.80,0.77,0.77,0.79, 0.83,0.81,0.77,0.82,0.82,0.76,0.83,0.78,0.84,0.80,0.77,0.76,0.76,0.83,0.77,
@@ -4391,9 +4587,15 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       0.77,0.82,0.79,0.77,0.83,0.78,0.84,0.77,0.78,0.76,0.76,0.76,0.76,0.77,0.77, 0.79,0.77,0.83,0.84,0.84,0.83,0.80,0.77,0.79,0.78,0.77,0.79,0.76,0.82,0.83,
       0.78,0.77,0.84,0.82,0.78,0.79,0.79,0.79,0.81,0.76,0.76,0.80,0.79,0.80,0.83, 0.77,0.82,0.82,0.77,0.83,0.83,0.79,0.79,0.76,0.79,0.78,0.81,0.76,0.80,0.79,
       0.80,0.81,0.79,0.77,0.82,0.83,0.76,0.76,0.76,0.78,0.83,0.77,0.81,0.79,0.82, 0.84,0.80,0.81,0.77,0.79,0.79,0.83,0.76,0.79,0.80,0.80,0.76,0.78,0.77,0.78,
-      0.79,0.80,0.81,0.81,0.77,0.80,0.80,0.83,0.76,0.78,0.76,0.79,0.79,0.81,0.79, 0.78,0.84,0.81,0.80,0.76,0.76,0.82,0.76,0.82,0.79,0.79,0.78,0.76,0.80,0.79,
+      0.79,0.80,0.81,0.81,0.77,0.80,0.80,0.83,0.76,0.78,0.76,0.79,0.79,0.81,0.79, 0.78,0.84,0.81,0.80,
+       0.76,
+      0.76,0.76,0.82,0.76,0.82,0.79,0.79,0.78,0.76,
+       0.76,
+      0.80,0.79,
       0.79,0.83,0.76,0.78,0.76,0.81,0.80,0.77,0.78,0.77,0.81,0.76,0.78,0.78,0.78, 0.76,0.77,0.77,0.78,0.78,0.79,0.77,0.78,0.80,0.77,0.77,0.77,0.79,0.77,0.77,
-      0.77,0.76,0.76,0.76,0.81,0.79,0.79,0.80,0.76,0.79,0.81,0.80,0.77,0.80,0.77, 0.81,0.82,0.76,0.82,0.81,0.77,0.76,0.83,0.83,0.81,0.79,0.80,0.84,0.76,0.79,
+      0.77,0.76,0.76,0.76,0.81,0.79,0.79,0.80,0.76,0.79,0.81,0.80,0.77,0.80,0.77, 0.81,0.82,0.76,0.82,0.81,0.77,0.76,0.83,0.83,
+      0.76,
+      0.81,0.79,0.80,0.84,0.76,0.79,
       0.77,0.80,0.82,0.76,0.81,0.80,0.77,0.81,0.76,0.76,0.82,0.78,0.82,0.80,0.80, 0.83,0.79,0.81,0.77,0.77,0.83,0.76,0.79,0.76,0.76,0.77,0.78,0.83,0.77,0.79,
       0.83,0.83,0.82,0.81,0.81,0.80,0.82,0.82,0.83,0.77,0.76,0.81,0.83,0.76,0.78, 0.82,0.81,0.79,0.81,0.77,0.84,0.77,0.76,0.80,0.76,0.76,0.82,0.77,0.78,0.83,
       0.76,0.82,0.79,0.81,0.84,0.81,0.81,0.82,0.77,0.76,0.76,0.76,0.76,0.81,0.78, 0.81,0.81,0.81,0.79,0.84,0.80,0.76,0.78,0.78,0.80,0.84,0.77,0.82,0.76,0.82,
@@ -4419,7 +4621,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       0.81,0.76,0.76,0.76,0.76,0.77,0.80,0.80,0.82,0.78,0.78,0.76,0.76,0.76,0.77, 0.80,0.79,0.83,0.82,0.76,0.82,0.76,0.76,0.83,0.78,0.76,0.80,0.76,0.76,0.76,
       0.76,0.76,0.76,0.76,0.76,0.76,0.76,0.76,0.76,0.76,0.76};
 
-    static const double brdO3air[1151] ={ // MHz/mb
+    static const double brdO3air[1154] ={ 
       2.0894,2.0835,2.0450,2.2166,2.4356,2.0716,2.5984,2.0568,2.1722,2.1338, 2.2492,2.0509,2.0598,2.1959,2.0627,2.0568,2.1574,2.3084,2.2403,2.1604,
       2.0450,2.1870,2.2669,2.0835,2.6901,2.2877,2.0598,2.1278,2.0953,2.0627, 2.1456,2.0391,2.4859,2.1574,2.0568,2.1130,2.0953,2.1042,2.2877,2.0775,
       2.3439,2.1338,2.1130,2.5155,2.0391,2.0983,2.0598,2.0568,2.1870,2.3883, 2.2018,2.0627,2.0598,2.0598,2.4060,2.3498,2.0953,2.5895,2.0627,2.0746,
@@ -4438,11 +4640,17 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       2.2462,2.3498,2.0598,2.1071,2.2196,2.1722,2.2166,2.1574,2.1456,2.0391, 2.5540,2.1249,2.1959,2.1042,2.0746,2.4386,2.1249,2.0716,2.3735,1.9680,
       2.0568,2.1130,2.1722,2.3000,2.1278,2.2314,2.1456,2.5836,2.1338,2.1515, 2.1190,2.0775,2.1515,2.3942,2.0598,2.0568,2.0568,2.4948,2.3000,2.2492,
       1.9444,2.3676,2.1663,2.1456,2.1249,2.0627,2.1308,2.0835,2.4208,2.0983, 2.1278,2.0568,2.6132,2.0864,2.1900,2.1308,2.3000,2.2669,2.3735,2.3232,
-      2.1574,2.1071,2.0894,2.0894,2.4445,2.1900,2.1190,2.0598,2.5836,2.2877, 2.3000,2.1722,2.1397,2.1782,2.0746,2.2817,1.9266,2.0953,2.1071,2.0509,
-      2.0509,2.1071,2.5540,2.0598,2.0657,2.1604,2.3084,2.3000,2.0983,2.1870, 2.1841,2.0568,2.0391,2.2433,2.0450,2.1574,2.1042,2.4978,2.2078,2.5244,
+      2.1574,2.1071,2.0894,2.0894,2.4445,2.1900,2.1190,2.0598,2.5836,2.2877, 2.3000,2.1722,2.1397,2.1782,2.0746,2.2817,1.9266,2.0953,
+      2.1071,
+       2.3000,
+      2.0509,2.0509,2.1071,2.5540,2.0598,2.0657,2.1604,2.3084,2.3000,
+       2.3000,
+      2.0983,2.1870, 2.1841,2.0568,2.0391,2.2433,2.0450,2.1574,2.1042,2.4978,2.2078,2.5244,
       2.1663,2.3000,2.2344,2.3291,2.2610,2.3000,2.3143,2.2936,2.2196,2.2462, 2.1959,2.3291,2.2788,2.0539,2.3113,2.3705,2.3498,2.1722,2.3912,2.4149,
       2.4415,2.4682,2.4948,2.5244,2.1782,2.1515,2.2018,2.1308,2.0509,2.2078, 2.0775,2.1071,2.5244,2.0450,2.4978,2.0775,2.0687,2.0568,2.1367,2.1782,
-      2.3498,2.0391,2.0923,2.0923,2.1574,2.2166,2.1249,2.0627,2.5540,2.1722, 2.4711,2.0716,2.1367,2.3000,2.1456,2.0361,2.3735,2.1574,2.3000,2.3000,
+      2.3498,2.0391,2.0923,2.0923,
+       2.3000,
+      2.1574,2.2166,2.1249,2.0627,2.5540,2.1722, 2.4711,2.0716,2.1367,2.3000,2.1456,2.0361,2.3735,2.1574,2.3000,2.3000,
       2.1160,2.2314,2.1160,2.1338,2.0272,2.0746,2.1426,2.0775,2.4445,2.3942, 2.0568,2.3000,2.1426,2.0450,2.3000,2.2640,2.2492,2.0746,2.4208,2.1456,
       2.0923,2.0983,2.1367,2.0183,2.0835,2.1130,2.1249,2.0687,2.0835,2.4208, 2.3000,2.0479,2.0983,2.3000,2.2669,2.1071,2.0124,2.1574,2.0894,2.3942,
       2.0687,2.4445,2.3000,2.0864,2.5836,2.3000,2.1249,2.3735,2.2877,2.0835, 2.0331,2.1160,2.1722,2.0035,2.0627,2.1456,2.0953,2.1071,2.4711,2.0568,
@@ -4479,7 +4687,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       2.3232,2.3000,2.0450,2.3000,2.3735,2.1249,2.2166,2.0598,2.0687,2.3000, 2.0598,2.3000,2.3000,2.0598,2.2817,2.3000,2.1130,2.3000,2.3000,2.3000,
       2.3000,2.3000,2.3000,2.3000,2.3000,2.3000,2.3000,2.3000,2.3000,2.3000,2.3000 };
 
-    static const double flin[1151]={
+    static const double flin[1154]={
       .548E+01, .559E+01, .804E+01, .302E+01, .211E+01, .150E+01, .159E+01, .685E+01, .412E+01, .443E+01, .290E+01, .786E+01, .664E+01, .118E+01, .126E+01, .700E+01, .415E+01, .279E+01,
       .132E+01, .101E+01, .824E+01, .302E+01, .329E+01, .178E+01, .512E+00, .139E+01, .647E+01, .837E+00, .524E+01, .590E+01, .453E+01, .840E+01, .147E+01, .291E+01, .767E+01, .463E+01,
       .209E+01, .508E+01, .268E+01, .586E+01, .136E+01, .269E+01, .241E+01, .278E+01, .207E+01, .684E+00, .106E+01, .722E+01, .382E+01, .283E+01, .370E+01, .627E+01, .733E+01, .748E+01,
@@ -4489,7 +4697,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       .564E+01, .445E+01, .546E+01, .648E+01, .781E+00, .380E+00, .667E+01, .284E+01, .906E+01, .159E+01, .787E+01, .542E+01, .659E+01, .404E+01, .790E+01, .307E+01, .526E+01, .164E+00,
       .139E+01, .464E+01, .646E+01, .767E+01, .651E+01, .261E+01, .383E+01, .902E+01, .809E+01, .130E+02, .109E+02, .504E+01, .149E+02, .322E+00, .877E+01, .735E+01, .625E+01, .115E+01,
       .239E+01, .165E+02, .424E+01, .679E+01, .746E+01, .684E+00, .643E+01, .361E+01, .503E+01, .516E+01, .176E+02, .483E+01, .937E+00, .350E+01, .604E+01, .882E+01, .216E+01, .216E+01,
-      .725E+01, .823E+01, .854E+00, .592E+01, .697E+01, .623E+01, .339E+01, .577E+01, .183E+02, .145E+01, .555E+01, .461E+01, .251E+01, .714E+00, .583E+01, .277E+00, .592E+01, .194E+01,
+      .725E+01, .823E+01, .854E+00, .592E+01, .697E+01, .623E+01, .339E+01, .577E+01,  .183E+02, .145E+01, .555E+01, .461E+01, .251E+01, .714E+00, .583E+01, .277E+00, .592E+01, .194E+01,
       .922E+01, .344E+01, .704E+01, .317E+01, .185E+02, .428E+01, .439E+01, .502E+00, .857E+01, .610E+00, .561E+01, .702E+01, .172E+01, .682E+01, .501E+01, .149E+01, .295E+01, .803E+01,
       .417E+01, .598E+01, .302E+00, .539E+01, .564E+01, .149E+01, .183E+02, .167E+01, .661E+01, .708E+01, .240E+02, .112E+02, .244E+00, .218E+02, .272E+01, .782E+01, .258E+02, .738E+01,
       .650E+01, .868E+01, .194E+02, .126E+00, .395E+01, .833E+01, .617E+01, .517E+01, .271E+02, .169E+02, .127E+01, .639E+01, .250E+01, .179E+01, .760E+01, .553E+00, .146E+02, .373E+01,
@@ -4501,10 +4709,16 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       .165E+02, .261E+01, .226E+02, .101E+00, .384E+01, .755E+01, .795E+01, .507E+01, .126E+02, .117E+01, .799E+01, .629E+01, .838E+01, .249E+01, .751E+01, .238E+01, .185E+00, .454E+01,
       .203E+02, .361E+01, .166E+02, .266E+02, .133E+02, .484E+01, .958E+00, .185E+02, .122E+02, .607E+01, .261E+01, .195E+02, .183E+02, .766E+01, .729E+01, .216E+01, .233E+01, .535E+01,
       .339E+01, .139E+02, .462E+01, .942E+01, .754E+00, .791E+01, .164E+02, .585E+01, .277E+01, .194E+01, .707E+01, .316E+01, .148E+02, .144E+02, .206E+02, .630E+01, .173E+00, .440E+01,
-      .774E+01, .260E+02, .559E+00, .163E+02, .295E+01, .562E+01, .216E+02, .134E+02, .172E+01, .685E+01, .142E+02, .294E+01, .120E+02, .895E+01, .333E+02, .739E+01, .903E+01, .148E+02,
+      .774E+01,
+       36.1822,
+      .260E+02, .559E+00, .163E+02, .295E+01, .562E+01, .216E+02, .134E+02, .172E+01, .685E+01,
+       .136,
+      .142E+02, .294E+01, .120E+02, .895E+01, .333E+02, .739E+01, .903E+01, .148E+02,
       .417E+01, .378E+00, .107E+02, .314E+01, .790E+01, .540E+01, .949E+01, .150E+01, .829E+01, .663E+01, .225E+01, .712E+01, .100E+02, .886E+01, .112E+02, .595E+01, .769E+01, .226E+02,
       .653E+01, .479E+01, .537E+01, .124E+02, .420E+01, .361E+01, .299E+01, .235E+01, .167E+01, .908E+00, .779E+01, .137E+02, .272E+01, .148E+02, .306E+02, .866E+01, .395E+01, .160E+02,
-      .216E+00, .236E+02, .333E+01, .110E+02, .518E+01, .163E+00, .151E+02, .171E+02, .129E+01, .254E+02, .161E+02, .640E+01, .182E+02, .249E+01, .372E+01, .281E+02, .840E-01, .101E+02,
+      .216E+00, .236E+02, .333E+01, .110E+02, .518E+01, .163E+00, .151E+02, .171E+02, .129E+01, .254E+02, .161E+02, .640E+01,
+       0.0898,
+      .182E+02, .249E+01, .372E+01, .281E+02, .840E-01, .101E+02,
       .354E+01, .163E+02, .192E+02, .495E+01, .790E+01, .246E+02, .108E+01, .783E+01, .618E+01, .741E+01, .153E+02, .227E+01, .201E+02, .350E+01, .257E+02, .259E+02, .118E+02, .473E+01,
       .370E+01, .879E+00, .101E+02, .596E+01, .209E+02, .154E+00, .718E+01, .206E+01, .205E+01, .160E+02, .393E+01, .327E+01, .239E+02, .155E+02, .786E+01, .267E+02, .450E+01, .136E+02,
       .790E+01, .127E+02, .215E+02, .686E+00, .573E+01, .185E+02, .350E+01, .696E+01, .184E+01, .222E+02, .277E+02, .305E+01, .428E+01, .404E+01, .221E+02, .503E+00, .551E+01, .155E+02,
@@ -4551,7 +4765,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       .8740E+01,  .9810E+01,  .9260E+01,  .2020E+00,  .5640E+01, .3220E+01,  .2080E+01,  .8180E+01,  .2000E-01,  .2590E+02, .9500E+01,  .2530E+02,  .2470E+02,  .2410E+02,  .2350E+02,
       .2290E+02,  .2230E+02,  .2170E+02,  .2110E+02,  .2050E+02, .2000E+02,  .1940E+02,  .1880E+02,  .1820E+02,  .1760E+02};
 
-    static const double el[1151]={
+
+
+
+    static const double el[1154]={
       712.962,  751.948, 1527.675,  295.458,   72.409,  769.490, 11.568, 1105.888,  405.486,  497.424,   246.754, 1470.888, 1057.475,  183.068,  856.081, 1154.462, 434.109,  184.357,
       144.750,  226.134, 1584.658,  347.970,  225.783,  686.506, 3.643,  110.903, 1010.594,  273.645,   673.097,   833.248, 465.603, 1642.703,   49.321,  405.541, 1414.963,  564.310,
       608.694,  636.153,  202.325,  791.870,   81.766,  468.127, 535.870,   22.065, 1510.442,  325.813,  946.649, 1204.057, 374.731,   97.724,  347.973,  964.106, 1255.017, 1360.495,
@@ -4573,10 +4790,16 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       248.564,  366.553,  769.458,   58.718,  619.191,  382.537, 475.958,  939.772,  408.192,  166.345,  924.138, 1328.189, 1366.889,   21.629, 1784.241,  342.326, 999.290,  101.334,
       686.513,  586.459,  811.499, 1230.926,  471.309,  898.636, 151.827,  298.599,  408.178, 1278.652,   25.216,  325.773, 608.683,  443.748, 1726.304,  319.303,   57.208,  134.738,
       555.030,  539.074,  858.703,  640.744,  138.512,  544.000, 535.834, 1230.318,   30.116,  297.581, 1669.469,  524.803, 468.113,  611.387,  353.182,  173.038, 1096.704,  819.972,
-      509.570, 1340.198,  126.498,  900.149,   36.086, 1183.185, 382.480,  405.542,  276.961, 1613.936,  471.335,  495.678, 347.925, 1017.522, 1510.429,  216.111, 1479.680,  688.354,
+      509.570,
+      1632.753, 
+      1340.198,  126.498,  900.149,   36.086, 1183.185, 382.480,  405.542,  276.961, 1613.936,
+      436.053,
+      471.335,  495.678, 347.925, 1017.522, 1510.429,  216.111, 1479.680,  688.354,
       782.544,  115.585,  295.446,   43.428,  616.686, 1137.254, 247.882,  257.643,  205.308, 1559.604,   81.704,  167.698, 270.552,  225.745,  320.238,  134.932,  185.728,  412.324,
       150.609,  107.096,  120.392,  374.690,   94.979,   84.078, 74.372,   65.970,   58.668,   52.667,   579.917,  434.092, 467.855,  498.128, 1392.982,  263.925,  746.217,  567.080,
-      105.873,  443.725,   51.838,  719.131, 1092.525, 1198.700, 769.884,  640.730,  239.527, 1453.786,  993.175, 1506.474, 719.163,  441.234,  711.192, 1280.577,   97.462,  316.443,
+      105.873,  443.725,   51.838,  719.131, 1092.525, 1198.700, 769.884,  640.730,  239.527, 1453.786,  993.175, 1506.474,
+      376.653,
+      719.163,  441.234,  711.192, 1280.577,   97.462,  316.443,
       61.690,  539.028,  802.265, 1048.997,   693.826,  475.936, 222.511,  654.704, 1454.546, 1927.636,  855.986,  415.914, 890.025,  677.268,  509.598, 1173.195,  373.626, 1006.671,
       72.354,  206.797, 1115.576, 1403.820,   982.435, 1305.087, 1868.510,  110.925,  391.695, 1090.724,  84.838,  644.646, 1070.903,  946.673,  734.143,  544.025, 965.547,  435.337,
       775.419,  802.213, 1079.492,  192.284, 1354.294,  611.461, 47.827, 1810.585,  368.678,  973.850,   579.892,  613.226, 925.624,   97.713, 1181.196,  178.971, 1305.970,  501.648,
@@ -4623,255 +4846,344 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       415.865,  973.852,  835.644,  686.319,  890.003,  1677.295, 1279.435,  330.253,  173.046,1903.723, 604.018, 1843.383, 1784.246, 1726.312, 1669.579,
       1613.949, 1559.621, 1506.495, 1454.571,1403.848,  1354.328, 1306.009, 1258.891, 1212.975,1168.260};
 
+    
 
-    static const unsigned int ifin1[800]={
-         7,   8,  10,  11,  11,  11,  11,  12,  15,  18,  21,  22,  22,  23,  24,  25,  26,  29,  29,  29,  30,  33,  34,  36,  38,  38,  40,  41,  43,  47,
-        47,  47,  48,  51,  53,  54,  55,  55,  55,  55,  55,  55,  57,  59,  59,  62,  64,  65,  65,  65,  68,  69,  70,  70,  71,  72,  72,  74,  76,  79,
-        80,  81,  82,  84,  84,  86,  87,  91,  91,  92,  92,  92,  95,  96,  96,  96,  96,  98, 100, 101, 102, 103, 104, 106, 107, 108, 108, 111, 112, 115,
-       116, 116, 117, 119, 120, 121, 121, 122, 123, 125, 128, 128, 129, 129, 130, 130, 130, 132, 133, 133, 134, 136, 136, 137, 139, 141, 142, 145, 145, 147,
-       150, 151, 151, 152, 154, 154, 155, 158, 158, 159, 159, 160, 162, 163, 164, 168, 170, 170, 173, 174, 175, 175, 177, 177, 180, 181, 182, 184, 184, 184,
-       185, 185, 185, 188, 189, 191, 191, 192, 193, 194, 195, 197, 197, 199, 199, 199, 199, 202, 202, 202, 203, 206, 206, 208, 211, 213, 215, 219, 220, 222,
-       222, 223, 223, 226, 228, 228, 229, 229, 229, 232, 233, 234, 234, 236, 237, 238, 241, 242, 242, 244, 244, 244, 247, 247, 247, 248, 249, 251, 253, 255,
-       257, 257, 258, 258, 260, 261, 263, 263, 266, 267, 267, 269, 271, 271, 272, 273, 274, 277, 279, 281, 286, 288, 290, 291, 291, 296, 298, 299, 301, 302,
-       303, 305, 305, 306, 309, 310, 311, 311, 313, 317, 318, 319, 320, 320, 322, 323, 325, 327, 327, 327, 329, 330, 331, 332, 333, 335, 336, 339, 339, 340,
-       343, 344, 344, 345, 346, 348, 348, 349, 352, 352, 355, 356, 359, 360, 360, 360, 362, 363, 363, 363, 365, 368, 368, 370, 370, 372, 372, 372, 372, 373,
-       376, 378, 380, 382, 383, 386, 386, 387, 389, 389, 389, 390, 393, 393, 395, 398, 400, 401, 403, 404, 435, 440, 441, 443, 445, 445, 445, 447, 447, 447,
-       447, 451, 441, 443, 445, 445, 445, 447, 447, 447, 447, 451, 453, 454, 456, 457, 460, 460, 460, 462, 463, 464, 464, 465, 467, 468, 468, 470, 471, 473,
-       474, 476, 477, 479, 479, 480, 481, 482, 485, 487, 487, 491, 493, 493, 495, 496, 496, 496, 498, 499, 499, 499, 500, 502, 503, 505, 506, 509, 511, 512,
-       512, 513, 516, 516, 517, 518, 520, 522, 522, 523, 526, 527, 529, 529, 530, 532, 532, 533, 536, 539, 582, 585, 585, 586, 587, 589, 592, 592, 593, 593,
-       596, 596, 597, 598, 598, 589, 592, 592, 593, 593, 596, 596, 597, 598, 598, 599, 599, 600, 604, 607, 607, 607, 608, 609, 609, 610, 612, 612, 614, 616,
-       618, 619, 621, 621, 622, 624, 624, 624, 627, 628, 628, 630, 632, 633, 634, 636, 636, 637, 637, 638, 639, 641, 641, 643, 645, 646, 648, 649, 649, 649,
-       654, 655, 657, 658, 658, 660, 662, 662, 664, 665, 666, 667, 668, 670, 673, 675, 677, 679, 680, 682, 685, 689, 691, 693, 695, 700, 703, 705, 712, 723,
-       729, 731, 731, 733, 734, 735, 737, 738, 739, 740, 741, 742, 742, 743, 745, 746, 747, 747, 748, 749, 751, 752, 754, 755, 757, 758, 758, 760, 761, 762,
-       762, 763, 764, 768, 770, 770, 771, 772, 772, 773, 774, 774, 775, 776, 778, 780, 782, 782, 782, 784, 784, 785, 786, 786, 787, 787, 788, 790, 792, 794,
-       794, 794, 796, 796, 797, 799, 799, 801, 803, 805, 807, 809, 809, 809, 812, 813, 814, 815, 816, 818, 820, 823, 826, 828, 830, 830, 832, 835, 838, 840,
-       846, 853, 872, 872, 873, 876, 876, 876, 876, 876, 878, 878, 879, 879, 879, 880, 881, 882, 885, 885, 886, 887, 888, 889, 890, 891, 891, 893, 893, 894,
-       897, 897, 897, 897, 897, 897, 899, 899, 900, 901, 902, 903, 904, 906, 906, 906, 906, 907, 908, 908, 909, 909, 910, 910, 912, 916, 916, 916, 916, 916,
-       917, 918, 918, 918, 918, 918, 919, 920, 923, 923, 923, 923, 923, 924, 924, 925, 925, 926, 926, 927, 928, 928, 928, 929, 932, 934, 936, 937, 939, 941,
-       945, 949, 954, 963, 980, 980, 981, 981, 982, 983, 984, 984, 984, 988, 990, 991, 992, 992, 992, 992, 993, 994, 994, 994, 995, 997, 998, 999,1000,1000,
-      1001,1001,1001,1002,1002,1002,1003,1003,1005,1005,1006,1007,1007,1007,1007,1007,1008,1008,1009,1009,1010,1011,1013,1015,1015,1015,1015,1015,1016,1017,
-      1017,1018,1018,1020,1020,1022,1023,1023,1023,1023,1023,1024,1024,1024,1024,1024,1027,1028,1028,1028,1028,1028,1028,1029,1031,1031,1031,1032,1034,1036,
-      1040,1043,1046,1049,1055,1063,1078,1078,1079,1079,1079,1082,1082,1082,1082,1083,1084,1084,1085,1086};
 
-    static const unsigned int ini1[800]={
-         1,   1,   1,   1,   1,   2,   4,   4,   4,   4,   7,   8,  10,  11,  11,  11,  11,  12,  15,  18,  21,  22,  22,  23,  24,  25,  26,  29,  29,  29,
-        30,  33,  34,  36,  38,  38,  40,  41,  43,  47,  47,  47,  48,  51,  53,  54,  55,  55,  55,  55,  55,  55,  57,  59,  59,  62,  64,  65,  65,  65,
-        68,  69,  70,  70,  71,  72,  72,  74,  76,  79,  80,  81,  82,  84,  84,  86,  87,  91,  91,  92,  92,  92,  95,  96,  96,  96,  96,  98, 100, 101,
-       102, 103, 104, 106, 107, 108, 108, 111, 112, 115, 116, 116, 117, 119, 120, 121, 121, 122, 123, 125, 128, 128, 129, 129, 130, 130, 130, 132, 133, 133,
-       134, 136, 136, 137, 139, 141, 142, 145, 145, 147, 150, 151, 151, 152, 154, 154, 155, 158, 158, 159, 159, 160, 162, 163, 164, 168, 170, 170, 173, 174,
-       175, 175, 177, 177, 180, 181, 182, 184, 184, 184, 185, 185, 185, 188, 189, 191, 191, 192, 193, 194, 195, 197, 197, 199, 199, 199, 199, 202, 202, 202,
-       203, 206, 206, 208, 211, 213, 215, 219, 220, 222, 222, 223, 223, 226, 228, 228, 229, 229, 229, 232, 233, 234, 234, 236, 237, 238, 241, 242, 242, 244,
-       244, 244, 247, 247, 247, 248, 249, 251, 253, 255, 257, 257, 258, 258, 260, 261, 263, 263, 266, 267, 267, 269, 271, 271, 272, 273, 274, 277, 279, 281,
-       286, 288, 290, 291, 291, 296, 298, 299, 301, 302, 303, 305, 305, 306, 309, 310, 311, 311, 313, 317, 318, 319, 320, 320, 322, 323, 325, 327, 327, 327,
-       329, 330, 331, 332, 333, 335, 336, 339, 339, 340, 343, 344, 344, 345, 346, 348, 348, 349, 352, 352, 355, 356, 359, 360, 360, 360, 362, 363, 363, 363,
-       365, 368, 368, 370, 370, 372, 372, 372, 372, 373, 376, 378, 380, 382, 383, 386, 386, 387, 389, 389, 376, 378, 380, 382, 383, 386, 386, 387, 389, 389,
-       389, 390, 411, 425, 428, 428, 429, 430, 434, 434, 435, 440, 441, 443, 445, 445, 445, 447, 447, 447, 447, 451, 453, 454, 456, 457, 460, 460, 460, 462,
-       463, 464, 464, 465, 467, 468, 468, 470, 471, 473, 474, 476, 477, 479, 479, 480, 481, 482, 485, 487, 487, 491, 493, 493, 495, 496, 496, 496, 498, 499,
-       499, 499, 500, 502, 503, 505, 506, 509, 511, 512, 512, 513, 516, 516, 517, 518, 520, 522, 522, 523, 512, 513, 516, 516, 517, 518, 520, 522, 522, 523,
-       526, 527, 529, 529, 530, 564, 573, 579, 579, 579, 582, 585, 585, 586, 587, 589, 592, 592, 593, 593, 596, 596, 597, 598, 598, 599, 599, 600, 604, 607,
-       607, 607, 608, 609, 609, 610, 612, 612, 614, 616, 618, 619, 621, 621, 622, 624, 624, 624, 627, 628, 628, 630, 632, 633, 634, 636, 636, 637, 637, 638,
-       639, 641, 641, 643, 645, 646, 648, 649, 649, 649, 654, 655, 657, 658, 658, 660, 662, 662, 664, 665, 666, 667, 668, 670, 673, 675, 677, 679, 680, 682,
-       685, 689, 691, 693, 695, 700, 703, 705, 712, 723, 729, 731, 731, 733, 734, 735, 737, 738, 739, 740, 741, 742, 742, 743, 745, 746, 747, 747, 748, 749,
-       751, 752, 754, 755, 757, 758, 758, 760, 761, 762, 762, 763, 764, 768, 770, 770, 771, 772, 772, 773, 774, 774, 775, 776, 778, 780, 782, 782, 782, 784,
-       784, 785, 786, 786, 787, 787, 788, 790, 792, 794, 794, 794, 796, 796, 797, 799, 799, 801, 803, 805, 807, 809, 809, 809, 812, 813, 814, 815, 816, 818,
-       820, 823, 826, 828, 830, 830, 832, 835, 838, 840, 846, 853, 872, 872, 873, 876, 876, 876, 876, 876, 878, 878, 879, 879, 879, 880, 881, 882, 885, 885,
-       886, 887, 888, 889, 890, 891, 891, 893, 893, 894, 897, 897, 897, 897, 897, 897, 899, 899, 900, 901, 902, 903, 904, 906, 906, 906, 906, 907, 908, 908,
-       909, 909, 910, 910, 912, 916, 916, 916, 916, 916, 917, 918, 918, 918, 918, 918, 919, 920, 923, 923, 923, 923, 923, 924, 924, 925, 925, 926, 926, 927,
-       928, 928, 928, 929, 932, 934, 936, 937, 939, 941, 945, 949, 954, 963, 980, 980, 981, 981, 982, 983, 984, 984, 984, 988, 990, 991, 992, 992, 992, 992,
-       993, 994, 994, 994, 995, 997, 998, 999,1000,1000,1001,1001,1001,1002,1002,1002,1003,1003,1005,1005,1006,1007,1007,1007,1007,1007,1008,1008,1009,1009,
-      1010,1011,1013,1015,1015,1015,1015,1015,1016,1017,1017,1018,1018,1020,1020,1022,1023,1023,1023,1023,1023,1024,1024,1024,1024,1024,1027,1028,1028,1028,
-      1028,1028,1028,1029,1031,1031,1031,1032,1034,1036,1040,1043,1046,1049,1055,1063,1078,1078,1079,1079};
+    static const unsigned int ifin1[800]={  // includig 16O3 lines in the range +/- 9 to 10 GHz away from the calculation frequency
+             5,   6,   8,   9,   9,   9,   9,  10,  13,  16,  19,  20,  20,  21,  22,  23,  24,  27,  27,  27,
+            28,  31,  32,  34,  36,  36,  38,  39,  41,  45,  45,  45,  46,  49,  51,  52,  53,  53,  53,  53,
+            53,  53,  55,  57,  57,  60,  62,  63,  63,  63,  66,  67,  68,  68,  69,  70,  70,  72,  74,  77,
+            78,  79,  80,  82,  82,  84,  85,  89,  89,  90,  90,  90,  93,  94,  94,  94,  94,  96,  98,  99,
+           100, 101, 102, 104, 105, 106, 106, 109, 110, 113, 114, 114, 115, 117, 118, 119, 119, 120, 121, 123,
+           126, 126, 127, 127, 128, 128, 128, 130, 131, 131, 132, 134, 134, 135, 137, 139, 140, 143, 143, 145,
+           148, 149, 149, 150, 152, 152, 153, 156, 156, 157, 157, 158, 160, 161, 162, 166, 168, 168, 171, 172,
+           173, 173, 175, 175, 178, 179, 180, 182, 182, 182, 183, 183, 183, 186, 187, 189, 189, 190, 191, 192,
+           193, 195, 195, 197, 197, 197, 197, 200, 200, 200, 201, 204, 204, 206, 209, 211, 213, 217, 218, 220,
+           220, 221, 221, 224, 226, 226, 227, 227, 227, 230, 231, 232, 232, 234, 235, 236, 239, 240, 240, 242,
+           242, 242, 245, 245, 245, 246, 247, 249, 251, 253, 255, 255, 256, 256, 258, 259, 261, 261, 264, 265,
+           265, 267, 269, 269, 270, 271, 272, 275, 277, 279, 284, 286, 288, 289, 289, 294, 296, 297, 299, 300,
+           301, 303, 303, 304, 307, 308, 309, 309, 311, 315, 316, 317, 318, 318, 320, 321, 323, 325, 325, 325,
+           327, 328, 329, 330, 331, 333, 334, 337, 337, 338, 341, 342, 342, 343, 344, 346, 346, 347, 350, 350,
+           353, 354, 357, 358, 358, 358, 360, 361, 361, 361, 363, 366, 366, 368, 368, 370, 370, 370, 370, 371,
+           374, 376, 378, 381, 382, 385, 385, 386, 388, 388, 389, 404, 404, 408, 409, 418, 426, 428, 429, 429,
+           432, 434, 435, 438, 441, 441, 445, 446, 446, 447, 448, 448, 448, 451, 453, 454, 456, 457, 460, 461,
+           461, 462, 464, 465, 457, 458, 461, 461, 461, 463, 464, 465, 465, 466, 468, 469, 469, 471, 472, 474,
+           475, 477, 478, 480, 480, 481, 482, 483, 486, 488, 488, 492, 494, 494, 501, 501, 504, 506, 506, 509,
+           512, 500, 501, 503, 504, 506, 507, 510, 512, 513, 513, 514, 517, 517, 518, 519, 521, 523, 523, 524,
+           536, 539, 540, 546, 550, 554, 558, 563, 567, 580, 580, 580, 582, 584, 586, 587, 588, 589, 592, 593,
+           593, 594, 596, 597, 597, 599, 599, 599, 600, 601, 603, 606, 608, 608, 608, 609, 610, 610, 612, 613,
+           608, 608, 609, 610, 610, 611, 613, 613, 615, 617, 619, 620, 622, 622, 623, 625, 625, 625, 628, 629,
+           629, 631, 633, 634, 635, 637, 637, 638, 638, 639, 640, 642, 642, 644, 646, 647, 649, 650, 650, 650,
+           655, 656, 658, 659, 659, 661, 663, 663, 665, 666, 667, 668, 669, 671, 691, 694, 696, 698, 701, 705,
+           708, 717, 730, 730, 732, 732, 735, 735, 736, 738, 740, 740, 742, 742, 743, 743, 744, 747, 747, 748,
+           749, 750, 752, 753, 754, 755, 758, 758, 759, 761, 762, 763, 763, 764, 758, 759, 759, 761, 762, 763,
+           763, 764, 765, 769, 771, 771, 772, 773, 773, 774, 775, 775, 776, 777, 779, 781, 783, 783, 783, 785,
+           785, 786, 787, 787, 788, 788, 789, 791, 793, 795, 795, 795, 797, 797, 798, 800, 800, 802, 804, 806,
+           808, 810, 810, 810, 813, 814, 815, 816, 833, 835, 838, 840, 844, 850, 862, 873, 874, 875, 877, 877,
+           877, 877, 878, 879, 879, 880, 880, 881, 881, 882, 885, 886, 887, 887, 888, 890, 890, 892, 892, 892,
+           894, 895, 896, 890, 891, 892, 892, 894, 894, 895, 898, 898, 898, 898, 898, 898, 900, 900, 901, 902,
+           903, 904, 905, 907, 907, 907, 907, 908, 909, 909, 910, 910, 911, 911, 913, 917, 917, 917, 917, 917,
+           918, 919, 919, 919, 919, 919, 920, 921, 924, 924, 924, 924, 924, 925, 925, 926, 926, 927, 927, 928,
+           929, 929, 929, 930, 933, 935, 937, 938, 940, 942, 946, 950, 955, 964, 981, 981, 982, 982, 983, 984,
+           985, 985, 985, 989, 991, 992, 993, 993, 993, 993, 994, 995, 995, 995, 996, 998, 999,1000,1001,1001,
+          1002,1002,1002,1003,1003,1003,1004,1004,1006,1006,1007,1008,1008,1008,1008,1008,1009,1009,1010,1010,
+          1011,1012,1014,1016,1016,1016,1016,1016,1017,1018,1018,1019,1019,1021,1021,1023,1024,1024,1024,1024,
+          1024,1025,1025,1025,1025,1025,1028,1029,1029,1029,1029,1029,1029,1030,1032,1032,1032,1033,1035,1037,
+	  1041,1044,1047,1050,1056,1064,1079,1079,1080,1080,1080,1083,1083,1083,1083,1084,1085,1085,1086,1087};
 
-    static const unsigned int ifin2[800]={
-         4,   4,   4,   5,   8,   8,  10,  11,  11,  11,  12,  15,  17,  18,  21,  22,  22,  24,  25,  25,  28,  29,  29,  29,  33,  34,  35,  36,  38,  40,
-        41,  42,  46,  47,  47,  48,  49,  52,  53,  55,  55,  55,  55,  55,  55,  57,  58,  59,  60,  64,  65,  65,  65,  66,  69,  69,  70,  70,  72,  72,
-        73,  76,  77,  79,  80,  82,  82,  84,  85,  86,  89,  91,  91,  92,  92,  94,  95,  96,  96,  96,  96,  99, 101, 101, 103, 104, 106, 106, 107, 108,
-       109, 112, 115, 115, 116, 117, 119, 120, 121, 121, 122, 122, 124, 125, 128, 128, 129, 129, 130, 130, 131, 132, 133, 134, 135, 136, 137, 138, 140, 141,
-       143, 145, 146, 149, 150, 151, 151, 152, 154, 154, 157, 158, 159, 159, 160, 161, 162, 164, 167, 169, 170, 170, 173, 174, 175, 177, 177, 178, 180, 182,
-       184, 184, 184, 184, 185, 185, 186, 189, 190, 191, 192, 192, 194, 195, 195, 197, 199, 199, 199, 199, 202, 202, 202, 203, 203, 206, 207, 209, 213, 215,
-       217, 219, 220, 222, 223, 223, 225, 226, 228, 228, 229, 229, 232, 232, 233, 234, 235, 237, 237, 240, 242, 242, 242, 244, 244, 245, 247, 247, 247, 248,
-       250, 252, 254, 256, 257, 257, 258, 259, 260, 262, 263, 264, 266, 267, 268, 270, 271, 272, 272, 273, 276, 277, 280, 285, 286, 289, 290, 291, 293, 298,
-       299, 299, 302, 303, 305, 305, 305, 308, 309, 311, 311, 313, 315, 318, 319, 319, 320, 322, 322, 323, 327, 327, 327, 328, 330, 330, 332, 333, 334, 335,
-       338, 339, 339, 342, 344, 344, 344, 346, 348, 348, 349, 350, 352, 353, 355, 357, 359, 360, 360, 360, 363, 363, 363, 364, 367, 368, 370, 370, 371, 372,
-       372, 372, 373, 374, 378, 378, 380, 383, 383, 386, 387, 389, 389, 389, 389, 391, 393, 393, 396, 399, 403, 404, 405, 408, 411, 425, 428, 428, 429, 430,
-       434, 434, 434, 435, 438, 441, 441, 445, 445, 445, 446, 447, 447, 447, 450, 452, 453, 455, 456, 459, 460, 460, 461, 463, 464, 464, 464, 465, 468, 468,
-       470, 470, 472, 473, 475, 476, 478, 479, 479, 480, 482, 483, 485, 487, 491, 492, 493, 494, 495, 496, 496, 497, 499, 499, 499, 500, 500, 503, 505, 505,
-       508, 511, 512, 512, 512, 515, 516, 516, 518, 518, 520, 522, 523, 524, 527, 529, 529, 529, 532, 532, 536, 539, 542, 548, 550, 556, 559, 564, 573, 579,
-       579, 579, 582, 585, 585, 585, 586, 587, 588, 591, 592, 592, 593, 595, 596, 596, 598, 598, 598, 599, 600, 602, 605, 607, 607, 607, 608, 609, 609, 611,
-       612, 612, 614, 616, 619, 619, 621, 621, 623, 624, 624, 625, 628, 628, 629, 632, 632, 634, 636, 636, 636, 637, 637, 638, 641, 641, 642, 643, 646, 647,
-       648, 649, 649, 651, 655, 657, 657, 658, 659, 660, 662, 662, 665, 666, 666, 667, 670, 671, 673, 675, 679, 679, 681, 684, 686, 690, 693, 695, 697, 700,
-       704, 707, 716, 729, 729, 731, 731, 734, 734, 735, 737, 739, 739, 741, 741, 742, 742, 743, 746, 746, 747, 748, 749, 751, 752, 753, 754, 757, 757, 758,
-       760, 761, 762, 762, 763, 764, 765, 768, 770, 771, 772, 772, 772, 774, 774, 775, 775, 777, 778, 782, 782, 782, 783, 784, 784, 786, 786, 786, 787, 788,
-       790, 791, 794, 794, 794, 795, 796, 797, 798, 799, 801, 802, 804, 805, 809, 809, 809, 810, 812, 813, 814, 816, 817, 818, 822, 825, 828, 828, 830, 832,
-       834, 837, 839, 843, 849, 861, 872, 873, 874, 876, 876, 876, 876, 877, 878, 878, 879, 879, 880, 880, 881, 884, 885, 886, 886, 887, 889, 889, 891, 891,
-       891, 893, 894, 895, 897, 897, 897, 897, 897, 898, 899, 900, 901, 902, 902, 903, 906, 906, 906, 906, 906, 907, 908, 908, 909, 909, 910, 912, 914, 916,
-       916, 916, 916, 917, 918, 918, 918, 918, 918, 918, 919, 923, 923, 923, 923, 923, 923, 924, 924, 925, 926, 926, 926, 928, 928, 928, 929, 931, 933, 935,
-       937, 938, 940, 942, 946, 951, 960, 968, 980, 981, 981, 981, 982, 984, 984, 984, 986, 988, 990, 991, 992, 992, 992, 993, 994, 994, 994, 994, 996, 998,
-       998,1000,1000,1001,1001,1001,1001,1002,1002,1003,1003,1004,1005,1005,1007,1007,1007,1007,1007,1007,1008,1008,1009,1009,1011,1013,1014,1015,1015,1015,
-      1015,1016,1017,1017,1017,1018,1018,1020,1021,1023,1023,1023,1023,1023,1024,1024,1024,1024,1024,1026,1027,1028,1028,1028,1028,1028,1028,1029,1031,1031,
-      1031,1032,1034,1038,1042,1044,1047,1052,1058,1078,1078,1079,1079,1079,1080,1082,1082,1082,1082,1084};
+	     
+    static const unsigned int ini1[800]={    // includig 16O3 lines in the range +/- 9 to 10 GHz away from the calculation frequency
+             0,   0,   0,   0,   0,   1,   3,   3,   3,   3,   6,   7,   9,  10,  10,  10,  10,  11,  14,  17,
+            20,  21,  21,  22,  23,  24,  25,  28,  28,  28,  29,  32,  33,  35,  37,  37,  39,  40,  42,  46,
+            46,  46,  47,  50,  52,  53,  54,  54,  54,  54,  54,  54,  56,  58,  58,  61,  63,  64,  64,  64,
+            67,  68,  69,  69,  70,  71,  71,  73,  75,  78,  79,  80,  81,  83,  83,  85,  86,  90,  90,  91,
+            91,  91,  94,  95,  95,  95,  95,  97,  99, 100, 101, 102, 103, 105, 106, 107, 107, 110, 111, 114,
+           115, 115, 116, 118, 119, 120, 120, 121, 122, 124, 127, 127, 128, 128, 129, 129, 129, 131, 132, 132,
+           133, 135, 135, 136, 138, 140, 141, 144, 144, 146, 149, 150, 150, 151, 153, 153, 154, 157, 157, 158,
+           158, 159, 161, 162, 163, 167, 169, 169, 172, 173, 174, 174, 176, 176, 179, 180, 181, 183, 183, 183,
+           184, 184, 184, 187, 188, 190, 190, 191, 192, 193, 194, 196, 196, 198, 198, 198, 198, 201, 201, 201,
+           202, 205, 205, 207, 210, 212, 214, 218, 219, 221, 221, 222, 222, 225, 227, 227, 228, 228, 228, 231,
+           232, 233, 233, 235, 236, 237, 240, 241, 241, 243, 243, 243, 246, 246, 246, 247, 248, 250, 252, 254,
+           256, 256, 257, 257, 259, 260, 262, 262, 265, 266, 266, 268, 270, 270, 271, 272, 273, 276, 278, 280,
+           285, 287, 289, 290, 290, 295, 297, 298, 300, 301, 302, 304, 304, 305, 308, 309, 310, 310, 312, 316,
+           317, 318, 319, 319, 321, 322, 324, 326, 326, 326, 328, 329, 330, 331, 332, 334, 335, 338, 338, 339,
+           342, 343, 343, 344, 345, 347, 347, 348, 351, 351, 354, 355, 358, 359, 359, 359, 361, 362, 362, 362,
+           364, 367, 367, 369, 369, 371, 371, 371, 371, 372, 375, 369, 370, 371, 371, 371, 372, 373, 377, 377,
+           380, 383, 383, 386, 387, 389, 389, 389, 390, 392, 394, 394, 397, 400, 401, 403, 405, 405, 409, 410,
+           419, 427, 429, 430, 446, 447, 447, 449, 449, 449, 449, 453, 455, 456, 458, 459, 462, 462, 462, 464,
+           465, 466, 466, 467, 469, 470, 470, 472, 473, 475, 476, 478, 479, 481, 472, 472, 474, 475, 477, 478,
+           480, 493, 495, 495, 497, 498, 498, 498, 500, 501, 501, 501, 502, 504, 505, 507, 508, 511, 513, 514,
+           502, 505, 507, 507, 510, 513, 514, 514, 514, 517, 518, 518, 520, 520, 522, 524, 525, 526, 529, 531,
+           531, 531, 534, 534, 534, 537, 540, 541, 547, 551, 555, 559, 564, 568, 581, 581, 581, 583, 585, 587,
+           598, 598, 599, 600, 600, 601, 601, 602, 606, 609, 609, 609, 610, 611, 611, 612, 614, 614, 616, 618,
+           620, 621, 623, 623, 624, 626, 626, 626, 629, 630, 630, 632, 634, 635, 636, 638, 638, 639, 639, 640,
+           641, 643, 643, 645, 647, 648, 650, 651, 651, 651, 656, 657, 659, 660, 650, 651, 651, 653, 657, 659,
+           659, 660, 661, 662, 664, 664, 667, 668, 668, 669, 672, 673, 675, 677, 681, 681, 683, 686, 688, 692,
+           695, 697, 699, 702, 706, 709, 718, 731, 731, 733, 733, 736, 736, 737, 747, 748, 749, 749, 750, 751,
+           753, 754, 756, 757, 759, 760, 760, 762, 763, 764, 764, 765, 766, 770, 772, 772, 773, 774, 774, 775,
+           776, 776, 777, 778, 780, 782, 784, 784, 784, 786, 786, 787, 788, 788, 789, 789, 790, 792, 794, 796,
+           796, 796, 798, 798, 799, 801, 801, 803, 796, 797, 798, 799, 800, 801, 803, 804, 806, 807, 811, 811,
+           811, 812, 814, 815, 816, 818, 819, 820, 824, 827, 830, 830, 832, 834, 836, 839, 841, 845, 851, 863,
+           874, 875, 876, 881, 881, 882, 883, 884, 887, 887, 888, 889, 890, 891, 892, 893, 893, 895, 895, 896,
+           899, 899, 899, 899, 899, 899, 901, 901, 902, 903, 904, 905, 906, 908, 908, 908, 908, 909, 910, 910,
+           911, 911, 912, 912, 914, 918, 918, 918, 918, 918, 919, 920, 920, 920, 920, 920, 921, 922, 925, 925,
+           925, 925, 925, 926, 926, 927, 927, 928, 928, 929, 930, 930, 930, 931, 934, 936, 938, 939, 941, 943,
+           947, 951, 956, 965, 982, 982, 983, 983, 984, 985, 986, 986, 986, 990, 992, 993, 994, 994, 994, 994,
+           995, 996, 996, 996, 997, 999,1000,1001,1002,1002,1003,1003,1003,1004,1004,1004,1005,1005,1007,1007,
+          1008,1009,1009,1009,1009,1009,1010,1010,1011,1011,1012,1013,1015,1017,1017,1017,1017,1017,1018,1019,
+          1019,1020,1020,1022,1022,1024,1025,1025,1025,1025,1025,1026,1026,1026,1026,1026,1029,1030,1030,1030,
+          1030,1030,1030,1031,1033,1033,1033,1034,1036,1038,1042,1045,1048,1051,1057,1065,1080,1080,1081,1081};
 
-    static const unsigned int ini2[800]={
-         1,   1,   3,   4,   4,   4,   5,   8,   8,  10,  11,  11,  11,  12,  15,  17,  18,  21,  22,  22,  24,  25,  25,  28,  29,  29,  29,  33,  34,  35,
-        36,  38,  40,  41,  42,  46,  47,  47,  48,  49,  52,  53,  55,  55,  55,  55,  55,  55,  57,  58,  59,  60,  64,  65,  65,  65,  66,  69,  69,  70,
-        70,  72,  72,  73,  76,  77,  79,  80,  82,  82,  84,  85,  86,  89,  91,  91,  92,  92,  94,  95,  96,  96,  96,  96,  99, 101, 101, 103, 104, 106,
-       106, 107, 108, 109, 112, 115, 115, 116, 117, 119, 120, 121, 121, 122, 122, 124, 125, 128, 128, 129, 129, 130, 130, 131, 132, 133, 134, 135, 136, 137,
-       138, 140, 141, 143, 145, 146, 149, 150, 151, 151, 152, 154, 154, 157, 158, 159, 159, 160, 161, 162, 164, 167, 169, 170, 170, 173, 174, 175, 177, 177,
-       178, 180, 182, 184, 184, 184, 184, 185, 185, 186, 189, 190, 191, 192, 192, 194, 195, 195, 197, 199, 199, 199, 199, 202, 202, 202, 203, 203, 206, 207,
-       209, 213, 215, 217, 219, 220, 222, 223, 223, 225, 226, 228, 228, 229, 229, 232, 232, 233, 234, 235, 237, 237, 240, 242, 242, 242, 244, 244, 245, 247,
-       247, 247, 248, 250, 252, 254, 256, 257, 257, 258, 259, 260, 262, 263, 264, 266, 267, 268, 270, 271, 272, 272, 273, 276, 277, 280, 285, 286, 289, 290,
-       291, 293, 298, 299, 299, 302, 303, 305, 305, 305, 308, 309, 311, 311, 313, 315, 318, 319, 319, 320, 322, 322, 323, 327, 327, 327, 328, 330, 330, 332,
-       333, 334, 335, 338, 339, 339, 342, 344, 344, 344, 346, 348, 348, 349, 350, 352, 353, 355, 357, 359, 360, 360, 360, 363, 363, 363, 364, 367, 368, 370,
-       370, 371, 372, 372, 372, 373, 374, 378, 378, 380, 383, 383, 386, 387, 389, 389, 389, 389, 391, 393, 393, 393, 395, 398, 400, 401, 403, 404, 405, 408,
-       411, 425, 429, 429, 432, 434, 435, 438, 441, 441, 445, 445, 445, 446, 447, 447, 447, 450, 452, 453, 455, 456, 459, 460, 460, 461, 463, 464, 464, 464,
-       465, 468, 468, 470, 470, 472, 473, 475, 476, 478, 479, 479, 480, 482, 483, 485, 487, 491, 492, 493, 494, 495, 496, 496, 497, 499, 499, 499, 500, 500,
-       503, 505, 505, 508, 511, 512, 512, 512, 515, 516, 516, 518, 518, 520, 522, 523, 524, 527, 529, 529, 529, 529, 530, 532, 532, 533, 536, 539, 542, 548,
-       550, 556, 559, 564, 573, 579, 581, 583, 585, 586, 587, 588, 591, 592, 592, 593, 595, 596, 596, 598, 598, 598, 599, 600, 602, 605, 607, 607, 607, 608,
-       609, 609, 611, 612, 612, 614, 616, 619, 619, 621, 621, 623, 624, 624, 625, 628, 628, 629, 632, 632, 634, 636, 636, 636, 637, 637, 638, 641, 641, 642,
-       643, 646, 647, 648, 649, 649, 651, 655, 657, 657, 658, 659, 660, 662, 662, 665, 666, 666, 667, 670, 671, 673, 675, 679, 679, 681, 684, 686, 690, 693,
-       695, 697, 700, 704, 707, 716, 729, 729, 731, 731, 734, 734, 735, 737, 739, 739, 741, 741, 742, 742, 743, 746, 746, 747, 748, 749, 751, 752, 753, 754,
-       757, 757, 758, 760, 761, 762, 762, 763, 764, 765, 768, 770, 771, 772, 772, 772, 774, 774, 775, 775, 777, 778, 782, 782, 782, 783, 784, 784, 786, 786,
-       786, 787, 788, 790, 791, 794, 794, 794, 795, 796, 797, 798, 799, 801, 802, 804, 805, 809, 809, 809, 810, 812, 813, 814, 816, 817, 818, 822, 825, 828,
-       828, 830, 832, 834, 837, 839, 843, 849, 861, 872, 873, 874, 876, 876, 876, 876, 877, 878, 878, 879, 879, 880, 880, 881, 884, 885, 886, 886, 887, 889,
-       889, 891, 891, 891, 893, 894, 895, 897, 897, 897, 897, 897, 898, 899, 900, 901, 902, 902, 903, 906, 906, 906, 906, 906, 907, 908, 908, 909, 909, 910,
-       912, 914, 916, 916, 916, 916, 917, 918, 918, 918, 918, 918, 918, 919, 923, 923, 923, 923, 923, 923, 924, 924, 925, 926, 926, 926, 928, 928, 928, 929,
-       931, 933, 935, 937, 938, 940, 942, 946, 951, 960, 968, 980, 981, 981, 981, 982, 984, 984, 984, 986, 988, 990, 991, 992, 992, 992, 993, 994, 994, 994,
-       994, 996, 998, 998,1000,1000,1001,1001,1001,1001,1002,1002,1003,1003,1004,1005,1005,1007,1007,1007,1007,1007,1007,1008,1008,1009,1009,1011,1013,1014,
-      1015,1015,1015,1015,1016,1017,1017,1017,1018,1018,1020,1021,1023,1023,1023,1023,1023,1024,1024,1024,1024,1024,1026,1027,1028,1028,1028,1028,1028,1028,
-      1029,1031,1031,1031,1032,1034,1038,1042,1044,1047,1052,1058,1078,1078,1079,1079,1079,1080,1082,1082};
 
-    static const unsigned int ifin3[800]={
-         3,   4,   4,   4,   5,   8,   8,  10,  11,  11,  11,  12,  15,  17,  18,  21,  22,  22,  24,  25,  25,  28,  29,  29,  29,  33,  34,  35,  36,  38,
-        40,  41,  42,  46,  47,  47,  48,  49,  52,  53,  55,  55,  55,  55,  55,  55,  57,  58,  59,  60,  64,  65,  65,  65,  66,  69,  69,  70,  70,  72,
-        72,  73,  76,  77,  79,  80,  82,  82,  84,  85,  86,  89,  91,  91,  92,  92,  94,  95,  96,  96,  96,  96,  99, 101, 101, 103, 104, 106, 106, 107,
-       108, 109, 112, 115, 115, 116, 117, 119, 120, 121, 121, 122, 122, 124, 125, 128, 128, 129, 129, 130, 130, 131, 132, 133, 134, 135, 136, 137, 138, 140,
-       141, 143, 145, 146, 149, 150, 151, 151, 152, 154, 154, 157, 158, 159, 159, 160, 161, 162, 164, 167, 169, 170, 170, 173, 174, 175, 177, 177, 178, 180,
-       182, 184, 184, 184, 184, 185, 185, 186, 189, 190, 191, 192, 192, 194, 195, 195, 197, 199, 199, 199, 199, 202, 202, 202, 203, 203, 206, 207, 209, 213,
-       215, 217, 219, 220, 222, 223, 223, 225, 226, 228, 228, 229, 229, 232, 232, 233, 234, 235, 237, 237, 240, 242, 242, 242, 244, 244, 245, 247, 247, 247,
-       248, 250, 252, 254, 256, 257, 257, 258, 259, 260, 262, 263, 264, 266, 267, 268, 270, 271, 272, 272, 273, 276, 277, 280, 285, 286, 289, 290, 291, 293,
-       298, 299, 299, 302, 303, 305, 305, 305, 308, 309, 311, 311, 313, 315, 318, 319, 319, 320, 322, 322, 323, 327, 327, 327, 328, 330, 330, 332, 333, 334,
-       335, 338, 339, 339, 342, 344, 344, 344, 346, 348, 348, 349, 350, 352, 353, 355, 357, 359, 360, 360, 360, 363, 363, 363, 364, 367, 368, 370, 370, 371,
-       372, 372, 372, 373, 374, 378, 378, 380, 383, 383, 386, 387, 389, 389, 389, 389, 391, 393, 393, 396, 400, 401, 403, 404, 405, 408, 411, 425, 428, 428,
-       429, 430, 432, 434, 435, 438, 441, 441, 445, 445, 445, 446, 447, 447, 447, 450, 452, 453, 455, 456, 459, 460, 460, 461, 463, 464, 464, 464, 465, 468,
-       468, 470, 470, 472, 473, 475, 476, 478, 479, 479, 480, 482, 483, 485, 487, 491, 492, 493, 494, 495, 496, 496, 497, 499, 499, 499, 500, 500, 503, 505,
-       505, 508, 511, 512, 512, 512, 515, 516, 516, 518, 518, 520, 522, 523, 524, 527, 529, 529, 529, 532, 532, 533, 536, 539, 542, 548, 550, 556, 559, 564,
-       573, 579, 579, 579, 582, 583, 585, 586, 587, 588, 591, 592, 592, 593, 595, 596, 596, 598, 598, 598, 599, 600, 602, 605, 607, 607, 607, 608, 609, 609,
-       611, 612, 612, 614, 616, 619, 619, 621, 621, 623, 624, 624, 625, 628, 628, 629, 632, 632, 634, 636, 636, 636, 637, 637, 638, 641, 641, 642, 643, 646,
-       647, 648, 649, 649, 651, 655, 657, 657, 658, 659, 660, 662, 662, 665, 666, 666, 667, 670, 671, 673, 675, 679, 679, 681, 684, 686, 690, 693, 695, 697,
-       700, 704, 707, 716, 729, 729, 731, 731, 734, 734, 735, 737, 739, 739, 741, 741, 742, 742, 743, 746, 746, 747, 748, 749, 751, 752, 753, 754, 757, 757,
-       758, 760, 761, 762, 762, 763, 764, 765, 768, 770, 771, 772, 772, 772, 774, 774, 775, 775, 777, 778, 782, 782, 782, 783, 784, 784, 786, 786, 786, 787,
-       788, 790, 791, 794, 794, 794, 795, 796, 797, 798, 799, 801, 802, 804, 805, 809, 809, 809, 810, 812, 813, 814, 816, 817, 818, 822, 825, 828, 828, 830,
-       832, 834, 837, 839, 843, 849, 861, 872, 873, 874, 876, 876, 876, 876, 877, 878, 878, 879, 879, 880, 880, 881, 884, 885, 886, 886, 887, 889, 889, 891,
-       891, 891, 893, 894, 895, 897, 897, 897, 897, 897, 898, 899, 900, 901, 902, 902, 903, 906, 906, 906, 906, 906, 907, 908, 908, 909, 909, 910, 912, 914,
-       916, 916, 916, 916, 917, 918, 918, 918, 918, 918, 918, 919, 923, 923, 923, 923, 923, 923, 924, 924, 925, 926, 926, 926, 928, 928, 928, 929, 931, 933,
-       935, 937, 938, 940, 942, 946, 951, 960, 968, 980, 981, 981, 981, 982, 984, 984, 984, 986, 988, 990, 991, 992, 992, 992, 993, 994, 994, 994, 994, 996,
-       998, 998,1000,1000,1001,1001,1001,1001,1002,1002,1003,1003,1004,1005,1005,1007,1007,1007,1007,1007,1007,1008,1008,1009,1009,1011,1013,1014,1015,1015,
-      1015,1015,1016,1017,1017,1017,1018,1018,1020,1021,1023,1023,1023,1023,1023,1024,1024,1024,1024,1024,1026,1027,1028,1028,1028,1028,1028,1028,1029,1031,
-      1031,1031,1032,1034,1038,1042,1044,1047,1052,1058,1078,1078,1079,1079,1079,1080,1082,1082,1082,1082};
 
-    static const unsigned int ini3[800]={
-         1,   3,   4,   4,   4,   5,   8,   8,  10,  11,  11,  11,  12,  15,  17,  18,  21,  22,  22,  24,  25,  25,  28,  29,  29,  29,  33,  34,  35,  36,
-        38,  40,  41,  42,  46,  47,  47,  48,  49,  52,  53,  55,  55,  55,  55,  55,  55,  57,  58,  59,  60,  64,  65,  65,  65,  66,  69,  69,  70,  70,
-        72,  72,  73,  76,  77,  79,  80,  82,  82,  84,  85,  86,  89,  91,  91,  92,  92,  94,  95,  96,  96,  96,  96,  99, 101, 101, 103, 104, 106, 106,
-       107, 108, 109, 112, 115, 115, 116, 117, 119, 120, 121, 121, 122, 122, 124, 125, 128, 128, 129, 129, 130, 130, 131, 132, 133, 134, 135, 136, 137, 138,
-       140, 141, 143, 145, 146, 149, 150, 151, 151, 152, 154, 154, 157, 158, 159, 159, 160, 161, 162, 164, 167, 169, 170, 170, 173, 174, 175, 177, 177, 178,
-       180, 182, 184, 184, 184, 184, 185, 185, 186, 189, 190, 191, 192, 192, 194, 195, 195, 197, 199, 199, 199, 199, 202, 202, 202, 203, 203, 206, 207, 209,
-       213, 215, 217, 219, 220, 222, 223, 223, 225, 226, 228, 228, 229, 229, 232, 232, 233, 234, 235, 237, 237, 240, 242, 242, 242, 244, 244, 245, 247, 247,
-       247, 248, 250, 252, 254, 256, 257, 257, 258, 259, 260, 262, 263, 264, 266, 267, 268, 270, 271, 272, 272, 273, 276, 277, 280, 285, 286, 289, 290, 291,
-       293, 298, 299, 299, 302, 303, 305, 305, 305, 308, 309, 311, 311, 313, 315, 318, 319, 319, 320, 322, 322, 323, 327, 327, 327, 328, 330, 330, 332, 333,
-       334, 335, 338, 339, 339, 342, 344, 344, 344, 346, 348, 348, 349, 350, 352, 353, 355, 357, 359, 360, 360, 360, 363, 363, 363, 364, 367, 368, 370, 370,
-       371, 372, 372, 372, 373, 374, 378, 378, 380, 383, 383, 386, 387, 389, 389, 389, 389, 391, 393, 393, 395, 398, 400, 401, 403, 404, 405, 408, 411, 425,
-       428, 428, 429, 432, 434, 435, 438, 441, 441, 445, 445, 445, 446, 447, 447, 447, 450, 452, 453, 455, 456, 459, 460, 460, 461, 463, 464, 464, 464, 465,
-       468, 468, 470, 470, 472, 473, 475, 476, 478, 479, 479, 480, 482, 483, 485, 487, 491, 492, 493, 494, 495, 496, 496, 497, 499, 499, 499, 500, 500, 503,
-       505, 505, 508, 511, 512, 512, 512, 515, 516, 516, 518, 518, 520, 522, 523, 524, 527, 529, 529, 529, 530, 532, 532, 533, 536, 539, 542, 548, 550, 556,
-       559, 564, 573, 579, 579, 581, 583, 585, 586, 587, 588, 591, 592, 592, 593, 595, 596, 596, 598, 598, 598, 599, 600, 602, 605, 607, 607, 607, 608, 609,
-       609, 611, 612, 612, 614, 616, 619, 619, 621, 621, 623, 624, 624, 625, 628, 628, 629, 632, 632, 634, 636, 636, 636, 637, 637, 638, 641, 641, 642, 643,
-       646, 647, 648, 649, 649, 651, 655, 657, 657, 658, 659, 660, 662, 662, 665, 666, 666, 667, 670, 671, 673, 675, 679, 679, 681, 684, 686, 690, 693, 695,
-       697, 700, 704, 707, 716, 729, 729, 731, 731, 734, 734, 735, 737, 739, 739, 741, 741, 742, 742, 743, 746, 746, 747, 748, 749, 751, 752, 753, 754, 757,
-       757, 758, 760, 761, 762, 762, 763, 764, 765, 768, 770, 771, 772, 772, 772, 774, 774, 775, 775, 777, 778, 782, 782, 782, 783, 784, 784, 786, 786, 786,
-       787, 788, 790, 791, 794, 794, 794, 795, 796, 797, 798, 799, 801, 802, 804, 805, 809, 809, 809, 810, 812, 813, 814, 816, 817, 818, 822, 825, 828, 828,
-       830, 832, 834, 837, 839, 843, 849, 861, 872, 873, 874, 876, 876, 876, 876, 877, 878, 878, 879, 879, 880, 880, 881, 884, 885, 886, 886, 887, 889, 889,
-       891, 891, 891, 893, 894, 895, 897, 897, 897, 897, 897, 898, 899, 900, 901, 902, 902, 903, 906, 906, 906, 906, 906, 907, 908, 908, 909, 909, 910, 912,
-       914, 916, 916, 916, 916, 917, 918, 918, 918, 918, 918, 918, 919, 923, 923, 923, 923, 923, 923, 924, 924, 925, 926, 926, 926, 928, 928, 928, 929, 931,
-       933, 935, 937, 938, 940, 942, 946, 951, 960, 968, 980, 981, 981, 981, 982, 984, 984, 984, 986, 988, 990, 991, 992, 992, 992, 993, 994, 994, 994, 994,
-       996, 998, 998,1000,1000,1001,1001,1001,1001,1002,1002,1003,1003,1004,1005,1005,1007,1007,1007,1007,1007,1007,1008,1008,1009,1009,1011,1013,1014,1015,
-      1015,1015,1015,1016,1017,1017,1017,1018,1018,1020,1021,1023,1023,1023,1023,1023,1024,1024,1024,1024,1024,1026,1027,1028,1028,1028,1028,1028,1028,1029,
-      1031,1031,1031,1032,1034,1038,1042,1044,1047,1052,1058,1078,1078,1079,1079,1079,1080,1082,1082,1082};
 
-    static const double freextra[3] = {615.65402248,630.67635,679.304432};
-    static const double texpO3extra[3] ={0.76,0.76,0.76};
-    static const double brdO3airextra[3] ={2.3,2.3,2.3};
-    static const double flinextra[3] = {36.1822,0.136,0.0898};
-    static const double euextra[3] = {1662.3,465.6,406.2};
+    static const unsigned int ifin2[800]={ // includig 16O3 lines in the range +/- 6 to 7 GHz away from the calculation frequency
+             2,   3,   6,   6,   8,   9,   9,   9,  10,  13,  15,  16,  19,  20,  20,  22,  23,  23,  26,  27,
+            27,  27,  31,  32,  33,  34,  36,  38,  39,  40,  44,  45,  45,  46,  47,  50,  51,  53,  53,  53,
+            53,  53,  53,  55,  56,  57,  58,  62,  63,  63,  63,  64,  67,  67,  68,  68,  70,  70,  71,  74,
+            75,  77,  78,  80,  80,  82,  83,  84,  87,  89,  89,  90,  90,  92,  93,  94,  94,  94,  94,  97,
+            99,  99, 101, 102, 104, 104, 105, 106, 107, 110, 113, 113, 114, 115, 117, 118, 119, 119, 120, 120,
+           122, 123, 126, 126, 127, 127, 128, 128, 129, 130, 131, 132, 133, 134, 135, 136, 138, 139, 141, 143,
+           144, 147, 148, 149, 149, 150, 152, 152, 155, 156, 157, 157, 158, 159, 160, 162, 165, 167, 168, 168,
+           171, 172, 173, 175, 175, 176, 178, 180, 182, 182, 182, 182, 183, 183, 184, 187, 188, 189, 190, 190,
+           192, 193, 193, 195, 197, 197, 197, 197, 200, 200, 200, 201, 201, 204, 205, 207, 211, 213, 215, 217,
+           218, 220, 221, 221, 223, 224, 226, 226, 227, 227, 230, 230, 231, 232, 233, 235, 235, 238, 240, 240,
+           240, 242, 242, 243, 245, 245, 245, 246, 248, 250, 252, 254, 255, 255, 256, 257, 258, 260, 261, 262,
+           264, 265, 266, 268, 269, 270, 270, 271, 274, 275, 278, 283, 284, 287, 288, 289, 291, 296, 297, 297,
+           300, 301, 303, 303, 303, 306, 307, 309, 309, 311, 313, 316, 317, 317, 318, 320, 320, 321, 325, 325,
+           325, 326, 328, 328, 330, 331, 332, 333, 336, 337, 337, 340, 342, 342, 342, 344, 346, 346, 347, 348,
+           350, 351, 353, 355, 357, 358, 358, 358, 361, 361, 361, 362, 365, 366, 368, 368, 369, 370, 370, 370,
+           371, 372, 376, 376, 379, 382, 382, 385, 386, 388, 388, 398, 400, 400, 403, 404, 404, 408, 409, 425,
+           427, 428, 429, 430, 432, 434, 435, 439, 441, 442, 445, 446, 446, 448, 448, 448, 448, 452, 453, 455,
+           456, 457, 460, 461, 454, 456, 457, 460, 461, 461, 462, 464, 465, 465, 465, 466, 469, 469, 471, 471,
+           473, 474, 476, 477, 479, 480, 480, 481, 483, 484, 486, 488, 492, 493, 499, 500, 500, 500, 501, 502,
+           504, 500, 500, 501, 501, 504, 506, 506, 509, 512, 513, 513, 513, 516, 517, 517, 519, 519, 521, 523,
+           531, 533, 533, 533, 536, 540, 541, 547, 551, 556, 559, 563, 570, 580, 580, 580, 583, 584, 586, 587,
+           588, 589, 592, 593, 594, 594, 597, 597, 598, 599, 599, 599, 600, 601, 604, 607, 608, 608, 609, 610,
+           606, 608, 608, 608, 609, 610, 610, 612, 613, 613, 615, 617, 620, 620, 622, 622, 624, 625, 625, 626,
+           629, 629, 630, 633, 633, 635, 637, 637, 637, 638, 638, 639, 642, 642, 643, 644, 647, 648, 649, 650,
+           650, 652, 656, 658, 658, 659, 660, 661, 663, 663, 666, 667, 667, 668, 681, 682, 686, 688, 692, 694,
+           696, 699, 702, 706, 709, 719, 730, 731, 732, 734, 735, 735, 736, 738, 740, 741, 742, 742, 743, 743,
+           745, 747, 747, 748, 749, 750, 752, 753, 755, 756, 758, 759, 759, 761, 755, 758, 758, 759, 761, 762,
+           763, 763, 764, 765, 766, 769, 771, 772, 773, 773, 773, 775, 775, 776, 776, 778, 779, 783, 783, 783,
+           784, 785, 785, 787, 787, 787, 788, 789, 791, 792, 795, 795, 795, 796, 797, 798, 799, 800, 802, 803,
+           805, 806, 810, 810, 810, 811, 813, 814, 826, 829, 830, 831, 833, 835, 838, 841, 845, 851, 873, 873,
+           874, 877, 877, 877, 877, 877, 878, 879, 879, 880, 880, 881, 882, 883, 885, 886, 887, 887, 889, 890,
+           891, 892, 892, 888, 890, 890, 892, 892, 892, 894, 895, 896, 898, 898, 898, 898, 898, 899, 900, 901,
+           902, 903, 903, 904, 907, 907, 907, 907, 907, 908, 909, 909, 910, 910, 911, 913, 915, 917, 917, 917,
+           917, 918, 919, 919, 919, 919, 919, 919, 920, 924, 924, 924, 924, 924, 924, 925, 925, 926, 927, 927,
+           927, 929, 929, 929, 930, 932, 934, 936, 938, 939, 941, 943, 947, 952, 961, 969, 981, 982, 982, 982,
+           983, 985, 985, 985, 987, 989, 991, 992, 993, 993, 993, 994, 995, 995, 995, 995, 997, 999, 999,1001,
+          1001,1002,1002,1002,1002,1003,1003,1004,1004,1005,1006,1006,1008,1008,1008,1008,1008,1008,1009,1009,
+          1010,1010,1012,1014,1015,1016,1016,1016,1016,1017,1018,1018,1018,1019,1019,1021,1022,1024,1024,1024,
+          1024,1024,1025,1025,1025,1025,1025,1027,1028,1029,1029,1029,1029,1029,1029,1030,1032,1032,1032,1033,
+	     1035,1039,1043,1045,1048,1053,1059,1079,1079,1080,1080,1080,1081,1083,1083,1083,1083,1085,1085,1085};
+
+    static const unsigned int ini2[800]={   // includig 16O3 lines in the range +/- 6 to 7 GHz away from the calculation frequency
+             0,   0,   0,   0,   2,   3,   3,   3,   4,   7,   7,   9,  10,  10,  10,  11,  14,  16,  17,  20,
+            21,  21,  23,  24,  24,  27,  28,  28,  28,  32,  33,  34,  35,  37,  39,  40,  41,  45,  46,  46,
+            47,  48,  51,  52,  54,  54,  54,  54,  54,  54,  56,  57,  58,  59,  63,  64,  64,  64,  65,  68,
+            68,  69,  69,  71,  71,  72,  75,  76,  78,  79,  81,  81,  83,  84,  85,  88,  90,  90,  91,  91,
+            93,  94,  95,  95,  95,  95,  98, 100, 100, 102, 103, 105, 105, 106, 107, 108, 111, 114, 114, 115,
+           116, 118, 119, 120, 120, 121, 121, 123, 124, 127, 127, 128, 128, 129, 129, 130, 131, 132, 133, 134,
+           135, 136, 137, 139, 140, 142, 144, 145, 148, 149, 150, 150, 151, 153, 153, 156, 157, 158, 158, 159,
+           160, 161, 163, 166, 168, 169, 169, 172, 173, 174, 176, 176, 177, 179, 181, 183, 183, 183, 183, 184,
+           184, 185, 188, 189, 190, 191, 191, 193, 194, 194, 196, 198, 198, 198, 198, 201, 201, 201, 202, 202,
+           205, 206, 208, 212, 214, 216, 218, 219, 221, 222, 222, 224, 225, 227, 227, 228, 228, 231, 231, 232,
+           233, 234, 236, 236, 239, 241, 241, 241, 243, 243, 244, 246, 246, 246, 247, 249, 251, 253, 255, 256,
+           256, 257, 258, 259, 261, 262, 263, 265, 266, 267, 269, 270, 271, 271, 272, 275, 276, 279, 284, 285,
+           288, 289, 290, 292, 297, 298, 298, 301, 302, 304, 304, 304, 307, 308, 310, 310, 312, 314, 317, 318,
+           318, 319, 321, 321, 322, 326, 326, 326, 327, 329, 329, 331, 332, 333, 334, 337, 338, 338, 341, 343,
+           343, 343, 345, 347, 347, 348, 349, 351, 352, 354, 356, 358, 359, 359, 359, 362, 362, 362, 363, 366,
+           367, 369, 369, 370, 371, 371, 371, 372, 373, 377, 377, 371, 371, 372, 376, 377, 379, 383, 383, 386,
+           386, 388, 389, 389, 390, 392, 394, 394, 396, 399, 401, 402, 404, 405, 407, 409, 416, 426, 429, 430,
+           430, 431, 435, 435, 447, 448, 449, 449, 449, 452, 454, 455, 457, 458, 461, 462, 462, 463, 465, 466,
+           466, 466, 467, 470, 470, 472, 472, 474, 475, 477, 478, 480, 481, 481, 477, 478, 480, 481, 481, 482,
+           484, 495, 496, 497, 498, 498, 499, 501, 501, 501, 502, 502, 505, 507, 507, 510, 513, 514, 514, 514,
+           508, 511, 513, 514, 514, 517, 518, 518, 520, 520, 522, 524, 524, 526, 529, 530, 531, 531, 533, 534,
+           534, 535, 539, 541, 546, 550, 554, 558, 561, 566, 580, 581, 581, 582, 585, 587, 587, 588, 589, 593,
+           598, 600, 600, 600, 601, 602, 604, 607, 609, 609, 609, 610, 611, 611, 613, 614, 614, 616, 618, 621,
+           621, 623, 623, 625, 626, 626, 627, 630, 630, 631, 634, 634, 636, 638, 638, 638, 639, 639, 640, 643,
+           643, 644, 645, 648, 649, 650, 651, 651, 653, 657, 659, 659, 660, 661, 657, 658, 659, 660, 660, 662,
+           664, 664, 666, 667, 668, 669, 671, 672, 675, 677, 681, 681, 682, 686, 687, 691, 695, 695, 698, 702,
+           705, 708, 716, 731, 731, 733, 733, 736, 736, 737, 739, 740, 741, 742, 748, 749, 750, 751, 753, 754,
+           755, 756, 759, 759, 760, 762, 763, 764, 764, 765, 766, 767, 770, 772, 773, 774, 774, 774, 776, 776,
+           777, 777, 779, 780, 784, 784, 784, 785, 786, 786, 788, 788, 788, 789, 790, 792, 793, 796, 796, 796,
+           797, 798, 799, 800, 801, 803, 804, 806, 800, 801, 802, 804, 806, 807, 809, 811, 811, 811, 814, 815,
+           816, 818, 819, 820, 823, 826, 830, 830, 832, 833, 834, 838, 840, 843, 849, 858, 874, 875, 876, 878,
+           878, 878, 878, 882, 882, 883, 886, 887, 888, 888, 889, 891, 891, 893, 893, 893, 895, 896, 897, 899,
+           899, 899, 899, 899, 900, 901, 902, 903, 904, 904, 905, 908, 908, 908, 908, 908, 909, 910, 910, 911,
+           911, 912, 914, 916, 918, 918, 918, 918, 919, 920, 920, 920, 920, 920, 920, 921, 925, 925, 925, 925,
+           925, 925, 926, 926, 927, 928, 928, 928, 930, 930, 930, 931, 933, 935, 937, 939, 940, 942, 944, 948,
+           953, 962, 970, 982, 983, 983, 983, 984, 986, 986, 986, 988, 990, 992, 993, 994, 994, 994, 995, 996,
+           996, 996, 996, 998,1000,1000,1002,1002,1003,1003,1003,1003,1004,1004,1005,1005,1006,1007,1007,1009,
+          1009,1009,1009,1009,1009,1010,1010,1011,1011,1013,1015,1016,1017,1017,1017,1017,1018,1019,1019,1019,
+          1020,1020,1022,1023,1025,1025,1025,1025,1025,1026,1026,1026,1026,1026,1028,1029,1030,1030,1030,1030,
+          1030,1030,1031,1033,1033,1033,1034,1036,1040,1044,1046,1049,1054,1060,1080,1080,1081,1081,1081,1082};
+
+
+
+    static const unsigned int ifin3[800]={     // includig 16O3 lines in the range +/- 3 to 4 GHz away from the calculation frequency
+             2,   2,   2,   5,   6,   8,   9,   9,   9,   9,  10,  13,  16,  19,  20,  20,  21,  22,  23,  24,
+            27,  27,  27,  28,  31,  32,  34,  36,  36,  38,  39,  41,  45,  45,  45,  46,  49,  51,  52,  53,
+            53,  53,  53,  53,  53,  55,  57,  57,  60,  62,  63,  63,  63,  66,  67,  68,  68,  69,  70,  70,
+            72,  74,  77,  78,  79,  80,  82,  82,  84,  85,  89,  89,  90,  90,  90,  93,  94,  94,  94,  94,
+            96,  98,  99, 100, 101, 102, 104, 105, 106, 106, 109, 110, 113, 114, 114, 115, 117, 118, 119, 119,
+           120, 121, 123, 126, 126, 127, 127, 128, 128, 128, 130, 131, 131, 132, 134, 134, 135, 137, 139, 140,
+           143, 143, 145, 148, 149, 149, 150, 152, 152, 153, 156, 156, 157, 157, 158, 160, 161, 162, 166, 168,
+           168, 171, 172, 173, 173, 175, 175, 178, 179, 180, 182, 182, 182, 183, 183, 183, 186, 187, 189, 189,
+           190, 191, 192, 193, 195, 195, 197, 197, 197, 197, 200, 200, 200, 201, 204, 204, 206, 209, 211, 213,
+           217, 218, 220, 220, 221, 221, 224, 226, 226, 227, 227, 227, 230, 231, 232, 232, 234, 235, 236, 239,
+           240, 240, 242, 242, 242, 245, 245, 245, 246, 247, 249, 251, 253, 255, 255, 256, 256, 258, 259, 261,
+           261, 264, 265, 265, 267, 269, 269, 270, 271, 272, 275, 277, 279, 284, 286, 288, 289, 289, 294, 296,
+           297, 299, 300, 301, 303, 303, 304, 307, 308, 309, 309, 311, 315, 316, 317, 318, 318, 320, 321, 323,
+           325, 325, 325, 327, 328, 329, 330, 331, 333, 334, 337, 337, 338, 341, 342, 342, 343, 344, 346, 346,
+           347, 350, 350, 353, 354, 357, 358, 358, 358, 360, 361, 361, 361, 363, 366, 366, 368, 368, 370, 370,
+           370, 370, 371, 374, 376, 378, 381, 382, 385, 385, 386, 390, 393, 393, 395, 398, 400, 401, 403, 404,
+           405, 408, 411, 425, 428, 428, 429, 430, 434, 434, 435, 440, 441, 443, 445, 446, 446, 448, 448, 448,
+           448, 452, 454, 455, 452, 454, 455, 457, 458, 461, 461, 461, 463, 464, 465, 465, 466, 468, 469, 469,
+           471, 472, 474, 475, 477, 478, 480, 480, 481, 482, 483, 486, 488, 488, 496, 497, 497, 497, 499, 500,
+           500, 499, 500, 500, 500, 501, 503, 504, 506, 507, 510, 512, 513, 513, 514, 517, 517, 518, 519, 521,
+           527, 528, 530, 530, 531, 533, 533, 534, 537, 540, 543, 549, 551, 557, 560, 565, 574, 580, 580, 580,
+           583, 586, 586, 587, 588, 590, 593, 593, 594, 594, 597, 597, 598, 599, 599, 600, 600, 601, 605, 608,
+           601, 605, 608, 608, 608, 609, 610, 610, 611, 613, 613, 615, 617, 619, 620, 622, 622, 623, 625, 625,
+           625, 628, 629, 629, 631, 633, 634, 635, 637, 637, 638, 638, 639, 640, 642, 642, 644, 646, 647, 649,
+           650, 650, 650, 655, 656, 658, 659, 659, 661, 663, 663, 665, 666, 667, 674, 676, 678, 680, 681, 683,
+           686, 690, 692, 694, 696, 701, 704, 706, 713, 724, 730, 732, 732, 734, 735, 736, 738, 739, 740, 741,
+           742, 743, 743, 744, 746, 747, 748, 748, 749, 750, 752, 753, 755, 756, 753, 755, 756, 758, 759, 759,
+           761, 762, 763, 763, 764, 765, 769, 771, 771, 772, 773, 773, 774, 775, 775, 776, 777, 779, 781, 783,
+           783, 783, 785, 785, 786, 787, 787, 788, 788, 789, 791, 793, 795, 795, 795, 797, 797, 798, 800, 800,
+           802, 804, 806, 808, 810, 810, 810, 813, 817, 819, 821, 824, 827, 829, 831, 831, 833, 836, 839, 841,
+           847, 854, 873, 873, 874, 877, 877, 877, 877, 877, 879, 879, 880, 880, 880, 881, 882, 883, 886, 886,
+           887, 888, 889, 887, 888, 889, 890, 891, 892, 892, 894, 894, 895, 898, 898, 898, 898, 898, 898, 900,
+           900, 901, 902, 903, 904, 905, 907, 907, 907, 907, 908, 909, 909, 910, 910, 911, 911, 913, 917, 917,
+           917, 917, 917, 918, 919, 919, 919, 919, 919, 920, 921, 924, 924, 924, 924, 924, 925, 925, 926, 926,
+           927, 927, 928, 929, 929, 929, 930, 933, 935, 937, 938, 940, 942, 946, 950, 955, 964, 981, 981, 982,
+           982, 983, 984, 985, 985, 985, 989, 991, 992, 993, 993, 993, 993, 994, 995, 995, 995, 996, 998, 999,
+          1000,1001,1001,1002,1002,1002,1003,1003,1003,1004,1004,1006,1006,1007,1008,1008,1008,1008,1008,1009,
+          1009,1010,1010,1011,1012,1014,1016,1016,1016,1016,1016,1017,1018,1018,1019,1019,1021,1021,1023,1024,
+          1024,1024,1024,1024,1025,1025,1025,1025,1025,1028,1029,1029,1029,1029,1029,1029,1030,1032,1032,1032, 
+          1033,1035,1037,1041,1044,1047,1050,1056,1064,1079,1079,1080,1080,1080,1083,1083,1083,1083,1084,1085};
+
+
+    
+    static const unsigned int ini3[800]={   // includig 16O3 lines in the range +/- 3 to 4 GHz away from the calculation frequency
+             0,   0,   1,   3,   3,   3,   3,   6,   7,   9,  10,  10,  10,  10,  11,  14,  17,  20,  21,  21,
+            22,  23,  24,  25,  28,  28,  28,  29,  32,  33,  35,  37,  37,  39,  40,  42,  46,  46,  46,  47,
+            50,  52,  53,  53,  53,  54,  54,  54,  54,  56,  58,  58,  61,  63,  64,  64,  64,  67,  68,  69,
+            69,  70,  71,  71,  73,  75,  78,  79,  80,  81,  83,  83,  85,  86,  90,  90,  91,  91,  91,  94,
+            95,  95,  95,  95,  97,  99, 100, 101, 102, 103, 105, 106, 107, 107, 110, 111, 114, 115, 115, 116,
+           118, 119, 120, 120, 121, 122, 124, 127, 127, 128, 128, 129, 129, 129, 131, 132, 132, 133, 135, 135,
+           136, 138, 140, 141, 144, 144, 146, 149, 150, 150, 151, 153, 153, 154, 157, 157, 158, 158, 159, 161,
+           162, 163, 167, 169, 169, 172, 173, 174, 174, 176, 176, 179, 180, 181, 183, 183, 183, 184, 184, 184,
+           187, 188, 190, 190, 191, 192, 193, 194, 196, 196, 198, 198, 198, 198, 201, 201, 201, 202, 205, 205,
+           207, 210, 212, 214, 218, 219, 221, 221, 222, 222, 225, 227, 227, 228, 228, 228, 231, 232, 233, 233,
+           235, 236, 237, 240, 241, 241, 243, 243, 243, 246, 246, 246, 247, 248, 250, 252, 254, 256, 256, 257,
+           257, 259, 260, 262, 262, 265, 266, 266, 268, 270, 270, 271, 272, 273, 276, 278, 280, 285, 287, 289,
+           290, 290, 295, 297, 298, 300, 301, 302, 304, 304, 305, 308, 309, 310, 310, 312, 316, 317, 318, 319,
+           319, 321, 322, 324, 326, 326, 326, 328, 329, 330, 331, 332, 334, 335, 338, 338, 339, 342, 343, 343,
+           344, 345, 347, 347, 348, 351, 351, 354, 355, 358, 359, 359, 359, 361, 362, 362, 362, 364, 367, 367,
+           369, 369, 371, 371, 371, 371, 372, 375, 377, 379, 382, 377, 379, 382, 383, 386, 386, 387, 389, 389,
+           390, 391, 394, 394, 396, 399, 401, 402, 404, 405, 406, 409, 412, 426, 429, 429, 430, 431, 435, 435,
+           436, 441, 442, 444, 449, 449, 449, 449, 453, 455, 456, 458, 459, 462, 462, 462, 464, 465, 466, 466,
+           467, 469, 470, 470, 472, 473, 475, 476, 478, 479, 481, 481, 482, 483, 481, 482, 483, 484, 487, 489,
+           489, 497, 498, 498, 498, 500, 501, 501, 501, 502, 504, 505, 507, 508, 511, 513, 514, 514, 515, 518,
+           514, 515, 518, 518, 519, 520, 522, 524, 524, 525, 528, 529, 531, 531, 532, 534, 534, 535, 538, 541,
+           544, 550, 552, 558, 561, 566, 575, 581, 581, 581, 584, 587, 587, 588, 589, 591, 594, 594, 595, 595,
+           600, 600, 601, 601, 602, 606, 609, 609, 609, 610, 611, 611, 612, 614, 614, 616, 618, 620, 621, 623,
+           623, 624, 626, 626, 626, 629, 630, 630, 632, 634, 635, 636, 638, 638, 639, 639, 640, 641, 643, 643,
+           645, 647, 648, 650, 651, 651, 651, 656, 657, 659, 660, 660, 662, 664, 660, 662, 664, 664, 666, 667,
+           668, 669, 670, 672, 675, 677, 679, 681, 682, 684, 687, 691, 693, 695, 697, 702, 705, 707, 714, 725,
+           731, 733, 733, 735, 736, 737, 739, 740, 741, 742, 743, 744, 744, 745, 749, 750, 751, 753, 754, 756,
+           757, 759, 760, 760, 762, 763, 764, 764, 765, 766, 770, 772, 772, 773, 774, 774, 775, 776, 776, 777,
+           778, 780, 782, 784, 784, 784, 786, 786, 787, 788, 788, 789, 789, 790, 792, 794, 796, 796, 796, 798,
+           798, 799, 801, 801, 803, 805, 807, 809, 805, 807, 809, 811, 811, 811, 814, 815, 816, 817, 818, 820,
+           822, 825, 828, 830, 832, 832, 834, 837, 840, 842, 848, 855, 874, 874, 875, 878, 878, 878, 878, 878,
+           880, 880, 881, 883, 884, 887, 887, 888, 889, 890, 891, 892, 893, 893, 895, 895, 896, 896, 896, 899,
+           899, 899, 899, 901, 901, 902, 903, 904, 905, 906, 908, 908, 908, 908, 909, 910, 910, 911, 911, 912,
+           912, 914, 914, 918, 918, 918, 918, 919, 919, 920, 920, 920, 920, 921, 922, 922, 925, 925, 925, 925,
+           926, 926, 927, 927, 928, 928, 929, 930, 930, 930, 931, 934, 936, 938, 939, 941, 943, 947, 951, 956,
+           965, 982, 982, 983, 983, 984, 985, 986, 986, 986, 990, 992, 993, 994, 994, 994, 994, 995, 996, 996,
+           996, 997, 999,1000,1001,1002,1002,1003,1003,1003,1004,1004,1004,1005,1005,1007,1007,1008,1008,1009,
+          1009,1009,1009,1010,1010,1011,1011,1012,1013,1015,1015,1017,1017,1017,1017,1018,1019,1019,1020,1020,
+          1022,1022,1024,1024,1025,1025,1025,1025,1025,1026,1026,1026,1026,1029,1029,1029,1030,1030,1030,1030,   
+          1031,1033,1033,1033,1034,1036,1038,1042,1045,1048,1051,1057,1065,1080,1080,1081,1081,1081,1084,1084};
+
+   
 
 
 
     static const double pi=3.141592654;
     static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.53;  //Debyes
+    static const double mu=0.53;                         // dipole moment in Debyes
     static const double mmol=48.0;
 
-    //double q=0.649698902072*pow(tt,1.5);
+
     double q=0.649698902072*tt*sqrt(tt);
-    unsigned int vp;
+
+
     unsigned int ini;
     unsigned int ifin;
+    // bool allfreqs;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 799;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
-    //lshapeacum = std::complex<double>(0.0,0.0);
-      
-    for(unsigned int i=0; i<3; i++){
-
-      lshape=lineshape(nu,freextra[i],linebroadening(freextra[i],tt,pp,mmol,brdO3airextra[i]*0.001,texpO3extra[i]),0.0);   
-      lshape=lshape*flinextra[i]*exp(-(euextra[i]-0.0479924207*freextra[i])/tt)*freextra[i];
-      lshapeacum=lshapeacum+lshape;
-      /* if(freextra[i]-nu<0.1){
-	std::cout<< "   freextra=" << freextra[i] << "  mkSpecificRefractivity_16o16o16o lshapeacum = " <<  lshapeacum << std::endl;
-	std::cout<< "  el = " << euextra[i]-0.0479924207*freextra[i] << std::endl; } */ 
-      
-    }
-
+    lshapeacum = std::complex<double>(0.0,0.0);
     
-    if(nu<1599.99){                                                 // FIXED 15/11/2018  999.9 --> 1599.9
+    if(nu<1599.999){                                            
       
       vp = vpIndex(nu);
-      
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp];} }
-      if(ini>21){ini=ini-20;}else{ini=1;}           // NEW PATCH 02 SEP 2016
-      if(ifin<1132){ifin=ifin+20;}else{ifin=1151;}  // NEW PATCH 02 SEP 2016
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
-      
+	
+      if(pp<25){
+	ini=ini3[max(vp,zero)];   ifin=ifin3[min(vp,nmaxvp)];
+      }else{
+	if(pp<300){ ini=ini2[max(vp,zero)];  ifin=ifin2[min(vp,nmaxvp)];
+	}
+	else{
+	  ini=ini1[max(vp,zero)];   ifin=ifin1[min(vp,nmaxvp)];
+	}
+      }
+	
+
       if(ifin==0||ifin<ini){
 	
-	// return std::complex<double> (0.0,0.0);
+	//  Nothing alse is calculated
 	
       }else{
+	  
+	
 	
 	for(unsigned int i=ini; i<ifin+1; i++){
 	  
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening en GHz/mb 20/6/2018
+	  /*	  if(pp<5.0){
+		  cout << "16O16O16O   "  << fixed << showpoint << setprecision(4) << setw(10) << " " << pp << " mb " 
+		  << fre[i] << " GHz "
+		  << flin[i] << " FLIN " << el[i] << " EL(K)  "
+		  <<   brdO3air[i]  << " broad  "  << texpO3[i] << " texpO3      reffreq = " << nu << " GHz "  << endl;  
+		  }*/
+	  
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
-          lshapeacum=lshapeacum+lshape;
+	  lshapeacum=lshapeacum+lshape;
 	  
 	}
-		
+	
       }
       
     }
     
-    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)  // imaginary part: absorption coefficient in cm^2
-      *(0.047992745509/tt);                                                               // real part: delay in rad*cm^2
+    lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q)     // imaginary part: absorption coefficient in cm^2
+      *(0.047992745509/tt);                                          // real part: delay in rad*cm^2
     
-    return lshapeacum*1e-4;    // to give it in SI units (  rad m^2 , m^2 )
+    return lshapeacum*1e-4;    // 1e-4 to transform to SI units (rad m^2 , m^2)
     
-  }
-
+}
+    
   //////////////////////// Opacity Source Number: 20 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o18o(double tt, double pp, double nu){
-
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o18o(double tt, double pp, double nu, unsigned int vp){
 
     static const double fre[1376]={
         1.21070,  1.40107,  3.24421,  4.44257,  5.07082,  6.45606, 6.46214,  7.18274,  9.22571,  9.64238,  9.82332, 11.81293, 11.82647, 12.32145, 14.04262, 14.87170, 15.08468, 15.96915,
@@ -5321,59 +5633,86 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       1310,1310,1313,1319,1320,1321,1322,1325,1330,1337,1338,1340,1343,1347,1351,1357,1361,1363,1368,1373};
 
     static const double pi=3.141592654;
-    static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.53;  //Debyes
+    static const double picube8div3hcesu=4.1623755E-19;   // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
+    static const double mu=0.53;                          // dipole moment in Debyes
     static const double mmol=50.0;
 
     //double q=1.387429043*pow(tt,1.5);
     double q=1.387429043*tt*sqrt(tt);
-    unsigned int vp;
+    // unsigned int vp;
+
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
     if(nu>999.9){
-
+      
       return std::complex<double> (0.0,0.0);
-
+      
     }else{
+      
+      // vp = vpIndex(nu); 
 
-      vp = vpIndex(nu);
-
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
-
-      if(ifin==0||ifin<ini){
-
-	return std::complex<double> (0.0,0.0);
+      if(vp>2){
+      
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=ini2[max((vp-2),zero)]-1;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}   
 
       }else{
 
+	if(pp<25){
+	  ini=0;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=0;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}   
+	
+      }
+	
+      if(allfreqs){ini=0; ifin=1375;}
+      
+      if(ifin==0||ifin<ini){
+	
+	return std::complex<double> (0.0,0.0);
+	
+      }else{
+	
+	
 	for(unsigned int i=ini; i<ifin+1; i++){
-
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening en GHz/mb 14/11/2018
-	  // lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+	  
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
           lshapeacum=lshapeacum+lshape;
-
+	  
 	}
-
+	
 	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
-	                                                                                                  // real part: delay in rad*cm^2
-	return lshapeacum*1e-4;    // to give it in SI units (m^2)    // (  rad m^2 , m^2 )
-
-
+	                                                                                   // real part: delay in rad*cm^2
+	return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2, m^2)    (0.0,0.0);
+	
       }
-
+      
     }
-
+    
   }
 
   //////////////////////// Opacity Source Number: 21 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o17o(double tt, double pp, double nu){
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o17o(double tt, double pp, double nu, unsigned int vp){
 
     static const double fre[1363]={
          .16176,  1.89024,  1.91956,  3.04142,  3.19196,  3.89097,  3.98601,  4.78954,  7.53146,  8.07908,  8.66614,  8.89708,  10.84322, 13.23648, 14.05621, 16.41521, 17.09709, 17.79825,
@@ -5821,15 +6160,18 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 	1301,1305,1305,1309,1311,1315,1317,1319,1323,1324,1325,1325,1332,1336,1338,1339,1347,1351,1354,1360};
 
     static const double pi=3.141592654;
-    static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.53;  //Debyes
+    static const double picube8div3hcesu=4.1623755E-19;   // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
+    static const double mu=0.53;                          // dipole moment in Debyes
     static const double mmol=49.0;
 
-    //double q=1.344455353*pow(tt,1.5);
     double q=1.344455353*tt*sqrt(tt);
-    unsigned int vp;
+    // unsigned int vp;
+
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -5839,12 +6181,36 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     }else{
 
-      vp = vpIndex(nu);
+      //      vp = vpIndex(nu);
 
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      if(vp>2){
 
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=ini2[max((vp-2),zero)]-1;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}   
+
+      }else{
+
+	if(pp<25){
+	  ini=0;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=0;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}   
+	
+      }
+	
+      if(allfreqs){ini=0; ifin=1362;}
+      
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -5853,17 +6219,16 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening en GHz/mb 14/11/2018
-	  //	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
           lshapeacum=lshapeacum+lshape;
 
 	}
 
-	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
-	                                                                                                  // real part: delay in rad*cm^2
+	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);     // imaginary part: absorption coefficient in cm^2
+	                                                                                      // real part: delay in rad*cm^2
 
-	return lshapeacum*1e-4;    // to give it in SI units (m^2)    // (  rad m^2 , m^2 )
+	return lshapeacum*1e-4;       // 1e-4 is the factor to transform into SI units (rad m^2, m^2)
 
       }
 
@@ -5873,7 +6238,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
   //////////////////////// Opacity Source Number: 22 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o16o(double tt, double pp, double nu){
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o16o(double tt, double pp, double nu, unsigned int vp){
 
     static const double fre[755]={
         3.83292,  4.65377,  6.96684,  8.18944, 10.01083, 14.86876,  16.35579, 16.66993, 17.65795, 18.76805, 19.10049, 22.20599,  23.42240, 25.11912, 25.28206, 25.97734, 26.04029, 29.22771,
@@ -6179,15 +6544,18 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
 
     static const double pi=3.141592654;
-    static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.53;  //Debyes
+    static const double picube8div3hcesu=4.1623755E-19;    // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
+    static const double mu=0.53;                           // dipole moment in Debyes
     static const double mmol=50.0;
 
     //double q=0.678068387*pow(tt,1.5);
     double q=0.678068387*tt*sqrt(tt);
-    unsigned int vp;
+    // unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;    
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -6197,11 +6565,25 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     }else{
 
-      vp = vpIndex(nu);
+      // vp = vpIndex(nu); 
 
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      if(vp>2){
+      
+	if(pp<25){ ini=ini3[max((vp-2),zero)]-1;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{ if(pp<300){ ini=ini2[max((vp-2),zero)]-1;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	     }else{ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;}
+	}   
+
+      }else{
+
+	if(pp<25){  ini=0;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{ if(pp<300){ ini=0;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }else{ ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1; }
+	}   
+	
+      }
+	
+      if(allfreqs){ini=0; ifin=754;}
 
       if(ifin==0||ifin<ini){
 
@@ -6211,17 +6593,16 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening en GHz/mb 14/11/2018
-	  //	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
           lshapeacum=lshapeacum+lshape;
 
 	}
 
-	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
-	                                                                                                  // real part: delay in rad*cm^2
+	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);    // imaginary part: absorption coefficient in cm^2
+	                                                                                     // real part: delay in rad*cm^2
 
-	return lshapeacum*1e-4;    // to give it in SI units (m^2)    // (  rad m^2 , m^2 )
+	return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2, m^2)
 
       }
 
@@ -6231,7 +6612,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
   //////////////////////// Opacity Source Number: 23 /////////////////////////////
 
-  std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o17o16o(double tt, double pp, double nu){
+std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o17o16o(double tt, double pp, double nu, unsigned int vp){
 
     static const double fre[518]={
        62.76459, 71.39120, 71.47840, 83.61184, 85.42109, 88.04973,  90.14488, 92.15323, 97.76336, 97.87746,102.26823,106.17652, 107.36952,114.12740,117.15852,117.16913,121.25437,129.47907,
@@ -6481,15 +6862,18 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       473, 476, 476, 478, 479, 481, 482, 484, 487, 490, 493, 500, 514, 516, 516, 516, 516, 517, 517, 518};
 
     static const double pi=3.141592654;
-    static const double picube8div3hcesu=4.1623755E-19;  // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
-    static const double mu=0.53;  //Debyes
+    static const double picube8div3hcesu=4.1623755E-19;   // (8*pi**3/(3*h*c))*(1e-18)**2 = 4.1623755E-19
+    static const double mu=0.53;                          // dipole moment in Debyes
     static const double mmol=49.0;
 
     //double q=0.664313224*pow(tt,1.5);
     double q=0.664313224*tt*sqrt(tt);
-    unsigned int vp;
+    // unsigned int vp;
     unsigned int ini;
     unsigned int ifin;
+    static const bool allfreqs = false;
+    static const unsigned int zero = 0;
+    static const unsigned int nmaxvp = 499;    
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
 
@@ -6499,12 +6883,36 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
     }else{
 
-      vp = vpIndex(nu);
+      // vp = vpIndex(nu); 
 
-      if(pp<25){ ini=ini3[vp]; ifin=ifin3[vp]; }else{ if(pp<300){ ini=ini2[vp]; ifin=ifin2[vp]; }else{ ini=ini1[vp]; ifin=ifin1[vp]; } }
-      if(ini>0){ini=ini-1;}else{ifin=0;}
-      if(ifin>0){ifin=ifin-1;}else{ifin=0;}
+      if(vp>2){
+      
+	if(pp<25){
+	  ini=ini3[max((vp-2),zero)]-1;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=ini2[max((vp-2),zero)]-1;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
 
+      }else{
+
+	if(pp<25){
+	  ini=0;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	}else{
+	  if(pp<300){ ini=0;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  }
+	  else{
+	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	  }
+	}
+	
+      }
+
+      if(allfreqs){ini=0; ifin=517;}
+      
       if(ifin==0||ifin<ini){
 
 	return std::complex<double> (0.0,0.0);
@@ -6513,17 +6921,16 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 
 	for(unsigned int i=ini; i<ifin+1; i++){
 
-	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening en GHz/mb 14/11/2018
-	  // lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,0.0025,0.76),0.0);
+	  lshape=lineshape(nu,fre[i],linebroadening(fre[i],tt,pp,mmol,brdO3air[i]*0.001,texpO3[i]),0.0);   // broadening parameter units converted to GHz/mb 14/11/2018
 	  lshape=lshape*flin[i]*exp(-el[i]/tt)*fre[i];
           lshapeacum=lshapeacum+lshape;
 
 	}
 
-	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
-	                                                                                                  // real part: delay in rad*cm^2
+	lshapeacum=lshapeacum*(nu/pi)*(0.047992745509/tt)*(picube8div3hcesu*pow(mu,2)/q);    // imaginary part: absorption coefficient in cm^2
+	                                                                                     // real part: delay in rad*cm^2
 
-	return lshapeacum*1e-4;    // to give it in SI units (m^2)    // (  rad m^2 , m^2 )
+	return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2, m^2)
 
       }
 

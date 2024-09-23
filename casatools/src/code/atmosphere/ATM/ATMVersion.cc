@@ -14,6 +14,6 @@ std::string getVersion() {return "1.0.0";}
 
 std::string getTag() {return "ATM-1_0_0";}
 
-std::string getALMARelease() {return "ALMA-JUL2017";}
+std::string getALMARelease() {return "ALMA-SEP2024";}
 
 ATM_NAMESPACE_END

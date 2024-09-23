@@ -79,7 +79,7 @@ AtmProfile::AtmProfile(const Length &altitude,
 {
 
   if(pressureStep_.get("mb")<5.0 || pressureStep_.get("mb")>12.5){pressureStep_=Pressure(10,"mb");}
-  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be betwee 8 and 12 mb 05JUN2024
+  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be betwee 5 and 12.5 mb 05JUN2024
   numLayer_ = 0;
   numLayer_ = mkAtmProfile();
   // std::cout << "ad numLayer_=" << numLayer_ << std::endl;
@@ -108,7 +108,7 @@ AtmProfile::AtmProfile(const Length &altitude,
       altitude_(altitude), topAtmProfile_(topAtmProfile)
 {
   if(pressureStep_.get("mb")<5.0 || pressureStep_.get("mb")>12.5){pressureStep_=Pressure(10,"mb");}
-  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be between 8 and 12 mb 05JUN2024
+  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be between 5 and 12.5 mb 05JUN2024
   numLayer_ = 0;
   numLayer_ = mkAtmProfile();
   initBasicAtmosphericParameterThresholds();
@@ -1728,6 +1728,7 @@ unsigned int AtmProfile::mkAtmProfile()
   
   if(typeAtm_ == 1) {                             // TROPICAL US St. 76
     prLimit = 125;    //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 11) {                     // CHAJNANTOR Winter + Daytime
     typeAtm_ = 1;
     seasonal_diurnal=1;
@@ -1746,17 +1747,23 @@ unsigned int AtmProfile::mkAtmProfile()
     prLimit = 125.0;
   } else if(typeAtm_ == 2) {
     prLimit = 100.0;   // 198.0;
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 3) {
     prLimit = 100.0;   // 300.0
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 4) {
     prLimit = 100.0;   // 311.0
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 5) {
     prLimit = 100.0;   // 332.0
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 6) {
     prLimit = 100.0;   // 332.0
+    seasonal_diurnal=1;
   } else { 
     typeAtm_ = 6;      // Default: US St76 Atm.
     prLimit = 100.0;   // 250.0;
+    seasonal_diurnal=1;
   }
 
   unsigned int npp = 0; // number of layers initialized

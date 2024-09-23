@@ -140,10 +140,32 @@ RefractiveIndexProfile::RefractiveIndexProfile(const RefractiveIndexProfile & a)
 
   // level Absorption Profile
   vv_N_H2OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_HH16OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_HH16OV2LinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_HH17OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_HH18OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_HDOLinesPtr_.reserve(a.v_chanFreq_.size());
+
+  
   vv_N_H2OContPtr_.reserve(a.v_chanFreq_.size());
   vv_N_O2LinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16OVIBLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O18OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O17OLinesPtr_.reserve(a.v_chanFreq_.size());
+  
   vv_N_DryContPtr_.reserve(a.v_chanFreq_.size());
+
   vv_N_O3LinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16O16OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16O16OV1LinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16O16OV2LinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16O16OV3LinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16O18OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O16O17OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O18O16OLinesPtr_.reserve(a.v_chanFreq_.size());
+  vv_N_16O17O16OLinesPtr_.reserve(a.v_chanFreq_.size());
+
   vv_N_COLinesPtr_.reserve(a.v_chanFreq_.size());
   vv_N_N2OLinesPtr_.reserve(a.v_chanFreq_.size());
   vv_N_NO2LinesPtr_.reserve(a.v_chanFreq_.size());
@@ -152,10 +174,30 @@ RefractiveIndexProfile::RefractiveIndexProfile(const RefractiveIndexProfile & a)
   vv_N_HCNLinesPtr_.reserve(a.v_chanFreq_.size());
 
   std::vector<std::complex<double> >* v_N_H2OLinesPtr;
+  std::vector<std::complex<double> >* v_N_HH16OLinesPtr;
+  std::vector<std::complex<double> >* v_N_HH16OV2LinesPtr;
+  std::vector<std::complex<double> >* v_N_HH17OLinesPtr;
+  std::vector<std::complex<double> >* v_N_HH18OLinesPtr;
+  std::vector<std::complex<double> >* v_N_HDOLinesPtr;
+
+  
   std::vector<std::complex<double> >* v_N_H2OContPtr;
   std::vector<std::complex<double> >* v_N_O2LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16OVIBLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O17OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O18OLinesPtr;
+ 
   std::vector<std::complex<double> >* v_N_DryContPtr;
   std::vector<std::complex<double> >* v_N_O3LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OV1LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OV2LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OV3LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O17OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O18OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O17O16OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O18O16OLinesPtr;
   std::vector<std::complex<double> >* v_N_COLinesPtr;
   std::vector<std::complex<double> >* v_N_N2OLinesPtr;
   std::vector<std::complex<double> >* v_N_NO2LinesPtr;
@@ -167,14 +209,52 @@ RefractiveIndexProfile::RefractiveIndexProfile(const RefractiveIndexProfile & a)
 
     v_N_H2OLinesPtr = new std::vector<std::complex<double> > ;
     v_N_H2OLinesPtr->reserve(numLayer_);
+    v_N_HH16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH16OLinesPtr->reserve(numLayer_);
+    v_N_HH16OV2LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH16OV2LinesPtr->reserve(numLayer_);
+    v_N_HH17OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH17OLinesPtr->reserve(numLayer_);
+    v_N_HH18OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH18OLinesPtr->reserve(numLayer_);
+    v_N_HDOLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HDOLinesPtr->reserve(numLayer_);
+
+    
     v_N_H2OContPtr = new std::vector<std::complex<double> > ;
     v_N_H2OContPtr->reserve(numLayer_);
     v_N_O2LinesPtr = new std::vector<std::complex<double> > ;
     v_N_O2LinesPtr->reserve(numLayer_);
+    v_N_16O16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16OLinesPtr->reserve(numLayer_);
+    v_N_16O16OVIBLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16OVIBLinesPtr->reserve(numLayer_);
+    v_N_16O17OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O17OLinesPtr->reserve(numLayer_);
+    v_N_16O18OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O18OLinesPtr->reserve(numLayer_);
+
     v_N_DryContPtr = new std::vector<std::complex<double> > ;
     v_N_DryContPtr->reserve(numLayer_);
     v_N_O3LinesPtr = new std::vector<std::complex<double> > ;
     v_N_O3LinesPtr->reserve(numLayer_);
+    v_N_16O16O16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OLinesPtr->reserve(numLayer_);
+    v_N_16O16O16OV1LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OV1LinesPtr->reserve(numLayer_);
+    v_N_16O16O16OV2LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OV2LinesPtr->reserve(numLayer_);
+    v_N_16O16O16OV3LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OV3LinesPtr->reserve(numLayer_);
+
+    v_N_16O16O17OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O17OLinesPtr->reserve(numLayer_);
+    v_N_16O16O18OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O18OLinesPtr->reserve(numLayer_);
+    v_N_16O17O16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O17O16OLinesPtr->reserve(numLayer_);
+    v_N_16O18O16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O18O16OLinesPtr->reserve(numLayer_);
     v_N_COLinesPtr = new std::vector<std::complex<double> > ;
     v_N_COLinesPtr->reserve(numLayer_);
     v_N_N2OLinesPtr = new std::vector<std::complex<double> > ;
@@ -193,10 +273,32 @@ RefractiveIndexProfile::RefractiveIndexProfile(const RefractiveIndexProfile & a)
       // std::cout << "numLayer_=" << nc << " " << n << std::endl; // COMMENTED OUT BY JUAN MAY/16/2005
 
       v_N_H2OLinesPtr->push_back(a.vv_N_H2OLinesPtr_[nc]->at(n));
+      v_N_HH16OLinesPtr->push_back(a.vv_N_HH16OLinesPtr_[nc]->at(n));
+      v_N_HH16OV2LinesPtr->push_back(a.vv_N_HH16OV2LinesPtr_[nc]->at(n));
+      v_N_HH17OLinesPtr->push_back(a.vv_N_HH17OLinesPtr_[nc]->at(n));
+      v_N_HH18OLinesPtr->push_back(a.vv_N_HH18OLinesPtr_[nc]->at(n));
+      v_N_HDOLinesPtr->push_back(a.vv_N_HDOLinesPtr_[nc]->at(n));
+
+
       v_N_H2OContPtr->push_back(a.vv_N_H2OContPtr_[nc]->at(n));
       v_N_O2LinesPtr->push_back(a.vv_N_O2LinesPtr_[nc]->at(n));
+      v_N_16O16OLinesPtr->push_back(a.vv_N_16O16OLinesPtr_[nc]->at(n));
+      v_N_16O16OVIBLinesPtr->push_back(a.vv_N_16O16OVIBLinesPtr_[nc]->at(n));
+      v_N_16O18OLinesPtr->push_back(a.vv_N_16O18OLinesPtr_[nc]->at(n));
+      v_N_16O17OLinesPtr->push_back(a.vv_N_16O17OLinesPtr_[nc]->at(n));
+
+
+
       v_N_DryContPtr->push_back(a.vv_N_DryContPtr_[nc]->at(n));
       v_N_O3LinesPtr->push_back(a.vv_N_O3LinesPtr_[nc]->at(n));
+      v_N_16O16O16OLinesPtr->push_back(a.vv_N_16O16O16OLinesPtr_[nc]->at(n));
+      v_N_16O16O16OV1LinesPtr->push_back(a.vv_N_16O16O16OV1LinesPtr_[nc]->at(n));
+      v_N_16O16O16OV2LinesPtr->push_back(a.vv_N_16O16O16OV2LinesPtr_[nc]->at(n));
+      v_N_16O16O16OV3LinesPtr->push_back(a.vv_N_16O16O16OV3LinesPtr_[nc]->at(n));
+      v_N_16O16O17OLinesPtr->push_back(a.vv_N_16O16O17OLinesPtr_[nc]->at(n));
+      v_N_16O16O18OLinesPtr->push_back(a.vv_N_16O16O18OLinesPtr_[nc]->at(n));
+      v_N_16O17O16OLinesPtr->push_back(a.vv_N_16O17O16OLinesPtr_[nc]->at(n));
+      v_N_16O18O16OLinesPtr->push_back(a.vv_N_16O18O16OLinesPtr_[nc]->at(n));
       v_N_COLinesPtr->push_back(a.vv_N_COLinesPtr_[nc]->at(n));
       v_N_N2OLinesPtr->push_back(a.vv_N_N2OLinesPtr_[nc]->at(n));
       v_N_NO2LinesPtr->push_back(a.vv_N_NO2LinesPtr_[nc]->at(n));
@@ -207,10 +309,31 @@ RefractiveIndexProfile::RefractiveIndexProfile(const RefractiveIndexProfile & a)
     }
 
     vv_N_H2OLinesPtr_.push_back(v_N_H2OLinesPtr);
+    vv_N_HH16OLinesPtr_.push_back(v_N_HH16OLinesPtr);
+    vv_N_HH16OV2LinesPtr_.push_back(v_N_HH16OV2LinesPtr);
+    vv_N_HH17OLinesPtr_.push_back(v_N_HH17OLinesPtr);
+    vv_N_HH18OLinesPtr_.push_back(v_N_HH18OLinesPtr);
+    vv_N_HDOLinesPtr_.push_back(v_N_HDOLinesPtr);
+
     vv_N_H2OContPtr_.push_back(v_N_H2OContPtr);
     vv_N_O2LinesPtr_.push_back(v_N_O2LinesPtr);
+    vv_N_16O16OLinesPtr_.push_back(v_N_16O16OLinesPtr);
+    vv_N_16O16OVIBLinesPtr_.push_back(v_N_16O16OVIBLinesPtr);
+    vv_N_16O18OLinesPtr_.push_back(v_N_16O18OLinesPtr);
+    vv_N_16O17OLinesPtr_.push_back(v_N_16O17OLinesPtr);
+
+
+    
     vv_N_DryContPtr_.push_back(v_N_DryContPtr);
     vv_N_O3LinesPtr_.push_back(v_N_O3LinesPtr);
+    vv_N_16O16O16OLinesPtr_.push_back(v_N_16O16O16OLinesPtr);
+    vv_N_16O16O16OV1LinesPtr_.push_back(v_N_16O16O16OV1LinesPtr);
+    vv_N_16O16O16OV2LinesPtr_.push_back(v_N_16O16O16OV2LinesPtr);
+    vv_N_16O16O16OV3LinesPtr_.push_back(v_N_16O16O16OV3LinesPtr);
+    vv_N_16O16O17OLinesPtr_.push_back(v_N_16O16O17OLinesPtr);
+    vv_N_16O16O18OLinesPtr_.push_back(v_N_16O16O18OLinesPtr);
+    vv_N_16O17O16OLinesPtr_.push_back(v_N_16O17O16OLinesPtr);
+    vv_N_16O18O16OLinesPtr_.push_back(v_N_16O18O16OLinesPtr);
     vv_N_COLinesPtr_.push_back(v_N_COLinesPtr);
     vv_N_N2OLinesPtr_.push_back(v_N_N2OLinesPtr);
     vv_N_NO2LinesPtr_.push_back(v_N_NO2LinesPtr);
@@ -236,10 +359,31 @@ void RefractiveIndexProfile::rmRefractiveIndexProfile()
   // for every frequency channel delete the pointer to the absorption profile
   for(unsigned int nc = 0; nc < v_chanFreq_.size(); nc++) {
     delete vv_N_H2OLinesPtr_[nc];
+    delete vv_N_HH16OLinesPtr_[nc];
+    delete vv_N_HH16OV2LinesPtr_[nc];
+    delete vv_N_HH17OLinesPtr_[nc];
+    delete vv_N_HH18OLinesPtr_[nc];
+    delete vv_N_HDOLinesPtr_[nc];
+  
     delete vv_N_H2OContPtr_[nc];
     delete vv_N_O2LinesPtr_[nc];
+    delete vv_N_16O16OLinesPtr_[nc];
+    delete vv_N_16O16OVIBLinesPtr_[nc];
+    delete vv_N_16O18OLinesPtr_[nc];
+    delete vv_N_16O17OLinesPtr_[nc];
+
+
+    
     delete vv_N_DryContPtr_[nc];
     delete vv_N_O3LinesPtr_[nc];
+    delete vv_N_16O16O16OLinesPtr_[nc];
+    delete vv_N_16O16O16OV1LinesPtr_[nc];
+    delete vv_N_16O16O16OV2LinesPtr_[nc];
+    delete vv_N_16O16O16OV3LinesPtr_[nc];
+    delete vv_N_16O16O17OLinesPtr_[nc];
+    delete vv_N_16O16O18OLinesPtr_[nc];
+    delete vv_N_16O17O16OLinesPtr_[nc];
+    delete vv_N_16O18O16OLinesPtr_[nc];
     delete vv_N_COLinesPtr_[nc];
     delete vv_N_N2OLinesPtr_[nc];
     delete vv_N_NO2LinesPtr_[nc];
@@ -328,10 +472,31 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
   //cout << "vv_N_H2OLinesPtr_.size()=" << vv_N_H2OLinesPtr_.size() << std::endl;
   if(vv_N_H2OLinesPtr_.size() == 0) { // first time
     vv_N_H2OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_HH16OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_HH16OV2LinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_HH17OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_HH18OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_HDOLinesPtr_.reserve(v_chanFreq_.size());
+
     vv_N_H2OContPtr_.reserve(v_chanFreq_.size());
     vv_N_O2LinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16OVIBLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O17OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O18OLinesPtr_.reserve(v_chanFreq_.size());
+
+
+    
     vv_N_DryContPtr_.reserve(v_chanFreq_.size());
     vv_N_O3LinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16O16OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16O16OV1LinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16O16OV2LinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16O16OV3LinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16O17OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O16O18OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O17O16OLinesPtr_.reserve(v_chanFreq_.size());
+    vv_N_16O18O16OLinesPtr_.reserve(v_chanFreq_.size());
     vv_N_COLinesPtr_.reserve(v_chanFreq_.size());
     vv_N_N2OLinesPtr_.reserve(v_chanFreq_.size());
     vv_N_NO2LinesPtr_.reserve(v_chanFreq_.size());
@@ -344,10 +509,29 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
   }
 
   std::vector<std::complex<double> >* v_N_H2OLinesPtr;
+  std::vector<std::complex<double> >* v_N_HH16OLinesPtr; 
+  std::vector<std::complex<double> >* v_N_HH16OV2LinesPtr; 
+  std::vector<std::complex<double> >* v_N_HH17OLinesPtr; 
+  std::vector<std::complex<double> >* v_N_HH18OLinesPtr; 
+  std::vector<std::complex<double> >* v_N_HDOLinesPtr; 
+
   std::vector<std::complex<double> >* v_N_H2OContPtr;
   std::vector<std::complex<double> >* v_N_O2LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16OVIBLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O17OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O18OLinesPtr;
+
   std::vector<std::complex<double> >* v_N_DryContPtr;
   std::vector<std::complex<double> >* v_N_O3LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OV1LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OV2LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O16OV3LinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O17OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O16O18OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O17O16OLinesPtr;
+  std::vector<std::complex<double> >* v_N_16O18O16OLinesPtr;  
   std::vector<std::complex<double> >* v_N_COLinesPtr;
   std::vector<std::complex<double> >* v_N_N2OLinesPtr;
   std::vector<std::complex<double> >* v_N_NO2LinesPtr;
@@ -369,21 +553,61 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
   for(unsigned int nc = ncmin; nc < v_chanFreq_.size(); nc++) {
 
     v_N_H2OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH16OV2LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH17OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HH18OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_HDOLinesPtr = new std::vector<std::complex<double> > ;
+
     v_N_H2OContPtr = new std::vector<std::complex<double> > ;
     v_N_O2LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16OVIBLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O17OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O18OLinesPtr = new std::vector<std::complex<double> > ;
+
     v_N_DryContPtr = new std::vector<std::complex<double> > ;
     v_N_O3LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OV1LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OV2LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O16OV3LinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O17OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O16O18OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O17O16OLinesPtr = new std::vector<std::complex<double> > ;
+    v_N_16O18O16OLinesPtr = new std::vector<std::complex<double> > ;
     v_N_COLinesPtr = new std::vector<std::complex<double> > ;
     v_N_N2OLinesPtr = new std::vector<std::complex<double> > ;
     v_N_NO2LinesPtr = new std::vector<std::complex<double> > ;
     v_N_SO2LinesPtr = new std::vector<std::complex<double> > ;
     v_N_HClLinesPtr = new std::vector<std::complex<double> > ;
     v_N_HCNLinesPtr = new std::vector<std::complex<double> > ;
+
+    
     v_N_H2OLinesPtr->reserve(numLayer_);
+    v_N_HH16OLinesPtr->reserve(numLayer_);
+    v_N_HH16OV2LinesPtr->reserve(numLayer_);
+    v_N_HH17OLinesPtr->reserve(numLayer_);
+    v_N_HH18OLinesPtr->reserve(numLayer_);
+    v_N_HDOLinesPtr->reserve(numLayer_);
+
     v_N_H2OContPtr->reserve(numLayer_);
     v_N_O2LinesPtr->reserve(numLayer_);
+    v_N_16O16OLinesPtr->reserve(numLayer_);
+    v_N_16O16OVIBLinesPtr->reserve(numLayer_);
+    v_N_16O17OLinesPtr->reserve(numLayer_);
+    v_N_16O18OLinesPtr->reserve(numLayer_);
+
     v_N_DryContPtr->reserve(numLayer_);
     v_N_O3LinesPtr->reserve(numLayer_);
+    v_N_16O16O16OLinesPtr->reserve(numLayer_);
+    v_N_16O16O16OV1LinesPtr->reserve(numLayer_);
+    v_N_16O16O16OV2LinesPtr->reserve(numLayer_);
+    v_N_16O16O16OV3LinesPtr->reserve(numLayer_);
+    v_N_16O16O17OLinesPtr->reserve(numLayer_);
+    v_N_16O16O18OLinesPtr->reserve(numLayer_);
+    v_N_16O17O16OLinesPtr->reserve(numLayer_);
+    v_N_16O18O16OLinesPtr->reserve(numLayer_);
     v_N_COLinesPtr->reserve(numLayer_);
     v_N_N2OLinesPtr->reserve(numLayer_);
     v_N_NO2LinesPtr->reserve(numLayer_);
@@ -443,18 +667,19 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       // std::cout <<"ATMRefractiveIndexProfile: CO" <<  atm.getSpecificRefractivity_co(v_layerTemperature_[j],v_layerPressure_[j],nu) << std::endl;
       // std::cout << "ATMRefractiveIndexProfile: CO" << atm.getSpecificRefractivity_co(v_layerTemperature_[j],v_layerPressure_[j],nu,width,npoints) << std::endl;
 
-      v_N_O2LinesPtr->push_back(atm.getRefractivity_o2(v_layerTemperature_[j],
-                                                       v_layerPressure_[j],
-                                                       wvt,
-                                                       nu));     // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
+      v_N_O2LinesPtr->push_back(atm.getRefractivity_o2(v_layerTemperature_[j], v_layerPressure_[j], wvt, nu));                    // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
+      v_N_16O16OLinesPtr->push_back(atm.getRefractivity_16o16o(v_layerTemperature_[j], v_layerPressure_[j], wvt, nu));            // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
+      v_N_16O16OVIBLinesPtr->push_back(atm.getRefractivity_16o16o_vib(v_layerTemperature_[j], v_layerPressure_[j], wvt, nu));     // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
+      v_N_16O18OLinesPtr->push_back(atm.getRefractivity_16o18o(v_layerTemperature_[j], v_layerPressure_[j], wvt, nu));            // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
+      v_N_16O17OLinesPtr->push_back(atm.getRefractivity_16o17o(v_layerTemperature_[j], v_layerPressure_[j], wvt, nu));            // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
 
       std::complex<double> cont_h2o =
-        atm.getSpecificRefractivity_cnth2o(v_layerTemperature_[j],
+        atm.getRefractivity_cnth2o(v_layerTemperature_[j],
                                            v_layerPressure_[j],
                                            wvt,
                                            nu);                   // ,width,npoints); TO BE IMPLEMENTED IN NEXT RELEASE
       std::complex<double> cont_dry =
-          atm.getSpecificRefractivity_cntdry(v_layerTemperature_[j],
+          atm.getRefractivity_cntdry(v_layerTemperature_[j],
                                              v_layerPressure_[j],
                                              wvt,
                                              nu);                  // ,width,npoints); TO BE IMPLEMENTED IN NEXT RELEASE
@@ -464,12 +689,20 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
 
       if(v_layerWaterVapor_[j] > 0) {
 
-        v_N_H2OLinesPtr->push_back(atm.getRefractivity_h2o(v_layerTemperature_[j],
-                                                           v_layerPressure_[j],
-                                                           wvt,
-                                                           nu)); // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
+        v_N_H2OLinesPtr->push_back(atm.getRefractivity_h2o(v_layerTemperature_[j],v_layerPressure_[j],wvt,nu)); // ,width,npoints)); TO BE IMPLEMENTED IN NEXT RELEASE
+	v_N_HH16OLinesPtr->push_back(atm.getRefractivity_hh16o(v_layerTemperature_[j],v_layerPressure_[j],wvt,nu));
+        v_N_HH16OV2LinesPtr->push_back(atm.getRefractivity_hh16ov2(v_layerTemperature_[j],v_layerPressure_[j],wvt,nu));
+        v_N_HH17OLinesPtr->push_back(atm.getRefractivity_hh17o(v_layerTemperature_[j],v_layerPressure_[j],wvt,nu));
+        v_N_HH18OLinesPtr->push_back(atm.getRefractivity_hh18o(v_layerTemperature_[j],v_layerPressure_[j],wvt,nu));
+        v_N_HDOLinesPtr->push_back(atm.getRefractivity_hdo(v_layerTemperature_[j],v_layerPressure_[j],wvt,nu));
+
       } else {
         v_N_H2OLinesPtr->push_back(0.0);
+	v_N_HH16OLinesPtr->push_back(0.0);
+        v_N_HH16OV2LinesPtr->push_back(0.0);
+        v_N_HH17OLinesPtr->push_back(0.0);
+        v_N_HH18OLinesPtr->push_back(0.0);
+        v_N_HDOLinesPtr->push_back(0.0);
       }
 
       //	if(v_layerO3_[j]<0.0||j==10){cout << "v_layerO3_[" << j << "]=" << v_layerO3_[j] << std::endl;}
@@ -477,17 +710,23 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       if(v_layerO3_[j] > 0) {
 
         abun_O3 = v_layerO3_[j] * 1E-6;
-        v_N_O3LinesPtr->push_back(atm.getRefractivity_o3(v_layerTemperature_[j],
-                                                         v_layerPressure_[j],
-                                                         nu,      // width,npoints, TO BE IMPLEMENTED IN NEXT RELEASE
-                                                         abun_O3 * 1e6));
+        v_N_O3LinesPtr->push_back(atm.getRefractivity_o3(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     // width for nu, npoints, TO BE IMPLEMENTED
+        v_N_16O16O16OLinesPtr->push_back(atm.getRefractivity_16o16o16o(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+        v_N_16O16O16OV1LinesPtr->push_back(atm.getRefractivity_16o16o16o_v1(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+        v_N_16O16O16OV2LinesPtr->push_back(atm.getRefractivity_16o16o16o_v2(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+        v_N_16O16O16OV3LinesPtr->push_back(atm.getRefractivity_16o16o16o_v3(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+        v_N_16O16O17OLinesPtr->push_back(atm.getRefractivity_16o16o17o(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+        v_N_16O16O18OLinesPtr->push_back(atm.getRefractivity_16o16o18o(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+        v_N_16O17O16OLinesPtr->push_back(atm.getRefractivity_16o17o16o(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+        v_N_16O18O16OLinesPtr->push_back(atm.getRefractivity_16o18o16o(v_layerTemperature_[j], v_layerPressure_[j], nu, abun_O3 * 1e6));     
+       // 29JUL2024 29JUL2024 29JUL2024
       } else {
         v_N_O3LinesPtr->push_back(0.0);
       }
 
       if(v_layerCO_[j] > 0) {
         abun_CO = v_layerCO_[j] * 1E-6; // in cm^-3
-        v_N_COLinesPtr->push_back(atm.getSpecificRefractivity_co(v_layerTemperature_[j],
+        v_N_COLinesPtr->push_back(atm.getEarthSpecificRefractivity_co(v_layerTemperature_[j],
 								 v_layerPressure_[j],
 								 nu)            // ,width,npoints) TO BE IMPLEMENTED IN NEXT RELEASE
 				  * abun_CO * 1e6); // m^2 * m^-3 = m^-1
@@ -497,7 +736,7 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
 
       if(v_layerN2O_[j] > 0) {
         abun_N2O = v_layerN2O_[j] * 1E-6;
-        v_N_N2OLinesPtr->push_back(atm.getSpecificRefractivity_n2o(v_layerTemperature_[j],
+        v_N_N2OLinesPtr->push_back(atm.getEarthSpecificRefractivity_n2o(v_layerTemperature_[j],
 								   v_layerPressure_[j],
 								   nu)             // ,width,npoints) TO BE IMPLEMENTED IN NEXT RELEASE
 				   * abun_N2O * 1e6); // m^2 * m^-3 = m^-1
@@ -508,14 +747,14 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       if(v_layerNO2_[j] > 0) {
         abun_NO2 = v_layerNO2_[j] * 1E-6;
 	//	std::cout << "abun_NO2[" << j << "]=" << abun_NO2 << "  opacity=" << atm.getSpecificRefractivity_no2(v_layerTemperature_[j], v_layerPressure_[j], nu) * abun_NO2 * 1e6  << std::endl;
-        v_N_NO2LinesPtr->push_back(atm.getSpecificRefractivity_no2(v_layerTemperature_[j], v_layerPressure_[j], nu) * abun_NO2 * 1e6); // m^2 * m^-3 = m^-1
+        v_N_NO2LinesPtr->push_back(atm.getEarthSpecificRefractivity_no2(v_layerTemperature_[j], v_layerPressure_[j], nu) * abun_NO2 * 1e6); // m^2 * m^-3 = m^-1
       } else {
         v_N_NO2LinesPtr->push_back(0.0);
       }
 
       if(v_layerHCl_[j] > 0) {
         abun_HCl = v_layerHCl_[j] * 1E-6;
-        v_N_HClLinesPtr->push_back(atm.getSpecificRefractivity_hcl(v_layerTemperature_[j],
+        v_N_HClLinesPtr->push_back(atm.getEarthSpecificRefractivity_hcl(v_layerTemperature_[j],
 								   v_layerPressure_[j],
 								   nu)             // ,width,npoints) TO BE IMPLEMENTED IN NEXT RELEASE
 				   * abun_HCl * 1e6); // m^2 * m^-3 = m^-1
@@ -525,7 +764,7 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
 
       if(v_layerHCN_[j] > 0) {
         abun_HCN = v_layerHCN_[j] * 1E-6;
-        v_N_HCNLinesPtr->push_back(atm.getSpecificRefractivity_hcn(v_layerTemperature_[j],
+        v_N_HCNLinesPtr->push_back(atm.getEarthSpecificRefractivity_hcn(v_layerTemperature_[j],
 								   v_layerPressure_[j],
 								   nu)             // ,width,npoints) TO BE IMPLEMENTED IN NEXT RELEASE
 				   * abun_HCN * 1e6); // m^2 * m^-3 = m^-1
@@ -535,7 +774,7 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
 
       if(v_layerSO2_[j] > 0) {
         abun_SO2 = v_layerSO2_[j] * 1E-6;
-        v_N_SO2LinesPtr->push_back(atm.getSpecificRefractivity_so2(v_layerTemperature_[j],
+        v_N_SO2LinesPtr->push_back(atm.getEarthSpecificRefractivity_so2(v_layerTemperature_[j],
 								   v_layerPressure_[j],
 								   nu)            // ,width,npoints) TO BE IMPLEMENTED IN NEXT RELEASE
 				   * abun_SO2 * 1e6); // m^2 * m^-3 = m^-1
@@ -548,10 +787,31 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
 
     if(vv_N_H2OLinesPtr_.size() < v_chanFreq_.size()) {
       vv_N_H2OLinesPtr_.push_back(v_N_H2OLinesPtr);
+      vv_N_HH16OLinesPtr_.push_back(v_N_HH16OLinesPtr);
+      vv_N_HH16OV2LinesPtr_.push_back(v_N_HH16OV2LinesPtr);
+      vv_N_HH17OLinesPtr_.push_back(v_N_HH17OLinesPtr);
+      vv_N_HH18OLinesPtr_.push_back(v_N_HH18OLinesPtr);
+      vv_N_HDOLinesPtr_.push_back(v_N_HDOLinesPtr);
+
       vv_N_H2OContPtr_.push_back(v_N_H2OContPtr);
       vv_N_O2LinesPtr_.push_back(v_N_O2LinesPtr);
+      vv_N_16O16OLinesPtr_.push_back(v_N_16O16OLinesPtr);
+      vv_N_16O16OVIBLinesPtr_.push_back(v_N_16O16OVIBLinesPtr);
+      vv_N_16O18OLinesPtr_.push_back(v_N_16O18OLinesPtr);
+      vv_N_16O17OLinesPtr_.push_back(v_N_16O17OLinesPtr);
+
+
+      
       vv_N_DryContPtr_.push_back(v_N_DryContPtr);
       vv_N_O3LinesPtr_.push_back(v_N_O3LinesPtr);
+      vv_N_16O16O16OLinesPtr_.push_back(v_N_16O16O16OLinesPtr);
+      vv_N_16O16O16OV1LinesPtr_.push_back(v_N_16O16O16OV1LinesPtr);
+      vv_N_16O16O16OV2LinesPtr_.push_back(v_N_16O16O16OV2LinesPtr);
+      vv_N_16O16O16OV3LinesPtr_.push_back(v_N_16O16O16OV3LinesPtr);
+      vv_N_16O16O17OLinesPtr_.push_back(v_N_16O16O17OLinesPtr);
+      vv_N_16O16O18OLinesPtr_.push_back(v_N_16O16O18OLinesPtr);
+      vv_N_16O17O16OLinesPtr_.push_back(v_N_16O17O16OLinesPtr);
+      vv_N_16O18O16OLinesPtr_.push_back(v_N_16O18O16OLinesPtr);
       vv_N_COLinesPtr_.push_back(v_N_COLinesPtr);
       vv_N_N2OLinesPtr_.push_back(v_N_N2OLinesPtr);
       vv_N_NO2LinesPtr_.push_back(v_N_NO2LinesPtr);
@@ -560,10 +820,31 @@ void RefractiveIndexProfile::mkRefractiveIndexProfile()
       vv_N_HCNLinesPtr_.push_back(v_N_HCNLinesPtr);
     } else {
       vv_N_H2OLinesPtr_[nc] = v_N_H2OLinesPtr;
+      vv_N_HH16OLinesPtr_[nc] = v_N_HH16OLinesPtr;
+      vv_N_HH16OV2LinesPtr_[nc] = v_N_HH16OV2LinesPtr;
+      vv_N_HH17OLinesPtr_[nc] = v_N_HH17OLinesPtr;
+      vv_N_HH18OLinesPtr_[nc] = v_N_HH18OLinesPtr;
+      vv_N_HDOLinesPtr_[nc] = v_N_HDOLinesPtr;
+
       vv_N_H2OContPtr_[nc] = v_N_H2OContPtr;
       vv_N_O2LinesPtr_[nc] = v_N_O2LinesPtr;
+      vv_N_16O16OLinesPtr_[nc] = v_N_16O16OLinesPtr;
+      vv_N_16O16OVIBLinesPtr_[nc] = v_N_16O16OVIBLinesPtr;
+      vv_N_16O18OLinesPtr_[nc] = v_N_16O18OLinesPtr;
+      vv_N_16O17OLinesPtr_[nc] = v_N_16O17OLinesPtr;
+
+
+      
       vv_N_DryContPtr_[nc] = v_N_DryContPtr;
       vv_N_O3LinesPtr_[nc] = v_N_O3LinesPtr;
+      vv_N_16O16O16OLinesPtr_[nc] = v_N_16O16O16OLinesPtr;
+      vv_N_16O16O16OV1LinesPtr_[nc] = v_N_16O16O16OV1LinesPtr;
+      vv_N_16O16O16OV2LinesPtr_[nc] = v_N_16O16O16OV2LinesPtr;
+      vv_N_16O16O16OV3LinesPtr_[nc] = v_N_16O16O16OV3LinesPtr;
+      vv_N_16O16O17OLinesPtr_[nc] = v_N_16O16O17OLinesPtr;
+      vv_N_16O16O18OLinesPtr_[nc] = v_N_16O16O18OLinesPtr;
+      vv_N_16O17O16OLinesPtr_[nc] = v_N_16O17O16OLinesPtr;
+      vv_N_16O18O16OLinesPtr_[nc] = v_N_16O18O16OLinesPtr;
       vv_N_COLinesPtr_[nc] = v_N_COLinesPtr;
       vv_N_N2OLinesPtr_[nc] = v_N_N2OLinesPtr;
       vv_N_NO2LinesPtr_[nc] = v_N_NO2LinesPtr;
@@ -767,27 +1048,69 @@ Opacity RefractiveIndexProfile::getDryContOpacity(unsigned int spwid,
   return getDryContOpacity(v_transfertId_[spwid] + nc);
 }
 
-Opacity RefractiveIndexProfile::getO2LinesOpacity()
-{
-  return getO2LinesOpacity(0);
-}
 
+
+Opacity RefractiveIndexProfile::getO2LinesOpacity()
+{ return getO2LinesOpacity(0); }
 Opacity RefractiveIndexProfile::getO2LinesOpacity(unsigned int nc)
-{
-  if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0);
   double kv = 0;
-  for(unsigned int j = 0; j < numLayer_; j++) {
-    kv = kv + imag(vv_N_O2LinesPtr_[nc]->at(j)) * v_layerThickness_[j];
-  }
+  for(unsigned int j = 0; j < numLayer_; j++){kv = kv + imag(vv_N_O2LinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
   return Opacity(kv);
 }
+Opacity RefractiveIndexProfile::getO2LinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return getO2LinesOpacity(v_transfertId_[spwid] + nc); }
 
-Opacity RefractiveIndexProfile::getO2LinesOpacity(unsigned int spwid,
-                                                  unsigned int nc)
-{
-  if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
-  return getO2LinesOpacity(v_transfertId_[spwid] + nc);
+Opacity RefractiveIndexProfile::get16O16OLinesOpacity()
+{ return get16O16OLinesOpacity(0); }
+Opacity RefractiveIndexProfile::get16O16OLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++){kv = kv + imag(vv_N_16O16OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);
 }
+Opacity RefractiveIndexProfile::get16O16OLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16OLinesOpacity(v_transfertId_[spwid] + nc); }
+
+Opacity RefractiveIndexProfile::get16O16OVIBLinesOpacity()
+{ return get16O16OVIBLinesOpacity(0); }
+Opacity RefractiveIndexProfile::get16O16OVIBLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++){kv = kv + imag(vv_N_16O16OVIBLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);
+}
+Opacity RefractiveIndexProfile::get16O16OVIBLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16OVIBLinesOpacity(v_transfertId_[spwid] + nc); }
+
+Opacity RefractiveIndexProfile::get16O18OLinesOpacity()
+{ return get16O18OLinesOpacity(0); }
+Opacity RefractiveIndexProfile::get16O18OLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++){kv = kv + imag(vv_N_16O18OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);
+}
+Opacity RefractiveIndexProfile::get16O18OLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O18OLinesOpacity(v_transfertId_[spwid] + nc); }
+
+Opacity RefractiveIndexProfile::get16O17OLinesOpacity()
+{ return get16O17OLinesOpacity(0); }
+Opacity RefractiveIndexProfile::get16O17OLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++){kv = kv + imag(vv_N_16O17OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);
+}
+Opacity RefractiveIndexProfile::get16O17OLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O17OLinesOpacity(v_transfertId_[spwid] + nc); }
+
+
 
 Opacity RefractiveIndexProfile::getCOLinesOpacity()
 {
@@ -816,26 +1139,6 @@ Opacity RefractiveIndexProfile::getN2OLinesOpacity()
   return getN2OLinesOpacity(0);
 }
 
-Opacity RefractiveIndexProfile::getNO2LinesOpacity()
-{
-  return getNO2LinesOpacity(0);
-}
-
-Opacity RefractiveIndexProfile::getHClLinesOpacity()
-{
-  return getHClLinesOpacity(0);
-}
-
-Opacity RefractiveIndexProfile::getHCNLinesOpacity()
-{
-  return getHCNLinesOpacity(0);
-}
-
-Opacity RefractiveIndexProfile::getSO2LinesOpacity()
-{
-  return getSO2LinesOpacity(0);
-}
-
 Opacity RefractiveIndexProfile::getN2OLinesOpacity(unsigned int nc)
 {
   if(!chanIndexIsValid(nc)) return Opacity(-999.0);
@@ -851,6 +1154,11 @@ Opacity RefractiveIndexProfile::getN2OLinesOpacity(unsigned int spwid,
 {
   if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
   return getN2OLinesOpacity(v_transfertId_[spwid] + nc);
+}
+
+Opacity RefractiveIndexProfile::getNO2LinesOpacity()
+{
+  return getNO2LinesOpacity(0);
 }
 
 Opacity RefractiveIndexProfile::getNO2LinesOpacity(unsigned int nc)
@@ -870,6 +1178,11 @@ Opacity RefractiveIndexProfile::getNO2LinesOpacity(unsigned int spwid,
   return getNO2LinesOpacity(v_transfertId_[spwid] + nc);
 }
 
+Opacity RefractiveIndexProfile::getHClLinesOpacity()
+{
+  return getHClLinesOpacity(0);
+}
+
 Opacity RefractiveIndexProfile::getHClLinesOpacity(unsigned int nc)
 {
   if(!chanIndexIsValid(nc)) return Opacity(-999.0);
@@ -887,6 +1200,11 @@ Opacity RefractiveIndexProfile::getHClLinesOpacity(unsigned int spwid,
   return getHClLinesOpacity(v_transfertId_[spwid] + nc);
 }
 
+Opacity RefractiveIndexProfile::getHCNLinesOpacity()
+{
+  return getHCNLinesOpacity(0);
+}
+
 Opacity RefractiveIndexProfile::getHCNLinesOpacity(unsigned int nc)
 {
   if(!chanIndexIsValid(nc)) return Opacity(-999.0);
@@ -902,6 +1220,12 @@ Opacity RefractiveIndexProfile::getHCNLinesOpacity(unsigned int spwid,
 {
   if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
   return getHCNLinesOpacity(v_transfertId_[spwid] + nc);
+}
+
+
+Opacity RefractiveIndexProfile::getSO2LinesOpacity()
+{
+  return getSO2LinesOpacity(0);
 }
 
 Opacity RefractiveIndexProfile::getSO2LinesOpacity(unsigned int nc)
@@ -926,7 +1250,6 @@ Opacity RefractiveIndexProfile::getO3LinesOpacity()
 {
   return getO3LinesOpacity(0);
 }
-
 Opacity RefractiveIndexProfile::getO3LinesOpacity(unsigned int nc)
 {
   if(!chanIndexIsValid(nc)) return Opacity(-999.0);
@@ -943,6 +1266,101 @@ Opacity RefractiveIndexProfile::getO3LinesOpacity(unsigned int spwid,
   if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
   return getO3LinesOpacity(v_transfertId_[spwid] + nc);
 }
+
+
+Opacity RefractiveIndexProfile::get16O16O16OLinesOpacity()
+{
+  return get16O16O16OLinesOpacity(0);
+}
+
+Opacity RefractiveIndexProfile::get16O16O16OLinesOpacity(unsigned int nc)
+{
+  if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) {
+    kv = kv + imag(vv_N_16O16O16OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];
+  }
+  return Opacity(kv);
+}
+
+Opacity RefractiveIndexProfile::get16O16O16OLinesOpacity(unsigned int spwid,
+                                                  unsigned int nc)
+{
+  if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16O16OLinesOpacity(v_transfertId_[spwid] + nc);
+}
+
+Opacity RefractiveIndexProfile::get16O16O16OV1LinesOpacity()
+{return get16O16O16OV1LinesOpacity(0);}
+Opacity RefractiveIndexProfile::get16O16O16OV1LinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0); double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_16O16O16OV1LinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);}
+Opacity RefractiveIndexProfile::get16O16O16OV1LinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16O16OV1LinesOpacity(v_transfertId_[spwid] + nc);}
+
+Opacity RefractiveIndexProfile::get16O16O16OV2LinesOpacity()
+{return get16O16O16OV2LinesOpacity(0);}
+Opacity RefractiveIndexProfile::get16O16O16OV2LinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0); double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_16O16O16OV2LinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);}
+Opacity RefractiveIndexProfile::get16O16O16OV2LinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16O16OV2LinesOpacity(v_transfertId_[spwid] + nc);}
+
+Opacity RefractiveIndexProfile::get16O16O16OV3LinesOpacity()
+{return get16O16O16OV3LinesOpacity(0);}
+Opacity RefractiveIndexProfile::get16O16O16OV3LinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0); double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_16O16O16OV3LinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);}
+Opacity RefractiveIndexProfile::get16O16O16OV3LinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16O16OV3LinesOpacity(v_transfertId_[spwid] + nc);}
+
+Opacity RefractiveIndexProfile::get16O16O17OLinesOpacity()
+{return get16O16O17OLinesOpacity(0);}
+Opacity RefractiveIndexProfile::get16O16O17OLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0); double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_16O16O17OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);}
+Opacity RefractiveIndexProfile::get16O16O17OLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16O17OLinesOpacity(v_transfertId_[spwid] + nc);}
+
+Opacity RefractiveIndexProfile::get16O16O18OLinesOpacity()
+{return get16O16O18OLinesOpacity(0);}
+Opacity RefractiveIndexProfile::get16O16O18OLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0); double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_16O16O18OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);}
+Opacity RefractiveIndexProfile::get16O16O18OLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O16O18OLinesOpacity(v_transfertId_[spwid] + nc);}
+
+Opacity RefractiveIndexProfile::get16O17O16OLinesOpacity()
+{return get16O17O16OLinesOpacity(0);}
+Opacity RefractiveIndexProfile::get16O17O16OLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0); double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_16O17O16OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);}
+Opacity RefractiveIndexProfile::get16O17O16OLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O17O16OLinesOpacity(v_transfertId_[spwid] + nc);}
+
+Opacity RefractiveIndexProfile::get16O18O16OLinesOpacity()
+{return get16O18O16OLinesOpacity(0);}
+Opacity RefractiveIndexProfile::get16O18O16OLinesOpacity(unsigned int nc)
+{ if(!chanIndexIsValid(nc)) return Opacity(-999.0); double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_16O18O16OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv);}
+Opacity RefractiveIndexProfile::get16O18O16OLinesOpacity(unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return get16O18O16OLinesOpacity(v_transfertId_[spwid] + nc);}
+
+
 
 Opacity RefractiveIndexProfile::getWetOpacity(const Length &integratedwatercolumn)
 {
@@ -991,42 +1409,50 @@ Opacity RefractiveIndexProfile::getAverageWetOpacity(const Length &integratedwat
 }
 
 Opacity RefractiveIndexProfile::getH2OLinesOpacity(const Length &integratedwatercolumn)
-{
-  return getH2OLinesOpacity(integratedwatercolumn,0);
-}
+{  return getH2OLinesOpacity(integratedwatercolumn,0);}
 
-Opacity RefractiveIndexProfile::getH2OLinesOpacity(const Length &integratedwatercolumn,
-                                                   unsigned int nc)
-{
-  if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+Opacity RefractiveIndexProfile::getH2OLinesOpacity(const Length &integratedwatercolumn, unsigned int nc)
+{  if(!chanIndexIsValid(nc)) return Opacity(-999.0);
   double kv = 0;
-  for(unsigned int j = 0; j < numLayer_; j++) {
-    /*    std::cout <<"j="<<j<<" abs H2O Lines ="<<vv_N_H2OLinesPtr_[nc]->at(j) <<endl; */
-    kv = kv + imag(vv_N_H2OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];
-  }
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_H2OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
   return Opacity(kv*(integratedwatercolumn.get()/getGroundWH2O().get()));
 }
+Opacity RefractiveIndexProfile::getH2OLinesOpacity(const Length &integratedwatercolumn, unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return getH2OLinesOpacity(integratedwatercolumn,v_transfertId_[spwid] + nc);}
 
-Opacity RefractiveIndexProfile::getH2OLinesOpacity(const Length &integratedwatercolumn,
-                                                   unsigned int spwid,
-                                                   unsigned int nc)
-{
-  if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
-  return getH2OLinesOpacity(integratedwatercolumn,v_transfertId_[spwid] + nc);
-}
-
-Opacity RefractiveIndexProfile::getAverageH2OLinesOpacity(const Length &integratedwatercolumn,
-                                                          unsigned int spwid)
-{
-  if(!spwidAndIndexAreValid(spwid, 0)) return Opacity(-999.0);
-  Opacity totalaverage;
-  totalaverage = Opacity(0.0, Opacity::UnitNeper);
+Opacity RefractiveIndexProfile::getAverageH2OLinesOpacity(const Length &integratedwatercolumn,unsigned int spwid)
+{ if(!spwidAndIndexAreValid(spwid, 0)) return Opacity(-999.0);
+  Opacity totalaverage; totalaverage = Opacity(0.0, Opacity::UnitNeper);
   for(unsigned int nc = 0; nc < getNumChan(spwid); nc++) {
-    totalaverage = totalaverage + getH2OLinesOpacity(integratedwatercolumn,spwid, nc);
-  }
+    totalaverage = totalaverage + getH2OLinesOpacity(integratedwatercolumn,spwid, nc);}
   totalaverage = totalaverage / getNumChan(spwid);
   return totalaverage;
 }
+
+Opacity RefractiveIndexProfile::getHH16OLinesOpacity(const Length &integratedwatercolumn)
+{  return getHH16OLinesOpacity(integratedwatercolumn,0);}
+
+Opacity RefractiveIndexProfile::getHH16OLinesOpacity(const Length &integratedwatercolumn, unsigned int nc)
+{  if(!chanIndexIsValid(nc)) return Opacity(-999.0);
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) { kv = kv + imag(vv_N_HH16OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];}
+  return Opacity(kv*(integratedwatercolumn.get()/getGroundWH2O().get()));
+}
+Opacity RefractiveIndexProfile::getHH16OLinesOpacity(const Length &integratedwatercolumn, unsigned int spwid, unsigned int nc)
+{ if(!spwidAndIndexAreValid(spwid, nc)) return Opacity(-999.0);
+  return getHH16OLinesOpacity(integratedwatercolumn,v_transfertId_[spwid] + nc);}
+
+Opacity RefractiveIndexProfile::getAverageHH16OLinesOpacity(const Length &integratedwatercolumn,unsigned int spwid)
+{ if(!spwidAndIndexAreValid(spwid, 0)) return Opacity(-999.0);
+  Opacity totalaverage; totalaverage = Opacity(0.0, Opacity::UnitNeper);
+  for(unsigned int nc = 0; nc < getNumChan(spwid); nc++) {
+    totalaverage = totalaverage + getHH16OLinesOpacity(integratedwatercolumn,spwid, nc);}
+  totalaverage = totalaverage / getNumChan(spwid);
+  return totalaverage;
+}
+
+
 
 
 Opacity RefractiveIndexProfile::getH2OContOpacity(const Length &integratedwatercolumn)
