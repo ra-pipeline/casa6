@@ -101,9 +101,8 @@ class appendantab_test(unittest.TestCase):
         tb.close()
 
         # compare to ref syscal and gain_curve table
-        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute'))
+        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute', excludecols=''))
         self.assertTrue(compareGains(append_data, evn_ref))
-        #self.assertTrue(th.compTables(append_data + "/GAIN_CURVE", evn_ref + "/GAIN_CURVE", [], mode='absolute'))
 
     def test_appendGainCurve(self):
         """ Test appending just the GAIN_CURVE table """
@@ -121,7 +120,7 @@ class appendantab_test(unittest.TestCase):
         self.assertFalse(os.path.exists(append_data + "/GAIN_CURVE"))
 
         # compare to ref gain_curve table
-        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute'))
+        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute', excludecols=''))
 
     def test_Overwrite(self):
 
