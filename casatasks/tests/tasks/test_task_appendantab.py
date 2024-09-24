@@ -66,6 +66,25 @@ def compareGains(table, ref):
 
         return True
 
+def compareTsys(table, ref):
+    # Compare the tsys values
+        tb.open(table+"/SYSCAL")
+        sys = tb.getcol("TSYS")
+        tb.close()
+
+        tb.open(ref+"/SYSCAL")
+        ref_sys = tb.getcol("TSYS")
+        tb.close()
+
+        if len(ref_sys) != len(sys):
+            return False
+
+        for i in range(len(sys)):
+            if not np.all(np.isclose(ref_sys[i], sys[i])):
+                return False
+
+        return True
+
 class appendantab_test(unittest.TestCase):
 
     @classmethod
@@ -83,6 +102,9 @@ class appendantab_test(unittest.TestCase):
 
         if os.path.exists(append_data):
             shutil.rmtree(append_data)
+        
+        if os.path.exists("secondAppend.ms"):
+            shutil.rmtree("secondAppend.ms")
 
     @classmethod
     def tearDownClass(cls):
@@ -121,6 +143,22 @@ class appendantab_test(unittest.TestCase):
 
         # compare to ref gain_curve table
         self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute', excludecols=''))
+
+    def test_appendToExisting(self):
+        """ Test that the task appends data to an existing ms """
+        appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
+        # Get the number of rows added
+        tb.open(append_data)
+        first_run = tb.nrows()
+        tb.close()
+
+        appendantab(vis=append_data, outvis="secondAppend.ms", antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
+        # Get the number of rows after consecutive runs
+        tb.open("secondAppend.ms")
+        next_run = tb.nrows()
+        tb.close()
+
+        self.assertTrue(next_run > first_run)
 
     def test_Overwrite(self):
 
