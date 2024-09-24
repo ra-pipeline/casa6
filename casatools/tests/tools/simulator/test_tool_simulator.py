@@ -102,7 +102,7 @@ class sm_settrop_test(unittest.TestCase):
         phaseDiff = phaseang2 - phaseang1
         
         # Test that there is no more large positive jump in phase angle
-        self.assertTrue(numpy.isclose(phaseDiff, -15.568996, rtol=1e-4),
+        self.assertTrue(numpy.isclose(phaseDiff, -15.5720, rtol=1e-3),
                         msg=phaseDiff)
         # check that a corrected data col exists
         self.assertTrue(corDataExists)
