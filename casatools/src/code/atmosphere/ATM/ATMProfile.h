@@ -491,7 +491,7 @@ public:
   void        setGroundPressureThreshold(const Pressure &groundPressureThreshold) {groundPressureThreshold_=groundPressureThreshold;};
   void        setGroundTemperatureThreshold(const Temperature &groundTemperatureThreshold) {groundTemperatureThreshold_=groundTemperatureThreshold;};
 
-  vector<NumberDensity> st76(const Length &ha, unsigned int tip,unsigned int seasonal_diurnal) const;
+  vector<NumberDensity> st76(const Length &ha, unsigned int tip,unsigned int seasonal_diurnal) const;  
 
 
   //@}

@@ -108,27 +108,46 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, 
       and <b>frequency</b> in GHz. */
   std::complex<double> getRefractivity_o2(double temperature,double pressure, double wvpressure,double frequency);
+  std::complex<double> getSpecificRefractivity_o2(double temperature,double pressure, double wvpressure,double frequency);
+  std::complex<double> getRefractivity_16o16o(double temperature,double pressure, double wvpressure,double frequency);
+  std::complex<double> getRefractivity_16o16o_vib(double temperature,double pressure, double wvpressure,double frequency);
+  std::complex<double> getRefractivity_16o18o(double temperature,double pressure, double wvpressure,double frequency);
+  std::complex<double> getRefractivity_16o17o(double temperature,double pressure, double wvpressure,double frequency);
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$g=O_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, 
       <b>frequency</b> in GHz, <b>width</b> (channel width around <b>frequency</b>) in GHz, 
       and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getRefractivity_o2(double temperature,double pressure,double wvpressure,
-				     double frequency,double width,unsigned int n);
-  
+  std::complex<double> getRefractivity_o2(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+
 
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$g=H_2O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, 
       and <b>frequency</b> in GHz. */
   std::complex<double> getRefractivity_h2o(double temperature, double pressure, double wvpressure, double frequency);
+  std::complex<double> getRefractivity_hh16o(double temperature, double pressure, double wvpressure, double frequency);
+  std::complex<double> getRefractivity_hh16ov2(double temperature, double pressure, double wvpressure, double frequency);
+  std::complex<double> getRefractivity_hh18o(double temperature, double pressure, double wvpressure, double frequency);
+  std::complex<double> getRefractivity_hh17o(double temperature, double pressure, double wvpressure, double frequency);
+  std::complex<double> getRefractivity_hdo(double temperature, double pressure, double wvpressure, double frequency);
+ 
+  //std::complex<double> getSpecificRefractivity_h2o(double temperature, double pressure, double wvpressure, double frequency);
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$g=H_2O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, 
       <b>frequency</b> in GHz, <b>width</b> (channel width around <b>frequency</b>) in GHz, 
       and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getRefractivity_h2o(double temperature,double pressure,double wvpressure,
-				      double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_h2o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_hh16o(double temperature, double pressure, double wvpressure, double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_hh16ov2(double temperature, double pressure, double wvpressure, double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_hh18o(double temperature, double pressure, double wvpressure, double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_hh17o(double temperature, double pressure, double wvpressure, double frequency,double width,unsigned int n);
+  std::complex<double> getRefractivity_hdo(double temperature, double pressure, double wvpressure, double frequency,double width,unsigned int n);
 
 
 
@@ -138,29 +157,41 @@ public:
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$g=O_3\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz, */
-  std::complex<double> getSpecificRefractivity_o3(double temperature,double pressure,double frequency);
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$g=O_3\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>) */
-  std::complex<double> getSpecificRefractivity_o3(double temperature,double pressure,double frequency,
-					     double width,unsigned int n);
-
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$g=O_3\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$O_3\f$ m\f$^{-3}\f$ */
   inline std::complex<double> getRefractivity_o3(double temperature, double pressure, double frequency, double numberdensity)
-    {return getSpecificRefractivity_o3(temperature, pressure, frequency) * numberdensity;}
+  { return(getRefractivity_16o16o16o(temperature,pressure,frequency,numberdensity)+
+	   getRefractivity_16o16o16o_v1(temperature,pressure,frequency,numberdensity)+
+	   getRefractivity_16o16o16o_v2(temperature,pressure,frequency,numberdensity)+
+	   getRefractivity_16o16o16o_v3(temperature,pressure,frequency,numberdensity)+
+	   getRefractivity_16o16o18o(temperature,pressure,frequency,numberdensity)+
+	   getRefractivity_16o18o16o(temperature,pressure,frequency,numberdensity)+
+	   getRefractivity_16o16o17o(temperature,pressure,frequency,numberdensity)+
+	   getRefractivity_16o17o16o(temperature,pressure,frequency,numberdensity));}
+
+	   
 
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$g=O_3\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$O_3\f$ m\f$^{-3}\f$ */
-  std::complex<double> getRefractivity_o3(double temperature,double pressure,double frequency,
-				     double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_o3(temperature, pressure, frequency, width, n) * numberdensity;}
+  std::complex<double> getRefractivity_o3(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
+    {  return(getRefractivity_16o16o16o(temperature,pressure,frequency,width,n,numberdensity)+
+	      getRefractivity_16o16o16o_v1(temperature,pressure,frequency,width,n,numberdensity)+
+	      getRefractivity_16o16o16o_v2(temperature,pressure,frequency,width,n,numberdensity)+
+	      getRefractivity_16o16o16o_v3(temperature,pressure,frequency,width,n,numberdensity)+
+	      getRefractivity_16o16o18o(temperature,pressure,frequency,width,n,numberdensity)+
+	      getRefractivity_16o18o16o(temperature,pressure,frequency,width,n,numberdensity)+
+	      getRefractivity_16o16o17o(temperature,pressure,frequency,width,n,numberdensity)+
+	      getRefractivity_16o17o16o(temperature,pressure,frequency,width,n,numberdensity));}
+
 
 
 
@@ -169,65 +200,60 @@ public:
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=1; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=1; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  inline std::complex<double> getSpecificRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=1; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
-
-
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=1; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O\f$ m\f$^{-3}\f$. */
-  inline std::complex<double> getRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o(temperature, pressure, wvpressure, frequency)* numberdensity;}
+  //inline std::complex<double> getRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
+  //  {return getEarthSpecificRefractivity_16o16o(temperature, pressure, wvpressure, frequency)* numberdensity;}
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O\f$ m\f$^{-3}\f$. */
-  std::complex<double> getRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
+  //std::complex<double> getRefractivity_16o16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
+  //  {return getEarthSpecificRefractivity_16o16o(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
 
   /*************************************************************************************************************/
 
 
   /************************** 16o16o_vib (species 2) ***********************************************************/
 
-
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for the first vibrationally excited state 
       of \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=2; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=2; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for the first vibrationally excited state 
       of \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  inline std::complex<double> getSpecificRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=2; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
-
-
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=2; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
    /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for the first vibrationally excited state 
        of \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of vibrationally excited \f$^{16}O^{16}O\f$ m\f$^{-3}\f$. */
- inline std::complex<double> getRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o_vib(temperature, pressure, wvpressure, frequency)* numberdensity;}
+  //inline std::complex<double> getRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
+  // {return getEarthSpecificRefractivity_16o16o_vib(temperature, pressure, wvpressure, frequency)* numberdensity;}
 
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for the first vibrationally excited state 
       of \f$^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of vibrationally excited \f$^{16}O^{16}O\f$ m\f$^{-3}\f$. */
- std::complex<double> getRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o_vib(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
+  //std::complex<double> getRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
+  //  {return getEarthSpecificRefractivity_16o16o_vib(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
 
   /*************************************************************************************************************/
 
@@ -237,29 +263,27 @@ public:
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{18}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
- inline std::complex<double> getSpecificRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=3; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+ inline std::complex<double> getEarthSpecificRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=3; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{18}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  inline std::complex<double> getSpecificRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=3; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
-
-
+  inline std::complex<double> getEarthSpecificRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=3; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
    /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$^{16}O^{18}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{18}O\f$ m\f$^{-3}\f$. */
- inline std::complex<double> getRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o18o(temperature, pressure, wvpressure, frequency)* numberdensity;}
+  //inline std::complex<double> getRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
+  //{return getEarthSpecificRefractivity_16o18o(temperature, pressure, wvpressure, frequency)* numberdensity;}
  
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$^{16}O^{18}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{18}O\f$ m\f$^{-3}\f$. */
- std::complex<double> getRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o18o(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
+    //std::complex<double> getRefractivity_16o18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
+    //{return getEarthSpecificRefractivity_16o18o(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
 
   /*************************************************************************************************************/
 
@@ -269,29 +293,27 @@ public:
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{17}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=4; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=4; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
  
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{17}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
- inline std::complex<double> getSpecificRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=4; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
-
-
+ inline std::complex<double> getEarthSpecificRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=4; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
    /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$^{16}O^{17}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{17}O\f$ m\f$^{-3}\f$. */
-  inline std::complex<double> getRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o17o(temperature, pressure, wvpressure, frequency)* numberdensity;}
+ // inline std::complex<double> getRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency,double numberdensity)
+ //   {return getEarthSpecificRefractivity_16o17o(temperature, pressure, wvpressure, frequency)* numberdensity;}
 
  /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$^{16}O^{17}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{17}O\f$ m\f$^{-3}\f$. */
-  std::complex<double> getRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o17o(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
+ //std::complex<double> getRefractivity_16o17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n,double numberdensity)
+ //  {return getEarthSpecificRefractivity_16o17o(temperature, pressure, wvpressure, frequency, width, n)* numberdensity;}
 
   /*************************************************************************************************************/
 
@@ -299,32 +321,29 @@ public:
  
   /************************** co (species 5) *******************************************************************/
 
-
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$CO\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_co(double temperature,double pressure,double frequency)
-    {unsigned int species=5; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_co(double temperature,double pressure,double frequency)
+    {unsigned int species=5; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$CO\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_co(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=5; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_co(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=5; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
-  
-
     /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$CO\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$CO\f$ m\f$^{-3}\f$. */
  inline std::complex<double> getRefractivity_co(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_co(temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity_co(temperature, pressure, frequency)* numberdensity;}
   
   /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$CO\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$CO\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_co(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_co(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getEarthSpecificRefractivity_co(temperature, pressure, frequency, width, n)* numberdensity;}
   
   /*************************************************************************************************************/
 
@@ -332,31 +351,30 @@ public:
 
   /************************** n2o (species 6) *******************************************************************/
 
-
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$N_2O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_n2o(double temperature,double pressure,double frequency)
-    {unsigned int species=6; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_n2o(double temperature,double pressure,double frequency)
+    {unsigned int species=6; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$N_2O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
- std::complex<double> getSpecificRefractivity_n2o(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=6; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+ std::complex<double> getEarthSpecificRefractivity_n2o(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=6; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
   
     /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$N_2O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$N_2O\f$ m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_n2o(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_n2o(temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity_n2o(temperature, pressure, frequency)* numberdensity;}
   
    /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$N_2O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$N_2O\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_n2o(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_n2o(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getEarthSpecificRefractivity_n2o(temperature, pressure, frequency, width, n)* numberdensity;}
   
   /*************************************************************************************************************/
 
@@ -367,14 +385,14 @@ public:
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_no2(double temperature,double pressure,double frequency)
-    {unsigned int species=7; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_no2(double temperature,double pressure,double frequency)
+    {unsigned int species=7; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
     /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
- std::complex<double> getSpecificRefractivity_no2(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=7; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+ std::complex<double> getEarthSpecificRefractivity_no2(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=7; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
   
 
@@ -382,14 +400,14 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
  inline std::complex<double> getRefractivity_no2(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_no2(temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity_no2(temperature, pressure, frequency)* numberdensity;}
   
     /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_no2(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_no2(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getEarthSpecificRefractivity_no2(temperature, pressure, frequency, width, n)* numberdensity;}
   
   /*************************************************************************************************************/
 
@@ -399,28 +417,28 @@ public:
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$SO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_so2(double temperature,double pressure,double frequency)
-    {unsigned int species=8; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_so2(double temperature,double pressure,double frequency)
+    {unsigned int species=8; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
     /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$SO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_so2(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=8; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_so2(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=8; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
   
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$SO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$SO_2\f$ m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_so2(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_so2(temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity_so2(temperature, pressure, frequency)* numberdensity;}
   
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$SO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$SO_2\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_so2(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_so2(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getEarthSpecificRefractivity_so2(temperature, pressure, frequency, width, n)* numberdensity;}
   
   /*************************************************************************************************************/
 
@@ -431,15 +449,15 @@ public:
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ corresponding to the contribution of 
       the "wet" collision induced (\f$O_2-H_2O\f$ and \f$N_2-H_2O\f$) processes (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_cnth2o(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=9; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getRefractivity_cnth2o(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=9; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ corresponding to the contribution of 
       the "wet" collision induced (\f$O_2-H_2O\f$ and \f$N_2-H_2O\f$) processes (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_cnth2o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=9; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+   std::complex<double> getRefractivity_cnth2o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=9; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
   /*************************************************************************************************************/
 
@@ -451,15 +469,15 @@ public:
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ corresponding to the contribution of 
       the "dry" collision induced (\f$O_2-O_2\f$, \f$N_2-N_2\f$ and \f$N_2-O_2\f$) processes (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_cntdry(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=10; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getRefractivity_cntdry(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=10; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ corresponding to the contribution of 
       the "dry" collision induced (\f$O_2-O_2\f$, \f$N_2-N_2\f$ and \f$N_2-O_2\f$) processes (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */  
-  std::complex<double> getSpecificRefractivity_cntdry(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=10; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+  std::complex<double> getRefractivity_cntdry(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=10; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
   /*************************************************************************************************************/
 
@@ -470,15 +488,17 @@ public:
  
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$H_2^{16}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_hh16o(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=11; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_hh16o(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=11; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$H_2^{16}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_hh16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=11; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_hh16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=11; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
+  //  std::complex<double> RefractiveIndex::getRefractivity_hh16o(double temperature, double pressure, double wvpressure, double frequency);
+  //  std::complex<double> RefractiveIndex::getRefractivity_hh16o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
   /*************************************************************************************************************/
 
 
@@ -486,14 +506,17 @@ public:
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for the v2 vibrational state of \f$H_2^{16}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_hh16o_v2(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=12; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_hh16ov2(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=12; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for the v2 vibrational state of \f$H_2^{16}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_hh16o_v2(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=12; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_hh16ov2(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=12; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+
+  // std::complex<double> RefractiveIndex::getRefractivity_hh16ov2(double temperature, double pressure, double wvpressure, double frequency);
+  // std::complex<double> RefractiveIndex::getRefractivity_hh16ov2(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
 
   /*************************************************************************************************************/
 
@@ -502,16 +525,18 @@ public:
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$H_2^{18}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_hh18o(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=13; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_hh18o(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=13; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$H_2^{18}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_hh18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=13; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_hh18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=13; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
-  
+  // std::complex<double> RefractiveIndex::getRefractivity_hh18o(double temperature, double pressure, double wvpressure, double frequency);
+  // std::complex<double> RefractiveIndex::getRefractivity_hh18o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+
   /*************************************************************************************************************/
 
 
@@ -519,16 +544,18 @@ public:
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$H_2^{17}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_hh17o(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=14; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_hh17o(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=14; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$H_2^{17}\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_hh17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=14; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_hh17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=14; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
-  
+  // std::complex<double> RefractiveIndex::getRefractivity_hh17o(double temperature, double pressure, double wvpressure, double frequency);
+  // std::complex<double> RefractiveIndex::getRefractivity_hh17o(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+
   /*************************************************************************************************************/
 
 
@@ -536,15 +563,19 @@ public:
 
   /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$HDO\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_hdo(double temperature,double pressure,double wvpressure,double frequency)
-    {unsigned int species=15; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_hdo(double temperature,double pressure,double wvpressure,double frequency)
+    {unsigned int species=15; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency);}
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$HDO\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>wvpressure</b> (water vapor partial pressure) in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
- std::complex<double> getSpecificRefractivity_hdo(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
-    {unsigned int species=15; return mkSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
+ std::complex<double> getEarthSpecificRefractivity_hdo(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n)
+    {unsigned int species=15; return mkEarthSpecificRefractivity(species, temperature, pressure, wvpressure, frequency, width, n);}
 
+ // std::complex<double> RefractiveIndex::getRefractivity_hdo(double temperature, double pressure, double wvpressure, double frequency);
+ //std::complex<double> RefractiveIndex::getRefractivity_hdo(double temperature,double pressure,double wvpressure,double frequency,double width,unsigned int n);
+
+ 
   
   /*************************************************************************************************************/
 
@@ -555,14 +586,14 @@ public:
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o16o(double temperature,double pressure,double frequency)
-    {unsigned int species=16; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o16o(double temperature,double pressure,double frequency)
+    {unsigned int species=16; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
- std::complex<double> getSpecificRefractivity_16o16o16o(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=16; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+ std::complex<double> getEarthSpecificRefractivity_16o16o16o(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=16; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
   
 
@@ -570,15 +601,17 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$O_3\f$ m\f$^{-3}\f$. */
  inline std::complex<double> getRefractivity_16o16o16o(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o(temperature, pressure, frequency)* numberdensity;}
-  
-  
+    {
+      return getEarthSpecificRefractivity_16o16o16o(temperature, pressure, frequency)* numberdensity;
+    }  
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$O_3\f$ m\f$^{-3}\f$. */
   std::complex<double> getRefractivity_16o16o16o(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o(temperature, pressure, frequency, width, n)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o16o(temperature, pressure, frequency, width, n)* numberdensity;
+    }
   
   /*************************************************************************************************************/
 
@@ -590,15 +623,15 @@ public:
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for vibrationally excited (v2 state)
        \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o16o_v2(double temperature,double pressure,double frequency)
-    {unsigned int species=17; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o16o_v2(double temperature,double pressure,double frequency)
+    {unsigned int species=17; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for vibrationally excited (v2 state)
 	 \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_16o16o16o_v2(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=17; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_16o16o16o_v2(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=17; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for vibrationally excited (v2 state)
@@ -606,7 +639,9 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{16}O\f$  \f$v=2\f$    m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_16o16o16o_v2(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o_v2(temperature, pressure, frequency)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o16o_v2(temperature, pressure, frequency)* numberdensity;
+    }
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for vibrationally excited (v2 state)
 	 \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
@@ -614,7 +649,9 @@ public:
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{16}O\f$  \f$v=2\f$   m\f$^{-3}\f$. */
   std::complex<double> getRefractivity_16o16o16o_v2(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o_v2(temperature, pressure, frequency, width, n)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o16o_v2(temperature, pressure, frequency, width, n)* numberdensity;
+    }
 
   /*************************************************************************************************************/
 
@@ -626,15 +663,15 @@ public:
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for vibrationally excited (v1 state)
        \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o16o_v1(double temperature,double pressure,double frequency)
-    {unsigned int species=18; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o16o_v1(double temperature,double pressure,double frequency)
+    {unsigned int species=18; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
 
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for vibrationally excited (v1 state)
 	 \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_16o16o16o_v1(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=18; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_16o16o16o_v1(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=18; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
 
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for vibrationally excited (v1 state)
@@ -642,7 +679,9 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{16}O\f$  \f$v=1\f$   m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_16o16o16o_v1(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o_v1(temperature, pressure, frequency)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o16o_v1(temperature, pressure, frequency)* numberdensity;
+    }
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for vibrationally excited (v1 state)
 	 \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
@@ -650,7 +689,9 @@ public:
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{16}O\f$ \f$v=1\f$  m\f$^{-3}\f$. */
   std::complex<double> getRefractivity_16o16o16o_v1(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o_v1(temperature, pressure, frequency, width, n)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o16o_v1(temperature, pressure, frequency, width, n)* numberdensity; 
+    }
 
   /*************************************************************************************************************/
 
@@ -662,22 +703,24 @@ public:
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for vibrationally excited (v3 state)
        \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o16o_v3(double temperature,double pressure,double frequency)
-    {unsigned int species=19; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o16o_v3(double temperature,double pressure,double frequency)
+    {unsigned int species=19; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
 
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for vibrationally excited (v3 state)
 	 \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_16o16o16o_v3(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=19; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_16o16o16o_v3(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=19; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for vibrationally excited (v3 state)
 	 \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{16}O\f$ \f$v=3\f$  m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_16o16o16o_v3(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o_v3(temperature, pressure, frequency)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o16o_v3(temperature, pressure, frequency)* numberdensity;
+    }
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for vibrationally excited (v3 state)
 	 \f$^{16}O^{16}O^{16}O\f$ (see \ref definitions) <br>
@@ -685,7 +728,9 @@ public:
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{16}O\f$ \f$v=3\f$  m\f$^{-3}\f$. */
   std::complex<double> getRefractivity_16o16o16o_v3(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o16o_v3(temperature, pressure, frequency, width, n)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o16o_v3(temperature, pressure, frequency, width, n)* numberdensity; 
+    }
 
   /*************************************************************************************************************/
 
@@ -697,15 +742,15 @@ public:
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
        \f$^{16}O^{16}O^{18}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o18o(double temperature,double pressure,double frequency)
-      {unsigned int species=20; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o18o(double temperature,double pressure,double frequency)
+  {unsigned int species=20;    return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
 
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
 	 \f$^{16}O^{16}O^{18}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_16o16o18o(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=20; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_16o16o18o(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=20; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
 
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
@@ -713,7 +758,9 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{18}O\f$ m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_16o16o18o(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o18o(temperature, pressure, frequency)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o18o(temperature, pressure, frequency)* numberdensity;
+    }
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$^{16}O^{16}O^{18}O\f$ (see \ref definitions) <br>
@@ -721,7 +768,9 @@ public:
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{18}O\f$ m\f$^{-3}\f$. */
   std::complex<double> getRefractivity_16o16o18o(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o18o(temperature, pressure, frequency, width, n)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o18o(temperature, pressure, frequency, width, n)* numberdensity; 
+    }
 
   /*************************************************************************************************************/
 
@@ -732,15 +781,15 @@ public:
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
        \f$^{16}O^{16}O^{17}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o16o17o(double temperature,double pressure,double frequency)
-      {unsigned int species=21; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o16o17o(double temperature,double pressure,double frequency)
+      {unsigned int species=21; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
 
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
 	 \f$^{16}O^{16}O^{17}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_16o16o17o(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=21; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_16o16o17o(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=21; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
 
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
@@ -748,7 +797,9 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{17}O\f$ m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_16o16o17o(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o16o17o(temperature, pressure, frequency)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o17o(temperature, pressure, frequency)* numberdensity;
+    }
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$^{16}O^{16}O^{17}O\f$ (see \ref definitions) <br>
@@ -756,7 +807,9 @@ public:
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{16}O^{17}O\f$ m\f$^{-3}\f$. */
   std::complex<double> getRefractivity_16o16o17o(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o16o17o(temperature, pressure, frequency, width, n)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o16o17o(temperature, pressure, frequency, width, n)* numberdensity;
+    }
 
   /*************************************************************************************************************/
 
@@ -767,22 +820,24 @@ public:
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
        \f$^{16}O^{18}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o18o16o(double temperature,double pressure,double frequency)
-      {unsigned int species=22; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o18o16o(double temperature,double pressure,double frequency)
+      {unsigned int species=22; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
 
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
 	 \f$^{16}O^{18}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_16o18o16o(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=22; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_16o18o16o(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=22; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$^{16}O^{18}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{18}O^{16}O\f$ m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_16o18o16o(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o18o16o(temperature, pressure, frequency)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o18o16o(temperature, pressure, frequency)* numberdensity;
+    }
 
       /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$^{16}O^{18}O^{16}O\f$ (see \ref definitions) <br>
@@ -790,7 +845,9 @@ public:
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{18}O^{16}O\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_16o18o16o(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o18o16o(temperature, pressure, frequency, width, n)* numberdensity;}
+    {
+      return getEarthSpecificRefractivity_16o18o16o(temperature, pressure, frequency, width, n)* numberdensity;
+    }
 
   /*************************************************************************************************************/
 
@@ -801,22 +858,22 @@ public:
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
        \f$^{16}O^{17}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_16o17o16o(double temperature,double pressure,double frequency)
-      {unsigned int species=23; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_16o17o16o(double temperature,double pressure,double frequency)
+      {unsigned int species=23; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
 
      /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
 	 \f$^{16}O^{17}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
-  std::complex<double> getSpecificRefractivity_16o17o16o(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=23; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+  std::complex<double> getEarthSpecificRefractivity_16o17o16o(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=23; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
 
      /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$^{16}O^{17}O^{16}O\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{17}O^{16}O\f$ m\f$^{-3}\f$. */
   inline std::complex<double> getRefractivity_16o17o16o(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_16o17o16o(temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity_16o17o16o(temperature, pressure, frequency)* numberdensity;}
 
       /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for 
 	 \f$^{16}O^{17}O^{16}O\f$ (see \ref definitions) <br>
@@ -824,7 +881,7 @@ public:
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$^{16}O^{17}O^{16}O\f$ m\f$^{-3}\f$. */
   std::complex<double> getRefractivity_16o17o16o(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_16o17o16o(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getEarthSpecificRefractivity_16o17o16o(temperature, pressure, frequency, width, n)* numberdensity;}
 
   /*************************************************************************************************************/
 
@@ -834,14 +891,14 @@ public:
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_hcl(double temperature,double pressure,double frequency)
-    {unsigned int species=24; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_hcl(double temperature,double pressure,double frequency)
+    {unsigned int species=24; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
     /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
- std::complex<double> getSpecificRefractivity_hcl(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=24; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+ std::complex<double> getEarthSpecificRefractivity_hcl(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=24; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
   
 
@@ -849,14 +906,14 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
  inline std::complex<double> getRefractivity_hcl(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_hcl(temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity_hcl(temperature, pressure, frequency)* numberdensity;}
   
     /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_hcl(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_hcl(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getEarthSpecificRefractivity_hcl(temperature, pressure, frequency, width, n)* numberdensity;}
   
   /*************************************************************************************************************/
 
@@ -866,14 +923,14 @@ public:
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz. */
-  inline std::complex<double> getSpecificRefractivity_hcn(double temperature,double pressure,double frequency)
-    {unsigned int species=25; return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  inline std::complex<double> getEarthSpecificRefractivity_hcn(double temperature,double pressure,double frequency)
+    {unsigned int species=25; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
   
     /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, and <b>n</b> (number of frequency points for averaging within <b>width</b>). */
- std::complex<double> getSpecificRefractivity_hcn(double temperature,double pressure,double frequency,double width,unsigned int n)
-    {unsigned int species=25; return mkSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
+ std::complex<double> getEarthSpecificRefractivity_hcn(double temperature,double pressure,double frequency,double width,unsigned int n)
+    {unsigned int species=25; return mkEarthSpecificRefractivity(species, temperature, pressure, frequency, width, n);}
   
   
 
@@ -881,14 +938,14 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
  inline std::complex<double> getRefractivity_hcn(double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity_hcn(temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity_hcn(temperature, pressure, frequency)* numberdensity;}
   
     /** It returns \f$(2\pi\nu/c)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{-1},m^{-1})\f$ for \f$NO_2\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       <b>width</b> (channel width around <b>frequency</b>) in GHz, <b>n</b> (number of frequency points for averaging within <b>width</b>), 
       and <b>numberdensity</b> in molecules of \f$NO_2\f$ m\f$^{-3}\f$. */
  std::complex<double> getRefractivity_hcn(double temperature,double pressure,double frequency,double width,unsigned int n,double numberdensity)
-    {return getSpecificRefractivity_hcn(temperature, pressure, frequency, width, n)* numberdensity;}
+    {return getEarthSpecificRefractivity_hcn(temperature, pressure, frequency, width, n)* numberdensity;}
   
   /*************************************************************************************************************/
 
@@ -899,13 +956,13 @@ public:
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, <b>frequency</b> in GHz, 
       and <b>numberdensity</b> in molecules of \f$species\f$ m\f$^{-3}\f$.  */
   std::complex<double> getRefractivity(unsigned int species,double temperature,double pressure,double frequency,double numberdensity)
-    {return getSpecificRefractivity(species, temperature, pressure, frequency)* numberdensity;}
+    {return getEarthSpecificRefractivity(species, temperature, pressure, frequency)* numberdensity;}
 
    /** It returns \f$(2\pi\nu/c\rho_g)\cdot(N_{rg}+iN_{ig})\f$ with units \f$(rad\cdot m^{2},m^{2})\f$ for 
        \f$species\f$ (see \ref definitions) <br>
       The parameters are <b>temperature</b> in K, <b>pressure</b> in hPa, and <b>frequency</b> in GHz.   */
-  std::complex<double> getSpecificRefractivity(unsigned int species,double temperature,double pressure,double frequency)
-    {return mkSpecificRefractivity(species, temperature, pressure, frequency);}
+  std::complex<double> getEarthSpecificRefractivity(unsigned int species,double temperature,double pressure,double frequency)
+    {return mkEarthSpecificRefractivity(species, temperature, pressure, frequency);}
 
 
 
@@ -913,111 +970,76 @@ public:
 
 private:
 
-  std::complex<double> mkSpecificRefractivity(unsigned int species,    // species --> 1 to 23
-					 double temperature,                 
-					 double pressure,
-					 double wvpressure,
-					 double frequency);
+  /*
+  std::complex<double> mkSpecificRefractivity(unsigned int species, double temperature, double pressure, double wvpressure, double frequency);
+  std::complex<double> mkSpecificRefractivity(unsigned int species, double temperature, double pressure, double frequency){
+    return mkSpecificRefractivity(species, temperature, pressure, double(0.0), frequency);}
+  std::complex<double> mkSpecificRefractivity(unsigned int species, double temperature,	double pressure, double wvpressure, double frequency, double width, unsigned int n);
+  std::complex<double> mkSpecificRefractivity(unsigned int species, double temperature, double pressure, double frequency, double width, unsigned int n){
+    return mkSpecificRefractivity(species, temperature, pressure, double(0.0), frequency, width, n);}
+  */
+  
+  std::complex<double> mkEarthSpecificRefractivity(unsigned int species, double temperature, double pressure, double wvpressure, double frequency);
+  std::complex<double> mkEarthSpecificRefractivity(unsigned int species, double temperature, double pressure, double frequency){
+    return mkEarthSpecificRefractivity(species, temperature, pressure, double(0.0), frequency);}
+  std::complex<double> mkEarthSpecificRefractivity(unsigned int species, double temperature, double pressure, double wvpressure, double frequency, double width, unsigned int n);
+  std::complex<double> mkEarthSpecificRefractivity(unsigned int species, double temperature, double pressure, double frequency, double width, unsigned int n){
+    return mkEarthSpecificRefractivity(species, temperature, pressure, double(0.0), frequency, width, n);}
 
-  std::complex<double> mkSpecificRefractivity(unsigned int species, double temperature, double pressure, double frequency){return mkSpecificRefractivity(species, temperature, pressure, double(0.0), frequency);}
+  std::complex<double> mkSpecificRefractivity_16o16o(double temperature, double pressure, double wvpressure, double frequency);      // 1 
+  std::complex<double> mkSpecificRefractivity_16o16o_vib(double temperature, double pressure, double wvpressure, double frequency);  // 2
+  std::complex<double> mkSpecificRefractivity_16o18o(double temperature, double pressure, double wvpressure, double frequency);      // 3
+  std::complex<double> mkSpecificRefractivity_16o17o(double temperature, double pressure, double wvpressure, double frequency);      // 4
+  std::complex<double> mkSpecificRefractivity_co(double temperature, double pressure, double frequency);                             // 5
+  std::complex<double> mkSpecificRefractivity_n2o(double temperature, double pressure, double frequency);                            // 6
+  std::complex<double> mkSpecificRefractivity_no2(double temperature, double pressure, double frequency);                            // 7
+  std::complex<double> mkSpecificRefractivity_so2(double temperature, double pressure, double frequency);                            // 8
+  std::complex<double> mkRefractivity_cnth2o(double temperature, double pressure, double wvpressure, double frequency);      // 9
+  std::complex<double> mkRefractivity_cntdry(double temperature, double pressure, double wvpressure, double frequency);      //10
+  std::complex<double> mkSpecificRefractivity_hh16o(double temperature, double pressure, double wvpressure,  double frequency);      //11
+  std::complex<double> mkSpecificRefractivity_hh16o_v2(double temperature, double pressure, double wvpressure, double frequency);    //12
+  std::complex<double> mkSpecificRefractivity_hh18o(double temperature, double pressure, double wvpressure, double frequency);       //13
+  std::complex<double> mkSpecificRefractivity_hh17o(double temperature, double pressure, double wvpressure, double frequency);       //14
+  std::complex<double> mkSpecificRefractivity_hdo(double temperature, double pressure, double frequency);                            //15 double wvpressure, unused parameter
+  std::complex<double> mkSpecificRefractivity_16o16o16o(double temperature, double pressure, double frequency, unsigned int vp);     //16
+  std::complex<double> mkSpecificRefractivity_16o16o16o_v2(double temperature, double pressure, double frequency, unsigned int vp);  //17
+  std::complex<double> mkSpecificRefractivity_16o16o16o_v1(double temperature, double pressure, double frequency, unsigned int vp);  //18
+  std::complex<double> mkSpecificRefractivity_16o16o16o_v3(double temperature, double pressure, double frequency, unsigned int vp);  //19
+  std::complex<double> mkSpecificRefractivity_16o16o18o(double temperature, double pressure, double frequency, unsigned int vp);     //20
+  std::complex<double> mkSpecificRefractivity_16o16o17o(double temperature, double pressure, double frequency, unsigned int vp);     //21
+  std::complex<double> mkSpecificRefractivity_16o18o16o(double temperature, double pressure, double frequency, unsigned int vp);     //22
+  std::complex<double> mkSpecificRefractivity_16o17o16o(double temperature, double pressure, double frequency, unsigned int vp);     //23
+  std::complex<double> mkSpecificRefractivity_hcl(double temperature, double pressure, double frequency);                            //24
+  std::complex<double> mkSpecificRefractivity_hcn(double temperature, double pressure, double frequency);                            //25
 
-  std::complex<double> mkSpecificRefractivity(unsigned int species,    // species --> 1 to 23
-					 double temperature,                 
-					 double pressure,
-					 double wvpressure,
-					 double frequency,
-                                         double width,
-                                         unsigned int n);
+  std::complex<double> mkEarthSpecificRefractivity_16o16o(double temperature, double pressure, double wvpressure, double frequency);  // 1
+  std::complex<double> mkEarthSpecificRefractivity_16o16o_vib(double temperature,double pressure,double wvpressure,double frequency); // 2
+  std::complex<double> mkEarthSpecificRefractivity_16o18o(double temperature, double pressure, double wvpressure, double frequency);  // 3
+  std::complex<double> mkEarthSpecificRefractivity_16o17o(double temperature, double pressure, double wvpressure, double frequency);  // 4
+  std::complex<double> mkEarthSpecificRefractivity_co(double temperature, double pressure, double frequency);                         // 5
+  std::complex<double> mkEarthSpecificRefractivity_n2o(double temperature, double pressure, double frequency);                        // 6
+  std::complex<double> mkEarthSpecificRefractivity_no2(double temperature, double pressure, double frequency);                        // 7
+  std::complex<double> mkEarthSpecificRefractivity_so2(double temperature, double pressure, double frequency);                        // 8
+  std::complex<double> mkEarthSpecificRefractivity_cnth2o(double temperature, double pressure, double wvpressure, double frequency);  // 9
+  std::complex<double> mkEarthSpecificRefractivity_cntdry(double temperature, double pressure, double wvpressure, double frequency);  //10
+  std::complex<double> mkEarthSpecificRefractivity_hh16o(double temperature, double pressure, double wvpressure, double frequency);   //11
+  std::complex<double> mkEarthSpecificRefractivity_hh16o_v2(double temperature, double pressure, double wvpressure, double frequency);//12
+  std::complex<double> mkEarthSpecificRefractivity_hh18o(double temperature, double pressure, double wvpressure, double frequency);   //13
+  std::complex<double> mkEarthSpecificRefractivity_hh17o(double temperature, double pressure, double wvpressure, double frequency);   //14
+  std::complex<double> mkEarthSpecificRefractivity_hdo(double temperature, double pressure, double frequency);                        //15  //double wvpressure,            // unused parameter
+  std::complex<double> mkEarthSpecificRefractivity_16o16o16o(double temperature, double pressure, double frequency, unsigned int vp); //16
+  std::complex<double> mkEarthSpecificRefractivity_16o16o16o_v2(double temperature, double pressure, double frequency, unsigned int vp); //17
+  std::complex<double> mkEarthSpecificRefractivity_16o16o16o_v1(double temperature, double pressure, double frequency, unsigned int vp); //18
+  std::complex<double> mkEarthSpecificRefractivity_16o16o16o_v3(double temperature, double pressure, double frequency, unsigned int vp); //19
+  std::complex<double> mkEarthSpecificRefractivity_16o16o18o(double temperature, double pressure, double frequency, unsigned int vp); //20
+  std::complex<double> mkEarthSpecificRefractivity_16o16o17o(double temperature, double pressure, double frequency, unsigned int vp); //21
+  std::complex<double> mkEarthSpecificRefractivity_16o18o16o(double temperature, double pressure, double frequency, unsigned int vp); //22
+  std::complex<double> mkEarthSpecificRefractivity_16o17o16o(double temperature, double pressure, double frequency, unsigned int vp); //23
+  std::complex<double> mkEarthSpecificRefractivity_hcl(double temperature, double pressure, double frequency);                        //24
+  std::complex<double> mkEarthSpecificRefractivity_hcn(double temperature, double pressure, double frequency);                        //25
 
-  std::complex<double> mkSpecificRefractivity(unsigned int species, double temperature, double pressure, double frequency, double width, unsigned int n){return mkSpecificRefractivity(species, temperature, pressure, double(0.0), frequency, width, n);}
 
-  std::complex<double> mkSpecificRefractivity_16o16o(double temperature,          /// 1
-                                                double pressure,
-                                                double wvpressure,
-                                                double frequency);
-  std::complex<double> mkSpecificRefractivity_16o16o_vib(double temperature,      /// 2
-                                                    double pressure,
-                                                    double wvpressure,
-                                                    double frequency);
-  std::complex<double> mkSpecificRefractivity_16o18o(double temperature,          /// 3
-                                                double pressure,
-                                                double wvpressure,
-                                                double frequency);
-  std::complex<double> mkSpecificRefractivity_16o17o(double temperature,          /// 4
-                                                double pressure,
-                                                double wvpressure,
-                                                double frequency);
-  std::complex<double> mkSpecificRefractivity_co(double temperature,              /// 5
-                                            double pressure,
-                                            double frequency);
-  std::complex<double> mkSpecificRefractivity_n2o(double temperature,             /// 6
-                                             double pressure,
-                                             double frequency);
-  std::complex<double> mkSpecificRefractivity_no2(double temperature,             /// 7
-                                             double pressure,
-                                             double frequency);
-  std::complex<double> mkSpecificRefractivity_so2(double temperature,             /// 8
-                                             double pressure,
-                                             double frequency);
-  std::complex<double> mkSpecificRefractivity_cnth2o(double temperature,          /// 9
-                                                double pressure,
-                                                double wvpressure,
-                                                double frequency);
-  std::complex<double> mkSpecificRefractivity_cntdry(double temperature,          /// 10
-                                                double pressure,
-                                                double wvpressure,
-                                                double frequency);
-  std::complex<double> mkSpecificRefractivity_hh16o(double temperature,           /// 11
-                                               double pressure,
-                                               double wvpressure,
-                                               double frequency);
-  std::complex<double> mkSpecificRefractivity_hh16o_v2(double temperature,        /// 12
-                                                  double pressure,
-                                                  double wvpressure,
-                                                  double frequency);
-  std::complex<double> mkSpecificRefractivity_hh18o(double temperature,           /// 13
-                                               double pressure,
-                                               double wvpressure,
-                                               double frequency);
-  std::complex<double> mkSpecificRefractivity_hh17o(double temperature,           /// 14
-                                               double pressure,
-                                               double wvpressure,
-                                               double frequency);
-  std::complex<double> mkSpecificRefractivity_hdo(double temperature,             /// 15
-                                             double pressure,
-                                             //double wvpressure,            // unused parameter
-                                             double frequency);
-  std::complex<double> mkSpecificRefractivity_16o16o16o(double temperature,       /// 16
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_16o16o16o_v2(double temperature,    /// 17
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_16o16o16o_v1(double temperature,    /// 18
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_16o16o16o_v3(double temperature,    /// 19
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_16o16o18o(double temperature,       /// 20
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_16o16o17o(double temperature,       /// 21
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_16o18o16o(double temperature,       /// 22
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_16o17o16o(double temperature,       /// 23
-                                                   double pressure,
-                                                   double frequency);
-  std::complex<double> mkSpecificRefractivity_hcl(double temperature,             /// 24
-                                             double pressure,
-                                             double frequency);
-  std::complex<double> mkSpecificRefractivity_hcn(double temperature,             /// 25
-                                             double pressure,
-                                             double frequency);
-
+  
   unsigned int vpIndex(double nu);
   double linebroadening(double frequency,
                         double temperature,
