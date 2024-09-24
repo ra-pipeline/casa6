@@ -123,7 +123,7 @@ class appendantab_test(unittest.TestCase):
         tb.close()
 
         # compare to ref syscal and gain_curve table
-        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute', excludecols=''))
+        self.assertTrue(compareTsys(append_data, evn_ref))
         self.assertTrue(compareGains(append_data, evn_ref))
 
     def test_appendGainCurve(self):
@@ -142,7 +142,7 @@ class appendantab_test(unittest.TestCase):
         self.assertFalse(os.path.exists(append_data + "/GAIN_CURVE"))
 
         # compare to ref gain_curve table
-        self.assertTrue(th.compTables(append_data + "/SYSCAL", evn_ref + "/SYSCAL", [], mode='absolute', excludecols=''))
+        self.assertTrue(compareTsys(append_data, evn_ref))
 
     def test_appendToExisting(self):
         """ Test that the task appends data to an existing ms """
