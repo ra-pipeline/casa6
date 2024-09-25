@@ -696,9 +696,9 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
             SENSITIVITY[1].append(data.sens_2[i])
 
     # If appending get existing cols and append values to it
-    tb.open(f'{outvis}/GAIN_CURVE')
+    tb.open(f'{outvis}/GAIN_CURVE', nomodify=False)
     if not overwrite and tb.nrows() > 0:
-        tb.open(f'{outvis}/GAIN_CURVE')
+        tb.addrows(len(TIME))
         TIME = np.append(tb.getcol('TIME'), TIME)
         ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
         FEED_ID = np.append(tb.getcol('FEED_ID'), FEED_ID)
@@ -713,7 +713,6 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
 
     # Add the columns to the table
     tb.open(f'{outvis}/GAIN_CURVE', nomodify=False)
-    tb.addrows(len(ANTENNA_ID))
     tb.putcol('TIME', TIME)
     tb.putcol('ANTENNA_ID', ANTENNA_ID)
     tb.putcol('FEED_ID', FEED_ID)
@@ -772,8 +771,9 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
         TSYS[1].extend(data.tsys_2[i])
 
     # If appending get existing cols and append values to it also check if empty
-    tb.open(f'{outvis}/SYSCAL')
+    tb.open(f'{outvis}/SYSCAL', nomodify=False)
     if not overwrite and tb.nrows() > 0:
+        tb.addrows(len(TIME))
         TIME = np.append(tb.getcol('TIME'), TIME)
         ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
         INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
@@ -785,7 +785,6 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
     # Add the columns to the table
     tb.open(f'{outvis}/SYSCAL', nomodify=False)
 
-    tb.addrows(len(TIME))
     tb.putcol('TIME', TIME)
     tb.putcol('ANTENNA_ID', ANTENNA_ID)
     tb.putcol('INTERVAL', INTERVAL)
