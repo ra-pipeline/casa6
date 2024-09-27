@@ -144,6 +144,7 @@ class appendantab_test(unittest.TestCase):
         # compare to ref gain_curve table
         self.assertTrue(compareTsys(append_data, evn_ref))
 
+    @unittest.skip("Will develop more on tarball")
     def test_appendToExisting(self):
         """ Test that the task appends data to an existing ms """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
