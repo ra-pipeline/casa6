@@ -705,14 +705,23 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
         INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
         TYPE = np.append(tb.getcol('TYPE'), TYPE)
         NUM_POLY = np.append(tb.getcol('NUM_POLY'), NUM_POLY)
-        GAIN = tb.getcol('GAIN').extend(GAIN)
+
+        # Can't call getcol on Gain since dimensions can vary
+        tmp_GAIN = []
+        for row in range(tb.nrows());
+            tmp_GAIN.append(tb.getcell('GAIN', row))
+        # re-assembled the old and new gain col
+        GAIN = temp_GAIN + GAIN
         SPECTRAL_WINDOW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPECTRAL_WINDOW_ID)
-        SENSITIVITY[0] = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
-        SENSITIVITY[1] = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
+        tmp_0 = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
+        tmp_1 = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
+        SENSITIVITY = np.asarry([tmp_0, tmp_1])
     tb.close()
 
     # Add the columns to the table
     tb.open(f'{outvis}/GAIN_CURVE', nomodify=False)
+    to_add = len(TIME) - tb.nrows()
+    tb.addrows(to_add)
     tb.putcol('TIME', TIME)
     tb.putcol('ANTENNA_ID', ANTENNA_ID)
     tb.putcol('FEED_ID', FEED_ID)
@@ -721,7 +730,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
     tb.putcol('NUM_POLY', NUM_POLY)
     #Fill gain row by row
     for i in range(len(GAIN)):
-        # If the gain col shape doesn't match what the table filler does
+        # If the gain col shape doesn't match what the table filler does (What did I mean...)
         if len(np.shape(GAIN[i])):
             tb.putcell('GAIN', i, [GAIN[i],GAIN[i]])
         else:
