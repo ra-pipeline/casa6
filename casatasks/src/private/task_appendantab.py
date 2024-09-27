@@ -715,7 +715,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
         SPECTRAL_WINDOW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPECTRAL_WINDOW_ID)
         tmp_0 = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
         tmp_1 = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
-        SENSITIVITY = np.asarry([tmp_0, tmp_1])
+        SENSITIVITY = np.asarray([tmp_0, tmp_1])
     tb.close()
 
     # Add the columns to the table
@@ -731,10 +731,10 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
     #Fill gain row by row
     for i in range(len(GAIN)):
         # If the gain col shape doesn't match what the table filler does
-        #if len(np.shape(GAIN[i])):
-        #    tb.putcell('GAIN', i, [GAIN[i],GAIN[i]])
-        #else:
-        tb.putcell('GAIN', i, GAIN[i])
+        if len(np.shape(GAIN[i])):
+            tb.putcell('GAIN', i, [GAIN[i],GAIN[i]])
+        else:
+            tb.putcell('GAIN', i, GAIN[i])
     tb.putcol('SPECTRAL_WINDOW_ID', SPECTRAL_WINDOW_ID)
     tb.putcol('SENSITIVITY', SENSITIVITY)
     #tb.flush()
