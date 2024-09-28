@@ -708,7 +708,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
 
         # Can't call getcol on Gain since dimensions can vary
         tmp_GAIN = []
-        for row in range(tb.nrows());
+        for row in range(tb.nrows()):
             tmp_GAIN.append(tb.getcell('GAIN', row))
         # re-assembled the old and new gain col
         GAIN = temp_GAIN + GAIN
