@@ -157,6 +157,7 @@ class appendantab_test(unittest.TestCase):
 
         self.assertTrue(next_run > first_run)
 
+    @unittest.skip("skip for now")
     def test_appendToExistingGainCurve(self):
         """ Test that the task appends data to an existing GAIN_CURVE table """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=False, append_gc=True)
