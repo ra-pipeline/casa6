@@ -343,13 +343,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	    int chunkId = chanid; // temporary CAS-13683 workaround
 	    //if (SIMinorCycleController::useSmallSummaryminor()) { // temporary CAS-13683 workaround
-	    if (!fullsummary) { // temporary CAS-13683 workaround
-	        chunkId = chanid + nSubChans*polid;
-	    }
+	    //TT - considering CAS-14315 issue the following lines should not be there?
+	    //if (!fullsummary) { // temporary CAS-13683 workaround
+	    //    chunkId = chanid + nSubChans*polid;
+	    //}
 	    loopcontrols.addSummaryMinor( deconvolverid, chunkId, polid, cycleStartIteration,
 	                                  startiteration, startmodelflux, startpeakresidual, startpeakresidualnomask,
 	                                  modelflux, peakresidual, peakresidualnomask, masksum, rank, stopCode, fullsummary);
-
 	    loopcontrols.resetCycleIter(); 
 
 	    if( peakresidual > maxResidualAcrossPlanes && stopCode!=0 )

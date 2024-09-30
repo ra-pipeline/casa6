@@ -1,5 +1,3 @@
-
-
 //# SIISubterBot.cc: This file contains the implementation of the SISubIterBot class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -290,7 +288,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIterDone = 0;
     itsIterDiff = -1;
     //int nSummaryFields = SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
-    int nSummaryFields = !itsFullSummary ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    //int nSummaryFields = !itsFullSummary ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    int nSummaryFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
     itsSummaryMinor.resize( IPosition( 2, nSummaryFields, 0) , true );
 
     return returnRecord;
@@ -351,7 +350,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //int nSummaryFields = uss ? 6 : SIMinorCycleController::nSummaryFields;
     //int nSummaryFields = fullsummary ? 6 : SIMinorCycleController::nSummaryFields;
 
-    int nSummaryFields = !fullsummary ? 6 : SIMinorCycleController::nSummaryFields;
+    //int nSummaryFields = !fullsummary ? 6 : SIMinorCycleController::nSummaryFields;
+    int nSummaryFields = !fullsummary ? 7 : SIMinorCycleController::nSummaryFields;
     if( shp.nelements() != 2 && shp[0] != nSummaryFields ) 
       throw(AipsError("Internal error in shape of minor-cycle summary record"));
      itsSummaryMinor.resize( IPosition( 2, nSummaryFields, shp[1]+1 ) , true );
@@ -374,10 +374,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      itsSummaryMinor( IPosition(2, 4, shp[1] ) ) = deconvolverid;
      // channel id
      itsSummaryMinor( IPosition(2, 5, shp[1] ) ) = chan;
+     // Sotkes id
+     itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
      //if (!uss) {
      if (fullsummary) {
-         // polarity id
-         itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
+         // Sotkes id
+         //itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
          // cycle start iterations done (ie earliest iterDone for the entire minor cycle)
          itsSummaryMinor( IPosition(2, 7, shp[1] ) ) = cycleStartIter;
          // starting iterations done
