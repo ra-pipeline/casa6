@@ -172,7 +172,7 @@ class appendantab_test(unittest.TestCase):
         tb.close()
 
         #print("FIRST: ", first_run, " AFTER: ", next_run)
-        self.assertTrue(next_run > first_run, msg="append failed and second run remains unchanged: ", next_run, " is not greater than ", first_run)
+        self.assertTrue(next_run > first_run)
 
 
 
