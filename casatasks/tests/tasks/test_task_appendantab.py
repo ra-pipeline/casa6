@@ -118,10 +118,6 @@ class appendantab_test(unittest.TestCase):
         """ Test appending both the GAIN_CURVE and SYSCAL tables """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=True)
 
-        tb.open(append_data+"/SYSCAL")
-        print(tb.getcol("TSYS"))
-        tb.close()
-
         # compare to ref syscal and gain_curve table
         self.assertTrue(compareTsys(append_data, evn_ref))
         self.assertTrue(compareGains(append_data, evn_ref))
@@ -144,22 +140,41 @@ class appendantab_test(unittest.TestCase):
         # compare to ref gain_curve table
         self.assertTrue(compareTsys(append_data, evn_ref))
 
-    @unittest.skip("Will develop more on tarball")
-    def test_appendToExisting(self):
-        """ Test that the task appends data to an existing ms """
+    #@unittest.skip("Will develop more on tarball")
+    def test_appendToExistingSyscal(self):
+        """ Test that the task appends data to an existing SYSCAL table """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
         # Get the number of rows added
-        tb.open(append_data)
+        tb.open(append_data + "/SYSCAL")
         first_run = tb.nrows()
         tb.close()
 
         appendantab(vis=append_data, outvis="secondAppend.ms", antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
         # Get the number of rows after consecutive runs
-        tb.open("secondAppend.ms")
+        tb.open("secondAppend.ms/SYSCAL")
         next_run = tb.nrows()
         tb.close()
 
         self.assertTrue(next_run > first_run)
+
+    def test_appendToExistingGainCurve(self):
+        """ Test that the task appends data to an existing GAIN_CURVE table """
+        appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=False, append_gc=True)
+        # Get the number of rows added
+        tb.open(append_data + "/GAIN_CURVE")
+        first_run = tb.nrows()
+        tb.close()
+
+        appendantab(vis=append_data, outvis="secondAppend.ms", antab=evn_antab, overwrite=False, append_tsys=False, append_gc=True)
+        # Get the number of rows after consecutive runs
+        tb.open("secondAppend.ms/GAIN_CURVE")
+        next_run = tb.nrows()
+        tb.close()
+
+        #print("FIRST: ", first_run, " AFTER: ", next_run)
+        self.assertTrue(next_run > first_run, msg="append failed and second run remains unchanged: ", next_run, " is not greater than ", first_run)
+
+
 
     def test_Overwrite(self):
 

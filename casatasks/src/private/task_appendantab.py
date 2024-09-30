@@ -711,7 +711,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
         for row in range(tb.nrows()):
             tmp_GAIN.append(tb.getcell('GAIN', row))
         # re-assembled the old and new gain col
-        GAIN = temp_GAIN + GAIN
+        GAIN = tmp_GAIN + GAIN
         SPECTRAL_WINDOW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPECTRAL_WINDOW_ID)
         tmp_0 = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
         tmp_1 = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
