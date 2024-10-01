@@ -731,7 +731,7 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
     #Fill gain row by row
     for i in range(len(GAIN)):
         # If the gain col shape doesn't match what the table filler does
-        if len(GAIN[i]) < 2:
+        if len(np.shape(GAIN[i])) < 2:
             tb.putcell('GAIN', i, [GAIN[i],GAIN[i]])
         else:
             tb.putcell('GAIN', i, GAIN[i])
