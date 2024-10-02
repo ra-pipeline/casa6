@@ -61,7 +61,10 @@ def compareGains(table, ref):
             return False
 
         for i in range(len(gains)):
+            #print("COMP: ", ref_gains[i]- gains[i])
+            #print("TRUTH: ", np.isclose(ref_gains[i], gains[i], atol=1e-6))
             if not np.all(np.isclose(ref_gains[i], gains[i])):
+                print("REF AND REAL DIFFER: ", ref_gains[i], gains[i])
                 return False
 
         return True
