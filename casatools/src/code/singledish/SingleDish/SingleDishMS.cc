@@ -1629,7 +1629,7 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
 
         // output results of fitting
         if (num_apply_true == 0) continue;
-
+        //here
         Array<Int> fpar_mtx(IPosition(2, num_pol, num_fpar_max),
                             Array<Int>::uninitialized);
         set_matrix_for_bltable<size_t, Int>(num_pol, num_fpar_max,
@@ -3088,7 +3088,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
           if (write_baseline_text || write_baseline_csv || write_baseline_table) {
             num_apply_true++;
             bltype_mtx[0][ipol] = (uInt)fit_param.baseline_type;
-            Int fpar_tmp;
+            Vector<Int> fpar_tmp(1,0);
             switch (bltype) {
             case BaselineType_kPolynomial:
             case BaselineType_kChebyshev:
@@ -3098,12 +3098,25 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               fpar_tmp = (Int)fit_param.npiece;
               break;
             case BaselineType_kSinusoid:
-              fpar_tmp = (Int)fit_param.nwave.size();
+              fpar_tmp.resize(fit_param.nwave.size());
+              fpar_tmp = casacore::Vector<Int>(std::vector<int>(fit_param.nwave.begin(), fit_param.nwave.end()));
               break;
             default:
               throw(AipsError("Unsupported baseline type."));
             }
-            fpar_mtx[0][ipol] = fpar_tmp;
+            
+            if(bltype == BaselineType_kSinusoid){
+              //Resize the tmp func_param to accomodate number of waves  if the size is smaller
+              if (fpar_mtx.shape()[1] < fpar_tmp.size()) {
+                fpar_mtx.resize(IPosition(2, num_pol, fpar_tmp.size()), true);
+              }
+              for(size_t i = 0; i < fpar_tmp.size(); ++i){
+                fpar_mtx[i][ipol] = fpar_tmp[i];
+              }
+            }
+            else{
+              fpar_mtx[0][ipol] = fpar_tmp;
+            }
 
             if (num_coeff > num_coeff_max) {
               num_coeff_max = num_coeff;
@@ -3159,7 +3172,6 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
                 mask_data, fit_param.clip_threshold_sigma, fit_param.num_fitting_max,
                 num_coeff, coeff_data, nullptr, nullptr, mask_after_clipping_data,
                 &rms, &bl_status);
-              
               for (size_t i = 0; i < num_chan; ++i) {
                 if (mask_data[i] == false) {
                   final_mask[ipol] += 1;
@@ -3175,18 +3187,10 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               throw(AipsError("Unsupported baseline type."));
             }
             check_sakura_status(get_coeff_funcname, status);
-            //if sin
+            //For separating of cubic spline in pieces
             size_t num_ffpar;
-            if (bltype == BaselineType_kSinusoid){
-              num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, fit_param.nwave.size(), num_ffpar_max);
-              //fpar_mtx_tmp[ipol].resize(num_ffpar);
-            }
-            else{
-              num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, 
+            num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, 
                                fit_param.npiece, num_ffpar_max);
-            }
-            // size_t num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, 
-            //                   fit_param.npiece, num_ffpar_max);
             ffpar_mtx_tmp[ipol].clear();
             for (size_t ipiece = 0; ipiece < num_ffpar; ++ipiece) {
               ffpar_mtx_tmp[ipol].push_back(boundary_data[ipiece]);
@@ -3360,10 +3364,22 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               bltype_name = "sinusoid";
               blparam_name = "nwave";
             }
-
-            ofs_txt << "Baseline parameters  Function = "
-                    << bltype_name << "  " << blparam_name << " = "
-                    << fpar_mtx2(0, 0) << endl;
+            if(bltype_mtx2(0, 0) == (uInt)3){
+              ofs_txt << "Baseline parameters  Function = "
+                      << bltype_name << "  " << blparam_name << " = ";
+              Matrix<Int> fpar_mtx3 = fpar_mtx;
+              size_t nwave_size = fpar_mtx3.ncolumn();
+              for (size_t num = 0; num < nwave_size; ++num) {
+                ofs_txt << fpar_mtx3(ipol, num) << " ";
+              }
+              ofs_txt << endl;
+            }
+            else{
+              ofs_txt << "Baseline parameters  Function = "
+                      << bltype_name << "  " << blparam_name << " = "
+                      << fpar_mtx2(0, 0) << endl;
+              
+            }
             ofs_txt << endl;
             ofs_txt << "Results of baseline fit" << endl;
             ofs_txt << endl;
@@ -3422,8 +3438,18 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             
             Matrix<Int> fpar_mtx2 = fpar_mtx;
             Matrix<Float> coeff_mtx2 = coeff_mtx;
-            ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0)
-                    << ',';
+            if (bltype_mtx2(0, 0) == (uInt)3) {
+              size_t nwave_size = fpar_mtx2.ncolumn();
+              ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0);
+              for (size_t i = 0; i < nwave_size; ++i) {
+                ofs_csv << ';' << fpar_mtx2(ipol, i);
+              }
+              ofs_csv << ',';
+            } 
+            else {
+              ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0)
+                      << ',';
+            }
             for (size_t icoeff = 0; icoeff < numcoeff[ipol]; ++icoeff) {
               ofs_csv << setprecision(8) << coeff_mtx2(ipol, icoeff) << ',';
             }
