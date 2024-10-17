@@ -2213,57 +2213,45 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
   if (in_bltable_name == "") {
     throw(AipsError("baseline table is not given."));
   }
-  os << "2218" << LogIO::POST;
   // parse fitting parameters in the text file
   BLTableParser parser(in_bltable_name);
-  os << "2221" << LogIO::POST;
   std::vector<size_t> baseline_types = parser.get_function_types();
-  os << "2222" << LogIO::POST;
   map<size_t const, uint16_t> max_orders;
   for (size_t i = 0; i < baseline_types.size(); ++i) {
     max_orders[baseline_types[i]] = parser.get_max_order(baseline_types[i]);
-    os << "2226" << LogIO::POST;
   }
-  os << "2228" << LogIO::POST;
   { //DEBUG output
     os << LogIO::DEBUG1 << "spw ID = " << in_spw << LogIO::POST;
     os << "Baseline Types = " << baseline_types << LogIO::POST;
     os << "Max Orders:" << LogIO::POST;
     map<size_t const, uint16_t>::iterator iter = max_orders.begin();
     while (iter != max_orders.end()) {
-      os << "- type " << (*iter).first << ": "
+      os << LogIO::DEBUG1 << "- type " << (*iter).first << ": "
           << (*iter).second << LogIO::POST;
       ++iter;
     }
   }
-  os << "2237" << LogIO::POST;
   Block<Int> columns(1);
   columns[0] = MS::DATA_DESC_ID;  // (CAS-9918, 2017/4/27 WK)   //columns[0] = MS::TIME;
   prepare_for_process(in_column_name, out_ms_name, columns, false);
   vi::VisibilityIterator2 *vi = sdh_->getVisIter();
   vi->setRowBlocking(kNRowBlocking);
   vi::VisBuffer2 *vb = vi->getVisBuffer();
-  os << "2244" << LogIO::POST;
   Vector<Int> recspw;
   Matrix<Int> recchan;
   Vector<size_t> nchan;
   Vector<Vector<Bool> > in_mask;
   Vector<bool> nchan_set;
   parse_spw(in_spw, recspw, recchan, nchan, in_mask, nchan_set);
-  os << "2251" << LogIO::POST;
   // Baseline Contexts reservoir
   // key: BaselineType
   // value: a vector of Sakura_BaselineContextFloat for various nchans
   Vector<size_t> ctx_indices(nchan.nelements(), 0ul);
-  os << "2256" << LogIO::POST;
   map<size_t const, std::vector<LIBSAKURA_SYMBOL(LSQFitContextFloat) *> > context_reservoir;
-  os << "2258" << LogIO::POST;
   map<size_t const, uint16_t>::iterator iter = max_orders.begin();
-  os << "2260" << LogIO::POST;
   while (iter != max_orders.end()) {
     context_reservoir[(*iter).first] = std::vector<LIBSAKURA_SYMBOL(LSQFitContextFloat) *>();
     ++iter;
-    os << "2264" << LogIO::POST;
   }
 
   LIBSAKURA_SYMBOL(Status) status;
@@ -2301,7 +2289,6 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
                                num_chan, nchan, nchan_set,
                                ctx_indices, context_reservoir[(*iter).first]);
           ++iter;
-          os << "2302" << LogIO::POST;
         }
       }
       // get data/flag cubes (npol*nchan*nrow) from VisBuffer
@@ -2323,7 +2310,6 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           }
         }
 
-        os << "2324" << LogIO::POST;
         // find a baseline table row (index) corresponding to this MS row
         size_t idx_fit_param;
         if (!parser.GetFitParameterIdx(times[irow], intervals[irow],
@@ -2334,7 +2320,6 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           }
           continue;
         }
-        os << "2335" << LogIO::POST;
 
         // loop over polarization
         for (size_t ipol = 0; ipol < num_pol; ++ipol) {
@@ -2343,19 +2328,13 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           Vector<size_t> boundary;
           std::vector<bool> mask_bltable;
           BLParameterSet fit_param;
-          os << "2344" << LogIO::POST;
-          parser.GetFitParameterByIdx(idx_fit_param, ipol, apply, coeff, boundary,
-                                      mask_bltable, fit_param);
-          os << "2347" << LogIO::POST; // after here fails 
-          //os << "Coeff" << coeff.size() << LogIO::POST;
-          //os << "Nwave" << fit_param.nwave.size() << LogIO::POST;
+          parser.GetFitParameterByIdx(idx_fit_param, ipol, apply, 
+                                      coeff, boundary, mask_bltable, 
+                                      fit_param);
           if (!apply) {
-            os << "2351" << LogIO::POST;
             flag_spectrum_in_cube(flag_chunk, irow, ipol); //flag
-            os << "2352" << LogIO::POST;
             continue;
           }
-          os << "2355" << LogIO::POST;
           // get a channel mask from data cube
           // (note that the variable 'mask' is flag in the next line
           // actually, then it will be converted to real mask when
@@ -2402,9 +2381,6 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
             subtract_funcname = "sakura_SubtractCubicSplineFloat";
             break;
           case BaselineType_kSinusoid:
-            os << "NWAVE " << fit_param.nwave[0] << LogIO::POST;
-            os << "coeff.size " << coeff.size() << LogIO::POST;
-            
             status = LIBSAKURA_SYMBOL(SubtractSinusoidFloat)(
                 context,
                 num_chan, spec_data, fit_param.nwave.size(), 
@@ -2414,7 +2390,6 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           default:
             throw(AipsError("Unsupported baseline type."));
           }
-          os << "2413" << LogIO::POST;
           check_sakura_status(subtract_funcname, status);
 
           // set back a spectrum to data cube
