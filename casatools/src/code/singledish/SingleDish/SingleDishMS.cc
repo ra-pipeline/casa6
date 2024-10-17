@@ -2368,22 +2368,22 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           case BaselineType_kPolynomial:
           case BaselineType_kChebyshev:
             status = LIBSAKURA_SYMBOL(SubtractPolynomialFloat)(
-	              context, 
+                context,
                 num_chan, spec_data, coeff.size(), coeff_data, spec_data);
             subtract_funcname = "sakura_SubtractPolynomialFloat";
             break;
           case BaselineType_kCubicSpline:
             status = LIBSAKURA_SYMBOL(SubtractCubicSplineFloat)(
-	              context, 
+                context,
                 num_chan, spec_data, boundary.size()-1,
-              reinterpret_cast<double (*)[4]>(coeff_data),
-              boundary_data, spec_data);
+                reinterpret_cast<double (*)[4]>(coeff_data),
+                boundary_data, spec_data);
             subtract_funcname = "sakura_SubtractCubicSplineFloat";
             break;
           case BaselineType_kSinusoid:
             status = LIBSAKURA_SYMBOL(SubtractSinusoidFloat)(
                 context,
-                num_chan, spec_data, fit_param.nwave.size(), 
+                num_chan, spec_data, fit_param.nwave.size(),
                 &fit_param.nwave[0], coeff.size(), coeff_data, spec_data);
             subtract_funcname = "sakura_SubtractSinusoidFloat";
             break;
