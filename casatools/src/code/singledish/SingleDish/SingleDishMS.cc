@@ -1629,7 +1629,6 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
 
         // output results of fitting
         if (num_apply_true == 0) continue;
-        //here
         Array<Int> fpar_mtx(IPosition(2, num_pol, num_fpar_max),
                             Array<Int>::uninitialized);
         set_matrix_for_bltable<size_t, Int>(num_pol, num_fpar_max,
@@ -3328,18 +3327,19 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             Matrix<Float> rms_mtx2 = rms_mtx[0][ipol];
             string bltype_name;
             string blparam_name = "order";
-            if (bltype_mtx2(0, 0) == (uInt)0) {
+            uInt bltype_idx = bltype_mtx2(0, 0);
+            if (bltype_idx == BaselineType_kPolynomial) {
               bltype_name = "poly";
-            } else if (bltype_mtx2(0, 0) == (uInt)1) {
+            } else if (bltype_idx == BaselineType_kChebyshev) {
               bltype_name = "chebyshev";
-            } else if (bltype_mtx2(0, 0) == (uInt)2) {
+            } else if (bltype_idx == BaselineType_kCubicSpline) {
               bltype_name = "cspline";
               blparam_name = "npiece";
-            } else if (bltype_mtx2(0, 0) == (uInt)3) {
+            } else if (bltype_idx == BaselineType_kSinusoid) {
               bltype_name = "sinusoid";
               blparam_name = "nwave";
             }
-            if(bltype_mtx2(0, 0) == (uInt)3){
+            if(bltype_idx == BaselineType_kSinusoid){
               ofs_txt << "Baseline parameters  Function = "
                       << bltype_name << "  " << blparam_name << " = ";
               Matrix<Int> fpar_mtx3 = fpar_mtx;
