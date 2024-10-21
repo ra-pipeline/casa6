@@ -3401,19 +3401,19 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
             string bltype_name;
             uInt bltype_idx = bltype_mtx2(0, 0);
-            if (bltype_idx == (uInt)0) {
+            if (bltype_idx == BaselineType_kPolynomial) {
               bltype_name = "poly";
-            } else if (bltype_idx == (uInt)1) {
+            } else if (bltype_idx == BaselineType_kChebyshev) {
               bltype_name = "chebyshev";
-            } else if (bltype_idx == (uInt)2) {
+            } else if (bltype_idx == BaselineType_kCubicSpline) {
               bltype_name = "cspline";
-            } else if (bltype_idx== (uInt)3) {
+            } else if (bltype_idx== BaselineType_kSinusoid) {
               bltype_name = "sinusoid";
             }
             
             Matrix<Int> fpar_mtx2 = fpar_mtx;
             Matrix<Float> coeff_mtx2 = coeff_mtx;
-            if (bltype_idx == (uInt)3) {
+            if (bltype_idx == BaselineType_kSinusoid) {
               size_t nwave_size = fpar_mtx2.ncolumn();
               ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0);
               for (size_t i = 0; i < nwave_size; ++i) {
