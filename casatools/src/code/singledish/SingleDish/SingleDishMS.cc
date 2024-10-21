@@ -3162,8 +3162,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             }
             check_sakura_status(get_coeff_funcname, status);
             //For separating of cubic spline in pieces
-            size_t num_ffpar;
-            num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, 
+            const auto num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, 
                                fit_param.npiece, num_ffpar_max);
             ffpar_mtx_tmp[ipol].clear();
             for (size_t ipiece = 0; ipiece < num_ffpar; ++ipiece) {
