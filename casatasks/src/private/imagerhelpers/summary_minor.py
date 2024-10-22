@@ -189,22 +189,9 @@ class SummaryMinor:
         #uss = SummaryMinor.useSmallSummaryminor() # Temporary CAS-13683 workaround
         import sys
         oldChanIdx = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index("chan")
-        # 20240930 TT : clean up these lines once the bug fix was verified
-        #if not uss:
-        # TT TEST
-        #if fullsummary:
-        #    oldStokeIdx  = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index("stoke")
         oldStokeIdx  = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index("stoke")
         chans = list(np.sort(np.unique(matrix[oldChanIdx])))
         chans = [int(x) for x in chans]
-        # 20240930 TT : clean up these lines once the bug fix was verified
-        #if uss:
-        # TT TEST
-        #if not fullsummary:
-        #    stokes = [0]
-        #else:
-        #    stokes = list(np.sort(np.unique(matrix[oldStokeIdx])))
-        #    stokes = [int(x) for x in stokes]
         stokes = list(np.sort(np.unique(matrix[oldStokeIdx])))
         stokes = [int(x) for x in stokes]
         ncycles = 0
@@ -238,7 +225,6 @@ class SummaryMinor:
         ret = {stoke:copy.deepcopy(ret) for stoke in stokes}
         ret = {chan:copy.deepcopy(ret) for chan in chans}
         cummulativeCnt = copy.deepcopy(ret) # copy ret's structure
-        #print('cummCnt=',cummulativeCnt)
         # reindex based on subimage index (aka chan/stoke index)
         #for desc in SummaryMinor.getRowDescriptions():
         for desc in SummaryMinor.getRowDescriptions(fullsummary):
@@ -246,12 +232,6 @@ class SummaryMinor:
             oldRowIdx = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index(desc)
             for colIdx in range(ncols):
                 chan = int(matrix[oldChanIdx][colIdx])
-                # 20240930 TT: Clean these commented lines once the bug fix is verified
-                #if uss:
-                #if not fullsummary:
-                #    stoke = 0
-                #else:
-                #    stoke = int(matrix[oldStokeIdx][colIdx])
                 stoke = int(matrix[oldStokeIdx][colIdx])
                 val = matrix[oldRowIdx][colIdx]
                 cummulativeCol = int(cummulativeCnt[chan][stoke][desc][0]) # const 0: cummulativeCnt doesn't make use of 'cycle' index from copied ret structure

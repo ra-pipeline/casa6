@@ -467,8 +467,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
                 setControlsFromRecord( iterpars );
-                //TT mod 
-                //Int nSummaryFields = !state.FullSummary ? 6 : SIMinorCycleController::nSummaryFields;
                 Int nSummaryFields = !state.FullSummary ? 7 : SIMinorCycleController::nSummaryFields;
                 state.SummaryMinor.reformOrResize(casacore::IPosition(2, nSummaryFields ,0));
 
@@ -836,7 +834,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		//bool uss = SIMinorCycleController::useSmallSummaryminor(); // temporary CAS-13683 workaround
         //int nSummaryFields = uss ? 6 : SIMinorCycleController::nSummaryFields;
-                //int nSummaryFields = !state.FullSummary ? 6 : SIMinorCycleController::nSummaryFields;
                 int nSummaryFields = !state.FullSummary ? 7 : SIMinorCycleController::nSummaryFields;
         
 		if( cShp.nelements() != 2 || cShp[0] != nSummaryFields ||
@@ -866,17 +863,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				// swap out mapper id with multifield id
 				state.SummaryMinor( IPosition(2,4,cShp[1]+row) ) = immod;
 				// chunk id (channel/stokes)
-				// TT mod 2024.09.26
-				//state.SummaryMinor( IPosition(2,5,cShp[1]+row) ) = summary(IPosition(2,5,row));
 				state.SummaryMinor( IPosition(2,5,cShp[1]+row) ) = summary(IPosition(2,5,row));
-				// polarity id
+				// polarization id
 				state.SummaryMinor( IPosition(2,6,cShp[1]+row) ) = summary(IPosition(2,6,row));
 			} else {
 				// mapper id
 				state.SummaryMinor( IPosition(2,4,cShp[1]+row) ) = summary(IPosition(2,4,row));
 				// channel id
 				state.SummaryMinor( IPosition(2,5,cShp[1]+row) ) = summary(IPosition(2,5,row));
-				// polarity id
+				// polarization id
 				state.SummaryMinor( IPosition(2,6,cShp[1]+row) ) = summary(IPosition(2,6,row));
 				// cycle start iterations done
 				state.SummaryMinor( IPosition(2,7,cShp[1]+row) ) = state.IterDone + summary(IPosition(2,7,row));
