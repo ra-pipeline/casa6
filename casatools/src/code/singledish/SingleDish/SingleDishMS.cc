@@ -3416,7 +3416,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             if (bltype_idx == BaselineType_kSinusoid) {
               size_t nwave_size = fpar_mtx2.ncolumn();
               ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0);
-              for (size_t i = 0; i < nwave_size; ++i) {
+              for (size_t i = 1; i < nwave_size; ++i) {
                 ofs_csv << ';' << fpar_mtx2(ipol, i);
               }
               ofs_csv << ',';
