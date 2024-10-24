@@ -2221,8 +2221,8 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
   }
   { //DEBUG output
     os << LogIO::DEBUG1 << "spw ID = " << in_spw << LogIO::POST;
-    os << "Baseline Types = " << baseline_types << LogIO::POST;
-    os << "Max Orders:" << LogIO::POST;
+    os << LogIO::DEBUG1 << "Baseline Types = " << baseline_types << LogIO::POST;
+    os << LogIO::DEBUG1 << "Max Orders:" << LogIO::POST;
     map<size_t const, uint16_t>::iterator iter = max_orders.begin();
     while (iter != max_orders.end()) {
       os << LogIO::DEBUG1 << "- type " << (*iter).first << ": "
