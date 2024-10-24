@@ -725,8 +725,9 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
     tb.putcol('TIME', TIME)
     tb.putcol('ANTENNA_ID', ANTENNA_ID)
     tb.putcol('FEED_ID', FEED_ID)
+    tb.putcol('SPECTRAL_WINDOW_ID', SPECTRAL_WINDOW_ID)
     tb.putcol('INTERVAL', INTERVAL)
-    tb.putcol('TYPE', TYPE)
+    # Type 1 POWER(EL) Type 2 POWER(ZA)
     tb.putcol('NUM_POLY', NUM_POLY)
     #Fill gain row by row
     for i in range(len(GAIN)):
@@ -735,7 +736,14 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
             tb.putcell('GAIN', i, [GAIN[i],GAIN[i]])
         else:
             tb.putcell('GAIN', i, GAIN[i])
-    tb.putcol('SPECTRAL_WINDOW_ID', SPECTRAL_WINDOW_ID)
+        
+        # Convert Type to proper string
+        if TYPE[i] == '1':
+            TYPE[i] = 'POWER(EL)'
+        elif TYPE[i] == '2':
+            TYPE[i] = 'POWER(ZA)'
+
+    tb.putcol('TYPE', TYPE)
     tb.putcol('SENSITIVITY', SENSITIVITY)
     #tb.flush()
     tb.close()

@@ -44,49 +44,37 @@ data_copy = "dataCopy.ms"
 
 def compareGains(table, ref):
     # Compare the gain values
-        gains = []
-        tb.open(table+"/GAIN_CURVE")
-        for i in range(tb.nrows()):
-            gains.extend(tb.getcell('GAIN', i))
-        tb.close()
+    print("-----------------------------")
+    gains = []
+    tb.open(table+"/GAIN_CURVE")
+    for i in range(tb.nrows()):
+        gains.extend(tb.getcell('GAIN', i))
+    print('GEN COLS: ', tb.colnames())
+    print('GEN TYPE: ', tb.getcol('TYPE')[:10])
+    tb.close()
 
-        ref_gains = []
-        tb.open(ref+"/GAIN_CURVE")
-        for i in range(tb.nrows()):
-            cur = tb.getcell('GAIN', i)
-            ref_gains.extend(tb.getcell('GAIN', i))
-        tb.close()
+    ref_gains = []
+    tb.open(ref+"/GAIN_CURVE")
+    for i in range(tb.nrows()):
+        cur = tb.getcell('GAIN', i)
+        ref_gains.extend(tb.getcell('GAIN', i))
+    print('REF COLS: ', tb.colnames())
+    print('REF TYPE: ', tb.getcol('TYPE')[:10])
+    tb.close()
 
-        if len(ref_gains) != len(gains):
+
+    if len(ref_gains) != len(gains):
+        return False
+
+    for i in range(len(gains)):
+        #print("COMP: ", ref_gains[i]- gains[i])
+        #print("TRUTH: ", np.isclose(ref_gains[i], gains[i], atol=1e-6))
+        if not np.all(np.isclose(ref_gains[i], gains[i])):
+            print("REF AND REAL DIFFER: ", ref_gains[i], gains[i])
             return False
 
-        for i in range(len(gains)):
-            #print("COMP: ", ref_gains[i]- gains[i])
-            #print("TRUTH: ", np.isclose(ref_gains[i], gains[i], atol=1e-6))
-            if not np.all(np.isclose(ref_gains[i], gains[i])):
-                print("REF AND REAL DIFFER: ", ref_gains[i], gains[i])
-                return False
+    return True
 
-        return True
-
-def compareTsys(table, ref):
-    # Compare the tsys values
-        tb.open(table+"/SYSCAL")
-        sys = tb.getcol("TSYS")
-        tb.close()
-
-        tb.open(ref+"/SYSCAL")
-        ref_sys = tb.getcol("TSYS")
-        tb.close()
-
-        if len(ref_sys) != len(sys):
-            return False
-
-        for i in range(len(sys)):
-            if not np.all(np.isclose(ref_sys[i], sys[i])):
-                return False
-
-        return True
 
 class appendantab_test(unittest.TestCase):
 
@@ -122,7 +110,7 @@ class appendantab_test(unittest.TestCase):
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=True)
 
         # compare to ref syscal and gain_curve table
-        self.assertTrue(compareTsys(append_data, evn_ref))
+        self.assertTrue(th.compTables(evn_ref+'/SYSCAL', append_data+'/SYSCAL', []))
         self.assertTrue(compareGains(append_data, evn_ref))
 
     def test_appendGainCurve(self):
@@ -132,6 +120,7 @@ class appendantab_test(unittest.TestCase):
         # make sure SYSCAL wasn't created
         self.assertFalse(os.path.exists(append_data + "/SYSCAL"))
         self.assertTrue(compareGains(append_data, evn_ref))
+        self.assertTrue(th.compTables(evn_ref+'/GAIN_CURVE', append_data+'/GAIN_CURVE', ['GAIN']))
 
     def test_appendSysCal(self):
         """ Test appending just the SYSCAL table """
@@ -140,8 +129,8 @@ class appendantab_test(unittest.TestCase):
         # make sure GAIN_CURVE wasn't created
         self.assertFalse(os.path.exists(append_data + "/GAIN_CURVE"))
 
-        # compare to ref gain_curve table
-        self.assertTrue(compareTsys(append_data, evn_ref))
+        # compare to ref SYSCAL table
+        self.assertTrue(th.compTables(evn_ref+'/SYSCAL', append_data+'/SYSCAL', []))
 
     #@unittest.skip("Will develop more on tarball")
     def test_appendToExistingSyscal(self):
