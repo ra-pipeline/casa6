@@ -160,12 +160,6 @@ def appendantab(vis=None, outvis=None, antab=None,
     ant_names = msmd.antennastations()
     n_band = len(msmd.bandwidths())
     spws = msmd.spwfordatadesc()
-
-    # is gc_begin even needed?
-    gc_begin = msmd.timerangeforobs(0)['begin']['m0']['value'] * 86400
-    gc_end = msmd.timerangeforobs(0)['end']['m0']['value'] * 86400
-    gc_interval = gc_end - gc_begin
-    gc_time = (gc_begin + gc_end) / 2
     msmd.close()
 
     # get start time and end time from ms
@@ -185,7 +179,7 @@ def appendantab(vis=None, outvis=None, antab=None,
     # run the antab parsing and table filling
     shutil.copytree(vis, outvis)
     antab_interp(vis, outvis, antab, ant_names, n_band, spws,
-                    gc_interval, gc_time, first_time, last_time,
+                    first_time, last_time,
                     append_tsys, append_gc, overwrite)
 
 
@@ -626,7 +620,7 @@ def process_gc(infp, keys, pols, data, ant_names):
     return
 
 def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
-                    gc_interval, gc_time, first_time, last_time,
+                    first_time, last_time,
                     append_tsys, append_gc, overwrite):
     pols = []
     data = TSysTable()
@@ -658,9 +652,9 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
     if append_tsys: 
         create_syscal_subtable(data, outvis, spws, overwrite)
     if append_gc: 
-        create_gaincurve_subtable(data_gc, outvis, spws, gc_interval, gc_time, overwrite)
+        create_gaincurve_subtable(data_gc, outvis, spws, overwrite)
 
-def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrite):
+def create_gaincurve_subtable(data, outvis, spws, overwrite):
     # If overwriting and subtable exists
     if overwrite and os.path.exists(f'{outvis}/GAIN_CURVE'):
         print("Overwriting existint GAIN_CURVE subtable")
@@ -680,6 +674,13 @@ def create_gaincurve_subtable(data, outvis, spws, gc_interval, gc_time, overwrit
     NUM_POLY = []
     GAIN = []
     SENSITIVITY = [[],[]]
+
+    # Get interval information from the observation table instead of meta-data
+    tb.open(f'{outvis}/OBSERVATION')
+    time_range = tb.getcol("TIME_RANGE")
+    gc_interval = (time_range[1] - time_range[0])[0]
+    gc_time = np.mean(time_range)
+    tb.close()
 
     # Fill the arrays
     for i in range(len(data.antenna_no)):

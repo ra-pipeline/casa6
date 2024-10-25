@@ -49,8 +49,7 @@ def compareGains(table, ref):
     tb.open(table+"/GAIN_CURVE")
     for i in range(tb.nrows()):
         gains.extend(tb.getcell('GAIN', i))
-    print('GEN COLS: ', tb.colnames())
-    print('GEN TYPE: ', tb.getcol('TYPE')[:10])
+    time_new = tb.getcol('TIME')
     tb.close()
 
     ref_gains = []
@@ -58,10 +57,9 @@ def compareGains(table, ref):
     for i in range(tb.nrows()):
         cur = tb.getcell('GAIN', i)
         ref_gains.extend(tb.getcell('GAIN', i))
-    print('REF COLS: ', tb.colnames())
-    print('REF TYPE: ', tb.getcol('TYPE')[:10])
+    time_orig = tb.getcol('TIME')
+    interval_orig = tb.getcol('INTERVAL')
     tb.close()
-
 
     if len(ref_gains) != len(gains):
         return False
