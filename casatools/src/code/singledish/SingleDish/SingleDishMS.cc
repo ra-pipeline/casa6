@@ -3322,7 +3322,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             ofs_txt << endl;
 
             Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
-            Matrix<Int> fpar_mtx2 = fpar_mtx[0][ipol];
+            //Matrix<Int> fpar_mtx2 = fpar_mtx[0][ipol];
+            Matrix<Int> fpar_mtx2 = fpar_mtx;
             Matrix<Float> rms_mtx2 = rms_mtx[0][ipol];
             string bltype_name;
             string blparam_name = "order";
@@ -3340,19 +3341,13 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             }
             if(bltype_idx == BaselineType_kSinusoid){
               ofs_txt << "Baseline parameters  Function = "
-                      << bltype_name << "  " << blparam_name << " = ";
-              Matrix<Int> fpar_mtx3 = fpar_mtx;
-              size_t nwave_size = fpar_mtx3.ncolumn();
-              for (size_t num = 0; num < nwave_size; ++num) {
-                ofs_txt << fpar_mtx3(ipol, num) << " ";
-              }
-              ofs_txt << endl;
+                      << bltype_name << "  " << blparam_name << " = "
+                      << fpar_mtx2.row(ipol) << endl;
             }
             else{
               ofs_txt << "Baseline parameters  Function = "
                       << bltype_name << "  " << blparam_name << " = "
-                      << fpar_mtx2(0, 0) << endl;
-              
+                      << fpar_mtx2(ipol, 0) << endl; 
             }
             ofs_txt << endl;
             ofs_txt << "Results of baseline fit" << endl;
