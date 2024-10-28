@@ -1,18 +1,6 @@
-from numba import jit
-import numpy as np
-import scipy.optimize as opt
-from scipy.interpolate import *
-from scipy import ndimage
-import scipy
 import os
-import pylab as pl
-
-plt = pl
-import pdb
-
-from math import *
-
-from typing import Tuple, List, Union, Optional
+import numpy as np
+import numba as nb
 import casatools
 import time
 
@@ -23,203 +11,156 @@ qa = casatools.quanta()
 ia = casatools.image()
 im = casatools.imager()
 
+@nb.njit(cache=True)
+def populate_grid(uvw, stokesI, uvgrid, uvgrid_npt, deltau, deltav, npix):
+    for ii in range(len(uvw[0])):
+        uidx = int(np.round(uvw[0][ii]//deltau + npix//2))
+        vidx = int(np.round(uvw[1][ii]//deltav + npix//2))
 
-def func2(x, a, b, c):
-    return a * x * x + b * x + c
+        uvgrid[uidx, vidx] += stokesI[ii]
+        uvgrid_npt[uidx, vidx] += 1
+
+    return uvgrid, uvgrid_npt
 
 
-def interpol(ms, pol, channel, minuval, maxuval, step, doFlag=True):
-    MS = ms
-    tb.done()
-    tb.open(MS)
+def mad(inpdat):
+    """
+    Calculate the STD via MAD for the input data
+
+    Inputs:
+    inpdat      Input numpy array
+
+    Returns:
+    std         Calculate the std via mad
+    """
+
+    med = np.median(inpdat)
+    mad = np.median(np.abs(inpdat - med))
+
+    return 1.4826 * mad
+
+
+def msuvbin_to_uvgrid(ms, npix):
+    tb.open(ms)
     uvw = tb.getcol('UVW')
-    u = uvw[0]
-    v = uvw[1]
-    minval = minuval
-    maxval = maxuval
+    data = tb.getcol('DATA')
+    tb.close()
 
-    npoint = int(np.sqrt(len(v)))
-    tdata = tb.getcol('DATA')
-    if (doFlag):
-        flg = tb.getcol('FLAG')
-    tb.done()
+    umin, umax = np.min(uvw[0]), np.max(uvw[0])
+    vmin, vmax = np.min(uvw[1]), np.max(uvw[1])
+    wmin, wmax = np.min(uvw[2]), np.max(uvw[2])
 
-    data_0 = tdata[pol][channel]
-    # print( 'length of data! ', len(data_0))
-    u = u[flg[pol, channel, :] == False]
-    v = v[flg[pol, channel, :] == False]
-    data_0 = np.abs(data_0)
-    data_0 = data_0[flg[pol, channel, :] == False]
-    # print( minval)
-    # print( maxval)
+    uvals = np.linspace(umin, umax, npix)
+    vvals = np.linspace(vmin, vmax, npix)
 
-    # print( step)
+    deltau = uvals[1] - uvals[0]
+    deltav = vvals[1] - vvals[0]
 
-    # TXI = np.linspace(maxval, minval, step)
-    # TYI = np.linspace(minval, maxval, step)
-    # print TYI
-    XI, YI = np.mgrid[minval:maxval:step, minval:maxval:step]
-    grid = griddata((u, v), data_0, (XI, YI), method='nearest')
-    A = np.zeros([npoint, npoint])
-    # mirror flip over the x-axis
-    if (A.shape == grid.shape):
-        A[:, ::-1] = grid
-    else:
-        A[:-1, -1:0:-1] = grid
+    uvgrid = np.zeros((npix, npix), dtype=np.complex128)
+    uvgrid_npt = np.zeros((npix, npix), dtype=int)
 
-    # print (A)
-    # print (A.shape)
-    A = np.rot90(A)
-    # A = np.rot90(A)
-    # A = np.rot90(A)
-    # print( 'interpolation complete')
-    plt.imshow(A)
-    return A
+    stokesI = 0.5*(data[0] + data[1])
+    stokesI = np.squeeze(stokesI)
+
+    uvgrid, uvgrid_npt = populate_grid(uvw, stokesI, uvgrid, uvgrid_npt, deltau, deltav, npix)
+    # Average per uv cell
+    idx = np.where(uvgrid_npt != 0)
+    uvgrid[idx] = uvgrid[idx]/uvgrid_npt[idx]
+
+    return uvgrid, uvgrid_npt
 
 
-def gradient(grid):
-    grad = np.array(np.gradient(grid))
 
-    return grad
+def calc_radial_profile(uvgrid, deltau, deltav, doplot=False):
+    """
+    Calculate the annular average of the uvgrid for every radius,
+    and fit the 1D radial profile with a polynomial.
+    """
 
+    nbin = 10
 
-def get_info(grid):
-    return np.mean(grid), np.std(grid), np.max(grid), np.min(grid)
+    npixx, npixy = uvgrid.shape[0], uvgrid.shape[1]
+    cx, cy = npixx//2, npixy//2
 
+    print(f"npixx {npixx}, npixy {npixy}, centerx {cx} centery {cy}")
 
-def locate_von(grid, radius=1, scale=0.3):
-    flagpoints = []
-    gridpoints = []
-    npoints = len(grid)
-    gradients = gradient(grid.data)
-    du = gradients[0]
-    dv = gradients[1]
-    th = np.sqrt(np.max(du) * np.max(du) + np.max(dv) * np.max(dv))
+    # Generate grid of radii
+    x = np.arange(npixx) - cx
+    y = np.arange(npixy) - cy
+    rad = np.sqrt(x**2 + y**2).astype(int)
 
-    scale = th * scale
-    radius = int(radius)
-    for i in range(int(radius), int(npoints - radius)):
-        for j in range(int(radius), int(npoints - radius)):
-            if (grid.mask[i, j] == False):
-                du_up = du[i + radius][j]
-                du_down = du[i - radius][j]
-                dv_up = dv[i][j + radius]
-                dv_down = dv[i][j - radius]
+    yy, xx = np.meshgrid(x, y)
+    radgrid = np.sqrt(xx**2 + yy**2).astype(int)
 
-                if ((np.abs(du_up) > scale) or (np.abs(du_down) > scale) or (np.abs(dv_up) > scale) or (
-                        np.abs(dv_down) > scale)):
-                    if ((np.sign(du_up) == -1 * np.sign(du_down)) or (np.sign(dv_up) == -1 * np.sign(dv_down))):
-                        flagpoints.append(grid[i][j])
-                        gridpoints.append((i, j))
+    print(f"x shape {x.shape}, y shape {y.shape}, rad shape {rad.shape}")
+    print(f"x min {x.min()}, x max {x.max()}")
+    print(f"y min {y.min()}, y max {y.max()}")
+    print(f"rad min {rad.min()}, rad max {rad.max()}")
 
-    return flagpoints, gridpoints
+    # Create log-spaced annuli to account for reducing UV coverage with radius
+    # Minimum annulus is 5px
+    annuli = np.logspace(np.log10(5), np.log10(rad.max()), nbin)
+    annuli = np.round(annuli).astype(int)
 
+    radial_mean = np.zeros(nbin)
+    radial_mad = np.zeros(nbin)
 
-#############################
-# mark plane with radial method
-def selfmarkplane_radial(a, f, w, sigma):
-    npoints = int(a.shape[0] / 2)
-    radamp = np.zeros(npoints)
-    radamp2 = np.zeros(npoints)
-    radwght = np.zeros(npoints)
-    xval = np.array(range(npoints), dtype='float')
+    ann_min = 0
+    ann_max = 0
+    for idx, ann in enumerate(annuli):
+        ann_max = ann_min + ann
+        #print(f"ann_min {ann_min} ann_max {ann_max}")
 
-    diff = a
-    diff[f] = 0.0
+        ridx = np.where((radgrid >= ann_min) & (radgrid < ann_max))
+        #print(ridx)
+        uvgrid_sel = uvgrid[ridx]
+        uvgrid_sel = uvgrid_sel[np.abs(uvgrid_sel) != 0]
 
-    for k in range(360):
-        for r in range(npoints):
-            x = int(r * np.cos(k * np.pi / 180.))
-            y = int(r * np.sin(k * np.pi / 180.))
-            if (np.abs(diff[x + npoints, y + npoints]) > 0.0):
-                radamp[r] += np.abs(diff[x + npoints, y + npoints])
-                radamp2[r] += np.abs(diff[x + npoints, y + npoints]) * np.abs(diff[x + npoints, y + npoints])
-                radwght[r] += 1
-    radamp[radwght != 0] = radamp[radwght != 0] / radwght[radwght != 0]
-    radamp2[radwght != 0] = radamp2[radwght != 0] / radwght[radwght != 0]
-    # wei debugging cas-13324
-    sig = np.sqrt(np.abs(radamp2 - radamp * radamp))
-    xvalnz = xval[sig != 0.0]
-    if (len(xvalnz) == 0):
-        # print('no non zero for this chan and pol')
-        return;
-    signz = sig[sig != 0.0]
-    sig = np.interp(xval, xvalnz, signz)
-    xvalnz = xval[radamp != 0]
-    radampnz = radamp[radamp != 0]
-    fitnz = opt.curve_fit(func2, xvalnz, radampnz)
-    radfit = func2(xval, fitnz[0][0], fitnz[0][1], fitnz[0][2])
+        if len(uvgrid_sel) == 0:
+            radial_mean[idx] = 0
+            radial_mad[idx] = 0.
+        else:
+            radial_mean[idx] = np.mean(uvgrid_sel)
+            radial_mad[idx] = mad(uvgrid_sel)
 
-    for y in range(npoints * 2):
-        for x in range(npoints * 2):
-            # sweep over all points
-            # if points are not already flagged
-            if (not f[x, y]):
-                r = int(np.sqrt((y - npoints) * (y - npoints) + (x - npoints) * (x - npoints)))
+        ann_min += ann
 
-                if (r < npoints and np.abs(diff[x, y]) > (radfit[r] + sigma * sig[r])):
-                    a[x, y] = 0
-                    w[x, y] = 0
-                    f[x, y] = True
+    if doplot:
+        import matplotlib.pyplot as plt
+
+        fig, ax = plt.subplots(figsize=(20,10))
+        ax.plot(annuli * deltau, radial_mean, '-o')
+        ax.fill_between(annuli*deltau, radial_mean-radial_mad, radial_mean+radial_mad, alpha=0.5)
+        ax.set_xlabel('Radius (lambda)')
+        ax.set_ylabel('Intensity (Jy)')
+        ax.set_title('Radial Mean')
+        plt.tight_layout()
+
+        plt.savefig('radprof.jpg', bbox_inches='tight')
+
+        fig, ax = plt.subplots(1, 1, figsize=(30,10))
+        ax.imshow(np.abs(uvgrid), origin='lower', vmin=0, vmax=1e-3)
+        ax.set_title('UV grid')
+        plt.tight_layout()
+        plt.savefig('uvgrid.jpg', bbox_inches='tight')
 
 
-# mark plane with itself through vectorization implementation
-def selfmarkplane_radial_vectorized(a, f, w, sigma):
-    npoints = a.shape[0] // 2
+    print(f"pre flag non-zero points {np.count_nonzero(uvgrid)}")
+    # Flag the data
+    ann_min = 0
+    ann_max = 0
+    for idx, ann in enumerate(annuli):
+        ann_max = ann_min + ann
+        #print(f"ann_min {ann_min} ann_max {ann_max}")
 
-    abs_diff = np.abs(a)
-    abs_diff = np.where(f, 0.0, abs_diff)
+        ridx = np.where((radgrid >= ann_min) & (radgrid < ann_max))
+        uvgrid_sel = uvgrid[ridx]
 
-    diff_squared = abs_diff ** 2
+        flagidx = np.where(np.abs(uvgrid_sel) > radial_mean[idx] + 5*radial_mad[idx])
+        uvgrid_sel[flagidx] = 0
 
-    radians = np.arange(360) * np.pi / 180.
-    radii = np.arange(npoints)
-
-    x_matrix = np.outer(np.cos(radians), radii).astype(int)
-    y_matrix = np.outer(np.sin(radians), radii).astype(int)
-
-    x_matrix_plus_npoints = x_matrix + npoints
-    y_matrix_plus_npoints = y_matrix + npoints
-    abs_diff[x_matrix_plus_npoints, y_matrix_plus_npoints]
-    radamp = np.sum(abs_diff[x_matrix_plus_npoints, y_matrix_plus_npoints], axis=0)
-    radamp2 = np.sum(diff_squared[x_matrix_plus_npoints, y_matrix_plus_npoints], axis=0)
-    radwght = np.sum(abs_diff[x_matrix_plus_npoints, y_matrix_plus_npoints] != 0, axis=0)
-
-    radwghtnz_indices = radwght != 0
-    radwghtnz = radwght[radwghtnz_indices]
-    radamp[radwghtnz_indices] /= radwghtnz
-    radamp2[radwghtnz_indices] /= radwghtnz
-    # wei debugging cas-13324
-    sig = np.sqrt(np.abs(radamp2 - radamp ** 2))
-    signz_indices = sig != 0.0
-    xval = np.arange(npoints).astype(float)
-    xvalnz = xval[signz_indices]
-    if (len(xvalnz) == 0):
-        # print('no non zero for this chan and pol')
-        return;
-
-    signz = sig[signz_indices]
-    sig = np.interp(xval, xvalnz, signz)
-
-    radampnz_indices = radamp != 0
-    xvalnz = xval[radampnz_indices]
-    radampnz = radamp[radampnz_indices]
-    fitnz = opt.curve_fit(func2, xvalnz, radampnz)
-
-    radfit = func2(xval, fitnz[0][0], fitnz[0][1], fitnz[0][2])
-
-    fz_indices = np.argwhere(f[:a.shape[0], :a.shape[0]] == 0)
-    fz_indices_x = fz_indices[:, 0]
-    fz_indices_y = fz_indices[:, 1]
-    r_vals = np.sqrt((fz_indices_x - npoints) ** 2 + (fz_indices_y - npoints) ** 2).astype(int)
-    r_vals_capped = np.clip(r_vals, None, npoints - 1)  # needed since np.logical_and does not short circuit
-    zero_indices = np.logical_and(r_vals < npoints, abs_diff[fz_indices_x, fz_indices_y] > (
-                radfit[r_vals_capped] + sigma * sig[r_vals_capped]))
-    final_fz_indices_x = fz_indices_x[zero_indices]
-    final_fz_indices_y = fz_indices_y[zero_indices]
-    a[final_fz_indices_x, final_fz_indices_y] = 0
-    w[final_fz_indices_x, final_fz_indices_y] = 0
-    f[final_fz_indices_x, final_fz_indices_y] = True
+    print(f"post flag non-zero points {np.count_nonzero(uvgrid)}")
+    return uvgrid, radial_mean, radial_mad
 
 
 def flagViaBin_radial(binnedvis="", improveImp=True, sigma=5):
@@ -229,336 +170,66 @@ def flagViaBin_radial(binnedvis="", improveImp=True, sigma=5):
     # msuvbinkey.keys()
     # Out[5]: dict_keys(['csys', 'nchan', 'npol', 'numvis', 'nx', 'ny', 'sumweight'])
 
+    # in radian
+    dra = msuvbinkey['csys']['direction0']['cdelt'][0]
+    ddec = msuvbinkey['csys']['direction0']['cdelt'][1]
+
     nx = msuvbinkey['nx']
     ny = msuvbinkey['ny']
-    npoints = min(nx, ny)
 
+    # in radian
+    ra_extent = dra*nx
+    dec_extent = ddec*ny
+
+    # in Lambda
+    deltau = 1./ra_extent
+    deltav = 1./dec_extent
+
+    npol = msuvbinkey['npol']
     nchan = msuvbinkey['nchan']
 
-    for c in range(nchan):
-
-        dat = tb.getcolslice('DATA', [0, c], [1, c], [1, 1])
-        flg = tb.getcolslice('FLAG', [0, c], [1, c], [1, 1])
-        wgt = tb.getcolslice('WEIGHT_SPECTRUM', [0, c], [1, c], [1, 1])
-
-        of = np.sum(flg[:, 0, :])
-
-        for k in range(2):
-
-            a = dat[k, 0, :].reshape([npoints, npoints])
-            f = flg[k, 0, :].reshape([npoints, npoints])
-            w = wgt[k, 0, :].reshape([npoints, npoints])
-
-            if not improveImp:
-                selfmarkplane_radial(a, f, w, sigma)
-            else:
-                selfmarkplane_radial_vectorized(a, f, w, sigma)
-
-        tb.putcolslice('DATA', dat, [0, c], [1, c])
-        tb.putcolslice('FLAG', flg, [0, c], [1, c])
-        tb.putcolslice('WEIGHT_SPECTRUM', wgt, [0, c], [1, c])
-
-    tb.clearlocks()
-    tb.done()
-
-
-# mark plane with
-def meanregion(a, af, x, y, supp, ignorepoint=False):
-    if (ignorepoint):
-        f = np.array(af, copy=True)
-        f[x, y] = True
-    else:
-        f = af
-    if (len(af) == 0):
-        f = np.abs(a) != 0.0
-        f = f == False
-    nx, ny = a.shape
-    minx = x - supp if ((x - supp) > 0) else 0
-    xsub = supp - (minx - x - supp)
-    miny = y - supp if ((y - supp) > 0) else 0
-    ysub = supp - (miny - y - supp)
-    maxx = x + supp if ((x + supp) < (nx - 1)) else nx - 1
-    maxy = y + supp if ((y + supp) < (ny - 1)) else ny - 1
-
-    #    print 'minx etc', minx, maxx, miny, maxy
-    npoin = np.sum(f[minx:maxx, miny:maxy] == False)
-    fcopy = np.array(f[minx:maxx, miny:maxy], copy=True)
-    meanval = 0.0;
-    stdval = 0.0
-    if (npoin > 5):
-
-        acopy = np.abs(a[minx:maxx, miny:maxy])
-
-        meanval = np.mean(acopy[fcopy == False])
-
-        medianval = np.median(acopy[fcopy == False])
-        if (meanval > 3 * medianval):
-            acopy[acopy > 4 * medianval] = 0.0
-            fcopy[acopy > 4 * medianval] = True
-            meanval = np.mean(acopy[fcopy == False])
-
-        stdval = np.std(acopy[fcopy == False])
-
-    return npoin, meanval, stdval, xsub, ysub, np.abs(a[minx:maxx, miny:maxy]), fcopy
-
-
-@jit(nopython=True, nogil=True, cache=True)
-def _mean_median_numba(data, flags):
-    """Compute median of non-flagged values in `data`."""
-    values = np.empty(data.size, data.dtype)
-    n = np.int64(0)
-    for idx in np.ndindex(data.shape):
-        if not flags[idx]:
-            values[n] = data[idx]
-            n += 1
-    if n == 0:
-        return np.nan, np.nan, np.nan
-    else:
-        return np.median(values[:n]), np.mean(values[:n]), np.std(values[:n])
-
-
-def selfmarkplane_regionalMean(a, f, w, sizeRegion, sigma, ignorPoint):
-    npoints = a.shape[0] // 2
-    diff = np.abs(a)
-    diff = np.where(f, 0.0, diff)
-
-    for y in range(npoints * 2):
-        for x in range(npoints * 2):
-            if (not f[x, y]):
-                npoin, meanval, stdval, xsub, ysub, areg, freg = meanregion(diff, f, x, y, sizeRegion, ignorPoint)
-                if (npoin > 5 and np.abs(diff[x, y]) > np.abs(meanval + sigma * stdval)):
-                    a[x, y] = 0
-                    w[x, y] = 0
-                    f[x, y] = True
-
-
-@jit(nopython=True, nogil=True, cache=True)
-def selfmarkplane_regionalMean_withNumba(a, f, w, sizeRegion, sigma, ignorPoint):
-    npoints = a.shape[0] // 2
-    diff = np.where(f, 0.0, np.abs(a))
-    nx, ny = diff.shape
-
-    for y in range(npoints * 2):
-        for x in range(npoints * 2):
-            # deep copy
-            if (not f[x, y]):
-                af = f.copy()
-                # af = np.array(f, copy=True)
-                if ignorPoint:
-                    af[x, y] = True
-
-                minx = x - sizeRegion if ((x - sizeRegion) > 0) else 0
-                xsub = sizeRegion - (minx - x - sizeRegion)
-                miny = y - sizeRegion if ((y - sizeRegion) > 0) else 0
-                ysub = sizeRegion - (miny - y - sizeRegion)
-                maxx = x + sizeRegion if ((x + sizeRegion) < (nx - 1)) else nx - 1
-                maxy = y + sizeRegion if ((y + sizeRegion) < (ny - 1)) else ny - 1
-
-                f_extract = af[minx:maxx, miny:maxy]
-                diff_extract = diff[minx:maxx, miny:maxy]
-                # np_weiDebug = np.sum(f_extract==False)
-                npoin = np.int64(0)
-                for idx1 in np.ndindex(f_extract.shape):
-                    if f_extract[idx1] == False:
-                        npoin = npoin + 1
-
-                meanval_numba = 0.0
-
-                if (npoin > 5):
-
-                    # numba implementation for fast performance
-                    medianval_numba, meanval_numba, stdval_numba = _mean_median_numba(diff_extract, f_extract)
-                    if (meanval_numba > 3 * medianval_numba):
-                        for idx in np.ndindex(diff_extract.shape):
-                            if diff_extract[idx] > 4 * medianval_numba:
-                                diff_extract[idx] = 0.0
-                                f_extract[idx] = True
-                        medianval_numba, meanval_numba, stdval_numba2 = _mean_median_numba(diff_extract, f_extract)
-
-                if (npoin > 5 and np.abs(diff[x, y]) > np.abs(meanval_numba + sigma * stdval_numba)):
-                    a[x, y] = 0
-                    w[x, y] = 0
-                    f[x, y] = True
-
-
-def flagViaBin_regionalMean(binnedvis="", improveImp=True, sizeRegion=20, sigma=5, ignorPoint=True):
-    tb.open(binnedvis, nomodify=False)
-    msuvbinkey = tb.getkeyword('MSUVBIN')
-
-    nx = msuvbinkey['nx']
-    ny = msuvbinkey['ny']
     npoints = min(nx, ny)
 
-    nchan = msuvbinkey['nchan']
-    npol = msuvbinkey['npol']
+    print(f"nx {nx}, ny {ny}, npol {npol}, nchan {nchan}, npoints {npoints}")
+    print(f"dra {dra} ddec {ddec} ra_extent {ra_extent} dec_extent {dec_extent} deltau {deltau} deltav {deltav}")
 
-    for c in range(nchan):
-        tic = time.time()
-        dat = tb.getcolslice('DATA', [0, c], [1, c], [1, 1])
-        flg = tb.getcolslice('FLAG', [0, c], [1, c], [1, 1])
-        wgt = tb.getcolslice('WEIGHT_SPECTRUM', [0, c], [1, c], [1, 1])
-        of = np.sum(flg[:, 0, :])
-
-        for k in range(npol):
-
-            a = dat[k, 0, :].reshape([npoints, npoints])
-            f = flg[k, 0, :].reshape([npoints, npoints])
-            w = wgt[k, 0, :].reshape([npoints, npoints])
-
-            if improveImp:
-                selfmarkplane_regionalMean_withNumba(a, f, w, sizeRegion, sigma, ignorPoint)
-            else:
-                selfmarkplane_regionalMean(a, f, w, sizeRegion, sigma, ignorPoint)
-
-    tb.clearlocks()
-    tb.done()
-
-
-def selfmarkplane_gradient(dat, f, radius=1,scale=0.3):
-    a = np.ma.array(np.abs(dat), mask=f)
-    flgp, gridp = locate_von(a, radius,scale)
-
-    for k in range(len(gridp)):
-        (x, y) = gridp[k]
-        dat[x, y] = 0.0
-        f[x, y] = True
-
-
-def selfmarkplane_gradient_vectorized(dat, f, radius=1, scales=0.3):
-    abs_dat = np.where(f, 0.0, np.abs(dat))
-    npoints = len(abs_dat)
-
-    gradients = np.gradient(abs_dat)
-
-    du = gradients[0]
-    dv = gradients[1]
-    th = np.sqrt(np.max(du) * np.max(du) + np.max(dv) * np.max(dv))
-    scale = th * scales
-    radius = int(radius)
-
-    x = np.linspace(0, npoints - 1, npoints)
-    y = np.linspace(0, npoints - 1, npoints)
-    x_index_array, y_index_array = np.meshgrid(x, y)
-    x_index_array = x_index_array.astype(int)
-    y_index_array = y_index_array.astype(int)
-
-    x_index_array_right = np.where(x_index_array + radius > npoints - 1, npoints - 1, x_index_array + radius).astype(
-        int)
-    x_index_array_left = np.where(x_index_array - radius < 0, 0, x_index_array - radius).astype(int)
-    y_index_array_up = np.where(y_index_array + radius > npoints - 1, npoints - 1, y_index_array + radius).astype(int)
-    y_index_array_down = np.where(y_index_array - radius < 0, 0, y_index_array - radius).astype(int)
-
-    condition1 = np.logical_or(abs_dat[y_index_array, x_index_array_right] > scale,
-                               abs_dat[y_index_array, x_index_array_left] > scale)
-    condition1 = np.logical_or(condition1, abs_dat[y_index_array_up, x_index_array] > scale)
-    condition1 = np.logical_or(condition1, abs_dat[y_index_array_down, x_index_array] > scale)
-
-    condition2 = np.logical_or(
-        np.sign(abs_dat[y_index_array_up, x_index_array]) == -1 * np.sign(abs_dat[y_index_array_down, x_index_array]),
-        np.sign(abs_dat[y_index_array, x_index_array_left]) == -1 * np.sign(
-            abs_dat[y_index_array, x_index_array_right]))
-
-    condition = np.logical_and(condition1, condition2)
-
-    dat = np.where(condition, gradients, dat)
-    f = np.where(condition, True, f)
-
-
-def flagViaBin_gradient(binnedvis="", improveImp=True, radius=1, sigma=0.3):
-    tb.open(binnedvis, nomodify=False)
-    msuvbinkey = tb.getkeyword('MSUVBIN')
-    # msuvbinkey.keys()
-    # Out[5]: dict_keys(['csys', 'nchan', 'npol', 'numvis', 'nx', 'ny', 'sumweight'])
-
-    nx = msuvbinkey['nx']
-    ny = msuvbinkey['ny']
-    npol = msuvbinkey['npol']
-
-    flg = tb.getcol('FLAG')
     dat = tb.getcol('DATA')
-    wgt = tb.getcol('WEIGHT_SPECTRUM')
-    for k in range(npol):
-        a = dat[k, 0, :].reshape([ny, nx])
-        f = flg[k, 0, :].reshape([ny, nx])
-        w = wgt[k, 0, :].reshape([ny, nx])
+    print(f"Data shape {dat.shape}")
 
-        if improveImp:
-            selfmarkplane_gradient_vectorized(a, f, radius, sigma)
-        else:
-            selfmarkplane_gradient(a, f, radius, sigma)
+    for pol in range(npol):
+        for chan in range(nchan):
 
-    tb.putcol('DATA', dat)
-    tb.putcol('FLAG', flg)
-    tb.putcol('WEIGHT_SPECTRUM', wgt)
+            dat = tb.getcolslice('DATA', [pol, chan], [pol, chan], [1, 1])
+            flg = tb.getcolslice('FLAG', [pol, chan], [pol, chan], [1, 1])
+            wgt = tb.getcolslice('WEIGHT_SPECTRUM', [pol, chan], [pol, chan], [1, 1])
 
-    tb.clearlocks()
-    tb.done()
+            print(f"pol {pol}, chan {chan}")
+            print(f"data shape {dat.shape}, flag shape {flg.shape}, weight shape {wgt.shape}")
+            input()
 
+            if dat.size == 0 or flg.size == 0 or wgt.size == 0:
+                print(f"Zero size array read. Skipping.")
+                continue
 
-def selfmarkplane_median(dat, f, templ, sigma):
-    a = np.ma.array(np.abs(dat), mask=f)
-    meda = np.ma.median(a)
-    medt = np.ma.median(np.ma.array(templ, mask=a.mask))
-    rms = np.ma.std(np.ma.array(templ, mask=a.mask)) * meda / medt
-    diff = np.ma.abs(a - templ * meda / medt)
-    f[diff > sigma * rms] = True
-    dat[f] = 0.0
+            dat_grid = dat[pol, chan, :].reshape([npoints, npoints])
+            flg_grid = flg[pol, chan, :].reshape([npoints, npoints])
+            wgt_grid = wgt[pol, chan, :].reshape([npoints, npoints])
 
+            # Flag the data as necessary
+            dat_grid = dat_grid * ~flg_grid
 
-def selfmarkplane_median_vectorized(dat, f, templ, sigma):
-    # Suppress/hide the warning
-    np.seterr(invalid='ignore')
-    abs_dat = np.where(f, 0.0, np.abs(dat))
-    meda = np.median(abs_dat)
-    medt = np.where(f, 0.0, np.median(templ))
-    rms = np.where(f, 0.0, np.std(templ) * meda / medt)
-    diff = np.abs(abs_dat - templ * meda / medt)
-    f = np.where(diff > sigma * rms, True, f)
-    dat = np.where(f, 0, dat)
+            uvgrid, radial_mean, radial_mad = calc_radial_profile(dat_grid, deltau, deltav, doplot=True)
 
+            print(f"dat_grid shape {dat_grid.shape}, flg_grid shape {flg_grid.shape}, wgt_grid shape {wgt_grid.shape}")
 
-def flagViaBin_median(binnedvis="", improveImp=True, sigma=5):
-    tb.open(binnedvis, nomodify=False)
-    msuvbinkey = tb.getkeyword('MSUVBIN')
-    # msuvbinkey.keys()
-    # Out[5]: dict_keys(['csys', 'nchan', 'npol', 'numvis', 'nx', 'ny', 'sumweight'])
+            # Do the flagging and write back
 
-    nx = msuvbinkey['nx']
-    ny = msuvbinkey['ny']
-    nchan = msuvbinkey['nchan']
-    npol = msuvbinkey['npol']
+            tb.putcolslice('DATA', dat, [pol, chan], [pol, chan])
+            tb.putcolslice('FLAG', flg, [pol, chan], [pol, chan])
+            tb.putcolslice('WEIGHT_SPECTRUM', wgt, [pol, chan], [pol, chan])
 
-    uvw = tb.getcol('UVW')
-    tb.clearlocks()
-    tb.done()
-    minu = np.min(uvw[0, :])
-    maxu = np.max(uvw[0, :])
-    step = uvw[0, 1] - uvw[0, 0]
-
-    templ = np.zeros([2, ny, nx])
-
-    templ[0, :, :] = interpol('Template.ms', 0, 0, minu, maxu, step)
-    templ[1, :, :] = interpol('Template.ms', 1, 0, minu, maxu, step)
-
-    for c in range(nchan):
-        tic = time.time()
-        dat = tb.getcolslice('DATA', [0, c], [1, c], [1, 1])
-        flg = tb.getcolslice('FLAG', [0, c], [1, c], [1, 1])
-        of = np.sum(flg[:, npol, :])
-
-        for k in range(npol):
-            a = dat[k, 0, :].reshape([ny, nx])
-            f = flg[k, 0, :].reshape([ny, nx])
-            if not improveImp:
-                selfmarkplane_median(a, f, templ[k, :, :], sigma)
-            else:
-                selfmarkplane_median_vectorized(a, f, templ[k, :, :], sigma)
-
-        tb.putcolslice('DATA', dat, [0, c], [1, c])
-        tb.putcolslice('FLAG', flg, [0, c], [1, c])
-
-    tb.clearlocks()
-    tb.done()
+        tb.clearlocks()
+        tb.done()
 
 
 # @saveparams2last(multibackup=True)
@@ -579,20 +250,23 @@ def msuvbinflag(
         toc = time.time()
         print("MSuvbinflag radial method Running time :", toc - tic)
     elif method == 'regionalMean':
-        tic = time.time()
-        flagViaBin_regionalMean(binnedvis=binnedvis, sizeRegion=20, sigma=5,ignorPoint=True)
-        toc = time.time()
-        print("MSuvbinflag other method Running time:", toc - tic)
+        print("No bueno")
+        #tic = time.time()
+        #flagViaBin_regionalMean(binnedvis=binnedvis, sizeRegion=20, sigma=5,ignorPoint=True)
+        #toc = time.time()
+        #print("MSuvbinflag other method Running time:", toc - tic)
     elif method == 'gradient':
-        tic = time.time()
-        flagViaBin_gradient(binnedvis=binnedvis,  radius=1, sigma=0.3)
-        toc = time.time()
-        print("MSuvbinflag pead method Running time:", toc - tic)
+        print("No bueno")
+        #tic = time.time()
+        #flagViaBin_gradient(binnedvis=binnedvis,  radius=1, sigma=0.3)
+        #toc = time.time()
+        #print("MSuvbinflag pead method Running time:", toc - tic)
     elif method == 'median':
-        tic = time.time()
-        flagViaBin_median(binnedvis=binnedvis,  sigma=5)
-        toc = time.time()
-        print("MSuvbinflag median method Running time:", toc - tic)
+        print("No bueno")
+        #tic = time.time()
+        #flagViaBin_median(binnedvis=binnedvis,  sigma=5)
+        #toc = time.time()
+        #print("MSuvbinflag median method Running time:", toc - tic)
     else:
-        print("wrong method input.")
+        print("No bueno")
     return
