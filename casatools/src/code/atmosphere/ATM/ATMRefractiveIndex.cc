@@ -1930,22 +1930,22 @@ std::complex<double> RefractiveIndex::getRefractivity_h2o(double temperature, do
 
       vp = vpIndex(nu); 
 
-      if(vp>2){
+      if(vp>60){
 	if(pp<25){
-	  ini=ini3[max((vp-2),zero)]-1; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	  ini=ini3[max((vp-60),zero)]-1; ifin=ifin3[min((vp+60),nmaxvp)]-1;
 	}else{
-	  if(pp<300){ini=ini2[max((vp-2),zero)]-1; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  if(pp<300){ini=ini2[max((vp-60),zero)]-1; ifin=ifin2[min((vp+60),nmaxvp)]-1;
 	  }else{
-	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	    ini=ini1[max((vp-60),zero)]-1;   ifin=ifin1[min((vp+60),nmaxvp)]-1;
 	  }
 	}
       }else{
 	if(pp<25){
-	  ini=0; ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	  ini=0; ifin=ifin3[min((vp+60),nmaxvp)]-1;
 	}else{
-	  if(pp<300){ini=0; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  if(pp<300){ini=0; ifin=ifin2[min((vp+60),nmaxvp)]-1;
 	  }else{
-	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	    ini=0;   ifin=ifin1[min((vp+60),nmaxvp)]-1;
 	  }
 	}
       }
@@ -2640,33 +2640,34 @@ std::complex<double> RefractiveIndex::getRefractivity_h2o(double temperature, do
 
       vp = vpIndex(nu); 
 
-      if(vp>2){
+      if(vp>60){
 	
 	if(pp<25){
-	  ini=ini3[max((vp-2),zero)]-1;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	  ini=ini3[max((vp-60),zero)]-1;   ifin=ifin3[min((vp+60),nmaxvp)]-1;
 	}else{
-	  if(pp<300){ ini=ini2[max((vp-2),zero)]-1;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  if(pp<300){ ini=ini2[max((vp-60),zero)]-1;  ifin=ifin2[min((vp+60),nmaxvp)]-1;
 	  }
 	  else{
-	    ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	    ini=ini1[max((vp-60),zero)]-1;   ifin=ifin1[min((vp+60),nmaxvp)]-1;
 	  }
 	}
 	
       }else{
 
 	if(pp<25){
-	  ini=0;   ifin=ifin3[min((vp+2),nmaxvp)]-1;
+	  ini=0;   ifin=ifin3[min((vp+60),nmaxvp)]-1;
 	}else{
-	  if(pp<300){ ini=0;  ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	  if(pp<300){ ini=0;  ifin=ifin2[min((vp+60),nmaxvp)]-1;
 	  }
 	  else{
-	    ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	    ini=0;   ifin=ifin1[min((vp+60),nmaxvp)]-1;
 	  }
 	}
 
       }
 
       if(allfreqs){ini=0; ifin=15;}
+
       
       if(ifin==0||ifin<ini){
 
@@ -2971,29 +2972,29 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
       
       vp = vpIndex(nu); 
 
-      if(vp>2){
+      if(vp>60){
 	
 	if(pp<25){
-	  ini1=ini31[max((vp-2),zero)]-1;   ifin1=ifin31[min((vp+2),nmaxvp)]-1; ini2=ini32[max((vp-2),zero)]-1;   ifin2=ifin32[min((vp+2),nmaxvp)]-1;
+	  ini1=ini31[max((vp-60),zero)]-1;   ifin1=ifin31[min((vp+60),nmaxvp)]-1; ini2=ini32[max((vp-60),zero)]-1;   ifin2=ifin32[min((vp+60),nmaxvp)]-1;
 	}else{
 	  if(pp<300){
-	    ini1=ini21[max((vp-2),zero)]-1;   ifin1=ifin21[min((vp+2),nmaxvp)]-1; ini2=ini22[max((vp-2),zero)]-1;   ifin2=ifin22[min((vp+2),nmaxvp)]-1;
+	    ini1=ini21[max((vp-60),zero)]-1;   ifin1=ifin21[min((vp+60),nmaxvp)]-1; ini2=ini22[max((vp-60),zero)]-1;   ifin2=ifin22[min((vp+60),nmaxvp)]-1;
 	  }
 	  else{
-	    ini1=ini11[max((vp-2),zero)]-1;   ifin1=ifin11[min((vp+2),nmaxvp)]-1; ini2=ini12[max((vp-2),zero)]-1;   ifin2=ifin12[min((vp+2),nmaxvp)]-1;
+	    ini1=ini11[max((vp-60),zero)]-1;   ifin1=ifin11[min((vp+60),nmaxvp)]-1; ini2=ini12[max((vp-60),zero)]-1;   ifin2=ifin12[min((vp+60),nmaxvp)]-1;
 	  }
 	}   
 
       }else{
 
 	if(pp<25){
-	  ini1=0;   ifin1=ifin31[min((vp+2),nmaxvp)]-1; ini2=22;   ifin2=ifin32[min((vp+2),nmaxvp)]-1;
+	  ini1=0;   ifin1=ifin31[min((vp+60),nmaxvp)]-1; ini2=22;   ifin2=ifin32[min((vp+60),nmaxvp)]-1;
 	}else{
 	  if(pp<300){
-	    ini1=0;   ifin1=ifin21[min((vp+2),nmaxvp)]-1; ini2=22;   ifin2=ifin22[min((vp+2),nmaxvp)]-1;
+	    ini1=0;   ifin1=ifin21[min((vp+60),nmaxvp)]-1; ini2=22;   ifin2=ifin22[min((vp+60),nmaxvp)]-1;
 	  }
 	  else{
-	    ini1=0;   ifin1=ifin11[min((vp+2),nmaxvp)]-1; ini2=22;   ifin2=ifin12[min((vp+2),nmaxvp)]-1;
+	    ini1=0;   ifin1=ifin11[min((vp+60),nmaxvp)]-1; ini2=22;   ifin2=ifin12[min((vp+60),nmaxvp)]-1;
 	  }
 	}   
 
@@ -3146,10 +3147,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_hdo(double tt, dou
 
       vp = vpIndex(nu); 
 
-      if(vp>2){
-	ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+      if(vp>60){
+	ini=ini1[max((vp-60),zero)]-1;   ifin=ifin1[min((vp+60),nmaxvp)]-1;
       }else{
-	ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
+	ini=0;   ifin=ifin1[min((vp+60),nmaxvp)]-1;
       }
       
       if(allfreqs){ini=0; ifin=14;}
@@ -3497,6 +3498,7 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
     static const unsigned int nmaxvp = 799;
     std::complex<double>  lshape;
     std::complex<double>  lshapeacum;
+    double real_lshapeacum;
     static const double mmol=32.0;
 
 
@@ -3512,40 +3514,27 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
 	lshape=lshape*flinextra[i]*exp(-(euextra[i]-0.0479924207*freextra[i])/tt)*freextra[i];
 	if(pp<1.7){lshape=lshape*30000000000000.0; }     // NEEDS VERIFICATION
 	lshapeacum=lshapeacum+lshape;
-	
       }
 
       vp = vpIndex(nu);
 
-      if(vp>2){
-	
-	if(pp<25){
-	  ini=ini2[max((vp-2),zero)]-1; ifin=ifin2[min((vp+2),nmaxvp)]-1;
-	}else{
-	  if(pp<300){ini=ini1[max((vp-2),zero)]-1; ifin=ifin1[min((vp+2),nmaxvp)]-1;
-	  }else{
-	    ini=ini1[max((vp-2),zero)]-1; ifin=ifin1[min((vp+2),nmaxvp)]-1;
-	  }
-	}
+      if(vp>2){	
+	if(pp<25){ini=ini2[max((vp-2),zero)]-1; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	}else{ini=ini1[max((vp-2),zero)]-1; ifin=ifin1[min((vp+2),nmaxvp)]-1;}
 	
       }else{
 	
-	if(pp<25){
-	  ini=0; ifin=ifin2[min((vp+2),nmaxvp)]-1;
-	}else{
-	  if(pp<300){ini=0; ifin=ifin1[min((vp+2),nmaxvp)]-1;
-	  }else{
-	    ini=0; ifin=ifin1[min((vp+2),nmaxvp)]-1;
-	  }
-	}
+	if(pp<25){ini=0; ifin=ifin2[min((vp+2),nmaxvp)]-1;
+	}else{ini=0; ifin=ifin1[min((vp+2),nmaxvp)]-1;}
 	
       }
 	
-      
+      if(nu>=118.750345&&nu<=124){ini=37;}
+         
       if(ifin==0||ifin<ini){      
 	
 	return std::complex<double> (0.0,0.0);
-
+  
       }else{
 	
 	for(unsigned int i=ini; i<ifin+1; i++){
@@ -3561,6 +3550,10 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o18o(double tt, 
       
       lshapeacum=lshapeacum*(nu/pi)*(picube8div3hcesu*pow(mu,2)/q);  // imaginary part: absorption coefficient in cm^2
                                                                      // real part: delay in rad*cm^2
+      if(imag(lshapeacum)<0){
+	real_lshapeacum=real(lshapeacum);
+	lshapeacum = complex<double>(real_lshapeacum,0.0);
+      }
       return lshapeacum*1e-4;    // 1e-4 is the factor to transform into SI units (rad m^2, m^2)
             
     }
@@ -4455,8 +4448,8 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o_v2(doubl
 
       // vp = vpIndex(nu); 
 
-      if(vp>2){ini=ini1[max((vp-2),zero)]-1;   ifin=ifin1[min((vp+2),nmaxvp)]-1;
-      }else{ini=0;   ifin=ifin1[min((vp+2),nmaxvp)]-1;}
+      if(vp>4){ini=ini1[max((vp-4),zero)]-1;   ifin=ifin1[min((vp+4),nmaxvp)]-1;
+      }else{ini=0;   ifin=ifin1[min((vp+4),nmaxvp)]-1;}
       
       if(allfreqs){ini=0; ifin=567;}
 
@@ -5134,19 +5127,23 @@ std::complex<double>  RefractiveIndex::mkSpecificRefractivity_16o16o16o(double t
     
     if(nu<1599.999){                                            
       
-      vp = vpIndex(nu);
-	
-      if(pp<25){
-	ini=ini3[max(vp,zero)];   ifin=ifin3[min(vp,nmaxvp)];
-      }else{
-	if(pp<300){ ini=ini2[max(vp,zero)];  ifin=ifin2[min(vp,nmaxvp)];
-	}
-	else{
-	  ini=ini1[max(vp,zero)];   ifin=ifin1[min(vp,nmaxvp)];
-	}
-      }
-	
+      //      vp = vpIndex(nu);
 
+      if(vp>0){
+	
+	if(pp<25){ini=ini3[max(vp-0,zero)];   ifin=ifin3[min(vp+0,nmaxvp)];
+	}else{if(pp<300){ ini=ini2[max(vp-0,zero)];  ifin=ifin2[min(vp+0,nmaxvp)];}
+	  else{ini=ini1[max(vp-0,zero)];   ifin=ifin1[min(vp+0,nmaxvp)];}   }
+	
+      }else{
+
+	if(pp<25){ini=ini3[max(vp,zero)];   ifin=ifin3[min(vp,nmaxvp)];
+	}else{if(pp<300){ ini=ini2[max(vp,zero)];  ifin=ifin2[min(vp,nmaxvp)];}
+	  else{ini=ini1[max(vp,zero)];   ifin=ifin1[min(vp,nmaxvp)];}   }
+	
+      }
+
+      
       if(ifin==0||ifin<ini){
 	
 	//  Nothing alse is calculated

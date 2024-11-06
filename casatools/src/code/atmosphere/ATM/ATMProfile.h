@@ -491,9 +491,9 @@ public:
   void        setGroundPressureThreshold(const Pressure &groundPressureThreshold) {groundPressureThreshold_=groundPressureThreshold;};
   void        setGroundTemperatureThreshold(const Temperature &groundTemperatureThreshold) {groundTemperatureThreshold_=groundTemperatureThreshold;};
 
-  vector<NumberDensity> st76(const Length &ha, unsigned int tip,unsigned int seasonal_diurnal) const;  
 
-
+  // Used by AtmProfileTest
+  vector<NumberDensity> st76(const Length &ha, unsigned int tip,unsigned int seasonal_diurnal) const;
   //@}
 
 protected:
@@ -575,6 +575,7 @@ protected:
 private:
   MassDensity rwat(const Temperature &t, const Humidity &rh, const Pressure &p) const;
   Humidity rwat_inv(const Temperature &tt, const MassDensity &dd, const Pressure &pp) const;
+
   double poli2(double ha,
                double x1,
                double x2,

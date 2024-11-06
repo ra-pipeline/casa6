@@ -755,6 +755,8 @@ public:
                          double skycoupling,
                          const Temperature &Tspill);
 
+  double  getSkyTransmission(unsigned int nc){return exp(-1.0*getTotalOpacity(nc).get("np"));}
+
 
   /** Accesor to get the integrated zenith Wet Opacity for the current conditions, for a single
    frequency RefractiveIndexProfile object or for the point 0 of spectral window 0 of a
