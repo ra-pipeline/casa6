@@ -26,8 +26,9 @@ E2E6.1.00034.S (uid://A002/Xcff05c/X1ec)
 2018.1.00879.S (uid://A001/X133d/X169f)
 E2E6.1.00020.S (uid://A002/Xcff05c/Xe5)
 2017.1.00750.T (uid://A001/X131b/X57)
+uid://A001/X1525/X1616
 
-Test list - 22 total
+Test list - 23 total
 1a.  Single field(SF) cube with perchanweightdensity=False(pcwdF), weighting=briggs - E2E6.1.00034.S
 1b.  SF cube with pcwdT, weighting=briggs - E2E6.1.00034.S
 1c.  SF cube with pcwdT, weighting=briggsbwtaper - E2E6.1.00034.S
@@ -50,6 +51,7 @@ Test list - 22 total
 12c. Mosaic ephemeris cube with pcwdT+briggsbwtaper - 2018.1.00879.S
 13.  Mosaic ephemeris MFS - 2018.1.00879.S
 14.  Mosaic ephemeris mtmfs - 2018.1.00879.S
+15.  SF polarized calibrator mfs 
 
 Each test stores reference values in dictionaries for the metrics
 to be tested and these dictionaries are stored in a single nested dictionary
@@ -145,13 +147,16 @@ class test_tclean_base(unittest.TestCase):
         self.exp_dicts = almastktestutils.read_testcase_expdicts(self.expdict_jsonfile, testname, self.refversion)
 
     # Separate functions here, for special-case tests that need their own MS.
-    def prepData(self, msname=[""]):
-        if msname != [""]:
-            self.msfile = msname
+    def prepData(self, msname=None, inpmask=None):
 
-    def delData(self, msname=[""]):
+        if msname != None:
+            self.msfile = msname
+        if inpmask != None:
+            self.inpmask = inpmask
+
+    def delData(self, msname=None):
         del_files = [self.img_subdir]
-        if msname != [""]:
+        if msname != None:
             self.msfile=msname
         if (os.path.exists(self.msfile)):
             del_files.append(self.msfile)
@@ -234,12 +239,23 @@ class test_tclean_base(unittest.TestCase):
         stats_dict = {}
 
         statistics = self._myia.statistics()
+        
+        imshape = self._myia.shape()
+        npol = imshape[2]
+        statisticsperpol={}
+        if npol > 1:
+            _rg = rgtool()
+            stokes = list(self._myia.coordsys().torecord()['stokes1']['stokes'])
+            for pol in stokes:
+                statisticsperpol[pol] = self._myia.statistics(region=_rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
         # Return data chunk; transpose to make channel selection easier
         chunk = numpy.transpose(self._myia.getchunk(dropdeg=True))
 
         # stats returned for all images
         im_size = self._myia.boundingbox()['imageShape'].tolist()
-        stats_dict['npts'] = im_size[0]*im_size[1]*im_size[3]
+        print('im_size=',im_size)
+        #stats_dict['npts'] = im_size[0]*im_size[1]*im_size[3]
+        stats_dict['npts'] = im_size[0]*im_size[1]*im_size[2]*im_size[3]
         stats_dict['npts_unmasked'] = statistics['npts'][0]
         stats_dict['npts_real'] = numpy.count_nonzero(~numpy.isnan(chunk))
         stats_dict['freq_bin'] = self._myia.summary()['incr'][3]
@@ -250,8 +266,7 @@ class test_tclean_base(unittest.TestCase):
         stats_dict['start_delta'] = stats_dict['start']
         stats_dict['end_delta'] = stats_dict['end']
         stats_dict['nchan'] = im_size[3]
-
-
+        
         # stats returned for all images except .mask
         if not image.endswith('.mask'):
             stats_dict['max_val'] = statistics['max'][0]
@@ -261,6 +276,15 @@ class test_tclean_base(unittest.TestCase):
             stats_dict['min_val'] = statistics['min'][0]
             stats_dict['min_val_pos'] = statistics['minpos'].tolist()
             stats_dict['im_rms'] = statistics['rms'][0]
+        # per polarization values
+            if npol > 1:
+                # this is duplicated info but for completeness...
+                for pol in stokes:
+                    maxkey = 'max_val_'+pol
+                    rmskey = 'rms_val_'+pol
+                    stats_dict[maxkey] = statisticsperpol[pol]['max']
+                    stats_dict[rmskey] = statisticsperpol[pol]['rms']
+
 
         # stats returned if a region file is given
         if fit_region != None:
@@ -342,6 +366,8 @@ class test_tclean_base(unittest.TestCase):
                 for region in field_regions:
                     stats_dict['rms_per_field'].append( \
                         self._myia.statistics(region=region)['rms'][0])
+           # if 'IQUV' in imagename:
+
 
         # stats returned if not .pb(.tt0), .sumwt(.tt0), or .mask
         # if 'pb' not in image and 'sumwt' not in image and not image.endswith('.mask'):
@@ -2529,6 +2555,10 @@ class Test_standard(test_tclean_base):
         # .image report
         im_stats_dict = self.image_stats(img+'.image', fit_region = \
             'ellipse[[344.52480945deg, -27.97253944deg], [12.1076arcsec, 6.2463arcsec], 90.00000000deg]')
+        # Test xx iter1.image
+        # 'restoringbeam': {'major': {'unit': 'arcsec', 'value': 9.626509666442871},
+        # 'minor': {'unit': 'arcsec', 'value': 4.6740336418151855},
+        # 'positionangle': {'unit': 'deg', 'value': -86.10713195800781}}
 
         exp_im_stats = self.exp_dicts['exp_im_stats']
 
@@ -4933,6 +4963,187 @@ class Test_mosaic(test_tclean_base):
 
 # End of test_mosaic_mtmfs_eph
 
+class Test_polarization(test_tclean_base):
+
+    # Test 15: calibrator polarization
+    @stats_dict(test_dict)
+    def test_cal_mfs_IQUV(self):
+
+        test_name = self._testMethodName
+        file_name = self.remove_prefix(test_name, 'test_')+'.iter'
+        img = os.getcwd()+'/'+file_name+'1'
+        mydatapath='/stash/users/ttsutsum/casadev/stktests/almacalpol/'
+        #mydatapath='/export/home/murasame2/casadev/imagerRefact/stktestdev/cas14462/'
+        self.prepData([mydatapath+'uid___A002_Xfafcc0_X70fe.ms', 
+            mydatapath+'uid___A002_Xfafcc0_X6adf.ms'])
+        #self.getExpdicts(test_name)
+
+        os.system('cp -r '+mydatapath+'test_cal_mfs_IQUV.iter1.cleanmask .')
+
+        print("\nSTARTING: iter0 routine")
+
+        # iter0 routine
+        tclean(vis=self.msfile, field='J0522-3627', \
+            spw=['0,1,2,3,4', '0,1,2,3,4'], \
+            antenna=['0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9&'], \
+            scan=['6,28,48', '3,9,31,51'], \
+            intent='CALIBRATE_POLARIZATION#ON_SOURCE', datacolumn='corrected', \
+            imagename=file_name+'0', imsize=[256, 256], cell=['0.88arcsec'], \
+            phasecenter='ICRS 05:22:57.9846 -036.27.30.851', stokes='IQUV', \
+            specmode='mfs', nchan=-1, outframe='LSRK', \
+            perchanweightdensity=False, gridder='standard', mosweight=False, \
+            usepointing=False, pblimit=0.2, deconvolver='clarkstokes', \
+            restoration=False, restoringbeam='common', pbcor=False, \
+            weighting='briggs', robust=0.5, npixels=0, niter=0, \
+            threshold='0.0mJy', nsigma=0.0, interactive=False, \
+            fullsummary=True, fastnoise=True, savemodel='none', \
+            parallel=False, verbose=True)
+
+        # move files to iter1
+        print('Copying iter0 files to iter1')
+        self.copy_products(file_name+'0', file_name+'1')
+
+        print("STARTING: iter1 routine")
+
+        # iter1 (restart)
+        tclean(vis=self.msfile, field='J0522-3627', \
+            spw=['0,1,2,3,4', '0,1,2,3,4'], \
+            antenna=['0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9&'], \
+            scan=['6,28,48', '3,9,31,51'], \
+            imagename=file_name+'1', imsize=[256, 256], cell=['0.88arcsec'], \
+            phasecenter='ICRS 05:22:57.9846 -036.27.30.851', stokes='IQUV', \
+            specmode='mfs', nchan=-1, outframe='LSRK', \
+            perchanweightdensity=False, gridder='standard', mosweight=False, \
+            usepointing=False, pblimit=0.2, deconvolver='clarkstokes', \
+            restoration=True, restoringbeam='common', pbcor=True, \
+            weighting='briggs', robust=0.5, npixels=0, niter=3000, \
+            threshold='0.0434Jy', nsigma=0.0, interactive=False, \
+            fullsummary=True, usemask='user', mask=file_name+'1.cleanmask', \
+            fastnoise=True, restart=True, savemodel='none', calcres=False, \
+            calcpsf=False, parallel=False, verbose=True)
+
+        # all image exists
+        report0 = th.checkall(imgexist = self.image_list(img, 'standard'))
+
+        # slice the image
+        # .image report
+        im_stats_dict = self.image_stats(img+'.image', fit_region = \
+        # need to define the fit region here
+        # arbitrary chosen 1.3 * restoringbeam at map center [128,128]
+           'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]')
+
+        # test_standard_mfs_exp_im_stats
+        #exp_im_stats = self.exp_dicts['exp_im_stats']
+
+        report1 = th.checkall( \
+            # checks for image and pb mask movement
+            # this test create 256xc256 image
+            imgmask = [(img+'.image', True, [128, 165, 0, 0]), \
+                (img+'.image', False, [128, 166, 0, 0]), \
+                (img+'.image', True, [91, 128, 0, 0]), \
+                (img+'.image', False, [90, 128, 0, 0])])
+
+        #report2 = th.check_dict_vals(exp_im_stats, im_stats_dict, '.image', epsilon=self.epsilon)
+
+        # .mask report
+        mask_stats_dict = self.image_stats(img+'.mask')
+
+        # test_standard_mfs_exp_mask_stats
+        #exp_mask_stats = self.exp_dicts['exp_mask_stats']
+
+        #report3 = th.check_dict_vals(exp_mask_stats, mask_stats_dict, '.mask', epsilon=self.epsilon)
+        # .pb report
+        pb_stats_dict = self.image_stats(img+'.pb', fit_region = \
+           'ellipse[[80.74160267deg, -36.45856971deg], [41.0arcsec, 41.0arcsec], 0.00000000deg]')
+
+        #exp_pb_stats = self.exp_dicts['exp_pb_stats']
+
+        #report4 = th.check_dict_vals(exp_pb_stats, pb_stats_dict, '.pb', epsilon=self.epsilon)
+
+        # .psf report
+        # fit_region - need to define (currently the same as .image case)
+        psf_stats_dict = self.image_stats(img+'.psf', fit_region = \
+           'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]')
+
+        #exp_psf_stats = self.exp_dicts['exp_psf_stats']
+
+        #report5 = th.check_dict_vals(exp_psf_stats, psf_stats_dict, '.psf', epsilon=self.epsilon)
+
+        # .residual report
+        resid_stats_dict = self.image_stats(img+'.residual', fit_region = \
+           'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]')
+
+        #exp_resid_stats = self.exp_dicts['exp_resid_stats']
+
+        #report6 = th.check_dict_vals(exp_resid_stats, resid_stats_dict, \
+        #    '.residual', epsilon=self.epsilon)
+
+        # .model report
+        model_stats_dict = self.image_stats(img+'.model', fit_region = \
+           'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]', masks=mask_stats_dict['mask'])
+
+        #exp_model_stats = self.exp_dicts['exp_model_stats']
+
+        #report7 = th.check_dict_vals(exp_model_stats, model_stats_dict, \
+        #    '.model', epsilon=self.epsilon)
+
+        # .sumwt report
+        sumwt_stats_dict = self.image_stats(img+'.sumwt')
+
+        #exp_sumwt_stats = self.exp_dicts['exp_sumwt_stats']
+
+        #report8 = th.check_dict_vals(exp_sumwt_stats, sumwt_stats_dict, \
+        #    '.sumwt', epsilon=self.epsilon)
+
+        # report combination
+        report = report0 + report1 
+        #report = report0 + report1 + report2 + report3 + report4 + report5 + \
+        #    report6 + report7 + report8
+
+
+        failed = self.filter_report(report)
+
+        add_to_dict(self, output=test_dict, dataset = \
+            ["uid___A002_Xfafcc0_X70fe.ms", 
+            "uid___A002_Xfafcc0_X6adf.ms"])
+
+        test_dict[test_name]['self.parallel'] = self.parallel
+        test_dict[test_name]['report'] = report
+        test_dict[test_name]['images'] = []
+
+        #img = shutil._basename(img)
+        #self.mom8_creator(img+'.image', range_list=[-0.015, 2.5])
+        #self.mom8_creator(img+'.residual', range_list=[-0.015, 2.5])
+        #test_dict[test_name]['images'].extend( \
+        #    (img+'.image.moment8.png',img+'.residual.moment8.png'))
+
+        if savemetricdict:
+            ### serialize ndarray in mask_stats_dcit
+            mask_stats_mod_dict = copy.deepcopy(mask_stats_dict)
+            mask_stats_mod_dict['mask'] = mask_stats_dict['mask'].tolist()
+            #create a nested dictionary containing exp dictionaries to save
+            savedict = {}
+            #list of stats to save
+            # im_stats, mask_stats, pb_stats, psf_stats,\
+            # model_stats, resid_stats, sumwt_stats]
+            savedict['im_stats_dict']=im_stats_dict
+            savedict['mask_stats_dict']=mask_stats_mod_dict
+            savedict['pb_stats_dict']=pb_stats_dict
+            savedict['psf_stats_dict']=psf_stats_dict
+            savedict['model_stats_dict']=model_stats_dict
+            savedict['resid_stats_dict']=resid_stats_dict
+            savedict['sumwt_stats_dict']=sumwt_stats_dict
+
+            self.save_dict_to_file(test_name, savedict, test_name+'_cur_stats')
+
+        self.assertTrue(th.check_final(pstr = report), \
+            msg = failed)
+
+# End of test_cal_mfs_IQUV
+
+
 # Main #
 if __name__ == '__main__':
     unittest.main()
+
+
