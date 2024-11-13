@@ -378,7 +378,7 @@ class ImagingDict():
         return peakres
 
 
-    def has_converged(self, niterleft=0, threshold=0, nmajorleft=0, masksum=None, peakres=None):
+    def has_converged(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, masksum=None, peakres=None):
         """
         Check stopping criteria for convergence, based on the criteria specified here -
         https://casadocs.readthedocs.io/en/stable/notebooks/synthesis_imaging.html#Returned-Dictionary
@@ -423,6 +423,23 @@ class ImagingDict():
             use_masksum = masksum      ## If the mask has been zero'd out and iterations have been skipped (i.e. no summaryminor).
         else:
             use_masksum = self.check_masksum()    ## If iterations have happened, latest info will be in the summaryminor.
+
+        # Only stop on cycleniter if it is set
+        stop_on_cycleniter = False
+        if cycleniter != None:
+            stop_on_cycleniter = True
+
+
+        # NOTE : "reached cycleniter" is a minor cycle stop criterion. However
+        # it has the same stopcode as "reached niter" which is a major cycle
+        # stop criterion. So for cycleniter we use stopcode 11 to avoid
+        # confusion.
+        # This is NON-STANDARD, but the user will mostly see the
+        # message and not the return code, so it should be okay
+        # (famous last words)
+        if stop_on_cycleniter and cycleniter <= 0:
+            stopcode = 11
+            stopDescription = 'Reached the cycle iteration limit'
 
         if use_masksum == 0:
             stopcode = 7
