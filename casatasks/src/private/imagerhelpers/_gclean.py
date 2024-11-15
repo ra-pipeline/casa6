@@ -583,7 +583,7 @@ class gclean:
                     deconv_ret = self._deconvolve(imagename=self._imagename, startmodel=self._startmodel,
                                                   deconvolver=self._deconvolver, scales=self._scales, nterms=self._nterms,
                                                   smallscalebias=self._smallscalebias, restoration=False, restoringbeam=self._restoringbeam,
-                                                  niter = self._niter, gain=self._gain, threshold=self._threshold, nsigma=self._nsigma,
+                                                  niter = 0, gain=self._gain, threshold=self._threshold, nsigma=self._nsigma,
                                                   interactive = False, fullsummary=True, fastnoise=self._fastnoise, usemask=self._usemask,
                                                   mask = self._mask, pbmask=self._pbmask, sidelobethreshold=self._sidelobethreshold,
                                                   noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
