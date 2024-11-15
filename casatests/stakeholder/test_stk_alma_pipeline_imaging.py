@@ -117,7 +117,7 @@ data_path = ctsys_resolve('stakeholder/alma/')
 # save the dictionaries of the metrics to files (per test)
 # mostly useful for the maintenance (updating the expected metric parameters based
 # on the current metrics)
-savemetricdict=False
+savemetricdict=True
 
 ## Base Test class with Utility functions
 class test_tclean_base(unittest.TestCase):
@@ -282,8 +282,8 @@ class test_tclean_base(unittest.TestCase):
                 for pol in stokes:
                     maxkey = 'max_val_'+pol
                     rmskey = 'rms_val_'+pol
-                    stats_dict[maxkey] = statisticsperpol[pol]['max']
-                    stats_dict[rmskey] = statisticsperpol[pol]['rms']
+                    stats_dict[maxkey] = statisticsperpol[pol]['max'][0]
+                    stats_dict[rmskey] = statisticsperpol[pol]['rms'][0]
 
 
         # stats returned if a region file is given
@@ -332,18 +332,41 @@ class test_tclean_base(unittest.TestCase):
                 stats_dict['regn_sum'] = self._myia.statistics( \
                     region=fit_regions[1])['sum'][0]
             else:
-                stats_dict['regn_sum'] = self._myia.statistics( \
-                    region=fit_region)['sum'][0]
+                if npol == 1:
+                    stats_dict['regn_sum'] = self._myia.statistics( \
+                        region=fit_region)['sum'][0]
+                else:
+                    for pol in stokes:
+                        regnsumkey = 'regn_sum_'+pol
+                        per_pol_region = fit_region+f' corr=[{pol}]'
+                        stats_dict[regnsumkey] = self._myia.statistics( \
+                        region=per_pol_region)['sum'][0]
             if ('image' in imagename and 'mosaic_cube_eph' not in imagename) or 'pb' in imagename or ('psf' in imagename and 'cube' not in imagename):
                 try:
-                    fit_dict = self._myia.fitcomponents( \
-                        region=fit_region)['results']['component0']
-                    stats_dict['fit'] = [fit_dict['peak']['value'], \
-                        fit_dict['shape']['majoraxis']['value'], \
-                        fit_dict['shape']['minoraxis']['value']]
-                    stats_dict['fit_loc_chan'] = fit_dict['spectrum']['channel']
-                    stats_dict['fit_loc_freq'] = fit_dict['spectrum']['frequency']['m0']['value']
-                    stats_dict['fit_pix'] = fit_dict['pixelcoords'].tolist()
+                    if npol == 1:
+                        fit_dict = self._myia.fitcomponents( \
+                            region=fit_region)['results']['component0']
+                        stats_dict['fit'] = [fit_dict['peak']['value'], \
+                            fit_dict['shape']['majoraxis']['value'], \
+                            fit_dict['shape']['minoraxis']['value']]
+                        stats_dict['fit_loc_chan'] = fit_dict['spectrum']['channel']
+                        stats_dict['fit_loc_freq'] = fit_dict['spectrum']['frequency']['m0']['value']
+                        stats_dict['fit_pix'] = fit_dict['pixelcoords'].tolist()
+                    else: # mulitple polarization case
+                        for pol in stokes:
+                            per_pol_region = fit_region + f' corr=[{pol}]'
+                            fit_dict = self._myia.fitcomponents( \
+                              region=per_pol_region)['results']['component0']
+                            fitky = 'fit_' + pol 
+                            fitlocchanky = 'fit_loc_chan_' + pol
+                            fitlocfreqky = 'fit_loc_freq_' + pol
+                            fitpixky = 'fit_pix_' + pol
+                            stats_dict[fitky] = [fit_dict['peak']['value'], \
+                                fit_dict['shape']['majoraxis']['value'], \
+                                fit_dict['shape']['minoraxis']['value']]
+                            stats_dict[fitlocchanky] = fit_dict['spectrum']['channel']
+                            stats_dict[fitlocfreqky] = fit_dict['spectrum']['frequency']['m0']['value']
+                            stats_dict[fitpixky] = fit_dict['pixelcoords'].tolist()
                 except KeyError:
                     stats_dict['fit'] = [1.0, 1.0, 1.0]
                     stats_dict['fit_loc_chan'] = 1.0
@@ -366,7 +389,6 @@ class test_tclean_base(unittest.TestCase):
                 for region in field_regions:
                     stats_dict['rms_per_field'].append( \
                         self._myia.statistics(region=region)['rms'][0])
-           # if 'IQUV' in imagename:
 
 
         # stats returned if not .pb(.tt0), .sumwt(.tt0), or .mask
@@ -5054,7 +5076,7 @@ class Test_polarization(test_tclean_base):
         #report3 = th.check_dict_vals(exp_mask_stats, mask_stats_dict, '.mask', epsilon=self.epsilon)
         # .pb report
         pb_stats_dict = self.image_stats(img+'.pb', fit_region = \
-           'ellipse[[80.74160267deg, -36.45856971deg], [41.0arcsec, 41.0arcsec], 0.00000000deg]')
+           'ellipse[[80.74160267deg, -36.45856971deg], [33.3arcsec, 33.3arcsec], 0.00000000deg]')
 
         #exp_pb_stats = self.exp_dicts['exp_pb_stats']
 
@@ -5063,7 +5085,7 @@ class Test_polarization(test_tclean_base):
         # .psf report
         # fit_region - need to define (currently the same as .image case)
         psf_stats_dict = self.image_stats(img+'.psf', fit_region = \
-           'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]')
+           'ellipse[[80.74160267deg, -36.45856971deg], [4.97992arcsec, 6.45512arcsec], 73.00000000deg]')
 
         #exp_psf_stats = self.exp_dicts['exp_psf_stats']
 
