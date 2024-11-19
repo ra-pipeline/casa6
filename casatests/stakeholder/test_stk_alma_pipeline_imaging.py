@@ -131,7 +131,8 @@ class test_tclean_base(unittest.TestCase):
         self.parallel = False
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
-        self.expdict_jsonfile = data_path+'test_stk_alma_pipeline_imaging_exp_dicts.json'
+        #self.expdict_jsonfile = data_path+'test_stk_alma_pipeline_imaging_exp_dicts.json'
+        self.expdict_jsonfile = '/stash/users/ttsutsum/casadev/stktests/almacalpol/testrunCasa666-4/'+'test_stk_alma_pipeline_imaging_exp_dicts_CAS14462.json'
         self.refversion='6.3.0.22'
 
     def tearDown(self):
@@ -253,7 +254,6 @@ class test_tclean_base(unittest.TestCase):
 
         # stats returned for all images
         im_size = self._myia.boundingbox()['imageShape'].tolist()
-        print('im_size=',im_size)
         #stats_dict['npts'] = im_size[0]*im_size[1]*im_size[3]
         stats_dict['npts'] = im_size[0]*im_size[1]*im_size[2]*im_size[3]
         stats_dict['npts_unmasked'] = statistics['npts'][0]
@@ -282,9 +282,13 @@ class test_tclean_base(unittest.TestCase):
                 for pol in stokes:
                     maxkey = 'max_val_'+pol
                     maxposkey = 'max_val_pos_' + pol
+                    minkey = 'min_val_'+pol
+                    minposkey = 'min_val_pos_' + pol 
                     rmskey = 'im_rms_'+pol
                     stats_dict[maxkey] = statisticsperpol[pol]['max'][0]
                     stats_dict[maxposkey] = statisticsperpol[pol]['maxpos'].tolist()
+                    stats_dict[minkey] = statisticsperpol[pol]['min'][0]
+                    stats_dict[minposkey] = statisticsperpol[pol]['minpos'].tolist()
                     stats_dict[rmskey] = statisticsperpol[pol]['rms'][0]
 
 
@@ -334,10 +338,9 @@ class test_tclean_base(unittest.TestCase):
                 stats_dict['regn_sum'] = self._myia.statistics( \
                     region=fit_regions[1])['sum'][0]
             else:
-                if npol == 1:
-                    stats_dict['regn_sum'] = self._myia.statistics( \
-                        region=fit_region)['sum'][0]
-                else:
+                stats_dict['regn_sum'] = self._myia.statistics( \
+                    region=fit_region)['sum'][0]
+                if npol > 1:
                     for pol in stokes:
                         regnsumkey = 'regn_sum_'+pol
                         per_pol_region = fit_region+f' corr=[{pol}]'
@@ -5003,7 +5006,7 @@ class Test_polarization(test_tclean_base):
         #mydatapath='/export/home/murasame2/casadev/imagerRefact/stktestdev/cas14462/'
         self.prepData([mydatapath+'uid___A002_Xfafcc0_X70fe.ms', 
             mydatapath+'uid___A002_Xfafcc0_X6adf.ms'])
-        #self.getExpdicts(test_name)
+        self.getExpdicts(test_name)
 
         os.system('cp -r '+mydatapath+'cal_mfs_IQUV.iter1.cleanmask .')
 
@@ -5060,7 +5063,7 @@ class Test_polarization(test_tclean_base):
            'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]')
 
         # test_standard_mfs_exp_im_stats
-        #exp_im_stats = self.exp_dicts['exp_im_stats']
+        exp_im_stats = self.exp_dicts['exp_im_stats']
 
         report1 = th.checkall( \
             # checks for image and pb mask movement
@@ -5070,62 +5073,62 @@ class Test_polarization(test_tclean_base):
                 (img+'.image', True, [91, 128, 0, 0]), \
                 (img+'.image', False, [90, 128, 0, 0])])
 
-        #report2 = th.check_dict_vals(exp_im_stats, im_stats_dict, '.image', epsilon=self.epsilon)
+        report2 = th.check_dict_vals(exp_im_stats, im_stats_dict, '.image', epsilon=self.epsilon)
 
         # .mask report
         mask_stats_dict = self.image_stats(img+'.mask')
 
         # test_standard_mfs_exp_mask_stats
-        #exp_mask_stats = self.exp_dicts['exp_mask_stats']
+        exp_mask_stats = self.exp_dicts['exp_mask_stats']
 
-        #report3 = th.check_dict_vals(exp_mask_stats, mask_stats_dict, '.mask', epsilon=self.epsilon)
+        report3 = th.check_dict_vals(exp_mask_stats, mask_stats_dict, '.mask', epsilon=self.epsilon)
         # .pb report
         pb_stats_dict = self.image_stats(img+'.pb', fit_region = \
            'ellipse[[80.74160267deg, -36.45856971deg], [33.3arcsec, 33.3arcsec], 0.00000000deg]')
 
-        #exp_pb_stats = self.exp_dicts['exp_pb_stats']
+        exp_pb_stats = self.exp_dicts['exp_pb_stats']
 
-        #report4 = th.check_dict_vals(exp_pb_stats, pb_stats_dict, '.pb', epsilon=self.epsilon)
+        report4 = th.check_dict_vals(exp_pb_stats, pb_stats_dict, '.pb', epsilon=self.epsilon)
 
         # .psf report
         # fit_region - need to define (currently the same as .image case)
         psf_stats_dict = self.image_stats(img+'.psf', fit_region = \
            'ellipse[[80.74160267deg, -36.45856971deg], [4.97992arcsec, 6.45512arcsec], 73.00000000deg]')
 
-        #exp_psf_stats = self.exp_dicts['exp_psf_stats']
+        exp_psf_stats = self.exp_dicts['exp_psf_stats']
 
-        #report5 = th.check_dict_vals(exp_psf_stats, psf_stats_dict, '.psf', epsilon=self.epsilon)
+        report5 = th.check_dict_vals(exp_psf_stats, psf_stats_dict, '.psf', epsilon=self.epsilon)
 
         # .residual report
         resid_stats_dict = self.image_stats(img+'.residual', fit_region = \
            'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]')
 
-        #exp_resid_stats = self.exp_dicts['exp_resid_stats']
+        exp_resid_stats = self.exp_dicts['exp_resid_stats']
 
-        #report6 = th.check_dict_vals(exp_resid_stats, resid_stats_dict, \
-        #    '.residual', epsilon=self.epsilon)
+        report6 = th.check_dict_vals(exp_resid_stats, resid_stats_dict, \
+            '.residual', epsilon=self.epsilon)
 
         # .model report
         model_stats_dict = self.image_stats(img+'.model', fit_region = \
            'ellipse[[80.74160267deg, -36.45856971deg], [8.39165arcsec, 6.4739arcsec], 73.00000000deg]', masks=mask_stats_dict['mask'])
 
-        #exp_model_stats = self.exp_dicts['exp_model_stats']
+        exp_model_stats = self.exp_dicts['exp_model_stats']
 
-        #report7 = th.check_dict_vals(exp_model_stats, model_stats_dict, \
-        #    '.model', epsilon=self.epsilon)
+        report7 = th.check_dict_vals(exp_model_stats, model_stats_dict, \
+            '.model', epsilon=self.epsilon)
 
         # .sumwt report
         sumwt_stats_dict = self.image_stats(img+'.sumwt')
 
-        #exp_sumwt_stats = self.exp_dicts['exp_sumwt_stats']
+        exp_sumwt_stats = self.exp_dicts['exp_sumwt_stats']
 
-        #report8 = th.check_dict_vals(exp_sumwt_stats, sumwt_stats_dict, \
-        #    '.sumwt', epsilon=self.epsilon)
+        report8 = th.check_dict_vals(exp_sumwt_stats, sumwt_stats_dict, \
+            '.sumwt', epsilon=self.epsilon)
 
         # report combination
-        report = report0 + report1 
-        #report = report0 + report1 + report2 + report3 + report4 + report5 + \
-        #    report6 + report7 + report8
+        #report = report0 + report1 + report2
+        report = report0 + report1 + report2 + report3 + report4 + report5 + \
+            report6 + report7 + report8
 
 
         failed = self.filter_report(report)
