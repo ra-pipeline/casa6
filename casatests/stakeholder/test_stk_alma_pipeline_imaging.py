@@ -88,13 +88,13 @@ import os
 import glob
 import subprocess
 import unittest
-import numpy
 import shutil
-import scipy
-import matplotlib.pyplot as pyplot
 import json
 import pickle
 import copy
+import numpy
+import scipy
+import matplotlib.pyplot as pyplot
 
 from casatestutils.imagerhelpers import TestHelpers
 th = TestHelpers()
@@ -149,16 +149,16 @@ class test_tclean_base(unittest.TestCase):
     # Separate functions here, for special-case tests that need their own MS.
     def prepData(self, msname=None, inpmask=None):
 
-        if msname != None:
+        if msname is not None:
             self.msfile = msname
-        if inpmask != None:
+        if inpmask is not None:
             self.inpmask = inpmask
 
     def delData(self, msname=None):
         del_files = [self.img_subdir]
-        if msname != None:
+        if msname is not None:
             self.msfile=msname
-        if (os.path.exists(self.msfile)):
+        if os.path.exists(self.msfile):
             del_files.append(self.msfile)
         img_files = glob.glob(self.img+'*')
         del_files += img_files
@@ -239,7 +239,6 @@ class test_tclean_base(unittest.TestCase):
         stats_dict = {}
 
         statistics = self._myia.statistics()
-        
         imshape = self._myia.shape()
         npol = imshape[2]
         statisticsperpol={}
@@ -247,7 +246,8 @@ class test_tclean_base(unittest.TestCase):
             _rg = rgtool()
             stokes = list(self._myia.coordsys().torecord()['stokes1']['stokes'])
             for pol in stokes:
-                statisticsperpol[pol] = self._myia.statistics(region=_rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
+                statisticsperpol[pol] = self._myia.statistics(region= \
+                    _rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
         # Return data chunk; transpose to make channel selection easier
         chunk = numpy.transpose(self._myia.getchunk(dropdeg=True))
 
@@ -281,13 +281,15 @@ class test_tclean_base(unittest.TestCase):
                 # this is duplicated info but for completeness...
                 for pol in stokes:
                     maxkey = 'max_val_'+pol
-                    rmskey = 'rms_val_'+pol
+                    maxposkey = 'max_val_pos_' + pol
+                    rmskey = 'im_rms_'+pol
                     stats_dict[maxkey] = statisticsperpol[pol]['max'][0]
+                    stats_dict[maxposkey] = statisticsperpol[pol]['maxpos'].tolist()
                     stats_dict[rmskey] = statisticsperpol[pol]['rms'][0]
 
 
         # stats returned if a region file is given
-        if fit_region != None:
+        if fit_region is not None:
             if '_cube' in imagename:
                 if '.pb' in imagename:
                     fit_region = fit_region + ', range=[%schan,%schan]'\
@@ -343,21 +345,21 @@ class test_tclean_base(unittest.TestCase):
                         region=per_pol_region)['sum'][0]
             if ('image' in imagename and 'mosaic_cube_eph' not in imagename) or 'pb' in imagename or ('psf' in imagename and 'cube' not in imagename):
                 try:
-                    if npol == 1:
-                        fit_dict = self._myia.fitcomponents( \
-                            region=fit_region)['results']['component0']
-                        stats_dict['fit'] = [fit_dict['peak']['value'], \
-                            fit_dict['shape']['majoraxis']['value'], \
-                            fit_dict['shape']['minoraxis']['value']]
-                        stats_dict['fit_loc_chan'] = fit_dict['spectrum']['channel']
-                        stats_dict['fit_loc_freq'] = fit_dict['spectrum']['frequency']['m0']['value']
-                        stats_dict['fit_pix'] = fit_dict['pixelcoords'].tolist()
-                    else: # mulitple polarization case
+                    
+                    fit_dict = self._myia.fitcomponents( \
+                        region=fit_region)['results']['component0']
+                    stats_dict['fit'] = [fit_dict['peak']['value'], \
+                        fit_dict['shape']['majoraxis']['value'], \
+                        fit_dict['shape']['minoraxis']['value']]
+                    stats_dict['fit_loc_chan'] = fit_dict['spectrum']['channel']
+                    stats_dict['fit_loc_freq'] = fit_dict['spectrum']['frequency']['m0']['value']
+                    stats_dict['fit_pix'] = fit_dict['pixelcoords'].tolist()
+                    if npol > 1 : # mulitple polarization case
                         for pol in stokes:
                             per_pol_region = fit_region + f' corr=[{pol}]'
                             fit_dict = self._myia.fitcomponents( \
                               region=per_pol_region)['results']['component0']
-                            fitky = 'fit_' + pol 
+                            fitky = 'fit_' + pol
                             fitlocchanky = 'fit_loc_chan_' + pol
                             fitlocfreqky = 'fit_loc_freq_' + pol
                             fitpixky = 'fit_pix_' + pol
@@ -394,6 +396,10 @@ class test_tclean_base(unittest.TestCase):
         # stats returned if not .pb(.tt0), .sumwt(.tt0), or .mask
         # if 'pb' not in image and 'sumwt' not in image and not image.endswith('.mask'):
         stats_dict['im_sum'] = statistics['sum'][0]
+        if npol > 1:
+            for pol in stokes:
+                    imsumkey = 'im_sum_'+pol
+                    stats_dict[imsumkey] = statisticsperpol[pol]['sum'][0]
 
         if image.endswith('.mask'):
             stats_dict['mask_pix'] = numpy.count_nonzero(chunk)
@@ -533,7 +539,7 @@ class test_tclean_base(unittest.TestCase):
 
         if casaversion !='':
             casaversion = '_' + casaversion
-        if type(indict) != dict:
+        if not isinstance(indict, dict):
             print("indict is not a dict. Saved file may not be in correct format")
         nestedDict={}
         nestedDict[topkey]=indict
@@ -3555,7 +3561,6 @@ class Test_mosaic(test_tclean_base):
 
         # move files to iter1
         print('Copying iter0 files to iter1')
-        file_list = glob.glob(file_name+'0*')
         self.copy_products(file_name+'0', file_name+'1')
 
         print("STARTING: iter1 routine")
@@ -5000,7 +5005,7 @@ class Test_polarization(test_tclean_base):
             mydatapath+'uid___A002_Xfafcc0_X6adf.ms'])
         #self.getExpdicts(test_name)
 
-        os.system('cp -r '+mydatapath+'test_cal_mfs_IQUV.iter1.cleanmask .')
+        os.system('cp -r '+mydatapath+'cal_mfs_IQUV.iter1.cleanmask .')
 
         print("\nSTARTING: iter0 routine")
 
