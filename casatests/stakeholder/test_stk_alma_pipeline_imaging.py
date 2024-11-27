@@ -357,8 +357,10 @@ class test_tclean_base(unittest.TestCase):
                     stats_dict['fit_loc_chan'] = fit_dict['spectrum']['channel']
                     stats_dict['fit_loc_freq'] = fit_dict['spectrum']['frequency']['m0']['value']
                     stats_dict['fit_pix'] = fit_dict['pixelcoords'].tolist()
-                    if npol > 1 : # mulitple polarization case
+                    if npol > 1 and not 'pb' in imagename: # mulitple polarization case (skip Stokes V)
                         for pol in stokes:
+                            if pol == 'V':
+                                continue
                             per_pol_region = fit_region + f' corr=[{pol}]'
                             fit_dict = self._myia.fitcomponents( \
                               region=per_pol_region)['results']['component0']
@@ -401,8 +403,8 @@ class test_tclean_base(unittest.TestCase):
         stats_dict['im_sum'] = statistics['sum'][0]
         if npol > 1:
             for pol in stokes:
-                    imsumkey = 'im_sum_'+pol
-                    stats_dict[imsumkey] = statisticsperpol[pol]['sum'][0]
+                imsumkey = 'im_sum_'+pol
+                stats_dict[imsumkey] = statisticsperpol[pol]['sum'][0]
 
         if image.endswith('.mask'):
             stats_dict['mask_pix'] = numpy.count_nonzero(chunk)
@@ -5126,7 +5128,7 @@ class Test_polarization(test_tclean_base):
             '.sumwt', epsilon=self.epsilon)
 
         # report combination
-        #report = report0 + report1 + report2
+        #report = report0 + report1
         report = report0 + report1 + report2 + report3 + report4 + report5 + \
             report6 + report7 + report8
 
@@ -5141,11 +5143,11 @@ class Test_polarization(test_tclean_base):
         test_dict[test_name]['report'] = report
         test_dict[test_name]['images'] = []
 
-        #img = shutil._basename(img)
-        #self.mom8_creator(img+'.image', range_list=[-0.015, 2.5])
-        #self.mom8_creator(img+'.residual', range_list=[-0.015, 2.5])
-        #test_dict[test_name]['images'].extend( \
-        #    (img+'.image.moment8.png',img+'.residual.moment8.png'))
+        img = shutil._basename(img)
+        self.mom8_creator(img+'.image', range_list=[-0.015, 2.5])
+        self.mom8_creator(img+'.residual', range_list=[-0.015, 2.5])
+        test_dict[test_name]['images'].extend( \
+            (img+'.image.moment8.png',img+'.residual.moment8.png'))
 
         if savemetricdict:
             ### serialize ndarray in mask_stats_dcit
