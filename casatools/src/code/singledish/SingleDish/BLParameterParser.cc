@@ -319,8 +319,6 @@ uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type,
 
 void BLTableParser::parse()
 {
-  LogIO os(_ORIGIN);
-  os << "BLTableParser::parse::begin" << LogIO::POST;
   uInt const npol = 2;
   size_t nrow = bt_->nrow();
   std::map<string, std::map<double, uInt> > sorted;
@@ -470,7 +468,7 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
                                          Vector<size_t> &boundary,
                                          std::vector<bool> &masklist,
                                          BLParameterSet &bl_param)
-{  
+{
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
   size_t const type = bt_->getBaselineType(idx, ipol);

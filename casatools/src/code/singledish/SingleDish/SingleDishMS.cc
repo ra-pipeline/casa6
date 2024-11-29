@@ -2817,8 +2817,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
     max_orders[baseline_types[i]] = parser.get_max_order(baseline_types[i]);
   }
   { //DEBUG ouput
-    os << "Baseline Types = " << baseline_types << LogIO::POST;
-    os << "Max Orders:" << LogIO::POST;
+    os << LogIO::DEBUG1 <<  "Baseline Types = " << baseline_types << LogIO::POST;
+    os << LogIO::DEBUG1 <<  "Max Orders:" << LogIO::POST;
     map<size_t const, uint16_t>::iterator iter = max_orders.begin();
     while (iter != max_orders.end()) {
       os << LogIO::DEBUG1 << "- type " << (*iter).first << ": "
@@ -3073,7 +3073,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               break;
             case BaselineType_kSinusoid:
               fpar_tmp.resize(fit_param.nwave.size());
-              fpar_tmp = casacore::Vector<Int>(std::vector<int>(fit_param.nwave.begin(), fit_param.nwave.end()));
+              fpar_tmp = casacore::Vector<Int>(std::vector<int>(fit_param.nwave.begin(), 
+                                                fit_param.nwave.end()));
               break;
             default:
               throw(AipsError("Unsupported baseline type."));
