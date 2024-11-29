@@ -180,16 +180,23 @@ uint BaselineTable::getBaselineType(uInt irow, uInt ipol) const
   return static_cast<uint>(ftype[ipol]);
 }
 
-int BaselineTable::getFPar(uInt irow, uInt ipol) const
+int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
 {
+  if(bltype = BaselineType_kSinusoid){
+    Matrix<Int> fparsin = fparCol_.get(irow);
+   return static_cast<int>(fparsin(ipol, fparsin.ncolumn() - 1));
+  }
+
   Vector<Int> fpar = fparCol_.get(irow);
   return static_cast<int>(fpar[ipol]);
 }
 
-int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
+std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol) const
 {
+  //To retrieve number of waves array
   Matrix<Int> fparsin = fparCol_.get(irow);
-  return static_cast<int>(fparsin(ipol, fparsin[ipol].size()-1));
+  Vector<Int> vector_nwave = fparsin.row(ipol);
+  return std::vector<size_t>(vector_nwave.begin(), vector_nwave.end());
 }
 
 void BaselineTable::setbasedata(uInt irow, uInt scanno, uInt beamno, uInt antno, 

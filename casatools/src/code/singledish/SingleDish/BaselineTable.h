@@ -74,8 +74,8 @@ public:
   bool getApply(casacore::uInt irow, casacore::uInt ipol) const;
   std::vector<bool> getMask(casacore::uInt irow, casacore::uInt ipol);
   uint getBaselineType(casacore::uInt irow, casacore::uInt ipol) const;
-  int getFPar(casacore::uInt irow, casacore::uInt ipol) const;
-  int getFPar(casacore::uInt irow, casacore::uInt ipol,casacore::uInt bltype) const;
+  int getFPar(casacore::uInt irow, casacore::uInt ipol, casacore::uInt bltype) const;
+  std::vector<size_t> getFParSinusoid(casacore::uInt irow, casacore::uInt ipol) const;
 
   void setdata(casacore::uInt irow, casacore::uInt scanno, casacore::uInt beamno, 
 	       casacore::uInt antno, casacore::uInt ifno, 

@@ -82,7 +82,6 @@ void BLParameterParser::initialize()
 
 uint16_t BLParameterParser::get_max_order(size_t const bltype)
 {
-  
   for (size_t i = 0; i < baseline_types_.size(); ++i) {
     if (bltype == baseline_types_[i]) {
       //bltype is in file
@@ -292,41 +291,30 @@ void BLTableParser::initialize()
 uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type, 
                                      uInt const irow, uInt const ipol)
 {
-  LogIO os(_ORIGIN);
-  os << "GetTypeOrder : start" << LogIO::POST;
   switch (baseline_type)
   {
   case BaselineType_kPolynomial:
   case BaselineType_kChebyshev:
     {
-      return static_cast<uint16_t>(bt_->getFPar(irow, ipol));
+      return static_cast<uint16_t>(bt_->getFPar(irow, ipol, baseline_type));
       break;
     }
   case BaselineType_kCubicSpline:
     {
-      uInt npiece = bt_->getFPar(irow, ipol);
+      uInt npiece = bt_->getFPar(irow, ipol, baseline_type);
       AlwaysAssert(npiece <= USHRT_MAX, AipsError);//UINT16_MAX);
       return static_cast<uint16_t>(npiece);
       break;
     }
   case BaselineType_kSinusoid:
   {
-    os << "GetTypeOrder : sinusoid" << LogIO::POST;
-    os << "GetTypeOrder : " << bt_->getFPar(irow, ipol, BaselineType_kSinusoid) << LogIO::POST;
-    // TODO: revisit this line in CAS-13671
-    return static_cast<uint16_t>(bt_->getFPar(irow, ipol, BaselineType_kSinusoid));
-    // TODO: revisit this line in CAS-13671
-    //return static_cast<uint16_t>(bt_->getFPar(irow, ipol));
+    // Return the last element of nwave, hence the highest order
+    return static_cast<uint16_t>(bt_->getFPar(irow, ipol, baseline_type));
     break;
   }
-// Previous comment:
-//   case BaselineType_kSinusoidal:
-//     return static_cast<size_t>(nwave.size());
-//     break;
   default:
     throw(AipsError("Unsupported baseline type."));
   }
-  os << "GetTypeOrder : gettypeorder end" << LogIO::POST;
 }
 
 void BLTableParser::parse()
@@ -426,13 +414,14 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
     //only one or two candidates should exist now. 
     //check if there is one with time identical to the specified time
     for (size_t i = idx_top; i <= idx_end; ++i) {
-      if ((time - interval < sortedTimes_[key][i])&&
-(sortedTimes_[key][i] < time + interval)) {
-	idx0 = i;
-	found = true;
-	break;
-      }
-    }
+     // original code: searches wrong time range [time - interval, time + interval]
+     // correct code: searches valid time range, [time - interval / 2, time + interval / 2]
+     if ((time - interval / 2 < sortedTimes_[key][i])&&(sortedTimes_[key][i] < time + interval / 2)) {
+       idx0 = i;
+       found = true;
+       break;
+     }
+  }
     if (!found) {
       return false;
     }
@@ -482,8 +471,6 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
                                          std::vector<bool> &masklist,
                                          BLParameterSet &bl_param)
 {  
-  LogIO os(_ORIGIN);
-  os << "GetFitParameterByIdx:477" << LogIO::POST;
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
   size_t const type = bt_->getBaselineType(idx, ipol);
@@ -509,14 +496,8 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
       coeff[i] = bt_->getResult(idx).row(ipol)[i];
     }    
     break;
-    case BaselineType_kSinusoid:
-      bl_param.nwave.reserve(fpar.size());
-      std::copy(fpar.begin(), fpar.end(), std::back_inserter(bl_param.nwave));
-      for(auto i : bl_param.nwave){
-        os << "NWAWE" << i << LogIO::POST;
-      }
-      //bl_param.nwave = static_cast<vector<size_t> >(fpar.tovector());
-      //bl_param.nwave = fpar.tovector();
+  case BaselineType_kSinusoid:
+      bl_param.nwave = bt_->getFParSinusoid(idx, ipol);
       if (bl_param.nwave[0] == 0) 
         coeff.resize(bl_param.nwave.size() * 2 - 1);
       else
@@ -524,9 +505,6 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
       for (size_t i = 0; i < coeff.size(); ++i){
         coeff[i] = bt_->getResult(idx).row(ipol)[i];
       }
-      for(auto i : coeff){
-        os << "COEFF" << i << LogIO::POST;
-      }    
     break;
   default:
     throw(AipsError("Unsupported baseline type."));
