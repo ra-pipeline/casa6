@@ -178,7 +178,6 @@ protected:
 
 }; // class BLParameterParser -END
 
-//struct BLIdSet {};
 
 class BLTableParser : public BLParameterParser {
  public:
