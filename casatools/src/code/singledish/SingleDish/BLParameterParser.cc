@@ -412,8 +412,6 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
     //only one or two candidates should exist now. 
     //check if there is one with time identical to the specified time
     for (size_t i = idx_top; i <= idx_end; ++i) {
-     // original code: searches wrong time range [time - interval, time + interval]
-     // correct code: searches valid time range, [time - interval / 2, time + interval / 2]
      if ((time - interval / 2 < sortedTimes_[key][i])&&(sortedTimes_[key][i] < time + interval / 2)) {
        idx0 = i;
        found = true;
