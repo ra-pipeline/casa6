@@ -467,6 +467,7 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
                                          std::vector<bool> &masklist,
                                          BLParameterSet &bl_param)
 {
+  LogIO os;
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
   size_t const type = bt_->getBaselineType(idx, ipol);
@@ -477,20 +478,14 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
   case BaselineType_kChebyshev:
     bl_param.order = fpar[ipol];
     coeff.resize(bl_param.order + 1);
-    for (size_t i = 0; i < coeff.size(); ++i) {
-      coeff[i] = bt_->getResult(idx).row(ipol)[i];
-    }
+    convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));
     break;
   case BaselineType_kCubicSpline:
     bl_param.npiece = fpar[ipol];
     boundary.resize(bl_param.npiece + 1);
-    for (size_t i = 0; i < boundary.size(); ++i) {
-      boundary[i] = bt_->getFuncFParam(idx).row(ipol)[i];
-    }
+    convertArray(boundary, Vector<float>(bt_->getFuncFParam(idx).row(ipol)));
     coeff.resize(bl_param.npiece * 4);
-    for (size_t i = 0; i < coeff.size(); ++i) {
-      coeff[i] = bt_->getResult(idx).row(ipol)[i];
-    }    
+    convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));    
     break;
   case BaselineType_kSinusoid:
       bl_param.nwave = bt_->getFParSinusoid(idx, ipol);
@@ -498,9 +493,7 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
         coeff.resize(bl_param.nwave.size() * 2 - 1);
       else
         coeff.resize(bl_param.nwave.size() * 2);
-      for (size_t i = 0; i < coeff.size(); ++i){
-        coeff[i] = bt_->getResult(idx).row(ipol)[i];
-      }
+        convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));
     break;
   default:
     throw(AipsError("Unsupported baseline type."));
