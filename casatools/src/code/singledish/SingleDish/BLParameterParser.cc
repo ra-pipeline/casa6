@@ -467,7 +467,6 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
                                          std::vector<bool> &masklist,
                                          BLParameterSet &bl_param)
 {
-  LogIO os;
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
   size_t const type = bt_->getBaselineType(idx, ipol);
