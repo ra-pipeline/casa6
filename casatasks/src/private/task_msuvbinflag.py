@@ -42,7 +42,7 @@ def mad(inpdat):
     return 1.4826 * mad
 
 
-def msuvbin_to_uvgrid(ms, npix):
+def msuvbin_to_uvgrid(ms, npix, deltau, deltav):
     tb.open(ms)
     uvw = tb.getcol('UVW')
     data = tb.getcol('DATA')
@@ -54,9 +54,6 @@ def msuvbin_to_uvgrid(ms, npix):
 
     uvals = np.linspace(umin, umax, npix)
     vvals = np.linspace(vmin, vmax, npix)
-
-    deltau = uvals[1] - uvals[0]
-    deltav = vvals[1] - vvals[0]
 
     uvgrid = np.zeros((npix, npix), dtype=np.complex128)
     uvgrid_npt = np.zeros((npix, npix), dtype=int)
@@ -89,12 +86,12 @@ def fit_radial_profile(xvals,  yvals, ystd, deg=3, clip_sigma=3):
     xvals = xvals[idx]
     yvals = yvals[idx]
     ystd = ystd[idx]
-    print(f"xvals {xvals}, yvals {yvals}")
+    #print(f"xvals {xvals}, yvals {yvals}")
 
     # Fit the radial profile with a polynomial
-    pfit, pcov = curve_fit(resid_function, xvals, yvals, sigma=ystd, p0=[1, 1, 1, 1])
+    #pfit, pcov = curve_fit(resid_function, xvals, yvals, sigma=ystd, p0=[1, 1, 1, 1])
 
-    #pfit = np.polyfit(xvals, yvals, deg=deg)
+    pfit = np.polyfit(xvals, yvals, deg=2)
     yfit = np.polyval(pfit, np.linspace(xvals.min(), xvals.max(), 100))
 
     has_converged = False
@@ -132,13 +129,13 @@ def fit_radial_profile(xvals,  yvals, ystd, deg=3, clip_sigma=3):
     return pfit
 
 
-def calc_radial_profile_ann(uvgrid, deltau, deltav, doplot=False):
+def calc_radial_profile_ann(uvgrid, deltau, deltav):
     """
     Calculate the annular average of the uvgrid for every radius,
     and fit the 1D radial profile with a polynomial.
     """
 
-    nbin = 20
+    nbin = 30
 
     npixx, npixy = uvgrid.shape[0], uvgrid.shape[1]
     cx, cy = npixx//2, npixy//2
@@ -191,25 +188,25 @@ def calc_radial_profile_ann(uvgrid, deltau, deltav, doplot=False):
 
         ann_min += ann
 
-    print(f"pre flag non-zero points {np.count_nonzero(uvgrid)}")
-    # Flag the data
-    ann_min = 0
-    ann_max = 0
-    for idx, ann in enumerate(annuli):
-        ann_max = ann_min + ann
-        #print(f"ann_min {ann_min} ann_max {ann_max}")
+    #print(f"pre flag non-zero points {np.count_nonzero(uvgrid)}")
+    ## Flag the data
+    #ann_min = 0
+    #ann_max = 0
+    #for idx, ann in enumerate(annuli):
+    #    ann_max = ann_min + ann
+    #    #print(f"ann_min {ann_min} ann_max {ann_max}")
 
-        ridx = np.where((radgrid >= ann_min) & (radgrid < ann_max))
-        uvgrid_sel = uvgrid[ridx]
+    #    ridx = np.where((radgrid >= ann_min) & (radgrid < ann_max))
+    #    uvgrid_sel = uvgrid[ridx]
 
-        flagidx = np.where(np.abs(uvgrid_sel) > radial_mean[idx] + 5*radial_mad[idx])
-        uvgrid_sel[flagidx] = 0
+    #    flagidx = np.where(np.abs(uvgrid_sel) > radial_mean[idx] + 5*radial_mad[idx])
+    #    uvgrid_sel[flagidx] = 0
+    #print(f"post flag non-zero points {np.count_nonzero(uvgrid)}")
 
-    print(f"post flag non-zero points {np.count_nonzero(uvgrid)}")
     return uvgrid, radial_mean, radial_mad, annuli
 
 
-def calc_radial_profile_pix(uvgrid, deltau, deltav, doplot=False):
+def calc_radial_profile_pix(uvgrid, deltau, deltav):
     """
     Calculate the radial per-pixel average of the uvgrid for every radius,
     and fit the 1D radial profile with a polynomial.
@@ -277,6 +274,57 @@ def apply_flags(dat, flg, uvw, radial_mean, radial_mad, annuli):
     return flg
 
 
+
+def accumulate_continuum_grid(tb, npol, nchan, npoints, deltau, deltav):
+    """
+    If the input msuvbin has multiple channels, loop over them to
+    accumulate on a single grid. This allows for a better estimate of the
+    radial profile from a "fuller" UV grid before flagging outliers
+    per-plane.
+
+    Inputs:
+    tb          Table object - must be open
+    npol        Number of polarizations'
+    nchan       Number of channels
+    npoints     Number of points in the grid
+    deltau      U spacing in lambda
+    deltav      V spacing in lambda
+
+    Returns:
+    uvgrid      Accumulated UV grid
+    uvnpt       Number of points per UV cell
+    """
+
+    uvgrid_cont = np.zeros((npoints, npoints), dtype=np.complex128)
+    wgtgrid_cont = np.zeros((npoints, npoints), dtype=np.float64)
+
+    for pol in range(npol):
+        for chan in range(nchan):
+            dat = tb.getcolslice('DATA', [pol, chan], [pol, chan], [1, 1])
+            flg = tb.getcolslice('FLAG', [pol, chan], [pol, chan], [1, 1])
+            wgt = tb.getcolslice('WEIGHT_SPECTRUM', [pol, chan], [pol, chan], [1, 1])
+            uvw = tb.getcol('UVW')
+
+            if dat.size == 0 or flg.size == 0 or wgt.size == 0:
+                print(f"Zero size array read. Skipping.")
+                continue
+
+            dat_grid = dat[0, 0, :].reshape([npoints, npoints])
+            flg_grid = flg[0, 0, :].reshape([npoints, npoints])
+            wgt_grid = wgt[0, 0, :].reshape([npoints, npoints])
+
+            # Flag the data as necessary
+            #dat_grid = dat_grid * ~flg_grid
+
+            uvgrid_cont += dat_grid
+            wgtgrid_cont += wgt_grid
+
+        tb.clearlocks()
+        tb.done()
+
+    return uvgrid_cont, wgtgrid_cont
+
+
 def flagViaBin_radial(binnedvis="", improveImp=True, sigma=5):
     tb.open(binnedvis, nomodify=False)
     msuvbinkey = tb.getkeyword('MSUVBIN')
@@ -310,9 +358,42 @@ def flagViaBin_radial(binnedvis="", improveImp=True, sigma=5):
     dat = tb.getcol('UVW')
     print(f"Data shape {dat.shape}")
 
+    # Accumulate grid over all channels first
+    # Then compute radial profile
+    # Then flag
+
+    uvgrid_cont, wgtgrid_cont = accumulate_continuum_grid(tb, npol, nchan, npoints, deltau, deltav)
+
+    uvgrid, radial_mean, radial_mad, annuli = calc_radial_profile_ann(uvgrid_cont, deltau, deltav)
+    #radial_fit = fit_radial_profile(annuli,  np.abs(radial_mean), radial_mad, deg=2)
+
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LogNorm
+    fig, ax = plt.subplots()
+    ax.plot(annuli, np.abs(radial_mean), '-o', label='data')
+    #ax.plot(np.linspace(annuli.min(), annuli.max(), 100), np.polyval(radial_fit, np.linspace(annuli.min(), annuli.max(), 100)), label='fit')
+    ax.fill_between(annuli, np.abs(radial_mean)-radial_mad, np.abs(radial_mean)+radial_mad, alpha=0.5)
+    ax.set_xlabel('Radius')
+    ax.set_ylabel('Intensity (Jy)')
+    ax.set_title('Radial Mean')
+    #ax.set_yscale('symlog', linthresh=1e-6)
+    ax.legend()
+    plt.tight_layout()
+
+    plt.savefig('radprof.jpg', bbox_inches='tight')
+
+    fig, ax = plt.subplots(1, 1)
+    uvgrid_shape = uvgrid_cont.shape
+    ax.imshow(np.abs(uvgrid_cont), origin='lower', norm=LogNorm(vmin=1e-12, vmax=1), extent=[-uvgrid_shape[0]//2, uvgrid_shape[0]//2, -uvgrid_shape[1]//2, uvgrid_shape[1]//2])
+    ax.set_title('UV grid')
+    plt.tight_layout()
+    #plt.savefig('uvgrid.jpg', bbox_inches='tight')
+    plt.show()
+
+    print(f"dat_grid shape {dat_grid.shape}, flg_grid shape {flg_grid.shape}, wgt_grid shape {wgt_grid.shape}")
+
     for pol in range(npol):
         for chan in range(nchan):
-
             dat = tb.getcolslice('DATA', [pol, chan], [pol, chan], [1, 1])
             flg = tb.getcolslice('FLAG', [pol, chan], [pol, chan], [1, 1])
             wgt = tb.getcolslice('WEIGHT_SPECTRUM', [pol, chan], [pol, chan], [1, 1])
@@ -331,36 +412,6 @@ def flagViaBin_radial(binnedvis="", improveImp=True, sigma=5):
 
             # Flag the data as necessary
             dat_grid = dat_grid * ~flg_grid
-
-            # NOTE: The original algorithm calls for radial fitting - this just calculates the median
-            # as a function of radius. Similar, not the same. Radial fitting with outlier rejection
-            # may yield better results.
-            uvgrid, radial_mean, radial_mad, annuli = calc_radial_profile_ann(dat_grid, deltau, deltav, doplot=True)
-            #radial_fit = fit_radial_profile(annuli,  radial_mean, radial_mad, deg=2)
-
-            import matplotlib.pyplot as plt
-            from matplotlib.colors import LogNorm
-            fig, ax = plt.subplots()
-            ax.plot(annuli, radial_mean, '-o', label='data')
-            #ax.plot(np.linspace(np.min(annuli), np.max(annuli), 1000), np.polyval(radial_fit, np.linspace(np.min(annuli), np.max(annuli), 1000)), '--', label='Fit')
-            ax.fill_between(annuli, radial_mean-radial_mad, radial_mean+radial_mad, alpha=0.5)
-            ax.set_xlabel('Radius (lambda)')
-            ax.set_ylabel('Intensity (Jy)')
-            ax.set_title('Radial Mean')
-            ax.set_yscale('symlog')
-            ax.legend()
-            plt.tight_layout()
-
-            plt.savefig('radprof.jpg', bbox_inches='tight')
-
-            fig, ax = plt.subplots(1, 1)
-            ax.imshow(np.abs(uvgrid), origin='lower', norm=LogNorm(vmin=1e-12, vmax=1))
-            ax.set_title('UV grid')
-            plt.tight_layout()
-            #plt.savefig('uvgrid.jpg', bbox_inches='tight')
-            plt.show()
-
-            print(f"dat_grid shape {dat_grid.shape}, flg_grid shape {flg_grid.shape}, wgt_grid shape {wgt_grid.shape}")
 
             # Do the flagging and write back
 
