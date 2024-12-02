@@ -184,7 +184,7 @@ int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
 {
   if(bltype == BaselineType_kSinusoid){
     Matrix<Int> fparsin = fparCol_.get(irow);
-   return static_cast<int>(fparsin(ipol, fparsin.ncolumn() - 1));
+   return static_cast<int>(max(fparsin.row(ipol)));
   }
 
   Vector<Int> fpar = fparCol_.get(irow);
