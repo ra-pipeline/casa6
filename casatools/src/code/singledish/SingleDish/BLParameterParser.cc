@@ -492,8 +492,9 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
         coeff.resize(bl_param.nwave.size() * 2 - 1);
       else
         coeff.resize(bl_param.nwave.size() * 2);
-        convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));
-    break;
+
+      convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));
+      break;
   default:
     throw(AipsError("Unsupported baseline type."));
   }
