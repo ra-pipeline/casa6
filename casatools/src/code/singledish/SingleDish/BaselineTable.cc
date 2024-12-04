@@ -182,7 +182,7 @@ uint BaselineTable::getBaselineType(uInt irow, uInt ipol) const
 
 int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
 {
-  if(bltype == BaselineType_kSinusoid){
+  if (bltype == BaselineType_kSinusoid) {
     Matrix<Int> fparsin = fparCol_.get(irow);
    return static_cast<int>(max(fparsin.row(ipol)));
   }
