@@ -675,6 +675,24 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
     GAIN = []
     SENSITIVITY = [[],[]]
 
+    # If a subtable exists then read contents into assembed data
+    # Create data structure for antenna an time stamps to ignore if not overwriting
+    existing_data = dict()
+    if os.path.exists(f'{outvis}/GAIN_CURVE'):
+        tb.open(f'{outvis}/GAIN_CURVE')
+        antennas = tb.getcol('ANTENNA_ID')
+        times = tb.getcol('TIME')
+
+        # add a set of times for each antenna
+        for i in range(len(antennas)):
+            if antennas[i] not in existing_data:
+                antennas[i] = set()
+                antennas[i].add(times[i])
+            else:
+                antennas[i].add(times[i])
+
+        tb.close()
+
     # Get interval information from the observation table instead of meta-data
     tb.open(f'{outvis}/OBSERVATION')
     time_range = tb.getcol("TIME_RANGE")
@@ -685,6 +703,12 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
     # Fill the arrays
     for i in range(len(data.antenna_no)):
         for j in spws:
+            # if the antenna has been visited already with the same time stamp then ignore
+            if data.antenna_no[i] in antennas and gc_time in antennas[data.antenna_no[i]] and not overwrite:
+                # This data is already in the subtable so ignore
+                print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], gc_time))
+                continue
+
             TIME.append(gc_time)
             ANTENNA_ID.append(data.antenna_no[i])
             FEED_ID.append(-1)
@@ -776,9 +800,33 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
     data.tsys_1 = np.asarray(data.tsys_1)
     data.tsys_2 = np.asarray(data.tsys_2)
 
+    # If a subtable exists then read contents into assembed data
+    # Create data structure for antenna an time stamps to ignore if not overwriting
+    existing_data = dict()
+    if os.path.exists(f'{outvis}/SYSCAL'):
+        tb.open(f'{outvis}/SYSCAL')
+        antennas = tb.getcol('ANTENNA_ID')
+        times = tb.getcol('TIME')
+
+        # add a set of times for each antenna
+        for i in range(len(antennas)):
+            if antennas[i] not in existing_data:
+                antennas[i] = set()
+                antennas[i].add(times[i])
+            else:
+                antennas[i].add(times[i])
+                
+        tb.close()
+
     # Fill the arrays
     for i in range(len(data.time)):
         for j in spws:
+            # if the antenna has been visited already with the same time stamp then ignore
+            if data.antenna_no[i] in antennas and data.time[i] in antennas[data.antenna_no[i]] and not overwrite:
+                # This data is already in the subtable so ignore
+                print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], gc_time))
+                continue
+
             ANTENNA_ID.append(data.antenna_no[i])
             FEED_ID.append(0)
             INTERVAL.append(data.time_interval[i])
