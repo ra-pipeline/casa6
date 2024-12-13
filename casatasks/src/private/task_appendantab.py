@@ -685,7 +685,7 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
 
         # add a set of times for each antenna
         for i in range(len(antennas)):
-            if antennas[i] not in existing_data:
+            if i not in existing_data:
                 antennas[i] = set()
                 antennas[i].add(times[i])
             else:
@@ -810,7 +810,7 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
 
         # add a set of times for each antenna
         for i in range(len(antennas)):
-            if antennas[i] not in existing_data:
+            if i not in existing_data:
                 antennas[i] = set()
                 antennas[i].add(times[i])
             else:
