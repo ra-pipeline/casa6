@@ -68,7 +68,8 @@ struct BLParameterSet {
                  size_t const bl_type = BaselineType_kNumElements,
                  uint16_t const fit_order = USHRT_MAX, //UINT16_MAX,
                  size_t const num_piece = USHRT_MAX, //SIZE_MAX,
-                 std::vector<size_t> const &nwaves = std::vector<size_t>()
+                 std::vector<size_t> const &nwaves = std::vector<size_t>(),
+                 bool sin_nonconforming = false
                  )
   {
     baseline_mask = blmask;
@@ -79,6 +80,7 @@ struct BLParameterSet {
     order = fit_order;
     npiece = num_piece;
     nwave = nwaves;
+    sin_nonconforming = sin_nonconforming;
   }
 
   void PrintSummary() {
@@ -106,6 +108,7 @@ struct BLParameterSet {
   uint16_t order; //initialize with invalid parameters
   size_t npiece;
   std::vector<size_t> nwave;
+  bool sin_nonconforming;
 };
 
 

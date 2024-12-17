@@ -2214,6 +2214,7 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
   }
   // parse fitting parameters in the text file
   BLTableParser parser(in_bltable_name);
+  os << "applyBaselineTable: parsed 2217 " << LogIO::POST;
   std::vector<size_t> baseline_types = parser.get_function_types();
   map<size_t const, uint16_t> max_orders;
   for (size_t i = 0; i < baseline_types.size(); ++i) {
@@ -2327,9 +2328,11 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           Vector<size_t> boundary;
           std::vector<bool> mask_bltable;
           BLParameterSet fit_param;
+          os << "applyBaselineTable: before GetFitParameterByIdx" << LogIO::POST;
           parser.GetFitParameterByIdx(idx_fit_param, ipol, apply, 
                                       coeff, boundary, mask_bltable, 
                                       fit_param);
+          os << "applyBaselineTable: GetFitParameterByIdx 2334 " << LogIO::POST;
           if (!apply) {
             flag_spectrum_in_cube(flag_chunk, irow, ipol); //flag
             continue;
@@ -2357,8 +2360,9 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           LIBSAKURA_SYMBOL(LSQFitContextFloat) * context =
               (*iter).second[ctx_indices[idx]];
           //cout << "Got context for type " << (*iter).first << ": idx=" << ctx_indices[idx] << endl;
-
+          os << "applyBaselineTable: LSQFitContextFloat 2363 " << LogIO::POST;
           SakuraAlignedArray<double> coeff_storage(coeff);
+          os << "applyBaselineTable: SakuraAlignedArray<double> coeff_storage(coeff) 2365 " << LogIO::POST;
           double *coeff_data = coeff_storage.data();
           SakuraAlignedArray<size_t> boundary_storage(boundary);
           size_t *boundary_data = boundary_storage.data();
@@ -2380,11 +2384,13 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
             subtract_funcname = "sakura_SubtractCubicSplineFloat";
             break;
           case BaselineType_kSinusoid:
+            os << "applyBaselineTable: before BaselineType_kSinusoid 2387 " << LogIO::POST;
             status = LIBSAKURA_SYMBOL(SubtractSinusoidFloat)(
                 context,
                 num_chan, spec_data, fit_param.nwave.size(),
                 &fit_param.nwave[0], coeff.size(), coeff_data, spec_data);
             subtract_funcname = "sakura_SubtractSinusoidFloat";
+            os << "applyBaselineTable: BaselineType_kSinusoid 2392 " << LogIO::POST;
             break;
           default:
             throw(AipsError("Unsupported baseline type."));
@@ -3082,7 +3088,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             
             if(bltype == BaselineType_kSinusoid){
               //Resize the tmp func_param to accomodate number of waves  if the size is smaller
-              if (fpar_mtx.shape()[1] < fpar_tmp.size()) {
+              if (static_cast<size_t>(fpar_mtx.shape()[1]) < fpar_tmp.size()) {
                 fpar_mtx.resize(IPosition(2, num_pol, fpar_tmp.size()), true);
               }
               for(size_t i = 0; i < fpar_tmp.size(); ++i){

@@ -468,11 +468,14 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
                                          std::vector<bool> &masklist,
                                          BLParameterSet &bl_param)
 {
+  LogIO os;
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
   size_t const type = bt_->getBaselineType(idx, ipol);
   bl_param.baseline_type = type;
   Vector<Int> fpar(bt_->getFuncParam(idx)[0]);
+  Vector<float> tmp_result_sinusoid(bt_->getResult(idx).row(ipol));
+  size_t coeff_size = 0;
   switch (type) {
   case BaselineType_kPolynomial:
   case BaselineType_kChebyshev:
@@ -488,13 +491,31 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
     convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));    
     break;
   case BaselineType_kSinusoid:
-      bl_param.nwave = bt_->getFParSinusoid(idx, ipol);
-      if (bl_param.nwave[0] == 0) 
-        coeff.resize(bl_param.nwave.size() * 2 - 1);
+      os << " bl_param.sin_nonconforming before " << (bl_param.sin_nonconforming==true) << LogIO::POST;
+      bl_param.nwave = bt_->getFParSinusoid(idx, ipol, &bl_param.sin_nonconforming);
+      os << " bl_param.sin_nonconforming before after " << (bl_param.sin_nonconforming==true) << LogIO::POST;
+      os << " bl_param.nwave.size() " << bl_param.nwave.size() << LogIO::POST;
+      os << " coeff_size  " << coeff_size << LogIO::POST;
+      if (bl_param.nwave[0] == 0)
+        coeff_size = bl_param.nwave.size() * 2 - 1;
       else
-        coeff.resize(bl_param.nwave.size() * 2);
-
-      convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));
+        coeff_size = bl_param.nwave.size() * 2;
+      
+      os << " coeff_size  " << coeff_size << LogIO::POST;
+      os << " coeff.size()  " << coeff.size() << LogIO::POST;
+      // Resize coeff to prepare array
+      coeff.resize(coeff_size, true);
+      os << " coeff.size()  " << coeff.size() << LogIO::POST;
+      // If the wave numbers array had 0s any place other than first
+      // it is needed to cut off zeros in the coeff array
+      if (bl_param.sin_nonconforming == true) {
+        os << " tmp_result_sinusoid.size()  " << tmp_result_sinusoid.size() << LogIO::POST;
+        tmp_result_sinusoid.resize(coeff_size);
+        os << " tmp_result_sinusoid.size()  " << tmp_result_sinusoid.size() << LogIO::POST;
+      }
+      convertArray(coeff, tmp_result_sinusoid);
+      // Reset flag
+      bl_param.sin_nonconforming = false;
       break;
   default:
     throw(AipsError("Unsupported baseline type."));

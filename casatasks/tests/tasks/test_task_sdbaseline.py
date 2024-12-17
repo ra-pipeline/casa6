@@ -2668,6 +2668,124 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         self._checkResult(outfile, 'r2p1bltinexist')
 
 
+    def extractResult(self, names):
+        col_result, col_apply_res = None, None
+        # Extract FLOAT_DATA from each table
+        for i, table_name in enumerate(names):
+            with table_manager(table_name) as tb:
+                tb.open(table_name)
+                data = tb.getcol('FLOAT_DATA')
+                tb.close()
+            # Assign to col_result for the first table 
+            # and col_apply_res for the second
+            if i == 0:
+                col_result = data
+            elif i == 1:
+                col_apply_res = data
+
+        return col_result, col_apply_res
+
+    def modifyLines(self, line):
+        parts = line.split(',', 1)  # Split only at the first comma
+        if parts[0].isdigit():  # Check if the first part is a number
+            # Replace the first number with '2'
+            # sinusoidal.ms became a 3rd row
+            parts[0] = '2'
+        return ','.join(parts)
+
+    def mergeBlparam(self, names):
+        merged_blparam = 'merged_blparam.txt'
+        # Open the new file in write mode
+        with open(merged_blparam, 'w') as mf:
+            # Read and write contents of the first file
+            with open(names[1], 'r') as f1:
+                mf.write(f1.read())
+            
+            # Read, modify, and write contents of the second file
+            with open(names[0], 'r') as f2:
+                for line in f2:
+                    modified_line = self.modifyLines(line)
+                    mf.write(modified_line)
+        return merged_blparam 
+
+    def prepareFiles(self, infiles):
+        for file in infiles:
+            shutil.rmtree(file, ignore_errors=True)
+            if os.path.isfile(self.datapath+file):
+                shutil.copyfile(os.path.join(self.datapath, file), file)
+            else:
+                shutil.copytree(os.path.join(self.datapath, file), file,
+                                 dirs_exist_ok=False)
+    
+
+    def test404(self):
+        """test404: apply baseline table for all fitiing strategies."""
+        self.tid = '404'
+        infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+        ms_outfiles = ['combined_test.ms', 'combined_test_apply.ms']
+        bltable_outfile = 'combined.bl'
+        blparam_files = ['blparam_variable_sin.txt', 
+                         'analytic_variable_blparam_mask.txt']
+        self.prepareFiles(infiles+blparam_files)
+        # Combine the data
+        with table_manager(infiles[1], nomodify=False) as tb:
+            #tb.open(infiles[0], nomodify=False)
+            tb.copyrows(infiles[0])
+            tb.close()
+        # Construct joined blparam.txt
+        combined_blparam = self.mergeBlparam(blparam_files)
+        # Since the data was copied directly to analytic_order3_withoffset
+        # use this file
+        
+        sdbaseline(infile=infiles[0], datacolumn='float_data',
+                    blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                    outfile=ms_outfiles[0], blformat='table',
+                    blparam=combined_blparam)
+        print('first sdbaseline')
+        # Test apply mode for combined data and blparam
+        result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                            blmode=self.blmode,
+                            bltable=bltable_outfile, outfile=ms_outfiles[1])
+        print('second sdbaseline')
+        self.assertEqual(result, None,
+                         msg="The task returned '" + str(result) +
+                         "' instead of None")
+        col_fit, col_apply = self.extractResult(ms_outfiles)
+        # tb.open(ms_outfiles[0])
+        # row1_fit = tb.getcol('FLOAT_DATA', 0)
+        # row2_fit = tb.getcol('FLOAT_DATA', 1)
+        # row3_fit = tb.getcol('FLOAT_DATA', 2)
+        # tb.close()
+
+
+        # # check contents of the data
+        # tb.open(ms_outfiles[1])
+        # row1_apply = tb.getcol('FLOAT_DATA', 0)
+        # row2_apply = tb.getcol('FLOAT_DATA', 1)
+        # row3_apply = tb.getcol('FLOAT_DATA', 2)
+        # tb.close()
+
+        # close1 = np.allclose(row1_fit, row1_apply, atol=1e-6)
+        # close2 = np.allclose(row2_fit, row2_apply, atol=1e-6)
+        # close3 = np.allclose(row3_fit, row3_apply, atol=1e-6)
+
+        self.assertTrue(np.all(abs(col_fit[0] - col_apply[0]) < 1e-6), 
+                        msg='spec: result != answer')
+        self.assertTrue(np.all(abs(col_fit[1] - col_apply[1]) < 1e-6), 
+                        msg='spec: result != answer')
+        self.assertTrue(np.all(abs(col_fit[2] - col_apply[2]) < 1e-6), 
+                        msg='spec: result != answer')
+        # print('------------------------------------')
+        # print(col_result)
+        # print('------------------------------------')
+        # print(col_apply_result)
+        # print('------------------------------------')
+        # self.assertEqual(col_result == col_apply_result,
+        #                   'Output ms file results are not equal')
+        # Clean up
+        #self.outroot = (infiles+ms_outfiles+bltable_outfile+blparam_files)
+
+
 class sdbaseline_variableTest(sdbaseline_unittest_base):
     """
     Tests for blfunc='variable'
