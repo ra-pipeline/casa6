@@ -135,8 +135,13 @@ class appendantab_test(unittest.TestCase):
         """ Test that the task appends data to an existing SYSCAL table """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
         # Get the number of rows added
-        tb.open(append_data + "/SYSCAL")
+        tb.open(append_data + "/SYSCAL", nomodify=False)
         first_run = tb.nrows()
+
+        # Change the syscal table so some antenna times dont match
+        time = tb.getcol('TIME')
+        time[-10:] = -1
+        tb.putcol('TIME', time)
         tb.close()
 
         appendantab(vis=append_data, outvis="secondAppend.ms", antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
@@ -152,8 +157,13 @@ class appendantab_test(unittest.TestCase):
         """ Test that the task appends data to an existing GAIN_CURVE table """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=False, append_gc=True)
         # Get the number of rows added
-        tb.open(append_data + "/GAIN_CURVE")
+        tb.open(append_data + "/GAIN_CURVE", nomodify=False)
         first_run = tb.nrows()
+
+        # Change the syscal table so some antenna times dont match
+        time = tb.getcol('TIME')
+        time[-10:] = -1
+        tb.putcol('TIME', time)
         tb.close()
 
         appendantab(vis=append_data, outvis="secondAppend.ms", antab=evn_antab, overwrite=False, append_tsys=False, append_gc=True)
@@ -162,7 +172,6 @@ class appendantab_test(unittest.TestCase):
         next_run = tb.nrows()
         tb.close()
 
-        #print("FIRST: ", first_run, " AFTER: ", next_run)
         self.assertTrue(next_run > first_run)
 
 

@@ -706,7 +706,7 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
             # if the antenna has been visited already with the same time stamp then ignore
             if data.antenna_no[i] in existing_data and gc_time in existing_data[data.antenna_no[i]] and not overwrite:
                 # This data is already in the subtable so ignore
-                print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], gc_time))
+                #print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], gc_time))
                 continue
 
             TIME.append(gc_time)
@@ -819,20 +819,27 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
         tb.close()
 
     # Fill the arrays
+    to_skip = []
     for i in range(len(data.time)):
-        for j in spws:
-            # if the antenna has been visited already with the same time stamp then ignore
-            if data.antenna_no[i] in existing_data and data.time[i] in existing_data[data.antenna_no[i]] and not overwrite:
-                # This data is already in the subtable so ignore
-                print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], data.time[i]))
-                continue
+        # if the antenna has been visited already with the same time stamp then ignore
+        if data.antenna_no[i] in existing_data and data.time[i] in existing_data[data.antenna_no[i]] and not overwrite:
+            # This data is already in the subtable so ignore
+            #print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], data.time[i]))
+            to_skip.append(True)
+            continue
+        else:
+            to_skip.append(False)
 
+        for j in spws:
             ANTENNA_ID.append(data.antenna_no[i])
             FEED_ID.append(0)
             INTERVAL.append(data.time_interval[i])
             SPW_ID.append(int(j))
             TIME.append(data.time[i])
+
     for i in range(len(data.tsys_1)):
+        if to_skip[i]:
+            continue
         TSYS[0].extend(data.tsys_1[i])
         TSYS[1].extend(data.tsys_2[i])
 
