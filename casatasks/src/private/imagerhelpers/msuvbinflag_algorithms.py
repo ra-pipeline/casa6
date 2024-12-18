@@ -23,7 +23,7 @@ class UVGridFlag:
         if self.doplot :
             pl.ion()
 
-    @nb.njit(cache=True) 
+    @nb.njit(cache=True)
     def populate_grid(self, uvw: np.array, stokesI: np.array, uvgrid: np.array, uvgrid_npt: np.array, deltau:float , deltav: float, npix: int):
         for ii in range(len(uvw[0])):
             uidx = int(np.round(uvw[0][ii]//deltau + npix//2))
@@ -135,8 +135,8 @@ class UVGridFlag:
         #plt.show()
 
         return pfit
-    
-    def calc_radial_profile_ann(self, uvgrid: np.ndarray, deltau: np.ndarray, deltav: np.ndarray) -> Tuple[np.array, np.array, np.array, np.array]:
+
+    def calc_radial_profile_ann(self, uvgrid: np.ndarray, uvlen_m:np.ndarray) -> Tuple[np.array, np.array, np.array]:
         """
         Calculate the annular average of the uvgrid for every radius,
         and fit the 1D radial profile with a polynomial.
@@ -147,7 +147,7 @@ class UVGridFlag:
         npixx, npixy = uvgrid.shape[0], uvgrid.shape[1]
         cx, cy = npixx//2, npixy//2
 
-        print(f"npixx {npixx}, npixy {npixy}, centerx {cx} centery {cy}")
+        uvlen_m_grid = uvlen_m.reshape([npixx, npixy])
 
         # Generate grid of radii
         x = np.arange(npixx) - cx
@@ -157,14 +157,9 @@ class UVGridFlag:
         yy, xx = np.meshgrid(x, y)
         radgrid = np.sqrt(xx**2 + yy**2).astype(int)
 
-        print(f"x shape {x.shape}, y shape {y.shape}, rad shape {rad.shape}")
-        print(f"x min {x.min()}, x max {x.max()}")
-        print(f"y min {y.min()}, y max {y.max()}")
-        print(f"rad min {rad.min()}, rad max {rad.max()}")
-
         # Create log-spaced annuli to account for reducing UV coverage with radius
         # Minimum annulus is 5px
-        annuli = np.logspace(np.log10(5), np.log10(rad.max()), nbin)
+        annuli = np.logspace(0, np.log10(uvlen_m_grid.max()), nbin)
         annuli = np.round(annuli).astype(int)
 
         radial_mean = np.zeros(nbin)
@@ -172,7 +167,7 @@ class UVGridFlag:
 
         ann_min = 0
         for idx, ann in enumerate(annuli):
-            ridx = np.where((radgrid >= ann_min) & (radgrid < ann))
+            ridx = np.where((uvlen_m_grid >= ann_min) & (uvlen_m_grid < ann))
             uvgrid_sel = uvgrid[ridx]
             uvgrid_sel = uvgrid_sel[np.abs(uvgrid_sel) != 0]
 
@@ -180,16 +175,13 @@ class UVGridFlag:
                 radial_mean[idx] = 0
                 radial_mad[idx] = 0.
             else:
-                radial_mean[idx] = np.mean(uvgrid_sel)
-                radial_mad[idx] = self.mad(uvgrid_sel)
-
-            print(f" ann_left {ann_min} ann_right {ann} radial_mean {radial_mean[idx]} radial_mad {radial_mad[idx]}")
-            print('-------------------------------')
+                radial_mean[idx] = np.mean(np.abs(uvgrid_sel))
+                radial_mad[idx] = self.mad(np.abs(uvgrid_sel))
 
             ann_min = ann
 
-        return uvgrid, radial_mean, radial_mad, annuli
-    
+        return radial_mean, radial_mad, annuli
+
     def calc_radial_profile_pix(self, uvgrid: np.ndarray, deltau: float, deltav: float ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """
         Calculate the radial per-pixel average of the uvgrid for every radius,
@@ -199,16 +191,10 @@ class UVGridFlag:
         npixx, npixy = uvgrid.shape[0], uvgrid.shape[1]
         cx, cy = npixx//2, npixy//2
 
-        print(f"npixx {npixx}, npixy {npixy}, centerx {cx} centery {cy}")
-
         # Generate radial values from 0 to max
         x = np.arange(cx)
         y = np.arange(cy)
         rad = np.sqrt(x**2 + y**2).astype(int)
-
-        print(f"x shape {x.shape}, y shape {y.shape}, rad shape {rad.shape}")
-        print(f"rad [0] {rad[0]}, rad [-1] {rad[-1]}")
-        print(f"rad {rad}")
 
         # Generate grid of radii
         x = np.arange(npixx) - cx
@@ -236,11 +222,12 @@ class UVGridFlag:
                 radial_mad[idx] = self.mad(uvgrid_sel)
 
         return uvgrid, radial_mean, radial_mad, rad*deltau
+
 #############################################################3
     def calc_radial_profile_and_fit(self, uvgrid: np.ndarray, wgtgrid: np.ndarray, flggrid: np.ndarray, nsigma: float) -> None:
         """
-        Does a weighted radial mean profile and fit it and determines flag for point that is nsigma 
-        above fitted radial profile. 
+        Does a weighted radial mean profile and fit it and determines flag for point that is nsigma
+        above fitted radial profile.
         flggrid gets modifies
         Right now the wgtgrid and uvgrid are zeroed at the flagged cells...but this is not necessary
         """
@@ -279,7 +266,7 @@ class UVGridFlag:
         medsig=np.median(sig[sig !=0])
         sigtouse=sig[maxsenspos]
         #sig[normrdwght!=0]=sig[normrdwght!=0]/normrdwght[normrdwght!=0]
-        xvalnz=xval[(sig !=0.0) & (radamp !=0)]            
+        xvalnz=xval[(sig !=0.0) & (radamp !=0)]
         radampnz=radamp[(sig !=0)  & (radamp !=0)]
         fitnz=curve_fit(self.resid_cinco, xvalnz, radampnz)
         ###
@@ -294,7 +281,7 @@ class UVGridFlag:
         if(self.doplot):
             #pl.figure()
             ax1=pl.subplot(211)
-        
+
         #pl.plot(xval, radfit+sig,'+')
             ax1.errorbar(xval[0:max_rad_idx], radfit[0:max_rad_idx], yerr=sig[0:max_rad_idx], ecolor='lime', fmt='none', label='sigma')
             ax1.plot(xval[0:max_rad_idx],radamp[0:max_rad_idx],'o',color='magenta', label='mean radial value')
@@ -319,30 +306,34 @@ class UVGridFlag:
                         wgtgrid[k,j]=0
                         flggrid[k,j]=True
                     else:
-                        if(self.doplot): 
-                            ax2.plot(r, np.abs(uvgrid[k,j]), 'b+') 
+                        if(self.doplot):
+                            ax2.plot(r, np.abs(uvgrid[k,j]), 'b+')
 
 ######################################################################################################
+    # Bonus joke : The Dalai Lama walks into a pizza shop and says "Can you make me one with everything?"
+    #              The cashier hands him the pizza and says "That'll be $12.50." The Dalai Lama hands him a
+    #              $20 bill and waits. After a few moments, he asks "Where's my change?" The cashier replies
+    #              "Change comes from within."
 
-    #@nb.njit(cache=True)
-    def apply_flags(self, dat: np.ndarray, flg: np.ndarray, uvw: np.ndarray, radial_mean: np.ndarray, radial_mad: np.ndarray, annuli: np.ndarray, nsigma: float =5.) -> np.ndarray:
+
+    # This needs to be a static method, otherwise numba cannot compile it because it does not understand self
+    @staticmethod
+    @nb.njit(cache=True)
+    def apply_flags(dat: np.ndarray, flg: np.ndarray, uvlen: np.ndarray, radial_mean: np.ndarray, radial_mad: np.ndarray, annuli: np.ndarray, nsigma: float =5.) -> np.ndarray:
         """
         Apply flags based on the radial profile to the input data column
         """
 
-        print(f"dat.shape {dat.shape}, flg.shape {flg.shape}, uvw.shape {uvw.shape}")
-
-        nrow = uvw.shape[1]
+        nrow = uvlen.shape[0]
 
         for rr in range(nrow):
-            uvlen = np.sqrt(uvw[0][rr]**2 + uvw[1][rr]**2)
-            annidx = np.searchsorted(annuli, uvlen)
+            annidx = np.searchsorted(annuli, uvlen[rr])
 
             if np.abs(dat[..., rr]) > radial_mean[annidx] + nsigma*radial_mad[annidx]:
                 flg[..., rr] = True
 
         return flg
-    
+
 ###########################################################################################
     def accumulate_continuum_grid(self, tb: casatools.table, npol: int, nchan: int, npoints: int, deltau: float, deltav: float) -> Tuple[np.ndarray, np.ndarray]:
         """
@@ -383,16 +374,16 @@ class UVGridFlag:
                 wgt_grid = wgt[0, 0, :].reshape([npoints, npoints])
 
                 # Flag the data as necessary
-                #dat_grid = dat_grid * ~flg_grid
+                dat_grid = dat_grid * ~flg_grid
 
                 uvgrid_cont += dat_grid     # should not this respect the flagged data i.e not add the data which are flagged ?
                 wgtgrid_cont += wgt_grid
 
         return uvgrid_cont, wgtgrid_cont
-    
+
 ##########################################################
     def flagViaBin_radial(self, sigma: float=5):
-        
+
         tb.open(self.binnedvis, nomodify=False)
         msuvbinkey = tb.getkeyword('MSUVBIN')
 
@@ -419,16 +410,14 @@ class UVGridFlag:
 
         npoints = min(nx, ny)
 
-        dat = tb.getcol('UVW')
+        uvw = tb.getcol('UVW')
+        uvlen_m = np.sqrt(uvw[0]**2 + uvw[1]**2)
 
         # Accumulate all channels in a single grid
         uvgrid_cont, wgtgrid_cont = self.accumulate_continuum_grid(tb, npol, nchan, npoints, deltau, deltav)
         # Calculate the radial profile
-        uvgrid, radial_mean, radial_mad, annuli = self.calc_radial_profile_ann(uvgrid_cont, deltau, deltav)
+        radial_mean, radial_mad, annuli = self.calc_radial_profile_ann(uvgrid_cont, uvlen_m)
         #radial_fit = fit_radial_profile(annuli,  np.abs(radial_mean), radial_mad, deg=2)
-
-        for mean, mad, ann in zip(radial_mean, radial_mad, annuli):
-            print(f"mean {mean}, mad {mad}, ann {ann}")
 
         # XXX : For debugging only. Remove later
         if self.doplot:
@@ -460,10 +449,6 @@ class UVGridFlag:
                 dat = np.asarray(tb.getcolslice('DATA', [pol, chan], [pol, chan], [1, 1]))
                 flg = np.asarray(tb.getcolslice('FLAG', [pol, chan], [pol, chan], [1, 1]))
                 wgt = np.asarray(tb.getcolslice('WEIGHT_SPECTRUM', [pol, chan], [pol, chan], [1, 1]))
-                uvw = np.asarray(tb.getcol('UVW'))
-
-                print(f"pol {pol}, chan {chan}")
-                print(f"data shape {dat.shape}, flag shape {flg.shape}, weight shape {wgt.shape} uvw shape {uvw.shape}")
 
                 if dat.size == 0 or flg.size == 0 or wgt.size == 0:
                     print(f"Zero size array read. Skipping.")
@@ -476,20 +461,17 @@ class UVGridFlag:
                 # Flag the data as necessary
                 dat_grid = dat_grid * ~flg_grid
 
-                print("Old flagged points: ", np.count_nonzero(flg))
-
                 # Do the flagging and write back
-                flg_new = self.apply_flags(dat, flg, uvw, radial_mean, radial_mad, annuli, nsigma=sigma)
-
-                print("Flagged points: ", np.count_nonzero(flg_new))
+                flg_new = self.apply_flags(dat, flg, uvlen_m, radial_mean, radial_mad, annuli, nsigma=sigma)
 
                 tb.putcolslice('DATA', dat, [pol, chan], [pol, chan])
                 tb.putcolslice('FLAG', flg_new, [pol, chan], [pol, chan])
                 tb.putcolslice('WEIGHT_SPECTRUM', wgt, [pol, chan], [pol, chan])
 
-            tb.clearlocks()
-            tb.done()
-            
+        tb.clearlocks()
+        tb.close()
+        tb.done()
+
 ###################################################################
     def flag_radial_per_plane(self, sigma=5) -> None:
         tb.open(self.binnedvis, nomodify=False)
@@ -500,7 +482,7 @@ class UVGridFlag:
             raise Exception('Do not deal with non square gridded vis')
         npol = msuvbinkey['npol']
         nchan = msuvbinkey['nchan']
-        
+
         for c in range(nchan):
             dat = tb.getcolslice('DATA', [0,c], [npol-1,c], [1,1])
             flg = tb.getcolslice('FLAG', [0, c], [npol-1, c], [1, 1])
@@ -531,5 +513,5 @@ class UVGridFlag:
                 tb.putcolslice('FLAG', flg, [0,c], [npol-1,c], [1,1])
                 tb.putcolslice('DATA', dat, [0,c], [npol-1,c], [1,1])
                 tb.putcolslice('WEIGHT_SPECTRUM', wgt, [0, c], [npol-1, c], [1, 1])
-        
+
         tb.done()
