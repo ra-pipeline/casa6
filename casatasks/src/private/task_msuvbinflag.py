@@ -2,17 +2,23 @@ import os
 import numpy as np
 import numba as nb
 import casatools
+from casatasks.private.imagerhelpers.input_parameters import saveparams2last
+from casatasks.private.imagerhelpers.msuvbinflag_algorithms import UVGridFlag
 import time
-
 from scipy.optimize import curve_fit
-
+import pdb
+import matplotlib.pyplot as pl
 ms = casatools.ms()
 tb = casatools.table()
 me = casatools.measures()
 qa = casatools.quanta()
 ia = casatools.image()
 im = casatools.imager()
-
+#####debug plots
+doplot=True
+dryrun=False
+############
+pl.ion()
 @nb.njit(cache=True)
 def populate_grid(uvw, stokesI, uvgrid, uvgrid_npt, deltau, deltav, npix):
     for ii in range(len(uvw[0])):
@@ -69,9 +75,10 @@ def msuvbin_to_uvgrid(ms, npix, deltau, deltav):
     return uvgrid, uvgrid_npt
 
 
-def resid_function(x, a, b, c, d):
+def resid_cube(x, a, b, c, d):
     return a*x**3 + b*x**2 + c*x + d
-
+def resid_cinco(x, a, b, c, d, e, f):
+    return a*x**5 + b*x**4 + c*x**3 + d*x**2+ e*x +f
 
 def fit_radial_profile(xvals,  yvals, ystd, deg=3, clip_sigma=3):
     """
@@ -112,7 +119,7 @@ def fit_radial_profile(xvals,  yvals, ystd, deg=3, clip_sigma=3):
 
         #pfit = np.polyfit(xvals, yvals, deg=deg)
 
-        pfit, pcov = curve_fit(resid_function, xvals, yvals, sigma=ystd, p0=[1, 1, 1, 1])
+        pfit, pcov = curve_fit(resid_cube, xvals, yvals, sigma=ystd, p0=[1, 1, 1, 1])
         yfit = np.polyval(pfit, np.linspace(xvals.min(), xvals.max(), 100))
 
     #import matplotlib.pyplot as plt
@@ -230,7 +237,87 @@ def calc_radial_profile_pix(uvgrid, deltau, deltav):
             radial_mad[idx] = mad(uvgrid_sel)
 
     return uvgrid, radial_mean, radial_mad, rad*deltau
+def calc_radial_profile_and_fit(uvgrid, wgtgrid, flggrid, nsigma):
+    npixx, npixy = uvgrid.shape[0], uvgrid.shape[1]
+    cx, cy = npixx//2, npixy//2
+    #print(f"npixx {npixx}, npixy {npixy}, centerx {cx} centery {cy}")
 
+    # Generate radial values from 0 to max
+    x = np.arange(cx)
+    y = np.arange(cy)
+    rad = np.sqrt(x**2 + y**2).astype(int)
+    npoints=int(np.max(rad))+1
+    radamp=np.zeros(npoints)
+    radamp2=np.zeros(npoints)
+    radwght=np.zeros(npoints)
+    xval=np.array(range(npoints), dtype='float')
+    for j in range(1,npixy):
+        yval2=(j-cy)*(j-cy)
+        for k in range(1,npixx):
+            rval=int(np.sqrt((k-cx)*(k-cx)+yval2))
+            if(wgtgrid[k,j] > 0.0):
+                absval=np.abs(uvgrid[k,j])
+                radamp[rval]+=absval*wgtgrid[k,j]
+                radamp2[rval]+=absval*absval*wgtgrid[k,j]
+                radwght[rval]+=wgtgrid[k,j]
+    if(np.max(radwght)==0.0):
+        #empty channel
+        return
+    radamp[radwght!=0]=radamp[radwght!=0]/radwght[radwght!=0]
+    radamp2[radwght!=0]=radamp2[radwght!=0]/radwght[radwght!=0]
+    maxsenspos=np.argmax(radwght)
+    #normalize radweight
+    normrdwght=radwght/np.max(radwght)
+    sig=np.sqrt(np.abs(radamp2-radamp*radamp))
+    #nescale relative sigmas by number of weights att the point
+    medsig=np.median(sig[sig !=0])
+    sigtouse=sig[maxsenspos]
+    #sig[normrdwght!=0]=sig[normrdwght!=0]/normrdwght[normrdwght!=0]
+    xvalnz=xval[(sig !=0.0) & (radamp !=0)]            
+    radampnz=radamp[(sig !=0)  & (radamp !=0)]
+    fitnz=curve_fit(resid_cinco, xvalnz, radampnz)
+    ###
+    print('min max of sig and max sens one', np.min(sig), np.max(sig), sigtouse)
+    signz=sig[sig !=0.0]
+    sig=np.interp(xval, xvalnz, signz)
+    #print( 'corvar ', fitnz[1])
+    radfit=resid_cinco(xval, *fitnz[0])
+    #radamp=np.ma.array(radamp, mask=(radwght == 0))
+    #radfit=np.ma.array(radfit, mask=(radwght == 0))
+    max_rad_idx=np.where(xval==np.max(xvalnz))[0][0]
+    if(doplot):
+        #pl.figure()
+        ax1=pl.subplot(211)
+        
+    #pl.plot(xval, radfit+sig,'+')
+        ax1.errorbar(xval[0:max_rad_idx], radfit[0:max_rad_idx], yerr=sig[0:max_rad_idx], ecolor='lime', fmt='none', label='sigma')
+        ax1.plot(xval[0:max_rad_idx],radamp[0:max_rad_idx],'o',color='magenta', label='mean radial value')
+        ax1.plot(xval[0:max_rad_idx], radfit[0:max_rad_idx], 'k', label='fitted radial value')
+        ax1.set_ylabel('Amplitude')
+        ax1.set_xlabel('uvdist in pix')
+        ax1.legend()
+    if(doplot):
+        ax2=pl.subplot(212)
+    for j in range(npixy):
+        for k in range(npixx):
+            #sweep over all points
+            # if points are not already flagged
+            yval2=(j-cy)*(j-cy)
+            if(not flggrid[k,j]):
+                r=int(np.sqrt(yval2 +(k-cx)*(k-cx)))
+                #if(r < npoints and np.abs(uvgrid[k,j]) > (radfit[r]+nsigma*max(medsig, sig[r]))):
+                if(r < npoints and (np.abs(uvgrid[k,j]) > (radfit[r]+nsigma*sigtouse))):
+                    if(doplot):
+                        ax2.plot(r, np.abs(uvgrid[k,j]), 'go')
+                    uvgrid[k,j]=0
+                    wgtgrid[k,j]=0
+                    flggrid[k,j]=True
+                else:
+                    if(doplot): 
+                        ax2.plot(r, np.abs(uvgrid[k,j]), 'b+')
+    
+        
+    
 
 @nb.njit(cache=True)
 def apply_flags(dat, flg, uvw, radial_mean, radial_mad, annuli, nsigma=5.):
@@ -299,8 +386,8 @@ def accumulate_continuum_grid(tb, npol, nchan, npoints, deltau, deltav):
 
     return uvgrid_cont, wgtgrid_cont
 
-
 def flagViaBin_radial(binnedvis, sigma=5):
+    pdb.set_trace()
     tb.open(binnedvis, nomodify=False)
     msuvbinkey = tb.getkeyword('MSUVBIN')
 
@@ -339,7 +426,6 @@ def flagViaBin_radial(binnedvis, sigma=5):
         print(f"mean {mean}, mad {mad}, ann {ann}")
 
     # XXX : For debugging only. Remove later
-    doplot = True
     if doplot:
         import matplotlib.pyplot as plt
         from matplotlib.colors import LogNorm
@@ -398,23 +484,71 @@ def flagViaBin_radial(binnedvis, sigma=5):
 
         tb.clearlocks()
         tb.done()
+def flag_radial_per_plane(binnedvis, sigma=5):
+    tb.open(binnedvis, nomodify=False)
+    msuvbinkey = tb.getkeyword('MSUVBIN')
+    nx = msuvbinkey['nx']
+    ny = msuvbinkey['ny']
+    if(nx != ny):
+        raise Exception('Do not deal with non square gridded vis')
+    npol = msuvbinkey['npol']
+    nchan = msuvbinkey['nchan']
+    
+    for c in range(nchan):
+        dat = tb.getcolslice('DATA', [0,c], [npol-1,c], [1,1])
+        flg = tb.getcolslice('FLAG', [0, c], [npol-1, c], [1, 1])
+        wgt = tb.getcolslice('WEIGHT_SPECTRUM', [0, c], [npol-1, c], [1, 1])
+        #########
+        of = np.sum(flg[:,0,:])
+        print (f'BEFORE chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
+        ########
+        for k in range(npol):
+            if(doplot):
+                pl.clf()
+                ax1=pl.subplot(211)
+                ax1.set_title(f'radial mean Amp and fit for chan {c} and pol {k} ')
+            a = dat[k, 0, :].reshape([nx, nx])
+            f = flg[k, 0, :].reshape([nx, nx])
+            w = wgt[k, 0, :].reshape([nx, nx])
+            calc_radial_profile_and_fit(a,w,f,sigma)
+            if(doplot):
+                #pl.show()
+                pl.savefig(f'rad_{binnedvis}_c{c}_p{k}.jpg')
+            #input("Press Enter to continue...")
+        #########
+        of = np.sum(flg[:,0,:])
+        print (f'AFTER chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
+        print ('=======================================================================')
+        ########
+        if(not dryrun):
+            tb.putcolslice('FLAG', flg, [0,c], [npol-1,c], [1,1])
+            tb.putcolslice('DATA', dat, [0,c], [npol-1,c], [1,1])
+            tb.putcolslice('WEIGHT_SPECTRUM', wgt, [0, c], [npol-1, c], [1, 1])
+    
+    tb.done()
 
-
-# @saveparams2last(multibackup=True)
+@saveparams2last(multibackup=True)
 def msuvbinflag(
         ######## binned ms
         binnedvis, #= 'thegridded_from_msuvbin.ms',
         ######## flagging algorithm option
         method, #= 'radial','RegionalMean','Gradient'
-        sigma, #=0.5
+        sigma, #=5
         sizeRegion, #=20
         radius, #=1.0
-        ignorPoint #= True
+        ignorPoint, #= True
+        doplot=False
 ) -> None:
-
-    if method == 'radial':
+    flagger=UVGridFlag(binnedvis, doplot)
+    if method == 'radial_mean':
         tic = time.time()
-        flagViaBin_radial(binnedvis=binnedvis, sigma=5)
+        flagger.flagViaBin_radial(sigma=sigma)
+        toc = time.time()
+        print("MSuvbinflag radial method Running time :", toc - tic)
+    elif method == 'radial_per_plane':
+        pdb.set_trace()
+        tic = time.time()
+        flagger.flag_radial_per_plane(sigma=sigma)
         toc = time.time()
         print("MSuvbinflag radial method Running time :", toc - tic)
     elif method == 'regionalMean':

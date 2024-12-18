@@ -50,9 +50,10 @@
                     default: radial
                     example: method='radial'
        </description>
-            <value type="string">radial</value>
+            <value type="string">radial_per_plane</value>
             <allowed kind="enum">
-                <value>radial</value>
+              <value>radial_mean_annular</value>
+              <value>radial_per_plane</value>
                 <value>regionalMean</value>
                 <value>median</value>
                 <value>gradient</value>
@@ -60,8 +61,8 @@
     </param>
 
 
-      <param type="double" name="sigma" subparam="true">
-          <shortdescription>User defined sigma value for comparison for radial algorithm and gradient algorithm.  </shortdescription>
+      <param type="double" name="nsigma" subparam="true">
+          <shortdescription>User defined number of sigma values for comparison for radial algorithm and gradient algorithm.  </shortdescription>
           <description>
                           User defined sigma value for comparison for radia algorithm. It is double type.
                           The default value is 5.
@@ -89,30 +90,46 @@
       </param>
 
 
-      <param type="bool" name="ignorPoint" subparam="true">
-          <shortdescription>User defined weather ignore the current point regional mmean algorithm. </shortdescription>
+      <param type="bool" name="ignorePoint" subparam="true">
+          <shortdescription>User defined wether ignore the current point regional mean algorithm. </shortdescription>
           <description>
                           User defined scale value for gradient comparison for gradient algorithm. It is bool type.
                           The default value is False.
 
           </description>
-          <value type="bool"> True </value>
+          <value type="bool">False </value>
       </param>
+<param type="bool" name="doplot" >
+  <shortdescription>
+    if True will generate lots of plot for debugging purposes
 
+  </shortdescription>
+          <description>
+                          Generate debugging plots; can slow down a lot.
+                          The default value is False.
+
+          </description>
+          <value type="bool">False</value>
+      </param>
 
     <constraints>
          <when param="method">
-
+           <equals type="string" value="radial_mean_annular">
+             <default param="nsigma"><value>5</value></default>
+           </equals>
+           <equals type="string" value="radial_per_plane">
+             <default param="nsigma"><value>5</value></default>
+           </equals>
             <equals type="string" value="regionalMean">
                 <default param="sizeRegion"><value>20</value></default>
                 <default param="ignorPoint"><value>True</value></default>
             </equals>
             <equals type="string" value="median">
-                <default param="sigma"><value>0.3</value></default>
+                <default param="nsigma"><value>3</value></default>
             </equals>
             <equals type="string" value="gradient">
                 <default param="radius"><value>10</value></default>
-                <default param="sigma"><value>0.3</value></default>
+                <default param="nsigma"><value>3</value></default>
            </equals>
          </when>
     </constraints>
@@ -124,7 +141,7 @@
 <example>
 
 
-      msuvbinflag(binnedvis='SNR_G55_10s.ms', improveImp=True, method='radial', sigma=5)
+      msuvbinflag(binnedvis='SNR_G55_10s.ms', method='radial_per_plane', nsigma=5)
 
        Keyword arguments:
        binnedvis -- Name of input binned visibility file which is output from msuvbin.
@@ -133,7 +150,7 @@
        method -- Three method options: "radian", "regional mean","median","gradient"
                 default: 'radian'
 
-       sigmaRadian -- User set sigma value for radian algorithm.
+       nsigma -- User set nsigma value for radial algorithm.
                 default=5.0
 
  </example>
