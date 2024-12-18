@@ -655,10 +655,7 @@ def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
         create_gaincurve_subtable(data_gc, outvis, spws, overwrite)
 
 def create_gaincurve_subtable(data, outvis, spws, overwrite):
-    # If overwriting and subtable exists
-    if overwrite and os.path.exists(f'{outvis}/GAIN_CURVE'):
-        print("Overwriting existint GAIN_CURVE subtable")
-        shutil.rmtree(f'{outvis}/GAIN_CURVE')
+    # If no subtable exists add one
     if not os.path.exists(f'{outvis}/GAIN_CURVE'):
         # Create the subtable for gain curve
         tb.create(f'{outvis}/GAIN_CURVE', desc_gc, dminfo=dminfo_gc)
@@ -678,6 +675,7 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
     # If a subtable exists then read contents into assembed data
     # Create data structure for antenna an time stamps to ignore if not overwriting
     existing_data = dict()
+    replacements = dict()
     if os.path.exists(f'{outvis}/GAIN_CURVE'):
         tb.open(f'{outvis}/GAIN_CURVE')
         antennas = tb.getcol('ANTENNA_ID')
@@ -686,11 +684,15 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
         # add a set of times for each antenna
         for i in range(len(antennas)):
             if antennas[i] not in existing_data:
-                existing_data[antennas[i]] = set()
-                existing_data[antennas[i]].add(times[i])
-            else:
-                existing_data[antennas[i]].add(times[i])
+                existing_data[antennas[i]] = dict()
+                existing_data[antennas[i]]['times'] = set()
 
+                existing_data[antennas[i]]['times'].add(times[i])
+                existing_data[antennas[i]]['row'] = i
+            else:
+                existing_data[antennas[i]]['times'].add(times[i])
+                existing_data[antennas[i]]['row'] = i
+                
         tb.close()
 
     # Get interval information from the observation table instead of meta-data
@@ -707,6 +709,15 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
             if data.antenna_no[i] in existing_data and gc_time in existing_data[data.antenna_no[i]] and not overwrite:
                 # This data is already in the subtable so ignore
                 #print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], gc_time))
+                continue
+            elif data.antenna_no[i] in existing_data and gc_time in existing_data[data.antenna_no[i]] and overwrite:
+                # Get the row and information to overwrite the row from the ms
+                row = existing_data[data.antenna_no[i]]['row']
+
+                replacements[row] = {'ANTENNA_ID':data.antenna_no[i], 'FEED_ID':-1, 'INTERVAL':gc_interval,
+                                    'TYPE':data.y_typ[i], 'NUM_POLY':data.nterm[i], 'GAIN':data.gain[i],
+                                    'TIME':gc_time, 'SPECTRAL_WINDOW_ID':int(j), 'SENSITIVITY':[[data.sens_1[i]], [data.sens_2[i]]]}
+
                 continue
 
             TIME.append(gc_time)
@@ -741,6 +752,22 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
         tmp_0 = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
         tmp_1 = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
         SENSITIVITY = np.asarray([tmp_0, tmp_1])
+
+    # If overwriting then go over the existing rows to overwrite
+    if overwrite:
+        for row, data in replacements.items():
+            TIME[row] = items['TIME']
+            ANTENNA_ID[row] = items['ANTENNA']
+            FEED_ID[row] = items['FEED_ID']
+            INTERVAL[row] = items['INTERVAL']
+            TYPE[row] = items['TYPE']
+            NUM_POLY[row] = items['NUM_POLY']
+            GAIN[row] = items['GAIN']
+            SPECTRAL_WINDOW_ID[row] = items['SPECTRAL_WINDOW_ID']
+            # HOW TO ASSEMBLE SENSITIVITY?
+            SENSITIVITY[0][row] = items['SENSITIVITY'][0]
+            SENSITIVITY[1][row] = items['SENSITIVITY'][1]
+            
     tb.close()
 
     # Add the columns to the table
@@ -781,10 +808,7 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
     # If appending get the new indexs of added rows and apply to them?
     # just use getcol, append to that, then putcol
     
-    # If overwriting and subtable exists
-    if overwrite and os.path.exists(f'{outvis}/SYSCAL'):
-        print("Overwriting existint SYSCAL subtable")
-        shutil.rmtree(f'{outvis}/SYSCAL')
+    # If no subtable exists
     if not os.path.exists(f'{outvis}/SYSCAL'):
         # Create the subtable for syscal
         tb.create(f'{outvis}/SYSCAL', desc, dminfo=dminfo)
@@ -811,15 +835,20 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
         # add a set of times for each antenna
         for i in range(len(antennas)):
             if antennas[i] not in existing_data:
-                existing_data[antennas[i]] = set()
-                existing_data[antennas[i]].add(times[i])
+                existing_data[antennas[i]] = dict()
+                existing_data[antennas[i]]['times'] = set()
+
+                existing_data[antennas[i]]['times'].add(times[i])
+                existing_data[antennas[i]]['row'] = i
             else:
-                existing_data[antennas[i]].add(times[i])
+                existing_data[antennas[i]]['times'].add(times[i])
+                existing_data[antennas[i]]['row'] = i
                 
         tb.close()
 
     # Fill the arrays
     to_skip = []
+    replacements = dict()
     for i in range(len(data.time)):
         # if the antenna has been visited already with the same time stamp then ignore
         if data.antenna_no[i] in existing_data and data.time[i] in existing_data[data.antenna_no[i]] and not overwrite:
@@ -831,6 +860,16 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
             to_skip.append(False)
 
         for j in spws:
+            if data.antenna_no[i] in existing_data and data.time[i] in existing_data[data.antenna_no[i]] and overwrite:
+                # Get the row and information to overwrite the row from the ms
+                row = existing_data[data.antenna_no[i]]['row']
+                to_skip.append(True)
+
+                replacments[row] = {'ANTENNA':data.antenna_no[i], 'FEED_ID':0, 'INTERVAL':data.time_interval[i],
+                                    'SPW_ID':int(j), 'TIME':data.time[i], 'TSYS':[[],[]]}
+
+                continue
+
             ANTENNA_ID.append(data.antenna_no[i])
             FEED_ID.append(0)
             INTERVAL.append(data.time_interval[i])
@@ -838,7 +877,11 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
             TIME.append(data.time[i])
 
     for i in range(len(data.tsys_1)):
-        if to_skip[i]:
+        if to_skip[i] and not overwrite:
+            continue
+        elif to_skip[i] and overwrite:
+            replacements[i]['TSYS'][0].extend(data.tsys_1[i])
+            replacements[i]['TSYS'][1].extend(data.tsys_2[i])
             continue
         TSYS[0].extend(data.tsys_1[i])
         TSYS[1].extend(data.tsys_2[i])
@@ -853,6 +896,19 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
         tmp_0 = np.append(tb.getcol('TSYS')[0], TSYS[0])
         tmp_1 = np.append(tb.getcol('TSYS')[1], TSYS[1])
         TSYS = np.asarray([tmp_0, tmp_1])
+
+    # If overwriting then go over the existing rows to overwrite
+    if overwrite:
+        for row, data in replacements.items():
+            TIME[row] = items['TIME']
+            ANTENNA_ID[row] = items['ANTENNA']
+            INTERVAL[row] = items['INTERVAL']
+            SPW_ID[row] = items['SPW_ID']
+            print("++++++++++++++++++++++++++++++++++++++++++++++++++")
+            #print('Tsys at row {}'.format(TSYS[row]))
+            print(TSYS[0][row], TSYS[1][row])
+            TSYS[0][row] = items['TSYS'][0]
+            TSYS[1][row] = itmes['TSYS'][1]
     tb.close()
 
     # Add the columns to the table
