@@ -5,13 +5,12 @@
   </shortdescription>
   <description>
           Msuvbinflag is an automatic flagging algorithm for the identification of Radio Frequency Interference (RFI)
-          in the UV plane for experimental purpose. The visibilities in input CASA Measurements Set (MS) is
-          first gridded into an uniformed UV plane with msuvbin task.
-          Then the significant outliers are computed for entire UV grid based on the settings configurable by users for
-          three method options: radian, regional mean and gradient. After computing flags for each visibility in each
-          uniformed UV bin, the visibilities are transformed back to original order in the MS file with flagging information.
-          The first msuvbinflag release version is for NRAO internal users to evaluate the performance for both
-          computational and numerical analysis.
+          in the UV plane. The visibilities in input CASA Measurements Set (MS) has to be gridded into an uniformed UV plane
+          with the msuvbin task.
+          The principle undelying this task is that any interference that has effects on a large scale in the image domain will appear
+          as a compact structure in UV-domain. No astronomical source will have that behavior especially not centred around (U=0, V=0).
+          
+          Multiple algorithms will be provided to locate these UV compact structures.
 
   </description>
   <input>
@@ -25,10 +24,11 @@
 
 
     <param type="any" name="method" required="true">
-       <shortdescription>Flagging method option.</shortdescription>
-       <description>There are four algorithm options for selecting the outliers as flags (radial. regionalMean, peak,gradient)
-                    method='radial':  This algorithm is converted the uv in cartesian coordinates into polarization coordinates along with
-                                      frequency and weighting data. Then average values are calculated for each annular circle with one unit equal spacing.
+       <shortdescription>Flagging method option.(radial_per_plane, radial_mean_annular, gradient</shortdescription>
+       <description>There are four algorithm options proposed for selecting the outliers as flags (radial_per_plane, radial_mean_annular,  regionalMean, gradient)
+       method='radial_per_plane':  This algorithm works independently on each plane of the binned ms. A mean radial profile is gereated by doing a weighted average of all data at a given UV-radius. A polynomial fit is done of this radial averaged profile. All the uv points which have amplitude above the this fitted profile at the radius of the uv-point by nsigma is marked as flagged (originalValue[u,v] > radiafitValue[r]+nsigma*rms).  
+
+      method='radial_mean':  The di Then average values are calculated for each annular circle with one unit equal spacing.
                                       A binary linear least square fitting is generated followed by the comparison analysis between the original value and the
                                       fitting value. A point is treated as an outliers to be flagged if original value is greater than the sum of
                                       the fitting value and the multiple of the user defined sigma and the interpolated value.
@@ -39,23 +39,19 @@
                                            outliers to be flagged if it is beyond the certain criteria threshold.
                                            eg: originalValue[x,y]) > regionalMean+sigma*regionalStd
 
-                    method='median': This algorithm is to flag according to median criteria.
+                    method='gradient': This algorithm is to compute the gradient for every point. 
+                    Then a point is treated as an outliers to be flagged if there is a sudden change of gradient sign over a
+                    few pixel in x and y directions.
+                     
 
-                    method='gradient': This algorithm is to compute the gradient for every point. It is usually called after the peak falgging algorithm.
-                                        Then a point is treated as an outliers to be flagged if the gradient is greater than the user
-                                       defined sigma. eg: gradient > sigmaGradient. After running through second time msuvbin, another comparison between
-                                        user defined size of square regional median to total median, a point is treated as an outliers to be flagged if
-                                        it is beyond the certain criteria threshold. eg: originalValue[x,y] > sigma * regionalStd[x,y]*median/regionalMedian.
-
-                    default: radial
-                    example: method='radial'
+                    default: 'radial_per_plane'
+                    example: method='radial_mean_annular'
        </description>
             <value type="string">radial_per_plane</value>
             <allowed kind="enum">
-              <value>radial_mean_annular</value>
               <value>radial_per_plane</value>
+              <value>radial_mean_annular</value>
                 <value>regionalMean</value>
-                <value>median</value>
                 <value>gradient</value>
             </allowed>
     </param>
@@ -67,38 +63,28 @@
                           User defined sigma value for comparison for radia algorithm. It is double type.
                           The default value is 5.
           </description>
-          <value type="double"> 5 </value>
+          <value type="double">5.0</value>
       </param>
 
-      <param type="double" name="sizeRegion" subparam="true">
+      <param type="int" name="sizeRegion" subparam="true">
           <shortdescription>User defined local square regional size.</shortdescription>
           <description>
                         User defined local square regional size for "regionalMean" and "gradient" algorithm option.
-                        It is more like the size of a moving window in Numpy 2D convolution.
           </description>
-          <value type="double"> 20 </value>
+          <value type="int">20</value>
       </param>
 
-      <param type="double" name="radius" subparam="true">
-          <shortdescription>User defined radius value for gradient algorithm. </shortdescription>
+      <param type="int" name="gradientflip" subparam="true">
+          <shortdescription>User defined number of pixels value for gradient flip. </shortdescription>
           <description>
                           User defined radius value for gradient algorithm. It is double type.
                           The default value is 1.
 
           </description>
-          <value type="double"> 1 </value>
+          <value type="int">1</value>
       </param>
 
-
-      <param type="bool" name="ignorePoint" subparam="true">
-          <shortdescription>User defined wether ignore the current point regional mean algorithm. </shortdescription>
-          <description>
-                          User defined scale value for gradient comparison for gradient algorithm. It is bool type.
-                          The default value is False.
-
-          </description>
-          <value type="bool">False </value>
-      </param>
+     
 <param type="bool" name="doplot" >
   <shortdescription>
     if True will generate lots of plot for debugging purposes
@@ -114,22 +100,19 @@
 
     <constraints>
          <when param="method">
-           <equals type="string" value="radial_mean_annular">
-             <default param="nsigma"><value>5</value></default>
-           </equals>
            <equals type="string" value="radial_per_plane">
              <default param="nsigma"><value>5</value></default>
            </equals>
+
+           <equals type="string" value="radial_mean_annular">
+             <default param="nsigma"><value>5</value></default>
+            </equals>
+            
             <equals type="string" value="regionalMean">
                 <default param="sizeRegion"><value>20</value></default>
-                <default param="ignorPoint"><value>True</value></default>
-            </equals>
-            <equals type="string" value="median">
-                <default param="nsigma"><value>3</value></default>
             </equals>
             <equals type="string" value="gradient">
-                <default param="radius"><value>10</value></default>
-                <default param="nsigma"><value>3</value></default>
+                <default param="gradientflip"><value>1</value></default>
            </equals>
          </when>
     </constraints>
