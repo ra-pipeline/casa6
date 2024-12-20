@@ -801,13 +801,7 @@ def create_gaincurve_subtable(data, outvis, spws, overwrite):
     tb.close()
 
 
-def create_syscal_subtable(data, outvis, spws, overwrite):
-    ### What to do if in append regime? ###
-    # If not overwriting then check if sys cal exists
-    # If overwriting then get rid of the existing subtable and create a new one
-    # If appending get the new indexs of added rows and apply to them?
-    # just use getcol, append to that, then putcol
-    
+def create_syscal_subtable(data, outvis, spws, overwrite):    
     # If no subtable exists
     if not os.path.exists(f'{outvis}/SYSCAL'):
         # Create the subtable for syscal
@@ -904,8 +898,6 @@ def create_syscal_subtable(data, outvis, spws, overwrite):
             ANTENNA_ID[row] = items['ANTENNA']
             INTERVAL[row] = items['INTERVAL']
             SPW_ID[row] = items['SPW_ID']
-            print("++++++++++++++++++++++++++++++++++++++++++++++++++")
-            #print('Tsys at row {}'.format(TSYS[row]))
             print(TSYS[0][row], TSYS[1][row])
             TSYS[0][row] = items['TSYS'][0]
             TSYS[1][row] = itmes['TSYS'][1]
