@@ -26,26 +26,40 @@
     <param type="any" name="method" required="true">
        <shortdescription>Flagging method option.(radial_per_plane, radial_mean_annular, gradient</shortdescription>
        <description>There are four algorithm options proposed for selecting the outliers as flags (radial_per_plane, radial_mean_annular,  regionalMean, gradient)
-       method='radial_per_plane':  This algorithm works independently on each plane of the binned ms. A mean radial profile is gereated by doing a weighted average of all data at a given UV-radius. A polynomial fit is done of this radial averaged profile. All the uv points which have amplitude above the this fitted profile at the radius of the uv-point by nsigma is marked as flagged (originalValue[u,v] > radiafitValue[r]+nsigma*rms).  
+       
+       method='radial_per_plane': This algorithm works independently
+       on each plane of the binned ms. A mean radial profile is
+       gereated by doing a weighted average of all data at a given
+       UV-radius. A polynomial fit is done of this radial averaged
+       profile. All the uv points which have amplitude above the this
+       fitted profile at the radius of the uv-point by nsigma is
+       marked as flagged (originalValue[u,v] >
+       radiafitValue[r]+nsigma*rms).
 
-      method='radial_mean':  The di Then average values are calculated for each annular circle with one unit equal spacing.
-                                      A binary linear least square fitting is generated followed by the comparison analysis between the original value and the
-                                      fitting value. A point is treated as an outliers to be flagged if original value is greater than the sum of
-                                      the fitting value and the multiple of the user defined sigma and the interpolated value.
-                                      eg: originalValue[x,y] > radiafitValue[r]+sigma*interpolateValue[r].
+      method='radial_mean_annular': The di Then average values are
+      calculated for each annular circle with one unit equal spacing.
+      A binary linear least square fitting is generated followed by
+      the comparison analysis between the original value and the
+      fitting value. A point is treated as an outliers to be flagged
+      if original value is greater than the sum of the fitting value
+      and the multiple of the user defined sigma and the interpolated
+      value.  eg: originalValue[x,y] >
+      radiafitValue[r]+sigma*interpolateValue[r].
 
-                    method='regionalMean': This algorithm is to compute the statistical mean, median and standard deviation for every point
-                                           as a center within a square region which the size is defined by user. A point is treated as an
-                                           outliers to be flagged if it is beyond the certain criteria threshold.
-                                           eg: originalValue[x,y]) > regionalMean+sigma*regionalStd
+      method='regionalMean': This algorithm is to compute the
+      statistical mean, median and standard deviation for every point
+      as a center within a square region which the size is defined by
+      user. A point is treated as an outliers to be flagged if it is
+      beyond the certain criteria threshold.  eg: originalValue[x,y])
+      > regionalMean+sigma*regionalStd
 
-                    method='gradient': This algorithm is to compute the gradient for every point. 
-                    Then a point is treated as an outliers to be flagged if there is a sudden change of gradient sign over a
-                    few pixel in x and y directions.
+      method='gradient': This algorithm is to compute the gradient for
+      every point.  Then a point is treated as an outliers to be
+      flagged if there is a sudden change of gradient sign over a few
+      pixel in x and y directions.
                      
-
-                    default: 'radial_per_plane'
-                    example: method='radial_mean_annular'
+      default: 'radial_per_plane'
+      example: method='radial_mean_annular'
        </description>
             <value type="string">radial_per_plane</value>
             <allowed kind="enum">
