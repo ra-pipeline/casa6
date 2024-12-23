@@ -1,5 +1,5 @@
 <casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<task type="function" name="msuvbinflag" category="manipulation, imaging" visibility="experimental">
+<task type="function" name="msuvbinflag" category="flagging, manipulation, imaging" visibility="experimental">
   <shortdescription>An algorithm to identify outliers in the UV plane through defined uniform grids by msuvbin.
       Both msuvbin and msuvbinflag tasks are experimental
   </shortdescription>
