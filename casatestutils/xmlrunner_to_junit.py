@@ -113,16 +113,32 @@ def convert(filename, outfile):
             s_elem1.set('name', "{}.{}".format(root[i].attrib['classname'],root[i].attrib['name']))
             s_elem1.set('time', root[i].attrib['time'])
 
-            if len(list(root[i])) != 0:
-                for child in list(root[i]):
-                    if child.attrib['type'] == 'skip':
-                        ss_elem1 = ET.SubElement(s_elem1, 'skipped')
-                        skipped = skipped + 1
-                    else:
-                        ss_elem1 = ET.SubElement(s_elem1, 'failure')
-                    fMessage = child.attrib['message']
-                    ss_elem1.set('message', fMessage)
-                    ss_elem1.text = fMessage
+            # Provide backwards compatibility for xml parsing
+
+            try:
+                # 3.9+
+                if len(list(root[i])) != 0:
+                    for child in list(root[i]):
+                        if child.attrib['type'] == 'skip':
+                            ss_elem1 = ET.SubElement(s_elem1, 'skipped')
+                            skipped = skipped + 1
+                        else:
+                            ss_elem1 = ET.SubElement(s_elem1, 'failure')
+                        fMessage = child.attrib['message']
+                        ss_elem1.set('message', fMessage)
+                        ss_elem1.text = fMessage
+            except:
+                # 3.8
+                if len(root[i].getchildren()) != 0:
+                    for child in root[i].getchildren():
+                        if child.attrib['type'] == 'skip':
+                            ss_elem1 = ET.SubElement(s_elem1, 'skipped')
+                            skipped = skipped + 1
+                        else:
+                            ss_elem1 = ET.SubElement(s_elem1, 'failure')
+                        fMessage = child.attrib['message']
+                        ss_elem1.set('message', fMessage)
+                        ss_elem1.text = fMessage
 
     element1.set('hostname', socket.gethostname())
     element1.set('timestamp', timestamp)
