@@ -80,7 +80,7 @@ def convert(filename, outfile, xmlmod):
     print("Converting... ")
 
     if xmlmod == 'unittest-xml-reporting':
-        results = re.findall('(?s)(?<=\<testsuites\>).*?(?=\<\/testsuites\>)', data)
+        results = re.findall('(?s)(?<=<testsuites>).*?(?=</testsuites>)', data)
         start=""" """
         end=""" """
     else:
