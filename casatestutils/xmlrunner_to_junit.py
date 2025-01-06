@@ -3,8 +3,8 @@ import re
 import datetime
 import socket
 import argparse
-import os
-def convert(filename, outfile):
+import os, sys
+def convert(filename, outfile, xmlmod):
     """
     Converts a test result file to an XML format suitable for a test report.
 
@@ -28,6 +28,7 @@ def convert(filename, outfile):
                         a default XML file is generated.
         outfile (str): The path to the output XML file where the converted results will be
                        written.
+        xmlmod (str): PyUnit-based test runner installed at runtime
 
     Returns:
         None
@@ -77,13 +78,18 @@ def convert(filename, outfile):
     with open(filename, 'r') as f:
         data = f.read()
     print("Converting... ")
-    results = re.findall('(?s)(?<=\<testsuite).*?(?=\<\/testsuite\>)', data)
 
-    start="""<?xml version="1.0" ?>
-    <testsuite
-    """
+    if xmlmod == 'unittest-xml-reporting':
+        results = re.findall('(?s)(?<=\<testsuites\>).*?(?=\<\/testsuites\>)', data)
+        start=""" """
+        end=""" """
+    else:
+        results = re.findall('(?s)(?<=\<testsuite).*?(?=\<\/testsuite\>)', data)
+        start="""<?xml version='1.0' encoding='UTF-8'?>
+        <testsuite
+        """
+        end="""</testsuite>"""
 
-    end="""</testsuite>"""
     name = filename.split(".py")[0].split("/")[-1]
 
     e = datetime.datetime.now()
@@ -95,6 +101,7 @@ def convert(filename, outfile):
     tests, failures, errors, skipped = 0 , 0 , 0, 0
  
     runtime = 0.0
+
     for result in results:
         s = "{}{}{}".format(start, result, end)
         root = ET.fromstring(s)
@@ -113,10 +120,8 @@ def convert(filename, outfile):
             s_elem1.set('name', "{}.{}".format(root[i].attrib['classname'],root[i].attrib['name']))
             s_elem1.set('time', root[i].attrib['time'])
 
-            # Provide backwards compatibility for xml parsing
 
-            try:
-                # 3.9+
+            if (sys.version_info >= (3,9)):
                 if len(list(root[i])) != 0:
                     for child in list(root[i]):
                         if child.attrib['type'] == 'skip':
@@ -127,8 +132,7 @@ def convert(filename, outfile):
                         fMessage = child.attrib['message']
                         ss_elem1.set('message', fMessage)
                         ss_elem1.text = fMessage
-            except:
-                # 3.8
+            else:
                 if len(root[i].getchildren()) != 0:
                     for child in root[i].getchildren():
                         if child.attrib['type'] == 'skip':
@@ -150,6 +154,8 @@ def convert(filename, outfile):
     b_xml = ET.tostring(data)
 
     with open(outfile, "wb") as f:
+        if xmlmod == 'unittest-xml-reporting':
+            f.write(b"<?xml version='1.0' encoding='UTF-8'?>")
         f.write(b_xml)
     print("File Written To: ",outfile )
 
@@ -157,6 +163,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--infile", help="XMLRunner module File")
     parser.add_argument("--outfile", help="Converted XMLRunner Output File")
+    parser.add_argument("--xmlmod", help="PyUnit-based test runner installed", nargs='?', const="xmlrunner")
     args = parser.parse_args()
 
-    convert(args.infile, args.outfile)
+    convert(args.infile, args.outfile, args.xmlmod)
