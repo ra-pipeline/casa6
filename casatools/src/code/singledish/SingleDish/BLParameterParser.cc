@@ -377,9 +377,12 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
   uInt idx_top = 0;
   uInt idx_end = numRows_[key] - 1;
   uInt idx_mid = (idx_top + idx_end)/2;
-  double time_top = sortedTimes_[key][idx_top];
-  double time_end = sortedTimes_[key][idx_end];
-  double time_mid = sortedTimes_[key][idx_mid];
+
+  auto sorted_times_key = sortedTimes_[key];
+
+  double time_top = sorted_times_key[idx_top];
+  double time_end = sorted_times_key[idx_end];
+  double time_mid = sorted_times_key[idx_mid];
   if ((time < time_top)||(time_end < time)) { // out of range.
     return false;
   }
@@ -406,14 +409,14 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
       time_end = time_mid;
     }
     idx_mid = (idx_top + idx_end)/2;
-    time_mid = sortedTimes_[key][idx_mid];
+    time_mid = sorted_times_key[idx_mid];
   }
   if (!found) {
     //only one or two candidates should exist now. 
     //check if there is one with time identical to the specified time
     for (size_t i = idx_top; i <= idx_end; ++i) {
-     if ((time - interval / 2 < sortedTimes_[key][i]) &&
-          (sortedTimes_[key][i] < time + interval / 2)) {
+     if ((time - interval / 2 < sorted_times_key[i]) &&
+          (sorted_times_key[i] < time + interval / 2)) {
        idx0 = i;
        found = true;
        break;
@@ -468,7 +471,6 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
                                          std::vector<bool> &masklist,
                                          BLParameterSet &bl_param)
 {
-  LogIO os;
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
   size_t const type = bt_->getBaselineType(idx, ipol);
@@ -491,27 +493,18 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
     convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));    
     break;
   case BaselineType_kSinusoid:
-      os << " bl_param.sin_nonconforming before " << (bl_param.sin_nonconforming==true) << LogIO::POST;
       bl_param.nwave = bt_->getFParSinusoid(idx, ipol, &bl_param.sin_nonconforming);
-      os << " bl_param.sin_nonconforming before after " << (bl_param.sin_nonconforming==true) << LogIO::POST;
-      os << " bl_param.nwave.size() " << bl_param.nwave.size() << LogIO::POST;
-      os << " coeff_size  " << coeff_size << LogIO::POST;
       if (bl_param.nwave[0] == 0)
         coeff_size = bl_param.nwave.size() * 2 - 1;
       else
         coeff_size = bl_param.nwave.size() * 2;
       
-      os << " coeff_size  " << coeff_size << LogIO::POST;
-      os << " coeff.size()  " << coeff.size() << LogIO::POST;
       // Resize coeff to prepare array
       coeff.resize(coeff_size, true);
-      os << " coeff.size()  " << coeff.size() << LogIO::POST;
       // If the wave numbers array had 0s any place other than first
       // it is needed to cut off zeros in the coeff array
       if (bl_param.sin_nonconforming == true) {
-        os << " tmp_result_sinusoid.size()  " << tmp_result_sinusoid.size() << LogIO::POST;
-        tmp_result_sinusoid.resize(coeff_size);
-        os << " tmp_result_sinusoid.size()  " << tmp_result_sinusoid.size() << LogIO::POST;
+        tmp_result_sinusoid.resize(coeff_size, true);
       }
       convertArray(coeff, tmp_result_sinusoid);
       // Reset flag

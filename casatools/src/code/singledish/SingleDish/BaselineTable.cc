@@ -194,8 +194,6 @@ int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
 std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol, 
                                                     bool* nonconforming) const
 {
-  LogIO os;
-  os << "nonconforming " << nonconforming << LogIO::POST;
   // To retrieve number of waves array
   Matrix<Int> fparsin = fparCol_.get(irow);
   Vector<Int> vector_nwave = fparsin.row(ipol);
@@ -205,16 +203,12 @@ std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol,
   // 0,0 ->[0,1,3,5,12]  0,1 ->[0,1,3,0,0]
   // Check all numbers except the first element which can be 0
   auto it = std::find(preprocess.begin() + 1, preprocess.end(), 0);
-  os << "It after find" << *it << LogIO::POST; 
+
   // No 0s found return vector as it is
-  if (it == preprocess.end()) {
-    os << "No zeros found in vector"<< LogIO::POST; 
-    return preprocess;
-  }
+  if (it == preprocess.end()) return preprocess;
+
   // Set a flag for nonconforming shape
   *nonconforming = true;
-  os << "nonconforming " << nonconforming << LogIO::POST; 
-  os << "preproc " << std::vector<size_t>(preprocess.begin(), it).size() << LogIO::POST;
   // Return the subvector up to (but not including) the first 0
   return std::vector<size_t>(preprocess.begin(), it);
 }
