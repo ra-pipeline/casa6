@@ -84,7 +84,7 @@ def convert(filename, outfile, xmlmod):
         start=""" """
         end=""" """
     else:
-        results = re.findall('(?s)(?<=\<testsuite).*?(?=\<\/testsuite\>)', data)
+        results = re.findall('(?s)(?<=<testsuite).*?(?=</testsuite>)', data)
         start="""<?xml version='1.0' encoding='UTF-8'?>
         <testsuite
         """
