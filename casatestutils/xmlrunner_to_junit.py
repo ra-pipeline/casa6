@@ -80,15 +80,16 @@ def convert(filename, outfile, xmlmod):
     print("Converting... ")
 
     if xmlmod == 'unittest-xml-reporting':
-        results = re.findall('(?s)(?<=<testsuites>).*?(?=</testsuites>)', data)
-        start=""" """
-        end=""" """
+        data = data.replace("<testsuites>","").replace("</testsuites>","")
+        declaration = ""
     else:
-        results = re.findall('(?s)(?<=<testsuite).*?(?=</testsuite>)', data)
-        start="""<?xml version='1.0' encoding='UTF-8'?>
-        <testsuite
-        """
-        end="""</testsuite>"""
+        declaration="<?xml version='1.0' encoding='UTF-8'?>"
+
+    results = re.findall('(?s)(?<=<testsuite).*?(?=</testsuite>)', data)
+    start="""{}
+    <testsuite
+    """.format(declaration)
+    end="""</testsuite>"""
 
     name = filename.split(".py")[0].split("/")[-1]
 
@@ -124,14 +125,15 @@ def convert(filename, outfile, xmlmod):
             if (sys.version_info >= (3,9)):
                 if len(list(root[i])) != 0:
                     for child in list(root[i]):
-                        if child.attrib['type'] == 'skip':
-                            ss_elem1 = ET.SubElement(s_elem1, 'skipped')
-                            skipped = skipped + 1
-                        else:
-                            ss_elem1 = ET.SubElement(s_elem1, 'failure')
-                        fMessage = child.attrib['message']
-                        ss_elem1.set('message', fMessage)
-                        ss_elem1.text = fMessage
+                        if child.attrib:
+                            if child.attrib['type'] == 'skip':
+                                ss_elem1 = ET.SubElement(s_elem1, 'skipped')
+                                skipped = skipped + 1
+                            else:
+                                ss_elem1 = ET.SubElement(s_elem1, 'failure')
+                            fMessage = child.attrib['message']
+                            ss_elem1.set('message', fMessage)
+                            ss_elem1.text = fMessage
             else:
                 if len(root[i].getchildren()) != 0:
                     for child in root[i].getchildren():
