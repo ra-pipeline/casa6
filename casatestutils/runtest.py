@@ -343,11 +343,15 @@ def update_xml(filename, result, name="", runtime="", testname="", classname="",
     for element in rootElement.iter():
         if element.tag == 'testcase':
             testname = element.attrib['name']
-            testscript = element.attrib['classname'].split(".")[0]
-            testclass = element.attrib['classname'].split(".")[1]
-            #print(name,testscript,testclass)
-            element.set("classname",testscript)
-            element.set("name",'.'.join([testclass,testname]))
+            if not element.attrib['classname']:
+                element.set("classname",testname)
+                element.set("name",'{}.SomeClass'.format(testname))
+            else:
+                testscript = element.attrib['classname'].split(".")[0]
+                testclass = element.attrib['classname'].split(".")[1]
+                element.set("classname",testscript)
+                element.set("name",'.'.join([testclass,testname]))
+
     xmlTree.write(filename,encoding='UTF-8',xml_declaration=True)
 
 
