@@ -5,8 +5,11 @@ import casatools
 import time
 from scipy.optimize import curve_fit
 from typing import Tuple, List, Union, Optional
-import pdb
+
+from casatasks import casalog
+
 import matplotlib.pyplot as pl
+
 ms = casatools.ms()
 tb = casatools.table()
 me = casatools.measures()
@@ -86,14 +89,15 @@ class UVGridFlag:
         Fit the radial profile with a polynomial
         """
 
-        print(f"deg {deg}, clip_sigma {clip_sigma}")
-        print(f"xvals shape {xvals.shape}, yvals shape {yvals.shape}")
-        print(f"non-zero x {np.count_nonzero(xvals)}, non-zero y {np.count_nonzero(yvals)}")
+        #print(f"deg {deg}, clip_sigma {clip_sigma}")
+        #print(f"xvals shape {xvals.shape}, yvals shape {yvals.shape}")
+        #print(f"non-zero x {np.count_nonzero(xvals)}, non-zero y {np.count_nonzero(yvals)}")
 
         idx = np.where(yvals != 0)
         xvals = xvals[idx]
         yvals = yvals[idx]
         ystd = ystd[idx]
+
         #print(f"xvals {xvals}, yvals {yvals}")
 
         # Fit the radial profile with a polynomial
@@ -270,7 +274,7 @@ class UVGridFlag:
         radampnz=radamp[(sig !=0)  & (radamp !=0)]
         fitnz=curve_fit(self.resid_cinco, xvalnz, radampnz)
         ###
-        print('min max of sig and max sens one', np.min(sig), np.max(sig), sigtouse)
+        #print('min max of sig and max sens one', np.min(sig), np.max(sig), sigtouse)
         signz=sig[sig !=0.0]
         sig=np.interp(xval, xvalnz, signz)
         #print( 'corvar ', fitnz[1])
@@ -366,7 +370,9 @@ class UVGridFlag:
                 uvw = tb.getcol('UVW')
 
                 if dat.size == 0 or flg.size == 0 or wgt.size == 0:
-                    print(f"Zero size array read. Skipping.")
+                    casalog.post(f"Zero size array read. Skipping.",
+                                 'WARN',
+                                 'task_msuvbinflag')
                     continue
 
                 dat_grid = dat[0, 0, :].reshape([npoints, npoints])
@@ -451,7 +457,9 @@ class UVGridFlag:
                 wgt = np.asarray(tb.getcolslice('WEIGHT_SPECTRUM', [pol, chan], [pol, chan], [1, 1]))
 
                 if dat.size == 0 or flg.size == 0 or wgt.size == 0:
-                    print(f"Zero size array read. Skipping.")
+                    casalog.post(f"Zero size array read. Skipping.",
+                                 'WARN',
+                                 'task_msuvbinflag')
                     continue
 
                 dat_grid = dat[0, 0, :].reshape([npoints, npoints])
@@ -489,7 +497,10 @@ class UVGridFlag:
             wgt = tb.getcolslice('WEIGHT_SPECTRUM', [0, c], [npol-1, c], [1, 1])
             #########
             of = np.sum(flg[:,0,:])
-            print (f'BEFORE chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
+            casalog.post('BEFORE chan %d number of unflagged points: %d max: %f' % (c, nx*nx*npol-of, np.max(np.abs(dat[:,0,:])),),
+                         'DEBUG',
+                         'task_msuvbinflag')
+            #print (f'BEFORE chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
             ########
             for k in range(npol):
                 if(self.doplot):
@@ -506,8 +517,11 @@ class UVGridFlag:
                 #input("Press Enter to continue...")
             #########
             of = np.sum(flg[:,0,:])
-            print (f'AFTER chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
-            print ('=======================================================================')
+            casa.logpost('AFTER chan %d number of unflagged points: %d max: %f' % (c, nx*nx*npol-of, np.max(np.abs(dat[:,0,:])),),
+                         'DEBUG',
+                         'task_msuvbinflag')
+            #print (f'AFTER chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
+            #print ('=======================================================================')
             ########
             if(not self.dryrun):
                 tb.putcolslice('FLAG', flg, [0,c], [npol-1,c], [1,1])
