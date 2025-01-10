@@ -9,7 +9,7 @@
           the visibilities in the input CASA Measurements Set (MS) have to be
           gridded onto a uniforme UV plane using the msuvbin task.
 
-          The principal underlying this algorithm is that RFI typically appears as
+          The principle underlying this algorithm is that RFI typically appears as
           large scale ripples in the image domain, and therefore as compact structures
           in the UV domain. Astronomical sources tend to have the opposite behavior, i.e.,
           compact in the image domain and extended in the UV domain. Therefore by locating
