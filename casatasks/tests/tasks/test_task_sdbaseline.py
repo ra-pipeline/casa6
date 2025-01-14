@@ -2683,33 +2683,42 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
 
         return col_result, col_apply_res
 
-    def modifyLines(self, line, inverse=False):
+    def modifyLines(self, line, inverse=False, replacePart=False):
         parts = line.split(',', 1)  # Split only at the first comma
-        if parts[0].isdigit():  # Check if the first part is a number
-            if inverse:
-                # Modify the second column (POL) to flip between 0 and 1
-                parts_list = line.split(',')
-                if parts_list[1] == '0':  # If POL is '0'
-                    parts_list[1] = '1'
-                elif parts_list[1] == '1':  # If POL is '1'
-                    parts_list[1] = '0'
-                return ','.join(parts_list)
-            else:
-                # Default behavior: Replace the first number with '2'
-                parts[0] = '2'
-        return ','.join(parts)
+        
+        if len(parts) > 1:
+            if parts[0].isdigit():  # Check if the first part is a number
+                if inverse:
+                    # Modify the second column (POL) to flip between 0 and 1
+                    parts_list = line.split(',')
+                    if len(parts_list) > 1:
+                        if parts_list[1].strip() == '0':  # If POL is '0'
+                            parts_list[1] = '1'
+                        elif parts_list[1].strip() == '1':  # If POL is '1'
+                            parts_list[1] = '0'
+                    return ','.join(parts_list)
+                else:
+                    # Default behavior: Replace the first number with '2'
+                    parts[0] = '2'
+                    
+        # Replace [1,3] with [1,3,5,12] if needed
+        if replacePart:
+            line = line.replace('[1,3]', '[1,3,5,12]')
+            
+        return line
 
-    def mergeBlparam(self, names, inverse = False):
+    def mergeBlparam(self, names, inverse=False, replacePart=False):
         # Open the new file in write mode
         with open(names[2], 'w') as mf:
             # Read and write contents of the first file
             with open(names[1], 'r') as f1:
                 mf.write(f1.read())
-            
+
             # Read, modify, and write contents of the second file
             with open(names[0], 'r') as f2:
                 for line in f2:
-                    modified_line = self.modifyLines(line)
+                    modified_line = self.modifyLines(line, inverse=inverse, 
+                                                     replacePart=replacePart)
                     mf.write(modified_line)
 
     def prepareFiles(self, infiles):
@@ -2778,6 +2787,45 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         # Construct joined blparam.txt
         self.mergeBlparam(blparam_files + [merged_blparam],
                                              inverse=True)
+        # Since the data was copied directly to analytic_order3_withoffset
+        # use this file
+        sdbaseline(infile=infiles[0], datacolumn='float_data',
+                    blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                    outfile=ms_outfiles[0], blformat='table',
+                    blparam=merged_blparam)
+        # Test apply mode for combined data and blparam
+        result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                            blmode=self.blmode,
+                            bltable=bltable_outfile, outfile=ms_outfiles[1])
+        self.assertEqual(result, None,
+                         msg="The task returned '" + str(result) +
+                         "' instead of None")
+        col_fit, col_apply = self.extractResult(ms_outfiles)
+        
+        self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
+                                    msg='spec: result != answer')
+        # Clean up
+        for ms in (infiles + blparam_files + [merged_blparam]):
+            remove_single_file_dir(ms)
+    
+    def test406(self):
+        """test405: apply baseline table for all fitiing strategies.
+        Same shape."""
+        self.tid = '405'
+        infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+        ms_outfiles = [self.outroot + self.tid + '.ms',
+                        self.outroot + self.tid + 'apply' + '.ms']
+        bltable_outfile = self.outroot + self.tid + '.bl'
+        blparam_files = ['blparam_variable_sin.txt', 
+                         'analytic_variable_blparam_mask.txt']
+        merged_blparam = 'merged_blparam.txt'
+        self.prepareFiles(infiles+blparam_files)
+        # Combine the data
+        with table_manager(infiles[1], nomodify=False) as tb:
+            tb.copyrows(infiles[0])
+        # Construct joined blparam.txt
+        self.mergeBlparam(blparam_files + [merged_blparam],
+                            replacePart = True)
         # Since the data was copied directly to analytic_order3_withoffset
         # use this file
         sdbaseline(infile=infiles[0], datacolumn='float_data',
