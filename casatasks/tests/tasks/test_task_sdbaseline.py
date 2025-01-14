@@ -2737,7 +2737,6 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         # Combine the data
         with table_manager(infiles[1], nomodify=False) as tb:
             tb.copyrows(infiles[0])
-            tb.close()
         # Construct joined blparam.txt
         self.mergeBlparam(blparam_files + [merged_blparam])
         # Since the data was copied directly to analytic_order3_withoffset
