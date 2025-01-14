@@ -2673,9 +2673,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         # Extract FLOAT_DATA from each table
         for i, table_name in enumerate(names):
             with table_manager(table_name) as tb:
-                tb.open(table_name)
                 data = tb.getcol('FLOAT_DATA')
-                tb.close()
             # Assign to col_result for the first table 
             # and col_apply_res for the second
             if i == 0:
@@ -2756,7 +2754,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
                          msg="The task returned '" + str(result) +
                          "' instead of None")
         col_fit, col_apply = self.extractResult(ms_outfiles)
-        
+
         self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
                                     msg='spec: result != answer')
         # Clean up
