@@ -51,6 +51,8 @@ class UVGridFlag:
         med = np.median(inpdat)
         mad = np.median(np.abs(inpdat - med))
 
+        # 1.4826 is the scaling factor for a normal distribution
+        # to convert MAD to STD
         return 1.4826 * mad
 
     def msuvbin_to_uvgrid(self, ms: str, npix: int, deltau: float, deltav: float ) -> Tuple[np.array, np.array]:
@@ -367,7 +369,6 @@ class UVGridFlag:
                 dat = tb.getcolslice('DATA', [pol, chan], [pol, chan], [1, 1])
                 flg = tb.getcolslice('FLAG', [pol, chan], [pol, chan], [1, 1])
                 wgt = tb.getcolslice('WEIGHT_SPECTRUM', [pol, chan], [pol, chan], [1, 1])
-                uvw = tb.getcol('UVW')
 
                 if dat.size == 0 or flg.size == 0 or wgt.size == 0:
                     casalog.post(f"Zero size array read. Skipping.",
@@ -425,7 +426,6 @@ class UVGridFlag:
         radial_mean, radial_mad, annuli = self.calc_radial_profile_ann(uvgrid_cont, uvlen_m)
         #radial_fit = fit_radial_profile(annuli,  np.abs(radial_mean), radial_mad, deg=2)
 
-        # XXX : For debugging only. Remove later
         if self.doplot:
             import matplotlib.pyplot as plt
             from matplotlib.colors import LogNorm
@@ -461,13 +461,6 @@ class UVGridFlag:
                                  'WARN',
                                  'task_msuvbinflag')
                     continue
-
-                dat_grid = dat[0, 0, :].reshape([npoints, npoints])
-                flg_grid = flg[0, 0, :].reshape([npoints, npoints])
-                wgt_grid = wgt[0, 0, :].reshape([npoints, npoints])
-
-                # Flag the data as necessary
-                dat_grid = dat_grid * ~flg_grid
 
                 # Do the flagging and write back
                 flg_new = self.apply_flags(dat, flg, uvlen_m, radial_mean, radial_mad, annuli, nsigma=sigma)
