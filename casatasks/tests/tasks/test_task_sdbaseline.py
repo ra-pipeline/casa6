@@ -2774,9 +2774,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         self.prepareFiles(infiles+blparam_files)
         # Combine the data
         with table_manager(infiles[1], nomodify=False) as tb:
-            #tb.open(infiles[0], nomodify=False)
             tb.copyrows(infiles[0])
-            tb.close()
         # Construct joined blparam.txt
         self.mergeBlparam(blparam_files + [merged_blparam],
                                              inverse=True)
