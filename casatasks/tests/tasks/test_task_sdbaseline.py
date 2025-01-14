@@ -2756,13 +2756,9 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
                          msg="The task returned '" + str(result) +
                          "' instead of None")
         col_fit, col_apply = self.extractResult(ms_outfiles)
-
-        self.assertTrue(np.all(abs(col_fit[:,:,0] - col_apply[:,:,0]) < 1e-6), 
-                        msg='spec: result != answer')
-        self.assertTrue(np.all(abs(col_fit[:,:,1] - col_apply[:,:,1]) < 1e-6), 
-                        msg='spec: result != answer')
-        self.assertTrue(np.all(abs(col_fit[:,:,2] - col_apply[:,:,2]) < 1e-6), 
-                        msg='spec: result != answer')
+        
+        self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
+                                    msg='spec: result != answer')
         # Clean up
         for ms in (infiles + blparam_files + [merged_blparam]):
             remove_single_file_dir(ms)
@@ -2793,23 +2789,17 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
                     blmode='fit', blfunc='variable', bloutput=bltable_outfile,
                     outfile=ms_outfiles[0], blformat='table',
                     blparam=merged_blparam)
-        print('first sdbaseline')
         # Test apply mode for combined data and blparam
         result = sdbaseline(infile=infiles[0], datacolumn='float_data',
                             blmode=self.blmode,
                             bltable=bltable_outfile, outfile=ms_outfiles[1])
-        print('second sdbaseline')
         self.assertEqual(result, None,
                          msg="The task returned '" + str(result) +
                          "' instead of None")
         col_fit, col_apply = self.extractResult(ms_outfiles)
-
-        self.assertTrue(np.all(abs(col_fit[:,:,0] - col_apply[:,:,0]) < 1e-6), 
-                        msg='spec: result != answer')
-        self.assertTrue(np.all(abs(col_fit[:,:,1] - col_apply[:,:,1]) < 1e-6), 
-                        msg='spec: result != answer')
-        self.assertTrue(np.all(abs(col_fit[:,:,2] - col_apply[:,:,2]) < 1e-6), 
-                        msg='spec: result != answer')
+        
+        self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
+                                    msg='spec: result != answer')
         # Clean up
         for ms in (infiles + blparam_files + [merged_blparam]):
             remove_single_file_dir(ms)
