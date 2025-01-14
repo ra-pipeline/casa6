@@ -378,7 +378,7 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
   uInt idx_end = numRows_[key] - 1;
   uInt idx_mid = (idx_top + idx_end)/2;
 
-  auto sorted_times_key = sortedTimes_[key];
+  const auto & sorted_times_key = sortedTimes_[key];
 
   double time_top = sorted_times_key[idx_top];
   double time_end = sorted_times_key[idx_end];
