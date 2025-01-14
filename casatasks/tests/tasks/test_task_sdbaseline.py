@@ -2668,20 +2668,15 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         self._checkResult(outfile, 'r2p1bltinexist')
 
 
-    def extractResult(self, names):
-        col_result, col_apply_res = None, None
-        # Extract FLOAT_DATA from each table
-        for i, table_name in enumerate(names):
-            with table_manager(table_name) as tb:
-                data = tb.getcol('FLOAT_DATA')
-            # Assign to col_result for the first table 
-            # and col_apply_res for the second
-            if i == 0:
-                col_result = data
-            elif i == 1:
-                col_apply_res = data
+    def extractResultFromFile(self, name):
+        # Extract FLOAT_DATA from a single file
+        with table_manager(name) as tb:
+            data = tb.getcol('FLOAT_DATA')
+        return data
 
-        return col_result, col_apply_res
+    def extractResult(self, names):
+        # Use a generator expression to apply extractResultFromFile for each name and return the results as a tuple
+        return tuple(self.extractResultFromFile(name) for name in names)
 
     def modifyLines(self, line, inverse=False, replacePart=False):
         parts = line.split(',', 1)  # Split only at the first comma
