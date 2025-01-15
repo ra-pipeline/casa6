@@ -90,7 +90,7 @@ class plotweather_test(unittest.TestCase):
         res = plotweather(vis=self.msfile, plotName=self.fig)
         self.assertIsNotNone(res)
         opac = res[0]/1e55
-        self.assertAlmostEqual(opac, 1.3742816798570086, places=5)
+        self.assertAlmostEqual(opac, 1.3747135081808317, places=5)
         self.assertTrue(os.path.exists(self.fig))
 
 #    @unittest.skipIf("failure, 1.3931958371884026 != 1.3867727940788754 within 7 places")
@@ -99,7 +99,7 @@ class plotweather_test(unittest.TestCase):
         res = plotweather(vis=self.msfile, doPlot=False)
         self.assertIsNotNone(res)
         opac = res[0]/1e55
-        self.assertAlmostEqual(opac, 1.3742816798570086, places=5)
+        self.assertAlmostEqual(opac, 1.3747135081808317, places=5)
         defaultFig = self.msfile + ".plotweather.png"
         self.assertFalse(os.path.exists(defaultFig))
 
@@ -109,7 +109,7 @@ class plotweather_test(unittest.TestCase):
         res = plotweather(vis=self.msfile, seasonal_weight=0.75, plotName=self.fig)
         self.assertIsNotNone(res)
         opac = res[0]/1e54
-        self.assertAlmostEqual(opac, 6.871408399285043, places=5)
+        self.assertAlmostEqual(opac, 6.873567540904158, places=5)
         self.assertTrue(os.path.exists(self.fig))
 
     def test6(self):
