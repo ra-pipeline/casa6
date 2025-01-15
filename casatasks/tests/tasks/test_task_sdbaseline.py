@@ -2727,7 +2727,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
     
 
     def test404(self):
-        """test404: apply baseline table for all fitiing strategies. 
+        """test404: apply baseline table for all fitting strategies. 
         Irregular shape number of waves."""
         self.tid = '404'
         infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
@@ -2765,7 +2765,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             remove_single_file_dir(ms)
     
     def test405(self):
-        """test405: apply baseline table for all fitiing strategies.
+        """test405: apply baseline table for all fitting strategies.
         Irregular shape number of waves(inversed)."""
         self.tid = '405'
         infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
@@ -2804,7 +2804,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             remove_single_file_dir(ms)
     
     def test406(self):
-        """test405: apply baseline table for all fitiing strategies.
+        """test406: apply baseline table for all fitting strategies.
         Same shape."""
         self.tid = '405'
         infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
