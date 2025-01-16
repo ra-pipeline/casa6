@@ -6,6 +6,9 @@ import tarfile
 from pathlib import Path
 import sys
 import argparse
+import xml.etree.ElementTree as ET
+
+
 
 def find_files(directory, extension):
     result = []
@@ -18,6 +21,19 @@ def find_files(directory, extension):
 def run(parent_dir,python_executable_path,  testlist):
     client = Client()
 
+    def update_xml(filename):
+        
+        xmlTree = ET.parse(filename)
+
+        rootElement = xmlTree.getroot()
+        for element in rootElement.iter():
+            if element.tag == 'testcase':
+                testname = element.attrib['name']
+                testscript = element.attrib['classname'].split(".")[0]
+                testclass = element.attrib['classname'].split(".")[1]
+                element.set("classname",testscript)
+                element.set("name",'.'.join([testclass,testname]))
+        xmlTree.write(filename,encoding='UTF-8',xml_declaration=True)
 
     def execute_test_script(x):
         testname = x.split("/")[-1].split(".")[0]
@@ -26,6 +42,7 @@ def run(parent_dir,python_executable_path,  testlist):
         shutil.copyfile(x, os.path.join(path,testname+".py"))
         os.chdir(path)
         subprocess.run([python_executable_path, "-m", "pytest","-v", x, "--junitxml={}.xml".format(testname)])
+        update_xml("{}.xml".format(testname))
         return
 
     futures = client.map(execute_test_script, testlist)
