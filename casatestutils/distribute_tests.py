@@ -29,7 +29,7 @@ def run(parent_dir,python_executable_path,  testlist):
         for element in rootElement.iter():
             if element.tag == 'testcase':
                 testname = element.attrib['name']
-                testscript = element.attrib['classname'].split(".")[0]
+                testscript = element.attrib['classname'].split(".")[-2]
                 testclass = element.attrib['classname'].split(".")[1]
                 element.set("classname",testscript)
                 element.set("name",'.'.join([testclass,testname]))
