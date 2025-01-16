@@ -41,7 +41,7 @@ def run(parent_dir,python_executable_path,  testlist):
         os.mkdir(path)
         shutil.copyfile(x, os.path.join(path,testname+".py"))
         os.chdir(path)
-        subprocess.run([python_executable_path, "-m", "pytest","-v", x, "--junitxml={}.xml".format(testname)])
+        subprocess.run([python_executable_path, "-m", "pytest","-v", testname+".py", "--junitxml={}.xml".format(testname)])
         update_xml("{}.xml".format(testname))
         return
 
