@@ -2729,118 +2729,124 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
     def test404(self):
         """test404: apply baseline table for all fitting strategies. 
         Irregular shape number of waves."""
-        self.tid = '404'
-        infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
-        ms_outfiles = [self.outroot + self.tid + '.ms',
-                        self.outroot + self.tid + 'apply' + '.ms']
-        bltable_outfile = self.outroot + self.tid + '.bl'
-        blparam_files = ['blparam_variable_sin.txt', 
-                         'analytic_variable_blparam_mask.txt']
-        merged_blparam = 'merged_blparam.txt'
-        self.prepareFiles(infiles+blparam_files)
-        # Combine the data
-        with table_manager(infiles[1], nomodify=False) as tb:
-            tb.copyrows(infiles[0])
-        # Construct joined blparam.txt
-        self.mergeBlparam(blparam_files + [merged_blparam])
-        # Since the data was copied directly to analytic_order3_withoffset
-        # use this file
-        sdbaseline(infile=infiles[0], datacolumn='float_data',
-                    blmode='fit', blfunc='variable', bloutput=bltable_outfile,
-                    outfile=ms_outfiles[0], blformat='table',
-                    blparam=merged_blparam)
-        # Test apply mode for combined data and blparam
-        result = sdbaseline(infile=infiles[0], datacolumn='float_data',
-                            blmode=self.blmode,
-                            bltable=bltable_outfile, outfile=ms_outfiles[1])
-        self.assertEqual(result, None,
-                         msg="The task returned '" + str(result) +
-                         "' instead of None")
-        col_fit, col_apply = self.extractResult(ms_outfiles)
+        try:
+            self.tid = '404'
+            infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+            ms_outfiles = [self.outroot + self.tid + '.ms',
+                            self.outroot + self.tid + 'apply' + '.ms']
+            bltable_outfile = self.outroot + self.tid + '.bl'
+            blparam_files = ['blparam_variable_sin.txt', 
+                            'analytic_variable_blparam_mask.txt']
+            merged_blparam = 'merged_blparam.txt'
+            self.prepareFiles(infiles+blparam_files)
+            # Combine the data
+            with table_manager(infiles[1], nomodify=False) as tb:
+                tb.copyrows(infiles[0])
+            # Construct joined blparam.txt
+            self.mergeBlparam(blparam_files + [merged_blparam])
+            # Since the data was copied directly to analytic_order3_withoffset
+            # use this file
+            sdbaseline(infile=infiles[0], datacolumn='float_data',
+                        blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                        outfile=ms_outfiles[0], blformat='table',
+                        blparam=merged_blparam)
+            # Test apply mode for combined data and blparam
+            result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                                blmode=self.blmode,
+                                bltable=bltable_outfile, outfile=ms_outfiles[1])
+            self.assertEqual(result, None,
+                            msg="The task returned '" + str(result) +
+                            "' instead of None")
+            col_fit, col_apply = self.extractResult(ms_outfiles)
 
-        self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
-                                    msg='spec: result != answer')
-        # Clean up
-        for ms in (infiles + blparam_files + [merged_blparam]):
-            remove_single_file_dir(ms)
+            self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
+                                        msg='spec: result != answer')
+        finally:
+            # Clean up
+            for ms in (infiles + blparam_files + [merged_blparam]):
+                remove_single_file_dir(ms)
     
     def test405(self):
         """test405: apply baseline table for all fitting strategies.
         Irregular shape number of waves(inversed)."""
-        self.tid = '405'
-        infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
-        ms_outfiles = [self.outroot + self.tid + '.ms',
-                        self.outroot + self.tid + 'apply' + '.ms']
-        bltable_outfile = self.outroot + self.tid + '.bl'
-        blparam_files = ['blparam_variable_sin.txt', 
-                         'analytic_variable_blparam_mask.txt']
-        merged_blparam = 'merged_blparam.txt'
-        self.prepareFiles(infiles+blparam_files)
-        # Combine the data
-        with table_manager(infiles[1], nomodify=False) as tb:
-            tb.copyrows(infiles[0])
-        # Construct joined blparam.txt
-        self.mergeBlparam(blparam_files + [merged_blparam],
-                                             inverse=True)
-        # Since the data was copied directly to analytic_order3_withoffset
-        # use this file
-        sdbaseline(infile=infiles[0], datacolumn='float_data',
-                    blmode='fit', blfunc='variable', bloutput=bltable_outfile,
-                    outfile=ms_outfiles[0], blformat='table',
-                    blparam=merged_blparam)
-        # Test apply mode for combined data and blparam
-        result = sdbaseline(infile=infiles[0], datacolumn='float_data',
-                            blmode=self.blmode,
-                            bltable=bltable_outfile, outfile=ms_outfiles[1])
-        self.assertEqual(result, None,
-                         msg="The task returned '" + str(result) +
-                         "' instead of None")
-        col_fit, col_apply = self.extractResult(ms_outfiles)
-        
-        self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
-                                    msg='spec: result != answer')
-        # Clean up
-        for ms in (infiles + blparam_files + [merged_blparam]):
-            remove_single_file_dir(ms)
+        try:
+            self.tid = '405'
+            infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+            ms_outfiles = [self.outroot + self.tid + '.ms',
+                            self.outroot + self.tid + 'apply' + '.ms']
+            bltable_outfile = self.outroot + self.tid + '.bl'
+            blparam_files = ['blparam_variable_sin.txt', 
+                            'analytic_variable_blparam_mask.txt']
+            merged_blparam = 'merged_blparam.txt'
+            self.prepareFiles(infiles+blparam_files)
+            # Combine the data
+            with table_manager(infiles[1], nomodify=False) as tb:
+                tb.copyrows(infiles[0])
+            # Construct joined blparam.txt
+            self.mergeBlparam(blparam_files + [merged_blparam],
+                                                inverse=True)
+            # Since the data was copied directly to analytic_order3_withoffset
+            # use this file
+            sdbaseline(infile=infiles[0], datacolumn='float_data',
+                        blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                        outfile=ms_outfiles[0], blformat='table',
+                        blparam=merged_blparam)
+            # Test apply mode for combined data and blparam
+            result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                                blmode=self.blmode,
+                                bltable=bltable_outfile, outfile=ms_outfiles[1])
+            self.assertEqual(result, None,
+                            msg="The task returned '" + str(result) +
+                            "' instead of None")
+            col_fit, col_apply = self.extractResult(ms_outfiles)
+            
+            self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
+                                        msg='spec: result != answer')
+        finally:
+            # Clean up
+            for ms in (infiles + blparam_files + [merged_blparam]):
+                remove_single_file_dir(ms)
     
     def test406(self):
         """test406: apply baseline table for all fitting strategies.
         Same shape."""
-        self.tid = '405'
-        infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
-        ms_outfiles = [self.outroot + self.tid + '.ms',
-                        self.outroot + self.tid + 'apply' + '.ms']
-        bltable_outfile = self.outroot + self.tid + '.bl'
-        blparam_files = ['blparam_variable_sin.txt', 
-                         'analytic_variable_blparam_mask.txt']
-        merged_blparam = 'merged_blparam.txt'
-        self.prepareFiles(infiles+blparam_files)
-        # Combine the data
-        with table_manager(infiles[1], nomodify=False) as tb:
-            tb.copyrows(infiles[0])
-        # Construct joined blparam.txt
-        self.mergeBlparam(blparam_files + [merged_blparam],
-                            replacePart = True)
-        # Since the data was copied directly to analytic_order3_withoffset
-        # use this file
-        sdbaseline(infile=infiles[0], datacolumn='float_data',
-                    blmode='fit', blfunc='variable', bloutput=bltable_outfile,
-                    outfile=ms_outfiles[0], blformat='table',
-                    blparam=merged_blparam)
-        # Test apply mode for combined data and blparam
-        result = sdbaseline(infile=infiles[0], datacolumn='float_data',
-                            blmode=self.blmode,
-                            bltable=bltable_outfile, outfile=ms_outfiles[1])
-        self.assertEqual(result, None,
-                         msg="The task returned '" + str(result) +
-                         "' instead of None")
-        col_fit, col_apply = self.extractResult(ms_outfiles)
-        
-        self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
-                                    msg='spec: result != answer')
-        # Clean up
-        for ms in (infiles + blparam_files + [merged_blparam]):
-            remove_single_file_dir(ms)
+        try:
+            self.tid = '405'
+            infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+            ms_outfiles = [self.outroot + self.tid + '.ms',
+                            self.outroot + self.tid + 'apply' + '.ms']
+            bltable_outfile = self.outroot + self.tid + '.bl'
+            blparam_files = ['blparam_variable_sin.txt', 
+                            'analytic_variable_blparam_mask.txt']
+            merged_blparam = 'merged_blparam.txt'
+            self.prepareFiles(infiles+blparam_files)
+            # Combine the data
+            with table_manager(infiles[1], nomodify=False) as tb:
+                tb.copyrows(infiles[0])
+            # Construct joined blparam.txt
+            self.mergeBlparam(blparam_files + [merged_blparam],
+                                replacePart = True)
+            # Since the data was copied directly to analytic_order3_withoffset
+            # use this file
+            sdbaseline(infile=infiles[0], datacolumn='float_data',
+                        blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                        outfile=ms_outfiles[0], blformat='table',
+                        blparam=merged_blparam)
+            # Test apply mode for combined data and blparam
+            result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                                blmode=self.blmode,
+                                bltable=bltable_outfile, outfile=ms_outfiles[1])
+            self.assertEqual(result, None,
+                            msg="The task returned '" + str(result) +
+                            "' instead of None")
+            col_fit, col_apply = self.extractResult(ms_outfiles)
+            
+            self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
+                                        msg='spec: result != answer')
+        finally:
+            # Clean up
+            for ms in (infiles + blparam_files + [merged_blparam]):
+                remove_single_file_dir(ms)
 
 
 class sdbaseline_variableTest(sdbaseline_unittest_base):
