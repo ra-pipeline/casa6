@@ -2719,11 +2719,11 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
     def prepareFiles(self, infiles):
         for file in infiles:
             shutil.rmtree(file, ignore_errors=True)
+            path = os.path.join(self.datapath, file)
             if os.path.isfile(self.datapath+file):
-                shutil.copyfile(os.path.join(self.datapath, file), file)
+                shutil.copyfile(path, file)
             else:
-                shutil.copytree(os.path.join(self.datapath, file), file,
-                                 dirs_exist_ok=False)
+                shutil.copytree(path, file)
     
 
     def test404(self):
