@@ -38,15 +38,13 @@ def run(parent_dir,python_executable_path,  testlist):
     def execute_test_script(x):
         testname = x.split("/")[-1].split(".")[0]
         path = os.path.join(parent_dir, testname)
-        os.mkdir(path)
-        shutil.copyfile(x, os.path.join(path,testname+".py"))
-        os.chdir(path)
-        subprocess.run([python_executable_path, "-m", "pytest","-v", testname+".py", "--junitxml={}.xml".format(testname)])
-        update_xml("{}.xml".format(testname))
+        subprocess.run([python_executable_path, "-m", "pytest","-v", testname+".py", "--junitxml={}.xml".format(testname)], cwd=path)
+        update_xml(os.path.join(path,"{}.xml".format(testname)))
         return
 
     futures = client.map(execute_test_script, testlist)
     results = client.gather(futures)
+    client.close()
     return results
 
 # Run your code in parallel
@@ -72,12 +70,16 @@ if __name__ == '__main__':
     else:
         python_executable_path = sys.executable
     tests = find_files(testpath, ".py")
-
-    #t0 = time.time()
+    for test in tests:
+        testname = test.split("/")[-1].split(".")[0]
+        path = os.path.join(parent_dir, testname)
+        os.mkdir(path)
+        shutil.copyfile(test, os.path.join(path,testname+".py"))
+    t0 = time.time()
     run(parent_dir,python_executable_path,  tests)
-    #t1 = time.time()
-    #total = t1-t0
+    t1 = time.time()
+    total = t1-t0
 
-    #print("Total Time: ", total)
+    print("Total Time: ", total)
     
 
