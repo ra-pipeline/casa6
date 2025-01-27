@@ -208,9 +208,17 @@ class XmlCMakeBuildExt(build_ext):
         subprocess.check_call(['cmake', '--build', '.'])
 
         # Copy GCC libs on Macos. 
-        # TODO: Make this work with non-"standard" gcc location
         if (sys.platform == 'darwin'):
-            gcc_dir = "/opt/local/lib/libgcc/"
+            if (os.environ.get('FC') != None):
+                fortran_compiler = os.environ.get('FC')
+            else:
+                fortran_compiler = 'gfortran'
+            
+            try:
+                gcc_dir = os.path.join(os.path.dirname(os.path.dirname(shutil.which(fortran_compiler))),'lib','libgcc')
+            except:
+                raise Exception("Couldn't get the libgcc path. Try setting the FC environment variable to your gfortran compiler.")
+            
             casac_lib_dir = extdir + "/casatools/__casac__/lib"
             copy_tree(gcc_dir, casac_lib_dir)
 
@@ -229,7 +237,7 @@ class XmlCMakeBuildExt(build_ext):
             if (sys.platform == 'darwin'):
                 casac_lib_dir = extdir + "/casatools/__casac__/lib"
                 from subprocess import call
-                status=call("for f in `ls`; do install_name_tool -rpath /opt/local/lib  @loader_path:@loader_path/lib:@rpath $f; done",cwd=casac_lib_dir,shell=True)
+                status=call("for f in `ls`; do if [[ $(otool -l $f | grep \"path /opt/local/lib\" | grep -v  \"/opt/local/lib/.*gcc\") ]];then install_name_tool -rpath /opt/local/lib  @loader_path:@loader_path/lib:@rpath $f ;fi; done",cwd=casac_lib_dir,shell=True)
     
 
 def generate_extensions():
