@@ -17,7 +17,6 @@ from casatasks.private.imagerhelpers.imager_base import PySynthesisImager
 from casatasks.private.imagerhelpers.imager_parallel_continuum import PyParallelContSynthesisImager
 from casatasks.private.imagerhelpers.imager_parallel_cube import PyParallelCubeSynthesisImager
 from casatasks.private.imagerhelpers.input_parameters import ImagerParameters
-#from casatasks import imregrid
 from .cleanhelper import write_tclean_history, get_func_params
 from .sdint_helper import *
 from casatools import table

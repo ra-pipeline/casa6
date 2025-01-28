@@ -6,14 +6,11 @@ import os
 import time
 import random
 
-from casatools import quanta, table, image, regionmanager, imager
+from casatools import quanta, table, image, componentlist, regionmanager, imager
 from casatasks import casalog, imsubimage, feather
 
 _ia = image()
 _qa = quanta()
-_rg = regionmanager()
-
-_mytb = table()
 
 class SDINT_helper:
 
@@ -30,7 +27,7 @@ class SDINT_helper:
       self.tmpsdplane = 'tmp_'+self.tmpFileTag+'_sdplane'
       self.tmpjointplane = 'tmp_'+self.tmpFileTag+'_jointplane'
       self.tmpallplanes = 'tmp_'+self.tmpFileTag+'_*plane'
-
+      
     def getTmpFileTag(self):
         return self.tmpFileTag
 
@@ -43,13 +40,13 @@ class SDINT_helper:
 
       
 ################################################
-    def getFreqAxisIndex(self):
+    def getFreqAxisIndex(self, myia):
         try:
-            mysummary = _ia.summary(list=False)
+            mysummary = myia.summary(list=False)
             freqaxis_index = list(mysummary['axisnames']).index('Frequency')
         except(ValueError):
-            _ia.close()
-            casalog.post('The image '+_ia.name()+' has no frequency axis. Try adding one with ia.adddegaxis() .', 'SEVERE')
+            myia.close()
+            casalog.post('The image '+myia.name()+' has no frequency axis. Try adding one with ia.adddegaxis() .', 'SEVERE')
 
         return freqaxis_index
             
@@ -63,7 +60,7 @@ class SDINT_helper:
         _ia.open(imname)
         csys =_ia.coordsys()
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if(csys.axiscoordinatetypes()[freqaxis_index] == 'Spectral'):
@@ -85,16 +82,19 @@ class SDINT_helper:
 
     def copy_restoringbeam(self,fromthis='',tothis=''):
 
+        ia2 = image()
+        
         freqlist = self.getFreqList(fromthis)
-        # casalog.post(freqlist)
+        casalog.post('Copying restoring beam from '+fromthis+' to '+tothis)
+        _ia.open(fromthis);
+        ia2.open(tothis)
         for i in range(len(freqlist)):
-            _ia.open(fromthis);
             beam = _ia.restoringbeam(channel = i);
-            _ia.close()
             # casalog.post(beam)
-            _ia.open(tothis)
-            _ia.setrestoringbeam(beam = beam, channel = i, polarization = 0);
-            _ia.close()
+            ia2.setrestoringbeam(beam = beam, channel = i, polarization = 0);
+
+        ia2.close()
+        _ia.close()
 
 
 ################################################
@@ -199,12 +199,10 @@ class SDINT_helper:
             
             _ia.close()
 
-        if usedata=='sd':
-            ## Copy sdcube to joint.
+        if usedata=='sd': ## Copy sdcube to joint.
             os.system('rm -rf '+jointcube)
             os.system('cp -r ' + sdcube + ' ' + jointcube)
-        if usedata=='int':
-            ## Copy intcube to joint
+        elif usedata=='int': ## Copy intcube to joint
             os.system('rm -rf '+jointcube)
             os.system('cp -r ' + intcube + ' ' + jointcube)
 
@@ -220,7 +218,7 @@ class SDINT_helper:
         _ia.open(jointname+'.sumwt')
         vals = _ia.getchunk()
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if shp[0]>1:
@@ -247,7 +245,7 @@ class SDINT_helper:
         """
         _ia.open(sumwtname)
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         vals = _ia.getchunk()   ## This is one pixel per channel.
         _ia.close()
         
@@ -287,7 +285,7 @@ class SDINT_helper:
 
         _ia.open(inpcube)
         shp=_ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if(freqaxis_index!=3):
@@ -322,11 +320,11 @@ class SDINT_helper:
             if sumchanwt==0:
                 raise Exception("Weights are all zero ! ")
                 
+            _ia.open(pbcube)
             for i in range(len(freqlist)):
                 ## Read the pb per plane
-                _ia.open(pbcube)
                 pbplane = pbplane + cwt[i] * _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-                _ia.close()
+            _ia.close()
                 
             pbplane = pbplane / sumchanwt
 
@@ -458,7 +456,7 @@ class SDINT_helper:
 
         _ia.open(cubename)
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if(freqaxis_index!=3):
@@ -482,14 +480,14 @@ class SDINT_helper:
             raise Exception("Weights are all zero ! ")
         else:
 
+            _ia.open(cubename)
             for i in range(len(freqlist)):
                 wt = (freqlist[i] - refnu)/refnu
-                _ia.open(cubename)
                 implane = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-                _ia.close()
                 for tt in range(0,num_terms):
                     pix[tt] = pix[tt] + (wt**tt) * implane * cwt[i]
-
+            _ia.close()
+            
             for tt in range(0,num_terms):
                 pix[tt] = pix[tt]/sumchanwt
 #        ia.close()
@@ -532,14 +530,14 @@ class SDINT_helper:
         implane = pix[0].copy()
 
         freqlist = self.getFreqList(cubename+'.psf')
+        _ia.open(cubename+'.model')
         for i in range(len(freqlist)):
             wt = (freqlist[i] - refnu)/refnu
             implane.fill(0.0)
             for tt in range(0,nterms):
                 implane = implane + (wt**tt) * pix[tt]
-            _ia.open(cubename+'.model')
             _ia.putchunk(implane, blc=[0,0,0,i])
-            _ia.close()
+        _ia.close()
 
 ##################################################
 
@@ -564,7 +562,7 @@ class SDINT_helper:
         
         _ia.open(origcube)
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if(freqaxis_index!=3):
@@ -756,11 +754,11 @@ class SDINT_helper:
         #### check for frequency axis
         _ia.open(inpsf)
         sdshape = _ia.shape()
-        freqaxis_index1 = self.getFreqAxisIndex()
+        freqaxis_index1 = self.getFreqAxisIndex(_ia)
         _ia.close()
         _ia.open(refpsf)
         tshape = _ia.shape()
-        freqaxis_index2 = self.getFreqAxisIndex()
+        freqaxis_index2 = self.getFreqAxisIndex(_ia)
         _ia.close()
         if freqaxis_index1 != freqaxis_index2 or sdshape[freqaxis_index1] != tshape[freqaxis_index1]:
             raise Exception("The frequency axis of the input SD image and the interferometer template do not match and cannot be regridded. This is because when there are per-plane restoring beams, a regrid along the frequency axis cannot be defined at optimal accuracy. Please re-evaluate the SD image and psf onto a frequency grid that matches the interferometer frequency grid, and then retry.")
@@ -773,21 +771,20 @@ class SDINT_helper:
         Start from the regridded SD_IMAGE cube
         """
         sdintlib = SDINT_helper()
-        from casatools import image, componentlist, regionmanager
              
-        _ia = image()
+        ia2 = image()
         _cl = componentlist()
         _rg = regionmanager()
 
         ## Get restoringbeam info for all channels
-        _ia.open(sdimage)
-        restbeams = _ia.restoringbeam()
-        shp = _ia.shape()
+        ia2.open(sdimage)
+        restbeams = ia2.restoringbeam()
+        shp = ia2.shape()
         try:
-            mysummary = _ia.summary(list=False)
+            mysummary = ia2.summary(list=False)
             freqaxis_index = list(mysummary['axisnames']).index('Frequency')
         except(ValueError):
-            _ia.close()
+            ia2.close()
             casalog.post('The SD image has no frequency axis. Try adding one with ia.adddegaxis() .', 'SEVERE') 
         try:
             stokesaxis_index = list(mysummary['axisnames']).index('Stokes')
@@ -796,8 +793,8 @@ class SDINT_helper:
             casalog.post('The SD image has no Stokes axis.', 'WARN') 
             nstokes = 1
             
-        csys = _ia.coordsys()
-        _ia.close()
+        csys = ia2.coordsys()
+        ia2.close()
 
         # Handle images without per-plane restoring beams
         if not 'nChannels' in restbeams or restbeams['nChannels'] != shp[freqaxis_index]:
@@ -808,11 +805,11 @@ class SDINT_helper:
                 restbeams = mybeams
             elif shp[freqaxis_index] > 1: # create a copy of the SD image with per-plane restoring beams
                 casalog.post("Constructing per-plane restoring beams based on "+sdimage, 'WARN')
-                _ia.open(sdimage)
-                _ia.setrestoringbeam(remove=True)
-                _ia.setrestoringbeam(beam=restbeams, channel=0, polarization=-1)
-                restbeams =  _ia.restoringbeam()
-                _ia.close()
+                ia2.open(sdimage)
+                ia2.setrestoringbeam(remove=True)
+                ia2.setrestoringbeam(beam=restbeams, channel=0, polarization=-1)
+                restbeams =  ia2.restoringbeam()
+                ia2.close()
             else:
                 casalog.post('The SD image has a frequency axis of length < 1. Cannot proceed.', 'SEVERE')
                 
@@ -825,7 +822,7 @@ class SDINT_helper:
         
         ## Iterate through PSF cube and replace pixels with Gaussians matched to restoringbeam info
 
-        _ia.open(sdpsfname)
+        ia2.open(sdpsfname)
         for ch in range(0,shp[freqaxis_index]):
             os.system('rm -rf '+self.tmpsdplane)
             rbeam = restbeams['beams']['*'+str(ch)]['*0']
@@ -837,21 +834,21 @@ class SDINT_helper:
                         spectrumtype='constant') #, freq=str(freqs[ch])+'Hz')
 
 
-            implane = _ia.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
+            implane = ia2.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
             implane.fill(0.0)
-            _ia.putchunk(implane, blc=[0,0,0,ch])
-            _ia.modify(model=_cl.torecord(), subtract=False, region=_rg.box(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch]))
+            ia2.putchunk(implane, blc=[0,0,0,ch])
+            ia2.modify(model=_cl.torecord(), subtract=False, region=_rg.box(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch]))
             ## Now, normalize it.
-            implane = _ia.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
+            implane = ia2.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
             pmax = np.max(implane)
             #print(pmax)
             if pmax>0.0:
                 implane = implane/pmax
             else:
                 implane.fill(0.0)
-            _ia.putchunk(implane, blc=[0,0,0,ch])
+            ia2.putchunk(implane, blc=[0,0,0,ch])
 
-        _ia.close()
+        ia2.close()
             
 
     def check_coords(self, intres='', intpsf='', intwt = '', sdres='', sdpsf='',sdwt = '', pars=None):
