@@ -64,13 +64,13 @@ class SDINT_helper:
         _ia.close()
 
         if(csys.axiscoordinatetypes()[freqaxis_index] == 'Spectral'):
-            restfreq = csys.referencevalue()['numeric'][freqaxis_index]#/1.0e+09; # convert more generally..
-            freqincrement = csys.increment()['numeric'][freqaxis_index]# /1.0e+09;
+            restfreq = csys.referencevalue()['numeric'][freqaxis_index]
+            freqincrement = csys.increment()['numeric'][freqaxis_index]
             freqlist = [];
             for chan in range(0,shp[freqaxis_index]):
                 freqlist.append(restfreq + chan * freqincrement);
         elif(csys.axiscoordinatetypes()[freqaxis_index] == 'Tabular'):
-            freqlist = (csys.torecord()['tabular2']['worldvalues']) # /1.0e+09;
+            freqlist = (csys.torecord()['tabular2']['worldvalues'])
         else:
             casalog.post('Unknown frequency axis. Exiting.','SEVERE');
             return False;
@@ -85,12 +85,14 @@ class SDINT_helper:
         ia2 = image()
         
         freqlist = self.getFreqList(fromthis)
-        casalog.post('Copying restoring beam from '+fromthis+' to '+tothis)
+        casalog.post('Copying restoring beam(s) for '+str(len(freqlist))+' channel(s) from '+fromthis+' to '+tothis)
         _ia.open(fromthis);
         ia2.open(tothis)
-        for i in range(len(freqlist)):
+        if len(freqlist)==1:
+            # for a single-plane image, we need to completely remove the beam first
+            ia2.setrestoringbeam(remove=True)
+        for i in range(len(freqlist)): 
             beam = _ia.restoringbeam(channel = i);
-            # casalog.post(beam)
             ia2.setrestoringbeam(beam = beam, channel = i, polarization = 0);
 
         ia2.close()
