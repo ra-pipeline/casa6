@@ -545,44 +545,36 @@ class SDINT_helper:
 
 
     def calc_sd_residual(self,origcube='', modelcube = '', residualcube = '', psfcube=''):
-##, pbcube='', applypb=False, pblimit=0.2):
+
         """
         Residual = Original - ( PSF * Model )
         """
 
-#        ia_orig = iatool()
-#        ia_model = iatool()
-#        ia_residual = iatool()
-#        ia_psf = iatool()
-#
-#        ia_orig.open(origcube)
-#        ia_model.open(modelcube)
-#        ia_residual.open(residualcube)
-#        ia_psf.open(psfcube)
+        ia_orig = image()
+        ia_model = image()
+        ia_psf = image()
+        ia_res = image()
 
-        freqlist = self.getFreqList(origcube)
-        
-        _ia.open(origcube)
-        shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex(_ia)
-        _ia.close()
+        ia_orig.open(origcube)
+
+        shp = ia_orig.shape()
+        freqaxis_index = self.getFreqAxisIndex(ia_orig)
 
         if(freqaxis_index!=3):
+            ia_orig.close()
             casalog.post('The Frequency axis index of '+origcube+' is '+str(freqaxis_index)+' but calc_sd_residual requires index 3.', 'SEVERE')
-        
-        for i in range(0,len(freqlist)):
 
-            _ia.open(origcube)
-            im_orig = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-            _ia.close()
+        ia_model.open(modelcube)
+        ia_psf.open(psfcube)
+        ia_res.open(residualcube)
 
-            _ia.open(modelcube)
-            im_model = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-            _ia.close()
+        for i in range(0,shp[freqaxis_index]): # loop over all channels
 
-            _ia.open(psfcube)
-            im_psf = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-            _ia.close()
+            im_orig = ia_orig.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
+
+            im_model = ia_model.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
+
+            im_psf = ia_psf.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
 
             smoothedim = self.myconvolve(im_model[:,:,0,0], im_psf[:,:,0,0])
 
@@ -592,14 +584,12 @@ class SDINT_helper:
             im_residual=im_psf.copy() ## Just to init the shape of this thing
             im_residual[:,:,0,0] = im_orig[:,:,0,0] - smoothedim
 
-            _ia.open(residualcube)
-            _ia.putchunk(im_residual, blc=[0,0,0,i])
-            _ia.close()
+            ia_res.putchunk(im_residual, blc=[0,0,0,i])
 
-#        ia_orig.close()
-#        ia_model.close()
-#        ia_residual.close()
-#        ia_psf.close()
+        ia_orig.close()
+        ia_model.close()
+        ia_psf.close()
+        ia_res.close()
 
 ##################################################
 
