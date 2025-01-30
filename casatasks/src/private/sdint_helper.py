@@ -1,4 +1,3 @@
-
 from scipy import fftpack
 import numpy as np
 import shutil
@@ -86,17 +85,13 @@ class SDINT_helper:
         
         freqlist = self.getFreqList(fromthis)
         casalog.post('Copying restoring beam(s) for '+str(len(freqlist))+' channel(s) from '+fromthis+' to '+tothis)
-        _ia.open(fromthis);
         ia2.open(tothis)
-        if len(freqlist)==1:
-            # for a single-plane image, we need to completely remove the beam first
-            ia2.setrestoringbeam(remove=True)
-        for i in range(len(freqlist)): 
-            beam = _ia.restoringbeam(channel = i);
-            ia2.setrestoringbeam(beam = beam, channel = i, polarization = 0);
-
-        ia2.close()
-        _ia.close()
+        try:
+            ia2.setrestoringbeam(imagename=fromthis)
+        except Exception as e:
+            casalog.post('Error while copying restoringbeam: '+str(e), 'WARN')
+        finally:
+            ia2.close()
 
 
 ################################################
