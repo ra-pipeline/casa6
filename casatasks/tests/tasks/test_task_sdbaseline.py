@@ -2759,8 +2759,16 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
                             "' instead of None")
             col_fit, col_apply = self.extractResult(ms_outfiles)
 
-            self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
-                                        msg='spec: result != answer')
+            self.assertTrue(
+                np.allclose(col_fit, col_apply, atol=1e-6),
+                msg=(
+                    f"spec: result != answer\n"
+                    f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
+                    f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
+                    f"Tolerance: 1e-6"
+                )
+            )
+            
         finally:
             # Clean up
             for ms in (infiles + blparam_files + [merged_blparam]):
@@ -2800,8 +2808,16 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
                             "' instead of None")
             col_fit, col_apply = self.extractResult(ms_outfiles)
             
-            self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
-                                        msg='spec: result != answer')
+            self.assertTrue(
+                np.allclose(col_fit, col_apply, atol=1e-6),
+                msg=(
+                    f"spec: result != answer\n"
+                    f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
+                    f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
+                    f"Tolerance: 1e-6"
+                )
+            )
+
         finally:
             # Clean up
             for ms in (infiles + blparam_files + [merged_blparam]):
@@ -2841,8 +2857,16 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
                             "' instead of None")
             col_fit, col_apply = self.extractResult(ms_outfiles)
             
-            self.assertTrue(np.allclose(col_fit, col_apply, atol=1e-6),
-                                        msg='spec: result != answer')
+            self.assertTrue(
+                np.allclose(col_fit, col_apply, atol=1e-6),
+                msg=(
+                    f"spec: result != answer\n"
+                    f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
+                    f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
+                    f"Tolerance: 1e-6"
+                )
+            )
+
         finally:
             # Clean up
             for ms in (infiles + blparam_files + [merged_blparam]):
