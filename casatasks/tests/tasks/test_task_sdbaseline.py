@@ -2762,13 +2762,13 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             self.assertTrue(
                 np.allclose(col_fit, col_apply, atol=1e-6),
                 msg=(
-                    f"spec: result != answer\n"
+                    "The difference is over the tolerance limit\n"
                     f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
                     f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
-                    f"Tolerance: 1e-6"
+                    "Tolerance: 1e-6"
                 )
             )
-            
+
         finally:
             # Clean up
             for ms in (infiles + blparam_files + [merged_blparam]):
@@ -2811,10 +2811,10 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             self.assertTrue(
                 np.allclose(col_fit, col_apply, atol=1e-6),
                 msg=(
-                    f"spec: result != answer\n"
+                    "The difference is over the tolerance limit\n"
                     f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
                     f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
-                    f"Tolerance: 1e-6"
+                    "Tolerance: 1e-6"
                 )
             )
 
@@ -2860,10 +2860,10 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             self.assertTrue(
                 np.allclose(col_fit, col_apply, atol=1e-6),
                 msg=(
-                    f"spec: result != answer\n"
+                    "The difference is over the tolerance limit\n"
                     f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
                     f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
-                    f"Tolerance: 1e-6"
+                    "Tolerance: 1e-6"
                 )
             )
 
