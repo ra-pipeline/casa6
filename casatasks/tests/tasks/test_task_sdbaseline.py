@@ -2754,7 +2754,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             result = sdbaseline(infile=infiles[0], datacolumn='float_data',
                                 blmode=self.blmode,
                                 bltable=bltable_outfile, outfile=ms_outfiles[1])
-            self.assertEqual(result, None,
+            self.assertIsNone(result,
                             msg="The task returned '" + str(result) +
                             "' instead of None")
             col_fit, col_apply = self.extractResult(ms_outfiles)
@@ -2795,7 +2795,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             result = sdbaseline(infile=infiles[0], datacolumn='float_data',
                                 blmode=self.blmode,
                                 bltable=bltable_outfile, outfile=ms_outfiles[1])
-            self.assertEqual(result, None,
+            self.assertIsNone(result,
                             msg="The task returned '" + str(result) +
                             "' instead of None")
             col_fit, col_apply = self.extractResult(ms_outfiles)
@@ -2836,7 +2836,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             result = sdbaseline(infile=infiles[0], datacolumn='float_data',
                                 blmode=self.blmode,
                                 bltable=bltable_outfile, outfile=ms_outfiles[1])
-            self.assertEqual(result, None,
+            self.assertIsNone(result,
                             msg="The task returned '" + str(result) +
                             "' instead of None")
             col_fit, col_apply = self.extractResult(ms_outfiles)
