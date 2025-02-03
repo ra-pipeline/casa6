@@ -5,8 +5,7 @@
 #
 ################################################
 
-from __future__ import absolute_import
-
+import platform
 import os
 import shutil
 import numpy
@@ -14,10 +13,6 @@ import copy
 import filecmp
 import time
 import pdb
-
-# get is_CASA6 and is_python3
-from casatasks.private.casa_transition import *
-
 
 from casatasks import casalog
 
@@ -121,15 +116,15 @@ def tclean(
     #    uvtaper,#=False,
     uvtaper,  # =[],
     ##### Iteration control
-    niter,#=0, 
+    niter,#=0,
     gain,#=0.1,
-    threshold,#=0.0, 
+    threshold,#=0.0,
     nsigma,#=0.0
-    cycleniter,#=0, 
+    cycleniter,#=0,
     cyclefactor,#=1.0,
     minpsffraction,#=0.1,
     maxpsffraction,#=0.8,
-    interactive,#=False, 
+    interactive,#=False,
     nmajor,#=-1,
     fullsummary,#=False,
 
@@ -170,7 +165,7 @@ def tclean(
     ### Move these checks elsewhere ? 
     inpparams=locals().copy()
 #    saveinputs(inpparams)
-    ###now deal with parameters which are not the same name 
+    ###now deal with parameters which are not the same name
     inpparams['msname']= inpparams.pop('vis')
     inpparams['timestr']= inpparams.pop('timerange')
     inpparams['uvdist']= inpparams.pop('uvrange')
@@ -216,7 +211,6 @@ def tclean(
             "task_tclean",
         )
         # casalog.post( "Setting parameter parallel=False with specmode='cube' when launching CASA with mpi has no effect except for awproject.", "WARN", "task_tclean" )
-
 
     ## Part of CAS-13814, checking for the only options compatible with mtmfs_via_cube.  
     if specmode=="mvc": 
@@ -287,6 +281,14 @@ def tclean(
         )
         return
 
+    # CAS-14146
+    if (specmode == "mfs" and deconvolver == 'mtmfs' and (gridder == 'mosaic' or gridder == 'awp2')):
+        casalog.post(
+            "Please consider using specmode=mvc with " + gridder + " gridder"
+            " as this gridder does not implement conjbeams \n thus it needs a few major cycles to converge towards the correct answer",
+            "WARN",
+            "task_tclean",
+        )
     
     #####################################################
     #### Construct ImagerParameters object
@@ -312,7 +314,7 @@ def tclean(
 
     ###default mosweight=True is tripping other gridders as they are not
     ###expecting it to be true
-    if bparm["mosweight"] == True and bparm["gridder"].find("mosaic") == -1:
+    if bparm["mosweight"] == True and (not bparm["gridder"] in ['mosaic', 'awp2']):
         bparm["mosweight"] = False
 
     if specmode == "mfs":
@@ -370,14 +372,33 @@ def tclean(
         ###ignore chanchunk
         bparm["chanchunks"] = 1
 
-    # catch non operational case (parallel cube tclean with interative=T)
-    if pcube and interactive:
-        casalog.post(
-            "Interactive mode is not currently supported with parallel apwproject cube CLEANing, please restart by setting interactive=F",
-            "WARN",
-            "task_tclean",
-        )
-        return False
+    if interactive:
+        # catch non operational case (parallel cube tclean with interative=T)
+        if pcube:
+            casalog.post(
+                "Interactive mode is not currently supported with parallel apwproject cube CLEANing, please restart by setting interactive=F",
+                "WARN",
+                "task_tclean",
+            )
+            return False
+
+        # Check for casaviewer, if it does not exist flag it up front for macOS
+        # since casaviewer is no longer provided by default with macOS. Returning
+        # False instead of throwing an exception results in:
+        #
+        #    RuntimeError: No active exception to reraise
+        #
+        # from tclean run from casashell.
+        try:
+            import casaviewer as __test_casaviewer
+        except:
+            if platform.system( ) == "Darwin":
+                casalog.post(
+                    "casaviewer is no longer available for macOS, for more information see: http://go.nrao.edu/casa-viewer-eol Please restart by setting interactive=F",
+                    "WARN",
+                    "task_tclean",
+                )
+                raise RuntimeError( "casaviewer is no longer available for macOS, for more information see: http://go.nrao.edu/casa-viewer-eol" )
 
     #casalog.post('parameters {}'.format(bparm))    
     paramList=ImagerParameters(**bparm)
@@ -560,14 +581,13 @@ def tclean(
                 retrec = id.construct_residual_dict(paramList)
 
             ## Do deconvolution and iterations
-            if niter>0 :
+            if niter > 0 :
                 t0=time.time();
                 isit = imager.hasConverged()
                 imager.updateMask()
                 # if((type(usemask)==str) and ('auto' in usemask)):
                 #    isit = imager.hasConverged()
                 isit = imager.hasConverged()
-
                 t1 = time.time()
                 casalog.post(
                     "***Time to update mask: " + "%.2f" % (t1 - t0) + " sec",
@@ -607,7 +627,7 @@ def tclean(
                 ## Get summary from iterbot
                 #if type(interactive) != bool:
                 retrec=imager.getSummary(fullsummary);
-                
+
                 if savemodel!='none' and (interactive==True or usemask=='auto-multithresh' or nsigma>0.0):
                     paramList.resetParameters()
                     if parallel and specmode == "mfs":

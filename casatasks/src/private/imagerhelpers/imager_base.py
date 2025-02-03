@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import os
 import math
 import shutil
@@ -7,41 +6,26 @@ import time
 import re
 import copy
 from typing import TYPE_CHECKING
-from casatasks.private.casa_transition import is_CASA6
 
-if is_CASA6:
-    from casatools import (
-        synthesisimager,
-        synthesisdeconvolver,
-        synthesisnormalizer,
-        iterbotsink,
-        ctsys,
-        table,
-        image,
-    )
-    from casatasks import casalog
-    from casatasks.private.imagerhelpers.summary_minor import SummaryMinor
-    if TYPE_CHECKING:
-        from casatasks.private.imagerhelpers.input_parameters import ImagerParameters
 
-    ctsys_hostinfo = ctsys.hostinfo
-    _tb = table()
-    _ia = image()
-else:
-    from taskinit import *
-    from imagerhelpers.summary_minor import SummaryMinor
-    if TYPE_CHECKING:
-        from imagerhelpers.input_parameters import ImagerParameters
+from casatools import (
+    synthesisimager,
+    synthesisdeconvolver,
+    synthesisnormalizer,
+    iterbotsink,
+    ctsys,
+    table,
+    image,
+)
+from casatasks import casalog
+from casatasks.private.imagerhelpers.summary_minor import SummaryMinor
+if TYPE_CHECKING:
+    from casatasks.private.imagerhelpers.input_parameters import ImagerParameters
 
-    synthesisimager = casac.synthesisimager
-    synthesisdeconvolver = casac.synthesisdeconvolver
-    synthesisnormalizer = casac.synthesisnormalizer
-    # make it look like the CASA6 version even though it's using the CASA5 named tool not present in CASA6
-    iterbotsink = casac.synthesisiterbot
+ctsys_hostinfo = ctsys.hostinfo
+_tb = table()
+_ia = image()
 
-    ctsys_hostinfo = casac.cu.hostinfo
-
-    _tb = tb
 """
 A set of helper functions for tclean.
 
@@ -132,7 +116,7 @@ class PySynthesisImager:
 
         cfCacheName=''
         exists=False
-        if(self.allgridpars['0']['gridder'].startswith('awpr') or self.allgridpars['0']['gridder'].startswith('awph') ):
+        if(self.allgridpars['0']['gridder'].startswith('awpr') ):
             cfCacheName=self.allgridpars['0']['cfcache'];
             if (cfCacheName == ''):
                 cfCacheName = self.allimpars['0']['imagename'] + '.cf'
@@ -161,8 +145,17 @@ class PySynthesisImager:
         #   self.SItool.tuneselectdata()
         ###For cubes create cfcache ahead of each partition trying
         ### to create it as it is not multiprocess safe
-        if("cube" in self.allimpars['0']['specmode']):
+        if(("cube" in self.allimpars['0']['specmode']) or ("awphpg" in self.allgridpars['0']['gridder'])):
             self.makeCFCache(exists);
+        ### Warning about awp2/mosaic not having conjbeam thus will not be correct on first major cycles
+        ## CAS-14146 : Krishna : Moved this warning to task_tclean.py along with the other warnings there.
+        #if( ("mfs" in self.allimpars['0']['specmode']) and ("mtmfs" in self.allimpars['0']['deconvolver']) and (self.allgridpars['0']['gridder'] in ['awp2', 'mosaic']) ):
+        #    casalog.post(
+        #        "You may consider using specmode=mvc with "+self.allgridpars['0']['gridder']
+        #        +" as this gridder does not use conjbeams \n thus need a couple of major cycle to converge to the correct answer",
+        #        "WARN"
+        #    )
+
 
     #############################################
 
@@ -317,7 +310,7 @@ class PySynthesisImager:
         for immod in range(0, self.NF):
             initrec = self.SDtools[immod].initminorcycle()
             # print('INIT Minor cycle dict {}'.format(initrec))
-            self.IBtool.mergeinitrecord(initrec)
+            self.IBtool.mergeinitrecord(initrec, immod)
 
         #         # Run interactive masking (and threshold/niter editors)
         #         self.runInteractiveGUI2()
@@ -446,6 +439,10 @@ class PySynthesisImager:
             if divideInPython:
                 self.PStools[immod].gatherpsfweight()
                 self.PStools[immod].dividepsfbyweight()
+                # continuum A style gridders need their .weight divided by sumwt except for awphpg 
+                if(("awphpg" not in self.allgridpars['0']['gridder'])):
+                    self.PStools[immod].divideweightbysumwt()
+                    
             self.check_psf(immod)
 
     def check_psf(self, immod):
