@@ -620,9 +620,17 @@ class SDINT_helper:
         _myia.done()
 
         _myia.open(imagename)
-        casalog.post("imagename="+imagename)
+        myshape = _myia.shape()
+        if len(myshape)!=len(shape):
+            raise Exception("Image "+imagename+" and template image "+template+" have different number of axes: "
+                            +str(len(myshape))+" and "+str(len(shape))+" .")
 
-
+        for i in [2,3]:
+            if len(myshape)>i:
+                if myshape[i]!=shape[i]:
+                    raise Exception("Image "+imagename+" and template image "+template+" have different shape in axis "
+                                    +str(i)+" (zero-based: Stokes or Frequency): "+str(myshape[i])+" and "+str(shape[i])+" .")
+                
         try:
             outia=_myia.regrid(outfile=outfile, 
                    shape=shape,
@@ -631,7 +639,8 @@ class SDINT_helper:
                    overwrite=True,
                    asvelocity=False)
         except Exception as instance:
-            casalog.post("*** Error \'%s\' in regridding image" % (instance), 'WARN')
+            casalog.post("Error while regridding image \'"+imagename+"\':", 'WARN')
+            casalog.post("*** \'%s\'" % (instance), 'WARN')
             raise
 
         finally:

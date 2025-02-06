@@ -416,6 +416,11 @@ def sdintimaging(
                              'WARN', 'task_sdintimaging')
                 return
                     
+        if stokes!='I' and usedata=='sdint':
+            casalog.post('You have specified parameter stokes=\"'+str(stokes)+'\" but presently only stokes=\"I\" is supported when usedata=\"sdint\".',
+                         'WARN', 'task_sdintimaging')
+            return
+
             
         if sdparms['sdpsf']!='':
             if not os.path.exists(sdparms['sdpsf']):
