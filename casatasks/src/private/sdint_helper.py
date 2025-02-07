@@ -6,7 +6,7 @@ import time
 import random
 
 from casatools import quanta, table, image, componentlist, regionmanager, imager
-from casatasks import casalog, imsubimage, feather
+from casatasks import casalog, feather
 
 _ia = image()
 _qa = quanta()
@@ -170,8 +170,6 @@ class SDINT_helper:
                     freqdishdia = dishdia ## * (freqlist[0] / freqlist[i]) # * 0.5
                 
                     self.deleteTmpFiles()
-                    #imsubimage(imagename = sdcube, outfile = self.tmpsdplane, chans = str(i));
-                    #imsubimage(imagename = intcube, outfile = self.tmpintplane, chans = str(i));
                     self.createplaneimage(imagename=sdcube, outfile=self.tmpsdplane, chanid = str(i));
                     self.createplaneimage(imagename=intcube, outfile=self.tmpintplane, chanid = str(i));
 
@@ -625,19 +623,36 @@ class SDINT_helper:
             raise Exception("Image "+imagename+" and template image "+template+" have different number of axes: "
                             +str(len(myshape))+" and "+str(len(shape))+" .")
 
+        mysummary = _myia.summary(list=False)
+        extractStokes = False
+
         for i in [2,3]:
             if len(myshape)>i:
                 if myshape[i]!=shape[i]:
-                    raise Exception("Image "+imagename+" and template image "+template+" have different shape in axis "
-                                    +str(i)+" (zero-based: Stokes or Frequency): "+str(myshape[i])+" and "+str(shape[i])+" .")
-                
+                    casalog.post("Image "+imagename+" and template image "+template+" have different shape in axis "
+                                 +str(i)+" ("+mysummary['axisnames'][i]+"): "+str(myshape[i])+" and "+str(shape[i])+" .", 'WARN')
+                    if mysummary['axisnames'][i] == 'Stokes' and myshape[i]>1 and shape[i]==1:
+                        extractStokes = True
         try:
+            if extractStokes:
+                casalog.post("Will try to continue by extracting Stokes I from "+imagename+" ...", 'WARN')
+                tmpimage = 'tmp_'+self.tmpFileTag+'_'+imagename+'_StokesIOnly'
+                tmp_csys = _myia.coordsys()
+                myrg = regionmanager()
+                xregion = myrg.frombcs(csys=tmp_csys.torecord(), shape=myshape, stokes='I', stokescontrol="a")
+                tmp_csys.done()                
+                _myia.subimage(outfile=tmpimage, region=xregion, dropdeg=False, overwrite=True, stretch=False, keepaxes=[])
+                _myia.close()
+                casalog.post("Success. Created "+tmpimage, 'INFO')
+                _myia.open(tmpimage)
+                
             outia=_myia.regrid(outfile=outfile, 
                    shape=shape,
                    csys=csys.torecord(),
                                axes=[0,1],
                    overwrite=True,
                    asvelocity=False)
+            
         except Exception as instance:
             casalog.post("Error while regridding image \'"+imagename+"\':", 'WARN')
             casalog.post("*** \'%s\'" % (instance), 'WARN')
