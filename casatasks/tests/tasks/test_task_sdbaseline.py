@@ -2760,7 +2760,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             col_fit, col_apply = self.extractResult(ms_outfiles)
 
             self.assertTrue(
-                np.allclose(col_fit, col_apply, atol=1e-6),
+                np.allclose(col_fit, col_apply, atol=1e-6, rtol=0),
                 msg=(
                     "The difference is over the tolerance limit\n"
                     f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
@@ -2809,7 +2809,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             col_fit, col_apply = self.extractResult(ms_outfiles)
             
             self.assertTrue(
-                np.allclose(col_fit, col_apply, atol=1e-6),
+                np.allclose(col_fit, col_apply, atol=1e-6, rtol=0),
                 msg=(
                     "The difference is over the tolerance limit\n"
                     f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
@@ -2858,7 +2858,7 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
             col_fit, col_apply = self.extractResult(ms_outfiles)
             
             self.assertTrue(
-                np.allclose(col_fit, col_apply, atol=1e-6),
+                np.allclose(col_fit, col_apply, atol=1e-6, rtol=0),
                 msg=(
                     "The difference is over the tolerance limit\n"
                     f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
