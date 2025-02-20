@@ -113,6 +113,7 @@ public:
         parameterFlags(),
         parameterMap(),
         activeCorr(-1)
+        // corrStep(3)
         {
             Int last_index = sdbs.nSDB() - 1 ;
             t0 = sdbs(0).time()(0);
@@ -133,6 +134,7 @@ public:
                 throw(AipsError("No parameters specified!"));
             }
             nParams = i; // There's always at least one parameter!
+            // cerr << "AuxParamBundle reftime " << reftime << " t0 " << t0 <<" dt " << tlast - t0 << endl;
         }
 
     Int nParameters() {
@@ -165,17 +167,26 @@ public:
         }
         return *(activeAntennas.find(activeCorr)->second.rbegin());
     }
+    // Sometimes there is Int, sometimes size_t; the following ones are casacore::Int.
+    Int
+    get_num_data_points() {
+        Int nTotalRows = 0;
+        for (Int i = 0; i != sdbs.nSDB(); i++) {
+            nTotalRows += sdbs(i).nRows();
+        }
+        return nTotalRows * sdbs.nChannels();
+    }
     Int
     get_actual_num_data_points() {
-        Int nTotalPoints = 0;
+        Int nTotalRows = 0;
         for (Int i = 0; i != sdbs.nSDB(); i++) {
             SolveDataBuffer& s (sdbs(i));
             for (Int irow=0; irow!=s.nRows(); irow++) {
                 if (s.flagRow()(irow)) continue;
-                nTotalPoints += s.nChannels();
+                nTotalRows++;
             }
         }
-        return nTotalPoints;
+        return nTotalRows * sdbs.nChannels();
     }
     size_t 
     get_data_corr_index(size_t icorr) {
@@ -1023,8 +1034,7 @@ least_squares_inner_driver (const size_t maxiter,
   }
   /* check if max iterations reached */
   if (iter >= maxiter && status != GSL_SUCCESS)
-      status = GSL_EMAXITER;
-  return status;
+      status = GSL_EMAXITER;  return status;
 } /* gsl_multilarge_nlinear_driver() */
 
 
@@ -1054,6 +1064,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         // We need to store complex visibilities in a real matrix so we
         // just store real and imaginary components separately.
         size_t n = 2 * bundle.get_actual_num_data_points();
+
         if (DEVDEBUG) {
             cerr << "bundle.nParameters() " << bundle.nParameters()
                  << " bundle.get_num_antennas() " <<bundle.get_num_antennas() << endl;
@@ -1241,13 +1252,12 @@ void CTRateAwareTimeInterp1::applyPhaseRate(Bool single)
 {
 
   Int ispw=mcols_p->spwId()(0);  // should only be one (sliced ct_)!
+  MSSpectralWindow msSpw(ct_.spectralWindow());
+  MSSpWindowColumns msCol(msSpw);
   //Vector<Double> refFreqs;
   //msCol.refFrequency().getColumn(refFreqs,True);
 
   Vector<Double> freqs;
-  MSSpectralWindow msSpw(ct_.spectralWindow());
-  MSSpWindowColumns msCol(msSpw);
-
   msCol.chanFreq().get(ispw,freqs,True);  // should only be 1
   Double centroidFreq=freqs(0);
 
@@ -1620,6 +1630,12 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     solveParErr()=1.0; // Does nothing?
     // Maybe we put refFreq, refTime stuff in here?
     Vector<Double> myRefFreqs;
+    // Cannot assume we have a calibration table (ct_) in this method.
+    // MSSpectralWindow msSpw(ct_->spectralWindow());
+    /// MSSpWindowColumns spwCol(msSpw);
+    // spwCol.refFrequency().getColumn(myRefFreqs, true);
+    //Double ref_freq = myRefFreqs(currSpw());
+    //Double ref_freq = sdbs.freqs()(0);
     if (DEVDEBUG) {
         cerr << "Solving for fringes for spw=" << currSpw() << endl
              << "Valid spws are " << freqMetaData_.validSpws() << endl;
@@ -1662,6 +1678,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         std::cerr << "Making a DelayRateFFT" << endl;
     }
     DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), delayWindow(), rateWindow());
+    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
+    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
     if (DEVDEBUG) {
         cerr << "Made a DelayRateFFT of some kind!" << endl;
     }
@@ -1670,7 +1688,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
-    logSink() << "[FringeJones::selfSolveOne] sPok " << sPok.shape() << LogIO::POST;
+    logSink() << "sPok " << sPok.shape() << LogIO::POST;
     
     // Map from MS antenna number to index
     // transcribe fft results to sRP
@@ -1772,16 +1790,15 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 dt = refTime() - t0;
             }
             if (DEVDEBUG) {
-                logSink() << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
-                          << "k_disp " << k_disp << endl
-                          << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
-                          << " and time (" << 360*delta2 << ") degrees." << LogIO::POST;
+                cerr << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
+                     << "k_disp " << k_disp << endl
+                     << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
+                     << " and time (" << 360*delta2 << ") degrees." << endl;
             }
             sRP(4*icor + 0, iant) += delta3;
-        }
+         }
     }
-
-
+    
     // We can zero the rates here (if needed) whether we did least squares or not.
     if (zeroRates()) {
         logSink() << "Zeroing delay rates in calibration table." << LogIO::POST;
