@@ -118,7 +118,7 @@ Run as root or as a used with sudo rights the following commands:
     $ dnf install -y dnf-plugins-core
     $ dnf config-manager --set-enabled powertools
 
-    # Packages needed for casacore development 
+    # Packages needed for casacore development
     $ sudo dnf -y install git cmake gcc-c++ gcc-gfortran gtest-devel ccache readline-devel ncurses-devel blas-devel lapack-devel cfitsio-devel fftw-devel wcslib-devel python38 python38-devel python38-numpy flex bison tar curl
 
     # Packages needed for libsakura development
