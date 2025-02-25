@@ -515,3 +515,76 @@ class UVGridFlag:
                 tb.putcolslice('WEIGHT_SPECTRUM', wgt, [0, c], [npol-1, c], [1, 1])
 
         tb.done()
+#########################################################################################
+    def flag_gradient(self) -> None:
+        tb.open(self.binnedvis, nomodify=False)
+        msuvbinkey = tb.getkeyword('MSUVBIN')
+        nx = msuvbinkey['nx']
+        ny = msuvbinkey['ny']
+        if(nx != ny):
+            raise Exception('Do not deal with non square gridded vis')
+        npol = msuvbinkey['npol']
+        nchan = msuvbinkey['nchan']
+
+        for c in range(nchan):
+            dat = tb.getcolslice('DATA', [0,c], [npol-1,c], [1,1])
+            flg = tb.getcolslice('FLAG', [0, c], [npol-1, c], [1, 1])
+            wgt = tb.getcolslice('WEIGHT_SPECTRUM', [0, c], [npol-1, c], [1, 1])
+            #########
+            of = np.sum(flg[:,0,:])
+            print (f'BEFORE chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
+            ########
+            for k in range(npol):
+                if(self.doplot):
+                    pl.clf()
+                    ax1=pl.subplot(211)
+                    ax1.set_title(f'radial mean Amp and fit for chan {c} and pol {k} ')
+                a = dat[k, 0, :].reshape([nx, nx])
+                f = flg[k, 0, :].reshape([nx, nx])
+                w = wgt[k, 0, :].reshape([nx, nx])
+                self.calc_radial_profile_and_fit(a,w,f,sigma)
+                if(self.doplot):
+                    #pl.show()
+                    pl.savefig(f'rad_{self.binnedvis}_c{c}_p{k}.jpg')
+                #input("Press Enter to continue...")
+            #########
+            of = np.sum(flg[:,0,:])
+            print (f'AFTER chan {c} number of unflagged points:  {nx*nx*npol-of} max:  {np.max(np.abs(dat[:,0,:]))}')
+            print ('=======================================================================')
+            ########
+            if(not self.dryrun):
+                tb.putcolslice('FLAG', flg, [0,c], [npol-1,c], [1,1])
+                tb.putcolslice('DATA', dat, [0,c], [npol-1,c], [1,1])
+                tb.putcolslice('WEIGHT_SPECTRUM', wgt, [0, c], [npol-1, c], [1, 1])
+
+        tb.done()
+
+
+
+
+    @staticmethod
+    def locate_von(grid, radius=1, scale=0.3):
+        flagpoints = []
+        gridpoints = []
+        npoints = len(grid)
+        gradients = gradient(10, 10, grid.data)
+        du = gradients[0]
+        dv = gradients[1]
+        th = np.sqrt(np.max(du)*np.max(du) + np.max(dv)*np.max(dv))
+        print ('Max grad', th, np.max(du), np.max(dv))
+        scale = th * scale
+
+        for i in range(int(radius), int(npoints - radius)):
+            for j in range(int(radius), int(npoints - radius)):
+                if(grid.mask[i,j]==False):
+                    du_up = du[i + radius][j]
+                    du_down = du[i - radius][j]
+                    dv_up = dv[i][j + radius]
+                    dv_down = dv[i][j - radius]
+
+                    if((np.abs(du_up) > scale) or (np.abs(du_down) > scale) or (np.abs(dv_up) > scale) or (np.abs(dv_down) > scale)):
+                        if ((np.sign(du_up) == -1 * np.sign(du_down)) or (np.sign(dv_up) == -1 * np.sign(dv_down))):
+                            flagpoints.append(grid[i][j])
+                            gridpoints.append((i,j))
+
+        return flagpoints, gridpoints
