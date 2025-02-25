@@ -124,7 +124,7 @@ Run as root or as a used with sudo rights the following commands:
     # Packages needed for libsakura development
     $ sudo dnf -y install eigen3-devel fftw-devel
 
-    # Additional packages needed for casa development 
+    # Additional packages needed for casa development
     $ dnf -y install java-1.?.0-openjdk-devel chrpath python38-wheel python38-numpy swig pkgconf-pkg-config xerces-c-devel libxml2-devel libxslt-devel gsl-devel sqlite-devel wcslib-devel openmpi-devel xorg-x11-server-Xvfb
  
     # Set python 3.8 as the default python
