@@ -1,11 +1,9 @@
 
-import casatools
-
 from casatasks.private.imagerhelpers.input_parameters import saveparams2last
 from casatasks.private.imagerhelpers.msuvbinflag_algorithms import UVGridFlag
 
 from casatasks import casalog
-
+import time
 
 @saveparams2last(multibackup=True)
 def msuvbinflag(
