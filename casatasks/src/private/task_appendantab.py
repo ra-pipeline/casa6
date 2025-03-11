@@ -178,9 +178,13 @@ def appendantab(vis=None, outvis=None, antab=None,
         return        
     # run the antab parsing and table filling
     shutil.copytree(vis, outvis)
-    antab_interp(vis, outvis, antab, ant_names, n_band, spws,
+    interpreter = AntabInterp(vis, outvis, antab, ant_names, n_band, spws,
                     first_time, last_time,
                     append_tsys, append_gc, overwrite)
+    #antab_interp(vis, outvis, antab, ant_names, n_band, spws,
+    #                first_time, last_time,
+    #                append_tsys, append_gc, overwrite)
+    interpreter.antab_interp()
 
 
 
@@ -469,448 +473,539 @@ def get_timetuple(ts):
         tm_sec = float(ts.split(':')[2])
     return tm_hour, tm_min, tm_sec
 
-def process_tsys(infp, keys, pols, data, n_band, spws, first_time, last_time, ant_names):
-    # Get the antenna name
-    antenna_name = find_antenna(keys[0], ['SRC/SYS'])
-    # Skip if no antenna name found
-    if not antenna_name:
-        print('ANTENNA missing from TSYS group')
-        skip_values(infp)
-        return
-    try:
-        antenna = get_antenna_index(antenna_name, ant_names)
-    except:
-        print('Antenna %s not present in FITS-IDI file' % antenna_name)
-        skip_values(infp)
-        return
-    
-    keys = dict(keys[0])
-    spws = []
-    spwmap = {}
-    
-    if 'INDEX' in keys:
-        update_map(pols, spws, spwmap, keys['INDEX'])
-    if 'INDEX2' in keys:
-        update_map(pols, spws, spwmap, keys['INDEX2'])
-        pass
-    if len(spws) != n_band:
-        print('INDEX for antenna %s does not match FITS-IDI file'
-              % antenna_name, file=sys.stderr)
-        pass
+############## interp class ###################
 
-    spws = range(n_band)
-    timeoff = 0
-    if 'TIMEOFF' in keys:
-        timeoff = float(keys['TIMEOFF'])
+class AntabInterp:
+    def __init__(self, vis, outvis, antab,
+                 ant_names, n_band, spws,
+                 first_time, last_time,
+                 append_tsys, append_gc,
+                 overwrite):
+        
+        # Passed to class when constructing
+        self.vis = vis
+        self.outvis = outvis
+        self.antab = antab
+        self.ant_names = ant_names
+        self.n_band = n_band
+        self.first_time = first_time
+        self.last_time = last_time
+        self.spws = spws
+        self.append_tsys = append_tsys
+        self.append_gc = append_gc
+        self.overwrite = overwrite
 
-    for line in infp:
-        if line.startswith('!'):
-            continue
+        # used during procesing
+        self.keys = None
+        self.data = None
+        self.data_gc = None
+        self.pols = None
+        self.spw_ranges = {}
+        self.gain_keys = [ 'EQUAT', 'ALTAZ', 'ELEV', 'GCNRAO', 'TABLE', 'RCP', 'LCP' ]
+        self.replacements = dict()
 
-        fields = line.split()
 
-        if len(fields) > 1:
-            tm_yday = int(fields[0])
-            # Get timestamp data depending on data format
-            obs_date = mjd_to_date(first_time)
-            tm_year = obs_date.year
-            idi_time = tm.strptime(f"{obs_date.year}-{obs_date.month}-{obs_date.day}","%Y-%m-%d")
-            idi_ref = tm.mktime(idi_time)
+    # Core antab interp function
+    def antab_interp(self):
+        self.pols = []
+        self.data = TSysTable()
+        self.data_gc = GainCurveTable()
+        keys = StringIO()
+        fp = open(self.antab, 'r')
 
-            # Get the start time in sec for MJD using the method from the table filler
-            mjd_sec = mjd_seconds(int(obs_date.year), int(obs_date.month), int(obs_date.day)) * 86400
-
-            tm_hour, tm_min, tm_sec = get_timetuple(fields[1])
-            days = (tm_hour*3600 + tm_min*60 + tm_sec) / 86400
-            t = "%dy%03dd%02dh%02dm%02ds" % \
-                (tm_year, tm_yday, tm_hour, tm_min, tm_sec)
-            t = tm.mktime(tm.strptime(t, "%Yy%jd%Hh%Mm%Ss"))
-            days = (t + timeoff - idi_ref) / 86400
-
-            curr_time = mjd_sec + (days*86400)
-
-            source = 0
-            if (days) > ((last_time-mjd_sec)/86400) or (days) < ((first_time-mjd_sec)/86400):
-                source = -1
-
-            #print(deg - mjd_sec)
-            values = fields[2:]
-            tsys = {'R': [], 'L': []}
-            for spw in spws:
-                for pol in ['R', 'L']:
-                    try:
-                        value = float(values[spwmap[(pol, spw)]])
-                        if value == 999.9:
-                            value = float(-999.9)
-                            pass
-                    except:
-                        value = float(-999.9)
-                        pass
-                    tsys[pol].append(value)
-                    continue
+        print('--- ANTAB INTERP START ---')
+        for line in fp:
+            #print(line)
+            if line.startswith('!'):
                 continue
-            if source != -1:
-                time_val = mjd_sec + (days * 86400)
-                data.time.append(time_val)
-                data.time_interval.append(0.0)
-                data.antenna_no.append(antenna)
-                data.tsys_1.append(tsys['R'])
-                data.tsys_2.append(tsys['L'])
+            keys.write(line)
+            if line.strip().endswith('/'):
+                keys.seek(0)
+                try:
+                    tsys = read_keyfile(keys)
+                    #print('TSYS: ', tsys)
+                except RuntimeError:
+                    print("\n", keys.getvalue(), file=sys.stderr)
+                    raise RuntimeError('error parsing ANTAB file')
+                if tsys and tsys[0] and tsys[0][0][0] == 'TSYS':
+                    self.process_tsys(fp, tsys)
+                    pass
+                elif tsys and tsys[0] and tsys[0][0][0] == 'GAIN':
+                    #print('ENTER PROCESS GC')
+                    self.process_gc(fp, tsys)
+                keys = StringIO()
+                continue
+            continue
+        
+        # Create the subtable for syscal if selected in params
+        if self.append_tsys: 
+            self.create_syscal_subtable()
+        if self.append_gc: 
+            self.create_gaincurve_subtable()
 
-                pass
+    def process_tsys(self, infp, keys):
+        # Get the antenna name
+        antenna_name = find_antenna(keys[0], ['SRC/SYS'])
+        # Skip if no antenna name found
+        if not antenna_name:
+            print('ANTENNA missing from TSYS group')
+            skip_values(infp)
+            return
+        try:
+            antenna = get_antenna_index(antenna_name, self.ant_names)
+        except:
+            print('Antenna %s not present in the Measurement Set. %s values will be ignored.' % antenna_name)
+            skip_values(infp)
+            return
+        
+        keys = dict(keys[0])
+        spws = []
+        spwmap = {}
+        
+        if 'INDEX' in keys:
+            update_map(self.pols, spws, spwmap, keys['INDEX'])
+        if 'INDEX2' in keys:
+            update_map(self.pols, spws, spwmap, keys['INDEX2'])
+            pass
+        if len(spws) != self.n_band:
+            print('INDEX for antenna %s does not match FITS-IDI file'
+                % antenna_name, file=sys.stderr)
             pass
 
-        if line.strip().endswith('/'):
-            break
-        continue
-    return
+        spws = range(self.n_band)
+        timeoff = 0
+        if 'TIMEOFF' in keys:
+            timeoff = float(keys['TIMEOFF'])
 
-gain_keys = [ 'EQUAT', 'ALTAZ', 'ELEV', 'GCNRAO', 'TABLE', 'RCP', 'LCP' ]
+        for line in infp:
+            if line.startswith('!'):
+                continue
 
-def process_gc(infp, keys, pols, data, ant_names):
-    antenna_name = find_antenna(keys[0], gain_keys)
-    if not antenna_name:
-        print('Antenna missing from GAIN group')
-        skip_values(infp)
-        return
-    try:
-        antenna = get_antenna_index(antenna_name, ant_names)
-    except:
-        print('Antenna %s not present in FITS-IDI file' % antenna_name)
-        skip_values(infp)
-        return
-    keys = dict(keys[0])
+            fields = line.split()
 
-    dpfu = {}
-    try:
-        dpfu['R'] = keys['DPFU'][0]
-        dpfu['L'] = keys['DPFU'][1]
-        pols.append('R')
-        pols.append('L')
-    except:
-        dpfu['R'] = dpfu['L'] = keys['DPFU']
-        pols.append('X')
-        pass
-    try:
-        value = keys['POLY'][0]
-    except:
-        keys['POLY'] = [keys['POLY']]
-        pass
+            if len(fields) > 1:
+                tm_yday = int(fields[0])
+                # Get timestamp data depending on data format
+                obs_date = mjd_to_date(self.first_time)
+                tm_year = obs_date.year
+                idi_time = tm.strptime(f"{obs_date.year}-{obs_date.month}-{obs_date.day}","%Y-%m-%d")
+                idi_ref = tm.mktime(idi_time)
 
-    y_typ = 0
-    if 'ELEV' in keys:
-        y_typ = 1
-    elif 'EQUAT' in keys:
-        y_typ = 1
-    elif 'ALTAZ' in keys:
-        y_typ = 2
-    else:
-        print('Unknown gain curve type for antenna %s' % antenna_name)
-        return
+                # Get the start time in sec for MJD using the method from the table filler
+                mjd_sec = mjd_seconds(int(obs_date.year), int(obs_date.month), int(obs_date.day)) * 86400
 
-    poly = keys['POLY']
-    data.antenna_no.append(antenna)
-    data.array.append(1)
-    data.freqid.append(1)
-    data.y_typ.append(y_typ)
-    data.nterm.append(len(poly))
-    data.gain.append(poly)
-    data.sens_1.append(dpfu['R'])
-    data.sens_2.append(dpfu['L'])
-    return
+                tm_hour, tm_min, tm_sec = get_timetuple(fields[1])
+                days = (tm_hour*3600 + tm_min*60 + tm_sec) / 86400
+                t = "%dy%03dd%02dh%02dm%02ds" % \
+                    (tm_year, tm_yday, tm_hour, tm_min, tm_sec)
+                t = tm.mktime(tm.strptime(t, "%Yy%jd%Hh%Mm%Ss"))
+                days = (t + timeoff - idi_ref) / 86400
 
-def antab_interp(vis, outvis, antab, ant_names, n_band, spws,
-                    first_time, last_time,
-                    append_tsys, append_gc, overwrite):
-    pols = []
-    data = TSysTable()
-    data_gc = GainCurveTable()
-    keys = StringIO()
-    fp = open(antab, 'r')
+                curr_time = mjd_sec + (days*86400)
 
-    for line in fp:
-        if line.startswith('!'):
-            continue
-        keys.write(line)
-        if line.strip().endswith('/'):
-            keys.seek(0)
-            try:
-                tsys = read_keyfile(keys)
-            except RuntimeError:
-                print("\n", keys.getvalue(), file=sys.stderr)
-                raise RuntimeError('error parsing ANTAB file')
-            if tsys and tsys[0] and tsys[0][0][0] == 'TSYS':
-                process_tsys(fp, tsys, pols, data, n_band, spws, first_time, last_time, ant_names)
+                source = 0
+                if (days) > ((self.last_time-mjd_sec)/86400) or (days) < ((self.first_time-mjd_sec)/86400):
+                    source = -1
+
+                #print(deg - mjd_sec)
+                values = fields[2:]
+                tsys = {'R': [], 'L': []}
+                for spw in spws:
+                    for pol in ['R', 'L']:
+                        try:
+                            value = float(values[spwmap[(pol, spw)]])
+                            if value == 999.9:
+                                value = float(-999.9)
+                                pass
+                        except:
+                            value = float(-999.9)
+                            pass
+                        tsys[pol].append(value)
+                        continue
+                    continue
+                if source != -1:
+                    time_val = mjd_sec + (days * 86400)
+                    self.data.time.append(time_val)
+                    self.data.time_interval.append(0.0)
+                    self.data.antenna_no.append(antenna)
+                    self.data.tsys_1.append(tsys['R'])
+                    self.data.tsys_2.append(tsys['L'])
+
+                    pass
                 pass
-            elif tsys and tsys[0] and tsys[0][0][0] == 'GAIN':
-                process_gc(fp, tsys, pols, data_gc, ant_names)
-            keys = StringIO()
+
+            if line.strip().endswith('/'):
+                break
             continue
-        continue
-    
-    # Create the subtable for syscal if selected in params
-    if append_tsys: 
-        create_syscal_subtable(data, outvis, spws, overwrite)
-    if append_gc: 
-        create_gaincurve_subtable(data_gc, outvis, spws, overwrite)
+        return
 
-def create_gaincurve_subtable(data, outvis, spws, overwrite):
-    # If no subtable exists add one
-    if not os.path.exists(f'{outvis}/GAIN_CURVE'):
-        # Create the subtable for gain curve
-        tb.create(f'{outvis}/GAIN_CURVE', desc_gc, dminfo=dminfo_gc)
-        tb.putkeyword('GAIN_CURVE', f'Table: {outvis}/GAIN_CURVE')
+    def get_spw_ranges(self):
+        # Get ranges for each spectral window
+        try:
+            tb.open(f'{self.vis}/SPECTRAL_WINDOW')
+            print(self.spws)
+            for spw in self.spws:
+                chan_freq = tb.getcol('CHAN_FREQ')[:,spw]
+                min_freq = min(chan_freq) / (1e6)
+                max_freq = max(chan_freq) / (1e6)
+                self.spw_ranges[spw] = (min_freq, max_freq)
+            tb.close()
+        except Exception as e:
+            print("ERROR FAILED TO GET SPW FREQ RANGES")
 
-    # assemble columns
-    ANTENNA_ID = []
-    FEED_ID = []
-    SPECTRAL_WINDOW_ID = []
-    TIME = []
-    INTERVAL = []
-    TYPE = []
-    NUM_POLY = []
-    GAIN = []
-    SENSITIVITY = [[],[]]
+    def check_which_spw(self, freq):
+        in_spw = []
+        for spw, ranges in self.spw_ranges.items():
+            if ranges[0] >= freq[0] and ranges[1] <= freq[1]:
+                in_spw.append(spw)
+        # If there is no spw that this belongs to default to what we were setting this value to before
+        if not in_spw:
+            print("WARNING: NO CORRESPONDING SPW FOUND FOR FREQ {}".format(freq))
+            return [-1]
+        else:
+            print('SELECTED SPWS: ', in_spw)
+            return in_spw
 
-    # If a subtable exists then read contents into assembed data
-    # Create data structure for antenna an time stamps to ignore if not overwriting
-    existing_data = dict()
-    replacements = dict()
-    if os.path.exists(f'{outvis}/GAIN_CURVE'):
-        tb.open(f'{outvis}/GAIN_CURVE')
-        antennas = tb.getcol('ANTENNA_ID')
-        times = tb.getcol('TIME')
+    def process_gc(self, infp, keys):
+        antenna_name = find_antenna(keys[0], self.gain_keys)
+        if not antenna_name:
+            print('Antenna missing from GAIN group')
+            skip_values(infp)
+            return
+        try:
+            antenna = get_antenna_index(antenna_name, self.ant_names)
+        except:
+            print('Antenna %s not present in FITS-IDI file' % antenna_name)
+            skip_values(infp)
+            return
+        keys = dict(keys[0])
 
-        # add a set of times for each antenna
-        for i in range(len(antennas)):
-            if antennas[i] not in existing_data:
-                existing_data[antennas[i]] = dict()
-                existing_data[antennas[i]]['times'] = set()
+        try:
+            print('FREQ: ', keys['FREQ'])
 
-                existing_data[antennas[i]]['times'].add(times[i])
-                existing_data[antennas[i]]['row'] = i
-            else:
-                existing_data[antennas[i]]['times'].add(times[i])
-                existing_data[antennas[i]]['row'] = i
-                
+            self.get_spw_ranges()
+            spw_ids = self.check_which_spw(keys['FREQ'])
+        except Exception as e:
+            spw_ids = [-1]
+            print('ANTAB HAS NO FREQ INFORMATION DEFAULTING TO FREQ ID -1')
+
+        dpfu = {}
+        try:
+            dpfu['R'] = keys['DPFU'][0]
+            dpfu['L'] = keys['DPFU'][1]
+            self.pols.append('R')
+            self.pols.append('L')
+        except:
+            dpfu['R'] = dpfu['L'] = keys['DPFU']
+            self.pols.append('X')
+            pass
+        try:
+            value = keys['POLY'][0]
+        except:
+            keys['POLY'] = [keys['POLY']]
+            pass
+
+        y_typ = 0
+        if 'ELEV' in keys:
+            y_typ = 1
+        elif 'EQUAT' in keys:
+            y_typ = 1
+        elif 'ALTAZ' in keys:
+            y_typ = 2
+        else:
+            print('Unknown gain curve type for antenna %s' % antenna_name)
+            return
+
+        poly = keys['POLY']
+        self.data_gc.antenna_no.append(antenna)
+        self.data_gc.array.append(1)
+        self.data_gc.freqid.append(spw_ids)
+        self.data_gc.y_typ.append(y_typ)
+        self.data_gc.nterm.append(len(poly))
+        self.data_gc.gain.append(poly)
+        self.data_gc.sens_1.append(dpfu['R'])
+        self.data_gc.sens_2.append(dpfu['L'])
+        return
+
+    def create_gaincurve_subtable(self):
+        # If no subtable exists add one
+        if not os.path.exists(f'{self.outvis}/GAIN_CURVE'):
+            # Create the subtable for gain curve
+            tb.create(f'{self.outvis}/GAIN_CURVE', desc_gc, dminfo=dminfo_gc)
+            tb.putkeyword('GAIN_CURVE', f'Table: {self.outvis}/GAIN_CURVE')
+
+        # assemble columns
+        ANTENNA_ID = []
+        FEED_ID = []
+        SPECTRAL_WINDOW_ID = []
+        TIME = []
+        INTERVAL = []
+        TYPE = []
+        NUM_POLY = []
+        GAIN = []
+        SENSITIVITY = [[],[]]
+
+        # If a subtable exists then read contents into assembed data
+        # Create data structure for antenna an time stamps to ignore if not overwriting
+        existing_data = dict()
+        self.replacements = dict()
+        if os.path.exists(f'{self.outvis}/GAIN_CURVE'):
+            tb.open(f'{self.outvis}/GAIN_CURVE')
+            antennas = tb.getcol('ANTENNA_ID')
+            times = tb.getcol('TIME')
+
+            # add a set of times for each antenna
+            for i in range(len(antennas)):
+                if antennas[i] not in existing_data:
+                    existing_data[antennas[i]] = dict()
+                    existing_data[antennas[i]]['times'] = set()
+
+                    existing_data[antennas[i]]['times'].add(times[i])
+                    existing_data[antennas[i]]['row'] = i
+                else:
+                    existing_data[antennas[i]]['times'].add(times[i])
+                    existing_data[antennas[i]]['row'] = i
+                    
+            tb.close()
+
+        # Get interval information from the observation table instead of meta-data
+        tb.open(f'{self.outvis}/OBSERVATION')
+        time_range = tb.getcol("TIME_RANGE")
+        gc_interval = (time_range[1] - time_range[0])[0]
+        gc_time = np.mean(time_range)
         tb.close()
 
-    # Get interval information from the observation table instead of meta-data
-    tb.open(f'{outvis}/OBSERVATION')
-    time_range = tb.getcol("TIME_RANGE")
-    gc_interval = (time_range[1] - time_range[0])[0]
-    gc_time = np.mean(time_range)
-    tb.close()
+        # Fill the arrays
+        # we aren't getting any data from the antab file...
+        for i in range(len(self.data_gc.gain)):
+            for j in self.spws:
+                # If this gain value isn't in this freqency range then skip
+                if j not in self.data_gc.freqid[i] and self.data_gc.freqid[i] != [-1]:
+                    continue
 
-    # Fill the arrays
-    for i in range(len(data.antenna_no)):
-        for j in spws:
-            # if the antenna has been visited already with the same time stamp then ignore
-            if data.antenna_no[i] in existing_data and gc_time in existing_data[data.antenna_no[i]] and not overwrite:
-                # This data is already in the subtable so ignore
-                #print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], gc_time))
-                continue
-            elif data.antenna_no[i] in existing_data and gc_time in existing_data[data.antenna_no[i]] and overwrite:
-                # Get the row and information to overwrite the row from the ms
-                row = existing_data[data.antenna_no[i]]['row']
+                # if the antenna has been visited already with the same time stamp then ignore
+                if self.data_gc.antenna_no[i] in existing_data and gc_time in existing_data[self.data_gc.antenna_no[i]]['times'] and not self.overwrite:
+                    # This data is already in the subtable so ignore
+                    print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(self.data_gc.antenna_no[i], gc_time))
+                    continue
+                elif self.data_gc.antenna_no[i] in existing_data and gc_time in existing_data[self.data_gc.antenna_no[i]]['times'] and self.overwrite:
+                    # Get the row and information to overwrite the row from the ms
+                    row = existing_data[self.data_gc.antenna_no[i]]['row']
 
-                replacements[row] = {'ANTENNA_ID':data.antenna_no[i], 'FEED_ID':-1, 'INTERVAL':gc_interval,
-                                    'TYPE':data.y_typ[i], 'NUM_POLY':data.nterm[i], 'GAIN':data.gain[i],
-                                    'TIME':gc_time, 'SPECTRAL_WINDOW_ID':int(j), 'SENSITIVITY':[[data.sens_1[i]], [data.sens_2[i]]]}
+                    self.replacements[row] = {'ANTENNA_ID':self.data_gc.antenna_no[i], 'FEED_ID':-1, 'INTERVAL':gc_interval,
+                                        'TYPE':self.data_gc.y_typ[i], 'NUM_POLY':self.data_gc.nterm[i], 'GAIN':self.data_gc.gain[i],
+                                        'TIME':gc_time, 'SPECTRAL_WINDOW_ID':int(j), 'SENSITIVITY':[self.data_gc.sens_1[i], self.data_gc.sens_2[i]]}
+                    continue
 
-                continue
+                TIME.append(gc_time)
+                ANTENNA_ID.append(self.data_gc.antenna_no[i])
+                FEED_ID.append(-1)
+                INTERVAL.append(gc_interval)
+                TYPE.append(str(self.data_gc.y_typ[i]))
+                NUM_POLY.append(self.data_gc.nterm[i])
+                GAIN.append(self.data_gc.gain[i])
+                SPECTRAL_WINDOW_ID.append(int(j))
+                SENSITIVITY[0].append(self.data_gc.sens_1[i])
+                SENSITIVITY[1].append(self.data_gc.sens_2[i])
 
-            TIME.append(gc_time)
-            ANTENNA_ID.append(data.antenna_no[i])
-            FEED_ID.append(-1)
-            INTERVAL.append(gc_interval)
-            TYPE.append(str(data.y_typ[i]))
-            NUM_POLY.append(data.nterm[i])
-            GAIN.append(data.gain[i])
-            SPECTRAL_WINDOW_ID.append(int(j))
-            SENSITIVITY[0].append(data.sens_1[i])
-            SENSITIVITY[1].append(data.sens_2[i])
+        # If appending get existing cols and append values to it
+        tb.open(f'{self.outvis}/GAIN_CURVE', nomodify=False)
+        if not self.overwrite and tb.nrows() > 0:
+            #tb.addrows(len(TIME))
+            TIME = np.append(tb.getcol('TIME'), TIME)
+            ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
+            FEED_ID = np.append(tb.getcol('FEED_ID'), FEED_ID)
+            INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
+            TYPE = np.append(tb.getcol('TYPE'), TYPE)
+            NUM_POLY = np.append(tb.getcol('NUM_POLY'), NUM_POLY)
 
-    # If appending get existing cols and append values to it
-    tb.open(f'{outvis}/GAIN_CURVE', nomodify=False)
-    if not overwrite and tb.nrows() > 0:
-        #tb.addrows(len(TIME))
-        TIME = np.append(tb.getcol('TIME'), TIME)
-        ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
-        FEED_ID = np.append(tb.getcol('FEED_ID'), FEED_ID)
-        INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
-        TYPE = np.append(tb.getcol('TYPE'), TYPE)
-        NUM_POLY = np.append(tb.getcol('NUM_POLY'), NUM_POLY)
+            # Can't call getcol on Gain since dimensions can vary
+            tmp_GAIN = []
+            # TODO ISSUE: Should only apply the gains for certain frequency ranges?
+            for row in range(tb.nrows()):
+                tmp_GAIN.append(tb.getcell('GAIN', row))
+            # re-assembled the old and new gain col
+            GAIN = tmp_GAIN + GAIN
+            SPECTRAL_WINDOW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPECTRAL_WINDOW_ID)
+            tmp_0 = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
+            tmp_1 = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
+            SENSITIVITY = np.asarray([tmp_0, tmp_1])
 
-        # Can't call getcol on Gain since dimensions can vary
-        tmp_GAIN = []
-        for row in range(tb.nrows()):
-            tmp_GAIN.append(tb.getcell('GAIN', row))
-        # re-assembled the old and new gain col
-        GAIN = tmp_GAIN + GAIN
-        SPECTRAL_WINDOW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPECTRAL_WINDOW_ID)
-        tmp_0 = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
-        tmp_1 = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
-        SENSITIVITY = np.asarray([tmp_0, tmp_1])
-
-    # If overwriting then go over the existing rows to overwrite
-    if overwrite:
-        for row, data in replacements.items():
-            TIME[row] = items['TIME']
-            ANTENNA_ID[row] = items['ANTENNA']
-            FEED_ID[row] = items['FEED_ID']
-            INTERVAL[row] = items['INTERVAL']
-            TYPE[row] = items['TYPE']
-            NUM_POLY[row] = items['NUM_POLY']
-            GAIN[row] = items['GAIN']
-            SPECTRAL_WINDOW_ID[row] = items['SPECTRAL_WINDOW_ID']
-            # HOW TO ASSEMBLE SENSITIVITY?
-            SENSITIVITY[0][row] = items['SENSITIVITY'][0]
-            SENSITIVITY[1][row] = items['SENSITIVITY'][1]
+        # If overwriting then go over the existing rows to overwrite
+        if self.overwrite:
+            TIME = np.append(tb.getcol('TIME'), TIME)
+            ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
+            FEED_ID = np.append(tb.getcol('FEED_ID'), FEED_ID)
+            INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
+            TYPE = np.append(tb.getcol('TYPE'), TYPE)
+            NUM_POLY = np.append(tb.getcol('NUM_POLY'), NUM_POLY)
+            # Can't call getcol on Gain since dimensions can vary
+            tmp_GAIN = []
+            # TODO ISSUE: Should only apply the gains for certain frequency ranges?
+            for row in range(tb.nrows()):
+                tmp_GAIN.append(tb.getcell('GAIN', row))
+            # re-assembled the old and new gain col
+            GAIN = tmp_GAIN + GAIN
+            SPECTRAL_WINDOW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPECTRAL_WINDOW_ID)
+            tmp_0 = np.append(tb.getcol('SENSITIVITY')[0], SENSITIVITY[0])
+            tmp_1 = np.append(tb.getcol('SENSITIVITY')[1], SENSITIVITY[1])
+            SENSITIVITY = np.asarray([tmp_0, tmp_1])
             
-    tb.close()
-
-    # Add the columns to the table
-    tb.open(f'{outvis}/GAIN_CURVE', nomodify=False)
-    to_add = len(TIME) - tb.nrows()
-    tb.addrows(to_add)
-    tb.putcol('TIME', TIME)
-    tb.putcol('ANTENNA_ID', ANTENNA_ID)
-    tb.putcol('FEED_ID', FEED_ID)
-    tb.putcol('SPECTRAL_WINDOW_ID', SPECTRAL_WINDOW_ID)
-    tb.putcol('INTERVAL', INTERVAL)
-    # Type 1 POWER(EL) Type 2 POWER(ZA)
-    tb.putcol('NUM_POLY', NUM_POLY)
-    #Fill gain row by row
-    for i in range(len(GAIN)):
-        # If the gain col shape doesn't match what the table filler does
-        if len(np.shape(GAIN[i])) < 2:
-            tb.putcell('GAIN', i, [GAIN[i],GAIN[i]])
-        else:
-            tb.putcell('GAIN', i, GAIN[i])
-        
-        # Convert Type to proper string
-        if TYPE[i] == '1':
-            TYPE[i] = 'POWER(EL)'
-        elif TYPE[i] == '2':
-            TYPE[i] = 'POWER(ZA)'
-
-    tb.putcol('TYPE', TYPE)
-    tb.putcol('SENSITIVITY', SENSITIVITY)
-    #tb.flush()
-    tb.close()
-
-
-def create_syscal_subtable(data, outvis, spws, overwrite):    
-    # If no subtable exists
-    if not os.path.exists(f'{outvis}/SYSCAL'):
-        # Create the subtable for syscal
-        tb.create(f'{outvis}/SYSCAL', desc, dminfo=dminfo)
-        tb.putkeyword('SYSCAL', f'Table: {outvis}/SYSCAL')
-
-    # Assemble columns
-    ANTENNA_ID = []
-    FEED_ID = []
-    INTERVAL = []
-    SPW_ID = []
-    TIME = []
-    TSYS = [[],[]]
-    data.tsys_1 = np.asarray(data.tsys_1)
-    data.tsys_2 = np.asarray(data.tsys_2)
-
-    # If a subtable exists then read contents into assembed data
-    # Create data structure for antenna an time stamps to ignore if not overwriting
-    existing_data = dict()
-    if os.path.exists(f'{outvis}/SYSCAL'):
-        tb.open(f'{outvis}/SYSCAL')
-        antennas = tb.getcol('ANTENNA_ID')
-        times = tb.getcol('TIME')
-
-        # add a set of times for each antenna
-        for i in range(len(antennas)):
-            if antennas[i] not in existing_data:
-                existing_data[antennas[i]] = dict()
-                existing_data[antennas[i]]['times'] = set()
-
-                existing_data[antennas[i]]['times'].add(times[i])
-                existing_data[antennas[i]]['row'] = i
-            else:
-                existing_data[antennas[i]]['times'].add(times[i])
-                existing_data[antennas[i]]['row'] = i
+            for row, data in self.replacements.items():
+                TIME[row] = data['TIME']
+                ANTENNA_ID[row] = data['ANTENNA_ID']
+                FEED_ID[row] = data['FEED_ID']
+                INTERVAL[row] = data['INTERVAL']
+                TYPE[row] = data['TYPE']
+                NUM_POLY[row] = data['NUM_POLY']
+                GAIN[row] = data['GAIN']
+                SPECTRAL_WINDOW_ID[row] = data['SPECTRAL_WINDOW_ID']
+                SENSITIVITY[:, row] = [data['SENSITIVITY'][0], data['SENSITIVITY'][1]]
                 
         tb.close()
 
-    # Fill the arrays
-    to_skip = []
-    replacements = dict()
-    for i in range(len(data.time)):
-        # if the antenna has been visited already with the same time stamp then ignore
-        if data.antenna_no[i] in existing_data and data.time[i] in existing_data[data.antenna_no[i]] and not overwrite:
-            # This data is already in the subtable so ignore
-            #print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], data.time[i]))
-            to_skip.append(True)
-            continue
-        else:
-            to_skip.append(False)
+        # Add the columns to the table
+        tb.open(f'{self.outvis}/GAIN_CURVE', nomodify=False)
+        to_add = len(TIME) - tb.nrows()
+        tb.addrows(to_add)
+        tb.putcol('TIME', TIME)
+        tb.putcol('ANTENNA_ID', ANTENNA_ID)
+        tb.putcol('FEED_ID', FEED_ID)
+        tb.putcol('SPECTRAL_WINDOW_ID', SPECTRAL_WINDOW_ID)
+        tb.putcol('INTERVAL', INTERVAL)
+        # Type 1 POWER(EL) Type 2 POWER(ZA)
+        tb.putcol('NUM_POLY', NUM_POLY)
 
-        for j in spws:
-            if data.antenna_no[i] in existing_data and data.time[i] in existing_data[data.antenna_no[i]] and overwrite:
-                # Get the row and information to overwrite the row from the ms
-                row = existing_data[data.antenna_no[i]]['row']
+        #Fill gain row by row
+        for i in range(len(GAIN)):
+            # If the gain col shape doesn't match what the table filler does
+            if len(np.shape(GAIN[i])) < 2:
+                tb.putcell('GAIN', i, [GAIN[i],GAIN[i]])
+            else:
+                tb.putcell('GAIN', i, GAIN[i])
+            
+            # Convert Type to proper string
+            if TYPE[i] == '1':
+                TYPE[i] = 'POWER(EL)'
+            elif TYPE[i] == '2':
+                TYPE[i] = 'POWER(ZA)'
+
+        tb.putcol('TYPE', TYPE)
+        tb.putcol('SENSITIVITY', SENSITIVITY)
+        #tb.flush()
+        tb.close()
+
+
+    def create_syscal_subtable(self):    
+        # If no subtable exists
+        if not os.path.exists(f'{self.outvis}/SYSCAL'):
+            # Create the subtable for syscal
+            tb.create(f'{self.outvis}/SYSCAL', desc, dminfo=dminfo)
+            tb.putkeyword('SYSCAL', f'Table: {self.outvis}/SYSCAL')
+
+        # Assemble columns
+        ANTENNA_ID = []
+        FEED_ID = []
+        INTERVAL = []
+        SPW_ID = []
+        TIME = []
+        TSYS = [[],[]]
+        self.data.tsys_1 = np.asarray(self.data.tsys_1)
+        self.data.tsys_2 = np.asarray(self.data.tsys_2)
+
+        # If a subtable exists then read contents into assembed data
+        # Create data structure for antenna an time stamps to ignore if not overwriting
+        existing_data = dict()
+        if os.path.exists(f'{self.outvis}/SYSCAL'):
+            tb.open(f'{self.outvis}/SYSCAL')
+            antennas = tb.getcol('ANTENNA_ID')
+            times = tb.getcol('TIME')
+
+            # add a set of times for each antenna
+            for i in range(len(antennas)):
+                if antennas[i] not in existing_data:
+                    existing_data[antennas[i]] = dict()
+                    existing_data[antennas[i]]['times'] = set()
+
+                    existing_data[antennas[i]]['times'].add(times[i])
+                    existing_data[antennas[i]]['row'] = i
+                else:
+                    existing_data[antennas[i]]['times'].add(times[i])
+                    existing_data[antennas[i]]['row'] = i
+                    
+            tb.close()
+
+        # Fill the arrays
+        to_skip = []
+        self.replacements = dict()
+        for i in range(len(self.data.time)):
+            # if the antenna has been visited already with the same time stamp then ignore
+            if self.data.antenna_no[i] in existing_data and self.data.time[i] in existing_data[self.data.antenna_no[i]]['times'] and not self.overwrite:
+                # This data is already in the subtable so ignore
+                #print("antenna: {} has data present for the time {}. The antab data for this value will be ignored".format(data.antenna_no[i], data.time[i]))
                 to_skip.append(True)
-
-                replacments[row] = {'ANTENNA':data.antenna_no[i], 'FEED_ID':0, 'INTERVAL':data.time_interval[i],
-                                    'SPW_ID':int(j), 'TIME':data.time[i], 'TSYS':[[],[]]}
-
                 continue
+            else:
+                to_skip.append(False)
 
-            ANTENNA_ID.append(data.antenna_no[i])
-            FEED_ID.append(0)
-            INTERVAL.append(data.time_interval[i])
-            SPW_ID.append(int(j))
-            TIME.append(data.time[i])
+            for j in self.spws:
+                if self.data.antenna_no[i] in existing_data and self.data.time[i] in existing_data[self.data.antenna_no[i]]['times'] and self.overwrite:
+                    # Get the row and information to overwrite the row from the ms
+                    row = existing_data[self.data.antenna_no[i]]['row']
+                    to_skip.append(True)
 
-    for i in range(len(data.tsys_1)):
-        if to_skip[i] and not overwrite:
-            continue
-        elif to_skip[i] and overwrite:
-            replacements[i]['TSYS'][0].extend(data.tsys_1[i])
-            replacements[i]['TSYS'][1].extend(data.tsys_2[i])
-            continue
-        TSYS[0].extend(data.tsys_1[i])
-        TSYS[1].extend(data.tsys_2[i])
+                    self.replacements[row] = {'ANTENNA':self.data.antenna_no[i], 'FEED_ID':0, 'INTERVAL':self.data.time_interval[i],
+                                        'SPW_ID':int(j), 'TIME':self.data.time[i], 'TSYS':[[],[]]}
 
-    # If appending get existing cols and append values to it also check if empty
-    tb.open(f'{outvis}/SYSCAL', nomodify=False)
-    if not overwrite and tb.nrows() > 0:
-        TIME = np.append(tb.getcol('TIME'), TIME)
-        ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
-        INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
-        SPW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPW_ID)
-        tmp_0 = np.append(tb.getcol('TSYS')[0], TSYS[0])
-        tmp_1 = np.append(tb.getcol('TSYS')[1], TSYS[1])
-        TSYS = np.asarray([tmp_0, tmp_1])
+                    continue
 
-    # If overwriting then go over the existing rows to overwrite
-    if overwrite:
-        for row, data in replacements.items():
-            TIME[row] = items['TIME']
-            ANTENNA_ID[row] = items['ANTENNA']
-            INTERVAL[row] = items['INTERVAL']
-            SPW_ID[row] = items['SPW_ID']
-            print(TSYS[0][row], TSYS[1][row])
-            TSYS[0][row] = items['TSYS'][0]
-            TSYS[1][row] = itmes['TSYS'][1]
-    tb.close()
+                ANTENNA_ID.append(self.data.antenna_no[i])
+                FEED_ID.append(0)
+                INTERVAL.append(self.data.time_interval[i])
+                SPW_ID.append(int(j))
+                TIME.append(self.data.time[i])
 
-    # Add the columns to the table
-    tb.open(f'{outvis}/SYSCAL', nomodify=False)
-    to_add = len(TIME) - tb.nrows()
-    tb.addrows(to_add)
-    tb.putcol('TIME', TIME)
-    tb.putcol('ANTENNA_ID', ANTENNA_ID)
-    tb.putcol('INTERVAL', INTERVAL)
-    tb.putcol('SPECTRAL_WINDOW_ID', SPW_ID)
-    tb.putcol('TSYS', TSYS)
-    #tb.flush()
-    tb.close()
+        for i in range(len(self.data.tsys_1)):
+            if to_skip[i] and not self.overwrite:
+                continue
+            elif to_skip[i] and self.overwrite:
+                self.replacements[i]['TSYS'][0].extend(self.data.tsys_1[i])
+                self.replacements[i]['TSYS'][1].extend(self.data.tsys_2[i])
+                continue
+            TSYS[0].extend(self.data.tsys_1[i])
+            TSYS[1].extend(self.data.tsys_2[i])
+
+        # If appending get existing cols and append values to it also check if empty
+        tb.open(f'{self.outvis}/SYSCAL', nomodify=False)
+        if not self.overwrite and tb.nrows() > 0:
+            TIME = np.append(tb.getcol('TIME'), TIME)
+            ANTENNA_ID = np.append(tb.getcol('ANTENNA_ID'), ANTENNA_ID)
+            INTERVAL = np.append(tb.getcol('INTERVAL'), INTERVAL)
+            SPW_ID = np.append(tb.getcol('SPECTRAL_WINDOW_ID'), SPW_ID)
+            tmp_0 = np.append(tb.getcol('TSYS')[0], TSYS[0])
+            tmp_1 = np.append(tb.getcol('TSYS')[1], TSYS[1])
+            TSYS = np.asarray([tmp_0, tmp_1])
+
+        # If overwriting then go over the existing rows to overwrite
+        if self.overwrite:
+            for row, data in self.replacements.items():
+                TIME[row] = data['TIME']
+                ANTENNA_ID[row] = data['ANTENNA']
+                INTERVAL[row] = data['INTERVAL']
+                SPW_ID[row] = data['SPW_ID']
+                print(TSYS[0][row], TSYS[1][row])
+                TSYS[0][row] = data['TSYS'][0]
+                TSYS[1][row] = data['TSYS'][1]
+        tb.close()
+
+        # Add the columns to the table
+        tb.open(f'{self.outvis}/SYSCAL', nomodify=False)
+        to_add = len(TIME) - tb.nrows()
+        tb.addrows(to_add)
+        tb.putcol('TIME', TIME)
+        tb.putcol('ANTENNA_ID', ANTENNA_ID)
+        tb.putcol('INTERVAL', INTERVAL)
+        tb.putcol('SPECTRAL_WINDOW_ID', SPW_ID)
+        tb.putcol('TSYS', TSYS)
+        #tb.flush()
+        tb.close()
