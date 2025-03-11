@@ -580,8 +580,7 @@ class Translator():
         Returns:
             list -- Formatted list of Jy/K factors.
         """
-        template = string.Template('$MS $Antenna $Spwid I $factor')
-        factors = [list(map(str, template.safe_substitute(**factor).split())) for factor in factors]
+        factors = [[factor['MS'], factor['Antenna'], factor['Spwid'], 'I', f"{float(factor['factor']):.9f}"] for factor in factors]
         return factors
 
     @staticmethod
