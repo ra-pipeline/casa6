@@ -643,7 +643,7 @@ class AntabInterp:
         # Get ranges for each spectral window
         try:
             tb.open(f'{self.vis}/SPECTRAL_WINDOW')
-            print(self.spws)
+            #print(self.spws)
             for spw in self.spws:
                 chan_freq = tb.getcol('CHAN_FREQ')[:,spw]
                 min_freq = min(chan_freq) / (1e6)
@@ -663,7 +663,7 @@ class AntabInterp:
             print("WARNING: NO CORRESPONDING SPW FOUND FOR FREQ {}".format(freq))
             return [-1]
         else:
-            print('SELECTED SPWS: ', in_spw)
+            #print('SELECTED SPWS: ', in_spw)
             return in_spw
 
     def process_gc(self, infp, keys):
@@ -681,7 +681,7 @@ class AntabInterp:
         keys = dict(keys[0])
 
         try:
-            print('FREQ: ', keys['FREQ'])
+            #print('FREQ: ', keys['FREQ'])
 
             self.get_spw_ranges()
             spw_ids = self.check_which_spw(keys['FREQ'])
