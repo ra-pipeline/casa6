@@ -1987,16 +1987,7 @@ class gclean:
                 return -1, "negativethreshold must be a number"
 
 
-        # print automasking parameters
-        print(f"dogrowprune: {self._dogrowprune}")
-        print(f"noisethreshold: {self._noisethreshold}")
-        print(f"sidelobethreshold: {self._sidelobethreshold}")
-        print(f"lownoisethreshold: {self._lownoisethreshold}")
-        print(f"minbeamfrac: {self._minbeamfrac}")
-        print(f"negativethreshold: {self._negativethreshold}")
-
         return 0, ""
-
 
 
     def _threshold_to_float(self, msg=None):
@@ -2019,7 +2010,8 @@ class gclean:
                     self._threshold = float(self._threshold.replace("Jy", ""))
 
 
-    def _validate(self, doc, schema):
+    @staticmethod
+    def _validate(doc, schema):
         """ Validate the input parameters against the schema.
 
         Args:
