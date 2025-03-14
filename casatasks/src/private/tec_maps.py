@@ -402,7 +402,8 @@ def create0(ms_name,tec_server='IGS',plot_vla_tec=False,im_name='',username='',u
             CASA_RMS_image = ''
   
     ## Returns the name of the TEC image generated
-    print('The following TEC map was generated: '+CASA_image+' & '+CASA_RMS_image)
+    if len(CASA_image)>0:
+        print('The following TEC map was generated: '+CASA_image+' & '+CASA_RMS_image)
     if len(plot_name)>0:
         print('The following TEC zenith plot was generated: '+plot_name)
     else:
@@ -453,6 +454,9 @@ def get_IGS_TEC(ymd_date):
 ## =============================================================================
     """
 
+    # Ensure retrieved files are stored locally
+    localDir=os.getcwd()+'/'
+    
     # GPS weeks measured from 1980Jan06 (==MJD 44244.0)
     #  (used to set filenames on remote server)
     gpsweek=(me.epoch('UTC',ymd_date)['m0']['value']-44244.0)/7
@@ -492,6 +496,7 @@ def get_IGS_TEC(ymd_date):
     igs_file='igsg'+str(dayofyear)+'0.'+str(year)[2:4]+'i' if ( gpsweek<2238) else 'IGS0OPSFIN_'+str(year)+str(dayofyear)+'0000_01D_02H_GIM.INX'
     get_file=igs_file + ('.Z' if gpsweek<2238 else '.gz')
 
+    
     print('\nFor '+ymd_date+', the required IGS file is called: '+igs_file)
     
     if len(glob.glob(igs_file))<1:     # file does not yet exist locally
@@ -506,10 +511,10 @@ def get_IGS_TEC(ymd_date):
                 print('Attempting retrieval of IGS Final product file: '+str(get_file))
                 get_path = file_location+get_file
                 if test_IONEX_connection(get_path):
-                    with open(get_file, 'wb') as fp:
+                    local_get_file=localDir+get_file
+                    with open(local_get_file, 'wb') as fp:
                         ftps.retrbinary("RETR " + get_file, fp.write)
-                    os.system('gunzip '+get_file)
-                    print('FILENAME: ', get_file)
+                    os.system('gunzip '+local_get_file)
                 else:
                     # IGS final product file does not exist; try rapid product file
                     igs_file='igrg'+str(dayofyear)+'0.'+str(year)[2:4]+'i' if ( gpsweek<2238) else 'IGS0OPSRAP_'+str(year)+str(dayofyear)+'0000_01D_02H_GIM.INX'
@@ -519,9 +524,10 @@ def get_IGS_TEC(ymd_date):
                         print('Attempting retrieval of IGS Rapid product file: '+str(get_file))
                         get_path = file_location+get_file
                         if test_IONEX_connection(get_path):
-                            with open(get_file, 'wb') as fp:
+                            local_get_file=localDir+get_file
+                            with open(local_get_file, 'wb') as fp:
                                 ftps.retrbinary("RETR " + get_file, fp.write)
-                            os.system('gunzip '+get_file)
+                            os.system('gunzip '+local_get_file)
                             
                         else:
                             #igs_file = igs_file.replace('igr','jpr')
@@ -532,9 +538,10 @@ def get_IGS_TEC(ymd_date):
                                 print('Attempting retrieval of JPL Rapid product file: '+str(igs_file))
                                 get_path = file_location+get_file
                                 if test_IONEX_connection(get_path):
-                                    with open(get_file, 'wb') as fp:
+                                    local_get_file=localDir+get_file
+                                    with open(local_get_file, 'wb') as fp:
                                         ftps.retrbinary("RETR " + get_file, fp.write)
-                                    os.system('gunzip '+get_file)
+                                    os.system('gunzip '+local_get_file)
                                 else:
                                     print('\nNo data products available. You may try to manually'+\
                                             ' download the products at:\n'+\
@@ -549,7 +556,9 @@ def get_IGS_TEC(ymd_date):
 
             ftps.quit()
         except ftplib.all_errors as e:
-            print('Failed to connect to ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex/ with error: ', e)
+            ftps.quit()
+            print('Failed to successfully connect to ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex/ with error: ', e)
+            return 0,0,0,0,0,0,0,0,[0],''
     else:
         print('IGS Final product file: '+igs_file+' already available in current working directory.')
 
@@ -858,7 +867,7 @@ def ztec_value(my_long,my_lat,points_long,points_lat,ref_long,ref_lat,incr_long,
                                 WLON*(1.0-WLAT)*tec_array[Titer,higherIndexLon,lowerIndexLat,m] +\
                                 (1.0-WLON)*WLAT*tec_array[Titer,lowerIndexLon,higherIndexLat,m] +\
                                 WLON*WLAT*tec_array[Titer,higherIndexLon,higherIndexLat,m]
-
+    
     if PLOT == True:
         ## Set axis label size for the plots
         rc('xtick', labelsize=8)
@@ -868,11 +877,13 @@ def ztec_value(my_long,my_lat,points_long,points_lat,ref_long,ref_lat,incr_long,
         plt.clf()
         plt.errorbar(plottimes,site_tec[0],site_tec[1])
         plt.axvspan(ref_start/60.0, ref_end/60.0, facecolor='r', alpha=0.5)
-        plt.xlabel(r'$\mathrm{Time}$ $\mathrm{(minutes)}$', fontsize=10)
-        plt.ylabel(r'$\mathrm{TEC}$ $\mathrm{(TECU)}$', fontsize=10)
-        plt.title(r'$\mathrm{TEC}$ $\mathrm{values}$ $\mathrm{for}$ $\mathrm{Long.}$ $\mathrm{=}$ '+\
-                    '$\mathrm{'+str(my_long)+'}$ / $\mathrm{Lat.}$ $\mathrm{=}$ $\mathrm{'+str(my_lat)+'}$',\
-                    fontsize=10)
+        plt.xlabel('Time (minutes)', fontsize=10)
+#        plt.xlabel(r'$\mathrm{Time}$ $\mathrm{(minutes)}$', fontsize=10)
+        plt.ylabel('TEC (TECU)', fontsize=10)
+#        plt.ylabel(r'$\mathrm{TEC}$ $\mathrm{(TECU)}$', fontsize=10)
+        plt.title('TEC values for Long. = '+str(my_long)+' / Lat. = '+str(my_lat),fontsize=10)
+#        plt.title(r'$\mathrm{TEC}$ $\mathrm{values}$ $\mathrm{for}$ $\mathrm{Long.}$ $\mathrm{=}$ $\mathrm{'+str(my_long)+'}$ / $\mathrm{Lat.}$ $\mathrm{=}$ $\mathrm{'+str(my_lat)+'}$',
+#                  fontsize=10)
         plt.axis([min(plottimes),max(plottimes),0,1.1*max(site_tec[0])])
 
         if len(PLOTNAME)>0:
@@ -908,9 +919,11 @@ def test_IONEX_connection(location):
             return True
         else:
             print(location+' unavailable!  (or no internet?)')
+            print(' ')
             return False
     except: 
         print(location+' unavailable!  (or no internet?)')
+        print(' ')
         return False
 
 
