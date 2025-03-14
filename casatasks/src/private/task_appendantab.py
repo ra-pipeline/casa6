@@ -543,6 +543,32 @@ class AntabInterp:
         if self.append_gc: 
             self.create_gaincurve_subtable()
 
+    def get_spw_ranges(self):
+        # Get ranges for each spectral window
+        try:
+            tb.open(f'{self.vis}/SPECTRAL_WINDOW')
+            #print(self.spws)
+            for spw in self.spws:
+                chan_freq = tb.getcol('CHAN_FREQ')[:,spw]
+                min_freq = min(chan_freq) / (1e6)
+                max_freq = max(chan_freq) / (1e6)
+                self.spw_ranges[spw] = (min_freq, max_freq)
+            tb.close()
+        except Exception as e:
+            print("ERROR FAILED TO GET SPW FREQ RANGES")
+
+    def check_which_spw(self, freq):
+        in_spw = []
+        for spw, ranges in self.spw_ranges.items():
+            if ranges[0] >= freq[0] and ranges[1] <= freq[1]:
+                in_spw.append(spw)
+        # If there is no spw that this belongs to default to what we were setting this value to before
+        if not in_spw:
+            print("WARNING: NO CORRESPONDING SPW FOUND FOR FREQ {}".format(freq))
+            return [-1]
+        else:
+            return in_spw
+
     def process_tsys(self, infp, keys):
         # Get the antenna name
         antenna_name = find_antenna(keys[0], ['SRC/SYS'])
@@ -557,6 +583,13 @@ class AntabInterp:
             print('Antenna %s not present in the Measurement Set. %s values will be ignored.' % antenna_name)
             skip_values(infp)
             return
+
+        try:
+            self.get_spw_ranges()
+            spw_ids = self.check_which_spw(keys['FREQ'])
+        except Exception as e:
+            spw_ids = [-1]
+            print('ANTAB HAS NO FREQ INFORMATION DEFAULTING TO FREQ ID -1')
         
         keys = dict(keys[0])
         spws = []
@@ -630,6 +663,7 @@ class AntabInterp:
                     self.data.antenna_no.append(antenna)
                     self.data.tsys_1.append(tsys['R'])
                     self.data.tsys_2.append(tsys['L'])
+                    self.data.freqid(spw_ids)
 
                     pass
                 pass
@@ -638,33 +672,6 @@ class AntabInterp:
                 break
             continue
         return
-
-    def get_spw_ranges(self):
-        # Get ranges for each spectral window
-        try:
-            tb.open(f'{self.vis}/SPECTRAL_WINDOW')
-            #print(self.spws)
-            for spw in self.spws:
-                chan_freq = tb.getcol('CHAN_FREQ')[:,spw]
-                min_freq = min(chan_freq) / (1e6)
-                max_freq = max(chan_freq) / (1e6)
-                self.spw_ranges[spw] = (min_freq, max_freq)
-            tb.close()
-        except Exception as e:
-            print("ERROR FAILED TO GET SPW FREQ RANGES")
-
-    def check_which_spw(self, freq):
-        in_spw = []
-        for spw, ranges in self.spw_ranges.items():
-            if ranges[0] >= freq[0] and ranges[1] <= freq[1]:
-                in_spw.append(spw)
-        # If there is no spw that this belongs to default to what we were setting this value to before
-        if not in_spw:
-            print("WARNING: NO CORRESPONDING SPW FOUND FOR FREQ {}".format(freq))
-            return [-1]
-        else:
-            #print('SELECTED SPWS: ', in_spw)
-            return in_spw
 
     def process_gc(self, infp, keys):
         antenna_name = find_antenna(keys[0], self.gain_keys)
@@ -949,6 +956,9 @@ class AntabInterp:
                 to_skip.append(False)
 
             for j in self.spws:
+                # Check that this antenna is in this spectral window
+                if j not in self.data.freqid[i] and self.data.freqid[i] != [-1]:
+                    continue
                 if self.data.antenna_no[i] in existing_data and self.data.time[i] in existing_data[self.data.antenna_no[i]]['times'] and self.overwrite:
                     # Get the row and information to overwrite the row from the ms
                     row = existing_data[self.data.antenna_no[i]]['row']
