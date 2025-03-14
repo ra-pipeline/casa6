@@ -208,6 +208,22 @@ def correct_ant_posns_evla (vis_name, print_offsets=False, time_limit=0):
             parms.append(ant_num_sta[5])
     if len(parms) == 0 and print_offsets:
         print("No offsets found for this MS")
+
+    # If no non-trivial antpos corrections found, BUT start time
+    #  is during online tropo correction error period in cycle 16B
+    #  (2016/08/09 (57609) - 2016/11/15 (57707), _exclusive_),
+    #  invent trivial correction (i.e., zeros) for one antenna,
+    #  so that non-empty ant_string and parms will be returned
+    #  below, and a caltable (all zeros) will be generated
+    #  with the tropo correction keyword trigger (in c++ code).
+    #  (This mechanism is implemented here (and not the calling scope)
+    #   because this issue is EVLA-specific, and the obs MJD_start_time
+    #   is readily available here.  Therefore, least perturbation.)
+    #  gmoellen 2025Mar10
+    if len(ants)==0 and MJD_start_time > 57609.0 and MJD_start_time < 57707.0:
+        ants=[0]
+        parms=[0,0,0]
+
     ant_string = ','.join(["%s" % ii for ii in ants])
     return [ 0, ant_string, parms ]
 
