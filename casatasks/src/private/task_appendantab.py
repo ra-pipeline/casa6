@@ -663,7 +663,7 @@ class AntabInterp:
                     self.data.antenna_no.append(antenna)
                     self.data.tsys_1.append(tsys['R'])
                     self.data.tsys_2.append(tsys['L'])
-                    self.data.freqid(spw_ids)
+                    self.data.freqid.append(spw_ids)
 
                     pass
                 pass
