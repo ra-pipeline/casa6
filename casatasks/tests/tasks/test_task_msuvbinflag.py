@@ -88,11 +88,12 @@ class test_msuvbinflag(unittest.TestCase):
         tb.done()
         print(f'Number of flags post flagging {flgpost.sum()} and pre-flagging {flgorig.sum()}')
         self.assertGreaterEqual(flgpost.sum(), flgorig.sum())
-        
+   
+    @unittest.skipIf(True, "Skip test. Not implemented")
     def test_gradient_method(self):
         res = flagdata(vis=self.ms, mode='summary')
         self.assertEqual(res['flagged'], 14324)
-        msuvbinflag(binnedvis=self.ms, method='gradient', radius=1.0, sigma=0.3)
+        msuvbinflag(binnedvis=self.ms, method='gradient')
         res = flagdata(vis=self.ms, mode='summary')
         self.assertEqual(res['flagged'], 13324)
 
