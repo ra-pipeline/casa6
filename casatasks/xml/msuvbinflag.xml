@@ -25,7 +25,6 @@
        </description>
     </param>
 
-
     <param type="any" name="method" required="true">
         <shortdescription> Flagging algorithm (radial_per_plane, radial_mean_annular) </shortdescription>
        <description> There are currently two algorithm options to identify outliers in the UV domain: radial_per_plane, radial_mean_annular
