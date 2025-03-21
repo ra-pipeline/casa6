@@ -6,7 +6,7 @@ from casatools import ms, table
 from casatasks import casalog
 from .mstools import write_history
 
-def importfitsidi(fitsidifile,vis,constobsid=None,scanreindexgap_s=None,specframe=None):
+def importfitsidi(fitsidifile,vis,constobsid=None,scanreindexgap_s=None,specframe=None,coordframe=None):
     """Convert FITS-IDI visibility file into a CASA visibility file (MS).
 
     Keyword arguments:
@@ -28,8 +28,15 @@ def importfitsidi(fitsidifile,vis,constobsid=None,scanreindexgap_s=None,specfram
         default = GEO (geocentric), other options: TOPO, LSRK, BARY
         NOTE: if specframe is set to TOPO, the reference location will be taken from
         the Observatories table in the CASA data repository for the given name of
-        the observatory. You can edit that table and add new rows.   
+        the observatory. You can edit that table and add new rows.
 
+    coordframe -- this frame will be used to set the reference frame
+        for all source positions in the output MS
+        default = '' (set based on opeoch/equinox),
+        other options: ICRS, B1950, J2000
+        NOTE: if the epoch/equinox is set to J2000 in the FITS-IDI file,
+        the reference frame will be set to ICRS. To use FK5/J2000 as the
+        reference frame, set coordframe to J2000.
     """
 
     #Python script
@@ -48,6 +55,14 @@ def importfitsidi(fitsidifile,vis,constobsid=None,scanreindexgap_s=None,specfram
         refframes = {'REST': 0, 'LSRK': 1, 'LSRD': 2, 'BARY': 3, 'GEO': 4, 'TOPO': 5} 
         if myspecframe not in refframes:
             raise ValueError('Value '+myspecframe+' of parameter specframe invalid. Possible values are REST, LSRK, LSRD, BARY, GEO, TOPO')
+
+        if type(coordframe)==str and not coordframe=='':
+            mycoordframe=coordframe.upper()
+        else:
+            mycoordframe=''
+
+        if mycoordframe not in ['', 'ICRS', 'B1950', 'J2000']:
+            raise ValueError('Value '+mycoordframe+' of parameter coordframe invalid. Possible values are ICRS, B1950, J2000')
 
         if(type(fitsidifile)==str):
             casalog.post('### Reading file '+fitsidifile, 'INFO')
@@ -152,7 +167,18 @@ def importfitsidi(fitsidifile,vis,constobsid=None,scanreindexgap_s=None,specfram
             refcol = [refframes[myspecframe]]*len(refcol)
             mytb.putcol('MEAS_FREQ_REF', refcol)
             mytb.close()
-        
+
+        mytb.open(vis+'/FIELD', nomodify=False)
+        for colname in ['DELAY_DIR', 'PHASE_DIR', 'REFERENCE_DIR']:
+            kwds = mytb.getcolkeywords(colname)
+            if not mycoordframe=='':
+                kwds['MEASINFO']['Ref'] = mycoordframe
+            # until casacore gets fixed to use ICRS as its default
+            elif mycoordframe=='' and kwds['MEASINFO']['Ref'] == 'J2000':
+                kwds['MEASINFO']['Ref'] = 'ICRS'
+            mytb.putcolkeywords(colname, kwds)
+        mytb.close()
+
         # write history
         try:
             param_names = importfitsidi.__code__.co_varnames[:importfitsidi.__code__.co_argcount]
