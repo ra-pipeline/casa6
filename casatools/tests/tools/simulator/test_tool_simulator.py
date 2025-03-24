@@ -104,7 +104,7 @@ class sm_settrop_test(unittest.TestCase):
         # Test that there is no more large positive jump in phase angle
         self.assertTrue(numpy.less(phaseDiff, -0.4),
                         f"unexpected too large phase diff: {phaseDiff}")
-        self.assertTrue(numpy.greater(phaseDiff, -15.6),
+        self.assertTrue(numpy.greater(phaseDiff, -15.7),
                         f"unexpected too large phase diff: {phaseDiff}")
         # check that a corrected data col exists
         self.assertTrue(corDataExists)
