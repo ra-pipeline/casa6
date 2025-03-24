@@ -417,7 +417,7 @@ VisibilityProcessor::getInputs (Bool connectedOnly) const
         // Need to negate predicate to get the right results --STL is strange sometimes.
 
         remove_copy_if (vpInputs_p.begin(), vpInputs_p.end(), back_inserter (result),
-                        not1 (mem_fun_ref (& VpPort::isConnectedInput)));
+                        not1 (mem_fn (& VpPort::isConnectedInput)));
     }
     else{
         result = vpInputs_p;
