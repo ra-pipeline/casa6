@@ -417,7 +417,7 @@ VisibilityProcessor::getInputs (Bool connectedOnly) const
         // Need to negate predicate to get the right results --STL is strange sometimes.
 
         remove_copy_if (vpInputs_p.begin(), vpInputs_p.end(), back_inserter (result),
-                        not1 (mem_fn (& VpPort::isConnectedInput)));
+                        not_fn (std::bind (& VpPort::isConnectedInput, std::placeholders::_1)));
     }
     else{
         result = vpInputs_p;
@@ -492,7 +492,7 @@ VisibilityProcessor::getOutputs (Bool connectedOnly) const
         // Need to negate predicate to get the right results --STL is strange sometimes.
 
         remove_copy_if (vpOutputs_p.begin(), vpOutputs_p.end(), back_inserter (result),
-                        not1 (mem_fun_ref (& VpPort::isConnectedOutput)));
+                    not_fn (std::bind (& VpPort::isConnectedInput, std::placeholders::_1)));
     }
     else{
         result = vpOutputs_p;
@@ -1123,7 +1123,7 @@ VpContainer::validateImpl()
 String
 VpContainer::VpSet::getNames () const
 {
-    String nameList = utilj::join (begin(), end(), mem_fun (& VisibilityProcessor::getName), ",");
+    String nameList = utilj::join (begin(), end(), mem_fn (& VisibilityProcessor::getName), ",");
 
     return nameList;
 }
@@ -1149,7 +1149,7 @@ String
 VpData::getNames () const
 {
     string names = join (begin(), end(),
-                     compose (mem_fun_ref (& VpPort::getName),
+                     compose (mem_fn (& VpPort::getName),
                               casa::utilj::firstFunctor<VpPort, VbPtr>()),
                      ",");
 
