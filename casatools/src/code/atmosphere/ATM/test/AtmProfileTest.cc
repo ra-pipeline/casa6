@@ -142,4 +142,17 @@ int main()
          << "  N2O: "        << myProfile.getLayerN2O(i).get("m**-3")         << " m-3" << endl;
   }
 
+  cout << "# altitude [km]\t" << "o3 [cm**-3]\t" << "n2 [cm**-3]\t" << "co [cm**-3]\t" << "no2 [cm**-3]\t" << "so2 [cm**-3]" << endl;
+  static const double alt[50] = { 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 27.5, 30.0, 32.5, 35.0, 37.5, 40.0, 42.5, 45.0, 47.5, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 100.0, 105.0, 110.0, 115.0, 120.0 };
+  for(unsigned int i=0; i<50; i++){
+	  vector<NumberDensity> minorden = myProfile.st76(Length(alt[i], "km"), atmType, 5);
+	  cout << alt[i] << '\t'
+			  << minorden[0].get("cm**-3") << '\t'
+			  << minorden[1].get("cm**-3") << '\t'
+			  << minorden[2].get("cm**-3") << '\t'
+			  << minorden[3].get("cm**-3") << '\t'
+			  << minorden[4].get("cm**-3") << '\t'
+			  << endl;
+  }
+
 }
