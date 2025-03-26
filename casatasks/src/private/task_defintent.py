@@ -175,15 +175,13 @@ def defintent(vis='', intent='', mode='append',
             newState = len(intents) - 1
             tb.close()
             
-            # For all selected rows replace with new state_id
-            tb.open(outputvis, nomodify=False)
-            stateCol = tb.getcol('STATE_ID')
-            
-            for row in selectedRows:
-                stateCol[row] = newState
-            tb.putcol('STATE_ID', stateCol)
-            tb.close()
-            
+        # For all selected rows replace with new state_id
+        tb.open(outputvis, nomodify=False)
+        stateCol = tb.getcol('STATE_ID')
+        
+        for row in selectedRows:
+            stateCol[row] = newState
+        tb.putcol('STATE_ID', stateCol)
         tb.close()
     
     # For Append mode
