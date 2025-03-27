@@ -155,6 +155,11 @@ def appendantab(vis=None, outvis=None, antab=None,
         print("Please provide a path for outvis different to the input vis")
         return
     
+    # Require an outvis to be specified
+    if not outvis:
+        print('Please provide an outvis name to write to')
+        return
+    
     # get info from vis
     msmd.open(vis)
     ant_names = msmd.antennastations()
@@ -169,12 +174,9 @@ def appendantab(vis=None, outvis=None, antab=None,
     last_time = times[-1]
     tb.close()
 
-    # remove existing data copy
-    if os.path.exists(outvis) and overwrite:
-        print("REMOVING EXISTING COPY")
-        shutil.rmtree(outvis)
-    elif os.path.exists(outvis) and not overwrite:
-        print("File ", outvis, " already exists, set overwrite=True or change outvis name")
+    # Check if the outvis already exists
+    if os.path.exists(outvis):
+        print("File ", outvis, " already exists, change outvis name")
         return        
     # run the antab parsing and table filling
     shutil.copytree(vis, outvis)

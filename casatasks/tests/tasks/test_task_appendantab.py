@@ -40,6 +40,12 @@ evn_antab = os.path.join(datapath, "n14c3.antab")
 append_data = "appendedData.ms"
 evn_ref = os.path.join(datapath, "appendantab_test.ms")
 data_copy = "dataCopy.ms"
+
+vla_vis = os.path.join(datapath, 'tf042b1_try2.ms')
+vla_copy = 'vla_copy.ms'
+corrected_overwrite = 'corrected_overwrite.ms'
+ref_overwrite = os.path.join(datapath, 'vla_appendantab_overwrite_ref.ms')
+vla_antab = os.path.join(datapath, 'VLBA_7GHZ_GAINS.ANTAB')
     
 
 def compareGains(table, ref):
@@ -85,9 +91,16 @@ class appendantab_test(unittest.TestCase):
             shutil.rmtree(data_copy)
         shutil.copytree(os.path.join(datapath, evn_data), data_copy)
 
+        if os.path.exists(vla_copy):
+            shutil.rmtree(vla_copy)
+        shutil.copytree(vla_vis, vla_copy)
+
     def tearDown(self):
         if os.path.exists(data_copy):
             shutil.rmtree(data_copy)
+
+        if os.path.exists(vla_copy):
+            shutil.rmtree(vla_copy)
 
         if os.path.exists(append_data):
             shutil.rmtree(append_data)
@@ -102,6 +115,9 @@ class appendantab_test(unittest.TestCase):
 
         if os.path.exists(append_data):
             shutil.rmtree(append_data)
+
+        if os.path.exists(corrected_overwrite):
+            shutil.rmtree(corrected_overwrite)
 
     def test_appendAll(self):
         """ Test appending both the GAIN_CURVE and SYSCAL tables """
@@ -130,7 +146,6 @@ class appendantab_test(unittest.TestCase):
         # compare to ref SYSCAL table
         self.assertTrue(th.compTables(evn_ref+'/SYSCAL', append_data+'/SYSCAL', []))
 
-    #@unittest.skip("Will develop more on tarball")
     def test_appendToExistingSyscal(self):
         """ Test that the task appends data to an existing SYSCAL table """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
@@ -152,7 +167,6 @@ class appendantab_test(unittest.TestCase):
 
         self.assertTrue(next_run > first_run)
 
-    #@unittest.skip("skip for now")
     def test_appendToExistingGainCurve(self):
         """ Test that the task appends data to an existing GAIN_CURVE table """
         appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=False, append_gc=True)
@@ -178,18 +192,24 @@ class appendantab_test(unittest.TestCase):
 
     def test_Overwrite(self):
 
-        # Don't overwrite the data on the first run
-        appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=False, append_tsys=True, append_gc=False)
+        # Test using the data on ticket
+        appendantab(vis=vla_copy, outvis=corrected_overwrite,
+                     antab=vla_antab, overwrite=True,
+                     append_tsys=False, append_gc=True)
+        
+        # Check that the antenna values are correct across all spws
+        tb.open(ref_overwrite+ '/GAIN_CURVE')
+        sens_ref = tb.getcol('SENSITIVITY')
+        gain_ref = tb.getcol('GAIN')
+        tb.close()
 
-        # Remove subtables so they are re-written in the overwrite
-        shutil.rmtree(append_data + "/SYSCAL")
+        tb.open(corrected_overwrite+ '/GAIN_CURVE')
+        sens = tb.getcol('SENSITIVITY')
+        gain = tb.getcol('GAIN')
+        tb.close()
 
-        # Second run with overwrite should create subtables
-        appendantab(vis=data_copy, outvis=append_data, antab=evn_antab, overwrite=True, append_tsys=True, append_gc=False)
-
-        # Subtables should be created
-        self.assertTrue(os.path.exists(append_data + "/SYSCAL"))
-
+        self.assertTrue(np.all(sens == sens_ref))
+        self.assertTrue(np.all(gain == gain_ref))
 
 
 
