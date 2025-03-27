@@ -156,7 +156,8 @@ def defintent(vis='', intent='', mode='append',
         # Check if the intent already exists
         if intent in intents:
             print("Intent already exists")
-            newState = np.where(intents == intent)
+            newState = np.where(intents == intent)[0]
+            #newState = [i for i in range(len(intents)) if intents[i]=='testintent']
         # If it doesn't add a row with the new intent
         else:
             # If there are no intents to begin with add blank zero to prevent listobs segfault (?)
