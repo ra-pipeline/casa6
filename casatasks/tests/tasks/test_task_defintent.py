@@ -39,6 +39,7 @@ datapath = ctsys.resolve('unittest/defintent/')
 class Defintent_tests(unittest.TestCase):
     msfile = 'gaincaltest2.ms'
     testoutfile = 'testoutfile.ms'
+    testoutfile2 = 'testoutfile2.ms'
 
     def setUp(self):
         shutil.copytree(os.path.join(datapath,self.msfile), self.msfile)
@@ -46,6 +47,8 @@ class Defintent_tests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.msfile)
         shutil.rmtree(self.testoutfile)
+        if os.path.exists(self.testoutfile2):
+            shutil.rmtree(self.testoutfile2)
         
     def test_mode_append(self):
         """ A new intent should be added that appends to the previous intent """
@@ -81,6 +84,22 @@ class Defintent_tests(unittest.TestCase):
         self.assertTrue('testintent' == intents[-1])
         # Check that the states were written to the new value
         self.assertTrue(np.all(states == 1))
+
+    def test_set_existing(self):
+        """ Test that state id is changed when setting to an existing intent """
+        # Add a new intent
+        defintent(vis=self.msfile, intent='testintent', mode='set', outputvis=self.testoutfile)
+        # Switch the intent back to id 0
+        old_intent = 'CALIBRATE_DELAY#ON_SOURCE,CALIBRATE_PHASE#ON_SOURCE,CALIBRATE_AMPLI#ON_SOURCE,CALIBRATE_WVR#ON_SOURCE'
+        defintent(vis=self.testoutfile, intent=old_intent, mode='set', outputvis=self.testoutfile2)
+        
+        # Get the states from the second run
+        tb.open(self.testoutfile2)
+        states = tb.getcol('STATE_ID')
+        tb.close()
+
+        # All states should have been reverted to 0
+        self.assertTrue(np.all(states == 0))
         
     def test_select_scan(self):
         """ A selection of intents to replace can be made with scan """
