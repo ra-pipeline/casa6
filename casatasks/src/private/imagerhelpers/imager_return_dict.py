@@ -6,6 +6,8 @@ from casatools import image
 from casatasks import casalog
 ia = image()
 
+from collections import namedtuple
+
 
 class ImagingDict():
     """
@@ -57,6 +59,12 @@ class ImagingDict():
         self.residname = ''
         self.modelname = ''
         self.maskname = ''
+
+        # namedtuple works better than a dict here
+        # can do self.stopcode[0] or self.stopcode['major']
+        # or self.stopcode.major
+        StopCodes = namedtuple('StopCodes', ['major', 'minor'])
+        self.stopcode = StopCodes(major=None, minor=None)
 
         self._initialize()
 
@@ -388,13 +396,17 @@ class ImagingDict():
         deconvolution.
         """
 
+        print("inside has_converged")
+
         # TODO : Implement StopCode 3, 8
         # Note : For InteractiveClean, stopcode 3 is handled by the GUI for now
         # Stopcode 8 requires some work to figure out what nsigmathreshold is
         # and how it is calculated, so leaving that out for the moment.
         # NSigma is not exposed in the GUI as of 2023-12-15.
 
-        stopcode = 0
+        stopcode_maj = None
+        stopcode_min = None
+        stopcode = (stopcode_maj, stopcode_min)
         stopDescription = ''
 
         nmajordone = self.get_key('nmajordone')
@@ -435,21 +447,23 @@ class ImagingDict():
         # This is NON-STANDARD, but the user will mostly see the
         # message and not the return code, so it should be okay
         # (famous last words)
+        # Minor cycle stop codes
         if stop_on_cycleniter and cycleniter <= 0:
-            stopcode = 11
+            stopcode_min = 1
             stopDescription = 'Reached the cycle iteration limit'
 
-        if use_masksum == 0:
-            stopcode = 7
-            stopDescription = 'Zero mask'
-        elif niterleft<=0:
-            stopcode = 1
+        # Major cycle stopcodes
+        if niterleft<=0:
+            stopcode_maj = 1
             stopDescription = 'Reached the iteration limit'
         elif _peakres <= threshold:
-            stopcode = 2
+            stopcode_maj = 2
             stopDescription = 'Reached global stopping threshold (within mask)'
+        elif use_masksum == 0:
+            stopcode_maj = 7
+            stopDescription = 'Zero mask'
         elif (nmajorleft != -1 and nmajorleft==0):
-            stopcode = 9
+            stopcode_maj = 9
             stopDescription = 'Reached the major cycle limit (nmajor)'
         # Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
         # TODO : If this is used to run iteration control for non-interactive clean, implement this
@@ -463,7 +477,11 @@ class ImagingDict():
 #            stopcode = 6
 #            stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
 
-        return  stopcode, stopDescription
+        self.stopcode = (stopcode_maj, stopcode_min)
+        print('stopcodes are ')
+        print(self.stopcode, stopDescription)
+
+        return  self.stopcode, stopDescription
 
 
 
