@@ -77,10 +77,12 @@ class SynthesisNormalizer
   // Copy out model to all pieces. Currently a No-Op.
   void scatterModel();
 
-  // Gather all part gridded weights and add them up.
+  // Gather all part gridded weights and add them up and store some 
+  // Briggs weighting factors in miscinfo
   void gatherWeightDensity();
   // Scatter summed gridded weights to all parts
-  void scatterWeightDensity();
+  // return the disk name if it exists of the sum gridded weights
+  string scatterWeightDensity();
 
   std::shared_ptr<SIImageStore> getImageStore();
   void setImageStore( SIImageStore* imstore );
@@ -108,6 +110,8 @@ protected:
                                            casacore::Bool useweightimage );
 
   void setPsfFromOneFacet();
+  //Merge the imageinfo from the part image weightdensities to the gathered weight density
+  void mergeWeightDensityInfo(casacore::Record &finalIminfo, const casacore::Record &partIminfo);
 
   /////////////// Member Objects
 
