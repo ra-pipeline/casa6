@@ -947,7 +947,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	if( (residual(tix)->getDefaultMask()=="") && hasPB()  && pblimit >= 0.0 )
 	  {copyMask(pb(),residual(tix));}
 
+    // CAS-13818 - Copy PB mask into restored image
+	if( (image(tix)->getDefaultMask()=="") && hasPB()  && pblimit >= 0.0 )
+	  {copyMask(pb(),image(tix));}
+
 	if( pblimit <0.0 && (residual(tix)->getDefaultMask()).matches("mask0") ) removeMask( residual(tix) );
+    // CAS-13818
+	if( pblimit <0.0 && (image(tix)->getDefaultMask()).matches("mask0") ) removeMask( image(tix) );
 
       }
   }
@@ -1058,6 +1064,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     calculateAlphaBeta("image");
  
   }// restore
+
+
+
+
 
   void SIImageStoreMultiTerm::calculateAlphaBeta(String imtype)
   {
