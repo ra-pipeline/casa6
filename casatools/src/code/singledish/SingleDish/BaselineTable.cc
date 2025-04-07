@@ -182,17 +182,24 @@ uint BaselineTable::getBaselineType(uInt irow, uInt ipol) const
 
 int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
 {
-  if (bltype == BaselineType_kSinusoid) {
-    Matrix<Int> fparsin = fparCol_.get(irow);
-   return static_cast<int>(max(fparsin.row(ipol)));
-  }
+  auto fpar = fparCol_.get(irow);  // Get the stored data
 
-  Vector<Int> fpar = fparCol_.get(irow);
-  return static_cast<int>(fpar[ipol]);
+  if (fpar.ndim() == 2) {  // If it is a matrix
+    Matrix<Int> fpar_data = fpar;
+
+    if (bltype == BaselineType_kSinusoid)
+      return static_cast<int>(max(fpar_data.row(ipol)));
+    
+    auto res = static_cast<int>(fpar_data.row(ipol)[0]);
+    return res;
+  } 
+  else {  // If it is a vector
+    Vector<Int> fpar_data = fpar;
+    return static_cast<int>(fpar_data[ipol]);
+  }
 }
 
-std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol, 
-                                                    bool* nonconforming) const
+std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol) const
 {
   // To retrieve number of waves array
   Matrix<Int> fparsin = fparCol_.get(irow);
@@ -207,8 +214,6 @@ std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol,
   // No 0s found return vector as it is
   if (it == preprocess.end()) return preprocess;
 
-  // Set a flag for nonconforming shape
-  *nonconforming = true;
   // Return the subvector up to (but not including) the first 0
   return std::vector<size_t>(preprocess.begin(), it);
 }

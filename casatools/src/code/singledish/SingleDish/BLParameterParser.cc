@@ -322,6 +322,7 @@ void BLTableParser::parse()
   uInt const npol = 2;
   size_t nrow = bt_->nrow();
   std::map<string, std::map<double, uInt> > sorted;
+
   for (uInt irow = 0; irow < nrow; ++irow) {
     stringstream ss;
     ss << bt_->getSpw(irow) << "," 
@@ -330,8 +331,10 @@ void BLTableParser::parse()
     sorted[ss.str()][bt_->getTime(irow)] = irow;
     for (uInt ipol = 0; ipol < npol; ++ipol) {
       if (!bt_->getApply(irow, ipol)) continue;
+
       LIBSAKURA_SYMBOL(LSQFitType) curr_type_idx = 
-	static_cast<LIBSAKURA_SYMBOL(LSQFitType)>(bt_->getBaselineType(irow, ipol));
+                      static_cast<LIBSAKURA_SYMBOL(LSQFitType)>
+                      (bt_->getBaselineType(irow, ipol));
       bool new_type = true;
       for (size_t i = 0; i < baseline_types_.size(); ++i){
         if (curr_type_idx == baseline_types_[i]){
@@ -339,6 +342,7 @@ void BLTableParser::parse()
           break;
         }
       }
+      
       if (new_type) baseline_types_.push_back(curr_type_idx);
       // update max_orders_
       size_t curr_order = GetTypeOrder(curr_type_idx, irow, ipol);
@@ -465,56 +469,59 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
 */
 
 void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol, 
-                                         bool &apply,
-                                         Vector<double> &coeff,
-                                         Vector<size_t> &boundary,
-                                         std::vector<bool> &masklist,
-                                         BLParameterSet &bl_param)
+                                          bool &apply,
+                                          Vector<double> &coeff,
+                                          Vector<size_t> &boundary,
+                                          std::vector<bool> &masklist,
+                                          BLParameterSet &bl_param)
 {
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
+
   size_t const type = bt_->getBaselineType(idx, ipol);
   bl_param.baseline_type = type;
+
   Vector<Int> fpar(bt_->getFuncParam(idx)[0]);
-  Vector<float> tmp_result_sinusoid(bt_->getResult(idx).row(ipol));
+  /*
+  The apply mode may have polarizations with different baseline
+  To avoid the confusion and unify code, the coeff will be resized in all cases
+  */
+  Vector<float> tmp_result(bt_->getResult(idx).row(ipol));
   size_t coeff_size = 0;
+
   switch (type) {
   case BaselineType_kPolynomial:
   case BaselineType_kChebyshev:
     bl_param.order = fpar[ipol];
-    coeff.resize(bl_param.order + 1);
-    convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));
-    break;
+    coeff_size = bl_param.order + 1;
+  break;
+
   case BaselineType_kCubicSpline:
     bl_param.npiece = fpar[ipol];
     boundary.resize(bl_param.npiece + 1);
     convertArray(boundary, Vector<float>(bt_->getFuncFParam(idx).row(ipol)));
-    coeff.resize(bl_param.npiece * 4);
-    convertArray(coeff, Vector<float>(bt_->getResult(idx).row(ipol)));    
-    break;
+    coeff_size = bl_param.npiece * 4;
+  break;
+
   case BaselineType_kSinusoid:
-      bl_param.nwave = bt_->getFParSinusoid(idx, ipol, &bl_param.sin_nonconforming);
-      if (bl_param.nwave[0] == 0)
-        coeff_size = bl_param.nwave.size() * 2 - 1;
-      else
-        coeff_size = bl_param.nwave.size() * 2;
-      
-      // Resize coeff to prepare array
-      coeff.resize(coeff_size, true);
-      // If the wave numbers array had 0s any place other than first
-      // it is needed to cut off zeros in the coeff array
-      if (bl_param.sin_nonconforming == true) {
-        tmp_result_sinusoid.resize(coeff_size, true);
-      }
-      convertArray(coeff, tmp_result_sinusoid);
-      // Reset flag
-      bl_param.sin_nonconforming = false;
-      break;
+    bl_param.nwave = bt_->getFParSinusoid(idx, ipol);
+    if (bl_param.nwave[0] == 0)
+      coeff_size = bl_param.nwave.size() * 2 - 1;
+    else
+      coeff_size = bl_param.nwave.size() * 2;
+  break;
   default:
     throw(AipsError("Unsupported baseline type."));
   }
+  // Resize coeff to prepare array
+  coeff.resize(coeff_size);
+  // If there are 0s any place other than first
+  // Cut off zeros in the coeff array
+  if (tmp_result.size() > coeff_size)
+    tmp_result.resize(coeff_size, true);
+  convertArray(coeff, tmp_result);
+
   masklist = bt_->getMask(idx, ipol);
 }
-
 
 } //# NAMESPACE CASA - END
