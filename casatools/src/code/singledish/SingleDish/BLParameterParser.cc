@@ -469,11 +469,11 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
 */
 
 void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol, 
-                                          bool &apply,
-                                          Vector<double> &coeff,
-                                          Vector<size_t> &boundary,
-                                          std::vector<bool> &masklist,
-                                          BLParameterSet &bl_param)
+                                         bool &apply,
+                                         Vector<double> &coeff,
+                                         Vector<size_t> &boundary,
+                                         std::vector<bool> &masklist,
+                                         BLParameterSet &bl_param)
 {
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
