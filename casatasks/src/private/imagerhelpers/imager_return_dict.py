@@ -63,8 +63,8 @@ class ImagingDict():
         # namedtuple works better than a dict here
         # can do self.stopcode[0] or self.stopcode['major']
         # or self.stopcode.major
-        StopCodes = namedtuple('StopCodes', ['major', 'minor'])
-        self.stopcode = StopCodes(major=None, minor=None)
+        self.StopCodes = namedtuple('StopCodes', ['major', 'minor'])
+        self.stopcode = self.StopCodes(major=0, minor=0)
 
         self._initialize()
 
@@ -384,7 +384,7 @@ class ImagingDict():
         return peakres
 
 
-    def has_converged(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, masksum=None, peakres=None):
+    def check_convergence(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, masksum=None, peakres=None):
         """
         Check stopping criteria for convergence, based on the criteria specified here -
         https://casadocs.readthedocs.io/en/stable/notebooks/synthesis_imaging.html#Returned-Dictionary
@@ -396,17 +396,14 @@ class ImagingDict():
         deconvolution.
         """
 
-        print("inside has_converged")
-
         # TODO : Implement StopCode 3, 8
         # Note : For InteractiveClean, stopcode 3 is handled by the GUI for now
         # Stopcode 8 requires some work to figure out what nsigmathreshold is
         # and how it is calculated, so leaving that out for the moment.
         # NSigma is not exposed in the GUI as of 2023-12-15.
 
-        stopcode_maj = None
-        stopcode_min = None
-        stopcode = (stopcode_maj, stopcode_min)
+        stopcode_maj = 0
+        stopcode_min = 0
         stopDescription = ''
 
         nmajordone = self.get_key('nmajordone')
@@ -477,9 +474,8 @@ class ImagingDict():
 #            stopcode = 6
 #            stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
 
-        self.stopcode = (stopcode_maj, stopcode_min)
-        print('stopcodes are ')
-        print(self.stopcode, stopDescription)
+        # Cast as namedtuple
+        self.stopcode = self.StopCodes(major=stopcode_maj, minor=stopcode_min)
 
         return  self.stopcode, stopDescription
 

@@ -383,7 +383,7 @@ class gclean:
         self.global_imdict = ImagingDict()
         self.current_imdict = ImagingDict()
         self._major_done = 0
-        self.hasit = False # Convergence flag
+        self.hasit = (0,0) # Convergence flag
         self._has_restored = False
 
         self.stopdescription = '' # Convergence flag
@@ -616,7 +616,7 @@ class gclean:
                     self.global_imdict.returndict = self.current_imdict.returndict
 
                     ## Initial call where niterleft and nmajorleft are same as original input values.
-                    self.hasit, self.stopdescription = self.global_imdict.has_converged(self._niter, self._threshold, self._nmajor)
+                    self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor)
 
                     self.current_imdict.returndict['stopcode'] = self.hasit
                     self.current_imdict.returndict['stopDescription'] = self.stopdescription
@@ -629,7 +629,7 @@ class gclean:
                     # Check for mask update - peakres + masksum
                     _peakres, _masksum = self._update_peakres()
 
-                    self.hasit, self.stopdescription = self.global_imdict.has_converged(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
+                    self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
 
                     #self.global_imdict.returndict['stopcode'] = self.hasit
                     #self.global_imdict.returndict['stopDescription'] = self.stopdescription
@@ -638,7 +638,7 @@ class gclean:
                     #self.current_imdict.returndict['stopDescription'] = self.stopdescription
 
                     # Has not, i.e., not converged
-                    if self.hasit ==0 :
+                    if not any(self.hasit):
                         use_cycleniter, cyclethreshold = self._calc_deconv_controls(self.current_imdict, self._niter, self._threshold, self._cycleniter)
 
                         # Run the minor cycle
@@ -683,15 +683,14 @@ class gclean:
 
                         # Use global imdict for convergence check
                         if deconv_ret['stopcode'] == 7:   ## Tell the convergence checker that the mask is zero and iterations were skipped
-                            self.hasit, self.stopdescription = self.global_imdict.has_converged(self._niter, self._threshold, self._nmajor, masksum=0)
+                            self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=0)
                         else:
-                            self.hasit, self.stopdescription = self.global_imdict.has_converged(self._niter, self._threshold, self._nmajor, cycleniter=cycleniterleft)
-
+                            self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, cycleniter=cycleniterleft)
 
                     self.global_imdict.returndict['stopcode'] = self.hasit
                     self.global_imdict.returndict['stopDescription'] = self.stopdescription
 
-                    if not self.hasit and self._usemask == 'auto-multithresh':
+                    if not any(self.hasit) and self._usemask == 'auto-multithresh':
                         # If we haven't converged, run deconvolve to update the mask
                         # Note : This is only necessary if using auto-multithresh. If using the interactive viewer to draw, the mask gets updated as the regions
                         # are added or removed in the interactive viewer.
@@ -731,7 +730,7 @@ class gclean:
 
     def __decrement_counts( self ):
         ## Update niterleft and nmajorleft now.
-        if self.hasit == 0:  ##If not yet converged.
+        if not any (self.hasit):  ##If not yet converged.
             if self._nmajor != -1:   ## If -1, don't touch it.
                 self._nmajor = self._nmajor - 1
                 if self._nmajor<0:   ## Force a floor
