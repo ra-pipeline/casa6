@@ -333,8 +333,8 @@ void BLTableParser::parse()
       if (!bt_->getApply(irow, ipol)) continue;
 
       LIBSAKURA_SYMBOL(LSQFitType) curr_type_idx = 
-                      static_cast<LIBSAKURA_SYMBOL(LSQFitType)>
-                      (bt_->getBaselineType(irow, ipol));
+        static_cast<LIBSAKURA_SYMBOL(LSQFitType)>
+        (bt_->getBaselineType(irow, ipol));
       bool new_type = true;
       for (size_t i = 0; i < baseline_types_.size(); ++i){
         if (curr_type_idx == baseline_types_[i]){
