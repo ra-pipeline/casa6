@@ -60,8 +60,8 @@ density normalization scale.
             <value>-1.0</value>
         </param>
         <param name="lowpassfiltersd" type="bool">
-<shortdescription>Filter out the high spatial frequencies of the SD image</shortdescription>  
-<description>Filter out the high spatial frequencies of the SD image
+<shortdescription>Filter out the high spatial frequencies of the SD image. Only used if method=&quot;casa&quot;</shortdescription>  
+<description>Filter out the high spatial frequencies of the SD image. Used only if method=&quot;casa&quot;.
                           Default: False
 
                           If True the high spatial frequency in the SD
@@ -70,9 +70,43 @@ density normalization scale.
                           Any data outside the maximum uv distance
                           that the SD has illuminated  is filtered
                           out.
-</description>
+                      </description>
             <value>False</value>
         </param>
+
+        <param name="method" type="string">
+            <shortdescription>Implementation of feather to use. Exactly one of &quot;casa&quot; or &quot;astroviper&quot;.</shortdescription>
+            <description>Implementation of feather to use. Exactly one of &quot;casa&quot; or &quot;astroviper&quot;. If &quot;casa&quot;, the CASA 6 version of feather is used. If &quot;astroviper&quot;, the new astroviper version is used.
+                Example: astroviper
+                <value>casa</value>
+            </description>
+        </param>
+
+        <param name="outformat" type="string">
+            <shortdescription>Format of output image. Exactly one of &quot;casa&quot; or &quot;zarr&quot;.</shortdescription>
+            <description>Format of output image. Exactly one of &quot;casa;&quot; or &quot;zarr;&quot;. Used only if method=&quot;astroviper&quot;; only a CASA format image will be written if version=&quot;casa&quot;.
+                Example: zarr
+                <value>casa</value>
+            </description>
+        </param>
+
+        <param name="cores" type="int">
+            <shortdescription>Number of cores for multithreading if method=&quot;astroviper&quot;.</shortdescription>
+            <description>Number of cores for multithreading if method=&quot;astroviper&quot;. Not used otherwise. Must be positive.
+                Example: 4
+                <value>2</value>
+            </description>
+        </param>
+
+         <param name="maxmem" type="int">
+            <shortdescription>Maximum memory in GB to be allocated to each thread if method=&quot;astroviper&quot;.</shortdescription>
+            <description>Maximum memory in GB to be allocated to each thread if version=&quot;astroviper&quot;. Not used otherwise. Must be positive.
+                Example: 16
+                <value>8</value>
+            </description>
+        </param>
+
+            
     </input>
 
 <example>
