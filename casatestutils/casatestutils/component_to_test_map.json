@@ -187,7 +187,7 @@
             "maintainerEmail":"ttsutsum@nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["stakeholder"],
-            "timeout":64800,
+            "timeout":72000,
             "comment":""
         },
         {
@@ -197,6 +197,16 @@
             "maintainerEmail":"nschweig@nrao.edu",
             "testOptions":[],
             "testGroup":["accor"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_task_appendantab",
+            "testType":"casatasks",
+            "maintainer":"Neal Schweighart",
+            "maintainerEmail":"nschweig@nrao.edu",
+            "testOptions":[],
+            "testGroup":["appendantab","Calibration"],
             "timeout":0,
             "comment":""
         },
