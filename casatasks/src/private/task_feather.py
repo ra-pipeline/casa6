@@ -3,7 +3,10 @@ import os
 from casatools import imager
 from casatasks import casalog
 
-def feather(imagename=None,highres=None,lowres=None, sdfactor=None, effdishdiam=None, lowpassfiltersd=None):
+def feather(
+    imagename=None,highres=None,lowres=None, sdfactor=None, effdishdiam=None,
+    lowpassfiltersd=None, method=None, outformat=None, ncores=None, maxmem=None 
+):
         """ Feathering: Combine two images using the Fourier Addition:
         
         The algorithm converts each image to the gridded visibility
@@ -13,28 +16,86 @@ def feather(imagename=None,highres=None,lowres=None, sdfactor=None, effdishdiam=
         The two images must be on the same grid and have the same
         flux density normalization scale.
 
-        Keyword arguments:
-        imagename -- Name of output feathered image
-                default: none; example: imagename='orion_combined'
-        highres -- Name of high resolution (interferometer) image
-                default: none; example: imagename='orion_vla.im'
-             This image is often a clean image obtained from synthesis
-                observations.
-        lowres -- Name of low resolution (single dish) image
-                default: none; example: imagename='orion_gbt.im'
-             This image is often a image from a single-dish observations
-                or a clean image obtained from a lower resolution synthesis
-                observations.
+        Parameter Details
+        Detailed descriptions of each function parameter
+
+        imagename (string='') - Name of output feathered image
+            Default: none
+            Example: imagename=’orion_combined.im’
+        highres (path) - Name of high resolution (interferometer) image
+            Default: none
+            Example: imagename=’orion_vla.im’
+        lowres (path) - Name of low resolution (single dish) image
+            Default: none
+            Example: imagename=’orion_gbt.im’
+        sdfactor (double=1.0) - Value by which to scale the Single Dish image.
+            Default: 1.0
+            Basically modifying the flux scale of the SD image
+        effdishdiam (double=-1.0) - New effective SingleDish diameter to use in m
+            Default: -1.0 (leave as is)
+            Obviously one can only reduce the dish
+            effective dish diameter in feathering.
+        lowpassfiltersd (bool=False) - Filter out the high spatial frequencies of the
+            SD image. Used only if method=”casa”.
+            Default: False
+                If True the high spatial frequency in the SD image is rejected.
+                Any data outside the maximum uv distance
+                that the SD has illuminated is filtered
+                out.
+        method (string='casa') - Implementation of feather to use. Exactly one of
+            “casa” or “astroviper”. If “casa”, the CASA 6 version of feather is used.
+            If “astroviper”, the new astroviper version is used.
+            Example: astroviper
+        outformat (string='casa') - Format of output image. Exactly one of “casa;” or
+            “zarr;”. Used only if method=”astroviper”; only a CASA format image will
+            be written if version=”casa”.
+            Example: zarr
+        ncores (int=2) - Number of cores for multithreading if method=”astroviper”. Not
+            used otherwise. Must be positive.
+            Example: 4
+        maxmem (int=8) - Maximum memory in GB to be allocated to each thread if
+            version=”astroviper”. Not used otherwise. Must be positive.
+            Example: 16
 
         """
         casalog.origin('feather')
-
-        imFea=imager( )
-        try:
+        if method.lower() == "casa":
+            imFea=imager( )
+            try:
                 imFea.setvp(dovp=True)
                 imFea.setsdoptions(scale=sdfactor)
                 imFea.feather(image=imagename,highres=highres,lowres=lowres,
                               effdishdiam=effdishdiam,  lowpassfiltersd=lowpassfiltersd)
-        finally:
+            finally:
                 imFea.done( )
                 del imFea
+        elif method.lower() == "astroviper":
+            try:
+                viper_client = None
+                import traceback
+                from astroviper.imaging import feather as avfeather
+                from toolviper.dask.client import local_client
+                log_params = {'log_level':'DEBUG'}
+                worker_log_params = {'log_level':'DEBUG'}
+                viper_client = local_client(
+                    cores=ncores, memory_limit=f"{maxmem}GiB",
+                    log_params=log_params, worker_log_params=worker_log_params
+                )
+                #viper_client = local_client(serial_execution=True)
+            except ModuleNotFoundError as exc:
+                tb = traceback.format_exc()
+                raise(
+                    RuntimeError(
+                        str(exc) + 
+                        " astroviper must be installed to use this version of feather\n"
+                        + tb
+                    )
+                )
+            finally:
+                if viper_client:
+                    viper_client.shutdown()
+        else:
+            raise ValueError(
+                f"Value method={method} not supported; method must be either "
+                "'casa' or 'astroviper'"
+            )

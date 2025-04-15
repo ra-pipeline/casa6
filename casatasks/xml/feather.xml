@@ -90,20 +90,20 @@ density normalization scale.
             <value>casa</value>
         </param>
 
-        <param name="cores" type="int">
+        <param name="ncores" type="int">
             <shortdescription>Number of cores for multithreading if method=&quot;astroviper&quot;.</shortdescription>
             <description>Number of cores for multithreading if method=&quot;astroviper&quot;. Not used otherwise. Must be positive.
-                Example: 4
             </description>
             <value>2</value>
+            <example>4</example>
         </param>
 
-         <param name="maxmem" type="int">
+         <param name="maxmem" type="double">
             <shortdescription>Maximum memory in GB to be allocated to each thread if method=&quot;astroviper&quot;.</shortdescription>
             <description>Maximum memory in GB to be allocated to each thread if version=&quot;astroviper&quot;. Not used otherwise. Must be positive.
-                Example: 16
             </description>
-            <value>8</value>
+            <value>8.0</value>
+            <example>16.0</example>
         </param>
 
             
