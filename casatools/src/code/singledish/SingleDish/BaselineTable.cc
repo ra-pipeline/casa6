@@ -184,6 +184,7 @@ int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
 {
   auto fpar = fparCol_.get(irow);  // Get the stored data
 
+  assert(fpar.ndim() == 1 || fpar.ndim() == 2);
   if (fpar.ndim() == 2) {  // If it is a matrix
     Matrix<Int> fpar_data = fpar;
 
