@@ -277,11 +277,11 @@ protected:
 
 	std::unique_ptr<const DataIterator> data_iterator;
 
-	const casacore::Bool use_data_weights;
+	casacore::Bool use_data_weights;
 
 	std::unique_ptr<const WeightsIterator> weights_iterator;
 
-	const casacore::Bool omit_flagged_data;
+	casacore::Bool omit_flagged_data;
 
 	std::unique_ptr<const MaskIterator> mask_iterator;
 
