@@ -29,7 +29,7 @@ import numpy as np
 from datetime import datetime, timedelta
 
 import casatools
-from casatasks import applycal, mstransform, gaincal, casalog, clearcal, defintent
+from casatasks import applycal, mstransform, gaincal, casalog, clearcal, bandpass, defintent
 from casatasks.private.callibrary import callibrary
 tb = casatools.table()
 calibrater = casatools.calibrater
@@ -249,7 +249,7 @@ class applycal_test(unittest.TestCase):
         shutil.rmtree('cl_fldmap_test.Gf0', ignore_errors=True)
         shutil.rmtree('cl_fldmap_test.Gf01', ignore_errors=True)
         shutil.rmtree('cl_dupl_intents.ms', ignore_errors=True)
-        shutil.rmtree('cl_dupl_intents.ms.G0', ignore_errors=True)
+        shutil.rmtree('cl_dupl_intents.ms.B0', ignore_errors=True)
         caldata = [tCal,gCal,altCal,callibfile,vlbaGCCal]
         for ff in caldata:
             if os.path.exists(ff):
@@ -570,34 +570,34 @@ class applycal_test(unittest.TestCase):
                   intent='OBS_TARGET,SCAN12',mode='set',scan='12')
 
         # make a gain table from scan 2 to apply to all below
-        G0=clDuplIntentsMS+'.G0'
-        g=gaincal(vis=clDuplIntentsMS,caltable=G0,
-                  field='0',scan='2',solint='inf',refant='0',smodel=[1,0,0,0])
+        B0=clDuplIntentsMS+'.B0'
+        b=bandpass(vis=clDuplIntentsMS,caltable=B0,
+                   field='0',scan='2',solint='inf',refant='0',smodel=[1,0,0,0])
 
         # callibrary tool for making callibrarys below
         clib=callibrary()
 
         # A trivially-specified (no field-,intent-,spw-specificity) callibrary
         #  corrects everything, via simplest possible cal library
-        #print('simple----------------------')
+        print('simple----------------------')
         clib.clear()
         simpleCL=clDuplIntentsMS+'.simple.cl'
-        clib.add(caltable=G0,calwt=True,tinterp='linear')
+        clib.add(caltable=B0,calwt=True,tinterp='linear')
         clib.write(simpleCL)
         clearcal(vis=clDuplIntentsMS)
         applycal(vis=clDuplIntentsMS,scan='',intent='*CAL*,*OBS*',
                  docallib=True,callib=simpleCL,flagbackup=False)
         cdA=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phA=np.angle(np.mean(cdA))
-        #print('simple:',phA)
+        print('simple:',phA)
         self.assertTrue(np.isclose(phA,0.0,atol=0.001))   # should be better 0.057deg=0.001rad
 
         # An explicitly-specified (all fields,intents,spws) callibrary
         #  corrects everything, with explicitly-specified callibrary entry
-        #print('explicit----------------------')
+        print('explicit----------------------')
         clib.clear()
         explicitCL=clDuplIntentsMS+'.explicit.cl'
-        clib.add(caltable=G0,field='0,1',intent='*CAL*,*OBS*',spw='0,1',
+        clib.add(caltable=B0,field='0,1',intent='*CAL*,*OBS*',spw='0,1',
                  tinterp='linear',calwt=True)
         clib.write(explicitCL)
         clearcal(vis=clDuplIntentsMS)
@@ -605,21 +605,21 @@ class applycal_test(unittest.TestCase):
                  docallib=True,callib=explicitCL,flagbackup=False)
         cdB=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phB=np.angle(np.mean(cdB))
-        #print('explicit:',phB,phB-phA)
+        print('explicit:',phB,phB-phA)
         self.assertTrue(np.isclose(phB,0.0,atol=0.001)) # should be better 0.057deg=0.001rad
         self.assertTrue(np.isclose(phA,phB,atol=1e-8))  # should be equal
 
         # A "fragmented" cal library, which includes field and
         #  intent-specific entries for spw 1
         # corrects everything, via multiple entries in cal library
-        #print('fragmented------------------------')
+        print('fragmented------------------------')
         clib.clear()
         fragmentedCL=clDuplIntentsMS+'.fragmented.cl'
-        clib.add(caltable=G0,field='0,1',intent='*CAL*,*OBS*',spw='0',
+        clib.add(caltable=B0,field='0,1',intent='*CAL*,*OBS*',spw='0',
                  tinterp='linear',calwt=True)
-        clib.add(caltable=G0,field='0',intent='*CAL*',spw='1',
+        clib.add(caltable=B0,field='0',intent='*CAL*',spw='1',
                  tinterp='linear',calwt=True)
-        clib.add(caltable=G0,field='1',intent='*OBS*',spw='1',
+        clib.add(caltable=B0,field='1',intent='*OBS*',spw='1',
                  tinterp='linear',calwt=True)
         clib.write(fragmentedCL)
         clearcal(vis=clDuplIntentsMS)
@@ -627,7 +627,7 @@ class applycal_test(unittest.TestCase):
                  docallib=True,callib=fragmentedCL,flagbackup=False)
         cdC=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phC=np.angle(np.mean(cdC))
-        #print('fragmented:',phC,phC-phA)
+        print('fragmented:',phC,phC-phA)
         self.assertTrue(np.isclose(phC,0.0,atol=0.001))  # should be better 0.057deg=0.001rad
         self.assertTrue(np.isclose(phA,phC,atol=1e-8))   # should be equal
 
@@ -638,12 +638,12 @@ class applycal_test(unittest.TestCase):
         #  field=1,spw=1 should pass unchanged
         # Because field=1,spw=1 are not corrected, average of
         #  everything will be non-optimal
-        #print('fragmentedGap------------------------')
+        print('fragmentedGap------------------------')
         clib.clear()
         fragmentedGapCL=clDuplIntentsMS+'.fragmentedGap.cl'
-        clib.add(caltable=G0,field='0,1',intent='*CAL*,*OBS*',spw='0',
+        clib.add(caltable=B0,field='0,1',intent='*CAL*,*OBS*',spw='0',
                  tinterp='linear',calwt=True)
-        clib.add(caltable=G0,field='0',intent='*CAL*',spw='1',
+        clib.add(caltable=B0,field='0',intent='*CAL*',spw='1',
                  tinterp='linear',calwt=True)
         clib.write(fragmentedGapCL)
         # clearcal(vis=clDuplIntentsMS)  no clearcal, so pass-thru data gets reset to DATA!
@@ -653,7 +653,7 @@ class applycal_test(unittest.TestCase):
         # average of corrected and uncorrected data:
         cdD=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phD=np.angle(np.mean(cdD))
-        #print('fragmentedGap mixed:',phD)
+        print('fragmentedGap mixed:',phD)
         self.assertFalse(np.isclose(phD,0.0,atol=0.01))  # i.e., should be worse than 0.57deg=0.01rad
 
         # Excluding the un-corrected slice, average of corrected data is ideal:
@@ -661,7 +661,7 @@ class applycal_test(unittest.TestCase):
         st=tb.query('DATA_DESC_ID==0 || (DATA_DESC_ID==1 && FIELD_ID==0)')
         cdE=st.getcol('CORRECTED_DATA')[0::3,:,:]
         phE=np.angle(np.mean(cdE))
-        #print('fragmentedGap good:',phE)
+        print('fragmentedGap good:',phE)
         self.assertTrue(np.isclose(phE,0.0,atol=0.0001))  # should be better than 0.0057deg=1e-4rad
 
         # Average of the uncorrected data only:
@@ -669,7 +669,7 @@ class applycal_test(unittest.TestCase):
         st=tb.query('DATA_DESC_ID==1 && FIELD_ID==1')
         cdF=st.getcol('CORRECTED_DATA')[0::3,:,:]
         phF=np.angle(np.mean(cdF))
-        #print('fragmentedGap bad:',phF)
+        print('fragmentedGap bad:',phF)
         self.assertFalse(np.isclose(phF,0.0,atol=0.1))   # should be worse than 5.7deg=0.1rad
 
                
