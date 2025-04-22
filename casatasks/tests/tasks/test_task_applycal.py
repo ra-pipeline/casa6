@@ -579,7 +579,7 @@ class applycal_test(unittest.TestCase):
 
         # A trivially-specified (no field-,intent-,spw-specificity) callibrary
         #  corrects everything, via simplest possible cal library
-        print('simple----------------------')
+        #print('simple----------------------')
         clib.clear()
         simpleCL=clDuplIntentsMS+'.simple.cl'
         clib.add(caltable=B0,calwt=True,tinterp='linear')
@@ -589,12 +589,12 @@ class applycal_test(unittest.TestCase):
                  docallib=True,callib=simpleCL,flagbackup=False)
         cdA=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phA=np.angle(np.mean(cdA))
-        print('simple:',phA)
+        #print('simple:',phA)
         self.assertTrue(np.isclose(phA,0.0,atol=0.001))   # should be better 0.057deg=0.001rad
 
         # An explicitly-specified (all fields,intents,spws) callibrary
         #  corrects everything, with explicitly-specified callibrary entry
-        print('explicit----------------------')
+        #print('explicit----------------------')
         clib.clear()
         explicitCL=clDuplIntentsMS+'.explicit.cl'
         clib.add(caltable=B0,field='0,1',intent='*CAL*,*OBS*',spw='0,1',
@@ -605,14 +605,14 @@ class applycal_test(unittest.TestCase):
                  docallib=True,callib=explicitCL,flagbackup=False)
         cdB=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phB=np.angle(np.mean(cdB))
-        print('explicit:',phB,phB-phA)
+        #print('explicit:',phB,phB-phA)
         self.assertTrue(np.isclose(phB,0.0,atol=0.001)) # should be better 0.057deg=0.001rad
         self.assertTrue(np.isclose(phA,phB,atol=1e-8))  # should be equal
 
         # A "fragmented" cal library, which includes field and
         #  intent-specific entries for spw 1
         # corrects everything, via multiple entries in cal library
-        print('fragmented------------------------')
+        #print('fragmented------------------------')
         clib.clear()
         fragmentedCL=clDuplIntentsMS+'.fragmented.cl'
         clib.add(caltable=B0,field='0,1',intent='*CAL*,*OBS*',spw='0',
@@ -627,7 +627,7 @@ class applycal_test(unittest.TestCase):
                  docallib=True,callib=fragmentedCL,flagbackup=False)
         cdC=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phC=np.angle(np.mean(cdC))
-        print('fragmented:',phC,phC-phA)
+        #print('fragmented:',phC,phC-phA)
         self.assertTrue(np.isclose(phC,0.0,atol=0.001))  # should be better 0.057deg=0.001rad
         self.assertTrue(np.isclose(phA,phC,atol=1e-8))   # should be equal
 
@@ -638,7 +638,7 @@ class applycal_test(unittest.TestCase):
         #  field=1,spw=1 should pass unchanged
         # Because field=1,spw=1 are not corrected, average of
         #  everything will be non-optimal
-        print('fragmentedGap------------------------')
+        #print('fragmentedGap------------------------')
         clib.clear()
         fragmentedGapCL=clDuplIntentsMS+'.fragmentedGap.cl'
         clib.add(caltable=B0,field='0,1',intent='*CAL*,*OBS*',spw='0',
@@ -653,7 +653,7 @@ class applycal_test(unittest.TestCase):
         # average of corrected and uncorrected data:
         cdD=getparam(clDuplIntentsMS,'CORRECTED_DATA')[0::3,:,:]
         phD=np.angle(np.mean(cdD))
-        print('fragmentedGap mixed:',phD)
+        #print('fragmentedGap mixed:',phD)
         self.assertFalse(np.isclose(phD,0.0,atol=0.01))  # i.e., should be worse than 0.57deg=0.01rad
 
         # Excluding the un-corrected slice, average of corrected data is ideal:
@@ -661,7 +661,7 @@ class applycal_test(unittest.TestCase):
         st=tb.query('DATA_DESC_ID==0 || (DATA_DESC_ID==1 && FIELD_ID==0)')
         cdE=st.getcol('CORRECTED_DATA')[0::3,:,:]
         phE=np.angle(np.mean(cdE))
-        print('fragmentedGap good:',phE)
+        #print('fragmentedGap good:',phE)
         self.assertTrue(np.isclose(phE,0.0,atol=0.0001))  # should be better than 0.0057deg=1e-4rad
 
         # Average of the uncorrected data only:
@@ -669,7 +669,7 @@ class applycal_test(unittest.TestCase):
         st=tb.query('DATA_DESC_ID==1 && FIELD_ID==1')
         cdF=st.getcol('CORRECTED_DATA')[0::3,:,:]
         phF=np.angle(np.mean(cdF))
-        print('fragmentedGap bad:',phF)
+        #print('fragmentedGap bad:',phF)
         self.assertFalse(np.isclose(phF,0.0,atol=0.1))   # should be worse than 5.7deg=0.1rad
 
                
