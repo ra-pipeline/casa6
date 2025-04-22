@@ -72,6 +72,14 @@ message (STATUS "CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS}")
 add_definitions(-DCASACORE_NEEDS_RETHROW)
 add_definitions(-DAIPS_DEBUG)
 
+# Add test coverage
+option (USE_GCOV "Enable coverage instrumentation" NO)
+if(USE_GCOV AND CMAKE_BUILD_TYPE MATCHES "Debug")
+  message (STATUS "Adding gcov instrumentation flags: shared, fPIC, coverage")
+  add_compile_options(-shared -fPIC --coverage)
+  link_libraries(gcov)
+endif()
+
 ## Check for dependencies
 
 # casacore dependency
