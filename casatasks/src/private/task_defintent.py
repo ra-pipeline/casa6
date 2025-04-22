@@ -202,7 +202,8 @@ def defintent(vis='', intent='', mode='append',
             # Check if thie intent already exists
             if newIntent in intents:
                 print("Intent already exists")
-                newState = intents.index(newIntent)
+                #newState = intents.index(newIntent)
+                newState = np.where(intents == newIntent)[0][-1]
             else:
                 tb.addrows(1)
                 intents = list(tb.getcol('OBS_MODE'))
