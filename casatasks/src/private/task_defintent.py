@@ -156,7 +156,8 @@ def defintent(vis='', intent='', mode='append',
         # Check if the intent already exists
         if intent in intents:
             print("Intent already exists")
-            newState = np.where(intents == intent)[0]
+            # there can be multiple indicies where the intent exists. Default to selecting the last
+            newState = np.where(intents == intent)[0][-1]
             #newState = [i for i in range(len(intents)) if intents[i]=='testintent']
         # If it doesn't add a row with the new intent
         else:
