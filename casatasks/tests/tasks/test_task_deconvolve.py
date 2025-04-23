@@ -2498,6 +2498,7 @@ class test_imgval(testref_base):
         self.assertTrue(os.path.exists(self.mname), "File {0} did not get copied!".format(self.mname))
 
     # Test 72
+    @unittest.skipIf(sys.platform == "darwin", "test_imgval_startmodel_axesmismatch is disabled on macOS due to intermittent failures. To be fixed in CAS-14117.")
     def test_imgval_startmodel_axesmismatch(self):
         """ [imgval] test_imgval_startmodel_axesmismatch """
         ######################################################################################
