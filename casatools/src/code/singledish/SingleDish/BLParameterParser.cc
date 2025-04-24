@@ -332,22 +332,21 @@ void BLTableParser::parse()
     for (uInt ipol = 0; ipol < npol; ++ipol) {
       if (!bt_->getApply(irow, ipol)) continue;
 
-      LIBSAKURA_SYMBOL(LSQFitType) curr_type_idx = 
-        static_cast<LIBSAKURA_SYMBOL(LSQFitType)>
-        (bt_->getBaselineType(irow, ipol));
+      auto curr_type = static_cast<LIBSAKURA_SYMBOL(LSQFitType)>
+                           (bt_->getBaselineType(irow, ipol));
       bool new_type = true;
       for (size_t i = 0; i < baseline_types_.size(); ++i){
-        if (curr_type_idx == baseline_types_[i]){
+        if (curr_type == baseline_types_[i]){
           new_type = false;
           break;
         }
       }
       
-      if (new_type) baseline_types_.push_back(curr_type_idx);
+      if (new_type) baseline_types_.push_back(curr_type);
       // update max_orders_
-      size_t curr_order = GetTypeOrder(curr_type_idx, irow, ipol);
-      if (curr_order > max_orders_[curr_type_idx]) {
-	      max_orders_[curr_type_idx] = curr_order;
+      size_t curr_order = GetTypeOrder(curr_type, irow, ipol);
+      if (curr_order > max_orders_[curr_type]) {
+	      max_orders_[curr_type] = curr_order;
       }
     }
   }
