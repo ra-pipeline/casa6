@@ -64,6 +64,15 @@ class test_base(unittest.TestCase):
         if (not os.path.exists(self.msfile)):
             shutil.copytree(os.path.join(datapath,self.msfile), self.msfile)
 
+    def setUp_FourAnts(self):
+        datadir = os.path.join('unittest', 'flagdata')
+        ms_Four_ants = 'Four_ants_3C286.ms'
+        self.msfile = ms_Four_ants
+
+        if (not os.path.exists(self.msfile)):
+            datapath_simple = ctsys.resolve(os.path.join(datadir, ms_Four_ants))
+            shutil.copytree(datapath_simple, ms_Four_ants)
+
     def createMMS(self, msfile, column='data', axis='auto',scans='',spws=''):
         '''Create MMSs for tests with input MMS'''
         prefix = msfile.rstrip('.ms')
@@ -366,6 +375,244 @@ class hanningsmooth_test2(test_base):
                     self.assertTrue(abs(CorData-Smoothed) < max, 
                                     'CorData=%s Smoothed=%s in row=%s pol=%s chan=%s'%(CorData,Smoothed,row,pol,chan))
 
+class hanningsmooth_test_skipspw(test_base):
+
+    def setUp(self):
+        self.setUp_FourAnts()
+
+    def tearDown(self):
+        if (os.path.exists(self.outputms)):
+            shutil.rmtree(self.outputms,ignore_errors=True)
+
+    def _compare_results(self, inpms, outms, smooth_spw, spw_sel=None):
+        # Loop over every 2nd row,pol and get the data for each channel
+        data_col = th.getVarCol(inpms, 'DATA')
+        corr_col = th.getVarCol(outms, 'DATA')
+        spwcolinp = th.getVarCol(inpms, 'DATA_DESC_ID')
+        spwcol = th.getVarCol(outms, 'DATA_DESC_ID')
+        nrows = len(corr_col)
+
+        max = 1e-05
+        inp_offset = 0
+        for i in range(1,nrows,2) :
+            row = 'r%s'%i
+            rowinp = 'r%s'%(i+inp_offset)
+            smoothed = False
+            if spwcol[row] in smooth_spw:
+                smoothed = True
+            if spw_sel is not None :
+                while spwcol[row] != spwcolinp[rowinp] :
+                    inp_offset += 1
+                    rowinp = 'r%s'%(i+inp_offset)
+            # polarization is 0-1
+            for pol in range(0,2) :
+                nchan = len(data_col[row][pol])
+                for chan in range(1,nchan-1) :
+                    # channels must start from second and end before the last
+                    data = data_col[rowinp][pol][chan]
+                    dataB = data_col[rowinp][pol][chan-1]
+                    dataA = data_col[rowinp][pol][chan+1]
+
+                    Smoothed = th.calculateHanning(dataB,data,dataA)
+                    CorData = corr_col[row][pol][chan]
+
+                    # Check the difference
+                    if not smoothed :
+                        if  not (abs(CorData-data) < max ) :
+                            self.assertTrue(abs(CorData-data) < max,
+                                            'CorData=%s data=%s in row=%s pol=%s chan=%s'%(CorData,data,row,pol,chan))
+                    else :
+                        if  not (abs(CorData-Smoothed) < max ) :
+                            self.assertTrue(abs(CorData-Smoothed) < max,
+                                            'CorData=%s Smoothed=%s in row=%s pol=%s chan=%s'%(CorData,Smoothed,row,pol,chan))
+
+    def test_smooth_spw_intvec(self):
+        '''hanningsmooth: Use vector integer parameter smooth_spw to select only some of the SPWs to be smoothed'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = [6,7,8,9]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw)
+
+    def test_smooth_spw_str(self):
+        '''hanningsmooth: Use string parameter smooth_spw to select only some of the SPWs to be smoothed'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = '6,7,8,9'
+        smooth_spw_intvec = [6,7,8,9]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw_intvec)
+
+    def test_smooth_spw_str_spaces(self):
+        '''hanningsmooth: Use string parameter smooth_spw with spaces to select only some of the SPWs to be smoothed'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = ' 6,7 ,8, 9'
+        smooth_spw_intvec = [6,7,8,9]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw_intvec)
+
+    def test_smooth_spw_str_default(self):
+        '''hanningsmooth: Use default empty parameter smooth_spw to select only some of the SPWs to be smoothed'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = ''
+        smooth_spw_intvec = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw_intvec)
+
+    def test_smooth_spw_str_range(self):
+        '''hanningsmooth: Use string parameter smooth_spw with range syntax to select only some of the SPWs to be smoothed'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = '6~8,13'
+        smooth_spw_intvec = [6,7,8,13]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw_intvec)
+
+    def test_smooth_spw_int(self):
+        '''hanningsmooth: Use string parameter smooth_spw with range syntax to select only some of the SPWs to be smoothed'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = 5
+        smooth_spw_intvec = [5]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw_intvec)
+
+    def test_smooth_spw_intvec_with_selection(self):
+        '''hanningsmooth: Use vector integer parameter smooth_spw to select only some of the SPWs to be smoothed. Additional selection is performed'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = [6,7,8,9]
+        spw_sel = '5,6,7,8,9,10'
+        spw_sel_intvec = [5,6,7,8,9,10]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, spw=spw_sel, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw, spw_sel_intvec)
+
+    def test_smooth_spw_intvec_with_selection_no_overlap(self):
+        '''hanningsmooth: Use vector integer parameter smooth_spw to select only some of the SPWs to be smoothed. Additional selection is performed which does not overlap'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = [1,2,3]
+        spw_sel = '7,8,9'
+        spw_sel_intvec = [7,8,9]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, spw=spw_sel, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw, spw_sel_intvec)
+
+    def test_smooth_spw_intvec_with_selection_gap(self):
+        '''hanningsmooth: Use vector integer parameter smooth_spw to select only some of the SPWs to be smoothed. Additional selection is performed, one non-overlapping SPW'''
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = [7,9]
+        spw_sel = '7,8,9'
+        spw_sel_intvec = [7,8,9]
+        hanningsmooth(vis=self.msfile, outputvis=self.outputms, spw=spw_sel, smooth_spw=smooth_spw)
+
+        # Should have all scratch columns in output
+        cd = th.getColDesc(self.outputms, 'DATA')
+        self.assertGreater(len(cd), 0, 'DATA column does not exist')
+        cc = th.getColDesc(self.outputms, 'CORRECTED_DATA')
+        self.assertGreater(len(cc), 0, 'CORRECTED_DATA does not exist')
+
+        # Compare results
+        self._compare_results(self.msfile, self.outputms, smooth_spw, spw_sel_intvec)
+
+    def test_smooth_spw_wrong_str_format(self):
+        '''hanningsmooth: check a wrongly format parameter throws'''
+
+
+        self.outputms = 'hanning_smooth_spw.ms'
+        smooth_spw = '6~8,bad'
+        with self.assertRaises(ValueError) :
+            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        smooth_spw = '6,,,8'
+        with self.assertRaises(ValueError) :
+            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        smooth_spw = '6, ,8'
+        with self.assertRaises(ValueError) :
+            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        smooth_spw = [3,4.5]
+        with self.assertRaises(ValueError) :
+            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        smooth_spw = 4.5
+        with self.assertRaises(ValueError) :
+            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        smooth_spw = {4:True, 5:False}
+        with self.assertRaises(AssertionError) :
+            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
+
+        smooth_spw = [3,'bad']
+        with self.assertRaises(AssertionError) :
+            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
 
 class Cleanup(test_base):
 
