@@ -140,12 +140,30 @@ tasks_to_suppress = ["plotms", "plotants"]
 # FUNCTIONS
 # =====================
 def convert_execfile(line):
+    """
+    Replace execfile calls for Python 3 compatibility.
+
+    Parameters:
+        line (str): A line of script code.
+
+    Returns:
+        str: Modified line with execfile replaced.
+    """
     if "execfile" in line:
         line = line.replace("execfile",'exec(open')
         line = line + ".read())"
     return line
 
 def comment_out_casa_builtins(line):
+    """
+    Comment out CASA built-in calls to avoid invocation in scripts.
+
+    Parameters:
+        line (str): A line of script code.
+
+    Returns:
+        str: Modified line, potentially commented out.
+    """
     patterns = [ r''' *(inp)''',r''' *(go)''',r''' *(help)''']
     for pattern in patterns:
         if extract_task(line) in casa_tasks:
@@ -207,6 +225,15 @@ def is_task_call(line):
     return False
 
 def indentation(line):
+    """
+    Compute the indentation level of a code line.
+
+    Parameters:
+        line (str): A line of script code.
+
+    Returns:
+        int: Number of leading spaces.
+    """
     spaces = 0
     active = True
     for char in line:
@@ -219,6 +246,16 @@ def indentation(line):
     return spaces
 
 def add_benchmarking(line,tasknum=0):
+    """
+    Insert benchmarking calls around a CASA task invocation.
+
+    Parameters:
+        line (str): A line containing a CASA task call.
+        tasknum (int): Sequential index of the task.
+
+    Returns:
+        str: The line wrapped with start and end timing calls.
+    """
     this_task = extract_task(line)
     indents = indentation(line)
     pre_string = ""
@@ -229,6 +266,15 @@ def add_benchmarking(line,tasknum=0):
     return before+line+after
 
 def suppress_for_benchmark(line):
+    """
+    Determine whether a CASA task call should be suppressed in benchmarking mode.
+
+    Parameters:
+        line (str): A line of script code.
+
+    Returns:
+        bool: True if the task should be suppressed; False otherwise.
+    """
     if is_task_call(line) == False:
         return False
     if extract_task(line) in tasks_to_suppress:
@@ -370,6 +416,17 @@ def loseTheJunk(line):
     return outline
 
 def addInteractivePause(outline):
+    """
+    Append an interactive pause after a CASA task call.
+
+    Prints the command and waits for user confirmation before continuing.
+
+    Parameters:
+        outline (str): The CASA command line.
+
+    Returns:
+        str: The line plus interactive prompt code.
+    """
     newoutline = outline
     indent = " "*indentation(outline)
     # Use a raw string for the print statement because outline could contain
@@ -379,6 +436,17 @@ def addInteractivePause(outline):
     return newoutline
 
 def addNonInteractivePause(outline):
+    """
+    Append a non-interactive pause for automated scripts.
+
+    Inserts a sleep call to allow GUI windows to render.
+
+    Parameters:
+        outline (str): The CASA command line.
+
+    Returns:
+        str: The line plus sleep code.
+    """
     newoutline = outline
     newoutline += "\ninp()\nprint('Pausing for 30 seconds...')\n"
     newoutline += "time.sleep(30)\n"

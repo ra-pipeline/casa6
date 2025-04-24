@@ -58,15 +58,18 @@ _tb2 = casatools.table()
 
 
 def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
-    '''
-    originally: compVarColTables(referencetab, testtab, varcol, tolerance=0.)
-    compare_CASA_variable_cols - Compare a variable column of two CASA tables.
-       @param referencetab  --> a reference table
-       @param testtab       --> a table to verify
-       @param varcol        --> the name of a variable column (str)
-       @param tolerance     --> Tolerance
-       @return: True if reference tab == test table else False
-    '''
+    """
+    Compare a variable column between two CASA tables within tolerance.
+
+    Parameters:
+        referencetab (str): Path to the reference CASA table.
+        testtab (str): Path to the test CASA table.
+        varcol (str): Name of the variable column to compare.
+        tolerance (float): Fractional tolerance for comparison.
+
+    Returns:
+        bool: True if all rows match within tolerance; False otherwise.
+    """
     logging.info("Comparing Column: {} within {} and {}".format(varcol,referencetab, testtab))
     logging.debug("Executing: compare_CASA_variable_cols(referencetab={},testtab={}, varcol={}, tolerance={})".format(referencetab, testtab, varcol, tolerance))
     retval = True
@@ -129,16 +132,22 @@ def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
     return retval
 
 def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mode="percentage", startrow = 0, nrow = -1, rowincr = 1):
-    '''
-    originally: testhelpers.compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percentage", startrow = 0, nrow = -1, rowincr = 1)
-    compare_CASA_tables - compare two CASA tables
-       @param referencetab - the table which is assumed to be correct
-       @param testtab - the table which is to be compared to referencetab
-       @param excludecols - list of column names which are to be ignored
-       @param tolerance - permitted fractional difference (default 0.001 = 0.1 percent)
-       @param mode - comparison is made as "percentage", "absolute", "phaseabsdeg" (for complex numbers = difference of the phases in degrees)
-       @return: True if reference tab == test table else False
-    '''
+    """
+    Compare two CASA tables column by column with optional tolerance and mode.
+
+    Parameters:
+        referencetab (str): Path to the reference CASA table.
+        testtab (str): Path to the test CASA table.
+        excludecols (list[str]): Columns to exclude from comparison.
+        tolerance (float): Permitted difference (fraction or absolute).
+        mode (str): "percentage", "absolute", or "phaseabsdeg".
+        startrow (int): First row index to compare.
+        nrow (int): Number of rows (-1 for all).
+        rowincr (int): Row increment step.
+
+    Returns:
+        bool: True if tables match within tolerance; False otherwise.
+    """
     logging.info("Comparing {} to {}".format(referencetab, testtab))
     logging.debug("Executing: compare_CASA_tables(referencetab = {}, testtab = {}, excludecols = {}, tolerance={}, mode={}, startrow = {}, nrow = {}, rowincr = {})".format(referencetab, testtab, excludecols, tolerance, mode, startrow, nrow , rowincr))
 
