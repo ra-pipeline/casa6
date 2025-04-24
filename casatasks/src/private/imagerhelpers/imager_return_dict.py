@@ -263,7 +263,7 @@ class ImagingDict():
 
 
 
-    def merge(self, tclean_dict: dict, deconv_dict: dict, key_path=[]) -> None:
+    def merge(self, tclean_dict: dict, deconv_dict: dict, key_path=[]) -> dict:
         """
         Merge the return dictionaries from tclean and deconvolve.
 
@@ -289,7 +289,43 @@ class ImagingDict():
         return merge_dict
 
 
-    def concat(self, dict1:dict, dict2:dict) -> None:
+    @staticmethod
+    def concat_multifield_deconv(dict1:dict, dict2:dict) -> dict:
+        """
+        Concatenate the two input deconvolve dictionaries. Each input
+        dictionary must be from an independent field ID, and must
+        have non-overlapping field IDs. If the field IDs overlap exactly,
+        then use ImagingDict.concat() instead.
+
+        Inputs:
+        dict1     The initial dictionary, dict
+        dict2     The input dictionary to append. dict
+
+        Returns:
+        appendix  The concatenated dictionary. dict
+        """
+
+        appendix = dict1.copy()
+        # All unique keys
+        dict_keys = list(dict1.keys()) + [key for key in dict2.keys() if key not in dict1.keys()]
+
+        for key in dict_keys:
+            if key in ['iterdone', 'nmajordone', 'interactiveiterdone']:
+                appendix[key] = dict1[key] + dict2[key]
+            elif 'summaryminor' in key:
+                # Concatenate the summaryminor dictionaries
+                for field in dict2[key].keys():
+                    if field not in appendix[key].keys():
+                        appendix[key][field] = dict2[key][field]
+            else:
+                # Just use the key from dict2
+                appendix[key] = dict2[key]
+
+
+        return appendix
+
+
+    def concat(self, dict1:dict, dict2:dict) -> dict:
         """
         Concatenate the two input dictionaries. The input dictionary must be a
         fully formed return dictionary from either `tclean` or `deconvolve`.

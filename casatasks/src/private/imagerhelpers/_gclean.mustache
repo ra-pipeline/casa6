@@ -49,6 +49,7 @@ import subprocess
 
 
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict
+from casatasks.private.imagerhelpers.input_parameters import ImagerParameters, sanitize_tclean_inputs
 from casatasks import deconvolve, tclean, imstat
 from casatasks import casalog
 
@@ -99,6 +100,53 @@ class gclean:
         self._exe_cmds.append( "deconvolve( %s )" % parameters )
         self._exe_cmds_per_iter[-1] += 1
         return deconvolve( *args, **kwargs )
+
+    def _deconv_over_fields(self, niter, restoration=False):
+        """
+        Loop over each field, deconvolve, merge the return dicts, all that good stuff.
+        The only configurable option here is self._niter, which is different depending
+        on whether we want to deconvolve (niter > 0) or update the mask (niter = 0), 
+        or restore (niter=0, restoration=True).
+
+        The niter passed in is tracked by self._niter for when we need to do deconvolution,
+        and is set to 0 otherwise.
+        """
+        # Loop over each image (outliers included) and deconvolve.
+        # This is not necessary for tclean, since we want a joint gridding of all the images
+        for fidx, fieldid in enumerate(self._paramlist.allimpars.keys()):
+            tmpiterpars = self._paramlist.iterpars
+            tmpdecpars = self._paramlist.alldecpars[fieldid]
+
+            deconv_ret = self._deconvolve(imagename=tmpdecpars['imagename'], startmodel=tmpdecpars['startmodel'],
+                                          deconvolver=tmpdecpars['deconvolver'], scales=tmpdecpars['scales'], nterms=tmpdecpars['nterms'],
+                                          smallscalebias=tmpdecpars['scalebias'], restoration=restoration, restoringbeam=tmpdecpars['restoringbeam'],
+                                          niter = niter, gain=tmpiterpars['loopgain'], threshold=tmpiterpars['threshold'], nsigma=tmpdecpars['nsigma'],
+                                          interactive = False, fullsummary=True, fastnoise=tmpdecpars['fastnoise'], usemask=tmpdecpars['usemask'],
+                                          mask = tmpdecpars['mask'], pbmask=tmpdecpars['pbmask'], sidelobethreshold=tmpdecpars['sidelobethreshold'],
+                                          noisethreshold=tmpdecpars['noisethreshold'], lownoisethreshold=tmpdecpars['lownoisethreshold'],
+                                          negativethreshold=tmpdecpars['negativethreshold'], smoothfactor=tmpdecpars['smoothfactor'],
+                                          minbeamfrac=tmpdecpars['minbeamfrac'], cutthreshold=tmpdecpars['cutthreshold'],
+                                          growiterations=tmpdecpars['growiterations'], dogrowprune=tmpdecpars['dogrowprune'],
+                                          verbose=tmpdecpars['verbose'])
+
+            if fidx == 0 and self._nfields > 1:
+                deconv_ret_merge = copy.deepcopy(deconv_ret)
+
+            # Since we are looping through field_id, deconvolve always thinks it's imaging field 0
+            # Fix this manually so when we do the concat below we are not over-writing records
+            if fidx > 0 and self._nfields > 1:
+                deconv_ret['summaryminor'][fidx] = deconv_ret['summaryminor'].pop(0)
+
+                # Concatenate the deconvolve return dicts
+                deconv_ret_merge = ImagingDict.concat_multifield_deconv(deconv_ret_merge, deconv_ret)
+
+        # Move the merged dict back to the original var name
+        if self._nfields > 1:
+            deconv_ret = copy.deepcopy(deconv_ret_merge)
+
+        return deconv_ret
+
+
 
     def _remove_tree( self, directory ):
         if os.path.isdir(directory):
@@ -337,7 +385,7 @@ class gclean:
         self._scales = scales
         self._restoringbeam = restoringbeam
         self._pbcor = pbcor
-        #self._outlierfile = outlierfile
+        self._outlierfile = outlierfile
         self._nterms = nterms
         self._exe_cmds = [ ]
         self._exe_cmds_per_iter = [ ]
@@ -385,6 +433,7 @@ class gclean:
         self._major_done = 0
         self.hasit = (0,0) # Convergence flag
         self._has_restored = False
+        self._nfields = 1
 
         self.stopdescription = '' # Convergence flag
         self._initial_mask_exists = False
@@ -400,6 +449,32 @@ class gclean:
         # XXX : We should ideally use quantities, but we are trying to
         # stick to "public API" funtions inside _gclean
         self._threshold_to_float()
+
+        self._paramlist = None
+        self._get_imager_parameters(locals())
+
+    def _get_imager_parameters(self, inpparams):
+        """
+        Initialize ImagerParameters object and set the parameters
+        """
+
+        # Drop unnecessary params
+        inpparams.pop('self')
+        inpparams.pop('schema')
+        inpparams.pop('history_filter')
+
+        # deal with parameters that are not the same name
+        inpparams, defparm = sanitize_tclean_inputs(inpparams)
+
+        bparm = {k: inpparams[k] if k in inpparams else defparm[k] for k in defparm.keys()}
+        self._paramlist = ImagerParameters(**bparm)
+
+        self._nfields = len(self._paramlist.allimpars.keys())
+
+        print(self._paramlist.allimpars.keys())
+
+        return self._paramlist
+
 
 
     def __add_per_major_items( self, tclean_ret, major_ret, chan_ret ):
@@ -583,23 +658,14 @@ class gclean:
                                               pointingoffsetsigdev=self._pointingoffsetsigdev, pblimit=self._pblimit, deconvolver=self._deconvolver, smallscalebias=self._smallscalebias, cyclefactor=self._cyclefactor,
                                               scales=self._scales, restoringbeam=self._restoringbeam, pbcor=self._pbcor, nterms=self._nterms, field=self._field, spw=self._spw, timerange=self._timerange, uvrange=self._uvrange,
                                               antenna=self._antenna, scan=self._scan, observation=self._observation, intent=self._intent, datacolumn=self._datacolumn, weighting=self._weighting, robust=self._robust,
-                                              npixels=self._npixels, interactive=False, niter=0, gain=self._gain, calcres=self._calcres, calcpsf=self._calcpsf, restoration=False, parallel=self._parallel, fullsummary=True)
-                                              # outlierfile = self._outlierfile,
+                                              npixels=self._npixels, interactive=False, niter=0, gain=self._gain, calcres=self._calcres, calcpsf=self._calcpsf, restoration=False, parallel=self._parallel, fullsummary=True,
+                                              outlierfile = self._outlierfile)
 
                     # Check if a mask from a previous run exists on disk
                     self._check_initial_mask()
 
-                    deconv_ret = self._deconvolve(imagename=self._imagename, startmodel=self._startmodel,
-                                                  deconvolver=self._deconvolver, scales=self._scales, nterms=self._nterms,
-                                                  smallscalebias=self._smallscalebias, restoration=False, restoringbeam=self._restoringbeam,
-                                                  niter = 0, gain=self._gain, threshold=self._threshold, nsigma=self._nsigma,
-                                                  interactive = False, fullsummary=True, fastnoise=self._fastnoise, usemask=self._usemask,
-                                                  mask = self._mask, pbmask=self._pbmask, sidelobethreshold=self._sidelobethreshold,
-                                                  noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
-                                                  negativethreshold=self._negativethreshold, smoothfactor=self._smoothfactor,
-                                                  minbeamfrac=self._minbeamfrac, cutthreshold=self._cutthreshold,
-                                                  growiterations=self._growiterations, dogrowprune=self._dogrowprune,
-                                                  verbose=self._verbose)
+                    # deconv args are parsed correctly inside this function
+                    deconv_ret = self._deconv_over_fields(niter=0)
 
                     # If no mask from a previous run exists, over-write the ones with zeros for the default mask
                     self._fix_initial_mask()
@@ -641,10 +707,8 @@ class gclean:
                     if not any(self.hasit):
                         use_cycleniter, cyclethreshold = self._calc_deconv_controls(self.current_imdict, self._niter, self._threshold, self._cycleniter)
 
-                        # Run the minor cycle
-                        deconv_ret = self._deconvolve(imagename=self._imagename, startmodel=self._startmodel,
-                                                  deconvolver=self._deconvolver, restoration=False,
-                                                  threshold=cyclethreshold, niter=use_cycleniter, gain=self._gain, fullsummary=True)
+                        # deconv args are parsed correctly inside this function
+                        deconv_ret = self._deconv_over_fields(niter=self._niter)
 
                         # Run the major cycle
                         tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
@@ -694,11 +758,9 @@ class gclean:
                         # If we haven't converged, run deconvolve to update the mask
                         # Note : This is only necessary if using auto-multithresh. If using the interactive viewer to draw, the mask gets updated as the regions
                         # are added or removed in the interactive viewer.
-                        self._deconvolve(imagename=self._imagename, startmodel=self._startmodel, deconvolver=self._deconvolver, restoration=False, threshold=self._threshold, niter=0,
-                                         nsigma=self._nsigma, fullsummary=True, fastnoise=self._fastnoise, usemask=self._usemask, mask='', pbmask=self._pbmask,
-                                         sidelobethreshold=self._sidelobethreshold, noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
-                                         negativethreshold=self._negativethreshold, smoothfactor=self._smoothfactor, minbeamfrac=self._minbeamfrac, cutthreshold=self._cutthreshold,
-                                         growiterations=self._growiterations, dogrowprune=self._dogrowprune, verbose=self._verbose)
+                        
+                        # deconv args are parsed correctly inside this function
+                        deconv_ret = self._deconv_over_fields(niter=0)
 
 
                 if len(self.global_imdict.returndict) > 0 and 'summaryminor' in self.global_imdict.returndict and sum(map(len,self.global_imdict.returndict['summaryminor'].values())) > 0:
@@ -817,14 +879,11 @@ class gclean:
                                lownoisethreshold=self._lownoisethreshold, negativethreshold=self._negativethreshold,
                                minbeamfrac=self._minbeamfrac, growiterations=self._growiterations, dogrowprune=self._dogrowprune,
                                minpercentchange=self._minpercentchange, fastnoise=self._fastnoise, savemodel=self._savemodel,
-                               maxpsffraction=self._maxpsffraction,
+                               maxpsffraction=self._maxpsffraction, outlierfile = self._outlierfile,
                                minpsffraction=self._minpsffraction, parallel=self._parallel, fullsummary=True )
 
 
-        deconv_ret = self._deconvolve(imagename=self._imagename,
-                                      deconvolver=self._deconvolver,
-                                      restoration=True, niter=0,
-                                      fullsummary=True)
+        deconv_ret = self._deconv_over_fields(niter=0, restoration=True)
 
         self._has_restored = True
 
