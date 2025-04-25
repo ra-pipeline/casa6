@@ -204,6 +204,7 @@ def defintent(vis='', intent='', mode='append',
                 print("Intent already exists")
                 #newState = intents.index(newIntent)
                 newState = np.where(intents == newIntent)[0][-1]
+                selectedIntents[i] = newState
             else:
                 tb.addrows(1)
                 intents = list(tb.getcol('OBS_MODE'))
