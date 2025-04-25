@@ -264,7 +264,7 @@ Multi-MS.
                             smooth_spw='' ; empty string: process all SPWs (like the default None)
 
 </description>
-        <type>string</type><type>stringVec</type><type>int</type><type>intVec</type>
+        <type>string</type><type>int</type><type>intVec</type>
         <value type="string"/>
     </param>
         
