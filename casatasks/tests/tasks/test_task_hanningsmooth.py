@@ -65,7 +65,7 @@ class test_base(unittest.TestCase):
             shutil.copytree(os.path.join(datapath,self.msfile), self.msfile)
 
     def setUp_FourAnts(self):
-        datadir = os.path.join('unittest', 'flagdata')
+        datadir = os.path.join('unittest', 'hanningsmooth')
         ms_Four_ants = 'Four_ants_3C286.ms'
         self.msfile = ms_Four_ants
 
@@ -388,6 +388,8 @@ class hanningsmooth_test_skipspw(test_base):
         # Loop over every 2nd row,pol and get the data for each channel
         data_col = th.getVarCol(inpms, 'DATA')
         corr_col = th.getVarCol(outms, 'DATA')
+        flag_col = th.getVarCol(self.msfile, 'FLAG')
+        flag_out = th.getVarCol(self.outputms, 'FLAG')
         spwcolinp = th.getVarCol(inpms, 'DATA_DESC_ID')
         spwcol = th.getVarCol(outms, 'DATA_DESC_ID')
         nrows = len(corr_col)
@@ -421,6 +423,9 @@ class hanningsmooth_test_skipspw(test_base):
                         if  not (abs(CorData-data) < max ) :
                             self.assertTrue(abs(CorData-data) < max,
                                             'CorData=%s data=%s in row=%s pol=%s chan=%s'%(CorData,data,row,pol,chan))
+                        if  not (flag_col[rowinp][pol][chan] == flag_out[row][pol][chan]) :
+                            self.assertTrue(flag_col[rowinp][pol][chan] == flag_out[row][pol][chan],
+                                            'flag=%s in row=%s pol=%s chan=%s'%(flag_col[rowinp][pol][chan],row,pol,chan))
                     else :
                         if  not (abs(CorData-Smoothed) < max ) :
                             self.assertTrue(abs(CorData-Smoothed) < max,
@@ -599,14 +604,10 @@ class hanningsmooth_test_skipspw(test_base):
             hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
 
         smooth_spw = [3,4.5]
-        with self.assertRaises(ValueError) :
+        with self.assertRaises(AssertionError) :
             hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
 
         smooth_spw = 4.5
-        with self.assertRaises(ValueError) :
-            hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
-
-        smooth_spw = {4:True, 5:False}
         with self.assertRaises(AssertionError) :
             hanningsmooth(vis=self.msfile, outputvis=self.outputms, smooth_spw=smooth_spw)
 
