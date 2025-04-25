@@ -147,11 +147,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	else if (decpars.algorithm==String("asp"))
 	  {
-      bool isSingle = false;
-      if (decpars.specmode == String("mfs"))
-        isSingle = true;
+            /*bool isSingle = false;
+            if (decpars.specmode == String("mfs"))
+              isSingle = true;
+            */
 
-	    itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
+            // CAS-13901 : When `deconvolve()` is called on a cube,
+            // `decpars.specmode` defaults to MFS here, since there is no way to
+            // specify specmode within deconvolve. Therefore `isSingle` is
+            // forced to False always.  The side-effect of this is that
+            // multi-plane MFS images will be slightly slowed down.
+
+            bool isSingle = false;
+            itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
 	else
 	  {
@@ -868,7 +876,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ///Something has to be done about what is done in SIIterBot_state::mergeMinorCycleSummary if it is needed
     //int nSummaryFields = SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
     //int nSummaryFields = SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
-    int nSummaryFields = !itsFullSummary ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    int nSummaryFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
 
     Matrix<Double> summaryminor(nSummaryFields,0);
     if(outRec.isDefined("summaryminor"))
