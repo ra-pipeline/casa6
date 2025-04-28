@@ -117,7 +117,7 @@ data_path = ctsys_resolve('stakeholder/alma/')
 # save the dictionaries of the metrics to files (per test)
 # mostly useful for the maintenance (updating the expected metric parameters based
 # on the current metrics)
-savemetricdict=True
+savemetricdict=False
 
 ## Base Test class with Utility functions
 class test_tclean_base(unittest.TestCase):
@@ -131,8 +131,8 @@ class test_tclean_base(unittest.TestCase):
         self.parallel = False
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
-        #self.expdict_jsonfile = data_path+'test_stk_alma_pipeline_imaging_exp_dicts.json'
-        self.expdict_jsonfile = '/stash/users/ttsutsum/casadev/stktests/almacalpol/testrunCasa666-4/'+'test_stk_alma_pipeline_imaging_exp_dicts_CAS14462.json'
+        self.expdict_jsonfile = data_path+'test_stk_alma_pipeline_imaging_exp_dicts.json'
+        #self.expdict_jsonfile = '/stash/users/ttsutsum/casadev/stktests/almacalpol/testrunCasa666-9-pipe46/'+'test_stk_alma_pipeline_imaging_exp_dicts_CAS14462_666-9.json'
         self.refversion='6.3.0.22'
 
     def tearDown(self):
@@ -5000,7 +5000,7 @@ class Test_polarization(test_tclean_base):
     # Test 15: calibrator polarization
     @stats_dict(test_dict)
     def test_cal_mfs_IQUV(self):
-
+        ''' polarized calibrator imaging - mfs IQUV '''
         test_name = self._testMethodName
         file_name = self.remove_prefix(test_name, 'test_')+'.iter'
         img = os.getcwd()+'/'+file_name+'1'
