@@ -67,6 +67,21 @@ class Defintent_tests(unittest.TestCase):
         self.assertTrue('testintent' != intents[-1])
         # Check that the states were written to the new value
         self.assertTrue(np.all(states==1))
+
+    def test_multi_append(self):
+        """ Test that multiple consecutive appends still change the data. bug noticed in CAS-14566"""
+        # Append to field 0 then append to field 1 should both have state id 1
+        defintent(vis=self.msfile, intent='testintent', mode='append', field='0', outputvis=self.testoutfile)
+        defintent(vis=self.testoutfile, intent='testintent', mode='append', field='1', outputvis=self.testoutfile2)
+
+        # check that out file2 has intent id 1 for all data
+        tb.open(self.testoutfile2)
+        states = set(tb.getcol('STATE_ID'))
+        tb.close()
+
+        # state ID 1 should be the only one in the table
+        self.assertTrue(1 in states and len(states) == 1)
+
         
     def test_mode_set(self):
         """ A new intent is added and replaces the old intent """
