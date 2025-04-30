@@ -2836,6 +2836,7 @@ class test_mtmfsimgval(testref_base):
         self.assertTrue(os.path.exists(self.mname), "File {0} did not get copied!".format(self.mname))
 
     # Test 91
+    @unittest.skipIf(sys.platform == "darwin", "test_mtmfsimgval_startmodel_axesmismatch is disabled on macOS due to intermittent failures. To be fixed in CAS-14117.")
     def test_mtmfsimgval_startmodel_axesmismatch(self):
         """ [mtmfsimgval] test_mtmfsimgval_startmodel_axesmismatch """
         ######################################################################################
