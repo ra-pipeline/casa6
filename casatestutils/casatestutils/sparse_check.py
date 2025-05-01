@@ -1,3 +1,18 @@
+"""
+sparse_check.py
+
+Utility script for fetching specific CASA test datasets from the NRAO `casatestdata` Git repository
+using Git Sparse Checkout and Git LFS. It enables on-demand fetching of only the files required
+for running specific tests, minimizing the need to clone the entire repository.
+
+Features:
+  - Check for git-lfs installation.
+  - Determine paths to target test files or directories.
+  - Generate and run shell scripts to checkout only required datasets.
+  - Handle custom filters for different test types or components.
+  - Provide command-line interface to generate shell scripts or data listings.
+"""
+
 ## Imports
 import os, argparse, subprocess, json, sys
 from urllib.request import urlopen
@@ -8,6 +23,13 @@ ssl._create_default_https_context = ssl._create_unverified_context
 
 ## Functions
 def check_for_git_lfs():
+    """
+    Check whether Git LFS (Large File Storage) is available in the system environment.
+
+    Raises:
+        Exception: If Git LFS is not found or not installed correctly.
+    """
+    # Try calling `git lfs version` and parse output for errors
     git_string = subprocess.check_output(["git","lfs","version"], encoding="utf-8")
     if ("is not a git command" in git_string) or ("command not found" in git_string):
         print("ERROR git-lfs is not found. Please Check Configuration")
@@ -15,6 +37,13 @@ def check_for_git_lfs():
         raise Exception("git-lfs not found")
 
 def run_script(script):
+    """
+    Execute a shell script using the system shell.
+
+    Args:
+        script (str): Path to the shell script to execute.
+    """
+    # Temporarily switch to /bin/bash shell if available
     local_shell = os.environ['SHELL']
     if os.path.exists("/bin/bash"):
         os.environ['SHELL'] = "/bin/bash"
@@ -24,12 +53,26 @@ def run_script(script):
 
 def download_data(testfiles: list):
     """
+    Download specific test datasets using Git Sparse Checkout.
+
+    This function writes and executes a shell script that:
+      - Clones the `casatestdata` repository without checking out files.
+      - Searches for paths containing the requested test filenames.
+      - Configures sparse checkout rules and Git LFS filters.
+      - Fetches only the relevant directories or files.
+
+    Args:
+        testfiles (list): List of filenames (e.g., Measurement Sets or text files) to retrieve.
+    
     Usage 
         from casatestutils import sparse_check
         sparse_check.download_data(["ANTEN_sort_hann_for_cvel_reg.ms"])
         sparse_check.download_data(["ngc5921.ms"])
         sparse_check.download_data(["gaincaltest2.ms"])
     """
+    # Write a temporary shell script to gather candidate paths
+    # Search for partial and full filename matches
+    # Generate a second shell script to configure sparse checkout filters and pull data
     check_for_git_lfs()
     paths = []
 
@@ -115,6 +158,16 @@ def download_data(testfiles: list):
     return
 
 def fetch_data_dir(directory):
+    """
+    Retrieve all file paths listed in the `casatestdata` repository.
+
+    Args:
+        directory (str): Not currently used; placeholder for possible future use.
+
+    Returns:
+        list: All file paths listed in the Git repository.
+    """
+    # Run shell script to clone and list all files
     check_for_git_lfs()
     sh_filename = "checkout_unit_dir.sh"
     bashFile = open(sh_filename, 'w')
@@ -133,6 +186,21 @@ def fetch_data_dir(directory):
     return gitpaths
 
 def build_checkout(testnames, directory):
+    """
+    Generate a full sparse-checkout script for a list of test names.
+
+    This function identifies dataset paths for the given test scripts and returns a string
+    that can be written to a bash script for cloning only those files.
+
+    Args:
+        testnames (list): List of test script names.
+        directory (str): Root directory to start path matching (usually "unittest").
+
+    Returns:
+        str: Full sparse-checkout shell script as a formatted string.
+    """
+    # Collect paths to all related data directories for provided testnames
+    # Generate shell commands to add sparse-checkout entries for each directory
     check_for_git_lfs()
     testdata_dir = fetch_data_dir(directory)
     datasets = []
@@ -224,6 +292,9 @@ EOF
 
 ## Main
 if __name__ == "__main__":
+    # Parse CLI arguments and generate sparse checkout files based on component filters
+
+    # Load JSON test mapping (component to test script) from remote repository
     url = "https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/raw/casatestutils/casatestutils/component_to_test_map.json?at=refs%2Fheads%2Fmaster"
       
     # store the response of URL
@@ -238,6 +309,7 @@ if __name__ == "__main__":
     # from url in data
     component_to_test_map = json.loads(response.read())
     
+    # Define command-line options
     parser = argparse.ArgumentParser(allow_abbrev=False)
 
     parser.add_argument('-j','--test_group',  help='Filter tests by a comma separated list of components', required=False)
@@ -248,6 +320,7 @@ if __name__ == "__main__":
     directory = "unittest"
 
     testnames = []
+    # If test group(s) specified, determine test scripts matching those components
     if args.test_group is not None:
         if args.test_group in ['regression', "performance", "stakeholder"]:
             headstring = """
@@ -274,6 +347,7 @@ EOF""".format(args.test_group)
             print("Testing Components" + str(components))
             print("")
             no_test_components = []
+            # Match components to test scripts and collect dataset requirements
             for c in components:
                 _isComponent = False
                 component = c.strip()
@@ -303,6 +377,7 @@ EOF""".format(args.test_group)
             sourceFile.close()
             print("File Saved as: {}".format(filename))
 
+    # Generate optional shell script for cloning casatestdata in batch mode
     if args.bash:
         sh_filename = "On_demand_sparse_checkout.sh"
         bashFile = open(sh_filename, 'w')
@@ -325,8 +400,8 @@ EOF""".format(args.test_group)
         bashFile.close()
         print("File Saved as: {}".format(sh_filename))
 
+    # Show help message if no arguments provided
     if len(sys.argv) == 1:
         print("No Arguments Given")
         parser.print_help()
         sys.exit(1)
-

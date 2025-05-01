@@ -1,4 +1,22 @@
 #*******************************************************************************
+# filltsys.py
+#*******************************************************************************
+"""
+filltsys.py - Utilities for populating TSYS (system temperature) columns in
+CASA spectral tables.
+
+This script provides high-level and working-level functions and classes to
+interpolate, average, and fill TSYS data for spectral and channel-averaged
+tables in the context of ALMA and other radio astronomy data pipelines using
+CASA. It supports time and frequency interpolation, multiple polarization and
+beam handling, and can handle cases where the calibration and target IFs
+differ.
+
+Intended for use in automated or manual processing of ALMA (or similar)
+calibrated measurement sets, especially for populating or correcting TSYS
+columns in test or processing workflows.
+"""
+#*******************************************************************************
 # ALMA - Atacama Large Millimeter Array
 # Copyright (c) NAOJ - National Astronomical Observatory of Japan, 2011
 # (in the framework of the ALMA collaboration).
@@ -42,30 +60,37 @@ scaling={'GHz':1.0e-9,
 #
 def fillTsys( filename, specif, tsysif=None, mode='linear', extrap=False, skipaveragedspw=True ):
     """
-    high level function to fill Tsys on spectral data
-    
-    Tsys is processed along the following three steps:
-       1. average within scan
-       2. if possible, linearly interpolate in time.
-       3. interpolate in frequency with specified mode
+    Fill TSYS (system temperature) data for a CASA spectral table.
 
-    filename -- input filename
-    specif -- IFNO for spectral data
-    tsysif -- IFNO for calibration (Tsys) data
-              default: None (try to find automatically)
-              options: any integer
-    mode -- interpolation mode along frequency axis
-            default: 'linear'
-            options: 'linear',,'nearest','zero',
-                     'slinear','quadratic','cubic'
-                     any integer specifying an order of
-                     spline interpolation
-    extrap -- whether enable extrapolation or not
-              default: False
-              options: True, False
-    skipaveragedspw -- whether fill Tsys for channel averaged spws or not
-              default: True
-              options: True, False
+    This high-level function averages TSYS within each scan, interpolates in time,
+    and, if necessary, interpolates in frequency according to the provided mode.
+    It handles both the spectral and (optionally) channel-averaged tables.
+
+    Parameters
+    ----------
+    filename : str
+        Path to the CASA spectral table.
+    specif : int
+        IFNO (spectral window index) for spectral data to fill.
+    tsysif : int or None, optional
+        IFNO for calibration (Tsys) data. If None, attempts to select automatically.
+    mode : str, optional
+        Interpolation mode for the frequency axis. Default is 'linear'.
+        Options: 'linear', 'nearest', 'zero', 'slinear', 'quadratic', 'cubic',
+        or any integer for spline order.
+    extrap : bool, optional
+        Whether to enable extrapolation in frequency. Default is False.
+    skipaveragedspw : bool, optional
+        If True, skip filling Tsys for channel-averaged SPWs. Default is True.
+
+    Returns
+    -------
+    None
+
+    Notes
+    -----
+    The function selects between TsysFiller and SimpleTsysFiller classes
+    depending on whether frequency interpolation is required.
     """
     if tsysif is None or specif != tsysif:
         filler = TsysFiller( filename=filename, specif=specif, tsysif=tsysif, extrap=extrap, skip_channelaveraged=skipaveragedspw )
@@ -85,57 +110,77 @@ def fillTsys( filename, specif, tsysif=None, mode='linear', extrap=False, skipav
 #
 # Utility functions
 #
-def interpolateInFrequency( a, b, x, mode='linear' ):
+def interpolateInFrequency(a, b, x, mode='linear'):
     """
-    Interpolate 1d array 'b', which is based on axis 'a',
-    to 'x'.
+    Interpolate a 1-dimensional array along a frequency axis.
 
-    Inputs:
-       a -- base axis (1-d array)
-       b -- base array (1-d array)
-       x -- transfer axis (1-d array)
-       mode -- interpolation mode
-               default: 'linear'
-               options: 'linear','nearest','zero',
-                        'slinear','quadratic','cubic'
+    Parameters
+    ----------
+    a : array_like
+        The base frequency axis (1D array).
+    b : array_like
+        The data array to interpolate (1D, same length as a).
+    x : array_like
+        The target frequency axis to interpolate onto.
+    mode : str, optional
+        Interpolation mode. Default is 'linear'.
+        Options: 'linear', 'nearest', 'zero', 'slinear', 'quadratic', 'cubic'.
 
-    Returns:
-       interpolated 1d array
+    Returns
+    -------
+    y : ndarray
+        Interpolated array, same shape as x.
+
+    Notes
+    -----
+    Handles frequency axes in decreasing or increasing order by flipping if needed.
     """
     flipped = False
+    # Check for decreasing frequency axis and flip if necessary
     if a[1] < a[0]:
         flipped = True
         a = a[::-1]
         b = b[::-1]
         x = x[::-1]
-    f = interp1d( a, b, kind=mode )
-    y = f( x )
+    # Use scipy's interp1d for interpolation
+    f = interp1d(a, b, kind=mode)
+    y = f(x)
+    # Flip back if original axis was decreasing
     if flipped:
         y = y[::-1]
     return y
 
-def interpolateInTime( t1, y1, t2, y2, t ):
+def interpolateInTime(t1, y1, t2, y2, t):
     """
-    Linearly interpolate between y1 and y2, which are defined
-    at t1 and t2 respectively, to t, where t1 <= t <= t2.
+    Linearly interpolate between two values defined at two time points.
 
-    Inputs:
-       t1, t2 -- base time stamp
-       y1, y2 -- the value at t1 and t2
-                 (either scalar or conformed numpy array)
-       t -- transfer time stamp
+    Parameters
+    ----------
+    t1 : float
+        First time stamp.
+    y1 : float or ndarray
+        Value at t1.
+    t2 : float
+        Second time stamp.
+    y2 : float or ndarray
+        Value at t2.
+    t : float
+        Target time stamp, t1 <= t <= t2.
 
-    Returns:
-       interpolated value
+    Returns
+    -------
+    y : float or ndarray
+        Interpolated value at time t.
     """
     if t == t1:
         return y1
     elif t == t2:
         return y2
     else:
+        # Linear interpolation: weighted average based on time distance
         dt1 = t - t1
         dt2 = t2 - t
-        y = ( y2 * dt1 + y1 * dt2 ) / ( dt1 + dt2 )
+        y = (y2 * dt1 + y1 * dt2) / (dt1 + dt2)
         return y
 
 #
@@ -152,6 +197,13 @@ class TsysFillerBase(object):
         """
         Initialize TsysFillerBase.
 
+        Parameters
+        ----------
+        filename : str
+            Path to input CASA table.
+
+        Notes
+        -----
         Opens the CASA table at the given filename for modification and initializes
         selection parameters (polno, beamno).
         """
@@ -172,16 +224,25 @@ class TsysFillerBase(object):
         """
         Select rows from the spectral table matching given criteria.
 
-        Parameters:
-            ifno (int): IF number to filter.
-            polno (int, optional): Polarization number.
-            beamno (int, optional): Beam number.
-            scanno (int, optional): Scan number.
-            srctype (int or list, optional): SRCTYPE value(s) to include or exclude.
-            exclude (bool): If True, exclude srctype values instead of including.
+        Parameters
+        ----------
+        ifno : int
+            IF number to filter.
+        polno : int, optional
+            Polarization number to filter.
+        beamno : int, optional
+            Beam number to filter.
+        scanno : int, optional
+            Scan number to filter.
+        srctype : int or list, optional
+            SRCTYPE value(s) to include or exclude.
+        exclude : bool, optional
+            If True, exclude srctype values instead of including.
 
-        Returns:
-            table: A new CASA table object filtered by the given TAQL expression.
+        Returns
+        -------
+        table : casatools.table
+            A new CASA table object filtered by the given TAQL expression.
         """
         taql = 'IFNO==%s' % (ifno)
         if polno is not None:
@@ -206,8 +267,10 @@ class TsysFillerBase(object):
         """
         Set the polarization number for subsequent TSYS operations.
 
-        Parameters:
-            polno (int): Polarization index to process.
+        Parameters
+        ----------
+        polno : int
+            Polarization index to process.
         """
         self.polno = polno
 
@@ -215,8 +278,10 @@ class TsysFillerBase(object):
         """
         Set the beam number for subsequent TSYS operations.
 
-        Parameters:
-            beamno (int): Beam index to process.
+        Parameters
+        ----------
+        beamno : int
+            Beam index to process.
         """
         self.beamno = beamno
 
@@ -224,12 +289,17 @@ class TsysFillerBase(object):
         """
         Compute scan-averaged TSYS values for each scan.
 
-        Parameters:
-            ifno (int): IF number for which to average.
-            scannos (list[int]): List of scan numbers.
+        Parameters
+        ----------
+        ifno : int
+            IF number for which to average.
+        scannos : list of int
+            List of scan numbers.
 
-        Returns:
-            list[array or None]: Mean TSYS spectrum per scan; None if no data.
+        Returns
+        -------
+        ret : list of ndarray or None
+            Mean TSYS spectrum per scan; None if no data for scan.
         """
         ret = []
         for scan in scannos:
@@ -246,12 +316,17 @@ class TsysFillerBase(object):
         """
         Compute average time (midpoint) of each scan.
 
-        Parameters:
-            ifno (int): IF number.
-            scannos (list[int]): List of scan numbers.
+        Parameters
+        ----------
+        ifno : int
+            IF number.
+        scannos : list of int
+            List of scan numbers.
 
-        Returns:
-            list[float or None]: Mean timestamp per scan; None if no samples.
+        Returns
+        -------
+        ret : list of float or None
+            Mean timestamp per scan; None if no samples.
         """
         ret = []
         for scan in scannos:
@@ -268,13 +343,19 @@ class TsysFillerBase(object):
         """
         Find the smallest index where tcol[index] > t.
 
-        Parameters:
-            tcol (array): 1D array of time values.
-            t (float): Target time.
-            startpos (int): Optional start index for search.
+        Parameters
+        ----------
+        tcol : array_like
+            1D array of time values (sorted).
+        t : float
+            Target time.
+        startpos : int, optional
+            Optional start index for search.
 
-        Returns:
-            int: Index of first value exceeding t, or -1 if none found.
+        Returns
+        -------
+        idx : int
+            Index of first value exceeding t, or -1 if none found.
         """
         n = len(tcol)
         idx = min(n-1, max(0, startpos))
@@ -307,10 +388,14 @@ class SimpleTsysFiller(TsysFillerBase):
         """
         Initialize SimpleTsysFiller.
 
-        Parameters:
-            filename (str): Path to the spectral table.
-            ifno (int): IF number to process.
-            skip_channelaveraged (bool): If True, skip channel-averaged SPWs.
+        Parameters
+        ----------
+        filename : str
+            Path to the spectral table.
+        ifno : int
+            IF number to process.
+        skip_channelaveraged : bool, optional
+            If True, skip channel-averaged SPWs.
         """
         super(SimpleTsysFiller, self).__init__(filename)
         self.ifno = ifno
@@ -323,8 +408,10 @@ class SimpleTsysFiller(TsysFillerBase):
         """
         Retrieve unique polarization indices in the table (excluding TSYS rows).
 
-        Returns:
-            array[int]: Sorted list of POLNO values.
+        Returns
+        -------
+        pols : ndarray
+            Sorted list of POLNO values (polarizations).
         """
         tsel = self._select(ifno=self.ifno, srctype=[10,11], exclude=True)
         pols = numpy.unique(tsel.getcol('POLNO'))
@@ -335,44 +422,57 @@ class SimpleTsysFiller(TsysFillerBase):
         """
         Fill the TSYS column with scan-averaged and time-interpolated TSYS values.
 
-        Steps:
-            1. Select calibration vs observation rows by SRCTYPE.
-            2. Compute unique scan numbers and their average TSYS spectra.
-            3. Interpolate TSYS in time for each observation row.
-            4. Write TSYS values into both spectral and (optionally) channel-averaged columns.
+        For each row in the spectral table, the function:
+          1. Selects calibration (Tsys) and science rows using SRCTYPE.
+          2. Computes unique scan numbers and their scan-averaged TSYS spectra.
+          3. Interpolates TSYS in time for each observation row using scan-averaged times.
+          4. Writes the TSYS values into both spectral and (optionally) channel-averaged columns.
+
+        Returns
+        -------
+        None
+
+        Notes
+        -----
+        Channel-averaged SPWs are skipped if skip_channelaveraged is True.
         """
         # Log the current polarization and beam being processed
         print('POLNO={},BEAMNO={}'.format(self.polno, self.beamno if self.beamno is not None else 'all'))
         srctype = [10,11]
+        # Select science rows (exclude Tsys rows)
         stab = self._select(ifno=self.ifno, polno=self.polno, beamno=self.beamno, srctype=srctype, exclude=True)
+        # Select Tsys calibration rows (include only Tsys rows)
         ttab = self._select(ifno=self.ifno, polno=self.polno, beamno=self.beamno, srctype=srctype, exclude=False)
-        # assume IFNO for channel averaged data is (IFNO for sp data)+1
+        # For channel-averaged data, IFNO is assumed to be (sp data IFNO)+1
         tptab = self._select(ifno=self.ifno+1, polno=self.polno, beamno=self.beamno, srctype=srctype, exclude=True)
 
-        # get scan numbers for calibration scan (Tsys)
+        # Get scan numbers for calibration scan (Tsys)
         calscans = numpy.unique(ttab.getcol('SCANNO'))
         calscans.sort()
         nscan = len(calscans)
         print('nscan = {}'.format(nscan))
 
-        # get scan averaged Tsys and time
+        # Compute scan-averaged Tsys and their mean times
         atsys = self.getScanAveragedTsys(self.ifno, calscans)
         caltime = self.getScanAveragedTsysTime(self.ifno, calscans)
 
-        # warning
+        # Warn if only one cal session (no interpolation possible)
         if len(caltime) == 1:
             print('WARN: There is only one ATM cal session. No temporal interpolation will be done.')
 
-        # process all rows
+        # Process all science rows, interpolating in time
         nrow = stab.nrows()
-        cleat = 0
+        cleat = 0  # For efficient search, keep track of last index
         for irow in xrange(nrow):
             t = stab.getcell('TIME', irow)
+            # Before first cal time: use first cal value
             if t < caltime[0]:
                 tsys = atsys[0]
+            # After last cal time: use last cal value
             elif t > caltime[nscan-1]:
                 tsys = atsys[nscan-1]
             else:
+                # Find which two cal times t falls between
                 idx = self._search(caltime, t, cleat)
                 cleat = max(0, idx-1)
                 if caltime[idx] == t:
@@ -382,8 +482,11 @@ class SimpleTsysFiller(TsysFillerBase):
                     t1 = caltime[idx]
                     tsys0 = atsys[idx-1]
                     tsys1 = atsys[idx]
+                    # Interpolate in time between two cal values
                     tsys = interpolateInTime(t0, tsys0, t1, tsys1, t)
+            # Write interpolated/assigned TSYS to row
             stab.putcell('TSYS', irow, tsys)
+            # For channel-averaged, write median value if not skipping
             if self.skip_channelaveraged is False and tptab.nrows() > 0:
                 tptab.putcell('TSYS', irow, numpy.median(tsys))
         stab.close()
@@ -414,12 +517,18 @@ class TsysFiller(TsysFillerBase):
         """
         Initialize TsysFiller.
 
-        Parameters:
-            filename (str): Path to the spectral table.
-            specif (int): IF number for target data.
-            tsysif (int, optional): IF number for TSYS calibration; auto-determined if None.
-            extrap (bool): Allow frequency extrapolation if True.
-            skip_channelaveraged (bool): Skip channel-averaged SPWs if True.
+        Parameters
+        ----------
+        filename : str
+            Path to the spectral table.
+        specif : int
+            IF number for target data.
+        tsysif : int, optional
+            IF number for TSYS calibration; auto-determined if None.
+        extrap : bool, optional
+            Allow frequency extrapolation if True.
+        skip_channelaveraged : bool, optional
+            Skip channel-averaged SPWs if True.
         """
         super(TsysFiller, self).__init__(filename)
         self.polno = None
@@ -438,6 +547,7 @@ class TsysFiller(TsysFillerBase):
             self.tsysif = tsysif
             self.abctsys = self._constructAbcissa(self.tsysif)
             # Check frequency coverage between TSYS and spectral IFs
+            # Only allow extrapolation if requested, otherwise require TSYS IF to cover spectral IF
             if not self.extend and not self.__checkCoverage(self.abctsys, self.abcsp):
                 raise Exception("Invalid specification of SPW for Tsys: it must cover SPW for target")
         if not self.extend:
@@ -449,6 +559,7 @@ class TsysFiller(TsysFillerBase):
         Determine the appropriate TSYS IF and its frequency abcissa for interpolation.
 
         Scans FREQUENCIES table keywords and selects IFNO covering target spectrum.
+        Sets self.tsysif and self.abctsys.
         """
         ftab = self.table.getkeyword('FREQUENCIES').split()[-1]
         ifnos = numpy.unique(self.table.getcol('IFNO'))
@@ -472,6 +583,20 @@ class TsysFiller(TsysFillerBase):
         """
         Verify that frequency range 'a' fully covers range 'b'.
 
+        Parameters
+        ----------
+        a : ndarray
+            Frequency axis of TSYS IF.
+        b : ndarray
+            Frequency axis of spectral IF.
+
+        Returns
+        -------
+        ret : bool
+            True if 'a' covers 'b' (with tolerance), False otherwise.
+
+        Notes
+        -----
         Accounts for minor frame mismatch tolerances.
         """
         ea = self.__edge(a)
@@ -485,7 +610,17 @@ class TsysFiller(TsysFillerBase):
         """
         Check if spectral channels require extension based on abcissa edges.
 
-        Returns True if channel endpoints lie outside the calibration range.
+        Parameters
+        ----------
+        a : ndarray
+            Frequency axis of TSYS IF.
+        b : ndarray
+            Frequency axis of spectral IF.
+
+        Returns
+        -------
+        bool
+            True if channel endpoints of 'b' lie outside the calibration range 'a'.
         """
         return (a.min() > b.min() or a.max() < b.max())
 
@@ -493,7 +628,15 @@ class TsysFiller(TsysFillerBase):
         """
         Compute left/right frequency edges for an abcissa array.
 
-        Returns a tuple (min_edge, max_edge).
+        Parameters
+        ----------
+        abc : ndarray
+            Frequency axis.
+
+        Returns
+        -------
+        tuple
+            (min_edge, max_edge) of the frequency range.
         """
         incr = abs(abc[1] - abc[0])
         ledge = min(abc) - 0.5 * incr
@@ -507,6 +650,18 @@ class TsysFiller(TsysFillerBase):
         """
         Build the frequency array (REFVAL + increment*index) for a given IFNO.
 
+        Parameters
+        ----------
+        ifno : int
+            IF number for which to construct the frequency axis.
+
+        Returns
+        -------
+        abc : ndarray
+            Frequency axis for the IFNO.
+
+        Notes
+        -----
         Reads REFPIX, REFVAL, and INCREMENT from the FREQUENCIES table.
         """
         ftab = self.table.getkeyword('FREQUENCIES').split()[-1]
@@ -528,8 +683,10 @@ class TsysFiller(TsysFillerBase):
         """
         Retrieve unique polarization indices from the spectral table (excluding TSYS rows).
 
-        Returns:
-            array[int]: Sorted list of POLNO values.
+        Returns
+        -------
+        pols : ndarray
+            Sorted list of POLNO values (polarizations).
         """
         tsel = self._select(ifno=self.specif, srctype=[10,11], exclude=True)
         pols = numpy.unique(tsel.getcol('POLNO'))
@@ -540,11 +697,19 @@ class TsysFiller(TsysFillerBase):
         """
         Return the spectral frequency abcissa in the requested unit.
 
-        Parameters:
-            unit (str): Desired frequency unit (e.g., 'GHz', 'MHz').
+        Parameters
+        ----------
+        unit : str, optional
+            Desired frequency unit (e.g., 'GHz', 'MHz'). Default is 'GHz'.
 
-        Returns:
-            array: Frequency values converted to the specified unit using table keywords.
+        Returns
+        -------
+        abc : ndarray
+            Frequency values converted to the specified unit using table keywords.
+
+        Notes
+        -----
+        Uses the 'scaling' dictionary to convert units.
         """
         # Non-trivial logic: frequency conversion using scaling dictionary and table metadata
         abc = self.abcsp

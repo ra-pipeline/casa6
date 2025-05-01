@@ -17,19 +17,24 @@ tb_local2 = table()
 ms_local = ms()
 image_local = image()
 
-'''
-A set of common helper functions for unit tests:
-   compTables - compare two CASA tables
-   compVarColTables - Compare a variable column of two tables
-   DictDiffer - a class with methods to take a difference of two 
-                Python dictionaries
-   verifyMS - Function to verify spw and channels information in an MS   
-   create_input - Save the string in a text file with the given name           
-'''
+"""
+A set of common helper functions for unit tests in CASA:
+
+Provides:
+    - compTables: compare two CASA tables column-by-column with numeric or structural tolerance.
+    - compVarColTables: compare a variable column between two CASA tables.
+    - DictDiffer: a class to compute and categorize differences between Python dictionaries.
+    - verifyMS: function to verify the structure of spectral windows and channels in a Measurement Set.
+    - createInput: save a string command into a test input file.
+    - calculateHanning: perform Hanning smoothing over data arrays.
+    - getTileShape: extract tile shape for a column from data manager metadata.
+    - checkwithtaql: run TAQL query and report number of selected rows.
+    - compImages / compMS: compare image or visibility statistics (e.g., flux, rms, mean, amp).
+"""
 
 def phasediffabsdeg(c1, c2):
     """
-    Computes the absolute phase difference between two complex numbers in degrees.
+    Compute the absolute phase difference between two complex numbers in degrees.
 
     This function calculates the difference in phase angles between two complex numbers
     and returns the result in degrees. If either input is a real number (i.e., has no
@@ -44,7 +49,7 @@ def phasediffabsdeg(c1, c2):
                if either input is a real number.
 
     Raises:
-        ValueError: If the inputs are not complex numbers.
+        ValueError: If the inputs are not valid complex numbers.
     """
     try:
         a = c1.imag
@@ -64,7 +69,10 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
     """
     Compares columns from two tables and verifies if they match within specified tolerances.
 
-    This function compares corresponding columns in two tables (`referencetab` and `testtab`) while ignoring columns listed in `excludecols`. It evaluates the differences based on the specified `mode` (e.g., "percentage", "absolute", "phaseabsdeg") and tolerance. It checks data types like float, int, string, and list/array, and reports discrepancies.
+    This function compares corresponding columns in two tables (`referencetab` and `testtab`)
+    while ignoring columns listed in `excludecols`. It evaluates the differences based on the
+    specified `mode` (e.g., "percentage", "absolute", "phaseabsdeg") and tolerance. It checks
+    data types like float, int, string, and list/array, and reports discrepancies.
 
     Args:
         referencetab (str): Path to the reference table file.
@@ -82,21 +90,28 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
     Notes:
         - Handles comparison of columns with different data types including lists and numpy arrays.
         - For "phaseabsdeg" mode, ensure that `phasediffabsdeg` function is defined.
+
+    Example:
+        >>> compTables('ref.tbl', 'test.tbl', ['WEIGHT'], tolerance=0.01, mode='absolute')
     """
     rval = True
 
+    # Open the reference table
     tb_local.open(referencetab)
     cnames = tb_local.colnames()
 
+    # Open the test table
     tb_local2.open(testtab)
 
     try:
+        # Iterate over all columns in the reference table
         for c in cnames:
             if c in excludecols:
                 continue
             
             print("\nTesting column " + c)
             
+            # Get column data from both tables
             a = 0
             try:
                 a = tb_local.getcol(c,startrow=startrow,nrow=nrow,rowincr=rowincr)
@@ -123,6 +138,7 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
                 break
             else:
                 differs = False
+                # Compare values according to their data type and chosen mode
                 if not (a==b).all():
                     for i in range(0,len(a)):
                         if (isinstance(a[i],float)):
@@ -225,7 +241,10 @@ def compVarColTables(referencetab, testtab, varcol, tolerance=0.):
     """
     Compares a variable column from two tables to ensure they match within a specified tolerance.
 
-    This function compares a specific variable column (`varcol`) from two tables (`referencetab` and `testtab`). It checks if the columns are variable columns and if the number of rows matches between the two tables. If a tolerance is provided, it verifies that the values in the column match within this tolerance. If no tolerance is specified, it checks for exact equality.
+    This function compares a specific variable column (`varcol`) from two tables (`referencetab` and `testtab`).
+    It checks if the columns are variable columns and if the number of rows matches between the two tables.
+    If a tolerance is provided, it verifies that the values in the column match within this tolerance.
+    If no tolerance is specified, it checks for exact equality.
 
     Args:
         referencetab (str): Path to the reference table file.
@@ -248,14 +267,17 @@ def compVarColTables(referencetab, testtab, varcol, tolerance=0.):
     """
     retval = True
 
+    # Open the reference table
     tb_local.open(referencetab)
     cnames = tb_local.colnames()
 
+    # Open the test table
     tb_local2.open(testtab)
     col = varcol
+    # Ensure the column is variable in both tables
     if tb_local.isvarcol(col) and tb_local2.isvarcol(col):
         try:
-            # First check
+            # Compare each row's content from both tables
             if tb_local.nrows() != tb_local2.nrows():
                 print('Length of %s differ from %s, %s!=%s'%(referencetab,testtab,len(rk),len(tk)))
                 retval = False
@@ -265,27 +287,16 @@ def compVarColTables(referencetab, testtab, varcol, tolerance=0.):
                     rdata = tb_local.getcell(col,therow)
                     tdata = tb_local2.getcell(col,therow)
 
-#                    if not (rdata==tdata).all():
                     if not rdata.all()==tdata.all():
                         if (tolerance>0.):
                             differs=False
                             for j in range(0,len(rdata)):
-###                                if (type(rdata[j])==float or type(rdata[j])==int):
                                 if ((isinstance(rdata[j],float)) or (isinstance(rdata[j],int))):
                                     if (abs(rdata[j]-tdata[j]) > tolerance*abs(rdata[j]+tdata[j])):
-#                                        print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
-#                                        print(therow, j)
-#                                        print(rdata[j])
-#                                        print(tdata[j])
                                         differs = True
-###                                elif (type(rdata[j])==list or type(rdata[j])==np.ndarray):
                                 elif (isinstance(rdata[j],list)) or (isinstance(rdata[j],np.ndarray)):
                                     for k in range(0,len(rdata[j])):
                                         if (abs(rdata[j][k]-tdata[j][k]) > tolerance*abs(rdata[j][k]+tdata[j][k])):
-#                                            print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
-#                                            print(therow, j, k)
-#                                            print(rdata[j][k])
-#                                            print(tdata[j][k])
                                             differs = True
                                 if differs:
                                     print('ERROR: Column %s of %s and %s do not agree within tolerance %s'%(col,referencetab, testtab, tolerance))
@@ -316,33 +327,44 @@ class DictDiffer(object):
     (2) items removed
     (3) keys same in both but changed values
     (4) keys same in both and unchanged values
+
     Example:
-            mydiff = DictDiffer(dict1, dict2)
-            mydiff.changed()  # to show what has changed
+        mydiff = DictDiffer(dict1, dict2)
+        mydiff.changed()  # to show what has changed
     """
     def __init__(self, current_dict, past_dict):
         self.current_dict, self.past_dict = current_dict, past_dict
         self.set_current, self.set_past = set(current_dict.keys()), set(past_dict.keys())
         self.intersect = self.set_current.intersection(self.set_past)
+    # Return keys that are present in the current dict but not in the past
     def added(self):
         return self.set_current - self.intersect 
+    # Return keys that are present in the past dict but not in the current
     def removed(self):
         return self.set_past - self.intersect 
+    # Return keys that exist in both but have different values
     def changed(self):
         return set(o for o in self.intersect if self.past_dict[o] != self.current_dict[o])            
+    # Return keys that exist in both and have the same values
     def unchanged(self):
         return set(o for o in self.intersect if self.past_dict[o] == self.current_dict[o])
 
 
 def verifyMS(msname, expnumspws, expnumchan, inspw, expchanfreqs=[], ignoreflags=False):
-    '''Function to verify spw and channels information in an MS
-       msname        --> name of MS to verify
-       expnumspws    --> expected number of SPWs in the MS
-       expnumchan    --> expected number of channels in spw
-       inspw         --> SPW ID
-       expchanfreqs  --> numpy array with expected channel frequencies
-       ignoreflags   --> do not check the FLAG column
-           Returns a list with True or False and a state message'''
+    """
+    Verify the spectral window and channel structure of a Measurement Set (MS).
+
+    Args:
+        msname (str): Path to the MS.
+        expnumspws (int): Expected number of spectral windows (SPWs).
+        expnumchan (int): Expected number of channels in the selected SPW.
+        inspw (int): Index of the SPW to examine.
+        expchanfreqs (np.ndarray): Optional array of expected channel frequencies.
+        ignoreflags (bool): If True, skip validation of the FLAG column.
+
+    Returns:
+        list: A list [status, message], where status is a boolean and message is an explanation.
+    """
     
     msg = ''
     tb_local.open(msname+'/SPECTRAL_WINDOW')
@@ -383,12 +405,17 @@ def verifyMS(msname, expnumspws, expnumchan, inspw, expchanfreqs=[], ignoreflags
 
 
 def getChannels(msname, spwid, chanlist):
-    '''From a list of channel indices, return their frequencies
-       msname       --> name of MS
-       spwid        --> spw ID
-       chanlist     --> list of channel indices
-    Return a numpy array, the same size of chanlist, with the frequencies'''
-    
+    """
+    Retrieve the channel frequencies for a given SPW and channel list.
+
+    Args:
+        msname (str): Path to the MS.
+        spwid (int): Spectral window ID.
+        chanlist (list[int]): List of channel indices.
+
+    Returns:
+        np.ndarray: Array of channel frequencies.
+    """
     try:
         try:
             tb_local.open(msname+'/SPECTRAL_WINDOW')
@@ -407,13 +434,16 @@ def getChannels(msname, spwid, chanlist):
     return selchans
 
 def get_channel_freqs_widths(msname, spwid):
-    '''
-    Get frequencies and widths of all the channels for an spw ID
-       msname       --> name of MS
-       spwid        --> spw ID
+    """
+    Retrieve the frequencies and widths of all channels in a given SPW.
 
-    Return two numpy arrays (frequencies, widths), each of the same length as the number of
-    channels'''
+    Args:
+        msname (str): Path to the MS.
+        spwid (int): Spectral window ID.
+
+    Returns:
+        tuple: A tuple of two np.ndarrays (frequencies, widths), one for each channel.
+    """
 
     try:
         spw_table = os.path.join(msname, 'SPECTRAL_WINDOW')
@@ -431,11 +461,16 @@ def get_channel_freqs_widths(msname, spwid):
     return freqs, widths
 
 def getColDesc(table, colname):
-    '''Get the description of a column in a table
-       table    --> name of table or MS
-       colname  --> column name
-    Return a dictionary with the column description'''
-    
+    """
+    Retrieve the column descriptor dictionary from a CASA table or MS.
+
+    Args:
+        table (str): Path to the table or MS.
+        colname (str): Column name to retrieve metadata for.
+
+    Returns:
+        dict: Column descriptor, or empty dict if column does not exist.
+    """
     coldesc = {}
     try:
         try:
@@ -451,11 +486,16 @@ def getColDesc(table, colname):
     return coldesc
 
 def getVarCol(table, colname):
-    '''Return the requested variable column
-       table    --> name of table or MS
-       colname  --> column name
-    Return the column as a dictionary'''
-    
+    """
+    Return a variable-length column as a dictionary.
+
+    Args:
+        table (str): Path to the table or MS.
+        colname (str): Column name to retrieve.
+
+    Returns:
+        dict: Variable-length column data.
+    """
     col = {}
     try:
         try:
@@ -470,11 +510,13 @@ def getVarCol(table, colname):
     return col
    
 def createInput(str_text, filename):
-    '''Save the string in a text file with the given name
-    str_text    --> string to save
-    filename    --> name of the file to save
-            It will remove the filename if it exist!'''
-    
+    """
+    Save a given string into a text file, overwriting if it exists.
+
+    Args:
+        str_text (str): Text content to write.
+        filename (str): Name of the file to write to.
+    """
     inp = filename    
     cmd = str_text
     
@@ -492,118 +534,197 @@ def createInput(str_text, filename):
     
     return
 
-def calculateHanning(dataB,data,dataA):
-    '''Calculate the Hanning smoothing of each element'''
+def calculateHanning(dataB, data, dataA):
+    """
+    Perform Hanning smoothing on a 1D numeric array.
+
+    Args:
+        dataB (np.ndarray): Previous sample.
+        data (np.ndarray): Current sample.
+        dataA (np.ndarray): Next sample.
+
+    Returns:
+        np.ndarray: Smoothed array using Hanning coefficients.
+    """
     const0 = 0.25
     const1 = 0.5
     const2 = 0.25
-    S = const0*dataB + const1*data + const2*dataA
+    S = const0 * dataB + const1 * data + const2 * dataA
     return S
 
 
 def getTileShape(mydict, column='DATA'):
-    '''Return the value of TileShape for a given column
-       in the dictionary from data managers (tb.getdminfo).
-       mydict --> dictionary from tb.getdminfo()
-       column --> column where to look for TileShape'''
-    
+    """
+    Get the tile shape of a specific column from a table data manager dictionary.
+
+    Args:
+        mydict (dict): Dictionary returned by tb.getdminfo().
+        column (str): Column name to look up tile shape for.
+
+    Returns:
+        list[int]: Tile shape as a list of integers.
+    """
     tsh = {}
     for key, value in mydict.items():
         if mydict[key]['COLUMNS'][0] == column:
-             # Dictionary for requested column
+            # Dictionary for requested column
             hyp = mydict[key]['SPEC']['HYPERCUBES']
-                    
-             # This is the HYPERCUBES dictionary
+            # This is the HYPERCUBES dictionary
             for hk in hyp.keys():
                 tsh = hyp[hk]['TileShape']
                 break
-                    
             break
-    
     return tsh
 
 def checkwithtaql(taqlstring):
+    """
+    Run a TAQL query on a temporary table and return the number of matched rows.
+
+    Args:
+        taqlstring (str): TAQL command string.
+
+    Returns:
+        int: Number of rows returned by the query.
+    """
     os.system('rm -rf mynewtable.tab')
     tb_local.create('mynewtable.tab')
-    tb_local.open('mynewtable.tab',nomodify=False)
+    tb_local.open('mynewtable.tab', nomodify=False)
     rval = tb_local.taql(taqlstring)
     tb_local.close()
     therval = rval.nrows()
     tmpname = rval.name()
     rval.close()
     os.system('rm -rf mynewtable.tab')
-    os.system('rm -rf '+tmpname)
+    os.system('rm -rf ' + tmpname)
     print("Found ", therval, " rows in selection.")
     return therval
 
 
 def compcaltabnumcol(cal1, cal2, tolerance, colname1='CPARAM', colname2="CPARAM", testspw=None):
-    print("Comparing column "+colname1+" of caltable "+cal1)
-    print("     with column "+colname2+" of caltable "+cal2)
-    if testspw!=None:
-        print("for SPW "+str(testspw)+" only.")
+    """
+    Compare numeric calibration table columns using TAQL.
+
+    Args:
+        cal1 (str): Path to reference calibration table.
+        cal2 (str): Path to test calibration table.
+        tolerance (float): Numeric tolerance for comparison.
+        colname1 (str): Column in cal1 to compare.
+        colname2 (str): Column in cal2 to compare.
+        testspw (int, optional): Restrict comparison to this SPW ID.
+
+    Returns:
+        bool: True if all values are within tolerance; False otherwise.
+    """
+    print("Comparing column " + colname1 + " of caltable " + cal1)
+    print("     with column " + colname2 + " of caltable " + cal2)
+    if testspw is not None:
+        print("for SPW " + str(testspw) + " only.")
     print("Discrepant row search ...")
     rval = False
     try:
         discrepantrows = -1
-        if(testspw==None):
-            discrepantrows = checkwithtaql("select from [select from "+cal1+" orderby TIME, FIELD_ID, SPECTRAL_WINDOW_ID, ANTENNA1, ANTENNA2 ] t1, [select from "+cal2+" orderby TIME, FIELD_ID, SPECTRAL_WINDOW_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(near(t1."+colname1+",t2."+colname2+", "+str(tolerance)+")))")
+        if testspw is None:
+            discrepantrows = checkwithtaql(
+                "select from [select from " + cal1 + " orderby TIME, FIELD_ID, SPECTRAL_WINDOW_ID, ANTENNA1, ANTENNA2 ] t1, [select from " + cal2 + " orderby TIME, FIELD_ID, SPECTRAL_WINDOW_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(near(t1." + colname1 + ",t2." + colname2 + ", " + str(tolerance) + ")))"
+            )
         else:
-            discrepantrows = checkwithtaql("select from [select from "+cal1+" where SPECTRAL_WINDOW_ID=="+str(testspw)+" orderby TIME, FIELD_ID, ANTENNA1, ANTENNA2 ] t1, [select from "+cal2+" where SPECTRAL_WINDOW_ID=="+str(testspw)+" orderby TIME, FIELD_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(near(t1."+colname1+",t2."+colname2+", "+str(tolerance)+")))")
-        if discrepantrows==0:
+            discrepantrows = checkwithtaql(
+                "select from [select from " + cal1 + " where SPECTRAL_WINDOW_ID==" + str(testspw) + " orderby TIME, FIELD_ID, ANTENNA1, ANTENNA2 ] t1, [select from " + cal2 + " where SPECTRAL_WINDOW_ID==" + str(testspw) + " orderby TIME, FIELD_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(near(t1." + colname1 + ",t2." + colname2 + ", " + str(tolerance) + ")))"
+            )
+        if discrepantrows == 0:
             print("The two columns agree.")
             rval = True
     except Exception as instance:
-        print("Error: "+str(instance))
+        print("Error: " + str(instance))
 
     return rval
 
 def compmsmainnumcol(vis1, vis2, tolerance, colname1='DATA', colname2="DATA"):
-    print("Comparing column "+colname1+" of MS "+vis1)
-    print("     with column "+colname2+" of MS "+vis2)
+    """
+    Compare numeric main table columns in two Measurement Sets.
+
+    Args:
+        vis1 (str): Path to reference MS.
+        vis2 (str): Path to test MS.
+        tolerance (float): Numeric tolerance for comparison.
+        colname1 (str): Column name in vis1.
+        colname2 (str): Column name in vis2.
+
+    Returns:
+        bool: True if values are equivalent within tolerance; False otherwise.
+    """
+    print("Comparing column " + colname1 + " of MS " + vis1)
+    print("     with column " + colname2 + " of MS " + vis2)
     print("Discrepant row search ...")
     rval = False
     try:
-        discrepantrows = checkwithtaql("select from [select from "+vis1+" orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t1, [select from "+vis2+" orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(near(t1."+colname1+",t2."+colname2+", "+str(tolerance)+")))")
-        if discrepantrows==0:
+        discrepantrows = checkwithtaql(
+            "select from [select from " + vis1 + " orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t1, [select from " + vis2 + " orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(near(t1." + colname1 + ",t2." + colname2 + ", " + str(tolerance) + ")))"
+        )
+        if discrepantrows == 0:
             print("The two columns agree.")
             rval = True
     except Exception as instance:
-        print("Error: "+str(instance))
+        print("Error: " + str(instance))
 
     return rval
 
 def compmsmainboolcol(vis1, vis2, colname1='FLAG', colname2='FLAG'):
-    print("Comparing column "+colname1+" of MS "+vis1)
-    print("     with column "+colname2+" of MS "+vis2)
+    """
+    Compare boolean columns (e.g., FLAG) between two Measurement Sets.
+
+    Args:
+        vis1 (str): Path to reference MS.
+        vis2 (str): Path to test MS.
+        colname1 (str): Boolean column in vis1.
+        colname2 (str): Boolean column in vis2.
+
+    Returns:
+        bool: True if values are identical; False otherwise.
+    """
+    print("Comparing column " + colname1 + " of MS " + vis1)
+    print("     with column " + colname2 + " of MS " + vis2)
     print("Discrepant row search ...")
     rval = False
     try:
-        discrepantrows = checkwithtaql("select from [select from "+vis1+" orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t1, [select from "+vis2+" orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(t1."+colname1+"==t2."+colname2+"))")
-        if discrepantrows==0:
+        discrepantrows = checkwithtaql(
+            "select from [select from " + vis1 + " orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t1, [select from " + vis2 + " orderby TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 ] t2 where (not all(t1." + colname1 + "==t2." + colname2 + "))"
+        )
+        if discrepantrows == 0:
             print("The two columns agree.")
             rval = True
     except Exception as instance:
-        print("Error: "+str(instance))
+        print("Error: " + str(instance))
 
     return rval
 
-def compareSubTables(input,reference,order=None,excluded_cols=[]):
-    
+def compareSubTables(input, reference, order=None, excluded_cols=[]):
+    """
+    Compare all columns in two CASA sub-tables.
+
+    Args:
+        input (str): Path to the test table.
+        reference (str): Path to the reference table.
+        order (str, optional): Column name to use for row sorting.
+        excluded_cols (list): List of column names to exclude.
+
+    Returns:
+        tuple: (bool, str) True if all columns match, else (False, column_name).
+    """
     tbinput = tb_local
     tbinput.open(input)
     if order is not None:
         tbinput_sorted = tbinput.taql("SELECT * from " + input + " order by " + order)
     else:
         tbinput_sorted = tbinput
-    
+
     tbreference = tb_local2
     tbreference.open(reference)
     if order is not None:
         tbreference_sorted = tbreference.taql("SELECT * from " + reference + " order by " + order)
     else:
         tbreference_sorted = tbreference
-    
+
     columns = tbinput.colnames()
     for col in columns:
         if not col in excluded_cols:
@@ -612,7 +733,7 @@ def compareSubTables(input,reference,order=None,excluded_cols=[]):
             if not (col_input == col_reference).all():
                 tbinput.close()
                 tbreference.close()
-                return (False,col)
+                return (False, col)
 
     tbinput.close()
     tbreference.close()
@@ -620,142 +741,174 @@ def compareSubTables(input,reference,order=None,excluded_cols=[]):
         tbinput_sorted.close()
         tbreference_sorted.close()
 
-    return (True,"OK")
+    return (True, "OK")
 
-def getColShape(tab,col,start_row=0,nrow=1,row_inc=1):
-    """ Get the shape of the given column.
-    Keyword arguments:
-        tab        --    input table or MS
-        col        --    column to get the shape
-        start_row  --    start row (default 0)
-        nrow       --    number of rows to read (default 1)
-        row_inc    --    increment of rows to read (default 1)
-        
-        Return a list of strings with the shape of each row in the column.
-    
+def getColShape(tab, col, start_row=0, nrow=1, row_inc=1):
     """
+    Retrieve the shape of a column over a range of rows.
 
+    Args:
+        tab (str): Table path.
+        col (str): Column name.
+        start_row (int): First row index.
+        nrow (int): Number of rows to read.
+        row_inc (int): Row step size.
+
+    Returns:
+        list[str]: List of shape descriptions as strings.
+    """
     col_shape = []
     try:
         try:
             tb_local.open(tab)
-            col_shape = tb_local.getcolshapestring(col,start_row,nrow,row_inc)
+            col_shape = tb_local.getcolshapestring(col, start_row, nrow, row_inc)
         except:
-            print('Cannot get shape of col %s from table %s '%(col,tab))
-
+            print('Cannot get shape of col %s from table %s ' % (col, tab))
     finally:
         tb_local.close()
-            
     return col_shape
 
-def findTemplate(testname,refimage,copy=False):
+def findTemplate(testname, refimage, copy=False):
     """
-    find a template image (or MS - it does assume its a directory)
-    look in order in:
-    REGRESSION_DATA/regression/testname/refimage
-    CASAPATH/data/regression/testname/refimage
-    REGRESSION_DATA/regression/testname/reference/refimage/
-    CASAPATH/data/regression/testname/reference/refimage
-    if copy=True, copy what's found to cwd
+    Search standard CASA regression directories for a reference dataset.
+
+    Args:
+        testname (str): Name of test case directory.
+        refimage (str): Name of image or MS to find.
+        copy (bool): If True, copy the dataset to the current directory.
+
+    Returns:
+        str: Full path to the located template dataset.
+
+    Raises:
+        IOError: If the dataset is not found in any location.
     """
     from os import F_OK
     try:
-        datapaths=REGRESSION_DATA
+        datapaths = REGRESSION_DATA
     except:
-        datapaths=[]
-    datapaths.append(os.environ.get('CASAPATH').split()[0]+"/data/")
-    possibilities=map(lambda x: x+'/regression/'+testname+'/'+refimage,datapaths)+map(lambda x: x+'/regression/'+testname+'/reference/'+refimage,datapaths) 
+        datapaths = []
+    datapaths.append(os.environ.get('CASAPATH').split()[0] + "/data/")
+    possibilities = list(map(lambda x: x + '/regression/' + testname + '/' + refimage, datapaths)) + \
+                    list(map(lambda x: x + '/regression/' + testname + '/reference/' + refimage, datapaths))
 
-    #print(possibilities)
     from itertools import dropwhile
     try:
-        found = dropwhile( lambda x: not os.access(x,F_OK),possibilities).next()
-    except:
-        raise IOError(" ERROR: "+refimage+" not found")
+        found = next(dropwhile(lambda x: not os.access(x, F_OK), possibilities))
+    except Exception:
+        raise IOError(" ERROR: " + refimage + " not found")
     if copy:
         from shutil import copytree
-        print("Copying "+found)
-        copytree(found,msname)
+        print("Copying " + found)
+        # msname is not passed, so copy to current directory with same name
+        copytree(found, refimage)
     return found
 
 
-# As opposed to most other functions in this file, this doesn't use the table tool but the
-# image tool
-def compImages(im0,im1,keys=['flux','min','max','maxpos','rms'],tol=1e-4,verbose=False):
+def compImages(im0, im1, keys=['flux', 'min', 'max', 'maxpos', 'rms'], tol=1e-4, verbose=False):
     """
-    compare two images using imstat and the specified keys, 
-    to a tolerance tol, and printing the comparison if verbose==True
-    note that the string keys like 'blcf' will fail
+    Compare statistics of two CASA images using specified keys.
+
+    Args:
+        im0 (str): Path to the first image.
+        im1 (str): Path to the second image.
+        keys (list): List of image statistic keys to compare.
+        tol (float or list): Tolerance for each key.
+        verbose (bool): If True, print stats being compared.
+
+    Returns:
+        bool: True if all stats match within tolerance.
     """
     from os import F_OK
-    if isinstance(tol,float):
-        tol=tol+np.zeros(len(keys))
-    ims=[im0,im1]
-    s=[]
+    if isinstance(tol, float):
+        tol = tol + np.zeros(len(keys))
+    ims = [im0, im1]
+    s = []
     for i in range(2):
-        if not os.access(ims[i],F_OK): 
-            print(ims[i]+" not found")
+        if not os.access(ims[i], F_OK):
+            print(ims[i] + " not found")
             return False
         image_local.open(ims[1])
         s.append(image_local.statistics())
         image_local.done()
-    status=True
+    status = True
     for ik in range(len(keys)):
-        k=keys[ik]
-        s0=s[0][k][0]
-        s1=s[1][k][0]
-        if abs(s0-s1)*2/(s0+s1)>tol[ik]: status=False
+        k = keys[ik]
+        s0 = s[0][k][0]
+        s1 = s[1][k][0]
+        if abs(s0 - s1) * 2 / (s0 + s1) > tol[ik]:
+            status = False
         if verbose:
-            print(("%7s: "%k),s0,s1)
+            print(("%7s: " % k), s0, s1)
     return status
 
 
-# As opposed to most other functions in this file, this doesn't use the table tool but the
-# ms tool
-def compMS(ms0,ms1,keys=['mean','min','max','rms'],ap="amp",tol=1e-4,verbose=False):
+def compMS(ms0, ms1, keys=['mean', 'min', 'max', 'rms'], ap="amp", tol=1e-4, verbose=False):
     """
-    compare two MS using ms.statistics on amp or phase as specified, 
-    and the specified keys, 
-    to a tolerance tol, and printing the comparison if verbose==True
+    Compare statistics of two Measurement Sets.
+
+    Args:
+        ms0 (str): Path to first MS.
+        ms1 (str): Path to second MS.
+        keys (list): List of keys to compare (e.g., 'mean', 'max').
+        ap (str): Column type to compare ('amp' or 'phase').
+        tol (float or list): Tolerance for each key.
+        verbose (bool): If True, print comparison output.
+
+    Returns:
+        bool: True if all statistics are within tolerance.
     """
     from os import F_OK
-    if isinstance(tol,float):
-        tol=tol+np.zeros(len(keys))
-    mss=[ms0,ms1]
-    s=[]
+    if isinstance(tol, float):
+        tol = tol + np.zeros(len(keys))
+    mss = [ms0, ms1]
+    s = []
     for i in range(2):
-        if not os.access(mss[i],F_OK): 
-            print(mss[i]+" not found")
+        if not os.access(mss[i], F_OK):
+            print(mss[i] + " not found")
             return False
         ms_local.open(mss[1])
-        stats = ms_local.statistics("DATA",ap)
+        stats = ms_local.statistics("DATA", ap)
         if sys.version_info >= (3, 0):
             s.append(stats[list(stats)[0]])
         else:
             s.append(stats[stats.keys()[0]])
         ms_local.done()
-    status=True
+    status = True
     for ik in range(len(keys)):
-        k=keys[ik]
-        s0=s[0][k]
-        s1=s[1][k]
-        if abs(s0-s1)*2/(s0+s1)>tol[ik]: status=False
+        k = keys[ik]
+        s0 = s[0][k]
+        s1 = s[1][k]
+        if abs(s0 - s1) * 2 / (s0 + s1) > tol[ik]:
+            status = False
         if verbose:
-            print(("%7s: "%k),s0,s1)
+            print(("%7s: " % k), s0, s1)
     return status
 
 
 def get_table_cache():
+    """
+    Retrieve current table cache contents from casatools.
+
+    Returns:
+        list: Entries in the CASA table cache.
+    """
     cache = tb_local.showcache()
     # print('cache = {}'.format(cache))
     return cache
 
 class TableCacheValidator(object):
+    """
+    Context manager for checking whether table cache state is preserved.
+
+    Methods:
+        validate(): Check if table cache is unchanged since instantiation.
+    """
     def __init__(self):
         self.original_cache = get_table_cache()
 
     def validate(self):
         cache = get_table_cache()
-        #print 'original {} current {}'.format(self.original_cache, cache)
+        # Check if the current cache is unchanged since instantiation
         return len(cache) == 0 or cache == self.original_cache
 

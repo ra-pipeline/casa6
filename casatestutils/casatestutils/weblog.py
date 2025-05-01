@@ -1,3 +1,15 @@
+"""
+Module weblog: Generate HTML-based weblogs for CASA task test results.
+
+This module defines the Weblog class that produces a detailed HTML report including:
+- An HTML header with metadata and script references.
+- CSS styles for formatting tables, images, modals, and collapsible boxes.
+- A test status table showing each test's name, description, runtime, and pass/fail status.
+- Collapsible summary boxes for individual test details, with embedded commands and plots.
+- Inline JavaScript for modal image preview and expandable sections.
+
+It is designed to be used within CASA test environments to create visual summaries of test execution.
+"""
 import os
 import logging
 import re
@@ -7,7 +19,36 @@ import casatools
 tb = casatools.table()
 
 class Weblog():
+    """
+    Weblog: A class to generate HTML test reports for CASA tasks.
+
+    This class provides methods to:
+    - Create a new HTML file and insert the document header.
+    - Write CSS and JavaScript for layout and interactivity.
+    - Generate a status table summarizing test results.
+    - Include expandable summary sections for each test.
+    - Embed plots and command logs in structured format.
+
+    Attributes:
+        taskname (str): Name of the CASA task being tested.
+        localdict (dict): Dictionary containing test metadata for all executed tests.
+        test_counter (int): Counter used to label test rows in the status table.
+        total_runtime (float): Total time (in seconds) for all tests.
+        all_passed (bool): Indicates whether all tests passed.
+    """
     def __init__(self, taskname, localdict):
+        """
+        Initialize Weblog with task name and test result dictionary.
+
+        Args:
+            taskname (str): CASA task name used for output file naming.
+            localdict (dict): Dictionary mapping test names to result metadata, including:
+                - 'status': bool indicating test pass/fail
+                - 'runtime': float, seconds
+                - 'description': str
+                - 'taskcall': list of command strings
+                - 'rerun': str, how to rerun the test
+        """
         self.localdict = localdict
         self.taskname = taskname
         self.test_counter = 1
@@ -22,6 +63,18 @@ class Weblog():
     #    self.html.close()
 
     def generate_header(self, testname):
+        """
+        Create the initial HTML structure for the report and write the header section.
+
+        Includes:
+        - Doctype, <html> and <head> tags.
+        - Meta and link tags for styling and authorship.
+        - Embedded script loader.
+        - Report title and page heading.
+
+        Args:
+            testname (str): Title to display at the top of the HTML page.
+        """
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'w') as self.html:
             self.html.write('<!doctype html>' + '\n')
             self.html.write('<html lang="en">' + '\n')
@@ -37,6 +90,15 @@ class Weblog():
             self.html.write('<h1>{}</h1>'.format(testname) + '\n')
 
     def write_modal_style(self):
+        """
+        Write CSS styles for displaying modal image popups.
+
+        Adds:
+        - Zoom-in effects for images.
+        - Modal layout and responsive adjustments.
+        - Image caption box.
+        - Close button for modal view.
+        """
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
             self.html.write(' /* Style the Image Used to Trigger the Modal */' + '\n')
             self.html.write('.myImg {' + '\n')
@@ -117,6 +179,14 @@ class Weblog():
 
 
     def generate_status_table_style(self,dictionary):
+        """
+        Append inline <style> rules for formatting the status table and summary boxes.
+
+        Also triggers modal CSS insertion.
+
+        Args:
+            dictionary (dict): Not used directly, retained for interface compatibility.
+        """
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
             self.html.write('<style type="text/css">' + '\n')
             self.html.write('.collapsible {background-color: #777;color: white;cursor: pointer;padding: 18px;width: 100%;border: none;text-align: left;outline: none;font-size: 15px;}' + '\n')
@@ -135,6 +205,14 @@ class Weblog():
             self.html.write('</style>' + '\n')
 
     def generate_tail(self,dictionary):
+        """
+        Insert JavaScript code to support collapsible elements and modal image previews.
+
+        Includes:
+        - JS for collapsible <div>s for each test.
+        - jQuery-based modal preview of .png plots.
+        - Span-based close button handler.
+        """
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
             self.html.write('<script>' + '\n')
             self.html.write('var coll = document.getElementsByClassName("collapsible");' + '\n')
@@ -173,6 +251,17 @@ class Weblog():
             self.html.write("</html>" + '\n')
 
     def generate_table_row(self, counter, test, description, runtime, status_color):
+        """
+        Write one HTML table row summarizing a single test.
+
+        Args:
+            counter (str): Row index or label.
+            test (str): Test name.
+            description (str): Short text describing the test.
+            runtime (float | tuple): Execution time in seconds.
+            status_color (str): CSS class for pass/fail status cell.
+        """
+        # Format runtime to string and append all fields to row
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
             self.html.write("<tr>" + "\n")
             self.html.write('<td class="tg-0lax">{}</td>'.format(counter) + '\n')
@@ -187,6 +276,20 @@ class Weblog():
             self.html.write("</tr>" + "\n")
 
     def generate_status_table(self, dictionary, show_passed):
+        """
+        Write a full summary table showing all test results.
+
+        Includes:
+        - Column headers.
+        - One row per test, with status coloring.
+        - Total runtime at the bottom.
+        - Pass/fail marker if all tests pass.
+
+        Args:
+            dictionary (dict): All test metadata.
+            show_passed (bool): Whether to include passed tests in the table.
+        """
+        # Iterate through tests, count and summarize
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
             self.html.write('<table id="tg-cC48w" class="tg">' + '\n')
             self.html.write('<tr>' + '\n')
@@ -217,6 +320,19 @@ class Weblog():
 
 
     def generate_summary_box(self, dictionary, show_passed):
+        """
+        Write all collapsible test summary boxes to the HTML.
+
+        Each box contains:
+        - Test name and description.
+        - Execution time and status.
+        - List of task calls used in the test.
+        - Re-run instruction and any additional metadata.
+
+        Args:
+            dictionary (dict): All test metadata.
+            show_passed (bool): Whether to include passed tests in the summary.
+        """
         for key, value in dictionary.items():
             if not show_passed:
                 if dictionary[key]['status'] == True:
@@ -230,6 +346,14 @@ class Weblog():
                 self.html.write('</div>' + '\n')
 
     def generate_summary_box_intro(self, dictionary, key, show_passed):
+        """
+        Create a collapsible button and open a content block for one test.
+
+        Args:
+            dictionary (dict): All test metadata.
+            key (str): Test name.
+            show_passed (bool): Whether this test was included by user config.
+        """
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
 
             self.html.write('<button class="collapsible">{}</button>'.format(key) + '\n')
@@ -242,6 +366,13 @@ class Weblog():
             self.html.write('<p><b>Task Executions:</b></p>'+ '\n')
 
     def write_inline_list(self, array):
+        """
+        Write a <ul> list from a sequence of strings, including optional embedded .png plots.
+
+        Args:
+            array (list): A list of command strings or image paths to display.
+        """
+        # Loop through entries, escape commas, and embed images if filename ends with .png
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
             self.html.write('<ul>' + '\n')
             for item in array:
@@ -262,6 +393,12 @@ class Weblog():
             self.html.write('</ul>' + '\n')
 
     def write_inline_dict(self, dictionary):
+        """
+        Render a dictionary as a list of HTML key-value paragraphs.
+
+        Args:
+            dictionary (dict): Arbitrary extra metadata to show for a test.
+        """
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
             self.html.write('<ul>' + '\n')
             for key, value in sorted(dictionary.items()):
@@ -269,7 +406,13 @@ class Weblog():
             self.html.write('</ul>' + '\n')
 
     def add_miscellaneous_info(self, subdictionary):
+        """
+        Append any remaining metadata not covered by taskcall/rerun/runtime/status/description.
 
+        Args:
+            subdictionary (dict): Metadata dict for a single test.
+        """
+        # Filter non-standard keys and delegate to write_inline_list or write_inline_dict
         default_keys = ['description','status','runtime','taskcall','rerun']
         for key, value in subdictionary.items():
             if key in default_keys:
@@ -288,6 +431,19 @@ class Weblog():
 
 
     def generate_weblog(self,show_passed):
+        """
+        Run the full sequence of steps to generate the weblog.
+
+        Steps:
+        - Write header.
+        - Insert styles.
+        - Build and populate the test table.
+        - Write summaries.
+        - Append JS and footer tags.
+
+        Args:
+            show_passed (bool): If False, only show failing tests.
+        """
         logging.debug("Generating Weblog: {}".format(self.taskname))
         Weblog(self.taskname, self.localdict).generate_header("Test {}".format(self.taskname))
         Weblog(self.taskname, self.localdict).generate_status_table_style(self.localdict)

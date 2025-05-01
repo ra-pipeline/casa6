@@ -1,28 +1,50 @@
 #!/usr/bin/env python
-'''
-A script to transform CASA Guide webpages and casapy scripts to casapy
-scripts suited for interactive or non-interactive use.  This script can be
-run from the command line.  Use the '-h' option to obtain a help message
-explaining the command line parameters and options.
+"""
+extractcasascript.py
+--------------------
+A utility to transform CASA Guide webpages or casapy scripts into cleaned, executable Python scripts
+for use in CASA, supporting interactive, non-interactive, and benchmarking modes.
+
+This script can be run from the command line. Use the '-h' option to obtain a help message
+explaining the command-line parameters and options.
+
+Modes of Operation
+------------------
 The script runs in one of three modes:
-1) interactive (default): Generates a casapy script that requests user input
-   when interactive GUIs are invoked.
-2) non-interactive: Generates a casapy script that sleeps for 60s when an
-   interactive GUI is invoked.  (Note: 60s may not be enough time for some
-   plots.)
-3) benchmark: Generates a casapy script that makes all tasks noninteractive or
-   removes their invocation all together.  The output script imports and makes
-   extensive use of module *casa_call.py* to keep track of the start and stop
-   time of tasks.  *casa_call.py* must be in the casapy Python path when 
-   the casapy script is run.  To work properly, the list of casapy tasks hard
-   coded below must be consistent with the tasks available in the version of
-   casa being tests.  To check for consistency or update the hardcoded list,
-   use the function listCASATasks() below (see the function's docstring for
-   instructions).
-   The intended functionality of the benchmarking mode is (1) to allow easy
-   assessment of whether the scripts are working and (2) to produce useful
-   benchmarks of performance, e.g., as a function of machine.
-'''
+
+1) Interactive (default):
+   - Generates a casapy script that requests user input when interactive GUIs are invoked.
+
+2) Non-interactive:
+   - Generates a casapy script that sleeps for 60s when an interactive GUI is invoked.
+     (Note: 60s may not be enough time for some plots.)
+
+3) Benchmark:
+   - Generates a casapy script that makes all tasks noninteractive or removes their invocation altogether.
+   - The output script imports and uses the module *casa_call.py* to log start and stop time of tasks.
+   - *casa_call.py* must be in the casapy Python path when the script is run.
+   - The list of CASA tasks hardcoded in this script must match the version of CASA being tested.
+     To check or update the list, use the `listCASATasks()` function (see its docstring for details).
+
+Benchmarking mode is intended to:
+    1. Allow easy assessment of whether the scripts are working.
+    2. Produce useful performance benchmarks (e.g., CPU, disk, machine).
+
+Output
+------
+    - A cleaned and executable Python script with interactive prompts, non-interactive delays,
+      or benchmarking instrumentation.
+    - (In benchmark mode) a .benchmark.txt timing log and .expected file of task sequence.
+
+Examples
+--------
+Extract a script from a CASA Guide HTML page and produce a non-interactive, benchmarked Python 3 script:
+
+    $ extractcasascript.py -b -n -p -d --casa6 --py2to3 <URL or file.py>
+
+See the help message for all options:
+    $ extractcasascript.py -h
+"""
 
 # =====================
 # IMPORTS
@@ -145,9 +167,10 @@ def convert_execfile(line):
 
     Parameters:
         line (str): A line of script code.
-
     Returns:
-        str: Modified line with execfile replaced.
+        str: Modified line with execfile replaced by exec(open(...).read()).
+    Side Effects:
+        None.
     """
     if "execfile" in line:
         line = line.replace("execfile",'exec(open')
@@ -156,26 +179,34 @@ def convert_execfile(line):
 
 def comment_out_casa_builtins(line):
     """
-    Comment out CASA built-in calls to avoid invocation in scripts.
+    Comment out CASA built-in calls (inp, go, help) to avoid their invocation in scripts.
 
     Parameters:
         line (str): A line of script code.
-
     Returns:
-        str: Modified line, potentially commented out.
+        str: Modified line, commented out if it matches a CASA built-in call.
+    Side Effects:
+        None.
     """
-    patterns = [ r''' *(inp)''',r''' *(go)''',r''' *(help)''']
+    patterns = [ r''' *(inp)''', r''' *(go)''', r''' *(help)''']
     for pattern in patterns:
         if extract_task(line) in casa_tasks:
             return line
-        if re.search( pattern, line ):
+        if re.search(pattern, line):
             new_line = ' ' * indentation(line) + line
             line = "#" + new_line
     return line
 
 def countParen(line):
     """
-    Returns the net open and closed parentheses.
+    Count the net number of open and closed parentheses in a line.
+
+    Parameters:
+        line (str): Input string to analyze.
+    Returns:
+        int: Net count of open minus closed parentheses.
+    Side Effects:
+        None.
     """
     pcount = 0
     for char in line:
@@ -185,16 +216,28 @@ def countParen(line):
 
 def isInput(line):
     """
-    Tests if a line is waiting for user input.
+    Check if a line contains a raw_input call (waiting for user input).
+
+    Parameters:
+        line (str): Line of script code.
+    Returns:
+        bool: True if 'raw_input' is found, False otherwise.
     """
     temp = line.find("raw_input")
-    return  temp > -1
+    return temp > -1
 
 def extract_task(line):
     """
-    Tries to return the task name being called in the line.
+    Attempt to extract the CASA task name being called in the given line.
+    Handles assignment and function call syntax.
+
+    Parameters:
+        line (str): Line of script code.
+    Returns:
+        str or None: Task name, or None if not found.
     """
     # Fix for a taskcall with plotms in VLA_high_frequency_Spectral_Line_tutorial_-_IRC%2B10216 Guide
+    # Special case: assignment before plotweather
     if "plotweather" in line:
         stripped = line.lstrip()
         temp = stripped.find("(")
@@ -210,7 +253,13 @@ def extract_task(line):
 # Uncomment if we swtich from import casatasks; casatasks.<taskname> to from casatasks import <taskname>
 def is_task_call_casa6(line,array):
     """
-    Tests if the line is a task call and adds to list.
+    Check if the line contains a CASA6 task call and append it to a list.
+
+    Parameters:
+        line (str): Script line.
+        array (list): List of discovered task names.
+    Returns:
+        list: Modified array with any new task name appended.
     """
     if extract_task(line) in casa_tasks:
         array.append(extract_task(line))
@@ -218,7 +267,12 @@ def is_task_call_casa6(line,array):
 
 def is_task_call(line):
     """
-    Tests if the line is a task call.
+    Determine if the given line is a CASA task call.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        bool: True if the line calls a known CASA task, False otherwise.
     """
     if extract_task(line) in casa_tasks:
         return True
@@ -226,44 +280,44 @@ def is_task_call(line):
 
 def indentation(line):
     """
-    Compute the indentation level of a code line.
+    Compute the indentation level (number of leading spaces) of a code line.
 
     Parameters:
         line (str): A line of script code.
-
     Returns:
         int: Number of leading spaces.
     """
     spaces = 0
     active = True
     for char in line:
-        if active == False:
+        if not active:
             continue
         if char == " ":
             spaces += 1
         else:
-            active=False
+            active = False
     return spaces
 
-def add_benchmarking(line,tasknum=0):
+def add_benchmarking(line, tasknum=0):
     """
     Insert benchmarking calls around a CASA task invocation.
 
     Parameters:
-        line (str): A line containing a CASA task call.
+        line (str): The line containing a CASA task call.
         tasknum (int): Sequential index of the task.
-
     Returns:
         str: The line wrapped with start and end timing calls.
+    Side Effects:
+        None.
     """
     this_task = extract_task(line)
     indents = indentation(line)
     pre_string = ""
     for i in range(indents):
-        pre_string+=" "
-    before = pre_string+"this_call = casa_call.Call('"+this_task+"','"+str(tasknum)+"')\n"
-    after = "\n"+pre_string+"this_call.end(out_file)"
-    return before+line+after
+        pre_string += " "
+    before = pre_string + "this_call = casa_call.Call('{}','{}')\n".format(this_task, str(tasknum))
+    after = "\n" + pre_string + "this_call.end(out_file)"
+    return before + line + after
 
 def suppress_for_benchmark(line):
     """
@@ -271,11 +325,10 @@ def suppress_for_benchmark(line):
 
     Parameters:
         line (str): A line of script code.
-
     Returns:
-        bool: True if the task should be suppressed; False otherwise.
+        bool: True if the task should be suppressed (e.g., plotms, plotants); False otherwise.
     """
-    if is_task_call(line) == False:
+    if not is_task_call(line):
         return False
     if extract_task(line) in tasks_to_suppress:
         return True
@@ -283,87 +336,103 @@ def suppress_for_benchmark(line):
 
 def make_func_noninteractive(line):
     """
-    Make calls to specific tasks/functions non interactive.
-    Set argument interactive to false for specific tasks and functions.
+    Make calls to specific tasks/functions non-interactive by setting 'interactive=False'.
+    Also sets interactive variable to False if assigned in local namespace.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with interactive mode disabled if applicable.
     """
-    # First, check to see if clean is called with function arguments.
     funcName = extract_task(line)
-    if funcName == "clean" or funcName == "au.plotbandpass" or funcName == "tclean" or funcName == "plotbandpass" :
+    if funcName in ["clean", "au.plotbandpass", "tclean", "plotbandpass"]:
         # Set argument interactive to false
         pattern = r'''interactive\ *=\ *(True)'''
-        new_line = re.sub( pattern, 'interactive = False', line )
-        # Leave the mask parameter for testing          
-        #if funcName == "clean":
-        #    # Remove clean mask parameter if it exists
-        #    pattern = r'''mask\ *=\ *['"].*['"].*?,?'''
-        #    new_line = re.sub( pattern, '', new_line )
+        new_line = re.sub(pattern, 'interactive = False', line)
+        # (mask parameter left for testing)
         return new_line
-    # Second, check for variables in local namespace
     else:
+        # Check for assignment of interactive variable and set to False
         pattern = r'''^[ \t]*interactive\ *=\ *(True)'''
-        # If variable interactive is being set, make sure it is set to false.
-        if re.match( pattern, line ):
+        if re.match(pattern, line):
             pattern2 = r'''\ *(True)'''
-            new_line = re.sub( pattern2, ' False', line )
+            new_line = re.sub(pattern2, ' False', line)
             return new_line
     return line
 
-def suppress_gui( line ):
+def suppress_gui(line):
     """
-    Suppress GUIs. Return modified line.
-    * line = a python statement
+    Suppress GUI windows for certain CASA tasks by modifying parameters in the call.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with GUI options disabled.
     """
-    if is_task_call(line): 
-        # Plotcal
+    if is_task_call(line):
+        # For plotcal and plotms, ensure showgui=False
         if extract_task(line) == "plotcal":
-            # if showgui is specified, make sure it is false
             pattern = r'''showgui\ *=\ *(True|False)'''
-            new_line = re.sub( pattern, 'showgui = False', line )
-            if new_line == line: # no substituion made
-                # add showgui=False to parameter list
+            new_line = re.sub(pattern, 'showgui = False', line)
+            if new_line == line:
+                # Add showgui=False if not present
                 pattern = r'''\('''
-                new_line = re.sub( pattern, '( showgui=False, ', line, count=1 )
+                new_line = re.sub(pattern, '( showgui=False, ', line, count=1)
             return new_line
-
         if extract_task(line) == "plotms":
-            # if showgui is specified, make sure it is false
             pattern = r'''showgui\ *=\ *(True|False)'''
-            new_line = re.sub( pattern, 'showgui = False', line )
-            if new_line == line: # no substituion made
-                # add showgui=False to parameter list
+            new_line = re.sub(pattern, 'showgui = False', line)
+            if new_line == line:
                 pattern = r'''\('''
-                new_line = re.sub( pattern, '( showgui=False, ', line, count=1 )
+                new_line = re.sub(pattern, '( showgui=False, ', line, count=1)
             return new_line
-
-        # Flagdata
-
+        # For flagdata, ensure display=''
         if extract_task(line) == "flagdata":
             pattern = r"""display\ *=\ *['"].*['"]"""
-            if re.search( pattern, line ):
-            # if showgui is specified, make sure it is false
-                new_line = re.sub( pattern, "display=''", line )
+            if re.search(pattern, line):
+                new_line = re.sub(pattern, "display=''", line)
                 return new_line
-
-        # Suppress GUIs for other tasks here...
+        # Suppress GUIs for other tasks as needed
     return line
 
 
-def turnTaskOff( taskname, line ):
-    """ Turn off task calls. """
+def turnTaskOff(taskname, line):
+    """
+    Turn off calls to a specific CASA task by replacing the call with a print statement.
+
+    Parameters:
+        taskname (str): Name of the task to turn off.
+        line (str): Line of script code.
+    Returns:
+        str: Modified line with the task call replaced by a print statement if matched.
+    """
     if is_task_call(line):
         if extract_task(line) == taskname:
-            line = ' '*indentation(line) + "print('Turned " + taskname + " off')"
-    return(line)
+            line = ' ' * indentation(line) + "print('Turned " + taskname + " off')"
+    return line
 
-def turnPlotmsOff( line ):
-    """ Turn off plotms calls. """
+def turnPlotmsOff(line):
+    """
+    Turn off plotms calls by replacing them with a print statement.
+
+    Parameters:
+        line (str): Line of script code.
+    Returns:
+        str: Modified line with plotms call replaced.
+    """
     line = turnTaskOff("plotms", line)
-    #line = include_raw_input( "plotcal",line )
-    return(line)
+    return line
 
 
-def turnDiagPlotsOff( line ):
-    """ Turn diagnostic plots off (plotms, plotcal, aU.plotbandpass, plotants, plotxy, plotbandpass, plotweather) """
+def turnDiagPlotsOff(line):
+    """
+    Turn off diagnostic plot tasks by replacing them with print statements.
+
+    Parameters:
+        line (str): Line of script code.
+    Returns:
+        str: Modified line with diagnostic plot tasks disabled.
+    """
     line = turnTaskOff("plotms", line)
     line = turnTaskOff("plotcal", line)
     line = turnTaskOff("plotants", line)
@@ -372,18 +441,22 @@ def turnDiagPlotsOff( line ):
     line = turnTaskOff("plotweather", line)
     line = turnTaskOff("viewer", line)
     line = turnTaskOff("imview", line)
-    line = turnTaskOff("au.plotWVRSolutions",line)
+    line = turnTaskOff("au.plotWVRSolutions", line)
     line = suppress_gui(line)
     line = exclude_raw_input(line)
-
     return line
 
-# function to clean up html strings (convert html markup to executable python)
 def loseTheJunk(line):
     """
-    Strip garbage from line.
+    Clean up HTML strings by removing or replacing HTML markup and extraneous formatting,
+    converting them to valid Python code.
+
+    Parameters:
+        line (str): Line of HTML/script to clean.
+    Returns:
+        str: Cleaned Python code line.
     """
-    outline = line # this should be function'd -- need to replace tgets etc as in first version of script
+    outline = line
     outline = re.sub(substr1, r'', outline)
     for junk in junkStr:
         outline = outline.replace(junk, "")
@@ -411,57 +484,58 @@ def loseTheJunk(line):
     newline = newline.replace(r'default ', r'default(')
     if newline == 'go':
         newline = 'go('
-    if newline != outline: newline = newline + ')'
+    if newline != outline:
+        newline = newline + ')'
     outline = newline
     return outline
 
 def addInteractivePause(outline):
     """
     Append an interactive pause after a CASA task call.
-
     Prints the command and waits for user confirmation before continuing.
 
     Parameters:
         outline (str): The CASA command line.
-
     Returns:
         str: The line plus interactive prompt code.
+    Side Effects:
+        None.
     """
     newoutline = outline
-    indent = " "*indentation(outline)
+    indent = " " * indentation(outline)
     # Use a raw string for the print statement because outline could contain
     # single and/or double quotes.
-    newoutline += "\n" + indent + "print r'''Command: " + outline.lstrip().replace('\n','\\n') + "'''"
+    newoutline += "\n" + indent + "print r'''Command: " + outline.lstrip().replace('\n', '\\n') + "'''"
     newoutline += "\n" + indent + "user_check=raw_input('When you are done with the window, close it and press enter to continue:')"
     return newoutline
 
 def addNonInteractivePause(outline):
     """
     Append a non-interactive pause for automated scripts.
-
     Inserts a sleep call to allow GUI windows to render.
 
     Parameters:
         outline (str): The CASA command line.
-
     Returns:
-        str: The line plus sleep code.
+        str: The line plus sleep code (inp() and time.sleep(30)).
     """
     newoutline = outline
     newoutline += "\ninp()\nprint('Pausing for 30 seconds...')\n"
     newoutline += "time.sleep(30)\n"
-    #newoutline = string.replace(newoutline, '\n', '\n'+' '*indentation(outline))
-
-    newoutline = ' '*indentation(outline) + newoutline
+    newoutline = ' ' * indentation(outline) + newoutline
     return newoutline
 
 # Return the pre-material needed to set up benchmarking
 def benchmark_header( scriptName='script' ):
     """
-    Write the header of the benchmarking script.
-    * scriptName = Name of the benchmarking script
+    Generate header lines needed to set up a benchmarking script.
+
+    Parameters:
+        scriptName (str): Name of the output script.
+    Returns:
+        list of str: Lines to be placed at the top of the script for benchmarking setup.
     """
-    out_file = scriptName.replace('.py','.benchmark.txt')
+    out_file = scriptName.replace('.py', '.benchmark.txt')
     lines = []
     lines.append("### Begin Benchmarking Material")
     lines.append("import casa_call")
@@ -478,17 +552,18 @@ def benchmark_header( scriptName='script' ):
     lines.append("### End Benchmarking Material")
     return lines
 
-def pythonize_shell_commands( line ):
+def pythonize_shell_commands(line):
     """
     Make casapy-friendly shell commands Python compatible.
-    Unix shell commands included below in the 'commands' list can be called
-    directly from the casapy prompt. These commands cannot be called from inside
-    a Python script. To run these commands in a script, place them in an 
-    os.system call.
+    Converts certain shell commands (ls, pwd, less, cd, cat) to os.system() calls.
+    Removes wget commands.
 
-    * line = a python statement
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with shell command wrapped or removed.
     """
-    commands = [ 'ls', 'pwd', 'less', 'pwd', 'cd', 'cat' ]
+    commands = ['ls', 'pwd', 'less', 'pwd', 'cd', 'cat']
     firstWord = line.split(' ')[0]
     if firstWord in commands:
         line = 'os.system("' + line + '")'
@@ -496,155 +571,178 @@ def pythonize_shell_commands( line ):
         line = '\n'
     return line
 
-def make_system_call_noninteractive( line ):
+def make_system_call_noninteractive(line):
     """
-    Make calls to os.system non-interactive. Return non-interacive line.
-    Some shell commands called via os.system require user interaction, such as
-    more.  Make these shell calls noninteractive.
-    Replacements:
-    1) Replace more with cat,
-    2) [Add other replacements here...]
-    * line = a python statement
+    Make calls to os.system non-interactive by replacing interactive shell commands.
+    For example, replaces 'more' with 'cat'.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with interactive shell commands replaced.
     """
     command = ''
     newCommand = ''
     # Extract the system command from the os.system statement
     pattern = r'''os.system\ *\(\ *(['"])(.*)\1\ *\)'''
-    matchObj = re.match( pattern, line )
+    matchObj = re.match(pattern, line)
     if matchObj:
         command = matchObj.group(2)
         command = command.strip()
         # Replace more with cat
         pattern2 = r'''^more\ '''
-        newCommand = re.sub( pattern2, 'cat ', command )
-        # Add additional substutions here...
-    newLine = line.replace( command, newCommand, 1 )
+        newCommand = re.sub(pattern2, 'cat ', command)
+        # Add additional substitutions here if needed
+    newLine = line.replace(command, newCommand, 1)
     return newLine
 
-def include_raw_input( task,line ):
+def include_raw_input(task, line):
     """
-    * line = a python statement
+    Insert a raw_input prompt after a task call to pause for user input.
+
+    Parameters:
+        task (str): Task to check for.
+        line (str): Script line.
+    Returns:
+        str: Modified line with a raw_input prompt appended if task is matched.
     """
     if is_task_call(line):
         if extract_task(line) == task:
-            line = ''*indentation(line) + line + '\n'
-        line += ' '*indentation(line) + 'user_check=raw_input("press enter to continue script")\n'
+            line = '' * indentation(line) + line + '\n'
+        line += ' ' * indentation(line) + 'user_check=raw_input("press enter to continue script")\n'
     return line
 
-def exclude_raw_input( line ):
+def exclude_raw_input(line):
     """
-    Exclude raw_input calls from non-interactive scripts.
-    * line = a python statement
+    Exclude raw_input calls from non-interactive scripts by commenting them out and adding a pass statement.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with raw_input commented out and replaced by pass.
     """
     pattern = r'''raw_input\ *\('''
-    if re.search( pattern, line ):
-        #newline = ' ' * indentation(line) + 'print("script will continue")\n'
+    if re.search(pattern, line):
         newline = ' ' * indentation(line) + '#' + line
-        newline += '\n' + ' '*indentation(line) + 'pass\n'
+        newline += '\n' + ' ' * indentation(line) + 'pass\n'
         line = newline
     return line
 
-def correct_casa_builtins_go( line ):  
+def correct_casa_builtins_go(line):
     """
-    Correct inp built-in from non-interactive scripts.
-    * line = a python statement
+    Correct 'go' CASA built-in usage for non-interactive scripts.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with go() call properly formatted.
     """
     pattern = r''' *(go )'''
-    if re.search( pattern, line ):
-        new_line = re.sub( pattern, 'go', line )
+    if re.search(pattern, line):
+        new_line = re.sub(pattern, 'go', line)
         new_line = ' ' * indentation(line) + new_line + ')'
         line = new_line
     return line
 
-def correct_casa_builtins_inp( line ):  
+def correct_casa_builtins_inp(line):
     """
-    Correct inp built-in from non-interactive scripts.
-    * line = a python statement
+    Correct 'inp' CASA built-in usage for non-interactive scripts.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with inp() call properly formatted.
     """
     pattern = r''' *(inp )'''
-    if re.search( pattern, line ):
-        new_line = re.sub( pattern, 'inp(', line )
+    if re.search(pattern, line):
+        new_line = re.sub(pattern, 'inp(', line)
         new_line = ' ' * indentation(line) + new_line + ')'
         line = new_line
     return line
 
-def correct_casa_builtins_help( line ):  
+def correct_casa_builtins_help(line):
     """
-    Correct help built-in from non-interactive scripts.
-    * line = a python statement
+    Correct 'help' CASA built-in usage for non-interactive scripts by commenting out.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with help() call commented out.
     """
     pattern = r''' *(help )'''
-    if re.search( pattern, line ):
-        new_line = re.sub( pattern, 'help(', line )
+    if re.search(pattern, line):
+        new_line = re.sub(pattern, 'help(', line)
         new_line = ' ' * indentation(line) + new_line + ')'
         new_line = "#" + new_line
         line = new_line
     return line
 
-def correct_execfile( line ):  
+def correct_execfile(line):
     """
-    Correct execfile
-    * line = a python statement
+    Correct execfile usage for Python 3 compatibility.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with execfile replaced by exec(open(...).read()).
     """
     pattern = r''' *(execfile)'''
-
-    if re.search( pattern, line ):
-        new_line = re.sub( pattern, 'exec(open', line )
+    if re.search(pattern, line):
+        new_line = re.sub(pattern, 'exec(open', line)
         new_line = ' ' * indentation(line) + new_line + '.read())'
         line = new_line
     return line
 
-def make_noninteractive( line ):
+def make_noninteractive(line):
     """
-    Make *line* non-interactive.
-    * line = a python statement
+    Transform a line to be non-interactive by disabling prompts and GUIs.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with interactivity disabled.
     """
     line = make_func_noninteractive(line)
     line = make_system_call_noninteractive(line)
     line = exclude_raw_input(line)
-    line = correct_casa_builtins_inp( line )
-    line = correct_casa_builtins_help( line )
+    line = correct_casa_builtins_inp(line)
+    line = correct_casa_builtins_help(line)
     line = suppress_gui(line)
     return line
 
 def listCASATasks():
     """
-    Return a list of all the CASA tasks.
-    Also report the difference between the task list in this module and the
-    task list obtained from CASA. Note that the appropriate list will vary
-    with the version of CASA.
-    This function requires casapy module *tasks*.
-    In casapy:
-    >>> import extractCASAscript
-    >>> taskList = extractCASAscript.listCASATasks()
-    
-    Review the difference between the task lists here...
-    To update the task list in this module, 
-    >>> print taskList
-    Then, copy-paste the output list into this module.
-    THIS COULD BE AUTOMATED IF THE SCRIPT EXTRACTOR WAS RUN WITHIN CASAPY!  THE
-    CURRENT DESIGN ASSUMES THIS IS NOT THE CASE.
+    Return a list of all CASA tasks as obtained from the casapy 'tasks' module,
+    and print the difference between that list and the hardcoded list in this script.
+    This function requires the casapy module 'tasks'.
+
+    Usage (in casapy):
+        >>> import extractCASAscript
+        >>> taskList = extractCASAscript.listCASATasks()
+    Review the difference between the lists and update casa_tasks as needed.
     """
     from tasks import allcat
-    all_tasks=[]
+    all_tasks = []
     for key in allcat.keys():
         for taskname in allcat[key]:
-            if (taskname[0] == '(') or (taskname[0]=='{'):
+            if (taskname[0] == '(') or (taskname[0] == '{'):
                 taskname = taskname[1:-1]
-            if (taskname in all_tasks) == False:
+            if taskname not in all_tasks:
                 all_tasks.append(taskname)
     all_tasks.sort()
     all_tasks_set = set(all_tasks)
     casa_tasks_set = set(casa_tasks)
-    print("Tasks in casapy but not in this module: " + \
+    print("Tasks in casapy but not in this module: " +
           str(all_tasks_set.difference(casa_tasks_set)))
-    print("Tasks in this module but not in casapy: " + \
+    print("Tasks in this module but not in casapy: " +
           str(casa_tasks_set.difference(all_tasks_set)))
     return all_tasks
 
 def checkModules():
-    """ Check that modules required for the benchmarking script are in the
-    Python path. """
+    """
+    Check that modules required for the benchmarking script are in the Python path.
+    Raises ImportError if casa_call is not found.
+    """
     try:
         import casa_call
     except ImportError:
@@ -653,6 +751,14 @@ def checkModules():
 
 
 def casa6_line(line):
+    """
+    Prefix CASA6 task calls with 'casatasks.'.
+
+    Parameters:
+        line (str): Script line.
+    Returns:
+        str: Modified line with 'casatasks.' prefix if task call is detected.
+    """
     if extract_task(line) in casa_tasks:
         line = "casatasks.{}".format(line)
     return line
@@ -661,85 +767,89 @@ def casa6_line(line):
 # MAIN PROGRAM
 # =====================
 
-def main(URL, benchmark=False , diagplotoff=False , plotmsoff=False, noninteractive=False, casa6=False, py2to3=False):
-
-    """ Create a Python script from a CASA Guide or existing Python script.
-    
-    * URL = URL to a CASA Guide web page (HTML) or a Python script.  
-    * benchmark: produce a benchmark test from the CASA Guide or existing Python script
-        If URL to a CASA Guide, extract the Python from the guide and create
-        an executable Python script. If options.benchmark is true, . 
-        If URL to a Python script, convert the script to a benchmarking script.
-    * diagplotoff: Turn off diagnostic plots
-    * plotmsoff: Turn off task plotms
-    * noninteractive: Turn off interactive features
-    * (BETA) casa6: set extracted script to CASA6 format
-    * (BETA) py2to3: Add python 3 print and execfile features
-
+def main(URL, benchmark=False, diagplotoff=False, plotmsoff=False, noninteractive=False, casa6=False, py2to3=False):
     """
-    # Determine if the input file is a Python script
+    Create a Python script from a CASA Guide webpage or an existing Python script.
 
+    This function handles both interactive and non-interactive processing of CASA test scripts.
+    It fetches or reads the source, parses it into a Python-compatible form, transforms GUI/task
+    calls depending on mode, and writes a new script.
+
+    Parameters:
+        URL (str): URL to a CASA Guide HTML page or path to a local Python script.
+        benchmark (bool): If True, wrap each CASA task call with casa_call timing logic.
+        diagplotoff (bool): If True, disable diagnostic plotting commands like plotcal, viewer, etc.
+        plotmsoff (bool): If True, specifically disable plotms.
+        noninteractive (bool): If True, replace GUI prompts with `sleep` and disable raw_input.
+        casa6 (bool): If True, output script will use CASA6-compliant imports (casatools, casatasks).
+        py2to3 (bool): If True, update syntax for Python 3 (print function, execfile replacement).
+    Returns:
+        None. Writes a cleaned and transformed script into the current working directory.
+
+    Files Written:
+        - <basename>.py: Output CASA-compatible script.
+        - <basename>.benchmark.txt: Benchmark log (if benchmark=True).
+        - <basename>.expected: Task sequence (if benchmark=True).
+    """
+    # Step 1: Determine if the input file is a Python script
     pyInput = False
-    if ( URL[-3:].upper() == '.PY' ):
+    if URL[-3:].upper() == '.PY':
         pyInput = True
 
-    # Pull the input file across the web or get it from local network
+    # Step 2: Fetch or read the input file (web or local)
     responseLines = []
     outFile = ''
-    if ( URL[:4].upper() == 'HTTP' ):
+    if URL[:4].upper() == 'HTTP':
         print("Acquiring " + URL)
-        if os.uname()[0] == 'Darwin': #http://stackoverflow.com/questions/27835619/ssl-certificate-verify-failed-error
+        # Handle SSL context for Mac OS X and Python 3+
+        if os.uname()[0] == 'Darwin':
             import ssl
             if py3:
                 req = urllib.request.Request(URL)
-                gcontext = ssl.SSLContext(ssl.PROTOCOL_TLS) # Fix for python versions > 3.0
-                response = urllib.request.urlopen(req,context=gcontext)
+                gcontext = ssl.SSLContext(ssl.PROTOCOL_TLS)
+                response = urllib.request.urlopen(req, context=gcontext)
                 responseLines = response.read().decode('utf-8').split("\n")
             else:
                 req = urllib2.Request(URL)
-                gcontext = ssl.SSLContext(ssl.PROTOCOL_TLS) # Fix for python versions > 2.7.13 to match new certificates 
-                response = urllib2.urlopen(req,context=gcontext)
+                gcontext = ssl.SSLContext(ssl.PROTOCOL_TLS)
+                response = urllib2.urlopen(req, context=gcontext)
                 responseLines = response.read().split("\n")
         else:
             if py3:
                 req = urllib.request.Request(URL)
                 response = urllib.request.urlopen(req)
                 responseLines = response.read().decode('utf-8').split("\n")
-
             else:
                 req = urllib2.Request(URL)
                 response = urllib2.urlopen(req)
                 responseLines = response.read().split("\n")
         # Clean up the output file name
         outFile = URL.split('/')[-1]
-        if not pyInput: 
+        if not pyInput:
             outFile += '.py'
-        outFile = outFile.replace("index.php?title=","")
-        outFile = outFile.replace(":","")
-        outFile = outFile.replace("_","") 
-        outFile = outFile.replace("%","_") 
+        outFile = outFile.replace("index.php?title=", "")
+        outFile = outFile.replace(":", "")
+        outFile = outFile.replace("_", "")
+        outFile = outFile.replace("%", "_")
     else:
         print("Copying " + URL + " to CWD.")
-        os.system('cp '+URL+' ./')
+        os.system('cp ' + URL + ' ./')
         outFile = os.path.basename(URL)
-        localFile = open( outFile , 'r' )
+        localFile = open(outFile, 'r')
         responseLines = localFile.read().split("\n")
 
-    # Initialize the parser and output line list
+    # Step 3: Initialize the parser and output line list
     readingCode = False
     lineList = []
 
     if pyInput:
+        # If input is a Python script, use all lines as code
         lineList = responseLines
-
-
-
     else:
-        # Loop over the lines read from the web page
+        # If input is HTML, extract Python code blocks
         for line in responseLines:
-            # If we are not currently reading code, see if this line
-            # begins a python code block.
-            if (readingCode == False):
+            # Check for the start of a Python code block
+            if not readingCode:
                 if any([beginBlocks[0] in line, beginBlocks[1] in line, beginBlocks[2] in line, beginBlocks[3] in line, beginBlocks[4] in line]):
                     readingCode = True
                     outline = loseTheJunk(line)
@@ -747,15 +857,13 @@ def main(URL, benchmark=False , diagplotoff=False , plotmsoff=False, noninteract
                     if endBlock in line:
                         readingCode = False
 
-    # The python code is now loaded into a list of lines.  Now compress the
-    # lines into individual commands, allowing for commands to span multiple
-    # lines.  Lines are grouped by closed parentheses.
+    # Step 4: Compress lines into logical code statements (handle multi-line statements)
     compressedList = []
     iline = 0
     while iline < len(lineList):
         line = lineList[iline]
         pcount = countParen(line)
-        while(pcount > 0):
+        while pcount > 0:
             line += '\n'
             iline += 1
             line += lineList[iline]
@@ -767,25 +875,26 @@ def main(URL, benchmark=False , diagplotoff=False , plotmsoff=False, noninteract
         compressedList += [line]
         iline += 1
 
-    print(str(len(lineList))+" total lines become")
-    print(str(len(compressedList))+" compressed lines")
+    print(str(len(lineList)) + " total lines become")
+    print(str(len(compressedList)) + " compressed lines")
 
-    # All modes
-    for i,line in enumerate(compressedList):
+    # Step 5: Convert shell commands to Python os.system() calls
+    for i, line in enumerate(compressedList):
         compressedList[i] = pythonize_shell_commands(compressedList[i])
 
-    # Prepare for benchmark and noninteractive modes
+    # Step 6: Apply non-interactive transformation if requested
     if noninteractive:
-        for i,line in enumerate(compressedList):
+        for i, line in enumerate(compressedList):
             compressedList[i] = make_noninteractive(compressedList[i])
 
-    # Write script for benchmark mode
+    # Step 7: Write output script in the chosen mode
     if benchmark:
+        # Benchmark mode: wrap each CASA task call with timing logic
         task_list = []
         task_nums = []
         print("Writing file for execution in benchmarking mode.")
         tasknum = 0
-        f = codecs.open(outFile, 'w','utf-8')
+        f = codecs.open(outFile, 'w', 'utf-8')
         checkModules()
         header = benchmark_header(scriptName=outFile)
         for line in header:
@@ -795,19 +904,20 @@ def main(URL, benchmark=False , diagplotoff=False , plotmsoff=False, noninteract
                 print >>f, line
         for line in compressedList:
             if suppress_for_benchmark(line):
+                # Suppress tasks that should not run in benchmarking mode
                 if py3:
-                    print(' ' * indentation(line) + 'pass #' + \
-                        line.replace('\n', ''), file=f)
+                    print(' ' * indentation(line) + 'pass #' +
+                          line.replace('\n', ''), file=f)
                 else:
                     print >>f, ' ' * indentation(line) + 'pass #' + \
-                        line.replace('\n','')
+                        line.replace('\n', '')
             else:
                 line = suppress_gui(line)
                 if is_task_call(line):
                     this_task = extract_task(line)
                     print("I found a task call for ", this_task)
                     tasknum += 1
-                    line = add_benchmarking(line,tasknum)
+                    line = add_benchmarking(line, tasknum)
                     task_list.append(this_task)
                     task_nums.append(tasknum)
                 if py3:
@@ -820,9 +930,9 @@ def main(URL, benchmark=False , diagplotoff=False , plotmsoff=False, noninteract
             print >>f, 'casa_call.summarize_bench( out_file, out_file+".summary" )'
         f.close()
 
-        # Write task list to expectation file
-        exp_file = outFile+'.expected'
-        print("I am writing the expected flow to a file called "+exp_file)
+        # Write task list to expectation file for benchmarking
+        exp_file = outFile + '.expected'
+        print("I am writing the expected flow to a file called " + exp_file)
         f = codecs.open(exp_file, 'w', 'utf-8')
         for i in range(len(task_list)):
             if py3:
@@ -831,115 +941,101 @@ def main(URL, benchmark=False , diagplotoff=False , plotmsoff=False, noninteract
                 print >>f, task_list[i], task_nums[i]
         f.close()
     else:
-        # Write script for interactive and noninteractive modes
-        f = codecs.open(outFile, 'w','utf-8')
-        #if not py2to3:
-        #    print("from __future__ import print_function", file=f)
+        # Interactive and non-interactive script writing
+        f = codecs.open(outFile, 'w', 'utf-8')
         if casa6:
-            # Uncomment if we swtich from import casatasks; casatasks.<taskname> to from casatasks import <taskname>
+            # CASA6: Gather all task calls for import statements
             task_list = []
             for line in compressedList:
-                task_list = is_task_call_casa6(line,task_list)
+                task_list = is_task_call_casa6(line, task_list)
             task_list = sorted(set(task_list))
 
-            # Fix to remove plotms from casatasks and use casaplotms
+            # Remove plotms and viewer from casatasks and import separately if needed
             use_casaplotms = False
             if "plotms" in task_list:
                 use_casaplotms = True
                 task_list.remove("plotms")
-
-
             use_casaviewer = False
             if "viewer" in task_list:
                 use_casaviewer = True
                 task_list.remove("viewer")
-
             tasks = ', '.join(map(str, task_list))
 
+            # Write CASA6 import statements
             print("import os, sys, numpy", file=f)
             print("import casatools", file=f)
             print("import casatasks", file=f)
-
             if not plotmsoff:
                 if use_casaplotms:
                     print("import casaplotms", file=f)
-                    print("from casaplotms import plotms" ,file=f)
-
+                    print("from casaplotms import plotms", file=f)
             if not diagplotoff:
                 if use_casaviewer:
                     print("import casaviewer", file=f)
-                    print("from casaviewer import viewer" ,file=f)
-
-            print("from casatasks import ", tasks ,file=f)
+                    print("from casaviewer import viewer", file=f)
+            print("from casatasks import ", tasks, file=f)
 
         for line in compressedList:
-
+            # Step-wise processing for each line
+            # Special case: 'viewer' as a bare line
             if line == 'viewer':
                 line = 'viewer()\n'
-
+            # Comment out shell escape lines
             if line.startswith("!") or line.startswith("%"):
                 line = "#" + line
-
+            # Turn off a generic 'taskname' call (if present)
             line = turnTaskOff('taskname', line)
+            # Optionally disable diagnostic plots
             if diagplotoff:
-                #print("Turning off diagnostic plots...")
                 line = turnDiagPlotsOff(line)
-
+            # Optionally disable plotms
             if plotmsoff:
-                #print "Turning off plotms..."
                 line = turnPlotmsOff(line)
-
+            # Non-interactive mode modifications
             if noninteractive:
-                #print "Turning on Non Interactive features..."
                 line = exclude_raw_input(line)
                 line = suppress_gui(line)
-                # NOTE compressedList iterates through make_noninteractive
+                # Special: add pause for plotms
                 if extract_task(line) == 'plotms':
                     line = addNonInteractivePause(line)
-
-            else: #interactive
-
-                line = line
+            else:
+                # Interactive: correct built-in calls
                 line = correct_casa_builtins_inp(line)
                 line = correct_casa_builtins_help(line)
-
+            # Python 2 to 3 compatibility
             if py2to3:
                 line = correct_execfile(line)
-
-
+            # CASA6 compatibility
             if casa6:
                 line = correct_casa_builtins_go(line)
                 line = comment_out_casa_builtins(line)
                 line = convert_execfile(line)
-                #line = casa6_line(line)
-
+            # Final output
             if py3:
                 line = convert_execfile(line)
                 print(line, file=f)
             else:
                 print(line.decode('utf-8'), file=f)
-
         f.close()
 
     print("New file " + outFile + " written to current directory.")
     print("In casapy, run the file using ")
-
     if sys.version_info[0] > 2 or py2to3:
         print('exec(open("' + outFile + '").read())')
     else:
         print('execfile("' + outFile + '")')
-    #sys.exit(0)
     return
 
 
 if __name__ == "__main__":
-    usage = \
-""" %prog [options] URL
-*URL* should point to a CASA Guide webpage or to a Python script. *URL* can also be
-a local file system path."""
+    usage = (
+        "%prog [options] URL\n"
+        "*URL* should point to a CASA Guide webpage or to a Python script. *URL* can also be\n"
+        "a local file system path."
+    )
     parser = OptionParser(usage=usage)
-    parser.add_option('-a', '--casa6', action="store_true", default=False, help=SUPPRESS_HELP ) #help="produce CASA6 compatiable script"
-    parser.add_option('-t', '--py2to3', action="store_true", default=False, help=SUPPRESS_HELP ) #help="produce python 3 compatiable script"
+    parser.add_option('-a', '--casa6', action="store_true", default=False, help=SUPPRESS_HELP)  # produce CASA6 compatible script
+    parser.add_option('-t', '--py2to3', action="store_true", default=False, help=SUPPRESS_HELP)  # produce python 3 compatible script
     parser.add_option('-b', '--benchmark', action="store_true", default=False, help="produce benchmark test script")
     parser.add_option('-n', '--noninteractive', action="store_true", default=False, help="make script non-interactive (non-benchmark mode only)")
     parser.add_option('-p', '--plotmsoff', action="store_true", help="turn off all plotms commands")
@@ -947,10 +1043,16 @@ a local file system path."""
     (options, args) = parser.parse_args()
     if len(args) != 1:
         parser.print_help()
-        #raise ValueError("")
         sys.exit(1)
-    main(args[0], benchmark=options.benchmark, diagplotoff=options.diagplotoff, plotmsoff=options.plotmsoff, noninteractive=options.noninteractive, casa6=options.casa6, py2to3=options.py2to3)
+    main(
+        args[0],
+        benchmark=options.benchmark,
+        diagplotoff=options.diagplotoff,
+        plotmsoff=options.plotmsoff,
+        noninteractive=options.noninteractive,
+        casa6=options.casa6,
+        py2to3=options.py2to3
+    )
     sys.exit(0)
-    #main(args[0], options)
 
 

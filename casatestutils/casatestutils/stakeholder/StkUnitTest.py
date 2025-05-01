@@ -204,29 +204,31 @@ class StkUnitTest(unittest.TestCase):
           (success bool, report string)
         """
 
-        # only worry about comparing the maximum value
+        # Only worry about comparing the maximum value in the diff array.
         val = diff
         casalog.post('diff='+str(diff))
         if isinstance(diff, Iterable):
             val = max(diff)
         casalog.post('val='+str(val))
         
-        # convert numpy arrays to lists so that the logs get printed on a single line
+        # Convert numpy arrays to lists so that the logs get printed on a single line.
         actual = self._nparray_to_list(actual)
         expected = self._nparray_to_list(expected)
         diff = self._nparray_to_list(diff)
 
-        # get some values
+        # Determine if the maximum diff value is within the required tolerance.
         success = np.all(val <= max_diff)
         testname = self._testMethodName
         correctval = f"< {max_diff}"
 
-        # generate the report
+        # Generate the report string.
         rms_str = "" if (rms == None) else f", rms: {rms}"
+        # If the value is outside the desired (but not required) bounds, log a warning.
         if (desired_diff != None) and (val > desired_diff):
             casalog.post(f"Warning, {valname}: {diff} vs desired {desired_diff}, (actual: {actual}, expected: {expected}{rms_str})", "WARN")
         report = "[ {} ] {} is {} ( {} : should be {}{})\n".format(testname, valname, str(diff), self.th.verdict(success), str(correctval), rms_str )
         report = report.rstrip() + f" (raw actual/expected values: {actual}/{expected})\n"
+        # If the value is outside the required bounds, log a warning.
         if not success:
             casalog.post(report, "WARN") # easier to read this way than in an assert statement
 
@@ -238,31 +240,47 @@ class StkUnitTest(unittest.TestCase):
         Returns:
           (success bool, report string)
         """
+        # Calculate the fractional difference between actual and expected values.
         fracdiff=abs(actual-expected)/abs(expected)
+        # Use check_diff to test if the fractional difference is within tolerance.
         return self.check_diff(actual, expected, fracdiff, valname, desired_diff, max_diff)
 
     def check_metrics_flux(self, actual, expected, valname, rms_or_std, desired_diff=0.05, max_diff=0.1, nsigma=2):
-        """ Logs a warning if outside of desired bounds, returns False if outside required bounds
-        
-        Check that the given value(s) are within a reasonable tolerance of the truth value(s),
-        while taking the rms noise floor into account. The default tolerances are:
-        5% desired, 10% required, as from https://drive.google.com/file/d/1zw6UeDEoXoxM05oFg3rir0hrCMEJMxkH/view and https://open-confluence.nrao.edu/display/VLASS/Updated+VLASS+survey+science+requirements+and+parameters
+        """
+        Summary:
+            Logs a warning if outside of desired bounds, returns False if outside required bounds.
 
-        Args:
-          actual: actual value(s)
-          expected: truth value(s)
-          valname: name of the value to be printed in the report
-          rms_or_std: root mean square of the noise floor
-          desired_diff: the tolerance for expected we'd like to stay within, but that is not strictly required
-          max_diff: the required tolerance for expected that causes this test to fail
-          nsigma: within how many standard deviations of rms_or_std is a value considered noise
+            Check that the given value(s) are within a reasonable tolerance of the truth value(s),
+            while taking the rms noise floor into account. The default tolerances are:
+            5% desired, 10% required, as from VLASS science requirements.
+
+        Parameters:
+            actual: actual value(s)
+            expected: truth value(s)
+            valname: name of the value to be printed in the report
+            rms_or_std: root mean square of the noise floor
+            desired_diff: the tolerance for expected we'd like to stay within, but that is not strictly required
+            max_diff: the required tolerance for expected that causes this test to fail
+            nsigma: within how many standard deviations of rms_or_std is a value considered noise
 
         Returns:
-          (success bool, report string)
+            (success bool, report string)
 
-        See also:
-          https://casadocs.readthedocs.io/en/latest/notebooks/synthesis_imaging.html#Options-in-CASA-for-wideband-imaging --> Search for "Calculating Error in Spectral Index"
-          Eqn 39 of https://www.aanda.org/index.php?option=com_article&access=doi&doi=10.1051/0004-6361/201117104&Itemid=129#S29
+        Notes:
+            This function calculates the relative error in the measured flux, taking into account the image noise floor (rms).
+            At small values of "expected", the relative error approaches 1; at large values of "expected", the relative error
+            approaches abs(1/expected). The empirical tolerance is set to a 10% relative error (max_diff=0.1).
+
+            The tolerance used is the maximum of the error estimated from noise propagation and the empirical tolerance.
+            See the following for details and rationale:
+              - VLASS requirement: 5% desired, 10% required relative error (see https://drive.google.com/file/d/1zw6UeDEoXoxM05oFg3rir0hrCMEJMxkH/view
+                and https://open-confluence.nrao.edu/display/VLASS/Updated+VLASS+survey+science+requirements+and+parameters)
+              - The error metric is based on propagation of noise and ensures that the test is not overly strict at low SNR.
+
+        See Also:
+            https://casadocs.readthedocs.io/en/latest/notebooks/synthesis_imaging.html#Options-in-CASA-for-wideband-imaging
+              (search for "Calculating Error in Spectral Index")
+            Eqn 39 of https://www.aanda.org/index.php?option=com_article&access=doi&doi=10.1051/0004-6361/201117104&Itemid=129#S29
         """
         std = rms_or_std
 
@@ -293,29 +311,44 @@ class StkUnitTest(unittest.TestCase):
 
     #def check_metrics_alpha(self, alpha_actual, alpha_expected, valname, rmss_or_stds, desired_diff=0.1, max_diff=0.2, nsigma=2):
     def check_metrics_alpha(self, alpha_actual, alpha_expected, tt0_expected, tt1_expected, valname, rmss_or_stds, desired_diff=0.1, max_diff=0.2, nsigma=2):
-        """ Logs a warning if outside of desired bounds, returns False if outside required bounds
-        
-        Check that the given value(s) are within a reasonable tolerance of the truth value(s),
-        while taking the rms noise floor into account. The default tolerances are:
-        0.1 desired, 0.2 required, as from https://drive.google.com/file/d/1zw6UeDEoXoxM05oFg3rir0hrCMEJMxkH/view and https://open-confluence.nrao.edu/display/VLASS/Updated+VLASS+survey+science+requirements+and+parameters
+        """
+        Summary:
+            Logs a warning if outside of desired bounds, returns False if outside required bounds.
 
-        Args:
-          alpha_actual: measured value(s)
-          alpha_expected: truth value(s)
-          tt0_expected: tt0 flux value
-          tt1_expected: tt1 flux value
-          valname: name of the value to be printed in the report
-          rmss_or_stds: rms or [rms, rms], root mean square of the noise floor for the observed .image or .image.tt0, .image.tt1
-          desired_diff: the tolerance for alpha_expected we'd like to stay within, but that is not strictly required
-          max_diff: the required tolerance for alpha_expected that causes this test to fail
-          nsigma: within how many standard deviations of rmss_or_stds is a value considered noise
+            Check that the given value(s) are within a reasonable tolerance of the truth value(s),
+            while taking the rms noise floor into account. The default tolerances are:
+            0.1 desired, 0.2 required, as from VLASS science requirements.
+
+        Parameters:
+            alpha_actual: measured value(s)
+            alpha_expected: truth value(s)
+            tt0_expected: tt0 flux value
+            tt1_expected: tt1 flux value
+            valname: name of the value to be printed in the report
+            rmss_or_stds: rms or [rms, rms], root mean square of the noise floor for the observed .image or .image.tt0, .image.tt1
+            desired_diff: the tolerance for alpha_expected we'd like to stay within, but that is not strictly required
+            max_diff: the required tolerance for alpha_expected that causes this test to fail
+            nsigma: within how many standard deviations of rmss_or_stds is a value considered noise
 
         Returns:
-          (success bool, report string)
+            (success bool, report string)
 
-        See also:
-          https://casadocs.readthedocs.io/en/latest/notebooks/synthesis_imaging.html#Options-in-CASA-for-wideband-imaging --> Search for "Calculating Error in Spectral Index"
-          Eqn 39 of https://www.aanda.org/index.php?option=com_article&access=doi&doi=10.1051/0004-6361/201117104&Itemid=129#S29
+        Notes:
+            The error in spectral index (alpha) is estimated by propagating the noise in the measured tt0 and tt1 images.
+            The propagated error is given by:
+                dIa = Ia * sqrt( (dI0/I0)^2 + (dI1/I1)^2 )
+            where I0 and I1 are the tt0 and tt1 flux densities, and dI0, dI1 are their errors.
+            This is based on standard error propagation for ratios and logarithms, and is relevant for wideband imaging.
+            The empirical tolerance is set to a 0.2 absolute error in spectral index (max_diff=0.2).
+            The final tolerance used is the maximum of the propagated error and the empirical tolerance.
+
+            This approach ensures that the test is not overly strict when SNR is low, and is consistent with
+            VLASS survey science requirements.
+
+        See Also:
+            https://casadocs.readthedocs.io/en/latest/notebooks/synthesis_imaging.html#Options-in-CASA-for-wideband-imaging
+              (search for "Calculating Error in Spectral Index")
+            Eqn 39 of https://www.aanda.org/index.php?option=com_article&access=doi&doi=10.1051/0004-6361/201117104&Itemid=129#S29
         """
         if type(rmss_or_stds) != list:
             rmss_or_stds = [rmss_or_stds, rmss_or_stds]
@@ -347,30 +380,46 @@ class StkUnitTest(unittest.TestCase):
         return self.check_diff(alpha_actual, alpha_expected, abs_error_a, valname, desired_diff, tol_a)
 
     def check_metrics_alpha_fitted(self, alpha_actual, alpha_expected, valname, pcov, desired_diff=0.1, max_diff=0.2, nsigma=2):
-        """ For checking alpha, accounting for errors in fitting across several spws with scipy.optimize.curve_fit
+        """
+        Summary:
+            For checking spectral index (alpha), accounting for uncertainties in fitting across several spectral windows
+            using scipy.optimize.curve_fit. The error is derived from the fit covariance.
 
-        For example:
-          from scipy.optimize import curve_fit
-
-          freqs = [ 2.028, 2.796, 3.594 ]
-          fluxes = [
-              [ imstat(imagename=f"spw{i}.image.tt0",box=box,stokes=s) for s in "IQUV" ],
-              for i in range(3)
-            ]
-          logfreqs=np.log10(freqs)
-          logfluxes=np.log10(fluxes)
-  
-          def func(x, a, b):
-             nu_0=3.0
-             return a*(x-np.log10(nu_0))+b
-          popt, pcov = curve_fit(func, logfreqs, logfluxes)
-
-          alpha = popt[0]
-          f_nu0 = 10**popt[1]
-          success, report = tstobj.check_metrics_alpha_fitted(alpha_actual=alpha, alpha_expected=0.3, valname="alpha", pcov=pcov)
+        Parameters:
+            alpha_actual: measured value(s) from the fit
+            alpha_expected: truth value(s)
+            valname: name of the value to be printed in the report
+            pcov: covariance matrix from curve_fit
+            desired_diff: the tolerance for alpha_expected we'd like to stay within, but that is not strictly required
+            max_diff: the required tolerance for alpha_expected that causes this test to fail
+            nsigma: multiple of standard deviation to use as noise threshold
 
         Returns:
-          (success bool, report string)
+            (success bool, report string)
+
+        Notes:
+            This function is intended for use when the spectral index is fit across multiple spectral windows,
+            and the error is extracted from the fit covariance. The tolerance is the maximum of the error
+            from the fit and an empirical threshold (default 0.2).
+
+            Example usage:
+                from scipy.optimize import curve_fit
+                freqs = [ 2.028, 2.796, 3.594 ]
+                fluxes = [
+                    [ imstat(imagename=f"spw{i}.image.tt0",box=box,stokes=s) for s in "IQUV" ]
+                    for i in range(3)
+                ]
+                logfreqs = np.log10(freqs)
+                logfluxes = np.log10(fluxes)
+                def func(x, a, b):
+                    nu_0 = 3.0
+                    return a*(x-np.log10(nu_0)) + b
+                popt, pcov = curve_fit(func, logfreqs, logfluxes)
+                alpha = popt[0]
+                f_nu0 = 10**popt[1]
+                success, report = tstobj.check_metrics_alpha_fitted(alpha_actual=alpha, alpha_expected=0.3, valname="alpha", pcov=pcov)
+
+            This approach is consistent with standard practices for error estimation in spectral index fitting.
         """
         std_a = nsigma * np.sqrt(np.diag(pcov)[0])
         emp_a = max_diff ## probably 0.2, absolute error in spectral index 
@@ -481,19 +530,22 @@ class StkUnitTest(unittest.TestCase):
 
         If the env var USE_PARTIAL_RESULTS == "true", then don't run tclean.
         """
+        # Track the image name for later cleanup.
         if ('imagename' in kwargs):
             img = kwargs['imagename']
             if (img not in self.imgs):
                 self.imgs.append(img)
+        # If a mask is specified, verify that it exists before running tclean.
         if ('mask' in kwargs) and (kwargs['mask'] != ''):
             if not os.path.exists(kwargs['mask']):
                 raise RuntimeError(f"Error: trying to run tclean with nonexistant mask {kwargs['mask']}")
         try:
+            # Only run tclean if not using partial results.
             if not use_partial_results:
                 return tclean(**kwargs)
                 pass
         except:
-            # self.print_tclean(**kwargs)
+            # Uncomment for debugging: self.print_tclean(**kwargs)
             raise
 
     def run_tclean(self, vis='', selectdata=True, field='', spw='', timerange='', uvrange='', antenna='',
@@ -519,11 +571,15 @@ class StkUnitTest(unittest.TestCase):
         See also:
           self.run_tclean(...)
         """
+        # Determine whether to run in parallel based on class property or argument.
         parallel = (self.parallel) if (parallel == None) else (parallel)
+        # Gather all local parameters except self, compare_tclean_pars, and psfcutoff.
         run_tclean_pars = locals()
         run_tclean_pars = {k:run_tclean_pars[k] for k in filter(lambda x: x not in ['self', 'compare_tclean_pars', 'psfcutoff'] and '__' not in x, run_tclean_pars.keys())}
+        # If a parameter comparison dictionary is provided, print the differences.
         if (compare_tclean_pars != None):
             self.print_task_diff_params('run_tclean', act_pars=run_tclean_pars, exp_pars=compare_tclean_pars)
+        # Actually run tclean, tracking the image for cleanup.
         return self._run_tclean(**run_tclean_pars)
 
     def resize_mask(self, maskname, outputmaskname, shape=[2000,2000,1,1]):
@@ -600,10 +656,11 @@ class StkUnitTest(unittest.TestCase):
         """ Splits the task call into the function call and parameters """
         braces_stack = []
         string_depth = 0
+        # Separate the function name (and any prefix) from the parameter list.
         task_name_part, taskcall = single_taskcall.split("(", 1)
         task_params = {}
 
-        # parse out the task name
+        # Parse out the task name by finding the last non-name character.
         last_splitchar = 0
         for i in range(len(task_name_part)):
             if task_name_part[i] in [' ', '\t', ',', '=', '+', '.', '-', '(', '[']:
@@ -611,34 +668,38 @@ class StkUnitTest(unittest.TestCase):
         pre_task_name = task_name_part[:last_splitchar]
         task_name = task_name_part[last_splitchar:]
 
-        # parse out the task parameters
+        # Parse out the task parameters, handling nested brackets and string literals.
         idx = 0
         curr = ""
         param_name = ""
         post_task_call = ""
         for cval in taskcall:
+            # Parameter separator (comma or closing paren) only if not inside brackets or string.
             if cval in [',',')'] and len(braces_stack) == 0 and string_depth == 0:
                 task_params[param_name.strip()] = curr.strip()
                 curr = ""
 
-                # is this the closing task parenthesis?
+                # Is this the closing task parenthesis? If so, break.
                 if cval == ')':
                     post_task_call = taskcall[idx+1:]
                     break
             elif cval == '=':
+                # '=' separates param name from value.
                 param_name = curr
                 curr = ""
             else:
+                # Track bracket depth for lists.
                 if cval == '[' and string_depth == 0:
                     braces_stack += '['
                 elif cval == ']' and string_depth == 0:
                     braces_stack.pop()
+                # Toggle string depth on quote.
                 elif cval == '"':
                     string_depth = 1 if string_depth == 0 else 0
                 curr += cval
             idx += 1
 
-        # ignore comments
+        # Ignore comments after the function call.
         if "#" in post_task_call:
             post_task_call = post_task_call.split("#")[0]
 
@@ -652,41 +713,46 @@ class StkUnitTest(unittest.TestCase):
         ret = []
 
         for single_taskcall in taskcall:
+            # Parse the task call into preamble, function name, parameters, and postamble.
             pre_task_name, task_name, task_params, post_task_call = self._get_taskcall_parts(single_taskcall)
-            # remove certain parameters that are custom to the test scripts
+            # Remove certain parameters that are custom to the test scripts (e.g., compare_tclean_pars).
             if "compare_tclean_pars" in task_params:
                 del task_params["compare_tclean_pars"]
 
-            # replace parameter values with those from localvars
+            # Replace parameter values with those from localvars, if possible.
             for param_name in task_params:
                 param_val = task_params[param_name]
                 try:
                     param_val = eval(param_val, {}, localvars)
                 except Exception as ex:
+                    # If eval fails, leave the string as is.
                     pass
                 task_params[param_name] = param_val
 
-            # register our custom run_tclean call
+            # Register our custom run_tclean call for later substitution.
             task_call = { "orig": single_taskcall, "pre": pre_task_name, "tn": task_name, "pars": task_params, "post": post_task_call }
             if pre_task_name.strip() == "def" and task_name.strip() == "run_tclean":
                 run_tclean_call = task_call
             elif pre_task_name+task_name == "records.append":
+                # Ignore records.append calls.
                 pass
             elif pre_task_name.strip() == "return":
+                # Ignore return statements.
                 pass
             else:
                 task_calls.append(task_call)
 
-        # replace our custom run_tclean calls with tclean calls
+        # Replace our custom run_tclean calls with tclean calls, filling in missing parameters.
         if run_tclean_call != None:
             for task_call in task_calls:
                 if task_call['tn'] == 'run_tclean':
                     task_call['tn'] = 'tclean'
+                    # Fill in any parameters from the run_tclean definition not present in the call.
                     for param_name in run_tclean_call['pars']:
                         if param_name not in task_call['pars']:
                             task_call['pars'][param_name] = run_tclean_call['pars'][param_name]
 
-        # stringify!
+        # Stringify each task call back into a function call string.
         for task_call in task_calls:
             pars = []
             for param_name in task_call['pars']:

@@ -14,8 +14,27 @@ import shutil
 
 
 def extract_expdict(testlist=None, testsrcpath=None):
-    """ Read old test_alma_stk_pipeline_imaging.py and extract
-    exp dictionaries of the specific test and save to a json file
+    """
+    Extract fiducial metric dictionaries from old test_stk_alma_pipeline_imaging.py and save them to JSON files.
+
+    Reads the specified test file, finds the specified test functions, and extracts the 'exp_' metric
+    dictionaries for each test, saving them as JSON files named <testname>_exp_dicts.json.
+
+    Parameters
+    ----------
+    testlist : list[str] or None
+        List of test function names to extract metrics from. If None or empty, all test_ functions are scanned.
+    testsrcpath : str
+        Path to the directory containing test_stk_alma_pipeline_imaging.py.
+
+    Returns
+    -------
+    None
+
+    Notes
+    -----
+    The function assumes the old test file stores expected metrics in variables named like exp_im_stats, etc.
+    The output files are written to the current working directory.
     """
     if testlist is None:
         testlist = []
@@ -26,6 +45,7 @@ def extract_expdict(testlist=None, testsrcpath=None):
         testsrcpath += '/'
     oldstktestfile = testsrcpath + "test_stk_alma_pipeline_imaging.py"
     print("testcode =", oldstktestfile)
+    # If no testlist provided, scan all test_ functions in the test class
     if type(testlist) == list() and len(testlist) == 0:
         print("Scan all tests in {}".format(oldstktestfile))
         sys.path.append(testsrcpath)
@@ -40,6 +60,7 @@ def extract_expdict(testlist=None, testsrcpath=None):
         # abspath = srcdir+testdir
 
         with open(oldstktestfile) as f:
+            # Flags and string accumulators for each exp_ dictionary
             readDict = False
             exp_im_stats_str = ""
             exp_im_stats_str_end = False
@@ -70,19 +91,23 @@ def extract_expdict(testlist=None, testsrcpath=None):
             exp_sumwt1_stats_str_end = False
 
             for ln in f:
-                # skip the comment lines
+                # Skip comment lines
                 if ln.lstrip().startswith("#"):
                     pass
                 else:
+                    # Find the start of the test function
                     if "def " + testname + "(" in ln:
                         print("test {} found!".format(testname))
                         readDict = True
+                    # End reading when the next test function is found
                     elif 'def test_' in ln and readDict:
                         print("Finish reading {}".format(testname))
                         break
 
-                    # read each exp_ dictionary here (stop reading when detect "}"
+                    # Read each exp_ dictionary here (stop reading when detect "}")
                     if readDict:
+                        # Each block below accumulates the dictionary string for a particular exp_ dictionary.
+                        # Assumes the dictionary is defined with curly braces and possibly spans multiple lines.
                         if not len(exp_im_stats_str) and "exp_im_stats = {" in ln:
                             exp_im_stats_str = ln.lstrip("exp_im_stats = ").rstrip("\n")
                         elif len(exp_im_stats_str) and not exp_im_stats_str_end:
@@ -191,6 +216,7 @@ def extract_expdict(testlist=None, testsrcpath=None):
             #    readDict=False
             #    break
 
+        # Build output dictionary with only the available exp_ dictionaries
         outdict = {'exp_im_stats': ast.literal_eval(exp_im_stats_str),
                    'exp_mask_stats': ast.literal_eval(exp_mask_stats_str),
                    'exp_pb_stats': ast.literal_eval(exp_pb_stats_str),
@@ -198,6 +224,7 @@ def extract_expdict(testlist=None, testsrcpath=None):
                    'exp_model_stats': ast.literal_eval(exp_model_stats_str),
                    'exp_resid_stats': ast.literal_eval(exp_resid_stats_str),
                    'exp_sumwt_stats': ast.literal_eval(exp_sumwt_stats_str)}
+        # Optionally add other dictionaries depending on test name
         if 'mosaic' in testname:
             outdict['exp_wt_stats'] = ast.literal_eval(exp_wt_stats_str)
         if 'cube' in testname and not ('eph' in testname):
@@ -218,18 +245,28 @@ def extract_expdict(testlist=None, testsrcpath=None):
 
 def extract_subexpdict(jsonfile, keylist, outjsonfile=''):
     """
-    Extract subset of metric values from a json file contains current metric values 
-    from a single testcase by specifying metric names and output a new json file contains
-    only the specfied subset of the metrics.
+    Extract a subset of metric values from a JSON file for a single test case.
 
-    jsonfile: json file for a single testcase (saved by savematricdict=True in 
-             test_stk_alma_pipeline_imaging,py)
-    keylist: a dictionary contains main_metric_key('eg. im_stats_dict..') with a list of 
-    metric names to be extracted
-    returns a dictionary only contains the main stats category key
-    and metric (key+its value(s))
-    outjsonfile: output json file containing the extracted dictionary (with top level key
-                 word = testcase name)
+    This function reads a JSON file containing metric values for a test case, and writes a new JSON file
+    containing only the specified metrics (by key) in the provided keylist.
+
+    Parameters
+    ----------
+    jsonfile : str
+        Path to the input JSON file for a single test case (saved by savematricdict=True).
+    keylist : dict
+        Dictionary mapping main metric keys (e.g., 'im_stats_dict') to a list of metric names to extract.
+    outjsonfile : str, optional
+        Output JSON file path for the extracted dictionary. If not specified, appends '_subDict.json' to input.
+
+    Returns
+    -------
+    dict
+        Dictionary containing only the specified subset of metrics, with the test case name as top-level key.
+
+    Notes
+    -----
+    The input JSON is assumed to have a top-level key naming the test case, and subkeys for metric dictionaries.
     """
     outdict = {}
   
@@ -263,9 +300,27 @@ def extract_subexpdict(jsonfile, keylist, outjsonfile=''):
 
 def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
     """
-    create the fiducial metric dictionaries
-    from the corresponding metric dictionaries of the current
-    run saved as a json file and also returned as a dictionary
+    Create fiducial metric dictionaries from current run metrics and template metrics.
+
+    Reads the current metric JSON and a template (fiducial) JSON, and writes a new JSON file
+    containing the expected metrics dictionary for the test, matching the structure of the template.
+
+    Parameters
+    ----------
+    inmetricsfile : str
+        Path to JSON file containing the current metrics for a test case.
+    templatemetrics : str
+        Path to JSON file containing the template (fiducial) metrics.
+    outmetricsfile : str
+        Output JSON file path for the generated expected metrics dictionary.
+
+    Returns
+    -------
+    None
+
+    Notes
+    -----
+    The function assumes the JSON files use the test case name as the top-level key.
     """
     infiles = [inmetricsfile, templatemetrics]
     for f in infiles:
@@ -328,7 +383,27 @@ def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
 
 def create_combined_expdict_jsonfile(jsonlist, outjson, casaversion):
     """
-    make a single json to be used in alma stakeholder tests
+    Combine multiple exp_dict JSON files into a single file for ALMA stakeholder tests.
+
+    Reads multiple JSON files, each containing metrics for a test case, and writes a single
+    JSON file containing all test cases, with a top-level 'casa_version' key.
+
+    Parameters
+    ----------
+    jsonlist : list[str]
+        List of paths to JSON files to combine.
+    outjson : str
+        Path for the combined output JSON file.
+    casaversion : str
+        CASA version string to include in the output dictionary.
+
+    Returns
+    -------
+    None
+
+    Notes
+    -----
+    Each input JSON should have the test case name as the top-level key.
     """
     import copy
     outdict = {'casa_version': casaversion}
@@ -358,7 +433,19 @@ def create_combined_expdict_jsonfile(jsonlist, outjson, casaversion):
 
 
 def read_expdict_jsonfile(jsonfilename=None):
-    """read the json file containing the fiducial metrics parameter values for all tests"""
+    """
+    Read the JSON file containing the fiducial metrics parameter values for all tests.
+
+    Parameters
+    ----------
+    jsonfilename : str
+        Path to the JSON file to read.
+
+    Returns
+    -------
+    dict
+        Dictionary of all test case expected metrics.
+    """
     try:
         with open(jsonfilename, 'r') as fexp:
             return json.load(fexp)
@@ -367,6 +454,30 @@ def read_expdict_jsonfile(jsonfilename=None):
 
 
 def read_testcase_expdicts(jsonfilename, testcasename, version):
+    """
+    Read the expected metrics dictionary for a specific test case and version from a JSON file.
+
+    Parameters
+    ----------
+    jsonfilename : str
+        Path to the JSON file containing all test expected metrics.
+    testcasename : str
+        Name of the test case to extract.
+    version : str
+        CASA version string to check against the version in the file.
+
+    Returns
+    -------
+    dict
+        Dictionary of expected metrics for the specified test case.
+
+    Raises
+    ------
+    SystemError
+        If the CASA version in the file does not match the requested version.
+    Exception
+        If the test case is not found in the file.
+    """
     try:
         with open(jsonfilename, 'r') as fexp:
             alltestdicts = json.load(fexp)
@@ -385,16 +496,27 @@ def read_testcase_expdicts(jsonfilename, testcasename, version):
 
 
 def update_expdict_jsonfile(newexpdictlist, jsonfilename):
-    """Convert current metrics parameter values stored in json per test to the exp_dict json.
-       The output will be an updated json file named jsonfilename+"_update"
+    """
+    Update the combined exp_dict JSON file with new metric values for specified test cases.
 
-       newexpdictlist: a list of name of json files, which are produced by running
-       save_to_dict() inside each stakeholder testcase or can be produced. The list can
-       consist of only the testcases that need to be updated and the exp_dicts for other
-       testcases not in the list won't be modified and copy to the new json as is.
+    Converts current metrics parameter values stored in per-test JSON files to the exp_dict JSON structure,
+    updating only the specified test cases. The output will be a new JSON file named jsonfilename+"_update.json".
 
-       jsonfilename: current json file contains all the fiducial metrics values
+    Parameters
+    ----------
+    newexpdictlist : list[str]
+        List of JSON files produced by running save_to_dict() inside each stakeholder testcase.
+        Only the test cases in this list will be updated.
+    jsonfilename : str
+        Path to the current JSON file containing all the fiducial metrics values.
 
+    Returns
+    -------
+    None
+
+    Notes
+    -----
+    The function deep-copies the original dictionary and only updates the provided test cases.
     """
     import copy
     tmplFidDict = read_expdict_jsonfile(jsonfilename)
@@ -457,16 +579,31 @@ def update_expdict_jsonfile(newexpdictlist, jsonfilename):
 
 def update_expdict_subset(expjsonfile, newvaldictjson, jiranoforcomment=''):
     """
-    Replace selected metric values in combined (for all ALMA stk testcases) expdicts json
-    with new values. The updated json file will be named input base file name with "_update.json"
-    and is saved in the current working directory.
-    expjsonfile: current combined exp json file (i.e. test_stk_alma_pipeline_imaging_exp_dicts.json)
-                 Note: a copy of the file will be made in the current working directory 
-    newvaldictjson: metric values to be updated (need to put in the same nested dictionary 
-                structure as the expjsonfile with only relevant keys
-    jiranoforcomment (optional): releant JIRA ticket number to be inserted as 'comment' 
-    under the sub-dictionary section of the relevant testcase. The updated matrics names
-    are also added to the comment section.
+    Replace selected metric values in the combined expdicts JSON file with new values.
+
+    The updated JSON file will be named with the input base file name plus "_update.json", and is saved
+    in the current working directory. Optionally, a JIRA ticket number can be added to the comment field.
+
+    Parameters
+    ----------
+    expjsonfile : str
+        Path to the current combined expdicts JSON file (e.g. test_stk_alma_pipeline_imaging_exp_dicts.json).
+        Note: a copy of the file will be made in the current working directory.
+    newvaldictjson : str
+        Path to JSON file containing metric values to be updated (should match the nested structure of expjsonfile).
+    jiranoforcomment : str, optional
+        JIRA ticket number or comment string to be inserted as 'comment' under the relevant testcase section.
+        The names of updated metrics are also added to the comment.
+
+    Returns
+    -------
+    bool
+        True if all values were replaced successfully, False otherwise.
+
+    Notes
+    -----
+    The function assumes both JSON files use the test case name as the top-level key, and that metric values
+    are stored as lists (e.g., [T/F/tol, val]).
     """
     allreplaced = False
     basename = os.path.basename(expjsonfile) 
@@ -526,8 +663,25 @@ def update_expdict_subset(expjsonfile, newvaldictjson, jiranoforcomment=''):
                 
 def compare_expdictjson(newjson, oldjson):
     """
-    compare the two exp dicts - used to check updating of exp_dicts json file
-    is done properly...
+    Compare two exp_dict JSON files and report differences.
+
+    Used to check whether updating of exp_dicts JSON file is done properly.
+
+    Parameters
+    ----------
+    newjson : str
+        Path to the new exp_dict JSON file.
+    oldjson : str
+        Path to the old exp_dict JSON file.
+
+    Returns
+    -------
+    str or dict
+        "The two json files are identical" if no differences, or a dictionary describing the differences.
+
+    Notes
+    -----
+    The comparison is recursive and reports differences at each key level, including value and threshold type.
     """
     with open(oldjson, 'r') as fold, open(newjson, 'r') as fnew:
         newdict = json.load(fnew)

@@ -53,6 +53,22 @@ def sdint_param_names():
 ##################################       imagerhelpers       ###############################
 ############################################################################################
 class TestHelpers:
+    """
+    A helper class for image and measurement set operations, providing utility functions for
+    manipulating, checking, and validating CASA images and measurement sets, especially for
+    regression and unit testing of imaging tasks.
+
+    This class includes methods for:
+        - Managing model columns and keywords in measurement sets
+        - Retrieving statistics and pixel values from images
+        - Checking image existence, keywords, and history
+        - Comparing images and validating cube beams
+        - Checking task return dictionaries for expected structure and values
+        - Handling CASA-specific summary information from imaging tasks
+        - Writing files and merging parallel cube results
+
+    Many methods are tailored for CASA's imaging and calibration workflow.
+    """
 
     # For comparison with keywords added by tclean in its output images
     if casampi_imported:
@@ -60,46 +76,151 @@ class TestHelpers:
     else:
         num_mpi_procs = 1
 
-    def delmodels(self,msname="",modcol='nochange'):
-       TestHelpers().delmodkeywords(msname) ## Get rid of extra OTF model keywords that sometimes persist...
-       if modcol=='delete':
-           TestHelpers().delmodelcol(msname) ## Delete model column
-       if modcol=='reset0':
-           TestHelpers().resetmodelcol(msname,0.0)  ## Set model column to zero
-       if modcol=='reset1':
-           TestHelpers().resetmodelcol(msname,1.0)  ## Set model column to one
+    def delmodels(self, msname: str = "", modcol: str = 'nochange'):
+        """
+        Remove on-the-fly (OTF) model keywords and optionally manipulate the MODEL_DATA column of a measurement set.
 
-    def delmodkeywords(self,msname=""):
-        #delmod(msname)
-        _tb.open( msname+'/SOURCE', nomodify=False )
+        This function is used to clean up measurement sets before or after imaging tasks, by removing
+        persistent model keywords and optionally deleting or resetting the MODEL_DATA column.
+
+        Parameters
+        ----------
+        msname : str, optional
+            Name of the measurement set to operate on.
+        modcol : str, optional
+            Specifies what to do with the MODEL_DATA column:
+                - 'nochange': Do nothing to the column (default)
+                - 'delete': Remove the MODEL_DATA column
+                - 'reset0': Set all values in MODEL_DATA to zero
+                - 'reset1': Set all values in MODEL_DATA to one
+
+        Returns
+        -------
+        None
+
+        Notes
+        -----
+        This method calls other helper methods for each operation.
+        Removes any extra OTF model keywords that sometimes persist in the SOURCE subtable.
+        If modcol is set to 'delete', deletes the MODEL_DATA column.
+        If modcol is set to 'reset0' or 'reset1', resets all values in the MODEL_DATA column to 0 or 1, respectively.
+        """
+        TestHelpers().delmodkeywords(msname)  # Remove extra OTF model keywords that sometimes persist
+        if modcol == 'delete':
+            TestHelpers().delmodelcol(msname)  # Delete the MODEL_DATA column
+        if modcol == 'reset0':
+            TestHelpers().resetmodelcol(msname, 0.0)  # Set model column to zero
+        if modcol == 'reset1':
+            TestHelpers().resetmodelcol(msname, 1.0)  # Set model column to one
+
+    def delmodkeywords(self, msname: str = ""):
+        """
+        Remove all keywords from the SOURCE subtable of a measurement set.
+
+        This is often needed to clean up old model keywords that may persist and interfere with
+        subsequent imaging or calibration tasks.
+        Removes all keywords in the SOURCE subtable, regardless of their names.
+
+        Parameters
+        ----------
+        msname : str, optional
+            Name of the measurement set from which to remove SOURCE keywords.
+
+        Returns
+        -------
+        None
+
+        Notes
+        -----
+        Sometimes OTF model keywords persist in the SOURCE subtable after imaging or calibration.
+        This function ensures the SOURCE subtable is free of such leftover keywords.
+        """
+        _tb.open(msname + '/SOURCE', nomodify=False)
         keys = _tb.getkeywords()
         for key in keys:
-            _tb.removekeyword( key )
+            _tb.removekeyword(key)
         _tb.close()
 
-    def resetmodelcol(self,msname="",val=0.0):
-        _tb.open( msname, nomodify=False )
-        hasmodcol = (  (_tb.colnames()).count('MODEL_DATA')>0 )
+    def resetmodelcol(self, msname: str = "", val: float = 0.0):
+        """
+        Set all values in the MODEL_DATA column of a measurement set to a specified value.
+
+        If the MODEL_DATA column does not exist, it will be created by opening and closing the calibrater tool.
+
+        Parameters
+        ----------
+        msname : str, optional
+            Name of the measurement set to modify.
+        val : float, optional
+            Value to set (real part, imaginary is always 0.0).
+
+        Returns
+        -------
+        None
+
+        Notes
+        -----
+        Useful for resetting models before imaging or calibration.
+        The imaginary part is always set to 0.0.
+        If MODEL_DATA does not exist, it is created by opening and closing the calibrater tool.
+        """
+        _tb.open(msname, nomodify=False)
+        hasmodcol = (_tb.colnames()).count('MODEL_DATA') > 0
         if not hasmodcol:
+            # Opening and closing calibrater ensures MODEL_DATA is created if missing
             _cb.open(msname)
             _cb.close()
-        hasmodcol = (  (_tb.colnames()).count('MODEL_DATA')>0 )
+        hasmodcol = (_tb.colnames()).count('MODEL_DATA') > 0
         if hasmodcol:
             dat = _tb.getcol('MODEL_DATA')
-            dat.fill( complex(val,0.0) )
+            dat.fill(complex(val, 0.0))
             _tb.putcol('MODEL_DATA', dat)
-        _tb.close();
+        _tb.close()
 
 
 
-    def delmodelcol(self,msname=""):
-        _tb.open( msname, nomodify=False )
-        hasmodcol = (  (_tb.colnames()).count('MODEL_DATA')>0 )
+    def delmodelcol(self, msname: str = ""):
+        """
+        Remove the MODEL_DATA column from a measurement set, if it exists.
+
+        Parameters
+        ----------
+        msname : str, optional
+            Name of the measurement set to modify.
+
+        Returns
+        -------
+        None
+
+        Notes
+        -----
+        Deletes the MODEL_DATA column if present. No effect if the column does not exist.
+        """
+        _tb.open(msname, nomodify=False)
+        hasmodcol = (_tb.colnames()).count('MODEL_DATA') > 0
         if hasmodcol:
             _tb.removecols('MODEL_DATA')
         _tb.close()
 
-    def get_coordsys(self,imname):
+    def get_coordsys(self, imname: str):
+        """
+        Retrieve the coordinate system record from a CASA image.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+
+        Returns
+        -------
+        csys_rec : dict
+            The coordinate system record as a Python dictionary.
+
+        Notes
+        -----
+        This is often used to inspect axes, reference frames, and spectral parameters.
+        Useful for checking axis order, spectral reference frame, channel spacing, and other WCS info.
+        """
         try:
             _ia.open(imname)
             csys = _ia.coordsys()
@@ -107,91 +228,171 @@ class TestHelpers:
             csys.done()
         finally:
             _ia.close()
-
         return csys_rec
-        
-    def check_spec_frame(self,imname,frame, crval=0.0, cdelt=0.0):
+    def check_spec_frame(self, imname: str, frame: str, crval: float = 0.0, cdelt: float = 0.0):
+        """
+        Check that a CASA image has the expected spectral reference frame and optionally
+        the expected CRVAL (reference value) and CDELT (increment).
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+        frame : str
+            Expected spectral reference frame (e.g., 'LSRK', 'TOPO').
+        crval : float, optional
+            Expected reference value for the spectral axis (default: 0.0, disables check).
+        cdelt : float, optional
+            Expected increment for the spectral axis (default: 0.0, disables check).
+
+        Returns
+        -------
+        pstr : str
+            A descriptive string summarizing the test and whether it passed or failed.
+
+        Notes
+        -----
+        This is useful for verifying spectral axis setup after regridding or imaging.
+        """
         testname = "check_spec_frame"
         pstr = ""
         if os.path.exists(imname):
-           res = True
-           expcrval=""
-           expcdelt=""
-           thecval=""
-           thecdelt=""
-           coordsys = TestHelpers().get_coordsys(imname)
-           baseframe = coordsys['spectral2']['system']
-           basecrval = coordsys['spectral2']['wcs']['crval']
-           basecdelt = coordsys['spectral2']['wcs']['cdelt']
-           if baseframe != frame:
+            res = True
+            expcrval = ""
+            expcdelt = ""
+            thecrval = ""
+            thecdelt = ""
+            coordsys = TestHelpers().get_coordsys(imname)
+            baseframe = coordsys['spectral2']['system']
+            basecrval = coordsys['spectral2']['wcs']['crval']
+            basecdelt = coordsys['spectral2']['wcs']['cdelt']
+            if baseframe != frame:
                 res = False
-           else:
+            else:
                 res = True
-                if crval!=0.0:
-                     if abs(basecrval - crval)/abs(crval) > 1.0e-6:
-                          res = False
-                     thecrval = " with crval " + str(basecrval)
-                     expcrval = " with expected crval " + str(crval)
+                if crval != 0.0:
+                    # Check CRVAL, relative error
+                    if abs(basecrval - crval) / abs(crval) > 1.0e-6:
+                        res = False
+                    thecrval = " with crval " + str(basecrval)
+                    expcrval = " with expected crval " + str(crval)
                 else:
-                     # skip the crval test
-                     thecrval = ""
-                     expcrval = ""
-                if cdelt!=0.0:
-                     if abs(basecdelt - cdelt)/abs(cdelt) > 1.0e-6:
-                          res = False
-                     thecdelt = " with cdelt " + str(basecdelt)
-                     expcdelt = " with expected cdelt " + str(cdelt)
+                    # Skip the crval test if not specified
+                    thecrval = ""
+                    expcrval = ""
+                if cdelt != 0.0:
+                    # Check CDELT, relative error
+                    if abs(basecdelt - cdelt) / abs(cdelt) > 1.0e-6:
+                        res = False
+                    thecdelt = " with cdelt " + str(basecdelt)
+                    expcdelt = " with expected cdelt " + str(cdelt)
                 else:
-                     # skip the crval test
-                     thecdelt = ""
-           thecorrectans = frame +  expcrval + expcdelt
-           pstr =  "[" + testname + "] " + imname + ": Spec frame is " +\
-           str(baseframe) + thecrval + thecdelt + " (" +\
-           TestHelpers().verdict(res) +" : should be " + thecorrectans +" )"
-           print(pstr)
-           pstr=pstr+"\n"
-           
-        #self.checkfinal(pstr)
+                    thecdelt = ""
+            thecorrectans = frame + expcrval + expcdelt
+            pstr = "[" + testname + "] " + imname + ": Spec frame is " + \
+                str(baseframe) + thecrval + thecdelt + " (" + \
+                TestHelpers().verdict(res) + " : should be " + thecorrectans + " )"
+            print(pstr)
+            pstr = pstr + "\n"
         return pstr
 
-    def check_model(self, msname=""):
-        """Check hasmodcol, modsum, hasvirmod"""
+    def check_model(self, msname: str = ""):
+        """
+        Check for the presence and content of the MODEL_DATA column and model-related keywords in a measurement set.
+
+        Parameters
+        ----------
+        msname : str, optional
+            Name of the measurement set to check.
+
+        Returns
+        -------
+        hasmodcol : bool
+            True if the MODEL_DATA column exists.
+        modsum : float
+            The sum of all MODEL_DATA values (if present; else 0.0).
+        hasvirmod : bool
+            True if model-related keywords are present in the SOURCE subtable or the main table.
+
+        Notes
+        -----
+        Useful for validating the state of a measurement set before or after modeling/calibration.
+        Checks both the presence of the MODEL_DATA column and the presence of model keywords
+        in the SOURCE subtable and the main table. The sum of MODEL_DATA is returned for further tests.
+        """
         logging.debug("Executing: check_model(msname={})".format(msname))
         hasmodcol = False
-        modsum=0.0
+        modsum = 0.0
         hasvirmod = False
-        _tb.open( msname )
-        hasmodcol = (  (_tb.colnames()).count('MODEL_DATA')>0 )
+        _tb.open(msname)
+        hasmodcol = (_tb.colnames()).count('MODEL_DATA') > 0
         if hasmodcol:
             model_data = _tb.getcol('MODEL_DATA')
             modsum = model_data.sum()
         _tb.close()
-        _tb.open( msname+'/SOURCE' )
+        _tb.open(msname + '/SOURCE')
         keys = _tb.getkeywords()
-        if len(keys)>0:
-            hasvirmod=True
+        if len(keys) > 0:
+            hasvirmod = True
         _tb.close()
-        _tb.open( msname )
+        _tb.open(msname)
         keys = _tb.getkeywords()
         for key in keys:
-            if key.count("model_")>0:
-                hasvirmod=True
+            if key.count("model_") > 0:
+                hasvirmod = True
         _tb.close()
-        logging.info("MS Name: {}, modelcol= {},  modsum = {}, virmod = {}".format( msname, hasmodcol, modsum, hasvirmod ))
+        logging.info("MS Name: {}, modelcol= {},  modsum = {}, virmod = {}".format(msname, hasmodcol, modsum, hasvirmod))
         return hasmodcol, modsum, hasvirmod
 
-    def get_max(self, imname):
-        """Get Image max"""
+    def get_max(self, imname: str):
+        """
+        Get the maximum value and its position from a CASA image.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+
+        Returns
+        -------
+        maxval : float or numpy.ndarray
+            The maximum value found in the image.
+        maxpos : numpy.ndarray
+            The pixel position(s) where the maximum occurs.
+
+        Notes
+        -----
+        The statistics tool is used to compute these values.
+        Returns both the value and the pixel position as given by the CASA image tool.
+        """
         logging.debug("Executing: get_max(imname={})".format(imname))
         _ia.open(imname)
         stat = _ia.statistics()
         _ia.close()
         logging.debug("stat['max'] = {}".format(stat['max']))
         logging.debug("stat['maxpos'] = {}".format(stat['maxpos']))
-        return stat['max'],stat['maxpos']
+        return stat['max'], stat['maxpos']
 
-    def get_pix(self, imname,pos):
-        """Get Image val"""
+    def get_pix(self, imname: str, pos):
+        """
+        Get the value of a pixel at a specified position in a CASA image.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+        pos : list or tuple
+            The pixel coordinates (e.g., [x, y, z, ...]) to retrieve.
+
+        Returns
+        -------
+        value : float or None
+            The pixel value at the specified position, or None if not found.
+
+        Notes
+        -----
+        Uses the CASA image tool's pixelvalue() method. Returns None if the position is out of bounds.
+        """
         _ia.open(imname)
         apos = _ia.pixelvalue(pos)
         _ia.close()
@@ -200,8 +401,27 @@ class TestHelpers:
         else:
             return apos['value']['value']
 
-    def get_pixmask(self, imname,pos):
-        """Get Image Mask val"""
+    def get_pixmask(self, imname: str, pos):
+        """
+        Get the mask value at a specified pixel position in a CASA image.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+        pos : list or tuple
+            The pixel coordinates (e.g., [x, y, z, ...]) to retrieve.
+
+        Returns
+        -------
+        maskval : bool or None
+            The mask value (True/False) at the specified position, or None if not found.
+
+        Notes
+        -----
+        Uses the CASA image tool's pixelvalue() method.
+        Returns None if the position is invalid or out of bounds.
+        """
         _ia.open(imname)
         apos = _ia.pixelvalue(pos)
         _ia.close()
@@ -210,40 +430,119 @@ class TestHelpers:
         else:
             return apos['mask']
 
-    def check_beam_compare(self, image1, image2, op=operator.le):
-        """Compare all plane of cube beam image1 operator op than image1"""
+    def check_beam_compare(self, image1: str, image2: str, op=operator.le):
+        """
+        Compare the cube beam areas of two images channel-by-channel using a specified operator.
+
+        Parameters
+        ----------
+        image1 : str
+            Name of the first CASA image (reference).
+        image2 : str
+            Name of the second CASA image (comparison).
+        op : callable, optional
+            Comparison operator, e.g., operator.le (default) for less-than-or-equal.
+
+        Returns
+        -------
+        result : bool
+            True if the comparison holds for all channels, otherwise False.
+
+        Notes
+        -----
+        The comparison is done on the beam area ('arcsec2') for each channel.
+        Returns True if the operator holds for all channel beam areas, otherwise False.
+        """
         _ia.open(image1)
         nchan = _ia.shape()[3]
         beam1 = numpy.zeros(nchan)
         for k in range(nchan):
-            beam1[k]= _ia.beamarea(k,0)['arcsec2']
+            beam1[k] = _ia.beamarea(k, 0)['arcsec2']
         _ia.close()
         _ia.open(image2)
-        if(nchan != _ia.shape()[3]):
+        if nchan != _ia.shape()[3]:
             return False
         beam2 = numpy.zeros(nchan)
         for k in range(nchan):
-            beam2[k] = _ia.beamarea(k,0)['arcsec2']
+            beam2[k] = _ia.beamarea(k, 0)['arcsec2']
         _ia.close()
         return numpy.all(op(beam1, beam2))
 
-    def image_exists(self, imname):
-        """ Image exists """
+    def image_exists(self, imname: str):
+        """
+        Check if a CASA image exists on disk.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the image.
+
+        Returns
+        -------
+        exists : bool
+            True if the image exists, False otherwise.
+        """
         return os.path.exists(imname)
 
-    def exists(self, imname):
-        # AW: This is a duplicate function, but it helps maintain uniformity to test_tclean.py
-        """ Exists """
+    def exists(self, imname: str):
+        """
+        Check if a file (image or otherwise) exists on disk.
+        Provided for uniformity with other helper scripts.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the file or image.
+
+        Returns
+        -------
+        exists : bool
+            True if the file/image exists, False otherwise.
+        """
         return os.path.exists(imname)
 
     def _get_summary_minor_keys(self, sm):
-        chans = list( sm.keys() )
-        stokes = list( sm[chans[0]].keys() )
+        """
+        Extract channel, stokes, and number of cycles from a summaryminor dictionary.
+
+        Parameters
+        ----------
+        sm : dict
+            The summaryminor dictionary (typically from tclean/deconvolve output).
+
+        Returns
+        -------
+        chans : list
+            List of channel keys.
+        stokes : list
+            List of stokes keys.
+        ncycles : int
+            Number of cycles for the first channel/stokes combination.
+        """
+        chans = list(sm.keys())
+        stokes = list(sm[chans[0]].keys())
         ncycles = len(sm[chans[0]][stokes[0]]['iterDone'])
         return chans, stokes, ncycles
 
     def _get_chanstoke_withiters_cycle0(self, summ):
-        """Finds the first possible channel/polarity index in the returned "summaryminor" from tclean that has a value."""
+        """
+        Find the first channel/stokes index in the summaryminor dictionary that has iterations done.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve, containing 'summaryminor'.
+
+        Returns
+        -------
+        ret : tuple
+            (chan, stoke) tuple for the first channel/stokes combination with iterations > 0.
+            If none found, returns the first channel/stokes.
+
+        Notes
+        -----
+        This is used for extracting the first nonzero result for validation.
+        """
         if 'summaryminor' in summ:
             sm = summ['summaryminor'][0] # 0: just look at the first field of the multifield images
             chans, stokes, ncycles = self._get_summary_minor_keys(sm)
@@ -268,9 +567,24 @@ class TestHelpers:
             return None
 
     def _get_chanstoke_withiters_cycleN(self, summ):
-        """Finds the last possible index in the returned "summaryminor" from tclean that has a value.
-        We do this to maintain the same value as was previously returned, so that we don't need to update all the values in the tests.
-        It could be that in the future we just want to return the index [chan/pol with the largest peakres, last cycle]."""
+        """
+        Finds the last channel/stokes/cycle index in the summaryminor dictionary that has iterations done.
+
+        This is used to maintain consistency with historical tests, always returning the last
+        channel/stokes/cycle with nonzero iterations. In the future, this could be replaced by
+        returning the channel/stokes/cycle with the largest peak residual.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve, containing 'summaryminor'.
+
+        Returns
+        -------
+        ret : tuple
+            (chan, stoke, cycle) tuple for the last channel/stokes/cycle combination with iterations > 0.
+            If none found, returns (first channel, first stoke, 0).
+        """
         if 'summaryminor' in summ:
             sm = summ['summaryminor'][0] # 0: just look at the first field of the multifield images
             chans, stokes, ncycles = self._get_summary_minor_keys(sm)
@@ -296,7 +610,23 @@ class TestHelpers:
             return None
 
     def get_peak_res(self, summ):
-        """Get the peak residual, for one major cycle, for the last channel that actually did iterations"""
+        """
+        Get the peak residual value for the last channel/stokes/cycle that actually performed iterations.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve, containing 'summaryminor'.
+
+        Returns
+        -------
+        peakres : float or None
+            The peak residual value, or None if not found.
+
+        Notes
+        -----
+        Used for validating the stopping condition of deconvolution.
+        """
         peakres = None
         if 'summaryminor' in summ:
             idx = self._get_chanstoke_withiters_cycleN(summ)
@@ -305,8 +635,26 @@ class TestHelpers:
             casalog.post("Error! no 'summaryminor' in tclean return value "+str(summ)[:2000], "SEVERE", "TestHelpers")
         return peakres
 
-    def check_peak_res(self, summ,correctres, epsilon=0.05):
-        """Check Peak Res"""
+    def check_peak_res(self, summ, correctres, epsilon=0.05):
+        """
+        Check that the peak residual in the result dictionary matches the expected value within a tolerance.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve.
+        correctres : float or None
+            The expected peak residual value, or None if not applicable.
+        epsilon : float, optional
+            Relative tolerance for the comparison (default: 0.05).
+
+        Returns
+        -------
+        out : bool
+            True if the check passes, False otherwise.
+        peakres : float or None
+            The measured peak residual value.
+        """
         peakres = TestHelpers().get_peak_res(summ)
         out = True
         if correctres == None and peakres != None:
@@ -322,16 +670,45 @@ class TestHelpers:
         return out,peakres
 
     def get_mod_flux(self, summ):
-        """Get the modflux + startmodflux, for one major cycle, for the last channel that actually did iterations"""
-        """Get Mod Flux"""
+        """
+        Get the model flux value for the last channel/stokes/cycle that actually performed iterations.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve, containing 'summaryminor'.
+
+        Returns
+        -------
+        modflux : float or None
+            The model flux value, or None if not found.
+        """
         modflux = None
         if 'summaryminor' in summ:
             idx = self._get_chanstoke_withiters_cycleN(summ)
             modflux = summ['summaryminor'][0][idx[0]][idx[1]]['modelFlux'][idx[2]]
         return modflux
 
-    def check_mod_flux(self, summ,correctmod, epsilon=0.05):
-        """Check Mod Flux"""
+    def check_mod_flux(self, summ, correctmod, epsilon=0.05):
+        """
+        Check that the model flux in the result dictionary matches the expected value within a tolerance.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve.
+        correctmod : float or None
+            The expected model flux value, or None if not applicable.
+        epsilon : float, optional
+            Relative tolerance for the comparison (default: 0.05).
+
+        Returns
+        -------
+        out : bool
+            True if the check passes, False otherwise.
+        modflux : float or None
+            The measured model flux value.
+        """
         modflux = TestHelpers().get_mod_flux(summ)
         out = True
         if correctmod == None and modflux != None:
@@ -347,101 +724,182 @@ class TestHelpers:
         return out,modflux
 
     def get_first_cycle_thresh(self, summ):
-        """Get the threshold, for the first minor cycle, for the first channel that actually did iterations"""
+        """
+        Get the cycle threshold for the first minor cycle and channel/stokes that actually did iterations.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve, containing 'summaryminor'.
+
+        Returns
+        -------
+        cycleThresh : float or None
+            The cycle threshold value, or None if not found.
+        """
         cycleThresh = None
         if 'summaryminor' in summ:
             idx = self._get_chanstoke_withiters_cycle0(summ)
             cycleThresh = summ['summaryminor'][0][idx[0]][idx[1]]['cycleThresh'][0]
         return cycleThresh
 
-    def check_chanvals(self,msname,vallist, epsilon = 0.05): # list of tuples of (channumber, relation, value) e.g. (10,">",1.0)
+    def check_chanvals(self, msname, vallist, epsilon=0.05):
+        """
+        Check multiple channel values in the MODEL_DATA column of a measurement set against given conditions.
+
+        Parameters
+        ----------
+        msname : str
+            Name of the measurement set.
+        vallist : list of tuples
+            List of (channumber, relation, value) tuples, e.g., (10, ">", 1.0).
+        epsilon : float, optional
+            Tolerance for "==" relation (default: 0.05).
+
+        Returns
+        -------
+        pstr : str
+            String summarizing the results of all checks.
+
+        Notes
+        -----
+        Supported relations: ">", "==", "<". For "==", values are compared within relative epsilon.
+        """
         testname = "check_chanvals"
         pstr = ""
         for val in vallist:
-            if len(val)==3:
-                thisval = TestHelpers().check_modelchan(msname,val[0])
-                if val[1]==">":
+            if len(val) == 3:
+                thisval = TestHelpers().check_modelchan(msname, val[0])
+                # Apply the specified relation for the value check
+                if val[1] == ">":
                     ok = thisval > val[2]
-                elif val[1]=="==":     
-                    ok = abs( (thisval - val[2])/val[2] ) < epsilon
-                elif val[1]=="<":     
+                elif val[1] == "==":
+                    ok = abs((thisval - val[2]) / val[2]) < epsilon
+                elif val[1] == "<":
                     ok = thisval < val[2]
                 else:
-                    ok=False
-        pstr = pstr + "[" + testname + "] Chan "+ str(val[0]) + "  is " + str(thisval) + " ("+self.verdict(ok)+" : should be " + str(val[1]) + str(val[2]) + ")\n"
-
+                    ok = False
+                pstr = pstr + "[" + testname + "] Chan " + str(val[0]) + "  is " + str(thisval) + " (" + self.verdict(ok) + " : should be " + str(val[1]) + str(val[2]) + ")\n"
         print(pstr)
         return pstr
 
-    def check_modelchan(self,msname="",chan=0):
-        _tb.open( msname )
-        hasmodcol = (  (_tb.colnames()).count('MODEL_DATA')>0 )
-        modsum=0.0
+    def check_modelchan(self, msname: str = "", chan: int = 0):
+        """
+        Compute the mean value of the MODEL_DATA column for a specific channel in a measurement set.
+
+        Parameters
+        ----------
+        msname : str, optional
+            Name of the measurement set.
+        chan : int, optional
+            Channel index to extract.
+
+        Returns
+        -------
+        modsum : float
+            The mean value of the MODEL_DATA for the specified channel, or 0.0 if not present.
+
+        Notes
+        -----
+        If the MODEL_DATA column is not present, returns 0.0.
+        """
+        _tb.open(msname)
+        hasmodcol = (_tb.colnames()).count('MODEL_DATA') > 0
+        modsum = 0.0
         if hasmodcol:
-            dat = _tb.getcol('MODEL_DATA')[:,chan,:]
-            modsum=dat.mean()
+            dat = _tb.getcol('MODEL_DATA')[:, chan, :]
+            modsum = dat.mean()
         _tb.close()
-        ##print(modsum)
         return modsum
 
     def get_iter_done(self, summ):
-        """Get Iterdone"""
+        """
+        Retrieve the number of iterations done from a result dictionary.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve.
+
+        Returns
+        -------
+        iters : int or None
+            The number of iterations performed, or None if not present.
+
+        Notes
+        -----
+        Returns the value of the 'iterdone' key if present, otherwise None.
+        """
         # AW:  This can be reduced down for readability but putting in a fix for CAS-13182
         iters = None
         if 'iterdone' in summ:
             iters = summ['iterdone']
         return iters
 
-    def delmodkeywords(self,msname=""):
-        """get rid of extra model keywords that sometimes persist"""
+    # delmodkeywords is already documented above, so we don't need to repeat here.
 
-        _tb.open( msname+'/SOURCE', nomodify=False )
-        keys = _tb.getkeywords()
-        for key in keys:
-            _tb.removekeyword( key )
-        _tb.close()
+    # resetmodelcol is already documented above, so we don't need to repeat here.
 
-    def resetmodelcol(self,msname="",val=0.0):
-        """ set model column to val"""
-        _tb.open( msname, nomodify=False )
-        hasmodcol = (  (_tb.colnames()).count('MODEL_DATA')>0 )
-        if not hasmodcol:
-            _cb.open(msname)
-            _cb.close()
-        hasmodcol = (  (_tb.colnames()).count('MODEL_DATA')>0 )
-        if hasmodcol:
-            dat = _tb.getcol('MODEL_DATA')
-            dat.fill( complex(val,0.0) )
-            _tb.putcol('MODEL_DATA', dat)
-        _tb.close();
+    # delmodels is already documented above, so we don't need to repeat here.
 
-    def delmodels(self,msname="",modcol='nochange'):
-        """Get rid of OTF model and model column"""
-         
-        self.delmodkeywords(msname) ## Get rid of extra OTF model keywords that sometimes persist...
+    def verdict(self, boolval: bool):
+        """
+        Return the string 'Pass' if the boolean value is True, otherwise return 'Fail'.
 
-        if modcol=='delete':
-            self.delmodelcol(msname) ## Delete model column
-        if modcol=='reset0':
-            self.resetmodelcol(msname,0.0)  ## Set model column to zero
-        if modcol=='reset1':
-            self.resetmodelcol(msname,1.0)  ## Set model column to one
+        Parameters
+        ----------
+        boolval : bool
+            The boolean value to check.
 
-    def verdict(self, boolval):
-        """Return the string 'Pass' if boolean is True, Else return string 'Fail'"""
+        Returns
+        -------
+        verdict : str
+            'Pass' if True, 'Fail' if False.
+
+        Notes
+        -----
+        Used for producing standardized pass/fail strings in test output.
+        """
         return "Pass" if boolval else "Fail"
 
     ############################################################################################
     ##############################       imagerhelpers: Checks       ###########################
     ############################################################################################
 
-    def check_ret(self, summ,correctres,correctmod,epsilon = 0.05, testname ="check_ret"):
+    def check_ret(self, summ, correctres, correctmod, epsilon=0.05, testname="check_ret"):
+        """
+        Check that the returned result dictionary from tclean/deconvolve contains the expected
+        peak residual and model flux values within a specified tolerance.
+
+        Parameters
+        ----------
+        summ : dict
+            The result dictionary from tclean/deconvolve.
+        correctres : float
+            The expected peak residual value.
+        correctmod : float
+            The expected model flux value.
+        epsilon : float, optional
+            Relative tolerance for value comparisons (default: 0.05).
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        tuple
+            (bool, str): Tuple of pass/fail status and formatted report string.
+
+        Notes
+        -----
+        Calls check_peak_res and check_mod_flux to validate the respective values.
+        Returns False if either check fails, along with a report string.
+        """
         pstr = ''
         retres, peakres = TestHelpers().check_peak_res(summ, correctres, epsilon)
         retmod, modflux = TestHelpers().check_mod_flux(summ, correctmod, epsilon)
-        pstr_peak =  "[ {} ] PeakRes is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(testname, str(peakres), TestHelpers().verdict(retres) , str(correctres), str(epsilon))
-        pstr_mod  =  "[ {} ] Modflux is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(testname, str(modflux), TestHelpers().verdict(retmod) , str(correctmod), str(epsilon))
-        pstr =  pstr_peak + pstr_mod
+        pstr_peak = "[ {} ] PeakRes is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(testname, str(peakres), TestHelpers().verdict(retres), str(correctres), str(epsilon))
+        pstr_mod  = "[ {} ] Modflux is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(testname, str(modflux), TestHelpers().verdict(retmod), str(correctmod), str(epsilon))
+        pstr = pstr_peak + pstr_mod
         logging.info(pstr)
         if retres == False or retmod == False:
             return False, pstr
@@ -602,32 +1060,76 @@ class TestHelpers:
             casalog.post("Error! TypeError for val "+str(val)+", correctval "+str(correctval), "SEVERE", "TestHelpers")
             raise
 
-    def check_val_less_than(self, val, bound, valname='Value',testname ="check_val_less_than"):
+    def check_val_less_than(self, val, bound, valname='Value', testname="check_val_less_than"):
+        """
+        Check that a value is less than a specified bound.
+
+        Parameters
+        ----------
+        val : float
+            The value to check.
+        bound : float
+            The upper bound.
+        valname : str, optional
+            Name of the value (for reporting).
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        out : bool
+            True if val < bound, False otherwise.
+        pstr : str
+            Formatted string summarizing the result.
+        """
         pstr = ''
         out = True
+        # Check for NaN or inf values, and for None bound/value cases
         if numpy.isnan(val) or numpy.isinf(val):
             out = False
-        if bound == None and val != None:
+        if bound is None and val is not None:
             out = False
-        if bound != None and val == None:
+        if bound is not None and val is None:
             out = False
-        if out == True and val != None:
+        if out == True and val is not None:
             if val > bound:
                 out = False
         pstr = "[ {} ] {} is {} ( {} : should be less than {} )\n".format(testname, valname, str(val), TestHelpers().verdict(out), str(bound))
         logging.info(pstr)
         return out, pstr
 
-    def check_val_greater_than(self, val, bound, valname='Value',testname ="check_val_greater_than"):
+    def check_val_greater_than(self, val, bound, valname='Value', testname="check_val_greater_than"):
+        """
+        Check that a value is greater than a specified bound.
+
+        Parameters
+        ----------
+        val : float
+            The value to check.
+        bound : float
+            The lower bound.
+        valname : str, optional
+            Name of the value (for reporting).
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        out : bool
+            True if val > bound, False otherwise.
+        pstr : str
+            Formatted string summarizing the result.
+        """
         pstr = ''
         out = True
+        # Check for NaN or inf values, and for None bound/value cases
         if numpy.isnan(val) or numpy.isinf(val):
             out = False
-        if bound == None and val != None:
+        if bound is None and val is not None:
             out = False
-        if bound != None and val == None:
+        if bound is not None and val is None:
             out = False
-        if out==True and val != None:
+        if out == True and val is not None:
             if val < bound:
                 out = False
         pstr = "[ {} ] {} is {} ( {} : should be greater than {} )\n".format(testname, valname, str(val), TestHelpers().verdict(out), str(bound))
@@ -724,6 +1226,27 @@ class TestHelpers:
         return report
 
     def check_ims(self, imlist, truth, testname="check_ims"):
+        """
+        Check if all images in a list exist or do not exist on disk, as expected.
+
+        Parameters
+        ----------
+        imlist : list
+            List of image names to check.
+        truth : bool
+            Expected existence: True if images should exist, False if they should not.
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        pstr : str
+            String summarizing the existence check results.
+
+        Notes
+        -----
+        Uses image_exists() to check each image in the list.
+        """
         pstr = ''
         imex = []
         out = True
@@ -820,6 +1343,27 @@ class TestHelpers:
         return pstr
 
     def check_expected_entries(self, entries, record, keys):
+        """
+        Check for the presence and non-emptiness of expected entries in a given record of image keywords.
+
+        Parameters
+        ----------
+        entries : list
+            List of expected entry names.
+        record : str
+            Name of the record (e.g., 'imageinfo', 'miscinfo', 'coords').
+        keys : dict
+            Dictionary of keyword records from the image.
+
+        Returns
+        -------
+        pstr : str
+            String summarizing missing or empty entries.
+
+        Notes
+        -----
+        Also checks that 'mpiprocs' matches the expected number of MPI processes.
+        """
         pstr = ''
         for entry in entries:
             if entry not in keys[record]:
@@ -838,6 +1382,23 @@ class TestHelpers:
         return pstr
 
     def check_forbidden_entries(self, entries, record, keys):
+        """
+        Check that forbidden entries are not present in a given record of image keywords.
+
+        Parameters
+        ----------
+        entries : list
+            List of forbidden entry names.
+        record : str
+            Name of the record (e.g., 'imageinfo', 'miscinfo', 'coords').
+        keys : dict
+            Dictionary of keyword records from the image.
+
+        Returns
+        -------
+        pstr : str
+            String summarizing any forbidden entries found.
+        """
         pstr = ''
         for entry in entries:
             if entry in keys[record]:
@@ -947,9 +1508,21 @@ class TestHelpers:
 
     def split_histories_by_task(self, history):
         """
-        Given the list of strings in history, split it wherever there is a "taskname=*" line.
-        Return a dictionary where the keys are the "taskname=*" lines, and the values are all lines
-        for that taskname.
+        Split a list of history log strings into groups by task name.
+
+        Parameters
+        ----------
+        history : list of str
+            The lines from the CASA image history log.
+
+        Returns
+        -------
+        dict
+            Dictionary where keys are "taskname=*" lines and values are lists of lines for that task.
+
+        Notes
+        -----
+        This allows for separate analysis of history entries for each CASA task.
         """
         ret = {}
         task_line = ""
@@ -962,26 +1535,57 @@ class TestHelpers:
         return ret
 
     def check_pix_val(self, imname, theval=0, thepos=[0, 0, 0, 0], exact=False, epsilon=0.05, testname="check_pix_val"):
+        """
+        Check that the pixel value at a specified position in an image matches the expected value.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+        theval : float, optional
+            Expected value at the specified pixel position.
+        thepos : list or tuple, optional
+            Pixel coordinates to check.
+        exact : bool, optional
+            If True, require exact match; if False, allow difference within epsilon.
+        epsilon : float, optional
+            Allowed relative tolerance for approximate comparison (default: 0.05).
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        pstr : str
+            Formatted string summarizing the result.
+
+        Notes
+        -----
+        Handles NaN/inf and None values robustly.
+        If the expected value is near zero, uses absolute epsilon.
+        """
         pstr = ''
         readval = TestHelpers().get_pix(imname, thepos)
         res = True
-        if readval == None:
+        if readval is None:
             res = False
         elif numpy.isnan(readval) or numpy.isinf(readval):
             res = False
         else:
             if abs(theval) > epsilon:
-                if exact == False:
+                if not exact:
+                    # Use relative tolerance for approximate comparison
                     if abs(readval - theval)/abs(theval) > epsilon:
                         res = False
                     else:
                         res = True
                 else:
+                    # Require exact match
                     if abs(readval - theval) > 0.0:
                         res = False
                     else:
                         res = True
-            else:  ## this is to guard against exact zero... sort of.
+            else:
+                # If expected value is very small, use absolute tolerance
                 if abs(readval - theval) > epsilon:
                     res = False
                 else:
@@ -991,10 +1595,33 @@ class TestHelpers:
         return pstr
 
     def check_pixmask(self, imname, theval=True, thepos=[0, 0, 0, 0], testname="check_pixmask"):
+        """
+        Check that the mask value at a specified pixel position matches the expected value.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+        theval : bool, optional
+            Expected mask value (True/False).
+        thepos : list or tuple, optional
+            Pixel coordinates to check.
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        pstr : str
+            Formatted string summarizing the result.
+
+        Notes
+        -----
+        Checks for NaN/inf and ensures the value is of boolean type.
+        """
         pstr = ''
         readval = TestHelpers().get_pixmask(imname, thepos)
         res = True
-        if readval == None:
+        if readval is None:
             res = False
         elif numpy.isnan(readval) or numpy.isinf(readval) or type(readval) != bool:
             res = False
@@ -1008,6 +1635,29 @@ class TestHelpers:
         return pstr
 
     def check_ref_freq(self, imname, theval=0, epsilon=0.05, testname="check_ref_freq"):
+        """
+        Check that the reference frequency of an image matches the expected value within a tolerance.
+
+        Parameters
+        ----------
+        imname : str
+            Name of the CASA image.
+        theval : float, optional
+            Expected reference frequency value (default: 0).
+        epsilon : float, optional
+            Relative tolerance for the comparison (default: 0.05).
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        pstr : str
+            Formatted string summarizing the result.
+
+        Notes
+        -----
+        Compares the reference frequency from the image coordinate system to the expected value.
+        """
         pstr = ''
         retres = True
         _ia.open(imname)
@@ -1024,6 +1674,25 @@ class TestHelpers:
         return pstr
 
     def check_imexist(self, imgexist, check_keywords_misc=True):
+        """
+        Run checks to verify that all images in the list exist, have the expected keywords, and contain history information.
+
+        Parameters
+        ----------
+        imgexist : list or None
+            List of image names expected to exist.
+        check_keywords_misc : bool, optional
+            Whether to check miscinfo keywords in image headers.
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all existence, keyword, and history checks.
+
+        Notes
+        -----
+        This function chains together checks for image existence, keywords, and history.
+        """
         pstr = ''
         if imgexist != None:
             if type(imgexist) == list:
@@ -1036,6 +1705,19 @@ class TestHelpers:
         return pstr
 
     def check_imexistnot(self, imgexistnot):
+        """
+        Run checks to verify that all images in the list do NOT exist on disk.
+
+        Parameters
+        ----------
+        imgexistnot : list or None
+            List of image names expected NOT to exist.
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all non-existence checks.
+        """
         pstr = ''
         if imgexistnot != None:
             if type(imgexistnot) == list:
@@ -1043,6 +1725,21 @@ class TestHelpers:
         return pstr
 
     def check_imval(self, imgval, epsilon=0.05):
+        """
+        Check that specified pixel values in images are approximately equal to expected values.
+
+        Parameters
+        ----------
+        imgval : list or None
+            List of tuples (imagename, value, position) to check pixel values (approximate).
+        epsilon : float, optional
+            Allowed relative tolerance for approximate comparison (default: 0.05).
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all pixel value checks.
+        """
         pstr = ''
         if imgval != None:
             if type(imgval) == list:
@@ -1052,6 +1749,21 @@ class TestHelpers:
         return pstr
 
     def check_imvalexact(self, imgvalexact, epsilon=0.05):
+        """
+        Check that specified pixel values in images are exactly equal to expected values (within epsilon).
+
+        Parameters
+        ----------
+        imgvalexact : list or None
+            List of tuples (imagename, value, position) to check pixel values (exact).
+        epsilon : float, optional
+            Allowed absolute tolerance for exact comparison (default: 0.05).
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all exact pixel value checks.
+        """
         pstr = ''
         if imgvalexact != None:
             if type(imgvalexact) == list:
@@ -1061,6 +1773,19 @@ class TestHelpers:
         return pstr
 
     def check_immask(self, imgmask):
+        """
+        Check that specified mask values in images match the expected values.
+
+        Parameters
+        ----------
+        imgmask : list or None
+            List of tuples (imagename, value, position) to check mask values.
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all mask value checks.
+        """
         pstr = ''
         if imgmask != None:
             if type(imgmask) == list:
@@ -1070,6 +1795,21 @@ class TestHelpers:
         return pstr
 
     def check_tabcache(self, tabcache, testname="check_tabcache"):
+        """
+        Check if there are any open tables in the CASA table cache after a run.
+
+        Parameters
+        ----------
+        tabcache : bool
+            If True, perform the check; if False, skip.
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        pstr : str
+            String reporting whether open tables were found.
+        """
         pstr = ''
         if tabcache == True:
             opentabs = _tb.showcache()
@@ -1078,6 +1818,23 @@ class TestHelpers:
         return pstr
 
     def check_stopcode(self, stopcode, ret, testname="check_stopcode"):
+        """
+        Check that the stopcode in the result dictionary matches the expected value.
+
+        Parameters
+        ----------
+        stopcode : int or None
+            Expected stop code value.
+        ret : dict
+            Result dictionary containing 'stopcode' key.
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        pstr : str
+            String reporting the stopcode check.
+        """
         pstr = ''
         if stopcode != None:
             if type(stopcode) == int:
@@ -1087,6 +1844,21 @@ class TestHelpers:
         return pstr
 
     def check_reffreq(self, reffreq, epsilon=0.05):
+        """
+        Check that the reference frequencies for a list of images match expected values within a tolerance.
+
+        Parameters
+        ----------
+        reffreq : list or None
+            List of tuples (imagename, reffreq) to check reference frequency.
+        epsilon : float, optional
+            Relative tolerance for the comparison (default: 0.05).
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all reference frequency checks.
+        """
         pstr = ''
         if reffreq != None:
             if type(reffreq) == list:
@@ -1096,6 +1868,21 @@ class TestHelpers:
         return pstr
 
     def check_tfmask(self, tfmask, testname="check_tfmask"):
+        """
+        Check that the mask name for each image matches the expected mask name.
+
+        Parameters
+        ----------
+        tfmask : list or None
+            List of tuples (imagename, maskname) to check mask names.
+        testname : str, optional
+            Name of the test (for reporting).
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all mask name checks.
+        """
         pstr = ''
         if tfmask != None:
             if type(tfmask) == list:
@@ -1115,6 +1902,14 @@ class TestHelpers:
 
 
     def get_log_length(self):
+        """
+        Get the size (in bytes) of the current CASA log file.
+
+        Returns
+        -------
+        int
+            Size of the log file in bytes.
+        """
         return os.path.getsize(casalog.logfile())
 
     def check_logs(self, start, expected, testname="check_logs"):
@@ -1160,24 +1955,56 @@ class TestHelpers:
 
     def checkall(self, ret=None, peakres=None, modflux=None, iterdone=None, nmajordone=None, imgexist=None, imgexistnot=None, imgval=None, imgvalexact=None, imgmask=None, tabcache=True, stopcode=None, reffreq=None, firstcyclethresh=None, epsilon=0.05, tfmask=None, check_keywords_misc=True):
         """
-            ret=None,
-            peakres=None, # a float
-            modflux=None, # a float
-            iterdone=None, # an int
-            nmajordone=None, # an int
-            imgexist=None,  # list of image names
-            imgexistnot=None, # list of image names
-            imgval=None,  # list of tuples of (imagename,val,pos)
-            imgvalexact=None, # list of tuples of (imagename,val,pos)
-            imgmask=None,  #list of tuples to check mask value
-            tabcache=True,
-            stopcode=None,
-            reffreq=None # list of tuples of (imagename, reffreq)
-            firstcyclethresh = None, #a float 
-            tfmask=None # list of tuples of (imagename, maskname). 
+        Run all major result and file/image checks for a test in a single call.
+
+        Parameters
+        ----------
+        ret : dict, optional
+            Result dictionary from tclean/deconvolve or similar tasks.
+        peakres : float, optional
+            Expected value for peak residual.
+        modflux : float, optional
+            Expected value for model flux.
+        iterdone : int, optional
+            Expected number of iterations done.
+        nmajordone : int, optional
+            Expected number of major cycles done.
+        imgexist : list, optional
+            List of image names expected to exist.
+        imgexistnot : list, optional
+            List of image names expected NOT to exist.
+        imgval : list, optional
+            List of tuples (imagename, value, position) to check pixel values (approximate).
+        imgvalexact : list, optional
+            List of tuples (imagename, value, position) to check pixel values (exact).
+        imgmask : list, optional
+            List of tuples to check mask value.
+        tabcache : bool, optional
+            Whether to check for open table cache after run.
+        stopcode : int, optional
+            Expected stop code in result dictionary.
+        reffreq : list, optional
+            List of tuples (imagename, reffreq) to check reference frequency.
+        firstcyclethresh : float, optional
+            Expected value for initial cycle threshold.
+        epsilon : float, optional
+            Relative tolerance for value comparisons (default: 0.05).
+        tfmask : list, optional
+            List of tuples (imagename, maskname) to check mask names.
+        check_keywords_misc : bool, optional
+            Whether to check miscinfo keywords in image headers.
+
+        Returns
+        -------
+        pstr : str
+            Combined string report of all checks performed.
+
+        Notes
+        -----
+        This method is designed to be called from regression/unit test scripts for summary checking.
         """
         pstr = "[ checkall ] \n"
-        if ret != None and type(ret) == dict and len(ret) != 0:
+        if ret is not None and type(ret) == dict and len(ret) != 0:
             try:
                 pstr = "[ check_ret_structure ] "
                 summtype, isconform, emsg = TestHelpers().check_ret_structure(ret)
@@ -1188,27 +2015,28 @@ class TestHelpers:
                     msg += ' ) '
                 else:
                     msg = ' ( Failed : some keys are missing ' + emsg + ' ) '
-                message = 'Return dictionary struture check: type='+summtype+msg
+                message = 'Return dictionary struture check: type=' + summtype + msg
                 pstr = pstr + message + "\n"
-                if peakres != None:
+                if peakres is not None:
                     out, message = TestHelpers().check_val(val=TestHelpers().get_peak_res(ret), correctval=peakres, valname="peak res", epsilon=epsilon)
                     pstr = pstr + message
-                if modflux != None:
+                if modflux is not None:
                     out, message = TestHelpers().check_val(val=TestHelpers().get_mod_flux(ret), correctval=modflux, valname="mod flux", epsilon=epsilon)
                     pstr = pstr + message
-                if iterdone != None:
+                if iterdone is not None:
                     out, message = TestHelpers().check_val(val=ret['iterdone'], correctval=iterdone, valname="iterdone", exact=True)
                     pstr = pstr + message
-                if nmajordone != None:
+                if nmajordone is not None:
                     out, message = TestHelpers().check_val(val=ret['nmajordone'], correctval=nmajordone, valname="nmajordone", exact=True)
                     pstr = pstr + message
-                if firstcyclethresh != None:
+                if firstcyclethresh is not None:
                     out, message = TestHelpers().check_val(val=TestHelpers().get_first_cycle_thresh(ret), correctval=firstcyclethresh, valname='initial cyclethreshold', epsilon=epsilon)
                     pstr = pstr + message
             except Exception as e:
                 logging.info(ret)
                 raise
         logging.info("Epsilon: {}".format(epsilon))
+        # Run image and mask existence/value checks, table cache, stopcode, reffreq, tfmask
         pstr += TestHelpers().check_imexist(imgexist, check_keywords_misc=check_keywords_misc)
         pstr += TestHelpers().check_imexistnot(imgexistnot)
         pstr += TestHelpers().check_imval(imgval, epsilon=epsilon)
@@ -1221,105 +2049,191 @@ class TestHelpers:
         return pstr
 
     def check_final(self, pstr=""):
+        """
+        Post the test result string to the CASA logger and determine if any checks failed.
+
+        Parameters
+        ----------
+        pstr : str, optional
+            The string containing the results of previous checks.
+
+        Returns
+        -------
+        bool
+            True if all checks passed, False if any lines contain "(Fail".
+        """
         import re
         casalog.post(pstr, 'INFO')
-        if len(re.findall(r"\(.?Fail",pstr)) > 0:
+        if len(re.findall(r"\(.?Fail", pstr)) > 0:
             return False
         return True
 
     def extract_failing_lines(self, pstr=""):
+        """
+        Extract all lines from a result string that indicate a failed check.
+
+        Parameters
+        ----------
+        pstr : str, optional
+            The string containing the results of previous checks.
+
+        Returns
+        -------
+        str
+            All lines containing "(Fail", joined by OS line separator.
+        """
         import re
         ret = []
-        for match in re.findall(r"(.*\(.?Fail.*)",pstr):
+        for match in re.findall(r"(.*\(.?Fail.*)", pstr):
             ret.append(match)
         return os.linesep.join(ret)
         
-    def write_file(self,filename,str_text):
-        """Save the string in a text file"""
+    def write_file(self, filename: str, str_text: str):
+        """
+        Save a string to a text file, overwriting if it already exists.
+
+        Parameters
+        ----------
+        filename : str
+            The path to the file to write.
+        str_text : str
+            The text to write into the file.
+
+        Returns
+        -------
+        None
+
+        Notes
+        -----
+        If the file already exists, it is deleted before writing.
+        """
         inp = filename
         cmd = str_text
-        # remove file first
+        # Remove file first if it exists to avoid appending
         if os.path.exists(inp):
             os.remove(inp)
-        # save to a file
+        # Save to a file
         with open(inp, 'w') as f:
             f.write(cmd)
         f.close()
         return
 
-    def mergeParaCubeResults(self,
-                     ret=None,
-                     parlist=[]
-                     #peakres=None, # a float
-                     #modflux=None, # a float
-                     #iterdone=None, # an int
-                     #nmajordone=None, # an int
-                     #imexist=None,  # list of image names
-                     #imexistnot=None, # list of image names
-                     #imval=None,  # list of tuples of (imagename,val,pos)
-                     #imvalexact=None, # list of tuples of (imagename,val,pos)
-                     #immask=None,  #list of tuples to check mask value
-                     #tabcache=True,
-                     #stopcode=None,
-                     #reffreq=None # list of tuples of (imagename, reffreq)
-                     ):
-        if ret!=None and isinstance(ret,dict):
+    def mergeParaCubeResults(self, ret=None, parlist=[]):
+        """
+        Merge results from parallel cube imaging runs into a single dictionary.
+
+        Used when tclean or similar tasks are run in parallel (e.g., MPI, Dask), and each node
+        returns a sub-dictionary. This function merges the results for keys of interest as
+        specified in parlist.
+
+        Parameters
+        ----------
+        ret : dict, optional
+            The return dictionary from a parallel imaging run (keyed by node).
+        parlist : list of str, optional
+            List of parameter names to merge (e.g., ['iterdone', 'nmajordone', 'peakres', 'modflux', 'stopcode']).
+
+        Returns
+        -------
+        mergedret : dict
+            The merged result dictionary.
+
+        Notes
+        -----
+        For 'iterdone', the values are summed across all nodes.
+        For 'nmajordone', the maximum value is taken across all nodes.
+        For 'peakres' and 'modflux', the 'summaryminor' from the last node with nonempty summaryminor is used.
+        For 'stopcode', the value from node1 is used.
+        If ret is not a parallel cube result dictionary, it is returned as-is.
+        """
+        if ret is not None and isinstance(ret, dict):
             if list(ret.keys())[0].count('node'):
-                mergedret={}
+                mergedret = {}
                 nodenames = list(ret.keys())
-                # must be parallel cube results
+                # Must be parallel cube results
                 if parlist.count('iterdone'):
                     retIterdone = 0
                     for inode in nodenames:
-                        #print("ret[",inode,"]=",ret[inode])
-                        #print("inode.strip = ", int(inode.strip('node')))
-                        retIterdone+=ret[inode][int(inode.strip('node'))]['iterdone']
-                    mergedret['iterdone']=retIterdone
+                        # Sum up iterdone from each node
+                        retIterdone += ret[inode][int(inode.strip('node'))]['iterdone']
+                    mergedret['iterdone'] = retIterdone
                 if parlist.count('nmajordone'):
                     retNmajordone = 0
                     for inode in nodenames:
-                        retNmajordone = max(ret[inode][int(inode.strip('node'))]['nmajordone'],retNmajordone)
-                    mergedret['nmajordone']=retNmajordone
+                        # Take the maximum nmajordone across nodes
+                        retNmajordone = max(ret[inode][int(inode.strip('node'))]['nmajordone'], retNmajordone)
+                    mergedret['nmajordone'] = retNmajordone
                 if parlist.count('peakres'):
                     if 'summaryminor' not in mergedret:
                         for inode in nodenames:
                             nodeid = int(inode.strip('node'))
-                            if len(ret[inode][nodeid]['summaryminor'])!=0:
+                            if len(ret[inode][nodeid]['summaryminor']) != 0:
                                 lastnode = inode
                                 lastid = nodeid
-                           
-                        mergedret['summaryminor']=ret[lastnode][lastid]['summaryminor']
+                        mergedret['summaryminor'] = ret[lastnode][lastid]['summaryminor']
                 if parlist.count('modflux'):
                     if 'summaryminor' not in mergedret:
                         for inode in nodenames:
                             nodeid = int(inode.strip('node'))
-                            if len(ret[inode][nodeid]['summaryminor'])!=0:
+                            if len(ret[inode][nodeid]['summaryminor']) != 0:
                                 lastnode = inode
                                 lastid = nodeid
-                           
-                        mergedret['summaryminor']=ret[lastnode][lastid]['summaryminor']
+                        mergedret['summaryminor'] = ret[lastnode][lastid]['summaryminor']
                 if parlist.count('stopcode'):
-                    mergedret['stopcode']=ret['node1'][1]['stopcode']
+                    # Use stopcode from node1
+                    mergedret['stopcode'] = ret['node1'][1]['stopcode']
             else:
-                mergedret=ret
-
+                mergedret = ret
+        else:
+            mergedret = ret
         return mergedret
 
-    def checkKeyInNestedDict(self,k,d):
+    def checkKeyInNestedDict(self, k, d):
         """
-        Check if a specific key is in a nested dictionary recursively and
-        if the key exists it returns the value of the first encounter of the key.
-        It returns None if the key does not exist in the dictionary.
+        Recursively check if a specific key exists in a nested dictionary.
 
+        Parameters
+        ----------
+        k : str
+            The key to look for.
+        d : dict
+            The dictionary to search.
+
+        Returns
+        -------
+        value : object or None
+            The value corresponding to the first occurrence of the key, or None if not found.
+
+        Notes
+        -----
+        Only the first match is returned; does not search all branches.
+        Recurses into nested dictionaries until the key is found or all branches are exhausted.
         """
         if k in d:
             return d[k]
         for v in d.values():
             if isinstance(v, dict):
-                return self.checkKeyInNestedDict(k,v)
+                return self.checkKeyInNestedDict(k, v)
         return None
 
-    def check_mask(self, mname=''):
+    def check_mask(self, mname: str = ''):
+        """
+        Compute the sum of the mask values in a CASA image mask.
+
+        Parameters
+        ----------
+        mname : str, optional
+            Name of the mask image.
+
+        Returns
+        -------
+        ss : float
+            The sum of the mask values, or -1 if the mask does not exist.
+
+        Notes
+        -----
+        Returns the sum of all mask pixel values. If the mask does not exist, returns -1.
+        """
         if os.path.exists(mname):
             _ia.open(mname)
             ss = _ia.statistics()['sum']
@@ -1328,7 +2242,25 @@ class TestHelpers:
             ss = -1
         return ss
 
-    def fill_mask(self, mname='',val=0.0):
+    def fill_mask(self, mname: str = '', val: float = 0.0):
+        """
+        Fill all values in a mask image with a specified value.
+
+        Parameters
+        ----------
+        mname : str, optional
+            Name of the mask image.
+        val : float, optional
+            Value to assign to all mask pixels.
+
+        Returns
+        -------
+        None
+
+        Notes
+        -----
+        All mask pixels are set to the given value, overwriting any previous values.
+        """
         _ia.open(mname)
         pix = _ia.getchunk()
         pix.fill(val)
