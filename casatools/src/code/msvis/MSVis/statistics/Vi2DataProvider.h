@@ -144,8 +144,8 @@ public:
 		followingChunkDatasetIndex = other.followingChunkDatasetIndex;
 		currentChunk = other.currentChunk;
 		component = other.component;
-		use_data_weights = other.use_data_weights;
-		omit_flagged_data = other.omit_flagged_data;
+		const_cast<casacore::Bool&> (use_data_weights) = other.use_data_weights;
+		const_cast<casacore::Bool&> (omit_flagged_data) = other.omit_flagged_data;
 		data_iterator = other.data_iterator;
 		weights_iterator = other.weights_iterator;
 		mask_iterator = other.mask_iterator;
@@ -277,11 +277,11 @@ protected:
 
 	std::unique_ptr<const DataIterator> data_iterator;
 
-	casacore::Bool use_data_weights;
+	const casacore::Bool use_data_weights;
 
 	std::unique_ptr<const WeightsIterator> weights_iterator;
 
-	casacore::Bool omit_flagged_data;
+	const casacore::Bool omit_flagged_data;
 
 	std::unique_ptr<const MaskIterator> mask_iterator;
 
