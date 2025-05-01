@@ -44,6 +44,9 @@ output2 = 'feathered2.im'
 logpath = casalog.logfile()
 logname = 'testlog.log'
 
+sd_image="sd.im"
+int_image="int.im"
+
 def get_map(infile):
 
     tb.open(infile)

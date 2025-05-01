@@ -81,7 +81,10 @@ def feather(
                     cores=ncores, memory_limit=f"{maxmem}GiB",
                     log_params=log_params, worker_log_params=worker_log_params
                 )
-                #viper_client = local_client(serial_execution=True)
+                feather(
+                    outim={"name": imagename, format=outformat}, highres=highres,
+                    lowres=lowres, sdfactor=sdfactor,
+                )
             except ModuleNotFoundError as exc:
                 tb = traceback.format_exc()
                 raise(
