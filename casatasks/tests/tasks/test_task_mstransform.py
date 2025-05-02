@@ -302,6 +302,30 @@ class test_base_compare(test_base):
             self.mode[col] = "absolute"
             self.tolerance[col] = 1E-6
 
+    def check_history_growth(self):
+        """
+        Check that the HISTORY subtable of the output MS has been updated (to prevent issues
+        like CAS-14575).
+
+        This is for now a very simple check (checks the output MS/HISTORY has >= rows than the number
+        of rows in the input MS + the lines added by an mstransform run)
+        """
+        try:
+            tb_local.open(self.outvis+'/HISTORY')
+            nrows_after = tb_local.nrows()
+        finally:
+            tb_local.done()
+
+        try:
+            tb_local.open(self.vis+'/HISTORY')
+            nrows_before = tb_local.nrows()
+        finally:
+            tb_local.done()
+
+        # Too simple assumption/check (just enough to catch issues like CAS-14575)
+        ROWS_PER_MSTRANSFORM_HISTORY_ENTRY = 57
+        self.assertGreaterEqual(nrows_after, nrows_before + ROWS_PER_MSTRANSFORM_HISTORY_ENTRY)
+
     def compare_subtables(self):
         for subtable in self.subtables:
             self.assertTrue(th.compTables(self.outvis_sorted+subtable,self.refvis_sorted+subtable, [],0.000001,"absolute"))
@@ -324,7 +348,7 @@ class test_base_compare(test_base):
                     tmpcolumn.remove(col)
                     self.assertTrue(th.compTables(self.refvis_sorted,self.outvis_sorted,tmpcolumn,self.tolerance[col],self.mode[col],startrow,nrow,rowincr))
 
-    def post_process(self,startrow = 0, nrow = -1, rowincr = 1):
+    def post_process(self,startrow = 0, nrow = -1, rowincr = 1, check_history=True):
 
         # Sort the output MSs so that they can be compared
         self.sort()
@@ -334,6 +358,9 @@ class test_base_compare(test_base):
 
         # Compare columns from main table
         self.compare_main_table_columns(startrow,nrow,rowincr)
+
+        if check_history:
+            self.check_history_growth()
 
 
 class test_Combspw1(test_base):
@@ -5767,8 +5794,9 @@ class test_otf_calibration(test_base_compare):
         split(vis=self.vis,outputvis=self.refvis,datacolumn='CORRECTED') 
         
         self.generate_tolerance_map()
-        
-        self.post_process()        
+
+        # This test case runs other tasks (applycal/callib) on the input MS, modifying its history
+        self.post_process(check_history=False)
         
 class test_no_reindexing(test_base_compare):
     '''Test using no-reindexing feature'''
