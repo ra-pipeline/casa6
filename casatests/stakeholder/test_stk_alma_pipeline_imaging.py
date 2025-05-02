@@ -132,7 +132,6 @@ class test_tclean_base(unittest.TestCase):
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
         self.expdict_jsonfile = data_path+'test_stk_alma_pipeline_imaging_exp_dicts.json'
-        #self.expdict_jsonfile = '/stash/users/ttsutsum/casadev/stktests/almacalpol/testrunCasa666-9-pipe46/'+'test_stk_alma_pipeline_imaging_exp_dicts_CAS14462_666-9.json'
         self.refversion='6.3.0.22'
 
     def tearDown(self):
@@ -5004,13 +5003,11 @@ class Test_polarization(test_tclean_base):
         test_name = self._testMethodName
         file_name = self.remove_prefix(test_name, 'test_')+'.iter'
         img = os.getcwd()+'/'+file_name+'1'
-        mydatapath='/stash/users/ttsutsum/casadev/stktests/almacalpol/'
-        #mydatapath='/export/home/murasame2/casadev/imagerRefact/stktestdev/cas14462/'
-        self.prepData([mydatapath+'uid___A002_Xfafcc0_X70fe.ms', 
-            mydatapath+'uid___A002_Xfafcc0_X6adf.ms'])
+        self.prepData([data_path+'uid___A002_Xfafcc0_X70fe.ms', 
+            data_path+'uid___A002_Xfafcc0_X6adf.ms'])
         self.getExpdicts(test_name)
 
-        os.system('cp -r '+mydatapath+'cal_mfs_IQUV.iter1.cleanmask .')
+        os.system('cp -r '+data_path+'cal_mfs_IQUV.iter1.cleanmask .')
 
         print("\nSTARTING: iter0 routine")
 
@@ -5042,6 +5039,7 @@ class Test_polarization(test_tclean_base):
             spw=['0,1,2,3,4', '0,1,2,3,4'], \
             antenna=['0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9&'], \
             scan=['6,28,48', '3,9,31,51'], \
+            intent='CALIBRATE_POLARIZATION#ON_SOURCE', datacolumn='corrected', \
             imagename=file_name+'1', imsize=[256, 256], cell=['0.88arcsec'], \
             phasecenter='ICRS 05:22:57.9846 -036.27.30.851', stokes='IQUV', \
             specmode='mfs', nchan=-1, outframe='LSRK', \
