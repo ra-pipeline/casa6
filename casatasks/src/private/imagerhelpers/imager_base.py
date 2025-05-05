@@ -442,7 +442,6 @@ class PySynthesisImager:
                 # continuum A style gridders need their .weight divided by sumwt except for awphpg 
                 if(("awphpg" not in self.allgridpars['0']['gridder'])):
                     self.PStools[immod].divideweightbysumwt()
-                    
             self.check_psf(immod)
 
     def check_psf(self, immod):
@@ -582,9 +581,12 @@ class PySynthesisImager:
     #############################################
     def makeSdImage(self):
         self.makeSdImageCore()
+        if TYPE_CHECKING:
+            from casatools.synthesisnormalizer import synthesisnormalizer
         for immod in range(0, self.NF):
-            self.PStools[immod].gatherresidual()
-            self.PStools[immod].divideresidualbyweight(singledish=True)
+            normalizer: synthesisnormalizer = self.PStools[immod]
+            normalizer.gatherresidual()
+            normalizer.divideresidualbyweight(singledish=True)
 
     #############################################
     def makeSdPSF(self):

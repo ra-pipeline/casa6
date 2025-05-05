@@ -755,6 +755,8 @@ public:
                          double skycoupling,
                          const Temperature &Tspill);
 
+  double  getSkyTransmission(unsigned int nc){return exp(-1.0*getTotalOpacity(nc).get("np"));}
+
 
   /** Accesor to get the integrated zenith Wet Opacity for the current conditions, for a single
    frequency RefractiveIndexProfile object or for the point 0 of spectral window 0 of a
@@ -836,6 +838,14 @@ public:
   {
     return RefractiveIndexProfile::getAverageNO2LinesOpacity(spwid);
   }
+  Opacity getAverageHClLinesOpacity(unsigned int spwid)
+  {
+    return RefractiveIndexProfile::getAverageHClLinesOpacity(spwid);
+  }
+  Opacity getAverageHCNLinesOpacity(unsigned int spwid)
+  {
+    return RefractiveIndexProfile::getAverageHCNLinesOpacity(spwid);
+  }
   Opacity getAverageSO2LinesOpacity(unsigned int spwid)
   {
     return RefractiveIndexProfile::getAverageSO2LinesOpacity(spwid);
@@ -881,6 +891,7 @@ public:
     if(!spwidAndIndexAreValid(spwid, nc)) return wrongOp;
     return getTotalOpacityUpTo(v_transfertId_[spwid] + nc, refalti);
   }
+
   /** Accesor to get the integrated zenith H2O Lines Opacity for the current conditions,
    for a single frequency RefractiveIndexProfile object or for the point 0 of spectral
    window 0 of a multi-window RefractiveIndexProfile object.
@@ -900,6 +911,116 @@ public:
    case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
   Opacity getH2OLinesOpacity(unsigned int spwid, unsigned int nc){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getH2OLinesOpacity(v_transfertId_[spwid] + nc);}
   Opacity getH2OLinesOpacityUpTo(unsigned int spwid, unsigned int nc, Length refalti){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getH2OLinesOpacityUpTo(v_transfertId_[spwid] + nc, refalti);}
+
+
+  /** Accesor to get the integrated zenith HH16O Lines Opacity for the current conditions,
+   for a single frequency RefractiveIndexProfile object or for the point 0 of spectral
+   window 0 of a multi-window RefractiveIndexProfile object.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH16OLinesOpacity(){ unsigned int n = 0; return getHH16OLinesOpacity(n);}
+  Opacity getHH16OLinesOpacityUpTo(Length refalti){ unsigned int n = 0; return getHH16OLinesOpacityUpTo(n, refalti);}
+  /** Accesor to get the integrated zenith HH16O Lines Opacity for the current conditions,
+   for the point nc of spectral window 0.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH16OLinesOpacity(unsigned int nc);
+  Opacity getHH16OLinesOpacityUpTo(unsigned int nc, Length refalti);
+  /** Accesor to get the integrated zenith HH16O Lines Opacity for the current conditions,
+   for the point nc of spectral window spwid.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH16OLinesOpacity(unsigned int spwid, unsigned int nc){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH16OLinesOpacity(v_transfertId_[spwid] + nc);}
+  Opacity getHH16OLinesOpacityUpTo(unsigned int spwid, unsigned int nc, Length refalti){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH16OLinesOpacityUpTo(v_transfertId_[spwid] + nc, refalti);}
+
+
+
+  /** Accesor to get the integrated zenith HH16OV2 Lines Opacity for the current conditions,
+   for a single frequency RefractiveIndexProfile object or for the point 0 of spectral
+   window 0 of a multi-window RefractiveIndexProfile object.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH16OV2LinesOpacity(){ unsigned int n = 0; return getHH16OV2LinesOpacity(n);}
+  Opacity getHH16OV2LinesOpacityUpTo(Length refalti){ unsigned int n = 0; return getHH16OV2LinesOpacityUpTo(n, refalti);}
+  /** Accesor to get the integrated zenith HH16OV2 Lines Opacity for the current conditions,
+   for the point nc of spectral window 0.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH16OV2LinesOpacity(unsigned int nc);
+  Opacity getHH16OV2LinesOpacityUpTo(unsigned int nc, Length refalti);
+  /** Accesor to get the integrated zenith HH16OV2 Lines Opacity for the current conditions,
+   for the point nc of spectral window spwid.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH16OV2LinesOpacity(unsigned int spwid, unsigned int nc){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH16OV2LinesOpacity(v_transfertId_[spwid] + nc);}
+  Opacity getHH16OV2LinesOpacityUpTo(unsigned int spwid, unsigned int nc, Length refalti){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH16OV2LinesOpacityUpTo(v_transfertId_[spwid] + nc, refalti);}
+
+
+    /** Accesor to get the integrated zenith HH18O Lines Opacity for the current conditions,
+   for a single frequency RefractiveIndexProfile object or for the point 0 of spectral
+   window 0 of a multi-window RefractiveIndexProfile object.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH18OLinesOpacity(){ unsigned int n = 0; return getHH18OLinesOpacity(n);}
+  Opacity getHH18OLinesOpacityUpTo(Length refalti){ unsigned int n = 0; return getHH18OLinesOpacityUpTo(n, refalti);}
+  /** Accesor to get the integrated zenith HH18O Lines Opacity for the current conditions,
+   for the point nc of spectral window 0.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH18OLinesOpacity(unsigned int nc);
+  Opacity getHH18OLinesOpacityUpTo(unsigned int nc, Length refalti);
+  /** Accesor to get the integrated zenith HH18O Lines Opacity for the current conditions,
+   for the point nc of spectral window spwid.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH18OLinesOpacity(unsigned int spwid, unsigned int nc){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH18OLinesOpacity(v_transfertId_[spwid] + nc);}
+  Opacity getHH18OLinesOpacityUpTo(unsigned int spwid, unsigned int nc, Length refalti){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH18OLinesOpacityUpTo(v_transfertId_[spwid] + nc, refalti);}
+
+
+   /** Accesor to get the integrated zenith HH17O Lines Opacity for the current conditions,
+   for a single frequency RefractiveIndexProfile object or for the point 0 of spectral
+   window 0 of a multi-window RefractiveIndexProfile object.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH17OLinesOpacity(){ unsigned int n = 0; return getHH17OLinesOpacity(n);}
+  Opacity getHH17OLinesOpacityUpTo(Length refalti){ unsigned int n = 0; return getHH17OLinesOpacityUpTo(n, refalti);}
+  /** Accesor to get the integrated zenith HH17O Lines Opacity for the current conditions,
+   for the point nc of spectral window 0.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH17OLinesOpacity(unsigned int nc);
+  Opacity getHH17OLinesOpacityUpTo(unsigned int nc, Length refalti);
+  /** Accesor to get the integrated zenith HH17O Lines Opacity for the current conditions,
+   for the point nc of spectral window spwid.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHH17OLinesOpacity(unsigned int spwid, unsigned int nc){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH17OLinesOpacity(v_transfertId_[spwid] + nc);}
+  Opacity getHH17OLinesOpacityUpTo(unsigned int spwid, unsigned int nc, Length refalti){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHH17OLinesOpacityUpTo(v_transfertId_[spwid] + nc, refalti);}
+
+
+   /** Accesor to get the integrated zenith HDO Lines Opacity for the current conditions,
+   for a single frequency RefractiveIndexProfile object or for the point 0 of spectral
+   window 0 of a multi-window RefractiveIndexProfile object.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHDOLinesOpacity(){ unsigned int n = 0; return getHDOLinesOpacity(n);}
+  Opacity getHDOLinesOpacityUpTo(Length refalti){ unsigned int n = 0; return getHDOLinesOpacityUpTo(n, refalti);}
+  /** Accesor to get the integrated zenith HDO Lines Opacity for the current conditions,
+   for the point nc of spectral window 0.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHDOLinesOpacity(unsigned int nc);
+  Opacity getHDOLinesOpacityUpTo(unsigned int nc, Length refalti);
+  /** Accesor to get the integrated zenith HDO Lines Opacity for the current conditions,
+   for the point nc of spectral window spwid.
+   There is overloading. The same accessor exists in RefractiveIndexProfile but in that
+   case the returned value corresponds to the zenith water vapor column of the AtmProfile object.*/
+  Opacity getHDOLinesOpacity(unsigned int spwid, unsigned int nc){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHDOLinesOpacity(v_transfertId_[spwid] + nc);}
+  Opacity getHDOLinesOpacityUpTo(unsigned int spwid, unsigned int nc, Length refalti){ if(!spwidAndIndexAreValid(spwid, nc)) return (double) -999.0; return getHDOLinesOpacityUpTo(v_transfertId_[spwid] + nc, refalti);}
+
+   
+
+
   /** Accesor to get the integrated zenith H2O Continuum Opacity for the current conditions,
    for a single frequency RefractiveIndexProfile object or for the point 0 of spectral
    window 0 of a multi-window RefractiveIndexProfile object.
@@ -1109,7 +1230,9 @@ public:
         + getAverageN2OLinesPathLength(spwid)
         + getAverageCOLinesPathLength(spwid)
         + getAverageNO2LinesPathLength(spwid)
-        + getAverageSO2LinesPathLength(spwid);
+        + getAverageSO2LinesPathLength(spwid)
+        + getAverageHClLinesPathLength(spwid)
+        + getAverageHCNLinesPathLength(spwid);
   }
   Length getAverageDispersiveDryPathLength()
   {

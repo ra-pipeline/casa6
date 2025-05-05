@@ -83,6 +83,8 @@
 #include <synthesis/TransformMachines2/MosaicFTNew.h>
 #include <synthesis/TransformMachines2/AWPLPG.h>
 #include <synthesis/TransformMachines2/MultiTermFTNew.h>
+#include <synthesis/TransformMachines2/AWProjectWBFTHPG.h>
+#include <synthesis/TransformMachines2/AWVisResamplerHPG.h>
 #include <synthesis/TransformMachines2/AWProjectWBFT.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 #include <synthesis/TransformMachines2/SDGrid.h>
@@ -102,7 +104,13 @@
 #include <thread>
 #include <synthesis/Parallel/Applicator.h>
 
-using namespace std;
+#ifdef USE_HPG
+#include <hpg/hpg.hpp>
+#include <dlfcn.h>
+#endif
+
+
+    using namespace std;
 
 using namespace casacore;
 
@@ -125,6 +133,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if(mss_p[k])
 	delete mss_p[k];
     }
+     
+    //if(gridparsVec_p[0].ftmachine=="awphpg")
+    //  hpg::finalize();
       SynthesisUtilMethods::getResource("End Run");
 }
 
@@ -649,6 +660,7 @@ Bool SynthesisImagerVi2::defineImage(
 	os << "Error in building Coordinate System and Image Shape: " << x.getMesg() << LogIO::EXCEPTION;
       }
 
+
 	
     try
       {
@@ -708,6 +720,7 @@ Bool SynthesisImagerVi2::defineImage(
   }
 Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor, SynthesisParamsImage& impars, 
 			   const SynthesisParamsGrid& gridpars){
+
 
   gridpars_p=gridpars; // some parameters are used in createftmachine
 	Int id=itsMappers.nMappers();
@@ -1062,141 +1075,184 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
        return true;
   }
 
-void SynthesisImagerVi2::appendToMapperList(String imagename,  
-					   CoordinateSystem& csys, 
-					   IPosition imshape,
-					    CountedPtr<refim::FTMachine>& ftm,
-					    CountedPtr<refim::FTMachine>& iftm,
-					   Quantity distance,
-					   Int facets,
-					   Int chanchunks,
-					   const Bool overwrite,
-					   String mappertype,
-					   Float padding,
-					   uInt ntaylorterms,
-					   const Vector<String> &startmodel)
-    {
-      LogIO log_l(LogOrigin("SynthesisImagerVi2", "appendToMapperList(ftm)"));
-      //---------------------------------------------
-      // Some checks..
+void SynthesisImagerVi2::appendToMapperList(
+        String imagename,
+        CoordinateSystem& csys, 
+        IPosition imshape,
+        CountedPtr<refim::FTMachine>& ftm,
+        CountedPtr<refim::FTMachine>& iftm,
+        Quantity distance,
+        Int facets,
+        Int chanchunks,
+        const Bool overwrite,
+        String mappertype,
+        Float padding,
+        uInt ntaylorterms,
+        const Vector<String> &startmodel) {
+  LogIO log_l(LogOrigin("SynthesisImagerVi2", "appendToMapperList(ftm)"));
+  // ---------------------------------------------
+  // Some checks..
       
-      if(facets > 1 && itsMappers.nMappers() > 0)
-	log_l << "Facetted image has to be the first of multifields" << LogIO::EXCEPTION;
+  if (facets > 1 and itsMappers.nMappers() > 0) {
+    log_l << "Facetted image has to be the first of multifields"
+          << LogIO::EXCEPTION;
+  }
 
-     TcleanProcessingInfo procInfo;
-     CompositeNumber cn(uInt(imshape[0] * 2));
-     // heuristic factors multiplied to imshape based on gridder
-     size_t fudge_factor = 15;
-     if (ftm->name()=="MosaicFTNew") {
-         fudge_factor = 20;
-     }
-     else if (ftm->name()=="GridFT") {
-         fudge_factor = 9;
-     }
-     std::tie(procInfo, std::ignore, std::ignore) =
-         nSubCubeFitInMemory(fudge_factor, imshape, padding);
+  TcleanProcessingInfo procInfo;
+  CompositeNumber cn(uInt(imshape[0] * 2));
+  // heuristic factors multiplied to imshape based on gridder
+  size_t fudge_factor = 15;
+  if (ftm->name() == "MosaicFTNew") {
+    fudge_factor = 20;
+  }
+  else if (ftm->name() == "GridFT") {
+    fudge_factor = 9;
+  }
+  std::tie(procInfo, std::ignore, std::ignore) =
+    nSubCubeFitInMemory(fudge_factor, imshape, padding);
 
-     // chanchunks auto-calculation block, for now still here for
-     // awproject (CAS-12204)
-     if (chanchunks < 1) {
-       log_l << "Automatically calculated chanchunks";
-       log_l << " using imshape : " << imshape << LogIO::POST;
+  // chanchunks auto-calculation block, for now still here for awproject
+  // (CAS-12204)
+  if (chanchunks < 1) {
+    log_l << "Automatically calculated chanchunks";
+    log_l << " using imshape : " << imshape << LogIO::POST;
 
-       // Do calculation here.
-       // This runs once per image field (for multi-field imaging)
-       // This runs once per cube partition, and will see only its own
-       // partition's shape
-       // chanchunks=1;
+    // Do calculation here.
+    // This runs once per image field (for multi-field imaging)
+    // This runs once per cube partition, and will see only
+    // its own partition's shape
+    // chanchunks=1;
 
-       chanchunks = procInfo.chnchnks;
+    chanchunks = procInfo.chnchnks;
 
-       /*log_l << "Required memory " << required_mem / nlocal_procs / 1024. /
-        1024. / 1024.
-        << "\nAvailable memory " << memory_avail / 1024. / 1024 / 1024.
-        << " (rc: memory fraction " << usr_memfrac << "% rc memory " << usr_mem
-        / 1024.
-        << ")\n" << nlocal_procs << " other processes on node\n"
-        << "Setting chanchunks to " << chanchunks << LogIO::POST;
-       */
-     }
-        //record this in gridpars_p
-	gridpars_p.chanchunks=chanchunks;
-      if( imshape.nelements()==4 && imshape[3]<chanchunks )
-	{
-	  log_l << LogIO::WARN << "An image with " << imshape[3] << " channel(s) cannot be divided into " << chanchunks << " chunks. Please set chanchunks=1 or choose chanchunks<nchan." << LogIO::EXCEPTION;
-	}
+    /* log_l << "Required memory "
+          << required_mem / nlocal_procs / 1024. / 1024. / 1024.
+          << "\nAvailable memory " << memory_avail / 1024. / 1024 / 1024.
+          << " (rc: memory fraction "
+          << usr_memfrac << "% rc memory " << usr_mem / 1024.
+          << ")\n" << nlocal_procs << " other processes on node\n"
+          << "Setting chanchunks to " << chanchunks << LogIO::POST;
+    */
+  }
+  // Record this in gridpars_p
+  gridpars_p.chanchunks = chanchunks;
 
-      if(chanchunks > 1 && itsMappers.nMappers() > 0)
-	log_l << "Channel chunking is currently not supported with multi(outlier)-fields. Please submit a feature request if needed." << LogIO::EXCEPTION;
+  if (imshape.nelements() == 4 and imshape[3] < chanchunks) {
+    log_l << LogIO::WARN
+      << "An image with " << imshape[3]
+      << " channel(s) cannot be divided into " << chanchunks
+      << " chunks. Please set chanchunks=1 or choose chanchunks<nchan."
+      << LogIO::EXCEPTION;
+  }
 
-      if(chanchunks > 1) itsDataLoopPerMapper=true;
-      
-      AlwaysAssert( ( ( ! (ftm->name()=="MosaicFTNew" && mappertype=="imagemosaic") )  && 
-      		      ( ! (ftm->name()=="AWProjectWBFT" && mappertype=="imagemosaic") )) ,
-		    AipsError );
-      //---------------------------------------------
+  if (chanchunks > 1 and itsMappers.nMappers() > 0) {
+    log_l << "Channel chunking is currently not supported"
+      " with multi(outlier)-fields."
+      " Please submit a feature request if needed."
+      << LogIO::EXCEPTION;
+  }
 
-      // Create the ImageStore object
-      CountedPtr<SIImageStore> imstor;
-      MSColumns msc(*(mss_p[0]));
-      imstor = createIMStore(imagename, csys, imshape, overwrite,msc, mappertype, ntaylorterms, distance, procInfo, facets, iftm->useWeightImage(), startmodel );
+  if (chanchunks > 1) itsDataLoopPerMapper = true;
 
-      // Create the Mappers
-      if( facets<2 && chanchunks<2) // One facet. Just add the above imagestore to the mapper list.
-	{
-	  itsMappers.addMapper(  createSIMapper( mappertype, imstor, ftm, iftm, ntaylorterms) );
-	}
-      else // This field is facetted. Make a list of reference imstores, and add all to the mapper list.
-	{
+  AlwaysAssert(
+    (
+      (not (ftm->name() == "MosaicFTNew" and mappertype == "imagemosaic"))
+      and
+      (not (ftm->name() == "AWProjectWBFT" and mappertype == "imagemosaic"))
+    ),
+    AipsError
+  );
+  // End of checks -------------------------------
 
-	  if ( facets>1 && chanchunks==1 )
-	    {
-	      // Make and connect the list.
-	      Block<CountedPtr<SIImageStore> > imstorList = createFacetImageStoreList( imstor, facets );
-	      for( uInt facet=0; facet<imstorList.nelements(); facet++)
-		{
-		  CountedPtr<refim::FTMachine> new_ftm, new_iftm;
-		  if(facet==0){ new_ftm = ftm;  new_iftm = iftm; }
-		  else{ new_ftm=ftm->cloneFTM();  new_iftm=iftm->cloneFTM(); }
-// 		  imstorList[facet]->setDataPolFrame(imstor->getDataPolFrame());
-		  itsMappers.addMapper(createSIMapper( mappertype, imstorList[facet], new_ftm, new_iftm, ntaylorterms));
-		}
-	    }// facets
-	  else if ( facets==1 && chanchunks>1 )
-	    {
-	      // Make and connect the list.
-	      Block<CountedPtr<SIImageStore> > imstorList = createChanChunkImageStoreList( imstor, chanchunks );
-	      for( uInt chunk=0; chunk<imstorList.nelements(); chunk++)
-		{
-		  
-		  CountedPtr<refim::FTMachine> new_ftm, new_iftm;
-		  if(chunk==0){ 
-		    new_ftm = ftm;  
-		    new_iftm = iftm; }
-		  else{ 
-		    new_ftm=ftm->cloneFTM();  
-		    new_iftm=iftm->cloneFTM(); }
-		  imstorList[chunk]->setDataPolFrame(imstor->getDataPolFrame());
-		  itsMappers.addMapper(createSIMapper( mappertype, imstorList[chunk], new_ftm, new_iftm, ntaylorterms));
-		}
-	    }// chanchunks
-	  else
-	    {
-	      throw( AipsError("Error in requesting "+String::toString(facets)+" facets on a side with " + String::toString(chanchunks) + " channel chunks.  Support for faceting along with channel chunking is not yet available. Please submit a feature-request if you need multiple facets as well as chanchunks. ") );
-	    }
+  // Create the ImageStore object
+  CountedPtr<SIImageStore> imstor;
+  MSColumns msc(*(mss_p[0]));
+  // const auto makeSingleDishStore = ftm->isSD();
+  auto sdgrid = ftm.dynamic_ptr_cast<refim::SDGrid>();
+  const auto makeSingleDishStore = (not sdgrid.null());
 
-	}// facets or chunks
+  imstor = createIMStore(imagename, csys, imshape, overwrite,
+    msc, mappertype, ntaylorterms, distance, procInfo, facets,
+    iftm->useWeightImage(), startmodel,
+    makeSingleDishStore
+  );
 
+  // Create the Mappers
+  if (facets < 2 and chanchunks < 2) { // One facet.
+    // Just add the above imagestore to the mapper list.
+    itsMappers.addMapper(
+      createSIMapper( mappertype, imstor, ftm, iftm, ntaylorterms)
+    );
+  } else { // This field is facetted.
+    // Make a list of reference imstores, and add all to the mapper list.
+    if (facets > 1 and chanchunks == 1) {
+      // Make and connect the list.
+      Block<CountedPtr<SIImageStore> > imstorList =
+        createFacetImageStoreList(imstor, facets);
+
+      for (uInt facet=0; facet<imstorList.nelements(); facet++) {
+        CountedPtr<refim::FTMachine> new_ftm, new_iftm;
+        if (facet == 0) {
+          new_ftm = ftm;
+          new_iftm = iftm;
+        } else {
+          new_ftm=ftm->cloneFTM();
+          new_iftm=iftm->cloneFTM();
+        }
+        // imstorList[facet]->setDataPolFrame(imstor->getDataPolFrame());
+        itsMappers.addMapper(
+          createSIMapper(mappertype, imstorList[facet],
+            new_ftm, new_iftm, ntaylorterms
+          )
+        );
+      }
+    } // facets
+    else if (facets == 1 and chanchunks > 1) {
+      // Make and connect the list.
+      Block<CountedPtr<SIImageStore> > imstorList =
+        createChanChunkImageStoreList( imstor, chanchunks );
+
+      for( uInt chunk=0; chunk<imstorList.nelements(); chunk++) {
+        CountedPtr<refim::FTMachine> new_ftm, new_iftm;
+        if (chunk == 0) {
+          new_ftm = ftm;
+          new_iftm = iftm;
+        } else { 
+          new_ftm=ftm->cloneFTM();  
+          new_iftm=iftm->cloneFTM();
+        }
+        imstorList[chunk]->setDataPolFrame(imstor->getDataPolFrame());
+        itsMappers.addMapper(
+          createSIMapper(mappertype, imstorList[chunk],
+            new_ftm, new_iftm, ntaylorterms
+          )
+        );
+      }
+    } // chanchunks
+    else {
+      throw (
+        AipsError(
+          "Error in requesting " + String::toString(facets) +
+          " facets on a side with " + String::toString(chanchunks) +
+          " channel chunks."
+          "  Support for faceting along with channel chunking"
+          " is not yet available."
+          " Please submit a feature-request if you need multiple facets"
+          " as well as chanchunks. "
+        )
+      );
     }
+  } // facets or chunks
+}
 
-  /////////////////////////
-  /**
-   * Calculations of memory required / available -> nchunks .
-   *
-   * Returns a tuple with a TcleanProcessingInfo, vector of start channels per subchunk,
-   * vector of end channels.
-   */
-  std::tuple<TcleanProcessingInfo, Vector<Int>, Vector<Int> > SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor, const IPosition& imshape, const Float padding){
+// Calculations of memory required / available -> nchunks .
+//
+// Returns a tuple with a TcleanProcessingInfo,
+// vector of start channels per subchunk,
+// vector of end channels.
+std::tuple<TcleanProcessingInfo, Vector<Int>, Vector<Int> >
+SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
+  const IPosition& imshape, const Float padding) {
 	LogIO log_l(LogOrigin("SynthesisImagerVi2", "nSubCubeFitInMemory"));
 
 	Double required_mem = fudge_factor * sizeof(Float);
@@ -1242,6 +1298,8 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
               // TODO make chanchunks a divisor of nchannels?
 	}
 	nsubcube = nsubcube < 1 ? 1 : nsubcube;
+
+        
         if( (imshape[3] >= nworkers) && (nsubcube < nworkers)){
           nsubcube=nworkers;
           ///TESTOO
@@ -1249,9 +1307,12 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
           //  nsubcube=2*nworkers;
 
         }
-	 else if(imshape[3] < (applicator.numProcs()-1)){
+        else if(imshape[3] < (applicator.numProcs()-1)){
 		nsubcube=imshape[3]; 
-	 }
+        }
+        if(gridpars_p.ftmachine.at(0,4)=="awph")
+          nsubcube=imshape[3];
+        
 	Int chunksize=imshape[3]/nsubcube;
 	Int rem=imshape[3] % nsubcube;
 	//case of nchan < numprocs
@@ -1348,6 +1409,13 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
       vi::VisBuffer2* vb=vi_p->getVisBuffer();
       vi_p->originChunks();
       vi_p->origin();
+      /////////////////////////////////////
+      /////////////////
+      if(gridparsVec_p[0].ftmachine=="awphpg"){
+        //reset the ftmachine as it keeps dying on second run
+        resetAWPHPG();
+      }
+      //////////////////////////////////
       Double numcoh=0;
       for (uInt k=0; k< mss_p.nelements(); ++k)
 	numcoh+=Double(mss_p[k]->nrow());
@@ -1389,12 +1457,13 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 			  { Cube<Complex> mod(vb->nCorrelations(), vb->nChannels(), vb->nRows(), Complex(0.0));
 			    vb->setVisCubeModel(mod); 
 			  }
-			  itsMappers.degrid(*vb, savevirtualmodel );
-			  if(savemodelcolumn && writeAccess_p ){	
-				const_cast<MeasurementSet& >((vi_p->ms())).lock(true);
-			    vi_p->writeVisModel(vb->visCubeModel());
-				const_cast<MeasurementSet& >((vi_p->ms())).unlock();
-				
+                          if(gridparsVec_p[0].ftmachine !="awphpg"){
+                            itsMappers.degrid(*vb, savevirtualmodel );
+                            if(savemodelcolumn && writeAccess_p ){	
+                              const_cast<MeasurementSet& >((vi_p->ms())).lock(true);
+                              vi_p->writeVisModel(vb->visCubeModel());
+                              const_cast<MeasurementSet& >((vi_p->ms())).unlock();
+                            }
 			    //static_cast<VisibilityIteratorImpl2 *> (vi_p->getImpl())->writeVisModel(vb->visCubeModel());
 
 			    // Cube<Complex> tt=vb->visCubeModel();
@@ -1429,7 +1498,25 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 
   }// end runMajorCycle
 
- 
+
+
+  void SynthesisImagerVi2::resetAWPHPG(){
+    CountedPtr<refim::FTMachine> theFT=nullptr;
+    CountedPtr<refim::FTMachine> theIFT=nullptr;
+    SynthesisParamsGrid *gp= &(gridparsVec_p[0]);
+    createAWPFTMachine(theFT, theIFT, gp->ftmachine, gp->facets,
+                       gp->wprojplanes, 
+                       gp->padding, gp->useAutoCorr, gp->useDoublePrec,
+                       gp->convFunc, //gridFunction,
+                       gp->aTermOn, gp->psTermOn, gp->mTermOn, gp->wbAWP,
+                       gp->cfCache, gp->usePointing, (gp->pointingOffsetSigDev).tovector(),
+                       gp->doPBCorr, gp->conjBeams, gp->computePAStep,
+                       gp->rotatePAStep, 1000000000,16,imparsVec_p[0].imageName);
+    itsMappers.setFTM2(0, theIFT, true);
+    itsMappers.setFTM2(0, theFT, false);
+    loadMosaicSensitivity();
+
+  }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1742,6 +1829,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 					(itsMappers.imageStore(k))->psf(j)->unlock();
                                         (itsMappers.imageStore(k))->pb()->unlock();
 				}
+                                
 			}
 			else{
 				for(uInt j =0; j <(itsMappers.imageStore(k)->getNTaylorTerms(false)); ++j){
@@ -1764,6 +1852,7 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
 				//(itsMappers.imageStore(k))->releaseLocks();
 			}
                         (itsMappers.imageStore(k))->releaseLocks();   
+
 	}		
 		//Send the working directory as the child and master may be at different places
 		
@@ -1956,35 +2045,32 @@ void SynthesisImagerVi2::appendToMapperList(String imagename,
     LogIO os( LogOrigin("SynthesisImagerVi2","makeSdImage",WHERE) );
 
     // Bool dopsf=false;
-    if(datacol_p==FTMachine::PSF) dopsf=true;
+    if (datacol_p == FTMachine::PSF) dopsf = true;
 
     {
-      vi::VisBuffer2* vb = vi_p->getVisBuffer();;
+      vi::VisBuffer2* vb = vi_p->getVisBuffer();
       vi_p->originChunks();
       vi_p->origin();
 
-      Double numberCoh=0;
-      for (uInt k=0; k< mss_p.nelements(); ++k)
-        numberCoh+=Double(mss_p[k]->nrow());
+      Double numberCoh = 0;
+      for (uInt k=0; k < mss_p.nelements(); ++k)
+        numberCoh += Double(mss_p[k]->nrow());
 
-      ProgressMeter pm(1.0, numberCoh, "Predict Model", "","","",true);
-      rownr_t cohDone=0;
+      ProgressMeter pm(1.0, numberCoh, "Predict Model", "", "", "", true);
+      rownr_t cohDone = 0;
 
       itsMappers.initializeGrid(*vi_p,dopsf);
-      for (vi_p->originChunks(); vi_p->moreChunks(); vi_p->nextChunk())
-      {
+      for (vi_p->originChunks(); vi_p->moreChunks(); vi_p->nextChunk()) {
         if (vi_p->getImpl()->isNewMs()) {
           itsMappers.handleNewMs(vi_p->ms());
         }
-        for (vi_p->origin(); vi_p->more(); vi_p->next())
-        {
+        for (vi_p->origin(); vi_p->more(); vi_p->next()) {
           itsMappers.grid(*vb, dopsf, (refim::FTMachine::Type)datacol_p);
           cohDone += vb->nRows();
           pm.update(Double(cohDone));
         }
       }
       itsMappers.finalizeGrid(*vb, dopsf);
-
     }
 
     unlockMSs();
@@ -2477,7 +2563,6 @@ void SynthesisImagerVi2::unlockMSs()
 			 rotatePAStep, cache,tile,imageNamePrefix);
     }
 
-    
     else if ( ftname == "sd" ) {
       createSDFTMachine(
         theFT, theIFT,
@@ -2635,7 +2720,32 @@ void SynthesisImagerVi2::unlockMSs()
     CountedPtr<refim::VisibilityResamplerBase> visResampler;
     //    if (ftmName=="protoft") visResampler = new ProtoVR();
     //elsef
-    visResampler = new refim::AWVisResampler();
+    //cerr << "############ Starting " << ftmName << endl;
+    if (ftmName=="awphpg")
+      {  //hpg::initialize();
+#ifndef USE_HPG
+        throw(AipsError("Code has not been built with gpu libraries"));
+#else
+      try {
+        // test for cuda
+        void *cudalib = dlopen("libcuda.so", RTLD_LAZY);
+        if (!cudalib)
+          throw(AipsError("Cannot run hpg on this machine"));
+        else {
+          dlclose(cudalib);
+        }
+        if (!hpg::is_initialized())
+          hpg::initialize();
+      } catch (...) {
+        throw(AipsError("Trying to use GPU code with the wrong GPU or no GPU"));
+      }
+      cerr << "DOING HPG" << endl;
+      visResampler = new refim::AWVisResamplerHPG(false);
+      visResampler->setModelImage("");
+#endif
+      }
+    else
+      visResampler = new refim::AWVisResampler();
     //    CountedPtr<VisibilityResamplerBase> visResampler = new VisibilityResampler();
 
     //
@@ -2657,14 +2767,24 @@ void SynthesisImagerVi2::unlockMSs()
     // Re-sampler objects.  
     //
     Float pbLimit_l=1e-3;
-
-    theFT = new refim::AWProjectWBFT(wprojPlane, cache/2, 
-			      cfCacheObj, awConvFunc, 
-			      visResampler,
-					/*true */usePointing, pointingOffsetSigDev ,doPBCorr, 
-			      tile, computePAStep, pbLimit_l, true,conjBeams,
-			      useDoublePrec);
-    
+    if(ftmName=="awphpg"){
+      theFT=new refim::AWProjectWBFTHPG(wprojPlane, cache/2, 
+					   cfCacheObj, awConvFunc,
+					   visResampler,
+					   /*true */usePointing, pointingOffsetSigDev, doPBCorr,
+					   tile, computePAStep, pbLimit_l, true,conjBeams,
+					   useDoublePrec);
+      theFT->setPBReady(true);
+    }
+    else{
+      theFT = new refim::AWProjectWBFT(wprojPlane, cache/2,
+				       cfCacheObj, awConvFunc,
+				       visResampler,
+				       /*true */usePointing, pointingOffsetSigDev ,doPBCorr,
+				       tile, computePAStep, pbLimit_l, true,conjBeams,
+				       useDoublePrec);
+    }
+  if(ftmName != "awphpg"){
     cfCacheObj = new refim::CFCache();
     cfCacheObj->setCacheDir(cfCache.data());
     // Get the LAZYFILL setting from the user configuration.  If not
@@ -2681,11 +2801,13 @@ void SynthesisImagerVi2::unlockMSs()
     cfCacheObj->initCache2(CFC_VERBOSE);
 
     theFT->setCFCache(cfCacheObj);
-    
-
     Quantity rotateOTF(rotatePAStep,"deg");
-    static_cast<refim::AWProjectWBFT &>(*theFT).setObservatoryLocation(mLocation_p);
     static_cast<refim::AWProjectWBFT &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+    static_cast<refim::AWProjectWBFT &>(*theFT).setObservatoryLocation(mLocation_p);
+  }
+
+   
+   
 
     // theIFT = new AWProjectWBFT(wprojPlane, cache/2, 
     // 			       cfCacheObj, awConvFunc, 
@@ -2696,13 +2818,18 @@ void SynthesisImagerVi2::unlockMSs()
 
     // static_cast<AWProjectWBFT &>(*theIFT).setObservatoryLocation(mLocation_p);
     // static_cast<AWProjectWBFT &>(*theIFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
-
-    theIFT = new refim::AWProjectWBFT(static_cast<refim::AWProjectWBFT &>(*theFT));
+    if(ftmName=="awphpg"){
+      /// the gridder and degridder (for hpg) are the same except it needs to load the modelimage
+      static_cast<refim::AWProjectWBFTHPG &>(*theFT).setObservatoryLocation(mLocation_p);
+      //static_cast<refim::AWProjectWBFTHPG &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
+      theIFT = theFT;
+    }
+    else
+      theIFT = new refim::AWProjectWBFT(static_cast<refim::AWProjectWBFT &>(*theFT));
 
     os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
     theFT->setSpwFreqSelection( mssFreqSel_p );
     theIFT->setSpwFreqSelection( mssFreqSel_p );
-    
 
   }
 
@@ -2756,6 +2883,7 @@ void SynthesisImagerVi2::unlockMSs()
     //dosquint = False;
     ///////
     
+
      //cerr <<  "Doing AWPLPG" <<  endl;
      theFT = new refim::AWPLPG(vps , gridpars_p.wprojplanes, dosquint, gridpars_p.computePAStep*(C::pi)/180.0, mLocation_p, stokes, useAutoCorr, useDoublePrec, gridpars_p.usePointing);
      theIFT = new refim::AWPLPG(vps , gridpars_p.wprojplanes, dosquint, gridpars_p.computePAStep*(C::pi)/180.0, mLocation_p, stokes, useAutoCorr, useDoublePrec, gridpars_p.usePointing);
@@ -2972,7 +3100,15 @@ void SynthesisImagerVi2::unlockMSs()
     if(mss_p.nelements() > uInt(fselections_p->size()) && (fselections_p->size() !=0)){
       throw(AipsError("Discrepancy between Number of MSs and Frequency selections"));
     }
-    vi_p=new vi::VisibilityIterator2(mss_p, vi::SortColumns(), true); //writeAccess);
+
+    Block<Int> col;
+    col.resize(4);
+    col[0] = MS::ARRAY_ID;
+    col[1] = MS::DATA_DESC_ID;
+    col[2] = MS::FIELD_ID;
+    col[3] = MS::TIME;
+    vi::SortColumns sc(col, false);
+  vi_p = new VisibilityIterator2(mss_p, sc, true); //writeAccess);
 
     if(fselections_p->size() !=0){
       CountedPtr<vi::FrequencySelections> tmpfselections=new FrequencySelections();
@@ -3110,7 +3246,7 @@ void SynthesisImagerVi2::unlockMSs()
       //cerr << "Path = " << path << endl;
 
       // CountedPtr<AWProjectWBFTNew> tmpFT = new AWProjectWBFTNew(static_cast<AWProjectWBFTNew &> (*(itsMappers.getFTM(whichFTM))));
-
+      //cerr << "@@@@IN making CFCache" << endl; 
 
       Float dPA=360.0,selectedPA=2*360.0;
       if (cfList.nelements() > 0)
@@ -3225,7 +3361,8 @@ void SynthesisImagerVi2::unlockMSs()
       // 	  fftm->setCFCache(cfCacheObj,true);
       // 	}
   }
-    //////////////////
+  //////////////////
+
    bool  SynthesisImagerVi2::makeMosaicSensitivity(){
      ///We will bother with the first image. As A projection style gridding
      ///usually is done on that first image.
@@ -3234,6 +3371,14 @@ void SynthesisImagerVi2::unlockMSs()
      if(!itsMappers.getFTM2(0))
        return False;
      /////////////////
+       /////////////////
+     if(gridparsVec_p[0].ftmachine=="awphpg"){
+       //reset the ftmachine as it keeps dying on second run
+       resetAWPHPG();
+     }
+
+          
+
     vi::VisBuffer2* vb=vi_p->getVisBuffer();
      vi_p->originChunks();
      vi_p->origin();
@@ -3275,7 +3420,6 @@ void SynthesisImagerVi2::unlockMSs()
      
 
    }
-
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   bool  SynthesisImagerVi2::loadMosaicSensitivity(){
     if(!itsMappers.getFTM2(0))
@@ -3285,7 +3429,6 @@ void SynthesisImagerVi2::unlockMSs()
     if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
       //sumwt has been calcuated
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
-      //cerr << "Done sumwght " << donesumwt << max(itsMappers.imageStore(0)->sumwt()->get()) << endl;
       if(donesumwt){
         IPosition shp=itsMappers.imageStore(0)->weight()->shape();
         CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
@@ -3295,6 +3438,7 @@ void SynthesisImagerVi2::unlockMSs()
         (const_cast<CountedPtr<refim::FTMachine>& >(itsMappers.getFTM2(0,True)))->setWeightImage(*wgtim);
         //cerr <<"@@@@@@@@LOADING PB" << endl;
         return true;
+
       }
 
 
@@ -3585,6 +3729,28 @@ void SynthesisImagerVi2::unlockMSs()
 
       
     }
+  }
+  bool SynthesisImagerVi2::inithpg(){
+    bool rstat = false;
+#ifdef USE_HPG
+    try {
+      if (!hpg::is_initialized())
+        hpg::initialize();
+      auto devices = hpg::devices();
+      // cerr << "DEvices " << devices << endl;
+      rstat = true;
+    } catch (...) {
+      rstat = false;
+      throw(AipsError("Trying to use GPU code with the wrong GPU or no GPU"));
+    }
+#endif
+    return rstat;
+  }
+  bool SynthesisImagerVi2::hpg_enabled(){
+#ifdef USE_HPG
+    return true;
+#endif
+    return false;
   }
 
 } //# NAMESPACE CASA - END
