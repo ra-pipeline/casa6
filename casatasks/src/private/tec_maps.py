@@ -566,9 +566,15 @@ def get_IGS_TEC(ymd_date):
                 print('IGS Final product file: '+igs_file+' already available in current working directory.') 
 
             ftps.quit()
+
         except ftplib.all_errors as e:
-            ftps.quit()
-            print('Failed to successfully connect to ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex/ with error: ', e)
+            if 'ftps' in locals():
+                # only quit ftps connection if it was assigned/constructed successfully above
+                ftps.quit()
+            print('Failed to successfully connect to and/or retrieve from ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex/ with error: ', e)
+            print('NB: A working internet connection is required!')
+            print('NB: Ionex files may not be available for dates prior to ~June
+ 1998.')
             return 0,0,0,0,0,0,0,0,[0],''
     else:
         print('IGS Final product file: '+igs_file+' already available in current working directory.')
