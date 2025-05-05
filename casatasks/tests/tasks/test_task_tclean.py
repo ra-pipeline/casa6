@@ -1666,8 +1666,8 @@ class test_stokes(testref_base):
      def test_stokes_mtmfs_IQUV(self):
           """ [stokes] Test_Stokes_mtmfs_IQUV : mtmfs with stokes IQUV"""
           self.prepData('refim_point_linRL.ms')
-          tclean(vis=self.msfile,imagename=self.img,imsize=100,cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image.tt0'],imgexistnot=[self.img+'.image.alpha'], imgval=[(self.img+'.image.tt0',1.0,[50,50,0,0]),(self.img+'.image.tt0',2.0,[50,50,1,0]), (self.img+'.image.tt0',3.0,[50,50,2,0]),(self.img+'.image.tt0',4.0,[50,50,3,0]) ])
+          tclean(vis=self.msfile,imagename=self.img,imsize=360,cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel,usemask='pb',pbmask=0.7)
+          report=self.th.checkall(imgexist=[self.img+'.image.tt0'],imgexistnot=[self.img+'.image.alpha'], imgval=[(self.img+'.image.tt0',1.0,[180,180,0,0]),(self.img+'.image.tt0',2.0,[180,180,1,0]), (self.img+'.image.tt0',3.0,[180,180,2,0]),(self.img+'.image.tt0',4.0,[180,180,3,0]) ])
           _ia.open(self.img+'.image.tt0')
           if _ia.brightnessunit() == "Jy/beam":
                report = report + "(Pass : Units are Jy/beam in the restored image)\n"
@@ -1677,6 +1677,15 @@ class test_stokes(testref_base):
                report = report + "(Pass : Restoring beam is present in the restored image)\n"
           else:
                report = report + "(Fail : Restoring beam is not present in the restored image)\n"
+
+          # Check that the mask is generated correctly
+          mask = _ia.getregion(getmask=True)
+          masksum = np.sum(mask)
+
+          if masksum == 304884:
+              report = report + "(Pass : Mask is correct)\n"
+          else:
+              report = report + "(Fail : Mask is not correct)\n"
           _ia.close()
           self.assertTrue(self.check_final(report))
 
