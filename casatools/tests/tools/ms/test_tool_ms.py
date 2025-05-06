@@ -466,26 +466,41 @@ class mstool_test_select(mstool_test_base):
     def test_selectchannel(self):
         """test ms.selectchannel"""
         # original ms has 63 channels
+        print("AA1")
         self.ms.selectinit()
+        print("AA2")
         rec = self.ms.getdata(["axis_info"])
+        print("AA3")
         self.assertEqual(len(rec["axis_info"]["freq_axis"]["chan_freq"]), 63)
+        print("AA4")
 
         # average into 3 channels
         self.assertTrue(self.ms.selectchannel(3,2,5,8))
+        print("AA5")
         rec = self.ms.getdata(["data", "axis_info"])
+        print("AA6")
         # check chan_freq
         chan_freqs = rec["axis_info"]["freq_axis"]["chan_freq"]
+        print("AA7")
         self.assertEqual(len(chan_freqs), 3)
+        print("AA8")
         exp_freqs = array([[1.41276273e+09], [1.41295804e+09], [1.41315336e+09]])
+        print("AA9")
         testing.assert_array_almost_equal(chan_freqs, exp_freqs, -1)
+        print("AA10")
         # check channel-averaged data
         self.assertEqual(rec['data'].shape[1], 3)
+        print("AA11")
         self.assertAlmostEqual(rec['data'][0][2][0], (70.219131469726562+0j))
+        print("AA12")
 
         # test invalid selection
         print("\nTest invalid channel selection:")
+        print("AA13")
         self.ms.selectinit(reset=True)
+        print("AA14")
         self.assertFalse(self.ms.selectchannel(2,128,5,3))
+        print("AA15")
         print
 
     def xtest_selectpolarizationold(self):

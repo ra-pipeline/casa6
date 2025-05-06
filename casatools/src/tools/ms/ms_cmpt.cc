@@ -3951,6 +3951,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
     ::casac::record *retval(0);
 
     try {
+	 std::cout<<"DD 1"<<std::endl;    
         if (!detached()) {
           rownr_t nrows = itsSelectedMS->nrow();
 
@@ -3984,6 +3985,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
             if (ifraxis) {
                 ifrnumbers_p = getifrnumbers();
             }
+	    std::cout<<"DD 2"<<std::endl;    
 
             if (axisgap > 0) {
                 Vector<Int> ifrWithGaps = addgaps(ifrnumbers_p, axisgap);
@@ -4051,6 +4053,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
 
                 // check data columns
                 bool datacolOk(true);
+	       std::cout<<"DD 3"<<std::endl;    
 
                 // model
                 if (noModelCol &&
@@ -4108,6 +4111,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     }
                 }
             }
+	   std::cout<<"DD 3"<<std::endl;    
 
             // Add axes user did not request but are needed for other items
             // (remove later)
@@ -4150,9 +4154,11 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     itemnames(itemsSize) = "weight";
                 }
             }
+	   std::cout<<"DD 4"<<std::endl;    
 
             // iterate to next chunk or subchunk (if maxrows) and get items
             if (itsVI2) {
+	   std::cout<<"DD 4 1"<<std::endl;    
                 vi::VisBuffer2* vb2 = itsVI2->getVisBuffer();
 
                 if (maxrows_p) {
@@ -4177,6 +4183,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     }
                 }
             } else {
+	      std::cout<<"DD 4 2"<<std::endl;    
                 // use vivb2 to add ifr axis, do channel average, handle in-row selection, or convert poln
                 if (ifraxis || chanAverage || !polnExpr_p.empty() || !chanselExpr_p.empty() || 
                     (wantedpol_p.size() > 0)) { 
@@ -4192,17 +4199,32 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                         vi::VisBuffer2* vb2 = itsVI2->getVisBuffer();
                         *itsLog << LogOrigin("ms", "getdata");
 
+	      std::cout<<"DD 4 3"<<std::endl;    
                         // handle first chunk
                         for (itsVI2->origin(); itsVI2->more(); itsVI2->next()) {
+	                    std::cout<<"EE Loop 1"<<std::endl;    
+					
                             for (uInt it = 0; it < itemnames.size(); ++it) {
+	                        std::cout<<"EE Loop 2"<<std::endl;    
                                 if (!itemnames(it).empty()) {
+	                            std::cout<<"EE If 1 "<<std::endl;
+				    std::cout<<itemnames(it)<<std::endl;
+	                            std::cout<<"EE2yy If 1b "<<std::endl;
+				    std::cout<<vb2<<std::endl;
+	                            std::cout<<"EE2yy If 1c "<<std::endl;
+				    std::cout<<out<<std::endl;
+	                            std::cout<<"EE2yy If 1d "<<std::endl;
+				    std::cout<<ifraxis<<std::endl;
+	                            std::cout<<"EE2yy If 1e "<<std::endl;
                                     if (!getitem(itemnames(it), vb2, out, ifraxis)) {
+	                                std::cout<<"EE If 2 "<<std::endl;    
                                         itemnames(it) = "";
                                     }
                                 }
                             }
                         }
 
+	      std::cout<<"DD 4 4"<<std::endl;    
                         // continue iteration
                         while (iternext()) {
                             *itsLog << LogOrigin("ms", "getdata");
@@ -4215,6 +4237,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                                 }
                             }
                         }
+	      std::cout<<"DD 4 5"<<std::endl;    
 
                         iterend();
                         *itsLog << LogOrigin("ms", "getdata");
@@ -4229,6 +4252,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     }
                 }
             }
+	   std::cout<<"DD 5"<<std::endl;    
 
             if (chanAverage && !average) {
                 // zero out flagged averaged data to duplicate old behavior
@@ -4328,6 +4352,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                     }
                 }
             }
+	   std::cout<<"DD 6"<<std::endl;    
 
             if (do_flag_sum) {
                 auto flagarray = out.asArrayBool("flag_sum");
@@ -4359,6 +4384,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
             retval = casa::fromRecord(out);
           }
         }
+	   std::cout<<"DD 7"<<std::endl;    
     }
     catch (const AipsError& x) {
         *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -4617,12 +4643,19 @@ void
 ms::convertPoln(Cube<Complex>& inputcube, vi::VisBuffer2* vb)
 {
     auto inputPols = getCorrTypes(vb);
+    std::cout<<"convertPoln"<<std::endl;
+    std::cout<<"inputPols "<<inputPols<<std::endl;
+    std::cout<<"wantedpol_p "<<wantedpol_p<<std::endl;
+    std::cout<<"wantedpol_p size "<<wantedpol_p.size()<<std::endl;
+
     std::unique_ptr<StokesConverter> sc(new StokesConverter(wantedpol_p, inputPols, True));
 
     if (sc) {
         Cube<Complex> outputcube;
+        std::cout<<"outputcube"<<outputcube<<std::endl;
         sc->convert(outputcube, inputcube);
         inputcube.reference(outputcube);
+        std::cout<<"outputcube 2"<<outputcube<<std::endl;
     }
 }
 
@@ -5026,6 +5059,13 @@ ms::addTimeAxis(Record& out)
 bool
 ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
 {
+
+    std::cout<< "FF start"  <<std::endl;
+    std::cout<< item <<std::endl;
+    std::cout<<  vb2<<std::endl;
+    std::cout<< outputRec<<std::endl;
+    std::cout<< ifraxis<<std::endl;
+    std::cout<<"FF end" <<std::endl;
     bool getokay(true);
     String itemname = downcase(item);
     Record intermediateValue(RecordInterface::Variable); // for visibilities, get data first
@@ -5040,6 +5080,8 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
     else {
         fld = MSS::field(itemname);
     }
+
+    std::cout<<"GG fld "<<fld<<std::endl;
 
     switch(fld) {
         case MSS::AMPLITUDE: {
@@ -5176,9 +5218,17 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::DATA: {
+	    std::cout<<"MSS::DATA"<<std::endl;
             Cube<Complex> viscube = vb2->visCube();
             if (wantedpol_p.size() > 0) {
+		    
+	        std::cout<<"convertPoln start"<<std::endl;
+	        std::cout<<"viscube"<<viscube<<std::endl;
+	        std::cout<<"vb2"<<vb2<<std::endl;
+	
                 convertPoln(viscube, vb2);
+	        std::cout<<"convertPoln end"<<std::endl;
+
             }
             if (ifraxis) {
                 getIfrArray(viscube, vb2);
@@ -5192,6 +5242,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break;
         }
         case MSS::CORRECTED_DATA: {
+	    std::cout<<"MSS::CORRECTED_DATA"<<std::endl;
             Cube<Complex> corrcube = vb2->visCubeCorrected();
             if (wantedpol_p.size() > 0) {
                 convertPoln(corrcube, vb2);
@@ -5240,6 +5291,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::RESIDUAL_DATA: {
+	    std::cout<<"RESIDUAL"<<std::endl;
             Cube<Complex> residcube = vb2->visCubeCorrected() - vb2->visCubeModel();
             if (wantedpol_p.size() > 0) {
                 convertPoln(residcube, vb2);
@@ -5256,6 +5308,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::OBS_RESIDUAL_DATA: {
+	    std::cout<<"OBS_RESIDUAL"<<std::endl;
             Cube<Complex> obsrescube = vb2->visCube() - vb2->visCubeModel();
             if (wantedpol_p.size() > 0) {
                 convertPoln(obsrescube, vb2);
@@ -5272,6 +5325,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::DATA_DESC_ID: {
+	    std::cout<<"DATA_DESC"<<std::endl;
             Vector<Int> ddids = vb2->dataDescriptionIds();
             if (ifraxis) {
                 ddids.resize(IPosition(1,1), True);
@@ -5536,6 +5590,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             break; 
         }
         case MSS::REAL: {
+	    std::cout<<"GG"<<std::endl;
             getitem("data", vb2, intermediateValue, ifraxis);
             Cube<Complex> viscube = intermediateValue.asArrayComplex("data");
             Cube<Float> visreal = real(viscube);
@@ -5768,6 +5823,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
 bool
 ms::getitem(String item, MSColumns& msc, Record& outputRec)
 {
+    std::cout << item <<std::endl;    
     bool getokay(true);
     String itemname = downcase(item);
     Record intermediateValue(RecordInterface::Variable); // for visibilities, get data first
@@ -5836,6 +5892,7 @@ ms::getitem(String item, MSColumns& msc, Record& outputRec)
         }
         // DATA fields can be intermediate values
         case MSS::DATA: {
+				
             const Array<Complex> data = msc.data().getColumn();
             outputRec.define(itemname, data);
             break;
