@@ -1,6 +1,5 @@
 import os
 
-from casatools import imager
 from casatasks import casalog
 
 def feather(
@@ -58,8 +57,12 @@ def feather(
             Example: 16
 
         """
-        casalog.origin('feather')
-        if method.lower() == "casa":
+
+        def feather_casa6(
+            imagename, highres, lowres, effdiamdiam,
+            lowpassfiltersd, sdfactor
+        ):
+            from casatools import imager 
             imFea=imager( )
             try:
                 imFea.setvp(dovp=True)
@@ -69,7 +72,11 @@ def feather(
             finally:
                 imFea.done( )
                 del imFea
-        elif method.lower() == "astroviper":
+
+        def radps_feather(
+            imagename=imagename, highres=highres, lowres=lowres, sdfactor=sdfactor,
+            ncores=ncores, maxmem=maxmem
+        ):
             try:
                 viper_client = None
                 import traceback
@@ -81,8 +88,8 @@ def feather(
                     cores=ncores, memory_limit=f"{maxmem}GiB",
                     log_params=log_params, worker_log_params=worker_log_params
                 )
-                feather(
-                    outim={"name": imagename, format=outformat}, highres=highres,
+                avfeather(
+                     outim={"name": imagename, "format": outformat}, highres=highres,
                     lowres=lowres, sdfactor=sdfactor,
                 )
             except ModuleNotFoundError as exc:
@@ -97,8 +104,34 @@ def feather(
             finally:
                 if viper_client:
                     viper_client.shutdown()
+
+
+        # run feather in a different process to avoid conflicts between cas6's casacore
+        # library and xradio's/python-casacore's casacore library. Each process starts
+        # with a clean memory space.
+        casalog.origin('feather')
+        if method.lower() == "casa":
+            p = Process(
+                target=feather_casa6,
+                kwargs={
+                    "iimagename": imagename, "highres": highres, "lowres": lowres,
+                    "effdishdiam": effdishdiam,
+                    "lowpassfiltersd": lowpassfiltersd, "sdfactor": sdfactor
+                }
+            )
+        elif method.lower() == "astroviper":
+            p = Process(
+                target=feather_radps,
+                kwargs={
+                    "imagename": imagename, "highres": highres, "lowres": lowres,
+                    "sdfactor": sdfactor, "ncores": ncores, "maxmem": maxmem
+                }
+            )
         else:
             raise ValueError(
                 f"Value method={method} not supported; method must be either "
                 "'casa' or 'astroviper'"
             )
+
+        p.start()
+        p.join()
