@@ -573,8 +573,7 @@ def get_IGS_TEC(ymd_date):
                 ftps.quit()
             print('Failed to successfully connect to and/or retrieve from ftp://gdc.cddis.eosdis.nasa.gov/gps/products/ionex/ with error: ', e)
             print('NB: A working internet connection is required!')
-            print('NB: Ionex files may not be available for dates prior to ~June
- 1998.')
+            print('NB: Ionex files may not be available for dates prior to circa June 1998.')
             return 0,0,0,0,0,0,0,0,[0],''
     else:
         print('IGS Final product file: '+igs_file+' already available in current working directory.')
@@ -597,7 +596,9 @@ def get_IGS_TEC(ymd_date):
     print('Transforming IONEX data format to a TEC/DTEC array for '+str(ymd_date))
 
     ## Opening and reading the IONEX file into memory as a list
-    linestring = open(igs_file, 'r').read()
+    igsf=open(igs_file, 'r')
+    linestring = igsf.read()
+    igsf.close()
     LongList = linestring.split('\n')
 
     ## Create two lists without the header and only with the TEC and DTEC maps (based on code from ionFR.py)
