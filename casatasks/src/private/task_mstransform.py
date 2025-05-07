@@ -400,7 +400,6 @@ def mstransform(
         finally:
             if isopen:
                 mytb.close()
-            mslocal = None
             mytb = None
 
 
