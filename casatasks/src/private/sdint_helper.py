@@ -1,88 +1,138 @@
-from __future__ import absolute_import
-
 from scipy import fftpack
 import numpy as np
 import shutil
 import os
 import time
+import random
 
-from casatasks.private.casa_transition import is_CASA6
-if is_CASA6:
-    from casatools import quanta, table, image, regionmanager, imager
-    from casatasks import casalog, imsubimage, feather
-else:
-    from taskinit import *
-    from tasks import *
-    image = iatool
-    imager = imtool
-    quanta = qatool
-    regionmanager = rgtool
-    table = tbtool
+from casatools import quanta, table, image, componentlist, regionmanager, imager
+from casatasks import casalog, feather
+
 _ia = image()
 _qa = quanta()
-_rg = regionmanager()
-
-_mytb = table()
 
 class SDINT_helper:
 
-#    def __init__(self):
-#      casalog.post('Init Helper')
+    def __init__(self, tmpFileNumber=0):
+      if type(tmpFileNumber) != int or tmpFileNumber<=0:    
+          casalog.post('No valid tmp file tag provided. Will use a random number.', 'DEBUG')
+          tmpFileNumber = random.randint(100000,999999)
+          
+      self.tmpFileTag = str(tmpFileNumber)
+      casalog.post('Initializing SDINT Helper instance with tmp file tag '+self.tmpFileTag)
 
+      # define tmp file names
+      self.tmpintplane = 'tmp_'+self.tmpFileTag+'_intplane'
+      self.tmpsdplane = 'tmp_'+self.tmpFileTag+'_sdplane'
+      self.tmpjointplane = 'tmp_'+self.tmpFileTag+'_jointplane'
+      self.tmpallplanes = 'tmp_'+self.tmpFileTag+'_*plane'
+      
+    def getTmpFileTag(self):
+        return self.tmpFileTag
+
+    def getAllTmpFileRegex(self):
+        return self.tmpallplanes
+
+    def deleteTmpFiles(self):
+        casalog.post('Deleting '+self.tmpallplanes)
+        os.system('rm -rf '+self.tmpallplanes)
+
+      
 ################################################
-    def getFreqAxisIndex(self):
+    def getFreqAxisIndex(self, myia):
         try:
-            mysummary = _ia.summary(list=False)
+            mysummary = myia.summary(list=False)
             freqaxis_index = list(mysummary['axisnames']).index('Frequency')
         except(ValueError):
-            _ia.close()
-            casalog.post('The image '+_ia.name()+' has no frequency axis. Try adding one with ia.adddegaxis() .', 'SEVERE')
+            myia.close()
+            casalog.post('The image '+myia.name()+' has no frequency axis. Try adding one with ia.adddegaxis() .', 'SEVERE')
 
         return freqaxis_index
             
     def getFreqList(self,imname=''):
-      """ Get the list of frequencies for the given image, one for each channel.
+        """ Get the list of frequencies for the given image, one for each channel.
 
-      Returns:
-        list[float] The frequencies for each channel in the image, in Hz.
-      """
+            Returns:
+            list[float] The frequencies for each channel in the image, in Hz.
+        """
 
-      _ia.open(imname)
-      csys =_ia.coordsys()
-      shp = _ia.shape()
-      freqaxis_index = self.getFreqAxisIndex()
-      _ia.close()
+        _ia.open(imname)
+        csys =_ia.coordsys()
+        shp = _ia.shape()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
+        _ia.close()
 
-      if(csys.axiscoordinatetypes()[freqaxis_index] == 'Spectral'):
-           restfreq = csys.referencevalue()['numeric'][freqaxis_index]#/1.0e+09; # convert more generally..
-           freqincrement = csys.increment()['numeric'][freqaxis_index]# /1.0e+09;
-           freqlist = [];
-           for chan in range(0,shp[freqaxis_index]):
-                 freqlist.append(restfreq + chan * freqincrement);
-      elif(csys.axiscoordinatetypes()[freqaxis_index] == 'Tabular'):
-           freqlist = (csys.torecord()['tabular2']['worldvalues']) # /1.0e+09;
-      else:
-           casalog.post('Unknown frequency axis. Exiting.','SEVERE');
-           return False;
+        if(csys.axiscoordinatetypes()[freqaxis_index] == 'Spectral'):
+            restfreq = csys.referencevalue()['numeric'][freqaxis_index]
+            freqincrement = csys.increment()['numeric'][freqaxis_index]
+            freqlist = [];
+            for chan in range(0,shp[freqaxis_index]):
+                freqlist.append(restfreq + chan * freqincrement);
+        elif(csys.axiscoordinatetypes()[freqaxis_index] == 'Tabular'):
+            freqlist = (csys.torecord()['tabular2']['worldvalues'])
+        else:
+            casalog.post('Unknown frequency axis. Exiting.','SEVERE');
+            return False;
 
-      csys.done()
-      return freqlist
+        csys.done()
+        return freqlist
 
 ################################################
 
     def copy_restoringbeam(self,fromthis='',tothis=''):
 
-        freqlist = self.getFreqList(fromthis)
-        # casalog.post(freqlist)
-        for i in range(len(freqlist)):
-            _ia.open(fromthis);
-            beam = _ia.restoringbeam(channel = i);
-            _ia.close()
-            # casalog.post(beam)
-            _ia.open(tothis)
-            _ia.setrestoringbeam(beam = beam, channel = i, polarization = 0);
-            _ia.close()
+        ia2 = image()
         
+        freqlist = self.getFreqList(fromthis)
+        casalog.post('Copying restoring beam(s) for '+str(len(freqlist))+' channel(s) from '+fromthis+' to '+tothis)
+        ia2.open(tothis)
+        try:
+            ia2.setrestoringbeam(imagename=fromthis)
+        except Exception as e:
+            casalog.post('Error while copying restoringbeam: '+str(e), 'WARN')
+        finally:
+            ia2.close()
+
+
+################################################
+
+    def feather_residual(self, int_cube, sd_cube, joint_cube, applypb, inparm):
+
+        if applypb==True:
+            ## Take initial INT_dirty image to flat-sky. 
+            self.modify_with_pb(inpcube=int_cube+'.residual',
+                                pbcube=int_cube+'.pb',
+                                cubewt=int_cube+'.sumwt',
+                                chanwt=inparm['chanwt'],
+                                action='div',
+                                pblimit=inparm['pblimit'],
+                                freqdep=True)
+            
+        ## Feather flat-sky INT dirty image with SD image
+        self.feather_int_sd(sdcube=sd_cube+'.residual',
+                            intcube=int_cube+'.residual',
+                            jointcube=joint_cube+'.residual', ## output
+                            sdgain=inparm['sdgain'],
+                            dishdia=inparm['dishdia'],
+                            usedata=inparm['usedata'],
+                            chanwt = inparm['chanwt'])
+
+        if applypb==True:
+            if inparm['specmode'].count('cube')>0:
+                ## Multiply the new JOINT dirty image by the frequency-dependent PB. 
+                fdep_pb = True
+            else:
+                ## Multiply new JOINT dirty image by a common PB to get the effect of conjbeams. 
+                fdep_pb = False
+            self.modify_with_pb(inpcube=joint_cube+'.residual',
+                                pbcube=int_cube+'.pb',
+                                cubewt=int_cube+'.sumwt',
+                                chanwt=inparm['chanwt'],
+                                action='mult',
+                                pblimit=inparm['pblimit'],
+                                freqdep=fdep_pb)
+
+            
 ################################################
 
     def feather_int_sd(self, sdcube='', intcube='', jointcube='',sdgain=1.0, dishdia=-1, usedata='sdint', chanwt=''): 
@@ -119,39 +169,35 @@ class SDINT_helper:
 
                     freqdishdia = dishdia ## * (freqlist[0] / freqlist[i]) # * 0.5
                 
-                    os.system('rm -rf tmp_*')
-                    #imsubimage(imagename = sdcube, outfile = 'tmp_sdplane', chans = str(i));
-                    #imsubimage(imagename = intcube, outfile = 'tmp_intplane', chans = str(i));
-                    self.createplaneimage(imagename=sdcube, outfile='tmp_sdplane', chanid = str(i));
-                    self.createplaneimage(imagename=intcube, outfile='tmp_intplane', chanid = str(i));
+                    self.deleteTmpFiles()
+                    self.createplaneimage(imagename=sdcube, outfile=self.tmpsdplane, chanid = str(i));
+                    self.createplaneimage(imagename=intcube, outfile=self.tmpintplane, chanid = str(i));
 
-                    #feather(imagename = 'tmp_jointplane', highres = 'tmp_intplane', lowres = 'tmp_sdplane', sdfactor = sdgain, effdishdiam=freqdishdia)
+                    #feather(imagename = self.tmpjointplane, highres = self.tmpintplane, lowres = self.tmpsdplane, sdfactor = sdgain, effdishdiam=freqdishdia)
                     # feathering via toolkit
                     try: 
                         casalog.post("start Feathering.....")
                         imFea=imager( )
                         imFea.setvp(dovp=True)
                         imFea.setsdoptions(scale=sdgain)
-                        imFea.feather(image='tmp_jointplane',highres='tmp_intplane',lowres='tmp_sdplane', effdishdiam=freqdishdia)
+                        imFea.feather(image=self.tmpjointplane, highres=self.tmpintplane, lowres=self.tmpsdplane, effdishdiam=freqdishdia)
                         imFea.done( )
                         del imFea
                     except Exception as instance:
                         casalog.post('*** Error *** %s' % instance, 'ERROR')
                         raise 
 
-                    _ib.open('tmp_jointplane')
+                    _ib.open(self.tmpjointplane)
                     pixjoint = _ib.getchunk()
                     _ib.close()
                     _ia.putchunk(pixjoint, blc=[0,0,0,i])
             
             _ia.close()
 
-        if usedata=='sd':
-            ## Copy sdcube to joint.
+        if usedata=='sd': ## Copy sdcube to joint.
             os.system('rm -rf '+jointcube)
             os.system('cp -r ' + sdcube + ' ' + jointcube)
-        if usedata=='int':
-            ## Copy intcube to joint
+        elif usedata=='int': ## Copy intcube to joint
             os.system('rm -rf '+jointcube)
             os.system('cp -r ' + intcube + ' ' + jointcube)
 
@@ -167,7 +213,7 @@ class SDINT_helper:
         _ia.open(jointname+'.sumwt')
         vals = _ia.getchunk()
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if shp[0]>1:
@@ -194,11 +240,11 @@ class SDINT_helper:
         """
         _ia.open(sumwtname)
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         vals = _ia.getchunk()   ## This is one pixel per channel.
         _ia.close()
         
-        casalog.post("********************Re-norm with "+str(vals))
+        casalog.post("******************** Re-norm with "+str(vals))
 
         _ia.open(imname)
         for i in range(0, shp[freqaxis_index]):
@@ -234,7 +280,7 @@ class SDINT_helper:
 
         _ia.open(inpcube)
         shp=_ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if(freqaxis_index!=3):
@@ -269,11 +315,11 @@ class SDINT_helper:
             if sumchanwt==0:
                 raise Exception("Weights are all zero ! ")
                 
+            _ia.open(pbcube)
             for i in range(len(freqlist)):
                 ## Read the pb per plane
-                _ia.open(pbcube)
                 pbplane = pbplane + cwt[i] * _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-                _ia.close()
+            _ia.close()
                 
             pbplane = pbplane / sumchanwt
 
@@ -405,7 +451,7 @@ class SDINT_helper:
 
         _ia.open(cubename)
         shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
+        freqaxis_index = self.getFreqAxisIndex(_ia)
         _ia.close()
 
         if(freqaxis_index!=3):
@@ -429,14 +475,14 @@ class SDINT_helper:
             raise Exception("Weights are all zero ! ")
         else:
 
+            _ia.open(cubename)
             for i in range(len(freqlist)):
                 wt = (freqlist[i] - refnu)/refnu
-                _ia.open(cubename)
                 implane = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-                _ia.close()
                 for tt in range(0,num_terms):
                     pix[tt] = pix[tt] + (wt**tt) * implane * cwt[i]
-
+            _ia.close()
+            
             for tt in range(0,num_terms):
                 pix[tt] = pix[tt]/sumchanwt
 #        ia.close()
@@ -479,57 +525,49 @@ class SDINT_helper:
         implane = pix[0].copy()
 
         freqlist = self.getFreqList(cubename+'.psf')
+        _ia.open(cubename+'.model')
         for i in range(len(freqlist)):
             wt = (freqlist[i] - refnu)/refnu
             implane.fill(0.0)
             for tt in range(0,nterms):
                 implane = implane + (wt**tt) * pix[tt]
-            _ia.open(cubename+'.model')
             _ia.putchunk(implane, blc=[0,0,0,i])
-            _ia.close()
+        _ia.close()
 
 ##################################################
 
 
     def calc_sd_residual(self,origcube='', modelcube = '', residualcube = '', psfcube=''):
-##, pbcube='', applypb=False, pblimit=0.2):
+
         """
         Residual = Original - ( PSF * Model )
         """
 
-#        ia_orig = iatool()
-#        ia_model = iatool()
-#        ia_residual = iatool()
-#        ia_psf = iatool()
-#
-#        ia_orig.open(origcube)
-#        ia_model.open(modelcube)
-#        ia_residual.open(residualcube)
-#        ia_psf.open(psfcube)
+        ia_orig = image()
+        ia_model = image()
+        ia_psf = image()
+        ia_res = image()
 
-        freqlist = self.getFreqList(origcube)
-        
-        _ia.open(origcube)
-        shp = _ia.shape()
-        freqaxis_index = self.getFreqAxisIndex()
-        _ia.close()
+        ia_orig.open(origcube)
+
+        shp = ia_orig.shape()
+        freqaxis_index = self.getFreqAxisIndex(ia_orig)
 
         if(freqaxis_index!=3):
+            ia_orig.close()
             casalog.post('The Frequency axis index of '+origcube+' is '+str(freqaxis_index)+' but calc_sd_residual requires index 3.', 'SEVERE')
-        
-        for i in range(0,len(freqlist)):
 
-            _ia.open(origcube)
-            im_orig = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-            _ia.close()
+        ia_model.open(modelcube)
+        ia_psf.open(psfcube)
+        ia_res.open(residualcube)
 
-            _ia.open(modelcube)
-            im_model = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-            _ia.close()
+        for i in range(0,shp[freqaxis_index]): # loop over all channels
 
-            _ia.open(psfcube)
-            im_psf = _ia.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
-            _ia.close()
+            im_orig = ia_orig.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
+
+            im_model = ia_model.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
+
+            im_psf = ia_psf.getchunk(blc=[0,0,0,i],trc=[shp[0],shp[1],0,i])
 
             smoothedim = self.myconvolve(im_model[:,:,0,0], im_psf[:,:,0,0])
 
@@ -539,14 +577,12 @@ class SDINT_helper:
             im_residual=im_psf.copy() ## Just to init the shape of this thing
             im_residual[:,:,0,0] = im_orig[:,:,0,0] - smoothedim
 
-            _ia.open(residualcube)
-            _ia.putchunk(im_residual, blc=[0,0,0,i])
-            _ia.close()
+            ia_res.putchunk(im_residual, blc=[0,0,0,i])
 
-#        ia_orig.close()
-#        ia_model.close()
-#        ia_residual.close()
-#        ia_psf.close()
+        ia_orig.close()
+        ia_model.close()
+        ia_psf.close()
+        ia_res.close()
 
 ##################################################
 
@@ -582,18 +618,44 @@ class SDINT_helper:
         _myia.done()
 
         _myia.open(imagename)
-        casalog.post("imagename="+imagename)
+        myshape = _myia.shape()
+        if len(myshape)!=len(shape):
+            raise Exception("Image "+imagename+" and template image "+template+" have different number of axes: "
+                            +str(len(myshape))+" and "+str(len(shape))+" .")
 
+        mysummary = _myia.summary(list=False)
+        extractStokes = False
 
+        for i in [2,3]:
+            if len(myshape)>i:
+                if myshape[i]!=shape[i]:
+                    casalog.post("Image "+imagename+" and template image "+template+" have different shape in axis "
+                                 +str(i)+" ("+mysummary['axisnames'][i]+"): "+str(myshape[i])+" and "+str(shape[i])+" .", 'WARN')
+                    if mysummary['axisnames'][i] == 'Stokes' and myshape[i]>1 and shape[i]==1:
+                        extractStokes = True
         try:
+            if extractStokes:
+                casalog.post("Will try to continue by extracting Stokes I from "+imagename+" ...", 'WARN')
+                tmpimage = 'tmp_'+self.tmpFileTag+'_'+imagename+'_StokesIOnly'
+                tmp_csys = _myia.coordsys()
+                myrg = regionmanager()
+                xregion = myrg.frombcs(csys=tmp_csys.torecord(), shape=myshape, stokes='I', stokescontrol="a")
+                tmp_csys.done()                
+                _myia.subimage(outfile=tmpimage, region=xregion, dropdeg=False, overwrite=True, stretch=False, keepaxes=[])
+                _myia.close()
+                casalog.post("Success. Created "+tmpimage, 'INFO')
+                _myia.open(tmpimage)
+                
             outia=_myia.regrid(outfile=outfile, 
                    shape=shape,
                    csys=csys.torecord(),
                                axes=[0,1],
                    overwrite=True,
                    asvelocity=False)
+            
         except Exception as instance:
-            casalog.post("*** Error \'%s\' in regridding image" % (instance), 'WARN')
+            casalog.post("Error while regridding image \'"+imagename+"\':", 'WARN')
+            casalog.post("*** \'%s\'" % (instance), 'WARN')
             raise
 
         finally:
@@ -703,11 +765,11 @@ class SDINT_helper:
         #### check for frequency axis
         _ia.open(inpsf)
         sdshape = _ia.shape()
-        freqaxis_index1 = self.getFreqAxisIndex()
+        freqaxis_index1 = self.getFreqAxisIndex(_ia)
         _ia.close()
         _ia.open(refpsf)
         tshape = _ia.shape()
-        freqaxis_index2 = self.getFreqAxisIndex()
+        freqaxis_index2 = self.getFreqAxisIndex(_ia)
         _ia.close()
         if freqaxis_index1 != freqaxis_index2 or sdshape[freqaxis_index1] != tshape[freqaxis_index1]:
             raise Exception("The frequency axis of the input SD image and the interferometer template do not match and cannot be regridded. This is because when there are per-plane restoring beams, a regrid along the frequency axis cannot be defined at optimal accuracy. Please re-evaluate the SD image and psf onto a frequency grid that matches the interferometer frequency grid, and then retry.")
@@ -720,26 +782,20 @@ class SDINT_helper:
         Start from the regridded SD_IMAGE cube
         """
         sdintlib = SDINT_helper()
-        if is_CASA6:
-            from casatools import image, componentlist, regionmanager
-        else:
-            image = iatool
-            componentlist = cltool
-            regionmanager = rgtool
              
-        _ia = image()
+        ia2 = image()
         _cl = componentlist()
         _rg = regionmanager()
 
         ## Get restoringbeam info for all channels
-        _ia.open(sdimage)
-        restbeams = _ia.restoringbeam()
-        shp = _ia.shape()
+        ia2.open(sdimage)
+        restbeams = ia2.restoringbeam()
+        shp = ia2.shape()
         try:
-            mysummary = _ia.summary(list=False)
+            mysummary = ia2.summary(list=False)
             freqaxis_index = list(mysummary['axisnames']).index('Frequency')
         except(ValueError):
-            _ia.close()
+            ia2.close()
             casalog.post('The SD image has no frequency axis. Try adding one with ia.adddegaxis() .', 'SEVERE') 
         try:
             stokesaxis_index = list(mysummary['axisnames']).index('Stokes')
@@ -748,8 +804,8 @@ class SDINT_helper:
             casalog.post('The SD image has no Stokes axis.', 'WARN') 
             nstokes = 1
             
-        csys = _ia.coordsys()
-        _ia.close()
+        csys = ia2.coordsys()
+        ia2.close()
 
         # Handle images without per-plane restoring beams
         if not 'nChannels' in restbeams or restbeams['nChannels'] != shp[freqaxis_index]:
@@ -760,11 +816,11 @@ class SDINT_helper:
                 restbeams = mybeams
             elif shp[freqaxis_index] > 1: # create a copy of the SD image with per-plane restoring beams
                 casalog.post("Constructing per-plane restoring beams based on "+sdimage, 'WARN')
-                _ia.open(sdimage)
-                _ia.setrestoringbeam(remove=True)
-                _ia.setrestoringbeam(beam=restbeams, channel=0, polarization=-1)
-                restbeams =  _ia.restoringbeam()
-                _ia.close()
+                ia2.open(sdimage)
+                ia2.setrestoringbeam(remove=True)
+                ia2.setrestoringbeam(beam=restbeams, channel=0, polarization=-1)
+                restbeams =  ia2.restoringbeam()
+                ia2.close()
             else:
                 casalog.post('The SD image has a frequency axis of length < 1. Cannot proceed.', 'SEVERE')
                 
@@ -777,9 +833,9 @@ class SDINT_helper:
         
         ## Iterate through PSF cube and replace pixels with Gaussians matched to restoringbeam info
 
-        _ia.open(sdpsfname)
+        ia2.open(sdpsfname)
         for ch in range(0,shp[freqaxis_index]):
-            os.system('rm -rf tmp_sdplane')
+            os.system('rm -rf '+self.tmpsdplane)
             rbeam = restbeams['beams']['*'+str(ch)]['*0']
             
             _cl.close()
@@ -789,21 +845,21 @@ class SDINT_helper:
                         spectrumtype='constant') #, freq=str(freqs[ch])+'Hz')
 
 
-            implane = _ia.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
+            implane = ia2.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
             implane.fill(0.0)
-            _ia.putchunk(implane, blc=[0,0,0,ch])
-            _ia.modify(model=_cl.torecord(), subtract=False, region=_rg.box(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch]))
+            ia2.putchunk(implane, blc=[0,0,0,ch])
+            ia2.modify(model=_cl.torecord(), subtract=False, region=_rg.box(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch]))
             ## Now, normalize it.
-            implane = _ia.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
+            implane = ia2.getchunk(blc=[0,0,0,ch],trc=[shp[0],shp[1],0,ch])
             pmax = np.max(implane)
             #print(pmax)
             if pmax>0.0:
                 implane = implane/pmax
             else:
                 implane.fill(0.0)
-            _ia.putchunk(implane, blc=[0,0,0,ch])
+            ia2.putchunk(implane, blc=[0,0,0,ch])
 
-        _ia.close()
+        ia2.close()
             
 
     def check_coords(self, intres='', intpsf='', intwt = '', sdres='', sdpsf='',sdwt = '', pars=None):

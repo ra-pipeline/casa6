@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import os
 import numpy as np
 import shutil
@@ -157,7 +156,9 @@ def defintent(vis='', intent='', mode='append',
         # Check if the intent already exists
         if intent in intents:
             print("Intent already exists")
-            newState = np.where(intents == intent)
+            # there can be multiple indicies where the intent exists. Default to selecting the last
+            newState = np.where(intents == intent)[0][-1]
+            #newState = [i for i in range(len(intents)) if intents[i]=='testintent']
         # If it doesn't add a row with the new intent
         else:
             # If there are no intents to begin with add blank zero to prevent listobs segfault (?)
@@ -176,15 +177,13 @@ def defintent(vis='', intent='', mode='append',
             newState = len(intents) - 1
             tb.close()
             
-            # For all selected rows replace with new state_id
-            tb.open(outputvis, nomodify=False)
-            stateCol = tb.getcol('STATE_ID')
-            
-            for row in selectedRows:
-                stateCol[row] = newState
-            tb.putcol('STATE_ID', stateCol)
-            tb.close()
-            
+        # For all selected rows replace with new state_id
+        tb.open(outputvis, nomodify=False)
+        stateCol = tb.getcol('STATE_ID')
+        
+        for row in selectedRows:
+            stateCol[row] = newState
+        tb.putcol('STATE_ID', stateCol)
         tb.close()
     
     # For Append mode
@@ -203,7 +202,9 @@ def defintent(vis='', intent='', mode='append',
             # Check if thie intent already exists
             if newIntent in intents:
                 print("Intent already exists")
-                newState = intents.index(newIntent)
+                #newState = intents.index(newIntent)
+                newState = np.where(intents == newIntent)[0][-1]
+                selectedIntents[i] = newState
             else:
                 tb.addrows(1)
                 intents = list(tb.getcol('OBS_MODE'))

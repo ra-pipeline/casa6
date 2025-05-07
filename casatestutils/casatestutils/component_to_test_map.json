@@ -187,7 +187,7 @@
             "maintainerEmail":"ttsutsum@nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["stakeholder"],
-            "timeout":64800,
+            "timeout":72000,
             "comment":""
         },
         {
@@ -197,6 +197,16 @@
             "maintainerEmail":"nschweig@nrao.edu",
             "testOptions":[],
             "testGroup":["accor"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_task_appendantab",
+            "testType":"casatasks",
+            "maintainer":"Neal Schweighart",
+            "maintainerEmail":"nschweig@nrao.edu",
+            "testOptions":[],
+            "testGroup":["appendantab","Calibration"],
             "timeout":0,
             "comment":""
         },
@@ -327,7 +337,7 @@
             "maintainerEmail":"rurvashi@nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["Imaging","deconvolve"],
-            "timeout":3600,
+            "timeout":5400,
             "comment":""
         },
         {
@@ -1157,7 +1167,7 @@
             "maintainerEmail":"rurvashi@aoc.nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["sdintimaging","Imaging"],
-            "timeout":3600,
+            "timeout":5400,
             "comment":""
         },
         {
@@ -1725,6 +1735,16 @@
             "testType":"casatools",
             "maintainer":"David Mehringer",
             "maintainerEmail":"dmehring@nrao.edu",
+            "testOptions":[],
+            "testGroup":["casatools"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_tool_synthesisutils",
+            "testType":"casatools",
+            "maintainer":"Tak Tsutsumi",
+            "maintainerEmail":"ttsutsum@nrao.edu",
             "testOptions":[],
             "testGroup":["casatools"],
             "timeout":0,
