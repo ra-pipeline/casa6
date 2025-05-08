@@ -490,6 +490,32 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
         self.assertTrue(np.all(res1 == res2), msg='Results differ when preapplying with callib vs gaintable')
         self.assertTrue(np.all(res2 == res3), msg='Results differ between paramactive [] and [True,True,False]')
     
+
+
+class Fringefit_spw_surgery(unittest.TestCase):
+    prefix = 'n08c1'
+    msfile = prefix + '.ms'
+    testout = f'{prefix}-spw.fj'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, self.msfile),self.msfile)
+
+    def tearDown(self):
+        shutil.rmtree(self.msfile)
+        if os.path.exists(self.testout):
+            shutil.rmtree(self.testout)
+
+    def test_spw(self):
+        fringefit(vis=self.msfile, caltable=self.testout,
+                  spw='0:16~31,1:0~11',
+                  refant='0',solint='inf',
+                  corrdepflags=False,corrcomb='none',concatspws=True)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        tblocal.close()
+
+
         
 if __name__ == '__main__':
     unittest.main()
+    
