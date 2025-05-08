@@ -673,8 +673,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   } 
   
 	
+Bool Feather::saveFeatheredImage( const String& imagename ){
+    PagedImage<Float> featherImage(highIm_p->shape(), highIm_p->coordinates(), imagename );
+    saveFeatheredImage(imagename);
+    return true;
+  }
 
-  Bool Feather::saveFeatheredImage(const String& imagename){
+  
+  Bool Feather::saveFeatheredImage(ImageInterface<Float>& featherImage){
     applyFeather();
     Int stokesAxis, spectralAxis;
     spectralAxis=CoordinateUtil::findSpectralAxis(csysHigh_p);
@@ -706,7 +712,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LatticeFFT::cfft2d( cimagelow, false);
     
     // write to output image
-    PagedImage<Float> featherImage(highIm_p->shape(), highIm_p->coordinates(), imagename );
+    //PagedImage<Float> featherImage(highIm_p->shape(), highIm_p->coordinates(), imagename );
     StokesImageUtil::To(featherImage, cimagelow);
     ImageUtilities::copyMiscellaneous(featherImage, *highIm_p);
     String maskofHigh=highIm_p->getDefaultMask();
@@ -1207,7 +1213,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
   */
- void Feather::feather(const String& image, const ImageInterface<Float>& high, const ImageInterface<Float>& low0, const Float& sdScale, const String& lowPSF, const Bool useDefaultPB, const String& vpTableStr, Float effDiam, const Bool doHiPassFilterOnSD){
+ void Feather::feather(ImageInterface<Float>& featherImage, const ImageInterface<Float>& high, const ImageInterface<Float>& low0, const Float& sdScale, const String& lowPSF, const Bool useDefaultPB, const String& vpTableStr, Float effDiam, const Bool doHiPassFilterOnSD){
 
    Feather plume;
    plume.setINTImage(high);
@@ -1236,7 +1242,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      plume.getEffectiveDishDiam(xdiam, ydiam);
      plume.setEffectiveDishDiam(xdiam, ydiam);
    }
-   plume.saveFeatheredImage(image);
+   plume.saveFeatheredImage(featherImage);
 
  }
   

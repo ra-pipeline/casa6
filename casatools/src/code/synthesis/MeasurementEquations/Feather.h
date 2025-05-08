@@ -91,6 +91,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //write the feathered image to disk
     casacore::Bool saveFeatheredImage(const casacore::String& imagename);
+    casacore::Bool saveFeatheredImage(casacore::ImageInterface<casacore::Float> &featherImage);
     ///////Helper function to get XY slices and radial cuts for any generic image
     static void getCutXY(casacore::Vector<casacore::Float>& ux, casacore::Vector<casacore::Float>& xamp, 
 			 casacore::Vector<casacore::Float>& uy, casacore::Vector<casacore::Float>& yamp, 
@@ -100,7 +101,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     ///////////////Old methods left for now till new version is implemented
-    static void feather(const casacore::String& image, const casacore::ImageInterface<casacore::Float>& high, const casacore::ImageInterface<casacore::Float>& low, const casacore::Float& sdScale=1.0, const casacore::String& lowPSF="", const casacore::Bool useDefault=true, const casacore::String& vpTable="" , casacore::Float effSDDiam=-1.0, const casacore::Bool lowpassfiltersd=false);
+    //static void feather(const casacore::String& image, const casacore::ImageInterface<casacore::Float>& high, const casacore::ImageInterface<casacore::Float>& low, const casacore::Float& sdScale=1.0, const casacore::String& lowPSF="", const casacore::Bool useDefault=true, const casacore::String& vpTable="" , casacore::Float effSDDiam=-1.0, const casacore::Bool lowpassfiltersd=false);
+    static void feather( casacore::ImageInterface<casacore::Float> &featherImage, const casacore::ImageInterface<casacore::Float>& high, const casacore::ImageInterface<casacore::Float>& low, const casacore::Float& sdScale=1.0, const casacore::String& lowPSF="", const casacore::Bool useDefault=true, const casacore::String& vpTable="" , casacore::Float effSDDiam=-1.0, const casacore::Bool lowpassfiltersd=false);
 
     static casacore::Double worldFreq(const casacore::CoordinateSystem& cs, casacore::Int spectralpix=0);
 
