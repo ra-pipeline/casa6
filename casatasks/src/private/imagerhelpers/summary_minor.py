@@ -41,7 +41,8 @@ class SummaryMinor:
     """
     #                           0           1          2            3              4          5       6      7                  8                9               10                11 "No Mask"      12           13         14           15         16     
     rowDescriptionsOldOrder = ["iterDone", "peakRes", "modelFlux", "cycleThresh", "deconId", "chan", "stoke", "cycleStartIters", "startIterDone", "startPeakRes", "startModelFlux", "startPeakResNM", "peakResNM", "masksum", "mpiServer", "multifieldId", "stopCode"]
-    rowDescriptions13683    = ["iterDone", "peakRes", "modelFlux", "cycleThresh", "deconId", "chan"]
+    #rowDescriptions13683    = ["iterDone", "peakRes", "modelFlux", "cycleThresh", "deconId", "chan"]
+    rowDescriptions13683    = ["iterDone", "peakRes", "modelFlux", "cycleThresh", "deconId", "chan", "stoke"]
     # rowDescriptions does not include {"multifieldId", "chan", "stoke", "deconId"}, and so the returned dictionary will not include those values in the summary keys
     rowDescriptions         = ["startIterDone", "iterDone", "startPeakRes", "peakRes", "startModelFlux", "modelFlux", "startPeakResNM", "peakResNM", "cycleThresh", "cycleStartIters", "masksum", "mpiServer", "stopCode"]
     rowStartDescs           = ["startIterDone",             "startPeakRes",            "startModelFlux",              "startPeakResNM"]
@@ -188,17 +189,11 @@ class SummaryMinor:
         #uss = SummaryMinor.useSmallSummaryminor() # Temporary CAS-13683 workaround
         import sys
         oldChanIdx = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index("chan")
-        #if not uss:
-        if fullsummary:
-            oldStokeIdx  = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index("stoke")
+        oldStokeIdx  = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index("stoke")
         chans = list(np.sort(np.unique(matrix[oldChanIdx])))
         chans = [int(x) for x in chans]
-        #if uss:
-        if not fullsummary:
-            stokes = [0]
-        else:
-            stokes = list(np.sort(np.unique(matrix[oldStokeIdx])))
-            stokes = [int(x) for x in stokes]
+        stokes = list(np.sort(np.unique(matrix[oldStokeIdx])))
+        stokes = [int(x) for x in stokes]
         ncycles = 0
         if len(chans) > 0 and len(stokes) > 0:
             ncycles = int( ncols / (len(chans)*len(stokes)) )
@@ -217,11 +212,11 @@ class SummaryMinor:
                         #     Each of them assigns channel id = chan + stoke * nsubstokes
                         #     Process 1 assigns channel ids [0,2], Process 2 assigns channel id 0.
                         # This hack is not needed when not using a small summary minor because we have the extra knowledge of the stokes, instead of mapping stokes + channels onto chunks.
-                    chanslist = matrix[oldChanIdx].tolist()
-                    for chan in chans:
-                        singlechan_occurances = list(filter(lambda x: x == chan, chanslist))
-                        ncycles = max(ncycles, len(singlechan_occurances))
-
+                    #chanslist = matrix[oldChanIdx].tolist()
+                    #for chan in chans:
+                    #    singlechan_occurances = list(filter(lambda x: x == chan, chanslist))
+                    #    ncycles = max(ncycles, len(singlechan_occurances))
+                    pass
         # ret is the return dictionary[chans][stokes][rows][cycles]
         # cummulativeCnt counts how many cols we've read for each channel/stokes/row
         #ret = {desc:[0]*ncycles for desc in SummaryMinor.getRowDescriptions()}
@@ -229,9 +224,6 @@ class SummaryMinor:
         ret = {stoke:copy.deepcopy(ret) for stoke in stokes}
         ret = {chan:copy.deepcopy(ret) for chan in chans}
         cummulativeCnt = copy.deepcopy(ret) # copy ret's structure
-        #print('ncycle=', ncycles)
-        #print('ret2=',ret)
-        #print('cummCnt=',cummulativeCnt)
         # reindex based on subimage index (aka chan/stoke index)
         #for desc in SummaryMinor.getRowDescriptions():
         for desc in SummaryMinor.getRowDescriptions(fullsummary):
@@ -239,11 +231,7 @@ class SummaryMinor:
             oldRowIdx = SummaryMinor.getRowDescriptionsOldOrder(fullsummary).index(desc)
             for colIdx in range(ncols):
                 chan = int(matrix[oldChanIdx][colIdx])
-                #if uss:
-                if not fullsummary:
-                    stoke = 0
-                else:
-                    stoke = int(matrix[oldStokeIdx][colIdx])
+                stoke = int(matrix[oldStokeIdx][colIdx])
                 val = matrix[oldRowIdx][colIdx]
                 cummulativeCol = int(cummulativeCnt[chan][stoke][desc][0]) # const 0: cummulativeCnt doesn't make use of 'cycle' index from copied ret structure
                 ret[chan][stoke][desc][cummulativeCol] = val

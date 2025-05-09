@@ -342,10 +342,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 
 	    int chunkId = chanid; // temporary CAS-13683 workaround
-	    //if (SIMinorCycleController::useSmallSummaryminor()) { // temporary CAS-13683 workaround
-	    if (!fullsummary) { // temporary CAS-13683 workaround
-	        chunkId = chanid + nSubChans*polid;
-	    }
 	    loopcontrols.addSummaryMinor( deconvolverid, chunkId, polid, cycleStartIteration,
 	                                  startiteration, startmodelflux, startpeakresidual, startpeakresidualnomask,
 	                                  modelflux, peakresidual, peakresidualnomask, masksum, rank, stopCode, fullsummary);

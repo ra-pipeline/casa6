@@ -1282,6 +1282,28 @@ class test_iterbot(testref_base):
           self.assertTrue(self.check_final(report + str(report2) + str(report3)))
           #self.assertTrue(self.check_final(report + str(report3)))
 
+     def test_iterbot_fullstokes_cube_fullsummary_true(self):
+          """ [iterbot] test_iterbot_fullstokes_cube_fullsumary_true : test fullsumary parameter = True for full Stokes imaging (verify CAS-14315 fix)"""
+          self.prepData('refim_point_linXY.ms')
+          retpar = tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', specmode='cube', niter=10, stokes='IQUV', fullsummary=True) 
+          report = self.th.checkall(ret=retpar, imgexist=[self.img+'.psf', self.img+'.residual'])
+          _, report2 = self.th.check_list_vals(list(retpar['summaryminor'][0].keys()),[0,1,2],'channel index test')  
+          _, report3 = self.th.check_list_vals(list(retpar['summaryminor'][0][0].keys()),[0,1,2,3], 'Stokes index test')  
+          _, check_ret, _ = self.th.check_ret_structure(retpar)
+          report4 = self.th.verdict(check_ret)
+          self.assertTrue(self.check_final(report + report2 + report3 + report4))
+      
+     def test_iterbot_fullstokes_cube_fullsummary_false(self):
+          """ [iterbot] test_iterbot_fullstokes_cube_fullsumary_false : itest fullsumary parameter = False for full Stokes imaging (verify CAS-14315 fix)"""
+          self.prepData('refim_point_linXY.ms')
+          retpar = tclean(vis=self.msfile, imagename=self.img, imsize=100, cell='8.0arcsec', specmode='cube', niter=10, stokes='IQUV', fullsummary=False) 
+          report = self.th.checkall(ret=retpar, imgexist=[self.img+'.psf', self.img+'.residual'])
+          _, report2  = self.th.check_list_vals(list(retpar['summaryminor'][0].keys()),[0,1,2],'channel index test')  
+          _, report3 = self.th.check_list_vals(list(retpar['summaryminor'][0][0].keys()),[0,1,2,3], 'Stokes index test')  
+          _, check_ret, _ = self.th.check_ret_structure(retpar)
+          report4 = self.th.verdict(check_ret)
+          self.assertTrue(self.check_final(report + report2 + report3 + report4))
+          
 ##############################################
 ##############################################
 ##############################################
