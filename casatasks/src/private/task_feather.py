@@ -1,5 +1,4 @@
 # from casatasks import casalog
-from multiprocessing import Process, get_context
 import os
 
 def feather(
@@ -59,52 +58,36 @@ def feather(
     """
     if os.path.exists(imagename):
         raise RuntimeError(f"{imagename} exists and will not be overwritten")
-    import subprocess
-
-    def feather(
-    	imagename=None, highres=None, lowres=None, sdfactor=None, effdishdiam=None,
-    	lowpassfiltersd=None, method=None, outformat=None, ncores=None, maxmem=None 
-    ):
-    	from multiprocessing import get_context
-
-    	def feather_casa6(
-            imagename, highres, lowres, effdishdiam, lowpassfiltersd, sdfactor
-    	):
-            from casatools import imager
-            imFea = imager()
-            try:
-                imFea.setvp(dovp=True)
-                imFea.setsdoptions(scale=sdfactor)
-                imFea.feather(
-                    image=imagename,
-                    highres=highres,
-                    lowres=lowres,
-                    effdishdiam=effdishdiam,
-                    lowpassfiltersd=lowpassfiltersd
-                )
-            finally:
-                imFea.done()
-                del imFea
 
     if method.lower() == "casa":
-        ctx = get_context("spawn")
-        p = ctx.Process(
-            target=feather_casa6,
-            kwargs={
-                "imagename": imagename, "highres": highres, "lowres": lowres,
-                "effdishdiam": effdishdiam, "lowpassfiltersd": lowpassfiltersd,
-                "sdfactor": sdfactor
-            }
-        )
-        p.start()
-        p.join()
-
+        from casatools import imager
+        imFea = imager()
+        try:
+            imFea.setvp(dovp=True)
+            imFea.setsdoptions(scale=sdfactor)
+            imFea.feather(
+                image=imagename,
+                highres=highres,
+                lowres=lowres,
+                effdishdiam=effdishdiam,
+                lowpassfiltersd=lowpassfiltersd
+            )
+        finally:
+            imFea.done()
+            del imFea
     elif method.lower() == "astroviper":
+        import importlib.util
+        if importlib.util.find_spec("astroviper") is None:
+            raise ModuleNotFoundError(
+                "Module astroviper not found. To run RADPS feather, this "
+                "module must be installed."
+            )
         try:
             script_dir = os.path.dirname(__file__)
             runner_path = os.path.join(script_dir, "feather_astroviper_runner.py")
             if not os.path.isfile(runner_path):
                 raise RuntimeError(f"Runner script not found: {runner_path}")
+            import subprocess
             subprocess.run([
                 "python3", runner_path,
                 "--imagename", imagename,
@@ -124,80 +107,3 @@ def feather(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
-
-    """
-    def feather_casa6(
-        imagename, highres, lowres, effdishdiam, lowpassfiltersd, sdfactor
-    ):
-        from casatools import imager 
-        imFea=imager( )
-        try:
-            imFea.setvp(dovp=True)
-            imFea.setsdoptions(scale=sdfactor)
-            imFea.feather(image=imagename,highres=highres,lowres=lowres,
-                          effdishdiam=effdishdiam,  lowpassfiltersd=lowpassfiltersd)
-        finally:
-            imFea.done( )
-            del imFea
-
-    def feather_radps(
-        imagename, highres, lowres, sdfactor, ncores, maxmem
-    ):
-        try:
-            viper_client = None
-            import traceback
-            from astroviper.imaging import feather as avfeather
-            from toolviper.dask.client import local_client
-            log_params = {'log_level':'DEBUG'}
-            worker_log_params = {'log_level':'DEBUG'}
-            viper_client = local_client(
-                cores=ncores, memory_limit=f"{maxmem}GiB",
-                log_params=log_params, worker_log_params=worker_log_params
-            )
-            avfeather(
-                outim={"name": imagename, "format": outformat}, highres=highres,
-                lowres=lowres, sdfactor=sdfactor,
-            )
-        except ModuleNotFoundError as exc:
-            tb = traceback.format_exc()
-            raise(
-                RuntimeError(
-                    str(exc) + 
-                    " astroviper must be installed to use this version of feather\n"
-                    + tb
-                )
-            )
-        finally:
-            if viper_client:
-                viper_client.shutdown()
-
-    # run feather in a different process to avoid conflicts between cas6's casacore
-    # library and xradio's/python-casacore's casacore library. Each process starts
-    # with a clean memory space.
-    # casalog.origin('feather')
-    ctx = get_context("spawn")
-    if method.lower() == "casa":
-        p = ctx.Process(
-            target=feather_casa6,
-            kwargs={
-                "imagename": imagename, "highres": highres, "lowres": lowres,
-                "effdishdiam": effdishdiam,
-                "lowpassfiltersd": lowpassfiltersd, "sdfactor": sdfactor
-            }
-        )
-    elif method.lower() == "astroviper":
-        p = ctx.Process(
-            target=feather_radps,
-            kwargs={
-                "imagename": imagename, "highres": highres, "lowres": lowres,
-                "sdfactor": sdfactor, "ncores": ncores, "maxmem": maxmem
-            }
-        )
-    else:
-        raise ValueError(
-            f"Value method={method} not supported; method must be either "
-            "'casa' or 'astroviper'"
-        )
-    p.start()
-    p.join()
-    """

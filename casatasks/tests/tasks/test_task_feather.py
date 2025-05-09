@@ -29,6 +29,7 @@ import numpy as np
 import casatools
 from casatasks import feather, casalog
 tb = casatools.table()
+ia = casatools.image()
 
 ### DATA ###
 datapath = casatools.ctsys.resolve('unittest/feather/')
@@ -44,8 +45,10 @@ output2 = 'feathered2.im'
 logpath = casalog.logfile()
 logname = 'testlog.log'
 
-sd_image="sd.im"
-int_image="int.im"
+sd_image = os.path.join(datapath, "single_dish_model.im")
+int_image = os.path.join(datapath, "interferometer_model.im")
+av_exp_image = os.path.join(datapath, "feather_expected.im")
+av_got_image = "av_feather.im"
 
 def get_map(infile):
 
@@ -68,14 +71,12 @@ class feather_test(unittest.TestCase):
             os.symlink(os.path.join(datapath, sdimg), sdimg)
 
     def tearDown(self):
-        if os.path.exists(output):
-            shutil.rmtree(output)
-            
-        if os.path.exists(output2):
-            shutil.rmtree(output2)
-            
-        if os.path.exists(logname):
-            os.remove(logname)
+        for f in [output, output2, logname, av_got_image]:  
+            if os.path.exists(f):
+                if os.path.isdir(f):
+                    shutil.rmtree(f)
+                else:
+                    os.remove(f)
             
         casalog.setlogfile(logpath)
     
@@ -192,6 +193,19 @@ class feather_test(unittest.TestCase):
         res2 = get_map(output2)
         
         self.assertFalse(np.all(np.isclose(res1, res2)))
+
+    def test_av_feather(self):
+        feather(
+            imagename=av_got_image, highres=int_image,
+            lowres=sd_image, method="astroviper"
+        )
+        print(f"open {av_got_image}")
+        ia.open(av_got_image)
+        got = ia.getchunk()
+        print(f"open {av_exp_image}")
+        ia.open(av_exp_image)
+        expec = ia.getchunk()
+        self.assertTrue(np.allclose(got, expec), "Incorrect astroviper feather output")
 
 if __name__ == '__main__':
     unittest.main()

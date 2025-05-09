@@ -1,7 +1,15 @@
 # feather_astroviper_runner.py
 import argparse
-from astroviper.imaging import feather as avfeather
-from toolviper.dask.client import local_client
+
+try:
+    from astroviper.imaging import feather as avfeather
+    from toolviper.dask.client import local_client
+except ModuleNotFoundError as e:
+    raise ModuleNotFoundError(
+        "Could not find module toolviper or astrovioper. These must be "
+        "installed to run the RADPS version of feather. Message of caught "
+        f"exception: {e.msg}"
+    )
 
 def main():
     parser = argparse.ArgumentParser(description="Run astroviper feather process in isolation.")
@@ -21,20 +29,11 @@ def main():
         log_params={"log_level": "DEBUG"},
         worker_log_params={"log_level": "DEBUG"}
     )
-
     try:
-        """
-        print( 
-            f'avfeather(outim={{"name": {args.imagename}, "format": {args.outformat}, "overwrite": False}}, '
-            f'highres={args.highres}, '
-            f'lowres={args.lowres}, '
-            f'sdfactor={args.sdfactor}'
-        )
-        """
         # remove format when astroviper upgraded, feather only writes zarr
         zarr_file, overwrite = (
             (args.imagename, False) if args.outformat == "zarr"
-            else (args.outformat + ".zarr.tmp", True)
+            else (args.imagename + ".zarr.tmp", True)
         )
         avfeather(
             outim={"name": zarr_file, "format": "zarr", "overwrite": overwrite},
@@ -43,12 +42,18 @@ def main():
             sdfactor=args.sdfactor
         )
         if args.outformat == "casa":
-            from xradio.image import read_image, write_image
-            import shutil
             xds = read_image(zarr_file)
-            # FIXME uncomment when done debugging
-            # shutil.rmtree(zarr_file)
+            from toolviper.utils import logger
+            logger.info(f"write casa image {args.imagename}")
+            from xradio.image import read_image, write_image
             write_image(xds, args.imagename, out_format="casa")
+            logger.debug(f"rmeove {zarr_file}")
+            # The delete must happen after the casa image is written, because
+            # values in the xds are references to values in the zarr file. So,
+            # deleting the zarr file means the xds will be corrupt
+            # TODO uncomment when done debugging
+            import shutil
+            shutil.rmtree(zarr_file)
     finally:
         viper_client.shutdown()
 
