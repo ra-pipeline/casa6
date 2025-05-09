@@ -2281,14 +2281,12 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
 
       bool new_nchan = false;
       get_nchan_and_mask(recspw, data_spw, recchan, num_chan, nchan, in_mask, nchan_set, new_nchan);
-      if (new_nchan) {
-        map<size_t const, uint16_t>::iterator iter = max_orders.begin();
-        while (iter != max_orders.end()) {
-          get_baseline_context((*iter).first, (*iter).second,
-                               num_chan, nchan, nchan_set,
-                               ctx_indices, context_reservoir[(*iter).first]);
-          ++iter;
-        }
+      map<size_t const, uint16_t>::iterator iter = max_orders.begin();
+      while (iter != max_orders.end()) {
+        get_baseline_context((*iter).first, (*iter).second,
+                              num_chan, nchan, nchan_set,
+                              ctx_indices, context_reservoir[(*iter).first]);
+        ++iter;
       }
       // get data/flag cubes (npol*nchan*nrow) from VisBuffer
       get_data_cube_float(*vb, data_chunk);
@@ -2883,9 +2881,6 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
 
       bool new_nchan = false;
       get_nchan_and_mask(recspw, data_spw, recchan, num_chan, nchan, in_mask, nchan_set, new_nchan);
-      // check if context should be created once per chunk
-      // in the first actual excution of baseline.
-      bool check_context = true;
 
       // get data/flag cubes (npol*nchan*nrow) from VisBuffer
       get_data_cube_float(*vb, data_chunk);
@@ -2963,16 +2958,14 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
                << LogIO::POST;
             fit_param.PrintSummary();
           }
-          // Create contexts when actually subtract baseine for the first time (if not yet exist)
-          if (check_context) {
-            // Generate context for all necessary baseline types
-            map<size_t const, uint16_t>::iterator iter = max_orders.begin();
-            while (iter != max_orders.end()) {
-              get_baseline_context((*iter).first, (*iter).second, num_chan, idx,
-                                   ctx_indices, ctx_nchans, context_reservoir[(*iter).first]);
-              ++iter;
-            }
-            check_context = false;
+          // Create contexts
+          // Generate context for all necessary baseline types
+          map<size_t const, uint16_t>::iterator order_iter = max_orders.begin();
+          while (order_iter != max_orders.end()) {
+            get_baseline_context((*order_iter).first, (*order_iter).second,
+                                  num_chan, idx, ctx_indices, ctx_nchans,
+                                  context_reservoir[(*order_iter).first]);
+            ++order_iter;
           }
           // get mask from BLParameterset and create composit mask
           if (fit_param.baseline_mask != "") {
@@ -2999,11 +2992,11 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
 
           // get baseline context
           map<size_t const, std::vector<LIBSAKURA_SYMBOL(LSQFitContextFloat) *> >::iterator
-          iter = context_reservoir.find(fit_param.baseline_type);
-          if (iter == context_reservoir.end()) {
+          context_iter = context_reservoir.find(fit_param.baseline_type);
+          if (context_iter == context_reservoir.end()) {
             throw(AipsError("Invalid baseline type detected!"));
           }
-          LIBSAKURA_SYMBOL(LSQFitContextFloat) * context = (*iter).second[ctx_indices[idx]];
+          LIBSAKURA_SYMBOL(LSQFitContextFloat) * context = (*context_iter).second[ctx_indices[idx]];
 
           // Number of coefficients to fit this spectrum
           size_t num_coeff;
