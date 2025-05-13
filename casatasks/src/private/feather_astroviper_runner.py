@@ -1,4 +1,15 @@
 # feather_astroviper_runner.py
+#
+# This is a stand alone script for running astroviper feather.
+# It is launched by task_feather.py.
+# This design is necessary because one cannot import both casa6 
+# modules and RADPS modules in the same python session because
+# there will be collisions between casa6 casacore libraries and
+# python-casacore libraries used by xradio. The only way to
+# avoid that and meet the requirement that casa6 feather must
+# be able to run both feather versions to launch a seperate
+# subprocess that runs the RADPS version.
+
 import argparse
 
 try:
@@ -30,7 +41,8 @@ def main():
         worker_log_params={"log_level": "DEBUG"}
     )
     try:
-        # remove format when astroviper upgraded, feather only writes zarr
+        # FIXME remove format when astroviper upgraded, feather only writes zarr,
+        # for now it is required in the current astroviper release
         zarr_file, overwrite = (
             (args.imagename, False) if args.outformat == "zarr"
             else (args.imagename + ".zarr.tmp", True)
@@ -51,8 +63,8 @@ def main():
             # The delete must happen after the casa image is written, because
             # values in the xds are references to values in the zarr file. So,
             # deleting the zarr file means the xds will be corrupt
-            # TODO uncomment when done debugging
             import shutil
+            # DEBUG ensure next line is uncommented when when done debugging
             shutil.rmtree(zarr_file)
     finally:
         viper_client.shutdown()

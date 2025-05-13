@@ -1,4 +1,3 @@
-# from casatasks import casalog
 import os
 
 def feather(
@@ -60,6 +59,8 @@ def feather(
         raise RuntimeError(f"{imagename} exists and will not be overwritten")
 
     if method.lower() == "casa":
+        from casatasks import casalog
+        casalog.origin('feather')
         from casatools import imager
         imFea = imager()
         try:
@@ -77,6 +78,11 @@ def feather(
             del imFea
     elif method.lower() == "astroviper":
         import importlib.util
+        # check for existence of required module but do not load it
+        # in this script or collisions between different versions of
+        # casacore libraries will occur. Constraint will hopefully be
+        # lifted when r-xue has completed his work to rid xradio of
+        # its python-casacore dependency.
         if importlib.util.find_spec("astroviper") is None:
             raise ModuleNotFoundError(
                 "Module astroviper not found. To run RADPS feather, this "
@@ -107,3 +113,4 @@ def feather(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
+
