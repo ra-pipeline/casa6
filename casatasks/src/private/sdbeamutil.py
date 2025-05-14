@@ -173,7 +173,6 @@ class TheoreticalBeam:
         result /= max(result)
         # fwhm_arcsec = findFWHM(axis,result)
         fwhm_arcsec, dummy = self.gaussfit(axis, result, minlevel=0.0, truncate=False)
-        # DEBUG MESSAGE
         casalog.post("- initial FWHM of beam = %f arcsec" %
                      findFWHM(axis, beam))
         casalog.post("- FWHM of gridding kernel = %f arcsec" %
@@ -182,7 +181,6 @@ class TheoreticalBeam:
                      findFWHM(axis, result))
         casalog.post("- FWHM of theoretical beam (gauss fit) = %f arcsec" %
                      fwhm_arcsec)
-        ###
         del result
         if len(self.sampling_arcsec) == 1 and \
                 (len(self.cell_arcsec) == 1 or self.kernel_type != "BOX"):
@@ -208,7 +206,6 @@ class TheoreticalBeam:
             try:
                 fwhm1, _ = self.gaussfit(axis, result, minlevel=0.0, truncate=False)
                 fwhm_geo_arcsec = np.sqrt(fwhm_arcsec * fwhm1)
-                # DEBUG MESSAGE
                 casalog.post("The second axis")
                 casalog.post("- FWHM of gridding kernel = %f arcsec" %
                              findFWHM(axis, kernel))
