@@ -113,4 +113,3 @@ def feather(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
-
