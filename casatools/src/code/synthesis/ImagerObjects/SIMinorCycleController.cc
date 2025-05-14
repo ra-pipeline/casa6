@@ -279,8 +279,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /* Reset Counters and summary for the current set of minorcycle iterations */
     itsIterDone = 0;
     itsIterDiff = -1;
-    //int nSummaryFields = SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
-    int nSummaryFields = !itsFullSummary ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    int nSummaryFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
     itsSummaryMinor.resize( IPosition( 2, nSummaryFields, 0) , true );
 
     /* Control Variables */
@@ -348,23 +347,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os( LogOrigin("SIMinorCycleController", __FUNCTION__ ,WHERE) );
     IPosition shp = itsSummaryMinor.shape();
-    //bool uss = SIMinorCycleController::useSmallSummaryminor(); // temporary CAS-13683 workaround
-    //int nSummaryFields = uss ? 6 : SIMinorCycleController::nSummaryFields;
-    //int nSummaryFields = fullsummary ? 6 : SIMinorCycleController::nSummaryFields;
-
-    int nSummaryFields = !fullsummary ? 6 : SIMinorCycleController::nSummaryFields;
+    int nSummaryFields = !fullsummary ? 7 : SIMinorCycleController::nSummaryFields;
     if( shp.nelements() != 2 && shp[0] != nSummaryFields ) 
       throw(AipsError("Internal error in shape of minor-cycle summary record"));
      itsSummaryMinor.resize( IPosition( 2, nSummaryFields, shp[1]+1 ) , true );
      // iterations done
      // make it non-cummulative for all cases
      itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone - startIterDone;
-     //if(!fullsummary) {
-     //    itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone - startIterDone;
-     //}
-     //else {
-     //    itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone;
-     // }
      // peak residual
      itsSummaryMinor( IPosition(2, 1, shp[1] ) ) = (Double) peakresidual;
      // model flux
@@ -375,10 +364,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      itsSummaryMinor( IPosition(2, 4, shp[1] ) ) = deconvolverid;
      // channel id
      itsSummaryMinor( IPosition(2, 5, shp[1] ) ) = chan;
-     //if (!uss) {
+     // polarization id
+     itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
      if (fullsummary) {
-         // polarity id
-         itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
          // cycle start iterations done (ie earliest iterDone for the entire minor cycle)
          itsSummaryMinor( IPosition(2, 7, shp[1] ) ) = cycleStartIter;
          // starting iterations done
