@@ -272,7 +272,6 @@ def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
         if not os.path.exists(f):
             raise Exception(f"{f} is not found")
     outDict = {}
-    isbeaminfo = False
     with open(templatemetrics, 'r') as tmplf, open(inmetricsfile, 'r') as curf, open(outmetricsfile, 'w') as outf:
         tmplFidDict = json.load(tmplf)
         curDict = json.load(curf)
@@ -285,6 +284,7 @@ def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
                     print("Processing expkey=", expkey)
                     if expkey != 'comment' and expkey != 'comments':
                         curkey = expkey[4:]  # name of the dict in the current metrics
+                        isbeaminfo = False
                         if not curkey.endswith("_dict"):
                             curkey += "_dict"
                         else:
@@ -314,7 +314,7 @@ def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
                             else:
                                 raise Exception(f"Missing key={curkey} in {inmetricsfile}. Check the input file.")
 
-                json.dump(outDict, outf)
+                json.dump(outDict, outf, indent=4)
             else:
                 raise Exception(
                     f"{inmetricsfile} does not contain test name {testname} as a top level key. Please modify the input file.")
@@ -393,58 +393,60 @@ def update_expdict_jsonfile(newexpdictlist, jsonfilename):
     """
     tmplFidDict = read_expdict_jsonfile(jsonfilename)
     newjsonfile = jsonfilename.split(".json")[0] + "_update.json"
-    with open(newjsonfile, 'w') as outf:
-        outDict = copy.deepcopy(tmplFidDict)
-        isbeaminfo = False
-        for inmetricsfile in newexpdictlist:  # read current values for each testscase
-            with open(inmetricsfile, 'r') as curf:
-                curDict = json.load(curf)
-                testname = list(curDict.keys())[0]
-                if 'test_' in testname:
-                    if testname in tmplFidDict:
-                        outDict[testname] = {}
-                        subOutDict = outDict[testname]
-                        for expkey in tmplFidDict[testname]:
-                            print("Processing expkey=", expkey)
-                            if expkey != 'comment' and expkey != 'comments':
-                                curkey = expkey[4:]  # name of the dict in the current metrics
-                                if not curkey.endswith("_dict"):
-                                    curkey += "_dict"
+    outDict = copy.deepcopy(tmplFidDict)
+
+
+    for inmetricsfile in newexpdictlist:  # read current values for each testscase
+        with open(inmetricsfile, 'r') as curf:
+            curDict = json.load(curf)
+            testname = list(curDict.keys())[0]
+            if 'test_' in testname:
+                if testname in tmplFidDict:
+                    outDict[testname] = {}
+                    subOutDict = outDict[testname]
+                    for expkey in tmplFidDict[testname]:
+                        print("Processing expkey=", expkey)
+                        if expkey != 'comment' and expkey != 'comments':
+                            curkey = expkey[4:]  # name of the dict in the current metrics
+                            if not curkey.endswith("_dict"):
+                                curkey += "_dict"
+                            else:
+                                isbeaminfo = True
+                            print("Processing curkey=", curkey)
+                            if curkey in curDict[testname]:
+                                subOutDict[expkey] = {}
+                                if isbeaminfo:
+                                    subOutDict[expkey] = curDict[testname][curkey]
                                 else:
-                                    isbeaminfo = True
-                                print("Processing curkey=", curkey)
-                                if curkey in curDict[testname]:
-                                    subOutDict[expkey] = {}
-                                    if isbeaminfo:
-                                        subOutDict[expkey] = curDict[testname][curkey]
-                                    else:
-                                        # loop through each metric inside the particular exp_ dict
-                                        for metrickey in tmplFidDict[testname][expkey]:
-                                            # check to see if the metric exist in the input (current) metric dict
-                                            if metrickey in curDict[testname][curkey]:
-                                              #  print("expkey={}, metrickey={}, metricbool={}".format(expkey, metrickey,
-                                              #                                                    tmplFidDict[testname][
-                                              #                                                        expkey][
-                                              #                                                        metrickey][0]))
-                                                subOutDict[expkey][metrickey] = [
-                                                    tmplFidDict[testname][expkey][metrickey][0],
-                                                    curDict[testname][curkey][metrickey]]
-                                            else:  # metric does not exist in input cur metric dicts
-                                                raise Exception(f"Missing the metric key={metrickey} in {inmetricsfile}. Check the input file")
+                                    # loop through each metric inside the particular exp_ dict
+                                    for metrickey in tmplFidDict[testname][expkey]:
+                                        # check to see if the metric exist in the input (current) metric dict
+                                        if metrickey in curDict[testname][curkey]:
+                                            #  print("expkey={}, metrickey={}, metricbool={}".format(expkey, metrickey,
+                                            #                                                    tmplFidDict[testname][
+                                            #                                                        expkey][
+                                            #                                                        metrickey][0]))
+                                            subOutDict[expkey][metrickey] = [
+                                                tmplFidDict[testname][expkey][metrickey][0],
+                                                curDict[testname][curkey][metrickey]]
+                                        else:  # metric does not exist in input cur metric dicts
+                                            raise Exception(f"Missing the metric key={metrickey} in {inmetricsfile}. Check the input file")
+                            else:
+                                if curkey == 'bmin_dict' or curkey == 'bmaj_dict' or curkey == 'pa_dict':
+                                    print(f"Missing key={curkey} in {inmetricsfile}. The input json is probably made from serial run.")
                                 else:
-                                    if curkey == 'bmin_dict' or curkey == 'bmaj_dict' or curkey == 'pa_dict':
-                                        print(f"Missing key={curkey} in {inmetricsfile}. The input json is probably made from serial run.")
-                                    else:
-                                        raise Exception(
-                                            f"Missing key={curkey} in {inmetricsfile}. Check the input file.")
-                        # end for-loop
-                        json.dump(outDict, outf)
-                    else:
-                        raise Exception(f"{inmetricsfile} does not contain test name {testname} as a top level key." +
-                                        "Please modify the input file.")
+                                    raise Exception(
+                                        f"Missing key={curkey} in {inmetricsfile}. Check the input file.")
+                    # end for-loop
+                    json.dump(outDict, outf)
                 else:
-                    raise Exception(f"{tmplFidDict} does not contain a test name in the top key." +
+                    raise Exception(f"{inmetricsfile} does not contain test name {testname} as a top level key." +
                                     "Please modify the input file.")
+            else:
+                raise Exception(f"{tmplFidDict} does not contain a test name in the top key." +
+                                "Please modify the input file.")
+    with open(newjsonfile, 'w') as outf:
+        json.dump(outDict, outf, indent=4)
 
 
 def update_expdict_subset(expjsonfile, newvaldictjson, jiranoforcomment=''):
