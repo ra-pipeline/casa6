@@ -751,7 +751,7 @@ def findFWHM(x, y, level=0.5, s=0):
         # result = 2*findZeroCrossingBySlope(x, y-halfmax)
         # return(result)
         errmsg = "Unsupported FWHM search in CASA. " + \
-                 f"More than two corssings ({len(result)}) at level {halfmax} ({level} % of peak)."
+                 f"More than two crossings ({len(result)}) at level {halfmax} ({level} % of peak)."
         raise Exception(errmsg)
 
 
