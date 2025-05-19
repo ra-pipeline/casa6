@@ -2156,6 +2156,27 @@ class gclean:
         """
         return _pc.validate(doc, schema)
 
+
+    def _initialize_convergence_result(self):
+        """
+        Initialize the convergence result with the correct number of outlier fields specified.
+        The structure of the convergence result is a list-of-lists, each element of the outer
+        list is a field. 
+
+        The inner list is structured as
+
+        self._convergence_result = [[None,None,None,None,None,{ 'chan': None, 'major': None }],]
+                                  ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info
+                                     |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
+                                     |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
+                                     |    | +---------------->>> major cycles done for current run (nmajordone)
+                                     |    +------------------>>> tclean stopcode
+        """
+
+        for nn in range(self._nfields):
+           self._convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
+
+
     def __init__(self, vis='', selectdata=True, field='', spw='', timerange='', uvrange='', antenna='', scan='', observation='', intent='', datacolumn='corrected', imagename='', imsize=[ int(100) ], cell=[  ], phasecenter='', stokes='I', projection='SIN', startmodel='', specmode='mfs', reffreq='', nchan=int(-1), start='', width='', outframe='LSRK', veltype='radio', restfreq=[  ], interpolation='linear', perchanweightdensity=True, gridder='standard', facets=int(1), psfphasecenter='', wprojplanes=int(1), vptable='', mosweight=True, aterm=True, psterm=False, wbawp=True, conjbeams=False, cfcache='', usepointing=False, computepastep=float(360.0), rotatepastep=float(360.0), pointingoffsetsigdev=[  ], pblimit=float(0.2), normtype='flatnoise', deconvolver='hogbom', scales=[  ], nterms=int(2), smallscalebias=float(0.0), fusedthreshold=float(0.0), largestscale=int(-1), restoration=True, restoringbeam=[  ], pbcor=False, outlierfile='', weighting='natural', robust=float(0.5), noise='1.0Jy', npixels=int(0), uvtaper=[ '' ], niter=int(0), gain=float(0.1), threshold=float(0.0), nsigma=float(0.0), cycleniter=int(-1), cyclefactor=float(1.0), minpsffraction=float(0.05), maxpsffraction=float(0.8), interactive=False, nmajor=int(-1), fullsummary=False, usemask='user', mask='', pbmask=float(0.0), sidelobethreshold=float(3.0), noisethreshold=float(5.0), lownoisethreshold=float(1.5), negativethreshold=float(0.0), smoothfactor=float(1.0), minbeamfrac=float(0.3), cutthreshold=float(0.01), growiterations=int(75), dogrowprune=True, minpercentchange=float(-1.0), verbose=False, fastnoise=True, restart=True, savemodel='none', calcres=True, calcpsf=True, psfcutoff=float(0.35), parallel=False, history_filter=lambda index, arg, history_value: history_value  ):
 
         schema = { 'vis': {'anyof': [{'type': 'cReqPath', 'coerce': _coerce.expand_path}, {'type': 'cReqPathVec', 'coerce': [_coerce.to_list,_coerce.expand_pathvec]}]}, 'selectdata': {'type': 'cBool'}, 'field': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'spw': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'timerange': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'uvrange': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'antenna': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'scan': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'observation': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cInt'}]}, 'intent': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'datacolumn': {'type': 'cStr', 'coerce': _coerce.to_str}, 'imagename': {'anyof': [{'type': 'cInt'}, {'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'imsize': {'anyof': [{'type': 'cInt'}, {'type': 'cIntVec', 'coerce': [_coerce.to_list,_coerce.to_intvec]}]}, 'cell': {'anyof': [{'type': 'cIntVec', 'coerce': [_coerce.to_list,_coerce.to_intvec]}, {'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cFloat', 'coerce': _coerce.to_float}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}, {'type': 'cInt'}, {'type': 'cFloatVec', 'coerce': [_coerce.to_list,_coerce.to_floatvec]}]}, 'phasecenter': {'anyof': [{'type': 'cInt'}, {'type': 'cStr', 'coerce': _coerce.to_str}]}, 'stokes': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'I', 'IQUV', 'UV', 'RRLL', 'IQ', 'V', 'pseudoI', 'QU', 'YY', 'RR', 'Q', 'U', 'IV', 'XX', 'XXYY', 'LL' ]}, 'projection': {'type': 'cStr', 'coerce': _coerce.to_str}, 'startmodel': {'type': 'cVariant', 'coerce': [_coerce.to_variant]}, 'specmode': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'cont', 'cubedata', 'cube', 'cubesource', 'mfs', 'mvc' ]}, 'reffreq': {'type': 'cVariant', 'coerce': [_coerce.to_variant]}, 'nchan': {'type': 'cInt'}, 'start': {'type': 'cVariant', 'coerce': [_coerce.to_variant]}, 'width': {'type': 'cVariant', 'coerce': [_coerce.to_variant]}, 'outframe': {'type': 'cStr', 'coerce': _coerce.to_str}, 'veltype': {'type': 'cStr', 'coerce': _coerce.to_str}, 'restfreq': {'type': 'cVariant', 'coerce': [_coerce.to_variant]}, 'interpolation': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'nearest', 'linear', 'cubic' ]}, 'perchanweightdensity': {'type': 'cBool'}, 'gridder': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'widefield', 'wproject', 'awphpg', 'imagemosaic', 'standard', 'awproject', 'wprojectft', 'mosaicft', 'ft', 'ftmosaic', 'mosaic', 'awprojectft', 'gridft', 'awp2' ]}, 'facets': {'type': 'cInt'}, 'psfphasecenter': {'anyof': [{'type': 'cInt'}, {'type': 'cStr', 'coerce': _coerce.to_str}]}, 'wprojplanes': {'type': 'cInt'}, 'vptable': {'type': 'cStr', 'coerce': _coerce.to_str}, 'mosweight': {'type': 'cBool'}, 'aterm': {'type': 'cBool'}, 'psterm': {'type': 'cBool'}, 'wbawp': {'type': 'cBool'}, 'conjbeams': {'type': 'cBool'}, 'cfcache': {'type': 'cStr', 'coerce': _coerce.to_str}, 'usepointing': {'type': 'cBool'}, 'computepastep': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'rotatepastep': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'pointingoffsetsigdev': {'anyof': [{'type': 'cIntVec', 'coerce': [_coerce.to_list,_coerce.to_intvec]}, {'type': 'cFloatVec', 'coerce': [_coerce.to_list,_coerce.to_floatvec]}]}, 'pblimit': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'normtype': {'type': 'cStr', 'coerce': _coerce.to_str}, 'deconvolver': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'clarkstokes_exp', 'mtmfs', 'mem', 'clarkstokes', 'hogbom', 'clark_exp', 'clark', 'asp', 'multiscale' ]}, 'scales': {'anyof': [{'type': 'cIntVec', 'coerce': [_coerce.to_list,_coerce.to_intvec]}, {'type': 'cFloatVec', 'coerce': [_coerce.to_list,_coerce.to_floatvec]}]}, 'nterms': {'type': 'cInt'}, 'smallscalebias': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'fusedthreshold': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'largestscale': {'type': 'cInt'}, 'restoration': {'type': 'cBool'}, 'restoringbeam': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'pbcor': {'type': 'cBool'}, 'outlierfile': {'type': 'cStr', 'coerce': _coerce.to_str}, 'weighting': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'briggsabs', 'briggs', 'briggsbwtaper', 'natural', 'radial', 'superuniform', 'uniform' ]}, 'robust': {'type': 'cFloat', 'coerce': _coerce.to_float, 'min': -2.0, 'max': 2.0}, 'noise': {'type': 'cVariant', 'coerce': [_coerce.to_variant]}, 'npixels': {'type': 'cInt'}, 'uvtaper': {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}, 'niter': {'type': 'cInt'}, 'gain': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'threshold': {'type': 'cVariant', 'coerce': [_coerce.to_variant]}, 'nsigma': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'cycleniter': {'type': 'cInt'}, 'cyclefactor': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'minpsffraction': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'maxpsffraction': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'interactive': {'type': 'cBool'}, 'nmajor': {'type': 'cInt'}, 'fullsummary': {'type': 'cBool'}, 'usemask': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'user', 'pb', 'auto-multithresh' ]}, 'mask': {'anyof': [{'type': 'cStr', 'coerce': _coerce.to_str}, {'type': 'cStrVec', 'coerce': [_coerce.to_list,_coerce.to_strvec]}]}, 'pbmask': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'sidelobethreshold': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'noisethreshold': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'lownoisethreshold': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'negativethreshold': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'smoothfactor': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'minbeamfrac': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'cutthreshold': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'growiterations': {'type': 'cInt'}, 'dogrowprune': {'type': 'cBool'}, 'minpercentchange': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'verbose': {'type': 'cBool'}, 'fastnoise': {'type': 'cBool'}, 'restart': {'type': 'cBool'}, 'savemodel': {'type': 'cStr', 'coerce': _coerce.to_str, 'allowed': [ 'none', 'virtual', 'modelcolumn' ]}, 'calcres': {'type': 'cBool'}, 'calcpsf': {'type': 'cBool'}, 'psfcutoff': {'type': 'cFloat', 'coerce': _coerce.to_float}, 'parallel': {'type': 'cBool'},  }
@@ -2264,23 +2285,18 @@ class gclean:
         self._nfields = 1 # Number of fields being imaged
 
         self.stopdescription = '' # Convergence flag
-        self._initial_mask_exists = False
-        self._convergence_result = (None,None,None,None,None,{ 'chan': None, 'major': None })
-        #                           ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info
-        #                              |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
-        #                              |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
-        #                              |    | +---------------->>> major cycles done for current run (nmajordone)
-        #                              |    +------------------>>> tclean stopcode
-        #                              +----------------------->>> tclean stopdescription
+        self._initial_mask_exists = []
+        self._convergence_result = []
+        self._paramlist = None
 
         # Convert threshold from string to float, interpreting units.
         # XXX : We should ideally use quantities, but we are trying to
         # stick to "public API" funtions inside _gclean
         self._threshold_to_float()
-
-        self._paramlist = None
+        # Read in params and calculate nfields
         self._get_imager_parameters(locals())
-
+        # Iniialize convergence result for each field being imaged
+        self._initialize_convergence_result()
 
 
     def _get_imager_parameters(self, inpparams):
@@ -2289,19 +2305,18 @@ class gclean:
         """
 
         # Drop unnecessary params
-        inpparams.pop('self')
-        inpparams.pop('schema')
-        inpparams.pop('history_filter')
+        del inpparams['self']
+        del inpparams['schema']
+        del inpparams['history_filter']
 
         # deal with parameters that are not the same name
         inpparams, defparm = sanitize_tclean_inputs(inpparams)
 
+        # Stolen from task_tclean.py
         bparm = {k: inpparams[k] if k in inpparams else defparm[k] for k in defparm.keys()}
         self._paramlist = ImagerParameters(**bparm)
 
         self._nfields = len(self._paramlist.allimpars.keys())
-
-        print(self._paramlist.allimpars.keys())
 
         return self._paramlist
 
@@ -2320,6 +2335,7 @@ class gclean:
                          chan=chan_ret )
 
         return rdict
+
 
 
     def _calc_deconv_controls(self, imdict, niterleft=0, threshold=0, cycleniter=-1):
@@ -2383,13 +2399,16 @@ class gclean:
         Check if a mask from a previous run exists on disk or not.
         """
 
-        if self._usemask == 'user' and self._mask == '':
-            maskname = self._imagename + '.mask'
+        image_products = self.imageproducts()
 
-            if os.path.exists(maskname):
-                self._initial_mask_exists = True
-            else:
-                self._initial_mask_exists = False
+        for product in image_products:
+            if self._usemask == 'user' and self._mask == '':
+                maskname = product['maskname']
+
+                if os.path.exists(maskname):
+                    self._initial_mask_exists.append(True)
+                else:
+                    self._initial_mask_exists.append(False)
 
 
     def _fix_initial_mask(self):
@@ -2401,43 +2420,117 @@ class gclean:
         from casatools import image
         ia = image()
 
-        if self._usemask == 'user' and self._mask == '':
-            maskname = self._imagename + '.mask'
+        image_products = self.imageproducts()
 
-            # This means the mask was newly created by deconvolve, so flip it
-            if os.path.exists(maskname) and self._initial_mask_exists is False:
-                ia.open(maskname)
-                ia.set(0.0)
-                ia.close()
+        if self._usemask == 'user' and self._mask == '':
+            for idx, product in enumerate(image_products):
+                maskname = product['maskname']
+
+                # This means the mask was newly created by deconvolve, so flip it
+                if os.path.exists(maskname) and self._initial_mask_exists[idx] is False:
+                    ia.open(maskname)
+                    ia.set(0.0)
+                    ia.close()
 
 
     def _update_peakres(self):
-        if self._deconvolver == 'mtmfs':
-            residname = self._imagename + '.residual.tt0'
-        else:
-            residname = self._imagename + '.residual'
+        """
+        Update peak residual value in the return dict for each image on disk -
+        main field and outliers
+        """
 
-        maskname = self._imagename + '.mask'
-        if not os.path.exists(maskname):
-            maskname = ''
+        image_products = self.image_products()
 
-        peakres = imstat(imagename=residname, mask=f'''"{maskname}"''')['max']
-        if len(maskname) > 0:
-            masksum = imstat(imagename=maskname)['sum']
-        else:
-            masksum = []
+        imstats = []
 
-        if len(peakres) > 0:
-            peakres = peakres[0]
-        else:
-            peakres = None
+        for idx, product in enumerate(image_products):
+            residname = product['residualname']
+            maskname = product['maskname']
 
-        if len(masksum) > 0:
-            masksum = masksum[0]
-        else:
-            masksum = None
+            statsdict = {}
 
-        return peakres, masksum
+            if not os.path.exists(maskname):
+                maskname = ''
+
+            peakres = imstat(imagename=residname, mask=f'''"{maskname}"''')['max']
+            if len(maskname) > 0:
+                masksum = imstat(imagename=maskname)['sum']
+            else:
+                masksum = []
+
+            if len(peakres) > 0:
+                peakres = peakres[0]
+            else:
+                peakres = None
+
+            if len(masksum) > 0:
+                masksum = masksum[0]
+            else:
+                masksum = None
+
+            statsdict['idx'] = product['imageidx']
+            statsdict['imagename'] = product['imagename']
+            statsdict['peakres'] = peakres
+            statsdict['masksum'] = masksum
+
+            imstats.append(statsdict)
+
+
+        #return peakres, masksum
+        return imstats
+
+
+    def image_products(self, imageidx = None):
+        """
+        Function that returns the image names for all fields.
+
+        Optionally if imageidx is specified, return the image names
+        only for that specific index.
+
+        By default it returns a list of dicts, where each element in the list is a
+        field. The dicts have the following keys:
+
+        - imageidx: index of the field (0 for the main field, 1 for the first outlier etc.)
+        - imagename: name of the image
+        - maskname: name of the mask
+        - residualname: name of the residual
+        - imagepath: path to the image
+        """
+
+        # Use pysynthimager to get the names of the outlierfields
+        # Populate paths and names, generate list
+        # Use this function instead of self._imagename wherever possible.
+
+        allimpars = self._paramlist.allimpars
+        imlist = []
+
+        for key, value in allimpars.items():
+            if imageidx is not None:
+                if imageidx != int(key):
+                    continue
+
+            imdict = {}
+            imdict['imageidx'] = int(key)
+
+            fullpath = os.path.abspath(value['imagename'])
+            imname = os.path.basename(fullpath)
+            deconvolver = value['deconvolver']
+
+            if deconvolver == 'mtmfs':
+                suffix = '.tt0'
+            else:
+                suffix = ''
+
+            imdict['imagename'] = imname + f'.image{suffix}'
+            imdict['imagepath'] = os.path.dirname(fullpath)
+
+            imdict['maskname'] = imname + '.mask'
+            imdict['residualname'] = imname + f'.residual{suffix}'
+
+            # Append to list
+            imlist.append(imdict)
+
+        return imlist
 
 
     def __next__( self ):
@@ -2492,6 +2585,7 @@ class gclean:
                                               outlierfile = self._outlierfile)
 
                     # Check if a mask from a previous run exists on disk
+                    # This loops over all fields
                     self._check_initial_mask()
 
                     # deconv args are parsed correctly inside this function
@@ -2522,15 +2616,15 @@ class gclean:
 
                     # Mask can be updated here...
                     # Check for mask update - peakres + masksum
-                    _peakres, _masksum = self._update_peakres()
+                    # imstats is a list of dicts
+                    imstats = self._update_peakres()
 
-                    self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
+                    # Loop over every field and check for convergence
+                    for key, value in imstats.items():
+                        _masksum = value['masksum']
+                        _peakres = value['peakres']
 
-                    #self.global_imdict.returndict['stopcode'] = self.hasit
-                    #self.global_imdict.returndict['stopDescription'] = self.stopdescription
-
-                    #self.current_imdict.returndict['stopcode'] = self.hasit
-                    #self.current_imdict.returndict['stopDescription'] = self.stopdescription
+                        self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
 
                     # Has not, i.e., not converged
                     if not any(self.hasit):
@@ -2624,11 +2718,11 @@ class gclean:
         if not any (self.hasit):  ##If not yet converged.
             if self._nmajor != -1:   ## If -1, don't touch it.
                 self._nmajor = self._nmajor - 1
-                if self._nmajor<0:   ## Force a floor
-                    self._nmajor=0
+                if self._nmajor < 0:   ## Force a floor
+                    self._nmajor = 0
             self._niter = self._niter - self.current_imdict.get_key('iterdone')
-            if self._niter<0:  ## This can happen when we're counting niter across channels in a single minor cycle set, and it crosses the total.
-                self._niter=0  ## Force a floor
+            if self._niter < 0:  ## This can happen when we're counting niter across channels in a single minor cycle set, and it crosses the total.
+                self._niter = 0  ## Force a floor
         else:
             return  ##If convergence has been reached, don't try to decrement further.
 

@@ -1,3 +1,4 @@
+# vim: syntax=python
 ########################################################################3
 #
 #TASK XML> tclean -argfilter=interactive,fullsummary
@@ -75,7 +76,7 @@ class gclean:
 
     def _tclean( self, *args, **kwargs ):
         """ Calls tclean records the arguments in the local history of tclean calls.
-
+casatasks/src/private/imagerhelpers/_gclean.py
         The full tclean history for this instance can be retrieved via the cmds() method."""
         arg_s = ', '.join( map( lambda a: self._history_filter(len(self._exe_cmds), None, repr(a)), args ) )
         kw_s = ', '.join( map( lambda kv: self._history_filter(len(self._exe_cmds), kv[0], "%s=%s" % (kv[0],repr(kv[1]))), kwargs.items()) )
@@ -328,6 +329,28 @@ class gclean:
         """
         return _pc.validate(doc, schema)
 
+
+    def _initialize_convergence_result(self):
+        """
+        Initialize the convergence result with the correct number of outlier fields specified.
+        The structure of the convergence result is a list-of-lists, each element of the outer
+        list is a field. 
+
+        The inner list is structured as
+
+        self._convergence_result = [[None,None,None,None,None,{ 'chan': None, 'major': None }],]
+                                  ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info
+                                     |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
+                                     |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
+                                     |    | +---------------->>> major cycles done for current run (nmajordone)
+                                     |    +------------------>>> tclean stopcode
+        """
+
+        for nn in range(self._nfields):
+           self._convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
+
+
+
     def __init__(self, {{params}}, history_filter=lambda index, arg, history_value: history_value  ):
 
         schema = { {{# paramListNKW}}'{{name}}': {{schema}}, {{/ paramListNKW}} }
@@ -436,22 +459,21 @@ class gclean:
         self._nfields = 1
 
         self.stopdescription = '' # Convergence flag
-        self._initial_mask_exists = False
-        self._convergence_result = (None,None,None,None,None,{ 'chan': None, 'major': None })
-        #                           ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info
-        #                              |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
-        #                              |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
-        #                              |    | +---------------->>> major cycles done for current run (nmajordone)
-        #                              |    +------------------>>> tclean stopcode
-        #                              +----------------------->>> tclean stopdescription
+
+        self._initial_mask_exists = []
+        self._convergence_result = []
+        self._paramlist = None
 
         # Convert threshold from string to float, interpreting units.
         # XXX : We should ideally use quantities, but we are trying to
         # stick to "public API" funtions inside _gclean
         self._threshold_to_float()
 
-        self._paramlist = None
+        # Read in params and calculate nfields
         self._get_imager_parameters(locals())
+        # Initialize convergence result for each field being imaged
+        self._initialize_convergence_result()
+
 
     def _get_imager_parameters(self, inpparams):
         """
@@ -459,19 +481,18 @@ class gclean:
         """
 
         # Drop unnecessary params
-        inpparams.pop('self')
-        inpparams.pop('schema')
-        inpparams.pop('history_filter')
+        del inpparams['self']
+        del inpparams['schema']
+        del inpparams['history_filter']
 
         # deal with parameters that are not the same name
         inpparams, defparm = sanitize_tclean_inputs(inpparams)
 
+        # Stolen from task_tclean.py
         bparm = {k: inpparams[k] if k in inpparams else defparm[k] for k in defparm.keys()}
         self._paramlist = ImagerParameters(**bparm)
 
         self._nfields = len(self._paramlist.allimpars.keys())
-
-        print(self._paramlist.allimpars.keys())
 
         return self._paramlist
 
@@ -490,6 +511,7 @@ class gclean:
                          chan=chan_ret )
 
         return rdict
+
 
 
     def _calc_deconv_controls(self, imdict, niterleft=0, threshold=0, cycleniter=-1):
@@ -553,13 +575,16 @@ class gclean:
         Check if a mask from a previous run exists on disk or not.
         """
 
-        if self._usemask == 'user' and self._mask == '':
-            maskname = self._imagename + '.mask'
+        image_products = self.imageproducts()
 
-            if os.path.exists(maskname):
-                self._initial_mask_exists = True
-            else:
-                self._initial_mask_exists = False
+        for product in image_products:
+            if self._usemask == 'user' and self._mask == '':
+                maskname = product['maskname']
+
+                if os.path.exists(maskname):
+                    self._initial_mask_exists.append(True)
+                else:
+                    self._initial_mask_exists.append(False)
 
 
     def _fix_initial_mask(self):
@@ -571,43 +596,117 @@ class gclean:
         from casatools import image
         ia = image()
 
-        if self._usemask == 'user' and self._mask == '':
-            maskname = self._imagename + '.mask'
+        image_products = self.imageproducts()
 
-            # This means the mask was newly created by deconvolve, so flip it
-            if os.path.exists(maskname) and self._initial_mask_exists is False:
-                ia.open(maskname)
-                ia.set(0.0)
-                ia.close()
+        if self._usemask == 'user' and self._mask == '':
+            for idx, product in enumerate(image_products):
+                maskname = product['maskname']
+
+                # This means the mask was newly created by deconvolve, so flip it
+                if os.path.exists(maskname) and self._initial_mask_exists[idx] is False:
+                    ia.open(maskname)
+                    ia.set(0.0)
+                    ia.close()
 
 
     def _update_peakres(self):
-        if self._deconvolver == 'mtmfs':
-            residname = self._imagename + '.residual.tt0'
-        else:
-            residname = self._imagename + '.residual'
+        """
+        Update peak residual value in the return dict for each image on disk -
+        main field and outliers
+        """
 
-        maskname = self._imagename + '.mask'
-        if not os.path.exists(maskname):
-            maskname = ''
+        image_products = self.image_products()
 
-        peakres = imstat(imagename=residname, mask=f'''"{maskname}"''')['max']
-        if len(maskname) > 0:
-            masksum = imstat(imagename=maskname)['sum']
-        else:
-            masksum = []
+        imstats = []
 
-        if len(peakres) > 0:
-            peakres = peakres[0]
-        else:
-            peakres = None
+        for idx, product in enumerate(image_products):
+            residname = product['residualname']
+            maskname = product['maskname']
 
-        if len(masksum) > 0:
-            masksum = masksum[0]
-        else:
-            masksum = None
+            statsdict = {}
 
-        return peakres, masksum
+            if not os.path.exists(maskname):
+                maskname = ''
+
+            peakres = imstat(imagename=residname, mask=f'''"{maskname}"''')['max']
+            if len(maskname) > 0:
+                masksum = imstat(imagename=maskname)['sum']
+            else:
+                masksum = []
+
+            if len(peakres) > 0:
+                peakres = peakres[0]
+            else:
+                peakres = None
+
+            if len(masksum) > 0:
+                masksum = masksum[0]
+            else:
+                masksum = None
+
+            statsdict['idx'] = product['imageidx']
+            statsdict['imagename'] = product['imagename']
+            statsdict['peakres'] = peakres
+            statsdict['masksum'] = masksum
+
+            imstats.append(statsdict)
+
+
+        #return peakres, masksum
+        return imstats
+
+
+    def image_products(self, imageidx = None):
+        """
+        Function that returns the image names for all fields.
+
+        Optionally if imageidx is specified, return the image names
+        only for that specific index.
+
+        By default it returns a list of dicts, where each element in the list is a
+        field. The dicts have the following keys:
+
+        - imageidx: index of the field (0 for the main field, 1 for the first outlier etc.)
+        - imagename: name of the image
+        - maskname: name of the mask
+        - residualname: name of the residual
+        - imagepath: path to the image
+        """
+
+        # Use pysynthimager to get the names of the outlierfields
+        # Populate paths and names, generate list
+        # Use this function instead of self._imagename wherever possible.
+
+        allimpars = self._paramlist.allimpars
+        imlist = []
+
+        for key, value in allimpars.items():
+            if imageidx is not None:
+                if imageidx != int(key):
+                    continue
+
+            imdict = {}
+            imdict['imageidx'] = int(key)
+
+            fullpath = os.path.abspath(value['imagename'])
+            imname = os.path.basename(fullpath)
+            deconvolver = value['deconvolver']
+
+            if deconvolver == 'mtmfs':
+                suffix = '.tt0'
+            else:
+                suffix = ''
+
+            imdict['imagename'] = imname + f'.image{suffix}'
+            imdict['imagepath'] = os.path.dirname(fullpath)
+
+            imdict['maskname'] = imname + '.mask'
+            imdict['residualname'] = imname + f'.residual{suffix}'
+
+            # Append to list
+            imlist.append(imdict)
+
+        return imlist
 
 
     def __next__( self ):
@@ -662,11 +761,11 @@ class gclean:
                                               outlierfile = self._outlierfile)
 
                     # Check if a mask from a previous run exists on disk
+                    # This loops over all fields
                     self._check_initial_mask()
 
                     # deconv args are parsed correctly inside this function
                     deconv_ret = self._deconv_over_fields(niter=0)
-
                     # If no mask from a previous run exists, over-write the ones with zeros for the default mask
                     self._fix_initial_mask()
 
@@ -693,15 +792,15 @@ class gclean:
 
                     # Mask can be updated here...
                     # Check for mask update - peakres + masksum
-                    _peakres, _masksum = self._update_peakres()
+                    # imstats is a list of dicts
+                    imstats = self._update_peakres()
 
-                    self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
+                    # Loop over every field and check for convergence
+                    for key, value in imstats.items():
+                        _masksum = value['masksum']
+                        _peakres = value['peakres']
 
-                    #self.global_imdict.returndict['stopcode'] = self.hasit
-                    #self.global_imdict.returndict['stopDescription'] = self.stopdescription
-
-                    #self.current_imdict.returndict['stopcode'] = self.hasit
-                    #self.current_imdict.returndict['stopDescription'] = self.stopdescription
+                        self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
 
                     # Has not, i.e., not converged
                     if not any(self.hasit):
@@ -730,7 +829,7 @@ class gclean:
                                            minbeamfrac=self._minbeamfrac, growiterations=self._growiterations, dogrowprune=self._dogrowprune,
                                            minpercentchange=self._minpercentchange, fastnoise=self._fastnoise, savemodel='none',
                                            maxpsffraction=self._maxpsffraction,
-                                           minpsffraction=self._minpsffraction, parallel=self._parallel, fullsummary=True )
+                                           minpsffraction=self._minpsffraction, parallel=self._parallel, fullsummary=True, outlierfile=self._outlierfile)
 
                         # Replace return dict with new return dict
                         # The order of the dicts into merge is important.
@@ -758,7 +857,7 @@ class gclean:
                         # If we haven't converged, run deconvolve to update the mask
                         # Note : This is only necessary if using auto-multithresh. If using the interactive viewer to draw, the mask gets updated as the regions
                         # are added or removed in the interactive viewer.
-                        
+
                         # deconv args are parsed correctly inside this function
                         deconv_ret = self._deconv_over_fields(niter=0)
 
@@ -795,11 +894,11 @@ class gclean:
         if not any (self.hasit):  ##If not yet converged.
             if self._nmajor != -1:   ## If -1, don't touch it.
                 self._nmajor = self._nmajor - 1
-                if self._nmajor<0:   ## Force a floor
-                    self._nmajor=0
+                if self._nmajor < 0:   ## Force a floor
+                    self._nmajor = 0
             self._niter = self._niter - self.current_imdict.get_key('iterdone')
-            if self._niter<0:  ## This can happen when we're counting niter across channels in a single minor cycle set, and it crosses the total.
-                self._niter=0  ## Force a floor
+            if self._niter < 0:  ## This can happen when we're counting niter across channels in a single minor cycle set, and it crosses the total.
+                self._niter = 0  ## Force a floor
         else:
             return  ##If convergence has been reached, don't try to decrement further.
 
@@ -860,7 +959,6 @@ class gclean:
 
         if self._savemodel != 'none':
             # Run the major cycle to predict the model column
-            print('##### Predicting model column')
             tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
                                phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
                                gridder=self._gridder, wprojplanes=self._wprojplanes, mosweight=self._mosweight, psterm=self._psterm,
@@ -879,7 +977,7 @@ class gclean:
                                lownoisethreshold=self._lownoisethreshold, negativethreshold=self._negativethreshold,
                                minbeamfrac=self._minbeamfrac, growiterations=self._growiterations, dogrowprune=self._dogrowprune,
                                minpercentchange=self._minpercentchange, fastnoise=self._fastnoise, savemodel=self._savemodel,
-                               maxpsffraction=self._maxpsffraction, outlierfile = self._outlierfile,
+                               maxpsffraction=self._maxpsffraction, outlierfile=self._outlierfile,
                                minpsffraction=self._minpsffraction, parallel=self._parallel, fullsummary=True )
 
 
