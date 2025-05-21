@@ -346,8 +346,9 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                      |    +------------------>>> tclean stopcode
         """
 
-        for nn in range(self._nfields):
-           self._convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
+        #for nn in range(self._nfields):
+        #   self._convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
+        self._convergence_result = (None, None, None, None, None, { 'chan': None, 'major': None })
 
 
 
@@ -461,7 +462,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
         self.stopdescription = '' # Convergence flag
 
         self._initial_mask_exists = []
-        self._convergence_result = []
+        self._convergence_result = None
         self._paramlist = None
 
         # Convert threshold from string to float, interpreting units.
@@ -575,7 +576,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
         Check if a mask from a previous run exists on disk or not.
         """
 
-        image_products = self.imageproducts()
+        image_products = self.image_products()
 
         for product in image_products:
             if self._usemask == 'user' and self._mask == '':
@@ -596,7 +597,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
         from casatools import image
         ia = image()
 
-        image_products = self.imageproducts()
+        image_products = self.image_products()
 
         if self._usemask == 'user' and self._mask == '':
             for idx, product in enumerate(image_products):
@@ -650,7 +651,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
             statsdict['masksum'] = masksum
 
             imstats.append(statsdict)
-
 
         #return peakres, masksum
         return imstats
@@ -795,15 +795,19 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     # imstats is a list of dicts
                     imstats = self._update_peakres()
 
+                    hasitlist = []
                     # Loop over every field and check for convergence
-                    for key, value in imstats.items():
-                        _masksum = value['masksum']
-                        _peakres = value['peakres']
+                    for field in imstats:
+                      print(f"Field {field}")
+                      _masksum = field['masksum']
+                      _peakres = field['peakres']
 
-                        self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
+                      self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
+                      hasitlist.extend(self.hasit)
 
+                    print(f"hasitlist = {hasitlist}")
                     # Has not, i.e., not converged
-                    if not any(self.hasit):
+                    if not any(hasitlist):
                         use_cycleniter, cyclethreshold = self._calc_deconv_controls(self.current_imdict, self._niter, self._threshold, self._cycleniter)
 
                         # deconv args are parsed correctly inside this function
