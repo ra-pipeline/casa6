@@ -2448,7 +2448,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     continue
 
             imdict = {}
-            imdict['imageidx'] = int(key)
 
             fullpath = os.path.abspath(value['imagename'])
             imname = os.path.basename(fullpath)
@@ -2459,6 +2458,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
             else:
                 suffix = ''
 
+            imdict['name'] = imname
             imdict['imagename'] = imname + f'.image{suffix}'
             imdict['imagepath'] = os.path.dirname(fullpath)
 
@@ -2560,14 +2560,12 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     hasitlist = []
                     # Loop over every field and check for convergence
                     for field in imstats:
-                      print(f"Field {field}")
                       _masksum = field['masksum']
                       _peakres = field['peakres']
 
                       self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=_masksum, peakres=_peakres)
                       hasitlist.extend(self.hasit)
 
-                    print(f"hasitlist = {hasitlist}")
                     # Has not, i.e., not converged
                     if not any(hasitlist):
                         use_cycleniter, cyclethreshold = self._calc_deconv_controls(self.current_imdict, self._niter, self._threshold, self._cycleniter)
