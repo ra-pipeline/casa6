@@ -2012,8 +2012,8 @@ void SynthesisParamsImage::fromRecord(const Record &inrec) {
     ////nchan
     err += readVal(inrec, String("nchan"), nchan);
 
-      /// phaseCenter (as a string) . // Add INT support later.
-      //err += readVal( inrec, String("phasecenter"), phaseCenter );
+    /// phaseCenter (as a string) . // Add INT support later.
+    //err += readVal( inrec, String("phasecenter"), phaseCenter );
     if (inrec.isDefined("phasecenter")) {
       String pcent("");
       if (inrec.dataType("phasecenter") == TpString) {
@@ -2405,66 +2405,73 @@ void SynthesisParamsImage::fromRecord(const Record &inrec) {
     //    if( nchan>1 and nTaylorTerms>1 )
     //  {err += "Cannot have more than one channel with ntaylorterms>1\n";}
 
-    if( (mode=="mfs") && nchan>1 )
-      { err += "specmode=mfs cannot have nchan="+String::toString(nchan)+" (must be 1)\n";}
+    if( (mode=="mfs") && nchan>1 ) { 
+      err += "specmode=mfs cannot have nchan="+String::toString(nchan)+" (must be 1)\n";
+    }
 
     if( ! stokes.matches("I") && ! stokes.matches("Q") && 
-	! stokes.matches("U") && ! stokes.matches("V") && 
-	! stokes.matches("RR") && ! stokes.matches("LL") && 
-	! stokes.matches("XX") && ! stokes.matches("YY") && 
-	! stokes.matches("IV") && ! stokes.matches("IQ") && 
-	! stokes.matches("RRLL") && ! stokes.matches("XXYY") &&
-	! stokes.matches("QU") && ! stokes.matches("UV") && 
-	! stokes.matches("IQU") && ! stokes.matches("IUV") && 
-	! stokes.matches("IQUV") ) 
-      { err += "Stokes " + stokes + " is an unsupported option \n";}
+        ! stokes.matches("U") && ! stokes.matches("V") && 
+        ! stokes.matches("RR") && ! stokes.matches("LL") && 
+        ! stokes.matches("XX") && ! stokes.matches("YY") && 
+        ! stokes.matches("IV") && ! stokes.matches("IQ") && 
+        ! stokes.matches("RRLL") && ! stokes.matches("XXYY") &&
+        ! stokes.matches("QU") && ! stokes.matches("UV") && 
+        ! stokes.matches("IQU") && ! stokes.matches("IUV") && 
+        ! stokes.matches("IQUV") ) { 
+
+      err += "Stokes " + stokes + " is an unsupported option \n";
+    }
 
     ///    err += verifySpectralSetup();  
 
     // Allow only one starting model. No additions to be done.
-    if( startModel.nelements()>0 )
-      {
-	if( deconvolver!="mtmfs" ) {
+    if( startModel.nelements()>0 ) {
+      if( deconvolver!="mtmfs" ) {
 
-	  if( startModel.nelements()!=1 ){err += String("Only one startmodel image is allowed.\n");}
-	  else
-	    {
-	      File fp( imageName+String(".model") );
-	      if( fp.exists() ) err += "Model " + imageName+".model exists, but a starting model of " + startModel[0] + " is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model so that it uses the new model specified in startmodel.";
-	    }
-	  }
-	else {// mtmfs
-	  File fp( imageName+String(".model.tt0") ); 
-	  if( fp.exists() ) 
-	    {err += "Model " + imageName+".model.tt* exists, but a starting model of ";
-	      for (uInt i=0;i<startModel.nelements();i++){ err += startModel[i] + ","; }
-	      err +=" is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model.tt* so that it uses the new model specified in startmodel";
-	    }
-	}
-
-	// Check that startmodel exists on disk !
-	for(uInt ss=0;ss<startModel.nelements();ss++)
-	  {
-	    File fp( startModel[ss] );
-	    if( ! fp.exists() ) {err += "Startmodel " + startModel[ss] + " cannot be found on disk.";}
-	  }
-
+        if( startModel.nelements()!=1 ) {
+          err += String("Only one startmodel image is allowed.\n");
+        }
+        else {
+          File fp( imageName+String(".model") );
+          if( fp.exists() ) err += "Model " + imageName+".model exists, but a starting model of " + startModel[0] + " is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model so that it uses the new model specified in startmodel.";
+        }
+      }
+      else {// mtmfs
+        File fp( imageName+String(".model.tt0") ); 
+        if( fp.exists() ) {
+          err += "Model " + imageName+".model.tt* exists, but a starting model of ";
+          for (uInt i=0;i<startModel.nelements();i++){ err += startModel[i] + ","; }
+          err +=" is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model.tt* so that it uses the new model specified in startmodel";
+        }
       }
 
-    
+      // Check that startmodel exists on disk !
+      for(uInt ss=0;ss<startModel.nelements();ss++) {
+        File fp( startModel[ss] );
+        if( ! fp.exists() ) {
+          err += "Startmodel " + startModel[ss] + " cannot be found on disk.";
+        }
+      }
+    }
+
     /// Check imsize for efficiency.
     Int imxnew = SynthesisUtilMethods::getOptimumSize( imsize[0] );
     Int imynew = SynthesisUtilMethods::getOptimumSize( imsize[1] );
 
-    if( imxnew != imsize[0]  || imynew != imsize[1] )
-      {
-	LogIO os( LogOrigin("SynthesisParamsImage","buildCoordinateSystem",WHERE) );
-	if( imxnew != imsize[0] ) {os << LogIO::WARN << "imsize with "+String::toString(imsize[0])+" pixels is not an efficient imagesize. Try "+String::toString(imxnew)+" instead." << LogIO::POST;}
-	if( imsize[0] != imsize[1] && imynew != imsize[1] ) {os << LogIO::WARN << "imsize with "+String::toString(imsize[1])+" pixels is not an efficient imagesize. Try "+String::toString(imynew)+" instead." << LogIO::POST;}
-	//err += "blah";
+    if( imxnew != imsize[0]  || imynew != imsize[1] ) {
+      LogIO os( LogOrigin("SynthesisParamsImage","buildCoordinateSystem",WHERE) );
+      if( imxnew != imsize[0] ) {
+        os << LogIO::WARN << "imsize with "+String::toString(imsize[0])+
+        " pixels is not an efficient imagesize. Try "+
+        String::toString(imxnew)+" instead." << LogIO::POST;
       }
-    
-	return err;
+      if( imsize[0] != imsize[1] && imynew != imsize[1] ) {
+        os << LogIO::WARN << "imsize with "+String::toString(imsize[1])+
+        " pixels is not an efficient imagesize. Try "+
+        String::toString(imynew)+" instead." << LogIO::POST;
+      }
+    }
+    return err;
   }// verify()
 
   /*  
