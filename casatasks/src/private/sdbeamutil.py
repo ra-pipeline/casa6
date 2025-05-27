@@ -174,7 +174,6 @@ class TheoreticalBeam:
         result /= max(result)
         # fwhm_arcsec = findFWHM(axis,result)
         fwhm_arcsec, dummy = self.gaussfit(axis, result, minlevel=0.0, truncate=False)
-        # DEBUG MESSAGE
         casalog.post("- initial FWHM of beam = %f arcsec" %
                      findFWHM(axis, beam))
         casalog.post("- FWHM of gridding kernel = %f arcsec" %
@@ -183,7 +182,6 @@ class TheoreticalBeam:
                      findFWHM(axis, result))
         casalog.post("- FWHM of theoretical beam (gauss fit) = %f arcsec" %
                      fwhm_arcsec)
-        ###
         del result
         if len(self.sampling_arcsec) == 1 and \
                 (len(self.cell_arcsec) == 1 or self.kernel_type != "BOX"):
@@ -198,17 +196,35 @@ class TheoreticalBeam:
             result = np.convolve(gridded, sampling, mode='same')
             result /= max(result)
             # fwhm1 = findFWHM(axis,result)
-            fwhm1, _ = self.gaussfit(axis, result, minlevel=0.0, truncate=False)
-            fwhm_geo_arcsec = np.sqrt(fwhm_arcsec * fwhm1)
-            # DEBUG MESSAGE
-            casalog.post("The second axis")
-            casalog.post("- FWHM of gridding kernel = %f arcsec" %
-                         findFWHM(axis, kernel))
-            casalog.post("- FWHM of theoretical beam = %f arcsec" %
-                         findFWHM(axis, result))
-            casalog.post("- FWHM of theoretical beam (gauss fit) = %f arcsec" %
-                         fwhm1)
-            del result
+
+            # Gaussian fit to the result convolved with additional kernel
+            # to take into account raster pointing pattern.
+            # CAS-14608
+            # Note that the fitting could fail especially when the
+            # pointing pattern is peculiar due to hardware/software problem
+            # related to the antenna. In that case, the FWHM estimate will
+            # fall back to theoretical beam size.
+            try:
+                fwhm1, _ = self.gaussfit(axis, result, minlevel=0.0, truncate=False)
+                fwhm_geo_arcsec = np.sqrt(fwhm_arcsec * fwhm1)
+                casalog.post("The second axis")
+                casalog.post("- FWHM of gridding kernel = %f arcsec" %
+                             findFWHM(axis, kernel))
+                casalog.post("- FWHM of theoretical beam = %f arcsec" %
+                             findFWHM(axis, result))
+                casalog.post("- FWHM of theoretical beam (gauss fit) = %f arcsec" %
+                             fwhm1)
+            except Exception as e:
+                casalog.post(
+                    "Gaussian fit to get effective beam size failed"
+                    f" with the following error: {e} \n"
+                    "Falling back to the theoretical beam size"
+                    " derived from the antenna beam pattern.",
+                    priority="WARN"
+                )
+                fwhm_geo_arcsec = fwhm_arcsec
+            finally:
+                del result
         # clear-up axes
         del axis, beam, kernel, sampling, gridded
 
@@ -736,7 +752,7 @@ def findFWHM(x, y, level=0.5, s=0):
         # result = 2*findZeroCrossingBySlope(x, y-halfmax)
         # return(result)
         errmsg = "Unsupported FWHM search in CASA. " + \
-                 f"More than two corssings ({len(result)}) at level {halfmax} ({level} % of peak)."
+                 f"More than two crossings ({len(result)}) at level {halfmax} ({level} % of peak)."
         raise Exception(errmsg)
 
 
