@@ -369,7 +369,7 @@ void FJones::specify(const Record&) {
 	Vector<MDirection> antazel(vb->azel(refTime()));
 	Double* a=za().data();
 	for (Int iant=0;iant<nAnt();++iant,++a) 
-	  (*a)=C::pi_2 - antazel(iant).getAngle().getValue()(1);
+	  (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 	// This vb's direction measure...
 	md=vb->phaseCenter();

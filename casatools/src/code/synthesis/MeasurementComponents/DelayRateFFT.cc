@@ -580,7 +580,7 @@ multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
                     continue;
                 }
                 for (size_t ibin=0; ibin!=nbins; ibin++) {
-                    Complex rotation = exp(-Complex(0,1)*Complex(C::_2pi*offsets(ispw)*freqs(ibin)));
+                    Complex rotation = exp(-Complex(0,1)*Complex((2.0*M_PI)*offsets(ispw)*freqs(ibin)));
                     X(IPosition(3, ibin, it, ichan)) += ffts(IPosition(3, ispw, it, ichan))*rotation;
                 }
             }
@@ -720,8 +720,8 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
         }
         for (size_t k=0; k!=nbins; k++) {
             // FIXME: also swap signs here!
-            X[k] += peaks[n]*exp(-Complex(0,1)*Complex(C::_2pi*offsets(n)*freqs(k)));
-            // X[k] += phasors[n]*exp(-Complex(0,1)*Complex(C::_2pi*offsets(n)*freqs(k)));
+            X[k] += peaks[n]*exp(-Complex(0,1)*Complex((2.0*M_PI)*offsets(n)*freqs(k)));
+            // X[k] += phasors[n]*exp(-Complex(0,1)*Complex((2.0*M_PI)*offsets(n)*freqs(k)));
         }
     }
     Int k_max = -1;
@@ -913,7 +913,7 @@ DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
             cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << endl;
         }
     } else {
-        Float x = C::pi/2*peak/sumw_(p);
+        Float x = M_PI/2*peak/sumw_(p);
         // The magic numbers in the following formula are from AIPS FRING
         cwt = (pow(tan(x), 1.163) * sqrt(sumw_(p)/sqrt(sumww_(p)/xcount_(p))));
         if (DEVDEBUG) {
@@ -928,7 +928,7 @@ DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
 
 // There isn't a usable sinc lying around that I can see
 Double sinc(Double x) {
-    Double p = C::pi*x;
+    Double p = M_PI*x;
     return sin(p)/p;
 }
 
@@ -1011,19 +1011,19 @@ dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offse
         if (k_flag) {
             t0 = Complex(i==k);
         } else { // if k isn't an integer!
-            t0 = ( (1-exp(Complex(0, -1.0*C::_2pi*(k-i))))/
-                   (1-exp(Complex(0, -1.0*C::_2pi*(k-i)/Double(ni)))) );
+            t0 = ( (1-exp(Complex(0, -1.0*(2.0*M_PI)*(k-i))))/
+                   (1-exp(Complex(0, -1.0*(2.0*M_PI)*(k-i)/Double(ni)))) );
             t0 /= ni;
         }
         for (size_t j=0; j!=nj; j++) {
             if (l_flag) {
                 t1 = Complex(j==l);
             } else { // if l isn't an integer!
-                t1 = ( (1-exp(Complex(0, -1.0*C::_2pi*(l-j))))/
-                       (1-exp(Complex(0, -1.0*C::_2pi*(l-j)/Double(nj)))) );
+                t1 = ( (1-exp(Complex(0, -1.0*(2.0*M_PI)*(l-j))))/
+                       (1-exp(Complex(0, -1.0*(2.0*M_PI)*(l-j)/Double(nj)))) );
                 t1 /= nj;
             }
-            model(i, j) = exp(Complex(0, -1.0*C::_2pi*offset*l_del))*t0*t1;
+            model(i, j) = exp(Complex(0, -1.0*(2.0*M_PI)*offset*l_del))*t0*t1;
         }
     }
     Complex t2 = sum(data*model);
@@ -1052,8 +1052,8 @@ dotMatrixWithModel2(const Matrix<Complex>& data, Double k0, Double l0, Double of
     Complex c0, c1;
 
     Complex s (0.0);
-    Complex t0 = Complex(sin(C::pi*d0)/C::pi)*exp(Complex(0, C::pi*d0));
-    Complex t1 = Complex(sin(C::pi*d1)/C::pi)*exp(Complex(0, C::pi*d1));
+    Complex t0 = Complex(sin(M_PI*d0)/M_PI)*exp(Complex(0, M_PI*d0));
+    Complex t1 = Complex(sin(M_PI*d1)/M_PI)*exp(Complex(0, M_PI*d1));
     for (Int dk=-2; dk!=2; dk++) {
         size_t k = (k_int + dk + ni) % ni;
         if (k_flag) {
@@ -1598,7 +1598,7 @@ DelayRateFFTConcat::snr(Int icorr, Int ielem, Float delay, Float rate) {
             cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << endl;
         }
     } else {
-        Float x = C::pi/2*peak/sumw_(p);
+        Float x = M_PI/2*peak/sumw_(p);
         // The magic numbers in the following formula are from AIPS FRING
         cwt = (pow(tan(x), 1.163) * sqrt(sumw_(p)/sqrt(sumww_(p)/xcount_(p))));
         if (DEVDEBUG) {

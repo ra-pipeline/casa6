@@ -554,7 +554,7 @@ Double VLASDA::obsTime() const {
   itsRecord.seek(where);
   Double radians;
   itsRecord >> radians;
-  return radians/C::_2pi * 60.0 * 60.0 * 24.0 - intTime()/2.0;
+  return radians/M_PI * 60.0 * 60.0 * 24.0 - intTime()/2.0;
 }
 
 String VLASDA::obsId() const {

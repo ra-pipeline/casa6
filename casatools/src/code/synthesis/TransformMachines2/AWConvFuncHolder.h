@@ -39,7 +39,7 @@ namespace refim{ //#	 namespace for refactored imaging code with vi2/vb2
 class AWConvFuncHolder{
   public:
   AWConvFuncHolder(const casacore::CoordinateSystem& csys, const int nx, const int ny, 
-                   const bool dosquint=false, const double paInc=2*C::pi, const casacore::String& obs="EVLA", const int& oversamp=4);
+                   const bool dosquint=false, const double paInc=2*M_PI, const casacore::String& obs="EVLA", const int& oversamp=4);
   AWConvFuncHolder(const AWConvFuncHolder& other);
   AWConvFuncHolder& operator=(const AWConvFuncHolder& other);
   bool loadConvFromFile();

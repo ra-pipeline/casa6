@@ -532,7 +532,7 @@ bool SDDoubleCircleGainCalImpl::findTimeRange(Vector<Double> const &time,
   for (++iter; iter != index_vector.end(); ++iter) {
     Double current_from = time_sel[*iter] - 0.5 * interval_sel[*iter];
     Double current_to = time_sel[*iter] + 0.5 * interval_sel[*iter];
-    if (abs(current_from - time_to) < time_to * C::dbl_epsilon) {
+    if (abs(current_from - time_to) < time_to * DBL_EPSILON) {
       time_to = current_to;
     } else {
       TimeRange range(time_from, time_to);

@@ -96,7 +96,7 @@ LorentzianSpectralElement& LorentzianSpectralElement::operator=(
 }
 
 Double LorentzianSpectralElement::getIntegral() const {
-	return getAmpl()*getFWHM()*C::pi_2;
+	return getAmpl()*getFWHM()*M_PI_2;
 }
 
 ostream &operator<<(ostream &os, const LorentzianSpectralElement &elem) {
