@@ -108,6 +108,7 @@ public:
   virtual void finalizeToSkyNew(casacore::Bool dopsf, 
 					   const vi::VisBuffer2& vb,
 					   casacore::CountedPtr<SIImageStore> imstore  );
+  
   virtual void finalizeToWeightImage(const vi::VisBuffer2& vb,
 					   casacore::CountedPtr<SIImageStore> imstore  );
   //  void normalizeToSky(casacore::ImageInterface<casacore::Complex>& compImage, casacore::ImageInterface<casacore::Float>& resImage, casacore::ImageInterface<casacore::Float>& weightImage, casacore::Bool dopsf, casacore::Matrix<casacore::Float>& weights)
@@ -129,8 +130,6 @@ public:
   // The purpose is to allow rGridFT to make this multi-threaded
   virtual void ComputeResiduals(vi::VisBuffer2& vb, casacore::Bool useCorrected);
 
-  virtual void gridImgWeights(const vi::VisBuffer2& vb);
-  
   // Make an image : subftm->makeImage()
   void makeImage(refim::FTMachine::Type type,
 		 vi::VisibilityIterator2& vs,
@@ -161,15 +160,6 @@ public:
     subftms_p[0]->getWeightImage(weightImage, weights);}
   //  {throw(casacore::AipsError("MultiTermFTNew::getWeightImage() should not be called"));}
 
-
-  void setWeightImage(casacore::ImageInterface<casacore::Float>&wgtimage,  casacore::uInt taylor)
-  {
-    AlwaysAssert(subftms_p.nelements()>0,casacore::AipsError);
-    AlwaysAssert(taylor<subftms_p.nelements(), casacore::AipsError);
-    subftms_p[taylor]->setWeightImage(wgtimage);
-  }
-
-  
   // Save and restore the MultiTermFTNew to and from a record
   virtual casacore::Bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, casacore::Bool withImage=false,
 			const casacore::String diskimage="");
