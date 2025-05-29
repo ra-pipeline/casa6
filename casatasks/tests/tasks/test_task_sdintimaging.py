@@ -101,6 +101,9 @@
 #20. Single-plane test SD+INT with sdpsf="": mtmfs
 #testname: test_singleplane_sdint_autopsf_multiterm
 #
+#21. (Non-)Handling of full polarization imaging
+#testname: test_sdint_full_pol
+#
 ###########################################################################
 import os
 import sys
@@ -222,6 +225,8 @@ class testref_base(unittest.TestCase):
                 os.system('rm -rf ' + self.mask)
         if deloutput:
             os.system('rm -rf ' + self.img+'*')
+            if hasattr(self,'sdimage') and self.sdimage!='':
+                os.system('rm -rf tmp_*'+self.sdimage+'_StokesIOnly')
 
 
     def checkfinal(self,pstr=""):
@@ -974,6 +979,66 @@ class test_mosaic(testref_base):
 
         self.checkfinal(pstr=report)
 
+
+    #Test 21
+    def test_sdint_full_pol(self):
+        """ [singleplane] test_sdint_full_pol """
+        ######################################################################################
+        # Test mosaic imaging for sdint - mfs with a single channel (plane), based on CAS-14487
+        # main parameters to be tested: specmode='mfs', usedata='sdint', gridder='mosaic'
+        # with the default weighting (='natural') in two cases:
+        # (1) user requests stokes='IQUV' (expected error)
+        # (2) user requests stokes='I' but provides SD image with full Stokes, also tests pbcor=True
+        ######################################################################################
+        # inputdata: set of the data to be copied from the data repos or elsewhere during setup. 
+        inputdata={'msname':'IRS1_7m_f.ms',
+                   'sdimage':'JCMTsubre.image'}
+        # data specific parameters 
+        # imsize, cell, phasecenter, reffreq, nchan, scales 
+        # set to the default values for sdgain (1.0)
+        #
+        # Other secondary non-default parameters: 
+        deconvolver='mtmfs'
+        # iterations may need to be shortened for the final version of test
+        self.prepData(inputdata=inputdata)
+        imname=self.img+'.mos_mfs_sdint_singleplane'
+        ret = sdintimaging(usedata='sdint', sdimage=self.sdimage, sdpsf="", vis=self.msfile, imagename=imname,
+                           sdgain=0.3, stokes='IQUV',
+                           imsize=180, cell='0.8arcsec', specmode='mfs', gridder='mosaic', nchan=1,
+                           pblimit=0.2, deconvolver=deconvolver, niter=50000, nterms=1,
+                           usemask='user', mask='', pbmask=0.2, dishdia=15., reffreq='',
+                           start="228982955177.41397Hz", width="15999797359.627136Hz",
+                           outframe="LSRK", veltype="radio", restfreq="228.982955GHz",
+                           interpolation="linear", perchanweightdensity=False,
+                           pbcor=True, weighting="briggs", mosweight=True,
+                           scales=[0, 5, 10, 15, 20], smallscalebias=0.0,
+                           robust=0.5, gain=0.1, threshold="0.5mJy", nsigma=3.0)
+
+        self.assertTrue(ret==None) # Stokes IQUV is not supported, expected value of ret is None
+
+        ret = sdintimaging(usedata='sdint', sdimage=self.sdimage, sdpsf="", vis=self.msfile, imagename=imname,
+                           sdgain=0.3, stokes='I',
+                           imsize=180, cell='0.8arcsec', specmode='mfs', gridder='mosaic', nchan=1,
+                           pblimit=0.2, deconvolver=deconvolver, niter=50000, nterms=1,
+                           usemask='user', mask='', pbmask=0.2, dishdia=15., reffreq='',
+                           start="228982955177.41397Hz", width="15999797359.627136Hz",
+                           outframe="LSRK", veltype="radio", restfreq="228.982955GHz",
+                           interpolation="linear", perchanweightdensity=False,
+                           pbcor=True, weighting="briggs", mosweight=True,
+                           scales=[0, 5, 10, 15, 20], smallscalebias=0.0,
+                           robust=0.5, gain=0.1, threshold="0.5mJy", nsigma=3.0)
+
+        outimg = imname+'.joint.multiterm'
+        report=th.checkall(ret=ret, imgexist=[outimg+'.psf.tt0', 
+                                              outimg+'.residual.tt0', outimg+'.image.tt0.pbcor', 
+                                              outimg+'.sumwt.tt0'],
+                           imgval=[(outimg+'.image.tt0.pbcor', 0.0521131 , [66,97,0,0]),   # extended emission
+                                   (outimg+'.image.tt0.pbcor', 0.520859, [49,70,0,0]),    # point source 
+                                   (outimg+'.psf.tt0', 0.0383849, [70,82,0,0])])    # off-axis value    
+
+        self.checkfinal(pstr=report)
+
+        
 
 ######################################
 ##### Compare with tclean

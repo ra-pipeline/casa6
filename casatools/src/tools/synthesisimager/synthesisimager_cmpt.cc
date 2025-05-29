@@ -27,7 +27,9 @@
 
 #include <synthesisimager_cmpt.h>
 
-
+#ifdef USE_HPG
+#include <hpg/hpg.hpp>
+#endif
 using namespace std;
 using namespace casacore;
 using namespace casa;
@@ -44,22 +46,20 @@ namespace casac {
   // be constructed.  The second argument determines if
   // SynthesisImager (vi2=false) or SynthesisImagerVi2 (vi2=true)
   // should be constructed.
-  SynthesisImager* synthesisimager::makeSI(bool forceNew, //default value = false
-					   bool oldvi // default value = false
-					   )
-  {
-    Bool vi1_l=oldvi;
-    vi1_l =  (getenv("VI1")!=NULL);
-    if ((!itsImager) || forceNew)
-      {
-	if (!vi1_l){
-	  //cerr << "Doing vi2 " << endl;
-	  itsImager = new SynthesisImagerVi2();
-	}
-	else itsImager = new SynthesisImager();
-      }
-    return itsImager;
+  SynthesisImager* synthesisimager::makeSI(
+      bool forceNew, //default value = false
+      bool oldvi // default value = false
+  )
+{
+  Bool vi1_l = oldvi;
+  vi1_l = (getenv("VI1") != NULL);
+  if ((not itsImager) or forceNew) {
+    itsImager = (not vi1_l) ?
+        new SynthesisImagerVi2()
+      : new SynthesisImager();
   }
+  return itsImager;
+}
 
 
   synthesisimager::synthesisimager() 
@@ -219,7 +219,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       casacore::MDirection::Types refType;
       Bool trackingNearSource= (Table::isReadable(pcen, False))
 	|| ( (casacore::MDirection::getType(refType, pcen)) && (refType > casacore::MDirection::N_Types && refType < casacore::MDirection:: N_Planets ))
-	|| (upcase(pcen)==String("TRACKFIELD"));
+	|| (pcen==String("TRACKFIELD"));
       if(trackingNearSource){
 	*itsLog << "Detected tracking of moving source " <<  casacore::LogIO::POST;
 	if(refType > casacore::MDirection::N_Types && refType < casacore::MDirection::COMET){
@@ -229,9 +229,16 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 	movingSource=pcen;
 	irecpars->define("phasecenter", "");
       }
-      
-      
-      
+      else {
+        //extract strings separated by a space
+        String tmpref, tmpra, tmpdec;
+        std::istringstream iss(pcen);
+        iss >> tmpref >> tmpra >> tmpdec;
+        // if only a single string extracted assume it is ephemeris object related specification
+        if( tmpref.length() != 0 && tmpra.length() == 0 &&  tmpdec.length() == 0 ){
+          throw(AipsError("Cannot translate the specified phasecenter, "+pcen+ " as a valid ephemeris table or major solar system object defined or a special case option (in all uppercase), 'TRACKFIELD'"));
+        }
+      }
       //cerr << "PCEN " << pcen << "  " << irecpars.asString("phasecenter")<< endl;
     }
 
@@ -864,6 +871,33 @@ bool synthesisimager::releasempi(){
   
       return true;
 }
+
+bool synthesisimager::inithpg()
+{
+  Bool rstat(false);
+
+  try 
+    {
+
+      itsImager = makeSI();
+      rstat=itsImager->inithpg();
+      
+    } 
+  catch  (AipsError x) 
+    {
+      RETHROW(x);
+    }
+  
+  return rstat;
+}
+bool synthesisimager::hpg_enabled()
+{
+
+  itsImager = makeSI();
+
+  return (itsImager->hpg_enabled());
+}
+
 
 bool
 synthesisimager::done()

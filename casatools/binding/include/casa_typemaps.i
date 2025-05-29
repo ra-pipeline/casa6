@@ -21,7 +21,6 @@
 #include <numpy/arrayobject.h>
 
 using casac::record;
-using casac::variant;
 using namespace casac;
 
 %}
@@ -247,9 +246,9 @@ using namespace casac;
    }
 }
 
-%typemap(in) variant {
+%typemap(in) casac::variant {
     if ($1){
-        (* $1) = variant(pyobj2variant($input, true));
+        (* $1) = casac::variant(pyobj2variant($input, true));
     } else {
 	PyErr_SetString (PyExc_RuntimeError,
                          "BugCheck: Argument not initialized???");
@@ -261,9 +260,9 @@ using namespace casac;
 // delete the object after the method exits.  The name will be
 // suffixed with an integer by swig.
 
-%typemap(in) variant & (std::unique_ptr<variant> deleter) {
+%typemap(in) casac::variant & (std::unique_ptr<casac::variant> deleter) {
 
-    deleter.reset (new variant (pyobj2variant ($input, true)));
+    deleter.reset (new casac::variant (pyobj2variant ($input, true)));
     $1 = deleter.get ();
 
 }
@@ -276,8 +275,8 @@ using namespace casac;
    //delete $1;
 //}
 
-%typemap(in) variant* (std::unique_ptr<variant> deleter){
-    deleter.reset (new variant (pyobj2variant ($input, true)));
+%typemap(in) casac::variant* (std::unique_ptr<casac::variant> deleter){
+    deleter.reset (new casac::variant (pyobj2variant ($input, true)));
     $1 = deleter.get ();
 }
 
@@ -810,11 +809,11 @@ using namespace casac;
    $result = PyComplex_FromDouble($1.real(), $1.imag());
 }
 
-%typemap(out) variant {
+%typemap(out) casac::variant {
    $result = variant2pyobj($1);
 }
 
-%typemap(out) variant& {
+%typemap(out) casac::variant& {
    $result = variant2pyobj($1);
 }
 
@@ -830,11 +829,11 @@ using namespace casac;
    delete $1;
 }
 
-%typemap(out) variant* {
+%typemap(out) casac::variant* {
    if ($1)
       $result = variant2pyobj(*$1);
    else{
-     variant temp_v;
+     casac::variant temp_v;
      $result = variant2pyobj(temp_v);
    }
    delete $1;
