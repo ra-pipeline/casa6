@@ -3367,7 +3367,8 @@ void SynthesisImagerVi2::unlockMSs()
      ///We will bother with the first image. As A projection style gridding
      ///usually is done on that first image.
      /// if necessary in the future we will need to migrate this to SIMapper to
-     /// do it for all fields if multiple fields are A-projected. 
+     /// do it for all fields if multiple fields are A-projected.
+
      if(!itsMappers.getFTM2(0))
        return False;
      /////////////////
@@ -3377,7 +3378,7 @@ void SynthesisImagerVi2::unlockMSs()
        resetAWPHPG();
      }
 
-          
+     cout << " Making the weight image " << endl;
 
     vi::VisBuffer2* vb=vi_p->getVisBuffer();
      vi_p->originChunks();
@@ -3415,6 +3416,8 @@ void SynthesisImagerVi2::unlockMSs()
       itsMappers.getFTM2(0)-> finalizeToWeightImage(*vb, imageStore(0));  
       itsMappers.getFTM2(0)->setPBReady(false);
 
+      itsMappers.imageStore(0)->releaseLocks();  // Why only for 0 ? makeMosaicSensitivity itself cannot work for multi-field...
+      
       //cerr << "@@@@@@@MAKING PB " << endl;
       return True;
      
@@ -3428,8 +3431,10 @@ void SynthesisImagerVi2::unlockMSs()
     //cerr << "########Trying to load PB" << endl;
     if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
       //sumwt has been calcuated
+      cout << "loadMosaicSense : Found sumwt : " << (itsMappers.imageStore(0)->sumwt()->get()) << endl;
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
       if(donesumwt){
+	cout << "Loading existing weightimage" << endl;
         IPosition shp=itsMappers.imageStore(0)->weight()->shape();
         CoordinateSystem cs=itsMappers.imageStore(0)->weight()->coordinates();
         CountedPtr<ImageInterface<Float> > wgtim=new TempImage<Float>(shp, cs);
@@ -3559,11 +3564,25 @@ void SynthesisImagerVi2::unlockMSs()
 
       if( itsMakeVP==False )
 	{
-          if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
+	  //    if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
             if(!loadMosaicSensitivity()){
-              if(!makeMosaicSensitivity())
+	      Bool made = makeMosaicSensitivity();
+              if(!made)
                 throw(AipsError("Problem with making/loading sensitivity image for A -projection gridder"));
+	      else
+		{
+		  // Do the divideWeightbySumWt that Cube does in CubeMajorCycleAlgorithm.cc
+		  for( int i=0; i<itsMappers.nMappers();i++)
+		    {
+		      //if( ((itsMappers.getFTM2(i))->name())=="MultiTermFTNew")
+			{
+			  itsMappers.imageStore(i)->divideWeightBySumwt();
+			}
+		    }
+		}
             }
+	    
+	    
 	}
       else
 	{

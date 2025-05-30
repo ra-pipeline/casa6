@@ -1693,6 +1693,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
   {
     LogIO os(LogOrigin("SIImageStore", "divideWeightBySumWt", WHERE));
 
+    cout << "SIImagestore : DivideWeightBySumWt" << endl;
    
     if( itsUseWeight )
     { 
@@ -2873,7 +2874,7 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
     
     IPosition imshape = target.shape();
 
-    //cerr << " SumWt  : " << lsumwt << " sumwtshape : " << lsumwt.shape() << " image shape : " << imshape << endl;
+    //cout << " In divideImageByWeightVal : SumWt  : " << lsumwt << " sumwtshape : " << lsumwt.shape() << " image shape : " << imshape << endl;
 
     AlwaysAssert( lsumwt.shape()[2] == imshape[2] , AipsError ); // polplanes
     AlwaysAssert( lsumwt.shape()[3] == imshape[3] , AipsError ); // chanplanes
@@ -2885,6 +2886,7 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	for(Int chan=0; chan<lsumwt.shape()[3]; chan++)
 	  {
 	    IPosition pos(4,0,0,pol,chan);
+	    //cout << "In DivideImageByWeightVal : lsumwt(pos)  : "<< lsumwt(pos) << endl;
 	    if( lsumwt(pos) != 1.0 )
 	      { 
 		//		SubImage<Float>* subim=makePlane(  chan, True ,pol, True, target );

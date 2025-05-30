@@ -451,6 +451,7 @@ def tclean(
         imagerInst = PySynthesisImager
     elif parallel == True:
         imager = PyParallelContSynthesisImager(params=paramList)
+        imager_psf_Inst = PyParallelContSynthesisImager
         imagerInst = PyParallelContSynthesisImager
     elif pcube == True:
         imager = PyParallelCubeSynthesisImager(params=paramList)
@@ -522,29 +523,48 @@ def tclean(
         if calcpsf==True:
 
             t0=time.time();
-            if gridder in ['awproject'] and deconvolver=='mtmfs' and specmode=='mfs':
-                imager.makePSF()    #### make it once, with the user-specified gridder.  This extra step is needed for 'mtmfs'.  Need to check what happens with nterms=1 though.
 
-            #### Make the PSF with the standard gridder.  
-            imager_psf = imager_psf_Inst(params=psf_ParamList)
-            imager_psf.initializeImagers()
-            imager_psf.initializeNormalizers()
-            imager_psf.setWeighting()
-            imager_psf.makePSF()
-            imager_psf.deleteTools()
-            if gridder in ['mosaic', 'awphpg']:
-                #### Mos Cube needs this deletion, otherwise PB is wrong because makePB() won't remake it if it exists.
-                #### AWP cube should not get this deletion because if it does.... it will seg-fault in makePB()
-                print("Deleting PB from standard gridder's makePSF")
-                os.system('rm -rf ' + bparm['imagename']+'.pb*')
-                os.system('rm -rf ' + bparm['imagename']+'.sumwt*')
-            
             #####TESTOO
             if(gridder=="awphpg" and specmode=="mfs"):
                 imager.makePB()
 
-            #####TESTOO 
-            imager.makePSF()
+#            if gridder in ['awproject'] and deconvolver=='mtmfs' and specmode=='mfs':
+#                imager.makePSF()    #### make it once, with the user-specified gridder.  This extra step is needed for 'mtmfs'.  Need to check what happens with nterms=1 though.
+
+            #### Make the PSF with the standard gridder.
+            ia = image()
+            if 1:
+                imager_psf = imager_psf_Inst(params=psf_ParamList)
+                imager_psf.initializeImagers()
+                imager_psf.initializeNormalizers()
+                imager_psf.setWeighting()
+                imager_psf.makePSF()
+                imager_psf.deleteTools()
+                print("Made standard gridder PSF")
+                os.system('ls -ltrd '+ bparm['imagename']+'*')
+                if deconvolver=='mtmfs' and gridder in ['mosaic','awproject']:
+                    ia.open(bparm['imagename'] + '.sumwt.tt0');
+                    if 0:
+                        print('Changing useweightimage to True')
+                        mm = ia.miscinfo()
+                        mm['useweightimage']=True
+                        ia.setmiscinfo(mm)
+                    print(ia.miscinfo());
+                    ia.close()
+                if gridder in ['mosaic']: ## and specmode in ['cube','mvc']:
+                    #### Mos Cube needs this deletion, otherwise PB is wrong because makePB() won't remake it if it exists.
+                    #### AWP cube should not get this deletion because if it does.... it will seg-fault in makePB()
+                    print("Deleting PB and SumWt from standard gridder's makePSF")
+                    os.system('rm -rf ' + bparm['imagename']+'.pb*')
+                    os.system('rm -rf ' + bparm['imagename']+'.sumwt*')
+            else:
+                #####TESTOO 
+                imager.makePSF()
+                print("Made ' + gridder + ' gridder PSF")
+                os.system('ls -ltrd '+ bparm['imagename']+'*')
+                if deconvolver=='mtmfs':
+                    ia.open(bparm['imagename'] + '.sumwt.tt0');
+                    print(ia.miscinfo());ia.close()
             
             if (psfphasecenter != "") and ("mosaic" in gridder):
                 ###for some reason imager keeps the psf open delete it and recreate it afterwards
@@ -606,7 +626,11 @@ def tclean(
 
             print("*************************************** making the PB ***********")
             imager.makePB()
+            os.system('ls -ltrd '+ bparm['imagename']+'*')
+            if deconvolver=='mtmfs':
+                    ia.open(bparm['imagename'] + '.sumwt.tt0');print(ia.miscinfo());ia.close()
             print("*************************************** made the PB ***********")
+
 
             t2 = time.time()
             if specmode == "mfs" and ("stand" in gridder):

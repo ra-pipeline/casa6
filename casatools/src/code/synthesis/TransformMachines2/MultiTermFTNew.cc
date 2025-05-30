@@ -543,11 +543,12 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
       {
 	Matrix<Float> sumWeights;
 	subftms_p[taylor]->finalizeToSky();
+	cout << "In MTFTNew::finalizeToWeightImage : usewt = " << subftms_p[taylor]->useWeightImage() << endl;
      	if( subftms_p[taylor]->useWeightImage()  ) 
         {
           LatticeLocker lock1 (*(imstore->weight(taylor)), FileLocker::Write);
 	  subftms_p[taylor]->getWeightImage(*(imstore->weight(taylor)), sumWeights);
-	
+	  imstore->weight(taylor)->unlock();
 
           // Take sumWeights from corrToStokes here....
           Matrix<Float> sumWeightStokes( (imstore->sumwt())->shape()[2], (imstore->sumwt())->shape()[3]   );
@@ -557,8 +558,12 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
                         ((imstore->sumwt(taylor))->shape()[3] == sumWeightStokes.shape()[1] ) , AipsError );
           LatticeLocker lock2 (*(imstore->sumwt(taylor)), FileLocker::Write);
           (imstore->sumwt(taylor))->put( sumWeightStokes.reform((imstore->sumwt(taylor))->shape()) );
+	  imstore->sumwt(taylor)->unlock();
+
+	  //imstore->releaseLocks();
+
         }//useWeight
-	//	cout << "taylor : " << taylor << "   sumwt : " << sumWeights << endl;
+	 cout << "taylor : " << taylor << "   sumwt : " << sumWeights << endl;
 
       }// end for taylor
 

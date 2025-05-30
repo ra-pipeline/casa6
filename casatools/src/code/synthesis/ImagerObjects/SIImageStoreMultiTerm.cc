@@ -260,6 +260,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  {
 	    if( itsUseWeight && ! doesImageExist(itsImageName+String(".weight.tt0")) )
 	      {
+		//os << "Internal error : MultiTerm Sumwt has a useweightimage=true but the weight image does not exist." << LogIO::WARN << LogIO::POST;
 		throw(AipsError("Internal error : MultiTerm Sumwt has a useweightimage=true but the weight image does not exist."));
 	      }
 	  }
@@ -861,9 +862,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }     
   }
   
-  void SIImageStoreMultiTerm::divideWeightBySumWt()
+  void SIImageStoreMultiTerm::divideWeightBySumwt()
   {
     LogIO os(LogOrigin("SIImageStoreMultiTerm", "divideWeightByWeight", WHERE));
+
+    // For debugging, print out sumwt here. 
+    Array<Float> lsumwt;
+    sumwt(0)->get( lsumwt , False );
+
+    cout << "SIImagestoreMultiTerm : DivideWeightBySumWt : sumwt : " << lsumwt << endl;
 
     ////    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
     for (Int tix = 2 * itsNTerms - 1 - 1;tix > -1;tix--) // AAH go backwards so that zeroth term is normalized last..... sigh sigh sigh.
