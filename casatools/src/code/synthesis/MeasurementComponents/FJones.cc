@@ -470,7 +470,7 @@ void FJones::specify(const Record&) {
 		 << " ant=" << antcol.name()(iant)+":"+antcol.station()(iant)
 		 << " long/lat=" << lng << "/" << lat
 	      //<< " pixel=" << cf << " " << c
-		 << " za=" << za()(iant)*180/C::pi
+		 << " za=" << za()(iant)*180/M_PI
 		 << " ztec=" // << teca << " " << tecb << " " 
 		 << ztec
 		 << " --> lostec=" << tec

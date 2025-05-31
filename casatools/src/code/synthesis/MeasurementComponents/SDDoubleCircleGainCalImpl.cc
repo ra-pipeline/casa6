@@ -34,7 +34,7 @@ inline Double getPrimaryBeamSize(Double const observing_frequency,
   Double beam_size = -1.0;
   constexpr Double kFactorALMA = 1.13; // measured factor for ALMA
   Double const speed_of_light = C::c;
-  //Double const rad2arcsec = 180.0 / C::pi * 3600.0;
+  //Double const rad2arcsec = 180.0 / M_PI * 3600.0;
 
   if (observing_frequency <= 0.0 || antenna_diameter <= 0.0) {
     beam_size = 0.0;
