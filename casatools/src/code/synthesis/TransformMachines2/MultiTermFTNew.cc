@@ -543,7 +543,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
       {
 	Matrix<Float> sumWeights;
 	subftms_p[taylor]->finalizeToSky();
-	cout << "In MTFTNew::finalizeToWeightImage : usewt = " << subftms_p[taylor]->useWeightImage() << endl;
+	//cout << "In MTFTNew::finalizeToWeightImage : usewt = " << subftms_p[taylor]->useWeightImage() << endl;
      	if( subftms_p[taylor]->useWeightImage()  ) 
         {
           LatticeLocker lock1 (*(imstore->weight(taylor)), FileLocker::Write);
@@ -563,7 +563,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
 	  //imstore->releaseLocks();
 
         }//useWeight
-	 cout << "taylor : " << taylor << "   sumwt : " << sumWeights << endl;
+	 //cout << "taylor : " << taylor << "   sumwt : " << sumWeights << endl;
 
       }// end for taylor
 

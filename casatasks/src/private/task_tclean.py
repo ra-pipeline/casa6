@@ -326,7 +326,8 @@ def tclean(
     ###expecting it to be true
     if bparm["mosweight"] == True and (not bparm["gridder"] in ['mosaic', 'awp2']):
         bparm["mosweight"] = False
-
+    print("Gridder : "+bparm['gridder'] + " and MosWt : " + str(bparm['mosweight']) )
+    
     if specmode == "mfs":
         bparm["perchanweightdensity"] = False
 
@@ -540,17 +541,17 @@ def tclean(
                 imager_psf.setWeighting()
                 imager_psf.makePSF()
                 imager_psf.deleteTools()
-                print("Made standard gridder PSF")
-                os.system('ls -ltrd '+ bparm['imagename']+'*')
-                if deconvolver=='mtmfs' and gridder in ['mosaic','awproject']:
-                    ia.open(bparm['imagename'] + '.sumwt.tt0');
-                    if 0:
-                        print('Changing useweightimage to True')
-                        mm = ia.miscinfo()
-                        mm['useweightimage']=True
-                        ia.setmiscinfo(mm)
-                    print(ia.miscinfo());
-                    ia.close()
+                print("*************************** Made standard gridder PSF")
+                ##os.system('ls -ltrd '+ bparm['imagename']+'*')
+#                if deconvolver=='mtmfs' and gridder in ['mosaic','awproject']:
+#                    ia.open(bparm['imagename'] + '.sumwt.tt0');
+#                    if 0:
+#                        print('Changing useweightimage to True')
+#                        mm = ia.miscinfo()
+#                        mm['useweightimage']=True
+#                        ia.setmiscinfo(mm)
+#                    print(ia.miscinfo());
+#                    ia.close()
                 if gridder in ['mosaic']: ## and specmode in ['cube','mvc']:
                     #### Mos Cube needs this deletion, otherwise PB is wrong because makePB() won't remake it if it exists.
                     #### AWP cube should not get this deletion because if it does.... it will seg-fault in makePB()
@@ -560,11 +561,8 @@ def tclean(
             else:
                 #####TESTOO 
                 imager.makePSF()
-                print("Made ' + gridder + ' gridder PSF")
-                os.system('ls -ltrd '+ bparm['imagename']+'*')
-                if deconvolver=='mtmfs':
-                    ia.open(bparm['imagename'] + '.sumwt.tt0');
-                    print(ia.miscinfo());ia.close()
+                print("*************************** Made ' + gridder + ' gridder PSF")
+                ##os.system('ls -ltrd '+ bparm['imagename']+'*')
             
             if (psfphasecenter != "") and ("mosaic" in gridder):
                 ###for some reason imager keeps the psf open delete it and recreate it afterwards
@@ -624,9 +622,8 @@ def tclean(
                     "task_tclean",
                 )
 
-            print("*************************************** making the PB ***********")
             imager.makePB()
-            os.system('ls -ltrd '+ bparm['imagename']+'*')
+            ##os.system('ls -ltrd '+ bparm['imagename']+'*')
             if deconvolver=='mtmfs':
                     ia.open(bparm['imagename'] + '.sumwt.tt0');print(ia.miscinfo());ia.close()
             print("*************************************** made the PB ***********")

@@ -1108,7 +1108,7 @@ void SynthesisImagerVi2::appendToMapperList(
   else if (ftm->name() == "GridFT") {
     fudge_factor = 9;
   }
-  std::tie(procInfo, std::ignore, std::ignore) =
+   std::tie(procInfo, std::ignore, std::ignore) =
     nSubCubeFitInMemory(fudge_factor, imshape, padding);
 
   // chanchunks auto-calculation block, for now still here for awproject
@@ -3565,6 +3565,9 @@ void SynthesisImagerVi2::unlockMSs()
       if( itsMakeVP==False )
 	{
 	  //    if( ((itsMappers.getFTM2(0))->name())!="MultiTermFTNew")
+	  
+	  cout << "Inside makePB for gridder : " <<  (itsMappers.getFTM2(0))->name() << endl;
+	  
             if(!loadMosaicSensitivity()){
 	      Bool made = makeMosaicSensitivity();
               if(!made)
@@ -3572,13 +3575,8 @@ void SynthesisImagerVi2::unlockMSs()
 	      else
 		{
 		  // Do the divideWeightbySumWt that Cube does in CubeMajorCycleAlgorithm.cc
-		  for( int i=0; i<itsMappers.nMappers();i++)
-		    {
-		      //if( ((itsMappers.getFTM2(i))->name())=="MultiTermFTNew")
-			{
-			  itsMappers.imageStore(i)->divideWeightBySumwt();
-			}
-		    }
+		  // TBD : Do this always, or only for FTM of MultiTermFTNew ? 
+		  itsMappers.imageStore(0)->divideWeightBySumwt();
 		}
             }
 	    
