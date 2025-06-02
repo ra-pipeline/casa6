@@ -2668,6 +2668,211 @@ class sdbaseline_applybltableTest(sdbaseline_unittest_base):
         self._checkResult(outfile, 'r2p1bltinexist')
 
 
+    def extractResultFromFile(self, name):
+        # Extract FLOAT_DATA from a single file
+        with table_manager(name) as tb:
+            data = tb.getcol('FLOAT_DATA')
+        return data
+
+    def extractResult(self, names):
+        # Use a generator expression to apply extractResultFromFile for each name and return the results as a tuple
+        return tuple(self.extractResultFromFile(name) for name in names)
+
+    def modifyLines(self, line, inverse=False, replacePart=False):
+        parts = line.split(',', 1)  # Split only at the first comma
+        
+        if len(parts) > 1:
+            if parts[0].isdigit():  # Check if the first part is a number
+                if inverse:
+                    # Modify the second column (POL) to flip between 0 and 1
+                    parts_list = line.split(',')
+                    if len(parts_list) > 1:
+                        if parts_list[1].strip() == '0':  # If POL is '0'
+                            parts_list[1] = '1'
+                        elif parts_list[1].strip() == '1':  # If POL is '1'
+                            parts_list[1] = '0'
+                    return ','.join(parts_list)
+                else:
+                    # Default behavior: Replace the first number with '2'
+                    parts[0] = '2'
+                    
+        # Replace [1,3] with [1,3,5,12] if needed
+        if replacePart:
+            line = line.replace('[1,3]', '[1,3,5,12]')
+            
+        return line
+
+    def mergeBlparam(self, names, inverse=False, replacePart=False):
+        # Open the new file in write mode
+        with open(names[2], 'w') as mf:
+            # Read and write contents of the first file
+            with open(names[1], 'r') as f1:
+                mf.write(f1.read())
+
+            # Read, modify, and write contents of the second file
+            with open(names[0], 'r') as f2:
+                for line in f2:
+                    modified_line = self.modifyLines(line, inverse=inverse, 
+                                                     replacePart=replacePart)
+                    mf.write(modified_line)
+
+    def prepareFiles(self, infiles):
+        for file in infiles:
+            shutil.rmtree(file, ignore_errors=True)
+            path = os.path.join(self.datapath, file)
+            if os.path.isfile(self.datapath+file):
+                shutil.copyfile(path, file)
+            else:
+                shutil.copytree(path, file)
+    
+
+    def test404(self):
+        """test404: apply baseline table for all fitting strategies. 
+        Irregular shape number of waves."""
+        try:
+            self.tid = '404'
+            infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+            ms_outfiles = [self.outroot + self.tid + '.ms',
+                            self.outroot + self.tid + 'apply' + '.ms']
+            bltable_outfile = self.outroot + self.tid + '.bl'
+            blparam_files = ['blparam_variable_sin.txt', 
+                            'analytic_variable_blparam_mask.txt']
+            merged_blparam = 'merged_blparam.txt'
+            self.prepareFiles(infiles+blparam_files)
+            # Combine the data
+            with table_manager(infiles[1], nomodify=False) as tb:
+                tb.copyrows(infiles[0])
+            # Construct joined blparam.txt
+            self.mergeBlparam(blparam_files + [merged_blparam])
+            # Since the data was copied directly to analytic_order3_withoffset
+            # use this file
+            sdbaseline(infile=infiles[0], datacolumn='float_data',
+                        blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                        outfile=ms_outfiles[0], blformat='table',
+                        blparam=merged_blparam)
+            # Test apply mode for combined data and blparam
+            result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                                blmode=self.blmode,
+                                bltable=bltable_outfile, outfile=ms_outfiles[1])
+            self.assertIsNone(result,
+                            msg="The task returned '" + str(result) +
+                            "' instead of None")
+            col_fit, col_apply = self.extractResult(ms_outfiles)
+
+            self.assertTrue(
+                np.allclose(col_fit, col_apply, atol=1e-6, rtol=0),
+                msg=(
+                    "The difference is over the tolerance limit\n"
+                    f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
+                    f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
+                    "Tolerance: 1e-6"
+                )
+            )
+
+        finally:
+            # Clean up
+            for ms in (infiles + blparam_files + [merged_blparam]):
+                remove_single_file_dir(ms)
+    
+    def test405(self):
+        """test405: apply baseline table for all fitting strategies.
+        Irregular shape number of waves(inversed)."""
+        try:
+            self.tid = '405'
+            infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+            ms_outfiles = [self.outroot + self.tid + '.ms',
+                            self.outroot + self.tid + 'apply' + '.ms']
+            bltable_outfile = self.outroot + self.tid + '.bl'
+            blparam_files = ['blparam_variable_sin.txt', 
+                            'analytic_variable_blparam_mask.txt']
+            merged_blparam = 'merged_blparam.txt'
+            self.prepareFiles(infiles+blparam_files)
+            # Combine the data
+            with table_manager(infiles[1], nomodify=False) as tb:
+                tb.copyrows(infiles[0])
+            # Construct joined blparam.txt
+            self.mergeBlparam(blparam_files + [merged_blparam],
+                                                inverse=True)
+            # Since the data was copied directly to analytic_order3_withoffset
+            # use this file
+            sdbaseline(infile=infiles[0], datacolumn='float_data',
+                        blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                        outfile=ms_outfiles[0], blformat='table',
+                        blparam=merged_blparam)
+            # Test apply mode for combined data and blparam
+            result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                                blmode=self.blmode,
+                                bltable=bltable_outfile, outfile=ms_outfiles[1])
+            self.assertIsNone(result,
+                            msg="The task returned '" + str(result) +
+                            "' instead of None")
+            col_fit, col_apply = self.extractResult(ms_outfiles)
+            
+            self.assertTrue(
+                np.allclose(col_fit, col_apply, atol=1e-6, rtol=0),
+                msg=(
+                    "The difference is over the tolerance limit\n"
+                    f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
+                    f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
+                    "Tolerance: 1e-6"
+                )
+            )
+
+        finally:
+            # Clean up
+            for ms in (infiles + blparam_files + [merged_blparam]):
+                remove_single_file_dir(ms)
+    
+    def test406(self):
+        """test406: apply baseline table for all fitting strategies.
+        Same shape."""
+        try:
+            self.tid = '405'
+            infiles = ['analytic_order3_withoffset.ms', 'sinusoidal.ms']
+            ms_outfiles = [self.outroot + self.tid + '.ms',
+                            self.outroot + self.tid + 'apply' + '.ms']
+            bltable_outfile = self.outroot + self.tid + '.bl'
+            blparam_files = ['blparam_variable_sin.txt', 
+                            'analytic_variable_blparam_mask.txt']
+            merged_blparam = 'merged_blparam.txt'
+            self.prepareFiles(infiles+blparam_files)
+            # Combine the data
+            with table_manager(infiles[1], nomodify=False) as tb:
+                tb.copyrows(infiles[0])
+            # Construct joined blparam.txt
+            self.mergeBlparam(blparam_files + [merged_blparam],
+                                replacePart = True)
+            # Since the data was copied directly to analytic_order3_withoffset
+            # use this file
+            sdbaseline(infile=infiles[0], datacolumn='float_data',
+                        blmode='fit', blfunc='variable', bloutput=bltable_outfile,
+                        outfile=ms_outfiles[0], blformat='table',
+                        blparam=merged_blparam)
+            # Test apply mode for combined data and blparam
+            result = sdbaseline(infile=infiles[0], datacolumn='float_data',
+                                blmode=self.blmode,
+                                bltable=bltable_outfile, outfile=ms_outfiles[1])
+            self.assertIsNone(result,
+                            msg="The task returned '" + str(result) +
+                            "' instead of None")
+            col_fit, col_apply = self.extractResult(ms_outfiles)
+            
+            self.assertTrue(
+                np.allclose(col_fit, col_apply, atol=1e-6, rtol=0),
+                msg=(
+                    "The difference is over the tolerance limit\n"
+                    f"Max abs diff: {np.max(np.abs(col_fit - col_apply))}\n"
+                    f"Mean abs diff: {np.mean(np.abs(col_fit - col_apply))}\n"
+                    "Tolerance: 1e-6"
+                )
+            )
+
+        finally:
+            # Clean up
+            for ms in (infiles + blparam_files + [merged_blparam]):
+                remove_single_file_dir(ms)
+
+
 class sdbaseline_variableTest(sdbaseline_unittest_base):
     """
     Tests for blfunc='variable'
