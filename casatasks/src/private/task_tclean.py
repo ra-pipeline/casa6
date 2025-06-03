@@ -534,7 +534,7 @@ def tclean(
 
             #### Make the PSF with the standard gridder.
             ia = image()
-            if 1:
+            if ('mos' in gridder) or ('awp' in gridder) :
                 imager_psf = imager_psf_Inst(params=psf_ParamList)
                 imager_psf.initializeImagers()
                 imager_psf.initializeNormalizers()

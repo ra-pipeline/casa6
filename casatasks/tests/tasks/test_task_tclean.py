@@ -6504,7 +6504,7 @@ class test_mosaic_mtmfs(testref_base):
 ###########################################################
 class test_mosaic_cube(testref_base):
      
-     @unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
+#     @unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
      def test_mosaic_briggsbwtaper(self):
           self.prepData('refim_alma_mosaic.ms')
           
@@ -6524,8 +6524,8 @@ class test_mosaic_cube(testref_base):
  
           tclean(vis=self.msfile,imagename=self.img+'2',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggs',robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
           report5=self.th.checkall(imgval=[(self.img+'2.image', 1,[175,140,0,0])])
-          
-          self.assertTrue(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image'))
+
+          self.assertTrue(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image', op=operator.ge))
           
           self.assertTrue(self.check_final(pstr = report1+report2+report3+report4+report5))
 
