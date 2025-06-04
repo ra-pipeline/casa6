@@ -326,7 +326,6 @@ def tclean(
     ###expecting it to be true
     if bparm["mosweight"] == True and (not bparm["gridder"] in ['mosaic', 'awp2']):
         bparm["mosweight"] = False
-    print("Gridder : "+bparm['gridder'] + " and MosWt : " + str(bparm['mosweight']) )
     
     if specmode == "mfs":
         bparm["perchanweightdensity"] = False
@@ -534,7 +533,7 @@ def tclean(
 
             #### Make the PSF with the standard gridder.
             ia = image()
-            if ('mos' in gridder) or ('awp' in gridder) :
+            if ('mos' in gridder) : ## or ('awp' in gridder) :
                 imager_psf = imager_psf_Inst(params=psf_ParamList)
                 imager_psf.initializeImagers()
                 imager_psf.initializeNormalizers()

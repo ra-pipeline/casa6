@@ -3431,7 +3431,6 @@ void SynthesisImagerVi2::unlockMSs()
     //cerr << "########Trying to load PB" << endl;
     if(ftmname.contains("Mosaic") || ftmname.contains("AWProjectWB")){
       //sumwt has been calcuated
-      cout << "loadMosaicSense : Found sumwt : " << (itsMappers.imageStore(0)->sumwt()->get()) << endl;
       Bool donesumwt=(max(itsMappers.imageStore(0)->sumwt()->get()) > 0.0);
       if(donesumwt){
 	cout << "Loading existing weightimage" << endl;

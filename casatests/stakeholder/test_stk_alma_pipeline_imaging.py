@@ -100,6 +100,7 @@ from casatestutils import generate_weblog
 from casatestutils import add_to_dict
 from casatestutils import stats_dict
 from casatestutils.stakeholder import almastktestutils
+from casaviewer import imview
 
 from casatools import ctsys, image
 from casatasks import tclean, immoments#, imview
