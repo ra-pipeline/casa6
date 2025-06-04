@@ -420,7 +420,7 @@ class ImagingDict():
         return peakres
 
 
-    def check_convergence(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, masksum=None, peakres=None):
+    def check_convergence(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, imstats=None, masksum=None, peakres=None):
         """
         Check stopping criteria for convergence, based on the criteria specified here -
         https://casadocs.readthedocs.io/en/stable/notebooks/synthesis_imaging.html#Returned-Dictionary
@@ -430,6 +430,11 @@ class ImagingDict():
         the mask in between major cycles, and we need to update values of the
         peak residual in order to determine if we want to continue
         deconvolution.
+
+        Note : The stopcode is a tuple of (stopcode_major, stopcode_minor)
+        which is a difference from the regular tclean stopcodes. This was done
+        to deal with the degeneracy in stopcode numbers, while still using the
+        same definitions.
         """
 
         # TODO : Implement StopCode 3, 8
@@ -440,46 +445,38 @@ class ImagingDict():
 
         stopcode_maj = 0
         stopcode_min = 0
+        hasit = False # Has converged
         stopDescription = ''
 
         nmajordone = self.get_key('nmajordone')
-#        if nmajordone >= 2:
-#            # Peak residual over last two major cycles
-#            peakres1 = self.get_peakres(major_index=-1)
-#            peakres2 = self.get_peakres(major_index=-2)
-#        else:
-#            peakres1 = 0
-#            peakres2 = 0
-#
-#        peakres_list = np.asarray([self.get_peakres(major_index=-1*(ii+1)) for ii in range(nmajordone)])
-#        #min_peakres = np.amin(peakres_list[peakres_list != 0])
-#        min_peakres = np.amin(peakres_list)
-#        if min_peakres==0:
-#            print("peakres = 0 ! ")
 
-        if peakres != None:
-            _peakres = peakres
-        else:
-            _peakres = self.get_peakres()
+        masksum_per_field = []
+        peakres_per_field = []
+        if imstats is not None:
+            for field in imstats:
+                _masksum = field['masksum']
+                _peakres = field['peakres']
 
-        if masksum !=None:
-            use_masksum = masksum      ## If the mask has been zero'd out and iterations have been skipped (i.e. no summaryminor).
+                masksum_per_field.append(_masksum)
+                peakres_per_field.append(_peakres)
         else:
-            use_masksum = self.check_masksum()    ## If iterations have happened, latest info will be in the summaryminor.
+            masksum_per_field = [0,]
+            peakres_per_field = [0,]
+
+        #if peakres != None:
+        #    _peakres = peakres
+        #else:
+        #    _peakres = self.get_peakres()
+        #if masksum !=None:
+        #    use_masksum = masksum      ## If the mask has been zero'd out and iterations have been skipped (i.e. no summaryminor).
+        #else:
+        #    use_masksum = self.check_masksum()    ## If iterations have happened, latest info will be in the summaryminor.
 
         # Only stop on cycleniter if it is set
         stop_on_cycleniter = False
         if cycleniter != None:
             stop_on_cycleniter = True
 
-
-        # NOTE : "reached cycleniter" is a minor cycle stop criterion. However
-        # it has the same stopcode as "reached niter" which is a major cycle
-        # stop criterion. So for cycleniter we use stopcode 11 to avoid
-        # confusion.
-        # This is NON-STANDARD, but the user will mostly see the
-        # message and not the return code, so it should be okay
-        # (famous last words)
         # Minor cycle stop codes
         if stop_on_cycleniter and cycleniter <= 0:
             stopcode_min = 1
@@ -489,26 +486,29 @@ class ImagingDict():
         if niterleft<=0:
             stopcode_maj = 1
             stopDescription = 'Reached the iteration limit'
-        elif _peakres <= threshold:
-            stopcode_maj = 2
-            stopDescription = 'Reached global stopping threshold (within mask)'
-        elif use_masksum == 0:
-            stopcode_maj = 7
-            stopDescription = 'Zero mask'
         elif (nmajorleft != -1 and nmajorleft==0):
             stopcode_maj = 9
             stopDescription = 'Reached the major cycle limit (nmajor)'
+        elif all([_masksum == 0 for _masksum in masksum_per_field]): # The ordering of masksum before peakres is significant
+            # NOTE : Only stop if _all_ fields are zero mask
+            stopcode_maj = 7
+            stopDescription = 'Zero mask'
+        elif all([_peakres <= threshold for _peakres in peakres_per_field]):
+            # NOTE : Only stop if _all_ fields are below threshold
+            stopcode_maj = 2
+            stopDescription = 'Reached global stopping threshold (within mask)'
+
         # Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
         # TODO : If this is used to run iteration control for non-interactive clean, implement this
-#        elif nmajordone > 2 and np.allclose(peakres1, peakres2):
-#            stopcode = 4
-#            stopDescription = 'No change in peak residual across consecutive major cycles'
-#        elif peakres1 > 3*peakres2 and peakres2 != 0:
-#            stopcode = 5
-#            stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
-#        elif peakres1 > 3*min_peakres:
-#            stopcode = 6
-#            stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
+        #elif nmajordone > 2 and np.allclose(peakres1, peakres2):
+        #    stopcode = 4
+        #    stopDescription = 'No change in peak residual across consecutive major cycles'
+        #elif peakres1 > 3*peakres2 and peakres2 != 0:
+        #    stopcode = 5
+        #    stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
+        #elif peakres1 > 3*min_peakres:
+        #    stopcode = 6
+        #    stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
 
         # Cast as namedtuple
         self.stopcode = self.StopCodes(major=stopcode_maj, minor=stopcode_min)
@@ -760,3 +760,126 @@ class ImagingDict():
 
 
         return self._returndict
+
+
+class ConvergenceResult:
+      """
+      Class to hold convergence results for all fields. Also some convenience 
+      methods to access the results.
+      """
+
+      def __init__(self, nfields):
+        """
+        Initialize the convergence result with the correct number of outlier fields specified.
+        The structure of the convergence result is a list-of-lists, each element of the outer
+        list is a field. 
+
+        Args:
+            nfields: int, number of fields to initialize
+        """
+
+        # Initialize the convergence result with the correct number of outlier fields specified.
+        # The structure of the convergence result is a list-of-lists, each element of the outer
+        # list is a field. 
+        #
+        # The inner list is structured as
+        #
+        # self._convergence_result = [[None,None,None,None,None,{ 'chan': None, 'major': None }],]
+        #                           ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info
+        #                              |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
+        #                              |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
+        #                              |    | +---------------->>> major cycles done for current run (nmajordone)
+        #                              |    +------------------>>> tclean stopcode
+
+        self._convergence_result = []
+        for nn in range(nfields):
+            self._convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
+
+
+      def check_if_initialized(self, idx):
+        """
+        Check if the convergence result has been initialized appropriately.
+
+        Inputs:
+            idx: int, index of the convergence result to check over all fields
+
+        Returns:
+            bool: True if the convergence result has been initialized, False otherwise
+        """
+
+
+        try:
+            status = all([results[idx] is not None for results in self._convergence_result])
+        except IndexError:
+            raise IndexError(f"Index {idx} out of range for convergence result.")
+
+        return status
+
+
+      def update_params(self, msg, majordone, nmajor, niter):
+        """
+        Update iteration control parameters for every field in convergence record.
+        
+        Inputs:
+        msg          : str, message to log
+        majordone    : int, number of major cycles done
+        nmajor       : int, number of major cycles in total
+        niter        : int, number of iterations completed
+
+        Returns:
+            None
+        """
+
+        for nn in range(len(self._convergence_result)):
+            self._convergence_result[nn][0] = msg
+            self._convergence_result[nn][2] = majordone
+            self._convergence_result[nn][3] = nmajor
+            self._convergence_result[nn][4] = niter
+
+      @property 
+      def convergence_result(self):
+        """
+        Return the convergence result.
+
+        Returns:
+            list: convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        return self._convergence_result
+
+
+      @convergence_result.setter
+      def convergence_result(self, val):
+        """
+        Set the convergence result.
+
+        Args:
+            val: list, convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        self._convergence_result = val
+
+      def append(self, val):
+        """
+        Append a new convergence result to the list.
+
+        Args:
+            val: list, convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        self._convergence_result.append(val)
+
+      def extend(self, val):
+        """
+        Extend the convergence result with a new list of convergence results.
+
+        Args:
+            val: list, convergence result, a list of lists, each element of the outer list is a field.
+        """
+
+        self._convergence_result.extend(val)
+    
+
+
+
+
