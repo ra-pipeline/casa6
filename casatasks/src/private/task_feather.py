@@ -57,7 +57,6 @@ def feather(
     """
     if os.path.exists(imagename):
         raise RuntimeError(f"{imagename} exists and will not be overwritten")
-
     if method.lower() == "casa":
         from casatasks import casalog
         casalog.origin('feather')
@@ -77,18 +76,62 @@ def feather(
             imFea.done()
             del imFea
     elif method.lower() == "astroviper":
-        import importlib.util
-        # check for existence of required module but do not load it
-        # in this script or collisions between different versions of
-        # casacore libraries will occur. Constraint will hopefully be
-        # lifted when r-xue has completed his work to rid xradio of
-        # its python-casacore dependency.
-        if importlib.util.find_spec("astroviper") is None:
-            raise ModuleNotFoundError(
-                "Module astroviper not found. To run RADPS feather, this "
-                "module must be installed."
-            )
         try:
+            from astroviper.imaging import feather as avfeather
+            from toolviper.dask.client import local_client
+        except ModuleNotFoundError as e:
+            raise RuntimeError(
+                "Missing or incomplete install of module astroviper. "
+                "This module must be installed to use astroviper.imaging.feather. "
+                "The caught exception is " + str(e)
+            )
+
+        viper_client = local_client(
+            cores=ncores,
+            memory_limit=f"{maxmem}GiB",
+            log_params={"log_level": "DEBUG"},
+            worker_log_params={"log_level": "DEBUG"}
+        )
+        try:
+            zarr_file, overwrite = (
+                (imagename, False) if outformat == "zarr"
+                else (imagename + ".zarr.tmp", True)
+            )
+            avfeather(
+                outim={"name": zarr_file, "overwrite": overwrite},
+                highres=highres,
+                lowres=lowres,
+                sdfactor=sdfactor
+            )
+            if outformat == "casa":
+                from xradio.image import read_image, write_image
+                print("***** 1")
+                xds = read_image(zarr_file)
+                print("***** 10")
+                from toolviper.utils import logger
+                print("***** 11")
+                logger.info(f"write casa image {imagename}")
+                print("***** 12")
+                print("***** 2")
+                write_image(xds, imagename, out_format="casa")
+                logger.debug(f"rmeove {zarr_file}")
+                print("***** 3")
+                # The delete must happen after the casa image is written, because
+                # values in the xds are references to values in the zarr file. So,
+                # deleting the zarr file means the xds will be corrupt
+                import shutil
+                # DEBUG ensure next line is uncommented when when done debugging
+                print("***** 4")
+                shutil.rmtree(zarr_file)
+                print("***** 5")
+        finally:
+            if viper_client:
+                print("shutdown viper client")
+                viper_client.shutdown()
+                print("done shutdown viper client")
+    
+    """
+           try:
             script_dir = os.path.dirname(__file__)
             runner_path = os.path.join(script_dir, "feather_astroviper_runner.py")
             if not os.path.isfile(runner_path):
@@ -108,8 +151,11 @@ def feather(
             raise RuntimeError(
                 f"Failed to run astroviper feather subprocess: {e}"
             )
+
     else:
         raise ValueError(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
+    """
+    print("normal exit of casatasks.feather")
