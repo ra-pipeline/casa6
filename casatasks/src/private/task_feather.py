@@ -86,6 +86,8 @@ def feather(
                 "The caught exception is " + str(e)
             )
 
+        print(f"using cores={ncores} when creating local_client()")
+        print(f"using memory_limit={maxmem}GiB when creating local_client()")
         viper_client = local_client(
             cores=ncores,
             memory_limit=f"{maxmem}GiB",
@@ -104,6 +106,7 @@ def feather(
                 sdfactor=sdfactor
             )
             if outformat == "casa":
+                print("**** 0")
                 from xradio.image import read_image, write_image
                 print("***** 1")
                 xds = read_image(zarr_file)
