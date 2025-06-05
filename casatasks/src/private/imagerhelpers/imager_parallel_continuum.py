@@ -395,16 +395,20 @@ class PyParallelContSynthesisImager(PySynthesisImager):
                     casalog.post("******************************************************")
                     casalog.post(" gather and scatter now ")
                     casalog.post("******************************************************")
-                    locpstool=synthesisnormalizer() 
-                    locpstool.setupnormalizer(normpars=self.localnormpars)
-                                             
-                    locpstool.gatherweightdensity()
-                    sumgridname=locpstool.scatterweightdensity()
-                    resname=sumgridname.replace(".gridwt", ".residual")
-                    #print("%%%%%%%%", sumgridname)
+                    resname=self.localnormpars['imagename']+'.residual'
+                    sumgridname=resname.replace(".residual", ".gridwt")
+                    ################
                     if(os.path.exists(sumgridname+"_temp") and (os.path.exists(resname) or os.path.exists(resname+".tt0")) ): # a restart
-                        shutil.rmtree(sumgridname, True)
-                        shutil.move(sumgridname+"_temp", sumgridname)
+                       shutil.rmtree(sumgridname, True)
+                       shutil.move(sumgridname+"_temp", sumgridname)
+                    #############################
+                    else:
+                        locpstool=synthesisnormalizer() 
+                        locpstool.setupnormalizer(normpars=self.localnormpars)
+                                             
+                        locpstool.gatherweightdensity()
+                        sumgridname=locpstool.scatterweightdensity()
+                    #print("%%%%%%%%", sumgridname)
 
                     ## Set weight density for each nodel
                     joblist=[];
