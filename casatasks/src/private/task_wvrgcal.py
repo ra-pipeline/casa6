@@ -10,8 +10,9 @@ def wvrgcal(vis=None, caltable=None, toffset=None, segsource=None,
 	    wvrflag=None, statfield=None, statsource=None, smooth=None,
 	    scale=None, spw=None, wvrspw=None,
 	    reversespw=None,  cont=None, maxdistm=None,
-            minnumants=None, mingoodfrac=None, usefieldtab=None, 
-	    refant=None, offsetstable=None, rseed=None):
+            minnumants=None, mingoodfrac=None,
+            discflagthresh=None, maxfracantdiscflag=None,
+            usefieldtab=None,  refant=None, offsetstable=None, rseed=None):
     """
 	Generate a gain table based on Water Vapour Radiometer data.
 	Returns a dictionary containing the RMS of the path length variation
@@ -88,6 +89,14 @@ def wvrgcal(vis=None, caltable=None, toffset=None, segsource=None,
           mingoodfrac -- If the fraction of unflagged data for an antenna is below this value (0. to 1.),
 	                 the antenna is flagged.
 			 default: 0.8
+
+          discflagthresh -- threshold in units of discrepancy MADs above which an antenna is automatically flagged
+                         default: 5.0
+
+          maxfracantdiscflag -- maximum fraction of antennas automatically flagged when their discrepancy is high.
+                                If the fraction of antennas with WVRs to be flagged exceeds this number, none are 
+                                flagged and only a warning is issued.
+                                default: 0.1
 
           usefieldtab -- derive the antenna AZ/EL values from the FIELD rather than the POINTING table
 	                 default: False
@@ -253,6 +262,10 @@ def wvrgcal(vis=None, caltable=None, toffset=None, segsource=None,
 
         mingoodfracpar = mingoodfrac
 
+        discflagthreshpar = discflagthresh
+
+        maxfracantdiscflagpar = maxfracantdiscflag
+        
         rseedpar = 0
         if type(rseed)==int and rseed>=0:
             rseedpar = rseed
@@ -290,6 +303,8 @@ def wvrgcal(vis=None, caltable=None, toffset=None, segsource=None,
                           maxdistm=maxdistmpar,
                           minnumants=minnumantspar,
                           mingoodfrac=mingoodfracpar,
+                          discflagthresh=discflagthreshpar,
+                          maxfracantdiscflag=maxfracantdiscflagpar,
                           usefieldtab=usefieldtabpar,
                           spw=spwpar,
                           wvrspw=wvrspwpar,

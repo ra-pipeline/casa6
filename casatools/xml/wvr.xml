@@ -147,6 +147,12 @@
           </description>
           <value>0.8</value>
         </param>
+<param type="double" name="discflagthresh"><description>threshold in units of discrepancy MADs above which an antenna is automatically flagged</description>
+        <value>5.0</value>
+        </param>
+        <param type="double" name="maxfracantdiscflag"><description>maximum fraction of antennas automatically flagged when their discrepancy is high. If the fraction of antennas with WVRs to be flagged exceeds this number, none are flagged and only a warning is issued.</description>
+        <value>0.1</value>
+        </param>	
         <param name="usefieldtab" type="bool">
           <description>
 	  Derive the antenna pointing information from the FIELD table instead of the POINTING table

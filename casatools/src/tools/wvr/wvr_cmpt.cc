@@ -685,6 +685,8 @@ namespace casac {
 		 double maxdistm_par,
 		 long minnumants_par,
 		 double mingoodfrac_par,
+		 double discflagthresh_par,
+		 double maxfracantdiscflag_par,
 		 bool usefieldtab_par,
 		 const std::vector<long> &spw_par,
 		 const std::vector<long> &wvrspw_par,
@@ -733,6 +735,8 @@ namespace casac {
 	" maxdistm="<<std::to_string(maxdistm_par)<<","<<
 	" minnumants="<<std::to_string(minnumants_par)<<","<<
 	" mingoodfrac="<<std::to_string(mingoodfrac_par)<<","<<
+	" discflagthresh="<<std::to_string(discflagthresh_par)<<","<<
+	" maxfracantdiscflag="<<std::to_string(maxfracantdiscflag_par)<<","<<
 	" usefieldtab="<<b_to_s(usefieldtab_par)<<","<<
 	" spw=[";
       vl_to_os(spw_par, toss);
@@ -798,6 +802,16 @@ namespace casac {
 
     if (maxdistm_par < 0.){
       *itsLog << LogIO::SEVERE << "maxdistm parameter must be 0. or greater" << LogIO::POST;
+      return -1;
+    }
+
+    if (discflagthresh_par < 0.){
+      *itsLog << LogIO::SEVERE << "discflagthresh parameter must be 0. or greater" << LogIO::POST;
+      return -1;
+    }
+
+    if (maxfracantdiscflag_par < 0. || 1. < maxfracantdiscflag_par){
+      *itsLog << LogIO::SEVERE << "maxfracantdiscflag parameter must be in the range from 0. to 1." << LogIO::POST;
       return -1;
     }
 
@@ -1235,7 +1249,12 @@ namespace casac {
 			  tmask,
 			  *coeffs,
 			  pathDisc);
-     
+
+	  for(int i=0; i<pathDisc.size(); ++i){
+	    std::cout << i << " disc " << pathDisc[i] << " rms " << pathRMS[i] << " ratio " << pathDisc[i]/pathRMS[i] << std::endl;
+	  }
+
+	  
 	  std::cout<<LibAIR2::AntITable(anames,
 					wvrflagset,
 					nowvr,

@@ -112,6 +112,18 @@
       
       <value>0.8</value>
       </param>
+
+      <param type="double" name="discflagthresh"><shortdescription>threshold in units of discrepancy MADs above which an antenna is automatically flagged</shortdescription><description>threshold in units of discrepancy MADs above which an antenna is automatically flagged</description>
+
+      <value>5.0</value>
+      </param>
+
+      <param type="double" name="maxfracantdiscflag"><shortdescription>maximum fraction of antennas automatically flagged when their discrepancy is high.</shortdescription><description>maximum fraction of antennas automatically flagged when their discrepancy is high. If the fraction of antennas with WVRs to be flagged exceeds this number, none are flagged and only a warning is issued.</description>
+
+      <value>0.1</value>
+      </param>
+
+
       
       <param type="bool" name="usefieldtab"><shortdescription>derive the antenna AZ/EL values from the FIELD rather than the POINTING table</shortdescription><description>derive the antenna AZ/EL values from the FIELD rather than the POINTING table</description>
       
@@ -160,7 +172,8 @@ The dictionary element 'success' is True if no errors occured.
 Of particular note is the discrepancy parameter (Disc): high values (&gt; a few hundred microns) 
 may indicate some levels of cloud contamination and the effect of applying the WVRGCAL correction 
 should be checked; values &gt; 1000 um in all antennas have currently been found to indicate that 
-WVRGCAL correction should not be used.
+WVRGCAL correction should not be used. Automated flagging of individla antennas with high Disc
+can be controlled via the parameters discflagthresh and maxfracantdiscflag.
 
       
   vis -- Name of input visibility file
@@ -232,6 +245,13 @@ WVRGCAL correction should not be used.
                  the antenna is flagged.
                  default: 0.8
 
+  discflagthresh -- threshold in units of discrepancy MADs above which an antenna is automatically flagged
+                 default: 5.0
+  maxfracantdiscflag -- maximum fraction of antennas automatically flagged when their discrepancy is high.
+                        If the fraction of antennas with WVRs to be flagged exceeds this number,
+                        none are flagged and only a warning is issued.
+		        default: 0.1
+		 
   usefieldtab -- derive the antenna AZ/EL values from the FIELD rather than the POINTING table
                  default: False
 
