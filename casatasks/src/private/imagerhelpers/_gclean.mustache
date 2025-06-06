@@ -338,8 +338,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
         The inner list is structured as
 
-        self._convergence_result = [[None,None,None,None,None,{ 'chan': None, 'major': None }],]
-                                  ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info
+        self.CR.convergence_result = [None,None,None,None,None,{'field_name':{'chan': None, 'major': None},}]
+                                  ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info - one dict of dicts per field
                                      |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
                                      |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
                                      |    | +---------------->>> major cycles done for current run (nmajordone)
@@ -347,10 +347,14 @@ casatasks/src/private/imagerhelpers/_gclean.py
         """
 
         #for nn in range(self._nfields):
-        #   self._convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
-        self._convergence_result = []
+        #   self.CR.convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
+        self.CR.convergence_result.append(None, None, None, None, None)
+
+        field_dict = {}
         for nn in range(self._nfields):
-          self.__update_convergence.append((None, None, None, None, None, { 'chan': None, 'major': None }))
+            field_dict[self._fieldnames[nn]] = {'chan':None, 'major':None}
+
+        self.CR.convergence_result.append(field_dict)
 
 
     
@@ -475,11 +479,10 @@ casatasks/src/private/imagerhelpers/_gclean.py
         # Read in params and calculate nfields
         self._get_imager_parameters(locals())
         # Initialize convergence result for each field being imaged
+        # this has been replaced by the ConvergenceResult class
         #self._initialize_convergence_result()
 
-        self.CR = ConvergenceResult(self._nfields)
-        self._convergence_result = self.CR.convergence_result
-        print(f"self._convergence_result = {self._convergence_result}")
+        self.CR = ConvergenceResult(self._nfields, self._fieldnames)
 
 
     def _get_imager_parameters(self, inpparams):
@@ -543,14 +546,25 @@ casatasks/src/private/imagerhelpers/_gclean.py
     def __add_per_major_items( self, tclean_ret, major_ret, chan_ret ):
         '''Add meta-data about the whole major cycle, including 'cyclethreshold'
         '''
+        # Original if code : 
+        #rdict = dict( major=dict( cyclethreshold=[tclean_ret['cyclethreshold']] if major_ret is None else (major_ret['cyclethreshold'] + [tclean_ret['cyclethreshold']]) ),
+        #             chan=chan_ret )
+        # --- 
+        # original else code 
+        #rdict = dict( major=dict( cyclethreshold=major_ret['cyclethreshold'].append(tclean_ret['cyclethreshold']) ),
+        #             chan=chan_ret )
 
-        if 'cyclethreshold' in tclean_ret:
+        rdict = {}
 
-            rdict = dict( major=dict( cyclethreshold=[tclean_ret['cyclethreshold']] if major_ret is None else (major_ret['cyclethreshold'] + [tclean_ret['cyclethreshold']]) ),
-                         chan=chan_ret )
-        else:
-            rdict = dict( major=dict( cyclethreshold=major_ret['cyclethreshold'].append(tclean_ret['cyclethreshold']) ),
-                         chan=chan_ret )
+        for idx, fname in enumerate(self._fieldnames):
+            if 'cyclethreshold' in tclean_ret:
+                if all([mj['major'] is None for mj in major_ret.values()]):
+                    rdict[fname] = dict(major=dict(cyclethreshold=[tclean_ret['cyclethreshold']]), chan=chan_ret)
+                else:
+                    rdict[fname] = dict(major=dict(cyclethreshold=major_ret[fname]['major']['cyclethreshold'] + [tclean_ret['cyclethreshold']]), chan=chan_ret)
+            else:
+                # It really shouldn't get to this point...
+                rdict = dict(major=dict([mj['major']['cyclethreshold'] for mj in major_ret.values()] + [tclean_ret['cyclethreshold']]), chan=chan_ret)
 
         return rdict
 
@@ -652,7 +666,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
             else:
                 masksum = None
 
-            statsdict['idx'] = product['imageidx']
+            statsdict['idx'] = idx
             statsdict['imagename'] = product['imagename']
             statsdict['peakres'] = peakres
             statsdict['masksum'] = masksum
@@ -735,23 +749,21 @@ casatasks/src/private/imagerhelpers/_gclean.py
         deconv_ret = {}
 
         #                      vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv------------>>> is done to produce an initial dirty image
-        #if self._niter < 1 and self._convergence_result[2] is not None:
-        if self._niter < 1 and not self.CR.check_if_initialized(idx=2):
-            self.CR.update_params(f'nothing to run, niter == {self._niter}', self._major_done, self._nmajor, self._niter)
-            #self._convergence_result = ( f'nothing to run, niter == {self._niter}',
-            #                             self._convergence_result[1],
-            #                             self._major_done,
-            #                             self._nmajor,
-            #                             self._niter,
-            #                             self._convergence_result[5] )
-            return self._convergence_result
+        if self._niter < 1 and self.CR.convergence_result[2] is not None:
+            self.CR.convergence_result = ( f'nothing to run, niter == {self._niter}',
+                                         self.CR.convergence_result[1],
+                                         self._major_done,
+                                         self._nmajor,
+                                         self._niter,
+                                         self.CR.convergence_result[5] )
+            return self.CR.convergence_result
         else:
             ### CALL SEQUENCE:
             ###       tclean(niter=0),deconvolve(niter=0),tclean(niter=100),deconvolve(niter=0),tclean(niter=100),tclean(niter=0,restoration=True)
             self._exe_cmds_per_iter.append(0)
             try:
-                if not self.CR.check_if_initialized(idx=1):
-                #if self._convergence_result[1] is None:
+                #if not self.CR.check_if_initialized(idx=1):
+                if self.CR.convergence_result[1] is None:
                     # initial call to tclean(...) creates the initial dirty image with niter=0
 
                     # If calcres and calcpsf are False, no need to run initial tclean - assume image products already on disk.
@@ -869,36 +881,34 @@ casatasks/src/private/imagerhelpers/_gclean.py
                         deconv_ret = self._deconv_over_fields(niter=0)
 
                 if len(self.global_imdict.returndict) > 0 and 'summaryminor' in self.global_imdict.returndict and sum(map(len,self.global_imdict.returndict['summaryminor'].values())) > 0:
-                    self._convergence_result = ( self.global_imdict.returndict['stopDescription'] if 'stopDescription' in self.global_imdict.returndict else '',
+                    print(f"convergence result is ", self.CR.convergence_result)
+                    self.CR.convergence_result = ( self.global_imdict.returndict['stopDescription'] if 'stopDescription' in self.global_imdict.returndict else '',
                                                  self.global_imdict.returndict['stopcode'] if 'stopcode' in self.global_imdict.returndict else 0,
                                                  self._major_done,
                                                  self._nmajor,
                                                  self._niter,
                                                  self.__add_per_major_items( self.global_imdict.returndict,
-                                                                             self._convergence_result[5]['major'],
+                                                                             #self.CR.convergence_result[5]['major'],
+                                                                             self.CR.convergence_result[5],
                                                                              self.__update_convergence()))
-                                                 #self.__add_per_major_items( self.global_imdict.returndict,
-                                                 #                            self._convergence_result[5]['major'],
-                                                 #                            self.__update_convergence()))
+                    print(f"convergence_result ", self.CR.convergence_result)
                 else:
-                    self._convergence_result = ( f'tclean returned an empty result',
-                                                 self._convergence_result[1],
+                    self.CR.convergence_result = ( f'tclean returned an empty result',
+                                                 self.CR.convergence_result[1],
                                                  self._major_done,
                                                  self._nmajor,
                                                  self._niter,
-                                                 self._convergence_result[5] )
+                                                 self.CR.convergence_result[5] )
             except Exception as e:
-                print("in exception ", self._convergence_result)
-                print("exception is ", e)
-                self._convergence_result = ( str(e),
+                self.CR.convergence_result = ( str(e),
                                              -1,
                                              self._major_done,
                                              self._nmajor,
                                              self._niter,
-                                             self._convergence_result[5] )
-                return self._convergence_result
+                                             self.CR.convergence_result[5] )
+                return self.CR.convergence_result
 
-            return self._convergence_result
+            return self.CR.convergence_result
 
     def __decrement_counts( self ):
         ## Update niterleft and nmajorleft now.
@@ -953,12 +963,12 @@ casatasks/src/private/imagerhelpers/_gclean.py
         #if not self._finalized:
         #    raise RuntimeError('attempt to reset a gclean run that has not been finalized')
         self._finalized = False
-        self._convergence_result = ( None,
-                                     self._convergence_result[1],
+        self.CR.convergence_result = ( None,
+                                     self.CR.convergence_result[1],
                                      self._major_done,
                                      self._nmajor,
                                      self._niter,
-                                     self._convergence_result[5] )
+                                     self.CR.convergence_result[5] )
 
 
     def restore(self):

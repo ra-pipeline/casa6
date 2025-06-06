@@ -281,7 +281,7 @@ class ImagingDict():
             if key == 'summaryminor':
                 # Copy summaryminor from deconvolve always
                 merge_dict[key] = val
-            # Copy all the iteration control keys from deconvolve
+                # Copy all the iteration control keys from deconvolve
             elif key in ['iterdone', 'cycleiterdone', 'cycleniter', 'cyclethreshold',
                          'maxpsffraction', 'maxpsfsidelobe', 'minpsffraction', 'nsigma']:
                 merge_dict[key] = val
@@ -675,7 +675,7 @@ class ImagingDict():
             self.residname=impars[str(ff)]['imagename']+'.residual.tt0' if(os.path.exists(impars[str(ff)]['imagename']+'.residual.tt0')) else impars[str(ff)]['imagename']+'.residual'
             self.modelname=impars[str(ff)]['imagename']+'.model.tt0' if(os.path.exists(impars[str(ff)]['imagename']+'.model.tt0')) else impars[str(ff)]['imagename']+'.model'
             if(os.path.exists(impars[str(ff)]['imagename']+'.mask')):
-                 self.maskname=impars[str(ff)]['imagename']+'.mask'
+                self.maskname=impars[str(ff)]['imagename']+'.mask'
 
             if len(decpars[str(ff)]['mask']) > 0 and os.path.exists(decpars[str(ff)]['mask']):
                 self.maskname = decpars[str(ff)]['mask']
@@ -763,12 +763,19 @@ class ImagingDict():
 
 
 class ConvergenceResult:
-      """
-      Class to hold convergence results for all fields. Also some convenience 
-      methods to access the results.
-      """
+    """
+    Class to hold convergence results for all fields. Also some convenience 
+    methods to access the results.
 
-      def __init__(self, nfields):
+    Attributes:
+    -----------
+
+    Methods:
+    --------
+
+    """
+
+    def __init__(self, nfields, fieldnames):
         """
         Initialize the convergence result with the correct number of outlier fields specified.
         The structure of the convergence result is a list-of-lists, each element of the outer
@@ -791,12 +798,39 @@ class ConvergenceResult:
         #                              |    | +---------------->>> major cycles done for current run (nmajordone)
         #                              |    +------------------>>> tclean stopcode
 
+        self.nfields = nfields
+        self.fieldnames = fieldnames
+
         self._convergence_result = []
-        for nn in range(nfields):
-            self._convergence_result.append([None, None, None, None, None, { 'chan': None, 'major': None }])
+        self._initialize_convergence_result()
+
+    def _initialize_convergence_result(self):
+        """
+        Initialize the convergence result with the correct number of outlier fields specified.
+        The structure of the convergence result is a list-of-lists, each element of the outer
+        list is a field. 
+
+        The inner list is structured as
+
+        self._convergence_result = [None,None,None,None,None,{'field_name':{'chan': None, 'major': None},}]
+                                ^^^^ ^^^^ ^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^----->>> convergence info - one dict of dicts per field
+                                    |    | |     |    +----->>> Number of global iterations remaining for current run (niterleft)
+                                    |    | |     +---------->>> Number of major cycles remaining for current run (nmajorleft)
+                                    |    | +---------------->>> major cycles done for current run (nmajordone)
+                                    |    +------------------>>> tclean stopcode
+        """
+
+        self._convergence_result.extend([None, None, None, None, None])
+
+        field_dict = {}
+        for nn in range(self.nfields):
+            field_dict[self.fieldnames[nn]] = {'chan':None, 'major':None}
+
+        self._convergence_result.append(field_dict)
 
 
-      def check_if_initialized(self, idx):
+
+    def check_if_initialized(self, idx):
         """
         Check if the convergence result has been initialized appropriately.
 
@@ -807,19 +841,22 @@ class ConvergenceResult:
             bool: True if the convergence result has been initialized, False otherwise
         """
 
+        # XXX : This function may not be necessary
+        # XXX : As of 2025-06-05 it is not being used anywhere
 
         try:
             status = all([results[idx] is not None for results in self._convergence_result])
-        except IndexError:
-            raise IndexError(f"Index {idx} out of range for convergence result.")
+        except Exception as e:
+            print(f"exception is {e}")
+            #raise IndexError(f"Index {idx} out of range for convergence result.")
 
         return status
 
 
-      def update_params(self, msg, majordone, nmajor, niter):
+    def update_params(self, msg, majordone, nmajor, niter):
         """
         Update iteration control parameters for every field in convergence record.
-        
+
         Inputs:
         msg          : str, message to log
         majordone    : int, number of major cycles done
@@ -836,8 +873,8 @@ class ConvergenceResult:
             self._convergence_result[nn][3] = nmajor
             self._convergence_result[nn][4] = niter
 
-      @property 
-      def convergence_result(self):
+    @property 
+    def convergence_result(self):
         """
         Return the convergence result.
 
@@ -848,8 +885,8 @@ class ConvergenceResult:
         return self._convergence_result
 
 
-      @convergence_result.setter
-      def convergence_result(self, val):
+    @convergence_result.setter
+    def convergence_result(self, val):
         """
         Set the convergence result.
 
@@ -859,7 +896,8 @@ class ConvergenceResult:
 
         self._convergence_result = val
 
-      def append(self, val):
+
+    def append(self, val):
         """
         Append a new convergence result to the list.
 
@@ -869,7 +907,8 @@ class ConvergenceResult:
 
         self._convergence_result.append(val)
 
-      def extend(self, val):
+
+    def extend(self, val):
         """
         Extend the convergence result with a new list of convergence results.
 
@@ -878,7 +917,43 @@ class ConvergenceResult:
         """
 
         self._convergence_result.extend(val)
-    
+
+
+    def update_convergence(self, global_imdict):
+        """
+        Accumulates the per-channel/stokes summaryminor keys across all major cycle calls so far.
+
+        The "iterDone" key will be replaced with "iterations", and for the "iterations" key,
+        the value in the returned cummulative record will be a rolling sum of iterations done
+        for tclean calls so far, one value per minor cycle.
+        For example, if there have been two clean calls, and in the first call channel 0 had
+        [1] iteration in 1 minor cycle, and for the second call channel 0 had [6, 10, 9, 1]
+        iterations in 4 minor cycles), then the resultant "iterations" key for channel 0 would be:
+        [1, 7, 17, 26, 27]
+        """
+
+        keys = ['modelFlux', 'iterDone', 'peakRes', 'stopCode', 'cycleThresh']
+
+        # Grab tuples of keys of interest
+        outrec = {}
+        for ff in range(self.nfields):
+            outrec[self.fieldnames[ff]] = {}
+            for nn in range(global_imdict.nchan):
+                outrec[self.fieldnames[ff]][nn] = {}
+                for ss in range(global_imdict.nstokes):
+                    outrec[self.fieldnames[ff]][nn][ss] = {}
+                    for key in keys:
+                        # Replace iterDone with iterations
+                        if key == 'iterDone':
+                            # Maintain cumulative sum of iterations per entry
+                            outrec[self.fieldnames[ff]][nn][ss]['iterations'] = np.cumsum(global_imdict.get_key(key, stokes=ss, chan=nn))
+                            # Replace iterDone with iterations
+                            #outrec[nn][ss]['iterations'] =  global_imdict.get_key(key, stokes=ss, chan=nn)
+                        else:
+                            outrec[self.fieldnames[ff]][nn][ss][key] = global_imdict.get_key(key, stokes=ss, chan=nn)
+
+        return outrec
+
 
 
 
