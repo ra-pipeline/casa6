@@ -195,6 +195,12 @@ class feather_test(unittest.TestCase):
         self.assertFalse(np.all(np.isclose(res1, res2)))
 
     def test_av_feather(self):
+        try:
+            import astroviper
+        except ImportError:
+            import subprocess
+            print("Install astroviper")
+            subprocess.check_call([sys.executable, "-m", "pip", "install", "astroviper"])
         print("**** start casatasks.feather")
         feather(
             imagename=av_got_image, highres=int_image,
