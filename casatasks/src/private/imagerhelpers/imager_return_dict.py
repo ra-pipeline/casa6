@@ -463,7 +463,6 @@ class ImagingDict():
             masksum_per_field = [0,]
             peakres_per_field = [0,]
 
-        #if peakres != None:
         #    _peakres = peakres
         #else:
         #    _peakres = self.get_peakres()
@@ -493,7 +492,6 @@ class ImagingDict():
             # NOTE : Only stop if _all_ fields are zero mask
             stopcode_maj = 7
             stopDescription = 'Zero mask'
-        elif all([_peakres <= threshold for _peakres in peakres_per_field]):
         elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
             # NOTE : Only stop if _all_ fields are below threshold
             stopcode_maj = 2

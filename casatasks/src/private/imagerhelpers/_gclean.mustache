@@ -881,7 +881,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
                         deconv_ret = self._deconv_over_fields(niter=0)
 
                 if len(self.global_imdict.returndict) > 0 and 'summaryminor' in self.global_imdict.returndict and sum(map(len,self.global_imdict.returndict['summaryminor'].values())) > 0:
-                    print(f"convergence result is ", self.CR.convergence_result)
                     self.CR.convergence_result = ( self.global_imdict.returndict['stopDescription'] if 'stopDescription' in self.global_imdict.returndict else '',
                                                  self.global_imdict.returndict['stopcode'] if 'stopcode' in self.global_imdict.returndict else 0,
                                                  self._major_done,
@@ -891,7 +890,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                                                              #self.CR.convergence_result[5]['major'],
                                                                              self.CR.convergence_result[5],
                                                                              self.__update_convergence()))
-                    print(f"convergence_result ", self.CR.convergence_result)
                 else:
                     self.CR.convergence_result = ( f'tclean returned an empty result',
                                                  self.CR.convergence_result[1],
@@ -900,6 +898,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                                  self._niter,
                                                  self.CR.convergence_result[5] )
             except Exception as e:
+                #import pdb
+                #pdb.set_trace()
                 self.CR.convergence_result = ( str(e),
                                              -1,
                                              self._major_done,

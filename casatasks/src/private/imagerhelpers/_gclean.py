@@ -2117,7 +2117,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
             field_dict[self._fieldnames[nn]] = {'chan':None, 'major':None}
 
         self.CR.convergence_result.append(field_dict)
-        print(f"Initializing convergence result ", self.CR.convergence_result)
 
 
 
@@ -2323,7 +2322,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
             if 'cyclethreshold' in tclean_ret:
                 if all([mj['major'] is None for mj in major_ret.values()]):
                     rdict[fname] = dict(major=dict(cyclethreshold=[tclean_ret['cyclethreshold']]), chan=chan_ret)
-                    print(f"rdict is {rdict}")
                 else:
                     rdict[fname] = dict(major=dict(cyclethreshold=major_ret[fname]['major']['cyclethreshold'] + [tclean_ret['cyclethreshold']]), chan=chan_ret)
             else:
@@ -2402,7 +2400,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
         """
 
         image_products = self.image_products()
-        print(f"image products ", image_products)
 
         imstats = []
 
@@ -2646,7 +2643,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
                         deconv_ret = self._deconv_over_fields(niter=0)
 
                 if len(self.global_imdict.returndict) > 0 and 'summaryminor' in self.global_imdict.returndict and sum(map(len,self.global_imdict.returndict['summaryminor'].values())) > 0:
-                    print(f"convergence result is ", self.CR.convergence_result)
                     self.CR.convergence_result = ( self.global_imdict.returndict['stopDescription'] if 'stopDescription' in self.global_imdict.returndict else '',
                                                  self.global_imdict.returndict['stopcode'] if 'stopcode' in self.global_imdict.returndict else 0,
                                                  self._major_done,
@@ -2656,7 +2652,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                                                              #self.CR.convergence_result[5]['major'],
                                                                              self.CR.convergence_result[5],
                                                                              self.__update_convergence()))
-                    print(f"convergence_result ", self.CR.convergence_result)
                 else:
                     self.CR.convergence_result = ( f'tclean returned an empty result',
                                                  self.CR.convergence_result[1],
@@ -2665,9 +2660,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                                  self._niter,
                                                  self.CR.convergence_result[5] )
             except Exception as e:
-                import pdb
-                pdb.set_trace()
-                print("in exception ", e)
+                #import pdb
+                #pdb.set_trace()
                 self.CR.convergence_result = ( str(e),
                                              -1,
                                              self._major_done,
