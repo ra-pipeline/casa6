@@ -467,7 +467,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
                 setControlsFromRecord( iterpars );
-                Int nSummaryFields = !state.FullSummary ? 6 : SIMinorCycleController::nSummaryFields;
+                Int nSummaryFields = !state.FullSummary ? 7 : SIMinorCycleController::nSummaryFields;
                 state.SummaryMinor.reformOrResize(casacore::IPosition(2, nSummaryFields ,0));
 
             } catch( AipsError &x ) {
@@ -795,13 +795,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                            return dummy; } ) );
 	}
 
-	void grpcInteractiveCleanManager::mergeCycleInitializationRecord( Record &initRecord ){
+	void grpcInteractiveCleanManager::mergeCycleInitializationRecord( Record &initRecord, casacore::Int immod ){
         LogIO os( LogOrigin("grpcInteractiveCleanManager",__FUNCTION__,WHERE) );
 
         access( (void*) 0,
                 std::function< void* ( void*, grpcInteractiveCleanState& )>(
                        [&]( void *dummy, grpcInteractiveCleanState &state ) -> void* {
 
+                           mergeMinorCycleSummary( initRecord.asArrayDouble( RecordFieldId("summaryminor")), state, immod );
                            state.PeakResidual = max(state.PeakResidual, initRecord.asFloat(RecordFieldId("peakresidual")));
                            state.MaxPsfSidelobe =  max(state.MaxPsfSidelobe, initRecord.asFloat(RecordFieldId("maxpsfsidelobe")));
 
@@ -834,7 +835,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 		//bool uss = SIMinorCycleController::useSmallSummaryminor(); // temporary CAS-13683 workaround
         //int nSummaryFields = uss ? 6 : SIMinorCycleController::nSummaryFields;
-                int nSummaryFields = !state.FullSummary ? 6 : SIMinorCycleController::nSummaryFields;
+                int nSummaryFields = !state.FullSummary ? 7 : SIMinorCycleController::nSummaryFields;
         
 		if( cShp.nelements() != 2 || cShp[0] != nSummaryFields ||
 		    nShp.nelements() != 2 || nShp[0] != nSummaryFields )
@@ -864,12 +865,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				state.SummaryMinor( IPosition(2,4,cShp[1]+row) ) = immod;
 				// chunk id (channel/stokes)
 				state.SummaryMinor( IPosition(2,5,cShp[1]+row) ) = summary(IPosition(2,5,row));
+				// polarization id
+				state.SummaryMinor( IPosition(2,6,cShp[1]+row) ) = summary(IPosition(2,6,row));
 			} else {
 				// mapper id
 				state.SummaryMinor( IPosition(2,4,cShp[1]+row) ) = summary(IPosition(2,4,row));
 				// channel id
 				state.SummaryMinor( IPosition(2,5,cShp[1]+row) ) = summary(IPosition(2,5,row));
-				// polarity id
+				// polarization id
 				state.SummaryMinor( IPosition(2,6,cShp[1]+row) ) = summary(IPosition(2,6,row));
 				// cycle start iterations done
 				state.SummaryMinor( IPosition(2,7,cShp[1]+row) ) = state.IterDone + summary(IPosition(2,7,row));

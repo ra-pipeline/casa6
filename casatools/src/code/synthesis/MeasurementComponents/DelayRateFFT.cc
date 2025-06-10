@@ -1076,15 +1076,13 @@ dotMatrixWithModel2(const Matrix<Complex>& data, Double k0, Double l0, Double of
     return s;
 }
 
-
 SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
-    SDBListGridManager(sdbs)
+  SDBListGridManager(sdbs)
 {
     std::set<Double> fmaxes;
     std::set<Double> fmins;
     Float dfn(0.0);
-    Int totalChans0(0) ;
-    Int nchan(0);
+    Int totalChans0(0);
 
     if (sdbs_.nSDB()==0) {
         // The for loop is fine with an empty list, but code below it
@@ -1094,44 +1092,29 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
         
     for (Int i=0; i != sdbs_.nSDB(); i++) {
         SolveDataBuffer& sdb = sdbs_(i);
+
         Int spw = sdb.spectralWindow()(0);
         Double t = sdbs_(i).time()(0);
-        times_.insert(t); 
+        times_.insert(t);
+	// If we haven't seen this spectral window before, handle it
         if (spwins_.find(spw) == spwins_.end()) {
-            spwins_.insert(spw);
+	    spwins_.insert(spw);
+	    Int nActualChannels = sdb.nChannels();
+            setNChans(spw, nActualChannels);
             const Vector<Double>& fs = sdb.freqs();
             spwIdToFreqMap_[spw] = &(sdb.freqs());
-            nchan = sdb.nChannels();
-            fmaxes.insert(fs(nchan-1));
+            fmaxes.insert(fs(nActualChannels-1));
             fmins.insert(fs(0));
-            // We assume they're all at the same time.
-
-            totalChans0 += nchan;
-            Float df0 = fs(1) - fs(0);
-            dfn = (fs(nchan-1) - fs(0))/(nchan-1);
-            if (DEVDEBUG) {
-                cerr << "Spectral window " << spw << " has " << nchan << " channels" << endl;
-                cerr << "df0 "<< df0 << "; " << "dfn " << dfn << endl;
-            }
+            totalChans0 += nActualChannels;
+            dfn = (fs(nActualChannels-1) - fs(0))/(nActualChannels-1);
         } else {
             continue;
         }
     }
-    // nt_ = sdbs_.nSDB()/spwins_.size();
     nt_ = times_.size();
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
     dt_ = (tmax_ - tmin_)/(nt_ - 1);
-    nSPWChan_ = nchan;
-    if (nchan == 1) {
-      nSPWChan_ = nchan;
-      fmin_ = *(fmins.begin());
-      fmax_ = fmin_;
-      totalChans_ = 1;
-      df_ = 1;
-      return;
-    }
-      
     fmin_ = *(fmins.begin());
     fmax_ = *(fmaxes.rbegin());
     totalChans_ = round((fmax_ - fmin_)/dfn + 1);
@@ -1279,9 +1262,9 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
             Cube<Float> w = s.weightSpectrum();
             Cube<Bool> fl = s.flagCube();
             Int spw = s.spectralWindow()(0);
-            Int f_index = gm_.swStartIndex(spw);    // ditto!
+            Int f_index = gm_.swStartIndex(spw);  
             Int t_index = gm_.getTimeIndex(s.time()(0));
-            Int spwchans = gm_.nSPWChan_;
+            Int spwchans = gm_.getNChans(spw);
             IPosition start(4,      0,      iant, t_index, f_index);
             IPosition stop(4,      nCorr_,    1,       1, spwchans);
             IPosition stride(4,      1,         1,       1, 1);

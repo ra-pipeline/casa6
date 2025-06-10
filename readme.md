@@ -259,6 +259,67 @@ Run as root or as a used with sudo rights the following commands:
 (note that we exclude boost related packages that are optional in the casacore build instructions: libboost-dev, libboost-python-dev. We do not need those as CASA does not use the python bindings from casacore. In addition, if one wanted to compile all the boost related functionality of casacore (there is additional code that uses boost for Arrays and Dysco tests), the following packages would be needed: libboost-filesystem-dev libboost-test-dev libboost-system-dev).
 
 
+#### Installing prerequisites in macOS 13/14 using MacPorts ARM64 with Qt6
+
+Note: Qt6/Qwt is only required if you plan to build any of the GUIs.
+As a prerequisite [XCode](https://developer.apple.com/xcode/) must be installed, as well as [macports](https://macports.org). It could be that the prerequisites could be installed from Homebrew, but no attempt has been made to try it out.
+
+The XCode installation already fulfills the requirement of the compiler (point 2. in the list of requirements).
+
+When using any of the below commands, make sure that macports is in the PATH. That's part of the macports installation instructions so it could be that the PATH is already correct:
+```
+    export PATH=/opt/local/bin:$PATH
+```
+Run as root or as a used with sudo rights the following commands (python versions 3.10, 3.11 and 3.12 have been tested):
+```
+    # Packages needed for casacore development
+    sudo port install git cmake gcc13 +gfortran cfitsio wcslib
+
+    # Packages needed for libsakura development
+    sudo port install fftw-3 fftw-3-single eigen3
+
+    # Additional packages needed for CASA development
+    sudo port install ccache openjdk11 py310-build py310-pip py310-numpy swig-python xercesc3 pkgconfig protobuf3-cpp grpc gsl libxslt openmpi-clang libxml2 fftw-3 fftw-3-single qt6
+
+    # Select python default version
+    sudo port select --set python python310
+    sudo port select --set python3 python310
+    sudo port select --set pip pip310
+    sudo port select --set pip3 pip310
+    sudo port select --set gcc mp-gcc13
+    sudo port select --set mpi openmpi-clang-fortran
+```
+Add Qt6 in the path
+```
+    export PATH=/opt/local/libexec/qt6/bin:$PATH
+```
+
+As for this writing there are is no port of Qwt that is build with Qt6. So Qwt has to be built manually. Download the 6.3.0 source tarball from here: https://sourceforge.net/projects/qwt/files/
+Extract the tarball and
+```
+cd qwt-6.3.0
+```
+Modify the qtconfig.pri file and change the QWT_INSTALL_PREFIX like to /opt/local
+```
+unix {
+    QWT_INSTALL_PREFIX    = /opt/local/qwt-$$QWT_VERSION
+    # QWT_INSTALL_PREFIX = /usr/local/qwt-$$QWT_VERSION-qt-$$QT_VERSION
+}
+```
+Run
+```
+qmake
+make
+make install
+```
+Add CASA_QWT_INSTALL_DATA variable to Qt config. This is used by the various QMake project files for the GUI builds.
+```
+qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
+```
+
+
+(note that we exclude boost related packages that are optional in the casacore build instructions: libboost-dev, libboost-python-dev. We do not need those as CASA does not use the python bindings from casacore. In addition, if one wanted to compile all the boost related functionality of casacore (there is additional code that uses boost for Arrays and Dysco tests), the following packages would be needed: libboost-filesystem-dev libboost-test-dev libboost-system-dev).
+
 ### Setting up ccache
 
 ccache significantly speeds up the compilation time for successive builds after the first build.
@@ -432,7 +493,6 @@ Compile and install with cmake (you might change the build directory or the make
     # Note: we use '/opt/local/include' as location where to find the WCSLIB includes.
     $ PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig cmake \
          -DCMAKE_CXX_FLAGS="-ffp-contract=off -isystem /opt/local/include" \
-         -DCMAKE_SHARED_LINKER_FLAGS="-L /opt/local/lib -lgsl -lgslcblas -L /opt/casa/03/lib -lgsl -lgslcblas" \
          -DCMAKE_INSTALL_PREFIX=$CASAINSTALL \
          -DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=$CASAINSTALL \
          -DCMAKE_CXX_FLAGS="-isystem /opt/local/include" \
@@ -754,3 +814,52 @@ CASA 6 currently includes:
   2. casafeather
   3. casalogger
   4. casaplotserver
+
+## Code coverage
+
+It is possible to build CASA with coverage instrumentation enabled as part of the build, and then measure the line coverage of tests across the python binding. This procedure has been implemented as a [bamboo job](https://open-bamboo.nrao.edu/browse/CASASPECS-CMAKECOV) following CAS-14220. Here is a description of the steps required to reproduce this in a local developer build.
+
+### Changes to casacpp cmake command
+
+In order to enable [gcov](https://gcc.gnu.org/onlinedocs/gcc/Gcov-Intro.html) in builds, it is required to add the special option `--coverage` to gcc. The options `-shared` and `-fPIC` are also used. In addition, linking to the `gcov` library should be done. These steps can be accomplished by adding the following statements to casatools/src/code/CMakeLists.txt:
+```
+add_compile_options(-shared -fPIC --coverage)
+link_libraries(gcov)
+```
+It is important to note that these options will only yield useful results if the build type is set to Debug, which turns off optimizations and lets the line-by-line coverage be calculated accurately. This can be accomplished by adding the following argument to the casacpp cmake call at $build_root/casa6/casatools/src/code:
+```
+-DCMAKE_BUILD_TYPE=Debug
+```
+These changes are exposed in the automated build scripts (of the casa-build-utils repository) via the use of a keyword `-DUSE_GCOV=ON`. This method of adding coverage instrumentation to casacpp has also been tested following the makefile build process.
+
+### Generating reports:
+
+In order to verify that coverage was succesfully enabled for a casa build, it can be helpful to verify that the build indeed produced the expected note files which are used to generate reports of the measurement (read more [here](https://gcc.gnu.org/onlinedocs/gcc/Gcov-Data-Files.html)). The presence of these files can be detected using shell commands such as:
+```
+find /my/build/directory/ -name "*.gcno" -printf "%T+ %p\n"
+find /my/build/directory/ -name "*.gcda" -printf "%T+ %p\n"
+```
+The process of coverage measurement followed by the automated bamboo plan is first zero the counters using lcov and its related binaries, then run rests, then generate an HTML report. If trying to do this in a local build, make sure that [https://github.com/linux-test-project/lcov/releases/download/v1.16/lcov-1.16.tar.gz](lcov) has been downloaded, uncompressed, and its executables put somewhere on the PATH, like this:
+```
+cd /tmp
+curl -L -O https://github.com/linux-test-project/lcov/releases/download/v1.16/lcov-1.16.tar.gz
+tar -xzvf lcov-1.16.tar.gz
+cp lcov-1.16/bin/lcov lcov-1.16/bin/gen* /home/casatest/bin/
+export PATH=$PATH:/home/casatest/bin/
+```
+It is now possible to zero out the coverage note files, run tests, and generate an HTML report that includes the changes:
+```
+# zero out the note files
+lcov --directory ./build --zerocounters
+
+# run C++ unit tests, which will induce a change in the coverage note files
+cd /source/casa6/casatools/src/code/build && ctest -T test --output-on-failure
+
+# run all the python task tests, which will induce a change in the coverage note files even across the python binding!
+pytest /source/casa6/casatasks/tests/tasks/
+
+# generate a coverage report from the linked gcno+gcda files
+lcov --directory ./build --capture --output-file casacpp_coverage.info --ignore-errors gcov,source,graph
+genhtml casacpp_coverage.info -o casacpp_coverage.htmlreport --ignore-errors source
+```
+The output of this process (casacpp_coverage.htmlreport) is static HTML which can be loaded into a web browser and examined. Repeating this process after another build will yield a different report that, when compared against the previous one, can demonstrate a measurement of the change in source coverage by addition of tests.
