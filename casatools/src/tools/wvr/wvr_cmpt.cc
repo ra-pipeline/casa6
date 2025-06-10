@@ -15,6 +15,7 @@
 #include <casacore/casa/Arrays/ArrayUtil.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/casa/IO/ArrayIO.h>
+#include <casacore/scimath/StatsFramework/ClassicalStatistics.h>
 
 #include <air_casawvr/casawvr/mswvrdata.h>
 #include <air_casawvr/casawvr/msgaintable.h>
@@ -950,7 +951,8 @@ namespace casac {
     LibAIR2::printBanner(std::cout);
     
     int iterations = 0;
-
+    bool problemAntReitered = false;
+    
     try{
 
       while(rval<0 && iterations<2){
@@ -1168,7 +1170,7 @@ namespace casac {
 	    std::cout << std::endl << "WARNING: problem while calculating coefficients:"
 		      << std::endl << "         LibAIR2::doALMAAbsRet: " << rE.what() << std::endl;
 	  }
-	
+
 	  if(problemAnts.size()>0){
 	    
 	    rval = -2;
@@ -1176,14 +1178,14 @@ namespace casac {
 	    if(iterations<2){
 	      for(LibAIR2::AntSet::const_iterator it=problemAnts.begin(); it!=problemAnts.end(); it++){
 		if(interpwvrs.count(*it)==0){
-		  *itsLog << LogIO::WARN << "Flagging antenna " << *it << " == " << anames.at(*it) << LogIO::POST;
-		  std::cout	<< "Flagging antenna " << *it << " == " << anames.at(*it) << std::endl;
+		  std::cout	<< "Flagging WVR for antenna " << *it << " == " << anames.at(*it) << std::endl;
 		  interpwvrs.insert(*it); // for flagInterp()
 		  wvrflagset.insert(*it); // for later log output
 		}
 	      }
-	      *itsLog << LogIO::WARN << "Reiterating ..." << LogIO::POST;
-	      std::cout	<< "Reiterating ..." << std::endl;
+	      *itsLog << LogIO::WARN << "Reiterating for problematic antennas ..." << LogIO::POST;
+	      std::cout	<< "Reiterating for problematic antennas ..." << std::endl;
+	      problemAntReitered = true;
 	      continue;
 	    }
 	    else{
@@ -1199,7 +1201,7 @@ namespace casac {
 	
 	  std::cout<<"       Retrieved parameters      "<<std::endl
 		   <<"----------------------------------------------------------------"<<std::endl
-		   << rlist.ptr_list <<std::endl;
+		   << std::fixed << rlist.ptr_list <<std::endl;
 	  
 	  if (segsource_par){
 	    //std::vector<int> flds;
@@ -1228,6 +1230,7 @@ namespace casac {
 	  std::cout << "Problem while calculating gains: " << rE.what() << std::endl;
 	  *itsLog << LogIO::WARN << "Problem while calculating gains: " << rE.what() << LogIO::POST;
 	  rval = 1;
+	  
 	  break; // leave while loop
 	}
 
@@ -1250,9 +1253,62 @@ namespace casac {
 			  *coeffs,
 			  pathDisc);
 
-	  for(int i=0; i<pathDisc.size(); ++i){
-	    std::cout << i << " disc " << pathDisc[i] << " rms " << pathRMS[i] << " ratio " << pathDisc[i]/pathRMS[i] << std::endl;
-	  }
+	  if(iterations<2 || problemAntReitered){ // check if antennas should be flagged because of high Disc values
+	    // compute median of pathDisc and the Median Absolute Deviation
+	    casacore::ClassicalStatistics<double, vector<double>::const_iterator, vector<bool>::const_iterator> cs;
+	    cs.addData(pathDisc.begin(), pathDisc.size());
+	    double pathDiscMedian = cs.getMedian();
+	    double pathDiscMAD = cs.getMedianAbsDevMed();
+	    std::cout << "PathDisc Median (um) " << pathDiscMedian*1E6 << ", MAD (um) " << pathDiscMAD*1E6 << std::endl;
+	    
+	    std::set<int> pathDiscBadAnts; 
+	    
+	    if(pathDiscMAD>0.){
+	      for(int i=0; i<pathDisc.size(); ++i){
+		double discDev = (pathDisc[i]-pathDiscMedian)/pathDiscMAD;
+		std::cout << "Antenna " << std::setw(3) << i << ": disc (um) " << std::fixed << pathDisc[i]*1E6 << ",  "
+			  << std::fixed << discDev << " MADs from Median";
+		if(discDev > discflagthresh_par){
+		  pathDiscBadAnts.insert(i);
+		  std::cout << ", not OK" << std::endl;
+		}
+		else{
+		  std::cout << std::endl;
+		}
+	      }
+	      int badPathDiscs = pathDiscBadAnts.size();
+	      if(badPathDiscs>0){
+		std::cout << badPathDiscs << " antennas (" << std::setprecision(5) << badPathDiscs/((double)pathDisc.size())*100. <<"%) have a Disc value more than "
+			<< std::setprecision(5) << discflagthresh_par << " MADs above the Median." << std::endl;
+	      
+		if(badPathDiscs/((double)pathDisc.size()) > maxfracantdiscflag_par){
+		  std::cout << "This is more than " << std::setprecision(5) << maxfracantdiscflag_par*100. << "% of all antennas. Probably bad weather. None will be flagged." << std::endl;
+		}
+		else{ // antennas should be flagged
+		  std::cout << "This is <= " << std::setprecision(5) << maxfracantdiscflag_par*100. << "% of all antennas. The WVRs for these antennas will be flagged." << std::endl;
+		  
+		  rval = -3;
+		  
+		  for(std::set<int>::const_iterator it=pathDiscBadAnts.begin(); it!=pathDiscBadAnts.end(); it++){
+		    if(interpwvrs.count(*it)==0){
+		      std::cout << "Flagging WVR for antenna " << *it << " == " << anames.at(*it) << std::endl;
+		      interpwvrs.insert(*it); // for flagInterp()
+		      wvrflagset.insert(*it); // for later log output
+		    }
+		  }
+		  if(problemAntReitered){ // permit one more iteration in case there has already been one for problematic antennas
+		    iterations = 1;
+		  }
+		  *itsLog << LogIO::WARN << "Reiterating for high Disc WVRs ..." << LogIO::POST;
+		  std::cout << "Reiterating for high Disc WVRs ..." << std::endl;
+		  continue;
+		}
+	      } // end if badPathDiscs>0
+	    }
+	    else{ // MAD is = 0
+	      *itsLog << LogIO::WARN << "MAD of path disc values is not positive: " << pathDiscMAD << " um" << LogIO::POST;
+	    }
+	  } // end if iterations<2
 
 	  
 	  std::cout<<LibAIR2::AntITable(anames,

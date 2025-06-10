@@ -592,7 +592,7 @@ class wvrgcal_test(unittest.TestCase):
         '''Test 7:  wvrgcal4quasar_10s.ms, tie three sources'''
         myvis = self.vis_g
         os.system('cp -R ' + myvis + ' myinput.ms')
-        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, tie=['0,1,2'], toffset=0.)
+        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, tie=['0,1,2'], toffset=0., discflagthresh=15.) # disable high disc flagging
 
         if self.makeref: # remove
             os.system('rm -rf newref/'+self.ref[11])
@@ -619,7 +619,7 @@ class wvrgcal_test(unittest.TestCase):
         '''Test 8:  wvrgcal4quasar_10s.ms, tie two times two sources'''
         myvis = self.vis_g
         os.system('cp -R ' + myvis + ' myinput.ms')
-        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, tie=['0,3', '1,2'], toffset=0.)
+        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, tie=['0,3', '1,2'], toffset=0., discflagthresh=10.)# disable high disc flagging
 
         if self.makeref:
             os.system('rm -rf newref/'+self.ref[12])
@@ -648,7 +648,7 @@ class wvrgcal_test(unittest.TestCase):
         '''Test 9:  wvrgcal4quasar_10s.ms, sourceflag two sources'''
         myvis = self.vis_g
         os.system('cp -R ' + myvis + ' myinput.ms')
-        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, sourceflag=['0455-462','0132-169'], toffset=0.)
+        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, sourceflag=['0455-462','0132-169'], toffset=0., discflagthresh=10.0)
 
         if self.makeref:
             os.system('rm -rf newref/'+self.ref[14])
@@ -672,10 +672,10 @@ class wvrgcal_test(unittest.TestCase):
         self.assertTrue(self.rval)
 
     def test10(self):
-        '''Test 10:  wvrgcal4quasar_10s.ms, statsource, segsource=False'''
+        '''Test 10:  wvrgcal4quasar_10s.ms, statsource, segsource=False, discflagthresh'''
         myvis = self.vis_g
         os.system('cp -R ' + myvis + ' myinput.ms')
-        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, segsource=False, statsource='0455-462', toffset=0.)
+        rvaldict = wvrgcal(vis="myinput.ms", caltable=self.out, segsource=False, statsource='0455-462', toffset=0., discflagthresh=6.0)
 
         if self.makeref:
             os.system('rm -rf newref/'+self.ref[15])
@@ -782,8 +782,8 @@ class wvrgcal_test(unittest.TestCase):
         flagdata(vis="myinput.ms", timerange='09:10:11~09:10:15', antenna='DV14&&*', mode='manual')
         split(vis='myinput.ms', outputvis='myinput2.ms', datacolumn='data', keepflags=False)
         
-        rvaldict = wvrgcal(vis="myinput.ms", caltable='comp.W', toffset=0., mingoodfrac=0.99)
-        rvaldict2 = wvrgcal(vis="myinput2.ms", caltable='comp2.W', toffset=0., mingoodfrac=0.99)
+        rvaldict = wvrgcal(vis="myinput.ms", caltable='comp.W', toffset=0., mingoodfrac=0.99, discflagthresh=10.) # disable high disc flagging
+        rvaldict2 = wvrgcal(vis="myinput2.ms", caltable='comp2.W', toffset=0., mingoodfrac=0.99, discflagthresh=10.)
 
         print('test14-1')
         print(rvaldict)
