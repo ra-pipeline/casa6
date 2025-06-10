@@ -486,6 +486,16 @@ class test_tclean_base(unittest.TestCase):
             out = {'file': image+'.moment8.png'})
         subprocess.call('mogrify -trim '+image+'.moment8.png', shell=True)
 
+    def mom_creator(self, image, moment, stokes, axis, range_list, outfile):
+        """ function that takes an image and turns it into a .png for
+            weblog
+        """
+        immoments(imagename = image, moments = list(moment), axis = axis, outfile = outfile)
+        pngfile = outfile + '.png'
+        imview(raster={'file': outfile, 'range': range_list}, \
+            out = {'file': pngfile})
+        subprocess.call('mogrify -trim '+pngfile , shell=True)
+
     def cube_profile_fit(self, image, max_loc, nchan):
         """ function that will retrieve a profile for cubes at the max position
             and create a png showing the profile plot; must be called with
@@ -5144,8 +5154,20 @@ class Test_polarization(test_tclean_base):
         img = shutil._basename(img)
         self.mom8_creator(img+'.image', range_list=[-0.015, 2.5])
         self.mom8_creator(img+'.residual', range_list=[-0.015, 2.5])
+        #test_dict[test_name]['images'].extend( \
+        #    (img+'.image.moment8.png',img+'.residual.moment8.png'))
+        image_list = []
+        range_list_for_quv = [[-0.5, 1.0],[-0.1, 0.2],[-0.1, 0.2]]
+        for j, k in enumerate(['Q', 'U', 'V']):
+            outfilename = f"{img}.{k}.image"
+            self.mom_creator(img+'.image', moment=[0], stokes = k, axis='stokes', 
+                 range_list=range_list_for_quv[j],  outfile=outfilename)
+            image_list.append(outfilename+'.png')
+        #test_dict[test_name]['images'].extend((img+'.Q.image.png'))
+        image_tuple = tuple(i for i in image_list) 
         test_dict[test_name]['images'].extend( \
-            (img+'.image.moment8.png',img+'.residual.moment8.png'))
+            (img+'.image.moment8.png',img+'.residual.moment8.png')+image_tuple)
+       
 
         if savemetricdict:
             ### serialize ndarray in mask_stats_dcit
@@ -5162,7 +5184,7 @@ class Test_polarization(test_tclean_base):
             savedict['psf_stats_dict']=psf_stats_dict
             savedict['model_stats_dict']=model_stats_dict
             savedict['resid_stats_dict']=resid_stats_dict
-            savedict['sumwt_stats_dict']=sumwt_stats_dict
+            savedict['sumwt_stats_dict']=sumwt_statGs_dict
 
             self.save_dict_to_file(test_name, savedict, test_name+'_cur_stats')
 
