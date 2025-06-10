@@ -487,8 +487,8 @@ class test_tclean_base(unittest.TestCase):
         subprocess.call('mogrify -trim '+image+'.moment8.png', shell=True)
 
     def mom_creator(self, image, moment, stokes, axis, range_list, outfile):
-        """ function that takes an image and turns it into a .png for
-            weblog
+        """ function that takes an image with stokes and axis specfication 
+            and turns it into a .png for weblog
         """
         immoments(imagename = image, moments = list(moment), axis = axis, outfile = outfile)
         pngfile = outfile + '.png'
@@ -5163,7 +5163,6 @@ class Test_polarization(test_tclean_base):
             self.mom_creator(img+'.image', moment=[0], stokes = k, axis='stokes', 
                  range_list=range_list_for_quv[j],  outfile=outfilename)
             image_list.append(outfilename+'.png')
-        #test_dict[test_name]['images'].extend((img+'.Q.image.png'))
         image_tuple = tuple(i for i in image_list) 
         test_dict[test_name]['images'].extend( \
             (img+'.image.moment8.png',img+'.residual.moment8.png')+image_tuple)
