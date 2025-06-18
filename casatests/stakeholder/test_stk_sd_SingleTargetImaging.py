@@ -1,3 +1,4 @@
+
 ##########################################################################
 # test_stk_sd_SingleTargetImaging.py
 #
@@ -15,12 +16,13 @@
 # License for more details.
 #
 # [https://open-jira.nrao.edu/browse/CASR-598]
+# [https://open-jira.nrao.edu/browse/CAS-14615]
 #
 ##########################################################################
 
 ################################################################################
 
-# This script implements Single-Dish end-to-end/Stakeholder test using 
+# This script implements ALMA Single-Dish end-to-end/Stakeholder test using 
 # the dataset : 
 # MOUS uid://A001/X14c2/X104 
 #   - Band-8, Rel-Off, Non-Eph, Single Target 
@@ -30,12 +32,8 @@
 # 
 # The calibration script (per EB) and imaging script have been generated using 
 # the MDR QA2 script generator.
-# CASA 6.5.4 Pipeline version was used for generating the scripts and the 
-# initial statistics.  
-#
-# The detailed results of this test are output in a log file named : 
-# 'test_stk_sd_SingleTargetImaging_result_<<datetime>>.log' 
-#
+# CASA 6.6.1 Pipeline version was used for generating the scripts and the 
+# initial statistics. 
 
 ################################################################################
 
@@ -46,17 +44,33 @@ import time
 import datetime
 import traceback
 import glob 
+import json 
+
 from casatools import ctsys 
+from casatools import image as iatool
+from casatasks import casalog, imstat, importasdm, listobs, flagcmd, flagdata, gencal, sdcal, sdatmcor, sdbaseline, applycal, plotbandpass, tsdimaging, imhead, exportfits
+from casatestutils.stakeholder import almastktestutils
+from casatestutils import stats_dict
+from casatestutils import generate_weblog
+from casatestutils import add_to_dict
+from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
+from casatestutils.imagerhelpers import TestHelpers
+th = TestHelpers()
 
 ################################################################################
 
 
-# Location of Data 
-datapath = ctsys.resolve('stakeholder/alma/')
+
+# Location of Data and json file 
+datapath      = ctsys.resolve('stakeholder/alma/')
+#
+datapath_json = ctsys.resolve('stakeholder/alma/')
+json_filename = 'test_stk_almaSD.json' 
 
 
 
-class test_stk_almaSD_mousX104(unittest.TestCase) :
+test_dict = {}
+class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
 
     EB_dict = {'EB01': 'uid___A002_Xedbc85_Xb5b3', 
                'EB02': 'uid___A002_Xf3e416_X7f34'}
@@ -66,13 +80,18 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
     @classmethod
     def setUpClass(cls) :
 
+        cls.parallel = False
+        if ParallelTaskHelper.isMPIEnabled():
+            cls.parallel = True
+
         for EB in cls.EB_dict.values() :
-            
+
             existing_dir_list  = glob.glob(f'{EB}.ms*/')
             existing_file_list = glob.glob(f'{EB}.ms*')
             
             existing_name_list = [EB] + existing_dir_list + existing_file_list
             
+            # Remove EB files and datasets existing from before. 
             for name in existing_name_list :
                 if os.path.exists(name) :
                     if os.path.isdir(name) : 
@@ -80,15 +99,26 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
                     else : 
                         os.remove(name)
 
+            # Copy the EBs to current location.   
             shutil.copytree(datapath+EB, EB, symlinks=True)
 
         # Remove images existing from before 
         for f in glob.glob('M83_sci.spw*') :
+
             if os.path.exists(f) :
                 try :
                     os.remove(f)
                 except :
                     shutil.rmtree(f)
+
+
+    def setUp(self) :
+        # Other Parameters 
+        self.tolerance = 0.01 # i.e. 1% tolerance in values. 
+        
+        # Get the statistics of the reference version saved in the json file. 
+        self.refversion='6.6.1-Pipeline' 
+        self.exp_dict_jsonfile = datapath_json + json_filename
 
     ############################################################################
 
@@ -96,7 +126,7 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
     def tearDownClass(cls) :
 
         for EB in cls.EB_dict.values() :
-            
+
             existing_dir_list  = glob.glob(f'{EB}.ms*/')
             existing_file_list = glob.glob(f'{EB}.ms*')
             
@@ -111,295 +141,258 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
 
         # Remove *.last files
         for lastfile in glob.glob('*.last') :
+
             if os.path.exists(lastfile) :
                 os.remove(lastfile)
 
         # Remove images 
         for f in glob.glob('M83_sci.spw*') :
+
             if os.path.exists(f) :
                 try :
                     os.remove(f)
                 except :
                     shutil.rmtree(f)
 
-    ############################################################################
-
-    def test_stakeholder(self) :
-        
-        try:
-
-            startTime=time.perf_counter()
-
-
-            self._calibration_EB01_Xb5b3()
-            #
-            calib_EB01_Xb5b3_endTime=time.perf_counter()
-
-            
-            self._calibration_EB02_X7f34()
-            #
-            calib_EB02_X7f34_endTime=time.perf_counter()
-
-
-            self._imaging_mousX104()
-            #
-            imaging_endTime=time.perf_counter()
-
-
-            ####################################################################
-            ####################################################################
-            #
-            #                    ***** CHECK STATS ***** 
-            #
-            # Begin Code to check stats of generated images/cubes by comparing 
-            # against some initial values. 
-            # Here these initial values were calculated using CASA 6.5.4 Pipeline. 
-            #
-            #===================================================================
-
-            stats_dict = self._get_dict()
-            
-            ######################################## 
-
-            datestring=datetime.datetime.today().isoformat(timespec='seconds').replace(':', '-')
-            f=open('test_stk_sd_SingleTargetImaging_result_'+datestring+'.log', "w")
-
-            f.write('\n***** E2E Stakeholder test for MOUS uid://A001/X14c2/X104 (Rel-Off, Single Target, Band-8). *****\n')
-            f.write(f'\n{datestring}\n')
-
-            f.write('\nEBs :')
-            for EB in self.EB_dict.values() :
-                f.write(f'\n {EB}')
-            f.write('\n\n')
-
-            ######################################## 
-            
-            image_file_name_list = ['M83_sci.spw17.cube.I.manual',
-                                    'M83_sci.spw19.cube.I.manual',
-                                    'M83_sci.spw21.cube.I.manual',
-                                    'M83_sci.spw23.cube.I.manual']
-
-            failed_test_results_list = []
-
-
-            for image_file_name in image_file_name_list : 
-            
-                new_stats = imstat(imagename=image_file_name) 
-            
-                failed_test_results = []
-       
-                ####################
-            
-                f.write("\n---------------------\n")
-                f.write(f"Comparison of stats for {image_file_name} :\n")   
-                f.write("---------------------\n")
-       
-                for key in stats_dict[image_file_name].keys() :
-                    
-                    if key in ['maxpos', 'minpos',] :
-                       
-                        if stats_dict[image_file_name][key] == str(new_stats[key]) :
-                            f.write(f"  Passed test for {key}.\n")
-                        else : 
-                            f.write(f"  FAILED test for {key}.\n")
-                            failed_test_results.append(key)
-           
-                    elif key in ['flux', 'max', 'mean', 'medabsdevmed', 'median', 'min', 'npts', 'q1', 'q3', 'quartile', 'rms', 'sigma', 'sum', 'sumsq'] : 
-       	         
-                        if abs((stats_dict[image_file_name][key] - new_stats[key][0])/stats_dict[image_file_name][key]) < 0.01 :
-                            f.write(f"  Passed test for {key}.\n")
-                        else : 
-                            f.write(f"  FAILED test for {key}.\n")
-                            failed_test_results.append(key)
-           
-                ####################
-           
-                if failed_test_results == [] :
-                    f.write("---------------------\n=> All stats match.\n---------------------\n\n")
-                else : 
-                    f.write("---------------------\n=> All stats did NOT match.\n")
-                    f.write("The following do not match :\n")
-                    for k in failed_test_results :
-                        f.write("---\n")
-                        f.write(f"Old {k} : {stats_dict[image_file_name][k]}\n")
-                        f.write(f"New {k} : {new_stats[k]}\n")
-                        #f.write("---\n")
-                    f.write("---------------------\n\n")
-
-                ####################
-
-                failed_test_results_list.append(failed_test_results) 
-
-            ########################################
-
-            checkStats_endTime=time.perf_counter()
-
-            ######################################## 
-
-            times_recorded     = [startTime, calib_EB01_Xb5b3_endTime,
-                                             calib_EB02_X7f34_endTime,
-                                             imaging_endTime,
-                                             checkStats_endTime]
-
-
-            f.write('\n----------------------------------------\n\n')
-            f.write('Total clock time was: '+str(datetime.timedelta(seconds=times_recorded[-1]-times_recorded[0])))
-            f.write('\n\n----------------------------------------\n')
-
-            f.write(f"\n {self.EB_dict['EB01']} Calibration : ")
-            f.write(str(datetime.timedelta(seconds=times_recorded[1]-times_recorded[0])))
-
-            f.write(f"\n {self.EB_dict['EB02']} Calibration : ")
-            f.write(str(datetime.timedelta(seconds=times_recorded[2]-times_recorded[1])))
-
-            f.write(f"\n Imaging : ")
-            f.write(str(datetime.timedelta(seconds=times_recorded[3]-times_recorded[2])))
-
-            f.write(f"\n Checking Stats : ")
-            f.write(str(datetime.timedelta(seconds=times_recorded[4]-times_recorded[3])))
-
-
-            f.write('\n\n----------------------------------------\n')
-
-            f.write('\n\n\n********* End of stakeholder test for MOUS uid://A001/X14c2/X104 *********\n')
-
-            ######################################## 
-
-            f.close()
-            
-            if any(reg_result for reg_result in failed_test_results_list) :
-                regstate = False
-            else :
-                regstate = True
-
-            #===================================================================
-            #
-            # End of code to check stats of generated images/cubes. 
-            #
-            ####################################################################
-
-
-            self.assertTrue(regstate, 
-                            msg = "FAILED stakeholder test for MOUS uid://A001/X14c2/X104 (ALMA SD, Rel-Off, Single Target, Band-8)")
-
-
-            ####################################################################
-            ####################################################################
-
-        except:
-            formatted_traceback = traceback.format_exc()
-            casalog.post("Exception running stakeholder test: %s" % str(formatted_traceback),"WARN")
-            self.assertTrue(False, msg="Exception running stakeholder test: %s" % str(formatted_traceback))
+        generate_weblog("stk_almaSD_SingleTargetImaging",test_dict)
 
     ############################################################################
-    ############################################################################
-
-        #===================================================================
-        #
-        # Here these initial values were calculated using 
-        # CASA 6.5.4 Pipeline. 
-        #
-        #===================================================================
-
 
     def _get_dict(self) :
+        self.exp_dicts = almastktestutils.read_testcase_expdicts(self.exp_dict_jsonfile, self.test_name, self.refversion) 
 
-        stats_dict = {
-              'M83_sci.spw17.cube.I.manual':
-                  {'blc'          : '[0 0 0 0]',
-                   'blcf'         : '13:37:16.519, -29.55.19.485, I, 4.903001e+11Hz',
-                   'flux'         : -21.53466230055978,
-                   'max'          : 19.42742156982422,
-                   'maxpos'       : '[222  79   0 338]',
-                   'maxposf'      : '13:36:54.033, -29.53.35.496, I, 4.906302e+11Hz',
-                   'mean'         : -0.0001722351214970587,
-                   'medabsdevmed' : 1.4140087366104126,
-                   'median'       : -0.003345092525705695,
-                   'min'          : -19.149028778076172,
-                   'minpos'       : '[211  65   0 775]',
-                   'minposf'      : '13:36:55.146, -29.53.53.936, I, 4.91057e+11Hz',
-                   'npts'         : 24142246.0,
-                   'q1'           : -1.4161862134933472,
-                   'q3'           : 1.4118150472640991,
-                   'quartile'     : 2.8280012607574463,
-                   'rms'          : 2.1757712955637296,
-                   'sigma'        : 2.175771333807708,
-                   'sum'          : -4158.142673021879,
-                   'sumsq'        : 114288927.35738249,
-                   'trc'          : '[ 307  307    0 2047]',
-                   'trcf'         : '13:36:45.438, -29.48.35.197, I, 4.922993e+11Hz'},
-              'M83_sci.spw19.cube.I.manual':
-                  {'blc'          : '[0 0 0 0]',
-                   'blcf'         : '13:37:16.555, -29.55.19.959, I, 4.89155e+11Hz',
-                   'flux'         : 1.247220245468632,
-                   'max'          : 20.9669246673584,
-                   'maxpos'       : '[205  57   0 134]',
-                   'maxposf'      : '13:36:55.742, -29.54.04.771, I, 4.89417e+11Hz',
-                   'mean'         : 1.000089684036528e-05,
-                   'medabsdevmed' : 1.4302014880813658,
-                   'median'       : 0.0006212764419615269,
-                   'min'          : -22.676254272460938,
-                   'minpos'       : '[ 68 206   0  33]',
-                   'minposf'      : '13:37:09.644, -29.50.48.083, I, 4.89219e+11Hz',
-                   'npts'         : 12011449.0,
-                   'q1'           : -1.4303432703018188,
-                   'q3'           : 1.4300626516342163,
-                   'quartile'     : 2.860405921936035,
-                   'rms'          : 2.270268147254996,
-                   'sigma'        : 2.2702682417369586,
-                   'sum'          : 120.12526235230871,
-                   'sumsq'        : 61908419.01609217,
-                   'trc'          : '[ 307  307    0 1023]',
-                   'trcf'         : '13:36:45.402, -29.48.34.726, I, 4.91153e+11Hz'},
-              'M83_sci.spw21.cube.I.manual':
-                  {'blc'          : '[0 0 0 0]',
-                   'blcf'         : '13:37:16.539, -29.55.19.755, I, 4.78902e+11Hz',
-                   'flux'         : -72.51639891784478,
-                   'max'          : 11.636042594909668,
-                   'maxpos'       : '[219  83   0 716]',
-                   'maxposf'      : '13:36:53.736, -29.53.27.433, I, 4.77504e+11Hz',
-                   'mean'         : -0.0005933146912367185,
-                   'medabsdevmed' : 0.9062008912442252,
-                   'median'       : 0.0014916603686288,
-                   'min'          : -12.617161750793457,
-                   'minpos'       : '[193  47   0 883]',
-                   'minposf'      : '13:36:56.442, -29.54.16.178, I, 4.77177e+11Hz',
-                   'npts'         : 11460651.0,
-                   'q1'           : -0.9052794575691223,
-                   'q3'           : 0.9071231484413147,
-                   'quartile'     : 1.812402606010437,
-                   'rms'          : 1.3939495088543645,
-                   'sigma'        : 1.3939494434008075,
-                   'sum'          : -6799.77260943679,
-                   'sumsq'        : 22269136.32787365,
-                   'trc'          : '[ 299  299    0 1023]',
-                   'trcf'         : '13:36:45.420, -29.48.34.964, I, 4.76904e+11Hz'},
-              'M83_sci.spw23.cube.I.manual':
-                  {'blc'          : '[0 0 0 0]',
-                   'blcf'         : '13:37:16.586, -29.55.20.356, I, 4.80666e+11Hz',
-                   'flux'         : -2.974779846358094,
-                   'max'          : 10.577587127685547,
-                   'maxpos'       : '[221  84   0  64]',
-                   'maxposf'      : '13:36:53.659, -29.53.27.099, I, 4.80541e+11Hz',
-                   'mean'         : -2.428192069127948e-05,
-                   'medabsdevmed' : 0.8640379525022581,
-                   'median'       : 0.001590452273376286,
-                   'min'          : -10.262228012084961,
-                   'minpos'       : '[186  38   0 813]',
-                   'minposf'      : '13:36:57.288, -29.54.29.155, I, 4.79078e+11Hz',
-                   'npts'         : 11533440.0,
-                   'q1'           : -0.8630529642105103,
-                   'q3'           : 0.8650433421134949,
-                   'quartile'     : 1.7280963063240051,
-                   'rms'          : 1.3275983411607797,
-                   'sigma'        : 1.3275983984928539,
-                   'sum'          : -280.0540753776304,
-                   'sumsq'        : 20327888.16807416,
-                   'trc'          : '[ 301  301    0 1023]',
-                   'trcf'         : '13:36:45.374, -29.48.34.357, I, 4.78668e+11Hz'},
-             }
+
+    def filter_report(self, report, showonlyfail=True):
+        """ Function to filter the test report, the input report is expected to be a string with the newline code """
+
+        ret = ''
+        if showonlyfail:
+            filter = 'Fail'
+        else:
+            filter = 'Pass'
+
+        if report != '' :
+            testItems = report.split('\n')
+            retitems = []
+            for testitem in testItems :
+                if '[ check_ims ]' in testitem or '[ check_pixmask ]' in testitem or '[ check_val ]' in testitem:
+                    if '( '+filter in testitem:
+                        retitems.append(testitem)
+            nfail = len(retitems)
+            msg = str(nfail)+' individual test failure(s) '
+            ret = '\n' + '\n'.join(retitems)
+            ret += '\n' + msg
+        return ret 
+
+    ############################################################################
+
+    @stats_dict(test_dict) 
+    def test_stk_almaSD_SingleTargetImaging_mousX104(self) : 
+        """ 
+        ALMA SD stakeholder test for Single Target Imaging (MOUS uid://A001/X14c2/X104 - Rel-Off, Single Target, Band-8)
+        """
+
+
+        self.test_name       = self._testMethodName 
+        #
+        self._get_dict() 
+        self.exp_im_stats    = self.exp_dicts['expected_final_images_stats'] 
+        self.exp_calib_stats = self.exp_dicts['expected_calibration_stats'] 
+
+
+        startTime=time.perf_counter()
         
-        return stats_dict
+        # Calibration EB01 
+        self._calibration_EB01_Xb5b3()
+        calib_EB01_Xb5b3_endTime=time.perf_counter()
+        
+        # Calibration EB02 
+        self._calibration_EB02_X7f34()
+        calib_EB02_X7f34_endTime=time.perf_counter()
+
+        # Imaging 
+        self._imaging_mousX104()
+        imaging_endTime=time.perf_counter()
+
+
+        ####################################################################
+        ####################################################################
+        #
+        #                    ***** CHECK STATS ***** 
+        #
+        # Begin Code to check stats of generated images/cubes by comparing 
+        # against some initial values. 
+        # Here the initial values were calculated using CASA 6.6.1 Pipeline. 
+        #
+        #===================================================================
+
+        stats_dict = self.exp_im_stats 
+
+        image_file_name_list = ['M83_sci.spw17.cube.I.manual',
+                                'M83_sci.spw19.cube.I.manual',
+                                'M83_sci.spw21.cube.I.manual',
+                                'M83_sci.spw23.cube.I.manual']
+
+        new_stats_dict = {}
+        for image_file_name in image_file_name_list :         
+            new_stats_dict[image_file_name] = imstat(imagename=image_file_name) 
+        
+        ######################################## 
+
+        datestring=datetime.datetime.today().isoformat(timespec='seconds').replace(':', '-')
+
+        casalog.post(message='##########################################', priority='INFO')
+        casalog.post(message='############## CHECK STATS ###############', priority='INFO')
+
+        casalog.post(message='\n***** E2E Stakeholder test for MOUS uid://A001/X14c2/X104 (Rel-Off, Single Target, Band-8). *****\n', priority='INFO')
+        casalog.post(message=f'\n{datestring}\n', priority='INFO')
+
+        casalog.post(message='\nEBs :', priority='INFO')
+        for EB in self.EB_dict.values() :
+            casalog.post(message=f'{EB}', priority='INFO')
+
+        ######################################## 
+        
+        self.report_check_stats = ''
+        self.failed_check_stats = ''
+
+        for image_file_name in image_file_name_list : 
+
+            # Initialised check_stats_report as an empty dictionary.         
+            test_dict[self.test_name]['Statistics Check - '+image_file_name] = {} 
+
+            new_stats = new_stats_dict[image_file_name]
+            failed_test_results = []
+
+            # For Combined report for each image. 
+            report_check_stats_currentImage = ''
+
+            ####################
+
+            casalog.post(message="\n---------------------\n", priority='INFO')
+            casalog.post(message=f"Comparison of stats for {image_file_name} :\n", priority='INFO')   
+            casalog.post(message="---------------------\n", priority='INFO')
+   
+            for key in stats_dict[image_file_name].keys() :
+                
+                if key in ['maxpos', 'minpos',] :
+
+                    if stats_dict[image_file_name][key] == str(new_stats[key]) :
+                    
+                        # Setting manually to the format of th.check_val output 
+                        report = "[ {} ] {} is {} ( {} : should be {}, Exact: True )\n".format('check_val', key, str(new_stats[key]), TestHelpers().verdict(True), str(stats_dict[image_file_name][key]) )
+                        report_check_stats_currentImage = report_check_stats_currentImage + report 
+                        
+                        casalog.post(message=f"  Passed test for {key}.\n", priority='INFO')                        
+                        
+                    else : 
+                        # Setting manually the format of th.check_val  
+                        report = "[ {} ] {} is {} ( {} : should be {}, Exact: True )\n".format('check_val', key, str(new_stats[key]), TestHelpers().verdict(False), str(stats_dict[image_file_name][key]) )
+                        report_check_stats_currentImage = report_check_stats_currentImage + report 
+                        
+                        casalog.post(message=f"  FAILED test for {key}.\n", priority='INFO')
+                        failed_test_results.append(key)
+
+                elif key in ['flux', 'max', 'mean', 'medabsdevmed', 'median', 'min', 'npts', 'q1', 'q3', 'quartile', 'rms', 'sigma', 'sum', 'sumsq'] : 
+                   
+                    status, report = th.check_val(new_stats[key], stats_dict[image_file_name][key], exact=False, epsilon=self.tolerance, valname=key)
+                    report_check_stats_currentImage = report_check_stats_currentImage + report 
+
+                    if status == True :
+                        casalog.post(message=f"  Passed test for {key}.\n", priority='INFO')
+                    else : 
+                        casalog.post(message=f"  FAILED test for {key}.\n", priority='INFO')
+                        failed_test_results.append(key)
+
+            ####################
+       
+            if failed_test_results == [] :
+                casalog.post(message="---------------------\n=> All stats match.\n---------------------\n\n", priority='INFO')
+            else : 
+                casalog.post(message="---------------------\n=> All stats did NOT match.\n", priority='INFO')
+                casalog.post(message="The following do not match :\n", priority='INFO')
+                for k in failed_test_results :
+                    casalog.post(message="---\n", priority='INFO')
+                    casalog.post(message=f"Old {k} : {stats_dict[image_file_name][k]}\n", priority='INFO')
+                    casalog.post(message=f"New {k} : {new_stats[k][0]}\n", priority='INFO')
+                    #casalog.post(message="---\n", priority='INFO')
+                casalog.post(message="---------------------\n\n", priority='INFO')
+
+            ####################
+
+            # Added the key, value pair to check_stats_report dictionary. 
+            test_dict[self.test_name]['Statistics Check - '+image_file_name] = report_check_stats_currentImage 
+
+
+            # Get the failed results for each image (some formatting added)  
+            failed_check_stats_currentImage = self.filter_report(str(report_check_stats_currentImage)) 
+            if failed_check_stats_currentImage[2] != '0' :    # format like this if more than 0 failures 
+                failed_check_stats_currentImage = '\n<b><i>#. Statistics - '+image_file_name+':</i></b>'+failed_check_stats_currentImage+'\n'
+            elif failed_check_stats_currentImage[2] == '0' :  # format like this if 0 failures. basically removing extra \n here. 
+                failed_check_stats_currentImage = '\n<b><i>#. Statistics - '+image_file_name+':</i></b>'+failed_check_stats_currentImage[1:]+'\n'
+
+
+            # Combine reports of all images into one string  
+            self.report_check_stats = self.report_check_stats + report_check_stats_currentImage
+            # Combine failed results of all images into one string 
+            self.failed_check_stats = self.failed_check_stats + failed_check_stats_currentImage 
+
+            ####################
+
+        add_to_dict(self, output = test_dict, dataset = 'MOUS__uid://A001/X14c2/X104')
+
+        self.status_check_stats = th.check_final(pstr = self.report_check_stats)      
+
+        ########################################
+
+        checkStats_endTime=time.perf_counter()
+
+        ######################################## 
+
+        times_recorded     = [startTime, calib_EB01_Xb5b3_endTime,
+                                         calib_EB02_X7f34_endTime,
+                                         imaging_endTime,
+                                         checkStats_endTime]
+
+        casalog.post(message='\n----------------------------------------\n\n', priority='INFO')
+        casalog.post(message='Total clock time was: '+str(datetime.timedelta(seconds=times_recorded[-1]-times_recorded[0])), priority='INFO')
+        casalog.post(message='\n\n----------------------------------------\n', priority='INFO')
+
+        casalog.post(message=f"\n {self.EB_dict['EB01']} Calibration : ", priority='INFO')
+        casalog.post(message=str(datetime.timedelta(seconds=times_recorded[1]-times_recorded[0])), priority='INFO')
+
+        casalog.post(message=f"\n {self.EB_dict['EB02']} Calibration : ", priority='INFO')
+        casalog.post(message=str(datetime.timedelta(seconds=times_recorded[2]-times_recorded[1])), priority='INFO')
+
+        casalog.post(message=f"\n Imaging : ", priority='INFO')
+        casalog.post(message=str(datetime.timedelta(seconds=times_recorded[3]-times_recorded[2])), priority='INFO')
+
+        casalog.post(message=f"\n Checking Stats : ", priority='INFO')
+        casalog.post(message=str(datetime.timedelta(seconds=times_recorded[4]-times_recorded[3])), priority='INFO')
+
+
+        casalog.post(message='\n\n----------------------------------------\n', priority='INFO')
+
+        casalog.post(message='\n\n\n********* End of stakeholder test for MOUS uid://A001/X14c2/X104 *********\n', priority='INFO')
+        casalog.post(message='##########################################', priority='INFO')
+       
+        #===================================================================
+        #
+        # End of code to check stats of generated images/cubes. 
+        #
+        ####################################################################
+
+
+        # Combine status of all steps (i.e. calibration, imaging, checking stats, etc ...) 
+        self.status_combined = all([self.status_calibration_EB01, 
+                                    self.status_calibration_EB02, 
+                                    self.status_check_stats,])  
+        # Combine failed string of all steps 
+        self.failed_combined = (self.failed_calibration_EB01 + 
+                                self.failed_calibration_EB02 + 
+                                self.failed_check_stats)
+
+        self.assertTrue(self.status_combined, msg = self.failed_combined)
 
     ############################################################################
     ############################################################################
@@ -411,38 +404,39 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         #
         # Beginning of calibration code for this EB, generated via 
         # MDR QA2 script generator.
-        # Generated using CASA 6.5.4 Pipeline version here.  
+        # Generated using CASA 6.6.1 Pipeline version here.  
         # 
-        # If and when a new MDR script is generated, then the new generated 
-        # calibration script for this EB can simply be copy-pasted in place
-        # of this code block. 
-        # And just comment out these lines somewhere in the code :
-        #   - Lines which check for the version of CASA 
-        #   - Lines which have something like 'applyonly', because they use 
-        #     the external 'analysisUtils'/aU. 
-        #   - Maybe any other line, if they use 'analysisUtils'/aU 
-        #
+        # The following changes have been made to the MDR script :
+        #   -> Commented out these lines somewhere in the code :
+        #       -> Lines which check for the version of CASA 
+        #       -> Lines which have something like 'applyonly', because they  
+        #          use the external 'analysisUtils'/aU. 
+        #       -> Maybe any other line, if they use 'analysisUtils'/aU 
+        #   -> External codeblock(s) added have been marked as : 
+        #       -----Added separately to MDR script----- 
+        #       -> This does not interfere with the code, but only checks 
+        #          some values. 
         #===================================================================
 
 
     def _calibration_EB01_Xb5b3(self) :
-    
+
         # ALMA Data Reduction Script
         
-        # Created using $Id: almaqa2csg.py,v 2.18 2025/03/05 08:14:59 dpetry Exp $
+        # Created using $Id: almaqa2csg.py,v 2.15 2024/08/23 15:17:48 dpetry Exp $
         
         thesteps = []
         step_title = {0: 'Import of the ASDM',
-                  1: 'listobs',
-                  2: 'A priori flagging',
-                  3: 'Generation of the Tsys cal table',
-                  4: 'Generation of the Sky cal table',
-                  5: 'Create caltable to convert the science target units from Kelvin to Jansky',
-                  6: 'Do initial flagging',
-                  7: 'Calibration of the data into Janskys',
-                  8: 'Correction of residual atmospheric features (sdatmcor)',
-                  9: 'Subtracting the baseline',
-                  10: 'Split and concatenation'}
+                      1: 'listobs',
+                      2: 'A priori flagging',
+                      3: 'Generation of the Tsys cal table',
+                      4: 'Generation of the Sky cal table',
+                      5: 'Create caltable to convert the science target units from Kelvin to Jansky',
+                      6: 'Do initial flagging',
+                      7: 'Calibration of the data into Janskys',
+                      8: 'Correction of residual atmospheric features (sdatmcor)',
+                      9: 'Subtracting the baseline',
+                      10: 'Split and concatenation'}
         
         #if 'applyonly' not in globals(): applyonly = False
         try:
@@ -465,9 +459,8 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         
         #if applyonly != True: es = aU.stuffForScienceDataReduction()
         
-        
-        #if re.search('^6.5.4', '.'.join([str(i) for i in casalith.version()[:-1]])) == None:
-        #  sys.exit('ERROR: PLEASE USE THE SAME VERSION OF CASA THAT YOU USED FOR GENERATING THE SCRIPT: 6.5.4')
+        #if re.search('^6.6.1', '.'.join([str(i) for i in casalith.version()[:-1]])) == None:
+        #  sys.exit('ERROR: PLEASE USE THE SAME VERSION OF CASA THAT YOU USED FOR GENERATING THE SCRIPT: 6.6.1')
         
         
         # CALIBRATE_AMPLI: 
@@ -503,6 +496,26 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         
           if os.path.exists('uid___A002_Xedbc85_Xb5b3.ms') == False:
             importasdm('uid___A002_Xedbc85_Xb5b3', asis='Antenna Station Receiver Source CalAtmosphere CalWVR CorrelatorMode SBSummary', bdfflags=True, lazy=False, process_caldevice=False, with_pointing_correction=True)
+          #if applyonly != True: es.fixForCSV2555('uid___A002_Xedbc85_Xb5b3.ms')
+
+
+
+        #####--------------------------------------------------------------#####
+        #####----------------Added separately to MDR script----------------#####
+                
+        flags_importasdm = flagdata(vis=self.EB_dict['EB01']+'.ms', mode='summary', name='after-mystep0-importasdm')
+        #
+        casalog.post(message='after-mystep0-importasdm '+'flags_importasdm', priority='INFO')
+        #
+        # Check the total visibilities
+        _, report_mystep0 = th.check_val(flags_importasdm['total'], 
+                                         self.exp_calib_stats["calibration_EB01_Xb5b3"]["exp_total_vis"],
+                                         exact=True, 
+                                         valname='total_visibilities') 
+        #####--------------------------------------------------------------#####
+        #####--------------------------------------------------------------#####
+
+
         
         # listobs
         mystep = 1
@@ -515,9 +528,9 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
             listfile = 'uid___A002_Xedbc85_Xb5b3.ms.listobs')
           
           #if applyonly != True:
-            #aU.getTPSampling(vis = 'uid___A002_Xedbc85_Xb5b3.ms', showplot = True, plotfile = 'uid___A002_Xedbc85_Xb5b3.ms.sampling.png')
-            #for i in ['PM01', 'PM03']:
-              #aU.getTPSampling(vis = 'uid___A002_Xedbc85_Xb5b3.ms', antenna = i, showplot = True, plotfile = 'uid___A002_Xedbc85_Xb5b3.ms.sampling.'+i+'.png')
+          #  aU.getTPSampling(vis = 'uid___A002_Xedbc85_Xb5b3.ms', showplot = True, plotfile = 'uid___A002_Xedbc85_Xb5b3.ms.sampling.png')
+          #  for i in ['PM01', 'PM03']:
+          #    aU.getTPSampling(vis = 'uid___A002_Xedbc85_Xb5b3.ms', antenna = i, showplot = True, plotfile = 'uid___A002_Xedbc85_Xb5b3.ms.sampling.'+i+'.png')
         
         # A priori flagging
         mystep = 2
@@ -605,6 +618,23 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
             spw = '19:0~31;992~1023,21:0~31;992~1023,23:0~31;992~1023')
           
           
+
+        #####--------------------------------------------------------------#####
+        #####----------------Added separately to MDR script----------------#####
+        
+        flags_initial = flagdata(vis=self.EB_dict['EB01']+'.ms', mode='summary', name='after-mystep6-initial_flagging')
+        #
+        casalog.post(message='after-mystep6-initial_flagging '+'flags_initial', priority='INFO')
+        #
+        # Check the total visibilities
+        _, report_mystep6 = th.check_val(flags_initial['flagged'], 
+                                         self.exp_calib_stats["calibration_EB01_Xb5b3"]["exp_flags"]["flags_initial"],
+                                         exact=True, 
+                                         valname='flags_initial')
+        #####--------------------------------------------------------------#####
+        #####--------------------------------------------------------------#####
+
+
         
         # Calibration of the data into Janskys
         mystep = 7
@@ -678,7 +708,31 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
           os.system('rm -Rf uid___A002_Xedbc85_Xb5b3.ms.cal')
           
           os.system('cp -Rf uid___A002_Xedbc85_Xb5b3.ms.bl uid___A002_Xedbc85_Xb5b3.ms.cal')
+          
 
+
+        #####--------------------------------------------------------------#####
+        #####----------------Added separately to MDR script----------------#####
+
+        report = report_mystep0 + report_mystep6 
+
+        test_dict[self.test_name]['Calibration Check - '+self.EB_dict['EB01']] = report
+        
+        self.failed_calibration_EB01 = self.filter_report(str(report)) 
+        #
+        if self.failed_calibration_EB01[2] != '0' :    # format like this if more than 0 failures 
+            self.failed_calibration_EB01 = '\n<b><i>#. Calibration '+self.EB_dict['EB01']+':</i></b>'+self.failed_calibration_EB01+'\n'
+        elif self.failed_calibration_EB01[2] == '0' :  # format like this if 0 failures. basically removing extra \n here.  
+            self.failed_calibration_EB01 = '\n<b><i>#. Calibration '+self.EB_dict['EB01']+':</i></b>'+self.failed_calibration_EB01[1:]+'\n'
+        
+        self.status_calibration_EB01 = th.check_final(pstr = report)
+        
+        self.assertTrue(self.status_calibration_EB01, msg = self.failed_calibration_EB01)
+
+        #####--------------------------------------------------------------#####
+        #####--------------------------------------------------------------#####
+          
+        
         #===================================================================
         #
         #               End of calibration code for this EB. 
@@ -695,38 +749,40 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         #
         # Beginning of calibration code for this EB, generated via 
         # MDR QA2 script generator.
-        # Generated using CASA 6.5.4 Pipeline version here.  
+        # Generated using CASA 6.6.1 Pipeline version here.  
         # 
-        # If and when a new MDR script is generated, then the new generated 
-        # calibration script for this EB can simply be copy-pasted in place
-        # of this code block. 
-        # And just comment out these lines somewhere in the code :
-        #   - Lines which check for the version of CASA 
-        #   - Lines which have something like 'applyonly', because they use 
-        #     the external 'analysisUtils'/aU. 
-        #   - Maybe any other line, if they use 'analysisUtils'/aU 
-        #
+        # The following changes have been made to the MDR script :
+        #   -> Commented out these lines somewhere in the code :
+        #       -> Lines which check for the version of CASA 
+        #       -> Lines which have something like 'applyonly', because they  
+        #          use the external 'analysisUtils'/aU. 
+        #       -> Maybe any other line, if they use 'analysisUtils'/aU 
+        #   -> External codeblock(s) added have been marked as : 
+        #       -----Added separately to MDR script----- 
+        #       -> This does not interfere with the code, but only checks 
+        #          some values. 
         #===================================================================
 
 
     def _calibration_EB02_X7f34(self) :
 
+
         # ALMA Data Reduction Script
         
-        # Created using $Id: almaqa2csg.py,v 2.18 2025/03/05 08:14:59 dpetry Exp $
+        # Created using $Id: almaqa2csg.py,v 2.15 2024/08/23 15:17:48 dpetry Exp $
         
         thesteps = []
         step_title = {0: 'Import of the ASDM',
-                  1: 'listobs',
-                  2: 'A priori flagging',
-                  3: 'Generation of the Tsys cal table',
-                  4: 'Generation of the Sky cal table',
-                  5: 'Create caltable to convert the science target units from Kelvin to Jansky',
-                  6: 'Do initial flagging',
-                  7: 'Calibration of the data into Janskys',
-                  8: 'Correction of residual atmospheric features (sdatmcor)',
-                  9: 'Subtracting the baseline',
-                  10: 'Split and concatenation'}
+                      1: 'listobs',
+                      2: 'A priori flagging',
+                      3: 'Generation of the Tsys cal table',
+                      4: 'Generation of the Sky cal table',
+                      5: 'Create caltable to convert the science target units from Kelvin to Jansky',
+                      6: 'Do initial flagging',
+                      7: 'Calibration of the data into Janskys',
+                      8: 'Correction of residual atmospheric features (sdatmcor)',
+                      9: 'Subtracting the baseline',
+                      10: 'Split and concatenation'}
         
         #if 'applyonly' not in globals(): applyonly = False
         try:
@@ -749,9 +805,8 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         
         #if applyonly != True: es = aU.stuffForScienceDataReduction()
         
-        
-        #if re.search('^6.5.4', '.'.join([str(i) for i in casalith.version()[:-1]])) == None:
-        #  sys.exit('ERROR: PLEASE USE THE SAME VERSION OF CASA THAT YOU USED FOR GENERATING THE SCRIPT: 6.5.4')
+        #if re.search('^6.6.1', '.'.join([str(i) for i in casalith.version()[:-1]])) == None:
+        #  sys.exit('ERROR: PLEASE USE THE SAME VERSION OF CASA THAT YOU USED FOR GENERATING THE SCRIPT: 6.6.1')
         
         
         # CALIBRATE_AMPLI: 
@@ -787,6 +842,26 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         
           if os.path.exists('uid___A002_Xf3e416_X7f34.ms') == False:
             importasdm('uid___A002_Xf3e416_X7f34', asis='Antenna Station Receiver Source CalAtmosphere CalWVR CorrelatorMode SBSummary', bdfflags=True, lazy=False, process_caldevice=False, with_pointing_correction=True)
+          #if applyonly != True: es.fixForCSV2555('uid___A002_Xf3e416_X7f34.ms')
+
+
+
+        #####--------------------------------------------------------------#####
+        #####----------------Added separately to MDR script----------------#####
+                
+        flags_importasdm = flagdata(vis=self.EB_dict['EB02']+'.ms', mode='summary', name='after-mystep0-importasdm')
+        #
+        casalog.post(message='after-mystep0-importasdm '+'flags_importasdm', priority='INFO')
+        #
+        # Check the total visibilities
+        _, report_mystep0 = th.check_val(flags_importasdm['total'], 
+                                         self.exp_calib_stats["calibration_EB02_X7f34"]["exp_total_vis"],
+                                         exact=True, 
+                                         valname='total_visibilities') 
+        #####--------------------------------------------------------------#####
+        #####--------------------------------------------------------------#####
+
+
         
         # listobs
         mystep = 1
@@ -799,9 +874,9 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
             listfile = 'uid___A002_Xf3e416_X7f34.ms.listobs')
           
           #if applyonly != True:
-            #aU.getTPSampling(vis = 'uid___A002_Xf3e416_X7f34.ms', showplot = True, plotfile = 'uid___A002_Xf3e416_X7f34.ms.sampling.png')
-            #for i in ['PM01', 'PM02', 'PM04']:
-              #aU.getTPSampling(vis = 'uid___A002_Xf3e416_X7f34.ms', antenna = i, showplot = True, plotfile = 'uid___A002_Xf3e416_X7f34.ms.sampling.'+i+'.png')
+          #  aU.getTPSampling(vis = 'uid___A002_Xf3e416_X7f34.ms', showplot = True, plotfile = 'uid___A002_Xf3e416_X7f34.ms.sampling.png')
+          #  for i in ['PM01', 'PM02', 'PM04']:
+          #    aU.getTPSampling(vis = 'uid___A002_Xf3e416_X7f34.ms', antenna = i, showplot = True, plotfile = 'uid___A002_Xf3e416_X7f34.ms.sampling.'+i+'.png')
         
         # A priori flagging
         mystep = 2
@@ -889,6 +964,23 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
             spw = '19:0~31;992~1023,21:0~31;992~1023,23:0~31;992~1023')
           
           
+
+        #####--------------------------------------------------------------#####
+        #####----------------Added separately to MDR script----------------#####
+        
+        flags_initial = flagdata(vis=self.EB_dict['EB02']+'.ms', mode='summary', name='after-mystep6-initial_flagging')
+        #
+        casalog.post(message='after-mystep6-initial_flagging '+'flags_initial', priority='INFO')
+        #
+        # Check the total visibilities
+        _, report_mystep6 = th.check_val(flags_initial['flagged'], 
+                                         self.exp_calib_stats["calibration_EB02_X7f34"]["exp_flags"]["flags_initial"],
+                                         exact=True, 
+                                         valname='flags_initial')
+        #####--------------------------------------------------------------#####
+        #####--------------------------------------------------------------#####
+
+
         
         # Calibration of the data into Janskys
         mystep = 7
@@ -963,6 +1055,30 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
           
           os.system('cp -Rf uid___A002_Xf3e416_X7f34.ms.bl uid___A002_Xf3e416_X7f34.ms.cal')
 
+
+
+        #####--------------------------------------------------------------#####
+        #####----------------Added separately to MDR script----------------#####
+
+        report = report_mystep0 + report_mystep6
+        
+        test_dict[self.test_name]['Calibration Check - '+self.EB_dict['EB02']] = report 
+        
+        self.failed_calibration_EB02 = self.filter_report(str(report)) 
+        #
+        if self.failed_calibration_EB02[2] != '0' :    # format like this if more than 0 failures 
+            self.failed_calibration_EB02 = '\n<b><i>#. Calibration '+self.EB_dict['EB02']+':</i></b>'+self.failed_calibration_EB02+'\n'
+        elif self.failed_calibration_EB02[2] == '0' :  # format like this if 0 failures. basically removing extra \n here.   
+            self.failed_calibration_EB02 = '\n<b><i>#. Calibration '+self.EB_dict['EB02']+':</i></b>'+self.failed_calibration_EB02[1:]+'\n'
+
+        self.status_calibration_EB02 = th.check_final(pstr = report)
+        
+        self.assertTrue(self.status_calibration_EB02, msg = self.failed_calibration_EB02)
+
+        #####--------------------------------------------------------------#####
+        #####--------------------------------------------------------------#####
+
+          
         #===================================================================
         #
         #               End of calibration code for this EB. 
@@ -979,17 +1095,18 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         #
         # Beginning of imaging code for this MOUS, generated via 
         # MDR QA2 script generator.
-        # Generated using CASA 6.5.4 Pipeline version here.  
+        # Generated using CASA 6.6.1 Pipeline version here.  
         # 
-        # If and when a new MDR script is generated, then the new generated 
-        # calibration script for this EB can simply be copy-pasted in place
-        # of this code block. 
-        # And just comment out these lines somewhere in the code :
-        #   - Lines which check for the version of CASA 
-        #   - Lines which have something like 'applyonly', because they use 
-        #     the external 'analysisUtils'/aU. 
-        #   - Maybe any other line, if they use 'analysisUtils'/aU 
-        #
+        # The following changes have been made to the MDR script :
+        #   -> Commented out these lines somewhere in the code :
+        #       -> Lines which check for the version of CASA 
+        #       -> Lines which have something like 'applyonly', because they  
+        #          use the external 'analysisUtils'/aU. 
+        #       -> Maybe any other line, if they use 'analysisUtils'/aU 
+        #   -> External codeblock(s) added have been marked as : 
+        #       -----Added separately to MDR script----- 
+        #       -> This does not interfere with the code, but only checks 
+        #          some values. 
         #===================================================================
 
 
@@ -998,15 +1115,15 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         # ALMA Data Reduction Script
         
         # SD Imaging
-        # Created using $Id: almaqa2csg.py,v 2.18 2025/03/05 08:14:59 dpetry Exp $
+        # Created using $Id: almaqa2csg.py,v 2.15 2024/08/23 15:17:48 dpetry Exp $
         
         thesteps = []
         step_title = {0: 'Define the calibrated datasets',
-                  1: 'Define the imaging parameters',
-                  2: 'Image the Science Target',
-                  3: 'Correct the brightness unit in the image header',
-                  4: 'Add Restoring Beam Header Information to the Science Image',
-                  5: 'Export images to fits'}
+                      1: 'Define the imaging parameters',
+                      2: 'Image the Science Target',
+                      3: 'Correct the brightness unit in the image header',
+                      4: 'Add Restoring Beam Header Information to the Science Image',
+                      5: 'Export images to fits'}
         
         #if 'applyonly' not in globals(): applyonly = False
         try:
@@ -1027,8 +1144,8 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
         # only steps 2, 3, and 4
         # Setting mysteps = [] will make it execute all steps.
         
-        #if re.search('^6.5.4', '.'.join([str(i) for i in casalith.version()[:-1]])) == None:
-        #  sys.exit('ERROR: PLEASE USE THE SAME VERSION OF CASA THAT YOU USED FOR GENERATING THE SCRIPT: 6.5.4')
+        #if re.search('^6.6.1', '.'.join([str(i) for i in casalith.version()[:-1]])) == None:
+        #  sys.exit('ERROR: PLEASE USE THE SAME VERSION OF CASA THAT YOU USED FOR GENERATING THE SCRIPT: 6.6.1')
         
         
         # Define the calibrated datasets
@@ -1059,16 +1176,16 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
           blspwmap = {'17': '0', '19': '1', '21': '2', '23': '3'}
           
           myimagenames = {'17': '_sci.spw17.cube.I.manual',
-                      '19': '_sci.spw19.cube.I.manual',
-                      '21': '_sci.spw21.cube.I.manual',
-                      '23': '_sci.spw23.cube.I.manual',
-                      }
+                          '19': '_sci.spw19.cube.I.manual',
+                          '21': '_sci.spw21.cube.I.manual',
+                          '23': '_sci.spw23.cube.I.manual',
+                          }
           
           myfields = {'1': 'M83',
-                  }
+                      }
           
           mymaxsizes = {'1': 271.0,
-                    }
+                        }
           
         
         # Image the Science Target
@@ -1077,6 +1194,8 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
           casalog.post('Step '+str(mystep)+' '+step_title[mystep],'INFO')
           print('\nStep '+str(mystep)+' '+step_title[mystep])
         
+          import os
+          
           # the values below were calculated assuming fwhmfactor = 1.13
           
           theorybeam = {}
@@ -1087,10 +1206,10 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
           
           # the values below were calculated assuming cell = theorybeam[spw]/9.0
           sfbeam = {}
-          sfbeam['17'] = 13.259506904737302 # mean freq = 491.25777732902793
-          sfbeam['19'] = 13.290271868568846 # mean freq = 490.11227732904837
-          sfbeam['21'] = 13.620964735794205 # mean freq = 477.8622811437458
-          sfbeam['23'] = 13.572768699262467 # mean freq = 479.6262933418295
+          sfbeam['17'] = 13.259506904738947 # mean freq = 491.25777732902793
+          sfbeam['19'] = 13.290271868569667 # mean freq = 490.11227732904837
+          sfbeam['21'] = 13.62096473579382 # mean freq = 477.8622811437458
+          sfbeam['23'] = 13.572768699262463 # mean freq = 479.6262933418295
           
           for myfieldid in myfields.keys():
           
@@ -1103,7 +1222,7 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
           
               imsize += (imsize % 2)
           
-              sdimaging(infiles = msNames,
+              tsdimaging(infiles = msNames,
                 field = myfields[myfieldid],
                 spw = blspwmap[spw],
                 mode = 'channel',
@@ -1115,6 +1234,8 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
                 cell = str(cell)+'arcsec',
                 overwrite = True,
                 outfile = myfields[myfieldid]+myimagenames[spw])
+          
+              os.system('mv '+myfields[myfieldid]+myimagenames[spw]+'.image '+myfields[myfieldid]+myimagenames[spw])
           
           
         
@@ -1166,6 +1287,7 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
           
               exportfits(imagename = myfields[myfieldid]+myimagenames[spw],
                 fitsimage = myfields[myfieldid]+myimagenames[spw]+'.fits')
+          
 
         #===================================================================
         #
@@ -1178,11 +1300,7 @@ class test_stk_almaSD_mousX104(unittest.TestCase) :
 
 
 
-
-   
-#def suite():
-#    return [test_stk_almaSD_mousX104]
-
-
 if __name__ == '__main__':
     unittest.main()
+
+
