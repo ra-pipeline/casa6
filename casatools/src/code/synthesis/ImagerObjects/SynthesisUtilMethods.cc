@@ -1920,7 +1920,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void SynthesisParamsImage::fromRecord(const casacore::Record &inrec) {
     fromRecord(inrec, false);
   }
-// here
+
   void SynthesisParamsImage::fromRecord(const Record &inrec, const bool isSingleDish) {
     setDefaults();
     String err("");
@@ -2394,7 +2394,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     verify(false);
   }
-  
+
   String SynthesisParamsImage::verify(const bool isSingleDish) const
   {
     LogIO os;
