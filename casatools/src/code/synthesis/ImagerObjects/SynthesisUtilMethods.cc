@@ -1921,7 +1921,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     fromRecord(inrec, false);
   }
 
-  void SynthesisParamsImage::fromRecord(const Record &inrec, const bool isSingleDish) {
+  void SynthesisParamsImage::fromRecord(const casacore::Record &inrec, const bool isSingleDish) {
     setDefaults();
     String err("");
     LogIO os(LogOrigin("SynthesisParamsImage", "fromRecord"));
