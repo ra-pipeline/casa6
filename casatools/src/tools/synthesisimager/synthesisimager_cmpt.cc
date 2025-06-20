@@ -245,7 +245,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
     gpars.fromRecord( *grecpars );
 
     if (gpars.gridder == "singledish")
-      ipars.fromRecord(*irecpars, true);
+      ipars.fromRecord(*irecpars, True);
     else
       ipars.fromRecord(*irecpars);
 

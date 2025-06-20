@@ -1918,10 +1918,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   void SynthesisParamsImage::fromRecord(const casacore::Record &inrec) {
-    fromRecord(inrec, false);
+    fromRecord(inrec, False);
   }
 
-  void SynthesisParamsImage::fromRecord(const casacore::Record &inrec, const bool isSingleDish) {
+  void SynthesisParamsImage::fromRecord(const casacore::Record &inrec,
+                                        const casacore::Bool isSingleDish) {
     setDefaults();
     String err("");
     LogIO os(LogOrigin("SynthesisParamsImage", "fromRecord"));
@@ -2392,10 +2393,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   String SynthesisParamsImage::verify() const
   {
-    verify(false);
+    verify(False);
   }
 
-  String SynthesisParamsImage::verify(const bool isSingleDish) const
+  String SynthesisParamsImage::verify(const casacore::Bool isSingleDish) const
   {
     LogIO os;
     String err;

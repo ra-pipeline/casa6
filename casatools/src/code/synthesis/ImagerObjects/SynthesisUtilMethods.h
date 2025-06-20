@@ -270,14 +270,14 @@ public:
     ~SynthesisParamsImage();
 
     void fromRecord(const casacore::Record &inrec) override;
-    void fromRecord(const casacore::Record &inrec, const bool isSingledish); 
+    void fromRecord(const casacore::Record &inrec, const casacore::Bool isSingledish); 
     void setDefaults();
 
     //need to explicitly declare an = operator if private variables contains arrays
     SynthesisParamsImage& operator=(const SynthesisParamsImage& other);
   
     casacore::String verify() const override;
-    casacore::String verify(const bool isSingledish) const;
+    casacore::String verify(const casacore::Bool isSingledish) const;
     casacore::Record toRecord()const ;
 
   
