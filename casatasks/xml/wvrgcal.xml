@@ -115,7 +115,7 @@
 
       <param type="double" name="discflagthresh"><shortdescription>threshold in units of discrepancy MADs above which an antenna is automatically flagged</shortdescription><description>threshold in units of discrepancy MADs above which an antenna is automatically flagged</description>
 
-      <value>5.0</value>
+      <value>8.0</value>
       </param>
 
       <param type="double" name="maxfracantdiscflag"><shortdescription>maximum fraction of antennas automatically flagged when their discrepancy is high.</shortdescription><description>maximum fraction of antennas automatically flagged when their discrepancy is high. If the fraction of antennas with WVRs to be flagged exceeds this number, none are flagged and only a warning is issued.</description>
@@ -246,7 +246,8 @@ can be controlled via the parameters discflagthresh and maxfracantdiscflag.
                  default: 0.8
 
   discflagthresh -- threshold in units of discrepancy MADs above which an antenna is automatically flagged
-                 default: 5.0
+		    default: 8.0
+  
   maxfracantdiscflag -- maximum fraction of antennas automatically flagged when their discrepancy is high.
                         If the fraction of antennas with WVRs to be flagged exceeds this number,
                         none are flagged and only a warning is issued.

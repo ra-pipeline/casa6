@@ -91,7 +91,7 @@ def wvrgcal(vis=None, caltable=None, toffset=None, segsource=None,
 			 default: 0.8
 
           discflagthresh -- threshold in units of discrepancy MADs above which an antenna is automatically flagged
-                         default: 5.0
+                         default: 8.0
 
           maxfracantdiscflag -- maximum fraction of antennas automatically flagged when their discrepancy is high.
                                 If the fraction of antennas with WVRs to be flagged exceeds this number, none are 

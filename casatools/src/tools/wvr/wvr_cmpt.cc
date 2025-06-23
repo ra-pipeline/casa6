@@ -1257,19 +1257,12 @@ namespace casac {
 
 	  if(iterations<2 || problemAntReitered){ // check if antennas should be flagged because of high Disc values
 	    // compute median of pathDisc and the Median Absolute Deviation
-	    //v1//casacore::ClassicalStatistics<double, std::vector<double>::const_iterator, std::vector<bool>::const_iterator> cs;
-	    //v1//cs.addData(pathDisc.begin(), pathDisc.size());
-	    casacore::Vector<double> pathDiscV(pathDisc);
-	    casacore::ArrayLattice<double> latt(pathDiscV);
-	    casacore::SubLattice<double> subLatt(latt);
-	    casacore::LatticeStatistics<double> stats(subLatt);
-	    casacore::Array<double> median, medabsdevmed;
-	    stats.getStatistic(median, casacore::LatticeStatsBase::MEDIAN, false);
-	    stats.getStatistic(medabsdevmed, casacore::LatticeStatsBase::MEDABSDEVMED, false);
-	    //v1//double pathDiscMedian = cs.getMedian();
-	    //v1//double pathDiscMAD = cs.getMedianAbsDevMed();
-	    double pathDiscMedian = *median.begin();
-	    double pathDiscMAD = *medabsdevmed.begin();
+	    casacore::ClassicalStatistics<double, std::vector<double>::const_iterator, std::vector<bool>::const_iterator> cs;
+	    cs.addData(pathDisc.begin(), pathDisc.size());
+
+	    double pathDiscMedian = cs.getMedian();
+	    double pathDiscMAD = cs.getMedianAbsDevMed();
+
 	    std::cout << "PathDisc Median (um) " << pathDiscMedian*1E6 << ", MAD (um) " << pathDiscMAD*1E6 << std::endl;
 	    
 	    std::set<int> pathDiscBadAnts; 
