@@ -493,7 +493,6 @@ Compile and install with cmake (you might change the build directory or the make
     # Note: we use '/opt/local/include' as location where to find the WCSLIB includes.
     $ PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig cmake \
          -DCMAKE_CXX_FLAGS="-ffp-contract=off -isystem /opt/local/include" \
-         -DCMAKE_SHARED_LINKER_FLAGS="-L /opt/local/lib -lgsl -lgslcblas -L /opt/casa/03/lib -lgsl -lgslcblas" \
          -DCMAKE_INSTALL_PREFIX=$CASAINSTALL \
          -DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=$CASAINSTALL \
          -DCMAKE_CXX_FLAGS="-isystem /opt/local/include" \
@@ -815,3 +814,52 @@ CASA 6 currently includes:
   2. casafeather
   3. casalogger
   4. casaplotserver
+
+## Code coverage
+
+It is possible to build CASA with coverage instrumentation enabled as part of the build, and then measure the line coverage of tests across the python binding. This procedure has been implemented as a [bamboo job](https://open-bamboo.nrao.edu/browse/CASASPECS-CMAKECOV) following CAS-14220. Here is a description of the steps required to reproduce this in a local developer build.
+
+### Changes to casacpp cmake command
+
+In order to enable [gcov](https://gcc.gnu.org/onlinedocs/gcc/Gcov-Intro.html) in builds, it is required to add the special option `--coverage` to gcc. The options `-shared` and `-fPIC` are also used. In addition, linking to the `gcov` library should be done. These steps can be accomplished by adding the following statements to casatools/src/code/CMakeLists.txt:
+```
+add_compile_options(-shared -fPIC --coverage)
+link_libraries(gcov)
+```
+It is important to note that these options will only yield useful results if the build type is set to Debug, which turns off optimizations and lets the line-by-line coverage be calculated accurately. This can be accomplished by adding the following argument to the casacpp cmake call at $build_root/casa6/casatools/src/code:
+```
+-DCMAKE_BUILD_TYPE=Debug
+```
+These changes are exposed in the automated build scripts (of the casa-build-utils repository) via the use of a keyword `-DUSE_GCOV=ON`. This method of adding coverage instrumentation to casacpp has also been tested following the makefile build process.
+
+### Generating reports:
+
+In order to verify that coverage was succesfully enabled for a casa build, it can be helpful to verify that the build indeed produced the expected note files which are used to generate reports of the measurement (read more [here](https://gcc.gnu.org/onlinedocs/gcc/Gcov-Data-Files.html)). The presence of these files can be detected using shell commands such as:
+```
+find /my/build/directory/ -name "*.gcno" -printf "%T+ %p\n"
+find /my/build/directory/ -name "*.gcda" -printf "%T+ %p\n"
+```
+The process of coverage measurement followed by the automated bamboo plan is first zero the counters using lcov and its related binaries, then run rests, then generate an HTML report. If trying to do this in a local build, make sure that [https://github.com/linux-test-project/lcov/releases/download/v1.16/lcov-1.16.tar.gz](lcov) has been downloaded, uncompressed, and its executables put somewhere on the PATH, like this:
+```
+cd /tmp
+curl -L -O https://github.com/linux-test-project/lcov/releases/download/v1.16/lcov-1.16.tar.gz
+tar -xzvf lcov-1.16.tar.gz
+cp lcov-1.16/bin/lcov lcov-1.16/bin/gen* /home/casatest/bin/
+export PATH=$PATH:/home/casatest/bin/
+```
+It is now possible to zero out the coverage note files, run tests, and generate an HTML report that includes the changes:
+```
+# zero out the note files
+lcov --directory ./build --zerocounters
+
+# run C++ unit tests, which will induce a change in the coverage note files
+cd /source/casa6/casatools/src/code/build && ctest -T test --output-on-failure
+
+# run all the python task tests, which will induce a change in the coverage note files even across the python binding!
+pytest /source/casa6/casatasks/tests/tasks/
+
+# generate a coverage report from the linked gcno+gcda files
+lcov --directory ./build --capture --output-file casacpp_coverage.info --ignore-errors gcov,source,graph
+genhtml casacpp_coverage.info -o casacpp_coverage.htmlreport --ignore-errors source
+```
+The output of this process (casacpp_coverage.htmlreport) is static HTML which can be loaded into a web browser and examined. Repeating this process after another build will yield a different report that, when compared against the previous one, can demonstrate a measurement of the change in source coverage by addition of tests.

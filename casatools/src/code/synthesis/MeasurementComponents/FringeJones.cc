@@ -170,23 +170,26 @@ public:
     // Sometimes there is Int, sometimes size_t; the following ones are casacore::Int.
     Int
     get_num_data_points() {
+        Int nTotalChans = 0;
         Int nTotalRows = 0;
         for (Int i = 0; i != sdbs.nSDB(); i++) {
-            nTotalRows += sdbs(i).nRows();
+            SolveDataBuffer& s (sdbs(i));
+	    nTotalChans += s.nRows()*s.nChannels();
         }
-        return nTotalRows * sdbs.nChannels();
+        return nTotalChans;
     }
     Int
     get_actual_num_data_points() {
         Int nTotalRows = 0;
+	Int nTotalChans = 0;
         for (Int i = 0; i != sdbs.nSDB(); i++) {
             SolveDataBuffer& s (sdbs(i));
             for (Int irow=0; irow!=s.nRows(); irow++) {
                 if (s.flagRow()(irow)) continue;
-                nTotalRows++;
+		nTotalChans += s.nChannels();
             }
         }
-        return nTotalRows * sdbs.nChannels();
+        return nTotalChans;
     }
     size_t 
     get_data_corr_index(size_t icorr) {
@@ -1810,7 +1813,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         }
     }
     // Copy the results to the second polarisation for combined pols
-    if (corrcomb()=="all") { 
+    if (corrcomb().contains("stokes") ||
+	corrcomb().contains("parallel")) {
         logSink() << "Correlations combined: Copying results to other correlation" << LogIO::POST;
         for (Int iant=0; iant != nAnt(); iant++) {
             for (Int i=0; i !=4; i++) {

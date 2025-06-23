@@ -17,7 +17,6 @@ from casatasks.private.imagerhelpers.imager_base import PySynthesisImager
 from casatasks.private.imagerhelpers.imager_parallel_continuum import PyParallelContSynthesisImager
 from casatasks.private.imagerhelpers.imager_parallel_cube import PyParallelCubeSynthesisImager
 from casatasks.private.imagerhelpers.input_parameters import ImagerParameters
-#from casatasks import imregrid
 from .cleanhelper import write_tclean_history, get_func_params
 from .sdint_helper import *
 from casatools import table
@@ -30,9 +29,7 @@ try:
 except ImportError:
     mpi_available = False
 
-sdintlib = SDINT_helper()
-synu = synthesisutils()
-
+    
 # setup functions
 def setup_imagerObj(paramList=None):
     """
@@ -57,8 +54,7 @@ def setup_imager(imagename, specmode,calcres,calpsf,inparams):
      - Do initialization
      - and run a major cycle
     """
-    # create a local copy of input params dict so that it can be 
-    # modified
+    # create a local copy of input params dict so that it can be modified
     locparams = copy.deepcopy(inparams)
 
     # cube imaging setup 
@@ -69,16 +65,6 @@ def setup_imager(imagename, specmode,calcres,calpsf,inparams):
 
     #casalog.post("local inparams(msname) in setup_imager==",locparams['msname'])
     params = ImagerParameters(**locparams)
-    #params = ImagerParameters(msname=self.vis, field=self.field,spw=self.spw,
-    #                              imagename=imagename,
-    #                              imsize=self.imsize, cell=self.cell, phasecenter=self.phasecenter,
-    #                              weighting=self.weighting,
-    #                              gridder=self.gridder, pblimit=self.pblimit,wprojplanes=self.wprojplanes,
-    #                              specmode='cube',nchan=self.nchan,
-    #                              reffreq=self.reffreq, width=self.width, start=self.start, interpolation=self.interpolation,
-    #                              interactive=self.interactive,
-    #                              deconvolver='hogbom', niter=0,
-    #                              wbawp=True)
 
     ## Major cycle is either PySynthesisImager or PyParallelCubeSynthesisImager
     imagertool = setup_imagerObj(params)
@@ -128,24 +114,12 @@ def setup_imager(imagename, specmode,calcres,calpsf,inparams):
         #    if savemodel != "none":
         #        imagertool.predictModel()
 
-    sdintlib.copy_restoringbeam(fromthis=imagename+'.psf', tothis=imagename+'.residual')
     return imagertool
 
 def setup_deconvolver(imagename,specmode,inparams):
     """
     Cube or MFS minor cycles. 
     """
-    #params = ImagerParameters(msname=self.vis, field=self.field,spw=self.spw,
-    #                          imagename=imagename,
-    #                            imsize=self.imsize, cell=self.cell, phasecenter=self.phasecenter,
-    #                              weighting=self.weighting,
-    #                              gridder=self.gridder, pblimit=self.pblimit,wprojplanes=self.wprojplanes,
-    #                              specmode=self.specmode,nchan=self.nchan,
-    #                              reffreq=self.reffreq, width=self.width, start=self.start, interpolation=self.interpolation,
-    #                              interactive=self.interactive,
-    #                              deconvolver=self.deconvolver, scales=self.scales,nterms=self.nterms,
-    #                              niter=self.niter,cycleniter=self.cycleniter, threshold=self.threshold,
-    #                              mask=self.mask)
     inparams['imagename']=imagename
     params = ImagerParameters(**inparams)
     deconvolvertool = setup_imagerObj(params)
@@ -156,7 +130,7 @@ def setup_deconvolver(imagename,specmode,inparams):
     deconvolvertool.setWeighting()
 
 
-        ### These three should be unncessary.  Need a 'makeimage' method for csys generation. 
+    ### These three should be unncessary.  Need a 'makeimage' method for csys generation. 
     deconvolvertool.makePSF() ## Make this to get a coordinate system
     #deconvolvertool.makeImage('psf', imagename+'.psf')
     deconvolvertool.makePB()  ## Make this to turn .weight into .pb maps
@@ -196,16 +170,10 @@ def setup_sdimaging(template='',output='', inparms=None, sdparms=None):
         sdintlib.checkpsf(sdpsf, template+'.psf') 
 
     ## Regrid the input SD image and PSF cubes to the target coordinate system. 
-    #imregrid(imagename=sdimage, template=template+'.residual',
-    #         output=output+'.residual',overwrite=True,axes=[0,1])
     sdintlib.regridimage(imagename=sdimage, template=template+'.residual', outfile=output+'.residual')
-    #imregrid(imagename=sdimage, template=template+'.residual',
-    #         output=output+'.image',overwrite=True,axes=[0,1])
     sdintlib.regridimage(imagename=sdimage, template=template+'.residual', outfile=output+'.image')
 
     if sdpsf !="":
-        #imregrid(imagename=sdpsf, template=template+'.psf',
-        #         output=output+'.psf',overwrite=True,axes=[0,1])
         sdintlib.regridimage(imagename=sdpsf, template=template+'.psf', outfile=output+'.psf')
     else:
         ## Make an internal sdpsf image if the user has not supplied one. 
@@ -218,51 +186,8 @@ def setup_sdimaging(template='',output='', inparms=None, sdparms=None):
     sdintlib.addmask(inpimage=output+'.residual', pbimage=template+'.pb', pblimit=pblimit)
     sdintlib.addmask(inpimage=output+'.image', pbimage=template+'.pb', pblimit=pblimit)
 
+    sdintlib.deleteTmpFiles()
 
-
-def feather_residual(int_cube, sd_cube, joint_cube, applypb, inparm):
-
-    if applypb==True:
-        ## Take initial INT_dirty image to flat-sky. 
-        sdintlib.modify_with_pb(inpcube=int_cube+'.residual',
-                                    pbcube=int_cube+'.pb',
-                                    cubewt=int_cube+'.sumwt',
-                                chanwt=inparm['chanwt'],
-                                    action='div',
-                                    pblimit=inparm['pblimit'],
-                                    freqdep=True)
-            
-        ## Feather flat-sky INT dirty image with SD image
-    sdintlib.feather_int_sd(sdcube=sd_cube+'.residual',
-                                intcube=int_cube+'.residual',
-                                jointcube=joint_cube+'.residual', ## output
-                                sdgain=inparm['sdgain'],
-                                dishdia=inparm['dishdia'],
-                                usedata=inparm['usedata'],
-                                chanwt = inparm['chanwt'])
-
-    if applypb==True:
-        if inparm['specmode'].count('cube')>0:
-            ## Multiply the new JOINT dirty image by the frequency-dependent PB. 
-            fdep_pb = True
-        else:
-            ## Multiply new JOINT dirty image by a common PB to get the effect of conjbeams. 
-            fdep_pb = False
-        sdintlib.modify_with_pb(inpcube=joint_cube+'.residual',
-                                pbcube=int_cube+'.pb',
-                                cubewt=int_cube+'.sumwt',
-                                chanwt=inparm['chanwt'],
-                                action='mult',
-                                pblimit=inparm['pblimit'],
-                                freqdep=fdep_pb)
-
-def deleteTmpFiles():
-    if os.path.exists('tmp_intplane'):
-       os.system('rm -rf tmp_intplane')
-    if os.path.exists('tmp_sdplane'):
-       os.system('rm -rf tmp_sdplane')
-    if os.path.exists('tmp_jointplane'):
-       os.system('rm -rf tmp_jointplane')
 
 
 def sdintimaging(
@@ -491,6 +416,11 @@ def sdintimaging(
                              'WARN', 'task_sdintimaging')
                 return
                     
+        if stokes!='I' and usedata=='sdint':
+            casalog.post('You have specified parameter stokes=\"'+str(stokes)+'\" but presently only stokes=\"I\" is supported when usedata=\"sdint\".',
+                         'WARN', 'task_sdintimaging')
+            return
+
             
         if sdparms['sdpsf']!='':
             if not os.path.exists(sdparms['sdpsf']):
@@ -601,32 +531,28 @@ def sdintimaging(
     #################################################
     #### start of more computing-intensive work #####
     #################################################
+
+    synu = synthesisutils()
     
     retrec={}
 
     try: 
-        sdintlib = SDINT_helper()
+        mysdintlib = SDINT_helper()
         ## Init major cycle elements
-        ### debug (remove it later) 
         casalog.post("INT cube setup ....")
         t0=time.time();
         imager=setup_imager(int_cube, specmode, calcres, calcpsf, bparm) 
+        mysdintlib.copy_restoringbeam(fromthis=int_cube+'.psf', tothis=int_cube+'.residual')
 
-
-        ##imager.initializeImagers()
-    
-        ##imager.initializeNormalizers()
-        ##imager.setWeighting()
         t1=time.time();
         casalog.post("***Time for initializing imager (INT cube) : "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_sdintimaging");
 
         ## Init minor cycle elements
         if niter>0 or restoration==True:
-            ### debug (remove it later) 
             casalog.post("Combined image setup ....")
             t0=time.time();
             deconvolvertool=setup_deconvolver(decname, specmode, bparm )
-            #imager.initializeDeconvolvers()
+
             t1=time.time();
             casalog.post("***Time for seting up deconvolver(s): "+"%.2f"%(t1-t0)+" sec", "INFO3", "task_sdintimaging");
 
@@ -645,7 +571,7 @@ def sdintimaging(
         ### nchan too small or too large
         ### sumwt : flagged channels in int cubes
         ### sd cube empty channels ? Weight image ? 
-        validity, inpparams = sdintlib.check_coords(intres=int_cube+'.residual', intpsf=int_cube+'.psf', 
+        validity, inpparams = mysdintlib.check_coords(intres=int_cube+'.residual', intpsf=int_cube+'.psf', 
                                          intwt = int_cube+'.sumwt', 
                                          sdres=sd_cube+'.residual', sdpsf=sd_cube+'.psf',
                                          sdwt = '',
@@ -657,26 +583,20 @@ def sdintimaging(
                 imager.deleteTools()
             if deconvolvertool != None:
                 deconvolvertool.deleteTools()
-            deleteTmpFiles()
+            mysdintlib.deleteTmpFiles()
             return
-
-        #### inpparams now has a new parameter "chanwt" with ones and zeros to indicate chans
-        ####  that have data from both INT and SD cubes (they are the 'ones'). This is to be used in 
-        ####  feathering and in the cube-to-taylor sum and modify_with_pb. 
-
-        #### END MOVE THIS SECTION to setup_imager ....for sdint
 
         #### SDINT specific feathering....
         ## Feather INT and SD residual images (feather in flat-sky. output has common PB)
         casalog.post("Feathering INT and SD residual images...")
-        feather_residual(int_cube, sd_cube, joint_cube, applypb, inpparams)
-        sdintlib.feather_int_sd(sdcube=sd_cube+'.psf',
-                                intcube=int_cube+'.psf',
-                                jointcube=joint_cube+'.psf',
-                                sdgain=sdgain,
-                                dishdia=dishdia,
-                                usedata=usedata,
-                                chanwt = inpparams['chanwt'])
+        mysdintlib.feather_residual(int_cube, sd_cube, joint_cube, applypb, inpparams)
+        mysdintlib.feather_int_sd(sdcube=sd_cube+'.psf',
+                                  intcube=int_cube+'.psf',
+                                  jointcube=joint_cube+'.psf',
+                                  sdgain=sdgain,
+                                  dishdia=dishdia,
+                                  usedata=usedata,
+                                  chanwt = inpparams['chanwt'])
 
         #print("Fitting for cube")
         synu.fitPsfBeam(joint_cube)
@@ -684,9 +604,9 @@ def sdintimaging(
         ###############
         ##### Placeholder code for PSF renormalization if needed
         #####  Note : If this is enabled, we'll need to restrict the use of 'faceting' as .sumwt shape changes.
-        #sdintlib.calc_renorm(intname=int_cube, jointname=joint_cube)
-        #sdintlib.apply_renorm(imname=joint_cube+'.psf', sumwtname=joint_cube+'.sumwt')
-        #sdintlib.apply_renorm(imname=joint_cube+'.residual', sumwtname=joint_cube+'.sumwt')
+        #mysdintlib.calc_renorm(intname=int_cube, jointname=joint_cube)
+        #mysdintlib.apply_renorm(imname=joint_cube+'.psf', sumwtname=joint_cube+'.sumwt')
+        #mysdintlib.apply_renorm(imname=joint_cube+'.residual', sumwtname=joint_cube+'.sumwt')
         ###############
 
         #casalog.post("feather_int_sd DONE")
@@ -694,12 +614,12 @@ def sdintimaging(
         if specmode=='mfs':
             ## Calculate Spectral PSFs and Taylor Residuals
             casalog.post("Calculate spectral PSFs and Taylor Residuals...")
-            sdintlib.cube_to_taylor_sum(cubename=joint_cube+'.psf',
+            mysdintlib.cube_to_taylor_sum(cubename=joint_cube+'.psf',
                                         cubewt=int_cube+'.sumwt',
                                         chanwt=inpparams['chanwt'],
                                         mtname=joint_multiterm+'.psf',
                                         nterms=nterms, reffreq=inpparams['reffreq'], dopsf=True)
-            sdintlib.cube_to_taylor_sum(cubename=joint_cube+'.residual',
+            mysdintlib.cube_to_taylor_sum(cubename=joint_cube+'.residual',
                                         cubewt=int_cube+'.sumwt',
                                         chanwt=inpparams['chanwt'],
                                         mtname=joint_multiterm+'.residual',
@@ -745,7 +665,7 @@ def sdintimaging(
                 ## Prepare the joint model cube for INT and SD major cycles
                 if specmode=='mfs':
                     ## Convert Taylor model coefficients into a model cube : int_cube.model
-                    sdintlib.taylor_model_to_cube(cubename=int_cube, ## output 
+                    mysdintlib.taylor_model_to_cube(cubename=int_cube, ## output 
                                               mtname=joint_multiterm,  ## input
                                               nterms=nterms, reffreq=inpparams['reffreq'])
                 else:
@@ -763,7 +683,7 @@ def sdintimaging(
                     else:
                         ## Divide the model by the common PB to get to get to flat-sky
                         fdep_pb = False
-                    sdintlib.modify_with_pb(inpcube=int_cube+'.model',
+                    mysdintlib.modify_with_pb(inpcube=int_cube+'.model',
                                             pbcube=int_cube+'.pb',
                                             cubewt=int_cube+'.sumwt',
                                             chanwt=inpparams['chanwt'],
@@ -776,7 +696,7 @@ def sdintimaging(
 
                 if applypb==True:
                     ## Multiply flat-sky model with freq-dep PB
-                    sdintlib.modify_with_pb(inpcube=int_cube+'.model',
+                    mysdintlib.modify_with_pb(inpcube=int_cube+'.model',
                                             pbcube=int_cube+'.pb',
                                             cubewt=int_cube+'.sumwt',
                                             chanwt=inpparams['chanwt'],
@@ -798,21 +718,21 @@ def sdintimaging(
 
                 if usedata!="int":
                     ## Major cycle for Single Dish data (uses the flat sky cube model in sd_cube.model )
-                    sdintlib.calc_sd_residual(origcube=sd_cube+'.image',
+                    mysdintlib.calc_sd_residual(origcube=sd_cube+'.image',
                                               modelcube=sd_cube+'.model',
                                               residualcube=sd_cube+'.residual',  ## output
                                               psfcube=sd_cube+'.psf')
 
                 ## Feather the residuals
-                feather_residual(int_cube, sd_cube, joint_cube, applypb, inpparams )
+                mysdintlib.feather_residual(int_cube, sd_cube, joint_cube, applypb, inpparams)
                 ###############
                 ##### Placeholder code for PSF renormalization if needed
-                #sdintlib.apply_renorm(imname=joint_cube+'.residual', sumwtname=joint_cube+'.sumwt')
+                #mysdintlib.apply_renorm(imname=joint_cube+'.residual', sumwtname=joint_cube+'.sumwt')
                 ###############
 
                 if specmode=='mfs':
                     ## Calculate Spectral Taylor Residuals
-                    sdintlib.cube_to_taylor_sum(cubename=joint_cube+'.residual',
+                    mysdintlib.cube_to_taylor_sum(cubename=joint_cube+'.residual',
                                                 cubewt=int_cube+'.sumwt',
                                                 chanwt=inpparams['chanwt'],
                                                 mtname=joint_multiterm+'.residual',
@@ -844,9 +764,9 @@ def sdintimaging(
                 #if applypb==True:
                     t0=time.time();
                     if specmode=='mfs':
-                        sdintlib.pbcor(imagename=decname+'.image.tt0' ,  pbimage=decname+'.pb.tt0' , cutoff=pblimit,outfile=decname+'.image.tt0.pbcor')
+                        mysdintlib.pbcor(imagename=decname+'.image.tt0' ,  pbimage=decname+'.pb.tt0' , cutoff=pblimit,outfile=decname+'.image.tt0.pbcor')
                     else:
-                        sdintlib.pbcor(imagename=joint_cube+'.image' ,  pbimage=int_cube+'.pb' , cutoff=pblimit,outfile=joint_cube+'.image.pbcor')
+                        mysdintlib.pbcor(imagename=joint_cube+'.image' ,  pbimage=int_cube+'.pb' , cutoff=pblimit,outfile=joint_cube+'.image.pbcor')
 
                     #imager.pbcorImages()
                     t1=time.time();
@@ -867,7 +787,7 @@ def sdintimaging(
             si.releasempi()
 
         #clean up tmp files
-        deleteTmpFiles()
+        mysdintlib.deleteTmpFiles()
 
     # Write history at the end, when hopefully all temp files are gone from disk,
     # so they won't be picked up. They need time to disappear on NFS or slow hw.

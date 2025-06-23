@@ -425,6 +425,10 @@ private:
   std::map<MSCalPatchKey,casacore::String> finterp_;
   std::map<MSCalPatchKey,CTTimeInterp1*> msci_;
 
+  // Assemble a map describing data that will pass uncalibrated
+  //  by this caltable
+  std::map<MSCalPatchKey,casacore::String> passcal_;
+
   // Keep track of last cal result address (per spw)
   casacore::Vector<casacore::Float*> lastresadd_;  // [nMSspw_]
 
