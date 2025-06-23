@@ -319,7 +319,11 @@ class ImagingDict():
                         appendix[key][field] = dict2[key][field]
             else:
                 # Just use the key from dict2
-                appendix[key] = dict2[key]
+                try:
+                    appendix[key] = dict2[key]
+                except KeyError:
+                    # Key is only in dict1 and not dict2
+                    appendix[key] = dict1[key]
 
 
         return appendix
@@ -437,82 +441,157 @@ class ImagingDict():
         same definitions.
         """
 
-        # TODO : Implement StopCode 3, 8
+        # TODO : Implement StopCode 8
         # Note : For InteractiveClean, stopcode 3 is handled by the GUI for now
         # Stopcode 8 requires some work to figure out what nsigmathreshold is
         # and how it is calculated, so leaving that out for the moment.
         # NSigma is not exposed in the GUI as of 2023-12-15.
+        # TODO : nsigmathreshold is now exposed to the GUI - 2025-06-15
 
         stopcode_maj = 0
         stopcode_min = 0
-        hasit = False # Has converged
-        stopDescription = ''
+
+        stopcode_maj_per_field = [0 for ff in range(self.nfield)]
+        stopcode_min_per_field = [0 for ff in range(self.nfield)]
+        stopdesc_per_field = ['' for ff in range(self.nfield)]
+
+        #hasit = False # Has converged - global
+        self.stopDescription = '' # Description of the stop code - global
 
         nmajordone = self.get_key('nmajordone')
 
-        masksum_per_field = []
-        peakres_per_field = []
-        if imstats is not None:
-            for field in imstats:
-                _masksum = field['masksum']
-                _peakres = field['peakres']
+        for fieldidx in range(self.nfield):
+            if imstats is not None:
+                _masksum = imstats[fieldidx]['masksum']
+                _peakres = imstats[fieldidx]['peakres']
+            else:
+                _masksum = self.check_masksum(field=fieldidx)
+                _peakres = self.get_peakres(field=fieldidx)
 
-                masksum_per_field.append(_masksum)
-                peakres_per_field.append(_peakres)
-        else:
-            masksum_per_field = [0,]
-            peakres_per_field = [0,]
+            print(f"_masksum {_masksum}, _peakres {_peakres}, fieldidx {fieldidx}")
 
-        #    _peakres = peakres
-        #else:
-        #    _peakres = self.get_peakres()
-        #if masksum !=None:
-        #    use_masksum = masksum      ## If the mask has been zero'd out and iterations have been skipped (i.e. no summaryminor).
-        #else:
-        #    use_masksum = self.check_masksum()    ## If iterations have happened, latest info will be in the summaryminor.
+            # Only stop on cycleniter if it is set
+            stop_on_cycleniter = False
+            if cycleniter != None:
+                stop_on_cycleniter = True
 
-        # Only stop on cycleniter if it is set
-        stop_on_cycleniter = False
-        if cycleniter != None:
-            stop_on_cycleniter = True
+            # Minor cycle stop codes
+            if stop_on_cycleniter and cycleniter <= 0:
+                stopcode_min = 1
+                self.stopDescription = 'Reached the cycle iteration limit'
 
-        # Minor cycle stop codes
-        if stop_on_cycleniter and cycleniter <= 0:
-            stopcode_min = 1
-            stopDescription = 'Reached the cycle iteration limit'
+            # Major cycle stopcodes
+            if niterleft<=0:
+                stopcode_maj = 1
+                self.stopDescription = 'Reached the iteration limit'
+            elif (nmajorleft != -1 and nmajorleft==0):
+                stopcode_maj = 9
+                self.stopDescription = 'Reached the major cycle limit (nmajor)'
+            #elif all([_masksum == 0 for _masksum in masksum_per_field]): # The ordering of masksum before peakres is significant
+            elif _masksum == 0: # The ordering of masksum before peakres is significant
+                # NOTE : Only stop if _all_ fields are zero mask
+                stopcode_maj = 7
+                self.stopDescription = 'Zero mask'
+            #elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
+            elif _peakres <= threshold:
+                # NOTE : Only stop if _all_ fields are below threshold
+                stopcode_maj = 2
+                self.stopDescription = 'Reached global stopping threshold (within mask)'
 
-        # Major cycle stopcodes
-        if niterleft<=0:
-            stopcode_maj = 1
-            stopDescription = 'Reached the iteration limit'
-        elif (nmajorleft != -1 and nmajorleft==0):
-            stopcode_maj = 9
-            stopDescription = 'Reached the major cycle limit (nmajor)'
-        elif all([_masksum == 0 for _masksum in masksum_per_field]): # The ordering of masksum before peakres is significant
-            # NOTE : Only stop if _all_ fields are zero mask
-            stopcode_maj = 7
-            stopDescription = 'Zero mask'
-        elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
-            # NOTE : Only stop if _all_ fields are below threshold
-            stopcode_maj = 2
-            stopDescription = 'Reached global stopping threshold (within mask)'
+            # Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
+            # TODO : If this is used to run iteration control for non-interactive clean, implement this
+            #elif nmajordone > 2 and np.allclose(peakres1, peakres2):
+            #    stopcode = 4
+            #    stopDescription = 'No change in peak residual across consecutive major cycles'
+            #elif peakres1 > 3*peakres2 and peakres2 != 0:
+            #    stopcode = 5
+            #    stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
+            #elif peakres1 > 3*min_peakres:
+            #    stopcode = 6
+            #    stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
 
-        # Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
-        # TODO : If this is used to run iteration control for non-interactive clean, implement this
-        #elif nmajordone > 2 and np.allclose(peakres1, peakres2):
-        #    stopcode = 4
-        #    stopDescription = 'No change in peak residual across consecutive major cycles'
-        #elif peakres1 > 3*peakres2 and peakres2 != 0:
-        #    stopcode = 5
-        #    stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
-        #elif peakres1 > 3*min_peakres:
-        #    stopcode = 6
-        #    stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
+            stopcode_maj_per_field[fieldidx] = stopcode_maj
+            stopcode_min_per_field[fieldidx] = stopcode_min
+            stopdesc_per_field[fieldidx] = self.stopDescription
 
         # Cast as namedtuple
-        self.stopcode = self.StopCodes(major=stopcode_maj, minor=stopcode_min)
+        maj_idx = np.argmin(stopcode_maj_per_field)
+        min_idx = np.argmin(stopcode_min_per_field)
+        self.stopcode = self.StopCodes(major=stopcode_maj_per_field[maj_idx],
+                                       minor=stopcode_min_per_field[min_idx])
+        print("---------------------")
+        print(f"self.stopcode {self.stopcode}")
+        print(f"stopcode_maj_per_field {stopcode_maj_per_field}")
+        print(f"stopcode_min_per_field {stopcode_min_per_field}")
+        print("---------------------")
+        stopDescription = stopdesc_per_field[maj_idx]
 
-        return  self.stopcode, stopDescription
+        return  self.stopcode, stopDescription, stopcode_maj_per_field
+
+
+        #print(f"############## inside check convergence imstats is ", imstats)
+
+        ##if imstats is not None:
+        ##    for field in imstats:
+        ##        _masksum = field['masksum']
+        ##        _peakres = field['peakres']
+
+        ##        masksum_per_field.append(_masksum)
+        ##        peakres_per_field.append(_peakres)
+        ##else:
+        ##    masksum_per_field = [self.check_masksum(field=ff) for ff in range(self.nfield)]
+        ##    peakres_per_field = [self.get_peakres(field=ff) for ff in range(self.nfield)]
+
+        ##    _peakres = peakres
+        ##else:
+        ##    _peakres = self.get_peakres()
+        ##if masksum !=None:
+        ##    use_masksum = masksum      ## If the mask has been zero'd out and iterations have been skipped (i.e. no summaryminor).
+        ##else:
+        ##    use_masksum = self.check_masksum()    ## If iterations have happened, latest info will be in the summaryminor.
+
+        ## Only stop on cycleniter if it is set
+        #stop_on_cycleniter = False
+        #if cycleniter != None:
+        #    stop_on_cycleniter = True
+
+        ## Minor cycle stop codes
+        #if stop_on_cycleniter and cycleniter <= 0:
+        #    stopcode_min = 1
+        #    stopDescription = 'Reached the cycle iteration limit'
+
+        ## Major cycle stopcodes
+        #if niterleft<=0:
+        #    stopcode_maj = 1
+        #    stopDescription = 'Reached the iteration limit'
+        #elif (nmajorleft != -1 and nmajorleft==0):
+        #    stopcode_maj = 9
+        #    stopDescription = 'Reached the major cycle limit (nmajor)'
+        #elif all([_masksum == 0 for _masksum in masksum_per_field]): # The ordering of masksum before peakres is significant
+        #    # NOTE : Only stop if _all_ fields are zero mask
+        #    stopcode_maj = 7
+        #    stopDescription = 'Zero mask'
+        #elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
+        #    # NOTE : Only stop if _all_ fields are below threshold
+        #    stopcode_maj = 2
+        #    stopDescription = 'Reached global stopping threshold (within mask)'
+
+        ## Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
+        ## TODO : If this is used to run iteration control for non-interactive clean, implement this
+        ##elif nmajordone > 2 and np.allclose(peakres1, peakres2):
+        ##    stopcode = 4
+        ##    stopDescription = 'No change in peak residual across consecutive major cycles'
+        ##elif peakres1 > 3*peakres2 and peakres2 != 0:
+        ##    stopcode = 5
+        ##    stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
+        ##elif peakres1 > 3*min_peakres:
+        ##    stopcode = 6
+        ##    stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
+
+        ## Cast as namedtuple
+        #self.stopcode = self.StopCodes(major=stopcode_maj, minor=stopcode_min)
+
+        #return  self.stopcode, stopDescription
 
 
 

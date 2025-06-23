@@ -47,6 +47,10 @@ import shutil
 import time
 import subprocess
 
+# XXX : remove this before checkin
+import pdb
+import sys
+
 
 
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict, ConvergenceResult
@@ -482,6 +486,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
         # this has been replaced by the ConvergenceResult class
         #self._initialize_convergence_result()
 
+        self.hasit_per_field = [False for _ in range(self._nfields)]
         self.CR = ConvergenceResult(self._nfields, self._fieldnames)
 
 
@@ -631,7 +636,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     ia.close()
 
 
-    def _update_peakres(self):
+    def _update_peakres_masksum(self):
         """
         Update peak residual value in the return dict for each image on disk -
         main field and outliers
@@ -784,13 +789,11 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
                     # Check if a mask from a previous run exists on disk
                     # This loops over all fields
-                    # XXX : This _may_ break in the multi-field case, need to check carefully
                     self._check_initial_mask()
 
                     # deconv args are parsed correctly inside this function
                     deconv_ret = self._deconv_over_fields(niter=0)
                     # If no mask from a previous run exists, over-write the ones with zeros for the default mask
-                    # XXX : This _may_ break in the multi-field case, need to check carefully
                     self._fix_initial_mask()
 
                     if len(tclean_ret) > 0 and len(deconv_ret) > 0:
@@ -805,7 +808,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     self.global_imdict.returndict = self.current_imdict.returndict
 
                     ## Initial call where niterleft and nmajorleft are same as original input values.
-                    self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor)
+                    # XXX : Do we care about convergence here? We will always kick back to the GUI after this point, regardless of convergence
+                    # self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor)
 
                     self.current_imdict.returndict['stopcode'] = self.hasit
                     self.current_imdict.returndict['stopDescription'] = self.stopdescription
@@ -817,14 +821,16 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     # Mask can be updated here...
                     # Check for mask update - peakres + masksum
                     # imstats is a list of dicts
-                    imstats = self._update_peakres()
+                    imstats = self._update_peakres_masksum()
+                    print(f"######### imstats is ", imstats)
 
-                    self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, imstats=imstats)
+                    self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, imstats=imstats)
 
                     # Has not, i.e., not converged
-                    if not self.hasit:
+                    if not self.hasit.major:
                         use_cycleniter, cyclethreshold = self._calc_deconv_controls(self.current_imdict, self._niter, self._threshold, self._cycleniter)
 
+                        ##import pdb
                         # deconv args are parsed correctly inside this function
                         deconv_ret = self._deconv_over_fields(niter=self._niter)
 
@@ -850,6 +856,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                            maxpsffraction=self._maxpsffraction,
                                            minpsffraction=self._minpsffraction, parallel=self._parallel, fullsummary=True, outlierfile=self._outlierfile)
 
+                        #import pdb
+                        #pdb.set_trace()
                         # Replace return dict with new return dict
                         # The order of the dicts into merge is important.
                         self.current_imdict.returndict = self.current_imdict.merge(tclean_ret, deconv_ret)
@@ -865,12 +873,16 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
                         # Use global imdict for convergence check
                         if deconv_ret['stopcode'] == 7:   ## Tell the convergence checker that the mask is zero and iterations were skipped
-                            self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=0)
+                            self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=[0 for _ in range(self._nfields)],
+                                                                                                            cycleniter=cycleniterleft)
                         else:
-                            self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, cycleniter=cycleniterleft)
+                            imstats = self._update_peakres_masksum()
+                            print(f"######### imstats again is ", imstats)
+                            self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, cycleniter=cycleniterleft, imstats=imstats)
 
                     self.global_imdict.returndict['stopcode'] = self.hasit
                     self.global_imdict.returndict['stopDescription'] = self.stopdescription
+                    print(f"######### hasit is {self.hasit}, stopdescription is {self.stopdescription}, self.hasit_per_field is {self.hasit_per_field}")
 
                     if not any(self.hasit) and self._usemask == 'auto-multithresh':
                         # If we haven't converged, run deconvolve to update the mask
@@ -900,6 +912,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
             except Exception as e:
                 #import pdb
                 #pdb.set_trace()
+                pdb.post_mortem(sys.exc_info()[2])
                 self.CR.convergence_result = ( str(e),
                                              -1,
                                              self._major_done,
