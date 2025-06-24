@@ -154,6 +154,7 @@ private_modules = [ 'src/modules/parallel', 'src/modules/imagerhelpers' ]
 xml_files = [ 'xml/imhead.xml',
               'xml/immoments.xml',
               'xml/imhistory.xml',
+              'xml/appendantab.xml',
               'xml/applycal.xml',
               'xml/bandpass.xml',
               'xml/blcal.xml',
