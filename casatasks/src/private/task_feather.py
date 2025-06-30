@@ -55,6 +55,7 @@ def feather(
         Example: 16
 
     """
+    print("start feather")
     if os.path.exists(imagename):
         raise RuntimeError(f"{imagename} exists and will not be overwritten")
     if method.lower() == "casa":
@@ -76,24 +77,48 @@ def feather(
             imFea.done()
             del imFea
     elif method.lower() == "astroviper":
+        """
+        module_msg = (
+            "Missing or incomplete install of module {}. "
+            "This module must be installed to use astroviper.imaging.feather. "
+            "The caught exception is {}"
+        )
         try:
             from astroviper.imaging import feather as avfeather
-            from toolviper.dask.client import local_client
+        except ModuleNotFoundError as e: 
+            raise RuntimeError(module_msg.format("astroviper", str(e)))                
+        try:
+            # from toolviper.dask import local_client, get_client
+            import toolviper.utils.logger as logger
         except ModuleNotFoundError as e:
-            raise RuntimeError(
-                "Missing or incomplete install of module astroviper. "
-                "This module must be installed to use astroviper.imaging.feather. "
-                "The caught exception is " + str(e)
-            )
+            raise RuntimeError(module_msg.format("toolviper", str(e)))
 
         print(f"using cores={ncores} when creating local_client()")
         print(f"using memory_limit={maxmem}GiB when creating local_client()")
-        viper_client = local_client(
-            cores=ncores,
-            memory_limit=f"{maxmem}GiB",
-            log_params={"log_level": "DEBUG"},
-            worker_log_params={"log_level": "DEBUG"}
-        )
+        """
+        """
+        client = get_client()
+        if client is not None:
+            logger.info("Client already exists: " + str(client))
+            logger.info("Dashboard link: " + str(client.dashboard_link))
+            cluster = client.cluster
+            internal_cluster = False
+        else:
+            # The default toolviper cluster parameters are:
+            # cores = multiprocessing.cpu_count()
+            # memory_limit = "".join(
+            #    (str(round((psutil.virtual_memory().available / (1024**2)) / cores)), "MB")
+            client = local_client(
+                cores=ncores,
+                memory_limit=f"{maxmem}GiB",
+                log_params={"log_level": "DEBUG"},
+                worker_log_params={"log_level": "DEBUG"}
+            )
+            print("client started")
+            cluster = client.cluster
+            internal_cluster = True
+        """
+        """
         try:
             zarr_file, overwrite = (
                 (imagename, False) if outformat == "zarr"
@@ -111,11 +136,8 @@ def feather(
                 print("***** 1")
                 xds = read_image(zarr_file)
                 print("***** 10")
-                from toolviper.utils import logger
-                print("***** 11")
                 logger.info(f"write casa image {imagename}")
                 print("***** 12")
-                print("***** 2")
                 write_image(xds, imagename, out_format="casa")
                 logger.debug(f"rmeove {zarr_file}")
                 print("***** 3")
@@ -128,13 +150,46 @@ def feather(
                 shutil.rmtree(zarr_file)
                 print("***** 5")
         finally:
-            if viper_client:
-                print("shutdown viper client")
-                viper_client.shutdown()
-                print("done shutdown viper client")
-    
+            # pass
+            if internal_cluster:  # Don't close the cluster if user created it.
+                logger.info("Shutting down client " + str(client))
+                cluster.close()
+                 print("client before shutdown()", str(client))
+                client.shutdown()
+                client.close()
+        """
+        try:
+            script_dir = os.path.dirname(__file__)
+            runner_path = os.path.join(script_dir, "feather_astroviper_runner.py")
+            if not os.path.isfile(runner_path):
+                raise RuntimeError(f"Runner script not found: {runner_path}")
+            import subprocess
+            print("*** ncores in feather", ncores)
+            subprocess.run([
+                "python3", runner_path,
+                "--imagename", imagename,
+                "--highres", highres,
+                "--lowres", lowres,
+                "--sdfactor", str(sdfactor),
+                "--outformat", outformat,
+                "--ncores", str(ncores),
+                "--maxmem", str(maxmem)
+            ], check=True)
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError(
+                f"Failed to run astroviper feather subprocess: {e}"
+            )
+    else:
+        raise ValueError(
+            f"Value method={method} not supported; method must be either "
+            "'casa' or 'astroviper'"
+        )
+    print("normal exit of casatasks.feather")
+
+
+
     """
-           try:
+        try:
             script_dir = os.path.dirname(__file__)
             runner_path = os.path.join(script_dir, "feather_astroviper_runner.py")
             if not os.path.isfile(runner_path):
@@ -154,11 +209,5 @@ def feather(
             raise RuntimeError(
                 f"Failed to run astroviper feather subprocess: {e}"
             )
-
-    else:
-        raise ValueError(
-            f"Value method={method} not supported; method must be either "
-            "'casa' or 'astroviper'"
-        )
     """
-    print("normal exit of casatasks.feather")
+
