@@ -55,7 +55,6 @@ def feather(
         Example: 16
 
     """
-    print("start feather")
     if os.path.exists(imagename):
         raise RuntimeError(f"{imagename} exists and will not be overwritten")
     if method.lower() == "casa":
@@ -158,33 +157,45 @@ def feather(
                 client.shutdown()
                 client.close()
         """
+        result = None
         try:
             script_dir = os.path.dirname(__file__)
             runner_path = os.path.join(script_dir, "feather_astroviper_runner.py")
             if not os.path.isfile(runner_path):
                 raise RuntimeError(f"Runner script not found: {runner_path}")
             import subprocess
-            print("*** ncores in feather", ncores)
-            subprocess.run([
-                "python3", runner_path,
-                "--imagename", imagename,
-                "--highres", highres,
-                "--lowres", lowres,
-                "--sdfactor", str(sdfactor),
-                "--outformat", outformat,
-                "--ncores", str(ncores),
-                "--maxmem", str(maxmem)
-            ], check=True)
+            subprocess.run(
+                [
+                    "python3", runner_path,
+                    "--imagename", imagename,
+                    "--highres", highres,
+                    "--lowres", lowres,
+                    "--sdfactor", str(sdfactor),
+                    "--outformat", outformat,
+                    "--ncores", str(ncores),
+                    "--maxmem", str(maxmem)
+            ], check=True, stderr=subprocess.PIPE, text=True
+        )
         except subprocess.CalledProcessError as e:
-            raise RuntimeError(
-                f"Failed to run astroviper feather subprocess: {e}"
+            guess = (
+                "The output suggests you may have an incomplete install of {}\n"
+                "or that it is not installed. It must be to run astroviper.imaging.feather"
             )
+            tv = "toolviper"
+            av = "astroviper"
+            bad_module = tv if e.stderr.count(tv) else av if e.stderr.count(tv) else None
+            guess_msg = "" if bad_module is None else guess.format(bad_module)
+            msg = (
+                f"\n{guess_msg}Failed to run astroviper feather subprocess: {e}\n"
+                f"\n{runner_path} stdout: {e.stdout}\n"
+                f"\n{runner_path} stderr: {e.stderr}"
+            )
+            raise RuntimeError(msg)
     else:
         raise ValueError(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
-    print("normal exit of casatasks.feather")
 
 
 
