@@ -195,6 +195,22 @@ class feather_test(unittest.TestCase):
         self.assertFalse(np.all(np.isclose(res1, res2)))
 
     def test_av_feather(self):
+        # we start with no toolviper being installed
+        with self.assertRaises(RuntimeError) as cm:
+            feather(
+                imagename=av_got_image, highres=int_image,
+                lowres=sd_image, method="astroviper", ncores=1
+            )
+        exc = cm.exception
+        expected_msg = (
+            "The output suggests you may have an incomplete install of toolviper"
+        )
+        pos = str(exc).find(expected_msg)
+        self.assertNotEqual(
+            pos, -1, msg=f'Unexpected exception was thrown: {exc}'
+        )
+ 
+        """
         try:
             import astroviper
         except ImportError:
@@ -207,6 +223,7 @@ class feather_test(unittest.TestCase):
             lowres=sd_image, method="astroviper", ncores=1
         )
         print("**** end casatasks.feather")
+        """
         """
         print(f"open {av_got_image}")
         ia.open(av_got_image)
