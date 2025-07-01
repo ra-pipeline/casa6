@@ -515,6 +515,11 @@ class ImagingDict():
             stopdesc_per_field[fieldidx] = self.stopDescription
 
         # Cast as namedtuple
+        # We want the minimum stopcode for the global values
+        # since we want major cycles to continue if a single field
+        # reaches convergence, but the others do not.
+        # The per-field convergence should stop the converged
+        # fields from continuing on.
         maj_idx = np.argmin(stopcode_maj_per_field)
         min_idx = np.argmin(stopcode_min_per_field)
         self.stopcode = self.StopCodes(major=stopcode_maj_per_field[maj_idx],

@@ -106,26 +106,41 @@ casatasks/src/private/imagerhelpers/_gclean.py
         self._exe_cmds_per_iter[-1] += 1
         return deconvolve( *args, **kwargs )
 
-    def _deconv_over_fields(self, niter, restoration=False):
+    def _deconv_over_fields(self, niter, threshold=None, restoration=False, hasit_per_field=None):
         """
-        Loop over each field, deconvolve, merge the return dicts, all that good stuff.
-        The only configurable option here is self._niter, which is different depending
-        on whether we want to deconvolve (niter > 0) or update the mask (niter = 0), 
-        or restore (niter=0, restoration=True).
+        Loop over each field, deconvolve, merge the return dicts, all that good
+        stuff. The only configurable option here is self._niter, and
+        restoreation, which is different depending on whether we want to
+        deconvolve (niter > 0) or update the mask (niter = 0), or restore
+        (niter=0, restoration=True).
 
         The niter passed in is tracked by self._niter for when we need to do deconvolution,
         and is set to 0 otherwise.
         """
+
         # Loop over each image (outliers included) and deconvolve.
         # This is not necessary for tclean, since we want a joint gridding of all the images
         for fidx, fieldid in enumerate(self._paramlist.allimpars.keys()):
             tmpiterpars = self._paramlist.iterpars
             tmpdecpars = self._paramlist.alldecpars[fieldid]
 
+            if threshold is None:
+                this_threshold = self._threshold
+            else:
+                this_threshold = threshold
+
+            # Check if convergence info exists
+            # If it exists, skip field if it has converged
+            if hasit_per_field is not None:
+                if hasit_per_field[fidx]:
+                    # If convergence is hit, skip this field
+                    continue
+
+
             deconv_ret = self._deconvolve(imagename=tmpdecpars['imagename'], startmodel=tmpdecpars['startmodel'],
                                           deconvolver=tmpdecpars['deconvolver'], scales=tmpdecpars['scales'], nterms=tmpdecpars['nterms'],
                                           smallscalebias=tmpdecpars['scalebias'], restoration=restoration, restoringbeam=tmpdecpars['restoringbeam'],
-                                          niter = niter, gain=tmpiterpars['loopgain'], threshold=tmpiterpars['threshold'], nsigma=tmpdecpars['nsigma'],
+                                          niter = niter, gain=tmpiterpars['loopgain'], threshold=this_threshold, nsigma=tmpdecpars['nsigma'],
                                           interactive = False, fullsummary=True, fastnoise=tmpdecpars['fastnoise'], usemask=tmpdecpars['usemask'],
                                           mask = tmpdecpars['mask'], pbmask=tmpdecpars['pbmask'], sidelobethreshold=tmpdecpars['sidelobethreshold'],
                                           noisethreshold=tmpdecpars['noisethreshold'], lownoisethreshold=tmpdecpars['lownoisethreshold'],
@@ -137,8 +152,9 @@ casatasks/src/private/imagerhelpers/_gclean.py
             if fidx == 0 and self._nfields > 1:
                 deconv_ret_merge = copy.deepcopy(deconv_ret)
 
-            # Since we are looping through field_id, deconvolve always thinks it's imaging field 0
-            # Fix this manually so when we do the concat below we are not over-writing records
+            # Since we are looping through field_id externally, deconvolve
+            # always thinks it's imaging field 0 Fix this manually so when we
+            # do the concat below we are not over-writing records
             if fidx > 0 and self._nfields > 1:
                 deconv_ret['summaryminor'][fidx] = deconv_ret['summaryminor'].pop(0)
 
@@ -832,8 +848,10 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
                         ##import pdb
                         # deconv args are parsed correctly inside this function
-                        deconv_ret = self._deconv_over_fields(niter=self._niter)
+                        # This will skip fields that have already converged
+                        deconv_ret = self._deconv_over_fields(niter=use_cycleniter, threshold=cyclethreshold, hasit_per_field=self.hasit_per_field)
 
+                        # Joint major cycle over all fields
                         # Run the major cycle
                         tclean_ret = self._tclean( vis=self._vis, imagename=self._imagename, imsize=self._imsize, cell=self._cell,
                                            phasecenter=self._phasecenter, stokes=self._stokes, specmode=self._specmode, reffreq=self._reffreq,
@@ -884,13 +902,13 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     self.global_imdict.returndict['stopDescription'] = self.stopdescription
                     print(f"######### hasit is {self.hasit}, stopdescription is {self.stopdescription}, self.hasit_per_field is {self.hasit_per_field}")
 
-                    if not any(self.hasit) and self._usemask == 'auto-multithresh':
+                    if not self.hasit.major and self._usemask == 'auto-multithresh':
                         # If we haven't converged, run deconvolve to update the mask
                         # Note : This is only necessary if using auto-multithresh. If using the interactive viewer to draw, the mask gets updated as the regions
                         # are added or removed in the interactive viewer.
 
                         # deconv args are parsed correctly inside this function
-                        deconv_ret = self._deconv_over_fields(niter=0)
+                        deconv_ret = self._deconv_over_fields(niter=0, hasit_per_field=self.hasit_per_field)
 
                 if len(self.global_imdict.returndict) > 0 and 'summaryminor' in self.global_imdict.returndict and sum(map(len,self.global_imdict.returndict['summaryminor'].values())) > 0:
                     self.CR.convergence_result = ( self.global_imdict.returndict['stopDescription'] if 'stopDescription' in self.global_imdict.returndict else '',
@@ -912,13 +930,15 @@ casatasks/src/private/imagerhelpers/_gclean.py
             except Exception as e:
                 #import pdb
                 #pdb.set_trace()
-                pdb.post_mortem(sys.exc_info()[2])
+                print("Something broke... :(")
+                print(f"Exception: {e}")
                 self.CR.convergence_result = ( str(e),
                                              -1,
                                              self._major_done,
                                              self._nmajor,
                                              self._niter,
                                              self.CR.convergence_result[5] )
+                pdb.post_mortem(sys.exc_info()[2])
                 return self.CR.convergence_result
 
             return self.CR.convergence_result
