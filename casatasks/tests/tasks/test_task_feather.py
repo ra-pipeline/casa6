@@ -21,6 +21,7 @@
 #
 #
 ##########################################################################
+import getpass
 import os
 import unittest
 import shutil
@@ -196,6 +197,8 @@ class feather_test(unittest.TestCase):
 
     def test_av_feather(self):
         # we start with no toolviper being installed
+        user = getpass.getuser()
+        print("*** user", user)
         with self.assertRaises(RuntimeError) as cm:
             feather(
                 imagename=av_got_image, highres=int_image,
@@ -209,7 +212,6 @@ class feather_test(unittest.TestCase):
         self.assertNotEqual(
             pos, -1, msg=f'Unexpected exception was thrown: {exc}'
         )
- 
         """
         try:
             import astroviper
