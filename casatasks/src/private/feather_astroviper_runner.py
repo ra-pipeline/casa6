@@ -15,8 +15,9 @@ except ModuleNotFoundError as e:
     raise RuntimeError(module_msg.format("toolviper", str(e)))
 
 def astroviper_feather(
-    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem
+    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem, subprocess
 ):
+    print("*** subprocess?", subprocess)
     for var, name in zip(
         [sdfactor, ncores, maxmem], ["sdfactor", "ncores", "maxmem"]
     ):
@@ -25,8 +26,9 @@ def astroviper_feather(
     if outformat not in ["casa", "zarr"]:
         raise ValueError("outformat must be either casa or zarr")
 
+    logger.info(f"are we running as a subprocess? {str(subprocess)}")
     client = get_client()
-    if client is not None:
+    if client:
         logger.info("Client already exists: " + str(client))
         logger.info("Dashboard link: " + str(client.dashboard_link))
         cluster = client.cluster
@@ -36,6 +38,7 @@ def astroviper_feather(
         # cores = multiprocessing.cpu_count()
         # memory_limit = "".join(
         #   (str(round((psutil.virtual_memory().available / (1024**2)) / cores)), "MB")
+
         client = local_client(
             cores=ncores,
             memory_limit=f"{maxmem}GiB",
@@ -83,6 +86,8 @@ if __name__ == "__main__":
     --outformat str format of output image, eitehr "casa" or "zarr". required
     --ncores int number of cores to use for parallel processing, use 1 for serial. required
     --maxmem float maximum memory constraint for each worker. required
+    --subprocess bool indicates if running as a subprocess, set it if and
+      only if you have launched the script as a subprocess
     """
 
     """
@@ -103,6 +108,11 @@ if __name__ == "__main__":
     parser.add_argument("--outformat", required=True)
     parser.add_argument("--ncores", type=int, required=True)
     parser.add_argument("--maxmem", type=float, required=True)  # in GiB
+    parser.add_argument(
+        '--subprocess', action='store_true',
+        help="Inicates if being run as a subprocess. Pass if and only "
+            "if this is being launched as a subprocess (default: False)"
+    )
     args = parser.parse_args()
     imagename = args.imagename
     highres = args.highres
@@ -111,6 +121,9 @@ if __name__ == "__main__":
     outformat = args.outformat
     ncores = args.ncores
     maxmem = args.maxmem
+    subprocess = args.subprocess
+    print("*** subprocess?", subprocess)
     astroviper_feather(
-        imagename, highres, lowres, sdfactor, outformat, ncores, maxmem
+        imagename, highres, lowres, sdfactor, outformat,
+        ncores, maxmem, subprocess
     )

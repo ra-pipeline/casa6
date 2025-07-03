@@ -212,16 +212,18 @@ def feather(
     	    "This module must be installed to use astroviper.imaging.feather. "
     	    "The caught exception is {}"
         )
+        """
         try:
             from toolviper.dask import get_client
         except ModuleNotFoundError as e:
-            raise RuntimeError(module_msg.format("toolviper", str(e)))
+            raise RuntimeError(feather_module_msg.format("toolviper", str(e)))
+        """
         from multiprocessing import Process, Queue
         q = Queue()
         p = Process(
             target=_astroviper_feather, args=(
                 imagename, highres, lowres, sdfactor, outformat, ncores,
-                maxmem, get_client(), q
+                maxmem, q
             )
         )
         p.start()
@@ -238,12 +240,12 @@ def feather(
 
 
 def _astroviper_feather(
-    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem, client, q=None
+    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem, q=None
 ):
     try:
         _the_real_thing(
             imagename, highres, lowres, sdfactor, outformat, ncores,
-            maxmem, client, q
+            maxmem, q
         )
         if q:
             q.put(None)
@@ -252,7 +254,7 @@ def _astroviper_feather(
             q.put(e)
     
 def _the_real_thing(
-    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem, client, q
+    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem, q
 ):
     try:
     	from astroviper.imaging import feather as avfeather
@@ -269,6 +271,9 @@ def _the_real_thing(
         raise ValueError("outformat must be either casa or zarr")
     """
     import toolviper.utils.logger as logger
+    # I don't think we can pass a client from one process into
+    # another and expect things to work right.
+    client = None
     if client:
         logger.info("Client already exists: " + str(client))
         cluster = client.cluster
@@ -315,6 +320,7 @@ def _the_real_thing(
             # deleting the zarr file means the xds will be corrupt
             import shutil
             # DEBUG ensure next line is uncommented when when done debugging
+            shutil.rmtree(zarr_file)
     finally:
         if internal_cluster:  # Don't close the cluster if user created it.
             logger.info("Shutting down client " + str(client))

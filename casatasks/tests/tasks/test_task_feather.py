@@ -199,33 +199,54 @@ class feather_test(unittest.TestCase):
         # we start with no toolviper being installed
         user = getpass.getuser()
         print("*** user", user)
-        with self.assertRaises(RuntimeError) as cm:
-            feather(
-                imagename=av_got_image, highres=int_image,
-                lowres=sd_image, method="astroviper", ncores=1
-            )
-        exc = cm.exception
-        expected_msg = (
-            "The output suggests you may have an incomplete install of toolviper"
-        )
-        pos = str(exc).find(expected_msg)
-        self.assertNotEqual(
-            pos, -1, msg=f'Unexpected exception was thrown: {exc}'
-        )
-        """
-        try:
-            import astroviper
-        except ImportError:
+        if (
+            user == "casatest"
+            or os.path.exists("_feather_uninstall_reinstall_for_tests")
+        ):
+            # running on bamboo or in account that wants to test absences
+            # of packages
             import subprocess
-            print("Install astroviper")
-            subprocess.check_call([sys.executable, "-m", "pip", "install", "astroviper"])
+            import sys
+            import importlib
+            for package in ["toolviper", "astroviper"]:
+                if importlib.util.find_spec(package):
+                    print(f"Uninstall {package} to test error if not installed")
+                    subprocess.check_call([
+                        sys.executable, "-m", "pip", "uninstall",
+                        "-y", package
+                    ])
+                with self.assertRaises(RuntimeError) as cm:
+                    feather(
+                        imagename=av_got_image, highres=int_image,
+                        lowres=sd_image, method="astroviper", ncores=1
+                    )
+                exc = cm.exception
+                expected_msg = (
+                    "The output suggests you may have an incomplete install of "
+                    f"{package}"
+                )
+                pos = str(exc).find(expected_msg)
+                self.assertEqual(
+                    pos, -1, msg=f'Unexpected exception was thrown: {exc}'
+                )
+                print(f"install package {package}")
+                subprocess.check_call(
+                    [sys.executable, "-m", "pip", "--no-input", "install", package]
+                )
+        else:
+            print(
+                "NOTE: Regular user account so not running module absence "
+                "tests. If you want to run these tests, touch "
+                "_feather_uninstall_reinstall_for_tests. WARNING: Doing so "
+                "will cause this test to uinstall (if present) and (re)install "
+                "modules toolviper and astroviper."
+            )
         print("**** start casatasks.feather")
         feather(
             imagename=av_got_image, highres=int_image,
             lowres=sd_image, method="astroviper", ncores=1
         )
         print("**** end casatasks.feather")
-        """
         """
         print(f"open {av_got_image}")
         ia.open(av_got_image)
