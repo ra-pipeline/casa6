@@ -48,7 +48,7 @@ logname = 'testlog.log'
 
 sd_image = os.path.join(datapath, "single_dish_model.im")
 int_image = os.path.join(datapath, "interferometer_model.im")
-av_exp_image = os.path.join(datapath, "feather_expected.im")
+av_exp_image = os.path.join(datapath, "av_feather.im")
 av_got_image = "av_feather.im"
 
 def get_map(infile):
@@ -241,21 +241,25 @@ class feather_test(unittest.TestCase):
                 "will cause this test to uinstall (if present) and (re)install "
                 "modules toolviper and astroviper."
             )
-        print("**** start casatasks.feather")
-        feather(
-            imagename=av_got_image, highres=int_image,
-            lowres=sd_image, method="astroviper", ncores=1
-        )
-        print("**** end casatasks.feather")
-        """
-        print(f"open {av_got_image}")
-        ia.open(av_got_image)
-        got = ia.getchunk()
-        print(f"open {av_exp_image}")
-        ia.open(av_exp_image)
-        expec = ia.getchunk()
-        self.assertTrue(np.allclose(got, expec), "Incorrect astroviper feather output")
-        """
+        for ncores in [1, 2, 4, 8]:
+            if os.path.exists(av_got_image):
+                shutil.rmtree(av_got_image)
+            feather(
+                imagename=av_got_image, highres=int_image,
+                lowres=sd_image, method="astroviper", ncores=ncores
+            )
+            print("**** end casatasks.feather")
+            print(f"open {av_got_image}")
+            ia.open(av_got_image)
+            got = ia.getchunk()
+            ia.done()
+            print(f"open {av_exp_image}")
+            ia.open(av_exp_image)
+            expec = ia.getchunk()
+            ia.done()
+            self.assertTrue(
+                np.allclose(got, expec), "Incorrect astroviper feather output"
+            )
 
 if __name__ == '__main__':
     unittest.main()
