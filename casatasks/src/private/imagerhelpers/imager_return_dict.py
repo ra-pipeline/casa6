@@ -7,7 +7,7 @@ from casatasks import casalog
 ia = image()
 
 from collections import namedtuple
-
+StopCodes = namedtuple('StopCodes', ['major', 'minor'])
 
 class ImagingDict():
     """
@@ -63,8 +63,7 @@ class ImagingDict():
         # namedtuple works better than a dict here
         # can do self.stopcode[0] or self.stopcode['major']
         # or self.stopcode.major
-        self.StopCodes = namedtuple('StopCodes', ['major', 'minor'])
-        self.stopcode = self.StopCodes(major=0, minor=0)
+        self.stopcode = StopCodes(major=0, minor=0)
 
         self._initialize()
 
@@ -263,13 +262,14 @@ class ImagingDict():
 
 
 
-    def merge(self, tclean_dict: dict, deconv_dict: dict, key_path=[]) -> dict:
+    def merge(self, tclean_dict: dict, deconv_dict: dict, filter_nonzero=True) -> dict:
         """
         Merge the return dictionaries from tclean and deconvolve.
 
         Inputs:
         tclean_dict     The return dictionary from deconvolve. dict
         deconv_dict     The return dictionary from tclean. dict
+        filter_nonzero  If True, only update the non-zero keys from deconv_dict, default True
 
         Returns:
         merge_dict
@@ -278,6 +278,15 @@ class ImagingDict():
         merge_dict = tclean_dict.copy()
 
         for key, val in deconv_dict.items():
+            if filter_nonzero:
+                # Only copy the keys that are non-zero in deconvolve
+                if isinstance(val, (int, float, complex)) and val == 0:
+                    continue
+                elif isinstance(val, list) and all(v == 0 for v in val):
+                    continue
+                elif isinstance(val, np.ndarray) and np.all(val == 0):
+                    continue
+            
             if key == 'summaryminor':
                 # Copy summaryminor from deconvolve always
                 merge_dict[key] = val
@@ -355,12 +364,40 @@ class ImagingDict():
         dict_keys = list(dict1.keys()) + [key for key in dict2.keys() if key not in dict1.keys()]
 
         for key in dict_keys:
-            if key not in dict1.keys() or key not in dict2.keys():
+            if key == 'stopcode':
+                # Stopcode is a special case, so handled separately
+                # Stopcode can either be a named tuple or an int.
+                # If it's an int, it comes from deconvolve.
+                # Update the minor key of the tuple, and merge that in
+                print(f"In stopcodes if")
+
+                if isinstance(dict1[key], StopCodes):
+                    # If dict1[key] is a StopCodes named tuple, then update the minor key
+                    # with the value from dict2[key]
+                    appendix[key] = StopCodes(major=dict1[key].major, minor=dict2[key])
+                elif isinstance(dict2[key], StopCodes):
+                    # If dict2[key] is a StopCodes named tuple, then update the minor key
+                    # with the value from dict1[key]
+                    appendix[key] = StopCodes(major=dict2[key].major, minor=dict1[key])
+                continue
+
+            if key not in dict1.keys() and key not in dict2.keys():
                 print("Internal Error : KEY mismatch : ", key)
+                continue
+            elif key in dict1 and key not in dict2:
+                # Key is only in dict1 and not dict2
+                appendix[key] = dict1[key]
+                continue
+            elif key in dict2 and key not in dict1:
+                # Key is only in dict2 and not dict1
+                appendix[key] = dict2[key]
+                continue
+
 
             if key in ['iterdone', 'nmajordone']:
                 appendix[key] = dict1[key] + dict2[key]
             elif isinstance(dict1[key], dict) and isinstance(dict2[key], dict):
+                # If they are dicts, recurse
                 appendix[key] = self.concat(dict1[key], dict2[key])
             elif isinstance(dict1[key], list) and isinstance(dict2[key], list):
                 appendix[key] = dict1[key] + dict2[key]
@@ -373,9 +410,16 @@ class ImagingDict():
                 appendix[key] = np.array(temparr)
             elif isinstance(dict1[key], (int, float, complex)) and isinstance(dict2[key], (int, float, complex)):
                 appendix[key] = dict2[key]
-            else:
-                # Just use the key from dict1
+            elif isinstance(dict1[key], str) and isinstance(dict2[key], str):
+                # Just use the dict2 key here, these are keys like "cleanstate" etc.
+                # That do not need to be concatenated.
                 appendix[key] = dict2[key]
+            else:
+                # This should never happen
+                print(f"Key that broke is {key}")
+                print(f"dict1 is {dict1}")
+                print(f"dict2 is {dict2}")
+                raise KeyError(f"Key {key} not found in either dictionary.")
 
         return appendix
 
@@ -448,8 +492,6 @@ class ImagingDict():
         # NSigma is not exposed in the GUI as of 2023-12-15.
         # TODO : nsigmathreshold is now exposed to the GUI - 2025-06-15
 
-        stopcode_maj = 0
-        stopcode_min = 0
 
         stopcode_maj_per_field = [0 for ff in range(self.nfield)]
         stopcode_min_per_field = [0 for ff in range(self.nfield)]
@@ -461,6 +503,9 @@ class ImagingDict():
         nmajordone = self.get_key('nmajordone')
 
         for fieldidx in range(self.nfield):
+            stopcode_maj = 0
+            stopcode_min = 0
+
             if imstats is not None:
                 _masksum = imstats[fieldidx]['masksum']
                 _peakres = imstats[fieldidx]['peakres']
@@ -522,7 +567,7 @@ class ImagingDict():
         # fields from continuing on.
         maj_idx = np.argmin(stopcode_maj_per_field)
         min_idx = np.argmin(stopcode_min_per_field)
-        self.stopcode = self.StopCodes(major=stopcode_maj_per_field[maj_idx],
+        self.stopcode = StopCodes(major=stopcode_maj_per_field[maj_idx],
                                        minor=stopcode_min_per_field[min_idx])
         print("---------------------")
         print(f"self.stopcode {self.stopcode}")
@@ -594,7 +639,7 @@ class ImagingDict():
         ##    stopDescription = 'Peak residual increased by more than 3x from the minimum reached'
 
         ## Cast as namedtuple
-        #self.stopcode = self.StopCodes(major=stopcode_maj, minor=stopcode_min)
+        #self.stopcode = StopCodes(major=stopcode_maj, minor=stopcode_min)
 
         #return  self.stopcode, stopDescription
 
