@@ -369,8 +369,6 @@ class ImagingDict():
                 # Stopcode can either be a named tuple or an int.
                 # If it's an int, it comes from deconvolve.
                 # Update the minor key of the tuple, and merge that in
-                print(f"In stopcodes if")
-
                 if isinstance(dict1[key], StopCodes):
                     # If dict1[key] is a StopCodes named tuple, then update the minor key
                     # with the value from dict2[key]
@@ -416,9 +414,10 @@ class ImagingDict():
                 appendix[key] = dict2[key]
             else:
                 # This should never happen
-                print(f"Key that broke is {key}")
-                print(f"dict1 is {dict1}")
-                print(f"dict2 is {dict2}")
+                # XXX : Delete this before final merge
+                #print(f"Key that broke is {key}")
+                #print(f"dict1 is {dict1}")
+                #print(f"dict2 is {dict2}")
                 raise KeyError(f"Key {key} not found in either dictionary.")
 
         return appendix

@@ -1868,7 +1868,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
         self._exe_cmds_per_iter[-1] += 1
         return deconvolve( *args, **kwargs )
 
-    def _deconv_over_fields(self, niter, threshold=None, restoration=False, hasit_per_field=None, prev_deconv_ret=None):
+    def _deconv_over_fields(self, niter, mask=None, threshold=None, restoration=False, hasit_per_field=None):
         """
         Loop over each field, deconvolve, merge the return dicts, all that good
         stuff. The only configurable option here is self._niter, and
@@ -1884,9 +1884,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
         """
 
         merge_initialized = False
-        if prev_deconv_ret is not None:
-            deconv_ret_merge = copy.deepcopy(prev_deconv_ret)
-            merge_initialized = True
+        if mask == None:
+            mask = self._mask
 
         # Loop over each image (outliers included) and deconvolve.
         # This is not necessary for tclean, since we want a joint gridding of all the images
@@ -1898,25 +1897,22 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     # If convergence is hit, skip this field
                     continue
 
-            tmpiterpars = self._paramlist.iterpars
-            tmpdecpars = self._paramlist.alldecpars[fieldid]
-
             if threshold is None:
                 this_threshold = self._threshold
             else:
                 this_threshold = threshold
 
-            deconv_ret = self._deconvolve(imagename=tmpdecpars['imagename'], startmodel=tmpdecpars['startmodel'],
-                                          deconvolver=tmpdecpars['deconvolver'], scales=tmpdecpars['scales'], nterms=tmpdecpars['nterms'],
-                                          smallscalebias=tmpdecpars['scalebias'], restoration=restoration, restoringbeam=tmpdecpars['restoringbeam'],
+            deconv_ret = self._deconvolve(imagename=self._imagename, startmodel=self._startmodel,
+                                          deconvolver=self._deconvolver, scales=self._scales, nterms=self._nterms,
+                                          smallscalebias=self._smallscalebias, restoration=restoration, restoringbeam=self._restoringbeam,
                                           niter = niter, gain=self._gain, threshold=this_threshold, nsigma=self._nsigma,
-                                          interactive = False, fullsummary=True, fastnoise=tmpdecpars['fastnoise'], usemask=tmpdecpars['usemask'],
-                                          mask = tmpdecpars['mask'], pbmask=tmpdecpars['pbmask'], sidelobethreshold=self._sidelobethreshold,
+                                          interactive = False, fullsummary=True, fastnoise=self._fastnoise, usemask=self._usemask,
+                                          mask = mask, pbmask=self._pbmask, sidelobethreshold=self._sidelobethreshold,
                                           noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
-                                          negativethreshold=self._negativethreshold, smoothfactor=tmpdecpars['smoothfactor'],
-                                          minbeamfrac=self._minbeamfrac, cutthreshold=tmpdecpars['cutthreshold'],
-                                          growiterations=tmpdecpars['growiterations'], dogrowprune=self._dogrowprune,
-                                          verbose=tmpdecpars['verbose'])
+                                          negativethreshold=self._negativethreshold, smoothfactor=self._smoothfactor,
+                                          minbeamfrac=self._minbeamfrac, cutthreshold=self._cutthreshold,
+                                          growiterations=self._growiterations, dogrowprune=self._dogrowprune,
+                                          verbose=self._verbose)
 
             if fidx == 0 and self._nfields > 1 and not merge_initialized:
                 deconv_ret_merge = copy.deepcopy(deconv_ret)
@@ -1938,8 +1934,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
         # Move the merged dict back to the original var name
         if self._nfields > 1 and merge_initialized:
             deconv_ret = copy.deepcopy(deconv_ret_merge)
-
-        print(f"deconv_ret at the end of _deconv_over_fields: {deconv_ret}")
 
         return deconv_ret
 
@@ -2267,9 +2261,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
         self._initial_mask_exists = []
         self._paramlist = None
 
-        # Store the deconv ret for the previous iteration
-        self._prev_deconv_ret = None
-
         # Convert threshold from string to float, interpreting units.
         # XXX : We should ideally use quantities, but we are trying to
         # stick to "public API" funtions inside _gclean
@@ -2592,8 +2583,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     self._check_initial_mask()
 
                     # deconv args are parsed correctly inside this function
-                    deconv_ret = self._deconv_over_fields(niter=0, prev_deconv_ret=self._prev_deconv_ret)
-                    self._prev_deconv_ret = copy.deepcopy(deconv_ret)
+                    deconv_ret = self._deconv_over_fields(niter=0)
                     # If no mask from a previous run exists, over-write the ones with zeros for the default mask
                     self._fix_initial_mask()
 
@@ -2634,8 +2624,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                         ##import pdb
                         # deconv args are parsed correctly inside this function
                         # This will skip fields that have already converged
-                        deconv_ret = self._deconv_over_fields(niter=use_cycleniter, threshold=cyclethreshold, hasit_per_field=self.hasit_per_field, prev_deconv_ret=self._prev_deconv_ret)
-                        self._prev_deconv_ret = copy.deepcopy(deconv_ret)
+                        deconv_ret = self._deconv_over_fields(niter=use_cycleniter, mask='', threshold=cyclethreshold, hasit_per_field=self.hasit_per_field)
 
                         # Joint major cycle over all fields
                         # Run the major cycle
@@ -2663,12 +2652,12 @@ casatasks/src/private/imagerhelpers/_gclean.py
                         # Replace return dict with new return dict
                         # The order of the dicts into merge is important.
                         self.current_imdict.returndict = self.current_imdict.merge(tclean_ret, deconv_ret)
-                        print(f"self.current_imdict.returndict is ", self.current_imdict.returndict)
-                        print(f"self.global_imdict.returndict is ", self.global_imdict.returndict)
+                        #print(f"self.current_imdict.returndict is ", self.current_imdict.returndict)
+                        #print(f"self.global_imdict.returndict is ", self.global_imdict.returndict)
 
                         # Append new return dict to global return dict
                         self.global_imdict.returndict = self.global_imdict.concat(self.global_imdict.returndict, self.current_imdict.returndict)
-                        print(f"self.global_imdict.returndict is ", self.global_imdict.returndict)
+                        #print(f"self.global_imdict.returndict is ", self.global_imdict.returndict)
                         self._major_done = self.current_imdict.returndict['nmajordone']
 
                         ## Decrement count for the major cycle just done...
@@ -2686,7 +2675,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
                     self.global_imdict.returndict['stopcode'] = self.hasit
                     self.global_imdict.returndict['stopDescription'] = self.stopdescription
-                    print(f"######### hasit is {self.hasit}, stopdescription is {self.stopdescription}, self.hasit_per_field is {self.hasit_per_field}")
+                    #print(f"######### hasit is {self.hasit}, stopdescription is {self.stopdescription}, self.hasit_per_field is {self.hasit_per_field}")
 
                     if not self.hasit.major and self._usemask == 'auto-multithresh':
                         # If we haven't converged, run deconvolve to update the mask
@@ -2694,8 +2683,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                         # are added or removed in the interactive viewer.
 
                         # deconv args are parsed correctly inside this function
-                        deconv_ret = self._deconv_over_fields(niter=0, hasit_per_field=self.hasit_per_field, prev_deconv_ret=self._prev_deconv_ret)
-                        self._prev_deconv_ret = copy.deepcopy(deconv_ret)
+                        deconv_ret = self._deconv_over_fields(niter=0, mask='', hasit_per_field=self.hasit_per_field)
 
                 if len(self.global_imdict.returndict) > 0 and 'summaryminor' in self.global_imdict.returndict and sum(map(len,self.global_imdict.returndict['summaryminor'].values())) > 0:
                     self.CR.convergence_result = ( self.global_imdict.returndict['stopDescription'] if 'stopDescription' in self.global_imdict.returndict else '',
@@ -2822,7 +2810,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                minpsffraction=self._minpsffraction, parallel=self._parallel, fullsummary=True )
 
 
-        deconv_ret = self._deconv_over_fields(niter=0, restoration=True)
+        deconv_ret = self._deconv_over_fields(niter=0, mask='', restoration=True)
 
         self._has_restored = True
 
