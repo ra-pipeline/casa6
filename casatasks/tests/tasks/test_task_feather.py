@@ -208,7 +208,9 @@ class feather_test(unittest.TestCase):
             import subprocess
             import sys
             import importlib
+            print("*** 1")
             for package in ["toolviper", "astroviper"]:
+                print("*** 2")
                 if importlib.util.find_spec(package):
                     print(f"Uninstall {package} to test error if not installed")
                     subprocess.check_call([
@@ -216,20 +218,27 @@ class feather_test(unittest.TestCase):
                         "-y", package
                     ])
                 with self.assertRaises(RuntimeError) as cm:
+                    print("*** 3")
                     feather(
                         imagename=av_got_image, highres=int_image,
                         lowres=sd_image, method="astroviper", ncores=1
                     )
+                    print("*** 4")
                 exc = cm.exception
+                print("*** 5")
                 expected_msg = (
                     "The output suggests you may have an incomplete install of "
                     f"{package}"
                 )
+                print("*** 6")
                 pos = str(exc).find(expected_msg)
+                print("*** 7")
                 self.assertEqual(
                     pos, -1, msg=f'Unexpected exception was thrown: {exc}'
                 )
+                print("*** 8")
                 print(f"install package {package}")
+                print("*** 9")
                 subprocess.check_call(
                     [sys.executable, "-m", "pip", "--no-input", "install", package]
                 )
