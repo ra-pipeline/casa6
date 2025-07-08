@@ -76,154 +76,18 @@ def feather(
             imFea.done()
             del imFea
     elif method.lower() == "astroviper":
-        """
-        module_msg = (
-            "Missing or incomplete install of module {}. "
-            "This module must be installed to use astroviper.imaging.feather. "
-            "The caught exception is {}"
-        )
-        try:
-            from astroviper.imaging import feather as avfeather
-        except ModuleNotFoundError as e: 
-            raise RuntimeError(module_msg.format("astroviper", str(e)))                
-        try:
-            # from toolviper.dask import local_client, get_client
-            import toolviper.utils.logger as logger
-        except ModuleNotFoundError as e:
-            raise RuntimeError(module_msg.format("toolviper", str(e)))
-
-        print(f"using cores={ncores} when creating local_client()")
-        print(f"using memory_limit={maxmem}GiB when creating local_client()")
-        """
-        """
-        client = get_client()
-        if client is not None:
-            logger.info("Client already exists: " + str(client))
-            logger.info("Dashboard link: " + str(client.dashboard_link))
-            cluster = client.cluster
-            internal_cluster = False
-        else:
-            # The default toolviper cluster parameters are:
-            # cores = multiprocessing.cpu_count()
-            # memory_limit = "".join(
-            #    (str(round((psutil.virtual_memory().available / (1024**2)) / cores)), "MB")
-            client = local_client(
-                cores=ncores,
-                memory_limit=f"{maxmem}GiB",
-                log_params={"log_level": "DEBUG"},
-                worker_log_params={"log_level": "DEBUG"}
-            )
-            print("client started")
-            cluster = client.cluster
-            internal_cluster = True
-        """
-        """
-        try:
-            zarr_file, overwrite = (
-                (imagename, False) if outformat == "zarr"
-                else (imagename + ".zarr.tmp", True)
-            )
-            avfeather(
-                outim={"name": zarr_file, "overwrite": overwrite},
-                highres=highres,
-                lowres=lowres,
-                sdfactor=sdfactor
-            )
-            if outformat == "casa":
-                print("**** 0")
-                from xradio.image import read_image, write_image
-                print("***** 1")
-                xds = read_image(zarr_file)
-                print("***** 10")
-                logger.info(f"write casa image {imagename}")
-                print("***** 12")
-                write_image(xds, imagename, out_format="casa")
-                logger.debug(f"rmeove {zarr_file}")
-                print("***** 3")
-                # The delete must happen after the casa image is written, because
-                # values in the xds are references to values in the zarr file. So,
-                # deleting the zarr file means the xds will be corrupt
-                import shutil
-                # DEBUG ensure next line is uncommented when when done debugging
-                print("***** 4")
-                shutil.rmtree(zarr_file)
-                print("***** 5")
-        finally:
-            # pass
-            if internal_cluster:  # Don't close the cluster if user created it.
-                logger.info("Shutting down client " + str(client))
-                cluster.close()
-                 print("client before shutdown()", str(client))
-                client.shutdown()
-                client.close()
-        """
-        """
-        result = None
-        try:
-            script_dir = os.path.dirname(__file__)
-            runner_path = os.path.join(script_dir, "feather_astroviper_runner.py")
-            if not os.path.isfile(runner_path):
-                raise RuntimeError(f"Runner script not found: {runner_path}")
-            import subprocess
-            subprocess.run(
-                [
-                    "python3", runner_path,
-                    "--imagename", imagename,
-                    "--highres", highres,
-                    "--lowres", lowres,
-                    "--sdfactor", str(sdfactor),
-                    "--outformat", outformat,
-                    "--ncores", str(ncores),
-                    "--maxmem", str(maxmem),
-                    "--subprocess"
-            ], check=True, stderr=subprocess.PIPE, text=True
-        )
-        except subprocess.CalledProcessError as e:
-            guess = (
-                "The output suggests you may have an incomplete install of {}\n"
-                "or that it is not installed. It must be to run astroviper.imaging.feather"
-            )
-            tv = "toolviper"
-            av = "astroviper"
-            bad_module = tv if e.stderr.count(tv) else av if e.stderr.count(tv) else None
-            guess_msg = "" if bad_module is None else guess.format(bad_module)
-            msg = (
-                f"\n{guess_msg}Failed to run astroviper feather subprocess: {e}\n"
-                f"\n{runner_path} stdout: {e.stdout}\n"
-                f"\n{runner_path} stderr: {e.stderr}"
-            )
-            raise RuntimeError(msg)
-        """
-        """
-        # segfaults
-        try:
-            from toolviper.dask import get_client
-        except ModuleNotFoundError as e:
-            raise RuntimeError(module_msg.format("toolviper", str(e)))
-        _astroviper_feather(
-            imagename, highres, lowres, sdfactor, outformat, ncores,
-            maxmem, get_client()
-        )
-        """
         # multiprocessing works
-        global feather_module_msg
         feather_module_msg = (
             "Missing or incomplete install of module {}. "
     	    "This module must be installed to use astroviper.imaging.feather. "
     	    "The caught exception is {}"
         )
-        """
-        try:
-            from toolviper.dask import get_client
-        except ModuleNotFoundError as e:
-            raise RuntimeError(feather_module_msg.format("toolviper", str(e)))
-        """
         from multiprocessing import Process, Queue
         q = Queue()
         p = Process(
             target=_astroviper_feather, args=(
                 imagename, highres, lowres, sdfactor, outformat, ncores,
-                maxmem, q
+                maxmem, q, feather_module_msg
             )
         )
         p.start()
@@ -240,12 +104,13 @@ def feather(
 
 
 def _astroviper_feather(
-    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem, q=None
+    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
+    q, feather_module_msg
 ):
     try:
         _the_real_thing(
             imagename, highres, lowres, sdfactor, outformat, ncores,
-            maxmem, q
+            maxmem, q, feather_module_msg
         )
         if q:
             q.put(None)
@@ -254,61 +119,53 @@ def _astroviper_feather(
             q.put(e)
     
 def _the_real_thing(
-    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem, q
+    imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
+    q, feather_module_msg
 ):
     try:
-    	from astroviper.imaging import feather as avfeather
+        from astroviper.imaging import feather as avfeather
     except ModuleNotFoundError as e: 
         raise RuntimeError(feather_module_msg.format("astroviper", str(e)))
     import toolviper.utils.logger as logger
+    client = None
     """
-    for var, name in zip(
-        [sdfactor, ncores, maxmem], ["sdfactor", "ncores", "maxmem"]
-    ):
-        if var <= 0:
-            raise ValueError(f"{name} must be >0")
-    if outformat not in ["casa", "zarr"]:
-        raise ValueError("outformat must be either casa or zarr")
-    """
-    import toolviper.utils.logger as logger
     # I don't think we can pass a client from one process into
     # another and expect things to work right.
-    client = None
     if client:
         logger.info("Client already exists: " + str(client))
         cluster = client.cluster
         internal_cluster = False
     else:
-        # The default toolviper cluster parameters are:
-        # cores = multiprocessing.cpu_count()
-        # memory_limit = "".join(
-        #   (str(round((psutil.virtual_memory().available / (1024**2)) / cores)), "MB")
-        print("*** starting client") 
-        from toolviper.dask import local_client
-        client = local_client(
-            cores=ncores,
-            memory_limit=f"{maxmem}GiB",
-            log_params={"log_level": "DEBUG"},
-            worker_log_params={"log_level": "DEBUG"}
-        )
-        print("*** client started") 
-        logger.info("Started client: " + str(client))
-        cluster = client.cluster
-        internal_cluster = True
+    """
+    # The default toolviper cluster parameters are:
+    # cores = multiprocessing.cpu_count()
+    # memory_limit = "".join(
+    #   (str(round((psutil.virtual_memory().available / (1024**2)) / cores)), "MB")
+    logger.info("starting client") 
+    from toolviper.dask import local_client
+    client = local_client(
+        cores=ncores,
+        memory_limit=f"{maxmem}GiB",
+        log_params={"log_level": "DEBUG"},
+        worker_log_params={"log_level": "DEBUG"}
+    )
+    logger.info("Started client: " + str(client))
+    cluster = client.cluster
+    internal_cluster = True
     logger.info("Dashboard link: " + str(client.dashboard_link))
     try:
         zarr_file, overwrite = (
             (imagename, False) if outformat == "zarr"
             else (imagename + ".zarr.tmp", True)
         )
-        print("*** start av_feather")
+        logger.debug("start av_feather")
         avfeather(
             outim={"name": zarr_file, "overwrite": overwrite},
             highres=highres,
             lowres=lowres,
             sdfactor=sdfactor
         )
-        print("*** done av_feather")
+        logger.debug("done runing av_feather")
         if outformat == "casa":
             from xradio.image import read_image, write_image
             xds = read_image(zarr_file)
