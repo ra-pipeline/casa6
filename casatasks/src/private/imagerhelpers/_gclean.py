@@ -1883,9 +1883,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
         such as self._cyclethreshold, self._nsigma, self._gain, etc.
         """
 
-        merge_initialized = False
-        if mask == None:
-            mask = self._mask
+        initialize_merge_dict = False
+        counter = 0
 
         # Loop over each image (outliers included) and deconvolve.
         # This is not necessary for tclean, since we want a joint gridding of all the images
@@ -1902,22 +1901,29 @@ casatasks/src/private/imagerhelpers/_gclean.py
             else:
                 this_threshold = threshold
 
-            deconv_ret = self._deconvolve(imagename=self._imagename, startmodel=self._startmodel,
-                                          deconvolver=self._deconvolver, scales=self._scales, nterms=self._nterms,
-                                          smallscalebias=self._smallscalebias, restoration=restoration, restoringbeam=self._restoringbeam,
-                                          niter = niter, gain=self._gain, threshold=this_threshold, nsigma=self._nsigma,
-                                          interactive = False, fullsummary=True, fastnoise=self._fastnoise, usemask=self._usemask,
-                                          mask = mask, pbmask=self._pbmask, sidelobethreshold=self._sidelobethreshold,
-                                          noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
-                                          negativethreshold=self._negativethreshold, smoothfactor=self._smoothfactor,
-                                          minbeamfrac=self._minbeamfrac, cutthreshold=self._cutthreshold,
-                                          growiterations=self._growiterations, dogrowprune=self._dogrowprune,
-                                          verbose=self._verbose)
+            tmpiterpars = self._paramlist.iterpars
+            tmpdecpars = self._paramlist.alldecpars[fieldid]
 
-            if fidx == 0 and self._nfields > 1 and not merge_initialized:
-                deconv_ret_merge = copy.deepcopy(deconv_ret)
-                # Initialize the merge dict with the first field's deconvolve return
-                merge_initialized = True
+            thismask = tmpdecpars['mask'] if mask is None else mask
+
+            if threshold is None:
+                this_threshold = self._threshold
+            else:
+                this_threshold = threshold
+
+            # XXX : Double check if all the GUI parameters that are change-able are respected here
+            deconv_ret = self._deconvolve(imagename=tmpdecpars['imagename'], startmodel=tmpdecpars['startmodel'],
+                                          deconvolver=tmpdecpars['deconvolver'], scales=tmpdecpars['scales'], nterms=tmpdecpars['nterms'],
+                                          smallscalebias=tmpdecpars['scalebias'], restoration=restoration, restoringbeam=tmpdecpars['restoringbeam'],
+                                          niter = niter, gain=self._gain, threshold=this_threshold, nsigma=self._nsigma,
+                                          interactive = False, fullsummary=True, fastnoise=tmpdecpars['fastnoise'], usemask=tmpdecpars['usemask'],
+                                          mask = thismask, pbmask=tmpdecpars['pbmask'], sidelobethreshold=self._sidelobethreshold,
+                                          noisethreshold=self._noisethreshold, lownoisethreshold=self._lownoisethreshold,
+                                          negativethreshold=self._negativethreshold, smoothfactor=tmpdecpars['smoothfactor'],
+                                          minbeamfrac=self._minbeamfrac, cutthreshold=tmpdecpars['cutthreshold'],
+                                          growiterations=tmpdecpars['growiterations'], dogrowprune=self._dogrowprune,
+                                          verbose=tmpdecpars['verbose'])
+
 
             # Since we are looping through field_id externally, deconvolve
             # always thinks it's imaging field 0 Fix this manually so when we
@@ -1925,14 +1931,20 @@ casatasks/src/private/imagerhelpers/_gclean.py
             if fidx > 0 and self._nfields > 1:
                 print(f"fidx = {fidx}, nfields = {self._nfields}")
                 deconv_ret['summaryminor'][fidx] = deconv_ret['summaryminor'].pop(0)
+                initialize_merge_dict = True
 
-                # Concatenate the deconvolve return dicts
-                if merge_initialized:
-                    print(f"in merge_initialized, concatenating deconv_ret_merge with deconv_ret for field {fidx}")
-                    deconv_ret_merge = ImagingDict.concat_multifield_deconv(deconv_ret_merge, deconv_ret)
+            if self._nfields > 1 and counter == 0:
+                deconv_ret_merge = copy.deepcopy(deconv_ret)
+
+            if counter > 0:
+                print(f"in merge_initialized, concatenating deconv_ret_merge with deconv_ret for field {fidx}")
+                deconv_ret_merge = ImagingDict.concat_multifield_deconv(deconv_ret_merge, deconv_ret)
+                print(f"After merge deconv_ret_merge = {deconv_ret_merge}")
+
+            counter += 1
 
         # Move the merged dict back to the original var name
-        if self._nfields > 1 and merge_initialized:
+        if self._nfields > 1 and initialize_merge_dict:
             deconv_ret = copy.deepcopy(deconv_ret_merge)
 
         return deconv_ret
@@ -2652,12 +2664,14 @@ casatasks/src/private/imagerhelpers/_gclean.py
                         # Replace return dict with new return dict
                         # The order of the dicts into merge is important.
                         self.current_imdict.returndict = self.current_imdict.merge(tclean_ret, deconv_ret)
+                        print(f"###############################3 after merge")
                         #print(f"self.current_imdict.returndict is ", self.current_imdict.returndict)
                         #print(f"self.global_imdict.returndict is ", self.global_imdict.returndict)
 
                         # Append new return dict to global return dict
                         self.global_imdict.returndict = self.global_imdict.concat(self.global_imdict.returndict, self.current_imdict.returndict)
-                        #print(f"self.global_imdict.returndict is ", self.global_imdict.returndict)
+                        print(f"###############################3 after concat")
+                        print(f"self.global_imdict.returndict is ", self.global_imdict.returndict)
                         self._major_done = self.current_imdict.returndict['nmajordone']
 
                         ## Decrement count for the major cycle just done...
