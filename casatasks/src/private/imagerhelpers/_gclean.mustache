@@ -542,7 +542,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
         return self._paramlist
 
 
-    def __update_convergence(self):
+    def __update_convergence(self, field=0):
         """
         Accumulates the per-channel/stokes summaryminor keys across all major cycle calls so far.
 
@@ -553,6 +553,19 @@ casatasks/src/private/imagerhelpers/_gclean.py
         [1] iteration in 1 minor cycle, and for the second call channel 0 had [6, 10, 9, 1]
         iterations in 4 minor cycles), then the resultant "iterations" key for channel 0 would be:
         [1, 7, 17, 26, 27]
+
+        Inputs:
+            field: int, field index to update convergence for. Default is 0, which is the main field.
+                   If there are multiple fields, this will be the index of the field to update.
+        Returns:
+            outrec: dict, a nested dictionary with the following structure:
+            {
+                channel_id: {
+                    stokes_id: {
+                        summary_key: [values, one per minor cycle]
+                    }
+                }
+            }
         """
 
         keys = ['modelFlux', 'iterDone', 'peakRes', 'stopCode', 'cycleThresh']
@@ -567,17 +580,17 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     # Replace iterDone with iterations
                     if key == 'iterDone':
                         # Maintain cumulative sum of iterations per entry
-                        outrec[nn][ss]['iterations'] = np.cumsum(self.global_imdict.get_key(key, stokes=ss, chan=nn))
+                        outrec[nn][ss]['iterations'] = np.cumsum(self.global_imdict.get_key(key, field=field, stokes=ss, chan=nn))
                         # Replace iterDone with iterations
                         #outrec[nn][ss]['iterations'] =  self.global_imdict.get_key(key, stokes=ss, chan=nn)
                     else:
-                        outrec[nn][ss][key] = self.global_imdict.get_key(key, stokes=ss, chan=nn)
+                        outrec[nn][ss][key] = self.global_imdict.get_key(key, field=field, stokes=ss, chan=nn)
 
         return outrec
 
 
 
-    def __add_per_major_items( self, tclean_ret, major_ret, chan_ret ):
+    def __add_per_major_items( self, tclean_ret, major_ret):
         '''Add meta-data about the whole major cycle, including 'cyclethreshold'
         '''
         # Original if code : 
@@ -590,15 +603,15 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
         rdict = {}
 
-        for idx, fname in enumerate(self._fieldnames):
+        for fidx, fname in enumerate(self._fieldnames):
             if 'cyclethreshold' in tclean_ret:
                 if all([mj['major'] is None for mj in major_ret.values()]):
-                    rdict[fname] = dict(major=dict(cyclethreshold=[tclean_ret['cyclethreshold']]), chan=chan_ret)
+                    rdict[fname] = dict(major=dict(cyclethreshold=[tclean_ret['cyclethreshold']]), chan=self.__update_convergence(field=fidx))
                 else:
-                    rdict[fname] = dict(major=dict(cyclethreshold=major_ret[fname]['major']['cyclethreshold'] + [tclean_ret['cyclethreshold']]), chan=chan_ret)
+                    rdict[fname] = dict(major=dict(cyclethreshold=major_ret[fname]['major']['cyclethreshold'] + [tclean_ret['cyclethreshold']]), chan=self.__update_convergence(field=fidx))
             else:
                 # It really shouldn't get to this point...
-                rdict = dict(major=dict([mj['major']['cyclethreshold'] for mj in major_ret.values()] + [tclean_ret['cyclethreshold']]), chan=chan_ret)
+                rdict = dict(major=dict([mj['major']['cyclethreshold'] for mj in major_ret.values()] + [tclean_ret['cyclethreshold']]), chan=self.__update_convergence(field=fidx))
 
         return rdict
 
@@ -868,7 +881,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     if not self.hasit.major:
                         use_cycleniter, cyclethresh_per_field = self._calc_deconv_controls(self.current_imdict, niterleft=self._niter, threshold=self._threshold, cycleniter=self._cycleniter)
 
-                        ##import pdb
                         # deconv args are parsed correctly inside this function
                         # This will skip fields that have already converged
                         deconv_ret = self._deconv_over_fields(niter=use_cycleniter, mask='', threshold=cyclethresh_per_field, hasit_per_field=self.hasit_per_field)
@@ -936,8 +948,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                                  self._niter,
                                                  self.__add_per_major_items( self.global_imdict.returndict,
                                                                              #self.CR.convergence_result[5]['major'],
-                                                                             self.CR.convergence_result[5],
-                                                                             self.CR.update_convergence_chan_ret(self.global_imdict)))
+                                                                             self.CR.convergence_result[5]))
+                                                                             #self.__update_convergence( ) ) )
                 else:
                     self.CR.convergence_result = ( f'tclean returned an empty result',
                                                  self.CR.convergence_result[1],
