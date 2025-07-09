@@ -195,7 +195,53 @@ class feather_test(unittest.TestCase):
         
         self.assertFalse(np.all(np.isclose(res1, res2)))
 
+
     def test_av_feather(self):
+
+        def debug_numpy_conflict():
+            import sys
+            import numpy as np
+            import importlib
+            import traceback
+
+            print("\n🧪 NumPy Debug Info 🧪")
+            print("NumPy version:", np.__version__)
+            print("NumPy location:", np.__file__)
+            print("sys.path[0]:", sys.path[0])
+            print("array2string from NumPy:", getattr(np, 'array2string', '❌ MISSING'))
+
+            try:
+                mod = importlib.import_module('numpy.core.arrayprint')
+                print("✅ numpy.core.arrayprint loaded successfully")
+                print("Available in arrayprint:", dir(mod))
+            except Exception:
+                print("❌ Failed to import numpy.core.arrayprint")
+                traceback.print_exc()
+
+            print("🔎 Loaded 'array2string' modules:")
+            for name in sys.modules:
+                if 'array2string' in name:
+                    print(" -", name, "->", sys.modules[name])
+
+            print("🔍 Searching for conflicting 'array2string' symbols...")
+            for name, module in sys.modules.items():
+                if not hasattr(module, '__file__'):
+                    continue
+                try:
+                    if hasattr(module, 'array2string'):
+                        print(f"⚠️ {name} has array2string: {module.array2string}")
+                except Exception:
+                    continue
+       
+
+        def dump_sys_modules():
+            import sys
+            print("\n🔬 Loaded modules before feather():")
+            for name, mod in sys.modules.items():
+                if name.startswith("numpy") or "array2string" in name:
+                    print(f"{name:40s} -> {getattr(mod, '__file__', 'built-in')}")
+        
+
         # we start with no toolviper being installed
         user = getpass.getuser()
         print("*** user", user)
@@ -257,6 +303,12 @@ class feather_test(unittest.TestCase):
                 shutil.rmtree(av_got_image)
                 print(av_got_image, "deleted")
             print("run feather with", ncores, "cores")
+            debug_numpy_conflict()
+            dump_sys_modules()
+            import numpy.core.arrayprint
+            print("🔥 arrayprint module:", numpy.core.arrayprint.__file__)
+            print("🔥 arrayprint.dir():", dir(numpy.core.arrayprint))
+            print("🔥 array2string:", getattr(numpy.core.arrayprint, 'array2string', '❌ NOT FOUND'))
             feather(
                 imagename=av_got_image, highres=int_image,
                 lowres=sd_image, method="astroviper", ncores=ncores
