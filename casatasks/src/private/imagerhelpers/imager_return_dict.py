@@ -222,9 +222,6 @@ class ImagingDict():
         The list of values for the specified key. list
         """
 
-        #if key.lower() == 'peakres':
-        #    print(f"field {field}, chan {chan}, stokes {stokes}, peakres {self._returndict['summaryminor'][field][chan][stokes][key]}")
-
         try:
             if key in self._summaryminor_keys:
                 return self._returndict['summaryminor'][field][chan][stokes][key]
@@ -508,8 +505,6 @@ class ImagingDict():
                 _masksum = self.check_masksum(field=fieldidx)
                 _peakres = self.get_peakres(field=fieldidx)
 
-            print(f"_masksum {_masksum}, _peakres {_peakres}, fieldidx {fieldidx}")
-
             # Only stop on cycleniter if it is set
             stop_on_cycleniter = False
             if cycleniter != None:
@@ -564,17 +559,10 @@ class ImagingDict():
         min_idx = np.argmin(stopcode_min_per_field)
         self.stopcode = StopCodes(major=stopcode_maj_per_field[maj_idx],
                                        minor=stopcode_min_per_field[min_idx])
-        print("---------------------")
-        print(f"self.stopcode {self.stopcode}")
-        print(f"stopcode_maj_per_field {stopcode_maj_per_field}")
-        print(f"stopcode_min_per_field {stopcode_min_per_field}")
-        print("---------------------")
         stopDescription = stopdesc_per_field[maj_idx]
 
         return  self.stopcode, stopDescription, stopcode_maj_per_field
 
-
-        #print(f"############## inside check convergence imstats is ", imstats)
 
         ##if imstats is not None:
         ##    for field in imstats:
