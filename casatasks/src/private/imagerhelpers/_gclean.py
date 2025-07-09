@@ -2699,7 +2699,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                                  self.__add_per_major_items( self.global_imdict.returndict,
                                                                              #self.CR.convergence_result[5]['major'],
                                                                              self.CR.convergence_result[5],
-                                                                             self.__update_convergence()))
+                                                                             self.CR.update_convergence_chan_ret(self.global_imdict)))
                 else:
                     self.CR.convergence_result = ( f'tclean returned an empty result',
                                                  self.CR.convergence_result[1],
@@ -2716,6 +2716,9 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                              self.CR.convergence_result[5] )
                 return self.CR.convergence_result
 
+            print(f"convergence result is {self.CR.convergence_result}")
+            import pdb
+            pdb.set_trace()
             return self.CR.convergence_result
 
     def __decrement_counts( self ):

@@ -1007,7 +1007,7 @@ class ConvergenceResult:
         self._convergence_result.extend(val)
 
 
-    def update_convergence(self, global_imdict):
+    def update_convergence_chan_ret(self, global_imdict):
         """
         Accumulates the per-channel/stokes summaryminor keys across all major cycle calls so far.
 
@@ -1026,6 +1026,7 @@ class ConvergenceResult:
         outrec = {}
         for ff in range(self.nfields):
             outrec[self.fieldnames[ff]] = {}
+            #outrec[ff] = {}
             for nn in range(global_imdict.nchan):
                 outrec[self.fieldnames[ff]][nn] = {}
                 for ss in range(global_imdict.nstokes):
@@ -1034,11 +1035,11 @@ class ConvergenceResult:
                         # Replace iterDone with iterations
                         if key == 'iterDone':
                             # Maintain cumulative sum of iterations per entry
-                            outrec[self.fieldnames[ff]][nn][ss]['iterations'] = np.cumsum(global_imdict.get_key(key, stokes=ss, chan=nn))
+                            outrec[self.fieldnames[ff]][nn][ss]['iterations'] = np.cumsum(global_imdict.get_key(key, field=ff, stokes=ss, chan=nn))
                             # Replace iterDone with iterations
                             #outrec[nn][ss]['iterations'] =  global_imdict.get_key(key, stokes=ss, chan=nn)
                         else:
-                            outrec[self.fieldnames[ff]][nn][ss][key] = global_imdict.get_key(key, stokes=ss, chan=nn)
+                            outrec[self.fieldnames[ff]][nn][ss][key] = global_imdict.get_key(key, field=ff, stokes=ss, chan=nn)
 
         return outrec
 
