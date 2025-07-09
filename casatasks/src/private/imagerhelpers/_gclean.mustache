@@ -106,6 +106,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
         self._exe_cmds_per_iter[-1] += 1
         return deconvolve( *args, **kwargs )
 
+
     def _deconv_over_fields(self, niter, mask=None, threshold=None, restoration=False, hasit_per_field=None):
         """
         Loop over each field, deconvolve, merge the return dicts, all that good
@@ -135,21 +136,17 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     continue
 
             if threshold is None:
+                # User input threshold over all fields from initial iclean call
                 this_threshold = self._threshold
             else:
-                this_threshold = threshold
+                # Calculated threshold per field
+                this_threshold = threshold[fidx]
 
             tmpiterpars = self._paramlist.iterpars
             tmpdecpars = self._paramlist.alldecpars[fieldid]
 
             thismask = tmpdecpars['mask'] if mask is None else mask
 
-            if threshold is None:
-                this_threshold = self._threshold
-            else:
-                this_threshold = threshold
-
-            # XXX : Double check if all the GUI parameters that are change-able are respected here
             deconv_ret = self._deconvolve(imagename=tmpdecpars['imagename'], startmodel=tmpdecpars['startmodel'],
                                           deconvolver=tmpdecpars['deconvolver'], scales=tmpdecpars['scales'], nterms=tmpdecpars['nterms'],
                                           smallscalebias=tmpdecpars['scalebias'], restoration=restoration, restoringbeam=tmpdecpars['restoringbeam'],
@@ -174,6 +171,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
             if self._nfields > 1 and counter == 0:
                 deconv_ret_merge = copy.deepcopy(deconv_ret)
 
+            # Only start merging after the first non-converged field has been processed
             if counter > 0:
                 print(f"in merge_initialized, concatenating deconv_ret_merge with deconv_ret for field {fidx}")
                 deconv_ret_merge = ImagingDict.concat_multifield_deconv(deconv_ret_merge, deconv_ret)
@@ -611,7 +609,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
 
 
-    def _calc_deconv_controls(self, imdict, field = 0, niterleft=0, threshold=0, cycleniter=-1):
+    def _calc_deconv_controls(self, imdict, field = 0, niterleft=0, threshold=0, cycleniter=-1, hasit_per_field=None):
         """
         Calculate cycleniter and cyclethreshold for deconvolution.
         """
@@ -625,17 +623,29 @@ casatasks/src/private/imagerhelpers/_gclean.py
         psffrac = max(psffrac, self._minpsffraction)
         psffrac = min(psffrac, self._maxpsffraction)
 
-        # TODO : This assumes the default field (i.e., field=0);
-        # This won't work for multiple fields.
-        # XXX : peakres needs to be per-field, and cyclethreshold needs to be per field
-        # At the moment it gets it for field 0 always
-        # XXX : Check which return dict params need to be multi-field - look at OG tclean
-        cyclethreshold = psffrac * imdict.get_peakres()
-        cyclethreshold = max(cyclethreshold, threshold)
+        # Each field needs it's own cyclethreshold
+        cyclethresh_per_field = []
+        for fidx, fieldid in enumerate(self._paramlist.allimpars.keys()):
+            if hasit_per_field is not None:
+                if hasit_per_field[fidx]:
+                    # If convergence is hit, skip this field
+                    cyclethresh_per_field.append(None)
+                    continue
 
-        print(f"Using cycle threshold {cyclethreshold} and cycleniter {use_cycleniter} for field {field}.")
+            if fidx not in imdict.returndict['summaryminor']:
+                # If the field is not in the summaryminor, then we cannot calculate the cyclethreshold
+                # So set to the default for now
+                # This can happen if the field has not been imaged yet.
+                cyclethresh_per_field.append(self._threshold)
+                continue
 
-        return int(use_cycleniter), cyclethreshold
+            cyclethreshold = psffrac * imdict.get_peakres(field=fidx)
+            cyclethreshold = max(cyclethreshold, threshold)
+            cyclethresh_per_field.append(cyclethreshold)
+
+            print(f"Using cycle threshold {cyclethreshold} and cycleniter {use_cycleniter} for field {field}.")
+
+        return int(use_cycleniter), cyclethresh_per_field
 
 
     def _check_initial_mask(self):
@@ -677,7 +687,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     ia.close()
 
 
-    def _update_peakres_masksum(self):
+    def _update_peakres_masksum_multifield(self):
         """
         Update peak residual value in the return dict for each image on disk -
         main field and outliers
@@ -848,10 +858,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
                     self.global_imdict.returndict = self.current_imdict.returndict
 
-                    ## Initial call where niterleft and nmajorleft are same as original input values.
-                    # XXX : Do we care about convergence here? We will always kick back to the GUI after this point, regardless of convergence
-                    # self.hasit, self.stopdescription = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor)
-
                     self.current_imdict.returndict['stopcode'] = self.hasit
                     self.current_imdict.returndict['stopDescription'] = self.stopdescription
                     self._major_done = 0
@@ -862,19 +868,19 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     # Mask can be updated here...
                     # Check for mask update - peakres + masksum
                     # imstats is a list of dicts
-                    imstats = self._update_peakres_masksum()
+                    imstats = self._update_peakres_masksum_multifield()
 
                     self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, imstats=imstats)
                     print(f"self.hasit is {self.hasit}, self.stopdescription is {self.stopdescription}, self.hasit_per_field is {self.hasit_per_field}")
 
                     # Has not, i.e., not converged
                     if not self.hasit.major:
-                        use_cycleniter, cyclethreshold = self._calc_deconv_controls(self.current_imdict, field=0, niterleft=self._niter, threshold=self._threshold, cycleniter=self._cycleniter)
+                        use_cycleniter, cyclethresh_per_field = self._calc_deconv_controls(self.current_imdict, niterleft=self._niter, threshold=self._threshold, cycleniter=self._cycleniter)
 
                         ##import pdb
                         # deconv args are parsed correctly inside this function
                         # This will skip fields that have already converged
-                        deconv_ret = self._deconv_over_fields(niter=use_cycleniter, mask='', threshold=cyclethreshold, hasit_per_field=self.hasit_per_field)
+                        deconv_ret = self._deconv_over_fields(niter=use_cycleniter, mask='', threshold=cyclethresh_per_field, hasit_per_field=self.hasit_per_field)
 
                         # Joint major cycle over all fields
                         # Run the major cycle
@@ -922,7 +928,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                             self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=[0 for _ in range(self._nfields)],
                                                                                                             cycleniter=cycleniterleft)
                         else:
-                            imstats = self._update_peakres_masksum()
+                            imstats = self._update_peakres_masksum_multifield()
                             self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, cycleniter=cycleniterleft, imstats=imstats)
 
                     self.global_imdict.returndict['stopcode'] = self.hasit

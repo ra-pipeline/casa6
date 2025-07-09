@@ -414,10 +414,6 @@ class ImagingDict():
                 appendix[key] = dict2[key]
             else:
                 # This should never happen
-                # XXX : Delete this before final merge
-                #print(f"Key that broke is {key}")
-                #print(f"dict1 is {dict1}")
-                #print(f"dict2 is {dict2}")
                 raise KeyError(f"Key {key} not found in either dictionary.")
 
         return appendix
@@ -955,29 +951,6 @@ class ConvergenceResult:
 
         self._convergence_result.append(field_dict)
 
-
-
-    def check_if_initialized(self, idx):
-        """
-        Check if the convergence result has been initialized appropriately.
-
-        Inputs:
-            idx: int, index of the convergence result to check over all fields
-
-        Returns:
-            bool: True if the convergence result has been initialized, False otherwise
-        """
-
-        # XXX : This function may not be necessary
-        # XXX : As of 2025-06-05 it is not being used anywhere
-
-        try:
-            status = all([results[idx] is not None for results in self._convergence_result])
-        except Exception as e:
-            print(f"exception is {e}")
-            #raise IndexError(f"Index {idx} out of range for convergence result.")
-
-        return status
 
 
     def update_params(self, msg, majordone, nmajor, niter):
