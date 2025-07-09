@@ -238,10 +238,11 @@ class feather_test(unittest.TestCase):
                 )
                 print("*** 8")
                 print(f"install package {package}")
-                print("*** 9")
+                print("before install of", package)
                 subprocess.check_call(
-                    [sys.executable, "-m", "pip", "--no-input", "install", package]
+                    [sys.executable, "-m", "pip", "-v", "--no-input", "install", package]
                 )
+                print(package, "installed")
         else:
             print(
                 "NOTE: Regular user account so not running module absence "
@@ -252,7 +253,10 @@ class feather_test(unittest.TestCase):
             )
         for ncores in [1, 2, 4, 8]:
             if os.path.exists(av_got_image):
+                print("deleting", av_got_image)
                 shutil.rmtree(av_got_image)
+                print(av_got_image, "deleted")
+            print("run feather with", ncores, "cores")
             feather(
                 imagename=av_got_image, highres=int_image,
                 lowres=sd_image, method="astroviper", ncores=ncores
