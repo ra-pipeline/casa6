@@ -209,7 +209,7 @@ class feather_test(unittest.TestCase):
             print("NumPy location:", np.__file__)
             print("sys.path[0]:", sys.path[0])
             print("array2string from NumPy:", getattr(np, 'array2string', '❌ MISSING'))
-
+            """
             try:
                 mod = importlib.import_module('numpy.core.arrayprint')
                 print("✅ numpy.core.arrayprint loaded successfully")
@@ -217,7 +217,6 @@ class feather_test(unittest.TestCase):
             except Exception:
                 print("❌ Failed to import numpy.core.arrayprint")
                 traceback.print_exc()
-
             print("🔎 Loaded 'array2string' modules:")
             for name in sys.modules:
                 if 'array2string' in name:
@@ -232,6 +231,7 @@ class feather_test(unittest.TestCase):
                         print(f"⚠️ {name} has array2string: {module.array2string}")
                 except Exception:
                     continue
+            """
        
 
         def dump_sys_modules():

@@ -1,3 +1,12 @@
+# Try to avoid bamboo numpy import issues
+# ✅ 2. Force eager import of NumPy in clean state
+# Before any other module imports, explicitly import NumPy in your test setup:
+# Put this before importing anything else, especially your own modules or any third-party code.
+# This ensures NumPy is initialized before a circular import can trigger.
+
+import numpy as np
+_ = np.array2string  # Ensure symbol resolves
+
 import os
 from casatasks import casalog
 
