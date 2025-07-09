@@ -32,8 +32,8 @@
 # 
 # The calibration script (per EB) and imaging script have been generated using 
 # the MDR QA2 script generator.
-# CASA 6.6.1 Pipeline version was used for generating the scripts and the 
-# initial statistics. 
+# CASA 6.6.1 Pipeline version was used for generating the scripts and 
+# CASA 6.7.2 for the initial statistics. 
 
 ################################################################################
 
@@ -60,13 +60,11 @@ th = TestHelpers()
 ################################################################################
 
 
-
 # Location of Data and json file 
 datapath      = ctsys.resolve('stakeholder/alma/')
 #
-datapath_json = ctsys.resolve('stakeholder/alma/')
+json_filepath = ctsys.resolve('stakeholder/alma/')
 json_filename = 'test_stk_almaSD.json' 
-
 
 
 test_dict = {}
@@ -74,6 +72,11 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
 
     EB_dict = {'EB01': 'uid___A002_Xedbc85_Xb5b3', 
                'EB02': 'uid___A002_Xf3e416_X7f34'}
+
+    output_Images_list = ['M83_sci.spw17.cube.I.manual',
+                          'M83_sci.spw19.cube.I.manual',
+                          'M83_sci.spw21.cube.I.manual',
+                          'M83_sci.spw23.cube.I.manual']
 
     ############################################################################
     
@@ -103,13 +106,13 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
             shutil.copytree(datapath+EB, EB, symlinks=True)
 
         # Remove images existing from before 
-        for f in glob.glob('M83_sci.spw*') :
-
-            if os.path.exists(f) :
-                try :
-                    os.remove(f)
-                except :
-                    shutil.rmtree(f)
+        for out_image in cls.output_Images_list :
+            for f in glob.glob(out_image+'*') :
+                if os.path.exists(f) :
+                    try :
+                        os.remove(f)
+                    except :
+                        shutil.rmtree(f)
 
 
     def setUp(self) :
@@ -117,8 +120,8 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
         self.tolerance = 0.01 # i.e. 1% tolerance in values. 
         
         # Get the statistics of the reference version saved in the json file. 
-        self.refversion='6.6.1-Pipeline' 
-        self.exp_dict_jsonfile = datapath_json + json_filename
+        self.refversion='6.7.2' 
+        self.exp_dict_jsonfile = json_filepath + json_filename
 
     ############################################################################
 
@@ -141,18 +144,17 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
 
         # Remove *.last files
         for lastfile in glob.glob('*.last') :
-
             if os.path.exists(lastfile) :
                 os.remove(lastfile)
 
         # Remove images 
-        for f in glob.glob('M83_sci.spw*') :
-
-            if os.path.exists(f) :
-                try :
-                    os.remove(f)
-                except :
-                    shutil.rmtree(f)
+        for out_image in cls.output_Images_list :
+            for f in glob.glob(out_image+'*') :
+                if os.path.exists(f) :
+                    try :
+                        os.remove(f)
+                    except :
+                        shutil.rmtree(f)
 
         generate_weblog("stk_almaSD_SingleTargetImaging",test_dict)
 
@@ -222,17 +224,14 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
         #
         # Begin Code to check stats of generated images/cubes by comparing 
         # against some initial values. 
-        # Here the initial values were calculated using CASA 6.6.1 Pipeline. 
+        # Here the initial values were calculated using CASA 6.7.2. 
         #
         #===================================================================
 
         stats_dict = self.exp_im_stats 
 
-        image_file_name_list = ['M83_sci.spw17.cube.I.manual',
-                                'M83_sci.spw19.cube.I.manual',
-                                'M83_sci.spw21.cube.I.manual',
-                                'M83_sci.spw23.cube.I.manual']
-
+        image_file_name_list = self.output_Images_list 
+        
         new_stats_dict = {}
         for image_file_name in image_file_name_list :         
             new_stats_dict[image_file_name] = imstat(imagename=image_file_name) 
@@ -244,7 +243,7 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
         casalog.post(message='##########################################', priority='INFO')
         casalog.post(message='############## CHECK STATS ###############', priority='INFO')
 
-        casalog.post(message='\n***** E2E Stakeholder test for MOUS uid://A001/X14c2/X104 (Rel-Off, Single Target, Band-8). *****\n', priority='INFO')
+        casalog.post(message='\n***** Image Stats Check for E2E Stakeholder test for MOUS uid://A001/X14c2/X104 (Rel-Off, Single Target, Band-8). *****\n', priority='INFO')
         casalog.post(message=f'\n{datestring}\n', priority='INFO')
 
         casalog.post(message='\nEBs :', priority='INFO')
@@ -258,7 +257,7 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
 
         for image_file_name in image_file_name_list : 
 
-            # Initialised check_stats_report as an empty dictionary.         
+            # Initialised report as an empty dictionary. 
             test_dict[self.test_name]['Statistics Check - '+image_file_name] = {} 
 
             new_stats = new_stats_dict[image_file_name]
@@ -286,7 +285,7 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
                         casalog.post(message=f"  Passed test for {key}.\n", priority='INFO')                        
                         
                     else : 
-                        # Setting manually the format of th.check_val  
+                        # Setting manually to the format of th.check_val output 
                         report = "[ {} ] {} is {} ( {} : should be {}, Exact: True )\n".format('check_val', key, str(new_stats[key]), TestHelpers().verdict(False), str(stats_dict[image_file_name][key]) )
                         report_check_stats_currentImage = report_check_stats_currentImage + report 
                         
@@ -314,13 +313,13 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
                 for k in failed_test_results :
                     casalog.post(message="---\n", priority='INFO')
                     casalog.post(message=f"Old {k} : {stats_dict[image_file_name][k]}\n", priority='INFO')
-                    casalog.post(message=f"New {k} : {new_stats[k][0]}\n", priority='INFO')
+                    casalog.post(message=f"New {k} : {new_stats[k]}\n", priority='INFO')
                     #casalog.post(message="---\n", priority='INFO')
                 casalog.post(message="---------------------\n\n", priority='INFO')
 
             ####################
 
-            # Added the key, value pair to check_stats_report dictionary. 
+            # Added the key, value pair to report dictionary. 
             test_dict[self.test_name]['Statistics Check - '+image_file_name] = report_check_stats_currentImage 
 
 
@@ -721,9 +720,9 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
         self.failed_calibration_EB01 = self.filter_report(str(report)) 
         #
         if self.failed_calibration_EB01[2] != '0' :    # format like this if more than 0 failures 
-            self.failed_calibration_EB01 = '\n<b><i>#. Calibration '+self.EB_dict['EB01']+':</i></b>'+self.failed_calibration_EB01+'\n'
+            self.failed_calibration_EB01 = '\n<b><i>#. Calibration - '+self.EB_dict['EB01']+':</i></b>'+self.failed_calibration_EB01+'\n'
         elif self.failed_calibration_EB01[2] == '0' :  # format like this if 0 failures. basically removing extra \n here.  
-            self.failed_calibration_EB01 = '\n<b><i>#. Calibration '+self.EB_dict['EB01']+':</i></b>'+self.failed_calibration_EB01[1:]+'\n'
+            self.failed_calibration_EB01 = '\n<b><i>#. Calibration - '+self.EB_dict['EB01']+':</i></b>'+self.failed_calibration_EB01[1:]+'\n'
         
         self.status_calibration_EB01 = th.check_final(pstr = report)
         
@@ -1067,9 +1066,9 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
         self.failed_calibration_EB02 = self.filter_report(str(report)) 
         #
         if self.failed_calibration_EB02[2] != '0' :    # format like this if more than 0 failures 
-            self.failed_calibration_EB02 = '\n<b><i>#. Calibration '+self.EB_dict['EB02']+':</i></b>'+self.failed_calibration_EB02+'\n'
+            self.failed_calibration_EB02 = '\n<b><i>#. Calibration - '+self.EB_dict['EB02']+':</i></b>'+self.failed_calibration_EB02+'\n'
         elif self.failed_calibration_EB02[2] == '0' :  # format like this if 0 failures. basically removing extra \n here.   
-            self.failed_calibration_EB02 = '\n<b><i>#. Calibration '+self.EB_dict['EB02']+':</i></b>'+self.failed_calibration_EB02[1:]+'\n'
+            self.failed_calibration_EB02 = '\n<b><i>#. Calibration - '+self.EB_dict['EB02']+':</i></b>'+self.failed_calibration_EB02[1:]+'\n'
 
         self.status_calibration_EB02 = th.check_final(pstr = report)
         
@@ -1302,5 +1301,3 @@ class testclass_stk_almaSD_SingleTargetImaging(unittest.TestCase) :
 
 if __name__ == '__main__':
     unittest.main()
-
-
