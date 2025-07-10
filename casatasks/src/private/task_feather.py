@@ -116,6 +116,15 @@ def _astroviper_feather(
     imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
     q, feather_module_msg
 ):
+    # Try to avoid bamboo numpy import issues
+    # ✅ 2. Force eager import of NumPy in clean state
+    # Before any other module imports, explicitly import NumPy in your test setup:
+    # Put this before importing anything else, especially your own modules or any third-party code.
+    # This ensures NumPy is initialized before a circular import can trigger.
+
+    import numpy as np
+    _ = np.array2string  # Ensure symbol resolves
+
     try:
         _the_real_thing(
             imagename, highres, lowres, sdfactor, outformat, ncores,
@@ -192,5 +201,3 @@ def _the_real_thing(
             logger.info("Shutting down client " + str(client))
             cluster.close()
             client.shutdown()
-            client.close()
-

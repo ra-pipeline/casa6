@@ -259,10 +259,19 @@ class feather_test(unittest.TestCase):
                 print("*** 2")
                 if importlib.util.find_spec(package):
                     print(f"Uninstall {package} to test error if not installed")
-                    subprocess.check_call([
-                        sys.executable, "-m", "pip", "uninstall",
-                        "-y", package
-                    ])
+
+                    try:
+                        result = subprocess.run(
+                            [
+                                sys.executable, "-m", "pip", "uninstall",
+                                "-y", package
+                            ], capture_output=True, text=True, check=True
+                        )
+                    except subprocess.CalledProcessError as e:
+                        print("🔴 pip uninstall failed for " + package)
+                        print("stdout:", e.stdout)
+                        print("stderr:", e.stderr)
+                        raise
                 with self.assertRaises(RuntimeError) as cm:
                     print("*** 3")
                     feather(
@@ -271,6 +280,7 @@ class feather_test(unittest.TestCase):
                     )
                     print("*** 4")
                 exc = cm.exception
+                print("feather error because of missing module expected here")
                 print("*** 5")
                 expected_msg = (
                     "The output suggests you may have an incomplete install of "
@@ -285,6 +295,18 @@ class feather_test(unittest.TestCase):
                 print("*** 8")
                 print(f"install package {package}")
                 print("before install of", package)
+                try:
+                    result = subprocess.run(
+                        [
+                            sys.executable, "-m", "pip", "-v",
+                                "--no-input", "install", package
+                            ], capture_output=True, text=True, check=True
+                    )
+                except subprocess.CalledProcessError as e:
+                    print("🔴 pip install failed for " + package)
+                    print("stdout:", e.stdout)
+                    print("stderr:", e.stderr)
+                    raise
                 subprocess.check_call(
                     [sys.executable, "-m", "pip", "-v", "--no-input", "install", package]
                 )
