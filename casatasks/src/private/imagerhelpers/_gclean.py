@@ -2728,7 +2728,6 @@ casatasks/src/private/imagerhelpers/_gclean.py
                                              self.CR.convergence_result[5] )
                 return self.CR.convergence_result
 
-            print(f"convergence result is {self.CR.convergence_result}")
             return self.CR.convergence_result
 
     def __decrement_counts( self ):
