@@ -258,7 +258,7 @@ class feather_test(unittest.TestCase):
             for package in ["toolviper", "astroviper"]:
                 print("*** 2")
                 if importlib.util.find_spec(package):
-                    print(f"Uninstall {package} to test error if not installed")
+                    print(f"Try to uninstall {package} to test error if not installed")
 
                     try:
                         result = subprocess.run(
@@ -273,14 +273,13 @@ class feather_test(unittest.TestCase):
                         print("stderr:", e.stderr)
                         raise
                 with self.assertRaises(RuntimeError) as cm:
-                    print("*** 3")
+                    print("checking for expoected error because of missing module here")
                     feather(
                         imagename=av_got_image, highres=int_image,
                         lowres=sd_image, method="astroviper", ncores=1
                     )
                     print("*** 4")
                 exc = cm.exception
-                print("feather error because of missing module expected here")
                 print("*** 5")
                 expected_msg = (
                     "The output suggests you may have an incomplete install of "
@@ -292,7 +291,6 @@ class feather_test(unittest.TestCase):
                 self.assertEqual(
                     pos, -1, msg=f'Unexpected exception was thrown: {exc}'
                 )
-                print("*** 8")
                 print(f"install package {package}")
                 print("before install of", package)
                 try:
@@ -302,15 +300,18 @@ class feather_test(unittest.TestCase):
                                 "--no-input", "install", package
                             ], capture_output=True, text=True, check=True
                     )
+                    print("appears ", package, " was installed")
+                    print("try to import it")
+                    self.assertTrue(
+                        importlib.util.find_spec(package),
+                        f"Coutld not import {package}. Looks like it was not "
+                        "installed properly"
+                    )
                 except subprocess.CalledProcessError as e:
                     print("🔴 pip install failed for " + package)
                     print("stdout:", e.stdout)
                     print("stderr:", e.stderr)
                     raise
-                subprocess.check_call(
-                    [sys.executable, "-m", "pip", "-v", "--no-input", "install", package]
-                )
-                print(package, "installed")
         else:
             print(
                 "NOTE: Regular user account so not running module absence "
