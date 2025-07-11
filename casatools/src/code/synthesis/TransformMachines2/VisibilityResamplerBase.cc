@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -61,6 +61,7 @@ namespace casa{
   void VisibilityResamplerBase::setVB2CFMap(const casacore::CountedPtr<refim::VB2CFBMap>& thisMap) 
   {
     vb2CFBMap_p = thisMap;
+    //cerr << "setvb2CF address " << vb2CFBMap_p.get() << endl;
     // uInt n=vb2CFBMap_p->vbRow2BLMap_p.size();
     // for(uInt i=0;i<n;i++)
     //   cerr << i << " " << vb2CFBMap_p->vbRow2BLMap_p[i]<< " " << thisMap->vbRow2BLMap_p[i] << endl;

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -1391,7 +1391,7 @@ void BJones::calcWtScale() {
 
   if (cpp_) {
     Cube<Float> tr;
-    cpp_->getTresult(tr,ampfl,currObs(),currScan(),currField(),-1,currSpw());
+    cpp_->getTresult(tr,ampfl,currObs(),currScan(),currField(),currIntent(),currSpw());
     amps.reference(tr(Slice(0,2,2),Slice(),Slice()));
   }
   else if (ci_) {

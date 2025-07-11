@@ -16,7 +16,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -805,7 +805,7 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<Float>& psf)
   cs.setWorldAxisUnits(unitas);
 
   os << "major width " << beam.getMajor("arcsec") << " in " << cs.worldAxisUnits()(0) << LogIO::POST;
-  os << "minor width " << beam.getMinor("arcsec") << LogIO::POST;
+  os << "minor width " << beam.getMinor("arcsec") << " in " << cs.worldAxisUnits()(0) << LogIO::POST;
   os << " pixel sizes are " << abs(cs.increment()(0)) << " and ";
   os << abs(cs.increment()(1)) << LogIO::POST;
   const auto xpixels = beam.getMajor("arcsec") / abs(cs.increment()(0));

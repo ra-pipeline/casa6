@@ -16,7 +16,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -524,7 +524,7 @@ void PVGenerator::_moveRefPixel(
     std::vector<Double> midpoint(end.size());
     // THESE CAN EASILLY BE CHANGED TO ONE PASS WITH C++11 AND LAMBDA FUNCTIONS
     std::transform( end.begin( ), end.end( ), start.begin( ), midpoint.begin( ), std::plus<double>( ) );
-    std::transform( midpoint.begin( ), midpoint.end( ), midpoint.begin( ), std::bind2nd(std::divides<double>(),2.0) );
+    std::transform( midpoint.begin( ), midpoint.end( ), midpoint.begin( ), std::bind(std::divides<double>(), std::placeholders::_1, 2.0) );
     Vector<Double> newRefPix = subCoords.referencePixel();
     auto useExactMidPoint = True;
     if (abs(end[1] - end[0]) > 1) {

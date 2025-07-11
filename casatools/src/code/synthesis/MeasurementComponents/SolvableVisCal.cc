@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -4147,13 +4147,14 @@ Record SolvableVisCal::solveActionRec() {
 
 void SolvableVisCal::smooth(Vector<Int>& fields,
 			    const String& smtype,
-			    const Double& smtime) {
+			    const Double& smtime,
+          const bool ratesmooth) {
 
-  if (smoothable()) 
-    // Call NewCalTable's global smooth method
-    casa::smoothCT(*ct_,smtype,smtime,fields);
-  else
-    throw(AipsError("This type "+this->typeName()+" does not support smoothing!"));
+    if (smoothable())
+      // Call NewCalTable's global smooth method
+      casa::smoothCT(*ct_,smtype,smtime,fields,ratesmooth);
+    else
+        throw(AipsError("This type "+this->typeName()+" does not support smoothing!"));
 
 }
 

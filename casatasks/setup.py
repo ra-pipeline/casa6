@@ -17,7 +17,7 @@
 # Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 #
 # Correspondence concerning AIPS++ should be addressed as follows:
-#        Internet email: aips2-request@nrao.edu.
+#        Internet email: casa-feedback@nrao.edu.
 #        Postal address: AIPS++ Project Office
 #                        National Radio Astronomy Observatory
 #                        520 Edgemont Road
@@ -98,25 +98,19 @@ print (args.version)
 
 module_name = 'casatasks'
 
-pyversion = float(sys.version_info[0]) + float(sys.version_info[1]) / 10.0
+pyversion = ".".join(tuple(str(x) for x in sys.version_info[0:2]))
 
-if pyversion < 3:
-    str_encode = str
-    str_decode = str
-    def pipe_decode(output):
-        return output
-else:
-    def str_encode(s):
-        return bytes(s,sys.getdefaultencoding())
-    def str_decode(bs):
-        return bs.decode(sys.getdefaultencoding(),"strict")
-    def pipe_decode(output):
-        if isinstance(output,bytes) or isinstance(output,bytearray):
-            return str_decode(output)
-        elif isinstance(output,tuple):
-            return (str_decode(output[0]),str_decode(output[1]))
-        else:
-            return ("","")
+def str_encode(s):
+    return bytes(s,sys.getdefaultencoding())
+def str_decode(bs):
+    return bs.decode(sys.getdefaultencoding(),"strict")
+def pipe_decode(output):
+    if isinstance(output,bytes) or isinstance(output,bytearray):
+        return str_decode(output)
+    elif isinstance(output,tuple):
+        return (str_decode(output[0]),str_decode(output[1]))
+    else:
+        return ("","")
 
 def compute_version( ):
     if (args.version != None ):
@@ -160,6 +154,7 @@ private_modules = [ 'src/modules/parallel', 'src/modules/imagerhelpers' ]
 xml_files = [ 'xml/imhead.xml',
               'xml/immoments.xml',
               'xml/imhistory.xml',
+              'xml/appendantab.xml',
               'xml/applycal.xml',
               'xml/bandpass.xml',
               'xml/blcal.xml',
@@ -280,25 +275,20 @@ xml_files = [ 'xml/imhead.xml',
               'xml/sdsidebandsplit.xml',
               'xml/plotprofilemap.xml',
               'xml/imbaseline.xml',
+              'xml/wvrgcal.xml',
 ]
 
-if pyversion < 3:
-    str_encode = str
-    str_decode = str
-    def pipe_decode(output):
-        return output
-else:
-    def str_encode(s):
-        return bytes(s,sys.getdefaultencoding())
-    def str_decode(bs):
-        return bs.decode(sys.getdefaultencoding(),"strict")
-    def pipe_decode(output):
-        if isinstance(output,bytes) or isinstance(output,bytearray):
-            return str_decode(output)
-        elif isinstance(output,tuple):
-            return ( None if output[0] is None else str_decode(output[0]), None if output[1] is None else str_decode(output[1]) )
-        else:
-            return ("","")
+def str_encode(s):
+    return bytes(s,sys.getdefaultencoding())
+def str_decode(bs):
+    return bs.decode(sys.getdefaultencoding(),"strict")
+def pipe_decode(output):
+    if isinstance(output,bytes) or isinstance(output,bytearray):
+        return str_decode(output)
+    elif isinstance(output,tuple):
+        return ( None if output[0] is None else str_decode(output[0]), None if output[1] is None else str_decode(output[1]) )
+    else:
+        return ("","")
 
 if sys.platform == 'darwin':
     def islib(l):
@@ -344,7 +334,7 @@ def generate_pyinit(moduledir,tasks):
         for task in tasks:
             fd.write("            '%s',\n" % task)
         fd.write("          ]\n\n")
-        fd.write("""from . import config\n""")
+        fd.write("""from casaconfig import config\n""")
         fd.write("""casalog = _logsink( config.logfile )\n\n""")
         for task in tasks:
             fd.write("from .%s import %s\n" % (task,task))
@@ -442,7 +432,7 @@ class BuildCasa(build):
             proc = Popen( [tools_config['build.compiler.xml-casa'], "output-task=%s" % moduledir, "-task"] + xml_files,
                           stdout=subprocess.PIPE )
         else:
-            xml_jar_file = 'xml-casa-assembly-1.83.jar'
+            xml_jar_file = 'xml-casa-assembly-1.86.jar'
             xml_jar_url = 'http://casa.nrao.edu/download/devel/xml-casa/java/%s' % xml_jar_file
             xml_jar_path = os.path.abspath(os.path.join( 'java', xml_jar_file))
             self.xml_jar_fetch(xml_jar_path, xml_jar_url)
@@ -634,7 +624,7 @@ setup( name=module_name,version=casatasks_version,
        maintainer="Darrell Schiebel",
        maintainer_email="drs@nrao.edu",
        author="CASA development team",
-       author_email="aips2-request@nrao.edu",
+       author_email="casa-feedback@nrao.edu",
        url="https://open-bitbucket.nrao.edu/projects/CASA/repos/casatools/browse",
        download_url="https://casa.nrao.edu/download/",
        license="GNU Library or Lesser General Public License (LGPL)",
@@ -650,5 +640,5 @@ setup( name=module_name,version=casatasks_version,
        cmdclass=cmd_setup,
        package_dir={module_name: os.path.join('build',distutils_dir_name('lib'), module_name)},
        package_data={'': ['*.xml','*.txt']},
-       install_requires=[ 'casatools==%s' % casatasks_version, 'matplotlib', 'scipy', 'certifi' ]
+       install_requires=[ 'casatools==%s' % casatasks_version, 'matplotlib', 'scipy', 'certifi', 'pyerfa' ]
 )
