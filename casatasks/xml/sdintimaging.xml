@@ -17,7 +17,7 @@
 <description>
 Output image type: 'int' - use interferometric data only; 
                    'sd' - use single dish data only;
-                   'sdint' - use both single dish and interferic data    
+                   'sdint' - use both single dish and interferometric data (only Stokes I)    
 
 </description>
       <value type="string">sdint</value>
@@ -367,7 +367,9 @@ To find the nearest optimal imsize to that desired by the user, please use the f
      <shortdescription>Stokes Planes to make</shortdescription>
 <description>Stokes Planes to make
                default='I'; example: stokes='IQUV';
-                 Options: 'I','Q','U','V','IV','QU','IQ','UV','IQUV','RR','LL','XX','YY','RRLL','XXYY','pseudoI'
+               Options: 'I','Q','U','V','IV','QU','IQ','UV','IQUV','RR','LL','XX','YY','RRLL','XXYY','pseudoI'
+
+                             Note: for parameter usedata='sdint', presently only stokes='I' is supported.
 
                              Note : Due to current internal code constraints, if any correlation pair
                                         is flagged, by default, no data for that row in the MS will be used.
