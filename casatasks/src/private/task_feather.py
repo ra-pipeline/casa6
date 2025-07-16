@@ -1,12 +1,6 @@
 # Try to avoid bamboo numpy import issues
 # ✅ 2. Force eager import of NumPy in clean state
 # Before any other module imports, explicitly import NumPy in your test setup:
-# Put this before importing anything else, especially your own modules or any third-party code.
-# This ensures NumPy is initialized before a circular import can trigger.
-
-import numpy as np
-_ = np.array2string  # Ensure symbol resolves
-
 import os
 from casatasks import casalog
 
@@ -85,7 +79,50 @@ def feather(
             imFea.done()
             del imFea
     elif method.lower() == "astroviper":
-        # multiprocessing works
+        try:
+            script_dir = os.path.dirname(__file__)
+            runner_path = os.path.join(
+		script_dir, "feather_astroviper_runner.py"
+	    )
+            if not os.path.isfile(runner_path):
+                raise RuntimeError(f"Runner script not found: {runner_path}")
+            import subprocess, sys
+            subprocess.run(
+                [
+                    sys.executable, runner_path,
+                    "--imagename", imagename,
+                    "--highres", highres,
+                    "--lowres", lowres,
+                    "--sdfactor", str(sdfactor),
+                    "--outformat", outformat,
+                    "--ncores", str(ncores),
+                    "--maxmem", str(maxmem),
+                    "--subprocess"
+                ], check=True, stderr=subprocess.PIPE, text=True
+            )
+            print("made it through subprocess run")
+
+        except subprocess.CalledProcessError as e:
+            guess = (
+                "The output suggests you may have an incomplete install "
+		"of {}\n"
+                "or that it is not installed. It must be to run "
+		"astroviper.imaging.feather"
+            )
+            tv = "toolviper"
+            av = "astroviper"
+            bad_module = tv if e.stderr.count(tv) else av if e.stderr.count(av) else None
+            guess_msg = "" if bad_module is None else guess.format(bad_module)
+            msg = (
+                f"\n{guess_msg}Failed to run astroviper feather "
+		f"subprocess: {e}\n"
+                f"\n{runner_path} stdout: {e.stdout}\n"
+                f"\n{runner_path} stderr: {e.stderr}"
+            )
+            raise RuntimeError(msg)
+
+        """
+        # multiprocessing works in sandbox, but not on bamboo
         feather_module_msg = (
             "Missing or incomplete install of module {}. "
     	    "This module must be installed to use astroviper.imaging.feather. "
@@ -104,14 +141,14 @@ def feather(
         result = q.get()
         if isinstance(result, Exception):
             raise result
-
+        """
     else:
         raise ValueError(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
 
-
+"""
 def _astroviper_feather(
     imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
     q, feather_module_msg
@@ -146,15 +183,13 @@ def _the_real_thing(
         raise RuntimeError(feather_module_msg.format("astroviper", str(e)))
     import toolviper.utils.logger as logger
     client = None
-    """
-    # I don't think we can pass a client from one process into
-    # another and expect things to work right.
-    if client:
-        logger.info("Client already exists: " + str(client))
-        cluster = client.cluster
-        internal_cluster = False
-    else:
-    """
+    # # I don't think we can pass a client from one process into
+    # # another and expect things to work right.
+    # if client:
+    #    logger.info("Client already exists: " + str(client))
+    #    cluster = client.cluster
+    #    internal_cluster = False
+    #else:
     # The default toolviper cluster parameters are:
     # cores = multiprocessing.cpu_count()
     # memory_limit = "".join(
@@ -201,3 +236,4 @@ def _the_real_thing(
             logger.info("Shutting down client " + str(client))
             cluster.close()
             client.shutdown()
+"""

@@ -198,6 +198,7 @@ class feather_test(unittest.TestCase):
 
     def test_av_feather(self):
 
+        """
         def debug_numpy_conflict():
             import sys
             import numpy as np
@@ -209,7 +210,8 @@ class feather_test(unittest.TestCase):
             print("NumPy location:", np.__file__)
             print("sys.path[0]:", sys.path[0])
             print("array2string from NumPy:", getattr(np, 'array2string', '❌ MISSING'))
-            """
+        """
+        """
             try:
                 mod = importlib.import_module('numpy.core.arrayprint')
                 print("✅ numpy.core.arrayprint loaded successfully")
@@ -231,16 +233,16 @@ class feather_test(unittest.TestCase):
                         print(f"⚠️ {name} has array2string: {module.array2string}")
                 except Exception:
                     continue
-            """
+        """
        
-
+        """
         def dump_sys_modules():
             import sys
             print("\n🔬 Loaded modules before feather():")
             for name, mod in sys.modules.items():
                 if name.startswith("numpy") or "array2string" in name:
                     print(f"{name:40s} -> {getattr(mod, '__file__', 'built-in')}")
-        
+        """
 
         # we start with no toolviper being installed
         user = getpass.getuser()
@@ -285,11 +287,14 @@ class feather_test(unittest.TestCase):
                     "The output suggests you may have an incomplete install of "
                     f"{package}"
                 )
-                print("*** 6")
                 pos = str(exc).find(expected_msg)
-                print("*** 7")
-                self.assertEqual(
-                    pos, -1, msg=f'Unexpected exception was thrown: {exc}'
+
+                print("pos", pos)
+                print(
+                    f"????? compare got:'{str(exc)}'\n\n to expected'{expected_msg}'\n\n"
+                )
+                self.assertTrue(
+                    pos >= 0, msg=f'Unexpected exception was thrown: {exc}'
                 )
                 print(f"install package {package}")
                 print("before install of", package)
@@ -326,8 +331,8 @@ class feather_test(unittest.TestCase):
                 shutil.rmtree(av_got_image)
                 print(av_got_image, "deleted")
             print("run feather with", ncores, "cores")
-            debug_numpy_conflict()
-            dump_sys_modules()
+            # debug_numpy_conflict()
+            #dump_sys_modules()
             import numpy.core.arrayprint
             print("🔥 arrayprint module:", numpy.core.arrayprint.__file__)
             print("🔥 arrayprint.dir():", dir(numpy.core.arrayprint))
