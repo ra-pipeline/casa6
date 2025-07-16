@@ -16,13 +16,16 @@ If the 'CORRECTED' data column is requested for an MS that does not
 contain this column, it will use 'DATA' to calculate the smoothing and
 save it to 'DATA' in the output MS.
 
-WARNING: by default, all visibility columns will be smoothed. 
+WARNING: by default, all visibility columns will be smoothed.
+
+Note that hanningsmooth task does not reindex the MS, i.e., the IDs of the
+SPWs and DDIDs are kept in the output.
 </description>
 
-    <input>
-        <param mustexist="true" name="vis" type="path">
-<shortdescription>Name of input visibility file</shortdescription>
-<description>Name of input visibility file
+<input>
+    <param mustexist="true" name="vis" type="path">
+        <shortdescription>Name of input visibility file</shortdescription>
+        <description>Name of input visibility file
                      Default: none
 
                         Example: vis='ngc5921.ms'
@@ -31,8 +34,8 @@ WARNING: by default, all visibility columns will be smoothed.
     </param>
 
     <param name="outputvis" type="string">
-<shortdescription>Name of output visibility file</shortdescription>
-<description>Name of output visibility file
+        <shortdescription>Name of output visibility file</shortdescription>
+        <description>Name of output visibility file
                      Default: '' (same as vis)
 
                         Example: outputvis='ngc5921_out.ms'
@@ -42,8 +45,8 @@ WARNING: by default, all visibility columns will be smoothed.
 
         
     <param name="keepmms" type="bool">
-<shortdescription>Create a Multi-MS as the output if the input is a Multi-MS.</shortdescription>
-<description>Create a Multi-MS as the output if the input is a
+        <shortdescription>Create a Multi-MS as the output if the input is a Multi-MS.</shortdescription>
+        <description>Create a Multi-MS as the output if the input is a
 Multi-MS.
 
                      Default: True
@@ -55,13 +58,13 @@ Multi-MS.
                      MMS. See CASA Docs for more information on
                      the MMS format.
 </description>
-    <value>True</value>
+        <value>True</value>
     </param>
     
         
     <param name="field" type="any">
-<shortdescription>Select field using field id(s) or field name(s)</shortdescription>
-<description>Select field using field id(s) or field name(s)
+        <shortdescription>Select field using field id(s) or field name(s)</shortdescription>
+        <description>Select field using field id(s) or field name(s)
                      Default: '' (all fields)
                      
                      Use 'go listobs' to obtain the list id's or
@@ -82,8 +85,8 @@ Multi-MS.
     </param>
 
     <param name="spw" type="any">
-<shortdescription>Select spectral window/channels</shortdescription>
-<description>Select spectral window/channels
+        <shortdescription>Select spectral window/channels</shortdescription>
+        <description>Select spectral window/channels
                      Default: ''=all spectral windows and channels
            
                         Examples:
@@ -105,8 +108,8 @@ Multi-MS.
     </param>
     
     <param name="scan" type="any">
-<shortdescription>Scan number range</shortdescription>
-<description>Scan number range
+        <shortdescription>Scan number range</shortdescription>
+        <description>Scan number range
                      Subparameter of selectdata=True
                      Default: '' = all
 </description>
@@ -115,8 +118,8 @@ Multi-MS.
     </param>
 
     <param name="antenna" type="any">
-<shortdescription>Select data based on antenna/baseline</shortdescription>
-<description>Select data based on antenna/baseline
+        <shortdescription>Select data based on antenna/baseline</shortdescription>
+        <description>Select data based on antenna/baseline
                      Subparameter of selectdata=True
                      Default: '' (all)
 
@@ -146,8 +149,8 @@ Multi-MS.
     </param>
     
     <param name="correlation" type="any">
-<shortdescription>Select data based on correlation</shortdescription>
-<description>Select data based on correlation
+        <shortdescription>Select data based on correlation</shortdescription>
+        <description>Select data based on correlation
                      Default: '' ==&gt; all
 
                         Example: correlation=&quot;XX,YY&quot;.
@@ -157,8 +160,8 @@ Multi-MS.
     </param>
 
     <param name="timerange" type="any">
-<shortdescription>Select data based on time range</shortdescription>
-<description>Select data based on time range
+        <shortdescription>Select data based on time range</shortdescription>
+        <description>Select data based on time range
                      Subparameter of selectdata=True
                      Default = '' (all)
 
@@ -180,8 +183,8 @@ Multi-MS.
     </param>
     
     <param name="intent" type="any">
-<shortdescription>Select observing intent</shortdescription>
-<description>Select observing intent
+        <shortdescription>Select observing intent</shortdescription>
+        <description>Select observing intent
                      Default: '' (no selection by intent)
 
                         Example: intent='*BANDPASS*'  (selects data
@@ -192,8 +195,8 @@ Multi-MS.
     </param>
     
     <param name="array" type="any">
-<shortdescription>Select (sub)array(s) by array ID number.</shortdescription>
-<description>(Sub)array number range
+        <shortdescription>Select (sub)array(s) by array ID number.</shortdescription>
+        <description>(Sub)array number range
                      Default: '' (all)
 </description>
         <type>string</type><type>stringVec</type><type>int</type><type>intVec</type>
@@ -201,8 +204,8 @@ Multi-MS.
     </param>
     
     <param name="uvrange" type="any">
-<shortdescription>Select data by baseline length.</shortdescription>
-<description>Select data by baseline length.
+        <shortdescription>Select data by baseline length.</shortdescription>
+        <description>Select data by baseline length.
                      Default = '' (all)
 
                         Examples:
@@ -215,8 +218,8 @@ Multi-MS.
     </param>
     
     <param name="observation" type="any">
-<shortdescription>Select by observation ID(s)</shortdescription>
-<description>Select by observation ID(s)
+        <shortdescription>Select by observation ID(s)</shortdescription>
+        <description>Select by observation ID(s)
                      Subparameter of selectdata=True
                      Default: '' = all
 
@@ -227,8 +230,8 @@ Multi-MS.
     </param>
 
     <param name="feed" type="any">
-<shortdescription>Multi-feed numbers: Not yet implemented.</shortdescription>
-<description>Selection based on the feed 
+        <shortdescription>Multi-feed numbers: Not yet implemented.</shortdescription>
+        <description>Selection based on the feed 
                      NOT IMPLEMENTED YET!
                      Default: '' = all
 </description>
@@ -236,9 +239,38 @@ Multi-MS.
         <value type="string"/>
     </param>
         
+    <param name="smooth_spw" type="any">
+        <shortdescription>SPWs to smooth.</shortdescription>
+        <description>If this parameter is given, only those SPWs mentioned will
+                     have the hanning smooth transformation applied.
+                     Note that the spw parameter is used to select SPWs, i.e.,
+                     the task will receive as input SPWs filtered by the spw parameter.
+                     In contrast, the SPWs not mentioned in smooth_spw will still be
+                     handled by the task but not transformed and they will still be
+                     part of the task output.
+                     If an empty string is passed, then all SPWs will be smoothed.
+                     The parameter admits both a python list of integers or a string
+                     with comma-separated IDs and/or a range of IDs denoted by '~'.
+                     If a SPW mentioned in smooth_spw parameter is not in the MS then
+                     it is ignored and no error is reported.
+
+                     Default: None = all
+
+                            Examples:
+                            smooth_spw=[1,2,3] ; python list of integers
+                            smooth_spw='1,2,3' ; string with comma-separated SPWs
+                            smooth_spw='1~10' ; string with SPW range (1 to 10, included)
+                            smooth_spw='1~10,2,3' ; string with mixed SPW range and individual SPW
+                            smooth_spw='' ; empty string: process all SPWs (like the default None)
+
+</description>
+        <type>string</type><type>int</type><type>intVec</type>
+        <value type="string"/>
+    </param>
+        
     <param ignorecase="True" name="datacolumn" type="string">
-<shortdescription>Which data column(s) to use for processing</shortdescription>
-<description>Which data column(s) to use for processing
+        <shortdescription>Which data column(s) to use for processing</shortdescription>
+        <description>Which data column(s) to use for processing
                      (case-insensitive).
                      Default: 'all' (= whichever of the options that
                      are present)
@@ -262,7 +294,7 @@ Multi-MS.
         </allowed>
     </param>
 
-    </input>
+</input>
 
 <example>
 FOR MORE INFORMATION, SEE THE TASK PAGES OF HANNINGSMOOTH IN CASA DOCS:
