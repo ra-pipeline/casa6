@@ -306,12 +306,13 @@ class feather_test(unittest.TestCase):
                             ], capture_output=True, text=True, check=True
                     )
                     print("appears ", package, " was installed")
-                    print("try to import it")
+                    print("check if it's importable")
                     self.assertTrue(
                         importlib.util.find_spec(package),
                         f"Coutld not import {package}. Looks like it was not "
                         "installed properly"
                     )
+                    print(f"{package} can now be imported")
                 except subprocess.CalledProcessError as e:
                     print("🔴 pip install failed for " + package)
                     print("stdout:", e.stdout)
@@ -330,13 +331,13 @@ class feather_test(unittest.TestCase):
                 print("deleting", av_got_image)
                 shutil.rmtree(av_got_image)
                 print(av_got_image, "deleted")
-            print("run feather with", ncores, "cores")
             # debug_numpy_conflict()
             #dump_sys_modules()
-            import numpy.core.arrayprint
-            print("🔥 arrayprint module:", numpy.core.arrayprint.__file__)
-            print("🔥 arrayprint.dir():", dir(numpy.core.arrayprint))
-            print("🔥 array2string:", getattr(numpy.core.arrayprint, 'array2string', '❌ NOT FOUND'))
+            # import numpy.core.arrayprint
+            # print("🔥 arrayprint module:", numpy.core.arrayprint.__file__)
+            # print("🔥 arrayprint.dir():", dir(numpy.core.arrayprint))
+            # print("🔥 array2string:", getattr(numpy.core.arrayprint, 'array2string', '❌ NOT FOUND'))
+            print("run feather with", ncores, "cores")
             feather(
                 imagename=av_got_image, highres=int_image,
                 lowres=sd_image, method="astroviper", ncores=ncores
