@@ -128,10 +128,16 @@ casatasks/src/private/imagerhelpers/_gclean.py
         for fidx, fieldid in enumerate(self._paramlist.allimpars.keys()):
             # Check if convergence info exists
             # If it exists, skip field if it has converged
-            if hasit_per_field is not None:
+            if hasit_per_field is not None and restoration == False:
                 if hasit_per_field[fidx]:
                     # If convergence is hit, skip this field
                     continue
+            elif restoration == True:
+                # If restoration is True, we always want to run the deconvolution
+                # even if convergence is hit, so we can restore the image.
+                # Force niter = 0 regardless of input
+                niter = 0
+                pass
 
             if threshold is None:
                 # User input threshold over all fields from initial iclean call
@@ -1035,6 +1041,9 @@ casatasks/src/private/imagerhelpers/_gclean.py
         If savemodel is specified, first predict the model column with tclean,
         then run restore with deconvolve.
         """
+
+        casalog.post('Restoring final image (iterating over all fields)', 'INFO')
+        print("Restoring the final image (iterating over all fields)")
 
         if self._savemodel != 'none':
             # Run the major cycle to predict the model column
