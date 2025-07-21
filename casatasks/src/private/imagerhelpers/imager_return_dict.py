@@ -561,7 +561,7 @@ class ImagingDict():
                                        minor=stopcode_min_per_field[min_idx])
         stopDescription = stopdesc_per_field[maj_idx]
 
-        return  self.stopcode, stopDescription, stopcode_maj_per_field
+        return  self.stopcode, stopDescription, stopcode_maj_per_field, stopcode_min_per_field, stopdesc_per_field
 
 
         ##if imstats is not None:

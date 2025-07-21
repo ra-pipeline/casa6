@@ -1956,7 +1956,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
             self._exe_cmds.append( f'''shutil.rmtree( {repr(directory)} )''' )
             self._exe_cmds_per_iter[-1] += 1
 
-    def cmds( self, history=False ):
+    def _log( self, history=False ):
         """ Returns the history of all tclean calls for this instance. If ``history``
         is set to True then the full history will be returned, otherwise the commands
         executed for generating the latest result are returned.
@@ -2559,6 +2559,33 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
         return imlist
 
+    def _generate_convergence_log(self, hasit_per_field, stopcode_min_per_field, stopdesc_per_field):
+        """
+        Generate a string that summarizes the convergence information for all fields, that
+        can be passed in to the logger function.
+
+        Inputs:
+            hasit_per_field: list of bools, whether convergence was hit for each field
+            stopcode_min_per_field: list of ints, the stop code for each field
+            stopdesc_per_field: list of str, the stop description for each field
+
+        Returns:
+            logstr : str, a string that summarizes the convergence information for all fields
+        """
+
+        logstr = ''
+        logstr += "############# Convergence Log #############\n"
+        for fidx, fieldname in enumerate(self._fieldnames):
+            if hasit_per_field[fidx]:
+                logstr += f"# Field {fieldname}: Convergence hit with stop code ({hasit_per_field[fidx]}, {stopcode_min_per_field[fidx]}) - {stopdesc_per_field[fidx]}\n"
+            else:
+                logstr += f"# Field {fieldname}: No convergence hit.\n"
+
+        logstr += "#############################################\n"
+        print(f"log is ")
+        print(logstr)
+        return logstr
+
 
     def __next__( self ):
         """ Runs tclean and returns the (stopcode, convergence result) when executed with the python builtin next() function.
@@ -2643,7 +2670,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
                     # imstats is a list of dicts
                     imstats = self._update_peakres_masksum_multifield()
 
-                    self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, imstats=imstats)
+                    self.hasit, self.stopdescription, self.hasit_per_field, __, __ = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, imstats=imstats)
 
                     # Has not, i.e., not converged
                     if not self.hasit.major:
@@ -2691,14 +2718,20 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
                         # Use global imdict for convergence check
                         if deconv_ret['stopcode'] == 7:   ## Tell the convergence checker that the mask is zero and iterations were skipped
-                            self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=[0 for _ in range(self._nfields)],
+                            self.hasit, self.stopdescription, self.hasit_per_field, stopcode_min_per_field, stopdesc_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, masksum=[0 for _ in range(self._nfields)],
                                                                                                             cycleniter=cycleniterleft)
                         else:
                             imstats = self._update_peakres_masksum_multifield()
-                            self.hasit, self.stopdescription, self.hasit_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, cycleniter=cycleniterleft, imstats=imstats)
+                            self.hasit, self.stopdescription, self.hasit_per_field, stopcode_min_per_field, stopdesc_per_field = self.global_imdict.check_convergence(self._niter, self._threshold, self._nmajor, cycleniter=cycleniterleft, imstats=imstats)
+
+                    # XXX : This is breaking, fix this to get the logging working correctly.
+                    logstr = self._generate_convergence_log(self.hasit_per_field, stopcode_min_per_field, stopdesc_per_field)
+                    self._exe_cmds.append(logstr)
+                    self._exe_cmds_per_iter[-1] += 1
 
                     self.global_imdict.returndict['stopcode'] = self.hasit
                     self.global_imdict.returndict['stopDescription'] = self.stopdescription
+
 
                     if not self.hasit.major and self._usemask == 'auto-multithresh':
                         # If we haven't converged, run deconvolve to update the mask
