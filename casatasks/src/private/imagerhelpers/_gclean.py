@@ -1956,7 +1956,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
             self._exe_cmds.append( f'''shutil.rmtree( {repr(directory)} )''' )
             self._exe_cmds_per_iter[-1] += 1
 
-    def _log( self, history=False ):
+    def cmds( self, history=False ):
         """ Returns the history of all tclean calls for this instance. If ``history``
         is set to True then the full history will be returned, otherwise the commands
         executed for generating the latest result are returned.
@@ -2574,14 +2574,16 @@ casatasks/src/private/imagerhelpers/_gclean.py
         """
 
         logstr = ''
-        logstr += "############# Convergence Log #############\n"
+        logstr += f"#################################### Convergence Log ###################################<br>"
+        logstr += f"# {'Field Name':^20s} | {'Description':^46s} | Code (maj, min)<br>"
+        logstr += "#----------------------------------------------------------------------------------------<br>"
         for fidx, fieldname in enumerate(self._fieldnames):
             if hasit_per_field[fidx]:
-                logstr += f"# Field {fieldname}: Convergence hit with stop code ({hasit_per_field[fidx]}, {stopcode_min_per_field[fidx]}) - {stopdesc_per_field[fidx]}\n"
+                logstr += f"# {fieldname:^20s} | {stopdesc_per_field[fidx]:^46s} | ({hasit_per_field[fidx]}, {stopcode_min_per_field[fidx]})<br>"
             else:
-                logstr += f"# Field {fieldname}: No convergence hit.\n"
-
-        logstr += "#############################################\n"
+                logstr += f"# {fieldname:^20s} | {'Not converged':^46s} | ({hasit_per_field[fidx]}, {stopcode_min_per_field[fidx]})<br>"
+        logstr += "########################################################################################<br>"
+        logstr = logstr.replace(" ", "&nbsp;")  # Replace spaces with non-breaking spaces for HTML rendering
         print(f"log is ")
         print(logstr)
         return logstr
