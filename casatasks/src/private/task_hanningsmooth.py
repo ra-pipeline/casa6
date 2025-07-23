@@ -3,6 +3,8 @@ import shutil
 import string
 import copy
 import math
+import numpy
+from typing import Optional, List, Union
 
 from .mstools import write_history
 from casatools import table, ms, mstransformer
@@ -25,6 +27,7 @@ def hanningsmooth(vis=None,
                    uvrange=None,
                    observation=None,
                    feed=None,
+                   smooth_spw : Optional[Union[str,List[int], int]] = None,
                    datacolumn=None, 
                    ):
 
@@ -82,6 +85,33 @@ def hanningsmooth(vis=None,
         
         # Call MSTransform framework with hanning=True
         config['hanning'] = True
+        # Parse smooth_spw
+        smooth_spw_config = []
+        if isinstance(smooth_spw, str) :
+            if(smooth_spw != '') :
+                spw_ranges = smooth_spw.split(',')
+                for range in spw_ranges:
+                    if range.strip().isdigit() :
+                        smooth_spw_config.append(int(range))
+                    else :
+                        range_str = range.split('~')
+                        if (len(range_str) != 2):
+                            raise ValueError("smooth_spw must be a list of single SPWs, a str\
+ing with comma separated SPWs or SPWs ranges with ~. Cannot parse string as a SPW range: ",range_str)
+                        spw_init=range_str[0]
+                        spw_end=range_str[1]
+                        if(not spw_init.isdigit() or not spw_end.isdigit() ) :
+                            raise ValueError("smooth_spw must be a list of single SPWs, a str\
+ing with comma separated SPWs or SPWs ranges with ~. Cannot parse range start or end: ",range_str)
+                        for i in numpy.arange(int(spw_init), int(spw_end)+1) :
+                            smooth_spw_config.append(i)
+        else :
+            smooth_spw_config.append(smooth_spw)
+
+        if(len(smooth_spw_config) == 0 ) :
+            smooth_spw_config = None
+        config['smooth_spw'] = smooth_spw_config
+        config['reindex'] = False
 
         # Configure the tool 
         casalog.post('%s'%config, 'DEBUG1')

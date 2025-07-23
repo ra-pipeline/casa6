@@ -777,6 +777,14 @@ void MSTransformManager::parseFreqTransParams(Record &configuration)
 			weightmode_p = MSTransformations::plainSmooth;
 			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
 					<< "Hanning Smooth is activated" << LogIO::POST;
+			exists = -1;
+			exists = configuration.fieldNumber ("smooth_spw");
+			if (exists >= 0)
+			{
+				Array<int> smooth_spw;
+				configuration.get (exists, smooth_spw);
+				smooth_spw_p = smooth_spw.tovector();
+			}
 		}
 	}
 
@@ -8224,6 +8232,17 @@ void MSTransformManager::transformStripeOfData(Int inputSpw,
 					       Vector<Complex> &outputDataStripe,
 					       Vector<bool> &outputFlagsStripe)
 {
+    if(!smooth_spw_p.empty())
+    {
+        // Skip this SPW if it is not found in the list of SPWs to smooth
+        if( std::find(smooth_spw_p.begin(), smooth_spw_p.end(), inputSpw) == smooth_spw_p.end())
+        {
+            outputDataStripe = inputDataStripe;
+            outputFlagsStripe = inputFlagsStripe;
+            return;
+        }
+    }
+
     auto shapeBefore = outputDataStripe.shape();
     (*this.*transformStripeOfDataComplex_p)(inputSpw, inputDataStripe, inputFlagsStripe,
                                             inputWeightsStripe, outputDataStripe,
