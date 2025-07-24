@@ -272,7 +272,7 @@ namespace casa{
     if (bandID_p == -1) bandID_p=getVisParams(vb);
     
     log_l << "Making a new convolution function for PA="
-	  << pa*(180/C::pi) << "deg"
+	  << pa*(180/M_PI) << "deg"
 	  << LogIO::NORMAL << LogIO::POST;
     
     if(wConvSize>0) {
