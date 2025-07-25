@@ -1629,7 +1629,6 @@ void SingleDishMS::doSubtractBaseline(string const& in_column_name,
 
         // output results of fitting
         if (num_apply_true == 0) continue;
-
         Array<Int> fpar_mtx(IPosition(2, num_pol, num_fpar_max),
                             Array<Int>::uninitialized);
         set_matrix_for_bltable<size_t, Int>(num_pol, num_fpar_max,
@@ -2213,7 +2212,6 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
   if (in_bltable_name == "") {
     throw(AipsError("baseline table is not given."));
   }
-
   // parse fitting parameters in the text file
   BLTableParser parser(in_bltable_name);
   std::vector<size_t> baseline_types = parser.get_function_types();
@@ -2232,21 +2230,18 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
       ++iter;
     }
   }
-
   Block<Int> columns(1);
   columns[0] = MS::DATA_DESC_ID;  // (CAS-9918, 2017/4/27 WK)   //columns[0] = MS::TIME;
   prepare_for_process(in_column_name, out_ms_name, columns, false);
   vi::VisibilityIterator2 *vi = sdh_->getVisIter();
   vi->setRowBlocking(kNRowBlocking);
   vi::VisBuffer2 *vb = vi->getVisBuffer();
-
   Vector<Int> recspw;
   Matrix<Int> recchan;
   Vector<size_t> nchan;
   Vector<Vector<Bool> > in_mask;
   Vector<bool> nchan_set;
   parse_spw(in_spw, recspw, recchan, nchan, in_mask, nchan_set);
-
   // Baseline Contexts reservoir
   // key: BaselineType
   // value: a vector of Sakura_BaselineContextFloat for various nchans
@@ -2286,14 +2281,12 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
 
       bool new_nchan = false;
       get_nchan_and_mask(recspw, data_spw, recchan, num_chan, nchan, in_mask, nchan_set, new_nchan);
-      if (new_nchan) {
-        map<size_t const, uint16_t>::iterator iter = max_orders.begin();
-        while (iter != max_orders.end()) {
-          get_baseline_context((*iter).first, (*iter).second,
-                               num_chan, nchan, nchan_set,
-                               ctx_indices, context_reservoir[(*iter).first]);
-          ++iter;
-        }
+      map<size_t const, uint16_t>::iterator iter = max_orders.begin();
+      while (iter != max_orders.end()) {
+        get_baseline_context((*iter).first, (*iter).second,
+                              num_chan, nchan, nchan_set,
+                              ctx_indices, context_reservoir[(*iter).first]);
+        ++iter;
       }
       // get data/flag cubes (npol*nchan*nrow) from VisBuffer
       get_data_cube_float(*vb, data_chunk);
@@ -2332,13 +2325,13 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           Vector<size_t> boundary;
           std::vector<bool> mask_bltable;
           BLParameterSet fit_param;
-          parser.GetFitParameterByIdx(idx_fit_param, ipol, apply, coeff, boundary,
-                                      mask_bltable, fit_param);
+          parser.GetFitParameterByIdx(idx_fit_param, ipol, apply, 
+                                      coeff, boundary, mask_bltable, 
+                                      fit_param);
           if (!apply) {
             flag_spectrum_in_cube(flag_chunk, irow, ipol); //flag
             continue;
           }
-
           // get a channel mask from data cube
           // (note that the variable 'mask' is flag in the next line
           // actually, then it will be converted to real mask when
@@ -2362,7 +2355,6 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           LIBSAKURA_SYMBOL(LSQFitContextFloat) * context =
               (*iter).second[ctx_indices[idx]];
           //cout << "Got context for type " << (*iter).first << ": idx=" << ctx_indices[idx] << endl;
-
           SakuraAlignedArray<double> coeff_storage(coeff);
           double *coeff_data = coeff_storage.data();
           SakuraAlignedArray<size_t> boundary_storage(boundary);
@@ -2372,15 +2364,24 @@ void SingleDishMS::applyBaselineTable(string const& in_column_name,
           case BaselineType_kPolynomial:
           case BaselineType_kChebyshev:
             status = LIBSAKURA_SYMBOL(SubtractPolynomialFloat)(
-	      context, num_chan, spec_data, coeff.size(), coeff_data, spec_data);
+                context,
+                num_chan, spec_data, coeff.size(), coeff_data, spec_data);
             subtract_funcname = "sakura_SubtractPolynomialFloat";
             break;
           case BaselineType_kCubicSpline:
             status = LIBSAKURA_SYMBOL(SubtractCubicSplineFloat)(
-	      context, num_chan, spec_data, boundary.size()-1,
-              reinterpret_cast<double (*)[4]>(coeff_data),
-              boundary_data, spec_data);
+                context,
+                num_chan, spec_data, boundary.size()-1,
+                reinterpret_cast<double (*)[4]>(coeff_data),
+                boundary_data, spec_data);
             subtract_funcname = "sakura_SubtractCubicSplineFloat";
+            break;
+          case BaselineType_kSinusoid:
+            status = LIBSAKURA_SYMBOL(SubtractSinusoidFloat)(
+                context,
+                num_chan, spec_data, fit_param.nwave.size(),
+                &fit_param.nwave[0], coeff.size(), coeff_data, spec_data);
+            subtract_funcname = "sakura_SubtractSinusoidFloat";
             break;
           default:
             throw(AipsError("Unsupported baseline type."));
@@ -2813,8 +2814,8 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
     max_orders[baseline_types[i]] = parser.get_max_order(baseline_types[i]);
   }
   { //DEBUG ouput
-    os << LogIO::DEBUG1 << "Baseline Types = " << baseline_types << LogIO::POST;
-    os << LogIO::DEBUG1 << "Max Orders:" << LogIO::POST;
+    os << LogIO::DEBUG1 <<  "Baseline Types = " << baseline_types << LogIO::POST;
+    os << LogIO::DEBUG1 <<  "Max Orders:" << LogIO::POST;
     map<size_t const, uint16_t>::iterator iter = max_orders.begin();
     while (iter != max_orders.end()) {
       os << LogIO::DEBUG1 << "- type " << (*iter).first << ": "
@@ -2880,9 +2881,6 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
 
       bool new_nchan = false;
       get_nchan_and_mask(recspw, data_spw, recchan, num_chan, nchan, in_mask, nchan_set, new_nchan);
-      // check if context should be created once per chunk
-      // in the first actual excution of baseline.
-      bool check_context = true;
 
       // get data/flag cubes (npol*nchan*nrow) from VisBuffer
       get_data_cube_float(*vb, data_chunk);
@@ -2960,16 +2958,14 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
                << LogIO::POST;
             fit_param.PrintSummary();
           }
-          // Create contexts when actually subtract baseine for the first time (if not yet exist)
-          if (check_context) {
-            // Generate context for all necessary baseline types
-            map<size_t const, uint16_t>::iterator iter = max_orders.begin();
-            while (iter != max_orders.end()) {
-              get_baseline_context((*iter).first, (*iter).second, num_chan, idx,
-                                   ctx_indices, ctx_nchans, context_reservoir[(*iter).first]);
-              ++iter;
-            }
-            check_context = false;
+          // Create contexts
+          // Generate context for all necessary baseline types
+          map<size_t const, uint16_t>::iterator order_iter = max_orders.begin();
+          while (order_iter != max_orders.end()) {
+            get_baseline_context((*order_iter).first, (*order_iter).second,
+                                  num_chan, idx, ctx_indices, ctx_nchans,
+                                  context_reservoir[(*order_iter).first]);
+            ++order_iter;
           }
           // get mask from BLParameterset and create composit mask
           if (fit_param.baseline_mask != "") {
@@ -2996,11 +2992,11 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
 
           // get baseline context
           map<size_t const, std::vector<LIBSAKURA_SYMBOL(LSQFitContextFloat) *> >::iterator
-          iter = context_reservoir.find(fit_param.baseline_type);
-          if (iter == context_reservoir.end()) {
+          context_iter = context_reservoir.find(fit_param.baseline_type);
+          if (context_iter == context_reservoir.end()) {
             throw(AipsError("Invalid baseline type detected!"));
           }
-          LIBSAKURA_SYMBOL(LSQFitContextFloat) * context = (*iter).second[ctx_indices[idx]];
+          LIBSAKURA_SYMBOL(LSQFitContextFloat) * context = (*context_iter).second[ctx_indices[idx]];
 
           // Number of coefficients to fit this spectrum
           size_t num_coeff;
@@ -3058,7 +3054,7 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
           if (write_baseline_text || write_baseline_csv || write_baseline_table) {
             num_apply_true++;
             bltype_mtx[0][ipol] = (uInt)fit_param.baseline_type;
-            Int fpar_tmp;
+            Vector<Int> fpar_tmp(1,0);
             switch (bltype) {
             case BaselineType_kPolynomial:
             case BaselineType_kChebyshev:
@@ -3068,12 +3064,26 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               fpar_tmp = (Int)fit_param.npiece;
               break;
             case BaselineType_kSinusoid:
-              fpar_tmp = (Int)fit_param.nwave.size();
+              fpar_tmp.resize(fit_param.nwave.size());
+              fpar_tmp = casacore::Vector<Int>(std::vector<int>(fit_param.nwave.begin(), 
+                                                fit_param.nwave.end()));
               break;
             default:
               throw(AipsError("Unsupported baseline type."));
             }
-            fpar_mtx[0][ipol] = fpar_tmp;
+            
+            if(bltype == BaselineType_kSinusoid){
+              //Resize the tmp func_param to accomodate number of waves  if the size is smaller
+              if (static_cast<size_t>(fpar_mtx.shape()[1]) < fpar_tmp.size()) {
+                fpar_mtx.resize(IPosition(2, num_pol, fpar_tmp.size()), true);
+              }
+              for(size_t i = 0; i < fpar_tmp.size(); ++i){
+                fpar_mtx[i][ipol] = fpar_tmp[i];
+              }
+            }
+            else{
+              fpar_mtx[0][ipol] = fpar_tmp;
+            }
 
             if (num_coeff > num_coeff_max) {
               num_coeff_max = num_coeff;
@@ -3129,7 +3139,6 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
                 mask_data, fit_param.clip_threshold_sigma, fit_param.num_fitting_max,
                 num_coeff, coeff_data, nullptr, nullptr, mask_after_clipping_data,
                 &rms, &bl_status);
-              
               for (size_t i = 0; i < num_chan; ++i) {
                 if (mask_data[i] == false) {
                   final_mask[ipol] += 1;
@@ -3145,8 +3154,9 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
               throw(AipsError("Unsupported baseline type."));
             }
             check_sakura_status(get_coeff_funcname, status);
-
-            size_t num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, fit_param.npiece, num_ffpar_max);
+            //For separating of cubic spline in pieces
+            const auto num_ffpar = get_num_coeff_bloutput(fit_param.baseline_type, 
+                               fit_param.npiece, num_ffpar_max);
             ffpar_mtx_tmp[ipol].clear();
             for (size_t ipiece = 0; ipiece < num_ffpar; ++ipiece) {
               ffpar_mtx_tmp[ipol].push_back(boundary_data[ipiece]);
@@ -3305,25 +3315,33 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             ofs_txt << endl;
 
             Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
-            Matrix<Int> fpar_mtx2 = fpar_mtx[0][ipol];
+            //Matrix<Int> fpar_mtx2 = fpar_mtx[0][ipol];
+            Matrix<Int> fpar_mtx2 = fpar_mtx;
             Matrix<Float> rms_mtx2 = rms_mtx[0][ipol];
             string bltype_name;
             string blparam_name = "order";
-            if (bltype_mtx2(0, 0) == (uInt)0) {
+            uInt bltype_idx = bltype_mtx2(0, 0);
+            if (bltype_idx == BaselineType_kPolynomial) {
               bltype_name = "poly";
-            } else if (bltype_mtx2(0, 0) == (uInt)1) {
+            } else if (bltype_idx == BaselineType_kChebyshev) {
               bltype_name = "chebyshev";
-            } else if (bltype_mtx2(0, 0) == (uInt)2) {
+            } else if (bltype_idx == BaselineType_kCubicSpline) {
               bltype_name = "cspline";
               blparam_name = "npiece";
-            } else if (bltype_mtx2(0, 0) == (uInt)3) {
+            } else if (bltype_idx == BaselineType_kSinusoid) {
               bltype_name = "sinusoid";
               blparam_name = "nwave";
             }
-
-            ofs_txt << "Baseline parameters  Function = "
-                    << bltype_name << "  " << blparam_name << " = "
-                    << fpar_mtx2(0, 0) << endl;
+            if(bltype_idx == BaselineType_kSinusoid){
+              ofs_txt << "Baseline parameters  Function = "
+                      << bltype_name << "  " << blparam_name << " = "
+                      << fpar_mtx2.row(ipol) << endl;
+            }
+            else{
+              ofs_txt << "Baseline parameters  Function = "
+                      << bltype_name << "  " << blparam_name << " = "
+                      << fpar_mtx2(ipol, 0) << endl; 
+            }
             ofs_txt << endl;
             ofs_txt << "Results of baseline fit" << endl;
             ofs_txt << endl;
@@ -3370,20 +3388,31 @@ void SingleDishMS::subtractBaselineVariable(string const& in_column_name,
             ofs_csv << ']' << ',';
             Matrix<uInt> bltype_mtx2 = bltype_mtx[0][ipol];
             string bltype_name;
-            if (bltype_mtx2(0, 0) == (uInt)0) {
+            uInt bltype_idx = bltype_mtx2(0, 0);
+            if (bltype_idx == BaselineType_kPolynomial) {
               bltype_name = "poly";
-            } else if (bltype_mtx2(0, 0) == (uInt)1) {
+            } else if (bltype_idx == BaselineType_kChebyshev) {
               bltype_name = "chebyshev";
-            } else if (bltype_mtx2(0, 0) == (uInt)2) {
+            } else if (bltype_idx == BaselineType_kCubicSpline) {
               bltype_name = "cspline";
-            } else if (bltype_mtx2(0, 0) == (uInt)3) {
+            } else if (bltype_idx== BaselineType_kSinusoid) {
               bltype_name = "sinusoid";
             }
             
             Matrix<Int> fpar_mtx2 = fpar_mtx;
             Matrix<Float> coeff_mtx2 = coeff_mtx;
-            ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0)
-                    << ',';
+            if (bltype_idx == BaselineType_kSinusoid) {
+              size_t nwave_size = fpar_mtx2.ncolumn();
+              ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0);
+              for (size_t i = 1; i < nwave_size; ++i) {
+                ofs_csv << ';' << fpar_mtx2(ipol, i);
+              }
+              ofs_csv << ',';
+            } 
+            else {
+              ofs_csv << bltype_name.c_str() << ',' << fpar_mtx2(ipol, 0)
+                      << ',';
+            }
             for (size_t icoeff = 0; icoeff < numcoeff[ipol]; ++icoeff) {
               ofs_csv << setprecision(8) << coeff_mtx2(ipol, icoeff) << ',';
             }
