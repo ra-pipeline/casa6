@@ -1956,7 +1956,7 @@ casatasks/src/private/imagerhelpers/_gclean.py
             self._exe_cmds.append( f'''shutil.rmtree( {repr(directory)} )''' )
             self._exe_cmds_per_iter[-1] += 1
 
-    def cmds( self, history=False ):
+    def _log( self, history=False ):
         """ Returns the history of all tclean calls for this instance. If ``history``
         is set to True then the full history will be returned, otherwise the commands
         executed for generating the latest result are returned.
