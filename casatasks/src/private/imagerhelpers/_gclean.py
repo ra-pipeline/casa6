@@ -2870,6 +2870,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
 
         self._has_restored = True
 
+        return self.global_imdict.returndict
+
     #    return { "image": f"{self._imagename}.image" }
 
     def has_next(self):
