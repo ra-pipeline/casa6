@@ -460,7 +460,7 @@ class ImagingDict():
         return peakres
 
 
-    def check_convergence(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, imstats=None, masksum=None, peakres=None):
+    def check_convergence(self, niterleft=0, threshold=0, nmajorleft=0, cycleniter=None, imstats=None, peakres=None):
         """
         Check stopping criteria for convergence, based on the criteria specified here -
         https://casadocs.readthedocs.io/en/stable/notebooks/synthesis_imaging.html#Returned-Dictionary
