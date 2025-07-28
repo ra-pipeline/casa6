@@ -1467,12 +1467,11 @@ void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const String
                 << " (" << fixed << setprecision(6) << polFrameChangeTime.second() << " s)"
                 << " in: " << vb->msName();
 
-        LogOrigin logOrigin("","abortOnPolFrameChange()");
+        LogOrigin logOrigin("","abortOnPolFrameChange()", WHERE);
         LogIO logger(logOrigin);
         logger << msg.str() << LogIO::SEVERE << LogIO::POST;
 
         // Abort
-        logger.sourceLocation(WHERE);
         logger << "Polarization Frame must not change" << LogIO::EXCEPTION;
     };
 }
