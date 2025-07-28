@@ -266,6 +266,19 @@ bool MSUVBin::checkOutputGridParams(){
       oss << " user requested " <<phaseCenter_p.toString();
       throw(AipsError("phasecentre requested is not the same as stored in "+outMSName_p+ "  " +String(oss.str())));
     }
+  if(!doFlag_p){
+    //check pixel size
+    DirectionCoordinate dc=tempCoordsys->directionCoordinate(0);
+    dc.setWorldAxisUnits(Vector<String>(2, "rad"));
+    Vector<Double> incr=dc.increment();
+    if(deltas_p[0] != incr[0] || deltas_p[1] != incr[1]){
+       std::ostringstream oss;
+       oss << "stored is [" << incr[0] << ", "<< incr[1]<< "] radians" ;
+       oss << " user requested [" <<  deltas_p[0] << ", "<< deltas_p[1]<< "] radians" ;
+      throw(AipsError("increment in image domain requested is not the same as stored in "+outMSName_p+ "  " +String(oss.str())));
+    }
+
+  }
       
   // When transferring flags we don't care about the input params we take
   // what is stored
