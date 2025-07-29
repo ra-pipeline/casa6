@@ -212,133 +212,6 @@ SkyStatus::SkyStatus(const RefractiveIndexProfile &refractiveIndexProfile,
 SkyStatus::SkyStatus(const SkyStatus & a) : RefractiveIndexProfile(a)
 {
 
-  // 2015-03-02 (DB) :
-  // Use constructor of base class RefractiveIndexProfile()
-  // and comment the following code because it is executed in RefractiveIndexProfile() constructor
-
-//   groundTemperature_ = a.groundTemperature_;
-//   tropoLapseRate_ = a.tropoLapseRate_;
-//   groundPressure_ = a.groundPressure_;
-//   relativeHumidity_ = a.relativeHumidity_;
-//   wvScaleHeight_ = a.wvScaleHeight_;
-//   pressureStep_ = a.pressureStep_;
-//   pressureStepFactor_ = a.pressureStepFactor_;
-//   altitude_ = a.altitude_;
-//   topAtmProfile_ = a.topAtmProfile_;
-//   numLayer_ = a.numLayer_;
-//   newBasicParam_ = a.newBasicParam_;
-//   v_layerThickness_.reserve(numLayer_);
-//   v_layerTemperature_.reserve(numLayer_);
-//   v_layerWaterVapor_.reserve(numLayer_);
-//   v_layerCO_.reserve(numLayer_);
-//   v_layerO3_.reserve(numLayer_);
-//   v_layerN2O_.reserve(numLayer_);
-//   v_layerNO2_.reserve(numLayer_);
-//   v_layerSO2_.reserve(numLayer_);
-//   for(unsigned int n = 0; n < numLayer_; n++) {
-//     v_layerThickness_.push_back(a.v_layerThickness_[n]);
-//     v_layerTemperature_.push_back(a.v_layerTemperature_[n]);
-//     //v_layerDeltaT_.push_back(a.v_layerDeltaT_[n]);
-//     //cout << "n=" << n << endl;
-//     v_layerWaterVapor_.push_back(a.v_layerWaterVapor_[n]);
-//     v_layerPressure_.push_back(a.v_layerPressure_[n]);
-//     v_layerCO_.push_back(a.v_layerCO_[n]);
-//     v_layerO3_.push_back(a.v_layerO3_[n]);
-//     v_layerN2O_.push_back(a.v_layerN2O_[n]);
-//     v_layerNO2_.push_back(a.v_layerNO2_[n]);
-//     v_layerSO2_.push_back(a.v_layerSO2_[n]);
-//   }
-
-//   // level Spectral Grid
-//   freqUnits_ = a.freqUnits_;
-//   v_chanFreq_ = a.v_chanFreq_;
-
-//   v_numChan_ = a.v_numChan_;
-//   v_refChan_ = a.v_refChan_;
-//   v_refFreq_ = a.v_refFreq_;
-//   v_chanSep_ = a.v_chanSep_;
-//   v_maxFreq_ = a.v_maxFreq_;
-//   v_minFreq_ = a.v_minFreq_;
-//   v_intermediateFrequency_ = a.v_intermediateFrequency_;
-//   v_loFreq_ = a.v_loFreq_;
-
-//   v_sidebandSide_ = a.v_sidebandSide_;
-//   v_sidebandType_ = a.v_sidebandType_;
-
-//   vv_assocSpwId_ = a.vv_assocSpwId_;
-//   vv_assocNature_ = a.vv_assocNature_;
-
-//   v_transfertId_ = a.v_transfertId_;
-
-//   // level Absorption Profile
-//   vv_N_H2OLinesPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_H2OContPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_O2LinesPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_DryContPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_O3LinesPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_COLinesPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_N2OLinesPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_NO2LinesPtr_.reserve(a.v_chanFreq_.size());
-//   vv_N_SO2LinesPtr_.reserve(a.v_chanFreq_.size());
-
-//   vector<complex<double> >* v_N_H2OLinesPtr;
-//   vector<complex<double> >* v_N_H2OContPtr;
-//   vector<complex<double> >* v_N_O2LinesPtr;
-//   vector<complex<double> >* v_N_DryContPtr;
-//   vector<complex<double> >* v_N_O3LinesPtr;
-//   vector<complex<double> >* v_N_COLinesPtr;
-//   vector<complex<double> >* v_N_N2OLinesPtr;
-//   vector<complex<double> >* v_N_NO2LinesPtr;
-//   vector<complex<double> >* v_N_SO2LinesPtr;
-
-//   for(unsigned int nc = 0; nc < v_chanFreq_.size(); nc++) {
-
-//     v_N_H2OLinesPtr = new vector<complex<double> > ;
-//     v_N_H2OLinesPtr->reserve(numLayer_);
-//     v_N_H2OContPtr = new vector<complex<double> > ;
-//     v_N_H2OContPtr->reserve(numLayer_);
-//     v_N_O2LinesPtr = new vector<complex<double> > ;
-//     v_N_O2LinesPtr->reserve(numLayer_);
-//     v_N_DryContPtr = new vector<complex<double> > ;
-//     v_N_DryContPtr->reserve(numLayer_);
-//     v_N_O3LinesPtr = new vector<complex<double> > ;
-//     v_N_O3LinesPtr->reserve(numLayer_);
-//     v_N_COLinesPtr = new vector<complex<double> > ;
-//     v_N_COLinesPtr->reserve(numLayer_);
-//     v_N_N2OLinesPtr = new vector<complex<double> > ;
-//     v_N_N2OLinesPtr->reserve(numLayer_);
-//     v_N_NO2LinesPtr = new vector<complex<double> > ;
-//     v_N_NO2LinesPtr->reserve(numLayer_);
-//     v_N_SO2LinesPtr = new vector<complex<double> > ;
-//     v_N_SO2LinesPtr->reserve(numLayer_);
-
-//     for(unsigned int n = 0; n < numLayer_; n++) {
-
-//       // cout << "numLayer_=" << nc << " " << n << endl; // COMMENTED OUT BY JUAN MAY/16/2005
-
-//       v_N_H2OLinesPtr->push_back(a.vv_N_H2OLinesPtr_[nc]->at(n));
-//       v_N_H2OContPtr->push_back(a.vv_N_H2OContPtr_[nc]->at(n));
-//       v_N_O2LinesPtr->push_back(a.vv_N_O2LinesPtr_[nc]->at(n));
-//       v_N_DryContPtr->push_back(a.vv_N_DryContPtr_[nc]->at(n));
-//       v_N_O3LinesPtr->push_back(a.vv_N_O3LinesPtr_[nc]->at(n));
-//       v_N_COLinesPtr->push_back(a.vv_N_COLinesPtr_[nc]->at(n));
-//       v_N_N2OLinesPtr->push_back(a.vv_N_N2OLinesPtr_[nc]->at(n));
-//       v_N_NO2LinesPtr->push_back(a.vv_N_NO2LinesPtr_[nc]->at(n));
-//       v_N_SO2LinesPtr->push_back(a.vv_N_SO2LinesPtr_[nc]->at(n));
-
-//     }
-
-//     vv_N_H2OLinesPtr_.push_back(v_N_H2OLinesPtr);
-//     vv_N_H2OContPtr_.push_back(v_N_H2OContPtr);
-//     vv_N_O2LinesPtr_.push_back(v_N_O2LinesPtr);
-//     vv_N_DryContPtr_.push_back(v_N_DryContPtr);
-//     vv_N_O3LinesPtr_.push_back(v_N_O3LinesPtr);
-//     vv_N_COLinesPtr_.push_back(v_N_COLinesPtr);
-//     vv_N_N2OLinesPtr_.push_back(v_N_N2OLinesPtr);
-//     vv_N_NO2LinesPtr_.push_back(v_N_NO2LinesPtr);
-//     vv_N_SO2LinesPtr_.push_back(v_N_SO2LinesPtr);
-
-//   }
 
   // level Atm Radiance
 
@@ -695,6 +568,8 @@ bool SkyStatus::updateProfilesAndRadiance(const Length &altitude,
   return updated;
 }
 
+
+
 Opacity SkyStatus::getH2OLinesOpacity(unsigned int nc)
 {
   if(!chanIndexIsValid(nc)) return (double) -999.0;
@@ -704,7 +579,6 @@ Opacity SkyStatus::getH2OLinesOpacity(unsigned int nc)
   }
   return ((getUserWH2O().get()) / (getGroundWH2O().get())) * kv;
 }
-
 Opacity SkyStatus::getH2OLinesOpacityUpTo(unsigned int nc, Length refalti)
 {
   unsigned int ires; unsigned int numlayerold; Length alti;
@@ -730,6 +604,188 @@ Opacity SkyStatus::getH2OLinesOpacityUpTo(unsigned int nc, Length refalti)
       return opacityout0+(opacityout1-opacityout0)*fractionLast;
   }
 }
+
+
+Opacity SkyStatus::getHH16OV2LinesOpacity(unsigned int nc)
+{
+  if(!chanIndexIsValid(nc)) return (double) -999.0;
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) {
+    kv = kv + imag(vv_N_HH16OV2LinesPtr_[nc]->at(j)) * v_layerThickness_[j];
+  }
+  return ((getUserWH2O().get()) / (getGroundWH2O().get())) * kv;
+}
+Opacity SkyStatus::getHH16OV2LinesOpacityUpTo(unsigned int nc, Length refalti)
+{
+  unsigned int ires; unsigned int numlayerold; Length alti;
+  Opacity opacityout0; Opacity opacityout1; Opacity zeroOp(0.0,Opacity::UnitNeper);
+  double fractionLast; double g1; double g2;
+
+  if(refalti.get(Length::UnitKiloMeter) <= altitude_.get(Length::UnitKiloMeter)) {
+    return zeroOp;
+  }else{
+      fractionLast = 1.0; numlayerold = numLayer_;
+      g1=getGroundWH2O().get();
+      opacityout0=getHH16OV2LinesOpacity(nc); ires=numlayerold-1; alti=altitude_;
+      for(unsigned int i=0; i<numLayer_; i++){
+	if(alti.get(Length::UnitKiloMeter) < refalti.get(Length::UnitKiloMeter) &&  (alti.get(Length::UnitKiloMeter)+v_layerThickness_[i]/1000.0) >= refalti.get(Length::UnitKiloMeter))
+	  { ires=i; fractionLast = (refalti.get(Length::UnitMeter)-alti.get(Length::UnitMeter))/v_layerThickness_[i]; }
+	alti = alti + Length(v_layerThickness_[i],Length::UnitMeter);
+      }
+      numLayer_ = ires; g2=getGroundWH2O().get();
+      opacityout0=getHH16OV2LinesOpacity(nc)*(g2/g1);
+      numLayer_ = ires+1; g2=getGroundWH2O().get();
+      opacityout1=getHH16OV2LinesOpacity(nc)*(g2/g1);
+      numLayer_ = numlayerold;
+      return opacityout0+(opacityout1-opacityout0)*fractionLast;
+  }
+}
+
+Opacity SkyStatus::getHH16OLinesOpacity(unsigned int nc)
+{
+  if(!chanIndexIsValid(nc)) return (double) -999.0;
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) {
+    kv = kv + imag(vv_N_HH16OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];
+  }
+  return ((getUserWH2O().get()) / (getGroundWH2O().get())) * kv;
+}
+Opacity SkyStatus::getHH16OLinesOpacityUpTo(unsigned int nc, Length refalti)
+{
+  unsigned int ires; unsigned int numlayerold; Length alti;
+  Opacity opacityout0; Opacity opacityout1; Opacity zeroOp(0.0,Opacity::UnitNeper);
+  double fractionLast; double g1; double g2;
+
+  if(refalti.get(Length::UnitKiloMeter) <= altitude_.get(Length::UnitKiloMeter)) {
+    return zeroOp;
+  }else{
+      fractionLast = 1.0; numlayerold = numLayer_;
+      g1=getGroundWH2O().get();
+      opacityout0=getHH16OLinesOpacity(nc); ires=numlayerold-1; alti=altitude_;
+      for(unsigned int i=0; i<numLayer_; i++){
+	if(alti.get(Length::UnitKiloMeter) < refalti.get(Length::UnitKiloMeter) &&  (alti.get(Length::UnitKiloMeter)+v_layerThickness_[i]/1000.0) >= refalti.get(Length::UnitKiloMeter))
+	  { ires=i; fractionLast = (refalti.get(Length::UnitMeter)-alti.get(Length::UnitMeter))/v_layerThickness_[i]; }
+	alti = alti + Length(v_layerThickness_[i],Length::UnitMeter);
+      }
+      numLayer_ = ires; g2=getGroundWH2O().get();
+      opacityout0=getHH16OLinesOpacity(nc)*(g2/g1);
+      numLayer_ = ires+1; g2=getGroundWH2O().get();
+      opacityout1=getHH16OLinesOpacity(nc)*(g2/g1);
+      numLayer_ = numlayerold;
+      return opacityout0+(opacityout1-opacityout0)*fractionLast;
+  }
+}
+
+Opacity SkyStatus::getHH17OLinesOpacity(unsigned int nc)
+{
+  if(!chanIndexIsValid(nc)) return (double) -999.0;
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) {
+    kv = kv + imag(vv_N_HH17OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];
+  }
+  return ((getUserWH2O().get()) / (getGroundWH2O().get())) * kv;
+}
+Opacity SkyStatus::getHH17OLinesOpacityUpTo(unsigned int nc, Length refalti)
+{
+  unsigned int ires; unsigned int numlayerold; Length alti;
+  Opacity opacityout0; Opacity opacityout1; Opacity zeroOp(0.0,Opacity::UnitNeper);
+  double fractionLast; double g1; double g2;
+
+  if(refalti.get(Length::UnitKiloMeter) <= altitude_.get(Length::UnitKiloMeter)) {
+    return zeroOp;
+  }else{
+      fractionLast = 1.0; numlayerold = numLayer_;
+      g1=getGroundWH2O().get();
+      opacityout0=getHH17OLinesOpacity(nc); ires=numlayerold-1; alti=altitude_;
+      for(unsigned int i=0; i<numLayer_; i++){
+	if(alti.get(Length::UnitKiloMeter) < refalti.get(Length::UnitKiloMeter) &&  (alti.get(Length::UnitKiloMeter)+v_layerThickness_[i]/1000.0) >= refalti.get(Length::UnitKiloMeter))
+	  { ires=i; fractionLast = (refalti.get(Length::UnitMeter)-alti.get(Length::UnitMeter))/v_layerThickness_[i]; }
+	alti = alti + Length(v_layerThickness_[i],Length::UnitMeter);
+      }
+      numLayer_ = ires; g2=getGroundWH2O().get();
+      opacityout0=getHH17OLinesOpacity(nc)*(g2/g1);
+      numLayer_ = ires+1; g2=getGroundWH2O().get();
+      opacityout1=getHH17OLinesOpacity(nc)*(g2/g1);
+      numLayer_ = numlayerold;
+      return opacityout0+(opacityout1-opacityout0)*fractionLast;
+  }
+}
+
+
+Opacity SkyStatus::getHH18OLinesOpacity(unsigned int nc)
+{
+  if(!chanIndexIsValid(nc)) return (double) -999.0;
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) {
+    kv = kv + imag(vv_N_HH18OLinesPtr_[nc]->at(j)) * v_layerThickness_[j];
+  }
+  return ((getUserWH2O().get()) / (getGroundWH2O().get())) * kv;
+}
+Opacity SkyStatus::getHH18OLinesOpacityUpTo(unsigned int nc, Length refalti)
+{
+  unsigned int ires; unsigned int numlayerold; Length alti;
+  Opacity opacityout0; Opacity opacityout1; Opacity zeroOp(0.0,Opacity::UnitNeper);
+  double fractionLast; double g1; double g2;
+
+  if(refalti.get(Length::UnitKiloMeter) <= altitude_.get(Length::UnitKiloMeter)) {
+    return zeroOp;
+  }else{
+      fractionLast = 1.0; numlayerold = numLayer_;
+      g1=getGroundWH2O().get();
+      opacityout0=getHH18OLinesOpacity(nc); ires=numlayerold-1; alti=altitude_;
+      for(unsigned int i=0; i<numLayer_; i++){
+	if(alti.get(Length::UnitKiloMeter) < refalti.get(Length::UnitKiloMeter) &&  (alti.get(Length::UnitKiloMeter)+v_layerThickness_[i]/1000.0) >= refalti.get(Length::UnitKiloMeter))
+	  { ires=i; fractionLast = (refalti.get(Length::UnitMeter)-alti.get(Length::UnitMeter))/v_layerThickness_[i]; }
+	alti = alti + Length(v_layerThickness_[i],Length::UnitMeter);
+      }
+      numLayer_ = ires; g2=getGroundWH2O().get();
+      opacityout0=getHH18OLinesOpacity(nc)*(g2/g1);
+      numLayer_ = ires+1; g2=getGroundWH2O().get();
+      opacityout1=getHH18OLinesOpacity(nc)*(g2/g1);
+      numLayer_ = numlayerold;
+      return opacityout0+(opacityout1-opacityout0)*fractionLast;
+  }
+}
+
+
+Opacity SkyStatus::getHDOLinesOpacity(unsigned int nc)
+{
+  if(!chanIndexIsValid(nc)) return (double) -999.0;
+  double kv = 0;
+  for(unsigned int j = 0; j < numLayer_; j++) {
+    kv = kv + imag(vv_N_HDOLinesPtr_[nc]->at(j)) * v_layerThickness_[j];
+  }
+  return ((getUserWH2O().get()) / (getGroundWH2O().get())) * kv;
+}
+Opacity SkyStatus::getHDOLinesOpacityUpTo(unsigned int nc, Length refalti)
+{
+  unsigned int ires; unsigned int numlayerold; Length alti;
+  Opacity opacityout0; Opacity opacityout1; Opacity zeroOp(0.0,Opacity::UnitNeper);
+  double fractionLast; double g1; double g2;
+
+  if(refalti.get(Length::UnitKiloMeter) <= altitude_.get(Length::UnitKiloMeter)) {
+    return zeroOp;
+  }else{
+      fractionLast = 1.0; numlayerold = numLayer_;
+      g1=getGroundWH2O().get();
+      opacityout0=getHDOLinesOpacity(nc); ires=numlayerold-1; alti=altitude_;
+      for(unsigned int i=0; i<numLayer_; i++){
+	if(alti.get(Length::UnitKiloMeter) < refalti.get(Length::UnitKiloMeter) &&  (alti.get(Length::UnitKiloMeter)+v_layerThickness_[i]/1000.0) >= refalti.get(Length::UnitKiloMeter))
+	  { ires=i; fractionLast = (refalti.get(Length::UnitMeter)-alti.get(Length::UnitMeter))/v_layerThickness_[i]; }
+	alti = alti + Length(v_layerThickness_[i],Length::UnitMeter);
+      }
+      numLayer_ = ires; g2=getGroundWH2O().get();
+      opacityout0=getHDOLinesOpacity(nc)*(g2/g1);
+      numLayer_ = ires+1; g2=getGroundWH2O().get();
+      opacityout1=getHDOLinesOpacity(nc)*(g2/g1);
+      numLayer_ = numlayerold;
+      return opacityout0+(opacityout1-opacityout0)*fractionLast;
+  }
+}
+
+
+
+
 
 /*
 Opacity SkyStatus::getTotalOpacityUpTo(unsigned int nc, Length refalti)    //15NOV2017

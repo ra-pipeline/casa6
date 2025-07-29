@@ -55,12 +55,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     STRING "Choose the type of build." FORCE)
 endif()
 
-set(CMAKE_CXX_STANDARD 14)
-
+set(CMAKE_CXX_STANDARD 17)
 message (STATUS "CMAKE_CXX_STANDARD ${CMAKE_CXX_STANDARD}")
-
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
+message (STATUS "CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS}")
 
 #if (APPLE)
 #  if (${CMAKE_CXX_COMPILER_VERSION} MATCHES "^15.*")
@@ -72,6 +71,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 ## Set definitions global to the whole project
 add_definitions(-DCASACORE_NEEDS_RETHROW)
 add_definitions(-DAIPS_DEBUG)
+
+# Add test coverage
+option (USE_GCOV "Enable coverage instrumentation" NO)
+if(USE_GCOV AND CMAKE_BUILD_TYPE MATCHES "Debug")
+  message (STATUS "Adding gcov instrumentation flags: shared, fPIC, coverage")
+  add_compile_options(-shared -fPIC --coverage)
+  link_libraries(gcov)
+endif()
 
 ## Check for dependencies
 
