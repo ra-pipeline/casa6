@@ -264,7 +264,7 @@ class feather_test(unittest.TestCase):
             import importlib
             for package in ["toolviper", "astroviper"]:
                 if importlib.util.find_spec(package):
-                    print(f"Try to uninstall {package} to test error if not installed")
+                    print(f"Appears {package} is installed. Try to uninstall it")
 
                     try:
                         result = subprocess.run(
@@ -279,16 +279,20 @@ class feather_test(unittest.TestCase):
                         print("stderr:", e.stderr)
                         raise
                 with self.assertRaises(RuntimeError) as cm:
-                    print("checking for expoected error because of missing module here")
+                    print("checking for expected error because of missing module here")
                     feather(
                         imagename=av_got_image, highres=int_image,
                         lowres=sd_image, method="astroviper", ncores=1
                     )
+                print("*** package", package)
                 exc = cm.exception
+                """
                 expected_msg = (
                     "The output suggests you may have an incomplete install of "
                     f"{package}"
                 )
+                """
+                expected_msg = f"Missing or incomplete install of module {package}"
                 pos = str(exc).find(expected_msg)
 
                 print("pos", pos)

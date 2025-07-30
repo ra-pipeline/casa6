@@ -79,6 +79,8 @@ def feather(
             imFea.done()
             del imFea
     elif method.lower() == "astroviper":
+        """
+        # works on bamboo
         try:
             script_dir = os.path.dirname(__file__)
             runner_path = os.path.join(
@@ -141,14 +143,12 @@ def feather(
         result = q.get()
         if isinstance(result, Exception):
             raise result
-        """
     else:
         raise ValueError(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
 
-"""
 def _astroviper_feather(
     imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
     q, feather_module_msg
@@ -177,11 +177,20 @@ def _the_real_thing(
     imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
     q, feather_module_msg
 ):
+    module_msg = (
+        "Missing or incomplete install of module {}. "
+        "This module must be installed to use astroviper.imaging.feather. "
+        "The caught exception is {}"
+    )
+    try:
+        import toolviper.utils.logger as logger
+    except ModuleNotFoundError as e:
+        raise RuntimeError(module_msg.format("toolviper", str(e)))
+
     try:
         from astroviper.imaging import feather as avfeather
     except ModuleNotFoundError as e: 
-        raise RuntimeError(feather_module_msg.format("astroviper", str(e)))
-    import toolviper.utils.logger as logger
+        raise RuntimeError(module_msg.format("astroviper", str(e)))                
     client = None
     # # I don't think we can pass a client from one process into
     # # another and expect things to work right.
@@ -236,4 +245,3 @@ def _the_real_thing(
             logger.info("Shutting down client " + str(client))
             cluster.close()
             client.shutdown()
-"""
