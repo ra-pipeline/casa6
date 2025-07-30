@@ -247,18 +247,22 @@ class feather_test(unittest.TestCase):
         # we start with no toolviper being installed
         user = getpass.getuser()
         print("*** user", user)
+        trigger = "_feather_uninstall_reinstall_for_tests"
         if (
             user == "casatest"
-            or os.path.exists("_feather_uninstall_reinstall_for_tests")
+            or os.path.exists(trigger)
         ):
+            print(
+                f"either running on bamboo or {trigger} found, so we will attempt "
+                "to install toolviper and astroviper as would have to be done in a "
+                "clean install (and is necessary to do on bamboo)"
+            )
             # running on bamboo or in account that wants to test absences
             # of packages
             import subprocess
             import sys
             import importlib
-            print("*** 1")
             for package in ["toolviper", "astroviper"]:
-                print("*** 2")
                 if importlib.util.find_spec(package):
                     print(f"Try to uninstall {package} to test error if not installed")
 
@@ -280,9 +284,7 @@ class feather_test(unittest.TestCase):
                         imagename=av_got_image, highres=int_image,
                         lowres=sd_image, method="astroviper", ncores=1
                     )
-                    print("*** 4")
                 exc = cm.exception
-                print("*** 5")
                 expected_msg = (
                     "The output suggests you may have an incomplete install of "
                     f"{package}"
