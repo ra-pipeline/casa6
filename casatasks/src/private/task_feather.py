@@ -79,7 +79,6 @@ def feather(
             imFea.done()
             del imFea
     elif method.lower() == "astroviper":
-        """
         # works on bamboo
         try:
             script_dir = os.path.dirname(__file__)
@@ -125,6 +124,16 @@ def feather(
 
         """
         # multiprocessing works in sandbox, but not on bamboo
+        # current bamboo failure:
+        # ImportError: Numba needs NumPy 2.2 or less. Got NumPy 2.3.
+        # test_task_feather.py:347: in test_av_feather
+        #feather(
+        #    ../../../../venv/lib/python3.12/site-packages/casatasks/feather.py:88: in __call__
+        #task_result = _feather_t( _pc.document['imagename'], _pc.document['highres'], _pc.document['lowres'], _pc.document['sdfactor'], _pc.document['effdishdiam'], _pc.document['lowpassfiltersd'], _pc.document['method'], _pc.document['outformat'], _pc.document['ncores'], _pc.document['maxmem'] )
+        #         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        # ../../../../venv/lib/python3.12/site-packages/casatasks/private/task_feather.py:145: in feather
+        # raise result
+        # (24 more lines...)
         feather_module_msg = (
             "Missing or incomplete install of module {}. "
     	    "This module must be installed to use astroviper.imaging.feather. "
@@ -143,12 +152,14 @@ def feather(
         result = q.get()
         if isinstance(result, Exception):
             raise result
+        """
     else:
         raise ValueError(
             f"Value method={method} not supported; method must be either "
             "'casa' or 'astroviper'"
         )
 
+"""
 def _astroviper_feather(
     imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
     q, feather_module_msg
@@ -245,3 +256,4 @@ def _the_real_thing(
             logger.info("Shutting down client " + str(client))
             cluster.close()
             client.shutdown()
+"""
