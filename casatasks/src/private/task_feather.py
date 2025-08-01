@@ -1,6 +1,3 @@
-# Try to avoid bamboo numpy import issues
-# ✅ 2. Force eager import of NumPy in clean state
-# Before any other module imports, explicitly import NumPy in your test setup:
 import os
 from casatasks import casalog
 
@@ -134,6 +131,8 @@ def feather(
         # ../../../../venv/lib/python3.12/site-packages/casatasks/private/task_feather.py:145: in feather
         # raise result
         # (24 more lines...)
+        # leaving in because if it can be fixed, multiprocessing is preferred over launching
+        # a script
         feather_module_msg = (
             "Missing or incomplete install of module {}. "
     	    "This module must be installed to use astroviper.imaging.feather. "
