@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -74,7 +74,8 @@ public:
   bool getApply(casacore::uInt irow, casacore::uInt ipol) const;
   std::vector<bool> getMask(casacore::uInt irow, casacore::uInt ipol);
   uint getBaselineType(casacore::uInt irow, casacore::uInt ipol) const;
-  int getFPar(casacore::uInt irow, casacore::uInt ipol) const;
+  int getFPar(casacore::uInt irow, casacore::uInt ipol, casacore::uInt bltype) const;
+  std::vector<size_t> getFParSinusoid(casacore::uInt irow, casacore::uInt ipol) const;
 
   void setdata(casacore::uInt irow, casacore::uInt scanno, casacore::uInt beamno, 
 	       casacore::uInt antno, casacore::uInt ifno, 

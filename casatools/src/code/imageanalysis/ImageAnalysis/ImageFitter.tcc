@@ -16,7 +16,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -623,8 +623,8 @@ template <class T> GaussianBeam ImageFitter<T>::_getCurrentBeam() const {
 }
 
 template <class T> void ImageFitter<T>::_calculateErrors() {
-    static const Double f1 = sqrt(8*C::ln2);
-    static const Quantity fac(sqrt(C::pi)/f1, "");
+    static const Double f1 = sqrt(8*M_LN2);
+    static const Quantity fac(sqrt(M_PI)/f1, "");
     uInt ncomps = _curConvolvedList.nelements();
     _majorAxes.resize(ncomps);
     _majorAxisErrors.resize(ncomps);
@@ -685,7 +685,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
             signalToNoise = abs(_peakIntensities[i]).getValue()/rms;
             if (_correlatedNoise) {
                 Double overallSNR = _correlatedOverallSNR(i, 1.5, 1.5, signalToNoise);
-                baseFac = C::sqrt2/overallSNR;
+                baseFac = M_SQRT2/overallSNR;
             }
             else {
                 // same baseFac used for all uncorrelated noise parameter
@@ -694,7 +694,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 auto overallSNR = (
                     fac2*signalToNoise*sqrt(_majorAxes[i]*_minorAxes[i])
                 ).getValue("");
-                baseFac = C::sqrt2/overallSNR;
+                baseFac = M_SQRT2/overallSNR;
             }
             _peakIntensityErrors[i] = _fixed[i].contains("f")
                 ? Quantity(0, _peakIntensities[i].getUnit())
@@ -705,7 +705,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
         Double cor1 = ! _correlatedNoise
             || (_fixed[i].contains("a") && _fixed[i].contains("x"))
             ? 0
-            : C::sqrt2/_correlatedOverallSNR(
+            : M_SQRT2/_correlatedOverallSNR(
                 i, 2.5, 0.5, signalToNoise
             );
         // the only way for the minor axis to be fixed is if both the major axis
@@ -716,7 +716,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 && _fixed[i].contains("y") && _fixed[i].contains("p")
             )
             ? 0
-            : C::sqrt2/_correlatedOverallSNR(
+            : M_SQRT2/_correlatedOverallSNR(
                 i, 0.5, 2.5, signalToNoise
             );
         std::unique_ptr<GaussianShape> newShape(
@@ -755,7 +755,7 @@ template <class T> void ImageFitter<T>::_calculateErrors() {
                 Double mi = _minorAxes[i].getValue("arcsec");
                 _positionAngleErrors[i] = ma == mi
                     ? QC::qTurn( )
-                    :  Quantity(baseFac*C::sqrt2*(ma*mi/(ma*ma - mi*mi)), "rad");
+                    :  Quantity(baseFac*M_SQRT2*(ma*mi/(ma*ma - mi*mi)), "rad");
             }
             _positionAngleErrors[i].convert(_positionAngles[i]);
             newShape->setErrors(

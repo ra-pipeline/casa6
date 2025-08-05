@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -144,8 +144,8 @@ public:
 		followingChunkDatasetIndex = other.followingChunkDatasetIndex;
 		currentChunk = other.currentChunk;
 		component = other.component;
-		use_data_weights = other.use_data_weights;
-		omit_flagged_data = other.omit_flagged_data;
+		const_cast<casacore::Bool&> (use_data_weights) = other.use_data_weights;
+		const_cast<casacore::Bool&> (omit_flagged_data) = other.omit_flagged_data;
 		data_iterator = other.data_iterator;
 		weights_iterator = other.weights_iterator;
 		mask_iterator = other.mask_iterator;

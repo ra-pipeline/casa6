@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -157,6 +157,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
      }
 
+  void SIMapper::handleNewMs(const casacore::MeasurementSet &ms)
+  {
+    if (not ift2_p.null()) {
+        ift2_p->handleNewMs(ms, imageStore());
+    }
+  }
 
   void SIMapper::grid(vi::VisBuffer2& vb, Bool dopsf, refim::FTMachine::Type col,
 		      const Int whichFTM)
@@ -289,7 +295,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     StokesImageUtil::To(pbTemp, ctemp);
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
     itsImages->pb()->copyData(  (LatticeExpr<Float>)((*(itsImages->pb()))+pbTemp) );
-
+    itsImages->pb()->unlock();
   }//addPB
   
 
@@ -356,6 +362,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
     itsImages->pb()->set(0.0);
+    itsImages->pb()->unlock();
   }
 
   void SIMapper::addPB(VisBuffer& vb, PBMath& pbMath)
@@ -372,7 +379,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     StokesImageUtil::To(pbTemp, ctemp);
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
     itsImages->pb()->copyData(  (LatticeExpr<Float>)((*(itsImages->pb()))+pbTemp) );
-
+    itsImages->pb()->unlock();
   }//addPB
   
 

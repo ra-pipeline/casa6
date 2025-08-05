@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -187,6 +187,7 @@ public:
   inline casacore::String&      solint()         { return solint_; };
   inline casacore::String&      fsolint()        { return fsolint_; };
   inline casacore::Double&      preavg()         { return preavg_; };
+  inline casacore::String&      corrcomb()       { return corrcomb_; };
   inline const SolNorm&         solNorm()        { return solnorm_;};
   inline casacore::Bool         solnorm()        { return solnorm_.donorm();};
   inline casacore::Float&       minSNR()         { return minSNR_; };
@@ -420,7 +421,8 @@ public:
 
   virtual void smooth(casacore::Vector<casacore::Int>& fields,
 		      const casacore::String& smtype,
-		      const casacore::Double& smtime);
+		      const casacore::Double& smtime,
+          const bool ratesmooth);
 
   // Report solved-for QU
   virtual void reportSolvedQU();
@@ -712,6 +714,9 @@ private:
   // Preavering interval
   casacore::Double preavg_;
 
+  // Combine polarizations
+  casacore::String corrcomb_;
+  
   // Do solution normalization after a solve
   SolNorm solnorm_;
 

@@ -1,5 +1,3 @@
-
-
 //# SIISubterBot.cc: This file contains the implementation of the SISubIterBot class.
 //#
 //#  CASA - Common Astronomy Software Applications (http://casa.nrao.edu/)
@@ -275,6 +273,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os( LogOrigin("SIMinorCycleController",__FUNCTION__,WHERE) );
 
     Record returnRecord;
+    
+    /* Reset Counters and summary for the current set of minorcycle iterations */
+    itsIterDone = 0;
+    itsIterDiff = -1;
+    int nSummaryFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    itsSummaryMinor.resize( IPosition( 2, nSummaryFields, 0) , true );
 
     /* Control Variables */
     returnRecord.define(RecordFieldId("peakresidual"), itsPeakResidual);
@@ -285,13 +289,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     returnRecord.define( RecordFieldId("nsigmathreshold"), itsNsigmaThreshold);
     returnRecord.define( RecordFieldId("nsigma"), itsNsigma);
     returnRecord.define( RecordFieldId("fullsummary"), itsFullSummary);
-
-    /* Reset Counters and summary for the current set of minorcycle iterations */
-    itsIterDone = 0;
-    itsIterDiff = -1;
-    //int nSummaryFields = SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
-    int nSummaryFields = !itsFullSummary ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
-    itsSummaryMinor.resize( IPosition( 2, nSummaryFields, 0) , true );
+    returnRecord.define(RecordFieldId("summaryminor"), itsSummaryMinor);
 
     return returnRecord;
   }
@@ -323,7 +321,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {recordIn.get(RecordFieldId("nsigma"), itsNsigma);}
     else 
       { throw(AipsError(" nsigma is not defined in input minor-cycle controller ") );}
-    os<<"    itsNsigma="<<itsNsigma<<LogIO::POST;
 
     //if (recordIn.isDefined("fullsummary"))
    //  {recordIn.get(RecordFieldId("fullsummary"), itsFullSummary);}
@@ -348,23 +345,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LogIO os( LogOrigin("SIMinorCycleController", __FUNCTION__ ,WHERE) );
     IPosition shp = itsSummaryMinor.shape();
-    //bool uss = SIMinorCycleController::useSmallSummaryminor(); // temporary CAS-13683 workaround
-    //int nSummaryFields = uss ? 6 : SIMinorCycleController::nSummaryFields;
-    //int nSummaryFields = fullsummary ? 6 : SIMinorCycleController::nSummaryFields;
-
-    int nSummaryFields = !fullsummary ? 6 : SIMinorCycleController::nSummaryFields;
+    int nSummaryFields = !fullsummary ? 7 : SIMinorCycleController::nSummaryFields;
     if( shp.nelements() != 2 && shp[0] != nSummaryFields ) 
       throw(AipsError("Internal error in shape of minor-cycle summary record"));
      itsSummaryMinor.resize( IPosition( 2, nSummaryFields, shp[1]+1 ) , true );
      // iterations done
      // make it non-cummulative for all cases
      itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone - startIterDone;
-     //if(!fullsummary) {
-     //    itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone - startIterDone;
-     //}
-     //else {
-     //    itsSummaryMinor( IPosition(2, 0, shp[1] ) ) = itsIterDone;
-     // }
      // peak residual
      itsSummaryMinor( IPosition(2, 1, shp[1] ) ) = (Double) peakresidual;
      // model flux
@@ -375,10 +362,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      itsSummaryMinor( IPosition(2, 4, shp[1] ) ) = deconvolverid;
      // channel id
      itsSummaryMinor( IPosition(2, 5, shp[1] ) ) = chan;
-     //if (!uss) {
+     // Stokes id
+     itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
      if (fullsummary) {
-         // polarity id
-         itsSummaryMinor( IPosition(2, 6, shp[1] ) ) = pol;
          // cycle start iterations done (ie earliest iterDone for the entire minor cycle)
          itsSummaryMinor( IPosition(2, 7, shp[1] ) ) = cycleStartIter;
          // starting iterations done

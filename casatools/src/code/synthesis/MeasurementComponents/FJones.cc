@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -369,7 +369,7 @@ void FJones::specify(const Record&) {
 	Vector<MDirection> antazel(vb->azel(refTime()));
 	Double* a=za().data();
 	for (Int iant=0;iant<nAnt();++iant,++a) 
-	  (*a)=C::pi_2 - antazel(iant).getAngle().getValue()(1);
+	  (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 	// This vb's direction measure...
 	md=vb->phaseCenter();
@@ -470,7 +470,7 @@ void FJones::specify(const Record&) {
 		 << " ant=" << antcol.name()(iant)+":"+antcol.station()(iant)
 		 << " long/lat=" << lng << "/" << lat
 	      //<< " pixel=" << cf << " " << c
-		 << " za=" << za()(iant)*180/C::pi
+		 << " za=" << za()(iant)*180/M_PI
 		 << " ztec=" // << teca << " " << tecb << " " 
 		 << ztec
 		 << " --> lostec=" << tec

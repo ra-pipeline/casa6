@@ -8,7 +8,7 @@ import inspect
 from collections import deque,defaultdict
 from collections import OrderedDict
 
-from casatasks import casalog, flagdata
+from casatasks import casalog
 from casatools import table,quanta,ms,agentflagger
 from .parallel.parallel_task_helper import ParallelTaskHelper
 
@@ -1744,14 +1744,14 @@ def evaluateFlagParameters(pardict, pars):
         It raises an exception if any parameter or type of value do not match.
 
     """
-    from casatasks import flagdata
+    from casatasks.flagdata import flagdata as flagdata_function
 
     # Make a deepcopy of flagdata parameters dictionary for modification
     fpars = copy.deepcopy(pars)
 
     # Get the defaults of each parameter 
     for par in fpars.keys():
-        fpars[par] = get_task_arg_default(flagdata, par)
+        fpars[par] = get_task_arg_default(flagdata_function, par)
 
     # Define the parameters that don't go in an input list in flagdata
     removepars = ['vis','inpfile','flagbackup','tbuff','cmdreason','savepars','outfile',
@@ -1897,10 +1897,16 @@ def evaluateNumpyType(elem):
             isinstance(elem, np.int64)):
         val = int(elem)
 
-    elif (isinstance(elem, np.float_) or isinstance(elem, np.float16) or
-          isinstance(elem, np.float32) or isinstance(elem, np.float64) or
-          isinstance(elem, np.float128)):
-        val = float(elem)
+    elif(isinstance(elem,np.float16) or
+         isinstance(elem,np.float32) or isinstance(elem,np.float64)):
+           val = float(elem)
+
+    elif (hasattr(np, "float")) and isinstance(elem,np.float):
+           val = float(elem)
+    # float128 is not available on all platforms
+    elif (hasattr(np, "float128")) and isinstance(elem,np.float128):
+           val = float(elem)
+
         
     else:
         # it is none of the above numpy types

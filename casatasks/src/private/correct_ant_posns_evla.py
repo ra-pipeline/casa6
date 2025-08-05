@@ -1,6 +1,3 @@
-from __future__ import absolute_import
-from __future__ import print_function
-
 import datetime
 import re
 
@@ -13,7 +10,7 @@ _tb = table( )
 _qa = quanta( )
 
 ######################################################################
-def correct_ant_posns_evla (vis_name, print_offsets=False):
+def correct_ant_posns_evla (vis_name, print_offsets=False, time_limit=0):
     '''
     Given an input visibility MS name (vis_name), find the antenna
     position offsets that should be applied.  This application should
@@ -174,9 +171,23 @@ def correct_ant_posns_evla (vis_name, print_offsets=False):
                     ant_num_stas[ant_ind][5] = 0.0
             if put_time > obs_time and not ant_num_stas[ant_ind][6] and pad == ant_num_stas[ant_ind][2]:
 # it's the right antenna/pad; add the offsets to those already accumulated
-                ant_num_stas[ant_ind][3] += Bx
-                ant_num_stas[ant_ind][4] += By
-                ant_num_stas[ant_ind][5] += Bz
+
+                # Time limit for antenna corrections in days
+                #put_time_days = int(str(put_time)[:4]) + int(str(put_time)[4:6]) + int(str(put_time)[6:8])
+                put_time_str = str(put_time)
+                put_time_str = put_time_str[:4]+'/'+put_time_str[4:6]+'/'+put_time_str[6:8]
+
+                obs_time_str = str(obs_time)
+                obs_time_str = obs_time_str[:4]+'/'+obs_time_str[4:6]+'/'+obs_time_str[6:8]
+
+                time_diff = _qa.quantity(put_time_str)['value']-_qa.quantity(obs_time_str)['value']
+
+                if time_limit <= 0 or ( time_diff < time_limit ):
+                    #print("put seperated: " put_time % 10000, )
+                    #print("put time MJD, antenna, pad, offsets = %f  %d  %s  %f %f %f" % (put_time_MJD,ant_num_stas[ant_ind][0],ant_num_stas[ant_ind][2],Bx,By,Bz))
+                    ant_num_stas[ant_ind][3] += Bx
+                    ant_num_stas[ant_ind][4] += By
+                    ant_num_stas[ant_ind][5] += Bz
 
     ants = []
     parms = []
@@ -194,6 +205,22 @@ def correct_ant_posns_evla (vis_name, print_offsets=False):
             parms.append(ant_num_sta[5])
     if len(parms) == 0 and print_offsets:
         print("No offsets found for this MS")
+
+    # If no non-trivial antpos corrections found, BUT start time
+    #  is during online tropo correction error period in cycle 16B
+    #  (2016/08/09 (57609) - 2016/11/15 (57707), _exclusive_),
+    #  invent trivial correction (i.e., zeros) for one antenna,
+    #  so that non-empty ant_string and parms will be returned
+    #  below, and a caltable (all zeros) will be generated
+    #  with the tropo correction keyword trigger (in c++ code).
+    #  (This mechanism is implemented here (and not the calling scope)
+    #   because this issue is EVLA-specific, and the obs MJD_start_time
+    #   is readily available here.  Therefore, least perturbation.)
+    #  gmoellen 2025Mar10
+    if len(ants)==0 and MJD_start_time > 57609.0 and MJD_start_time < 57707.0:
+        ants=[0]
+        parms=[0,0,0]
+
     ant_string = ','.join(["%s" % ii for ii in ants])
     return [ 0, ant_string, parms ]
 

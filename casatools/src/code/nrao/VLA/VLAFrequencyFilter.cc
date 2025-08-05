@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -38,7 +38,7 @@
 #include <iomanip>
 
 VLAFrequencyFilter::VLAFrequencyFilter()
-  :itsTopEdge(C::dbl_max),
+  :itsTopEdge(DBL_MAX),
    itsBottomEdge(0.0)
 {
   DebugAssert(ok(), AipsError);

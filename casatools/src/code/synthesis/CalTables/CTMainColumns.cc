@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -161,10 +161,10 @@ Array<Float> ROCTMainColumns::cycles() {
 
 void ROCTMainColumns::cycles(Array<Float>& cy) {
   this->phase(cy);    // Extract phase
-  cy+=Float(C::pi);   // add a half-cycle
-  cy/=Float(C::_2pi); // divide by rad/cycle
+  cy+=Float(M_PI);   // add a half-cycle
+  cy/=Float((2.0*M_PI)); // divide by rad/cycle
   cy=floor(cy);       // integer part is cycles
-  cy*=Float(C::_2pi); // in radians
+  cy*=Float((2.0*M_PI)); // in radians
 }
 
 

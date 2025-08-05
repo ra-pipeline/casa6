@@ -1,6 +1,6 @@
-/*******************************************************************************
+ /*******************************************************************************
  * ALMA - Atacama Large Millimiter Array
- * (c) Instituto de Estructura de la Materia, 2009
+ * (c) CSIC - Instituto de Física Fundamental (Spain), 2024
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -43,6 +43,8 @@ AtmProfile::AtmProfile(unsigned int n)
     v_layerN2O_.push_back(0.0);
     v_layerNO2_.push_back(0.0);
     v_layerSO2_.push_back(0.0);
+    v_layerHCl_.push_back(0.0);
+    v_layerHCN_.push_back(0.0);
     v_layerThickness_.push_back(0.0);
     v_layerTemperature_.push_back(0.0);
     v_layerTemperature0_.push_back(0.0);
@@ -72,14 +74,19 @@ AtmProfile::AtmProfile(const Length &altitude,
       typeAtm_(atmType), groundTemperature_(groundTemperature),
       tropoLapseRate_(tropoLapseRate), groundPressure_(groundPressure),
       relativeHumidity_(relativeHumidity), wvScaleHeight_(wvScaleHeight),
-      pressureStep_(pressureStep), pressureStepFactor_(pressureStepFactor),
+      pressureStep_(pressureStep), pressureStepFactor_(1.075),        // pressureStepFactor_(pressureStepFactor),   05JUN2024
       altitude_(altitude), topAtmProfile_(topAtmProfile)
 {
+
+  if(pressureStep_.get("mb")<5.0 || pressureStep_.get("mb")>12.5){pressureStep_=Pressure(10,"mb");}
+  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be betwee 5 and 12.5 mb 05JUN2024
   numLayer_ = 0;
   numLayer_ = mkAtmProfile();
   // std::cout << "ad numLayer_=" << numLayer_ << std::endl;
   initBasicAtmosphericParameterThresholds();
   newBasicParam_ = true;
+
+
 }
 
 AtmProfile::AtmProfile(const Length &altitude,
@@ -97,9 +104,11 @@ AtmProfile::AtmProfile(const Length &altitude,
       typeAtm_(atmType), groundTemperature_(groundTemperature),
       tropoLapseRate_(tropoLapseRate), groundPressure_(groundPressure),
       relativeHumidity_(relativeHumidity), wvScaleHeight_(wvScaleHeight),
-      pressureStep_(pressureStep), pressureStepFactor_(pressureStepFactor),
+      pressureStep_(pressureStep), pressureStepFactor_(1.075),   // pressureStepFactor_(pressureStepFactor),   05JUN2024
       altitude_(altitude), topAtmProfile_(topAtmProfile)
 {
+  if(pressureStep_.get("mb")<5.0 || pressureStep_.get("mb")>12.5){pressureStep_=Pressure(10,"mb");}
+  //  std::cout << "Warning pressureStep out of limits. Fixed to 10 mb" << std::endl; }    //pressureStep has to be between 5 and 12.5 mb 05JUN2024
   numLayer_ = 0;
   numLayer_ = mkAtmProfile();
   initBasicAtmosphericParameterThresholds();
@@ -145,7 +154,7 @@ AtmProfile::AtmProfile(const Length &altitude,
       typeAtm_(atmType), groundTemperature_(groundTemperature),
       tropoLapseRate_(tropoLapseRate), groundPressure_(groundPressure),
       relativeHumidity_(relativeHumidity), wvScaleHeight_(wvScaleHeight),
-      pressureStep_(10.0, Pressure::UnitMilliBar), pressureStepFactor_(1.2), altitude_(altitude),
+      pressureStep_(10.0, Pressure::UnitMilliBar), pressureStepFactor_(1.075), altitude_(altitude),    //pressureStepFactor fixed to 1.1 05JUN2024
       topAtmProfile_(48.0, Length::UnitKiloMeter)
 {
   numLayer_ = 0;
@@ -174,6 +183,8 @@ AtmProfile::AtmProfile(const Length &altitude,
       v_layerN2O_.push_back(0.0);
       v_layerNO2_.push_back(0.0);
       v_layerSO2_.push_back(0.0);
+      v_layerHCl_.push_back(0.0);
+      v_layerHCN_.push_back(0.0);
       v_layerThickness_.push_back(v_layerThickness[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -211,6 +222,8 @@ AtmProfile::AtmProfile(const vector<Length> &v_layerBoundaries,
       v_layerN2O_.push_back(0.0);
       v_layerNO2_.push_back(0.0);
       v_layerSO2_.push_back(0.0);
+      v_layerHCl_.push_back(0.0);
+      v_layerHCN_.push_back(0.0);
       v_layerThickness_.push_back(v_layerBoundaries[n+1].get(Length::UnitMeter) - v_layerBoundaries[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -248,6 +261,8 @@ AtmProfile::AtmProfile(const Length &altitude,
       v_layerN2O_.push_back(0.0);
       v_layerNO2_.push_back(0.0);
       v_layerSO2_.push_back(0.0);
+      v_layerHCl_.push_back(0.0);
+      v_layerHCN_.push_back(0.0);
       v_layerThickness_.push_back(v_layerThickness[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -288,6 +303,8 @@ AtmProfile::AtmProfile(const vector<Length> &v_layerBoundaries,
       v_layerN2O_.push_back(0.0);
       v_layerNO2_.push_back(0.0);
       v_layerSO2_.push_back(0.0);
+      v_layerHCl_.push_back(0.0);
+      v_layerHCN_.push_back(0.0);
       v_layerThickness_.push_back(v_layerBoundaries[n+1].get(Length::UnitMeter) - v_layerBoundaries[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -330,6 +347,8 @@ AtmProfile::AtmProfile(const Length &altitude,
       v_layerN2O_.push_back(0.0);
       v_layerNO2_.push_back(0.0);
       v_layerSO2_.push_back(0.0);
+      v_layerHCl_.push_back(0.0);
+      v_layerHCN_.push_back(0.0);
       v_layerThickness_.push_back(v_layerThickness[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -369,6 +388,8 @@ AtmProfile::AtmProfile(const Length &altitude,
       v_layerN2O_.push_back(0.0);
       v_layerNO2_.push_back(0.0);
       v_layerSO2_.push_back(0.0);
+      v_layerHCl_.push_back(0.0);
+      v_layerHCN_.push_back(0.0);
       v_layerThickness_.push_back(v_layerThickness[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -398,8 +419,10 @@ AtmProfile::AtmProfile(const Length &altitude,
                        const vector<NumberDensity> &v_layerCO,
                        const vector<NumberDensity> &v_layerN2O,
                        const vector<NumberDensity> &v_layerNO2,
-                       const vector<NumberDensity> &v_layerSO2)
-{
+                       const vector<NumberDensity> &v_layerSO2,
+		       const vector<NumberDensity> &v_layerHCl,
+		       const vector<NumberDensity> &v_layerHCN)
+ {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
   unsigned int nL2 = v_layerPressure.size();
@@ -410,9 +433,11 @@ AtmProfile::AtmProfile(const Length &altitude,
   unsigned int nL7 = v_layerN2O.size();
   unsigned int nL8 = v_layerNO2.size();
   unsigned int nL9 = v_layerSO2.size();
+  unsigned int nL10 = v_layerHCl.size();
+  unsigned int nL11 = v_layerHCN.size();
 
   if(nL1 + 1 == nL2 && nL2 == nL3 && nL3 == nL4 && nL4 == nL5 && nL5 == nL6 && nL6
-      == nL7 && nL7 == nL8 && nL8 == nL9) {
+      == nL7 && nL7 == nL8 && nL8 == nL9 && nL9 == nL10 && nL10 == nL11) {
     numLayer_ = nL1;
     for(unsigned int n = 0; n < numLayer_; n++) {
       v_layerO3_.push_back(v_layerO3[n].get(NumberDensity::UnitInverseCubicMeter));
@@ -420,6 +445,8 @@ AtmProfile::AtmProfile(const Length &altitude,
       v_layerN2O_.push_back(v_layerN2O[n].get(NumberDensity::UnitInverseCubicMeter));
       v_layerNO2_.push_back(v_layerNO2[n].get(NumberDensity::UnitInverseCubicMeter));
       v_layerSO2_.push_back(v_layerSO2[n].get(NumberDensity::UnitInverseCubicMeter));
+      v_layerHCl_.push_back(v_layerHCl[n].get(NumberDensity::UnitInverseCubicMeter));
+      v_layerHCN_.push_back(v_layerHCN[n].get(NumberDensity::UnitInverseCubicMeter));
       v_layerThickness_.push_back(v_layerThickness[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -446,7 +473,9 @@ AtmProfile::AtmProfile(const Length &altitude,
                        const vector<NumberDensity> &v_layerCO,
                        const vector<NumberDensity> &v_layerN2O,
                        const vector<NumberDensity> &v_layerNO2,
-                       const vector<NumberDensity> &v_layerSO2)
+                       const vector<NumberDensity> &v_layerSO2,
+                       const vector<NumberDensity> &v_layerHCl,
+                       const vector<NumberDensity> &v_layerHCN)
 {
   newBasicParam_ = true;
   unsigned int nL1 = v_layerThickness.size();
@@ -458,9 +487,11 @@ AtmProfile::AtmProfile(const Length &altitude,
   unsigned int nL7 = v_layerN2O.size();
   unsigned int nL8 = v_layerNO2.size();
   unsigned int nL9 = v_layerSO2.size();
+  unsigned int nL10 = v_layerHCl.size();
+  unsigned int nL11 = v_layerHCN.size();
 
   if(nL1 + 1 == nL2 && nL2 == nL3 && nL3 == nL4 && nL4 == nL5 && nL5 == nL6 && nL6
-      == nL7 && nL7 == nL8 && nL8 == nL9) {
+      == nL7 && nL7 == nL8 && nL8 == nL9 && nL9 == nL10 && nL10 == nL11) {
     numLayer_ = nL1;
     for(unsigned int n = 0; n < numLayer_; n++) {
       v_layerO3_.push_back(v_layerO3[n].get(NumberDensity::UnitInverseCubicMeter));
@@ -468,6 +499,8 @@ AtmProfile::AtmProfile(const Length &altitude,
       v_layerN2O_.push_back(v_layerN2O[n].get(NumberDensity::UnitInverseCubicMeter));
       v_layerNO2_.push_back(v_layerNO2[n].get(NumberDensity::UnitInverseCubicMeter));
       v_layerSO2_.push_back(v_layerSO2[n].get(NumberDensity::UnitInverseCubicMeter));
+      v_layerHCl_.push_back(v_layerHCl[n].get(NumberDensity::UnitInverseCubicMeter));
+      v_layerHCN_.push_back(v_layerHCN[n].get(NumberDensity::UnitInverseCubicMeter));
       v_layerThickness_.push_back(v_layerThickness[n].get(Length::UnitMeter));
       v_layerTemperature_.push_back((v_layerTemperature[n].get(Temperature::UnitKelvin) + v_layerTemperature[n+1].get(Temperature::UnitKelvin))/2.0);
       v_layerTemperature0_.push_back(v_layerTemperature[n].get(Temperature::UnitKelvin));
@@ -518,6 +551,8 @@ AtmProfile::AtmProfile(const AtmProfile &a)
   v_layerN2O_.reserve(numLayer_);
   v_layerNO2_.reserve(numLayer_);
   v_layerSO2_.reserve(numLayer_);
+  v_layerHCl_.reserve(numLayer_);
+  v_layerHCN_.reserve(numLayer_);
   // std::cout << "numLayer_=" << numLayer_ << std::endl;  COMMENTED OUT BY JUAN MAY/16/2005
   for(unsigned int n = 0; n < numLayer_; n++) {
     v_layerThickness_.push_back(a.v_layerThickness_[n]);
@@ -536,6 +571,8 @@ AtmProfile::AtmProfile(const AtmProfile &a)
     v_layerN2O_.push_back(a.v_layerN2O_[n]);
     v_layerNO2_.push_back(a.v_layerNO2_[n]);
     v_layerSO2_.push_back(a.v_layerSO2_[n]);
+    v_layerHCl_.push_back(a.v_layerHCl_[n]);
+    v_layerHCN_.push_back(a.v_layerHCN_[n]);
   }
   altitudeThreshold_ = a.altitudeThreshold_;
   groundPressureThreshold_ = a.groundPressureThreshold_;
@@ -750,6 +787,8 @@ void AtmProfile::setAltitude(const Length &groundaltitude)
       v_layerN2O_.push_back(v_layerN2O_[0]);
       v_layerNO2_.push_back(v_layerNO2_[0]);
       v_layerSO2_.push_back(v_layerSO2_[0]);
+      v_layerHCl_.push_back(v_layerHCl_[0]);
+      v_layerHCN_.push_back(v_layerHCN_[0]);
     }
 
     for(int i=v_layerThickness_.size()-1; i>nextralayers-1; i--){
@@ -768,9 +807,11 @@ void AtmProfile::setAltitude(const Length &groundaltitude)
       v_layerN2O_[i] = v_layerN2O_[i-nextralayers];
       v_layerNO2_[i] = v_layerNO2_[i-nextralayers];
       v_layerSO2_[i] = v_layerSO2_[i-nextralayers];
+      v_layerHCl_[i] = v_layerHCl_[i-nextralayers];
+      v_layerHCN_[i] = v_layerHCN_[i-nextralayers];
     }
 
-    //    std::cout << "nextralayers=" << nextralayers << std::endl;
+    // std::cout << "nextralayers=" << nextralayers << std::endl;
 
     for(int i=nextralayers; i>0 ; i--){
 
@@ -793,7 +834,8 @@ void AtmProfile::setAltitude(const Length &groundaltitude)
       v_layerN2O_[i-1] = v_layerN2O_[i]*(v_layerPressure0_[i-1]/v_layerPressure0_[i]);
       v_layerNO2_[i-1] = v_layerNO2_[i]*(v_layerPressure0_[i-1]/v_layerPressure0_[i]);
       v_layerSO2_[i-1] = v_layerSO2_[i]*(v_layerPressure0_[i-1]/v_layerPressure0_[i]);
-
+      v_layerHCl_[i-1] = v_layerHCl_[i]*(v_layerPressure0_[i-1]/v_layerPressure0_[i]);
+      v_layerHCN_[i-1] = v_layerHCN_[i]*(v_layerPressure0_[i-1]/v_layerPressure0_[i]);
     }
 
     tropoLayer_ = tropoLayer_ + (v_layerThickness_.size()-numLayer_);
@@ -842,6 +884,8 @@ void AtmProfile::setAltitude(const Length &groundaltitude)
 	v_layerN2O_.erase(v_layerN2O_.begin(),v_layerN2O_.begin()+i);
 	v_layerNO2_.erase(v_layerNO2_.begin(),v_layerNO2_.begin()+i);
 	v_layerSO2_.erase(v_layerSO2_.begin(),v_layerSO2_.begin()+i);
+	v_layerHCl_.erase(v_layerHCl_.begin(),v_layerHCl_.begin()+i);
+	v_layerHCN_.erase(v_layerHCN_.begin(),v_layerHCN_.begin()+i);
 
 	tropoLayer_ = tropoLayer_ - i;
 
@@ -1153,18 +1197,19 @@ Humidity AtmProfile::rwat_inv(const Temperature &tt, const MassDensity &dd, cons
   return Humidity(rinv, Percent::UnitPercent);
 }
 
-vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
+vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip, unsigned int seasonal_diurnal) const
 {
   unsigned int i1, i2, i3, i_layer;
   double x1, x2, x3, d;
   vector<NumberDensity> minorden;
-  NumberDensity o3den, n2oden, coden, no2den, so2den;
+  NumberDensity o3den, n2oden, coden, no2den, so2den, hclden, hcnden;
   static const double avogad = 6.022045E+23;
   static const double airmwt = 28.964;
   //    static const double h2omwt=18.015;
   double ha = h.get(Length::UnitKiloMeter);
-
-
+  // std::cout << "tip = " << tip << std::endl;
+  // if (tip > 10)  {seasonal_diurnal=tip-10; tip=1;}else{seasonal_diurnal=0;}
+  // std::cout << "in st76 seasonal_diurnal,tip = " << seasonal_diurnal << "," << tip << std::endl;
   static const double
       alt[50] = { 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0,
 		  13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0,
@@ -1359,7 +1404,7 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 				 2.83E-05,  1.33E-05,  5.56E-06,  2.24E-06,  8.96E-07,
 				 3.58E-07,  1.43E-07,  5.73E-08,  2.29E-08,  9.17E-09};
 
- static const double no2[50] = { 2.30E-05,  2.30E-05,  2.30E-05,  2.30E-05,  2.30E-05,
+ static const double no2[50] = { 2.30E-05,  2.30E-05,  2.30E-05,  2.30E-05,  2.30E-05,    
 				 2.30E-05,  2.30E-05,  2.30E-05,  2.30E-05,  2.32E-05,
 				 2.38E-05,  2.62E-05,  3.15E-05,  4.45E-05,  7.48E-05,
 				 1.71E-04,  3.19E-04,  5.19E-04,  7.71E-04,  1.06E-03,
@@ -1368,8 +1413,32 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 				 6.26E-03,  4.03E-03,  2.17E-03,  1.15E-03,  6.66E-04,
 				 4.43E-04,  3.39E-04,  2.85E-04,  2.53E-04,  2.31E-04,
 				 2.15E-04,  2.02E-04,  1.92E-04,  1.83E-04,  1.76E-04,
-				 1.70E-04,  1.64E-04,  1.59E-04,  1.55E-04,  1.51E-04};
+				 1.70E-04,  1.64E-04,  1.59E-04,  1.55E-04,  1.51E-04};   
 
+ static const double hcl[50] = { 1.00E-03,  7.49E-04,  5.61E-04,  4.22E-04,  3.19E-04,    
+				 2.39E-04,  1.79E-04,  1.32E-04,  9.96E-05,  7.48E-05,
+				 5.68E-05,  4.59E-05,  4.36E-05,  6.51E-05,  1.01E-04,
+				 1.63E-04,  2.37E-04,  3.13E-04,  3.85E-04,  4.42E-04,
+				 4.89E-04,  5.22E-04,  5.49E-04,  5.75E-04,  6.04E-04,
+				 6.51E-04,  7.51E-04,  9.88E-04,  1.28E-03,  1.57E-03,
+				 1.69E-03,  1.74E-03,  1.76E-03,  1.79E-03,  1.80E-03,
+				 1.80E-03,  1.80E-03,  1.80E-03,  1.80E-03,  1.80E-03,
+				 1.80E-03,  1.80E-03,  1.80E-03,  1.80E-03,  1.80E-03,
+				 1.80E-03,  1.80E-03,  1.80E-03,  1.80E-03,  1.80E-03};
+
+ static const double hcn[50] = { 1.70E-04,  1.65E-04,  1.63E-04,  1.61E-04,  1.60E-04,
+				 1.60E-04,  1.60E-04,  1.60E-04,  1.60E-04,  1.60E-04,
+				 1.60E-04,  1.60E-04,  1.60E-04,  1.59E-04,  1.57E-04,
+				 1.55E-04,  1.52E-04,  1.49E-04,  1.45E-04,  1.41E-04,
+				 1.37E-04,  1.34E-04,  1.30E-04,  1.25E-04,  1.19E-04,
+				 1.13E-04,  1.05E-04,  9.73E-05,  9.04E-05,  8.46E-05,
+				 8.02E-05,  7.63E-05,  7.30E-05,  7.00E-05,  6.70E-05,
+				 6.43E-05,  6.21E-05,  6.02E-05,  5.88E-05,  5.75E-05,
+				 5.62E-05,  5.50E-05,  5.37E-05,  5.25E-05,  5.12E-05};
+
+
+ bool v2018 = false;
+ 
  //   --------------------------------------------[ altitude for interpolation ]
 
   if((ha < 0.0) || (ha > 120.0)) {
@@ -1379,6 +1448,8 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
     coden = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
     no2den = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
     so2den = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
+    hclden = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
+    hcnden = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
 
   } else {
 
@@ -1421,6 +1492,8 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
       coden = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
       no2den = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
       so2den = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
+      hclden = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
+      hcnden = NumberDensity(0.0, NumberDensity::UnitInverseCubicMeter);
 
     } else {
 
@@ -1448,34 +1521,112 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
 
       o3den= NumberDensity(poli2(ha, x1, x2, x3, ozone[tip - 1][i1], ozone[tip- 1][i2], ozone[tip - 1][i3])
 			   * 1e-12 * d * avogad / airmwt,NumberDensity::UnitInverseCubicCentiMeter);
-      if(i2 < 30){         // FIX 15/11/2018
-	o3den=o3den*0.82;  // FIX 15/11/2018
-      }else{               // FIX 15/11/2018
-	o3den=o3den*1.65;  // FIX 15/11/2018
-      }                    // FIX 15/11/2018
 
-      //   std::cout << "ha o3den " << ha << " " << o3den.get() << std::endl;
+      if(v2018){
 
-      //  OZONO=A+B*HA+C*HA2     // en ppmv
+      }else{      
+	if (seasonal_diurnal == 1) {
+	  // std::cout <<  "MODEL Winter&Day (W/D): 20210624 20220511 20220825 20220828 20220901 20220903 20220905" << std::endl;
+	  if(i2 < 29){
+	    if(i2 < 24){o3den=o3den*0.650;}else{o3den=o3den*0.860;}    //0.770 0.830 1.35 1.65 2.40
+	  }else{
+	    if(i2 < 32){o3den=o3den*1.35;}else{if(i2 < 35){o3den=o3den*1.60;}else{o3den=o3den*2.45;} }     // 1.45 1.50 2.40 on APRIL 24, 2022
+	  }  
+	}else if(seasonal_diurnal == 2){
+	  // std::cout << "MODEL Winter&Night (W/N): 20220827" << std::endl;
+	  if(i2 < 29){
+	    if(i2 < 24){o3den=o3den*0.650;}else{o3den=o3den*0.890;}
+	  }else{
+	    if(i2 < 32){o3den=o3den*1.45;}else{if(i2 < 35){o3den=o3den*1.6;}else{o3den=o3den*2.55;}}	
+	  }
+	}else if(seasonal_diurnal == 3){
+	  // std::cout << "MODEL Summer&Day (S/D): 20201206 end of observing run" << std::endl; 
+	  if(i2 < 30){
+	    if(i2 < 24){o3den=o3den*0.500;}else{o3den=o3den*0.800;}    //PROBAR 0.600 0.850
+	  }else{
+	    if(i2 < 32){o3den=o3den*1.65;}else{if(i2 < 35){o3den=o3den*1.70;}else{o3den=o3den*2.40;}}   //PROBAR 1.67 2.25 2.95	
+	  }  
+	}else if(seasonal_diurnal == 4){
+	  // std::cout << "MODEL Summer&Night (S/N): 20201021 20201205 20201206 20211031" << std::endl;
+	  if(i2 < 30){
+	    if(i2 < 24){o3den=o3den*0.500;}else{o3den=o3den*0.800;}    //PROBAR 0.600 0.850
+	  }else{
+	    if(i2 < 32){o3den=o3den*1.65;}else{if(i2 < 35){o3den=o3den*1.70;}else{o3den=o3den*2.50;}}   //PROBAR 1.67 2.25 2.95	
+	  }  
+	}else{
+	// MODEL St76 Default
+	}
+      }
+      
+      // std::cout << "ha o3den " << ha << " " << o3den.get() << std::endl;
+
+      //  OZONO=A+B*HA+C*HA2     // en ppmv 
 
       //     --------------------------------------------[ N2O ]
 
       n2oden = NumberDensity(poli2(ha, x1, x2, x3, n2o[tip - 1][i1], n2o[tip - 1][i2], n2o[tip - 1][i3])
 			     * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
+      if(v2018){
+
+      }else{
+	if(ha>36.0){n2oden=n2oden*1.5; }else if(ha>30){ n2oden=n2oden*2.5; }else{  }
+      }
+
+      
+       // 12FEB2024 increasing N2O above 30m to match observed lines at Chajnantor
       //  N2O=A+B*HA+C*HA2       // en ppmv
 
-      //    --------------------------------------------[ NO2 ]
+      //     --------------------------------------------[ NO2 ]
 
-      no2den = NumberDensity(poli2(ha, x1, x2, x3, no2[i1], no2[i2], no2[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
+      no2den = NumberDensity(poli2(ha, x1, x2, x3, no2[i1], no2[i2], no2[i3])
+			     * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
+
+      // no2den = no2den * 100.0;    // USADO EN PRUEBAS 20240117
+      //  N2O=A+B*HA+C*HA2       // en ppmv
+
+      //    --------------------------------------------[ HCl ]
+
+      hclden = NumberDensity(poli2(ha, x1, x2, x3, hcl[i1], hcl[i2], hcl[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
+
+      if(v2018){
+	hclden=0.0;
+      }else{
+
+	if(i2 < 30){           
+	  hclden=hclden*1.0;           //   FIX 15/1/2024          
+	}else{
+	  hclden=hclden*3.5;
+	}
+
+      }
+
+      //    --------------------------------------------[ HCN ]
+
+      hcnden = NumberDensity(poli2(ha, x1, x2, x3, hcn[i1], hcn[i2], hcn[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
+
+      if(v2018){
+	hcnden=0.0;
+      }else{
+
+	if(i2 < 25){           
+	  hcnden=hcnden*0.9;           //   FIX 15/1/2024          
+	}else{
+	  hcnden=hcnden*2.5;
+	}
+
+      }
+      
 
       //    --------------------------------------------[ SO2 ]
 
-      so2den = NumberDensity(poli2(ha, x1, x2, x3, no2[i1], so2[i2], so2[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
+      so2den = NumberDensity(poli2(ha, x1, x2, x3, so2[i1], so2[i2], so2[i3]) * 1e-12 * d * avogad / airmwt, NumberDensity::UnitInverseCubicCentiMeter);
 
       //    --------------------------------------------[ CO ]
 
       coden = NumberDensity(poli2(ha,x1,x2,x3,co[tip-1][i1],co[tip-1][i2],co[tip-1][i3])
 			    * 1e-12 * d * avogad / airmwt,NumberDensity::UnitInverseCubicCentiMeter);
+
+
 
     }
 
@@ -1486,6 +1637,8 @@ vector<NumberDensity> AtmProfile::st76(const Length &h, unsigned int tip) const
   minorden.push_back(coden);
   minorden.push_back(no2den);
   minorden.push_back(so2den);
+  minorden.push_back(hclden);
+  minorden.push_back(hcnden);
 
   return minorden;
 }
@@ -1512,12 +1665,13 @@ double AtmProfile::poli2(double ha,
 
 unsigned int AtmProfile::mkAtmProfile()
 {
+  const int MAXNHX = 20;
   static const double
-      hx[20] = { 9.225, 10.225, 11.225, 12.850, 14.850, 16.850, 18.850, 22.600, 26.600, 30.600,
+      hx[MAXNHX] = { 9.225, 10.225, 11.225, 12.850, 14.850, 16.850, 18.850, 22.600, 26.600, 30.600,
 		 34.850, 40.850, 46.850, 52.850, 58.850, 65.100, 73.100, 81.100, 89.100, 95.600 };
 
   static const double
-      px[6][20] = { { 0.3190E+03, 0.2768E+03, 0.2391E+03, 0.1864E+03, 0.1354E+03, 0.9613E+02, 0.6833E+02,
+      px[6][MAXNHX] = { { 0.3190E+03, 0.2768E+03, 0.2391E+03, 0.1864E+03, 0.1354E+03, 0.9613E+02, 0.6833E+02,
 		      0.3726E+02, 0.2023E+02, 0.1121E+02, 0.6142E+01, 0.2732E+01, 0.1260E+01, 0.6042E+00,
 		      0.2798E+00, 0.1202E+00, 0.3600E-01, 0.9162E-02, 0.2076E-02, 0.6374E-03 },
 		    { 0.3139E+03, 0.2721E+03, 0.2350E+03, 0.1833E+03, 0.1332E+03, 0.9726E+02, 0.7115E+02,
@@ -1537,7 +1691,7 @@ unsigned int AtmProfile::mkAtmProfile()
                       0.2551E+00, 0.1074E+00, 0.3224E-01, 0.8697E-02, 0.2158E-02, 0.6851E-03 } };
 
   static const double
-      tx[6][20] = { { 0.2421E+03, 0.2354E+03, 0.2286E+03, 0.2180E+03, 0.2046E+03, 0.1951E+03, 0.2021E+03,
+      tx[6][MAXNHX] = { { 0.2421E+03, 0.2354E+03, 0.2286E+03, 0.2180E+03, 0.2046E+03, 0.1951E+03, 0.2021E+03,
 		      0.2160E+03, 0.2250E+03, 0.2336E+03, 0.2428E+03, 0.2558E+03, 0.2686E+03, 0.2667E+03,
 		      0.2560E+03, 0.2357E+03, 0.2083E+03, 0.1826E+03, 0.1767E+03, 0.1841E+03 },
 		    { 0.2403E+03, 0.2338E+03, 0.2273E+03, 0.2167E+03, 0.2157E+03, 0.2157E+03, 0.2177E+03,
@@ -1567,22 +1721,49 @@ unsigned int AtmProfile::mkAtmProfile()
   double dt = tropoLapseRate_; // TODO implementer des unites (K/km) ici localement
   double prLimit;
   double minmin;
+  unsigned int seasonal_diurnal = 0;
 
-  if(typeAtm_ == 1) {
-    prLimit = 100.0;   // 100.0 230.2;
+  if(dp<5.0 || dp>12.5){dp = 10.0; std::cout << "ATMProfile WARNING: Primary Pressure step fixed to 10 mb for numerical reasons" << std::endl; }
+  if(dp1<1.074 || dp1 > 1.076 ){dp = 1.075; std::cout << "ATMProfile WARNING: Pressure Step factor fixed to 1.075 for numerical reasons" << std::endl; }
+  
+  if(typeAtm_ == 1) {                             // TROPICAL US St. 76
+    prLimit = 125;    //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+    seasonal_diurnal=1;
+  } else if(typeAtm_ == 11) {                     // CHAJNANTOR Winter + Daytime
+    typeAtm_ = 1;
+    seasonal_diurnal=1;
+    prLimit = 125.0;  //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+  } else if(typeAtm_ == 12) {                     // CHAJNANTOR Winter + Nighttime
+    typeAtm_ = 1; 
+    seasonal_diurnal=2;
+    prLimit = 125.0;  //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+  } else if(typeAtm_ == 13) {                     // CHAJNANTOR Summer + Daytime 
+    typeAtm_ = 1; 
+    seasonal_diurnal=3;
+    prLimit = 125.0;  //100.0;   // 100.0 230.2;   TEMPORAL FIX 20220606
+  } else if(typeAtm_ == 14) {                     // CHAJNANTOR Summer + Nighttime
+    typeAtm_ = 1; 
+    seasonal_diurnal=4;
+    prLimit = 125.0;
   } else if(typeAtm_ == 2) {
     prLimit = 100.0;   // 198.0;
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 3) {
     prLimit = 100.0;   // 300.0
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 4) {
     prLimit = 100.0;   // 311.0
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 5) {
     prLimit = 100.0;   // 332.0
+    seasonal_diurnal=1;
   } else if(typeAtm_ == 6) {
     prLimit = 100.0;   // 332.0
-  } else {
+    seasonal_diurnal=1;
+  } else { 
     typeAtm_ = 6;      // Default: US St76 Atm.
     prLimit = 100.0;   // 250.0;
+    seasonal_diurnal=1;
   }
 
   unsigned int npp = 0; // number of layers initialized
@@ -1623,12 +1804,16 @@ unsigned int AtmProfile::mkAtmProfile()
   vector<double> v_layerN2O;
   vector<double> v_layerNO2;
   vector<double> v_layerSO2;
+  vector<double> v_layerHCl;
+  vector<double> v_layerHCN;
 
   vector<double> v_layerO3_aux;
   vector<double> v_layerCO_aux;
   vector<double> v_layerN2O_aux;
   vector<double> v_layerNO2_aux;
   vector<double> v_layerSO2_aux;
+  vector<double> v_layerHCl_aux;
+  vector<double> v_layerHCN_aux;
   vector<double> v_layerPressure_aux;
   vector<double> v_layerPressure0_aux;
   vector<double> v_layerPressure1_aux;
@@ -1693,18 +1878,18 @@ unsigned int AtmProfile::mkAtmProfile()
 
 	minmin = 20000.0;
 
-	for(k = 0; k < 20; k++) {
+	for(k = 0; k < MAXNHX; k++) {
 
 	  if( (fabs(v_layerPressure[i - 1] - dp * pow(dp1, i - 1) > 1.05*px[typeAtm_ - 1][k])) &&
 	      (fabs(v_layerPressure[i - 1] - dp * pow(dp1, i - 1) - px[typeAtm_ - 1][k])) <= minmin ) {
 
 	    j = k;
 
-	    /*	    std::cout << "P=" << v_layerPressure[i - 1] - dp * pow(dp1, i - 1)
+	    /* std::cout << "P=" << v_layerPressure[i - 1] - dp * pow(dp1, i - 1)
 		      << " prLimit=" << prLimit << " px[" << typeAtm_ - 1 << "][" << k << "]="
-		      << px[typeAtm_ - 1][k] << std::endl; */
+		      << px[typeAtm_ - 1][k] << std::endl;    FIXED 20240606   */
 	    minmin = fabs(v_layerPressure[i - 1] - dp * pow(dp1, i - 1) - px[typeAtm_ - 1][k]);
-	    /* std::cout << " minmin=" << minmin << std::endl; */
+	    // std::cout << " minmin=" << minmin << std::endl;      FIXED 20240606   
 
 	  }
 
@@ -1738,7 +1923,9 @@ unsigned int AtmProfile::mkAtmProfile()
           v_layerPressure[i] = px[typeAtm_ - 1][j - 1];
           v_layerTemperature[i] = tx[typeAtm_ - 1][j - 1];
 	    //  - tx[typeAtm_ - 1][0] + v_layerTemperature[i0];   COMMENTED OUT 31/5/2017
-	  v_layerThickness[i] = (hx[j] - hx[j - 1]) * 1000.0 + v_layerThickness[i - 1];
+	  if(j < MAXNHX) {
+	    v_layerThickness[i] = (hx[j] - hx[j - 1]) * 1000.0 + v_layerThickness[i - 1];
+	  }
         }
 	//        std::cout << "layer " << i << " j=" << j << " v_layerThickness[" << i << "]="  << v_layerThickness[i] << " v_layerPressure[" << i << "]=" << v_layerPressure[i]  << std::endl;
         v_layerWaterVapor[i] = wgr0 * exp(-v_layerThickness[i] / (1000.0 * h0));
@@ -1758,7 +1945,10 @@ unsigned int AtmProfile::mkAtmProfile()
           v_layerPressure.push_back(px[typeAtm_ - 1][j - 1]);
           v_layerTemperature.push_back(tx[typeAtm_ - 1][j - 1]);
 	    //  - tx[typeAtm_ - 1][0] + v_layerTemperature[i0]);   COMMENTED OUT 31/5/2017
-          v_layerThickness.push_back((hx[j] - hx[j - 1]) * 1000.0 + v_layerThickness[i - 1]);
+          if(j < MAXNHX) {
+            v_layerThickness.push_back((hx[j] - hx[j - 1]) * 1000.0 + v_layerThickness[i - 1]);
+          }
+
         }
         v_layerWaterVapor.push_back(wgr0 * exp(-v_layerThickness[i] / (1000.0 * h0)));
       }
@@ -1769,7 +1959,10 @@ unsigned int AtmProfile::mkAtmProfile()
         control = false;
       }
       //      std::cout << "2 layer " << i << " alt at end of layer = " <<  v_layerThickness[i] << " atmh=" << atmh*1000 << std::endl;
-      if(v_layerThickness[i] > (atmh * 1000.0)) break;
+
+      // besides the thickness threshold, if j goes >=MAXNHX this loop cannot iterate further
+      if((j >= MAXNHX) || (v_layerThickness[i] > (atmh * 1000.0)))
+          break;
     } else {
 
       //      std::cout << "i,j,v_layerPressure.size()-1=" << i << "," << j << "," << v_layerPressure.size() - 1 << std::endl;
@@ -1798,7 +1991,7 @@ unsigned int AtmProfile::mkAtmProfile()
       }
 
       //std::cout << "dh=" << dh << std::endl;
-       if( v_layerTemperature[i] <= tx[typeAtm_ - 1][0] && v_layerPressure[i] <= px[typeAtm_ - 1][0] )
+      if( v_layerTemperature[i] <= tx[typeAtm_ - 1][4] && v_layerPressure[i] <= px[typeAtm_ - 1][4] )    // [0]
 	{
 	  // std::cout << "v_layerThickness[i]=" << v_layerThickness[i] <<  " " << v_layerThickness[i-1] <<std::endl;
 	  // std::cout << "dh=" << dh << std::endl;
@@ -1845,6 +2038,8 @@ unsigned int AtmProfile::mkAtmProfile()
    v_layerN2O_.reserve(npp);
    v_layerNO2_.reserve(npp);
    v_layerSO2_.reserve(npp);
+   v_layerHCl_.reserve(npp);
+   v_layerHCN_.reserve(npp);
    }
    */
 
@@ -1858,7 +2053,7 @@ unsigned int AtmProfile::mkAtmProfile()
     v_layerWaterVapor0.push_back(1.0E-3*v_layerWaterVapor[jj]);
     v_layerWaterVapor1.push_back(1.0E-3*v_layerWaterVapor[jj + 1]);
 
-      }
+  }
 
   for(j = 0; j < npp; j++) {
 
@@ -1868,10 +2063,12 @@ unsigned int AtmProfile::mkAtmProfile()
         / 2.; // in K
     v_layerPressure[j] = exp((log(v_layerPressure[j + 1])
         + log(v_layerPressure[j])) / 2.0); // in mb
-    v_layerWaterVapor[j] = 1.0E-3 * exp((log(v_layerWaterVapor[j + 1]) + // in kg/m**3
-        log(v_layerWaterVapor[j])) / 2.0); //  1.0E-3 ?
-
-
+    if(altura < 40.0 ){ 
+      v_layerWaterVapor[j] = 1.0E-3 * exp((log(v_layerWaterVapor[j + 1]) +       // units:
+					   log(v_layerWaterVapor[j])) / 2.0);    // kg/m**3
+    }else{
+      v_layerWaterVapor[j] = v_layerWaterVapor[j-1];                             // 12FEB2024 TO KEEP MESOSPHERIC WATER CONSTANT
+    }
     //      std::cout << "type_=" << type_ << std::endl;
     //      std::cout << "typeAtm_=" << typeAtm_ << std::endl;
 
@@ -1879,7 +2076,8 @@ unsigned int AtmProfile::mkAtmProfile()
 
     //      std::cout << "going to minorden with atmType=" << atmType << std::endl;
 
-    minorden = st76(Length(altura, Length::UnitKiloMeter), atmType);
+    // std::cout << "Going to st76 seasonal_diurnal=" << seasonal_diurnal << std::endl;
+    minorden = st76(Length(altura, Length::UnitKiloMeter), atmType, seasonal_diurnal);
 
     //      std::cout << "Ozone: " << abun_ozono << "  " << ozono.get(NumberDensity::UnitInverseCubicCentiMeter) << std::endl;
     // std::cout << "N2O  : " << abun_n2o << "  " << n2o.get(NumberDensity::UnitInverseCubicCentiMeter) << std::endl;
@@ -1894,6 +2092,8 @@ unsigned int AtmProfile::mkAtmProfile()
      v_layerN2O_.push_back( 1.E6*abun_n2o  ); // in m**-3
      v_layerNO2_.push_back( 1.E6*abun_no2  ); // in m**-3
      v_layerSO2_.push_back( 1.E6*abun_so2  ); // in m**-3
+     v_layerHCl_.push_back( 1.E6*abun_hcl  ); // in m**-3
+     v_layerHCN_.push_back( 1.E6*abun_hcn  ); // in m**-3
      std::cout << "uno" << std::endl;
      }else{ */
 
@@ -1901,19 +2101,26 @@ unsigned int AtmProfile::mkAtmProfile()
      v_layerCO_[j]  = 1.E6*abun_co;           // in m**-3
      v_layerN2O_[j] = 1.E6*abun_n2o;          // in m**-3
      v_layerNO2_[j] = 1.E6*abun_no2;          // in m**-3
-     v_layerSO2_[j] = 1.E6*abun_so2;          // in m**-3 */
+     v_layerSO2_[j] = 1.E6*abun_so2;          // in m**-3 
+     v_layerHCl_[j] = 1.E6*abun_hcl;          // in m**-3 
+     v_layerHCN_[j] = 1.E6*abun_hcn;          // in m**-3 */
 
     // v_layerO3.push_back(1.E6*abun_ozono);        // in m**-3
     // v_layerCO.push_back(1.E6*abun_co);           // in m**-3
     // v_layerN2O.push_back(1.E6*abun_n2o);          // in m**-3
     // v_layerNO2.push_back(1.E6*abun_no2);          // in m**-3
     // v_layerSO2.push_back(1.E6*abun_so2);          // in m**-3
+    // v_layerHCl.push_back(1.E6*abun_hcl);          // in m**-3
+    // v_layerHCN.push_back(1.E6*abun_hcn);          // in m**-3
 
     v_layerO3.push_back(1.E6 * minorden[0].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
-    v_layerCO.push_back(1.E6 * minorden[2].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
     v_layerN2O.push_back(1.E6 * minorden[1].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
+    v_layerCO.push_back(1.E6 * minorden[2].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
+    //std::cout << "minorden[3]  " << minorden[3].get("m**-3") << std::endl;
     v_layerNO2.push_back(1.E6 * minorden[3].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
     v_layerSO2.push_back(1.E6 * minorden[4].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
+    v_layerHCl.push_back(1.E6 * minorden[5].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
+    v_layerHCN.push_back(1.E6 * minorden[6].get(NumberDensity::UnitInverseCubicCentiMeter)); // in m**-3
 
 
 
@@ -1950,6 +2157,8 @@ unsigned int AtmProfile::mkAtmProfile()
     v_layerN2O_aux.push_back(v_layerN2O[j]);
     v_layerNO2_aux.push_back(v_layerNO2[j]);
     v_layerSO2_aux.push_back(v_layerSO2[j]);
+    v_layerHCl_aux.push_back(v_layerHCl[j]);
+    v_layerHCN_aux.push_back(v_layerHCN[j]);
 
   }
 
@@ -1969,6 +2178,8 @@ unsigned int AtmProfile::mkAtmProfile()
     v_layerN2O_.reserve(npp);
     v_layerNO2_.reserve(npp);
     v_layerSO2_.reserve(npp);
+    v_layerHCl_.reserve(npp);
+    v_layerHCN_.reserve(npp);
   }
 
   v_layerPressure_ = v_layerPressure_aux;
@@ -1986,6 +2197,8 @@ unsigned int AtmProfile::mkAtmProfile()
   v_layerN2O_ = v_layerN2O_aux;
   v_layerNO2_ = v_layerNO2_aux;
   v_layerSO2_ = v_layerSO2_aux;
+  v_layerHCl_ = v_layerHCl_aux;
+  v_layerHCN_ = v_layerHCN_aux;
 
   // first = false; // ?????    [-Wunused_but_set_variable]
 

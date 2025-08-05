@@ -29,10 +29,11 @@ import numpy as np
 # VERBOSE to true.  Currently there are none, so this is for developers
 # only
 VERBOSE = False
-
 from casatools import ms, ctsys, table
 from casatasks import fringefit, flagmanager, flagdata
+
 from casatestutils import testhelper as th
+ctsys_resolve = ctsys.resolve
 
 tblocal = table()
 
@@ -52,6 +53,7 @@ class Fringefit_tests(unittest.TestCase):
         shutil.rmtree(self.prefix + '.sbdcal', True)
         shutil.rmtree(self.prefix + '-zerorates.sbdcal', True)
         shutil.rmtree(self.prefix + '.mbdcal', True)
+        # shutil.rmtree(self.prefix + '.mbdcal2', True)
         shutil.rmtree(self.uvfile, True)
         shutil.rmtree('uvrange_with.cal', True)
 
@@ -70,6 +72,16 @@ class Fringefit_tests(unittest.TestCase):
                    combine='spw', gaintable=[sbdcal], refant='EF')
         reference = os.path.join(datapath, mbdcal)
         self.assertTrue(th.compTables(mbdcal, reference, ['WEIGHT', 'SNR']))
+    # def test_mbd_combo(self):
+    #     sbdcal = self.prefix + '-zerorates.sbdcal'
+    #     mbdcal = self.prefix + '.mbdcal2'
+    #     fringefit(vis=self.msfile, caltable=sbdcal, field='4C39.25',
+    #               refant='EF', zerorates=True)
+    #     fringefit(vis=self.msfile, caltable=mbdcal, field='J0916+3854',
+    #                combine='spw', concatspws=False, gaintable=[sbdcal], refant='EF')
+    #     reference = os.path.join(datapath, self.prefix + '.mbdcal')
+    #     self.assertTrue(th.compTables(mbdcal, reference, ['WEIGHT', 'SNR']))
+
 
     def test_uvrange(self):
         ''' Check that the uvrnage parameter excludes antennas '''
@@ -261,5 +273,249 @@ class FreqMetaTests(unittest.TestCase):
             print(e)
             self.assertTrue(True)
 
+
+class Fringefit_corrcomb(unittest.TestCase):
+    polcombtestms = 'gaincalcopy.ms'
+    testout = 'polcombout.cal'
+
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, 'gaincaltest2.ms'), self.polcombtestms)
+
+    def tearDown(self):
+        shutil.rmtree(self.polcombtestms)
+        if os.path.exists(self.testout):
+            shutil.rmtree(self.testout)
+
+    def test_comb(self):
+        fringefit(vis=self.polcombtestms, caltable=self.testout, refant='0', spw='2~3', corrcomb='none')
+
+        tblocal.open(self.testout)
+        none_result = np.nanmean(tblocal.getcol('SNR'))
+        tblocal.close()
+
+        fringefit(vis=self.polcombtestms, caltable=self.testout, refant='0', spw='2~3', corrcomb='stokes')   # formerly 'all'
+
+        tblocal.open(self.testout)
+        combine_result = np.nanmean(tblocal.getcol('SNR'))
+        tblocal.close()
+
+        self.assertTrue(combine_result > none_result)
+        
+class Fringefit_corrcomb2(unittest.TestCase):
+    polcombtestms = 'TPOL0006b_scan5_copy.ms'
+    testout = polcombtestms+'.ffcal'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, 'TPOL0006b_scan5.ms'),self.polcombtestms)
+        # For local testing before data is in the DR
+        #datapath0='/home/daibutsu/gmoellen/JIRA/CAS-14195/testdir/'
+        #shutil.copytree(os.path.join(datapath0, 'TPOL0006b_scan5.ms'),self.polcombtestms)
+
+    def tearDown(self):
+        shutil.rmtree(self.polcombtestms)
+        if os.path.exists(self.testout):
+            shutil.rmtree(self.testout)
+
+    def test_corrcomb2(self):
+
+        # NB: No SNR improvement tests here (cf test_corrcomb)
+        #   because these (raw) data are not coherent (not aligned)
+        #   between polarizations
+        #   TBD: add a solve for pol alignment (zerorates=True), and
+        #        add it as a prior cal in each corrcomb!='none' test
+        
+        # corrdepflags=False, corrcomb='none'
+        # ant id=6 completely flagged
+        fringefit(vis=self.polcombtestms, caltable=self.testout,
+                  spw='0,1',
+                  refant='0',solint='inf',
+                  corrdepflags=False,corrcomb='none',concatspws=False)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        tblocal.close()
+        #print(np.sum(fl),np.sum(fl)==16)
+        #print(fl[:,0,6::10]) # both pols
+        #print(np.alltrue(fl[:,0,6::10]))
+
+        self.assertTrue(np.sum(fl)==16)   # 4 params in 2 pols in 2 spws
+        self.assertTrue(np.all(fl[:,0,6::10]))  # both pols flagged
+
+
+        # corrdepflags=True, corrcomb='none'
+        # ant id=6 pol id=1 only flagged
+        fringefit(vis=self.polcombtestms, caltable=self.testout,
+                  spw='0,1',
+                  refant='0',solint='inf',
+                  corrdepflags=True,corrcomb='none',concatspws=False)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        tblocal.close()
+        #print(np.sum(fl),np.sum(fl)==8)
+        #print(fl[4:,0,6::10])  # 2nd pol only
+        #print(np.alltrue(fl[4:,0,6::10]))
+
+        self.assertTrue(np.sum(fl)==8)   # 4 params in 1 pol in 2 spws
+        self.assertTrue(np.all(fl[4:,0,6::10]))  # 2nd pol only flagged
+
+        # corrdepflags=True, corrcomb='stokes'
+        # ant id=6 completely flagged
+        # solutions identical in both pols
+        fringefit(vis=self.polcombtestms, caltable=self.testout,
+                  spw='0,1',
+                  refant='0',solint='inf',
+                  corrdepflags=True,corrcomb='stokes',concatspws=False)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        sol=tblocal.getcol('FPARAM')
+        tblocal.close()
+        #print(np.sum(fl),np.sum(fl)==16)   
+        #print(fl[:,0,6::10]) # both pols
+        #print(np.alltrue(fl[:,0,6::10]))
+        #print(np.alltrue(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+
+        self.assertTrue(np.sum(fl)==16)   # 4 params in 2 pols in 2 spws
+        self.assertTrue(np.all(fl[:,0,6::10]))  # both pols flagged
+        self.assertTrue(np.all(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+
+        # corrdepflags=True, corrcomb='parallel'
+        # nothing flagged (ant id=6 pol id=0 solutions used for both pols)
+        # solutions identical in both pols
+        fringefit(vis=self.polcombtestms, caltable=self.testout,
+                  spw='0,1',
+                  refant='0',solint='inf',
+                  corrdepflags=True,corrcomb='parallel',concatspws=False)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        sol=tblocal.getcol('FPARAM')
+        tblocal.close()
+        #print(np.sum(fl),np.sum(fl)==0)  # no flagged solutions!
+        #print(np.alltrue(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+        
+        self.assertTrue(np.sum(fl)==0)  # nothing flagged
+        self.assertTrue(np.all(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+
+        # corrdepflags=True, corrcomb='stokes', concatspws=True
+        # ant id=6 fully flagged
+        # solutions identical in both pols
+        fringefit(vis=self.polcombtestms, caltable=self.testout,
+                  spw='0,1,2,3',combine='spw',
+                  refant='0',solint='inf',
+                  corrdepflags=True,corrcomb='stokes',concatspws=True)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        sol=tblocal.getcol('FPARAM')
+        tblocal.close()
+#        print(np.sum(fl),np.sum(fl)==8)   
+#        print(fl[:,0,6::10]) # both pols
+#        print(np.alltrue(fl[:,0,6::10]))
+#        print(np.alltrue(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+        self.assertTrue(np.sum(fl)==8)  # ant id 6 completely flagged
+        self.assertTrue(np.all(fl[:,0,6::10]))  # both pols flagged
+        self.assertTrue(np.all(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+        
+
+        # corrdepflags=True, corrcomb='parallel', concatspws=True
+        # no solutions flagged
+        # solutions identical in both pols
+        fringefit(vis=self.polcombtestms, caltable=self.testout,
+                  spw='0,1,2,3',combine='spw',
+                  refant='0',solint='inf',
+                  corrdepflags=True,corrcomb='parallel',concatspws=True)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        sol=tblocal.getcol('FPARAM')
+        tblocal.close()
+#        print(np.sum(fl),np.sum(fl)==0)  # no flagged solutions!
+#        print(np.alltrue(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+        self.assertTrue(np.sum(fl)==0)  # nothing flagged
+        self.assertTrue(np.all(sol[0:4,0,:]==sol[4:,0,:]))  # same soln in both pols
+        
+
+
+        
+class Fringefit_paramactive_caltable(unittest.TestCase):
+    prefix = 'n08c1'
+    msfile = prefix + '.ms'
+    testcallib = 'testcaltable.txt'
+    
+    preapplytable = 'topreapply.cal'
+    nocallib = 'nocallib.cal'
+    withcallib = 'withcallib.cal'
+    manualdefault = 'manualcallib.cal'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+        
+    def tearDown(self):
+        shutil.rmtree(self.msfile)
+        
+        if os.path.exists(self.preapplytable):
+            shutil.rmtree(self.preapplytable)
+        if os.path.exists(self.nocallib):
+            shutil.rmtree(self.nocallib)
+        if os.path.exists(self.withcallib):
+            shutil.rmtree(self.withcallib)
+        if os.path.exists(self.manualdefault):
+            shutil.rmtree(self.manualdefault)
+        if os.path.exists(self.testcallib):
+            os.remove(self.testcallib)
+        
+    def test_paramactive_callib(self):
+        """ Test that the default state for paramactive with callib matches [T,T,F]"""
+        # create the table to pre-apply
+        fringefit(vis=self.msfile, caltable=self.preapplytable, refant='0')
+        
+        # create a callib file fot the pre-apply table
+        with open(self.testcallib, 'w') as f:
+            f.write(f"caltable=\'{self.preapplytable}\'")
+            
+        # run with gaintable preapply and with callib and running default paramactive
+        fringefit(vis=self.msfile, caltable=self.nocallib, refant='0', docallib=False, gaintable=[self.preapplytable], paramactive=[])
+        fringefit(vis=self.msfile, caltable=self.withcallib, refant='0', docallib=True, callib=self.testcallib, paramactive=[])
+        fringefit(vis=self.msfile, caltable=self.manualdefault, refant='0', docallib=True, callib=self.testcallib, paramactive=[True,True,False])
+        
+        # get the FPARAM data for each table and compare
+        tblocal.open(self.nocallib)
+        res1 = tblocal.getcol('FPARAM')
+        tblocal.close()
+        
+        tblocal.open(self.withcallib)
+        res2 = tblocal.getcol('FPARAM')
+        tblocal.close()
+        
+        tblocal.open(self.manualdefault)
+        res3 = tblocal.getcol('FPARAM')
+        tblocal.close()
+        
+        self.assertTrue(np.all(res1 == res2), msg='Results differ when preapplying with callib vs gaintable')
+        self.assertTrue(np.all(res2 == res3), msg='Results differ between paramactive [] and [True,True,False]')
+    
+
+
+class Fringefit_spw_surgery(unittest.TestCase):
+    prefix = 'n08c1'
+    msfile = prefix + '.ms'
+    testout = f'{prefix}-spw.fj'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, self.msfile),self.msfile)
+
+    def tearDown(self):
+        shutil.rmtree(self.msfile)
+        if os.path.exists(self.testout):
+            shutil.rmtree(self.testout)
+
+    def test_spw(self):
+        fringefit(vis=self.msfile, caltable=self.testout,
+                  spw='0:16~31,1:0~11',
+                  refant='0',solint='inf',
+                  corrdepflags=False,corrcomb='none',concatspws=True)
+        tblocal.open(self.testout)
+        fl=tblocal.getcol('FLAG')
+        tblocal.close()
+
+
+        
 if __name__ == '__main__':
     unittest.main()
+    

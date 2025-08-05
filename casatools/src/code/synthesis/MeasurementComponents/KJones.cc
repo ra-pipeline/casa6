@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -288,7 +288,7 @@ void DelayFFT::shift(Double f) {
   //  ph-=Double(nPadChan_/2);                     // centered
   ph/=Double(nPadChan_);                       // cycles/sample
   ph*=shift;                                   // cycles
-  ph*=(C::_2pi);                               // rad
+  ph*=((2.0*M_PI));                               // rad
   Vector<Double> fsh(nPadChan_*2);
   fsh(Slice(0,nPadChan_,2))=cos(ph);
   fsh(Slice(1,nPadChan_,2))=sin(ph);
@@ -387,7 +387,7 @@ void DelayFFT::addWithDupAndShift(const DelayFFT& other) {
   Double shift=-(other.f0_-f0_);               // Shift _other_ to this at f0_
   shift/=other.df_;                            // Shift in samples (for INCOMING!)  
   ph*=shift;                                   // cycles
-  ph*=(C::_2pi);                               // rad
+  ph*=((2.0*M_PI));                               // rad
 
   Vector<Double> fsh(nPadChan_*2);
   fsh(Slice(0,nPadChan_,2))=cos(ph);
@@ -424,7 +424,7 @@ void DelayFFT::searchPeak() {
       continue;
     for (Int icorr=0;icorr<nCorr_;++icorr) {
       amp=amplitude(Vpad_(Slice(icorr,1,1),Slice(),Slice(ielem,1,1)));
-      //pha=    phase(Vpad_(Slice(icorr,1,1),Slice(),Slice(ielem,1,1)))*(180.0/C::pi);
+      //pha=    phase(Vpad_(Slice(icorr,1,1),Slice(),Slice(ielem,1,1)))*(180.0/M_PI);
       amax=-1.0;
       ipk=0;
       for (Int ich=0;ich<nPadChan_;++ich) {
@@ -650,8 +650,9 @@ void KJones::setApply(const Record& apply) {
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  from the CalTable
-  MSSpectralWindow msSpw(ct_->spectralWindow());
-  MSSpWindowColumns msCol(msSpw);
+  MSSpectralWindow ctSpw(ct_->spectralWindow());
+  MSSpWindowColumns ctSpwCol(ctSpw);
+  Int nCalSpws(ctSpw.nrow());
 
   String ctvers=ct_->CASAvers();
   if (ctvers==String("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
@@ -663,7 +664,7 @@ void KJones::setApply(const Record& apply) {
       ctvers==String("5.3.0-105") ||
       ctvers==String("5.3.0-106") ) {
     // Old-fashioned; use spw edge freq
-    msCol.refFrequency().getColumn(KrefFreqs_,true);
+    ctSpwCol.refFrequency().getColumn(KrefFreqs_,true);
     if (typeName()!=String("KMBD Jones") &&
 	typeName()!=String("KAntPos Jones") )
       logSink() << LogIO::WARN 
@@ -673,16 +674,25 @@ void KJones::setApply(const Record& apply) {
   else {
   // Use the "physical" (centroid) frequency, per spw 
     Vector<Double> chanfreq;
-    KrefFreqs_.resize(nSpw()); KrefFreqs_.set(0.0);
-    for (Int ispw=0;ispw<nSpw();++ispw) {
-      msCol.chanFreq().get(ispw,chanfreq,true);  // reshape, if nec.
+    // Nominally, there should be nSpw() (MS) reference frequencies,
+    //  but caltable may have more (or less)
+    KrefFreqs_.resize(max(nSpw(),nCalSpws)); KrefFreqs_.set(0.0);
+    // Fill KrefFreqs_ with as many as caltable can support (nCalSpws)
+    //   assuming identity with MS spw ids, for now (spwmap applied below)
+    //  (if nCalSpws>nSpw(), maybe spwmap will need more than nSpw() spws)
+    for (Int ispw=0;ispw<nCalSpws;++ispw) {
+      ctSpwCol.chanFreq().get(ispw,chanfreq,true);  // reshape, if nec.
       Int nch=chanfreq.nelements();
       KrefFreqs_(ispw)=chanfreq(nch/2);
     }
   }
-
+  
   KrefFreqs_/=1.0e9;  // in GHz
 
+  // Catch spwmap indices not available in the caltable
+  if (spwMap().nelements()>0 && max(spwMap())>=nCalSpws)
+    throw(AipsError("Specified spwmap includes calibration spws not available in the caltable ("+ct_->tableName()+")"));
+    
   /// Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
     Vector<Double> tmpfreqs;
@@ -693,6 +703,7 @@ void KJones::setApply(const Record& apply) {
 	KrefFreqs_(ispw)=tmpfreqs(spwMap()(ispw));
   }
 
+  
     
 }
 void KJones::setApply() {
@@ -723,6 +734,7 @@ void KJones::setCallib(const Record& callib,
 
   // Extract per-spw ref Freq for phase(delay) calculation
   //  from the CalTable
+  Int nCTSpw(cpp_->nCTSpw());   // number of spws in _caltable_
   String ctvers=cpp_->CTCASAvers();
   if (ctvers==String("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
       ctvers==String("5.3.0-100") ||  // a few pre-release versions with reverted behavior
@@ -741,8 +753,14 @@ void KJones::setCallib(const Record& callib,
   }
   else {
     // Extract physical freq
-    KrefFreqs_.resize(nSpw());
-    for (Int ispw=0;ispw<nSpw();++ispw) {
+    // Nominally, there should be nSpw() (MS) reference frequencies,
+    //  but caltable may have more (or less)
+    KrefFreqs_.resize(max(nSpw(),nCTSpw));
+    KrefFreqs_.set(0.0f);
+    // Fill KrefFreqs_ with as many as caltable can support (nCTSpw)
+    //   assuming identity with MS spw ids, for now (spwmap applied below)
+    //  (if nCTSpw>nSpw(), maybe spwmap will need more than nSpw() spws)
+    for (Int ispw=0;ispw<nCTSpw;++ispw) {
       const Vector<Double>& f(cpp_->freqIn(ispw));
       Int nf=f.nelements();
       KrefFreqs_[ispw]=f[nf/2];  // center (usually this will be same as [0])
@@ -764,6 +782,10 @@ void KJones::setCallib(const Record& callib,
   if (spwMap().nelements()>uInt(nSpw()))
     throw(AipsError("Specified spwmap has more elements ("+String::toString(spwMap().nelements())+") than the number of spectral windows in the MS ("+String::toString(nSpw())+")."));
 
+  // Catch spwmap indices not available in the caltable
+  if (spwMap().nelements()>0 && max(spwMap())>=nCTSpw)
+    throw(AipsError("Specified spwmap includes calibration spws not available in the caltable ("+Path(ct_->tableName()).baseName()+"); cal spws are all <"+String::toString(nCTSpw)+". "));
+  
   // Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
     Vector<Double> tmpfreqs;
@@ -823,7 +845,7 @@ void KJones::calcAllJones() {
 
       for (Int ipar=0;ipar<nPar();++ipar) {
 	if (onePOK(ipar)) { 
-	  phase=2.0*C::pi*onePar(ipar)*(currFreq()(ich)-KrefFreqs_(currSpw()));
+	  phase=2.0*M_PI*onePar(ipar)*(currFreq()(ich)-KrefFreqs_(currSpw()));
 	  oneJones(ipar)=Complex(cos(phase),sin(phase));
 	  oneJOK(ipar)=true;
 	}
@@ -1456,7 +1478,7 @@ void KcrossJones::solveOneVB(const VisBuffer& vb) {
   cout << "slsumvis.nelements() = " << slsumvis.nelements() << endl;
   cout << "sumwt = " << sumwt/sumwt(0) << endl;
   cout << "amp   = " << amplitude(slsumvis) << endl;
-  cout << "phase = " << phase(slsumvis)*180.0/C::pi << endl;
+  cout << "phase = " << phase(slsumvis)*180.0/M_PI << endl;
   */
 
   // Do the FFT
@@ -1548,7 +1570,7 @@ void KcrossJones::solveOneSDB(SolveDataBuffer& sdb) {
   /*  
   cout << "slsumvis.nelements() = " << slsumvis.nelements() << endl;
   cout << "amp   = " << amplitude(slsumvis) << endl;
-  cout << "phase = " << phase(slsumvis)*180.0/C::pi << endl;
+  cout << "phase = " << phase(slsumvis)*180.0/M_PI << endl;
   cout << "sumwt = " << sumwt/sumwt(0) << endl;
   */
 
@@ -1899,9 +1921,9 @@ void KAntPosJones::specify(const Record& specify) {
       MPosition vlaCenter;
       AlwaysAssert(MeasTable::Observatory(vlaCenter,"VLA"),AipsError);
       Double vlalong=vlaCenter.getValue().getLong();
-      //      vlalong=-107.617722*C::pi/180.0;
+      //      vlalong=-107.617722*M_PI/180.0;
       cout << "We will rotate specified offsets by VLA longitude = " 
-	   << vlalong*180.0/C::pi << endl;
+	   << vlalong*180.0/M_PI << endl;
       vlaRot=Rot3D(2,vlalong);
     }
   }
@@ -2094,7 +2116,7 @@ void KAntPosJones::calcAllJones() {
       for (Int ich=0; ich<nChanMat(); ++ich) {
         
 	// NB: currFreq() is in GHz
-	phase=2.0*C::pi*dw*currFreq()(ich);
+	phase=2.0*M_PI*dw*currFreq()(ich);
 	currJElem()(0,ich,iant)=Complex(cos(phase),sin(phase));
 	currJElemOK()(0,ich,iant)=true;
 	
@@ -2253,7 +2275,7 @@ void KAntPosJones::initTrDelCorr() {
   }
 
   // Handle units
-  armAz_*=(C::pi/180.0); // to rad
+  armAz_*=(M_PI/180.0); // to rad
   losDist_*=eterm_;   // to s (light travel time)
   losDist_*=C::c;     // to m (light travel distance)
 }
@@ -2271,7 +2293,7 @@ Double KAntPosJones::calcTrDelError(Int iant) {
   dgeo/=tan(el);
   dgeo/=sin(el);
 
-  //  if (iant==26) cout << az*180/C::pi << " " << el*180/C::pi << " " << dgeo << endl;
+  //  if (iant==26) cout << az*180/M_PI << " " << el*180/M_PI << " " << dgeo << endl;
 
   return dgeo*losDist_(iant);
 

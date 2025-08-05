@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -558,6 +558,11 @@ void Calibrater::selectvis(const String& time,
       logSink() << "By selection " << ms_p->nrow() 
 		<< " rows are reduced to " << mssel_p->nrow() 
 		<< LogIO::POST;
+
+      // Revise the msmc_p so it contains only the _selected_ MS
+      if (msmc_p) delete msmc_p;
+      msmc_p = new MSMetaInfoForCal(*mssel_p, ms_p->tableName());
+
     }
     else {
       // Selection did nothing:
@@ -922,9 +927,11 @@ Bool Calibrater::setsolve (const String& type,
                            const Bool zerorates,
                            const Bool globalsolve,
                            const Int niter,
+                           const String& corrcomb,
                            const Vector<Double>& delaywindow, 
                            const Vector<Double>& ratewindow,
                            const Vector<Bool>& paramactive,
+                           const Bool concatspws,
 			   const String& solmode,
 			   const Vector<Double>& rmsthresh
     )
@@ -960,7 +967,9 @@ Bool Calibrater::setsolve (const String& type,
   solveparDesc.addField ("delaywindow", TpArrayDouble);
   solveparDesc.addField ("ratewindow", TpArrayDouble);
   solveparDesc.addField ("niter", TpInt);
+  solveparDesc.addField ("corrcomb", TpString);
   solveparDesc.addField ("paramactive", TpArrayBool);
+  solveparDesc.addField ("concatspws", TpBool);
 
   // single dish specific fields
   solveparDesc.addField ("fraction", TpFloat);
@@ -988,11 +997,13 @@ Bool Calibrater::setsolve (const String& type,
   solvepar.define ("zerorates", zerorates);
   solvepar.define ("globalsolve", globalsolve);
   solvepar.define ("niter", niter);
+  solvepar.define ("corrcomb", corrcomb);
   solvepar.define ("delaywindow", delaywindow);
   solvepar.define ("ratewindow", ratewindow);
   solvepar.define ("solmode", solmode);
   solvepar.define ("rmsthresh", rmsthresh);
   solvepar.define ("paramactive", paramactive);
+  solvepar.define ("concatspws", concatspws);
   
   String uptype=type;
   uptype.upcase();
@@ -1437,6 +1448,20 @@ Calibrater::setCorrDepFlags(const Bool& corrDepFlags)
   corrDepFlags_=corrDepFlags;
 
   logSink() << "Setting correlation dependent flags = " << (corrDepFlags_ ? "True" : "False") << LogIO::POST;
+
+  return true;
+
+}
+
+Bool
+Calibrater::setCorrcomb(const String& corrcomb) 
+{
+
+  logSink() << LogOrigin("Calibrater", "setCorrcomb") << LogIO::NORMAL;
+
+  corrcomb_= corrcomb;
+
+  logSink() << "Setting correlation combination = " << corrcomb << LogIO::POST;
 
   return true;
 
@@ -2919,7 +2944,8 @@ void Calibrater::specifycal(const String& type,
       cal_ = createSolvableVisCal("TSYS",*msmc_p);
     else if (utype.contains("EVLAGAIN") ||
 	     utype.contains("SWP") ||
-	     utype.contains("RQ"))
+	     utype.contains("RQ") ||
+         utype.contains("WTS"))
       cal_ = createSolvableVisCal("EVLASWP",*msmc_p);
     else if (utype.contains("OPAC"))
       cal_ = createSolvableVisCal("TOPAC",*msmc_p);
@@ -2969,7 +2995,8 @@ Bool Calibrater::smooth(const String& infile,
 			String& outfile,  // const Bool& append,
 			const String& smoothtype,
 			const Double& smoothtime,
-			const String& fields)
+			const String& fields,
+      const bool ratesmooth)
 {
 
   // TBD: support append?
@@ -3022,7 +3049,7 @@ Bool Calibrater::smooth(const String& infile,
 	fldidx=getFieldIdx(fields);
 
       // Delegate to SVC
-      svc->smooth(fldidx,smoothtype,smoothtime);
+      svc->smooth(fldidx,smoothtype,smoothtime,ratesmooth);
       
       // Store the result on disk
       //    if (append) logSink() << "Appending result to " << outfile << LogIO::POST;
@@ -3509,6 +3536,23 @@ casacore::Bool Calibrater::genericGatherAndSolve()
       avetime=svc_p->preavg();
     vi2org.addTimeAve(avetime);  // use min of solint and preavg here!
   }
+  // small@jive.eu (2021-12-17): Currently we only handle the corrcomb
+  // cases of "all" and "none"; there will be a need to extend this, but the
+  // PolAverageTVILayerFactory that underlies this feature will also need to be extended
+  // to make that possible
+  // gmoellen (2024-08-06): We now support 'stokes' (forms Stokes I) and 'parallel' (direct
+  //   statistical combo of parallel hands).  If one parallel-hand is flagged, 'stokes'
+  //   effectively flags both; 'parallel' will retain the unflagged parallel hand.
+  if (svc_p->corrcomb().contains("stokes") ||
+      svc_p->corrcomb().contains("parallel") ) {
+    //cerr << "Calibrater::genericGatherAndSolve(): Combining correlations: "
+    //	 << svc_p->corrcomb()
+    //	 << endl;
+    vi2org.addCorrCombine(svc_p->corrcomb());
+  }
+  //else {
+  //    cerr << "Calibrater::genericGatherAndSolve(): Not combining correlations!" << endl;
+  //}
 
   //  vi2org should be fully configured at this point
   //-------------------------------------------------
@@ -5553,7 +5597,8 @@ Bool OldCalibrater::smooth(const String& infile,
 			   String& outfile,  // const Bool& append,
 			   const String& smoothtype,
 			   const Double& smoothtime,
-			   const String& fields)
+			   const String& fields,
+         const bool ratesmooth)
 {
 
   // TBD: support append?
@@ -5606,7 +5651,7 @@ Bool OldCalibrater::smooth(const String& infile,
 	fldidx=getFieldIdx(fields);
 
       // Delegate to SVC
-      svc->smooth(fldidx,smoothtype,smoothtime);
+      svc->smooth(fldidx,smoothtype,smoothtime,ratesmooth);
       
       // Store the result on disk
       //    if (append) logSink() << "Appending result to " << outfile << LogIO::POST;

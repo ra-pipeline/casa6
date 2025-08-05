@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,6 +26,7 @@
 //# $Id$
 #include <fstream>
 #include <iostream>
+#include <regex>
 
 #include <casacore/casa/Utilities/Assert.h>
 #include <singledish/SingleDish/BLParameterParser.h>
@@ -81,7 +82,6 @@ void BLParameterParser::initialize()
 
 uint16_t BLParameterParser::get_max_order(size_t const bltype)
 {
-  
   for (size_t i = 0; i < baseline_types_.size(); ++i) {
     if (bltype == baseline_types_[i]) {
       //bltype is in file
@@ -112,8 +112,7 @@ void BLParameterParser::parse(string const file_name)
     //Parameter summary output (Debugging purpose only)
     if (false) {
       os << "Summary of parsed Parameter" << LogIO::POST;
-      os << "[ROW" << row_idx << ", POL" << pol_idx << "]"
-	 << LogIO::POST;
+      os << "[ROW" << row_idx << ", POL" << pol_idx << "]" << LogIO::POST;
       bl_param->PrintSummary();
     }
     // update bealine_types_ list
@@ -121,8 +120,8 @@ void BLParameterParser::parse(string const file_name)
     bool new_type = true;
     for (size_t i=0; i<baseline_types_.size(); ++i){
       if (bl_param->baseline_type==baseline_types_[i]){
-	new_type = false;
-	break;
+        new_type = false;
+        break;
       }
     }
     if (new_type) baseline_types_.push_back(bl_param->baseline_type);
@@ -174,8 +173,25 @@ void BLParameterParser::ConvertLineToParam(string const &linestr,
   }
   else if (bltype_str == "sinusoid")
   {
-    // sinusoid is not supported yet
-    throw(AipsError("Unsupported baseline type, sinusoid"));
+    //Find the occurrence of "[n1,n2...]"
+    std::regex pattern("\\[(\\d+(?:,\\d+)*)\\]");
+    std::smatch matches;
+    std::regex_search(linestr, matches, pattern);
+    if (matches.size()< 1)
+      throw(AipsError("Incorrect format or empty nwave list given: " + 
+      std::string(matches[0]) + 
+      ". Please refer the sdbaseline documentation. Ex. [1,2]"));
+    // Split, convert and fill in the paramset_nwave
+    std::vector<string> tmp_nwave;
+    // regex result: matches[0] is the entire match 
+    // matches[1] is the content inside the square brackets
+    SplitLine(matches[1], ',', tmp_nwave);
+    for(const auto& i : tmp_nwave)
+      paramset.nwave.emplace_back(ConvertString<size_t>(i));
+    //Sort just in case and erase duplicates
+    std::sort(paramset.nwave.begin(), paramset.nwave.end());
+    paramset.nwave.erase(std::unique(paramset.nwave.begin(),paramset.nwave.end()), paramset.nwave.end());
+    paramset.baseline_type = static_cast<LIBSAKURA_SYMBOL(LSQFitType)>(BaselineType_kSinusoid);
   }
   else
   { // poly or chebyshev
@@ -189,8 +205,7 @@ void BLParameterParser::ConvertLineToParam(string const &linestr,
   // parse clipping parameters
   if (svec[BLParameters_kNumIteration].size() == 0)
     throw(AipsError("Number of maximum clip iteration is mandatory"));
-  paramset.num_fitting_max
-    = ConvertString<uint16_t>(svec[BLParameters_kNumIteration]) + 1;
+  paramset.num_fitting_max = ConvertString<uint16_t>(svec[BLParameters_kNumIteration]) + 1;
   if (svec[BLParameters_kClipThreshold].size()>0)
     paramset.clip_threshold_sigma
       = ConvertString<float>(svec[BLParameters_kClipThreshold]);
@@ -201,8 +216,7 @@ void BLParameterParser::ConvertLineToParam(string const &linestr,
   { // use line finder
     if (svec[BLParameters_kLFThreshold].size()>0)
     {
-      lf_param.threshold
-	= ConvertString<float>(svec[BLParameters_kLFThreshold]);
+      lf_param.threshold = ConvertString<float>(svec[BLParameters_kLFThreshold]);
     }
     vector<size_t> edge(2,0);
     if (svec[BLParameters_kLeftEdge].size() > 0)
@@ -211,8 +225,7 @@ void BLParameterParser::ConvertLineToParam(string const &linestr,
       lf_param.edge[1] = ConvertString<size_t>(svec[BLParameters_kRightEdge]);
     if (svec[BLParameters_kChanAverageLim].size()>0)
     {
-      lf_param.chan_avg_limit
-	= ConvertString<size_t>(svec[BLParameters_kChanAverageLim]);
+      lf_param.chan_avg_limit = ConvertString<size_t>(svec[BLParameters_kChanAverageLim]);
     }
   }
 }
@@ -230,9 +243,9 @@ uint16_t BLParameterParser::GetTypeOrder(BLParameterSet const &bl_param)
     AlwaysAssert(bl_param.npiece<=USHRT_MAX, AipsError);//UINT16_MAX);
     return static_cast<uint16_t>(bl_param.npiece);
     break;
-//   case BaselineType_kSinusoidal:
-//     return static_cast<size_t>(bl_param.nwave.size()); <== must be max of nwave elements
-//     break;
+  case BaselineType_kSinusoid:
+    return static_cast<uint16_t>(bl_param.nwave[bl_param.nwave.size() - 1]); //<== must be max of nwave elements
+    break;
   default:
     throw(AipsError("Unsupported baseline type."));
   }
@@ -283,19 +296,22 @@ uint16_t BLTableParser::GetTypeOrder(size_t const &baseline_type,
   case BaselineType_kPolynomial:
   case BaselineType_kChebyshev:
     {
-      return static_cast<uint16_t>(bt_->getFPar(irow, ipol));
+      return static_cast<uint16_t>(bt_->getFPar(irow, ipol, baseline_type));
       break;
     }
   case BaselineType_kCubicSpline:
     {
-      uInt npiece = bt_->getFPar(irow, ipol);
+      uInt npiece = bt_->getFPar(irow, ipol, baseline_type);
       AlwaysAssert(npiece <= USHRT_MAX, AipsError);//UINT16_MAX);
       return static_cast<uint16_t>(npiece);
       break;
     }
-//   case BaselineType_kSinusoidal:
-//     return static_cast<size_t>(nwave.size());
-//     break;
+  case BaselineType_kSinusoid:
+  {
+    // Return the last element of nwave, hence the highest order
+    return static_cast<uint16_t>(bt_->getFPar(irow, ipol, baseline_type));
+    break;
+  }
   default:
     throw(AipsError("Unsupported baseline type."));
   }
@@ -306,6 +322,7 @@ void BLTableParser::parse()
   uInt const npol = 2;
   size_t nrow = bt_->nrow();
   std::map<string, std::map<double, uInt> > sorted;
+
   for (uInt irow = 0; irow < nrow; ++irow) {
     stringstream ss;
     ss << bt_->getSpw(irow) << "," 
@@ -314,20 +331,22 @@ void BLTableParser::parse()
     sorted[ss.str()][bt_->getTime(irow)] = irow;
     for (uInt ipol = 0; ipol < npol; ++ipol) {
       if (!bt_->getApply(irow, ipol)) continue;
-      LIBSAKURA_SYMBOL(LSQFitType) curr_type_idx = 
-	static_cast<LIBSAKURA_SYMBOL(LSQFitType)>(bt_->getBaselineType(irow, ipol));
+
+      auto curr_type = static_cast<LIBSAKURA_SYMBOL(LSQFitType)>
+                           (bt_->getBaselineType(irow, ipol));
       bool new_type = true;
       for (size_t i = 0; i < baseline_types_.size(); ++i){
-	if (curr_type_idx == baseline_types_[i]){
-	  new_type = false;
-	  break;
-	}
+        if (curr_type == baseline_types_[i]){
+          new_type = false;
+          break;
+        }
       }
-      if (new_type) baseline_types_.push_back(curr_type_idx);
+      
+      if (new_type) baseline_types_.push_back(curr_type);
       // update max_orders_
-      size_t curr_order = GetTypeOrder(curr_type_idx, irow, ipol);
-      if (curr_order > max_orders_[curr_type_idx]) {
-	max_orders_[curr_type_idx] = curr_order;
+      size_t curr_order = GetTypeOrder(curr_type, irow, ipol);
+      if (curr_order > max_orders_[curr_type]) {
+	      max_orders_[curr_type] = curr_order;
       }
     }
   }
@@ -361,9 +380,12 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
   uInt idx_top = 0;
   uInt idx_end = numRows_[key] - 1;
   uInt idx_mid = (idx_top + idx_end)/2;
-  double time_top = sortedTimes_[key][idx_top];
-  double time_end = sortedTimes_[key][idx_end];
-  double time_mid = sortedTimes_[key][idx_mid];
+
+  const auto & sorted_times_key = sortedTimes_[key];
+
+  double time_top = sorted_times_key[idx_top];
+  double time_end = sorted_times_key[idx_end];
+  double time_mid = sorted_times_key[idx_mid];
   if ((time < time_top)||(time_end < time)) { // out of range.
     return false;
   }
@@ -390,19 +412,19 @@ bool BLTableParser::GetFitParameterIdx(double const time, double const interval,
       time_end = time_mid;
     }
     idx_mid = (idx_top + idx_end)/2;
-    time_mid = sortedTimes_[key][idx_mid];
+    time_mid = sorted_times_key[idx_mid];
   }
   if (!found) {
     //only one or two candidates should exist now. 
     //check if there is one with time identical to the specified time
     for (size_t i = idx_top; i <= idx_end; ++i) {
-      if ((time - interval < sortedTimes_[key][i])&&
-(sortedTimes_[key][i] < time + interval)) {
-	idx0 = i;
-	found = true;
-	break;
-      }
-    }
+     if ((time - interval / 2 < sorted_times_key[i]) &&
+          (sorted_times_key[i] < time + interval / 2)) {
+       idx0 = i;
+       found = true;
+       break;
+     }
+  }
     if (!found) {
       return false;
     }
@@ -454,34 +476,51 @@ void BLTableParser::GetFitParameterByIdx(size_t const idx, size_t const ipol,
 {
   apply = bt_->getApply(idx, ipol);
   if (!apply) return;
+
   size_t const type = bt_->getBaselineType(idx, ipol);
   bl_param.baseline_type = type;
+
   Vector<Int> fpar(bt_->getFuncParam(idx)[0]);
+  /*
+  The apply mode may have polarizations with different baseline
+  To avoid the confusion and unify code, the coeff will be resized in all cases
+  */
+  Vector<float> tmp_result(bt_->getResult(idx).row(ipol));
+  size_t coeff_size = 0;
+
   switch (type) {
   case BaselineType_kPolynomial:
   case BaselineType_kChebyshev:
     bl_param.order = fpar[ipol];
-    coeff.resize(bl_param.order + 1);
-    for (size_t i = 0; i < coeff.size(); ++i) {
-      coeff[i] = bt_->getResult(idx).row(ipol)[i];
-    }
-    break;
+    coeff_size = bl_param.order + 1;
+  break;
+
   case BaselineType_kCubicSpline:
     bl_param.npiece = fpar[ipol];
     boundary.resize(bl_param.npiece + 1);
-    for (size_t i = 0; i < boundary.size(); ++i) {
-      boundary[i] = bt_->getFuncFParam(idx).row(ipol)[i];
-    }
-    coeff.resize(bl_param.npiece * 4);
-    for (size_t i = 0; i < coeff.size(); ++i) {
-      coeff[i] = bt_->getResult(idx).row(ipol)[i];
-    }
-    break;
+    convertArray(boundary, Vector<float>(bt_->getFuncFParam(idx).row(ipol)));
+    coeff_size = bl_param.npiece * 4;
+  break;
+
+  case BaselineType_kSinusoid:
+    bl_param.nwave = bt_->getFParSinusoid(idx, ipol);
+    if (bl_param.nwave[0] == 0)
+      coeff_size = bl_param.nwave.size() * 2 - 1;
+    else
+      coeff_size = bl_param.nwave.size() * 2;
+  break;
   default:
     throw(AipsError("Unsupported baseline type."));
   }
+  // Resize coeff to prepare array
+  coeff.resize(coeff_size);
+  // If there are 0s any place other than first
+  // Cut off zeros in the coeff array
+  if (tmp_result.size() > coeff_size)
+    tmp_result.resize(coeff_size, true);
+  convertArray(coeff, tmp_result);
+
   masklist = bt_->getMask(idx, ipol);
 }
-
 
 } //# NAMESPACE CASA - END

@@ -27,7 +27,9 @@
 
 #include <synthesisimager_cmpt.h>
 
-
+#ifdef USE_HPG
+#include <hpg/hpg.hpp>
+#endif
 using namespace std;
 using namespace casacore;
 using namespace casa;
@@ -44,22 +46,20 @@ namespace casac {
   // be constructed.  The second argument determines if
   // SynthesisImager (vi2=false) or SynthesisImagerVi2 (vi2=true)
   // should be constructed.
-  SynthesisImager* synthesisimager::makeSI(bool forceNew, //default value = false
-					   bool oldvi // default value = false
-					   )
-  {
-    Bool vi1_l=oldvi;
-    vi1_l =  (getenv("VI1")!=NULL);
-    if ((!itsImager) || forceNew)
-      {
-	if (!vi1_l){
-	  //cerr << "Doing vi2 " << endl;
-	  itsImager = new SynthesisImagerVi2();
-	}
-	else itsImager = new SynthesisImager();
-      }
-    return itsImager;
+  SynthesisImager* synthesisimager::makeSI(
+      bool forceNew, //default value = false
+      bool oldvi // default value = false
+  )
+{
+  Bool vi1_l = oldvi;
+  vi1_l = (getenv("VI1") != NULL);
+  if ((not itsImager) or forceNew) {
+    itsImager = (not vi1_l) ?
+        new SynthesisImagerVi2()
+      : new SynthesisImager();
   }
+  return itsImager;
+}
 
 
   synthesisimager::synthesisimager() 
@@ -152,7 +152,8 @@ synthesisimager::selectdata(const casac::record& selpars)
   try
     {
 
-      if( ! itsImager ) ThrowCc("You have to run selectdata and defineimage before tuneselectdata")
+      if( ! itsImager )
+          ThrowCc("You have to run selectdata and defineimage before tuneselectdata");
 
       casacore::Record outRec;
       Vector<SynthesisParamsSelect> leDataParams;
@@ -200,9 +201,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 {
   Bool rstat(false);
   *itsLog << casacore::LogOrigin("synthesisimager", __func__);
-  try 
-    {
-    
+  try {
     //if( ! itsImager ) itsImager = new SynthesisImager();
     itsImager = makeSI();
     const std::unique_ptr<casacore::Record> irecpars(toRecord( impars ));
@@ -216,31 +215,42 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       //Or A known planet
       //Or special case
       casacore::MDirection::Types refType;
-      Bool trackingNearSource= (Table::isReadable(pcen, False))
-	|| ( (casacore::MDirection::getType(refType, pcen)) && (refType > casacore::MDirection::N_Types && refType < casacore::MDirection:: N_Planets ))
-	|| (upcase(pcen)==String("TRACKFIELD"));
+      Bool trackingNearSource= (Table::isReadable(pcen, False)) ||
+        ((casacore::MDirection::getType(refType, pcen)) &&
+        (refType > casacore::MDirection::N_Types && 
+         refType < casacore::MDirection:: N_Planets)) ||
+        (pcen==String("TRACKFIELD"));
       if(trackingNearSource){
-	*itsLog << "Detected tracking of moving source " <<  casacore::LogIO::POST;
-	if(refType > casacore::MDirection::N_Types && refType < casacore::MDirection::COMET){
-	  
-	  *itsLog << "Will be Using measures internal ephemeris  for  " << casacore::MDirection::showType(refType) << " to track " << casacore::LogIO::POST;
-	} 
-	movingSource=pcen;
-	irecpars->define("phasecenter", "");
+        *itsLog << "Detected tracking of moving source " <<  casacore::LogIO::POST;
+        if(refType > casacore::MDirection::N_Types && refType < casacore::MDirection::COMET){
+          *itsLog << "Will be Using measures internal ephemeris  for  " << casacore::MDirection::showType(refType) << " to track " << casacore::LogIO::POST;
+        } 
+        movingSource=pcen;
+        irecpars->define("phasecenter", "");
       }
-      
-      
-      
+      else{
+        //extract strings separated by a space
+        String tmpref, tmpra, tmpdec;
+        std::istringstream iss(pcen);
+        iss >> tmpref >> tmpra >> tmpdec;
+        // if only a single string extracted assume it is ephemeris object related specification
+        if( tmpref.length() != 0 && tmpra.length() == 0 &&  tmpdec.length() == 0 ){
+          throw(AipsError("Cannot translate the specified phasecenter, "+pcen+ 
+            " as a valid ephemeris table or major solar system object defined or a special case option (in all uppercase), 'TRACKFIELD'"));
+        }
+      }
       //cerr << "PCEN " << pcen << "  " << irecpars.asString("phasecenter")<< endl;
     }
-
     SynthesisParamsImage ipars;
-    ipars.fromRecord( *irecpars );
-    
-      
     const std::unique_ptr<const casacore::Record> grecpars (toRecord( gridpars ));
     SynthesisParamsGrid gpars;
     gpars.fromRecord( *grecpars );
+
+    if (gpars.gridder == "singledish")
+      ipars.fromRecord(*irecpars, True);
+    else
+      ipars.fromRecord(*irecpars);
+
     ipars.trackSource=False;
     if(movingSource != casacore::String("")){
       itsImager->setMovingSource(movingSource);
@@ -248,25 +258,22 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       ipars.movingSource=movingSource;
       casacore::MDirection::Types refType;
       if((casacore::MDirection::getType(refType, movingSource)) && (refType > casacore::MDirection::N_Types && refType < casacore::MDirection:: N_Planets ))
-	ipars.trackDir=casacore::MDirection(refType);
-      
+        ipars.trackDir=casacore::MDirection(refType);
     }
     itsImager->defineImage( ipars, gpars );
-    
 
-    
     /*
     itsImager->defineImage( ipars.imageName, ipars.imsize[0], ipars.imsize[1], 
-			    ipars.cellsize[0], ipars.cellsize[1], ipars.stokes, ipars.phaseCenter,
-			    ipars.nchan, ipars.freqStart, ipars.freqStep, ipars.restFreq, ipars.facets, 
-			    gpars.ftmachine, ipars.nTaylorTerms, ipars.refFreq, 
-			    ipars.projection, gpars.distance, ipars.freqFrame, 
-			    gpars.trackSource, gpars.trackDir, ipars.overwrite,
-			    gpars.padding, gpars.useAutoCorr, gpars.useDoublePrec, gpars.wprojplanes, 
-			    gpars.convFunc, ipars.startModel, gpars.aTermOn,
-			    gpars.psTermOn, gpars.mTermOn, gpars.wbAWP, gpars.cfCache,
-			    gpars.usePointing,gpars.pointingsigdev,gpars.doPBCorr,gpars.conjBeams,
-			    gpars.computePAStep,gpars.rotatePAStep);
+        ipars.cellsize[0], ipars.cellsize[1], ipars.stokes, ipars.phaseCenter,
+          ipars.nchan, ipars.freqStart, ipars.freqStep, ipars.restFreq, ipars.facets, 
+          gpars.ftmachine, ipars.nTaylorTerms, ipars.refFreq, 
+          ipars.projection, gpars.distance, ipars.freqFrame, 
+          gpars.trackSource, gpars.trackDir, ipars.overwrite,
+          gpars.padding, gpars.useAutoCorr, gpars.useDoublePrec, gpars.wprojplanes, 
+          gpars.convFunc, ipars.startModel, gpars.aTermOn,
+          gpars.psTermOn, gpars.mTermOn, gpars.wbAWP, gpars.cfCache,
+          gpars.usePointing,gpars.pointingsigdev,gpars.doPBCorr,gpars.conjBeams,
+          gpars.computePAStep,gpars.rotatePAStep);
     */
 
   } catch  (AipsError x) {
@@ -863,6 +870,33 @@ bool synthesisimager::releasempi(){
   
       return true;
 }
+
+bool synthesisimager::inithpg()
+{
+  Bool rstat(false);
+
+  try 
+    {
+
+      itsImager = makeSI();
+      rstat=itsImager->inithpg();
+      
+    } 
+  catch  (AipsError x) 
+    {
+      RETHROW(x);
+    }
+  
+  return rstat;
+}
+bool synthesisimager::hpg_enabled()
+{
+
+  itsImager = makeSI();
+
+  return (itsImager->hpg_enabled());
+}
+
 
 bool
 synthesisimager::done()

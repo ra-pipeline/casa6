@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -927,7 +927,7 @@ Bool Imager::defineImage(const Int nx, const Int ny,
     }
 
 
-    if((abs(Double(nx)*cellx.getValue("rad")) > C::pi) || (abs(Double(ny)*celly.getValue("rad")) > C::pi))
+    if((abs(Double(nx)*cellx.getValue("rad")) > M_PI) || (abs(Double(ny)*celly.getValue("rad")) > M_PI))
       throw(AipsError("Cannot image the extent requested for this image;  more that PI ialong one or both of the axes " ));
     
 
@@ -1146,7 +1146,7 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 	if(rmsW>0.0&&rmsUV>0.0&&amplitudeLoss>0.0) {
 	  worstCaseFacets =
 	    Int (pixels * (abs(cell.get("rad").getValue())*
-				  sqrt(C::pi*rmsW/(sqrt(32.0*amplitudeLoss)))));
+				  sqrt(M_PI*rmsW/(sqrt(32.0*amplitudeLoss)))));
 	}
 	else {
 	  os << LogIO::WARN << "Cannot calculate number of facets: using 1"
@@ -1168,7 +1168,7 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 	  os << "Dispersion in fitted w = " << rmsFittedW
 	     << " wavelengths" << endl;
 	  facets = Int (pixels * (abs(cell.get("rad").getValue())*
-				  sqrt(C::pi*rmsFittedW/(sqrt(32.0*amplitudeLoss)))));
+				  sqrt(M_PI*rmsFittedW/(sqrt(32.0*amplitudeLoss)))));
           if (facets<1) facets = 1;
 	}
 	else {
@@ -1875,7 +1875,8 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
                           const Quantity truncate,
                           const Quantity gwidth, const Quantity jwidth,
                           const Float minweight, const Bool clipminmax,
-                          const Bool enablecache)
+                          const Bool enablecache,
+                          const String & convertfirst)
 {
   LogIO os(LogOrigin("imager", "setsdoptions()", WHERE));
   
@@ -1899,6 +1900,9 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
   minWeight_p = minweight;
   clipminmax_p = clipminmax;
   enablecache_p = enablecache;
+  convertfirst_p = convertfirst;
+  convertfirst_p.upcase();
+
 
   // Destroy the FTMachine
   if(ft_p) {delete ft_p; ft_p=0;}
@@ -5628,8 +5632,10 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
   
   Double freqMax, freqMin;
   Vector<Vector<Int> >dummy;
-  String msname=mssel_p->antenna().tableName();
-  msname.erase(msname.length()-8);
+  // TT for MMS this may not work
+  //String msname=mssel_p->antenna().tableName();
+  //msname.erase(msname.length()-8);
+  String msname=ms_p->tableName();
   //adviseChanSelex(freqMin, freqMax, 0.0, MFrequency::LSRK, dummy, dummy, dummy, msname, fieldId, true, String::toString(rawspwid));
   // Get freqmin and freqmax in LSRK for the entire span of the selected spws
   String selSpwsStr;

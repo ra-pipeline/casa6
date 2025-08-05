@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -137,9 +137,11 @@ class Calibrater
                  const casacore::Bool zerorates=false,
        const casacore::Bool globalsolve=true,
        const casacore::Int niter=100,
+       const casacore::String& corrcomb="none",
        const casacore::Vector<casacore::Double>& delaywindow=casacore::Vector<casacore::Double>(), 
        const casacore::Vector<casacore::Double>& ratewindow=casacore::Vector<casacore::Double>(),
        const casacore::Vector<casacore::Bool>& paramactive=casacore::Vector<casacore::Bool>(),
+       const casacore::Bool concatspws=true,
 		 const casacore::String& solmode="",
 		 const casacore::Vector<casacore::Double>& rmsthresh=casacore::Vector<casacore::Double>()
 );
@@ -179,6 +181,8 @@ class Calibrater
   // Set corrDepFlags toggle
   casacore::Bool setCorrDepFlags(const casacore::Bool& corrDepFlags = false);
 
+  casacore::Bool setCorrcomb(const casacore::String& corrcomb = "none");
+  
   // Reset the VisCal lists in the Calibrator object
   casacore::Bool reset(const casacore::Bool& apply=true, 
 		       const casacore::Bool& solve=true);
@@ -271,7 +275,8 @@ class Calibrater
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
 				const casacore::Double& smoothtime,
-				const casacore::String& fields);
+				const casacore::String& fields,
+        const bool ratesmooth);
 
 
   // Apply new reference antenna to calibration
@@ -421,7 +426,10 @@ class Calibrater
   //  (if false, when one correlation is flagged, all will be treated as flagged, per-antenna, per-channel)
   //  (CASA tradition is false; use cases where some antennas may only have one polarization, e.g., VLBI need true)
   casacore::Bool corrDepFlags_;
+ 
+  casacore::String corrcomb_;
 
+ 
   // Activity record
   casacore::Record actRec_;
   // Results record
@@ -613,7 +621,8 @@ class OldCalibrater : public Calibrater
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
 				const casacore::Double& smoothtime,
-				const casacore::String& fields);
+				const casacore::String& fields,
+        const bool ratesmooth);
 
   // casacore::List a calibration table
   virtual casacore::Bool listCal(const casacore::String& infile,
