@@ -657,7 +657,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             << bpa.get("deg").getValue() << " (degrees)" << LogIO::POST;
     
             // Convert to values that we can use
-            Double fact = C::pi*C::pi/(4.0*log(2.0));
+            Double fact = M_PI*M_PI/(4.0*log(2.0));
             rbmaj_p = fact*square(bmaj.get("rad").getValue());
             rbmin_p = fact*square(bmin.get("rad").getValue());
           }

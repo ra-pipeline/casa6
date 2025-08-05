@@ -120,7 +120,7 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
     correction = Complex(1.0, 0.0);
     Vector<Float> sincConvX(inx);
     for (Int ix = 0; ix < inx; ix++) {
-      Float x = C::pi * Float(ix - inx / 2) / (Float(nx) * Float(convSampling));
+      Float x = M_PI * Float(ix - inx / 2) / (Float(nx) * Float(convSampling));
       if (ix == inx / 2) {
         sincConvX(ix) = 1.0;
       } else {
@@ -129,7 +129,7 @@ ImageInterface<Complex> &AWProjectWBFTHPG::getImage(Matrix<Float> &weights,
     }
     Vector<Float> sincConvY(iny);
     for (Int ix = 0; ix < iny; ix++) {
-      Float x = C::pi * Float(ix - iny / 2) / (Float(ny) * Float(convSampling));
+      Float x = M_PI * Float(ix - iny / 2) / (Float(ny) * Float(convSampling));
       if (ix == iny / 2) {
         sincConvY(ix) = 1.0;
       } else {
@@ -444,7 +444,7 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
     ///////
 
     // we are not doing parallactiv angle here
-    Double painc=2*C::pi;
+    Double painc=2*M_PI;
 
   if(awConvs_p.use_count()==0){
      String observatory=(vb.subtableColumns().observation()).telescopeName()(0);

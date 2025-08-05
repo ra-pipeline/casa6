@@ -179,7 +179,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 
 			}
 			else{
-				dphaseHPG = -2.0 * C::pi * dphase[irow] * frequency / C::c;
+				dphaseHPG = -2.0 * M_PI * dphase[irow] * frequency / C::c;
 				//cindex = (convrowmap[irow] + nconvwvals - 1) * nconvchan + convchanmap[ichan];
 			}
 			//uint cindex = (convrowmap[irow]+nconvwvals-1)*nconvchan+convchanmap[ichan];
