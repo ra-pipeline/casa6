@@ -104,7 +104,7 @@ What follows is the detailed instructions to install the prerequisites for all t
 
 #### Installing prerequisites in RHEL 8 equivalent (tested on RHEL 8.5 and RockyLinux 8\)
 
-Note: on RHEL8.5 powertools is provided by: 
+Note: on RHEL8.5 powertools is provided by:
 
     codeready-builder-for-rhel-8-x86_64-rpms                                 Red Hat CodeReady Linux Builder for RHEL 8 x86_64 (RPMs)
 
