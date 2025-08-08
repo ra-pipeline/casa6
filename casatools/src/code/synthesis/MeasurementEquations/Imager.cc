@@ -2265,6 +2265,7 @@ Bool Imager::feather(const String& image, const String& highRes,
 	}
       else  // Neither image has multi beams. 
 	{
+	  os << "Each input image has a single restoring beam." << LogIO::POST;
 	  // Assumes one plane, or one restoring beam. 
 	  Feather::feather(featherImage, high, low0, sdScale_p, lowPSF, doDefaultVP_p, vpTableStr_p, effDiam, lowPassFilterSD);
 	}    
