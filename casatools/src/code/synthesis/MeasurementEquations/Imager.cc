@@ -2192,7 +2192,7 @@ Bool Imager::feather(const String& image, const String& highRes,
       }
       
       os << LogIO::NORMAL // Loglevel PROGRESS
-         << "\nFeathering together high and low resolution images.\n" << LogIO::POST;
+         << "\nFeathering together high and low resolution images...\n" << LogIO::POST;
       
      
       // Get initial images
