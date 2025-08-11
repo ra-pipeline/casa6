@@ -415,8 +415,11 @@ class UVGridFlag:
         nrow = uvlen.shape[0]
 
         for rr in range(nrow):
-            annidx = np.searchsorted(annuli, uvlen[rr])
 
+            # feature of searchsorted will return N if above max(annuli)
+            annidx = annuli.size - 1
+            if uvlen[rr] < annuli[-1]:
+                annidx = np.searchsorted(annuli, uvlen[rr])
             if (
                 np.abs(dat[..., rr])
                 > radial_mean[annidx] + nsigma * radial_mad[annidx]
