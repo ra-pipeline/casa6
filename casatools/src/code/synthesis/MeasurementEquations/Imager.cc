@@ -2192,7 +2192,7 @@ Bool Imager::feather(const String& image, const String& highRes,
       }
       
       os << LogIO::NORMAL // Loglevel PROGRESS
-         << "\nFeathering together high and low resolution images.\n" << LogIO::POST;
+         << "\nFeathering together high and low resolution images...\n" << LogIO::POST;
       
      
       // Get initial images
@@ -2229,12 +2229,48 @@ Bool Imager::feather(const String& image, const String& highRes,
 	  
 					     }
       }*/
+
+
+      
       PagedImage<Float> high(outHighRes);
       PagedImage<Float> low0(outLowRes);
-      
-      Feather::feather(image, high, low0, sdScale_p, lowPSF, doDefaultVP_p, vpTableStr_p, effDiam, lowPassFilterSD);
+      PagedImage<Float> featherImage(high.shape(), high.coordinates(), image );
+
+      //Check if either the high or low res cubes have per-plane beams. 
+      ImageBeamSet highbeam = high.imageInfo().getBeamSet();
+      ImageBeamSet lowbeam = low0.imageInfo().getBeamSet();
+
+      IPosition shp = high.shape();
+      if(highbeam.hasMultiBeam() || lowbeam.hasMultiBeam())
+	{
+	  os << "One or both of the input images has per-plane restoring beams. Calling feather in a loop, per plane." << LogIO::POST;
+	  IPosition blc (shp.nelements(),0);
+	  IPosition trc = shp - 1;
+	  //Assuming that the spatial axes are 0 and 1
+	  for(uInt chan=0;chan<shp[3];++chan)
+	    {
+	      blc[3]=chan;
+	      trc[3]=chan;
+	      for(uInt pol=0;pol<shp[2];++pol)
+		{
+		  blc[2]=pol;
+		  trc[2]=pol;
+		  Slicer aslice( blc, trc, Slicer::endIsLast );
+		  SubImage<Float> imageplane( featherImage, aslice, true );
+		  SubImage<Float> highplane( high, aslice, true );
+		  SubImage<Float> low0plane( low0, aslice, true );
+		  Feather::feather(imageplane, highplane, low0plane, sdScale_p, lowPSF, doDefaultVP_p, vpTableStr_p, effDiam, lowPassFilterSD);
+		}
+	    }
+	}
+      else  // Neither image has multi beams. 
+	{
+	  os << "Each input image has a single restoring beam." << LogIO::POST;
+	  // Assumes one plane, or one restoring beam. 
+	  Feather::feather(featherImage, high, low0, sdScale_p, lowPSF, doDefaultVP_p, vpTableStr_p, effDiam, lowPassFilterSD);
+	}    
     }
-  
+    
     if(noStokes){
       TableUtil::deleteTable(outHighRes);
       TableUtil::deleteTable(outLowRes);
