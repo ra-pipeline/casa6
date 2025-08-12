@@ -6504,11 +6504,11 @@ class test_mosaic_mtmfs(testref_base):
 ###########################################################
 class test_mosaic_cube(testref_base):
      
-     @unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
+     #@unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
      def test_mosaic_briggsbwtaper(self):
           self.prepData('refim_alma_mosaic.ms')
           
-          tclean(vis=self.msfile,imagename=self.img+'1',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggsbwtaper',robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
+          tclean(vis=self.msfile,imagename=self.img+'1',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggsbwtaper',fracbw=0.008,robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
           report1=self.th.checkall(imgval=[(self.img+'1.image', 1,[175,140,0,0])])
           
           _ia.open(self.img+'1.image')
@@ -6518,14 +6518,14 @@ class test_mosaic_cube(testref_base):
             briggsbwtaper_beamarea[k]= _ia.beamarea(k,0)['arcsec2']
           _ia.close()
           
-          _, report2 = self.th.check_val(briggsbwtaper_beamarea[0], 0.31155618 , valname='beam_area_chan_0', exact=False)
-          _, report3 = self.th.check_val(briggsbwtaper_beamarea[1], 0.30887386 , valname='beam_area_chan_1', exact=False)
-          _, report4 = self.th.check_val(briggsbwtaper_beamarea[2], 0.30639076 , valname='beam_area_chan_2', exact=False)
+          _, report2 = self.th.check_val(briggsbwtaper_beamarea[0], 0.29327486 , valname='beam_area_chan_0', exact=False)
+          _, report3 = self.th.check_val(briggsbwtaper_beamarea[1], 0.292743458  , valname='beam_area_chan_1', exact=False)
+          _, report4 = self.th.check_val(briggsbwtaper_beamarea[2], 0.28899402 , valname='beam_area_chan_2', exact=False)
  
           tclean(vis=self.msfile,imagename=self.img+'2',imsize=[350,280],cell=[0.06,0.06 ],specmode='cube',niter=0,gridder='mosaic',phasecenter='J2000 12:01:52.430856 -18.51.49.94369',weighting='briggs',robust=0.5 ,perchanweightdensity=True,parallel=self.parallel)
           report5=self.th.checkall(imgval=[(self.img+'2.image', 1,[175,140,0,0])])
           
-          self.assertTrue(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image'))
+          self.assertFalse(self.th.check_beam_compare(self.img+'1.image', self.img+'2.image'))
           
           self.assertTrue(self.check_final(pstr = report1+report2+report3+report4+report5))
 

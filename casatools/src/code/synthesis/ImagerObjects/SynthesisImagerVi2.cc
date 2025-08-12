@@ -875,7 +875,6 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
 			       const Quantity& filterbmin, const Quantity& filterbpa, Double fracBW)
   {
       LogIO os(LogOrigin("SynthesisImagerVi2", "weight()", WHERE));
-      
       if(rmode=="bwtaper") //See CAS-13021 for bwtaper algorithm details
       {
           if(fracBW == 0.0)
@@ -1013,12 +1012,11 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
 		    //VisImagingWeight nat("natural");
 		    //vi_p->useImagingWeight(nat);
 		    if(rmode=="abs" && robust==0.0 && noise.getValue()==0.0)
-		      throw(AipsError("Absolute Briggs formula does not allow for robust 0 and estimated noise per visibility 0"));
-                
-            CountedPtr<refim::BriggsCubeWeightor> bwgt=new refim::BriggsCubeWeightor(wtype=="Uniform" ? "none" : rmode, noise, robust,fracBW, npixels, multiField);
-            for (Int k=0; k < itsMappers.nMappers(); ++k){
-                      itsMappers.getFTM2(k)->setBriggsCubeWeight(bwgt);
-                    }
+		      throw(AipsError("Absolute Briggs formula does not allow for robust 0 and estimated noise per visibility 0"));      
+        CountedPtr<refim::BriggsCubeWeightor> bwgt=new refim::BriggsCubeWeightor(wtype=="Uniform" ? "none" : rmode, noise, robust,fracBW, npixels, multiField);
+        for (Int k=0; k < itsMappers.nMappers(); ++k){
+            itsMappers.getFTM2(k)->setBriggsCubeWeight(bwgt);
+        }
               
               
 		  }
