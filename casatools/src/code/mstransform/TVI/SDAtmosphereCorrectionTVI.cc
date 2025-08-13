@@ -988,10 +988,10 @@ Vector<Double> SDAtmosphereCorrectionTVI::updateCorrectionFactor(atm::SkyStatus 
 
   // opacity
   unsigned int const nchan = p.getNumChan();
-  Double const airMassOn = 1.0 / cos(C::pi_2 - elevationOn);
+  Double const airMassOn = 1.0 / cos(M_PI_2 - elevationOn);
   p.setAirMass(airMassOn);
   Vector<Double> trjSkySpecOn = getTrjSkySpec(&p, nchan);
-  Double const airMassOff = 1.0 / cos(C::pi_2 - elevationOff);
+  Double const airMassOff = 1.0 / cos(M_PI_2 - elevationOff);
   p.setAirMass(airMassOff);
   Vector<Double> trjSkySpecOff = getTrjSkySpec(&p, nchan);
   Vector<Double> tauSpecOff = getTauSpec(&p, nchan, airMassOff);

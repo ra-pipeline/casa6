@@ -302,8 +302,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       pixFieldDir=thePix_p;
        pixFieldDir(0)=pixFieldDir(0)- Double(nx / 2);
       pixFieldDir(1)=pixFieldDir(1)- Double(ny / 2);
-      pixFieldDir(0)=-pixFieldDir(0)*2.0*C::pi/Double(nx)/Double(convSamp)ling;
-      pixFieldDir(1)=-pixFieldDir(1)*2.0*C::pi/Double(ny)/Double(convSampling);
+      pixFieldDir(0)=-pixFieldDir(0)*2.0*M_PI/Double(nx)/Double(convSamp)ling;
+      pixFieldDir(1)=-pixFieldDir(1)*2.0*M_PI/Double(ny)/Double(convSampling);
       Int nconvrow=convFunc.shape()(4);
       Int nconvchan=convFunc.shape(3);
       Int nconvpol=convFunc.shape()(2);
@@ -425,8 +425,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       pixFieldDir(1) = pixFieldDir(1) - Double(ny / 2);
 
       //phase gradient per pixel to apply
-      pixFieldDir(0) = -pixFieldDir(0) * 2.0 * C::pi / Double(nx) / Double(convSampling);
-      pixFieldDir(1) = -pixFieldDir(1) * 2.0 * C::pi / Double(ny) / Double(convSampling);
+      pixFieldDir(0) = -pixFieldDir(0) * 2.0 * M_PI / Double(nx) / Double(convSampling);
+      pixFieldDir(1) = -pixFieldDir(1) * 2.0 * M_PI / Double(ny) / Double(convSampling);
 
       //cerr << "DonemainConv " << doneMainConv_p[actualConvIndex_p] << endl;
       if (!doneMainConv_p[actualConvIndex_p]) {

@@ -1411,7 +1411,7 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
        /*
        cout << "    ord=" << ord << endl;
        cout << "   nsep=" << nsep << endl;
-       cout << "    sep=" << sep << " " << sep*(180.0/C::pi)<< endl;
+       cout << "    sep=" << sep << " " << sep*(180.0/M_PI)<< endl;
        */
 
        // Trap case of duplication of nearest separation
@@ -1422,7 +1422,7 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
        fldMap_(iMSFld)=ctFlds(ord(0));
      }   
    }
-   fseps*=(180.0/C::pi);
+   fseps*=(180.0/M_PI);
    LogIO log;
    ostringstream msg;
    msg << "Calibration field mapping for "
@@ -1599,8 +1599,8 @@ void CTPatchedInterp::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,cons
 
     if (ifpar%2==1 && unWrapPhase) {
       for (uInt i=1;i<mtresi.nelements();++i) {
-        while ( (mtresi(i)-mtresi(i-1))>C::pi ) mtresi(i)-=C::_2pi;
-        while ( (mtresi(i)-mtresi(i-1))<-C::pi ) mtresi(i)+=C::_2pi;
+        while ( (mtresi(i)-mtresi(i-1))>M_PI ) mtresi(i)-=(2.0*M_PI);
+        while ( (mtresi(i)-mtresi(i-1))<-M_PI ) mtresi(i)+=(2.0*M_PI);
       }
     }
 

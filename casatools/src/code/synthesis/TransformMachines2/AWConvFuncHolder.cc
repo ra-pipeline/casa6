@@ -615,7 +615,7 @@ void AWConvFuncHolder::getConvIndices(Vector<Int>& polMap, Vector<Int>& chanMap,
   // using utils.cc global function
   Double paval = refim::getPA(vb);
   if(predictMode){
-    paval -= C::pi;
+    paval -= M_PI;
     paval = atan2(sin(paval), cos(paval));
   }
   Int tmpPAInd = -1;
@@ -763,8 +763,8 @@ void AWConvFuncHolder::getConvIndicesHPG(Vector<Int> &polMap, Vector<Int> &chanM
     thePix(1) = thePix(1) - Double(ny_p / 2);
 
     //phase gradient per pixel to apply
-    thePix(0) = -thePix(0)*2.0*C::pi/Double(nx_p)/Double(oversamp_p);
-    thePix(1) = -thePix(1) * 2.0 * C::pi / Double(ny_p) / Double(oversamp_p);
+    thePix(0) = -thePix(0)*2.0*M_PI/Double(nx_p)/Double(oversamp_p);
+    thePix(1) = -thePix(1) * 2.0 * M_PI / Double(ny_p) / Double(oversamp_p);
     //cerr << std::setprecision(12) << "fid " << vb.fieldId()(0) << " POINT shift " << thePix << endl;
 
     return thePix;
