@@ -1813,13 +1813,22 @@ to use the correct direction in which the antenna is pointing with respect to th
 <param type="double" name="fracbw" subparam="true">
            <shortdescription>Fractional bandwidth value that is used in briggsbwtaper mode</shortdescription>
            <description>
-             Fractional bandwith to use in the Briggsbwtaper scheme usually it should be the full bandwidth of the cube divided
-             by the mid frequency value of the cube.
-             A value of -1.0 will let tclean determine that value. A value of -1.0 for parallel or cube chunk imaging it will then
-             determine the fractional bandwidth for each chunk. Thus one may get different weights depending on partitioning of the
-             cube while imaging. In cases where this matter, it is suggested the user determine the fractional bandwith of the cube
-             image and pass that value here. 
 
+             Fractional bandwidth to use in the Briggsbwtaper
+             scheme. A value of -1.0 (default) will calculate fracbw
+             as (max_freq - min_freq)/mid_freq.  For a serial cube
+             imaging run, the full cube bandwidth and mid frequency is
+             used. However, for parallel or cube chunk imaging, fracbw
+             is determined separately for the frequency range per
+             chunk, leading to imaging weights that can differ
+             depending on how the cube is partitioned for
+             parallelization. In cases where this matters numerically,
+             it is suggested the user determine the fractional
+             bandwith of the full cube image and use the fracbw
+             parameter to override the default calculation. Note that
+             this parameter is used only if weighting='briggsbwtaper'
+
+             
 </description>
       <value type="double">-1.0</value>
     </param>
