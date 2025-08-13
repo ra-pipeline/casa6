@@ -91,28 +91,36 @@ import almastktestutils
 import plotutils
 
 
-from casatools import ctsys, quanta, measures, image, vpmanager, calibrater
+from casatools import ctsys, quanta, measures, image, vpmanager, calibrater, ms
 from casatasks import casalog, delmod, imsubimage, tclean, uvsub, imhead, imsmooth, immath, widebandpbcor, immoments#, imview
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 from casatasks.private.imagerhelpers.parallel_imager_helper import PyParallelImagerHelper
 
+
 _ia = image()
+_ms = ms()
+_qa = quanta()
 ctsys_resolve = ctsys.resolve
 
 # location of data
 #data_path = ctsys_resolve('stakeholder/alma/')
-data_path = '../data/' 
+data_path = '/stash/users/ttsutsum/casadev/TestData/almastk/mutimstests/data' 
 
 # save the dictionaries of the metrics to files (per test)
 # mostly useful for the maintenance (updating the expected metric parameters based
 # on the current metrics)
-savemetricdict=False
+savemetricdict=True
 
+#run metric test only 
+# Assume the tclean image results are already available in the current directory
+# Mostly for debugging purpose.
+runmetrictestonly = True
 ## Base Test class with Utility functions
 class test_tclean_base(unittest.TestCase):
 
     def setUp(self):
         self._myia = _ia
+        self._myms = _ms
         self.epsilon = 0.01 # sets epsilon as a percentage (1%)
         self.msfile = ""
 #        self.img = "tst"
@@ -120,8 +128,9 @@ class test_tclean_base(unittest.TestCase):
         self.parallel = False
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
-        self.expdict_jsonfile = data_path+'test_stk_alma__multiMS_multipointings_imaging_exp_dicts.json'
-        self.refversion='6.3.0.22'
+        #self.expdict_jsonfile = data_path+'test_stk_alma__multiMS_multipointings_imaging_exp_dicts.json'
+        self.expdict_jsonfile = '/stash/users/ttsutsum/casadev/TestData/almastk/multimstests/test20250807/alma_multiEBmultiPt_exp.json'
+        self.refversion='6.7.0.31'
 
     def tearDown(self):
         generate_weblog("stk_ALMA_multiMSmultiPt",test_dict)
@@ -542,7 +551,55 @@ class test_tclean_base(unittest.TestCase):
         ''' Remove a specified prefix string from string '''
         return string[string.startswith(prefix) and len(prefix):]
 
-##############################################
+    def extract_field_centers(self, vislist,scanlist):
+        """
+        Extract field centers of multi-pointing data (accept multiple MSs in a list)
+        It will combine the field centers found in each MS and the directions are check
+        for duplication so that only unique directions are returned.   
+
+        Returns a list containing direction strings
+        """
+
+        field_dir_list = []
+        for index, vis in enumerate(vislist):
+            self._myms.open(vis)
+            self._myms.msselect({'scan':scanlist[index]})
+            fieldids = numpy.unique(self._myms.getdata(['field_id'])['field_id'])
+            #print(f"{vis}:{len(fieldids)}")
+            #print(fieldids)
+            for fld in fieldids:
+                mdir = self._myms.getfielddirmeas('PHASE_DIR', fld)
+                dirstr = str(_qa.time(mdir['m0'], prec=9)[0]) + ',' + str(_qa.angle(mdir['m1'], prec=9)[0])
+                if dirstr not in field_dir_list:
+                    field_dir_list.append(dirstr)
+            self._myms.close()
+            return field_dir_list
+    
+    def generate_region_strings(self, direction_str_list, region_type='circle', size=None, pa=0.0):
+        """
+        Generate region strings for the field centers extracted from the MSs.
+        The type can be 'circle' or 'ellipse' and size is the radius or axes of the region.
+        size : list of strings with units indicating a radius for circle or major and minor 
+        axes for ellipse  
+        pa : position anble for ellipse in degrees (default = 0.0 deg)
+        Returns a list of region strings.
+        """
+        region_strings = []
+        for dir_str in direction_str_list:
+            if region_type == 'circle':
+                if isinstance(size, list):
+                    size = size[0]
+                if not isinstance(size, str):
+                    raise ValueError("For type 'circle', size should be a string with units (e.g., '0.5arcsec').")
+                region_strings.append(f'circle[[{dir_str}], {size}]')
+            elif region_type == 'ellipse':
+                if len(size) != 2:
+                    raise ValueError("For type 'ellipse', size should be a list of two values [major, minor].")
+                region_strings.append(f'ellipse[[{dir_str}], [{size[0]}, {size[1]}], {pa}]')
+            else:
+                raise ValueError("Unsupported region type. Use 'circle' or 'ellipse'.")
+        return region_strings
+
 # TESTS
 ##############################################
 test_dict = {}
@@ -558,87 +615,101 @@ class Test_manyEBsMosaicCube(test_tclean_base):
     #Test 1
     @stats_dict(test_dict)
     # @unittest.skip("")
-    def test_mosaic_manyebs_expts_cube(self):
-        ''' Many EB mosaic cube imaging  '''
+    def test_mosaic_manyEBs_extremePts_cube(self):
+        ''' Mosaic cube imaging with many EBs & extreme number of pointings  '''
 
         test_name = self._testMethodName
         file_name = self.remove_prefix(test_name, 'test_')+'.iter'
         img = os.getcwd()+'/'+file_name+'1'
-        #self.prepData(data_path+'2017.1.00271.S')
-        #self.getExpdicts(test_name)
-
-        print("\nSTARTING: iter0 routine")
+        
+        # load fudical metric value json
+        self.getExpdicts(test_name)
+ 
+            
 
         vislist = [ '../data/2017.1.00271.S_' + x for x in self.mslist['2017.1.00271.S']] 
         vislistforweblog = [ '2017.1.00271.S_' + x for x in self.mslist['2017.1.00271.S']]
-        # iter0 routine
-        tclean(vis=vislist, field='Ridge_NW', \
-            spw=['0', '0', '0', '0', '0', '0', '0', '0', '0'], \
-            antenna=['0,1,2,3,4,5,6,7,8&', '0,1,2,3,4,5,6,7,8,9&', \
-            '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9&', \
-            '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9,10&', \
-            '0,1,2,3,4,5,6,7,8,9,10&', '0,1,2,3,4,5,6,7,8,9,10&', \
-            '0,1,2,3,4,5,6,7,8,9,10&'], scan=['7,8,11,12,15,16,19,20,23,24', \
+        scanlist = ['7,8,11,12,15,16,19,20,23,24', \
             '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
             '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
             '7,8,11,12,15,16,19,20,23,24,27', \
             '7,8,11,12,15,16,19,20,23,24,27', \
             '7,8,11,12,15,16,19,20,23,24,27', \
-            '7,8,11,12,15,16,19,20,23,24,27'], \
-            intent='OBSERVE_TARGET#ON_SOURCE', datacolumn='corrected', \
-            imagename=file_name+'0', imsize=[240, 288], cell=['2.2arcsec'], \
-            phasecenter='ICRS 05:38:58.3583 -070.09.09.967', stokes='I', \
-            specmode='cube', nchan=2043, start='110.0472045107GHz', \
-            width='0.0610387MHz', outframe='LSRK', perchanweightdensity=True, \
-            gridder='mosaic', mosweight=True, usepointing=False, pblimit=0.2, \
-            deconvolver='hogbom', restoration=False, restoringbeam='common', \
-            pbcor=False, weighting='briggsbwtaper', robust=0.5, npixels=0, \
-            niter=0, threshold='0.0mJy', nsigma=0.0, interactive=0, \
-            usemask='auto-multithresh', sidelobethreshold=1.25, \
-            noisethreshold=5.0, lownoisethreshold=2.0, negativethreshold=0.0, \
-            minbeamfrac=0.1, growiterations=75, dogrowprune=True, \
-            minpercentchange=1.0, fastnoise=False, savemodel='none', \
-            parallel=self.parallel)
+            '7,8,11,12,15,16,19,20,23,24,27'] 
+
+        if not runmetrictestonly:
+            print("\nSTARTING: iter0 routine")
+
+            # iter0 routine
+            tclean(vis=vislist, field='Ridge_NW', \
+                spw=['0', '0', '0', '0', '0', '0', '0', '0', '0'], \
+                antenna=['0,1,2,3,4,5,6,7,8&', '0,1,2,3,4,5,6,7,8,9&', \
+                '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9&', \
+                '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9,10&', \
+                '0,1,2,3,4,5,6,7,8,9,10&', '0,1,2,3,4,5,6,7,8,9,10&', \
+                '0,1,2,3,4,5,6,7,8,9,10&'], scan=['7,8,11,12,15,16,19,20,23,24', \
+                '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
+                '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
+                '7,8,11,12,15,16,19,20,23,24,27', \
+                '7,8,11,12,15,16,19,20,23,24,27', \
+                '7,8,11,12,15,16,19,20,23,24,27', \
+                '7,8,11,12,15,16,19,20,23,24,27'], \
+                intent='OBSERVE_TARGET#ON_SOURCE', datacolumn='corrected', \
+                imagename=file_name+'0', imsize=[240, 288], cell=['2.2arcsec'], \
+                phasecenter='ICRS 05:38:58.3583 -070.09.09.967', stokes='I', \
+                specmode='cube', nchan=2043, start='110.0472045107GHz', \
+                width='0.0610387MHz', outframe='LSRK', perchanweightdensity=True, \
+                gridder='mosaic', mosweight=True, usepointing=False, pblimit=0.2, \
+                deconvolver='hogbom', restoration=False, restoringbeam='common', \
+                pbcor=False, weighting='briggsbwtaper', robust=0.5, npixels=0, \
+                niter=0, threshold='0.0mJy', nsigma=0.0, interactive=False, \
+                usemask='auto-multithresh', sidelobethreshold=1.25, \
+                noisethreshold=5.0, lownoisethreshold=2.0, negativethreshold=0.0, \
+                minbeamfrac=0.1, growiterations=75, dogrowprune=True, \
+                minpercentchange=1.0, fastnoise=False, savemodel='none', \
+                parallel=self.parallel)
 
 
-        # move files to iter1
-        print('Copying iter0 files to iter1')
-        self.copy_products(file_name+'0', file_name+'1')
+            # move files to iter1
+            print('Copying iter0 files to iter1')
+            self.copy_products(file_name+'0', file_name+'1')
 
-        print("STARTING: iter1 routine")
+            print("STARTING: iter1 routine")
 
-        # iter1 (restart)
-        tclean(vis=vislist, field='Ridge_NW', \
-            spw=['0', '0', '0', '0', '0', '0', '0', '0', '0'], \
-            antenna=['0,1,2,3,4,5,6,7,8&', '0,1,2,3,4,5,6,7,8,9&', \
-            '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9&', \
-            '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9,10&', \
-            '0,1,2,3,4,5,6,7,8,9,10&', '0,1,2,3,4,5,6,7,8,9,10&', \
-            '0,1,2,3,4,5,6,7,8,9,10&'], scan=['7,8,11,12,15,16,19,20,23,24', \
-            '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
-            '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
-            '7,8,11,12,15,16,19,20,23,24,27', \
-            '7,8,11,12,15,16,19,20,23,24,27', \
-            '7,8,11,12,15,16,19,20,23,24,27', \
-            '7,8,11,12,15,16,19,20,23,24,27'], \
-            intent='OBSERVE_TARGET#ON_SOURCE', datacolumn='corrected', \
-            imagename=file_name+'1', imsize=[240, 288], cell=['2.2arcsec'], \
-            phasecenter='ICRS 05:38:58.3583 -070.09.09.967', stokes='I', \
-            specmode='cube', nchan=2043, start='110.0472045107GHz', \
-            width='0.0610387MHz', outframe='LSRK', perchanweightdensity=True, \
-            gridder='mosaic', mosweight=True, usepointing=False, pblimit=0.2, \
-            deconvolver='hogbom', restoration=True, restoringbeam='common', \
-            pbcor=True, weighting='briggsbwtaper', robust=0.5, npixels=0, \
-            #niter=199999, threshold='0.43Jy', nsigma=0.0, interactive=0, \
-            niter=100, threshold='0.43Jy', nsigma=0.0, interactive=0, \
-            usemask='auto-multithresh', sidelobethreshold=1.25, \
-            noisethreshold=5.0, lownoisethreshold=2.0, negativethreshold=0.0, \
-            minbeamfrac=0.1, growiterations=75, dogrowprune=True, \
-            minpercentchange=1.0, fastnoise=False, restart=True, \
-            savemodel='none', calcres=False, calcpsf=False, \
-            parallel=self.parallel)
+            # iter1 (restart)
+            tclean(vis=vislist, field='Ridge_NW', \
+                spw=['0', '0', '0', '0', '0', '0', '0', '0', '0'], \
+                antenna=['0,1,2,3,4,5,6,7,8&', '0,1,2,3,4,5,6,7,8,9&', \
+                '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9&', \
+                '0,1,2,3,4,5,6,7,8,9&', '0,1,2,3,4,5,6,7,8,9,10&', \
+                '0,1,2,3,4,5,6,7,8,9,10&', '0,1,2,3,4,5,6,7,8,9,10&', \
+                '0,1,2,3,4,5,6,7,8,9,10&'], scan=['7,8,11,12,15,16,19,20,23,24', \
+                '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
+                '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
+                '7,8,11,12,15,16,19,20,23,24,27', \
+                '7,8,11,12,15,16,19,20,23,24,27', \
+                '7,8,11,12,15,16,19,20,23,24,27', \
+                '7,8,11,12,15,16,19,20,23,24,27'], \
+                intent='OBSERVE_TARGET#ON_SOURCE', datacolumn='corrected', \
+                imagename=file_name+'1', imsize=[240, 288], cell=['2.2arcsec'], \
+                phasecenter='ICRS 05:38:58.3583 -070.09.09.967', stokes='I', \
+                specmode='cube', nchan=2043, start='110.0472045107GHz', \
+                width='0.0610387MHz', outframe='LSRK', perchanweightdensity=True, \
+                gridder='mosaic', mosweight=True, usepointing=False, pblimit=0.2, \
+                deconvolver='hogbom', restoration=True, restoringbeam='common', \
+                pbcor=True, weighting='briggsbwtaper', robust=0.5, npixels=0, \
+                #niter=199999, threshold='0.43Jy', nsigma=0.0, interactive=0, \
+                niter=100, threshold='0.43Jy', nsigma=0.0, interactive=False, \
+                usemask='auto-multithresh', sidelobethreshold=1.25, \
+                noisethreshold=5.0, lownoisethreshold=2.0, negativethreshold=0.0, \
+                minbeamfrac=0.1, growiterations=75, dogrowprune=True, \
+                minpercentchange=1.0, fastnoise=False, restart=True, \
+                savemodel='none', calcres=False, calcpsf=False, \
+                parallel=self.parallel)
  
-
+        else:
+            print("\nSKIPPING: tclean calls assume the results are present")
+        # Follows the cube mosaic imaging case of test_stk_alma_pipeline_imaging.py
         # retrieve per-channel beam statistics
         bmin_dict, bmaj_dict, pa_dict = \
             self.cube_beam_stats(img+'.psf')
@@ -648,7 +719,17 @@ class Test_manyEBsMosaicCube(test_tclean_base):
         # ==============MODIFY  BELOW============
         # .image report (test_mosaic_cube)
         #### for now just full image stats only
-        im_stats_dict = self.image_stats(img+'.image')
+        # determine the field_regions 
+        # FWHM of primary beam based Alma => 89.93555060610981arcsec
+        field_dir_list = self.extract_field_centers(vislist, scanlist)
+        extracted_field_regions = self.generate_region_strings(direction_str_list=field_dir_list, 
+                                                               region_type='circle', size='44.96arcsec')
+        print('extracterd_field_regions=', extracted_field_regions)
+
+        im_stats_dict = self.image_stats(img+'.image', fit_region = \
+            'circle[[05:39:31.706, -70.12.18.94474], 15.3443arcsec]', field_regions = \
+            extracted_field_regions)
+            
         #im_stats_dict = self.image_stats(img+'.image', fit_region = \
         #    'ellipse[[11.48661818deg, -73.26292371deg], [8.2211arcsec, 7.4698arcsec], 90.00000000deg]', field_regions = \
         #    ['circle[[00:45:54.383559, -73.15.29.41306], 22.45arcsec]',
@@ -659,7 +740,7 @@ class Test_manyEBsMosaicCube(test_tclean_base):
         #     'circle[[00:45:55.708764, -73.15.08.03543], 22.45arcsec]',
         #     'circle[[00:45:59.330540, -73.15.23.68133], 22.45arcsec]'])
 
-        #exp_im_stats = self.exp_dicts['exp_im_stats']
+        exp_im_stats = self.exp_dicts['exp_im_stats']
 
 
         report1 = th.checkall( \
@@ -673,78 +754,80 @@ class Test_manyEBsMosaicCube(test_tclean_base):
             #          (img+'.image', True, [9, 56, 0, 0]), \
             #          (img+'.image', False, [8, 56, 0, 0])])
 
-        #report2 = th.check_dict_vals(exp_im_stats, im_stats_dict, '.image', epsilon=self.epsilon)
+        report2 = th.check_dict_vals(exp_im_stats, im_stats_dict, '.image', epsilon=self.epsilon)
 
         # .mask report (test_mosaic_cube)
         mask_stats_dict = self.image_stats(img+'.mask')
 
-        #exp_mask_stats = self.exp_dicts['exp_mask_stats']
+        exp_mask_stats = self.exp_dicts['exp_mask_stats']
 
-        #report3 = th.check_dict_vals(exp_mask_stats, mask_stats_dict, '.mask', epsilon=self.epsilon)
+        report3 = th.check_dict_vals(exp_mask_stats, mask_stats_dict, '.mask', epsilon=self.epsilon)
 
         # .pb report [test1] 
-        # use full image as masked portion of the image is excluded automatically
+        # pb is roughly rectangular and masked portion of the image is excluded automatically in ia.statistics 
+        # so fit_region is set to the full image size
         pb_stats_dict = self.image_stats(img+'.pb', fit_region = \
             'box[[0pix, 0pix], [239pix, 287pix]]')
 
-        #exp_pb_stats = self.exp_dicts['exp_pb_stats']
+        exp_pb_stats = self.exp_dicts['exp_pb_stats']
 
-        #report4 = th.check_dict_vals(exp_pb_stats, pb_stats_dict, '.pb', epsilon=self.epsilon)
+        report4 = th.check_dict_vals(exp_pb_stats, pb_stats_dict, '.pb', epsilon=self.epsilon)
 
         # .psf report [Test 1]
         psf_stats_dict = self.image_stats(img+'.psf', fit_region = \
-            'ellipse[[05h38m58.3583s, -70d09m09.9670s], [13.68662844arcsec, 15.612722arcsec], 0.00000000deg]')
+            'ellipse[[05h38m58.3583s, -70d09m09.9670s], [14.4766arcsec, 11.1367arcsec], 83.2450deg]')
         #    'ellipse[[11.47632032deg, -73.25823681deg], [8.7257arcsec, 8.0720arcsec], 90.00000000deg]')
 
-        #exp_psf_stats = self.exp_dicts['exp_psf_stats']
+        exp_psf_stats = self.exp_dicts['exp_psf_stats']
 
-        #report5 = th.check_dict_vals(exp_psf_stats, psf_stats_dict, '.psf', epsilon=self.epsilon)
+        report5 = th.check_dict_vals(exp_psf_stats, psf_stats_dict, '.psf', epsilon=self.epsilon)
 
         # .residual report [Test 1]
         ### fit_region and field_regions are  currently set to roughly the restoring beam size (14.4766" x 11.1367", 1.4529deg) 
         resid_stats_dict = self.image_stats(img+'.residual', fit_region = \
-            'ellipse[[05h38m58.3583s, -70d09m09.9670s], [15.0arcsec, 11.5arcsec], 0.00000000deg]', field_regions = \
-            'ellipse[[05h38m58.3583s, -70d09m09.9670s], [15.0arcsec, 11.5arcsec], 0.00000000deg]')
+            'ellipse[[05h38m58.3583s, -70d09m09.9670s], [14.4766arcsec, 11.1367arcsec], 83.2450deg]', field_regions = \
+            'ellipse[[05h38m58.3583s, -70d09m09.9670s], [14.4766arcsec, 11.1367arcsec], 83.2450deg]')
              
         #    'ellipse[[11.48661818deg, -73.26292371deg], [8.2211arcsec, 7.4698arcsec], 90.00000000deg]', field_regions = \
         #    'ellipse [[11.48661818deg, -73.26292371deg], [8.2211arcsec, 7.4698arcsec], 90.00000000deg]')
 
-        #exp_resid_stats = self.exp_dicts['exp_resid_stats']
+        exp_resid_stats = self.exp_dicts['exp_resid_stats']
 
-        #report6 = th.check_dict_vals(exp_resid_stats, resid_stats_dict, \
-        #    '.residual', epsilon=self.epsilon)
+        report6 = th.check_dict_vals(exp_resid_stats, resid_stats_dict, \
+            '.residual', epsilon=self.epsilon)
 
         # .model report [Test 1]
-        model_stats_dict = self.image_stats(img+'.model', masks=mask_stats_dict['mask'])
-        #model_stats_dict = self.image_stats(img+'.model', fit_region = \
-        #    'ellipse[[11.48109199deg, -73.25974151deg], [18.9246arcsec, 17.1916arcsec], 0.00000000deg]', masks=mask_stats_dict['mask'])
+        model_stats_dict = self.image_stats(img+'.model', fit_region = \
+             'poly [[84.91492802deg, -70.13076964deg], [84.88723314deg, -70.15983116deg], \
+              [84.90156451deg, -70.20722665deg], [84.75282378deg, -70.23218504deg], \
+              [84.67399509deg, -70.22683868deg], [84.58687374deg, -70.16574688deg], \
+              [84.57857999deg, -70.11062816deg], [84.59614154deg, -70.09049522deg], \
+              [84.82234020deg, -70.08401958deg]]', masks=mask_stats_dict['mask'])
 
-        #exp_model_stats = self.exp_dicts['exp_model_stats']
+        exp_model_stats = self.exp_dicts['exp_model_stats']
 
-        #report7 = th.check_dict_vals(exp_model_stats, model_stats_dict, \
-        #    '.model', epsilon=self.epsilon)
+        report7 = th.check_dict_vals(exp_model_stats, model_stats_dict, \
+            '.model', epsilon=self.epsilon)
 
-        # .sumwt report (test_mosaic_cube)
+        # .sumwt report [Test 1]
         sumwt_stats_dict = self.image_stats(img+'.sumwt')
 
-        #exp_sumwt_stats = self.exp_dicts['exp_sumwt_stats']
+        exp_sumwt_stats = self.exp_dicts['exp_sumwt_stats']
 
-        #report8 = th.check_dict_vals(exp_sumwt_stats, sumwt_stats_dict, \
-        #    '.sumwt', epsilon=self.epsilon)
+        report8 = th.check_dict_vals(exp_sumwt_stats, sumwt_stats_dict, \
+            '.sumwt', epsilon=self.epsilon)
 
         # .weight report
         wt_stats_dict = self.image_stats(img+'.weight', masks=[ \
             pb_stats_dict['pb_mask_0.2'], pb_stats_dict['pb_mask_0.5']])
 
-        #test_mosaic_cube
-        #exp_wt_stats = self.exp_dicts['exp_wt_stats']
+        exp_wt_stats = self.exp_dicts['exp_wt_stats']
 
-        #report9 = th.check_dict_vals(exp_wt_stats, wt_stats_dict, '.weight', epsilon=self.epsilon)
+        report9 = th.check_dict_vals(exp_wt_stats, wt_stats_dict, '.weight', epsilon=self.epsilon)
 
         # report combination (test_mosaic_mfs)
-        #report = report0 + report1 + report2 + report3 + report4 + report5 + \
-        #    report6 + report7 + report8 + report9
-        report = report0 + report1
+        report = report0 + report1 + report2 + report3 + report4 + report5 + \
+            report6 + report7 + report8 + report9
         #    report6 + report7 + report8 + report9
 
         #if self.parallel:
@@ -764,7 +847,7 @@ class Test_manyEBsMosaicCube(test_tclean_base):
 
         self.modify_dict(test_dict, test_name, self.parallel)
 
-        #test_dict[test_name]['report'] = report
+        test_dict[test_name]['report'] = report
         test_dict[test_name]['images'] = []
 
         self.mom8_creator(img+'.image')
