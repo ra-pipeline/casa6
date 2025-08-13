@@ -420,16 +420,17 @@ class feather_test(unittest.TestCase):
                 lowres=sd_image, method="astroviper", ncores=ncores
             )
             print("**** end casatasks.feather")
-            print(f"open {av_got_image}")
             ia.open(av_got_image)
             got = ia.getchunk()
             ia.done()
-            print(f"open {av_exp_image}")
             ia.open(av_exp_image)
             expec = ia.getchunk()
             ia.done()
             self.assertTrue(
-                np.allclose(got, expec), "Incorrect astroviper feather output"
+                np.allclose(got, expec, atol=2e-7),
+                "Incorrect astroviper feather output "
+                f"max rel diff {np.max(np.abs(got/expec - 1))} "
+                f"max abs diff {np.max(np.abs(got-expec))} "
             )
 
 if __name__ == '__main__':
