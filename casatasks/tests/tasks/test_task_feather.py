@@ -314,7 +314,13 @@ class feather_test(unittest.TestCase):
                 if name.startswith("numpy") or "array2string" in name:
                     print(f"{name:40s} -> {getattr(mod, '__file__', 'built-in')}")
         """
+        # Akeem Wells added a comment - 3 hours ago
 
+        # HI David Mehringer
+
+        # Can you update test_av_feather ( https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/browse/casatasks/tests/tasks/test_task_feather.py?at=refs%2Fheads%2FCAS-5883#270 ) with the assumption that toolviper & astroviper are installed in the test environment
+
+        """
         # we start with no toolviper being installed
         user = getpass.getuser()
         print("*** user", user)
@@ -357,12 +363,12 @@ class feather_test(unittest.TestCase):
                     )
                 print("*** package", package)
                 exc = cm.exception
-                """
+                ""
                 expected_msg = (
                     "The output suggests you may have an incomplete install of "
                     f"{package}"
                 )
-                """
+                ""
                 expected_msg = f"Missing or incomplete install of module {package}"
                 pos = str(exc).find(expected_msg)
 
@@ -403,6 +409,7 @@ class feather_test(unittest.TestCase):
                 "will cause this test to uinstall (if present) and (re)install "
                 "modules toolviper and astroviper."
             )
+        """
         for ncores in [1, 2, 4, 8]:
             if os.path.exists(av_got_image):
                 print("deleting", av_got_image)
