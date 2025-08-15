@@ -8,10 +8,27 @@
 import ast
 import copy
 import json
+import numpy
 import os
+import pickle
+import scipy
+import subprocess
 import sys
 import shutil
-from casatasks import casalog
+import matplotlib.pyplot as pyplot
+from casatasks import casalog, immoments
+from casatools import image, ms, quanta
+from casatestutils.imagerhelpers import TestHelpers
+th = TestHelpers()
+
+# temporary read local version plotutils
+sys.path.append('.')
+import plotutils
+
+_myia = image()
+_myms = ms()
+_myqa = quanta()
+
 
 def extract_expdict(testlist=None, testsrcpath=None):
     """ Read old test_alma_stk_pipeline_imaging.py and extract
@@ -707,3 +724,496 @@ def print_metric_dict_keys(expjsonfile, testcasename, savetojson=False):
             print(f"Saved the metric keys and tolerance values to {outjsonfile}")
         else:
             print("No metric keys found to save to a json file.")
+
+################################################################
+# Utility functions for the ALMA stekefholder test scripts
+# which are originally defined in test_stk_alma_pipeline_imaging.py
+################################################################
+ 
+def check_dict_vals_beam(exp_dict, act_dict, suffix, epsilon=0.01):
+    """ Compares expected dictionary with actual dictionary. Useful for comparing the restoring beam.
+
+        Parameters
+        ----------
+        exp_dict: dictionary
+            Expected values, as key:value pairs.
+            Keys must match between exp_dict and act_dict.
+            Values are compared between exp_dict and act_dict. A summary
+            line is returned with the first mismatched value, or the last
+            successfully matched value.
+        act_dict: dictionary
+            Actual values to compare to exp_dict (and just the values).
+        suffix: string
+            For use with summary print statements.
+    """
+    report = ''
+    eps = epsilon
+    passed = True
+    chans = 0
+    for key in exp_dict:
+        result = th.check_val(act_dict[key], exp_dict[key],
+            valname=suffix+' chan'+str(chans), epsilon=eps)[1]
+        chans += 1
+        if 'Fail' in result:
+            passed = False
+            break
+    report += th.check_val(passed, True, valname=suffix+' chan'+str(chans), exact=True)[1]
+
+    return report
+
+def copy_products(old_pname, new_pname, ignore=None):
+    """ function to copy iter0 images to iter1 images
+        (taken from pipeline)
+    """
+    imlist = glob.glob('%s.*' % old_pname)
+    imlist = [xx for xx in imlist if ignore is None or ignore not in xx]
+    for image_name in imlist:
+        newname = image_name.replace(old_pname, new_pname)
+        if image_name == old_pname + '.workdirectory':
+            mkcmd = 'mkdir '+ newname
+            os.system(mkcmd)
+            copy_products(os.path.join(image_name, old_pname), \
+                os.path.join(newname, new_pname))
+        else:
+            shutil.copytree(image_name, newname, symlinks=True)
+
+def cube_beam_stats(image):
+    """ function to return per-channel beam statistics
+        will be deprecated and combined into image_stats
+        once CASA beam issue is fixed
+    """
+    _myia.open(image)
+
+    bmin_dict = {}; bmaj_dict = {}; pa_dict = {}
+    beam_dict = _myia.restoringbeam()['beams']
+    for item in beam_dict.keys():
+        bmin_dict[item] = beam_dict[item]['*0']['minor']['value']
+        bmaj_dict[item] = beam_dict[item]['*0']['major']['value']
+        pa_dict[item] = beam_dict[item]['*0']['positionangle']['value']
+
+    _myia.close()
+
+    return bmin_dict, bmaj_dict, pa_dict
+
+def image_stats(image, fit_region=None, field_regions=None, masks=None):
+    """ function that takes an image file and returns a statistics
+        dictionary
+    """
+    _myia.open(image)
+    imagename=os.path.basename(image)
+    stats_dict = {}
+
+    statistics = _myia.statistics()
+    imshape = _myia.shape()
+    npol = imshape[2]
+    statisticsperpol={}
+    if npol > 1:
+        _rg = rgtool()
+        stokes = list(_myia.coordsys().torecord()['stokes1']['stokes'])
+        for pol in stokes:
+            statisticsperpol[pol] = _myia.statistics(region= \
+                _rg.box([0,0,stokes.index(pol),0],[imshape[0]-1, imshape[1]-1, stokes.index(pol), 0]))
+    # Return data chunk; transpose to make channel selection easier
+    chunk = numpy.transpose(_myia.getchunk(dropdeg=True))
+
+    # stats returned for all images
+    im_size = _myia.boundingbox()['imageShape'].tolist()
+    #stats_dict['npts'] = im_size[0]*im_size[1]*im_size[3]
+    stats_dict['npts'] = im_size[0]*im_size[1]*im_size[2]*im_size[3]
+    stats_dict['npts_unmasked'] = statistics['npts'][0]
+    stats_dict['npts_real'] = numpy.count_nonzero(~numpy.isnan(chunk))
+    stats_dict['freq_bin'] = _myia.summary()['incr'][3]
+    stats_dict['start'] = float( \
+        statistics['blcf'].split(', ')[3].split('Hz')[0])
+    stats_dict['end'] = float( \
+        statistics['trcf'].split(', ')[3].split('Hz')[0])
+    stats_dict['start_delta'] = stats_dict['start']
+    stats_dict['end_delta'] = stats_dict['end']
+    stats_dict['nchan'] = im_size[3]
+    
+    # stats returned for all images except .mask
+    if not image.endswith('.mask'):
+        stats_dict['max_val'] = statistics['max'][0]
+        stats_dict['max_val_pos'] = statistics['maxpos'].tolist()
+        max_loc = [stats_dict['max_val_pos'][0], \
+            stats_dict['max_val_pos'][1]]
+        stats_dict['min_val'] = statistics['min'][0]
+        stats_dict['min_val_pos'] = statistics['minpos'].tolist()
+        stats_dict['im_rms'] = statistics['rms'][0]
+    # per polarization values
+        if npol > 1:
+            # this is duplicated info but for completeness...
+            for pol in stokes:
+                maxkey = 'max_val_'+pol
+                maxposkey = 'max_val_pos_' + pol
+                minkey = 'min_val_'+pol
+                minposkey = 'min_val_pos_' + pol 
+                rmskey = 'im_rms_'+pol
+                stats_dict[maxkey] = statisticsperpol[pol]['max'][0]
+                stats_dict[maxposkey] = statisticsperpol[pol]['maxpos'].tolist()
+                stats_dict[minkey] = statisticsperpol[pol]['min'][0]
+                stats_dict[minposkey] = statisticsperpol[pol]['minpos'].tolist()
+                stats_dict[rmskey] = statisticsperpol[pol]['rms'][0]
+
+
+    # stats returned if a region file is given
+    if fit_region is not None:
+        if '_cube' in imagename:
+            if '.pb' in imagename:
+                fit_region = fit_region + ', range=[%schan,%schan]'\
+                    % (int(im_size[3]/2), int(im_size[3]/2))
+            if '.psf' in imagename:
+                # using chan 1 as first because ia.fitcomponents fits
+                # every channel if chan=0
+                fit_regions = [(fit_region + ', range=[%schan,%schan]' \
+                                % (1, 1)), \
+                                (fit_region + ', range=[%schan,%schan]' \
+                                % (int(im_size[3]/2), int(im_size[3]/2))), \
+                                (fit_region + ', range=[%schan,%schan]' \
+                                % ((im_size[3]-1), (im_size[3]-1)))]
+                i = 0
+                for region in fit_regions:
+                    try:
+                        fit_dict = _myia.fitcomponents( \
+                            region=region)['results']['component0']
+                        stats_dict['fit_'+str(i)] = [ \
+                            fit_dict['peak']['value'], \
+                            fit_dict['shape']['majoraxis']['value'], \
+                            fit_dict['shape']['minoraxis']['value']]
+                        stats_dict['fit_loc_chan_'+str(i)] = fit_dict['spectrum']['channel']
+                        stats_dict['fit_loc_freq_'+str(i)] = \
+                            fit_dict['spectrum']['frequency']['m0']['value']
+                        stats_dict['fit_pix_'+str(i)] = \
+                            fit_dict['pixelcoords'].tolist()
+                    except KeyError:
+                        stats_dict['fit_'+str(i)] = [1.0, 1.0, 1.0]
+                        stats_dict['fit_loc_chan_'+str(i)] = 1.0
+                        stats_dict['fit_loc_freq_'+str(i)] = 1.0
+                        stats_dict['fit_pix_'+str(i)] = [1.0, 1.0]
+                    i += 1
+            if '.model' in imagename:
+                fit_region = fit_region
+            if '.model' not in imagename and '.pb' not in imagename and '.psf' not in imagename:
+                # WARN: If max value channel is 0, tool fits all channels
+                fit_region = fit_region + ', range=[%schan,%schan]' \
+                    % (stats_dict['max_val_pos'][3], \
+                    stats_dict['max_val_pos'][3])
+        if '.psf' in imagename and '_cube' in imagename:
+            stats_dict['regn_sum'] = _myia.statistics( \
+                region=fit_regions[1])['sum'][0]
+        else:
+            stats_dict['regn_sum'] = _myia.statistics( \
+                region=fit_region)['sum'][0]
+            if npol > 1:
+                for pol in stokes:
+                    regnsumkey = 'regn_sum_'+pol
+                    per_pol_region = fit_region+f' corr=[{pol}]'
+                    stats_dict[regnsumkey] = _myia.statistics( \
+                    region=per_pol_region)['sum'][0]
+        if ('image' in imagename and 'mosaic_cube_eph' not in imagename) or 'pb' in imagename or ('psf' in imagename and 'cube' not in imagename):
+            try:
+                
+                fit_dict = _myia.fitcomponents( \
+                    region=fit_region)['results']['component0']
+                stats_dict['fit'] = [fit_dict['peak']['value'], \
+                    fit_dict['shape']['majoraxis']['value'], \
+                    fit_dict['shape']['minoraxis']['value']]
+                stats_dict['fit_loc_chan'] = fit_dict['spectrum']['channel']
+                stats_dict['fit_loc_freq'] = fit_dict['spectrum']['frequency']['m0']['value']
+                stats_dict['fit_pix'] = fit_dict['pixelcoords'].tolist()
+                if npol > 1 and not 'pb' in imagename: # mulitple polarization case (skip Stokes V)
+                    for pol in stokes:
+                        if pol == 'V':
+                            continue
+                        per_pol_region = fit_region + f' corr=[{pol}]'
+                        fit_dict = _myia.fitcomponents( \
+                            region=per_pol_region)['results']['component0']
+                        fitky = 'fit_' + pol
+                        fitlocchanky = 'fit_loc_chan_' + pol
+                        fitlocfreqky = 'fit_loc_freq_' + pol
+                        fitpixky = 'fit_pix_' + pol
+                        stats_dict[fitky] = [fit_dict['peak']['value'], \
+                            fit_dict['shape']['majoraxis']['value'], \
+                            fit_dict['shape']['minoraxis']['value']]
+                        stats_dict[fitlocchanky] = fit_dict['spectrum']['channel']
+                        stats_dict[fitlocfreqky] = fit_dict['spectrum']['frequency']['m0']['value']
+                        stats_dict[fitpixky] = fit_dict['pixelcoords'].tolist()
+            except KeyError:
+                stats_dict['fit'] = [1.0, 1.0, 1.0]
+                stats_dict['fit_loc_chan'] = 1.0
+                stats_dict['fit_loc_freq'] = 1.0
+                stats_dict['fit_pix'] = [1.0, 1.0]
+
+    # stats returned for .image(.tt0)
+    if 'image' in imagename:
+        commonbeam = _myia.commonbeam()
+        stats_dict['com_bmin'] = commonbeam['minor']['value']
+        stats_dict['com_bmaj'] = commonbeam['major']['value']
+        stats_dict['com_pa'] = commonbeam['pa']['value']
+        if 'cube' in imagename:
+            stats_dict['rms_per_chan'] = \
+                _myia.statistics(axes=[0,1])['rms'].tolist()
+            stats_dict['profile'] = cube_profile_fit( \
+                image, max_loc, stats_dict['nchan'])
+        if 'mosaic' in imagename:
+            stats_dict['rms_per_field'] = []
+            for region in field_regions:
+                stats_dict['rms_per_field'].append( \
+                    _myia.statistics(region=region)['rms'][0])
+
+
+    # stats returned if not .pb(.tt0), .sumwt(.tt0), or .mask
+    # if 'pb' not in image and 'sumwt' not in image and not image.endswith('.mask'):
+    stats_dict['im_sum'] = statistics['sum'][0]
+    if npol > 1:
+        for pol in stokes:
+            imsumkey = 'im_sum_'+pol
+            stats_dict[imsumkey] = statisticsperpol[pol]['sum'][0]
+
+    if image.endswith('.mask'):
+        stats_dict['mask_pix'] = numpy.count_nonzero(chunk)
+        stats_dict['mask_regns'] = scipy.ndimage.label(chunk)[1]
+        stats_dict['mask'] = ~numpy.array(chunk, dtype=bool)
+
+    if 'pb' in imagename:
+        pb_mask_02 = chunk>0.2
+        pb_mask_05 = chunk>0.5
+        if 'cube' in image:
+            pb_02_list = []
+            pb_05_list = []
+            i = 0
+            for chan in chunk:
+                pb_02_list.append(numpy.count_nonzero(chan*pb_mask_02[i]))
+                pb_05_list.append(numpy.count_nonzero(chan*pb_mask_05[i]))
+                i += 1
+            stats_dict['npts_0.2'] = pb_02_list
+            stats_dict['npts_0.5'] = pb_05_list
+        else:
+            stats_dict['npts_0.2'] = numpy.count_nonzero(pb_mask_02)
+            stats_dict['npts_0.5'] = numpy.count_nonzero(pb_mask_05)
+        if 'mosaic' in imagename:
+            stats_dict['pb_mask_0.2'] = pb_mask_02
+            stats_dict['pb_mask_0.5'] = pb_mask_05
+
+    if 'model' in imagename or image.endswith('.alpha'):
+        stats_dict['mask_non0'] = numpy.count_nonzero(chunk*masks)
+
+    if 'weight' in imagename:
+        if 'cube' in imagename:
+            wt_02_list = []
+            wt_05_list = []
+            i = 0
+            for chan in chunk:
+                wt_02_list.append(numpy.count_nonzero(chan*masks[0][i]))
+                wt_05_list.append(numpy.count_nonzero(chan*masks[1][i]))
+                i += 1
+            stats_dict['npts_0.2'] = wt_02_list
+            stats_dict['npts_0.5'] = wt_05_list
+        else:
+            stats_dict['npts_0.2'] = numpy.count_nonzero(chunk*masks[0])
+            stats_dict['npts_0.5'] = numpy.count_nonzero(chunk*masks[1])
+
+    _myia.close()
+
+    return stats_dict
+
+def image_list(image, mode):
+    """ function used to return expected imaging output files """
+    standard = [image+'.psf', image+'.residual', image+'.image', \
+        image+'.image.pbcor', image+'.mask', image+'.pb', image+'.model', \
+        image+'.sumwt']
+    mosaic = [image+'.weight']
+    mtmfs = [image+'.alpha', image+'.alpha.error', \
+        image+'.psf.tt0', image+'.psf.tt1', image+'.psf.tt2', \
+        image+'.residual.tt0', image+'.residual.tt1', image+'.image.tt0',\
+        image+'.image.tt1', image+'.image.tt0.pbcor', image+'.image.tt1.pbcor', \
+        image+'.mask', image+'.pb.tt0', image+'.model.tt0', image+'.model.tt1', \
+        image+'.sumwt.tt0', image+'.sumwt.tt1', image+'.sumwt.tt2']
+    mos_mtmfs = [image+'.weight.tt0', image+'.weight.tt1', image+'.weight.tt2']
+
+    if mode == 'standard':
+        img_list = standard
+    elif mode == 'mosaic':
+        img_list = standard+mosaic
+    elif mode == 'mtmfs':
+        img_list = mtmfs
+    elif mode == 'mos_mtmfs':
+        img_list = mtmfs+mos_mtmfs
+    else:
+        raise ValueError(f'Unknown mode: {mode}')
+
+    return img_list
+
+#def mom8_creator(image, range_list):
+#    """ function that takes and image and turns it into a .png for
+#        weblog
+#    """
+#    immoments(imagename = image, moments = 8, outfile = image+'.moment8')
+#    imview(raster={'file': image+'.moment8', 'range': range_list}, \
+#        out = {'file': image+'.moment8.png'})
+#    subprocess.call('mogrify -trim '+image+'.moment8.png', shell=True)
+
+def mom8_creator(image, range_list=[]):
+    """ function that takes and image and turns it into a .png for
+        weblog
+    """
+    immoments(imagename = image, moments = 8, outfile = image+'.moment8')
+    #plottestutils.plot_image(imagename = image, imtype = 'moment8', trim = True)
+    plotutils.plot_image(imname = image+'.moment8', imtype='', trim=True,  pixrange=range_list)
+
+def mom_creator(image, moment, stokes, axis, range_list, outfile):
+    """ function that takes an image with stokes and axis specfication 
+        and turns it into a .png for weblog
+    """
+    immoments(imagename = image, moments = list(moment), axis = axis, outfile = outfile)
+    pngfile = outfile + '.png'
+    imview(raster={'file': outfile, 'range': range_list}, \
+        out = {'file': pngfile})
+    subprocess.call('mogrify -trim '+pngfile , shell=True)
+
+def cube_profile_fit(image, max_loc, nchan):
+    """ function that will retrieve a profile for cubes at the max position
+        and create a png showing the profile plot; must be called with
+        image already opened
+    """
+    pyplot.clf()
+    box = str(max_loc[0])+','+str(max_loc[1])+','+str(max_loc[0])+','+str(max_loc[1])
+    profile = _myia.fitprofile(box=box)['gs']['amp'][0][0][0][0][0]
+    X = _myia.getchunk(blc=max_loc, trc=max_loc, axes=[0,1])[0][0][0]
+    pyplot.title('Frequency Profile at Max Value Position')
+    pyplot.xlabel('Channel Number')
+    pyplot.xlim(0,(nchan+1))
+    pyplot.ylabel('Amplitude (Jy/Beam)')
+    pyplot.plot(X)
+    pyplot.savefig(image+'.profile.png')
+    pyplot.clf()
+
+    return profile
+
+def filter_report(report, showonlyfail=True):
+    """ function to filter the test report, the input report is expected to be a string with the newline code """
+    ret = ''
+    if showonlyfail:
+        filter='Fail'
+    else:
+        filter='Pass'
+
+    if report!='':
+        testItems = report.split('\n')
+        retitems=[]
+        for testitem in testItems:
+            if '[ check_ims ]' in testitem or '[ check_pixmask ]' in testitem or '[ check_val ]' in testitem:
+                if '( '+filter in testitem:
+                    retitems.append(testitem)
+        nfail = len(retitems)
+        msg = str(nfail)+' individual test failure(s) '
+        ret = '\n' + '\n'.join(retitems)
+        ret += '\n' + msg
+    return ret
+
+
+def save_dict_to_file(topkey, indict, outfilename, appendversion=True, outformat='JSON'):
+    """ function that will save input Python dictionaries to a JSON file (default)
+        or pickle file. topkey will be added as a top key for output (nested) dictionary
+        and indict is stored under the key.
+        Create a separate file with outfilename if appendversion=True casa version (based on
+        casatasks version) will be appended to the output file name.
+    """
+    try:
+        import casatasks as __casatasks
+        casaversion = __casatasks.version_string()
+        del __casatasks
+    except:
+        casaversion = ''
+
+    if casaversion !='':
+        casaversion = '_' + casaversion
+    if not isinstance(indict, dict):
+        print("indict is not a dict. Saved file may not be in correct format")
+    nestedDict={}
+    nestedDict[topkey]=indict
+    print("Saving %s dictionaries", len(indict))
+    if outformat == 'pickle':
+        # writing to pickle: note if writing this way (without protocol=2)
+        # in casa6 and read in casa5 it will fail
+        with open(outfilename+casaversion+'.pickle', 'wb') as outf:
+            pickle.dump(nestedDict, outf)
+    elif outformat== 'JSON':
+        with open(outfilename+casaversion+'.json', 'w') as outf:
+            json.dump(nestedDict, outf)
+    else:
+        print("no saving with format:", outformat)
+
+def modify_dict(output=None, testname=None, parallel=None):
+    ''' Modified test_dict constructed by casatestutils add_to_dict to include only
+        the task commands executed and also add self.parallel value to the dictionary.
+        The cube imaging cases usually have if-else conditional based on parallel mode is on or not
+        to trigger different set of tclean commands.
+        Assumption: self.parallel is used to trigger different tclean commands at iter1 step.
+        For self.parallel=True, iter1 has two tclean commands (2nd and 3rd tclean commands within
+        each relevante test(cube) and so in test_dict['taskcall'], 1st(iter0) and 2nd and 3rd commands
+        are the ones acutually executed and should remove 4th (self.parallel=False) case.
+    '''
+    if testname in output:
+        if 'taskcall' in output[testname] and len(output[testname]['taskcall'])==3:
+            if parallel:
+                # 0,1,2th in the list are used pop last one
+                output[testname]['taskcall'].pop()
+            else:
+                output[testname]['taskcall'].pop(1)
+                #output[testname]['taskcall'].pop(1)
+        output[testname]['self.parallel']=parallel
+
+def remove_prefix(string, prefix):
+    ''' Remove a specified prefix string from string '''
+    return string[string.startswith(prefix) and len(prefix):]
+
+
+def extract_field_centers(vislist, scanlist):
+    """
+    Extract field centers of multi-pointing data (accept multiple MSs in a list)
+    It will combine the field centers found in each MS and the directions are check
+    for duplication so that only unique directions are returned.   
+
+    Returns a list containing direction strings
+     """
+
+    field_dir_list = []
+    for index, vis in enumerate(vislist):
+        _myms.open(vis)
+        _myms.msselect({'scan':scanlist[index]})
+        fieldids = numpy.unique(_myms.getdata(['field_id'])['field_id'])
+        #print(f"{vis}:{len(fieldids)}")
+        #print(fieldids)
+        for fld in fieldids:
+            mdir = _myms.getfielddirmeas('PHASE_DIR', fld)
+            dirstr = str(_myqa.time(mdir['m0'], prec=9)[0]) + ',' + str(_myqa.angle(mdir['m1'], prec=9)[0])
+            if dirstr not in field_dir_list:
+                field_dir_list.append(dirstr)
+        _myms.close()
+    return field_dir_list
+
+def generate_region_strings(direction_str_list, region_type='circle', size=None, pa=0.0):
+    """
+    Generate region strings for the field centers extracted from the MSs.
+    The type can be 'circle' or 'ellipse' and size is the radius or axes of the region.
+    size : list of strings with units indicating a radius for circle or major and minor 
+    axes for ellipse  
+    pa : position anble for ellipse in degrees (default = 0.0 deg)
+    Returns a list of region strings.
+    """
+    region_strings = []
+    for dir_str in direction_str_list:
+        if region_type == 'circle':
+            if isinstance(size, list):
+                size = size[0]
+            if not isinstance(size, str):
+                raise ValueError("For type 'circle', size should be a string with units (e.g., '0.5arcsec').")
+            region_strings.append(f'circle[[{dir_str}], {size}]')
+        elif region_type == 'ellipse':
+            if len(size) != 2:
+                raise ValueError("For type 'ellipse', size should be a list of two values [major, minor].")
+            region_strings.append(f'ellipse[[{dir_str}], [{size[0]}, {size[1]}], {pa}]')
+        else:
+            raise ValueError("Unsupported region type. Use 'circle' or 'ellipse'.")
+    return region_strings
