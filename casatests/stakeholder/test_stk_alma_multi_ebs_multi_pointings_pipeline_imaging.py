@@ -699,8 +699,8 @@ class Test_manyEBsMosaicCube(test_tclean_base):
                 gridder='mosaic', mosweight=True, usepointing=False, pblimit=0.2, \
                 deconvolver='hogbom', restoration=True, restoringbeam='common', \
                 pbcor=True, weighting='briggsbwtaper', robust=0.5, npixels=0, \
-                #niter=199999, threshold='0.43Jy', nsigma=0.0, interactive=0, \
-                niter=100, threshold='0.43Jy', nsigma=0.0, interactive=False, \
+                niter=199999, threshold='0.43Jy', nsigma=0.0, interactive=False, \
+                #niter=100, threshold='0.43Jy', nsigma=0.0, interactive=False, \
                 usemask='auto-multithresh', sidelobethreshold=1.25, \
                 noisethreshold=5.0, lownoisethreshold=2.0, negativethreshold=0.0, \
                 minbeamfrac=0.1, growiterations=75, dogrowprune=True, \
