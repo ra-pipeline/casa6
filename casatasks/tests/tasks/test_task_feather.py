@@ -257,8 +257,8 @@ class feather_test(unittest.TestCase):
         res1 = os.path.exists(output)
 
         ## Test with SD with perplane beams and INT with a common beam. ( Not testing the third combination )
-        feather(imagename=output, highres=onebeam_int, lowres=cube_sd)
-        res2 = os.path.exists(output)
+        feather(imagename=output2, highres=onebeam_int, lowres=cube_sd)
+        res2 = os.path.exists(output2)
 
         if os.path.exists(onebeam_sd):
             shutil.rmtree(onebeam_sd)
