@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -576,7 +576,7 @@ void ImageMoments<T>::_whatIsTheNoise (
         }
         // Return values of fit
         if (! fail && fitter.converged()) {
-            sigma = T(abs(solution(2)) / C::sqrt2);
+            sigma = T(abs(solution(2)) / M_SQRT2);
             os_p << casacore::LogIO::NORMAL
                     << "*** The fitted standard deviation of the noise is " << sigma
                     << endl << casacore::LogIO::POST;

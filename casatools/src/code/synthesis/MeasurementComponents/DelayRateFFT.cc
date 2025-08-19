@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -580,7 +580,7 @@ multibandFFTs(const Array<Complex>& ffts, const Vector<Float>& offsets) {
                     continue;
                 }
                 for (size_t ibin=0; ibin!=nbins; ibin++) {
-                    Complex rotation = exp(-Complex(0,1)*Complex(C::_2pi*offsets(ispw)*freqs(ibin)));
+                    Complex rotation = exp(-Complex(0,1)*Complex((2.0*M_PI)*offsets(ispw)*freqs(ibin)));
                     X(IPosition(3, ibin, it, ichan)) += ffts(IPosition(3, ispw, it, ichan))*rotation;
                 }
             }
@@ -720,8 +720,8 @@ multibandFFT(const Vector<Complex>& peaks, const Vector<Float>& offsets) {
         }
         for (size_t k=0; k!=nbins; k++) {
             // FIXME: also swap signs here!
-            X[k] += peaks[n]*exp(-Complex(0,1)*Complex(C::_2pi*offsets(n)*freqs(k)));
-            // X[k] += phasors[n]*exp(-Complex(0,1)*Complex(C::_2pi*offsets(n)*freqs(k)));
+            X[k] += peaks[n]*exp(-Complex(0,1)*Complex((2.0*M_PI)*offsets(n)*freqs(k)));
+            // X[k] += phasors[n]*exp(-Complex(0,1)*Complex((2.0*M_PI)*offsets(n)*freqs(k)));
         }
     }
     Int k_max = -1;
@@ -913,7 +913,7 @@ DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
             cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << endl;
         }
     } else {
-        Float x = C::pi/2*peak/sumw_(p);
+        Float x = M_PI/2*peak/sumw_(p);
         // The magic numbers in the following formula are from AIPS FRING
         cwt = (pow(tan(x), 1.163) * sqrt(sumw_(p)/sqrt(sumww_(p)/xcount_(p))));
         if (DEVDEBUG) {
@@ -928,7 +928,7 @@ DelayRateFFTCombo::snr(Int icorr, Int ielem, Float delay, Float rate) {
 
 // There isn't a usable sinc lying around that I can see
 Double sinc(Double x) {
-    Double p = C::pi*x;
+    Double p = M_PI*x;
     return sin(p)/p;
 }
 
@@ -1011,19 +1011,19 @@ dotMatrixWithModel(const Matrix<Complex>& data, Double k, Double l, Double offse
         if (k_flag) {
             t0 = Complex(i==k);
         } else { // if k isn't an integer!
-            t0 = ( (1-exp(Complex(0, -1.0*C::_2pi*(k-i))))/
-                   (1-exp(Complex(0, -1.0*C::_2pi*(k-i)/Double(ni)))) );
+            t0 = ( (1-exp(Complex(0, -1.0*(2.0*M_PI)*(k-i))))/
+                   (1-exp(Complex(0, -1.0*(2.0*M_PI)*(k-i)/Double(ni)))) );
             t0 /= ni;
         }
         for (size_t j=0; j!=nj; j++) {
             if (l_flag) {
                 t1 = Complex(j==l);
             } else { // if l isn't an integer!
-                t1 = ( (1-exp(Complex(0, -1.0*C::_2pi*(l-j))))/
-                       (1-exp(Complex(0, -1.0*C::_2pi*(l-j)/Double(nj)))) );
+                t1 = ( (1-exp(Complex(0, -1.0*(2.0*M_PI)*(l-j))))/
+                       (1-exp(Complex(0, -1.0*(2.0*M_PI)*(l-j)/Double(nj)))) );
                 t1 /= nj;
             }
-            model(i, j) = exp(Complex(0, -1.0*C::_2pi*offset*l_del))*t0*t1;
+            model(i, j) = exp(Complex(0, -1.0*(2.0*M_PI)*offset*l_del))*t0*t1;
         }
     }
     Complex t2 = sum(data*model);
@@ -1052,8 +1052,8 @@ dotMatrixWithModel2(const Matrix<Complex>& data, Double k0, Double l0, Double of
     Complex c0, c1;
 
     Complex s (0.0);
-    Complex t0 = Complex(sin(C::pi*d0)/C::pi)*exp(Complex(0, C::pi*d0));
-    Complex t1 = Complex(sin(C::pi*d1)/C::pi)*exp(Complex(0, C::pi*d1));
+    Complex t0 = Complex(sin(M_PI*d0)/M_PI)*exp(Complex(0, M_PI*d0));
+    Complex t1 = Complex(sin(M_PI*d1)/M_PI)*exp(Complex(0, M_PI*d1));
     for (Int dk=-2; dk!=2; dk++) {
         size_t k = (k_int + dk + ni) % ni;
         if (k_flag) {
@@ -1076,15 +1076,13 @@ dotMatrixWithModel2(const Matrix<Complex>& data, Double k0, Double l0, Double of
     return s;
 }
 
-
 SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
-    SDBListGridManager(sdbs)
+  SDBListGridManager(sdbs)
 {
     std::set<Double> fmaxes;
     std::set<Double> fmins;
     Float dfn(0.0);
-    Int totalChans0(0) ;
-    Int nchan(0);
+    Int totalChans0(0);
 
     if (sdbs_.nSDB()==0) {
         // The for loop is fine with an empty list, but code below it
@@ -1094,44 +1092,29 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
         
     for (Int i=0; i != sdbs_.nSDB(); i++) {
         SolveDataBuffer& sdb = sdbs_(i);
+
         Int spw = sdb.spectralWindow()(0);
         Double t = sdbs_(i).time()(0);
-        times_.insert(t); 
+        times_.insert(t);
+	// If we haven't seen this spectral window before, handle it
         if (spwins_.find(spw) == spwins_.end()) {
-            spwins_.insert(spw);
+	    spwins_.insert(spw);
+	    Int nActualChannels = sdb.nChannels();
+            setNChans(spw, nActualChannels);
             const Vector<Double>& fs = sdb.freqs();
             spwIdToFreqMap_[spw] = &(sdb.freqs());
-            nchan = sdb.nChannels();
-            fmaxes.insert(fs(nchan-1));
+            fmaxes.insert(fs(nActualChannels-1));
             fmins.insert(fs(0));
-            // We assume they're all at the same time.
-
-            totalChans0 += nchan;
-            Float df0 = fs(1) - fs(0);
-            dfn = (fs(nchan-1) - fs(0))/(nchan-1);
-            if (DEVDEBUG) {
-                cerr << "Spectral window " << spw << " has " << nchan << " channels" << endl;
-                cerr << "df0 "<< df0 << "; " << "dfn " << dfn << endl;
-            }
+            totalChans0 += nActualChannels;
+            dfn = (fs(nActualChannels-1) - fs(0))/(nActualChannels-1);
         } else {
             continue;
         }
     }
-    // nt_ = sdbs_.nSDB()/spwins_.size();
     nt_ = times_.size();
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
     dt_ = (tmax_ - tmin_)/(nt_ - 1);
-    nSPWChan_ = nchan;
-    if (nchan == 1) {
-      nSPWChan_ = nchan;
-      fmin_ = *(fmins.begin());
-      fmax_ = fmin_;
-      totalChans_ = 1;
-      df_ = 1;
-      return;
-    }
-      
     fmin_ = *(fmins.begin());
     fmax_ = *(fmaxes.rbegin());
     totalChans_ = round((fmax_ - fmin_)/dfn + 1);
@@ -1279,9 +1262,9 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
             Cube<Float> w = s.weightSpectrum();
             Cube<Bool> fl = s.flagCube();
             Int spw = s.spectralWindow()(0);
-            Int f_index = gm_.swStartIndex(spw);    // ditto!
+            Int f_index = gm_.swStartIndex(spw);  
             Int t_index = gm_.getTimeIndex(s.time()(0));
-            Int spwchans = gm_.nSPWChan_;
+            Int spwchans = gm_.getNChans(spw);
             IPosition start(4,      0,      iant, t_index, f_index);
             IPosition stop(4,      nCorr_,    1,       1, spwchans);
             IPosition stride(4,      1,         1,       1, 1);
@@ -1615,7 +1598,7 @@ DelayRateFFTConcat::snr(Int icorr, Int ielem, Float delay, Float rate) {
             cerr << "Correlation " << icorr << " antenna " << ielem << ": sum of weights is zero." << endl;
         }
     } else {
-        Float x = C::pi/2*peak/sumw_(p);
+        Float x = M_PI/2*peak/sumw_(p);
         // The magic numbers in the following formula are from AIPS FRING
         cwt = (pow(tan(x), 1.163) * sqrt(sumw_(p)/sqrt(sumww_(p)/xcount_(p))));
         if (DEVDEBUG) {

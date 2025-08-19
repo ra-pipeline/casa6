@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -68,7 +68,8 @@ namespace casa
   typedef struct 
   {
     casacore::Int oversamp;			/* average this many points per cell */
-    casacore::TempImage<casacore::Complex> *aperture;	/* Jones planes [Nx,Ny,NStokes,NFreq]*/
+    casacore::ImageInterface<casacore::Complex> *aperture=nullptr;	/* Jones planes [Nx,Ny,NStokes,NFreq]*/
+    std::shared_ptr<casacore::ImageInterface<casacore::Complex> > apertureptr;
     casacore::Double x0, y0;			/* center of cell 0, 0, meters */
     casacore::Double dx, dy;			/* increment in meters */
     casacore::Int nx, ny;			/* calculation plane size in cells */
@@ -194,7 +195,7 @@ namespace casa
   public:
 
     // This is a SINGLETON class
-    static BeamCalc* Instance();
+    static BeamCalc* Instance( const casacore::String repopath="");
 
     void setBeamCalcGeometries(const casacore::String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
 			       const casacore::String& antennaType = "STANDARD",
@@ -213,7 +214,7 @@ namespace casa
     casacore::Int calculateApertureLinPol(ApertureCalcParams *ap, const casacore::Int& whichStokes);
 
   protected:
-    BeamCalc();
+    BeamCalc(const casacore::String repopath="");
     
   private:
 
@@ -330,6 +331,7 @@ namespace casa
     casacore::Vector<casacore::Double> bandMinFreq_p; // in Hz
     casacore::Vector<casacore::Double> bandMaxFreq_p; // in Hz
     casacore::String antRespPath_p;
+    casacore::String repoPath_p;
 
     static const casacore::Double METER_INCH;
     static const casacore::Double INCH_METER;

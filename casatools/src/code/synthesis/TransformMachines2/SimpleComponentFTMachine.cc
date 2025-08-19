@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -89,7 +89,7 @@ void SimpleComponentFTMachine::get(VisBuffer2& vb, SkyComponent& component,
       uvw(2, n) = vb.uvw()(2,n);
     }
     rotateUVW(uvw, dphase, vb, component.shape().refDirection());
-    dphase *= -C::_2pi;
+    dphase *= -(2.0*M_PI);
   }
   uInt npol=vb.nCorrelations();
   uInt nChan=vb.nChannels();
@@ -306,7 +306,7 @@ void SimpleComponentFTMachine::get(VisBuffer2& vb, const ComponentList& compList
     uvwcomp[k]=uvw;
     dphasecomp[k].resize(nRow);
     rotateUVW(uvwcomp[k], dphasecomp[k],  vb, compList.component(k).shape().refDirection());
-    dphasecomp[k] *= -C::_2pi;
+    dphasecomp[k] *= -(2.0*M_PI);
     Int sumrow=0;
     for (uInt jj=0; jj < npart; ++jj){
       dphasecomps[jj][k]=dphasecomp[k](IPosition(1,sumrow), IPosition(1, sumrow+nRowp(jj)-1));

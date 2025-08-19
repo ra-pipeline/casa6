@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -2944,7 +2944,8 @@ void Calibrater::specifycal(const String& type,
       cal_ = createSolvableVisCal("TSYS",*msmc_p);
     else if (utype.contains("EVLAGAIN") ||
 	     utype.contains("SWP") ||
-	     utype.contains("RQ"))
+	     utype.contains("RQ") ||
+         utype.contains("WTS"))
       cal_ = createSolvableVisCal("EVLASWP",*msmc_p);
     else if (utype.contains("OPAC"))
       cal_ = createSolvableVisCal("TOPAC",*msmc_p);
@@ -2994,7 +2995,8 @@ Bool Calibrater::smooth(const String& infile,
 			String& outfile,  // const Bool& append,
 			const String& smoothtype,
 			const Double& smoothtime,
-			const String& fields)
+			const String& fields,
+      const bool ratesmooth)
 {
 
   // TBD: support append?
@@ -3047,7 +3049,7 @@ Bool Calibrater::smooth(const String& infile,
 	fldidx=getFieldIdx(fields);
 
       // Delegate to SVC
-      svc->smooth(fldidx,smoothtype,smoothtime);
+      svc->smooth(fldidx,smoothtype,smoothtime,ratesmooth);
       
       // Store the result on disk
       //    if (append) logSink() << "Appending result to " << outfile << LogIO::POST;
@@ -3538,9 +3540,15 @@ casacore::Bool Calibrater::genericGatherAndSolve()
   // cases of "all" and "none"; there will be a need to extend this, but the
   // PolAverageTVILayerFactory that underlies this feature will also need to be extended
   // to make that possible
-  if (svc_p->corrcomb().contains("all")) {
-    //cerr << "Calibrater::genericGatherAndSolve(): Combining correlations!" << endl;
-      vi2org.addCorrCombine();
+  // gmoellen (2024-08-06): We now support 'stokes' (forms Stokes I) and 'parallel' (direct
+  //   statistical combo of parallel hands).  If one parallel-hand is flagged, 'stokes'
+  //   effectively flags both; 'parallel' will retain the unflagged parallel hand.
+  if (svc_p->corrcomb().contains("stokes") ||
+      svc_p->corrcomb().contains("parallel") ) {
+    //cerr << "Calibrater::genericGatherAndSolve(): Combining correlations: "
+    //	 << svc_p->corrcomb()
+    //	 << endl;
+    vi2org.addCorrCombine(svc_p->corrcomb());
   }
   //else {
   //    cerr << "Calibrater::genericGatherAndSolve(): Not combining correlations!" << endl;
@@ -5589,7 +5597,8 @@ Bool OldCalibrater::smooth(const String& infile,
 			   String& outfile,  // const Bool& append,
 			   const String& smoothtype,
 			   const Double& smoothtime,
-			   const String& fields)
+			   const String& fields,
+         const bool ratesmooth)
 {
 
   // TBD: support append?
@@ -5642,7 +5651,7 @@ Bool OldCalibrater::smooth(const String& infile,
 	fldidx=getFieldIdx(fields);
 
       // Delegate to SVC
-      svc->smooth(fldidx,smoothtype,smoothtime);
+      svc->smooth(fldidx,smoothtype,smoothtime,ratesmooth);
       
       // Store the result on disk
       //    if (append) logSink() << "Appending result to " << outfile << LogIO::POST;

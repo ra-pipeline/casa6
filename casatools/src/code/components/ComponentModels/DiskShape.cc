@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -212,7 +212,7 @@ DComplex DiskShape::visibility(const Vector<Double>& uvw,
   if (!nearAbs(_pa, 0.0)) {
     _rotateVis(u, v, cos(_pa), sin(_pa));
   }
-  return DComplex(_calcVis(u, v, C::pi * frequency/C::c), 0.0);
+  return DComplex(_calcVis(u, v, M_PI * frequency/C::c), 0.0);
 }
 
 void DiskShape::visibility(Matrix<DComplex>& scale,
@@ -245,7 +245,7 @@ void DiskShape::visibility(Vector<DComplex>& scale,
     spa = sin(_pa);
   }
 
-  const Double factor = C::pi * frequency/C::c;
+  const Double factor = M_PI * frequency/C::c;
   Double u, v;
   for (uInt i = 0; i < nSamples; i++) {
     u = uvw(0, i);
@@ -295,7 +295,7 @@ Bool DiskShape::ok() const {
            << LogIO::POST;
     return false;
   }
-  if (!near(_recipArea, 1.0/_area(), 2*C::dbl_epsilon)) {
+  if (!near(_recipArea, 1.0/_area(), 2*DBL_EPSILON)) {
     LogIO logErr(LogOrigin("DiskCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The disk shape does not have"
        << " unit area"
@@ -324,7 +324,7 @@ void DiskShape::_rotateVis(Double& u, Double& v,
 }
 
 Double DiskShape::_area() const {
-    return C::pi_4 * _majorAxis * _minorAxis; 
+    return M_PI_4 * _majorAxis * _minorAxis; 
 }
 
 Double DiskShape::_calcSample(const MDirection::MVType& compDirValue, 

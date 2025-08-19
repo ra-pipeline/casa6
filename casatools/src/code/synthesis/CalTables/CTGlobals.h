@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -38,7 +38,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 void smoothCT(NewCalTable ct,
 	      const casacore::String& smtype,
 	      const casacore::Double& smtime,
-	      casacore::Vector<casacore::Int> selfields);
+	      casacore::Vector<casacore::Int> selfields,
+		  const bool ratesmooth);
 
 // Extract time-dep scan and field id info from the specified casacore::MS,
 //   and assign them to the NewCalTable

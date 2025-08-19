@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -170,7 +170,7 @@ Bool SpectralFitter::fit(const Vector<Float> &spcVals,
 	Bool ok(false);
 	try {
 		ok = _fit.fit();
-	} catch (AipsError x) {
+	} catch (AipsError& x) {
 		msg = x.getMesg();
 		*_log << LogIO::WARN << msg << LogIO::POST;
 		return false;
@@ -349,7 +349,7 @@ Bool SpectralFitter::_prepareElems(const Bool fitGauss, const Bool fitPoly, cons
 		gSigma = (xVals(_startIndex+nQuart)-xVals(_endIndex-nQuart))/(2.0*GaussianSpectralElement::SigmaToFWHM);
 		if (gSigma<0.0)
 			gSigma *= -1.0;
-		gAmp = averDisp*(curveIntegral-polyIntegral)/(gSigma*sqrt(2.0*C::pi));
+		gAmp = averDisp*(curveIntegral-polyIntegral)/(gSigma*sqrt(2.0*M_PI));
 		gCentre = xVals(_startIndex) + (xVals(_endIndex) - xVals(_startIndex)) / 2.0;
 
 		// add the Gaussian element
@@ -414,12 +414,12 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 			gaussCentV  = params(1);
 			gaussSigmaV = params(2);
 			gaussFWHMV  = gaussSigmaV * GaussianSpectralElement::SigmaToFWHM;
-			gaussAreaV  = gaussAmpV * gaussSigmaV * sqrt(2.0*C::pi);
+			gaussAreaV  = gaussAmpV * gaussSigmaV * sqrt(2.0*M_PI);
 			gaussAmpE   = errors(0);
 			gaussCentE  = errors(1);
 			gaussSigmaE = errors(2);
 			gaussFWHME  = gaussSigmaE * GaussianSpectralElement::SigmaToFWHM;
-			gaussAreaE  = sqrt(C::pi) * sqrt(gaussAmpV*gaussAmpV*gaussSigmaE*gaussSigmaE + gaussSigmaV*gaussSigmaV*gaussAmpE*gaussAmpE);
+			gaussAreaE  = sqrt(M_PI) * sqrt(gaussAmpV*gaussAmpV*gaussSigmaE*gaussSigmaE + gaussSigmaV*gaussSigmaV*gaussAmpE*gaussAmpE);
 
 			//os << LogIO::NORMAL << "  Amplitude: " << String::toString(gaussAmpV) << "+-" << gaussAmpE << yStreamUnit << " centre: " << String::toString(gaussCentV) << "+-" << gaussCentE << xStreamUnit << " FWHM: " << String::toString(gaussFWHMV) << "+-" << gaussFWHME << xStreamUnit << LogIO::POST;
 			os << LogIO::NORMAL << "  Gauss amplitude: " << String::toString(gaussAmpV) << "+-" << gaussAmpE << yStreamUnit << LogIO::POST;

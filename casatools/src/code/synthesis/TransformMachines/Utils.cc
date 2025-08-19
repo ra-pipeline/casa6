@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -151,9 +151,9 @@ namespace casa{
     last = toLAST(epoch);
     Double LST   = last.get(Day).getValue();
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*M_PI;// Convert to Raidan
 
-    cout << "LST = " << LST << " " << LST/(2*C::pi) << endl;
+    cout << "LST = " << LST << " " << LST/(2*M_PI) << endl;
     
     HA = LST - RA;
   }

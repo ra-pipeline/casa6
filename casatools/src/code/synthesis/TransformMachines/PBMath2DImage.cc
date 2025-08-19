@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -1146,7 +1146,7 @@ void PBMath2DImage::updateJones(const CoordinateSystem& coords,
   xform(0,1) = -sin(pa);
   xform(1,0) = +sin(pa);
 
-  //  cout << "updateJones: position angle = " << 180.0*pa/C::pi << endl;
+  //  cout << "updateJones: position angle = " << 180.0*pa/M_PI << endl;
 
   IPosition desiredShape(shape);
   desiredShape(2)=reJonesImage_p->shape()(2);

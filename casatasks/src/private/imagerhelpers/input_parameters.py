@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import os
 import math
 import shutil
@@ -15,16 +14,13 @@ from typing import Tuple
 import filecmp
 
 
-from casatasks.private.casa_transition import is_CASA6
+from casatools import synthesisutils
+from casatools import table, ms, synthesisutils, quanta
+from casatools import calibrater
+from casatasks import casalog
+from casatasks.private.mslisthelper import check_mslist
+from casatasks.private.mslisthelper import sort_mslist
 
-if is_CASA6:
-    from casatools import synthesisutils
-    from casatools import table, ms, synthesisutils, quanta
-    from casatasks import casalog
-else:
-    from taskinit import *
-
-    synthesisutils = casac.synthesisutils
 
 """
 A set of helper functions for the tasks  tclean
@@ -39,12 +35,16 @@ Summary...
 ######################################################
 
 
-
 class ImagerParameters:
     def __init__(
         self,
-        ## Data Selection
+        # Input Data: what gets in
         msname="",
+        # Output Data: what goes out
+        imagename="",
+        # The remaining parameters are Control Parameters:
+        # they control How what gets in goes out
+        # Data Selection
         field="",
         spw="",
         timestr="",
@@ -54,15 +54,14 @@ class ImagerParameters:
         obs="",
         state="",
         datacolumn="corrected",
-        ## Image Definition
-        imagename="",
+        # Image Definition
         imsize=[1, 1],
         cell=[10.0, 10.0],
         phasecenter="",
         stokes="I",
         projection="SIN",
         startmodel="",
-        ## Spectral Parameters
+        # Spectral Parameters
         specmode="mfs",
         reffreq="",
         nchan=1,
@@ -76,7 +75,7 @@ class ImagerParameters:
         interpolation="nearest",
         perchanweightdensity=False,
         gridder="standard",
-        #                 ftmachine='gridft',
+        # ftmachine='gridft',
         facets=1,
         chanchunks=1,
         wprojplanes=1,
@@ -93,9 +92,11 @@ class ImagerParameters:
         computepastep=360.0,
         rotatepastep=360.0,
         pointingoffsetsigdev=[30.0, 30.0],
+        # Normalizer group
         pblimit=0.01,
         normtype="flatnoise",
         psfcutoff=0.35,
+        makesingledishnormalizer=False,
         outlierfile="",
         restart=True,
         weighting="natural",
@@ -119,14 +120,14 @@ class ImagerParameters:
         nterms=1,
         scalebias=0.0,
         restoringbeam=[],
-        #                 mtype='default',
+        # mtype='default',
         usemask="user",
         mask="",
         pbmask=0.0,
         maskthreshold="",
         maskresolution="",
         nmask=0,
-        #                 autoadjust=False,
+        # autoadjust=False,
         sidelobethreshold=5.0,
         noisethreshold=3.0,
         lownoisethreshold=3.0,
@@ -141,32 +142,34 @@ class ImagerParameters:
         fastnoise=True,
         fusedthreshold=0.0,
         largestscale=-1,
-        #                 usescratch=True,
-        #                 readonly=True,
+        # usescratch=True,
+        # readonly=True,
+        calcres=True,
+        calcpsf=True,
         savemodel="none",
         parallel=False,
         workdir="",
-        ## CFCache params
+        # CFCache params
         cflist=[],
-        ## single-dish imaging params
+        # single-dish imaging params
         gridfunction="SF",
         convsupport=-1,
         truncate="-1",
         gwidth="-1",
         jwidth="-1",
         pointingcolumntouse="direction",
+        convertfirst="never",
         minweight=0.0,
         clipminmax=False,
     ):
+
         self.allparameters = dict(locals())
-        ############TESTOO for debugging Felipe's crash
-        # params_str=pprint.pformat(self.allparameters)
-        # casalog.post('ALLPARAMS : ' + params_str, 'WARN', 'CAS-9386-DEBUG')
-        ################################################
         del self.allparameters["self"]
+
         self.defaultKey = "0"
-        ## Selection params. For multiple MSs, all are lists.
-        ## For multiple nodes, the selection parameters are modified inside PySynthesisImager
+        # ---- Selection params. For multiple MSs, all are lists.
+        # For multiple nodes, the selection parameters are modified inside
+        # PySynthesisImager
         self.allselpars = {
             "msname": msname,
             "field": field,
@@ -180,109 +183,131 @@ class ImagerParameters:
             "datacolumn": datacolumn,
             "savemodel": savemodel,
         }
-        #                           'usescratch':usescratch, 'readonly':readonly}
-
-        ## Imaging/deconvolution parameters
-        ## The outermost dictionary index is image field.
-        ## The '0' or main field's parameters come from the task parameters
-        ## The outlier '1', '2', ....  parameters come from the outlier file
+        # ---- Imaging/deconvolution parameters
+        # The outermost dictionary index is image field.
+        # The '0' or main field's parameters come from the task parameters
+        # The outlier '1', '2', ....  parameters come from the outlier file
         self.outlierfile = outlierfile
-        ## Initialize the parameter lists with the 'main' or '0' field's parameters
-        ######### Image definition
+        # Initialize the parameter lists with the 'main' or '0' field's
+        # parameters
+        # ---- Image definition
         self.allimpars = {
             self.defaultKey: {
+                # Image
                 "imagename": imagename,
                 "nchan": nchan,
                 "imsize": imsize,
                 "cell": cell,
                 "phasecenter": phasecenter,
                 "stokes": stokes,
+                # Frequency axis
                 "specmode": specmode,
                 "start": start,
                 "width": width,
                 "veltype": veltype,
                 "nterms": nterms,
                 "restfreq": restfreq,
+                # Output frame
                 "outframe": outframe,
                 "reffreq": reffreq,
                 "sysvel": sysvel,
                 "sysvelframe": sysvelframe,
+                # Projection
                 "projection": projection,
+                # Deconvolution
                 "restart": restart,
                 "startmodel": startmodel,
                 "deconvolver": deconvolver,
             }
         }
-        ######### Gridding
+        # ---- Gridding
         self.allgridpars = {
             self.defaultKey: {
                 "gridder": gridder,
+                # aterm group
                 "aterm": aterm,
                 "psterm": psterm,
                 "mterm": mterm,
                 "wbawp": wbawp,
+                # cfcache group
                 "cfcache": cfcache,
                 "usepointing": usepointing,
                 "dopbcorr": dopbcorr,
+                # conjbeams group
                 "conjbeams": conjbeams,
                 "computepastep": computepastep,
+                #
                 "rotatepastep": rotatepastep,  #'mtype':mtype, # 'weightlimit':weightlimit,
                 "pointingoffsetsigdev": pointingoffsetsigdev,
+                # facets group
                 "facets": facets,
                 "chanchunks": chanchunks,
+                # interpolation group
                 "interpolation": interpolation,
                 "wprojplanes": wprojplanes,
+                # deconvolver group
                 "deconvolver": deconvolver,
                 "vptable": vptable,
-                ## single-dish specific
+                "imagename": imagename,
+                # single-dish specific parameters
+                # ---- spatial coordinates
+                "pointingcolumntouse": pointingcolumntouse,
+                "convertfirst": convertfirst,
+                # ---- convolution function
                 "convfunc": gridfunction,
                 "convsupport": convsupport,
+                # ---- truncate group
                 "truncate": truncate,
                 "gwidth": gwidth,
                 "jwidth": jwidth,
+                # ---- minweight group
                 "minweight": minweight,
                 "clipminmax": clipminmax,
-                "imagename": imagename,
             }
         }
-        ######### weighting
-        rmode = "none"
-        if weighting == "briggsabs":
-            rmode = "abs"
-            weighting = "briggs"
-        elif weighting == "briggs":
-            rmode = "norm"
-        elif weighting == "briggsbwtaper":
-            rmode = "bwtaper"
-            weighting = "briggs"
-        self.weightpars = {
-            "type": weighting,
-            "rmode": rmode,
-            "robust": robust,
-            "noise": noise,
-            "npixels": npixels,
-            "uvtaper": uvtaper,
-            "multifield": mosweight,
-            "usecubebriggs": perchanweightdensity,
-        }
+        # ---- Weighting
+        if True:  # Compute rmode and self.weightpars
+            rmode = "none"
+            if weighting == "briggsabs":
+                rmode = "abs"
+                weighting = "briggs"
+            elif weighting == "briggs":
+                rmode = "norm"
+            elif weighting == "briggsbwtaper":
+                rmode = "bwtaper"
+                weighting = "briggs"
 
-        ######### Normalizers ( this is where flat noise, flat sky rules will go... )
+            self.weightpars = {
+                "type": weighting,
+                "rmode": rmode,
+                "robust": robust,
+                "noise": noise,
+                "npixels": npixels,
+                "uvtaper": uvtaper,
+                "multifield": mosweight,
+                "usecubebriggs": perchanweightdensity,
+            }
+        # ---- Normalizers ( this is where flat noise, flat sky rules will go... )
         self.allnormpars = {
-            self.defaultKey: {  #'mtype': mtype,
+            self.defaultKey: {
+                # pblimit group
                 "pblimit": pblimit,
                 "nterms": nterms,
                 "facets": facets,
+                # normtype group
                 "normtype": normtype,
                 "workdir": workdir,
+                # deconvolver group
                 "deconvolver": deconvolver,
                 "imagename": imagename,
                 "restoringbeam": restoringbeam,
                 "psfcutoff": psfcutoff,
+                "makesingledishnormalizer": makesingledishnormalizer,
+                "calcres": calcres,
+                "calcpsf": calcpsf,
             }
         }
-
-        ######### Deconvolution
-
+        # ---- Deconvolution
         self.alldecpars = {
             self.defaultKey: {
                 "id": 0,
@@ -320,8 +345,7 @@ class ImagerParameters:
                 "fullsummary": fullsummary,
             }
         }
-
-        ######### Iteration control.
+        # ---- Iteration control
         self.iterpars = {
             "niter": niter,
             "cycleniter": cycleniter,
@@ -336,22 +360,17 @@ class ImagerParameters:
             "nmajor": nmajor,
             "fullsummary": fullsummary,
         }
-
-        ######### CFCache params.
+        # ---- CFCache params
         self.cfcachepars = {"cflist": cflist}
-
-        ######### parameters that may be internally modified for savemodel behavior
+        # ---- Parameters that may be internally modified for savemodel behavior
         self.inpars = {
             "savemodel": savemodel,
             "interactive": interactive,
             "nsigma": nsigma,
             "usemask": usemask,
         }
-
-        # self.reusename=reuse
-
-        ## List of supported parameters in outlier files.
-        ## All other parameters will default to the global values.
+        # ---- List of supported parameters in outlier files.
+        # All other parameters will default to the global values.
         self.outimparlist = [
             "imagename",
             "nchan",
@@ -367,13 +386,20 @@ class ImagerParameters:
         ]
         self.outgridparlist = ["gridder", "deconvolver", "wprojplanes"]
         self.outweightparlist = []
-        self.outdecparlist = ["deconvolver", "startmodel", "nterms", "usemask", "mask"]
+        self.outdecparlist = [
+            "deconvolver",
+            "startmodel",
+            "nterms",
+            "usemask",
+            "mask",
+        ]
         self.outnormparlist = ["deconvolver", "weightlimit", "nterms"]
-        #        self.outnormparlist=['imagename','mtype','weightlimit','nterms']
 
         ret = self.checkParameters(parallel)
         if ret == False:
-            casalog.post("Found errors in input parameters. Please check.", "WARN")
+            casalog.post(
+                "Found errors in input parameters. Please check.", "WARN"
+            )
 
         self.printParameters()
 
@@ -476,13 +502,17 @@ class ImagerParameters:
                 self.allnormpars[immod]["imagename"] = self.allimpars[immod][
                     "imagename"
                 ]
-                self.alldecpars[immod]["imagename"] = self.allimpars[immod]["imagename"]
+                self.alldecpars[immod]["imagename"] = self.allimpars[immod][
+                    "imagename"
+                ]
                 self.allgridpars[immod]["imagename"] = self.allimpars[immod][
                     "imagename"
                 ]
                 self.iterpars["allimages"][immod] = {
                     "imagename": self.allimpars[immod]["imagename"],
-                    "multiterm": (self.alldecpars[immod]["deconvolver"] == "mtmfs"),
+                    "multiterm": (
+                        self.alldecpars[immod]["deconvolver"] == "mtmfs"
+                    ),
                 }
 
             ## Integers need to be NOT numpy versions.
@@ -496,14 +526,11 @@ class ImagerParameters:
         except Exception as exc:
             if len(errs) > 0:
                 # errs string indicates that maybe this exception was our fault, indicate as such and provide the errs string to the user
-                if is_CASA6:
-                    raise Exception(
-                        "Parameter Errors : \n{}\nThese errors may have caused the '{}'".format(
-                            errs, type(exc)
-                        )
+                raise Exception(
+                    "Parameter Errors : \n{}\nThese errors may have caused the '{}'".format(
+                        errs, type(exc)
                     )
-                else:
-                    raise Exception("Parameter Errors : \n{}".format(errs))
+                )
             else:
                 # something unforseen happened, just re-throw the exception
                 raise
@@ -529,10 +556,79 @@ class ImagerParameters:
             # casalog.post("Already in correct format")
             return errs
 
+        # print("allselpars=",self.allselpars)
         # msname, field, spw, etc must all be equal-length lists of strings, or all except msname must be of length 1.
         if not "msname" in self.allselpars:
             errs = errs + "MS name(s) not specified"
         else:
+            if type(self.allselpars["msname"]) == list:
+                # (timesortedvislist, times) = sort_mslist(self.allselpars['msname'])
+                (timesortedvislist, times, newindex) = self.mslist_timesorting(
+                    self.allselpars["msname"]
+                )
+                if timesortedvislist != self.allselpars["msname"]:
+                    self.allselpars["msname"] = timesortedvislist
+                    casalog.post(
+                        "Sorting the vis list by time. The new vis list:"
+                        + str(self.allselpars["msname"])
+                    )
+                    for selp in [
+                        "spw",
+                        "field",
+                        "timestr",
+                        "uvdist",
+                        "antenna",
+                        "scan",
+                        "obs",
+                        "state",
+                    ]:
+                        if type(self.allselpars[selp]) == list and len(
+                            self.allselpars[selp]
+                        ) == len(newindex):
+                            self.allselpars[selp] = [
+                                self.allselpars[selp][i] for i in newindex
+                            ]
+
+                # msdiff = check_mslist(self.allselpars['msname'], ignore_tables=['SORTED_TABLE', 'ASDM*'])
+                msdiff = check_mslist(
+                    self.allselpars["msname"],
+                    ignore_tables=["SORTED_TABLE", "ASDM*"],
+                    testcontent=False,
+                )
+
+                # Only call this if vis == list and there is mismatch in wtspec columns
+                # Maybe expanded for other checks later...
+                if msdiff != {}:
+                    # print("MS diff===",msdiff)
+                    noWtspecmslist = []
+                    for msfile, diff_info in msdiff.items():
+                        # check Main
+                        if "Main" in diff_info:
+                            for diffkey in diff_info["Main"]:
+                                if (
+                                    diffkey == "missingcol_a"
+                                    or diffkey == "missingcol_b"
+                                ):
+                                    if (
+                                        "WEIGHT_SPECTRUM"
+                                        in diff_info["Main"]["missingcol_a"]
+                                        and self.allselpars["msname"][0]
+                                        not in noWtspecmslist
+                                    ):
+                                        noWtspecmslist.append(
+                                            self.allselpars["msname"][0]
+                                        )
+                                    if (
+                                        "WEIGHT_SPECTRUM"
+                                        in diff_info["Main"]["missingcol_b"]
+                                        and msfile not in noWtspecmslist
+                                    ):
+                                        noWtspecmslist.append(msfile)
+                                        # repalce this by addwtspec(list_of_ms_withoutWtSpec)
+                                        # self.checkmsforwtspec`
+                    if noWtspecmslist != []:
+                        # print ("OK addwtspec to "+str(noWtspecmslist))
+                        self.addwtspec(noWtspecmslist)
 
             selkeys = self.allselpars.keys()
 
@@ -544,8 +640,16 @@ class ImagerParameters:
             # Check that all are the same length as nvis
             # If not, and if they're single, replicate them nvis times
             nvis = len(self.allselpars["msname"])
+
+            if nvis == 0:
+                errs = errs + "Input MS list is empty"
+                return errs
+
             for par in selkeys:
-                if len(self.allselpars[par]) > 1 and len(self.allselpars[par]) != nvis:
+                if (
+                    len(self.allselpars[par]) > 1
+                    and len(self.allselpars[par]) != nvis
+                ):
                     errs = (
                         errs
                         + str(par)
@@ -557,7 +661,9 @@ class ImagerParameters:
                 else:  # Replicate them nvis times if needed.
                     if len(self.allselpars[par]) == 1:
                         for ms in range(1, nvis):
-                            self.allselpars[par].append(self.allselpars[par][0])
+                            self.allselpars[par].append(
+                                self.allselpars[par][0]
+                            )
 
             # Now, all parameters are lists of strings each of length 'nvis'.
             # Put them into separate dicts per MS.
@@ -574,7 +680,6 @@ class ImagerParameters:
                 synu.done()
 
             # casalog.post(selparlist)
-
             self.allselpars = selparlist
 
         return errs
@@ -592,7 +697,9 @@ class ImagerParameters:
             outlierpars, parseerrors = self.parseOutlierFile(self.outlierfile)
             if parallel:
                 casalog.post("CALLING checkParallelMFMixModes...")
-                errs = self.checkParallelMFMixedModes(self.allimpars, outlierpars)
+                errs = self.checkParallelMFMixedModes(
+                    self.allimpars, outlierpars
+                )
                 if len(errs):
                     return errs
 
@@ -646,7 +753,9 @@ class ImagerParameters:
             if inpname.count("/"):
                 splitname = inpname.split("/")
                 prefix = splitname[len(splitname) - 1]
-                dirname = inpname[0 : len(inpname) - len(prefix)]  # has '/' at end
+                dirname = inpname[
+                    0 : len(inpname) - len(prefix)
+                ]  # has '/' at end
                 if not os.path.exists(dirname):
                     casalog.post("Making directory : " + dirname, "INFO")
                     os.mkdir(dirname)
@@ -686,18 +795,22 @@ class ImagerParameters:
                 if self.iterpars["interactive"] == False:
                     self.iterpars["cycleniter"] = self.iterpars["niter"]
                 else:
-                    self.iterpars["cycleniter"] = min(self.iterpars["niter"], 100)
+                    self.iterpars["cycleniter"] = min(
+                        self.iterpars["niter"], 100
+                    )
 
             # saving model is done separately outside of iter. control for interactive clean and or automasking cases
 
-            if self.iterpars['savemodel']!='none':
-                if self.iterpars['interactive']==True or self.alldecpars['0']['usemask']=='auto-multithresh' or \
-                   self.alldecpars['0']['nsigma']>0.0:
-                   self.iterpars['savemodel']='none' 
-                   for visid in self.allselpars:  
-                      self.allselpars[visid]['readonly']=True
-                      self.allselpars[visid]['usescratch']=False
-
+            if self.iterpars["savemodel"] != "none":
+                if (
+                    self.iterpars["interactive"] == True
+                    or self.alldecpars["0"]["usemask"] == "auto-multithresh"
+                    or self.alldecpars["0"]["nsigma"] > 0.0
+                ):
+                    self.iterpars["savemodel"] = "none"
+                    for visid in self.allselpars:
+                        self.allselpars[visid]["readonly"] = True
+                        self.allselpars[visid]["usescratch"] = False
 
         return errs
 
@@ -770,7 +883,9 @@ class ImagerParameters:
                     tempnormpar[parpair[0]] = parpair[1]
                     usepar = True
                 if usepar == False:
-                    casalog.post("Ignoring unknown parameter pair : " + oneline)
+                    casalog.post(
+                        "Ignoring unknown parameter pair : " + oneline
+                    )
 
         if len(errs) == 0:
             returnlist.append(
@@ -784,13 +899,17 @@ class ImagerParameters:
             )
 
         ## Extra parsing for a few parameters.
-        returnlist = self.evalToTarget(returnlist, "impars", "imsize", "intvec")
+        returnlist = self.evalToTarget(
+            returnlist, "impars", "imsize", "intvec"
+        )
         returnlist = self.evalToTarget(returnlist, "impars", "nchan", "int")
         returnlist = self.evalToTarget(returnlist, "impars", "cell", "strvec")
         returnlist = self.evalToTarget(returnlist, "impars", "nterms", "int")
         returnlist = self.evalToTarget(returnlist, "decpars", "nterms", "int")
         returnlist = self.evalToTarget(returnlist, "normpars", "nterms", "int")
-        returnlist = self.evalToTarget(returnlist, "gridpars", "wprojplanes", "int")
+        returnlist = self.evalToTarget(
+            returnlist, "gridpars", "wprojplanes", "int"
+        )
         #        returnlist = self.evalToTarget( returnlist, 'impars', 'reffreq', 'strvec' )
 
         # casalog.post(returnlist)
@@ -818,7 +937,8 @@ class ImagerParameters:
                     globalpars[fld][subparkey][parname] = val_e
         except:
             casalog.post(
-                'Cannot evaluate outlier field parameter "' + parname + '"', "ERROR"
+                'Cannot evaluate outlier field parameter "' + parname + '"',
+                "ERROR",
             )
 
         return globalpars
@@ -846,7 +966,9 @@ class ImagerParameters:
                 else ("./" + imagename[0 : len(imagename) - len(prefix)])
             )  # has '/' at end
 
-        inamelist = [fn for fn in os.listdir(dirname) if any([fn.startswith(prefix)])]
+        inamelist = [
+            fn for fn in os.listdir(dirname) if any([fn.startswith(prefix)])
+        ]
 
         if len(inamelist) == 0:
             newimagename = dirname[2:] + prefix
@@ -892,7 +1014,9 @@ class ImagerParameters:
         for immod in inpnamelist.keys():
             prefix = prefixes[immod]
             inamelist = [
-                fn for fn in os.listdir(dirnames[immod]) if any([fn.startswith(prefix)])
+                fn
+                for fn in os.listdir(dirnames[immod])
+                if any([fn.startswith(prefix)])
             ]
             nlen = len(prefix)
 
@@ -901,7 +1025,14 @@ class ImagerParameters:
             else:
                 locmax = 1
 
-            cleanext = [".image", ".residual", ".model", ".psf", ".sumwt", ".tt0"]
+            cleanext = [
+                ".image",
+                ".residual",
+                ".model",
+                ".psf",
+                ".sumwt",
+                ".tt0",
+            ]
             incremented = False
             for iname in inamelist:
                 rootname, ext = os.path.splitext(iname)
@@ -933,7 +1064,10 @@ class ImagerParameters:
                 newimagenamelist[immod] = inpnamelist[immod]
             else:
                 newimagenamelist[immod] = (
-                    dirnames[immod][2:] + prefixes[immod] + "_" + str(maxid + 1)
+                    dirnames[immod][2:]
+                    + prefixes[immod]
+                    + "_"
+                    + str(maxid + 1)
                 )
 
         #        casalog.post('Input : ',  inpnamelist)
@@ -963,7 +1097,9 @@ class ImagerParameters:
         casalog.post("outlierpars=={}".format(outlierpars))
         mainspecmode = allimpars["0"]["specmode"]
         mainnchan = allimpars["0"]["nchan"]
-        casalog.post("mainspecmode={} mainnchan={}".format(mainspecmode, mainnchan))
+        casalog.post(
+            "mainspecmode={} mainnchan={}".format(mainspecmode, mainnchan)
+        )
         cubeoutlier = False
         contoutlier = False
         isnchanmatch = True
@@ -991,6 +1127,82 @@ class ImagerParameters:
                 errmsg = "Mixed continuum and cube mode for multifields is currently not supported for parallel mode"
         errs = errmsg
         return errs
+
+    def checkmsforwtspec(self):
+        """check if WEIGHT_SPECTRUM column exist when
+        a list of vis is given. Add the column for an MS
+        which does not have one if other MSs have the column.
+        This is a workaround for the issue probably in Vi/VB2
+        not handling the state change for the optional column
+        when dealing with multiples MSs
+        """
+        mycb = calibrater()
+        mytb = table()
+        haswtspec = False
+        mswithnowtspec = []
+        nms = 1
+        if type(self.allselpars["msname"]) == list:
+            nms = len(self.allselpars["msname"])
+
+        if nms > 1:
+            for inms in self.allselpars["msname"]:
+                mytb.open(inms)
+                cols = mytb.colnames()
+                mytb.close()
+                if "WEIGHT_SPECTRUM" in cols:
+                    haswtspec = True
+                else:
+                    mswithnowtspec.append(inms)
+            if haswtspec and len(mswithnowtspec) > 0:
+                casalog.post(
+                    "Some of the MSes donot have WEIGHT_SPECTRUM while some other do."
+                    + " Automatically adding the column and initialize for those don't to avoid a process failure.",
+                    "WARN",
+                )
+                for inms in mswithnowtspec:
+                    mycb.open(inms, addcorr=False, addmodel=False)
+                    mycb.initweights(wtmode="weight", dowtsp=True)
+                    mycb.close()
+        # noOp for nms==1
+
+    def mslist_timesorting(self, mslist):
+        """
+        wrapper for mslisthelper.sort_mslist to get a sorting order w.r.t the original
+        """
+        (thenewmslist, times) = sort_mslist(mslist)
+        theindex = []
+        for vnew in thenewmslist:
+            for vold in mslist:
+                if vnew == vold:
+                    theindex.append(mslist.index(vnew))
+        return (thenewmslist, times, theindex)
+
+    def addwtspec(self, mslist):
+        """
+        Add the column for an MS which does not have one if other MSs have the column.
+        This is a workaround for the issue probably in Vi/VB2
+        not handling the state change for the optional column
+        when dealing with multiples MSs
+        """
+        mycb = calibrater()
+
+        if len(mslist) > 0:
+            casalog.post(
+                "Some of the MSes donot have WEIGHT_SPECTRUM while some other do."
+                + " Automatically adding the column and initialize using the existing WEIGHT column for those don't to avoid a process failure.",
+                "WARN",
+            )
+            casalog.post(
+                "Adding WEIGHT_SPECTRUM in the following MS(s): "
+                + str(mslist),
+                "WARN",
+            )
+            for inms in mslist:
+                mycb.open(inms, addcorr=False, addmodel=False)
+                mycb.initweights(wtmode="weight", dowtsp=True)
+                mycb.close()
+        mycb.done()
+        # noOp for len(mlist) ==0
 
     ############################
 
@@ -1049,7 +1261,9 @@ def saveparams2last(func=None, multibackup=True):
             backupoldfile(outfile)
         with open(outfile, "w") as _f:
             for _i in range(len(byIndex)):
-                _f.write("%-20s = %s\n" % (byIndex[_i], repr(params[byIndex[_i]])))
+                _f.write(
+                    "%-20s = %s\n" % (byIndex[_i], repr(params[byIndex[_i]]))
+                )
             _f.write("#" + func.__name__ + "( ")
             for _i in range(len(byIndex)):
                 _f.write("%s=%s" % (byIndex[_i], repr(params[byIndex[_i]])))

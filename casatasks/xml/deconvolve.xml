@@ -95,12 +95,10 @@
       <value type="string"/>
     </param>
 
-    <!-- TODO in CAS-13570: fix mtmfs description and allow mtmfs value once test_multirun_mtmfs3x passes -->
-    <!-- TODO in CAS-13570: fix asp description and allow asp value once asp is working -->
     <param type="string" name="deconvolver">
-      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes)</shortdescription>
-      <!-- <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)</shortdescription> -->
-      <description>Name of minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes)
+      <!-- ><shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes)</shortdescription> -->
+      <shortdescription>Minor cycle algorithm (hogbom,clark,multiscale,mtmfs,mem,clarkstokes,asp)</shortdescription>
+      <description>Name of minor cycle algorithm (hogbom,clark,multiscale,mem,clarkstokes,asp)
 
                         Each of the following algorithms operate on residual images and psfs
                         from the gridder and produce output model and restored images.
@@ -152,16 +150,19 @@
                                 (Note : This MEM implementation is not very robust.
                                              Improvements will be made in the future.)
 
-                        mtmfs : This deconvolver currently has incorrect end-of-minor-cycle residual
-                              calculations and is therefore disabled. Please choose a different
-                              deconvolver.
-
-                        asp : This deconvolver is not currently considered reliable when used with
-                              task deconvolve and is therefore disabled. Please choose a different
-                              deconvolver.
-
-
-
+                       	mtmfs : Multi-term (Multi Scale) Multi-Frequency Synthesis [Rau and Cornwell, 2011]
+                                       - Smooth each Taylor residual image to multiple scale sizes
+                                       - Solve a NTxNT system of equations per scale size to compute
+                                         Taylor coefficients for components at all locations
+                                       - Compute gradient chi-square and pick the Taylor coefficients
+                                          and scale size at the location with maximum reduction in
+                                          chi-square
+                                       - Add multi-scale components to each Taylor-coefficient
+                                         model image
+                                       - Subtract scaled,smoothed,shifted PSF (within a small patch size
+                                         per scale) from all smoothed Taylor residual images
+                                       - Repeat from step 2
+					     
       </description>
       <value type="string">hogbom</value>
       <allowed kind="enum">
@@ -171,9 +172,9 @@
         <value>clark_exp</value>
         <value>clarkstokes_exp</value>
         <value>multiscale</value>
-        <!-- <value>mtmfs</value> -->
+        <value>mtmfs</value>
         <value>mem</value>
-        <!-- <value>asp</value> -->
+        <value>asp</value>
 
       </allowed>
     </param>
@@ -201,8 +202,7 @@
       <value type="intVec"/>
     </param>
 
-    <!-- TODO in CAS-13570: uncomment once test_multirun_mtmfs3x passes -->
-    <!-- <param subparam="true" name="nterms" type="int">
+    <param subparam="true" name="nterms" type="int">
       <shortdescription>Number of Taylor coefficients in the spectral model</shortdescription>
       <description>Number of Taylor coefficients in the spectral model
 
@@ -249,7 +249,7 @@
 
       </description>
       <value type="int">2</value>
-    </param> -->
+    </param>
 
     <param type="double" name="smallscalebias" subparam="true">
       <shortdescription>Biases the scale selection when using multi-scale or mtmfs deconvolvers </shortdescription>
@@ -268,7 +268,7 @@
     </param>
 
     <!-- TODO in CAS-13570: uncomment once asp is working -->
-    <!-- <param type="double" name="fusedthreshold" subparam="true">
+    <param type="double" name="fusedthreshold" subparam="true">
      <shortdescription>Threshold for triggering Hogbom Clean </shortdescription>
      <description> Threshold for triggering Hogbom Clean (number in units of Jy)
 
@@ -289,10 +289,10 @@
 
       </description>
       <value type="double">0.0</value>
-    </param> -->
+    </param>
 
     <!-- TODO in CAS-13570: uncomment once asp is working -->
-    <!-- <param type="int" name="largestscale" subparam="true">
+    <param type="int" name="largestscale" subparam="true">
      <shortdescription>Largest scale allowed for the Asp Clean deconvolver</shortdescription>
      <description> Largest scale (in pixels) allowed for the initial guess for the Asp Clean deconvolver.
 
@@ -310,7 +310,7 @@
 
       </description>
       <value type="int">-1</value>
-    </param> -->
+    </param>
 
 
     <param type="bool" name="restoration">
@@ -752,17 +752,15 @@
           <default param="scales"><value type="intVec"/></default>
           <default param="smallscalebias"><value>0.0</value></default>
         </equals>
-        <!-- TODO in CAS-13570: uncomment once test_multirun_mtmfs3x passes -->
-        <!-- <equals type="string" value="mtmfs">
+        <equals type="string" value="mtmfs">
           <default param="scales"><value type="intVec"/></default>
           <default param="nterms"><value type="int">2</value></default>
           <default param="smallscalebias"><value>0.0</value></default>
-        </equals> -->
-        <!-- TODO in CAS-13570: uncomment once asp is working -->
-        <!-- <equals type="string" value="asp">
+        </equals>
+        <equals type="string" value="asp">
           <default param="fusedthreshold"><value>0.0</value></default>
           <default param="largestscale"><value>-1</value></default>
-        </equals> -->
+        </equals>
       </when>
 
       <when param="restoration">

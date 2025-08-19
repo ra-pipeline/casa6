@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -1027,7 +1027,7 @@ void VisCalSolver2::optStepSize2() {
        << optfactor << " "
        << x2 << " "
        << "(" << min(amplitude(lastPar())) << ") "
-       << max(amplitude(dpar())/amplitude(lastPar()))*180.0/C::pi << " ";
+       << max(amplitude(dpar())/amplitude(lastPar()))*180.0/M_PI << " ";
   */
 
 
@@ -1041,7 +1041,7 @@ void VisCalSolver2::optStepSize2() {
     dpar()*=Complex(optfactor);
 
   /*
-  cout << max(amplitude(dpar())/amplitude(lastPar()))*180.0/C::pi
+  cout << max(amplitude(dpar())/amplitude(lastPar()))*180.0/M_PI
        << endl;
   */
 }

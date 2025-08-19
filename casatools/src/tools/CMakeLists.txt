@@ -52,9 +52,12 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     STRING "Choose the type of build." FORCE)
 endif()
 
-# Set C++ standard to c++11
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+message (STATUS "CMAKE_CXX_STANDARD ${CMAKE_CXX_STANDARD}")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
+message (STATUS "CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS}")
+
 
 ## Set definitions global to the whole project
 add_definitions(-DCASACORE_NEEDS_RETHROW)
@@ -87,7 +90,6 @@ set(CASATOOLS_MINOR "${CMAKE_PROJECT_VERSION_MINOR}")
 set(CASATOOLS_PATCH "${CMAKE_PROJECT_VERSION_PATCH}")
 set(CASATOOLS_FEATURE "${CMAKE_PROJECT_VERSION_TWEAK}")
 set(CASA_VERSION_STRING "${CMAKE_PROJECT_VERSION}")
-configure_file("${CMAKE_SOURCE_DIR}/utils/toolversion.h.in" "${CMAKE_SOURCE_DIR}/utils/toolversion.h" @ONLY)
 
 # Rpath option
 option(ENABLE_RPATH "Include rpath in shared libraries and executables" YES)
@@ -156,6 +158,7 @@ set(casatools_all_components
   imagemetadata  
   mstransformer
   synthesisimager
+  wvr
 )
 
 # For each tool get the sources and adds them to the preliminary casatools sources

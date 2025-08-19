@@ -1357,6 +1357,8 @@ protected:
 	casacore::uInt smoothBin_p = 3;
 	casacore::uInt smoothmode_p = MSTransformations::plainSmooth;
 	casacore::Vector<casacore::Float> smoothCoeff_p;
+	// List of SPW to transform when performing Hanning smooth. If empty then it means smooth all
+	std::vector<int> smooth_spw_p;
 
 	// Frequency specification parameters
 	casacore::String mode_p;

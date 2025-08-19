@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -86,8 +86,8 @@ namespace casa{
     Int convSampling=getOversampling(*psTerm_p,*wTerm_p,*aTerm_p);
 
     //phase gradient per pixel to apply
-    pixFieldGrad_p(0) = -pixFieldGrad_p(0)*2.0*C::pi/Double(nx_p)/Double(convSampling);
-    pixFieldGrad_p(1) = -pixFieldGrad_p(1)*2.0*C::pi/Double(ny_p)/Double(convSampling);
+    pixFieldGrad_p(0) = -pixFieldGrad_p(0)*2.0*M_PI/Double(nx_p)/Double(convSampling);
+    pixFieldGrad_p(1) = -pixFieldGrad_p(1)*2.0*M_PI/Double(ny_p)/Double(convSampling);
 
     return pixFieldGrad_p;
   }
