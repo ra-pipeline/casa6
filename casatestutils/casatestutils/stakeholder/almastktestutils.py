@@ -7,6 +7,7 @@
 """
 import ast
 import copy
+import glob
 import json
 import numpy
 import os
@@ -657,8 +658,18 @@ def generate_fidicial_metric_json(metricfilelist, metric_keys_json, casa_version
                 #with open(metric_keys_json, 'r') as fkeys:
                 #    metrickeys = json.load(fkeys)
                 for im_key in metrickeys:
-                    subim_key = f"{im_key[4:]}_dict" if im_key.startswith('exp_') else f"{im_key}_dict" # remove exp_ from the key
-                    main_content[im_key] = {}
+                    if im_key.endswith('_dict'):
+                        if not im_key[4:] in metricdict[testname]:
+                            metric_value = None
+                            print(f"Image key {im_key[4:]} not found in {metricfile}. Initializing to None.")
+                        else:
+                            stats_key = f"{im_key[4:]}" if im_key.startswith('exp_') else f"{im_key}" 
+                            metric_value = metricdict[testname][stats_key]
+                        main_content[im_key] = metric_value
+                    else:
+                        subim_key = f"{im_key[4:]}_dict" if im_key.startswith('exp_') else f"{im_key}_dict" # remove exp_ from the key
+                        main_content[im_key] = {}
+
                     for metrickey in metrickeys[im_key]:
                         if not metrickey in metricdict[testname][subim_key]:
                             metric_value = None
