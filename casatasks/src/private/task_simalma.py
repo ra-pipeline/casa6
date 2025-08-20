@@ -21,6 +21,7 @@ def simalma(
     antennalist=None,
     hourangle=None, 
     totaltime=None,
+    correlator=None,
     ###
     tpnant = None,
     tptime = None,
@@ -688,6 +689,7 @@ def simalma(
                 s="7m ACA array"
             else:
                 s="12m total power map"
+
                 
             if configtypes[i]!='ALMASD':
                 step += 1
@@ -702,6 +704,12 @@ def simalma(
 
                 obsmode_int = 'int'
                 ptgfile_int = fileroot+"/"+pref+".ptg.txt"
+
+                if isinstance( correlator, list):
+                    if len(correlator) > i:
+                        this_correlator = correlator[i]
+                    else:
+                        this_correlator=''
 
                 task_param = {}
                 task_param['project'] = project
@@ -730,6 +738,7 @@ def simalma(
                 task_param['sdantlist'] = ""
                 task_param['sdant'] = 0
                 task_param['thermalnoise'] = thermalnoise
+                task_param['correlator'] = this_correlator
                 task_param['user_pwv'] = pwv
                 task_param['t_ground'] = t_ground
                 task_param['leakage'] = leakage
@@ -891,6 +900,12 @@ def simalma(
                 ##tottime_tp = qa.tos(qa.convert(qa.quantity(totsec, "s"), iunit))
                 #tottime_tp = qa.tos(qa.quantity(totsec, "s"))
         
+            if isinstance( correlator, list):
+                if len(correlator) > nconfigs:
+                    this_correlator = correlator[-1]
+                else:
+                    this_correlator = ''
+
             task_param = {}
             task_param['project'] = project
             task_param['skymodel'] = skymodel
@@ -917,6 +932,7 @@ def simalma(
             task_param['sdantlist'] = antlist_tp
             task_param['sdant'] = tpantid
             task_param['thermalnoise'] = thermalnoise
+            task_param['correlator'] = this_correlator
             task_param['user_pwv'] = pwv
             task_param['t_ground'] = t_ground
             task_param['leakage'] = leakage

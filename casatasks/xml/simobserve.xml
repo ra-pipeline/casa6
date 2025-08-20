@@ -480,20 +480,22 @@ observation?
                      corruption is performed.
  
                      In either mode, noise is calculated using an
-                     antenna spillover efficiency of 0.96, taper of
-                     0.86, surface accuracy of 25 and 300 microns for
+                     antenna spillover efficiency of 0.95, taper of
+                     0.819, surface accuracy of 25 and 300 microns for
                      ALMA and EVLA respectively (using the Ruze
                      formula for surface efficiency), correlator
-                     efficiencies of 0.95 and 0.91 for ALMA and EVLA,
-                     receiver temperatures 
-                     for ALMA of 17, 30, 37, 51, 65,
+                     efficiency of 0.79 for EVLA, receiver 
+                     temperatures for ALMA of 17, 30, 37, 51, 65,
                      83,147,196,175,230 K interpolated between 35,
                      75,110,145,185,230,345,409,675,867 GHz, 
                      for EVLA of 500, 70,  60,  55,  100, 130, 350 K
                      interpolated between
                      0.33,1.47,4.89,8.44,22.5,33.5,43.3 GHz, 
                      for SMA of 67,  116, 134, 500 K interpolated
-                     between 212.,310.,383.,660. GHz.
+                     between 212.,310.,383.,660. GHz. ALMA correlator
+                     efficiencies are based on the provided correlator
+                     parameter: ACASpec=0.96, ACA=0.95, BLC=0.845,
+                     and BLC_4x4bit=0.95.
 
                      Note: These are only approximate numbers and do
                      not take into account performance at edges of
@@ -568,10 +570,25 @@ magnitude (interferometer only)
       <allowed kind="range"><value range="min">0</value></allowed>
     </param>    
 
+    <param name="correlator" type="string">
+<shortdescription>Correlator name [(none)|ACA|ACASpec|BLC|BLC_4x4bit]</shortdescription>
+<description>Name of the correlator, used to lookup the efficiency. Allowed options are based on 
+the telescope used: ACA=[ACA, BLC or BLC_4x4bit], ALMA=[BLC or BLC_4x4bit], ALMASD=[ACA or ACASpec].
+Other telescopes should use the default value, i.e. correlator=''. The default value may also be 
+used for ACA, ALMA or ALMASD and will apply the same efficiency as before the introduction of 
+the correlator parameter.
+</description>
+      <value></value>
+      <allowed kind="enum">
+  <value></value>
+  <value>ACA</value>
+  <value>ACASpec</value>
+  <value>BLC</value>
+  <value>BLC_4x4bit</value>
+  <value/>
+      </allowed>
+    </param>    
     
-
-
-
 
     <param name="graphics" type="string">
 <shortdescription>Display graphics at each stage to [screen|file|both|none]</shortdescription>
