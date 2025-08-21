@@ -954,7 +954,7 @@ class simutil:
     #========================== tsys ==========================
 
     def noisetemp(self, telescope=None, freq=None,
-                  diam=None, epsilon=None):
+                  diam=None, epsilon=None, correlator=None):
 
         """
         Noise temperature and efficiencies for several telescopes:
@@ -963,6 +963,8 @@ class simutil:
                dish diameter (optional - knows diameters for arrays above)
                epsilon = rms surface accuracy in microns (also optional - 
                    this method contains the spec values for each telescope)
+               correlator (optional - provides additional selection of ALMA
+                    and ACA correlator efficiencies)
         Output: eta_p phase efficieny (from Ruze formula), 
                 eta_s spill (main beam) efficiency,
                 eta_b geometrical blockage efficiency,
@@ -1032,6 +1034,20 @@ class simutil:
 
         # correlator quantization efficiency.    
         eta_q = cq[iobs]
+
+        # CAS-14652 - add option to lookup eta_q for different ALMA correlators
+        if (correlator != None) or (correlator != ''):
+            if telescope == 'ALMASD':
+                if correlator == 'ACASpec'   : eta_q = 0.96
+                elif correlator == 'ACA'     : eta_q = 0.95
+            elif telescope == 'ALMA':
+                if correlator == 'BLC_4x4bit': eta_q = 0.95
+                elif correlator == 'BLC'     : eta_q = 0.845
+            elif telescope == 'ACA':
+                if correlator == 'BLC_4x4bit': eta_q = 0.95
+                elif correlator == 'BLC'     : eta_q = 0.845
+                elif correlator == 'ACA'     : eta_q = 0.95
+
 
         # Receiver radiation temperature in K.         
         if telescope=='ALMA' or telescope=='ACA' or telescope=='ALMASD':
