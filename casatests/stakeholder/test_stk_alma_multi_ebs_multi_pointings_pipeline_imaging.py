@@ -104,8 +104,8 @@ _qa = quanta()
 ctsys_resolve = ctsys.resolve
 
 # location of data
-#data_path = ctsys_resolve('stakeholder/alma/')
-data_path = '/stash/users/ttsutsum/casadev/TestData/almastk/mutimstests/data' 
+data_path = ctsys_resolve('stakeholder/alma/')
+#data_path = '/stash/users/ttsutsum/casadev/TestData/almastk/mutimstests/data' 
 
 # save the dictionaries of the metrics to files (per test)
 # mostly useful for the maintenance (updating the expected metric parameters based
@@ -115,7 +115,7 @@ savemetricdict=True
 #run metric test only 
 # Assume the tclean image results are already available in the current directory
 # Mostly for debugging purpose.
-runmetrictestonly = True
+runmetrictestonly = False
 ## Base Test class with Utility functions
 class test_tclean_base(unittest.TestCase):
 
@@ -129,9 +129,8 @@ class test_tclean_base(unittest.TestCase):
         self.parallel = False
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
-        #self.expdict_jsonfile = data_path+'test_stk_alma__multiMS_multipointings_imaging_exp_dicts.json'
-        self.expdict_jsonfile = '/stash/users/ttsutsum/casadev/TestData/almastk/multimstests/test20250807/new_alma_multi_ebs_multi_pts_exp_dicts.json'
-        self.refversion='6.7.0.31'
+        self.expdict_jsonfile = data_path+'test_stk_alma__multi_ebs_multi_pointings_pipeline_imaging_exp_dicts.json'
+        self.refversion='6.6.6-17'
 
     def tearDown(self):
         generate_weblog("tclean_ALMA_multi_EBs_multi_pointings",test_dict)

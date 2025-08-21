@@ -23,8 +23,10 @@ from casatestutils.imagerhelpers import TestHelpers
 th = TestHelpers()
 
 # temporary read local version plotutils
+# turn on proper import after CAS-13853 merge
 sys.path.append('.')
 import plotutils
+#from casatestuitils import plotutils
 
 _myia = image()
 _myms = ms()
