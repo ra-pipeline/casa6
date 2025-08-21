@@ -253,6 +253,6 @@ def split(vis,
         write_history(mslocal, outputvis, 'split', param_names,
                       param_vals, casalog)
     except Exception as instance:
-        casalog.post("*** Error \'%s\' updating HISTORY" % (instance),'WARN')
+        casalog.post(f"Error '{instance}' updating HISTORY", 'WARN')
 
     mslocal = None

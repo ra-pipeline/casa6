@@ -749,8 +749,7 @@ def flagdata(vis,
                                         param_vals, casalog)
 
             except Exception as instance:
-                casalog.post("*** Error \'%s\' updating HISTORY" % (instance),
-                             'WARN')
+                casalog.post(f"Error '{instance}' updating HISTORY", 'WARN')
 
     # Pull out the 'summary' reports of summary_stats_list.
     if mode == 'summary' or mode == 'list':

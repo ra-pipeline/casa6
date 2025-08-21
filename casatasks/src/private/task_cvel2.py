@@ -139,6 +139,6 @@ def cvel2(
         write_history(mslocal, outputvis, 'cvel2', param_names,
                       param_vals, casalog)
     except Exception as instance:
-        casalog.post("*** Error \'%s\' updating HISTORY" % (instance),'WARN')
+        casalog.post(f"Error '{instance}' updating HISTORY", 'WARN')
 
     mslocal = None

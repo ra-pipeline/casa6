@@ -21,7 +21,7 @@ def phaseshift(
     datacolumn: Optional[str],
     phasecenter: Union[str, dict],
 ):
-    """
+    r"""
     Changes the phase center for either short or large
     offsets/angles w.r.t. the original
     """
@@ -115,7 +115,7 @@ def phaseshift(
             mslocal, outputvis, "phaseshift", param_names, param_vals, casalog
         )
     except Exception as instance:
-        casalog.post(f"*** Error {instance} updating HISTORY", "WARN")
+        casalog.post(f"Error {instance} updating HISTORY", "WARN")
         raise RuntimeError(str(instance))
     finally:
         mslocal.done()
@@ -174,7 +174,7 @@ def _update_field_subtable(outputvis: str, field: str, phasecenter: Union[str, d
         tblocal.putcol("PHASE_DIR", pcol)
 
     except Exception as instance:
-        casalog.post(f"*** Error '%s' updating FIELD subtable {instance}", "WARN")
+        casalog.post(f"Error '{instance}' updating FIELD subtable", "WARN")
         raise RuntimeError(str(instance))
     finally:
         tblocal.done()
@@ -265,7 +265,7 @@ def _convert_to_ref_frame(phasecenter: str, output_ref_frame: str) -> Tuple[floa
         thenewdec_rad = thedir["m1"]["value"]
     except Exception as instance:
         casalog.post(
-            f"*** Error {instance} when interpreting parameter 'phasecenter': ",
+            f"Error {instance} when interpreting parameter 'phasecenter': ",
             "SEVERE",
         )
         raise RuntimeError(str(instance))

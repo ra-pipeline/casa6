@@ -196,8 +196,7 @@ def applycal(
                 casalog,
                 )
         except Exception as instance:
-            casalog.post("*** Error \'%s\' updating HISTORY"
-                         % instance, 'WARN')
+            casalog.post(f"Error '{instance}' updating HISTORY", 'WARN')
     finally:
         mycb.close()
 
