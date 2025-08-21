@@ -210,7 +210,7 @@ def tocasatb(indata, outtable):
     # output CASA table columns     
     # These are required columns for SetJy
     cols = {
-        'MJD': {'header': 'Date__\(UT\)',
+        'MJD': {r'header': 'Date__\(UT\)',
                 'comment': 'date in MJD',
                 'unit': 'd'},
         'RA': {'header': 'R.A.',
@@ -396,7 +396,7 @@ def tocasatb(indata, outtable):
                         headerdict['posrefsys'] =  'ICRS'
                 elif re.search(r'Target radii', line):
                     m = re.match(r'^[>\s]*Target radii\s*:\s*([0-9.]+\s*x\s*[0-9.]+\s*x\s*[0-9.]+)\s*km.*|'
-                                 '^[>/s]*Target radii\s*:\s*([0-9.]+)\s*km', line)
+                                 r'^[>/s]*Target radii\s*:\s*([0-9.]+)\s*km', line)
                     if m:
                         matchlist = m.groups()
                         radiiarr = np.zeros(3)
@@ -412,8 +412,8 @@ def tocasatb(indata, outtable):
                 #rotational period (few pattens seem to exist)
                 elif re.search(r'rot. period|Rotational period', line):
                     m = re.search(r'rot. period\s+\S*=\s*([0-9.]+h\s*[0-9.]+m\s*[0-9.]+\s*s)|'
-                                    'rot. period\s+\S*=\s*([0-9.]+)(?:\s*\+-[0-9.]+)?\s*([dh])|'
-                    'Rotational period\s*=\s+Synchronous', line)
+                                  r'rot. period\s+\S*=\s*([0-9.]+)(?:\s*\+-[0-9.]+)?\s*([dh])|'
+                                  r'Rotational period\s*=\s+Synchronous', line)
                     if m:
                         if m[0].find('Synchronous') != -1:
                             headerdict['rot_per'] = 'Synchronous'
@@ -437,9 +437,9 @@ def tocasatb(indata, outtable):
                 elif re.search(r'orbit period|orb per|orb. per.|orbital period', line.lower()) \
                         and not foundorbper:
                     m = re.search(r'Orbital period\s*[=~]\s*([-0-9.]+)\s*(\w+)\s*|'
-                                  'orb. per., (\w)\s+=\s+([0-9.]+)\s+|'
-                                  'orb per\s+=\s+([0-9.]+)\s+(\w+)\s+|'
-                                  'orbit period\s+=\s+([0-9.]+)\s+(\w+)\s+', line)
+                                  r'orb. per., (\w)\s+=\s+([0-9.]+)\s+|'
+                                  r'orb per\s+=\s+([0-9.]+)\s+(\w+)\s+|'
+                                  r'orbit period\s+=\s+([0-9.]+)\s+(\w+)\s+', line)
                     if m:
                         if m[0].find('Orbital period') != -1:
                             headerdict['orb_per'] = {'unit': m[2], 'value': float(m[1])}

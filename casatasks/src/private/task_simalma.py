@@ -381,7 +381,7 @@ def simalma(
                         psfsize = myutil.approxBeam(configfile,qa.convert(qa.quantity(model_center),'GHz')['value'])
                         resols.append(psfsize) # FWHM in arcsec
             
-            q = re.compile('CYCLE\d?\d')
+            q = re.compile(r"CYCLE\d?\d")
             isCycle = q.search(configfile_short.upper())
             if isCycle:
                 whatCycle = isCycle.group()[-1] # will break if cycle>9

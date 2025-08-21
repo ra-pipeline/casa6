@@ -1787,7 +1787,7 @@ class cleanhelper:
             #casalog.post("parm=" + parm)
             subdic={}
             # final parameter sets 
-            values=re.compile('\w+=').split(parm)
+            values=re.compile(r'\w+=').split(parm)
             values=values[1:len(values)]
            
             ipar = 0 
@@ -1799,7 +1799,7 @@ class cleanhelper:
                     # fix a string to proper litral value
                     # take out any commas at end which will
                     # confuse literal_eval function
-                    pat = re.compile(',+$')
+                    pat = re.compile(r',+$')
                     subdic[k]=ast.literal_eval(pat.sub('',values[ipar]))
                     ipar += 1
             dparm[indx]=subdic
@@ -3592,7 +3592,7 @@ def write_tclean_history(imagename, tname, params, clog):
             :returns: list of image names after filtering out undesired ones
             """
             accept = []
-            regex = re.compile('^' + re.escape(imagename) + '[0-9]*_?[0-9]*\..+')
+            regex = re.compile('^' + re.escape(imagename) + r'[0-9]*_?[0-9]*\..+')
             for img in img_exts:
                 if img.endswith(('.cf', '.cfcache', '.workdirectory', '.work.temp', '.txt')):
                     continue

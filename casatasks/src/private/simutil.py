@@ -879,7 +879,7 @@ class simutil:
         # qa is stupid when it comes to dms vs hms, and assumes hms with colons and dms for periods.  
         decstr=dirl[2]
         # parse with regex to get three numbers and reinstall them as dms
-        q=re.compile('([+-]?\d+).(\d+).(\d+\.?\d*)')
+        q=re.compile(r"([+-]?\d+).(\d+).(\d+\.?\d*)")
         qq=q.match(decstr)
         z=qq.groups()
         decstr=z[0]+'d'

@@ -303,7 +303,7 @@ def simobserve(
 
             resparsed=False
             # test for cycle 1
-            q = re.compile('.*CYCLE.?1.?;(.*)')
+            q = re.compile(r".*CYCLE.?1.?;(.*)")
             qq = q.match(antennalist.upper())
             if qq:
                 z = qq.groups()
@@ -322,7 +322,7 @@ def simobserve(
                         msg("failed to find antenna configuration repository"+
                             " at "+repodir,priority="error")
             if not resparsed:
-                q = re.compile('.*CYCLE.?2.?;(.*)')
+                q = re.compile(r".*CYCLE.?2.?;(.*)")
                 qq = q.match(antennalist.upper())
                 if qq:
                     z = qq.groups()
@@ -570,7 +570,7 @@ def simobserve(
                     pointingspacing = "%fPB" % (gridratio_tp/pbcoeff) 
             if str.upper(pointingspacing)=="NYQUIST":
                 pointingspacing="%fPB" % nyquist
-            q = re.compile('(\d+.?\d+)\s*PB')
+            q = re.compile(r"(\d+.?\d+)\s*PB")
             qq = q.match(pointingspacing.upper())
             if qq:
                 z = qq.groups()
@@ -816,7 +816,7 @@ def simobserve(
             # predict observation
 
             # if someone has the old style refdate with the included, discard
-            q = re.compile('(\d*/\d+/\d+)([/:\d]*)')
+            q = re.compile(r"(\d*/\d+/\d+)([/:\d]*)")
             qq = q.match(refdate)
             if not qq:
                 emsg = "Invalid reference date "+refdate

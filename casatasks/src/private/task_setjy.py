@@ -458,7 +458,7 @@ def findCalModels(target='CalModels',
         return retset
 
     # exclulde all hidden(.xxx) directories
-    regex = re.compile('^\.\S+')
+    regex = re.compile(r"^\.\S+")
     # extra skip for OSX 
     if sys.platform == "darwin": 
         permexcludes.append('Frameworks')
