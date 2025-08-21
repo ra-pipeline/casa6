@@ -481,7 +481,7 @@ observation?
  
                      In either mode, noise is calculated using an
                      antenna spillover efficiency of 0.95, taper of
-                     0.819, surface accuracy of 25 and 300 microns for
+                     0.72, surface accuracy of 25 and 300 microns for
                      ALMA and EVLA respectively (using the Ruze
                      formula for surface efficiency), correlator
                      efficiency of 0.79 for EVLA, receiver 
