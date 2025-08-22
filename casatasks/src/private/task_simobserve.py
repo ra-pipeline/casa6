@@ -423,7 +423,7 @@ def simobserve(
             emsg = "Can't find antennalist"
             raise RuntimeError(emsg)
         
-        
+        print(f'DEBUG: requested correlator={correlator}')
         if (correlator != None) or (correlator != ''):
             if telescopename == 'ALMASD':
                 allowed_values = ['ACASpec','ACA']
@@ -433,7 +433,7 @@ def simobserve(
             elif telescopename == 'ALMA':
                 allowed_values = ['BLC','BLC_4x4bit']
                 if correlator not in allowed_values:
-                    emsg = f"correlator = {correlator} is not allowed for telescope = {telescopnamee}. Allowed values: {' '.join(allowed_values)}"
+                    emsg = f"correlator = {correlator} is not allowed for telescope = {telescopename}. Allowed values: {' '.join(allowed_values)}"
                     raise RuntimeError(emsg)            
             elif telescopename == 'ACA':
                 allowed_values = ['BLC_4x4bit','BLC','ACA']
