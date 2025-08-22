@@ -571,7 +571,7 @@ magnitude (interferometer only)
     </param>    
 
     <param name="correlator" type="string">
-<shortdescription>Correlator name [(none)|ACA|ACASpec|BLC|BLC_4x4bit]</shortdescription>
+<shortdescription>Correlator name [ACA|ACASpec|BLC|BLC_4x4bit|(none)]</shortdescription>
 <description>Name of the correlator, used to lookup the efficiency. Allowed options are based on 
 the telescope used: ACA=[ACA, BLC or BLC_4x4bit], ALMA=[BLC or BLC_4x4bit], ALMASD=[ACA or ACASpec].
 Other telescopes should use the default value, i.e. correlator=''. The default value may also be 
@@ -580,7 +580,6 @@ the correlator parameter.
 </description>
       <value></value>
       <allowed kind="enum">
-  <value></value>
   <value>ACA</value>
   <value>ACASpec</value>
   <value>BLC</value>

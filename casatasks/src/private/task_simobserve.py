@@ -25,9 +25,9 @@ def simobserve(
     sdant=None,
     outframe=None,
     thermalnoise=None,
-    correlator=None,
     user_pwv=None, t_ground=None, t_sky=None, tau0=None, seed=None,
     leakage=None,
+    correlator=None,
     graphics=None,
     verbose=None, 
     overwrite=None

@@ -19,9 +19,9 @@ def simalma(
     ptgfile=None,
     integration=None, direction=None, mapsize=None, 
     antennalist=None,
+    correlator=None,
     hourangle=None, 
     totaltime=None,
-    correlator=None,
     ###
     tpnant = None,
     tptime = None,
