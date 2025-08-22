@@ -13,7 +13,7 @@ def predictcomp(objname=None, standard=None, epoch=None,
                 minfreq=None, maxfreq=None, nfreqs=None, prefix=None,
                 antennalist=None, showplot=None, savefig=None, symb=None,
                 include0amp=None, include0bl=None, blunit=None, bl0flux=None):
-    """
+    r"""
     Writes a component list named clist to disk and returns a dict of
     {'clist': clist,
      'objname': objname,
@@ -180,7 +180,7 @@ def predictcomp(objname=None, standard=None, epoch=None,
           f0=comp['spectrum']['frequency']['m0']['value']
         else:
           f0=retval['freqs (GHz)'][0]
-        casalog.post("Zero baseline flux %s @ %sGHz " % (zeroblf, f0),'INFO')
+        casalog.post(f"Zero baseline flux {zeroblf} @ {f0}GHz ",'INFO')
         mycl.close(False)               # False prevents the stupid warning.
         for k in ('shape', 'spectrum'):
             retval[k] = comp[k]

@@ -26,7 +26,7 @@ def apparentsens(vis=None,
                 imname=vis+'.apparentsens'
 
                 # remove the image files that imager makes below
-                os.system('rm -Rf '+imname+'.*')
+                os.system(f"rm -Rf {imname}.*")
 
                 # fill the relevant parameters
                 paramList = ImagerParameters(
@@ -66,7 +66,7 @@ def apparentsens(vis=None,
                 return out
 
         except Exception as instance:
-                print('*** Error ***', instance)
-                casalog.post("Error in apparentsens: %s" % str(instance), "SEVERE")
+                print(r"*** Error ***", instance)
+                casalog.post(f"Error in apparentsens: {instance}", "SEVERE")
                 raise Exception("Error in apparentsens: "+str(instance))
 
