@@ -18,7 +18,7 @@ _me = measures()
 _debug = False 
 
 def gethorizonsephem(objectname, starttime, stoptime, incr, outtable, asis=False, rawdatafile=''):
-    """
+    r"""
     Main driver function for ephemeris data query from JPL-Horizons
     
     arguments:
@@ -113,7 +113,7 @@ def gethorizonsephem(objectname, starttime, stoptime, incr, outtable, asis=False
                
 
 def queryhorizons(target, starttime, stoptime, stepsize, quantities, ang_format, rawdatafile=''):
-    """
+    r"""
     Submit a query to the JPL-Horizons API
    
     arguments:
@@ -197,7 +197,7 @@ def queryhorizons(target, starttime, stoptime, stepsize, quantities, ang_format,
 
 
 def tocasatb(indata, outtable):
-    """
+    r"""
     convert a JPL-Horizons query results to a CASA table
     indata: either query data ('results') or file name that contains the result data
     outtable: output CASA table name
@@ -210,7 +210,7 @@ def tocasatb(indata, outtable):
     # output CASA table columns     
     # These are required columns for SetJy
     cols = {
-        'MJD': {r'header': 'Date__\(UT\)',
+        'MJD': {'header': r"Date__\(UT\)",
                 'comment': 'date in MJD',
                 'unit': 'd'},
         'RA': {'header': 'R.A.',
@@ -224,7 +224,7 @@ def tocasatb(indata, outtable):
                 'unit': 'AU'},
         'RadVel': {'header': 'deldot',
                    'comment': 'geocentric distance rate',
-                   'unit': 'AU/d'},
+                   'unit': r"AU/d"},
         'NP_ang': {'header': 'NP.ang',
                    'comment': 'North-Pole pos. angle',
                    'unit': 'deg'},
@@ -248,7 +248,7 @@ def tocasatb(indata, outtable):
               'unit': 'AU'},
         'rdot': {'header': 'rdot',
                  'comment': 'heliocentric distance rate',
-                 'unit': 'km/s'},
+                 'unit': r"km/s"},
         'phang': {'header': 'S-T-O',
                   'comment': 'phase angle',
                   'unit': 'deg'}
@@ -302,7 +302,7 @@ def tocasatb(indata, outtable):
                 if re.search(r'JPL/HORIZONS', line):
                     # jplhorizondataIdFound = True
                     casalog.post("Looks like JPL-Horizons data","INFO2")
-                elif re.search(r'^\s*Ephemeris\s+', line):  # date the data file was retrieved and  created
+                elif re.search(r"^\s*Ephemeris\s+", line):  # date the data file was retrieved and  created
                     #m = re.search(r'(API_USER\S+\s+(\S+)\s+([0-9]+)\s+(\S+)\s+(\S+)')
                     (_, _, _, wday, mon, day, tm, year, _) = re.split(' +', line, 8)
                     # date info in 3-7th items

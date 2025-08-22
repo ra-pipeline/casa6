@@ -38,14 +38,14 @@ def cvel2(
     hanning,
     ):
     
-    """ This task used the MSTransform framework. It needs to use the ParallelDataHelper
+    r""" This task used the MSTransform framework. It needs to use the ParallelDataHelper
         class, implemented in parallel.parallel_data_helper.py. 
     """
 
     assert outputvis != '', "Must provide output data set name in parameter outputvis."
-    assert not os.path.exists(outputvis), "Output MS %s already exists - will not overwrite." % outputvis
+    assert not os.path.exists(outputvis), f"Output MS {outputvis} already exists - will not overwrite."
     assert not os.path.exists(outputvis+".flagversions"), \
-        "The flagversions \"%s.flagversions\" for the output MS already exist. Please delete." % outputvis
+        f"The flagversions '{outputvis}.flagversions' for the output MS already exist. Please delete."
 
     # Initialize the helper class  
     pdh = ParallelDataHelper("cvel2", locals()) 
@@ -81,7 +81,7 @@ def cvel2(
                     feed=feed)
 
         config['datacolumn'] = datacolumn
-        casalog.post('Will work on datacolumn = %s'%datacolumn.upper())
+        casalog.post(f"Will work on datacolumn = {datacolumn.upper()}")
         
         # In cvel the spws are always combined
         config['combinespws'] = True
@@ -117,7 +117,7 @@ def cvel2(
         config['taql'] = "NOT (FLAG_ROW OR ALL(FLAG))"
         
         # Configure the tool and all the parameters        
-        casalog.post('%s'%config, 'DEBUG')
+        casalog.post(f"{config}", 'DEBUG')
         mtlocal.config(config)
         
         # Open the MS, select the data and configure the output

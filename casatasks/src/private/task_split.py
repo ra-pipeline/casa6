@@ -115,7 +115,7 @@ def split(vis,
             
         # Any other type
         if not isinstance(chanbin,str) and not isinstance(chanbin,list):
-            casalog.post('Original type(width) is %s'%type(chanbin),'DEBUG')
+            casalog.post(f"Original type(width) is {type(chanbin)}", 'DEBUG')
             if chanbin > 1:
                 chanaverage = True
         
@@ -126,7 +126,7 @@ def split(vis,
             pdh.validateChanBin()
             # convert numpy types, until CAS-6493 is not fixed
             chanbin = fh.evaluateNumpyType(chanbin)
-            casalog.post('Converted type(width) is %s'%type(chanbin),'DEBUG')
+            casalog.post(f"Converted type(width) is {type(chanbin)}",'DEBUG')
             config['chanbin'] = chanbin
         
         # Time averaging
@@ -143,7 +143,7 @@ def split(vis,
             config['maxuvwdistance'] = 0.0
 
         # Configure the tool 
-        casalog.post('%s'%config, 'DEBUG1')
+        casalog.post(f"{config}", 'DEBUG1')
         mtlocal.config(config)
         
         # Open the MS, select the data and configure the output
@@ -163,7 +163,7 @@ def split(vis,
     # Update the FLAG_CMD sub-table to reflect any spw/channels selection
     # If the spw selection is by name or FLAG_CMD contains spw with names, skip the updating    
     
-    if ((spw != '') and (spw != '*')) or chanaverage == True:
+    if ((spw != "") and (spw != r"*")) or chanaverage == True:
         isopen = False
 
         try:
@@ -200,7 +200,7 @@ def split(vis,
                                 widths[i] = chanbin[i]
                         elif chanbin != 1:
                             numspw = len(mslocal.msseltoindex(vis=vis,
-                                                         spw='*')['spw'])
+                                                              spw=r"*")['spw'])
                             if hasattr(chanbin, '__iter__'):
                                 w = chanbin[0]
                             else:
@@ -209,7 +209,7 @@ def split(vis,
                                 widths[i] = w
                     for rownum in range(nflgcmds):
                         # Matches a bare number or a string quoted any way.
-                        spwmatch = re.search(r'spw\s*=\s*(\S+)', cmds[rownum])
+                        spwmatch = re.search(r"spw\s*=\s*(\S+)", cmds[rownum])
                         if spwmatch:
                             sch1 = spwmatch.groups()[0]
                             sch1 = re.sub(r"[\'\"]", '', sch1)  # Dequote
@@ -222,12 +222,12 @@ def split(vis,
                                                       widths=widths)
                                 if sch2:
                                     repl = ''
-                                    if sch2 != '*':
+                                    if sch2 != r"*":
                                         repl = "spw='" + sch2 + "'"
                                     cmd = cmds[rownum].replace(spwmatch.group(), repl)
                             except Exception as e:
                                 casalog.post(
-                                    "Error %s updating row %d of FLAG_CMD" % (e,rownum), 'WARN')
+                                    f"Error {e} updating row {rownum} of FLAG_CMD", 'WARN')
                                 casalog.post('sch1 = ' + sch1, 'DEBUG1')
                                 casalog.post('cmd = ' + cmd, 'DEBUG1')
                             if cmd != cmds[rownum]:
