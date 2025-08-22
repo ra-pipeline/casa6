@@ -111,9 +111,7 @@ def compTables(
 
             a = 0
             try:
-                a = tb_local.getcol(
-                    c, startrow=startrow, nrow=nrow, rowincr=rowincr
-                )
+                a = tb_local.getcol(c, startrow=startrow, nrow=nrow, rowincr=rowincr)
             except:
                 rval = False
                 print("Error accessing column ", c, " in table ", referencetab)
@@ -122,9 +120,7 @@ def compTables(
 
             b = 0
             try:
-                b = tb_local2.getcol(
-                    c, startrow=startrow, nrow=nrow, rowincr=rowincr
-                )
+                b = tb_local2.getcol(c, startrow=startrow, nrow=nrow, rowincr=rowincr)
             except:
                 rval = False
                 print("Error accessing column ", c, " in table ", testtab)
@@ -151,14 +147,10 @@ def compTables(
                         if isinstance(a[i], float):
                             if (
                                 (mode == "percentage")
-                                and not math.isclose(
-                                    a[i], b[i], rel_tol=tolerance
-                                )
+                                and not math.isclose(a[i], b[i], rel_tol=tolerance)
                             ) or (
                                 (mode == "absolute")
-                                and not math.isclose(
-                                    a[i], b[i], abs_tol=tolerance
-                                )
+                                and not math.isclose(a[i], b[i], abs_tol=tolerance)
                             ):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
@@ -171,36 +163,26 @@ def compTables(
                                             100 * abs(a[i] - b[i]) / abs(a[i]),
                                         )
                                     )
-                                    rval = math.isclose(
-                                        a[i], b[i], rel_tol=tolerance
-                                    )
+                                    rval = math.isclose(a[i], b[i], rel_tol=tolerance)
                                 else:
                                     print(
                                         "Absolute tolerance is {0}; observed difference: {1}".format(
                                             tolerance, (abs(a[i] - b[i]))
                                         )
                                     )
-                                    rval = math.isclose(
-                                        a[i], b[i], abs_tol=tolerance
-                                    )
+                                    rval = math.isclose(a[i], b[i], abs_tol=tolerance)
                                 differs = True
                                 break
-                        elif isinstance(a[i], int) or isinstance(
-                            a[i], np.int32
-                        ):
+                        elif isinstance(a[i], int) or isinstance(a[i], np.int32):
                             if not math.isclose(a[i], b[i], abs_tol=tolerance):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
                                 print("Reference file value: " + str(a[i]))
                                 print("Input file value: " + str(b[i]))
-                                rval = math.isclose(
-                                    a[i], b[i], abs_tol=tolerance
-                                )
+                                rval = math.isclose(a[i], b[i], abs_tol=tolerance)
                                 differs = True
                                 break
-                        elif isinstance(a[i], str) or isinstance(
-                            a[i], np.bool_
-                        ):
+                        elif isinstance(a[i], str) or isinstance(a[i], np.bool_):
                             if not (a[i] == b[i]):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
@@ -209,9 +191,7 @@ def compTables(
                                 if mode == "percentage":
                                     print(
                                         "tolerance in % should be "
-                                        + str(
-                                            100 * abs(a[i] - b[i]) / abs(a[i])
-                                        )
+                                        + str(100 * abs(a[i] - b[i]) / abs(a[i]))
                                     )
                                 else:
                                     print(
@@ -221,9 +201,7 @@ def compTables(
                                 differs = True
                                 rval = False
                                 break
-                        elif (isinstance(a[i], list)) or (
-                            isinstance(a[i], np.ndarray)
-                        ):
+                        elif (isinstance(a[i], list)) or (isinstance(a[i], np.ndarray)):
                             for j in range(0, len(a[i])):
                                 if differs:
                                     break
@@ -249,13 +227,8 @@ def compTables(
                                             + str(i)
                                             + ")"
                                         )
-                                        print(
-                                            "Reference file value: "
-                                            + str(a[i][j])
-                                        )
-                                        print(
-                                            "Input file value: " + str(b[i][j])
-                                        )
+                                        print("Reference file value: " + str(a[i][j]))
+                                        print("Input file value: " + str(b[i][j]))
                                         if mode == "percentage":
                                             print(
                                                 "Tolerance in % should be "
@@ -289,9 +262,7 @@ def compTables(
                                         it = np.where(diff)[0]
                                     elif mode == "absolute":
                                         diff = (
-                                            np.abs(
-                                                np.subtract(a[i][j], b[i][j])
-                                            )
+                                            np.abs(np.subtract(a[i][j], b[i][j]))
                                             > tolerance
                                         )
                                         it = np.where(diff)[0]
@@ -303,8 +274,7 @@ def compTables(
                                                 (mode == "percentage")
                                                 and (
                                                     abs(a[i][j][k] - b[i][j][k])
-                                                    > tolerance
-                                                    * abs(a[i][j][k])
+                                                    > tolerance * abs(a[i][j][k])
                                                 )
                                             )
                                             or (
@@ -339,30 +309,21 @@ def compTables(
                                                 + str(a[i][j][k])
                                             )
                                             print(
-                                                "Input file value: "
-                                                + str(b[i][j][k])
+                                                "Input file value: " + str(b[i][j][k])
                                             )
                                             if mode == "percentage":
                                                 print(
                                                     "Tolerance in % should be "
                                                     + str(
                                                         100
-                                                        * abs(
-                                                            a[i][j][k]
-                                                            - b[i][j][k]
-                                                        )
+                                                        * abs(a[i][j][k] - b[i][j][k])
                                                         / abs(a[i][j][k])
                                                     )
                                                 )
                                             elif mode == "absolute":
                                                 print(
                                                     "Absolute tolerance should be "
-                                                    + str(
-                                                        abs(
-                                                            a[i][j][k]
-                                                            - b[i][j][k]
-                                                        )
-                                                    )
+                                                    + str(abs(a[i][j][k] - b[i][j][k]))
                                                 )
                                             elif mode == "phaseabsdeg":
                                                 print(
@@ -453,9 +414,9 @@ def compVarColTables(referencetab, testtab, varcol, tolerance=0.0):
                                 if (isinstance(rdata[j], float)) or (
                                     isinstance(rdata[j], int)
                                 ):
-                                    if abs(
-                                        rdata[j] - tdata[j]
-                                    ) > tolerance * abs(rdata[j] + tdata[j]):
+                                    if abs(rdata[j] - tdata[j]) > tolerance * abs(
+                                        rdata[j] + tdata[j]
+                                    ):
                                         #                                        print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
                                         #                                        print(therow, j)
                                         #                                        print(rdata[j])
@@ -468,9 +429,7 @@ def compVarColTables(referencetab, testtab, varcol, tolerance=0.0):
                                     for k in range(0, len(rdata[j])):
                                         if abs(
                                             rdata[j][k] - tdata[j][k]
-                                        ) > tolerance * abs(
-                                            rdata[j][k] + tdata[j][k]
-                                        ):
+                                        ) > tolerance * abs(rdata[j][k] + tdata[j][k]):
                                             #                                            print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
                                             #                                            print(therow, j, k)
                                             #                                            print(rdata[j][k])
@@ -493,9 +452,7 @@ def compVarColTables(referencetab, testtab, varcol, tolerance=0.0):
                                 "ERROR: Column %s of %s and %s do not agree."
                                 % (col, referencetab, testtab)
                             )
-                            print(
-                                "ERROR: First row to differ is row=%s" % therow
-                            )
+                            print("ERROR: First row to differ is row=%s" % therow)
                             retval = False
                             break
         finally:
@@ -539,22 +496,16 @@ class DictDiffer(object):
 
     def changed(self):
         return set(
-            o
-            for o in self.intersect
-            if self.past_dict[o] != self.current_dict[o]
+            o for o in self.intersect if self.past_dict[o] != self.current_dict[o]
         )
 
     def unchanged(self):
         return set(
-            o
-            for o in self.intersect
-            if self.past_dict[o] == self.current_dict[o]
+            o for o in self.intersect if self.past_dict[o] == self.current_dict[o]
         )
 
 
-def verifyMS(
-    msname, expnumspws, expnumchan, inspw, expchanfreqs=[], ignoreflags=False
-):
+def verifyMS(msname, expnumspws, expnumchan, inspw, expchanfreqs=[], ignoreflags=False):
     """Function to verify spw and channels information in an MS
     msname        --> name of MS to verify
     expnumspws    --> expected number of SPWs in the MS
@@ -905,9 +856,7 @@ def compareSubTables(input, reference, order=None, excluded_cols=[]):
     tbinput = tb_local
     tbinput.open(input)
     if order is not None:
-        tbinput_sorted = tbinput.taql(
-            "SELECT * from " + input + " order by " + order
-        )
+        tbinput_sorted = tbinput.taql("SELECT * from " + input + " order by " + order)
     else:
         tbinput_sorted = tbinput
 
@@ -956,9 +905,7 @@ def getColShape(tab, col, start_row=0, nrow=1, row_inc=1):
     try:
         try:
             tb_local.open(tab)
-            col_shape = tb_local.getcolshapestring(
-                col, start_row, nrow, row_inc
-            )
+            col_shape = tb_local.getcolshapestring(col, start_row, nrow, row_inc)
         except:
             print("Cannot get shape of col %s from table %s " % (col, tab))
 
@@ -996,9 +943,7 @@ def findTemplate(testname, refimage, copy=False):
     from itertools import dropwhile
 
     try:
-        found = dropwhile(
-            lambda x: not os.access(x, F_OK), possibilities
-        ).next()
+        found = dropwhile(lambda x: not os.access(x, F_OK), possibilities).next()
     except:
         raise IOError(" ERROR: " + refimage + " not found")
     if copy:

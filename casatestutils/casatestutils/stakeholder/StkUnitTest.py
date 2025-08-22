@@ -22,13 +22,9 @@ cache_partial_results = (
     True if str(cache_partial_results).lower() in ["1", "true"] else False
 )
 enforce_runtime = (
-    False
-    if ("ENFORCE_RUNTIME" not in os.environ)
-    else os.environ["ENFORCE_RUNTIME"]
+    False if ("ENFORCE_RUNTIME" not in os.environ) else os.environ["ENFORCE_RUNTIME"]
 )
-enforce_runtime = (
-    True if str(enforce_runtime).lower() in ["1", "true"] else False
-)
+enforce_runtime = True if str(enforce_runtime).lower() in ["1", "true"] else False
 use_partial_results = (
     False
     if ("USE_PARTIAL_RESULTS" not in os.environ)
@@ -109,9 +105,7 @@ class StkUnitTest(unittest.TestCase):
 
         # don't delete weblogs at the end (done in setUpClass instead)
         keep_files = list(
-            filter(
-                lambda f: f.endswith(".png") or f.endswith(".html"), del_files
-            )
+            filter(lambda f: f.endswith(".png") or f.endswith(".html"), del_files)
         )
         del_files = list(filter(lambda f: f not in keep_files, del_files))
 
@@ -119,9 +113,7 @@ class StkUnitTest(unittest.TestCase):
         for f in del_files:
             self.del_file_or_dir(f)
 
-    def prepData(
-        self, msname, data_path_dir, *copyargs, partial_results_dirname=""
-    ):
+    def prepData(self, msname, data_path_dir, *copyargs, partial_results_dirname=""):
         """Copies the given measurement set (and other copyargs) to the current directory.
 
         This function fulfills a different purpose in the case that the environment variable
@@ -164,13 +156,9 @@ class StkUnitTest(unittest.TestCase):
                 if partial_results_dirname == ""
                 else partial_results_dirname
             )
-            fromdir = join(
-                dirname(dirname(os.getcwd())), partial_results_dirname
-            )
+            fromdir = join(dirname(dirname(os.getcwd())), partial_results_dirname)
             skipfiles = ["__pycache__"]
-            files = list(
-                filter(lambda x: x not in skipfiles, os.listdir(fromdir))
-            )
+            files = list(filter(lambda x: x not in skipfiles, os.listdir(fromdir)))
             casalog.post(f"Restorting partial results [{len(files)}]", "SEVERE")
             for i in range(len(files)):
                 casalog.post(f"{i}: {files[i]}", "SEVERE")
@@ -289,8 +277,7 @@ class StkUnitTest(unittest.TestCase):
             rms_str,
         )
         report = (
-            report.rstrip()
-            + f" (raw actual/expected values: {actual}/{expected})\n"
+            report.rstrip() + f" (raw actual/expected values: {actual}/{expected})\n"
         )
         if not success:
             casalog.post(
@@ -630,13 +617,9 @@ class StkUnitTest(unittest.TestCase):
             "INFO",
         )
         if len(diff_pars_str) > 0:
-            casalog.post(
-                f"                 (actual/expected): {diff_pars_str}", "INFO"
-            )
+            casalog.post(f"                 (actual/expected): {diff_pars_str}", "INFO")
         if len(new_par_vals) > 0:
-            casalog.post(
-                f"                          new pars: {new_pars_str}", "INFO"
-            )
+            casalog.post(f"                          new pars: {new_pars_str}", "INFO")
 
     def _run_tclean(self, **kwargs):
         """Tracks the "imagename" in self.imgs (for cleanup), checks for mask existance, and runs tclean.
@@ -833,9 +816,7 @@ class StkUnitTest(unittest.TestCase):
         from casaviewer import imview
         import subprocess
 
-        imgname = (
-            image + ".moment8.png" if (imgname is None) else imgname + ".png"
-        )
+        imgname = image + ".moment8.png" if (imgname is None) else imgname + ".png"
         immoments(imagename=image, moments=8, outfile=image + ".moment8")
         imview(
             raster={
@@ -868,9 +849,7 @@ class StkUnitTest(unittest.TestCase):
         }
         subkargs = {
             j: common_args[j]
-            for j in filter(
-                lambda x: x not in owpars.keys(), common_args.keys()
-            )
+            for j in filter(lambda x: x not in owpars.keys(), common_args.keys())
         }
         return {**pars, **subkargs}
 
@@ -905,11 +884,7 @@ class StkUnitTest(unittest.TestCase):
         param_name = ""
         post_task_call = ""
         for cval in taskcall:
-            if (
-                cval in [",", ")"]
-                and len(braces_stack) == 0
-                and string_depth == 0
-            ):
+            if cval in [",", ")"] and len(braces_stack) == 0 and string_depth == 0:
                 task_params[param_name.strip()] = curr.strip()
                 curr = ""
 
@@ -968,10 +943,7 @@ class StkUnitTest(unittest.TestCase):
                 "pars": task_params,
                 "post": post_task_call,
             }
-            if (
-                pre_task_name.strip() == "def"
-                and task_name.strip() == "run_tclean"
-            ):
+            if pre_task_name.strip() == "def" and task_name.strip() == "run_tclean":
                 run_tclean_call = task_call
             elif pre_task_name + task_name == "records.append":
                 pass
@@ -987,9 +959,9 @@ class StkUnitTest(unittest.TestCase):
                     task_call["tn"] = "tclean"
                     for param_name in run_tclean_call["pars"]:
                         if param_name not in task_call["pars"]:
-                            task_call["pars"][param_name] = run_tclean_call[
-                                "pars"
-                            ][param_name]
+                            task_call["pars"][param_name] = run_tclean_call["pars"][
+                                param_name
+                            ]
 
         # stringify!
         for task_call in task_calls:

@@ -1,3 +1,38 @@
+"""
+This module provides a base class for unit testing data selection syntax in CASA tasks.
+It includes a variety of test cases for different selection parameters such as `field`,
+`spw`, `timerange`, `scan`, `pol`, and `beam`. The tests are designed to validate the
+syntax and behavior of these parameters in CASA tasks.
+
+The `SelectionSyntaxTest` class is an abstract base class that defines the structure
+and default behavior for the tests. Subclasses must override the `task` and
+`spw_channel_selection` abstract properties to specify the target CASA task and
+whether it supports channel selection in the `spw` parameter.
+
+The module also provides decorators to conditionally skip tests based on the presence
+of specific parameters in the task or the support for channel selection.
+
+Key Components:
+- `skipUnlessHasParam`: A decorator to skip tests unless the specified parameter(s)
+    exist in the task.
+- `skipIfNoChannelSelection`: A decorator to skip tests if the task does not support
+    channel selection in the `spw` parameter.
+- `SelectionSyntaxTest`: The base class for defining and running selection syntax tests.
+- `_default_test`: A placeholder method that fails by default, indicating that the
+    test must be implemented in subclasses.
+- `_get_test_name`: A helper method to retrieve the name of the current test.
+- `_get_pattern`: A helper method to generate regex patterns for validating parameter
+    values based on their type and subtype.
+- `run_task`: A method to execute the task with the specified parameters and validate
+    the results.
+
+Usage:
+Subclasses of `SelectionSyntaxTest` should define the `task` property to point to the
+target CASA task and override any necessary tests to implement specific behavior.
+Unnecessary tests will be automatically skipped based on the decorators.
+
+"""
+
 from __future__ import absolute_import
 import unittest
 import inspect
@@ -546,9 +581,7 @@ class SelectionSyntaxTest(unittest.TestCase):
             channel_selection = func_name_elements[4]
         else:
             channel_selection = None
-        casalog.post(
-            "%s: channel_selection=%s" % (func_name, channel_selection)
-        )
+        casalog.post("%s: channel_selection=%s" % (func_name, channel_selection))
 
         # Test 1: target parameter must be set unless the test is 'default'
         #         otherwise test fails
@@ -578,8 +611,7 @@ class SelectionSyntaxTest(unittest.TestCase):
                 self.assertNotEqual(
                     re.match(pattern, param_value),
                     None,
-                    msg="parameter '%s' gets invalid value '%s'"
-                    % (param, param_value),
+                    msg="parameter '%s' gets invalid value '%s'" % (param, param_value),
                 )
 
         # execute task here

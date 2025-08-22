@@ -1,3 +1,10 @@
+"""
+atlassian_helper.py
+-------------------
+Helpers for unpacking and locating CASA distributions in various package formats (tarball, dmg, pkg).
+Provides utilities to extract, mount, and find executables and test scripts for CASA test automation pipelines.
+"""
+
 import os
 import platform
 
@@ -5,6 +12,15 @@ from .shell_runner import ShellRunner
 
 
 def get_casatestutils_exec_path(pkg_dir):
+    """
+    Search for the casatestutils runtest.py script in a package directory.
+
+    Args:
+        pkg_dir (str): Path to the root of the unpacked CASA package.
+
+    Returns:
+        str: Path to runtest.py if found, otherwise '/dev/null/'.
+    """
     # Since runtest is no longer part of casatestutils, this may be removed.
     for currentpath, folders, files in os.walk(pkg_dir):
         for file in files:
@@ -15,6 +31,19 @@ def get_casatestutils_exec_path(pkg_dir):
 
 
 def unpack_tarball(pkg, outputdir, default_timeout=1800):
+    """
+    Unpack a CASA tarball package into the specified output directory.
+
+    Args:
+        pkg (str): Path to the tarball file.
+        outputdir (str): Directory to extract the tarball into.
+        default_timeout (int, optional): Timeout for extraction in seconds. Default is 1800.
+
+    Returns:
+        str: Path to the root of the unpacked CASA installation.
+    Raises:
+        RuntimeError: If a CASA distribution directory is not found after extraction.
+    """
     print("Unpacking tarball: " + pkg + " to " + outputdir)
     cmd = ("tar -xf " + pkg + " -C " + outputdir).split()
     print(cmd)
@@ -40,6 +69,18 @@ def unpack_tarball(pkg, outputdir, default_timeout=1800):
 
 
 def unpack_dmg(pkg, work_dir, outputdir, default_timeout=1800):
+    """
+    Unpack a CASA .dmg package into the specified output directory (macOS only).
+
+    Args:
+        pkg (str): Path to the .dmg file.
+        work_dir (str): Working directory for mounting.
+        outputdir (str): Directory to extract the app into.
+        default_timeout (int, optional): Timeout for extraction in seconds. Default is 1800.
+
+    Returns:
+        str: Path to the CASA.app directory in the output location.
+    """
     mountpoint = work_dir + "/mnt"
     if not os.path.exists(mountpoint):
         os.makedirs(mountpoint)
@@ -49,9 +90,7 @@ def unpack_dmg(pkg, work_dir, outputdir, default_timeout=1800):
     r = ShellRunner()
     output = r.runshell(cmd, default_timeout, cwd=os.getcwd())
     installpath = outputdir + "/CASA.app"
-    cmd = (
-        "ditto " + mountpoint + "/CASA.app " + outputdir + "/CASA.app"
-    ).split()
+    cmd = ("ditto " + mountpoint + "/CASA.app " + outputdir + "/CASA.app").split()
     r = ShellRunner()
     output = r.runshell(cmd, default_timeout, cwd=os.getcwd())
     cmd = ("hdiutil detach " + mountpoint).split()
@@ -61,6 +100,22 @@ def unpack_dmg(pkg, work_dir, outputdir, default_timeout=1800):
 
 
 def unpack_pkg(pkg, work_dir, outputdir, default_timeout=1800):
+    """
+    Unpack a CASA package (tarball or dmg) and return the executable and test script paths.
+
+    Args:
+        pkg (str): Path to the package file.
+        work_dir (str): Working directory for extraction/mounting.
+        outputdir (str): Directory to extract the package into.
+        default_timeout (int, optional): Timeout for extraction in seconds. Default is 1800.
+
+    Returns:
+        tuple: (exec_path, casatestutils_exec_path)
+            exec_path (str): Path to the CASA executable directory.
+            casatestutils_exec_path (str): Path to the casatestutils runtest.py script.
+    Raises:
+        Exception: If the OS is unknown or required paths are not found.
+    """
     if not os.path.exists(outputdir):
         os.makedirs(outputdir)
     if platform.system() == "Linux":

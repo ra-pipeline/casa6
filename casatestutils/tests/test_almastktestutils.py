@@ -20,13 +20,9 @@ class Test_almastkutils(unittest.TestCase):
         cls.updatedjson = "update_exp_subdicts.json"
 
     def setUp(self):
-        shutil.copy(
-            os.path.join(self.datapath, self.stdcubejson), self.stdcubejson
-        )
+        shutil.copy(os.path.join(self.datapath, self.stdcubejson), self.stdcubejson)
         shutil.copy(os.path.join(self.datapath, self.curjson), self.curjson)
-        shutil.copy(
-            os.path.join(self.datapath, self.updatedjson), self.updatedjson
-        )
+        shutil.copy(os.path.join(self.datapath, self.updatedjson), self.updatedjson)
 
     def compareDict(self, indict, refdict):
         """compare metric dictionaries, allow the comparison on vlaues between exp_dicts with extra flags and current metric dicts"""
@@ -37,9 +33,9 @@ class Test_almastkutils(unittest.TestCase):
                     # additional dict level
                     for mt in indict[key]:
                         if mt in refdict[key]:
-                            if isinstance(
-                                refdict[key][mt], list
-                            ) and not isinstance(indict[key][mt], list):
+                            if isinstance(refdict[key][mt], list) and not isinstance(
+                                indict[key][mt], list
+                            ):
                                 if indict[key][mt] == refdict[key][mt][1]:
                                     pass
                                 else:
@@ -71,9 +67,7 @@ class Test_almastkutils(unittest.TestCase):
         print("stdcubejon=", self.stdcubejson)
         metrickeys = ["im_stats_dict", "psf_stats_dict"]
         # Use default for outjsonfile. The output json will be inputjsonfilename+'subDict.json'
-        almastktestutils.extract_subexpdict(
-            self.stdcubejson, keylist=metrickeys
-        )
+        almastktestutils.extract_subexpdict(self.stdcubejson, keylist=metrickeys)
         outputname = self.stdcubejson.rstrip(".json") + "_subDict.json"
         print("output=", outputname)
         outputexist = os.path.exists(outputname)
@@ -102,9 +96,7 @@ class Test_almastkutils(unittest.TestCase):
             casaversion,
         )
 
-        compres = compare.compare_dictionaries(
-            retdict, refdict["test_mosaic_cube"]
-        )
+        compres = compare.compare_dictionaries(retdict, refdict["test_mosaic_cube"])
         self.assertTrue(compres)
 
     def test_read_testcase_expdicts_mismatchCasaVersion(self):
@@ -157,9 +149,7 @@ class Test_almastkutils(unittest.TestCase):
         """Test a fuction that updates the combined exp dict json using list of metric value json files of individual testcases"""
         newexpdictlist = [self.stdcubejson]
         expdictjsonfile = self.curjson
-        almastktestutils.update_expdict_jsonfile(
-            newexpdictlist, expdictjsonfile
-        )
+        almastktestutils.update_expdict_jsonfile(newexpdictlist, expdictjsonfile)
 
         compres = False
         keycheck = False
@@ -169,9 +159,7 @@ class Test_almastkutils(unittest.TestCase):
                 refdict = json.load(g)
             if "test_standard_cube" in alldict:
                 keycheck = True
-                compres = self.compareDict(
-                    alldict["test_standard_cube"], refdict
-                )
+                compres = self.compareDict(alldict["test_standard_cube"], refdict)
             else:
                 print("skipping content test")
 
@@ -234,9 +222,7 @@ class Test_almastkutils(unittest.TestCase):
         with open(modcopyofthejson, "w") as f2:
             json.dump(expdict2, f2)
 
-        ret2 = almastktestutils.compare_expdictjson(
-            self.curjson, modcopyofthejson
-        )
+        ret2 = almastktestutils.compare_expdictjson(self.curjson, modcopyofthejson)
         refdict = {
             "test_standard_cube": {
                 "exp_im_stats": {

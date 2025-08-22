@@ -35,6 +35,24 @@ except NameError:
 
 
 def import_casamods():
+    """
+    Imports the necessary CASA modules and checks for MPI environment support.
+
+    This function imports the `casatools` module and attempts to import the
+    `MPIEnvironment` class from the `casampi` package. If the `MPIEnvironment`
+    is successfully imported, it checks whether MPI is enabled. If MPI is not
+    enabled, it sets a bypass flag for parallel processing. If the `casampi`
+    package is not available, it prints a message indicating that the
+    MPIEnvironment is not enabled.
+
+    Raises:
+        ImportError: If the `casampi` package is not installed or cannot be imported.
+
+    Notes:
+        - The `_importmpi` variable is set to `True` if the `MPIEnvironment` is
+          successfully imported.
+        - The `_casa6` variable is set to `True` to indicate the CASA6 environment.
+    """
     import casatools
 
     try:
@@ -323,21 +341,14 @@ def add_to_dict(self, output=None, dataset="TestData", status=False, **kwargs):
     test_case = test_split[-1]
     # taskname = test_split[1].split('_')[0]
     # print(taskname)
-    if sys.version_info > (3, 3):
-        try:
-            casapath = os.environ.get("CASAPATH").split()[0] + "/bin/"
-        except:
-            casapath = ""
-        rerun = "{}python3 {} {}.{}".format(
-            casapath, filename, test_split[1], test_split[2]
-        )
+    try:
+        casapath = os.environ.get("CASAPATH").split()[0] + "/bin/"
+    except:
+        casapath = ""
+    rerun = "{}python3 {} {}.{}".format(
+        casapath, filename, test_split[1], test_split[2]
+    )
 
-    else:
-        filename = "{}.py".format(filename.split(".")[0])
-        casapath = os.environ.get("CASAPATH").split()[0]
-        rerun = "{}/bin/casa -c {}/lib/python2.7/runUnitTest.py {}".format(
-            casapath, casapath, filename.split(".")[0]
-        )
     current_case = None
     func_calls = []
     values = {key: kwargs[key] for key in kwargs}
@@ -367,9 +378,7 @@ def add_to_dict(self, output=None, dataset="TestData", status=False, **kwargs):
                         if dataset == "TestData":
                             import re
 
-                            dataset = re.search(
-                                "(?<=\().+?(?=\,)", parvals
-                            ).group()
+                            dataset = re.search("(?<=\().+?(?=\,)", parvals).group()
                             if len(dataset) == 0 or dataset is None:
                                 dataset = "TestData"
 
@@ -422,8 +431,8 @@ def add_to_dict(self, output=None, dataset="TestData", status=False, **kwargs):
             )
         )
 
-    output[test_case]["Number of processors available in the system"] = (
-        "{}".format(str(multiprocessing.cpu_count()))
+    output[test_case]["Number of processors available in the system"] = "{}".format(
+        str(multiprocessing.cpu_count())
     )
 
     # print("Test Case: {}".format(test_case))
@@ -432,10 +441,28 @@ def add_to_dict(self, output=None, dataset="TestData", status=False, **kwargs):
 
 def to_pickle(input_dict, picklefile):
     """
-    Add a new dictionary into the existing pickle file
-    @param input_dict: The dictionary object to add to the pickle file
-    @param picklefile: The picklefile containing a dictionary to be appended to
-    @return: Nothing is returned by this function
+    Add a dictionary to an existing pickle file.
+
+    This function reads an existing pickle file containing a dictionary,
+    appends the contents of a new dictionary to it, and writes the updated
+    dictionary back to the pickle file.
+
+    Parameters:
+    -----------
+    input_dict : dict
+        The dictionary object to add to the pickle file.
+    picklefile : str
+        The path to the pickle file containing an existing dictionary.
+
+    Returns:
+    --------
+    None
+
+    Notes:
+    ------
+    - If the pickle file does not contain a dictionary, a message is printed
+      and the function does not modify the file.
+    - The function overwrites the existing pickle file with the updated dictionary.
     """
     pickle_read = open(picklefile, "rb")
     pickle_dict = pickle.load(pickle_read)
@@ -451,9 +478,13 @@ def to_pickle(input_dict, picklefile):
 
 
 def generate_weblog(task, dictionary, show_passed=True):
-    """Generate Test Summary Weblog
-    Example:
-        generate_weblog("taskname", dictionary, show_passed)
+    """
+    Generate a test summary weblog for a given task and dictionary.
+    Args:
+    -   task (str): The name of the task for which the weblog is being generated.
+    -   dictionary (dict): A dictionary containing the data to be included in the weblog.
+    -   show_passed (bool, optional): Whether to include passed tests in the weblog. Defaults to True.
+        Example: generate_weblog("taskname", dictionary, show_passed=True)
     """
     import_casamods()
     from .weblog import Weblog

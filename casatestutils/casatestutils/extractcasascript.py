@@ -465,9 +465,7 @@ def turnTaskOff(taskname, line):
     """Turn off task calls."""
     if is_task_call(line):
         if extract_task(line) == taskname:
-            line = (
-                " " * indentation(line) + "print('Turned " + taskname + " off')"
-            )
+            line = " " * indentation(line) + "print('Turned " + taskname + " off')"
     return line
 
 
@@ -947,15 +945,13 @@ def main(
             if suppress_for_benchmark(line):
                 if py3:
                     print(
-                        " " * indentation(line)
-                        + "pass #"
-                        + line.replace("\n", ""),
+                        " " * indentation(line) + "pass #" + line.replace("\n", ""),
                         file=f,
                     )
                 else:
-                    print >> f, " " * indentation(
-                        line
-                    ) + "pass #" + line.replace("\n", "")
+                    print >> f, " " * indentation(line) + "pass #" + line.replace(
+                        "\n", ""
+                    )
             else:
                 line = suppress_gui(line)
                 if is_task_call(line):

@@ -40,9 +40,7 @@ class plotms_test_base(unittest.TestCase):
             self.assertLess(plotSize, maxSize)
 
     def checkDisplay(self):
-        self.assertGreater(
-            len(self.display), 0, "DISPLAY not set, cannot run test"
-        )
+        self.assertGreater(len(self.display), 0, "DISPLAY not set, cannot run test")
 
     def removePlotfile(self, plotfile=None):
         try:
@@ -58,9 +56,7 @@ class plotms_test_base(unittest.TestCase):
 
     def setUpData(self):
         if not os.path.exists(self.ms):
-            shutil.copytree(
-                os.path.join(datapath, self.testms), self.ms, symlinks=True
-            )
+            shutil.copytree(os.path.join(datapath, self.testms), self.ms, symlinks=True)
 
     def tearDownData(self):
         self.cleanUp()
@@ -85,37 +81,27 @@ class test_check(plotms_test_base):
         """Test Check Basic plot with minsize"""
         self.plotfile_jpg = os.path.join(self.outputDir, "testBasic01.jpg")
         self.removePlotfile()
-        plotms(
-            vis=self.ms, plotfile=self.plotfile_jpg, showgui=False, highres=True
-        )
+        plotms(vis=self.ms, plotfile=self.plotfile_jpg, showgui=False, highres=True)
         self.assertTrue(self.ch.check_plotfile(self.plotfile_jpg, 190000))
 
     def test_check_plotfile_maxsize(self):
         """Test Check Basic plot with maxsize"""
         self.plotfile_jpg = os.path.join(self.outputDir, "testBasic01.jpg")
         self.removePlotfile()
-        plotms(
-            vis=self.ms, plotfile=self.plotfile_jpg, showgui=False, highres=True
-        )
+        plotms(vis=self.ms, plotfile=self.plotfile_jpg, showgui=False, highres=True)
         # plotSize = os.path.getsize(self.plotfile_jpg)
         # print(self.plotfile_jpg, 'file size is', plotSize)
         print(os.path.getsize(self.plotfile_jpg))
-        self.assertTrue(
-            self.ch.check_plotfile(self.plotfile_jpg, 0, max_size=223000)
-        )
+        self.assertTrue(self.ch.check_plotfile(self.plotfile_jpg, 0, max_size=223000))
 
     def test_check_plotfile_bad_maxsize(self):
         """Test Check Basic plot with bad maxsize"""
         self.plotfile_jpg = os.path.join(self.outputDir, "testBasic01.jpg")
         self.removePlotfile()
-        plotms(
-            vis=self.ms, plotfile=self.plotfile_jpg, showgui=False, highres=True
-        )
+        plotms(vis=self.ms, plotfile=self.plotfile_jpg, showgui=False, highres=True)
         # plotSize = os.path.getsize(self.plotfile_jpg)
         # print(self.plotfile_jpg, 'file size is', plotSize)
-        self.assertFalse(
-            self.ch.check_plotfile(self.plotfile_jpg, 0, max_size=1)
-        )
+        self.assertFalse(self.ch.check_plotfile(self.plotfile_jpg, 0, max_size=1))
 
     def test_check_pixels(self):
         """Test Check Pixels from single image slice"""
@@ -165,9 +151,7 @@ class test_check(plotms_test_base):
     def test_check_pixels_exception_noref(self):
         """Test Check Pixels throws exception for no ref"""
         with self.assertRaises(Exception):
-            self.ch.check_pixels(
-                imagename=tinyim, loc="0", rtol=1e-05, atol=1e-08
-            )
+            self.ch.check_pixels(imagename=tinyim, loc="0", rtol=1e-05, atol=1e-08)
 
 
 if __name__ == "__main__":

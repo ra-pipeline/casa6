@@ -1,3 +1,11 @@
+"""
+xunit.py
+--------
+Minimal xUnit-style test result formatter for CASA test automation.
+Provides the Xunit class for collecting test results and generating XML output compatible with CI systems.
+"""
+
+
 class Xunit:
     xml_escape_table = {
         "&": "&amp;",

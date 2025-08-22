@@ -48,9 +48,7 @@ class Check(object):
                     self.val = False
         return self.val
 
-    def check_pixels(
-        self, imagename="", loc=None, refval=None, rtol=1e-05, atol=1e-08
-    ):
+    def check_pixels(self, imagename="", loc=None, refval=None, rtol=1e-05, atol=1e-08):
         """
         Check that selected pixels in an image match a reference value within a tolerance.
 
@@ -80,17 +78,13 @@ class Check(object):
                         index.append(int(item))
                     else:
                         item_split = item.split(":")
-                        index.append(
-                            slice(int(item_split[0]), int(item_split[1]))
-                        )
+                        index.append(slice(int(item_split[0]), int(item_split[1])))
                 selected_slice = image[tuple(index)]
                 if numpy.shape(selected_slice) != numpy.shape(refval):
                     raise Exception(
                         "Please check that the shape of the reference and selected slice are the same"
                     )
-                isequal = numpy.isclose(
-                    selected_slice, refval, rtol=rtol, atol=atol
-                )
+                isequal = numpy.isclose(selected_slice, refval, rtol=rtol, atol=atol)
                 print(
                     "For pixel value check the obtained value was {}. The expected value was {} with a tolerance of {}. test success = {}.".format(
                         selected_slice, refval, atol, numpy.all(isequal == True)
@@ -98,8 +92,6 @@ class Check(object):
                 )
                 return numpy.all(isequal == True)
             else:
-                raise Exception(
-                    "Please provide a refernce value to compare against"
-                )
+                raise Exception("Please provide a refernce value to compare against")
         else:
             raise Exception("{} Does Not Exist".format(imagename))

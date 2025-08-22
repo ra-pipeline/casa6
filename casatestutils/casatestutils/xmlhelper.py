@@ -147,9 +147,7 @@ def readXML(sdmfile, mytbuff):
             xid = antid.split()
             nant = int(rownant[0].childNodes[0].nodeValue)
             if newsdm < 0:
-                print(
-                    "Found numAntenna=" + str(nant) + " must be a new style SDM"
-                )
+                print("Found numAntenna=" + str(nant) + " must be a new style SDM")
             newsdm = 1
             # CAS-4698. Flag auto-correlations when there is
             # only one antenna
@@ -211,11 +209,7 @@ def readXML(sdmfile, mytbuff):
                 if not spwexist:
                     print("Cannot open " + sdmfile + "/SpectralWindow.xml")
                     exit(1)
-                print(
-                    "Found SpectralWindow="
-                    + str(nspw)
-                    + " must be a new style SDM"
-                )
+                print("Found SpectralWindow=" + str(nspw) + " must be a new style SDM")
             newspw = 1
             if nspw > 0:
                 rowspwid = rownode.getElementsByTagName("spectralWindowId")

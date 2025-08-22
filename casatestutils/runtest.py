@@ -20,15 +20,15 @@ Usage:
     python testrunner.py [options]
 
 Options include (but are not limited to):
-    -i, --list           List available tests and tags.
-    -v, --verbose        Enable verbose test execution.
-    -x, --dry-run        Perform a dry run without executing tests.
-    -s, --classes        List classes from a test script.
-    -f, --file           Run tests from an ASCII file (one per line).
-    -e, --mapfile        Specify a component-to-test map JSON file.
-    -j, --test_group     Run tests by component group.
-    --ignore_list        Specify tests to ignore (map file or list).
-    --bamboo             Enable Bamboo CI/CD integration mode.
+  - -i, --list           List available tests and tags.
+  - -v, --verbose        Enable verbose test execution.
+  - -x, --dry-run        Perform a dry run without executing tests.
+  - -s, --classes        List classes from a test script.
+  - -f, --file           Run tests from an ASCII file (one per line).
+  - -e, --mapfile        Specify a component-to-test map JSON file.
+  - -j, --test_group     Run tests by component group.
+  - --ignore_list        Specify tests to ignore (map file or list).
+  - --bamboo             Enable Bamboo CI/CD integration mode.
 
 Execution Flow:
     1. Parse and validate command-line arguments.
@@ -413,9 +413,7 @@ def update_xml(
         except:
             fMessage = signal.Signals(abs(result.returncode)).name
         print("Nose File Not Generated. Generating: {}".format(filename))
-        write_xml(
-            name, runtime, testname, classname, fMessage, filename, result
-        )
+        write_xml(name, runtime, testname, classname, fMessage, filename, result)
 
     xmlTree = ET.parse(filename)
 
@@ -463,9 +461,7 @@ class casa_test:
         )
 
     def __hash__(self):
-        return hash(
-            ("name", self.name, "path", self.path, "options", self.options)
-        )
+        return hash(("name", self.name, "path", self.path, "options", self.options))
 
 
 def read_conf(conf):
@@ -523,9 +519,7 @@ def run_shell_command(cmd, run_directory):
     except:
         cwd = os.getcwd()
         os.chdir(run_directory)
-        subprocess.call(
-            cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT
-        )
+        subprocess.call(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
         os.chdir(cwd)
 
 
@@ -568,9 +562,7 @@ def is_in_remote(branch, repo_path, repo):
         # print("\tRunning: ", cmd)
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, shell=True)
         out = proc.stdout.read()
-        if (
-            int(out) == 0
-        ):  # If Feature Branch Exists Does Not exist, revert to master
+        if int(out) == 0:  # If Feature Branch Exists Does Not exist, revert to master
             return False
         else:
             return True
@@ -591,9 +583,7 @@ def check_branch_path(branch):
             cmd = ("git checkout origin/{}".format(branch)).split()
         else:
             cmd = (
-                "git checkout origin/{}".format(
-                    re.findall("([^/]+$)", branch)[0]
-                )
+                "git checkout origin/{}".format(re.findall("([^/]+$)", branch)[0])
             ).split()
 
     return cmd
@@ -611,9 +601,7 @@ def check_branch_path_merge(branch):
             ).split()
     else:
         if "release" in branch:
-            cmd = (
-                "git merge --no-edit --verbose origin/{}".format(branch)
-            ).split()
+            cmd = ("git merge --no-edit --verbose origin/{}".format(branch)).split()
         else:
             cmd = (
                 "git merge --no-edit --verbose origin/{}".format(
@@ -889,10 +877,7 @@ def setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args):
         os.makedirs(workpath + "/xml/{}/".format(dirname))
     xmlfile = workpath + "xml/{}/nose.xml".format(dirname)
     cmd = (
-        ["--junitxml={}".format(xmlfile)]
-        + ["-s"]
-        + ["--disable-pytest-warnings"]
-        + cmd
+        ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
     )
     if len(os.listdir(workpath)) < 1:  # If only the XML dir was created
         print("No Tests to Run")
@@ -955,9 +940,7 @@ def run(
     """
 
     if not HAVE_PYTEST:
-        raise ImportError(
-            "No Module Named Pytest. Pytest is Required for runtest.py"
-        )
+        raise ImportError("No Module Named Pytest. Pytest is Required for runtest.py")
 
     if HAVE_PYTEST:
         cwd = os.getcwd() + "/"
@@ -1040,9 +1023,7 @@ def run(
                         )
                     except:
                         traceback.print_exc()
-                setup_and_run(
-                    cmd, workdir, workpath, dirname, DRY_RUN, pytest_args
-                )
+                setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args)
 
             ##################################################
             ########## Real Path ##########
@@ -1083,9 +1064,7 @@ def run(
                 except:
                     traceback.print_exc()
 
-                setup_and_run(
-                    cmd, workdir, workpath, dirname, DRY_RUN, pytest_args
-                )
+                setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args)
         # build_xml(workpath + '/xml/xUnit.xml', workpath + '/xml/')
         os.chdir(cwd)
 
@@ -1197,9 +1176,7 @@ def run_bamboo(
 
     # Clone a default set of repositories to if test paths are not provided from command line
     if len(test_paths) == 0:
-        test_paths = fetch_tests(
-            str(work_dir), branch, merge_target, test_paths
-        )
+        test_paths = fetch_tests(str(work_dir), branch, merge_target, test_paths)
 
     if test_config_path == None:
         test_config_path = (
@@ -1355,9 +1332,7 @@ def run_bamboo(
         for i, t in enumerate(tests_to_run):
             if t.name in tests_to_ignore:
                 indices.append(i)
-        tests_to_run = [
-            v for i, v in enumerate(tests_to_run) if i not in indices
-        ]
+        tests_to_run = [v for i, v in enumerate(tests_to_run) if i not in indices]
 
     for test in tests_to_run:
         r = ShellRunner()
@@ -1399,9 +1374,7 @@ def run_bamboo(
                 cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
                 cwd = work_dir + "/" + test.name
                 output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
-                xunit.append_result(
-                    test.name, str(runtime), len(output), output
-                )
+                xunit.append_result(test.name, str(runtime), len(output), output)
                 print("")
 
         elif (
@@ -1554,9 +1527,7 @@ if __name__ == "__main__":
 
     # casa-build-utils Arguments
     parser.add_argument("-p", "--pkg", help="Tarball or dmg", required=False)
-    parser.add_argument(
-        "-w", "--work_dir", help="Working directory.", required=False
-    )
+    parser.add_argument("-w", "--work_dir", help="Working directory.", required=False)
     parser.add_argument(
         "-n", "--ncores", help="Number of cores for MPI tests", default=2
     )
@@ -1644,9 +1615,7 @@ if __name__ == "__main__":
                     import casatestutils as _
 
                     with open(
-                        "{}/{}".format(
-                            _.__path__[0], "component_to_test_map.json"
-                        )
+                        "{}/{}".format(_.__path__[0], "component_to_test_map.json")
                     ) as ctt:
                         component_to_test_map = json.load(ctt)
                 except:
@@ -1673,9 +1642,7 @@ if __name__ == "__main__":
             if len(testnames) == 0:
                 if len(no_test_components) > 0:
                     print(
-                        "No Test Suite for Component(s): {}".format(
-                            no_test_components
-                        )
+                        "No Test Suite for Component(s): {}".format(no_test_components)
                     )
                 print("Generating Suite Using Component 'default'")
                 component = "default"
@@ -1763,9 +1730,7 @@ if __name__ == "__main__":
                                 continue
                             else:
                                 if testcases is not None:
-                                    real_path = (
-                                        os.path.realpath(test) + "[" + testcases
-                                    )
+                                    real_path = os.path.realpath(test) + "[" + testcases
                                 testnames.append(real_path)
 
                     # Check if test is real path are provided
@@ -1831,13 +1796,9 @@ if __name__ == "__main__":
                     for test_path in test_paths:
                         for root, dirs, files in os.walk(test_path):
                             for file in files:
-                                if file.endswith(".py") and file.startswith(
-                                    "test_"
-                                ):
+                                if file.endswith(".py") and file.startswith("test_"):
                                     tests.append(
-                                        os.path.realpath(
-                                            os.path.join(root, file)
-                                        )
+                                        os.path.realpath(os.path.join(root, file))
                                     )
                 else:
                     for test_path in test_paths:
@@ -1848,9 +1809,7 @@ if __name__ == "__main__":
                                 for file in files:
                                     if file == test:
                                         tests.append(
-                                            os.path.realpath(
-                                                os.path.join(root, file)
-                                            )
+                                            os.path.realpath(os.path.join(root, file))
                                         )
                 testnames = tests
             if tests_to_ignore is not None:
@@ -1859,9 +1818,7 @@ if __name__ == "__main__":
                 for i, t in enumerate(testnames):
                     if t.split("/")[-1].replace(".py", "") in tests_to_ignore:
                         indices.append(i)
-                testnames = [
-                    v for i, v in enumerate(testnames) if i not in indices
-                ]
+                testnames = [v for i, v in enumerate(testnames) if i not in indices]
             if testnames == [] or len(testnames) == 0:
                 print("List of tests is empty")
                 parser.print_help(sys.stderr)

@@ -43,9 +43,7 @@ def test_result_to_xml(result):
         + '">'
     )
     if returncode != 0:
-        testxml = (
-            testxml + "<failure>" + xml_escape(readfile(testerr)) + "</failure>"
-        )
+        testxml = testxml + "<failure>" + xml_escape(readfile(testerr)) + "</failure>"
     testxml = testxml + "</testcase>\n"
     return testxml
 

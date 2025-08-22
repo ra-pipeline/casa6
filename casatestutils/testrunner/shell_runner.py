@@ -1,6 +1,14 @@
-import subprocess
-import os, sys
+"""
+shell_runner.py
+---------------
+Asynchronous shell command runner for CASA test automation.
+Provides the ShellRunner class and supporting functions to execute shell commands,
+stream output, and capture test results in a non-blocking way using asyncio.
+"""
 
+import subprocess
+import os
+import sys
 import asyncio
 
 # Streaming logic from here:
@@ -18,10 +26,7 @@ async def _read_stream(stream, cb):
 
 async def _stream_subprocess(cmd, stdout_cb, stderr_cb, cwd):
     process = await asyncio.create_subprocess_exec(
-        *cmd,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-        cwd=cwd
+        *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, cwd=cwd
     )
     if sys.version_info <= (3, 11):
         await asyncio.wait(
@@ -41,9 +46,7 @@ async def _stream_subprocess(cmd, stdout_cb, stderr_cb, cwd):
 def execute(cmd, to, stdout_cb, stderr_cb, cwd):
     loop = asyncio.get_event_loop()
     rc = loop.run_until_complete(
-        asyncio.wait_for(
-            _stream_subprocess(cmd, stdout_cb, stderr_cb, cwd), timeout=to
-        )
+        asyncio.wait_for(_stream_subprocess(cmd, stdout_cb, stderr_cb, cwd), timeout=to)
     )
     # loop.close()
     return rc
@@ -93,9 +96,7 @@ class ShellRunner:
             )
             print("Executor result: " + str(result))
             if result != 0:
-                self.failed_tests.append(
-                    "Executor returned a non-zero exit code"
-                )
+                self.failed_tests.append("Executor returned a non-zero exit code")
                 if self.test_suite_passed:
                     print(
                         "Test executor returned a non-zero exit code but test script indicates a pass with"

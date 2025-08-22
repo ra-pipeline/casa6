@@ -147,9 +147,7 @@ def convert(filename, outfile):
             s_elem1.set("classname", "{}".format(name))
             s_elem1.set(
                 "name",
-                "{}.{}".format(
-                    root[i].attrib["classname"], root[i].attrib["name"]
-                ),
+                "{}.{}".format(root[i].attrib["classname"], root[i].attrib["name"]),
             )
             s_elem1.set("time", root[i].attrib["time"])
 

@@ -10,12 +10,8 @@ ssl._create_default_https_context = ssl._create_unverified_context
 
 ## Functions
 def check_for_git_lfs():
-    git_string = subprocess.check_output(
-        ["git", "lfs", "version"], encoding="utf-8"
-    )
-    if ("is not a git command" in git_string) or (
-        "command not found" in git_string
-    ):
+    git_string = subprocess.check_output(["git", "lfs", "version"], encoding="utf-8")
+    if ("is not a git command" in git_string) or ("command not found" in git_string):
         print("ERROR git-lfs is not found. Please Check Configuration")
         print(git_string)
         raise Exception("git-lfs not found")
@@ -68,8 +64,7 @@ def download_data(testfiles: list):
     for testfile in testfiles:
         startlen = len(fetch_path)
         datapaths = [
-            gitpaths[x]
-            for x in [i for i, x in enumerate(gitpaths) if testfile in x]
+            gitpaths[x] for x in [i for i, x in enumerate(gitpaths) if testfile in x]
         ]
         datapaths = list(
             set(
@@ -87,10 +82,7 @@ def download_data(testfiles: list):
 
         # Check For Path explicitly 1st
         for datapath in datapaths:
-            if (
-                datapath.endswith(testfile)
-                and datapath.split("/")[-1] == testfile
-            ):
+            if datapath.endswith(testfile) and datapath.split("/")[-1] == testfile:
                 val = datapath
                 fetch_path.append(val)
                 break
@@ -256,9 +248,7 @@ def build_checkout(testnames, directory):
             # print(root, dirs, files)
             for name in files:
                 try:
-                    path = os.readlink(
-                        "casatestdata/{}/{}".format(x_path, name)
-                    )
+                    path = os.readlink("casatestdata/{}/{}".format(x_path, name))
                 except OSError:
                     if os.path.isdir("casatestdata/{}/{}".format(x_path, name)):
                         path = "{}/{}".format(x_path, name)
@@ -391,9 +381,7 @@ EOF""".format(
             if len(testnames) == 0:
                 if len(no_test_components) > 0:
                     print(
-                        "No Test Suite for Component(s): {}".format(
-                            no_test_components
-                        )
+                        "No Test Suite for Component(s): {}".format(no_test_components)
                     )
                 print("Generating Suite Using Component 'default'")
                 component = "default"

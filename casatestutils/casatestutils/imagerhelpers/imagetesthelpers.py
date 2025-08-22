@@ -33,9 +33,7 @@ if _casampi_spec:
 
     casampi_imported = True
 else:
-    casalog.post(
-        "casampi not available - not testing MPIEnvironment stuff", "WARN"
-    )
+    casalog.post("casampi not available - not testing MPIEnvironment stuff", "WARN")
 
 
 def tclean_param_names():
@@ -59,9 +57,7 @@ def decon_param_names():
     """
     from casatasks.deconvolve import _deconvolve_t
 
-    return _deconvolve_t.__code__.co_varnames[
-        : _deconvolve_t.__code__.co_argcount
-    ]
+    return _deconvolve_t.__code__.co_varnames[: _deconvolve_t.__code__.co_argcount]
 
 
 def sdint_param_names():
@@ -73,9 +69,7 @@ def sdint_param_names():
     """
     from casatasks.sdintimaging import _sdintimaging_t
 
-    return _sdintimaging_t.__code__.co_varnames[
-        : _sdintimaging_t.__code__.co_argcount
-    ]
+    return _sdintimaging_t.__code__.co_varnames[: _sdintimaging_t.__code__.co_argcount]
 
 
 ############################################################################################
@@ -110,9 +104,7 @@ class TestHelpers:
         if modcol == "delete":
             TestHelpers().delmodelcol(msname)  ## Delete model column
         if modcol == "reset0":
-            TestHelpers().resetmodelcol(
-                msname, 0.0
-            )  ## Set model column to zero
+            TestHelpers().resetmodelcol(msname, 0.0)  ## Set model column to zero
         if modcol == "reset1":
             TestHelpers().resetmodelcol(msname, 1.0)  ## Set model column to one
 
@@ -419,9 +411,7 @@ class TestHelpers:
                         if uss and (prev_chan != None):
                             # horible hackaround of CAS-13683 to deal with not have access to 'startIterDone'
                             # get the number of iterations done for just this channel
-                            prev_iterdone = sm[prev_chan][stoke]["iterDone"][
-                                cycle
-                            ]
+                            prev_iterdone = sm[prev_chan][stoke]["iterDone"][cycle]
                             if prev_iterdone <= tmp_iterdone:
                                 tmp_iterdone -= prev_iterdone
                         if tmp_iterdone > 0:
@@ -439,8 +429,7 @@ class TestHelpers:
             peakres = summ["summaryminor"][0][idx[0]][idx[1]]["peakRes"][idx[2]]
         else:
             casalog.post(
-                "Error! no 'summaryminor' in tclean return value "
-                + str(summ)[:2000],
+                "Error! no 'summaryminor' in tclean return value " + str(summ)[:2000],
                 "SEVERE",
                 "TestHelpers",
             )
@@ -475,9 +464,7 @@ class TestHelpers:
         modflux = None
         if "summaryminor" in summ:
             idx = self._get_chanstoke_withiters_cycleN(summ)
-            modflux = summ["summaryminor"][0][idx[0]][idx[1]]["modelFlux"][
-                idx[2]
-            ]
+            modflux = summ["summaryminor"][0][idx[0]][idx[1]]["modelFlux"][idx[2]]
         return modflux
 
     def check_mod_flux(self, summ, correctmod, epsilon=0.05):
@@ -501,9 +488,7 @@ class TestHelpers:
         cycleThresh = None
         if "summaryminor" in summ:
             idx = self._get_chanstoke_withiters_cycle0(summ)
-            cycleThresh = summ["summaryminor"][0][idx[0]][idx[1]][
-                "cycleThresh"
-            ][0]
+            cycleThresh = summ["summaryminor"][0][idx[0]][idx[1]]["cycleThresh"][0]
         return cycleThresh
 
     def check_chanvals(
@@ -609,25 +594,25 @@ class TestHelpers:
         self, summ, correctres, correctmod, epsilon=0.05, testname="check_ret"
     ):
         pstr = ""
-        retres, peakres = TestHelpers().check_peak_res(
-            summ, correctres, epsilon
+        retres, peakres = TestHelpers().check_peak_res(summ, correctres, epsilon)
+        retmod, modflux = TestHelpers().check_mod_flux(summ, correctmod, epsilon)
+        pstr_peak = (
+            "[ {} ] PeakRes is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(
+                testname,
+                str(peakres),
+                TestHelpers().verdict(retres),
+                str(correctres),
+                str(epsilon),
+            )
         )
-        retmod, modflux = TestHelpers().check_mod_flux(
-            summ, correctmod, epsilon
-        )
-        pstr_peak = "[ {} ] PeakRes is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(
-            testname,
-            str(peakres),
-            TestHelpers().verdict(retres),
-            str(correctres),
-            str(epsilon),
-        )
-        pstr_mod = "[ {} ] Modflux is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(
-            testname,
-            str(modflux),
-            TestHelpers().verdict(retmod),
-            str(correctmod),
-            str(epsilon),
+        pstr_mod = (
+            "[ {} ] Modflux is  {}  ( {} : should be  {}, Epsilon: {} + )\n".format(
+                testname,
+                str(modflux),
+                TestHelpers().verdict(retmod),
+                str(correctmod),
+                str(epsilon),
+            )
         )
         pstr = pstr_peak + pstr_mod
         logging.info(pstr)
@@ -708,12 +693,8 @@ class TestHelpers:
                     chk = summ["summaryminor"][0][0][0]
                     if "startIterDone" in chk:
                         summtype = "full"
-                        missingsubkeys = [
-                            elm for elm in refsubkeys if elm not in chk
-                        ]
-                        extrasubkeys = [
-                            elm for elm in chk if elm not in refsubkeys
-                        ]
+                        missingsubkeys = [elm for elm in refsubkeys if elm not in chk]
+                        extrasubkeys = [elm for elm in chk if elm not in refsubkeys]
                     else:
                         summtype = "reduced"
                         missingsubkeys = [
@@ -732,13 +713,9 @@ class TestHelpers:
                     if len(extrakeys) > 0:
                         message += "Extra key(s):" + str(extrakeys)
                     if len(missingsubkeys) > 0:
-                        message += "Missing summaryminor key(s):" + str(
-                            missingsubkeys
-                        )
+                        message += "Missing summaryminor key(s):" + str(missingsubkeys)
                     if len(extrasubkeys) > 0:
-                        message += "Extra summaryminor key(s):" + str(
-                            extrasubkeys
-                        )
+                        message += "Extra summaryminor key(s):" + str(extrasubkeys)
                     return (summtype, isconform, message)
                 except:
                     print("len(summ_minor)=", len(summ["summaryminor"]))
@@ -990,21 +967,17 @@ class TestHelpers:
             imex.append(ondisk)
             if ondisk != truth:
                 out = False
-        pstr = (
-            "[ {} ] Image made : {} =  {} ( {} : should all be {} )\n".format(
-                testname,
-                str(imlist),
-                str(imex),
-                TestHelpers().verdict(out),
-                str(truth),
-            )
+        pstr = "[ {} ] Image made : {} =  {} ( {} : should all be {} )\n".format(
+            testname,
+            str(imlist),
+            str(imex),
+            TestHelpers().verdict(out),
+            str(truth),
         )
         logging.info(pstr)
         return pstr
 
-    def check_keywords(
-        self, imlist, testname="check_keywords", check_misc=True
-    ):
+    def check_keywords(self, imlist, testname="check_keywords", check_misc=True):
         """
         Keyword related checks (presence/absence of records and entries in these records,
         in the keywords of the image table).
@@ -1016,9 +989,7 @@ class TestHelpers:
         pstr = ""
         for imname in imlist:
             if os.path.exists(imname):
-                issues = TestHelpers().check_im_keywords(
-                    imname, check_misc=check_misc
-                )
+                issues = TestHelpers().check_im_keywords(imname, check_misc=check_misc)
                 if issues:
                     pstr += "[{0}] {1}: {2}".format(testname, imname, issues)
         if not pstr:
@@ -1059,19 +1030,13 @@ class TestHelpers:
                 pstr = "Looks like it is a refconcat image. Skipping the imageinfo keywords check.\n"
                 return pstr
             else:
-                pstr = (
-                    "Cannot open image table to check keywords: {0}\n".format(
-                        imname
-                    )
-                )
+                pstr = "Cannot open image table to check keywords: {0}\n".format(imname)
                 return pstr
         finally:
             _tbt.close()
         pstr = ""
         if len(keys) <= 0:
-            pstr += "No keywords found ({0})\n".format(
-                TestHelpers().verdict(False)
-            )
+            pstr += "No keywords found ({0})\n".format(TestHelpers().verdict(False))
             return pstr
         # Records that need to be present
         imageinfo = "imageinfo"
@@ -1110,9 +1075,7 @@ class TestHelpers:
                 forbidden_miscinfo, miscinfo, keys
             )
         mandatory_coords = ["telescope"]
-        pstr += TestHelpers().check_expected_entries(
-            mandatory_coords, coords, keys
-        )
+        pstr += TestHelpers().check_expected_entries(mandatory_coords, coords, keys)
         return pstr
 
     def check_expected_entries(self, entries, record, keys):
@@ -1214,9 +1177,7 @@ class TestHelpers:
             line == "taskname=sdintimaging" for line in history
         )
         ncalls = (
-            ncallsdict["tclean"]
-            + ncallsdict["deconvolve"]
-            + ncallsdict["sdintimaging"]
+            ncallsdict["tclean"] + ncallsdict["deconvolve"] + ncallsdict["sdintimaging"]
         )
         nversions = sum(line.startswith("version:") for line in history)
         if ncalls < 1:
@@ -1252,9 +1213,7 @@ class TestHelpers:
                     )
                 )
                 hist = list(
-                    itertools.chain.from_iterable(
-                        [histories[k] for k in tclean_keys]
-                    )
+                    itertools.chain.from_iterable([histories[k] for k in tclean_keys])
                 )  # concat all tclean* histories into one long list of lines
                 pnames = tclean_param_names()
             else:
@@ -1268,8 +1227,7 @@ class TestHelpers:
             # check parameters
             for param in pnames:
                 nparval = sum(
-                    "=" in line and line.split("=")[0].strip() == param
-                    for line in hist
+                    "=" in line and line.split("=")[0].strip() == param for line in hist
                 )
                 if nparval < 1:
                     pstr += (
@@ -1337,14 +1295,16 @@ class TestHelpers:
                     res = False
                 else:
                     res = True
-        pstr = "[ {} ] {} : Value is {} at {} ( {} : should be {} , Epsilon: {})\n".format(
-            testname,
-            imname,
-            str(readval),
-            str(thepos),
-            TestHelpers().verdict(res),
-            str(theval),
-            str(epsilon),
+        pstr = (
+            "[ {} ] {} : Value is {} at {} ( {} : should be {} , Epsilon: {})\n".format(
+                testname,
+                imname,
+                str(readval),
+                str(thepos),
+                TestHelpers().verdict(res),
+                str(theval),
+                str(epsilon),
+            )
         )
         logging.info(pstr)
         return pstr
@@ -1357,11 +1317,7 @@ class TestHelpers:
         res = True
         if readval == None:
             res = False
-        elif (
-            numpy.isnan(readval)
-            or numpy.isinf(readval)
-            or type(readval) != bool
-        ):
+        elif numpy.isnan(readval) or numpy.isinf(readval) or type(readval) != bool:
             res = False
         else:
             if readval == theval:
@@ -1379,9 +1335,7 @@ class TestHelpers:
         logging.info(pstr)
         return pstr
 
-    def check_ref_freq(
-        self, imname, theval=0, epsilon=0.05, testname="check_ref_freq"
-    ):
+    def check_ref_freq(self, imname, theval=0, epsilon=0.05, testname="check_ref_freq"):
         pstr = ""
         retres = True
         _ia.open(imname)
@@ -1626,9 +1580,7 @@ class TestHelpers:
         if ret != None and type(ret) == dict and len(ret) != 0:
             try:
                 pstr = "[ check_ret_structure ] "
-                summtype, isconform, emsg = TestHelpers().check_ret_structure(
-                    ret
-                )
+                summtype, isconform, emsg = TestHelpers().check_ret_structure(ret)
                 if isconform:
                     msg = " ( Pass : found all expected keys "
                     if len(emsg):
@@ -1636,9 +1588,7 @@ class TestHelpers:
                     msg += " ) "
                 else:
                     msg = " ( Failed : some keys are missing " + emsg + " ) "
-                message = (
-                    "Return dictionary struture check: type=" + summtype + msg
-                )
+                message = "Return dictionary struture check: type=" + summtype + msg
                 pstr = pstr + message + "\n"
                 if peakres != None:
                     out, message = TestHelpers().check_val(
@@ -1753,9 +1703,7 @@ class TestHelpers:
                     for inode in nodenames:
                         # print("ret[",inode,"]=",ret[inode])
                         # print("inode.strip = ", int(inode.strip('node')))
-                        retIterdone += ret[inode][int(inode.strip("node"))][
-                            "iterdone"
-                        ]
+                        retIterdone += ret[inode][int(inode.strip("node"))]["iterdone"]
                     mergedret["iterdone"] = retIterdone
                 if parlist.count("nmajordone"):
                     retNmajordone = 0

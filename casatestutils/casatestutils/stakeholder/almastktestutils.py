@@ -92,26 +92,18 @@ def extract_expdict(testlist=None, testsrcpath=None):
                     # read each exp_ dictionary here (stop reading when detect "}"
                     if readDict:
                         if not exp_im_stats_str and "exp_im_stats = {" in ln:
-                            exp_im_stats_str = ln.lstrip(
-                                "exp_im_stats = "
-                            ).rstrip("\n")
+                            exp_im_stats_str = ln.lstrip("exp_im_stats = ").rstrip("\n")
                         elif exp_im_stats_str and not exp_im_stats_str_end:
                             exp_im_stats_str += (
-                                ln.rstrip("\n")
-                                .rstrip(" ")
-                                .replace("\\", "")
-                                .lstrip()
+                                ln.rstrip("\n").rstrip(" ").replace("\\", "").lstrip()
                             )
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_im_stats_str_end = True
                                 print("Stop reading exp_im_stats")
-                        elif (
-                            not exp_mask_stats_str
-                            and "exp_mask_stats = {" in ln
-                        ):
-                            exp_mask_stats_str = ln.lstrip(
-                                "exp_mask_stats = "
-                            ).rstrip("\n")
+                        elif not exp_mask_stats_str and "exp_mask_stats = {" in ln:
+                            exp_mask_stats_str = ln.lstrip("exp_mask_stats = ").rstrip(
+                                "\n"
+                            )
                         elif exp_mask_stats_str and not exp_mask_stats_str_end:
                             exp_mask_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
@@ -120,9 +112,7 @@ def extract_expdict(testlist=None, testsrcpath=None):
                                 exp_mask_stats_str_end = True
                                 print("Stop reading exp_mask_stats")
                         elif not exp_pb_stats_str and "exp_pb_stats = {" in ln:
-                            exp_pb_stats_str = ln.lstrip(
-                                "exp_pb_stats = "
-                            ).rstrip("\n")
+                            exp_pb_stats_str = ln.lstrip("exp_pb_stats = ").rstrip("\n")
                         elif exp_pb_stats_str and not exp_pb_stats_str_end:
                             exp_pb_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
@@ -130,12 +120,10 @@ def extract_expdict(testlist=None, testsrcpath=None):
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_pb_stats_str_end = True
                                 print("Stop reading exp_pb_stats")
-                        elif (
-                            not exp_psf_stats_str and "exp_psf_stats = {" in ln
-                        ):
-                            exp_psf_stats_str = ln.lstrip(
-                                "exp_psf_stats = "
-                            ).rstrip("\n")
+                        elif not exp_psf_stats_str and "exp_psf_stats = {" in ln:
+                            exp_psf_stats_str = ln.lstrip("exp_psf_stats = ").rstrip(
+                                "\n"
+                            )
                         elif exp_psf_stats_str and not exp_psf_stats_str_end:
                             exp_psf_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
@@ -143,48 +131,33 @@ def extract_expdict(testlist=None, testsrcpath=None):
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_psf_stats_str_end = True
                                 print("Stop reading exp_psf_stats")
-                        elif (
-                            not exp_model_stats_str
-                            and "exp_model_stats = {" in ln
-                        ):
+                        elif not exp_model_stats_str and "exp_model_stats = {" in ln:
                             exp_model_stats_str = ln.lstrip(
                                 "exp_model_stats = "
                             ).rstrip("\n")
-                        elif (
-                            exp_model_stats_str and not exp_model_stats_str_end
-                        ):
+                        elif exp_model_stats_str and not exp_model_stats_str_end:
                             exp_model_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
                             )
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_model_stats_str_end = True
                                 print("Stop reading exp_model_stats")
-                        elif (
-                            not exp_resid_stats_str
-                            and "exp_resid_stats = {" in ln
-                        ):
+                        elif not exp_resid_stats_str and "exp_resid_stats = {" in ln:
                             exp_resid_stats_str = ln.lstrip(
                                 "exp_resid_stats = "
                             ).rstrip("\n")
-                        elif (
-                            exp_resid_stats_str and not exp_resid_stats_str_end
-                        ):
+                        elif exp_resid_stats_str and not exp_resid_stats_str_end:
                             exp_resid_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
                             )
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_resid_stats_str_end = True
                                 print("Stop reading exp_resid_stats")
-                        elif (
-                            not exp_sumwt_stats_str
-                            and "exp_sumwt_stats = {" in ln
-                        ):
+                        elif not exp_sumwt_stats_str and "exp_sumwt_stats = {" in ln:
                             exp_sumwt_stats_str = ln.lstrip(
                                 "exp_sumwt_stats = "
                             ).rstrip("\n")
-                        elif (
-                            exp_sumwt_stats_str and not exp_sumwt_stats_str_end
-                        ):
+                        elif exp_sumwt_stats_str and not exp_sumwt_stats_str_end:
                             exp_sumwt_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
                             )
@@ -192,9 +165,7 @@ def extract_expdict(testlist=None, testsrcpath=None):
                                 exp_sumwt_stats_str_end = True
                                 print("Stop reading exp_sumwt_stats")
                         elif not exp_wt_stats_str and "exp_wt_stats = {" in ln:
-                            exp_wt_stats_str = ln.lstrip(
-                                "exp_wt_stats = "
-                            ).rstrip("\n")
+                            exp_wt_stats_str = ln.lstrip("exp_wt_stats = ").rstrip("\n")
                         elif exp_wt_stats_str and not exp_wt_stats_str_end:
                             exp_wt_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
@@ -202,40 +173,32 @@ def extract_expdict(testlist=None, testsrcpath=None):
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_wt_stats_str_end = True
                                 print("Stop reading exp_wt_stats")
-                        elif (
-                            not exp_bmin_dict_str and "exp_bmin_dict = {" in ln
-                        ):
-                            exp_bmin_dict_str = ln.lstrip(
-                                "exp_bmin_dict = "
-                            ).rstrip("\n")
+                        elif not exp_bmin_dict_str and "exp_bmin_dict = {" in ln:
+                            exp_bmin_dict_str = ln.lstrip("exp_bmin_dict = ").rstrip(
+                                "\n"
+                            )
                             # elif len(exp_bmin_dict_str) and not exp_bmin_dict_str_end:
                             #    exp_bmin_dict_str+=ln.rstrip("\n").rstrip(" ").replace("\\",'')
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 print("Stop reading exp_bmin_dict")
-                        elif (
-                            not exp_bmaj_dict_str and "exp_bmaj_dict = {" in ln
-                        ):
-                            exp_bmaj_dict_str = ln.lstrip(
-                                "exp_bmaj_dict = "
-                            ).rstrip("\n")
+                        elif not exp_bmaj_dict_str and "exp_bmaj_dict = {" in ln:
+                            exp_bmaj_dict_str = ln.lstrip("exp_bmaj_dict = ").rstrip(
+                                "\n"
+                            )
                             # elif len(exp_bmaj_dict_str) and not exp_bmaj_dict_str_end:
                             #    exp_bmaj_dict_str+=ln.rstrip("\n").rstrip(" ").replace("\\",'')
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 print("Stop reading exp_bmaj_dict")
                         elif not exp_pa_dict_str and "exp_pa_dict = {" in ln:
-                            exp_pa_dict_str = ln.lstrip(
-                                "exp_pa_dict = "
-                            ).rstrip("\n")
+                            exp_pa_dict_str = ln.lstrip("exp_pa_dict = ").rstrip("\n")
                             # elif len(exp_pa_dict_str) and not exp_pa_dict_str_end:
                             #    exp_pa_dict_str+=ln.rstrip("\n").rstrip(" ").replace("\\",'')
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 print("Stop reading exp_pa_dict")
-                        elif (
-                            not exp_im1_stats_str and "exp_im1_stats = {" in ln
-                        ):
-                            exp_im1_stats_str = ln.lstrip(
-                                "exp_im1_stats = "
-                            ).rstrip("\n")
+                        elif not exp_im1_stats_str and "exp_im1_stats = {" in ln:
+                            exp_im1_stats_str = ln.lstrip("exp_im1_stats = ").rstrip(
+                                "\n"
+                            )
                         elif exp_im1_stats_str and not exp_im1_stats_str_end:
                             exp_im1_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
@@ -243,51 +206,33 @@ def extract_expdict(testlist=None, testsrcpath=None):
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_im1_stats_str_end = True
                                 print("Stop reading exp_im1_stats")
-                        elif (
-                            not exp_model1_stats_str
-                            and "exp_model1_stats = {" in ln
-                        ):
+                        elif not exp_model1_stats_str and "exp_model1_stats = {" in ln:
                             exp_model1_stats_str = ln.lstrip(
                                 "exp_model1_stats = "
                             ).rstrip("\n")
-                        elif (
-                            exp_model1_stats_str
-                            and not exp_model1_stats_str_end
-                        ):
+                        elif exp_model1_stats_str and not exp_model1_stats_str_end:
                             exp_model1_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
                             )
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_model1_stats_str_end = True
                                 print("Stop reading exp_model1_stats")
-                        elif (
-                            not exp_resid1_stats_str
-                            and "exp_resid1_stats = {" in ln
-                        ):
+                        elif not exp_resid1_stats_str and "exp_resid1_stats = {" in ln:
                             exp_resid1_stats_str = ln.lstrip(
                                 "exp_resid1_stats = "
                             ).rstrip("\n")
-                        elif (
-                            exp_resid1_stats_str
-                            and not exp_resid1_stats_str_end
-                        ):
+                        elif exp_resid1_stats_str and not exp_resid1_stats_str_end:
                             exp_resid1_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
                             )
                             if ln.rstrip("\n").rstrip().endswith("}"):
                                 exp_resid1_stats_str_end = True
                                 print("Stop reading exp_resid1_stats")
-                        elif (
-                            not exp_sumwt1_stats_str
-                            and "exp_sumwt1_stats = {" in ln
-                        ):
+                        elif not exp_sumwt1_stats_str and "exp_sumwt1_stats = {" in ln:
                             exp_sumwt1_stats_str = ln.lstrip(
                                 "exp_sumwt1_stats = "
                             ).rstrip("\n")
-                        elif (
-                            exp_sumwt1_stats_str
-                            and not exp_sumwt1_stats_str_end
-                        ):
+                        elif exp_sumwt1_stats_str and not exp_sumwt1_stats_str_end:
                             exp_sumwt1_stats_str += (
                                 ln.rstrip("\n").rstrip(" ").replace("\\", "")
                             )
@@ -389,9 +334,9 @@ def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
         if not os.path.exists(f):
             raise Exception(f"{f} is not found")
     outDict = {}
-    with open(templatemetrics, "r") as tmplf, open(
-        inmetricsfile, "r"
-    ) as curf, open(outmetricsfile, "w") as outf:
+    with open(templatemetrics, "r") as tmplf, open(inmetricsfile, "r") as curf, open(
+        outmetricsfile, "w"
+    ) as outf:
         tmplFidDict = json.load(tmplf)
         curDict = json.load(curf)
         testname = list(curDict.keys())[0]
@@ -402,9 +347,7 @@ def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
                 for expkey in tmplFidDict[testname]:
                     print("Processing expkey=", expkey)
                     if expkey != "comment" and expkey != "comments":
-                        curkey = expkey[
-                            4:
-                        ]  # name of the dict in the current metrics
+                        curkey = expkey[4:]  # name of the dict in the current metrics
                         isbeaminfo = False
                         if not curkey.endswith("_dict"):
                             curkey += "_dict"
@@ -425,12 +368,8 @@ def create_expdict_jsonfile(inmetricsfile, templatemetrics, outmetricsfile):
                                         #                                                  tmplFidDict[testname][expkey][
                                         #                                                      metrickey][0]))
                                         subOutDict[expkey][metrickey] = [
-                                            tmplFidDict[testname][expkey][
-                                                metrickey
-                                            ][0],
-                                            curDict[testname][curkey][
-                                                metrickey
-                                            ],
+                                            tmplFidDict[testname][expkey][metrickey][0],
+                                            curDict[testname][curkey][metrickey],
                                         ]
                                     else:  # metric does not exist in input cur metric dicts
                                         raise Exception(
@@ -485,9 +424,7 @@ def create_combined_expdict_jsonfile(jsonlist, outjson, casaversion):
                                 print(
                                     "No casa_version info in the input dictionary. Skip the check."
                                 )
-                            outdict[testname] = copy.deepcopy(
-                                testdict[testname]
-                            )
+                            outdict[testname] = copy.deepcopy(testdict[testname])
             except RuntimeError:
                 print("Errors in reading the input json file. Check the input")
         if outdict:
@@ -543,9 +480,7 @@ def update_expdict_jsonfile(newexpdictlist, jsonfilename):
     newjsonfile = jsonfilename.split(".json")[0] + "_update.json"
     outDict = copy.deepcopy(tmplFidDict)
 
-    for (
-        inmetricsfile
-    ) in newexpdictlist:  # read current values for each testscase
+    for inmetricsfile in newexpdictlist:  # read current values for each testscase
         with open(inmetricsfile, "r") as curf:
             curDict = json.load(curf)
             testname = list(curDict.keys())[0]
@@ -567,19 +502,12 @@ def update_expdict_jsonfile(newexpdictlist, jsonfilename):
                             if curkey in curDict[testname]:
                                 subOutDict[expkey] = {}
                                 if isbeaminfo:
-                                    subOutDict[expkey] = curDict[testname][
-                                        curkey
-                                    ]
+                                    subOutDict[expkey] = curDict[testname][curkey]
                                 else:
                                     # loop through each metric inside the particular exp_ dict
-                                    for metrickey in tmplFidDict[testname][
-                                        expkey
-                                    ]:
+                                    for metrickey in tmplFidDict[testname][expkey]:
                                         # check to see if the metric exist in the input (current) metric dict
-                                        if (
-                                            metrickey
-                                            in curDict[testname][curkey]
-                                        ):
+                                        if metrickey in curDict[testname][curkey]:
                                             #  print("expkey={}, metrickey={}, metricbool={}".format(expkey, metrickey,
                                             #                                                    tmplFidDict[testname][
                                             #                                                        expkey][
@@ -588,9 +516,7 @@ def update_expdict_jsonfile(newexpdictlist, jsonfilename):
                                                 tmplFidDict[testname][expkey][
                                                     metrickey
                                                 ][0],
-                                                curDict[testname][curkey][
-                                                    metrickey
-                                                ],
+                                                curDict[testname][curkey][metrickey],
                                             ]
                                         else:  # metric does not exist in input cur metric dicts
                                             raise Exception(
@@ -682,17 +608,13 @@ def update_expdict_subset(expjsonfile, newvaldictjson, jiranoforcomment=""):
                     comment = comment.rstrip(",") + "]"
 
                 else:
-                    print(
-                        f"{expk} is not found in the combined json. Skip this."
-                    )
+                    print(f"{expk} is not found in the combined json. Skip this.")
                     # print("outdict[tc].keys()=", outdict[tc].keys())
                     allreplaced = False
                     return False
             outdict[tc]["comment"] = comment
         else:
-            print(
-                f"The testcase {tc} not found in the combined json. Check the input."
-            )
+            print(f"The testcase {tc} not found in the combined json. Check the input.")
             return False
 
     if allreplaced:
@@ -725,9 +647,7 @@ def compare_expdictjson(newjson, oldjson):
             finaldiffdict = {}
             for key0 in commonkey0:
                 # do for each testcase, extract set of metrics  for each image type
-                if isinstance(newdict[key0], dict) and isinstance(
-                    olddict[key0], dict
-                ):
+                if isinstance(newdict[key0], dict) and isinstance(olddict[key0], dict):
                     newkey1list = list(newdict[key0].keys())
                     oldkey1list = list(olddict[key0].keys())
                     newonlykey1 = set(newkey1list).difference(oldkey1list)
@@ -737,22 +657,14 @@ def compare_expdictjson(newjson, oldjson):
                         if key1 != "comment":
                             newkey2list = list(newdict[key0][key1].keys())
                             oldkey2list = list(olddict[key0][key1].keys())
-                            newonlykey2 = set(newkey2list).difference(
-                                oldkey2list
-                            )
-                            oldonlykey2 = set(oldkey2list).difference(
-                                newkey2list
-                            )
-                            commonkey2 = set(newkey2list).intersection(
-                                oldkey2list
-                            )
+                            newonlykey2 = set(newkey2list).difference(oldkey2list)
+                            oldonlykey2 = set(oldkey2list).difference(newkey2list)
+                            commonkey2 = set(newkey2list).intersection(oldkey2list)
                             # Comparison of the values and test threshold type
                             diffkey2dict = {}
                             for (
                                 key2
-                            ) in (
-                                commonkey2
-                            ):  # a list containing [thres. type, []]
+                            ) in commonkey2:  # a list containing [thres. type, []]
                                 if isinstance(olddict[key0][key1][key2], list):
                                     if (
                                         olddict[key0][key1][key2][1]
@@ -760,15 +672,13 @@ def compare_expdictjson(newjson, oldjson):
                                     ):
                                         if key2 not in diffkey2dict:
                                             diffkey2dict[key2] = {}
-                                        diffkey2dict[key2][
-                                            "msg"
-                                        ] = "diff in value(s)"
-                                        diffkey2dict[key2]["json1"] = newdict[
-                                            key0
-                                        ][key1][key2]
-                                        diffkey2dict[key2]["json2"] = olddict[
-                                            key0
-                                        ][key1][key2]
+                                        diffkey2dict[key2]["msg"] = "diff in value(s)"
+                                        diffkey2dict[key2]["json1"] = newdict[key0][
+                                            key1
+                                        ][key2]
+                                        diffkey2dict[key2]["json2"] = olddict[key0][
+                                            key1
+                                        ][key2]
                                     if (
                                         olddict[key0][key1][key2][0]
                                         != newdict[key0][key1][key2][0]
@@ -781,12 +691,12 @@ def compare_expdictjson(newjson, oldjson):
                                             diffkey2dict[key2][
                                                 "msg"
                                             ] = "diff in threshold type"
-                                            diffkey2dict[key2]["json1"] = (
-                                                newdict[key0][key1][key2][0]
-                                            )
-                                            diffkey2dict[key2]["json2"] = (
-                                                olddict[key0][key1][key2][0]
-                                            )
+                                            diffkey2dict[key2]["json1"] = newdict[key0][
+                                                key1
+                                            ][key2][0]
+                                            diffkey2dict[key2]["json2"] = olddict[key0][
+                                                key1
+                                            ][key2][0]
                                 else:
                                     # non metric values (possibly comments or version info)
                                     if (
@@ -805,9 +715,7 @@ def compare_expdictjson(newjson, oldjson):
                                     finaldiffdict[key0] = {}
                                 if key1 not in finaldiffdict:
                                     finaldiffdict[key0][key1] = {}
-                                finaldiffdict[key0][key1] = copy.deepcopy(
-                                    diffkey2dict
-                                )
+                                finaldiffdict[key0][key1] = copy.deepcopy(diffkey2dict)
                             if newonlykey2 != set():
                                 finaldiffdict[key0][key1][
                                     "metric keys only in json1"
@@ -826,17 +734,11 @@ def compare_expdictjson(newjson, oldjson):
                             ] = oldonlykey1
                 else:
                     if newdict[key0] != olddict[key0]:
-                        finaldiffdict[key0] = (
-                            "diff info json1: {}, json2: {}".format(
-                                newdict[key0], olddict[key0]
-                            )
+                        finaldiffdict[key0] = "diff info json1: {}, json2: {}".format(
+                            newdict[key0], olddict[key0]
                         )
             if newonlykey0 != set():
-                finaldiffdict["testcase(s)/other info only in json1"] = (
-                    newonlykey0
-                )
+                finaldiffdict["testcase(s)/other info only in json1"] = newonlykey0
             if oldonlykey0 != set():
-                finaldiffdict["testcase(s)/other info  only in json2"] = (
-                    oldonlykey0
-                )
+                finaldiffdict["testcase(s)/other info  only in json2"] = oldonlykey0
         return finaldiffdict

@@ -17,7 +17,43 @@
 # You should have received a copy of the GNU Lesser General Public
 # License along with this library; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307  USA
+# License:
+# This module is licensed under the GNU Lesser General Public License (LGPL) version 2.1 or later
 # *******************************************************************************
+"""
+This module provides utilities for filling Tsys (system temperature) data into spectral data tables.
+It includes functions and classes for interpolating Tsys data in time and frequency, as well as
+handling scan-averaged Tsys values.
+
+The main functionality is provided by the `fillTsys` function, which processes Tsys data in three steps:
+1. Average Tsys within a scan.
+2. Linearly interpolate Tsys in time, if possible.
+3. Interpolate Tsys in frequency using a specified interpolation mode.
+
+Classes:
+- `TsysFillerBase`: A base class for handling Tsys data, providing methods for selecting and querying data.
+- `SimpleTsysFiller`: A class for filling Tsys data when the spectral and calibration IFNOs are the same.
+- `TsysFiller`: A class for filling Tsys data with support for interpolation in both time and frequency.
+
+Functions:
+- `fillTsys`: High-level function to fill Tsys data into spectral data tables.
+- `interpolateInFrequency`: Interpolates a 1D array along the frequency axis.
+- `interpolateInTime`: Linearly interpolates between two values based on time.
+
+Constants:
+- `scaling`: A dictionary for converting frequency units (e.g., GHz, MHz, kHz, Hz).
+
+Dependencies:
+- `scipy.interpolate.interp1d`: For interpolation in frequency.
+- `numpy`: For numerical operations.
+- `casatools`: For interacting with CASA tables.
+
+Usage:
+The `fillTsys` function is the entry point for filling Tsys data. For more advanced use cases,
+the `TsysFiller` and `SimpleTsysFiller` classes can be used directly to customize the interpolation
+and data handling process.
+"""
+
 from scipy.interpolate import interp1d
 import numpy
 import string
@@ -470,11 +506,7 @@ class TsysFiller(TsysFillerBase):
         self.extend = extrap
         self.skip_channelaveraged = skip_channelaveraged
         if skip_channelaveraged is True:
-            print(
-                "TsysFiller: skip channel averaged spws ({})".format(
-                    self.specif + 1
-                )
-            )
+            print("TsysFiller: skip channel averaged spws ({})".format(self.specif + 1))
         if tsysif is None:
             self.tsysif = None
             self.abctsys = None
@@ -482,9 +514,7 @@ class TsysFiller(TsysFillerBase):
         else:
             self.tsysif = tsysif
             self.abctsys = self._constructAbcissa(self.tsysif)
-            if not self.extend and not self.__checkCoverage(
-                self.abctsys, self.abcsp
-            ):
+            if not self.extend and not self.__checkCoverage(self.abctsys, self.abcsp):
                 raise Exception(
                     "Invalid specification of SPW for Tsys: it must cover SPW for target"
                 )
@@ -696,9 +726,7 @@ class TsysFiller(TsysFillerBase):
                     tsys1 = atsys[idx]
                     tsys = interpolateInTime(t0, tsys0, t1, tsys1, t)
             if len(tsys) == len(abctsys):
-                newtsys = interpolateInFrequency(
-                    abctsys, tsys, self.abcsp, mode
-                )
+                newtsys = interpolateInFrequency(abctsys, tsys, self.abcsp, mode)
             else:
                 newtsys = tsys
             stab.putcell("TSYS", irow, newtsys)

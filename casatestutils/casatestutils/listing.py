@@ -202,9 +202,7 @@ def diffMetadata(testOut, standardOut, prefix=""):
     countDiff += ndiffl
     print("")
     print("SUMMARY (diffMetadata): ")
-    print(
-        " %10i = Total number of lines with non-float differences" % countDiff
-    )
+    print(" %10i = Total number of lines with non-float differences" % countDiff)
 
     # Restore stdout
     # sys.stdout = sys.__stdout__
@@ -402,9 +400,7 @@ def diffAmpPhsFloat(test, standard, prefix="", precision="1e-6"):
                         ")",
                     )
                     print("  Min sig figs = ", minSigFigs)
-                    print(
-                        "  Difference amplitude :", amp_diff, " > ", precision
-                    )
+                    print("  Difference amplitude :", amp_diff, " > ", precision)
                 # else:
                 #     print("- (line ", linenum, ") Amp,Phs within required precision:")
                 #     printDiff(standardList[linenum],testList[linenum])

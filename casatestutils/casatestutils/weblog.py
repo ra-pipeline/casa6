@@ -82,13 +82,10 @@ class Weblog:
         with open(
             "test_{}_weblog.html".format(self.taskname.lower()), "a+"
         ) as self.html:
-            self.html.write(
-                " /* Style the Image Used to Trigger the Modal */" + "\n"
-            )
+            self.html.write(" /* Style the Image Used to Trigger the Modal */" + "\n")
             self.html.write(".myImg {" + "\n")
             self.html.write(
-                "border-radius: 5px; cursor: pointer; transition: 0.3s; }"
-                + "\n"
+                "border-radius: 5px; cursor: pointer; transition: 0.3s; }" + "\n"
             )
             self.html.write(".myImg:hover{" + "\n")
             self.html.write("opacity: 0.7;}" + "\n")
@@ -97,22 +94,17 @@ class Weblog:
             self.html.write("  display: none; /* Hidden by default */" + "\n")
             self.html.write("  position: fixed; /* Stay in place */" + "\n")
             self.html.write("  z-index: 1; /* Sit on top */" + "\n")
-            self.html.write(
-                "  padding-top: 100px; /* Location of the box */" + "\n"
-            )
+            self.html.write("  padding-top: 100px; /* Location of the box */" + "\n")
             self.html.write("  left: 0;" + "\n")
             self.html.write("  top: 0;" + "\n")
             self.html.write("  width: 100%; /* Full width */" + "\n")
             self.html.write("  height: 100%; /* Full height */" + "\n")
-            self.html.write(
-                "  overflow: auto; /* Enable scroll if needed */" + "\n"
-            )
+            self.html.write("  overflow: auto; /* Enable scroll if needed */" + "\n")
             self.html.write(
                 "  background-color: rgb(0,0,0); /* Fallback color */" + "\n"
             )
             self.html.write(
-                "  background-color: rgba(0,0,0,0.9); /* Black w/ opacity */"
-                + "\n"
+                "  background-color: rgba(0,0,0,0.9); /* Black w/ opacity */" + "\n"
             )
             self.html.write("  word-wrap: break-word; /* Wrap Text */" + "\n")
             self.html.write("}" + "\n")
@@ -165,8 +157,7 @@ class Weblog:
 
             self.html.write(".wrap {" + "\n")
             self.html.write(
-                "  text-wrap: wrap; text-wrap-style: wrap;flex: 1 0 auto;"
-                + "\n"
+                "  text-wrap: wrap; text-wrap-style: wrap;flex: 1 0 auto;" + "\n"
             )
             self.html.write("}" + "\n")
 
@@ -203,9 +194,7 @@ class Weblog:
                 ".boxed { border: 1px solid green ;padding: 0 5px 0 5px;margin: 50px}"
                 + "\n"
             )
-            self.html.write(
-                ".tg  {border-collapse:collapse;border-spacing:0;}" + "\n"
-            )
+            self.html.write(".tg  {border-collapse:collapse;border-spacing:0;}" + "\n")
             self.html.write(
                 ".tg td{font-family:Arial, sans-serif;font-size:14px;padding:10px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:black;word-wrap:break-word;}"
                 + "\n"
@@ -214,9 +203,7 @@ class Weblog:
                 ".tg th{font-family:Arial, sans-serif;font-size:14px;font-weight:normal;padding:10px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:black;word-wrap:break-word;}"
                 + "\n"
             )
-            self.html.write(
-                ".tg .tg-0lax{text-align:left;vertical-align:top}" + "\n"
-            )
+            self.html.write(".tg .tg-0lax{text-align:left;vertical-align:top}" + "\n")
             self.html.write(
                 ".tg .tg-ck9b{background-color:#009901;color:#32cb00;text-align:left;vertical-align:top}"
                 + "\n"
@@ -248,19 +235,14 @@ class Weblog:
         ) as self.html:
             self.html.write("<script>" + "\n")
             self.html.write(
-                'var coll = document.getElementsByClassName("collapsible");'
-                + "\n"
+                'var coll = document.getElementsByClassName("collapsible");' + "\n"
             )
             self.html.write("var i;" + "\n")
             self.html.write("for (i = 0; i < coll.length; i++) {" + "\n")
-            self.html.write(
-                '  coll[i].addEventListener("click", function() {' + "\n"
-            )
+            self.html.write('  coll[i].addEventListener("click", function() {' + "\n")
             self.html.write('    this.classList.toggle("active");' + "\n")
             self.html.write("    var content = this.nextElementSibling;" + "\n")
-            self.html.write(
-                '    if (content.style.display === "block") {' + "\n"
-            )
+            self.html.write('    if (content.style.display === "block") {' + "\n")
             self.html.write('      content.style.display = "none";' + "\n")
             self.html.write("    } else {" + "\n")
             self.html.write('      content.style.display = "block";' + "\n")
@@ -268,9 +250,7 @@ class Weblog:
             self.html.write("  });" + "\n")
             self.html.write("}" + "\n")
             self.html.write("// Get the modal" + "\n")
-            self.html.write(
-                "var modal = document.getElementById('myModal');" + "\n"
-            )
+            self.html.write("var modal = document.getElementById('myModal');" + "\n")
             self.html.write(
                 '// Get the image and insert it inside the modal - use its "alt" text as a caption'
                 + "\n"
@@ -286,9 +266,7 @@ class Weblog:
             self.html.write("    modalImg.attr('src', newSrc);" + "\n")
             self.html.write("    captionText.innerHTML = this.alt;" + "\n")
             self.html.write("});" + "\n")
-            self.html.write(
-                "// Get the <span> element that closes the modal" + "\n"
-            )
+            self.html.write("// Get the <span> element that closes the modal" + "\n")
             self.html.write(
                 'var span = document.getElementsByClassName("close")[0];' + "\n"
             )
@@ -302,9 +280,7 @@ class Weblog:
             self.html.write("</body>" + "\n")
             self.html.write("</html>" + "\n")
 
-    def generate_table_row(
-        self, counter, test, description, runtime, status_color
-    ):
+    def generate_table_row(self, counter, test, description, runtime, status_color):
         """
         Write a single row of the status table in the weblog HTML.
 
@@ -315,23 +291,17 @@ class Weblog:
             "test_{}_weblog.html".format(self.taskname.lower()), "a+"
         ) as self.html:
             self.html.write("<tr>" + "\n")
-            self.html.write(
-                '<td class="tg-0lax">{}</td>'.format(counter) + "\n"
-            )
+            self.html.write('<td class="tg-0lax">{}</td>'.format(counter) + "\n")
             self.html.write('<td class="tg-0lax">{}</td>'.format(test) + "\n")
-            self.html.write(
-                '<td class="tg-0lax">{}</td>'.format(description) + "\n"
-            )
+            self.html.write('<td class="tg-0lax">{}</td>'.format(description) + "\n")
             # print("######################## RUNTIME: {}".format(runtime))
             if isinstance(runtime, float):
                 self.html.write(
-                    '<td class="tg-0lax">{}s</td>'.format(round(runtime, 2))
-                    + "\n"
+                    '<td class="tg-0lax">{}s</td>'.format(round(runtime, 2)) + "\n"
                 )
             else:
                 self.html.write(
-                    '<td class="tg-0lax">{}s</td>'.format(round(runtime[0], 2))
-                    + "\n"
+                    '<td class="tg-0lax">{}s</td>'.format(round(runtime[0], 2)) + "\n"
                 )
             self.html.write("<td class={}></td>".format(status_color) + "\n")
             self.html.write("</tr>" + "\n")
@@ -384,9 +354,7 @@ class Weblog:
         ) as self.html:
             if self.all_passed:
                 self.html.write("<tr>" + "\n")
-                self.html.write(
-                    '<td class="tg-0lax">All Test Passed</td>' + "\n"
-                )
+                self.html.write('<td class="tg-0lax">All Test Passed</td>' + "\n")
                 self.html.write("</tr>" + "\n")
             self.html.write("</table>" + "\n")
 
@@ -415,8 +383,7 @@ class Weblog:
                 "test_{}_weblog.html".format(self.taskname.lower()), "a+"
             ) as self.html:
                 self.html.write(
-                    "<p><b>Re-Run:</b> {}</p>".format(dictionary[key]["rerun"])
-                    + "\n"
+                    "<p><b>Re-Run:</b> {}</p>".format(dictionary[key]["rerun"]) + "\n"
                 )
                 self.html.write("</div>" + "\n")
                 self.html.write("</div>" + "\n")
@@ -441,8 +408,7 @@ class Weblog:
             self.html.write('<div class="boxed">' + "\n")
             self.html.write("<h3>{}</h3>".format(key) + "\n")
             self.html.write(
-                "<i><sub>{}</sub></i>".format(dictionary[key]["description"])
-                + "\n"
+                "<i><sub>{}</sub></i>".format(dictionary[key]["description"]) + "\n"
             )
             self.html.write(
                 "<p><b>Elapsed Time:</b> {} Seconds</p>".format(
@@ -475,15 +441,11 @@ class Weblog:
                         r",(?=(?:[^'\"]*[\"'][^\"]*[\"'])*[^\"']*$)", ", ", item
                     )
                     self.html.write(
-                        '<li class="wrap">{}</li>'.format(
-                            item.replace("\\,", "\n")
-                        )
+                        '<li class="wrap">{}</li>'.format(item.replace("\\,", "\n"))
                         + "\n"
                     )
                 else:
-                    self.html.write(
-                        '<li class="wrap">{}</li>'.format(item) + "\n"
-                    )
+                    self.html.write('<li class="wrap">{}</li>'.format(item) + "\n")
                 if str(item).endswith(".png"):
                     self.html.write(
                         '<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>'
@@ -500,9 +462,7 @@ class Weblog:
                         "  <span class=\"close\" onclick=\"document.getElementById('myModal').style.display='none'\">&times;</span>"
                         + "\n"
                     )
-                    self.html.write(
-                        '  <img class="modal-content" id="img01">' + "\n"
-                    )
+                    self.html.write('  <img class="modal-content" id="img01">' + "\n")
                     self.html.write('  <div id="caption"></div>' + "\n")
                     self.html.write("</div>" + "\n")
                     self.html.write("</img>" + "\n")
@@ -520,9 +480,7 @@ class Weblog:
         ) as self.html:
             self.html.write("<ul>" + "\n")
             for key, value in sorted(dictionary.items()):
-                self.html.write(
-                    "<p><b>{}</b>: {}</p>".format(key, value) + "\n"
-                )
+                self.html.write("<p><b>{}</b>: {}</p>".format(key, value) + "\n")
             self.html.write("</ul>" + "\n")
 
     def add_miscellaneous_info(self, subdictionary):

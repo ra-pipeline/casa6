@@ -1,3 +1,10 @@
+"""
+xvfb_helper.py
+--------------
+Helper for managing Xvfb (X virtual framebuffer) sessions for CASA test automation.
+Provides the XvfbHelper class to start and manage virtual frame buffers and set up display environments for headless testing.
+"""
+
 import subprocess  # To deploy virtual frame buffer
 import tempfile
 import uuid
@@ -97,11 +104,7 @@ class XvfbHelper:
             )
 
     def signal_stop_virtual_frame_buffer(self):
-        print(
-            "Stopping framebuffer {}".format(
-                self.__virtual_frame_buffer_process
-            )
-        )
+        print("Stopping framebuffer {}".format(self.__virtual_frame_buffer_process))
         self.__logfile_descriptor.close()
         if self.__virtual_frame_buffer_process is not None:
             try:

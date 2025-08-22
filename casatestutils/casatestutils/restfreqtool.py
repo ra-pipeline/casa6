@@ -21,9 +21,7 @@ from casatools import image
 
 MetaDataSet = collections.namedtuple("MetaDataSet", ["msmeta", "ephemmeta"])
 
-MsMeta = collections.namedtuple(
-    "MsMeta", ["positions", "times", "freqmin", "freqmax"]
-)
+MsMeta = collections.namedtuple("MsMeta", ["positions", "times", "freqmin", "freqmax"])
 
 EphemMeta = collections.namedtuple(
     "EphemMeta",
@@ -91,9 +89,7 @@ def inspect_ms(vis, fieldid, spwid, chanstart=0, nchan=-1):
 
     cw = chanwidths.mean()
     start = chanstart
-    end = (
-        min(chanstart + nchan, len(chanfreqs)) if nchan >= 0 else len(chanfreqs)
-    )
+    end = min(chanstart + nchan, len(chanfreqs)) if nchan >= 0 else len(chanfreqs)
     debug_print("start {}, end {}".format(start, end))
     assert 0 <= start
     assert 0 < end
@@ -277,9 +273,7 @@ def update_measure(
     return measures_instance
 
 
-def get_doppler(
-    measure_instance, radial_velocity, velocity_unit, velocity_frame
-):
+def get_doppler(measure_instance, radial_velocity, velocity_unit, velocity_frame):
     """
     Compute the Doppler measure for a given radial velocity and frame.
 
@@ -293,9 +287,7 @@ def get_doppler(
         dict: Doppler measure dictionary.
     """
     qa = quanta()
-    vel = qa.convert(
-        qa.quantity(radial_velocity, velocity_unit), COMMON_VELOCITY_UNIT
-    )
+    vel = qa.convert(qa.quantity(radial_velocity, velocity_unit), COMMON_VELOCITY_UNIT)
     if velocity_frame == "GEO":
         # relative velocity between GEO and TOPO must be subtracted
         radvel_zero = measure_instance.measure(
@@ -332,9 +324,9 @@ def ms_freq_range(metadataset):
     qa = quanta()
     min_frequency = None
     max_frequency = None
-    eph_time = qa.convert(
-        qa.quantity(ephem_data.times, ephem_data.unit_time), "s"
-    )["value"]
+    eph_time = qa.convert(qa.quantity(ephem_data.times, ephem_data.unit_time), "s")[
+        "value"
+    ]
     eph_vel = ephem_data.velocities
     interpolated_velocities = numpy.interp(msmeta.times, eph_time, eph_vel)
     for item in itertools.product(
@@ -346,12 +338,8 @@ def ms_freq_range(metadataset):
         me = measures()
         me.done()
         epoch = me.epoch("UTC", qa.quantity(timestamp, "s"))
-        me = update_measure(
-            me, epoch=epoch, position=position, comet_table=ephem_table
-        )
-        doppler = get_doppler(
-            me, velocity, ephem_data.unit_vel, ephem_data.frame_vel
-        )
+        me = update_measure(me, epoch=epoch, position=position, comet_table=ephem_table)
+        doppler = get_doppler(me, velocity, ephem_data.unit_vel, ephem_data.frame_vel)
         fmin, fmax = map(
             lambda x: me.torestfrequency(x, doppler),
             [msmeta.freqmin, msmeta.freqmax],
@@ -421,9 +409,7 @@ def get_lorentz_factor(metadataset):
     qa = quanta()
     epoch = me.epoch("UTC", qa.quantity(msmeta.times[0], "s"))
     position = me.observatory("ALMA")
-    me = update_measure(
-        me, epoch=epoch, position=position, comet_table=ephem_table
-    )
+    me = update_measure(me, epoch=epoch, position=position, comet_table=ephem_table)
     velocity = ephem_data.velocities[0]
     unit = ephem_data.unit_vel
     frame = ephem_data.frame_vel
