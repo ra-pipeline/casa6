@@ -1,7 +1,7 @@
 # vim: syntax=python
 ########################################################################
 #
-#TASK XML> tclean -argfilter=interactive,fullsummary
+#TASK XML> tclean -argfilter=interactive,fullsummary -argfilter:initParams=vis,imagename
 #  _gclean.py
 #
 # Copyright (C) 2021,2022,2023
@@ -403,6 +403,9 @@ casatasks/src/private/imagerhelpers/_gclean.py
         schema = { {{# paramListNKW}}'{{name}}': {{schema}}, {{/ paramListNKW}} }
         doc = { {{# paramListNKW}}'{{name}}': {{name}}, {{/ paramListNKW}} }
         assert self._validate(doc, schema), create_error_string(_pc.errors)
+
+        if len(imagename) == 0:
+            raise Exception("imagename must be specified")
 
         self._vis = vis
         self._imagename = imagename
