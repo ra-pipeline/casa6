@@ -1,5 +1,5 @@
 # vim: syntax=python
-########################################################################3
+########################################################################
 #
 #TASK XML> tclean -argfilter=interactive,fullsummary
 #  _gclean.py
@@ -51,6 +51,7 @@ import sys
 
 
 
+from casatasks.private import cleanhelper
 from casatasks.private.imagerhelpers.imager_return_dict import ImagingDict, ConvergenceResult, StopCodes
 from casatasks.private.imagerhelpers.input_parameters import ImagerParameters, sanitize_tclean_inputs
 from casatasks import deconvolve, tclean, imstat
@@ -506,6 +507,8 @@ casatasks/src/private/imagerhelpers/_gclean.py
         self._fieldnames = ['', ] # Default is a list of len 1
 
         self.stopdescription = '' # Convergence flag
+        self._all_input_params = locals()
+        del self._all_input_params['self']
 
         self._initial_mask_exists = []
         self._paramlist = None
@@ -1107,6 +1110,11 @@ casatasks/src/private/imagerhelpers/_gclean.py
         deconv_ret = self._deconv_over_fields(niter=0, mask='', restoration=True)
 
         self._has_restored = True
+
+        # Write history into relevant images for all fields
+        for fidx, field in enumerate(self._fieldnames):
+            #params = cleanhelper.get_func_params(self.__init__, self._all_input_params)
+            cleanhelper.write_tclean_history(self._paramlist.allimpars[f"{fidx}"]['imagename'], "InteractiveClean", tuple(self._all_input_params['doc'].items()), casalog)
 
         return self.global_imdict.returndict
 
