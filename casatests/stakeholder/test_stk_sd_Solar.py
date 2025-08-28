@@ -49,7 +49,10 @@ import json
 
 from casatools import ctsys 
 from casatools import image as iatool
-from casatasks import casalog, imstat, importasdm, listobs, flagcmd, flagdata, gencal, sdcal, sdatmcor, sdbaseline, applycal, plotbandpass, tsdimaging, imhead, exportfits
+from casatools import table as tbtool
+from casatools import quanta as qatool
+from casatasks import casalog, imstat, importasdm, listobs, flagcmd, flagdata, gencal, sdcal, sdatmcor, sdbaseline, applycal, plotbandpass, tsdimaging, imhead, exportfits, split, immath, imval
+from casaplotms import plotms
 from casatestutils.stakeholder import almastktestutils
 from casatestutils import stats_dict
 from casatestutils import generate_weblog
@@ -57,7 +60,8 @@ from casatestutils import add_to_dict
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 from casatestutils.imagerhelpers import TestHelpers
 th = TestHelpers()
-
+tb = tbtool()
+qa = qatool()
 ################################################################################
 
 # Location of Data and json file 
@@ -429,10 +433,9 @@ class testclass_stk_almaSD_Solar(unittest.TestCase) :
         # on the MDR page, the following changes have been made to the MDR script :
         #   -> Commented out these lines somewhere in the code (if present) :
         #       -> Lines using 'analysisUtils'/aU 
-        #   -> External codeblock(s) added have been marked as : 
+        #   -> Modified/External codeblock(s) added have been marked as : 
         #       -----Added separately to MDR script----- 
-        #       -> This does not interfere with the code, but only checks 
-        #          some values. Or manually enters some values.  
+        #
         #===================================================================
 
     def _01scriptForSDCalibration(self) :
@@ -524,10 +527,26 @@ class testclass_stk_almaSD_Solar(unittest.TestCase) :
           casalog.post('Step '+str(mystep)+' '+step_title[mystep],'INFO')
           print('Step ', mystep, step_title[mystep])
         
+          
+          #-----Added separately to MDR script----- 
+          # Added scans='1~8' parameter 
+          # => Initially itself, I am importing these scans only as 
+          #    otherwise the code takes too much time. 
+          #    In later part of the script also where we have to specify 
+          #    reg sun scan, we process only the reg sun scan number in this 
+          #    range only (i.e. scan 8). 
+          # Alt way : specify scans in sdcal and split below, but that also takes 
+          # too much time. 
+          # The generated image statistics do not change (for the image of specific 
+          # full_sun or reg_sun scans). 
+          # The number of visibilities changes, of course. 
+          # ----- 
+          
           if os.path.exists(mso) == False:
               importasdm(asdm = asdm, vis = mso, lazy = True, bdfflags=False,
                          with_pointing_correction=True,
-                         asis='Antenna Station Receiver Source CalAtmosphere CalWVR CorrelatorMode SBSummary CalDevice')
+                         asis='Antenna Station Receiver Source CalAtmosphere CalWVR CorrelatorMode SBSummary CalDevice',
+                         scans='1~8')
 
 
 
@@ -754,10 +773,9 @@ class testclass_stk_almaSD_Solar(unittest.TestCase) :
         # on the MDR page, the following changes have been made to the MDR script :
         #   -> Commented out these lines somewhere in the code (if present) :
         #       -> Lines using 'analysisUtils'/aU 
-        #   -> External codeblock(s) added have been marked as : 
+        #   -> Modified/External codeblock(s) added have been marked as : 
         #       -----Added separately to MDR script----- 
-        #       -> This does not interfere with the code, but only checks 
-        #          some values. Or manually enters some values. 
+        #
         #===================================================================
 
     def _02scriptForSDFullSunImaging(self) :
@@ -1008,10 +1026,9 @@ class testclass_stk_almaSD_Solar(unittest.TestCase) :
         # on the MDR page, the following changes have been made to the MDR script :
         #   -> Commented out these lines somewhere in the code (if present) :
         #       -> Lines using 'analysisUtils'/aU 
-        #   -> External codeblock(s) added have been marked as : 
+        #   -> Modified/External codeblock(s) added have been marked as : 
         #       -----Added separately to MDR script----- 
-        #       -> This does not interfere with the code, but only checks 
-        #          some values.  Or manually enters some values. 
+        #
         #===================================================================
 
     def _03scriptForSDRegImaging(self) :
@@ -1341,10 +1358,9 @@ class testclass_stk_almaSD_Solar(unittest.TestCase) :
         # on the MDR page, the following changes have been made to the MDR script :
         #   -> Commented out these lines somewhere in the code (if present) :
         #       -> Lines using 'analysisUtils'/aU 
-        #   -> External codeblock(s) added have been marked as : 
+        #   -> Modified/External codeblock(s) added have been marked as : 
         #       -----Added separately to MDR script----- 
-        #       -> This does not interfere with the code, but only checks 
-        #          some values. Or manually enters some values. 
+        #
         #===================================================================
 
     def _04scriptForSDSolRegCalibration_auto(self) :
