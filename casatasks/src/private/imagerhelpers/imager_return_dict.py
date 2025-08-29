@@ -477,6 +477,9 @@ class ImagingDict():
         same definitions.
         """
 
+        # Floating point tolerance, to maintain compatibility with CAS-11278 (and SIIterBot.cc)
+        tol = 0.01
+
         # TODO : Implement StopCode 8
         # Note : For InteractiveClean, stopcode 3 is handled by the GUI for now
         # Stopcode 8 requires some work to figure out what nsigmathreshold is
@@ -528,16 +531,14 @@ class ImagingDict():
                 stopcode_maj = 7
                 self.stopDescription = 'Zero mask'
             #elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
-            elif _peakres <= threshold:
+            elif _peakres <= threshold or np.abs(_peakres - threshold)/threshold < tol:
                 # NOTE : Only stop if _all_ fields are below threshold
                 stopcode_maj = 2
                 self.stopDescription = 'Reached global stopping threshold (within mask)'
-
             # Stopcode 3 : Force Stop is handled by InteractiveClean GUI for now
-            # TODO : If this is used to run iteration control for non-interactive clean, implement this
             #elif nmajordone > 2 and np.allclose(peakres1, peakres2):
-            #    stopcode = 4
-            #    stopDescription = 'No change in peak residual across consecutive major cycles'
+            #    stopcode_maj = 4
+            #    self.stopDescription = 'No change in peak residual across consecutive major cycles'
             #elif peakres1 > 3*peakres2 and peakres2 != 0:
             #    stopcode = 5
             #    stopDescription = 'Peak residual increased by more than 3x across consecutive major cycles'
