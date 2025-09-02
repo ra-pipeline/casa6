@@ -143,7 +143,7 @@ Run as root or as a used with sudo rights the following commands:
 
 Run as root or as a used with sudo rights the following commands:
 ```
-    # Packages needed for casacore development 
+    # Packages needed for casacore development
     $ sudo dnf -y install git cmake gcc-c++ gcc-gfortran gtest-devel ccache readline-devel ncurses-devel blas-devel lapack-devel cfitsio-devel fftw-devel wcslib-devel python3 python3-devel python3-numpy python-unversioned-command flex bison tar curl
 
     # Packages needed for libsakura development
