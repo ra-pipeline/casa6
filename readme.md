@@ -149,7 +149,7 @@ Run as root or as a used with sudo rights the following commands:
     # Packages needed for libsakura development
     $ sudo dnf -y install eigen3-devel fftw-devel
 
-    # Additional packages needed for casa development 
+    # Additional packages needed for casa development
     $ sudo dnf -y install java-*-openjdk-devel chrpath perl-File-Fetch python3-scipy python3-matplotlib python3-certifi python3-pytest-xvfb python3-pytest python3-wheel python3-build python3-numpy swig pkgconf-pkg-config xerces-c-devel libxml2-devel libxslt-devel gsl-devel sqlite-devel protobuf-compiler grpc grpc-devel grpc-plugins wcslib-devel openmpi-devel xorg-x11-server-Xvfb redhat-lsb-core patchelf ImageMagick
 ```
 #### Installing prerequisites in Ubuntu  (tested only in Ubuntu 22.04)
