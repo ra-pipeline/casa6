@@ -12,9 +12,13 @@ except ModuleNotFoundError as e:
     raise RuntimeError(module_msg.format("toolviper", str(e)))
 
 try:
+    # version >=0.0.18 and < 0.0.26
     from astroviper.imaging import feather as avfeather
-except ModuleNotFoundError as e: 
-    raise RuntimeError(module_msg.format("astroviper", str(e)))                
+except ModuleNotFoundError as e:
+    # version >=0.0.26
+    from astroviper.distributed.imaging import feather as avfeather
+except ModuleNotFoundError as e:
+        raise RuntimeError(module_msg.format("astroviper", str(e)))
 def astroviper_feather(
     imagename, highres, lowres, sdfactor, outformat, ncores, maxmem,
     subprocess
@@ -77,7 +81,7 @@ def astroviper_feather(
             cluster.close()
             client.shutdown()
             client.close()
- 
+
 if __name__ == "__main__":
     """
     --imagename: str name of output image. required
