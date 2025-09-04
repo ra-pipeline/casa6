@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -50,6 +50,9 @@ using sumofweight_fp = std::vector<std::vector<double>>;
 namespace casa { //# NAMESPACE CASA - BEGIN
   using namespace vi;
   namespace refim{
+  //forward decl  
+  class AWConvFuncHolder;  
+    
   class VisibilityResamplerBase
   {
   public: 
@@ -92,6 +95,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     virtual void setConvFunc(const CFStore& cfs) = 0;
     virtual void setPATolerance(const double& dPA) = 0;
+    
+    virtual void setConvFunc(std::shared_ptr<AWConvFuncHolder>& awh) = 0;
     //
     //------------------------------------------------------------------------------
     //
@@ -156,6 +161,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void releaseBuffers() = 0;
 //    VBRow2CFMapType& getVBRow2CFMap() {return vbRow2CFMap_p;};
     VB2CFBMap& getVBRow2CFBMap() {return *vb2CFBMap_p;};
+    const VB2CFBMap& getVBRow2CFBMap()const {return *vb2CFBMap_p;};
     // virtual casacore::Int makeVBRow2CFBMap(CFStore2& cfs,
     // 				ConvolutionFunction& cf,
     // 				const VisBuffer2& vb, const casacore::Quantity& dPA,

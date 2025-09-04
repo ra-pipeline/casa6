@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -107,11 +107,11 @@ Bool RFAUVBinner::newChunk (Int &maxmem)
 // init min/max estimates
   ymin.resize(num(CHAN));
   ymax.resize(num(CHAN));
-  ymin.set(C::flt_max);
-  ymax.set(C::flt_min);
+  ymin.set(FLT_MAX);
+  ymax.set(FLT_MIN);
   uvmin.resize(num(CHAN));
   uvmax.resize(num(CHAN));
-  uvmin.set(C::flt_max);
+  uvmin.set(FLT_MAX);
   uvmax.set(0);
   binned = false;
 // finish with init  

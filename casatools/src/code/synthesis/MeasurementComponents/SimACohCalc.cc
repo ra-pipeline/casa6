@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -79,8 +79,8 @@ VisBuffer& SimACohCalc::apply(VisBuffer& vb)
     //    Int nAverage = 0;
 
     // In case you are confused, the 1e-4 converts the Diam from cm to m
-    Double fact = 4 * C::sqrt2 * 1.38062e-16 * 1e23 * 1e-4 /
-      ( antefficiency_p * correfficiency_p * C::pi );
+    Double fact = 4 * M_SQRT2 * 1.38062e-16 * 1e23 * 1e-4 /
+      ( antefficiency_p * correfficiency_p * M_PI );
     
     Double lasttime = 0.0;
     Double time = 0.0;

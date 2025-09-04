@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -321,7 +321,8 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
             ostringstream oss;
             oss << "Convolving image that has a beam of "
                 << inputBeam << " with a Gaussian of "
-                << GaussianBeam(kernelParmsV) << " to reach a target resolution of "
+                << GaussianBeam(Vector<Quantity>(kernelParms))
+                << " to reach a target resolution of "
                 << GaussianBeam(originalParmsV);
             _log(oss.str(), LogIO::NORMAL);
         }
@@ -450,13 +451,13 @@ template <class T> void Image2DConvolver<T>::_doMultipleBeams(
         }
         if (nPol > 0) {
             polarization = nChan > 1
-                ? (i - channel) % nChan
+                ? i/nChan // integer arithmetic
                 : i;
             start[polAxis] = polarization;
         }
         casacore::Slicer slice(start, end);
         casacore::SubImage<T> subImage(imageIn, slice);
-        casacore::CoordinateSystem subCsys = subImage.coordinates();
+        auto subCsys = subImage.coordinates();
         if (subCsys.hasSpectralAxis()) {
             auto subRefPix = subCsys.referencePixel();
             subRefPix[specAxis] = 0;
@@ -563,7 +564,7 @@ template <class T> void Image2DConvolver<T>::_doMultipleBeams(
         }
         {
             auto doMask = imageOut->isMasked() && imageOut->hasPixelMask();
-            Lattice<bool>* pMaskOut = 0;
+            Lattice<bool>* pMaskOut = nullptr;
             if (doMask) {
                 pMaskOut = &imageOut->pixelMask();
                 if (! pMaskOut->isWritable()) {
@@ -935,7 +936,7 @@ uint Image2DConvolver<T>::_sizeOfGaussian(
 ) const {
 // +/- 5sigma is a volume error of less than 6e-5%
 
-   double sigma = width / sqrt(double(8.0) * C::ln2);
+   double sigma = width / sqrt(double(8.0) * M_LN2);
    return  (int(nSigma*sigma + 0.5) + 1) * 2;
 }
 
@@ -988,7 +989,7 @@ template <class T> void Image2DConvolver<T>::_fillGaussian(
    uint n1 = pixels.shape()(0);
    uint n2 = pixels.shape()(1);
    AlwaysAssert(n1==n2,casacore::AipsError);
-   positionAngle += C::pi_2;        // +y -> -x
+   positionAngle += M_PI_2;        // +y -> -x
    casacore::Gaussian2D<double> g2d(height, xCentre, yCentre, majorAxis,
                ratio, positionAngle);
    maxVal = -1.0e30;

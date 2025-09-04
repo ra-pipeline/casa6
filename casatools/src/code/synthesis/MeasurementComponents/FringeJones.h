@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -32,6 +32,7 @@
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <synthesis/MeasurementComponents/DelayRateFFT.h>
 #include <synthesis/CalTables/CTTimeInterp1.h>
+#include <synthesis/CalTables/NewCalTable.h>
 
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -158,6 +159,11 @@ public:
   virtual casacore::Array<casacore::Bool>& paramActive() { return paramActive_; }
   virtual casacore::Bool& concatSPWs() { return concatspws_; }
   
+  virtual void smooth(casacore::Vector<casacore::Int>& fields,
+                      const casacore::String& smtype,
+                      const casacore::Double& smtime,
+                      const bool ratesmooth);
+  
   // Apply reference antenna
   virtual void applyRefAnt();
 
@@ -202,6 +208,10 @@ private:
   casacore::Bool concatspws_;
 };
 
+void smoothCTFringe(NewCalTable ct,
+                    const casacore::String& smtype,
+                    const casacore::Double& smtime,
+                    casacore::Vector<casacore::Int> selfields);
 
 } //# NAMESPACE CASA - END
 

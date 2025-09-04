@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -424,6 +424,10 @@ private:
   std::map<MSCalPatchKey,casacore::Int> ctspw_;
   std::map<MSCalPatchKey,casacore::String> finterp_;
   std::map<MSCalPatchKey,CTTimeInterp1*> msci_;
+
+  // Assemble a map describing data that will pass uncalibrated
+  //  by this caltable
+  std::map<MSCalPatchKey,casacore::String> passcal_;
 
   // Keep track of last cal result address (per spw)
   casacore::Vector<casacore::Float*> lastresadd_;  // [nMSspw_]
