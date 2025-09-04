@@ -82,7 +82,11 @@ solvedel2a='gaincaltestK.Ksolve2a'   # solved delays
 
 solvedel4b='gaincaltestK.Ksolve4b'   # solved delays (mixed 2->4)
 solvedel2b='gaincaltestK.Ksolve2b'   # solved delays (mixed 4->2)
-cleanupList = [sysdel4, solvedel4a, msname1, sysdel2, solvedel2a, solvedel4b, solvedel2b]
+xyPhaCal='xyPhaCal.G'  # for X/Y phase alignment for T solutions
+
+cleanupList = [sysdel4, solvedel4a, msname1, sysdel2, solvedel2a, solvedel4b, solvedel2b, xyPhaCal]
+
+
 
 def getparam(caltable, colname='CPARAM'):
     ''' Open a caltable and get the provided column '''
@@ -590,42 +594,135 @@ class gaincal_test(unittest.TestCase):
         
         self.assertTrue(np.all(tableComp(tempCal, typeCalSpline)[:,1] == 'True'))
         
+    def test_gainTypeGL1OutlierRejection(self):
+        '''
+            test_gainTypeGL1OutlierRejection
+            ------------------------------------
+            
+            Check that solmodes 'L1', 'R', and 'L1R' yield
+            numerically larger mean SNR than solmode=''
+        '''
+
+        # Nominal G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='')
+        tb.open(tempCal)
+        snr=tb.getcol('SNR')
+        tb.close()
+        
+        # 'L1' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='L1')
+        tb.open(tempCal)
+        snrL1=tb.getcol('SNR')
+        tb.close()
+        
+        # L1 SNR is numerically larger because L1>sqrt(L2)
+        Rat=np.mean(snrL1/snr)
+        #print('L1 snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'R' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='R')
+        tb.open(tempCal)
+        snrR=tb.getcol('SNR')
+        tb.close()
+        
+        # R SNR is numerically larger because (a few!) outliers excluded
+        Rat=np.mean(snrR/snr)
+        #print('R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'L1R' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='L1R')
+        tb.open(tempCal)
+        snrL1R=tb.getcol('SNR')
+        tb.close()
+        
+        # L1R SNR is numerically larger because L1>sqrt(L2) and no outliers
+        Rat=np.mean(snrL1R/snr)
+        #print('L1R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
+
+
+
     def test_gainTypeTL1OutlierRejection(self):
         '''
             test_gainTypeTL1OutlierRejection
             ------------------------------------
             
-            Check that solmodes 'L1', 'R', and 'L1R' differ from default ''
+            Check that solmodes 'L1', 'R', and 'L1R' yield
+            numerically larger mean SNR than solmode=''
         '''
-        
-        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='')
-        
-        tb.open(tempCal)
-        defaultMode = tb.getcol('CPARAM')
+
+        # we must align parallel-hands with a G solution
+        a=gaincal(vis=datacopy,caltable=xyPhaCal,scan='2',spw='3',
+                  solint='inf',gaintype='G',solmode='')
+
+        # align Y w/ X on apply, phases only
+        tb.open(xyPhaCal,nomodify=False)
+        g=tb.getcol('CPARAM')
+        g[1,0,:]=g[1,0,:]/g[0,0,:]
+        g[1,0,:]/=np.absolute(g[1,0,:])
+        g[0,0,:]=1
+        tb.putcol('CPARAM',g)
         tb.close()
-        
-        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='L1')
-        
+
+
+        # Nominal T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='',
+                  gaintable=[xyPhaCal],interp=['nearest'])
         tb.open(tempCal)
-        L1Mode = tb.getcol('CPARAM')
+        snr=tb.getcol('SNR')
         tb.close()
-        
-        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='R')
-        
+
+        # 'L1' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='L1',
+                  gaintable=[xyPhaCal],interp=['nearest'])
         tb.open(tempCal)
-        RMode = tb.getcol('CPARAM')
+        snrL1=tb.getcol('SNR')
         tb.close()
+
+        # L1 SNR is numerically larger because L1>sqrt(L2)
+        Rat=np.mean(snrL1/snr)
+        #print('L1 snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
         
-        gaincal(vis=datacopy, caltable=tempCal, gaintype='T', solmode='L1R')
         
+        # 'R' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='R',
+                  gaintable=[xyPhaCal],interp=['nearest'])
         tb.open(tempCal)
-        L1RMode = tb.getcol('CPARAM')
+        snrR=tb.getcol('SNR')
         tb.close()
-        
-        self.assertFalse(np.all(np.isclose(defaultMode, L1Mode)))
-        self.assertFalse(np.all(np.isclose(defaultMode, RMode)))
-        self.assertFalse(np.all(np.isclose(defaultMode, L1RMode)))
-        
+
+        # R SNR is numerically larger because (a few!) outliers excluded
+        Rat=np.mean(snrR/snr)
+        #print('R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
+
+        # 'L1R' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='L1R',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snrL1R=tb.getcol('SNR')
+        tb.close()
+
+        # L1R SNR is numerically larger because L1>sqrt(L2) and no outliers
+        Rat=np.mean(snrL1R/snr)
+        #print('L1R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
     def test_spwMap(self):
         '''
             test_spwMap
