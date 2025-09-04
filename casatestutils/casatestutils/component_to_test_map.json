@@ -433,10 +433,10 @@
         {
             "testScript":"test_task_feather",
             "testType":"casatasks",
-            "maintainer":"Neal Schweighart",
-            "maintainerEmail":"nschweig@nrao.edu",
+            "maintainer":"Dave Mehringer",
+            "maintainerEmail":"dmehring@nrao.edu",
             "testOptions":[],
-            "testGroup":["feather","Imaging"],
+            "testGroup":["feather","Imaging","astroviper"],
             "timeout":0,
             "comment":""
         },

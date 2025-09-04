@@ -26,6 +26,7 @@ import os
 import unittest
 import shutil
 import numpy as np
+import pytest
 
 import casatools
 from casatasks import feather, casalog
@@ -410,6 +411,7 @@ class feather_test(unittest.TestCase):
                 "modules toolviper and astroviper."
             )
         """
+        pytest.importorskip("astroviper")
         for ncores in [1, 2, 4, 8]:
             if os.path.exists(av_got_image):
                 print("deleting", av_got_image)
