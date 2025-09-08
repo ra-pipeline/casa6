@@ -531,7 +531,7 @@ class ImagingDict():
                 stopcode_maj = 7
                 self.stopDescription = 'Zero mask'
             #elif all([_peakres <= threshold for _peakres in peakres_per_field if _peakres is not None]):
-            elif _peakres <= threshold or np.abs(_peakres - threshold)/threshold < tol:
+            elif threshold > 0 and (_peakres <= threshold or np.abs(_peakres - threshold)/threshold < tol):
                 # NOTE : Only stop if _all_ fields are below threshold
                 stopcode_maj = 2
                 self.stopDescription = 'Reached global stopping threshold (within mask)'
