@@ -139,11 +139,11 @@
                    If antenna string is a non-negative integer, it is
                    assumed to be an antenna index, otherwise, it is
                    considered an antenna name.
-                   antenna='5\&amp;6'; baseline between antenna index 5 and
+                   antenna='5&amp;6'; baseline between antenna index 5 and
                                  index 6.
-                   antenna='VA05\&amp;VA06'; baseline between VLA antenna 5
+                   antenna='VA05&amp;VA06'; baseline between VLA antenna 5
                                        and 6.
-                   antenna='5\&amp;6;7\&amp;8'; baselines 5-6 and 7-8.
+                   antenna='5&amp;6;7&amp;8'; baselines 5-6 and 7-8.
                    antenna='5'; all baselines with antenna index 5.
                    antenna='05'; all baselines with antenna number 05
                                 (VLA old name).
@@ -151,7 +151,7 @@
                                    index number.
                    For multiple MS input, a list of antenna strings can be
                    used:
-                   antenna=['5','5\&amp;6'];
+                   antenna=['5','5&amp;6'];
                    antenna='5'; antenna index 5 for all input MSs.
                    antenna='!DV14'; use all antennas except DV14.
 
@@ -241,7 +241,7 @@
                        plus the following extra output images.
                        try.alpha            - spectral index.
                        try.alpha.error   - estimate of error on spectral index.
-                       try.beta              - spectral curvature (if nterms \&gt; 2).
+                       try.beta              - spectral curvature (if nterms &gt; 2).
 
                        Tip : Include a directory name in 'imagename' for all
                                output images to be sent there instead of the

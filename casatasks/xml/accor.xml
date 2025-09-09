@@ -329,7 +329,7 @@ necessary.
                    
                    - When frequency interpolation is relevant (B, Df,
                      Xf), separate time-dependent and freq-dependent
-                     interp types with a comma (freq_after\_ the
+                     interp types with a comma (freq_after_ the
                      comma). 
                    - Specifications for frequency are ignored when the
                      calibration table has no channel-dependence. 
