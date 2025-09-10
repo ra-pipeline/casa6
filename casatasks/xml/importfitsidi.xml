@@ -71,6 +71,21 @@ frame for all spectral windows in the output MS
             <value>GEO</value>
         </param>
 
+        <param name="coordframe" type="string">
+<shortdescription>Reference frame for all source positions in the output MS</shortdescription>
+<description>This frame will be used to set the reference
+frame for all source positions in the output MS
+                     Default: '' (set based on epoch/equinox)
+                     Options: ICRS|B1950|J2000
+
+                     NOTE: if the epoch/equinox is set to J2000 in
+                     the FITS-IDI file, the reference frame will be
+                     set to ICRS. To use FK5/J2000 as the reference
+                     frame, set coordframe to J2000.
+</description>
+            <value/>
+        </param>
+
     </input>
 
 <example>
