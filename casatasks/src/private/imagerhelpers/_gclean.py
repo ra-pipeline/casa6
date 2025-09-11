@@ -64,9 +64,6 @@ _GCV002 = True
 _GCV003 = True
 _GCV004 = True
 
-print("THIS IS GCLEAN2")
-
-
 # from casatasks.private.imagerhelpers._gclean import gclean
 class gclean:
     '''
