@@ -27,6 +27,7 @@ import shutil
 import unittest
 import math
 import numpy as np
+import sys
 import numbers
 
 from casatools import ctsys, image, table, quanta, regionmanager
@@ -443,6 +444,7 @@ class ia_statistics_test(unittest.TestCase):
                 self.assertAlmostEqual(res['sigma'][0], 1.02031194)
                 self.assertAlmostEqual(res['mean'][0], 0.00284497)
 
+    @unittest.skipIf(sys.platform == "darwin", "No space left on device")
     def test_CAS_11460(self):
         """Test fix for large chunks selected using axes parameter"""
         ia = self._myia
