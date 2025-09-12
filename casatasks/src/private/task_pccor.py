@@ -1,7 +1,8 @@
 import numpy as np
 import time
+from casatools import table, measures, calibrater
 
-
+tb_obj = table()
 twopi = 2 * np.pi
 nanosec = 1e-9
 day = 86400
@@ -37,10 +38,10 @@ def print_dict(ledict, print_str=True):
 def get_pulse_cal_data(msname):
     # Extract pulse cal measurements from PHASE_CAL subtable
     # NB: row length is not rectangular over spws, antennas, time, etc.!
-    tb.open(msname+'/PHASE_CAL')
+    tb_obj.open(msname + '/PHASE_CAL')
     #tquery='TIME > '+str(tlo)+'s && TIME < '+str(end_time)+'s'
     tquery = 'TIME > 0.0'  # everything
-    st = tb.query(query=tquery)
+    st = tb_obj.query(query=tquery)
     ant1_id = st.getcol('ANTENNA_ID')
     spw_id = st.getcol('SPECTRAL_WINDOW_ID')
     pc_times = st.getcol('TIME')
@@ -48,7 +49,7 @@ def get_pulse_cal_data(msname):
     phase_cal = st.getcol('PHASE_CAL')  #  [pol,chan,row]
     cable_cal = st.getcol('CABLE_CAL') # [row]
     st.close()
-    tb.close()
+    tb_obj.close()
     pc_data = {
         "antenna_1_id": ant1_id,
         "spw_id": spw_id,
@@ -64,14 +65,11 @@ def get_pulse_cal_data(msname):
 
 
 def get_scan_times(msname):
-    tb.open(msname)
-    times = tb.getcol('TIME')
-    scans = tb.getcol('SCAN_NUMBER')
-    field_ids = tb.getcol('FIELD_ID')
-    tb.close()
-
-    unq_scans = np.unique(scans)
-    n_scans = unq_scans.shape[0]
+    tb_obj.open(msname)
+    times = tb_obj.getcol('TIME')
+    scans = tb_obj.getcol('SCAN_NUMBER')
+    field_ids = tb_obj.getcol('FIELD_ID')
+    tb_obj.close()
 
     unq_scans = np.unique(scans)
     n_scans = unq_scans.shape[0]
@@ -101,17 +99,17 @@ def get_scan_and_field_for_time(time, ms_scan_times):
 
 def get_fringe_fit_solutions(ff_table):
     # Extract fringefit solutions to which we'll register
-    tb.open(ff_table)
-    ant1 = tb.getcol('ANTENNA1')
-    ant2 = tb.getcol('ANTENNA2')   # should be =refant
-    times = tb.getcol('TIME')
+    tb_obj.open(ff_table)
+    ant1 = tb_obj.getcol('ANTENNA1')
+    ant2 = tb_obj.getcol('ANTENNA2')   # should be =refant
+    times = tb_obj.getcol('TIME')
 
-    spw_id = tb.getcol('SPECTRAL_WINDOW_ID')
-    solve = tb.getcol('FPARAM')
-    tb.close()
-    tb.open(msname+'.mpc/SPECTRAL_WINDOW')
-    freqs = tb.getcol('CHAN_FREQ')[0,:]  # mpc solution frequencies (1 per spw)
-    tb.close()
+    spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
+    solve = tb_obj.getcol('FPARAM')
+    tb_obj.close()
+    tb_obj.open(f'{ff_table}/SPECTRAL_WINDOW')
+    freqs = tb_obj.getcol('CHAN_FREQ')[0, :]  # mpc solution frequencies (1 per spw)
+    tb_obj.close()
 
     refants = np.unique(ant2)
     if refants.shape[0] != 1:
@@ -191,6 +189,7 @@ def get_refant_phase_and_delay(spw_data_dict, refant, sol_times):
 
 def get_solution_times(start_time, duration):
     # solution is assumed to be in seconds for the time being
+    me = measures()
     oneday = 86400.0 # in seconds
     t0 = me.epoch('UTC', start_time)
     t0_sec = t0['m0']['value'] * oneday
@@ -238,10 +237,11 @@ def align_antenna_pc_phase_and_ff_solutions(ispw, iant, spw_data_dict, ff_data, 
 
 def write_pccor_caltable(msname, pccor_dict, output_table_name):
     # Create output caltable
+    cb = calibrater()
     cb.open(msname, False, False, False)
     cb.createcaltable(output_table_name, 'Float', 'Fringe Jones', True)
     cb.close()
-    tb.open(msname+'.pccor', nomodify=False)
+    tb_obj.open(msname + '.pccor', nomodify=False)
 
     refant = pccor_dict['reference_antenna']
     startrow = 0
@@ -257,22 +257,22 @@ def write_pccor_caltable(msname, pccor_dict, output_table_name):
             fpar[0::4, :, :] = ant_data_dict['phase']
             fpar[1::4, :, :] = ant_data_dict['delay']
 
-            tb.addrows(ntimes)
-            tb.putcol('TIME', ant_data_dict['times'], startrow, ntimes)
-            tb.putcol('SPECTRAL_WINDOW_ID', [ispw] * ntimes, startrow, ntimes)
-            tb.putcol('ANTENNA1', [iant] * ntimes, startrow, ntimes)
+            tb_obj.addrows(ntimes)
+            tb_obj.putcol('TIME', ant_data_dict['times'], startrow, ntimes)
+            tb_obj.putcol('SPECTRAL_WINDOW_ID', [ispw] * ntimes, startrow, ntimes)
+            tb_obj.putcol('ANTENNA1', [iant] * ntimes, startrow, ntimes)
             #  Q: should ANTENNA2 be -1, since solutions _not_ referenced
-            tb.putcol('ANTENNA2', [refant] * ntimes, startrow, ntimes)
-            tb.putcol('FIELD_ID', ant_data_dict['fields'], startrow, ntimes)
-            tb.putcol('OBSERVATION_ID', [0] * ntimes, startrow, ntimes)
-            tb.putcol('SCAN_NUMBER', ant_data_dict['scans'], startrow, ntimes)
-            tb.putcol('SNR', np.full(fpar_shape, 999.0), startrow, ntimes)
-            tb.putcol('WEIGHT', np.ones(fpar_shape), startrow, ntimes)
-            tb.putcol('FLAG', np.full(fpar_shape, False, dtype=bool), startrow, ntimes)
-            tb.putcol('FPARAM', fpar, startrow, ntimes)
+            tb_obj.putcol('ANTENNA2', [refant] * ntimes, startrow, ntimes)
+            tb_obj.putcol('FIELD_ID', ant_data_dict['fields'], startrow, ntimes)
+            tb_obj.putcol('OBSERVATION_ID', [0] * ntimes, startrow, ntimes)
+            tb_obj.putcol('SCAN_NUMBER', ant_data_dict['scans'], startrow, ntimes)
+            tb_obj.putcol('SNR', np.full(fpar_shape, 999.0), startrow, ntimes)
+            tb_obj.putcol('WEIGHT', np.ones(fpar_shape), startrow, ntimes)
+            tb_obj.putcol('FLAG', np.full(fpar_shape, False, dtype=bool), startrow, ntimes)
+            tb_obj.putcol('FPARAM', fpar, startrow, ntimes)
             startrow += ntimes  # for next pass
 
-    tb.close()
+    tb_obj.close()
 
 
 def compute_pulse_cal_correction(msname, ff_table, start_time, duration):
