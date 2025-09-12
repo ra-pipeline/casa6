@@ -85,9 +85,9 @@ casa_tasks = [
     'mstransform', 'msview', 'partition', 'plotants', 'plotbandpass', 'plotcal',
     'plotms', 'plotuv', 'plotweather', 'plotxy', 'polcal', 'predictcomp', 'rmfit',
     'rmtables', 'sdbaseline', 'sdcal', 'sdfit', 'sdfixscan', 'sdgaincal', 
-    'sdimaging', 'sdsmooth', 'setjy', 'simalma', 'simanalyze', 'simobserve', 
-    'slsearch', 'smoothcal', 'specfit', 'splattotable', 'split', 'spxfit', 
-    'startup', 'oldstatwt', 'taskhelp', 'tasklist', 'taskname', 'tclean', 'testconcat', 'toolhelp', 
+    'sdsmooth', 'setjy', 'simalma', 'simanalyze', 'simobserve', 'slsearch', 
+    'smoothcal', 'specfit', 'splattotable', 'split', 'spxfit', 'startup', 'oldstatwt', 
+    'taskhelp', 'tasklist', 'taskname', 'tclean', 'tsdimaging',  'testconcat', 'toolhelp', 
     'uvcontsub', 'uvcontsub3', 'uvmodelfit', 'uvsub', 'viewer', 'virtualconcat', 
     'vishead', 'visstat', 'widebandpbcor', 'widefield', 'wvrgcal'
     ]

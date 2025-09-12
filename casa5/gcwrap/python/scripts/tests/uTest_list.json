@@ -535,19 +535,6 @@
              "comment":""
         },
         {
-             "testNumber":"4532",
-             "testName":"Sdimaging",
-             "testScript":"test_sdimaging",
-             "testType":"functionalTest",
-             "testLevel":"accepted",
-             "Maintainer":"Takeshi Nakazato",
-             "MaintainerEmail":"takeshi.nakazato@nao.ac.jp",
-             "priority":"3",
-             "tag":"singleDish",
-             "suppressEmail": false,
-             "comment":""
-        },
-        {
              "testNumber":"4556",
              "testName":"Sdtimeaverage",
              "testScript":"test_sdtimeaverage",

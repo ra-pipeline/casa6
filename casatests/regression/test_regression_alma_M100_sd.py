@@ -17,7 +17,7 @@
 # sdcal
 # sdbaseline
 # plotms
-# sdimaging
+# tsdimaging
 # immoments
 # exportfits
 # imstat
@@ -78,7 +78,7 @@ import glob
 
 import casatools
 cu = casatools.utils
-from casatasks import importasdm, listobs, flagdata, sdcal, sdbaseline, sdimaging, imhead, immoments, imstat, exportfits, casalog
+from casatasks import importasdm, listobs, flagdata, sdcal, sdbaseline, tsdimaging, imhead, immoments, imstat, exportfits, casalog
 from casaplotms import plotms
 
 
@@ -164,7 +164,7 @@ class regression_alma_m100_test(unittest.TestCase):
     def tearDown(self):
 
         # Remove Last Files
-        for lastfile in ["exportfits","imhead","listobs","plotms","sdbaseline","sdcal","sdimaging"]:
+        for lastfile in ["exportfits","imhead","listobs","plotms","sdbaseline","sdcal","tsdimaging"]:
             name = "{}.last".format(lastfile)
             if os.path.exists(name):
                 os.remove(name)
@@ -382,7 +382,7 @@ class regression_alma_m100_test(unittest.TestCase):
 
             # PM #
             os.system('rm -rf M100_SD_cube_PM_03_04.image*')
-            sdimaging(
+            tsdimaging(
                 infiles = [blname],
                 field='0',
                 spw=str(new_spw15),
@@ -404,7 +404,7 @@ class regression_alma_m100_test(unittest.TestCase):
 
             # CM #
             os.system('rm -rf M100_SD_cube_CM_03_05.image*')
-            sdimaging(
+            tsdimaging(
                 infiles = [blname],
                 field='0',
                 spw=str(new_spw15),

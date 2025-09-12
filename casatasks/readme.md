@@ -92,14 +92,13 @@ Please refer to the toplevel [readme](../readme.md)
 | sdcal         | MS SD calibration task                                                                                                          |
 | sdfit         | Fit a spectral line                                                                                                             |
 | sdfixscan     | Task for single-dish image processing                                                                                           |
-| sdgaincal     | MS SD gain calibration task                                                                                                     |
-| sdimaging     | SD task: imaging for total power and spectral data                                                                              |
+| sdgaincal     | MS SD gain calibration task                                                                                                     |                                                                        |
 | sdsmooth      | Smooth spectral data                                                                                                            |
 | setjy         | Fills the model column with the visibilities of a calibrator                                                                    |
 | simalma       | Simulation task for ALMA                                                                                                        |
 | simanalyze    | image and analyze measurement sets created with simobserve                                                                      |
 | simobserve    | visibility simulation task                                                                                                      |
-| slsearch      | Search a spectral line table.                                                                                                   |
+| slsearch      | Search a spectral line table.                                                            |
 | smoothcal     | Smooth calibration solution(s) derived from one or more sources:                                                                |
 | specfit       | Fit 1-dimensional gaussians and/or polynomial models to an image or image region                                                |
 | specflux      | Report spectral profile and calculate spectral flux over a user specified region                                                |
@@ -108,7 +107,8 @@ Please refer to the toplevel [readme](../readme.md)
 | split         | Create a visibility subset from an existing visibility set                                                                      |
 | spxfit        | Fit a 1-dimensional model(s) to an image(s) or region for determination of spectral index.                                      |
 | statwt        | Compute and set weights based on variance of data.                                                                              |
-| tclean        | Radio Interferometric Image Reconstruction                                                                                      |
+| tclean        | Radio Interferometric Image 
+| tsdimaging    | SD task: imaging for total power and spectral data.                                                                       |      Reconstruction                                                                                      |
 | uvcontsub     | Continuum fitting and subtraction in the uv plane                                                                               |
 | uvmodelfit    | Fit a single component source model to the uv data                                                                              |
 | uvsub         | Subtract/add model from/to the corrected visibility data.                                                                       |

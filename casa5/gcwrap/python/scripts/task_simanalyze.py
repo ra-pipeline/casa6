@@ -7,7 +7,7 @@ import pylab as pl
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
     from casatools import table, image, imager
-    from casatasks import casalog, sdimaging, imregrid, immath, concat, feather
+    from casatasks import casalog, tsdimaging, imregrid, immath, concat, feather
     from . import sdbeamutil
     from .simutil import *
 
@@ -17,7 +17,7 @@ if is_CASA6:
 else:
     from taskinit import *
     from simutil import *
-    from sdimaging import sdimaging
+    from tsdimaging import tsdimaging
     from imregrid import imregrid
     from immath import immath
     from concat import concat
@@ -476,9 +476,9 @@ def simanalyze(
                     sdim_param['imsize'] = temp_imsize
                     sdim_param['cell'] = temp_cell
 
-                    msg(get_taskstr('sdimaging', sdim_param), priority="info")
+                    msg(get_taskstr('tsdimaging', sdim_param), priority="info")
                     if not dryrun:
-                        sdimaging(**sdim_param)
+                        tsdimaging(**sdim_param)
                         if not os.path.exists(temp_out):
                             raise RuntimeError("TP imaging failed.")
 
@@ -545,9 +545,9 @@ def simanalyze(
                     sdim_param['imsize'] = sdimsize
                     sdim_param['cell'] = sdcell
                     
-                    msg(get_taskstr('sdimaging', sdim_param), priority="info")
+                    msg(get_taskstr('tsdimaging', sdim_param), priority="info")
                     if not dryrun:
-                        sdimaging(**sdim_param)
+                        tsdimaging(**sdim_param)
                     del sdimsize, sdcell
                     # TODO: Define PSF of image here
                     # for now use default 

@@ -182,8 +182,8 @@ public:
     String DefaultRemoteMsName() { return DefaultRemoteMsName_; }
 
 private:
-    const String DefaultLocalMsName_  =  "./sdimaging-t.ms";
-    const String DefaultRemoteMsName_ =  "sdimaging/sdimaging.ms"; 
+    const String DefaultLocalMsName_  =  "./tsdimaging-t.ms";
+    const String DefaultRemoteMsName_ =  "tsdimaging/tsdimaging.ms"; 
 };
 
     /* nothing at the moment */

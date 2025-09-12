@@ -352,7 +352,7 @@ different polarization shapes as opposed to task split.
 \item {\bf Single Dish}
 \begin{itemize} 
 
-  \item sdimaging
+  \item tsdimaging
        \begin{itemize} 
         \item the task accepts more than one input MSes. The parameter name to
 specify input files is changed to {\tt infiles}.
@@ -1231,18 +1231,19 @@ plotcal                                 sdfit               conjugatevis
 plotms                                  sdflag              find              
 plotuv                                  sdflagmanager       help par.parameter
 plotxy                                  sdgrid              help taskname     
-viewer                                  sdimaging           imview            
-(plotweather)                           sdimprocess         msview            
-                                        sdlist              plotms            
-                                        sdmath              rmtables          
-                                        sdplot              startup           
-                                        sdreduce            taskhelp          
-                                        sdsave              tasklist          
-                                        sdscale             testconcat        
-                                        sdsmooth            toolhelp          
-                                        sdstat              virtualconcat     
-                                        sdtpimaging                           
-                                        (sdflag2)                             
+viewer                                  sdimprocess         imview            
+(plotweather)                           sdlist              msview            
+                                        sdmath              plotms            
+                                        sdplot              rmtables          
+                                        sdreduce            startup           
+                                        sdsave              taskhelp          
+                                        sdscale             tasklist          
+                                        sdsmooth            testconcat        
+                                        sdstat              toolhelp          
+                                        sdtpimaging         virtualconcat     
+                                        tsdimaging
+                                        (sdflag2)                            
+                                                                   
 
 User defined tasks
 ------------------
@@ -1359,7 +1360,6 @@ sdflag        : ASAP SD spectral flagging task
 sdflag2       : ASAP SD spectral flagging task 
 sdflagmanager : ASAP SD task: enable list, save, restore, delete and rename flag version files
 sdgrid        : SD task: gridding single dish data
-sdimaging     : SD task: imaging for total power and spectral data
 sdimprocess   : SD task: task for single-dish image processing
 sdlist        : ASAP SD task: list summary of single dish data
 sdmath        : ASAP SD task: do simple arithmetic (subtraction,

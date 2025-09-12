@@ -13,11 +13,10 @@
 # sdcal
 # sdbaseline
 # plotms
-# sdimaging
 # immoments
 # exportfits
 # imstat
-#
+# tsdimaging
 
 
 
@@ -235,7 +234,7 @@ new_spw15 = target_spws.index('15')
 
 # PM #
 os.system('rm -rf M100_SD_cube_PM_03_04.image*')
-default(sdimaging)
+default(tsdimaging)
 infiles = [blname]
 field='0'
 spw=str(new_spw15)
@@ -249,14 +248,14 @@ imsize=[50,50]
 cell=['10arcsec','10arcsec']
 phasecenter = 'J2000 12h22m54.9 +15d49m15'
 outfile='M100_SD_cube_PM_03_04.image'
-sdimaging()
+tsdimaging()
 
 # CONVERT image unit to K
 imhead(imagename=outfile, mode='put', hdkey='bunit', hdvalue='K')
 
 # CM #
 os.system('rm -rf M100_SD_cube_CM_03_05.image*')
-default(sdimaging)
+default(tsdimaging)
 infiles = [blname]
 field='0'
 spw=str(new_spw15)
@@ -270,7 +269,7 @@ imsize=[50,50]
 cell=['10arcsec','10arcsec']
 phasecenter = 'J2000 12h22m54.9 +15d49m15'
 outfile='M100_SD_cube_CM_03_05.image'
-sdimaging()
+tsdimaging()
 
 # CONVERT image unit to K
 imhead(imagename=outfile, mode='put', hdkey='bunit', hdvalue='K')

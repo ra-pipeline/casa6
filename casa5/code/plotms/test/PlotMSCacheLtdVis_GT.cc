@@ -130,7 +130,7 @@ TEST( PlotMSCacheTest, testFloatOnlyMS) {
 	// 	MODEL = data/corrected residuals => invalid
 
 	// use singledish dataset, only has FLOAT_DATA column
-	String dataPath = tUtil::getFullPath( "sdimaging.ms", "sdimaging" );
+	String dataPath = tUtil::getFullPath( "tsdimaging.ms", "tsdimaging" );
 	MeasurementSet ms(dataPath);
 	Block<String> sortCols(4); // Use default sort columns
 	sortCols[0] = MS::columnName(MS::ARRAY_ID);

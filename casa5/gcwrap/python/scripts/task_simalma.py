@@ -7,7 +7,7 @@ import re
 from casatasks.private.casa_transition import is_CASA6
 if is_CASA6:
     from casatools import ctsys
-    from casatasks import concat, imregrid, immath, sdimaging, impbcor, simobserve, simanalyze, feather, casalog
+    from casatasks import concat, imregrid, immath, tsdimaging, impbcor, simobserve, simanalyze, feather, casalog
     from .simutil import *
     from . import sdbeamutil
 else:
@@ -20,7 +20,7 @@ else:
     from imregrid import imregrid
     from immath import immath
     from impbcor import impbcor
-    from sdimaging import sdimaging
+    from tsdimaging import tsdimaging
     import sdbeamutil
     from casa_stack_manip import stack_frame_find
 
@@ -1137,7 +1137,7 @@ def simalma(
                 if tp_kernel.upper() == 'SF':
                     msg("Generating TP image using 'SF' kernel.",\
                          priority=v_priority)
-                    # Parameters for sdimaging
+                    # Parameters for tsdimaging
                     task_param['gridfunction'] = 'sf'
                     task_param['convsupport'] = 6
                 else:
@@ -1154,28 +1154,28 @@ def simalma(
                     gwidth = qa.tos(qa.mul(qhwhm, convfac))
                     jwidth = qa.tos(qa.mul(jfac/gfac/pl.log(2.),gwidth))
                     #casalog.post("Kernel parameter: [qhwhm, gwidth, jwidth] = [%s, %s, %s]" % (qa.tos(qhwhm), gwidth, jwidth))
-                    # Parameters for sdimaging
+                    # Parameters for tsdimaging
                     task_param['gridfunction'] = 'gjinc'
                     task_param['gwidth'] = gwidth
                     task_param['jwidth'] = jwidth
 
                 if not is_CASA6:
-                    saveinputs('sdimaging',
-                               fileroot+"/"+project+".sd.sdimaging.last",
+                    saveinputs('tsdimaging',
+                               fileroot+"/"+project+".sd.tsdimaging.last",
                                myparams=task_param)
                 else:
-                    casalog.post("saveinputs not available in casatasks, skipping saving sdimaging inputs", priority='WARN')
+                    casalog.post("saveinputs not available in casatasks, skipping saving tsdimaging inputs", priority='WARN')
 
-                msg("Having set up the gridding parameters, the sdimaging task is called to actually creage the image:",priority=v_priority)
-                msg(get_taskstr('sdimaging', task_param), priority="info")
+                msg("Having set up the gridding parameters, the tsdimaging task is called to actually creage the image:",priority=v_priority)
+                msg(get_taskstr('tsdimaging', task_param), priority="info")
 
                 if not dryrun:
-                    sdimaging(**task_param)
+                    tsdimaging(**task_param)
                 #del task_param
                 # TODO: scale TP image
                 
                 # Scale TP image
-                if dryrun: #emulate beam calc in sdimaging
+                if dryrun: #emulate beam calc in tsdimaging
                     bu = sdbeamutil.TheoreticalBeam()
                     bu.set_antenna("12m", "0.75m")
                     bu.set_sampling([ptgspacing_tp, ptgspacing_tp], "0.0deg")
