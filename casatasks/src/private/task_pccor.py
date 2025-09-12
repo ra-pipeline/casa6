@@ -307,11 +307,12 @@ def compute_pulse_cal_correction(msname, ff_table, start_time, duration):
 
     return pccor_dict
 
-def pccor(msname, ff_table, start_time, duration, output_table_name):
-    msname = 'BM303W.ms'
-    start_time = '2011/09/16/21:36:00'
-    duration = 60
-    ff_table = msname+'.mpc'
-    output_table_name = msname+'.pccor'
-    pccor_dict = compute_pulse_cal_correction(msname, ff_table, start_time, duration)
-    write_pccor_caltable(msname, pccor_dict, output_table_name)
+def pccor(vis, ff_table, start_time, duration, pccor_caltable):
+    # msname = 'BM303W.ms'
+    # start_time = '2011/09/16/21:36:00'
+    # duration = 60
+    # ff_table = msname+'.mpc'
+    # output_table_name = msname+'.pccor'
+    pccor_dict = compute_pulse_cal_correction(vis, ff_table, start_time, duration)
+    write_pccor_caltable(vis, pccor_dict, pccor_caltable)
+    return pccor_dict

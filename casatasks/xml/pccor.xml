@@ -1,0 +1,39 @@
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+    <task type="function" name="pccor" category="calibration">
+        <shortdescription>Do pulse cal calibration for the VLBA</shortdescription>
+        <description>
+            To come in the near to very distance future.
+        </description>
+        <input>
+            <param type="path" name="vis" mustexist="true">
+                <shortdescription>Name of input visibility file (MS)</shortdescription>
+                <description>Name of input visibility file (MS)</description>
+                <value/>
+            </param>
+            <param type="path" name="ff_table" mustexist="true">
+                <shortdescription>Name of reference Fringe fit table</shortdescription>
+                <description>Name of reference Fringe fit table</description>
+                <value/>
+            </param>
+            <param type="string" name="start_time">
+                <shortdescription>Start time for pulse cal correction calculation</shortdescription>
+                <description>Start time for pulse cal correction calculation</description>
+                <value/>
+            </param>
+            <param type="any" name="duration">
+                <shortdescription>Solution solving interval for pulse cal correction</shortdescription>
+                <description>Solution solving interval for pulse cal correction</description>
+                <value/>
+            </param>
+            <param type="path" name="pccor_caltable">
+                <shortdescription>Caltable to store pccor corrections</shortdescription>
+                <description>Caltable to store pccor corrections</description>
+                <value/>
+            </param>
+        </input>
+        <example>
+            To be filled
+        </example>
+    </task>
+</casaxml>
