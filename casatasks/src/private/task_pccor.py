@@ -9,6 +9,7 @@ day = 86400
 rad2deg = 180 / np.pi
 lnbr = '\n'
 
+
 def time_function(func, args):
     start = time.time()
     results = func(*args)
@@ -33,7 +34,8 @@ def print_dict(ledict, print_str=True, label=None, tab=3):
     ident = tab*' '
     maxlen = 0
     for key in ledict.keys():
-        if len(key) > maxlen: maxlen = len(key)
+        if len(key) > maxlen:
+            maxlen = len(key)
 
     for key, value in ledict.items():
         if isinstance(value, dict):
@@ -50,19 +52,19 @@ def print_dict(ledict, print_str=True, label=None, tab=3):
         print(outstr)
     return outstr
 
+
 def get_pulse_cal_data(msname):
     # Extract pulse cal measurements from PHASE_CAL subtable
     # NB: row length is not rectangular over spws, antennas, time, etc.!
     tb_obj.open(msname + '/PHASE_CAL')
-    #tquery='TIME > '+str(tlo)+'s && TIME < '+str(end_time)+'s'
     tquery = 'TIME > 0.0'  # everything
     st = tb_obj.query(query=tquery)
     ant1_id = st.getcol('ANTENNA_ID')
     spw_id = st.getcol('SPECTRAL_WINDOW_ID')
     pc_times = st.getcol('TIME')
-    tone_freq = st.getcol('TONE_FREQUENCY')   #  [pol,chan,row]
-    phase_cal = st.getcol('PHASE_CAL')  #  [pol,chan,row]
-    cable_cal = st.getcol('CABLE_CAL') # [row]
+    tone_freq = st.getcol('TONE_FREQUENCY')   # [pol,chan,row]
+    phase_cal = st.getcol('PHASE_CAL')  # [pol,chan,row]
+    cable_cal = st.getcol('CABLE_CAL')  # [row]
     st.close()
     print_statistics(phase_cal, 'phase_cal')
     print_statistics(np.abs(phase_cal), 'phase_cal amp')
@@ -132,7 +134,6 @@ def get_scan_times(msname):
     tb_obj.close()
 
     unq_scans = np.unique(scans)
-    n_scans = unq_scans.shape[0]
     scan_times = []
     fields = []
     for i_scan, scan in enumerate(unq_scans):
@@ -152,8 +153,8 @@ def get_scan_times(msname):
     return ms_scan_times
 
 
-def get_scan_and_field_for_time(this_time, ms_scan_times):
-    sel = this_time >= ms_scan_times['times'][:,0]
+def get_scan_and_field_for_time(time_value, ms_scan_times):
+    sel = time_value >= ms_scan_times['times'][:, 0]
     return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
 
 
@@ -174,7 +175,7 @@ def get_fringe_fit_solutions(ff_table):
     refants = np.unique(ant2)
     if refants.shape[0] != 1:
         print('WARNING: Multiple reference antenas in Fringe Fit Table')
-    refant=refants[0]
+    refant = refants[0]
 
     ff_data = {
         'antenna_1': ant1,
@@ -189,11 +190,10 @@ def get_fringe_fit_solutions(ff_table):
 
 
 def get_antenna_phase_and_delay(ispw, iant, pc_data, ms_scan_times, ff_data):
-    ant_data_dict={}
-
+    ant_data_dict = {}
     # a mask to select ispw and iant only
-    spw_ant_selection = np.logical_and(pc_data['spw_id']==ispw,
-                                       pc_data["antenna_1_id"]==iant)
+    spw_ant_selection = np.logical_and(pc_data['spw_id'] == ispw,
+                                       pc_data["antenna_1_id"] == iant)
     selected_times = pc_data['times'][spw_ant_selection]
     ntimes = len(selected_times)
 
@@ -213,7 +213,7 @@ def get_antenna_phase_and_delay(ispw, iant, pc_data, ms_scan_times, ff_data):
     # to GEO (same as ff table) before offsetting by the ff solution
     # frequencies
     # (this means np.polyfit below will need to be per-row....)
-    # (or maybe do polyfit in TOPO, and shift afterwards
+    # (or maybe do polyfit in TOPO, and shift afterward
     # _to a common GEO freq_?)
     # NB:  the following phases may have explicit cycles, if near +/-180
     # ...need to unwind these before the fit!
@@ -250,9 +250,8 @@ def get_refant_phase_and_delay(spw_data_dict, refant, sol_times):
 def get_solution_times(start_time, duration):
     # solution is assumed to be in seconds for the time being
     me = measures()
-    oneday = 86400.0 # in seconds
     t0 = me.epoch('UTC', start_time)
-    t0_sec = t0['m0']['value'] * oneday
+    t0_sec = t0['m0']['value'] * day
     solution_times = {
         'start': t0_sec,
         'end': t0_sec + duration,
@@ -277,8 +276,8 @@ def align_antenna_pc_phase_and_ff_solutions(ispw, iant, spw_data_dict, ff_data, 
         pc_mean_delay = np.mean(ant_data_dict['delay'][:, :, time_selection], axis=2, keepdims=True)
 
         # this iant's ff solution (relative to refant)
-        ff_data_selection = np.logical_and(ff_data['spw_id']==ispw,
-                                           ff_data['antenna_1']==iant)
+        ff_data_selection = np.logical_and(ff_data['spw_id'] == ispw,
+                                           ff_data['antenna_1'] == iant)
         ff_mean_phase = ff_data['solutions'][0::4, :, ff_data_selection]  # in rad
         ff_mean_delay = ff_data['solutions'][1::4, :, ff_data_selection]  # in nsec
 
@@ -345,7 +344,7 @@ def compute_pulse_cal_correction(msname, ff_table, start_time, duration):
     nspw = ff_data['n_spw']
     refant = ff_data['reference_antenna']
 
-    pccor_dict={
+    pccor_dict = {
         'n_antennas': nant,
         'n_spw': nspw,
         'reference_antenna': refant
@@ -366,6 +365,7 @@ def compute_pulse_cal_correction(msname, ff_table, start_time, duration):
         pccor_dict[ispw] = spw_data_dict
 
     return pccor_dict
+
 
 def pccor(vis, ff_table, start_time, duration, pccor_caltable):
     # msname = 'BM303W.ms'
