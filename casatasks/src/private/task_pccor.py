@@ -17,20 +17,35 @@ def time_function(func, args):
     return results
 
 
-def print_dict(ledict, print_str=True):
-    outstr = f'Dictionaire contains:{lnbr}'
+def print_statistics(array, name):
+    mini = np.nanmin(array)
+    maxi = np.nanmax(array)
+    mean = np.nanmean(array)
+    print(f'{name}: mean = {mean}, min = {mini}, max = {maxi}')
 
+
+def print_dict(ledict, print_str=True, label=None, tab=3):
+    if label is None:
+        outstr = f'Dictionaire contains:{lnbr}'
+    else:
+        outstr = f'{label} contains:{lnbr}'
+
+    ident = tab*' '
     maxlen = 0
     for key in ledict.keys():
         if len(key) > maxlen: maxlen = len(key)
 
     for key, value in ledict.items():
-        outstr += f'   {key:{maxlen}s} -> '
-        if isinstance(value, np.ndarray):
-            outstr += f'{value.shape}, ({value.dtype})'
+        if isinstance(value, dict):
+            outstr += ident + print_dict(value, print_str=False, label=key, tab=tab + 3)
         else:
-            outstr += f'{value}'
-        outstr += lnbr
+            outstr += f'{ident}{key:{maxlen}s} -> '
+            if isinstance(value, np.ndarray):
+                outstr += f'{value.shape}, ({value.dtype}){lnbr}'
+            elif isinstance(value, list):
+                outstr += f'{value[0]}, ..., {value[-1]}'
+            else:
+                outstr += f'{value}{lnbr}'
     if print_str:
         print(outstr)
     return outstr
@@ -49,6 +64,11 @@ def get_pulse_cal_data(msname):
     phase_cal = st.getcol('PHASE_CAL')  #  [pol,chan,row]
     cable_cal = st.getcol('CABLE_CAL') # [row]
     st.close()
+    print_statistics(phase_cal, 'phase_cal')
+    print_statistics(np.abs(phase_cal), 'phase_cal amp')
+    print_statistics(np.angle(phase_cal), 'phase_cal phase')
+    print_statistics(cable_cal, 'cable_cal')
+
     tb_obj.close()
     pc_data = {
         "antenna_1_id": ant1_id,
@@ -63,6 +83,46 @@ def get_pulse_cal_data(msname):
     }
     return pc_data
 
+def get_pulse_cal_data_2(msname, sol_times):
+    tb_obj.open(msname + '/PHASE_CAL')
+    ant_id = tb_obj.getcol('ANTENNA_ID')
+    spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
+    pc_times = tb_obj.getcol('TIME')
+    tone_freq = tb_obj.getcol('TONE_FREQUENCY')   #  [pol,chan,row]
+    phase_cal = tb_obj.getcol('PHASE_CAL')  #  [pol,chan,row]
+    cable_cal = tb_obj.getcol('CABLE_CAL') # [row]
+    tb_obj.close()
+
+    tb_obj.open(msname + '/ANTENNA')
+    ant_names = tb_obj.getcol('NAME')
+    tb_obj.close()
+
+    time_selection = np.logical_and(pc_times >= sol_times['start'], pc_times <= sol_times['end'])
+    unq_ant = np.unique(ant_id)
+    unq_spw = np.unique(spw_id)
+
+    pc_dict = {
+        'spw_id': unq_spw,
+        'ant_id': unq_ant,
+        'n_pol': tone_freq.shape[0],
+        'n_tones': tone_freq.shape[1],
+        'antenna_names': ant_names
+    }
+    for spw in unq_spw:
+        spw_dict = {}
+        spw_selection = spw_id == spw
+        for ant in unq_ant:
+            ant_selection = ant_id == ant
+            full_selection = np.logical_and(time_selection, spw_selection, ant_selection)
+            spw_dict[f'ant_{ant_names[ant]}'] = {
+                'amplitude': np.abs(phase_cal[:, :, full_selection]),
+                'phase': np.angle(phase_cal[:, :, full_selection]),
+                'cable_delay': cable_cal[full_selection],
+                'tone_frequencies': tone_freq[:, :, full_selection]
+            }
+        pc_dict[f'spw_{spw}'] = spw_dict
+
+    return pc_dict
 
 def get_scan_times(msname):
     tb_obj.open(msname)
@@ -92,8 +152,8 @@ def get_scan_times(msname):
     return ms_scan_times
 
 
-def get_scan_and_field_for_time(time, ms_scan_times):
-    sel = time >= ms_scan_times['times'][:,0]
+def get_scan_and_field_for_time(this_time, ms_scan_times):
+    sel = this_time >= ms_scan_times['times'][:,0]
     return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
 
 
@@ -313,6 +373,10 @@ def pccor(vis, ff_table, start_time, duration, pccor_caltable):
     # duration = 60
     # ff_table = msname+'.mpc'
     # output_table_name = msname+'.pccor'
-    pccor_dict = compute_pulse_cal_correction(vis, ff_table, start_time, duration)
-    write_pccor_caltable(vis, pccor_dict, pccor_caltable)
-    return pccor_dict
+    sol_times = get_solution_times(start_time, duration)
+    pc_data_dict = get_pulse_cal_data_2(vis, sol_times)
+    print_dict(pc_data_dict, True)
+    # pccor_dict = compute_pulse_cal_correction(vis, ff_table, start_time, duration)
+    # write_pccor_caltable(vis, pccor_dict, pccor_caltable)
+    # return pccor_dict
+    return pc_data_dict
