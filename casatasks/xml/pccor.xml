@@ -26,6 +26,11 @@
                 <description>Solution solving interval for pulse cal correction</description>
                 <value/>
             </param>
+             <param type="any" name="refant">
+                <shortdescription>Reference antenna</shortdescription>
+                <description>Reference antenna</description>
+                <value/>
+            </param>
             <param type="path" name="pccor_caltable">
                 <shortdescription>Caltable to store pccor corrections</shortdescription>
                 <description>Caltable to store pccor corrections</description>

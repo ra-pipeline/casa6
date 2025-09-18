@@ -8,6 +8,9 @@ nanosec = 1e-9
 day = 86400
 rad2deg = 180 / np.pi
 lnbr = '\n'
+pol_str = np.array(
+    ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
+)
 
 
 def time_function(func, args):
@@ -25,7 +28,7 @@ def print_statistics(array, name):
     print(f'{name}: mean = {mean}, min = {mini}, max = {maxi}')
 
 
-def print_dict(ledict, print_str=True, label=None, tab=3):
+def print_dict(ledict, godeep=False, print_str=True, label=None, tab=3):
     if label is None:
         outstr = f'Dictionaire contains:{lnbr}'
     else:
@@ -39,7 +42,10 @@ def print_dict(ledict, print_str=True, label=None, tab=3):
 
     for key, value in ledict.items():
         if isinstance(value, dict):
-            outstr += ident + print_dict(value, print_str=False, label=key, tab=tab + 3)
+            if godeep:
+                outstr += ident + print_dict(value, godeep=godeep, print_str=False, label=key, tab=tab + 3)
+            else:
+                outstr += f'{ident}{key:{maxlen}s} -> (dict){lnbr}'
         else:
             outstr += f'{ident}{key:{maxlen}s} -> '
             if isinstance(value, np.ndarray):
@@ -85,33 +91,55 @@ def get_pulse_cal_data(msname):
     }
     return pc_data
 
-def get_pulse_cal_data_2(msname, sol_times):
+
+def get_meta_data(msname, sol_times, user_refant):
     tb_obj.open(msname + '/PHASE_CAL')
     ant_id = tb_obj.getcol('ANTENNA_ID')
     spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
     pc_times = tb_obj.getcol('TIME')
     tone_freq = tb_obj.getcol('TONE_FREQUENCY')   #  [pol,chan,row]
     phase_cal = tb_obj.getcol('PHASE_CAL')  #  [pol,chan,row]
-    cable_cal = tb_obj.getcol('CABLE_CAL') # [row]
+    cable_cal = tb_obj.getcol('CABLE_CAL')  # [row]
     tb_obj.close()
 
     tb_obj.open(msname + '/ANTENNA')
     ant_names = tb_obj.getcol('NAME')
     tb_obj.close()
 
-    time_selection = np.logical_and(pc_times >= sol_times['start'], pc_times <= sol_times['end'])
+    tb_obj.open(msname+'/SPECTRAL_WINDOW')
+    freq_axes = tb_obj.getcol('CHAN_FREQ')
+    tb_obj.close()
+
+    tb_obj.open(msname+'/POLARIZATION')
+    pol_ids = tb_obj.getcol('CORR_TYPE')
+    tb_obj.close()
+
     unq_ant = np.unique(ant_id)
     unq_spw = np.unique(spw_id)
+
+    try:
+        refant_id = int(user_refant)
+    except ValueError:
+        try:
+            refant_id = np.arange(unq_ant.shape[0])[ant_names == user_refant.upper()][0]
+        except IndexError:
+            raise Exception(f'Cannot recover {user_refant} as an antenna name or index')
 
     pc_dict = {
         'spw_id': unq_spw,
         'ant_id': unq_ant,
         'n_pol': tone_freq.shape[0],
         'n_tones': tone_freq.shape[1],
-        'antenna_names': ant_names
+        'antenna_names': ant_names,
+        'refant_id': refant_id,
+        'correlation_axis': np.squeeze(pol_str[pol_ids])
     }
+
+    time_selection = np.logical_and(pc_times >= sol_times['start'], pc_times <= sol_times['end'])
     for spw in unq_spw:
-        spw_dict = {}
+        spw_dict = {
+            'frequency_axis': freq_axes[:, spw]
+        }
         spw_selection = spw_id == spw
         for ant in unq_ant:
             ant_selection = ant_id == ant
@@ -125,6 +153,49 @@ def get_pulse_cal_data_2(msname, sol_times):
         pc_dict[f'spw_{spw}'] = spw_dict
 
     return pc_dict
+
+
+def get_ddi_for_spw(msname, spw):
+    tb_obj.open(msname+'/DATA_DESCRIPTION')
+    spwd_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
+    spw_selection = spwd_id == spw
+    ddis = np.arange(spwd_id.shape[0])[spw_selection]
+    return ddis
+
+
+def get_visibilities(msname, sol_times, antenna, refant, spw):
+    valid_ddis = get_ddi_for_spw(msname, spw)
+    print(valid_ddis)
+    tb_obj.open(msname)
+    query = f'TIME >= {sol_times["start"]} && TIME <= {sol_times["end"]}'
+    st = tb_obj.query(query=query)
+    raw_vis = st.getcol('DATA')
+    ant_1 = st.getcol('ANTENNA1')
+    ant_2 = st.getcol('ANTENNA2')
+    weight = st.getcol("WEIGHT")
+    flag = st.getcol("FLAG")
+    vis_time = st.getcol("TIME")
+    vis_ddi = st.getcol("DATA_DESC_ID")
+    st.close()
+    tb_obj.close()
+
+    ddi_selection = np.full_like(ant_1, False)
+    for ddi in valid_ddis:
+        ddi_selection = np.logical_or(vis_ddi == ddi, ddi_selection)
+    ant_1_selection = np.logical_or(ant_1 == antenna, ant_2 == antenna)
+    ant_2_selection = np.logical_or(ant_1 == refant, ant_2 == refant)
+    baseline_selection = np.logical_and(ant_1_selection, ant_2_selection)
+    final_selection = np.logical_and(baseline_selection, ddi_selection)
+
+    vis_dict = {
+        'time': vis_time[final_selection],
+        'vis': raw_vis[:, :, final_selection],  # [ncorr, nchan, time]
+        'weight': weight[:, final_selection],  # [ncorr, nchan, time]
+        'flag': flag[:, :, final_selection]
+    }
+
+    return vis_dict
+
 
 def get_scan_times(msname):
     tb_obj.open(msname)
@@ -367,16 +438,20 @@ def compute_pulse_cal_correction(msname, ff_table, start_time, duration):
     return pccor_dict
 
 
-def pccor(vis, ff_table, start_time, duration, pccor_caltable):
+def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     # msname = 'BM303W.ms'
     # start_time = '2011/09/16/21:36:00'
     # duration = 60
     # ff_table = msname+'.mpc'
     # output_table_name = msname+'.pccor'
     sol_times = get_solution_times(start_time, duration)
-    pc_data_dict = get_pulse_cal_data_2(vis, sol_times)
-    print_dict(pc_data_dict, True)
+    metadata_dict = get_meta_data(vis, sol_times, refant)
+    vis_dict = get_visibilities(vis, sol_times, 0, 4, 0)
+    print_dict(metadata_dict, True)
+
+
+    #print_dict(pc_data_dict, True)
     # pccor_dict = compute_pulse_cal_correction(vis, ff_table, start_time, duration)
     # write_pccor_caltable(vis, pccor_dict, pccor_caltable)
     # return pccor_dict
-    return pc_data_dict
+    return metadata_dict
