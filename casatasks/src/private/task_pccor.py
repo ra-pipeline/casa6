@@ -2,6 +2,9 @@ import numpy as np
 import time
 from casatools import table, measures, calibrater
 
+#########################################################
+# Constants and ms table buffer
+#########################################################
 tb_obj = table()
 twopi = 2 * np.pi
 nanosec = 1e-9
@@ -13,6 +16,9 @@ pol_str = np.array(
 )
 
 
+#########################################################
+# Utilities (timing, printing, etc)
+#########################################################
 def time_function(func, args):
     start = time.time()
     results = func(*args)
@@ -59,6 +65,9 @@ def print_dict(ledict, godeep=False, print_str=True, label=None, tab=3):
     return outstr
 
 
+#########################################################
+# Mainly obsolete routines
+#########################################################
 def get_pulse_cal_data(msname):
     # Extract pulse cal measurements from PHASE_CAL subtable
     # NB: row length is not rectangular over spws, antennas, time, etc.!
@@ -92,6 +101,9 @@ def get_pulse_cal_data(msname):
     return pc_data
 
 
+#########################################################
+# Second go at implementation
+#########################################################
 def get_meta_data(msname, sol_times, user_refant):
     tb_obj.open(msname + '/PHASE_CAL')
     ant_id = tb_obj.getcol('ANTENNA_ID')
@@ -108,6 +120,8 @@ def get_meta_data(msname, sol_times, user_refant):
 
     tb_obj.open(msname+'/SPECTRAL_WINDOW')
     freq_axes = tb_obj.getcol('CHAN_FREQ')
+    chan_width = tb_obj.getcol('CHAN_WIDTH')
+    ref_frequencies = tb_obj.getcol('REF_FREQUENCY')
     tb_obj.close()
 
     tb_obj.open(msname+'/POLARIZATION')
@@ -138,7 +152,10 @@ def get_meta_data(msname, sol_times, user_refant):
     time_selection = np.logical_and(pc_times >= sol_times['start'], pc_times <= sol_times['end'])
     for spw in unq_spw:
         spw_dict = {
-            'frequency_axis': freq_axes[:, spw]
+            'frequency_axis': freq_axes[:, spw],
+            'reference_frequency': ref_frequencies[spw],
+            'total_bandwidth': np.sum(chan_width[:, spw]),
+            'channel_width': chan_width[0, spw]  # This assumes all channels are equal within an IF, reasonable?
         }
         spw_selection = spw_id == spw
         for ant in unq_ant:
@@ -165,7 +182,6 @@ def get_ddi_for_spw(msname, spw):
 
 def get_visibilities(msname, sol_times, antenna, refant, spw):
     valid_ddis = get_ddi_for_spw(msname, spw)
-    print(valid_ddis)
     tb_obj.open(msname)
     query = f'TIME >= {sol_times["start"]} && TIME <= {sol_times["end"]}'
     st = tb_obj.query(query=query)
@@ -222,6 +238,28 @@ def get_scan_times(msname):
         "times": np.array(scan_times)
     }
     return ms_scan_times
+
+
+def process_one_antenna(i_spw, i_ant, metadata_dict, sol_times, msname):
+    if i_ant == metadata_dict['refant_id']:
+        print('refant, skipping')
+    else:
+        ant_key = f'ant_{metadata_dict["antenna_names"][i_ant]}'
+        spw_key = f'spw_{i_spw}'
+
+        freq_axis = metadata_dict[spw_key]['frequency_axis']
+        chan_width = metadata_dict[spw_key]['channel_width']
+        ref_freq = metadata_dict[spw_key]['reference_frequency']
+
+        pc_data = metadata_dict[spw_key][ant_key]
+        vis_data = get_visibilities(msname, sol_times, i_ant, metadata_dict['refant_id'], i_spw)
+
+        print(80*'#')
+        print(spw_key, ant_key)
+        print_dict(pc_data)
+        print_dict(vis_data)
+        print()
+
 
 
 def get_scan_and_field_for_time(time_value, ms_scan_times):
@@ -446,8 +484,12 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     # output_table_name = msname+'.pccor'
     sol_times = get_solution_times(start_time, duration)
     metadata_dict = get_meta_data(vis, sol_times, refant)
-    vis_dict = get_visibilities(vis, sol_times, 0, 4, 0)
-    print_dict(metadata_dict, True)
+    # vis_dict = get_visibilities(vis, sol_times, 0, 4, 0)
+    # print_dict(metadata_dict, True)
+
+    for i_spw in range(4):
+        for i_ant in range(10):
+            process_one_antenna(i_spw, i_ant, metadata_dict, sol_times, vis)
 
 
     #print_dict(pc_data_dict, True)
