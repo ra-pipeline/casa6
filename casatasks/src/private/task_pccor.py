@@ -1,4 +1,5 @@
 import numpy as np
+import math
 import time
 from casatools import table, measures, calibrater
 
@@ -17,7 +18,7 @@ pol_str = np.array(
 
 
 #########################################################
-# Utilities (timing, printing, etc)
+# Utilities (timing, printing, phase_wrapping, etc)
 #########################################################
 def time_function(func, args):
     start = time.time()
@@ -63,6 +64,18 @@ def print_dict(ledict, godeep=False, print_str=True, label=None, tab=3):
     if print_str:
         print(outstr)
     return outstr
+
+
+def phase_wrapping(phase):
+    """
+    Wraps phase to the -pi to pi interval
+    Args:
+        phase: phase to be wrapped
+
+    Returns:
+    Phase wrapped to the -pi to pi interval
+    """
+    return (phase + np.pi) % twopi - np.pi
 
 
 #########################################################
@@ -206,7 +219,7 @@ def get_visibilities(msname, sol_times, antenna, refant, spw):
     vis_dict = {
         'time': vis_time[final_selection],
         'vis': raw_vis[:, :, final_selection],  # [ncorr, nchan, time]
-        'weight': weight[:, final_selection],  # [ncorr, nchan, time]
+        'weight': weight[:, final_selection],  # [ncorr,  time]
         'flag': flag[:, :, final_selection]
     }
 
@@ -240,25 +253,107 @@ def get_scan_times(msname):
     return ms_scan_times
 
 
-def process_one_antenna(i_spw, i_ant, metadata_dict, sol_times, msname):
-    if i_ant == metadata_dict['refant_id']:
-        print('refant, skipping')
+def estimate_delays_fft_lstsq(vis, chan_width, padding_factor=2):
+    """
+    Based on AIPS's AFRFI.FOR
+    :param vis: complex visibilities array, Assumes single corr
+    :param chan_width: Chan width in Herz
+    :param padding_factor: Padding factor for zero padding of the FFT
+    :return: estimated delay rate, and estimate phase at first point in the spectrum
+    """
+    n_chan = vis.shape[0]
+    k_coeff = np.log(n_chan * padding_factor) / np.log(2)
+    k_integer = math.ceil(k_coeff)
+    padded_size = k_integer**2
+    padded_vis = np.zeros(padded_size, dtype=complex)
+    padded_vis[:n_chan] = vis
+
+    fft_vis = np.fft.ifft(padded_vis)
+    fft_amp = np.absolute(fft_vis)
+    fft_phase = np.angle(fft_vis)
+
+    i_max_amp = np.argmax(fft_amp)
+    max_amp = fft_amp[i_max_amp]/n_chan
+    max_amp_phase = fft_phase[i_max_amp]
+    phase_rate = i_max_amp / 2.0 / n_chan
+    if i_max_amp >= n_chan:
+        phase_rate -= 1.0
+    phase_rate *= 2 * n_chan
+
+    ratm = phase_rate
+    fim = max_amp_phase
+    nrate = 5
+    strate = 1.0 / nrate
+    coeff = (np.pi / 2) * (1 - 1.0 / n_chan)
+    twopp = twopi / (2.0 * n_chan)
+    leddsum = 1e10
+    # do 80 irate = 1, nrate+3
+    for irate in range(1, nrate+4):
+        drate = (irate-2) * strate-0.5
+        rate = ratm + drate
+        fi = fim - coeff * drate
+        max_amp_propagated = max_amp*np.exp(1j*((twopp * rate * np.arange(n_chan)) + fi))
+        sum_amp_diff = np.sum(np.abs(vis-max_amp_propagated)**2)
+
+        if sum_amp_diff < leddsum:
+            min_data_diff_irate = irate
+            leddsum = sum_amp_diff
+
+
+    drate = (min_data_diff_irate-2) * strate-0.5
+    rate = ratm + drate
+    fi = fim - coeff * drate
+
+
+
+
+
+
+
+
+def process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, msname):
+    ant_key = f'ant_{metadata_dict["antenna_names"][i_ant]}'
+    spw_key = f'spw_{i_spw}'
+
+    freq_axis = metadata_dict[spw_key]['frequency_axis']
+    chan_width = metadata_dict[spw_key]['channel_width']
+    ref_freq = metadata_dict[spw_key]['reference_frequency']
+
+    pc_data = metadata_dict[spw_key][ant_key]
+    vis_data = get_visibilities(msname, sol_times, i_ant, metadata_dict['refant_id'], i_spw)
+
+    tone_frequencies = pc_data['tone_frequencies']
+    n_tones = metadata_dict['n_tones']
+    delta_freq = np.mean(tone_frequencies[:, -1, :] - tone_frequencies[:, 0, :], axis=1)  # [npol]
+
+    if vis_data['weight'].ndim == 2:
+        weights = np.zeros_like(vis_data['vis'])
+        weights[:, :, :] = vis_data['weight'][:, np.newaxis, :]
+    elif vis_data['weight'].ndim == 3:
+        weights = vis_data['weight']
     else:
-        ant_key = f'ant_{metadata_dict["antenna_names"][i_ant]}'
-        spw_key = f'spw_{i_spw}'
+        vis_shape = vis_data["vis"].shape
+        wei_shape = [vis_shape[0], vis_shape[2]]
+        raise Exception(f'Unexpected weight shape, expected {vis_shape} or {wei_shape} got {vis_data["weight"].shape}')
 
-        freq_axis = metadata_dict[spw_key]['frequency_axis']
-        chan_width = metadata_dict[spw_key]['channel_width']
-        ref_freq = metadata_dict[spw_key]['reference_frequency']
+    mean_vis = np.average(vis_data['vis'], weights=weights, axis=2)
+    mean_phase = np.angle(mean_vis)
 
-        pc_data = metadata_dict[spw_key][ant_key]
-        vis_data = get_visibilities(msname, sol_times, i_ant, metadata_dict['refant_id'], i_spw)
+    if i_ant == metadata_dict['refant_id']:
+        pc_delta_phase = phase_wrapping(pc_data['phase'][:, -1, :] - pc_data['phase'][:, 0, :])
+        refant_delay = np.mean(pc_delta_phase, axis=1) / delta_freq / twopi  # [npol]
+    else:
+        n_corr = mean_vis.shape[0]
+        for i_corr in range(n_corr):
+            print('i_corr', i_corr)
+            estimate_delays_fft_lstsq(mean_vis[i_corr, :], chan_width)
 
-        print(80*'#')
-        print(spw_key, ant_key)
-        print_dict(pc_data)
-        print_dict(vis_data)
-        print()
+    print(80*'#')
+    print(spw_key, ant_key)
+    print(tone_frequencies.shape, tone_frequencies)
+    print_dict(pc_data)
+    print_dict(vis_data)
+    print()
 
 
 
@@ -487,9 +582,9 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     # vis_dict = get_visibilities(vis, sol_times, 0, 4, 0)
     # print_dict(metadata_dict, True)
 
-    for i_spw in range(4):
-        for i_ant in range(10):
-            process_one_antenna(i_spw, i_ant, metadata_dict, sol_times, vis)
+    for i_spw in range(1):
+        for i_ant in range(1):
+            process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, vis)
 
 
     #print_dict(pc_data_dict, True)
