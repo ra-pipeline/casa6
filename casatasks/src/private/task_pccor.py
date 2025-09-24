@@ -280,35 +280,55 @@ def estimate_delays_fft_lstsq(vis, chan_width, padding_factor=2):
         phase_rate -= 1.0
     phase_rate *= 2 * n_chan
 
-    ratm = phase_rate
-    fim = max_amp_phase
+    base_rate = phase_rate
     nrate = 5
-    strate = 1.0 / nrate
+    rate_step = 1.0 / nrate
     coeff = (np.pi / 2) * (1 - 1.0 / n_chan)
     twopp = twopi / (2.0 * n_chan)
-    leddsum = 1e10
-    # do 80 irate = 1, nrate+3
+    min_sum_amp_diff = 1e10
     for irate in range(1, nrate+4):
-        drate = (irate-2) * strate-0.5
-        rate = ratm + drate
-        fi = fim - coeff * drate
-        max_amp_propagated = max_amp*np.exp(1j*((twopp * rate * np.arange(n_chan)) + fi))
+        delta_rate = (irate-2) * rate_step-0.5
+        phase_rate = base_rate + delta_rate
+        estimated_phase = max_amp_phase - coeff * delta_rate
+        max_amp_propagated = max_amp*np.exp(1j*((twopp * phase_rate * np.arange(n_chan)) + estimated_phase))
         sum_amp_diff = np.sum(np.abs(vis-max_amp_propagated)**2)
 
-        if sum_amp_diff < leddsum:
+        if sum_amp_diff < min_sum_amp_diff:
             min_data_diff_irate = irate
-            leddsum = sum_amp_diff
+            min_sum_amp_diff = sum_amp_diff
 
+    delta_rate = (min_data_diff_irate - 2) * rate_step-0.5
+    phase_rate = base_rate + delta_rate
+    estimated_phase = max_amp_phase - coeff * delta_rate
 
-    drate = (min_data_diff_irate-2) * strate-0.5
-    rate = ratm + drate
-    fi = fim - coeff * drate
+    # Numpy version
+    matrix = np.zeros([3, 3])
+    vector = np.zeros([3])
+    letwopp = np.arange(n_chan) * twopp
+    chan_arg = letwopp * phase_rate + estimated_phase
+    chan_sin_arg = np.sin(chan_arg)
+    chan_cos_arg = np.cos(chan_arg)
 
+    vector[0] = np.sum(vis.real*chan_cos_arg + vis.imag*chan_sin_arg)
+    vector[1] = max_amp * np.sum(letwopp * ((vis.imag * chan_cos_arg) - (vis.real * chan_sin_arg)))
+    vector[2] = max_amp * np.sum((vis.imag * chan_cos_arg) - (vis.real * chan_sin_arg))
 
+    matrix[0, 0] = np.sum(chan_cos_arg**2 + chan_sin_arg**2)
 
+    matrix[0, 1] = max_amp * np.sum(letwopp*((chan_cos_arg*chan_sin_arg)-(chan_sin_arg*chan_cos_arg)))
+    matrix[1, 1] = max_amp**2 * np.sum(letwopp**2 * (chan_sin_arg**2 + chan_cos_arg**2))
 
+    matrix[0, 2] = max_amp * np.sum(chan_cos_arg * chan_sin_arg - chan_sin_arg * chan_cos_arg)
+    matrix[1, 2] = max_amp**2 * np.sum(letwopp * (chan_sin_arg**2 + chan_cos_arg**2))
+    matrix[2, 2] = max_amp**2 * np.sum(chan_sin_arg**2 + chan_cos_arg**2)
 
+    answer, residuals, rank, singulars = np.linalg.lstsq(matrix, vector)
 
+    fitted_amp = max_amp + answer[0]
+    fitted_phase = estimated_phase + answer[2]
+    fitted_delay = (phase_rate + answer[1]) / 2 / n_chan / chan_width
+
+    return fitted_amp, fitted_phase, fitted_delay
 
 
 def process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, msname):
@@ -345,8 +365,8 @@ def process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, msname):
     else:
         n_corr = mean_vis.shape[0]
         for i_corr in range(n_corr):
-            print('i_corr', i_corr)
-            estimate_delays_fft_lstsq(mean_vis[i_corr, :], chan_width)
+            amp, phase, delay = estimate_delays_fft_lstsq(mean_vis[i_corr, :], chan_width)
+            print('i_corr', i_corr, delay)
 
     print(80*'#')
     print(spw_key, ant_key)
