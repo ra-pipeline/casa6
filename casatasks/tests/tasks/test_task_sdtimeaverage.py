@@ -43,13 +43,13 @@ sdtimeaverage begins
 #
 
 # template MS (to copy from)
-defInputMs = "tsdimaging.ms"
+defInputMs = "sdimaging.ms"
 
 # testing MS (set up basic conditions)
-defWorkMsBasic = "tsdimaging-t.ms"
+defWorkMsBasic = "sdimaging-t.ms"
 
 # testing MS(2) (for 'state','scan' in TimeSpan)
-defWorkMsTimeSpan = "tsdimaging-t2.ms"
+defWorkMsTimeSpan = "sdimaging-t2.ms"
 
 # template-MS(3) (for 'float_data' and 'data') (to copy from)
 defInputMs3 = "Uranus1.cal.Ant0.spw34.ms"

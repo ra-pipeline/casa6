@@ -151,6 +151,46 @@
             "comment":""
         },
         {
+            "testScript":"test_stk_sd_Ephemeris",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_sd_MultiTargetImaging",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_sd_SingleTargetImaging",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_sd_Solar",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
             "testScript":"test_stk_srdp_restore_mode",
             "testType":"stakeholder",
             "maintainer":"Sandra Castro",
@@ -937,6 +977,16 @@
             "maintainerEmail":"cgarcia@eso.org",
             "testOptions":["mpi"],
             "testGroup":["mstransform","HPC"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_task_msuvbinflag",
+            "testType":"casatasks",
+            "maintainer":"Wei Xiong",
+            "maintainerEmail":"wxiong@nrao.edu",
+            "testOptions":[],
+            "testGroup":["msuvbinflag"],
             "timeout":0,
             "comment":""
         },

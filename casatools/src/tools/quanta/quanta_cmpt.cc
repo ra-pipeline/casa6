@@ -399,7 +399,7 @@ quanta::map(const std::string& v)
       "k2    IAU grav. const^2"
     };
     static casacore::Quantity res[N] = {
-      casacore::Quantity(C::pi,""), casacore::Quantity(C::e,""),
+      casacore::Quantity(M_PI,""), casacore::Quantity(M_E,""),
       QC::c( ), QC::G( ), QC::h( ), QC::HI( ), QC::R( ), QC::NA( ), QC::e( ), QC::mp( ),
       QC::mp_me( ), QC::mu0( ), QC::epsilon0( ), QC::k( ), QC::F( ), QC::me( ), QC::re( ), QC::a0( ),
       QC::R0( ), QC::k2( )
@@ -763,7 +763,7 @@ quanta::constants(const std::string& v)
     "R0", "k2"
   };
   static casacore::Quantity res[N] = {
-    casacore::Quantity(C::pi,""), casacore::Quantity(C::e,""),
+    casacore::Quantity(M_PI,""), casacore::Quantity(M_E,""),
     QC::c( ), QC::G( ), QC::h( ), QC::HI( ), QC::R( ), QC::NA( ), QC::e( ), QC::mp( ),
     QC::mp_me( ), QC::mu0( ), QC::epsilon0( ), QC::k( ), QC::F( ), QC::me( ), QC::re( ), QC::a0( ),
     QC::R0( ), QC::k2( )

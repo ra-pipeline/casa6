@@ -29,6 +29,7 @@ import numpy as np
 import casatools
 from casatasks import feather, casalog
 tb = casatools.table()
+ia = casatools.image()
 
 ### DATA ###
 datapath = casatools.ctsys.resolve('unittest/feather/')
@@ -36,6 +37,8 @@ datapath = casatools.ctsys.resolve('unittest/feather/')
 #Input files
 intimg = 'orion_tfeather.im'
 sdimg = 'orion_tsdmem.image'
+cube_int = 'papersky_standard.intimage'
+cube_sd = 'papersky_standard.sdimage'
 
 # Output files
 output = 'feathered.im'
@@ -63,6 +66,10 @@ class feather_test(unittest.TestCase):
             os.symlink(os.path.join(datapath, intimg), intimg)
         if not os.path.exists(sdimg):
             os.symlink(os.path.join(datapath, sdimg), sdimg)
+        if not os.path.exists(cube_int):
+            os.symlink(os.path.join(datapath, cube_int), cube_int)
+        if not os.path.exists(cube_sd):
+            os.symlink(os.path.join(datapath, cube_sd), cube_sd)
 
     def tearDown(self):
         if os.path.exists(output):
@@ -78,8 +85,14 @@ class feather_test(unittest.TestCase):
     
     @classmethod
     def tearDownClass(cls):
-        os.unlink(intimg)
-        os.unlink(sdimg)
+        if os.path.exists(intimg):
+            os.unlink(intimg)
+        if os.path.exists(sdimg):
+            os.unlink(sdimg)
+        if os.path.exists(cube_int):
+            os.unlink(cube_int)
+        if os.path.exists(cube_sd):
+            os.unlink(cube_sd)
     
     def test_combine(self):
         '''
@@ -190,5 +203,66 @@ class feather_test(unittest.TestCase):
         
         self.assertFalse(np.all(np.isclose(res1, res2)))
 
+    #@unittest.skip("Skip test until INT cube makes it to the test data repo")
+    def test_perplanebeam(self):
+        '''
+            test_perplanebeam
+            ----------------------           
+            Check that feather works with cubes with perplanebeams
+        '''
+        feather(imagename=output, highres=cube_int, lowres=cube_sd)
+        self.assertTrue(os.path.exists(output))
+
+        
+    #@unittest.skip("Skip test until INT cube makes it to the test data repo")
+    def test_common_and_mixed_beam(self):
+        '''
+            test_common_and_mixed_beams
+            ----------------------           
+            Check that feather works with cubes with a common restoring beam for all channels
+            Also, if either one image has per-plane beams, it should default to per-plane feathering. 
+        '''
+        onebeam_sd = 'onebeam_sd.im'
+        onebeam_int = 'onebeam_int.im'
+
+        if os.path.exists(onebeam_sd):
+            shutil.rmtree(onebeam_sd)
+            #shutil.copytree(sdcube,onebeam_sd,symlinks=False)
+        if os.path.exists(onebeam_int):
+            shutil.rmtree(onebeam_int)
+            #shutil.copytree(intcube,onebeam_int,symlinks=False)
+
+        os.system('cp -Lr ' + cube_sd + ' ' + onebeam_sd)
+        os.system('cp -Lr ' + cube_int + ' ' + onebeam_int)
+
+        ## Set single restoring beam for INT cube
+        ia.open(onebeam_int)
+        rb = ia.restoringbeam()['beams']['*0']['*0']
+        ia.setrestoringbeam(remove=True)
+        ia.setrestoringbeam(beam=rb)
+        ia.close()
+        
+        ## Set single restoring beam for SD cube
+        ia.open(onebeam_sd)
+        ia.setrestoringbeam(remove=True)
+        ia.setrestoringbeam(beam=rb)
+        ia.close()
+
+        ## Test both with commonbeam
+        feather(imagename=output, highres=onebeam_int, lowres=onebeam_sd)
+        res1 = os.path.exists(output)
+
+        ## Test with SD with perplane beams and INT with a common beam. ( Not testing the third combination )
+        feather(imagename=output, highres=onebeam_int, lowres=cube_sd)
+        res2 = os.path.exists(output)
+
+        if os.path.exists(onebeam_sd):
+            shutil.rmtree(onebeam_sd)
+        if os.path.exists(onebeam_int):
+            shutil.rmtree(onebeam_int)
+        
+        self.assertTrue(res1 and res2 )
+
+        
 if __name__ == '__main__':
     unittest.main()

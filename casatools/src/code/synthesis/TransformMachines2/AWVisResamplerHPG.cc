@@ -176,14 +176,17 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 			{
 				dphaseHPG = 0.0;
 				//cindex = (0 + nconvwvals - 1) * nconvchan + convchanmap[ichan];
+                                //We are using only w=0 for psf
+                                cindex = convchanmap[ichan] * (1) ; //+ abs(convrowmap[irow]);
 
 			}
 			else{
-				dphaseHPG = -2.0 * C::pi * dphase[irow] * frequency / C::c;
-				//cindex = (convrowmap[irow] + nconvwvals - 1) * nconvchan + convchanmap[ichan];
+				dphaseHPG = -2.0 * M_PI * dphase[irow] * frequency / C::c;
+                                cindex = convchanmap[ichan] * (nconvwvals) + abs(convrowmap[irow]);
+			
 			}
 			//uint cindex = (convrowmap[irow]+nconvwvals-1)*nconvchan+convchanmap[ichan];
-			cindex = convchanmap[ichan] * (nconvwvals) + abs(convrowmap[irow]);
+		
 
 			cf_index = {0,cindex};
 			// cfindex is rowindex*nconvchan+ convchanmap
@@ -326,7 +329,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   //-------------------------------------------------------------------------
   std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> 
     AWVisResamplerHPG::loadCF(VBStore& vbs, AWConvFuncHolder& awh, 
-			  bool send_to_device) {
+                              bool send_to_device, bool dopsf) {
       
       LogIO log_l(LogOrigin("AWVisResamplerHPG","loadCF"));
       Int ndatapol = vbs.vb().nCorrelations();
@@ -347,6 +350,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
       uint nPol = 2;                                         // we'll try only the RR
       uint nchan = cFreqs.nelements();
       uint nw = cWVals.nelements();
+      if(dopsf) nw=1;
       int sampling = awh.getOverSampling();
       uint nCF = nchan * (nw);
        //                               nBLType, nTime/PA, nW, nFreq, nPol
@@ -374,7 +378,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
           for(uint ipol=0; ipol < nPol; ++ipol)  // CASA CF Pol-index
           {
             Complex* convptr=NULL;
-			uint ptroffset =  ((abs(iW)*nchan+iFreq)*nConvPol+ipol)*convSize*convSize;
+			uint ptroffset =  ((iW*nchan+iFreq)*nConvPol+ipol)*convSize*convSize;
 			//uint ptroffset = ((iFreq * nw + iW) * nConvPol + ipol) * convSize * convSize;
             convptr = (cfuncPtr+ptroffset);
             /*if (iW < 0) {
@@ -1090,7 +1094,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 
 
 	      
-	      auto ret= loadCF(vbs, awh, true);
+	      auto ret= loadCF(vbs, awh, true, dopsf);
 	      //auto ret= loadCF(cfb,vbs, nGridPol, nDataPol,wNdxList,spwNdxList,true);
 	      cfsi_p=std::get<1>(ret);
 	      if (std::get<0>(ret))
