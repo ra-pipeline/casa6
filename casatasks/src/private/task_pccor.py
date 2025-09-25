@@ -357,23 +357,33 @@ def process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, msname):
         raise Exception(f'Unexpected weight shape, expected {vis_shape} or {wei_shape} got {vis_data["weight"].shape}')
 
     mean_vis = np.average(vis_data['vis'], weights=weights, axis=2)
-    mean_phase = np.angle(mean_vis)
 
-    if i_ant == metadata_dict['refant_id']:
-        pc_delta_phase = phase_wrapping(pc_data['phase'][:, -1, :] - pc_data['phase'][:, 0, :])
-        refant_delay = np.mean(pc_delta_phase, axis=1) / delta_freq / twopi  # [npol]
-    else:
+    pc_delta_phase = phase_wrapping(pc_data['phase'][:, -1, :] - pc_data['phase'][:, 0, :])
+    pc_delays = np.mean(pc_delta_phase, axis=1) / delta_freq / twopi  # [npol]
+
+    print(pc_delays)
+
+    if i_ant != metadata_dict['refant_id']:
         n_corr = mean_vis.shape[0]
+        vis_delays = np.zeros(n_corr)
+        vis_zero_phase = np.zeros(n_corr)
         for i_corr in range(n_corr):
-            amp, phase, delay = estimate_delays_fft_lstsq(mean_vis[i_corr, :], chan_width)
-            print('i_corr', i_corr, delay)
+            _, vis_zero_phase[i_corr], vis_delays[i_corr] = estimate_delays_fft_lstsq(mean_vis[i_corr, :], chan_width)
 
-    print(80*'#')
-    print(spw_key, ant_key)
-    print(tone_frequencies.shape, tone_frequencies)
-    print_dict(pc_data)
-    print_dict(vis_data)
-    print()
+        # fiact1 = fa + twopi * delif (jif) * (f1 (jif) - (1 - rpix) * ifchbw (jif) )
+        # ficor1 = fiact1 - fiin1 (ind2) + fiin1 (ind1)
+        # idata (2 * itone-1) = cos (ficor1)
+        # idata (2 * itone) = sin (ficor1)
+        # !                                       the second tone
+        # itone = itone+1
+        # ftone (itone) = pcfrq (js, tone2 (jif), jif)
+        # fiact2 = fiact1 + twopi * delif (jif) * dfreq (jif)
+        # ficor2 = fiact2 - fiin2 (ind2) + fiin2 (ind1)
+        # idata (2 * itone-1) = cos (ficor2)
+        # idata (2 * itone) = sin (ficor2)
+
+
+
 
 
 
