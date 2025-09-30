@@ -517,7 +517,7 @@ void RegriddingTVI::initFrequencyTransformationEngine() const
 
 			bandwidth += chanWidth;
 
-			fftShift_p = - absoluteShift / bandwidth;
+			fftShift_p = absoluteShift / bandwidth;
 		}
 	}
 
