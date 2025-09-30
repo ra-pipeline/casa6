@@ -135,6 +135,7 @@ def get_meta_data(msname, sol_times, user_refant):
     freq_axes = tb_obj.getcol('CHAN_FREQ')
     chan_width = tb_obj.getcol('CHAN_WIDTH')
     ref_frequencies = tb_obj.getcol('REF_FREQUENCY')
+    tot_bandwidth = tb_obj.getcol('TOTAL_BANDWIDTH')
     tb_obj.close()
 
     tb_obj.open(msname+'/POLARIZATION')
@@ -144,6 +145,12 @@ def get_meta_data(msname, sol_times, user_refant):
     unq_ant = np.unique(ant_id)
     unq_spw = np.unique(spw_id)
 
+    # Here add antenna parsing
+    ant_list = ant_id
+
+    # Here add spw parsing
+    spw_list = unq_spw
+
     try:
         refant_id = int(user_refant)
     except ValueError:
@@ -152,9 +159,13 @@ def get_meta_data(msname, sol_times, user_refant):
         except IndexError:
             raise Exception(f'Cannot recover {user_refant} as an antenna name or index')
 
+    if refant_id not in ant_list:
+        raise Exception(f'Cannot recover {user_refant} as a valid antenna index')
+
     pc_dict = {
-        'spw_id': unq_spw,
-        'ant_id': unq_ant,
+        'spw_list': spw_list,
+        'ant_list': ant_list,
+        'process_list': ant_list.tolist().remove(refant_id),
         'n_pol': tone_freq.shape[0],
         'n_tones': tone_freq.shape[1],
         'antenna_names': ant_names,
@@ -163,22 +174,38 @@ def get_meta_data(msname, sol_times, user_refant):
     }
 
     time_selection = np.logical_and(pc_times >= sol_times['start'], pc_times <= sol_times['end'])
-    for spw in unq_spw:
+
+    for spw in spw_list:
+        freq_axis = freq_axes[:, spw]
+        ref_freq = ref_frequencies[spw]
+        chanbw = chan_width[0, spw] # This assumes all channels are equal within an IF, reasonable?
+        closest_chan = np.argmin(np.abs(freq_axis-ref_freq))
+        ref_chan = closest_chan + (freq_axis[closest_chan]-ref_freq)/chanbw
+
         spw_dict = {
-            'frequency_axis': freq_axes[:, spw],
-            'reference_frequency': ref_frequencies[spw],
-            'total_bandwidth': np.sum(chan_width[:, spw]),
-            'channel_width': chan_width[0, spw]  # This assumes all channels are equal within an IF, reasonable?
+            'frequency_axis': freq_axis,
+            'reference_frequency': ref_freq,
+            'reference_channel': ref_chan,
+            'total_bandwidth': tot_bandwidth[spw],
+            'channel_width': chan_width
         }
         spw_selection = spw_id == spw
-        for ant in unq_ant:
+        for ant in ant_list:
             ant_selection = ant_id == ant
             full_selection = np.logical_and(time_selection, spw_selection, ant_selection)
+            time_avg_pc_data = np.mean(phase_cal[:, :, full_selection], axis=-1)
+            time_avg_tones = np.mean(tone_freq[:, :, full_selection], axis=-1)
+            time_avg_phase = np.angle(time_avg_pc_data)
+            delta_freq = time_avg_tones[:, -1] - time_avg_tones[:, 0] # [n_pol]
+            pc_delta_phase = phase_wrapping(time_avg_phase[:, -1] - time_avg_phase[:, 0]) # [n_pol]
+            pc_delays = pc_delta_phase / delta_freq / twopi  # [n_pol]
+
             spw_dict[f'ant_{ant_names[ant]}'] = {
-                'amplitude': np.abs(phase_cal[:, :, full_selection]),
-                'phase': np.angle(phase_cal[:, :, full_selection]),
-                'cable_delay': cable_cal[full_selection],
-                'tone_frequencies': tone_freq[:, :, full_selection]
+                'amplitude': np.abs(time_avg_pc_data), # [n_pol, n_tone]
+                'phase': np.angle(time_avg_pc_data), # [n_pol, n_tone]
+                'cable_delay': np.mean(cable_cal[full_selection]), # [None]
+                'tone_frequencies': np.mean(tone_freq[:, :, full_selection], axis=-1), # [n_pol, n_tone]
+                'pc_2_tones_delay': pc_delays
             }
         pc_dict[f'spw_{spw}'] = spw_dict
 
@@ -218,8 +245,8 @@ def get_visibilities(msname, sol_times, antenna, refant, spw):
 
     vis_dict = {
         'time': vis_time[final_selection],
-        'vis': raw_vis[:, :, final_selection],  # [ncorr, nchan, time]
-        'weight': weight[:, final_selection],  # [ncorr,  time]
+        'vis': raw_vis[:, :, final_selection],  # [n_corr, n_chan, n_time]
+        'weight': weight[:, final_selection],  # [n_corr,  n_time]
         'flag': flag[:, :, final_selection]
     }
 
@@ -331,60 +358,139 @@ def estimate_delays_fft_lstsq(vis, chan_width, padding_factor=2):
     return fitted_amp, fitted_phase, fitted_delay
 
 
-def process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, msname):
-    ant_key = f'ant_{metadata_dict["antenna_names"][i_ant]}'
-    spw_key = f'spw_{i_spw}'
 
-    freq_axis = metadata_dict[spw_key]['frequency_axis']
-    chan_width = metadata_dict[spw_key]['channel_width']
-    ref_freq = metadata_dict[spw_key]['reference_frequency']
+def process_one_antenna_2tones(i_ant, metadata_dict, sol_times, msname):
+    ant_name = metadata_dict["antenna_names"][i_ant]
+    ant_key = f'ant_{ant_name}'
+    print(f'Processing antenna: {ant_name}')
 
-    pc_data = metadata_dict[spw_key][ant_key]
-    vis_data = get_visibilities(msname, sol_times, i_ant, metadata_dict['refant_id'], i_spw)
+    corr_axis = metadata_dict['correlation_axis']
 
-    tone_frequencies = pc_data['tone_frequencies']
-    n_tones = metadata_dict['n_tones']
-    delta_freq = np.mean(tone_frequencies[:, -1, :] - tone_frequencies[:, 0, :], axis=1)  # [npol]
+    print('spw loop')
+    # Fetch Visibilities in convenient format
+    time_avg_vis = {}
+    for i_spw in metadata_dict['spw_list']:
+        print(i_spw)
+        spw_key = f'spw_{i_spw}'
+        vis_data = get_visibilities(msname, sol_times, i_ant, metadata_dict['refant_id'], i_spw)
 
-    if vis_data['weight'].ndim == 2:
-        weights = np.zeros_like(vis_data['vis'])
-        weights[:, :, :] = vis_data['weight'][:, np.newaxis, :]
-    elif vis_data['weight'].ndim == 3:
-        weights = vis_data['weight']
-    else:
-        vis_shape = vis_data["vis"].shape
-        wei_shape = [vis_shape[0], vis_shape[2]]
-        raise Exception(f'Unexpected weight shape, expected {vis_shape} or {wei_shape} got {vis_data["weight"].shape}')
+        if vis_data['weight'].ndim == 2:
+            weights = np.zeros_like(vis_data['vis'])
+            weights[:, :, :] = vis_data['weight'][:, np.newaxis, :]
+        elif vis_data['weight'].ndim == 3:
+            weights = vis_data['weight']
+        else:
+            vis_shape = vis_data["vis"].shape
+            wei_shape = [vis_shape[0], vis_shape[2]]
+            raise Exception(f'Unexpected weight shape, expected {vis_shape} or {wei_shape} got {vis_data["weight"].shape}')
 
-    mean_vis = np.average(vis_data['vis'], weights=weights, axis=2)
+        time_avg_vis[spw_key] = np.average(vis_data['vis'], weights=weights, axis=2)
 
-    pc_delta_phase = phase_wrapping(pc_data['phase'][:, -1, :] - pc_data['phase'][:, 0, :])
-    pc_delays = np.mean(pc_delta_phase, axis=1) / delta_freq / twopi  # [npol]
+    n_all_tones = 2*metadata_dict['spw_list'].shape[0]
 
-    print(pc_delays)
+    print('correlation loop')
+    # Estimate singleband and multiband delays
+    for i_corr, correlation in enumerate(corr_axis):
+        print(i_corr)
+        tone_axis = np.zeros(n_all_tones)
+        phasor_axis = np.zeros(n_all_tones)
 
-    if i_ant != metadata_dict['refant_id']:
-        n_corr = mean_vis.shape[0]
-        vis_delays = np.zeros(n_corr)
-        vis_zero_phase = np.zeros(n_corr)
-        for i_corr in range(n_corr):
-            _, vis_zero_phase[i_corr], vis_delays[i_corr] = estimate_delays_fft_lstsq(mean_vis[i_corr, :], chan_width)
+        if correlation[0] == 'R':
+            i_pol_ant = 0
+        else:
+            i_pol_ant = 1
+        if correlation[1] == 'R':
+            i_pol_refant = 0
+        else:
+            i_pol_refant = 1
 
-        # fiact1 = fa + twopi * delif (jif) * (f1 (jif) - (1 - rpix) * ifchbw (jif) )
-        # ficor1 = fiact1 - fiin1 (ind2) + fiin1 (ind1)
-        # idata (2 * itone-1) = cos (ficor1)
-        # idata (2 * itone) = sin (ficor1)
-        # !                                       the second tone
-        # itone = itone+1
-        # ftone (itone) = pcfrq (js, tone2 (jif), jif)
-        # fiact2 = fiact1 + twopi * delif (jif) * dfreq (jif)
-        # ficor2 = fiact2 - fiin2 (ind2) + fiin2 (ind1)
-        # idata (2 * itone-1) = cos (ficor2)
-        # idata (2 * itone) = sin (ficor2)
+        j_spw = 0
+        for i_spw in metadata_dict['spw_list']:
+            spw_key = f'spw_{i_spw}'
+
+            chan_width = metadata_dict[spw_key]['channel_width']
+            ref_freq = metadata_dict[spw_key]['reference_frequency']
+            ref_chan = metadata_dict[spw_key]['reference_channel']
+
+            pc_data = metadata_dict[spw_key][ant_key]
+            tone_freq = pc_data['tone_frequencies']
+            pc_phase = pc_data['phase']
+
+            ssb_amp, ssb_zero_phase, ssb_delay = estimate_delays_fft_lstsq(time_avg_vis[i_corr, :], chan_width)
+
+            # First Tone:
+            i_tone = 0
+            first_tone_freq = tone_freq[i_pol_ant, i_tone]
+            tone_if_freq = first_tone_freq - ref_freq
+            phase_at_ref_chan = ssb_zero_phase + twopi * ssb_delay * (tone_if_freq - ref_chan * chan_width)
+            phase_correction = phase_at_ref_chan - pc_phase[i_pol_ant, i_tone] + pc_phase[i_pol_refant, i_tone]
+            phasor_axis[2*j_spw] = np.cos(phase_correction) + 1.0j * np.sin(phase_correction)
+            tone_axis[2*j_spw] = tone_freq[i_pol_ant, i_tone]
+
+            # Second Tone:
+            i_tone = -1
+            phase_at_ref_chan += twopi * ssb_delay * (tone_freq[i_pol_ant, i_tone] - first_tone_freq)
+            phase_correction = phase_at_ref_chan - pc_phase[i_pol_ant, i_tone] + pc_phase[i_pol_refant, i_tone]
+            phasor_axis[2*j_spw] = np.cos(phase_correction) + 1.0j * np.sin(phase_correction)
+            tone_axis[2*j_spw+1] = tone_freq[i_pol_ant, i_tone]
+
+            j_spw += 1
+
+        # Solve multiband delay akin to AFRF!
+        multiband_delay = estimate_multiband_delay(phasor_axis, tone_axis)
+
+        ### What remains to be saved for Return:
+        ### ssb_phase, ssb_delay, mdb_delay
 
 
+def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
+    fstep = 0.5 / tone_axis[-1]
 
+    n_tones = phasor.shape[0]
+    k_coeff = np.log(n_tones * padding_factor) / np.log(2)
+    k_integer = math.ceil(k_coeff)
+    padded_size = k_integer**2
+    padded_phasor = np.zeros(padded_size, dtype=complex)
+    padded_phasor[:n_tones] = phasor
 
+    fft_vis = np.fft.ifft(padded_phasor)
+    fft_amp = np.absolute(fft_vis)
+    fft_phase = np.angle(fft_vis)
+
+    i_max_amp = np.argmax(fft_amp)
+    max_amp = fft_amp[i_max_amp]/n_tones
+    max_amp_phase = fft_phase[i_max_amp]
+    phase_rate = i_max_amp * fstep
+
+    matrix = np.zeros([3, 3])
+    vector = np.zeros([3])
+
+    dtone_axis = twopi * (tone_axis - tone_axis[0])
+    arg = dtone_axis * phase_rate + max_amp_phase
+
+    tone_cos_arg = np.cos(arg)
+    tone_sin_arg = np.sin(arg)
+
+    vector[0] = np.sum(phasor.real*tone_cos_arg + phasor.imag*tone_sin_arg)
+    vector[1] = max_amp * np.sum(dtone_axis * ((phasor.imag * tone_cos_arg) - (phasor.real * tone_sin_arg)))
+    vector[2] = max_amp * np.sum((phasor.imag * tone_cos_arg) - (phasor.real * tone_sin_arg))
+
+    matrix[0, 0] = np.sum(tone_cos_arg**2 + tone_sin_arg**2)
+
+    matrix[0, 1] = max_amp * np.sum(dtone_axis*((tone_cos_arg*tone_sin_arg)-(tone_sin_arg*tone_cos_arg)))
+    matrix[1, 1] = max_amp**2 * np.sum(dtone_axis**2 * (tone_sin_arg**2 + tone_cos_arg**2))
+
+    matrix[0, 2] = max_amp * np.sum(tone_cos_arg * tone_sin_arg - tone_sin_arg * tone_cos_arg)
+    matrix[1, 2] = max_amp**2 * np.sum(dtone_axis * (tone_sin_arg**2 + tone_cos_arg**2))
+    matrix[2, 2] = max_amp**2 * np.sum(tone_sin_arg**2 + tone_cos_arg**2)
+
+    answer, residuals, rank, singulars = np.linalg.lstsq(matrix, vector)
+
+    # fitted_amp = max_amp + answer[0]
+    # fitted_phase = max_amp_phase + answer[2]
+    fitted_delay = phase_rate + answer[1]
+
+    return fitted_delay
 
 
 def get_scan_and_field_for_time(time_value, ms_scan_times):
@@ -612,10 +718,15 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     # vis_dict = get_visibilities(vis, sol_times, 0, 4, 0)
     # print_dict(metadata_dict, True)
 
-    for i_spw in range(1):
-        for i_ant in range(1):
-            process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, vis)
+    # process_reference_antenna_2tones(metadata_dict, sol_times, vis)
 
+    # for i_spw in range(1):
+    #     for i_ant in range(1):
+    #         process_one_antenna_2tones(i_spw, i_ant, metadata_dict, sol_times, vis)
+    print('lets start')
+    for i_ant in [0]:
+        print(i_ant)
+        time_function(process_one_antenna_2tones, (i_ant, metadata_dict, sol_times, vis))
 
     #print_dict(pc_data_dict, True)
     # pccor_dict = compute_pulse_cal_correction(vis, ff_table, start_time, duration)
