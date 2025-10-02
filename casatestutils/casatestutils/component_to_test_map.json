@@ -11,6 +11,16 @@
             "comment":""
         },
         {
+            "testScript":"test_first_look_at_imaging_nb",
+            "testType":"notebook",
+            "maintainer":"Bjorn Emonts",
+            "maintainerEmail":"bemonts@nrao.edu",
+            "testOptions":[],
+            "testGroup":["notebook"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_perf_tclean_mem_setweighting",
             "testType":"performance",
             "maintainer":"Sandra Castro",

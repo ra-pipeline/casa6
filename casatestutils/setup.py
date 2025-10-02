@@ -93,14 +93,16 @@ setuptools.setup(
     url="https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/browse",
     download_url="https://casa.nrao.edu/download/",
     packages=setuptools.find_packages(),
-    package_data={"casatestutils": ["component_to_test_map.json","getcalmodvla_helpers/query1.json","getantposalma_helpers/query1.json"]},
+    package_data={"casatestutils": ["component_to_test_map.json","getcalmodvla_helpers/query1.json",
+                                    "getantposalma_helpers/query1.json","notebooktools/casaguide_output.json"]},
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
     python_requires='>=3.6',
-    install_requires=['pytest'] #'scipy','numpy', 'six' 
+    install_requires=['pytest', 'astropy','nbformat', 'nbconvert',
+                        'ipython','requests', 'ipykernel'] #'scipy','numpy', 'six' 
 )
 
 # Delete Copy of File to avoid accidental commit to this location
