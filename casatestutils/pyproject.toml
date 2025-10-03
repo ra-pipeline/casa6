@@ -3,6 +3,8 @@ name = "casatestutils"
 dynamic = ["version"]
 description = "Utilities and test helpers for CASA projects."
 readme = "README.md"
+license = "GPL-2.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [ { name = "A. Wells", email = "awells@nrao.edu" } ]
 keywords = ["casa", "testing", "astronomy"]
@@ -12,7 +14,6 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.12",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Astronomy",
     "Topic :: Software Development :: Libraries :: Application Frameworks"
