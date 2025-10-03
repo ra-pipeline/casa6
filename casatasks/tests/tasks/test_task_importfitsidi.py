@@ -131,6 +131,8 @@ class test_importfitsidi(unittest.TestCase):
         f.write(b'\x00\x00\x00\x06')	# Right-handed beam waveguide
         f.seek(0x2330)			# MK
         f.write(b'\x00\x00\x00\x07')	# Left-handed beam waveguide
+        f.seek(0x2370)			# NL
+        f.write(b'\x00\x00\x00\x03')	# X-Y
         f.close()
         
     def tearDown(self):
@@ -1431,7 +1433,8 @@ class test_importfitsidi(unittest.TestCase):
                          ['MOUNT', 3, "ALT-AZ+NASMYTH-L", 0],
                          ['MOUNT', 4, "ALT-AZ+BWG-R", 0],
                          ['MOUNT', 5, "ALT-AZ+BWG-L", 0],
-                        ]
+                         ['MOUNT', 6, "X-Y", 0],
+                         ]
             results = checktable(name, expected)
             if not results:
                 retValue['success']=False
