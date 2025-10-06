@@ -399,6 +399,8 @@ def get_meta_data(msname, sol_times, user_refant):
         'process_list': process_list,
         'n_pol': tone_freq.shape[0],
         'n_tones': tone_freq.shape[1],
+        'n_spw': unq_spw.shape[0],
+        'n_ant': unq_ant.shape[0],
         'antenna_names': ant_names,
         'refant_id': refant_id,
         'refant_key': f'ant_{ant_names[refant_id]}',
@@ -437,7 +439,8 @@ def get_meta_data(msname, sol_times, user_refant):
                 'phase': np.angle(time_avg_pc_data),  # [n_pol, n_tone]
                 'cable_delay': np.mean(cable_cal[full_selection]),  # [None]
                 'tone_frequencies': np.mean(tone_freq[:, :, full_selection], axis=-1),  # [n_pol, n_tone]
-                'pc_2_tones_delay': pc_delays
+                'pc_2_delta_frequency': delta_freq,  # [n_pol]
+                'pc_2_tones_delay': pc_delays  # [n_pol]
             }
         pc_dict[f'spw_{spw}'] = spw_dict
 
@@ -593,7 +596,7 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
 
     n_all_tones = 2 * metadata_dict['spw_list'].shape[0]
 
-    delay_dict = {}
+    vis_delay_dict = {}
 
     # Estimate singleband and multiband delays
     for i_corr, correlation in enumerate(corr_axis):
@@ -658,11 +661,11 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
             spw_delay_dict[spw_key]['sb_delay'] += pc_refant_delay[i_pol_refant] - multiband_delay
 
         # Correct sb delays for multiband delay before exiting
-        delay_dict[correlation] = {
+        vis_delay_dict[correlation] = {
             'mb_delay': multiband_delay,
             'sb_delays': spw_delay_dict
         }
-    return delay_dict
+    return vis_delay_dict
 
 
 def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
@@ -726,6 +729,76 @@ def get_solution_times(start_time, duration):
         'duration': duration
     }
     return solution_times
+
+
+def write_pccor_table(msname, sol_times, metadata_dict, vis_delay_dict, pccor_caltable, cable_correction):
+    cb = calibrater()
+    cb.open(msname, False, False, False)
+    cb.createcaltable(pccor_caltable, 'Float', 'Fringe Jones', True)
+    cb.close()
+    tb_obj.open(pccor_caltable, nomodify=False)
+
+    refant_id = metadata_dict["refant_id"]
+    fpar_shape = (8, 1, 1)
+    ntimes = 1
+    fpar = np.zeros(fpar_shape)
+    table_time = sol_times['start'] + sol_times['duration'] / 2.
+    corrs = ['RR', 'LL']
+    field_id = 0  # GET FROM METADATA
+    scan_id = 0  # GET FROM METADATA
+    startrow = 0
+    for i_spw in range(metadata_dict['n_spw']):
+        spw_key = f'spw_{i_spw}'
+        ref_freq = metadata_dict[spw_key]['reference_frequency']
+        for i_ant, ant_name in enumerate(metadata_dict["antenna_names"]):
+            ant_key = f'ant_{ant_name}'
+            if i_ant == refant_id:
+                # DO REFANT STUFF
+                fpar[:, :, :] = 0.0
+                flagged = np.full(fpar_shape, False, dtype=bool)
+            else:
+                try:
+                    pc_delays = metadata_dict[spw_key][ant_key]['pc_2_tones_delay']
+                    pc_delta_freq = metadata_dict[spw_key][ant_key]['pc_2_delta_frequency']
+                    pc_tone_freq = metadata_dict[spw_key][ant_key]['tone_frequencies']
+                    cable_delay = metadata_dict[spw_key][ant_key]['cable_delay']
+                    pc_phase = metadata_dict[spw_key][ant_key]['phase']
+                    spw_0_tone1_freq = metadata_dict['spw_0'][ant_key]['tone_frequencies'][:, 0]
+                    vis_delays = vis_delay_dict[ant_key]
+                    flagged = np.full(fpar_shape, False, dtype=bool)
+                    for i_pol in range(metadata_dict['n_pol']):
+                        extra_delay = - vis_delays[corrs[i_pol]]
+                        if cable_correction:
+                            extra_delay += cable_delay
+
+                        vis_delay = vis_delays[corrs[i_pol]]['sb_delays'][spw_key]['sb_delay']
+                        ntwopi = round((-vis_delay - pc_delays[i_pol]) / pc_delta_freq[i_pol])
+                        first_tone_to_ref = pc_tone_freq[i_pol, 0] - ref_freq
+                        delay = pc_delays[i_pol] + ntwopi*pc_delta_freq[i_pol]
+                        phase = pc_phase[i_pol, 0] - twopi * ((delay + extra_delay) * first_tone_to_ref -
+                                                              extra_delay * (pc_tone_freq[i_pol, 0] - spw_0_tone1_freq))
+                        fpar[4 * i_pol, :, :] = phase
+                        fpar[4 * i_pol + 1, :, :] = delay
+                except KeyError:
+                    fpar[:, :, :] = np.nan
+                    flagged = np.full(fpar_shape, True, dtype=bool)
+                    pass
+
+            tb_obj.addrows(ntimes)
+            tb_obj.putcol('TIME', [table_time] * ntimes, startrow, ntimes)
+            tb_obj.putcol('SPECTRAL_WINDOW_ID', [i_spw] * ntimes, startrow, ntimes)
+            tb_obj.putcol('ANTENNA1', [i_ant] * ntimes, startrow, ntimes)
+            tb_obj.putcol('ANTENNA2', [refant_id] * ntimes, startrow, ntimes)
+            tb_obj.putcol('FIELD_ID', [field_id] * ntimes, startrow, ntimes)
+            tb_obj.putcol('OBSERVATION_ID', [0] * ntimes, startrow, ntimes)
+            tb_obj.putcol('SCAN_NUMBER', [scan_id] * ntimes, startrow, ntimes)
+            tb_obj.putcol('SNR', np.full(fpar_shape, 999.0), startrow, ntimes)
+            tb_obj.putcol('WEIGHT', np.ones(fpar_shape), startrow, ntimes)
+            tb_obj.putcol('FLAG', flagged, startrow, ntimes)
+            tb_obj.putcol('FPARAM', fpar, startrow, ntimes)
+            startrow += 1
+
+    tb_obj.close()
 
 
 def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
