@@ -1,7 +1,7 @@
 import re
 import nbformat
 
-casa_tasks = [
+import_casa_tasks = [
         'accor', 'apparentsens', 'appendantab', 'applycal', 'asdmsummary',
         'bandpass', 'blcal', 'calstat', 'clearcal', 'clearstat',
         'concat', 'conjugatevis', 'cvel', 'cvel2', 'deconvolve', 'defintent',
@@ -16,7 +16,7 @@ casa_tasks = [
         'imsubimage', 'imtrans', 'imval', 'initweights', 'listcal', 'listfits', 
         'listhistory', 'listobs', 'listpartition', 'listsdm', 'listvis', 'makemask', 
         'mstransform', 'msuvbin', 'msuvbinflag', 'nrobeamaverage', 'partition', 
-        'phaseshift', 'plotants', 'plotbandpass', 'plotprofilemap', 'plotweather', 'polcal', 
+        'phaseshift', 'plotants', 'plotbandpass' ,'plotprofilemap', 'plotweather', 'polcal', 
         'polfromgain', 'predictcomp', 'rerefant', 'rmfit', 'rmtables', 'sdatmcor', 
         'sdbaseline', 'sdcal', 'sdfit', 'sdfixscan', 'sdgaincal', 'sdimaging', 
         'sdintimaging', 'sdpolaverage', 'sdsidebandsplit', 'sdsmooth', 'sdtimeaverage', 
@@ -26,6 +26,7 @@ casa_tasks = [
         'virtualconcat', 'vishead', 'visstat', 'widebandpbcor', 'wvrgcal'
         ]
 
+casa_tasks = import_casa_tasks + ['plotms']
 
 def pythonize_shell_commands(line):
     """
@@ -122,6 +123,7 @@ def suppress_gui(line):
     * line = a python statement
     """
     if is_task_call(line):
+        #print("Suppressing GUI for task call:", line)
         # Plotcal
         if extract_task(line) == "plotcal":
             # if showgui is specified, make sure it is false
@@ -183,7 +185,8 @@ def filter_notebook_cells(nb):
     import_modules = {
         "source": "import os\nimport sys\nfrom pathlib import Path\nsys.path.append(str(Path('.').resolve().parent))\n"
     }
-    tasks = ",".join(casa_tasks)
+    
+    tasks = ",".join(import_casa_tasks)
     # Import CASA tasks
     import_tasks = {"source": f"from casatasks import {tasks}\n"}
 
@@ -238,15 +241,17 @@ def filter_notebook_cells(nb):
                 modified_source.append(modified_line)
             cell.source = "\n".join(modified_source)
             filtered_cells.append(cell)
-        elif cell.cell_type == "code" and "plotms" in cell.source:
+        elif cell.cell_type == "code" and any(
+            x in cell.source
+            for x in ["plotms", "plotcal", "flagdata"]
+        ):
             # Modify plotms calls to suppress GUI
             modified_source = []
             for line in cell.source.splitlines():
-                if "plotms" in line:
-                    modified_line = suppress_gui(line)
-                    modified_source.append(modified_line)
-                else:
-                    modified_source.append(line)
+                modified_line = suppress_gui(line)
+                #print("Original line:", line)
+                #print("Modified line:", modified_line)
+                modified_source.append(modified_line)
             cell.source = "\n".join(modified_source)
             filtered_cells.append(cell)
         elif cell.cell_type == "markdown":
