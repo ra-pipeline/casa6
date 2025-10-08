@@ -752,37 +752,44 @@ def write_pccor_table(msname, sol_times, metadata_dict, vis_delay_dict, pccor_ca
         ref_freq = metadata_dict[spw_key]['reference_frequency']
         for i_ant, ant_name in enumerate(metadata_dict["antenna_names"]):
             ant_key = f'ant_{ant_name}'
-            if i_ant == refant_id:
-                # DO REFANT STUFF
-                fpar[:, :, :] = 0.0
-                flagged = np.full(fpar_shape, False, dtype=bool)
-            else:
-                try:
-                    pc_delays = metadata_dict[spw_key][ant_key]['pc_2_tones_delay']
-                    pc_delta_freq = metadata_dict[spw_key][ant_key]['pc_2_delta_frequency']
-                    pc_tone_freq = metadata_dict[spw_key][ant_key]['tone_frequencies']
-                    cable_delay = metadata_dict[spw_key][ant_key]['cable_delay']
-                    pc_phase = metadata_dict[spw_key][ant_key]['phase']
-                    spw_0_tone1_freq = metadata_dict['spw_0'][ant_key]['tone_frequencies'][:, 0]
-                    vis_delays = vis_delay_dict[ant_key]
-                    flagged = np.full(fpar_shape, False, dtype=bool)
-                    for i_pol in range(metadata_dict['n_pol']):
-                        extra_delay = - vis_delays[corrs[i_pol]]
-                        if cable_correction:
-                            extra_delay += cable_delay
 
+            if i_ant in metadata_dict['ant_list'] and i_spw in metadata_dict['spw_list']:
+                pc_delays = metadata_dict[spw_key][ant_key]['pc_2_tones_delay']
+                pc_delta_freq = metadata_dict[spw_key][ant_key]['pc_2_delta_frequency']
+                pc_tone_freq = metadata_dict[spw_key][ant_key]['tone_frequencies']
+                cable_delay = metadata_dict[spw_key][ant_key]['cable_delay']
+                pc_phase = metadata_dict[spw_key][ant_key]['phase']
+                spw_0_tone1_freq = metadata_dict['spw_0'][ant_key]['tone_frequencies'][:, 0]
+                if i_ant == refant_id:
+                    vis_delays = None
+                else:
+                    vis_delays = vis_delay_dict[ant_key]
+
+                for i_pol in range(metadata_dict['n_pol']):
+                    first_tone_to_ref = pc_tone_freq[i_pol, 0] - ref_freq
+                    if i_ant == refant_id:
+                        delay = pc_delays[i_pol]
+                        extra_delay = 0
+                    else:
+                        extra_delay = - vis_delays[corrs[i_pol]]['mb_delay']
                         vis_delay = vis_delays[corrs[i_pol]]['sb_delays'][spw_key]['sb_delay']
-                        ntwopi = round((-vis_delay - pc_delays[i_pol]) / pc_delta_freq[i_pol])
-                        first_tone_to_ref = pc_tone_freq[i_pol, 0] - ref_freq
-                        delay = pc_delays[i_pol] + ntwopi*pc_delta_freq[i_pol]
-                        phase = pc_phase[i_pol, 0] - twopi * ((delay + extra_delay) * first_tone_to_ref -
-                                                              extra_delay * (pc_tone_freq[i_pol, 0] - spw_0_tone1_freq))
-                        fpar[4 * i_pol, :, :] = phase
-                        fpar[4 * i_pol + 1, :, :] = delay
-                except KeyError:
-                    fpar[:, :, :] = np.nan
-                    flagged = np.full(fpar_shape, True, dtype=bool)
-                    pass
+                        n_twopi = round((-vis_delay - pc_delays[i_pol]) / pc_delta_freq[i_pol])
+                        delay = pc_delays[i_pol] + n_twopi*pc_delta_freq[i_pol]
+
+                    if cable_correction:
+                        extra_delay += cable_delay
+
+                    phase = pc_phase[i_pol, 0] - twopi * ((delay + extra_delay) * first_tone_to_ref -
+                                                          extra_delay * (pc_tone_freq[i_pol, 0] -
+                                                                         spw_0_tone1_freq[i_pol]))
+                    fpar[4 * i_pol, :, :] = phase
+                    fpar[4 * i_pol + 1, :, :] = delay + extra_delay
+
+                flagged = np.full(fpar_shape, False, dtype=bool)
+
+            else:
+                fpar[:, :, :] = np.nan
+                flagged = np.full(fpar_shape, True, dtype=bool)
 
             tb_obj.addrows(ntimes)
             tb_obj.putcol('TIME', [table_time] * ntimes, startrow, ntimes)
@@ -823,7 +830,8 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
         ant_vis_delays = time_function(compute_delays_from_visibilities_2tones, (i_ant, metadata_dict, sol_times, vis))
         vis_delays[ant_key] = ant_vis_delays
 
-    print_dict(vis_delays, True)
+    time_function(write_pccor_table, (vis, sol_times, metadata_dict, vis_delays, pccor_caltable, True))
+    print_dict(metadata_dict, True)
 
     # MISSING:
     # Relate visibility delays to pulse delays
