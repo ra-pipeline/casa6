@@ -39,6 +39,7 @@ project(
 
 # Add directory with additional macros
 set (CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+set(CMAKE_CXX_LINK_EXECUTABLE "${CMAKE_CXX_LINK_EXECUTABLE} -ldl")
 
 include(DeclareCasacppComponent)
 include(GNUInstallDirs)
@@ -54,12 +55,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     STRING "Choose the type of build." FORCE)
 endif()
 
-set(CMAKE_CXX_STANDARD 14)
-
+set(CMAKE_CXX_STANDARD 17)
 message (STATUS "CMAKE_CXX_STANDARD ${CMAKE_CXX_STANDARD}")
-
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
+message (STATUS "CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS}")
 
 #if (APPLE)
 #  if (${CMAKE_CXX_COMPILER_VERSION} MATCHES "^15.*")
@@ -71,6 +71,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 ## Set definitions global to the whole project
 add_definitions(-DCASACORE_NEEDS_RETHROW)
 add_definitions(-DAIPS_DEBUG)
+
+# Add test coverage
+option (USE_GCOV "Enable coverage instrumentation" NO)
+if(USE_GCOV AND CMAKE_BUILD_TYPE MATCHES "Debug")
+  message (STATUS "Adding gcov instrumentation flags: shared, fPIC, coverage")
+  add_compile_options(-shared -fPIC --coverage)
+  link_libraries(gcov)
+endif()
 
 ## Check for dependencies
 
@@ -123,6 +131,13 @@ find_package(SQLite3 REQUIRED)
 # SAKURA dependency
 pkg_check_modules(SAKURA REQUIRED IMPORTED_TARGET libsakura)
 
+# HPG dependency
+find_package(hpg CONFIG PATHS /opt/nrao.edu/hpg/ )
+if(DEFINED hpg_FOUND AND ${hpg_FOUND})
+  message("USE_HPG set. ")
+  add_definitions(-DUSE_HPG)
+endif()
+
 # OpenMP dependency
 find_package(OpenMP)
 
@@ -146,10 +161,12 @@ endif()
 
 # Create a list with all the components
 set(casacpp_all_components
+  air_casawvr
   alma
   asdmstman
   atmosphere
   atnf
+  bnmin1
   calanalysis
   casadbus
   casatools

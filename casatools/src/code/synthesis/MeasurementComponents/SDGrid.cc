@@ -1467,12 +1467,11 @@ void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const String
                 << " (" << fixed << setprecision(6) << polFrameChangeTime.second() << " s)"
                 << " in: " << vb->msName();
 
-        LogOrigin logOrigin("","abortOnPolFrameChange()");
+        LogOrigin logOrigin("","abortOnPolFrameChange()", WHERE);
         LogIO logger(logOrigin);
         logger << msg.str() << LogIO::SEVERE << LogIO::POST;
 
         // Abort
-        logger.sourceLocation(WHERE);
         logger << "Polarization Frame must not change" << LogIO::EXCEPTION;
     };
 }
@@ -1658,7 +1657,7 @@ Int SDGrid::getIndex(const MSPointingColumns& mspc, const Double& time,
 		     const Double& interval, const Int& antid) {
   //Int start=lastIndex_p;
   Int start=lastIndexPerAnt_p[antid];
-  Double tol=interval < 0.0 ? time*C::dbl_epsilon : interval/2.0;
+  Double tol=interval < 0.0 ? time*DBL_EPSILON : interval/2.0;
   // Search forwards
   Int nrows=mspc.time().nrow();
   for (Int i=start;i<nrows;i++) {
@@ -2160,28 +2159,53 @@ void SDGrid::pickWeights(const VisBuffer& vb, Matrix<Float>& weight){
   if (useImagingWeight_p) {
     weight.reference(vb.imagingWeight());
   } else {
-    const Cube<Float> weightspec(vb.weightSpectrum());
+    const Cube<Float> weightSpec(vb.weightSpectrum());
     weight.resize(vb.nChannel(), vb.nRow());
 
-    if (weightspec.nelements() == 0) {
-      for (Int k = 0; k < vb.nRow(); ++k) {
-        //cerr << "nrow " << vb.nRow() << " " << weight.shape() << "  "  << weight.column(k).shape() << endl;
-        weight.column(k).set(vb.weight()(k));
+    // CAS-9957 correct weight propagation from linear/circular correlations to Stokes I
+    const auto toStokesWeight = [](float weight0, float weight1) {
+          const auto denominator = weight0 + weight1;
+          const auto numerator = weight0 * weight1;
+          constexpr float fmin = std::numeric_limits<float>::min();
+          return abs(denominator) < fmin ? 0.0f : 4.0f * numerator / denominator;
+    };
+
+    if (weightSpec.nelements() == 0) {
+      const auto &weightMat = vb.weightMat();
+      const ssize_t npol = weightMat.shape()(0);
+      if (npol == 1) {
+        const auto weight0 = weightMat.row(0);
+        for (int k = 0; k < vb.nRow(); ++k) {
+          weight.column(k).set(weight0(k));
+        }
+      } else if (npol == 2) {
+        const auto weight0 = weightMat.row(0);
+        const auto weight1 = weightMat.row(1);
+        for (int k = 0; k < vb.nRow(); ++k) {
+          //cerr << "nrow " << vb.nRow() << " " << weight.shape() << "  "  << weight.column(k).shape() << endl;
+          weight.column(k).set(toStokesWeight(weight0(k), weight1(k)));
+        }
+      } else {
+        // It seems current code doesn't support 4 pol case. So, give up
+        // processing such data to avoid producing unintended result
+        throw AipsError("Imaging full-Stokes data (npol=4) is not supported.");
       }
     } else {
-      Int npol = weightspec.shape()(0);
+      const ssize_t npol = weightSpec.shape()(0);
       if (npol == 1) {
-        for (Int k = 0; k < vb.nRow(); ++k) {
+        weight = weightSpec.yzPlane(0);
+      } else if (npol == 2) {
+        const auto weight0 = weightSpec.yzPlane(0);
+        const auto weight1 = weightSpec.yzPlane(1);
+        for (int k = 0; k < vb.nRow(); ++k) {
           for (int chan = 0; chan < vb.nChannel(); ++chan) {
-            weight(chan, k)=weightspec(0, chan, k);
+            weight(chan, k) = toStokesWeight(weight0(chan, k), weight1(chan, k));
           }
         }
       } else {
-        for (Int k = 0; k < vb.nRow(); ++k) {
-          for (int chan = 0; chan < vb.nChannel(); ++chan) {
-            weight(chan, k) = (weightspec(0, chan, k) + weightspec((npol-1), chan, k))/2.0f;
-          }
-        }
+        // It seems current code doesn't support 4 pol case. So, give up
+        // processing such data to avoid producing unintended result
+        throw AipsError("Imaging full-Stokes data (npol=4) is not supported.");
       }
     }
   }

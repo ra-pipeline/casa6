@@ -514,6 +514,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      eachterm  = LatticeExpr<Float>( (*mt_subims[tt]) / wtsum ) ;
 	    }
 	    mt_subims[tt]->copyData(eachterm);
+
             mt_subims[tt]->flush();
             // cerr << "aft div : " <<  max(mt_subims[tt]->get()) <<  endl;
           }
@@ -1917,590 +1918,495 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  void SynthesisParamsImage::fromRecord(const Record &inrec)
-  {
+  void SynthesisParamsImage::fromRecord(const casacore::Record &inrec) {
+    fromRecord(inrec, False);
+  }
+
+  void SynthesisParamsImage::fromRecord(const casacore::Record &inrec,
+                                        const casacore::Bool isSingleDish) {
     setDefaults();
     String err("");
+    LogIO os(LogOrigin("SynthesisParamsImage", "fromRecord"));
 
-    try
-      {
+    try {
+      err += readVal(inrec, String("imagename"), imageName);
 
-	err += readVal( inrec, String("imagename"), imageName);
+      //// imsize
+      if (inrec.isDefined("imsize")) {
+        DataType tp = inrec.dataType("imsize");
+        if (tp == TpInt) { // A single integer for both dimensions.
+          Int npix;
+          inrec.get("imsize", npix);
+          imsize.resize(2);
+          imsize.set(npix);
+        } else if (tp == TpArrayInt) { // An integer array : [ nx ] or [ nx, ny ]
+          Vector<Int> ims;
+          inrec.get("imsize", ims);
+          if (ims.nelements() == 1) { // [ nx ]
+            imsize.set(ims[0]);
+          } else if (ims.nelements() == 2) { // [ nx, ny ]
+            imsize[0] = ims[0];
+            imsize[1] = ims[1];
+          } else { // [ nx, ny ]
+            err += "imsize must be either a single integer, or a vector of two integers\n";
+          }
+        } else { // Wrong data type
+          err += "imsize must be either a single integer, or a vector of two integers\n";
+        }
+      } //imsize
 
-	//// imsize
-	if( inrec.isDefined("imsize") ) 
-	  {
-	    DataType tp = inrec.dataType("imsize");
-	    
-	    if( tp == TpInt ) // A single integer for both dimensions.
-	      {
-		Int npix; inrec.get("imsize", npix);
-		imsize.resize(2);
-		imsize.set( npix );
-	      }
-	    else if( tp == TpArrayInt ) // An integer array : [ nx ] or [ nx, ny ]
-	      {
-		Vector<Int> ims;
-		inrec.get("imsize", ims);
-		if( ims.nelements()==1 ) // [ nx ]
-		  {imsize.set(ims[0]); }
-		else if( ims.nelements()==2 ) // [ nx, ny ]
-		  { imsize[0]=ims[0]; imsize[1]=ims[1]; }
-		else // Wrong array length
-		  {err += "imsize must be either a single integer, or a vector of two integers\n";  }
-	      }
-	    else // Wrong data type
-	      { err += "imsize must be either a single integer, or a vector of two integers\n";   }
+        //// cellsize
+      if (inrec.isDefined("cell")) {
+        try {
+          DataType tp = inrec.dataType("cell");
+          if (tp == TpInt ||
+              tp == TpFloat ||
+              tp == TpDouble) {
+            Double cell = inrec.asDouble("cell");
+            cellsize.set(Quantity(cell, "arcsec"));
+          } else if (tp == TpArrayInt ||
+                    tp == TpArrayFloat ||
+                    tp == TpArrayDouble) {
+            Vector<Double> cells;
+            inrec.get("cell", cells);
+            if (cells.nelements() == 1) { // [ cellx ]
+              cellsize.set(Quantity(cells[0], "arcsec"));
+            } else if (cells.nelements() == 2) { // [ cellx, celly ]
+              cellsize[0] = Quantity(cells[0], "arcsec");
+              cellsize[1] = Quantity(cells[1], "arcsec");
+            } else { // Wrong array length
+              err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";
+            }
+          } else if (tp == TpString) {
+            String cell;
+            inrec.get("cell", cell);
+            Quantity qcell;
+            err += stringToQuantity(cell, qcell);
+            cellsize.set(qcell);
+          } else if (tp == TpArrayString) {
+            Array<String> cells;
+            inrec.get("cell", cells);
+            Vector<String> vcells(cells);
+            if (cells.nelements() == 1) { // [ cellx ]
+              Quantity qcell;
+              err += stringToQuantity(vcells[0], qcell);
+              cellsize.set(qcell);
+            } else if (cells.nelements() == 2) { // [ cellx, celly ]
+              err += stringToQuantity(vcells[0], cellsize[0]);
+              err += stringToQuantity(vcells[1], cellsize[1]);
+            } else { // Wrong array length
+              err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";
+            }
+          } else { // Wrong data type
+            err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";
+          }
+        } catch (AipsError &x) {
+          err += "Error reading cellsize : " + x.getMesg();
+        }
+      } // cellsize
 
-	  }//imsize
-	
-	//// cellsize
-	if( inrec.isDefined("cell") ) 
-	  {
-	    try
-	      {
-		DataType tp = inrec.dataType("cell");
-		if( tp == TpInt ||  
-		    tp == TpFloat || 
-		    tp == TpDouble )
-		  {
-		    Double cell = inrec.asDouble("cell");
-		    cellsize.set( Quantity( cell , "arcsec" ) );
-		  }
-		else if ( tp == TpArrayInt ||  
-			  tp == TpArrayFloat || 
-			  tp == TpArrayDouble )
-		  {
-		    Vector<Double> cells;
-		    inrec.get("cell", cells);
-		    if(cells.nelements()==1) // [ cellx ]
-		      {cellsize.set( Quantity( cells[0], "arcsec" ) ); }
-		    else if( cells.nelements()==2 ) // [ cellx, celly ]
-		      { cellsize[0]=Quantity(cells[0],"arcsec"); cellsize[1]=Quantity(cells[1],"arcsec"); }
-		    else // Wrong array length
-		      {err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";  }
-		  }
-		else if( tp == TpString )
-		  {
-		    String cell;
-		    inrec.get("cell",cell);
-		    Quantity qcell;
-		    err += stringToQuantity( cell, qcell );
-		    cellsize.set( qcell );
-		  }
-		else if( tp == TpArrayString )
-		  {
-		    Array<String> cells;
-		    inrec.get("cell", cells);
-		    Vector<String> vcells(cells);
-		    if(cells.nelements()==1) // [ cellx ]
-		      { 
-			Quantity qcell; 
-			err+= stringToQuantity( vcells[0], qcell ); cellsize.set( qcell ); 
-		      }
-		    else if( cells.nelements()==2 ) // [ cellx, celly ]
-		      { 
-			err+= stringToQuantity( vcells[0], cellsize[0] );
-			err+= stringToQuantity( vcells[1], cellsize[1] );
-		      }
-		    else // Wrong array length
-		      {err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";  }
-		  }
-		else // Wrong data type
-		  { err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";   }
-		
-	      } 
-	    catch(AipsError &x)
-	      {
-		err += "Error reading cellsize : " + x.getMesg();
-	      }
-	  }// cellsize
+        //// stokes
+      err += readVal(inrec, String("stokes"), stokes);
+      if (stokes.matches("pseudoI")) {
+        stokes = "I";
+        pseudoi = true;
+      } else {
+        pseudoi = false;
+      }
 
-	//// stokes
-	err += readVal( inrec, String("stokes"), stokes);
-	if(stokes.matches("pseudoI"))
-	  {
-	    stokes="I";
-	    pseudoi=true;
-	  }
-	else {pseudoi=false;}
+      /// PseudoI
 
-	/// PseudoI
+      ////nchan
+      err += readVal(inrec, String("nchan"), nchan);
 
-	////nchan
-	err += readVal( inrec, String("nchan"), nchan);
+      /// phaseCenter (as a string) . // Add INT support later.
+      //err += readVal( inrec, String("phasecenter"), phaseCenter );
+      if (inrec.isDefined("phasecenter")) {
+        String pcent("");
+        if (inrec.dataType("phasecenter") == TpString) {
+          inrec.get("phasecenter", pcent);
+          if (pcent.length() > 0) { // if it's zero length, it means 'figure out from first field in MS'.
+            err += readVal(inrec, String("phasecenter"), phaseCenter);
+            phaseCenterFieldId = -1;
+            //// Phase Center Field ID.... if explicitly specified, and not via phasecenter.
+            //   Need this, to deal with a null phase center being translated to a string to go back out.
+            err += readVal(inrec, String("phasecenterfieldid"), phaseCenterFieldId);
+          } else {
+            phaseCenterFieldId = -2; // deal with this later in buildCoordinateSystem to assign the first selected field 
+          }
+        }
+        if (inrec.dataType("phasecenter") == TpInt   ||
+            inrec.dataType("phasecenter") == TpFloat ||
+            inrec.dataType("phasecenter") == TpDouble) {
+          // This will override the previous setting to 0 if the phaseCenter string is zero length.
+          err += readVal(inrec, String("phasecenter"), phaseCenterFieldId);
+        }
+        if ((inrec.dataType("phasecenter") != TpString && inrec.dataType("phasecenter") != TpInt
+            && inrec.dataType("phasecenter") != TpFloat && inrec.dataType("phasecenter") != TpDouble)) {
+          err += String("Cannot set phasecenter. Please specify a string or int\n");
+        }
+      }
 
-	/// phaseCenter (as a string) . // Add INT support later.
-	//err += readVal( inrec, String("phasecenter"), phaseCenter );
-	if( inrec.isDefined("phasecenter") )
-	  {
-	    String pcent("");
-	    if( inrec.dataType("phasecenter") == TpString )
-	      {
-		inrec.get("phasecenter",pcent);
-		if( pcent.length() > 0 ) // if it's zero length, it means 'figure out from first field in MS'.
-		  {
-		    err += readVal( inrec, String("phasecenter"), phaseCenter );
-		    phaseCenterFieldId=-1;
-		    //// Phase Center Field ID.... if explicitly specified, and not via phasecenter.
-		    //   Need this, to deal with a null phase center being translated to a string to go back out.
-		    err += readVal( inrec, String("phasecenterfieldid"), phaseCenterFieldId);
-		  }
-		//else {  phaseCenterFieldId=0; } // Take the first field of the MS.
-		else {  phaseCenterFieldId=-2; } // deal with this later in buildCoordinateSystem to assign the first selected field 
-	      }
-	    if (inrec.dataType("phasecenter")==TpInt 
-		|| inrec.dataType("phasecenter")==TpFloat 
-		|| inrec.dataType("phasecenter")==TpDouble )
-	      {
-		// This will override the previous setting to 0 if the phaseCenter string is zero length.
-		err += readVal( inrec, String("phasecenter"), phaseCenterFieldId );
-	      }
-
-	    if( ( inrec.dataType("phasecenter") != TpString && inrec.dataType("phasecenter")!=TpInt
-		  && inrec.dataType("phasecenter")!=TpFloat && inrec.dataType("phasecenter")!=TpDouble ) )
-	      //		|| ( phaseCenterFieldId==-1 ) )
-	      {
-		err += String("Cannot set phasecenter. Please specify a string or int\n");
-	      }
-	  }
-
-	
-	//// Projection
-	if( inrec.isDefined("projection") )
-	  {
-	    if( inrec.dataType("projection") == TpString )
-	      {
-		String pstr;
-		inrec.get("projection",pstr);
-
-		try
-		  {
-		    if( pstr.matches("NCP") )
-		      {
-			pstr ="SIN";
-			useNCP=true;
-		      }
-		    projection=Projection::type( pstr );
-		  }
-		catch(AipsError &x)
-		  {
-		    err += String("Invalid projection code : " + pstr );
-		  }
-	      }
-	    else { err += "projection must be a string\n"; } 
-	  }//projection
-
-	// Frequency frame stuff. 
-	err += readVal( inrec, String("specmode"), mode);
-	// Alias for 'mfs' is 'cont'
-	if(mode=="cont") mode="mfs";
-
-        err += readVal( inrec, String("outframe"), frame);
-        qmframe="";
-        // mveltype is only set when start/step is given in mdoppler
-        mveltype=""; 
-        //start 
-        String startType("");
-        String widthType("");
-        if( inrec.isDefined("start") ) 
-          {
-            if( inrec.dataType("start") == TpInt ) 
-              {
-	        err += readVal( inrec, String("start"), chanStart);
-	        start = String::toString(chanStart);
-                startType="chan";
-              }
-            else if( inrec.dataType("start") == TpString ) 
-              {
-	        err += readVal( inrec, String("start"), start);
-                if( start.contains("Hz") ) 
-                  {
-                    stringToQuantity(start,freqStart);
-                    startType="freq";
+      //// Projection
+      if (inrec.isDefined("projection")) {
+          if (inrec.dataType("projection") == TpString) {
+              String pstr;
+              inrec.get("projection", pstr);
+              try {
+                  if (pstr.matches("NCP")) {
+                      pstr = "SIN";
+                      useNCP = true;
                   }
-                else if( start.contains("m/s") )
-                  {
-                    stringToQuantity(start,velStart); 
-                    startType="vel";
-                  } 
+                  projection = Projection::type(pstr);
+              } catch (AipsError &x) {
+                  err += String("Invalid projection code : " + pstr);
               }
-            else if ( inrec.dataType("start") == TpRecord ) 
-              {
-                //record can be freq in Quantity or MFreaquency or vel in Quantity or
-                //MRadialVelocity or Doppler (by me.todoppler())
-                // ** doppler => converted to radialvel with frame 
-                startRecord = inrec.subRecord("start");
-                if(startRecord.isDefined("m0") )
-                  { 
-                    //must be a measure
-                    String mtype;
-                    startRecord.get("type", mtype);
-                    if( mtype=="frequency")
-                      { 
-                        //mfrequency
-                        startRecord.get(String("refer"), qmframe);
-                        if ( frame!="" && frame!=qmframe)
-                          {
-                            // should emit warning to the logger
-                            cerr<<"The frame in start:"<<qmframe<<" Override frame="<<frame<<endl;
-                          }
-                        start = recordQMToString(startRecord);
-                        stringToQuantity(start,freqStart);
-                        startType="freq";
-                      }
-                    else if( mtype=="radialvelocity")
-                      {
-                        //mradialvelocity
-                        startRecord.get(String("refer"), qmframe);
-                        if ( frame!="" && frame!=qmframe)
-                          {
-                            // should emit warning to the logger
-                            cerr<<"The frame in start:"<<qmframe<<" Override frame="<<frame<<endl;
-                          }
-                        start = recordQMToString(startRecord);
-                        stringToQuantity(start,velStart);
-                        startType="vel";
-                      }
-                    else if( mtype=="doppler") 
-                      {
-                        //use veltype in mdoppler
-                        //start = MDopToVelString(startRecord);
-                        start = recordQMToString(startRecord);
-                        stringToQuantity(start,velStart);
-                        startRecord.get(String("refer"), mveltype);
-                        mveltype.downcase();
-                        startType="vel";
-                      }
-                  }
-                else 
-                  {
-                    start = recordQMToString(startRecord);
-                    if ( start.contains("Hz") ) 
-                      { 
-                         stringToQuantity(start,freqStart);
-                         startType="freq";
-                      }
-                    else if ( start.contains("m/s") ) 
-                      { 
-                         stringToQuantity(start,velStart);
-                         startType="vel";
-                      }
-                    else { err+= String("Unrecognized Quantity unit for start, must contain m/s or Hz\n"); }
-                  }
+          } else {
+              err += "projection must be a string\n";
+          }
+      } //projection
+
+      // Frequency frame stuff. 
+      err += readVal(inrec, String("specmode"), mode);
+      // Alias for 'mfs' is 'cont'
+      if (mode == "cont") mode = "mfs";
+
+      err += readVal(inrec, String("outframe"), frame);
+      qmframe = "";
+      // mveltype is only set when start/step is given in mdoppler
+      mveltype = "";
+      //start 
+      String startType("");
+      String widthType("");
+      if (inrec.isDefined("start")) {
+        if (inrec.dataType("start") == TpInt) {
+          err += readVal(inrec, String("start"), chanStart);
+          start = String::toString(chanStart);
+          startType = "chan";
+        } else if (inrec.dataType("start") == TpString) {
+            err += readVal(inrec, String("start"), start);
+            if (start.contains("Hz")) {
+              stringToQuantity(start, freqStart);
+              startType = "freq";
+            } else if (start.contains("m/s")) {
+              stringToQuantity(start, velStart);
+              startType = "vel";
+            }
+        } else if (inrec.dataType("start") == TpRecord) {
+            //record can be freq in Quantity or MFreaquency or vel in Quantity or
+            //MRadialVelocity or Doppler (by me.todoppler())
+            // ** doppler => converted to radialvel with frame 
+            startRecord = inrec.subRecord("start");
+            if (startRecord.isDefined("m0")) {
+              //must be a measure
+              String mtype;
+              startRecord.get("type", mtype);
+              if (mtype == "frequency") {
+                //mfrequency
+                startRecord.get(String("refer"), qmframe);
+                if (frame != "" && frame != qmframe) {
+                  // should emit warning to the logger
+                  cerr << "The frame in start:" << qmframe << " Override frame=" << frame << endl;
+                }
+                start = recordQMToString(startRecord);
+                stringToQuantity(start, freqStart);
+                startType = "freq";
+              } else if (mtype == "radialvelocity") {
+                //mradialvelocity
+                startRecord.get(String("refer"), qmframe);
+                if (frame != "" && frame != qmframe) {
+                  // should emit warning to the logger
+                  cerr << "The frame in start:" << qmframe << " Override frame=" << frame << endl;
+                }
+                start = recordQMToString(startRecord);
+                stringToQuantity(start, velStart);
+                startType = "vel";
+              } else if (mtype == "doppler") {
+                  //use veltype in mdoppler
+                  //start = MDopToVelString(startRecord);
+                  start = recordQMToString(startRecord);
+                  stringToQuantity(start, velStart);
+                  startRecord.get(String("refer"), mveltype);
+                  mveltype.downcase();
+                  startType = "vel";
               }
-            else { err += String("start must be an integer, a string, or frequency/velocity in Quantity/Measure\n");}
-           }
+            } else {
+                start = recordQMToString(startRecord);
+                if (start.contains("Hz")) {
+                    stringToQuantity(start, freqStart);
+                    startType = "freq";
+                } else if (start.contains("m/s")) {
+                    stringToQuantity(start, velStart);
+                    startType = "vel";
+                } else {
+                    err += String("Unrecognized Quantity unit for start, must contain m/s or Hz\n");
+                }
+            }
+        } else {
+            err += String("start must be an integer, a string, or frequency/velocity in Quantity/Measure\n");
+        }
+      }
 
         //step
-        if( inrec.isDefined("width") ) 
-          {
-            if( inrec.dataType("width") == TpInt )
-              {           
-	        err += readVal( inrec, String("width"), chanStep);
-                step = String::toString(chanStep);
-                widthType="chan";
-              }
-            else if( inrec.dataType("width") == TpString ) 
-              {
-	        err += readVal( inrec, String("width"), step);
-                if( step.contains("Hz") ) 
-                  {
-                    stringToQuantity(step,freqStep);
-                    widthType="freq";
-                  }
-                else if( step.contains("m/s") )
-                  {
-                    stringToQuantity(step,velStep); 
-                    widthType="vel";
-                  } 
-              }
-            else if ( inrec.dataType("width") == TpRecord ) 
-              {
-                //record can be freq in Quantity or MFreaquency or vel in Quantity or
-                //MRadialVelocity or Doppler (by me.todoppler())
-                // ** doppler => converted to radialvel with frame 
-                stepRecord = inrec.subRecord("width");
-                if(stepRecord.isDefined("m0") )
-                  { 
-                    //must be a measure
-                    String mtype;
-                    stepRecord.get("type", mtype);
-                    if( mtype=="frequency")
-                      { 
-                        //mfrequency
-                        stepRecord.get(String("refer"), qmframe);
-                        if ( frame!="" && frame!=qmframe)
-                          {
-                            // should emit warning to the logger
-                            cerr<<"The frame in step:"<<qmframe<<" Override frame="<<frame<<endl;
-                          }
-                        step = recordQMToString(stepRecord);
-                        stringToQuantity(step, freqStep);
-                        widthType="freq";
-                      }
-                    else if( mtype=="radialvelocity")
-                      {
-                        //mradialvelocity
-                        stepRecord.get(String("refer"), qmframe);
-                        if ( frame!="" && frame!=qmframe)
-                          {
-                            // should emit warning to the logger
-                            cerr<<"The frame in step:"<<qmframe<<" Override frame="<<frame<<endl;
-                          }
-                        step = recordQMToString(stepRecord);
-                        stringToQuantity(step,velStep);
-                        widthType="vel";
-                      }
-                    else if( mtype=="doppler") 
-                      {
-                        //step = MDopToVelString(stepRecord);
-                        step = recordQMToString(stepRecord);
-                        stringToQuantity(step,velStep);
-                        startRecord.get(String("refer"), mveltype);
-                        mveltype.downcase();
-                        widthType="vel";
-                      }
-                  }
-                else 
-                  {
-                    step = recordQMToString(stepRecord);
-                    if ( step.contains("Hz") ) 
-                      { 
-                        stringToQuantity(step,freqStep);
-                        widthType="freq";
-                      }
-                    else if ( step.contains("m/s") ) 
-                      { 
-                        stringToQuantity(step,velStep);
-                        widthType="vel";
-                      }
-                    else { err+= String("Unrecognized Quantity unit for step, must contain m/s or Hz\n"); }
-                  }
-              }
-            else { err += String("step must be an integer, a string, or frequency/velocity in Quantity/Measure\n");}
+      if (inrec.isDefined("width")) {
+        if (inrec.dataType("width") == TpInt) {
+          err += readVal(inrec, String("width"), chanStep);
+          step = String::toString(chanStep);
+          widthType = "chan";
+        } else if (inrec.dataType("width") == TpString) {
+          err += readVal(inrec, String("width"), step);
+          if (step.contains("Hz")) {
+            stringToQuantity(step, freqStep);
+            widthType = "freq";
+          } else if (step.contains("m/s")) {
+            stringToQuantity(step, velStep);
+            widthType = "vel";
           }
-
-        //check for start, width unit consistentcy
-        if (startType!=widthType && startType!="" &&  widthType!="") 
-           err += String("Cannot mix start and width with different unit types (e.g. km/s vs. Hz)\n");
- 
-        //reffreq (String, Quantity, or Measure)
-	if( inrec.isDefined("reffreq") )
-          {
-            if( inrec.dataType("reffreq")==TpString ) 
-              {
-	        err += readVal( inrec, String("reffreq"), refFreq); 
+        } else if (inrec.dataType("width") == TpRecord) {
+          //record can be freq in Quantity or MFreaquency or vel in Quantity or
+          //MRadialVelocity or Doppler (by me.todoppler())
+          // ** doppler => converted to radialvel with frame 
+          stepRecord = inrec.subRecord("width");
+          if (stepRecord.isDefined("m0")) {
+            //must be a measure
+            String mtype;
+            stepRecord.get("type", mtype);
+            if (mtype == "frequency") {
+              //mfrequency
+              stepRecord.get(String("refer"), qmframe);
+              if (frame != "" && frame != qmframe) {
+                // should emit warning to the logger
+                cerr << "The frame in step:" << qmframe << " Override frame=" << frame << endl;
               }
-            else if( inrec.dataType("reffreq")==TpRecord) 
-              {
-                String reffreqstr;
-                reffreqRecord = inrec.subRecord("reffreq"); 
-                if(reffreqRecord.isDefined("m0") )
-                  { 
-                    String mtype;
-                    reffreqRecord.get("type", mtype);
-                    if( mtype=="frequency")
-                      {
-                        reffreqstr = recordQMToString(reffreqRecord);
-                        stringToQuantity(reffreqstr,refFreq);
-                      }
-                    else{ err+= String("Unrecognized Measure for reffreq, must be a frequency measure\n");}
-                  }
-                else  
-                  {
-                    reffreqstr = recordQMToString(reffreqRecord);
-                    if( reffreqstr.contains("Hz") ) { stringToQuantity(reffreqstr,refFreq);}
-                    else { err+= String("Unrecognized Quantity unit for reffreq, must contain Hz\n");}
-                  }
+              step = recordQMToString(stepRecord);
+              stringToQuantity(step, freqStep);
+              widthType = "freq";
+            } else if (mtype == "radialvelocity") {
+              //mradialvelocity
+              stepRecord.get(String("refer"), qmframe);
+              if (frame != "" && frame != qmframe) {
+                // should emit warning to the logger
+                cerr << "The frame in step:" << qmframe << " Override frame=" << frame << endl;
               }
-            else { err += String("reffreq must be a string, or frequency in Quantity/Measure\n");}
+              step = recordQMToString(stepRecord);
+              stringToQuantity(step, velStep);
+              widthType = "vel";
+            } else if (mtype == "doppler") {
+              //step = MDopToVelString(stepRecord);
+              step = recordQMToString(stepRecord);
+              stringToQuantity(step, velStep);
+              startRecord.get(String("refer"), mveltype);
+              mveltype.downcase();
+              widthType = "vel";
+            }
+          } else {
+            step = recordQMToString(stepRecord);
+            if (step.contains("Hz")) {
+              stringToQuantity(step, freqStep);
+              widthType = "freq";
+            } else if (step.contains("m/s")) {
+              stringToQuantity(step, velStep);
+              widthType = "vel";
+            } else {
+              err += String("Unrecognized Quantity unit for step, must contain m/s or Hz\n");
+            }
           }
-   
-	err += readVal( inrec, String("veltype"), veltype); 
-        veltype = mveltype!=""? mveltype:veltype;
-        // sysvel (String, Quantity)
-        if( inrec.isDefined("sysvel") )
-          {
-            if( inrec.dataType("sysvel")==TpString )
-              {
-	        err += readVal( inrec, String("sysvel"), sysvel); 
-              }
-            else if( inrec.dataType("sysvel")==TpRecord )
-              {
-                sysvelRecord = inrec.subRecord("sysvel"); 
-                sysvel = recordQMToString(sysvelRecord);
-                if( sysvel=="" || !sysvel.contains("m/s") )
-                  { err+= String("Unrecognized Quantity unit for sysvel, must contain m/s\n");}
-              }
-            else
-              { err += String("sysvel must be a string, or velocity in Quantity\n");}
-          }
-	err += readVal( inrec, String("sysvelframe"), sysvelframe); 
-
-        // rest frequencies (record or vector of Strings)
-        if( inrec.isDefined("restfreq") )
-          {
-	    Vector<String> rfreqs(0);
-            Record restfreqSubRecord;
-            if( inrec.dataType("restfreq")==TpRecord )
-              {
-                restfreqRecord = inrec.subRecord("restfreq");
-                // assume multiple restfreqs are index as '0','1'..
-                if( restfreqRecord.isDefined("0") )
-                  {
-                    rfreqs.resize( restfreqRecord.nfields() );
-                    for( uInt fr=0; fr<restfreqRecord.nfields(); fr++)
-                      {
-                        restfreqSubRecord = restfreqRecord.subRecord(String::toString(fr));
-                        rfreqs[fr] = recordQMToString(restfreqSubRecord);
-                      }
-                  }
-              }
-            else if( inrec.dataType("restfreq")==TpArrayString ) 
-              {
-	        //Vector<String> rfreqs(0);
-	        err += readVal( inrec, String("restfreq"), rfreqs );
-                // case no restfreq is given: set to
-              }
-	    else if( inrec.dataType("restfreq")==TpString ) 
-              {
-	        rfreqs.resize(1);
-	        err += readVal( inrec, String("restfreq"), rfreqs[0] );
-                // case no restfreq is given: set to
-              }
-	    restFreq.resize( rfreqs.nelements() );
-	    for( uInt fr=0; fr<rfreqs.nelements(); fr++)
-	      {
-		err += stringToQuantity( rfreqs[fr], restFreq[fr] );
-	      }
-	  } // if def restfreq
-
-        // optional - coordsys, imshape
-        // if exist use them. May need a consistency check with the rest of impars?
-        if( inrec.isDefined("csys") )
-          { 
-	    //            cout<<"HAS CSYS KEY - got from input record"<<endl;
-            if( inrec.dataType("csys")==TpRecord )
-              {
-                //csysRecord = inrec.subRecord("csys");
-                csysRecord.defineRecord("coordsys",inrec.subRecord("csys"));
-              }
-            if( inrec.isDefined("imshape") ) 
-              {
-                if ( inrec.dataType("imshape") == TpArrayInt )
-                  {
-                    err += readVal( inrec, String("imshape"), imshape ); 
-                  }
-              }
-           }
-                
-	//String freqframestr( MFrequency::showType(freqFrame) );
-	//err += readVal( inrec, String("outframe"), freqframestr);
-	//if( ! MFrequency::getType(freqFrame, freqframestr) )
-	//  { err += "Invalid Frequency Frame " + freqframestr ; }
-
-        String freqframestr = (frame!="" && qmframe!="")? qmframe:frame;
-	if( frame!="" && ! MFrequency::getType(freqFrame, freqframestr) )
-	  { err += "Invalid Frequency Frame " + freqframestr ; }
-	err += readVal( inrec, String("restart"), overwrite );
-
-	err += readVal(inrec, String("freqframevalid"), freqFrameValid);
-	// startmodel parsing copied in SynthesisParamDeconv. Clean this up !!! 
-        if( inrec.isDefined("startmodel") ) 
-          {
-            if( inrec.dataType("startmodel")==TpString )
-	      {
-		String onemodel;
-		err += readVal( inrec, String("startmodel"), onemodel );
-		if( onemodel.length()>0 )
-		  {
-		    startModel.resize(1);
-		    startModel[0] = onemodel;
-		  }
-		else {startModel.resize();}
-	      }
-	    else if( inrec.dataType("startmodel")==TpArrayString || 
-		     inrec.dataType("startmodel")==TpArrayBool)
-	      {
-		err += readVal( inrec, String("startmodel"), startModel );
-	      }
-	    else {
-	      err += String("startmodel must be either a string(singleterm) or a list of strings(multiterm)\n");
-	      }
-	  }
-
-	err += readVal( inrec, String("nterms"), nTaylorTerms );
-	err += readVal( inrec, String("deconvolver"), deconvolver );
-
-	// Force nchan=1 for anything other than cube modes...
-	if(mode=="mfs") nchan=1;
-        //read obslocation
-        if(inrec.isDefined("obslocation_rec")){
-          String errorobs;
-          const Record obsrec=inrec.asRecord("obslocation_rec");
-          MeasureHolder mh;
-          if(!mh.fromRecord(errorobs, obsrec)){
-            err+=errorobs;
-          }
-          obslocation=mh.asMPosition();
-
+        } else {
+          err += String("step must be an integer, a string, or frequency/velocity in Quantity/Measure\n");
         }
-       
-        
+      }
 
-	err += verify();
-	
+      //check for start, width unit consistentcy
+      if (startType != widthType && startType != "" && widthType != "") {
+        err += String("Cannot mix start and width with different unit types (e.g. km/s vs. Hz)\n");
       }
-    catch(AipsError &x)
-      {
-	err = err + x.getMesg() + "\n";
+
+      //reffreq (String, Quantity, or Measure)
+      if (inrec.isDefined("reffreq")) {
+        if (inrec.dataType("reffreq") == TpString) {
+          err += readVal(inrec, String("reffreq"), refFreq);
+        } else if (inrec.dataType("reffreq") == TpRecord) {
+          String reffreqstr;
+          reffreqRecord = inrec.subRecord("reffreq");
+          if (reffreqRecord.isDefined("m0")) {
+            String mtype;
+            reffreqRecord.get("type", mtype);
+            if (mtype == "frequency") {
+              reffreqstr = recordQMToString(reffreqRecord);
+              stringToQuantity(reffreqstr, refFreq);
+            } else {
+              err += String("Unrecognized Measure for reffreq, must be a frequency measure\n");
+            }
+          } else {
+            reffreqstr = recordQMToString(reffreqRecord);
+            if (reffreqstr.contains("Hz")) {
+              stringToQuantity(reffreqstr, refFreq);
+            } else {
+              err += String("Unrecognized Quantity unit for reffreq, must contain Hz\n");
+            }
+          }
+        } else {
+          err += String("reffreq must be a string, or frequency in Quantity/Measure\n");
+        }
       }
-      
-      if( err.length()>0 ) throw(AipsError("Invalid Image Parameter set : " + err));
-     
+
+      err += readVal(inrec, String("veltype"), veltype);
+      veltype = mveltype != "" ? mveltype : veltype;
+      // sysvel (String, Quantity)
+      if (inrec.isDefined("sysvel")) {
+        if (inrec.dataType("sysvel") == TpString) {
+          err += readVal(inrec, String("sysvel"), sysvel);
+        } else if (inrec.dataType("sysvel") == TpRecord) {
+          sysvelRecord = inrec.subRecord("sysvel");
+          sysvel = recordQMToString(sysvelRecord);
+          if (sysvel == "" || !sysvel.contains("m/s")) {
+            err += String("Unrecognized Quantity unit for sysvel, must contain m/s\n");
+          }
+        } else {
+          err += String("sysvel must be a string, or velocity in Quantity\n");
+        }
+      }
+      err += readVal(inrec, String("sysvelframe"), sysvelframe);
+
+      // rest frequencies (record or vector of Strings)
+      if (inrec.isDefined("restfreq")) {
+        Vector<String> rfreqs(0);
+        Record restfreqSubRecord;
+        if (inrec.dataType("restfreq") == TpRecord) {
+          restfreqRecord = inrec.subRecord("restfreq");
+          // assume multiple restfreqs are index as '0','1'..
+          if (restfreqRecord.isDefined("0")) {
+            rfreqs.resize(restfreqRecord.nfields());
+            for (uInt fr = 0; fr < restfreqRecord.nfields(); fr++) {
+              restfreqSubRecord = restfreqRecord.subRecord(String::toString(fr));
+              rfreqs[fr] = recordQMToString(restfreqSubRecord);
+            }
+          }
+        } else if (inrec.dataType("restfreq") == TpArrayString) {
+          err += readVal(inrec, String("restfreq"), rfreqs);
+        } else if (inrec.dataType("restfreq") == TpString) {
+          rfreqs.resize(1);
+          err += readVal(inrec, String("restfreq"), rfreqs[0]);
+        }
+        restFreq.resize(rfreqs.nelements());
+        for (uInt fr = 0; fr < rfreqs.nelements(); fr++) {
+          err += stringToQuantity(rfreqs[fr], restFreq[fr]);
+        }
+      } // if def restfreq
+
+      // optional - coordsys, imshape
+      // if exist use them. May need a consistency check with the rest of impars?
+      if (inrec.isDefined("csys")) {
+        //            cout<<"HAS CSYS KEY - got from input record"<<endl;
+        if (inrec.dataType("csys") == TpRecord) {
+          //csysRecord = inrec.subRecord("csys");
+          csysRecord.defineRecord("coordsys", inrec.subRecord("csys"));
+        }
+        if (inrec.isDefined("imshape")) {
+          if (inrec.dataType("imshape") == TpArrayInt) {
+            err += readVal(inrec, String("imshape"), imshape);
+          }
+        }
+      }
+
+      //String freqframestr( MFrequency::showType(freqFrame) );
+      //err += readVal( inrec, String("outframe"), freqframestr);
+      //if( ! MFrequency::getType(freqFrame, freqframestr) )
+      //  { err += "Invalid Frequency Frame " + freqframestr ; }
+
+      String freqframestr = (frame != "" && qmframe != "") ? qmframe : frame;
+      if (frame != "" && !MFrequency::getType(freqFrame, freqframestr)) {
+        err += "Invalid Frequency Frame " + freqframestr;
+      }
+      err += readVal(inrec, String("restart"), overwrite);
+
+      err += readVal(inrec, String("freqframevalid"), freqFrameValid);
+      // startmodel parsing copied in SynthesisParamDeconv. Clean this up !!! 
+      if (inrec.isDefined("startmodel")) {
+        if (inrec.dataType("startmodel") == TpString) {
+          String onemodel;
+          err += readVal(inrec, String("startmodel"), onemodel);
+          if (onemodel.length() > 0) {
+            startModel.resize(1);
+            startModel[0] = onemodel;
+          } else {
+            startModel.resize();
+          }
+        } else if (inrec.dataType("startmodel") == TpArrayString ||
+                    inrec.dataType("startmodel") == TpArrayBool) {
+          err += readVal(inrec, String("startmodel"), startModel);
+        } else {
+          err += String("startmodel must be either a string(singleterm) or a list of strings(multiterm)\n");
+        }
+      }
+
+      err += readVal(inrec, String("nterms"), nTaylorTerms);
+      err += readVal(inrec, String("deconvolver"), deconvolver);
+
+      // Force nchan=1 for anything other than cube modes...
+      if (mode == "mfs") nchan = 1;
+      //read obslocation
+      if (inrec.isDefined("obslocation_rec")) {
+        String errorobs;
+        const Record obsrec = inrec.asRecord("obslocation_rec");
+        MeasureHolder mh;
+        if (!mh.fromRecord(errorobs, obsrec)) {
+          err += errorobs;
+        }
+        obslocation = mh.asMPosition();
+      }
+      err += verify(isSingleDish);
+    }
+    catch (AipsError &x) {
+      err = err + x.getMesg() + "\n";
+    }
+
+    if (err.length() > 0) throw(AipsError("Invalid Image Parameter set : " + err));
   }
 
   String SynthesisParamsImage::MDopToVelString(Record &rec)
   {
-    if( rec.isDefined("type") ) 
-      {
-        String measType;
-        String unit;
-        Double val = 0;
-        rec.get("type", measType);
-        if(measType=="doppler")
-          {
-            rec.get(String("refer"), mveltype);
-            Record dopRecord = rec.subRecord("m0");
-            String dopstr = recordQMToString(dopRecord);
-            //cerr<<"dopstr="<<dopstr<<endl;
-            MRadialVelocity::Types mvType;
-            //use input frame
-            qmframe = frame!=""? frame: "LSRK";
-            MRadialVelocity::getType(mvType, qmframe);
-            MDoppler::Types mdType;
-            MDoppler::getType(mdType, mveltype);
-            MDoppler dop(Quantity(val,unit), mdType);
-            MRadialVelocity mRadVel(MRadialVelocity::fromDoppler(dop, mvType));
-            Double velval = mRadVel.get("m/s").getValue();
-            return start = String::toString(velval) + String("m/s");
-          }
-        else
-          { return String("");}
+    if( rec.isDefined("type") ) {
+      String measType;
+      String unit;
+      Double val = 0;
+      rec.get("type", measType);
+      if(measType=="doppler") {
+        rec.get(String("refer"), mveltype);
+        Record dopRecord = rec.subRecord("m0");
+        String dopstr = recordQMToString(dopRecord);
+        //cerr<<"dopstr="<<dopstr<<endl;
+        MRadialVelocity::Types mvType;
+        //use input frame
+        qmframe = frame!=""? frame: "LSRK";
+        MRadialVelocity::getType(mvType, qmframe);
+        MDoppler::Types mdType;
+        MDoppler::getType(mdType, mveltype);
+        MDoppler dop(Quantity(val,unit), mdType);
+        MRadialVelocity mRadVel(MRadialVelocity::fromDoppler(dop, mvType));
+        Double velval = mRadVel.get("m/s").getValue();
+        return start = String::toString(velval) + String("m/s");
       }
       else { return String("");}
+    }
+    else { return String("");}
   }
 
   String SynthesisParamsImage::verify() const
   {
+    verify(False);
+  }
+
+  String SynthesisParamsImage::verify(const casacore::Bool isSingleDish) const
+  {
+    LogIO os;
     String err;
 
-    if( imageName=="" ) {err += "Please supply an image name\n";}
+    if(imageName=="") {err += "Please supply an image name\n";}
 
-    if( imsize.nelements() != 2 ){ err += "imsize must be a vector of 2 Ints\n"; }
-    if( cellsize.nelements() != 2 ) { err += "cellsize must be a vector of 2 Quantities\n"; }
-    if( cellsize[0].getValue() == 0.0 || cellsize[1].getValue() == 0.0 ) {
+    if(imsize.nelements() != 2){err += "imsize must be a vector of 2 Ints\n";}
+    if(cellsize.nelements() != 2) {err += "cellsize must be a vector of 2 Quantities\n";}
+    if(cellsize[0].getValue() == 0.0 || cellsize[1].getValue() == 0.0){
         err += "cellsize must be nonzero\n";
     }
 
@@ -2508,66 +2414,72 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    if( nchan>1 and nTaylorTerms>1 )
     //  {err += "Cannot have more than one channel with ntaylorterms>1\n";}
 
-    if( (mode=="mfs") && nchan>1 )
-      { err += "specmode=mfs cannot have nchan="+String::toString(nchan)+" (must be 1)\n";}
+    if((mode=="mfs") && nchan > 1){
+      err += "specmode=mfs cannot have nchan="+String::toString(nchan)+" (must be 1)\n";
+    }
 
-    if( ! stokes.matches("I") && ! stokes.matches("Q") && 
-	! stokes.matches("U") && ! stokes.matches("V") && 
-	! stokes.matches("RR") && ! stokes.matches("LL") && 
-	! stokes.matches("XX") && ! stokes.matches("YY") && 
-	! stokes.matches("IV") && ! stokes.matches("IQ") && 
-	! stokes.matches("RRLL") && ! stokes.matches("XXYY") &&
-	! stokes.matches("QU") && ! stokes.matches("UV") && 
-	! stokes.matches("IQU") && ! stokes.matches("IUV") && 
-	! stokes.matches("IQUV") ) 
-      { err += "Stokes " + stokes + " is an unsupported option \n";}
+    if(! stokes.matches("I") && ! stokes.matches("Q") && 
+       ! stokes.matches("U") && ! stokes.matches("V") && 
+       ! stokes.matches("RR") && ! stokes.matches("LL") && 
+       ! stokes.matches("XX") && ! stokes.matches("YY") && 
+       ! stokes.matches("IV") && ! stokes.matches("IQ") && 
+       ! stokes.matches("RRLL") && ! stokes.matches("XXYY") &&
+       ! stokes.matches("QU") && ! stokes.matches("UV") && 
+       ! stokes.matches("IQU") && ! stokes.matches("IUV") && 
+       ! stokes.matches("IQUV")){
+
+      err += "Stokes " + stokes + " is an unsupported option \n";
+    }
 
     ///    err += verifySpectralSetup();  
 
     // Allow only one starting model. No additions to be done.
-    if( startModel.nelements()>0 )
-      {
-	if( deconvolver!="mtmfs" ) {
+    if(startModel.nelements()>0){
+      if(deconvolver!="mtmfs"){
 
-	  if( startModel.nelements()!=1 ){err += String("Only one startmodel image is allowed.\n");}
-	  else
-	    {
-	      File fp( imageName+String(".model") );
-	      if( fp.exists() ) err += "Model " + imageName+".model exists, but a starting model of " + startModel[0] + " is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model so that it uses the new model specified in startmodel.";
-	    }
-	  }
-	else {// mtmfs
-	  File fp( imageName+String(".model.tt0") ); 
-	  if( fp.exists() ) 
-	    {err += "Model " + imageName+".model.tt* exists, but a starting model of ";
-	      for (uInt i=0;i<startModel.nelements();i++){ err += startModel[i] + ","; }
-	      err +=" is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model.tt* so that it uses the new model specified in startmodel";
-	    }
-	}
-
-	// Check that startmodel exists on disk !
-	for(uInt ss=0;ss<startModel.nelements();ss++)
-	  {
-	    File fp( startModel[ss] );
-	    if( ! fp.exists() ) {err += "Startmodel " + startModel[ss] + " cannot be found on disk.";}
-	  }
-
+        if( startModel.nelements()!=1 ){
+          err += String("Only one startmodel image is allowed.\n");
+        }
+        else{
+          File fp(imageName+String(".model"));
+          if(fp.exists()) err += "Model " + imageName+".model exists, but a starting model of " + startModel[0] + " is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model so that it uses the new model specified in startmodel.";
+        }
+      }
+      else{// mtmfs
+        File fp(imageName+String(".model.tt0")); 
+        if(fp.exists()){
+          err += "Model " + imageName+".model.tt* exists, but a starting model of ";
+          for (uInt i=0;i<startModel.nelements();i++){err += startModel[i] + ",";}
+          err +=" is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model.tt* so that it uses the new model specified in startmodel";
+        }
       }
 
-    
+      // Check that startmodel exists on disk !
+      for(uInt ss=0;ss<startModel.nelements();ss++){
+        File fp( startModel[ss] );
+        if(!fp.exists()){
+          err += "Startmodel " + startModel[ss] + " cannot be found on disk.";
+        }
+      }
+    }
+
     /// Check imsize for efficiency.
-    Int imxnew = SynthesisUtilMethods::getOptimumSize( imsize[0] );
-    Int imynew = SynthesisUtilMethods::getOptimumSize( imsize[1] );
-
-    if( imxnew != imsize[0]  || imynew != imsize[1] )
-      {
-	LogIO os( LogOrigin("SynthesisParamsImage","buildCoordinateSystem",WHERE) );
-	if( imxnew != imsize[0] ) {os << LogIO::WARN << "imsize with "+String::toString(imsize[0])+" pixels is not an efficient imagesize. Try "+String::toString(imxnew)+" instead." << LogIO::POST;}
-	if( imsize[0] != imsize[1] && imynew != imsize[1] ) {os << LogIO::WARN << "imsize with "+String::toString(imsize[1])+" pixels is not an efficient imagesize. Try "+String::toString(imynew)+" instead." << LogIO::POST;}
-	//err += "blah";
+    Int imxnew = SynthesisUtilMethods::getOptimumSize(imsize[0]);
+    Int imynew = SynthesisUtilMethods::getOptimumSize(imsize[1]);
+    if((imxnew != imsize[0] || imynew != imsize[1]) && isSingleDish == False){
+      LogIO os(LogOrigin("SynthesisParamsImage","fromRecord",WHERE));
+      if( imxnew != imsize[0] ) {
+        os << LogIO::WARN << "imsize with "+String::toString(imsize[0])+
+        " pixels is not an efficient imagesize. Try "+
+        String::toString(imxnew)+" instead." << LogIO::POST;
       }
-    
-	return err;
+      if( imsize[0] != imsize[1] && imynew != imsize[1] ){
+        os << LogIO::WARN << "imsize with "+String::toString(imsize[1])+
+        " pixels is not an efficient imagesize. Try "+
+        String::toString(imynew)+" instead." << LogIO::POST;
+      }
+    }
+    return err;
   }// verify()
 
   /*  
@@ -2623,9 +2535,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     nTaylorTerms=1;
     deconvolver="hogbom";
     ///csysRecord=Record();
-    //
-
-    
   }
 
   Record SynthesisParamsImage::toRecord() const
@@ -4000,38 +3909,44 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       err += readVal( inrec, String("vptable"), vpTable );
 
 
+
       // convert 'gridder' to 'ftmachine' and 'mtype'
       ftmachine = "gridft";
       mType = "default";
       if (gridder=="ft" || gridder=="gridft" || gridder=="standard") {
         ftmachine = "gridft";
       }
-
-      if ( (gridder=="widefield" || gridder=="wproject" || gridder=="wprojectft" ) &&
+      else if ( (gridder=="widefield" || gridder=="wproject" || gridder=="wprojectft" ) &&
            (wprojplanes>1 || wprojplanes==-1) ) {
         ftmachine = "wprojectft";
       }
         //facetting alone use gridft
-       else if( (gridder=="widefield" || gridder=="wproject" || gridder=="wprojectft" ) && (wprojplanes==1))
+      else if( (gridder=="widefield" || gridder=="wproject" || gridder=="wprojectft" ) && (wprojplanes==1))
           {ftmachine=="gridft";}
       
-      if (gridder=="ftmosaic" || gridder=="mosaicft" || gridder=="mosaic" ) {
+      else if (gridder=="ftmosaic" || gridder=="mosaicft" || gridder=="mosaic" ) {
         ftmachine = "mosaicft";
       }
 
-      if (gridder=="imagemosaic") {
+      else if (gridder=="imagemosaic") {
         mType = "imagemosaic";
         if (wprojplanes>1 || wprojplanes==-1) {
           ftmachine = "wprojectft";
         }
       }
 
-      if (gridder=="awproject" || gridder=="awprojectft" || gridder=="awp") {
+      else if (gridder=="awproject" || gridder=="awprojectft" || gridder=="awp") {
         ftmachine = "awprojectft";
       }
 
-      if (gridder=="singledish") {
+      else if (gridder=="singledish") {
+
         ftmachine = "sd";
+      }
+      else{
+        ftmachine=gridder;
+        ftmachine.downcase();
+        
       }
 
       String deconvolver;
@@ -4094,7 +4009,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       err += verify();
 
-    } catch(AipsError &x) {
+       } catch(AipsError &x) {
       err = err + x.getMesg() + "\n";
     }
 
@@ -4112,12 +4027,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Valid other params per FTM type, etc... ( check about nterms>1 )
 
 
+
     if ( imageName == "" ) {
       err += "Please supply an image name\n";
     }
+
     if( (ftmachine != "gridft") && (ftmachine != "wprojectft") && 
 	(ftmachine != "mosaicft") && (ftmachine.at(0,3) != "awp") && 
-	(ftmachine != "mawprojectft") && (ftmachine != "protoft") &&
+	(ftmachine != "mawprojectft")  &&
 	(ftmachine != "sd"))
      {
       err += "Invalid ftmachine name. Must be one of"

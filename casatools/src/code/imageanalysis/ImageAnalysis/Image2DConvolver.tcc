@@ -936,7 +936,7 @@ uint Image2DConvolver<T>::_sizeOfGaussian(
 ) const {
 // +/- 5sigma is a volume error of less than 6e-5%
 
-   double sigma = width / sqrt(double(8.0) * C::ln2);
+   double sigma = width / sqrt(double(8.0) * M_LN2);
    return  (int(nSigma*sigma + 0.5) + 1) * 2;
 }
 
@@ -989,7 +989,7 @@ template <class T> void Image2DConvolver<T>::_fillGaussian(
    uint n1 = pixels.shape()(0);
    uint n2 = pixels.shape()(1);
    AlwaysAssert(n1==n2,casacore::AipsError);
-   positionAngle += C::pi_2;        // +y -> -x
+   positionAngle += M_PI_2;        // +y -> -x
    casacore::Gaussian2D<double> g2d(height, xCentre, yCentre, majorAxis,
                ratio, positionAngle);
    maxVal = -1.0e30;

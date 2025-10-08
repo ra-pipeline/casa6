@@ -3,6 +3,7 @@
 *.swp
 *.swo
 #
+build/
 /casainit.csh
 /casainit.sh
 casa5/code.cproject

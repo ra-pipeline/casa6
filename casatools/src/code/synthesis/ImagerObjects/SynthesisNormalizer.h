@@ -35,9 +35,9 @@
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/measures/Measures/MDirection.h>
 
-#include<synthesis/ImagerObjects/SDAlgorithmBase.h>
-#include<synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
-#include<synthesis/ImagerObjects/SDMaskHandler.h>
+#include <synthesis/ImagerObjects/SDAlgorithmBase.h>
+#include <synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
+#include <synthesis/ImagerObjects/SDMaskHandler.h>
 #include <synthesis/ImagerObjects/SIMinorCycleController.h>
 
 #include <synthesis/ImagerObjects/SIImageStore.h>
@@ -77,10 +77,12 @@ class SynthesisNormalizer
   // Copy out model to all pieces. Currently a No-Op.
   void scatterModel();
 
-  // Gather all part gridded weights and add them up.
+  // Gather all part gridded weights and add them up and store some 
+  // Briggs weighting factors in miscinfo
   void gatherWeightDensity();
   // Scatter summed gridded weights to all parts
-  void scatterWeightDensity();
+  // return the disk name if it exists of the sum gridded weights
+  string scatterWeightDensity();
 
   std::shared_ptr<SIImageStore> getImageStore();
   void setImageStore( SIImageStore* imstore );
@@ -92,12 +94,13 @@ class SynthesisNormalizer
   void makePSFBeamset();
   void divideModelByWeight();
   void multiplyModelByWeight();
+  void divideWeightBySumWt();
 
   void normalizePrimaryBeam();
 
 protected:
 
- // Normalize. This can later change to be more general, i.e. used for PB-correction too...
+  // Normalize. This can later change to be more general, i.e. used for PB-correction too...
   // Check if images exist on disk and are all the same shape
   casacore::Bool setupImagesOnDisk();
   casacore::Bool doImagesExist( casacore::String imagename );
@@ -108,6 +111,8 @@ protected:
                                            casacore::Bool useweightimage );
 
   void setPsfFromOneFacet();
+  //Merge the imageinfo from the part image weightdensities to the gathered weight density
+  void mergeWeightDensityInfo(casacore::Record &finalIminfo, const casacore::Record &partIminfo);
 
   /////////////// Member Objects
 
@@ -130,6 +135,8 @@ protected:
   casacore::String itsUseBeam;
 
   casacore::Float itsPsfcutoff;
+
+  casacore::Bool itsIsSingleDish;
 
 };
 

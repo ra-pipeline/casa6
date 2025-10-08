@@ -17,9 +17,10 @@ Allows the user to manually set scan intents
         </param>
         
         <param name="intent" type="string">
-<shortdescription>String to add to intents</shortdescription>
+<shortdescription>list of intent strings to add to intents</shortdescription>
 <description>
     select intent to add
+    The list of strings will be combined into an intent string to be added
 </description>
                 <value/>
         </param>

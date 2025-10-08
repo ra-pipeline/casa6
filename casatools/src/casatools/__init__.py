@@ -39,6 +39,7 @@ __all__ = [ "ctsys", "version", "version_string"
             'synthesisimager',
             'componentlist',
             'spectralline',
+            'wvr'
           ]
 from .image import image
 from .logsink import logsink
@@ -58,6 +59,7 @@ from .synthesisimstore import synthesisimstore
 from .miriadfiller import miriadfiller
 from .ms import ms
 from .vpmanager import vpmanager
+from .wvr import wvr
 from .synthesisdeconvolver import synthesisdeconvolver
 from .vlafiller import vlafiller
 from .sakura import sakura
@@ -82,7 +84,7 @@ from .utils import utils as __utils
 import os as __os
 import sys as __sys
 from casaconfig import get_data_info, do_auto_updates, config
-from casaconfig import UnsetMeasurespath, AutoUpdatesNotAllowed, BadLock, BadReadme, NoReadme, RemoteError
+from casaconfig import UnsetMeasurespath, AutoUpdatesNotAllowed, BadLock, BadReadme, NoReadme, RemoteError, NoNetwork
 # useful to use here
 from casaconfig.private.print_log_messages import print_log_messages
 
@@ -164,6 +166,13 @@ except NoReadme as exc:
     msgs.append('If the IERSeop2000 table is found in datapth then casatools will import.')
     msgs.append('')
     # print this
+    user_verbose = 2
+    config_except = exc
+
+except NoNetwork as exc:
+    msgs.append('')
+    msgs.append('No data or measures updates could be done because there is no network connection.')
+    # print it, this is ONLY reraised if the IERSeop2000 table is not found so it's clearer what the root cause likely was.
     user_verbose = 2
     config_except = exc
 
@@ -278,8 +287,8 @@ from .coercetype import coerce as __coerce
 
 __coerce.set_ctsys(ctsys)         ## used to locate files from a partial path
 
-def version( ): return list(ctsys.toolversion( ))
-def version_string( ): return ctsys.toolversion_string( )
+def version( ): return list(ctsys.version( ))
+def version_string( ): return ctsys.version_string( )
 
 import atexit as __atexit
 __atexit.register(ctsys.shutdown) ## c++ shutdown

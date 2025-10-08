@@ -8,7 +8,7 @@ import inspect
 from collections import deque,defaultdict
 from collections import OrderedDict
 
-from casatasks import casalog, flagdata
+from casatasks import casalog
 from casatools import table,quanta,ms,agentflagger
 from .parallel.parallel_task_helper import ParallelTaskHelper
 
@@ -1744,14 +1744,14 @@ def evaluateFlagParameters(pardict, pars):
         It raises an exception if any parameter or type of value do not match.
 
     """
-    from casatasks import flagdata
+    from casatasks.flagdata import flagdata as flagdata_function
 
     # Make a deepcopy of flagdata parameters dictionary for modification
     fpars = copy.deepcopy(pars)
 
     # Get the defaults of each parameter 
     for par in fpars.keys():
-        fpars[par] = get_task_arg_default(flagdata, par)
+        fpars[par] = get_task_arg_default(flagdata_function, par)
 
     # Define the parameters that don't go in an input list in flagdata
     removepars = ['vis','inpfile','flagbackup','tbuff','cmdreason','savepars','outfile',
