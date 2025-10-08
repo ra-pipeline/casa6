@@ -1448,7 +1448,6 @@ class test_importfitsidi(unittest.TestCase):
                     retValue['success']=False
                     retValue['error_msgs']=retValue['error_msgs']+msname+' incorrect RADESYS'
             _ia.close()
->>>>>>> master
 
     def test13(self):
         '''fitsidi-import: Test mount types'''
@@ -1524,7 +1523,6 @@ class test_importfitsidi(unittest.TestCase):
                 retValue['success']=False
                 retValue['error_msgs']=retValue['error_msgs']+'Check of table '+name+' failed'
 
-                
         self.assertTrue(retValue['success'])
 
 
