@@ -773,8 +773,8 @@ def write_pccor_table(msname, sol_times, metadata_dict, vis_delay_dict, pccor_ca
                     else:
                         extra_delay = - vis_delays[corrs[i_pol]]['mb_delay']
                         vis_delay = vis_delays[corrs[i_pol]]['sb_delays'][spw_key]['sb_delay']
-                        n_twopi = round((-vis_delay - pc_delays[i_pol]) / pc_delta_freq[i_pol])
-                        delay = pc_delays[i_pol] + n_twopi*pc_delta_freq[i_pol]
+                        n_twopi = round((-vis_delay - pc_delays[i_pol]) * pc_delta_freq[i_pol])
+                        delay = pc_delays[i_pol] + n_twopi / pc_delta_freq[i_pol]
 
                     if cable_correction:
                         extra_delay += cable_delay
