@@ -2127,9 +2127,6 @@ def plotbandpass(caltable='', antenna='', field='', spw='', yaxis='amp',
        antennasToPlot = np.intersect1d(uniqueAntennaIds,antlist)
     else:
        antennasToPlot = uniqueAntennaIds
-    if (len(antennasToPlot) < 2 and overlayAntennas):
-        print("More than 1 antenna is required for overlay='antenna'.")
-        return()
     casalogPost(debug,"antennasToPlot = %s" % (str(antennasToPlot)))
 
     # Parse the field string to emulate plotms

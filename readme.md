@@ -1,4 +1,4 @@
-# CASA 
+# CASA
 
 This repository contains the sources of the [CASA](https://casa.nrao.edu/) package.
 
@@ -104,7 +104,7 @@ What follows is the detailed instructions to install the prerequisites for all t
 
 #### Installing prerequisites in RHEL 8 equivalent (tested on RHEL 8.5 and RockyLinux 8\)
 
-Note: on RHEL8.5 powertools is provided by: 
+Note: on RHEL8.5 powertools is provided by:
 
     codeready-builder-for-rhel-8-x86_64-rpms                                 Red Hat CodeReady Linux Builder for RHEL 8 x86_64 (RPMs)
 
@@ -118,15 +118,15 @@ Run as root or as a used with sudo rights the following commands:
     $ dnf install -y dnf-plugins-core
     $ dnf config-manager --set-enabled powertools
 
-    # Packages needed for casacore development 
+    # Packages needed for casacore development
     $ sudo dnf -y install git cmake gcc-c++ gcc-gfortran gtest-devel ccache readline-devel ncurses-devel blas-devel lapack-devel cfitsio-devel fftw-devel wcslib-devel python38 python38-devel python38-numpy flex bison tar curl
 
     # Packages needed for libsakura development
     $ sudo dnf -y install eigen3-devel fftw-devel
 
-    # Additional packages needed for casa development 
+    # Additional packages needed for casa development
     $ dnf -y install java-1.?.0-openjdk-devel chrpath python38-wheel python38-numpy swig pkgconf-pkg-config xerces-c-devel libxml2-devel libxslt-devel gsl-devel sqlite-devel wcslib-devel openmpi-devel xorg-x11-server-Xvfb
- 
+
     # Set python 3.8 as the default python
     $ sudo alternatives --set python /usr/bin/python3.8
     $ sudo alternatives --set python3 /usr/bin/python3.8
@@ -143,20 +143,20 @@ Run as root or as a used with sudo rights the following commands:
 
 Run as root or as a used with sudo rights the following commands:
 ```
-    # Packages needed for casacore development 
+    # Packages needed for casacore development
     $ sudo dnf -y install git cmake gcc-c++ gcc-gfortran gtest-devel ccache readline-devel ncurses-devel blas-devel lapack-devel cfitsio-devel fftw-devel wcslib-devel python3 python3-devel python3-numpy python-unversioned-command flex bison tar curl
 
     # Packages needed for libsakura development
     $ sudo dnf -y install eigen3-devel fftw-devel
 
-    # Additional packages needed for casa development 
+    # Additional packages needed for casa development
     $ sudo dnf -y install java-*-openjdk-devel chrpath perl-File-Fetch python3-scipy python3-matplotlib python3-certifi python3-pytest-xvfb python3-pytest python3-wheel python3-build python3-numpy swig pkgconf-pkg-config xerces-c-devel libxml2-devel libxslt-devel gsl-devel sqlite-devel protobuf-compiler grpc grpc-devel grpc-plugins wcslib-devel openmpi-devel xorg-x11-server-Xvfb redhat-lsb-core patchelf ImageMagick
 ```
 #### Installing prerequisites in Ubuntu  (tested only in Ubuntu 22.04)
 
 Run as root or as a used with sudo rights the following commands:
 ```
-    # Packages needed for casacore development 
+    # Packages needed for casacore development
     $ sudo apt -y install git g++ cmake gfortran libreadline-dev libncurses5-dev libblas-dev liblapack-dev libfftw3-dev libcfitsio-dev wcslib-dev python3-numpy python-is-python3 flex bison tar curl
 
     # Packages needed for libsakura development

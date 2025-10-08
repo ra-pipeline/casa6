@@ -148,12 +148,12 @@ class SIImageStore
 			  casacore::Bool addpsf, casacore::Bool addresidual, casacore::Bool addweight, casacore::Bool adddensity );
 
   ///// Normalizers
-  virtual void dividePSFByWeight(const casacore::Float pblimit=casacore::C::minfloat);
-  virtual void normalizePrimaryBeam(const casacore::Float pblimit=casacore::C::minfloat);
-  virtual void divideResidualByWeight(const casacore::Float pblimit=casacore::C::minfloat, const casacore::String normtype="flatnoise");
-  virtual void divideResidualByWeightSD(const casacore::Float pblimit=casacore::C::minfloat);
-  virtual void divideModelByWeight(const casacore::Float pblimit=casacore::C::minfloat, const casacore::String normtype="flatnoise");
-  virtual void multiplyModelByWeight(const casacore::Float pblimit=casacore::C::minfloat, const casacore::String normtype="flatnoise");
+  virtual void dividePSFByWeight(const casacore::Float pblimit=FLT_MIN);
+  virtual void normalizePrimaryBeam(const casacore::Float pblimit=FLT_MIN);
+  virtual void divideResidualByWeight(const casacore::Float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
+  virtual void divideResidualByWeightSD(const casacore::Float pblimit=FLT_MIN);
+  virtual void divideModelByWeight(const casacore::Float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
+  virtual void multiplyModelByWeight(const casacore::Float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
   virtual void divideWeightBySumwt();
   /// Other
   virtual casacore::Bool releaseLocks();
