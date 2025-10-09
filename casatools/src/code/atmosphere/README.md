@@ -2,8 +2,9 @@
 # ATM sources in the CASA repository
 
 This directory contains the source code of the ATM ("Atmospheric transmission at microwaves") library.
-This is the code underlying the `atmosphere` CASA tool:
+This is the code underlying the `atmosphere` CASA tool and is also used in the `simulator` tool:
    https://casadocs.readthedocs.io/en/stable/api/tt/casatools.atmosphere.html
+   https://casadocs.readthedocs.io/en/stable/api/tt/casatools.simulator.html
 
 The ATM sources found in the CASA repository are a copy of the upstream sources from the ALMA software
 repository. The upstream ATM sources live inside the ALMA TelCal subsystem sources:
@@ -16,8 +17,9 @@ repository is to bring to CASA the updates from the `TelCal/.../ATM` sources whe
 Occasionally, some change in the ATM sources originate from the CASA repository and are brought to the
 upstream ATM repository (see for example CAS-13993).
 
-In CAS tickets, the components more directly related to the ATM library are `atmosphere` and `sdatmcor`.
-PlotMS also uses the ATM library.
+In CAS tickets, the components more directly related to the ATM library are `atmosphere`, `sdatmcor`,
+and the simulation components (`simalma`, `simanalyze`, `simobserve`, which use the `simulator` tool).
+PlotMS and the tasks `plotbandbass` and `plotweather` also use the ATM library.
 This JIRA query: https://open-jira.nrao.edu/issues/?jql=project%20%3D%20CAS%20AND%20component%20%3D%20atmosphere
 can be used to find ATM related CAS tickets.
 
