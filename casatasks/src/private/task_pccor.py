@@ -297,8 +297,6 @@ def get_scan_times(msname):
         scan_times.append([np.nanmin(times[scan_sel]),
                            np.nanmax(times[scan_sel])])
         unq_fields = np.unique(field_ids[scan_sel])
-        if unq_fields.shape[0] != 1:
-            print(unq_fields)
         fields.append(unq_fields[0])
 
     ms_scan_times = {
@@ -1121,11 +1119,9 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     if ff_table is None:
         raise Exception('Rough fringe fit version not yet implemented')
     else:
-        ff_data = get_delay_from_ff_table(ff_table, sol_times, metadata)
+        ff_data = time_function(get_delay_from_ff_table, (ff_table, sol_times, metadata))
 
-    output_dict = align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, scan_times)
+    output_dict = time_function(align_all_pc_delays_to_ff_solution, (metadata, pc_data, ff_data, scan_times))
 
-    # Writing to cal table step here
-    create_pccor_caltable(vis, metadata, output_dict, pccor_caltable)
-    print_dict(output_dict, godeep=True)
+    time_function(create_pccor_caltable, (vis, metadata, output_dict, pccor_caltable))
     return output_dict
