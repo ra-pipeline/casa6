@@ -447,6 +447,125 @@ def get_meta_data(msname, sol_times, user_refant):
     return pc_dict
 
 
+def get_metadata_2(msname, user_refant):
+    tb_obj.open(msname + '/ANTENNA')
+    ant_names = tb_obj.getcol('NAME')
+    ant_id = np.arange(ant_names.shape[0])
+    tb_obj.close()
+
+    tb_obj.open(msname + '/SPECTRAL_WINDOW')
+    freq_axes = tb_obj.getcol('CHAN_FREQ')
+    chan_width = tb_obj.getcol('CHAN_WIDTH')
+    ref_frequencies = tb_obj.getcol('REF_FREQUENCY')
+    tot_bandwidth = tb_obj.getcol('TOTAL_BANDWIDTH')
+    spw_id = np.arange(ref_frequencies.shape[0])
+    tb_obj.close()
+
+    tb_obj.open(msname + '/POLARIZATION')
+    pol_ids = tb_obj.getcol('CORR_TYPE')
+    tb_obj.close()
+
+    # Here add antenna parsing
+    ant_list = ant_id
+
+    # Here add spw parsing
+    spw_list = spw_id
+
+    try:
+        refant_id = int(user_refant)
+    except ValueError:
+        try:
+            refant_id = ant_id[ant_names == user_refant.upper()][0]
+        except IndexError:
+            raise Exception(f'Cannot recover {user_refant} as an antenna name or index')
+
+    if refant_id not in ant_list:
+        raise Exception(f'Cannot recover {user_refant} as a valid antenna index')
+    else:
+        process_list = ant_list.tolist()
+        process_list.remove(refant_id)
+
+    metadata_dict = {
+        'ant_list': ant_list,
+        'spw_list': spw_list,
+        'process_list': process_list,
+        'n_spw': spw_id.shape[0],
+        'n_ant': ant_id.shape[0],
+        'antenna_names': ant_names,
+        'refant_id': refant_id,
+        'refant_key': f'ant_{ant_names[refant_id]}',
+        'correlation_axis': np.squeeze(pol_str[pol_ids])
+    }
+
+    for i_spw in spw_list:
+        freq_axis = freq_axes[:, i_spw]
+        ref_freq = ref_frequencies[i_spw]
+        chanbw = chan_width[0, i_spw]  # This assumes all channels are equal within an IF, reasonable?
+        closest_chan = np.argmin(np.abs(freq_axis - ref_freq))
+        ref_chan = closest_chan + (freq_axis[closest_chan] - ref_freq) / chanbw
+
+        spw_key = get_spw_key(i_spw)
+        metadata_dict[spw_key] = {
+            'frequency_axis': freq_axis,
+            'reference_frequency': ref_freq,
+            'reference_channel': ref_chan,
+            'total_bandwidth': tot_bandwidth[i_spw],
+            'channel_width': chanbw
+        }
+    return metadata_dict
+
+
+def get_ant_key(i_ant, ant_names):
+    return f'ant_{ant_names[i_ant]}'
+
+def get_spw_key(i_spw):
+    return f'spw_{i_spw}'
+
+
+def get_pulse_cal_data_2(msname, metadata):
+    tb_obj.open(msname + '/PHASE_CAL')
+    ant_id = tb_obj.getcol('ANTENNA_ID')
+    spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
+    pc_times = tb_obj.getcol('TIME')
+    tone_freq = tb_obj.getcol('TONE_FREQUENCY')  # [n_pol, n_tone, n_row]
+    phase_cal = tb_obj.getcol('PHASE_CAL')  # [n_pol, n_tone, n_row]
+    cable_cal = tb_obj.getcol('CABLE_CAL')  # [n_row]
+    tb_obj.close()
+
+    pc_dict = {
+        'n_pol': tone_freq.shape[0],
+        'n_tones': tone_freq.shape[1],
+    }
+
+    for i_ant in metadata['ant_list']:
+        ant_dict = {}
+        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        ant_selection = ant_id == i_ant
+        for i_spw in metadata['spw_list']:
+            spw_key = get_spw_key(i_spw)
+            spw_selection = spw_id == i_spw
+            full_selection = np.logical_and(spw_selection, ant_selection)
+            phases = np.angle(phase_cal[:, :, full_selection])
+            these_tones = tone_freq[:, :, full_selection]
+            # assumes largest and smallest frequency are last and first tone respectively
+            delta_phase = phases[:, -1, :] - phases[:, 0, :]
+            delta_freq = these_tones[:, -1, :] - these_tones[:, 0, :]
+            delays = delta_phase / delta_freq / twopi
+
+            ant_dict[spw_key] = {
+                'time': pc_times[full_selection],
+                'phase': phases,
+                'amplitude': np.absolute(phase_cal[:, :, full_selection]),
+                'tone': these_tones,
+                'cable_cal': cable_cal[full_selection],
+                'delay': delays
+            }
+        pc_dict[ant_key] = ant_dict
+
+    return pc_dict
+
+
+
 def get_ddi_for_spw(msname, spw):
     tb_obj.open(msname + '/DATA_DESCRIPTION')
     spwd_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
@@ -807,7 +926,7 @@ def write_pccor_table(msname, sol_times, metadata_dict, vis_delay_dict, pccor_ca
     tb_obj.close()
 
 
-def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
+def pccor_old(vis, ff_table, start_time, duration, refant, pccor_caltable):
     # msname = 'BM303W.ms'
     # start_time = '2011/09/16/21:36:00'
     # duration = 60
@@ -841,3 +960,17 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     # write_pccor_caltable(vis, pccor_dict, pccor_caltable)
     # return pccor_dict
     return metadata_dict
+
+
+def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
+    sol_times = time_function(get_solution_times, (start_time, duration))
+    scan_times = time_function(get_scan_times, [vis])
+    metadata = time_function(get_metadata_2, (vis, refant))
+    pc_data = time_function(get_pulse_cal_data_2, (vis, metadata))
+
+    if ff_table is None:
+        raise Exception('Rough fringe fit not yet implemented')
+    else:
+
+
+
