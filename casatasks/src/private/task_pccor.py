@@ -565,6 +565,67 @@ def get_pulse_cal_data_2(msname, metadata):
     return pc_dict
 
 
+def print_array(array, name):
+    print(f'{name}: {array.shape}, {array.dtype}')
+    print(array)
+
+
+def get_delay_from_ff_table(ff_table, sol_times, metadata):
+    tb_obj.open(ff_table)
+    ant1 = tb_obj.getcol('ANTENNA1')
+    ant2 = tb_obj.getcol('ANTENNA2')  # should be =refant
+    times = tb_obj.getcol('TIME')
+    spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
+    ff_solution = tb_obj.getcol('FPARAM')
+    tb_obj.close()
+    tb_obj.open(f'{ff_table}/SPECTRAL_WINDOW')
+    freqs = tb_obj.getcol('CHAN_FREQ')[0, :]  # mpc solution frequencies (1 per spw)
+    tb_obj.close()
+
+    ant_names = metadata["antenna_names"]
+
+    # Ref ant checks
+    ff_refant = np.unique(ant2)
+    if ff_refant.shape[0] > 1:
+        raise Exception('Multiple reference antennas not supported in fringe fit table')
+    ff_refant = ff_refant[0]
+    if ff_refant != metadata['refant_id']:
+        raise Exception(f'Different reference antenna between pccor ({ant_names[metadata["refant_id"]]}) and '
+                        f'fringe fit data ({ant_names[ff_refant]})')
+    # Time check
+    unq_times = np.unique(times)
+    valid_times = np.logical_and(unq_times > sol_times['start'], unq_times <= sol_times['end'])
+    if np.sum(valid_times) < 0:
+        raise Exception('Fringe fit solutions not available for specified times')
+
+    print_array(ff_solution, 'ff solution all')
+    ff_data = {}
+    for i_ant in metadata['ant_list']:
+        ant_key = get_ant_key(i_ant, ant_names)
+        ant_dict = {}
+        for i_spw in metadata['spw_list']:
+            spw_key = get_spw_key(i_spw)
+            selection = np.logical_and(ant1 == i_ant, spw_id == i_spw)
+            selected_time = times[selection]
+            this_solution = ff_solution[:, 0, selection]
+            if selected_time.shape[0] != 1:
+                raise Exception('Expected a single fringe fit solution for the time interval')
+
+            # Delay in Fringe fit table is in nanosec
+            ff_delay = 1e-9 * this_solution[1::4, 0]
+            ff_phase = this_solution[0::4, 0]
+
+            ant_dict[spw_key] = {
+                'frequency': freqs[i_spw], # scalar
+                'time': selected_time, # [n_time]
+                'phase': ff_phase,  # [n_pol]
+                'delay': ff_delay,  # [n_pol]
+            }
+
+        ff_data[ant_key] = ant_dict
+
+    return ff_data
+
 
 def get_ddi_for_spw(msname, spw):
     tb_obj.open(msname + '/DATA_DESCRIPTION')
@@ -971,6 +1032,6 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     if ff_table is None:
         raise Exception('Rough fringe fit not yet implemented')
     else:
-
+        ff_delay = get_delay_from_ff_table(ff_table, sol_times, metadata)
 
 
