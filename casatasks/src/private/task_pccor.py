@@ -567,7 +567,7 @@ def estimate_delays_fft_lstsq(vis, chan_width, padding_factor=2):
     return fitted_amp, fitted_phase, fitted_delay
 
 
-def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msname):
+def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msname, accepted_correlations=('RR', 'LL')):
     ant_name = metadata_dict["antenna_names"][i_ant]
     ant_key = f'ant_{ant_name}'
     print(f'Processing antenna: {ant_name}')
@@ -597,11 +597,12 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
     n_all_tones = 2 * metadata_dict['spw_list'].shape[0]
 
     vis_delay_dict = {}
-
-    # Estimate singleband and multiband delays
+    # Estimate single band and multiband delays
     for i_corr, correlation in enumerate(corr_axis):
         tone_axis = np.zeros(n_all_tones)
         phasor_axis = np.zeros(n_all_tones, dtype=complex)
+        if correlation not in accepted_correlations:
+            continue
 
         if correlation[0] == 'R':
             i_pol_ant = 0
@@ -612,7 +613,7 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
         else:
             i_pol_refant = 1
 
-        spw_delay_dict = {}
+        corr_delays = {}
         j_spw = 0
         for i_spw in metadata_dict['spw_list']:
             spw_key = f'spw_{i_spw}'
@@ -627,9 +628,9 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
             pc_refant_phase = metadata_dict[spw_key][refant_key]['phase']
 
             ssb_amp, ssb_zero_phase, ssb_delay = estimate_delays_fft_lstsq(time_avg_vis[spw_key][i_corr, :], chan_width)
-            spw_delay_dict[spw_key] = {
-                'zero_phase': ssb_zero_phase,
-                'sb_delay': ssb_delay
+            corr_delays[spw_key] = {
+                'phase': ssb_zero_phase,
+                'delay': ssb_delay
             }
 
             # First Tone:
@@ -658,13 +659,11 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
         for i_spw in metadata_dict['spw_list']:
             spw_key = f'spw_{i_spw}'
             pc_refant_delay = metadata_dict[spw_key][refant_key]['pc_2_tones_delay']
-            spw_delay_dict[spw_key]['sb_delay'] += pc_refant_delay[i_pol_refant] - multiband_delay
+            corr_delays[spw_key]['delay'] += pc_refant_delay[i_pol_refant] - multiband_delay
 
         # Correct sb delays for multiband delay before exiting
-        vis_delay_dict[correlation] = {
-            'mb_delay': multiband_delay,
-            'sb_delays': spw_delay_dict
-        }
+        corr_delays['mb_delay'] = multiband_delay
+        vis_delay_dict[correlation] = corr_delays
     return vis_delay_dict
 
 
@@ -772,7 +771,7 @@ def write_pccor_table(msname, sol_times, metadata_dict, vis_delay_dict, pccor_ca
                         extra_delay = 0
                     else:
                         extra_delay = - vis_delays[corrs[i_pol]]['mb_delay']
-                        vis_delay = vis_delays[corrs[i_pol]]['sb_delays'][spw_key]['sb_delay']
+                        vis_delay = vis_delays[corrs[i_pol]][spw_key]['delay']
                         n_twopi = round((-vis_delay - pc_delays[i_pol]) * pc_delta_freq[i_pol])
                         delay = pc_delays[i_pol] + n_twopi / pc_delta_freq[i_pol]
 
