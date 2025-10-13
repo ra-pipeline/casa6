@@ -289,15 +289,24 @@ def get_scan_times(msname):
     field_ids = tb_obj.getcol('FIELD_ID')
     tb_obj.close()
 
-    unq_scans = np.unique(scans)
-    scan_times = []
-    fields = []
-    for i_scan, scan in enumerate(unq_scans):
-        scan_sel = scans == scan
-        scan_times.append([np.nanmin(times[scan_sel]),
-                           np.nanmax(times[scan_sel])])
-        unq_fields = np.unique(field_ids[scan_sel])
-        fields.append(unq_fields[0])
+    scan = 0
+    ltimes = []
+    lfields = []
+    lscans = []
+    for i_vis in range(times.shape[0]):
+        if scans[i_vis] != scan:
+            scan = scans[i_vis]
+            ltimes.append(times[i_vis])
+            lfields.append(field_ids[i_vis])
+            lscans.append(scan)
+
+    fields = np.array(lfields)
+    unq_scans = np.array(lscans)
+    scan_times = np.zeros((unq_scans.shape[0],2))
+
+    scan_times[:, 0] = ltimes
+    scan_times[0:-1, 1] = scan_times[1:, 0]
+    scan_times[-1, -1] = times[-1]
 
     ms_scan_times = {
         "scans": unq_scans,
@@ -660,13 +669,15 @@ def align_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data):
     # Scans and field Ids need to be properly filled
     scans = np.zeros_like(times)
     field_id = np.zeros_like(times)
+    for i_time, atime in enumerate(times):
+        scans[i_time], field_id[i_time] = get_scan_and_field_for_time(atime, scan_times)
 
     out_dict = {
-        'time': times, # [n_time]
-        'scan': scans, # [n_time]
-        'field_id': field_id, # [n_time]
-        'phase': final_phase, # [n_pol, n_time]
-        'delay': final_delay, # [n_pol, n_time]
+        'time': times,  # [n_time]
+        'scan': scans,  # [n_time]
+        'field_id': field_id,  # [n_time]
+        'phase': final_phase,  # [n_pol, n_time]
+        'delay': final_delay,  # [n_pol, n_time]
     }
     return out_dict
 
