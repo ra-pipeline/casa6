@@ -206,7 +206,8 @@ def estimate_delays_fft_lstsq(vis, chan_width, padding_factor=2):
     return fitted_amp, fitted_phase, fitted_delay
 
 
-def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msname, accepted_correlations=('RR', 'LL')):
+def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msname,
+                                            accepted_correlations=('RR', 'LL')):
     ant_name = metadata_dict["antenna_names"][i_ant]
     ant_key = f'ant_{ant_name}'
     print(f'Processing antenna: {ant_name}')
@@ -384,7 +385,7 @@ def get_scan_times(msname):
 
     fields = np.array(lfields)
     unq_scans = np.array(lscans)
-    scan_times = np.zeros((unq_scans.shape[0],2))
+    scan_times = np.zeros((unq_scans.shape[0], 2))
 
     scan_times[:, 0] = ltimes
     scan_times[0:-1, 1] = scan_times[1:, 0]
@@ -398,7 +399,7 @@ def get_scan_times(msname):
     return ms_scan_times
 
 
-def get_metadata_2(msname, user_refant):
+def get_metadata(msname, user_refant):
     tb_obj.open(msname + '/ANTENNA')
     ant_names = tb_obj.getcol('NAME')
     ant_id = np.arange(ant_names.shape[0])
@@ -474,7 +475,7 @@ def get_spw_key(i_spw):
     return f'spw_{i_spw}'
 
 
-def get_pulse_cal_data_2(msname, metadata, sol_times):
+def get_pulse_cal_data(msname, metadata, sol_times):
     tb_obj.open(msname + '/PHASE_CAL')
     ant_id = tb_obj.getcol('ANTENNA_ID')
     spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
@@ -513,14 +514,14 @@ def get_pulse_cal_data_2(msname, metadata, sol_times):
             sol_phases = np.angle(np.mean(complex_data[:, :, time_selection], axis=2))
 
             ant_dict[spw_key] = {
-                'time': times, # [n_times]
-                'phase': phases, # [n_pol, n_tone, n_times]
-                'amplitude': np.absolute(complex_data), # [n_pol, n_tone, n_times]
-                'tone': these_tones, # [n_pol, n_tone, n_times]
-                'cable_cal': cable_cal[full_selection], # [n_times]
-                'delay': delays, # [n_pol, n_times]
-                'solution_phase': sol_phases, # [n_pol, n_tone]
-                'solution_delay': sol_delay # [n_pol]
+                'time': times,  # [n_times]
+                'phase': phases,  # [n_pol, n_tone, n_times]
+                'amplitude': np.absolute(complex_data),  # [n_pol, n_tone, n_times]
+                'tone': these_tones,  # [n_pol, n_tone, n_times]
+                'cable_cal': cable_cal[full_selection],  # [n_times]
+                'delay': delays,  # [n_pol, n_times]
+                'solution_phase': sol_phases,  # [n_pol, n_tone]
+                'solution_delay': sol_delay  # [n_pol]
             }
         pc_dict[ant_key] = ant_dict
 
@@ -572,8 +573,8 @@ def get_delay_from_ff_table(ff_table, sol_times, metadata):
             ff_phase = this_solution[0::4, 0]
 
             ant_dict[spw_key] = {
-                'frequency': freqs[i_spw], # scalar
-                'time': selected_time, # [n_time]
+                'frequency': freqs[i_spw],  # scalar
+                'time': selected_time,  # [n_time]
                 'phase': ff_phase,  # [n_pol]
                 'delay': ff_delay,  # [n_pol]
             }
@@ -591,14 +592,14 @@ def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, scan_times, c
         ant_dict = {}
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
-            ant_dict[spw_key] = align_ant_spw_to_ff_selection(pc_data[ant_key][spw_key], ff_data[ant_key][spw_key],
-                                                              scan_times, pc_data[refant_key][spw_key],
-                                                              cablecal_correction)
+            ant_dict[spw_key] = align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key], ff_data[ant_key][spw_key],
+                                                                  scan_times, pc_data[refant_key][spw_key],
+                                                                  cablecal_correction)
         exit_dict[ant_key] = ant_dict
     return exit_dict
 
 
-def align_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data, cablecal_correction):
+def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data, cablecal_correction):
     ff_freq = ff_data['frequency']
     tone1_freq = pc_data['tone'][:, 0, :]
     delta_freq = ff_freq - tone1_freq
@@ -642,7 +643,7 @@ def create_pccor_caltable(msname, metadata, output_dict, cal_table_name):
             out_data = output_dict[ant_key][spw_key]
             ntimes = out_data['time'].shape[0]
 
-            fpar = np.zeros((8,1, ntimes))
+            fpar = np.zeros((8, 1, ntimes))
             snr = np.full_like(fpar, 999.0)
             weight = np.ones_like(fpar)
             flags = np.zeros_like(fpar, dtype=bool)
@@ -670,7 +671,7 @@ def create_pccor_caltable(msname, metadata, output_dict, cal_table_name):
 
 
 def get_solution_times(start_time, duration):
-    # solution is assumed to be in seconds for the time being
+    # duration is assumed to be in seconds for the time being
     me = measures()
     t0 = me.epoch('UTC', start_time)
     t0_sec = t0['m0']['value'] * day
@@ -685,8 +686,8 @@ def get_solution_times(start_time, duration):
 def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable, cablecal_correction):
     sol_times = time_function(get_solution_times, (start_time, duration))
     scan_times = time_function(get_scan_times, [vis])
-    metadata = time_function(get_metadata_2, (vis, refant))
-    pc_data = time_function(get_pulse_cal_data_2, (vis, metadata, sol_times))
+    metadata = time_function(get_metadata, (vis, refant))
+    pc_data = time_function(get_pulse_cal_data, (vis, metadata, sol_times))
 
     if ff_table is None:
         raise Exception('Rough fringe fit version not yet implemented')
