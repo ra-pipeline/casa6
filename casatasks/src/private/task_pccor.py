@@ -525,6 +525,7 @@ def get_metadata_2(msname, user_refant):
 def get_ant_key(i_ant, ant_names):
     return f'ant_{ant_names[i_ant]}'
 
+
 def get_spw_key(i_spw):
     return f'spw_{i_spw}'
 
@@ -537,6 +538,7 @@ def get_pulse_cal_data_2(msname, metadata, sol_times):
     tone_freq = tb_obj.getcol('TONE_FREQUENCY')  # [n_pol, n_tone, n_row]
     phase_cal = tb_obj.getcol('PHASE_CAL')  # [n_pol, n_tone, n_row]
     cable_cal = tb_obj.getcol('CABLE_CAL')  # [n_row]
+    print_array(np.unique(cable_cal), 'cable cal')
     tb_obj.close()
 
     pc_dict = {
@@ -642,7 +644,7 @@ def get_delay_from_ff_table(ff_table, sol_times, metadata):
     return ff_data
 
 
-def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, scan_times):
+def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, scan_times, cablecal_correction):
     exit_dict = {}
     refant_key = metadata['refant_key']
     for i_ant in metadata['ant_list']:
@@ -651,18 +653,21 @@ def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, scan_times):
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
             ant_dict[spw_key] = align_ant_spw_to_ff_selection(pc_data[ant_key][spw_key], ff_data[ant_key][spw_key],
-                                                              scan_times, pc_data[refant_key][spw_key])
+                                                              scan_times, pc_data[refant_key][spw_key],
+                                                              cablecal_correction)
         exit_dict[ant_key] = ant_dict
     return exit_dict
 
 
-def align_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data):
+def align_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data, cablecal_correction):
     ff_freq = ff_data['frequency']
     tone1_freq = pc_data['tone'][:, 0, :]
     delta_freq = ff_freq - tone1_freq
 
     final_delay = pc_data['delay'] + ff_data['delay'][:, np.newaxis] - (pc_data['solution_delay'][:, np.newaxis] -
                                                                         refant_pc_data['solution_delay'][:, np.newaxis])
+    if cablecal_correction:
+        final_delay += pc_data['cable_cal']
     final_phase = pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay
 
     times = pc_data['time']
@@ -1121,7 +1126,7 @@ def pccor_old(vis, ff_table, start_time, duration, refant, pccor_caltable):
     return metadata_dict
 
 
-def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
+def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable, cablecal_correction):
     sol_times = time_function(get_solution_times, (start_time, duration))
     scan_times = time_function(get_scan_times, [vis])
     metadata = time_function(get_metadata_2, (vis, refant))
@@ -1132,7 +1137,8 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable):
     else:
         ff_data = time_function(get_delay_from_ff_table, (ff_table, sol_times, metadata))
 
-    output_dict = time_function(align_all_pc_delays_to_ff_solution, (metadata, pc_data, ff_data, scan_times))
+    output_dict = time_function(align_all_pc_delays_to_ff_solution, (metadata, pc_data, ff_data, scan_times,
+                                                                     cablecal_correction))
 
     time_function(create_pccor_caltable, (vis, metadata, output_dict, pccor_caltable))
     return output_dict

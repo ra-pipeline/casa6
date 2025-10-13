@@ -36,6 +36,13 @@
                 <description>Caltable to store pccor corrections</description>
                 <value/>
             </param>
+            <param type="any" name="cablecal_correction">
+                <shortdescription>Add cable delay to pulse cal delays?</shortdescription>
+                <description>Add cable delay to pulse cal delays?
+                    Default: False
+                    Options: False|True
+                </description>
+            </param>
         </input>
         <example>
             To be filled
