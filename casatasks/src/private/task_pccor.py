@@ -127,7 +127,7 @@ def get_visibilities(msname, sol_times, antenna, refant, spw):
     return vis_dict
 
 
-def estimate_delays_fft_lstsq(vis, chan_width, padding_factor=2):
+def rough_one_spw_fringe_fit(vis, chan_width, padding_factor=2):
     """
     Based on AIPS's AFRFI.FOR
     :param vis: complex visibilities array, Assumes single corr
@@ -267,7 +267,7 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
             pc_phase = pc_data['phase']
             pc_refant_phase = metadata_dict[spw_key][refant_key]['phase']
 
-            ssb_amp, ssb_zero_phase, ssb_delay = estimate_delays_fft_lstsq(time_avg_vis[spw_key][i_corr, :], chan_width)
+            ssb_amp, ssb_zero_phase, ssb_delay = rough_one_spw_fringe_fit(time_avg_vis[spw_key][i_corr, :], chan_width)
             corr_delays[spw_key] = {
                 'phase': ssb_zero_phase,
                 'delay': ssb_delay
@@ -305,6 +305,53 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
         corr_delays['mb_delay'] = multiband_delay
         vis_delay_dict[correlation] = corr_delays
     return vis_delay_dict
+
+
+def estimate_phase_and_delays_from_visibilities(msname, metadata, sol_times):
+    # Assumes we are working with VLBA data
+    accepted_correlations = ['RR', 'LL']
+    corr_axis = metadata['correlation_axis']
+
+    ff_data = {}
+    for i_ant in metadata['ant_list']:
+        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        ant_dict = {}
+        for i_spw in metadata['spw_list']:
+            spw_key = get_spw_key(i_spw)
+            vis_data = get_visibilities(msname, sol_times, i_ant, metadata['refant_id'], i_spw)
+            if vis_data['weight'].ndim == 2:
+                weights = np.zeros_like(vis_data['vis'])
+                weights[:, :, :] = vis_data['weight'][:, np.newaxis, :]
+            elif vis_data['weight'].ndim == 3:
+                weights = vis_data['weight']
+            else:
+                vis_shape = vis_data["vis"].shape
+                wei_shape = [vis_shape[0], vis_shape[2]]
+                raise Exception(f'Unexpected weight shape, expected {vis_shape} or '
+                                f'{wei_shape} got {vis_data["weight"].shape}')
+            time_avg_vis = np.average(vis_data['vis'], weights=weights, axis=2)
+            ref_freq = metadata[spw_key]['reference_frequency']
+            chan_width = metadata[spw_key]['channel_width']
+            phase = np.zeros(2)
+            delay = np.zeros(2)
+            for i_corr, correlation in enumerate(corr_axis):
+                if correlation not in accepted_correlations:
+                    continue
+                if correlation[0] == 'R':
+                    i_pol = 0
+                else:
+                    i_pol = 1
+                _, phase[i_pol], delay[i_pol] = rough_one_spw_fringe_fit(time_avg_vis[i_corr, :], chan_width)
+
+
+            ant_dict[spw_key] = {
+                'frequency': ref_freq,  # scalar
+                'time': sol_times['start'],  # [n_time]
+                'phase': phase,  # [n_pol]
+                'delay': delay,  # [n_pol]
+            }
+        ff_data[ant_key] = ant_dict
+    return ff_data
 
 
 def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
@@ -483,7 +530,6 @@ def get_pulse_cal_data(msname, metadata, sol_times):
     tone_freq = tb_obj.getcol('TONE_FREQUENCY')  # [n_pol, n_tone, n_row]
     phase_cal = tb_obj.getcol('PHASE_CAL')  # [n_pol, n_tone, n_row]
     cable_cal = tb_obj.getcol('CABLE_CAL')  # [n_row]
-    print_array(np.unique(cable_cal), 'cable cal')
     tb_obj.close()
 
     pc_dict = {
@@ -689,8 +735,8 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable, cablecal_
     metadata = time_function(get_metadata, (vis, refant))
     pc_data = time_function(get_pulse_cal_data, (vis, metadata, sol_times))
 
-    if ff_table is None:
-        raise Exception('Rough fringe fit version not yet implemented')
+    if ff_table == 'none':
+        ff_data = time_function(estimate_phase_and_delays_from_visibilities, (vis, metadata, sol_times))
     else:
         ff_data = time_function(get_delay_from_ff_table, (ff_table, sol_times, metadata))
 
