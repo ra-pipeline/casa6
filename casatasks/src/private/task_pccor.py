@@ -669,6 +669,12 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
         'field_id': field_id,  # [n_time]
         'phase': final_phase,  # [n_pol, n_time]
         'delay': final_delay,  # [n_pol, n_time]
+        'ff_phase': ff_data['phase'],  # [n_pol]
+        'ff_delay': ff_data['delay'],  # [n_pol]
+        'pc_mean_phase': pc_data['solution_phase'],  # [n_pol, n_tone]
+        'pc_mean_delay': pc_data['solution_delay'],  # [n_pol]
+        'pc_refant_phase': refant_pc_data['solution_phase'],  # [n_pol, n_tone]
+        'pc_refant_delay': refant_pc_data['solution_delay'],  # [n_pol]
     }
     return out_dict
 
