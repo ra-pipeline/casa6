@@ -11,7 +11,7 @@
                 <description>Name of input visibility file (MS)</description>
                 <value/>
             </param>
-            <param type="path" name="ff_table" mustexist="true">
+            <param type="string" name="ff_table" mustexist="true">
                 <shortdescription>Name of reference Fringe fit table</shortdescription>
                 <description>Name of reference Fringe fit table</description>
                 <value/>
@@ -36,12 +36,13 @@
                 <description>Caltable to store pccor corrections</description>
                 <value/>
             </param>
-            <param type="any" name="cablecal_correction">
+            <param type="bool" name="cablecal_correction">
                 <shortdescription>Add cable delay to pulse cal delays?</shortdescription>
                 <description>Add cable delay to pulse cal delays?
                     Default: False
                     Options: False|True
                 </description>
+                <value>False</value>
             </param>
         </input>
         <example>
