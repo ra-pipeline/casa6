@@ -900,25 +900,41 @@ def simobserve(
                          dishdiameter=diam.tolist(),
                          mount=[mounttype], antname=antnames, padname=padnames, 
                          coordsystem='global', referencelocation=posobs)
+
             if str.upper(telescopename).find('VLA') >= 0:
-                sm.setspwindow(spwname=fband, freq=qa.tos(model_start),
-                               deltafreq=qa.tos(model_width),
-                               freqresolution=qa.tos(model_width),
-                               nchannels=model_nchan, refcode=outframe,
-                               stokes='RR LL')
-                sm.setfeed(mode='perfect R L',pol=[''])
+
+                thepol = ['RR', 'RL', 'LR', 'LL']
+                perfect = 'perfect R L'
+                
             else:
-                sm.setspwindow(spwname=fband, freq=qa.tos(model_start),
-                               deltafreq=qa.tos(model_width),
-                               freqresolution=qa.tos(model_width), 
-                               nchannels=model_nchan, refcode=outframe,
-                               stokes='XX YY')
-                sm.setfeed(mode='perfect X Y',pol=[''])
+
+                thepol = ['XX', 'XY', 'YX', 'YY']
+                perfect = 'perfect X Y'
+                
+            if leakage > 0.:
+                msg(" Simulating FULL-STOKES.",
+                    origin='simobserve')
+                thestokes = ' '.join(thepol)
+            else:
+                thestokes = thepol[0]+' '+thepol[3]
+                    
+            sm.setspwindow(spwname=fband, freq=qa.tos(model_start),
+                           deltafreq=qa.tos(model_width),
+                           freqresolution=qa.tos(model_width),
+                           nchannels=model_nchan, refcode=outframe,
+                           stokes=thestokes)
+
+            if leakage > 0.:                    
+                sm.setfeed(mode='list', pol=thepol)
+            else:
+                sm.setfeed(mode=perfect, pol=thepol)
 
             if verbose: 
                 msg(" spectral window set at %s" % qa.tos(model_specrefval),
                     origin='simobserve')
-                sm.setlimits(shadowlimit=0.01, elevationlimit='10deg')
+
+            sm.setlimits(shadowlimit=0.01, elevationlimit='10deg')
+
             if uvmode:
                 sm.setauto(0.0)
             else: #Single-dish
