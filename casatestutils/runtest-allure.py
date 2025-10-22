@@ -1092,7 +1092,7 @@ if __name__ == "__main__":
     parser.add_argument("-f", "--file",nargs='?', type=argparse.FileType('r'),help='run the tests defined in an ASCII file <list>; one test per line')
 
     # Component Arguments
-    parser.add_argument("-e","--mapfile", nargs='?', type=argparse.FileType('r'), help='Component to test map file', required=False)
+    parser.add_argument("-e","--mapfile", help='Component to test map file', required=False)
     parser.add_argument("-b","--branch", help='JIRA Branch for test repository checkouts', required=False)
     parser.add_argument("--merge_target", help='JIRA Branch for test repository merge', required=False)
 
@@ -1131,7 +1131,7 @@ if __name__ == "__main__":
         print("cachedir: " + cachedir)
 
     if args.mapfile is not None:
-        component_to_test_map = json.load(args.mapfile)
+        component_to_test_map = json.load(open(args.mapfile))
     else:
         try:
             import casatestutils as _;
@@ -1151,7 +1151,7 @@ if __name__ == "__main__":
 
         if not args.bamboo:
             if args.mapfile is not None:
-                component_to_test_map = json.load(args.mapfile)
+                component_to_test_map = json.load(open(args.mapfile))
             else:
                 try:
                     import casatestutils as _;
