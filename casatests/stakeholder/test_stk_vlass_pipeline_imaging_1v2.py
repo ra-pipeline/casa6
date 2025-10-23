@@ -134,7 +134,7 @@ from datetime import datetime
 from casatools import imager, ctsys
 from casatasks import casalog, impbcor, imdev, imhead, imsubimage, imstat, immath
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
-from casatestutils.stakeholder import StkUnitTest
+from casatestutils.stakeholder import StakeholderTestBase
 from casatestutils import generate_weblog
 from casatestutils import add_to_dict
 from casatestutils import stats_dict
@@ -152,7 +152,7 @@ test_dict = {}
 
 ##############################################
 ##############################################
-class test_j1302(StkUnitTest):
+class test_j1302(StakeholderTestBase):
 
     def setUp(self):
         super().setUp()
@@ -170,7 +170,7 @@ class test_j1302(StkUnitTest):
         if not cache_partial_results:
             self.delData() 
         
-    # move delData in StkUnitTest here
+    # move delData in StakeholderTestBase here
     def delData(self):
         """ Clean up generated data. """
         # clean up files listed in self.vis, self.imgs, and
@@ -991,7 +991,7 @@ class test_j1302(StkUnitTest):
 
 ##############################################
 ##############################################
-class test_j1927(StkUnitTest):
+class test_j1927(StakeholderTestBase):
 
     def setUp(self):
         super().setUp()
@@ -1009,7 +1009,7 @@ class test_j1927(StkUnitTest):
         if not cache_partial_results:
             self.delData() 
 
-    # move delData in StkUnitTest here
+    # move delData in StakeholderTestBase here
     def delData(self):
         """ Clean up generated data. """
         # clean up files listed in self.vis, self.imgs, and

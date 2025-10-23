@@ -12,6 +12,7 @@ from casatools import image as _ia
 from casatasks import casalog, tclean
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 from casatestutils.imagerhelpers import TestHelpers
+from casatestutils import plotutils
 
 cache_partial_results = False if ('CACHE_PARTIAL_RESULTS' not in os.environ) else os.environ['CACHE_PARTIAL_RESULTS']
 cache_partial_results = True if str(cache_partial_results).lower() in ['1', 'true'] else False
@@ -33,7 +34,7 @@ def _copy_file_or_dir(src, dst):
 #    else:
 #        os.remove(filename)
 
-class StkUnitTest(unittest.TestCase):
+class StakeholderTestBase(unittest.TestCase):
     """ Adds some stakeholder test specific extensions to the general unit test class """
 
     @classmethod
@@ -583,8 +584,7 @@ class StkUnitTest(unittest.TestCase):
 
         imgname = image+'.moment8.png' if (imgname is None) else imgname+'.png'
         immoments(imagename = image, moments = 8, outfile = image+'.moment8')
-        imview(raster={'file': image+'.moment8', 'range': range_list, 'scaling': scaling}, out = {'file': imgname})
-        subprocess.call('mogrify -trim '+imgname, shell=True)
+        plotutils.plot_image(image, imtype=".moment8", trim=True, pixrange=range_list)
         self.mom8_images.append(imgname)
 
     def filter_runtclean_parameters(self, runtclean_parameters, common_args):
