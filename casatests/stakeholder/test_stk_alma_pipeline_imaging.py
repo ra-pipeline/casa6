@@ -102,6 +102,7 @@ from casatestutils import generate_weblog
 from casatestutils import add_to_dict
 from casatestutils import stats_dict
 from casatestutils.stakeholder import almastktestutils
+from casatestutils import plotutils
 
 from casatools import ctsys, image
 from casatasks import tclean, immoments#, imview
@@ -482,9 +483,7 @@ class test_tclean_base(unittest.TestCase):
             weblog
         """
         immoments(imagename = image, moments = 8, outfile = image+'.moment8')
-        imview(raster={'file': image+'.moment8', 'range': range_list}, \
-            out = {'file': image+'.moment8.png'})
-        subprocess.call('mogrify -trim '+image+'.moment8.png', shell=True)
+        plotutils.plot_image(image, imtype=".moment8", trim=True, pixrange=range_list)
 
     def mom_creator(self, image, moment, stokes, axis, range_list, outfile):
         """ function that takes an image with stokes and axis specfication 
