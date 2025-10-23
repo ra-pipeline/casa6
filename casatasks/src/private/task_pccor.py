@@ -127,7 +127,7 @@ def get_visibilities(msname, sol_times, antenna, refant, spw):
     return vis_dict
 
 
-def rough_one_spw_fringe_fit(vis, chan_width, padding_factor=2):
+def rough_one_spw_fringe_fit(vis, chan_width, padding_factor=10):
     """
     Based on AIPS's AFRFI.FOR
     :param vis: complex visibilities array, Assumes single corr
@@ -343,7 +343,6 @@ def estimate_phase_and_delays_from_visibilities(msname, metadata, sol_times):
                     i_pol = 1
                 _, phase[i_pol], delay[i_pol] = rough_one_spw_fringe_fit(time_avg_vis[i_corr, :], chan_width)
 
-
             ant_dict[spw_key] = {
                 'frequency': ref_freq,  # scalar
                 'time': sol_times['start'],  # [n_time]
@@ -351,6 +350,20 @@ def estimate_phase_and_delays_from_visibilities(msname, metadata, sol_times):
                 'delay': delay,  # [n_pol]
             }
         ff_data[ant_key] = ant_dict
+
+    # REFERENCE PHASE AND DELAYS TO REFANT
+    refant_key = metadata["refant_key"]
+    refant_dict = ff_data[refant_key]
+
+    for i_ant in metadata['ant_list']:
+        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        for i_spw in metadata['spw_list']:
+            spw_key = get_spw_key(i_spw)
+
+            ff_data[ant_key][spw_key]['delay'] -= refant_dict[spw_key]['delay']
+            ff_data[ant_key][spw_key]['phase']  = phase_wrapping(ff_data[ant_key][spw_key]['phase'] -
+                                                                 refant_dict[spw_key]['phase'])
+
     return ff_data
 
 
@@ -654,7 +667,7 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
                                                                         refant_pc_data['solution_delay'][:, np.newaxis])
     if cablecal_correction:
         final_delay += pc_data['cable_cal']
-    final_phase = pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay
+    final_phase = phase_wrapping(pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay)
 
     times = pc_data['time']
     # Scans and field Ids need to be properly filled
