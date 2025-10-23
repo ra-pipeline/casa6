@@ -186,6 +186,7 @@ scripts/task_sdcal.py
 scripts/task_sdfit.py
 scripts/task_sdfixscan.py
 scripts/task_sdgaincal.py
+scripts/task_sdimaging.py
 scripts/task_sdintimaging.py
 scripts/task_tsdimaging.py
 scripts/task_sdpolaverage.py

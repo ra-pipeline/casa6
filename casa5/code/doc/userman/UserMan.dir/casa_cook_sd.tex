@@ -549,7 +549,7 @@ assume that the observation was performed at 115.27 GHz on the
 $^{12}\mathrm{CO}(J=1-0)$ line, on a target with field ID=0 and SPW=9.
 
 \begin{verbatim}
-CASA <#>: tsdimaging(infile = 'foo.combined.ms',
+CASA <#>: sdimaging(infile = 'foo.combined.ms',
                     field=0, spw=9,
                     specunit='MHz', restfreq='115271.204MHz',
                     dochannelmap=True,
@@ -2434,6 +2434,8 @@ reduction activities.  The list currently includes:
 
 \item {\bf sdgrid} --- convolve map data onto regularly spaced grid
 
+\item {\bf sdimaging} --- create an image from the total power or spectral data
+
 \item {\bf sdlist} --- print a summary of a SD dataset
 
 \item {\bf sdmath} --- do simple arithmetic for SD spectra 
@@ -2453,11 +2455,9 @@ catalog data
 
 \item {\bf msmoments} --- compute moments from spectral data
 
-\item {\bf tsdimaging} --- create an image from the total power or spectral data
-
 \end{itemize}
 
-All of the SDtasks, except  those related to imaging  ({\tt sdtpimaging}, {\tt tsdimaging}, and {\tt sdimprocess}), 
+All of the SDtasks, except  those related to imaging  ({\tt sdtpimaging}, {\tt sdimaging}, and {\tt sdimprocess}), 
 work from a file on disk rather than from
 a scantable in memory as the ASAP toolkit does (see 
 \S~\ref{section:sd.asap}).  Inside the tasks we invoke a call
@@ -2534,7 +2534,7 @@ with updated flag information.
 
 Limited total power data analysis functionality is available through 
 the task {\tt sdtpimaging}. A single dish image data cube can be created
-using  {\tt tsdimaging}, which also handles total power imaging.
+using  {\tt sdimaging}, which also handles total power imaging.
 These tasks directly access the Measurement Set without converting it to scantable format.
 The {\tt sdimprocess} is intended to remove the 'scanning noise' from single dish
 images by either the 'Basket-Weaving' or 'Pressed-out' methods.
@@ -4740,7 +4740,7 @@ respectively. Currently, channel averaged value will be plotted.
 Reference: Mangum, et al. 2007, A\&A, 474, 679-687 
 
 
-\subsubsection{{\tt tsdimaging}}
+\subsubsection{{\tt sdimaging}}
 \label{section:sd.sdtasks.tasks.sdimaging}
 
 List of parameter changes in CASA 4.2:
@@ -4860,7 +4860,7 @@ pointingcolumn -- pointing data column to use
 
 DESCRIPTION:
 
-Task {\tt tsdimaging} create an image from input single-dish data.
+Task {\tt sdimaging} create an image from input single-dish data.
 The input can be either total power and spectral data. Currently,
 this task directly accesses the Measurement Set data only because of 
 the data access efficiency. So it differs from other single-dish 
@@ -5923,7 +5923,7 @@ imaging can be specified by using gridfunction. Available options are
   J}_1 \left( \frac{\pi x}{c} \right) / \left(\frac{\pi x}{c} \right)
 $ with a first order Bessel function ${\rm J}_1$. Sub-parameters for
 convolution functions cannot be specified in this task. To customize
-your convolution function, please do imaging using tsdimaging task or
+your convolution function, please do imaging using sdimaging task or
 imager tool.
 
 \subsubsection{{\tt sdimprocess}}

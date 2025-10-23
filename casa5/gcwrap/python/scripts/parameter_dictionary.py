@@ -74,7 +74,7 @@ class par(str):
 	def antenna():
 		""" 
                 antenna -- Select data by antenna/baseline
-                default: 0 for tsdimaging, '' (means all) for the other tasks
+                default: 0 for sdimaging, '' (means all) for the other tasks
                 Non-negative integers are assumed to be antenna indices, and
                 anything else is taken as an antenna name.
 
@@ -92,7 +92,7 @@ class par(str):
                                            EVLA antennas ea03, ea12, or ea17
 
                 ---
-                (for single dish tasks)
+                (for single dish tasks except for sdimaging)
                 antenna -- antenna name or id (only effective for MS input)
                            antenna selection syntax doesn't work since current
                            single dish tasks is not able to handle multiple
@@ -345,7 +345,7 @@ class par(str):
 	@staticmethod
 	def cell():
 		"""
-		(for tsdimaging)
+		(for sdimaging)
 		cell -- x and y cell size. default unit arcmin.
 		default: ['1.0arcmin', '1.0arcmin']
 		example: cell=['0.2arcmin', '0.2arcmin']
@@ -828,7 +828,7 @@ class par(str):
 		"""
 		field -- Select field using field id(s) or field name(s).
 		        [run listobs to obtain the list ids or names]
-	        default: 0  (for tsdimaging)
+	        default: 0  (for sdimaging)
 		         '' = all fields (for the other ASAP tasks)
 			 
 	        If field string is a non-negative integer, it is assumed a field index
@@ -1842,7 +1842,7 @@ class par(str):
 
 		----------------------------------------------------
 
-		(for mosaic, tsdimaging, widefield)
+		(for mosaic, sdimaging, widefield)
 		nchan -- number of channels (planes) in output image
 		default: 1
 		"""
@@ -2633,7 +2633,7 @@ class par(str):
 	@staticmethod
 	def spw():
 		"""
-		(for tsdimaging)
+		(for sdimaging)
 		spw -- spectral window id
                 default: 0
                 example: 1

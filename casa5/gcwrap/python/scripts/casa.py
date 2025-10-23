@@ -248,6 +248,7 @@ from sdcal import  sdcal
 from sdfit import  sdfit
 from sdfixscan import  sdfixscan
 from sdgaincal import  sdgaincal
+from sdimaging import  sdimaging
 from sdsidebandsplit import  sdsidebandsplit
 from sdsmooth import  sdsmooth
 from setjy import  setjy

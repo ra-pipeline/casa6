@@ -1951,6 +1951,16 @@
             "comment":"DEFAULT"
         },
         {
+            "testScript":"test_sdimaging",
+            "testType":"casatasks",
+            "maintainer":"Takeshi Nakazato",
+            "maintainerEmail":"takeshi.nakazato@nao.ac.jp",
+            "testOptions":[],
+            "testGroup":["Imaging","sdimaging"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_sdm_fromms",
             "testType":"casatools",
             "maintainer":"Bob Garwood",

@@ -129,6 +129,7 @@ test_sdcal                      takeshi.nakazato@nao.ac.jp
 test_sdfit                      wataru.kawasaki@nao.ac.jp
 test_sdfixscan                  takeshi.nakazato@nao.ac.jp
 test_sdgaincal                  takeshi.nakazato@nao.ac.jp
+test_sdimaging                  takeshi.nakazato@nao.ac.jp
 test_tsdimaging                 takeshi.nakazato@nao.ac.jp
 test_sdpolaverage               wataru.kawasaki@nao.ac.jp
 test_sdsidebandsplit            kana.sugi@nao.ac.jp
