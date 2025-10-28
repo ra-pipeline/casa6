@@ -492,15 +492,22 @@ namespace casac {
                         */
                         range  = consumer.consume(numPolProducts);
                     }
-                    unsigned int k = 0;
+                    unsigned int k = 0;   // index in MSFlagsCell
                     for (unsigned int i = 0; i < spw.numSpectralPoint(); i++){
-                        unsigned int kk = 0;
+                        unsigned int kk_pol_bdf = 0;   // to track pol index in the BDF
                         for (const FLAGSTYPE* p = range.first; p != range.second; p++){
-                            MSFlagsCell[k] = flagEval(*p) ; k++;
+                            MSFlagsCell[k] = flagEval(*p);
                             if (ddebug && *p) cout << *p << ":" << (short) flagEval(*p) << " ";
-                            kk++;
-                            if ((flagsCellNumPolProducts == 4) && sameAntenna && ( kk == 1 )) { // If we are in a case like XX XY YX, don't forget to repeat the value of index 1 .
-                                MSFlagsCell[k] =  MSFlagsCell[k-1]; k++;
+
+                            k++;
+                            kk_pol_bdf++;
+                            if ((flagsCellNumPolProducts == 4) && sameAntenna && (kk_pol_bdf == 2)) {
+                                // When cross-correlations (crossData) has 4 pols, auto-correlations
+                                // (autoData) has 3 pols, to save the redundant YX == XY (see ICT-25329, etc.).
+                                // If we are in a case like "XX XY YY" (in BDF) => "XX XY YX YY" (in MS),
+                                // copy/repeat the value of (MS pol) index 1 into 2 (cross-hands).
+                                MSFlagsCell[k] =  MSFlagsCell[k-1];
+                                k++;
                             }
                         }
                     }
