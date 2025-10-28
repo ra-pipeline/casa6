@@ -699,40 +699,62 @@ def create_pccor_caltable(msname, metadata, output_dict, cal_table_name):
     cb.createcaltable(cal_table_name, 'Float', 'Fringe Jones', True)
     cb.close()
 
-    refant_id = metadata['refant_id']
-    startrow = 0
-    tb_obj.open(cal_table_name, nomodify=False)
+    key_list = ['time', 'delay', 'phase', 'scan', 'field_id', 'antenna', 'spw_id']
+    unordered_dict = {}
+    for key in key_list:
+        unordered_dict[key] = []
+
     for i_ant in metadata['ant_list']:
         ant_key = get_ant_key(i_ant, metadata['antenna_names'])
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
             out_data = output_dict[ant_key][spw_key]
-            ntimes = out_data['time'].shape[0]
+            for key in key_list:
+                if key == 'antenna':
+                    unordered_dict[key].append(np.full_like(out_data['time'], i_ant, dtype=int))
+                elif key == 'spw_id':
+                    unordered_dict[key].append(np.full_like(out_data['time'], i_spw, dtype=int))
+                else:
+                    unordered_dict[key].append(out_data[key])
 
-            fpar = np.zeros((8, 1, ntimes))
-            snr = np.full_like(fpar, 999.0)
-            weight = np.ones_like(fpar)
-            flags = np.zeros_like(fpar, dtype=bool)
+    for key in key_list:
+        if unordered_dict[key][0].ndim == 2:
+            unordered_dict[key] = np.concatenate(unordered_dict[key], axis=1)
+        else:
+            unordered_dict[key] = np.concatenate(unordered_dict[key])
 
-            # Phase
-            fpar[0::4, 0, :] = out_data['phase'][:, :]
-            # Delay in nanosec in table
-            fpar[1::4, 0, :] = out_data['delay'][:, :] / 1e-9
+    sorted_order = np.lexsort((unordered_dict['antenna'], unordered_dict['spw_id'], unordered_dict['time']))
+    sorted_time = unordered_dict['time'][sorted_order]
+    sorted_spw_id = unordered_dict['spw_id'][sorted_order]
+    sorted_antenna = unordered_dict['antenna'][sorted_order]
+    sorted_field_id = unordered_dict['field_id'][sorted_order]
+    sorted_scan = unordered_dict['scan'][sorted_order]
+    refant_id = metadata['refant_id']
 
-            tb_obj.addrows(ntimes)
-            tb_obj.putcol('TIME', out_data['time'], startrow, ntimes)
-            tb_obj.putcol('SPECTRAL_WINDOW_ID', [i_spw] * ntimes, startrow, ntimes)
-            tb_obj.putcol('ANTENNA1', [i_ant] * ntimes, startrow, ntimes)
-            tb_obj.putcol('ANTENNA2', [refant_id] * ntimes, startrow, ntimes)
-            tb_obj.putcol('FIELD_ID', out_data['field_id'], startrow, ntimes)
-            tb_obj.putcol('OBSERVATION_ID', [0] * ntimes, startrow, ntimes)
-            tb_obj.putcol('SCAN_NUMBER', out_data['scan'], startrow, ntimes)
-            tb_obj.putcol('SNR', snr, startrow, ntimes)
-            tb_obj.putcol('WEIGHT', weight, startrow, ntimes)
-            tb_obj.putcol('FLAG', flags, startrow, ntimes)
-            tb_obj.putcol('FPARAM', fpar, startrow, ntimes)
-            startrow += ntimes
+    n_times = sorted_time.shape[0]
+    n_pol = 2
+    fparam = np.zeros((8, 1, n_times))
+    for i_pol in range(n_pol):
+        fparam[4 * i_pol, 0, :] = unordered_dict['phase'][i_pol, sorted_order]
+        fparam[4 * i_pol + 1, 0, :] = unordered_dict['delay'][i_pol, sorted_order] * 1e9
 
+    snr = np.full_like(fparam, 999.0)
+    weight = np.ones_like(fparam)
+    flags = np.zeros_like(fparam)
+
+    tb_obj.open(cal_table_name, nomodify=False)
+    tb_obj.addrows(n_times)
+    tb_obj.putcol('TIME', sorted_time)
+    tb_obj.putcol('SPECTRAL_WINDOW_ID', sorted_spw_id)
+    tb_obj.putcol('ANTENNA1', sorted_antenna)
+    tb_obj.putcol('ANTENNA2', [refant_id] * n_times)
+    tb_obj.putcol('FIELD_ID', sorted_field_id)
+    tb_obj.putcol('OBSERVATION_ID', [0] * n_times)
+    tb_obj.putcol('SCAN_NUMBER', sorted_scan)
+    tb_obj.putcol('SNR', snr)
+    tb_obj.putcol('WEIGHT', weight)
+    tb_obj.putcol('FLAG', flags)
+    tb_obj.putcol('FPARAM', fparam)
     tb_obj.close()
 
 
