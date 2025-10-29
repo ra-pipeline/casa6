@@ -421,6 +421,48 @@ def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
 #########################################################
 # Current implementation
 #########################################################
+def execute_casa_fringefit(metadata, sol_times):
+    msname = metadata['msname']
+    ff_tbl_name = msname+'.mpc'
+    ff_args = (
+        msname,  # msname parameter
+        ff_tbl_name,  # Output cal table name
+        '',  # Field
+        '',  # spw
+        '',  # intent
+        True,  # selectdata
+        '2011/09/16/21:36:00~21:37:00',  # timerange
+        '',  # uvrange
+        '',  # antenna
+        '177',  # scan
+        '',  # observation
+        '',  # msselect
+        'inf',  # solint
+        '',  # combine
+        metadata['refant_id'],  # refant
+        3.0,  # minsnr
+        True,  # zerorates
+        True,  # globalsolve
+        100,  # niter
+        [-1e6, 1e6],  # delaywindow
+        [-1e6, 1e6],  # ratewindow
+        False,  # append
+        False,  # corrdepflags
+        'none',  # corrcomb
+        False,  # docallib
+        '',  # callib
+        '',  # gaintable
+        '',  # gainfield
+        '',  # interp
+        '',  # spwmap
+        [True, True, False],  # paramactive
+        True,  # concatspws
+        False,  # parang
+    )
+    fringefit(*ff_args)
+    ff_data = time_function(get_delay_from_ff_table, (ff_tbl_name, sol_times, metadata))
+    return ff_data
+
 def get_scan_and_field_for_time(time_value, ms_scan_times):
     sel = time_value >= ms_scan_times['times'][:, 0]
     return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
@@ -507,7 +549,8 @@ def get_metadata(msname, user_refant):
         'antenna_names': ant_names,
         'refant_id': refant_id,
         'refant_key': f'ant_{ant_names[refant_id]}',
-        'correlation_axis': np.squeeze(pol_str[pol_ids])
+        'correlation_axis': np.squeeze(pol_str[pol_ids]),
+        'msname': msname
     }
 
     for i_spw in spw_list:
@@ -779,46 +822,7 @@ def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable, cablecal_
 
     if ff_table == 'none':
         # ff_data = time_function(estimate_phase_and_delays_from_visibilities, (vis, metadata, sol_times))
-        ff_tbl_name = vis+'.mpc'
-        ff_args = (vis,  # Vis parameter
-                   ff_tbl_name,  # Output cal table name
-                   '',  # Field
-                   '',  # spw
-                   '',  # intent
-                   True,  # selectdata
-                   '2011/09/16/21:36:00~21:37:00',  # timerange
-                   '',  # uvrange
-                   '',  # antenna
-                   '177',  # scan
-                   '',  # observation
-                   '',  # msselect
-                   'inf',  # solint
-                   '',  # combine
-                   refant,  # refant
-                   3.0,  # minsnr
-                   True,  # zerorates
-                   True,  # globalsolve
-                   100,  # niter
-                   [-1e6, 1e6],  # delaywindow
-                   [-1e6, 1e6],  # ratewindow
-                   False,  # append
-                   False,  # corrdepflags
-                   'none',  # corrcomb
-                   False,  # docallib
-                   '',  # callib
-                   '',  # gaintable
-                   '',  # gainfield
-                   '',  # interp
-                   '',  # spwmap
-                   [True, True, False],  # paramactive
-                   True,  # concatspws
-                   False,  # parang
-                   )
-        start = time.time()
-        fringefit(*ff_args)
-        stop = time.time()
-        print(f'Fringe Fit took {stop-start:.4f}')
-        ff_data = time_function(get_delay_from_ff_table, (ff_tbl_name, sol_times, metadata))
+        ff_data = time_function(execute_casa_fringefit, (metadata, sol_times))
     else:
         ff_data = time_function(get_delay_from_ff_table, (ff_table, sol_times, metadata))
 
