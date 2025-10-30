@@ -310,10 +310,12 @@ def compute_delays_from_visibilities_2tones(i_ant, metadata_dict, sol_times, msn
     return vis_delay_dict
 
 
-def estimate_phase_and_delays_from_visibilities(msname, metadata, sol_times):
+def estimate_phase_and_delays_from_visibilities(metadata):
     # Assumes we are working with VLBA data
     accepted_correlations = ['RR', 'LL']
     corr_axis = metadata['correlation_axis']
+    msname = metadata['msname']
+    sol_times = metadata['solution_times']
 
     ff_data = {}
     for i_ant in metadata['ant_list']:
@@ -423,9 +425,17 @@ def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
 #########################################################
 # Current implementation
 #########################################################
-def execute_casa_fringefit(metadata, sol_times):
+def execute_casa_fringefit(metadata):
+    def adapt_parameter_for_fringefit_call(parameter):
+        if parameter == 'none':
+            return ''
+        else:
+            return parameter
+
     msname = metadata['msname']
+    user_inp = metadata['user_inputs']
     ff_tbl_name = msname+'.mpc'
+
     ff_args = (
         msname,  # msname parameter
         ff_tbl_name,  # Output cal table name
@@ -433,15 +443,15 @@ def execute_casa_fringefit(metadata, sol_times):
         '',  # spw
         '',  # intent
         True,  # selectdata
-        '2011/09/16/21:36:00~21:37:00',  # timerange
+        adapt_parameter_for_fringefit_call(user_inp['timerange']),  # timerange
         '',  # uvrange
         '',  # antenna
-        '177',  # scan
+        adapt_parameter_for_fringefit_call(user_inp['scan']),  # scan
         '',  # observation
         '',  # msselect
         'inf',  # solint
         '',  # combine
-        str(metadata['refant_id']),  # refant
+        adapt_parameter_for_fringefit_call(user_inp['refant']),  # refant
         3.0,  # minsnr
         True,  # zerorates
         True,  # globalsolve
@@ -462,8 +472,7 @@ def execute_casa_fringefit(metadata, sol_times):
         False,  # parang
     )
     fringefit(*ff_args)
-    ff_data = time_function(get_delay_from_ff_table, (ff_tbl_name, sol_times, metadata))
-    return ff_data
+    return get_delay_from_ff_table(ff_tbl_name, metadata)
 
 
 def get_scan_and_field_for_time(time_value, ms_scan_times):
@@ -754,7 +763,8 @@ def get_pulse_cal_data(metadata):
     return pc_dict
 
 
-def get_delay_from_ff_table(ff_table, sol_times, metadata):
+def get_delay_from_ff_table(ff_table, metadata):
+    sol_times = metadata['solution_times']
     tb_obj.open(ff_table)
     ant1 = tb_obj.getcol('ANTENNA1')
     ant2 = tb_obj.getcol('ANTENNA2')  # should be =refant
@@ -810,7 +820,7 @@ def get_delay_from_ff_table(ff_table, sol_times, metadata):
     return ff_data
 
 
-def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, scan_times, cablecal_correction):
+def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction):
     exit_dict = {}
     refant_key = metadata['refant_key']
     for i_ant in metadata['ant_list']:
@@ -819,7 +829,7 @@ def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, scan_times, c
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
             ant_dict[spw_key] = align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key], ff_data[ant_key][spw_key],
-                                                                  scan_times, pc_data[refant_key][spw_key],
+                                                                  metadata['scan_times'], pc_data[refant_key][spw_key],
                                                                   cablecal_correction)
         exit_dict[ant_key] = ant_dict
     return exit_dict
@@ -859,9 +869,9 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
     return out_dict
 
 
-def create_pccor_caltable(msname, metadata, output_dict, cal_table_name):
+def create_pccor_caltable(metadata, output_dict, cal_table_name):
     cb = calibrater()
-    cb.open(msname, False, False, False)
+    cb.open(metadata['msname'], False, False, False)
     cb.createcaltable(cal_table_name, 'Float', 'Fringe Jones', True)
     cb.close()
 
@@ -942,18 +952,13 @@ def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_c
     metadata = parse_and_get_metadata(locals())
     pc_data = get_pulse_cal_data(metadata)
 
-    print_dict(metadata)
-    print_dict(pc_data)
+    if ff_table == 'none':
+        # ff_data = estimate_phase_and_delays_from_visibilities(metadata)
+        ff_data = execute_casa_fringefit(metadata)
+    else:
+        ff_data = get_delay_from_ff_table(ff_table, metadata)
 
-    # if ff_table == 'none':
-    #     # ff_data = time_function(estimate_phase_and_delays_from_visibilities, (vis, metadata, sol_times))
-    #     ff_data = time_function(execute_casa_fringefit, (metadata, sol_times))
-    # else:
-    #     ff_data = time_function(get_delay_from_ff_table, (ff_table, sol_times, metadata))
-    #
-    # output_dict = time_function(align_all_pc_delays_to_ff_solution, (metadata, pc_data, ff_data, scan_times,
-    #                                                                  cablecal_correction))
-    #
-    # time_function(create_pccor_caltable, (vis, metadata, output_dict, pccor_caltable))
-    # return output_dict
-    return metadata
+    output_dict = align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction)
+
+    create_pccor_caltable(metadata, output_dict, pccor_caltable)
+    return output_dict
