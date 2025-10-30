@@ -25,11 +25,7 @@
 #include <alma/Enumerations/CStokesParameter.h>
 #include <alma/Enumerations/CNetSideband.h>
 
-#ifndef WITHOUT_BOOST
-#include <boost/regex.hpp> 
-#else
 #include <regex>
-#endif
 
 #ifdef REG_BASIC
 #undef REG_BASIC
@@ -1247,11 +1243,7 @@ form an SDMDataObject which is in turn converted into a MIME message, </li>
 
     void updateIdImageSPW();
 
-#ifndef WITHOUT_BOOST
-    const static boost::regex  SPWID;
-#else
     const static std::regex  SPWID;
-#endif
 
   };
   // SDMDataObject::
