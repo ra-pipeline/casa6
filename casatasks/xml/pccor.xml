@@ -11,30 +11,35 @@
                 <description>Name of input visibility file (MS)</description>
                 <value/>
             </param>
-            <param type="string" name="ff_table" mustexist="true">
-                <shortdescription>Name of reference Fringe fit table</shortdescription>
-                <description>Name of reference Fringe fit table</description>
-                <value/>
-            </param>
-            <param type="string" name="start_time">
-                <shortdescription>Start time for pulse cal correction calculation</shortdescription>
-                <description>Start time for pulse cal correction calculation</description>
-                <value/>
-            </param>
-            <param type="any" name="duration">
-                <shortdescription>Solution solving interval for pulse cal correction</shortdescription>
-                <description>Solution solving interval for pulse cal correction</description>
-                <value/>
-            </param>
-             <param type="any" name="refant">
-                <shortdescription>Reference antenna</shortdescription>
-                <description>Reference antenna</description>
-                <value/>
-            </param>
-            <param type="path" name="pccor_caltable">
+            <param type="string" name="pccor_caltable">
                 <shortdescription>Caltable to store pccor corrections</shortdescription>
                 <description>Caltable to store pccor corrections</description>
                 <value/>
+            </param>
+            <param type="string" name="refant">
+                <shortdescription>Reference antenna name</shortdescription>
+                <description>Reference antenna name</description>
+                <value/>
+            </param>
+            <param type="string" name="timerange">
+                <shortdescription>time range</shortdescription>
+                <description>time range</description>
+                <value>none</value>
+            </param>
+            <param type="string" name="scan">
+                <shortdescription>scan</shortdescription>
+                <description>scan</description>
+                <value>none</value>
+            </param>
+            <param type="string" name="spw">
+                <shortdescription>time range</shortdescription>
+                <description>time range</description>
+                <value>none</value>
+            </param>
+            <param type="string" name="antenna">
+                <shortdescription>scan</shortdescription>
+                <description>scan</description>
+                <value>none</value>
             </param>
             <param type="bool" name="cablecal_correction">
                 <shortdescription>Add cable delay to pulse cal delays?</shortdescription>
@@ -43,6 +48,11 @@
                     Options: False|True
                 </description>
                 <value>False</value>
+            </param>
+            <param type="string" name="ff_table" mustexist="true">
+                <shortdescription>Name of reference Fringe fit table</shortdescription>
+                <description>Name of reference Fringe fit table</description>
+                <value>none</value>
             </param>
         </input>
         <example>

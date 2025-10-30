@@ -1,3 +1,5 @@
+from errno import ESRCH
+
 import numpy as np
 import math
 import time
@@ -98,7 +100,7 @@ def get_ddi_for_spw(msname, spw):
 def get_visibilities(msname, sol_times, antenna, refant, spw):
     valid_ddis = get_ddi_for_spw(msname, spw)
     tb_obj.open(msname)
-    query = f'TIME >= {sol_times["start"]} && TIME <= {sol_times["end"]}'
+    query = f'TIME >= {sol_times["start"]} && TIME <= {sol_times["stop"]}'
     st = tb_obj.query(query=query)
     raw_vis = st.getcol('DATA')
     ant_1 = st.getcol('ANTENNA1')
@@ -439,7 +441,7 @@ def execute_casa_fringefit(metadata, sol_times):
         '',  # msselect
         'inf',  # solint
         '',  # combine
-        metadata['refant_id'],  # refant
+        str(metadata['refant_id']),  # refant
         3.0,  # minsnr
         True,  # zerorates
         True,  # globalsolve
@@ -462,6 +464,7 @@ def execute_casa_fringefit(metadata, sol_times):
     fringefit(*ff_args)
     ff_data = time_function(get_delay_from_ff_table, (ff_tbl_name, sol_times, metadata))
     return ff_data
+
 
 def get_scan_and_field_for_time(time_value, ms_scan_times):
     sel = time_value >= ms_scan_times['times'][:, 0]
@@ -502,10 +505,131 @@ def get_scan_times(msname):
     return ms_scan_times
 
 
-def get_metadata(msname, user_refant):
+def get_ant_id(user_ant, ant_names, ant_ids=None):
+    if ant_ids is None:
+        ant_ids = np.arange(ant_names.shape[0])
+    try:
+        this_ant_id = ant_ids[ant_names == user_ant][0]
+    except IndexError:
+        raise Exception(f'{user_ant} is not a valid antenna name')
+    return this_ant_id
+
+
+def parse_antenna(user_antenna, ant_names):
+    ant_ids = np.arange(ant_names.shape[0])
+    if user_antenna == "none":
+        ant_list = ant_ids
+    else:
+        if '!' in user_antenna:
+            ant_list = ant_ids.tolist()
+            user_ant_list = user_antenna.split(',')
+            for user_ant in user_ant_list:
+                if user_ant[0].strip() == '!':
+                    rm_id = get_ant_id(user_ant[1:].strip(), ant_names, ant_ids)
+                    ant_list.remove(rm_id)
+                else:
+                    raise Exception(
+                        f"Mixing of antennas to include and antennas to exclude in the same list is not allowed")
+        else:
+            user_ant_list = user_antenna.split(',')
+            ant_list = []
+            for user_ant in user_ant_list:
+                ant_list.append(get_ant_id(user_ant.strip(), ant_names, ant_ids))
+    return np.array(ant_list)
+
+
+def parse_spw(user_spw, spw_ids):
+    if user_spw == "none":
+        spw_list = spw_ids
+    else:
+        if '!' in user_spw:
+            spw_list = spw_ids.tolist()
+            user_spw_list = user_spw.split(',')
+            for user_spw in user_spw_list:
+                if user_spw[0].strip() == '!':
+                    rm_id = int(user_spw[1:].strip())
+                    spw_list.remove(rm_id)
+                else:
+                    raise Exception(
+                        f"Mixing of SPWs to include and SPWs to exclude in the same list is not allowed")
+        elif '~' in user_spw:
+            spw_wrds = user_spw.split("~")
+            fi_spw = int(spw_wrds[0])
+            la_spw = int(spw_wrds[1])
+            if fi_spw < 0:
+                fi_spw = 0
+                print('WARNING: First SPW set to a negative number setting it to 0')
+            if la_spw > spw_ids[-1]:
+                la_spw = spw_ids[-1]
+                print(f'WARNING: last SPW set to a number larger than the last SPW in MS, setting it to {la_spw}')
+            spw_list = np.arange(fi_spw, la_spw+1)
+        else:
+            spw_list = []
+            user_spw_list = user_spw.split(',')
+            for user_spw in user_spw_list:
+                spw_list.append(int(user_spw.strip()))
+    return np.array(spw_list)
+
+
+def parse_scan(user_scan, scan_times):
+    try:
+        int_scan = int(user_scan)
+    except ValueError:
+        raise Exception(f'{user_scan} is not a valid single scan number')
+    if int_scan in scan_times["scans"]:
+        start, stop = scan_times["times"][int_scan == scan_times["scans"]][0]
+    else:
+        raise Exception(f'Selected scan {int_scan} is not present in the ms')
+    return start, stop
+
+
+def parse_timerange(user_timerange):
+    me = measures()
+    split_user_range = user_timerange.split('~')
+    start = me.epoch('UTC', split_user_range[0])['m0']['value']*day
+    if '/' in split_user_range[1]:
+        stop = me.epoch('UTC', split_user_range[1])['m0']['value']*day
+    else:
+        slash_split_date = split_user_range[0].split('/')[0:3]
+        slash_split_date.append(split_user_range[1])
+        stop = me.epoch('UTC', '/'.join(slash_split_date))['m0']['value']*day
+    return start, stop
+
+
+def get_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan_times):
+    if user_scan == "none" and user_timerange == "none":
+        raise Exception('Scan and timerange cannot be both undefined')
+    elif user_scan != "none" and user_timerange == "none":
+        start, stop = parse_scan(user_scan, scan_times)
+    elif user_scan == "none" and user_timerange != "none":
+        start, stop = parse_timerange(user_timerange)
+    else:
+        scan_start, scan_stop = parse_scan(user_scan, scan_times)
+        start, stop = parse_timerange(user_timerange)
+        if stop < scan_start or start > scan_stop:
+            raise Exception('timerange is incompatible with scan times')
+
+    duration = stop-start
+    if duration > 180:
+        print('WARNING: time range for solution might be too long')
+
+    if stop < scan_times['times'][0, 0] or start > scan_times['times'][-1, -1]:
+        raise Exception('Timerange is outside observation times')
+
+    sol_times = {
+        'start': start,
+        'stop': stop,
+        'duration': duration
+    }
+    return sol_times
+
+
+def parse_and_get_metadata(user_inp_par):
+    msname = user_inp_par['vis']
+
+    # fetch metadata from ms
     tb_obj.open(msname + '/ANTENNA')
     ant_names = tb_obj.getcol('NAME')
-    ant_id = np.arange(ant_names.shape[0])
     tb_obj.close()
 
     tb_obj.open(msname + '/SPECTRAL_WINDOW')
@@ -513,44 +637,41 @@ def get_metadata(msname, user_refant):
     chan_width = tb_obj.getcol('CHAN_WIDTH')
     ref_frequencies = tb_obj.getcol('REF_FREQUENCY')
     tot_bandwidth = tb_obj.getcol('TOTAL_BANDWIDTH')
-    spw_id = np.arange(ref_frequencies.shape[0])
+    spw_ids = np.arange(ref_frequencies.shape[0])
     tb_obj.close()
 
     tb_obj.open(msname + '/POLARIZATION')
     pol_ids = tb_obj.getcol('CORR_TYPE')
     tb_obj.close()
 
-    # Here add antenna parsing
-    ant_list = ant_id
-
-    # Here add spw parsing
-    spw_list = spw_id
-
-    try:
-        refant_id = int(user_refant)
-    except ValueError:
-        try:
-            refant_id = ant_id[ant_names == user_refant.upper()][0]
-        except IndexError:
-            raise Exception(f'Cannot recover {user_refant} as an antenna name or index')
-
+    # Antenna parsing
+    ant_list = parse_antenna(user_inp_par['antenna'], ant_names)
+    refant_id = get_ant_id(user_inp_par['refant'], ant_names)
     if refant_id not in ant_list:
-        raise Exception(f'Cannot recover {user_refant} as a valid antenna index')
-    else:
-        process_list = ant_list.tolist()
-        process_list.remove(refant_id)
+        raise Exception('Reference antenna must be included in processing antennas in PCCOR')
+
+    # SPW parsing
+    spw_list = parse_spw(user_inp_par['spw'], spw_ids)
+
+    # Get scan times
+    scan_times = get_scan_times(msname)
+
+    sol_times = get_solution_times_from_scan_and_timerange(user_inp_par['scan'], user_inp_par['timerange'],
+                                                           scan_times)
 
     metadata_dict = {
         'ant_list': ant_list,
         'spw_list': spw_list,
-        'process_list': process_list,
-        'n_spw': spw_id.shape[0],
-        'n_ant': ant_id.shape[0],
+        'n_spw': spw_list.shape[0],
+        'n_ant': ant_list.shape[0],
         'antenna_names': ant_names,
         'refant_id': refant_id,
         'refant_key': f'ant_{ant_names[refant_id]}',
         'correlation_axis': np.squeeze(pol_str[pol_ids]),
-        'msname': msname
+        'msname': msname,
+        'user_inputs': user_inp_par,
+        'scan_times': scan_times,
+        'solution_times': sol_times
     }
 
     for i_spw in spw_list:
@@ -579,7 +700,9 @@ def get_spw_key(i_spw):
     return f'spw_{i_spw}'
 
 
-def get_pulse_cal_data(msname, metadata, sol_times):
+def get_pulse_cal_data(metadata):
+    msname = metadata['msname']
+    sol_times = metadata['solution_times']
     tb_obj.open(msname + '/PHASE_CAL')
     ant_id = tb_obj.getcol('ANTENNA_ID')
     spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
@@ -612,7 +735,7 @@ def get_pulse_cal_data(msname, metadata, sol_times):
             delta_freq = these_tones[:, -1, :] - these_tones[:, 0, :]
             delays = delta_phase / delta_freq / twopi
 
-            time_selection = np.logical_and(times >= sol_times['start'], times <= sol_times['end'])
+            time_selection = np.logical_and(times >= sol_times['start'], times <= sol_times["stop"])
             sol_delay = np.mean(delays[:, time_selection], axis=1)
             sol_phases = np.angle(np.mean(complex_data[:, :, time_selection], axis=2))
 
@@ -655,7 +778,7 @@ def get_delay_from_ff_table(ff_table, sol_times, metadata):
                         f'fringe fit data ({ant_names[ff_refant]})')
     # Time check
     unq_times = np.unique(times)
-    valid_times = np.logical_and(unq_times > sol_times['start'], unq_times <= sol_times['end'])
+    valid_times = np.logical_and(unq_times > sol_times['start'], unq_times <= sol_times["stop"])
     if np.sum(valid_times) < 0:
         raise Exception('Fringe fit solutions not available for specified times')
 
@@ -779,6 +902,7 @@ def create_pccor_caltable(msname, metadata, output_dict, cal_table_name):
     fparam = np.zeros((8, 1, n_times))
     for i_pol in range(n_pol):
         fparam[4 * i_pol, 0, :] = unordered_dict['phase'][i_pol, sorted_order]
+        # delay in table needs to be in nano sec
         fparam[4 * i_pol + 1, 0, :] = unordered_dict['delay'][i_pol, sorted_order] * 1e9
 
     snr = np.full_like(fparam, 999.0)
@@ -808,26 +932,28 @@ def get_solution_times(start_time, duration):
     t0_sec = t0['m0']['value'] * day
     solution_times = {
         'start': t0_sec,
-        'end': t0_sec + duration,
+        "stop": t0_sec + duration,
         'duration': duration
     }
     return solution_times
 
 
-def pccor(vis, ff_table, start_time, duration, refant, pccor_caltable, cablecal_correction):
-    sol_times = time_function(get_solution_times, (start_time, duration))
-    scan_times = time_function(get_scan_times, [vis])
-    metadata = time_function(get_metadata, (vis, refant))
-    pc_data = time_function(get_pulse_cal_data, (vis, metadata, sol_times))
+def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table):
+    metadata = parse_and_get_metadata(locals())
+    pc_data = get_pulse_cal_data(metadata)
 
-    if ff_table == 'none':
-        # ff_data = time_function(estimate_phase_and_delays_from_visibilities, (vis, metadata, sol_times))
-        ff_data = time_function(execute_casa_fringefit, (metadata, sol_times))
-    else:
-        ff_data = time_function(get_delay_from_ff_table, (ff_table, sol_times, metadata))
+    print_dict(metadata)
+    print_dict(pc_data)
 
-    output_dict = time_function(align_all_pc_delays_to_ff_solution, (metadata, pc_data, ff_data, scan_times,
-                                                                     cablecal_correction))
-
-    time_function(create_pccor_caltable, (vis, metadata, output_dict, pccor_caltable))
-    return output_dict
+    # if ff_table == 'none':
+    #     # ff_data = time_function(estimate_phase_and_delays_from_visibilities, (vis, metadata, sol_times))
+    #     ff_data = time_function(execute_casa_fringefit, (metadata, sol_times))
+    # else:
+    #     ff_data = time_function(get_delay_from_ff_table, (ff_table, sol_times, metadata))
+    #
+    # output_dict = time_function(align_all_pc_delays_to_ff_solution, (metadata, pc_data, ff_data, scan_times,
+    #                                                                  cablecal_correction))
+    #
+    # time_function(create_pccor_caltable, (vis, metadata, output_dict, pccor_caltable))
+    # return output_dict
+    return metadata
