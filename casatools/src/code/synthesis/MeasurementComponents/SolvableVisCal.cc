@@ -454,6 +454,7 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   minTimePerSolution_p(10000000), 
   avgTimePerSolution_p(0),
   timer_p(),
+  refantMap_(),
   freqMetaData_(),
   calTableName_(""),
   calTableSelect_(""),
@@ -476,16 +477,14 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   fintervalHz_(-1.0),
   fintervalCh_(vs.numberSpw(),0.0),
   chanAveBounds_(vs.numberSpw(),Matrix<Int>()),
+  corrcomb_("none"),
   solnorm_(false,"mean"),
   minSNR_(0.0f),
   combine_(""),
-  corrcomb_("none"),
   focusChan_(0),
   dataInterval_(0.0),
   fitWt_(0.0),
   fit_(0.0),
-  antennaMap_(),
-  refantMap_(),
   solveCPar_(vs.numberSpw(),NULL),  // TBD: move inflation into ctor body
   solveRPar_(vs.numberSpw(),NULL),
   solveParOK_(vs.numberSpw(),NULL),
@@ -497,6 +496,7 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   solveAllParErr_(vs.numberSpw(),NULL),
   solveAllParSNR_(vs.numberSpw(),NULL),
   srcPolPar_(),
+  antennaMap_(),
   chanmask_(NULL),
   simulated_(false),
   simint_("integration"),
@@ -6264,9 +6264,9 @@ void SolvableVisJones::accumulate(SolvableVisCal* incr,
   cols[1]="TIME";
   CTIter ctiter(*ct_,cols);
 
-  cout << boolalpha;
-  Int piter(0);
-  Int prow(0);
+  //  cout << boolalpha;
+  //Int piter(0);
+  //Int prow(0);
   while (!ctiter.pastEnd()) {
     
     currSpw()=ctiter.thisSpw();
@@ -6316,8 +6316,8 @@ void SolvableVisJones::accumulate(SolvableVisCal* incr,
 	ctiter.setcparam(currCPar());  // assumes matrices are references
 	ctiter.setflag(!currParOK());
 
-	piter+=1;
-	prow+=ctiter.nrow();
+	//piter+=1;
+	//prow+=ctiter.nrow();
 
       } // fldok
     } // spwOK
@@ -8426,7 +8426,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             
             wTime_p = 10; // set width of time column
             // set the field column width (looking at the whole cal table)
-            wField_p = 0; 
+            wField_p = 5; // at minimum, match the width of the "Field" header string
 
 	    Vector<Int> fldids;
 	    fldids=ctiter.field();
@@ -8484,7 +8484,8 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                 << LogIO::POST;
             
             //uInt numAntCols = 4; // Number of antenna columns
-            uInt numAntCols = 8/nPar(); // Number of antenna columns
+            uInt numAntCols = max(8/nPar(),1); // Number of antenna columns (at least 1)
+
             wTotal_p = wPreAnt_p + 1 + wAntCol_p*numAntCols;
 
 	    //cerr << "wTotal_p = " << wTotal_p << endl;
@@ -8576,6 +8577,20 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 	      v1.reference(fparam4);
 	      v2.resize();
 	      vok.reference(sok4);
+
+	      // Kinda kludgey to put this here, but this is simplest at this stage (2025Oct29)
+	      //  (NB:  working array v1 references data of Slice-able fparam Cube)
+	      if (this->typeName().contains("Fringe Jones")) {
+		// phases to degrees (zeroth cycle)
+		Array<Float> phases(fparam(Slice(0,2,4),Slice(),Slice()));
+		phases=floormod(phases+Float(M_PI),Float(2.0*M_PI))-Float(M_PI);  // to -pi - +pi
+		phases*=Float(180.0/M_PI);   // to deg
+
+		// rates to ps/s
+		Array<Float> rates(fparam(Slice(2,2,4),Slice(),Slice()));
+		rates/=Float(1e-12);   // rates to ps/s
+	      }
+	      
 	    }
 
             IPosition gidx(4,0,0,0,0); // 4-element IPosition, all zeros
@@ -8765,6 +8780,15 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[4]="dZ m";
       vh[1]=vh[3]=vh[5]=" ";
     }
+    else if (this->typeName().contains("Fringe Jones")) {
+      nh=8;
+      vh.resize(nh);
+      vh[0]="Ph deg";
+      vh[2]="Del ns";
+      vh[4]="Rat ps/s";
+      vh[6]="DDel";
+      vh[1]=vh[3]=vh[5]=vh[7]=" ";
+    }
     else if (this->typeName().contains("EGainCurve")) {
       nh=8;
       vh.resize(nh);
@@ -8773,6 +8797,19 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[4]="c[2]";
       vh[6]="c[3]";
       vh[1]=vh[3]=vh[5]=vh[7]=" ";
+    }
+    else if (this->typeName().contains("EPowerCurve")) {
+      nh=16;
+      vh.resize(nh);
+      vh[0]="c[0]";
+      vh[2]="c[1]";
+      vh[4]="c[2]";
+      vh[6]="c[3]";
+      vh[8]="c[4]";
+      vh[10]="c[5]";
+      vh[12]="c[6]";
+      vh[14]="c[7]";
+      vh[1]=vh[3]=vh[5]=vh[7]=vh[9]=vh[11]=vh[13]=vh[15]=" ";
     }
     else if (this->typeName().contains("TSYS")) {
       vh[0]="Tsys";
