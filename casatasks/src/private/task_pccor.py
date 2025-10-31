@@ -826,26 +826,45 @@ def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_corr
     for i_ant in metadata['ant_list']:
         ant_key = get_ant_key(i_ant, metadata['antenna_names'])
         ant_dict = {}
+        # lowest_freq_tone = pc_data[ant_key][get_spw_key(np.min(metadata['spw_list']))]['tone'][:, 0, :]
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
-            ant_dict[spw_key] = align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key], ff_data[ant_key][spw_key],
+            ant_dict[spw_key] = align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key],
+                                                                  ff_data[ant_key][spw_key],
                                                                   metadata['scan_times'], pc_data[refant_key][spw_key],
                                                                   cablecal_correction)
         exit_dict[ant_key] = ant_dict
     return exit_dict
 
 
-def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data, cablecal_correction):
+def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data,
+                                      cablecal_correction):
     ff_freq = ff_data['frequency']
     tone1_freq = pc_data['tone'][:, 0, :]
-    delta_freq = ff_freq - tone1_freq
+    delta_freq = tone1_freq - ff_freq
 
     final_delay = pc_data['delay'] + ff_data['delay'][:, np.newaxis] - (pc_data['solution_delay'][:, np.newaxis] -
                                                                         refant_pc_data['solution_delay'][:, np.newaxis])
     if cablecal_correction:
-        final_delay += pc_data['cable_cal']
-    final_phase = phase_wrapping(pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay)
+        addel = pc_data['cable_cal']
+    else:
+        addel = 0
+    final_delay += addel
 
+    # Original state
+    # final_phase = pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay
+    # First test
+    # final_phase = pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay - ff_data['phase'][:, np.newaxis]
+    # Second test
+    # final_phase = twopi * delta_freq * final_delay - ff_data['phase'][:, np.newaxis]
+    # third test (AIPS like)
+    # final_phase = - pc_data['phase'][:, 0, :] - twopi * ( final_delay * delta_freq - addel * (tone1_freq - lowest_freq_tone) )
+    # fourth test
+    # final_phase = ff_data['phase'][:, np.newaxis] + twopi * delta_freq * final_delay
+    # Fifth
+    final_phase = ff_data['phase'][:, np.newaxis] + pc_data['phase'][:, 0, :] - pc_data['solution_phase'][:, 0, np.newaxis]
+
+    final_phase = phase_wrapping(final_phase)
     times = pc_data['time']
     # Scans and field Ids need to be properly filled
     scans = np.zeros_like(times)
