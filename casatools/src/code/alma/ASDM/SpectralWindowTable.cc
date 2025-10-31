@@ -138,6 +138,16 @@ namespace asdm {
 		
 			, "assocNature"
 		
+			, "numBinFactors"
+		
+			, "originatingFrequencySlices"
+		
+			, "quantizationBits"
+		
+			, "requantization"
+		
+			, "requantizationBits"
+		
 			, "assocSpectralWindowId"
 		
 			, "imageSpectralWindowId"
@@ -158,7 +168,7 @@ namespace asdm {
     
     	 "spectralWindowId" , "basebandName" , "netSideband" , "numChan" , "refFreq" , "sidebandProcessingMode" , "totBandwidth" , "windowFunction" 
     	,
-    	 "numBin" , "chanFreqStart" , "chanFreqStep" , "chanFreqArray" , "chanWidth" , "chanWidthArray" , "correlationBit" , "effectiveBw" , "effectiveBwArray" , "freqGroup" , "freqGroupName" , "lineArray" , "measFreqRef" , "name" , "oversampling" , "quantization" , "refChan" , "resolution" , "resolutionArray" , "numAssocValues" , "assocNature" , "assocSpectralWindowId" , "imageSpectralWindowId" , "dopplerId" 
+    	 "numBin" , "chanFreqStart" , "chanFreqStep" , "chanFreqArray" , "chanWidth" , "chanWidthArray" , "correlationBit" , "effectiveBw" , "effectiveBwArray" , "freqGroup" , "freqGroupName" , "lineArray" , "measFreqRef" , "name" , "oversampling" , "quantization" , "refChan" , "resolution" , "resolutionArray" , "numAssocValues" , "assocNature" , "numBinFactors" , "originatingFrequencySlices" , "quantizationBits" , "requantization" , "requantizationBits" , "assocSpectralWindowId" , "imageSpectralWindowId" , "dopplerId" 
     
 	};
 	        			
@@ -751,6 +761,11 @@ SpectralWindowRow* SpectralWindowTable::lookup(BasebandNameMod::BasebandName bas
 		oss << "<resolutionArray/>\n"; 
 		oss << "<numAssocValues/>\n"; 
 		oss << "<assocNature/>\n"; 
+		oss << "<numBinFactors/>\n"; 
+		oss << "<originatingFrequencySlices/>\n"; 
+		oss << "<quantizationBits/>\n"; 
+		oss << "<requantization/>\n"; 
+		oss << "<requantizationBits/>\n"; 
 		oss << "<assocSpectralWindowId/>\n"; 
 		oss << "<imageSpectralWindowId/>\n"; 
 		oss << "<dopplerId/>\n"; 
@@ -927,6 +942,16 @@ SpectralWindowRow* SpectralWindowTable::lookup(BasebandNameMod::BasebandName bas
     attributesSeq.push_back("numAssocValues") ; 
     	 
     attributesSeq.push_back("assocNature") ; 
+    	 
+    attributesSeq.push_back("numBinFactors") ; 
+    	 
+    attributesSeq.push_back("originatingFrequencySlices") ; 
+    	 
+    attributesSeq.push_back("quantizationBits") ; 
+    	 
+    attributesSeq.push_back("requantization") ; 
+    	 
+    attributesSeq.push_back("requantizationBits") ; 
     	 
     attributesSeq.push_back("assocSpectralWindowId") ; 
     	 

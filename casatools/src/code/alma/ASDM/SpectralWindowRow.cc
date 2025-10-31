@@ -502,6 +502,96 @@ namespace asdm {
 	
 
 	
+  		
+		
+		x->numBinFactorsExists = numBinFactorsExists;
+		
+		
+			
+		x->numBinFactors.length(numBinFactors.size());
+		for (unsigned int i = 0; i < numBinFactors.size(); ++i) {
+			
+				
+			x->numBinFactors[i] = numBinFactors.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
+  		
+		
+		x->originatingFrequencySlicesExists = originatingFrequencySlicesExists;
+		
+		
+			
+		x->originatingFrequencySlices.length(originatingFrequencySlices.size());
+		for (unsigned int i = 0; i < originatingFrequencySlices.size(); ++i) {
+			
+				
+			x->originatingFrequencySlices[i] = originatingFrequencySlices.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
+  		
+		
+		x->quantizationBitsExists = quantizationBitsExists;
+		
+		
+			
+				
+		x->quantizationBits = quantizationBits;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x->requantizationExists = requantizationExists;
+		
+		
+			
+		x->requantization.length(requantization.size());
+		for (unsigned int i = 0; i < requantization.size(); ++i) {
+			
+				
+			x->requantization[i] = requantization.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
+  		
+		
+		x->requantizationBitsExists = requantizationBitsExists;
+		
+		
+			
+		x->requantizationBits.length(requantizationBits.size());
+		for (unsigned int i = 0; i < requantizationBits.size(); ++i) {
+			
+				
+			x->requantizationBits[i] = requantizationBits.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
 	
 		
 	
@@ -957,6 +1047,96 @@ namespace asdm {
 			
 				
 			x.assocNature[i] = assocNature.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
+  		
+		
+		x.numBinFactorsExists = numBinFactorsExists;
+		
+		
+			
+		x.numBinFactors.length(numBinFactors.size());
+		for (unsigned int i = 0; i < numBinFactors.size(); ++i) {
+			
+				
+			x.numBinFactors[i] = numBinFactors.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
+  		
+		
+		x.originatingFrequencySlicesExists = originatingFrequencySlicesExists;
+		
+		
+			
+		x.originatingFrequencySlices.length(originatingFrequencySlices.size());
+		for (unsigned int i = 0; i < originatingFrequencySlices.size(); ++i) {
+			
+				
+			x.originatingFrequencySlices[i] = originatingFrequencySlices.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
+  		
+		
+		x.quantizationBitsExists = quantizationBitsExists;
+		
+		
+			
+				
+		x.quantizationBits = quantizationBits;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x.requantizationExists = requantizationExists;
+		
+		
+			
+		x.requantization.length(requantization.size());
+		for (unsigned int i = 0; i < requantization.size(); ++i) {
+			
+				
+			x.requantization[i] = requantization.at(i);
+	 			
+	 		
+	 	}
+			
+		
+	
+
+	
+  		
+		
+		x.requantizationBitsExists = requantizationBitsExists;
+		
+		
+			
+		x.requantizationBits.length(requantizationBits.size());
+		for (unsigned int i = 0; i < requantizationBits.size(); ++i) {
+			
+				
+			x.requantizationBits[i] = requantizationBits.at(i);
 	 			
 	 		
 	 	}
@@ -1463,6 +1643,101 @@ namespace asdm {
 	
 
 	
+		
+		numBinFactorsExists = x.numBinFactorsExists;
+		if (x.numBinFactorsExists) {
+		
+		
+			
+		numBinFactors .clear();
+		for (unsigned int i = 0; i <x.numBinFactors.length(); ++i) {
+			
+			numBinFactors.push_back(x.numBinFactors[i]);
+  			
+		}
+			
+  		
+		
+		}
+		
+	
+
+	
+		
+		originatingFrequencySlicesExists = x.originatingFrequencySlicesExists;
+		if (x.originatingFrequencySlicesExists) {
+		
+		
+			
+		originatingFrequencySlices .clear();
+		for (unsigned int i = 0; i <x.originatingFrequencySlices.length(); ++i) {
+			
+			originatingFrequencySlices.push_back(x.originatingFrequencySlices[i]);
+  			
+		}
+			
+  		
+		
+		}
+		
+	
+
+	
+		
+		quantizationBitsExists = x.quantizationBitsExists;
+		if (x.quantizationBitsExists) {
+		
+		
+			
+		setQuantizationBits(x.quantizationBits);
+  			
+ 		
+		
+		}
+		
+	
+
+	
+		
+		requantizationExists = x.requantizationExists;
+		if (x.requantizationExists) {
+		
+		
+			
+		requantization .clear();
+		for (unsigned int i = 0; i <x.requantization.length(); ++i) {
+			
+			requantization.push_back(x.requantization[i]);
+  			
+		}
+			
+  		
+		
+		}
+		
+	
+
+	
+		
+		requantizationBitsExists = x.requantizationBitsExists;
+		if (x.requantizationBitsExists) {
+		
+		
+			
+		requantizationBits .clear();
+		for (unsigned int i = 0; i <x.requantizationBits.length(); ++i) {
+			
+			requantizationBits.push_back(x.requantizationBits[i]);
+  			
+		}
+			
+  		
+		
+		}
+		
+	
+
+	
 	
 		
 	
@@ -1851,6 +2126,66 @@ namespace asdm {
 		
 	
 
+  	
+ 		
+		if (numBinFactorsExists) {
+		
+		
+		Parser::toXML(numBinFactors, "numBinFactors", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (originatingFrequencySlicesExists) {
+		
+		
+		Parser::toXML(originatingFrequencySlices, "originatingFrequencySlices", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (quantizationBitsExists) {
+		
+		
+		Parser::toXML(quantizationBits, "quantizationBits", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (requantizationExists) {
+		
+		
+		Parser::toXML(requantization, "requantization", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (requantizationBitsExists) {
+		
+		
+		Parser::toXML(requantizationBits, "requantizationBits", buf);
+		
+		
+		}
+		
+	
+
 	
 	
 		
@@ -2219,6 +2554,64 @@ namespace asdm {
 		assocNatureExists = true;
 	}
 		
+	
+
+	
+  		
+        if (row.isStr("<numBinFactors>")) {
+			
+								
+	  		setNumBinFactors(Parser::get1DInteger("numBinFactors","SpectralWindow",rowDoc));
+	  			
+	  		
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<originatingFrequencySlices>")) {
+			
+								
+	  		setOriginatingFrequencySlices(Parser::get1DInteger("originatingFrequencySlices","SpectralWindow",rowDoc));
+	  			
+	  		
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<quantizationBits>")) {
+			
+	  		setQuantizationBits(Parser::getInteger("quantizationBits","SpectralWindow",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<requantization>")) {
+			
+								
+	  		setRequantization(Parser::get1DBoolean("requantization","SpectralWindow",rowDoc));
+	  			
+	  		
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<requantizationBits>")) {
+			
+								
+	  		setRequantizationBits(Parser::get1DInteger("requantizationBits","SpectralWindow",rowDoc));
+	  			
+	  		
+		}
+ 		
 	
 
 	
@@ -2624,6 +3017,100 @@ namespace asdm {
 				
 			eoss.writeString(CSpectralResolutionType::name(assocNature.at(i)));
 			/* eoss.writeInt(assocNature.at(i)); */
+				
+				
+						
+		
+	
+
+	}
+
+	eoss.writeBoolean(numBinFactorsExists);
+	if (numBinFactorsExists) {
+	
+	
+	
+		
+		
+			
+		eoss.writeInt((int) numBinFactors.size());
+		for (unsigned int i = 0; i < numBinFactors.size(); i++)
+				
+			eoss.writeInt(numBinFactors.at(i));
+				
+				
+						
+		
+	
+
+	}
+
+	eoss.writeBoolean(originatingFrequencySlicesExists);
+	if (originatingFrequencySlicesExists) {
+	
+	
+	
+		
+		
+			
+		eoss.writeInt((int) originatingFrequencySlices.size());
+		for (unsigned int i = 0; i < originatingFrequencySlices.size(); i++)
+				
+			eoss.writeInt(originatingFrequencySlices.at(i));
+				
+				
+						
+		
+	
+
+	}
+
+	eoss.writeBoolean(quantizationBitsExists);
+	if (quantizationBitsExists) {
+	
+	
+	
+		
+						
+			eoss.writeInt(quantizationBits);
+				
+		
+	
+
+	}
+
+	eoss.writeBoolean(requantizationExists);
+	if (requantizationExists) {
+	
+	
+	
+		
+		
+			
+		eoss.writeInt((int) requantization.size());
+		for (unsigned int i = 0; i < requantization.size(); i++)
+				
+			eoss.writeBoolean(requantization.at(i));
+				
+				
+						
+		
+	
+
+	}
+
+	eoss.writeBoolean(requantizationBitsExists);
+	if (requantizationBitsExists) {
+	
+	
+	
+		
+		
+			
+		eoss.writeInt((int) requantizationBits.size());
+		for (unsigned int i = 0; i < requantizationBits.size(); i++)
+				
+			eoss.writeInt(requantizationBits.at(i));
 				
 				
 						
@@ -3134,6 +3621,123 @@ void SpectralWindowRow::assocNatureFromBin(EndianIStream& eis) {
 	}
 	
 }
+void SpectralWindowRow::numBinFactorsFromBin(EndianIStream& eis) {
+		
+	numBinFactorsExists = eis.readBoolean();
+	if (numBinFactorsExists) {
+		
+	
+	
+		
+			
+	
+		numBinFactors.clear();
+		
+		unsigned int numBinFactorsDim1 = eis.readInt();
+		for (unsigned int  i = 0 ; i < numBinFactorsDim1; i++)
+			
+			numBinFactors.push_back(eis.readInt());
+			
+	
+
+		
+	
+
+	}
+	
+}
+void SpectralWindowRow::originatingFrequencySlicesFromBin(EndianIStream& eis) {
+		
+	originatingFrequencySlicesExists = eis.readBoolean();
+	if (originatingFrequencySlicesExists) {
+		
+	
+	
+		
+			
+	
+		originatingFrequencySlices.clear();
+		
+		unsigned int originatingFrequencySlicesDim1 = eis.readInt();
+		for (unsigned int  i = 0 ; i < originatingFrequencySlicesDim1; i++)
+			
+			originatingFrequencySlices.push_back(eis.readInt());
+			
+	
+
+		
+	
+
+	}
+	
+}
+void SpectralWindowRow::quantizationBitsFromBin(EndianIStream& eis) {
+		
+	quantizationBitsExists = eis.readBoolean();
+	if (quantizationBitsExists) {
+		
+	
+	
+		
+			
+		quantizationBits =  eis.readInt();
+			
+		
+	
+
+	}
+	
+}
+void SpectralWindowRow::requantizationFromBin(EndianIStream& eis) {
+		
+	requantizationExists = eis.readBoolean();
+	if (requantizationExists) {
+		
+	
+	
+		
+			
+	
+		requantization.clear();
+		
+		unsigned int requantizationDim1 = eis.readInt();
+		for (unsigned int  i = 0 ; i < requantizationDim1; i++)
+			
+			requantization.push_back(eis.readBoolean());
+			
+	
+
+		
+	
+
+	}
+	
+}
+void SpectralWindowRow::requantizationBitsFromBin(EndianIStream& eis) {
+		
+	requantizationBitsExists = eis.readBoolean();
+	if (requantizationBitsExists) {
+		
+	
+	
+		
+			
+	
+		requantizationBits.clear();
+		
+		unsigned int requantizationBitsDim1 = eis.readInt();
+		for (unsigned int  i = 0 ; i < requantizationBitsDim1; i++)
+			
+			requantizationBits.push_back(eis.readInt());
+			
+	
+
+		
+	
+
+	}
+	
+}
 void SpectralWindowRow::assocSpectralWindowIdFromBin(EndianIStream& eis) {
 		
 	assocSpectralWindowIdExists = eis.readBoolean();
@@ -3520,6 +4124,61 @@ void SpectralWindowRow::dopplerIdFromBin(EndianIStream& eis) {
 		 
           
 		assocNature = ASDMValuesParser::parse1D<SpectralResolutionTypeMod::SpectralResolutionType>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void SpectralWindowRow::numBinFactorsFromText(const string & s) {
+		numBinFactorsExists = true;
+		 
+          
+		numBinFactors = ASDMValuesParser::parse1D<int>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void SpectralWindowRow::originatingFrequencySlicesFromText(const string & s) {
+		originatingFrequencySlicesExists = true;
+		 
+          
+		originatingFrequencySlices = ASDMValuesParser::parse1D<int>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void SpectralWindowRow::quantizationBitsFromText(const string & s) {
+		quantizationBitsExists = true;
+		 
+          
+		quantizationBits = ASDMValuesParser::parse<int>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an boolean 
+	void SpectralWindowRow::requantizationFromText(const string & s) {
+		requantizationExists = true;
+		 
+          
+		requantization = ASDMValuesParser::parse1D<bool>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void SpectralWindowRow::requantizationBitsFromText(const string & s) {
+		requantizationBitsExists = true;
+		 
+          
+		requantizationBits = ASDMValuesParser::parse1D<int>(s);
           
 		
 	}
@@ -4818,6 +5477,241 @@ void SpectralWindowRow::dopplerIdFromBin(EndianIStream& eis) {
 	
 
 	
+	/**
+	 * The attribute numBinFactors is optional. Return true if this attribute exists.
+	 * @return true if and only if the numBinFactors attribute exists. 
+	 */
+	bool SpectralWindowRow::isNumBinFactorsExists() const {
+		return numBinFactorsExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get numBinFactors, which is optional.
+ 	 * @return numBinFactors as std::vector<int >
+ 	 * @throw IllegalAccessException If numBinFactors does not exist.
+ 	 */
+ 	std::vector<int > SpectralWindowRow::getNumBinFactors() const  {
+		if (!numBinFactorsExists) {
+			throw IllegalAccessException("numBinFactors", "SpectralWindow");
+		}
+	
+  		return numBinFactors;
+ 	}
+
+ 	/**
+ 	 * Set numBinFactors with the specified std::vector<int >.
+ 	 * @param numBinFactors The std::vector<int > value to which numBinFactors is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SpectralWindowRow::setNumBinFactors (std::vector<int > numBinFactors) {
+	
+ 		this->numBinFactors = numBinFactors;
+	
+		numBinFactorsExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark numBinFactors, which is an optional field, as non-existent.
+	 */
+	void SpectralWindowRow::clearNumBinFactors () {
+		numBinFactorsExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute originatingFrequencySlices is optional. Return true if this attribute exists.
+	 * @return true if and only if the originatingFrequencySlices attribute exists. 
+	 */
+	bool SpectralWindowRow::isOriginatingFrequencySlicesExists() const {
+		return originatingFrequencySlicesExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get originatingFrequencySlices, which is optional.
+ 	 * @return originatingFrequencySlices as std::vector<int >
+ 	 * @throw IllegalAccessException If originatingFrequencySlices does not exist.
+ 	 */
+ 	std::vector<int > SpectralWindowRow::getOriginatingFrequencySlices() const  {
+		if (!originatingFrequencySlicesExists) {
+			throw IllegalAccessException("originatingFrequencySlices", "SpectralWindow");
+		}
+	
+  		return originatingFrequencySlices;
+ 	}
+
+ 	/**
+ 	 * Set originatingFrequencySlices with the specified std::vector<int >.
+ 	 * @param originatingFrequencySlices The std::vector<int > value to which originatingFrequencySlices is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SpectralWindowRow::setOriginatingFrequencySlices (std::vector<int > originatingFrequencySlices) {
+	
+ 		this->originatingFrequencySlices = originatingFrequencySlices;
+	
+		originatingFrequencySlicesExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark originatingFrequencySlices, which is an optional field, as non-existent.
+	 */
+	void SpectralWindowRow::clearOriginatingFrequencySlices () {
+		originatingFrequencySlicesExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute quantizationBits is optional. Return true if this attribute exists.
+	 * @return true if and only if the quantizationBits attribute exists. 
+	 */
+	bool SpectralWindowRow::isQuantizationBitsExists() const {
+		return quantizationBitsExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get quantizationBits, which is optional.
+ 	 * @return quantizationBits as int
+ 	 * @throw IllegalAccessException If quantizationBits does not exist.
+ 	 */
+ 	int SpectralWindowRow::getQuantizationBits() const  {
+		if (!quantizationBitsExists) {
+			throw IllegalAccessException("quantizationBits", "SpectralWindow");
+		}
+	
+  		return quantizationBits;
+ 	}
+
+ 	/**
+ 	 * Set quantizationBits with the specified int.
+ 	 * @param quantizationBits The int value to which quantizationBits is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SpectralWindowRow::setQuantizationBits (int quantizationBits) {
+	
+ 		this->quantizationBits = quantizationBits;
+	
+		quantizationBitsExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark quantizationBits, which is an optional field, as non-existent.
+	 */
+	void SpectralWindowRow::clearQuantizationBits () {
+		quantizationBitsExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute requantization is optional. Return true if this attribute exists.
+	 * @return true if and only if the requantization attribute exists. 
+	 */
+	bool SpectralWindowRow::isRequantizationExists() const {
+		return requantizationExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get requantization, which is optional.
+ 	 * @return requantization as std::vector<bool >
+ 	 * @throw IllegalAccessException If requantization does not exist.
+ 	 */
+ 	std::vector<bool > SpectralWindowRow::getRequantization() const  {
+		if (!requantizationExists) {
+			throw IllegalAccessException("requantization", "SpectralWindow");
+		}
+	
+  		return requantization;
+ 	}
+
+ 	/**
+ 	 * Set requantization with the specified std::vector<bool >.
+ 	 * @param requantization The std::vector<bool > value to which requantization is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SpectralWindowRow::setRequantization (std::vector<bool > requantization) {
+	
+ 		this->requantization = requantization;
+	
+		requantizationExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark requantization, which is an optional field, as non-existent.
+	 */
+	void SpectralWindowRow::clearRequantization () {
+		requantizationExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute requantizationBits is optional. Return true if this attribute exists.
+	 * @return true if and only if the requantizationBits attribute exists. 
+	 */
+	bool SpectralWindowRow::isRequantizationBitsExists() const {
+		return requantizationBitsExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get requantizationBits, which is optional.
+ 	 * @return requantizationBits as std::vector<int >
+ 	 * @throw IllegalAccessException If requantizationBits does not exist.
+ 	 */
+ 	std::vector<int > SpectralWindowRow::getRequantizationBits() const  {
+		if (!requantizationBitsExists) {
+			throw IllegalAccessException("requantizationBits", "SpectralWindow");
+		}
+	
+  		return requantizationBits;
+ 	}
+
+ 	/**
+ 	 * Set requantizationBits with the specified std::vector<int >.
+ 	 * @param requantizationBits The std::vector<int > value to which requantizationBits is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SpectralWindowRow::setRequantizationBits (std::vector<int > requantizationBits) {
+	
+ 		this->requantizationBits = requantizationBits;
+	
+		requantizationBitsExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark requantizationBits, which is an optional field, as non-existent.
+	 */
+	void SpectralWindowRow::clearRequantizationBits () {
+		requantizationBitsExists = false;
+	}
+	
+
+	
 	///////////////////////////////////////////////
 	// Extrinsic Table Attributes getters/setters//
 	///////////////////////////////////////////////
@@ -5201,6 +6095,26 @@ void SpectralWindowRow::dopplerIdFromBin(EndianIStream& eis) {
 	
 
 	
+		numBinFactorsExists = false;
+	
+
+	
+		originatingFrequencySlicesExists = false;
+	
+
+	
+		quantizationBitsExists = false;
+	
+
+	
+		requantizationExists = false;
+	
+
+	
+		requantizationBitsExists = false;
+	
+
+	
 	
 		assocSpectralWindowIdExists = false;
 	
@@ -5293,6 +6207,16 @@ measFreqRef = CFrequencyReferenceCode::from_int(0);
 	
 
 	
+
+	
+
+	
+
+	
+
+	
+
+	
 	
 	 fromBinMethods["spectralWindowId"] = &SpectralWindowRow::spectralWindowIdFromBin; 
 	 fromBinMethods["basebandName"] = &SpectralWindowRow::basebandNameFromBin; 
@@ -5325,6 +6249,11 @@ measFreqRef = CFrequencyReferenceCode::from_int(0);
 	 fromBinMethods["resolutionArray"] = &SpectralWindowRow::resolutionArrayFromBin; 
 	 fromBinMethods["numAssocValues"] = &SpectralWindowRow::numAssocValuesFromBin; 
 	 fromBinMethods["assocNature"] = &SpectralWindowRow::assocNatureFromBin; 
+	 fromBinMethods["numBinFactors"] = &SpectralWindowRow::numBinFactorsFromBin; 
+	 fromBinMethods["originatingFrequencySlices"] = &SpectralWindowRow::originatingFrequencySlicesFromBin; 
+	 fromBinMethods["quantizationBits"] = &SpectralWindowRow::quantizationBitsFromBin; 
+	 fromBinMethods["requantization"] = &SpectralWindowRow::requantizationFromBin; 
+	 fromBinMethods["requantizationBits"] = &SpectralWindowRow::requantizationBitsFromBin; 
 	 fromBinMethods["assocSpectralWindowId"] = &SpectralWindowRow::assocSpectralWindowIdFromBin; 
 	 fromBinMethods["imageSpectralWindowId"] = &SpectralWindowRow::imageSpectralWindowIdFromBin; 
 	 fromBinMethods["dopplerId"] = &SpectralWindowRow::dopplerIdFromBin; 
@@ -5451,6 +6380,26 @@ measFreqRef = CFrequencyReferenceCode::from_int(0);
 		 	
 	 
 				
+	fromTextMethods["numBinFactors"] = &SpectralWindowRow::numBinFactorsFromText;
+		 	
+	 
+				
+	fromTextMethods["originatingFrequencySlices"] = &SpectralWindowRow::originatingFrequencySlicesFromText;
+		 	
+	 
+				
+	fromTextMethods["quantizationBits"] = &SpectralWindowRow::quantizationBitsFromText;
+		 	
+	 
+				
+	fromTextMethods["requantization"] = &SpectralWindowRow::requantizationFromText;
+		 	
+	 
+				
+	fromTextMethods["requantizationBits"] = &SpectralWindowRow::requantizationBitsFromText;
+		 	
+	 
+				
 	fromTextMethods["assocSpectralWindowId"] = &SpectralWindowRow::assocSpectralWindowIdFromText;
 		 	
 	 
@@ -5568,6 +6517,26 @@ measFreqRef = CFrequencyReferenceCode::from_int(0);
 
 	
 		assocNatureExists = false;
+	
+
+	
+		numBinFactorsExists = false;
+	
+
+	
+		originatingFrequencySlicesExists = false;
+	
+
+	
+		quantizationBitsExists = false;
+	
+
+	
+		requantizationExists = false;
+	
+
+	
+		requantizationBitsExists = false;
 	
 
 	
@@ -5756,6 +6725,41 @@ measFreqRef = CFrequencyReferenceCode::from_int(0);
 		else
 			assocNatureExists = false;
 		
+		if (row->numBinFactorsExists) {
+			numBinFactors = row->numBinFactors;		
+			numBinFactorsExists = true;
+		}
+		else
+			numBinFactorsExists = false;
+		
+		if (row->originatingFrequencySlicesExists) {
+			originatingFrequencySlices = row->originatingFrequencySlices;		
+			originatingFrequencySlicesExists = true;
+		}
+		else
+			originatingFrequencySlicesExists = false;
+		
+		if (row->quantizationBitsExists) {
+			quantizationBits = row->quantizationBits;		
+			quantizationBitsExists = true;
+		}
+		else
+			quantizationBitsExists = false;
+		
+		if (row->requantizationExists) {
+			requantization = row->requantization;		
+			requantizationExists = true;
+		}
+		else
+			requantizationExists = false;
+		
+		if (row->requantizationBitsExists) {
+			requantizationBits = row->requantizationBits;		
+			requantizationBitsExists = true;
+		}
+		else
+			requantizationBitsExists = false;
+		
 		if (row->assocSpectralWindowIdExists) {
 			assocSpectralWindowId = row->assocSpectralWindowId;		
 			assocSpectralWindowIdExists = true;
@@ -5810,6 +6814,11 @@ measFreqRef = CFrequencyReferenceCode::from_int(0);
 		 fromBinMethods["resolutionArray"] = &SpectralWindowRow::resolutionArrayFromBin; 
 		 fromBinMethods["numAssocValues"] = &SpectralWindowRow::numAssocValuesFromBin; 
 		 fromBinMethods["assocNature"] = &SpectralWindowRow::assocNatureFromBin; 
+		 fromBinMethods["numBinFactors"] = &SpectralWindowRow::numBinFactorsFromBin; 
+		 fromBinMethods["originatingFrequencySlices"] = &SpectralWindowRow::originatingFrequencySlicesFromBin; 
+		 fromBinMethods["quantizationBits"] = &SpectralWindowRow::quantizationBitsFromBin; 
+		 fromBinMethods["requantization"] = &SpectralWindowRow::requantizationFromBin; 
+		 fromBinMethods["requantizationBits"] = &SpectralWindowRow::requantizationBitsFromBin; 
 		 fromBinMethods["assocSpectralWindowId"] = &SpectralWindowRow::assocSpectralWindowIdFromBin; 
 		 fromBinMethods["imageSpectralWindowId"] = &SpectralWindowRow::imageSpectralWindowIdFromBin; 
 		 fromBinMethods["dopplerId"] = &SpectralWindowRow::dopplerIdFromBin; 
@@ -5977,6 +6986,11 @@ measFreqRef = CFrequencyReferenceCode::from_int(0);
 		result["resolutionArray"] = &SpectralWindowRow::resolutionArrayFromBin;
 		result["numAssocValues"] = &SpectralWindowRow::numAssocValuesFromBin;
 		result["assocNature"] = &SpectralWindowRow::assocNatureFromBin;
+		result["numBinFactors"] = &SpectralWindowRow::numBinFactorsFromBin;
+		result["originatingFrequencySlices"] = &SpectralWindowRow::originatingFrequencySlicesFromBin;
+		result["quantizationBits"] = &SpectralWindowRow::quantizationBitsFromBin;
+		result["requantization"] = &SpectralWindowRow::requantizationFromBin;
+		result["requantizationBits"] = &SpectralWindowRow::requantizationBitsFromBin;
 		result["assocSpectralWindowId"] = &SpectralWindowRow::assocSpectralWindowIdFromBin;
 		result["imageSpectralWindowId"] = &SpectralWindowRow::imageSpectralWindowIdFromBin;
 		result["dopplerId"] = &SpectralWindowRow::dopplerIdFromBin;

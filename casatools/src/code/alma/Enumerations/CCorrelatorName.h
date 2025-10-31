@@ -65,11 +65,15 @@ namespace CorrelatorNameMod
      ,
     ALMA_ACASPEC /*!< ACA spectrometer */
      ,
+    ALMA_ATAC /*!< Advanced Technology ALMA Correlator */
+     ,
     ALMA_BASELINE /*!<  */
      ,
     ALMA_BASELINE_ATF /*!<  */
      ,
     ALMA_BASELINE_PROTO_OSF /*!<  */
+     ,
+    ALMA_TPGS /*!< ALMA Total Power GPU Spectrometer */
      ,
     HERSCHEL /*!<  */
      ,
@@ -108,11 +112,15 @@ class CCorrelatorName {
 	
 	static const std::string& sALMA_ACASPEC; /*!< A const string equal to "ALMA_ACASPEC".*/
 	
+	static const std::string& sALMA_ATAC; /*!< A const string equal to "ALMA_ATAC".*/
+	
 	static const std::string& sALMA_BASELINE; /*!< A const string equal to "ALMA_BASELINE".*/
 	
 	static const std::string& sALMA_BASELINE_ATF; /*!< A const string equal to "ALMA_BASELINE_ATF".*/
 	
 	static const std::string& sALMA_BASELINE_PROTO_OSF; /*!< A const string equal to "ALMA_BASELINE_PROTO_OSF".*/
+	
+	static const std::string& sALMA_TPGS; /*!< A const string equal to "ALMA_TPGS".*/
 	
 	static const std::string& sHERSCHEL; /*!< A const string equal to "HERSCHEL".*/
 	

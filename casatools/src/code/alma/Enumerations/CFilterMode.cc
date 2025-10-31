@@ -46,7 +46,7 @@ string CFilterMode::revision () {
 }
 
 unsigned int CFilterMode::size() {
-	return 4;
+	return 5;
 	}
 	
 	
@@ -55,6 +55,8 @@ const std::string& CFilterMode::sFILTER_NA = "FILTER_NA";
 const std::string& CFilterMode::sFILTER_TDM = "FILTER_TDM";
 	
 const std::string& CFilterMode::sFILTER_TFB = "FILTER_TFB";
+	
+const std::string& CFilterMode::sFILTER_PFB = "FILTER_PFB";
 	
 const std::string& CFilterMode::sUNDEFINED = "UNDEFINED";
 	
@@ -66,6 +68,8 @@ const std::vector<std::string> CFilterMode::names() {
     enumSet.insert(enumSet.end(), CFilterMode::sFILTER_TDM);
     
     enumSet.insert(enumSet.end(), CFilterMode::sFILTER_TFB);
+    
+    enumSet.insert(enumSet.end(), CFilterMode::sFILTER_PFB);
     
     enumSet.insert(enumSet.end(), CFilterMode::sUNDEFINED);
         
@@ -83,6 +87,9 @@ std::string CFilterMode::name(const FilterModeMod::FilterMode& f) {
     
     case FilterModeMod::FILTER_TFB:
       return CFilterMode::sFILTER_TFB;
+    
+    case FilterModeMod::FILTER_PFB:
+      return CFilterMode::sFILTER_PFB;
     
     case FilterModeMod::UNDEFINED:
       return CFilterMode::sUNDEFINED;
@@ -106,6 +113,10 @@ FilterModeMod::FilterMode CFilterMode::newFilterMode(const std::string& name) {
         return FilterModeMod::FILTER_TFB;
     }
     	
+    if (name == CFilterMode::sFILTER_PFB) {
+        return FilterModeMod::FILTER_PFB;
+    }
+    	
     if (name == CFilterMode::sUNDEFINED) {
         return FilterModeMod::UNDEFINED;
     }
@@ -125,6 +136,10 @@ FilterModeMod::FilterMode CFilterMode::literal(const std::string& name) {
     	
     if (name == CFilterMode::sFILTER_TFB) {
         return FilterModeMod::FILTER_TFB;
+    }
+    	
+    if (name == CFilterMode::sFILTER_PFB) {
+        return FilterModeMod::FILTER_PFB;
     }
     	
     if (name == CFilterMode::sUNDEFINED) {

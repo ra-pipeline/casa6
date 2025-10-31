@@ -123,6 +123,16 @@
 #include <alma/Enumerations/CSpectralResolutionType.h>
 	
 
+	
+
+	
+
+	
+
+	
+
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -374,6 +384,41 @@ class SpectralWindowRow;
  * <TD> std::vector<SpectralResolutionTypeMod::SpectralResolutionType > </TD>
  * <TD>  numAssocValues  </TD>
  * <TD>&nbsp; the natures of the associations with the rows refered to by assocSpectralWindowId. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> numBinFactors(numBinFactors)</TD> 
+ * <TD> std::vector<int > </TD>
+ * <TD>    </TD>
+ * <TD>&nbsp; the number of bin factors. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> originatingFrequencySlices</TD> 
+ * <TD> std::vector<int > </TD>
+ * <TD>    </TD>
+ * <TD>&nbsp; originating frequency slices. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> quantizationBits</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the bit depth of the quantization correction. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> requantization</TD> 
+ * <TD> std::vector<bool > </TD>
+ * <TD>    </TD>
+ * <TD>&nbsp; was requantization correction applied for this stage. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> requantizationBits</TD> 
+ * <TD> std::vector<int > </TD>
+ * <TD>    </TD>
+ * <TD>&nbsp; the bit depth of the requantization correction for each stage. </TD>
  * </TR>
 	
  * <TR>

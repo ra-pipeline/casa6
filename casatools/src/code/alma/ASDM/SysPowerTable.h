@@ -45,11 +45,29 @@
 	
 
 	
+#include <alma/ASDM/Frequency.h>
+	
+
+	
 #include <alma/ASDM/Tag.h>
 	
 
 
 
+
+	
+
+	
+
+	
+
+	
+
+	
+
+	
+
+	
 
 	
 
@@ -176,6 +194,55 @@ where \f$T_{cal}\f$ is the temperature of the noise tube.
  * <TD> std::vector<float > </TD>
  * <TD>  numReceptor  </TD>
  * <TD>&nbsp; refers to the gain inserted after the synchronous power detector. For WIDAR, it is the requantizer gain (\f$G\f$). </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> numChannels(numChannels)</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the number of channels. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> numPolarizationType(numPolarizationType)</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the number of polarization types. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> chanFreqStart</TD> 
+ * <TD> Frequency </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the frequency of the first channel. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> chanFreqStep</TD> 
+ * <TD> Frequency </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the channel frequency separation. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> switchedPowerDifferenceSpectrum</TD> 
+ * <TD> std::vector<std::vector<float > > </TD>
+ * <TD>  numPolarizationType, numChannels  </TD>
+ * <TD>&nbsp; the switched power difference spectrum. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> switchedPowerSumSpectrum</TD> 
+ * <TD> std::vector<std::vector<float > > </TD>
+ * <TD>  numPolarizationType, numChannels  </TD>
+ * <TD>&nbsp; the switched power sum spectrum. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> requantizerGainSpectrum</TD> 
+ * <TD> std::vector<std::vector<float > > </TD>
+ * <TD>  numPolarizationType, numChannels  </TD>
+ * <TD>&nbsp; the requantizer gain spectrum. </TD>
  * </TR>
 	
 

@@ -8,10 +8,8 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <errno.h>
-#include <cstring>
 #include <exception>
 #include <sstream>
-#include <cstring> //strerror
 
 #include <alma/ASDMBinaries/CommonDefines.h>
 

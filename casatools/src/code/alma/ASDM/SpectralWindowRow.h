@@ -130,6 +130,16 @@
 #include <alma/Enumerations/CSpectralResolutionType.h>
 	
 
+	
+
+	
+
+	
+
+	
+
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -1283,6 +1293,211 @@ public:
 	
 
 
+	
+	// ===> Attribute numBinFactors, which is optional
+	
+	
+	
+	/**
+	 * The attribute numBinFactors is optional. Return true if this attribute exists.
+	 * @return true if and only if the numBinFactors attribute exists. 
+	 */
+	bool isNumBinFactorsExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numBinFactors, which is optional.
+ 	 * @return numBinFactors as std::vector<int >
+ 	 * @throws IllegalAccessException If numBinFactors does not exist.
+ 	 */
+ 	std::vector<int > getNumBinFactors() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numBinFactors with the specified std::vector<int >.
+ 	 * @param numBinFactors The std::vector<int > value to which numBinFactors is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumBinFactors (std::vector<int > numBinFactors);
+		
+	
+	
+	
+	/**
+	 * Mark numBinFactors, which is an optional field, as non-existent.
+	 */
+	void clearNumBinFactors ();
+	
+
+
+	
+	// ===> Attribute originatingFrequencySlices, which is optional
+	
+	
+	
+	/**
+	 * The attribute originatingFrequencySlices is optional. Return true if this attribute exists.
+	 * @return true if and only if the originatingFrequencySlices attribute exists. 
+	 */
+	bool isOriginatingFrequencySlicesExists() const;
+	
+
+	
+ 	/**
+ 	 * Get originatingFrequencySlices, which is optional.
+ 	 * @return originatingFrequencySlices as std::vector<int >
+ 	 * @throws IllegalAccessException If originatingFrequencySlices does not exist.
+ 	 */
+ 	std::vector<int > getOriginatingFrequencySlices() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set originatingFrequencySlices with the specified std::vector<int >.
+ 	 * @param originatingFrequencySlices The std::vector<int > value to which originatingFrequencySlices is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setOriginatingFrequencySlices (std::vector<int > originatingFrequencySlices);
+		
+	
+	
+	
+	/**
+	 * Mark originatingFrequencySlices, which is an optional field, as non-existent.
+	 */
+	void clearOriginatingFrequencySlices ();
+	
+
+
+	
+	// ===> Attribute quantizationBits, which is optional
+	
+	
+	
+	/**
+	 * The attribute quantizationBits is optional. Return true if this attribute exists.
+	 * @return true if and only if the quantizationBits attribute exists. 
+	 */
+	bool isQuantizationBitsExists() const;
+	
+
+	
+ 	/**
+ 	 * Get quantizationBits, which is optional.
+ 	 * @return quantizationBits as int
+ 	 * @throws IllegalAccessException If quantizationBits does not exist.
+ 	 */
+ 	int getQuantizationBits() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set quantizationBits with the specified int.
+ 	 * @param quantizationBits The int value to which quantizationBits is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setQuantizationBits (int quantizationBits);
+		
+	
+	
+	
+	/**
+	 * Mark quantizationBits, which is an optional field, as non-existent.
+	 */
+	void clearQuantizationBits ();
+	
+
+
+	
+	// ===> Attribute requantization, which is optional
+	
+	
+	
+	/**
+	 * The attribute requantization is optional. Return true if this attribute exists.
+	 * @return true if and only if the requantization attribute exists. 
+	 */
+	bool isRequantizationExists() const;
+	
+
+	
+ 	/**
+ 	 * Get requantization, which is optional.
+ 	 * @return requantization as std::vector<bool >
+ 	 * @throws IllegalAccessException If requantization does not exist.
+ 	 */
+ 	std::vector<bool > getRequantization() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set requantization with the specified std::vector<bool >.
+ 	 * @param requantization The std::vector<bool > value to which requantization is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setRequantization (std::vector<bool > requantization);
+		
+	
+	
+	
+	/**
+	 * Mark requantization, which is an optional field, as non-existent.
+	 */
+	void clearRequantization ();
+	
+
+
+	
+	// ===> Attribute requantizationBits, which is optional
+	
+	
+	
+	/**
+	 * The attribute requantizationBits is optional. Return true if this attribute exists.
+	 * @return true if and only if the requantizationBits attribute exists. 
+	 */
+	bool isRequantizationBitsExists() const;
+	
+
+	
+ 	/**
+ 	 * Get requantizationBits, which is optional.
+ 	 * @return requantizationBits as std::vector<int >
+ 	 * @throws IllegalAccessException If requantizationBits does not exist.
+ 	 */
+ 	std::vector<int > getRequantizationBits() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set requantizationBits with the specified std::vector<int >.
+ 	 * @param requantizationBits The std::vector<int > value to which requantizationBits is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setRequantizationBits (std::vector<int > requantizationBits);
+		
+	
+	
+	
+	/**
+	 * Mark requantizationBits, which is an optional field, as non-existent.
+	 */
+	void clearRequantizationBits ();
+	
+
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -1635,6 +1850,11 @@ void resolutionFromBin( EndianIStream& eis);
 void resolutionArrayFromBin( EndianIStream& eis);
 void numAssocValuesFromBin( EndianIStream& eis);
 void assocNatureFromBin( EndianIStream& eis);
+void numBinFactorsFromBin( EndianIStream& eis);
+void originatingFrequencySlicesFromBin( EndianIStream& eis);
+void quantizationBitsFromBin( EndianIStream& eis);
+void requantizationFromBin( EndianIStream& eis);
+void requantizationBitsFromBin( EndianIStream& eis);
 void assocSpectralWindowIdFromBin( EndianIStream& eis);
 void imageSpectralWindowIdFromBin( EndianIStream& eis);
 void dopplerIdFromBin( EndianIStream& eis);
@@ -2078,6 +2298,71 @@ private:
 	
  	
 
+	
+	// ===> Attribute numBinFactors, which is optional
+	
+	
+	bool numBinFactorsExists;
+	
+
+	std::vector<int > numBinFactors;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute originatingFrequencySlices, which is optional
+	
+	
+	bool originatingFrequencySlicesExists;
+	
+
+	std::vector<int > originatingFrequencySlices;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute quantizationBits, which is optional
+	
+	
+	bool quantizationBitsExists;
+	
+
+	int quantizationBits;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute requantization, which is optional
+	
+	
+	bool requantizationExists;
+	
+
+	std::vector<bool > requantization;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute requantizationBits, which is optional
+	
+	
+	bool requantizationBitsExists;
+	
+
+	std::vector<int > requantizationBits;
+
+	
+	
+ 	
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -2180,6 +2465,11 @@ void resolutionFromBin( EndianIStream& eis);
 void resolutionArrayFromBin( EndianIStream& eis);
 void numAssocValuesFromBin( EndianIStream& eis);
 void assocNatureFromBin( EndianIStream& eis);
+void numBinFactorsFromBin( EndianIStream& eis);
+void originatingFrequencySlicesFromBin( EndianIStream& eis);
+void quantizationBitsFromBin( EndianIStream& eis);
+void requantizationFromBin( EndianIStream& eis);
+void requantizationBitsFromBin( EndianIStream& eis);
 void assocSpectralWindowIdFromBin( EndianIStream& eis);
 void imageSpectralWindowIdFromBin( EndianIStream& eis);
 void dopplerIdFromBin( EndianIStream& eis);
@@ -2277,6 +2567,21 @@ void numAssocValuesFromText (const std::string & s);
 	
 	
 void assocNatureFromText (const std::string & s);
+	
+	
+void numBinFactorsFromText (const std::string & s);
+	
+	
+void originatingFrequencySlicesFromText (const std::string & s);
+	
+	
+void quantizationBitsFromText (const std::string & s);
+	
+	
+void requantizationFromText (const std::string & s);
+	
+	
+void requantizationBitsFromText (const std::string & s);
 	
 	
 void assocSpectralWindowIdFromText (const std::string & s);

@@ -77,6 +77,10 @@ namespace AntennaMakeMod
      ,
     IRAM_15 /*!< 15-m IRAM antenna */
      ,
+    VLA_25 /*!< the original 25 meter VLA antenna */
+     ,
+    MTEX_18_PROTO /*!< the first 18 meter ngVLA prototype antenna */
+     ,
     UNDEFINED /*!< Not defined or not applicable. */
      
   };
@@ -115,6 +119,10 @@ class CAntennaMake {
 	static const std::string& sVERTEX_12; /*!< A const string equal to "VERTEX_12".*/
 	
 	static const std::string& sIRAM_15; /*!< A const string equal to "IRAM_15".*/
+	
+	static const std::string& sVLA_25; /*!< A const string equal to "VLA_25".*/
+	
+	static const std::string& sMTEX_18_PROTO; /*!< A const string equal to "MTEX_18_PROTO".*/
 	
 	static const std::string& sUNDEFINED; /*!< A const string equal to "UNDEFINED".*/
 	

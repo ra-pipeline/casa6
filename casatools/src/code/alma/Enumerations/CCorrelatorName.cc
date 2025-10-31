@@ -46,7 +46,7 @@ string CCorrelatorName::revision () {
 }
 
 unsigned int CCorrelatorName::size() {
-	return 11;
+	return 13;
 	}
 	
 	
@@ -54,11 +54,15 @@ const std::string& CCorrelatorName::sALMA_ACA = "ALMA_ACA";
 	
 const std::string& CCorrelatorName::sALMA_ACASPEC = "ALMA_ACASPEC";
 	
+const std::string& CCorrelatorName::sALMA_ATAC = "ALMA_ATAC";
+	
 const std::string& CCorrelatorName::sALMA_BASELINE = "ALMA_BASELINE";
 	
 const std::string& CCorrelatorName::sALMA_BASELINE_ATF = "ALMA_BASELINE_ATF";
 	
 const std::string& CCorrelatorName::sALMA_BASELINE_PROTO_OSF = "ALMA_BASELINE_PROTO_OSF";
+	
+const std::string& CCorrelatorName::sALMA_TPGS = "ALMA_TPGS";
 	
 const std::string& CCorrelatorName::sHERSCHEL = "HERSCHEL";
 	
@@ -79,11 +83,15 @@ const std::vector<std::string> CCorrelatorName::names() {
     
     enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_ACASPEC);
     
+    enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_ATAC);
+    
     enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_BASELINE);
     
     enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_BASELINE_ATF);
     
     enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_BASELINE_PROTO_OSF);
+    
+    enumSet.insert(enumSet.end(), CCorrelatorName::sALMA_TPGS);
     
     enumSet.insert(enumSet.end(), CCorrelatorName::sHERSCHEL);
     
@@ -109,6 +117,9 @@ std::string CCorrelatorName::name(const CorrelatorNameMod::CorrelatorName& f) {
     case CorrelatorNameMod::ALMA_ACASPEC:
       return CCorrelatorName::sALMA_ACASPEC;
     
+    case CorrelatorNameMod::ALMA_ATAC:
+      return CCorrelatorName::sALMA_ATAC;
+    
     case CorrelatorNameMod::ALMA_BASELINE:
       return CCorrelatorName::sALMA_BASELINE;
     
@@ -117,6 +128,9 @@ std::string CCorrelatorName::name(const CorrelatorNameMod::CorrelatorName& f) {
     
     case CorrelatorNameMod::ALMA_BASELINE_PROTO_OSF:
       return CCorrelatorName::sALMA_BASELINE_PROTO_OSF;
+    
+    case CorrelatorNameMod::ALMA_TPGS:
+      return CCorrelatorName::sALMA_TPGS;
     
     case CorrelatorNameMod::HERSCHEL:
       return CCorrelatorName::sHERSCHEL;
@@ -151,6 +165,10 @@ CorrelatorNameMod::CorrelatorName CCorrelatorName::newCorrelatorName(const std::
         return CorrelatorNameMod::ALMA_ACASPEC;
     }
     	
+    if (name == CCorrelatorName::sALMA_ATAC) {
+        return CorrelatorNameMod::ALMA_ATAC;
+    }
+    	
     if (name == CCorrelatorName::sALMA_BASELINE) {
         return CorrelatorNameMod::ALMA_BASELINE;
     }
@@ -161,6 +179,10 @@ CorrelatorNameMod::CorrelatorName CCorrelatorName::newCorrelatorName(const std::
     	
     if (name == CCorrelatorName::sALMA_BASELINE_PROTO_OSF) {
         return CorrelatorNameMod::ALMA_BASELINE_PROTO_OSF;
+    }
+    	
+    if (name == CCorrelatorName::sALMA_TPGS) {
+        return CorrelatorNameMod::ALMA_TPGS;
     }
     	
     if (name == CCorrelatorName::sHERSCHEL) {
@@ -200,6 +222,10 @@ CorrelatorNameMod::CorrelatorName CCorrelatorName::literal(const std::string& na
         return CorrelatorNameMod::ALMA_ACASPEC;
     }
     	
+    if (name == CCorrelatorName::sALMA_ATAC) {
+        return CorrelatorNameMod::ALMA_ATAC;
+    }
+    	
     if (name == CCorrelatorName::sALMA_BASELINE) {
         return CorrelatorNameMod::ALMA_BASELINE;
     }
@@ -210,6 +236,10 @@ CorrelatorNameMod::CorrelatorName CCorrelatorName::literal(const std::string& na
     	
     if (name == CCorrelatorName::sALMA_BASELINE_PROTO_OSF) {
         return CorrelatorNameMod::ALMA_BASELINE_PROTO_OSF;
+    }
+    	
+    if (name == CCorrelatorName::sALMA_TPGS) {
+        return CorrelatorNameMod::ALMA_TPGS;
     }
     	
     if (name == CCorrelatorName::sHERSCHEL) {
