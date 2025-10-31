@@ -71,6 +71,24 @@ def print_array(array, name):
     print(array)
 
 
+def get_ant_key(i_ant, ant_names):
+    return f'ant_{ant_names[i_ant]}'
+
+
+def get_spw_key(i_spw):
+    return f'spw_{i_spw}'
+
+
+def get_ant_id(user_ant, ant_names, ant_ids=None):
+    if ant_ids is None:
+        ant_ids = np.arange(ant_names.shape[0])
+    try:
+        this_ant_id = ant_ids[ant_names == user_ant][0]
+    except IndexError:
+        raise Exception(f'{user_ant} is not a valid antenna name')
+    return this_ant_id
+
+
 #########################################################
 # Rough fringe fit routines, not currently used, but might be useful in the future
 #########################################################
@@ -307,107 +325,8 @@ def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
 
 
 #########################################################
-# Current implementation
+# Parsing and initialization
 #########################################################
-def execute_casa_fringefit(metadata):
-    def adapt_parameter_for_fringefit_call(parameter):
-        if parameter == 'none':
-            return ''
-        else:
-            return parameter
-
-    msname = metadata['msname']
-    user_inp = metadata['user_inputs']
-    ff_tbl_name = msname+'.mpc'
-
-    ff_args = (
-        msname,  # msname parameter
-        ff_tbl_name,  # Output cal table name
-        '',  # Field
-        '',  # spw
-        '',  # intent
-        True,  # selectdata
-        adapt_parameter_for_fringefit_call(user_inp['timerange']),  # timerange
-        '',  # uvrange
-        '',  # antenna
-        adapt_parameter_for_fringefit_call(user_inp['scan']),  # scan
-        '',  # observation
-        '',  # msselect
-        'inf',  # solint
-        '',  # combine
-        adapt_parameter_for_fringefit_call(user_inp['refant']),  # refant
-        3.0,  # minsnr
-        True,  # zerorates
-        True,  # globalsolve
-        100,  # niter
-        [-1e6, 1e6],  # delaywindow
-        [-1e6, 1e6],  # ratewindow
-        False,  # append
-        False,  # corrdepflags
-        'none',  # corrcomb
-        False,  # docallib
-        '',  # callib
-        '',  # gaintable
-        '',  # gainfield
-        '',  # interp
-        '',  # spwmap
-        [True, True, False],  # paramactive
-        True,  # concatspws
-        False,  # parang
-    )
-    fringefit(*ff_args)
-    return get_delay_from_ff_table(ff_tbl_name, metadata)
-
-
-def get_scan_and_field_for_time(time_value, ms_scan_times):
-    sel = time_value >= ms_scan_times['times'][:, 0]
-    return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
-
-
-def get_scan_times(msname):
-    tb_obj.open(msname)
-    times = tb_obj.getcol('TIME')
-    scans = tb_obj.getcol('SCAN_NUMBER')
-    field_ids = tb_obj.getcol('FIELD_ID')
-    tb_obj.close()
-
-    scan = 0
-    ltimes = []
-    lfields = []
-    lscans = []
-    for i_vis in range(times.shape[0]):
-        if scans[i_vis] != scan:
-            scan = scans[i_vis]
-            ltimes.append(times[i_vis])
-            lfields.append(field_ids[i_vis])
-            lscans.append(scan)
-
-    fields = np.array(lfields)
-    unq_scans = np.array(lscans)
-    scan_times = np.zeros((unq_scans.shape[0], 2))
-
-    scan_times[:, 0] = ltimes
-    scan_times[0:-1, 1] = scan_times[1:, 0]
-    scan_times[-1, -1] = times[-1]
-
-    ms_scan_times = {
-        "scans": unq_scans,
-        "fields": np.array(fields),
-        "times": np.array(scan_times)
-    }
-    return ms_scan_times
-
-
-def get_ant_id(user_ant, ant_names, ant_ids=None):
-    if ant_ids is None:
-        ant_ids = np.arange(ant_names.shape[0])
-    try:
-        this_ant_id = ant_ids[ant_names == user_ant][0]
-    except IndexError:
-        raise Exception(f'{user_ant} is not a valid antenna name')
-    return this_ant_id
-
-
 def parse_antenna(user_antenna, ant_names):
     ant_ids = np.arange(ant_names.shape[0])
     if user_antenna == "none":
@@ -489,7 +408,7 @@ def parse_timerange(user_timerange):
     return start, stop
 
 
-def get_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan_times):
+def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan_times):
     if user_scan == "none" and user_timerange == "none":
         raise Exception('Scan and timerange cannot be both undefined')
     elif user_scan != "none" and user_timerange == "none":
@@ -517,6 +436,9 @@ def get_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan_t
     return sol_times
 
 
+#########################################################
+# Fetching data from MS and Cal table
+#########################################################
 def parse_and_get_metadata(user_inp_par):
     msname = user_inp_par['vis']
 
@@ -549,8 +471,8 @@ def parse_and_get_metadata(user_inp_par):
     # Get scan times
     scan_times = get_scan_times(msname)
 
-    sol_times = get_solution_times_from_scan_and_timerange(user_inp_par['scan'], user_inp_par['timerange'],
-                                                           scan_times)
+    sol_times = parse_solution_times_from_scan_and_timerange(user_inp_par['scan'], user_inp_par['timerange'],
+                                                             scan_times)
 
     metadata_dict = {
         'ant_list': ant_list,
@@ -583,14 +505,6 @@ def parse_and_get_metadata(user_inp_par):
             'channel_width': chanbw
         }
     return metadata_dict
-
-
-def get_ant_key(i_ant, ant_names):
-    return f'ant_{ant_names[i_ant]}'
-
-
-def get_spw_key(i_spw):
-    return f'spw_{i_spw}'
 
 
 def get_pulse_cal_data(metadata):
@@ -702,6 +616,98 @@ def get_delay_from_ff_table(ff_table, metadata):
         ff_data[ant_key] = ant_dict
 
     return ff_data
+
+
+def get_scan_and_field_for_time(time_value, ms_scan_times):
+    sel = time_value >= ms_scan_times['times'][:, 0]
+    return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
+
+
+def get_scan_times(msname):
+    tb_obj.open(msname)
+    times = tb_obj.getcol('TIME')
+    scans = tb_obj.getcol('SCAN_NUMBER')
+    field_ids = tb_obj.getcol('FIELD_ID')
+    tb_obj.close()
+
+    scan = 0
+    ltimes = []
+    lfields = []
+    lscans = []
+    for i_vis in range(times.shape[0]):
+        if scans[i_vis] != scan:
+            scan = scans[i_vis]
+            ltimes.append(times[i_vis])
+            lfields.append(field_ids[i_vis])
+            lscans.append(scan)
+
+    fields = np.array(lfields)
+    unq_scans = np.array(lscans)
+    scan_times = np.zeros((unq_scans.shape[0], 2))
+
+    scan_times[:, 0] = ltimes
+    scan_times[0:-1, 1] = scan_times[1:, 0]
+    scan_times[-1, -1] = times[-1]
+
+    ms_scan_times = {
+        "scans": unq_scans,
+        "fields": np.array(fields),
+        "times": np.array(scan_times)
+    }
+    return ms_scan_times
+
+
+#########################################################
+# Actual computations
+#########################################################
+def execute_casa_fringefit(metadata):
+    def adapt_parameter_for_fringefit_call(parameter):
+        if parameter == 'none':
+            return ''
+        else:
+            return parameter
+
+    msname = metadata['msname']
+    user_inp = metadata['user_inputs']
+    ff_tbl_name = msname+'.mpc'
+
+    ff_args = (
+        msname,  # msname parameter
+        ff_tbl_name,  # Output cal table name
+        '',  # Field
+        '',  # spw
+        '',  # intent
+        True,  # selectdata
+        adapt_parameter_for_fringefit_call(user_inp['timerange']),  # timerange
+        '',  # uvrange
+        '',  # antenna
+        adapt_parameter_for_fringefit_call(user_inp['scan']),  # scan
+        '',  # observation
+        '',  # msselect
+        'inf',  # solint
+        '',  # combine
+        adapt_parameter_for_fringefit_call(user_inp['refant']),  # refant
+        3.0,  # minsnr
+        True,  # zerorates
+        True,  # globalsolve
+        100,  # niter
+        [-1e6, 1e6],  # delaywindow
+        [-1e6, 1e6],  # ratewindow
+        False,  # append
+        False,  # corrdepflags
+        'none',  # corrcomb
+        False,  # docallib
+        '',  # callib
+        '',  # gaintable
+        '',  # gainfield
+        '',  # interp
+        '',  # spwmap
+        [True, True, False],  # paramactive
+        True,  # concatspws
+        False,  # parang
+    )
+    fringefit(*ff_args)
+    return get_delay_from_ff_table(ff_tbl_name, metadata)
 
 
 def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction):
@@ -839,6 +845,9 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
     tb_obj.close()
 
 
+#########################################################
+# Main routine
+#########################################################
 def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table):
     metadata = parse_and_get_metadata(locals())
     pc_data = get_pulse_cal_data(metadata)
