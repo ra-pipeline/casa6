@@ -4,7 +4,7 @@ import numpy as np
 import math
 import time
 from casatools import table, measures, calibrater
-from casatasks import fringefit
+from casatasks import fringefit, casalog
 
 #########################################################
 # Constants and ms table buffer
@@ -370,10 +370,10 @@ def parse_spw(user_spw, spw_ids):
             la_spw = int(spw_wrds[1])
             if fi_spw < 0:
                 fi_spw = 0
-                print('WARNING: First SPW set to a negative number setting it to 0')
+                casalog.post('WARNING: First SPW set to a negative number setting it to 0')
             if la_spw > spw_ids[-1]:
                 la_spw = spw_ids[-1]
-                print(f'WARNING: last SPW set to a number larger than the last SPW in MS, setting it to {la_spw}')
+                casalog.post(f'WARNING: last SPW set to a number larger than the last SPW in MS, setting it to {la_spw}')
             spw_list = np.arange(fi_spw, la_spw+1)
         else:
             spw_list = []
@@ -423,7 +423,7 @@ def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan
 
     duration = stop-start
     if duration > 180:
-        print('WARNING: time range for solution might be too long')
+        casalog.post('WARNING: time range for solution might be too long')
 
     if stop < scan_times['times'][0, 0] or start > scan_times['times'][-1, -1]:
         raise Exception('Timerange is outside observation times')
@@ -849,6 +849,7 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
 # Main routine
 #########################################################
 def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table):
+    casalog.origin('pccor')
     metadata = parse_and_get_metadata(locals())
     pc_data = get_pulse_cal_data(metadata)
 
