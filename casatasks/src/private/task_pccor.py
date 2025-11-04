@@ -1,8 +1,5 @@
-from errno import ESRCH
-
 import numpy as np
 import math
-import time
 from casatools import table, measures, calibrater
 from casatasks import fringefit, casalog
 
