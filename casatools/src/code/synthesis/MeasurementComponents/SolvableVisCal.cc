@@ -8514,7 +8514,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                               "MS name = " + msName();
             cout.setf(ios::left,ios::adjustfield);
 	    //            cout << setw(wTotal_p) << headLine << endl
-            cout << headLine << endl
+            cout << endl << headLine << endl
                  << replicate('-',wTotal_p) << endl;
             scrRows+=2;
             
@@ -8786,7 +8786,7 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[0]="Ph deg";
       vh[2]="Del ns";
       vh[4]="Rat ps/s";
-      vh[6]="DDel";
+      vh[6]="DDel uHz";
       vh[1]=vh[3]=vh[5]=vh[7]=" ";
     }
     else if (this->typeName().contains("EGainCurve")) {
