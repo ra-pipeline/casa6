@@ -99,6 +99,8 @@ namespace asdm {
 		
 			, "correlatorName"
 				
+		
+			, "correlatorSoftwareVersion"
 				
 	};
 	
@@ -114,7 +116,7 @@ namespace asdm {
     
     	 "correlatorModeId" , "numBaseband" , "basebandNames" , "basebandConfig" , "accumMode" , "binMode" , "numAxes" , "axesOrderArray" , "filterMode" , "correlatorName" 
     	,
-    	
+    	 "correlatorSoftwareVersion" 
     
 	};
 	        			
@@ -708,6 +710,7 @@ CorrelatorModeRow* CorrelatorModeTable::lookup(int numBaseband, std::vector<Base
 		oss << "<filterMode/>\n"; 
 		oss << "<correlatorName/>\n"; 
 
+		oss << "<correlatorSoftwareVersion/>\n"; 
 		oss << "</Attributes>\n";		
 		oss << "</CorrelatorModeTable>\n";
 
@@ -843,6 +846,8 @@ CorrelatorModeRow* CorrelatorModeTable::lookup(int numBaseband, std::vector<Base
     	 
     attributesSeq.push_back("correlatorName") ; 
     	
+    	 
+    attributesSeq.push_back("correlatorSoftwareVersion") ; 
     	
      
     

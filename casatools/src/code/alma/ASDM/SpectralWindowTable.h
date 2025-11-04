@@ -390,7 +390,7 @@ class SpectralWindowRow;
  * <TD> numBinFactors(numBinFactors)</TD> 
  * <TD> std::vector<int > </TD>
  * <TD>    </TD>
- * <TD>&nbsp; the number of bin factors. </TD>
+ * <TD>&nbsp; the channel averaging factors applied online. </TD>
  * </TR>
 	
  * <TR>

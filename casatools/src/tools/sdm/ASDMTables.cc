@@ -1278,6 +1278,8 @@ using namespace FilterModeMod;
 using namespace CorrelatorNameMod;
 			
 		
+			
+		
 	 
 #include <alma/ASDM/DataDescriptionTable.h>
 #include <alma/ASDM/DataDescriptionRow.h>
@@ -7719,6 +7721,8 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorName", "blabla"));
   		
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorSoftwareVersion", "blabla"));
   		  		
     }
 
@@ -7755,6 +7759,8 @@ namespace asdm {
   		
         ScalarColumn<String> correlatorName(*table_p_, "correlatorName");             
   		
+  		
+        ScalarColumn<String> correlatorSoftwareVersion(*table_p_, "correlatorSoftwareVersion");             
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -7801,6 +7807,11 @@ namespace asdm {
 	
 
 		    
+	
+	    if (rows.at(i)->isCorrelatorSoftwareVersionExists())
+		    correlatorSoftwareVersion.put(rowIndex, rows.at(i)->getCorrelatorSoftwareVersion());
+	
+
 		    rowIndex++;		
 	    }
 	    table_p_->flush();
