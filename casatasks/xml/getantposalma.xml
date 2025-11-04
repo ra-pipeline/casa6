@@ -64,7 +64,12 @@ Example: outfile='my_alma_antenna_positions.json'
         </description>
         <!-- WARN default is production server -->
         <value type="stringVec"><value>https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/</value></value>
-      </param>
+    </param>
+    <param name="firstintegration" type="bool">
+      <shortdescription>Exclude first integration measurements in the result.</shortdescription>
+      <description>Exclude first integration measurements in the result.</description>
+      <value>True</value>
+    </param>
   </input>
   <returns type="void"/>
   THIS TASK IS COMPLETELY DOCUMENTED ON ITS CASADOCS PAGE.

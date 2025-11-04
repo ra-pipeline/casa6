@@ -36,8 +36,9 @@ def _query(url):
 
 def getantposalma(
     outfile='', overwrite=False, asdm='', tw='', snr="default", search='both_latest',
-    hosts=['tbd1.alma.cl', 'tbd2.alma.cl']
+    hosts=['tbd1.alma.cl', 'tbd2.alma.cl'], firstintegration=True
 ):
+    # FIXEM replace with updated casadocs page
     r"""
 Retrieve antenna positions by querying ALMA web service.
 
@@ -72,7 +73,7 @@ This file can then be read by gencal so that it can use the most up to
 date antenna positions for the observation.
 
 The web service is described by the server development team and can be
-found `at this location <https://asw.alma.cl/groups/ASW/-/packages/843>`__. 
+found `at this location <https://asw.alma.cl/groups/ASW/-/packages/843>`__.
 
 The input parameters are discussed in detail below.
 
@@ -84,14 +85,14 @@ will be thrown. If true, an existing file with the same name will be
 overwriten.
 
 asdm is required to be specified. It is the associated ASDM UID in the
-form uid://A002/Xc02418/X29c8. 
+form uid://A002/Xc02418/X29c8.
 
 tw is an optional parameter. It is time window in which the antenna positions
 are required, specified as a comma separated pair. Times are UTC and are
 expressed in YY-MM-DDThh:mm:ss.sss format. The end time must be later than
 the begin time.
 
-snr is an optional parameter. If changed from the default value "default", 
+snr is an optional parameter. If changed from the default value "default",
 it must be a nonnegative number representing the signal-to-noise ratio. Antenna
 positions which have corrections less than this value will not be written.
 If not specified, the default snr as defined by the web service will be used.
@@ -117,7 +118,7 @@ specified, if provided.
 For 'both_closest', if tw is not specified, the position
 of each antenna closest in time to the observation, within 30 days (before
 or after the observation) will be returned, subject to the value of snr if it
-is specified. 
+is specified.
 
 hosts is a required parameter. It is a list of hosts to query, in order of
 priority, to obtain positions. The first server to respond with a valid result is
@@ -130,9 +131,9 @@ value being a three element list of x, y, and z coordinates in ITRF. The second
 element is a dictionary containing various (possibly helpful) metadata that were
 used when the task was run. The following code may be used to load these data
 structures into python variables.
-    
+
     ::
-        
+
         import ast, json
         ...
         with open("outfile.json", "r") as f:
@@ -145,14 +146,14 @@ structures into python variables.
 Examples
    Get antenna positions which have positions with a signal-to-noise ratio
    greater than 5.
-   
+
    ::
-   
+
       getantposalma(
           outfile='my_ant_pos.json', asdm='valid ASDM name here', snr=5,
           hosts=['tbd1.alma.cl', 'tbd2.alma.cl']
      )
-   
+
 
 .. _Development:
 
@@ -193,7 +194,7 @@ Parameter Details
 .. _snr:
 
 | ``snr (float=0)`` - Optional signal-to-noise. Antenna positions which have corrections with S/N less than this value will not be retrieved nor written. If not specified, positions of all antennas will be written.
-|            default: 0 (no snr constraint will be used) 
+|            default: 0 (no snr constraint will be used)
 |            Example: snr=5.0
 
 .. _search:
@@ -263,6 +264,9 @@ Parameter Details
         parms["snr"] = snr
     if search:
         parms['search'] = search
+    if type(firstintegration) is not bool:
+        raise ValueError("Parameter firstintegration must be a boolean")
+    parms['firstIntegration'] = firstintegration
     qs = f"?{urlencode(parms)}"
     md.update(parms)
     antpos = None
