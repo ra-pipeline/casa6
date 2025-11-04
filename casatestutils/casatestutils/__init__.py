@@ -398,3 +398,6 @@ def stats_dict(out_dict):
         return all_wrapped
     return stats_decorator
 
+if os.path.exists("casatestutils_version"):
+    with open("casatestutils_version","r") as version_file:
+        __version__ = version_file.readline().strip()
