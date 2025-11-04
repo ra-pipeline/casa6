@@ -533,20 +533,60 @@ def get_pulse_cal_data(metadata):
             spw_selection = spw_id == i_spw
             full_selection = np.logical_and(spw_selection, ant_selection)
 
-            times = pc_times[full_selection]
-            complex_data = phase_cal[:, :, full_selection]
-            phases = np.angle(complex_data)
-            these_tones = tone_freq[:, :, full_selection]
-            # assumes largest and smallest frequency are last and first tone respectively
-            delta_phase = phases[:, -1, :] - phases[:, 0, :]
-            delta_freq = these_tones[:, -1, :] - these_tones[:, 0, :]
-            delays = delta_phase / delta_freq / twopi
+            n_data = np.sum(full_selection)
+            if n_data == 0:
+                msg = (f'WARNING: No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, no '
+                       'solutions will be provided for this antenna and SPW')
+                casalog.post(msg)
+                print(msg)
+                skip = True
+            else:
+                skip = False
 
-            time_selection = np.logical_and(times >= sol_times['start'], times <= sol_times["stop"])
-            sol_delay = np.mean(delays[:, time_selection], axis=1)
-            sol_phases = np.angle(np.mean(complex_data[:, :, time_selection], axis=2))
+            if skip:
+                times = []
+                phases = []
+                these_tones = []
+                delays = []
+                complex_data = []
+            else:
+                times = pc_times[full_selection]
+                complex_data = phase_cal[:, :, full_selection]
+                phases = np.angle(complex_data)
+                these_tones = tone_freq[:, :, full_selection]
+
+                # assumes largest and smallest frequency are last and first tone respectively
+                delta_phase = phases[:, -1, :] - phases[:, 0, :]
+                delta_freq = these_tones[:, -1, :] - these_tones[:, 0, :]
+                delays = delta_phase / delta_freq / twopi
+
+            # Compute average phase and delay during solution interval
+            if skip:
+                sol_delay = 0
+                sol_phases = 0
+            else:
+                time_selection = np.logical_and(times >= sol_times['start'], times <= sol_times["stop"])
+                n_sol_data = np.sum(time_selection)
+                if n_sol_data == 0 and not skip:
+                    msg = (
+                        f'WARNING: no pulse data available for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, '
+                        f'during selected time range for fringe fit solution, no solutions will be provided for this '
+                        f'antenna and SPW')
+                    casalog.post(msg)
+                    print(msg)
+                    skip = True
+                else:
+                    sol_delay = np.mean(delays[:, time_selection], axis=1)
+                    sol_phases = np.angle(np.mean(complex_data[:, :, time_selection], axis=2))
+
+            if skip and ant_key == metadata['refant_key']:
+                msg = (f'WARNING: {metadata["antenna_names"][i_ant]} is the reference antenna and hence no solutions '
+                       f'will be available for SPW {i_spw}')
+                casalog.post(msg)
+                print(msg)
 
             ant_dict[spw_key] = {
+                'skip': skip,
                 'time': times,  # [n_times]
                 'phase': phases,  # [n_pol, n_tone, n_times]
                 'amplitude': np.absolute(complex_data),  # [n_pol, n_tone, n_times]
@@ -558,6 +598,19 @@ def get_pulse_cal_data(metadata):
             }
         pc_dict[ant_key] = ant_dict
 
+    n_spw = 0
+    n_skip = 0
+    for i_spw in metadata['spw_list']:
+        spw_key = get_spw_key(i_spw)
+        if pc_dict[metadata['refant_key']][spw_key]['skip']:
+            n_skip += 1
+        n_spw += 1
+
+    if n_spw == n_skip:
+        msg = (f'ERROR: There is no available pulse cal data for the reference antenna '
+               f'({metadata["refant_key"].split("_")[1]}) nothing to do.')
+        casalog.post(msg)
+        raise Exception(msg)
     return pc_dict
 
 
@@ -707,6 +760,7 @@ def execute_casa_fringefit(metadata):
         False,  # parang
     )
     fringefit(*ff_args)
+    casalog.origin('pccor')
     return get_delay_from_ff_table(ff_tbl_name, metadata)
 
 
@@ -719,11 +773,12 @@ def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_corr
         # lowest_freq_tone = pc_data[ant_key][get_spw_key(np.min(metadata['spw_list']))]['tone'][:, 0, :]
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
-            ant_dict[spw_key] = align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key],
-                                                                  ff_data[ant_key][spw_key],
-                                                                  metadata['scan_times'],
-                                                                  pc_data[refant_key][spw_key],
-                                                                  cablecal_correction)
+            if not pc_data[ant_key][spw_key]['skip'] and not pc_data[refant_key][spw_key]['skip']:
+                ant_dict[spw_key] = align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key],
+                                                                      ff_data[ant_key][spw_key],
+                                                                      metadata['scan_times'],
+                                                                      pc_data[refant_key][spw_key],
+                                                                      cablecal_correction)
         exit_dict[ant_key] = ant_dict
     return exit_dict
 
@@ -794,14 +849,17 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
         ant_key = get_ant_key(i_ant, metadata['antenna_names'])
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
-            out_data = output_dict[ant_key][spw_key]
-            for key in key_list:
-                if key == 'antenna':
-                    unordered_dict[key].append(np.full_like(out_data['time'], i_ant, dtype=int))
-                elif key == 'spw_id':
-                    unordered_dict[key].append(np.full_like(out_data['time'], i_spw, dtype=int))
-                else:
-                    unordered_dict[key].append(out_data[key])
+            try:
+                out_data = output_dict[ant_key][spw_key]
+                for key in key_list:
+                    if key == 'antenna':
+                        unordered_dict[key].append(np.full_like(out_data['time'], i_ant, dtype=int))
+                    elif key == 'spw_id':
+                        unordered_dict[key].append(np.full_like(out_data['time'], i_spw, dtype=int))
+                    else:
+                        unordered_dict[key].append(out_data[key])
+            except KeyError:  # No data for antenna and spw combination
+                pass
 
     for key in key_list:
         if unordered_dict[key][0].ndim == 2:
