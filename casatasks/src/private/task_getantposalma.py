@@ -38,7 +38,6 @@ def getantposalma(
     outfile='', overwrite=False, asdm='', tw='', snr="default", search='both_latest',
     hosts=['tbd1.alma.cl', 'tbd2.alma.cl'], firstintegration=True
 ):
-    # FIXEM replace with updated casadocs page
     r"""
 Retrieve antenna positions by querying ALMA web service.
 
@@ -53,9 +52,7 @@ Parameters
    - snr_ (float=0) - Optional signal-to-noise.
    - search_ (string='both_latest') - Search algorithm to use.
    - hosts_ (stringVec=['https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/']) - Priority-ranked list of hosts to query.
-
-
-
+   - firstintegration (bool=True) - Exclude first integration measurements in the result.
 
 .. _Description:
 
@@ -95,7 +92,9 @@ the begin time.
 snr is an optional parameter. If changed from the default value "default",
 it must be a nonnegative number representing the signal-to-noise ratio. Antenna
 positions which have corrections less than this value will not be written.
-If not specified, the default snr as defined by the web service will be used.
+Setting to 0 will result in all antenna positions being returned. If not
+specified (ie if the parameter is set to the default value of "default"),
+the default snr as defined by the web service will be used.
 The server side default value may change over time as determined by the server
 side (non-CASA) team. As of this writing (March 2025), the web service team has
 not provided publicly facing documentation on the details of how the default
@@ -109,13 +108,10 @@ and 'both_closest'. The task passes the value of the search parameter verbatim t
 the web service, meaning that users can take advantage of new search algorithms
 as the web service team brings them online. The default algorithm used is
 'both_latest'. In general, the search is limited in time to the specified
-value of tw (time window). However, in the case that tw is not specified, the
-following rules apply. For 'both_latest', the last updated position for each
+value of tw (time window). For 'both_latest', the last updated position for each
 antenna within the specified time window, or, if tw is not specified, within
 30 days after the observation will be returned, taking into account snr if
-specified, if provided.
-
-For 'both_closest', if tw is not specified, the position
+specified, if provided. For 'both_closest', if tw is not specified, the position
 of each antenna closest in time to the observation, within 30 days (before
 or after the observation) will be returned, subject to the value of snr if it
 is specified.
@@ -125,20 +121,29 @@ priority, to obtain positions. The first server to respond with a valid result i
 the only one that is used. That response will be written and no additional
 hosts will be queried.
 
-The format of the returned file is a two element list encoded in json. The first
-element is a stringfied dictionary that contains antenna names as keys, with each
-value being a three element list of x, y, and z coordinates in ITRF. The second
-element is a dictionary containing various (possibly helpful) metadata that were
-used when the task was run. The following code may be used to load these data
-structures into python variables.
+firstintegratoin is an optional boolean parameter. If True, excludes measurements
+flagged as “firstintegration”. If False, includes measurements flagged as
+“firstintegration”. The default value is True.
+
+The format of the returned file is a two element dictionary encoded in json. The
+two keys of this dictionary are "data" and "metadata". The value associated with
+the "data" key is a dictionary that contains antenna names as keys, with each
+value being a three element list of x, y, and z ITRF coordinates. The value
+associated with the "metadata" key is a dictionary containing various, possibly
+useful metadata that describe the task and/or were used when the task was run. The
+following code may be used to load these data structures into python variables.
 
     ::
 
         import ast, json
         ...
         with open("outfile.json", "r") as f:
-            antpos_str, md_dict = json.load(f)
-            antpos_dict = ast.literal_eval(antpos_str)
+            res_dict = json.load(f)
+            antpos_dict = res_dict["data"]
+            metadata_dict = res_dict["metadata"]
+
+The metadata dictionary will include a "product_code" key which will have the
+value "antposalma" to indicate the type of data product contained in the file.
 
 
 .. _Examples:
@@ -151,7 +156,7 @@ Examples
 
       getantposalma(
           outfile='my_ant_pos.json', asdm='valid ASDM name here', snr=5,
-          hosts=['tbd1.alma.cl', 'tbd2.alma.cl']
+          hosts=['tbd1.alma.cl', 'tbd2.alma.cl'], firstintegration=True
      )
 
 
@@ -159,8 +164,6 @@ Examples
 
 Development
    No additional development details
-
-
 
 
 .. _Details:
@@ -207,6 +210,10 @@ Parameter Details
 | ``hosts (stringVec=['https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/'])`` - Priority-ranked list of hosts to query to obtain positions. Only one server that returns a list of antenna positions is required. That response will be written and no additional hosts will be queried.
 |            Example: hosts=["server1.alma.cl", "server2.alma.cl"]
 
+.. _firstintegration
+
+firstintegration (bool=True) - Exclude first integration measurements in the result.
+ PreviousNext
 
     """
     if not outfile:
