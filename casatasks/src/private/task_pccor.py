@@ -427,7 +427,8 @@ def parse_spw(user_spw, spw_ids):
                 casalog.post('WARNING: First SPW set to a negative number setting it to 0')
             if la_spw > spw_ids[-1]:
                 la_spw = spw_ids[-1]
-                casalog.post(f'WARNING: last SPW set to a number larger than the last SPW in MS, setting it to {la_spw}')
+                casalog.post(f'WARNING: last SPW set to a number larger than the last SPW in MS, setting it '
+                             f'to {la_spw}')
             spw_list = np.arange(fi_spw, la_spw+1)
         else:
             spw_list = []
@@ -652,9 +653,9 @@ def get_pulse_cal_data(metadata):
                 n_sol_data = np.sum(time_selection)
                 if n_sol_data == 0 and not skip:
                     msg = (
-                        f'WARNING: no pulse data available for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, '
-                        f'during selected time range for fringe fit solution, no solutions will be provided for this '
-                        f'antenna and SPW')
+                        f'WARNING: no pulse data available for {metadata["antenna_names"][i_ant]} antenna, spw '
+                        f'{i_spw}, during selected time range for fringe fit solution, no solutions will be provided '
+                        f'for this antenna and SPW')
                     casalog.post(msg)
                     print(msg)
                     skip = True
@@ -935,7 +936,8 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
     # fourth test
     # final_phase = ff_data['phase'][:, np.newaxis] + twopi * delta_freq * final_delay
     # Fifth
-    final_phase = ff_data['phase'][:, np.newaxis] + pc_data['phase'][:, 0, :] - pc_data['solution_phase'][:, 0, np.newaxis]
+    final_phase = (ff_data['phase'][:, np.newaxis] + pc_data['phase'][:, 0, :] -
+                   pc_data['solution_phase'][:, 0, np.newaxis])
 
     final_phase = phase_wrapping(final_phase)
     times = pc_data['time']
