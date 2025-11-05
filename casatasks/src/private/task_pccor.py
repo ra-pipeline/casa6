@@ -68,15 +68,33 @@ def print_array(array, name):
     print(array)
 
 
-def get_ant_key(i_ant, ant_names):
-    return f'ant_{ant_names[i_ant]}'
+def get_ant_key(ant_id, ant_names):
+    """
+    Return appropriate antenna key for the given antenna ID
+    :param ant_id: Antenna ID
+    :param ant_names: list of antenna names
+    :return: antenna key
+    """
+    return f'ant_{ant_names[ant_id]}'
 
 
-def get_spw_key(i_spw):
-    return f'spw_{i_spw}'
+def get_spw_key(spw_id):
+    """
+    Return appropriate spw key for spw_id
+    :param spw_id: SPW ID (int)
+    :return: SPW key
+    """
+    return f'spw_{spw_id}'
 
 
 def get_ant_id(user_ant, ant_names, ant_ids=None):
+    """
+    Get antenna ID from name
+    :param user_ant: User provided antenna name
+    :param ant_names: List of antenna names
+    :param ant_ids: optional list of antenna IDs
+    :return: antenna ID for user antenna
+    """
     if ant_ids is None:
         ant_ids = np.arange(ant_names.shape[0])
     try:
@@ -90,6 +108,12 @@ def get_ant_id(user_ant, ant_names, ant_ids=None):
 # Rough fringe fit routines, not currently used, but might be useful in the future
 #########################################################
 def get_ddi_for_spw(msname, spw):
+    """
+    From MSes metadata derive the DDI for a particular SPW
+    :param msname: MS name on disk
+    :param spw: Selected SPW
+    :return: DDIs for the desired SPW
+    """
     tb_obj.open(msname + '/DATA_DESCRIPTION')
     spwd_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
     spw_selection = spwd_id == spw
@@ -98,6 +122,15 @@ def get_ddi_for_spw(msname, spw):
 
 
 def get_visibilities(msname, sol_times, antenna, refant, spw):
+    """
+    Get visibilities from the MS for the selected time, antenna&refant baseline and SPW
+    :param msname: Name of the MS on disk
+    :param sol_times: time interval over which to fetch data
+    :param antenna: Antenna for which to fetch data
+    :param refant: Reference antenna for selecting baseline
+    :param spw: SPW for which to fetch data
+    :return: Dictionary containg visibilities, weights and flags over the selected time, baseline and SPW.
+    """
     valid_ddis = get_ddi_for_spw(msname, spw)
     tb_obj.open(msname)
     query = f'TIME >= {sol_times["start"]} && TIME <= {sol_times["stop"]}'
@@ -210,6 +243,11 @@ def rough_one_spw_fringe_fit(vis, chan_width, padding_factor=10):
 
 
 def estimate_phase_and_delays_from_visibilities(metadata):
+    """
+    Perform a rough fringe to selected antennas and SPWs
+    :param metadata: parsed metadata
+    :return: Dictionary containing rough fringe fit derived phase and delay solutions
+    """
     # Assumes we are working with VLBA data
     accepted_correlations = ['RR', 'LL']
     corr_axis = metadata['correlation_axis']
@@ -272,6 +310,13 @@ def estimate_phase_and_delays_from_visibilities(metadata):
 
 
 def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
+    """
+    Estimate multiband delay across several spectral windows
+    :param phasor: Amplitude=1 complex array describing phases
+    :param tone_axis: Axis containing tone frequencies
+    :param padding_factor: FFT padding factor
+    :return: estimated multiband delay
+    """
     fstep = 0.5 / tone_axis[-1]
 
     n_tones = phasor.shape[0]
@@ -325,6 +370,12 @@ def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
 # Parsing and initialization
 #########################################################
 def parse_antenna(user_antenna, ant_names):
+    """
+    Parse user's selection of antennas
+    :param user_antenna: user typed antenna selection criteria
+    :param ant_names: MS fetched list of antenna names
+    :return: list with selected antennas
+    """
     ant_ids = np.arange(ant_names.shape[0])
     if user_antenna == "none":
         ant_list = ant_ids
@@ -348,6 +399,12 @@ def parse_antenna(user_antenna, ant_names):
 
 
 def parse_spw(user_spw, spw_ids):
+    """
+    Parse user's selection of spectral windows
+    :param user_spw: user typed spectral window selection criteria
+    :param spw_ids: MSes Spectral windows
+    :return: list with selected spectral windows
+    """
     if user_spw == "none":
         spw_list = spw_ids
     else:
@@ -381,6 +438,12 @@ def parse_spw(user_spw, spw_ids):
 
 
 def parse_scan(user_scan, scan_times):
+    """
+    Parse user typed scan parameter
+    :param user_scan: user typed scan parameter
+    :param scan_times: Dictionary containing scan times
+    :return: start and stop times for user scan in MJD in seconds
+    """
     try:
         int_scan = int(user_scan)
     except ValueError:
@@ -393,6 +456,11 @@ def parse_scan(user_scan, scan_times):
 
 
 def parse_timerange(user_timerange):
+    """
+    Parse user typed timerange parameter
+    :param user_timerange: user typed time range parameter
+    :return: start and stop times in MJD in seconds
+    """
     me = measures()
     split_user_range = user_timerange.split('~')
     start = me.epoch('UTC', split_user_range[0])['m0']['value']*day
@@ -406,6 +474,13 @@ def parse_timerange(user_timerange):
 
 
 def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan_times):
+    """
+    parse user's time selection parameters
+    :param user_scan: User typed scan
+    :param user_timerange: user typed timerange
+    :param scan_times: Dictionary containing scan times
+    :return: Dictionary with solution start and stop times in MJD in seconds
+    """
     if user_scan == "none" and user_timerange == "none":
         raise Exception('Scan and timerange cannot be both undefined')
     elif user_scan != "none" and user_timerange == "none":
@@ -437,6 +512,11 @@ def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan
 # Fetching data from MS and Cal table
 #########################################################
 def parse_and_get_metadata(user_inp_par):
+    """
+    Call parsing functions and produce a execution metadata dictionary
+    :param user_inp_par: Dictionary with user inputs
+    :return: Parsed metadata dictionary
+    """
     msname = user_inp_par['vis']
 
     # fetch metadata from ms
@@ -505,6 +585,12 @@ def parse_and_get_metadata(user_inp_par):
 
 
 def get_pulse_cal_data(metadata):
+    """
+    Extract pulse cal data from the MS::PHASE_CAL table paying attention to missing data.
+    :param metadata: Parsed metadata
+    :return: Dictionary containing time resolved phases and 2 tone delays, average phase and delays at solution times
+    as well as relevant tone metadata.
+    """
     msname = metadata['msname']
     sol_times = metadata['solution_times']
     tb_obj.open(msname + '/PHASE_CAL')
@@ -572,6 +658,8 @@ def get_pulse_cal_data(metadata):
                     casalog.post(msg)
                     print(msg)
                     skip = True
+                    sol_delay = 0
+                    sol_phases = 0
                 else:
                     sol_delay = np.mean(delays[:, time_selection], axis=1)
                     sol_phases = np.angle(np.mean(complex_data[:, :, time_selection], axis=2))
@@ -611,7 +699,13 @@ def get_pulse_cal_data(metadata):
     return pc_dict
 
 
-def get_delay_from_ff_table(ff_table, metadata):
+def get_delay_and_phase_from_ff_table(ff_table, metadata):
+    """
+    Get delay and phase solutions from a fringe fit cal table.
+    :param ff_table: Fringe fit cal table
+    :param metadata: Parsed metadata
+    :return: Dictionary containing fringe fit phase and delay solutions
+    """
     sol_times = metadata['solution_times']
     tb_obj.open(ff_table)
     ant1 = tb_obj.getcol('ANTENNA1')
@@ -646,6 +740,8 @@ def get_delay_from_ff_table(ff_table, metadata):
         ant_dict = {}
         for i_spw in metadata['spw_list']:
             spw_key = get_spw_key(i_spw)
+            if metadata[ant_key][spw_key]['skip']:
+                continue
             selection = np.logical_and(ant1 == i_ant, spw_id == i_spw)
             selected_time = times[selection]
             this_solution = ff_solution[:, 0, selection]
@@ -669,11 +765,22 @@ def get_delay_from_ff_table(ff_table, metadata):
 
 
 def get_scan_and_field_for_time(time_value, ms_scan_times):
+    """
+    Get scan and field id for a given time value
+    :param time_value: MJD time in seconds.
+    :param ms_scan_times: Dictionnary with the scans, associated time ranges and field Ids.
+    :return: Scan number and Field_id for time.
+    """
     sel = time_value >= ms_scan_times['times'][:, 0]
     return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
 
 
 def get_scan_times(msname):
+    """
+    Goes through the MS building a list of time ranges and field Ids for all scans
+    :param msname: name of the MS.
+    :return: Dictionnary with the scans, associated time ranges and field Ids.
+    """
     tb_obj.open(msname)
     times = tb_obj.getcol('TIME')
     scans = tb_obj.getcol('SCAN_NUMBER')
@@ -711,6 +818,11 @@ def get_scan_times(msname):
 # Actual computations
 #########################################################
 def execute_casa_fringefit(metadata):
+    """
+    Execute CASA's fringe fit to produce a fringe fit cal table with solutions for the selected timerange
+    :param metadata: Parsed metadata
+    :return: Dictionnary containing the Fringe fit solutions extracted from the fringe fit cal table.
+    """
     def adapt_parameter_for_fringefit_call(parameter):
         if parameter == 'none':
             return ''
@@ -758,10 +870,18 @@ def execute_casa_fringefit(metadata):
     )
     fringefit(*ff_args)
     casalog.origin('pccor')
-    return get_delay_from_ff_table(ff_tbl_name, metadata)
+    return get_delay_and_phase_from_ff_table(ff_tbl_name, metadata)
 
 
 def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction):
+    """
+    Call the function for aligning pulse cal derived phase and delays for all antennas and SPWs
+    :param metadata: Parse metadata
+    :param pc_data: pulse cal data dict with all antennas and spws
+    :param ff_data: Extracted fringe fit solutions dict with all antennas and spws
+    :param cablecal_correction: Apply cable cal delay to solution
+    :return: Dictionary containing solution for all antennas and spws
+    """
     exit_dict = {}
     refant_key = metadata['refant_key']
     for i_ant in metadata['ant_list']:
@@ -782,6 +902,16 @@ def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_corr
 
 def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data,
                                       cablecal_correction):
+    """
+    Align the phase and delays derived from the pulse cal table to a reference fringe solution taking into account the
+    refant phases and delays for a single antenna and SPW
+    :param pc_data: Extracted pulse cal data dict for this antenna and spw
+    :param ff_data: Extracted fringe fit solutions dict for this antenna and spw
+    :param scan_times: Scan times to determine to which scan and fields solutions belong
+    :param refant_pc_data: Reference antenna pulse cal data
+    :param cablecal_correction: Apply cable cal delay to solution
+    :return: Dictionary containing solution for this antenna and SPW.
+    """
     ff_freq = ff_data['frequency']
     tone1_freq = pc_data['tone'][:, 0, :]
     delta_freq = tone1_freq - ff_freq
@@ -832,6 +962,13 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
 
 
 def create_pccor_caltable(metadata, output_dict, cal_table_name):
+    """
+    Take solutions from a dictionary and save them to a fringe fit like cal table
+    :param metadata: Parsed metadata
+    :param output_dict: Output dictionary with all the pccor solutions
+    :param cal_table_name: Name of the call to put the pccor solutions
+    :return: None
+    """
     cb = calibrater()
     cb.open(metadata['msname'], False, False, False)
     cb.createcaltable(cal_table_name, 'Float', 'Fringe Jones', True)
@@ -904,15 +1041,30 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
 # Main routine
 #########################################################
 def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table):
+    """
+    Produce time resolved Pulse Cal CORrections (pccor) for phase and delay for VLBA data, at least one between
+    timerange and scan must be defined.
+    :param vis: MS name
+    :param pccor_caltable: Output fringe fit like cal table
+    :param refant: Reference antenna to be used
+    :param timerange: Time range over which to compute fringe fit solution
+    :param scan: Scan over which to compute fringe fit solution
+    :param spw: Select spectral windows for which to compute pccor solutions
+    :param antenna: Select antenns for which to compute pccor solutions
+    :param cablecal_correction: Apply cable cal corrections?
+    :param ff_table: (Option for experts) Use a precomputed fringe fit solution
+    :return: Output dictionary containing the fringe fit solutions
+    """
     casalog.origin('pccor')
     metadata = parse_and_get_metadata(locals())
     pc_data = get_pulse_cal_data(metadata)
 
     if ff_table == 'none':
+        # This is the route to execute the local rough fringe fit
         # ff_data = estimate_phase_and_delays_from_visibilities(metadata)
         ff_data = execute_casa_fringefit(metadata)
     else:
-        ff_data = get_delay_from_ff_table(ff_table, metadata)
+        ff_data = get_delay_and_phase_from_ff_table(ff_table, metadata)
 
     output_dict = align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction)
 
