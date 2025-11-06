@@ -6,9 +6,11 @@
             PCCOR produces time resolved phase and delay corrections for VLBA data by analysing the phases in the
             PHASE_CAL table inside a VLBA MS. Delay corrections are estimated from the highest and lowest frequency
             tones within each SPW which leads to cycle ambiguities. Cycle ambiguities are dealt with by comparing the
-            PC delay correction over a selected timerange and/or scan with a reference fringe fit delay solution over
+            PC delay correction over a selected time range and/or scan with a reference fringe fit delay solution over
             the same time range obtained from a better spectra leverage. The reference fringe fit table can be produced
             by an internal PCCOR call to fringefit or can be provided by an expert user as input.
+
+            MISSING DATA CASE
         </description>
         <input>
             <param type="path" name="vis" mustexist="true">
@@ -17,8 +19,8 @@
                 <value/>
             </param>
             <param type="string" name="pccor_caltable">
-                <shortdescription>Caltable to store pccor corrections</shortdescription>
-                <description>Caltable to store pccor corrections</description>
+                <shortdescription>Name of output gain calibration table</shortdescription>
+                <description>Name of output gain calibration table</description>
                 <value/>
             </param>
             <param type="string" name="refant">
@@ -27,23 +29,42 @@
                 <value/>
             </param>
             <param type="string" name="timerange">
-                <shortdescription>time range</shortdescription>
-                <description>time range</description>
+                <shortdescription>Time range over which to compare fringefit and pccor delays</shortdescription>
+                <description>
+                    Time range over which to compare fringefit and pccor delays. The selected time range must have a
+                    bright high SNR source but must not be long enough to break coherence, usually a few minutes.
+                    If both a time range and a scan are specified pccor will check if they are compatible, if not, an
+                    Exception is thrown, if neither a scan nor a time range are specified pccor will also throw an
+                    exception, as time selection is required for the execution of pccor.
+                </description>
                 <value>none</value>
             </param>
             <param type="string" name="scan">
-                <shortdescription>scan</shortdescription>
-                <description>scan</description>
+                <shortdescription>Scan over which to compare fringefit and pccor delays</shortdescription>
+                <description>
+                    Select a time range over which to compare fringefit and pccor delays based on a scan. The selected
+                    scan must have a bright, high SNR source, but must not be long enough to break coherence, usually a
+                    few minutes. If both a time range and a scan are specified pccor will check if they are compatible,
+                    if not, an Exception is thrown, if neither a scan nor a time range are specified pccor will also
+                    throw an exception, as time selection is required for the execution of pccor.
+                </description>
                 <value>none</value>
             </param>
             <param type="string" name="spw">
-                <shortdescription>time range</shortdescription>
-                <description>time range</description>
+                <shortdescription>Select the spectral windows for which to compute pccor solutions</shortdescription>
+                <description>
+                    Select the spectral windows for which to compute pccor solutions. If parameter is not specified, all
+                    available spectral windows are selected.
+                </description>
                 <value>none</value>
             </param>
             <param type="string" name="antenna">
-                <shortdescription>scan</shortdescription>
-                <description>scan</description>
+                <shortdescription>Select the antennas for which to compute pccor solutions</shortdescription>
+                <description>
+                    Select the antennas for which to compute pccor solutions. If parameter is not specified, all
+                    available antennas are selected. PCCOR is based on antenna based data, and hence no baseline
+                    selection is allowed here.
+                </description>
                 <value>none</value>
             </param>
             <param type="bool" name="cablecal_correction">
@@ -55,8 +76,12 @@
                 <value>False</value>
             </param>
             <param type="string" name="ff_table" mustexist="true">
-                <shortdescription>Name of reference Fringe fit table</shortdescription>
-                <description>Name of reference Fringe fit table</description>
+                <shortdescription>Optional reference Fringe fit table</shortdescription>
+                <description>
+                    Optional reference Fringe fit table. This option is for the user that wants to have fine control
+                    over the fringe fit solution being used to deal with cycle ambiguities. If no such control is needed
+                    or desired this parameter can be left blank and pccor will produce the reference fringe fit table.
+                </description>
                 <value>none</value>
             </param>
         </input>
