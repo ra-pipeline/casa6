@@ -10,6 +10,18 @@ ssl._create_default_https_context = ssl._create_unverified_context
 
 ## Functions
 def check_for_git_lfs():
+    """
+    Checks if Git LFS (Large File Storage) is installed and available.
+    This function runs the `git lfs version` command to verify the presence of Git LFS.
+    If Git LFS is not installed or not recognized as a valid Git command, an error message
+    is printed, and an exception is raised.
+    Raises:
+        Exception: If Git LFS is not found or not properly configured.
+    Notes:
+        - Ensure that Git is installed and properly configured on your system.
+        - This function relies on the `subprocess` module to execute the Git command.
+    """
+
     git_string = subprocess.check_output(["git", "lfs", "version"], encoding="utf-8")
     if ("is not a git command" in git_string) or ("command not found" in git_string):
         print("ERROR git-lfs is not found. Please Check Configuration")
@@ -18,6 +30,17 @@ def check_for_git_lfs():
 
 
 def run_script(script):
+    """
+    Executes a given script using the system shell.
+    This function temporarily sets the shell environment variable to `/bin/bash`
+    (if it exists) to ensure the script is executed in a bash shell. After execution,
+    the shell environment variable is restored to its original value. The script's
+    output (both stdout and stderr) is suppressed during execution.
+    Args:
+        script (str): The path to the script file to be executed.
+    Raises:
+        KeyError: If the "SHELL" environment variable is not set.
+    """
     local_shell = os.environ["SHELL"]
     if os.path.exists("/bin/bash"):
         os.environ["SHELL"] = "/bin/bash"
@@ -160,6 +183,25 @@ def download_data(testfiles: list):
 
 
 def fetch_data_dir(directory):
+    """
+    Fetches a list of file paths from a remote Git repository using Git LFS.
+    This function creates and executes a bash script to clone a Git repository 
+    containing test data, retrieve a list of all files in the repository, and 
+    return the list of file paths. The temporary files and directories created 
+    during the process are cleaned up after execution.
+    Args:
+        directory (str): The directory where the data files will be fetched. 
+                         (Currently unused in the function implementation.)
+    Returns:
+        list: A list of file paths (as strings) retrieved from the Git repository.
+    Note:
+        - The function assumes `check_for_git_lfs()` is defined elsewhere to ensure 
+          Git LFS is installed and configured.
+        - The function creates and executes a temporary bash script named 
+          `checkout_unit_dir.sh` to perform the Git operations.
+        - The repository URL and operations are hardcoded in the script.
+        - The function removes the temporary bash script and data file list after use.
+    """
     check_for_git_lfs()
     sh_filename = "checkout_unit_dir.sh"
     bashFile = open(sh_filename, "w")
@@ -185,6 +227,24 @@ def fetch_data_dir(directory):
 
 
 def build_checkout(testnames, directory):
+    """
+    Generates a bash script to perform a sparse checkout of specific test data 
+    from a Git repository and executes it. The function identifies the required 
+    datasets based on the provided test names and directory, configures Git LFS 
+    (Large File Storage), and sets up sparse checkout paths.
+    Args:
+        testnames (list of str): A list of test names to identify the required datasets.
+        directory (str): The directory containing the test data.
+    Returns:
+        str: A string containing the instructions for sparse checkout, which can 
+             be used in a Git repository cloned with `--no-checkout`.
+    Notes:
+        - The function assumes the presence of a Git repository at a specific URL.
+        - It configures Git LFS globally, which may affect other repositories on the system.
+        - The generated bash script is executed and then removed after execution.
+        - The function also generates a sparse checkout instruction string for further use.
+    """
+
     check_for_git_lfs()
     testdata_dir = fetch_data_dir(directory)
     datasets = []
@@ -306,8 +366,6 @@ if __name__ == "__main__":
     try:
         response = urlopen(url)
     except:
-        import ssl
-
         context = ssl._create_unverified_context()
         response = urlopen(url, context=context)
 
