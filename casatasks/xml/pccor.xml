@@ -1,9 +1,14 @@
 <casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
     <task type="function" name="pccor" category="calibration">
-        <shortdescription>Do pulse cal calibration for the VLBA</shortdescription>
+        <shortdescription>Generate Pulse Cal CORrections (pccor) for VLBA data</shortdescription>
         <description>
-            To come in the near to very distance future.
+            PCCOR produces time resolved phase and delay corrections for VLBA data by analysing the phases in the
+            PHASE_CAL table inside a VLBA MS. Delay corrections are estimated from the highest and lowest frequency
+            tones within each SPW which leads to cycle ambiguities. Cycle ambiguities are dealt with by comparing the
+            PC delay correction over a selected timerange and/or scan with a reference fringe fit delay solution over
+            the same time range obtained from a better spectra leverage. The reference fringe fit table can be produced
+            by an internal PCCOR call to fringefit or can be provided by an expert user as input.
         </description>
         <input>
             <param type="path" name="vis" mustexist="true">
