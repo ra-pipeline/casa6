@@ -70,7 +70,7 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
         referencetab (str): Path to the reference table file.
         testtab (str): Path to the test table file.
         excludecols (list of str): List of column names to exclude from comparison.
-        tolerance (float, optional): Tolerance level for comparison. Default is 0.001.
+        tolerance (float,list of float, optional): Tolerance level for comparison. Default is 0.001.
         mode (str, optional): Comparison mode. Can be "percentage", "absolute", or "phaseabsdeg". Default is "percentage".
         startrow (int, optional): Starting row index for comparison. Default is 0.
         nrow (int, optional): Number of rows to compare. Default is -1, which means all rows.
@@ -86,7 +86,7 @@ def compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percen
     rval = True
 
     rel_tol = abs_tol = 0.0
-    if mode == "both":
+    if mode == "both" and isinstance(tolerance, (list, tuple)) and len(tolerance) == 2:
         rel_tol = tolerance[0]
         abs_tol = tolerance[1]
         mode = "percentage"
