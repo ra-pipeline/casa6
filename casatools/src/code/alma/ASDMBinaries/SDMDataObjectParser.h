@@ -41,11 +41,7 @@
 #undef REG_STARTEND
 #endif
 
-#ifndef WITHOUT_BOOST
-#include <boost/regex.hpp>
-#else
 #include <regex>
-#endif
 
 #include <alma/ASDMBinaries/SDMDataObject.h>
 
@@ -151,11 +147,7 @@ namespace asdmbinaries {
     
     xmlDoc *doc;
 
-#ifndef WITHOUT_BOOST
-    static const boost::regex  PROJECTPATH3;
-#else
     static const std::regex  PROJECTPATH3;
-#endif
     const static std::string SDMDATAHEADER;
     const static std::string SCHEMAVERSION;
     const static std::string BYTEORDER;
@@ -224,13 +216,8 @@ namespace asdmbinaries {
     
   private:
     // Regular expressions used to decipher the content of projectPath attribute.
-#ifndef WITHOUT_BOOST
-    static const boost::regex PROJECTPATH4;
-    static const boost::regex PROJECTPATH5;
-#else
     static const std::regex PROJECTPATH4;
     static const std::regex PROJECTPATH5;
-#endif
     
     void parseSDMDataSubsetHeader(xmlNode* a_node, SDMDataSubset& sdmCorrDataSubset);
     //    void parseProjectPath(xmlNode* a_node, SDMDataSubset& sdmCorrDataSubset);
@@ -275,11 +262,7 @@ namespace asdmbinaries {
     
   private:
     // Regular expressions used to decipher the content of projectPath attribute.
-#ifndef WITHOUT_BOOST
-    static const boost::regex PROJECTPATH3;
-#else
     static const std::regex PROJECTPATH3;
-#endif
 
     void parseSDMDataSubsetHeader(xmlNode* a_node,SDMDataSubset& sdmTPDataSubset);
     void parseProjectPath(xmlNode* a_node, SDMDataSubset& sdmTPDataSubset);
@@ -414,17 +397,10 @@ namespace asdmbinaries {
 
     private:    
 
-#ifndef WITHOUT_BOOST
-    static const boost::regex PROJECTPATH3;
-    static const boost::regex PROJECTPATH4;
-    static const boost::regex PROJECTPATH5;
-    static const boost::regex PROJECTPATH4OR5;
-#else
     static const std::regex PROJECTPATH3;
     static const std::regex PROJECTPATH4;
     static const std::regex PROJECTPATH5;
     static const std::regex PROJECTPATH4OR5;
-#endif
 
     HeaderParser headerParser;
     CorrSubsetHeaderParser corrSubsetHeaderParser;
