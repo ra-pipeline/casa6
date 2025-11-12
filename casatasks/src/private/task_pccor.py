@@ -1080,6 +1080,7 @@ def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_c
     :param antenna: Select antenns for which to compute pccor solutions
     :param cablecal_correction: Apply cable cal corrections?
     :param ff_table: (Option for experts) Use a precomputed fringe fit solution
+    :param missing_pc_data: What is to be done with missing PC data
     :return: Output dictionary containing the fringe fit solutions
     """
     casalog.origin('pccor')

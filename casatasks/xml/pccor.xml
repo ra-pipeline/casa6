@@ -91,9 +91,13 @@
                 <value>none</value>
             </param>
             <param type="string" name="missing_pc_data">
-                <shortdescription>What to do?</shortdescription>
+                <shortdescription>Decide what is to be done when PC data is missing</shortdescription>
                 <description>what do you do?</description>
-                <value>ignore</value>
+                <value>use fringefit</value>
+                <allowed ignorecase="True">
+                    <value>ignore</value>
+                    <value>use fringefit</value>
+                </allowed>
             </param>
         </input>
         <example>
