@@ -625,10 +625,9 @@ def get_pulse_cal_data(metadata):
 
             n_data = np.sum(full_selection)
             if n_data == 0 and is_refant:
-                msg = (f'ERROR: No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, '
+                msg = (f'No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, '
                        f'which is the reference antenna no solutions possible for this SPW')
-                casalog.post(msg)
-                print(msg)
+                casalog.post(msg, 'SEVERE')
                 error = True
                 skip = True
                 times = []
@@ -638,10 +637,9 @@ def get_pulse_cal_data(metadata):
                 complex_data = []
 
             elif n_data == 0 and metadata['missing_pc_data'] == 'ignore':
-                msg = (f'WARNING: No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, no '
+                msg = (f'No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, no '
                        'solutions will be provided for this antenna and SPW')
-                casalog.post(msg)
-                print(msg)
+                casalog.post(msg, 'WARN')
 
                 times = []
                 phases = []
@@ -650,10 +648,9 @@ def get_pulse_cal_data(metadata):
                 complex_data = []
                 skip = True
             elif n_data == 0 and metadata['missing_pc_data'] == 'use fringefit':
-                msg = (f'WARNING: No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, using '
+                msg = (f'No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, using '
                        f'fringe fit solution as a backup')
-                casalog.post(msg)
-                print(msg)
+                casalog.post(msg, 'WARN')
 
                 # Copying first time stamp to provide a solution time
                 times = np.full(1, pc_times[0])
@@ -682,17 +679,16 @@ def get_pulse_cal_data(metadata):
                 time_selection = np.logical_and(times >= sol_times['start'], times <= sol_times["stop"])
                 n_sol_data = np.sum(time_selection)
                 if n_sol_data == 0 and ant_key == metadata['refant_key']:
-                    msg = (f'ERROR: missing pulse cal data during solution interval for reference antenna in spw '
+                    msg = (f'Missing pulse cal data during solution interval for reference antenna in spw '
                            f'{i_spw}')
-                    casalog.post(msg)
+                    casalog.post(msg, 'SEVERE')
                     error = True
                 elif n_sol_data == 0 and not skip:
                     if metadata['missing_pc_data'] == 'ignore':
-                        msg = (f'WARNING: no pulse data available for {metadata["antenna_names"][i_ant]} antenna, spw '
+                        msg = (f'No pulse data available for {metadata["antenna_names"][i_ant]} antenna, spw '
                                f'{i_spw}, during selected time range for fringe fit solution, no solutions will be '
                                f'provided for this antenna and SPW')
-                        casalog.post(msg)
-                        print(msg)
+                        casalog.post(msg, 'WARN')
                         skip = True
                     else:
                         pass
@@ -716,9 +712,9 @@ def get_pulse_cal_data(metadata):
         pc_dict[ant_key] = ant_dict
 
     if error:
-        msg = (f'ERROR: Missing pulse cal data for the reference antenna ({metadata["refant_key"].split("_")[1]}) '
+        msg = (f'Missing pulse cal data for the reference antenna ({metadata["refant_key"].split("_")[1]}) '
            f'nothing to do.')
-        casalog.post(msg)
+        casalog.post(msg, 'SEVERE')
         raise Exception(msg)
     return pc_dict
 
@@ -940,7 +936,7 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
     """
     ff_freq = ff_data['frequency']
     tone1_freq = pc_data['tone'][:, 0, :]
-    delta_freq = tone1_freq - ff_freq
+    # delta_freq = tone1_freq - ff_freq
 
     final_delay = pc_data['delay'] + ff_data['delay'][:, np.newaxis] - (pc_data['solution_delay'][:, np.newaxis] -
                                                                         refant_pc_data['solution_delay'][:, np.newaxis])
