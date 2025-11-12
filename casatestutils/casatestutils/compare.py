@@ -5,11 +5,16 @@ import os
 import numpy
 import numbers
 import shutil
+import math
 
 logging.debug("Importing CASAtools")
 import casatools
 _tb = casatools.table()
 _tb2 = casatools.table()
+tb_local = casatools.table()
+tb_local2 = casatools.table()
+ms_local = casatools.ms()
+image_local = casatools.image()
 
 #ignore_subversion = shutil.ignore_patterns('.svn')
 ################        ##################
@@ -98,7 +103,7 @@ def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
 #                                        print(rdata[j])
 #                                        print(tdata[j])
                                         differs = True
-                                elif (isinstance(rdata[j],list)) or (isinstance(rdata[j],np.ndarray)):
+                                elif (isinstance(rdata[j],list)) or (isinstance(rdata[j],numpy.ndarray)):
                                     for k in range(0,len(rdata[j])):
                                         if (abs(rdata[j][k]-tdata[j][k]) > tolerance*abs(rdata[j][k]+tdata[j][k])):
 #                                            print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
@@ -157,9 +162,9 @@ def phasediffabsdeg(c1, c2):
     a = math.atan2(c1.imag, c1.real)
     b = math.atan2(c2.imag, c2.real)
     diff = abs(a-b)
-    if diff>np.pi:
-        diff = 2*np.pi - diff
-    return diff/np.pi*180. # (degrees)
+    if diff>numpy.pi:
+        diff = 2*numpy.pi - diff
+    return diff/numpy.pi*180. # (degrees)
 
 def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mode="percentage", startrow = 0, nrow = -1, rowincr = 1):
     '''
@@ -285,7 +290,7 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                 rval = math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol)
                                 differs = True
                                 break
-                        elif (isinstance(a[i],int) or isinstance(a[i],np.int32)):
+                        elif (isinstance(a[i],int) or isinstance(a[i],numpy.int32)):
                             if not math.isclose(a[i], b[i], abs_tol=abs_tol):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
@@ -294,7 +299,7 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                 rval = math.isclose(a[i], b[i], abs_tol=abs_tol)
                                 differs = True
                                 break
-                        elif (isinstance(a[i],str) or isinstance(a[i],np.bool_)):
+                        elif (isinstance(a[i],str) or isinstance(a[i],numpy.bool_)):
                             if not (a[i]==b[i]):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
@@ -307,7 +312,7 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                 differs = True
                                 rval = False
                                 break
-                        elif (isinstance(a[i],list)) or (isinstance(a[i],np.ndarray)):
+                        elif (isinstance(a[i],list)) or (isinstance(a[i],numpy.ndarray)):
                             for j in range(0,len(a[i])):
                                 if differs: break
                                 if ((isinstance(a[i][j],float)) or (isinstance(a[i][j],int))):
@@ -323,14 +328,14 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                         rval = math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol)
                                         differs = True
                                         break
-                                elif (isinstance(a[i][j],list)) or (isinstance(a[i][j],np.ndarray)):
+                                elif (isinstance(a[i][j],list)) or (isinstance(a[i][j],numpy.ndarray)):
                                     it = range(0,len(a[i][j]))
                                     if mode=="percentage":
-                                        diff = np.abs(np.subtract(a[i][j], b[i][j])) > rel_tol * np.abs(a[i][j])
-                                        it = np.where(diff)[0]
+                                        diff = numpy.abs(numpy.subtract(a[i][j], b[i][j])) > rel_tol * numpy.abs(a[i][j])
+                                        it = numpy.where(diff)[0]
                                     elif (mode=="absolute"):
-                                        diff = np.abs(np.subtract(a[i][j], b[i][j])) > abs_tol
-                                        it = np.where(diff)[0]
+                                        diff = numpy.abs(numpy.subtract(a[i][j], b[i][j])) > abs_tol
+                                        it = numpy.where(diff)[0]
                                     for k in it:
                                         if differs: break
                                         if ( ((mode=="phaseabsdeg") and (phasediffabsdeg(a[i][j][k],b[i][j][k]) > abs_tol)) \
