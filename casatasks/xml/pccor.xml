@@ -90,6 +90,11 @@
                 </description>
                 <value>none</value>
             </param>
+            <param type="string" name="missing_pc_data">
+                <shortdescription>What to do?</shortdescription>
+                <description>what do you do?</description>
+                <value>ignore</value>
+            </param>
         </input>
         <example>
             Example of a pccor call using a scan to select a time range:
