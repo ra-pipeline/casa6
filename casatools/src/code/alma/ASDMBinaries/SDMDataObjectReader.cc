@@ -10,6 +10,7 @@
 #include <errno.h>
 #include <exception>
 #include <sstream>
+#include <cstring>
 
 #include <alma/ASDMBinaries/CommonDefines.h>
 
