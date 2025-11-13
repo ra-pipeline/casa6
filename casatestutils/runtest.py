@@ -30,8 +30,24 @@ DRY_RUN = False
 ########################################################################################################################
 ###########################################            Functions            ############################################
 ########################################################################################################################
-def write_conftest_runskipped(filepath):    
-
+def write_conftest_runskipped(filepath):
+    """
+    Generates and writes a `conftest.py` file to the specified filepath. The generated
+    `conftest.py` file customizes pytest behavior to handle skipped tests in a specific way.
+    The `conftest.py` file includes:
+    - Custom pytest command-line options:
+        - `--run-skipped`: Forces tests marked with `@unittest.skip` or `@unittest.skipIf` to run.
+        - `--only-skipped`: Runs only tests that are marked as skipped and forces them to run.
+    - Overrides for `unittest.skip`, `unittest.skipIf`, and `unittest.skipUnless` decorators to
+    prevent them from skipping tests, while marking the tests as originally skipped.
+    - A pytest hook to modify the test collection process:
+        - Removes skip markers from tests when `--run-skipped` is used.
+        - Keeps only skipped tests (and removes their skip markers) when `--only-skipped` is used.
+    Args:
+        filepath (str): The path where the `conftest.py` file will be written.
+    Returns:
+        None
+    """
     string = """
 import pytest
 import unittest
@@ -69,10 +85,10 @@ def pytest_configure(config):
     original_skipIf = unittest.skipIf
     original_skipUnless = unittest.skipUnless
     
-    # Create no-op decorator that just returns the function unchanged
+    # Create no-op decorator that just returns the function/class unchanged
     # BUT mark it so we can identify it was originally skipped
     def no_skip(reason):
-        \"\"\"Replace skip decorator - returns function but marks it as originally skipped\"\"\"
+        \"\"\"Replace skip decorator - returns function/class but marks it as originally skipped\"\"\"
         def decorator(test_item):
             # Add marker to track that this was originally skipped
             if hasattr(test_item, '__dict__'):
@@ -126,7 +142,7 @@ def pytest_unconfigure(config):
 def pytest_collection_modifyitems(config, items):
     \"\"\"
     Remove skip markers from collected test items.
-    This works for pytest.mark.skip as well as unittest skips.
+    This works for pytest.mark.skip as well as unittest skips on both functions and classes.
     \"\"\"
     run_skipped = config.getoption("--run-skipped")
     only_skipped = config.getoption("--only-skipped")
@@ -143,7 +159,12 @@ def pytest_collection_modifyitems(config, items):
         # Check if item was originally decorated with unittest.skip
         has_unittest_skip = False
         if hasattr(item, 'obj'):
+            # Check the test method/function itself
             has_unittest_skip = getattr(item.obj, '_was_skipped', False)
+            
+            # Also check the class if this is a test method
+            if not has_unittest_skip and hasattr(item, 'cls') and item.cls is not None:
+                has_unittest_skip = getattr(item.cls, '_was_skipped', False)
         
         was_skipped = has_skip_marker or has_unittest_skip
         
