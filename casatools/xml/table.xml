@@ -823,8 +823,9 @@ The possible values are:
 table.endianformat (which defaults to big).
 \\The default is aipsrc.
 
-The \texttt{copy} function always returns a new table object if copy is
-successful. The argument \texttt{returnobject} has no effect.
+The \texttt{copy} function always returns a new table object
+if the copy operation is successful.
+The argument \texttt{returnobject} has no effect.
 An object is returned even if \texttt{returnobject=False}.
 </description>
 <input>
@@ -859,7 +860,7 @@ An object is returned even if \texttt{returnobject=False}.
      </param>
 
      <param name="returnobject" type="bool">
-     <description>Return a tool object for the new table (ineffective)</description>
+     <description>This parameter is **ignored**. A new table tool object is **always returned** if the copy operation is successful, regardless of the value of \texttt{returnobject}.</description>
      <value>false</value>
      </param>
 
