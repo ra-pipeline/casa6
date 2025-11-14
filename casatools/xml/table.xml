@@ -860,7 +860,7 @@ An object is returned even if \texttt{returnobject=False}.
      </param>
 
      <param name="returnobject" type="bool">
-     <description>This parameter is **ignored**. A new table tool object is **always returned** if the copy operation is successful, regardless of the value of \texttt{returnobject}.</description>
+     <description>This parameter is **ignored**. A new table tool object is **always returned** if the copy operation is successful, regardless of the value of ``returnobject``.</description>
      <value>false</value>
      </param>
 
