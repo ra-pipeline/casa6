@@ -1,4 +1,4 @@
-########################################################################
+#######################################################################
 # test_task_listcal.py
 #
 # Copyright (C) 2018
@@ -142,17 +142,34 @@ class listcal_test(unittest.TestCase):
 
         gainvis_name = 'gaincaltest2.ms'
         gaincaltable_name = 'gaincaltest2.ms.G0'
+        fringevis_name = 'n08c1-single.ms'
+        fringecaltable_name = 'n08c1.sbdcal'
         shutil.copytree(os.path.join(datapath,vis_name),vis_name)
         shutil.copytree(os.path.join(datapath,caltable_name),caltable_name)
         shutil.copytree(os.path.join(datapath, gainvis_name), gainvis_name)
         shutil.copytree(os.path.join(datapath, gaincaltable_name), gaincaltable_name)
         shutil.copyfile(os.path.join(datapath, reffile_name), reffile_name)
+
+        # @Akeem:
+        # The next two lines require symbolic links in listcal to the fringefit test data/table
+        #   $ cd casatestdata/unittest/listcal
+        #   $ ln -s ../../measurementset/other/n08c1-single.ms
+        #   $ ln -s ../../table/n08c1.sbdcal 
+        #shutil.copytree(os.path.join(datapath, fringevis_name), fringevis_name)
+        #shutil.copytree(os.path.join(datapath, fringecaltable_name), fringecaltable_name)
+        #
+        # temporarily, use the links that already exist in unittest/fringefit
+        shutil.copytree(os.path.join(datapath, '../fringefit/'+fringevis_name), fringevis_name)
+        shutil.copytree(os.path.join(datapath, '../fringefit/'+fringecaltable_name), fringecaltable_name)
+        
         cls._vis = vis_name
         cls._caltable = caltable_name
         cls._gainvis = gainvis_name
         cls._gaincaltable = gaincaltable_name
         cls._listfile = 'listcal_listfile.txt'
         cls._reffile = reffile_name
+        cls._fringevis = fringevis_name
+        cls._fringecaltable = fringecaltable_name
 
     @classmethod
     def tearDownClass(cls):
@@ -160,6 +177,8 @@ class listcal_test(unittest.TestCase):
         shutil.rmtree(cls._caltable)
         shutil.rmtree(cls._gainvis)
         shutil.rmtree(cls._gaincaltable)
+        shutil.rmtree(cls._fringevis)
+        shutil.rmtree(cls._fringecaltable)
         os.remove(cls._reffile)
 
     def tearDown(self):
@@ -191,7 +210,7 @@ class listcal_test(unittest.TestCase):
         """ Check that the header is layed out in the form described in the documentation """
         listcal(vis=self._gainvis, caltable=self._gaincaltable, listfile=self._listfile)
 
-        header = getLine(self._listfile, 0)
+        header = getLine(self._listfile, 1)
 
         self.assertTrue("SpwID" in header)
         self.assertTrue("Date" in header)
@@ -202,18 +221,18 @@ class listcal_test(unittest.TestCase):
         """ Check that there is spectral window, date, caltable name, and ms name in the header """
         listcal(vis=self._gainvis, caltable=self._gaincaltable, listfile=self._listfile)
 
-        header = getLine(self._listfile, 14)
+        header = getLine(self._listfile, 16)
 
         self.assertTrue("SpwID" in header)
         self.assertTrue("Date" in header)
         self.assertTrue("CalTable" in header)
         self.assertTrue("MS name" in header)
 
-    def test_headerColumnLabels(self):
+    def test_gaincalHeaderColumnLabels(self):
         """ Check that the data columns are labeled as described """
         listcal(vis=self._gainvis, caltable=self._gaincaltable, listfile=self._listfile)
 
-        header = getLine(self._listfile, 3)
+        header = getLine(self._listfile, 4)
         self.assertTrue(header.startswith("Time       Field      Chn| Amp    Phs  F  Amp    Phs  F| Amp    Phs  F  Amp    Phs  F| Amp    Phs  F  Amp    Phs  F| Amp    Phs  F  Amp    Phs  F|"))
 
     def test_compareValues(self):
@@ -224,8 +243,17 @@ class listcal_test(unittest.TestCase):
             with open(self._reffile) as file2:
                 diff = set(file1).difference(file2)
 
-        # There are differences in the file path when running the command
+        # There are expected differences in the file paths recorded within the output files
         self.assertTrue(len(diff) == 4)
 
+
+    def test_fringefitHeaderColumnLabels(self):
+        """ Check that the data columns are labeled correctly for fringefit tables """
+        listcal(vis=self._fringevis, caltable=self._fringecaltable, listfile=self._listfile)
+        
+        header = getLine(self._listfile, 4)
+        self.assertTrue(header.startswith("Time       Field      Chn|    Ph deg   F     Del ns   F   Rat ps/s   F   DDel uHz   F     Ph deg   F     Del ns   F   Rat ps/s   F   DDel uHz   F|"))
+
+        
 if __name__ == '__main__':
     unittest.main()

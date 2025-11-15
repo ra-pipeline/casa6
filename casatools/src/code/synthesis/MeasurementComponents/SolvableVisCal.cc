@@ -8311,10 +8311,16 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                   << LogIO::POST;
     }
     
+    
+    // Get antenna and field names from caltable subtables
     Vector<String> antname;
-    msmc().antennaNames(antname);
     Vector<String> fldname;
-    msmc().fieldNames(fldname);
+    {
+      MSAntennaColumns antcol(ct_->antenna());
+      antcol.name().getColumn(antname);
+      MSFieldColumns fldcol(ct_->field());
+      fldcol.name().getColumn(fldname);
+    }
 
     // Default header info.
     logSink() << LogIO::NORMAL1 << "MS name = " << msName() << LogIO::POST;        
@@ -8434,7 +8440,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 	    fldids.resize(nUniqFlds,true);  // shrink the Vector
 
 	    for (Int ifld=0;ifld<nUniqFlds;++ifld) {
-	      String fldstr=(fldname(ifld)); 
+	      String fldstr=(fldname(fldids(ifld))); 
 	      uInt fldstrLength = fldstr.length();
 	      if (wField_p < fldstrLength) { wField_p = fldstrLength; }
 	    }
@@ -8633,7 +8639,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 			String fldStr="";
 			if (fldid>-1)
 			  fldStr=(fldname(fldid));
-                        
+			
                         String tmp_timestr = timeStr; // tmp_ variables get reset during the loop
                         String tmp_fldstr = fldStr; //
                         
