@@ -595,14 +595,20 @@ def get_pulse_cal_data(metadata):
     """
     msname = metadata['msname']
     sol_times = metadata['solution_times']
-    tb_obj.open(msname + '/PHASE_CAL')
-    ant_id = tb_obj.getcol('ANTENNA_ID')
-    spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
-    pc_times = tb_obj.getcol('TIME')
-    tone_freq = tb_obj.getcol('TONE_FREQUENCY')  # [n_pol, n_tone, n_row]
-    phase_cal = tb_obj.getcol('PHASE_CAL')  # [n_pol, n_tone, n_row]
-    cable_cal = tb_obj.getcol('CABLE_CAL')  # [n_row]
-    tb_obj.close()
+
+    try:
+        tb_obj.open(msname + '/PHASE_CAL')
+        ant_id = tb_obj.getcol('ANTENNA_ID')
+        spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
+        pc_times = tb_obj.getcol('TIME')
+        tone_freq = tb_obj.getcol('TONE_FREQUENCY')  # [n_pol, n_tone, n_row]
+        phase_cal = tb_obj.getcol('PHASE_CAL')  # [n_pol, n_tone, n_row]
+        cable_cal = tb_obj.getcol('CABLE_CAL')  # [n_row]
+        tb_obj.close()
+    except RuntimeError:
+        msg = f'{msname} does not contain a PHASE_CAL subtable'
+        casalog.post(msg, 'SEVERE')
+        raise RuntimeError(msg)
 
     n_pol = tone_freq.shape[0]
     n_tones = tone_freq.shape[1]
