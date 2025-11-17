@@ -214,7 +214,7 @@ class testref_base(unittest.TestCase):
 
      def cleanup_test_files(self):
           """
-          Clean up files used andcreated during test execution.
+          Clean up files used and created during test execution.
           Removes all generated test files but preserves files starting with 'casa' and log files.
           """
           try:
@@ -270,10 +270,10 @@ class testref_base(unittest.TestCase):
                          try:
                               if os.path.isfile(filepath):
                                    os.remove(filepath)
-                                   print(f"Removed file: {filepath}")
+                                   #print(f"Removed file: {filepath}")
                               elif os.path.isdir(filepath):
                                    shutil.rmtree(filepath)
-                                   print(f"Removed directory: {filepath}")
+                                   #print(f"Removed directory: {filepath}")
                          except (OSError, IOError) as e:
                               print(f"Warning: Could not remove {filepath}: {e}")
                               
@@ -3524,8 +3524,6 @@ class test_cube(testref_base):
 class test_mask(testref_base):
 
      def tearDown(self):
-          print("*****Calling teardown*****")
-          #os.system("rm -rf " + self.maskname + "*")
           if hasattr(self, "maskname") and self.maskname:
                for dirpath in glob.glob(self.maskname+"*"):
                     if os.path.isdir(dirpath):
@@ -5420,8 +5418,6 @@ class test_hetarray_imaging(testref_base):
      '''    
 
      def tearDown(self):
-          print("*****Calling teardown*****")
-          #self.cleanup_test_files()
           os.system("rm -rf try_mt_pcorr*")
           shutil.rmtree("alma-sim.cycle10.1.ms", ignore_errors=True)
           shutil.rmtree("aca-sim.cycle10.ms", ignore_errors=True)
