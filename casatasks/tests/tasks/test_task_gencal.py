@@ -44,8 +44,8 @@ evndata = 'n08c1.ms'
 vlbadata = 'ba123a.ms'
 swpowdata = '3C286_syspower_CAS-11860.ms'
 
-vlbacal = os.path.join(datapath, 'ba123a.gc')
-evncal = os.path.join(datapath, 'n08c1.tsys')
+vlbacaltabRef = os.path.join(datapath, 'ba123a.gc')
+evncalRef = os.path.join(datapath, 'n08c1.tsys')
 
 caltab = 'cal.A'
 evncopy = 'evn_copy.ms'
@@ -55,8 +55,7 @@ swpowcopy = 'swpow_copy.ms'
 # these are for test_gainCurveVLA
 vladata = 'tdem0003gencal.ms'
 vlacopy = 'vla_copy.ms'
-vlacal = 'vla.gc'
-vlacaltab = os.path.join(datapath, 'gencalGaincurveRef.gc')
+vlacaltabRef = os.path.join(datapath, 'gencalGaincurveRef.gc')
 
 
 
@@ -469,7 +468,6 @@ class gencal_gaincurve_test(unittest.TestCase):
         pass
 
     def tearDown(self):
-        rmtables(vlacal)
         rmtables(caltab)
 
     @classmethod
@@ -481,18 +479,18 @@ class gencal_gaincurve_test(unittest.TestCase):
     def test_gainCurveVLA(self):
         ''' Test calibration table produced when gencal is run on a *VLA* MS and relying on data/nrao/VLA/GainCurves '''
 
-        gencal(vis=vlacopy, caltable=vlacal, caltype='gc')
+        gencal(vis=vlacopy, caltable=caltab, caltype='gc')
 
-        self.assertTrue(os.path.exists(vlacaltab))
-        self.assertTrue(th.compTables(vlacaltab, vlacal, ['WEIGHT']))
+        self.assertTrue(os.path.exists(caltab))    # file was created
+        self.assertTrue(th.compTables(caltab,vlacaltabRef, ['WEIGHT']))
 
     def test_gainCurveVLBA(self):
         ''' Test calibration table produced when gencal is run on a VLBA MS with an internal GAIN_CURVE table '''
 
         gencal(vis=vlbacopy, caltable=caltab, caltype='gc')
 
-        self.assertTrue(os.path.exists(caltab))
-        self.assertTrue(th.compTables(caltab, vlbacal, ['WEIGHT']))
+        self.assertTrue(os.path.exists(caltab))    # file was created
+        self.assertTrue(th.compTables(caltab, vlbacaltabRef, ['WEIGHT']))
 
     def test_noGainCurveEVN(self):
         ''' Test that when gencal is run on an EVN MS with no GAIN_CURVE table it creates no calibration table '''
@@ -529,7 +527,7 @@ class gencal_tsys_test(unittest.TestCase):
         gencal(vis=evncopy, caltable=caltab, caltype='tsys', uniform=False)
 
         self.assertTrue(os.path.exists(caltab))
-        self.assertTrue(th.compTables(caltab, evncal, ['WEIGHT']))
+        self.assertTrue(th.compTables(caltab, evncalRef, ['WEIGHT']))
 
     def test_tsys_nan(self):
         ''' Test calibration table produced when gencal is run on an MS with a SYSCAL table that contains NaNs'''
@@ -546,7 +544,7 @@ class gencal_tsys_test(unittest.TestCase):
         gencal(vis=evncopy, caltable=caltab, caltype='tsys', uniform=False)
 
         self.assertTrue(os.path.exists(caltab))
-        self.assertTrue(th.compTables(caltab, evncal, ['FPARAM', 'WEIGHT']))
+        self.assertTrue(th.compTables(caltab, evncalRef, ['FPARAM', 'WEIGHT']))
 
 
 class TestJyPerK(unittest.TestCase):
