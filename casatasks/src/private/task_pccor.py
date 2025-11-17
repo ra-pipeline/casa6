@@ -968,6 +968,12 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
 
     final_phase = phase_wrapping(final_phase)
     times = pc_data['time']
+
+    # This means pc_data is missing, hence we need to make the change to the times so that they reflect the time of the
+    # fringefit solution which will be the actual solution
+    if times.shape == tuple([1]) and pc_data['delay'][0, 0] == 0:
+        times = ff_data['time']
+
     # Scans and field Ids need to be properly filled
     scans = np.zeros_like(times)
     field_id = np.zeros_like(times)
