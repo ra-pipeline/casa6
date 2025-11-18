@@ -194,7 +194,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     std::tuple<hpg::opt_t<hpg::Error>, hpg::CFSimpleIndexer> 
       loadCF(VBStore& vbs, AWConvFuncHolder& awh, 
-			  bool send_to_device=false);
+             bool send_to_device=false, bool dopsf=false);
 
     virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
     virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
