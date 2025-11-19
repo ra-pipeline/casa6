@@ -1365,73 +1365,73 @@ imager::selectvis(const std::string& vis, const std::vector<long>& nchan,
                   const bool useScratch, const bool datainmemory, const bool writeaccess)
 {
     Bool rstat(false);
-    //Damn the xml does not allow "readonly" to be a parameter
-    //so used writeaccess
-    if(itsMS || (vis != "")){
-       try {
-	 String mode="channel";
-	 if(nchan.size()==1 && nchan[0] <0)
-	   mode="none";
-	 casacore::String fieldnames="";
-	 casacore::Vector<Int> fieldIndex;
-	 fieldnames=toCasaString(field);
-	 //if(fieldnames.contains(String("-"), -1)){
-	 if(fieldnames==String("-1")){
-	     fieldnames="";
-	     fieldIndex=Vector<Int>();
-	 }
-	 casacore::String antennanames="";
-	 Vector<Int> antIndex;
-	 antennanames=toCasaString(baseline);
-	 //if(antennanames.contains(String("-"), -1)){
-	 if(antennanames==String("-1")){
-	   antennanames="";
-	   antIndex=Vector<Int>();
-	 }
-	 casacore::String spwstring="";
-	 casacore::Vector<Int> spwid;
-	 spwstring=toCasaString(spw);
-	 //if(spwstring.contains(String("-"), -1)){
-	 if(spwstring==String("-1")){
-	   spwstring="";
-	   spwid=Vector<Int>();
-	 }
-	 casacore::String timerange="";
-	 timerange=toCasaString(time);
-	 casacore::String uvdist="";
-	 uvdist=toCasaString(uvrange);
-	 casacore::String scanrange="";
-	 scanrange=toCasaString(scan);
-	 casacore::String obsrange="";
-	 obsrange=toCasaString(observation);
-	 //Only load to memory if open is not used and loadinmemory
-	 if((String(vis) != String("")) && datainmemory)
-	   rstat=(static_cast<ImagerMultiMS *>(itsImager))->setDataToMemory(
-									    vis, mode, Vector<Int>(nchan),
-									    Vector<Int>(start),
-									    Vector<Int>(step), 
-									    Vector<Int>(spwid),
-									    fieldIndex, 
-									    String(taql), String(timerange),
-									    fieldnames, antIndex, antennanames, 
-									    spwstring, uvdist,
-                                                                            scanrange, String(intent), obsrange);
-	 else
-	   rstat = itsImager->setDataPerMS(vis, mode, Vector<Int>(nchan), 
-					   Vector<Int>(start),
-					   Vector<Int>(step), Vector<Int>(spwid),
-					   fieldIndex, 
-					   String(taql), String(timerange),
-					   fieldnames, antIndex, antennanames, 
-					   spwstring, uvdist, scanrange, String(intent),
-                                           obsrange, useScratch, !writeaccess);
-	 hasValidMS_p=rstat;
-       } catch  (AipsError x) {
-          //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
-	  RETHROW(x);
-       }
+    // Damn the xml does not allow "readonly" to be a parameter
+    // so used writeaccess
+    if (itsMS || (vis != "")) {
+        try {
+            String mode = "channel";
+            if (nchan.size() == 1 && nchan[0] < 0)
+                mode = "none";
+            casacore::String fieldnames = "";
+            casacore::Vector<Int> fieldIndex;
+            fieldnames = toCasaString(field);
+            // if(fieldnames.contains(String("-"), -1)){
+            if (fieldnames == String("-1")) {
+                fieldnames = "";
+                fieldIndex = Vector<Int>();
+            }
+            casacore::String antennanames = "";
+            Vector<Int> antIndex;
+            antennanames = toCasaString(baseline);
+            // if(antennanames.contains(String("-"), -1)){
+            if (antennanames == String("-1")) {
+                antennanames = "";
+                antIndex = Vector<Int>();
+            }
+            casacore::String spwstring = "";
+            casacore::Vector<Int> spwid;
+            spwstring = toCasaString(spw);
+            // if(spwstring.contains(String("-"), -1)){
+            if (spwstring == String("-1")) {
+                spwstring = "";
+                spwid = Vector<Int>();
+            }
+            casacore::String timerange = "";
+            timerange = toCasaString(time);
+            casacore::String uvdist = "";
+            uvdist = toCasaString(uvrange);
+            casacore::String scanrange = "";
+            scanrange = toCasaString(scan);
+            casacore::String obsrange = "";
+            obsrange = toCasaString(observation);
+            // Only load to memory if open is not used and loadinmemory
+            if ((String(vis) != String("")) && datainmemory)
+                rstat =
+                    (static_cast<ImagerMultiMS *>(itsImager))
+                        ->setDataToMemory(
+                            vis, mode, Vector<Int>(nchan), Vector<Int>(start),
+                            Vector<Int>(step), Vector<Int>(spwid), fieldIndex,
+                            String(taql), String(timerange), fieldnames,
+                            antIndex, antennanames, spwstring, uvdist,
+                            scanrange, String(intent), obsrange);
+            else
+                rstat = itsImager->setDataPerMS(
+                    vis, mode, Vector<Int>(nchan), Vector<Int>(start),
+                    Vector<Int>(step), Vector<Int>(spwid), fieldIndex,
+                    String(taql), String(timerange), fieldnames, antIndex,
+                    antennanames, spwstring, uvdist, scanrange, String(intent),
+                    obsrange, useScratch, !writeaccess);
+            hasValidMS_p = rstat;
+        } catch (AipsError x) {
+            //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
+            //<< LogIO::POST;
+            RETHROW(x);
+        }
     } else {
-      *itsLog << LogIO::SEVERE << "No MeasurementSet has been assigned, please run open or assign an ms here via the vis parameter" << LogIO::POST;
+        *itsLog << LogIO::SEVERE
+                << "No MeasurementSet has been assigned, please run open or "
+                   "assign an ms here via the vis parameter"
+                << LogIO::POST;
     }
     return rstat;
 }
