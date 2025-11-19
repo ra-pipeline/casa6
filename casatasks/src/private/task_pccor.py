@@ -940,39 +940,32 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
     :param cablecal_correction: Apply cable cal delay to solution
     :return: Dictionary containing solution for this antenna and SPW.
     """
-    ff_freq = ff_data['frequency']
-    tone1_freq = pc_data['tone'][:, 0, :]
-    # delta_freq = tone1_freq - ff_freq
-
-    final_delay = pc_data['delay'] + ff_data['delay'][:, np.newaxis] - (pc_data['solution_delay'][:, np.newaxis] -
-                                                                        refant_pc_data['solution_delay'][:, np.newaxis])
-    if cablecal_correction:
-        addel = pc_data['cable_cal']
-    else:
-        addel = 0
-    final_delay += addel
-
-    # Original state
-    # final_phase = pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay
-    # First test
-    # final_phase = pc_data['phase'][:, 0, :] + twopi * delta_freq * final_delay - ff_data['phase'][:, np.newaxis]
-    # Second test
-    # final_phase = twopi * delta_freq * final_delay - ff_data['phase'][:, np.newaxis]
-    # third test (AIPS like)
-    # final_phase = - pc_data['phase'][:, 0, :] - twopi * ( final_delay * delta_freq - addel * (tone1_freq - lowest_freq_tone) )
-    # fourth test
-    # final_phase = ff_data['phase'][:, np.newaxis] + twopi * delta_freq * final_delay
-    # Fifth
-    final_phase = (ff_data['phase'][:, np.newaxis] + pc_data['phase'][:, 0, :] -
-                   pc_data['solution_phase'][:, 0, np.newaxis])
-
-    final_phase = phase_wrapping(final_phase)
-    times = pc_data['time']
 
     # This means pc_data is missing, hence we need to make the change to the times so that they reflect the time of the
     # fringefit solution which will be the actual solution
-    if times.shape == tuple([1]) and pc_data['delay'][0, 0] == 0:
+
+    if pc_data['time'].shape == tuple([1]) and pc_data['delay'][0, 0] == 0:
         times = ff_data['time']
+        final_delay = np.zeros_like(pc_data['delay'])
+        final_phase = np.zeros_like(pc_data['delay'])
+        for i_pol in range(2):
+            final_delay[i_pol, 0] = ff_data['delay'][i_pol]
+            final_phase[i_pol, 0] = ff_data['phase'][i_pol]
+
+    else:
+        times = pc_data['time']
+        final_delay = (pc_data['delay'] + ff_data['delay'][:, np.newaxis] -
+                       (pc_data['solution_delay'][:, np.newaxis] - refant_pc_data['solution_delay'][:, np.newaxis]))
+        if cablecal_correction:
+            addel = pc_data['cable_cal']
+        else:
+            addel = 0
+        final_delay += addel
+
+        final_phase = (ff_data['phase'][:, np.newaxis] + pc_data['phase'][:, 0, :] -
+                       pc_data['solution_phase'][:, 0, np.newaxis])
+
+    final_phase = phase_wrapping(final_phase)
 
     # Scans and field Ids need to be properly filled
     scans = np.zeros_like(times)
@@ -986,7 +979,7 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
         'field_id': field_id,  # [n_time]
         'phase': final_phase,  # [n_pol, n_time]
         'delay': final_delay,  # [n_pol, n_time]
-        'ff_phase': ff_data['phase'],  # [n_pol]
+        'ff_phase': phase_wrapping(ff_data['phase']),  # [n_pol]
         'ff_delay': ff_data['delay'],  # [n_pol]
         'pc_mean_phase': pc_data['solution_phase'],  # [n_pol, n_tone]
         'pc_mean_delay': pc_data['solution_delay'],  # [n_pol]
