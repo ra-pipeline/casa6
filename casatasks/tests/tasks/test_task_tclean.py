@@ -243,6 +243,9 @@ class testref_base(unittest.TestCase):
 
                     # EVLA file
                     "evlavp.tab",
+
+                    # Used in test_mask_long_region_specification
+                    "poly.rgn",
                     
                     # CF cache files if they exist
                     f"{self.cfcache}",
