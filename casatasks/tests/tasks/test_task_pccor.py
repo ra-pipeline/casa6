@@ -56,11 +56,13 @@ class pccor_test(unittest.TestCase):
         self.assertTrue(passed, f'pccor must provide a single delay solution in time for {ant_key} {spw_key} when '
                                 f'missing_pc_data is set to use fringefit')
 
-        passed = np.all(pccor_sol['delay'] == pccor_sol['ff_delay'])
-        print(pccor_sol['delay'], pccor_sol['ff_delay'])
-        self.assertTrue(passed, 'pccor solution must be equal to fringefit solution when missing_pc_data is set to'
-                                ' use fringefit')
+        passed = np.all(pccor_sol['delay'] == pccor_sol['ff_delay'][:, np.newaxis])
+        self.assertTrue(passed, 'pccor delay solution must be equal to fringefit solution when missing_pc_data is '
+                                'set to use fringefit')
 
+        passed = np.all(pccor_sol['phase'] == pccor_sol['ff_phase'][:, np.newaxis])
+        self.assertTrue(passed, 'pccor phasesolution must be equal to fringefit solution when missing_pc_data is'
+                                ' set to use fringefit')
         return
 
     def test_missingPcDataForRefant(self):
