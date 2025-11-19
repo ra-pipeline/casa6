@@ -138,6 +138,34 @@ namespace asdm {
 	
   		
 		
+		x->numSpectralWindowExists = numSpectralWindowExists;
+		
+		
+			
+				
+		x->numSpectralWindow = numSpectralWindow;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x->numScanExists = numScanExists;
+		
+		
+			
+				
+		x->numScan = numScan;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
 		x->scanNumberExists = scanNumberExists;
 		
 		
@@ -252,6 +280,34 @@ namespace asdm {
 				
 		x.description = CORBA::string_dup(description.c_str());
 				
+ 			
+		
+	
+
+	
+  		
+		
+		x.numSpectralWindowExists = numSpectralWindowExists;
+		
+		
+			
+				
+		x.numSpectralWindow = numSpectralWindow;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x.numScanExists = numScanExists;
+		
+		
+			
+				
+		x.numScan = numScan;
+ 				
  			
 		
 	
@@ -384,6 +440,36 @@ namespace asdm {
 
 	
 		
+		numSpectralWindowExists = x.numSpectralWindowExists;
+		if (x.numSpectralWindowExists) {
+		
+		
+			
+		setNumSpectralWindow(x.numSpectralWindow);
+  			
+ 		
+		
+		}
+		
+	
+
+	
+		
+		numScanExists = x.numScanExists;
+		if (x.numScanExists) {
+		
+		
+			
+		setNumScan(x.numScan);
+  			
+ 		
+		
+		}
+		
+	
+
+	
+		
 		scanNumberExists = x.scanNumberExists;
 		if (x.scanNumberExists) {
 		
@@ -504,6 +590,30 @@ namespace asdm {
 
   	
  		
+		if (numSpectralWindowExists) {
+		
+		
+		Parser::toXML(numSpectralWindow, "numSpectralWindow", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (numScanExists) {
+		
+		
+		Parser::toXML(numScan, "numScan", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
 		if (scanNumberExists) {
 		
 		
@@ -605,6 +715,26 @@ namespace asdm {
 
 	
   		
+        if (row.isStr("<numSpectralWindow>")) {
+			
+	  		setNumSpectralWindow(Parser::getInteger("numSpectralWindow","PostProcessing",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<numScan>")) {
+			
+	  		setNumScan(Parser::getInteger("numScan","PostProcessing",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
         if (row.isStr("<scanNumber>")) {
 			
 								
@@ -686,6 +816,34 @@ namespace asdm {
 		
 						
 			eoss.writeString(description);
+				
+		
+	
+
+	}
+
+	eoss.writeBoolean(numSpectralWindowExists);
+	if (numSpectralWindowExists) {
+	
+	
+	
+		
+						
+			eoss.writeInt(numSpectralWindow);
+				
+		
+	
+
+	}
+
+	eoss.writeBoolean(numScanExists);
+	if (numScanExists) {
+	
+	
+	
+		
+						
+			eoss.writeInt(numScan);
 				
 		
 	
@@ -785,6 +943,40 @@ void PostProcessingRow::descriptionFromBin(EndianIStream& eis) {
 		
 			
 		description =  eis.readString();
+			
+		
+	
+
+	}
+	
+}
+void PostProcessingRow::numSpectralWindowFromBin(EndianIStream& eis) {
+		
+	numSpectralWindowExists = eis.readBoolean();
+	if (numSpectralWindowExists) {
+		
+	
+	
+		
+			
+		numSpectralWindow =  eis.readInt();
+			
+		
+	
+
+	}
+	
+}
+void PostProcessingRow::numScanFromBin(EndianIStream& eis) {
+		
+	numScanExists = eis.readBoolean();
+	if (numScanExists) {
+		
+	
+	
+		
+			
+		numScan =  eis.readInt();
 			
 		
 	
@@ -927,6 +1119,28 @@ void PostProcessingRow::execBlockIdFromBin(EndianIStream& eis) {
 		 
           
 		description = ASDMValuesParser::parse<string>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void PostProcessingRow::numSpectralWindowFromText(const string & s) {
+		numSpectralWindowExists = true;
+		 
+          
+		numSpectralWindow = ASDMValuesParser::parse<int>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void PostProcessingRow::numScanFromText(const string & s) {
+		numScanExists = true;
+		 
+          
+		numScan = ASDMValuesParser::parse<int>(s);
           
 		
 	}
@@ -1100,6 +1314,100 @@ void PostProcessingRow::execBlockIdFromBin(EndianIStream& eis) {
 	 */
 	void PostProcessingRow::clearDescription () {
 		descriptionExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute numSpectralWindow is optional. Return true if this attribute exists.
+	 * @return true if and only if the numSpectralWindow attribute exists. 
+	 */
+	bool PostProcessingRow::isNumSpectralWindowExists() const {
+		return numSpectralWindowExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get numSpectralWindow, which is optional.
+ 	 * @return numSpectralWindow as int
+ 	 * @throw IllegalAccessException If numSpectralWindow does not exist.
+ 	 */
+ 	int PostProcessingRow::getNumSpectralWindow() const  {
+		if (!numSpectralWindowExists) {
+			throw IllegalAccessException("numSpectralWindow", "PostProcessing");
+		}
+	
+  		return numSpectralWindow;
+ 	}
+
+ 	/**
+ 	 * Set numSpectralWindow with the specified int.
+ 	 * @param numSpectralWindow The int value to which numSpectralWindow is to be set.
+ 	 
+ 	
+ 	 */
+ 	void PostProcessingRow::setNumSpectralWindow (int numSpectralWindow) {
+	
+ 		this->numSpectralWindow = numSpectralWindow;
+	
+		numSpectralWindowExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark numSpectralWindow, which is an optional field, as non-existent.
+	 */
+	void PostProcessingRow::clearNumSpectralWindow () {
+		numSpectralWindowExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute numScan is optional. Return true if this attribute exists.
+	 * @return true if and only if the numScan attribute exists. 
+	 */
+	bool PostProcessingRow::isNumScanExists() const {
+		return numScanExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get numScan, which is optional.
+ 	 * @return numScan as int
+ 	 * @throw IllegalAccessException If numScan does not exist.
+ 	 */
+ 	int PostProcessingRow::getNumScan() const  {
+		if (!numScanExists) {
+			throw IllegalAccessException("numScan", "PostProcessing");
+		}
+	
+  		return numScan;
+ 	}
+
+ 	/**
+ 	 * Set numScan with the specified int.
+ 	 * @param numScan The int value to which numScan is to be set.
+ 	 
+ 	
+ 	 */
+ 	void PostProcessingRow::setNumScan (int numScan) {
+	
+ 		this->numScan = numScan;
+	
+		numScanExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark numScan, which is an optional field, as non-existent.
+	 */
+	void PostProcessingRow::clearNumScan () {
+		numScanExists = false;
 	}
 	
 
@@ -1467,6 +1775,14 @@ void PostProcessingRow::execBlockIdFromBin(EndianIStream& eis) {
 	
 
 	
+		numSpectralWindowExists = false;
+	
+
+	
+		numScanExists = false;
+	
+
+	
 		scanNumberExists = false;
 	
 
@@ -1500,12 +1816,18 @@ intent = CPostProcessingIntent::from_int(0);
 	
 
 	
+
+	
+
+	
 	
 	 fromBinMethods["postProcessingId"] = &PostProcessingRow::postProcessingIdFromBin; 
 	 fromBinMethods["intent"] = &PostProcessingRow::intentFromBin; 
 		
 	
 	 fromBinMethods["description"] = &PostProcessingRow::descriptionFromBin; 
+	 fromBinMethods["numSpectralWindow"] = &PostProcessingRow::numSpectralWindowFromBin; 
+	 fromBinMethods["numScan"] = &PostProcessingRow::numScanFromBin; 
 	 fromBinMethods["scanNumber"] = &PostProcessingRow::scanNumberFromBin; 
 	 fromBinMethods["calibrationStrategy"] = &PostProcessingRow::calibrationStrategyFromBin; 
 	 fromBinMethods["spectralWindowId"] = &PostProcessingRow::spectralWindowIdFromBin; 
@@ -1526,6 +1848,14 @@ intent = CPostProcessingIntent::from_int(0);
 	 
 				
 	fromTextMethods["description"] = &PostProcessingRow::descriptionFromText;
+		 	
+	 
+				
+	fromTextMethods["numSpectralWindow"] = &PostProcessingRow::numSpectralWindowFromText;
+		 	
+	 
+				
+	fromTextMethods["numScan"] = &PostProcessingRow::numScanFromText;
 		 	
 	 
 				
@@ -1558,6 +1888,14 @@ intent = CPostProcessingIntent::from_int(0);
 
 	
 		descriptionExists = false;
+	
+
+	
+		numSpectralWindowExists = false;
+	
+
+	
+		numScanExists = false;
 	
 
 	
@@ -1598,6 +1936,20 @@ intent = CPostProcessingIntent::from_int(0);
 		else
 			descriptionExists = false;
 		
+		if (row->numSpectralWindowExists) {
+			numSpectralWindow = row->numSpectralWindow;		
+			numSpectralWindowExists = true;
+		}
+		else
+			numSpectralWindowExists = false;
+		
+		if (row->numScanExists) {
+			numScan = row->numScan;		
+			numScanExists = true;
+		}
+		else
+			numScanExists = false;
+		
 		if (row->scanNumberExists) {
 			scanNumber = row->scanNumber;		
 			scanNumberExists = true;
@@ -1633,6 +1985,8 @@ intent = CPostProcessingIntent::from_int(0);
 			
 	
 		 fromBinMethods["description"] = &PostProcessingRow::descriptionFromBin; 
+		 fromBinMethods["numSpectralWindow"] = &PostProcessingRow::numSpectralWindowFromBin; 
+		 fromBinMethods["numScan"] = &PostProcessingRow::numScanFromBin; 
 		 fromBinMethods["scanNumber"] = &PostProcessingRow::scanNumberFromBin; 
 		 fromBinMethods["calibrationStrategy"] = &PostProcessingRow::calibrationStrategyFromBin; 
 		 fromBinMethods["spectralWindowId"] = &PostProcessingRow::spectralWindowIdFromBin; 
@@ -1697,6 +2051,8 @@ intent = CPostProcessingIntent::from_int(0);
 		
 		
 		result["description"] = &PostProcessingRow::descriptionFromBin;
+		result["numSpectralWindow"] = &PostProcessingRow::numSpectralWindowFromBin;
+		result["numScan"] = &PostProcessingRow::numScanFromBin;
 		result["scanNumber"] = &PostProcessingRow::scanNumberFromBin;
 		result["calibrationStrategy"] = &PostProcessingRow::calibrationStrategyFromBin;
 		result["spectralWindowId"] = &PostProcessingRow::spectralWindowIdFromBin;

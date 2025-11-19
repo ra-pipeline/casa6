@@ -1866,6 +1866,10 @@ using namespace PostProcessingIntentMod;
 		
 			
 		
+			
+		
+			
+		
 	 
 #include <alma/ASDM/ProcessorTable.h>
 #include <alma/ASDM/ProcessorRow.h>
@@ -2224,6 +2228,12 @@ using namespace FrequencyReferenceCodeMod;
 		
 			
 using namespace SpectralResolutionTypeMod;
+			
+		
+			
+		
+			
+		
 			
 		
 			
@@ -10735,6 +10745,10 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<String>("description", "blabla"));
   		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numSpectralWindow", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numScan", "blabla"));
+  		
       tableDesc_.addColumn(ArrayColumnDesc<int>("scanNumber", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<String>("calibrationStrategy", "blabla"));
@@ -10765,6 +10779,10 @@ namespace asdm {
   		
         ScalarColumn<String> description(*table_p_, "description");             
   		
+        ScalarColumn<int> numSpectralWindow(*table_p_, "numSpectralWindow");             
+  		
+        ScalarColumn<int> numScan(*table_p_, "numScan");             
+  		
         ArrayColumn<int> scanNumber(*table_p_, "scanNumber");             
   		
         ScalarColumn<String> calibrationStrategy(*table_p_, "calibrationStrategy");             
@@ -10789,6 +10807,16 @@ namespace asdm {
 	
 	    if (rows.at(i)->isDescriptionExists())
 		    description.put(rowIndex, rows.at(i)->getDescription());
+	
+
+	
+	    if (rows.at(i)->isNumSpectralWindowExists())
+		    numSpectralWindow.put(rowIndex, rows.at(i)->getNumSpectralWindow());
+	
+
+	
+	    if (rows.at(i)->isNumScanExists())
+		    numScan.put(rowIndex, rows.at(i)->getNumScan());
 	
 
 	
@@ -12021,11 +12049,17 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<String>("assocNature", "blabla"));
   		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numFactor", "blabla"));
+  		
       tableDesc_.addColumn(ArrayColumnDesc<int>("numBinFactors", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numOrigFreqSlice", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("originatingFrequencySlices", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("quantizationBits", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numRequantStage", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<bool>("requantization", "blabla"));
   		
@@ -12111,11 +12145,17 @@ namespace asdm {
   		
         ArrayColumn<String> assocNature(*table_p_, "assocNature");             
   		
+        ScalarColumn<int> numFactor(*table_p_, "numFactor");             
+  		
         ArrayColumn<int> numBinFactors(*table_p_, "numBinFactors");             
+  		
+        ScalarColumn<int> numOrigFreqSlice(*table_p_, "numOrigFreqSlice");             
   		
         ArrayColumn<int> originatingFrequencySlices(*table_p_, "originatingFrequencySlices");             
   		
         ScalarColumn<int> quantizationBits(*table_p_, "quantizationBits");             
+  		
+        ScalarColumn<int> numRequantStage(*table_p_, "numRequantStage");             
   		
         ArrayColumn<bool> requantization(*table_p_, "requantization");             
   		
@@ -12270,8 +12310,18 @@ namespace asdm {
 	
 
 	
+	    if (rows.at(i)->isNumFactorExists())
+		    numFactor.put(rowIndex, rows.at(i)->getNumFactor());
+	
+
+	
 	    if (rows.at(i)->isNumBinFactorsExists())
 		    numBinFactors.put(rowIndex, basic2CASA1D<int,int>(rows.at(i)->getNumBinFactors()));
+	
+
+	
+	    if (rows.at(i)->isNumOrigFreqSliceExists())
+		    numOrigFreqSlice.put(rowIndex, rows.at(i)->getNumOrigFreqSlice());
 	
 
 	
@@ -12282,6 +12332,11 @@ namespace asdm {
 	
 	    if (rows.at(i)->isQuantizationBitsExists())
 		    quantizationBits.put(rowIndex, rows.at(i)->getQuantizationBits());
+	
+
+	
+	    if (rows.at(i)->isNumRequantStageExists())
+		    numRequantStage.put(rowIndex, rows.at(i)->getNumRequantStage());
 	
 
 	

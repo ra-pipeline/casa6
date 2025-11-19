@@ -133,6 +133,12 @@
 
 	
 
+	
+
+	
+
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -387,16 +393,30 @@ class SpectralWindowRow;
  * </TR>
 	
  * <TR>
+ * <TD> numFactor(numFactor)</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the length of numBinFactors </TD>
+ * </TR>
+	
+ * <TR>
  * <TD> numBinFactors(numBinFactors)</TD> 
  * <TD> std::vector<int > </TD>
- * <TD>    </TD>
+ * <TD>  numFactor  </TD>
  * <TD>&nbsp; the channel averaging factors applied online. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> numOrigFreqSlice(numOrigFreqSlice)</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the length of originatingFrequencySlices </TD>
  * </TR>
 	
  * <TR>
  * <TD> originatingFrequencySlices</TD> 
  * <TD> std::vector<int > </TD>
- * <TD>    </TD>
+ * <TD>  numOrigFreqSlice  </TD>
  * <TD>&nbsp; originating frequency slices. </TD>
  * </TR>
 	
@@ -408,17 +428,24 @@ class SpectralWindowRow;
  * </TR>
 	
  * <TR>
+ * <TD> numRequantStage(numRequantStage)</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the number of requantization stages. </TD>
+ * </TR>
+	
+ * <TR>
  * <TD> requantization</TD> 
  * <TD> std::vector<bool > </TD>
- * <TD>    </TD>
+ * <TD>  numRequantStage  </TD>
  * <TD>&nbsp; was requantization correction applied for this stage. </TD>
  * </TR>
 	
  * <TR>
  * <TD> requantizationBits</TD> 
  * <TD> std::vector<int > </TD>
- * <TD>    </TD>
- * <TD>&nbsp; the bit depth of the requantization correction for each stage. </TD>
+ * <TD>  numRequantStage  </TD>
+ * <TD>&nbsp; the bit depth of the requantization correction </TD>
  * </TR>
 	
  * <TR>

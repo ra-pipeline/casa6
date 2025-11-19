@@ -59,6 +59,10 @@
 
 	
 
+	
+
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -105,7 +109,7 @@ class PostProcessingRow;
  		 
  * <TD> Tag</TD>
  * <TD> &nbsp; </TD>
- * <TD> &nbsp;post processing id. </TD>
+ * <TD> &nbsp;post processing id </TD>
  * </TR>
 	
 
@@ -116,7 +120,7 @@ class PostProcessingRow;
  * <TD> intent </TD> 
  * <TD> PostProcessingIntentMod::PostProcessingIntent </TD>
  * <TD>  &nbsp;  </TD> 
- * <TD> &nbsp;post processing intent. </TD>
+ * <TD> &nbsp;post processing intent </TD>
  * </TR>
 	
 
@@ -127,35 +131,49 @@ class PostProcessingRow;
  * <TD> description</TD> 
  * <TD> std::string </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; description. </TD>
+ * <TD>&nbsp; description </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> numSpectralWindow(numSpectralWindow)</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the length of spectralWindowId </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> numScan(numScan)</TD> 
+ * <TD> int </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; the length of scanNumber and execBlockId </TD>
  * </TR>
 	
  * <TR>
  * <TD> scanNumber</TD> 
  * <TD> std::vector<int > </TD>
- * <TD>    </TD>
- * <TD>&nbsp; list of scan numbers. </TD>
+ * <TD>  numScan  </TD>
+ * <TD>&nbsp; list of scan numbers </TD>
  * </TR>
 	
  * <TR>
  * <TD> calibrationStrategy</TD> 
  * <TD> std::string </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; calibration strategy. </TD>
+ * <TD>&nbsp; calibration strategy </TD>
  * </TR>
 	
  * <TR>
  * <TD> spectralWindowId</TD> 
  * <TD> std::vector<Tag>  </TD>
- * <TD>    </TD>
- * <TD>&nbsp; list of spectral window identifiers. </TD>
+ * <TD>  numSpectralWindow  </TD>
+ * <TD>&nbsp; list of spectral window identifiers </TD>
  * </TR>
 	
  * <TR>
  * <TD> execBlockId</TD> 
  * <TD> std::vector<Tag>  </TD>
- * <TD>    </TD>
- * <TD>&nbsp; list of execBlockIds. </TD>
+ * <TD>  numScan  </TD>
+ * <TD>&nbsp; list of execBlockIds </TD>
  * </TR>
 	
 

@@ -86,6 +86,10 @@ namespace asdm {
 		
 			, "description"
 		
+			, "numSpectralWindow"
+		
+			, "numScan"
+		
 			, "scanNumber"
 		
 			, "calibrationStrategy"
@@ -108,7 +112,7 @@ namespace asdm {
     
     	 "postProcessingId" , "intent" 
     	,
-    	 "description" , "scanNumber" , "calibrationStrategy" , "spectralWindowId" , "execBlockId" 
+    	 "description" , "numSpectralWindow" , "numScan" , "scanNumber" , "calibrationStrategy" , "spectralWindowId" , "execBlockId" 
     
 	};
 	        			
@@ -615,6 +619,8 @@ PostProcessingRow* PostProcessingTable::lookup(PostProcessingIntentMod::PostProc
 		oss << "<intent/>\n"; 
 
 		oss << "<description/>\n"; 
+		oss << "<numSpectralWindow/>\n"; 
+		oss << "<numScan/>\n"; 
 		oss << "<scanNumber/>\n"; 
 		oss << "<calibrationStrategy/>\n"; 
 		oss << "<spectralWindowId/>\n"; 
@@ -740,6 +746,10 @@ PostProcessingRow* PostProcessingTable::lookup(PostProcessingIntentMod::PostProc
     	
     	 
     attributesSeq.push_back("description") ; 
+    	 
+    attributesSeq.push_back("numSpectralWindow") ; 
+    	 
+    attributesSeq.push_back("numScan") ; 
     	 
     attributesSeq.push_back("scanNumber") ; 
     	 

@@ -67,9 +67,9 @@ namespace FilterModeMod
      ,
     FILTER_TFB /*!< The Tunable Filter Bank is implemented and used */
      ,
-    FILTER_PFB /*!< The polyphase filter bank is implemented and used */
-     ,
     UNDEFINED /*!< Not defined or not applicable. */
+     ,
+    FILTER_PFB /*!< The polyphase filter bank is implemented and used */
      
   };
   typedef FilterMode &FilterMode_out;
@@ -98,9 +98,9 @@ class CFilterMode {
 	
 	static const std::string& sFILTER_TFB; /*!< A const string equal to "FILTER_TFB".*/
 	
-	static const std::string& sFILTER_PFB; /*!< A const string equal to "FILTER_PFB".*/
-	
 	static const std::string& sUNDEFINED; /*!< A const string equal to "UNDEFINED".*/
+	
+	static const std::string& sFILTER_PFB; /*!< A const string equal to "FILTER_PFB".*/
 	
 
 	/**

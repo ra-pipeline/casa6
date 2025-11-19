@@ -66,6 +66,10 @@
 
 	
 
+	
+
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -213,6 +217,88 @@ public:
 	 * Mark description, which is an optional field, as non-existent.
 	 */
 	void clearDescription ();
+	
+
+
+	
+	// ===> Attribute numSpectralWindow, which is optional
+	
+	
+	
+	/**
+	 * The attribute numSpectralWindow is optional. Return true if this attribute exists.
+	 * @return true if and only if the numSpectralWindow attribute exists. 
+	 */
+	bool isNumSpectralWindowExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numSpectralWindow, which is optional.
+ 	 * @return numSpectralWindow as int
+ 	 * @throws IllegalAccessException If numSpectralWindow does not exist.
+ 	 */
+ 	int getNumSpectralWindow() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numSpectralWindow with the specified int.
+ 	 * @param numSpectralWindow The int value to which numSpectralWindow is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumSpectralWindow (int numSpectralWindow);
+		
+	
+	
+	
+	/**
+	 * Mark numSpectralWindow, which is an optional field, as non-existent.
+	 */
+	void clearNumSpectralWindow ();
+	
+
+
+	
+	// ===> Attribute numScan, which is optional
+	
+	
+	
+	/**
+	 * The attribute numScan is optional. Return true if this attribute exists.
+	 * @return true if and only if the numScan attribute exists. 
+	 */
+	bool isNumScanExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numScan, which is optional.
+ 	 * @return numScan as int
+ 	 * @throws IllegalAccessException If numScan does not exist.
+ 	 */
+ 	int getNumScan() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numScan with the specified int.
+ 	 * @param numScan The int value to which numScan is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumScan (int numScan);
+		
+	
+	
+	
+	/**
+	 * Mark numScan, which is an optional field, as non-existent.
+	 */
+	void clearNumScan ();
 	
 
 
@@ -577,6 +663,8 @@ void postProcessingIdFromBin( EndianIStream& eis);
 void intentFromBin( EndianIStream& eis);
 
 void descriptionFromBin( EndianIStream& eis);
+void numSpectralWindowFromBin( EndianIStream& eis);
+void numScanFromBin( EndianIStream& eis);
 void scanNumberFromBin( EndianIStream& eis);
 void calibrationStrategyFromBin( EndianIStream& eis);
 void spectralWindowIdFromBin( EndianIStream& eis);
@@ -696,6 +784,32 @@ private:
  	
 
 	
+	// ===> Attribute numSpectralWindow, which is optional
+	
+	
+	bool numSpectralWindowExists;
+	
+
+	int numSpectralWindow;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute numScan, which is optional
+	
+	
+	bool numScanExists;
+	
+
+	int numScan;
+
+	
+	
+ 	
+
+	
 	// ===> Attribute scanNumber, which is optional
 	
 	
@@ -777,6 +891,8 @@ void postProcessingIdFromBin( EndianIStream& eis);
 void intentFromBin( EndianIStream& eis);
 
 void descriptionFromBin( EndianIStream& eis);
+void numSpectralWindowFromBin( EndianIStream& eis);
+void numScanFromBin( EndianIStream& eis);
 void scanNumberFromBin( EndianIStream& eis);
 void calibrationStrategyFromBin( EndianIStream& eis);
 void spectralWindowIdFromBin( EndianIStream& eis);
@@ -797,6 +913,12 @@ void intentFromText (const std::string & s);
 
 	
 void descriptionFromText (const std::string & s);
+	
+	
+void numSpectralWindowFromText (const std::string & s);
+	
+	
+void numScanFromText (const std::string & s);
 	
 	
 void scanNumberFromText (const std::string & s);

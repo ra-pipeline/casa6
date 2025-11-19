@@ -140,6 +140,12 @@
 
 	
 
+	
+
+	
+
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -1294,6 +1300,47 @@ public:
 
 
 	
+	// ===> Attribute numFactor, which is optional
+	
+	
+	
+	/**
+	 * The attribute numFactor is optional. Return true if this attribute exists.
+	 * @return true if and only if the numFactor attribute exists. 
+	 */
+	bool isNumFactorExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numFactor, which is optional.
+ 	 * @return numFactor as int
+ 	 * @throws IllegalAccessException If numFactor does not exist.
+ 	 */
+ 	int getNumFactor() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numFactor with the specified int.
+ 	 * @param numFactor The int value to which numFactor is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumFactor (int numFactor);
+		
+	
+	
+	
+	/**
+	 * Mark numFactor, which is an optional field, as non-existent.
+	 */
+	void clearNumFactor ();
+	
+
+
+	
 	// ===> Attribute numBinFactors, which is optional
 	
 	
@@ -1331,6 +1378,47 @@ public:
 	 * Mark numBinFactors, which is an optional field, as non-existent.
 	 */
 	void clearNumBinFactors ();
+	
+
+
+	
+	// ===> Attribute numOrigFreqSlice, which is optional
+	
+	
+	
+	/**
+	 * The attribute numOrigFreqSlice is optional. Return true if this attribute exists.
+	 * @return true if and only if the numOrigFreqSlice attribute exists. 
+	 */
+	bool isNumOrigFreqSliceExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numOrigFreqSlice, which is optional.
+ 	 * @return numOrigFreqSlice as int
+ 	 * @throws IllegalAccessException If numOrigFreqSlice does not exist.
+ 	 */
+ 	int getNumOrigFreqSlice() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numOrigFreqSlice with the specified int.
+ 	 * @param numOrigFreqSlice The int value to which numOrigFreqSlice is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumOrigFreqSlice (int numOrigFreqSlice);
+		
+	
+	
+	
+	/**
+	 * Mark numOrigFreqSlice, which is an optional field, as non-existent.
+	 */
+	void clearNumOrigFreqSlice ();
 	
 
 
@@ -1413,6 +1501,47 @@ public:
 	 * Mark quantizationBits, which is an optional field, as non-existent.
 	 */
 	void clearQuantizationBits ();
+	
+
+
+	
+	// ===> Attribute numRequantStage, which is optional
+	
+	
+	
+	/**
+	 * The attribute numRequantStage is optional. Return true if this attribute exists.
+	 * @return true if and only if the numRequantStage attribute exists. 
+	 */
+	bool isNumRequantStageExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numRequantStage, which is optional.
+ 	 * @return numRequantStage as int
+ 	 * @throws IllegalAccessException If numRequantStage does not exist.
+ 	 */
+ 	int getNumRequantStage() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numRequantStage with the specified int.
+ 	 * @param numRequantStage The int value to which numRequantStage is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumRequantStage (int numRequantStage);
+		
+	
+	
+	
+	/**
+	 * Mark numRequantStage, which is an optional field, as non-existent.
+	 */
+	void clearNumRequantStage ();
 	
 
 
@@ -1850,9 +1979,12 @@ void resolutionFromBin( EndianIStream& eis);
 void resolutionArrayFromBin( EndianIStream& eis);
 void numAssocValuesFromBin( EndianIStream& eis);
 void assocNatureFromBin( EndianIStream& eis);
+void numFactorFromBin( EndianIStream& eis);
 void numBinFactorsFromBin( EndianIStream& eis);
+void numOrigFreqSliceFromBin( EndianIStream& eis);
 void originatingFrequencySlicesFromBin( EndianIStream& eis);
 void quantizationBitsFromBin( EndianIStream& eis);
+void numRequantStageFromBin( EndianIStream& eis);
 void requantizationFromBin( EndianIStream& eis);
 void requantizationBitsFromBin( EndianIStream& eis);
 void assocSpectralWindowIdFromBin( EndianIStream& eis);
@@ -2299,6 +2431,19 @@ private:
  	
 
 	
+	// ===> Attribute numFactor, which is optional
+	
+	
+	bool numFactorExists;
+	
+
+	int numFactor;
+
+	
+	
+ 	
+
+	
 	// ===> Attribute numBinFactors, which is optional
 	
 	
@@ -2306,6 +2451,19 @@ private:
 	
 
 	std::vector<int > numBinFactors;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute numOrigFreqSlice, which is optional
+	
+	
+	bool numOrigFreqSliceExists;
+	
+
+	int numOrigFreqSlice;
 
 	
 	
@@ -2332,6 +2490,19 @@ private:
 	
 
 	int quantizationBits;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute numRequantStage, which is optional
+	
+	
+	bool numRequantStageExists;
+	
+
+	int numRequantStage;
 
 	
 	
@@ -2465,9 +2636,12 @@ void resolutionFromBin( EndianIStream& eis);
 void resolutionArrayFromBin( EndianIStream& eis);
 void numAssocValuesFromBin( EndianIStream& eis);
 void assocNatureFromBin( EndianIStream& eis);
+void numFactorFromBin( EndianIStream& eis);
 void numBinFactorsFromBin( EndianIStream& eis);
+void numOrigFreqSliceFromBin( EndianIStream& eis);
 void originatingFrequencySlicesFromBin( EndianIStream& eis);
 void quantizationBitsFromBin( EndianIStream& eis);
+void numRequantStageFromBin( EndianIStream& eis);
 void requantizationFromBin( EndianIStream& eis);
 void requantizationBitsFromBin( EndianIStream& eis);
 void assocSpectralWindowIdFromBin( EndianIStream& eis);
@@ -2569,13 +2743,22 @@ void numAssocValuesFromText (const std::string & s);
 void assocNatureFromText (const std::string & s);
 	
 	
+void numFactorFromText (const std::string & s);
+	
+	
 void numBinFactorsFromText (const std::string & s);
+	
+	
+void numOrigFreqSliceFromText (const std::string & s);
 	
 	
 void originatingFrequencySlicesFromText (const std::string & s);
 	
 	
 void quantizationBitsFromText (const std::string & s);
+	
+	
+void numRequantStageFromText (const std::string & s);
 	
 	
 void requantizationFromText (const std::string & s);

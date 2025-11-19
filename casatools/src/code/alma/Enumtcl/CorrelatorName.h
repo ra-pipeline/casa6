@@ -23,7 +23,7 @@
 #include <alma/Enumtcl/Enum.hpp>
 
 template<>
- struct enum_set_traits<CorrelatorNameMod::CorrelatorName> : public enum_set_traiter<CorrelatorNameMod::CorrelatorName,13,CorrelatorNameMod::NRAO_WIDAR> {};
+ struct enum_set_traits<CorrelatorNameMod::CorrelatorName> : public enum_set_traiter<CorrelatorNameMod::CorrelatorName,13,CorrelatorNameMod::ALMA_TPGS> {};
 
 template<>
 class enum_map_traits<CorrelatorNameMod::CorrelatorName,void> : public enum_map_traiter<CorrelatorNameMod::CorrelatorName,void> {
@@ -40,15 +40,11 @@ public:
     m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
      (CorrelatorNameMod::ALMA_ACASPEC,ep((int)CorrelatorNameMod::ALMA_ACASPEC,"ALMA_ACASPEC","un-documented")));
     m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
-     (CorrelatorNameMod::ALMA_ATAC,ep((int)CorrelatorNameMod::ALMA_ATAC,"ALMA_ATAC","un-documented")));
-    m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
      (CorrelatorNameMod::ALMA_BASELINE,ep((int)CorrelatorNameMod::ALMA_BASELINE,"ALMA_BASELINE","un-documented")));
     m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
      (CorrelatorNameMod::ALMA_BASELINE_ATF,ep((int)CorrelatorNameMod::ALMA_BASELINE_ATF,"ALMA_BASELINE_ATF","un-documented")));
     m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
      (CorrelatorNameMod::ALMA_BASELINE_PROTO_OSF,ep((int)CorrelatorNameMod::ALMA_BASELINE_PROTO_OSF,"ALMA_BASELINE_PROTO_OSF","un-documented")));
-    m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
-     (CorrelatorNameMod::ALMA_TPGS,ep((int)CorrelatorNameMod::ALMA_TPGS,"ALMA_TPGS","un-documented")));
     m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
      (CorrelatorNameMod::HERSCHEL,ep((int)CorrelatorNameMod::HERSCHEL,"HERSCHEL","un-documented")));
     m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
@@ -61,6 +57,10 @@ public:
      (CorrelatorNameMod::NRAO_VLA,ep((int)CorrelatorNameMod::NRAO_VLA,"NRAO_VLA","un-documented")));
     m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
      (CorrelatorNameMod::NRAO_WIDAR,ep((int)CorrelatorNameMod::NRAO_WIDAR,"NRAO_WIDAR","un-documented")));
+    m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
+     (CorrelatorNameMod::ALMA_ATAC,ep((int)CorrelatorNameMod::ALMA_ATAC,"ALMA_ATAC","un-documented")));
+    m_.insert(std::pair<CorrelatorNameMod::CorrelatorName,EnumPar<void> >
+     (CorrelatorNameMod::ALMA_TPGS,ep((int)CorrelatorNameMod::ALMA_TPGS,"ALMA_TPGS","un-documented")));
     return true;
   }
   static std::map<CorrelatorNameMod::CorrelatorName,EnumPar<void> > m_;

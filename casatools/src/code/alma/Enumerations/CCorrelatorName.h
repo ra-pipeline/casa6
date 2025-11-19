@@ -65,15 +65,11 @@ namespace CorrelatorNameMod
      ,
     ALMA_ACASPEC /*!< ACA spectrometer */
      ,
-    ALMA_ATAC /*!< Advanced Technology ALMA Correlator */
-     ,
     ALMA_BASELINE /*!<  */
      ,
     ALMA_BASELINE_ATF /*!<  */
      ,
     ALMA_BASELINE_PROTO_OSF /*!<  */
-     ,
-    ALMA_TPGS /*!< ALMA Total Power GPU Spectrometer */
      ,
     HERSCHEL /*!<  */
      ,
@@ -86,6 +82,10 @@ namespace CorrelatorNameMod
     NRAO_VLA /*!< VLA correlator. */
      ,
     NRAO_WIDAR /*!< EVLA correlator. */
+     ,
+    ALMA_ATAC /*!< Advanced Technology ALMA Correlator */
+     ,
+    ALMA_TPGS /*!< ALMA Total Power GPU Spectrometer */
      
   };
   typedef CorrelatorName &CorrelatorName_out;
@@ -112,15 +112,11 @@ class CCorrelatorName {
 	
 	static const std::string& sALMA_ACASPEC; /*!< A const string equal to "ALMA_ACASPEC".*/
 	
-	static const std::string& sALMA_ATAC; /*!< A const string equal to "ALMA_ATAC".*/
-	
 	static const std::string& sALMA_BASELINE; /*!< A const string equal to "ALMA_BASELINE".*/
 	
 	static const std::string& sALMA_BASELINE_ATF; /*!< A const string equal to "ALMA_BASELINE_ATF".*/
 	
 	static const std::string& sALMA_BASELINE_PROTO_OSF; /*!< A const string equal to "ALMA_BASELINE_PROTO_OSF".*/
-	
-	static const std::string& sALMA_TPGS; /*!< A const string equal to "ALMA_TPGS".*/
 	
 	static const std::string& sHERSCHEL; /*!< A const string equal to "HERSCHEL".*/
 	
@@ -133,6 +129,10 @@ class CCorrelatorName {
 	static const std::string& sNRAO_VLA; /*!< A const string equal to "NRAO_VLA".*/
 	
 	static const std::string& sNRAO_WIDAR; /*!< A const string equal to "NRAO_WIDAR".*/
+	
+	static const std::string& sALMA_ATAC; /*!< A const string equal to "ALMA_ATAC".*/
+	
+	static const std::string& sALMA_TPGS; /*!< A const string equal to "ALMA_TPGS".*/
 	
 
 	/**
