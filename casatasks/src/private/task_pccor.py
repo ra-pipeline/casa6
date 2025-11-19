@@ -721,7 +721,7 @@ def get_pulse_cal_data(metadata):
         msg = (f'Missing pulse cal data for the reference antenna ({metadata["refant_key"].split("_")[1]}) '
            f'nothing to do.')
         casalog.post(msg, 'SEVERE')
-        raise Exception(msg)
+        raise RuntimeError(msg)
     return pc_dict
 
 
