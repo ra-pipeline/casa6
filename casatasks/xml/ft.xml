@@ -84,7 +84,6 @@ Socorro, the models are in
 
                      Note that if this is set, usescratch must be set to True
 
-
                         Examples:
                         intent = '1'
                         intent = '⋆AMPLI, ⋆PHASE'
@@ -94,19 +93,14 @@ Socorro, the models are in
 
         <param name="observation" type="string">
             <shortdescription>Select observation using observation id(s)</shortdescription>
-            <description>TODO Select scan using field id(s) or field name(s)
+            <description>Select observation using observation id(s)
 
-                     Default: '' (all fields)
+                     Default: '' (all observations)
 
-                     BUT, only one source can be specified in a
-                     multi-source vis.
                      Note that if this is set usescratch must be set to True
 
-
                         Examples:
-                        field = '1328+307'  specifies source
-                        '1328+307'
-                        field = '4' specified fie
+                        observation = '0'
             </description>
             <value/>
         </param>

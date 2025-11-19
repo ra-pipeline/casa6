@@ -16,8 +16,6 @@ def ft(
     scan=None,
     intent=None,
     observation=None,
-    #    uvrange= None,  # ='',
-    #    antenna= None,  # ='',
     model=None,
     nterms=None,
     reffreq=None,
@@ -53,6 +51,8 @@ def ft(
             default: scan = '' (all scans)
     intent -- Intent selection
             default: intent = '' (all intents)
+    observation -- Observation selection
+            default: observation = '' (all observations)
     model -- Name of input model image
             default: None;
             example: model='/usr/lib/casapy/data/nrao/VLA/CalModels/3C286_X.im'

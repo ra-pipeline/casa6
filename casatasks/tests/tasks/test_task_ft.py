@@ -269,7 +269,7 @@ class ft_test(unittest.TestCase):
         with self.assertRaises(ValueError):
             ft(vis=datacopy, model=modelcopy, scan='1')
 
-    def test_myintentSelection(self):
+    def test_intentSelection(self):
         ''' Test the intent selection parameter '''
 
         ft(vis=datacopy, model=modelcopy, usescratch=True, intent='1,2')
