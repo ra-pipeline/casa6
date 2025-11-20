@@ -105,7 +105,7 @@ class pccor_test(unittest.TestCase):
             ant_dict = ret_dict[f'ant_{bad_ant}']
         except KeyError:
             passed = True
-        self.assertTrue(passed, 'Return dict must not contain data for a excluded antenna')
+        self.assertTrue(passed, 'Return dict must not contain data for an excluded antenna')
 
         try:
             run_pccor(antenna=f'!{def_refant}')
@@ -133,7 +133,55 @@ class pccor_test(unittest.TestCase):
             passed = True
         self.assertTrue(passed, 'pccor must throw ValueError if user mixes excluding and adding antennas')
 
+        try:
+            passed = False
+            ant_list.append('30m')
+            run_pccor(antenna=f','.join(ant_list))
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must throw ValueError if user wants to use a non existent antenna')
+
     def test_parseSpw(self):
+        ret_dict = run_pccor(spw=f'!{bad_spw}')
+        n_correct = 0
+        for ant_key , ant_dict in ret_dict.items():
+            try:
+                ant_dict[f'spw_{bad_spw}']
+            except KeyError:
+                n_correct += 1
+
+        passed = n_correct == len(ret_dict.keys())
+        self.assertTrue(passed, 'Return dict must not contain data for an excluded SPW')
+
+        spw_list = ['0', '2', '3']
+        ret_dict = run_pccor(spw=f','.join(spw_list))
+        n_correct = 0
+        for ant_key , ant_dict in ret_dict.items():
+            n_valid_spw = 0
+            for spw in spw_list:
+                try:
+                    spw_dict = ant_dict[f'spw_{spw}']
+                    n_valid_spw += 1
+                except KeyError:
+                    pass
+            if n_valid_spw == len(spw_list):
+                n_correct += 1
+        passed = n_correct == len(ret_dict.keys())
+        self.assertTrue(passed, 'Return dict must contain all, and only the SPWs specified in the input')
+
+        try:
+            run_pccor(spw=f'!0, 2')
+            passed = False
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must throw ValueError if user mixes excluding and adding SPWs')
+
+        try:
+            run_pccor(spw='6')
+            passed = False
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must throw ValueError if user wants to use a non existent SPW')
         return
 
     def test_parseScanAndTimerange(self):
