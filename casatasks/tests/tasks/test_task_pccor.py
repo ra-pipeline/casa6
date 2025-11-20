@@ -7,6 +7,7 @@ from casatasks import pccor
 
 # Useful variables that define default (def_), alternative (alt_) and bad (bad_) values for use in the tests
 def_ms = 'removed_antenna_and_spw.ms'
+no_phase_cal_ms = 'no_phase_cal.ms'
 
 def_scan = '177'
 alt_scan = '188'
@@ -22,14 +23,9 @@ bad_spw = 0
 
 missing_param = 'none'
 
+
 def run_pccor(vis=def_ms, missing_pc_data='use fringefit', refant=def_refant, scan=def_scan, timerange=def_range,
               ff_table=missing_param, antenna=missing_param, spw=missing_param):
-
-    # use_dict = {}
-    # for key, value in locals().items():
-    #     if value is not None:
-    #         use_dict[key] = value
-    # ret_dict = pccor(**use_dict)
 
     ret_dict = pccor(
         vis,
@@ -56,7 +52,7 @@ class pccor_test(unittest.TestCase):
     def test_missingPhaseCalSubtable(self):
         try:
             passed = False
-            run_pccor('no_phase_cal.ms')
+            run_pccor(no_phase_cal_ms)
         except RuntimeError:
             passed = True
 
@@ -103,7 +99,39 @@ class pccor_test(unittest.TestCase):
         return
 
     def test_parseAntenna(self):
-        return
+        ret_dict = run_pccor(antenna=f'!{bad_ant}')
+        try:
+            passed = False
+            ant_dict = ret_dict[f'ant_{bad_ant}']
+        except KeyError:
+            passed = True
+        self.assertTrue(passed, 'Return dict must not contain data for a excluded antenna')
+
+        try:
+            run_pccor(antenna=f'!{def_refant}')
+            passed = False
+        except RuntimeError:
+            passed = True
+        self.assertTrue(passed, 'pccor must throw RuntimeError if refant is excluded from processing antennas')
+
+        ant_list = ['LA', 'FD', 'MK']
+        ret_dict = run_pccor(antenna=f','.join(ant_list))
+        if len(ret_dict.keys()) == len(ant_list):
+            n_correct = 0
+            for ant in ant_list:
+                if f'ant_{ant}' in ret_dict.keys():
+                    n_correct += 1
+            passed = n_correct == len(ant_list)
+        else:
+            passed = False
+        self.assertTrue(passed, 'Return dict must contain all, and only the antennas specified in the input')
+
+        try:
+            run_pccor(antenna=f'!LA, FD')
+            passed = False
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must throw ValueError if user mixes excluding and adding antennas')
 
     def test_parseSpw(self):
         return
