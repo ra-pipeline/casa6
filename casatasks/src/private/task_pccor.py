@@ -100,7 +100,7 @@ def get_ant_id(user_ant, ant_names, ant_ids=None):
     try:
         this_ant_id = ant_ids[ant_names == user_ant][0]
     except IndexError:
-        raise Exception(f'{user_ant} is not a valid antenna name')
+        raise ValueError(f'Antenna {user_ant} is not available in this dataset')
     return this_ant_id
 
 
@@ -424,17 +424,29 @@ def parse_spw(user_spw, spw_ids):
             la_spw = int(spw_wrds[1])
             if fi_spw < 0:
                 fi_spw = 0
-                casalog.post('WARNING: First SPW set to a negative number setting it to 0')
+                casalog.post('First SPW set to a negative number setting it to 0', 'WARN')
             if la_spw > spw_ids[-1]:
                 la_spw = spw_ids[-1]
-                casalog.post(f'WARNING: last SPW set to a number larger than the last SPW in MS, setting it '
-                             f'to {la_spw}')
+                casalog.post(f'last SPW set to a number larger than the last SPW in MS, setting it to {la_spw}', 'WARN')
             spw_list = np.arange(fi_spw, la_spw+1)
         else:
             spw_list = []
+            wrong_spw = False
             user_spw_list = user_spw.split(',')
             for user_spw in user_spw_list:
-                spw_list.append(int(user_spw.strip()))
+                try:
+                    int_spw = int(user_spw.strip())
+                    if int_spw in spw_ids:
+                        spw_list.append(int_spw)
+                    else:
+                        wrong_spw = True
+                        casalog.post(f'{user_spw.strip()} is not a valid SPW')
+                except ValueError:
+                    wrong_spw = True
+                    casalog.post(f'{user_spw.strip()} is not a valid SPW')
+            if wrong_spw:
+                raise ValueError(f'{user_spw} is not a valid SPW specification')
+
     return np.array(spw_list)
 
 
@@ -607,7 +619,6 @@ def get_pulse_cal_data(metadata):
         tb_obj.close()
     except RuntimeError:
         msg = f'{msname} does not contain a PHASE_CAL subtable'
-        casalog.post(msg, 'SEVERE')
         raise RuntimeError(msg)
 
     n_pol = tone_freq.shape[0]
@@ -720,7 +731,6 @@ def get_pulse_cal_data(metadata):
     if error:
         msg = (f'Missing pulse cal data for the reference antenna ({metadata["refant_key"].split("_")[1]}) '
            f'nothing to do.')
-        casalog.post(msg, 'SEVERE')
         raise RuntimeError(msg)
     return pc_dict
 
