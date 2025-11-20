@@ -88,9 +88,9 @@ class getantposalma_test(unittest.TestCase):
         )
 
 
-    def _query_server(self, method):
+    def _query_server(self, method, server_class=MockHTTPRequestHandler):
         server = http.server.ThreadingHTTPServer(
-            ('127.0.0.1', 8080), MockHTTPRequestHandler
+            ('127.0.0.1', 8080), server_class
         )
         with server:
             server_thread = threading.Thread(target=server.serve_forever)
@@ -107,15 +107,15 @@ class getantposalma_test(unittest.TestCase):
         Test inputs meet various constraints. All the exceptions are thrown
         without having queried the server
         """
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma()
         self.exception_verification(cm, "Parameter outfile must be specified")
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(hosts=["good.example.com"])
         self.exception_verification(cm, "Parameter outfile must be specified")
         outfile = "kyfjak.blah"
         Path(outfile).touch()
-        with self.assertRaises(RuntimeError) as cm: 
+        with self.assertRaises(RuntimeError) as cm:
             getantposalma(outfile=outfile, overwrite=False, hosts=["http://good.example.com"])
         self.exception_verification(
             cm,
@@ -124,10 +124,10 @@ class getantposalma_test(unittest.TestCase):
             "change the value of overwrite to True, or both."
         )
         os.remove(outfile)
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(outfile="myants.json", hosts=[])
         self.exception_verification(cm, "Parameter hosts must be specified")
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="1,2,3", hosts=["http://good.example.com"]
@@ -135,7 +135,7 @@ class getantposalma_test(unittest.TestCase):
         self.exception_verification(
             cm, "Parameter tw should contain exactly one comma that separates two times"
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d", tw="1,3",
                 hosts=["http://good.example.com"]
@@ -145,7 +145,7 @@ class getantposalma_test(unittest.TestCase):
             "Begin time 1 does not appear to have a valid format. The correct format "
             "is of the form YYYY-MM-DDThh:mm:ss."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="2023-04-15T17:15:22,3", hosts=["http://good.example.com"]
@@ -155,7 +155,7 @@ class getantposalma_test(unittest.TestCase):
             "End time 3 does not appear to have a valid format. The correct format "
             "is of the form YYYY-MM-DDThh:mm:ss."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="2023-04-15T17:15:22,2023-03-02T14:41:00",
@@ -166,7 +166,7 @@ class getantposalma_test(unittest.TestCase):
             "Parameter tw, start time (2023-04-15T17:15:22) must be less than end "
             "time (2023-03-02T14:41:00)."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="2023-04-15T17:15:22,2023-04-15T17:15:22",
@@ -177,7 +177,7 @@ class getantposalma_test(unittest.TestCase):
             "Parameter tw, start time (2023-04-15T17:15:22) must be less than end "
             "time (2023-04-15T17:15:22)."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 snr=-1, hosts=["http://good.example.com"]
@@ -185,7 +185,7 @@ class getantposalma_test(unittest.TestCase):
         self.exception_verification(
             cm, "If a number, parameter snr (-1) must be non-negative."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 hosts=["bogus./12?.example.com"]
@@ -194,7 +194,7 @@ class getantposalma_test(unittest.TestCase):
             cm,
             "Parameter hosts: bogus./12?.example.com is not a valid host expressed as a URL."
         )
-        with self.assertRaises(RuntimeError) as cm: 
+        with self.assertRaises(RuntimeError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 hosts=["http://www.bogus.edu"]
@@ -253,6 +253,43 @@ class getantposalma_test(unittest.TestCase):
             )
             os.remove(self.outfile)
 
+
+    def test_retries(self):
+        """Test that retries occur when server is not initially available"""
+        nretry = 2
+        class FlakyMockHTTPRequestHandler(MockHTTPRequestHandler):
+            """MockHTTPRequestHandler that fails the first two requests"""
+
+            request_count = 0
+
+            def do_GET(self):
+                FlakyMockHTTPRequestHandler.request_count += 1
+                if FlakyMockHTTPRequestHandler.request_count < nretry + 1:
+                    casalog.post(
+                        f'FlakyMockHTTPRequestHandler failing request '
+                        f'number {FlakyMockHTTPRequestHandler.request_count}',
+                        'WARN'
+                    )
+                    self.send_response(500)
+                    self.end_headers()
+                else:
+                    super().do_GET()
+
+        hosts = [self.hostname]
+        self._query_server(
+            lambda: getantposalma(
+                self.outfile, asdm="uid://A002/X10ac6bc/X896d",
+                hosts=hosts, snr=10, nretry=nretry, rdelay=3.0
+            ),
+            server_class=FlakyMockHTTPRequestHandler
+        )
+        self.assertTrue(os.path.exists(self.outfile))
+        with open(self.outfile, "r") as f:
+            res_dict = json.load(f)
+        self.assertTrue(
+            "data" in res_dict and "metadata" in res_dict,
+            "Incorrect data structure"
+        )
 
 if __name__ == '__main__':
      unittest.main()

@@ -65,6 +65,16 @@ Example: outfile='my_alma_antenna_positions.json'
         <!-- WARN default is production server -->
         <value type="stringVec"><value>https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/</value></value>
       </param>
+        <param name="nretry" type="int">
+            <shortdescription>Number of times to retry after failure.</shortdescription>
+            <description>Number of times to retry after failure.</description>
+            <value type="int">0</value>
+        </param>
+        <param name="rdelay" type="float">
+            <shortdescription>Delay between retries (in seconds).</shortdescription>
+            <description>Delay between retries (in seconds).</description>
+            <value type="float">3.0</value>
+        </param>
   </input>
   <returns type="void"/>
   THIS TASK IS COMPLETELY DOCUMENTED ON ITS CASADOCS PAGE.
