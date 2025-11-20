@@ -388,7 +388,7 @@ def parse_antenna(user_antenna, ant_names):
                     rm_id = get_ant_id(user_ant[1:].strip(), ant_names, ant_ids)
                     ant_list.remove(rm_id)
                 else:
-                    raise Exception(
+                    raise ValueError(
                         f"Mixing of antennas to include and antennas to exclude in the same list is not allowed")
         else:
             user_ant_list = user_antenna.split(',')
@@ -416,7 +416,7 @@ def parse_spw(user_spw, spw_ids):
                     rm_id = int(user_spw[1:].strip())
                     spw_list.remove(rm_id)
                 else:
-                    raise Exception(
+                    raise ValueError(
                         f"Mixing of SPWs to include and SPWs to exclude in the same list is not allowed")
         elif '~' in user_spw:
             spw_wrds = user_spw.split("~")
@@ -452,7 +452,7 @@ def parse_scan(user_scan, scan_times):
     if int_scan in scan_times["scans"]:
         start, stop = scan_times["times"][int_scan == scan_times["scans"]][0]
     else:
-        raise Exception(f'Selected scan {int_scan} is not present in the ms')
+        raise ValueError(f'Selected scan {int_scan} is not present in the ms')
     return start, stop
 
 
@@ -483,7 +483,7 @@ def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan
     :return: Dictionary with solution start and stop times in MJD in seconds
     """
     if user_scan == "none" and user_timerange == "none":
-        raise Exception('Scan and timerange cannot be both undefined')
+        raise ValueError('Scan and timerange cannot be both undefined')
     elif user_scan != "none" and user_timerange == "none":
         start, stop = parse_scan(user_scan, scan_times)
     elif user_scan == "none" and user_timerange != "none":
@@ -492,14 +492,14 @@ def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan
         scan_start, scan_stop = parse_scan(user_scan, scan_times)
         start, stop = parse_timerange(user_timerange)
         if stop < scan_start or start > scan_stop:
-            raise Exception('timerange is incompatible with scan times')
+            raise ValueError('timerange is incompatible with scan times')
 
     duration = stop-start
     if duration > 180:
         casalog.post('WARNING: time range for solution might be too long')
 
     if stop < scan_times['times'][0, 0] or start > scan_times['times'][-1, -1]:
-        raise Exception('Timerange is outside observation times')
+        raise ValueError('Timerange is outside observation times')
 
     sol_times = {
         'start': start,
@@ -541,7 +541,7 @@ def parse_and_get_metadata(user_inp_par):
     ant_list = parse_antenna(user_inp_par['antenna'], ant_names)
     refant_id = get_ant_id(user_inp_par['refant'], ant_names)
     if refant_id not in ant_list:
-        raise Exception('Reference antenna must be included in processing antennas in PCCOR')
+        raise RuntimeError('Reference antenna must be included in processing antennas in PCCOR')
 
     # SPW parsing
     spw_list = parse_spw(user_inp_par['spw'], spw_ids)
