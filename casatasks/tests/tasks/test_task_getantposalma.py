@@ -274,7 +274,6 @@ class getantposalma_test(unittest.TestCase):
                     self.end_headers()
                 else:
                     super().do_GET()
-
         hosts = [self.hostname]
         self._query_server(
             lambda: getantposalma(
