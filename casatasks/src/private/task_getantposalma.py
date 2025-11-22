@@ -264,9 +264,20 @@ Parameter Details
         parms["snr"] = snr
     if search:
         parms['search'] = search
-    if nretry > 0:
-        parms['nretry'] = nretry
-        parms['rdelay'] = rdelay
+    if nretry >= 0:
+        if nretry > 0:
+            if rdelay <= 0.0:
+                raise ValueError(f"If nretry > 0, rdelay (={rdelay}) must be positive.")
+            elif rdelay < 0.5:
+                casalog.post(
+                    "Warning: rdelay is set to less than 0.5 seconds. Setting to 0.5 seconds to avoid DoS attacks.",
+                    "WARN"
+                )
+                rdelay = 0.5
+    else:
+        raise ValueError(f"Parameter nretry (={nretry}) must be non-negative.")
+    md['nretry'] = nretry
+    md['rdelay'] = rdelay
     qs = f"?{urlencode(parms)}"
     md.update(parms)
     antpos = None

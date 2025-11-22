@@ -84,7 +84,7 @@ class getantposalma_test(unittest.TestCase):
         exc = cm.exception
         pos = str(exc).find(expected_msg)
         self.assertNotEqual(
-            pos, -1, msg=f'Unexpected exception was thrown: {exc}'
+            pos, -1, msg=f'Unexpected exception was thrown: {exc}. Expected to find: {expected_msg}'
         )
 
 
@@ -202,6 +202,22 @@ class getantposalma_test(unittest.TestCase):
         self.exception_verification(
             cm,
             "All URLs failed to return an antenna position list."
+        )
+        with self.assertRaises(ValueError) as cm:
+            getantposalma(
+                outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
+                hosts=["http://www.bogus.edu"], nretry=-1, rdelay=1
+            )
+        self.exception_verification(
+            cm,"Parameter nretry (=-1) must be non-negative."
+        )
+        with self.assertRaises(ValueError) as cm:
+            getantposalma(
+                outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
+                hosts=["http://www.bogus.edu"], nretry=1, rdelay=-1
+            )
+        self.exception_verification(
+            cm, "If nretry > 0, rdelay (=-1.0) must be positive."
         )
 
 
