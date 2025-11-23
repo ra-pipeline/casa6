@@ -66,8 +66,8 @@ Example: outfile='my_alma_antenna_positions.json'
         <value type="stringVec"><value>https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/</value></value>
     </param>
     <param name="firstintegration" type="bool">
-      <shortdescription>Exclude first integration measurements in the result.</shortdescription>
-      <description>Exclude first integration measurements in the result.</description>
+      <shortdescription>If True, exclude the calibrations with the first integration flag to find the positions in the database</shortdescription>
+      <description>If True, the first integration calibrations in the database are excluded from the analysis to estimate the antenna positions. If False, the first integration calibrations are used to estimate the antenna positions.</description>
       <value>True</value>
     </param>
   </input>
