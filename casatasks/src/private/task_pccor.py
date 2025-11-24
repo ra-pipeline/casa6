@@ -460,7 +460,7 @@ def parse_scan(user_scan, scan_times):
     try:
         int_scan = int(user_scan)
     except ValueError:
-        raise Exception(f'{user_scan} is not a valid single scan number')
+        raise ValueError(f'{user_scan} is not a valid single scan number')
     if int_scan in scan_times["scans"]:
         start, stop = scan_times["times"][int_scan == scan_times["scans"]][0]
     else:
@@ -476,13 +476,25 @@ def parse_timerange(user_timerange):
     """
     me = measures()
     split_user_range = user_timerange.split('~')
-    start = me.epoch('UTC', split_user_range[0])['m0']['value']*day
+    if len(split_user_range) != 2:
+        raise ValueError('timerange must contain one and only one <~> to separate start and finish times')
+
+    try:
+        start = me.epoch('UTC', split_user_range[0])['m0']['value']*day
+    except KeyError:
+        raise ValueError('Start time in timerange is invalid')
+
     if '/' in split_user_range[1]:
-        stop = me.epoch('UTC', split_user_range[1])['m0']['value']*day
+        stop_str = split_user_range[1]
     else:
         slash_split_date = split_user_range[0].split('/')[0:3]
         slash_split_date.append(split_user_range[1])
-        stop = me.epoch('UTC', '/'.join(slash_split_date))['m0']['value']*day
+        stop_str = '/'.join(slash_split_date)
+
+    try:
+        stop = me.epoch('UTC', stop_str)['m0']['value'] * day
+    except KeyError:
+        raise ValueError('Stop time in timerange is invalid')
     return start, stop
 
 
