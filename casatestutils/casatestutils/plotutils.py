@@ -72,6 +72,7 @@ def plot_image(imname: str, imtype="", chan=0, trim=False, outsize="", pixrange=
     #pl.imsave(imname + imtype + '.png', pix[0:p1, 0:p2].transpose(), vmin=pmin, vmax=pmax)
     # use savefig 
     pl.savefig(imname + imtype + '.png')
+    pl.clf()
     pl.close()
     if trim is True:
     #if trim is True or outsize is not "":

@@ -105,7 +105,9 @@ from casatestutils.stakeholder import almastktestutils
 from casatestutils import plotutils
 
 from casatools import ctsys, image
-from casatasks import tclean, immoments#, imview
+from casatools import regionmanager as rgtool
+from casatasks import tclean, immoments
+#from casaviewer import imview
 from casatasks.private.parallel.parallel_task_helper import ParallelTaskHelper
 #from casatasks.private.imagerhelpers.parallel_imager_helper import PyParallelImagerHelper
 
@@ -490,10 +492,7 @@ class test_tclean_base(unittest.TestCase):
             and turns it into a .png for weblog
         """
         immoments(imagename = image, moments = list(moment), axis = axis, outfile = outfile)
-        pngfile = outfile + '.png'
-        imview(raster={'file': outfile, 'range': range_list}, \
-            out = {'file': pngfile})
-        subprocess.call('mogrify -trim '+pngfile , shell=True)
+        plotutils.plot_image(outfile, trim=True, pixrange=range_list)
 
     def cube_profile_fit(self, image, max_loc, nchan):
         """ function that will retrieve a profile for cubes at the max position
