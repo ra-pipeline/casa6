@@ -742,7 +742,7 @@ def get_pulse_cal_data(metadata):
 
     if error:
         msg = (f'Missing pulse cal data for the reference antenna ({metadata["refant_key"].split("_")[1]}) '
-           f'nothing to do.')
+               f'nothing to do.')
         raise RuntimeError(msg)
     return pc_dict
 
@@ -780,8 +780,8 @@ def get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
     # Time check
     unq_times = np.unique(times)
     valid_times = np.logical_and(unq_times > sol_times['start'], unq_times <= sol_times["stop"])
-    if np.sum(valid_times) < 0:
-        raise Exception('Fringe fit solutions not available for specified times')
+    if np.sum(valid_times) <= 0:
+        raise RuntimeError('Fringe fit solutions not available for specified times')
 
     ff_data = {}
     for i_ant in metadata['ant_list']:
