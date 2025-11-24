@@ -4,22 +4,28 @@ import numpy as np
 import os
 
 from casatasks import pccor, fringefit
+from casatools import table
 
 # Useful variables that define default (def_), alternative (alt_) and bad (bad_) values for use in the tests
 def_ms = 'removed_antenna_and_spw.ms'
 no_phase_cal_ms = 'no_phase_cal.ms'
+
+alt_ff_caltable = 'alt_fringe_fit.mpc'
 
 def_scan = '177'
 alt_scan = '188'
 bad_scan = '2000'
 
 def_range = '2011/09/16/21:36:00~21:37:00'
+alt_range = '2011/09/16/22:36:00~22:37:00'
 bad_timerange = '2015/09/16/21:36:00~21:37:00'
 
 def_refant = 'LA'
+alt_ant = 'PT'
 bad_ant = 'FD'
 
 bad_spw = 0
+alt_spw = 1
 
 missing_param = 'none'
 
@@ -39,6 +45,28 @@ def run_pccor(vis=def_ms, missing_pc_data='use fringefit', refant=def_refant, sc
         spw=spw
     )
     return ret_dict
+
+
+def extract_ff_solution(caltable, antenna, spw):
+    ff_tbl = table()
+    ff_tbl.open(caltable+'/ANTENNA')
+    ant_names = ff_tbl.getcol('NAME')
+    ff_tbl.close()
+    ant_ids = np.arange(ant_names.shape[0])
+
+    ant_id = ant_ids[ant_names == antenna][0]
+
+    ff_tbl.open(caltable)
+    antcol = ff_tbl.getcol('ANTENNA1')
+    spwcol = ff_tbl.getcol('SPECTRAL_WINDOW_ID')
+    ff_solution = ff_tbl.getcol('FPARAM')
+    ff_tbl.close()
+
+    selection = np.logical_and(antcol == ant_id, spwcol == spw)
+    this_solution = ff_solution[:, 0, selection]
+    ff_delay = 1e-9 * this_solution[1::4, 0]
+    ff_phase = this_solution[0::4, 0]
+    return ff_phase, ff_delay
 
 
 class pccor_test(unittest.TestCase):
@@ -220,9 +248,43 @@ class pccor_test(unittest.TestCase):
             passed = True
         self.assertTrue(passed, 'pccor must raise ValueError if timerange is not a valid time range')
 
-
     def test_provideFringeFitTable(self):
+        fringefit(vis=def_ms,
+                  caltable=alt_ff_caltable,
+                  selectdata=True,
+                  timerange=alt_range,
+                  solint='inf',
+                  refant=def_refant,
+                  zerorates=True,
+                  minsnr=3.0,
+                  globalsolve=True,
+                  niter=100,
+                  delaywindow=[-1e6, 1e6],
+                  ratewindow=[-1e6, 1e6],
+                  append=False,
+                  corrdepflags=False,
+                  corrcomb='none',
+                  docallib=False,
+                  paramactive=[True, True, False],
+                  concatspws=True,
+                  parang=False
+                  )
 
+        try:
+            passed = False
+            run_pccor(ff_table=alt_ff_caltable)
+        except RuntimeError:
+            passed = True
+        self.assertTrue(passed, 'pccor must raise RuntimeError if given fringefit caltable solution time is '
+                                'incompatible with pccor timerange')
+
+        ret_dict = run_pccor(ff_table=alt_ff_caltable, timerange=alt_range, scan=missing_param)
+        pccor_pt_sol = ret_dict[f'ant_{alt_ant}'][f'spw_{alt_spw}']
+        ff_phase, ff_delay = extract_ff_solution(alt_ff_caltable, alt_ant, alt_spw)
+        passed = np.all(ff_phase == pccor_pt_sol['ff_phase'])
+        passed = passed and np.all(ff_delay == pccor_pt_sol['ff_delay'])
+        self.assertTrue(passed, 'fringefit solutions in return dictionary must be equal to the ones in the provided '
+                        'fringefit caltable')
         return
 
 
