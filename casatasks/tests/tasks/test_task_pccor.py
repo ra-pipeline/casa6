@@ -12,6 +12,9 @@ no_phase_cal_ms = 'no_phase_cal.ms'
 
 alt_ff_caltable = 'alt_fringe_fit.mpc'
 
+ref_pccor_caltable = 'missing_FD_0.pccor'
+def_pccor_caltable = 'pccor_test.pccor'
+
 def_scan = '177'
 alt_scan = '188'
 bad_scan = '2000'
@@ -35,7 +38,7 @@ def run_pccor(vis=def_ms, missing_pc_data='use fringefit', refant=def_refant, sc
 
     ret_dict = pccor(
         vis,
-        'pccor_test_.pccor',
+        def_pccor_caltable,
         refant,
         timerange=timerange,
         scan=scan,
@@ -67,6 +70,14 @@ def extract_ff_solution(caltable, antenna, spw):
     ff_delay = 1e-9 * this_solution[1::4, 0]
     ff_phase = this_solution[0::4, 0]
     return ff_phase, ff_delay
+
+
+def extract_fparam(caltable):
+    ff_tbl = table()
+    ff_tbl.open(caltable)
+    solutions = ff_tbl.getcol('FPARAM')
+    ff_tbl.close()
+    return solutions
 
 
 class pccor_test(unittest.TestCase):
@@ -286,6 +297,13 @@ class pccor_test(unittest.TestCase):
         self.assertTrue(passed, 'fringefit solutions in return dictionary must be equal to the ones in the provided '
                         'fringefit caltable')
         return
+
+    def test_solutionValues(self):
+        run_pccor()
+        current_solve = extract_fparam(def_pccor_caltable)
+        reference_solve = extract_fparam(ref_pccor_caltable)
+        passed = np.all(current_solve == reference_solve)
+        self.assertTrue(passed, 'Current solutions differs from reference solution')
 
 
 if __name__ == '__main__':
