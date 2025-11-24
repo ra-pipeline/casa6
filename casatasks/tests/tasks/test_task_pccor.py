@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import os
 
-from casatasks import pccor
+from casatasks import pccor, fringefit
 
 # Useful variables that define default (def_), alternative (alt_) and bad (bad_) values for use in the tests
 def_ms = 'removed_antenna_and_spw.ms'
@@ -185,7 +185,41 @@ class pccor_test(unittest.TestCase):
         return
 
     def test_parseScanAndTimerange(self):
-        return
+        try:
+            passed = False
+            run_pccor(timerange=bad_timerange)
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must raise ValueError if timerange is outside observed times')
+
+        try:
+            passed = False
+            run_pccor(timerange=def_range, scan=alt_scan)
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must raise ValueError if timerange is incompatible with scan')
+
+        try:
+            passed = False
+            run_pccor(scan=bad_scan)
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must raise ValueError if scan is not present in data')
+
+        try:
+            passed = False
+            run_pccor(scan='32e')
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must raise ValueError if scan is not a valid integer')
+
+        try:
+            passed = False
+            run_pccor(timerange='asdrubal')
+        except ValueError:
+            passed = True
+        self.assertTrue(passed, 'pccor must raise ValueError if timerange is not a valid time range')
+
 
     def test_provideFringeFitTable(self):
 
