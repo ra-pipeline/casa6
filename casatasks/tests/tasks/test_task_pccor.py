@@ -4,11 +4,11 @@ import numpy as np
 import os
 
 from casatasks import pccor, fringefit
-from casatools import table
+from casatools import table, ctsys
 
 # Useful variables that define default (def_), alternative (alt_) and bad (bad_) values for use in the tests
-def_ms = 'removed_antenna_and_spw.ms'
-no_phase_cal_ms = 'no_phase_cal.ms'
+def_ms = 'BM303W_no_FD_spw_0.ms'
+no_phase_cal_ms = 'no_phase_cal_tiny.ms'
 
 alt_ff_caltable = 'alt_fringe_fit.mpc'
 
@@ -31,6 +31,8 @@ bad_spw = 0
 alt_spw = 1
 
 missing_param = 'none'
+
+test_data_files = [def_ms, no_phase_cal_ms, alt_ff_caltable, ref_pccor_caltable]
 
 
 def run_pccor(vis=def_ms, missing_pc_data='use fringefit', refant=def_refant, scan=def_scan, timerange=def_range,
@@ -83,9 +85,17 @@ def extract_fparam(caltable):
 class pccor_test(unittest.TestCase):
 
     def setUp(self):
+        datapath = ctsys.resolve('unittest/pccor/')
+        for filename in test_data_files:
+            shutil.copytree(os.path.join(datapath, filename), filename)
+
         return
 
     def TearDown(self):
+        for filename in test_data_files:
+            shutil.rmtree(filename)
+        shutil.rmtree(def_ms+'.mpc', True)
+        shutil.rmtree(def_pccor_caltable)
         return
 
     def test_missingPhaseCalSubtable(self):
