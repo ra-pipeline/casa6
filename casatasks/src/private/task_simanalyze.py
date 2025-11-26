@@ -179,7 +179,7 @@ def simanalyze(
                             default_requested[i]=True
                             if vis == "default": continue
                             msg("You requested "+ms1+" but there is a noisy version of the ms in your project directory - if your intent is to model noisy data you may want to check inputs",priority="warn")
-
+ 
                     # check if the ms is tp data or not.
                     if dryrun:
                         # HACK
@@ -458,6 +458,9 @@ def simanalyze(
                     msg(get_taskstr('tsdimaging', sdim_param), priority="info")
                     if not dryrun:
                         tsdimaging(**sdim_param)
+                        # tsdimaging appends '.image' to outfile; keep legacy name expected by simanalyze/tests.
+                        if not os.path.exists(temp_out) and os.path.exists(temp_out + ".image"):
+                            os.rename(temp_out + ".image", temp_out)
                         if not os.path.exists(temp_out):
                             raise RuntimeError("TP imaging failed.")
 
@@ -527,6 +530,9 @@ def simanalyze(
                     msg(get_taskstr('tsdimaging', sdim_param), priority="info")
                     if not dryrun:
                         tsdimaging(**sdim_param)
+                        # tsdimaging appends '.image' to outfile; keep legacy name expected by simanalyze/tests.
+                        if not os.path.exists(tpimage) and os.path.exists(tpimage + ".image"):
+                            os.rename(tpimage + ".image", tpimage)
                     del sdimsize, sdcell
                     # TODO: Define PSF of image here
                     # for now use default 
