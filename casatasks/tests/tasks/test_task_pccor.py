@@ -35,7 +35,7 @@ missing_param = 'none'
 test_data_files = [def_ms, no_phase_cal_ms, alt_ff_caltable, ref_pccor_caltable]
 
 
-def run_pccor(vis=def_ms, missing_pc_data='use fringefit', refant=def_refant, scan=def_scan, timerange=def_range,
+def run_pccor(vis=def_ms, fallback_to_fringefit=True, refant=def_refant, scan=def_scan, timerange=def_range,
               ff_table=missing_param, antenna=missing_param, spw=missing_param):
 
     ret_dict = pccor(
@@ -44,7 +44,7 @@ def run_pccor(vis=def_ms, missing_pc_data='use fringefit', refant=def_refant, sc
         refant,
         timerange=timerange,
         scan=scan,
-        missing_pc_data=missing_pc_data,
+        fallback_to_fringefit=fallback_to_fringefit,
         ff_table=ff_table,
         antenna=antenna,
         spw=spw
@@ -88,7 +88,6 @@ class pccor_test(unittest.TestCase):
         datapath = ctsys.resolve('unittest/pccor/')
         for filename in test_data_files:
             shutil.copytree(os.path.join(datapath, filename), filename)
-
         return
 
     def TearDown(self):
@@ -108,7 +107,7 @@ class pccor_test(unittest.TestCase):
         self.assertTrue(passed, 'pccor must throw an exception if no PHASE_CAL subtable is present')
 
     def test_missingPcDataIgnore(self):
-        ret_data = run_pccor(missing_pc_data='ignore')
+        ret_data = run_pccor(fallback_to_fringefit=False)
         ant_key = 'ant_FD'
         spw_key = 'spw_0'
         try:
@@ -120,7 +119,7 @@ class pccor_test(unittest.TestCase):
                                 f'set to ignore')
 
     def test_missingPcDataUseFringefit(self):
-        ret_data = run_pccor(missing_pc_data='use fringefit')
+        ret_data = run_pccor(fallback_to_fringefit=True)
         ant_key = 'ant_FD'
         spw_key = 'spw_0'
 

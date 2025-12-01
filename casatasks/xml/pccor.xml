@@ -90,22 +90,17 @@
                 </description>
                 <value>none</value>
             </param>
-            <param type="string" name="missing_pc_data">
-                <shortdescription>Decide what is to be done when PC data is missing</shortdescription>
+            <param type="bool" name="fallback_to_fringefit">
+                <shortdescription>Use fringe fit solution if no pulse cal data is available</shortdescription>
                 <description>
-                    Decide what is to be done when pulse cal data is missing, either completely or during the solution
-                    interval, for an antenna and SPW combination. Possible values: 'use fringefit' or 'ignore'.
-                    When 'use fringefit' is selected PCCOR will use the results of the reference fringe solution for
-                    the antenna and SPW combinations that are missing pulse cal data.
-                    When 'ignore' is selected PCCOR will not produce solutions for the antenna and SPW combinations
-                    that are missing pulse cal data.
-                    Default is: 'use fringefit'.
+                    Fallback to using the fringefit solution when pulse cal data is missing, either completely or
+                    during the fringe fit solution interval, for an antenna and SPW combination. When True PCCOR will
+                    use the results of the reference fringe solution for the antenna and SPW combinations that are
+                    missing pulse cal data. When False PCCOR will not produce solutions for the antenna and SPW
+                    combinations that are missing pulse cal data.
+                    Default is: True.
                 </description>
-                <value>use fringefit</value>
-                <allowed ignorecase="True">
-                    <value>ignore</value>
-                    <value>use fringefit</value>
-                </allowed>
+                <value>True</value>
             </param>
         </input>
         <example>

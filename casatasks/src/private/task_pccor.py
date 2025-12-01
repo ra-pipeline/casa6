@@ -589,7 +589,7 @@ def parse_and_get_metadata(user_inp_par):
         'user_inputs': user_inp_par,
         'scan_times': scan_times,
         'solution_times': sol_times,
-        'missing_pc_data': user_inp_par['missing_pc_data']
+        'fallback_to_fringefit': user_inp_par['fallback_to_fringefit']
     }
 
     for i_spw in spw_list:
@@ -665,7 +665,7 @@ def get_pulse_cal_data(metadata):
                 delays = []
                 complex_data = []
 
-            elif n_data == 0 and metadata['missing_pc_data'] == 'ignore':
+            elif n_data == 0 and not metadata['fallback_to_fringefit']:
                 msg = (f'No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, no '
                        'solutions will be provided for this antenna and SPW')
                 casalog.post(msg, 'WARN')
@@ -676,7 +676,7 @@ def get_pulse_cal_data(metadata):
                 delays = []
                 complex_data = []
                 skip = True
-            elif n_data == 0 and metadata['missing_pc_data'] == 'use fringefit':
+            elif n_data == 0 and metadata['fallback_to_fringefit']:
                 msg = (f'No pulse cal data for {metadata["antenna_names"][i_ant]} antenna, spw {i_spw}, using '
                        f'fringe fit solution as a backup')
                 casalog.post(msg, 'WARN')
@@ -713,7 +713,7 @@ def get_pulse_cal_data(metadata):
                     casalog.post(msg, 'SEVERE')
                     error = True
                 elif n_sol_data == 0 and not skip:
-                    if metadata['missing_pc_data'] == 'ignore':
+                    if not metadata['fallback_to_fringefit']:
                         msg = (f'No pulse data available for {metadata["antenna_names"][i_ant]} antenna, spw '
                                f'{i_spw}, during selected time range for fringe fit solution, no solutions will be '
                                f'provided for this antenna and SPW')
@@ -1102,7 +1102,8 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
 #########################################################
 # Main routine
 #########################################################
-def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table, missing_pc_data):
+def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table,
+          fallback_to_fringefit):
     """
     Produce time resolved Pulse Cal CORrections (pccor) for phase and delay for VLBA data, at least one between
     timerange and scan must be defined.
@@ -1115,7 +1116,7 @@ def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_c
     :param antenna: Select antenns for which to compute pccor solutions
     :param cablecal_correction: Apply cable cal corrections?
     :param ff_table: (Option for experts) Use a precomputed fringe fit solution
-    :param missing_pc_data: What is to be done with missing PC data
+    :param fallback_to_fringefit: Fallback to fringefit solution when PC data is missing
     :return: Output dictionary containing the fringe fit solutions
     """
     casalog.origin('pccor')
