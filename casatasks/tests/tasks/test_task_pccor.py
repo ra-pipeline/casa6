@@ -9,6 +9,8 @@ from casatools import table, ctsys
 # Useful variables that define default (def_), alternative (alt_) and bad (bad_) values for use in the tests
 def_ms = 'BM303W_no_FD_spw_0.ms'
 no_phase_cal_ms = 'no_phase_cal_tiny.ms'
+contiguous_ms = 'contiguous_split.ms'
+non_contiguous_ms = 'non_contiguous_split.ms'
 
 alt_ff_caltable = 'alt_fringe_fit.mpc'
 
@@ -94,6 +96,8 @@ class pccor_test(unittest.TestCase):
         for filename in test_data_files:
             shutil.rmtree(filename)
         shutil.rmtree(def_ms+'.mpc', True)
+        shutil.rmtree(contiguous_ms+'.mpc', True)
+        shutil.rmtree(non_contiguous_ms+'.mpc', True)
         shutil.rmtree(def_pccor_caltable)
         return
 
@@ -313,6 +317,21 @@ class pccor_test(unittest.TestCase):
         reference_solve = extract_fparam(ref_pccor_caltable)
         passed = np.all(current_solve == reference_solve)
         self.assertTrue(passed, 'Current solutions differs from reference solution')
+
+    def test_splitMses(self):
+        try:
+            run_pccor(vis=contiguous_ms)
+            passed = True
+        except:
+            passed = False
+        self.assertTrue(passed, 'pccor should not throw exceptions with a contigous split ms')
+
+        try:
+            run_pccor(vis=non_contiguous_ms)
+            passed = True
+        except:
+            passed = False
+        self.assertTrue(passed, 'pccor should not throw exceptions with a non contigous split ms')
 
 
 if __name__ == '__main__':
