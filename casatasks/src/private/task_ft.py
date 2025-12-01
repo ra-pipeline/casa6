@@ -13,9 +13,11 @@ def ft(
     field=None,
     spw=None,
     timerange=None,
+    uvrange=None,
+    antenna=None,
     scan=None,
-    intent=None,
     observation=None,
+    intent=None,
     model=None,
     nterms=None,
     reffreq=None,
@@ -45,14 +47,18 @@ def ft(
             field = '4' specified field with index 4
     spw -- Spw selection
             default: spw = '' (all spw)
-    time -- Time range selection
-            default: time = '' (all time stamps)
+    timerange -- Time range selection
+            default: timerange = '' (all time stamps)
+    uvrange -- UV range selection
+            default: uvrange = '' (all UV ranges)
+    antenna -- Antenna selection
+            default: antenna = '' (all antennas)
     scan -- Scan selection
             default: scan = '' (all scans)
-    intent -- Intent selection
-            default: intent = '' (all intents)
     observation -- Observation selection
             default: observation = '' (all observations)
+    intent -- Intent selection
+            default: intent = '' (all intents)
     model -- Name of input model image
             default: None;
             example: model='/usr/lib/casapy/data/nrao/VLA/CalModels/3C286_X.im'
@@ -76,11 +82,19 @@ def ft(
     # Python script
 
     # Check input parameters
-    if timerange != '' or scan != '' or intent != '' or observation != '':
+    if (
+        timerange != ""
+        or uvrange != ""
+        or antenna != ""
+        or scan != ""
+        or observation != ""
+        or intent != ""
+    ):
         if usescratch is False:
-            raise ValueError("If any of the selection parameters timerange, scan, intent or observation "
-                             "are not the default ones then usescratch must be set to True")
-
+            raise ValueError(
+                "If any of the selection parameters timerange, uvrange, antenna, scan, "
+                "observation or intent are not the default ones then usescratch must be set to True"
+            )
 
     # Check if datafile exists and open it
     if isinstance(vis, str) & (os.path.exists(vis)):
@@ -89,7 +103,16 @@ def ft(
         raise ValueError("Visibility data set not found - please verify the name")
 
     # Select data
-    _im.selectvis(field=field, spw=spw, time=timerange, scan=scan, intent=intent, observation=observation)
+    _im.selectvis(
+        field=field,
+        spw=spw,
+        time=timerange,
+        uvrange=uvrange,
+        baseline=antenna,
+        scan=scan,
+        observation=observation,
+        intent=intent,
+    )
 
     # Define image co-ordinates (all defaults)
     # _im.defineimage()
@@ -171,9 +194,11 @@ def ft(
     _ms.writehistory(message='field       = "' + str(field) + '"', origin="ft")
     _ms.writehistory(message='spw         = "' + str(spw) + '"', origin="ft")
     _ms.writehistory(message='timerange   = "' + str(timerange) + '"', origin="ft")
+    _ms.writehistory(message='uvrange     = "' + str(uvrange) + '"', origin="ft")
+    _ms.writehistory(message='antenna     = "' + str(antenna) + '"', origin="ft")
     _ms.writehistory(message='scan        = "' + str(scan) + '"', origin="ft")
-    _ms.writehistory(message='intent      = "' + str(intent) + '"', origin="ft")
     _ms.writehistory(message='observation = "' + str(observation) + '"', origin="ft")
+    _ms.writehistory(message='intent      = "' + str(intent) + '"', origin="ft")
     _ms.writehistory(message='model       = "' + str(model) + '"', origin="ft")
     _ms.writehistory(message='complist    = "' + str(complist) + '"', origin="ft")
     _ms.writehistory(message='incremental = "' + str(incremental) + '"', origin="ft")

@@ -64,6 +64,34 @@ Socorro, the models are in
             <value/>
         </param>
 
+        <param name="uvrange" type="string">
+            <shortdescription>Select UV range based on uv-distance</shortdescription>
+            <description>Select UV range based on uv-distance
+
+                     Default: '' (all UV coverage)
+
+                     Note that if this is set usescratch must be set to True
+
+                        Examples:
+                        uvrange = '150~180m'
+            </description>
+            <value/>
+        </param>
+
+        <param name="antenna" type="string">
+            <shortdescription>Select antennas using antenna ids or names</shortdescription>
+            <description>Select antennas using antenna ids or names
+
+                     Default: '' (all antenna, including autocorrelations )
+
+                     Note that if this is set usescratch must be set to True
+
+                        Examples:
+                        antenna = '!2'
+            </description>
+            <value/>
+        </param>
+
         <param name="scan" type="string">
             <shortdescription>Select scans using scan id(s)</shortdescription>
             <description>Select scans using scan id(s)
@@ -73,20 +101,6 @@ Socorro, the models are in
                         Examples: 
                         scan = '1,2'  specifies scans 1 and 2
                         scan = '1~10'  specifies scans 1 to 10
-            </description>
-            <value/>
-        </param>
-
-        <param name="intent" type="string">
-            <shortdescription>Select intent using intent id(s) or scan-intent selection expressions</shortdescription>
-            <description>Select intent using intent id(s) or scan-intent selection expressions
-                     Default: '' (all intents)
-
-                     Note that if this is set, usescratch must be set to True
-
-                        Examples:
-                        intent = '1'
-                        intent = '⋆AMPLI, ⋆PHASE'
             </description>
             <value/>
         </param>
@@ -101,6 +115,20 @@ Socorro, the models are in
 
                         Examples:
                         observation = '0'
+            </description>
+            <value/>
+        </param>
+
+        <param name="intent" type="string">
+            <shortdescription>Select intent using intent id(s) or scan-intent selection expressions</shortdescription>
+            <description>Select intent using intent id(s) or scan-intent selection expressions
+                     Default: '' (all intents)
+
+                     Note that if this is set, usescratch must be set to True
+
+                        Examples:
+                        intent = '1'
+                        intent = '⋆AMPLI, ⋆PHASE'
             </description>
             <value/>
         </param>
@@ -179,8 +207,8 @@ Socorro, the models are in
                      mode may save some disk space equivalent to the
                      volume of the observed data).
 
-                     Note that if any of the parameters timerange, scan, intent or observation
-                     are not the default ones then usescratch must be set to True
+                     Note that if any of the parameters timerange, uvrange, antenna, scan,
+                     observation or intent are not the default ones then usescratch must be set to True
             </description>
             <value>False</value>
         </param>

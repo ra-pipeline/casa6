@@ -251,6 +251,41 @@ class ft_test(unittest.TestCase):
         with self.assertRaises(ValueError):
             ft(vis=datacopy, model=modelcopy, timerange='03:01:35.76~03:05:40.90')
         
+    def test_uvrangeSelection(self):
+        ''' Test the uvrange selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, uvrange='150~180m')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+    
+        self.assertTrue(np.isclose(finalMean, (0.24556206597222222+0j)))
+
+    def test_uvrangeSelectionNoscratch(self):
+        ''' Test the uvrange selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, uvrange='150~180m')
+
+    def test_antennaSelection(self):
+        ''' Test the antenna selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, antenna='!2')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+    
+        self.assertTrue(np.isclose(finalMean, (0.0833984375+0j)))
+
+    def test_antennaSelectionNoscratch(self):
+        ''' Test the antenna selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, antenna='!2')
     def test_scanSelection(self):
         ''' Test the scan selection parameter '''
 
@@ -260,7 +295,7 @@ class ft_test(unittest.TestCase):
         tb.open(datacopy)
         finalMean = np.mean(tb.getcol('MODEL_DATA'))
         tb.close()
-    
+
         self.assertTrue(np.isclose(finalMean, (0.11119791666666667+0j)))
 
     def test_scanSelectionNoscratch(self):
@@ -268,24 +303,6 @@ class ft_test(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             ft(vis=datacopy, model=modelcopy, scan='1')
-
-    def test_intentSelection(self):
-        ''' Test the intent selection parameter '''
-
-        ft(vis=datacopy, model=modelcopy, usescratch=True, intent='1,2')
-
-        # get the mean value of MODEL_DATA
-        tb.open(datacopy)
-        finalMean = np.mean(tb.getcol('MODEL_DATA'))
-        tb.close()
-    
-        self.assertTrue(np.isclose(finalMean, (0.19459635416666668+0j)))
-
-    def test_intentSelectionNoscratch(self):
-        ''' Test the intent selection parameter without usescratch'''
-
-        with self.assertRaises(ValueError):
-            ft(vis=datacopy, model=modelcopy, intent='1,2')
 
     def test_observationSelection(self):
         ''' Test the observation selection parameter '''
@@ -304,6 +321,24 @@ class ft_test(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             ft(vis=datacopy, model=modelcopy, observation='1,2')
+
+    def test_intentSelection(self):
+        ''' Test the intent selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, intent='1,2')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+
+        self.assertTrue(np.isclose(finalMean, (0.19459635416666668+0j)))
+
+    def test_intentSelectionNoscratch(self):
+        ''' Test the intent selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, intent='1,2')
 
     def test_severalConsecutiveSelections(self):
         ''' Test that after applying several selections
