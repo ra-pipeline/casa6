@@ -821,7 +821,10 @@ def get_scan_and_field_for_time(time_value, ms_scan_times):
     :return: Scan number and Field_id for time.
     """
     sel = time_value >= ms_scan_times['times'][:, 0]
-    return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
+    if np.sum(sel) > 0:
+        return ms_scan_times['scans'][sel][-1], ms_scan_times['fields'][sel][-1]
+    else:
+        return np.nan, np.nan
 
 
 def get_scan_times(msname):
@@ -1052,20 +1055,29 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
             unordered_dict[key] = np.concatenate(unordered_dict[key])
 
     sorted_order = np.lexsort((unordered_dict['antenna'], unordered_dict['spw_id'], unordered_dict['time']))
-    sorted_time = unordered_dict['time'][sorted_order]
-    sorted_spw_id = unordered_dict['spw_id'][sorted_order]
-    sorted_antenna = unordered_dict['antenna'][sorted_order]
-    sorted_field_id = unordered_dict['field_id'][sorted_order]
-    sorted_scan = unordered_dict['scan'][sorted_order]
-    refant_id = metadata['refant_id']
+    sorted_dict = {}
+    for key, item in unordered_dict.items():
+        if item.ndim == 2:
+            sorted_dict[key] = item[:, sorted_order]
+        else:
+            sorted_dict[key] = item[sorted_order]
 
-    n_times = sorted_time.shape[0]
+    valid_solutions = np.isfinite(sorted_dict['scan'])
+    for key, item in sorted_dict.items():
+        if item.ndim == 2:
+            sorted_dict[key] = item[:, valid_solutions]
+        else:
+            sorted_dict[key] = item[valid_solutions]
+
+    refant_id = metadata['refant_id']
     n_pol = 2
+    n_times = sorted_dict['time'].shape[0]
+
     fparam = np.zeros((8, 1, n_times))
     for i_pol in range(n_pol):
-        fparam[4 * i_pol, 0, :] = unordered_dict['phase'][i_pol, sorted_order]
+        fparam[4 * i_pol, 0, :] = sorted_dict['phase'][i_pol, :]
         # delay in table needs to be in nano sec
-        fparam[4 * i_pol + 1, 0, :] = unordered_dict['delay'][i_pol, sorted_order] * 1e9
+        fparam[4 * i_pol + 1, 0, :] = sorted_dict['delay'][i_pol, :] * 1e9
 
     snr = np.full_like(fparam, 999.0)
     weight = np.ones_like(fparam)
@@ -1073,13 +1085,13 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
 
     tb_obj.open(cal_table_name, nomodify=False)
     tb_obj.addrows(n_times)
-    tb_obj.putcol('TIME', sorted_time)
-    tb_obj.putcol('SPECTRAL_WINDOW_ID', sorted_spw_id)
-    tb_obj.putcol('ANTENNA1', sorted_antenna)
+    tb_obj.putcol('TIME', sorted_dict['time'])
+    tb_obj.putcol('SPECTRAL_WINDOW_ID', sorted_dict['spw_id'])
+    tb_obj.putcol('ANTENNA1', sorted_dict['antenna'])
     tb_obj.putcol('ANTENNA2', [refant_id] * n_times)
-    tb_obj.putcol('FIELD_ID', sorted_field_id)
+    tb_obj.putcol('FIELD_ID', sorted_dict['field_id'])
     tb_obj.putcol('OBSERVATION_ID', [0] * n_times)
-    tb_obj.putcol('SCAN_NUMBER', sorted_scan)
+    tb_obj.putcol('SCAN_NUMBER', sorted_dict['scan'])
     tb_obj.putcol('SNR', snr)
     tb_obj.putcol('WEIGHT', weight)
     tb_obj.putcol('FLAG', flags)
