@@ -42,7 +42,6 @@ def plot_image(imname: str, imtype="", chan=0, trim=False, outsize="", pixrange=
     w.wcs.ctype = ['RA---SIN', 'DEC--SIN']
 
     ax = pl.subplot(projection=w)
-
     #p1 = int(shp[0] * 0.25)
     #p2 = int(shp[0] * 0.75)
     p1 = int(shp[0]) - 1
@@ -73,7 +72,8 @@ def plot_image(imname: str, imtype="", chan=0, trim=False, outsize="", pixrange=
     #pl.imsave(imname + imtype + '.png', pix[0:p1, 0:p2].transpose(), vmin=pmin, vmax=pmax)
     # use savefig 
     pl.savefig(imname + imtype + '.png')
-
+    pl.clf()
+    pl.close()
     if trim is True:
     #if trim is True or outsize is not "":
     #    cmd = 'mogrify '
