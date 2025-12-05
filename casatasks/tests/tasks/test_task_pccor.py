@@ -83,89 +83,36 @@ def extract_fparam(caltable):
     ff_tbl.close()
     return solutions
 
+datapath = ctsys.resolve('unittest/pccor/')
 
-class pccor_test(unittest.TestCase):
+class pccor_test_parse(unittest.TestCase):
 
-    def setUp(self):
-        datapath = ctsys.resolve('unittest/pccor/')
+    @classmethod
+    def setUpClass(cls):
         for filename in test_data_files:
             shutil.copytree(os.path.join(datapath, filename), filename)
         return
 
-    def TearDown(self):
+    @classmethod
+    def tearDownClass(cls):
         for filename in test_data_files:
             shutil.rmtree(filename)
         shutil.rmtree(def_ms+'.mpc', True)
-        shutil.rmtree(contiguous_ms+'.mpc', True)
-        shutil.rmtree(non_contiguous_ms+'.mpc', True)
-        shutil.rmtree(def_pccor_caltable)
-        return
-
-    def test_missingPhaseCalSubtable(self):
-        try:
-            passed = False
-            run_pccor(no_phase_cal_ms)
-        except RuntimeError:
-            passed = True
-
-        self.assertTrue(passed, 'pccor must throw an exception if no PHASE_CAL subtable is present')
-
-    def test_missingPcDataIgnore(self):
-        ret_data = run_pccor(fallback_to_fringefit=False)
-        ant_key = 'ant_FD'
-        spw_key = 'spw_0'
-        try:
-            passed = False
-            pccor_sol = ret_data[ant_key][spw_key]
-        except KeyError:
-            passed = True
-        self.assertTrue(passed, f'pccor must not provide data for {ant_key}, {spw_key} when missing_pc_data is '
-                                f'set to ignore')
-
-    def test_missingPcDataUseFringefit(self):
-        ret_data = run_pccor(fallback_to_fringefit=True)
-        ant_key = 'ant_FD'
-        spw_key = 'spw_0'
-
-        pccor_sol = ret_data[ant_key][spw_key]
-        passed = pccor_sol['delay'].shape == (2, 1)
-        self.assertTrue(passed, f'pccor must provide a single delay solution in time for {ant_key} {spw_key} when '
-                                f'missing_pc_data is set to use fringefit')
-
-        passed = np.all(pccor_sol['delay'] == pccor_sol['ff_delay'][:, np.newaxis])
-        self.assertTrue(passed, 'pccor delay solution must be equal to fringefit solution when missing_pc_data is '
-                                'set to use fringefit')
-
-        passed = np.all(pccor_sol['phase'] == pccor_sol['ff_phase'][:, np.newaxis])
-        self.assertTrue(passed, 'pccor phase solution must be equal to fringefit solution when missing_pc_data is'
-                                ' set to use fringefit')
-        return
-
-    def test_missingPcDataForRefant(self):
-        try:
-            passed = False
-            run_pccor(refant=bad_ant)
-        except RuntimeError:
-            passed = True
-        self.assertTrue(passed, 'pccor must throw RuntimeError when there is no refant pc data')
+        #shutil.rmtree(def_pccor_caltable)
         return
 
     def test_parseAntenna(self):
-        ret_dict = run_pccor(antenna=f'!{bad_ant}')
-        try:
-            passed = False
+        with self.assertRaises(KeyError):
+            ret_dict = run_pccor(antenna=f'!{bad_ant}')
             ant_dict = ret_dict[f'ant_{bad_ant}']
-        except KeyError:
-            passed = True
-        self.assertTrue(passed, 'Return dict must not contain data for an excluded antenna')
+        #self.assertTrue(passed, 'Return dict must not contain data for an excluded antenna')
 
-        try:
+    def test_parseAntenna_refant_excluded(self):
+        with self.assertRaises(RuntimeError):
             run_pccor(antenna=f'!{def_refant}')
-            passed = False
-        except RuntimeError:
-            passed = True
-        self.assertTrue(passed, 'pccor must throw RuntimeError if refant is excluded from processing antennas')
+        #self.assertTrue(passed, 'pccor must throw RuntimeError if refant is excluded from processing antennas')
 
+    def test_parseAntenna_antennas_specified(self):
         ant_list = ['LA', 'FD', 'MK']
         ret_dict = run_pccor(antenna=f','.join(ant_list))
         if len(ret_dict.keys()) == len(ant_list):
@@ -178,20 +125,16 @@ class pccor_test(unittest.TestCase):
             passed = False
         self.assertTrue(passed, 'Return dict must contain all, and only the antennas specified in the input')
 
-        try:
+    def test_parseAntenna_mixes_excluded(self):
+        with self.assertRaises(ValueError):
             run_pccor(antenna=f'!LA, FD')
-            passed = False
-        except ValueError:
-            passed = True
-        self.assertTrue(passed, 'pccor must throw ValueError if user mixes excluding and adding antennas')
+        #self.assertTrue(passed, 'pccor must throw ValueError if user mixes excluding and adding antennas')
 
-        try:
-            passed = False
-            ant_list.append('30m')
+    def test_parseAntenna_nonexistent_antenna(self):
+        with self.assertRaises(ValueError):
+            ant_list = ['LA', 'FD', 'MK', '30m']
             run_pccor(antenna=f','.join(ant_list))
-        except ValueError:
-            passed = True
-        self.assertTrue(passed, 'pccor must throw ValueError if user wants to use a non existent antenna')
+        #self.assertTrue(passed, 'pccor must throw ValueError if user wants to use a non existent antenna')
 
     def test_parseSpw(self):
         ret_dict = run_pccor(spw=f'!{bad_spw}')
@@ -236,72 +179,78 @@ class pccor_test(unittest.TestCase):
         self.assertTrue(passed, 'pccor must throw ValueError if user wants to use a non existent SPW')
         return
 
-    def test_parseScanAndTimerange(self):
-        try:
-            passed = False
+    def test_parseScanAndTimerange_bad_timerange(self):
+        with self.assertRaises(ValueError):
             run_pccor(timerange=bad_timerange)
-        except ValueError:
-            passed = True
-        self.assertTrue(passed, 'pccor must raise ValueError if timerange is outside observed times')
+        #self.assertTrue(passed, 'pccor must raise ValueError if timerange is outside observed times')
 
-        try:
-            passed = False
+    def test_parseScanAndTimerange_incompatible_scan(self):
+        with self.assertRaises(ValueError):
             run_pccor(timerange=def_range, scan=alt_scan)
-        except ValueError:
-            passed = True
-        self.assertTrue(passed, 'pccor must raise ValueError if timerange is incompatible with scan')
+        #self.assertTrue(passed, 'pccor must raise ValueError if timerange is incompatible with scan')
 
-        try:
-            passed = False
+    def test_parseScanAndTimerange_bad_scan(self):
+        with self.assertRaises(ValueError):
             run_pccor(scan=bad_scan)
-        except ValueError:
-            passed = True
-        self.assertTrue(passed, 'pccor must raise ValueError if scan is not present in data')
+        #self.assertTrue(passed, 'pccor must raise ValueError if scan is not present in data')
 
-        try:
-            passed = False
+    def test_parseScanAndTimerange_invalid_scan(self):
+        with self.assertRaises(ValueError):
             run_pccor(scan='32e')
-        except ValueError:
-            passed = True
-        self.assertTrue(passed, 'pccor must raise ValueError if scan is not a valid integer')
+        #self.assertTrue(passed, 'pccor must raise ValueError if scan is not a valid integer')
 
-        try:
-            passed = False
+    def test_parseScanAndTimerange_invalid_timerange(self):
+        with self.assertRaises(ValueError):
             run_pccor(timerange='asdrubal')
-        except ValueError:
-            passed = True
-        self.assertTrue(passed, 'pccor must raise ValueError if timerange is not a valid time range')
+        #self.assertTrue(passed, 'pccor must raise ValueError if timerange is not a valid time range')
 
     def test_provideFringeFitTable(self):
-        fringefit(vis=def_ms,
-                  caltable=alt_ff_caltable,
-                  selectdata=True,
-                  timerange=alt_range,
-                  solint='inf',
-                  refant=def_refant,
-                  zerorates=True,
-                  minsnr=3.0,
-                  globalsolve=True,
-                  niter=100,
-                  delaywindow=[-1e6, 1e6],
-                  ratewindow=[-1e6, 1e6],
-                  append=False,
-                  corrdepflags=False,
-                  corrcomb='none',
-                  docallib=False,
-                  paramactive=[True, True, False],
-                  concatspws=True,
-                  parang=False
-                  )
-
-        try:
-            passed = False
+        with self.assertRaises(RuntimeError):
+            fringefit(vis=def_ms,
+                      caltable=alt_ff_caltable,
+                      selectdata=True,
+                      timerange=alt_range,
+                      solint='inf',
+                      refant=def_refant,
+                      zerorates=True,
+                      minsnr=3.0,
+                      globalsolve=True,
+                      niter=100,
+                      delaywindow=[-1e6, 1e6],
+                      ratewindow=[-1e6, 1e6],
+                      append=False,
+                      corrdepflags=False,
+                      corrcomb='none',
+                      docallib=False,
+                      paramactive=[True, True, False],
+                      concatspws=True,
+                      parang=False
+                      )
             run_pccor(ff_table=alt_ff_caltable)
-        except RuntimeError:
-            passed = True
-        self.assertTrue(passed, 'pccor must raise RuntimeError if given fringefit caltable solution time is '
-                                'incompatible with pccor timerange')
+        #self.assertTrue(passed, 'pccor must raise RuntimeError if given fringefit caltable solution time is '
+        #                        'incompatible with pccor timerange')
 
+    def test_provideFringeFitTable_equal(self):
+        fringefit(vis=def_ms,
+          caltable=alt_ff_caltable,
+          selectdata=True,
+          timerange=alt_range,
+          solint='inf',
+          refant=def_refant,
+          zerorates=True,
+          minsnr=3.0,
+          globalsolve=True,
+          niter=100,
+          delaywindow=[-1e6, 1e6],
+          ratewindow=[-1e6, 1e6],
+          append=False,
+          corrdepflags=False,
+          corrcomb='none',
+          docallib=False,
+          paramactive=[True, True, False],
+          concatspws=True,
+          parang=False
+          )
         ret_dict = run_pccor(ff_table=alt_ff_caltable, timerange=alt_range, scan=missing_param)
         pccor_pt_sol = ret_dict[f'ant_{alt_ant}'][f'spw_{alt_spw}']
         ff_phase, ff_delay = extract_ff_solution(alt_ff_caltable, alt_ant, alt_spw)
@@ -311,21 +260,105 @@ class pccor_test(unittest.TestCase):
                         'fringefit caltable')
         return
 
+class pccor_test_solutionValues(unittest.TestCase):
+
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, def_ms), def_ms)
+        shutil.copytree(os.path.join(datapath, ref_pccor_caltable), ref_pccor_caltable)
+        return
+
+    def tearDown(self):
+        shutil.rmtree(def_ms)
+        shutil.rmtree(ref_pccor_caltable)
+        shutil.rmtree(def_ms+'.mpc', True)
+        shutil.rmtree(def_pccor_caltable)
+        return
+
     def test_solutionValues(self):
         run_pccor()
         current_solve = extract_fparam(def_pccor_caltable)
         reference_solve = extract_fparam(ref_pccor_caltable)
         passed = np.all(current_solve == reference_solve)
-        self.assertTrue(passed, 'Current solutions differs from reference solution')
+        self.assertTrue(passed, 'Current solutions differs from reference solution. {} != {}'.format( current_solve, reference_solve))
 
-    def test_splitMses(self):
-        try:
+class pccor_test_missing(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        for filename in test_data_files:
+            shutil.copytree(os.path.join(datapath, filename), filename)
+
+    @classmethod
+    def tearDownClass(cls):
+        for filename in test_data_files:
+            shutil.rmtree(filename)
+        shutil.rmtree(def_ms+'.mpc', True)
+        shutil.rmtree(def_pccor_caltable)
+
+
+    def test_missingPhaseCalSubtable(self):
+        with self.assertRaises(RuntimeError):
+            run_pccor(no_phase_cal_ms)
+        #self.assertTrue(passed, 'pccor must throw an exception if no PHASE_CAL subtable is present')
+
+    def test_missingPcDataIgnore(self):
+        with self.assertRaises(KeyError):
+            ret_data = run_pccor(fallback_to_fringefit=False)
+            ant_key = 'ant_FD'
+            spw_key = 'spw_0'
+            pccor_sol = ret_data[ant_key][spw_key]
+        #self.assertTrue(passed, f'pccor must not provide data for {ant_key}, {spw_key} when missing_pc_data is '
+        #                        f'set to ignore')
+
+    def test_missingPcDataUseFringefit(self):
+        ret_data = run_pccor(fallback_to_fringefit=True)
+        ant_key = 'ant_FD'
+        spw_key = 'spw_0'
+
+        pccor_sol = ret_data[ant_key][spw_key]
+        passed = pccor_sol['delay'].shape == (2, 1)
+        self.assertTrue(passed, f'pccor must provide a single delay solution in time for {ant_key} {spw_key} when '
+                                f'missing_pc_data is set to use fringefit')
+
+        passed = np.all(pccor_sol['delay'] == pccor_sol['ff_delay'][:, np.newaxis])
+        self.assertTrue(passed, 'pccor delay solution must be equal to fringefit solution when missing_pc_data is '
+                                'set to use fringefit')
+
+        passed = np.all(pccor_sol['phase'] == pccor_sol['ff_phase'][:, np.newaxis])
+        self.assertTrue(passed, 'pccor phase solution must be equal to fringefit solution when missing_pc_data is'
+                                ' set to use fringefit')
+
+
+    def test_missingPcDataForRefant(self):
+        with self.assertRaises(RuntimeError):
+            run_pccor(refant=bad_ant)
+        #self.assertTrue(passed, 'pccor must throw RuntimeError when there is no refant pc data')
+
+
+class pccor_test_splitMses(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        for filename in [contiguous_ms, non_contiguous_ms]:
+            shutil.copytree(os.path.join(datapath, filename), filename)
+        return
+
+    @classmethod
+    def tearDownClass(cls):
+        for filename in [contiguous_ms, non_contiguous_ms]:
+            shutil.rmtree(filename)
+        shutil.rmtree(contiguous_ms+'.mpc', True)
+        shutil.rmtree(non_contiguous_ms+'.mpc', True)
+
+    def test_splitMses_contiguous_ms(self):
+        try:        
             run_pccor(vis=contiguous_ms)
             passed = True
         except:
             passed = False
         self.assertTrue(passed, 'pccor should not throw exceptions with a contigous split ms')
 
+    def test_splitMses_non_contiguous_ms(self):
         try:
             run_pccor(vis=non_contiguous_ms)
             passed = True
