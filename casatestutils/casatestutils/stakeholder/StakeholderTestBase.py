@@ -582,7 +582,7 @@ class StakeholderTestBase(unittest.TestCase):
         from casaviewer import imview
         import subprocess
 
-        imgname = image+'.moment8.png' if (imgname is None) else imgname+'.png'
+        imgname = image+'.moment8.png' #if (imgname is None) else imgname+'.png'
         immoments(imagename = image, moments = 8, outfile = image+'.moment8')
         plotutils.plot_image(image, imtype=".moment8", trim=True, pixrange=range_list)
         self.mom8_images.append(imgname)
