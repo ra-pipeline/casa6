@@ -1,0 +1,24 @@
+diff --git a/casatasks/readme.md b/casatasks/readme.md
+index 8aeb19f43e..bde99aacae 100644
+--- a/casatasks/readme.md
++++ b/casatasks/readme.md
+@@ -8,7 +8,7 @@ Please refer to the toplevel [readme](../readme.md)
+ 
+ ## Available Taskss
+ 
+-| Task Name     | Description                                                                                                                      |  
++| Task Name     | Descriptio                                                                                                                      |  
+ | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+ | accor         | Normalize visibilities based on auto-correlations                                                                               |
+ | accum         | Accumulate incremental calibration solutions into a calibration table                                                           |
+@@ -107,8 +107,8 @@ Please refer to the toplevel [readme](../readme.md)
+ | split         | Create a visibility subset from an existing visibility set                                                                      |
+ | spxfit        | Fit a 1-dimensional model(s) to an image(s) or region for determination of spectral index.                                      |
+ | statwt        | Compute and set weights based on variance of data.                                                                              |
+-| tclean        | Radio Interferometric Image 
+-| tsdimaging    | SD task: imaging for total power and spectral data.                                                                       |      Reconstruction                                                                                      |
++| tclean        | Radio Interferometric Image Reconstruction                                                                                      |
++| tsdimaging    | SD task: imaging for total power and spectral data.                                                                             |
+ | uvcontsub     | Continuum fitting and subtraction in the uv plane                                                                               |
+ | uvmodelfit    | Fit a single component source model to the uv data                                                                              |
+ | uvsub         | Subtract/add model from/to the corrected visibility data.                                                                       |
