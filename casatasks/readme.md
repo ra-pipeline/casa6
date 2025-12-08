@@ -92,7 +92,7 @@ Please refer to the toplevel [readme](../readme.md)
 | sdcal         | MS SD calibration task                                                                                                          |
 | sdfit         | Fit a spectral line                                                                                                             |
 | sdfixscan     | Task for single-dish image processing                                                                                           |
-| sdgaincal     | MS SD gain calibration task                                                                                                     |                                                           |
+| sdgaincal     | MS SD gain calibration task                                                                                                     |
 | sdsmooth      | Smooth spectral data                                                                                                            |
 | setjy         | Fills the model column with the visibilities of a calibrator                                                                    |
 | simalma       | Simulation task for ALMA                                                                                                        | 
