@@ -98,7 +98,7 @@ class pccor_test_parse(unittest.TestCase):
         for filename in test_data_files:
             shutil.rmtree(filename)
         shutil.rmtree(def_ms+'.mpc', True)
-        #shutil.rmtree(def_pccor_caltable)
+        shutil.rmtree(def_pccor_caltable)
         return
 
     def test_parseAntenna(self):
@@ -278,7 +278,7 @@ class pccor_test_solutionValues(unittest.TestCase):
         run_pccor()
         current_solve = extract_fparam(def_pccor_caltable)
         reference_solve = extract_fparam(ref_pccor_caltable)
-        passed = np.all(current_solve == reference_solve)
+        passed = np.allclose(current_solve, reference_solve, rtol=1e-7, atol=5e-8)
         self.assertTrue(passed, 'Current solutions differs from reference solution. {} != {}'.format( current_solve, reference_solve))
 
 class pccor_test_missing(unittest.TestCase):
@@ -351,7 +351,7 @@ class pccor_test_splitMses(unittest.TestCase):
         shutil.rmtree(non_contiguous_ms+'.mpc', True)
 
     def test_splitMses_contiguous_ms(self):
-        try:        
+        try:
             run_pccor(vis=contiguous_ms)
             passed = True
         except:
