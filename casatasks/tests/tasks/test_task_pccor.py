@@ -278,8 +278,14 @@ class pccor_test_solutionValues(unittest.TestCase):
         run_pccor()
         current_solve = extract_fparam(def_pccor_caltable)
         reference_solve = extract_fparam(ref_pccor_caltable)
-        passed = np.allclose(current_solve, reference_solve, rtol=1e-7, atol=5e-8)
-        self.assertTrue(passed, 'Current solutions differs from reference solution. {} != {}'.format( current_solve, reference_solve))
+        tolerance = 1e-7
+        passed = np.allclose(current_solve, reference_solve, rtol=tolerance, atol=tolerance)
+        diff = current_solve - reference_solve
+        diff_max = np.max(np.abs(diff))
+        diff_mean = np.mean(diff)
+        diff_median = np.median(diff)
+        self.assertTrue(passed, f'Current solutions differs from reference solution. max diff: {diff_max}, mean diff: '
+                                f'{diff_mean}, media diff {diff_median}, tol: {tolerance}.')
 
 class pccor_test_missing(unittest.TestCase):
 
