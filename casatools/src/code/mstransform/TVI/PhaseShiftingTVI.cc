@@ -304,7 +304,10 @@ void PhaseShiftingTVI::shiftUVWPhases()
   std::tie(doShift, convertedPhaseCenter) = findConvertedPhaseCenter();
   if (not doShift) {
       phaseShift_p.resize(0, false);
-      newUVW_p = vb->uvw();
+      // reinit to avoid shape mismatch, CAS-14633
+      auto temp = vb->uvw();
+      newUVW_p.resize(temp.shape(), false);
+      newUVW_p = temp;
       return;
   }
 
