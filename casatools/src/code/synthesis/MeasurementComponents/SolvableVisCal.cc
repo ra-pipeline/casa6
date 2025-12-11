@@ -4227,10 +4227,16 @@ void SolvableVisCal::calcPar() {
     //    cout << typeName() << " t="<< currTime() << " newcal=" << boolalpha << newcal << endl;
   }
   else {
-    if (parType()==VisCalEnum::COMPLEX)
+    if (parType()==VisCalEnum::COMPLEX) {
       // Call w/ fiducial freq for phase-delay correction
-      // TBD: improve freq spec, e.g., use spw center freq rather than _selected_ center
-      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime(),1.0e9*currFreq()(currFreq().nelements()/2));
+      // (2025Dec11 gmoellen; CAS-14703): Use spw's native centroid frequency
+      //   (not _selected_ centroid frequency), to ensure channel selection-INdependent
+      //   calibration application when using '*PD' time interpolation options.
+      //   (Science use cases sensitive to this should try for proper delay
+      //    calibration)
+      Double msCenterFreq(msmc().centerFreq(currSpw())*1e9);  // absolute  in Hz
+      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime(),msCenterFreq);
+    }
     else
       // No freq info at all
       newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime());
