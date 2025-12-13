@@ -1266,6 +1266,11 @@ namespace casac {
 	    std::cout << "PathDisc Median (um) " << pathDiscMedian*1E6 << ", MAD (um) " << pathDiscMAD*1E6 << std::endl;
 	    
 	    std::set<int> pathDiscBadAnts; 
+
+	    for(int i=0; i<pathDisc.size(); ++i){
+	      *itsLog << LogIO::WARN << "DEBUG: Antenna "  << i << ": disc (um) "  << pathDisc[i]*1E6 << LogIO::POST;
+	    }
+	    *itsLog << LogIO::WARN << "DEBUG: pathDiscMedian  " << pathDiscMedian  << ": pathDiscMAD  " << pathDiscMAD  << LogIO::POST;
 	    
 	    if(pathDiscMAD>0.){
 	      for(int i=0; i<pathDisc.size(); ++i){
