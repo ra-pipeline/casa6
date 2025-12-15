@@ -484,7 +484,6 @@ class gencal_gaincurve_test(unittest.TestCase):
         self.assertTrue(os.path.exists(caltab))    # file was created
         self.assertTrue(th.compTables(caltab,vlacaltabRef, ['WEIGHT']))
 
-    @unittest.skip("To Be reenabled with CAS-14567")
     def test_gainCurveVLBA(self):
         ''' Test calibration table produced when gencal is run on a VLBA MS with an internal GAIN_CURVE table '''
 
