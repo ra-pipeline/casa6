@@ -442,7 +442,10 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
     if (min(nx, ny) > 600)
       convSampling = 4;
     ///////
-
+    ////TEST  sending same sampling for AWPLPG and AWPHPG
+    convSampling=10;
+    ///TESTOOO
+    
     // we are not doing parallactiv angle here
     Double painc=2*C::pi;
 
