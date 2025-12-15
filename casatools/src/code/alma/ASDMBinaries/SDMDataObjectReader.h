@@ -39,11 +39,7 @@
 #undef REG_STARTEND
 #endif
 
-#ifndef WITHOUT_BOOST
-#include <boost/regex.hpp> 
-#else
 #include <regex>
-#endif
 
 #include <alma/ASDMBinaries/SDMDataObjectParser.h>
 #include <alma/ASDMBinaries/SDMDataObject.h>
@@ -187,19 +183,11 @@ namespace asdmbinaries {
     static const std::string MIMEBOUNDARY_2;
     
     // Regular expressions used to identify a Content-ID field in a MIME header
-#ifndef WITHOUT_BOOST
-    static const boost::regex CONTENTIDDATASTRUCTUREREGEXP;
-    static const boost::regex CONTENTIDSUBSETREGEXP;
-    static const boost::regex CONTENTIDBINREGEXP;
-    static const boost::regex CONTENTIDBINREGEXP1;
-    static const boost::regex CONTENTIDBINREGEXP2;
-#else
     static const std::regex CONTENTIDDATASTRUCTUREREGEXP;
     static const std::regex CONTENTIDSUBSETREGEXP;
     static const std::regex CONTENTIDBINREGEXP;
     static const std::regex CONTENTIDBINREGEXP1;
     static const std::regex CONTENTIDBINREGEXP2;
-#endif
     // Set of valid binary attachment names
     static std::set<std::string> BINATTACHNAMES;
     enum BINATTACHCODES {ACTUALDURATIONS=0, ACTUALTIMES=1, AUTODATA=2, FLAGS=3, CROSSDATA=4, ZEROLAGS=5};
