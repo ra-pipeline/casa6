@@ -8434,16 +8434,20 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             // set the field column width (looking at the whole cal table)
             wField_p = 5; // at minimum, match the width of the "Field" header string
 
+	    // Find maximum field name width for fields that occur this spw
 	    Vector<Int> fldids;
 	    fldids=ctiter.field();
 	    Int nUniqFlds=genSort(fldids,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
 	    fldids.resize(nUniqFlds,true);  // shrink the Vector
-
 	    for (Int ifld=0;ifld<nUniqFlds;++ifld) {
-	      String fldstr=(fldname(fldids(ifld))); 
-	      uInt fldstrLength = fldstr.length();
-	      if (wField_p < fldstrLength) { wField_p = fldstrLength; }
+	      Int& ifldid(fldids(ifld));
+	      if (ifldid>-1) {  // some caltables have no meaningful fields, eg gaincurves
+		String fldstr=(fldname(fldids(ifld))); 
+		uInt fldstrLength = fldstr.length();
+		if (wField_p < fldstrLength) { wField_p = fldstrLength; }
+	      }
 	    }
+
 
             wChan_p = (uInt)max(3,(Int)rint(log10(nchan)+0.5));
             wPreAnt_p = wTime_p + 1 + wField_p + 1 + wChan_p; // do not count final pipe ("|")
