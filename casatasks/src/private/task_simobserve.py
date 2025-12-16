@@ -905,29 +905,28 @@ def simobserve(
 
                 thepol = ['RR', 'RL', 'LR', 'LL']
                 perfect = 'perfect R L'
-                
+
             else:
 
                 thepol = ['XX', 'XY', 'YX', 'YY']
                 perfect = 'perfect X Y'
-                
+
             if leakage > 0.:
-                msg(" Simulating FULL-STOKES.",
+                msg("Parameter 'leakage' is "+str(leakage)+". Simulating FULL-STOKES.",
                     origin='simobserve')
                 thestokes = ' '.join(thepol)
             else:
                 thestokes = thepol[0]+' '+thepol[3]
-                    
+
+            msg(" Simulated correlation products: "+thestokes, origin="simobserve")     
+                
             sm.setspwindow(spwname=fband, freq=qa.tos(model_start),
                            deltafreq=qa.tos(model_width),
                            freqresolution=qa.tos(model_width),
                            nchannels=model_nchan, refcode=outframe,
                            stokes=thestokes)
 
-            if leakage > 0.:                    
-                sm.setfeed(mode='list', pol=thepol)
-            else:
-                sm.setfeed(mode=perfect, pol=thepol)
+            sm.setfeed(mode=perfect) # the mode needs to be "perfect" even if leakage>0
 
             if verbose: 
                 msg(" spectral window set at %s" % qa.tos(model_specrefval),
