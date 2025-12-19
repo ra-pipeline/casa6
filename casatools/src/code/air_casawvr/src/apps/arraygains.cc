@@ -348,14 +348,18 @@ namespace LibAIR2 {
     res.resize(nAnt);
     const size_t ntimes=time.size();
     std::cout << "pathDiscAnt start ntimes " << ntimes << std::endl; 
+    std::cout << "sizeof(double) = " << sizeof(double) << std::endl;
+    std::cout << "sizeof(long double) = " << sizeof(long double) << std::endl;
     for(size_t i=0; i<nAnt; ++i)
     {
       std::cout << "pDA  Antenna " << i << std::endl; 
-      double sx=0, sx2=0;
+      long double sx=0L, sx2=0L;
       size_t np=0;
       size_t ns=0;
       if (tmask.size()>0)
       {
+	double d=0;
+	
 	for (size_t k=0; k<ntimes; ++k)
 	{
 	  if (time[k]<tmask[ns].first)
@@ -365,7 +369,7 @@ namespace LibAIR2 {
 	    std::cout << "pDA    k i absPath(k, i) other.absPath(k,i) " << k << " " << i << " " << absPath(k, i) << " " << other.absPath(k,i) << std:: endl;
 	    if(absPath(k, i)>0. && other.absPath(k,i)>0.)
 	    {
-	      const double d=(absPath(k, i)-other.absPath(k,i));
+	      d= ( absPath(k, i) - other.absPath(k,i) );
 	      sx+=d;
 	      sx2+= (d*d);
 	      ++np;
@@ -383,15 +387,15 @@ namespace LibAIR2 {
       }
       res[i]=0.;
       if(np>0){
-	double dnp = np;
-	double rms2 =  sx2/dnp - pow(sx/dnp, 2);
-	if(rms2>0.){
+	long double dnp = np;
+	long double rms2 =  sx2/dnp - pow(sx/dnp, 2);
+	if(rms2>0.L){
 	  double rms= pow(rms2, 0.5); //the standard deviation
 	  res[i]=rms;
 	}
-	std::cout << "pDA    np dnp rms2 " << np << " " << dnp << " " << rms2 << std:: endl;
+	std::cout << "pDA    np dnp rms2*1E12 " << np << " " << dnp << " " << rms2*1E12 << std:: endl;
       }
-      std::cout << "pDA      i res[i] " << i << " " << res[i] << std:: endl;
+      std::cout << "pDA      i res[i]*1E6 " << i << " " << res[i]*1E6 << std:: endl;
     }
   }
 
