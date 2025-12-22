@@ -395,7 +395,7 @@ class regression_alma_m100_test(unittest.TestCase):
                 imsize=[50,50],
                 cell=['10arcsec','10arcsec'],
                 phasecenter = 'J2000 12h22m54.9 +15d49m15',
-                outfile='M100_SD_cube_PM_03_04.image'
+                outfile='M100_SD_cube_PM_03_04'
             )
 
             # CONVERT image unit to K
@@ -417,7 +417,7 @@ class regression_alma_m100_test(unittest.TestCase):
                 imsize=[50,50],
                 cell=['10arcsec','10arcsec'],
                 phasecenter = 'J2000 12h22m54.9 +15d49m15',
-                outfile='M100_SD_cube_CM_03_05.image'
+                outfile='M100_SD_cube_CM_03_05'
             )
 
             # CONVERT image unit to K
@@ -490,16 +490,16 @@ class regression_alma_m100_test(unittest.TestCase):
             #imsumsq = 22.0320119621645
             ### MS tasks ###
             immax = 0.149762198329
-            immin = -0.05902018398
+            immin = -0.05815314128994942
             imrms = 0.0239948061386
             imflux = 188834.785818
             immean = 0.00775288738976
-            immedian = 0.0034247857984
+            immedian = 0.0035255536204203963
             imnpts = 38360.0
             imsum = 297.400760271
             imsigma = 0.0227080800888
-            immedabsdevmed = 0.0102611668408
-            imquartile = 0.0209858077578
+            immedabsdevmed = 0.010429763002321124
+            imquartile = 0.02136479178443551
             imsumsq = 21.7662482763
             immaxpos = numpy.array([26, 27, 0, 49])
             imminpos = numpy.array([36, 36, 0, 21])

@@ -1,0 +1,46 @@
+2025-12-11 23:49:59	INFO	::casa	
+2025-12-11 23:49:59	INFO	::casa	
+2025-12-11 23:49:59	INFO	::casa	The casa data found at measurespath is not being maintained by casaconfig.
+2025-12-11 23:49:59	INFO	::casa	The measures data found at measurespath is not being maintained by casaconfig.
+2025-12-11 23:49:59	INFO	::casa	visit https://casadocs.readthedocs.io/en/stable/notebooks/external-data.html for more information
+2025-12-11 23:49:59	INFO	::casa	
+2025-12-11 23:49:59	INFO	::casa	
+2025-12-11 23:49:59	INFO	::casa	
+2025-12-11 23:49:59	INFO	::casa	
+2025-12-11 23:49:59	INFO	::casa	
+2025-12-11 23:50:00	INFO	::casa	Python version 3.10.12
+2025-12-11 23:50:00	INFO	::casa	CASA Version PIPELINE 6.6.6.17
+2025-12-11 23:50:00	INFO	::casa	Using user configuration file /remote/home/ihor.ihnatiev/.casa/config.py
+2025-12-11 23:50:00	INFO	::casa	Using user-supplied startup.py at /remote/home/ihor.ihnatiev/.casa/startup.py
+2025-12-11 23:50:00	INFO	::casa	loaded config file : /remote/home/ihor.ihnatiev/Downloads/casa-6.6.6-17-pipeline-2025.1.0.35-py3.10.el8/lib/py/lib/python3.10/site-packages/casaconfig/config.py
+2025-12-11 23:50:00	INFO	::casa	loaded config file : /opt/casa/casasiteconfig.py
+2025-12-11 23:50:00	INFO	::casa	loaded config file : /remote/home/ihor.ihnatiev/.casa/config.py
+2025-12-11 23:50:00	INFO	::casa	
+2025-12-11 23:50:00	INFO	::casa	config values
+2025-12-11 23:50:00	INFO	::casa	    agg = False
+2025-12-11 23:50:00	INFO	::casa	    cachedir = '/remote/home/ihor.ihnatiev/.casa'
+2025-12-11 23:50:00	INFO	::casa	    casaconfig_verbose = 1
+2025-12-11 23:50:00	INFO	::casa	    colors = 'Neutral'
+2025-12-11 23:50:00	INFO	::casa	    data_auto_update = False
+2025-12-11 23:50:00	INFO	::casa	    datapath = ['/mnt/cephfs/alma/shared-data/pipeline-team/pipeline-testdata', '/mnt/cephfs/alma/shared-data/casa-team/casatestdata', '/opt/ea_arc/casa_central_data']
+2025-12-11 23:50:00	INFO	::casa	    iplog = False
+2025-12-11 23:50:00	INFO	::casa	    iplogfile = '/work/dev/ihor.ihnatiev/casa_dev/casa1/casa6/ipython-20251211-234958.log'
+2025-12-11 23:50:00	INFO	::casa	    log2term = True
+2025-12-11 23:50:00	INFO	::casa	    logfile = '/work/dev/ihor.ihnatiev/casa_dev/casa1/casa6/casa-20251211-234958.log'
+2025-12-11 23:50:00	INFO	::casa	    measures_auto_update = False
+2025-12-11 23:50:00	INFO	::casa	    measurespath = '/opt/ea_arc/casa_central_data'
+2025-12-11 23:50:00	INFO	::casa	    nogui = True
+2025-12-11 23:50:00	INFO	::casa	    nologfile = False
+2025-12-11 23:50:00	INFO	::casa	    nologger = True
+2025-12-11 23:50:00	INFO	::casa	    pipeline = False
+2025-12-11 23:50:00	INFO	::casa	    startupfile = '/remote/home/ihor.ihnatiev/.casa/startup.py'
+2025-12-11 23:50:00	INFO	::casa	    user_site = False
+2025-12-11 23:50:00	INFO	::casa	
+2025-12-11 23:50:00	INFO	::casa	casarundata version is unknown, this is probably a legacy version not installed by casaconfig
+2025-12-11 23:50:00	INFO	::casa	measures version is unknown, this is probably a legacy version not installed by casaconfig
+2025-12-11 23:50:00	INFO	::casa	
+2025-12-11 23:50:00	INFO	::casa	Checking Measures tables in data repository sub-directory /opt/ea_arc/casa_central_data/geodetic
+2025-12-11 23:50:00	INFO	::casa	  IERSeop2000 (version date, last date in table (UTC)): 2025/11/10/15:15, 2025/10/11/00:00:00
+2025-12-11 23:50:00	INFO	::casa	  IERSeop97 (version date, last date in table (UTC)): 2025/11/10/15:15, 2025/10/11/00:00:00
+2025-12-11 23:50:00	INFO	::casa	  IERSpredict (version date, last date in table (UTC)): 2025/12/10/15:15, 2026/03/10/00:00:00
+2025-12-11 23:50:00	INFO	::casa	  TAI_UTC (version date, last date in table (UTC)): 2025/11/19/15:15, 2017/01/01/00:00:00
