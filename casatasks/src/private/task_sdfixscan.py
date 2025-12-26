@@ -414,8 +414,8 @@ class sdfixscan_worker(sdutil.sdtask_interface):
                 self.realimage = ia.newimage(self.tmprealname[i])
                 for iaxis2 in range(imshape[2]):
                     for iaxis3 in range(imshape[3]):
-                        pixmsk = self.realimage.getchunk([0, 0, iaxis2, iaxis3],
-                                                         [nx - 1, ny - 1, iaxis2, iaxis3])
+                        pixmsk = numpy.squeeze(self.realimage.getchunk([0, 0, iaxis2, iaxis3],
+                                                         [nx - 1, ny - 1, iaxis2, iaxis3]))
                         for ix in range(pixmsk.shape[0]):
                             for iy in range(pixmsk.shape[1]):
                                 if self.thresh[0] == self.nolimit:
