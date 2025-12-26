@@ -466,8 +466,8 @@ def simanalyze(
                         imbeam = ia.restoringbeam()
                         ia.close()
                         try:
-                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec")) \
-                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec")) \
+                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec"))[0] \
+                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec"))[0] \
                                               / pb_asec**2
                         except KeyError:
                             # this shouldn't hit when simutil.imtclean sets restoringbeam='common'
@@ -475,8 +475,8 @@ def simanalyze(
                                 origin='simanalyze', priority='info')
                             chan_index = int(imbeam['nChannels']/2)
                             pol_index = 0
-                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec")) \
-                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec")) \
+                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec"))[0] \
+                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec"))[0] \
                                               / pb_asec**2
                         msg("Scaling TP image intensity by %f." % (beam_area_ratio),origin='simanalyze')
                         temp_in = temp_out
