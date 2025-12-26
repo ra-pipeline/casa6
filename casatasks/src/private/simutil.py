@@ -360,14 +360,14 @@ class simutil:
             toJyarcsec=1.
             toJypix=1.
         stats=ia.statistics(robust=True,verbose=False,list=False)
-        im_min=stats['min']*toJypix
+        im_min=stats['min'][0]*toJypix
         plarr=pl.zeros(1)
         badim=False
         if type(im_min)==type([]) or type(im_min)==type(plarr):
             if len(im_min)<1: 
                 badim=True
                 im_min=0.
-        im_max=stats['max']*toJypix
+        im_max=stats['max'][0]*toJypix
         if type(im_max)==type([]) or type(im_max)==type(plarr):
             if len(im_max)<1: 
                 badim=True
@@ -375,7 +375,7 @@ class simutil:
         imsize=ia.shape()[0:2]
         reg1=rg.box([0,0],[imsize[0]*.25,imsize[1]*.25])
         stats=ia.statistics(region=reg1,verbose=False,list=False)
-        im_rms=stats['rms']*toJypix
+        im_rms=stats['rms'][0]*toJypix
         if type(im_rms)==type([]) or type(im_rms)==type(plarr):
             if len(im_rms)==0: 
                 badim=True
