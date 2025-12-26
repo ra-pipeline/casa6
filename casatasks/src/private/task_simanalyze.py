@@ -458,11 +458,8 @@ def simanalyze(
                     msg(get_taskstr('tsdimaging', sdim_param), priority="info")
                     if not dryrun:
                         tsdimaging(**sdim_param)
-                        # tsdimaging appends '.image' to outfile; keep legacy name expected by simanalyze/tests.
-                        if not os.path.exists(temp_out) and os.path.exists(temp_out + ".image"):
-                            os.rename(temp_out + ".image", temp_out)
-                        if not os.path.exists(temp_out):
-                            raise RuntimeError("TP imaging failed.")
+                        tsdimaging_img_name = f"{sdim_param['outfile']}.image"
+                        os.rename(tsdimaging_img_name, sdim_param['outfile'])
 
                         # Scale image by convolved beam / antenna primary beam
                         ia.open(temp_out)
