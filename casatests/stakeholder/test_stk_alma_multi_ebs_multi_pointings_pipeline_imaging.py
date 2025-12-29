@@ -86,10 +86,8 @@ from casatestutils import add_to_dict
 from casatestutils import stats_dict
 #from casatestutils.stakeholder import almastktestutils
 # use local version of almastktestutils
-sys.path.append('.')
+#sys.path.append('.')
 import almastktestutils as astu
-#from casatestutils import plotutils
-import plotutils
 
 
 from casatools import ctsys, quanta, measures, image, vpmanager, calibrater, ms

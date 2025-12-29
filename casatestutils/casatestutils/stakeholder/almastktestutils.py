@@ -21,12 +21,7 @@ from casatasks import casalog, immoments
 from casatools import image, ms, quanta
 from casatestutils.imagerhelpers import TestHelpers
 th = TestHelpers()
-
-# temporary read local version plotutils
-# turn on proper import after CAS-13853 merge
-sys.path.append('.')
-import plotutils
-#from casatestuitils import plotutils
+from casatestuitils import plotutils
 
 _myia = image()
 _myms = ms()
@@ -1057,21 +1052,12 @@ def image_list(image, mode):
 
     return img_list
 
-#def mom8_creator(image, range_list):
-#    """ function that takes and image and turns it into a .png for
-#        weblog
-#    """
-#    immoments(imagename = image, moments = 8, outfile = image+'.moment8')
-#    imview(raster={'file': image+'.moment8', 'range': range_list}, \
-#        out = {'file': image+'.moment8.png'})
-#    subprocess.call('mogrify -trim '+image+'.moment8.png', shell=True)
 
 def mom8_creator(image, range_list=[]):
     """ function that takes and image and turns it into a .png for
         weblog
     """
     immoments(imagename = image, moments = 8, outfile = image+'.moment8')
-    #plottestutils.plot_image(imagename = image, imtype = 'moment8', trim = True)
     plotutils.plot_image(imname = image+'.moment8', imtype='', trim=True,  pixrange=range_list)
 
 def mom_creator(image, moment, stokes, axis, range_list, outfile):
@@ -1079,10 +1065,7 @@ def mom_creator(image, moment, stokes, axis, range_list, outfile):
         and turns it into a .png for weblog
     """
     immoments(imagename = image, moments = list(moment), axis = axis, outfile = outfile)
-    pngfile = outfile + '.png'
-    imview(raster={'file': outfile, 'range': range_list}, \
-        out = {'file': pngfile})
-    subprocess.call('mogrify -trim '+pngfile , shell=True)
+    plotutils.plot_image(outfile, trim=True, pixrange=range_list)
 
 def cube_profile_fit(image, max_loc, nchan):
     """ function that will retrieve a profile for cubes at the max position
