@@ -21,7 +21,7 @@ from casatasks import casalog, immoments
 from casatools import image, ms, quanta
 from casatestutils.imagerhelpers import TestHelpers
 th = TestHelpers()
-from casatestuitils import plotutils
+from casatestutils import plotutils
 
 _myia = image()
 _myms = ms()
