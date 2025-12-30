@@ -449,9 +449,9 @@ def _get_imsize(width, height, dx, dy):
     # CAS-5410 Use private tools inside task scripts
     my_qa = quanta()
     ny = numpy.ceil((my_qa.convert(height, my_qa.getunit(dy))['value'] /
-                     my_qa.getvalue(dy)))
+                     my_qa.getvalue(dy)[0]))
     nx = numpy.ceil((my_qa.convert(width, my_qa.getunit(dx))['value'] /
-                     my_qa.getvalue(dx)))
+                     my_qa.getvalue(dx)[0]))
     casalog.post("- Map extent: [%s, %s]" % (my_qa.tos(width), my_qa.tos(height)))
     casalog.post("- Cell size: [%s, %s]" % (my_qa.tos(dx), my_qa.tos(dy)))
     casalog.post("Image pixel numbers to cover the extent: [%d, %d] (projected)" %
