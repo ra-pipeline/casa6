@@ -84,10 +84,9 @@ th = TestHelpers()
 from casatestutils import generate_weblog
 from casatestutils import add_to_dict
 from casatestutils import stats_dict
-#from casatestutils.stakeholder import almastktestutils
+from casatestutils.stakeholder import almastktestutils as astu
 # use local version of almastktestutils
 #sys.path.append('.')
-import almastktestutils as astu
 
 
 from casatools import ctsys, quanta, measures, image, vpmanager, calibrater, ms
