@@ -126,7 +126,7 @@ class test_tclean_base(unittest.TestCase):
         self.parallel = False
         if ParallelTaskHelper.isMPIEnabled():
             self.parallel = True
-        self.expdict_jsonfile = data_path+'test_stk_alma__multi_ebs_multi_pointings_pipeline_imaging_exp_dicts.json'
+        self.expdict_jsonfile = data_path+'test_stk_alma_multi_ebs_multi_pointings_pipeline_imaging_exp_dicts.json'
         self.refversion='6.6.6-17'
 
     def tearDown(self):
@@ -624,7 +624,7 @@ class Test_manyEBsMosaicCube(test_tclean_base):
  
             
 
-        vislist = [ '../data/2017.1.00271.S_' + x for x in self.mslist['2017.1.00271.S']] 
+        vislist = [ data_path+'2017.1.00271.S_' + x for x in self.mslist['2017.1.00271.S']] 
         vislistforweblog = [ '2017.1.00271.S_' + x for x in self.mslist['2017.1.00271.S']]
         scanlist = ['7,8,11,12,15,16,19,20,23,24', \
             '7,8,11,12,15,16,19,20,23,24,27', '7,8,11,12,15,16,19,20,23,24', \
