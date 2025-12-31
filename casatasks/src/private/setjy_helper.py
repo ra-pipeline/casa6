@@ -208,7 +208,7 @@ class ss_setjy_helper:
                 fh = freqs[0][0]+freqws[0][0]/2.
                 freqlist.append([float(fl),float(fh)])
               else:
-                freqlist.append([float(min(freqs)),float(max(freqs))])   
+                freqlist.append([float(numpy.min(freqs)),float(numpy.max(freqs))])
          
             framelist.append(measframes[fmeasref])
             freqlistraw.append(freqs.transpose()[0].tolist()) # data chanfreq list

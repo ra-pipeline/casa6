@@ -6,6 +6,7 @@ import shutil
 import pylab as pl
 import glob
 import re
+import numpy as np
 from scipy.stats import scoreatpercentile
 import scipy.special as spspec
 import scipy.signal as spsig
@@ -360,18 +361,20 @@ class simutil:
             toJyarcsec=1.
             toJypix=1.
         stats=ia.statistics(robust=True,verbose=False,list=False)
-        im_min=stats['min']*toJypix
         plarr=pl.zeros(1)
         badim=False
+        im_min=stats['min']*toJypix
         if type(im_min)==type([]) or type(im_min)==type(plarr):
             if len(im_min)<1: 
                 badim=True
                 im_min=0.
+        im_min = np.squeeze(im_min)
         im_max=stats['max']*toJypix
         if type(im_max)==type([]) or type(im_max)==type(plarr):
             if len(im_max)<1: 
                 badim=True
                 im_max=1.
+        im_max = np.squeeze(im_max)
         imsize=ia.shape()[0:2]
         reg1=rg.box([0,0],[imsize[0]*.25,imsize[1]*.25])
         stats=ia.statistics(region=reg1,verbose=False,list=False)
@@ -380,6 +383,7 @@ class simutil:
             if len(im_rms)==0: 
                 badim=True
                 im_rms=0.
+        im_rms = np.squeeze(im_rms)
         data_array=ia.getchunk([-1,-1,1,1],[-1,-1,1,1],[1],[],True,True,False)
         data_array=pl.array(data_array)
         tdata_array=pl.transpose(data_array)
