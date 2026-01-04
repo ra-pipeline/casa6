@@ -1107,6 +1107,12 @@ def filter_report(report, showonlyfail=True):
         ret += '\n' + msg
     return ret
 
+def convert_numpy_int(obj):
+    if isinstance(obj, np.integer):  # Check if the object is a numpy integer
+        return int(obj)  # Convert to standard Python int
+    raise TypeError(f'Object of type {type(obj)} is not JSON serializable')
+
+
 
 def save_dict_to_file(topkey, indict, outfilename, appendversion=True, outformat='JSON'):
     """ function that will save input Python dictionaries to a JSON file (default)
@@ -1136,7 +1142,8 @@ def save_dict_to_file(topkey, indict, outfilename, appendversion=True, outformat
             pickle.dump(nestedDict, outf)
     elif outformat== 'JSON':
         with open(outfilename+casaversion+'.json', 'w') as outf:
-            json.dump(nestedDict, outf)
+            # ensure np.int64 is converted to int
+            json.dump(nestedDict, outf, default=convert_numpy_int)
     else:
         print("no saving with format:", outformat)
 
