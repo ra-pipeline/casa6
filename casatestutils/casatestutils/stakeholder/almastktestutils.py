@@ -1108,7 +1108,7 @@ def filter_report(report, showonlyfail=True):
     return ret
 
 def convert_numpy_int(obj):
-    if isinstance(obj, np.integer):  # Check if the object is a numpy integer
+    if isinstance(obj, numpy.integer):  # Check if the object is a numpy integer
         return int(obj)  # Convert to standard Python int
     raise TypeError(f'Object of type {type(obj)} is not JSON serializable')
 
