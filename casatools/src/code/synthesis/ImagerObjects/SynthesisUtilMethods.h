@@ -207,35 +207,35 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
   };
 
-class SynthesisParams
-{
-public:
-  SynthesisParams(){};
-  virtual ~SynthesisParams(){};
-  ///As there is no state to copy
-  virtual SynthesisParams& operator= (const SynthesisParams& /*other*/){ return *this;};
-  virtual void fromRecord(const casacore::Record &inrec)=0;
-  virtual void setDefaults()=0;
-  virtual casacore::String verify()const =0 ;
-  virtual casacore::Record toRecord() const =0;
-protected:
-  // All return strings are error messages. Null if valid.
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::String& val) const ;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Int& val) const ;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Float& val) const;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Bool& val) const ;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<casacore::Int>& val) const;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<casacore::Float>& val) const ;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<casacore::String>& val) const ;
-  casacore::String stringToQuantity(casacore::String instr, casacore::Quantity& qa) const;
-  casacore::String stringToMDirection(casacore::String instr, casacore::MDirection& md) const ;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Quantity& val) const;
-  casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::MDirection& val) const ;
-  // Others..
-  casacore::String MDirectionToString(casacore::MDirection val) const;
-  casacore::String QuantityToString(casacore::Quantity val) const;
-  casacore::String recordQMToString(const casacore::Record &rec) const ;
-};
+  class SynthesisParams
+  {
+  public:
+    SynthesisParams(){};
+    virtual ~SynthesisParams(){};
+    ///As there is no state to copy
+    virtual SynthesisParams& operator= (const SynthesisParams& /*other*/){ return *this;};
+    virtual void fromRecord(const casacore::Record &inrec)=0;
+    virtual void setDefaults()=0;
+    virtual casacore::String verify()const =0 ;
+    virtual casacore::Record toRecord() const =0;
+  protected:
+    // All return strings are error messages. Null if valid.
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::String& val) const ;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Int& val) const ;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Float& val) const;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Bool& val) const ;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<casacore::Int>& val) const;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<casacore::Float>& val) const ;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<casacore::String>& val) const ;
+    casacore::String stringToQuantity(casacore::String instr, casacore::Quantity& qa) const;
+    casacore::String stringToMDirection(casacore::String instr, casacore::MDirection& md) const ;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Quantity& val) const;
+    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::MDirection& val) const ;
+    // Others..
+    casacore::String MDirectionToString(casacore::MDirection val) const;
+    casacore::String QuantityToString(casacore::Quantity val) const;
+    casacore::String recordQMToString(const casacore::Record &rec) const ;
+  };
 
   class SynthesisParamsSelect : public SynthesisParams
 {
@@ -263,102 +263,108 @@ public:
 
 
  
-  class SynthesisParamsImage: public SynthesisParams
-{
-public:
+  class SynthesisParamsImage: public SynthesisParams {
+  public:
 
-  SynthesisParamsImage();
-  ~SynthesisParamsImage();
+    SynthesisParamsImage();
+    ~SynthesisParamsImage();
 
-  void fromRecord(const casacore::Record &inrec);
-  void setDefaults();
+    void fromRecord(const casacore::Record &inrec) override;
+    void fromRecord(const casacore::Record &inrec, const casacore::Bool isSingledish); 
+    void setDefaults();
 
-  //need to explicitly declare an = operator if private variables contains arrays
-  SynthesisParamsImage& operator=(const SynthesisParamsImage& other);
+    //need to explicitly declare an = operator if private variables contains arrays
+    SynthesisParamsImage& operator=(const SynthesisParamsImage& other);
   
-  casacore::String verify() const;
-  casacore::Record toRecord()const ;
+    casacore::String verify() const override;
+    casacore::String verify(const casacore::Bool isSingledish) const;
+    casacore::Record toRecord()const ;
 
   
   // Generate casacore::Coordinate System 
   casacore::CoordinateSystem buildCoordinateSystem(ROVisibilityIterator* rvi);
 
-  casacore::CoordinateSystem buildCoordinateSystem(vi::VisibilityIterator2& vi2, const std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Int> > >& chansel,  casacore::Block<const casacore::MeasurementSet *> mss);
+    casacore::CoordinateSystem buildCoordinateSystem(vi::VisibilityIterator2& vi2,
+               const std::map<casacore::Int, std::map<casacore::Int,
+               casacore::Vector<casacore::Int> > >& chansel,
+               casacore::Block<const casacore::MeasurementSet *> mss);
 
  
-  casacore::CoordinateSystem buildCoordinateSystemCore(casacore::MeasurementSet& msobj, 
-					     casacore::Vector<casacore::Int> spwids, casacore::Int fld, 
-					     casacore::Double freqmin, casacore::Double freqmax, 
-                                             casacore::Double datafstart, casacore::Double datafend);
+    casacore::CoordinateSystem buildCoordinateSystemCore(casacore::MeasurementSet& msobj, 
+               casacore::Vector<casacore::Int> spwids, casacore::Int fld, 
+               casacore::Double freqmin, casacore::Double freqmax, 
+               casacore::Double datafstart, casacore::Double datafend);
 
-  casacore::Vector<casacore::Int> decideNPolPlanes(const casacore::String& stokes) const;
-  casacore::IPosition shp() const;
-  casacore::Bool getImFreq(casacore::Vector<casacore::Double>& ChanFreq, casacore::Vector<casacore::Double>& ChanWidth, 
-		 casacore::Double& refPix, casacore::String& specmode,
-		 const casacore::MEpoch& obsEpoch, const casacore::MPosition& obsPosition,
-		 const casacore::Vector<casacore::Double>& dataChanFreqs, const casacore::Vector<casacore::Double>& dataFreqRes,
-		 const casacore::MFrequency::Types& dataFrame, const casacore::Quantity& qrestfreq, 
-		 const casacore::Double& freqmin, const casacore::Double& freqmax,
-		 const casacore::MDirection& phaseCenter );
-  casacore::Double getCubeImageStartFreq();
-  casacore::String findSpecMode(const casacore::String& mode) const;
-  casacore::String MDopToVelString(casacore::Record &rec);
-  casacore::Record getcsys() const;
-  // check consistency of image parameters when csys record exists and update 
-  // accordingly based on csys record 
-  casacore::Record updateParams(const casacore::Record &impar);
-  //get the moving source direction in frame requested
-  casacore::MDirection getMovingSourceDir(const casacore::MeasurementSet& ms, const casacore::MEpoch& refEp, const casacore::MPosition& refpos, const casacore::MDirection::Types outframe);
+    casacore::Vector<casacore::Int> decideNPolPlanes(const casacore::String& stokes) const;
+    casacore::IPosition shp() const;
+    casacore::Bool getImFreq(casacore::Vector<casacore::Double>& ChanFreq, casacore::Vector<casacore::Double>& ChanWidth, 
+               casacore::Double& refPix, casacore::String& specmode,
+               const casacore::MEpoch& obsEpoch, const casacore::MPosition& obsPosition,
+               const casacore::Vector<casacore::Double>& dataChanFreqs,
+               const casacore::Vector<casacore::Double>& dataFreqRes,
+               const casacore::MFrequency::Types& dataFrame,
+               const casacore::Quantity& qrestfreq, 
+               const casacore::Double& freqmin, const casacore::Double& freqmax,
+               const casacore::MDirection& phaseCenter);
+    casacore::Double getCubeImageStartFreq();
+    casacore::String findSpecMode(const casacore::String& mode) const;
+    casacore::String MDopToVelString(casacore::Record &rec);
+    casacore::Record getcsys() const;
+    // check consistency of image parameters when csys record exists and update 
+    // accordingly based on csys record 
+    casacore::Record updateParams(const casacore::Record &impar);
+    //get the moving source direction in frame requested
+    casacore::MDirection getMovingSourceDir(const casacore::MeasurementSet& ms,
+               const casacore::MEpoch& refEp, const casacore::MPosition& refpos,
+               const casacore::MDirection::Types outframe);
   
-  // Sky coordinates
-  casacore::String imageName, stokes;
-  casacore::Vector<casacore::String> startModel;
-  casacore::Vector<casacore::Int> imsize;
-  casacore::Vector<casacore::Quantity> cellsize;
-  casacore::Projection projection;
-  casacore::Bool useNCP;
-  casacore::MDirection phaseCenter;
-  casacore::Int phaseCenterFieldId;
-  casacore::MPosition obslocation;
+    // Sky coordinates
+    casacore::String imageName, stokes;
+    casacore::Vector<casacore::String> startModel;
+    casacore::Vector<casacore::Int> imsize;
+    casacore::Vector<casacore::Quantity> cellsize;
+    casacore::Projection projection;
+    casacore::Bool useNCP;
+    casacore::MDirection phaseCenter;
+    casacore::Int phaseCenterFieldId;
+    casacore::MPosition obslocation;
   
-  // Stokes info
-  casacore::Bool pseudoi;
+    // Stokes info
+    casacore::Bool pseudoi;
 
-  // Spectral coordinates ( TT : Add other params here  )
-  casacore::Int nchan, nTaylorTerms, chanStart, chanStep;
-  casacore::Quantity freqStart, freqStep, refFreq, velStart, velStep;
-  casacore::MFrequency::Types freqFrame;
-  casacore::MFrequency mFreqStart, mFreqStep;
-  casacore::MRadialVelocity mVelStart, mVelStep;
-  casacore::Vector<casacore::Quantity> restFreq;
-  casacore::String start, step, frame, veltype, mode, reffreq, sysvel, sysvelframe;
-  casacore::Quantity sysvelvalue;
+    // Spectral coordinates ( TT : Add other params here  )
+    casacore::Int nchan, nTaylorTerms, chanStart, chanStep;
+    casacore::Quantity freqStart, freqStep, refFreq, velStart, velStep;
+    casacore::MFrequency::Types freqFrame;
+    casacore::MFrequency mFreqStart, mFreqStep;
+    casacore::MRadialVelocity mVelStart, mVelStep;
+    casacore::Vector<casacore::Quantity> restFreq;
+    casacore::String start, step, frame, veltype, mode, reffreq, sysvel, sysvelframe;
+    casacore::Quantity sysvelvalue;
   
-  // private variable to store ref frame defined in casacore::Quantity or casacore::Measure 
-  // in start or step parameters and veltype from measure (e.g. casacore::MDoppler)
-  casacore::String qmframe, mveltype;
-  casacore::String tststr;
-  // for holding quantity or measure records
-  casacore::Record startRecord, stepRecord, reffreqRecord, sysvelRecord, restfreqRecord;
-  // optional coordsys record
-  casacore::Record csysRecord, csys;
-  casacore::Vector<casacore::Int> imshape;
+    // private variable to store ref frame defined in casacore::Quantity or casacore::Measure 
+    // in start or step parameters and veltype from measure (e.g. casacore::MDoppler)
+    casacore::String qmframe, mveltype;
+    casacore::String tststr;
+    // for holding quantity or measure records
+    casacore::Record startRecord, stepRecord, reffreqRecord, sysvelRecord, restfreqRecord;
+    // optional coordsys record
+    casacore::Record csysRecord, csys;
+    casacore::Vector<casacore::Int> imshape;
 
-  //freqframe coversion?
-  casacore::Bool freqFrameValid;
+    //freqframe coversion?
+    casacore::Bool freqFrameValid;
 
-  casacore::Bool overwrite;
+    casacore::Bool overwrite;
 
-  casacore::String deconvolver;
-  //moving source
-  // Moving phase center ? 
-  casacore::Quantity distance;
-  casacore::MDirection trackDir;
-  casacore::Bool trackSource;
-  casacore::String movingSource;
-  
-
-};
+    casacore::String deconvolver;
+    //moving source
+    // Moving phase center ? 
+    casacore::Quantity distance;
+    casacore::MDirection trackDir;
+    casacore::Bool trackSource;
+    casacore::String movingSource;
+  };
 
 
   class SynthesisParamsGrid: public SynthesisParams

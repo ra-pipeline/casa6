@@ -1467,12 +1467,11 @@ void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const String
                 << " (" << fixed << setprecision(6) << polFrameChangeTime.second() << " s)"
                 << " in: " << vb->msName();
 
-        LogOrigin logOrigin("","abortOnPolFrameChange()");
+        LogOrigin logOrigin("","abortOnPolFrameChange()", WHERE);
         LogIO logger(logOrigin);
         logger << msg.str() << LogIO::SEVERE << LogIO::POST;
 
         // Abort
-        logger.sourceLocation(WHERE);
         logger << "Polarization Frame must not change" << LogIO::EXCEPTION;
     };
 }
@@ -1658,7 +1657,7 @@ Int SDGrid::getIndex(const MSPointingColumns& mspc, const Double& time,
 		     const Double& interval, const Int& antid) {
   //Int start=lastIndex_p;
   Int start=lastIndexPerAnt_p[antid];
-  Double tol=interval < 0.0 ? time*C::dbl_epsilon : interval/2.0;
+  Double tol=interval < 0.0 ? time*DBL_EPSILON : interval/2.0;
   // Search forwards
   Int nrows=mspc.time().nrow();
   for (Int i=start;i<nrows;i++) {
