@@ -107,15 +107,15 @@ class getantposalma_test(unittest.TestCase):
         Test inputs meet various constraints. All the exceptions are thrown
         without having queried the server
         """
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma()
         self.exception_verification(cm, "Parameter outfile must be specified")
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(hosts=["good.example.com"])
         self.exception_verification(cm, "Parameter outfile must be specified")
         outfile = "kyfjak.blah"
         Path(outfile).touch()
-        with self.assertRaises(RuntimeError) as cm: 
+        with self.assertRaises(RuntimeError) as cm:
             getantposalma(outfile=outfile, overwrite=False, hosts=["http://good.example.com"])
         self.exception_verification(
             cm,
@@ -124,10 +124,10 @@ class getantposalma_test(unittest.TestCase):
             "change the value of overwrite to True, or both."
         )
         os.remove(outfile)
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(outfile="myants.json", hosts=[])
         self.exception_verification(cm, "Parameter hosts must be specified")
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="1,2,3", hosts=["http://good.example.com"]
@@ -135,7 +135,7 @@ class getantposalma_test(unittest.TestCase):
         self.exception_verification(
             cm, "Parameter tw should contain exactly one comma that separates two times"
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d", tw="1,3",
                 hosts=["http://good.example.com"]
@@ -145,7 +145,7 @@ class getantposalma_test(unittest.TestCase):
             "Begin time 1 does not appear to have a valid format. The correct format "
             "is of the form YYYY-MM-DDThh:mm:ss."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="2023-04-15T17:15:22,3", hosts=["http://good.example.com"]
@@ -155,7 +155,7 @@ class getantposalma_test(unittest.TestCase):
             "End time 3 does not appear to have a valid format. The correct format "
             "is of the form YYYY-MM-DDThh:mm:ss."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="2023-04-15T17:15:22,2023-03-02T14:41:00",
@@ -166,7 +166,7 @@ class getantposalma_test(unittest.TestCase):
             "Parameter tw, start time (2023-04-15T17:15:22) must be less than end "
             "time (2023-03-02T14:41:00)."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 tw="2023-04-15T17:15:22,2023-04-15T17:15:22",
@@ -177,7 +177,7 @@ class getantposalma_test(unittest.TestCase):
             "Parameter tw, start time (2023-04-15T17:15:22) must be less than end "
             "time (2023-04-15T17:15:22)."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 snr=-1, hosts=["http://good.example.com"]
@@ -185,7 +185,7 @@ class getantposalma_test(unittest.TestCase):
         self.exception_verification(
             cm, "If a number, parameter snr (-1) must be non-negative."
         )
-        with self.assertRaises(ValueError) as cm: 
+        with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 hosts=["bogus./12?.example.com"]
@@ -194,7 +194,7 @@ class getantposalma_test(unittest.TestCase):
             cm,
             "Parameter hosts: bogus./12?.example.com is not a valid host expressed as a URL."
         )
-        with self.assertRaises(RuntimeError) as cm: 
+        with self.assertRaises(RuntimeError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
                 hosts=["http://www.bogus.edu"]
@@ -203,16 +203,26 @@ class getantposalma_test(unittest.TestCase):
             cm,
             "All URLs failed to return an antenna position list."
         )
+        with self.assertRaises(AssertionError) as cm:
+            getantposalma(
+                outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
+                hosts=["http://www.bogus.edu"], firstintegration=7
+            )
+        self.exception_verification(
+            cm,
+            "{'firstintegration': ['must be of cBool type']}"
+        )
 
 
     def test_json_file_writing(self):
         """Test successful writing of json file of antenna positions"""
         hosts = [self.hostname]
+        firstintegration = False
         for snr in ("default", 5):
             self._query_server(
                 lambda: getantposalma(
                     self.outfile, asdm="uid://A002/X10ac6bc/X896d",
-                    hosts=hosts, snr=snr
+                    hosts=hosts, snr=snr, firstintegration=firstintegration
                 )
             )
             self.assertTrue(os.path.exists(self.outfile))
@@ -248,6 +258,9 @@ class getantposalma_test(unittest.TestCase):
                 )
             else:
                 self.assertEqual(md["snr"], 5, "Wrong value for snr")
+            self.assertEqual(
+                md["firstIntegration"], firstintegration, "Incorrect metadata firstintegraton"
+            )
             self.assertEqual(
                 md["caltype"], "ALMA antenna positions", "Incorrect metadata caltype"
             )
