@@ -173,6 +173,15 @@ void ROCTMainColumns::cycles(Array<Float>& cy) {
   // Reshape cy to match phase
   cy.resize(nph);
   cy.set(0.0);  // assume all on zeroth cycle to start
+
+  // Don't bother to count cycles if less than 2 phases in the time-series!
+  //  (Effectively, we assume zeroth cycle (in cy) for the single phase.)
+  //  (In practice, spw phases may not be in the first cycle, so results
+  //   in this case may not be optimal.  This is not avoidable.)
+  if (nph(2)<2) return;
+
+  // There is at least 2 phases in the time-series; we must detect cycles!
+
   Cube<Float> cyC(cy);
 
   // Reference to phase slices for differencing
@@ -197,7 +206,6 @@ void ROCTMainColumns::cycles(Array<Float>& cy) {
 
   Float TWOPI(Float(2*M_PI));
   Vector<Int> ii(ndph); indgen(ii);   // A vector of indices which we will mask below
-  Int iant(this->antenna1()(0));
   for (Int ich=0; ich<nph[1]; ++ich) {
     for (Int ipol=0; ipol<nph[0]; ++ipol) {
 

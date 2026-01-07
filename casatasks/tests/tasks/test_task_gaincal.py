@@ -1266,6 +1266,7 @@ class gaincal_interpPD_tests(unittest.TestCase):
                     interp=['nearestPD'],
                     spwmap=[[0]*6])
         
+        # Extract info from caltable for testing
         ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
 
         # mean of all phases should be within 0.002deg, rms < 0.25deg 
@@ -1283,6 +1284,7 @@ class gaincal_interpPD_tests(unittest.TestCase):
                     interp=['nearestPD'],
                     spwmap=[[1]*6])
 
+        # Extract info from caltable for testing
         ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
 
         # mean of all Y phases should be within 0.01deg, rms < 0.25deg 
@@ -1309,6 +1311,7 @@ class gaincal_interpPD_tests(unittest.TestCase):
                     interp=['nearestPD'],
                     spwmap=[[3]*6])
         
+        # Extract info from caltable for testing
         ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
 
         # mean of all phases EXCEPT ant=3 should be
@@ -1330,6 +1333,58 @@ class gaincal_interpPD_tests(unittest.TestCase):
         self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==5]),  79.3142,delta=0.002)
         self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==5]), -79.2761,delta=0.02)
 
+    def test_linearPD_unflagged_timeINdep_combspw(self):
+        
+        #print('test_linearPD_unflagged_timeINdep_combspw')
+
+        # get solution for combined spw='0,1', only in first timestamp
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0,1',
+                    timerange='<2025/06/27/09:10:15',
+                    combine='spw',
+                    solint='inf',refant='9',smodel=[1,0,0,0])
+
+        # incremental gaincal w/ spwmap=[0]*6 (i.e., combined 0,1 solution from above)
+        # using 'linearPD', which will behave like 'nearestPD' for single solution from above
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['linearPD'],
+                    spwmap=[[0]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # Extract first phases (in time) for spw pairs (all non refant=9) for testing for zero-ish-ness
+        #  (pre-applied phase was from first timestamp)
+        pha01X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2)]
+        pha01Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2)]
+        pha23X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2,4)]
+        pha23Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2,4)]
+        pha45X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(4,6)]
+        pha45Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(4,6)]
+
+        # We expect residual phase in spws 0,1 to be very nearest zero because applied phase originated
+        #  in the combination of these spws (partially correlated noise)
+        self.assertAlmostEqual(np.mean(pha01X),0.0,delta=0.001)
+        self.assertAlmostEqual(np.mean(pha01Y),0.0,delta=0.001)
+        self.assertLess(np.std(pha01X),0.05)
+        self.assertLess(np.std(pha01Y),0.05)
+
+        # We expect mean residual phase in spws 2,3 to be near zero, but not quite as tight, 
+        #  since noise from 0,1 combination is modestly magnified by freq ratio (1.17)
+        self.assertAlmostEqual(np.mean(pha23X),0.0,delta=0.1)
+        self.assertAlmostEqual(np.mean(pha23Y),0.0,delta=0.1)
+        self.assertLess(np.std(pha23X),0.1)
+        self.assertLess(np.std(pha23Y),0.1)
+
+        # We expect mean residual phase in spws 4,5 to be near zero, but even less tight, 
+        #  since noise from 0,1 combination is even more magnified by freq ratio (2.62)
+        self.assertAlmostEqual(np.mean(pha45X),0.0,delta=0.2)
+        self.assertAlmostEqual(np.mean(pha45Y),0.0,delta=0.2)
+        self.assertLess(np.std(pha45X),0.2)
+        self.assertLess(np.std(pha45Y),0.2)
+        
+        
     def test_linearPD_unflagged_int_combspw(self):
 
         #print('test_nearestPD_unflagged_int_combspw')
@@ -1348,6 +1403,7 @@ class gaincal_interpPD_tests(unittest.TestCase):
                     interp=['linearPD'],
                     spwmap=[[0]*6])
 
+        # Extract info from caltable for testing
         ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
 
         # mean of all phases should be zero
@@ -1375,6 +1431,7 @@ class gaincal_interpPD_tests(unittest.TestCase):
                     interp=['linearPD'],
                     spwmap=[[0]*6])
 
+        # Extract info from caltable for testing
         ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
 
         # mean of all phases should be zero
@@ -1431,6 +1488,7 @@ class gaincal_interpPD_tests(unittest.TestCase):
                     spwmap=[[1]*6])
         
 
+        # Extract info from caltable for testing
         ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
         
         # mean of all phases for ant=3 should be as follows (per pol,spw):
