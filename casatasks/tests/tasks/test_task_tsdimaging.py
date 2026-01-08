@@ -356,7 +356,7 @@ class sdimaging_unittest_base(unittest.TestCase, sdimaging_standard_paramset):
 #     imsize=[75,75]
 #     cell=['3.0arcmin','3.0arcmin']
 #     gridfunction='PB'
-#     minweight0 = 0.
+#     minweight0 = 0. 
     statsinteg = {'blc': numpy.array([0, 0, 0, 0], dtype=numpy.int32),
                   'blcf': '17:32:18.690, +57.37.28.536, I, 1.42064e+09Hz',
                   'max': numpy.array([0.6109162]),
