@@ -151,6 +151,16 @@
             "comment":""
         },
         {
+            "testScript":"test_stk_alma_multi_ebs_multi_pointings_pipeline_imaging",
+            "testType":"stakeholder",
+            "maintainer":"Takahiro Tsutsumi",
+            "maintainerEmail":"ttsutsum@nrao.edu",
+            "testOptions":["mpi"],
+            "testGroup":["stakeholder"],
+            "timeout":7200,
+            "comment":""
+        },
+        {
             "testScript":"test_stk_sd_Ephemeris",
             "testType":"stakeholder",
             "maintainer":"Kshitiz Mallick",
