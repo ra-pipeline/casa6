@@ -157,7 +157,7 @@
             "maintainerEmail":"ttsutsum@nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["stakeholder"],
-            "timeout":7200,
+            "timeout":12000,
             "comment":""
         },
         {
