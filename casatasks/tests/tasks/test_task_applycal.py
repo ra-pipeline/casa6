@@ -767,6 +767,25 @@ class applycal_test(unittest.TestCase):
 
         self.assertTrue(np.isclose(datamean, 0.40936784517874114+0.010518063253447309j))
 
+    def test_parang_bwg(self):
+        '''
+            test_parang
+            -------------
+
+            Check that the parallactic angle correction is applied for beam
+            waveguide antennas if parang = True
+        '''
+
+        # Change mount types for the first two antennas
+        tb.open(datacopy + '/ANTENNA', nomodify=False)
+        tb.putcell('MOUNT', 0, 'ALT-AZ+BWG-R')
+        tb.putcell('MOUNT', 1, 'ALT-AZ+BWG-L')
+        tb.close()
+        applycal(vis=datacopy, gaintable=[gCal], parang=True)
+        datamean = np.mean(getparam(datacopy, 'CORRECTED_DATA'))
+
+        self.assertTrue(np.isclose(datamean, 0.22048496261416922+0.003662678767827333j))
+
     def test_calflag(self):
         '''
             test_calflag

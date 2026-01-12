@@ -37,11 +37,7 @@
 #include <asdmIDLTypesC.h>
 #endif
 
-#ifndef WITHOUT_BOOST
-#include <boost/regex.hpp>
-#else
 #include <regex>
-#endif
 
 #include <alma/ASDM/StringTokenizer.h>
 #include <alma/ASDM/InvalidArgumentException.h>
@@ -257,11 +253,7 @@ protected:
 	TagType* type;
 
  private:
-#ifndef WITHOUT_BOOST
-	static boost::regex tagSyntax;
-#else
 	static std::regex tagSyntax;
-#endif
 };
 
 // End namespace asdm
