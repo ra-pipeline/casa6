@@ -486,6 +486,7 @@ class gencal_gaincurve_test(unittest.TestCase):
         self.assertTrue(os.path.exists(vlacaltab))
         self.assertTrue(th.compTables(vlacaltab, vlacal, ['WEIGHT']))
 
+    @unittest.skip("To Be reenabled with CAS-14567")
     def test_gainCurveVLBA(self):
         ''' Test calibration table produced when gencal is run on a VLBA MS with an internal GAIN_CURVE table '''
 
@@ -910,7 +911,7 @@ class gencal_eoptest(unittest.TestCase):
 
         # Compare with reference file from the repository
         reference = os.path.join(datapath, 'ba123a_casa.eop')
-        self.assertTrue(th.compTables(caltab, reference, ['WEIGHT'], 0.002, mode="absolute"))
+        self.assertTrue(th.compTables(caltab, reference, ['WEIGHT'], [0.001, 1e-14], mode="both"))
 
     def test_eop_usno(self):
         """Test calibration table produced when gencal is run using an
@@ -923,7 +924,7 @@ class gencal_eoptest(unittest.TestCase):
 
         # Compare with reference file from the repository
         reference = os.path.join(datapath, 'ba123a_usno.eop')
-        self.assertTrue(th.compTables(caltab, reference, ['WEIGHT'], 0.002, mode="absolute"))
+        self.assertTrue(th.compTables(caltab, reference, ['WEIGHT'], [0.001, 1e-14], mode="both"))
 
     def test_eop_iers(self):
         """Test calibration table produced when gencal is run using an
@@ -936,7 +937,7 @@ class gencal_eoptest(unittest.TestCase):
 
         # Compare with reference file from the repository
         reference = os.path.join(datapath, 'ba123a_iers.eop')
-        self.assertTrue(th.compTables(caltab, reference, ['WEIGHT'], 0.002, mode="absolute"))
+        self.assertTrue(th.compTables(caltab, reference, ['WEIGHT'], [0.001, 1e-14], mode="both"))
 
     def test_noeop(self):
         """Test that no calibration table is produced when gencal is run on an

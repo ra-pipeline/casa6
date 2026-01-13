@@ -16,7 +16,6 @@
 
 #ifndef WITHOUT_BOOST
 #include "boost/filesystem/operations.hpp"
-#include <boost/regex.hpp>
 #endif
 
 #include <alma/ASDMBinaries/SDMDataObjectParser.h>

@@ -223,8 +223,8 @@ def _imregrid_to_new_ref_frame(
     )
     angle = csys.convertdirection(newrefcode)
     myqa = quanta()
-    mysin = myqa.getvalue(myqa.sin(angle))
-    mycos = myqa.getvalue(myqa.cos(angle))
+    mysin = myqa.getvalue(myqa.sin(angle))[0]
+    mycos = myqa.getvalue(myqa.cos(angle))[0]
     xnew = 0
     ynew = 0
     for xx in [-centerpix[0], centerpix[0]]:

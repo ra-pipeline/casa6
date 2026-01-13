@@ -53,7 +53,8 @@ datapath_nep = ctsys_resolve(os.path.join(datadir, 'nep2-shrunk.ms'))
 datapath_mms = ctsys_resolve(
     os.path.join(datadir, 'uid___X02_X3d737_X1_01_small.mms')
 )
-
+datapath_field_change = ctsys_resolve(os.path.join(datadir, 'split11.ms'))
+field_change_out = "phaseshift11.ms"
 
 def change_perms(path):
     os.chmod(path, 0o777)
@@ -1134,6 +1135,10 @@ class phaseshift_multi_phasecenter_test(phaseshift_base_checks):
         if os.path.exists(self.outputvis):
             shutil.rmtree(self.outputvis)
 
+        if os.path.exists(field_change_out):
+            shutil.rmtree(field_change_out)
+
+
     def get_col_for_field(self, vis, field, ddi, col_name='DATA',):
         """
         Get the visibilities from a data column (specified in param 'col_name'),
@@ -1262,6 +1267,13 @@ class phaseshift_multi_phasecenter_test(phaseshift_base_checks):
         for ddi in self.relevant_ddis_multifield:
             self.check_field_unchanged(datacopy, self.outputvis, ddi=ddi,
                                        field='0')
+    def test_fix_transition_from_shifted_field_to_field_with_no_shift(self):
+        """CAS-14633"""
+        # successful completion indicates the test has passed
+        phaseshift(
+            vis=datapath_field_change, outputvis=field_change_out,
+            phasecenter={'0': 'ICRS 1h27m38.337s +5d25m38.886s'}
+        )
 
 
 if __name__ == '__main__':
