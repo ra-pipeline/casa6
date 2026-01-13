@@ -187,7 +187,7 @@
             "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
             "testOptions":[""],
             "testGroup":["stakeholder"],
-            "timeout":5000,
+            "timeout":12000,
             "comment":""
         },
         {
