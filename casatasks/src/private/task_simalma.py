@@ -1137,6 +1137,8 @@ def simalma(
 
                 if not dryrun:
                     tsdimaging(**task_param)
+                    tsdimaging_img_name = f"{task_param['outfile']}.image"
+                    os.rename(tsdimaging_img_name, task_param['outfile'])
                 #del task_param
                 # TODO: scale TP image
                 
