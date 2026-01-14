@@ -203,6 +203,15 @@ class getantposalma_test(unittest.TestCase):
             cm,
             "All URLs failed to return an antenna position list."
         )
+        with self.assertRaises(AssertionError) as cm:
+            getantposalma(
+                outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
+                hosts=["http://www.bogus.edu"], firstintegration=7
+            )
+        self.exception_verification(
+            cm,
+            "{'firstintegration': ['must be of cBool type']}"
+        )
         with self.assertRaises(ValueError) as cm:
             getantposalma(
                 outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
@@ -224,11 +233,12 @@ class getantposalma_test(unittest.TestCase):
     def test_json_file_writing(self):
         """Test successful writing of json file of antenna positions"""
         hosts = [self.hostname]
+        firstintegration = False
         for snr in ("default", 5):
             self._query_server(
                 lambda: getantposalma(
                     self.outfile, asdm="uid://A002/X10ac6bc/X896d",
-                    hosts=hosts, snr=snr
+                    hosts=hosts, snr=snr, firstintegration=firstintegration
                 )
             )
             self.assertTrue(os.path.exists(self.outfile))
@@ -264,6 +274,9 @@ class getantposalma_test(unittest.TestCase):
                 )
             else:
                 self.assertEqual(md["snr"], 5, "Wrong value for snr")
+            self.assertEqual(
+                md["firstIntegration"], firstintegration, "Incorrect metadata firstintegraton"
+            )
             self.assertEqual(
                 md["caltype"], "ALMA antenna positions", "Incorrect metadata caltype"
             )
