@@ -1,0 +1,26 @@
+<casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+<task type="function" name="getjyperkalma" category="single dish">
+
+  <shortdescription>A new task dedicated to Jy/K calibration</shortdescription>
+  <description>
+    This task refers environment variable by default to get the URL for DB append
+    has a parameter to provide backup (not primary) URL for query.
+  </description>
+  <input>
+    <param type="string" name="message">
+      <shortdescription>Extra message to print</shortdescription>
+      <description>Extra message to append to \"Hello World\"</description>
+      <value></value>
+    </param>
+    <constraints>
+    </constraints>
+  </input>
+
+  <returns type="void"/>
+
+  <example>
+  </example>
+</task>
+
+</casaxml>
