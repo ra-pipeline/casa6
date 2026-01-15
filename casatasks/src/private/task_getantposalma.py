@@ -4,6 +4,7 @@ import certifi
 from datetime import datetime
 import json, os, shutil
 import ssl
+import time
 from urllib import request
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
@@ -36,7 +37,7 @@ def _query(url):
 
 def getantposalma(
     outfile='', overwrite=False, asdm='', tw='', snr="default", search='both_latest',
-    hosts=['tbd1.alma.cl', 'tbd2.alma.cl'], firstintegration=True
+    hosts=['tbd1.alma.cl', 'tbd2.alma.cl'], firstintegration=True, nretry=0, rdelay=3.0
 ):
     r"""
 Retrieve antenna positions by querying ALMA web service.
@@ -274,20 +275,44 @@ firstintegration (bool=True) - Exclude first integration measurements in the res
     if type(firstintegration) is not bool:
         raise ValueError("Parameter firstintegration must be a boolean")
     parms['firstIntegration'] = firstintegration
+    if nretry >= 0:
+        if nretry > 0:
+            if rdelay <= 0.0:
+                raise ValueError(f"If nretry > 0, rdelay (={rdelay}) must be positive.")
+            elif rdelay < 0.5:
+                casalog.post(
+                    "Warning: rdelay is set to less than 0.5 seconds. Setting to 0.5 seconds to avoid DoS attacks.",
+                    "WARN"
+                )
+                rdelay = 0.5
+    else:
+        raise ValueError(f"Parameter nretry (={nretry}) must be non-negative.")
+    md['nretry'] = nretry
+    md['rdelay'] = rdelay
     qs = f"?{urlencode(parms)}"
     md.update(parms)
     antpos = None
-    for h in hosts:
-        if not _is_valid_url_host(h):
-            raise ValueError(
-                f'Parameter hosts: {h} is not a valid host expressed as a URL.'
+    ntry = nretry + 1
+    for i in range(ntry):
+        if i > 0:
+            time.sleep(rdelay)
+            casalog.post(
+                f"Retry attempt {i} of {nretry} after waiting {rdelay} seconds...",
+                "NORMAL"
             )
-        url = f"{h}/{qs}"
-        casalog.post(f"Trying {url} ...", "NORMAL")
-        antpos = _query(url)
+        for h in hosts:
+            if not _is_valid_url_host(h):
+                raise ValueError(
+                    f'Parameter hosts: {h} is not a valid host expressed as a URL.'
+                )
+            url = f"{h}/{qs}"
+            casalog.post(f"Trying {url} ...", "NORMAL")
+            antpos = _query(url)
+            if antpos:
+                md["successful_url"] = url
+                antpos = json.loads(antpos)
+                break
         if antpos:
-            md["successful_url"] = url
-            antpos = json.loads(antpos)
             break
     if not antpos:
         raise RuntimeError("All URLs failed to return an antenna position list.")
