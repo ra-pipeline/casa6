@@ -1137,6 +1137,8 @@ def simalma(
 
                 if not dryrun:
                     tsdimaging(**task_param)
+                    tsdimaging_img_name = f"{task_param['outfile']}.image"
+                    os.rename(tsdimaging_img_name, task_param['outfile'])
                 #del task_param
                 # TODO: scale TP image
                 
@@ -1158,8 +1160,8 @@ def simalma(
                     imbeam = ia.restoringbeam()
                     ia.close()
                 bmsize = imbeam['major']
-                beam_area_ratio = qa.getvalue(qa.convert(bmsize, 'arcsec'))**2 \
-                                  / qa.getvalue(qa.convert(PB12sim, 'arcsec'))**2
+                beam_area_ratio = qa.getvalue(qa.convert(bmsize, 'arcsec'))[0]**2 \
+                                  / qa.getvalue(qa.convert(PB12sim, 'arcsec'))[0]**2
                 msg(" ",priority=v_priority)
                 msg("Scaling TP image intensity by beam area before and after gridding: %f" % beam_area_ratio)
                 task_param = dict(imagename=temp_out, mode='evalexpr',
