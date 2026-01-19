@@ -3,7 +3,6 @@ import csv
 import json
 import os
 import re
-from socket import timeout as socket_timeout
 import ssl
 import string
 from time import sleep
@@ -508,7 +507,7 @@ class JyPerKDatabaseClient():
                 + f'Error Message: URLError(Reason="{e.reason}")\n'
             casalog.post(msg)
             return {'status': 'URLError', 'err_msg': msg}
-        except socket_timeout as e:  # not connect
+        except TimeoutError as e:  # not connect
             msg = f'Failed to load URL: {url}\n' \
                 + f'Error Message: URLError(Reason="{e}")\n'
             casalog.post(msg)
