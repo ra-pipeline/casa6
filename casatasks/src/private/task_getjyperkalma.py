@@ -83,7 +83,7 @@ def getjyperkalma(
             pol = _convert_to_pol_selection(polspec=selection['pol'])
             _cb.specifycal(caltable=caltable, time='', spw=selection['spw'],
                         caltype='amp', antenna=selection['antenna'], pol=pol,
-                        parameter=param, infile='', uniform=uniform)
+                        parameter=param, infile='', uniform=None)
 
     except UserWarning as instance:
         casalog.post('*** UserWarning *** %s' % instance, 'WARN')
