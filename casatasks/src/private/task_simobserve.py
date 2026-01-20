@@ -27,6 +27,7 @@ def simobserve(
     thermalnoise=None,
     user_pwv=None, t_ground=None, t_sky=None, tau0=None, seed=None,
     leakage=None,
+    correlator=None,
     graphics=None,
     verbose=None, 
     overwrite=None
@@ -421,6 +422,23 @@ def simobserve(
         else:
             emsg = "Can't find antennalist"
             raise RuntimeError(emsg)
+        
+        if correlator:
+            if telescopename == 'ALMASD':
+                allowed_values = ['ACASpec','ACA']
+                if correlator not in allowed_values:
+                    emsg = f"correlator = {correlator} is not allowed for telescope = {telescopename}. Allowed values: {' '.join(allowed_values)}"
+                    raise RuntimeError(emsg)
+            elif telescopename == 'ALMA':
+                allowed_values = ['BLC','BLC_4x4bit']
+                if correlator not in allowed_values:
+                    emsg = f"correlator = {correlator} is not allowed for telescope = {telescopename}. Allowed values: {' '.join(allowed_values)}"
+                    raise RuntimeError(emsg)            
+            elif telescopename == 'ACA':
+                allowed_values = ['BLC_4x4bit','BLC','ACA']
+                if correlator not in allowed_values:
+                    emsg = f"correlator = {correlator} is not allowed for telescope = {telescopename}. Allowed values: {' '.join(allowed_values)}"
+                    raise RuntimeError(emsg)            
 
 
         # now we have an estimate of the psf from the antenna configuration, 
@@ -1282,13 +1300,14 @@ def simobserve(
 
             if telescopename not in knowntelescopes:
                 msg("thermal noise only works properly for ALMA/ACA, (E)VLA, and SMA",origin="simobserve",priority="warn")
-            eta_p, eta_s, eta_b, eta_t, eta_q, t_rx = util.noisetemp(telescope=telescopename,freq=model_specrefval)
+            eta_p, eta_s, eta_b, eta_t, eta_q, t_rx = util.noisetemp(telescope=telescopename,freq=model_specrefval,correlator=correlator)
 
             # antenna efficiency
             eta_a = eta_p * eta_s * eta_b * eta_t
             if verbose: 
                 msg('antenna efficiency    = '+str(eta_a), origin="simobserve")
                 msg('spillover efficiency  = '+str(eta_s), origin="simobserve")
+                msg('correlator name       = '+str(correlator), origin="simobserve")
                 msg('correlator efficiency = '+str(eta_q), origin="simobserve")
             # sensitivity constant
             scoeff = -1  #Force setting the default value, 1./sqrt(2.0)
