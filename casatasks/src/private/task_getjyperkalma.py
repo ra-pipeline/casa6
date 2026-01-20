@@ -14,12 +14,13 @@ def getjyperkalma(
     vis: str, #+
     caltable: str, #outfile #+
     spw: str = '*', #not need?
+    pol: int | None = None,
     infile: str | None = None, #csv? final resort +
     endpoint: str = 'asdm', #+
     timeout: int = 180, #+
     retry: int = 3, #+
     retry_wait_time: int = 5, #+
-    uniform: bool | None = None, #not need?
+    parameter: None=None, # not need?
     backup_hosts = [], #+
 ):
     """
