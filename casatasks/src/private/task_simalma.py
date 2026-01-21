@@ -19,6 +19,7 @@ def simalma(
     ptgfile=None,
     integration=None, direction=None, mapsize=None, 
     antennalist=None,
+    correlator=None,
     hourangle=None, 
     totaltime=None,
     ###
@@ -688,6 +689,7 @@ def simalma(
                 s="7m ACA array"
             else:
                 s="12m total power map"
+
                 
             if configtypes[i]!='ALMASD':
                 step += 1
@@ -702,6 +704,12 @@ def simalma(
 
                 obsmode_int = 'int'
                 ptgfile_int = fileroot+"/"+pref+".ptg.txt"
+
+                if isinstance( correlator, list):
+                    if len(correlator) > i:
+                        this_correlator = correlator[i]
+                    else:
+                        this_correlator=''
 
                 task_param = {}
                 task_param['project'] = project
@@ -730,6 +738,7 @@ def simalma(
                 task_param['sdantlist'] = ""
                 task_param['sdant'] = 0
                 task_param['thermalnoise'] = thermalnoise
+                task_param['correlator'] = this_correlator
                 task_param['user_pwv'] = pwv
                 task_param['t_ground'] = t_ground
                 task_param['leakage'] = leakage
@@ -891,6 +900,12 @@ def simalma(
                 ##tottime_tp = qa.tos(qa.convert(qa.quantity(totsec, "s"), iunit))
                 #tottime_tp = qa.tos(qa.quantity(totsec, "s"))
         
+            if isinstance( correlator, list):
+                if len(correlator) > nconfigs:
+                    this_correlator = correlator[-1]
+                else:
+                    this_correlator = ''
+
             task_param = {}
             task_param['project'] = project
             task_param['skymodel'] = skymodel
@@ -917,6 +932,7 @@ def simalma(
             task_param['sdantlist'] = antlist_tp
             task_param['sdant'] = tpantid
             task_param['thermalnoise'] = thermalnoise
+            task_param['correlator'] = this_correlator
             task_param['user_pwv'] = pwv
             task_param['t_ground'] = t_ground
             task_param['leakage'] = leakage
@@ -1137,6 +1153,8 @@ def simalma(
 
                 if not dryrun:
                     tsdimaging(**task_param)
+                    tsdimaging_img_name = f"{task_param['outfile']}.image"
+                    os.rename(tsdimaging_img_name, task_param['outfile'])
                 #del task_param
                 # TODO: scale TP image
                 
@@ -1158,8 +1176,8 @@ def simalma(
                     imbeam = ia.restoringbeam()
                     ia.close()
                 bmsize = imbeam['major']
-                beam_area_ratio = qa.getvalue(qa.convert(bmsize, 'arcsec'))**2 \
-                                  / qa.getvalue(qa.convert(PB12sim, 'arcsec'))**2
+                beam_area_ratio = qa.getvalue(qa.convert(bmsize, 'arcsec'))[0]**2 \
+                                  / qa.getvalue(qa.convert(PB12sim, 'arcsec'))[0]**2
                 msg(" ",priority=v_priority)
                 msg("Scaling TP image intensity by beam area before and after gridding: %f" % beam_area_ratio)
                 task_param = dict(imagename=temp_out, mode='evalexpr',
