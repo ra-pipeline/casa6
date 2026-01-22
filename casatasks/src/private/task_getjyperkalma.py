@@ -6,22 +6,22 @@ from casatasks import casalog
 from casatools import calibrater
 from . import correct_ant_posns as getantposns
 from .jyperk import gen_factor_via_web_api, JyPerKReader4File
-from .eop import generate_eop
 
 _cb = calibrater()
 
 def getjyperkalma(
-    vis: str, #+
-    caltable: str, #outfile #+
-    spw: str = '*', #not need?
-    pol: int | None = None,
-    infile: str | None = None, #csv? final resort +
-    endpoint: str = 'asdm', #+
+    vis = None,
+    caltable =None, #outfile #+
+    infile = 'None', #csv? final resort +
+    endpoint = 'asdm', #+
     timeout: int = 180, #+
     retry: int = 3, #+
     retry_wait_time: int = 5, #+
-    parameter: None=None, # not need?
+    #parameter: None=None, # not need?
+    spw = None, #not need?
+    pol = None,
     backup_hosts = [], #+
+    uniform = None,
 ):
     """
     Generate Jy/K calibration table.
@@ -77,13 +77,15 @@ def getjyperkalma(
             infile=infile,
             timeout=timeout,
             retry=retry,
-            retry_wait_time=retry_wait_time
+            retry_wait_time=retry_wait_time,
+            backup_hosts=backup_hosts
         )
         for selection, param in specifycal_input_list:
             pol = _convert_to_pol_selection(polspec=selection['pol'])
             _cb.specifycal(caltable=caltable, time='', spw=selection['spw'],
                         caltype='amp', antenna=selection['antenna'], pol=pol,
-                        parameter=param, infile='', uniform=None)
+                        parameter=param, infile='', uniform=uniform
+                        )
 
     except UserWarning as instance:
         casalog.post('*** UserWarning *** %s' % instance, 'WARN')
@@ -92,41 +94,39 @@ def getjyperkalma(
         _cb.close()
 
 
-# --------------------------------------------------------------------
 # Helpers
 # --------------------------------------------------------------------
 
 def _gen_specifycal_input(
-    vis: str,
-    spw: str,
-    infile: str | None,
-    endpoint: str,
-    timeout: int,
-    retry: int,
-    retry_wait_time: int,
+    vis = None,
+    spw = None,
+    infile = 'None',
+    endpoint = 'asdm',
+    timeout = 180,
+    retry = 3,
+    retry_wait_time = 5,
+    backup_hosts = [],
 ):
     """
     Yield (selection, parameter) pairs for specifycal.
     """
 
-    if infile:
-        reader = JyPerKReader4File(infile)
-        factors = reader.get()
-    else:
-        factors = gen_factor_via_web_api(
-            vis,
-            spw=spw,
-            endpoint=endpoint,
-            timeout=timeout,
-            retry=retry,
-            retry_wait_time=retry_wait_time,
-        )
+    factors = _get_jyperk_factors_with_fallback(
+        vis=vis,
+        spw=spw,
+        infile=infile,
+        endpoint=endpoint,
+        timeout=timeout,
+        retry=retry,
+        retry_wait_time=retry_wait_time,
+        backup_hosts=backup_hosts,
+    )
 
     vis_key = os.path.basename(vis)
     factors = _extract_valid_factor(factors, vis_key)
 
     if not factors:
-        raise RuntimeError("No Jy/K factors found for this MS")
+        raise RuntimeError("No valid Jy/K factors found for this MS")
 
     for factor in factors:
         selection = {
@@ -141,6 +141,102 @@ def _gen_specifycal_input(
 
         yield selection, param
 
+def _get_jyperk_factors_with_fallback(
+    vis,
+    spw,
+    infile,
+    endpoint,
+    timeout,
+    retry,
+    retry_wait_time,
+    backup_hosts,
+):
+    """
+    Query Jy/K factors in the following order:
+      1) JYPERKDB_URL environment variable (if set)
+      2) backup_hosts (temporarily overriding JYPERKDB_URL)
+      3) infile
+    """
+
+    if isinstance(backup_hosts, str):
+        backup_hosts = [backup_hosts]
+    elif backup_hosts is None:
+        backup_hosts = []
+
+    # Save original env state
+    original_env_url = os.environ.get("JYPERKDB_URL")
+
+    # Environment variable JYPERKDB_URL
+    if original_env_url:
+        casalog.post(
+            f"Trying Jy/K DB via JYPERKDB_URL={original_env_url}",
+            "INFO"
+        )
+        try:
+            factors = gen_factor_via_web_api(
+                vis,
+                spw=spw,
+                endpoint=endpoint,
+                timeout=timeout,
+                retry=retry,
+                retry_wait_time=retry_wait_time,
+            )
+            if factors:
+                return factors
+        except Exception as exc:
+            casalog.post(
+                f"Failed Jy/K DB via JYPERKDB_URL: {exc}",
+                "WARN"
+            )
+    else:
+        casalog.post(
+            f"Failed to access Jy/K DB via JYPERKDB_URL. Environment variable not available.",
+            "WARN"
+        )
+
+    # Backup hosts (override env temporarily)
+    for host in backup_hosts:
+        casalog.post(
+            f"Trying Jy/K DB backup host: {host}",
+            "INFO"
+        )
+        try:
+            os.environ["JYPERKDB_URL"] = host
+            factors = gen_factor_via_web_api(
+                vis,
+                spw=spw,
+                endpoint=endpoint,
+                timeout=timeout,
+                retry=retry,
+                retry_wait_time=retry_wait_time,
+            )
+            if factors:
+                return factors
+        except Exception as exc:
+            casalog.post(
+                f"Failed Jy/K DB backup host {host}: {exc}",
+                "WARN"
+            )
+        finally:
+            # Restore original env value
+            if original_env_url is not None:
+                os.environ["JYPERKDB_URL"] = original_env_url
+            else:
+                os.environ.pop("JYPERKDB_URL", None)
+
+    # Infile
+    if infile:
+        casalog.post(
+            f"Reading Jy/K factors from file: {infile}",
+            "INFO"
+        )
+        reader = JyPerKReader4File(infile)
+        return reader.get()
+
+    # Nothing worked
+    raise RuntimeError(
+        "No Jy/K factors available: JYPERKDB_URL, backup_hosts, and infile all failed"
+    )
 
 def _extract_valid_factor(factors, vis_key):
     """Filter factors belonging to this MS."""

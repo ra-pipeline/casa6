@@ -119,7 +119,7 @@
       <value/>
     </param>
 
-    <param name="parameter" type="doubleVec">
+    <!-- <param name="parameter" type="doubleVec">
       <shortdescription>The calibration values</shortdescription>
       <description>The calibration values
    
@@ -140,7 +140,7 @@
                         not be enumerated in the parameter list
       </description>
       <value/>
-    </param>
+    </param> -->
 
     <param name="backup_hosts" type="stringVec">
       <shortdescription>List of Jy/K DB Web API URLs</shortdescription>
@@ -155,6 +155,16 @@
           ]
       </description>
       <value/>
+    </param>
+
+    <param name="uniform" type="bool">
+      <shortdescription>Assume uniform calibration values across the array</shortdescription>
+      <description>Assume uniform calibration values across the array
+                       Subparameter of caltype='tsys'
+                        Default: True
+                        Options: True|False
+      </description>
+      <value>True</value>
     </param>
 
     <constraints>
