@@ -153,23 +153,18 @@ def _get_jyperk_factors_with_fallback(
 ):
     """
     Query Jy/K factors in the following order:
-      1) JYPERKDB_URL environment variable (if set)
-      2) backup_hosts (temporarily overriding JYPERKDB_URL)
+      1) JYPERKDB_URL (if available)
+      2) backup_hosts (explicit task-side base URLs)
       3) infile
     """
 
-    if isinstance(backup_hosts, str):
-        backup_hosts = [backup_hosts]
-    elif backup_hosts is None:
-        backup_hosts = []
-
-    # Save original env state
-    original_env_url = os.environ.get("JYPERKDB_URL")
-
-    # Environment variable JYPERKDB_URL
-    if original_env_url:
+    # --------------------------------------------------
+    # 1. Environment variable (read-only check)
+    # --------------------------------------------------
+    env_url = os.environ.get("JYPERKDB_URL")
+    if env_url:
         casalog.post(
-            f"Trying Jy/K DB via JYPERKDB_URL={original_env_url}",
+            f"Trying Jy/K DB via JYPERKDB_URL={env_url}",
             "INFO"
         )
         try:
@@ -190,41 +185,40 @@ def _get_jyperk_factors_with_fallback(
             )
     else:
         casalog.post(
-            f"Failed to access Jy/K DB via JYPERKDB_URL. Environment variable not available.",
-            "WARN"
-        )
-
-    # Backup hosts (override env temporarily)
-    for host in backup_hosts:
-        casalog.post(
-            f"Trying Jy/K DB backup host: {host}",
-            "INFO"
-        )
-        try:
-            os.environ["JYPERKDB_URL"] = host
-            factors = gen_factor_via_web_api(
-                vis,
-                spw=spw,
-                endpoint=endpoint,
-                timeout=timeout,
-                retry=retry,
-                retry_wait_time=retry_wait_time,
-            )
-            if factors:
-                return factors
-        except Exception as exc:
-            casalog.post(
-                f"Failed Jy/K DB backup host {host}: {exc}",
+                f"Failed Jy/K DB via JYPERKDB_URL.",
                 "WARN"
             )
-        finally:
-            # Restore original env value
-            if original_env_url is not None:
-                os.environ["JYPERKDB_URL"] = original_env_url
-            else:
-                os.environ.pop("JYPERKDB_URL", None)
 
-    # Infile
+    # --------------------------------------------------
+    # 2. Backup hosts (task-controlled base_url)
+    # --------------------------------------------------
+    if backup_hosts:
+        for host in backup_hosts:
+            casalog.post(
+                f"Trying Jy/K DB backup host: {host}",
+                "INFO"
+            )
+            try:
+                factors = gen_factor_via_web_api(
+                    vis,
+                    spw=spw,
+                    endpoint=endpoint,
+                    timeout=timeout,
+                    retry=retry,
+                    retry_wait_time=retry_wait_time,
+                    base_url=host,
+                )
+                if factors:
+                    return factors
+            except Exception as exc:
+                casalog.post(
+                    f"Failed Jy/K DB backup host {host}: {exc}",
+                    "WARN"
+                )
+
+    # --------------------------------------------------
+    # 3. Infile fallback
+    # --------------------------------------------------
     if infile:
         casalog.post(
             f"Reading Jy/K factors from file: {infile}",
@@ -233,7 +227,9 @@ def _get_jyperk_factors_with_fallback(
         reader = JyPerKReader4File(infile)
         return reader.get()
 
+    # --------------------------------------------------
     # Nothing worked
+    # --------------------------------------------------
     raise RuntimeError(
         "No Jy/K factors available: JYPERKDB_URL, backup_hosts, and infile all failed"
     )
