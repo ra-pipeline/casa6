@@ -70,6 +70,16 @@ Example: outfile='my_alma_antenna_positions.json'
       <description>If True, the first integration calibrations in the database are excluded from the analysis to estimate the antenna positions. If False, the first integration calibrations are used to estimate the antenna positions.</description>
       <value>True</value>
     </param>
+        <param name="nretry" type="int">
+            <shortdescription>Number of times to retry after failure.</shortdescription>
+            <description>Number of times to retry query upon failure. All servers are requeried during each retry until a query is successful or the number of retries is reached. Must be nonnegative. 0 means do not retry.</description>
+            <value type="int">0</value>
+        </param>
+        <param name="rdelay" type="float">
+            <shortdescription>Delay between retries (in seconds).</shortdescription>
+            <description>Delay between retries (in seconds). All servers will be retried after this delay until a query is successful or the specified number of retries has been reached. Must be positive. For values less than 0.5, the value is automatically set to 0.5 to avoid DoS attacks.</description>
+            <value type="float">3.0</value>
+        </param>
   </input>
   <returns type="void"/>
   THIS TASK IS COMPLETELY DOCUMENTED ON ITS CASADOCS PAGE.

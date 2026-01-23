@@ -84,13 +84,13 @@ class getantposalma_test(unittest.TestCase):
         exc = cm.exception
         pos = str(exc).find(expected_msg)
         self.assertNotEqual(
-            pos, -1, msg=f'Unexpected exception was thrown: {exc}'
+            pos, -1, msg=f'Unexpected exception was thrown: {exc}. Expected to find: {expected_msg}'
         )
 
 
-    def _query_server(self, method):
+    def _query_server(self, method, server_class=MockHTTPRequestHandler):
         server = http.server.ThreadingHTTPServer(
-            ('127.0.0.1', 8080), MockHTTPRequestHandler
+            ('127.0.0.1', 8080), server_class
         )
         with server:
             server_thread = threading.Thread(target=server.serve_forever)
@@ -212,6 +212,22 @@ class getantposalma_test(unittest.TestCase):
             cm,
             "{'firstintegration': ['must be of cBool type']}"
         )
+        with self.assertRaises(ValueError) as cm:
+            getantposalma(
+                outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
+                hosts=["http://www.bogus.edu"], nretry=-1, rdelay=1
+            )
+        self.exception_verification(
+            cm,"Parameter nretry (=-1) must be non-negative."
+        )
+        with self.assertRaises(ValueError) as cm:
+            getantposalma(
+                outfile="myants.json", asdm="uid://A002/X10ac6bc/X896d",
+                hosts=["http://www.bogus.edu"], nretry=1, rdelay=-1
+            )
+        self.exception_verification(
+            cm, "If nretry > 0, rdelay (=-1.0) must be positive."
+        )
 
 
     def test_json_file_writing(self):
@@ -266,6 +282,42 @@ class getantposalma_test(unittest.TestCase):
             )
             os.remove(self.outfile)
 
+
+    def test_retries(self):
+        """Test that retries occur when server is not initially available"""
+        nretry = 2
+        class FlakyMockHTTPRequestHandler(MockHTTPRequestHandler):
+            """MockHTTPRequestHandler that fails the first two requests"""
+
+            request_count = 0
+
+            def do_GET(self):
+                FlakyMockHTTPRequestHandler.request_count += 1
+                if FlakyMockHTTPRequestHandler.request_count < nretry + 1:
+                    casalog.post(
+                        f'FlakyMockHTTPRequestHandler failing request '
+                        f'number {FlakyMockHTTPRequestHandler.request_count}',
+                        'WARN'
+                    )
+                    self.send_response(500)
+                    self.end_headers()
+                else:
+                    super().do_GET()
+        hosts = [self.hostname]
+        self._query_server(
+            lambda: getantposalma(
+                self.outfile, asdm="uid://A002/X10ac6bc/X896d",
+                hosts=hosts, snr=10, nretry=nretry, rdelay=3.0
+            ),
+            server_class=FlakyMockHTTPRequestHandler
+        )
+        self.assertTrue(os.path.exists(self.outfile))
+        with open(self.outfile, "r") as f:
+            res_dict = json.load(f)
+        self.assertTrue(
+            "data" in res_dict and "metadata" in res_dict,
+            "Incorrect data structure"
+        )
 
 if __name__ == '__main__':
      unittest.main()
