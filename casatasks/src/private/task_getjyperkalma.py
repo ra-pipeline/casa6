@@ -9,20 +9,9 @@ from .jyperk import gen_factor_via_web_api, JyPerKReader4File
 
 _cb = calibrater()
 
-def getjyperkalma(
-    vis = None,
-    caltable =None, #outfile #+
-    infile = 'None', #csv? final resort +
-    endpoint = 'asdm', #+
-    timeout: int = 180, #+
-    retry: int = 3, #+
-    retry_wait_time: int = 5, #+
-    #parameter: None=None, # not need?
-    spw = None, #not need?
-    pol = None,
-    backup_hosts = [], #+
-    uniform = None,
-):
+def getjyperkalma(vis = None, caltable =None, infile = 'None', endpoint = 'asdm',
+                  timeout: int = 180, retry: int = 3, retry_wait_time: int = 5,
+                  spw = None, pol = None, backup_hosts = [], uniform = None):
     """
     Generate Jy/K calibration table.
 
@@ -97,16 +86,9 @@ def getjyperkalma(
 # Helpers
 # --------------------------------------------------------------------
 
-def _gen_specifycal_input(
-    vis = None,
-    spw = None,
-    infile = 'None',
-    endpoint = 'asdm',
-    timeout = 180,
-    retry = 3,
-    retry_wait_time = 5,
-    backup_hosts = [],
-):
+def _gen_specifycal_input(vis = None, spw = None, infile = 'None', endpoint = 'asdm',
+                          timeout = 180, retry = 3, retry_wait_time = 5,
+                          backup_hosts = []):
     """
     Yield (selection, parameter) pairs for specifycal.
     """
@@ -136,7 +118,6 @@ def _gen_specifycal_input(
             'pol': factor[3],
         }
 
-        # Jy/K → amplitude correction
         param = 1.0 / np.sqrt(float(factor[4]))
 
         yield selection, param
@@ -157,10 +138,7 @@ def _get_jyperk_factors_with_fallback(
       2) backup_hosts (explicit task-side base URLs)
       3) infile
     """
-
-    # --------------------------------------------------
-    # 1. Environment variable (read-only check)
-    # --------------------------------------------------
+    # Environment variable (read-only check)
     env_url = os.environ.get("JYPERKDB_URL")
     if env_url:
         casalog.post(
@@ -185,13 +163,11 @@ def _get_jyperk_factors_with_fallback(
             )
     else:
         casalog.post(
-                f"Failed Jy/K DB via JYPERKDB_URL.",
-                "WARN"
+                f"Failed Jy/K DB via JYPERKDB_URL.", #normal
+                "NORMAL"
             )
 
-    # --------------------------------------------------
-    # 2. Backup hosts (task-controlled base_url)
-    # --------------------------------------------------
+    # Backup hosts
     if backup_hosts:
         for host in backup_hosts:
             casalog.post(
@@ -215,10 +191,9 @@ def _get_jyperk_factors_with_fallback(
                     f"Failed Jy/K DB backup host {host}: {exc}",
                     "WARN"
                 )
+        casalog.post(f"Failed to access all backup hosts.", "SEVERE")
 
-    # --------------------------------------------------
-    # 3. Infile fallback
-    # --------------------------------------------------
+    # Infile fallback
     if infile:
         casalog.post(
             f"Reading Jy/K factors from file: {infile}",
@@ -227,9 +202,7 @@ def _get_jyperk_factors_with_fallback(
         reader = JyPerKReader4File(infile)
         return reader.get()
 
-    # --------------------------------------------------
     # Nothing worked
-    # --------------------------------------------------
     raise RuntimeError(
         "No Jy/K factors available: JYPERKDB_URL, backup_hosts, and infile all failed"
     )
