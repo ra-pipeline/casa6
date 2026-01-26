@@ -1013,9 +1013,17 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
             single_html="--single-file"
         # Generate Allure OutDir        
         try:
-            result = subprocess.run("{} generate {} -o {} --clean {}".format(allure_path, outpath,os.path.join(workdir,"allure", "allure-results"), single_html),
-                shell=True, capture_output=True, text=True, check=True)
-            print(result.stdout)
+            if allurev2:
+                result = subprocess.run("{} generate {} -o {} --clean {}".format(allure_path, outpath,os.path.join(workdir,"allure", "allure-results"), single_html),
+                                        shell=True, capture_output=True, text=True, check=True)
+            else:
+                result = subprocess.run("{} generate {} -o {} --clean".format(allure_path, outpath,os.path.join(workdir,"allure", "allure-results")),
+                                        shell=True, capture_output=True, text=True, check=True)
+                print(result.stdout)
+                if single_file:
+                    result = subprocess.run("{} awesome {} {}".format(allure_path, os.path.join(workdir,"allure", "allure-results"), single_html ),
+                                        shell=True, capture_output=True, text=True, check=True)
+                    print(result.stdout)
         except subprocess.CalledProcessError as e:
             print(f"Error: {e.stderr}")
 
@@ -1078,7 +1086,12 @@ if __name__ == "__main__":
         print("Allure Not in PATH")
     else:
         allure_path = shutil.which("allure")
-
+        allurev2 = True
+        allure_version = subprocess.run([allure_path,"--version"], capture_output=True, text=True, check=True)
+        if "2." in allure_version.stdout.strip():
+            allurev2 = True
+        else:
+            allurev2 = False
     # List of tests to run
     testnames = []
     test_paths = []
