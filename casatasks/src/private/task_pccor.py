@@ -20,7 +20,7 @@ pol_str = np.array(
 #########################################################
 # Utilities (timing, printing, phase_wrapping, etc)
 #########################################################
-def print_dict(ledict, godeep=False, print_str=True, label=None, tab=3):
+def _pccor_print_dict(ledict, godeep=False, print_str=True, label=None, tab=3):
     if label is None:
         outstr = f'Dictionaire contains:{lnbr}'
     else:
@@ -35,7 +35,7 @@ def print_dict(ledict, godeep=False, print_str=True, label=None, tab=3):
     for key, value in ledict.items():
         if isinstance(value, dict):
             if godeep:
-                outstr += ident + print_dict(value, godeep=godeep, print_str=False, label=key, tab=tab + 3)
+                outstr += ident + _pccor_print_dict(value, godeep=godeep, print_str=False, label=key, tab=tab + 3)
             else:
                 outstr += f'{ident}{key:{maxlen}s} -> (dict){lnbr}'
         else:
@@ -51,7 +51,7 @@ def print_dict(ledict, godeep=False, print_str=True, label=None, tab=3):
     return outstr
 
 
-def phase_wrapping(phase):
+def _pccor_phase_wrapping(phase):
     """
     Wraps phase to the -pi to pi interval
     Args:
@@ -63,12 +63,12 @@ def phase_wrapping(phase):
     return (phase + np.pi) % twopi - np.pi
 
 
-def print_array(array, name):
+def _pccor_print_array(array, name):
     print(f'{name}: {array.shape}, {array.dtype}')
     print(array)
 
 
-def get_ant_key(ant_id, ant_names):
+def _pccor_get_ant_key(ant_id, ant_names):
     """
     Return appropriate antenna key for the given antenna ID
     :param ant_id: Antenna ID
@@ -78,7 +78,7 @@ def get_ant_key(ant_id, ant_names):
     return f'ant_{ant_names[ant_id]}'
 
 
-def get_spw_key(spw_id):
+def _pccor_get_spw_key(spw_id):
     """
     Return appropriate spw key for spw_id
     :param spw_id: SPW ID (int)
@@ -87,7 +87,7 @@ def get_spw_key(spw_id):
     return f'spw_{spw_id}'
 
 
-def get_ant_id(user_ant, ant_names, ant_ids=None):
+def _pccor_get_ant_id(user_ant, ant_names, ant_ids=None):
     """
     Get antenna ID from name
     :param user_ant: User provided antenna name
@@ -107,7 +107,7 @@ def get_ant_id(user_ant, ant_names, ant_ids=None):
 #########################################################
 # Rough fringe fit routines, not currently used, but might be useful in the future
 #########################################################
-def get_ddi_for_spw(msname, spw):
+def _pccor_get_ddi_for_spw(msname, spw):
     """
     From MSes metadata derive the DDI for a particular SPW
     :param msname: MS name on disk
@@ -121,7 +121,7 @@ def get_ddi_for_spw(msname, spw):
     return ddis
 
 
-def get_visibilities(msname, sol_times, antenna, refant, spw):
+def _pccor_get_visibilities(msname, sol_times, antenna, refant, spw):
     """
     Get visibilities from the MS for the selected time, antenna&refant baseline and SPW
     :param msname: Name of the MS on disk
@@ -131,7 +131,7 @@ def get_visibilities(msname, sol_times, antenna, refant, spw):
     :param spw: SPW for which to fetch data
     :return: Dictionary containg visibilities, weights and flags over the selected time, baseline and SPW.
     """
-    valid_ddis = get_ddi_for_spw(msname, spw)
+    valid_ddis = _pccor_get_ddi_for_spw(msname, spw)
     tb_obj.open(msname)
     query = f'TIME >= {sol_times["start"]} && TIME <= {sol_times["stop"]}'
     st = tb_obj.query(query=query)
@@ -163,7 +163,7 @@ def get_visibilities(msname, sol_times, antenna, refant, spw):
     return vis_dict
 
 
-def rough_one_spw_fringe_fit(vis, chan_width, padding_factor=10):
+def _pccor_rough_one_spw_fringe_fit(vis, chan_width, padding_factor=10):
     """
     Based on AIPS's AFRFI.FOR
     :param vis: complex visibilities array, Assumes single corr
@@ -242,7 +242,7 @@ def rough_one_spw_fringe_fit(vis, chan_width, padding_factor=10):
     return fitted_amp, fitted_phase, fitted_delay
 
 
-def estimate_phase_and_delays_from_visibilities(metadata):
+def _pccor_estimate_phase_and_delays_from_visibilities(metadata):
     """
     Perform a rough fringe to selected antennas and SPWs
     :param metadata: parsed metadata
@@ -256,11 +256,11 @@ def estimate_phase_and_delays_from_visibilities(metadata):
 
     ff_data = {}
     for i_ant in metadata['ant_list']:
-        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        ant_key = _pccor_get_ant_key(i_ant, metadata['antenna_names'])
         ant_dict = {}
         for i_spw in metadata['spw_list']:
-            spw_key = get_spw_key(i_spw)
-            vis_data = get_visibilities(msname, sol_times, i_ant, metadata['refant_id'], i_spw)
+            spw_key = _pccor_get_spw_key(i_spw)
+            vis_data = _pccor_get_visibilities(msname, sol_times, i_ant, metadata['refant_id'], i_spw)
             if vis_data['weight'].ndim == 2:
                 weights = np.zeros_like(vis_data['vis'])
                 weights[:, :, :] = vis_data['weight'][:, np.newaxis, :]
@@ -283,7 +283,7 @@ def estimate_phase_and_delays_from_visibilities(metadata):
                     i_pol = 0
                 else:
                     i_pol = 1
-                _, phase[i_pol], delay[i_pol] = rough_one_spw_fringe_fit(time_avg_vis[i_corr, :], chan_width)
+                _, phase[i_pol], delay[i_pol] = _pccor_rough_one_spw_fringe_fit(time_avg_vis[i_corr, :], chan_width)
 
             ant_dict[spw_key] = {
                 'frequency': ref_freq,  # scalar
@@ -298,18 +298,18 @@ def estimate_phase_and_delays_from_visibilities(metadata):
     refant_dict = ff_data[refant_key]
 
     for i_ant in metadata['ant_list']:
-        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        ant_key = _pccor_get_ant_key(i_ant, metadata['antenna_names'])
         for i_spw in metadata['spw_list']:
-            spw_key = get_spw_key(i_spw)
+            spw_key = _pccor_get_spw_key(i_spw)
 
             ff_data[ant_key][spw_key]['delay'] -= refant_dict[spw_key]['delay']
-            ff_data[ant_key][spw_key]['phase']  = phase_wrapping(ff_data[ant_key][spw_key]['phase'] -
-                                                                 refant_dict[spw_key]['phase'])
+            ff_data[ant_key][spw_key]['phase']  = _pccor_phase_wrapping(ff_data[ant_key][spw_key]['phase'] -
+                                                                        refant_dict[spw_key]['phase'])
 
     return ff_data
 
 
-def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
+def _pccor_estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
     """
     Estimate multiband delay across several spectral windows
     :param phasor: Amplitude=1 complex array describing phases
@@ -369,7 +369,7 @@ def estimate_multiband_delay(phasor, tone_axis, padding_factor=2):
 #########################################################
 # Parsing and initialization
 #########################################################
-def parse_antenna(user_antenna, ant_names):
+def _pccor_parse_antenna(user_antenna, ant_names):
     """
     Parse user's selection of antennas
     :param user_antenna: user typed antenna selection criteria
@@ -385,7 +385,7 @@ def parse_antenna(user_antenna, ant_names):
             user_ant_list = user_antenna.split(',')
             for user_ant in user_ant_list:
                 if user_ant[0].strip() == '!':
-                    rm_id = get_ant_id(user_ant[1:].strip(), ant_names, ant_ids)
+                    rm_id = _pccor_get_ant_id(user_ant[1:].strip(), ant_names, ant_ids)
                     ant_list.remove(rm_id)
                 else:
                     raise ValueError(
@@ -394,11 +394,11 @@ def parse_antenna(user_antenna, ant_names):
             user_ant_list = user_antenna.split(',')
             ant_list = []
             for user_ant in user_ant_list:
-                ant_list.append(get_ant_id(user_ant.strip(), ant_names, ant_ids))
+                ant_list.append(_pccor_get_ant_id(user_ant.strip(), ant_names, ant_ids))
     return np.array(ant_list)
 
 
-def parse_spw(user_spw, spw_ids):
+def _pccor_parse_spw(user_spw, spw_ids):
     """
     Parse user's selection of spectral windows
     :param user_spw: user typed spectral window selection criteria
@@ -450,7 +450,7 @@ def parse_spw(user_spw, spw_ids):
     return np.array(spw_list)
 
 
-def parse_scan(user_scan, scan_times):
+def _pccor_parse_scan(user_scan, scan_times):
     """
     Parse user typed scan parameter
     :param user_scan: user typed scan parameter
@@ -468,7 +468,7 @@ def parse_scan(user_scan, scan_times):
     return start, stop
 
 
-def parse_timerange(user_timerange):
+def _pccor_parse_timerange(user_timerange):
     """
     Parse user typed timerange parameter
     :param user_timerange: user typed time range parameter
@@ -498,7 +498,7 @@ def parse_timerange(user_timerange):
     return start, stop
 
 
-def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan_times):
+def _pccor_parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan_times):
     """
     parse user's time selection parameters
     :param user_scan: User typed scan
@@ -509,12 +509,12 @@ def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan
     if user_scan == "none" and user_timerange == "none":
         raise ValueError('Scan and timerange cannot be both undefined')
     elif user_scan != "none" and user_timerange == "none":
-        start, stop = parse_scan(user_scan, scan_times)
+        start, stop = _pccor_parse_scan(user_scan, scan_times)
     elif user_scan == "none" and user_timerange != "none":
-        start, stop = parse_timerange(user_timerange)
+        start, stop = _pccor_parse_timerange(user_timerange)
     else:
-        scan_start, scan_stop = parse_scan(user_scan, scan_times)
-        start, stop = parse_timerange(user_timerange)
+        scan_start, scan_stop = _pccor_parse_scan(user_scan, scan_times)
+        start, stop = _pccor_parse_timerange(user_timerange)
         if stop < scan_start or start > scan_stop:
             raise ValueError('timerange is incompatible with scan times')
 
@@ -536,7 +536,7 @@ def parse_solution_times_from_scan_and_timerange(user_scan, user_timerange, scan
 #########################################################
 # Fetching data from MS and Cal table
 #########################################################
-def parse_and_get_metadata(user_inp_par):
+def _pccor_parse_and_get_metadata(user_inp_par):
     """
     Call parsing functions and produce a execution metadata dictionary
     :param user_inp_par: Dictionary with user inputs
@@ -562,19 +562,19 @@ def parse_and_get_metadata(user_inp_par):
     tb_obj.close()
 
     # Antenna parsing
-    ant_list = parse_antenna(user_inp_par['antenna'], ant_names)
-    refant_id = get_ant_id(user_inp_par['refant'], ant_names)
+    ant_list = _pccor_parse_antenna(user_inp_par['antenna'], ant_names)
+    refant_id = _pccor_get_ant_id(user_inp_par['refant'], ant_names)
     if refant_id not in ant_list:
         raise RuntimeError('Reference antenna must be included in processing antennas in PCCOR')
 
     # SPW parsing
-    spw_list = parse_spw(user_inp_par['spw'], spw_ids)
+    spw_list = _pccor_parse_spw(user_inp_par['spw'], spw_ids)
 
     # Get scan times
-    scan_times = get_scan_times(msname)
+    scan_times = _pccor_get_scan_times(msname)
 
-    sol_times = parse_solution_times_from_scan_and_timerange(user_inp_par['scan'], user_inp_par['timerange'],
-                                                             scan_times)
+    sol_times = _pccor_parse_solution_times_from_scan_and_timerange(user_inp_par['scan'], user_inp_par['timerange'],
+                                                                    scan_times)
 
     metadata_dict = {
         'ant_list': ant_list,
@@ -599,7 +599,7 @@ def parse_and_get_metadata(user_inp_par):
         closest_chan = np.argmin(np.abs(freq_axis - ref_freq))
         ref_chan = closest_chan + (freq_axis[closest_chan] - ref_freq) / chanbw
 
-        spw_key = get_spw_key(i_spw)
+        spw_key = _pccor_get_spw_key(i_spw)
         metadata_dict[spw_key] = {
             'frequency_axis': freq_axis,
             'reference_frequency': ref_freq,
@@ -610,7 +610,7 @@ def parse_and_get_metadata(user_inp_par):
     return metadata_dict
 
 
-def get_pulse_cal_data(metadata):
+def _pccor_get_pulse_cal_data(metadata):
     """
     Extract pulse cal data from the MS::PHASE_CAL table paying attention to missing data.
     :param metadata: Parsed metadata
@@ -644,11 +644,11 @@ def get_pulse_cal_data(metadata):
 
     for i_ant in metadata['ant_list']:
         ant_dict = {}
-        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        ant_key = _pccor_get_ant_key(i_ant, metadata['antenna_names'])
         ant_selection = ant_id == i_ant
         is_refant = ant_key == metadata['refant_key']
         for i_spw in metadata['spw_list']:
-            spw_key = get_spw_key(i_spw)
+            spw_key = _pccor_get_spw_key(i_spw)
             spw_selection = spw_id == i_spw
             full_selection = np.logical_and(spw_selection, ant_selection)
 
@@ -747,7 +747,7 @@ def get_pulse_cal_data(metadata):
     return pc_dict
 
 
-def get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
+def _pccor_get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
     """
     Get delay and phase solutions from a fringe fit cal table.
     :param ff_table: Fringe fit cal table
@@ -785,10 +785,10 @@ def get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
 
     ff_data = {}
     for i_ant in metadata['ant_list']:
-        ant_key = get_ant_key(i_ant, ant_names)
+        ant_key = _pccor_get_ant_key(i_ant, ant_names)
         ant_dict = {}
         for i_spw in metadata['spw_list']:
-            spw_key = get_spw_key(i_spw)
+            spw_key = _pccor_get_spw_key(i_spw)
             if pc_data[ant_key][spw_key]['skip']:
                 continue
             selection = np.logical_and(ant1 == i_ant, spw_id == i_spw)
@@ -813,7 +813,7 @@ def get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
     return ff_data
 
 
-def get_scan_and_field_for_time(time_value, ms_scan_times):
+def _pccor_get_scan_and_field_for_time(time_value, ms_scan_times):
     """
     Get scan and field id for a given time value
     :param time_value: MJD time in seconds.
@@ -827,7 +827,7 @@ def get_scan_and_field_for_time(time_value, ms_scan_times):
         return np.nan, np.nan
 
 
-def get_scan_times(msname):
+def _pccor_get_scan_times(msname):
     """
     Goes through the MS building a list of time ranges and field Ids for all scans
     :param msname: name of the MS.
@@ -869,14 +869,14 @@ def get_scan_times(msname):
 #########################################################
 # Actual computations
 #########################################################
-def execute_casa_fringefit(metadata, pc_data):
+def _pccor_execute_casa_fringefit(metadata, pc_data):
     """
     Execute CASA's fringe fit to produce a fringe fit cal table with solutions for the selected timerange
     :param metadata: Parsed metadata
     :param pc_data: Dictionary containing pulse cal data
     :return: Dictionnary containing the Fringe fit solutions extracted from the fringe fit cal table.
     """
-    def adapt_parameter_for_fringefit_call(parameter):
+    def _adapt_parameter_for_fringefit_call(parameter):
         if parameter == 'none':
             return ''
         else:
@@ -893,15 +893,15 @@ def execute_casa_fringefit(metadata, pc_data):
         '',  # spw
         '',  # intent
         True,  # selectdata
-        adapt_parameter_for_fringefit_call(user_inp['timerange']),  # timerange
+        _adapt_parameter_for_fringefit_call(user_inp['timerange']),  # timerange
         '',  # uvrange
         '',  # antenna
-        adapt_parameter_for_fringefit_call(user_inp['scan']),  # scan
+        _adapt_parameter_for_fringefit_call(user_inp['scan']),  # scan
         '',  # observation
         '',  # msselect
         'inf',  # solint
         '',  # combine
-        adapt_parameter_for_fringefit_call(user_inp['refant']),  # refant
+        _adapt_parameter_for_fringefit_call(user_inp['refant']),  # refant
         3.0,  # minsnr
         True,  # zerorates
         True,  # globalsolve
@@ -923,10 +923,10 @@ def execute_casa_fringefit(metadata, pc_data):
     )
     fringefit(*ff_args)
     casalog.origin('pccor')
-    return get_delay_and_phase_from_ff_table(ff_tbl_name, metadata, pc_data)
+    return _pccor_get_delay_and_phase_from_ff_table(ff_tbl_name, metadata, pc_data)
 
 
-def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction):
+def _pccor_align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction):
     """
     Call the function for aligning pulse cal derived phase and delays for all antennas and SPWs
     :param metadata: Parse metadata
@@ -938,23 +938,23 @@ def align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_corr
     exit_dict = {}
     refant_key = metadata['refant_key']
     for i_ant in metadata['ant_list']:
-        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        ant_key = _pccor_get_ant_key(i_ant, metadata['antenna_names'])
         ant_dict = {}
         # lowest_freq_tone = pc_data[ant_key][get_spw_key(np.min(metadata['spw_list']))]['tone'][:, 0, :]
         for i_spw in metadata['spw_list']:
-            spw_key = get_spw_key(i_spw)
+            spw_key = _pccor_get_spw_key(i_spw)
             if not pc_data[ant_key][spw_key]['skip'] and not pc_data[refant_key][spw_key]['skip']:
-                ant_dict[spw_key] = align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key],
-                                                                      ff_data[ant_key][spw_key],
-                                                                      metadata['scan_times'],
-                                                                      pc_data[refant_key][spw_key],
-                                                                      cablecal_correction)
+                ant_dict[spw_key] = _pccor_align_one_ant_spw_to_ff_selection(pc_data[ant_key][spw_key],
+                                                                             ff_data[ant_key][spw_key],
+                                                                             metadata['scan_times'],
+                                                                             pc_data[refant_key][spw_key],
+                                                                             cablecal_correction)
         exit_dict[ant_key] = ant_dict
     return exit_dict
 
 
-def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data,
-                                      cablecal_correction):
+def _pccor_align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_data,
+                                             cablecal_correction):
     """
     Align the phase and delays derived from the pulse cal table to a reference fringe solution taking into account the
     refant phases and delays for a single antenna and SPW
@@ -990,13 +990,13 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
         final_phase = (ff_data['phase'][:, np.newaxis] + pc_data['phase'][:, 0, :] -
                        pc_data['solution_phase'][:, 0, np.newaxis])
 
-    final_phase = phase_wrapping(final_phase)
+    final_phase = _pccor_phase_wrapping(final_phase)
 
     # Scans and field Ids need to be properly filled
     scans = np.zeros_like(times)
     field_id = np.zeros_like(times)
     for i_time, atime in enumerate(times):
-        scans[i_time], field_id[i_time] = get_scan_and_field_for_time(atime, scan_times)
+        scans[i_time], field_id[i_time] = _pccor_get_scan_and_field_for_time(atime, scan_times)
 
     out_dict = {
         'time': times,  # [n_time]
@@ -1004,7 +1004,7 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
         'field_id': field_id,  # [n_time]
         'phase': final_phase,  # [n_pol, n_time]
         'delay': final_delay,  # [n_pol, n_time]
-        'ff_phase': phase_wrapping(ff_data['phase']),  # [n_pol]
+        'ff_phase': _pccor_phase_wrapping(ff_data['phase']),  # [n_pol]
         'ff_delay': ff_data['delay'],  # [n_pol]
         'pc_mean_phase': pc_data['solution_phase'],  # [n_pol, n_tone]
         'pc_mean_delay': pc_data['solution_delay'],  # [n_pol]
@@ -1014,7 +1014,7 @@ def align_one_ant_spw_to_ff_selection(pc_data, ff_data, scan_times, refant_pc_da
     return out_dict
 
 
-def create_pccor_caltable(metadata, output_dict, cal_table_name):
+def _pccor_create_pccor_caltable(metadata, output_dict, cal_table_name):
     """
     Take solutions from a dictionary and save them to a fringe fit like cal table
     :param metadata: Parsed metadata
@@ -1033,9 +1033,9 @@ def create_pccor_caltable(metadata, output_dict, cal_table_name):
         unordered_dict[key] = []
 
     for i_ant in metadata['ant_list']:
-        ant_key = get_ant_key(i_ant, metadata['antenna_names'])
+        ant_key = _pccor_get_ant_key(i_ant, metadata['antenna_names'])
         for i_spw in metadata['spw_list']:
-            spw_key = get_spw_key(i_spw)
+            spw_key = _pccor_get_spw_key(i_spw)
             try:
                 out_data = output_dict[ant_key][spw_key]
                 for key in key_list:
@@ -1120,17 +1120,17 @@ def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_c
     :return: Output dictionary containing the fringe fit solutions
     """
     casalog.origin('pccor')
-    metadata = parse_and_get_metadata(locals())
-    pc_data = get_pulse_cal_data(metadata)
+    metadata = _pccor_parse_and_get_metadata(locals())
+    pc_data = _pccor_get_pulse_cal_data(metadata)
 
     if ff_table == 'none':
         # This is the route to execute the local rough fringe fit
         # ff_data = estimate_phase_and_delays_from_visibilities(metadata)
-        ff_data = execute_casa_fringefit(metadata, pc_data)
+        ff_data = _pccor_execute_casa_fringefit(metadata, pc_data)
     else:
-        ff_data = get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data)
+        ff_data = _pccor_get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data)
 
-    output_dict = align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction)
+    output_dict = _pccor_align_all_pc_delays_to_ff_solution(metadata, pc_data, ff_data, cablecal_correction)
 
-    create_pccor_caltable(metadata, output_dict, pccor_caltable)
+    _pccor_create_pccor_caltable(metadata, output_dict, pccor_caltable)
     return output_dict
