@@ -1112,8 +1112,7 @@ def _pccor_create_pccor_caltable(metadata, output_dict, cal_table_name):
 #########################################################
 # Main routine
 #########################################################
-def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table,
-          fallback_to_fringefit):
+def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_correction, ff_table):
     """
     Produce time resolved Pulse Cal CORrections (pccor) for phase and delay for VLBA data, at least one between
     timerange and scan must be defined.
@@ -1126,10 +1125,10 @@ def pccor(vis, pccor_caltable, refant, timerange, scan, spw, antenna, cablecal_c
     :param antenna: Select antenns for which to compute pccor solutions
     :param cablecal_correction: Apply cable cal corrections?
     :param ff_table: (Option for experts) Use a precomputed fringe fit solution
-    :param fallback_to_fringefit: Fallback to fringefit solution when PC data is missing
     :return: Output dictionary containing the fringe fit solutions
     """
     casalog.origin('pccor')
+    fallback_to_fringefit = True
     metadata = _pccor_parse_and_get_metadata(locals())
     pc_data = _pccor_get_pulse_cal_data(metadata)
 
