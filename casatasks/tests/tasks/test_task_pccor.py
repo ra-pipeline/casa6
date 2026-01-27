@@ -22,7 +22,7 @@ alt_scan = '188'
 bad_scan = '2000'
 
 def_range = '2011/09/16/21:36:00~21:37:00'
-alt_range = '2011/09/16/22:36:00~22:37:00'
+alt_range = '22:36:00~22:37:00'
 bad_timerange = '2015/09/16/21:36:00~21:37:00'
 
 def_refant = 'LA'
@@ -37,7 +37,7 @@ missing_param = 'none'
 test_data_files = [def_ms, no_phase_cal_ms, alt_ff_caltable, ref_pccor_caltable]
 
 
-def run_pccor(vis=def_ms, fallback_to_fringefit=True, refant=def_refant, scan=def_scan, timerange=def_range,
+def run_pccor(vis=def_ms, refant=def_refant, scan=def_scan, timerange=def_range,
               ff_table=missing_param, antenna=missing_param, spw=missing_param):
 
     ret_dict = pccor(
@@ -46,7 +46,6 @@ def run_pccor(vis=def_ms, fallback_to_fringefit=True, refant=def_refant, scan=de
         refant,
         timerange=timerange,
         scan=scan,
-        fallback_to_fringefit=fallback_to_fringefit,
         ff_table=ff_table,
         antenna=antenna,
         spw=spw
@@ -307,32 +306,20 @@ class pccor_test_missing(unittest.TestCase):
             run_pccor(no_phase_cal_ms)
         #self.assertTrue(passed, 'pccor must throw an exception if no PHASE_CAL subtable is present')
 
-    def test_missingPcDataIgnore(self):
-        with self.assertRaises(KeyError):
-            ret_data = run_pccor(fallback_to_fringefit=False)
-            ant_key = 'ant_FD'
-            spw_key = 'spw_0'
-            pccor_sol = ret_data[ant_key][spw_key]
-        #self.assertTrue(passed, f'pccor must not provide data for {ant_key}, {spw_key} when missing_pc_data is '
-        #                        f'set to ignore')
-
     def test_missingPcDataUseFringefit(self):
-        ret_data = run_pccor(fallback_to_fringefit=True)
+        ret_data = run_pccor()
         ant_key = 'ant_FD'
         spw_key = 'spw_0'
 
         pccor_sol = ret_data[ant_key][spw_key]
         passed = pccor_sol['delay'].shape == (2, 1)
-        self.assertTrue(passed, f'pccor must provide a single delay solution in time for {ant_key} {spw_key} when '
-                                f'missing_pc_data is set to use fringefit')
+        self.assertTrue(passed, f'pccor must provide a single delay solution in time for {ant_key} {spw_key}')
 
         passed = np.all(pccor_sol['delay'] == pccor_sol['ff_delay'][:, np.newaxis])
-        self.assertTrue(passed, 'pccor delay solution must be equal to fringefit solution when missing_pc_data is '
-                                'set to use fringefit')
+        self.assertTrue(passed, 'pccor delay solution must be equal to fringefit solution')
 
         passed = np.all(pccor_sol['phase'] == pccor_sol['ff_phase'][:, np.newaxis])
-        self.assertTrue(passed, 'pccor phase solution must be equal to fringefit solution when missing_pc_data is'
-                                ' set to use fringefit')
+        self.assertTrue(passed, 'pccor phase solution must be equal to fringefit solution')
 
 
     def test_missingPcDataForRefant(self):
