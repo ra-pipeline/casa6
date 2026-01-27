@@ -1,6 +1,6 @@
 import numpy as np
 import math
-from casatools import table, measures, calibrater
+from casatools import table, measures, calibrater, quanta
 from casatasks import fringefit, casalog
 
 #########################################################
@@ -468,10 +468,11 @@ def _pccor_parse_scan(user_scan, scan_times):
     return start, stop
 
 
-def _pccor_parse_timerange(user_timerange):
+def _pccor_parse_timerange(user_timerange, scan_times):
     """
     Parse user typed timerange parameter
     :param user_timerange: user typed time range parameter
+    :param scan_times: Dictionary containing scan times
     :return: start and stop times in MJD in seconds
     """
     me = measures()
@@ -479,22 +480,31 @@ def _pccor_parse_timerange(user_timerange):
     if len(split_user_range) != 2:
         raise ValueError('timerange must contain one and only one <~> to separate start and finish times')
 
+    qa = quanta()
+    if '/' in split_user_range[0]:
+        first_date = '/'.join(split_user_range[0].split('/')[0:3])
+        start_str = split_user_range[0]
+    else:
+        first_scan_time = [scan_times['times'][0][0]]
+        first_scan_time_ymd = qa.time(qa.quantity(v=first_scan_time, unitname='s'), form='ymd')[0]
+        first_date = '/'.join(first_scan_time_ymd.split('/')[0:3])
+        start_str = f'{first_date}/{split_user_range[0]}'
+
     try:
-        start = me.epoch('UTC', split_user_range[0])['m0']['value']*day
+        start = me.epoch('UTC', start_str)['m0']['value']*day
     except KeyError:
         raise ValueError('Start time in timerange is invalid')
 
     if '/' in split_user_range[1]:
         stop_str = split_user_range[1]
     else:
-        slash_split_date = split_user_range[0].split('/')[0:3]
-        slash_split_date.append(split_user_range[1])
-        stop_str = '/'.join(slash_split_date)
+        stop_str = f'{first_date}/{split_user_range[1]}'
 
     try:
         stop = me.epoch('UTC', stop_str)['m0']['value'] * day
     except KeyError:
         raise ValueError('Stop time in timerange is invalid')
+
     return start, stop
 
 
@@ -511,10 +521,10 @@ def _pccor_parse_solution_times_from_scan_and_timerange(user_scan, user_timerang
     elif user_scan != "none" and user_timerange == "none":
         start, stop = _pccor_parse_scan(user_scan, scan_times)
     elif user_scan == "none" and user_timerange != "none":
-        start, stop = _pccor_parse_timerange(user_timerange)
+        start, stop = _pccor_parse_timerange(user_timerange, scan_times)
     else:
         scan_start, scan_stop = _pccor_parse_scan(user_scan, scan_times)
-        start, stop = _pccor_parse_timerange(user_timerange)
+        start, stop = _pccor_parse_timerange(user_timerange, scan_times)
         if stop < scan_start or start > scan_stop:
             raise ValueError('timerange is incompatible with scan times')
 
