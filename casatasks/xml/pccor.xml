@@ -11,7 +11,7 @@
             by an internal PCCOR call to fringefit or can be provided by an expert user as input.
 
             When pulse cal data is completely missing for an antenna and/or spectral window pccor does not flag that
-            data, it simply throws a warning and  does not produce solutions for that antenna and/or spectral window.
+            data, it simply throws a warning and does not produce solutions for that antenna and/or spectral window.
             When pulse cal data is missing during the selected time range for the fringe fit solution a warning is
             thrown indicating that this is the case, which the user my go around by selecting another fringe fit time
             range. Lastly in the case that pulse cal data is missing for the reference antenna during the fringe fit
@@ -117,7 +117,7 @@
                     vis='my_vlba_data.ms',
                     pccor_caltable='my_vlba_data.ms.pccor',
                     refant='LA',
-                    timerange='2011/09/16/21:36:00~21:37:00'
+                    timerange='21:36:00~21:37:00'
                 )
 
             Example of a pccor call with spectral window selection and MK antenna exclusion:
