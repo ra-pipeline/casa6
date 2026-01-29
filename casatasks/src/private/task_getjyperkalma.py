@@ -198,7 +198,8 @@ def _get_jyperk_factors_with_fallback(
 
     # Nothing worked
     raise RuntimeError(
-        "No Jy/K factors available: JYPERKDB_URL, backup_hosts, and infile all failed"
+        "No Jy/K factors available: "
+        "JYPERKDB_URL, backup_hosts, and infile all failed"
     )
 
 def _extract_valid_factor(factors, vis_key):
