@@ -17,7 +17,7 @@
       </description>
       <value/>
     </param>
-
+  
     <param name="caltable" type="string">
       <shortdescription>Name of input calibration table</shortdescription>
       <description>Name of input calibration table
@@ -137,6 +137,7 @@
       </description>
       <value/>
     </param>
+  </input>
   <returns type="void"/>
 
   <example>
