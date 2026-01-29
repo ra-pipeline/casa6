@@ -9,9 +9,9 @@ from .jyperk import gen_factor_via_web_api, JyPerKReader4File
 
 _cb = calibrater()
 
-def getjyperkalma(vis = None, caltable =None, infile = 'None', endpoint = 'asdm',
-                  timeout: int = 180, retry: int = 3, retry_wait_time: int = 5,
-                  spw = None, pol = None, backup_hosts = [], uniform = None):
+def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
+                  timeout: int=180, retry: int=3, retry_wait_time: int=5,
+                  spw=None, pol=None, backup_hosts=[], uniform=None):
     """
     Generate Jy/K calibration table.
 
@@ -86,9 +86,9 @@ def getjyperkalma(vis = None, caltable =None, infile = 'None', endpoint = 'asdm'
 # Helpers
 # --------------------------------------------------------------------
 
-def _gen_specifycal_input(vis = None, spw = None, infile = 'None', endpoint = 'asdm',
-                          timeout = 180, retry = 3, retry_wait_time = 5,
-                          backup_hosts = []):
+def _gen_specifycal_input(vis=None, spw=None, infile=None, endpoint='asdm',
+                          timeout=180, retry=3, retry_wait_time=5,
+                          backup_hosts=[]):
     """
     Yield (selection, parameter) pairs for specifycal.
     """
