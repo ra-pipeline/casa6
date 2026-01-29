@@ -11,7 +11,7 @@ _cb = calibrater()
 
 def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
                   timeout: int=180, retry: int=3, retry_wait_time: int=5,
-                  spw=None, pol=None, backup_hosts=[], uniform=None):
+                  spw=None, pol=None, backup_hosts=[]):
     """
     Generate Jy/K calibration table.
 
@@ -68,8 +68,7 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
             pol = _convert_to_pol_selection(polspec=selection['pol'])
             _cb.specifycal(caltable=caltable, time='', spw=selection['spw'],
                         caltype='amp', antenna=selection['antenna'], pol=pol,
-                        parameter=param, infile='', uniform=uniform
-                        )
+                        parameter=param, infile='')
 
     except UserWarning as instance:
         casalog.post(f'*** UserWarning *** {instance}', 'WARN')

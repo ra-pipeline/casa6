@@ -134,16 +134,6 @@
       <value/>
     </param>
 
-    <param name="uniform" type="bool">
-      <shortdescription>Assume uniform calibration values across the array</shortdescription>
-      <description>Assume uniform calibration values across the array
-                       Subparameter of caltype='tsys'
-                        Default: True
-                        Options: True|False
-      </description>
-      <value>True</value>
-    </param>
-
     <constraints>
       <default param="infile">
                <value type="string"/>
