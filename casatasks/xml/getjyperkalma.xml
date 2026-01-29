@@ -21,18 +21,22 @@
     <param name="caltable" type="string">
       <shortdescription>Name of input calibration table</shortdescription>
       <description>Name of input calibration table
-   
-                        Default: none
-   
-                        If a calibration table does not exist, it will be
-                        created. Specifying an existing table will result
-                        in the parameters being applied
-                        cumulatively. Only a single time-stamp for all
-                        calibrations are supported, currently.  Do not
-                        use a caltable created by gaincal, bandpass,
-                        etc. 
-   
-                           Example: caltable='test.G'
+
+                      Default: none
+                      
+                      If the calibration table specified by this parameter does not exist, 
+                      it will be created.
+                      If the table already exists, 
+                      the new calibration solutions will be added cumulatively to the existing contents.
+
+                      Only a single timestamp is currently supported for all calibration entries in the table.
+
+                      Important:
+                      Do not use a calibration table created by other calibration tasks such as
+                      gaincal, bandpass, etc.
+
+                      Example:
+                      `caltable='test.G'`
       </description>
       <value/>
     </param>
