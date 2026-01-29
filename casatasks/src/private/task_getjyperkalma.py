@@ -40,12 +40,7 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
         # validate arguments
     if (caltable == ''):
         raise ValueError('A caltable name must be specified')
-
-    caltype = 'jyperk'
-
-    if caltype == 'jyperk' and endpoint not in ['asdm', 'interpolation', 'model-fit']:
-        raise ValueError('When the caltype is jyperk, endpoint must be one of asdm, interpolation or model-fit')
-
+    
     if not ((type(vis) == str) and (os.path.exists(vis))):
         raise ValueError('Visibility data set not found - please verify the name')
     
