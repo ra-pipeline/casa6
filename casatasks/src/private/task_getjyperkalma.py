@@ -41,7 +41,7 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
     if (caltable == ''):
         raise ValueError('A caltable name must be specified')
     
-    if not ((type(vis) == str) and (os.path.exists(vis))):
+    if not (type(vis) == str):
         raise ValueError('Visibility data set not found - please verify the name')
     
     if not os.path.exists(vis):
