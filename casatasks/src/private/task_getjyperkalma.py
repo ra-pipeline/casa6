@@ -163,7 +163,7 @@ def _get_jyperk_factors_with_fallback(
             )
     else:
         casalog.post(
-                f"Failed Jy/K DB via JYPERKDB_URL.", #normal
+                "Failed Jy/K DB via JYPERKDB_URL.",
                 "NORMAL"
             )
 
