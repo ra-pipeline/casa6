@@ -119,29 +119,6 @@
       <value/>
     </param>
 
-    <!-- <param name="parameter" type="doubleVec">
-      <shortdescription>The calibration values</shortdescription>
-      <description>The calibration values
-   
-                        The calibration parameters, specified as a list,
-                        to store in the caltable for the spw, antenna,
-                        and pol selection.  The required length of the
-                        list is determined by the caltype and the spw,
-                        antenna, pol selection.  One &quot;set&quot; of parameters
-                        (e.g., one value for 'amp', 'ph', etc., three
-                        values for 'antpos') specified the same value for
-                        all indicated spw, antenna, and pol.
-                        OR, 
-                        When specifying a long list of calibration
-                        parameter values, these should be ordered first
-                        (fastest) by pol (if pol!=''), then by antenna
-                        (if antenna!=''), and finally (sloweset) by spw
-                        (if spw!='').  Unspecified selection axes must
-                        not be enumerated in the parameter list
-      </description>
-      <value/>
-    </param> -->
-
     <param name="backup_hosts" type="stringVec">
       <shortdescription>List of Jy/K DB Web API URLs</shortdescription>
       <description>
