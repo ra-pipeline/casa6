@@ -432,7 +432,10 @@ class JyPerKDatabaseClient():
     can be changed with the environment variable 'JYPERKDB_URL'.
     """
 
-    DEFAULT_BASE_URL = os.getenv('JYPERKDB_URL', 'https://asa.alma.cl/science/jy-kelvins')
+    DEFAULT_BASE_URL = os.getenv(
+            'JYPERKDB_URL',
+            default='https://asa.alma.cl/science/jy-kelvins'
+    )
 
     def __init__(self, endpoint, timeout=180, retry=3, retry_wait_time=5, base_url=None):
         """Set the parameters to be used when accessing the Web API.
