@@ -45,7 +45,7 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
         raise ValueError('Visibility data set not found - please verify the name')
     
     if not os.path.exists(vis):
-        raise ValueError(f"Visibility data not found: {vis}")
+        raise FileNotFoundError(f"Visibility data not found: {vis}")
 
     if endpoint not in ['asdm', 'interpolation', 'model-fit']:
         raise ValueError("endpoint must be 'asdm', 'interpolation', or 'model-fit'")
