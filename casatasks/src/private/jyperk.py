@@ -472,7 +472,7 @@ class JyPerKDatabaseClient():
         return retval
 
     def _generate_web_api_url(self, endpoint_type):
-        web_api_url = '/'.join([self.base_url, endpoint_type])
+        web_api_url = f"{self.base_url}/{endpoint_type}" 
         if not web_api_url.endswith('/'):
             web_api_url += '/'
         return web_api_url
