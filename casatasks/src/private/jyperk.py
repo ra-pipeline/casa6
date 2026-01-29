@@ -42,6 +42,7 @@ def gen_factor_via_web_api(vis, spw='*',
             times.
         retry_wait_time {int} -- Waiting time [sec] until next query when the Web API
             access fails, defaults to 5 sec.
+        base_url {str} -- An url used to access JyPerK Database.
     """
     if spw == '':
         spw = '*'
@@ -449,6 +450,7 @@ class JyPerKDatabaseClient():
                 times.
             retry_wait_time {int} -- Waiting time [sec] until next query when the Web API
                 access fails, defaults to 5 sec.
+            base_url {str} -- An url used to access JyPerK Database.
         """
         assert endpoint in ['asdm', 'model-fit', 'interpolation'], \
             'The JyPerKDatabaseClient class requires one of endpoint: ' \
