@@ -72,7 +72,7 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
                         )
 
     except UserWarning as instance:
-        casalog.post('*** UserWarning *** %s' % instance, 'WARN')
+        casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
     finally:
         _cb.close()
