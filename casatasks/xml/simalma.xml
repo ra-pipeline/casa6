@@ -145,6 +145,13 @@ calls to the other CASA tasks.
          configurations, any 7m configurations, and any TP configurations
          will have observing times relative to totaltime of 0.5, 2,and 4,
          respectively.
+
+    correlator -- vector of correlator names used to lookup efficiencies,
+         one for each configuration file in antennalist. One additional name
+         can be included at the end of the list if including total power antennas  
+         via the tpnant parameter. Allowed options are based on the telescope used: 
+         ACA=[ACA, BLC or BLC_4x4bit], ALMA=[BLC or BLC_4x4bit], ALMASD=[ACA or ACASpec].
+
     -------------------------------
 
     tpnant -- the number of total power antennas to use in simulation.
@@ -293,14 +300,22 @@ calls to the other CASA tasks.
 
 
 
-
-
-
     <param type="stringVec" name="antennalist"><shortdescription>antenna position files of ALMA 12m and 7m arrays</shortdescription><description>antenna position files of ALMA 12m and 7m arrays</description>
       
       <value type="vector">
         <value type="string">alma.cycle1.1.cfg</value>
         <value type="string">aca.cycle1.cfg</value>
+      </value>
+    </param>
+
+
+    <param type="stringVec" name="correlator"><shortdescription>correlator names of ALMA 12m, 7m and TP arrays</shortdescription><description>Name of the correlator, used to lookup the efficiency. Allowed options are based on 
+the telescope used: ACA=[ACA, BLC or BLC_4x4bit], ALMA=[BLC or BLC_4x4bit], ALMASD=[ACA or ACASpec].</description>
+      
+      <value type="vector">
+        <value type="string">BLC</value>
+        <value type="string">BLC</value>
+        <value type="string">ACASpec</value>
       </value>
     </param>
 
