@@ -1211,16 +1211,6 @@
             "comment":"DEFAULT"
         },
         {
-            "testScript":"test_task_sdimaging",
-            "testType":"casatasks",
-            "maintainer":"Takeshi Nakazato",
-            "maintainerEmail":"takeshi.nakazato@nao.ac.jp",
-            "testOptions":[],
-            "testGroup":["Imaging","sdimaging"],
-            "timeout":0,
-            "comment":""
-        },
-        {
             "testScript":"test_task_sdintimaging",
             "testType":"casatasks",
             "maintainer":"Urvashi Rau",

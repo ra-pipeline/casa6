@@ -160,11 +160,129 @@ Array<Float> ROCTMainColumns::cycles() {
 }
 
 void ROCTMainColumns::cycles(Array<Float>& cy) {
-  this->phase(cy);    // Extract phase
-  cy+=Float(M_PI);   // add a half-cycle
-  cy/=Float((2.0*M_PI)); // divide by rad/cycle
-  cy=floor(cy);       // integer part is cycles
-  cy*=Float((2.0*M_PI)); // in radians
+  
+  // Extract the phase, which may have cycle clips on 3rd axis
+  Cube<Float> ph;
+  this->phase(ph);   // NB: This does NOT unwind cycles!  We detect them below
+  IPosition nph(ph.shape());
+
+  // ... and flags
+  Cube<Bool> fl;
+  this->flag().getColumn(fl);
+
+  // Reshape cy to match phase
+  cy.resize(nph);
+  cy.set(0.0);  // assume all on zeroth cycle to start
+
+  // Don't bother to count cycles if less than 2 phases in the time-series!
+  //  (Effectively, we assume zeroth cycle (in cy) for the single phase.)
+  //  (In practice, spw phases may not be in the first cycle, so results
+  //   in this case may not be optimal.  This is not avoidable.)
+  if (nph(2)<2) return;
+
+  // There is at least 2 phases in the time-series; we must detect cycles!
+
+  Cube<Float> cyC(cy);
+
+  // Reference to phase slices for differencing
+  Int ndph(nph[2]-1);   // one fewer
+  Cube<Float> ph1(ph(Slice(),Slice(),Slice(1,ndph))); // reference 1:n
+  Cube<Float> ph0(ph(Slice(),Slice(),Slice(0,ndph))); // reference 0:n-1
+
+  // Zero first phase on time axis when flagged
+  //   This ensures cycle-detection algebra below (when some samples are flagged)
+  //   will be correct, by
+  //   making the 1st phase difference equal to the 2nd phase
+  //   value (not some ~arbitrary difference), thereby not
+  //   spuriously triggering a detected cycle, and permitting
+  //   proper forward propagation of flags through the difference list
+  if (ntrue(fl)>0)
+    ph0.xyPlane(0)(fl.xyPlane(0))=0.0;
+    
+  // Form the running phase diff
+  Cube<Float> dph(IPosition(3,nph[0],nph[1],ndph),0.0);
+  dph=ph1-ph0;
+  
+
+  Float TWOPI(Float(2*M_PI));
+  Vector<Int> ii(ndph); indgen(ii);   // A vector of indices which we will mask below
+  for (Int ich=0; ich<nph[1]; ++ich) {
+    for (Int ipol=0; ipol<nph[0]; ++ipol) {
+
+      // Flags, this ipol, ich
+      Vector<Bool> flV(fl(Slice(ipol),Slice(ich),Slice(1,ndph)));    // omit first on time axis
+      Int nfl=ntrue(flV);
+      if (nfl==ndph)   // Nothing UNflagged, so skip this ich,ipol entirely
+	continue;
+
+      // Reference current ipol,ich Vectors
+      Vector<Float> cyV(cyC(Slice(ipol),Slice(ich),Slice(1,ndph)));  // omit first on time axis
+      Vector<Float> dphV(dph(Slice(ipol),Slice(ich),Slice()));
+
+      // If any samples flagged, (effectively) "smooth" over them in dphV,
+      //   to ensure apparent cycles still detected
+      // Explanation:  For each dphV that has flagged ph1 value, add this
+      //  dphV to the next dphV to cancel the flagged phase value's contribution
+      //  there, then zero this dphV (so it doesn't signal a cycle) i.e.,
+      //  for a phase time series (capitalized values bad and flagged=x):
+      // 
+      //  phase  diff   revised-diff
+      //  -----  ----   ----------------------------
+      //  a           (no prior value to form difference)
+      //  b      b-a (ok)
+      //  C x    C-b                          --> 0      
+      //  D x    D-C  --> (D-C)+(C-b) = (D-b) --> 0
+      //  e      e-D  --> (e-D)+(D-b) = (e-b) (ok)
+      //  f      f-e (ok)
+      //
+      //  The dphV for phase value e is now (e-b) (values C and D effectively
+      //   skipped) which is correct if phase connectivity is not lost
+      //   during the flagged period (which is out of our control). 
+	    
+      if (nfl>0) {
+	Vector<Int> flindices(ii(flV).getCompressedArray());  // flagged indices
+	Int ndiff(dphV.nelements()-1);
+	for (Int ifl=0; ifl<nfl; ++ifl) {
+	  Int iifl(flindices(ifl));
+	  // This ph1 (and dph) is flagged, add its diff to the next one
+	  //   then zero it
+	  if (iifl<ndiff) { // (avoid propagating beyond last one)
+	    dphV(iifl+1)+=dphV(iifl);
+	    dphV(iifl)=0.0;
+	  }
+	}
+      }
+      
+      // Where does phase INCREASE by a cycle (-180 -> +180)?
+      LogicalVector posslips(dphV > Float(M_PI));
+      Vector<Int> posindices(ii(posslips).getCompressedArray());
+      Int nposslips=posindices.nelements();
+
+      if (nposslips>0) {
+	for (Int islip=0;islip<nposslips;++islip) {
+	  Int ii(posindices(islip));
+	  Vector<Float> cyVsub(cyV(Slice(ii,ndph-ii)));     // here to end
+	  cyVsub-=TWOPI;       // must SUBTRACT 2pi for continuity
+	}
+      }
+
+      // Where does phase DECREASE by a cycle (+180 -> -180)?
+      MaskedArray<Int> negslips(ii,LogicalVector(dphV < Float(-M_PI)));
+      Vector<Int> negindices(negslips.getCompressedArray());
+      Int nnegslips=negindices.nelements();
+      if (nnegslips>0) {
+	for (Int islip=0;islip<nnegslips;++islip) {
+	  Int ii(negindices(islip));
+	  Vector<Float> cyVadd(cyV(Slice(ii,ndph-ii)));   // here to end
+	  cyVadd+=TWOPI;       // must ADD 2pi for continuity
+	}
+      }
+
+    } // ipol
+  } // ich
+
+  //  cout << " cy=" << Matrix<Float>(cy.nonDegenerate())(Slice(0),Slice()) << endl;
+
 }
 
 
