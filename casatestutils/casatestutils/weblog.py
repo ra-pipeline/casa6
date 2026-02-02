@@ -1,8 +1,7 @@
+import datetime
 import os
-import logging
 import re
-
-logging.debug("Importing CASAtools")
+import socket
 import casatools
 tb = casatools.table()
 
@@ -20,6 +19,37 @@ class Weblog():
 
     #def __exit__(self, *args):
     #    self.html.close()
+    def generate_pytest_xml(self, testname, dictionary):
+        # Generate pytest style XML report
+        """
+        Generates a pytest style XML report for the given test results.
+        The XML file is named "test_<test>_pytest.xml".
+        """
+        with open("{}_pytest.xml".format(testname.lower().replace(" ", "_")), 'w') as self.xml:
+            self.xml.write('<?xml version="1.0" encoding="utf-8"?>' + '\n')
+            self.total_runtime = 0
+            self.count = 0
+            self.failed = 0
+            self.timestamp = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S.%f')
+            self.hostname = socket.gethostname()
+
+            for key, value in dictionary.items():
+                self.total_runtime += dictionary[key]['runtime']
+                if dictionary[key]['status'] == False:
+                    self.failed += 1
+                self.count += 1
+            self.xml.write('<testsuites name="pytest tests">' + '\n')
+            self.xml.write('<testsuite name="\'{}\'" errors="0" failures="{}" skipped="0" tests="{}" time="{}" timestamp="{}" hostname="{}">'.format(
+                testname.lower().replace(" ", "_"), self.failed, self.count, self.total_runtime, self.timestamp, self.hostname) + '\n')
+            for key, value in dictionary.items():
+                self.xml.write('  <testcase classname="{}" name="{}" time="{}">'.format(testname.lower().replace(" ", "_"), key, dictionary[key]['runtime']) + '\n')
+                if dictionary[key]['status'] == False:
+                    self.xml.write('    <failure message="Test {} failed">'.format(key) + '\n')
+                    self.xml.write('      Test {} failed.'.format(key) + '\n')
+                    self.xml.write('    </failure>' + '\n')
+                self.xml.write('  </testcase>' + '\n')
+            self.xml.write('</testsuite>' + '\n')
+            self.xml.write('</testsuites>' + '\n')
 
     def generate_header(self, testname):
         with open("test_{}_weblog.html".format(self.taskname.lower()), 'w') as self.html:
@@ -288,11 +318,10 @@ class Weblog():
 
 
     def generate_weblog(self,show_passed):
-        logging.debug("Generating Weblog: {}".format(self.taskname))
+        print("Generating Weblog: {}".format(self.taskname))
         Weblog(self.taskname, self.localdict).generate_header("Test {}".format(self.taskname))
         Weblog(self.taskname, self.localdict).generate_status_table_style(self.localdict)
         Weblog(self.taskname, self.localdict).generate_status_table(self.localdict, show_passed)
         Weblog(self.taskname, self.localdict).generate_summary_box(self.localdict, show_passed)
         Weblog(self.taskname, self.localdict).generate_tail(self.localdict)
-
-
+        Weblog(self.taskname, self.localdict).generate_pytest_xml("Test {}".format(self.taskname), self.localdict)
