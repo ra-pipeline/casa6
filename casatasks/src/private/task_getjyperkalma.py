@@ -9,8 +9,9 @@ from .jyperk import gen_factor_via_web_api, JyPerKReader4File
 
 _cb = calibrater()
 
+
 def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
-                  timeout: int=180, retry: int=3, retry_wait_time: int=5,
+                  timeout=80, retry=3, retry_wait_time=5,
                   spw=None, pol=None, backup_hosts=[]):
     """
     Generate Jy/K calibration table.
@@ -37,13 +38,13 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
         Passed to specifycal
     """
 
-        # validate arguments
+    # validate arguments
     if (caltable == ''):
         raise ValueError('A caltable name must be specified')
-    
+
     if not (type(vis) == str):
         raise ValueError('Visibility data set not found - please verify the name')
-    
+
     if not os.path.exists(vis):
         raise FileNotFoundError(f"Visibility data not found: {vis}")
 
@@ -67,8 +68,8 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
         for selection, param in specifycal_input_list:
             pol = _convert_to_pol_selection(polspec=selection['pol'])
             _cb.specifycal(caltable=caltable, time='', spw=selection['spw'],
-                        caltype='amp', antenna=selection['antenna'], pol=pol,
-                        parameter=param, infile='')
+                           caltype='amp', antenna=selection['antenna'], pol=pol,
+                           parameter=param, infile='')
 
     except UserWarning as instance:
         casalog.post(f'*** UserWarning *** {instance}', 'WARN')
@@ -116,16 +117,9 @@ def _gen_specifycal_input(vis=None, spw=None, infile=None, endpoint='asdm',
 
         yield selection, param
 
-def _get_jyperk_factors_with_fallback(
-    vis,
-    spw,
-    infile,
-    endpoint,
-    timeout,
-    retry,
-    retry_wait_time,
-    backup_hosts,
-):
+
+def _get_jyperk_factors_with_fallback(vis, spw, infile, endpoint, timeout,
+                                      retry, retry_wait_time, backup_hosts):
     """
     Query Jy/K factors in the following order:
       1) JYPERKDB_URL (if available)
@@ -202,9 +196,14 @@ def _get_jyperk_factors_with_fallback(
         "JYPERKDB_URL, backup_hosts, and infile all failed"
     )
 
+
 def _extract_valid_factor(factors, vis_key):
     """Filter factors belonging to this MS."""
-    return [f for f in factors if f[0] == vis_key]
+    valid_factors = []
+    for factor in factors:
+        if factor[0] == vis_key:
+            valid_factors.append(factor)
+    return valid_factors
 
 
 def _convert_to_pol_selection(polspec: str) -> str:
