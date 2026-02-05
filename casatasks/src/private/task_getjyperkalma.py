@@ -132,7 +132,7 @@ def _get_jyperk_factors_with_fallback(
     """
     # Environment variable (read-only check)
     env_url = os.environ.get("JYPERKDB_URL")
-    if env_url:
+    if env_url is not None:
         casalog.post(
             f"Trying Jy/K DB via JYPERKDB_URL={env_url}",
             "INFO"
