@@ -1,10 +1,8 @@
 import os
-import warnings
 import numpy as np
 
 from casatasks import casalog
 from casatools import calibrater
-from . import correct_ant_posns as getantposns
 from .jyperk import gen_factor_via_web_api, JyPerKReader4File
 
 _cb = calibrater()
@@ -40,10 +38,10 @@ def getjyperkalma(vis=None, caltable=None, infile=None, endpoint='asdm',
         # validate arguments
     if (caltable == ''):
         raise ValueError('A caltable name must be specified')
-    
-    if not (type(vis) == str):
-        raise ValueError('Visibility data set not found - please verify the name')
-    
+
+    if not (isinstance(vis, str)):
+        raise TypeError('Visibility data set type can only be str.')
+
     if not os.path.exists(vis):
         raise FileNotFoundError(f"Visibility data not found: {vis}")
 
