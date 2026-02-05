@@ -126,11 +126,12 @@ def _get_jyperk_factors_with_fallback(vis, spw, infile, endpoint, timeout,
     """
     # Environment variable (read-only check)
     env_url = os.environ.get("JYPERKDB_URL")
-    if env_url is not None:
-        casalog.post(
-            f"Trying Jy/K DB via JYPERKDB_URL={env_url}",
-            "INFO"
-        )
+    if env_url is None:
+        casalog.post("JYPERKDB_URL is not set.", "NORMAL")
+    elif not env_url:
+        casalog.post("JYPERKDB_URL is set but empty", "WARN")
+    else:
+        casalog.post(f"Trying Jy/K DB via JYPERKDB_URL={env_url}", "INFO")
         try:
             factors = gen_factor_via_web_api(
                 vis,
@@ -143,15 +144,7 @@ def _get_jyperk_factors_with_fallback(vis, spw, infile, endpoint, timeout,
             if factors:
                 return factors
         except Exception as exc:
-            casalog.post(
-                f"Failed Jy/K DB via JYPERKDB_URL: {exc}",
-                "WARN"
-            )
-    else:
-        casalog.post(
-                "Failed Jy/K DB via JYPERKDB_URL.",
-                "NORMAL"
-            )
+            casalog.post(f"Failed Jy/K DB via JYPERKDB_URL: {exc}", "WARN")
 
     # Backup hosts
     if backup_hosts:
@@ -174,17 +167,12 @@ def _get_jyperk_factors_with_fallback(vis, spw, infile, endpoint, timeout,
                     return factors
             except Exception as exc:
                 casalog.post(
-                    f"Failed Jy/K DB backup host {host}: {exc}",
-                    "WARN"
-                )
-        casalog.post(f"Failed to access all backup hosts.", "SEVERE")
+                    f"Failed Jy/K DB backup host {host}: {exc}", "WARN")
+        casalog.post("Failed to access all backup hosts.", "SEVERE")
 
     # Infile fallback
     if infile:
-        casalog.post(
-            f"Reading Jy/K factors from file: {infile}",
-            "INFO"
-        )
+        casalog.post(f"Reading Jy/K factors from file: {infile}", "INFO")
         reader = JyPerKReader4File(infile)
         return reader.get()
 
