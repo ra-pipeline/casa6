@@ -5,11 +5,16 @@ import os
 import numpy
 import numbers
 import shutil
+import math
 
 logging.debug("Importing CASAtools")
 import casatools
 _tb = casatools.table()
 _tb2 = casatools.table()
+tb_local = casatools.table()
+tb_local2 = casatools.table()
+ms_local = casatools.ms()
+image_local = casatools.image()
 
 #ignore_subversion = shutil.ignore_patterns('.svn')
 ################        ##################
@@ -98,7 +103,7 @@ def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
 #                                        print(rdata[j])
 #                                        print(tdata[j])
                                         differs = True
-                                elif (isinstance(rdata[j],list)) or (isinstance(rdata[j],np.ndarray)):
+                                elif (isinstance(rdata[j],list)) or (isinstance(rdata[j],numpy.ndarray)):
                                     for k in range(0,len(rdata[j])):
                                         if (abs(rdata[j][k]-tdata[j][k]) > tolerance*abs(rdata[j][k]+tdata[j][k])):
 #                                            print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
@@ -128,16 +133,64 @@ def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
         
     return retval
 
+def phasediffabsdeg(c1, c2):
+    """
+    Computes the absolute phase difference between two complex numbers in degrees.
+
+    This function calculates the difference in phase angles between two complex numbers
+    and returns the result in degrees. If either input is a real number (i.e., has no
+    imaginary component), it returns zero, as the phase difference of real numbers is always zero.
+
+    Args:
+        c1 (complex): The first complex number.
+        c2 (complex): The second complex number.
+
+    Returns:
+        float: The absolute phase difference between `c1` and `c2` in degrees. Returns 0.0
+               if either input is a real number.
+
+    Raises:
+        ValueError: If the inputs are not complex numbers.
+    """
+    try:
+        a = c1.imag
+        a = c2.imag
+    except:
+        print("Phase difference of real numbers is always zero.")
+        return 0.
+
+    a = math.atan2(c1.imag, c1.real)
+    b = math.atan2(c2.imag, c2.real)
+    diff = abs(a-b)
+    if diff>numpy.pi:
+        diff = 2*numpy.pi - diff
+    return diff/numpy.pi*180. # (degrees)
+
 def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mode="percentage", startrow = 0, nrow = -1, rowincr = 1):
     '''
-    originally: testhelpers.compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percentage", startrow = 0, nrow = -1, rowincr = 1)
-    compare_CASA_tables - compare two CASA tables
-       @param referencetab - the table which is assumed to be correct
-       @param testtab - the table which is to be compared to referencetab
-       @param excludecols - list of column names which are to be ignored
-       @param tolerance - permitted fractional difference (default 0.001 = 0.1 percent)
-       @param mode - comparison is made as "percentage", "absolute", "phaseabsdeg" (for complex numbers = difference of the phases in degrees)
-       @return: True if reference tab == test table else False
+        Compares columns from two tables and verifies if they match within specified tolerances.
+
+    This function compares corresponding columns in two tables (`referencetab` and `testtab`) while ignoring columns listed in `excludecols`. 
+    It evaluates the differences based on the specified `mode` (e.g., "percentage", "absolute", "phaseabsdeg") and tolerance. It checks data types like float, int, string, and list/array, and reports discrepancies.
+
+    Updated Version of testhelpers.compTables(referencetab, testtab, excludecols, tolerance=0.001, mode="percentage", startrow = 0, nrow = -1, rowincr = 1) with excludecols addition
+        Args:
+        referencetab (str): Path to the reference table file.
+        testtab (str): Path to the test table file.
+        excludecols (list of str): List of column names to exclude from comparison.
+        tolerance (float,list of float, optional): Tolerance level for comparison. Default is 0.001.
+        mode (str, optional): Comparison mode. Can be "percentage", "absolute", or "phaseabsdeg". Default is "percentage".
+        startrow (int, optional): Starting row index for comparison. Default is 0.
+        nrow (int, optional): Number of rows to compare. Default is -1, which means all rows.
+        rowincr (int, optional): Row increment for comparison. Default is 1.
+
+    Returns:
+        bool: `True` if all compared columns match within the specified tolerance, `False` otherwise.
+
+    Notes:
+        - Handles comparison of columns with different data types including lists and numpy arrays.
+        - For "phaseabsdeg" mode, ensure that `phasediffabsdeg` function is defined.
+
     '''
     logging.info("Comparing {} to {}".format(referencetab, testtab))
     logging.debug("Executing: compare_CASA_tables(referencetab = {}, testtab = {}, excludecols = {}, tolerance={}, mode={}, startrow = {}, nrow = {}, rowincr = {})".format(referencetab, testtab, excludecols, tolerance, mode, startrow, nrow , rowincr))
@@ -163,11 +216,23 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
     """
     ##### End: Tempory Fix
     rval = True
-    _tb.open(referencetab)
-    cnames = _tb.colnames()
 
-    _tb2.open(testtab)
-    cnames2 = _tb2.colnames()
+    rel_tol = abs_tol = 0.0
+    if mode == "both" and isinstance(tolerance, (list, tuple)) and len(tolerance) == 2:
+        rel_tol = tolerance[0]
+        abs_tol = tolerance[1]
+        mode = "percentage"
+    elif mode == "percentage":
+        rel_tol = tolerance
+    else:
+        abs_tol = tolerance
+
+    tb_local.open(referencetab)
+    cnames = tb_local.colnames()
+
+    tb_local2.open(testtab)
+    cnames2 = tb_local2.colnames()
+
     if sorted(cnames) != sorted(cnames2):
         logging.debug("Available columns in Reference Table {}: {}".format(referencetab,cnames))
         logging.debug("Available columns in Test Table{}: {}".format(testtab,cnames2))
@@ -181,12 +246,12 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
         for c in cnames:
             if c in excludecols:
                 continue
-
-            print("\nTesting column {}".format(c))
-
+            
+            print("\nTesting column " + c)
+            
             a = 0
             try:
-                a = _tb.getcol(c,startrow=startrow,nrow=nrow,rowincr=rowincr)
+                a = tb_local.getcol(c,startrow=startrow,nrow=nrow,rowincr=rowincr)
             except:
                 rval = False
                 print('Error accessing column ', c, ' in table ', referencetab)
@@ -195,7 +260,7 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
 
             b = 0
             try:
-                b = _tb2.getcol(c,startrow=startrow,nrow=nrow,rowincr=rowincr)
+                b = tb_local2.getcol(c,startrow=startrow,nrow=nrow,rowincr=rowincr)
             except:
                 rval = False
                 print('Error accessing column ', c, ' in table ', testtab)
@@ -213,30 +278,26 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                 if not (a==b).all():
                     for i in range(0,len(a)):
                         if (isinstance(a[i],float)):
-                            if ((mode=="percentage") and (abs(a[i]-b[i]) > tolerance*abs(a[i]))) or ((mode=="absolute") and (abs(a[i]-b[i]) > tolerance)):
+                            if not math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
                                 print("Reference file value: " + str(a[i]))
                                 print("Input file value: " + str(b[i]))
                                 if (mode=="percentage"):
-                                    print("Tolerance is {0}%; observed difference was {1} %".format (tolerance * 100, 100*abs(a[i]-b[i])/abs(a[i])))
+                                    print("Tolerance is {0}%; observed difference was {1} %".format (rel_tol * 100, 100*abs(a[i]-b[i])/abs(a[i])))
                                 else:
-                                    print("Absolute tolerance is {0}; observed difference: {1}".format (tolerance, (abs(a[i]-b[i]))))
+                                    print("Absolute tolerance is {0}; observed difference: {1}".format (abs_tol, (abs(a[i]-b[i]))))
+                                rval = math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol)
                                 differs = True
-                                rval = False
                                 break
                         elif (isinstance(a[i],int) or isinstance(a[i],numpy.int32)):
-                            if (abs(a[i]-b[i]) > 0):
+                            if not math.isclose(a[i], b[i], abs_tol=abs_tol):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
                                 print("Reference file value: " + str(a[i]))
                                 print("Input file value: " + str(b[i]))
-                                if (mode=="percentage"):
-                                    print("tolerance in % should be " + str(100*abs(a[i]-b[i])/abs(a[i])))
-                                else:
-                                    print("absolute tolerance should be " + str(abs(a[i]-b[i])))
+                                rval = math.isclose(a[i], b[i], abs_tol=abs_tol)
                                 differs = True
-                                rval = False
                                 break
                         elif (isinstance(a[i],str) or isinstance(a[i],numpy.bool_)):
                             if not (a[i]==b[i]):
@@ -255,7 +316,7 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                             for j in range(0,len(a[i])):
                                 if differs: break
                                 if ((isinstance(a[i][j],float)) or (isinstance(a[i][j],int))):
-                                    if ((mode=="percentage") and (abs(a[i][j]-b[i][j]) > tolerance*abs(a[i][j]))) or ((mode=="absolute") and (abs(a[i][j]-b[i][j]) > tolerance)):
+                                    if not math.isclose(a[i][j], b[i][j], rel_tol=rel_tol, abs_tol=abs_tol):
                                         print("Column " + c + " differs")
                                         print("(Row,Element)=(" + str(j) + "," + str(i) + ")")
                                         print("Reference file value: " + str(a[i][j]))
@@ -264,23 +325,21 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                             print("Tolerance in % should be " + str(100*abs(a[i][j]-b[i][j])/abs(a[i][j])))
                                         else:
                                             print("Absolute tolerance should be " + str(abs(a[i][j]-b[i][j])))
+                                        rval = math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol)
                                         differs = True
-                                        rval = False
                                         break
                                 elif (isinstance(a[i][j],list)) or (isinstance(a[i][j],numpy.ndarray)):
                                     it = range(0,len(a[i][j]))
                                     if mode=="percentage":
-                                        diff = numpy.abs(numpy.subtract(a[i][j], b[i][j])) > tolerance * numpy.abs(a[i][j])
+                                        diff = numpy.abs(numpy.subtract(a[i][j], b[i][j])) > rel_tol * numpy.abs(a[i][j])
                                         it = numpy.where(diff)[0]
                                     elif (mode=="absolute"):
-                                        diff = numpy.abs(numpy.subtract(a[i][j], b[i][j])) > tolerance
+                                        diff = numpy.abs(numpy.subtract(a[i][j], b[i][j])) > abs_tol
                                         it = numpy.where(diff)[0]
                                     for k in it:
                                         if differs: break
-                                        if ( ((mode=="percentage") and (abs(a[i][j][k]-b[i][j][k]) > tolerance*abs(a[i][j][k]))) \
-                                                 or ((mode=="absolute") and (abs(a[i][j][k]-b[i][j][k]) > tolerance)) \
-                                                 or ((mode=="phaseabsdeg") and (phasediffabsdeg(a[i][j][k],b[i][j][k])>tolerance)) \
-                                                 ):
+                                        if ( ((mode=="phaseabsdeg") and (phasediffabsdeg(a[i][j][k],b[i][j][k]) > abs_tol)) \
+                                                 or not math.isclose(a[i][j][k], b[i][j][k], rel_tol=rel_tol, abs_tol=abs_tol)):
                                             print("Column " + c + " differs")
                                             print("(Row,Channel,Corr)=(" + str(k) + "," + str(j) + "," + str(i) + ")")
                                             print("Reference file value: " + str(a[i][j][k]))
@@ -304,10 +363,9 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
 
                 if not differs: print("Column " + c + " PASSED")
     finally:
-        _tb.close()
-        _tb2.close()
+        tb_local.close()
+        tb_local2.close()
 
-    logging.debug("compare_CASA_tables(referencetab = {}, testtab = {}): {}".format(referencetab,testtab, rval))
     return rval
 
 def compare_files( file1, file2, shallow=False):
