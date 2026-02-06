@@ -3,7 +3,6 @@ import csv
 import json
 import os
 import re
-from socket import timeout as socket_timeout
 import ssl
 import string
 from time import sleep
@@ -120,7 +119,7 @@ class ASDMParamsGenerator():
         if re.match(pattern, basename):
             return basename.replace('___', '://').replace('_', '/').replace('.ms', '')
         else:
-            raise RuntimeError('MS name is not appropriate for DB query: {}'.format(basename))
+            raise RuntimeError(f'MS name is not appropriate for DB query: {basename}')
 
 
 class InterpolationParamsGenerator():
@@ -509,18 +508,18 @@ class JyPerKDatabaseClient():
                 body = resp.read()
                 return {'status': 'Success', 'err_msg': None, 'body': body}
         except HTTPError as e:  # 4xx, 5xx
-            msg = 'Failed to load URL: {0}\n'.format(url) \
-                + 'Error Message: HTTPError(code={0}, Reason="{1}")\n'.format(e.code, e.reason)
+            msg = f'Failed to load URL: {url}\n' \
+                + f'Error Message: HTTPError(code={e.code}, Reason="{e.reason}")\n'
             casalog.post(msg)
             return {'status': 'HTTPError', 'err_msg': msg}
         except URLError as e:  # not connect
-            msg = 'Failed to load URL: {0}\n'.format(url) \
-                + 'Error Message: URLError(Reason="{0}")\n'.format(e.reason)
+            msg = f'Failed to load URL: {url}\n' \
+                + f'Error Message: URLError(Reason="{e.reason}")\n'
             casalog.post(msg)
             return {'status': 'URLError', 'err_msg': msg}
-        except socket_timeout as e:  # not connect
-            msg = 'Failed to load URL: {0}\n'.format(url) \
-                + 'Error Message: URLError(Reason="{0}")\n'.format(e)
+        except TimeoutError as e:  # not connect
+            msg = f'Failed to load URL: {url}\n' \
+                + f'Error Message: URLError(Reason="{e}")\n'
             casalog.post(msg)
             return {'status': 'URLError', 'err_msg': msg}
 
@@ -547,7 +546,7 @@ class JyPerKDatabaseClient():
             return json.loads(response)
 
         except json.JSONDecodeError as e:
-            msg = 'Failed to get Jy/K factors from DB: JSON Syntax error. {}'.format(e)
+            msg = f'Failed to get Jy/K factors from DB: JSON Syntax error. {e}'
             casalog.post(msg)
             raise RuntimeError(msg)
 
@@ -566,7 +565,7 @@ class JyPerKDatabaseClient():
             RuntimeError: response contains nothing due to any error in the server
         """
         if not retval['success']:
-            msg = 'Failed to get Jy/K factors from DB: {}'.format(retval['error'])
+            msg = f'Failed to get Jy/K factors from DB: {retval["error"]}'
             casalog.post(msg, priority='ERROR')
             raise RuntimeError(msg)
 
