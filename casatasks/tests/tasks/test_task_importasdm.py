@@ -3175,6 +3175,130 @@ class asdm_import8(test_base):
 
         return retValue 
 
+    def doFeedTest(self, testName, asdm_name, ms_name, feed_name, expRcvrGenCol, expFreqBandCol):
+        retValue = {'success': True, 'error_msgs': '' } 
+        print("%s: testing SDM columns in %s writing to %s" % (testName, asdm_name, ms_name))
+
+        originalFeed = None
+
+        if feed_name is not None:
+            print("%s: using %s for Feed.xml" % (testName, feed_name))
+            feed_path = os.path.join(asdm_name,feed_name)
+            originalFeed = os.path.join(asdm_name,"Feed.xml.original")
+            if not os.path.exists(feed_path):
+                msg = feed_path+" does not exist"
+                retValue['success'] = False
+                retValue['error_msgs'] = msg
+                return retValue
+            if os.path.exists(originalFeed):
+                msg = originalFeed+" already exists, will not overwrite"
+                retValue['success'] = False
+                retValue['error_msgs'] = msg
+                return retValue
+            shutil.move(os.path.join(asdm_name,'Feed.xml'),originalFeed)
+            shutil.copyfile(feed_path,os.path.join(asdm_name,'Feed.xml'))
+
+        self.res = importasdm(asdm_name, vis=ms_name, lazy=True, process_syspower=False, process_caldevice=False, process_pointing=False, process_flags=False)
+        # the only table this test cares about is FEED
+        feedName = os.path.join(ms_name,"FEED")
+        if not os.access(feedName,os.F_OK):
+            print("%s: Error %s doesn't exist ..." % (testname,feedName))
+            retValue['success'] = False
+            retValue['error_msgs']=feedwName+' does not exist'
+        else:
+            ok = tblocal.open(feedName)
+            if (ok):
+                try:
+                    rcvrGenCol = tblocal.getcol('SDM_RECEIVER_GENERATION')
+                    print("SDM_RECEIVER_GENERATION values ... ")
+                    print("shape : " + str(rcvrGenCol.shape))
+                    print(rcvrGenCol)
+                    print("DONE")
+                    print("expected valus ... ")
+                    print("shape : " + str(expRcvrGenCol.shape))
+                    print(rcvrGenCol)
+                    print("DONE")
+                    if not numpy.all(rcvrGenCol==expRcvrGenCol):
+                        retValue['success'] = False
+                        msg = "ERROR Unexpected SDM_RECEIVER_GENERATION values when filling "+asdm_name
+                        retValue['error_msgs']=msg
+                        print("%s:%s" % (testName,msg))
+                except:
+                     retValue['success'] = False
+                     msg = "ERROR getting/testing SDM_RECEIVER_GENERATION column in "+feedName
+                     retValue['error_msgs']=msg
+                     print("%s:%s" % (testName,msg))
+
+                try:
+                    freqBandCol = tblocal.getcol('SDM_FREQUENCY_BAND')
+                    print("SDM_FREQUENCY_BAND values ... ")
+                    print("shape : " + str(freqBandCol.shape))
+                    print("dtype : " + str(freqBandCol.dtype))
+                    print(freqBandCol)
+                    print("DONE")
+                    print("expected values ...")
+                    print("shape : " + str(expFreqBandCol.shape))
+                    print(expFreqBandCol)
+                    print("DONE")
+                    freqBandComp = freqBandCol == expFreqBandCol
+                    print("comp result ...")
+                    print(freqBandComp)
+                    print("DONE")
+                    print("numpy.all of comp : " + str(numpy.all(freqBandComp)))
+                    print("where !=")
+                    print(numpy.where(freqBandCol != expFreqBandCol))
+                    print("where UNSPECIFIED")
+                    inSeq = False
+                    seqStart = -1
+                    seqEnd = -1
+                    for i in range(freqBandCol.shape[1]):
+                        if (freqBandCol[0,i] == "UNSPECIFIED"):
+                            if inSeq:
+                                seqEnd = i
+                            else:
+                                inSeq = True
+                                seqStart = i
+                                seqEnd = i
+                        else:
+                            if inSeq:
+                                print("  %i:%s" % (seqStart,seqEnd))
+                                inSeq = False
+                                seqStart = -1
+                                seqEnd = -1
+                    if inSeq:
+                        print("   %i:%s" % (seqStart,seqEnd))
+                    print("DONE")
+                    if not numpy.all(freqBandCol==expFreqBandCol):
+                        retValue['success'] = False
+                        msg = "ERROR Unexpected SDM_FREQUENCY_BAND values when filling "+asdm_name
+                        # there may already be messages in error_msgs
+                        if len(retValue['error_msgs'])>0:
+                            retValue['error_msgs']=retValue['error_msgs']+'\n'
+                        retValue['error_msgs']=retValue['error_msgs']+msg
+                        print("%s:%s" % (testName,msg))
+                except:
+                    retValue['success'] = False
+                    msg = "ERROR getting/testing SDM_FREQUENCY_BAND column in "+spwName
+                    # there may already be messages in error_msgs
+                    if len(retValue['error_msgs'])>0:
+                        retValue['error_msgs']=retValue['error_msgs']+'\n'
+                    retValue['error_msgs']=retValue['error_msgs']+msg
+                    print("%s:%s" % (testName,msg))
+
+                tblocal.close()
+            else:
+                msg = "ERROR opening",feedName
+                retValue['success'] = False
+                retValue['error_msgs'] = msg
+                print("%s:%s" % (testName,msg))
+
+        if originalFeed is not None:
+            os.remove(os.path.join(asdm_name,'Feed.xml'))
+            shutil.move(originalFeed,os.path.join(asdm_name,'Feed.xml'))
+            print("%s: restored original Feed.xml" % testName)
+
+        return retValue 
+
     def test_alma_numbin(self):
         retValue = {'success': True, 'error_msgs': '' } 
 
@@ -3289,6 +3413,45 @@ class asdm_import8(test_base):
         expNumBinCol.fill(1)
         ms_name = sdm_name+".unknownTel.ms"
         res = self.doNumTest(myname,sdm_name,ms_name,None,'ExecBlock.xml.unknownTel',expWinFunCol,expNumBinCol,expResCol,expCorrBitVal)
+        retValue['success'] = res['success']
+        retValue['error_msgs'] = res['error_msgs']
+
+        self.assertTrue(retValue['success'],retValue['error_msgs'])
+
+    def test_sdm_feed(self):
+        '''importasdm: Test filling of SDM columns in FEED table'''
+        
+        retValue = {'success': True, 'error_msgs': '' } 
+
+        # original Feed.xml
+        # alma_numbin_mixed is used because it has 3 frequencyBand values in Receiver.xml including "UNSPECIFIED"
+        # also, alma_numbin_mixed already includes alternative tables created for testing purposes
+        
+        asdm_name = 'alma_numbin_mixed'
+        ms_name = asdm_name+".ms"
+        # 3192 rows, no receiver_generation and all filled rows have frequency_band = "ALMA_RB_06" with 2 receptors except where UNSPECIFIED as below
+        expRcvrGenCol = numpy.array([-1]*3192)
+        expFreqBandCol = numpy.array(['ALMA_RB_06']*2*3192,dtype='<U11') # long enough to hold UNSPECIFIED
+        expFreqBandCol = expFreqBandCol.reshape((2,3192))
+        # set the values to UNSPECIFIED for these rows, inclusive:
+        unspecRowRanges = [(168,209),  (218,259),  (268,309),  (318,359),  (368,409),
+                           (418,459),  (468,509),  (518,559),  (568,609),  (618,659),
+                           (668,709),  (718,759),  (768,809),  (818,859),  (868,909),
+                           (918,959),  (968,1009), (1018,1059),(1068,1109),(1118,1159),
+                           (1168,1209),(1218,1259),(1268,1309),(1318,1359),(1368,1409),
+                           (1418,1459),(1468,1509),(1518,1559),(1568,1609),(1618,1659),
+                           (1668,1709),(1718,1759),(1768,1809),(1818,1859),(1868,1909),
+                           (1918,1959),(1968,2009),(2018,2059),(2068,2109),(2118,2159),
+                           (2168,2209),(2218,2259)]
+        for rowRange in unspecRowRanges:
+            for rowIndx in range(rowRange[0],(rowRange[1]+1)):
+                expFreqBandCol[0][rowIndx] = "UNSPECIFIED"
+                expFreqBandCol[1][rowIndx] = "UNSPECIFIED"
+
+        for rowRange in unspecRowRanges:
+            print("%s:%s : %s" % (rowRange[0],(rowRange[1]),str(expFreqBandCol[0][rowRange[0]:(rowRange[1]+1)])))
+
+        res = self.doFeedTest(myname,asdm_name,ms_name,None,expRcvrGenCol,expFreqBandCol)
         retValue['success'] = res['success']
         retValue['error_msgs'] = res['error_msgs']
 

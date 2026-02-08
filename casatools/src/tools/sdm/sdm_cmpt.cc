@@ -1909,18 +1909,35 @@ namespace casac {
                         // loop through all of the rows of the Receiver table with this receiverId, stopping when an appropriate matching row is found
                         ReceiverRow* matchRcvrRowPtr = 0;
                         const std::vector<ReceiverRow *> rcvrTableRowPtrs = receiverT.getRowByReceiverId(rcvrIdList.at(rcvrIndx));
+                        size_t rcvrRow = 0;
                         for (auto rcvrRowPtr : rcvrTableRowPtrs) {
                             if ( (rcvrRowPtr->getSpectralWindowId() == r->getSpectralWindowId()) &&
                                  (rcvrRowPtr->getTimeInterval().overlaps(r->getTimeInterval()))) {
                                 // this is a match
                                 matchRcvrRowPtr = rcvrRowPtr;
+                                if (rcvrIndx == 0) {
+                                    cout << "for feed row " << i << ": receiver row match at : " << rcvrRow;
+                                    if ((rcvrIdList.at(rcvrIndx) != 0)) {
+                                        cout << " ... rcvrId = " << rcvrIdList.at(rcvrIndx) << " is not 0 ";
+                                    }
+                                    if (receiverT.size() != rcvrTableRowPtrs.size()) {
+                                        cout << " ... selected size is != receiver table size : " << rcvrTableRowPtrs.size() << " != " << receiverT.size();
+                                    }
+                                    cout << endl;
+                                }
                                 break;
                             }
+                            rcvrRow++;
                         }
                         if (matchRcvrRowPtr) {
                             // frequencyBand is a required field
                             sdmFreqBand.at(rcvrIndx) = CReceiverBand::name(matchRcvrRowPtr->getFrequencyBand());
-                        } // otherwise it remains as UNSPECIFIED
+                        } else {
+                            // otherwise it remains as UNSPECIFIED
+                            if (rcvrIndx==0) {
+                                cout << "for feed row " << i << ": no match found in receiver table" << endl;
+                            }
+                        }
                     }
                 }
                 // std::cout << "receiverGeneration, frequencyBand list : " << sdmRcvrGen << ", ";
