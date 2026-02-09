@@ -405,6 +405,20 @@ namespace asdm {
 	
 
 	
+  		
+		
+		x->arrayNameExists = arrayNameExists;
+		
+		
+			
+				
+		x->arrayName = CORBA::string_dup(arrayName.c_str());
+				
+ 			
+		
+	
+
+	
 	
 		
 	
@@ -759,6 +773,20 @@ namespace asdm {
 			
 		x.observingScriptUID = observingScriptUID.toIDLEntityRef();
 			
+		
+	
+
+	
+  		
+		
+		x.arrayNameExists = arrayNameExists;
+		
+		
+			
+				
+		x.arrayName = CORBA::string_dup(arrayName.c_str());
+				
+ 			
 		
 	
 
@@ -1128,6 +1156,21 @@ namespace asdm {
 	
 
 	
+		
+		arrayNameExists = x.arrayNameExists;
+		if (x.arrayNameExists) {
+		
+		
+			
+		setArrayName(string (x.arrayName));
+			
+ 		
+		
+		}
+		
+	
+
+	
 	
 		
 	
@@ -1426,6 +1469,18 @@ namespace asdm {
 		
 	
 
+  	
+ 		
+		if (arrayNameExists) {
+		
+		
+		Parser::toXML(arrayName, "arrayName", buf);
+		
+		
+		}
+		
+	
+
 	
 	
 		
@@ -1700,6 +1755,16 @@ namespace asdm {
         if (row.isStr("<observingScriptUID>")) {
 			
 	  		setObservingScriptUID(Parser::getEntityRef("observingScriptUID","ExecBlock",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<arrayName>")) {
+			
+	  		setArrayName(Parser::getString("arrayName","ExecBlock",rowDoc));
 			
 		}
  		
@@ -2003,6 +2068,20 @@ namespace asdm {
 	
 		
 	observingScriptUID.toBin(eoss);
+		
+	
+
+	}
+
+	eoss.writeBoolean(arrayNameExists);
+	if (arrayNameExists) {
+	
+	
+	
+		
+						
+			eoss.writeString(arrayName);
+				
 		
 	
 
@@ -2370,6 +2449,23 @@ void ExecBlockRow::observingScriptUIDFromBin(EndianIStream& eis) {
 	}
 	
 }
+void ExecBlockRow::arrayNameFromBin(EndianIStream& eis) {
+		
+	arrayNameExists = eis.readBoolean();
+	if (arrayNameExists) {
+		
+	
+	
+		
+			
+		arrayName =  eis.readString();
+			
+		
+	
+
+	}
+	
+}
 void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 		
 	scaleIdExists = eis.readBoolean();
@@ -2662,6 +2758,17 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 		
 	}
 	
+	
+	
+	// Convert a string into an String 
+	void ExecBlockRow::arrayNameFromText(const string & s) {
+		arrayNameExists = true;
+		 
+          
+		arrayName = ASDMValuesParser::parse<string>(s);
+          
+		
+	}
 	
 	
 	// Convert a string into an Tag 
@@ -3629,6 +3736,53 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 	
 
 	
+	/**
+	 * The attribute arrayName is optional. Return true if this attribute exists.
+	 * @return true if and only if the arrayName attribute exists. 
+	 */
+	bool ExecBlockRow::isArrayNameExists() const {
+		return arrayNameExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get arrayName, which is optional.
+ 	 * @return arrayName as std::string
+ 	 * @throw IllegalAccessException If arrayName does not exist.
+ 	 */
+ 	std::string ExecBlockRow::getArrayName() const  {
+		if (!arrayNameExists) {
+			throw IllegalAccessException("arrayName", "ExecBlock");
+		}
+	
+  		return arrayName;
+ 	}
+
+ 	/**
+ 	 * Set arrayName with the specified std::string.
+ 	 * @param arrayName The std::string value to which arrayName is to be set.
+ 	 
+ 	
+ 	 */
+ 	void ExecBlockRow::setArrayName (std::string arrayName) {
+	
+ 		this->arrayName = arrayName;
+	
+		arrayNameExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark arrayName, which is an optional field, as non-existent.
+	 */
+	void ExecBlockRow::clearArrayName () {
+		arrayNameExists = false;
+	}
+	
+
+	
 	///////////////////////////////////////////////
 	// Extrinsic Table Attributes getters/setters//
 	///////////////////////////////////////////////
@@ -3948,6 +4102,10 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 	
 
 	
+		arrayNameExists = false;
+	
+
+	
 	
 
 	
@@ -3959,6 +4117,8 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 	
 	
 	
+	
+
 	
 
 	
@@ -4043,6 +4203,7 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 	 fromBinMethods["siteLatitude"] = &ExecBlockRow::siteLatitudeFromBin; 
 	 fromBinMethods["observingScript"] = &ExecBlockRow::observingScriptFromBin; 
 	 fromBinMethods["observingScriptUID"] = &ExecBlockRow::observingScriptUIDFromBin; 
+	 fromBinMethods["arrayName"] = &ExecBlockRow::arrayNameFromBin; 
 	 fromBinMethods["scaleId"] = &ExecBlockRow::scaleIdFromBin; 
 	
 	
@@ -4155,6 +4316,10 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 		 	
 	 
 				
+	fromTextMethods["arrayName"] = &ExecBlockRow::arrayNameFromText;
+		 	
+	 
+				
 	fromTextMethods["scaleId"] = &ExecBlockRow::scaleIdFromText;
 		 	
 		
@@ -4230,6 +4395,10 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 
 	
 		observingScriptUIDExists = false;
+	
+
+	
+		arrayNameExists = false;
 	
 
 	
@@ -4342,6 +4511,13 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 		else
 			observingScriptUIDExists = false;
 		
+		if (row->arrayNameExists) {
+			arrayName = row->arrayName;		
+			arrayNameExists = true;
+		}
+		else
+			arrayNameExists = false;
+		
 		if (row->scaleIdExists) {
 			scaleId = row->scaleId;		
 			scaleIdExists = true;
@@ -4381,6 +4557,7 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 		 fromBinMethods["siteLatitude"] = &ExecBlockRow::siteLatitudeFromBin; 
 		 fromBinMethods["observingScript"] = &ExecBlockRow::observingScriptFromBin; 
 		 fromBinMethods["observingScriptUID"] = &ExecBlockRow::observingScriptUIDFromBin; 
+		 fromBinMethods["arrayName"] = &ExecBlockRow::arrayNameFromBin; 
 		 fromBinMethods["scaleId"] = &ExecBlockRow::scaleIdFromBin; 
 			
 	}
@@ -4714,6 +4891,7 @@ void ExecBlockRow::scaleIdFromBin(EndianIStream& eis) {
 		result["siteLatitude"] = &ExecBlockRow::siteLatitudeFromBin;
 		result["observingScript"] = &ExecBlockRow::observingScriptFromBin;
 		result["observingScriptUID"] = &ExecBlockRow::observingScriptUIDFromBin;
+		result["arrayName"] = &ExecBlockRow::arrayNameFromBin;
 		result["scaleId"] = &ExecBlockRow::scaleIdFromBin;
 			
 		
