@@ -245,7 +245,7 @@ private:
 
   // Keep count of total visibilities processed
   //  NB: this is Sum-over-spws(ncorr*nchan*nrow)
-  casacore::Int nVisTotal_;
+  casacore::Int64 nVisTotal_;
 
   // Diagnostic print level
   casacore::Int prtlev_;
