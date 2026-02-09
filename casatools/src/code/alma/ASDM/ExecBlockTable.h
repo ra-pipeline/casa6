@@ -115,6 +115,8 @@
 
 	
 
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -359,6 +361,13 @@ class ExecBlockRow;
  * <TD> EntityRef </TD>
  * <TD>  &nbsp; </TD>
  * <TD>&nbsp; A reference to the Entity which contains the observing script. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> arrayName</TD> 
+ * <TD> std::string </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; antenna array configuration description. </TD>
  * </TR>
 	
  * <TR>

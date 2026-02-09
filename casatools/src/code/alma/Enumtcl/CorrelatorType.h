@@ -23,7 +23,7 @@
 #include <alma/Enumtcl/Enum.hpp>
 
 template<>
- struct enum_set_traits<CorrelatorTypeMod::CorrelatorType> : public enum_set_traiter<CorrelatorTypeMod::CorrelatorType,3,CorrelatorTypeMod::FXF> {};
+ struct enum_set_traits<CorrelatorTypeMod::CorrelatorType> : public enum_set_traiter<CorrelatorTypeMod::CorrelatorType,4,CorrelatorTypeMod::FFX> {};
 
 template<>
 class enum_map_traits<CorrelatorTypeMod::CorrelatorType,void> : public enum_map_traiter<CorrelatorTypeMod::CorrelatorType,void> {
@@ -41,6 +41,8 @@ public:
      (CorrelatorTypeMod::XF,ep((int)CorrelatorTypeMod::XF,"XF","un-documented")));
     m_.insert(std::pair<CorrelatorTypeMod::CorrelatorType,EnumPar<void> >
      (CorrelatorTypeMod::FXF,ep((int)CorrelatorTypeMod::FXF,"FXF","un-documented")));
+    m_.insert(std::pair<CorrelatorTypeMod::CorrelatorType,EnumPar<void> >
+     (CorrelatorTypeMod::FFX,ep((int)CorrelatorTypeMod::FFX,"FFX","un-documented")));
     return true;
   }
   static std::map<CorrelatorTypeMod::CorrelatorType,EnumPar<void> > m_;

@@ -621,6 +621,19 @@ namespace asdm {
       void fill(const asdm::ASDM& asdm);
     };
 	
+    class ASDM_MODULATION : public ASDM_TABLE_SINGLETON<ASDM_MODULATION>, public ASDM_TABLE_BASE {
+      friend class ASDM_TABLE_SINGLETON<ASDM_MODULATION>;
+
+     private:
+      ASDM_MODULATION();
+      ~ASDM_MODULATION();
+      casacore::TableDesc tableDesc_;
+
+     public:
+      const casacore::TableDesc& tableDesc() const;
+      void fill(const asdm::ASDM& asdm);
+    };
+	
     class ASDM_OBSERVATION : public ASDM_TABLE_SINGLETON<ASDM_OBSERVATION>, public ASDM_TABLE_BASE {
       friend class ASDM_TABLE_SINGLETON<ASDM_OBSERVATION>;
 
@@ -666,6 +679,19 @@ namespace asdm {
      private:
       ASDM_POLARIZATION();
       ~ASDM_POLARIZATION();
+      casacore::TableDesc tableDesc_;
+
+     public:
+      const casacore::TableDesc& tableDesc() const;
+      void fill(const asdm::ASDM& asdm);
+    };
+	
+    class ASDM_POSTPROCESSING : public ASDM_TABLE_SINGLETON<ASDM_POSTPROCESSING>, public ASDM_TABLE_BASE {
+      friend class ASDM_TABLE_SINGLETON<ASDM_POSTPROCESSING>;
+
+     private:
+      ASDM_POSTPROCESSING();
+      ~ASDM_POSTPROCESSING();
       casacore::TableDesc tableDesc_;
 
      public:
