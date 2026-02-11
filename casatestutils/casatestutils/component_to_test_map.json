@@ -981,6 +981,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_msuvbin",
+            "testType":"casatasks",
+            "maintainer":"Pedro Salas",
+            "maintainerEmail":"psalas@nrao.edu",
+            "testOptions":[],
+            "testGroup":["msuvbin"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_msuvbinflag",
             "testType":"casatasks",
             "maintainer":"Wei Xiong",
