@@ -154,8 +154,8 @@
       </allowed>
     </param>
     <param type="string" name="mode">
-      <shortdescription>when mode=  &quot;write_flags_back&quot;Operation mode (bin/write_back_flags)</shortdescription>
-      <description>when mode  will transfer back flag from grid to input ms
+      <shortdescription>Operation mode (bin/write_flags_back)</shortdescription>
+      <description>when mode &quot;write_flags_back&quot; will transfer back flags from grid to input ms.
       For this to work both the original ms and the gridded ms has to exist and the flags will be
       transferred from the gridded ms back to original ms. This is provided as a utility to
       msuvbinflagger task.
