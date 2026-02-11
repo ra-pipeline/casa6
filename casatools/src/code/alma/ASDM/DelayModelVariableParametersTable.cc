@@ -107,6 +107,8 @@ namespace asdm {
 			, "nutationInObliquity"
 		
 			, "nutationInObliquityRate"
+		
+			, "delayModelVersion"
 				
 	};
 	
@@ -122,7 +124,7 @@ namespace asdm {
     
     	 "delayModelVariableParametersId" , "time" , "ut1_utc" , "iat_utc" , "timeType" , "gstAtUt0" , "earthRotationRate" , "polarOffsets" , "polarOffsetsType" , "delayModelFixedParametersId" 
     	,
-    	 "nutationInLongitude" , "nutationInLongitudeRate" , "nutationInObliquity" , "nutationInObliquityRate" 
+    	 "nutationInLongitude" , "nutationInLongitudeRate" , "nutationInObliquity" , "nutationInObliquityRate" , "delayModelVersion" 
     
 	};
 	        			
@@ -720,6 +722,7 @@ DelayModelVariableParametersRow* DelayModelVariableParametersTable::lookup(Array
 		oss << "<nutationInLongitudeRate/>\n"; 
 		oss << "<nutationInObliquity/>\n"; 
 		oss << "<nutationInObliquityRate/>\n"; 
+		oss << "<delayModelVersion/>\n"; 
 		oss << "</Attributes>\n";		
 		oss << "</DelayModelVariableParametersTable>\n";
 
@@ -863,6 +866,8 @@ DelayModelVariableParametersRow* DelayModelVariableParametersTable::lookup(Array
     attributesSeq.push_back("nutationInObliquity") ; 
     	 
     attributesSeq.push_back("nutationInObliquityRate") ; 
+    	 
+    attributesSeq.push_back("delayModelVersion") ; 
     	
      
     

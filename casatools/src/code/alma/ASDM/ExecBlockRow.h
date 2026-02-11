@@ -122,6 +122,8 @@
 
 	
 
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -1031,6 +1033,47 @@ public:
 	
 
 
+	
+	// ===> Attribute arrayName, which is optional
+	
+	
+	
+	/**
+	 * The attribute arrayName is optional. Return true if this attribute exists.
+	 * @return true if and only if the arrayName attribute exists. 
+	 */
+	bool isArrayNameExists() const;
+	
+
+	
+ 	/**
+ 	 * Get arrayName, which is optional.
+ 	 * @return arrayName as std::string
+ 	 * @throws IllegalAccessException If arrayName does not exist.
+ 	 */
+ 	std::string getArrayName() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set arrayName with the specified std::string.
+ 	 * @param arrayName The std::string value to which arrayName is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setArrayName (std::string arrayName);
+		
+	
+	
+	
+	/**
+	 * Mark arrayName, which is an optional field, as non-existent.
+	 */
+	void clearArrayName ();
+	
+
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -1411,6 +1454,7 @@ void siteLongitudeFromBin( EndianIStream& eis);
 void siteLatitudeFromBin( EndianIStream& eis);
 void observingScriptFromBin( EndianIStream& eis);
 void observingScriptUIDFromBin( EndianIStream& eis);
+void arrayNameFromBin( EndianIStream& eis);
 void scaleIdFromBin( EndianIStream& eis);
 
 
@@ -1791,6 +1835,19 @@ private:
 	
  	
 
+	
+	// ===> Attribute arrayName, which is optional
+	
+	
+	bool arrayNameExists;
+	
+
+	std::string arrayName;
+
+	
+	
+ 	
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -1889,6 +1946,7 @@ void siteLongitudeFromBin( EndianIStream& eis);
 void siteLatitudeFromBin( EndianIStream& eis);
 void observingScriptFromBin( EndianIStream& eis);
 void observingScriptUIDFromBin( EndianIStream& eis);
+void arrayNameFromBin( EndianIStream& eis);
 void scaleIdFromBin( EndianIStream& eis);
 
 */
@@ -1973,6 +2031,9 @@ void siteLatitudeFromText (const std::string & s);
 	
 void observingScriptFromText (const std::string & s);
 	
+	
+	
+void arrayNameFromText (const std::string & s);
 	
 	
 void scaleIdFromText (const std::string & s);

@@ -1278,6 +1278,8 @@ using namespace FilterModeMod;
 using namespace CorrelatorNameMod;
 			
 		
+			
+		
 	 
 #include <alma/ASDM/DataDescriptionTable.h>
 #include <alma/ASDM/DataDescriptionRow.h>
@@ -1332,6 +1334,12 @@ using namespace CorrelatorNameMod;
 		
 			
 using namespace PolarizationTypeMod;
+			
+		
+			
+		
+			
+		
 			
 		
 			
@@ -1412,6 +1420,8 @@ using namespace DifferenceTypeMod;
 		
 			
 using namespace DifferenceTypeMod;
+			
+		
 			
 		
 			
@@ -1518,6 +1528,8 @@ using namespace DopplerReferenceCodeMod;
 		
 			
 		
+			
+		
 	 
 #include <alma/ASDM/FeedTable.h>
 #include <alma/ASDM/FeedRow.h>
@@ -1534,6 +1546,10 @@ using namespace DopplerReferenceCodeMod;
 		
 			
 using namespace PolarizationTypeMod;
+			
+		
+			
+		
 			
 		
 			
@@ -1733,6 +1749,24 @@ using namespace HolographyChannelTypeMod;
 			
 		
 	 
+#include <alma/ASDM/ModulationTable.h>
+#include <alma/ASDM/ModulationRow.h>
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+	 
 #include <alma/ASDM/ObservationTable.h>
 #include <alma/ASDM/ObservationRow.h>
 		
@@ -1814,6 +1848,26 @@ using namespace StokesParameterMod;
 		
 			
 using namespace PolarizationTypeMod;
+			
+		
+	 
+#include <alma/ASDM/PostProcessingTable.h>
+#include <alma/ASDM/PostProcessingRow.h>
+		
+			
+		
+			
+using namespace PostProcessingIntentMod;
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
 			
 		
 	 
@@ -2176,6 +2230,22 @@ using namespace FrequencyReferenceCodeMod;
 using namespace SpectralResolutionTypeMod;
 			
 		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
 	 
 #include <alma/ASDM/SquareLawDetectorTable.h>
 #include <alma/ASDM/SquareLawDetectorRow.h>
@@ -2315,6 +2385,20 @@ using namespace DirectionReferenceCodeMod;
 	 
 #include <alma/ASDM/SysPowerTable.h>
 #include <alma/ASDM/SysPowerRow.h>
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
+		
+			
 		
 			
 		
@@ -7647,6 +7731,8 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorName", "blabla"));
   		
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorSoftwareVersion", "blabla"));
   		  		
     }
 
@@ -7683,6 +7769,8 @@ namespace asdm {
   		
         ScalarColumn<String> correlatorName(*table_p_, "correlatorName");             
   		
+  		
+        ScalarColumn<String> correlatorSoftwareVersion(*table_p_, "correlatorSoftwareVersion");             
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -7729,6 +7817,11 @@ namespace asdm {
 	
 
 		    
+	
+	    if (rows.at(i)->isCorrelatorSoftwareVersionExists())
+		    correlatorSoftwareVersion.put(rowIndex, rows.at(i)->getCorrelatorSoftwareVersion());
+	
+
 		    rowIndex++;		
 	    }
 	    table_p_->flush();
@@ -7866,6 +7959,12 @@ namespace asdm {
       tableDesc_.addColumn(ArrayColumnDesc<double>("LODelay", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("crossPolarizationDelay", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<double>("centerOfArray", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelVersion", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<double>("ionosphericDelay", "blabla"));
   		  		
     }
 
@@ -7944,6 +8043,12 @@ namespace asdm {
         ArrayColumn<double> LODelay(*table_p_, "LODelay");             
   		
         ScalarColumn<double> crossPolarizationDelay(*table_p_, "crossPolarizationDelay");             
+  		
+        ArrayColumn<double> centerOfArray(*table_p_, "centerOfArray");             
+  		
+        ScalarColumn<String> delayModelVersion(*table_p_, "delayModelVersion");             
+  		
+        ScalarColumn<double> ionosphericDelay(*table_p_, "ionosphericDelay");             
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -8094,6 +8199,21 @@ namespace asdm {
 	
 	    if (rows.at(i)->isCrossPolarizationDelayExists())
 		    crossPolarizationDelay.put(rowIndex, rows.at(i)->getCrossPolarizationDelay());
+	
+
+	
+	    if (rows.at(i)->isCenterOfArrayExists())
+		    centerOfArray.put(rowIndex, ext2CASA1D<Length,double>(rows.at(i)->getCenterOfArray()));
+	
+
+	
+	    if (rows.at(i)->isDelayModelVersionExists())
+		    delayModelVersion.put(rowIndex, rows.at(i)->getDelayModelVersion());
+	
+
+	
+	    if (rows.at(i)->isIonosphericDelayExists())
+		    ionosphericDelay.put(rowIndex, rows.at(i)->getIonosphericDelay().get()/(1.0e9));
 	
 
 		    rowIndex++;		
@@ -8343,6 +8463,8 @@ namespace asdm {
       tableDesc_.addColumn(ScalarColumnDesc<double>("nutationInObliquity", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("nutationInObliquityRate", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelVersion", "blabla"));
   		  		
     }
 
@@ -8387,6 +8509,8 @@ namespace asdm {
         ScalarColumn<double> nutationInObliquity(*table_p_, "nutationInObliquity");             
   		
         ScalarColumn<double> nutationInObliquityRate(*table_p_, "nutationInObliquityRate");             
+  		
+        ScalarColumn<String> delayModelVersion(*table_p_, "delayModelVersion");             
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -8451,6 +8575,11 @@ namespace asdm {
 	
 	    if (rows.at(i)->isNutationInObliquityRateExists())
 		    nutationInObliquityRate.put(rowIndex, rows.at(i)->getNutationInObliquityRate().get());
+	
+
+	
+	    if (rows.at(i)->isDelayModelVersionExists())
+		    delayModelVersion.put(rowIndex, rows.at(i)->getDelayModelVersion());
 	
 
 		    rowIndex++;		
@@ -8714,6 +8843,8 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<String>("observingScriptUID", "blabla"));
   		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("arrayName", "blabla"));
+  		
       tableDesc_.addColumn(ScalarColumnDesc<String>("scaleId", "blabla"));
   		  		
     }
@@ -8787,6 +8918,8 @@ namespace asdm {
         ScalarColumn<String> observingScript(*table_p_, "observingScript");             
   		
         ScalarColumn<String> observingScriptUID(*table_p_, "observingScriptUID");             
+  		
+        ScalarColumn<String> arrayName(*table_p_, "arrayName");             
   		
         ScalarColumn<String> scaleId(*table_p_, "scaleId");             
   		  	
@@ -8915,6 +9048,11 @@ namespace asdm {
 	
 
 	
+	    if (rows.at(i)->isArrayNameExists())
+		    arrayName.put(rowIndex, rows.at(i)->getArrayName());
+	
+
+	
 	    if (rows.at(i)->isScaleIdExists())
 		    scaleId.put(rowIndex, rows.at(i)->getScaleId().toString());
 	
@@ -8963,6 +9101,10 @@ namespace asdm {
       tableDesc_.addColumn(ScalarColumnDesc<int>("numChan", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("skyCouplingSpectrum", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("receiverGeneration", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<double>("digitizerOffset", "blabla"));
   		  		
     }
 
@@ -9013,6 +9155,10 @@ namespace asdm {
         ScalarColumn<int> numChan(*table_p_, "numChan");             
   		
         ArrayColumn<float> skyCouplingSpectrum(*table_p_, "skyCouplingSpectrum");             
+  		
+        ScalarColumn<int> receiverGeneration(*table_p_, "receiverGeneration");             
+  		
+        ScalarColumn<double> digitizerOffset(*table_p_, "digitizerOffset");             
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -9091,6 +9237,16 @@ namespace asdm {
 	
 	    if (rows.at(i)->isSkyCouplingSpectrumExists())
 		    skyCouplingSpectrum.put(rowIndex, basic2CASA1D<float,float>(rows.at(i)->getSkyCouplingSpectrum()));
+	
+
+	
+	    if (rows.at(i)->isReceiverGenerationExists())
+		    receiverGeneration.put(rowIndex, rows.at(i)->getReceiverGeneration());
+	
+
+	
+	    if (rows.at(i)->isDigitizerOffsetExists())
+		    digitizerOffset.put(rowIndex, rows.at(i)->getDigitizerOffset().get());
 	
 
 		    rowIndex++;		
@@ -10072,6 +10228,112 @@ namespace asdm {
 	    table_p_->flush();
     }
 	 
+    ASDM_MODULATION::ASDM_MODULATION() {
+      name_ = "ASDM_MODULATION";
+      tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Modulation table";
+      		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("receiverId", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
+  		
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<double>("localOscillatorOffset", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<bool>("walsh180enabled", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<bool>("walsh90enabled", "blabla"));
+  		
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("walsh180index", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("walsh90index", "blabla"));
+  		  		
+    }
+
+    ASDM_MODULATION::~ASDM_MODULATION() {
+    }
+
+    const TableDesc& ASDM_MODULATION::tableDesc() const {
+      return tableDesc_;
+    }
+	
+    void ASDM_MODULATION::fill(const ASDM& asdm) {
+	    std::vector<ModulationRow*> rows = asdm.getModulation().get();
+	    unsigned int rowIndex = table_p_->nrow();
+	    table_p_->addRow(rows.size());
+  		
+        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+  		
+        ScalarColumn<int> receiverId(*table_p_, "receiverId");             
+  		
+        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+  		
+        ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
+  		
+  		
+        ScalarColumn<double> localOscillatorOffset(*table_p_, "localOscillatorOffset");             
+  		
+        ScalarColumn<bool> walsh180enabled(*table_p_, "walsh180enabled");             
+  		
+        ScalarColumn<bool> walsh90enabled(*table_p_, "walsh90enabled");             
+  		
+  		
+        ScalarColumn<int> walsh180index(*table_p_, "walsh180index");             
+  		
+        ScalarColumn<int> walsh90index(*table_p_, "walsh90index");             
+  		  	
+
+	    for (unsigned int i = 0; i < rows.size(); i++) {
+		    
+	
+	    antennaId.put(rowIndex, rows.at(i)->getAntennaId().toString());
+	
+
+	
+	    receiverId.put(rowIndex, rows.at(i)->getReceiverId());
+	
+
+	
+	    spectralWindowId.put(rowIndex, rows.at(i)->getSpectralWindowId().toString());
+	
+
+	
+	    timeInterval.put(rowIndex, ati2CASA1D<double>(rows.at(i)->getTimeInterval()));
+	
+
+		    
+	
+	    localOscillatorOffset.put(rowIndex, rows.at(i)->getLocalOscillatorOffset().get());
+	
+
+	
+	    walsh180enabled.put(rowIndex, rows.at(i)->getWalsh180enabled());
+	
+
+	
+	    walsh90enabled.put(rowIndex, rows.at(i)->getWalsh90enabled());
+	
+
+		    
+	
+	    if (rows.at(i)->isWalsh180indexExists())
+		    walsh180index.put(rowIndex, rows.at(i)->getWalsh180index());
+	
+
+	
+	    if (rows.at(i)->isWalsh90indexExists())
+		    walsh90index.put(rowIndex, rows.at(i)->getWalsh90index());
+	
+
+		    rowIndex++;		
+	    }
+	    table_p_->flush();
+    }
+	 
     ASDM_OBSERVATION::ASDM_OBSERVATION() {
       name_ = "ASDM_OBSERVATION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Observation table";
@@ -10466,6 +10728,117 @@ namespace asdm {
 	
 
 		    
+		    rowIndex++;		
+	    }
+	    table_p_->flush();
+    }
+	 
+    ASDM_POSTPROCESSING::ASDM_POSTPROCESSING() {
+      name_ = "ASDM_POSTPROCESSING";
+      tableDesc_.comment() = "The verbatim copy of the ASDM's dataset PostProcessing table";
+      		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("postProcessingId", "blabla"));
+  		
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("intent", "blabla"));
+  		
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("description", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numSpectralWindow", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numScan", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<int>("scanNumber", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<String>("calibrationStrategy", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<String>("spectralWindowId", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<String>("execBlockId", "blabla"));
+  		  		
+    }
+
+    ASDM_POSTPROCESSING::~ASDM_POSTPROCESSING() {
+    }
+
+    const TableDesc& ASDM_POSTPROCESSING::tableDesc() const {
+      return tableDesc_;
+    }
+	
+    void ASDM_POSTPROCESSING::fill(const ASDM& asdm) {
+	    std::vector<PostProcessingRow*> rows = asdm.getPostProcessing().get();
+	    unsigned int rowIndex = table_p_->nrow();
+	    table_p_->addRow(rows.size());
+  		
+        ScalarColumn<String> postProcessingId(*table_p_, "postProcessingId");             
+  		
+  		
+        ScalarColumn<String> intent(*table_p_, "intent");             
+  		
+  		
+        ScalarColumn<String> description(*table_p_, "description");             
+  		
+        ScalarColumn<int> numSpectralWindow(*table_p_, "numSpectralWindow");             
+  		
+        ScalarColumn<int> numScan(*table_p_, "numScan");             
+  		
+        ArrayColumn<int> scanNumber(*table_p_, "scanNumber");             
+  		
+        ScalarColumn<String> calibrationStrategy(*table_p_, "calibrationStrategy");             
+  		
+        ArrayColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+  		
+        ArrayColumn<String> execBlockId(*table_p_, "execBlockId");             
+  		  	
+
+	    for (unsigned int i = 0; i < rows.size(); i++) {
+		    
+	
+	    postProcessingId.put(rowIndex, rows.at(i)->getPostProcessingId().toString());
+	
+
+		    
+	
+	    intent.put(rowIndex, CPostProcessingIntent::name(rows.at(i)->getIntent()));
+	
+
+		    
+	
+	    if (rows.at(i)->isDescriptionExists())
+		    description.put(rowIndex, rows.at(i)->getDescription());
+	
+
+	
+	    if (rows.at(i)->isNumSpectralWindowExists())
+		    numSpectralWindow.put(rowIndex, rows.at(i)->getNumSpectralWindow());
+	
+
+	
+	    if (rows.at(i)->isNumScanExists())
+		    numScan.put(rowIndex, rows.at(i)->getNumScan());
+	
+
+	
+	    if (rows.at(i)->isScanNumberExists())
+		    scanNumber.put(rowIndex, basic2CASA1D<int,int>(rows.at(i)->getScanNumber()));
+	
+
+	
+	    if (rows.at(i)->isCalibrationStrategyExists())
+		    calibrationStrategy.put(rowIndex, rows.at(i)->getCalibrationStrategy());
+	
+
+	
+	    if (rows.at(i)->isSpectralWindowIdExists())
+		    spectralWindowId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getSpectralWindowId()));
+	
+
+	
+	    if (rows.at(i)->isExecBlockIdExists())
+		    execBlockId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getExecBlockId()));
+	
+
 		    rowIndex++;		
 	    }
 	    table_p_->flush();
@@ -11676,6 +12049,22 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<String>("assocNature", "blabla"));
   		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numFactor", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<int>("numBinFactors", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numOrigFreqSlice", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<int>("originatingFrequencySlices", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("quantizationBits", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numRequantStage", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<bool>("requantization", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<int>("requantizationBits", "blabla"));
+  		
       tableDesc_.addColumn(ArrayColumnDesc<String>("assocSpectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<String>("imageSpectralWindowId", "blabla"));
@@ -11755,6 +12144,22 @@ namespace asdm {
         ScalarColumn<int> numAssocValues(*table_p_, "numAssocValues");             
   		
         ArrayColumn<String> assocNature(*table_p_, "assocNature");             
+  		
+        ScalarColumn<int> numFactor(*table_p_, "numFactor");             
+  		
+        ArrayColumn<int> numBinFactors(*table_p_, "numBinFactors");             
+  		
+        ScalarColumn<int> numOrigFreqSlice(*table_p_, "numOrigFreqSlice");             
+  		
+        ArrayColumn<int> originatingFrequencySlices(*table_p_, "originatingFrequencySlices");             
+  		
+        ScalarColumn<int> quantizationBits(*table_p_, "quantizationBits");             
+  		
+        ScalarColumn<int> numRequantStage(*table_p_, "numRequantStage");             
+  		
+        ArrayColumn<bool> requantization(*table_p_, "requantization");             
+  		
+        ArrayColumn<int> requantizationBits(*table_p_, "requantizationBits");             
   		
         ArrayColumn<String> assocSpectralWindowId(*table_p_, "assocSpectralWindowId");             
   		
@@ -11902,6 +12307,46 @@ namespace asdm {
 	
 	    if (rows.at(i)->isAssocNatureExists())
 		    assocNature.put(rowIndex, enum2CASA1D<SpectralResolutionType,CSpectralResolutionType>(rows.at(i)->getAssocNature()));
+	
+
+	
+	    if (rows.at(i)->isNumFactorExists())
+		    numFactor.put(rowIndex, rows.at(i)->getNumFactor());
+	
+
+	
+	    if (rows.at(i)->isNumBinFactorsExists())
+		    numBinFactors.put(rowIndex, basic2CASA1D<int,int>(rows.at(i)->getNumBinFactors()));
+	
+
+	
+	    if (rows.at(i)->isNumOrigFreqSliceExists())
+		    numOrigFreqSlice.put(rowIndex, rows.at(i)->getNumOrigFreqSlice());
+	
+
+	
+	    if (rows.at(i)->isOriginatingFrequencySlicesExists())
+		    originatingFrequencySlices.put(rowIndex, basic2CASA1D<int,int>(rows.at(i)->getOriginatingFrequencySlices()));
+	
+
+	
+	    if (rows.at(i)->isQuantizationBitsExists())
+		    quantizationBits.put(rowIndex, rows.at(i)->getQuantizationBits());
+	
+
+	
+	    if (rows.at(i)->isNumRequantStageExists())
+		    numRequantStage.put(rowIndex, rows.at(i)->getNumRequantStage());
+	
+
+	
+	    if (rows.at(i)->isRequantizationExists())
+		    requantization.put(rowIndex, basic2CASA1D<bool,bool>(rows.at(i)->getRequantization()));
+	
+
+	
+	    if (rows.at(i)->isRequantizationBitsExists())
+		    requantizationBits.put(rowIndex, basic2CASA1D<int,int>(rows.at(i)->getRequantizationBits()));
 	
 
 	
@@ -12581,6 +13026,20 @@ namespace asdm {
       tableDesc_.addColumn(ArrayColumnDesc<float>("switchedPowerSum", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("requantizerGain", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numChannels", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<int>("numPolarizationType", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<double>("chanFreqStart", "blabla"));
+  		
+      tableDesc_.addColumn(ScalarColumnDesc<double>("chanFreqStep", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<float>("switchedPowerDifferenceSpectrum", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<float>("switchedPowerSumSpectrum", "blabla"));
+  		
+      tableDesc_.addColumn(ArrayColumnDesc<float>("requantizerGainSpectrum", "blabla"));
   		  		
     }
 
@@ -12613,6 +13072,20 @@ namespace asdm {
         ArrayColumn<float> switchedPowerSum(*table_p_, "switchedPowerSum");             
   		
         ArrayColumn<float> requantizerGain(*table_p_, "requantizerGain");             
+  		
+        ScalarColumn<int> numChannels(*table_p_, "numChannels");             
+  		
+        ScalarColumn<int> numPolarizationType(*table_p_, "numPolarizationType");             
+  		
+        ScalarColumn<double> chanFreqStart(*table_p_, "chanFreqStart");             
+  		
+        ScalarColumn<double> chanFreqStep(*table_p_, "chanFreqStep");             
+  		
+        ArrayColumn<float> switchedPowerDifferenceSpectrum(*table_p_, "switchedPowerDifferenceSpectrum");             
+  		
+        ArrayColumn<float> switchedPowerSumSpectrum(*table_p_, "switchedPowerSumSpectrum");             
+  		
+        ArrayColumn<float> requantizerGainSpectrum(*table_p_, "requantizerGainSpectrum");             
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -12652,6 +13125,41 @@ namespace asdm {
 	
 	    if (rows.at(i)->isRequantizerGainExists())
 		    requantizerGain.put(rowIndex, basic2CASA1D<float,float>(rows.at(i)->getRequantizerGain()));
+	
+
+	
+	    if (rows.at(i)->isNumChannelsExists())
+		    numChannels.put(rowIndex, rows.at(i)->getNumChannels());
+	
+
+	
+	    if (rows.at(i)->isNumPolarizationTypeExists())
+		    numPolarizationType.put(rowIndex, rows.at(i)->getNumPolarizationType());
+	
+
+	
+	    if (rows.at(i)->isChanFreqStartExists())
+		    chanFreqStart.put(rowIndex, rows.at(i)->getChanFreqStart().get());
+	
+
+	
+	    if (rows.at(i)->isChanFreqStepExists())
+		    chanFreqStep.put(rowIndex, rows.at(i)->getChanFreqStep().get());
+	
+
+	
+	    if (rows.at(i)->isSwitchedPowerDifferenceSpectrumExists())
+		    switchedPowerDifferenceSpectrum.put(rowIndex, basic2CASA2D<float,float>(rows.at(i)->getSwitchedPowerDifferenceSpectrum()));
+	
+
+	
+	    if (rows.at(i)->isSwitchedPowerSumSpectrumExists())
+		    switchedPowerSumSpectrum.put(rowIndex, basic2CASA2D<float,float>(rows.at(i)->getSwitchedPowerSumSpectrum()));
+	
+
+	
+	    if (rows.at(i)->isRequantizerGainSpectrumExists())
+		    requantizerGainSpectrum.put(rowIndex, basic2CASA2D<float,float>(rows.at(i)->getRequantizerGainSpectrum()));
 	
 
 		    rowIndex++;		
