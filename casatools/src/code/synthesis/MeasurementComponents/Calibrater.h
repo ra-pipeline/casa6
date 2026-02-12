@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -275,7 +275,8 @@ class Calibrater
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
 				const casacore::Double& smoothtime,
-				const casacore::String& fields);
+				const casacore::String& fields,
+        const bool ratesmooth);
 
 
   // Apply new reference antenna to calibration
@@ -620,7 +621,8 @@ class OldCalibrater : public Calibrater
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
 				const casacore::Double& smoothtime,
-				const casacore::String& fields);
+				const casacore::String& fields,
+        const bool ratesmooth);
 
   // casacore::List a calibration table
   virtual casacore::Bool listCal(const casacore::String& infile,

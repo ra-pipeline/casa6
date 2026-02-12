@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -919,7 +919,7 @@ void AWVisResampler::sgrid(Vector<Double>& pos, Vector<Int>& loc,
   
   if (dphase != 0.0)
     {
-      phase=-2.0*C::pi*dphase*freq/C::c;
+      phase=-2.0*M_PI*dphase*freq/C::c;
       Double sp,cp;
       SINCOS(phase,sp,cp);
       //      phasor=Complex(cos(phase), sin(phase));

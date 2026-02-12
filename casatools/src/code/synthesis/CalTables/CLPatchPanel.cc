@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -266,7 +266,7 @@ void FieldCalMap::setNearestFieldMap(const MSFieldColumns& msfc, const ROCTColum
       //cout << iMSFld << ":" << endl;
       //cout << "    ord=" << ord << endl;
       //cout << "   nsep=" << nsep << endl;
-      //cout << "    sep=" << sep << " " << sep*(180.0/C::pi)<< endl;
+      //cout << "    sep=" << sep << " " << sep*(180.0/M_PI)<< endl;
 
       // Trap case of duplication of nearest separation
       if (nsep>1 && sep(ord(1))==sep(ord(0)))
@@ -1194,7 +1194,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	    clTres_[iclTres]=CLPPResult(nPar_,nFPar_,nChanIn_[thisCTspw],nMSElem_);
 
 	    NewCalTable antselCT(spwselCT);
-    Bool doLinkResults(true);  // initialize true, so it will happen if relevant code reached
+	    Bool doLinkResults(true);  // initialize true, so it will happen if relevant code reached
 	    for (uInt iMSant=0;iMSant<reqMSant.nelements();++iMSant) {
 	      Int& thisMSant=reqMSant(iMSant);
 	      Int thisCTant=cls.antmap(thisMSant);
@@ -1246,12 +1246,9 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 		      else
 			throw(AipsError("Attempted duplicate MSCalPatchKey!"));
 
-		      //if (doLinkResults)
-		      //  cout << " Patching: MS(" << ims.print() << ") --> CT(" << ici0.print() << ")" << endl;
-
 		      // Link these obs,scan,fld,ant,spw to the correct results object
 		      //  (as a group over antennas; should move this out of ant loop, really)
-      if (doLinkResults) {
+		      if (doLinkResults) {
 		        MSCalPatchKey imsgroup(thisMSobs,thisMSscan,thisMSfld,thisMSint,thisMSspw,-1);
 			msTres_[imsgroup]=clTres_[iclTres];
 			msFres_[imsgroup]=CLPPResult(); // this will be resized on-demand
@@ -1262,7 +1259,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 		  } // iMSfld
 		} // iMSscan
 	      } // iMSobs
-        doLinkResults = False; // Don't do it again
+	      doLinkResults = False; // Don't do it again
 	    } // iMSant
 	  } // iMSspw
 	} // iCTfld
@@ -1271,8 +1268,6 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 
 
   } // icls
-
-
 
 } // ctor
 
@@ -1425,9 +1420,22 @@ CLPatchPanel::~CLPatchPanel() {
 
   if (CTPATCHPANELVERB) cout << "CLPatchPanel::~CLPatchPanel()" << endl;
 
+  // If we encountered data (via calAvailable) for which no calibration was arranged,
+  //  report this with a warning
+  if (!passcal_.empty()) {
+    logsink_ << " " << endl << LogIO::POST;
+    logsink_ << LogIO::WARN << "The cal library instructions for caltable = " << endl;
+    logsink_ << ct_.keywordSet().asString("VisCal") << ": " << Path(ct_.tableName()).baseName().before(".tempMem") << endl;
+    logsink_ << "...excluded calibration instructions for the following joint data selection(s):" << LogIO::POST;
+    for (std::map<MSCalPatchKey,String>::iterator it=passcal_.begin(); it!=passcal_.end(); ++it)
+      logsink_ << LogIO::WARN << "   " << it->second << LogIO::POST;
+    logsink_ << LogIO::WARN << "Therefore, these data were passed uncalibrated (and unflagged) by *this* caltable." << endl;
+    logsink_ << "Please check your results carefully to be sure this was intended." << LogIO::POST;
+  }
+  
   // Delete the atomic interpolators
   for (std::map<CTCalPatchKey,CTTimeInterp1*>::iterator it=ci_.begin(); it!=ci_.end(); ++it)
-    delete it->second;
+    delete it->second;  
 
 }
 
@@ -1439,10 +1447,17 @@ Bool CLPatchPanel::calAvailable(casacore::Int msobs, casacore::Int msscan, casac
 
   Bool avail=msTres_.count(key)>0;
 
-  //  if (!avail) {
-  //    cout << Path(ct_.tableName()).baseName().before(".tempMem") << " stepped over: " << key.print() << endl;
-  //  }
-
+  // Record lack of available calibration for this specific data selection,
+  //  so we can report it at the end.
+  // Such data is passed unchanged by this caltable
+  if (!avail) {
+    if (passcal_.count(key)<1) {
+      //cout << "passcal_.size() = " << passcal_.size() << "--->";
+      passcal_[key]=key.print();
+      //cout << passcal_.size() << endl;
+    }
+  }
+  
   return avail;
 
 }
@@ -1631,7 +1646,7 @@ Bool CLPatchPanel::getTresult(Cube<Float>& resultR, Cube<Bool>& resFlag,
   MSCalPatchKey mskey(obs,scan,fld,ent,spw,-1);
 
   if (msTres_.count(mskey)==0)
-    throw(AipsError("No calibration arranged for "+mskey.print()+
+    throw(AipsError("(CLPP::getTresult) No calibration arranged for "+mskey.print()+
 		    " in callib for caltable="+
 		    Path(ct_.tableName()).baseName().before(".tempMemCalTable") ));
 
@@ -1743,8 +1758,8 @@ void CLPatchPanel::resampleInFreq(Matrix<Float>& fres,Matrix<Bool>& fflg,const V
 
     if (ifpar%2==1 && unWrapPhase) {
       for (uInt i=1;i<mtresi.nelements();++i) {
-        while ( (mtresi(i)-mtresi(i-1))>C::pi ) mtresi(i)-=C::_2pi;
-        while ( (mtresi(i)-mtresi(i-1))<-C::pi ) mtresi(i)+=C::_2pi;
+        while ( (mtresi(i)-mtresi(i-1))>M_PI ) mtresi(i)-=(2.0*M_PI);
+        while ( (mtresi(i)-mtresi(i-1))<-M_PI ) mtresi(i)+=(2.0*M_PI);
       }
     }
 

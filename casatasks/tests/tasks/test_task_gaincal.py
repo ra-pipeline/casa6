@@ -29,9 +29,11 @@ import numpy as np
 import pylab as pl
 
 import casatools
-from casatasks import gaincal, mstransform, casalog, flagdata, gencal
+from casatasks import gaincal, mstransform, casalog, flagdata, gencal, rmtables
 tb = casatools.table()
 from casatestutils import testhelper as th
+
+from math import pi
 
 rootpath = casatools.ctsys.resolve('unittest/gaincal/')
 
@@ -82,7 +84,11 @@ solvedel2a='gaincaltestK.Ksolve2a'   # solved delays
 
 solvedel4b='gaincaltestK.Ksolve4b'   # solved delays (mixed 2->4)
 solvedel2b='gaincaltestK.Ksolve2b'   # solved delays (mixed 4->2)
-cleanupList = [sysdel4, solvedel4a, msname1, sysdel2, solvedel2a, solvedel4b, solvedel2b]
+xyPhaCal='xyPhaCal.G'  # for X/Y phase alignment for T solutions
+
+cleanupList = [sysdel4, solvedel4a, msname1, sysdel2, solvedel2a, solvedel4b, solvedel2b, xyPhaCal]
+
+
 
 def getparam(caltable, colname='CPARAM'):
     ''' Open a caltable and get the provided column '''
@@ -590,6 +596,135 @@ class gaincal_test(unittest.TestCase):
         
         self.assertTrue(np.all(tableComp(tempCal, typeCalSpline)[:,1] == 'True'))
         
+    def test_gainTypeGL1OutlierRejection(self):
+        '''
+            test_gainTypeGL1OutlierRejection
+            ------------------------------------
+            
+            Check that solmodes 'L1', 'R', and 'L1R' yield
+            numerically larger mean SNR than solmode=''
+        '''
+
+        # Nominal G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='')
+        tb.open(tempCal)
+        snr=tb.getcol('SNR')
+        tb.close()
+        
+        # 'L1' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='L1')
+        tb.open(tempCal)
+        snrL1=tb.getcol('SNR')
+        tb.close()
+        
+        # L1 SNR is numerically larger because L1>sqrt(L2)
+        Rat=np.mean(snrL1/snr)
+        #print('L1 snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'R' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='R')
+        tb.open(tempCal)
+        snrR=tb.getcol('SNR')
+        tb.close()
+        
+        # R SNR is numerically larger because (a few!) outliers excluded
+        Rat=np.mean(snrR/snr)
+        #print('R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'L1R' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='L1R')
+        tb.open(tempCal)
+        snrL1R=tb.getcol('SNR')
+        tb.close()
+        
+        # L1R SNR is numerically larger because L1>sqrt(L2) and no outliers
+        Rat=np.mean(snrL1R/snr)
+        #print('L1R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
+
+
+
+    def test_gainTypeTL1OutlierRejection(self):
+        '''
+            test_gainTypeTL1OutlierRejection
+            ------------------------------------
+            
+            Check that solmodes 'L1', 'R', and 'L1R' yield
+            numerically larger mean SNR than solmode=''
+        '''
+
+        # we must align parallel-hands with a G solution
+        a=gaincal(vis=datacopy,caltable=xyPhaCal,scan='2',spw='3',
+                  solint='inf',gaintype='G',solmode='')
+
+        # align Y w/ X on apply, phases only
+        tb.open(xyPhaCal,nomodify=False)
+        g=tb.getcol('CPARAM')
+        g[1,0,:]=g[1,0,:]/g[0,0,:]
+        g[1,0,:]/=np.absolute(g[1,0,:])
+        g[0,0,:]=1
+        tb.putcol('CPARAM',g)
+        tb.close()
+
+
+        # Nominal T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snr=tb.getcol('SNR')
+        tb.close()
+
+        # 'L1' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='L1',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snrL1=tb.getcol('SNR')
+        tb.close()
+
+        # L1 SNR is numerically larger because L1>sqrt(L2)
+        Rat=np.mean(snrL1/snr)
+        #print('L1 snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'R' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='R',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snrR=tb.getcol('SNR')
+        tb.close()
+
+        # R SNR is numerically larger because (a few!) outliers excluded
+        Rat=np.mean(snrR/snr)
+        #print('R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
+
+        # 'L1R' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='L1R',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snrL1R=tb.getcol('SNR')
+        tb.close()
+
+        # L1R SNR is numerically larger because L1>sqrt(L2) and no outliers
+        Rat=np.mean(snrL1R/snr)
+        #print('L1R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
     def test_spwMap(self):
         '''
             test_spwMap
@@ -1080,6 +1215,297 @@ class gaincal_test(unittest.TestCase):
         for i in range(7, 10):
             ant = 'ant'+str(i)
             self.assertTrue(np.all(res['solvestats']['spw0'][ant]['above_minblperant'] == 0))
+            
 
+# local variables for gaincal_interpPD_tests
+interpPDms = os.path.join(rootpath,'sim_interpPD.ms')
+local_interpPDms = 'local_interpPD.ms'
+local_interpPDG0 = 'local_interpPD.G0'
+local_interpPDG1 = 'local_interpPD.G1'
+    
+class gaincal_interpPD_tests(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        shutil.copytree(interpPDms, local_interpPDms)
+
+    def setUp(self):
+        pass
+
+    def tearDown(self):
+        rmtables(local_interpPDG0)
+        rmtables(local_interpPDG1)
+
+    @classmethod
+    def tearDownClass(cls):
+        rmtables(local_interpPDms)
+
+    # We'll use this function to extract info for testing below
+    def getAntSpwPha(self,ct):
+        tb.open(ct)
+        ant=tb.getcol('ANTENNA1')
+        spw=tb.getcol('SPECTRAL_WINDOW_ID')
+        pha=np.angle(tb.getcol('CPARAM'))*180/pi
+        tb.close()
+        return (ant,spw,pha)
+        
+    def test_nearestPD_unflagged_int(self):
+
+        #print('test_nearestPD_unflagged_int')
+        # get solution for spw='0,1,3'
+        #  will try spwmap+linearPD spwmaping 
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0,1,3',
+                    solint='int',refant='9',smodel=[1,0,0,0])
+        
+        # NB: local_interpPDG1 is re-used for multiple tests below
+
+        # incremental gaincal w/ spwmap=[0]*6
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[0]*6])
+        
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases should be within 0.002deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha),0.0,delta=0.002)
+        self.assertLess(np.std(pha),0.25)
+
+        
+        # incremental gaincal w/ spwmap=[1]*6
+        # NB: ant=3 is not corrected to zeroth cycle by G0, so
+        #     residual phase detected here is at non-trivial phase
+        #     values (but stable)
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[1]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all Y phases should be within 0.01deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha[1,0,:]),0.0,delta=0.01)
+        self.assertLess(np.std(pha[1,0,:]),0.25)
+
+        # mean of all X phases EXCEPT ant=3 should be
+        #    within 0.01deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha[0,0,ant!=3]),0.0,delta=0.01)
+        self.assertLess(np.std(pha[0,0,ant!=3]),0.25)
+
+        # mean of all X phases for ant=3 should be as follows (per spw):
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==0]),  -7.7396,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==1]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==2]),  54.1983,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==3]),  61.9098,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==4]),-150.9726,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==5]),-143.2347,delta=0.002)
+        
+        # incremental gaincal w/ spwmap=[3]*6
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[3]*6])
+        
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases EXCEPT ant=3 should be
+        #    within 0.05deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha[:,0,ant!=3]),0.0,delta=0.05)
+        self.assertLess(np.std(pha[:,0,ant!=3]),0.25)
+
+        # mean of all phases for ant=3 should be as follows (per pol,spw):
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==0]), -59.4258,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==0]),  59.4430,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==1]), -52.8221,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==1]),  52.8440,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==2]),  -6.5756,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==2]),   6.6126,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==3]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==3]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==4]),  72.7122,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==4]), -72.6589,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==5]),  79.3142,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==5]), -79.2761,delta=0.02)
+
+    def test_linearPD_unflagged_timeINdep_combspw(self):
+        
+        #print('test_linearPD_unflagged_timeINdep_combspw')
+
+        # get solution for combined spw='0,1', only in first timestamp
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0,1',
+                    timerange='<2025/06/27/09:10:15',
+                    combine='spw',
+                    solint='inf',refant='9',smodel=[1,0,0,0])
+
+        # incremental gaincal w/ spwmap=[0]*6 (i.e., combined 0,1 solution from above)
+        # using 'linearPD', which will behave like 'nearestPD' for single solution from above
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['linearPD'],
+                    spwmap=[[0]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # Extract first phases (in time) for spw pairs (all non refant=9) for testing for zero-ish-ness
+        #  (pre-applied phase was from first timestamp)
+        pha01X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2)]
+        pha01Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2)]
+        pha23X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2,4)]
+        pha23Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2,4)]
+        pha45X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(4,6)]
+        pha45Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(4,6)]
+
+        # We expect residual phase in spws 0,1 to be very nearest zero because applied phase originated
+        #  in the combination of these spws (partially correlated noise)
+        self.assertAlmostEqual(np.mean(pha01X),0.0,delta=0.001)
+        self.assertAlmostEqual(np.mean(pha01Y),0.0,delta=0.001)
+        self.assertLess(np.std(pha01X),0.05)
+        self.assertLess(np.std(pha01Y),0.05)
+
+        # We expect mean residual phase in spws 2,3 to be near zero, but not quite as tight, 
+        #  since noise from 0,1 combination is modestly magnified by freq ratio (1.17)
+        self.assertAlmostEqual(np.mean(pha23X),0.0,delta=0.1)
+        self.assertAlmostEqual(np.mean(pha23Y),0.0,delta=0.1)
+        self.assertLess(np.std(pha23X),0.1)
+        self.assertLess(np.std(pha23Y),0.1)
+
+        # We expect mean residual phase in spws 4,5 to be near zero, but even less tight, 
+        #  since noise from 0,1 combination is even more magnified by freq ratio (2.62)
+        self.assertAlmostEqual(np.mean(pha45X),0.0,delta=0.2)
+        self.assertAlmostEqual(np.mean(pha45Y),0.0,delta=0.2)
+        self.assertLess(np.std(pha45X),0.2)
+        self.assertLess(np.std(pha45Y),0.2)
+        
+        
+    def test_linearPD_unflagged_int_combspw(self):
+
+        #print('test_nearestPD_unflagged_int_combspw')
+
+        # get solution for combined spw='0,1'
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0,1',
+                    combine='spw',
+                    solint='int',refant='9',smodel=[1,0,0,0])
+
+
+        # incremental gaincal w/ spwmap=[0]*6 (i.e., combined 0,1 solution from above)
+        # using 'linearPD', which will behave like 'nearestPD' for int solution from above
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['linearPD'],
+                    spwmap=[[0]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases should be zero
+        #    within 0.005deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha),0.0,delta=0.005)
+        self.assertLess(np.std(pha[:,0,ant!=3]),0.25)
+        
+
+    def test_linearPD_unflagged_60s(self):
+
+        #print('test_linearPD_unflagged_60s')
+
+        # non-trivial linear interpolation (w/ PD)
+        
+        # get solution for spw='0'
+        #  ~sparse 60s solution, for non-trivial linear interp below
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0',
+                    solint='60s',refant='9',smodel=[1,0,0,0])
+
+
+        # incremental gaincal w/ spwmap=[0]*6
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['linearPD'],
+                    spwmap=[[0]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases should be zero
+        #    within 0.005deg, rms < 0.4deg 
+        self.assertAlmostEqual(np.mean(pha),0.0,delta=0.005)
+        self.assertLess(np.std(pha),0.4)
+        
+        
+    def test_nearestPD_flagged_int(self):
+
+        #print('test_nearestPD_flagged_int')
+
+        # get solution for spw='0,1,3'
+        #  will try spwmap+linearPD spwmaping 
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='1',
+                    solint='int',refant='9',smodel=[1,0,0,0])
+
+
+        # manually set some flags in the caltable (for antid=0)
+        # phase ~scrambled for the flagged solutions, to see if this disrupts
+        #   phase connection in cycle counting for nearestPD
+        tb.open(local_interpPDG0,nomodify=False)
+        st=tb.query('ANTENNA1==0 && SPECTRAL_WINDOW_ID==1')
+        fl=st.getcol('FLAG')
+        g=st.getcol('CPARAM')
+        fl[0,0,12:16]=True
+        g[0,0,12:16:2]=np.conj(g[0,0,12:16:2])
+        fl[0,0,78:90]=True
+        g[0,0,78:90:2]=np.conj(g[0,0,78:90:2])
+        fl[1,0,0:6]=True
+        g[1,0,0:6:2]=np.conj(g[1,0,0:6:2])
+        fl[1,0,14]=True
+        g[1,0,14]=np.conj(g[1,0,14])
+        fl[1,0,-6::]=True
+        g[1,0,-6::2]=np.conj(g[1,0,-6::2])
+        fl[1,0,60:78:2]=True
+        g[1,0,60:78:2]=np.conj(g[1,0,60:78:2])
+        fl[1,0,82:102]=True
+        g[1,0,82:102:2]=np.conj(g[1,0,82:102:2])
+        fl[1,0,114:132:2]=True
+        g[1,0,114:132:2]=np.conj(g[1,0,114:132:2])
+        g[1,0,114:132:2]*=(-1+0.1j)
+        st.putcol('FLAG',fl)
+        st.putcol('CPARAM',g)
+        st.close()
+        tb.close()
+        
+                
+        # incremental gaincal w/ spwmap=[1]*6, some solutions flagged
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[1]*6])
+        
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+        
+        # mean of all phases for ant=3 should be as follows (per pol,spw):
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==0]),  -7.7392,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==0]),   0.0,   delta=0.01)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==1]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==1]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==2]),  54.1985,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==2]),   0.0,   delta=0.01)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==3]),  61.9084,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==3]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==4]),-150.9723,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==4]),   0.0,   delta=0.01)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==5]),-143.2343,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==5]),   0.0,   delta=0.02)
+    
+
+            
 if __name__ == '__main__':
     unittest.main()

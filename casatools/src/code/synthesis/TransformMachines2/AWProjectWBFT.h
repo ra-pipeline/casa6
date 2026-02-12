@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -184,12 +184,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  VBStore& vbs, const VisBuffer2& vb);
 
     casacore::Bool resetPBs_p, wtImageFTDone_p;
+    // Allow access to inherted classes (e.g. AWPWBHPG)
+    casacore::TempImage<casacore::Complex> griddedWeights;
+    casacore::TempImage<casacore::DComplex> griddedWeights_D;
 
   private:
     casacore::String tt_pp;
     casacore::Vector<casacore::Int> fieldIds_p;
-    casacore::TempImage<casacore::Complex> griddedWeights;
-    casacore::TempImage<casacore::DComplex> griddedWeights_D;
     CFStore rotatedCFWts_p;
     casacore::CountedPtr<VisibilityResamplerBase> visResamplerWt_p;
     casacore::Bool oneTimeMessage_p;

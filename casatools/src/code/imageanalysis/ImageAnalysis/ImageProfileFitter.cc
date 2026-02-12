@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -734,7 +734,7 @@ void ImageProfileFitter::_fitProfiles(Bool showProgress) {
             goodPlanes = std::vector<Int>(_goodPlanes.size());
             std::transform(
                 _goodPlanes.begin(), _goodPlanes.end(), goodPlanes.begin(),
-                bind2nd(minus<Int>(), imageOff)
+                std::bind(std::minus<int>(), std::placeholders::_1, imageOff)
             );
         }
         std::vector<Int>::iterator iter = goodPlanes.begin();

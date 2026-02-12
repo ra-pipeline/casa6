@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -421,7 +421,8 @@ public:
 
   virtual void smooth(casacore::Vector<casacore::Int>& fields,
 		      const casacore::String& smtype,
-		      const casacore::Double& smtime);
+		      const casacore::Double& smtime,
+          const bool ratesmooth);
 
   // Report solved-for QU
   virtual void reportSolvedQU();

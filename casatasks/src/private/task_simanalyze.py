@@ -1,11 +1,10 @@
-from __future__ import absolute_import
 import os
 import re
 import glob
 import pylab as pl
 
 from casatools import table, image, imager, quanta
-from casatasks import casalog, sdimaging, imregrid, immath, concat
+from casatasks import casalog, tsdimaging, imregrid, immath, concat, feather
 from . import sdbeamutil
 from .simutil import *
 
@@ -182,7 +181,7 @@ def simanalyze(
                             default_requested[i]=True
                             if vis == "default": continue
                             msg("You requested "+ms1+" but there is a noisy version of the ms in your project directory - if your intent is to model noisy data you may want to check inputs",priority="warn")
-
+ 
                     # check if the ms is tp data or not.
                     if dryrun:
                         # HACK
@@ -458,19 +457,19 @@ def simanalyze(
                     sdim_param['imsize'] = temp_imsize
                     sdim_param['cell'] = temp_cell
 
-                    msg(get_taskstr('sdimaging', sdim_param), priority="info")
+                    msg(get_taskstr('tsdimaging', sdim_param), priority="info")
                     if not dryrun:
-                        sdimaging(**sdim_param)
-                        if not os.path.exists(temp_out):
-                            raise RuntimeError("TP imaging failed.")
+                        tsdimaging(**sdim_param)
+                        tsdimaging_img_name = f"{sdim_param['outfile']}.image"
+                        os.rename(tsdimaging_img_name, sdim_param['outfile'])
 
                         # Scale image by convolved beam / antenna primary beam
                         ia.open(temp_out)
                         imbeam = ia.restoringbeam()
                         ia.close()
                         try:
-                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec")) \
-                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec")) \
+                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec"))[0] \
+                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec"))[0] \
                                               / pb_asec**2
                         except KeyError:
                             # this shouldn't hit when simutil.imtclean sets restoringbeam='common'
@@ -478,8 +477,8 @@ def simanalyze(
                                 origin='simanalyze', priority='info')
                             chan_index = int(imbeam['nChannels']/2)
                             pol_index = 0
-                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec")) \
-                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec")) \
+                            beam_area_ratio = qa.getvalue(qa.convert(imbeam['major'], "arcsec"))[0] \
+                                              * qa.getvalue(qa.convert(imbeam['minor'], "arcsec"))[0] \
                                               / pb_asec**2
                         msg("Scaling TP image intensity by %f." % (beam_area_ratio),origin='simanalyze')
                         temp_in = temp_out
@@ -527,9 +526,12 @@ def simanalyze(
                     sdim_param['imsize'] = sdimsize
                     sdim_param['cell'] = sdcell
                     
-                    msg(get_taskstr('sdimaging', sdim_param), priority="info")
+                    msg(get_taskstr('tsdimaging', sdim_param), priority="info")
                     if not dryrun:
-                        sdimaging(**sdim_param)
+                        tsdimaging(**sdim_param)
+                        # tsdimaging appends '.image' to outfile; keep legacy name expected by simanalyze/tests.
+                        if not os.path.exists(tpimage) and os.path.exists(tpimage + ".image"):
+                            os.rename(tpimage + ".image", tpimage)
                     del sdimsize, sdcell
                     # TODO: Define PSF of image here
                     # for now use default 

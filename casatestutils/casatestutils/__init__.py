@@ -54,7 +54,7 @@ _casa6tasks = set([
     "importatca", "importfits", "importfitsidi", "importgmrt", "importmiriad", "importnro", "importuvfits", "importvla", "impv", "imrebin", "imreframe",
     "imregrid", "imsmooth", "imstat", "imsubimage", "imtrans", "imval", "initweights", "listcal", "listfits", "listhistory", "listobs", "listpartition",
     "listsdm", "listvis", "makemask", "mstransform", "partition", "polcal", "polfromgain", "predictcomp", "rerefant", "rmfit", "rmtables", "sdbaseline", "sdcal",
-    "sdfit", "sdfixscan", "sdgaincal", "sdimaging", "sdsmooth", "setjy", "simalma", "simanalyze", "simobserve", "slsearch", "smoothcal", "specfit",
+    "sdfit", "sdfixscan", "sdgaincal", "tsdimaging", "sdsmooth", "setjy", "simalma", "simanalyze", "simobserve", "slsearch", "smoothcal", "specfit",
     "specflux", "specsmooth", "splattotable", "split", "spxfit", "statwt", "tclean", "uvcontsub", "uvmodelfit", "uvsub", "virtualconcat", "vishead", "visstat", "widebandpbcor", "deconvolve"])
 
 # tasks that take a measurement set as the first input
@@ -63,7 +63,7 @@ _vistasks = set([
     "flagdata", "flagmanager", "fluxscale", "fringefit", "ft", "gaincal", "gencal", "hanningsmooth", "importasdm", "importatca", "importfitsidi", "importgmrt", "importmiriad", "importuvfits",
     "importvla", "initweights", "listcal", "listhistory", "listobs", "listpartition", "listvis", "mstransform", "partition", "phaseshift", "plotants", "plotbandpass", "plotweather", "polcal",
     "polfromgain", "rerefant", "sdintimaging", "setjy", "simanalyze", "smoothcal", "split", "statwt", "tclean", "testconcat", "uvcontsub3", "uvcontsub", "uvmodelfit", "uvsub", "virtualconcat",
-    "vishead", "visstat", "widebandpbcor", "nrobeamaverage", "sdatmcor", "sdbaseline", "sdcal", "sdfit", "sdgaincal", "sdpolaverage", "sdsmooth", "sdtimeaverage", "sdimaging", "tsdimaging"])
+    "vishead", "visstat", "widebandpbcor", "nrobeamaverage", "sdatmcor", "sdbaseline", "sdcal", "sdfit", "sdgaincal", "sdpolaverage", "sdsmooth", "sdtimeaverage", "tsdimaging"])
 
 _miscellaneous_tasks = set(['wvrgcal','plotms'])
 
@@ -160,6 +160,8 @@ def add_to_dict(self, output=None, dataset="TestData", status=False, **kwargs):
 
                         if is_vistask:
                             call = "{}({},{}".format(taskname, dataset, ','.join(params))
+                            if call.endswith(","):
+                                call = call[:-1] + ")"
                         else:
                             call = "{}({}".format(taskname, ','.join(params))
                         #print(call)
@@ -396,3 +398,6 @@ def stats_dict(out_dict):
         return all_wrapped
     return stats_decorator
 
+if os.path.exists("casatestutils_version"):
+    with open("casatestutils_version","r") as version_file:
+        __version__ = version_file.readline().strip()

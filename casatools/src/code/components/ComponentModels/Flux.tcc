@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -238,7 +238,7 @@ convertPol(ComponentType::Polarisation pol) {
     setPol(pol);                     // New pol rep label
 
     if (!allNearAbs(itsErr, typename casacore::NumericTraits<T>::ConjugateType(0,0), 
-		    casacore::C::dbl_epsilon)) {
+		    DBL_EPSILON)) {
       casacore::LogIO logErr(casacore::LogOrigin("FluxRep", "convertPol()"));
       logErr << casacore::LogIO::WARN 
 	     << "The change in flux representation means the numerical values"

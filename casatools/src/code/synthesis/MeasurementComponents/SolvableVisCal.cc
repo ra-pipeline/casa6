@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -454,6 +454,7 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   minTimePerSolution_p(10000000), 
   avgTimePerSolution_p(0),
   timer_p(),
+  refantMap_(),
   freqMetaData_(),
   calTableName_(""),
   calTableSelect_(""),
@@ -476,16 +477,14 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   fintervalHz_(-1.0),
   fintervalCh_(vs.numberSpw(),0.0),
   chanAveBounds_(vs.numberSpw(),Matrix<Int>()),
+  corrcomb_("none"),
   solnorm_(false,"mean"),
   minSNR_(0.0f),
   combine_(""),
-  corrcomb_("none"),
   focusChan_(0),
   dataInterval_(0.0),
   fitWt_(0.0),
   fit_(0.0),
-  antennaMap_(),
-  refantMap_(),
   solveCPar_(vs.numberSpw(),NULL),  // TBD: move inflation into ctor body
   solveRPar_(vs.numberSpw(),NULL),
   solveParOK_(vs.numberSpw(),NULL),
@@ -497,6 +496,7 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   solveAllParErr_(vs.numberSpw(),NULL),
   solveAllParSNR_(vs.numberSpw(),NULL),
   srcPolPar_(),
+  antennaMap_(),
   chanmask_(NULL),
   simulated_(false),
   simint_("integration"),
@@ -2021,7 +2021,7 @@ void SolvableVisCal::specify(const Record& specify) {
 	  // Multiply ipar-th parameter onto the selecte slice
 	  if (apmode()=="P") {
 	    // Phases have been specified
-	    Double phase=parameters(ipar)*C::pi/180.0;
+	    Double phase=parameters(ipar)*M_PI/180.0;
 	    sl*=Complex(cos(phase),sin(phase));
 	  }
 	  else
@@ -4147,13 +4147,14 @@ Record SolvableVisCal::solveActionRec() {
 
 void SolvableVisCal::smooth(Vector<Int>& fields,
 			    const String& smtype,
-			    const Double& smtime) {
+			    const Double& smtime,
+          const bool ratesmooth) {
 
-  if (smoothable()) 
-    // Call NewCalTable's global smooth method
-    casa::smoothCT(*ct_,smtype,smtime,fields);
-  else
-    throw(AipsError("This type "+this->typeName()+" does not support smoothing!"));
+    if (smoothable())
+      // Call NewCalTable's global smooth method
+      casa::smoothCT(*ct_,smtype,smtime,fields,ratesmooth);
+    else
+        throw(AipsError("This type "+this->typeName()+" does not support smoothing!"));
 
 }
 
@@ -4227,10 +4228,16 @@ void SolvableVisCal::calcPar() {
     //    cout << typeName() << " t="<< currTime() << " newcal=" << boolalpha << newcal << endl;
   }
   else {
-    if (parType()==VisCalEnum::COMPLEX)
+    if (parType()==VisCalEnum::COMPLEX) {
       // Call w/ fiducial freq for phase-delay correction
-      // TBD: improve freq spec, e.g., use spw center freq rather than _selected_ center
-      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime(),1.0e9*currFreq()(currFreq().nelements()/2));
+      // (2025Dec11 gmoellen; CAS-14703): Use spw's native centroid frequency
+      //   (not _selected_ centroid frequency), to ensure channel selection-INdependent
+      //   calibration application when using '*PD' time interpolation options.
+      //   (Science use cases sensitive to this should try for proper delay
+      //    calibration)
+      Double msCenterFreq(msmc().centerFreq(currSpw())*1e9);  // absolute  in Hz
+      newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime(),msCenterFreq);
+    }
     else
       // No freq info at all
       newcal=ci_->interpolate(currObs(),currScan(),currField(),currSpw(),currTime());
@@ -4348,7 +4355,7 @@ void SolvableVisCal::reportSolvedQU() {
     Float Q=real(srcPolPar()(0));
     Float U=real(srcPolPar()(1));
     Float P=sqrt(Q*Q + U*U);
-    Float X=atan2(U,Q)/2.0*180.0/C::pi;
+    Float X=atan2(U,Q)/2.0*180.0/M_PI;
 
     logSink() << "Fractional polarization solution for " << fldname
 	      << " (spw = " << currSpw() << "): "
@@ -4361,7 +4368,7 @@ void SolvableVisCal::reportSolvedQU() {
   else if (solvePol()==1) {
     logSink() << "Position angle offset solution for " << fldname
 	      << " (spw = " << currSpw() << ") = "
-	      << real(srcPolPar()(0))*180.0/C::pi/2.0
+	      << real(srcPolPar()(0))*180.0/M_PI/2.0
 	      << " deg."
 	      << LogIO::POST;
   }
@@ -6263,9 +6270,9 @@ void SolvableVisJones::accumulate(SolvableVisCal* incr,
   cols[1]="TIME";
   CTIter ctiter(*ct_,cols);
 
-  cout << boolalpha;
-  Int piter(0);
-  Int prow(0);
+  //  cout << boolalpha;
+  //Int piter(0);
+  //Int prow(0);
   while (!ctiter.pastEnd()) {
     
     currSpw()=ctiter.thisSpw();
@@ -6315,8 +6322,8 @@ void SolvableVisJones::accumulate(SolvableVisCal* incr,
 	ctiter.setcparam(currCPar());  // assumes matrices are references
 	ctiter.setflag(!currParOK());
 
-	piter+=1;
-	prow+=ctiter.nrow();
+	//piter+=1;
+	//prow+=ctiter.nrow();
 
       } // fldok
     } // spwOK
@@ -8310,10 +8317,16 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                   << LogIO::POST;
     }
     
+    
+    // Get antenna and field names from caltable subtables
     Vector<String> antname;
-    msmc().antennaNames(antname);
     Vector<String> fldname;
-    msmc().fieldNames(fldname);
+    {
+      MSAntennaColumns antcol(ct_->antenna());
+      antcol.name().getColumn(antname);
+      MSFieldColumns fldcol(ct_->field());
+      fldcol.name().getColumn(fldname);
+    }
 
     // Default header info.
     logSink() << LogIO::NORMAL1 << "MS name = " << msName() << LogIO::POST;        
@@ -8425,18 +8438,22 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
             
             wTime_p = 10; // set width of time column
             // set the field column width (looking at the whole cal table)
-            wField_p = 0; 
+            wField_p = 5; // at minimum, match the width of the "Field" header string
 
+	    // Find maximum field name width for fields that occur this spw
 	    Vector<Int> fldids;
 	    fldids=ctiter.field();
 	    Int nUniqFlds=genSort(fldids,Sort::Ascending,(Sort::QuickSort | Sort::NoDuplicates));
 	    fldids.resize(nUniqFlds,true);  // shrink the Vector
-
 	    for (Int ifld=0;ifld<nUniqFlds;++ifld) {
-	      String fldstr=(fldname(ifld)); 
-	      uInt fldstrLength = fldstr.length();
-	      if (wField_p < fldstrLength) { wField_p = fldstrLength; }
+	      Int& ifldid(fldids(ifld));
+	      if (ifldid>-1) {  // some caltables have no meaningful fields, eg gaincurves
+		String fldstr=(fldname(fldids(ifld))); 
+		uInt fldstrLength = fldstr.length();
+		if (wField_p < fldstrLength) { wField_p = fldstrLength; }
+	      }
 	    }
+
 
             wChan_p = (uInt)max(3,(Int)rint(log10(nchan)+0.5));
             wPreAnt_p = wTime_p + 1 + wField_p + 1 + wChan_p; // do not count final pipe ("|")
@@ -8483,7 +8500,8 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                 << LogIO::POST;
             
             //uInt numAntCols = 4; // Number of antenna columns
-            uInt numAntCols = 8/nPar(); // Number of antenna columns
+            uInt numAntCols = max(8/nPar(),1); // Number of antenna columns (at least 1)
+
             wTotal_p = wPreAnt_p + 1 + wAntCol_p*numAntCols;
 
 	    //cerr << "wTotal_p = " << wTotal_p << endl;
@@ -8512,7 +8530,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
                               "MS name = " + msName();
             cout.setf(ios::left,ios::adjustfield);
 	    //            cout << setw(wTotal_p) << headLine << endl
-            cout << headLine << endl
+            cout << endl << headLine << endl
                  << replicate('-',wTotal_p) << endl;
             scrRows+=2;
             
@@ -8549,7 +8567,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 	      Array<Complex> calGains;
 	      calGains.reference(cparam.reform(sh));
 	      v1.assign(amplitude(calGains));
-	      v2.assign(phase(calGains)*180.0/C::pi);
+	      v2.assign(phase(calGains)*180.0/M_PI);
 	      Cube<Bool> sok;
 	      sok=!ctiter.flag();
 	      Array<Bool> calGainOK;
@@ -8575,6 +8593,20 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 	      v1.reference(fparam4);
 	      v2.resize();
 	      vok.reference(sok4);
+
+	      // Kinda kludgey to put this here, but this is simplest at this stage (2025Oct29)
+	      //  (NB:  working array v1 references data of Slice-able fparam Cube)
+	      if (this->typeName().contains("Fringe Jones")) {
+		// phases to degrees (zeroth cycle)
+		Array<Float> phases(fparam(Slice(0,2,4),Slice(),Slice()));
+		phases=floormod(phases+Float(M_PI),Float(2.0*M_PI))-Float(M_PI);  // to -pi - +pi
+		phases*=Float(180.0/M_PI);   // to deg
+
+		// rates to ps/s
+		Array<Float> rates(fparam(Slice(2,2,4),Slice(),Slice()));
+		rates/=Float(1e-12);   // rates to ps/s
+	      }
+	      
 	    }
 
             IPosition gidx(4,0,0,0,0); // 4-element IPosition, all zeros
@@ -8617,7 +8649,7 @@ void SolvableVisJones::listCal(const Vector<Int> ufldids,
 			String fldStr="";
 			if (fldid>-1)
 			  fldStr=(fldname(fldid));
-                        
+			
                         String tmp_timestr = timeStr; // tmp_ variables get reset during the loop
                         String tmp_fldstr = fldStr; //
                         
@@ -8764,6 +8796,15 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[4]="dZ m";
       vh[1]=vh[3]=vh[5]=" ";
     }
+    else if (this->typeName().contains("Fringe Jones")) {
+      nh=8;
+      vh.resize(nh);
+      vh[0]="Ph deg";
+      vh[2]="Del ns";
+      vh[4]="Rat ps/s";
+      vh[6]="DDel uHz";
+      vh[1]=vh[3]=vh[5]=vh[7]=" ";
+    }
     else if (this->typeName().contains("EGainCurve")) {
       nh=8;
       vh.resize(nh);
@@ -8772,6 +8813,19 @@ int SolvableVisJones::writeHeader(const uInt numAntCols,
       vh[4]="c[2]";
       vh[6]="c[3]";
       vh[1]=vh[3]=vh[5]=vh[7]=" ";
+    }
+    else if (this->typeName().contains("EPowerCurve")) {
+      nh=16;
+      vh.resize(nh);
+      vh[0]="c[0]";
+      vh[2]="c[1]";
+      vh[4]="c[2]";
+      vh[6]="c[3]";
+      vh[8]="c[4]";
+      vh[10]="c[5]";
+      vh[12]="c[6]";
+      vh[14]="c[7]";
+      vh[1]=vh[3]=vh[5]=vh[7]=vh[9]=vh[11]=vh[13]=vh[15]=" ";
     }
     else if (this->typeName().contains("TSYS")) {
       vh[0]="Tsys";

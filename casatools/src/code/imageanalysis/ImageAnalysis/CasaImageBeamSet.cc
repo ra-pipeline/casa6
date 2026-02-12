@@ -16,7 +16,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -108,7 +108,7 @@ GaussianBeam CasaImageBeamSet::getCommonBeam() const {
 
 	Double tB1 = problemBeam.getPA("rad", true) - maxBeam.getPA("rad", true);
 
-	if (abs(tB1) == C::pi / 2) {
+	if (abs(tB1) == M_PI / 2) {
 		Bool maxHasMajor = maxBeam.getMajor("arcsec")
 				>= problemBeam.getMajor("arcsec");
 		// handle the situation of right angles explicitly because things blow up otherwise

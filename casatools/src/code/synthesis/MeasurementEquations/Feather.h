@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -90,7 +90,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void convolveINT(const casacore::GaussianBeam& newHighBeam);
 
     //write the feathered image to disk
-    casacore::Bool saveFeatheredImage(const casacore::String& imagename);
+    void saveFeatheredImage(const casacore::String& imagename);
+    void saveFeatheredImage(casacore::ImageInterface<casacore::Float> &featherImage);
     ///////Helper function to get XY slices and radial cuts for any generic image
     static void getCutXY(casacore::Vector<casacore::Float>& ux, casacore::Vector<casacore::Float>& xamp, 
 			 casacore::Vector<casacore::Float>& uy, casacore::Vector<casacore::Float>& yamp, 
@@ -99,8 +100,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  const casacore::ImageInterface<casacore::Float>& image);
 
 
-    ///////////////Old methods left for now till new version is implemented
-    static void feather(const casacore::String& image, const casacore::ImageInterface<casacore::Float>& high, const casacore::ImageInterface<casacore::Float>& low, const casacore::Float& sdScale=1.0, const casacore::String& lowPSF="", const casacore::Bool useDefault=true, const casacore::String& vpTable="" , casacore::Float effSDDiam=-1.0, const casacore::Bool lowpassfiltersd=false);
+    static void feather( casacore::ImageInterface<casacore::Float> &featherImage, const casacore::ImageInterface<casacore::Float>& high, const casacore::ImageInterface<casacore::Float>& low, const casacore::Float& sdScale=1.0, const casacore::String& lowPSF="", const casacore::Bool useDefault=true, const casacore::String& vpTable="" , casacore::Float effSDDiam=-1.0, const casacore::Bool lowpassfiltersd=false);
 
     static casacore::Double worldFreq(const casacore::CoordinateSystem& cs, casacore::Int spectralpix=0);
 

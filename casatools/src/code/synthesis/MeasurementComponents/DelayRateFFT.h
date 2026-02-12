@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -74,7 +74,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
      class SDBListGridManagerConcat : public SDBListGridManager {
      public:
           casacore::Double fmin_, fmax_, df_;
-          casacore::Int totalChans_ = 0, nSPWChan_;
+          casacore::Int totalChans_ = 0;
+          std::map<casacore::Int, casacore::Int> chansPerSPW_;
      private:
           // You can't store references in a map.
           // C++ 11 has a reference_wrapper type, but for now:
@@ -84,6 +85,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           casacore::Int bigFreqGridIndex(casacore::Double f) { return round( (f - fmin_)/df_ ); }
           casacore::Int swStartIndex(casacore::Int);
           casacore::Int nChannels() { return totalChans_;  }
+          void setNChans(casacore::Int spw, casacore::Int nchans) {
+	    chansPerSPW_.insert({spw, nchans});
+	    }
+          casacore::Int getNChans(casacore::Int spw) {
+	    return chansPerSPW_[spw];
+	  }
           void describe() { std::cerr << "I'm a SDBListGridManagerConcat" << endl; }
           void checkAllGridpoints();
      };

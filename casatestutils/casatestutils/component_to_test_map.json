@@ -151,6 +151,56 @@
             "comment":""
         },
         {
+            "testScript":"test_stk_sd_Ephemeris",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_sd_MultiTargetImaging",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_sd_SingleTargetImaging",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_sd_Solar",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_srdp_restore_mode",
+            "testType":"stakeholder",
+            "maintainer":"Sandra Castro",
+            "maintainerEmail":"scastro@eso.org",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
             "testScript":"test_stk_vla_users_continuum_from_SDM",
             "testType":"stakeholder",
             "maintainer":"Sandra Castro",
@@ -177,7 +227,7 @@
             "maintainerEmail":"ttsutsum@nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["stakeholder"],
-            "timeout":64800,
+            "timeout":72000,
             "comment":""
         },
         {
@@ -191,12 +241,12 @@
             "comment":""
         },
         {
-            "testScript":"test_task_antpos",
+            "testScript":"test_task_appendantab",
             "testType":"casatasks",
-            "maintainer":"Dave Mehringer",
-            "maintainerEmail":"dmehringnrao.edu",
+            "maintainer":"Neal Schweighart",
+            "maintainerEmail":"nschweig@nrao.edu",
             "testOptions":[],
-            "testGroup":["antpos"],
+            "testGroup":["appendantab","Calibration"],
             "timeout":0,
             "comment":""
         },
@@ -237,26 +287,6 @@
             "maintainerEmail":"nschweig@nrao.edu",
             "testOptions":[],
             "testGroup":["blcal","Calibration"],
-            "timeout":0,
-            "comment":""
-        },
-        {
-            "testScript":"test_task_getcalmodvla",
-            "testType":"casatasks",
-            "maintainer":"Dave Mehringer",
-            "maintainerEmail":"dmehring@nrao.edu",
-            "testOptions":[],
-            "testGroup":["getcalmodvla"],
-            "timeout":0,
-            "comment":""
-        },
-        {
-            "testScript":"test_task_getantposalma",
-            "testType":"casatasks",
-            "maintainer":"Dave Mehringer",
-            "maintainerEmail":"dmehring@nrao.edu",
-            "testOptions":[],
-            "testGroup":["getantposalma"],
             "timeout":0,
             "comment":""
         },
@@ -347,7 +377,7 @@
             "maintainerEmail":"rurvashi@nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["Imaging","deconvolve"],
-            "timeout":3600,
+            "timeout":5400,
             "comment":""
         },
         {
@@ -507,6 +537,16 @@
             "maintainerEmail":"gmoellen@nrao.edu",
             "testOptions":[],
             "testGroup":["atmosphere","Calibration","gencal"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_task_getantposalma",
+            "testType":"casatasks",
+            "maintainer":"Dave Mehringer",
+            "maintainerEmail":"dmehring@nrao.edu",
+            "testOptions":[],
+            "testGroup":["Calibration","getantposalma"],
             "timeout":0,
             "comment":""
         },
@@ -941,6 +981,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_msuvbinflag",
+            "testType":"casatasks",
+            "maintainer":"Wei Xiong",
+            "maintainerEmail":"wxiong@nrao.edu",
+            "testOptions":[],
+            "testGroup":["msuvbinflag"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_msview",
             "testType":"casaviewer",
             "maintainer":"Bob Garwood",
@@ -1151,23 +1201,13 @@
             "comment":"DEFAULT"
         },
         {
-            "testScript":"test_task_sdimaging",
-            "testType":"casatasks",
-            "maintainer":"Takeshi Nakazato",
-            "maintainerEmail":"takeshi.nakazato@nao.ac.jp",
-            "testOptions":[],
-            "testGroup":["Imaging","sdimaging"],
-            "timeout":0,
-            "comment":""
-        },
-        {
             "testScript":"test_task_sdintimaging",
             "testType":"casatasks",
             "maintainer":"Urvashi Rau",
             "maintainerEmail":"rurvashi@aoc.nrao.edu",
             "testOptions":["mpi"],
             "testGroup":["sdintimaging","Imaging"],
-            "timeout":3600,
+            "timeout":5400,
             "comment":""
         },
         {
@@ -1422,7 +1462,7 @@
         },
         {
             "testScript":"test_task_wvrgcal",
-            "testType":"almatasks",
+            "testType":"casatasks",
             "maintainer":"Dirk Petry",
             "maintainerEmail":"dpetry@eso.org",
             "testOptions":[],
@@ -1735,6 +1775,16 @@
             "testType":"casatools",
             "maintainer":"David Mehringer",
             "maintainerEmail":"dmehring@nrao.edu",
+            "testOptions":[],
+            "testGroup":["casatools"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_tool_synthesisutils",
+            "testType":"casatools",
+            "maintainer":"Tak Tsutsumi",
+            "maintainerEmail":"ttsutsum@nrao.edu",
             "testOptions":[],
             "testGroup":["casatools"],
             "timeout":0,
