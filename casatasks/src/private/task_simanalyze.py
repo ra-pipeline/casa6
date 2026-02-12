@@ -4,7 +4,7 @@ import glob
 import pylab as pl
 
 from casatools import table, image, imager, quanta
-from casatasks import casalog, tsdimaging, imregrid, immath, concat, feather
+from casatasks import casalog, tsdimaging, imregrid, immath, concat
 from . import sdbeamutil
 from .simutil import *
 
@@ -618,13 +618,48 @@ def simanalyze(
             # in simdata we use imdirection instead of model_refdir
             if not myutil.isdirection(imdirection,halt=False):
                 imdirection=model_refdir
-        
+
+            # tclean requires startmodel in Jy/pixel
+            # rescale it here if units are Jy/beam  
+            if len(modelimage) > 0:
+                if verbose: msg("getting beam from "+modelimage,origin='simanalyze')
+                if os.path.exists(modelimage):
+                    ia.open(modelimage)
+                    model_beam = ia.restoringbeam()
+                    model_beam_unit = ia.brightnessunit()
+                    ia.close()
+                    if model_beam_unit.upper().strip() == 'JY/BEAM':
+                        try:
+                            model_beam_area = 1.1331 * qa.getvalue(qa.convert(model_beam['major'], "arcsec"))[0] \
+                                                * qa.getvalue(qa.convert(model_beam['minor'], "arcsec"))[0] \
+                                                
+                            msg("Scaling model image intensity by %f." % (model_beam_area),origin='simanalyze')
+                            model_temp_in = modelimage
+                            model_temp_out = model_temp_in + ".scaled"
+                            immath(imagename=model_temp_in, mode='evalexpr', expr="IM0/%f" % (model_beam_area),
+                                outfile=model_temp_out)
+                            
+                            tclean_modimage = model_temp_out
+                            ia.open(model_temp_out)
+                            ia.setrestoringbeam(remove=True)                            
+                            ia.setbrightnessunit('Jy/pixel')
+                            ia.close()
+                        except:
+                            raise RuntimeError("model image scaling failed.")
+                        if not os.path.exists(model_temp_out):
+                            raise RuntimeError("model image scaling failed.")
+                    else:
+                        tclean_modimage = modelimage
+            else:
+                tclean_modimage = modelimage
+                
+
             myutil.imtclean(mstoimage,imagename,
                             gridder,deconvolver,
                             cell,imsize,imdirection,
                             interactive,niter,threshold,
                             weighting,outertaper,pbcor,stokes,
-                            modelimage=modelimage,mask=mask,
+                            modelimage=tclean_modimage,mask=mask,
                             dryrun=dryrun)
             ## Disabled as part of CAS-12502
             #myutil.imclean(mstoimage,imagename,
@@ -656,15 +691,16 @@ def simanalyze(
                     
 
             if os.path.exists(featherimage):
-                msg("feathering the interfermetric image "+imagename+".image with "+featherimage,origin='simanalyze',priority="info")
+                highres_image_suffix = ".image.pbcor" if pbcor else ".image"
+                msg("feathering the interfermetric image "+imagename+highres_image_suffix+" with "+featherimage,origin='simanalyze',priority="info")
                 # TODO call with params?
-                msg("feather('"+imagename+".feather.image','"+imagename+".image','"+featherimage+"')",priority="info")
+                msg("feather('"+imagename+".feather.image','"+imagename+highres_image_suffix+"','"+featherimage+"')",priority="info")
                 if not dryrun:
                     im.setvp(dovp=True)
                     im.setsdoptions(scale=1.0)
                     im.feather(
                         image=imagename+".feather.image", 
-                        highres=imagename+".image", 
+                        highres=imagename+highres_image_suffix,
                         lowres=featherimage, 
                         effdishdiam=-1.0, 
                         lowpassfiltersd=False
