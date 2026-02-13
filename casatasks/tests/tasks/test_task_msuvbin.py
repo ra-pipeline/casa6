@@ -30,23 +30,24 @@ from pathlib import Path
 
 import casatools
 
+from casatools import ctsys
 from casatools import image as iatool
 from casatools import ms as mstool
-from casatasks import msuvbinflag, msuvbin, tclean, flagdata
-
-ctsys_resolve = casatools.ctsys.resolve
-
+from casatasks import msuvbin, tclean, flagdata
 
 ## DATA ##
 
-datapath = ctsys_resolve("unittest/tclean")
+datapath = ctsys.resolve("unittest/msuvbin")
 
 ## TOLERANCE ##
 
 epsilon = 4e-5
 
-
 class test_msuvbin(unittest.TestCase):
+    def copy_input_ms(self):
+        if Path(self.originalms).is_dir():
+            shutil.rmtree(self.originalms)
+        shutil.copytree(self.inputms, self.originalms)
 
     def setUp(self):
         self.basename = "test_msuvbin"
@@ -128,6 +129,7 @@ class test_msuvbin(unittest.TestCase):
 
         # Check that there is a hole.
         # All data inside the inner 500 m should be flagged.
+
         myms = mstool()
         myms.open(self.binnedflaggedms)
         flags = myms.getdata("flag")["flag"]
@@ -150,16 +152,6 @@ class test_msuvbin(unittest.TestCase):
         uvdist = myms.getdata("uvdist")["uvdist"]
         self.assertTrue(np.all(flags[:,0:7,uvdist<500]))
         self.assertTrue(np.all(flags[:,7:,uvdist<300]))
-
-        # Remove flags from the original visibilities. 
-        # Not needed since the file is copied for each test in this class.
-        flagdata(vis=self.originalms, mode="unflag", flagbackup=False)
-
-    def copy_input_ms(self):
-        if Path(self.originalms).is_dir():
-            shutil.rmtree(self.originalms)
-        shutil.copytree(self.inputms, self.originalms)
-
 
 if __name__ == '__main__':
     unittest.main()
