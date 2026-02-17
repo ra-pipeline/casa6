@@ -1048,7 +1048,7 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
                         result = subprocess.run("{} awesome {} --single-file --history-path {}".format(
                                 allure_path, 
                                 os.path.join(workdir,"allure","allure-results"),
-                                "{}/casa-test-history.jsonl".format(os.path.join(workdir,"allure","casa-test-history.jsonl")) 
+                                os.path.join(workdir,"allure","casa-test-history.jsonl")
                                 ),
                             shell=True, capture_output=True, text=True, check=True)
                     print(result.stdout)
