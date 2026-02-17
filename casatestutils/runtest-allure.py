@@ -1,8 +1,10 @@
 import argparse
+import datetime
 import json
 import os
 import platform
 import re
+import signal
 import sys
 import traceback
 import shutil
@@ -686,11 +688,16 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args, testsuit
         os.makedirs(workpath + '/xml/{}/'.format(dirname))
     xmlfile = workpath + 'xml/{}/nose.xml'.format(dirname)
 
-    alluredir = "/".join([workpath.rstrip('/'),"allure",dirname])
-    if not os.path.isdir(alluredir):
-        os.makedirs(alluredir)
+    if allurev2 is not None:
+        alluredir = "/".join([workpath.rstrip('/'),"allure",dirname])
+        if not os.path.isdir(alluredir):
+            os.makedirs(alluredir)
+        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + ["--alluredir={}/allure-results".format(alluredir.rstrip('/'))] + cmd
+    else:
+        print("allure-pytest not found. Allure Reports will not be generated.")
+        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
 
-    cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + ["--alluredir={}/allure-results".format(alluredir.rstrip('/'))] + cmd
+    
     if len(os.listdir(workpath)) < 1: # If only the XML dir was created
         print("No Tests to Run")
         sys.exit()
@@ -703,7 +710,8 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args, testsuit
         write_conftest(os.path.join(os.getcwd(),"conftest.py"))
 
         result = run_cmd(cmd, pytest_args)
-        write_environment_properties("{}/allure-results".format(alluredir.rstrip('/')))
+        if allurev2 is not None:
+            write_environment_properties("{}/allure-results".format(alluredir.rstrip('/')))
         update_xml(xmlfile, result, name= os.getcwd().split("/")[-1])
         #os.remove(os.path.join(os.getcwd(),"conftest.py"))
         os.remove(os.path.join(os.getcwd(),"pytest.ini"))
@@ -1006,31 +1014,54 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
         #        src_directory = "{}/{}/{}/{}".format(workdir,"allure", directory, "allure-results")
         #        destination_directory = os.path.join(workdir,"allure", "combined-allure-results", "allure-results-{}".format(directory.replace("_","-")))
         #        shutil.copytree(src_directory, destination_directory)
-
-        outpath = os.path.join(workdir,"allure", "*/allure-results")
-        single_html=""
-        if single_file:
-            single_html="--single-file"
-        # Generate Allure OutDir        
-        try:
-            if allurev2:
-                result = subprocess.run("{} generate {} -o {} --clean {}".format(allure_path, outpath,os.path.join(workdir,"allure", "allure-results"), single_html),
-                                        shell=True, capture_output=True, text=True, check=True)
-            else:
-                result = subprocess.run("{} generate {} -o {} --clean".format(allure_path, outpath,os.path.join(workdir,"allure", "allure-results")),
-                                        shell=True, capture_output=True, text=True, check=True)
-                print(result.stdout)
-                if single_file:
-                    result = subprocess.run("{} awesome {} {}".format(allure_path, os.path.join(workdir,"allure", "allure-results"), single_html ),
-                                        shell=True, capture_output=True, text=True, check=True)
+        if allurev2 is not None:
+            outpath = os.path.join(workdir,"allure", "*/allure-results")
+            single_html=""
+            if single_file:
+                single_html="--single-file"
+            # Generate Allure OutDir        
+            try:
+                if allurev2:
+                    result = subprocess.run("{} generate {} -o {} --clean {}".format(allure_path, outpath,os.path.join(workdir,"allure", "allure-results"), single_html),
+                                            shell=True, capture_output=True, text=True, check=True)
+                else:
+                    cwd = os.getcwd()
+                    os.chdir(os.path.join(workdir,"allure"))
+                    print("Generating Allure Report: {}".format(os.path.join(workdir,"allure")))
+                    result = subprocess.run("{} results pack".format(allure_path),
+                                            shell=True, capture_output=True, text=True, check=True)
                     print(result.stdout)
-        except subprocess.CalledProcessError as e:
-            print(f"Error: {e.stderr}")
+                    result = subprocess.run("{} results unpack".format(allure_path),
+                                            shell=True, capture_output=True, text=True, check=True)
+                    
+                    # History Generation with Single File Output
+                    # TODO Download history file from JIRA and place in allure-results for history generation
+                    testpath = f"{workdir}/allure/allure-results"
+                    config = {
+                        "historyPath": os.path.join(workdir,"allure","casa-test-history.jsonl"),
+                        "appendHistory": True
+                        }
+                    with open(os.path.join(workdir,"allure","casa-allure-config.json"), "w") as f:
+                        json.dump(config, f, indent=2)
+                    if single_file:
+                        
+                        result = subprocess.run("{} awesome {} --single-file --history-path {}".format(
+                                allure_path, 
+                                os.path.join(workdir,"allure","allure-results"),
+                                "{}/casa-test-history.jsonl".format(os.path.join(workdir,"allure","casa-test-history.jsonl")) 
+                                ),
+                            shell=True, capture_output=True, text=True, check=True)
+                    print(result.stdout)
+                    os.chdir(cwd)
 
-        if single_file:
-            print("Single HTML file: {}/index.html".format(os.path.join(workdir,"allure", "allure-results")))
-        else:
-            print("Generate with Allure Reports: allure open {}".format(os.path.join(workdir,"allure", "allure-results")))
+
+            except subprocess.CalledProcessError as e:
+                print(f"Error: {e.stderr}")
+
+            if single_file:
+                print("Single HTML file: {}/index.html".format(os.path.join(workdir,"allure", "allure-report")))
+            else:
+                print("Generate with Allure Reports: {} open --cwd {} {}".format(allure_path,os.path.join(workdir,"allure"), "allure-results"))
 
 if __name__ == "__main__":
 
@@ -1080,18 +1111,23 @@ if __name__ == "__main__":
     
     print("HAVE_PYTEST: {}".format(HAVE_PYTEST))
     print("")
-
-    allure_path = ""
-    if shutil.which("allure") == None:
-        print("Allure Not in PATH")
-    else:
-        allure_path = shutil.which("allure")
-        allurev2 = True
-        allure_version = subprocess.run([allure_path,"--version"], capture_output=True, text=True, check=True)
+    try:
+        # Check if allure and allure-pytest is installed for Allure Report Generation
+        import allure_pytest
+        allure_path = ""
+        if shutil.which("allure") == None:
+            print("Allure Not in PATH")
+        else:
+            allure_path = shutil.which("allure")
+            allurev2 = True
+            allure_version = subprocess.run([allure_path,"--version"], capture_output=True, text=True, check=True)
         if "2." in allure_version.stdout.strip():
             allurev2 = True
         else:
             allurev2 = False
+    except ImportError:
+            allurev2 = None
+            print("allure-pytest not found. Allure Reports will not be generated.")
     # List of tests to run
     testnames = []
     test_paths = []
