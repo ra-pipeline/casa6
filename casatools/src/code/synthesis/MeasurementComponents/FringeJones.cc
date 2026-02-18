@@ -1680,9 +1680,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     if (DEVDEBUG) {
         std::cerr << "Making a DelayRateFFT" << endl;
     }
-    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
+    const std::vector<Bool>& paramFlags = paramActive().tovector();
+    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow());
     if (DEVDEBUG) {
         cerr << "Made a DelayRateFFT of some kind!" << endl;
     }

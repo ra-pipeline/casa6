@@ -247,6 +247,7 @@ class FreqMetaTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.msfile)
         shutil.rmtree(self.prefix + '.mbdcal', True)
+        shutil.rmtree(self.prefix + '-zerorates.sbdcal', True)
 
     def test_metadata(self):
         sbdcal = self.prefix + '-zerorates.sbdcal'
@@ -442,9 +443,12 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
     nocallib = 'nocallib.cal'
     withcallib = 'withcallib.cal'
     manualdefault = 'manualcallib.cal'
+    singlechan = 'singlechan.cal'
+    singletime= 'singletime.cal'
     
     def setUp(self):
         shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+        self.make_preapply_table()
         
     def tearDown(self):
         shutil.rmtree(self.msfile)
@@ -457,11 +461,14 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
             shutil.rmtree(self.withcallib)
         if os.path.exists(self.manualdefault):
             shutil.rmtree(self.manualdefault)
+        if os.path.exists(self.singlechan):
+            shutil.rmtree(self.singlechan)
+        if os.path.exists(self.singletime):
+            shutil.rmtree(self.singletime)
         if os.path.exists(self.testcallib):
             os.remove(self.testcallib)
-        
-    def test_paramactive_callib(self):
-        """ Test that the default state for paramactive with callib matches [T,T,F]"""
+
+    def make_preapply_table(self):
         # create the table to pre-apply
         fringefit(vis=self.msfile, caltable=self.preapplytable, refant='0')
         
@@ -469,11 +476,14 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
         with open(self.testcallib, 'w') as f:
             f.write(f"caltable=\'{self.preapplytable}\'")
             
+        
+    def test_paramactive_callib(self):
+        """ Test that the default state for paramactive with callib matches [T,T,F]"""
         # run with gaintable preapply and with callib and running default paramactive
         fringefit(vis=self.msfile, caltable=self.nocallib, refant='0', docallib=False, gaintable=[self.preapplytable], paramactive=[])
         fringefit(vis=self.msfile, caltable=self.withcallib, refant='0', docallib=True, callib=self.testcallib, paramactive=[])
         fringefit(vis=self.msfile, caltable=self.manualdefault, refant='0', docallib=True, callib=self.testcallib, paramactive=[True,True,False])
-        
+
         # get the FPARAM data for each table and compare
         tblocal.open(self.nocallib)
         res1 = tblocal.getcol('FPARAM')
@@ -490,6 +500,13 @@ class Fringefit_paramactive_caltable(unittest.TestCase):
         self.assertTrue(np.all(res1 == res2), msg='Results differ when preapplying with callib vs gaintable')
         self.assertTrue(np.all(res2 == res3), msg='Results differ between paramactive [] and [True,True,False]')
     
+    def test_single_time(self):
+        fringefit(vis=self.msfile, caltable=self.singletime, timerange='17:06:30~17:06:32', refant='0',
+                  docallib=True, callib=self.testcallib, paramactive=[True, False,False])
+            
+    def test_single_chan(self):
+        fringefit(vis=self.msfile, caltable=self.singlechan, spw='0:16', refant='0',
+                  docallib=True, callib=self.testcallib, paramactive=[False,True,False])
 
 
 class Fringefit_spw_surgery(unittest.TestCase):
