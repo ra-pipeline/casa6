@@ -1377,7 +1377,7 @@ if __name__ == "__main__":
     if args.cachedir is not None:
         cachedir="--cachedir=" + args.cachedir
         print("cachedir: " + cachedir)
-
+    component_to_test_map = {}
     if args.mapfile is not None:
         component_to_test_map = json.load(args.mapfile)
     else:
@@ -1398,7 +1398,7 @@ if __name__ == "__main__":
         print("")
 
         if not args.bamboo:
-            if args.mapfile is not None:
+            if args.mapfile is not None and len(component_to_test_map) == 0:
                 component_to_test_map = json.load(args.mapfile)
             else:
                 try:
