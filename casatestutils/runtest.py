@@ -1379,7 +1379,7 @@ if __name__ == "__main__":
         print("cachedir: " + cachedir)
 
     if args.mapfile is not None:
-        component_to_test_map = json.load(open(args.mapfile))
+        component_to_test_map = json.load(args.mapfile)
     else:
         try:
             import casatestutils as _;
