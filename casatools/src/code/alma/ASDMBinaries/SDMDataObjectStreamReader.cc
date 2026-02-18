@@ -1,7 +1,8 @@
 #include <alma/ASDMBinaries/SDMDataObjectStreamReader.h>
 
-#ifdef WITHOUT_BOOST
 #include <regex>
+
+#ifdef WITHOUT_BOOST
 #include <alma/ASDM/Misc.h>
 #endif
 
@@ -416,11 +417,7 @@ namespace asdmbinaries {
   }
 
   void SDMDataObjectStreamReader::lookForBinaryPartSize(xmlNode* aNode) {
-#ifndef WITHOUT_BOOST
-    const boost::regex UINT("[0-9]+");
-#else
     const std::regex UINT("[0-9]+");
-#endif
     xmlNode *curNode = NULL;
 
     for (curNode = aNode; curNode ; curNode = curNode->next) {
@@ -428,13 +425,8 @@ namespace asdmbinaries {
 	if (s_partNames.find(string((char *)curNode->name)) != s_partNames.end()){
 	  if (xmlHasProp(curNode, (const xmlChar*) "size")) {
 	    xmlChar * value = xmlGetProp(curNode, (const xmlChar *) "size");
-#ifndef WITHOUT_BOOST
-	    boost::cmatch what;
-	    if (boost::regex_match((char*) value, what, UINT)) {
-#else
 	    std::cmatch what;
 	    if (std::regex_match((char*) value, what, UINT)) {
-#endif
 	      int64_t result = ::atoi(what[0].first);
 	      xmlFree(value);
 	      binaryPartSize[string((char *) curNode->name)] = result;
@@ -569,29 +561,21 @@ namespace asdmbinaries {
       parser.parseMemoryTPSubsetHeader(sdmDataSubsetHeader, sdmDataSubset);
 
     attachmentFlags.reset();
-#ifndef WITHOUT_BOOST
-    boost::regex BINARYPARTLOC("([0-9]+/)+(actualDurations|actualTimes|autoData|crossData|zeroLags|flags)\\.bin");
-#else
     std::regex BINARYPARTLOC("([0-9]+/)+(actualDurations|actualTimes|autoData|crossData|zeroLags|flags)\\.bin");
-#endif
     bool done = false;
     while (!done) {
       name_value = requireHeaderField("CONTENT-TYPE");
       name_value = requireHeaderField("CONTENT-LOCATION");
     
-#ifndef WITHOUT_BOOST
-      boost::smatch what;
-      const string contentLocation = boost::algorithm::trim_copy(name_value.second);
-      if (!boost::regex_search(contentLocation, what, BINARYPARTLOC)) {
-	throw SDMDataObjectStreamReaderException("Invalid field : '" + name_value.first + ":" + name_value.second + "'.");
-      }
-#else
       std::smatch what;
+#ifndef WITHOUT_BOOST
+      const string contentLocation = boost::algorithm::trim_copy(name_value.second);
+#else
       const string contentLocation = asdm::trim_copy(name_value.second);
+#endif
       if (!std::regex_search(contentLocation, what, BINARYPARTLOC)) {
 	throw SDMDataObjectStreamReaderException("Invalid field : '" + name_value.first + ":" + name_value.second + "'.");
       }
-#endif
       // cout << "Binary part name = " << what[2] << "...";
       string binaryPartName = string(what[2]);
       if (binaryPartSize.find(binaryPartName) == binaryPartSize.end())

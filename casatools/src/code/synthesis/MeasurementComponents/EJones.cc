@@ -710,7 +710,9 @@ void EPowerCurve::specify(const Record& specify) {
       ncmc.antenna2().put(row, -1);
 
       // Params
-      ncmc.fparam().put(row,gain);
+      // Must add degenerate channel axis to be a conformant caltable
+      //  NB:  calcAllJones (below) is agnostic about chan axis, via pointer arithmetic
+      ncmc.fparam().put(row,gain.reform(IPosition(2,nPar(),1)));
 
       // Stats
       ncmc.paramerr().put(row,solveAllParErr().xyPlane(iant));
