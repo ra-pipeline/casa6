@@ -1,35 +1,29 @@
-########################################################################################################################
-############################################            Imports            #############################################
-########################################################################################################################
+################## Imports ##################
 
-import os, sys, re, json, unittest, shlex
-import argparse, subprocess, traceback
-import shutil, datetime, platform
+import os
+import sys
+import re
+import json
+import shlex
+import argparse
+import subprocess
+import traceback
+import shutil
+import datetime
+import platform
 import socket
 import xml.etree.ElementTree as ET
 import signal
+import pytest
+import pathlib
 
-default_timeout = 1800
+JIRA_BRANCH = None # JIRA BRANCH TO CHECKOUT
+DRY_RUN = False # Dry run of Tests
+DEFAULT_TIMEOUT = 1800
+verbose = False
 sys.path.insert(0,'')
 
-#### PYTEST IMPORT
-HAVE_PYTEST = True
-try:
-    import pytest
-except ImportError:
-    HAVE_PYTEST = False
-
-verbose = False
-
-# JIRA BRANCH TO CHECKOUT
-JIRA_BRANCH = None
-
-# Dry run of Tests
-DRY_RUN = False
-
-########################################################################################################################
-###########################################            Functions            ############################################
-########################################################################################################################
+################## Functions ##################
 
 def write_conftest(filepath):
     """
@@ -151,7 +145,7 @@ class TestDescriptionPlugin:
                     file_obj.write("\\tMessage : {}\\n".format(report.longrepr.reprcrash.message))
                 file_obj.close()
     """
-    file_obj = open(filepath,'w')
+    file_obj = open(filepath,'w',encoding='utf-8')
     file_obj.write(string)
     file_obj.close()
 
@@ -174,9 +168,35 @@ def write_pytestini(filepath, testname):
 junit_suite_name = '{}'
     """.format(testname)
 
-    file_obj = open(filepath,'w')
+    file_obj = open(filepath,'w',encoding='utf-8')
     file_obj.write(string)
     file_obj.close()
+
+def write_environment_properties(dirname):
+    """
+    Write system and Python environment properties to a properties file.
+    This function generates an 'environment.properties' file in the specified
+    directory containing information about the operating system and Python runtime.
+    Args:
+        dirname (str): The directory path where the 'environment.properties' 
+                       file will be created.
+    Returns:
+        None
+    Properties written to file:
+        - os_platform: The operating system name (e.g., 'Linux', 'Darwin', 'Windows')
+        - os_release: The operating system release/version identifier
+        - os_version: The full operating system version information
+        - py_version: The Python interpreter version and build information
+    Examples:
+        write_environment_properties('/path/to/output')
+        # Creates /path/to/output/environment.properties with system info
+    """
+
+    with open("{}/environment.properties".format(dirname), 'w') as file:
+        file.write("os_platform = {}\n".format(platform.system()))
+        file.write("os_release = {}\n".format(platform.release()))
+        file.write("os_version = {}\n".format(platform.version()))
+        file.write("py_version = {}\n".format(sys.version))
 
 def clean_working_directory(workdir):
     """
@@ -191,16 +211,16 @@ def clean_working_directory(workdir):
           of the specified directory.
 
     """
-    print("Cleaning: {}".format(workdir))
+    print(f"Cleaning: {workdir}")
     if os.path.exists(workdir):
         shutil.rmtree(workdir)
 
-def list_tests(local_path, test_paths=[]):
+def list_tests(local_path, local_test_paths=[]):
     """
     Lists and prints all unit tests from specified test paths, organizing them in a test list directory.
     Args:
         local_path (str): The local path where the 'testlist' directory will be created and managed.
-        test_paths (list, optional): A list of test paths to fetch and gather tests from. Defaults to an empty list.
+        local_test_paths (list, optional): A list of test paths to fetch and gather tests from. Defaults to an empty list.
 
     Notes:
         - The function relies on `fetch_tests` and `gather_all_tests` functions to fetch and gather test files.
@@ -212,7 +232,7 @@ def list_tests(local_path, test_paths=[]):
     if os.path.isdir(local_path +"/testlist/"):
         shutil.rmtree(local_path +"/testlist/")
     os.makedirs(local_path +"/testlist/")
-    testpaths = fetch_tests(local_path +"/testlist/", 'master', test_paths)
+    testpaths = fetch_tests(local_path +"/testlist/", 'master', local_test_paths)
     for path in testpaths:
         gather_all_tests(path, local_path +"/testlist/")
     tests = sorted(os.listdir(local_path +"/testlist/"))
@@ -221,11 +241,22 @@ def list_tests(local_path, test_paths=[]):
             print(test)
 
 def gather_all_tests(path, workpath):
+    """
+    Recursively gather all test files from a directory and copy them to a work directory.
+    
+    Searches for all files matching the pattern 'test_*.py' in the specified path
+    and its subdirectories, then copies them to the workpath location.
+    
+    Args:
+        path (str): The root directory path to search for test files.
+        workpath (str): The destination directory path where test files will be copied.
+    
+    Note:
+        This function only executes on Python 3+. Python 2 compatibility is not supported.
+    """
 
-    if sys.version_info[0] > 2:
-        import pathlib
-        for filename in pathlib.Path(path).rglob('test_*.py'):
-            shutil.copy2(filename, workpath)
+    for filename in pathlib.Path(path).rglob('test_*.py'):
+        shutil.copy2(filename, workpath)
 
 def gettests(testfile):
     '''Get the list of specific tests from the command-line
@@ -287,8 +318,8 @@ def write_xml(name, runtime, testname, classname, fMessage, filename, result):
     element1.set('hostname', socket.gethostname())
 
     s_elem1 = ET.SubElement(element1, 'testcase')
-    s_elem1.set('classname', "{}.SomeClass".format(name))
-    s_elem1.set('name', "{}".format(name))
+    s_elem1.set('classname', f"{name}.SomeClass")
+    s_elem1.set('name', f"{name}")
     s_elem1.set('time', "0.01")
 
     ss_elem1 = ET.SubElement(s_elem1, 'failure')
@@ -334,7 +365,7 @@ def update_xml(filename, result, name="", runtime="", testname="", classname="",
     if not os.path.isfile(filename):
         try: fMessage = signal.strsignal(abs(result.returncode))
         except: fMessage = signal.Signals(abs(result.returncode)).name
-        print("Nose File Not Generated. Generating: {}".format(filename))
+        print(f"Nose File Not Generated. Generating: {filename}")
         write_xml(name, runtime, testname, classname, fMessage, filename, result)
 
     xmlTree = ET.parse(filename)
@@ -361,7 +392,7 @@ class casa_test:
                  email=None,
                  options=None,
                  comment=None,
-                 timeout = default_timeout):
+                 timeout = DEFAULT_TIMEOUT):
         self.name = name
         self.path = path
         self.test_type = test_type
@@ -396,7 +427,7 @@ def read_conf(conf):
         - If a value contains '.dev', it is modified to follow the 'CAS-' prefix format.
 
     """
-    with open(conf) as f:
+    with open(conf, encoding='utf-8') as f:
         lines = [line.rstrip() for line in f]
     outDict = dict(x.split('==') for x in lines)
     for key in list(outDict.keys()):
@@ -431,7 +462,7 @@ def run_shell_command(cmd, run_directory):
     """
     try:
         r = ShellRunner()
-        r.runshell(cmd, default_timeout, run_directory)
+        r.runshell(cmd, DEFAULT_TIMEOUT, run_directory)
     except:
         cwd = os.getcwd()
         os.chdir(run_directory)
@@ -565,7 +596,7 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
 
     # Fetch CASA6 Repo First as Base
     repo = "casa6"
-    print("Fetching Repository: {}".format(repo))
+    print(f"Fetching Repository: {repo}")
     cmd = ("git clone " + repo_path + repo).split()
     print("\tRunning: ", " ".join(str(x) for x in cmd))
     run_shell_command(cmd, source_dir)
@@ -577,7 +608,7 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
         run_shell_command(cmd, source_dir + "/" + repo)
 
         if is_in_remote(branch,repo_path, repo): # Test if the branch is in the remote repository
-            print("\tMerging {} into {}".format(branch, merge_target))
+            print(f"\tMerging {branch} into {merge_target}")
 
             # Locally Checkout Branch
             cmd = check_branch_path(branch)
@@ -599,13 +630,13 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
             out = subprocess.check_output(["git", "status"], cwd=source_dir + "/" + repo)
             print(out.decode("utf-8"))
         else:
-            print("\t{} not in Remote Repository {}".format(branch,repo))
+            print(f"\t{branch} not in Remote Repository {repo}")
     else:
         cmd = check_branch_path(branch)
         if is_in_remote(branch,repo_path, repo):
             print("\tRunning: ", " ".join(str(x) for x in cmd))
         else:
-            print("\t{} not in Remote Repository {}. Defaulting to master".format(branch,repo))
+            print(f"\t{branch} not in Remote Repository {repo}. Defaulting to master")
         run_shell_command(cmd, source_dir + "/" + repo)
 
     for x in get_repo_test_paths(repo):
@@ -615,7 +646,7 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
     repositories = ["casampi", "casaplotms", "casaviewer"]
     for repo in repositories:
         print("")
-        print("Fetching Repository: {}".format(repo))
+        print(f"Fetching Repository: {repo}")
         cmd = ("git clone " + repo_path + repo).split()
         print("\tRunning: ", " ".join(str(x) for x in cmd))
         run_shell_command(cmd, source_dir)
@@ -636,8 +667,8 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
                 cmd = check_branch_path(merge_target)
                 out = subprocess.check_output(cmd, cwd=source_dir + "/" + repo)
                 print(out.decode("utf-8"))
-                
-                print("\tMerging {} into {}".format(branch, merge_target))
+
+                print(f"\tMerging {branch} into {merge_target}")
                 cmd = check_branch_path_merge(branch)
                 print("\tRunning: ", " ".join(str(x) for x in cmd))
                 out = subprocess.check_output(cmd, cwd=source_dir + "/" + repo)
@@ -647,31 +678,29 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
                 out = subprocess.check_output(["git", "status"], cwd=source_dir + "/" + repo)
                 print(out.decode("utf-8"))
             else:
-                print("\t{} not in Remote Repository {}".format(branch,repo))
+                print(f"\t{branch} not in Remote Repository {repo}")
                 if os.path.isfile(source_dir+"/casa6/build.conf"):
                     print("\tCheckout from build.conf")
                     branchtag = "tags/{}".format(read_conf(source_dir+"/casa6/build.conf")[repo])
                     print("\tTag: " + branchtag)
-                    cmd = ("git checkout {}".format(branchtag)).split()
+                    cmd = (f"git checkout {branchtag}").split()
                 else:
                     print("No casa6/build.conf found. Defaulting to master")
                     cmd = check_branch_path(merge_target)
                 print("\tRunning: ", " ".join(str(x) for x in cmd))
                 run_shell_command(cmd, source_dir + "/" + repo)
-
         else:
-
             # Use Local build.conf to get build tags to git checkout
             if os.path.isfile(source_dir+"/casa6/build.conf"):
                 branchtag = "tags/{}".format(read_conf(source_dir+"/casa6/build.conf")[repo])
                 print("\tTag: " + branchtag)
-                cmd = ("git checkout {}".format(branchtag)).split()
+                cmd = (f"git checkout {branchtag}").split()
             else:
                 # Check If Feature Branch Exists
                 if is_in_remote(branch,repo_path, repo):
                     cmd = check_branch_path(branch)
                 else:
-                    print("\t{} not in Remote Repository {} Defaulting to master.".format(branch,repo))
+                    print(f"\t{branch} not in Remote Repository {repo}. Defaulting to master.")
                     cmd = ("git checkout origin/master").split()
 
             print("\tRunning: ", " ".join(str(x) for x in cmd))
@@ -682,15 +711,15 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
 
     return test_paths
 
-def run_cmd(cmd, pytest_args=[]):
+def run_cmd(cmd, extra_pytest_args=[]):
     try:
         from casampi.MPIEnvironment import MPIEnvironment
         if MPIEnvironment.is_mpi_enabled:
             pytest.main(cmd)
         else:
-            result = subprocess.run([sys.executable,"-m","pytest"] + pytest_args + cmd , env={**os.environ})
+            result = subprocess.run([sys.executable,"-m","pytest"] + extra_pytest_args + cmd , env={**os.environ})
     except:
-        result = subprocess.run([sys.executable,"-m","pytest"] + pytest_args + cmd, env={**os.environ})
+        result = subprocess.run([sys.executable,"-m","pytest"] + extra_pytest_args + cmd, env={**os.environ})
 
     return result
 
@@ -730,6 +759,15 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args ):
         os.makedirs(workpath + '/xml/{}/'.format(dirname))
     xmlfile = workpath + 'xml/{}/nose.xml'.format(dirname)
     cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
+
+    if allure3 is not None:
+        alluredir = "/".join([workpath.rstrip('/'),"allure",dirname])
+        if not os.path.isdir(alluredir):
+            os.makedirs(alluredir)
+        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + ["--alluredir={}/allure-results".format(alluredir.rstrip('/'))] + cmd
+    else:
+        print("allure-pytest not found. Allure Reports will not be generated.")
+        cmd = ["--junitxml={}".format(xmlfile)] + ["-s"] + ["--disable-pytest-warnings"] + cmd
     if len(os.listdir(workpath)) < 1: # If only the XML dir was created
         print("No Tests to Run")
         sys.exit()
@@ -740,7 +778,9 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args ):
         print("Running Command: pytest " + " ".join(str(x) for x in cmd))
         write_pytestini(os.path.join(os.getcwd(),"pytest.ini"),dirname)
         write_conftest(os.path.join(os.getcwd(),"conftest.py"))
-        result = run_cmd(cmd, pytest_args)
+        result = run_cmd(cmd, extra_pytest_args=pytest_args)
+        if allure3 is not None:
+            write_environment_properties("{}/allure-results".format(alluredir.rstrip('/')))
         update_xml(xmlfile, result, name= os.getcwd().split("/")[-1])
         #os.remove(os.path.join(os.getcwd(),"conftest.py"))
         os.remove(os.path.join(os.getcwd(),"pytest.ini"))
@@ -750,7 +790,7 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args ):
 ##############################################            Run            ###############################################
 ########################################################################################################################
 
-def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[], test_paths=[]):
+def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[], test_paths=[], component_to_test_map={}, single_file=False):
     """
     Runs specified tests using pytest, setting up the environment and handling test file management.
 
@@ -771,9 +811,6 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
         pytest_args (list, optional): Additional arguments to pass to pytest.
         test_paths (list, optional): List to store paths to test files fetched from the repository.
 
-    Raises:
-        ImportError: If pytest is not installed.
-
     Notes:
         - The function requires the presence of helper functions: clean_working_directory, fetch_tests, gather_all_tests, setup_and_run, getname, gettests, and any necessary imports.
         - It handles both local and remote test paths, setting up directories and copying test files as needed.
@@ -781,121 +818,161 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
         - The working directory is restored to its original state after execution.
     """
 
-    if not HAVE_PYTEST:
-        raise ImportError('No Module Named Pytest. Pytest is Required for runtest.py')
+    cwd = os.getcwd() + "/"
+    workpath = os.getcwd() +"/nosedir/"
+    workdir = os.getcwd() +"/nosedir/"
 
-    if HAVE_PYTEST:
-        cwd = os.getcwd() + "/"
-        workpath = os.getcwd() +"/nosedir/"
-        workdir = os.getcwd() +"/nosedir/"
+    clean_working_directory(workpath)
+    # Copy Tests to Working Directory
+    os.makedirs(workdir)
 
-        clean_working_directory(workpath)
-        # Copy Tests to Working Directory
-        os.makedirs(workdir)
+    # Remove Duplicates
+    # Since working directory is based on script name
+    # We need to remove multiple calls to the same script
+    setlist = []
+    for duplicate in list(set([ x.split("/")[-1] for x in testnames])):
+        inlist = True
+        for test in testnames:
+            if duplicate in test:
+                if inlist:
+                    setlist.append(test)
+                    inlist = False
+    testnames = setlist
+    print("Tests: {}".format(sorted(testnames)))
+    if branch is None:
+        branch = 'master'
+    # Only Checkout When Needed
+    if any([False if ".py" in x else True for x in testnames ]):
+        testpaths = fetch_tests(workdir, branch, merge_target, test_paths)
+        os.makedirs(workdir + "tests/")
+        for path in testpaths:
+            gather_all_tests(path, workdir + "tests/")
+        print("Directory Of Tests: ", workdir + "tests/")
 
-        # Remove Duplicates
-        # Since working directory is based on script name
-        # We need to remove multiple calls to the same script
-        setlist = []
-        for duplicate in list(set([ x.split("/")[-1] for x in testnames])):
-            inlist = True
-            for test in testnames:
-                if duplicate in test:
-                    if inlist:
-                        setlist.append(test)
-                        inlist = False
-        testnames = setlist
-        print("Tests: {}".format(sorted(testnames)))
-        gittest = True
-        if branch ==None:
-            branch = 'master'
-        # Only Checkout When Needed
-        if any([False if ".py" in x else True for x in testnames ]):
-            testpaths = fetch_tests(workdir, branch, merge_target, test_paths)
-            os.makedirs(workdir + "tests/")
-            for path in testpaths:
-                gather_all_tests(path, workdir + "tests/")
-            print("Directory Of Tests: ", workdir + "tests/")
+    for testname in testnames:
+        print(testname)
 
-        for testname in testnames:
-            #print(testname)
-            cmd = []
+        cmd = []
 
-            # Copy Test To nosedir Directory if in cwd
-            if testname.startswith("test"):
+        # Copy Test To nosedir Directory if in cwd
+        if testname.startswith("test"):
+            test = testname
+            # Check if specific tests are requested
+            if "[" and "]" in test:
+                testname = getname(test)
+                tests = gettests(test)
+
+                teststring = ""
+                if len(tests) == 1:
+                    teststring = tests[0]
+                elif len(tests) > 1:
+                    print(tests)
+                    teststring = " or ".join(tests)
+
+                cmd = ["-k {}".format(teststring)] + cmd
                 test = testname
-                # Check if specific tests are requested
-                if "[" and "]" in test:
-                    testname = getname(test)
-                    tests = gettests(test)
 
-                    teststring = ""
-                    if len(tests) == 1:
-                        teststring = tests[0]
-                    elif len(tests) > 1:
-                        print(tests)
-                        teststring = " or ".join(tests)
+            # Set up Test Working Directory
+            dirname = test if not test.endswith(".py") else test[:-3]
+            testsuite='unknown'
+            for myDict in component_to_test_map["testlist"]:
+                if myDict['testScript'] == dirname:
+                    testsuite = myDict['testType']
 
-                    cmd = ["-k {}".format(teststring)] + cmd
-                    test = testname
+            if not os.path.exists(workdir + "{}/{}".format(dirname, testsuite)):
+                print("\nSetting Working Directory: {}".format(workdir + "{}/{}".format(dirname, testsuite)))
+                os.makedirs(workdir + "{}/{}".format(dirname, testsuite))
+                cmd = [ workdir + "{}/{}".format(dirname, testsuite) ] + cmd
 
-                # Set up Test Working Directory
-                dirname = test if not test.endswith(".py") else test[:-3]
-                if not os.path.exists(workdir + "{}/".format(dirname)):
-                    print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
-                    os.makedirs(workdir + "{}/".format(dirname))
-                    cmd = [ workdir + "{}/".format(dirname) ] + cmd
-
-                if test.endswith(".py"):
-                    try:
-                        #print("Copying: {} to {}".format(test, workdir + "{}/".format(dirname)))
-                        shutil.copy2(test, workdir + "{}/".format(dirname))
-                    except:
-                        traceback.print_exc()
-                else:
-                    try:
-                        #print("Copying: {} to {}".format(workdir + "tests/",test), workdir + "{}/".format(dirname))
-                        shutil.copy2("{}{}.py".format(workdir + "tests/",test), workdir + "{}/".format(dirname))
-                    except:
-                        traceback.print_exc()
-                setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN , pytest_args)
-
-            ##################################################
-            ########## Real Path ##########
-            ##################################################
-             # Copy Test To nosedir Directory assuming it's in another location
-            elif testname.startswith("/"):
-                testpath = testname.split("[")[0]
-                cmd = []
-                dirname = testname.split("/")[-1]
-                test = dirname
-                if "[" and "]" in test:
-                    testname = getname(test)
-                    tests = gettests(test)
-                    teststring = ""
-                    if len(tests) == 1:
-                        teststring = tests[0]
-                    elif len(tests) > 1:
-                        print(tests)
-                        teststring = " or ".join(tests)
-                    cmd = ["-k {}".format(teststring)] + cmd
-                    dirname = testname
-
-                dirname = "{}".format(dirname if not dirname.endswith(".py") else dirname[:-3])
-
-                # Set up Test Working Directory
-                if not os.path.exists(workdir + "{}/".format(dirname)):
-                    print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
-                    os.makedirs(workdir + "{}/".format(dirname))
-                    cmd = [ workdir + "{}/".format(dirname) ] + cmd
+            if test.endswith(".py"):
                 try:
-                    shutil.copy2(testpath, workdir + "{}/".format(dirname))
+                    shutil.copy2(test, workdir + "{}/{}".format(dirname, testsuite))
                 except:
                     traceback.print_exc()
+            else:
+                try:
+                    shutil.copy2("{}{}.py".format(workdir + "tests/",test), workdir + "{}/{}".format(dirname, testsuite))
+                except:
+                    traceback.print_exc()
+            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN , pytest_args)
 
-                setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args )
-        #build_xml(workpath + '/xml/xUnit.xml', workpath + '/xml/')
-        os.chdir(cwd)
+        ##################################################
+        ########## Real Path ##########
+        ##################################################
+            # Copy Test To nosedir Directory assuming it's in another location
+        elif testname.startswith("/"):
+            testpath = testname.split("[")[0]
+            cmd = []
+            dirname = testname.split("/")[-1]
+            test = dirname
+            if "[" and "]" in test:
+                testname = getname(test)
+                tests = gettests(test)
+                teststring = ""
+                if len(tests) == 1:
+                    teststring = tests[0]
+                elif len(tests) > 1:
+                    print(tests)
+                    teststring = " or ".join(tests)
+                cmd = ["-k {}".format(teststring)] + cmd
+                dirname = testname
+
+            dirname = "{}".format(dirname if not dirname.endswith(".py") else dirname[:-3])
+            testsuite='unknown'
+            for myDict in component_to_test_map["testlist"]:
+                if myDict['testScript'] == dirname:
+                    testsuite = myDict['testType']
+            # Set up Test Working Directory
+            if not os.path.exists(workdir + "{}/".format(dirname)):
+                print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
+                os.makedirs(workdir + "{}/{}/".format(dirname, testsuite))
+                cmd = [ workdir + "{}/{}".format(dirname, testsuite) ] + cmd
+            try:
+                shutil.copy2(testpath, workdir + "{}/{}/".format(dirname, testsuite))
+            except:
+                traceback.print_exc()
+
+            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args )
+    #build_xml(workpath + '/xml/xUnit.xml', workpath + '/xml/')
+    os.chdir(cwd)
+    # Generate Allure OutDir   
+    if allure3 is not None:
+        outpath = os.path.join(workdir,"allure", "*/allure-results")
+        try:
+            cwd = os.getcwd()
+            os.chdir(os.path.join(workdir,"allure"))
+            print("Generating Allure Report: {}".format(os.path.join(workdir,"allure")))
+            result = subprocess.run("{} results pack".format(allure_path),
+                                    shell=True, capture_output=True, text=True, check=True)
+            print(result.stdout)
+            result = subprocess.run("{} results unpack".format(allure_path),
+                                    shell=True, capture_output=True, text=True, check=True)
+            
+            # History Generation with Single File Output
+            # TODO Download history file from JIRA and place in allure-results for history generation
+            testpath = f"{workdir}/allure/allure-results"
+            config = {
+                "historyPath": os.path.join(workdir,"allure","casa-test-history.jsonl"),
+                "appendHistory": True
+                }
+            with open(os.path.join(workdir,"allure","casa-allure-config.json"), "w") as f:
+                json.dump(config, f, indent=2)
+            if single_file:
+                
+                result = subprocess.run("{} awesome {} --single-file --history-path {}".format(
+                        allure_path, 
+                        os.path.join(workdir,"allure","allure-results"),
+                        os.path.join(workdir,"allure","casa-test-history.jsonl")
+                        ),
+                    shell=True, capture_output=True, text=True, check=True)
+            print(result.stdout)
+            os.chdir(cwd)
+            if single_file:
+                print("Single HTML file: {}/index.html".format(os.path.join(workdir,"allure", "allure-report")))
+            else:
+                print("Generate with Allure Reports: {} open --cwd {} {}".format(allure_path,os.path.join(workdir,"allure"), "allure-results"))
+        except subprocess.CalledProcessError as e:
+            print(f"Error: {e.stderr}")
 
 def run_bamboo_test(r, cmd, timeout, cwd):
     print("Running cmd " + str(cmd) + "in " + cwd)
@@ -967,7 +1044,7 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
         raise Exception("Missing work_dir")
 
     # Unpack the distribution
-    exec_path, casatestutils_exec_path = atlassian_helper.unpack_pkg(pkg, work_dir, work_dir + "/pkg", default_timeout)
+    exec_path, casatestutils_exec_path = atlassian_helper.unpack_pkg(pkg, work_dir, work_dir + "/pkg", DEFAULT_TIMEOUT)
 
     print("Executable path: {}\nCasatestutils Path: {}".format(exec_path, casatestutils_exec_path))
 
@@ -1009,7 +1086,7 @@ def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None,
                             print("Found: " + test_location)
                             print("Script:", x['testScript'], test_location, x['testGroup'])
                         if x['timeout'] < 1:
-                            timeout = default_timeout
+                            timeout = DEFAULT_TIMEOUT
                         else:
                             timeout = x['timeout']
 
@@ -1180,41 +1257,75 @@ if __name__ == "__main__":
     - Ignoring specified tests.
 
     Arguments and Options:
-    - `-i` / `--list`: Print the list of tests and tags defined in `component_to_test_map.json`.
+    - `-i` / `--list`: Print the list of tests and tags defined in
+      `component_to_test_map.json`.
     - `-v` / `--verbose`: Enable verbose output for test execution.
     - `-x` / `--dry-run`: Perform a dry run without executing tests.
     - `-s` / `--classes`: Print the classes from a test script.
-    - `-f` / `--file`: Run tests listed in an ASCII file, with one test per line.
+    - `-f` / `--file`: Run tests listed in an ASCII file, with one test
+      per line.
     - `-e` / `--mapfile`: Specify a component-to-test map file.
-    - `-b` / `--branch`: Specify the JIRA branch for test repository checkouts.
-    - `--merge_target`: Specify the JIRA branch for test repository merges.
+    - `-b` / `--branch`: Specify the JIRA branch for test repository
+      checkouts.
+    - `--merge_target`: Specify the JIRA branch for test repository
+      merges.
     - `-p` / `--pkg`: Specify the tarball or DMG file.
     - `-w` / `--work_dir`: Specify the working directory.
     - `-n` / `--ncores`: Number of cores for MPI tests (default: 2).
-    - `-t` / `--test_paths`: Comma-separated list of paths containing tests.
-    - `-l` / `--test_list`: Filter tests by a comma-separated list of test names.
+    - `-t` / `--test_paths`: Comma-separated list of paths containing
+      tests.
+    - `-l` / `--test_list`: Filter tests by a comma-separated list of
+      test names.
     - `-c` / `--test_config`: Specify the test configuration file.
-    - `-j` / `--test_group`: Filter tests by a comma-separated list of components.
-    - `-m` / `--pmode`: Set parallelization mode (serial, parallel, both).
+    - `-j` / `--test_group`: Filter tests by a comma-separated list of
+      components.
+    - `-m` / `--pmode`: Set parallelization mode (serial, parallel,
+      both).
     - `--bamboo`: Set the Bamboo flag to True.
-    - `-r` / `--cachedir`: Specify the Casa cachedir ( previously --rcdir, which also covered the paths to the startup and config files).
-    - `--ignore_list`: Specify a map file or comma-separated list of tests to ignore.
+    - `-r` / `--cachedir`: Specify the Casa cachedir (previously
+      --rcdir, which also covered the paths to the startup and config
+      files).
+    - `--ignore_list`: Specify a map file or comma-separated list of
+      tests to ignore.
 
     Execution Flow:
     1. Parse command-line arguments and print them.
     2. Load and process the `ignore_list` if provided.
-    3. Handle optional `cachedir ( previously rcdir )` and `test_group` arguments, loading the appropriate component-to-test map if necessary.
-    4. List tests and classes, handle dry runs, and process files for test names.
-    5. Prepare arguments for pytest and handle unknown arguments, including test case filtering.
-    6. Execute tests either through Bamboo integration or locally using the `run()` function.
+    3. Handle optional `cachedir` (previously rcdir) and `test_group`
+       arguments, loading the appropriate component-to-test map if
+       necessary.
+    4. List tests and classes, handle dry runs, and process files for
+       test names.
+    5. Prepare arguments for pytest and handle unknown arguments,
+       including test case filtering.
+    6. Execute tests either through Bamboo integration or locally using
+       the `run()` function.
     7. Print errors and traceback information if exceptions occur.
 
-    The script integrates with Bamboo for CI/CD pipelines when the `--bamboo` flag is set, otherwise it runs tests locally based on the specified configurations.
+    The script integrates with Bamboo for CI/CD pipelines when the
+    `--bamboo` flag is set, otherwise it runs tests locally based on
+    the specified configurations.
     """
-    
-    print("HAVE_PYTEST: {}".format(HAVE_PYTEST))
-    print("")
+    try:
+        # Check if allure and allure-pytest is installed for Allure Report Generation
+        allure_path = ""
+        allure3 = None
+        import allure_pytest
 
+        if shutil.which("allure") == None:
+            print("Allure Not in PATH")
+        else:
+            allure_path = shutil.which("allure")
+            allure3 = True
+            allure_version = subprocess.run([allure_path,"--version"], capture_output=True, text=True, check=True)
+            if "2." in allure_version.stdout.strip():
+                print("This version of allure is not compatible with the current allure-pytest package. Allure Reports will not be generated. Please install allure version 3 or higher.")
+                allure_path = ""
+                allure3 = None
+    except ImportError:
+            allure_path = ""
+            allure3 = None
+            print("***** allure-pytest not found. Allure Reports will not be generated *****")
     # List of tests to run
     testnames = []
     test_paths = []
@@ -1244,6 +1355,7 @@ if __name__ == "__main__":
     parser.add_argument('--bamboo', help='Set Bamboo Flag to True',default=False,action='store_true', required=False)
     parser.add_argument('-r','--cachedir',  help='Casa cachedir ( previously --rcdir, which also covered the paths to the startup and config files)', required=False)
     parser.add_argument('--ignore_list',  help='map file of tests to ignore', required=False)
+    parser.add_argument('--single_file',  help='Generate Allure Test Report as a single file. Only available with Allure v3 installed', default=False, action='store_true', required=False)
 
     args, unknownArgs = parser.parse_known_args()
 
@@ -1253,7 +1365,7 @@ if __name__ == "__main__":
     tests_to_ignore = None
     if args.ignore_list is not None:
         if args.ignore_list.endswith(".json"):
-            ignore_test_map = json.load(open(args.ignore_list))
+            ignore_test_map = json.load(open(args.ignore_list, encoding='utf-8'))
             tests_to_ignore = [x["testScript"].strip() for x in ignore_test_map["testlist"]]
         else:
             tests_to_ignore = [x.strip() for x in args.ignore_list.split(",")]
@@ -1266,6 +1378,16 @@ if __name__ == "__main__":
         cachedir="--cachedir=" + args.cachedir
         print("cachedir: " + cachedir)
 
+    if args.mapfile is not None:
+        component_to_test_map = json.load(open(args.mapfile))
+    else:
+        try:
+            import casatestutils as _;
+            with open("{}/{}".format(_.__path__[0], "component_to_test_map.json")) as ctt:
+                component_to_test_map = json.load(ctt)
+        except:
+            print("No JSON file to Map")
+            component_to_test_map = {}
     if args.test_group is not None:
         components = args.test_group
         components = [x.strip() for x in components.split(",")]
@@ -1451,7 +1573,10 @@ if __name__ == "__main__":
                 print("List of tests is empty")
                 parser.print_help(sys.stderr)
                 sys.exit(1)
-            print("Running {} Test(s)".format(len(testnames)))
-            run(testnames, args.branch, args.merge_target, DRY_RUN, pytest_args, test_paths if args.test_paths is not None else [])
+            else:
+                print(f"Running {len(testnames)} Test(s)")
+                run(testnames, branch=args.branch, merge_target=args.merge_target,
+                    DRY_RUN=DRY_RUN, pytest_args=pytest_args,test_paths=test_paths if args.test_paths is not None else [], component_to_test_map=component_to_test_map, single_file=args.single_file)
+
     except:
         traceback.print_exc()
