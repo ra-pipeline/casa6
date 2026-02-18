@@ -46,7 +46,7 @@ string CAntennaMake::revision () {
 }
 
 unsigned int CAntennaMake::size() {
-	return 9;
+	return 11;
 	}
 	
 	
@@ -68,6 +68,10 @@ const std::string& CAntennaMake::sIRAM_15 = "IRAM_15";
 	
 const std::string& CAntennaMake::sUNDEFINED = "UNDEFINED";
 	
+const std::string& CAntennaMake::sVLA_25 = "VLA_25";
+	
+const std::string& CAntennaMake::sMTEX_18_PROTO = "MTEX_18_PROTO";
+	
 const std::vector<std::string> CAntennaMake::names() {
     std::vector<std::string> enumSet;
     
@@ -88,6 +92,10 @@ const std::vector<std::string> CAntennaMake::names() {
     enumSet.insert(enumSet.end(), CAntennaMake::sIRAM_15);
     
     enumSet.insert(enumSet.end(), CAntennaMake::sUNDEFINED);
+    
+    enumSet.insert(enumSet.end(), CAntennaMake::sVLA_25);
+    
+    enumSet.insert(enumSet.end(), CAntennaMake::sMTEX_18_PROTO);
         
     return enumSet;
 }
@@ -121,6 +129,12 @@ std::string CAntennaMake::name(const AntennaMakeMod::AntennaMake& f) {
     
     case AntennaMakeMod::UNDEFINED:
       return CAntennaMake::sUNDEFINED;
+    
+    case AntennaMakeMod::VLA_25:
+      return CAntennaMake::sVLA_25;
+    
+    case AntennaMakeMod::MTEX_18_PROTO:
+      return CAntennaMake::sMTEX_18_PROTO;
     	
     }
     // Impossible siutation but....who knows with C++ enums
@@ -164,6 +178,14 @@ AntennaMakeMod::AntennaMake CAntennaMake::newAntennaMake(const std::string& name
     if (name == CAntennaMake::sUNDEFINED) {
         return AntennaMakeMod::UNDEFINED;
     }
+    	
+    if (name == CAntennaMake::sVLA_25) {
+        return AntennaMakeMod::VLA_25;
+    }
+    	
+    if (name == CAntennaMake::sMTEX_18_PROTO) {
+        return AntennaMakeMod::MTEX_18_PROTO;
+    }
     
     throw badString(name);
 }
@@ -204,6 +226,14 @@ AntennaMakeMod::AntennaMake CAntennaMake::literal(const std::string& name) {
     	
     if (name == CAntennaMake::sUNDEFINED) {
         return AntennaMakeMod::UNDEFINED;
+    }
+    	
+    if (name == CAntennaMake::sVLA_25) {
+        return AntennaMakeMod::VLA_25;
+    }
+    	
+    if (name == CAntennaMake::sMTEX_18_PROTO) {
+        return AntennaMakeMod::MTEX_18_PROTO;
     }
     
     throw badString(name);
