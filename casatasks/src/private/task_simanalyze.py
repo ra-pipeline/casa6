@@ -627,16 +627,22 @@ def simanalyze(
                     ia.open(modelimage)
                     model_beam = ia.restoringbeam()
                     model_beam_unit = ia.brightnessunit()
+                    model_csys = ia.coordsys().torecord()
                     ia.close()
                     if model_beam_unit.upper().strip() == 'JY/BEAM':
                         try:
                             model_beam_area = 1.1331 * qa.getvalue(qa.convert(model_beam['major'], "arcsec"))[0] \
                                                 * qa.getvalue(qa.convert(model_beam['minor'], "arcsec"))[0] \
                                                 
-                            msg("Scaling model image intensity by %f." % (model_beam_area),origin='simanalyze')
+                            pix1 = qa.quantity(  model_csys['direction0']['cdelt'][0],  model_csys['direction0']['units'][0] )
+                            pix2 = qa.quantity(  model_csys['direction0']['cdelt'][1],  model_csys['direction0']['units'][1] )
+                            model_pixel_area = abs( qa.getvalue(qa.convert(pix1, 'arcsec'))[0] * qa.getvalue(qa.convert(pix2, 'arcsec'))[0] )
+
+                            model_scaling_factor = model_beam_area / model_pixel_area
+                            msg("Scaling model image intensity by %f." % (model_scaling_factor),origin='simanalyze')
                             model_temp_in = modelimage
                             model_temp_out = model_temp_in + ".scaled"
-                            immath(imagename=model_temp_in, mode='evalexpr', expr="IM0/%f" % (model_beam_area),
+                            immath(imagename=model_temp_in, mode='evalexpr', expr="IM0/%f" % (model_scaling_factor),
                                 outfile=model_temp_out)
                             
                             tclean_modimage = model_temp_out
@@ -650,6 +656,8 @@ def simanalyze(
                             raise RuntimeError("model image scaling failed.")
                     else:
                         tclean_modimage = modelimage
+                else:
+                    raise RuntimeError("model image "+ modelimage +" not found.")
             else:
                 tclean_modimage = modelimage
                 
@@ -868,10 +876,18 @@ def simanalyze(
 
             # now should have all the flat, convolved etc even if didn't run "image" 
 
+
             # make difference image.
             # immath does Jy/bm if image but only if ia.setbrightnessunit("Jy/beam") in convimage()
             convolved = modelflat + ".regrid.conv"
             difference = imagename + '.diff'
+
+            # CAS-13606 clean applied pb-correction to .image, but tclean writes it to .image.pbcor
+            if os.path.exists(imagename+".image.pbcor"):
+                myutil.flatimage(imagename+".image.pbcor",verbose=verbose)
+                outflat = imagename+".image.pbcor.flat"
+
+
             diff_ia = ia.imagecalc(difference, "'%s' - '%s'" % (convolved, outflat), overwrite=True)
             diff_ia.setbrightnessunit("Jy/beam")
 
