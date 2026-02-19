@@ -226,6 +226,20 @@ namespace asdm {
 	
 
 	
+  		
+		
+		x->correlatorSoftwareVersionExists = correlatorSoftwareVersionExists;
+		
+		
+			
+				
+		x->correlatorSoftwareVersion = CORBA::string_dup(correlatorSoftwareVersion.c_str());
+				
+ 			
+		
+	
+
+	
 	
 		
 		
@@ -376,6 +390,20 @@ namespace asdm {
 	
 
 	
+  		
+		
+		x.correlatorSoftwareVersionExists = correlatorSoftwareVersionExists;
+		
+		
+			
+				
+		x.correlatorSoftwareVersion = CORBA::string_dup(correlatorSoftwareVersion.c_str());
+				
+ 			
+		
+	
+
+	
 	
 		
 	
@@ -514,6 +542,21 @@ namespace asdm {
 	
 
 	
+		
+		correlatorSoftwareVersionExists = x.correlatorSoftwareVersionExists;
+		if (x.correlatorSoftwareVersionExists) {
+		
+		
+			
+		setCorrelatorSoftwareVersion(string (x.correlatorSoftwareVersion));
+			
+ 		
+		
+		}
+		
+	
+
+	
 	
 		
 		} catch (const IllegalAccessException &err) {
@@ -609,6 +652,18 @@ namespace asdm {
 		
 			buf.append(EnumerationParser::toXML("correlatorName", correlatorName));
 		
+		
+	
+
+  	
+ 		
+		if (correlatorSoftwareVersionExists) {
+		
+		
+		Parser::toXML(correlatorSoftwareVersion, "correlatorSoftwareVersion", buf);
+		
+		
+		}
 		
 	
 
@@ -721,6 +776,16 @@ namespace asdm {
 		
 		
 		
+	
+
+	
+  		
+        if (row.isStr("<correlatorSoftwareVersion>")) {
+			
+	  		setCorrelatorSoftwareVersion(Parser::getString("correlatorSoftwareVersion","CorrelatorMode",rowDoc));
+			
+		}
+ 		
 	
 
 	
@@ -854,6 +919,20 @@ namespace asdm {
 
 	
 	
+	eoss.writeBoolean(correlatorSoftwareVersionExists);
+	if (correlatorSoftwareVersionExists) {
+	
+	
+	
+		
+						
+			eoss.writeString(correlatorSoftwareVersion);
+				
+		
+	
+
+	}
+
 	}
 	
 void CorrelatorModeRow::correlatorModeIdFromBin(EndianIStream& eis) {
@@ -1007,7 +1086,24 @@ void CorrelatorModeRow::correlatorNameFromBin(EndianIStream& eis) {
 	
 }
 
+void CorrelatorModeRow::correlatorSoftwareVersionFromBin(EndianIStream& eis) {
 		
+	correlatorSoftwareVersionExists = eis.readBoolean();
+	if (correlatorSoftwareVersionExists) {
+		
+	
+	
+		
+			
+		correlatorSoftwareVersion =  eis.readString();
+			
+		
+	
+
+	}
+	
+}
+	
 	
 	CorrelatorModeRow* CorrelatorModeRow::fromBin(EndianIStream& eis, CorrelatorModeTable& table, const vector<string>& attributesSeq) {
 		CorrelatorModeRow* row = new  CorrelatorModeRow(table);
@@ -1135,7 +1231,18 @@ void CorrelatorModeRow::correlatorNameFromBin(EndianIStream& eis) {
 	}
 	
 
+	
+	// Convert a string into an String 
+	void CorrelatorModeRow::correlatorSoftwareVersionFromText(const string & s) {
+		correlatorSoftwareVersionExists = true;
+		 
+          
+		correlatorSoftwareVersion = ASDMValuesParser::parse<string>(s);
+          
 		
+	}
+	
+	
 	
 	void CorrelatorModeRow::fromText(const std::string& attributeName, const std::string&  t) {
 		map<string, CorrelatorModeAttributeFromText>::iterator iter;
@@ -1473,6 +1580,53 @@ void CorrelatorModeRow::correlatorNameFromBin(EndianIStream& eis) {
 	
 
 	
+	/**
+	 * The attribute correlatorSoftwareVersion is optional. Return true if this attribute exists.
+	 * @return true if and only if the correlatorSoftwareVersion attribute exists. 
+	 */
+	bool CorrelatorModeRow::isCorrelatorSoftwareVersionExists() const {
+		return correlatorSoftwareVersionExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get correlatorSoftwareVersion, which is optional.
+ 	 * @return correlatorSoftwareVersion as std::string
+ 	 * @throw IllegalAccessException If correlatorSoftwareVersion does not exist.
+ 	 */
+ 	std::string CorrelatorModeRow::getCorrelatorSoftwareVersion() const  {
+		if (!correlatorSoftwareVersionExists) {
+			throw IllegalAccessException("correlatorSoftwareVersion", "CorrelatorMode");
+		}
+	
+  		return correlatorSoftwareVersion;
+ 	}
+
+ 	/**
+ 	 * Set correlatorSoftwareVersion with the specified std::string.
+ 	 * @param correlatorSoftwareVersion The std::string value to which correlatorSoftwareVersion is to be set.
+ 	 
+ 	
+ 	 */
+ 	void CorrelatorModeRow::setCorrelatorSoftwareVersion (std::string correlatorSoftwareVersion) {
+	
+ 		this->correlatorSoftwareVersion = correlatorSoftwareVersion;
+	
+		correlatorSoftwareVersionExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark correlatorSoftwareVersion, which is an optional field, as non-existent.
+	 */
+	void CorrelatorModeRow::clearCorrelatorSoftwareVersion () {
+		correlatorSoftwareVersionExists = false;
+	}
+	
+
+	
 	///////////////////////////////////////////////
 	// Extrinsic Table Attributes getters/setters//
 	///////////////////////////////////////////////
@@ -1516,6 +1670,10 @@ void CorrelatorModeRow::correlatorNameFromBin(EndianIStream& eis) {
 	
 
 	
+		correlatorSoftwareVersionExists = false;
+	
+
+	
 	
 	
 	
@@ -1546,6 +1704,8 @@ correlatorName = CCorrelatorName::from_int(0);
 	
 
 	
+
+	
 	
 	 fromBinMethods["correlatorModeId"] = &CorrelatorModeRow::correlatorModeIdFromBin; 
 	 fromBinMethods["numBaseband"] = &CorrelatorModeRow::numBasebandFromBin; 
@@ -1559,6 +1719,7 @@ correlatorName = CCorrelatorName::from_int(0);
 	 fromBinMethods["correlatorName"] = &CorrelatorModeRow::correlatorNameFromBin; 
 		
 	
+	 fromBinMethods["correlatorSoftwareVersion"] = &CorrelatorModeRow::correlatorSoftwareVersionFromBin; 
 	
 	
 	
@@ -1604,6 +1765,10 @@ correlatorName = CCorrelatorName::from_int(0);
 		 
 	
 
+	 
+				
+	fromTextMethods["correlatorSoftwareVersion"] = &CorrelatorModeRow::correlatorSoftwareVersionFromText;
+		 	
 		
 	}
 	
@@ -1631,6 +1796,10 @@ correlatorName = CCorrelatorName::from_int(0);
 
 	
 
+	
+
+	
+		correlatorSoftwareVersionExists = false;
 	
 
 			
@@ -1664,6 +1833,13 @@ correlatorName = CCorrelatorName::from_int(0);
 		
 		
 		
+		if (row->correlatorSoftwareVersionExists) {
+			correlatorSoftwareVersion = row->correlatorSoftwareVersion;		
+			correlatorSoftwareVersionExists = true;
+		}
+		else
+			correlatorSoftwareVersionExists = false;
+		
 		}
 		
 		 fromBinMethods["correlatorModeId"] = &CorrelatorModeRow::correlatorModeIdFromBin; 
@@ -1678,6 +1854,7 @@ correlatorName = CCorrelatorName::from_int(0);
 		 fromBinMethods["correlatorName"] = &CorrelatorModeRow::correlatorNameFromBin; 
 			
 	
+		 fromBinMethods["correlatorSoftwareVersion"] = &CorrelatorModeRow::correlatorSoftwareVersionFromBin; 
 			
 	}
 
@@ -1849,6 +2026,7 @@ correlatorName = CCorrelatorName::from_int(0);
 		result["correlatorName"] = &CorrelatorModeRow::correlatorNameFromBin;
 		
 		
+		result["correlatorSoftwareVersion"] = &CorrelatorModeRow::correlatorSoftwareVersionFromBin;
 			
 		
 		return result;	

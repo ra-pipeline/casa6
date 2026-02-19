@@ -52,11 +52,29 @@
 	
 
 	 
+#include <alma/ASDM/Frequency.h>
+	
+
+	 
 #include <alma/ASDM/Tag.h>
 	
 
 
 
+
+	
+
+	
+
+	
+
+	
+
+	
+
+	
+
+	
 
 	
 
@@ -315,6 +333,293 @@ public:
 	
 
 
+	
+	// ===> Attribute numChannels, which is optional
+	
+	
+	
+	/**
+	 * The attribute numChannels is optional. Return true if this attribute exists.
+	 * @return true if and only if the numChannels attribute exists. 
+	 */
+	bool isNumChannelsExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numChannels, which is optional.
+ 	 * @return numChannels as int
+ 	 * @throws IllegalAccessException If numChannels does not exist.
+ 	 */
+ 	int getNumChannels() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numChannels with the specified int.
+ 	 * @param numChannels The int value to which numChannels is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumChannels (int numChannels);
+		
+	
+	
+	
+	/**
+	 * Mark numChannels, which is an optional field, as non-existent.
+	 */
+	void clearNumChannels ();
+	
+
+
+	
+	// ===> Attribute numPolarizationType, which is optional
+	
+	
+	
+	/**
+	 * The attribute numPolarizationType is optional. Return true if this attribute exists.
+	 * @return true if and only if the numPolarizationType attribute exists. 
+	 */
+	bool isNumPolarizationTypeExists() const;
+	
+
+	
+ 	/**
+ 	 * Get numPolarizationType, which is optional.
+ 	 * @return numPolarizationType as int
+ 	 * @throws IllegalAccessException If numPolarizationType does not exist.
+ 	 */
+ 	int getNumPolarizationType() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set numPolarizationType with the specified int.
+ 	 * @param numPolarizationType The int value to which numPolarizationType is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setNumPolarizationType (int numPolarizationType);
+		
+	
+	
+	
+	/**
+	 * Mark numPolarizationType, which is an optional field, as non-existent.
+	 */
+	void clearNumPolarizationType ();
+	
+
+
+	
+	// ===> Attribute chanFreqStart, which is optional
+	
+	
+	
+	/**
+	 * The attribute chanFreqStart is optional. Return true if this attribute exists.
+	 * @return true if and only if the chanFreqStart attribute exists. 
+	 */
+	bool isChanFreqStartExists() const;
+	
+
+	
+ 	/**
+ 	 * Get chanFreqStart, which is optional.
+ 	 * @return chanFreqStart as Frequency
+ 	 * @throws IllegalAccessException If chanFreqStart does not exist.
+ 	 */
+ 	Frequency getChanFreqStart() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set chanFreqStart with the specified Frequency.
+ 	 * @param chanFreqStart The Frequency value to which chanFreqStart is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setChanFreqStart (Frequency chanFreqStart);
+		
+	
+	
+	
+	/**
+	 * Mark chanFreqStart, which is an optional field, as non-existent.
+	 */
+	void clearChanFreqStart ();
+	
+
+
+	
+	// ===> Attribute chanFreqStep, which is optional
+	
+	
+	
+	/**
+	 * The attribute chanFreqStep is optional. Return true if this attribute exists.
+	 * @return true if and only if the chanFreqStep attribute exists. 
+	 */
+	bool isChanFreqStepExists() const;
+	
+
+	
+ 	/**
+ 	 * Get chanFreqStep, which is optional.
+ 	 * @return chanFreqStep as Frequency
+ 	 * @throws IllegalAccessException If chanFreqStep does not exist.
+ 	 */
+ 	Frequency getChanFreqStep() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set chanFreqStep with the specified Frequency.
+ 	 * @param chanFreqStep The Frequency value to which chanFreqStep is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setChanFreqStep (Frequency chanFreqStep);
+		
+	
+	
+	
+	/**
+	 * Mark chanFreqStep, which is an optional field, as non-existent.
+	 */
+	void clearChanFreqStep ();
+	
+
+
+	
+	// ===> Attribute switchedPowerDifferenceSpectrum, which is optional
+	
+	
+	
+	/**
+	 * The attribute switchedPowerDifferenceSpectrum is optional. Return true if this attribute exists.
+	 * @return true if and only if the switchedPowerDifferenceSpectrum attribute exists. 
+	 */
+	bool isSwitchedPowerDifferenceSpectrumExists() const;
+	
+
+	
+ 	/**
+ 	 * Get switchedPowerDifferenceSpectrum, which is optional.
+ 	 * @return switchedPowerDifferenceSpectrum as std::vector<std::vector<float > >
+ 	 * @throws IllegalAccessException If switchedPowerDifferenceSpectrum does not exist.
+ 	 */
+ 	std::vector<std::vector<float > > getSwitchedPowerDifferenceSpectrum() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set switchedPowerDifferenceSpectrum with the specified std::vector<std::vector<float > >.
+ 	 * @param switchedPowerDifferenceSpectrum The std::vector<std::vector<float > > value to which switchedPowerDifferenceSpectrum is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setSwitchedPowerDifferenceSpectrum (std::vector<std::vector<float > > switchedPowerDifferenceSpectrum);
+		
+	
+	
+	
+	/**
+	 * Mark switchedPowerDifferenceSpectrum, which is an optional field, as non-existent.
+	 */
+	void clearSwitchedPowerDifferenceSpectrum ();
+	
+
+
+	
+	// ===> Attribute switchedPowerSumSpectrum, which is optional
+	
+	
+	
+	/**
+	 * The attribute switchedPowerSumSpectrum is optional. Return true if this attribute exists.
+	 * @return true if and only if the switchedPowerSumSpectrum attribute exists. 
+	 */
+	bool isSwitchedPowerSumSpectrumExists() const;
+	
+
+	
+ 	/**
+ 	 * Get switchedPowerSumSpectrum, which is optional.
+ 	 * @return switchedPowerSumSpectrum as std::vector<std::vector<float > >
+ 	 * @throws IllegalAccessException If switchedPowerSumSpectrum does not exist.
+ 	 */
+ 	std::vector<std::vector<float > > getSwitchedPowerSumSpectrum() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set switchedPowerSumSpectrum with the specified std::vector<std::vector<float > >.
+ 	 * @param switchedPowerSumSpectrum The std::vector<std::vector<float > > value to which switchedPowerSumSpectrum is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setSwitchedPowerSumSpectrum (std::vector<std::vector<float > > switchedPowerSumSpectrum);
+		
+	
+	
+	
+	/**
+	 * Mark switchedPowerSumSpectrum, which is an optional field, as non-existent.
+	 */
+	void clearSwitchedPowerSumSpectrum ();
+	
+
+
+	
+	// ===> Attribute requantizerGainSpectrum, which is optional
+	
+	
+	
+	/**
+	 * The attribute requantizerGainSpectrum is optional. Return true if this attribute exists.
+	 * @return true if and only if the requantizerGainSpectrum attribute exists. 
+	 */
+	bool isRequantizerGainSpectrumExists() const;
+	
+
+	
+ 	/**
+ 	 * Get requantizerGainSpectrum, which is optional.
+ 	 * @return requantizerGainSpectrum as std::vector<std::vector<float > >
+ 	 * @throws IllegalAccessException If requantizerGainSpectrum does not exist.
+ 	 */
+ 	std::vector<std::vector<float > > getRequantizerGainSpectrum() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set requantizerGainSpectrum with the specified std::vector<std::vector<float > >.
+ 	 * @param requantizerGainSpectrum The std::vector<std::vector<float > > value to which requantizerGainSpectrum is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setRequantizerGainSpectrum (std::vector<std::vector<float > > requantizerGainSpectrum);
+		
+	
+	
+	
+	/**
+	 * Mark requantizerGainSpectrum, which is an optional field, as non-existent.
+	 */
+	void clearRequantizerGainSpectrum ();
+	
+
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -564,6 +869,13 @@ void numReceptorFromBin( EndianIStream& eis);
 void switchedPowerDifferenceFromBin( EndianIStream& eis);
 void switchedPowerSumFromBin( EndianIStream& eis);
 void requantizerGainFromBin( EndianIStream& eis);
+void numChannelsFromBin( EndianIStream& eis);
+void numPolarizationTypeFromBin( EndianIStream& eis);
+void chanFreqStartFromBin( EndianIStream& eis);
+void chanFreqStepFromBin( EndianIStream& eis);
+void switchedPowerDifferenceSpectrumFromBin( EndianIStream& eis);
+void switchedPowerSumSpectrumFromBin( EndianIStream& eis);
+void requantizerGainSpectrumFromBin( EndianIStream& eis);
 
 
 	 /**
@@ -692,6 +1004,97 @@ private:
 	
  	
 
+	
+	// ===> Attribute numChannels, which is optional
+	
+	
+	bool numChannelsExists;
+	
+
+	int numChannels;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute numPolarizationType, which is optional
+	
+	
+	bool numPolarizationTypeExists;
+	
+
+	int numPolarizationType;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute chanFreqStart, which is optional
+	
+	
+	bool chanFreqStartExists;
+	
+
+	Frequency chanFreqStart;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute chanFreqStep, which is optional
+	
+	
+	bool chanFreqStepExists;
+	
+
+	Frequency chanFreqStep;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute switchedPowerDifferenceSpectrum, which is optional
+	
+	
+	bool switchedPowerDifferenceSpectrumExists;
+	
+
+	std::vector<std::vector<float > > switchedPowerDifferenceSpectrum;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute switchedPowerSumSpectrum, which is optional
+	
+	
+	bool switchedPowerSumSpectrumExists;
+	
+
+	std::vector<std::vector<float > > switchedPowerSumSpectrum;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute requantizerGainSpectrum, which is optional
+	
+	
+	bool requantizerGainSpectrumExists;
+	
+
+	std::vector<std::vector<float > > requantizerGainSpectrum;
+
+	
+	
+ 	
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -768,6 +1171,13 @@ void numReceptorFromBin( EndianIStream& eis);
 void switchedPowerDifferenceFromBin( EndianIStream& eis);
 void switchedPowerSumFromBin( EndianIStream& eis);
 void requantizerGainFromBin( EndianIStream& eis);
+void numChannelsFromBin( EndianIStream& eis);
+void numPolarizationTypeFromBin( EndianIStream& eis);
+void chanFreqStartFromBin( EndianIStream& eis);
+void chanFreqStepFromBin( EndianIStream& eis);
+void switchedPowerDifferenceSpectrumFromBin( EndianIStream& eis);
+void switchedPowerSumSpectrumFromBin( EndianIStream& eis);
+void requantizerGainSpectrumFromBin( EndianIStream& eis);
 
 */
 	
@@ -799,6 +1209,27 @@ void switchedPowerSumFromText (const std::string & s);
 	
 	
 void requantizerGainFromText (const std::string & s);
+	
+	
+void numChannelsFromText (const std::string & s);
+	
+	
+void numPolarizationTypeFromText (const std::string & s);
+	
+	
+void chanFreqStartFromText (const std::string & s);
+	
+	
+void chanFreqStepFromText (const std::string & s);
+	
+	
+void switchedPowerDifferenceSpectrumFromText (const std::string & s);
+	
+	
+void switchedPowerSumSpectrumFromText (const std::string & s);
+	
+	
+void requantizerGainSpectrumFromText (const std::string & s);
 	
 	
 	

@@ -147,6 +147,8 @@
  
  #include <alma/Enumerations/CDifferenceType.h>
  
+ #include <alma/Enumerations/CPostProcessingIntent.h>
+ 
  #include <alma/Enumerations/CCalibrationMode.h>
  
  #include <alma/Enumerations/CAssociatedFieldNature.h>
@@ -4088,6 +4090,77 @@
 	 * @return a vector<vector<vector<DifferenceTypeMod::DifferenceType> > >.
 	 */
 	static std::vector<std::vector<std::vector<DifferenceTypeMod::DifferenceType> > > getDifferenceType3D(const std::string &name, const std::string &tableName, const std::string &xmlDoc);								
+
+	/**
+	 * Returns a string which represents a XML element 
+	 * with name 'elementName' and a content equal to 
+	 * the string associated to 'e'
+	 * @param elementName a string.
+	 * @param e  PostProcessingIntentMod::PostProcessingIntent value.
+	 * @return a string.
+	 */
+	 static std::string toXML(const std::string& elementName, PostProcessingIntentMod::PostProcessingIntent e);
+	 
+	 
+	/**
+	 * Returns a string which represents a XML element 
+	 * with name 'elementName' and of content equal to 
+	 * the number of elements of 'v_e' followed by sequence of strings associated to each element of 'v_e'
+	 * @param elementName a string.
+	 * @param v_e  a const reference to a vector<PostProcessingIntentMod::PostProcessingIntent>.
+	 * @return a string.
+	 */
+	 static std::string toXML(const std::string& elementName, const std::vector<PostProcessingIntentMod::PostProcessingIntent>& v_e);
+	
+	/**
+	 * Returns a string which represents a XML element 
+	 * with name 'elementName' and of content equal to 
+	 * the number of elements of 'vv_e' followed by sequence of strings associated to each element of 'vv_e'.
+	 * @param elementName a string.
+	 * @param vv_e  a const reference to a std::vector<std::vector<PostProcessingIntentMod::PostProcessingIntent> >.
+	 * @return a string.
+	 */	
+	 static std::string toXML(const std::string& elementName, const std::vector<std::vector<PostProcessingIntentMod::PostProcessingIntent> >& vv_e); 
+	 
+
+
+	/**
+	 * Returns a string which represents a XML element 
+	 * with name 'elementName' and of content equal to 
+	 * the number of elements of 'vvv_e' followed by sequence of strings associated to each element of 'vvv_e'.
+	 * @param elementName a string.
+	 * @param vvv_e  a const reference to a std::vector<std::vector<std::vector<PostProcessingIntentMod::PostProcessingIntent> > >.
+	 * @return a string.
+	 */	
+	 static std::string toXML(const std::string& elementName, const std::vector<std::vector<std::vector<PostProcessingIntentMod::PostProcessingIntent> > >& vvv_e); 
+
+	/**
+	 * Returns a PostProcessingIntentMod::PostProcessingIntent from a string.
+	 * @param xml the string to be converted into a PostProcessingIntentMod::PostProcessingIntent
+	 * @return a PostProcessingIntentMod::PostProcessingIntent.
+	 */
+	static PostProcessingIntentMod::PostProcessingIntent getPostProcessingIntent(const std::string &name, const std::string &tableName, const std::string &xmlDoc);
+	
+	/**
+	 * Returns a vector<PostProcessingIntentMod::PostProcessingIntent> from a string.
+	 * @param xml the string to be converted into a vector<PostProcessingIntentMod::PostProcessingIntent>
+	 * @return a vector<PostProcessingIntentMod::PostProcessingIntent>.
+	 */
+	static std::vector<PostProcessingIntentMod::PostProcessingIntent> getPostProcessingIntent1D(const std::string &name, const std::string &tableName, const std::string &xmlDoc);
+	
+	/**
+	 * Returns a vector<vector<PostProcessingIntentMod::PostProcessingIntent> > from a string.
+	 * @param xml the string to be converted into a vector<vector<PostProcessingIntentMod::PostProcessingIntent> >
+	 * @return a vector<vector<PostProcessingIntentMod::PostProcessingIntent> >.
+	 */
+	static std::vector<std::vector<PostProcessingIntentMod::PostProcessingIntent> > getPostProcessingIntent2D(const std::string &name, const std::string &tableName, const std::string &xmlDoc);
+	
+	/**
+	 * Returns a vector<vector<vector<PostProcessingIntentMod::PostProcessingIntent> > > from a string.
+	 * @param xml the string to be converted into a vector<vector<vector<PostProcessingIntentMod::PostProcessingIntent> > >
+	 * @return a vector<vector<vector<PostProcessingIntentMod::PostProcessingIntent> > >.
+	 */
+	static std::vector<std::vector<std::vector<PostProcessingIntentMod::PostProcessingIntent> > > getPostProcessingIntent3D(const std::string &name, const std::string &tableName, const std::string &xmlDoc);								
 
 	/**
 	 * Returns a string which represents a XML element 
