@@ -114,6 +114,10 @@ Previous calibrations should be applied on the fly.
                 <value>False</value>
         </param>
 
+   <param type="bool" name="fftsolve"><shortdescription>Make a preliminary estimate of delay and rate with an FFT stage. Do not turn this off unless you are very sure you are ready to handle the consequences! </shortdescription><description>Preliminary estimates of delay and rate with an FFT solver</description>
+                
+                <value>True</value>
+        </param>
    <param type="bool" name="globalsolve"><shortdescription>Refine estimates of delay and rate with global least-squares solver</shortdescription><description>Refine estimates of delay and rate with global least-squares solver</description>
                 
                 <value>True</value>

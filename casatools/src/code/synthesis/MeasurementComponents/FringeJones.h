@@ -152,6 +152,7 @@ public:
   // virtual void solveOneSDB(const SolveDataBuffer&);
 
   virtual casacore::Bool& zeroRates() { return zeroRates_; }
+  virtual casacore::Bool& fftSolve() { return fftSolve_; } 
   virtual casacore::Bool& globalSolve() { return globalSolve_; } 
   virtual casacore::Int& maxits() { return maxits_; }
   virtual casacore::Array<casacore::Double>& delayWindow() { return delayWindow_; }
@@ -200,6 +201,7 @@ private:
 
   casacore::Int refant_; // Override
   casacore::Bool zeroRates_;
+  casacore::Bool fftSolve_;
   casacore::Bool globalSolve_;
   casacore::Array<casacore::Double> delayWindow_;
   casacore::Array<casacore::Double> rateWindow_;

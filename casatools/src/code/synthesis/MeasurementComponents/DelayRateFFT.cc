@@ -141,6 +141,7 @@ SDBListGridManagerCombo::getRefFreqFromLSPW(Int lspw) {
     return fs[0];
 }
    
+
 DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Array<Double>& delayWindow, Array<Double>& rateWindow) :
     f0_(sdbs.centroidFreq() / 1.e9),      // GHz, for delayrate calc
     refant_(refant),
@@ -1162,7 +1163,10 @@ SDBListGridManagerConcat::swStartIndex(Int spw) {
     Double f0 = (*fs)(0);
     return bigFreqGridIndex(f0);
 }
-   
+
+
+
+
 DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>& delayWindow,
                                        Array<Double>& rateWindow) :
     DelayRateFFT(sdbs, refant, delayWindow, rateWindow),

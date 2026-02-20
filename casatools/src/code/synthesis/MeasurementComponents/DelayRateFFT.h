@@ -95,16 +95,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           void checkAllGridpoints();
      };
 
-
-// DelayRateFFT is responsible for the two-dimensional FFT of
-// visibility phases to find an estimate for deay. rate and phase
-// offset parameters during fringe-fitting.
-     // The idiom used in KJones solvers is:
-     // DelayFFT delfft1(vbga(ibuf), ptbw, refant());
-     // delfft1.FFT();
-     // delfft1.shift(f0[0]);
-     // delfft1.searchPeak();
-     // This class is designed to follow that API (without the shift).
+     
+ // DelayRateFFT is responsible for the two-dimensional FFT of
+ // visibility phases to find an estimate for deay. rate and phase
+ // offset parameters during fringe-fitting.
+ // The idiom used in KJones solvers is:
+ // DelayFFT delfft1(vbga(ibuf), ptbw, refant());
+ // delfft1.FFT();
+ // delfft1.shift(f0[0]);
+ // delfft1.searchPeak();
+ // This class is designed to follow that API (without the shift).
 
      class DelayRateFFT {
      protected:
@@ -134,7 +134,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                        casacore::Array<casacore::Double>& rateWindow_
                );
           virtual ~DelayRateFFT() {};
-          // Declaring makeAChild static seems to upset the package builder
+          // Declaring makeAChild static upsets the package builder
           // Meanwhile *not* making it static means that calling it without an object
           // (which we do) is an error.
           static DelayRateFFT *makeAChild(int concat, SDBList& sdbs,
@@ -166,6 +166,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                cerr << "DelayRateFFTConcat::snr"<< endl;
                return 0.0; }
      };
+
 
      class DelayRateFFTCombo : public DelayRateFFT {
      private:

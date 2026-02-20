@@ -1036,8 +1036,11 @@ least_squares_inner_driver (const size_t maxiter,
       status = GSL_SUCCESS;
   }
   /* check if max iterations reached */
-  if (iter >= maxiter && status != GSL_SUCCESS)
-      status = GSL_EMAXITER;  return status;
+  if (iter >= maxiter && status != GSL_SUCCESS) {
+      status = GSL_EMAXITER;
+  }
+
+  return status;
 } /* gsl_multilarge_nlinear_driver() */
 
 
@@ -1487,6 +1490,9 @@ void FringeJones::setSolve(const Record& solve) {
     if (solve.isDefined("zerorates")) {
         zeroRates() = solve.asBool("zerorates");
     }
+    if (solve.isDefined("fftsolve")) {
+        globalSolve() = solve.asBool("fftsolve");
+    }    
     if (solve.isDefined("globalsolve")) {
         globalSolve() = solve.asBool("globalsolve");
     }
@@ -1634,11 +1640,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     // Maybe we put refFreq, refTime stuff in here?
     Vector<Double> myRefFreqs;
     // Cannot assume we have a calibration table (ct_) in this method.
-    // MSSpectralWindow msSpw(ct_->spectralWindow());
-    /// MSSpWindowColumns spwCol(msSpw);
-    // spwCol.refFrequency().getColumn(myRefFreqs, true);
-    //Double ref_freq = myRefFreqs(currSpw());
-    //Double ref_freq = sdbs.freqs()(0);
     if (DEVDEBUG) {
         cerr << "Solving for fringes for spw=" << currSpw() << endl
              << "Valid spws are " << freqMetaData_.validSpws() << endl;
@@ -1647,8 +1648,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     Double reffreq = freqMetaData_.freq(spw)(0); 
     Double t0 = sdbs(0).time()(0);
     Double dt0 = refTime() - t0;
-    //Double df0 = ref_freq - sdbs.freqs()(0);
-    //Double df0 = 0; 
     Double df0 = reffreq - sdbs(0).freqs()(0);  // global center to global edge
 
     logSink() << "Solving for fringes for spw=" << currSpw() << " at t="
@@ -1677,76 +1676,87 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
 
     // We arrange that we can use either the DelayRateFFT based on concatenation
     // or the new one that combines spectral windows after the FFT
-    if (DEVDEBUG) {
-        std::cerr << "Making a DelayRateFFT" << endl;
-    }
-    DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
-    // DelayRateFFT *drfp = new DelayRateFFTConcat(sdbs, refant(), delayWindow(), rateWindow());
-    if (DEVDEBUG) {
-        cerr << "Made a DelayRateFFT of some kind!" << endl;
-    }
-    drfp->FFT();
-    drfp->searchPeak();
+
+    // We need these whether we do FFT stage or not
     Matrix<Float> sRP(solveRPar().nonDegenerate(1));
     Matrix<Bool> sPok(solveParOK().nonDegenerate(1));
     Matrix<Float> sSNR(solveParSNR().nonDegenerate(1));
     logSink() << "sPok " << sPok.shape() << LogIO::POST;
     
-    // Map from MS antenna number to index
-    // transcribe fft results to sRP
-    Int ncol = drfp->param().ncolumn();
-    Int nrow = drfp->param().nrow();
-    if (DEVDEBUG) {
-        std::cerr << "nrow " << nrow << ", ncol " << ncol << endl; 
-        std::cerr << "drfp->flag() " << drfp->flag() << endl; 
-    }
-
-    for (Int i=0; i!=ncol; i++) { // i==iant
-        for (Int j=0; j!=nrow; j++) { // j is parameter number
-            Int oj = (j>=3) ? j+1 : j;
-            sRP(IPosition(2, oj, i)) = drfp->param()(IPosition(2, j, i));
-            sPok(IPosition(2, oj, i)) = !(drfp->flag()(IPosition(2, j, i)));
-        }
-        // Our estimate for dispersion is zero, unconditionally, and we stand by it.
-        sPok(IPosition(2, 3, i)) = true;
-        if (nrow > 3)
-            sPok(IPosition(2, 7, i)) = true;
-    }
     size_t nCorrOrig(sdbs(0).nCorrelations());
     size_t nCorr = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
-    calculateSNR(nCorr, *drfp);
-    set<Int> belowThreshold;
-    Float threshold = minSNR();
+
+
+    DelayRateFFT *drfp;
+    if (fftSolve()) {
+        drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(),
+                                        delayWindow(), rateWindow());
+    } else {
+        drfp = DelayRateFFT::makeAChild(True, sdbs, refant(), delayWindow(), rateWindow());
+    }
+
+    // small@jive.eu: New here is that we have a switch for fftsolve. I
+    // am inferring that parameters will be set to zero if this is
+    // false but I guess that may need some testing.
+    if (fftSolve()) {
+        drfp->FFT();
+        drfp->searchPeak();
     
-    for (size_t icor=0; icor != nCorr; icor++) {
-        const set<Int>& activeAntennas = drfp->getActiveAntennasCorrelation(icor);
-        for (Int iant=0; iant != nAnt(); iant++) {
-            if (iant != refant() && (activeAntennas.find(iant) != activeAntennas.end())) {
-                Float s = sSNR(4*icor + 0, iant);
-		// Start the log message; finished below
-		logSink() << "Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
-                if (s < threshold) {
-                    belowThreshold.insert(iant);
-                    logSink() << " below threshold (" << threshold << ")";
-                    // Don't assume these will be flagged later; do it right away.
-                    // (The least squares routine will eventually become optional.)
-                    sPok(4*icor + 0, iant) = false;
-                    sPok(4*icor + 1, iant) = false;
-                    sPok(4*icor + 2, iant) = false;
-                    sPok(4*icor + 3, iant) = false;
+        // Map from MS antenna number to index
+        // transcribe fft results to sRP
+        Int ncol = drfp->param().ncolumn();
+        Int nrow = drfp->param().nrow();
+        if (DEVDEBUG) {
+            std::cerr << "nrow " << nrow << ", ncol " << ncol << endl; 
+            std::cerr << "drfp->flag() " << drfp->flag() << endl; 
+        }
+
+        for (Int i=0; i!=ncol; i++) { // i==iant
+            for (Int j=0; j!=nrow; j++) { // j is parameter number
+                Int oj = (j>=3) ? j+1 : j;
+                sRP(IPosition(2, oj, i)) = drfp->param()(IPosition(2, j, i));
+                sPok(IPosition(2, oj, i)) = !(drfp->flag()(IPosition(2, j, i)));
+            }
+            // Our estimate for dispersion is zero, unconditionally, and we stand by it.
+            sPok(IPosition(2, 3, i)) = true;
+            if (nrow > 3)
+                sPok(IPosition(2, 7, i)) = true;
+        }
+        calculateSNR(nCorr, *drfp);
+        set<Int> belowThreshold;
+        Float threshold = minSNR();
+    
+        for (size_t icor=0; icor != nCorr; icor++) {
+            const set<Int>& activeAntennas = drfp->getActiveAntennasCorrelation(icor);
+            for (Int iant=0; iant != nAnt(); iant++) {
+                if (iant != refant() && (activeAntennas.find(iant) != activeAntennas.end())) {
+                    Float s = sSNR(4*icor + 0, iant);
+                    // Start the log message; finished below
+                    logSink() << "Antenna " << iant << " correlation " << icor << " has (FFT) SNR of " << s;
+                    if (s < threshold) {
+                        belowThreshold.insert(iant);
+                        logSink() << " below threshold (" << threshold << ")";
+                        // Don't assume these will be flagged later; do it right away.
+                        // (The least squares routine will eventually become optional.)
+                        sPok(4*icor + 0, iant) = false;
+                        sPok(4*icor + 1, iant) = false;
+                        sPok(4*icor + 2, iant) = false;
+                        sPok(4*icor + 3, iant) = false;
+                    }
+                    // Finish the log message
+                    logSink() << "." << LogIO::POST;
                 }
-		// Finish the log message
-		logSink() << "." << LogIO::POST;
+            }
+            // We currently remove the antennas below SNR threshold from
+            // the object used to handle the FFT fringe search.
+            drfp->removeAntennasCorrelation(icor, belowThreshold);
+            if (DEVDEBUG) {
+                drfp->printActive();
             }
         }
-        // We currently remove the antennas below SNR threshold from
-        // the object used to handle the FFT fringe search.
-        drfp->removeAntennasCorrelation(icor, belowThreshold);
-        if (DEVDEBUG) {
-            drfp->printActive();
-        }
     }
+    // End of FFT stage logic
+    
     if (globalSolve()) {
         logSink() << "Starting least squares optimization." << LogIO::POST;
         // Note that least_squares_driver is *not* a method of

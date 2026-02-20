@@ -925,6 +925,7 @@ Bool Calibrater::setsolve (const String& type,
                            const String& radius,
                            const Bool smooth,
                            const Bool zerorates,
+                           const Bool fftsolve,
                            const Bool globalsolve,
                            const Int niter,
                            const String& corrcomb,
@@ -963,6 +964,7 @@ Bool Calibrater::setsolve (const String& type,
   // fringe-fit specific fields
   solveparDesc.addField ("zerorates", TpBool);
   solveparDesc.addField ("minsnr", TpFloat);
+  solveparDesc.addField ("fftsolve", TpBool);
   solveparDesc.addField ("globalsolve", TpBool);
   solveparDesc.addField ("delaywindow", TpArrayDouble);
   solveparDesc.addField ("ratewindow", TpArrayDouble);
@@ -995,6 +997,7 @@ Bool Calibrater::setsolve (const String& type,
   // Fringe-fit specific
   solvepar.define ("minsnr", minsnr);
   solvepar.define ("zerorates", zerorates);
+  solvepar.define ("fftsolve", fftsolve);
   solvepar.define ("globalsolve", globalsolve);
   solvepar.define ("niter", niter);
   solvepar.define ("corrcomb", corrcomb);
