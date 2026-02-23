@@ -1915,16 +1915,6 @@ namespace casac {
                                  (rcvrRowPtr->getTimeInterval().overlaps(r->getTimeInterval()))) {
                                 // this is a match
                                 matchRcvrRowPtr = rcvrRowPtr;
-                                if (rcvrIndx == 0) {
-                                    cout << "for feed row " << i << ": receiver row match at : " << rcvrRow;
-                                    if ((rcvrIdList.at(rcvrIndx) != 0)) {
-                                        cout << " ... rcvrId = " << rcvrIdList.at(rcvrIndx) << " is not 0 ";
-                                    }
-                                    if (receiverT.size() != rcvrTableRowPtrs.size()) {
-                                        cout << " ... selected size is != receiver table size : " << rcvrTableRowPtrs.size() << " != " << receiverT.size();
-                                    }
-                                    cout << endl;
-                                }
                                 break;
                             }
                             rcvrRow++;
@@ -1932,19 +1922,9 @@ namespace casac {
                         if (matchRcvrRowPtr) {
                             // frequencyBand is a required field
                             sdmFreqBand.at(rcvrIndx) = CReceiverBand::name(matchRcvrRowPtr->getFrequencyBand());
-                        } else {
-                            // otherwise it remains as UNSPECIFIED
-                            if (rcvrIndx==0) {
-                                cout << "for feed row " << i << ": no match found in receiver table" << endl;
-                            }
-                        }
+                        } // otherwise it remains UNSPECIFIED
                     }
                 }
-                // std::cout << "receiverGeneration, frequencyBand list : " << sdmRcvrGen << ", ";
-                // for (auto thisFreqBandName : sdmFreqBand) {
-                //     std::cout << thisFreqBandName << " ";
-                // }
-                // std::cout << endl;
 
                 vector<double> beam_offset_ =  DConverter::toVectorD(r->getBeamOffset());
                 vector<std::string> polarization_type_ = PolTypeMapper().toStringVector(r->getPolarizationTypes());
@@ -3891,7 +3871,7 @@ namespace casac {
                     }
                     assocNature_ = SConverter::toVectorS<SpectralResolutionTypeMod::SpectralResolutionType, CSpectralResolutionType>(r->getAssocNature());
                 }
-      
+
                 int numChan           = r->getNumChan();
                 string name           = r->isNameExists()?r->getName():"";
                 double refFreq        = r->getRefFreq().get();
