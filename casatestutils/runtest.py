@@ -1485,7 +1485,7 @@ if __name__ == "__main__":
             allure_path = shutil.which("allure")
             allure3 = True
             allure_version = subprocess.run([allure_path,"--version"], capture_output=True, text=True, check=True)
-            if "2." in allure_version.stdout.strip():
+            if allure_version.stdout.strip().startswith("2."):
                 print("This version of allure is not compatible with the current allure-pytest package. Allure Reports will not be generated. Please install allure version 3 or higher.")
                 allure_path = ""
                 allure3 = None
