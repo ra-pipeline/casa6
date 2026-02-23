@@ -1118,6 +1118,7 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
             # TODO Download history file from JIRA and place in allure-results for history generation
             testpath = f"{workdir}/allure/allure-results"
             config = {
+                "name": "CASA Allure Report",
                 "historyPath": os.path.join(workdir,"allure","casa-test-history.jsonl"),
                 "appendHistory": True
                 }
