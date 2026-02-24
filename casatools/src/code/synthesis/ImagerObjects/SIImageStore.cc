@@ -1015,6 +1015,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     buildImage(newmodel, modelname);
     // in master
     //std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname ) ); //+String(".model") ) );
+    if(!(newmodel->units()).getName().contains("Jy/pixel")){
+      throw(AipsError("Model image"+modelname+" is not in units of Jy/pixel"));
+
+    }
 
     Bool hasMask = newmodel->isMasked(); /// || newmodel->hasPixelMask() ;
     
