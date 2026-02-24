@@ -1033,6 +1033,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	  
 	  TempImage<Float> maskmodel( newmodel->shape(), newmodel->coordinates() );
+          // Make sure it has Jy/pixel unit
+          maskmodel.setUnits(newmodel->units());
 	  IPosition inshape = newmodel->shape();
 	  for(Int pol=0; pol<inshape[2]; pol++)
 	    {
