@@ -23,7 +23,7 @@
 #include <alma/Enumtcl/Enum.hpp>
 
 template<>
- struct enum_set_traits<CorrelationBitMod::CorrelationBit> : public enum_set_traiter<CorrelationBitMod::CorrelationBit,3,CorrelationBitMod::BITS_4x4> {};
+ struct enum_set_traits<CorrelationBitMod::CorrelationBit> : public enum_set_traiter<CorrelationBitMod::CorrelationBit,5,CorrelationBitMod::BITS_32x32> {};
 
 template<>
 class enum_map_traits<CorrelationBitMod::CorrelationBit,void> : public enum_map_traiter<CorrelationBitMod::CorrelationBit,void> {
@@ -41,6 +41,10 @@ public:
      (CorrelationBitMod::BITS_3x3,ep((int)CorrelationBitMod::BITS_3x3,"BITS_3x3","un-documented")));
     m_.insert(std::pair<CorrelationBitMod::CorrelationBit,EnumPar<void> >
      (CorrelationBitMod::BITS_4x4,ep((int)CorrelationBitMod::BITS_4x4,"BITS_4x4","un-documented")));
+    m_.insert(std::pair<CorrelationBitMod::CorrelationBit,EnumPar<void> >
+     (CorrelationBitMod::BITS_6x6,ep((int)CorrelationBitMod::BITS_6x6,"BITS_6x6","un-documented")));
+    m_.insert(std::pair<CorrelationBitMod::CorrelationBit,EnumPar<void> >
+     (CorrelationBitMod::BITS_32x32,ep((int)CorrelationBitMod::BITS_32x32,"BITS_32x32","un-documented")));
     return true;
   }
   static std::map<CorrelationBitMod::CorrelationBit,EnumPar<void> > m_;

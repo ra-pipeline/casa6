@@ -116,7 +116,7 @@ class XmlCMakeBuildExt(build_ext):
 
         # XML parsing and binding generation
         # The code is in a jar file with a given version in a well-known URL
-        xml_jar_file = 'xml-casa-assembly-1.86.jar'
+        xml_jar_file = 'xml-casa-assembly-1.88.jar'
         xml_jar_url = 'http://casa.nrao.edu/download/devel/xml-casa/java/%s' % xml_jar_file
         xml_jar_path = os.path.abspath(os.path.join( 'scripts', 'java', xml_jar_file))
 
@@ -208,9 +208,17 @@ class XmlCMakeBuildExt(build_ext):
         subprocess.check_call(['cmake', '--build', '.'])
 
         # Copy GCC libs on Macos. 
-        # TODO: Make this work with non-"standard" gcc location
         if (sys.platform == 'darwin'):
-            gcc_dir = "/opt/local/lib/libgcc/"
+            if (os.environ.get('FC') != None):
+                fortran_compiler = os.environ.get('FC')
+            else:
+                fortran_compiler = 'gfortran'
+            
+            try:
+                gcc_dir = os.path.join(os.path.dirname(os.path.dirname(shutil.which(fortran_compiler))),'lib','libgcc')
+            except:
+                raise Exception("Couldn't get the libgcc path. Try setting the FC environment variable to your gfortran compiler.")
+            
             casac_lib_dir = extdir + "/casatools/__casac__/lib"
             copy_tree(gcc_dir, casac_lib_dir)
 
@@ -305,6 +313,7 @@ def setup_package():
         META_DATA["version"] = compute_version()
         META_DATA["cmdclass"] = cmd_class
         META_DATA["ext_modules"] = extensions
+        #  META_DATA["install_requires"] = "casaconfig@git+https://github.com/casangi/casaconfig@CAS-14576"
 
     setup(**META_DATA)
     if os.path.exists("version.txt") and "sdist" in sys.argv:

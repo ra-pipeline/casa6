@@ -192,6 +192,9 @@ class HistoryTable;
 //class asdm::HolographyTable;
 class HolographyTable;
 
+//class asdm::ModulationTable;
+class ModulationTable;
+
 //class asdm::ObservationTable;
 class ObservationTable;
 
@@ -203,6 +206,9 @@ class PointingModelTable;
 
 //class asdm::PolarizationTable;
 class PolarizationTable;
+
+//class asdm::PostProcessingTable;
+class PostProcessingTable;
 
 //class asdm::ProcessorTable;
 class ProcessorTable;
@@ -555,6 +561,12 @@ public:
 	HolographyTable & getHolography () const;
 
 	/**
+	 * Get the table Modulation.
+	 * @return The table Modulation as a ModulationTable.
+	 */
+	ModulationTable & getModulation () const;
+
+	/**
 	 * Get the table Observation.
 	 * @return The table Observation as a ObservationTable.
 	 */
@@ -577,6 +589,12 @@ public:
 	 * @return The table Polarization as a PolarizationTable.
 	 */
 	PolarizationTable & getPolarization () const;
+
+	/**
+	 * Get the table PostProcessing.
+	 * @return The table PostProcessing as a PostProcessingTable.
+	 */
+	PostProcessingTable & getPostProcessing () const;
 
 	/**
 	 * Get the table Processor.
@@ -1251,6 +1269,11 @@ private:
 	HolographyTable * holography;
 
 	/**
+	 * The table Modulation
+	 */
+	ModulationTable * modulation;
+
+	/**
 	 * The table Observation
 	 */
 	ObservationTable * observation;
@@ -1269,6 +1292,11 @@ private:
 	 * The table Polarization
 	 */
 	PolarizationTable * polarization;
+
+	/**
+	 * The table PostProcessing
+	 */
+	PostProcessingTable * postProcessing;
 
 	/**
 	 * The table Processor

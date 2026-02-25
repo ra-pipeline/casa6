@@ -4787,7 +4787,7 @@ ms::getInfoOptions(Vector<Bool> info_options, Record& outputRec)
             msd.setEpoch(ep);
 
             if (do_ha) {
-                haArray(field) = msd.hourAngle() / C::_2pi * C::day;
+                haArray(field) = msd.hourAngle() / (2.0*M_PI) * C::day;
             }
 
             if (do_last) {

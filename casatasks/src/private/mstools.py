@@ -2,7 +2,7 @@
 
 from casatools import ctsys
 
-def write_history(myms, vis, tname, param_names, param_vals, myclog=None, debug=False):
+def write_history(myms, vis, tname, param_names, param_vals, myclog=None, debug=True):
         """
         Update vis with the parameters that task tname was called with.
 

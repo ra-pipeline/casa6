@@ -259,7 +259,7 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
     vi.origin();
 
     Double freqEnd=0.0;
-    Double freqStart=C::dbl_max;
+    Double freqStart=DBL_MAX;
     vi::VisBuffer2* vb=vi.getVisBuffer();
     for (vi.originChunks(); vi.moreChunks();vi.nextChunk())
     	{
@@ -311,7 +311,7 @@ Bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
     vi.originChunks();
     vi.origin();
     try{
-      outfreqMin=C::dbl_max;
+      outfreqMin=DBL_MAX;
       outfreqMax=0;
       vi::VisBuffer2* vb=vi.getVisBuffer();
       MSColumns msc(vi.ms());

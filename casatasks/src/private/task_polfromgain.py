@@ -138,7 +138,7 @@ def polfromgain(vis,tablein,caltable,paoffset,minpacov):
                         nsamp=nrows-mypl.sum(flags)
                         if (nsamp<3):
                             antok[iant]=False
-                            casalog.post('  Ant='+str(iant)+' has insuffiencient sampling: nsamp='+
+                            casalog.post('  Ant='+str(iant)+' has insufficient sampling: nsamp='+
                                          str(nsamp)+' < 3')
                             st.close()
                             continue
@@ -147,7 +147,7 @@ def polfromgain(vis,tablein,caltable,paoffset,minpacov):
                         dparang=abs(parang[~flags].max()-parang[~flags].min())  # rad
                         if dparang<minpacovR:
                             antok[iant]=False
-                            casalog.post('  Ant='+str(iant)+' has insuffiencient parang cov: '+
+                            casalog.post('  Ant='+str(iant)+' has insufficient parang cov: '+
                                          str(round(dparang*180/pi,2))+' < '+str(minpacov)+'deg')
                             continue
 

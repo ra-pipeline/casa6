@@ -208,7 +208,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       if(a_gwt_p(ugrid, vgrid)>0.0) sumlocwt+=square(a_gwt_p(ugrid,vgrid));
                   }
               }
-              f2_p[fid] = square(5.0*pow(10.0,Double(-robust))) / (sumlocwt / sumwt[fid]);
+              f2_p[fid]=0.0;
+              if(sumlocwt !=0.0 && sumwt[fid] != 0.0)
+                f2_p[fid] = square(5.0*pow(10.0,Double(-robust))) / (sumlocwt / sumwt[fid]);
               d2_p[fid] = 1.0;
 
           }
@@ -277,7 +279,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }
       }
       Double sumwt_fid=sum(a_gwt_p);
-      f2_p[fid] = square(5.0*pow(10.0,Double(-robust_p))) / (sumlocwt / sumwt_fid);
+      f2_p[fid]=0.0;
+      if(sumlocwt !=0.0 && sumwt_fid != 0)
+        f2_p[fid] = square(5.0*pow(10.0,Double(-robust_p))) / (sumlocwt / sumwt_fid);
       d2_p[fid] = 1.0;
 
     }
@@ -451,7 +455,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       if(a_gwt_p(ugrid, vgrid)>0.0) sumlocwt+=square(a_gwt_p(ugrid,vgrid));
                   }
               }
-              f2_p[fid] = square(5.0*pow(10.0,Double(-robust))) / (sumlocwt / sumwt[fid]);
+              f2_p[fid]=0.0;
+              if(sumlocwt != 0.0 && sumwt[fid] != 0.0)
+                f2_p[fid] = square(5.0*pow(10.0,Double(-robust))) / (sumlocwt / sumwt[fid]);
+                
               d2_p[fid] = 1.0;
 
           }
@@ -490,10 +497,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //Now to recover from image density and other parameters
       Int nplanes=1;
       if(im.shape().nelements()==5)
-    nplanes=im.shape()[4];
+        nplanes=im.shape()[4];
       gwt_p.resize(nplanes, True, False);
       if(im.shape().nelements()==5){
       IPosition blc(Vector<Int>(5,0));
+     
       for (Int fid=0;fid<nplanes;fid++)
         {
           gwt_p[fid]=new TempLattice<Float>(IPosition(2,nx_p, ny_p), 0);
@@ -518,14 +526,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     f2_p.resize();
     rec.get("f2", f2_p);
     multiFieldMap_p.clear();
-        Int mapsize;
-        rec.get("multimapsize", mapsize);
+    Int mapsize;
+    rec.get("multimapsize", mapsize);
     for(Int k=0; k < mapsize; ++k){
       String key;
       Int val;
       rec.get("key"+String::toString(k), key);
       rec.get("val"+String::toString(k), val);
-          //cerr << "key and id " << key << "   "<< val << endl;
       multiFieldMap_p.insert(std::pair<casacore::String, casacore::Int>(key, val));
     }
     
@@ -650,7 +657,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             << bpa.get("deg").getValue() << " (degrees)" << LogIO::POST;
     
             // Convert to values that we can use
-            Double fact = C::pi*C::pi/(4.0*log(2.0));
+            Double fact = M_PI*M_PI/(4.0*log(2.0));
             rbmaj_p = fact*square(bmaj.get("rad").getValue());
             rbmin_p = fact*square(bmin.get("rad").getValue());
           }
@@ -914,7 +921,9 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
           }
       }
       Double sumwt_fid=sum(a_gwt_p);
-      f2_p[fid] = square(5.0*pow(10.0,Double(-robust_p))) / (sumlocwt / sumwt_fid);
+      f2_p[fid]=0.0;
+      if(sumlocwt != 0.0 && sumwt_fid != 0.0)
+        f2_p[fid] = square(5.0*pow(10.0,Double(-robust_p))) / (sumlocwt / sumwt_fid);
       d2_p[fid] = 1.0;
     }
     else if (rmode_p=="abs") {

@@ -73,7 +73,7 @@
 #include <synthesis/MeasurementEquations/VPManager.h>
 
 #include <casacore/casa/OS/Timer.h>
-
+#include <iomanip>
 
 
 using namespace casacore;
@@ -510,8 +510,8 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
     pixFieldDir(0)=pixFieldDir(0)- Double(nx / 2);
     pixFieldDir(1)=pixFieldDir(1)- Double(ny / 2);
     //phase gradient per pixel to apply
-    pixFieldDir(0)=-pixFieldDir(0)*2.0*C::pi/Double(nx)/Double(convSamp);
-    pixFieldDir(1)=-pixFieldDir(1)*2.0*C::pi/Double(ny)/Double(convSamp);
+    pixFieldDir(0)=-pixFieldDir(0)*2.0*M_PI/Double(nx)/Double(convSamp);
+    pixFieldDir(1)=-pixFieldDir(1)*2.0*M_PI/Double(ny)/Double(convSamp);
 
   
     if(!doneMainConv_p[actualConvIndex_p]) {
@@ -961,13 +961,22 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 					 Array<Complex>& weightConvFunc, const vector<Int>& polmap, const vector<Int>& chanmap, const vector<Int>& rowmap, const MVDirection& extraShift, const Bool useExtraShift){
     storeImageParams(iimage,vb);
      toPix(vb, extraShift, useExtraShift);
-    Vector<Double> pixFieldDir(2);
-    pixFieldDir=thePix_p;
+     Vector<Int> dummy;
+     Int isOnImage = checkPBOfField(vb, dummy, extraShift, useExtraShift);
+     if (isOnImage == 2) {
+       convFunc.resize();
+       weightConvFunc.resize();
+       return;
+     }
+
+     Vector<Double> pixFieldDir(2);
+     pixFieldDir = thePix_p;
      pixFieldDir(0)=pixFieldDir(0)- Double(nx_p / 2);
     pixFieldDir(1)=pixFieldDir(1)- Double(ny_p / 2);
-    pixFieldDir(0)=-pixFieldDir(0)*2.0*C::pi/Double(nx_p)/Double(convSampling);
-    pixFieldDir(1)=-pixFieldDir(1)*2.0*C::pi/Double(ny_p)/Double(convSampling);
-    Int nconvrow=convFunc.shape()(4);
+    pixFieldDir(0)=-pixFieldDir(0)*2.0*M_PI/Double(nx_p)/Double(convSampling);
+    pixFieldDir(1) = -pixFieldDir(1) * 2.0 * M_PI / Double(ny_p) / Double(convSampling);
+    //cerr << std::setprecision(12) << "fid " << vb.fieldId()(0) << " POINT Shift " << pixFieldDir << endl;
+    Int nconvrow = convFunc.shape()(4);
     Int nconvchan=convFunc.shape()(3);
     Int nconvpol=convFunc.shape()(2);
     Int convsize=convFunc.shape()(0);
@@ -1635,7 +1644,7 @@ Float HetArrayConvFunc::sinc(const Float x)  {
     if (x == 0) {
         return 1;
     }
-    return sin(C::pi * x) / (C::pi * x);
+    return sin(M_PI * x) / (M_PI * x);
 }
 Float HetArrayConvFunc::interpLanczos( const Double& x , const Double& y, const Double& nx, const Double& ny,   const Float* data, const Float a) {
     Double floorx = floor(x);

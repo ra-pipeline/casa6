@@ -270,7 +270,7 @@ CountedPtr<SimplePBConvFunc>& MosaicFT::getConvFunc(){
 }
 
 void MosaicFT::findConvFunction(const ImageInterface<Complex>& iimage,
-				const vi::VisBuffer2& vb, const Matrix<Double>& /*rotateduvw*/) {
+				const vi::VisBuffer2& vb, const Matrix<Double>& /*rotateduvw*/, const bool /*ispsf*/) {
   
   
   //oversample if image is small
@@ -373,7 +373,7 @@ void MosaicFT::prepGridForDegrid(){
       // Int npixCorr= max(nx,ny);
       Vector<Float> sincConvX(nx);
       for (Int ix=0;ix<nx;ix++) {
-	Float x=C::pi*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
+	Float x=M_PI*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
 	if(ix==nx/2) {
 	  sincConvX(ix)=1.0;
 	}
@@ -383,7 +383,7 @@ void MosaicFT::prepGridForDegrid(){
       }
       Vector<Float> sincConvY(ny);
       for (Int ix=0;ix<ny;ix++) {
-	Float x=C::pi*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
+	Float x=M_PI*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
 	if(ix==ny/2) {
 	  sincConvY(ix)=1.0;
 	}
@@ -1067,7 +1067,7 @@ void MosaicFT::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
 
   // cerr << "rot  " << vbRotuvw.uvw().row(2) << endl;
 
-  findConvFunction(*image, vb, uvw);
+  findConvFunction(*image, vb, uvw, dopsf);
   
   //cerr << "Put convsup " << convSupport << " max min convFunc " << max(convFunc) << "   " << min(convFunc) << "  "  << max(weightConvFunc_p) << min(weightConvFunc_p)  << "SHP " << convFunc.shape() << "   " << weightConvFunc_p.shape() << endl;
   //cerr << "convRowMap " << convRowMap_p  << " " << convChanMap_p << "  " << convPolMap_p << endl; 
@@ -1996,7 +1996,7 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       // Int npixCorr= max(nx,ny);
       Vector<Float> sincConvX(nx);
       for (Int ix=0;ix<nx;ix++) {
-	Float x=C::pi*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
+	Float x=M_PI*Float(ix-nx/2)/(Float(nx)*Float(convSampling));
 	if(ix==nx/2) {
 	  sincConvX(ix)=1.0;
 	}
@@ -2006,7 +2006,7 @@ ImageInterface<Complex>& MosaicFT::getImage(Matrix<Float>& weights,
       }
       Vector<Float> sincConvY(ny);
       for (Int ix=0;ix<ny;ix++) {
-	Float x=C::pi*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
+	Float x=M_PI*Float(ix-ny/2)/(Float(ny)*Float(convSampling));
 	if(ix==ny/2) {
 	  sincConvY(ix)=1.0;
 	}
