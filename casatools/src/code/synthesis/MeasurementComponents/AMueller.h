@@ -179,7 +179,7 @@ public:
 
   // Algebraic type of Mueller matrix 
   //  (this is the key distinguishing characteristic)
-  virtual Mueller::MuellerType muellerType() { return Mueller::AddDiag2; };
+  virtual Mueller::MuellerType muellerType() { return Mueller::AddDiag; };
 
   // Overide solvability
   virtual casacore::Bool isSolvable() { return false; };
