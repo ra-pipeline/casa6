@@ -1816,6 +1816,18 @@ class test_stokes(testref_base):
           _ia.close()
           self.assertTrue(self.check_final(report))
 
+          # CAS-13818: restart — re-run on same imagename must not crash and must preserve mask
+          tclean(vis=self.msfile,imagename=self.img,imsize=360,cell='8.0arcsec',niter=10, stokes='IQUV',deconvolver='mtmfs',nterms=2,parallel=self.parallel,usemask='pb',pbmask=0.7)
+          _ia.open(self.img+'.image.tt0')
+          mask2 = _ia.getregion(getmask=True)
+          masksum2 = np.sum(mask2)
+          if masksum2 == 304884:
+              report = report + "(Pass : Mask is correct after restart)\n"
+          else:
+              report = report + "(Fail : Mask is incorrect after restart, got " + str(int(masksum2)) + ")\n"
+          _ia.close()
+          self.assertTrue(self.check_final(report))
+
      # weighting test
      # CAS-14324 : Beam sizes for IQUV should come out as expected.
      def test_stokes_weighting(self):

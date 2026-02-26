@@ -355,16 +355,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }// for chanid loop
 
 
-        // CAS-13818  : Copy pixel mask into image for cases with > 1 Stokes planes 
-        // For one Stokes plane, the removeMask call does not remove all pointer references
-        // so the following copyMask() call fails.
+        // CAS-13818: copy pb mask into image for nSubPols > 1.
+        // Skip if image already has mask0 (e.g. on restart) — it is still valid
+        // because the PB does not change between runs, and attempting removeMask +
+        // copyMask when mask0 is already on disk triggers a table-cache conflict
         if (nSubPols > 1) {
             for (uInt tix=0; tix<itsNTerms; tix++)
             {
-                if( (imagestore->image(tix)->getDefaultMask()).matches("mask0") ) {
-                    SIImageStore::removeMask( imagestore->image(tix) );
+                if( !(imagestore->image(tix)->getDefaultMask()).matches("mask0") ) {
+                    SIImageStore::copyMask(imagestore->residual(tix),imagestore->image(tix));
                 }
-                SIImageStore::copyMask(imagestore->residual(tix),imagestore->image(tix));
             }
         }
         
