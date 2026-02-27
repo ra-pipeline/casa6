@@ -807,16 +807,20 @@ class sdcal_test_bug_fix_cas_12712(unittest.TestCase):
         self.assertTrue(os.path.exists(cal_tbl_path), err_msg)
 
         # Expected number of calibration table rows for spw=23 and antenna=0: 61
-        expected_rows = 61
+        expected_rows = 64
+        expected_flagged_rows = 3
         computed_rows = None
+        computed_flagged_rows = None
         ant_id = 0
         res_tbl = None
         try:
             tb.open(cal_tbl_path)
-            qry = f'select * from {output_cal_tbl} ' + \
+            qry = f'select all(FLAG) as FLAG_ROW from {output_cal_tbl} ' + \
                   f'where ( ANTENNA1 == {ant_id} and ANTENNA2 == {ant_id} )'
             res_tbl = tb.taql(qry)
             computed_rows = res_tbl.nrows()
+            computed_flags = res_tbl.getcol('FLAG_ROW')
+            computed_flagged_rows = computed_flags.sum()
         finally:
             if tb:
                 tb.close()
@@ -824,13 +828,23 @@ class sdcal_test_bug_fix_cas_12712(unittest.TestCase):
                 res_tbl.close()
 
             err_msg = "\n".join([
-                "Calibration table: {}".format(cal_tbl_path),
-                "Expected number of rows for ant={} and spw={}: {}".format(
-                    ant_id, spw_sel, expected_rows),
-                "Computed number of rows for ant={} and spw={}: {}".format(
-                    ant_id, spw_sel, computed_rows),
+                f"Calibration table: {cal_tbl_path}",
+                f"Expected number of rows for ant={ant_id} and spw={spw_sel}: "
+                f"{expected_rows}",
+                f"Computed number of rows for ant={ant_id} and spw={spw_sel}: "
+                f"{computed_rows}",
+                f"Expected number of flagged rows: {expected_flagged_rows}",
+                f"Computed number of flagged rows: {computed_flagged_rows}"
             ])
-            self.assertEqual(expected_rows, computed_rows, err_msg)
+            self.assertEqual(
+                expected_rows,
+                computed_rows, err_msg
+            )
+            self.assertEqual(
+                expected_flagged_rows,
+                computed_flagged_rows,
+                err_msg
+            )
 
 
 class sdcal_test_otfraster(sdcal_test_base):
