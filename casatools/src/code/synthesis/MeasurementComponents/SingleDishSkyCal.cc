@@ -1240,13 +1240,6 @@ MeasurementSet SingleDishPositionSwitchCal::selectReferenceData(MeasurementSet c
     qry << "    ( ANTENNA1 == ANTENNA2 ) and" << eol ;
     qry << "    ( FEED1 == FEED2 ) and" << eol ;
 
-    // has not been marked as invalid,
-    qry << "    ( not(FLAG_ROW) ) and " << eol ;
-    // holds at least 1 data marked as valid,
-    qry << "    ( not(all(FLAG)) ) and " << eol;
-    // ---- Note: both conditions above are required because FLAG and FLAG_ROW are not synchronized:
-    //            a valid row (FLAG_ROW=False) may contain only invalid data: all(FLAG)=True
-
     // has observational intent: OBSERVE_TARGET#OFF_SOURCE,
     qry << "    ( STATE_ID in [ " << eol
         << "          select rowid() " << eol
