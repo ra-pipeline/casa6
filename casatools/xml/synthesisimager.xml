@@ -487,6 +487,11 @@ Define the image coordinate systems and shapes.
      <value/>
      </param>
 
+     <param name="fracbw" type="double">
+     <description>Fractional bandwidth for briggsbwtaper weighting (0=auto-compute from image cube)</description>
+     <value>0.0</value>
+     </param>
+
 
 </input>
 <returns type="bool"/>
