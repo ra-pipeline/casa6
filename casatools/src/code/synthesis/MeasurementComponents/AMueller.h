@@ -191,7 +191,8 @@ public:
 
 protected:
   // umm... 2 for each of parallel hands?
-  virtual casacore::Int nPar() { return 2; };
+  // or better 4 for each correllation?
+  virtual casacore::Int nPar() { return 4; };
 
   // Jones matrix elements are trivial
   virtual casacore::Bool trivialMuellerElem() { return (!simOnTheFly()); };
