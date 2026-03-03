@@ -1552,7 +1552,6 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	if((pb()->getDefaultMask()==""))// && pblimit >= 0.0)
 	  {
 	    //	    removeMask( pb() );
-	    //MSK//		
 	    LatticeExpr<Bool> pbmask( iif( *pb() > fabs(pblimit) , True , False ) );
 	    //MSK// 
 	    createMask( pbmask, pb() );
@@ -2478,7 +2477,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     
     try
       {
-	//MSK//	
+	//MSK//
 	if( hasPB() )
 	  {
 	    if( (image(term)->getDefaultMask()).matches("mask0") ) removeMask( image(term) );

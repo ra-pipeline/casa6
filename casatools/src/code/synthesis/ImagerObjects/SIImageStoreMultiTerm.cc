@@ -1052,7 +1052,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(uInt tix=0; tix<itsNTerms; tix++)
       {
 	SIImageStore::restore(rbeam, usebeam, tix, psfcutoff);
-      }	
+      }
    
     calculateAlphaBeta("image");
  
