@@ -58,8 +58,7 @@ class simobserve_unittest_base(unittest.TestCase):
     rtol = 5.0e-3
     atol = 0.
     showcomp = False
-    teardown = False
-    #teardown = True ### RESET ME
+    teardown = True
 
     # Test methods
     def _check_file(self, name, msg=""):
