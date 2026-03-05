@@ -349,6 +349,84 @@ qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
 ➡ **Next:** [Common Build Steps](#common-build-steps) — note all macOS-specific cmake flags.
 
 ---
+### macOS ARM64 26 — MacPorts + Qt6
+
+> **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first. Qt6/Qwt is only required if building GUIs. Tested with Python 3.12.
+
+```bash
+export PATH=/opt/local/bin:$PATH
+```
+
+#### Casacore Dependencies
+
+```bash
+sudo port install git cmake gcc15 +gfortran cfitsio wcslib
+```
+
+#### libsakura Dependencies
+
+```bash
+sudo port install fftw-3 fftw-3-single eigen3
+```
+
+#### CASA Build Dependencies
+
+Metal is not installed by default anymore, so it needs to be installed manually
+See https://trac.macports.org/wiki/TahoeProblems for details
+```bash
+xcodebuild -downloadComponent MetalToolchain
+```
+
+Metal Installation is buggy
+```bash
+sudo --user=macports xcodebuild -showComponent MetalToolchain
+sudo rm -f "$(sudo --user=macports getconf DARWIN_USER_TEMP_DIR)/xcrun_db"
+```
+
+```bash
+sudo port install ccache openjdk11 py312-build py312-pip py312-numpy \
+swig-python xercesc3 pkgconfig protobuf3-cpp grpc gsl libxslt \
+openmpi-clang libxml2 fftw-3 fftw-3-single qt6
+```
+
+#### Select Default Versions
+
+```bash
+sudo port select --set python  python312
+sudo port select --set python3 python312
+sudo port select --set pip     pip312
+sudo port select --set pip3    pip312
+sudo port select --set gcc     mp-gcc15
+sudo port select --set mpi     openmpi-clang-fortran
+```
+
+#### Add Qt6 to PATH
+
+```bash
+export PATH=/opt/local/libexec/qt6/bin:$PATH
+```
+
+#### Build Qwt 6.3.0 Manually (GUI builds only)
+
+Download the Qwt 6.3.0 source tarball from https://sourceforge.net/projects/qwt/files/, then:
+
+```bash
+cd qwt-6.3.0
+
+# Edit qtconfig.pri — change QWT_INSTALL_PREFIX to /opt/local:
+#   unix { QWT_INSTALL_PREFIX = /opt/local }
+
+qmake
+make
+make install
+qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
+```
+
+> **Note:** Add `-DCMAKE_CXX_FLAGS="-Qunused-arguments -flat_namespace"` to **all** cmake commands in the steps below.
+
+➡ **Next:** [Common Build Steps](#common-build-steps) — note all macOS-specific cmake flags.
+
+---
 
 ## Common Build Steps
 
