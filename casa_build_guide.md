@@ -349,6 +349,7 @@ qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
 ➡ **Next:** [Common Build Steps](#common-build-steps) — note all macOS-specific cmake flags.
 
 ---
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ### macOS ARM64 26 — MacPorts + Qt6
 
 > **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first. Qt6/Qwt is only required if building GUIs. Tested with Python 3.12.
