@@ -14,6 +14,8 @@
    - [Debian 11](#debian-11)
    - [macOS Intel 11/12 — MacPorts](#macos-intel-1112--macports)
    - [macOS ARM64 13/14 — MacPorts + Qt6](#macos-arm64-1314--macports--qt6)
+   - [macOS ARM64 26 — MacPorts + Qt6](#macos-arm64-26--macports--qt6)
+
 4. [Common Build Steps](#common-build-steps)
    - [Step 2 — ccache](#step-2--set-up-ccache)
    - [Step 3 — libsakura](#step-3a--build-libsakura)
@@ -349,7 +351,6 @@ qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
 ➡ **Next:** [Common Build Steps](#common-build-steps) — note all macOS-specific cmake flags.
 
 ---
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ### macOS ARM64 26 — MacPorts + Qt6
 
 > **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first. Qt6/Qwt is only required if building GUIs. Tested with Python 3.12.
