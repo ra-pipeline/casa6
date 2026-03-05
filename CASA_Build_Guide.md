@@ -12,7 +12,6 @@
    - [Fedora 36](#fedora-36)
    - [Ubuntu 22.04](#ubuntu-2204)
    - [Debian 11](#debian-11)
-   - [Manylinux2014 / RHEL 7](#manylinux2014--rhel-7)
    - [macOS Intel 11/12 — MacPorts](#macos-intel-1112--macports)
    - [macOS ARM64 13/14 — MacPorts + Qt6](#macos-arm64-1314--macports--qt6)
 4. [Common Build Steps](#common-build-steps)
@@ -241,87 +240,6 @@ sudo apt -y install default-jdk python3-scipy python3-matplotlib \
 
 ---
 
-### Manylinux2014 / RHEL 7
-
-> **Note:** Uses Docker image `quay.io/pypa/manylinux2014_x86_64:2022-04-24-d28e73e`
-
-#### Update yum and Install Core Packages
-
-```bash
-yum update -y
-yum install -y epel-release git cmake cmake3 gcc-c++ gcc-gfortran \
-    gtest-devel ccache readline-devel ncurses-devel blas-devel \
-    lapack-devel cfitsio-devel fftw-devel wcslib-devel flex bison \
-    tar curl libxml2-devel libxslt-devel java-1.8.0-openjdk-devel \
-    xorg-x11-server-Xvfb
-yum install -y xerces-c-devel
-```
-
-#### Install Custom GSL and OpenMPI from CASA03 Repo
-
-```bash
-# GSL 2.5
-yum install -y \
-    https://casa.nrao.edu/download/repo/el7/x86_64/casa03-gsl-2.5-1.el7.x86_64.rpm \
-    https://casa.nrao.edu/download/repo/el7/x86_64/casa03-gsl-devel-2.5-1.el7.x86_64.rpm
-
-# Multithreaded MPI
-yum install -y \
-    https://casa.nrao.edu/download/repo/el7/x86_64/casa03-openmpi-1.10.4-1.el7.x86_64.rpm
-```
-
-#### Install libsakura and Utility Packages
-
-```bash
-yum install -y eigen3-devel fftw-devel man which time file tree rsync \
-    bc vim wget perf cppcheck valgrind kcachegrind patch mlocate git \
-    git-lfs gdb xterm screen tmux sysstat zsh ncdu numactl ncompress \
-    fuse fuse-devel libffi-devel
-yum groupinstall -y "Development Tools"
-```
-
-#### Install gRPC / Protobuf via Local Repo
-
-```bash
-# Set up local yum repository to resolve gRPC/protobuf dependencies
-mkdir /grpc
-yum --assumeyes install createrepo
-createrepo /grpc
-chmod -R o-w+r /grpc
-echo -en '[local]\nname=localgrpc\nbaseurl=file:///grpc\nenabled=1\ngpgcheck=0' \
-    > /etc/yum.repos.d/localgrpc.repo
-
-# gRPC
-dnf -y install https://cbs.centos.org/kojifiles/packages/grpc/1.20.1/1.el7/x86_64/grpc-1.20.1-1.el7.x86_64.rpm
-dnf -y install https://cbs.centos.org/kojifiles/packages/grpc/1.20.1/1.el7/x86_64/grpc-devel-1.20.1-1.el7.x86_64.rpm
-dnf -y install https://cbs.centos.org/kojifiles/packages/grpc/1.20.1/1.el7/x86_64/grpc-plugins-1.20.1-1.el7.x86_64.rpm
-
-# Protobuf
-dnf -y install https://cbs.centos.org/kojifiles/packages/protobuf/3.6.1/4.el7/x86_64/protobuf-3.6.1-4.el7.x86_64.rpm
-dnf -y install https://cbs.centos.org/kojifiles/packages/protobuf/3.6.1/4.el7/x86_64/protobuf-compiler-3.6.1-4.el7.x86_64.rpm
-dnf -y install https://cbs.centos.org/kojifiles/packages/protobuf/3.6.1/4.el7/x86_64/protobuf-devel-3.6.1-4.el7.x86_64.rpm
-```
-
-#### Build and Install Python 3.8
-
-```bash
-wget https://www.python.org/ftp/python/3.8.7/Python-3.8.7.tar.xz
-tar -xJf Python-3.8.7.tar.xz
-cd Python-3.8.7 && ./configure && make && make install
-rm -rf Python-3.8.7 Python-3.8.7.tar.xz
-scl enable devtoolset-10 bash
-```
-
-#### Set Required PATH
-
-```bash
-export PATH=/opt/casa/03/bin:/usr/lib64/ccache:/opt/rh/devtoolset-10/root/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-```
-
-➡ **Next:** [Common Build Steps](#common-build-steps) — note the manylinux-specific cmake flags called out in each step.
-
----
-
 ### macOS Intel 11/12 — MacPorts
 
 > **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first.
@@ -514,28 +432,6 @@ cmake \
 make install -j `getconf _NPROCESSORS_ONLN`
 ```
 
-#### Compile — manylinux2014
-
-```bash
-mkdir -p $CASABUILD/casacore && cd $_
-
-cmake \
-    -DCMAKE_INSTALL_PREFIX=$CASAINSTALL \
-    -DDATA_DIR=$CASAINSTALL/data \
-    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-    -DUSE_OPENMP=ON -DUSE_THREADS=ON \
-    -DBUILD_FFTPACK_DEPRECATED=ON -DBUILD_TESTING=ON \
-    -DBUILD_PYTHON3=OFF -DBUILD_DYSCO=ON \
-    -DPORTABLE=ON -DUSE_PCH=OFF -DUseCcache=1 \
-    -DCMAKE_CXX_FLAGS="-I /opt/casa/03/include -L /opt/casa/03/lib/ -lgsl -lgslcblas" \
-    -DCMAKE_EXE_LINKER_FLAGS="-L /opt/casa/03/lib/" \
-    -DCMAKE_MODULE_LINKER_FLAGS="-Wl,-rpath,-L /opt/casa/03/lib/" \
-    -DCMAKE_SHARED_LINKER_FLAGS="-L /opt/casa/03/lib/" \
-    $CASASRC/casatools/casacore
-
-make install -j `getconf _NPROCESSORS_ONLN`
-```
-
 #### Compile — macOS
 
 ```bash
@@ -586,23 +482,6 @@ PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig cmake \
 
 make install -j `getconf _NPROCESSORS_ONLN`
 ```
-
-#### manylinux2014
-
-```bash
-mkdir $CASABUILD/casacpp && cd $_
-
-export PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig:/opt/casa/03/lib/pkgconfig
-
-cmake \
-    -DCMAKE_INSTALL_PREFIX=$CASAINSTALL \
-    -DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=$CASAINSTALL:/opt/casa/03/lib/pkgconfig \
-    -DCMAKE_CXX_FLAGS="-I /opt/casa/03/include -L /opt/casa/03/lib/ -lgsl -lgslcblas -Wl,-rpath,/opt/casa/03/lib" \
-    $CASASRC/casatools/src/code
-
-make install -j `getconf _NPROCESSORS_ONLN`
-```
-
 #### macOS
 
 ```bash
@@ -667,9 +546,6 @@ PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig \
 PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig \
     python3 -m build -n -o $CASAINSTALL/dist $CASASRC/casatools
 
-# manylinux2014
-PKG_CONFIG_PATH=/data/install/lib/pkgconfig:/opt/casa/03/lib/pkgconfig \
-    python3.8 -m build -n -o /data/install/dist ..
 ```
 
 > **Portable wheels:** Add `-C="--build-option=--mod-closure"` to make a ManyLinux-compatible portable wheel. This is slower and only required if distributing the wheel to another machine.
@@ -697,24 +573,6 @@ auditwheel repair \
     --exclude libunwind.so.8 --exclude libxml2.so.2 \
     --exclude libquadmath.so.0 \
     --plat=manylinux_2_28_x86_64 $CASAINSTALL/dist/casatools*.whl
-
-# ManyLinux 2014
-auditwheel repair \
-    --exclude libglibmm-2.4.so.1 --exclude libglibmm-2.4.so.1.3.0 \
-    --exclude libblas.so.3 --exclude libffi.so.6 \
-    --exclude libfftw3.so.3 --exclude libfftw3f.so.3 \
-    --exclude libfftw3_threads.so.3 --exclude libfftw3f_threads.so.3 \
-    --exclude libgmodule-2.0.so.0 \
-    --exclude libgpr.so.7 --exclude libgrpc.so.7 --exclude libgrpc++.so.1 \
-    --exclude libgssapi_krb5.so.2 --exclude libhwloc.so.5 \
-    --exclude libkeyutils.so.1 --exclude libltdl.so.7 \
-    --exclude liblzma.so.5 --exclude libnuma.so.1 \
-    --exclude libpcre.so.1 --exclude libprofiler.so.0 \
-    --exclude libprotobuf.so.17 --exclude libquadmath.so.0 \
-    --exclude libsigc-2.0.so.0 --exclude libssl.so.10 \
-    --exclude libtinfo.so.5 --exclude libxml2.so.2 \
-    $CASAINSTALL/dist/casatools*.whl
-```
 
 #### Test casatools (Optional)
 
