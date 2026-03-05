@@ -385,6 +385,7 @@ sudo port install fftw-3 fftw-3-single eigen3
 
 Metal is not installed by default on macOS 26 and must be installed manually.
 See https://trac.macports.org/wiki/TahoeProblems for details.
+Metal is not needed if you won't be building the GUIs.
 
 ```bash
 xcodebuild -downloadComponent MetalToolchain
