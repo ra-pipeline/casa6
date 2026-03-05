@@ -8,27 +8,27 @@
 1. [Path Variables](#path-variables)
 2. [Quick User Installation](#quick-user-installation)
 3. [Platform Prerequisites](#platform-prerequisites)
-   - [RHEL 8 / Rocky Linux 8](#rhel-8--rocky-linux-8)
-   - [Fedora 36](#fedora-36)
-   - [Ubuntu 22.04](#ubuntu-2204)
-   - [Debian 11](#debian-11)
-   - [macOS Intel 11/12 — MacPorts](#macos-intel-1112--macports)
-   - [macOS ARM64 13/14 — MacPorts - Qt6](#macos-arm64-1314--macports--qt6)
-   - [macOS ARM64 26 — MacPorts - Qt6](#macos-arm64-26--macports--qt6)
-
+   - [RHEL 8 / Rocky Linux 8](#rhel8)
+   - [Fedora 36](#fedora36)
+   - [Ubuntu 22.04](#ubuntu2204)
+   - [Debian 11](#debian11)
+   - [macOS Intel 11/12 — MacPorts](#macos-intel)
+   - [macOS ARM64 13/14 — MacPorts + Qt6](#macos-arm64-1314)
+   - [macOS ARM64 26 — MacPorts + Qt6](#macos-arm64-26)
 4. [Common Build Steps](#common-build-steps)
-   - [Step 2 — ccache](#step-2--set-up-ccache)
-   - [Step 3 — libsakura](#step-3a--build-libsakura)
-   - [Step 3 — casacore](#step-3b--build-casacore)
-   - [Step 4 — casacpp](#step-4--build-casacpp)
-   - [Step 5 — casatools wheel](#step-5a--create-casatools-wheel)
-   - [Step 5 — casatasks wheel](#step-5b--create-casatasks-wheel)
+   - [Step 2 — ccache](#step2-ccache)
+   - [Step 3a — libsakura](#step3a-libsakura)
+   - [Step 3b — casacore](#step3b-casacore)
+   - [Step 4 — casacpp](#step4-casacpp)
+   - [Step 5a — casatools wheel](#step5a-casatools)
+   - [Step 5b — casatasks wheel](#step5b-casatasks)
 5. [Makefile Shortcut](#makefile-shortcut)
 6. [Incremental Builds](#incremental-builds)
 7. [Debug Builds](#debug-builds)
 
 ---
 
+<a name="path-variables"></a>
 ## Path Variables
 
 Define these in your shell before following any build steps. All subsequent instructions use them as placeholders.
@@ -58,6 +58,7 @@ setenv CASATESTDIR /testdir/path/
 
 ---
 
+<a name="quick-user-installation"></a>
 ## Quick User Installation
 
 If you only need to *use* CASA (not build it from source), install via pip:
@@ -75,12 +76,14 @@ This installs:
 
 ---
 
+<a name="platform-prerequisites"></a>
 ## Platform Prerequisites
 
 Each section below covers **Step 1 only** — installing system packages for your OS. Once done, proceed to [Common Build Steps](#common-build-steps).
 
 ---
 
+<a name="rhel8"></a>
 ### RHEL 8 / Rocky Linux 8
 
 #### Enable Additional Repositories
@@ -139,6 +142,7 @@ dnf -y install https://casa.nrao.edu/download/devel/grpc/el8-1.18/grpc-plugins-1
 
 ---
 
+<a name="fedora36"></a>
 ### Fedora 36
 
 #### Casacore Dependencies
@@ -172,6 +176,7 @@ sudo dnf -y install java-*-openjdk-devel chrpath perl-File-Fetch \
 
 ---
 
+<a name="ubuntu2204"></a>
 ### Ubuntu 22.04
 
 #### Casacore Dependencies
@@ -201,12 +206,13 @@ sudo apt -y install default-jdk python3-scipy python3-matplotlib \
     libxml2-utils
 ```
 
-> **Note:** Ubuntu 22.04 requires a virtual environment when creating the casatools wheel. This is covered in [Step 5a](#step-5a--create-casatools-wheel).
+> **Note:** Ubuntu 22.04 requires a virtual environment when creating the casatools wheel. This is covered in [Step 5a](#step5a-casatools).
 
 ➡ **Next:** [Common Build Steps](#common-build-steps)
 
 ---
 
+<a name="debian11"></a>
 ### Debian 11
 
 The Debian 11 prerequisites are identical to Ubuntu 22.04. Run the same three blocks:
@@ -242,6 +248,7 @@ sudo apt -y install default-jdk python3-scipy python3-matplotlib \
 
 ---
 
+<a name="macos-intel"></a>
 ### macOS Intel 11/12 — MacPorts
 
 > **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first.
@@ -285,7 +292,8 @@ sudo port select --set mpi     openmpi-clang-fortran
 
 ---
 
-### macOS ARM64 13/14 — MacPorts - Qt6
+<a name="macos-arm64-1314"></a>
+### macOS ARM64 13/14 — MacPorts + Qt6
 
 > **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first. Qt6/Qwt is only required if building GUIs. Tested with Python 3.10, 3.11, and 3.12.
 
@@ -351,7 +359,9 @@ qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
 ➡ **Next:** [Common Build Steps](#common-build-steps) — note all macOS-specific cmake flags.
 
 ---
-### macOS ARM64 26 — MacPorts - Qt6
+
+<a name="macos-arm64-26"></a>
+### macOS ARM64 26 — MacPorts + Qt6
 
 > **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first. Qt6/Qwt is only required if building GUIs. Tested with Python 3.12.
 
@@ -373,22 +383,26 @@ sudo port install fftw-3 fftw-3-single eigen3
 
 #### CASA Build Dependencies
 
-Metal is not installed by default anymore, so it needs to be installed manually
-See https://trac.macports.org/wiki/TahoeProblems for details
+Metal is not installed by default on macOS 26 and must be installed manually.
+See https://trac.macports.org/wiki/TahoeProblems for details.
+
 ```bash
 xcodebuild -downloadComponent MetalToolchain
 ```
 
-Metal Installation is buggy
+Metal installation is known to be buggy. If it fails, run:
+
 ```bash
 sudo --user=macports xcodebuild -showComponent MetalToolchain
 sudo rm -f "$(sudo --user=macports getconf DARWIN_USER_TEMP_DIR)/xcrun_db"
 ```
 
+Then install the remaining dependencies:
+
 ```bash
 sudo port install ccache openjdk11 py312-build py312-pip py312-numpy \
-swig-python xercesc3 pkgconfig protobuf3-cpp grpc gsl libxslt \
-openmpi-clang libxml2 fftw-3 fftw-3-single qt6
+    swig-python xercesc3 pkgconfig protobuf3-cpp grpc gsl libxslt \
+    openmpi-clang libxml2 fftw-3 fftw-3-single qt6
 ```
 
 #### Select Default Versions
@@ -430,12 +444,14 @@ qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
 
 ---
 
+<a name="common-build-steps"></a>
 ## Common Build Steps
 
 Complete these steps on **all platforms** after finishing your platform's prerequisites above.
 
 ---
 
+<a name="step2-ccache"></a>
 ### Step 2 — Set Up ccache
 
 ccache dramatically reduces compilation time on subsequent builds. Add its wrapper directory to PATH *before* the real compiler:
@@ -453,6 +469,7 @@ export PATH=/usr/lib/ccache:$PATH     # Debian / Ubuntu
 
 ---
 
+<a name="step3a-libsakura"></a>
 ### Step 3a — Build libsakura
 
 ```bash
@@ -479,6 +496,7 @@ Installs libraries to `$CASAINSTALL/lib` and headers to `$CASAINSTALL/include`.
 
 ---
 
+<a name="step3b-casacore"></a>
 ### Step 3b — Build casacore
 
 #### Install Measures Data
@@ -545,6 +563,7 @@ make install -j `getconf _NPROCESSORS_ONLN`
 
 ---
 
+<a name="step4-casacpp"></a>
 ### Step 4 — Build casacpp
 
 #### Linux
@@ -562,6 +581,7 @@ PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig cmake \
 
 make install -j `getconf _NPROCESSORS_ONLN`
 ```
+
 #### macOS
 
 ```bash
@@ -597,6 +617,7 @@ gdb `ctest -V -N -R nameOfTest | grep "Test command" | sed -r 's/.*Test command:
 
 ---
 
+<a name="step5a-casatools"></a>
 ### Step 5a — Create casatools Wheel
 
 > **Note:** Unset `PYTHONPATH` before this step if it is set, as it can interfere with the build.
@@ -625,7 +646,6 @@ PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig \
 # Ubuntu / Fedora (without venv)
 PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig \
     python3 -m build -n -o $CASAINSTALL/dist $CASASRC/casatools
-
 ```
 
 > **Portable wheels:** Add `-C="--build-option=--mod-closure"` to make a ManyLinux-compatible portable wheel. This is slower and only required if distributing the wheel to another machine.
@@ -653,6 +673,7 @@ auditwheel repair \
     --exclude libunwind.so.8 --exclude libxml2.so.2 \
     --exclude libquadmath.so.0 \
     --plat=manylinux_2_28_x86_64 $CASAINSTALL/dist/casatools*.whl
+```
 
 #### Test casatools (Optional)
 
@@ -670,6 +691,7 @@ python -m pytest $CASASRC/casatools/tests/tools/
 
 ---
 
+<a name="step5b-casatasks"></a>
 ### Step 5b — Create casatasks Wheel
 
 ```bash
@@ -705,6 +727,7 @@ python $CASASRC/casatasks/tests/run.py
 
 ---
 
+<a name="makefile-shortcut"></a>
 ## Makefile Shortcut
 
 A Makefile automates all build steps after prerequisites are installed.
@@ -741,6 +764,7 @@ Individual targets do not depend on each other, so `make casashell` will run all
 
 ---
 
+<a name="incremental-builds"></a>
 ## Incremental Builds
 
 After the initial build, recompile only what changed:
@@ -776,6 +800,7 @@ pip install $CASAINSTALL/dist/casatools*whl
 
 ---
 
+<a name="debug-builds"></a>
 ## Debug Builds
 
 ### Verbose cmake Output
