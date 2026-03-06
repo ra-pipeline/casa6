@@ -89,6 +89,8 @@
 
 	
 
+	
+
 
 
 #include <alma/ASDM/ConversionException.h>
@@ -235,6 +237,13 @@ class DelayModelVariableParametersRow;
  * <TD> AngularRate </TD>
  * <TD>  &nbsp; </TD>
  * <TD>&nbsp; the rate of nutation in obliquity in \f$ radian \ s^{-1} \f$. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> delayModelVersion</TD> 
+ * <TD> std::string </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; delay model version. </TD>
  * </TR>
 	
 

@@ -56,11 +56,19 @@
 	
 
 	 
+#include <alma/ASDM/Length.h>
+	
+
+	 
 #include <alma/ASDM/Frequency.h>
 	
 
 	 
 #include <alma/ASDM/Tag.h>
+	
+
+	 
+#include <alma/ASDM/Interval.h>
 	
 
 
@@ -110,6 +118,12 @@
 
 	
 #include <alma/Enumerations/CPolarizationType.h>
+	
+
+	
+
+	
+
 	
 
 	
@@ -1270,6 +1284,129 @@ public:
 	
 
 
+	
+	// ===> Attribute centerOfArray, which is optional
+	
+	
+	
+	/**
+	 * The attribute centerOfArray is optional. Return true if this attribute exists.
+	 * @return true if and only if the centerOfArray attribute exists. 
+	 */
+	bool isCenterOfArrayExists() const;
+	
+
+	
+ 	/**
+ 	 * Get centerOfArray, which is optional.
+ 	 * @return centerOfArray as std::vector<Length >
+ 	 * @throws IllegalAccessException If centerOfArray does not exist.
+ 	 */
+ 	std::vector<Length > getCenterOfArray() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set centerOfArray with the specified std::vector<Length >.
+ 	 * @param centerOfArray The std::vector<Length > value to which centerOfArray is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setCenterOfArray (std::vector<Length > centerOfArray);
+		
+	
+	
+	
+	/**
+	 * Mark centerOfArray, which is an optional field, as non-existent.
+	 */
+	void clearCenterOfArray ();
+	
+
+
+	
+	// ===> Attribute delayModelVersion, which is optional
+	
+	
+	
+	/**
+	 * The attribute delayModelVersion is optional. Return true if this attribute exists.
+	 * @return true if and only if the delayModelVersion attribute exists. 
+	 */
+	bool isDelayModelVersionExists() const;
+	
+
+	
+ 	/**
+ 	 * Get delayModelVersion, which is optional.
+ 	 * @return delayModelVersion as std::string
+ 	 * @throws IllegalAccessException If delayModelVersion does not exist.
+ 	 */
+ 	std::string getDelayModelVersion() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set delayModelVersion with the specified std::string.
+ 	 * @param delayModelVersion The std::string value to which delayModelVersion is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setDelayModelVersion (std::string delayModelVersion);
+		
+	
+	
+	
+	/**
+	 * Mark delayModelVersion, which is an optional field, as non-existent.
+	 */
+	void clearDelayModelVersion ();
+	
+
+
+	
+	// ===> Attribute ionosphericDelay, which is optional
+	
+	
+	
+	/**
+	 * The attribute ionosphericDelay is optional. Return true if this attribute exists.
+	 * @return true if and only if the ionosphericDelay attribute exists. 
+	 */
+	bool isIonosphericDelayExists() const;
+	
+
+	
+ 	/**
+ 	 * Get ionosphericDelay, which is optional.
+ 	 * @return ionosphericDelay as Interval
+ 	 * @throws IllegalAccessException If ionosphericDelay does not exist.
+ 	 */
+ 	Interval getIonosphericDelay() const;
+	
+ 
+ 	
+ 	
+ 	/**
+ 	 * Set ionosphericDelay with the specified Interval.
+ 	 * @param ionosphericDelay The Interval value to which ionosphericDelay is to be set.
+ 	 
+ 		
+ 	 */
+ 	void setIonosphericDelay (Interval ionosphericDelay);
+		
+	
+	
+	
+	/**
+	 * Mark ionosphericDelay, which is an optional field, as non-existent.
+	 */
+	void clearIonosphericDelay ();
+	
+
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -1556,6 +1693,9 @@ void receiverDelayFromBin( EndianIStream& eis);
 void IFDelayFromBin( EndianIStream& eis);
 void LODelayFromBin( EndianIStream& eis);
 void crossPolarizationDelayFromBin( EndianIStream& eis);
+void centerOfArrayFromBin( EndianIStream& eis);
+void delayModelVersionFromBin( EndianIStream& eis);
+void ionosphericDelayFromBin( EndianIStream& eis);
 
 
 	 /**
@@ -1975,6 +2115,45 @@ private:
 	
  	
 
+	
+	// ===> Attribute centerOfArray, which is optional
+	
+	
+	bool centerOfArrayExists;
+	
+
+	std::vector<Length > centerOfArray;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute delayModelVersion, which is optional
+	
+	
+	bool delayModelVersionExists;
+	
+
+	std::string delayModelVersion;
+
+	
+	
+ 	
+
+	
+	// ===> Attribute ionosphericDelay, which is optional
+	
+	
+	bool ionosphericDelayExists;
+	
+
+	Interval ionosphericDelay;
+
+	
+	
+ 	
+
 	////////////////////////////////
 	// Extrinsic Table Attributes //
 	////////////////////////////////
@@ -2075,6 +2254,9 @@ void receiverDelayFromBin( EndianIStream& eis);
 void IFDelayFromBin( EndianIStream& eis);
 void LODelayFromBin( EndianIStream& eis);
 void crossPolarizationDelayFromBin( EndianIStream& eis);
+void centerOfArrayFromBin( EndianIStream& eis);
+void delayModelVersionFromBin( EndianIStream& eis);
+void ionosphericDelayFromBin( EndianIStream& eis);
 
 */
 	
@@ -2175,6 +2357,15 @@ void LODelayFromText (const std::string & s);
 	
 	
 void crossPolarizationDelayFromText (const std::string & s);
+	
+	
+void centerOfArrayFromText (const std::string & s);
+	
+	
+void delayModelVersionFromText (const std::string & s);
+	
+	
+void ionosphericDelayFromText (const std::string & s);
 	
 	
 	
