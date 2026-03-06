@@ -1317,7 +1317,6 @@ class simobserve_noise(simobserve_unittest_base):
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \
                         msg=self.anamsg % (msnoise, ananoise))
 
-    @unittest.skip('TEMPORARILY disabled until full resolution of CAS-14694"')
     def testNZ_intMan_Leak(self):
         """Test INT thermal noise (tsys-manual) in full pol with leakage>0"""
         project = self.project_int
@@ -1329,7 +1328,7 @@ class simobserve_noise(simobserve_unittest_base):
         try:
             simobserve(project=project,skymodel=skymodel,
                        setpointings=False,integration=self.tint,
-                       obsmode='',sdantlist="",antennalist=antlist,
+                       obsmode='int',sdantlist="",antennalist=antlist,
                        thermalnoise=thermalnoise,tau0=self.tau0,
                        leakage=leakage,
                        graphics=self.graphics)
@@ -1346,7 +1345,7 @@ class simobserve_noise(simobserve_unittest_base):
         #print "MS noise:", msnoise
         #print "Analytic:", ananoise
         # Now compare the result
-        refval = 9.78451847017  # testing only REAL part
+        refval = 9.517164  # testing only REAL part
         self.assertTrue(abs((msnoise-refval)/refval) < 5.e-2,\
                         msg=self.prevmsg % (msnoise, refval))
         self.assertTrue(abs((msnoise-ananoise)/ananoise) < 1.e-1, \

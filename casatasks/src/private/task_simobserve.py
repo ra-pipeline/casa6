@@ -65,6 +65,7 @@ def simobserve(
         # it was requested to make the user interface "observe" for what 
         # is sm.observe and sm.predict.
         # interally the code is clearer if we stick with predict so
+        casalog.post('Requested obsmode is "'+str(obsmode)+'"')
         predict = obsmode.startswith('i') or obsmode.startswith('s')
         if predict:
             uvmode = obsmode.startswith('i')
@@ -927,12 +928,15 @@ def simobserve(
                 thepol = ['XX', 'XY', 'YX', 'YY']
                 perfect = 'perfect X Y'
 
-            if leakage > 0.:
+            if leakage > 0. and uvmode:
                 msg("Parameter 'leakage' is "+str(leakage)+". Simulating FULL-STOKES.",
                     origin='simobserve')
                 thestokes = ' '.join(thepol)
             else:
                 thestokes = thepol[0]+' '+thepol[3]
+                if leakage > 0.:
+                    msg("Parameter 'leakage' is "+str(leakage)+" but we are not in interferometric mode. Will ignore.",
+                        origin='simobserve')
 
             msg(" Simulated correlation products: "+thestokes, origin="simobserve")     
                 
@@ -1272,7 +1276,7 @@ def simobserve(
             msg("Can't corrupt SD data with polarization leakage",
                 priority="warn", origin='leak')
             
-        if leakage > 0 and uvmode: 
+        if leakage > 0 and uvmode and predict: 
             noise_any = True
             noisymsroot = fileroot + "/" + project + ".fullpol"
             if os.path.exists(msfile):
