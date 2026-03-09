@@ -1015,8 +1015,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     buildImage(newmodel, modelname);
     // in master
     //std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname ) ); //+String(".model") ) );
+    cerr << "@@@@@@@@@Imagename " << itsImageName << " copied name " << modelname << endl;
     if(!(newmodel->units()).getName().contains("Jy/pixel")){
-      throw(AipsError("Model image"+modelname+" is not in units of Jy/pixel"));
+      throw(AipsError("Model image "+modelname+" is not in units of Jy/pixel"));
 
     }
 
@@ -1225,6 +1226,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LatticeLocker lock1(*itsModel, FileLocker::Write);
     // Set up header info the first time. 
     itsModel->setUnits("Jy/pixel");
+    cerr << "@@@@@@Type " << itsModel->imageType() << " name " << itsModel-> name() << endl;
+    itsModel->flush();
 
     return itsModel;
   }
