@@ -1491,7 +1491,7 @@ void FringeJones::setSolve(const Record& solve) {
         zeroRates() = solve.asBool("zerorates");
     }
     if (solve.isDefined("fftsolve")) {
-        globalSolve() = solve.asBool("fftsolve");
+        fftSolve() = solve.asBool("fftsolve");
     }    
     if (solve.isDefined("globalsolve")) {
         globalSolve() = solve.asBool("globalsolve");
@@ -1689,9 +1689,11 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
 
     DelayRateFFT *drfp;
     if (fftSolve()) {
+        logSink() << "We're doing an FFT!" << endl;
         drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(),
                                         delayWindow(), rateWindow());
     } else {
+        logSink() << "We're not doing an FFT!" << endl;
         drfp = DelayRateFFT::makeAChild(True, sdbs, refant(), delayWindow(), rateWindow());
     }
 

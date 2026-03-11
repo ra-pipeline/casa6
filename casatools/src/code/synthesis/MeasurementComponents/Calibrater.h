@@ -135,7 +135,7 @@ class Calibrater
                  const casacore::String& radius="",
                  const casacore::Bool smooth=true,
                  const casacore::Bool zerorates=false,
-       const casacore::Bool fftsolve=true,
+       const casacore::Bool fftsolve=false,
        const casacore::Bool globalsolve=true,
        const casacore::Int niter=100,
        const casacore::String& corrcomb="none",

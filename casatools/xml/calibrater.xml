@@ -716,6 +716,12 @@ Default is True. </description>
      <value>false</value>
      </param>
 
+     <param name="fftsolve" direction="in" type="bool">
+     <description>[FRINGE-FIT SPECIFIC] Use fft solver to make initial estimate for fringe-fitting
+     parameter </description>
+     <value>true</value>
+     </param>
+
      <param name="globalsolve" direction="in" type="bool">
      <description>[FRINGE-FIT SPECIFIC] Use global least-squares solver to improve fringe-fitting
      parameter estimates </description>
