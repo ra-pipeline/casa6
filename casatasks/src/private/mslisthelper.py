@@ -384,7 +384,6 @@ def opt_main_populated(descr, ignorecol=[]):
 
        Returns True if no warnings were raised.
     """
-
     rval = True
 
     opt_main_cols = ['DATA', 'FLOAT_DATA', 'LAG_DATA', 'SIGMA_SPECTRUM', 'WEIGHT_SPECTRUM']
@@ -394,16 +393,32 @@ def opt_main_populated(descr, ignorecol=[]):
     for myentry in opt_main_cols:
         if myentry in descr and not myentry in ignorecol: # only inspect relevant columns
             tb.open(tbname)
-            try:
-                tb.getcell(myentry,0)
-            except:
-                tb.close()
+            col_data = tb.getvarcol(myentry)
+            if is_column_empty(col_data):
                 rval = False
-                casalog.post('Column '+myentry+' in table '+tbname+' has no data. Accessing it will cause errors.','WARN')
-                continue
+                casalog.post(
+                    "Column " + myentry + " in table " + tbname 
+                    + " has no data. Accessing it will cause errors.",
+                    "WARN",
+                )
             tb.close()
 
     return rval
+
+def is_column_empty(coldata: dict) -> bool:
+    """Check dictionary values returned by tbtool.getvalcol().
+    if all the values are False, it means the column contains no data and
+    return True.
+    Check by tbtool.getcell() does raise an exception with SEVERE error message if
+    the column is empty and this is not desired in this case.
+    """
+
+    def is_value_False(v):
+        if isinstance(v, np.ndarray):
+            return False
+        return v is False  # if v is False it returns True
+
+    return all(is_value_False(v) for v in coldata.values())
 
 
 
