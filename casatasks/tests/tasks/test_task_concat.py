@@ -274,6 +274,20 @@ class test_concat(unittest.TestCase):
             split(vis='xy1.ms', outputvis='xyb.ms', spw='0:64~127', datacolumn='data')
             myinputmslist.append('xyb.ms')
 
+        # create MS with a duplicate field
+
+        if not 'part1-dupfield.ms' in filespresent:
+            print("Creating MS with duplicate fields")
+
+            shutil.copytree('part1.ms', 'part1-dupfield.ms')
+
+            # Add a field that has identical coordinates as 1743-038
+            tb.open('part1-dupfield.ms/FIELD', nomodify=False)
+            tb.copyrows('part1-dupfield.ms/FIELD', startrowin=1, nrow=1)
+            tb.putcell('NAME', tb.nrows() - 1, 'duplicate')
+            tb.close()
+            myinputmslist.append('part1-dupfield.ms')
+
         cls.listoffiles = myinputmslist
 
         return True
@@ -2150,6 +2164,93 @@ class test_concat(unittest.TestCase):
                 retValue['error_msgs']=retValue['error_msgs']+'Check of MAIN table failed'
 
         shutil.rmtree('test20.ms',ignore_errors=True)
+        self.assertTrue(retValue['success'])
+
+    def test21(self):
+        '''Concat 21: 2 parts, duplicate field (CAS-14665)'''
+        retValue = {'success': True, 'msgs': "", 'error_msgs': '' }
+
+        concat(vis=['part1-dupfield.ms','part2.ms'],concatvis=msname)
+
+        print(myname, ": Now checking output ...")
+        mscomponents = set(["table.dat",
+                            "table.f1",
+                            "table.f2",
+                            "table.f3",
+                            "table.f4",
+                            "table.f5",
+                            "table.f6",
+                            "table.f7",
+                            "table.f8",
+                            "ANTENNA/table.dat",
+                            "DATA_DESCRIPTION/table.dat",
+                            "FEED/table.dat",
+                            "FIELD/table.dat",
+                            "FLAG_CMD/table.dat",
+                            "HISTORY/table.dat",
+                            "OBSERVATION/table.dat",
+                            "POINTING/table.dat",
+                            "POLARIZATION/table.dat",
+                            "PROCESSOR/table.dat",
+                            "SOURCE/table.dat",
+                            "SPECTRAL_WINDOW/table.dat",
+                            "STATE/table.dat",
+                            "ANTENNA/table.f0",
+                            "DATA_DESCRIPTION/table.f0",
+                            "FEED/table.f0",
+                            "FIELD/table.f0",
+                            "FLAG_CMD/table.f0",
+                            "HISTORY/table.f0",
+                            "OBSERVATION/table.f0",
+                            "POINTING/table.f0",
+                            "POLARIZATION/table.f0",
+                            "PROCESSOR/table.f0",
+                            "SOURCE/table.f0",
+                            "SPECTRAL_WINDOW/table.f0",
+                            "STATE/table.f0"
+                            ])
+        for name in mscomponents:
+            if not os.access(msname+"/"+name, os.F_OK):
+                print(myname, ": Error  ", msname+"/"+name, "doesn't exist ...")
+                retValue['success']=False
+                retValue['error_msgs']=retValue['error_msgs']+msname+'/'+name+' does not exist'
+            else:
+                print(myname, ": ", name, "present.")
+        self.assertTrue(retValue['success'])
+        print(myname, ": MS exists. All tables present. Try opening as MS ...")
+        try:
+            ms.open(msname)
+        except:
+            print(myname, ": Error  Cannot open MS table", tablename)
+            retValue['success']=False
+            retValue['error_msgs']=retValue['error_msgs']+'Cannot open MS table '+tablename
+        else:
+            ms.close()
+#            if 'test21.ms' in glob.glob("*.ms"):
+#                shutil.rmtree('test21.ms',ignore_errors=True)
+#            shutil.copytree(msname,'test21.ms')
+            print(myname, ": OK. Checking tables in detail ...")
+            retValue['success']=True
+
+            tb.open('part1.ms')
+            field = tb.getcol('FIELD_ID')
+            tb.close()
+            maxfield = max(field)
+
+            # check Main table
+            tb.open(msname)
+            field = tb.getcol('FIELD_ID')
+            tb.close()
+            result = True
+            # Concatenating part1-dupfield.ms and part2.ms should not
+            # result in any visibilities that reference the duplicate
+            # field that was added to part1-dupfield.ms.
+            if not max(field) == maxfield:
+                result = False
+            if not result:
+                retValue['success']=False
+                retValue['error_msgs']=retValue['error_msgs']+'Check of table '+name+' failed'
+
         self.assertTrue(retValue['success'])
 
 if __name__ == '__main__':

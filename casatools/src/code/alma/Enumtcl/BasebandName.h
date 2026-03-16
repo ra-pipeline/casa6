@@ -23,7 +23,7 @@
 #include <alma/Enumtcl/Enum.hpp>
 
 template<>
- struct enum_set_traits<BasebandNameMod::BasebandName> : public enum_set_traiter<BasebandNameMod::BasebandName,16,BasebandNameMod::BD_8BIT> {};
+ struct enum_set_traits<BasebandNameMod::BasebandName> : public enum_set_traiter<BasebandNameMod::BasebandName,18,BasebandNameMod::BB_USB> {};
 
 template<>
 class enum_map_traits<BasebandNameMod::BasebandName,void> : public enum_map_traiter<BasebandNameMod::BasebandName,void> {
@@ -67,6 +67,10 @@ public:
      (BasebandNameMod::B2D2_3BIT,ep((int)BasebandNameMod::B2D2_3BIT,"B2D2_3BIT","un-documented")));
     m_.insert(std::pair<BasebandNameMod::BasebandName,EnumPar<void> >
      (BasebandNameMod::BD_8BIT,ep((int)BasebandNameMod::BD_8BIT,"BD_8BIT","un-documented")));
+    m_.insert(std::pair<BasebandNameMod::BasebandName,EnumPar<void> >
+     (BasebandNameMod::BB_LSB,ep((int)BasebandNameMod::BB_LSB,"BB_LSB","un-documented")));
+    m_.insert(std::pair<BasebandNameMod::BasebandName,EnumPar<void> >
+     (BasebandNameMod::BB_USB,ep((int)BasebandNameMod::BB_USB,"BB_USB","un-documented")));
     return true;
   }
   static std::map<BasebandNameMod::BasebandName,EnumPar<void> > m_;

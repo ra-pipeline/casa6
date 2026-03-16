@@ -7,7 +7,7 @@
     <shortdescription>SD task: imaging for total power and spectral data</shortdescription>
 
     <description>
-Task sdimaging creates an image from input single-dish data sets.
+Task tsdimaging creates an image from input single-dish data sets.
 The input can be either total power and spectral data.
 
 The coordinate of output image is defined by four axes, i.e., two
@@ -38,7 +38,7 @@ Main difference between 'I' and 'pseudoI' is that the former only takes
 into account the data whose correlations are all valid (this is the
 Stokes I in the strict sense) while the latter accumulates partially
 flagged data in addition. Note that the 'pseudoI' option is compatible
-with 'I' for sdimaging task.
+with 'I' for tsdimaging task.
 
 The task also supports various grid function (convolution kernel) to
 weight spectra as well as an option to remove the most extreme minimum
