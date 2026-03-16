@@ -618,48 +618,6 @@ def simanalyze(
             # in simdata we use imdirection instead of model_refdir
             if not myutil.isdirection(imdirection,halt=False):
                 imdirection=model_refdir
-
-            # tclean requires startmodel in Jy/pixel
-            # rescale it here if units are Jy/beam  
-            if len(modelimage) > 0:
-                if verbose: msg("getting beam from "+modelimage,origin='simanalyze')
-                if os.path.exists(modelimage):
-                    ia.open(modelimage)
-                    model_beam = ia.restoringbeam()
-                    model_beam_unit = ia.brightnessunit()
-                    model_csys = ia.coordsys().torecord()
-                    ia.close()
-                    if model_beam_unit.upper().strip() == 'JY/BEAM':
-                        try:
-                            model_beam_area = 1.1331 * qa.getvalue(qa.convert(model_beam['major'], "arcsec"))[0] \
-                                                * qa.getvalue(qa.convert(model_beam['minor'], "arcsec"))[0] \
-                                                
-                            pix1 = qa.quantity(  model_csys['direction0']['cdelt'][0],  model_csys['direction0']['units'][0] )
-                            pix2 = qa.quantity(  model_csys['direction0']['cdelt'][1],  model_csys['direction0']['units'][1] )
-                            model_pixel_area = abs( qa.getvalue(qa.convert(pix1, 'arcsec'))[0] * qa.getvalue(qa.convert(pix2, 'arcsec'))[0] )
-
-                            model_scaling_factor = model_beam_area / model_pixel_area
-                            msg("Scaling model image intensity by %f." % (model_scaling_factor),origin='simanalyze')
-                            model_temp_in = modelimage
-                            model_temp_out = model_temp_in + ".scaled"
-                            immath(imagename=model_temp_in, mode='evalexpr', expr="IM0/%f" % (model_scaling_factor),
-                                outfile=model_temp_out)
-                            
-                            tclean_modimage = model_temp_out
-                            ia.open(model_temp_out)
-                            ia.setrestoringbeam(remove=True)                            
-                            ia.setbrightnessunit('Jy/pixel')
-                            ia.close()
-                        except:
-                            raise RuntimeError("model image scaling failed.")
-                        if not os.path.exists(model_temp_out):
-                            raise RuntimeError("model image scaling failed.")
-                    else:
-                        tclean_modimage = modelimage
-                else:
-                    raise RuntimeError("model image "+ modelimage +" not found.")
-            else:
-                tclean_modimage = modelimage
                 
 
             myutil.imtclean(mstoimage,imagename,
@@ -667,7 +625,7 @@ def simanalyze(
                             cell,imsize,imdirection,
                             interactive,niter,threshold,
                             weighting,outertaper,pbcor,stokes,
-                            modelimage=tclean_modimage,mask=mask,
+                            modelimage=modelimage,mask=mask,
                             dryrun=dryrun)
             ## Disabled as part of CAS-12502
             #myutil.imclean(mstoimage,imagename,
