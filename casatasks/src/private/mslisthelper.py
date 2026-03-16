@@ -393,7 +393,7 @@ def opt_main_populated(descr, ignorecol=[]):
     for myentry in opt_main_cols:
         if myentry in descr and not myentry in ignorecol: # only inspect relevant columns
             tb.open(tbname)
-            col_data = tb.getvarcol(myentry)
+            col_data = tb.getvarcol(myentry, nrow=1)
             if is_column_empty(col_data):
                 rval = False
                 casalog.post(
