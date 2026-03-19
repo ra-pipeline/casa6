@@ -1,20 +1,12 @@
-# import contextlib
 import csv
 import os
 import shutil
-# import tempfile
 import unittest
-# from unittest.mock import patch
 from unittest.mock import patch
 from casatestutils import testhelper as th
-
 import uuid
 
-# import numpy as np
-
-# from casatestutils import testhelper as th
 from casatools import ctsys, table
-
 from casatasks import getjyperkalma
 
 _tb = table()
