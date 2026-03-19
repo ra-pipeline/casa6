@@ -49,11 +49,19 @@
 	
 
 	
+#include <alma/ASDM/Length.h>
+	
+
+	
 #include <alma/ASDM/Frequency.h>
 	
 
 	
 #include <alma/ASDM/Tag.h>
+	
+
+	
+#include <alma/ASDM/Interval.h>
 	
 
 
@@ -103,6 +111,12 @@
 
 	
 #include <alma/Enumerations/CPolarizationType.h>
+	
+
+	
+
+	
+
 	
 
 	
@@ -172,7 +186,7 @@ class DelayModelRow;
  		 
  * <TD> Tag</TD>
  * <TD> &nbsp; </TD>
- * <TD> &nbsp;refers to a unique row in  SpectraWindowTable. </TD>
+ * <TD> &nbsp;Refers to a unique row in the SpectralWindow Table. </TD>
  * </TR>
 	
  * <TR>
@@ -199,35 +213,35 @@ class DelayModelRow;
  * <TD> phaseDelay </TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numPoly </TD> 
- * <TD> &nbsp;the phase delay polynomial (rad). </TD>
+ * <TD> &nbsp;phase delay polynomial (rad). </TD>
  * </TR>
 	
  * <TR>
  * <TD> phaseDelayRate </TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numPoly </TD> 
- * <TD> &nbsp;Phase delay rate polynomial (rad/s). </TD>
+ * <TD> &nbsp;phase delay rate polynomial. </TD>
  * </TR>
 	
  * <TR>
  * <TD> groupDelay </TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numPoly </TD> 
- * <TD> &nbsp;Group delay polynomial (s). </TD>
+ * <TD> &nbsp;group delay polynomial (s). </TD>
  * </TR>
 	
  * <TR>
  * <TD> groupDelayRate </TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numPoly </TD> 
- * <TD> &nbsp;Group delay rate polynomial (s/s) </TD>
+ * <TD> &nbsp;group delay rate polynomial (s/s).  </TD>
  * </TR>
 	
  * <TR>
  * <TD> fieldId </TD> 
  * <TD> Tag </TD>
  * <TD>  &nbsp;  </TD> 
- * <TD> &nbsp; </TD>
+ * <TD> &nbsp;the associated field ID. </TD>
  * </TR>
 	
 
@@ -245,147 +259,168 @@ class DelayModelRow;
  * <TD> atmosphericGroupDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Atmosphere group delay. </TD>
+ * <TD>&nbsp; atmosphere group delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> atmosphericGroupDelayRate</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Atmosphere group delay rate. </TD>
+ * <TD>&nbsp; atmosphere group delay rate. </TD>
  * </TR>
 	
  * <TR>
  * <TD> geometricDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Geometric delay. </TD>
+ * <TD>&nbsp; geometric delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> geometricDelayRate</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Geometric delay. </TD>
+ * <TD>&nbsp; geometric delay rate. </TD>
  * </TR>
 	
  * <TR>
  * <TD> numLO(numLO)</TD> 
  * <TD> int </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; the number of local oscillators. </TD>
+ * <TD>&nbsp; number of local oscillators. </TD>
  * </TR>
 	
  * <TR>
  * <TD> LOOffset</TD> 
  * <TD> std::vector<Frequency > </TD>
  * <TD>  numLO  </TD>
- * <TD>&nbsp; Local oscillator offset. </TD>
+ * <TD>&nbsp; local oscillator offset. </TD>
  * </TR>
 	
  * <TR>
  * <TD> LOOffsetRate</TD> 
  * <TD> std::vector<Frequency > </TD>
  * <TD>  numLO  </TD>
- * <TD>&nbsp; Local oscillator offset rate. </TD>
+ * <TD>&nbsp; local oscillator offset rate. </TD>
  * </TR>
 	
  * <TR>
  * <TD> dispersiveDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Dispersive delay. </TD>
+ * <TD>&nbsp; dispersive delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> dispersiveDelayRate</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Dispersive delay rate. </TD>
+ * <TD>&nbsp; dispersive delay rate. </TD>
  * </TR>
 	
  * <TR>
  * <TD> atmosphericDryDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; the dry atmospheric delay component. </TD>
+ * <TD>&nbsp; dry atmospheric delay component. </TD>
  * </TR>
 	
  * <TR>
  * <TD> atmosphericWetDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; the wet atmospheric delay. </TD>
+ * <TD>&nbsp; wet atmospheric delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> padDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Pad delay. </TD>
+ * <TD>&nbsp; pad delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> antennaDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; Antenna delay. </TD>
+ * <TD>&nbsp; antenna delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> numReceptor(numReceptor)</TD> 
  * <TD> int </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp;  </TD>
+ * <TD>&nbsp; number of receptors. </TD>
  * </TR>
 	
  * <TR>
  * <TD> polarizationType</TD> 
  * <TD> std::vector<PolarizationTypeMod::PolarizationType > </TD>
  * <TD>  numReceptor  </TD>
- * <TD>&nbsp; describes the polarizations of the receptors (one value per receptor). </TD>
+ * <TD>&nbsp; polarization types(one value per receptor). </TD>
  * </TR>
 	
  * <TR>
  * <TD> electronicDelay</TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numReceptor  </TD>
- * <TD>&nbsp; the electronic delay. </TD>
+ * <TD>&nbsp; electronic delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> electronicDelayRate</TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numReceptor  </TD>
- * <TD>&nbsp; the electronic delay rate. </TD>
+ * <TD>&nbsp; electronic delay rate. </TD>
  * </TR>
 	
  * <TR>
  * <TD> receiverDelay</TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numReceptor  </TD>
- * <TD>&nbsp; the receiver delay. </TD>
+ * <TD>&nbsp; receiver delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> IFDelay</TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numReceptor  </TD>
- * <TD>&nbsp; the intermediate frequency delay. </TD>
+ * <TD>&nbsp; intermediate frequency delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> LODelay</TD> 
  * <TD> std::vector<double > </TD>
  * <TD>  numReceptor  </TD>
- * <TD>&nbsp; the local oscillator delay. </TD>
+ * <TD>&nbsp; local oscillator delay. </TD>
  * </TR>
 	
  * <TR>
  * <TD> crossPolarizationDelay</TD> 
  * <TD> double </TD>
  * <TD>  &nbsp; </TD>
- * <TD>&nbsp; the cross polarization delay. </TD>
+ * <TD>&nbsp; cross polarization delay. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> centerOfArray</TD> 
+ * <TD> std::vector<Length > </TD>
+ * <TD>  3  </TD>
+ * <TD>&nbsp; center of the array. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> delayModelVersion</TD> 
+ * <TD> std::string </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; delay model version. </TD>
+ * </TR>
+	
+ * <TR>
+ * <TD> ionosphericDelay</TD> 
+ * <TD> Interval </TD>
+ * <TD>  &nbsp; </TD>
+ * <TD>&nbsp; ionospheric delay. </TD>
  * </TR>
 	
 

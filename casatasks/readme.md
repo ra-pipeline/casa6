@@ -8,7 +8,7 @@ Please refer to the toplevel [readme](../readme.md)
 
 ## Available Tasks
 
-| Task Name     | Description                                                                                                                     |
+| Task Name     | Description                                                                                                                     |  
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | accor         | Normalize visibilities based on auto-correlations                                                                               |
 | accum         | Accumulate incremental calibration solutions into a calibration table                                                           |
@@ -93,10 +93,9 @@ Please refer to the toplevel [readme](../readme.md)
 | sdfit         | Fit a spectral line                                                                                                             |
 | sdfixscan     | Task for single-dish image processing                                                                                           |
 | sdgaincal     | MS SD gain calibration task                                                                                                     |
-| sdimaging     | SD task: imaging for total power and spectral data                                                                              |
 | sdsmooth      | Smooth spectral data                                                                                                            |
 | setjy         | Fills the model column with the visibilities of a calibrator                                                                    |
-| simalma       | Simulation task for ALMA                                                                                                        |
+| simalma       | Simulation task for ALMA                                                                                                        | 
 | simanalyze    | image and analyze measurement sets created with simobserve                                                                      |
 | simobserve    | visibility simulation task                                                                                                      |
 | slsearch      | Search a spectral line table.                                                                                                   |
@@ -109,10 +108,11 @@ Please refer to the toplevel [readme](../readme.md)
 | spxfit        | Fit a 1-dimensional model(s) to an image(s) or region for determination of spectral index.                                      |
 | statwt        | Compute and set weights based on variance of data.                                                                              |
 | tclean        | Radio Interferometric Image Reconstruction                                                                                      |
+| tsdimaging    | SD task: imaging for total power and spectral data.                                                                             |
 | uvcontsub     | Continuum fitting and subtraction in the uv plane                                                                               |
 | uvmodelfit    | Fit a single component source model to the uv data                                                                              |
 | uvsub         | Subtract/add model from/to the corrected visibility data.                                                                       |
 | virtualconcat | Concatenate several visibility data sets into a multi-MS                                                                        |
 | vishead       | List, summary, get, and put metadata in a measurement set                                                                       |
 | visstat       | Displays statistical information from a MeasurementSet, or from a Multi-MS                                                      |
-| widebandpbcor | Wideband PB-correction on the output of the MS-MFS algorithm             
+| widebandpbcor | Wideband PB-correction on the output of the MS-MFS algorithm                                                                    |             

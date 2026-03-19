@@ -151,6 +151,16 @@
             "comment":""
         },
         {
+            "testScript":"test_stk_alma_multi_ebs_multi_pointings_pipeline_imaging",
+            "testType":"stakeholder",
+            "maintainer":"Takahiro Tsutsumi",
+            "maintainerEmail":"ttsutsum@nrao.edu",
+            "testOptions":["mpi"],
+            "testGroup":["stakeholder"],
+            "timeout":12000,
+            "comment":""
+        },
+        {
             "testScript":"test_stk_sd_Ephemeris",
             "testType":"stakeholder",
             "maintainer":"Kshitiz Mallick",
@@ -172,6 +182,16 @@
         },
         {
             "testScript":"test_stk_sd_SingleTargetImaging",
+            "testType":"stakeholder",
+            "maintainer":"Kshitiz Mallick",
+            "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
+            "testOptions":[""],
+            "testGroup":["stakeholder"],
+            "timeout":5000,
+            "comment":""
+        },
+        {
+            "testScript":"test_stk_sd_Solar",
             "testType":"stakeholder",
             "maintainer":"Kshitiz Mallick",
             "maintainerEmail":"kshitiz.mallick@nao.ac.jp",
@@ -971,6 +991,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_msuvbinflag",
+            "testType":"casatasks",
+            "maintainer":"Wei Xiong",
+            "maintainerEmail":"wxiong@nrao.edu",
+            "testOptions":[],
+            "testGroup":["msuvbinflag"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_msview",
             "testType":"casaviewer",
             "maintainer":"Bob Garwood",
@@ -997,6 +1027,16 @@
             "maintainerEmail":"scastro@eso.org",
             "testOptions":["mpi"],
             "testGroup":["HPC","partition"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_task_pccor",
+            "testType":"casatasks",
+            "maintainer":"Victor de Souza Magalhaes",
+            "maintainerEmail":"vdesouza@nrao.edu",
+            "testOptions":[],
+            "testGroup":["pccor","Calibration"],
             "timeout":0,
             "comment":""
         },
@@ -1179,16 +1219,6 @@
             "testGroup":["sdgaincal","Single Dish","default"],
             "timeout":0,
             "comment":"DEFAULT"
-        },
-        {
-            "testScript":"test_task_sdimaging",
-            "testType":"casatasks",
-            "maintainer":"Takeshi Nakazato",
-            "maintainerEmail":"takeshi.nakazato@nao.ac.jp",
-            "testOptions":[],
-            "testGroup":["Imaging","sdimaging"],
-            "timeout":0,
-            "comment":""
         },
         {
             "testScript":"test_task_sdintimaging",

@@ -46,7 +46,7 @@ string CFilterMode::revision () {
 }
 
 unsigned int CFilterMode::size() {
-	return 4;
+	return 5;
 	}
 	
 	
@@ -58,6 +58,8 @@ const std::string& CFilterMode::sFILTER_TFB = "FILTER_TFB";
 	
 const std::string& CFilterMode::sUNDEFINED = "UNDEFINED";
 	
+const std::string& CFilterMode::sFILTER_PFB = "FILTER_PFB";
+	
 const std::vector<std::string> CFilterMode::names() {
     std::vector<std::string> enumSet;
     
@@ -68,6 +70,8 @@ const std::vector<std::string> CFilterMode::names() {
     enumSet.insert(enumSet.end(), CFilterMode::sFILTER_TFB);
     
     enumSet.insert(enumSet.end(), CFilterMode::sUNDEFINED);
+    
+    enumSet.insert(enumSet.end(), CFilterMode::sFILTER_PFB);
         
     return enumSet;
 }
@@ -86,6 +90,9 @@ std::string CFilterMode::name(const FilterModeMod::FilterMode& f) {
     
     case FilterModeMod::UNDEFINED:
       return CFilterMode::sUNDEFINED;
+    
+    case FilterModeMod::FILTER_PFB:
+      return CFilterMode::sFILTER_PFB;
     	
     }
     // Impossible siutation but....who knows with C++ enums
@@ -109,6 +116,10 @@ FilterModeMod::FilterMode CFilterMode::newFilterMode(const std::string& name) {
     if (name == CFilterMode::sUNDEFINED) {
         return FilterModeMod::UNDEFINED;
     }
+    	
+    if (name == CFilterMode::sFILTER_PFB) {
+        return FilterModeMod::FILTER_PFB;
+    }
     
     throw badString(name);
 }
@@ -129,6 +140,10 @@ FilterModeMod::FilterMode CFilterMode::literal(const std::string& name) {
     	
     if (name == CFilterMode::sUNDEFINED) {
         return FilterModeMod::UNDEFINED;
+    }
+    	
+    if (name == CFilterMode::sFILTER_PFB) {
+        return FilterModeMod::FILTER_PFB;
     }
     
     throw badString(name);

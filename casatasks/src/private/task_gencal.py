@@ -79,7 +79,7 @@ class GeneralGencal():
                            uniform=uniform)
 
         except UserWarning as instance:
-            casalog.post('*** UserWarning *** %s' % instance, 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()
@@ -123,7 +123,7 @@ class AntposGencal():
                            uniform=uniform)
 
         except UserWarning as instance:
-            casalog.post('*** UserWarning *** %s' % instance, 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()
@@ -161,7 +161,7 @@ class JyperkGencal():
                                parameter=param, infile='', uniform=uniform)
 
         except UserWarning as instance:
-            casalog.post('*** UserWarning *** %s' % instance, 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()
@@ -240,7 +240,7 @@ class EOPGencal():
             generate_eop(vis, caltable, infile)
 
         except UserWarning as instance:
-            casalog.post('*** UserWarning *** %s' % instance, 'WARN')
+            casalog.post(f'*** UserWarning *** {instance}', 'WARN')
 
         finally:
             _cb.close()

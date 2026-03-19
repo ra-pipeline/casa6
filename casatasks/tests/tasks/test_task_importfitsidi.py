@@ -30,11 +30,12 @@ import shutil
 import numpy
 import unittest
 
-from casatools import ctsys, ms, table
-from casatasks import importfitsidi, casalog
+from casatools import ctsys, image, ms, table
+from casatasks import importfitsidi, casalog, tclean
 
 _ms = ms( )
 _tb = table( )
+_ia = image( )
 
 logpath = casalog.logfile()
 
@@ -51,9 +52,14 @@ my_dataset_names = ['n09q2_1_1-shortened.IDI1',
                     '1331_3030_C-Band_5GHz__64.000_128.fits',
                     'VLBA_TL015A_tl015arecor_BIN0_SRC0_1_201020T164655.idifits',
                     'VLBA_VSN000397_file69.uvfits']
+mod_dataset_names = ['mount_types.fits']
+src_dataset_names = ['VLBA_VSN000397_file69.uvfits']
 
 # name of the resulting MS
 msname = my_dataset_names[0]+'.ms'
+
+# name of images produced by this test
+imgname = 'n09q2'
 
 def checktable(thename, theexpectation):
     global msname, myname
@@ -112,6 +118,26 @@ class test_importfitsidi(unittest.TestCase):
             datasetPath = os.path.join(datapath,fname)
             datasetPath = ctsys.resolve(datasetPath)
             shutil.copy(datasetPath, fname)
+
+        # Copy dataset and tweak mount types
+        fname = mod_dataset_names[0]
+        shutil.copy(src_dataset_names[0], fname)
+        f = open(fname, 'r+b')
+        f.seek(0x21f0)			# BR
+        f.write(b'\x00\x00\x00\x00')	# Alt-Az
+        f.seek(0x2230)			# FD
+        f.write(b'\x00\x00\x00\x01')	# Equatorial
+        f.seek(0x2270)			# HN
+        f.write(b'\x00\x00\x00\x04')	# Right-handed Nasmyth
+        f.seek(0x22b0)			# KP
+        f.write(b'\x00\x00\x00\x05')	# Left-handed Nasmyth
+        f.seek(0x22f0)			# LA
+        f.write(b'\x00\x00\x00\x06')	# Right-handed beam waveguide
+        f.seek(0x2330)			# MK
+        f.write(b'\x00\x00\x00\x07')	# Left-handed beam waveguide
+        f.seek(0x2370)			# NL
+        f.write(b'\x00\x00\x00\x03')	# X-Y
+        f.close()
         
     def tearDown(self):
         casalog.setlogfile(logpath)
@@ -119,8 +145,11 @@ class test_importfitsidi(unittest.TestCase):
             os.remove(filepath)
         for fname in my_dataset_names:
             os.remove(fname)
+        for fname in mod_dataset_names:
+            os.remove(fname)
         shutil.rmtree(msname,ignore_errors=True)
         shutil.rmtree(msname+'.flagversions',ignore_errors=True)
+        os.system('rm -rf ' + imgname+'*')
         
     def test1(self):
         '''fitsidi-import: Test good input'''
@@ -238,6 +267,7 @@ class test_importfitsidi(unittest.TestCase):
             name = "ANTENNA"
             expected = [ ['OFFSET',       1, [ 0.,  0.,  0.], 0],
                          ['POSITION',     1, [ 3370605.8469,  711917.6732,  5349830.8438], 0.0001],
+                         ['MOUNT',        1, "ALT-AZ", 0],
                          ['DISH_DIAMETER',1, 0.0, 0.0] # the EVN default value
                          ]
             results = checktable(name, expected)
@@ -1340,6 +1370,160 @@ class test_importfitsidi(unittest.TestCase):
         with open('testlog.log') as logf:
             success = ('Data was correlated with HANNING taper' in logf.read())
         self.assertTrue(success)
+
+    def test11(self):
+        '''fitsidi-import: Test default reference frame'''
+        retValue = {'success': True, 'msgs': "", 'error_msgs': '' }
+
+        self.res = importfitsidi(my_dataset_names[0], msname,  scanreindexgap_s=100., constobsid=True)
+        print(myname, ": Success! Now checking output ...")
+        try:
+            _tb.open(msname+'/FIELD')
+        except:
+            print(myname, ": Error  Cannot open FIELD table")
+            retValue['success']=False
+            retValue['error_msgs']=retValue['error_msgs']+'Cannot open FIELD table '
+        else:
+            for colname in ['DELAY_DIR', 'PHASE_DIR', 'REFERENCE_DIR']:
+                kwds = _tb.getcolkeywords(colname)
+                if not kwds['MEASINFO']['Ref'] == 'ICRS':
+                    print(myname, ": Incorrect MEASINFO")
+                    retValue['success']=False
+                    retValue['error_msgs']=retValue['error_msgs']+msname+' incorrect MEASINFO'
+            _tb.close()
+
+            # check that a FITS image produced from the imported data
+            # is tagged with the correct reference frame
+            try:
+                tclean(vis=msname, imagename=imgname, cell='1.0arcsec')
+                _ia.open(imgname+'.image')
+            except:
+                print(myname, ": Error  Cannot open image", imgname+'.psf')
+                retValue['success']=False
+                retValue['error_msgs']=retValue['error_msgs']+'Cannot open image '+imgname+'.image'
+            else:
+                kwds = _ia.fitsheader()
+                if not kwds['RADESYS'] == 'ICRS    ':
+                    print(myname, ": Incorrect RADESYS")
+                    retValue['success']=False
+                    retValue['error_msgs']=retValue['error_msgs']+msname+' incorrect RADESYS'
+            _ia.close()
+
+        self.assertTrue(retValue['success'])
+
+    def test12(self):
+        '''fitsidi-import: Test overriding reference frame'''
+        retValue = {'success': True, 'msgs': "", 'error_msgs': '' }
+
+        self.res = importfitsidi(my_dataset_names[0], msname,  scanreindexgap_s=100., constobsid=True, coordframe='J2000')
+        print(myname, ": Success! Now checking output ...")
+        try:
+            _tb.open(msname+'/FIELD')
+        except:
+            print(myname, ": Error  Cannot open FIELD table")
+            retValue['success']=False
+            retValue['error_msgs']=retValue['error_msgs']+'Cannot open FIELD table '
+        else:
+            for colname in ['DELAY_DIR', 'PHASE_DIR', 'REFERENCE_DIR']:
+                kwds = _tb.getcolkeywords(colname)
+                if not kwds['MEASINFO']['Ref'] == 'J2000':
+                    print(myname, ": Incorrect MEASINFO")
+                    retValue['success']=False
+                    retValue['error_msgs']=retValue['error_msgs']+msname+' incorrect MEASINFO'
+            _tb.close()
+
+            # check that a FITS image produced from the imported data
+            # is tagged with the correct reference frame
+            try:
+                tclean(vis=msname, imagename=imgname, cell='1.0arcsec')
+                _ia.open(imgname+'.image')
+            except:
+                print(myname, ": Error  Cannot open image", imgname+'.psf')
+                retValue['success']=False
+                retValue['error_msgs']=retValue['error_msgs']+'Cannot open image '+imgname+'.image'
+            else:
+                kwds = _ia.fitsheader()
+                if not kwds['RADESYS'] == 'FK5     ':
+                    print(myname, ": Incorrect RADESYS")
+                    retValue['success']=False
+                    retValue['error_msgs']=retValue['error_msgs']+msname+' incorrect RADESYS'
+            _ia.close()
+
+    def test13(self):
+        '''fitsidi-import: Test mount types'''
+        retValue = {'success': True, 'msgs': "", 'error_msgs': '' }
+
+        self.res = importfitsidi(mod_dataset_names[0], msname,  scanreindexgap_s=100., constobsid=True)
+        print(myname, ": Success! Now checking output ...")
+        mscomponents = set(["table.dat",
+#                            "table.f0",
+                            "table.f1",
+                            "table.f2",
+                            "table.f3",
+                            "table.f4",
+                            "table.f5",
+                            "table.f6",
+                            "table.f7",
+                            "table.f8",
+                            "ANTENNA/table.dat",
+                            "DATA_DESCRIPTION/table.dat",
+                            "FEED/table.dat",
+                            "FIELD/table.dat",
+                            "FLAG_CMD/table.dat",
+                            "HISTORY/table.dat",
+                            "OBSERVATION/table.dat",
+                            "POINTING/table.dat",
+                            "POLARIZATION/table.dat",
+                            "PROCESSOR/table.dat",
+                            "SPECTRAL_WINDOW/table.dat",
+                            "STATE/table.dat",
+                            "ANTENNA/table.f0",
+                            "DATA_DESCRIPTION/table.f0",
+                            "FEED/table.f0",
+                            "FIELD/table.f0",
+                            "FLAG_CMD/table.f0",
+                            "HISTORY/table.f0",
+                            "OBSERVATION/table.f0",
+                            "POINTING/table.f0",
+                            "POLARIZATION/table.f0",
+                            "PROCESSOR/table.f0",
+                            "SPECTRAL_WINDOW/table.f0",
+                            "STATE/table.f0"
+                            ])
+        for name in mscomponents:
+            if not os.access(msname+"/"+name, os.F_OK):
+                print(myname, ": Error  ", msname+"/"+name, "doesn't exist ...")
+                retValue['success']=False
+                retValue['error_msgs']=retValue['error_msgs']+msname+'/'+name+' does not exist'
+            else:
+                print(myname, ": ", name, "present.")
+        print(myname, ": MS exists. All tables present. Try opening as MS ...")
+        try:
+            _ms.open(msname)
+        except:
+            print(myname, ": Error  Cannot open MS table", tablename)
+            retValue['success']=False
+            retValue['error_msgs']=retValue['error_msgs']+'Cannot open MS table '+tablename
+        else:
+            _ms.close()
+            print(myname, ": OK. Checking tables in detail ...")
+            retValue['success']=True
+
+            name = "ANTENNA"
+            expected = [ ['MOUNT', 0, "ALT-AZ", 0],
+                         ['MOUNT', 1, "EQUATORIAL", 0],
+                         ['MOUNT', 2, "ALT-AZ+NASMYTH-R", 0],
+                         ['MOUNT', 3, "ALT-AZ+NASMYTH-L", 0],
+                         ['MOUNT', 4, "ALT-AZ+BWG-R", 0],
+                         ['MOUNT', 5, "ALT-AZ+BWG-L", 0],
+                         ['MOUNT', 6, "X-Y", 0],
+                         ]
+            results = checktable(name, expected)
+            if not results:
+                retValue['success']=False
+                retValue['error_msgs']=retValue['error_msgs']+'Check of table '+name+' failed'
+
+        self.assertTrue(retValue['success'])
 
 
 if __name__ == '__main__':
