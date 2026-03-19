@@ -1398,12 +1398,20 @@ bool SynthesisImager::unlockImages()
       // cout << "In SI, set starting model to : " << startmodel << endl;
       if (startmodel.nelements() > 0) {
         for (uInt k=0; k < startmodel.nelements(); ++k){
-          if(!(PagedImage<Float>(startmodel[k]).units().getName().contains("Jy/pixel"))){
-            throw(AipsError("Model image "+startmodel[k]+" is not in units of Jy/pixel"));
+          if(startmodel[k] != ""){
+            if(Table::isReadable(startmodel[k])){
+              PagedImage<Float> googoo(startmodel[k]);
+              if(!(googoo.units().getName().contains("Jy/pixel"))){
+                throw(AipsError("Model image "+startmodel[k]+" is not in units of Jy/pixel"));
 
+              }
+            }
+            else{
+              throw(AipsError("Model image "+startmodel[k]+" is not a readable Table"));
+            }
           }
+          imstor->setModelImage(startmodel);
         }
-        imstor->setModelImage(startmodel);
       }
 
       imstor->releaseLocks();
