@@ -3024,7 +3024,7 @@ class asdm_import8(test_base):
         self.setUp_SD()
 
     def tearDown(self):
-        pass
+        # pass
         for this_asdm_name in ['alma_numbin_mixed','evla_numbin_2','evla_numbin_4','uid___A002_X6218fb_X264']:
             os.system('rm -rf '+this_asdm_name+"*")
 
@@ -3293,6 +3293,468 @@ class asdm_import8(test_base):
         retValue['error_msgs'] = res['error_msgs']
 
         self.assertTrue(retValue['success'],retValue['error_msgs'])
+
+    def test_sdm_feed(self):
+        '''importasdm: Test filling of SDM columns in FEED table'''
+        
+        # original Feed.xml
+        # alma_numbin_mixed is used because it has 2 frequencyBand values in Receiver.xml : "ALMA_RB_06" and "UNSPECIFIED"
+        # and alma_numbin_mixed already includes alternative tables created for testing purposes
+        
+        asdm_name = 'alma_numbin_mixed'
+        ms_name = asdm_name+".ms"
+
+        # first, fill this as is
+        res = importasdm(asdm_name, vis=ms_name, lazy=True, process_syspower=False, process_caldevice=False, process_pointing=False, process_flags=False, overwrite=True)
+
+        # the only values being tested here are in the FEED table
+        feedName = os.path.join(ms_name,"FEED")
+        ok = tblocal.open(feedName)
+        self.assertTrue(ok, "ERROR Unable to open FEED table after as-is fill in test_sdm_feed")
+
+        # expect 3192 rows
+        self.assertTrue(tblocal.nrows() == 3192, "ERROR Unexpected number of rows in FEED table for as-is fill in test_sdm_feed")
+
+        # rcvrGenCol should all be -1
+        try:
+            rcvrGenCol = tblocal.getcol('SDM_RECEIVER_GENERATION')
+            self.assertTrue(numpy.all(rcvrGenCol==-1), "ERROR Unexpected SDM_RECEIVER_GENERATION values in FEED table for as-is fill in test_sdm_feed")
+        except:
+            self.fail("ERROR unexpected exception getting/testing SDM_RECEIVER_GENERATION column in FEED table for as-is fill in test_sdm_feed")
+
+        # frequencyBand is ALMA_RB_06 for SW <= 34 and UNSPECIFIED for SW > 34
+        # shape is (2,3192)
+        # (0,:) == (1,:) for all rows
+        try:
+            spwidCol = tblocal.getcol('SPECTRAL_WINDOW_ID')
+            freqBandCol = tblocal.getcol('SDM_FREQUENCY_BAND')
+            self.assertTrue(freqBandCol.shape==(2,3192),"ERROR Unexpected shape for SDM_FREQUENCY_BAND column for FEED table for as-is fill in test_sdm_feed")
+            self.assertTrue(numpy.all(freqBandCol[0,:]==freqBandCol[1,:]), "ERROR Values for the two receptors in SDM_FREQUENCY_BAND column do not agree with each other for all rows as expected for as-is fill in test_sdm_feed.")
+            rows = numpy.arange(3192)
+            self.assertTrue(numpy.all(freqBandCol[:,rows[spwidCol<=34]] == "ALMA_RB_06"), "ERROR Expected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID <= 34 for as-is fill in test_sdm_feed")
+            self.assertTrue(numpy.all(freqBandCol[:,rows[spwidCol>34]] == "UNSPECIFIED"), "ERROR Expected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID > 34 for as-is fill in test_sdm_feed")
+        except:
+            self.fail("ERROR unexpected exception getting/testing SDM_FREQUENCY_BAND column from FEED table for as-is fill in test_sdm_feed")
+
+        # test using Receiver.xml.faked.bandname : change the frequencyBand to something else for one spectral window
+        # copy in the edited Receiver.xml to add ALMA_RB_07 at SpectralWindow_47 == SPECTRAL_WINDOW_ID of 5
+        
+        print("Using Receiver.xml.faked,bandname for Receiver.xml");
+        fakedRcvr_path = os.path.join(asdm_name, "Receiver.xml.faked.bandname")
+        self.assertTrue(os.path.exists(fakedRcvr_path), fakedRcvr_path + " does not exist")
+        originalRcvr_path = os.path.join(asdm_name, "Receiver.xml.original")
+        self.assertFalse(os.path.exists(originalRcvr_path), originalRcvr_path + " exists, will not overwrite")
+        rcvrPath = os.path.join(asdm_name, "Receiver.xml")
+        shutil.move(rcvrPath, originalRcvr_path)
+        shutil.copy(fakedRcvr_path, rcvrPath)
+
+        # the assertion with error message is deferred to tne end of this block so that at attempt can be made to restore the Receiver.xml file no matter what
+        isOK = True
+        errMsg = ""
+        
+        # fill using the faked Receiver table now in place
+        res = importasdm(asdm_name, vis=ms_name, lazy=True, process_syspower=False, process_caldevice=False, process_pointing=False, process_flags=False, overwrite=True)
+
+        # the only values being tested here are in the FEED table
+        feedName = os.path.join(ms_name,"FEED")
+        isOK = tblocal.open(feedName)
+        if not isOK:
+            errMsg = "ERROR Unable to open FEED table after faked Receiver table 1 fill in test_sdm_feed"
+        else:
+            # expect 3192 rows
+            isOK = tblocal.nrows() == 3192
+            if not isOK:
+                errMsg =  "ERROR Unexpected number of rows in FEED table for faked Receiver table 1 fill in test_sdm_feed"
+
+        if isOK:
+            # rcvrGenCol should all be -1
+            try:
+                rcvrGenCol = tblocal.getcol('SDM_RECEIVER_GENERATION')
+                isOK = numpy.all(rcvrGenCol==-1)
+                if not isOK:
+                    errMsg = "ERROR Unexpected SDM_RECEIVER_GENERATION values in FEED table for faked Receiver table 1 fill in test_sdm_feed"
+                    
+            except:
+                isOK = False
+                errMsg = "ERROR Unexpected exception getting/testing SDM_RECEIVER_GENERATION column in FEED table for faked Receiver table 1 fill in test_sdm_feed"
+
+        if isOK:
+            # frequencyBand is ALMA_RB_06 for SW <= 34 except 5. ALMA_RB_07 for SW 5 and  UNSPECIFIED for SW > 34
+            # shape is (2,3192)
+            # (0,:) == (1,:) for all rows
+            try:
+                spwidCol = tblocal.getcol('SPECTRAL_WINDOW_ID')
+                freqBandCol = tblocal.getcol('SDM_FREQUENCY_BAND')
+                isOK = freqBandCol.shape==(2,3192)
+                if not isOK:
+                    errMsg = "ERROR Unexpected shape for SDM_FREQUENCY_BAND column for FEED table for faked Receiver table 1 fill in test_sdm_feed"
+                else:
+                    isOK = numpy.all(freqBandCol[0,:]==freqBandCol[1,:])
+                    if not isOK:
+                        errMsg = "ERROR Values for the two receptors in SDM_FREQUENCY_BAND column do not agree with each other for all rows as expected for faked Receiver table 1 fill in test_sdm_feed."
+                if isOK:
+                    rows = numpy.arange(3192)
+                    isOK = numpy.all(freqBandCol[:,rows[(spwidCol<=34) & (spwidCol!=5)]] == "ALMA_RB_06")
+                    # isOK = numpy.all(freqBandCol[:,rows[spwidCol<=34]] == "ALMA_RB_06")
+                    if not isOK:
+                        errMsg = "ERROR Unexpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID <= 34 except SPW 5 for faked Receiver table 1 fill in test_sdm_feed"
+                    else:
+                        isOK = numpy.all(freqBandCol[:,rows[spwidCol==5]] == "ALMA_RB_07")
+                        if not isOK:
+                            errMsg = "ERROR Unxpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID == 5"
+                        else:
+                            isOK = numpy.all(freqBandCol[:,rows[spwidCol>34]] == "UNSPECIFIED")
+                            if not isOK:
+                                errMsg = "ERROR Unexpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID > 34 for faked Receiver table 1 fill in test_sdm_feed"
+            except:
+                isOK = False
+                errMsg = "ERROR unexpected exception getting/testing SDM_FREQUENCY_BAND column from FEED table for faked Receiver table 1 fill in test_sdm_feed"
+
+        # first, restore the Receiver table to it's original state
+        os.remove(rcvrPath)
+        shutil.move(originalRcvr_path, rcvrPath)
+
+        self.assertTrue(isOK, errMsg)
+        
+        # test using Receiver.xml.faked.bandname : change the frequencyBand to something else for one spectral window
+        # test using Feed.xml.faked.rcvr_id which changes the rcvr_id to 1 for the spwid 47, which has the original frequencyBand value in the faked receiver file
+        # only doing this for antennaId == Antenna_2 which is DA43 which is ANTENNA_ID 2
+        # so the two SDM_FREQUENCY_BAND values for that spectral window ID and antenna will be different
+
+        # copy in the edited Receiver.xml to add ALMA_RB_07 at SpectralWindow_47 (SPECTRAL_WINDOW_ID == 5)
+        print("Using Receiver.xml.faked,bandname for Receiver.xml");
+        fakedRcvr_path = os.path.join(asdm_name, "Receiver.xml.faked.bandname")
+        self.assertTrue(os.path.exists(fakedRcvr_path), fakedRcvr_path + " does not exist")
+        originalRcvr_path = os.path.join(asdm_name, "Receiver.xml.original")
+        self.assertFalse(os.path.exists(originalRcvr_path), originalRcvr_path + " exists, will not overwrite")
+        rcvrPath = os.path.join(asdm_name, "Receiver.xml")
+        shutil.move(rcvrPath, originalRcvr_path)
+        shutil.copy(fakedRcvr_path, rcvrPath)
+        
+        # copy in the edited Feed.xml to set recevierId to be 1 2 0 1 for one row (SpectralWindow_47 and Antenna_1)
+        print("Using Feed.xml.faked,rcvr_id for Feed.xml");
+        fakedFeed_path = os.path.join(asdm_name, "Feed.xml.faked.rcvr_id")
+        self.assertTrue(os.path.exists(fakedFeed_path), fakedFeed_path + " does not exist")
+        originalFeed_path = os.path.join(asdm_name, "Feed.xml.original")
+        self.assertFalse(os.path.exists(originalFeed_path), originalFeed_path + " exists, will not overwrite")
+        feedPath = os.path.join(asdm_name, "Feed.xml")
+        shutil.move(feedPath, originalFeed_path)
+        shutil.copy(fakedFeed_path, feedPath)
+        
+        # the assertion with error message is deferred to tne end of this block so that at attempt can be made to restore the Receiver.xml file no matter what
+        isOK = True
+        errMsg = ""
+        
+        # fill using the faked Receiver and Feed tables now in place
+        res = importasdm(asdm_name, vis=ms_name, lazy=True, process_syspower=False, process_caldevice=False, process_pointing=False, process_flags=False, overwrite=True)
+
+        # the only values being tested here are in the FEED table
+        feedName = os.path.join(ms_name,"FEED")
+        isOK = tblocal.open(feedName)
+        if not isOK:
+            errMsg = "ERROR Unable to open FEED table after faked Receiver and Feed used in test_sdm_feed"
+        else:
+            # expect 3192 rows
+            isOK = tblocal.nrows() == 3192
+            if not isOK:
+                errMsg =  "ERROR Unexpected number of rows in FEED table for faked Receiver and Feed used in test_sdm_feed"
+
+        if isOK:
+            # rcvrGenCol should all be -1
+            try:
+                rcvrGenCol = tblocal.getcol('SDM_RECEIVER_GENERATION')
+                isOK = numpy.all(rcvrGenCol==-1)
+                if not isOK:
+                    errMsg = "ERROR Unexpected SDM_RECEIVER_GENERATION values in FEED table for faked Receiver and Feed used in test_sdm_feed"
+                    
+            except:
+                isOK = False
+                errMsg = "ERROR Unexpected exception getting/testing SDM_RECEIVER_GENERATION column in FEED table for faked Receiver and Feed used in test_sdm_feed"
+
+        if isOK:
+            # frequencyBand is ALMA_RB_06 for SW <= 34 except 5. ALMA_RB_07 for SW 5 and  UNSPECIFIED for SW > 34
+            # shape is (2,3192)
+            # (0,:) == (1,:) for all rows except where ANTENNA_ID==2 and SPECTRAL_WINDOW_ID==5 and they should have different values for those two
+            try:
+                spwidCol = tblocal.getcol('SPECTRAL_WINDOW_ID')
+                freqBandCol = tblocal.getcol('SDM_FREQUENCY_BAND')
+                antidCol = tblocal.getcol('ANTENNA_ID')
+                isOK = freqBandCol.shape==(2,3192)
+                if not isOK:
+                    errMsg = "ERROR Unexpected shape for SDM_FREQUENCY_BAND column for FEED table for faked Receiver and Feed used in test_sdm_feed"
+                else:
+                    mask = (antidCol==2) & (spwidCol==5) 
+                    isOK = numpy.all(freqBandCol[0,~mask]==freqBandCol[1,~mask])
+                    isOK = isOK and numpy.all(freqBandCol[0,mask]!=freqBandCol[1,mask])
+                    if not isOK:
+                        errMsg = "ERROR Values for the two receptors in SDM_FREQUENCY_BAND column do not have the expected values for faked Receiver and Feed used in test_sdm_feed."
+                if isOK:
+                    rows = numpy.arange(3192)
+                    isOK = numpy.all(freqBandCol[:,rows[(spwidCol<=34) & (spwidCol!=5)]] == "ALMA_RB_06")
+                    # isOK = numpy.all(freqBandCol[:,rows[spwidCol<=34]] == "ALMA_RB_06")
+                    if not isOK:
+                        errMsg = "ERROR Unexpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID <= 34 except SPW 5 for faked Receiver and Feed used in test_sdm_feed"
+                    else:
+                        # ALMA_RB_07 for spw 5 and antid != 2
+                        # and for spw5 and antid 2 it's ALMA_RB_07 for receptor 0 and ALMA_RB_06 for receptor 1
+                        spw5mask = spwidCol==5
+                        ant2mask = antidCol==2
+    
+                        isOK = numpy.all(freqBandCol[:,rows[spw5mask & ~ant2mask]] == "ALMA_RB_07")
+                        isOK = isOK and numpy.all(freqBandCol[0,rows[spw5mask & ant2mask]] == "ALMA_RB_07")
+                        isOK = isOK and numpy.all(freqBandCol[1,rows[spw5mask & ant2mask]] == "ALMA_RB_06")
+                        if not isOK:
+                            errMsg = "ERROR Unxpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID == 5 for faked Receiver and Feed used in test_sdm_feed"
+                        else:
+                            isOK = numpy.all(freqBandCol[:,rows[spwidCol>34]] == "UNSPECIFIED")
+                            if not isOK:
+                                errMsg = "ERROR Unexpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID > 34 for faked Receiver and Feed used in test_sdm_feed"
+            except Exception as exc:
+                isOK = False
+                print(exc)
+                errMsg = "ERROR unexpected exception getting/testing SDM_FREQUENCY_BAND column from FEED table for faked Receiver and Feed used in test_sdm_feed"
+
+        # restore the Receiver table to it's original state
+        os.remove(rcvrPath)
+        shutil.move(originalRcvr_path, rcvrPath)
+
+        # restore the Feed table to it's original state
+        os.remove(feedPath)
+        shutil.move(originalFeed_path, feedPath)
+
+        self.assertTrue(isOK, errMsg)
+        
+        # test using Feed.xml.faked.rcvr_gen which adds a receiverGeneration value of 1 to the first row and 2 to the second row, all others are unchanged
+
+        # copy in the edited Feed.xml
+        print("Using Feed.xml.faked,rcvr_gen for Feed.xml");
+        fakedFeed_path = os.path.join(asdm_name, "Feed.xml.faked.rcvr_gen")
+        self.assertTrue(os.path.exists(fakedFeed_path), fakedFeed_path + " does not exist")
+        originalFeed_path = os.path.join(asdm_name, "Feed.xml.original")
+        self.assertFalse(os.path.exists(originalFeed_path), originalFeed_path + " exists, will not overwrite")
+        feedPath = os.path.join(asdm_name, "Feed.xml")
+        shutil.move(feedPath, originalFeed_path)
+        shutil.copy(fakedFeed_path, feedPath)
+        
+        # the assertion with error message is deferred to tne end of this block so that at attempt can be made to restore the Receiver.xml file no matter what
+        isOK = True
+        errMsg = ""
+        
+        # fill using the faked Receiver and Feed tables now in place
+        res = importasdm(asdm_name, vis=ms_name, lazy=True, process_syspower=False, process_caldevice=False, process_pointing=False, process_flags=False, overwrite=True)
+
+        # the only values being tested here are in the FEED table
+        feedName = os.path.join(ms_name,"FEED")
+        isOK = tblocal.open(feedName)
+        if not isOK:
+            errMsg = "ERROR Unable to open FEED table after faked receiverGeneration used in test_sdm_feed"
+        else:
+            # expect 3192 rows
+            isOK = tblocal.nrows() == 3192
+            if not isOK:
+                errMsg =  "ERROR Unexpected number of rows in FEED table for faked receiverGeneration used in test_sdm_feed"
+
+        if isOK:
+            # rcvrGenCol should all be -1
+            try:
+                rcvrGenCol = tblocal.getcol('SDM_RECEIVER_GENERATION')
+                isOK = rcvrGenCol[0] == 1
+                isOK = isOK and rcvrGenCol[1] == 2
+                isOK = isOK and numpy.all(rcvrGenCol[2:]==-1)
+                if not isOK:
+                    errMsg = "ERROR Unexpected SDM_RECEIVER_GENERATION values in FEED table for faked receiverGeneration used in test_sdm_feed"
+                    
+            except:
+                isOK = False
+                errMsg = "ERROR Unexpected exception getting/testing SDM_RECEIVER_GENERATION column in FEED table for faked receiverGeneration used in test_sdm_feed"
+
+        if isOK:
+            # frequencyBand is ALMA_RB_06 for SW <= 34 and UNSPECIFIED for SW > 34
+            # shape is (2,3192)
+            # (0,:) == (1,:) for all rows 
+            try:
+                freqBandCol = tblocal.getcol('SDM_FREQUENCY_BAND')
+                isOK = freqBandCol.shape==(2,3192)
+                if not isOK:
+                    errMsg = "ERROR Unexpected shape for SDM_FREQUENCY_BAND column for FEED table for faked receiverGeneration used in test_sdm_feed"
+                else:
+                    isOK = numpy.all(freqBandCol[0,:] == freqBandCol[1,:])
+                    if not isOK:
+                        errMsg = "ERROR Values for the two receptors in SDM_FREQUENCY_BAND column do not have the same values for faked receiverGeneration used in test_sdm_feed."
+                if isOK:
+                    rows = numpy.arange(3192)
+                    isOK = numpy.all(freqBandCol[:,rows[(spwidCol<=34)]] == "ALMA_RB_06")
+                    if not isOK:
+                        errMsg = "ERROR Unexpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID <= 34 for faked receiverGeneration used in test_sdm_feed"
+                    else:
+                        isOK = numpy.all(freqBandCol[:,rows[spwidCol>34]] == "UNSPECIFIED")
+                        if not isOK:
+                            errMsg = "ERROR Unexpected value(s) for SDM_FREQUENCY_BAND for SPECTRAL_WINDOW_ID > 34 for faked receiverGeneration used in test_sdm_feed"
+            except:
+                isOK = False
+                errMsg = "ERROR unexpected exception getting/testing SDM_FREQUENCY_BAND column from FEED table for faked receiverGeneration used in test_sdm_feed"
+
+        # restore the Feed table to it's original state
+        os.remove(feedPath)
+        shutil.move(originalFeed_path, feedPath)
+
+        self.assertTrue(isOK, errMsg)
+
+    def checkVarColVals(self, colname, valList):
+        # using the table currently open in tblocal extract the values from the colname column
+        # one cell at a time and check against the values in valList.
+        # valList is a list of tuples where the first element of the tuple is a row number and
+        # the second is a list of values that should be equal to the values in that row.
+        # For all rows not named in valList the cell value for that row should be an empty array.
+        # The values in this column can be assumed to be arrays.
+        # returns a string that is empty on success and contains an error message on failure.
+
+        usedRows = []
+        for rownr, rowval in valList:
+            try:
+                thisval = tblocal.getcell(colname, rownr)
+                if not (numpy.all(thisval == rowval)):
+                    return("Unexpected value for %s in row %s" % (colname, rownr))
+                usedRows.append(rownr)
+            except Exception:
+                return("Unexpected exception trying to check expected value from %s in row %s" % (colname, rownr))
+
+        for rownr in range(tblocal.nrows()):
+            if rownr not in usedRows:
+                try:
+                    if (tblocal.getcell(colname,rownr)).size != 0:
+                        return("Unexpected non-empty value for %s in row %s" % (colname, rownr))
+                except:
+                    return("Unexpected exception tring to check expected empty value from %s for row %s" % (colname, rownr))
+                
+        return("")
+    
+    def test_sdm_spectral_window(self):
+        '''importasdm: Test filling of optional SDM columns in SPECTRAL_WINDOW table'''
+        
+        # original SpectralWindow.xml
+        # and alma_numbin_mixed already includes alternative tables created for testing purposes
+        
+        asdm_name = 'alma_numbin_mixed'
+        ms_name = asdm_name+".ms"
+
+        # first, fill this as is
+        res = importasdm(asdm_name, vis=ms_name, lazy=True, process_syspower=False, process_caldevice=False, process_pointing=False, process_flags=False, overwrite=True)
+
+        # the only values being tested here are in the SPECTRAL_WINDOW table
+        swName = os.path.join(ms_name,"SPECTRAL_WINDOW")
+        ok = tblocal.open(swName)
+        self.assertTrue(ok, "ERROR Unable to open SPECTRAL_WINDOW table after as-is fill in test_sdm_spectral_window")
+
+        # expect 77 rows
+        self.assertTrue(tblocal.nrows() == 77, "ERROR Unexpected number of rows in SPECTRAL_WINDOW table for as-is fill in test_sdm_spectral_window")
+
+        # it should have SDM_QUANTIZATION
+        # and none of SDM_ORIGINATING_FREQUENCY_SLICES, SDM_NUM_BIN_FACTORS, SDM_QUANTIZATION_BITS, SDM_REQUANTIZATION, SDM_REQUANTIZATION_BITS
+        colNames = tblocal.colnames()
+        self.assertTrue("SDM_QUANTIZATION" in colNames, "ERROR SDM_QUANTIZATION not found as expected in SPECTRAL_WINDOW table of as-is fill in test_sdm_spectral_window")
+        for thisColName in ["SDM_ORIGINATING_FREQUENCY_SLICES", "SDM_NUM_BIN_FACTORS", "SDM_QUANTIZATION_BITS", "SDM_REQUANTIZATION", "SDM_REQUANTIZATION_BITS"]:
+            self.assertTrue(thisColName not in colNames, "ERROR Unexpected presence of %s in SPECTRAL_WINDOW table of as-is fill in test_sdm_spectral_window")
+            
+        # SDM_QUANTIZATION is true only for the odd elements in [5:12] and [17:34]
+        quantCheck = numpy.full(tblocal.nrows(),False)
+        quantCheck[5:12:2] = True
+        quantCheck[17:34:2] = True
+        self.assertTrue(numpy.all(quantCheck == tblocal.getcol("SDM_QUANTIZATION")), "Unexpected values of SDM_QUANTIZATION in SPECTRAL_WINDOW table of as-is fill in test_sdm_spectral_window")
+
+        # the fake SpectralWindow.xml is used, various additional fields in a few rows to test that they end up in the right place
+        
+        # copy in the edited SpectralWindow.xml
+        print("Using SpectralWindow.xml.faked,sdm_cols for SpectralWindow.xml");
+        fakedSW_path = os.path.join(asdm_name, "SpectralWindow.xml.faked.sdm_cols")
+        self.assertTrue(os.path.exists(fakedSW_path), fakedSW_path + " does not exist")
+        originalSW_path = os.path.join(asdm_name, "SpectralWindow.xml.original")
+        self.assertFalse(os.path.exists(originalSW_path), originalSW_path + " exists, will not overwrite")
+        swPath = os.path.join(asdm_name, "SpectralWindow.xml")
+        shutil.move(swPath, originalSW_path)
+        shutil.copy(fakedSW_path, swPath)
+        
+        # the assertion with error message is deferred to tne end of this block so that at attempt can be made to restore the SpectralWindow.xml file no matter what
+        isOK = True
+        errMsg = ""
+
+        res = importasdm(asdm_name, vis=ms_name, lazy=True, process_syspower=False, process_caldevice=False, process_pointing=False, process_flags=False, overwrite=True)
+
+        # the only values being tested here are in the SPECTRAL_WINDOW table
+        swName = os.path.join(ms_name,"SPECTRAL_WINDOW")
+        isOK = tblocal.open(swName)
+        if not isOK:
+            errMsg = "ERROR Unable to open SPECTRAL_WINDOW table after as-is fill in test_sdm_spectral_window"
+
+        # expect 77 rows
+        isOK = isOK and (tblocal.nrows() == 77)
+        if not isOK:
+            errMsg = "ERROR Unexpected number of rows in SPECTRAL_WINDOW table for as-is fill in test_sdm_spectral_window"
+
+        # it should have all of the optional columns
+        if isOK:
+            colNames = tblocal.colnames()
+            for thisColName in ["SDM_ORIGINATING_FREQUENCY_SLICES", "SDM_NUM_BIN_FACTORS", "SDM_QUANTIZATION", "SDM_QUANTIZATION_BITS", "SDM_REQUANTIZATION", "SDM_REQUANTIZATION_BITS"]:
+                isOK = (thisColName in colNames)
+                if not isOK:
+                    errMsg = "ERROR Unexpected presence of %s in SPECTRAL_WINDOW table of as-is fill in test_sdm_spectral_window"
+                    break
+
+        # test the individual values where expected
+        # SDM_QUANTIZATION and SDM_QUANTIZATION_BITS can be tested on the entire column
+        # SDM_QUANTIZATION is True for the odd rows in [5:12] and [17:36] else False
+        # SDM_QUANTIZATION_BITS is 3 for the odd rows in [5:12} and [35] and 6 for the odd rows is [17:34] else -1 (where SDM_QUANTIZATION is False)
+
+        if isOK:
+            quantCol = tblocal.getcol("SDM_QUANTIZATION")
+            quantBitsCol = tblocal.getcol("SDM_QUANTIZATION_BITS")
+            quantExp = numpy.full(tblocal.nrows(),False)
+            quantExp[5:12:2] = True
+            quantExp[17:36:2] = True
+            isOK = numpy.all(quantExp == quantCol)
+            if not isOK:
+                errMsg = "ERROR Unexpected SDM_QUANTIZATION values in SPECTRAL_WINDOW table for faked SpectralWindow.xml in test_sdm_spectral_window"
+            else:
+                isOK = numpy.all(quantBitsCol[5:12:2]==3)
+                isOK = isOK and numpy.all(quantBitsCol[17:34:2]==6)
+                isOK = isOK and (quantBitsCol[35]==3)
+                if not isOK:
+                    errMsg = "ERROR Unpected SDM_QUANTIZATION_BITS values in SPECTRAL_WINDOW table for faked SpectralWindow.xml in test_sdm_spectral_window"
+
+        # test the variable shaped columns
+        if isOK:
+            expectedOrigFreqSlices = [(2,[100,150]), (3,[110,160,200,210]), (35,[10,20,30])]
+            checkRes = self.checkVarColVals("SDM_ORIGINATING_FREQUENCY_SLICES", expectedOrigFreqSlices)
+            isOK = len(checkRes) == 0
+            if not isOK:
+                errMsg = "ERROR %s for faked SpectralWindow.xml in test_sdm_spectral_window" % checkRes
+
+        if isOK:
+            expectedNumBinFactors = [(1,[2]), (2,[3,4,5]), (35,[0,1])]
+            checkRes = self.checkVarColVals("SDM_NUM_BIN_FACTORS", expectedNumBinFactors)
+            isOK = len(checkRes) == 0
+            if not isOK:
+                errMsg = "ERROR %s for faked SpectralWindow.xml in test_sdm_spectral_window" % checkRes
+
+        if isOK:
+            expectedRequantization = [(3,[True,True,False,False]), (4,[False,True,False,True,False]), (35,[True, True, True, False, False, False])]
+            checkRes = self.checkVarColVals("SDM_REQUANTIZATION", expectedRequantization)
+            isOK + len(checkRes) == 0
+            if not isOK:
+                errMsg = "ERROR %s for faked SpectralWindow.xml in test_sdm_spectral_window" % checkRes
+
+        if isOK:
+            expectedRequantizationBits = [(3,[1,3,5,7]), (4,[2,4,6,8,10]), (35,[3,6,3,1,0,-1])]
+            checkRes = self.checkVarColVals("SDM_REQUANTIZATION_BITS", expectedRequantizationBits)
+            isOK = len(checkRes) == 0
+            if not isOK:
+                errMsg = "ERROR %s for faked SpectralWindow.xml in test_sdm_spectral_window" %checkRes
+            
+        # restore the SpectralWindow table to it's original state
+        os.remove(swPath)
+        shutil.move(originalSW_path, swPath)
+        
+        self.assertTrue(isOK, errMsg)
 
     def test_verbose(self):
         # check that the number of lines added to the log file by importasdm is more with verbose True than False
