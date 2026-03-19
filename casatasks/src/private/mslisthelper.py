@@ -393,14 +393,20 @@ def opt_main_populated(descr, ignorecol=[]):
     for myentry in opt_main_cols:
         if myentry in descr and not myentry in ignorecol: # only inspect relevant columns
             tb.open(tbname)
-            col_data = tb.getvarcol(myentry, nrow=1)
-            if is_column_empty(col_data):
-                rval = False
-                casalog.post(
-                    "Column " + myentry + " in table " + tbname 
-                    + " has no data. Accessing it will cause errors.",
-                    "WARN",
-                )
+            try:
+                col_data = tb.getvarcol(myentry, nrow=1)
+                if is_column_empty(col_data):
+                    rval = False 
+                    casalog.post(
+                        "Column " + myentry + " in table " + tbname 
+                        + " has no data. Accessing it will cause errors.",
+                        "WARN",
+                    )
+            except:
+                # exception in tb.getvarcol
+                rval  = False
+                tb.close()
+                continue
             tb.close()
 
     return rval
@@ -408,15 +414,18 @@ def opt_main_populated(descr, ignorecol=[]):
 def is_column_empty(coldata: dict) -> bool:
     """Check dictionary values returned by tbtool.getvalcol().
     if all the values are False, it means the column contains no data and
-    return True.
+    return True. This logic fails if the column holds boolean values.
     Check by tbtool.getcell() does raise an exception with SEVERE error message if
     the column is empty and this is not desired in this case.
     """
 
     def is_value_False(v):
-        if isinstance(v, np.ndarray):
+        if isinstance(v, bool):
+            return v is False # if is False it turns True to indicate no data
+        elif isinstance(v, str, int, float, np.ndarray):
             return False
-        return v is False  # if v is False it returns True
+        else:
+            return False
 
     return all(is_value_False(v) for v in coldata.values())
 
