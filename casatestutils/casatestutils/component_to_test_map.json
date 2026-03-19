@@ -1031,6 +1031,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_pccor",
+            "testType":"casatasks",
+            "maintainer":"Victor de Souza Magalhaes",
+            "maintainerEmail":"vdesouza@nrao.edu",
+            "testOptions":[],
+            "testGroup":["pccor","Calibration"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_phaseshift",
             "testType":"casatasks",
             "maintainer":"Dave Mehringer",
