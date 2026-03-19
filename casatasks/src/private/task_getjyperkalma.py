@@ -134,8 +134,8 @@ def _get_jyperk_factors_with_fallback(
     env_url = os.environ.get("JYPERKDB_URL")
     if env_url is None:
         casalog.post("JYPERKDB_URL is not set.", "NORMAL")
-    elif not env_url:
-        casalog.post("JYPERKDB_URL is set but empty", "WARN")
+    elif not env_url.strip():
+        casalog.post("JYPERKDB_URL is set but empty.", "WARN")
     else:
         casalog.post(f"Trying Jy/K DB via JYPERKDB_URL={env_url}", "INFO")
         try:
@@ -146,6 +146,7 @@ def _get_jyperk_factors_with_fallback(
                 timeout=timeout,
                 retry=retry,
                 retry_wait_time=retry_wait_time,
+                base_url=env_url
             )
             if factors:
                 return factors
