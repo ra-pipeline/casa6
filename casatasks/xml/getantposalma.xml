@@ -34,7 +34,7 @@ Example: outfile='my_alma_antenna_positions.json'
 
     <param name="tw" type="string">
       <shortdescription>The time window to search the calibrations. By default this is 30 days before and after the observation date.</shortdescription>
-      <description>The time window in which to consider baseline measurements in the database, when calculating the antenna positions. Format is of the form begin_time,end_time, where times must be specified in YYYY-MM-DDThh:mm:ss.sss format and end_time must be later than begin time. Times should be UTC. The end time must be later than the begin time. The default value when not supplied is 30 days before and after the observation date.
+      <description>The time window in which to consider baseline measurements in the database, when calculating the antenna positions. Format is of the form 'begin_time,end_time', where times must be specified in YYYY-MM-DDThh:mm:ss.sss format and end_time must be later than begin_time. Times should be UTC. The end time must be later than the begin time. The default value when not supplied is 30 days before and after the observation date.
       Example: tw='2023-03-14T00:40:20,2023-03-20T17:58:20'
 </description>
       <value/>
@@ -43,7 +43,7 @@ Example: outfile='my_alma_antenna_positions.json'
     <param name="snr" type="any">
         <shortdescription>The signal-to-noise to filter the calibrations. Must be either &quot;default&quot; or a non-negative number. Default is 5.</shortdescription>
         <description>The signal-to-noise to filter the calibrations. Must be either &quot;default&quot; or a non-negative number. Antenna positions which have corrections with S/N less than this value will not be retrieved nor written. Setting this to 0 will result in all antenna positions being returned. If not specified, the default value of 5 will be used.
-        default: "default" (the current default value as defined by the web service will be used) 
+        default: "default" (the current default value of 5 will be used)
         Example: snr=5.0
       </description>
       <value type="string">default</value>
@@ -52,7 +52,7 @@ Example: outfile='my_alma_antenna_positions.json'
 
     <param name="search" type="string">
       <shortdescription>The search algorithm to use. Options are &quot;both_latest&quot;, &quot;both_closest&quot;, and &quot;auto&quot;.</shortdescription>
-      <description>The search algorithm to use. Supported values are &quot;both_latest&quot;, &quot;both_closest&quot;, and &quot;auto&quot;. The task passes this value to the web serivice, meaning that users can take advantage of new search algorithms as the web service team brings them online. The default algorithm is &quot;both_latest&quot;. In general, the search is limited in time to the specified value of tw (time window). For &quot;both_latest&quot;, the last updated position for each antenna within the specified time window or, if tw is not specified, within 30 days after the observation will be returned, taking into account snr if specified. For &quot;both_closest&quot;, the position of each antenna closest in time to the observation, within the time window of within 30 days (before or after the observation) if tw is not specified, will be returned, subject to the value of snr if it is specified. If specified, the value of tw will override the default 30 days.
+      <description>The search algorithm to use. Supported values are &quot;both_latest&quot;, &quot;both_closest&quot;, and &quot;auto&quot;. The task passes this value to the web serivice, meaning that users can take advantage of new search algorithms as the web service team brings them online. The default algorithm is &quot;both_latest&quot;. In general, the search is limited in time to the specified value of tw (time window). For &quot;both_latest&quot;, the last updated position for each antenna within the specified time window or, if tw is not specified, within 30 days after the observation will be returned, taking into account snr if specified. For &quot;both_closest&quot;, the position of each antenna closest in time to the observation, within the time window or within 30 days before or after the observation if tw is not specified, will be returned, subject to the value of snr if it is specified.
       Example: search=&quot;both_closest&quot;
       </description>
       <value>both_latest</value>
@@ -62,7 +62,6 @@ Example: outfile='my_alma_antenna_positions.json'
       <description>Priority-ranked list of hosts to query to obtain positions. Hosts are queried in the order given. The first host that responds with a valid result is used. No additional hosts are queried after a valid result is returned.
         Example: hosts=[&quot;server1.alma.cl&quot;, &quot;server2.alma.cl&quot;]
         </description>
-        <!-- WARN default is production server -->
         <value type="stringVec"><value>https://asa.alma.cl/uncertainties-service/uncertainties/versions/last/measurements/casa/</value></value>
     </param>
     <param name="firstintegration" type="bool">
