@@ -110,13 +110,6 @@ def getephemtable(
         else:
             casalog.post(f"{rawdatafile} exists, will be overwritten", "WARN")
 
-    try:
-        # call the JPL-Horizons query function
-        gethorizonsephem(
-            objectname, starttime, stoptime, intervalstr, outfile, asis, rawdatafile
-        )
-    except Exception as e:
-        casalog.post(
-            f"Error occurred when retrieving ephemeris data from JPL-Horizons. {e}",
-            "SEVERE",
-        )
+    gethorizonsephem(
+        objectname, starttime, stoptime, intervalstr, outfile, asis, rawdatafile
+    )
