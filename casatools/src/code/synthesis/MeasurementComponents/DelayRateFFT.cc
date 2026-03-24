@@ -232,8 +232,8 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
     df_ = gm_.df_ / 1.e9;
     // FIXME: We should allow single timesteps if we are not solving for rate!
     // The grid manager should know which parameters are active in the solve!
-    if (paramFlags()[1]) {
-        if (nt_ == 1)  {
+    if (paramFlags()[2]) {
+        if (nt_ <= 1)  {
         throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
         }
     }
@@ -1199,8 +1199,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     df_all_ = gm_.fmax_ - gm_.fmin_;
     // This check should be commented out in production:
     // gm_.checkAllGridpoints();
-    if (paramFlags()[1]) {
-        if (nt_ == 1)  {
+    if (paramFlags()[2]) {
+        if (nt_ <= 1)  {
         throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
         }
     }
