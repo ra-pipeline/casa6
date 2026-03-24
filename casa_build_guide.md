@@ -378,6 +378,7 @@ qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
 
 > **Prerequisites:** [XCode](https://developer.apple.com/xcode/) and [MacPorts](https://macports.org) must be installed first. Qt6/Qwt is only required if building GUIs. Tested with Python 3.12.
 
+Add the following line to .zshrc and source the .zshrc file to update the PATH variable 
 ```bash
 export PATH=/opt/local/bin:$PATH
 ```
