@@ -29,6 +29,19 @@
 ---
 
 <a name="path-variables"></a>
+
+## Source code
+
+Clone the casa6 repository either using https:
+
+```bash
+git clone --recursive https://open-bitbucket.nrao.edu/scm/casa/casa6.git
+```
+or ssh:
+```bash
+git clone --recursive ssh://git@open-bitbucket.nrao.edu:7999/casa/casa6.git
+```
+
 ## Path Variables
 
 Define these in your shell before following any build steps. All subsequent instructions use them as placeholders.
@@ -372,7 +385,7 @@ export PATH=/opt/local/bin:$PATH
 #### Casacore Dependencies
 
 ```bash
-sudo port install git cmake gcc15 +gfortran cfitsio wcslib
+sudo port install git cmake gcc15 +gfortran cfitsio wcslib bison
 ```
 
 #### libsakura Dependencies
