@@ -180,9 +180,11 @@ def queryhorizons(
 
     req = Request(urlbase, params)
     datastr = None
+    status = None
     try:
         with urlopen(req, context=context, timeout=10) as response:
             datastr = response.read().decode()
+            status = response.getcode()
     except URLError as e:
         if hasattr(e, "reason"):
             msg = f"URLError: Failed to reach URL={urlbase} (reason: {e.reason})"
@@ -196,7 +198,6 @@ def queryhorizons(
         msg = f"Failed to reach URL={urlbase}. Socket timeout {e}"
         casalog.post(msg, "WARN")
 
-    status = response.getcode()
     if datastr:
         try:
             data = ast.literal_eval(datastr)
@@ -375,23 +376,38 @@ def tocasatb(indata, outtable):
                     headerdict["VS_VERSION"] = "0004.0001"
                     # target object name
                 elif re.match(r"^[>\s]*Target body name", line):
+                    # two possible formats
+                    # Soome object name has one entry,
+                    # others have secondary name or ID in the parenthesis
+                    # For the object with the ID as the secondary name use the first name
+                    # For the object with the non-ID secondary name, the secondary name is used as
+                    # the object name (e.g. comet)
                     m = re.match(
                         #    r"^[>\s]*Target body name:\s+(\S+)\s+(\S*)\s+\{(\w+)\:\s*(\S+)\}",
-                        r"^[>\s]*Target body name:\s+(\S+)\s+\(([^)]+)\).*\{source:\s*([^}]+)\}",
+                        r"^[>\s]*Target body name:\s+(\S+)\s+\(([^)]+)\).*\{source:\s*([^}]+)\}|"
+                        r"^[>\s]*Target body name:\s+([^)]+).*\{source:\s*([^}]+)\}",
                         line,
                     )
                     if m:
-                        name1 = m[1]
-                        name2 = m[2]
-                        is_number = bool(
-                            re.fullmatch(r"[-+]?\d+(\.\d+)?", name2.strip())
-                        )
-                        if is_number:
+                        name2 = None
+                        if m[1]:
+                            name1 = m[1]
+                            name2 = m[2]
+                            # check if the aternative name listed in the prenthesis is ID number
+                            is_number = bool(
+                                re.fullmatch(r"[-+]?\d+(\.\d+)?", name2.strip())
+                            )
+                            ephemsource = m[3]
+                        elif m[4]:
+                            name1 = m[4]
+                            ephemsource = m[5]
+                        if (
+                            not name2 or is_number
+                        ):  # use the frist match as the object name
                             headerdict["NAME"] = name1.strip()
                         else:
                             headerdict["NAME"] = name2
-                        if len(m.groups()) == 3:
-                            headerdict["ephemeris_source"] = m[3]
+                        headerdict["ephemeris_source"] = ephemsource
                     else:
                         casalog.post(
                             "Unexped format for target object name, the object name cannot be extracted.",
@@ -469,7 +485,7 @@ def tocasatb(indata, outtable):
                         headerdict["GeoDist"] = float(long_lat_alt[2])
                     else:
                         casalog.post(
-                            "Unexpected format for Center geodetic, the geodetic location cannot be extracted.",
+                            "Unexpected format for Center geodetic or the values are empty, the geodetic location cannot be extracted.",
                             "WARN",
                         )
                         # obs location
@@ -497,7 +513,7 @@ def tocasatb(indata, outtable):
                         headerdict["posrefsys"] = "ICRS"
                     else:
                         casalog.post(
-                            "Unexpected format for Center-site name, the observer location cannot be extracted.",
+                            "Unexpected format for Center-site name or the value is empty, the observer location cannot be extracted.",
                             "WARN",
                         )
                 elif re.search(r"Target radii", line):
@@ -511,7 +527,6 @@ def tocasatb(indata, outtable):
                         matchlist = m.groups()
                         radiiarr = np.zeros(3)
                         matchedindex = m.lastindex
-                        print("matchedindex", matchedindex)
                         radiivals = m.group(matchedindex)
                         if matchedindex == 1:
                             radiilist = m.group(1).split(" x ")
@@ -519,18 +534,16 @@ def tocasatb(indata, outtable):
                                 radiiarr = np.array(radiilist, dtype=np.float64)
                             else:
                                 casalog.post(
-                                    "Unexpected format for Target radii, the target radii cannot be extracted.",
+                                    "Unexpected format for Target radiii or the values are empty, the target radii cannot be extracted.",
                                     "WARN",
                                 )
                         elif matchedindex == 2:
-                            print("m.group(2)=", m.group(2))
                             radiilist = m.group(2).split(", ")
-                            print("radiilist=", radiilist)
                             if len(radiilist) == 3:
                                 radiiarr = np.array(radiilist, dtype=np.float64)
                             else:
                                 casalog.post(
-                                    "Unexpected format for Target radii, the target radii cannot be extracted.",
+                                    "Unexpected format for Target radii or the values are empty, the target radii cannot be extracted.",
                                     "WARN",
                                 )
                         elif matchedindex == 3:  # single value
@@ -541,10 +554,14 @@ def tocasatb(indata, outtable):
                             )
                         headerdict["radii"] = {"unit": "km", "value": radiiarr}
                     else:
-                        casalog.post(
-                            "Unexpected format for Target radii, the target radii cannot be extracted.",
-                            "WARN",
-                        )
+                        if line.find("undefined"):
+                            # skip quitely no errror message is needed.
+                            pass
+                        else:
+                            casalog.post(
+                                "Unexpected format for Target radii or the values are empty, the target radii cannot be extracted.",
+                                "WARN",
+                            )
                 # rotational period (few pattens seem to exist)
                 elif re.search(r"rot. period|Rotational period", line):
                     m = re.search(
@@ -567,7 +584,7 @@ def tocasatb(indata, outtable):
                                     )
                     else:
                         casalog.post(
-                            "Unexpected format for rotational period, the rotational period cannot be extracted.",
+                            "Unexpected format for rotational period or the value is empty, the rotational period cannot be extracted.",
                             "WARN",
                         )
                 # another variation of rotational period entry
@@ -577,7 +594,7 @@ def tocasatb(indata, outtable):
                         headerdict["rot_per"] = _qa.quantity(m[1] + m[2])
                     else:
                         casalog.post(
-                            "Unexpected format for rotational period, the rotational period cannot be extracted.",
+                            "Unexpected format for rotational period or the value is empty, the rotational period cannot be extracted.",
                             "WARN",
                         )
                 # rotational period for asteroids
@@ -611,7 +628,7 @@ def tocasatb(indata, outtable):
                             foundorbper = True
                     else:
                         casalog.post(
-                            "Unexpected format for orbital period, the orbital period cannot be extracted.",
+                            "Unexpected format for orbital period or the value is empty, the orbital period cannot be extracted.",
                             "WARN",
                         )
                 elif re.search(r"Mean [Tt]emperature", line):
@@ -622,7 +639,7 @@ def tocasatb(indata, outtable):
                         headerdict["T_mean"] = {"unit": "K", "value": float(m[1])}
                     else:
                         casalog.post(
-                            "Unexpected format for Mean temperature, the mean temperature cannot be extracted.",
+                            "Unexpected format for Mean temperature or the value is empty, the mean temperature cannot be extracted.",
                             "WARN",
                         )
                 # start reading data
