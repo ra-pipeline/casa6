@@ -6,41 +6,57 @@ qa_ = quanta()
 
 def readXML(sdmfile, mytbuff):
     """
-    #   readflagxml: reads Antenna.xml and Flag.xml SDM tables and parses
-    #                into returned dictionary as flag command strings
-    #      sdmfile (string)  path to SDM containing Antenna.xml and Flag.xml
-    #      mytbuff (float)   time interval (start and end) padding (seconds)
-    #
-    #   Usage: myflags = readflagxml(sdmfile,tbuff)
-    #
-    #   Dictionary structure:
-    #   fid : 'id' (string)
-    #         'mode' (string)         flag mode ('online')
-    #         'antenna' (string)
-    #         'timerange' (string)
-    #         'reason' (string)
-    #         'time' (float)          in mjd seconds
-    #         'interval' (float)      in mjd seconds
-    #         'command' (string)          string (for COMMAND col in FLAG_CMD)
-    #         'type' (string)         'FLAG' / 'UNFLAG'
-    #         'applied' (bool)        set to True here on read-in
-    #         'level' (int)           set to 0 here on read-in
-    #         'severity' (int)        set to 0 here on read-in
-    #
-    #   Updated STM 2011-11-02 handle new SDM Flag.xml format from ALMA
-    #   Updated STM 2012-02-14 handle spectral window indices, names, IDs
-    #   Updated STM 2012-02-21 handle polarization types
-    #
-    #   Mode to use for spectral window selection in commands:
-    #   spwmode =  0 none (flag all spw)
-    #   spwmode =  1 use name
-    #   spwmode = -1 use index (counting rows in SpectralWindow.xml)
-    #
-    #   Mode to use for polarization selection in commands:
-    #   polmode =  0 none (flag all pols/corrs)
-    #   polmode =  1 use polarization type
-    #
-    #   CURRENT DEFAULT: Use spw names, flag pols
+    Read Antenna.xml and Flag.xml SDM tables and parse into a dictionary of flag command strings.
+    Parameters
+    ----------
+    sdmfile : str
+        Path to SDM (Science Data Model) directory containing Antenna.xml, Flag.xml, and SpectralWindow.xml files.
+    mytbuff : float
+        Time interval (start and end) padding in seconds for flag time ranges.
+    Returns
+    -------
+    Dictionary structure:
+    fid : 'id' (string)
+            'mode' (string)         flag mode ('online')
+            'antenna' (string)
+            'timerange' (string)
+            'reason' (string)
+            'time' (float)          in mjd seconds
+            'interval' (float)      in mjd seconds
+            'command' (string)          string (for COMMAND col in FLAG_CMD)
+            'type' (string)         'FLAG' / 'UNFLAG'
+            'applied' (bool)        set to True here on read-in
+            'level' (int)           set to 0 here on read-in
+            'severity' (int)        set to 0 here on read-in
+
+    - Updated STM 2011-11-02 handle new SDM Flag.xml format from ALMA
+    - Updated STM 2012-02-14 handle spectral window indices, names, IDs
+    - Updated STM 2012-02-21 handle polarization types
+
+    Mode to use for spectral window selection in commands:
+    - spwmode =  0 none (flag all spw)
+    - spwmode =  1 use name
+    - spwmode = -1 use index (counting rows in SpectralWindow.xml)
+
+    Mode to use for polarization selection in commands:
+    - polmode =  0 none (flag all pols/corrs)
+    - polmode =  1 use polarization type
+    Raises
+    ------
+    SystemExit
+        If xml.dom.minidom cannot be imported, if Flag.xml or Antenna.xml cannot be found,
+        or if mytbuff is not a float.
+    Notes
+    -----
+    - Automatically detects old vs. new style SDM formats based on presence of numAntenna field
+    - Handles spectral window and polarization selections based on SDM format
+    - Converts polarization types (R, L, X, Y) to CASA correlation format (RR, RL, LR, LL, etc.)
+    - Requires SpectralWindow.xml for new-style SDM format with spectral window specifications
+    Examples
+    --------
+    >>> flags = readXML('/path/to/sdm', 1.0)
+    >>> for flag_id, flag_data in flags.items():
+    ...     print(flag_data['command'])
     """
 
     spwmode = 1

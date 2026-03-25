@@ -1,3 +1,10 @@
+"""
+Test helper module providing common utility functions for CASA unit tests.
+
+This module contains a collection of helper functions for comparing CASA tables,
+images, and measurement sets (MS), as well as utilities for table operations and
+data verification.
+"""
 import os
 import sys
 import math
@@ -666,6 +673,7 @@ def getTileShape(mydict, column="DATA"):
 
 
 def checkwithtaql(taqlstring):
+    """Check the number of rows in the result of a TAQL query"""
     os.system("rm -rf mynewtable.tab")
     tb_local.create("mynewtable.tab")
     tb_local.open("mynewtable.tab", nomodify=False)
@@ -683,6 +691,18 @@ def checkwithtaql(taqlstring):
 def compcaltabnumcol(
     cal1, cal2, tolerance, colname1="CPARAM", colname2="CPARAM", testspw=None
 ):
+    """
+    Compare a numerical column of two caltables, with a given tolerance
+    cal1, cal2   --> names of the two caltables to compare
+    tolerance     --> tolerance for comparison (relative if mode is "percentage",
+                      absolute if mode is "absolute")
+    colname1, colname2 --> column names in the two tables to compare
+    testspw       --> if not None, compare only rows with this SPW ID
+    Return True if the two columns agree within the given tolerance, False otherwise
+    Note: the two caltables should have the same number of rows, and be ordered by
+    TIME, FIELD_ID, SPECTRAL_WINDOW_ID, ANTENNA1, ANTENNA2 (and not have
+    duplicated rows for these keys)
+    """
     print("Comparing column " + colname1 + " of caltable " + cal1)
     print("     with column " + colname2 + " of caltable " + cal2)
     if testspw != None:
@@ -733,6 +753,17 @@ def compcaltabnumcol(
 
 
 def compmsmainnumcol(vis1, vis2, tolerance, colname1="DATA", colname2="DATA"):
+    """
+    Compare a numerical column of two measurement sets (MS), with a given tolerance
+    vis1, vis2   --> names of the two MS to compare
+    tolerance     --> tolerance for comparison (relative if mode is "percentage",
+                      absolute if mode is "absolute")
+    colname1, colname2 --> column names in the two MS to compare
+    Return True if the two columns agree within the given tolerance, False otherwise
+    Note: the two MS should have the same number of rows, and be ordered by
+    TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 (and not have duplicated rows for these keys)
+    """
+
     print("Comparing column " + colname1 + " of MS " + vis1)
     print("     with column " + colname2 + " of MS " + vis2)
     print("Discrepant row search ...")
@@ -761,6 +792,14 @@ def compmsmainnumcol(vis1, vis2, tolerance, colname1="DATA", colname2="DATA"):
 
 
 def compmsmainboolcol(vis1, vis2, colname1="FLAG", colname2="FLAG"):
+    """
+    Compare a boolean column of two measurement sets (MS).
+    vis1, vis2   --> names of the two MS to compare
+    colname1, colname2 --> column names in the two MS to compare
+    Return True if the two columns agree, False otherwise
+    Note: the two MS should have the same number of rows, and be ordered by
+    TIME, DATA_DESC_ID, ANTENNA1, ANTENNA2 (and not have duplicated rows for these keys)
+    """
     print("Comparing column " + colname1 + " of MS " + vis1)
     print("     with column " + colname2 + " of MS " + vis2)
     print("Discrepant row search ...")
@@ -787,7 +826,14 @@ def compmsmainboolcol(vis1, vis2, colname1="FLAG", colname2="FLAG"):
 
 
 def compareSubTables(input, reference, order=None, excluded_cols=[]):
-
+    """
+    Compare two tables, excluding some columns, and optionally ordering by some columns
+    input       --> name of the input table
+    reference   --> name of the reference table
+    order       --> list of columns to order by (optional)
+    excluded_cols --> list of columns to exclude from comparison (optional)
+    Return a tuple with True or False and a state message
+    """
     tbinput = tb_local
     tbinput.open(input)
     if order is not None:
@@ -973,6 +1019,7 @@ def compMS(
 
 
 def get_table_cache():
+    """Get the content of the table cache"""
     cache = tb_local.showcache()
     # print('cache = {}'.format(cache))
     return cache
@@ -984,5 +1031,5 @@ class TableCacheValidator(object):
 
     def validate(self):
         cache = get_table_cache()
-        # print 'original {} current {}'.format(self.original_cache, cache)
+        # print('original {} current {}'.format(self.original_cache, cache))
         return len(cache) == 0 or cache == self.original_cache

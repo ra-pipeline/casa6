@@ -52,10 +52,11 @@ def run_script(script):
 def download_data(testfiles: list):
     """
     Usage
-        from casatestutils import sparse_check
-        sparse_check.download_data(["ANTEN_sort_hann_for_cvel_reg.ms"])
-        sparse_check.download_data(["ngc5921.ms"])
-        sparse_check.download_data(["gaincaltest2.ms"])
+    --------
+        >>> from casatestutils import sparse_check
+        >>> sparse_check.download_data(["ANTEN_sort_hann_for_cvel_reg.ms"])
+        >>> sparse_check.download_data(["ngc5921.ms"])
+        >>> sparse_check.download_data(["gaincaltest2.ms"])
     """
     check_for_git_lfs()
     paths = []

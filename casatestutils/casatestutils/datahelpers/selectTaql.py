@@ -1,3 +1,10 @@
+"""
+Command-line interface for selecting a limited number of rows from a CASA table using TaQL.
+
+This script accepts an input CASA table via the '-i' or '--input' argument, an optional output table name via '-o' or '--output',
+and an optional number of rows to select via '-n' or '--nrows'. It uses the set_taql_query function to perform the selection and save the result.
+If the output table exists and overwrite is not enabled, the script will not overwrite it.
+"""
 import argparse
 import os
 import sys
@@ -65,15 +72,6 @@ def set_taql_query(itable, otable=None, lrows="2", overwrite=False):
         tb.close()
         seltbl.close()
         del seltbl
-
-
-"""
-Command-line interface for selecting a limited number of rows from a CASA table using TaQL.
-
-This script accepts an input CASA table via the '-i' or '--input' argument, an optional output table name via '-o' or '--output',
-and an optional number of rows to select via '-n' or '--nrows'. It uses the set_taql_query function to perform the selection and save the result.
-If the output table exists and overwrite is not enabled, the script will not overwrite it.
-"""
 
 if __name__ == "__main__":
 

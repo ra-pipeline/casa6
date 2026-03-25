@@ -1,12 +1,87 @@
 """
-weblog.py
----------
-Generates HTML weblogs for CASA regression and unit test results.
-Provides the Weblog class for formatting, styling, and outputting test summaries, tables, and details as interactive HTML reports.
+Weblog Module Documentation
+===========================
+
+The `Weblog` class is responsible for generating comprehensive HTML reports and pytest-compatible XML
+test summaries for CASA (Common Astronomy Software Applications) regression and unit tests.
+
+Key Responsibilities:
+- Generate interactive HTML weblogs with detailed test results
+- Create pytest-style XML reports for test infrastructure integration
+- Format and style test summaries, status tables, and detailed test information
+- Handle visualization of test artifacts (images, logs, execution details)
+
+Core Methods:
+
+1. __init__(taskname, localdict)
+    Initializes a Weblog instance with task metadata and test results.
+
+2. generate_pytest_xml(testname, dictionary)
+    Creates a JUnit-compatible XML file documenting all test results with timing and status information.
+    Output filename: "<testname>_pytest.xml"
+
+3. generate_header(testname)
+    Creates the HTML document structure including DOCTYPE, head, and title elements.
+    Output filename: "test_<taskname>_weblog.html"
+
+4. write_modal_style()
+    Defines CSS styles for modal dialogs used to display enlarged images and detailed content views.
+
+5. generate_status_table_style(dictionary)
+    Applies comprehensive CSS styling to the status table including collapsible sections and responsive design.
+
+6. generate_tail(dictionary)
+    Writes closing HTML tags and JavaScript for interactive features (collapsible sections, image modals).
+
+7. generate_table_row(counter, test, description, runtime, status_color)
+    Generates a single table row displaying individual test results with status coloring.
+
+8. generate_status_table(dictionary, show_passed)
+    Creates the main status table summarizing all test results with pass/fail indicators and runtimes.
+
+9. generate_summary_box(dictionary, show_passed)
+    Generates detailed collapsible summary sections for each test with task execution details.
+
+10. generate_summary_box_intro(dictionary, key, show_passed)
+     Creates the header section for a test summary including title, description, timing, and status.
+
+11. write_inline_list(array)
+     Renders an HTML unordered list with support for embedded images and PNG display with modal functionality.
+
+12. write_inline_dict(dictionary)
+     Formats a dictionary as displayable HTML key-value pairs.
+
+13. add_miscellaneous_info(subdictionary)
+     Processes and displays additional test metadata including lists, nested dictionaries, and formatted text.
+
+14. generate_weblog(show_passed)
+     Master orchestration method that sequentially generates all weblog components and XML output in proper order.
+
+- localdict (dict): Contains complete test results and metadata for all tests
+- taskname (str): Identifier for the CASA task or test suite being documented
+- test_counter (int): Tracks test numbering for table row generation
+- total_runtime (float): Accumulated time across all test executions
+- collective_runtime (float): Total runtime for XML report calculations
+- count (int): Counter for total test cases
+- all_passed (bool): Flag indicating whether all tests in current context passed
+- failed (int): Counter for failed test cases in XML generation
+- timestamp (str): ISO format timestamp for XML report generation
+- hostname (str): Machine hostname for XML report metadata
+
+The class generates output files:
+- HTML: "test_<taskname>_weblog.html" - Interactive HTML report
+- XML: "<testname>_pytest.xml" - JUnit/pytest compatible test results
+
+Design Patterns:
+- File I/O: Uses append mode ('a+') for incremental HTML generation
+- Styling: Separates CSS into dedicated style-writing methods
+- Content Organization: Modular structure with single-responsibility methods
+- Interactivity: Integrates JavaScript for modal dialogs and collapsible sections
 """
 
+
+
 import datetime
-import os
 import re
 import socket
 import casatools
@@ -105,7 +180,7 @@ class Weblog:
         Write CSS styles for modal image display in the weblog HTML.
         """
         with open(
-            "test_{}_weblog.html".format(self.taskname.lower()), "a+"
+            "test_{}_weblog.html".format(self.taskname.lower()), "a+", encoding='utf-8'
         ) as self.html:
             self.html.write(" /* Style the Image Used to Trigger the Modal */" + "\n")
             self.html.write(".myImg {" + "\n")
@@ -532,6 +607,17 @@ class Weblog:
                     )
 
     def generate_weblog(self,show_passed):
+        """
+        Generate a weblog report.
+        This method orchestrates the creation of a complete weblog document by sequentially
+        generating various components including headers, status tables, summary information,
+        and pytest XML output.
+        Args:
+            show_passed (bool): Flag to determine whether to include passed tests in the
+                               generated weblog output.
+        Returns:
+            None
+        """
         #print("Generating Weblog: {}".format(self.taskname))
         Weblog(self.taskname, self.localdict).generate_header("Test {}".format(self.taskname))
         Weblog(self.taskname, self.localdict).generate_status_table_style(self.localdict)

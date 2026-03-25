@@ -3,7 +3,7 @@ import casatools
 import sys
 import os
 import argparse
-
+import traceback
 
 def get_observation_name(data):
     """
@@ -56,6 +56,6 @@ if __name__ == "__main__":
 
     try:
         get_observation_name(input_table)
-    except:
+    except Exception:
         print("Cannot get the name of Observatory")
         traceback.print_exc()

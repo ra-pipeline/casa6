@@ -29,6 +29,9 @@ Options include (but are not limited to):
   - -j, --test_group     Run tests by component group.
   - --ignore_list        Specify tests to ignore (map file or list).
   - --bamboo             Enable Bamboo CI/CD integration mode.
+  - Custom pytest command-line options:
+    - `--run-skipped`: Forces tests marked with `@unittest.skip` or `@unittest.skipIf` to run.
+    - `--only-skipped`: Runs only tests that are marked as skipped and forces them to run.
 
 Execution Flow:
     1. Parse and validate command-line arguments.
