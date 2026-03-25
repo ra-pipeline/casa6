@@ -305,6 +305,8 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 #print(f'#######---- Function remove_freq_dep_pb  took {(t1-t0)}s')
 
             self.cube2tt(immod, suffixes=suffixes)
+        ###Align the majorCnt
+        self.mfsImager.majorCnt=self.majorCnt
         #time2 = time.time()
         #print(f"MAKE RESidual time, core={time1-time0} s, cube2tt={time2-time1}")
 

@@ -5,11 +5,10 @@ Generates HTML weblogs for CASA regression and unit test results.
 Provides the Weblog class for formatting, styling, and outputting test summaries, tables, and details as interactive HTML reports.
 """
 
+import datetime
 import os
-import logging
 import re
-
-logging.debug("Importing CASAtools")
+import socket
 import casatools
 
 tb = casatools.table()
@@ -39,14 +38,40 @@ class Weblog:
         self.taskname = taskname
         self.test_counter = 1
         self.total_runtime = 0
+        self.collective_runtime = 0
+        self.count = 0
         self.all_passed = True
-        # self.html = open("test_{}_weblog.html".format(self.taskname.lower()), 'w')
 
-    # def __enter__(self):
-    #    return self
+    def generate_pytest_xml(self, testname, dictionary):
+        """
+        Generates a pytest style XML report for the given test results.
+        The XML file is named "test_<test>_pytest.xml".
+        """
+        with open("{}_pytest.xml".format(testname.lower().replace(" ", "_")), 'w') as junitxml_file:
+            junitxml_file.write('<?xml version="1.0" encoding="utf-8"?>' + '\n')
+            self.collective_runtime = 0
+            self.count = 0
+            self.failed = 0
+            self.timestamp = datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S.%f')
+            self.hostname = socket.gethostname()
 
-    # def __exit__(self, *args):
-    #    self.html.close()
+            for key, value in dictionary.items():
+                self.collective_runtime += value['runtime']
+                if value['status'] == False:
+                    self.failed += 1
+                self.count += 1
+            junitxml_file.write('<testsuites name="pytest tests">' + '\n')
+            junitxml_file.write('<testsuite name="\'{}\'" errors="0" failures="{}" skipped="0" tests="{}" time="{}" timestamp="{}" hostname="{}">'.format(
+                testname.lower().replace(" ", "_"), self.failed, self.count, self.collective_runtime, self.timestamp, self.hostname) + '\n')
+            for key, value in dictionary.items():
+                junitxml_file.write('  <testcase classname="{}" name="{}" time="{}">'.format(testname.lower().replace(" ", "_"), key, value['runtime']) + '\n')
+                if value['status'] == False:
+                    junitxml_file.write('    <failure message="Test {} failed">'.format(key) + '\n')
+                    junitxml_file.write('      Test {} failed.'.format(key) + '\n')
+                    junitxml_file.write('    </failure>' + '\n')
+                junitxml_file.write('  </testcase>' + '\n')
+            junitxml_file.write('</testsuite>' + '\n')
+            junitxml_file.write('</testsuites>' + '\n')
 
     def generate_header(self, testname):
         """
@@ -329,17 +354,11 @@ class Weblog:
         self.all_passed = True
         for key, value in dictionary.items():
             if not show_passed:
-                if dictionary[key]["status"] == True:
+                if value['status'] == True:
                     continue
             self.all_passed = False
-            Weblog(self.taskname, self.localdict).generate_table_row(
-                str(self.test_counter),
-                str(key),
-                dictionary[key]["description"],
-                dictionary[key]["runtime"],
-                "tg-ck9b" if dictionary[key]["status"] == True else "tg-r50r",
-            )
-            self.total_runtime += dictionary[key]["runtime"]
+            Weblog(self.taskname, self.localdict).generate_table_row(str(self.test_counter), str(key), value['description'],  value['runtime'], "tg-ck9b" if value['status'] == True else "tg-r50r" )
+            self.total_runtime += value['runtime']
             self.test_counter += 1
         Weblog(self.taskname, self.localdict).generate_table_row(
             str(self.test_counter),
@@ -368,25 +387,15 @@ class Weblog:
         """
         for key, value in dictionary.items():
             if not show_passed:
-                if dictionary[key]["status"] == True:
+                if value['status'] == True:
                     continue
-            Weblog(self.taskname, self.localdict).generate_summary_box_intro(
-                dictionary, key, show_passed
-            )
-            Weblog(self.taskname, self.localdict).write_inline_list(
-                dictionary[key]["taskcall"]
-            )
-            Weblog(self.taskname, self.localdict).add_miscellaneous_info(
-                dictionary[key]
-            )
-            with open(
-                "test_{}_weblog.html".format(self.taskname.lower()), "a+"
-            ) as self.html:
-                self.html.write(
-                    "<p><b>Re-Run:</b> {}</p>".format(dictionary[key]["rerun"]) + "\n"
-                )
-                self.html.write("</div>" + "\n")
-                self.html.write("</div>" + "\n")
+            Weblog(self.taskname, self.localdict).generate_summary_box_intro(dictionary, key, show_passed)
+            Weblog(self.taskname, self.localdict).write_inline_list( value['taskcall'] )
+            Weblog(self.taskname, self.localdict).add_miscellaneous_info(value)
+            with open("test_{}_weblog.html".format(self.taskname.lower()), 'a+') as self.html:
+                self.html.write('<p><b>Re-Run:</b> {}</p>'.format(value['rerun'])+ '\n')
+                self.html.write('</div>' + '\n')
+                self.html.write('</div>' + '\n')
 
     def generate_summary_box_intro(self, dictionary, key, show_passed):
         """
@@ -522,24 +531,11 @@ class Weblog:
                         + "\n"
                     )
 
-    def generate_weblog(self, show_passed):
-        """
-        Generate the complete weblog HTML for the test results.
-
-        Args:
-            show_passed (bool): Whether to include passed tests in the weblog.
-        """
-        logging.debug("Generating Weblog: {}".format(self.taskname))
-        Weblog(self.taskname, self.localdict).generate_header(
-            "Test {}".format(self.taskname)
-        )
-        Weblog(self.taskname, self.localdict).generate_status_table_style(
-            self.localdict
-        )
-        Weblog(self.taskname, self.localdict).generate_status_table(
-            self.localdict, show_passed
-        )
-        Weblog(self.taskname, self.localdict).generate_summary_box(
-            self.localdict, show_passed
-        )
+    def generate_weblog(self,show_passed):
+        #print("Generating Weblog: {}".format(self.taskname))
+        Weblog(self.taskname, self.localdict).generate_header("Test {}".format(self.taskname))
+        Weblog(self.taskname, self.localdict).generate_status_table_style(self.localdict)
+        Weblog(self.taskname, self.localdict).generate_status_table(self.localdict, show_passed)
+        Weblog(self.taskname, self.localdict).generate_summary_box(self.localdict, show_passed)
         Weblog(self.taskname, self.localdict).generate_tail(self.localdict)
+        Weblog(self.taskname, self.localdict).generate_pytest_xml("Test {}".format(self.taskname), self.localdict)
