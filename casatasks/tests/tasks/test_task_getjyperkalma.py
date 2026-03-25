@@ -21,6 +21,8 @@ class TestGetJyPerKALMA(unittest.TestCase):
     URL_BACKUP1 = "https://wrong.backup1.url/jy"
     # Same as valid env url
     URL_BACKUP2 = "https://asa.alma.cl/science/jy-kelvins"
+    error_message = "expected error"
+    fake_response = f'{{"success": false, "error": "{error_message}"}}'
 
     @classmethod
     def setUpClass(cls):
@@ -99,10 +101,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL is set and must be used.
         """
 
-        error_message = "expected error"
-        fake_response = '{"success": false, "error": "%s"}' % error_message
-
-        mock_retrieve.return_value = fake_response
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -124,10 +123,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL and backup host are set, must use first one.
         """
 
-        error_message = "expected error"
-        fake_response = '{"success": false, "error": "%s"}' % error_message
-
-        mock_retrieve.return_value = fake_response
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -143,15 +139,13 @@ class TestGetJyPerKALMA(unittest.TestCase):
     @patch("casatasks.private.jyperk.casalog.post")
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_jyperk_NO_env_var_backup_OK(self, mock_retrieve, mock_casalog):
-        """Test that web API error raises RuntimeError.
+        """
+        Test that web API error raises RuntimeError.
         JYPERKDB_URL is empty, but backup hosts is set.
         Check that it proceeds with backup host.
         """
 
-        error_message = "expected error"
-        fake_response = '{"success": false, "error": "%s"}' % error_message
-
-        mock_retrieve.return_value = fake_response
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -180,12 +174,11 @@ class TestGetJyPerKALMA(unittest.TestCase):
     @patch("casatasks.private.jyperk.casalog.post")
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_getjyperkalma_all_failed(self, mock_retrieve, mock_casalog):
-        """Test to check all failed situation."""
+        """
+        Test to check all failed situation.
+        """
 
-        error_message = "expected error"
-        fake_response = '{"success": false, "error": "%s"}' % error_message
-        # return the JSON string directly
-        mock_retrieve.return_value = fake_response
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -210,10 +203,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL fails, proceed with backup host.
         """
 
-        error_message = "expected error"
-        fake_response = '{"success": false, "error": "%s"}' % error_message
-        # return the JSON string directly
-        mock_retrieve.return_value = fake_response
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
