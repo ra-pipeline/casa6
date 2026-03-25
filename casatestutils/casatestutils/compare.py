@@ -4,7 +4,6 @@ CASA Table and File Comparison Utilities
 This script provides functions for comparing CASA tables, calibration tables, files, directories, and pixel values.
 It is intended for use in regression and unit tests to validate the correctness of CASA task outputs.
 """
-
 import logging
 import sys
 import filecmp
@@ -16,7 +15,6 @@ import math
 
 logging.debug("Importing CASAtools")
 import casatools
-
 _tb = casatools.table()
 _tb2 = casatools.table()
 tb_local = casatools.table()
@@ -24,13 +22,13 @@ tb_local2 = casatools.table()
 ms_local = casatools.ms()
 image_local = casatools.image()
 
-# ignore_subversion = shutil.ignore_patterns('.svn')
+#ignore_subversion = shutil.ignore_patterns('.svn')
 ################        ##################
 ################        ##################
 ################        ##################
 
 
-# class TableCacheValidator(object):
+#class TableCacheValidator(object):
 #    def __init__(self):
 #        self.original_cache = get_table_cache()
 #
@@ -39,7 +37,7 @@ image_local = casatools.image()
 #        #print 'original {} current {}'.format(self.original_cache, cache)
 #        return len(cache) == 0 or cache == self.original_cache
 
-# class DictDiffer(object):
+#class DictDiffer(object):
 #    """
 #    Calculate the difference between two dictionaries as:
 #    (1) items added
@@ -55,13 +53,14 @@ image_local = casatools.image()
 #        self.set_current, self.set_past = set(current_dict.keys()), set(past_dict.keys())
 #        self.intersect = self.set_current.intersection(self.set_past)
 #    def added(self):
-#        return self.set_current - self.intersect
+#        return self.set_current - self.intersect 
 #    def removed(self):
-#        return self.set_past - self.intersect
+#        return self.set_past - self.intersect 
 #    def changed(self):
-#        return set(o for o in self.intersect if self.past_dict[o] != self.current_dict[o])
+#        return set(o for o in self.intersect if self.past_dict[o] != self.current_dict[o])            
 #    def unchanged(self):
 #        return set(o for o in self.intersect if self.past_dict[o] == self.current_dict[o])
+
 
 
 ################        ##################
@@ -70,31 +69,17 @@ image_local = casatools.image()
 
 
 def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
-    """
-    Compare a variable column in two CASA tables within a specified tolerance.
-
-    Args:
-        referencetab (str): Path to the reference CASA table.
-        testtab (str): Path to the test CASA table.
-        varcol (str): Name of the variable column to compare.
-        tolerance (float, optional): Allowed difference between values. Default is 0.0 (exact match).
-
-    Returns:
-        bool: True if the variable column matches within tolerance, False otherwise.
-    """
-    # Originally: compVarColTables(referencetab, testtab, varcol, tolerance=0.)
-    # compare_CASA_variable_cols - Compare a variable column of two CASA tables.
-    #    @param referencetab  --> a reference table
-    #    @param testtab       --> a table to verify
-    #    @param varcol        --> the name of a variable column (str)
-    #    @param tolerance     --> Tolerance
-    #    @return: True if reference tab == test table else False
-    logging.info("Comparing Column: %s within %s and %s", varcol, referencetab, testtab)
-    logging.debug(
-        "Executing: compare_CASA_variable_cols(referencetab={},testtab={}, varcol={}, tolerance={})".format(
-            referencetab, testtab, varcol, tolerance
-        )
-    )
+    '''
+    originally: compVarColTables(referencetab, testtab, varcol, tolerance=0.)
+    compare_CASA_variable_cols - Compare a variable column of two CASA tables.
+       @param referencetab  --> a reference table
+       @param testtab       --> a table to verify
+       @param varcol        --> the name of a variable column (str)
+       @param tolerance     --> Tolerance
+       @return: True if reference tab == test table else False
+    '''
+    logging.info("Comparing Column: {} within {} and {}".format(varcol,referencetab, testtab))
+    logging.debug("Executing: compare_CASA_variable_cols(referencetab={},testtab={}, varcol={}, tolerance={})".format(referencetab, testtab, varcol, tolerance))
     retval = True
 
     _tb.open(referencetab)
@@ -106,43 +91,24 @@ def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
         try:
             # First check
             if _tb.nrows() != _tb2.nrows():
-                # print('Length of %s differ from %s, %s!=%s'%(referencetab,testtab,len(rk),len(tk)))
-                logging.error(
-                    "Length of {} differ from {}, {} != {}".format(
-                        referencetab, testtab, _tb.nrows(), _tb2.nrows()
-                    )
-                )
+                #print('Length of %s differ from %s, %s!=%s'%(referencetab,testtab,len(rk),len(tk)))
+                logging.error('Length of {} differ from {}, {} != {}'.format(referencetab,testtab,_tb.nrows(),_tb2.nrows()))
                 retval = False
             else:
                 for therow in range(_tb.nrows()):
-                    rdata = _tb.getcell(col, therow)
-                    tdata = _tb2.getcell(col, therow)
-                    if not rdata.all() == tdata.all():
-                        if tolerance > 0.0:
-                            differs = False
-                            for j in range(0, len(rdata)):
-                                if (isinstance(rdata[j], float)) or (
-                                    isinstance(rdata[j], int)
-                                ):
-                                    if abs(rdata[j] - tdata[j]) > tolerance * abs(
-                                        rdata[j] + tdata[j]
-                                    ):
-                                        #                                        print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
-                                        #                                        print(therow, j)
-                                        #                                        print(rdata[j])
-                                        #                                        print(tdata[j])
+                    rdata = _tb.getcell(col,therow)
+                    tdata = _tb2.getcell(col,therow)
+                    if not rdata.all()==tdata.all():
+                        if (tolerance>0.):
+                            differs=False
+                            for j in range(0,len(rdata)):
+                                if ((isinstance(rdata[j],float)) or (isinstance(rdata[j],int))):
+                                    if (abs(rdata[j]-tdata[j]) > tolerance*abs(rdata[j]+tdata[j])):
+#                                        print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
+#                                        print(therow, j)
+#                                        print(rdata[j])
+#                                        print(tdata[j])
                                         differs = True
-                                elif (isinstance(rdata[j], list)) or (
-                                    isinstance(rdata[j], np.ndarray)
-                                ):
-                                    for k in range(0, len(rdata[j])):
-                                        if abs(
-                                            rdata[j][k] - tdata[j][k]
-                                        ) > tolerance * abs(rdata[j][k] + tdata[j][k]):
-                                            #                                            print('Column ', col,' differs in tables ', referencetab, ' and ', testtab)
-                                            #                                            print(therow, j, k)
-                                            #                                            print(rdata[j][k])
-                                            #                                            print(tdata[j][k])
                                 elif (isinstance(rdata[j],list)) or (isinstance(rdata[j],numpy.ndarray)):
                                     for k in range(0,len(rdata[j])):
                                         if (abs(rdata[j][k]-tdata[j][k]) > tolerance*abs(rdata[j][k]+tdata[j][k])):
@@ -152,23 +118,12 @@ def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
 #                                            print(tdata[j][k])
                                             differs = True
                                 if differs:
-                                    print(
-                                        "ERROR: Column %s of %s and %s do not agree within tolerance %s"
-                                        % (
-                                            col,
-                                            referencetab,
-                                            testtab,
-                                            tolerance,
-                                        )
-                                    )
+                                    print('ERROR: Column %s of %s and %s do not agree within tolerance %s'%(col,referencetab, testtab, tolerance))
                                     retval = False
                                     break
                         else:
-                            print(
-                                "ERROR: Column %s of %s and %s do not agree."
-                                % (col, referencetab, testtab)
-                            )
-                            print("ERROR: First row to differ is row=%s" % therow)
+                            print('ERROR: Column %s of %s and %s do not agree.'%(col,referencetab, testtab))
+                            print('ERROR: First row to differ is row=%s'%therow)
                             retval = False
                             break
         finally:
@@ -176,12 +131,12 @@ def compare_CASA_var_col_tables(referencetab, testtab, varcol, tolerance=0.0):
             _tb2.close()
 
     else:
-        print("Columns are not varcolumns.")
+        print('Columns are not varcolumns.')
         retval = False
 
     if retval:
-        print("Column %s of %s and %s agree" % (col, referencetab, testtab))
-
+        print('Column %s of %s and %s agree'%(col,referencetab, testtab))
+        
     return retval
 
 def phasediffabsdeg(c1, c2):
@@ -244,18 +199,7 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
 
     '''
     logging.info("Comparing {} to {}".format(referencetab, testtab))
-    logging.debug(
-        "Executing: compare_CASA_tables(referencetab = {}, testtab = {}, excludecols = {}, tolerance={}, mode={}, startrow = {}, nrow = {}, rowincr = {})".format(
-            referencetab,
-            testtab,
-            excludecols,
-            tolerance,
-            mode,
-            startrow,
-            nrow,
-            rowincr,
-        )
-    )
+    logging.debug("Executing: compare_CASA_tables(referencetab = {}, testtab = {}, excludecols = {}, tolerance={}, mode={}, startrow = {}, nrow = {}, rowincr = {})".format(referencetab, testtab, excludecols, tolerance, mode, startrow, nrow , rowincr))
 
     if excludecols is None:
         excludecols = []
@@ -264,14 +208,12 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
         raise TypeError("excludecols must be a list")
     if referencetab.endswith(".cal") or testtab.endswith(".cal"):
         logging.warning("WARNING: Will compare caltables using compare_caltables")
-        return compare_caltables(
-            referencetab, testtab, cols=excludecols, rtol=8e-7, atol=1e-8
-        )
+        return compare_caltables(referencetab, testtab, cols= excludecols, rtol=8e-7, atol=1e-8)
     ##### Begin: Tempory Fix
     if len(excludecols) == 0:
         excludecols = ["FLAG_CATEGORY"]
     else:
-        excludecols.append("FLAG_CATEGORY")
+        excludecols.append('FLAG_CATEGORY')
     """
     #TODO: Fix Error in checking FLAG_CATEGORY
         _tb.getcol("FLAG_CATEGORY")
@@ -298,26 +240,14 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
     cnames2 = tb_local2.colnames()
 
     if sorted(cnames) != sorted(cnames2):
-        logging.debug(
-            "Available columns in Reference Table {}: {}".format(referencetab, cnames)
-        )
-        logging.debug("Available columns in Test Table{}: {}".format(testtab, cnames2))
+        logging.debug("Available columns in Reference Table {}: {}".format(referencetab,cnames))
+        logging.debug("Available columns in Test Table{}: {}".format(testtab,cnames2))
         return False
     for excludecol in excludecols:
         if (excludecol not in cnames) and (excludecol not in cnames2):
-            logging.warning(
-                "Column {} Not in {} or {}. Will Continue without Checking against this column".format(
-                    excludecol, referencetab, testtab
-                )
-            )
-            logging.debug(
-                "Available columns in Reference Table {}: {}".format(
-                    referencetab, cnames
-                )
-            )
-            logging.debug(
-                "Available columns in Test Table{}: {}".format(testtab, cnames2)
-            )
+            logging.warning("Column {} Not in {} or {}. Will Continue without Checking against this column".format(excludecol,referencetab,testtab))
+            logging.debug("Available columns in Reference Table {}: {}".format(referencetab,cnames))
+            logging.debug("Available columns in Test Table{}: {}".format(testtab,cnames2))
     try:
         for c in cnames:
             if c in excludecols:
@@ -330,7 +260,7 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                 a = tb_local.getcol(c,startrow=startrow,nrow=nrow,rowincr=rowincr)
             except:
                 rval = False
-                print("Error accessing column ", c, " in table ", referencetab)
+                print('Error accessing column ', c, ' in table ', referencetab)
                 print(sys.exc_info()[0])
                 break
 
@@ -339,19 +269,12 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                 b = tb_local2.getcol(c,startrow=startrow,nrow=nrow,rowincr=rowincr)
             except:
                 rval = False
-                print("Error accessing column ", c, " in table ", testtab)
+                print('Error accessing column ', c, ' in table ', testtab)
                 print(sys.exc_info()[0])
                 break
 
-            if not (len(a) == len(b)):
-                print(
-                    "Column ",
-                    c,
-                    " has different length in tables ",
-                    referencetab,
-                    " and ",
-                    testtab,
-                )
+            if not (len(a)==len(b)):
+                print('Column ',c,' has different length in tables ', referencetab, ' and ', testtab)
                 print(a)
                 print(b)
                 rval = False
@@ -382,22 +305,16 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                 rval = math.isclose(a[i], b[i], abs_tol=abs_tol)
                                 differs = True
                                 break
-                        elif isinstance(a[i], str) or isinstance(a[i], numpy.bool_):
-                            if not (a[i] == b[i]):
+                        elif (isinstance(a[i],str) or isinstance(a[i],numpy.bool_)):
+                            if not (a[i]==b[i]):
                                 print("Column " + c + " differs")
                                 print("Row=" + str(i))
                                 print("Reference file value: " + str(a[i]))
                                 print("Input file value: " + str(b[i]))
-                                if mode == "percentage":
-                                    print(
-                                        "tolerance in % should be "
-                                        + str(100 * abs(a[i] - b[i]) / abs(a[i]))
-                                    )
+                                if (mode=="percentage"):   
+                                    print("tolerance in % should be " + str(100*abs(a[i]-b[i])/abs(a[i])))
                                 else:
-                                    print(
-                                        "absolute tolerance should be "
-                                        + str(abs(a[i] - b[i]))
-                                    )
+                                    print("absolute tolerance should be " + str(abs(a[i]-b[i])))
                                 differs = True
                                 rval = False
                                 break
@@ -407,24 +324,11 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                 if ((isinstance(a[i][j],float)) or (isinstance(a[i][j],int))):
                                     if not math.isclose(a[i][j], b[i][j], rel_tol=rel_tol, abs_tol=abs_tol):
                                         print("Column " + c + " differs")
-                                        print(
-                                            "(Row,Element)=("
-                                            + str(j)
-                                            + ","
-                                            + str(i)
-                                            + ")"
-                                        )
+                                        print("(Row,Element)=(" + str(j) + "," + str(i) + ")")
                                         print("Reference file value: " + str(a[i][j]))
                                         print("Input file value: " + str(b[i][j]))
-                                        if mode == "percentage":
-                                            print(
-                                                "Tolerance in % should be "
-                                                + str(
-                                                    100
-                                                    * abs(a[i][j] - b[i][j])
-                                                    / abs(a[i][j])
-                                                )
-                                            )
+                                        if (mode=="percentage"):
+                                            print("Tolerance in % should be " + str(100*abs(a[i][j]-b[i][j])/abs(a[i][j])))
                                         else:
                                             print("Absolute tolerance should be " + str(abs(a[i][j]-b[i][j])))
                                         rval = math.isclose(a[i], b[i], rel_tol=rel_tol, abs_tol=abs_tol)
@@ -443,112 +347,59 @@ def compare_CASA_tables(referencetab, testtab, excludecols, tolerance=0.001, mod
                                         if ( ((mode=="phaseabsdeg") and (phasediffabsdeg(a[i][j][k],b[i][j][k]) > abs_tol)) \
                                                  or not math.isclose(a[i][j][k], b[i][j][k], rel_tol=rel_tol, abs_tol=abs_tol)):
                                             print("Column " + c + " differs")
-                                            print(
-                                                "(Row,Channel,Corr)=("
-                                                + str(k)
-                                                + ","
-                                                + str(j)
-                                                + ","
-                                                + str(i)
-                                                + ")"
-                                            )
-                                            print(
-                                                "Reference file value: "
-                                                + str(a[i][j][k])
-                                            )
-                                            print(
-                                                "Input file value: " + str(b[i][j][k])
-                                            )
-                                            if mode == "percentage":
-                                                print(
-                                                    "Tolerance in % should be "
-                                                    + str(
-                                                        100
-                                                        * abs(a[i][j][k] - b[i][j][k])
-                                                        / abs(a[i][j][k])
-                                                    )
-                                                )
-                                            elif mode == "absolute":
-                                                print(
-                                                    "Absolute tolerance should be "
-                                                    + str(abs(a[i][j][k] - b[i][j][k]))
-                                                )
-                                            elif mode == "phaseabsdeg":
-                                                print(
-                                                    "Phase tolerance in degrees should be "
-                                                    + str(
-                                                        phasediffabsdeg(
-                                                            a[i][j][k],
-                                                            b[i][j][k],
-                                                        )
-                                                    )
-                                                )
+                                            print("(Row,Channel,Corr)=(" + str(k) + "," + str(j) + "," + str(i) + ")")
+                                            print("Reference file value: " + str(a[i][j][k]))
+                                            print("Input file value: " + str(b[i][j][k]))
+                                            if (mode=="percentage"):
+                                                print("Tolerance in % should be " + str(100*abs(a[i][j][k]-b[i][j][k])/abs(a[i][j][k])))
+                                            elif (mode=="absolute"):
+                                                print("Absolute tolerance should be " + str(abs(a[i][j][k]-b[i][j][k])))
+                                            elif (mode=="phaseabsdeg"):
+                                                print("Phase tolerance in degrees should be " + str(phasediffabsdeg(a[i][j][k],b[i][j][k])))
                                             else:
-                                                print(
-                                                    "Unknown comparison mode: ",
-                                                    mode,
-                                                )
+                                                print("Unknown comparison mode: ",mode)
                                             differs = True
                                             rval = False
                                             break
                         else:
-                            print("Unknown data type: ", type(a[i]))
+                            print("Unknown data type: ",type(a[i]))
                             differs = True
                             rval = False
                             break
 
-                if not differs:
-                    print("Column " + c + " PASSED")
+                if not differs: print("Column " + c + " PASSED")
     finally:
         tb_local.close()
         tb_local2.close()
 
     return rval
 
-
-def compare_files(file1, file2, shallow=False):
-    """
-    Compare two files for equality.
-
-    Args:
-        file1 (str): Path to the reference file.
-        file2 (str): Path to the file to verify.
-        shallow (bool, optional): If True, files with identical os.stat() signatures are considered equal. If False, file contents are compared. Default is False.
-
-    Returns:
-        bool: True if files are equal, False otherwise.
-    """
+def compare_files( file1, file2, shallow=False):
+    '''
+    compare_files - Compare two Files.
+       @param file1       --> a reference file
+       @param file2       --> a file to verify
+       @param shallow     --> If shallow is true, files with identical os.stat() signatures are taken to be equal. Otherwise, the contents of the files are compared.
+       @return: True if file1 & file2 seem equal, False otherwise
+    '''
     logging.info("Comparing {} to {}".format(file1, file2))
-    logging.debug(
-        "Executing: compare_files(file1 = {}, file2 = {}, shallow = {})".format(
-            file1, file2, shallow
-        )
-    )
-    if sys.version_info > (3, 0):
+    logging.debug("Executing: compare_files(file1 = {}, file2 = {}, shallow = {})".format(file1, file2, shallow))
+    if sys.version_info > (3,0):
         filecmp.clear_cache()
     return filecmp.cmp(file1, file2, shallow=shallow)
 
-
-def compare_caltables(table1, table2, cols=None, rtol=8e-7, atol=1e-8):
-    """
-    Compare two CASA calibration tables for equality within specified tolerances.
-
-    Args:
-        table1 (str): Path to the reference calibration table.
-        table2 (str): Path to the calibration table to verify.
-        cols (list, optional): List of column names to compare. If None, all columns are compared.
-        rtol (float, optional): Relative tolerance parameter. Default is 8e-7.
-        atol (float, optional): Absolute tolerance parameter. Default is 1e-8.
-
-    Returns:
-        bool: True if tables match within tolerances, False otherwise.
-    """
+def compare_caltables( table1, table2, cols=None, rtol=8e-7, atol=1e-8):
+    '''
+    compare_caltables - Compare two caltables.
+       @param table1       --> a reference table
+       @param table2       --> a table to verify
+       @param cols         --> the name of cols to compare (list). Leave Blank For All
+       @param rtol         --> The relative tolerance parameter
+       @param atol         --> The absolute tolerance parameter
+       @return: True if table1 == table2 else False
+    '''
     logging.info("Comparing {} to {}".format(table1, table2))
-    logging.debug(
-        "Executing: compare_caltables(table1 = {}, table2 = {}, cols={}, rtol={}, atol={})".format(
-            table1, table2, cols, rtol, atol
-        )
-    )
+    logging.debug("Executing: compare_caltables(table1 = {}, table2 = {}, cols={}, rtol={}, atol={})".format(table1, table2, cols, rtol, atol))
     if cols is None:
         cols = []
     tableVal1 = {}
@@ -574,20 +425,18 @@ def compare_caltables(table1, table2, cols=None, rtol=8e-7, atol=1e-8):
         logging.debug("Column: {}, dtype: {}".format(col, tableVal1[col].dtype))
         try:
             if numpy.issubdtype(tableVal1[col].dtype, numpy.number):
-                truthDict[col] = numpy.isclose(
-                    tableVal1[col], tableVal2[col], rtol=rtol, atol=atol
-                )
+                truthDict[col] = numpy.isclose(tableVal1[col], tableVal2[col], rtol=rtol, atol=atol)
             else:
                 # Compare Non Numeric Types
-                truthDict[col] = numpy.array_equal(tableVal1[col], tableVal2[col])
+                truthDict[col] = numpy.array_equal(tableVal1[col],tableVal2[col])
         except:
-            print(col, "ERROR in determining the truth value")
-            # casalog.post(message=col+': ERROR in determining the truth value')
+            print(col, 'ERROR in determining the truth value')
+            #casalog.post(message=col+': ERROR in determining the truth value')
     if len(cols) == 0:
         truths = [[x, numpy.all(truthDict[x] == True)] for x in truthDict.keys()]
     else:
         truths = [[x, numpy.all(truthDict[x] == True)] for x in cols]
-    # Check that All Options are True
+    #Check that All Options are True
     for key in truthDict.keys():
         if isinstance(truthDict[key], bool):
             if not truthDict[key]:
@@ -597,25 +446,21 @@ def compare_caltables(table1, table2, cols=None, rtol=8e-7, atol=1e-8):
             if not numpy.all(truthDict[key]):
                 return False
         else:
-            logging.info("ERROR in finding truth value for Column: {}".format(key))
+            logging.info('ERROR in finding truth value for Column: {}'.format(key))
             return False
     return True
 
-
-def compare_dictionaries(dictionary1, dictionary2, skipkeys=None, rtol=8e-7, atol=1e-8):
-    """
-    Compare two Python dictionaries for equality, including nested structures and arrays.
-
-    Args:
-        dictionary1 (dict): The reference dictionary (assumed correct).
-        dictionary2 (dict): The dictionary to compare.
-        skipkeys (list, optional): List of keys to ignore during comparison.
-        rtol (float, optional): Relative tolerance for numerical comparisons. Default is 8e-7.
-        atol (float, optional): Absolute tolerance for numerical comparisons. Default is 1e-8.
-
-    Returns:
-        bool: True if dictionaries are equal, False otherwise.
-    """
+def compare_dictionaries(  dictionary1, dictionary2, skipkeys = None, rtol=8e-7, atol=1e-8):
+    '''
+    compare_dictionaries - compare two dictionaries
+       Dictionaries will fail when 1st instance of a failure
+       @param dictionary1  --> the dictionary which is assumed to be correct
+       @param dictionary2  --> the dictionary which is to be compared
+       @param skipkeys     --> list of keys which are to be ignored
+       @param rtol         --> The relative tolerance parameter
+       @param atol         --> The absolute tolerance parameter
+       @return: True if dictionary1 == dictionary2 else False
+    '''
     if skipkeys is None:
         skipkeys = []
     if not isinstance(skipkeys, list):
@@ -623,7 +468,7 @@ def compare_dictionaries(dictionary1, dictionary2, skipkeys=None, rtol=8e-7, ato
         raise TypeError("skipkeys must be a list")
     key_list_1 = sorted(list(dictionary1.keys()))
     key_list_2 = sorted(list(dictionary2.keys()))
-    # Checks if Keys are the same
+    #Checks if Keys are the same
     if key_list_1 != key_list_2:
         logging.debug("Keys Do Not Match")
         return False
@@ -631,81 +476,46 @@ def compare_dictionaries(dictionary1, dictionary2, skipkeys=None, rtol=8e-7, ato
         if key in skipkeys:
             continue
         # Compare Numpy Arrays
-        if isinstance(dictionary1[key], numpy.ndarray) and isinstance(
-            dictionary2[key], numpy.ndarray
-        ):
+        if isinstance(dictionary1[key], numpy.ndarray) and isinstance(dictionary2[key], numpy.ndarray):
             """
-            For finite values, isclose uses the following equation to test whether two floating point values are equivalent.
-            absolute(a - b) <= (atol + rtol * absolute(b))
+                For finite values, isclose uses the following equation to test whether two floating point values are equivalent.
+                absolute(a - b) <= (atol + rtol * absolute(b))
             """
-            if numpy.issubdtype(
-                dictionary1[key].dtype, numpy.number
-            ) and numpy.issubdtype(dictionary2[key].dtype, numpy.number):
-                if any(
-                    val == False
-                    for val in numpy.isclose(
-                        dictionary1[key],
-                        dictionary2[key],
-                        rtol=rtol,
-                        atol=atol,
-                        equal_nan=False,
-                    )
-                ):
-                    logging.info(
-                        "{0}:{1} != {0}:{2}".format(
-                            key, dictionary1[key], dictionary2[key]
-                        )
-                    )
+            if numpy.issubdtype(dictionary1[key].dtype, numpy.number) and numpy.issubdtype(dictionary2[key].dtype, numpy.number):
+                if any( val == False for val in numpy.isclose(dictionary1[key], dictionary2[key], rtol=rtol, atol=atol, equal_nan=False)):
+                    logging.info("{0}:{1} != {0}:{2}".format(key,dictionary1[key],dictionary2[key]))
                     return False
             else:
-                if any(
-                    val == False
-                    for val in numpy.array_equal(dictionary1[key], dictionary2[key])
-                ):
-                    logging.info(
-                        "{0}:{1} != {0}:{2}".format(
-                            key, dictionary1[key], dictionary2[key]
-                        )
-                    )
+                if any( val == False for val in numpy.array_equal(dictionary1[key], dictionary2[key])):
+                    logging.info("{0}:{1} != {0}:{2}".format(key,dictionary1[key],dictionary2[key]))
                     return False
         # Compare Strings
         elif isinstance(dictionary1[key], str) and isinstance(dictionary2[key], str):
-            if dictionary1[key] == dictionary2[key]:
+            if (dictionary1[key] == dictionary2[key]):
                 pass
             else:
-                logging.info(
-                    "{0}:{1} != {0}:{2}".format(key, dictionary1[key], dictionary2[key])
-                )
+                logging.info("{0}:{1} != {0}:{2}".format(key,dictionary1[key],dictionary2[key]))
                 return False
         # Compare lists
         elif isinstance(dictionary1[key], list) and isinstance(dictionary2[key], list):
             if dictionary1[key] != dictionary2[key]:
-                logging.info(
-                    "{0}:{1} != {0}:{2}".format(key, dictionary1[key], dictionary2[key])
-                )
+                logging.info("{0}:{1} != {0}:{2}".format(key,dictionary1[key],dictionary2[key]))
                 return False
         # Compare Numerics
-        elif isinstance(dictionary1[key], numbers.Number) and isinstance(
-            dictionary2[key], numbers.Number
-        ):
+        elif isinstance(dictionary1[key], numbers.Number) and isinstance(dictionary2[key], numbers.Number):
             """
             rel_tol is the relative tolerance :  it is the maximum allowed difference between a and b, relative to the larger absolute value of a or b.
             For example, to set a tolerance of 5%, pass rel_tol=0.05. The default tolerance is 1e-09, which assures that the two values are the same within about 9 decimal digits. rel_tol must be greater than zero.
             abs_tol is the minimum absolute tolerance : useful for comparisons near zero. abs_tol must be at least zero.
             If no errors occur, the result will be: abs(a-b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol).
             """
-            if not numpy.isclose(
-                dictionary1[key], dictionary2[key], rtol=rtol, atol=atol
-            ):
-                logging.info(
-                    "{0}:{1} != {0}:{2}".format(key, dictionary1[key], dictionary2[key])
-                )
+            if not numpy.isclose(dictionary1[key],dictionary2[key],rtol = rtol, atol=atol):
+                logging.info("{0}:{1} != {0}:{2}".format(key,dictionary1[key],dictionary2[key]))
                 return False
         elif isinstance(dictionary1[key], dict) and isinstance(dictionary2[key], dict):
             # Recursively compare dicts inside this dict
-            res = compare_dictionaries(
-                dictionary1[key], dictionary2[key], skipkeys, rtol, atol
-            )
+            res = compare_dictionaries(dictionary1[key], dictionary2[key], skipkeys,
+                                       rtol, atol)
             if not res:
                 return res
         else:
@@ -713,37 +523,27 @@ def compare_dictionaries(dictionary1, dictionary2, skipkeys=None, rtol=8e-7, ato
                 if dictionary1[key] != dictionary2[key]:
                     return False
             except:
-                logging.error(
-                    "Error in Comparing {0}:{1} != {0}:{2}".format(
-                        key, dictionary1[key], dictionary2[key]
-                    )
-                )
+                logging.error("Error in Comparing {0}:{1} != {0}:{2}".format(key,dictionary1[key],dictionary2[key]))
                 return False
     return True
 
-
-def compare_directories(directory1, directory2):
-    """
-    Compare the contents of two directories recursively.
-
-    Args:
-        directory1 (str): Path to the first directory.
-        directory2 (str): Path to the second directory.
-
-    Returns:
-        bool: True if directory trees are the same and there were no errors, False otherwise.
-    """
+def compare_directories(  directory1, directory2):
+    '''
+        Compare two directories recursively. Files in each directory are
+        assumed to be equal if their names and contents are equal.
+        @param directory1: First directory path
+        @param directory2: Second directory path
+        @return: True if the directory trees are the same and
+            there were no errors while accessing the directories or files,
+            False otherwise.
+    '''
     dirs_cmp = filecmp.dircmp(directory1, directory2)
-    if (
-        len(dirs_cmp.left_only) > 0
-        or len(dirs_cmp.right_only) > 0
-        or len(dirs_cmp.funny_files) > 0
-    ):
+    if len(dirs_cmp.left_only)>0 or len(dirs_cmp.right_only)>0 or \
+        len(dirs_cmp.funny_files)>0:
         return False
-    (_, mismatch, errors) = filecmp.cmpfiles(
-        directory1, directory2, dirs_cmp.common_files, shallow=False
-    )
-    if len(mismatch) > 0 or len(errors) > 0:
+    (_, mismatch, errors) =  filecmp.cmpfiles(
+        directory1, directory2, dirs_cmp.common_files, shallow=False)
+    if len(mismatch)>0 or len(errors)>0:
         return False
     for common_dir in dirs_cmp.common_dirs:
         new_directory1 = os.path.join(directory1, common_dir)
@@ -752,109 +552,89 @@ def compare_directories(directory1, directory2):
             return False
     return True
 
-
-def compare_pixel_value(imagename=None, refimage=None, loc=None):
-    """
-    Compare the value of a specific pixel or slice in two images.
-
-    Args:
-        imagename (str): Name of the image to compare.
-        refimage (str): Name of the reference image.
-        loc (str or tuple): Pixel index or slice to compare (e.g., "20,30,2:4").
-
-    Returns:
-        bool: True if the pixel values match at the provided index or slice, False otherwise.
-    """
+def compare_pixel_value( imagename=None, refimage=None, loc=None):
+    '''
+        Compare two images at a certain reference pixel
+        @param imagename: Name of the image to be compared to a reference image
+        @param refimage: Image to be compared against
+        @param loc: The slice or pixel index to compare between the two images
+        @return: True if the pixel values match at the provided index or slice. Returns False otherwise
+    '''
     if imagename != None and refimage != None:
         if isinstance(loc, str):
             _tb.open(imagename)
-            image1 = _tb.getcol("map")
+            image1 = _tb.getcol('map')
             _tb.close()
             _tb.open(refimage)
-            image2 = _tb.getcol("map")
+            image2 = _tb.getcol('map')
             _tb.close()
             index = []
-            to_slice = loc.split(",")
+            to_slice = loc.split(',')
             # get index from the string array
             for item in to_slice:
-                if ":" not in item:
+                if ':' not in item:
                     index.append(int(item))
                 else:
-                    item_split = item.split(":")
-                    index.append(slice(int(item_split[0]), int(item_split[1])))
+                    item_split = item.split(':')
+                    index.append(slice(int(item_split[0]),int(item_split[1])))
             selected_slice1 = image1[tuple(index)]
             selected_slice2 = image2[tuple(index)]
-            isequal = numpy.isclose(
-                selected_slice1, selected_slice2, rtol=1e-05, atol=1e-08
-            )
+            isequal = numpy.isclose(selected_slice1, selected_slice2, rtol=1e-05, atol=1e-08)
             return numpy.all(isequal == True)
         else:
-            logging.warning(
-                'Please give target location in string list format ("20,30,2:4")'
-            )
+            logging.warning('Please give target location in string list format ("20,30,2:4")')
     else:
-        logging.warning("Please provide both an image and reference image")
+        logging.warning('Please provide both an image and reference image')
 
-
-def compare_pixel_mask(maskname="", refmask=None, refval=None, loc=None):
-    """
-    Compare mask values in a mask file to a reference mask or value.
-
-    Args:
-        maskname (str): Name of the mask file to compare.
-        refmask (str, optional): Reference mask image to compare against.
-        refval (int, float, or bool, optional): Reference value to compare selected pixels to.
-        loc (str or tuple, optional): Index or slice of the mask image to compare.
-
-    Returns:
-        bool: True if the refmask and mask file are identical, or if the selected slice matches the reference value. False otherwise.
-    """
+def compare_pixel_mask( maskname='', refmask=None, refval=None, loc=None):
+    '''
+        Compare to masks or mask values to a reference value
+        @param maskname: The name of the maskfile to compare to either a reference mask file or value
+        @param refmask: The reference mask image to be compared to
+        @param refval: The reference value to compare the selected pixel(s) of the maskfile to
+        @param loc: The index or slice of the mask image to compare to a refvalue.
+        @return: True if the refmask and mask file are identical or if the selected slice of the mask file matches the refval
+    '''
     if os.path.exists(maskname):
         if refmask == None and refval == None:
-            logging.warning("Please select a mask or region to use for comparison")
+            logging.warning('Please select a mask or region to use for comparison')
         elif refmask != None and refval == None:
             # if comparing a refmask compare the values in the table
             if os.path.exists(refmask):
                 _tb.open(maskname)
-                mask1 = _tb.getcol("PagedArray")
+                mask1 = _tb.getcol('PagedArray')
                 _tb.close()
                 _tb.open(refmask)
-                mask2 = _tb.getcol("PagedArray")
+                mask2 = _tb.getcol('PagedArray')
                 _tb.close()
                 return numpy.all(mask1 == mask2)
             else:
-                logging.warning("Invalid refmask file name")
+                logging.warning('Invalid refmask file name')
         elif refmask == None and refval != None:
             # If using a reference value compare the value/shape to the selected slice
             if isinstance(loc, str):
                 _tb.open(maskname)
-                image = _tb.getcol("PagedArray")
+                image = _tb.getcol('PagedArray')
                 _tb.close()
                 index = []
-                to_slice = loc.split(",")
+                to_slice = loc.split(',')
                 # get index from the string array
                 for item in to_slice:
-                    if ":" not in item:
+                    if ':' not in item:
                         index.append(int(item))
                     else:
-                        item_split = item.split(":")
-                        index.append(slice(int(item_split[0]), int(item_split[1])))
+                        item_split = item.split(':')
+                        index.append(slice(int(item_split[0]),int(item_split[1])))
                 selected_slice = image[tuple(index)]
                 # return false if the shapes don't match up
                 if numpy.shape(selected_slice) != numpy.shape(refval):
-                    logging.warning(
-                        "Please check that the shape of the reference and selected slice are the same"
-                    )
+                    logging.warning('Please check that the shape of the reference and selected slice are the same')
                     return False
                 isequal = numpy.all(selected_slice == refval)
                 return isequal
             else:
-                logging.warning(
-                    'Please give target location in string list format ("20,30,2:4")'
-                )
+                logging.warning('Please give target location in string list format ("20,30,2:4")')
         else:
-            logging.warning(
-                "Please provide only a referance value or reference mask, not both"
-            )
+            logging.warning('Please provide only a referance value or reference mask, not both')
     else:
-        logging.warning("Invalid mask file name")
+        logging.warning('Invalid mask file name')
