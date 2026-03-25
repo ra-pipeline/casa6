@@ -50,7 +50,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
             shutil.rmtree(self.caltable)
 
     @classmethod
-    def _load_jyperkdb_responses(self, test_data):
+    def _load_jyperkdb_responses(cls, test_data):
         responses = {}
         with open(test_data) as f:
             reader = csv.reader(f, delimiter='\t')
