@@ -19,8 +19,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
     jyperk_factor_csv = os.path.join(datapath, 'jyperk_factor.csv')
     INVALID_URL_ENV = "https://invalid-host-for-test.example/jy"
     URL_BACKUP1 = "https://wrong.backup1.url/jy"
-    # Same as valid env url
-    URL_BACKUP2 = "https://asa.alma.cl/science/jy-kelvins"
+    URL_VALID_JAO = "https://asa.alma.cl/science/jy-kelvins"
     error_message = "expected error"
     fake_response = f'{{"success": false, "error": "{error_message}"}}'
 
@@ -91,9 +90,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         self.assertEqual(cm.exception.args[0], 
                          'No valid Jy/K factors found for this MS')
 
-    @patch.dict(os.environ, {
-        "JYPERKDB_URL": "https://asa.alma.cl/science/jy-kelvins"
-    })
+    @patch.dict(os.environ, {"JYPERKDB_URL": URL_VALID_JAO})
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_jyperk_env_var_OK(self, mock_retrieve):
         """
@@ -111,11 +108,9 @@ class TestGetJyPerKALMA(unittest.TestCase):
                           caltable=self.caltable,)
 
         self.assertTrue(mock_retrieve.called)
-        self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.URL_BACKUP2))
+        self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.URL_VALID_JAO))
 
-    @patch.dict(os.environ, {
-        "JYPERKDB_URL": "https://asa.alma.cl/science/jy-kelvins"
-    })
+    @patch.dict(os.environ, {"JYPERKDB_URL": URL_VALID_JAO})
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_jyperk_env_var_OK_backup_OK(self, mock_retrieve):
         """
@@ -132,10 +127,9 @@ class TestGetJyPerKALMA(unittest.TestCase):
             getjyperkalma(vis=self.vis, caltable=self.caltable,
                           backup_hosts=[self.URL_BACKUP1])
 
-        self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.URL_BACKUP2))
+        self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.URL_VALID_JAO))
 
-    @patch.dict(os.environ, {
-        "JYPERKDB_URL": " "})
+    @patch.dict(os.environ, {"JYPERKDB_URL": " "})
     @patch("casatasks.private.jyperk.casalog.post")
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_jyperk_NO_env_var_backup_OK(self, mock_retrieve, mock_casalog):
@@ -167,10 +161,9 @@ class TestGetJyPerKALMA(unittest.TestCase):
             )
         )
         self.assertTrue(mock_retrieve.call_count == 1)
-        self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.URL_BACKUP2))
+        self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.URL_VALID_JAO))
 
-    @patch.dict(os.environ, {
-        "JYPERKDB_URL": "https://invalid-host-for-test.example/jy"})
+    @patch.dict(os.environ, {"JYPERKDB_URL": INVALID_URL_ENV})
     @patch("casatasks.private.jyperk.casalog.post")
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_getjyperkalma_all_failed(self, mock_retrieve, mock_casalog):
@@ -195,8 +188,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
             )
         )
 
-    @patch.dict(os.environ, {
-        "JYPERKDB_URL": "https://invalid-host-for-test.example/jy"})
+    @patch.dict(os.environ, {"JYPERKDB_URL": INVALID_URL_ENV})
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_getjyperkalma_env_var_NG_backup_called(self, mock_retrieve):
         """
@@ -211,14 +203,12 @@ class TestGetJyPerKALMA(unittest.TestCase):
         ):
             getjyperkalma(vis=self.vis,
                           caltable=self.caltable,
-                          backup_hosts=[self.URL_BACKUP2])
+                          backup_hosts=[self.URL_VALID_JAO])
         self.assertTrue(mock_retrieve.call_count == 2)
         self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.INVALID_URL_ENV))
-        self.assertTrue(mock_retrieve.mock_calls[1].startswith(self.URL_BACKUP2))
+        self.assertTrue(mock_retrieve.mock_calls[1].startswith(self.URL_VALID_JAO))
 
-    @patch.dict(os.environ, {
-        "JYPERKDB_URL": "https://invalid-host-for-test.example/jy"
-    })
+    @patch.dict(os.environ, {"JYPERKDB_URL": INVALID_URL_ENV})
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
     def test_getjyperkalma_env_var_NG_backup2_success(self, mock_retrieve):
         """
@@ -234,7 +224,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
                 return '{"success": false, "error": "env failed"}'
             elif url.startswith(self.URL_BACKUP1):
                 return '{"success": false, "error": "backup1 failed"}'
-            elif url.startswith(self.URL_BACKUP2):
+            elif url.startswith(self.URL_VALID_JAO):
                 return responses[url]
             else:
                 raise ValueError(f"Unexpected URL: {url}")
@@ -242,7 +232,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         mock_retrieve.side_effect = get_response
 
         getjyperkalma(vis=self.vis, caltable=self.caltable,
-                      backup_hosts=[self.URL_BACKUP1, self.URL_BACKUP2])
+                      backup_hosts=[self.URL_BACKUP1, self.URL_VALID_JAO])
 
         reference_caltable = os.path.join(
                 datapath, 'jyperk_reference/web_api_with_asdm.cal')
@@ -254,7 +244,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         self.assertTrue(mock_retrieve.call_count == 3)
         self.assertTrue(mock_retrieve.mock_calls[0].startswith(self.INVALID_URL_ENV))
         self.assertTrue(mock_retrieve.mock_calls[1].startswith(self.URL_BACKUP1))
-        self.assertTrue(mock_retrieve.mock_calls[2].startswith(self.URL_BACKUP2))
+        self.assertTrue(mock_retrieve.mock_calls[2].startswith(self.URL_VALID_JAO))
 
 
 if __name__ == '__main__':
