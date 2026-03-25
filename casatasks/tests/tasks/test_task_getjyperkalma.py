@@ -112,7 +112,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
 
     @patch.dict(os.environ, {"JYPERKDB_URL": URL_VALID_JAO})
     @patch("casatasks.private.jyperk.JyPerKDatabaseClient._try_to_get_response")
-    def test_jyperk_env_var_OK_backup_OK(self, mock_retrieve):
+    def test_jyperk_env_var_OK_backup_available(self, mock_retrieve):
         """
         Test that web API error raises RuntimeError.
         JYPERKDB_URL and backup host are set, must use first one.
