@@ -1157,6 +1157,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         _ia.open(pbimage)
         _ia.maskhandler('set', '')
         _ia.calc(pixels=f"iif('{pbimage}'==0.0, 1.0, '{pbimage}')")
+        _ia.close()
         _ia.done()
 
 
