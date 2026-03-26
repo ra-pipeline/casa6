@@ -1309,7 +1309,7 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
 
         // TIME column of calibration table: mean of selected MAIN.TIME
         ScalarColumn<Double> timeCol(iterTable, "TIME");
-        refTime() = mean(timeCol.getColumn());
+        const auto timeList = timeCol.getColumn();
 
         // FIELD_ID column of calibration table
         currSpw() = msIter.spectralWindowId();
@@ -1324,7 +1324,6 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
         // INTERVAL column of calibration table: sum of selected MAIN.EXPOSURE
         ScalarColumn<Double> exposureCol(iterTable, "EXPOSURE");
         const auto exposure = exposureCol.getColumn();
-        interval_ = sum(exposure);
 
         // SCAN_NUMBER, OBSERVATION_ID columns of calibration table
         // Not computed/updated here
@@ -1353,6 +1352,8 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
         // ---- Initialize accumulators
         Matrix<Float> weightedMean(nCorr, nChannels, 0.0f);
         Matrix<Float> weightsSums(nCorr, nChannels, 0.0f);
+        std::vector<Double> validTimes;
+        std::vector<Double> validExposures;
         // ---- Compute weighted mean of valid data
         DataRealComponentAccessor dataAccessor(iterTable);
         for (std::remove_const<decltype(iterRows)>::type iterRow = 0; iterRow < iterRows ; iterRow++){
@@ -1362,6 +1363,10 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
             weightedMean += validData * rowExposure;
             MaskedArray<Float> validWeight(Matrix<Float>(validData.shape(), rowExposure), dataIsValid);
             weightsSums += validWeight;
+            if (anyTrue(dataIsValid)) {
+                validTimes.push_back(timeList[iterRow]);
+                validExposures.push_back(exposure[iterRow]);
+            }
         }
         const Matrix<Bool> weightsSumsIsNonZero = ( weightsSums != 0.0f );
         weightedMean /= MaskedArray<Float>(weightsSums,weightsSumsIsNonZero);
@@ -1373,6 +1378,15 @@ void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet 
           solveAllParOK().yzPlane(corr) = realParamIsValid.yzPlane(corr);  // not FLAG
           solveAllParErr().yzPlane(corr) = 0.1; // PARAMERR. TODO: this is tentative
           solveAllParSNR().yzPlane(corr) = 1.0; // SNR. TODO: this is tentative
+        }
+
+        // Update time and interval
+        if (validTimes.size() > 0) {
+            refTime() = std::accumulate(validTimes.begin(), validTimes.end(), 0.0) / validTimes.size();
+            interval_ = std::accumulate(validExposures.begin(), validExposures.end(), 0.0);
+        } else {
+            refTime() = mean(timeList);
+            interval_ = sum(exposure);
         }
 
         // WEIGHT column of calibration table
