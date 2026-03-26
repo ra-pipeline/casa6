@@ -823,11 +823,10 @@ The possible values are:
 table.endianformat (which defaults to big).
 \\The default is aipsrc.
 
-Normally the \texttt{copy} function only copies the table and does not
-create a new table tool object. The user can do that by opening the newly
-created table in the standard way. However, it is possible to get an
-object back by using \texttt{returnobject=True}. An object is always
-returned if the copy is made to a memory table.
+The \texttt{copy} function always returns a new table object
+if the copy operation is successful.
+The argument \texttt{returnobject} has no effect.
+An object is returned even if \texttt{returnobject=False}.
 </description>
 <input>
 
@@ -861,7 +860,7 @@ returned if the copy is made to a memory table.
      </param>
 
      <param name="returnobject" type="bool">
-     <description>Return a tool object for the new table</description>
+     <description>This parameter is **ignored**. A new table tool object is **always returned** if the copy operation is successful, regardless of the value of ``returnobject``.</description>
      <value>false</value>
      </param>
 

@@ -113,6 +113,10 @@ namespace asdm {
 			, "numChan"
 		
 			, "skyCouplingSpectrum"
+		
+			, "receiverGeneration"
+		
+			, "digitizerOffset"
 				
 	};
 	
@@ -128,7 +132,7 @@ namespace asdm {
     
     	 "antennaId" , "spectralWindowId" , "timeInterval" , "feedId" , "numReceptor" , "beamOffset" , "focusReference" , "polarizationTypes" , "polResponse" , "receptorAngle" , "receiverId" 
     	,
-    	 "feedNum" , "illumOffset" , "position" , "skyCoupling" , "numChan" , "skyCouplingSpectrum" 
+    	 "feedNum" , "illumOffset" , "position" , "skyCoupling" , "numChan" , "skyCouplingSpectrum" , "receiverGeneration" , "digitizerOffset" 
     
 	};
 	        			
@@ -879,6 +883,8 @@ FeedRow* FeedTable::lookup(Tag antennaId, Tag spectralWindowId, ArrayTimeInterva
 		oss << "<skyCoupling/>\n"; 
 		oss << "<numChan/>\n"; 
 		oss << "<skyCouplingSpectrum/>\n"; 
+		oss << "<receiverGeneration/>\n"; 
+		oss << "<digitizerOffset/>\n"; 
 		oss << "</Attributes>\n";		
 		oss << "</FeedTable>\n";
 
@@ -1028,6 +1034,10 @@ FeedRow* FeedTable::lookup(Tag antennaId, Tag spectralWindowId, ArrayTimeInterva
     attributesSeq.push_back("numChan") ; 
     	 
     attributesSeq.push_back("skyCouplingSpectrum") ; 
+    	 
+    attributesSeq.push_back("receiverGeneration") ; 
+    	 
+    attributesSeq.push_back("digitizerOffset") ; 
     	
      
     
