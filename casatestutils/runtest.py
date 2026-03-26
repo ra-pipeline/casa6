@@ -9,17 +9,8 @@ import socket
 import xml.etree.ElementTree as ET
 import signal
 
-default_timeout = 1800
+DEFAULT_TIMEOUT = 1800
 sys.path.insert(0,'')
-
-#### PYTEST IMPORT
-HAVE_PYTEST = True
-try:
-    import pytest
-except ImportError:
-    HAVE_PYTEST = False
-
-verbose = False
 
 # JIRA BRANCH TO CHECKOUT
 JIRA_BRANCH = None
@@ -30,6 +21,169 @@ DRY_RUN = False
 ########################################################################################################################
 ###########################################            Functions            ############################################
 ########################################################################################################################
+def write_conftest_runskipped(filepath):
+    """
+    Generates and writes a `conftest.py` file to the specified filepath. The generated
+    `conftest.py` file customizes pytest behavior to handle skipped tests in a specific way.
+    The `conftest.py` file includes:
+    - Custom pytest command-line options:
+        - `--run-skipped`: Forces tests marked with `@unittest.skip` or `@unittest.skipIf` to run.
+        - `--only-skipped`: Runs only tests that are marked as skipped and forces them to run.
+    - Overrides for `unittest.skip`, `unittest.skipIf`, and `unittest.skipUnless` decorators to
+    prevent them from skipping tests, while marking the tests as originally skipped.
+    - A pytest hook to modify the test collection process:
+        - Removes skip markers from tests when `--run-skipped` is used.
+        - Keeps only skipped tests (and removes their skip markers) when `--only-skipped` is used.
+    Args:
+        filepath (str): The path where the `conftest.py` file will be written.
+    Returns:
+        None
+    """
+    string = """
+import pytest
+import unittest
+
+
+def pytest_addoption(parser):
+    \"\"\"
+    Add custom command-line options to pytest.
+    \"\"\"
+    parser.addoption(
+        "--run-skipped",
+        action="store_true",
+        default=False,
+        help="Force run tests marked with @unittest.skip or @unittest.skipIf"
+    )
+    parser.addoption(
+        "--only-skipped",
+        action="store_true",
+        default=False,
+        help="Run ONLY tests that are marked as skipped (and force them to run)"
+    )
+
+
+def pytest_configure(config):
+    \"\"\"
+    Override unittest.skip and unittest.skipIf decorators to force tests to run.
+    This is called once before any test collection begins.
+    \"\"\"
+    # Override if either flag is present
+    if not (config.getoption("--run-skipped") or config.getoption("--only-skipped")):
+        return
+    
+    # Store original skip decorators
+    original_skip = unittest.skip
+    original_skipIf = unittest.skipIf
+    original_skipUnless = unittest.skipUnless
+    
+    # Create no-op decorator that just returns the function/class unchanged
+    # BUT mark it so we can identify it was originally skipped
+    def no_skip(reason):
+        \"\"\"Replace skip decorator - returns function/class but marks it as originally skipped\"\"\"
+        def decorator(test_item):
+            # Add marker to track that this was originally skipped
+            if hasattr(test_item, '__dict__'):
+                test_item._was_skipped = True
+                test_item._skip_reason = reason
+            return test_item
+        return decorator
+    
+    def no_skipIf(condition, reason):
+        \"\"\"Replace skipIf decorator - marks if condition was True\"\"\"
+        def decorator(test_item):
+            # Add marker if condition would have caused skip
+            if hasattr(test_item, '__dict__') and condition:
+                test_item._was_skipped = True
+                test_item._skip_reason = reason
+            return test_item
+        return decorator
+    
+    def no_skipUnless(condition, reason):
+        \"\"\"Replace skipUnless decorator - marks if condition was False\"\"\"
+        def decorator(test_item):
+            # Add marker if condition would have caused skip
+            if hasattr(test_item, '__dict__') and not condition:
+                test_item._was_skipped = True
+                test_item._skip_reason = reason
+            return test_item
+        return decorator
+    
+    # Override unittest skip decorators globally
+    unittest.skip = no_skip
+    unittest.skipIf = no_skipIf
+    unittest.skipUnless = no_skipUnless
+    
+    # Store originals in case we need to restore them
+    config._original_skip = original_skip
+    config._original_skipIf = original_skipIf
+    config._original_skipUnless = original_skipUnless
+
+
+def pytest_unconfigure(config):
+    \"\"\"
+    Restore original skip decorators after tests complete.
+    \"\"\"
+    if hasattr(config, '_original_skip'):
+        unittest.skip = config._original_skip
+        unittest.skipIf = config._original_skipIf
+        unittest.skipUnless = config._original_skipUnless
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    \"\"\"
+    Remove skip markers from collected test items.
+    This works for pytest.mark.skip as well as unittest skips on both functions and classes.
+    \"\"\"
+    run_skipped = config.getoption("--run-skipped")
+    only_skipped = config.getoption("--only-skipped")
+    
+    if not (run_skipped or only_skipped):
+        return
+    
+    items_to_remove = []
+    
+    for item in items:
+        # Check if item has skip markers (pytest style)
+        has_skip_marker = any(marker.name in ('skip', 'skipif') for marker in item.own_markers)
+        
+        # Check if item was originally decorated with unittest.skip
+        has_unittest_skip = False
+        if hasattr(item, 'obj'):
+            # Check the test method/function itself
+            has_unittest_skip = getattr(item.obj, '_was_skipped', False)
+            
+            # Also check the class if this is a test method
+            if not has_unittest_skip and hasattr(item, 'cls') and item.cls is not None:
+                has_unittest_skip = getattr(item.cls, '_was_skipped', False)
+        
+        was_skipped = has_skip_marker or has_unittest_skip
+        
+        if only_skipped:
+            # For --only-skipped: keep only tests that were skipped
+            if not was_skipped:
+                items_to_remove.append(item)
+            else:
+                # Remove skip markers so the test will run
+                item.own_markers = [
+                    marker for marker in item.own_markers 
+                    if marker.name not in ('skip', 'skipif')
+                ]
+        else:
+            # For --run-skipped: just remove skip markers from all tests
+            item.own_markers = [
+                marker for marker in item.own_markers 
+                if marker.name not in ('skip', 'skipif')
+            ]
+    
+    # Remove non-skipped tests when using --only-skipped
+    if only_skipped:
+        for item in items_to_remove:
+            items.remove(item)
+    """
+    file_obj = open(filepath,'w')
+    file_obj.write(string)
+    file_obj.close()
 
 def write_conftest(filepath):
     """
@@ -350,37 +504,6 @@ def update_xml(filename, result, name="", runtime="", testname="", classname="",
             element.set("name",'.'.join([testclass,testname]))
     xmlTree.write(filename,encoding='UTF-8',xml_declaration=True)
 
-
-class casa_test:
-    def __init__(self,
-                 name,
-                 path,
-                 test_group=None,
-                 test_type=None,
-                 maintainer=None,
-                 email=None,
-                 options=None,
-                 comment=None,
-                 timeout = default_timeout):
-        self.name = name
-        self.path = path
-        self.test_type = test_type
-        self.maintainer = maintainer
-        self.email = email
-        self.options = options
-        self.test_group = test_group
-        self.comment = comment
-        self.timeout = timeout
-
-    def __eq__(self, other):
-        return other is not None and \
-               self.name == other.name and \
-               self.path == other.path and \
-               self.options == other.options
-
-    def __hash__(self):
-        return hash(('name', self.name,'path', self.path, 'options', self.options))
-
 def read_conf(conf):
     """
     Reads a configuration file and returns its content as a dictionary, with specific formatting for development versions.
@@ -431,7 +554,7 @@ def run_shell_command(cmd, run_directory):
     """
     try:
         r = ShellRunner()
-        r.runshell(cmd, default_timeout, run_directory)
+        r.runshell(cmd, DEFAULT_TIMEOUT, run_directory)
     except:
         cwd = os.getcwd()
         os.chdir(run_directory)
@@ -737,9 +860,12 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args ):
         myworkdir = os.getcwd()
         os.chdir(workdir + "{}/".format(dirname))
         print("Test Directory: {}\n".format(os.getcwd()))
-        print("Running Command: pytest " + " ".join(str(x) for x in cmd))
+        print("Running Command: pytest " + " ".join(str(x) for x in cmd+pytest_args))
         write_pytestini(os.path.join(os.getcwd(),"pytest.ini"),dirname)
-        write_conftest(os.path.join(os.getcwd(),"conftest.py"))
+        if "--run-skipped" in pytest_args or "--only-skipped" in pytest_args:
+            write_conftest_runskipped(os.path.join(os.getcwd(),"conftest.py"))
+        else:
+            write_conftest(os.path.join(os.getcwd(),"conftest.py"))
         result = run_cmd(cmd, pytest_args)
         update_xml(xmlfile, result, name= os.getcwd().split("/")[-1])
         #os.remove(os.path.join(os.getcwd(),"conftest.py"))
@@ -771,9 +897,6 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
         pytest_args (list, optional): Additional arguments to pass to pytest.
         test_paths (list, optional): List to store paths to test files fetched from the repository.
 
-    Raises:
-        ImportError: If pytest is not installed.
-
     Notes:
         - The function requires the presence of helper functions: clean_working_directory, fetch_tests, gather_all_tests, setup_and_run, getname, gettests, and any necessary imports.
         - It handles both local and remote test paths, setting up directories and copying test files as needed.
@@ -781,387 +904,118 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
         - The working directory is restored to its original state after execution.
     """
 
-    if not HAVE_PYTEST:
-        raise ImportError('No Module Named Pytest. Pytest is Required for runtest.py')
+    cwd = os.getcwd() + "/"
+    workpath = os.getcwd() +"/nosedir/"
+    workdir = os.getcwd() +"/nosedir/"
 
-    if HAVE_PYTEST:
-        cwd = os.getcwd() + "/"
-        workpath = os.getcwd() +"/nosedir/"
-        workdir = os.getcwd() +"/nosedir/"
+    clean_working_directory(workpath)
+    # Copy Tests to Working Directory
+    os.makedirs(workdir)
 
-        clean_working_directory(workpath)
-        # Copy Tests to Working Directory
-        os.makedirs(workdir)
+    # Remove Duplicates
+    # Since working directory is based on script name
+    # We need to remove multiple calls to the same script
+    setlist = []
+    for duplicate in list(set([ x.split("/")[-1] for x in testnames])):
+        inlist = True
+        for test in testnames:
+            if duplicate in test:
+                if inlist:
+                    setlist.append(test)
+                    inlist = False
+    testnames = setlist
+    print("Tests: {}".format(sorted(testnames)))
+    gittest = True
+    if branch ==None:
+        branch = 'master'
+    # Only Checkout When Needed
+    if any([False if ".py" in x else True for x in testnames ]):
+        testpaths = fetch_tests(workdir, branch, merge_target, test_paths)
+        os.makedirs(workdir + "tests/")
+        for path in testpaths:
+            gather_all_tests(path, workdir + "tests/")
+        print("Directory Of Tests: ", workdir + "tests/")
 
-        # Remove Duplicates
-        # Since working directory is based on script name
-        # We need to remove multiple calls to the same script
-        setlist = []
-        for duplicate in list(set([ x.split("/")[-1] for x in testnames])):
-            inlist = True
-            for test in testnames:
-                if duplicate in test:
-                    if inlist:
-                        setlist.append(test)
-                        inlist = False
-        testnames = setlist
-        print("Tests: {}".format(sorted(testnames)))
-        gittest = True
-        if branch ==None:
-            branch = 'master'
-        # Only Checkout When Needed
-        if any([False if ".py" in x else True for x in testnames ]):
-            testpaths = fetch_tests(workdir, branch, merge_target, test_paths)
-            os.makedirs(workdir + "tests/")
-            for path in testpaths:
-                gather_all_tests(path, workdir + "tests/")
-            print("Directory Of Tests: ", workdir + "tests/")
+    for testname in testnames:
+        #print(testname)
+        cmd = []
 
-        for testname in testnames:
-            #print(testname)
-            cmd = []
+        # Copy Test To nosedir Directory if in cwd
+        if testname.startswith("test"):
+            test = testname
+            # Check if specific tests are requested
+            if "[" and "]" in test:
+                testname = getname(test)
+                tests = gettests(test)
 
-            # Copy Test To nosedir Directory if in cwd
-            if testname.startswith("test"):
+                teststring = ""
+                if len(tests) == 1:
+                    teststring = tests[0]
+                elif len(tests) > 1:
+                    print(tests)
+                    teststring = " or ".join(tests)
+
+                cmd = ["-k {}".format(teststring)] + cmd
                 test = testname
-                # Check if specific tests are requested
-                if "[" and "]" in test:
-                    testname = getname(test)
-                    tests = gettests(test)
 
-                    teststring = ""
-                    if len(tests) == 1:
-                        teststring = tests[0]
-                    elif len(tests) > 1:
-                        print(tests)
-                        teststring = " or ".join(tests)
+            # Set up Test Working Directory
+            dirname = test if not test.endswith(".py") else test[:-3]
+            if not os.path.exists(workdir + "{}/".format(dirname)):
+                print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
+                os.makedirs(workdir + "{}/".format(dirname))
+                cmd = [ workdir + "{}/".format(dirname) ] + cmd
 
-                    cmd = ["-k {}".format(teststring)] + cmd
-                    test = testname
-
-                # Set up Test Working Directory
-                dirname = test if not test.endswith(".py") else test[:-3]
-                if not os.path.exists(workdir + "{}/".format(dirname)):
-                    print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
-                    os.makedirs(workdir + "{}/".format(dirname))
-                    cmd = [ workdir + "{}/".format(dirname) ] + cmd
-
-                if test.endswith(".py"):
-                    try:
-                        #print("Copying: {} to {}".format(test, workdir + "{}/".format(dirname)))
-                        shutil.copy2(test, workdir + "{}/".format(dirname))
-                    except:
-                        traceback.print_exc()
-                else:
-                    try:
-                        #print("Copying: {} to {}".format(workdir + "tests/",test), workdir + "{}/".format(dirname))
-                        shutil.copy2("{}{}.py".format(workdir + "tests/",test), workdir + "{}/".format(dirname))
-                    except:
-                        traceback.print_exc()
-                setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN , pytest_args)
-
-            ##################################################
-            ########## Real Path ##########
-            ##################################################
-             # Copy Test To nosedir Directory assuming it's in another location
-            elif testname.startswith("/"):
-                testpath = testname.split("[")[0]
-                cmd = []
-                dirname = testname.split("/")[-1]
-                test = dirname
-                if "[" and "]" in test:
-                    testname = getname(test)
-                    tests = gettests(test)
-                    teststring = ""
-                    if len(tests) == 1:
-                        teststring = tests[0]
-                    elif len(tests) > 1:
-                        print(tests)
-                        teststring = " or ".join(tests)
-                    cmd = ["-k {}".format(teststring)] + cmd
-                    dirname = testname
-
-                dirname = "{}".format(dirname if not dirname.endswith(".py") else dirname[:-3])
-
-                # Set up Test Working Directory
-                if not os.path.exists(workdir + "{}/".format(dirname)):
-                    print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
-                    os.makedirs(workdir + "{}/".format(dirname))
-                    cmd = [ workdir + "{}/".format(dirname) ] + cmd
+            if test.endswith(".py"):
                 try:
-                    shutil.copy2(testpath, workdir + "{}/".format(dirname))
+                    #print("Copying: {} to {}".format(test, workdir + "{}/".format(dirname)))
+                    shutil.copy2(test, workdir + "{}/".format(dirname))
                 except:
                     traceback.print_exc()
+            else:
+                try:
+                    #print("Copying: {} to {}".format(workdir + "tests/",test), workdir + "{}/".format(dirname))
+                    shutil.copy2("{}{}.py".format(workdir + "tests/",test), workdir + "{}/".format(dirname))
+                except:
+                    traceback.print_exc()
+            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN , pytest_args)
 
-                setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args )
-        #build_xml(workpath + '/xml/xUnit.xml', workpath + '/xml/')
-        os.chdir(cwd)
+        ##################################################
+        ########## Real Path ##########
+        ##################################################
+            # Copy Test To nosedir Directory assuming it's in another location
+        elif testname.startswith("/"):
+            testpath = testname.split("[")[0]
+            cmd = []
+            dirname = testname.split("/")[-1]
+            test = dirname
+            if "[" and "]" in test:
+                testname = getname(test)
+                tests = gettests(test)
+                teststring = ""
+                if len(tests) == 1:
+                    teststring = tests[0]
+                elif len(tests) > 1:
+                    print(tests)
+                    teststring = " or ".join(tests)
+                cmd = ["-k {}".format(teststring)] + cmd
+                dirname = testname
 
-def run_bamboo_test(r, cmd, timeout, cwd):
-    print("Running cmd " + str(cmd) + "in " + cwd)
-    if not os.path.exists(cwd):
-        os.makedirs(cwd)
-    starttime = datetime.datetime.now()
-    output = r.runshell(cmd, timeout,cwd)
-    endtime = datetime.datetime.now()
-    runtime = endtime - starttime
+            dirname = "{}".format(dirname if not dirname.endswith(".py") else dirname[:-3])
 
-    return output, runtime
+            # Set up Test Working Directory
+            if not os.path.exists(workdir + "{}/".format(dirname)):
+                print("\nSetting Working Directory: {}".format(workdir + "{}/".format(dirname)))
+                os.makedirs(workdir + "{}/".format(dirname))
+                cmd = [ workdir + "{}/".format(dirname) ] + cmd
+            try:
+                shutil.copy2(testpath, workdir + "{}/".format(dirname))
+            except:
+                traceback.print_exc()
 
-########################################################################################################################
-#######################################            Run Bamboo Option            ########################################
-########################################################################################################################
+            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args )
+    #build_xml(workpath + '/xml/xUnit.xml', workpath + '/xml/')
+    os.chdir(cwd)
 
-def run_bamboo(pkg, work_dir, branch = None, test_group = None, test_list= None, test_paths = [], test_config_path=None, ncores=2, verbosity=False, pmode=None, tests_to_ignore=None, merge_target=None):
-    """
-    Executes a set of tests specified to a package, with configurations and options, similar to using the Bamboo testing framework.
-
-    This function performs the following steps:
-    1. Validates input parameters and unpacks the provided package.
-    2. Sets up a virtual frame buffer for graphical operations on Linux.
-    3. Fetches necessary test paths from a repository if not provided.
-    4. Reads and processes a JSON configuration file to identify test scripts and their details.
-    5. Filters tests based on provided lists and groups, including handling missing configurations.
-    6. Runs the filtered tests, either in parallel or serial mode, depending on the specified parameters.
-    7. Generates an XML report of the test results.
-    8. Cleans up by stopping the virtual frame buffer.
-
-    Args:
-        pkg (str): Path to the package to be tested.
-        work_dir (str): Directory where the package will be unpacked and where tests will be executed.
-        branch (str, optional): Git branch to fetch test paths from. Defaults to 'master' if not provided.
-        test_group (str, optional): Comma-separated string of Jira component groups to filter tests by.
-        test_list (str, optional): Comma-separated string of specific test names to include in the test run.
-        test_paths (list, optional): List of directories where test scripts are located.
-        test_config_path (str, optional): Path to the JSON configuration file that maps test scripts to their details. Defaults to a predefined path if not provided.
-        ncores (int, optional): Number of cores to use for parallel tests. Defaults to 2.
-        verbosity (bool, optional): If True, prints detailed information about tests and their configurations.
-        pmode (str, optional): Mode of execution ('serial', 'parallel', or 'both'). Determines whether tests run in parallel or serially.
-        tests_to_ignore (list, optional): List of test names to be ignored during execution.
-        merge_target (str, optional): The branch to merge into before fetching tests. Defaults to None.
-
-    Raises:
-        Exception: If required parameters `pkg` or `work_dir` are missing or if a specified test is not found.
-
-    Example:
-        run_bamboo('path/to/package', 'working/directory', branch='feature-branch', test_group='component1,component2', test_list='test1,test2', verbosity=True, pmode='parallel')
-
-    Notes:
-        - Requires helper functions: unpack_pkg, fetch_tests, run_bamboo_test, and necessary imports for JSON handling and file operations.
-        - Uses Xvfb for virtual display handling on non-Mac platforms.
-        - Generates an XML report of the test results using the Xunit class.
-        - The working directory is cleaned and restored after test execution.
-    """
-    
-    if test_list is not None:
-        test_list = [x.strip() for x in test_list.split(',')]
-    if test_group is not None:
-        test_group = [x.strip() for x in test_group.split(',')]
-
-    print ("---------------     run_bamboo     ---------------")
-    print ("Test list: {}\nTest group: {}".format(test_list,test_group))
-
-    if pkg is None:
-        raise Exception("Missing pkg")
-    if work_dir is None:
-        raise Exception("Missing work_dir")
-
-    # Unpack the distribution
-    exec_path, casatestutils_exec_path = atlassian_helper.unpack_pkg(pkg, work_dir, work_dir + "/pkg", default_timeout)
-
-    print("Executable path: {}\nCasatestutils Path: {}".format(exec_path, casatestutils_exec_path))
-
-    # Start Xvfb on Linux
-    xvfb = xvfb_helper.XvfbHelper()
-    if sys.platform != "darwin":
-        xvfb.start_virtual_frame_buffer()
-
-    if args.branch == None:
-        branch = "master"
-
-    print ("run_bamboo fetch_tests branch" + branch)
-
-    # Clone a default set of repositories to if test paths are not provided from command line
-    if len(test_paths) == 0 :
-        test_paths = fetch_tests(str(work_dir), branch, merge_target, test_paths)
-
-    if test_config_path == None:
-       test_config_path = work_dir + "/casasources/casa6/casatestutils/casatestutils/component_to_test_map.json"
-    # Read the JSON configuration
-    print ("Reading config from: " + test_config_path)
-    with open(test_config_path ) as f:
-      test_config = json.load(f)
-
-    # Get the actual tests as list
-    test_config_elems = test_config['testlist']
-
-    print("Test Paths: ", test_paths)
-
-    # Match the test names provided in the JSON file to the actual test locations.
-    tests_to_run = []
-    for x in test_config_elems:
-        for dir in test_paths:
-            for currentpath, folders, files in os.walk(dir):
-                for file in files:
-                    if file == (x['testScript']+".py"):
-                        test_location = os.path.join(currentpath, file)
-                        if verbosity:
-                            print("Found: " + test_location)
-                            print("Script:", x['testScript'], test_location, x['testGroup'])
-                        if x['timeout'] < 1:
-                            timeout = default_timeout
-                        else:
-                            timeout = x['timeout']
-
-                        opts = x['testOptions']
-                        opts.sort()
-
-                        tests_to_run.append(casa_test(x['testScript'],
-                                                      test_location,
-                                                      x['testGroup'],
-                                                      x['testType'],
-                                                      x['maintainer'],
-                                                      x['maintainerEmail'],
-                                                      tuple(opts),
-                                                      x['comment'],
-                                                      timeout))
-
-    # Filter tests by test list
-    if test_list is not None and len(test_list)>0:
-        print ("Test list provided. Filtering tests.")
-        tmp_tests_to_run = []
-        for test in test_list:
-            found = False
-            for t1 in tests_to_run:
-                if test == t1.name:
-                    tmp_tests_to_run.append(t1)
-                    found = True
-            if not found:
-                # If there is a test in the list but no configuration, add it without any options.
-                # This can be useful for testing new scripts.
-                print ("Test " + test + " configuration not found. Searching for the test...")
-                print ("dir: " + dir )
-                # Potential test location
-                for dir in test_paths:
-                    # Search for files (needed for casatools and casatasks)
-                    for currentpath, folders, files in os.walk(dir):
-                        for file in files:
-                            if file == test + ".py":
-                                test_location = os.path.join(currentpath, file)
-                                print("Found: " + test_location)
-                                print("No JSON configuration found. Test will be added to execution list without options.")
-                                tmp_tests_to_run.append(casa_test(test, test_location, "","","","","",""))
-                                found = True
-            if not found:
-                raise Exception("Couldn't locate test: " + test)
-        tests_to_run = tmp_tests_to_run
-
-    # Filter by Jira components
-    if test_group is not None and len(test_group)>0:
-        print("Jira component list provided. Filtering tests.")
-        tmp_tests_to_run = []
-        #print(test_group)
-        for jira_component in test_group:
-            found = False
-            for t1 in tests_to_run:
-                if jira_component.lower() in [x.lower() for x in t1.test_group]:
-                    tmp_tests_to_run.append(t1)
-                    found = True
-            # Throw an exception is user provides a component that doesn't exist
-            if not found:
-                print ("WARNING: No tests found for jira_component " + jira_component + ". Check the contents of " + test_config_path)
-        # Remove duplicates
-        tests_to_run = set(tmp_tests_to_run)
-
-    print("Subset tests:")
-    for t in tests_to_run:
-        if verbose:
-            print(t.name + " : " +
-                  t.path + " : " +
-                  t.test_type + " : " +
-                  t.maintainer + " : " +
-                  t.email + " : " +
-                  str(t.options) + " : " +
-                  str(t.test_group) + " : " +
-                  str(t.timeout) + " : " +
-                  t.comment)
-        else:
-            print(t.name)
-
-    # Run tests
-    if tests_to_ignore is not None:
-        print("\nTests to Ignore: ",tests_to_ignore )
-        indices = []
-        for i, t in enumerate(tests_to_run):
-            if t.name in tests_to_ignore:
-                indices.append(i)
-        tests_to_run = [v for i,v in enumerate(tests_to_run) if i not in indices]
-
-    for test in tests_to_run:
-        r = ShellRunner()
-        xunit = Xunit()
-        # Skip MPI on Darwin for now
-        if "mpi" in test.options and sys.platform != "darwin" and ( pmode == 'parallel' or pmode == 'both'):
-            print("Running test: {} in MPI mode".format(test.name))
-            casa_exe = exec_path + "/mpicasa"
-            casaopts = "-n " + str(ncores) + " " + exec_path + "/casa" + " --nogui --nologger --log2term --agg " + cachedir + " "
-            assert (test != None)
-            cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
-            cwd = work_dir + "/" + test.name
-            if pmode == 'both':
-                cwd = work_dir + "/" + test.name + '_mpi'
-            output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
-            xunit.append_result(test.name, str(runtime), len(output), output)
-            print("")
-
-            if pmode == 'both':
-                if "casampi" in test.name:
-                    continue
-                print("Running test: {} in Serial mode".format(test.name))
-                casaopts = " --nogui --nologger --log2term"
-                casa_exe = exec_path + "/casa"
-                assert (test != None)
-                cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
-                cwd = work_dir + "/" + test.name
-                output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
-                xunit.append_result(test.name, str(runtime), len(output), output)
-                print("")
-
-        elif "mpi" not in test.options and sys.platform != "darwin" and ( pmode == 'parallel' or pmode == 'both'):
-            # Special Case when you have tests in the HPC / parallel list but no mpi test option
-            print("Running test: {} in Serial mode".format(test.name))
-            casaopts = " --nogui --nologger --log2term"
-            casa_exe = exec_path + "/casa"
-            assert (test != None)
-            cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
-            cwd = work_dir + "/" + test.name
-            output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
-            xunit.append_result(test.name, str(runtime), len(output), output)
-            print("")
-
-        elif pmode == 'serial':
-            if "casampi" in test.name:
-                continue
-            print("Running test: {} in Serial mode".format(test.name))
-            casaopts = " --nogui --nologger --log2term"
-            casa_exe = exec_path + "/casa"
-            assert (test != None)
-            cmd = (casa_exe + " " + casaopts + " -c " + test.path).split()
-            cwd = work_dir + "/" + test.name
-            output, runtime = run_bamboo_test(r, cmd, test.timeout, cwd)
-            xunit.append_result(test.name, str(runtime), len(output), output)
-            print("")
-
-    xunit.generateXml("suite")
-
-    # Close Xvfb on exit
-    import atexit
-    @atexit.register
-    def goodbye():
-        print("Stopping Xvfb.")
-        if sys.platform != "darwin":
-            xvfb.signal_stop_virtual_frame_buffer()
-        print("Xvfb stopped.")
 
 ########################################################################################################################
 ########################################            Main-Start-Up            ###########################################
@@ -1199,7 +1053,8 @@ if __name__ == "__main__":
     - `--bamboo`: Set the Bamboo flag to True.
     - `-r` / `--cachedir`: Specify the Casa cachedir ( previously --rcdir, which also covered the paths to the startup and config files).
     - `--ignore_list`: Specify a map file or comma-separated list of tests to ignore.
-
+    - `--run_skipped`: Forces tests marked with unittest.skip or unittest.skipIf to run.
+    - `--only_skipped`: Runs only tests that are marked as skipped and forces them to run.
     Execution Flow:
     1. Parse command-line arguments and print them.
     2. Load and process the `ignore_list` if provided.
@@ -1211,9 +1066,6 @@ if __name__ == "__main__":
 
     The script integrates with Bamboo for CI/CD pipelines when the `--bamboo` flag is set, otherwise it runs tests locally based on the specified configurations.
     """
-    
-    print("HAVE_PYTEST: {}".format(HAVE_PYTEST))
-    print("")
 
     # List of tests to run
     testnames = []
@@ -1244,7 +1096,8 @@ if __name__ == "__main__":
     parser.add_argument('--bamboo', help='Set Bamboo Flag to True',default=False,action='store_true', required=False)
     parser.add_argument('-r','--cachedir',  help='Casa cachedir ( previously --rcdir, which also covered the paths to the startup and config files)', required=False)
     parser.add_argument('--ignore_list',  help='map file of tests to ignore', required=False)
-
+    parser.add_argument('--run_skipped', help='Forces tests marked with unittest.skip or unittest.skipIf to run.', default=False, action='store_true', required=False)
+    parser.add_argument('--only_skipped', help='Runs only tests that are marked as skipped and forces them to run.', default=False, action='store_true', required=False)
     args, unknownArgs = parser.parse_known_args()
 
     print(args)
@@ -1313,6 +1166,7 @@ if __name__ == "__main__":
 
     verbose = False
     if args.verbose:
+        # To Do: Add logging print statements and set logging level to debug when verbose is True
         verbose = True
 
     if args.list:
@@ -1353,11 +1207,11 @@ if __name__ == "__main__":
         else:
             if '[' in arg:
                 tests = [x.strip() for x in arg.split("],")]
-                for i in range(len(tests)):
+                for i,val in enumerate(tests):
                     test = tests[i]
                     if '[' in test and not test.endswith("]"):
                         tests[i] = tests[i] + "]"
-                for i in range(len(tests)):
+                for i,val in enumerate(tests):
                     test = tests[i]
                     if test.find(",") < test.find('['):
                         temp_storage = temp_storage + test.split(',',1)
@@ -1368,28 +1222,28 @@ if __name__ == "__main__":
                 tests = [x.strip() for x in arg.split(",")]
             for test in tests:
                 try:
-                    testcases = None
-                    # Check if testcases are provided
+                    TESTCASES = None
+                    # Check if TESTCASES are provided
                     if "[" in test:
                         listarray = test.split("[")
                         if not listarray[0].endswith(".py"):
                             testnames.append(test)
                         else:
                             test = listarray[0]
-                            testcases = listarray[1]
+                            TESTCASES = listarray[1]
                             real_path = os.path.realpath(test)
-                            if ("test_" not in real_path) or  ("test_" not in real_path) or ( os.path.exists(real_path) ==False):
-                                print("{} is not a Test File".format(test))
+                            if ("test_" not in real_path) or  ("test_" not in real_path) or ( not os.path.exists(real_path)):
+                                print(f"{test} is not a Test File")
                                 continue
                             else:
-                                if testcases is not None: real_path = os.path.realpath(test) + "[" + testcases
+                                if TESTCASES is not None: real_path = os.path.realpath(test) + "[" + TESTCASES
                                 testnames.append(real_path)
 
                     # Check if test is real path are provided
                     elif test.endswith(".py"):
                         real_path = os.path.realpath(test)
-                        if ("test_" not in real_path) or ( os.path.exists(real_path) ==False):
-                            print("{} is not a Test File".format(test))
+                        if ("test_" not in real_path) or ( not os.path.exists(real_path)):
+                            print(f"{test} is not a Test File")
                             continue
                         else:
                             testnames.append(real_path)
@@ -1399,6 +1253,8 @@ if __name__ == "__main__":
                         testnames.append(test)
                 except:
                     traceback.print_exc()
+    if args.run_skipped: pytest_args.append("--run-skipped")
+    if args.only_skipped: pytest_args.append("--only-skipped")
     print("Arguments Sent Direct To Pytest : ",pytest_args)
 
     try:
@@ -1415,9 +1271,13 @@ if __name__ == "__main__":
             print("branch: " + str(args.branch))
             pmodes = ['serial','parallel','both']
             if args.pmode not in pmodes:
-                raise Exception("Invalid pmode: '{}'. Valid modes: '{}'".format(args.pmode ,str(pmodes)))
+                raise Exception(f"Invalid pmode: '{args.pmode}'. Valid modes: '{str(pmodes)}'")
 
-            run_bamboo(args.pkg, args.work_dir, args.branch, args.test_group, args.test_list, test_paths, args.test_config, args.ncores, args.verbose, args.pmode, tests_to_ignore, args.merge_target)
+            atlassian_helper.run_bamboo(args.pkg, args.work_dir, fetch_tests,
+                                        args.branch, args.test_group, args.test_list,
+                                        test_paths, args.test_config, args.ncores,
+                                        args.verbose, args.pmode, tests_to_ignore,
+                                        args.merge_target, DEFAULT_TIMEOUT)
 
         else:
             #If no tests are given, no subet tag or --all option

@@ -276,6 +276,7 @@ xml_files = [ 'xml/imhead.xml',
               'xml/imbaseline.xml',
               'xml/msuvbinflag.xml',
               'xml/wvrgcal.xml',
+              'xml/pccor.xml'
 ]
 
 def str_encode(s):
