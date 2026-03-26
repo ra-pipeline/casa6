@@ -74,8 +74,8 @@ class TestGetJyPerKALMA(unittest.TestCase):
 
     def test_not_vis_name_in_factor_csv(self):
         """
-        Test to check a caltable does not been generated when
-        There is no vis name in the factor csv file.
+        Verify that no calibration table is generated when the
+        Measurement Set name is not present in the Jy/K factor CSV file.
         """
 
         vis = 'non-existent-observation.ms'
