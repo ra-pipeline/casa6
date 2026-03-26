@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 from casatestutils import testhelper as th
 import uuid
+import json
 
 from casatools import ctsys, table
 from casatasks import getjyperkalma
@@ -20,8 +21,10 @@ class TestGetJyPerKALMA(unittest.TestCase):
     INVALID_URL_ENV = "https://invalid-host-for-test.example/jy"
     URL_BACKUP1 = "https://wrong.backup1.url/jy"
     URL_VALID_JAO = "https://asa.alma.cl/science/jy-kelvins"
-    error_message = "expected error"
-    fake_response = f'{{"success": false, "error": "{error_message}"}}'
+    fake_response_dict = {
+        "success": False,
+        "error": "expected error"
+    }
 
     @classmethod
     def setUpClass(cls):
@@ -98,7 +101,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL is set and must be used.
         """
 
-        mock_retrieve.return_value = self.fake_response
+        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -118,7 +121,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL and backup host are set, must use first one.
         """
 
-        mock_retrieve.return_value = self.fake_response
+        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -139,7 +142,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         Check that it proceeds with backup host.
         """
 
-        mock_retrieve.return_value = self.fake_response
+        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -171,7 +174,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         Test to check all failed situation.
         """
 
-        mock_retrieve.return_value = self.fake_response
+        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -195,7 +198,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL fails, proceed with backup host.
         """
 
-        mock_retrieve.return_value = self.fake_response
+        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
 
         with self.assertRaisesRegex(
             RuntimeError,
