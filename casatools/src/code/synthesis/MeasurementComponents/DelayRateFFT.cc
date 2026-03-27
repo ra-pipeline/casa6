@@ -118,6 +118,8 @@ SDBListGridManagerCombo::SDBListGridManagerCombo(SDBList& sdbs) :
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
     dt_ = (tmax_ - tmin_)/(nt_ - 1);
+    // If there's only one channel it makes no sense to calculate delays,
+    // but we still do a 2D FFT and we don't want to divide by zero anywhere.
     if (nchan_ == 1) {
       df_ = 1;
       return;
@@ -231,11 +233,11 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vecto
     dt_ = gm_.dt_;
     df_ = gm_.df_ / 1.e9;
     // FIXME: We should allow single timesteps if we are not solving for rate!
+    // And we should check we are not solving for delay if we have a single channel.
     // The grid manager should know which parameters are active in the solve!
-    if (paramFlags()[2]) {
-        if (nt_ <= 1)  {
+    //
+    if (nt_ < 2)  {
         throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
-        }
     }
     IPosition ds = delayWindow_.shape();
     if (ds.size()!=1 || ds.nelements() != 1) {
@@ -1125,6 +1127,7 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
     nt_ = times_.size();
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
+    // FIXME: If nt_ is 1 this is infinite
     dt_ = (tmax_ - tmin_)/(nt_ - 1);
     fmin_ = *(fmins.begin());
     fmax_ = *(fmaxes.rbegin());
@@ -1199,10 +1202,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vec
     df_all_ = gm_.fmax_ - gm_.fmin_;
     // This check should be commented out in production:
     // gm_.checkAllGridpoints();
-    if (paramFlags()[2]) {
-        if (nt_ <= 1)  {
+    if (nt_ <= 1)  {
         throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
-        }
     }
     IPosition ds = delayWindow_.shape();
     if (ds.size()!=1 || ds.nelements() != 1) {
