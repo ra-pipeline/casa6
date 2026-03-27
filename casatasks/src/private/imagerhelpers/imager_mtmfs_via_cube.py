@@ -520,7 +520,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 if suffix == "sumwt":
                     imtype=3
                 t0=time.time()
-                _su.cube_to_taylor_sum(cubename=imname,mtname=imname,nterms=num_terms,reffreq=reffreq,imtype=imtype,pblimit=np.fabs(pblimit))
+                _su.cube_to_taylor_sum(cubename=imname,mtname=imname,nterms=nterms ,reffreq=reffreq,imtype=imtype,pblimit=np.fabs(pblimit))
                 #print(f"Imname : {imname} , suffix : {suffix} and type : {imtype} with pblimit : {pblimit}")
                 t1 = time.time()
                 #print(f'#######---- Function cube_to_taylor_sum  took {(t1-t0)}s')
