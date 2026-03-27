@@ -961,8 +961,10 @@ void BriggsCubeWeightor::cube2Matrix(const Cube<Bool> &fcube,
   fMat.resize(fcube.shape()[1], fcube.shape()[2]);
   Bool deleteIt1;
   Bool deleteIt2;
-  const Bool *pcube = fcube.getStorage(deleteIt1);
-  Bool *pflags = fMat.getStorage(deleteIt2);
+  const Bool *pcube_orig = fcube.getStorage(deleteIt1);
+  Bool *pflags_orig = fMat.getStorage(deleteIt2);
+  const Bool *pcube = pcube_orig;
+  Bool *pflags = pflags_orig;
   for (uInt row = 0; row < fcube.shape()[2]; row++) {
     for (Int chn = 0; chn < fcube.shape()[1]; chn++) {
       *pflags = *pcube++;
@@ -972,8 +974,8 @@ void BriggsCubeWeightor::cube2Matrix(const Cube<Bool> &fcube,
       pflags++;
     }
   }
-  fcube.freeStorage(pcube, deleteIt1);
-  fMat.putStorage(pflags, deleteIt2);
+  fcube.freeStorage(pcube_orig, deleteIt1);
+  fMat.putStorage(pflags_orig, deleteIt2);
 }
 
 } // namespace refim
