@@ -706,8 +706,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsOpened++;
     //For some reason cannot open a new paged image with UserNoread directly
     {
-      PagedImage<Float> godot(shape, csys, name);
-      godot.unlock();
+      TiledShape tshape;
+      if (itsMiscInfo.isDefined("chnchnks") && itsMiscInfo.asInt("chnchnks") > 1) {
+          Int nchunks = itsMiscInfo.asInt("chnchnks");
+          Int chunksize = shape[3] / nchunks;
+          
+          Int x = std::min(shape[0], 256);
+          Int y = std::min(shape[1], 256);
+          tshape = TiledShape(IPosition(4, x, y, shape[2], chunksize));
+      }
+      
+      if(tshape.isDefined()) {
+          PagedImage<Float> godot(tshape, csys, name);
+          godot.unlock();
+      } else {
+          PagedImage<Float> godot(shape, csys, name);
+          godot.unlock();
+      }
     }
     TableLock::LockOption locktype=TableLock::AutoNoReadLocking;
     //TableLock::LockOption locktype=TableLock::UserLocking;

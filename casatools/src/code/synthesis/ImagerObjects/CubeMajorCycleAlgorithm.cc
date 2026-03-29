@@ -419,7 +419,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 		workingdir="";
 	///Use user locking to make sure locks are compliant
 	PagedImage<Float> sumwt(sumwgtname, TableLock::UserLocking);
-        sumwt.lock(FileLocker::Write, 200);
+        //sumwt.lock(FileLocker::Write, 200);
 	//PagedImage<Float> sumwt(sumwgtname, TableLock::AutoNoReadLocking);
         if(sumwtNames_p.nelements() <= uInt(imId)){
           sumwtNames_p.resize(imId+1, True);
@@ -627,7 +627,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	try{
 	  im = new PagedImage<Float> (imagename, TableLock::UserLocking);
 	  //PagedImage<Float> im(imagename, TableLock::AutoNoReadLocking);
-          im->lock(FileLocker::Read, 1000);
+          //im->lock(FileLocker::Read, 1000);
           SubImage<Float> *tmpptr=nullptr;
           tmpptr=SpectralImageUtil::getChannel(*im, chanBeg, chanEnd, false);
           subimptr.reset(new TempImage<Float>(TiledShape(tmpptr->shape(), tmpptr->niceCursorShape()), tmpptr->coordinates()));
@@ -635,7 +635,7 @@ void CubeMajorCycleAlgorithm::reset(){
           if(copy)
             subimptr->copyData(*tmpptr);
           //subimptr->flush();
-          im->unlock();
+          //im->unlock();
           delete tmpptr;
           break; ///get out of while loop
 	}
@@ -675,12 +675,12 @@ void CubeMajorCycleAlgorithm::reset(){
           SubImage<Float> *tmpptr=nullptr;
           {
             tmpptr=SpectralImageUtil::getChannel(*im, chanBeg, chanEnd, true);
-            LatticeLocker lock1 (*(tmpptr), FileLocker::Write);
+            //LatticeLocker lock1 (*(tmpptr), FileLocker::Write);
             tmpptr->set(0.0);
             tmpptr->copyData(*(subimptr));
           }
           im->flush();
-          im->unlock();
+          //im->unlock();
           delete tmpptr;
           break; //get out of while loop
 	}
