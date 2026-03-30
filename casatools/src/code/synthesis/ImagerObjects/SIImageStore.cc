@@ -709,11 +709,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       TiledShape tshape;
       if (itsMiscInfo.isDefined("chnchnks") && itsMiscInfo.asInt("chnchnks") > 1) {
           Int nchunks = itsMiscInfo.asInt("chnchnks");
-          Int chunksize = shape[3] / nchunks;
-          
+          // Round up so the tile covers at least one channel even when
+          // shape[3] < nchunks, and clamp to shape[3] so the tile never
+          // exceeds the image extent.
+          Int chunksize = std::max(1, static_cast<Int>((shape[3] + nchunks - 1) / nchunks));
+          chunksize = std::min(chunksize, static_cast<Int>(shape[3]));
+
           Int x = std::min(static_cast<Int>(shape[0]), 256);
           Int y = std::min(static_cast<Int>(shape[1]), 256);
-          tshape = TiledShape(IPosition(4, x, y, shape[2], chunksize));
+          // TiledShape(shape, tileShape): first arg is the full image shape,
+          // second is the tile shape.  Using a single IPosition incorrectly
+          // created an image whose shape equalled the tile dimensions.
+          tshape = TiledShape(shape, IPosition(4, x, y, shape[2], chunksize));
       }
       
       if(tshape.shape().nelements() > 0) {
