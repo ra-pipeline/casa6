@@ -1,9 +1,11 @@
-################## Imports ##################
-
+############################################
+##############    Imports    ###############
+############################################
 import os
 import sys
 import re
 import json
+import unittest
 import shlex
 import argparse
 import subprocess
@@ -14,6 +16,7 @@ import platform
 import socket
 import xml.etree.ElementTree as ET
 import signal
+import pathlib
 
 DEFAULT_TIMEOUT = 1800
 sys.path.insert(0,'')
@@ -24,9 +27,9 @@ JIRA_BRANCH = None
 # Dry run of Tests
 DRY_RUN = False
 
-########################################################################################################################
-###########################################            Functions            ############################################
-########################################################################################################################
+############################################
+#############    Functions    ##############
+############################################
 def write_conftest_runskipped(filepath):
     """
     Generates and writes a `conftest.py` file to the specified filepath. The generated
@@ -381,11 +384,16 @@ def list_tests(local_path, test_paths=[]):
             print(test)
 
 def gather_all_tests(path, workpath):
+    """
+    Recursively gather all test files matching the pattern 'test_*.py' from a given path
+    and copy them to a work directory.
 
-    if sys.version_info[0] > 2:
-        import pathlib
-        for filename in pathlib.Path(path).rglob('test_*.py'):
-            shutil.copy2(filename, workpath)
+    Args:
+        path (str or PathLike): The root directory path to search for test files.
+        workpath (str or PathLike): The destination directory where test files will be copied.
+    """
+    for filename in pathlib.Path(path).rglob('test_*.py'):
+        shutil.copy2(filename, workpath)
 
 def gettests(testfile):
     '''Get the list of specific tests from the command-line
@@ -561,10 +569,13 @@ def run_shell_command(cmd, run_directory):
     try:
         r = ShellRunner()
         r.runshell(cmd, DEFAULT_TIMEOUT, run_directory)
-    except:
+    except Exception:
         cwd = os.getcwd()
         os.chdir(run_directory)
-        subprocess.call(cmd, stdout = subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        subprocess.run(cmd,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, 
+                       check=False, cwd=run_directory, env={**os.environ}
+                       )
         os.chdir(cwd)
 
 def is_in_remote(branch,repo_path, repo):
@@ -572,8 +583,9 @@ def is_in_remote(branch,repo_path, repo):
     Checks if a given branch exists in the remote repository.
 
     This function determines whether a specified branch exists in the remote repository by using the
-    `git ls-remote` command. If the branch does not exist, it returns False, indicating that the branch
-    is not present in the remote repository. For the 'master' branch, it always returns True.
+    `git ls-remote` command. If the branch does not exist, it returns False, 
+    indicating that the branch is not present in the remote repository. 
+    For the 'master' branch, it always returns True.
 
     Args:
         branch (str): The name of the branch to check.
@@ -694,7 +706,7 @@ def fetch_tests(work_dir, branch, merge_target=None, test_paths=[]):
 
     # Fetch CASA6 Repo First as Base
     repo = "casa6"
-    print("Fetching Repository: {}".format(repo))
+    print(f"Fetching Repository: {repo}")
     cmd = ("git clone " + repo_path + repo).split()
     print("\tRunning: ", " ".join(str(x) for x in cmd))
     run_shell_command(cmd, source_dir)
@@ -823,7 +835,7 @@ def run_cmd(cmd, pytest_args=[]):
 
     return result
 
-def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args, allure_results=False):
+def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args, allure_results=False ):
     """
     Sets up the environment and runs pytest with specified arguments, generating an XML report.
 
@@ -864,7 +876,7 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args, allure_r
         if not os.path.isdir(workpath + '/allure/{}/'.format(dirname)):
             os.makedirs(workpath + '/allure/{}/'.format(dirname))
         cmd = ["--alluredir={}/allure/{}/allure-results".format(workpath,dirname)] + cmd
-  
+
     if len(os.listdir(workpath)) < 1: # If only the XML dir was created
         print("No Tests to Run")
         sys.exit()
@@ -884,9 +896,9 @@ def setup_and_run(cmd,workdir, workpath, dirname, DRY_RUN, pytest_args, allure_r
         os.remove(os.path.join(os.getcwd(),"pytest.ini"))
         os.chdir(myworkdir)
 
-########################################################################################################################
-##############################################            Run            ###############################################
-########################################################################################################################
+############################################
+################    Run    #################
+############################################
 
 def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[], test_paths=[], allure_results=False):
     """
@@ -989,7 +1001,7 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
                     shutil.copy2("{}{}.py".format(workdir + "tests/",test), workdir + "{}/".format(dirname))
                 except:
                     traceback.print_exc()
-            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN , pytest_args)
+            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN , pytest_args, allure_results)
 
         ##################################################
         ########## Real Path ##########
@@ -1024,14 +1036,14 @@ def run(testnames, branch=None, merge_target=None, DRY_RUN=False, pytest_args=[]
             except:
                 traceback.print_exc()
 
-            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args )
+            setup_and_run(cmd, workdir, workpath, dirname, DRY_RUN, pytest_args, allure_results )
     #build_xml(workpath + '/xml/xUnit.xml', workpath + '/xml/')
     os.chdir(cwd)
 
 
-########################################################################################################################
-########################################            Main-Start-Up            ###########################################
-########################################################################################################################
+############################################
+################    Main    ################
+############################################
 
 if __name__ == "__main__":
     """
@@ -1110,6 +1122,8 @@ if __name__ == "__main__":
     parser.add_argument('--ignore_list',  help='map file of tests to ignore', required=False)
     parser.add_argument('--run_skipped', help='Forces tests marked with unittest.skip or unittest.skipIf to run.', default=False, action='store_true', required=False)
     parser.add_argument('--only_skipped', help='Runs only tests that are marked as skipped and forces them to run.', default=False, action='store_true', required=False)
+    parser.add_argument('--allure_results',  help='Generate Allure Test Report. ', default=False, action='store_true', required=False)
+
     args, unknownArgs = parser.parse_known_args()
 
     print(args)
@@ -1324,7 +1338,7 @@ if __name__ == "__main__":
                 parser.print_help(sys.stderr)
                 sys.exit(1)
             print("Running {} Test(s)".format(len(testnames)))
-            run(testnames, args.branch, args.merge_target, DRY_RUN, pytest_args, 
-                test_paths if args.test_paths is not None else [], args.allure_results)
+            run(testnames, args.branch, args.merge_target, DRY_RUN, pytest_args,
+                 test_paths if args.test_paths is not None else [], args.allure_results)
     except:
         traceback.print_exc()
