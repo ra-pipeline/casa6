@@ -711,12 +711,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           Int nchunks = itsMiscInfo.asInt("chnchnks");
           Int chunksize = shape[3] / nchunks;
           
-          Int x = std::min(shape[0], 256);
-          Int y = std::min(shape[1], 256);
+          Int x = std::min(static_cast<Int>(shape[0]), 256);
+          Int y = std::min(static_cast<Int>(shape[1]), 256);
           tshape = TiledShape(IPosition(4, x, y, shape[2], chunksize));
       }
       
-      if(tshape.isDefined()) {
+      if(tshape.shape().nelements() > 0) {
           PagedImage<Float> godot(tshape, csys, name);
           godot.unlock();
       } else {
