@@ -418,9 +418,9 @@ String&	CubeMajorCycleAlgorithm::name(){
 	else
 		workingdir="";
 	///Use user locking to make sure locks are compliant
-	PagedImage<Float> sumwt(sumwgtname, TableLock::UserLocking);
+	//PagedImage<Float> sumwt(sumwgtname, TableLock::UserLocking);
         //sumwt.lock(FileLocker::Write, 200);
-	//PagedImage<Float> sumwt(sumwgtname, TableLock::AutoNoReadLocking);
+	PagedImage<Float> sumwt(sumwgtname, TableLock::AutoNoReadLocking);
         if(sumwtNames_p.nelements() <= uInt(imId)){
           sumwtNames_p.resize(imId+1, True);
           psfNames_p.resize(imId+1, True);
@@ -625,8 +625,8 @@ void CubeMajorCycleAlgorithm::reset(){
       uInt exceptCounter=0;
       while(true){
 	try{
-	  im = new PagedImage<Float> (imagename, TableLock::UserLocking);
-	  //PagedImage<Float> im(imagename, TableLock::AutoNoReadLocking);
+	  //im = new PagedImage<Float> (imagename, TableLock::UserLocking);
+	  im = new PagedImage<Float> (imagename, TableLock::AutoNoReadLocking);
           //im->lock(FileLocker::Read, 1000);
           SubImage<Float> *tmpptr=nullptr;
           tmpptr=SpectralImageUtil::getChannel(*im, chanBeg, chanEnd, false);
@@ -668,8 +668,8 @@ void CubeMajorCycleAlgorithm::reset(){
       uInt exceptCounter=0;
       while(true){
 	try{
-	  im=new PagedImage<Float> (imagename, TableLock::UserLocking);
-	  
+	  //im=new PagedImage<Float> (imagename, TableLock::UserLocking);
+	  im=new PagedImage<Float> (imagename, TableLock::AutoNoReadLocking);
           
           //PagedImage<Float> im(imagename, TableLock::AutoLocking);
           SubImage<Float> *tmpptr=nullptr;
