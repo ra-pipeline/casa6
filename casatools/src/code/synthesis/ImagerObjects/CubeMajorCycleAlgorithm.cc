@@ -669,10 +669,19 @@ void CubeMajorCycleAlgorithm::reset(){
       while(true){
 	try{
 	  //im=new PagedImage<Float> (imagename, TableLock::UserLocking);
-	  //im=new PagedImage<Float> (imagename, TableLock::AutoNoReadLocking);
-	  // NoLocking: safe because tile alignment guarantees workers write
-	  // to disjoint disk tile blocks — no shared physical pages.
-	  im=new PagedImage<Float> (imagename, TableLock::NoLocking);
+	  // AutoNoReadLocking with inspectInterval > 0: tile data writes are
+	  // disjoint (aligned tiles), but table.dat is a single shared
+	  // metadata file rewritten via rename on flush/close.
+	  //  - NoLocking:      fastest data I/O, but table.dat rename races.
+	  //  - UserLocking:    safe, but serializes ALL tile I/O across workers.
+	  //  - AutoNoReadLocking (inspectInterval=0, default): same as
+	  //    UserLocking — autoRelease() is a no-op when inspectInterval=0.
+	  //  - AutoNoReadLocking (inspectInterval>0): periodically checks
+	  //    whether another worker needs the lock and releases between
+	  //    tile writes, enabling interleaved parallel I/O while still
+	  //    serializing the brief table.dat metadata flush.
+	  TableLock tlock(TableLock::AutoNoReadLocking, /*inspectInterval=*/1.0);
+	  im=new PagedImage<Float> (imagename, tlock);
           
           //PagedImage<Float> im(imagename, TableLock::AutoLocking);
           SubImage<Float> *tmpptr=nullptr;
