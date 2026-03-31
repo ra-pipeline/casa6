@@ -128,9 +128,16 @@ def check_mslist(vis, ignore_tables=['SORTED_TABLE'], testcontent=True):
                     haspointing[0] = 1
                     casalog.post('Checking for unpopulated POINTING table in first MS ...', 'INFO')
                     try:
-                        tb.getcell('TIME',0)
+                        col_data = tb.getvarcol('TIME', nrow=1)
+                        if is_column_empty(col_data):
+                            haspointing[0] = 0
+                            tb.close()
+                            continue
                     except:
+                        casalog.post('Exception in checking POINTING table of first MS. Assuming it is empty.', 'WARN')
                         haspointing[0] = 0
+                        tb.close()
+                        continue
                 tb.close()
                 mydesc['_name_'] = subtbpath[1]
                 subtbdescs_a.append(mydesc)
@@ -183,12 +190,20 @@ def check_mslist(vis, ignore_tables=['SORTED_TABLE'], testcontent=True):
                         haspointing[viscount] = 1
                         casalog.post('Checking for unpopulated POINTING table ...', 'INFO')
                         try:
-                            tb.getcell('TIME',0)
+                            col_data=tb.getvarcol('TIME', nrow=1)
+                            if is_column_empty(col_data):
+                                haspointing[viscount] = 0
+                                tb.close()
+                                continue
                         except:
+                            casalog.post('Exception in checking POINTING table of MS '+myvis+'. Assuming it is empty.', 'WARN') 
                             haspointing[viscount] = 0
+                            tb.close()
+                            continue
                     tb.close()
                     mydesc['_name_'] = subtbpath[1]
                     subtbdescs_b.append(mydesc)
+
 
         # Comparison
         compresult = {}
@@ -202,7 +217,7 @@ def check_mslist(vis, ignore_tables=['SORTED_TABLE'], testcontent=True):
         opt_main_populated(descr_b)
 
         # Subtables
-        for i in range(len(subtbnames_a)): # loop over tables in first MS
+        for i in range(len(subtbnames_a)): # loop over tables in first MSo
             if not subtbnames_a[i] in subtbnames_b:
                 compresult[subtbnames_a[i]] = {'present_a': True, 'present_b': False}
             else: # table is present in both MSs
@@ -249,10 +264,15 @@ def comptbdescr(descr_a, descr_b, ignorecol=[], testcontent=True):
                 if testcontent:
                     tb.open(descr_a['_name_'])
                     try:
-                        tb.getcell(myentry,0)
+                        #tb.getcell(myentry,0)
+                        col_data = tb.getvarcol(myentry, nrow=1)
+                        if is_column_empty(col_data):
+                            casalog.post('Column '+myentry+' in table '+descr_a['_name_']+' has no data.','INFO')
+                            tb.close()
+                            continue # i.e. ignore this column because it has no data
                     except:
+                        casalog.post('Exception in checking column '+myentry+' of table '+descr_a['_name_']+'. Assuming it is empty.', 'WARN')
                         tb.close()
-                        casalog.post('Column '+myentry+' in table '+descr_a['_name_']+' has no data.','INFO')
                         continue # i.e. ignore this column because it has no data
                     tb.close()
                 mscol_b.append(myentry)
@@ -262,11 +282,15 @@ def comptbdescr(descr_a, descr_b, ignorecol=[], testcontent=True):
                 if testcontent:
                     tb.open(descr_b['_name_'])
                     try:
-                        tb.getcell(myentry,0)
+                        col_data = tb.getvarcol(myentry, nrow=1)
+                        if is_column_empty(col_data):
+                            casalog.post('Column '+myentry+' in table '+descr_b['_name_']+' has no data.','INFO')
+                            tb.close()
+                            continue 
                     except:
+                        casalog.post('Exception in checking column '+myentry+' of table '+descr_b['_name_']+'. Assuming it is empty.', 'WARN')
                         tb.close()
-                        casalog.post('Column '+myentry+' in table '+descr_b['_name_']+' has no data.','INFO')
-                        continue # i.e. ignore this column because it has no data
+                        continue 
                     tb.close()
                 mscol_a.append(myentry)
     if mscol_a!=[] or mscol_b!=[]:
@@ -422,7 +446,7 @@ def is_column_empty(coldata: dict) -> bool:
     def is_value_False(v):
         if isinstance(v, bool):
             return v is False # if is False it turns True to indicate no data
-        elif isinstance(v, str, int, float, np.ndarray):
+        elif isinstance(v, (str, int, float, np.ndarray)):
             return False
         else:
             return False
