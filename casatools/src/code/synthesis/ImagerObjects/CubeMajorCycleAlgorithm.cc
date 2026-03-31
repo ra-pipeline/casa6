@@ -669,7 +669,10 @@ void CubeMajorCycleAlgorithm::reset(){
       while(true){
 	try{
 	  //im=new PagedImage<Float> (imagename, TableLock::UserLocking);
-	  im=new PagedImage<Float> (imagename, TableLock::AutoNoReadLocking);
+	  //im=new PagedImage<Float> (imagename, TableLock::AutoNoReadLocking);
+	  // NoLocking: safe because tile alignment guarantees workers write
+	  // to disjoint disk tile blocks — no shared physical pages.
+	  im=new PagedImage<Float> (imagename, TableLock::NoLocking);
           
           //PagedImage<Float> im(imagename, TableLock::AutoLocking);
           SubImage<Float> *tmpptr=nullptr;
