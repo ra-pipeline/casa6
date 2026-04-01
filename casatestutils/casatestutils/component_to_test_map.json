@@ -531,6 +531,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_ft",
+            "testType":"casatasks",
+            "maintainer":"Enrique Garcia",
+            "maintainerEmail":"cgarcia@eso.org",
+            "testOptions":[],
+            "testGroup":["ft","Imaging"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_gaincal",
             "testType":"casatasks",
             "maintainer":"George Moellenbrock",
