@@ -806,7 +806,10 @@ class sdcal_test_bug_fix_cas_12712(unittest.TestCase):
         err_msg = 'Calibration table not found:\n{}'.format(cal_tbl_path)
         self.assertTrue(os.path.exists(cal_tbl_path), err_msg)
 
-        # Expected number of calibration table rows for spw=23 and antenna=0: 61
+        # Expected number of calibration table rows for spw=23 and antenna=0:
+        #   - unflagged: 61
+        #   -   flagged:  3
+        #   -     total: 64
         expected_rows = 64
         expected_flagged_rows = 3
         computed_rows = None
