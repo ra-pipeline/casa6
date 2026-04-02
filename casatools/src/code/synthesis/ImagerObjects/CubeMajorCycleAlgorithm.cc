@@ -669,18 +669,20 @@ void CubeMajorCycleAlgorithm::reset(){
       while(true){
 	try{
 	  //im=new PagedImage<Float> (imagename, TableLock::UserLocking);
-	  // AutoNoReadLocking with inspectInterval > 0: tile data writes are
-	  // disjoint (aligned tiles), but table.dat is a single shared
-	  // metadata file rewritten via rename on flush/close.
-	  //  - NoLocking:      fastest data I/O, but table.dat rename races.
-	  //  - UserLocking:    safe, but serializes ALL tile I/O across workers.
-	  //  - AutoNoReadLocking (inspectInterval=0, default): same as
-	  //    UserLocking — autoRelease() is a no-op when inspectInterval=0.
-	  //  - AutoNoReadLocking (inspectInterval>0): periodically checks
-	  //    whether another worker needs the lock and releases between
-	  //    tile writes, enabling interleaved parallel I/O while still
-	  //    serializing the brief table.dat metadata flush.
-	  TableLock tlock(TableLock::AutoNoReadLocking, /*inspectInterval=*/1.0);
+	  // AutoLocking with inspectInterval > 0: tile data writes are
+	  // disjoint (aligned tiles), but table.dat and the TiledStMan
+	  // header in table.f0 are shared metadata rewritten on flush.
+	  //
+	  // AutoLocking (not AutoNoReadLocking) is needed here so the open
+	  // phase acquires a read lock — this prevents reading a partially-
+	  // flushed table.f0 header while another worker's autoRelease()
+	  // rewrites it (non-atomic >4KB write → FilebufIO::readBlock).
+	  //
+	  // inspectInterval=1.0 enables interleaved writes: every ~1s the
+	  // writer checks whether another worker needs the lock; if so it
+	  // flushes table.dat and releases.  Tile data I/O interleaves
+	  // across workers; only the brief metadata rename is serialized.
+	  TableLock tlock(TableLock::AutoLocking, /*inspectInterval=*/1.0);
 	  im=new PagedImage<Float> (imagename, tlock);
           
           //PagedImage<Float> im(imagename, TableLock::AutoLocking);
@@ -697,7 +699,10 @@ void CubeMajorCycleAlgorithm::reset(){
           break; //get out of while loop
 	}
 	catch(AipsError &x){
-          
+          // Release im (and its write lock) before sleeping, so other workers
+          // can proceed. Without this, the write lock is held during the 50ms
+          // sleep, serializing all other writers unnecessarily.
+          im=nullptr;
 	  String mes=x.getMesg();
 	  if(mes.contains("FilebufIO::readBlock") ){
 	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
