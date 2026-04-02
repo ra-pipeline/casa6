@@ -571,6 +571,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_getjyperkalma",
+            "testType":"casatasks",
+            "maintainer":"Inna Muzychenko",
+            "maintainerEmail":"inna.muzychenko@nao.ac.jp",
+            "testOptions":[],
+            "testGroup":["Calibration","getjyperkalma"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_hanningsmooth",
             "testType":"casatasks",
             "maintainer":"Enrique Garcia",
