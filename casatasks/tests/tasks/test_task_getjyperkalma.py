@@ -25,6 +25,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         "success": False,
         "error": "expected error"
     }
+    fake_response = json.dumps(fake_response_dict)
 
     @classmethod
     def setUpClass(cls):
@@ -101,7 +102,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL is set and must be used.
         """
 
-        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -121,7 +122,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL and backup host are set, must use first one.
         """
 
-        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -142,7 +143,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         Check that it proceeds with backup host.
         """
 
-        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -174,7 +175,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         Test to check all failed situation.
         """
 
-        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
@@ -198,7 +199,7 @@ class TestGetJyPerKALMA(unittest.TestCase):
         JYPERKDB_URL fails, proceed with backup host.
         """
 
-        mock_retrieve.return_value = json.dumps(self.fake_response_dict)
+        mock_retrieve.return_value = self.fake_response
 
         with self.assertRaisesRegex(
             RuntimeError,
