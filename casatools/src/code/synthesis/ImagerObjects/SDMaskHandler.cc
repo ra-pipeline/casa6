@@ -2254,14 +2254,6 @@ itsTooLongForFname = false;
       tempcurinmask.copyData(mask);
     }
       
-    // tempmsk: working image for the curret mask
-    TempImage<Float> tempmask(mask.shape(), mask.coordinates(), memoryToUse());
-    tempmask.set(0);
-    // prevmask: mask from previous iter.
-    TempImage<Float> prevmask(mask.shape(), mask.coordinates(), memoryToUse());
-    // use positive only previous mask
-    //prevmask.copyData(LatticeExpr<Float>(mask) );
-    prevmask.copyData(LatticeExpr<Float>(posmask) );
     // set up a container for a full cube negative mask
     //if (negativeThresholdFactor > 0) {
     TempImage<Float> thenegmask(mask.shape(), mask.coordinates(), memoryToUse());
