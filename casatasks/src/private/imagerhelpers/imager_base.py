@@ -536,13 +536,28 @@ class PySynthesisImager:
     #############################################
     def makePB(self):
         ###for cube standard gridder pb is made in c++ with psf
-        if not (
+        isCubeStandard = (
             "stand" in self.allgridpars["0"]["gridder"]
             and "cube" in self.allimpars["0"]["specmode"]
-        ):
+        )
+        if not isCubeStandard:
             self.makePBCore()
-        for immod in range(0, self.NF):
-            self.PStools[immod].normalizeprimarybeam()
+        # For cube+standard, PB normalization was already done per-subcube
+        # in CubeMajorCycleAlgorithm::task() during PSF making.  Skip the
+        # redundant full-cube normalizeprimarybeam() on the master which
+        # otherwise iterates over all (pol x chan) planes on disk.
+        import time
+        t0 = time.time()
+        if not isCubeStandard:
+            for immod in range(0, self.NF):
+                self.PStools[immod].normalizeprimarybeam()
+        t1 = time.time()
+        casalog.post(
+            "***Time for normalizeprimarybeam: %.2f sec (skipped=%s)"
+            % (t1 - t0, str(isCubeStandard)),
+            "INFO3",
+            "task_tclean",
+        )
 
     #############################################
     def makePBCore(self):
