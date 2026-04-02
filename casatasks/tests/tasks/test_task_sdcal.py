@@ -807,9 +807,7 @@ class sdcal_test_bug_fix_cas_12712(unittest.TestCase):
         self.assertTrue(os.path.exists(cal_tbl_path), err_msg)
 
         # Expected number of calibration table rows for spw=23 and antenna=0:
-        #   - unflagged: 61
-        #   -   flagged:  3
-        #   -     total: 64
+        # 61 valid (unflagged) rows, 3 totally flagged rows, 64 rows in total
         expected_rows = 64
         expected_flagged_rows = 3
         computed_rows = None
