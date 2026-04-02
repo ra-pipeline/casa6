@@ -119,6 +119,8 @@ SDBListGridManagerCombo::SDBListGridManagerCombo(SDBList& sdbs) :
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
     dt_ = (tmax_ - tmin_)/(nt_ - 1);
+    // If there's only one channel it makes no sense to calculate delays,
+    // but we still do a 2D FFT and we don't want to divide by zero anywhere.
     if (nchan_ == 1) {
       df_ = 1;
       return;
@@ -142,9 +144,11 @@ SDBListGridManagerCombo::getRefFreqFromLSPW(Int lspw) {
     return fs[0];
 }
    
-DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Array<Double>& delayWindow, Array<Double>& rateWindow) :
+DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags,
+                           Array<Double>& delayWindow, Array<Double>& rateWindow) :
     f0_(sdbs.centroidFreq() / 1.e9),      // GHz, for delayrate calc
     refant_(refant),
+    paramFlags_(paramFlags),
     delayWindow_(delayWindow),
     rateWindow_(rateWindow),
     Vall_(),
@@ -158,13 +162,14 @@ DelayRateFFT::DelayRateFFT(SDBList& sdbs, Int refant, Array<Double>& delayWindow
 DelayRateFFT *
 DelayRateFFT::makeAChild(int concat, SDBList& sdbs,
                          Int refant,
+			 const std::vector<Bool>& paramFlags_,
                          Array<Double>& delayWindow_,
                          Array<Double>& rateWindow_)
 {
     if (concat) {
-        return new DelayRateFFTConcat(sdbs, refant, delayWindow_, rateWindow_);
+        return new DelayRateFFTConcat(sdbs, refant, paramFlags_, delayWindow_, rateWindow_);
     } else {
-        return new DelayRateFFTCombo(sdbs, refant, delayWindow_, rateWindow_);
+        return new DelayRateFFTCombo(sdbs, refant, paramFlags_, delayWindow_, rateWindow_);
     }
 }
 
@@ -210,9 +215,9 @@ DelayRateFFT::printActive() {
 
 
 // DelayRateFFTCombo is modeled on DelayFFT in KJones.{cc|h}
-DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, Array<Double>& delayWindow,
-                                     Array<Double>& rateWindow) :
-    DelayRateFFT(sdbs, refant, delayWindow, rateWindow),
+DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
+				     Array<Double>& delayWindow, Array<Double>& rateWindow) :
+    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow),
     gm_(sdbs)
 {
     if (DEVDEBUG) {
@@ -228,8 +233,11 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, Array<Double>& d
     nspw_ = gm_.nSPW();
     dt_ = gm_.dt_;
     df_ = gm_.df_ / 1.e9;
-
-    if (nt_ < 2) {
+    // FIXME: We should allow single timesteps if we are not solving for rate!
+    // And we should check we are not solving for delay if we have a single channel.
+    // The grid manager should know which parameters are active in the solve!
+    //
+    if (nt_ < 2)  {
         throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
     }
     IPosition ds = delayWindow_.shape();
@@ -370,9 +378,10 @@ DelayRateFFTCombo::DelayRateFFTCombo(SDBList& sdbs, Int refant, Array<Double>& d
 
 
 // What even *is* this?
-DelayRateFFTCombo::DelayRateFFTCombo(Array<Complex>& data, Float f0, Float df, Float dt, SDBList& s,
+DelayRateFFTCombo::DelayRateFFTCombo(Array<Complex>& data, Float f0, Float df, Float dt, SDBList& s, 
+				     const std::vector<Bool>& paramFlags,
                                      Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(s, -1, delayWindow, rateWindow),
+    DelayRateFFT(s, -1, paramFlags, delayWindow, rateWindow),
     gm_(s)
 {
     dt_ = dt;
@@ -1107,7 +1116,11 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
             fmaxes.insert(fs(nActualChannels-1));
             fmins.insert(fs(0));
             totalChans0 += nActualChannels;
-            dfn = (fs(nActualChannels-1) - fs(0))/(nActualChannels-1);
+	    if (nActualChannels == 1) {
+	      dfn = 0;
+	    } else {
+	      dfn = (fs(nActualChannels-1) - fs(0))/(nActualChannels-1);
+	    }
         } else {
             continue;
         }
@@ -1115,11 +1128,17 @@ SDBListGridManagerConcat::SDBListGridManagerConcat(SDBList& sdbs) :
     nt_ = times_.size();
     tmin_ = *(times_.begin());
     tmax_ = *(times_.rbegin());
+    // FIXME: If nt_ is 1 this is infinite
     dt_ = (tmax_ - tmin_)/(nt_ - 1);
     fmin_ = *(fmins.begin());
     fmax_ = *(fmaxes.rbegin());
-    totalChans_ = round((fmax_ - fmin_)/dfn + 1);
-    df_ = (fmax_ - fmin_)/(totalChans_-1);
+    if (totalChans0==1) {
+      totalChans_ = 1;
+      df_ = 0;
+    } else {
+      totalChans_ = round((fmax_ - fmin_)/dfn + 1);
+      df_ = (fmax_ - fmin_)/(totalChans_-1);
+    }
     if (DEVDEBUG) {
         cerr << "Global fmin " << fmin_ << " global max " << fmax_ << endl;
         cerr << "nt " << nt_ << " dt " << dt_ << endl;
@@ -1164,12 +1183,11 @@ SDBListGridManagerConcat::swStartIndex(Int spw) {
     return bigFreqGridIndex(f0);
 }
    
-DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>& delayWindow,
-                                       Array<Double>& rateWindow) :
-    DelayRateFFT(sdbs, refant, delayWindow, rateWindow),
+DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, const std::vector<Bool>& paramFlags0,
+				       Array<Double>& delayWindow, Array<Double>& rateWindow) :
+    DelayRateFFT(sdbs, refant, paramFlags0, delayWindow, rateWindow),
     gm_(sdbs)
 {
-
     // Evaluate validity of delay and rate window
     IPosition ds = delayWindow_.shape();
     if (ds.size()!=1 || ds.nelements() != 1) {
@@ -1202,7 +1220,7 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
     // This check should be commented out in production:
     // gm_.checkAllGridpoints();
 
-    if (nt_ < 2) {
+    if (nt_ <= 1)  {
         throw(AipsError("Can't do a 2-dimensional FFT on a single timestep! Please consider changing solint to avoid orphan timesteps."));
     }
 
@@ -1350,6 +1368,27 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
 		Slicer outsl(startOut,lengthOut,strideOut,Slicer::endIsLength);
 		IPosition outigax(1,1);      // Ignore channel axis in nonDeg
 		Array<Complex> Vout(Vpad_(outsl).nonDegenerate(outigax));
+
+		if (DEVDEBUG) {
+		  // Report shape stuff, etc.
+		  cerr << "nr " << nr
+		       << " irow " << endl
+		       << "Vpad shape " << Vpad_.shape() << endl
+		       << "v shape " << v.shape() << endl
+		       << "insl " << insl << endl
+		       << "outsl " << outsl << endl;
+		  cerr << "s.time()(0) " <<s.time()(0) 
+		       << " gm_.tmin_ " << gm_.tmin_ 
+		       << " gm_.tmax_ " << gm_.tmax_
+		       << " tmax - tmin " << gm_.tmax_ - gm_.tmin_
+		       << " time - tmin " << s.time()(0) - gm_.tmin_
+		       << " t_index " << t_index
+		       << " f_index " << f_index
+		       << endl;
+		}
+		
+
+
 		// shapes (nchan) of these should all match
 		Vout = vis * wts;
 
@@ -1422,8 +1461,8 @@ DelayRateFFTConcat::DelayRateFFTConcat(SDBList& sdbs, Int refant, Array<Double>&
 }
 
 DelayRateFFTConcat::DelayRateFFTConcat(Array<Complex>& data, Int nPadFactor, Float f0, Float df, Float dt, SDBList& s,
-                           Array<Double>& delayWindow, Array<Double>& rateWindow) :
-    DelayRateFFT(s, 0, delayWindow, rateWindow),
+				       const std::vector<Bool>& paramFlags, Array<Double>& delayWindow, Array<Double>& rateWindow) :
+    DelayRateFFT(s, 0, paramFlags, delayWindow, rateWindow),
     gm_(s),
     nPadFactor_(nPadFactor),
      Vpad_() {
@@ -1653,12 +1692,22 @@ DelayRateFFTConcat::searchPeak() {
                 Float phase = arg(c);
                 param_(icorr*3 + 0, ielem) = sgn*phase;
 
-                Float delay = (ipkch)/Float(nPadChan_);
-                if (delay > 0.5) delay -= 1.0;           // fold
-                delay /= df_;                           // nsec
+		Float delay;
+		if (gm_.nChannels() == 1) {
+		  delay = 0;
+		} else {
+		  delay = (ipkch)/Float(nPadChan_);
+		  if (delay > 0.5) delay -= 1.0;           // fold
+		  delay /= df_;                           // nsec
+		}
                 param_(icorr*3 + 1, ielem) = sgn*delay; //
 
-                Double rate = (ipkt)/Float(nPadT_);
+                Double rate;
+		if (gm_.nTimes() == 1) {
+		  rate = 0;
+		} else {
+		  rate = (ipkt)/Float(nPadT_);
+		}
                 if (rate > 0.5) rate -= 1.0;
                 Double rate0 = rate/dt_;
                 Double rate1 = rate0/(1e9 * f0_); 
