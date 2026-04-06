@@ -2152,9 +2152,10 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
     //    cout << "makeImBeamSet : imshape : " << itsImageShape << endl;
 
     String blankpsfs="";
+    { // Explicit scope: acquire Read lock once, release before Write lock below
+    LatticeLocker lock2 (*(psf()), FileLocker::Read);
     for( uInt chanid=0; chanid<nchan;chanid++) {
       for( uInt polid=0; polid<npol; polid++ ) {
-    LatticeLocker lock2 (*(psf()), FileLocker::Read);
 
 	IPosition substart(4,0,0,polid,chanid);
 	IPosition substop(4,nx-1,ny-1,polid,chanid);
@@ -2189,6 +2190,7 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 
       }// end of pol loop
     }// end of chan loop
+    } // end of Read lock scope
 
     if( blankpsfs.length() >0 )
       os << LogIO::WARN << "PSF is blank for" << blankpsfs << LogIO::POST;
