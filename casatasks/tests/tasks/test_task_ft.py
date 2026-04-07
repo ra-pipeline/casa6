@@ -17,7 +17,7 @@
 # [Add the link to the JIRA ticket here once it exists]
 #
 # Based on the requirements listed in plone found here:
-# https://casadocs.readthedocs.io/en/stable/api/tt/casatasks.calibration.ft.html
+# https://casadocs.readthedocs.io/en/stable/api/tt/casatasks.imaging.ft.html
 #
 # Test_logreturn checks to make sure a logfile is generated and populated
 # Test_dictreturn checks that the result is a python dict object containing keys specified in the documentation
@@ -27,7 +27,6 @@
 # Test_datacolumn checks that different datacolumn values provide different information
 #
 ##########################################################################
-import sys
 import os
 import unittest
 import shutil
@@ -35,7 +34,7 @@ import numpy as np
 
 import casatools
 from casatasks import ft
-from casatools import table, ctsys, componentlist
+from casatools import table, componentlist
 tb = table()
 cl = componentlist()
 
@@ -205,7 +204,7 @@ class ft_test(unittest.TestCase):
         
         # Run ft with a new model
         ft(vis=datacopy, model=modelcopy, usescratch=True)
-        
+
         tb.open(datacopy)
         finalMean = np.mean(tb.getcol('MODEL_DATA'))
         tb.close()
@@ -215,7 +214,7 @@ class ft_test(unittest.TestCase):
     def test_spwSelection(self):
         ''' Test spw selection parameter '''
         ft(vis=datacopy, model=modelcopy, usescratch=True, spw='0')
-        
+
         # get the mean value of MODEL_DATA
         tb.open(datacopy)
         finalMean = np.mean(tb.getcol('MODEL_DATA'))
@@ -226,13 +225,135 @@ class ft_test(unittest.TestCase):
     def test_fieldSelection(self):
         ''' Test the field selection parameter '''
         ft(vis=datacopy, model=modelcopy, usescratch=True, field='0')
-        
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+
+        self.assertTrue(np.isclose(finalMean, (0.11119791666666667+0j)))
+
+    def test_timeSelection(self):
+        ''' Test the time selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, timerange='03:01:35.76~03:05:40.90')
+
         # get the mean value of MODEL_DATA
         tb.open(datacopy)
         finalMean = np.mean(tb.getcol('MODEL_DATA'))
         tb.close()
     
+        self.assertTrue(np.isclose(finalMean, (0.09452112268518519+0j)))
+
+    def test_timeSelectionNoscratch(self):
+        ''' Test the time selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, timerange='03:01:35.76~03:05:40.90')
+        
+    def test_uvrangeSelection(self):
+        ''' Test the uvrange selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, uvrange='150~180m')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+    
+        self.assertTrue(np.isclose(finalMean, (0.24556206597222222+0j)))
+
+    def test_uvrangeSelectionNoscratch(self):
+        ''' Test the uvrange selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, uvrange='150~180m')
+
+    def test_antennaSelection(self):
+        ''' Test the antenna selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, antenna='!2')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+    
+        self.assertTrue(np.isclose(finalMean, (0.0833984375+0j)))
+
+    def test_antennaSelectionNoscratch(self):
+        ''' Test the antenna selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, antenna='!2')
+    def test_scanSelection(self):
+        ''' Test the scan selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, scan='1')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+
         self.assertTrue(np.isclose(finalMean, (0.11119791666666667+0j)))
+
+    def test_scanSelectionNoscratch(self):
+        ''' Test the scan selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, scan='1')
+
+    def test_observationSelection(self):
+        ''' Test the observation selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, observation='0')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+    
+        self.assertTrue(np.isclose(finalMean, (0.+0j)))
+
+    def test_observationSelectionNoscratch(self):
+        ''' Test the observation selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, observation='1,2')
+
+    def test_intentSelection(self):
+        ''' Test the intent selection parameter '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, intent='1,2')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+
+        self.assertTrue(np.isclose(finalMean, (0.19459635416666668+0j)))
+
+    def test_intentSelectionNoscratch(self):
+        ''' Test the intent selection parameter without usescratch'''
+
+        with self.assertRaises(ValueError):
+            ft(vis=datacopy, model=modelcopy, intent='1,2')
+
+    def test_severalConsecutiveSelections(self):
+        ''' Test that after applying several selections
+            the MODEL_DATA is build up completely, by covering all scans '''
+
+        ft(vis=datacopy, model=modelcopy, usescratch=True, scan='1')
+        ft(vis=datacopy, model=modelcopy, usescratch=True, scan='2')
+        ft(vis=datacopy, model=modelcopy, usescratch=True, scan='3')
+
+        # get the mean value of MODEL_DATA
+        tb.open(datacopy)
+        finalMean = np.mean(tb.getcol('MODEL_DATA'))
+        tb.close()
+    
+        self.assertTrue(np.isclose(finalMean, (0+0j)))
 
     # Test for nterms and reffreq, requires additional models
 
