@@ -1015,6 +1015,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     buildImage(newmodel, modelname);
     // in master
     //std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname ) ); //+String(".model") ) );
+    //if(!(newmodel->units()).getName().contains("Jy/pixel")){
+    //  throw(AipsError("Model image "+modelname+" is not in units of Jy/pixel"));
+
+    // }
 
     Bool hasMask = newmodel->isMasked(); /// || newmodel->hasPixelMask() ;
     
@@ -1033,6 +1037,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	  
 	  TempImage<Float> maskmodel( newmodel->shape(), newmodel->coordinates() );
+          // Make sure it has Jy/pixel unit
+          maskmodel.setUnits(newmodel->units());
 	  IPosition inshape = newmodel->shape();
 	  for(Int pol=0; pol<inshape[2]; pol++)
 	    {
@@ -1219,6 +1225,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LatticeLocker lock1(*itsModel, FileLocker::Write);
     // Set up header info the first time. 
     itsModel->setUnits("Jy/pixel");
+    itsModel->flush();
 
     return itsModel;
   }
