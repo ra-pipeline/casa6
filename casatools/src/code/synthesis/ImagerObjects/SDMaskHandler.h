@@ -203,7 +203,8 @@ public:
                                           const casacore::Int growIterations=100,
                                           const casacore::Bool dogrowprune=true,
                                           const casacore::Bool verbose=false,
-                                          const casacore::Bool isthresholdreached=false);
+                                          const casacore::Bool isthresholdreached=false,
+                                          casacore::Double perImageBudgetMB=-1.0);
                            
 
   std::shared_ptr<casacore::ImageInterface<float> > makeMaskFromBinnedImage (

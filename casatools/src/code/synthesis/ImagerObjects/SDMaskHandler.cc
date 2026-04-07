@@ -1029,6 +1029,24 @@ itsTooLongForFname = false;
     //      
     // create a working copy of residual image (including pixel masks) 
     os << LogIO::NORMAL2 <<"algorithm:"<<alg<<LogIO::POST;
+
+    // Compute per-image budget for autoMaskByMultiThreshold so that disk-spill
+    // triggers when simultaneous allocations would exceed the configured limit.
+    // Gridding footprint is estimated with the standard GridFT fudge factor of 8;
+    // N_CONCURRENT_AMT is the empirically measured peak concurrency (~14 planes).
+    IPosition amtImShape = imstore->residual()->shape();
+    Double amtPlaneMB = Double(amtImShape(0)) * Double(amtImShape(1)) * sizeof(Float)
+                        / (1024.0 * 1024.0);
+    Double amtConfiguredMB = AppRC::getMemoryAvailable() / 1e6;
+    Double amtGriddingMB   = 8.0 * amtPlaneMB * Double(amtImShape(2)) * Double(amtImShape(3));
+    Double amtRemainingMB  = amtConfiguredMB - amtGriddingMB;
+    const Double N_CONCURRENT_AMT = 14.0;
+    Double perImageBudgetMB = (amtRemainingMB > 0.0 ? amtRemainingMB : amtConfiguredMB)
+                              / N_CONCURRENT_AMT;
+    os << LogIO::NORMAL << "auto-multithresh per-image memory budget: " << perImageBudgetMB
+       << " MB (configured=" << amtConfiguredMB << " MB, gridding est="
+       << amtGriddingMB << " MB)" << LogIO::POST;
+
     TempImage<Float>* tempres = new TempImage<Float>(imstore->residual()->shape(), imstore->residual()->coordinates(), memoryToUse()); 
     //Array<Float> maskdata;
     //Array<Float> psfdata;
@@ -1263,7 +1281,7 @@ itsTooLongForFname = false;
       autoMaskByThreshold2(*tempmask, *tempres, *imstore->psf(), qreso, resbybeam, qthresh, fracofpeak, thestats, sigma, nmask);
     }
     else if (alg==String("multithresh")) {
-      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached);
+      autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached, perImageBudgetMB);
     }
 
     // this did not work (it won't physically remove the mask from the image 
@@ -2223,9 +2241,12 @@ itsTooLongForFname = false;
                                           const Int growIterations,
                                           const Bool doGrowPrune,
                                           const Bool verbose,
-                                          const Bool isthresholdreached)
+                                          const Bool isthresholdreached,
+                                          Double perImageBudgetMB)
   {
     LogIO os( LogOrigin("SDMaskHandler","autoMaskByMultiThreshold",WHERE) );
+    // Use caller-supplied per-image budget when available; fall back to memoryToUse().
+    Double budgetMB = (perImageBudgetMB > 0.0) ? perImageBudgetMB : memoryToUse();
     Array<Double> rmss, maxs, mins, mads, mdns;
     Array<Double> resRmss;
     IPosition minrmspos, maxrmspos, minmaxpos, maxmaxpos, minmadpos, maxmadpos;
@@ -2256,7 +2277,7 @@ itsTooLongForFname = false;
       
     // set up a container for a full cube negative mask
     //if (negativeThresholdFactor > 0) {
-    TempImage<Float> thenegmask(mask.shape(), mask.coordinates(), memoryToUse());
+    TempImage<Float> thenegmask(mask.shape(), mask.coordinates(), budgetMB);
     thenegmask.set(0);  
     //}
     // taking account for beam or input resolution
@@ -2490,12 +2511,12 @@ itsTooLongForFname = false;
             Slicer sl(start, length);
             AxesSpecifier aspec(True); // keep degenerate axes
             SubImage<Float> planeResImage(res, sl, aspec, true);    
-            TempImage<Float> planeTempMask(planeResImage.shape(), planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> planeTempMask(planeResImage.shape(), planeResImage.coordinates(), budgetMB);
             planeTempMask.set(0); // initialize
             //SubImage<Float> subprevmask(prevmask, sl, true, aspec, true);
             // working copy of per-plane previous total mask to be modified. Started with en empty mask. 
             // For an un-touched version of per-plane previous mask, subMask is created at the grow mask step.
-            TempImage<Float> subprevmask(planeshp, planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> subprevmask(planeshp, planeResImage.coordinates(), budgetMB);
             subprevmask.set(0);
             SubImage<Float> subposmask(posmask, sl, true, aspec, true);
             //Vector<Bool> allPruned(nchan);
@@ -2518,7 +2539,7 @@ itsTooLongForFname = false;
               // make temp mask image consist of the original pix value and below the threshold is set to 0 
               //TempImage<Float> maskedRes(res.shape(), res.coordinates(), memoryToUse());
               // single plane
-              TempImage<Float> maskedRes(planeshp, planeResImage.coordinates(), memoryToUse());
+              TempImage<Float> maskedRes(planeshp, planeResImage.coordinates(), budgetMB);
               maskedRes.set(0);
               //makeMaskByPerChanThreshold(res, chanFlag, maskedRes, maskThreshold, dummysizes); 
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, maskedRes, maskThreshold1elem, dummysizes); 
@@ -2633,7 +2654,7 @@ itsTooLongForFname = false;
           
             //TempImage<Float> thenewmask(res.shape(),res.coordinates(), memoryToUse());
             //thenewmask.set(0);
-            TempImage<Float> thenewmask(planeshp,planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> thenewmask(planeshp,planeResImage.coordinates(), budgetMB);
             thenewmask.set(0);
             //makeMaskByPerChanThreshold(*outmask, chanFlag, thenewmask, cutThresholdValue, dummysizes); 
             makeMaskByPerChanThreshold(*outmask, chanFlag1elem, thenewmask, cutThresholdValue, dummysizes); 
@@ -2702,7 +2723,7 @@ itsTooLongForFname = false;
               // corresponds to calcThresholdMask with lowNoiseThreshold...
               //TempImage<Float> constraintMaskImage(res.shape(), res.coordinates(), memoryToUse()); 
               // per-plane constraint mask image
-              TempImage<Float> constraintMaskImage(planeshp, planeResImage.coordinates(), memoryToUse()); 
+              TempImage<Float> constraintMaskImage(planeshp, planeResImage.coordinates(), budgetMB); 
               constraintMaskImage.set(0);
               // constrainMask is 1/0 mask
               //makeMaskByPerChanThreshold(res, chanFlag, constraintMaskImage, lowMaskThreshold, dummysizes);
@@ -2733,7 +2754,7 @@ itsTooLongForFname = false;
               // does opposite T/F interpretation NEED to CHANGE)
               //TempImage<Bool> constraintMask(res.shape(),res.coordinates(), memoryToUse());
               //constraintMask.copyData( LatticeExpr<Bool> (iif(constraintMaskImage > 0, true, false)) );
-              TempImage<Bool> constraintMask(planeshp, planeResImage.coordinates(), memoryToUse());
+              TempImage<Bool> constraintMask(planeshp, planeResImage.coordinates(), budgetMB);
               constraintMask.copyData( LatticeExpr<Bool> (iif(constraintMaskImage > 0, true, false)) );
               // simple structure element for binary dilation
               IPosition axislen(2, 3, 3);
@@ -2872,7 +2893,7 @@ itsTooLongForFname = false;
 
             // **** NEGATIVE MASK creation *****
             //TempImage<Float> thenegmask(res.shape(),res.coordinates(), memoryToUse());
-            TempImage<Float> subnegmask(planeshp, planeResImage.coordinates(), memoryToUse());
+            TempImage<Float> subnegmask(planeshp, planeResImage.coordinates(), budgetMB);
             subnegmask.set(0);
             //Vector<Float> negmaskpixs;
             Vector<Float> negmaskpixs1elem;
@@ -2881,7 +2902,7 @@ itsTooLongForFname = false;
               timer.mark();
               //os<<LogIO::NORMAL<<"Creating a mask for negative features. "<<LogIO::POST;
               //TempImage<Float> negativeMaskImage(res.shape(), res.coordinates(), memoryToUse()); 
-              TempImage<Float> negativeSubMaskImage(planeshp, planeResImage.coordinates(), memoryToUse()); 
+              TempImage<Float> negativeSubMaskImage(planeshp, planeResImage.coordinates(), budgetMB); 
               negativeSubMaskImage.set(0);
               //makeMaskByPerChanThreshold(res, chanFlag, negativeMaskImage , negativeMaskThreshold, dummysizes);
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, negativeSubMaskImage, negativeMaskThreshold1elem, dummysizes);
@@ -3000,7 +3021,7 @@ itsTooLongForFname = false;
 
     }
     // make a copy of unmodified previous mask 
-    TempImage<Float> unmodifiedprevmask(res.shape(),res.coordinates(), memoryToUse());
+    TempImage<Float> unmodifiedprevmask(res.shape(),res.coordinates(), budgetMB);
     unmodifiedprevmask.copyData(mask);
      
     if (res.hasPixelMask()) {
