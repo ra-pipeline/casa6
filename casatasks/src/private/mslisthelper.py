@@ -123,21 +123,27 @@ def check_mslist(vis, ignore_tables=['SORTED_TABLE'], testcontent=True):
                 myname = subtbpath[1].split('/')[-1]
                 subtbnames_a.append(myname)
                 tb.open(subtbpath[1])
+                nrows = tb.nrows()
                 mydesc = tb.getdesc()
                 if myname == 'POINTING':
                     haspointing[0] = 1
                     casalog.post('Checking for unpopulated POINTING table in first MS ...', 'INFO')
-                    try:
-                        col_data = tb.getvarcol('TIME', nrow=1)
-                        if is_column_empty(col_data):
+                    casalog.post('Number of rows in POINTING table: '+str(nrows), 'INFO')
+                    if nrows == 0:
+                        casalog.post('POINTING table is empty.', 'WARN')
+                        haspointing[0] = 0
+                    else:
+                        try:
+                            col_data = tb.getvarcol('TIME', nrow=1)
+                            if is_column_empty(col_data):
+                                haspointing[0] = 0
+                                tb.close()
+                                continue
+                        except:
+                            casalog.post('Exception in checking POINTING table of first MS. Assuming it is empty.', 'WARN')
                             haspointing[0] = 0
                             tb.close()
                             continue
-                    except:
-                        casalog.post('Exception in checking POINTING table of first MS. Assuming it is empty.', 'WARN')
-                        haspointing[0] = 0
-                        tb.close()
-                        continue
                 tb.close()
                 mydesc['_name_'] = subtbpath[1]
                 subtbdescs_a.append(mydesc)
@@ -185,21 +191,26 @@ def check_mslist(vis, ignore_tables=['SORTED_TABLE'], testcontent=True):
                     myname = subtbpath[1].split('/')[-1]
                     subtbnames_b.append(myname)
                     tb.open(subtbpath[1])
+                    nrows = tb.nrows()
                     mydesc = tb.getdesc()
                     if myname == 'POINTING':
                         haspointing[viscount] = 1
                         casalog.post('Checking for unpopulated POINTING table ...', 'INFO')
-                        try:
-                            col_data=tb.getvarcol('TIME', nrow=1)
-                            if is_column_empty(col_data):
+                        if nrows == 0:
+                            casalog.post('POINTING table is empty.', 'WARN')
+                            haspointing[viscount] = 0
+                        else:
+                            try:
+                                col_data=tb.getvarcol('TIME', nrow=1)
+                                if is_column_empty(col_data):
+                                    haspointing[viscount] = 0
+                                    tb.close()
+                                    continue
+                            except:
+                                casalog.post('Exception in checking POINTING table of MS '+myvis+'. Assuming it is empty.', 'WARN') 
                                 haspointing[viscount] = 0
                                 tb.close()
                                 continue
-                        except:
-                            casalog.post('Exception in checking POINTING table of MS '+myvis+'. Assuming it is empty.', 'WARN') 
-                            haspointing[viscount] = 0
-                            tb.close()
-                            continue
                     tb.close()
                     mydesc['_name_'] = subtbpath[1]
                     subtbdescs_b.append(mydesc)
