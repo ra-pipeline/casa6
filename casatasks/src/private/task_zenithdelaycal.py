@@ -1,35 +1,420 @@
 import numpy as np
-from casatools import table, measures, calibrater, quanta
-from casatasks import fringefit, casalog
+from scipy.optimize import least_squares
+
+from astropy.time import Time
+from astropy import units as u
+from astropy.coordinates import SkyCoord, EarthLocation, AltAz
+
+from casatools import table, msmetadata, quanta
+from casatasks import casalog
+
+
+_qa = quanta()
+
 
 #########################################################
-# Constants and ms table buffer
+# Helper functions
 #########################################################
-tb_obj = table()
-twopi = 2 * np.pi
-nanosec = 1e-9
-day = 86400
-rad2deg = 180 / np.pi
-lnbr = '\n'
-pol_str = np.array(
-    ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
-)
 
 
+def _antenna_parameter_slices(antennas, clock_poly_order, atmos_poly_order):
+    """
+    Slices to map antenna parameters to the vector of zenith delay solutions.
+    """
 
+    cpi = clock_poly_order + 1
+    api = atmos_poly_order + 1
+    ant_vec = np.arange(len(antennas))
+    slices = {}
+    for av, ant in zip(ant_vec, antennas):
+        start = av * (cpi + api)
+        middle = start + cpi
+        end = middle + api
+        slices[ant] = {}
+        slices[ant]["clock"] = slice(start, middle)
+        slices[ant]["atmos"] = slice(middle, end)
+
+    return slices
+
+
+def _make_mbd_cost_key(ant, refant):
+    """
+    Unique label for each combination of antenna1 and antenna2.
+    """
+
+    return rf"{ant}r{refant}"
+
+
+def _compute_el(vis, times, fields):
+    """
+    Compute antenna/station elevation as a function of time.
+
+    :param vis: Name of the input visibility file.
+    :param times: Array of times, in s, at which the multi band delays where observed.
+    :param fields: Array of field names used to compute multi band delays.
+    """
+
+    mytb = table()
+
+    # Extract field directions and names.
+    mytb.open(f"{vis}/FIELD")
+    field_phase = mytb.getcol("PHASE_DIR")
+    field_name = mytb.getcol("NAME")
+    mytb.close()
+
+    # Extract antenna/station names and locations.
+    mytb.open(f"{vis}/ANTENNA")
+    antenna_position = mytb.getcol("POSITION")
+    antenna_name = mytb.getcol("NAME")
+    mytb.close()
+
+    # Clean up.
+    mytb = None
+
+    # Create astropy SkyCoord and EarthLocation objects
+    # to compute elevations.
+    sources = {}
+    for fn, fp in zip(field_name, field_phase.T[:, 0]):
+        sources[fn] = SkyCoord(fp[0] * u.rad, fp[1] * u.rad, frame="fk5")
+
+    stations = {}
+    for an, ap in zip(antenna_name, antenna_position.T):
+        stations[an] = EarthLocation.from_geocentric(*ap, unit="m")
+
+    # Make vector of station elevation for each solution.
+    el = np.zeros((len(times), len(stations)), dtype=float)
+
+    for i, field in enumerate(fields):
+        mask = fields == field
+        source_name = field_name[field]
+        time = Time(times[mask] / 24.0 / 3600.0, format="mjd")
+        source = sources[source_name]
+        for j, s in enumerate(stations):
+            altaz = source.transform_to(AltAz(obstime=time, location=stations[s]))
+            el[mask, j] = altaz.alt.rad
+
+    return el
+
+
+def _prepare_data(vis, caltable, antennas=None):
+    """
+    Extracts and formats the data required to find zenith delays.
+    """
+
+    mytb = table()
+
+    mytb.open(caltable)
+    mbd_data = mytb.getcol("FPARAM")
+    mbd_time = mytb.getcol("TIME")
+    mbd_field = mytb.getcol("FIELD_ID")
+    # Flags are not being used at the moment.
+    # They should be.
+    # mbd_flag = mytb.getcol("FLAG")
+    mbd_ant1 = mytb.getcol("ANTENNA1")
+    mbd_ant2 = mytb.getcol("ANTENNA2")
+    mytb.close()
+
+    # Clean up.
+    mytb = None
+
+    # The current implementation of the fringefit caltable
+    # contains (March 26, 2026, from George M.):
+    # Each cell in the FPARAM column contains 8 values:
+    # [phase0, delay0, rate0, dispdelay0,
+    #  phase1, delay1, rate1, dispdelay1]
+    # where 0 and 1 refer to 0th and 1st polarizations.
+    # The phase is in radians, delay in nsec, rate in s/s (unitless),
+    # dispdelay in uHz (I think).
+
+    el = _compute_el(vis, mbd_time, mbd_field)
+
+    # Organize data.
+    mbd = {}
+    refants = {}
+    time = {}
+    ndata = {}
+    elevation = {}
+    elevation_ref = {}
+
+    # This needs to be handled properly.
+    # E.g., if the user provides antenna names or antenna ids.
+    if antennas is None:
+        antennas = list(set(mbd_ant1))
+
+    for i, ant in enumerate(antennas):
+        mask = mbd_ant1 == ant
+        refants[ant] = list(set(mbd_ant2[mask]))
+        for refant in refants[ant]:
+            lbl = _make_mbd_cost_key(ant, refant)
+            refmask = mask & (mbd_ant2 == refant)
+            # Only one polarization for now.
+            mbd[lbl] = mbd_data[[1, 5], 0][:, refmask][0]
+            time[lbl] = mbd_time[refmask]
+            ndata[lbl] = len(mbd[lbl])
+            elevation[lbl] = el[refmask, i]
+            elevation_ref[lbl] = el[refmask, refant]
+
+    output = {
+        "antenna": antennas,
+        "mbd": mbd,
+        "time": time,
+        "elevation": elevation,
+        "elevation_ref": elevation_ref,
+        "ndata": ndata,
+        "refants": refants,
+    }
+
+    return output
+
+
+def _get_start_time(vis):
+    """
+    Returns the observation start time in s.
+    """
+
+    msmd = msmetadata()
+    msmd.open(vis)
+    time = msmd.timerangeforobs(0)
+    msmd.close()
+    msmd = None
+
+    return _qa.convert(time["begin"]["m0"], "s")["value"]
+
+
+def _parse_slices(x, parm_slices):
+    """
+    Put the least squares solutions into a dictionary.
+    """
+    nant = len(parm_slices)
+    table = {
+        "Antenna": np.array(list(parm_slices.keys())),
+        "Clock0": np.zeros(nant, dtype=float),
+        "Clock1": np.zeros(nant, dtype=float),
+        "Clock2": np.zeros(nant, dtype=float),
+        "Atmos0": np.zeros(nant, dtype=float),
+        "Atmos1": np.zeros(nant, dtype=float),
+        "Atmos2": np.zeros(nant, dtype=float),
+    }
+    for i, (k, v) in enumerate(parm_slices.items()):
+        clock_coeffs = x[v["clock"]]
+        for j, vv in enumerate(clock_coeffs):
+            table[f"Clock{j}"][i] = vv
+        atmos_coeffs = x[v["atmos"]]
+        for j, vv in enumerate(atmos_coeffs):
+            table[f"Atmos{j}"][i] = vv
+
+    # Sort.
+    p = np.argsort(table["Antenna"])
+    for k, v in table.items():
+        table[k] = v[p]
+
+    return table
+
+
+#########################################################
+# Model functions
+#########################################################
+
+
+def _multi_band_delay(time, clock_coeffs, atm_coeffs, elevation, time0):
+    """
+    Model describing the multi band delay.
+    """
+
+    return _clock(time - time0, clock_coeffs) + _atmo(
+        time - time0, atm_coeffs, elevation
+    )
+
+
+def _clock(time, coeffs):
+    """
+    Polynomial describing the clock delay as a function of time.
+    """
+    p = np.polynomial.Polynomial(coeffs)
+    return p(time)
+
+
+def _atmo(time, coeffs, elevation):
+    """
+    Polynomial describing the atmospheric delay as a function of time.
+
+    Parameters
+    ----------
+    time : array
+        Array of times, relative to the start of the observation in MJD.
+    coeffs : array
+        Coefficients for the polynomial describing the time dependence.
+        Must be provided in the order expected by `numpy.polynomial.Polynomial`.
+    elevation : array
+        Antenna elevations in radians.
+    """
+    p = np.polynomial.Polynomial(coeffs)
+    return p(time) / np.sin(elevation)
+
+
+def _mbd_cost(
+    fit_pars,
+    ants,
+    mbd,
+    time,
+    elevation,
+    elevation_ref,
+    clock_poly_order,
+    atmos_poly_order,
+    ndata,
+    ref_ants,
+    pars_map,
+    time0,
+    clock_ref=False,
+):
+    """
+    Cost function for the multi band delay.
+
+    .. math::
+
+        MBD=clock-atmos*airmass
+
+    Parameters
+    ----------
+    fit_pars : array
+        Vector of best fit parameters.
+        For each antenna, the first `clock_poly_order+1` items are the coefficients
+        of the polynomial model used to describe the clock offset as a function of time, and the
+        following `atm_poly_order+1` items are the coefficients of the polynomial used to describe
+        the atmosphere as a function of time.
+    ants : list
+        Antennas to select.
+    mbd : array
+        Multi-band delay values.
+    time : array
+        Time, in MJD.
+    elevation : array
+        Elevation, in radians.
+    clock_poly_order : int
+        Degree of the polynomial used to describe the clock offset as a function of time.
+    atmos_poly_order : int
+        Degree of the polynomial used to describe the zenith delay as a function of time.
+    ndata : dict
+        Number of data points per antenna1&antenna2 pair.
+    ref_ants : dict
+        Reference antennas for each antenna.
+    pars_map : dict
+        Dictionary mapping entries in `fit_pars` to antenna parameters.
+    time0 : float
+        Reference time for the solutions. Usually, the start of the observation in s.
+    clock_ref : bool
+        Fit a clock term for the reference antenna.
+    """
+
+    # Residual value.
+    res = np.zeros(np.sum(list(ndata.values())), dtype=float)
+
+    s = 0
+    for i, ant in enumerate(ants):
+        clock_coeffs = fit_pars[pars_map[ant]["clock"]]
+        # Turn off clock fitting.
+        if clock_poly_order == -1:
+            clock_coeffs = [0]
+        atm_coeffs = fit_pars[pars_map[ant]["atmos"]]
+
+        for refant in ref_ants[ant]:
+            lbl = _make_mbd_cost_key(ant, refant)
+
+            mbd_i = _multi_band_delay(
+                time[lbl], clock_coeffs, atm_coeffs, elevation[lbl], time0
+            )
+
+            if clock_ref:
+                clock_coeffs_ref = fit_pars[pars_map[refant]["clock"]]
+            else:
+                clock_coeffs_ref = [0]
+            atmos_coeffs_ref = fit_pars[pars_map[refant]["atmos"]]
+            # Force the clock to be zero for the reference antenna.
+            mbd_j = _multi_band_delay(
+                time[lbl], clock_coeffs_ref, atmos_coeffs_ref, elevation_ref[lbl], time0
+            )
+
+            mbd_ij = mbd_i - mbd_j
+            res_ij = mbd_ij - mbd[lbl]
+            res[s : s + ndata[lbl]] = res_ij
+            s += ndata[lbl]
+
+    return res
 
 
 #########################################################
 # Main routine
 #########################################################
-def zenithdelaycal(vis):
+def zenithdelaycal(
+    vis=None,
+    caltable=None,
+    mbdtable=None,
+    selectdata=None,
+    antenna=None,
+    clock_poly_order=None,
+    atmos_poly_order=None,
+    loss="cauchy",
+    f_scale=0.1,
+    max_nfev=None,
+):
     """
-    Zenith delay and clocker error calibration
-    :param vis: MS name
-    :return: Output dictionary containing polynomial coefficients for
-    zenith delay and clock error time variance
-    """
-    casalog.origin('zenithdelaycal')
+    Zenith delay and clock error calibration.
 
-    output_dict={}
+    :param vis: Name of input visibility file.
+    :param caltable: Name of output calibration table.
+    :param mbdtable: Calibration table with multi band delay solutions. If none is provided
+    it will use fringefit to produce one.
+    :param clock_poly_order: Degree of the polynomial used to describe the time dependency of the clock. -1 turns off the clock fitting.
+    :param atmos_poly_order: Degree of the polynomial used to describe the time dependency of the zenith delay. -1 turns off the zenith delay fitting.
+    :param loss: Loss function used by the least squares solver. See `scipy.optimize_least_squares` for details and possible options.
+    :param f_scale: Damping factor. See `scipy.optimize_least_squares` for details.
+    :param max_nfev: Maximum number of function evaluations. See `scipy.optimize_least_squares` for details.
+
+    :return: Output dictionary containing polynomial coefficients for
+    zenith delay and clock error as a function of time.
+    """
+    casalog.origin("zenithdelaycal")
+
+    mbd_data = _prepare_data(vis, mbdtable, antennas=antenna)
+    time0 = _get_start_time(vis)
+
+    parm_slices = _antenna_parameter_slices(
+        mbd_data["antenna"], clock_poly_order, atmos_poly_order
+    )
+
+    # Starting point for the least squares solution.
+    x0_template = [1e-9, 1e-13, 1e-15]
+    x0 = (
+        x0_template[: clock_poly_order + 1] + x0_template[: atmos_poly_order + 1]
+    ) * len(mbd_data["antenna"])
+
+    args = (
+        mbd_data["antenna"],
+        mbd_data["mbd"],
+        mbd_data["time"],
+        mbd_data["elevation"],
+        mbd_data["elevation_ref"],
+        clock_poly_order,
+        atmos_poly_order,
+        mbd_data["ndata"],
+        mbd_data["refants"],
+        parm_slices,
+        time0,
+    )
+
+    # Find solutions using least squares.
+    res = least_squares(
+        _mbd_cost,
+        x0,
+        args=args,
+        loss=loss,
+        f_scale=f_scale,
+        max_nfev=max_nfev,
+    )
+
+    output_dict = {
+        "solution": _parse_slices(res.x, parm_slices),
+        "least_squares_return": res,
+    }
+
     return output_dict
