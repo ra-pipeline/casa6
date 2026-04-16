@@ -107,9 +107,7 @@ def _prepare_data(vis, caltable, antennas=None):
     mbd_data = mytb.getcol("FPARAM")
     mbd_time = mytb.getcol("TIME")
     mbd_field = mytb.getcol("FIELD_ID")
-    # Flags are not being used at the moment.
-    # They should be.
-    # mbd_flag = mytb.getcol("FLAG")
+    mbd_flag = mytb.getcol("FLAG")
     mbd_ant1 = mytb.getcol("ANTENNA1")
     mbd_ant2 = mytb.getcol("ANTENNA2")
     mytb.close()
@@ -125,6 +123,9 @@ def _prepare_data(vis, caltable, antennas=None):
     # where 0 and 1 refer to 0th and 1st polarizations.
     # The phase is in radians, delay in nsec, rate in s/s (unitless),
     # dispdelay in uHz (I think).
+
+    # Columns with multi band delay solutions.
+    mbd_cols = [1, 5]
 
     el = _compute_el(vis, mbd_time, mbd_field)
 
@@ -147,12 +148,13 @@ def _prepare_data(vis, caltable, antennas=None):
         for refant in refants[ant]:
             lbl = _make_mbd_cost_key(ant, refant)
             refmask = mask & (mbd_ant2 == refant)
+            flags = mbd_flag[mbd_cols, 0][:, refmask][0]
             # Only one polarization for now.
-            mbd[lbl] = mbd_data[[1, 5], 0][:, refmask][0]
-            time[lbl] = mbd_time[refmask]
+            mbd[lbl] = mbd_data[mbd_cols, 0][:, refmask][0][~flags]
+            time[lbl] = mbd_time[refmask][~flags]
             ndata[lbl] = len(mbd[lbl])
-            elevation[lbl] = el[refmask, i]
-            elevation_ref[lbl] = el[refmask, refant]
+            elevation[lbl] = el[refmask, i][~flags]
+            elevation_ref[lbl] = el[refmask, refant][~flags]
 
     output = {
         "antenna": antennas,
