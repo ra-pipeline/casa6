@@ -17,32 +17,32 @@ _qa = quanta()
 #########################################################
 
 
-def _antenna_parameter_slices(antennas, clock_poly_order, atmos_poly_order):
+def _antenna_parameter_slices(antennas, clock_poly_order, atmos_poly_order, ncorr=2):
     """
     Slices to map antenna parameters to the vector of zenith delay solutions.
     """
 
     cpi = clock_poly_order + 1
     api = atmos_poly_order + 1
-    ant_vec = np.arange(len(antennas))
     slices = {}
-    for av, ant in zip(ant_vec, antennas):
-        start = av * (cpi + api)
-        middle = start + cpi
-        end = middle + api
+    for i, ant in enumerate(antennas):
         slices[ant] = {}
-        slices[ant]["clock"] = slice(start, middle)
-        slices[ant]["atmos"] = slice(middle, end)
+        ant_start = i * (cpi * ncorr + api)
+        for nc in range(ncorr):
+            clock_start = ant_start + cpi * nc
+            clock_stop = ant_start + (nc + 1) * cpi
+            slices[ant][f"clock{nc}"] = slice(clock_start, clock_stop)
+        slices[ant]["atmos"] = slice(clock_stop, clock_stop + api)
 
     return slices
 
 
-def _make_mbd_cost_key(ant, refant):
+def _make_mbd_cost_key(ant, refant, corr):
     """
-    Unique label for each combination of antenna1 and antenna2.
+    Unique label for each combination of antenna1, antenna2 and correlation.
     """
 
-    return rf"{ant}r{refant}"
+    return rf"{ant}r{refant}c{corr}"
 
 
 def _compute_el(vis, times, fields):
@@ -96,7 +96,7 @@ def _compute_el(vis, times, fields):
     return el
 
 
-def _prepare_data(vis, caltable, antennas=None):
+def _prepare_data(vis, caltable, antennas=None, ncorr=2):
     """
     Extracts and formats the data required to find zenith delays.
     """
@@ -125,7 +125,7 @@ def _prepare_data(vis, caltable, antennas=None):
     # dispdelay in uHz (I think).
 
     # Columns with multi band delay solutions.
-    mbd_cols = [1, 5]
+    mbd_cols = [1, 5][:ncorr]
 
     el = _compute_el(vis, mbd_time, mbd_field)
 
@@ -133,6 +133,7 @@ def _prepare_data(vis, caltable, antennas=None):
     mbd = {}
     refants = {}
     time = {}
+    flag = {}
     ndata = {}
     elevation = {}
     elevation_ref = {}
@@ -146,20 +147,27 @@ def _prepare_data(vis, caltable, antennas=None):
         mask = mbd_ant1 == ant
         refants[ant] = list(set(mbd_ant2[mask]))
         for refant in refants[ant]:
-            lbl = _make_mbd_cost_key(ant, refant)
             refmask = mask & (mbd_ant2 == refant)
-            flags = mbd_flag[mbd_cols, 0][:, refmask][0]
-            # Only one polarization for now.
-            mbd[lbl] = mbd_data[mbd_cols, 0][:, refmask][0][~flags]
-            time[lbl] = mbd_time[refmask][~flags]
-            ndata[lbl] = len(mbd[lbl])
-            elevation[lbl] = el[refmask, i][~flags]
-            elevation_ref[lbl] = el[refmask, refant][~flags]
+            for c, col in enumerate(mbd_cols):
+                lbl = _make_mbd_cost_key(ant, refant, c)
+                flags = mbd_flag[col, 0, refmask]
+                # Avoid all flagged.
+                if np.all(flags):
+                    continue
+                mbd[lbl] = mbd_data[col, 0, refmask][~flags]
+                flag[lbl] = flags
+                time[lbl] = mbd_time[refmask][~flags]
+                ndata[lbl] = len(mbd[lbl])
+                elevation[lbl] = el[refmask, i][~flags]
+                elevation_ref[lbl] = el[refmask, refant][~flags]
+
+    _antennas = list(set([int(k[: k.index("r")]) for k in mbd.keys()]))
 
     output = {
-        "antenna": antennas,
+        "antenna": _antennas,
         "mbd": mbd,
         "time": time,
+        "flag": flag,
         "elevation": elevation,
         "elevation_ref": elevation_ref,
         "ndata": ndata,
@@ -183,27 +191,31 @@ def _get_start_time(vis):
     return _qa.convert(time["begin"]["m0"], "s")["value"]
 
 
-def _parse_slices(x, parm_slices):
+def _parse_slices(x, parm_slices, ncorr=2):
     """
     Put the least squares solutions into a dictionary.
     """
     nant = len(parm_slices)
     table = {
         "Antenna": np.array(list(parm_slices.keys())),
-        "Clock0": np.zeros(nant, dtype=float),
-        "Clock1": np.zeros(nant, dtype=float),
-        "Clock2": np.zeros(nant, dtype=float),
+        "Clock00": np.zeros(nant, dtype=float),
+        "Clock01": np.zeros(nant, dtype=float),
+        "Clock02": np.zeros(nant, dtype=float),
+        "Clock10": np.zeros(nant, dtype=float),
+        "Clock11": np.zeros(nant, dtype=float),
+        "Clock12": np.zeros(nant, dtype=float),
         "Atmos0": np.zeros(nant, dtype=float),
         "Atmos1": np.zeros(nant, dtype=float),
         "Atmos2": np.zeros(nant, dtype=float),
     }
-    for i, (k, v) in enumerate(parm_slices.items()):
-        clock_coeffs = x[v["clock"]]
-        for j, vv in enumerate(clock_coeffs):
-            table[f"Clock{j}"][i] = vv
+    for i, v in enumerate(parm_slices.values()):
         atmos_coeffs = x[v["atmos"]]
         for j, vv in enumerate(atmos_coeffs):
             table[f"Atmos{j}"][i] = vv
+        for c in range(ncorr):
+            clock_coeffs = x[v[f"clock{c}"]]
+            for j, vv in enumerate(clock_coeffs):
+                table[f"Clock{c}{j}"][i] = vv
 
     # Sort.
     p = np.argsort(table["Antenna"])
@@ -268,6 +280,7 @@ def _mbd_cost(
     pars_map,
     time0,
     clock_ref=False,
+    ncorr=2,
 ):
     """
     Cost function for the multi band delay.
@@ -306,6 +319,8 @@ def _mbd_cost(
         Reference time for the solutions. Usually, the start of the observation in s.
     clock_ref : bool
         Fit a clock term for the reference antenna.
+    ncorr : int
+        Number of correlation products.
     """
 
     # Residual value.
@@ -313,33 +328,39 @@ def _mbd_cost(
 
     s = 0
     for i, ant in enumerate(ants):
-        clock_coeffs = fit_pars[pars_map[ant]["clock"]]
-        # Turn off clock fitting.
-        if clock_poly_order == -1:
-            clock_coeffs = [0]
-        atm_coeffs = fit_pars[pars_map[ant]["atmos"]]
+        atmos_coeffs = fit_pars[pars_map[ant]["atmos"]]
+        for c in range(ncorr):
+            this_clock = f"clock{c}"
+            clock_coeffs = fit_pars[pars_map[ant][this_clock]]
+            # Turn off clock fitting.
+            if clock_poly_order == -1:
+                clock_coeffs = [0]
 
-        for refant in ref_ants[ant]:
-            lbl = _make_mbd_cost_key(ant, refant)
+            for refant in ref_ants[ant]:
+                lbl = _make_mbd_cost_key(ant, refant, c)
 
-            mbd_i = _multi_band_delay(
-                time[lbl], clock_coeffs, atm_coeffs, elevation[lbl], time0
-            )
+                mbd_i = _multi_band_delay(
+                    time[lbl], clock_coeffs, atmos_coeffs, elevation[lbl], time0
+                )
 
-            if clock_ref:
-                clock_coeffs_ref = fit_pars[pars_map[refant]["clock"]]
-            else:
-                clock_coeffs_ref = [0]
-            atmos_coeffs_ref = fit_pars[pars_map[refant]["atmos"]]
-            # Force the clock to be zero for the reference antenna.
-            mbd_j = _multi_band_delay(
-                time[lbl], clock_coeffs_ref, atmos_coeffs_ref, elevation_ref[lbl], time0
-            )
+                if clock_ref:
+                    clock_coeffs_ref = fit_pars[pars_map[refant][this_clock]]
+                else:
+                    clock_coeffs_ref = [0]
+                atmos_coeffs_ref = fit_pars[pars_map[refant]["atmos"]]
+                # Force the clock to be zero for the reference antenna.
+                mbd_j = _multi_band_delay(
+                    time[lbl],
+                    clock_coeffs_ref,
+                    atmos_coeffs_ref,
+                    elevation_ref[lbl],
+                    time0,
+                )
 
-            mbd_ij = mbd_i - mbd_j
-            res_ij = mbd_ij - mbd[lbl]
-            res[s : s + ndata[lbl]] = res_ij
-            s += ndata[lbl]
+                mbd_ij = mbd_i - mbd_j
+                res_ij = mbd_ij - mbd[lbl]
+                res[s : s + ndata[lbl]] = res_ij
+                s += ndata[lbl]
 
     return res
 
@@ -377,17 +398,23 @@ def zenithdelaycal(
     """
     casalog.origin("zenithdelaycal")
 
-    mbd_data = _prepare_data(vis, mbdtable, antennas=antenna)
+    ncorr = 2  # Assume two correlation products.
+
+    mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
     time0 = _get_start_time(vis)
 
     parm_slices = _antenna_parameter_slices(
-        mbd_data["antenna"], clock_poly_order, atmos_poly_order
+        mbd_data["antenna"],
+        clock_poly_order,
+        atmos_poly_order,
+        ncorr=ncorr,
     )
 
     # Starting point for the least squares solution.
     x0_template = [1e-9, 1e-13, 1e-15]
     x0 = (
-        x0_template[: clock_poly_order + 1] + x0_template[: atmos_poly_order + 1]
+        x0_template[: clock_poly_order + 1] * ncorr
+        + x0_template[: atmos_poly_order + 1]
     ) * len(mbd_data["antenna"])
 
     args = (
@@ -403,19 +430,21 @@ def zenithdelaycal(
         parm_slices,
         time0,
     )
+    kwargs = {"ncorr": ncorr}
 
     # Find solutions using least squares.
     res = least_squares(
         _mbd_cost,
         x0,
         args=args,
+        kwargs=kwargs,
         loss=loss,
         f_scale=f_scale,
         max_nfev=max_nfev,
     )
 
     output_dict = {
-        "solution": _parse_slices(res.x, parm_slices),
+        "solution": _parse_slices(res.x, parm_slices, ncorr=ncorr),
         "least_squares_return": res,
     }
 
