@@ -5,7 +5,7 @@ from astropy.time import Time
 from astropy import units as u
 from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 
-from casatools import table, msmetadata, quanta
+from casatools import table, msmetadata, quanta, calibrater
 from casatasks import casalog
 
 
@@ -191,13 +191,14 @@ def _get_start_time(vis):
     return _qa.convert(time["begin"]["m0"], "s")["value"]
 
 
-def _parse_slices(x, parm_slices, ncorr=2):
+def _parse_slices(x, parm_slices, time0, ncorr=2):
     """
     Put the least squares solutions into a dictionary.
     """
     nant = len(parm_slices)
     table = {
         "Antenna": np.array(list(parm_slices.keys())),
+        "Time": np.array([time0] * nant),
         "Clock00": np.zeros(nant, dtype=float),
         "Clock01": np.zeros(nant, dtype=float),
         "Clock02": np.zeros(nant, dtype=float),
@@ -223,6 +224,55 @@ def _parse_slices(x, parm_slices, ncorr=2):
         table[k] = v[p]
 
     return table
+
+
+def _create_output_caltable(vis, caltable, solution):
+    """
+    Create a calibration table with the results from the zenith delay calibration.
+    """
+
+    cb = calibrater()
+    cb.open(vis, False, False, False)
+    cb.createcaltable(caltable, "Float", "K Jones", True)
+    cb.close()
+    cb = None
+
+    # There's one solution, fparams, per antenna.
+    n_ant = len(solution["Antenna"])
+
+    fparam = np.empty((9, 1, n_ant), dtype=float)
+    # Clock0, Clock1, Atmos, all with ns in tne numerator
+    # since fringefit produces delays in ns.
+    # Clock01/Clock11/Atmos1 : ns/s
+    # Clock02/Clock12/Atmos2 : ns/s/s
+
+    colnames = [
+        "Clock00",
+        "Clock01",
+        "Clock02",
+        "Clock10",
+        "Clock11",
+        "Clock12",
+        "Atmos0",
+        "Atmos1",
+        "Atmos2",
+    ]
+    for r, k in enumerate(colnames):
+        fparam[r, 0, :] = solution[k]
+
+    tb_obj = table()
+    tb_obj.open(caltable, nomodify=False)
+    tb_obj.addrows(n_ant)
+    tb_obj.putcol("TIME", solution["Time"])
+    tb_obj.putcol("FPARAM", fparam)
+    tb_obj.putcol("ANTENNA1", solution["Antenna"])
+    tb_obj.putcol("SPECTRAL_WINDOW_ID", [0] * n_ant)
+    tb_obj.putcol("OBSERVATION_ID", [0] * n_ant)
+    tb_obj.putcol("SNR", np.full_like(fparam, 999.0))
+    tb_obj.putcol("WEIGHT", np.ones_like(fparam))
+    tb_obj.putcol("FLAG", np.zeros_like(fparam))
+    tb_obj.close()
+    tb_obj = None
 
 
 #########################################################
@@ -398,6 +448,9 @@ def zenithdelaycal(
     """
     casalog.origin("zenithdelaycal")
 
+    #    if mbdtable is None:
+    #        fringefit()
+
     ncorr = 2  # Assume two correlation products.
 
     mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
@@ -444,8 +497,10 @@ def zenithdelaycal(
     )
 
     output_dict = {
-        "solution": _parse_slices(res.x, parm_slices, ncorr=ncorr),
+        "solution": _parse_slices(res.x, parm_slices, time0, ncorr=ncorr),
         "least_squares_return": res,
     }
+
+    _create_output_caltable(vis, caltable, output_dict["solution"])
 
     return output_dict
