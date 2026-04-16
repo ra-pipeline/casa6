@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,11 +27,11 @@
 //# $Id$
 #include <synthesis/MeasurementComponents/ConvFuncDiskCache.h>
 #include <synthesis/TransformMachines/Utils.h>
-#include <casa/Exceptions/Error.h>
-#include <lattices/LEL/LatticeExpr.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
 #include <synthesis/TransformMachines/Utils.h>
-#include <casa/OS/Directory.h>
+#include <casacore/casa/OS/Directory.h>
 #include <fstream>
 
 using namespace casacore;

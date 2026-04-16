@@ -19,7 +19,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -35,14 +35,14 @@
 
 #include <libsakura/sakura.h>
 
-#include <casa/aipstype.h>
-#include <casa/Containers/Record.h>
+#include <casacore/casa/aipstype.h>
+#include <casacore/casa/Containers/Record.h>
 #include <casa_sakura/SakuraAlignedArray.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <mstransform/MSTransform/MSTransformManager.h>
-#include <scimath/Mathematics/Convolver.h>
-#include <scimath/Mathematics/VectorKernel.h>
+#include <casacore/scimath/Mathematics/Convolver.h>
+#include <casacore/scimath/Mathematics/VectorKernel.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 

@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,8 +28,8 @@
 #include <synthesis/TransformMachines/CFBuffer.h>
 #include <synthesis/TransformMachines/Utils.h>
 #include <casacore/casa/Utilities/BinarySearch.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <casa/Utilities/Assert.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/casa/Utilities/Assert.h>
 using namespace casacore;
 
 namespace casa{

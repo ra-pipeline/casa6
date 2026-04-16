@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,11 +29,11 @@
 #define SYNTHESIS_CALCORRUPTOR_H
 
 // for simulation 
-#include <casa/BasicMath/Random.h>
-#include <scimath/Mathematics/FFTServer.h>
-#include <casa/Containers/Record.h>
-#include <ms/MeasurementSets/MSAntennaColumns.h>
-#include <ms/MeasurementSets/MSColumns.h>
+#include <casacore/casa/BasicMath/Random.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/ms/MeasurementSets/MSAntennaColumns.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <synthesis/MeasurementComponents/VisCal.h>
 
 using namespace std;

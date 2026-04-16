@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,7 +29,7 @@
 #include <synthesis/TransformMachines/AWConvFunc.h>
 #include <synthesis/TransformMachines/AWProjectFT.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
-#include <images/Images/ImageInterface.h>
+#include <casacore/images/Images/ImageInterface.h>
 #include <synthesis/TransformMachines/Utils.h>
 #include <synthesis/TransformMachines/BeamCalc.h>
 #include <synthesis/TransformMachines/CFStore.h>
@@ -40,15 +40,15 @@
 #include <synthesis/TransformMachines/VLACalcIlluminationConvFunc.h>
 #include <synthesis/TransformMachines/ConvolutionFunction.h>
 #include <synthesis/TransformMachines/PolOuterProduct.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/LinearCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <casa/System/ProgressMeter.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <casa/Utilities/CompositeNumber.h>
-#include <casa/OS/Directory.h>
-#include <casa/OS/Timer.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/LinearCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/casa/System/ProgressMeter.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/casa/Utilities/CompositeNumber.h>
+#include <casacore/casa/OS/Directory.h>
+#include <casacore/casa/OS/Timer.h>
 #include <ostream>
 #ifdef _OPENMP
 #include <omp.h>
@@ -769,7 +769,7 @@ namespace casa{
     if (bandID_l == -1) bandID_l=getVisParams(vb,image.coordinates());
     
     log_l << "Making a new convolution function for PA="
-	  << pa*(180/C::pi) << "deg"
+	  << pa*(180/M_PI) << "deg"
 	  << " for field ID " << vb.fieldId();
     // log_l << "TimeStamps(0-10) ";
     // for (Int i=0;i<10;i++) 

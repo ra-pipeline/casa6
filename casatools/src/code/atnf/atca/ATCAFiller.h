@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,14 +29,14 @@
 #define ATNF_ATCAFILLER_H
 
 //# Includes
-#include <casa/aips.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Logging/LogIO.h>
-#include <tables/DataMan/TiledDataStManAccessor.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <ms/MeasurementSets/MSColumns.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/tables/DataMan/TiledDataStManAccessor.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
 
-#include <casa/namespace.h>
+#include <casacore/casa/namespace.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 

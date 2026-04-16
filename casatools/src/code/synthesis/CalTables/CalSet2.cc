@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,15 +26,15 @@
 
 #include <synthesis/CalTables/CalSet.h>
 
-#include <casa/Arrays.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/GenSort.h>
-#include <casa/Exceptions/Error.h>
+#include <casacore/casa/Arrays.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/GenSort.h>
+#include <casacore/casa/Exceptions/Error.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -148,12 +148,12 @@ void smooth(CalSet<Complex>& cs,
 		Float phdif(0.0);
 		for (Int i=1;i<nidx;++i) {
 		  phdif=pha(idx(i))-pha(idx(i-1));
-		  if (phdif > C::pi) {
-		    pha(idx(i)) -= (2*C::pi);
+		  if (phdif > M_PI) {
+		    pha(idx(i)) -= (2*M_PI);
 		    //		    cout << " **************cycle+++++++++++" << endl;
 		  }
-		  else if (phdif < -C::pi) {
-		    pha(idx(i)) += (2*C::pi);
+		  else if (phdif < -M_PI) {
+		    pha(idx(i)) += (2*M_PI);
 		    //		    cout << " **************cycle-----------" << endl;
 		  }
 		}

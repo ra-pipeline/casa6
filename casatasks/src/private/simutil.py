@@ -1,50 +1,32 @@
 # geodesy and pointing and other helper functions that are useful
 # to be available outside of the simdata task
 # geodesy from NGS: http://www.ngs.noaa.gov/TOOLS/program_descriptions.html
-from __future__ import absolute_import
 import os
 import shutil
 import pylab as pl
 import glob
 import re
+import numpy as np
 from scipy.stats import scoreatpercentile
 import scipy.special as spspec
 import scipy.signal as spsig
 import scipy.interpolate as spintrp
 from collections import OrderedDict
 
-from casatasks.private.casa_transition import is_CASA6
-if is_CASA6:
-    from casatools import table, image, imagepol, regionmanager, calibrater, measures, quanta, coordsys, componentlist, simulator, synthesisutils, ctsys
-    from casatasks import casalog, tclean
-    from casatasks.private.cleanhelper import cleanhelper
-    tb = table( )
-    ia = image( )
-    po = imagepol( )
-    rg = regionmanager( )
-    cb = calibrater( )
-    me = measures( )
-    qa = quanta( )
-    cs = coordsys( )
-    cl = componentlist( )
-    sm = simulator( )
-    _su = synthesisutils( )
-
-else:
-    #import casac
-    # all I really need is casalog, but how to get it:?
-    from taskinit import *
-    from tclean import tclean
-    from clean import clean
-
-    # qa doesn't hold state.
-    #qatool = casac.homefinder.find_home_by_name('quantaHome')
-    #qa = qatool.create()
-    im,cb,ms,tb,me,ia,po,sm,cl,cs,rg,sl,dc,vp,msmd,fi,fn,imd,sdms=gentools(['im','cb','ms','tb','me','ia','po','sm','cl','cs','rg','sl','dc','vp','msmd','fi','fn','imd','sdms'])
-    _su = casac.synthesisutils( )
-
-    # 4.2.2:
-    #im, cb, ms, tb, fl, me, ia, po, sm, cl, cs, rg, sl, dc, vp, msmd, fi, fn, imd = gentools()
+from casatools import table, image, imagepol, regionmanager, calibrater, measures, quanta, coordsys, componentlist, simulator, synthesisutils, ctsys
+from casatasks import casalog, tclean
+from casatasks.private.cleanhelper import cleanhelper
+tb = table( )
+ia = image( )
+po = imagepol( )
+rg = regionmanager( )
+cb = calibrater( )
+me = measures( )
+qa = quanta( )
+cs = coordsys( )
+cl = componentlist( )
+sm = simulator( )
+_su = synthesisutils( )
 
 # functions defined outside of the simutil class
 def is_array_type(value):
@@ -379,18 +361,20 @@ class simutil:
             toJyarcsec=1.
             toJypix=1.
         stats=ia.statistics(robust=True,verbose=False,list=False)
-        im_min=stats['min']*toJypix
         plarr=pl.zeros(1)
         badim=False
+        im_min=stats['min']*toJypix
         if type(im_min)==type([]) or type(im_min)==type(plarr):
             if len(im_min)<1: 
                 badim=True
                 im_min=0.
+        im_min = np.squeeze(im_min)
         im_max=stats['max']*toJypix
         if type(im_max)==type([]) or type(im_max)==type(plarr):
             if len(im_max)<1: 
                 badim=True
                 im_max=1.
+        im_max = np.squeeze(im_max)
         imsize=ia.shape()[0:2]
         reg1=rg.box([0,0],[imsize[0]*.25,imsize[1]*.25])
         stats=ia.statistics(region=reg1,verbose=False,list=False)
@@ -399,6 +383,7 @@ class simutil:
             if len(im_rms)==0: 
                 badim=True
                 im_rms=0.
+        im_rms = np.squeeze(im_rms)
         data_array=ia.getchunk([-1,-1,1,1],[-1,-1,1,1],[1],[],True,True,False)
         data_array=pl.array(data_array)
         tdata_array=pl.transpose(data_array)
@@ -973,7 +958,7 @@ class simutil:
     #========================== tsys ==========================
 
     def noisetemp(self, telescope=None, freq=None,
-                  diam=None, epsilon=None):
+                  diam=None, epsilon=None, correlator=None):
 
         """
         Noise temperature and efficiencies for several telescopes:
@@ -982,6 +967,8 @@ class simutil:
                dish diameter (optional - knows diameters for arrays above)
                epsilon = rms surface accuracy in microns (also optional - 
                    this method contains the spec values for each telescope)
+               correlator (optional - provides additional selection of ALMA
+                    and ACA correlator efficiencies)
         Output: eta_p phase efficieny (from Ruze formula), 
                 eta_s spill (main beam) efficiency,
                 eta_b geometrical blockage efficiency,
@@ -994,6 +981,9 @@ class simutil:
         """
 
         if telescope==None: telescope=self.telescopename
+        # Noisetemp only knows about 6 observatories, 
+        # none of which have measure.observatory dicts that
+        # contain lowercase characters so str.upper is harmless here
         telescope=str.upper(telescope)
         
         obs =['ALMASD','ALMA','ACA','EVLA','VLA','SMA']
@@ -1049,25 +1039,45 @@ class simutil:
         # correlator quantization efficiency.    
         eta_q = cq[iobs]
 
+        # CAS-14652 - add option to lookup eta_q for different ALMA correlators
+        if (correlator != None) or (correlator != ''):
+            if telescope == 'ALMASD':
+                if correlator == 'ACASpec'   : eta_q = 0.96
+                elif correlator == 'ACA'     : eta_q = 0.95
+            elif telescope == 'ALMA':
+                if correlator == 'BLC_4x4bit': eta_q = 0.95
+                elif correlator == 'BLC'     : eta_q = 0.845
+            elif telescope == 'ACA':
+                if correlator == 'BLC_4x4bit': eta_q = 0.95
+                elif correlator == 'BLC'     : eta_q = 0.845
+                elif correlator == 'ACA'     : eta_q = 0.95
+
+
         # Receiver radiation temperature in K.         
         if telescope=='ALMA' or telescope=='ACA' or telescope=='ALMASD':
             # ALMA-40.00.00.00-001-A-SPE.pdf
             # http://www.eso.org/sci/facilities/alma/system/frontend/
 
             # lower limits 
-#           f0=[ 31, 67, 84, 125, 162, 211, 275, 385, 602, 787, 950] 
+            #f0=[ 31, 67, 84, 125, 162, 211, 275, 385, 602, 787, 950] 
             # go to higher band in gaps
-            f0=[ 31, 45, 84, 116, 162, 211, 275, 373, 500, 720, 950] 
+            #f0=[ 31, 45, 84, 116, 162, 211, 275, 373, 500, 720, 950]
+            # CASR-669
+            f0=[ 35, 50, 84, 116, 162, 211, 275, 373, 500, 720, 950]
             # 80% spec
-#           t0=[ 17, 30, 37, 51, 65, 83, 147, 196, 175, 230]
+            #t0=[ 17, 30, 37, 51, 65, 83, 147, 196, 175, 230]
             # cycle 1 OT values 7/12
-            t0=[ 17, 30, 45, 51, 65, 55,  75, 196, 100, 230]
+            #t0=[ 17, 30, 45, 51, 65, 55,  75, 196, 100, 230]
             # CAS-8802 B5 = 163-211GHz:
-            t0=[ 17, 30, 45, 51, 55, 55,  75, 196, 100, 230]
+            #t0=[ 17, 30, 45, 51, 55, 55,  75, 196, 100, 230]
             # CAS-12387 match Cycle 7 OT and ASC
-            t0=[ 25, 30, 40, 42, 50, 50,  72, 135, 105, 230]
+            #t0=[ 25, 30, 40, 42, 50, 50,  72, 135, 105, 230]
+            # CASR-669
+            t0=[ 28, 30, 40, 42, 50, 50,  72, 135, 105, 230]
 
-            flim=[31.3,950]
+            #flim=[31.3,950]
+            # CASR-669
+            flim=[35.0,950]
             if self.verbose: self.msg("using ALMA/ACA Rx specs",origin="noisetemp")
         else:
             if telescope=='EVLA':
@@ -1177,15 +1187,27 @@ class simutil:
             if nant==None:
                 self.msg("Number of antennas has not been set.",priority="error")
                 return False
-               
-            found=False
-            t=telescope.upper()
-            for l in pl.arange(len(t)-1)+2:
-                if t[0:l] in me.obslist(): found=True
-            if found:
-                posobs=me.measure(me.observatory(telescope),'WGS84')
+
+            known, found_match, found_partial_match = False, False, False
+            # check if telescope is known to measures tool
+            # ensure case insensitivity - CAS-12753
+            obslist_lower = [obs.lower() for obs in me.obslist()]
+            if telescope.lower() in obslist_lower:
+                found_match = True
             else:
-                self.msg("Unknown telescope and no antenna list.",priority="error")
+                # e.g., aca.tp.cfg, where a substring of a known obsname (ALMASD) is known
+                for obsname in obslist_lower:
+                    if obsname in telescope.lower():
+                        found_partial_match = True
+
+            if found_match == True or found_partial_match == True:
+                known = True
+
+            if known == True:
+                posobs = me.measure(me.observatory(telescope), 'WGS84')
+            else:
+                self.msg("Unknown telescope and no antenna list.",
+                         priority="error")
                 return False
 
             obslat=qa.convert(posobs['m1'],'deg')['value']
@@ -1664,23 +1686,32 @@ class simutil:
             self.msg("Using observatory= %s" % self.telescopename,
                      origin="readantenna")
 
-        # me.observatory has partial matching implemented
-        found=False
-        t=self.telescopename.upper()
-        for l in pl.arange(len(t)-1)+2:
-            if t[0:l] in me.obslist(): found=True
-        if found:
-            posobs=me.measure(me.observatory(self.telescopename),'WGS84')
+        known, found_match, found_partial_match = False, False, False
+        # case insensitive check if telescopename is known
+        obslist_lower = [obs.lower() for obs in me.obslist()]
+        if self.telescopename.lower() in obslist_lower:
+            found_match = True
+        else:
+            # e.g., aca.tp.cfg, where a substring of a known obsname (ALMASD) is known
+            for obsname in obslist_lower:
+                if obsname in self.telescopename.lower():
+                    found_partial_match = True
+
+        if found_match == True or found_partial_match == True:
+            t = self.telescopename
+            known = True
+            posobs=me.measure(me.observatory(t),'WGS84')
             
         if "COFA" in params:
+            if known: 
+                self.msg("antenna config file specifies COFA for a known observatory "+
+                         self.telescopename+", overriding with specified COFA.",priority="warn")
             obs_latlon=params["COFA"].split(",")
             cofa_lon=float(obs_latlon[0])
             cofa_lat=float(obs_latlon[1])
             cofa_alt=0.
             posobs=me.position("WGS84",qa.quantity(cofa_lon,"deg"),qa.quantity(cofa_lat,"deg"),qa.quantity(cofa_alt,"m"))
-            if found: 
-                self.msg("antenna config file specifies COFA but a known observatory "+self.telescopename+", so ignoring specified COFA.",priority="warn")
-        elif not found:
+        elif not known:
             if params["coordsys"].upper()[0:3]=="LOC":
                 self.msg("To use local coordinates in the antenna position file, you must either use a known observatory name, or provide the COFA explicitly",priority="error")
                 return -1

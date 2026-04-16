@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,10 +28,10 @@
 #ifndef SYNTHESIS_MSMETAINFOFORCAL_H
 #define SYNTHESIS_MSMETAINFOFORCAL_H
 
-#include <casa/aips.h>
-#include <casa/iostream.h>
-#include <casa/BasicSL/String.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/aips.h>
+#include <iostream>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <msvis/MSVis/SimpleSimVi2.h>
 
 namespace casacore {
@@ -52,6 +52,8 @@ public:
 
   // Construct from a supplied MS object
   MSMetaInfoForCal(const casacore::MeasurementSet& ms);
+  MSMetaInfoForCal(const casacore::MeasurementSet& ms,
+		   casacore::String msname);
 
   // Construct from nAnt,nSpw
   MSMetaInfoForCal(casacore::uInt nAnt,casacore::uInt nSpw,casacore::uInt nFld);

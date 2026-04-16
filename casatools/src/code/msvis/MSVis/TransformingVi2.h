@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -135,6 +135,9 @@ public:
     virtual void originChunks (casacore::Bool forceRewind = false) override;
     virtual casacore::Bool moreChunks () const override;
     virtual void nextChunk () override;
+
+    // Pass results accumulated throughout iteration
+    void result(casacore::Record& res) const;
 
     // Report Name of slowest column that changes at end of current iteration
     virtual casacore::String keyChange() const override { return getVii()->keyChange(); };

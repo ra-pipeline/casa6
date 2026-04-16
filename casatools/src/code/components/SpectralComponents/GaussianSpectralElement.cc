@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,20 +28,20 @@
 //# Includes
 #include <components/SpectralComponents/GaussianSpectralElement.h>
 
-#include <casa/BasicSL/Constants.h>
+#include <casacore/casa/BasicSL/Constants.h>
 
-#include <scimath/Functionals/Gaussian1D.h>
+#include <casacore/scimath/Functionals/Gaussian1D.h>
 
-#include <casa/iostream.h>
+#include <iostream>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 //# Constants
-const Double GaussianSpectralElement::SigmaToFWHM = sqrt(8.0*C::ln2);
+const Double GaussianSpectralElement::SigmaToFWHM = sqrt(8.0*M_LN2);
 
 GaussianSpectralElement::GaussianSpectralElement()
-: PCFSpectralElement(SpectralElement::GAUSSIAN, 1, 0, 2*sqrt(C::ln2)/C::pi) {
+: PCFSpectralElement(SpectralElement::GAUSSIAN, 1, 0, 2*sqrt(M_LN2)/M_PI) {
 	_setFunction(
 		std::shared_ptr<Gaussian1D<Double> >(
 			new Gaussian1D<Double>(1, 0, 1)
@@ -132,7 +132,7 @@ Bool GaussianSpectralElement::fixedSigma() const {
 }
 
 Double GaussianSpectralElement::getIntegral() const {
-	static const Double c = sqrt(C::pi_4/C::ln2);
+	static const Double c = sqrt(M_PI_4/M_LN2);
 	return c * getAmpl() * getFWHM();
 }
 

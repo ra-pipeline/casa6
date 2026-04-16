@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -31,16 +31,16 @@
 #define MSAVERAGER_H
 
 
-#include <casa/aips.h>
+#include <casacore/casa/aips.h>
 
-#include <tables/Tables/SetupNewTab.h>
+#include <casacore/tables/Tables/SetupNewTab.h>
 //#include <tables/Tables/Table.h>
-#include <tables/Tables/MemoryTable.h>
-#include <tables/Tables/TableDesc.h>
-#include <tables/DataMan/StManAipsIO.h>
+#include <casacore/tables/Tables/MemoryTable.h>
+#include <casacore/tables/Tables/TableDesc.h>
+#include <casacore/tables/DataMan/StManAipsIO.h>
 
-#include <ms/MeasurementSets/MSColumns.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 #include <list>
 

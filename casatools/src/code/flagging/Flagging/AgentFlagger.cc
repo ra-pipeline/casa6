@@ -17,24 +17,22 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/BasicSL/Complex.h>
-#include <casa/Utilities/Regex.h>
-#include <casa/OS/HostInfo.h>
-#include <casa/Exceptions/Error.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/BasicSL/Complex.h>
+#include <casacore/casa/Utilities/Regex.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <casacore/casa/Exceptions/Error.h>
 #include <flagging/Flagging/AgentFlagger.h>
 #include <flagging/Flagging/FlagVersion.h>
-#include <casa/stdio.h>
-#include <casa/math.h>
 #include <stdarg.h>
 #include <sstream>
 #include <iostream>
@@ -42,10 +40,8 @@
 
 #include <flagging/Flagging/FlagCalTableHandler.h>
 #include <flagging/Flagging/FlagMSHandler.h>
-#if defined(CASATOOLS)
+#ifdef USE_GRPC
 #include <flagging/Flagging/grpcFlagAgentDisplay.h>
-#else
-#include <flagging/Flagging/FlagAgentDisplay.h>
 #endif
 
 using namespace casacore;

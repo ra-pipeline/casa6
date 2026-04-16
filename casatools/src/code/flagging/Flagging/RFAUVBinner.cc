@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,17 +25,14 @@
 //#
 //# $Id$
 #include <flagging/Flagging/RFAUVBinner.h> 
-#include <casa/BasicMath/Math.h>
-#include <casa/BasicSL/Constants.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/MaskArrMath.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Arrays/Slice.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/MaskArrMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/Slice.h>
 #include <msvis/MSVis/VisBuffer.h>
-#include <casa/System/PGPlotterInterface.h>
-    
-#include <casa/stdio.h>
-#include <casa/stdlib.h>
+#include <casacore/casa/System/PGPlotterInterface.h>
     
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -110,11 +107,11 @@ Bool RFAUVBinner::newChunk (Int &maxmem)
 // init min/max estimates
   ymin.resize(num(CHAN));
   ymax.resize(num(CHAN));
-  ymin.set(C::flt_max);
-  ymax.set(C::flt_min);
+  ymin.set(FLT_MAX);
+  ymax.set(FLT_MIN);
   uvmin.resize(num(CHAN));
   uvmax.resize(num(CHAN));
-  uvmin.set(C::flt_max);
+  uvmin.set(FLT_MAX);
   uvmax.set(0);
   binned = false;
 // finish with init  

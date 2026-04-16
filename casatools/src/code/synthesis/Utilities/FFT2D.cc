@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,11 +27,11 @@
 //# $kgolap$
 //DEDICATED TO HONGLIN YE 
 
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Array.h>
-#include <casa/OS/HostInfo.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/Utilities/FFT2D.h>
-#include <lattices/Lattices/Lattice.h>
+#include <casacore/lattices/Lattices/Lattice.h>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -700,7 +700,11 @@ void FFT2D::fftShift(DComplex*& s,  Long x, Long y, Bool toFreq){
 	scrD[k]=(DComplex)(scr[k]);
       }
     }
-
   }
+  std::tuple<Long, Long> FFT2D::getShape() { 
+      
+      return std::make_tuple(nx_p, ny_p); 
+  }
+  
 
 } //# NAMESPACE CASA - END

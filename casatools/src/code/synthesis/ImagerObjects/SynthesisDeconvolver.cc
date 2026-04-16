@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,30 +25,30 @@
 //#
 //# $Id$
 
-#include <casa/Exceptions/Error.h>
-#include <casa/iostream.h>
-#include <casa/sstream.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <iostream>
+#include <sstream>
 
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
 
-#include <casa/Logging.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
 
-#include <casa/OS/DirectoryIterator.h>
-#include <casa/OS/File.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/OS/DirectoryIterator.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/casa/OS/Path.h>
 
-#include <casa/OS/HostInfo.h>
+#include <casacore/casa/OS/HostInfo.h>
 
-#include <images/Images/TempImage.h>
-#include <images/Images/SubImage.h>
-#include <images/Regions/ImageRegion.h>
-#include <lattices/Lattices/LatticeLocker.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/SubImage.h>
+#include <casacore/images/Regions/ImageRegion.h>
+#include <casacore/lattices/Lattices/LatticeLocker.h>
 #include <synthesis/ImagerObjects/CubeMinorCycleAlgorithm.h>
 #include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
 #include <synthesis/ImagerObjects/SynthesisDeconvolver.h>
@@ -147,11 +147,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	else if (decpars.algorithm==String("asp"))
 	  {
-      bool isSingle = false;
-      if (decpars.specmode == String("mfs"))
-        isSingle = true;
+            /*bool isSingle = false;
+            if (decpars.specmode == String("mfs"))
+              isSingle = true;
+            */
 
-	    itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
+            // CAS-13901 : When `deconvolve()` is called on a cube,
+            // `decpars.specmode` defaults to MFS here, since there is no way to
+            // specify specmode within deconvolve. Therefore `isSingle` is
+            // forced to False always.  The side-effect of this is that
+            // multi-plane MFS images will be slightly slowed down.
+
+            bool isSingle = false;
+            itsDeconvolver.reset(new SDAlgorithmAAspClean(decpars.fusedThreshold, isSingle, decpars.largestscale));
 	  }
 	else
 	  {
@@ -220,6 +228,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsFastNoise = decpars.fastnoise;
 	      itsIsInteractive = decpars.interactive;
         itsNsigma = decpars.nsigma;
+        itsNoRequireSumwt = true; //decpars.noRequireSumwt;
+        itsFullSummary = decpars.fullsummary;
       }
     catch(AipsError &x)
       {
@@ -247,7 +257,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     /////IMPORTANT initMinorCycle has to be called before setupMask...that order has to be kept !
 
     if(!itsImages)
-      itsImages=makeImageStore(itsImageName);
+      itsImages=makeImageStore(itsImageName, itsNoRequireSumwt);
     //For cubes as we are not doing a post major cycle residual automasking
     //Force recalculation of robust stats to update nsigmathreshold with
     //most recent residual
@@ -296,6 +306,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //os << "---------------------------------------------------- Init (?) Minor Cycles ---------------------------------------------" << LogIO::POST;
 
+      Int nSubChans, nSubPols;
+      nSubChans = imstor->getShape()(3);
+      nSubPols = imstor->getShape()(2);
       itsImages = imstor;
 
       // If a starting model exists, this will initialize the ImageStore with it. Will do this only once.
@@ -305,22 +318,26 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //itsIterDone += itsLoopController.getIterDone();
 
       //      setupMask();
-
+      //
       Float masksum;
       if( ! itsImages->hasMask() ) // i.e. if there is no existing mask to re-use...
-	{ masksum = -1.0;}
+	  {
+          masksum = -1.0;
+      }
       else
 	{
 	  masksum = itsImages->getMaskSum();
 	  itsImages->mask()->unlock();
 	}
       Bool validMask = ( masksum > 0 );
+
       //    os << LogIO::NORMAL3 << "****INITMINOR Masksum stuff "<< tim.real() << LogIO::POST;
       // tim.mark();
 
       // Calculate Peak Residual and Max Psf Sidelobe, and fill into SubIterBot.
       Float peakresnomask = itsImages->getPeakResidual();
-      Float peakresinmask= validMask ? itsImages->getPeakResidualWithinMask() : peakresnomask;
+      // CAS-14201 : if the mask is all zero, then the peakresinmask is 0
+      Float peakresinmask= validMask ? itsImages->getPeakResidualWithinMask() : 0;
       //os << LogIO::NORMAL3 << "****INITMINOR residual peak "<< tim.real() << LogIO::POST;
       //tim.mark();
       itsLoopController.setPeakResidual( validMask ? peakresinmask : peakresnomask );
@@ -381,7 +398,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
 
 	        //cerr << this << " DOING robust " << itsRobustStats << endl;
-
        }
 
         /***
@@ -394,6 +410,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         Double minval, maxval;
         IPosition minpos, maxpos;
         //Double maxrobustrms = max(robustrms);
+        if(robustrms.empty())
+          throw(AipsError("No valid values to deconvolve"));
+
         minMax(minval, maxval, minpos, maxpos, robustrms);
 
         //Float nsigmathresh = nsigma * (Float)robustrms(IPosition(1,0));
@@ -411,7 +430,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       itsLoopController.setNsigmaThreshold(nsigmathresh);
       itsLoopController.setPBMask(itsPBMask);
-
+      itsLoopController.setFullSummary(itsFullSummary);
 
       if ( itsAutoMaskAlgorithm=="multithresh" && !initializeChanMaskFlag ) {
         IPosition maskshp = itsImages->mask()->shape();
@@ -447,9 +466,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	{
 	  itsLoopController.setMaskSum( -1.0 );
 	}
+      float psfsidelobelevel = itsImages->getPSFSidelobeLevel();
 
       returnRecord = itsLoopController.getCycleInitializationRecord();
-      //cerr << "INIT record " << returnRecord << endl;
+
+      // cerr << "INIT record " << returnRecord << endl;
 
       //      itsImages->printImageStats();
       os << " Absolute Peak residual within mask : " << peakresinmask << ", over full image : " << peakresnomask  << LogIO::POST;
@@ -508,7 +529,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
       else throw(AipsError("SD::interactiveGui() needs valid niter, cycleniter, threshold to start up."));
 
-      if( ! itsImages ) itsImages = makeImageStore( itsImageName );
+      if( ! itsImages ) itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
 
       //      SDMaskHandler masker;
       String strthresh = String::toString(threshold)+"Jy";
@@ -583,7 +604,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
       //itsDeconvolver->deconvolve( itsLoopController, itsImages, itsDeconvolverId, automaskon, itsFastNoise );
       // include robust stats rec
-      itsDeconvolver->deconvolve( itsLoopController, itsImages, itsDeconvolverId, automaskon, itsFastNoise, itsRobustStats );
+      itsDeconvolver->deconvolve( itsLoopController, itsImages, itsDeconvolverId, automaskon, itsFastNoise, itsRobustStats, itsFullSummary );
 
       returnRecord = itsLoopController.getCycleExecutionRecord();
 
@@ -840,7 +861,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( ! itsImages )
       {
-	itsImages = makeImageStore( itsImageName );
+	itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
       }
 
     SynthesisUtilMethods::getResource("Restoration");
@@ -853,7 +874,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void SynthesisDeconvolver::mergeReturnRecord(const Record& inRec, Record& outRec, const Int chan){
 
     ///Something has to be done about what is done in SIIterBot_state::mergeMinorCycleSummary if it is needed
-    int nSummaryFields = SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    //int nSummaryFields = SIMinorCycleController::useSmallSummaryminor() ? 6 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    //int nSummaryFields = SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+    int nSummaryFields = !itsFullSummary ? 7 : SIMinorCycleController::nSummaryFields; // temporary CAS-13683 workaround
+
     Matrix<Double> summaryminor(nSummaryFields,0);
     if(outRec.isDefined("summaryminor"))
       summaryminor=Matrix<Double>(outRec.asArrayDouble("summaryminor"));
@@ -932,7 +956,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( ! itsImages )
       {
-	itsImages = makeImageStore( itsImageName );
+	itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
       }
 
     itsDeconvolver->pbcor(itsImages);
@@ -946,13 +970,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ////    Internal Functions start here.  These are not visible to the tool layer.
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename )
+  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename, Bool noRequireSumwt )
   {
     std::shared_ptr<SIImageStore> imstore;
     if( itsDeconvolver->getAlgorithmName() == "mtmfs" )
-      {  imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true ) ); }
+      {  imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true, noRequireSumwt ) ); }
     else
-      {  imstore.reset( new SIImageStore( imagename, true ) ); }
+      {  imstore.reset( new SIImageStore( imagename, true, noRequireSumwt ) ); }
 
     return imstore;
 
@@ -998,6 +1022,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os( LogOrigin("SynthesisDeconvolver","setupMask",WHERE) );
     if(!itsImages)
       throw(AipsError("Initminor Cycle has not been called yet"));
+
     Bool maskchanged=False;
     //debug
     if( itsIsMaskLoaded==false ) {
@@ -1024,6 +1049,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
           ***/
         }
+
         //else if( itsMaskType=="user" && itsMaskList[0] != "" ) {
         if( itsMaskType=="user" && itsMaskList[0] != "" ) {
 	  os << "[" << itsImages->getName() << "] Setting up a mask from " << itsMaskList  <<  ((itsPBMask>0.0)?" within PB mask limit ":"") << LogIO::POST;
@@ -1040,33 +1066,32 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	os << "----------------------------------------------------------------------------------------------------------------------------------------" << LogIO::POST;
 
-      } else {
-
-        // new im statistics creates an empty mask and need to take care of that case
-        Bool emptyMask(False);
-        if( itsImages->hasMask() )
-          {
-            if (itsImages->getMaskSum()==0.0) {
-              emptyMask=True;
+        }
+        else {
+            // new im statistics creates an empty mask and need to take care of that case
+            Bool emptyMask(False);
+            if( itsImages->hasMask() )
+            {
+                // CAS-14203 - Check if mask is empty AND user didn't specify an empty mask
+                if (itsImages->getMaskSum()==0.0 && itsMaskList[0] != "") {
+                    emptyMask=True;
+                }
             }
-          }
-	if( ! itsImages->hasMask() || emptyMask ) // i.e. if there is no existing mask to re-use...
-	  {
-            LatticeLocker lock1 (*(itsImages->mask()), FileLocker::Write);
-	    if( itsIsInteractive ) itsImages->mask()->set(0.0);
-	    else itsImages->mask()->set(1.0);
-	    os << "[" << itsImages->getName() << "] Initializing new mask to " << (itsIsInteractive?"0.0 for interactive drawing":"1.0 for the full image") << LogIO::POST;
-	  }
-	else {
-	  os << "[" << itsImages->getName() << "] Initializing to existing mask" << LogIO::POST;
-	}
-
-      }
+            if( ! itsImages->hasMask() || emptyMask ) // i.e. if there is no existing mask to re-use...
+            {
+                LatticeLocker lock1 (*(itsImages->mask()), FileLocker::Write);
+                if( itsIsInteractive ) itsImages->mask()->set(0.0);
+                else itsImages->mask()->set(1.0);
+                os << "[" << itsImages->getName() << "] Initializing new mask to " << (itsIsInteractive?"0.0 for interactive drawing":"1.0 for the full image") << LogIO::POST;
+            }
+            else {
+                os << "[" << itsImages->getName() << "] Initializing to existing mask" << LogIO::POST;
+            }
+        }
 
       // If anything other than automasking, don't re-make the mask here.
       if ( itsAutoMaskAlgorithm == "" )
         {	itsIsMaskLoaded=true; }
-
 
       // Get the number of mask pixels (sum) and send to the logger.
       Float masksum = itsImages->getMaskSum();
@@ -1127,7 +1152,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //check for a bad restoring beam
     GaussianBeam beam;
 
-    if( ! itsImages ) itsImages = makeImageStore( itsImageName );
+    if( ! itsImages ) itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
     ImageInfo psfInfo = itsImages->psf()->imageInfo();
     if (psfInfo.hasSingleBeam()) {
       beam = psfInfo.restoringBeam();
@@ -1216,13 +1241,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	else
 	  tmp=itsRobustStats.asArrayDouble(*it);
 	*/
-	//	cerr << std::setprecision(12) << tmp[chanBeg] << " bool " <<(tmp[chanBeg]> (C::dbl_max-(C::dbl_max*1e-15))) << endl;
-	if(tmp(0,chanBeg)> (C::dbl_max-(C::dbl_max*1e-15)))
+	//	cerr << std::setprecision(12) << tmp[chanBeg] << " bool " <<(tmp[chanBeg]> (DBL_MAX-(DBL_MAX*1e-15))) << endl;
+	if(tmp(0,chanBeg)> (DBL_MAX-(DBL_MAX*1e-15)))
 	  return Record();
 	//cerr << "GETSUB blc "<< IPosition(2, 0, chanBeg)<<  " trc " << IPosition(2, tmp.shape()[0]-1, chanEnd) << " shape " << tmp.shape() << endl;
 	outRec.define(*it, tmp(IPosition(2, 0, chanBeg), IPosition(2, tmp.shape()[0]-1, chanEnd)));
       }
     }
+
+    // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
+    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    itsImages->releaseImage( resimg );
+
     //cerr <<"chanbeg " << chanBeg << " chanend " << chanEnd << endl;
     //cerr << "GETSUB " << outRec << endl;
     return outRec;
@@ -1244,14 +1274,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
 	else{
 	  outvec.resize(itsImages->residual()->shape()[2], numchan);
-	  outvec.set(C::dbl_max);
+	  outvec.set(DBL_MAX);
 	}
 
 
 	outvec(IPosition(2, 0, chanBeg), IPosition(2,outvec.shape()[0]-1, chanEnd))=tmp;
 	itsRobustStats.define(*it, outvec);
-      }
+      };
     }
+
+    // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
+    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    itsImages->releaseImage( resimg );
 
     //cerr << "SETT " << itsRobustStats << endl;
     //cerr << "SETT::ItsRobustStats " << Vector<Double>(itsRobustStats.asArrayDouble("min")) << endl;

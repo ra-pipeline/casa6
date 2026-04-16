@@ -16,7 +16,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,9 +27,9 @@
 
 #include <casacore/casa/Logging/LogFilter.h>
 
-#include <casa/aips.h>
+#include <casacore/casa/aips.h>
 
-#include <images/Images/ImageSummary.h>
+#include <casacore/images/Images/ImageSummary.h>
 
 
 #ifndef IMAGEANALYSIS_IMAGEMETADATA_TCC
@@ -244,7 +244,7 @@ template <class T> Vector<Quantity> ImageMetaData<T>::_getRefValue() const {
             _refVal.push_back(Quantity(vals[i], units[i]));
         }
     }
-    return _refVal;
+    return Vector<Quantity>(_refVal);
 }
 
 template <class T> String ImageMetaData<T>::_getRefFreqType() const {

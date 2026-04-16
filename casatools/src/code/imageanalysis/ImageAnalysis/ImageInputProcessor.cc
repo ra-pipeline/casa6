@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,18 +26,18 @@
 
 #include <imageanalysis/ImageAnalysis/ImageInputProcessor.h>
 
-#include <casa/Utilities/Sort.h>
-#include <casa/iostream.h>
+#include <casacore/casa/Utilities/Sort.h>
+#include <iostream>
 
-#include <images/Images/FITSImage.h>
-#include <images/Images/ImageUtilities.h>
-#include <images/Images/MIRIADImage.h>
-#include <images/Regions/WCBox.h>
+#include <casacore/images/Images/FITSImage.h>
+#include <casacore/images/Images/ImageUtilities.h>
+#include <casacore/images/Images/MIRIADImage.h>
+#include <casacore/images/Regions/WCBox.h>
 #include <imageanalysis/ImageAnalysis/ImageMetaData.h>
 
-#include <measures/Measures/Stokes.h>
+#include <casacore/measures/Measures/Stokes.h>
 
-#include <lattices/LRegions/LCSlicer.h>
+#include <casacore/lattices/LRegions/LCSlicer.h>
 
 using namespace casacore;
 namespace casa {

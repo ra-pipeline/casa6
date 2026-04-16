@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.                                    
 //#                                                                                           
 //# Correspondence concerning AIPS++ should be adressed as follows:                           
-//#        Internet email: aips2-request@nrao.edu.                                            
+//#        Internet email: casa-feedback@nrao.edu.                                            
 //#        Postal address: AIPS++ Project Office                                              
 //#                        National Radio Astronomy Observatory                               
 //#                        520 Edgemont Road                                                  
@@ -27,15 +27,15 @@
 
 #include <synthesis/CalTables/RIorAParray.h>
 
-#include <casa/aips.h>
-#include <casa/BasicSL/Constants.h>
-#include <casa/Arrays/Array.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/IO/ArrayIO.h>
-#include <casa/Arrays/ArrayIter.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Arrays/ArrayIter.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 
 #define RIORAPVERB false
 
@@ -243,9 +243,9 @@ void RIorAPArray::trackPhase(Array<Float>& ph) {
     ph1.reference(phiter.array());
     for (uInt j=1;j<ph1.nelements();++j) {
       if (ph1(j)>ph1(j-1)) 
-	while (ph1(j)>(ph1(j-1)+C::pi)) ph1(j)-=C::_2pi;
+	while (ph1(j)>(ph1(j-1)+M_PI)) ph1(j)-=(2.0*M_PI);
       if (ph1(j)<ph1(j-1)) 
-	while (ph1(j)<(ph1(j-1)-C::pi)) ph1(j)+=C::_2pi;
+	while (ph1(j)<(ph1(j-1)-M_PI)) ph1(j)+=(2.0*M_PI);
     }
     phiter.next();
   }

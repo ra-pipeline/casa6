@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,13 +27,13 @@
 #ifndef SYNTHESIS_SYNTHESISIMAGER_H
 #define SYNTHESIS_SYNTHESISIMAGER_H
 
-#include <casa/aips.h>
-#include <casa/OS/Timer.h>
-#include <casa/Containers/Record.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <casa/Arrays/IPosition.h>
-#include <casa/Quanta/Quantum.h>
-#include <measures/Measures/MDirection.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MDirection.h>
 #include<synthesis/ImagerObjects/SynthesisUtilMethods.h>
 
 #include<synthesis/ImagerObjects/SIMapperCollection.h>
@@ -244,6 +244,11 @@ class SynthesisImager
 
   virtual bool unlockImages();
   virtual void cleanupTempFiles();
+   // Check if code is build with USE_HPG flag
+  virtual bool hpg_enabled(){return false;};
+  // init the hpg/kokkos for use. Will also return False if the code is not
+  // compatible with gpu available
+  virtual bool inithpg(){return false;};
 protected:
  
   /////////////// Internal Functions
@@ -289,20 +294,24 @@ protected:
 						  const casacore::Bool doConjConvFunc=false
  						);
 
-  // Choose between different types of ImageStore types (single term, multiterm, faceted)
+  // Choose between different types of ImageStore types:
+  // single term, multiterm, faceted
   casacore::CountedPtr<SIImageStore> createIMStore(casacore::String imageName, 
-					 casacore::CoordinateSystem& cSys,
-					 casacore::IPosition imShape, 
-					 const casacore::Bool overwrite,
-					 casacore::MSColumns& msc, 
-					 casacore::String mappertype="default", 
-					 casacore::uInt ntaylorterms=1,
-					 casacore::Quantity distance=casacore::Quantity(0.0, "m"),
-					 const TcleanProcessingInfo &procInfo = TcleanProcessingInfo(),
-					 casacore::uInt facets=1,
-					 casacore::Bool useweightimage=false,
-					 const casacore::Vector<casacore::String> &startmodel=casacore::Vector<casacore::String>(0));
-  
+    casacore::CoordinateSystem& cSys,
+    casacore::IPosition imShape,
+    const casacore::Bool overwrite,
+    casacore::MSColumns& msc,
+    casacore::String mappertype="default",
+    casacore::uInt ntaylorterms=1,
+    casacore::Quantity distance=casacore::Quantity(0.0, "m"),
+    const TcleanProcessingInfo &procInfo = TcleanProcessingInfo(),
+    casacore::uInt facets=1,
+    casacore::Bool useweightimage=false,
+    const casacore::Vector<casacore::String> & startmodel =
+      casacore::Vector<casacore::String>(0),
+    const casacore::Bool makeSingleDishStore=False
+  );
+
   // Choose between different types of Mappers (single term, multiterm, imagemosaic, faceted)
   casacore::CountedPtr<SIMapper> createSIMapper(casacore::String mappertype,  
 					  casacore::CountedPtr<SIImageStore> imagestore, //// make this inside !!!!!

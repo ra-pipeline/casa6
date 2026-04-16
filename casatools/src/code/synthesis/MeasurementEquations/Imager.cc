@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -128,7 +128,6 @@
 #include <synthesis/DataSampling/SynDataSampling.h>
 #include <synthesis/DataSampling/SDDataSampling.h>
 #include <synthesis/DataSampling/ImageDataSampling.h>
-#include <synthesis/DataSampling/PixonProcessor.h>
 
 #include <casacore/lattices/LRegions/LattRegionHolder.h>
 #include <casacore/lattices/Lattices/TiledLineStepper.h> 
@@ -169,12 +168,7 @@
 #include <components/ComponentModels/PointShape.h>
 #include <components/ComponentModels/DiskShape.h>
 
-#if ! defined(CASATOOLS)
-#include <casadbus/viewer/ViewerProxy.h>
-#include <casadbus/plotserver/PlotServerProxy.h>
-#include <casadbus/utilities/BusAccess.h>
-#include <casadbus/session/DBusSession.h>
-#else
+#ifdef USE_GRPC
 #include <synthesis/ImagerObjects/grpcInteractiveClean.h>
 #endif
 
@@ -193,12 +187,6 @@
 #endif
 using namespace std;
 
-
-#ifdef PABLO_IO
-#include "PabloTrace.h"
-#endif
-
-
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -207,9 +195,6 @@ Imager::Imager()
      cft_p(0), se_p(0),
      sm_p(0), vp_p(0), gvp_p(0), setimaged_p(false), nullSelect_p(false), 
      mssFreqSel_p(), mssChanSel_p(),
-#if ! defined(CASATOOLS)
-     viewer_p(0),
-#endif
      clean_panel_p(0), image_id_p(0), mask_id_p(0), 
       prev_image_id_p(0), prev_mask_id_p(0), projection_p("SIN")
 {
@@ -223,10 +208,6 @@ Imager::Imager()
 
 void Imager::defaults() 
 {
-
-#ifdef PABLO_IO
-traceEvent(1,"Entering imager::defaults",25);
-#endif
 
   setimaged_p=false;
   nullSelect_p=false;
@@ -321,10 +302,6 @@ traceEvent(1,"Entering imager::defaults",25);
   mssFreqSel_p.resize();
   mssChanSel_p.resize();
   projection_p=String("SIN");
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting imager::defaults",24);
-#endif
-  
 
 }
 
@@ -334,9 +311,6 @@ Imager::Imager(MeasurementSet& theMS,  Bool compress, Bool useModel)
     ft_p(0), cft_p(0), se_p(0),
     sm_p(0), vp_p(0), gvp_p(0), setimaged_p(false), nullSelect_p(false), 
     mssFreqSel_p(), mssChanSel_p(),
-#if ! defined(CASATOOLS)
-    viewer_p(0),
-#endif
     clean_panel_p(0), image_id_p(0), mask_id_p(0), prev_image_id_p(0), prev_mask_id_p(0),
     projection_p("SIN")
 
@@ -361,9 +335,6 @@ Imager::Imager(MeasurementSet& theMS, Bool compress)
   :  msname_p(""),  vs_p(0), rvi_p(0), wvi_p(0), ft_p(0), cft_p(0), se_p(0),
      sm_p(0), vp_p(0), gvp_p(0), setimaged_p(false), nullSelect_p(false), 
      mssFreqSel_p(), mssChanSel_p(),
-#if ! defined(CASATOOLS)
-     viewer_p(0),
-#endif
      clean_panel_p(0), image_id_p(0), mask_id_p(0),
      prev_image_id_p(0), prev_mask_id_p(0), projection_p("SIN")
 {
@@ -385,9 +356,6 @@ Imager::Imager(const Imager & other)
   :  msname_p(""), vs_p(0), rvi_p(0), wvi_p(0), 
      ft_p(0), cft_p(0), se_p(0),
      sm_p(0), vp_p(0), gvp_p(0), setimaged_p(false), nullSelect_p(false), 
-#if ! defined(CASATOOLS)
-     viewer_p(0),
-#endif
      clean_panel_p(0), image_id_p(0), mask_id_p(0), prev_image_id_p(0), prev_mask_id_p(0)
 {
   mssel_p=0;
@@ -493,14 +461,6 @@ Imager::~Imager()
     }
     cft_p = 0;
 
-#if ! defined(CASATOOLS)
-    if ( viewer_p ) {
-      // viewer_p->close( clean_panel_p );
-      viewer_p->done();
-      delete viewer_p;
-    }
-#endif
-
   }
   catch (AipsError x){
     String mess=x.getMesg();
@@ -532,10 +492,6 @@ Imager::~Imager()
 
 Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
 {
-
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::open",21);
-#endif
 
   LogIO os(LogOrigin("Imager", "open()", WHERE));
   
@@ -603,25 +559,13 @@ Bool Imager::open(MeasurementSet& theMs, Bool /*compress*/, Bool useModelCol)
 
     this->unlock();
 
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::open",21);
-#endif
-
     return true;
   } catch (AipsError x) {
     this->unlock();
     os << LogIO::SEVERE << "Caught Exception: "<< x.getMesg() << LogIO::EXCEPTION;
 
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::open",21);
-#endif
-
     return false;
   } 
-
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::open",21);
-#endif
 
   return true;
 }
@@ -715,19 +659,8 @@ Bool Imager::setimage(const Int nx, const Int ny,
 		      const Quantity& distance)
 {
 
-
-
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::setimage",26);
-#endif
-
   if(!valid())
     {
-
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::setimage",25);
-#endif
-
       return false;
     }
 
@@ -827,9 +760,6 @@ Bool Imager::setimage(const Int nx, const Int ny,
      if( whichStokes.nelements()==1 && whichStokes[0]==0 )
       {
       this->unlock();
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::setimage",25);
-#endif
       os << LogIO::SEVERE << "Stokes selection " << stokes_p << " is currently not supported." << LogIO::EXCEPTION;
       return false;
       }
@@ -872,26 +802,15 @@ Bool Imager::setimage(const Int nx, const Int ny,
     
     this->unlock();
 
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::setimage",25);
-#endif
-
     return true;
   } catch (AipsError x) {
     
     this->unlock();
 
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::setimage",25);
-#endif
     os << LogIO::SEVERE << "Caught exception: " << x.getMesg()
        << LogIO::EXCEPTION;
     return false;
   } 
-
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::setimage",25);
-#endif
 
   return true;
 }
@@ -1008,7 +927,7 @@ Bool Imager::defineImage(const Int nx, const Int ny,
     }
 
 
-    if((abs(Double(nx)*cellx.getValue("rad")) > C::pi) || (abs(Double(ny)*celly.getValue("rad")) > C::pi))
+    if((abs(Double(nx)*cellx.getValue("rad")) > M_PI) || (abs(Double(ny)*celly.getValue("rad")) > M_PI))
       throw(AipsError("Cannot image the extent requested for this image;  more that PI ialong one or both of the axes " ));
     
 
@@ -1046,9 +965,6 @@ Bool Imager::defineImage(const Int nx, const Int ny,
     if( whichStokes.nelements()==1 && whichStokes[0]==0 )
       {
       this->unlock();
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::defineimage",25);
-#endif
       os << LogIO::SEVERE << "Stokes selection " << stokes_p << " is currently not supported." << LogIO::EXCEPTION;
       return false;
       }
@@ -1230,7 +1146,7 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 	if(rmsW>0.0&&rmsUV>0.0&&amplitudeLoss>0.0) {
 	  worstCaseFacets =
 	    Int (pixels * (abs(cell.get("rad").getValue())*
-				  sqrt(C::pi*rmsW/(sqrt(32.0*amplitudeLoss)))));
+				  sqrt(M_PI*rmsW/(sqrt(32.0*amplitudeLoss)))));
 	}
 	else {
 	  os << LogIO::WARN << "Cannot calculate number of facets: using 1"
@@ -1252,7 +1168,7 @@ Bool Imager::advise(const Bool takeAdvice, const Float amplitudeLoss,
 	  os << "Dispersion in fitted w = " << rmsFittedW
 	     << " wavelengths" << endl;
 	  facets = Int (pixels * (abs(cell.get("rad").getValue())*
-				  sqrt(C::pi*rmsFittedW/(sqrt(32.0*amplitudeLoss)))));
+				  sqrt(M_PI*rmsFittedW/(sqrt(32.0*amplitudeLoss)))));
           if (facets<1) facets = 1;
 	}
 	else {
@@ -1808,19 +1724,6 @@ Bool Imager::setvp(const Bool dovp,
                    const Bool verbose)
 {
 
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::setvp",23);
-#endif
-
-  //  if(!valid())
-  //    {
-
-  //#ifdef PABLO_IO
-  //      traceEvent(1,"Exiting Imager::setvp",22);
-  //#endif
-
-  //     return false;
-  //    }
   LogIO os(LogOrigin("Imager", "setvp()", WHERE));
   
   os << LogIO::NORMAL << "Setting voltage pattern parameters" << LogIO::POST; // Loglevel PROGRESS
@@ -1861,10 +1764,6 @@ Bool Imager::setvp(const Bool dovp,
        << parAngleInc_p.getValue("deg") << " degrees"  << LogIO::POST;
   }
 
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::setvp",22);
-#endif
-
   // muddled with the state of SkyEquation..so redo it
   destroySkyEquation();
   return true;
@@ -1889,27 +1788,12 @@ Bool Imager::setoptions(const String& ftmachine, const Long cache, const Int til
 			const Bool wbawp,
 			const Bool conjBeams)
 {
-
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::setoptions",28);
-#endif
-
   if(!valid()) 
     {
-
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::setoptions",27);
-#endif
-
       return false;
     }
   if(!assertDefinedImageParameters())
     {
-
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::setoptions",27);
-#endif
-
       return false;
     }
   LogIO os(LogOrigin("imager", "setoptions()", WHERE));
@@ -1970,10 +1854,6 @@ Bool Imager::setoptions(const String& ftmachine, const Long cache, const Int til
   if(gvp_p) {delete gvp_p; gvp_p=0;}
   if(cft_p) {delete cft_p; cft_p=0;}
 
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::setoptions",27);
-#endif
-
   doPointing = applyPointingOffsets;
   doPBCorr = doPointingCorrection;
 ////The set below does not seemed to be remembered later in the process it 
@@ -1991,17 +1871,13 @@ Bool Imager::setoptions(const String& ftmachine, const Long cache, const Int til
 }
 
 Bool Imager::setsdoptions(const Float scale, const Float weight, 
-			  const Int convsupport, String pointCol,
-			  const Quantity truncate,
-			  const Quantity gwidth, const Quantity jwidth,
-			  const Float minweight, const Bool clipminmax)
+                          const Int convsupport, String pointCol,
+                          const Quantity truncate,
+                          const Quantity gwidth, const Quantity jwidth,
+                          const Float minweight, const Bool clipminmax,
+                          const Bool enablecache,
+                          const String & convertfirst)
 {
-
-
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::setsdoptions",28);
-#endif
-
   LogIO os(LogOrigin("imager", "setsdoptions()", WHERE));
   
   os << LogIO::NORMAL << "Setting single dish processing options" << LogIO::POST; // Loglevel PROGRESS
@@ -2023,15 +1899,15 @@ Bool Imager::setsdoptions(const Float scale, const Float weight,
   qjwidth_p=jwidth;
   minWeight_p = minweight;
   clipminmax_p = clipminmax;
+  enablecache_p = enablecache;
+  convertfirst_p = convertfirst;
+  convertfirst_p.upcase();
+
 
   // Destroy the FTMachine
   if(ft_p) {delete ft_p; ft_p=0;}
   if(gvp_p) {delete gvp_p; gvp_p=0;}
   if(cft_p) {delete cft_p; cft_p=0;}
-
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::setsdoptions",27);
-#endif
 
   return true;
 }
@@ -2316,7 +2192,7 @@ Bool Imager::feather(const String& image, const String& highRes,
       }
       
       os << LogIO::NORMAL // Loglevel PROGRESS
-         << "\nFeathering together high and low resolution images.\n" << LogIO::POST;
+         << "\nFeathering together high and low resolution images...\n" << LogIO::POST;
       
      
       // Get initial images
@@ -2337,14 +2213,14 @@ Bool Imager::feather(const String& image, const String& highRes,
 	  os << LogIO::NORMAL // Loglevel PROGRESS
              << "Making some temporary images as the inputs have no Stokes axis.\n" 
              << LogIO::POST;
-	  PtrHolder<ImageInterface<Float> > outImage1;
+	  std::unique_ptr<ImageInterface<Float> > outImage1;
 	  outHighRes= highRes+"_stokes";
 	  ImageUtilities::addDegenerateAxes (os, outImage1, hightemp, outHighRes,
 					     false, false,
 					     "I", false, false,
 					     false);
 
-	  PtrHolder<ImageInterface<Float> > outImage2;
+	  std::unique_ptr<ImageInterface<Float> > outImage2;
 	  outLowRes= lowRes+"_stokes";
 	  ImageUtilities::addDegenerateAxes (os, outImage2, lowtemp, outLowRes,
 					     false, false,
@@ -2353,12 +2229,48 @@ Bool Imager::feather(const String& image, const String& highRes,
 	  
 					     }
       }*/
+
+
+      
       PagedImage<Float> high(outHighRes);
       PagedImage<Float> low0(outLowRes);
-      
-      Feather::feather(image, high, low0, sdScale_p, lowPSF, doDefaultVP_p, vpTableStr_p, effDiam, lowPassFilterSD);
+      PagedImage<Float> featherImage(high.shape(), high.coordinates(), image );
+
+      //Check if either the high or low res cubes have per-plane beams. 
+      ImageBeamSet highbeam = high.imageInfo().getBeamSet();
+      ImageBeamSet lowbeam = low0.imageInfo().getBeamSet();
+
+      IPosition shp = high.shape();
+      if(highbeam.hasMultiBeam() || lowbeam.hasMultiBeam())
+	{
+	  os << "One or both of the input images has per-plane restoring beams. Calling feather in a loop, per plane." << LogIO::POST;
+	  IPosition blc (shp.nelements(),0);
+	  IPosition trc = shp - 1;
+	  //Assuming that the spatial axes are 0 and 1
+	  for(uInt chan=0;chan<shp[3];++chan)
+	    {
+	      blc[3]=chan;
+	      trc[3]=chan;
+	      for(uInt pol=0;pol<shp[2];++pol)
+		{
+		  blc[2]=pol;
+		  trc[2]=pol;
+		  Slicer aslice( blc, trc, Slicer::endIsLast );
+		  SubImage<Float> imageplane( featherImage, aslice, true );
+		  SubImage<Float> highplane( high, aslice, true );
+		  SubImage<Float> low0plane( low0, aslice, true );
+		  Feather::feather(imageplane, highplane, low0plane, sdScale_p, lowPSF, doDefaultVP_p, vpTableStr_p, effDiam, lowPassFilterSD);
+		}
+	    }
+	}
+      else  // Neither image has multi beams. 
+	{
+	  os << "Each input image has a single restoring beam." << LogIO::POST;
+	  // Assumes one plane, or one restoring beam. 
+	  Feather::feather(featherImage, high, low0, sdScale_p, lowPSF, doDefaultVP_p, vpTableStr_p, effDiam, lowPassFilterSD);
+	}    
     }
-  
+    
     if(noStokes){
       TableUtil::deleteTable(outHighRes);
       TableUtil::deleteTable(outLowRes);
@@ -2776,7 +2688,7 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
      spwsel << "]";
 
      MSSpectralWindow msspw(tableCommand(spwsel.str(), 
-					 mssel_p->spectralWindow()));
+					 mssel_p->spectralWindow()).table());
      MSSpWindowColumns spwc(msspw);
 
      // This averaging scheme will work even if the spectral windows are
@@ -2817,7 +2729,7 @@ Bool Imager::uvrange(const Double& uvmin, const Double& uvmax)
      // Apply the TAQL selection string, to remake the selected MS
      String parseString="select from $1 where (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + (string) strInvLambda + " > " + strUVmin.str( ) + " &&  (SQUARE(UVW[1]) + SQUARE(UVW[2]))*" + (string) strInvLambda + " < " + strUVmax.str( );
 
-     mssel_p2=new MeasurementSet(tableCommand(parseString,*mssel_p));
+     mssel_p2=new MeasurementSet(tableCommand(parseString,*mssel_p).table());
      AlwaysAssert(mssel_p2, AipsError);
      // Rename the selected MS as */SELECTED_UVRANGE
      //mssel_p2->rename(msname_p+"/SELECTED_UVRANGE", Table::Scratch);
@@ -2996,17 +2908,8 @@ Bool Imager::apparentSensitivity(Double& effSensitivity,
 Bool Imager::makeimage(const String& type, const String& image,
                        const String& compleximage, const Bool verbose)
 {
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::makeimage",23);
-#endif
-  
   if(!valid()) 
     {
-
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::makeimage",22);
-#endif
-
       return false;
     }
   LogIO os(LogOrigin("imager", "makeimage()", WHERE));
@@ -3015,11 +2918,6 @@ Bool Imager::makeimage(const String& type, const String& image,
   try {
     if(!assertDefinedImageParameters())
       {
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::makeimage",22);
-#endif
-
 	return false;
       }
     
@@ -3137,10 +3035,6 @@ Bool Imager::makeimage(const String& type, const String& image,
       this->unlock();
       os << LogIO::SEVERE << "Unknown image type " << type << LogIO::EXCEPTION;
 
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::makeimage",22);
-#endif  
-
       return false;
     }
 
@@ -3173,11 +3067,6 @@ Bool Imager::makeimage(const String& type, const String& image,
     //if(!imagecoordinates(imagecoords, false))
     if(!imagecoordinates2(imagecoords, false))
       {
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::makeimage",22);
-#endif  
-
 	return false;
       }
     make(imageName);
@@ -3209,11 +3098,6 @@ Bool Imager::makeimage(const String& type, const String& image,
     //if(!imagecoordinates(cimagecoords, false))
     if(!imagecoordinates2(cimagecoords, false))
       {
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::makeimage",22);
-#endif
-
 	return false;
       }
 
@@ -3237,6 +3121,10 @@ Bool Imager::makeimage(const String& type, const String& image,
     String ftmachine(ftmachine_p);
     if (!ft_p)
       createFTMachine();
+    
+    os << LogIO::DEBUG1 << "FTMachine is : " << ftmachine 
+       << " (" << ft_p << ")" << LogIO::POST;
+    
     
     // Now make the required image
     Matrix<Float> weight;
@@ -3279,18 +3167,9 @@ Bool Imager::makeimage(const String& type, const String& image,
       cImageImage.table().unmarkForDelete();
     }
     this->unlock();
-
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::makeimage",22);
-#endif
-
     return true;
   } catch (AipsError x) {
     this->unlock();
-   
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::makeimage",22);
-#endif
     throw(x);
     return false;
   }
@@ -3299,10 +3178,6 @@ Bool Imager::makeimage(const String& type, const String& image,
     throw(AipsError("Unknown exception caught ...imager/casa may need to be exited"));
   }
   this->unlock();
-
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::makeimage",22);
-#endif
 
   return true;
 }  
@@ -3718,9 +3593,6 @@ Record Imager::clean(const String& algorithm,
 		   const Vector<String>& psfnames,
                    const Bool firstrun)
 {
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::clean",22);
-#endif
   ////////////////////////
   //Double wtime0=omp_get_wtime();
   //////////////////////
@@ -3738,11 +3610,6 @@ Record Imager::clean(const String& algorithm,
 
   if(!valid())
     {
-
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::clean",21);
-#endif
-
       return retval;
     }
   logSink_p.clearLocally();
@@ -3752,11 +3619,6 @@ Record Imager::clean(const String& algorithm,
   try {
     if(!assertDefinedImageParameters()) 
       {
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::clean",21);
-#endif
-
 	return retval;
       }
     
@@ -3770,10 +3632,6 @@ Record Imager::clean(const String& algorithm,
 	  this->unlock();
 	  os << LogIO::SEVERE << "Need a name for model "
 	     << thismodel << LogIO::POST;
-
-#ifdef PABLO_IO
-	  traceEvent(1,"Exiting Imager::clean",21);
-#endif
 
 	  return retval;
 	}
@@ -3862,11 +3720,6 @@ Record Imager::clean(const String& algorithm,
 	removeTable(residualNames(thismodel));
 	if(!clone(model(thismodel), residualNames(thismodel)))
 	  {
-	    
-#ifdef PABLO_IO
-	    traceEvent(1,"Exiting Imager::clean",21);
-#endif
-
 	    return retval;
 	  }
       }
@@ -4027,10 +3880,6 @@ Record Imager::clean(const String& algorithm,
 	this->unlock();
 	os << LogIO::SEVERE << "Unknown algorithm: " << algorithm 
 	   << LogIO::POST;
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::clean",21);
-#endif
 	
 	return retval;
       }
@@ -4041,10 +3890,6 @@ Record Imager::clean(const String& algorithm,
       //    if (!se_p)
       if(!createSkyEquation(modelNames, fixed, maskNames, complist)) 
         {
-	
-#ifdef PABLO_IO
-          traceEvent(1,"Exiting Imager::clean",21);
-#endif
 	
           return retval;
         }
@@ -4081,10 +3926,6 @@ Record Imager::clean(const String& algorithm,
                                                          // log window.
     }
 
-#ifdef PABLO_IO
-    traceEvent(1,"Starting Deconvolution",23);
-#endif
-
     os << LogIO::NORMAL << (firstrun ? "Start" : "Continu")
        << "ing deconvolution" << LogIO::POST; // Loglevel PROGRESS
     if(se_p->solveSkyModel()) {
@@ -4097,10 +3938,6 @@ Record Imager::clean(const String& algorithm,
       os << LogIO::NORMAL << "Threshhold not reached yet." << LogIO::POST; // Loglevel PROGRESS
     }
     
-
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Deconvolution",21);
-#endif
 
     printbeam(sm_p, os, firstrun);
     
@@ -4127,10 +3964,6 @@ Record Imager::clean(const String& algorithm,
     
     this->unlock();
 
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::clean",21);
-#endif
-
     return retval;
   }
   catch (PSFZero&  x)
@@ -4146,9 +3979,6 @@ Record Imager::clean(const String& algorithm,
     destroySkyEquation();
     throw(AipsError(x.what()));
 
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::clean",21);
-#endif
     return retval;
   } 
 
@@ -4159,10 +3989,6 @@ Record Imager::clean(const String& algorithm,
     throw(AipsError("Unknown exception caught ...imager/casa may need to be exited"));
   }
   this->unlock();
-
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::clean",21);
-#endif  
 
   os << LogIO::NORMAL << "Exiting Imager::clean" << LogIO::POST; // Loglevel PROGRESS
   return retval;
@@ -5842,8 +5668,10 @@ TempImage<Float>* Imager::sjy_prepImage(LogIO& os, FluxStandard& fluxStd,
   
   Double freqMax, freqMin;
   Vector<Vector<Int> >dummy;
-  String msname=mssel_p->antenna().tableName();
-  msname.erase(msname.length()-8);
+  // TT for MMS this may not work
+  //String msname=mssel_p->antenna().tableName();
+  //msname.erase(msname.length()-8);
+  String msname=ms_p->tableName();
   //adviseChanSelex(freqMin, freqMax, 0.0, MFrequency::LSRK, dummy, dummy, dummy, msname, fieldId, true, String::toString(rawspwid));
   // Get freqmin and freqmax in LSRK for the entire span of the selected spws
   String selSpwsStr;
@@ -6308,17 +6136,8 @@ Bool Imager::clone(const String& imageName, const String& newImageName)
 Bool Imager::make(const String& model)
 {
 
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::make",21);
-#endif
-
   if(!valid())
     {
-
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::make",20);
-#endif
-
       return false;
     }
   LogIO os(LogOrigin("imager", "make()", WHERE));
@@ -6327,11 +6146,6 @@ Bool Imager::make(const String& model)
   try {
     if(!assertDefinedImageParameters())
       {
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::make",20);
-#endif
-
 	return false;
       }
     
@@ -6346,37 +6160,21 @@ Bool Imager::make(const String& model)
     //if(!imagecoordinates(coords, false)) 
     if(!imagecoordinates2(coords, false)) 
       {
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::make",20);
-#endif
 	this->unlock();
 	return false;
       }
     this->makeEmptyImage(coords, modelName, fieldid_p);
     this->unlock();
     
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::make",20);
-#endif
-
     return true;
   } catch (AipsError x) {
     this->unlock();
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
 
-#ifdef PABLO_IO
-    traceEvent(1,"Exiting Imager::make",20);
-#endif
-
     return false;    
 
   } 
   this->unlock();
-
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::make",20);
-#endif
 
   return true;
 }
@@ -6384,17 +6182,8 @@ Bool Imager::make(const String& model)
 // Fit the psf. If psf is blank then make the psf first.
 Bool Imager::fitpsf(const String& psf, ImageBeamSet& mbeam) {
 
-#ifdef PABLO_IO
-  traceEvent(1,"Entering Imager::fitpsf",23);
-#endif
-
   if(!valid()) 
     {
-
-#ifdef PABLO_IO
-      traceEvent(1,"Exiting Imager::fitps",22);
-#endif
-
       return false;
     }
   LogIO os(LogOrigin("imager", "fitpsf()", WHERE));
@@ -6403,10 +6192,6 @@ Bool Imager::fitpsf(const String& psf, ImageBeamSet& mbeam) {
   try {
     if(!assertDefinedImageParameters()) 
       {
-
-#ifdef PABLO_IO
-	traceEvent(1,"Exiting Imager::fitps",22);
-#endif
 	this->unlock();
 	return false;
       }
@@ -6424,10 +6209,6 @@ Bool Imager::fitpsf(const String& psf, ImageBeamSet& mbeam) {
       os << LogIO::SEVERE << "PSF image " << lpsf << " does not exist"
 	 << LogIO::POST;
 
-#ifdef PABLO_IO
-     traceEvent(1,"Exiting Imager::fitpsf",22);
-#endif
-
       return false;
     }
 
@@ -6444,26 +6225,14 @@ Bool Imager::fitpsf(const String& psf, ImageBeamSet& mbeam) {
 
     this->unlock();
     
-#ifdef PABLO_IO
-     traceEvent(1,"Exiting Imager::fitps",22);
-#endif
-
-return true;
+    return true;
   } catch (AipsError x) {
     this->unlock();
     os << LogIO::SEVERE << "Exception: " << x.getMesg() << LogIO::POST;
 
-#ifdef PABLO_IO
-     traceEvent(1,"Exiting Imager::fitps",22);
-#endif
-
      return false;
   } 
   this->unlock();
-
-#ifdef PABLO_IO
-  traceEvent(1,"Exiting Imager::fitps",22);
-#endif
 
   return true;
 }
@@ -6600,48 +6369,8 @@ Bool Imager::plotuv(const Bool rotate)
     }
     
    
-    if(rotate) {
-    
-#if ! defined(CASATOOLS)
-      PlotServerProxy *plotter = dbus::launch<PlotServerProxy>( );
-      dbus::variant panel_id = plotter->panel( "UV-Coverage for "+imageName(), "U (wavelengths)", "V (wavelengths)", "UV-Plot",
-					       std::vector<int>( ), "right");
+    return false;
 
-      if ( panel_id.type( ) != dbus::variant::INT ) {
-	os << LogIO::SEVERE << "failed to start plotter" << LogIO::POST;
-	return false;
-      }
-
-      
-      plotter->scatter(dbus::af(u),dbus::af(v),"blue","unrotated","hexagon",6,-1,panel_id.getInt( ));
-      plotter->scatter(dbus::af(uRotated),dbus::af(vRotated),"red","rotated","ellipse",6,-1,panel_id.getInt( ));
-      plotter->release( panel_id.getInt( ) );
-#else
-      return false;
-#endif
-    }
-    else {
-#if ! defined(CASATOOLS)
-      PlotServerProxy *plotter = dbus::launch<PlotServerProxy>( );
-      dbus::variant panel_id = plotter->panel( "UV-Coverage for "+imageName(), "U (wavelengths)", "V (wavelengths)", "UV-Plot" ,
-					       std::vector<int>( ), "right");
-
-      if ( panel_id.type( ) != dbus::variant::INT ) {
-	os << LogIO::SEVERE << "failed to start plotter" << LogIO::POST;
-	return false;
-      }
-
-      
-      plotter->scatter(dbus::af(u),dbus::af(v),"blue","uv in data","rect",6,-1,panel_id.getInt( ));
-      u=u*Float(-1.0);
-      v=v*Float(-1.0);
-      plotter->scatter(dbus::af(u),dbus::af(v),"red","conjugate","ellipse",6,-1,panel_id.getInt( ));
-      plotter->release( panel_id.getInt( ) );
-#else
-      return false;
-#endif
-    }
-    
     this->unlock();
   
   } 
@@ -6863,36 +6592,7 @@ Bool Imager::plotvis(const String& type, const Int increment)
       }
    
 
-#if ! defined(CASATOOLS)
-    PlotServerProxy *plotter = dbus::launch<PlotServerProxy>( );
-    dbus::variant panel_id = plotter->panel( "Stokes I Visibility for "+imageName(),"UVDistance (wavelengths)" , "Amplitude", "Vis-Plot",
-					     std::vector<int>( ), "right", "bottom", 0, false, false);
-    
-    if ( panel_id.type( ) != dbus::variant::INT ) {
-      os << LogIO::SEVERE << "failed to start plotter" << LogIO::POST;
-      return false;
-    }
-
-    
-
-    if(type=="all"||type==""||type.contains("observed")) {
-      plotter->scatter(dbus::af(uvDistance),dbus::af(amp),"blue","observed","rect",6,-1,panel_id.getInt( ));
-      //plotter->scatter(dbus::af(u),dbus::af(v),"blue","uv in data","rect",6,-1,panel_id.getInt( ));
-      
-    }
-    if((type=="all"||type==""||type.contains("corrected")) && hasCorrected) {
-      plotter->scatter(dbus::af(uvDistance),dbus::af(correctedAmp),"red","corrected","ellipse",6,-1,panel_id.getInt( ));
-    }
-    if((type=="all"||type==""||type.contains("model")) && hasModel) {
-      plotter->scatter(dbus::af(uvDistance),dbus::af(modelAmp),"green","model","rect",6,-1,panel_id.getInt( ));
-    }
-    if((type=="all"||type==""||type.contains("residual")) && (hasCorrected && hasModel)) {
-      plotter->scatter(dbus::af(uvDistance),dbus::af(residualAmp),"yellow","residual","cross",6,-1,panel_id.getInt( ));
-    }
-    plotter->release( panel_id.getInt( ) );
-#else
     return false;
-#endif
 
     
     this->unlock();
@@ -6987,32 +6687,7 @@ Bool Imager::plotweights(const Bool gridded, const Int increment)
       //Float vmax=Float(ny_p/2)/vscale;
 
 
-#if ! defined(CASATOOLS)
-      PlotServerProxy *plotter = dbus::launch<PlotServerProxy>( );
-      dbus::variant panel_id = plotter->panel( "Gridded weights for "+imageName(), "U (wavelengths)", "V (wavelengths)", "ImagingWeight-plot" );
-      if ( panel_id.type() != dbus::variant::INT ) {
-	  os << "failed to create plot panel" << LogIO::WARN << LogIO::POST;
-	  return false;
-      }
-
-      
-
-      gwt=Float(0xFFFFFF)-gwt*(Float(0xFFFFFF)/maxWeight);
-      IPosition shape = gwt.shape( );
-      //bool deleteit = false;
-      std::vector<double> data(shape[0] * shape[1]);
-      int off = 0;
-      for ( int column=0; column < shape[1]; ++column ) {
-	for ( int row=0; row < shape[0]; ++row ) {
-	  data[off++] = gwt(row,column);
-	}
-      }
-
-      plotter->raster( data, (int) shape[1], (int) shape[0] );
-      //  plotter->release( panel_id.getInt( ) );
-#else
       return false;
-#endif
     }
     else {
       
@@ -7091,21 +6766,7 @@ Bool Imager::plotweights(const Bool gridded, const Int increment)
       }
 
 
-#if ! defined(CASATOOLS)
-      PlotServerProxy *plotter = dbus::launch<PlotServerProxy>( );
-      dbus::variant panel_id = plotter->panel( "Weights for "+imageName(), "UVDistance (wavelengths)", "Weights", "ImagingWeight-plot" );
-
-      if ( panel_id.type( ) != dbus::variant::INT ) {
-	os << LogIO::SEVERE << "failed to start plotter" << LogIO::POST;
-	return false;
-      }
-
-      
-      plotter->scatter(dbus::af(uvDistance),dbus::af(weights),"blue","","hexagon",4,-1,panel_id.getInt( ));
-      //plotter->release( panel_id.getInt( ) );
-#else
       return false;
-#endif
     }
     
 
@@ -7480,25 +7141,6 @@ Bool Imager::makemodelfromsd(const String& sdImage, const String& modelImage,
 }
 
 
-#if ! defined(CASATOOLS)
-class interactive_clean_callback {
-    public:
-	interactive_clean_callback( ) { }
-	casa::dbus::variant result( ) { return casa::dbus::toVariant(result_); }
-	bool callback( const DBus::Message & msg );
-    private:
-	DBus::Variant result_;
-};
-
-bool interactive_clean_callback::callback( const DBus::Message &msg ) {
-    if (msg.is_signal("edu.nrao.casa.viewer","interact")) {
-	DBus::MessageIter ri = msg.reader( );
-	::operator >>(ri,result_);
-	casa::DBusSession::instance( ).dispatcher( ).leave( );
-    }
-    return true;
-}
-#endif
 Int Imager::interactivemask(const String& image, const String& mask, 
 			    Int& niter, Int& ncycles, String& thresh, const Bool forceReload){
 
@@ -7513,162 +7155,13 @@ Int Imager::interactivemask(const String& image, const String& mask,
    else{
      clone(image, mask);
    }
-#if ! defined(CASATOOLS)
-   if ( viewer_p == 0 ) {
-     std::list<std::string> args;
-     args.push_back("--oldregions");
-     viewer_p = dbus::launch<ViewerProxy>(args);
-     if ( viewer_p == 0 ) {
-       os << LogIO::WARN << "failed to launch viewer gui" << LogIO::POST;
-       return false;
-     }
-   }
-   if ( clean_panel_p == 0) {
-     dbus::variant panel_id = viewer_p->panel( "clean" );
-     if ( panel_id.type() != dbus::variant::INT ) {
-       os << LogIO::WARN << "failed to create clean panel" << LogIO::POST;
-       return false;
-     }
-     clean_panel_p = panel_id.getInt( );
-   }
-
-   if ( image_id_p == 0 || mask_id_p == 0 || forceReload ) {
-     //Make sure image left after a "no more" is pressed is cleared
-     if(forceReload && image_id_p !=0)
-       prev_image_id_p=image_id_p;
-     if(forceReload && mask_id_p !=0)
-       prev_mask_id_p=mask_id_p;
-     if(prev_image_id_p){
-       viewer_p->unload( prev_image_id_p );
-     }
-     if(prev_mask_id_p)
-       viewer_p->unload( prev_mask_id_p );
-     prev_image_id_p=0;
-     prev_mask_id_p=0;
-     dbus::variant image_id = viewer_p->load(image, "raster", clean_panel_p);
-     if ( image_id.type() != dbus::variant::INT ) {
-       os << LogIO::WARN << "failed to load image" << LogIO::POST;
-       return false;
-     }
-     image_id_p = image_id.getInt( );
-     
-     dbus::variant mask_id = viewer_p->load(mask, "contour", clean_panel_p);
-      if ( mask_id.type() != dbus::variant::INT ) {
-	os << "failed to load mask" << LogIO::WARN << LogIO::POST;
-	return false;
-      }
-      mask_id_p = mask_id.getInt( );
-   } else {
-     //viewer_p->reload( clean_panel_p );
-     viewer_p->reload(image_id_p);
-     viewer_p->reload(mask_id_p);
-   }
-
-   
-   casa::dbus::record options;
-   options.insert("niter", niter);
-   options.insert("ncycle", ncycles);
-   options.insert("threshold", thresh);  
-   viewer_p->setoptions(options, clean_panel_p);
-   
-    interactive_clean_callback *mycb = new interactive_clean_callback( );
-    DBus::MessageSlot filter;
-    filter = new DBus::Callback<interactive_clean_callback,bool,const DBus::Message &>( mycb, &interactive_clean_callback::callback );
-    casa::DBusSession::instance( ).connection( ).add_filter( filter );
-    casa::dbus::variant res = viewer_p->start_interact( dbus::variant(), clean_panel_p);
-
-    //casa::DBusSession::instance( ).dispatcher( ).set_responsiveness(10000.0, 10.0);
-    casa::DBusSession::instance( ).dispatcher( ).enter( );
-    casa::DBusSession::instance( ).connection( ).remove_filter( filter );
-    casa::dbus::variant interact_result = mycb->result( );
-    delete mycb;
-
-
-    int result = 0;
-    if ( interact_result.type() == dbus::variant::RECORD ) {
-      const dbus::record  &rec = interact_result.getRecord( );
-      for ( dbus::record::const_iterator iter = rec.begin(); iter != rec.end(); ++iter ) {
-	if ( iter->first == "action" ) {
-	  if ( iter->second.type( ) != dbus::variant::STRING ) {
-	    os << "ill-formed action result" << LogIO::WARN << LogIO::POST;
-	    return false;
-	  } else {
-	    const std::string &action = iter->second.getString( );
-	    if ( action == "stop" )
-	      result = 2;
-	    else if ( action == "no more" )
-	      result = 1;
-	    else if ( action == "continue" )
-	      result = 0;
-	    else {
-	      os << "ill-formed action result" << LogIO::WARN << LogIO::POST;
-	      return false;
-	    }
-	  }
-	} else if ( iter->first == "ncycle" ) {
-	  if ( iter->second.type( ) != dbus::variant::INT ) {
-	    os << "ill-formed ncycle result" << LogIO::WARN << LogIO::POST;
-	    return false;
-	  } else {
-	    ncycles = iter->second.getInt( );
-	  }
-	} else if ( iter->first == "niter" ) {
-	  if ( iter->second.type( ) != dbus::variant::INT ) {
-	    os << "ill-formed niter result" << LogIO::WARN << LogIO::POST;
-	    return false;
-	  } else {
-	    niter = iter->second.getInt( );
-	  }
-	} else if ( iter->first == "threshold" ) {
-	  if ( iter->second.type( ) != dbus::variant::STRING ) {
-	    os << "ill-formed threshold result" << LogIO::WARN << LogIO::POST;
-	    return false;
-	  } else {
-	    thresh = iter->second.getString( );
-	  }
-	}
-      }
-    } else {
-      os << "failed to get a vaild result for viewer" << LogIO::WARN << LogIO::POST;
-      return false;
-    }
-    prev_image_id_p=image_id_p;
-    prev_mask_id_p=mask_id_p;
-
-    if(result==1){
-      //Keep the image up but clear the next time called
-      image_id_p=0;
-      mask_id_p=0;
-    }
-    if(result==2){
-      //clean up
-      //viewer_p->close(clean_panel_p);
-      //viewer_p->done();
-      //delete viewer_p;
-      //viewer_p=0;
-      //viewer_p->unload(image_id_p);
-      //viewer_p->unload(mask_id_p);
-      //Setting clean_panel_p to 0 seems to do the trick...the above stuff 
-      // like done causes a crash after a call again...have to understand that
-      viewer_p->unload(image_id_p);
-      viewer_p->unload(mask_id_p);
-      viewer_p->close(clean_panel_p);
-      clean_panel_p=0;
-      image_id_p=0;
-      mask_id_p=0;
-    }
-
-    // return 0 if "continue"
-    // return 1 if "no more interaction"
-    // return 2 if "stop"
-    return result;
-#else
+#ifdef USE_GRPC
    Quantity thr;
    if ( ! Quantity::read(thr,thresh) ) thr = Quantity(0,"Jy");
    float thold = (float) thr.get("Jy").getValue( );
    grpcInteractiveClean::getManager( ).setControls( niter, ncycles, thold);
-   return false;
 #endif
+   return false;
 }
 
   Record Imager::iClean(const String& algorithm, const Int niter, const Double gain, 
@@ -7824,19 +7317,6 @@ Int Imager::interactivemask(const String& image, const String& mask,
 	      }
 	    }
 	  }
-#if ! defined(CASATOOLS)
-	  ///guess we are done with the viewer
-	  if((viewer_p !=0) && (clean_panel_p != 0)){
-	    if(image_id_p !=0)
-	      viewer_p->unload(image_id_p);
-	    if(mask_id_p !=0)
-	      viewer_p->unload(mask_id_p);
-	    viewer_p->close(clean_panel_p);
-	    clean_panel_p=0;
-	    image_id_p=0;
-	    mask_id_p=0;
-	  }
-#endif
 	  
 	}
 

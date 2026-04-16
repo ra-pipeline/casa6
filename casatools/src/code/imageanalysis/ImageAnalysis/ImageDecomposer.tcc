@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,21 +27,21 @@
 
 #include <imageanalysis/ImageAnalysis/ImageDecomposer.h>
 
-#include <casa/Arrays/Slicer.h>
-#include <casa/Arrays/Cube.h>
+#include <casacore/casa/Arrays/Slicer.h>
+#include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/IO/ArrayIO.h>
-#include <lattices/Lattices/TiledShape.h>
-#include <scimath/Fitting/FitGaussian.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <lattices/LRegions/LatticeRegion.h>
-#include <lattices/LRegions/LCMask.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <lattices/LEL/LatticeExprNode.h>
-#include <lattices/Lattices/LatticeIterator.h>
-#include <casa/BasicMath/Math.h>
-#include <casa/Utilities/Assert.h>
-#include <images/Images/TempImage.h>
-#include <images/Images/SubImage.h>
+#include <casacore/lattices/Lattices/TiledShape.h>
+#include <casacore/scimath/Fitting/FitGaussian.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/lattices/LRegions/LatticeRegion.h>
+#include <casacore/lattices/LRegions/LCMask.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/LEL/LatticeExprNode.h>
+#include <casacore/lattices/Lattices/LatticeIterator.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/SubImage.h>
 
 
 namespace casa {
@@ -2324,7 +2324,7 @@ void ImageDecomposer<T>::printComponents() const
              << ", " << clist(g,2) << "]  ";
         cout << "Axes: [" << clist(g,3)
              << ", " << clist(g,3) * clist(g,4) << "]  ";
-        cout << "Rotation: " << clist(g,5) /*  * 180 / C::pi  */;
+        cout << "Rotation: " << clist(g,5) /*  * 180 / M_PI  */;
       }
       if (itsDim == 3) {
         cout << "Mu: [" << clist(g,1) 
@@ -2333,8 +2333,8 @@ void ImageDecomposer<T>::printComponents() const
         cout << "Axes: [" << clist(g,4)
              << ", " << clist(g,5) 
              << ", " << clist(g,6) << "]  ";
-        cout << "Rotation: [" << clist(g,7)/*  *180/C::pi */
-             << ", " << clist(g,8)         /*  *180/C::pi */ << "]";
+        cout << "Rotation: [" << clist(g,7)/*  *180/M_PI */
+             << ", " << clist(g,8)         /*  *180/M_PI */ << "]";
       }
     }
     cout << endl;

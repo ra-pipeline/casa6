@@ -7,7 +7,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -16,9 +16,9 @@
 
 #include <imageanalysis/Annotations/AnnEllipse.h>
 
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <casa/Quanta/QLogical.h>
-#include <images/Regions/WCEllipsoid.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/casa/Quanta/QLogical.h>
+#include <casacore/images/Regions/WCEllipsoid.h>
 
 using namespace casacore;
 namespace casa {
@@ -135,8 +135,8 @@ void AnnEllipse::_init(
 		_inputSemiMajorAxis.getUnit() == "pix"
 		&& ! getCsys().directionCoordinate().hasSquarePixels()
 		&& (
-			! casacore::near(fmod(_inputPositionAngle.getValue("rad"), C::pi), 0.0)
-			&& ! casacore::near(fmod(fabs(_inputPositionAngle.getValue("rad")), C::pi), C::pi_2)
+			! casacore::near(fmod(_inputPositionAngle.getValue("rad"), M_PI), 0.0)
+			&& ! casacore::near(fmod(fabs(_inputPositionAngle.getValue("rad")), M_PI), M_PI_2)
 		),
 		"When pixels are not square and units are expressed in "
 		"pixels, position angle must be zero"
@@ -161,8 +161,8 @@ void AnnEllipse::_init(
 		std::swap(_convertedSemiMajorAxis, _convertedSemiMinorAxis);
 		_convertedPositionAngle = Quantity(
 			std::fmod(
-				(_inputPositionAngle + Quantity(C::pi_2, "rad")).getValue("rad"),
-				C::pi),
+				(_inputPositionAngle + Quantity(M_PI_2, "rad")).getValue("rad"),
+				M_PI),
 			"rad"
 		);
 		_convertedPositionAngle.convert(_inputPositionAngle);

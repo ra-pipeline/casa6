@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -30,35 +30,35 @@
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
 #include <synthesis/CalTables/CTIter.h>
-#include <ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <synthesis/MeasurementEquations/VisEquation.h>
 #include <synthesis/MeasurementComponents/SolveDataBuffer.h>
-#include <scimath/Fitting/LSQFit.h>
-#include <scimath/Fitting/LinearFit.h>
-#include <scimath/Functionals/CompiledFunction.h>
-#include <scimath/Functionals/Polynomial.h>
-#include <scimath/Mathematics/AutoDiff.h>
-#include <casa/BasicMath/Math.h>
-#include <tables/TaQL/ExprNode.h>
+#include <casacore/scimath/Fitting/LSQFit.h>
+#include <casacore/scimath/Fitting/LinearFit.h>
+#include <casacore/scimath/Functionals/CompiledFunction.h>
+#include <casacore/scimath/Functionals/Polynomial.h>
+#include <casacore/scimath/Mathematics/AutoDiff.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/tables/TaQL/ExprNode.h>
 
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/MatrixMath.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/GenSort.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/OS/Memory.h>
-#include <casa/System/Aipsrc.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/MatrixMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/GenSort.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/OS/Memory.h>
+#include <casacore/casa/System/Aipsrc.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <measures/Measures/MCBaseline.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MEpoch.h>
-#include <measures/Measures/MeasTable.h>
+#include <casacore/measures/Measures/MCBaseline.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MEpoch.h>
+#include <casacore/measures/Measures/MeasTable.h>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 // math.h ?
 
 using namespace casacore;
@@ -330,7 +330,7 @@ void TJones::guessPar(VisBuffer& vb) {
 	    
 	    ampave+=amp;
 	    namp++;
-	    //	cout << "          " << abs(Vi) << " " << arg(Vi)*180.0/C::pi << endl;
+	    //	cout << "          " << abs(Vi) << " " << arg(Vi)*180.0/M_PI << endl;
 	  }
 	}
       } // guessant in row
@@ -455,7 +455,7 @@ void TJones::guessPar(SDBList& sdbs,const Bool&) {
             
 	    ampave+=amp;
 	    namp++;
-	    //  cout << "          " << abs(Vi) << " " << arg(Vi)*180.0/C::pi << endl;
+	    //  cout << "          " << abs(Vi) << " " << arg(Vi)*180.0/M_PI << endl;
 	  }
 	}
       } // guessant in row
@@ -505,9 +505,42 @@ void TJones::initTrivDJ() {
 
 }
 
-  
+// Same as GJones setSolve?
+void TJones::setSolve(const Record& solve) {
+
+  // call parent to get general stuff
+  SolvableVisJones::setSolve(solve);
+
+  // parse solmode and rmsthresh
+  solmode()=String("");
+  if (solve.isDefined("solmode"))
+    solmode()=solve.asString("solmode");
+  solmode().upcase();
+  rmsthresh().resize(0);
+  if (solve.isDefined("rmsthresh")) {
+    Vector<Double> rmsth;
+    rmsth=solve.asArrayDouble("rmsthresh");  // parse from record as Vector<Double>
+    Int nrms=rmsth.nelements();
+    rmsthresh().resize(0);
+    if (nrms>0) {
+      rmsthresh().resize(nrms);
+      convertArray(rmsthresh(), rmsth); // convert into Float array
+    }
+  }
+  Int nrms=rmsthresh().nelements();
+  if (nrms==0 && solmode().contains("R")) {
+    rmsthresh().assign(Vector<Float>(std::vector<Float>({7.0,5.0,4.0,3.5,3.0,2.8,2.6,2.4,2.2,2.5})));
+  }
+
+  if (typeName()=="G Jones" || typeName()=="T Jones") {
+    if (solmode().contains("L1"))
+      logSink() << "Doing L1 solution." << LogIO::POST;
+    if (solmode().contains("R"))
+      logSink() << "Doing iterative outlier rejection using thresholds=" << rmsthresh() << LogIO::POST;
+  }
 
 
+}
 
 
 
@@ -584,8 +617,15 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const Int 
       }
 
       // RI todo T::createCorr make min screen granularity a user parameter
-      Float fBM_interval=max(interval(),10.); // generate screens on >10s intervals
-      if (prtlev()>2) cout<<"set fBM_interval"<<" to "<<fBM_interval<<" startTime="<<corruptor_p->startTime()<<" stopTime="<<corruptor_p->stopTime()<<endl;
+      Float minFBM_interval = 0.1; // generate screens on >0.1s intervals
+      Float defaultFBM_interval = 10.; 
+      Float fBM_interval=max(interval(), minFBM_interval); 
+      if (interval() <= 0.){ // use default value
+	fBM_interval = defaultFBM_interval;
+      } else if ( (fBM_interval - interval()) > 1E-5 ){
+	os << LogIO::WARN << " Requested phase screen time granularity (" << interval() 
+	   << " s) is too small! Will use the minimum permitted value: " << minFBM_interval << " s." <<  LogIO::POST;
+      }
 
       corruptor_p->setEvenSlots(fBM_interval);
 
@@ -859,7 +899,7 @@ void GJones::guessPar(VisBuffer& vb) {
   /*
   cout << "Guess:" << endl;
   cout << "amplitude(solveCPar())   = " << amplitude(solveCPar()) << endl;
-  cout << "phases       = " << phase(solveCPar())*180.0/C::pi << endl;
+  cout << "phases       = " << phase(solveCPar())*180.0/M_PI << endl;
   cout << "solveParOK() = " << solveParOK() << endl;
   */
 }
@@ -997,7 +1037,7 @@ void GJones::guessPar(SDBList& sdbs, const Bool& corrDepFlags) {
   /*
     cout << "Guess:" << endl;
     cout << "amplitude(solveCPar())   = " << amplitude(solveCPar()) << endl;
-    cout << "phases       = " << phase(solveCPar())*180.0/C::pi << endl;
+    cout << "phases       = " << phase(solveCPar())*180.0/M_PI << endl;
     cout << "solveParOK() = " << solveParOK() << endl;
   */
 }
@@ -1201,7 +1241,7 @@ void BJones::normalize() {
 		    << " time=" << MVTime(ctiter.thisTime()/C::day).string(MVTime::YMD,7)
 		    << " ant=" << ctiter.thisAntenna1() 
 		    << " pol " << ipol%2
-		    << " = " << abs(normfactor) << ", " << arg(normfactor)*180.0/C::pi << "deg"
+		    << " = " << abs(normfactor) << ", " << arg(normfactor)*180.0/M_PI << "deg"
 		    << LogIO::POST;
 	  soliter.next();
 	  fliter.next();
@@ -1334,8 +1374,8 @@ void BJones::fillChanGapArray(Array<Complex>& sol,
 	  da=abs(solv(ch2))-a0;
 	  p0=arg(solv(ch1));
 	  dp=arg(solv(ch2))-p0;
-	  if (dp>C::pi) dp-=(2*C::pi);
-	  if (dp<-C::pi) dp+=(2*C::pi);	
+	  if (dp>M_PI) dp-=(2*M_PI);
+	  if (dp<-M_PI) dp+=(2*M_PI);	
 
 	  //cout << a0 << " " << da << " " << p0 << " " << dp << endl;
 
@@ -1384,12 +1424,12 @@ void BJones::calcWtScale() {
 
   if (cpp_) {
     Cube<Float> tr;
-    cpp_->getTresult(tr,ampfl,currObs(),currField(),-1,currSpw());
+    cpp_->getTresult(tr,ampfl,currObs(),currScan(),currField(),currIntent(),currSpw());
     amps.reference(tr(Slice(0,2,2),Slice(),Slice()));
   }
   else if (ci_) {
-    amps=Cube<Float>(ci_->tresultF(currObs(),currField(),currSpw()))(Slice(0,2,2),Slice(),Slice());
-    ampfl=ci_->tresultFlag(currObs(),currField(),currSpw());
+    amps=Cube<Float>(ci_->tresultF(currObs(),currScan(),currField(),currSpw()))(Slice(0,2,2),Slice(),Slice());
+    ampfl=ci_->tresultFlag(currObs(),currScan(),currField(),currSpw());
   }
   else
     // BPOLY?
@@ -1518,7 +1558,7 @@ void JJones::guessPar(VisBuffer& vb) {
 	solveCPar()(3*icorr,0,irow)=(conj(Vi)/amp);
 	ampave+=amp;
 	namp++;
-	//	cout << "          " << abs(Vi) << " " << arg(Vi)*180.0/C::pi << endl;
+	//	cout << "          " << abs(Vi) << " " << arg(Vi)*180.0/M_PI << endl;
       }
     }
 
@@ -1532,7 +1572,7 @@ void JJones::guessPar(VisBuffer& vb) {
 
   //  cout << "post-guess:" << endl;
   //  cout << "solveCPar()   = " << solveCPar() << endl;
-  //  cout << "phases       = " << phase(solveCPar())*180.0/C::pi << endl;
+  //  cout << "phases       = " << phase(solveCPar())*180.0/M_PI << endl;
   //  cout << "solveParOK() = " << solveParOK() << endl;
 
 }
@@ -2086,7 +2126,7 @@ void TOpac::syncMeta(const VisBuffer& vb) {
   Vector<MDirection> antazel(vb.azel(currTime()));
   Double* a=za().data();
   for (Int iant=0;iant<nAnt();++iant,++a) 
-    (*a)=C::pi_2 - antazel(iant).getAngle().getValue()(1);
+    (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 }
 
@@ -2101,7 +2141,7 @@ void TOpac::syncMeta2(const vi::VisBuffer2& vb) {
   Vector<MDirection> antazel(vb.azel(currTime()));
   Double* a=za().data();
   for (Int iant=0;iant<nAnt();++iant,++a) 
-    (*a)=C::pi_2 - antazel(iant).getAngle().getValue()(1);
+    (*a)=M_PI_2 - antazel(iant).getAngle().getValue()(1);
 
 }
 
@@ -2136,7 +2176,7 @@ void TOpac::calcAllJones() {
   Bool*   opok=currParOK().data();
   Double* a=za().data();
   for (Int iant=0; iant<nAnt(); ++iant,++J,++op,++opok,++a) {
-    if ((*opok) && (*a)<C::pi_2) 
+    if ((*opok) && (*a)<M_PI_2) 
       (*J) = Complex(sqrt(exp(-1.0 * Double(*op)/cos(*a))));
   }
 
@@ -2198,7 +2238,7 @@ void TfOpac::calcAllJones() {
   Double* a=za().data();
   for (Int iant=0; iant<nAnt(); ++iant,++a) {
     for (Int ich=0; ich<nChanMat(); ich++, J++, op++, opok++) {
-      if ((*opok) && (*a)<C::pi_2) 
+      if ((*opok) && (*a)<M_PI_2) 
         (*J) = Complex(sqrt(exp(-1.0 * Double(*op)/cos(*a))));
     }
   }

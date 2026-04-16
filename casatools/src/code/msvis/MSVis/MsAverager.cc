@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,20 +29,18 @@
 
 #include <msvis/MSVis/SelectAverageSpw.h>
 #include <msvis/MSVis/MsAverager.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Slice.h>
-#include <casa/OS/Timer.h>
-#include <casa/iomanip.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Slice.h>
+#include <casacore/casa/OS/Timer.h>
+#include <iomanip>
 
-#include <graphics/X11/X_enter.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <iostream>
 #include <iomanip>
 #include <cmath>
-#include <graphics/X11/X_exit.h>
 
 #define LOG2 0
 

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,17 +27,17 @@
 #ifndef SYNTHESIS_SYNTHESISPARSYNC_H
 #define SYNTHESIS_SYNTHESISPARSYNC_H
 
-#include <casa/aips.h>
-#include <casa/OS/Timer.h>
-#include <casa/Containers/Record.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <casa/Arrays/IPosition.h>
-#include <casa/Quanta/Quantum.h>
-#include <measures/Measures/MDirection.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MDirection.h>
 
-#include<synthesis/ImagerObjects/SDAlgorithmBase.h>
-#include<synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
-#include<synthesis/ImagerObjects/SDMaskHandler.h>
+#include <synthesis/ImagerObjects/SDAlgorithmBase.h>
+#include <synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
+#include <synthesis/ImagerObjects/SDMaskHandler.h>
 #include <synthesis/ImagerObjects/SIMinorCycleController.h>
 
 #include <synthesis/ImagerObjects/SIImageStore.h>
@@ -55,7 +55,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 // <summary> Class that contains functions needed for imager </summary>
 
-class SynthesisNormalizer 
+class SynthesisNormalizer
 {
  public:
   // Default constructor
@@ -77,35 +77,42 @@ class SynthesisNormalizer
   // Copy out model to all pieces. Currently a No-Op.
   void scatterModel();
 
-  // Gather all part gridded weights and add them up.
+  // Gather all part gridded weights and add them up and store some 
+  // Briggs weighting factors in miscinfo
   void gatherWeightDensity();
   // Scatter summed gridded weights to all parts
-  void scatterWeightDensity();
+  // return the disk name if it exists of the sum gridded weights
+  string scatterWeightDensity();
 
   std::shared_ptr<SIImageStore> getImageStore();
   void setImageStore( SIImageStore* imstore );
   void setImageStore( std::shared_ptr<SIImageStore>& imstore );
 
   void divideResidualByWeight();
+  void divideResidualByWeightSD();
   void dividePSFByWeight();
+  void makePSFBeamset();
   void divideModelByWeight();
   void multiplyModelByWeight();
+  void divideWeightBySumWt();
 
   void normalizePrimaryBeam();
 
 protected:
 
- // Normalize. This can later change to be more general, i.e. used for PB-correction too...
+  // Normalize. This can later change to be more general, i.e. used for PB-correction too...
   // Check if images exist on disk and are all the same shape
   casacore::Bool setupImagesOnDisk();
   casacore::Bool doImagesExist( casacore::String imagename );
 
-  std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename );
+  std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename, const bool useweightimage=true);
   std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename,
                                            const casacore::PagedImage<casacore::Float> &part,
                                            casacore::Bool useweightimage );
 
   void setPsfFromOneFacet();
+  //Merge the imageinfo from the part image weightdensities to the gathered weight density
+  void mergeWeightDensityInfo(casacore::Record &finalIminfo, const casacore::Record &partIminfo);
 
   /////////////// Member Objects
 
@@ -114,7 +121,7 @@ protected:
   casacore::Block<std::shared_ptr<SIImageStore> > itsFacetImageStores;
 
   casacore::IPosition itsImageShape;
-  
+
   casacore::String itsImageName;
   casacore::Vector<casacore::String> itsPartImageNames;
   casacore::String itsStartingModelName;
@@ -126,8 +133,10 @@ protected:
   casacore::String itsNormType;
 
   casacore::String itsUseBeam;
-    
+
   casacore::Float itsPsfcutoff;
+
+  casacore::Bool itsIsSingleDish;
 
 };
 

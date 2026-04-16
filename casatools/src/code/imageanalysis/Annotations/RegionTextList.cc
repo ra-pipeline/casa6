@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,9 +26,9 @@
 
 #include <imageanalysis/Annotations/RegionTextList.h>
 
-#include <casa/OS/File.h>
+#include <casacore/casa/OS/File.h>
 #include <imageanalysis/Annotations/AnnRegion.h>
-#include <images/Regions/WCDifference.h>
+#include <casacore/images/Regions/WCDifference.h>
 #include <casacore/casa/BasicSL/STLIO.h>
 
 using namespace casacore;

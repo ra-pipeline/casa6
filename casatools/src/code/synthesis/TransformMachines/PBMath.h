@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,7 +29,7 @@
 #ifndef SYNTHESIS_PBMATH_H
 #define SYNTHESIS_PBMATH_H
 
-#include <casa/aips.h>
+#include <casacore/casa/aips.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <synthesis/TransformMachines/PBMath1DGauss.h>
 #include <synthesis/TransformMachines/PBMath1DNumeric.h>
@@ -39,9 +39,9 @@
 #include <synthesis/TransformMachines/PBMath1DCosPoly.h>
 #include <synthesis/TransformMachines/PBMath2DImage.h>
 #include <synthesis/TransformMachines/BeamSquint.h>
-#include <images/Images/ImageInterface.h>
-#include <measures/Measures.h>
-#include <casa/Utilities/CountedPtr.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/measures/Measures.h>
+#include <casacore/casa/Utilities/CountedPtr.h>
 
 namespace casacore{
 

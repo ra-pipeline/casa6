@@ -16,7 +16,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,11 +29,11 @@
 #include <imageanalysis/ImageAnalysis/ImageFactory.h>
 #include <imageanalysis/ImageAnalysis/ImageMetaData.h>
 #include <imageanalysis/ImageAnalysis/SubImageFactory.h>
-#include <images/Images/ImageConcat.h>
-#include <images/Images/ImageRegrid.h>
-#include <scimath/Mathematics/Geometry.h>
+#include <casacore/images/Images/ImageConcat.h>
+#include <casacore/images/Images/ImageRegrid.h>
+#include <casacore/scimath/Mathematics/Geometry.h>
 
-#include <casa/BasicSL/STLIO.h>
+#include <casacore/casa/BasicSL/STLIO.h>
 #include <memory>
 
 namespace casa {
@@ -637,13 +637,13 @@ ImageRegridder<T>::_getDirectionCorners(
         }
         dc.toWorld(world, pixel);
         auto x = casacore::Quantity(world[0], units[0]).getValue("rad");
-        if (fabs(x) >= casacore::C::_2pi) {
+        if (fabs(x) >= (2.0*M_PI)) {
             // resolve 2pi ambiguities for x (longitude) coordinate
-            x = fmod(x, C::_2pi);
+            x = fmod(x, (2.0*M_PI));
         }
         if (x < 0) {
             // ensure longitude is > 0
-            x += casacore::C::_2pi;
+            x += (2.0*M_PI);
         }
         corners[i].first = x;
         corners[i].second = casacore::Quantity(
@@ -651,12 +651,12 @@ ImageRegridder<T>::_getDirectionCorners(
         ).getValue("rad");
     }
     auto diff0 = abs(corners[1].first - corners[0].first);  
-    auto diff1 = abs(corners[1].first - C::_2pi - corners[0].first);
+    auto diff1 = abs(corners[1].first - (2.0*M_PI) - corners[0].first);
     if (diff0 > diff1) {
         // image straddles longitude 0 and we have to rationalize the
         // longitude trc coordinate
-        corners[1].first -= casacore::C::_2pi;
-        corners[2].first -= casacore::C::_2pi;
+        corners[1].first -= (2.0*M_PI);
+        corners[2].first -= (2.0*M_PI);
     }
     return corners;
 }

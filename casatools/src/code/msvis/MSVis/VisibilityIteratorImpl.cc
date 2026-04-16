@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,31 +25,31 @@
 //#
 //# $Id: VisibilityIterator.cc,v 19.15 2006/02/01 01:25:14 kgolap Exp $
 
+#include <stdcasa/UtilJ.h>
 #include <msvis/MSVis/VisibilityIteratorImpl.h>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <msvis/MSVis/VisBuffer.h>
-#include <msvis/MSVis/UtilJ.h>
 #include <msvis/MSVis/MSUtil.h>
 ////#include <synthesis/TransformMachines/VisModelData.h>
-#include <scimath/Mathematics/InterpolateArray1D.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <ms/MSSel/MSSpwIndex.h>
-#include <tables/Tables/TableDesc.h>
-#include <tables/Tables/ColDescSet.h>
-#include <tables/Tables/TableRecord.h>
-#include <tables/DataMan/TiledStManAccessor.h>
-#include <tables/DataMan/StandardStManAccessor.h>
-#include <tables/DataMan/IncrStManAccessor.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/System/AipsrcValue.h>
-#include <casa/BasicSL/Constants.h>
-#include <casa/Quanta/MVTime.h>
-#include <casa/Containers/Record.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/Sort.h>
+#include <casacore/scimath/Mathematics/InterpolateArray1D.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MSSel/MSSpwIndex.h>
+#include <casacore/tables/Tables/TableDesc.h>
+#include <casacore/tables/Tables/ColDescSet.h>
+#include <casacore/tables/Tables/TableRecord.h>
+#include <casacore/tables/DataMan/TiledStManAccessor.h>
+#include <casacore/tables/DataMan/StandardStManAccessor.h>
+#include <casacore/tables/DataMan/IncrStManAccessor.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/System/AipsrcValue.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/casa/Quanta/MVTime.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/Sort.h>
 #include <casacore/casa/OS/EnvVar.h>
 
 #include <cassert>
@@ -2452,7 +2452,7 @@ VisibilityIteratorReadImpl::slicesToMatrices (Vector<Matrix<Int> > & matv,
 
 void VisibilityIteratorReadImpl::getFreqInSpwRange(Double& freqStart, Double& freqEnd, MFrequency::Types freqframe) const {
   Int nMS = msIter_p.numMS ();
-  freqStart=C::dbl_max;
+  freqStart=DBL_MAX;
   freqEnd = 0.0;
             
   for (Int msId=0; msId < nMS; ++msId){
@@ -2533,7 +2533,7 @@ VisibilityIteratorReadImpl::getSpwInFreqRange (Block<Vector<Int> > & spw,
         Double freqStartMin = freqStart;
         if (freqframe != obsMFreqType) {
             freqEndMax = 0.0;
-            freqStartMin = C::dbl_max;
+            freqStartMin = DBL_MAX;
         }
 
         for (uInt j = 0; j < nTimes; ++j) {

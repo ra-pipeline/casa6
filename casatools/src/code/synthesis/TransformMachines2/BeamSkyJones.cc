@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,19 +26,19 @@
 //#
 //# $Id$
 
-#include <casa/aips.h>
-#include <casa/BasicSL/Complex.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicSL/Complex.h>
 
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <ms/MeasurementSets/MSObsColumns.h>
-#include <ms/MeasurementSets/MSSpWindowColumns.h>
-#include <tables/Tables.h>
-#include <measures/Measures/Stokes.h>
-#include <measures/Measures/MeasConvert.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MeasurementSets/MSObsColumns.h>
+#include <casacore/ms/MeasurementSets/MSSpWindowColumns.h>
+#include <casacore/tables/Tables.h>
+#include <casacore/measures/Measures/Stokes.h>
+#include <casacore/measures/Measures/MeasConvert.h>
 
-#include <casa/BasicSL/Constants.h>
-#include <measures/Measures/MeasTable.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/measures/Measures/MeasTable.h>
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/ComponentShape.h>
 
@@ -48,10 +48,10 @@
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/VisBufferComponents2.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Regions/ImageRegion.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Regions/ImageRegion.h>
 
-#include <casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/Assert.h>
 
 
 using namespace casacore;
@@ -109,7 +109,7 @@ void BeamSkyJones::showState(LogIO& os)
   os << "Telescope   = " << telescope_p << LogIO::POST;
   for (uInt i=0;i<lastParallacticAngles_p.nelements();++i) {
        os << "ParAngle[d] ("<<i<<" model) = " <<
-            lastParallacticAngles_p[i]/C::pi*180.<< LogIO::POST;
+            lastParallacticAngles_p[i]/M_PI*180.<< LogIO::POST;
        os << "Pointing direction ("<<i<<" model) = "<<
              lastDirections_p[i].getAngle().getValue("deg")(0) <<
     ", " <<  lastDirections_p[i].getAngle().getValue("deg")(1) << LogIO::POST;
@@ -236,7 +236,7 @@ Bool BeamSkyJones::changed(const vi::VisBuffer2& vb, Int row)
 // return true if two directions are close enough to consider the
 // operator unchanged, false otherwise
 Bool BeamSkyJones::directionsCloseEnough(const MDirection &dir1,
-                           const MDirection &dir2) const throw(AipsError)
+                           const MDirection &dir2) const
 {
   Double sep; 
   if (dir1.getRef()!=dir2.getRef())

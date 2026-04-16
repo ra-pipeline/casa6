@@ -30,14 +30,13 @@
 #include <sstream>
 
 #ifndef WITHOUT_BOOST
-// regex not currently used here, in commented out code
-//#include <boost/regex.hpp>
 #include <boost/algorithm/string/trim.hpp>
 #include <boost/tokenizer.hpp>
 #else
-//#include <regex>
 #include <alma/ASDM/Misc.h>
 #endif
+// regex not currently used here, in commented out code
+//#include <regex>
 
 
 namespace asdm {
@@ -311,11 +310,7 @@ namespace asdm {
 
   private:
     // this value is not currently used anywhere
-    //#ifndef WITHOUT_BOOST
-    //    static boost::regex quotedStringRegex;
-    //#else
     //    static std::regex quotedStringRegex;
-    //#endif
 
   };
 

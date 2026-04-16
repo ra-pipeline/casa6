@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,54 +27,54 @@
 //# $Id$
 
 #include <msvis/MSVis/VisibilityIterator.h>
-#include <casa/Quanta/UnitMap.h>
-#include <casa/Quanta/MVTime.h>
-#include <casa/Quanta/UnitVal.h>
-#include <measures/Measures/Stokes.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <coordinates/Coordinates/Projection.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <ms/MeasurementSets/MSRange.h>
-#include <casa/BasicSL/Constants.h>
-#include <scimath/Mathematics/FFTServer.h>
+#include <casacore/casa/Quanta/UnitMap.h>
+#include <casacore/casa/Quanta/MVTime.h>
+#include <casacore/casa/Quanta/UnitVal.h>
+#include <casacore/measures/Measures/Stokes.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/Projection.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MeasurementSets/MSRange.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
 #include <synthesis/MeasurementComponents/nPBWProjectFT.h>
-#include <scimath/Mathematics/RigidVector.h>
+#include <casacore/scimath/Mathematics/RigidVector.h>
 #include <msvis/MSVis/StokesVector.h>
 #include <synthesis/TransformMachines/StokesImageUtil.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisSet.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Images/ImageRegrid.h>
-#include <images/Images/PagedImage.h>
-#include <casa/Containers/Block.h>
-#include <casa/Containers/Record.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Slice.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/Cube.h>
-#include <casa/Arrays/MatrixIter.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Exceptions/Error.h>
-#include <lattices/Lattices/ArrayLattice.h>
-#include <lattices/Lattices/SubLattice.h>
-#include <lattices/LRegions/LCBox.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <lattices/Lattices/LatticeCache.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <lattices/Lattices/LatticeIterator.h>
-#include <lattices/Lattices/LatticeStepper.h>
-#include <casa/Utilities/CompositeNumber.h>
-#include <casa/OS/Timer.h>
-#include <casa/OS/HostInfo.h>
-#include <casa/sstream.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Images/ImageRegrid.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Slice.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/Arrays/MatrixIter.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/lattices/Lattices/ArrayLattice.h>
+#include <casacore/lattices/Lattices/SubLattice.h>
+#include <casacore/lattices/LRegions/LCBox.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/Lattices/LatticeCache.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/lattices/Lattices/LatticeIterator.h>
+#include <casacore/lattices/Lattices/LatticeStepper.h>
+#include <casacore/casa/Utilities/CompositeNumber.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <sstream>
 
 #include <synthesis/TransformMachines/VLACalcIlluminationConvFunc.h>
 #include <synthesis/TransformMachines/IlluminationConvFunc.h>
@@ -82,11 +82,11 @@
 #include <synthesis/MeasurementComponents/CExp.h>
 #include <synthesis/TransformMachines/Utils.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
-#include <measures/Measures/MEpoch.h>
-#include <measures/Measures/MeasTable.h>
-#include <scimath/Mathematics/MathFunc.h>
+#include <casacore/measures/Measures/MEpoch.h>
+#include <casacore/measures/Measures/MeasTable.h>
+#include <casacore/scimath/Mathematics/MathFunc.h>
 
-#include <casa/System/ProgressMeter.h>
+#include <casacore/casa/System/ProgressMeter.h>
 
 #define CONVSIZE (1024*2)
 #define CONVWTSIZEFACTOR 1.0
@@ -610,7 +610,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Double LST   = LAST.get(Day).getValue();
     Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*M_PI;// Convert to Raidan
     
     Double HA0;
     HA0 = LST - RA0;
@@ -734,7 +734,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Double LST   = LAST.get(Day).getValue();
     Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*M_PI;// Convert to Raidan
     
     Double HA0;
     HA0 = LST - RA0;
@@ -1393,7 +1393,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Int NNN=0;
     logIO() << LogOrigin("nPBWProjectFT", "makeConvFunction") 
 	    << "Making a new convolution function for PA="
-	    << pa*(180/C::pi) << "deg"
+	    << pa*(180/M_PI) << "deg"
 	    << LogIO::NORMAL 
 	    << LogIO::POST;
 
@@ -1578,7 +1578,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    logIO() << LogOrigin("nPBWProjectFT", "")
 		    << "Computing WPlane " << iw  << LogIO::POST;
 	    
-	    Double twoPiW=2.0*C::pi*Double(iw*iw)/uvScale(2);
+	    Double twoPiW=2.0*M_PI*Double(iw*iw)/uvScale(2);
 	    
 	    for (Int iy=-inner/2;iy<inner/2;iy++) 
 	      {
@@ -2037,7 +2037,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Float centerX=nx/2;
     for (Int ix=0;ix<nx;ix++) 
       {
-	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	Float x=M_PI*Float(ix-centerX)/(Float(nx)*Float(convSampling));
 	if(ix==centerX) sincConv(ix)=1.0;
 	else            sincConv(ix)=sin(x)/x;
       }
@@ -3697,7 +3697,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  Float centerX=nx/2;
 	  for (Int ix=0;ix<nx;ix++) 
 	    {
-	      Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	      Float x=M_PI*Float(ix-centerX)/(Float(nx)*Float(convSampling));
 	      if(ix==centerX) sincConv(ix)=1.0;
 	      else 	    sincConv(ix)=sin(x)/x;
 	    }

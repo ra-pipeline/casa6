@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,8 +26,8 @@
 //#
 //# $Id$
 
-#include <casa/aips.h>
-#include <casa/BasicSL/Complex.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/TransformMachines/PBMath.h>
 #include <synthesis/TransformMachines/PBMath1DAiry.h>
 #include <synthesis/TransformMachines/PBMath1DCosPoly.h>
@@ -36,34 +36,34 @@
 #include <synthesis/TransformMachines/PBMath1DPoly.h>
 #include <synthesis/TransformMachines/PBMath1DEVLA.h>
 
-#include <measures/Measures/Stokes.h>
-#include <casa/BasicSL/Constants.h>
+#include <casacore/measures/Measures/Stokes.h>
+#include <casacore/casa/BasicSL/Constants.h>
 
 #include <components/ComponentModels/Flux.h>
 #include <components/ComponentModels/ComponentShape.h>
 
-#include <images/Images/PagedImage.h>
-#include <images/Images/TempImage.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Regions/ImageRegion.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Regions/ImageRegion.h>
 
-#include <lattices/Lattices/LatticeStepper.h>
-#include <lattices/Lattices/LatticeIterator.h>
-#include <lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/Lattices/LatticeStepper.h>
+#include <casacore/lattices/Lattices/LatticeIterator.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
 
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <coordinates/Coordinates/Projection.h>
-#include <casa/Logging/LogIO.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/Projection.h>
+#include <casacore/casa/Logging/LogIO.h>
 
-#include <casa/Utilities/Assert.h>
-#include <casa/Containers/RecordInterface.h>
-#include <casa/Quanta/QuantumHolder.h>
-#include <measures/Measures/MeasureHolder.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Containers/RecordInterface.h>
+#include <casacore/casa/Quanta/QuantumHolder.h>
+#include <casacore/measures/Measures/MeasureHolder.h>
 
-#include <scimath/Mathematics/MathFunc.h>
+#include <casacore/scimath/Mathematics/MathFunc.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -1197,7 +1197,7 @@ PBMathInterface* PBMath::pbMathInterfaceForCommonPB(const PBMath::CommonPB ipb, 
     //
     {
       Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = -135.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      Float ang = -135.0*M_PI/180.0;    // squint orientation, rads, North of +AZ axis
       thepbMath = new PBMath1DAiry( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1210,7 +1210,7 @@ PBMathInterface* PBMath::pbMathInterfaceForCommonPB(const PBMath::CommonPB ipb, 
   case VLA_C:
     {
       Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = 25.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      Float ang = 25.0*M_PI/180.0;    // squint orientation, rads, North of +AZ axis
       thepbMath = new PBMath1DAiry( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1224,7 +1224,7 @@ PBMathInterface* PBMath::pbMathInterfaceForCommonPB(const PBMath::CommonPB ipb, 
     {
       // This is based on the OLD X feed position; upgrade in progress
       Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = 82.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      Float ang = 82.0*M_PI/180.0;    // squint orientation, rads, North of +AZ axis
       thepbMath = new PBMath1DAiry( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1249,7 +1249,7 @@ PBMathInterface* PBMath::pbMathInterfaceForCommonPB(const PBMath::CommonPB ipb, 
   case VLA_U:
     {
       Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = -25.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      Float ang = -25.0*M_PI/180.0;    // squint orientation, rads, North of +AZ axis
       thepbMath = new PBMath1DAiry( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1263,7 +1263,7 @@ PBMathInterface* PBMath::pbMathInterfaceForCommonPB(const PBMath::CommonPB ipb, 
     {
       // This is based on the OLD K feed position; upgrade in progress
       Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = -6.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      Float ang = -6.0*M_PI/180.0;    // squint orientation, rads, North of +AZ axis
       thepbMath = new PBMath1DAiry( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),
@@ -1277,7 +1277,7 @@ PBMathInterface* PBMath::pbMathInterfaceForCommonPB(const PBMath::CommonPB ipb, 
     {
       // This is based on an approximate feed position; awaiting new numbers
       Float mag = 1.21;  // half-squint magnitude in arcmin at 1 GHz)
-      Float ang = 0.0*C::pi/180.0;    // squint orientation, rads, North of +AZ axis
+      Float ang = 0.0*M_PI/180.0;    // squint orientation, rads, North of +AZ axis
       thepbMath = new PBMath1DAiry( Quantity(25.0,"m"), Quantity(2.36,"m"),
 				       Quantity(0.8564,"deg"), Quantity(1.0,"GHz"),
 				       BeamSquint(MDirection(Quantity((mag*cos(ang)), "'"),

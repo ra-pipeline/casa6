@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,12 +27,12 @@
 #ifndef FLAGGING_RFCHUNKSTATS_H
 #define FLAGGING_RFCHUNKSTATS_H
 
-#include <measures/Measures/Stokes.h> 
-#include <casa/Arrays/Vector.h> 
-#include <casa/Arrays/Matrix.h> 
-#include <casa/Arrays/Cube.h> 
-#include <casa/Containers/Block.h> 
-#include <lattices/Lattices/LatticeIterator.h> 
+#include <casacore/measures/Measures/Stokes.h> 
+#include <casacore/casa/Arrays/Vector.h> 
+#include <casacore/casa/Arrays/Matrix.h> 
+#include <casacore/casa/Arrays/Cube.h> 
+#include <casacore/casa/Containers/Block.h> 
+#include <casacore/lattices/Lattices/LatticeIterator.h> 
 #include <flagging/Flagging/RFCommon.h>
 
 namespace casacore{

@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,24 +26,24 @@
 //#
 //# $Id$
 #include <msvis/MSVis/VisBuffer.h>
-#include <casa/Logging/LogIO.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <measures/Measures/MEpoch.h>
-#include <measures/Measures/MeasTable.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/measures/Measures/MEpoch.h>
+#include <casacore/measures/Measures/MeasTable.h>
 #include <synthesis/TransformMachines/Utils.h>
 #include <synthesis/TransformMachines/StokesImageUtil.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <images/Images/PagedImage.h>
-#include <images/Images/ImageRegrid.h>
-#include <casa/Containers/Record.h>
-#include <lattices/Lattices/LatticeIterator.h>
-#include <lattices/Lattices/TiledLineStepper.h> 
-#include <lattices/Lattices/LatticeStepper.h> 
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <casa/System/Aipsrc.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/images/Images/ImageRegrid.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/lattices/Lattices/LatticeIterator.h>
+#include <casacore/lattices/Lattices/TiledLineStepper.h> 
+#include <casacore/lattices/Lattices/LatticeStepper.h> 
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/casa/System/Aipsrc.h>
 
 using namespace casacore;
 namespace casa{
@@ -151,9 +151,9 @@ namespace casa{
     last = toLAST(epoch);
     Double LST   = last.get(Day).getValue();
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*M_PI;// Convert to Raidan
 
-    cout << "LST = " << LST << " " << LST/(2*C::pi) << endl;
+    cout << "LST = " << LST << " " << LST/(2*M_PI) << endl;
     
     HA = LST - RA;
   }

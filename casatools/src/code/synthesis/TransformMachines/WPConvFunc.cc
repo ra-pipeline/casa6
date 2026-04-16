@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,38 +25,38 @@
 //#
 //#
 //# $Id$
-#include <casa/sstream.h>
-#include <casa/iostream.h>
-#include <casa/iomanip.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Slice.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/Cube.h>
-#include <casa/OS/HostInfo.h>
-#include <casa/OS/Timer.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/CompositeNumber.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
+#include <sstream>
+#include <iostream>
+#include <iomanip>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Slice.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/CompositeNumber.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 
-#include <images/Images/ImageInterface.h>
-#include <images/Images/PagedImage.h>
-#include <images/Images/TempImage.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
 
-#include <lattices/Lattices/ArrayLattice.h>
-#include <lattices/Lattices/SubLattice.h>
-#include <lattices/LRegions/LCBox.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <lattices/Lattices/LatticeCache.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <scimath/Mathematics/ConvolveGridder.h>
-#include <scimath/Mathematics/FFTPack.h>
+#include <casacore/lattices/Lattices/ArrayLattice.h>
+#include <casacore/lattices/Lattices/SubLattice.h>
+#include <casacore/lattices/LRegions/LCBox.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/Lattices/LatticeCache.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/scimath/Mathematics/ConvolveGridder.h>
+#include <casacore/scimath/Mathematics/FFTPack.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <synthesis/TransformMachines/SimplePBConvFunc.h> //por SINCOS
@@ -409,7 +409,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
     screen.set(0.0);
      Bool cpscr;
      Complex *scr=screen.getStorage(cpscr);
-      Double twoPiW=2.0*C::pi*Double(iw*iw)/cpWscale;
+      Double twoPiW=2.0*M_PI*Double(iw*iw)/cpWscale;
 	 for (Int iy=-inner/2;iy<inner/2;iy++) {
 	   Double m=s1*Double(iy);
 	   Double msq=m*m;
@@ -655,7 +655,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
    Int cpWConvSize=wConvSize;
    Double cpWscale=wScale;
    //Float max0=1.0;
-#pragma omp parallel for default(none) firstprivate(cpWConvSize, cpConvSize, convFuncPtr, s0, s1, wsaveptr, ier, lsav, cor, inner, maxptr, cpWscale, C::pi )
+#pragma omp parallel for default(none) firstprivate(cpWConvSize, cpConvSize, convFuncPtr, s0, s1, wsaveptr, ier, lsav, cor, inner, maxptr, cpWscale )
 
   for (Int iw=0; iw< cpWConvSize;iw++) {
     // First the w term
@@ -664,9 +664,9 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
     Bool cpscr;
     Complex *scr=screen.getStorage(cpscr);
     if(cpWConvSize>1) {
-      //      Double twoPiW=2.0*C::pi*sqrt(Double(iw))/uvScale(2);
-      //Double twoPiW=2.0*C::pi*Double(iw)/wScale_p;
-      Double twoPiW=2.0*C::pi*Double(iw*iw)/cpWscale;
+      //      Double twoPiW=2.0*M_PI*sqrt(Double(iw))/uvScale(2);
+      //Double twoPiW=2.0*M_PI*Double(iw)/wScale_p;
+      Double twoPiW=2.0*M_PI*Double(iw*iw)/cpWscale;
       for (Int iy=-inner/2;iy<inner/2;iy++) {
 	Double m=s1*Double(iy);
 	Double msq=m*m;
@@ -925,7 +925,7 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   //Images with same number of pixels and increments can have the same conv functions
   ostringstream oos;
-  oos << setprecision(6);
+  oos << std::setprecision(6);
 
   oos << nx_p << "_"<< fabs(incr(0)) << "_";
   oos << ny_p << "_"<< fabs(incr(1));

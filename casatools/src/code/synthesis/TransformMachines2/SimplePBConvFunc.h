@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,10 +28,10 @@
 #ifndef SYNTHESIS_TRANSFORM2_SIMPLEPBCONVFUNC_H
 #define SYNTHESIS_TRANSFORM2_SIMPLEPBCONVFUNC_H
 
-#include <casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Vector.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
-#include <casa/Containers/Block.h>
-#include <casa/Utilities/CountedPtr.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Utilities/CountedPtr.h>
 #include <msvis/MSVis/VisBufferUtil.h>
 #include <synthesis/Utilities/FFT2D.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -81,7 +81,7 @@ namespace casa{
 
 namespace refim{ //namespace for imaging refactor
   class SkyJones;
-    
+  class AWConvFuncHolder;  
 
   class SimplePBConvFunc 
 
@@ -142,6 +142,25 @@ namespace refim{ //namespace for imaging refactor
       virtual void reset();
       virtual casacore::String name() {return casacore::String("SimplePBConvFunc");};
       void setUsePointing(casacore::Bool usepointing){usePointingTable_p=usepointing;};
+      static void findUsefulChannels(std::vector<double>& freqs, const vi::VisBuffer2& vb);
+      /// same as above except return frequencies in a given range ...an empty vector is returned
+      /// if not useful beam frequencies are found
+      static void findUsefulChannels(std::vector<double>& freqs, const vi::VisBuffer2& vb, const std::pair<double, double>& range);
+      //Spply phase gradient to convfuncs 5 dim convfuncs expected X,Y, pol, chan, row
+      virtual void rephaseConvFunc(const casacore::ImageInterface<casacore::Complex>& iimage, 
+                                 const vi::VisBuffer2& vb,const casacore::Int& convSampling, casacore::Array<casacore::Complex>& convFunc, 
+                                 casacore::Array<casacore::Complex>& weightConvFunc,
+                                 const std::vector<casacore::Int>& pmap, 
+                                 const std::vector<casacore::Int>& cmap, 
+                                 const std::vector<casacore::Int>& rmap, 
+                                 const casacore::MVDirection& extraShift, const casacore::Bool useExtraShift);
+
+
+    // Just holding AWPConvFuncHolder so as ftmachines don't need to re-create them
+     void setAWConvFuncHolder(std::shared_ptr<AWConvFuncHolder> awptr);                            
+     std::shared_ptr<AWConvFuncHolder> getAWConvFuncHolder();
+
+
     protected:
       SkyJones* sj_p;
       casacore::TempImage<casacore::Float> fluxScale_p;
@@ -163,7 +182,7 @@ namespace refim{ //namespace for imaging refactor
       casacore::Vector<casacore::Bool> doneMainConv_p;
       casacore::Bool calcFluxScale_p;
       std::map<casacore::String, casacore::Int> vbConvIndex_p;
-      virtual casacore::Int convIndex(const vi::VisBuffer2& vb);
+      virtual casacore::Int convIndex(const vi::VisBuffer2& vb, const casacore::uInt nchan);
       std::map<casacore::String, casacore::Int> ant1PointVal_p;
       casacore::Vector<casacore::MDirection> ant1PointingCache_p;
       const casacore::MDirection& pointingDirAnt1(const vi::VisBuffer2& vb);
@@ -176,6 +195,7 @@ namespace refim{ //namespace for imaging refactor
       casacore::String bandName_p;
       casacore::CountedPtr<VisBufferUtil> vbutil_p;
       casacore::Bool usePointingTable_p;
+      std::shared_ptr<AWConvFuncHolder> awConvs_p;
     private:
       casacore::Bool checkPBOfField(const vi::VisBuffer2& vb);
       void addPBToFlux(const vi::VisBuffer2& vb);

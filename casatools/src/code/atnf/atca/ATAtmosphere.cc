@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,8 +29,8 @@
 #include "ATAtmosphere.h"
 
 // casa includes
-#include <casa/Utilities/Assert.h>
-#include <casa/Quanta.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Quanta.h>
 
 // std includes
 //#include <cmath>
@@ -389,7 +389,7 @@ Double ATAtmosphere::zenithOpacity(Double freq) const
        const Double nImag = 1e-6*std::imag(dryRefractivity(freq,itsTemperatures[layer],itsDryPressures[layer],
              itsVapourPressures[layer])+vapourRefractivity(freq,itsTemperatures[layer],itsDryPressures[layer],
              itsVapourPressures[layer]));
-       tau += dH*4.*casacore::C::pi/QC::c( ).get().getValue()*freq*nImag;
+       tau += dH*4.*M_PI/QC::c( ).get().getValue()*freq*nImag;
   }
   return tau;
 }
@@ -442,7 +442,7 @@ Double ATAtmosphere::opacity(Double freq, Double el) const
        const Double nReal = 1. + 1e-6*std::real(n);
        // length increment
        const Double dL = dH*nReal/sqrt(nReal*nReal+sineEl*sineEl-1.);
-       tau += dL*4.*casacore::C::pi/QC::c( ).get().getValue()*freq*nImag;
+       tau += dL*4.*M_PI/QC::c( ).get().getValue()*freq*nImag;
   }
   return tau;  
 }

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,12 +29,12 @@
 #ifndef SYNTHESIS_TRANSFORM2_BEAMSKYJONES_H
 #define SYNTHESIS_TRANSFORM2_BEAMSKYJONES_H
 
-#include <casa/aips.h>
-#include <casa/Containers/Block.h>
-#include <casa/Exceptions/Error.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures.h>
-#include <measures/Measures/Stokes.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures.h>
+#include <casacore/measures/Measures/Stokes.h>
 #include <synthesis/TransformMachines2/SkyJones.h>
 #include <synthesis/TransformMachines/PBMath.h>
 #include <msvis/MSVis/VisBufferUtil.h>
@@ -337,7 +337,7 @@ protected:
   // return true if two directions are close enough to consider the
   // operator unchanged, false otherwise
   casacore::Bool directionsCloseEnough(const casacore::MDirection &dir1,
-                             const casacore::MDirection &dir2) const throw(casacore::AipsError);
+                             const casacore::MDirection &dir2) const;
   			     
   // return index of compareTelescope, compareAntenna and compareFeed in
   // myTelescopes_p, myAntennaIDs and myFeedIDs; -1 if not found

@@ -23,7 +23,7 @@
 #include <alma/Enumtcl/Enum.hpp>
 
 template<>
- struct enum_set_traits<AntennaMakeMod::AntennaMake> : public enum_set_traiter<AntennaMakeMod::AntennaMake,9,AntennaMakeMod::UNDEFINED> {};
+ struct enum_set_traits<AntennaMakeMod::AntennaMake> : public enum_set_traiter<AntennaMakeMod::AntennaMake,11,AntennaMakeMod::MTEX_18_PROTO> {};
 
 template<>
 class enum_map_traits<AntennaMakeMod::AntennaMake,void> : public enum_map_traiter<AntennaMakeMod::AntennaMake,void> {
@@ -53,6 +53,10 @@ public:
      (AntennaMakeMod::IRAM_15,ep((int)AntennaMakeMod::IRAM_15,"IRAM_15","un-documented")));
     m_.insert(std::pair<AntennaMakeMod::AntennaMake,EnumPar<void> >
      (AntennaMakeMod::UNDEFINED,ep((int)AntennaMakeMod::UNDEFINED,"UNDEFINED","un-documented")));
+    m_.insert(std::pair<AntennaMakeMod::AntennaMake,EnumPar<void> >
+     (AntennaMakeMod::VLA_25,ep((int)AntennaMakeMod::VLA_25,"VLA_25","un-documented")));
+    m_.insert(std::pair<AntennaMakeMod::AntennaMake,EnumPar<void> >
+     (AntennaMakeMod::MTEX_18_PROTO,ep((int)AntennaMakeMod::MTEX_18_PROTO,"MTEX_18_PROTO","un-documented")));
     return true;
   }
   static std::map<AntennaMakeMod::AntennaMake,EnumPar<void> > m_;

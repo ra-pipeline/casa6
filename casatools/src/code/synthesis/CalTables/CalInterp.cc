@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,17 +26,17 @@
 
 #include <synthesis/CalTables/CalInterp.h>
 
-#include <casa/Arrays.h>
-#include <scimath/Mathematics/MatrixMathLA.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/BinarySearch.h>
-#include <casa/Exceptions/Error.h>
+#include <casacore/casa/Arrays.h>
+#include <casacore/scimath/Mathematics/MatrixMathLA.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/BinarySearch.h>
+#include <casacore/casa/Exceptions/Error.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -383,10 +383,10 @@ void CalInterp::updTimeCoeff() {
 	      // Slope
 	      Float pslope = arg(csPar()(hi)) - tPC()(ref);
 	      // Catch simple phase wraps
-	      if (pslope > C::pi)
-		pslope-=(2*C::pi);
-	      else if (pslope < -C::pi)
-		pslope+=(2*C::pi);
+	      if (pslope > M_PI)
+		pslope-=(2*M_PI);
+	      else if (pslope < -M_PI)
+		pslope+=(2*M_PI);
 	      tPC()(slope) = pslope;
 	      
 	    } else if (timeType()=="aipslin") {
@@ -660,10 +660,10 @@ void CalInterp::updFreqCoeff() {
 	      // Slope
 	      Float pslope = tP_(hi) - tP_(lo);
 	      // Catch/remove simple phase wraps
-	      if (pslope > C::pi)
-		pslope-=(2*C::pi);
-	      else if (pslope < -C::pi)
-		pslope+=(2*C::pi);
+	      if (pslope > M_PI)
+		pslope-=(2*M_PI);
+	      else if (pslope < -M_PI)
+		pslope+=(2*M_PI);
 	      fPC()(slope) = pslope;
 	      
 	    } else if (freqType()=="aipslin") {

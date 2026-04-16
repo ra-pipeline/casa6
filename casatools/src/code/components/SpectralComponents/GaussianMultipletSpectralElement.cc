@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,12 +27,12 @@
 #include <components/SpectralComponents/GaussianMultipletSpectralElement.h>
 
 #include <casacore/casa/IO/ArrayIO.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Containers/Record.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Containers/Record.h>
 #include <components/SpectralComponents/GaussianSpectralElement.h>
 
-#include <casa/iostream.h>
+#include <iostream>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -318,7 +318,7 @@ ostream &operator<<(ostream& os, const GaussianMultipletSpectralElement& elem) {
 	os << SpectralElement::fromType((elem.getType())) << " element: " << endl;
 	os << "  Function:    " << elem.getFunction() << endl;
 	os << "  Gaussians:" << endl;
-	Vector<GaussianSpectralElement> gaussians = elem.getGaussians();
+	Vector<GaussianSpectralElement> gaussians(elem.getGaussians());
 	for (uInt i=0; i<gaussians.size(); i++) {
 		os << "Gaussian " << i << ": " << gaussians[i] << endl;
 	}

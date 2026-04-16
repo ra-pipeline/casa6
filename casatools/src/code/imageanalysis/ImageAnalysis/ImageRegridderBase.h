@@ -16,7 +16,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,8 +27,8 @@
 #define IMAGEANALYSIS_IMAGEREGRIDDERBASE_H
 
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
-#include <scimath/Mathematics/Interpolate2D.h>
-#include <casa/namespace.h>
+#include <casacore/scimath/Mathematics/Interpolate2D.h>
+#include <casacore/casa/namespace.h>
 
 namespace casa {
 

@@ -7,7 +7,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -17,18 +17,18 @@
 #ifndef IMAGES_ASCIIANNOTATIONFILEPARSER_H
 #define IMAGES_ASCIIANNOTATIONFILEPARSER_H
 
-#include <casa/aips.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Containers/Record.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/OS/RegularFile.h>
-#include <casa/Utilities/Regex.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/OS/RegularFile.h>
+#include <casacore/casa/Utilities/Regex.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
 #include <imageanalysis/Annotations/AnnotationBase.h>
 #include <imageanalysis/IO/AsciiAnnotationFileLine.h>
 
 
-#include <coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 
 namespace casa {
 

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,12 +28,12 @@
 #ifndef COMPONENTS_SPECTRALMODEL_H
 #define COMPONENTS_SPECTRALMODEL_H
 
-#include <casa/aips.h>
+#include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
-#include <casa/Utilities/RecordTransformable.h>
-#include <measures/Measures/MFrequency.h>
-#include <casa/Quanta/Unit.h>
-#include <casa/Quanta/Quantum.h>
+#include <casacore/casa/Utilities/RecordTransformable.h>
+#include <casacore/measures/Measures/MFrequency.h>
+#include <casacore/casa/Quanta/Unit.h>
+#include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
 namespace casacore{

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,9 +29,9 @@
 #ifndef COMPONENTS_GAUSSIANSHAPE_H
 #define COMPONENTS_GAUSSIANSHAPE_H
 
-#include <casa/aips.h>
-#include <scimath/Functionals/Gaussian2D.h>
-#include <casa/BasicSL/Complex.h>
+#include <casacore/casa/aips.h>
+#include <casacore/scimath/Functionals/Gaussian2D.h>
+#include <casacore/casa/BasicSL/Complex.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/TwoSidedShape.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
@@ -134,7 +134,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //     const GaussianShape shape(blob_dir,
 //                         casacore::Quantity(30, "arcmin"), 
 //                         casacore::Quantity(2000, "mas"), 
-//                         casacore::Quantity(C::pi_2, "rad"));
+//                         casacore::Quantity(M_PI_2, "rad"));
 //     const ConstantSpectrum spectrum;
 //     SkyComponent component(flux, shape, spectrum);
 //     printShape(shape);

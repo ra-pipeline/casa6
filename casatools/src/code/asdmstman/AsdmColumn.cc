@@ -19,7 +19,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,7 +28,7 @@
 //# $Id: AsdmColumn.cc 19324 2011-11-21 07:29:55Z diepen $
 
 #include <asdmstman/AsdmColumn.h>
-#include <casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Array.h>
 
 using namespace casacore;
 using namespace casa;

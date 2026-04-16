@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,8 +29,8 @@
 #ifndef SYNTHESIS_SIMACOH_H
 #define SYNTHESIS_SIMACOH_H
 
-#include <casa/aips.h>
-#include <casa/BasicMath/Random.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicMath/Random.h>
 #include <synthesis/MeasurementComponents/ACoh.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN

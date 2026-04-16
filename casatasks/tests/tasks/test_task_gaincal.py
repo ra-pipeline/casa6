@@ -29,9 +29,11 @@ import numpy as np
 import pylab as pl
 
 import casatools
-from casatasks import gaincal, mstransform, casalog
+from casatasks import gaincal, mstransform, casalog, flagdata, gencal, rmtables
 tb = casatools.table()
 from casatestutils import testhelper as th
+
+from math import pi
 
 rootpath = casatools.ctsys.resolve('unittest/gaincal/')
 
@@ -64,9 +66,29 @@ tempCal = 'temp.cal'
 tempCal2 = 'temp2.cal'
 selectCal = 'select.cal'
 
+flagcopy = 'flagged.ms'
 datacopy = 'gaincalTestCopy.ms'
 merged_copy1 = 'merged_copy1.ms'
 merged_copy2 = 'merged_copy2.ms'
+
+msname0= rootpath + 'gaincaltestK.ms'
+datacopyK = 'gaincaltestKcopy.ms'
+
+# created within:
+sysdel4='gaincaltestK_4spw.K'        # gencal delays for 4 spws
+solvedel4a='gaincaltestK.Ksolve4a'   # solved delays
+
+msname1='gaincaltestK_2spw.ms'
+sysdel2='gaincaltestK_2spw.K'        # gencal delays for 2 spws
+solvedel2a='gaincaltestK.Ksolve2a'   # solved delays
+
+solvedel4b='gaincaltestK.Ksolve4b'   # solved delays (mixed 2->4)
+solvedel2b='gaincaltestK.Ksolve2b'   # solved delays (mixed 4->2)
+xyPhaCal='xyPhaCal.G'  # for X/Y phase alignment for T solutions
+
+cleanupList = [sysdel4, solvedel4a, msname1, sysdel2, solvedel2a, solvedel4b, solvedel2b, xyPhaCal]
+
+
 
 def getparam(caltable, colname='CPARAM'):
     ''' Open a caltable and get the provided column '''
@@ -136,6 +158,7 @@ class gaincal_test(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         shutil.copytree(datapath, datacopy)
+        shutil.copytree(msname0, datacopyK)
         shutil.copytree(merged_dataset1, merged_copy1)
         shutil.copytree(merged_dataset2, merged_copy2)
         #change permissions
@@ -159,9 +182,15 @@ class gaincal_test(unittest.TestCase):
         gaincal(vis=datacopy, caltable=selectCal, solint='inf', field='0', refant='0',
                 smodel=[1, 0, 0, 0], scan='2', spw='2')
 
+    def setUp(self):
+        shutil.copytree(datacopy, flagcopy)
+
     def tearDown(self):
         if os.path.exists(tempCal):
             shutil.rmtree(tempCal)
+
+        if os.path.exists(flagcopy):
+            shutil.rmtree(flagcopy)
             
         if os.path.exists(tempCal2):
             shutil.rmtree(tempCal2)
@@ -186,10 +215,15 @@ class gaincal_test(unittest.TestCase):
 
         if os.path.exists('testspwmap.G3'):
             shutil.rmtree('testspwmap.G3')
+            
+        for item in cleanupList:
+            if os.path.exists(item):
+                shutil.rmtree(item)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(datacopy)
+        shutil.rmtree(datacopyK)
         shutil.rmtree(merged_copy1)
         shutil.rmtree(merged_copy2)
         
@@ -309,6 +343,24 @@ class gaincal_test(unittest.TestCase):
         spws = getparam(selectCal, 'SPECTRAL_WINDOW_ID')
 
         self.assertTrue(np.all(spws == 2))
+
+    def test_uvrangeSelect(self):
+        '''Check that using the uv range parameter you can cut off specific antennas'''
+        gaincal(vis=datacopy, caltable=tempCal, spw='2', refant='0', uvrange='<1160', minblperant=1)
+
+        tb.open(tempCal)
+        antennas = tb.getcol('ANTENNA1')
+        flags = tb.getcol('FLAG')
+        tb.close()
+
+        flagged_ants = set()
+        expected = {5, 8}
+
+        for i in range(len(antennas)):
+            if np.all(flags[:, :, i] == True):
+                flagged_ants.add(antennas[i])
+
+        self.assertTrue(flagged_ants == expected)
 
     def test_refantDiff(self):
         '''
@@ -435,6 +487,103 @@ class gaincal_test(unittest.TestCase):
         
         self.assertTrue(np.all(tableComp(tempCal, typeCalK)[:,1] == 'True'))
         
+    def test_gainTypeKSpwCountMisMatch(self):
+        '''
+            test_gainTypeKSpwCountMisMatch
+            -------------------------------
+            
+            Check that a caltable can be applied when the number of spws
+            in the ms and caltable do not match
+        '''
+        
+        # create systematic delay caltable, same in all 4 spws
+        d=list([0,0]+list(pl.arange(1,19)/100.))*4
+        gencal(vis=datacopyK,caltable=sysdel4,
+               caltype='sbd',
+               spw='0,1,2,3',antenna='0,1,2,3,4,5,6,7,8,9',pol='R,L',parameter=d)
+        # extract truth for comparisons below:
+        tb.open(sysdel4)
+        sysK4=tb.getcol('FPARAM')
+        tb.close()
+        
+        # solve for delays relative to the systematic delay caltable
+        #  one solution for all, combining scans, fields
+        gaincal(vis=datacopyK,caltable=solvedel4a,
+                gaintype='K',smodel=[1,0,0,0],
+                solint='inf',combine='scan,field',refant='0',
+                gaintable=[sysdel4])
+        # extract results and compare to k0
+        tb.open(solvedel4a)
+        K4a=tb.getcol('FPARAM')
+        tb.close()
+        
+        dk=K4a+sysK4    # sum should be ~zero
+        self.assertTrue(np.isclose(np.mean(dk), 2.674306e-5, atol=5e-5), msg=f"Sum should be ~zero, caltable with all 4 spws. {np.mean(dk)}")
+        
+        # extract spws 0,3 from orig MS to create MS with only 2 spws
+        mstransform(vis=datacopyK,outputvis=msname1,
+                    spw='0,3',datacolumn='data')
+
+        # create systematic delay table for the 2-spw MS
+        #  d[0:40] is half of original
+        gencal(vis=msname1,caltable=sysdel2,
+               caltype='sbd',
+               spw='0,1',antenna='0,1,2,3,4,5,6,7,8,9',pol='R,L',parameter=d[0:40])
+        # extract truth for comparisons below:
+        tb.open(sysdel2)
+        sysK2=tb.getcol('FPARAM')
+        tb.close()
+        
+        # solve for delays relative to the systematic delay caltable
+        #  one solution for all, combining scans, fields
+        gaincal(vis=msname1,caltable=solvedel2a,
+                gaintype='K',smodel=[1,0,0,0],
+                solint='inf',combine='scan,field',refant='0',
+                gaintable=[sysdel2])
+        # extract results and compare to k0
+        tb.open(solvedel2a)
+        K2a=tb.getcol('FPARAM')
+        tb.close()
+        
+        dk=K2a+sysK2    # sum should be ~zero (within noise)
+        self.assertTrue(np.isclose(np.mean(dk), 3.147865e-05, atol=5e-5), msg=f"Sum should be close to 0 within noise, caltable and ms with 2 spws. Mean is {np.mean(dk)}")
+        
+        # Solve on orig dataset using sysdel2
+        #  using spwmap
+        #  solutions should match original (sysK4)
+        gaincal(vis=datacopyK,caltable=solvedel4b,
+                gaintype='K',smodel=[1,0,0,0],
+                solint='inf',combine='scan,field',refant='0',
+                gaintable=[sysdel2],spwmap=[0,0,1,1])
+        # extract results and compare to sysK4
+        tb.open(solvedel4b)
+        K4b=tb.getcol('FPARAM')
+        tb.close()
+        
+        dk=K4b+sysK4    # sum should be ~zero
+        self.assertTrue(np.isclose(np.mean(dk), 2.674664e-05, atol=5e-5), msg=f"Sum should be close to 0, caltable with 2 spws ms with 4, Mean is {np.mean(dk)}")
+        
+        dk=K4b-K4a      # should be precisely zero (same effective sysdel)
+        self.assertTrue(np.isclose(np.mean(dk), 0, atol=5e-5), msg=f"These two should be the same. Mean is {np.mean(dk)}")
+        
+        # Solve on 2-spw MS using sysdel4
+        #  using spwmap
+        #  solutions should match original (sysK2)
+        gaincal(vis=msname1,caltable=solvedel2b,
+                gaintype='K',smodel=[1,0,0,0],
+                solint='inf',combine='scan,field',refant='0',
+                gaintable=[sysdel4],spwmap=[[0,1]])
+        # extract results and compare to sysK2
+        tb.open(solvedel2b)
+        K2b=tb.getcol('FPARAM')
+        tb.close()
+        
+        dk=K2b+sysK2    # sum should be ~zero
+        self.assertTrue(np.isclose(np.mean(dk), 3.148629e-05, atol=5e-5), msg=f"Sum should be close to 0, caltable with 4 spws ms with 2. Mean is {np.mean(dk)}")
+        
+        dk=K2b-K2a      # should be precisely zero (same effective sysdel)
+        self.assertTrue(np.isclose(np.mean(dk), 0, atol=5e-5), msg=f"These two should be the same. Mean is {np.mean(dk)}")
+        
     def test_gainTypeSpline(self):
         '''
             test_gainTypeSpline
@@ -447,6 +596,135 @@ class gaincal_test(unittest.TestCase):
         
         self.assertTrue(np.all(tableComp(tempCal, typeCalSpline)[:,1] == 'True'))
         
+    def test_gainTypeGL1OutlierRejection(self):
+        '''
+            test_gainTypeGL1OutlierRejection
+            ------------------------------------
+            
+            Check that solmodes 'L1', 'R', and 'L1R' yield
+            numerically larger mean SNR than solmode=''
+        '''
+
+        # Nominal G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='')
+        tb.open(tempCal)
+        snr=tb.getcol('SNR')
+        tb.close()
+        
+        # 'L1' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='L1')
+        tb.open(tempCal)
+        snrL1=tb.getcol('SNR')
+        tb.close()
+        
+        # L1 SNR is numerically larger because L1>sqrt(L2)
+        Rat=np.mean(snrL1/snr)
+        #print('L1 snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'R' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='R')
+        tb.open(tempCal)
+        snrR=tb.getcol('SNR')
+        tb.close()
+        
+        # R SNR is numerically larger because (a few!) outliers excluded
+        Rat=np.mean(snrR/snr)
+        #print('R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'L1R' G solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='G',solmode='L1R')
+        tb.open(tempCal)
+        snrL1R=tb.getcol('SNR')
+        tb.close()
+        
+        # L1R SNR is numerically larger because L1>sqrt(L2) and no outliers
+        Rat=np.mean(snrL1R/snr)
+        #print('L1R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
+
+
+
+    def test_gainTypeTL1OutlierRejection(self):
+        '''
+            test_gainTypeTL1OutlierRejection
+            ------------------------------------
+            
+            Check that solmodes 'L1', 'R', and 'L1R' yield
+            numerically larger mean SNR than solmode=''
+        '''
+
+        # we must align parallel-hands with a G solution
+        a=gaincal(vis=datacopy,caltable=xyPhaCal,scan='2',spw='3',
+                  solint='inf',gaintype='G',solmode='')
+
+        # align Y w/ X on apply, phases only
+        tb.open(xyPhaCal,nomodify=False)
+        g=tb.getcol('CPARAM')
+        g[1,0,:]=g[1,0,:]/g[0,0,:]
+        g[1,0,:]/=np.absolute(g[1,0,:])
+        g[0,0,:]=1
+        tb.putcol('CPARAM',g)
+        tb.close()
+
+
+        # Nominal T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snr=tb.getcol('SNR')
+        tb.close()
+
+        # 'L1' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='L1',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snrL1=tb.getcol('SNR')
+        tb.close()
+
+        # L1 SNR is numerically larger because L1>sqrt(L2)
+        Rat=np.mean(snrL1/snr)
+        #print('L1 snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+        
+        
+        # 'R' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='R',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snrR=tb.getcol('SNR')
+        tb.close()
+
+        # R SNR is numerically larger because (a few!) outliers excluded
+        Rat=np.mean(snrR/snr)
+        #print('R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
+
+        # 'L1R' T solution
+        a=gaincal(vis=datacopy,caltable=tempCal,spw='3',
+                  solint='inf',gaintype='T',solmode='L1R',
+                  gaintable=[xyPhaCal],interp=['nearest'])
+        tb.open(tempCal)
+        snrL1R=tb.getcol('SNR')
+        tb.close()
+
+        # L1R SNR is numerically larger because L1>sqrt(L2) and no outliers
+        Rat=np.mean(snrL1R/snr)
+        #print('L1R snr mean ratio: ',Rat)
+        self.assertTrue(Rat>1.0)
+
     def test_spwMap(self):
         '''
             test_spwMap
@@ -899,6 +1177,335 @@ class gaincal_test(unittest.TestCase):
         self.assertTrue(np.all(ctspwflag==[True,False,True,True]))  # only spw 0 unflagged
         self.assertTrue(ctnrows==50)
         self.assertTrue(np.all(np.absolute(fdiff)<1e-15))
+        
+    def test_dictOutput(self):
+        """ Test that a dictionary is output by the task """
+        res = gaincal(vis=datacopy, caltable=tempCal)
+        self.assertTrue(type(res) == dict)
 
+    def test_dictOutputFlagged(self):
+        """ Test that when an spw is flagged the final data counts are zero """
+        # Flag the spw
+        flagdata(vis=flagcopy, spw='0')
+        # Run gaincal
+        res = gaincal(vis=flagcopy, caltable=tempCal)
+        toCheck = ['above_minblperant', 'above_minsnr', 'data_unflagged']
+
+        for i in toCheck:
+            self.assertTrue(np.all(res['solvestats']['spw0'][i] == 0))
+        self.assertTrue(np.all(res['solvestats']['spw0']['expected'] > 0))
+
+    def test_dictOutputAntennaFlag(self):
+        """ Test that preflagging antennas shows in the output dict """
+        # Flag the antenna
+        flagdata(vis=flagcopy, antenna='0')
+        # Run gaincal
+        res = gaincal(vis=flagcopy, caltable=tempCal)
+        toCheck = ['above_minblperant', 'above_minsnr', 'data_unflagged', 'used_as_refant']
+
+        for i in toCheck:
+            self.assertTrue(np.all(res['solvestats']['spw0']['ant0'][i] == 0))
+        self.assertTrue(np.all(res['solvestats']['spw0']['ant0']['expected'] > 0))
+
+    def test_dictBelowMinBl(self):
+        """ Test that results will reflect ants excluded due to missing baselines """
+        flagdata(vis=flagcopy, antenna='0~6')
+        res = gaincal(vis=flagcopy, caltable=tempCal)
+
+        for i in range(7, 10):
+            ant = 'ant'+str(i)
+            self.assertTrue(np.all(res['solvestats']['spw0'][ant]['above_minblperant'] == 0))
+            
+
+# local variables for gaincal_interpPD_tests
+interpPDms = os.path.join(rootpath,'sim_interpPD.ms')
+local_interpPDms = 'local_interpPD.ms'
+local_interpPDG0 = 'local_interpPD.G0'
+local_interpPDG1 = 'local_interpPD.G1'
+    
+class gaincal_interpPD_tests(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        shutil.copytree(interpPDms, local_interpPDms)
+
+    def setUp(self):
+        pass
+
+    def tearDown(self):
+        rmtables(local_interpPDG0)
+        rmtables(local_interpPDG1)
+
+    @classmethod
+    def tearDownClass(cls):
+        rmtables(local_interpPDms)
+
+    # We'll use this function to extract info for testing below
+    def getAntSpwPha(self,ct):
+        tb.open(ct)
+        ant=tb.getcol('ANTENNA1')
+        spw=tb.getcol('SPECTRAL_WINDOW_ID')
+        pha=np.angle(tb.getcol('CPARAM'))*180/pi
+        tb.close()
+        return (ant,spw,pha)
+        
+    def test_nearestPD_unflagged_int(self):
+
+        #print('test_nearestPD_unflagged_int')
+        # get solution for spw='0,1,3'
+        #  will try spwmap+linearPD spwmaping 
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0,1,3',
+                    solint='int',refant='9',smodel=[1,0,0,0])
+        
+        # NB: local_interpPDG1 is re-used for multiple tests below
+
+        # incremental gaincal w/ spwmap=[0]*6
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[0]*6])
+        
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases should be within 0.002deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha),0.0,delta=0.002)
+        self.assertLess(np.std(pha),0.25)
+
+        
+        # incremental gaincal w/ spwmap=[1]*6
+        # NB: ant=3 is not corrected to zeroth cycle by G0, so
+        #     residual phase detected here is at non-trivial phase
+        #     values (but stable)
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[1]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all Y phases should be within 0.01deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha[1,0,:]),0.0,delta=0.01)
+        self.assertLess(np.std(pha[1,0,:]),0.25)
+
+        # mean of all X phases EXCEPT ant=3 should be
+        #    within 0.01deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha[0,0,ant!=3]),0.0,delta=0.01)
+        self.assertLess(np.std(pha[0,0,ant!=3]),0.25)
+
+        # mean of all X phases for ant=3 should be as follows (per spw):
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==0]),  -7.7396,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==1]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==2]),  54.1983,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==3]),  61.9098,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==4]),-150.9726,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==5]),-143.2347,delta=0.002)
+        
+        # incremental gaincal w/ spwmap=[3]*6
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[3]*6])
+        
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases EXCEPT ant=3 should be
+        #    within 0.05deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha[:,0,ant!=3]),0.0,delta=0.05)
+        self.assertLess(np.std(pha[:,0,ant!=3]),0.25)
+
+        # mean of all phases for ant=3 should be as follows (per pol,spw):
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==0]), -59.4258,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==0]),  59.4430,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==1]), -52.8221,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==1]),  52.8440,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==2]),  -6.5756,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==2]),   6.6126,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==3]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==3]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==4]),  72.7122,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==4]), -72.6589,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==5]),  79.3142,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==5]), -79.2761,delta=0.02)
+
+    def test_linearPD_unflagged_timeINdep_combspw(self):
+        
+        #print('test_linearPD_unflagged_timeINdep_combspw')
+
+        # get solution for combined spw='0,1', only in first timestamp
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0,1',
+                    timerange='<2025/06/27/09:10:15',
+                    combine='spw',
+                    solint='inf',refant='9',smodel=[1,0,0,0])
+
+        # incremental gaincal w/ spwmap=[0]*6 (i.e., combined 0,1 solution from above)
+        # using 'linearPD', which will behave like 'nearestPD' for single solution from above
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['linearPD'],
+                    spwmap=[[0]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # Extract first phases (in time) for spw pairs (all non refant=9) for testing for zero-ish-ness
+        #  (pre-applied phase was from first timestamp)
+        pha01X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2)]
+        pha01Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2)]
+        pha23X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2,4)]
+        pha23Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(2,4)]
+        pha45X=[pha[0,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(4,6)]
+        pha45Y=[pha[1,0,ant==iant][spw[ant==iant]==ispw][0] for iant in range(9) for ispw in range(4,6)]
+
+        # We expect residual phase in spws 0,1 to be very nearest zero because applied phase originated
+        #  in the combination of these spws (partially correlated noise)
+        self.assertAlmostEqual(np.mean(pha01X),0.0,delta=0.001)
+        self.assertAlmostEqual(np.mean(pha01Y),0.0,delta=0.001)
+        self.assertLess(np.std(pha01X),0.05)
+        self.assertLess(np.std(pha01Y),0.05)
+
+        # We expect mean residual phase in spws 2,3 to be near zero, but not quite as tight, 
+        #  since noise from 0,1 combination is modestly magnified by freq ratio (1.17)
+        self.assertAlmostEqual(np.mean(pha23X),0.0,delta=0.1)
+        self.assertAlmostEqual(np.mean(pha23Y),0.0,delta=0.1)
+        self.assertLess(np.std(pha23X),0.1)
+        self.assertLess(np.std(pha23Y),0.1)
+
+        # We expect mean residual phase in spws 4,5 to be near zero, but even less tight, 
+        #  since noise from 0,1 combination is even more magnified by freq ratio (2.62)
+        self.assertAlmostEqual(np.mean(pha45X),0.0,delta=0.2)
+        self.assertAlmostEqual(np.mean(pha45Y),0.0,delta=0.2)
+        self.assertLess(np.std(pha45X),0.2)
+        self.assertLess(np.std(pha45Y),0.2)
+        
+        
+    def test_linearPD_unflagged_int_combspw(self):
+
+        #print('test_nearestPD_unflagged_int_combspw')
+
+        # get solution for combined spw='0,1'
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0,1',
+                    combine='spw',
+                    solint='int',refant='9',smodel=[1,0,0,0])
+
+
+        # incremental gaincal w/ spwmap=[0]*6 (i.e., combined 0,1 solution from above)
+        # using 'linearPD', which will behave like 'nearestPD' for int solution from above
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['linearPD'],
+                    spwmap=[[0]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases should be zero
+        #    within 0.005deg, rms < 0.25deg 
+        self.assertAlmostEqual(np.mean(pha),0.0,delta=0.005)
+        self.assertLess(np.std(pha[:,0,ant!=3]),0.25)
+        
+
+    def test_linearPD_unflagged_60s(self):
+
+        #print('test_linearPD_unflagged_60s')
+
+        # non-trivial linear interpolation (w/ PD)
+        
+        # get solution for spw='0'
+        #  ~sparse 60s solution, for non-trivial linear interp below
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='0',
+                    solint='60s',refant='9',smodel=[1,0,0,0])
+
+
+        # incremental gaincal w/ spwmap=[0]*6
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['linearPD'],
+                    spwmap=[[0]*6])
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+
+        # mean of all phases should be zero
+        #    within 0.005deg, rms < 0.4deg 
+        self.assertAlmostEqual(np.mean(pha),0.0,delta=0.005)
+        self.assertLess(np.std(pha),0.4)
+        
+        
+    def test_nearestPD_flagged_int(self):
+
+        #print('test_nearestPD_flagged_int')
+
+        # get solution for spw='0,1,3'
+        #  will try spwmap+linearPD spwmaping 
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG0,spw='1',
+                    solint='int',refant='9',smodel=[1,0,0,0])
+
+
+        # manually set some flags in the caltable (for antid=0)
+        # phase ~scrambled for the flagged solutions, to see if this disrupts
+        #   phase connection in cycle counting for nearestPD
+        tb.open(local_interpPDG0,nomodify=False)
+        st=tb.query('ANTENNA1==0 && SPECTRAL_WINDOW_ID==1')
+        fl=st.getcol('FLAG')
+        g=st.getcol('CPARAM')
+        fl[0,0,12:16]=True
+        g[0,0,12:16:2]=np.conj(g[0,0,12:16:2])
+        fl[0,0,78:90]=True
+        g[0,0,78:90:2]=np.conj(g[0,0,78:90:2])
+        fl[1,0,0:6]=True
+        g[1,0,0:6:2]=np.conj(g[1,0,0:6:2])
+        fl[1,0,14]=True
+        g[1,0,14]=np.conj(g[1,0,14])
+        fl[1,0,-6::]=True
+        g[1,0,-6::2]=np.conj(g[1,0,-6::2])
+        fl[1,0,60:78:2]=True
+        g[1,0,60:78:2]=np.conj(g[1,0,60:78:2])
+        fl[1,0,82:102]=True
+        g[1,0,82:102:2]=np.conj(g[1,0,82:102:2])
+        fl[1,0,114:132:2]=True
+        g[1,0,114:132:2]=np.conj(g[1,0,114:132:2])
+        g[1,0,114:132:2]*=(-1+0.1j)
+        st.putcol('FLAG',fl)
+        st.putcol('CPARAM',g)
+        st.close()
+        tb.close()
+        
+                
+        # incremental gaincal w/ spwmap=[1]*6, some solutions flagged
+        out=gaincal(vis=local_interpPDms,caltable=local_interpPDG1,
+                    solint='int',refant='9',smodel=[1,0,0,0],
+                    gaintable=[local_interpPDG0],
+                    interp=['nearestPD'],
+                    spwmap=[[1]*6])
+        
+
+        # Extract info from caltable for testing
+        ant,spw,pha = self.getAntSpwPha(local_interpPDG1)
+        
+        # mean of all phases for ant=3 should be as follows (per pol,spw):
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==0]),  -7.7392,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==0]),   0.0,   delta=0.01)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==1]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==1]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==2]),  54.1985,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==2]),   0.0,   delta=0.01)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==3]),  61.9084,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==3]),   0.0,   delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==4]),-150.9723,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==4]),   0.0,   delta=0.01)
+        self.assertAlmostEqual(np.mean(pha[0,0,ant==3][spw[ant==3]==5]),-143.2343,delta=0.002)
+        self.assertAlmostEqual(np.mean(pha[1,0,ant==3][spw[ant==3]==5]),   0.0,   delta=0.02)
+    
+
+            
 if __name__ == '__main__':
     unittest.main()

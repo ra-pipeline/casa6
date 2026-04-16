@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,7 +27,7 @@
 //# $Id$
 #ifndef SYNTHESIS_PBMATH1DEVLA_H
 #define SYNTHESIS_PBMATH1DEVLA_H
-#include <casa/aips.h>
+#include <casacore/casa/aips.h>
 #include <synthesis/TransformMachines/PBMath1DPoly.h>
 #include <synthesis/TransformMachines/PBMath1D.h>
 namespace casa { //# NAMESPACE CASA - BEGIN

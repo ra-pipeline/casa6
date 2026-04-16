@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,7 +29,7 @@
 #ifndef SYNTHESIS_ILLUMINATIONCONVFUNC_H
 #define SYNTHESIS_ILLUMINATIONCONVFUNC_H
 
-#include <casa/Exceptions.h>
+#include <casacore/casa/Exceptions.h>
 #include <synthesis/MeasurementComponents/TabulatedConvFunc.h>
 #include <synthesis/MeasurementComponents/ExpCache.h>
 #include <synthesis/MeasurementComponents/CExp.new3.h>

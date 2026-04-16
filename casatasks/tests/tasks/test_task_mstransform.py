@@ -302,6 +302,30 @@ class test_base_compare(test_base):
             self.mode[col] = "absolute"
             self.tolerance[col] = 1E-6
 
+    def check_history_growth(self):
+        """
+        Check that the HISTORY subtable of the output MS has been updated (to prevent issues
+        like CAS-14575).
+
+        This is for now a very simple check (checks the output MS/HISTORY has >= rows than the number
+        of rows in the input MS + the lines added by an mstransform run)
+        """
+        try:
+            tb_local.open(self.outvis+'/HISTORY')
+            nrows_after = tb_local.nrows()
+        finally:
+            tb_local.done()
+
+        try:
+            tb_local.open(self.vis+'/HISTORY')
+            nrows_before = tb_local.nrows()
+        finally:
+            tb_local.done()
+
+        # Too simple assumption/check (just enough to catch issues like CAS-14575)
+        ROWS_PER_MSTRANSFORM_HISTORY_ENTRY = 57
+        self.assertGreaterEqual(nrows_after, nrows_before + ROWS_PER_MSTRANSFORM_HISTORY_ENTRY)
+
     def compare_subtables(self):
         for subtable in self.subtables:
             self.assertTrue(th.compTables(self.outvis_sorted+subtable,self.refvis_sorted+subtable, [],0.000001,"absolute"))
@@ -324,7 +348,7 @@ class test_base_compare(test_base):
                     tmpcolumn.remove(col)
                     self.assertTrue(th.compTables(self.refvis_sorted,self.outvis_sorted,tmpcolumn,self.tolerance[col],self.mode[col],startrow,nrow,rowincr))
 
-    def post_process(self,startrow = 0, nrow = -1, rowincr = 1):
+    def post_process(self,startrow = 0, nrow = -1, rowincr = 1, check_history=True):
 
         # Sort the output MSs so that they can be compared
         self.sort()
@@ -334,6 +358,9 @@ class test_base_compare(test_base):
 
         # Compare columns from main table
         self.compare_main_table_columns(startrow,nrow,rowincr)
+
+        if check_history:
+            self.check_history_growth()
 
 
 class test_Combspw1(test_base):
@@ -687,14 +714,13 @@ class test_regridms_negative_width(test_base):
 
     def _check_chan_freqs_widths(self, freqs, widths, exp_nchan, exp_first_freq,
                                  exp_last_freq, exp_width):
-        import numpy as np
 
         self.assertEqual(len(freqs), exp_nchan)
         self.assertEqual(len(widths), exp_nchan)
-        self.assertEqual(freqs[0], exp_first_freq)
-        self.assertEqual(freqs[-1], exp_last_freq)
-        self.assertTrue(np.allclose(np.ediff1d(freqs), exp_width, rtol=1e-2))
-        self.assertTrue(np.allclose(widths, exp_width, rtol=1e-3))
+        self.assertTrue(numpy.isclose(freqs[0], exp_first_freq, rtol=1e-5, atol=1e-8))
+        self.assertTrue(numpy.isclose(freqs[-1], exp_last_freq,  rtol=1e-5, atol=1e-8))
+        self.assertTrue(numpy.allclose(numpy.ediff1d(freqs), exp_width, rtol=1e-2))
+        self.assertTrue(numpy.allclose(widths, exp_width, rtol=1e-3))
 
     def test_regrid_channel_neg_width(self):
         '''mstransform: regridding in channel mode with negative width'''
@@ -1625,8 +1651,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 50)
-        check_eq(data[0][0][0].real, 0.0950, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, 0.0610, 0.0001)
+        check_eq(data[0][0][0].real, 0.1030, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, 0.0465, 0.0001)
         check_eq(exposure[0], 7.5, 0.0001)
 
     def test_combineSPWDiffExpWithWeightSpectrumFilledFromWeight(self):
@@ -1647,8 +1673,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 50)
-        check_eq(data[0][0][0].real, 0.0950, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, 0.0610, 0.0001)
+        check_eq(data[0][0][0].real, 0.1030, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, 0.0465, 0.0001)
         check_eq(exposure[0], 7.5, 0.0001)
 
     @unittest.skip('Skip until propagation of WEIGHT_SPECTRUM by cvel is defined')
@@ -1689,8 +1715,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 12)
-        check_eq(data[0][0][0].real, 0.0893, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, -0.2390, 0.0001)
+        check_eq(data[0][0][0].real, 0.0901, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, -0.2374, 0.0001)
 
     def test_combineSPWDiffExpAndChanAvgWithWeightSpectrum(self):
         '''mstransform: Combine SPWs with different exposure and channel average using WEIGHT_SPECTRUM'''
@@ -1709,8 +1735,8 @@ class test_WeightSpectrum(test_base):
         tb_local.close()
         nchan = data.size
         check_eq(nchan, 12)
-        check_eq(data[0][0][0].real, 0.0893, 0.0001)
-        check_eq(data[0][nchan-1][0].imag, -0.2390, 0.0001)
+        check_eq(data[0][0][0].real, 0.0901, 0.0001)
+        check_eq(data[0][nchan-1][0].imag, -0.2374, 0.0001)
 
 
 class test_channelAverageByDefault(test_base_compare):
@@ -2342,8 +2368,8 @@ class test_spw_poln(test_base):
         self.assertEqual(dds.__len__(),2,'Wrong number of rows in DD table')
         self.assertEqual(nchan, 1)
         self.assertEqual(nrow, 2600,'Wrong number of rows in DD table')
-        self.assertEqual(meanfreq, 4968996093.75)
-        self.assertEqual(chanwidth, 2000)
+        self.assertTrue(numpy.isclose(meanfreq, 4968996093.75, rtol=1e-10, atol=1e-1))
+        self.assertTrue(numpy.isclose(chanwidth, 2000, rtol=1e-10, atol=1e-4))
         self.assertAlmostEqual(meanfreq, chanfreq, 1)
 
         listobs(self.outputms, listfile='list.obs')
@@ -5768,8 +5794,9 @@ class test_otf_calibration(test_base_compare):
         split(vis=self.vis,outputvis=self.refvis,datacolumn='CORRECTED') 
         
         self.generate_tolerance_map()
-        
-        self.post_process()        
+
+        # This test case runs other tasks (applycal/callib) on the input MS, modifying its history
+        self.post_process(check_history=False)
         
 class test_no_reindexing(test_base_compare):
     '''Test using no-reindexing feature'''

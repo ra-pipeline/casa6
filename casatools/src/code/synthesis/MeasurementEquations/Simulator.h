@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,15 +29,15 @@
 #ifndef SYNTHESIS_SIMULATOR_H
 #define SYNTHESIS_SIMULATOR_H
 
-#include <casa/aips.h>
-#include <casa/Quanta/Quantum.h>
-#include <measures/Measures/MPosition.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MPosition.h>
 #include <synthesis/TransformMachines/BeamSquint.h>
 #include <synthesis/TransformMachines/VPSkyJones.h>
 #include <synthesis/MeasurementEquations/VisEquation.h>
 //#include <synthesis/MeasurementComponents/EPJones.h>
 
-#include <casa/namespace.h>
+#include <casacore/casa/namespace.h>
 namespace casacore{
 
 class MeasurementSet;
@@ -210,7 +210,8 @@ public:
 	       const casacore::Float pwv,
 	       const casacore::Float deltapwv,
 	       const casacore::Float beta,
-	       const casacore::Float windspeed);
+	       const casacore::Float windspeed,
+	       const casacore::Float simintsec);
 
   // Apply antenna pointing and squint errors
   casacore::Bool setpointingerror(const casacore::String& epJTableName,

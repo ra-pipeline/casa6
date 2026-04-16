@@ -17,7 +17,7 @@
 //# Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -31,39 +31,39 @@
 
 #include <msvis/MSVis/SubMS.h>
 #include <asdmstman/AsdmStMan.h>
-#include <ms/MSSel/MSSelection.h>
+#include <casacore/ms/MSSel/MSSelection.h>
 //#include <ms/MSSel/MSTimeGram.h>
 //#include <tables/TaQL/ExprNode.h>
-#include <tables/Tables/RefRows.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <coordinates/Coordinates/CoordinateUtil.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/Cube.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayOpsDiffShapes.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Arrays/ArrayUtil.h>
-#include <casa/Arrays/IPosition.h>
-#include <casa/Arrays/Slice.h>
-#include <casa/BasicSL/Complex.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/OS/File.h>
-#include <casa/OS/Directory.h>
-#include <casa/OS/HostInfo.h>
-#include <casa/OS/Memory.h>              // Can be commented out along with
+#include <casacore/tables/Tables/RefRows.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/coordinates/Coordinates/CoordinateUtil.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayOpsDiffShapes.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/ArrayUtil.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Arrays/Slice.h>
+#include <casacore/casa/BasicSL/Complex.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/casa/OS/Directory.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <casacore/casa/OS/Memory.h>              // Can be commented out along with
 //                                         // Memory:: calls.
 
 //#ifdef COPYTIMER
-#include <casa/OS/Timer.h>
+#include <casacore/casa/OS/Timer.h>
 //#endif
 
-#include <casa/Containers/Record.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/GenSort.h>
-#include <casa/System/AppInfo.h>
-#include <casa/System/ProgressMeter.h>
-#include <casa/Quanta/QuantumHolder.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/GenSort.h>
+#include <casacore/casa/System/AppInfo.h>
+#include <casacore/casa/System/ProgressMeter.h>
+#include <casacore/casa/Quanta/QuantumHolder.h>
 #include <msvis/MSVis/GroupProcessor.h>
 //#include <msvis/MSVis/VisSet.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -73,34 +73,34 @@
 #include <msvis/MSVis/VisChunkAverager.h>
 #include <msvis/MSVis/VisIterator.h>
 //#include <msvis/MSVis/VisibilityIterator.h>
-#include <tables/DataMan/IncrementalStMan.h>
-#include <tables/Tables/ScalarColumn.h>
-#include <tables/Tables/ScaColDesc.h>
-#include <tables/Tables/SetupNewTab.h>
-#include <tables/DataMan/StandardStMan.h>
-#include <tables/Tables/Table.h>
-#include <tables/Tables/PlainTable.h>
-#include <tables/Tables/TableDesc.h>
-#include <tables/Tables/TableInfo.h>
-#include <tables/Tables/TableLock.h>
-#include <tables/Tables/TableRecord.h>
-#include <tables/Tables/TableCopy.h>
-#include <tables/Tables/TableRow.h>
-#include <tables/DataMan/TiledColumnStMan.h>
-#include <tables/DataMan/TiledShapeStMan.h>
-#include <tables/DataMan/TiledDataStMan.h>
-#include <tables/DataMan/TiledStManAccessor.h>
-#include <ms/MeasurementSets/MSTileLayout.h>
-#include <scimath/Mathematics/InterpolateArray1D.h>
-#include <scimath/Mathematics/FFTServer.h>
-#include <casa/sstream.h>
-#include <casa/iomanip.h>
+#include <casacore/tables/DataMan/IncrementalStMan.h>
+#include <casacore/tables/Tables/ScalarColumn.h>
+#include <casacore/tables/Tables/ScaColDesc.h>
+#include <casacore/tables/Tables/SetupNewTab.h>
+#include <casacore/tables/DataMan/StandardStMan.h>
+#include <casacore/tables/Tables/Table.h>
+#include <casacore/tables/Tables/PlainTable.h>
+#include <casacore/tables/Tables/TableDesc.h>
+#include <casacore/tables/Tables/TableInfo.h>
+#include <casacore/tables/Tables/TableLock.h>
+#include <casacore/tables/Tables/TableRecord.h>
+#include <casacore/tables/Tables/TableCopy.h>
+#include <casacore/tables/Tables/TableRow.h>
+#include <casacore/tables/DataMan/TiledColumnStMan.h>
+#include <casacore/tables/DataMan/TiledShapeStMan.h>
+#include <casacore/tables/DataMan/TiledDataStMan.h>
+#include <casacore/tables/DataMan/TiledStManAccessor.h>
+#include <casacore/ms/MeasurementSets/MSTileLayout.h>
+#include <casacore/scimath/Mathematics/InterpolateArray1D.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
+#include <sstream>
+#include <iomanip>
 #include <functional>
 #include <map>
 #include <set>
-#include <measures/Measures/MeasTable.h>
-#include <scimath/Mathematics/Smooth.h>
-#include <casa/Quanta/MVTime.h>
+#include <casacore/measures/Measures/MeasTable.h>
+#include <casacore/scimath/Mathematics/Smooth.h>
+#include <casacore/casa/Quanta/MVTime.h>
 
 
 using namespace casacore;
@@ -7679,11 +7679,6 @@ Bool SubMS::writeSomeMainRows(const Vector<MS::PredefinedColumns>& colNames)
   LogIO os(LogOrigin("SubMS", "writeSomeMainRows()"));
   Bool retval = true;
     
-  os << LogIO::DEBUG1 // helpdesk ticket in from Oleg Smirnov (ODU-232630)
-     << "Before fillAntIndexer(): "
-     << Memory::allocatedMemoryInBytes() / (1024.0 * 1024.0) << " MB"
-     << LogIO::POST;
-
   // A set of maps from input ID to output ID, keyed by VisBufferComponent.
   std::map<VisBufferComponents::EnumType, std::map<Int, Int> > vbmaps;
   fill_vbmaps(vbmaps);
@@ -8732,10 +8727,6 @@ Bool SubMS::doChannelMods(const Vector<MS::PredefinedColumns>& datacols)
   //ROTiledStManAccessor tacc(mssel_p, cdesc.dataManagerGroup());
   //tacc.showCacheStatistics(cerr);  // A 99.x% hit rate is good.  0% is bad.
 
-  os << LogIO::DEBUG1 // helpdesk ticket in from Oleg Smirnov (ODU-232630)
-     << "Post binning memory: " << Memory::allocatedMemoryInBytes() / (1024.0 * 1024.0) << " MB"
-     << LogIO::POST;
-
   return true;
 }
 
@@ -8958,11 +8949,6 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames,
     return false;
   }
 
-  os << LogIO::DEBUG1 // helpdesk ticket from Oleg Smirnov (ODU-232630)
-     << "Before msOut_p.addRow(): "
-     << Memory::allocatedMemoryInBytes() / (1024.0 * 1024.0) << " MB"
-     << LogIO::POST;
-
   Vector<MS::PredefinedColumns> cmplxColLabels;
   const Bool doFloat = sepFloat(dataColNames, cmplxColLabels);
   const uInt nCmplx = cmplxColLabels.nelements();
@@ -9146,10 +9132,6 @@ Bool SubMS::doTimeAver(const Vector<MS::PredefinedColumns>& dataColNames,
   //ROTiledStManAccessor tacc(mssel_p, cdesc.dataManagerGroup());
   //tacc.showCacheStatistics(cerr);  // A 99.x% hit rate is good.  0% is bad.
 
-  os << LogIO::DEBUG1 // helpdesk ticket in from Oleg Smirnov (ODU-232630)
-     << "Post binning memory: " << Memory::allocatedMemoryInBytes() / (1024.0 * 1024.0) << " MB"
-     << LogIO::POST;
-
   if(rowsdone < 1){
     os << LogIO::WARN
        << "No rows were written.  Is all the selected input flagged?"
@@ -9171,11 +9153,6 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
     throw(AipsError("Simultaneous time and channel averaging is not handled."));
     return false;
   }
-
-  os << LogIO::DEBUG1 // helpdesk ticket from Oleg Smirnov (ODU-232630)
-     << "Before msOut_p.addRow(): "
-     << Memory::allocatedMemoryInBytes() / (1024.0 * 1024.0) << " MB"
-     << LogIO::POST;
 
   Vector<MS::PredefinedColumns> cmplxColLabels;
   const Bool doFloat = sepFloat(dataColNames, cmplxColLabels);
@@ -9349,10 +9326,6 @@ Bool SubMS::doTimeAverVisIterator(const Vector<MS::PredefinedColumns>& dataColNa
   }   // End of for(vi.originChunks(); vi.moreChunks(); vi.nextChunk())
   delete [] outCmplxCols;
   os << LogIO::NORMAL << "Data binned." << LogIO::POST;
-
-  os << LogIO::DEBUG1 // helpdesk ticket in from Oleg Smirnov (ODU-232630)
-     << "Post binning memory: " << Memory::allocatedMemoryInBytes() / (1024.0 * 1024.0) << " MB"
-     << LogIO::POST;
 
   if(rowsdone < 1){
     os << LogIO::WARN

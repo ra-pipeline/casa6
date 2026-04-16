@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -30,8 +30,8 @@
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
 #include <synthesis/TransformMachines2/Utils.h>
-#include <msvis/MSVis/AsynchronousTools.h>
-#include <casa/Quanta/MVTime.h>
+#include <stdcasa/thread/AsynchronousTools.h>
+#include <casacore/casa/Quanta/MVTime.h>
 #include <fstream>
 
 using namespace casacore;
@@ -61,6 +61,7 @@ namespace casa{
   void VisibilityResamplerBase::setVB2CFMap(const casacore::CountedPtr<refim::VB2CFBMap>& thisMap) 
   {
     vb2CFBMap_p = thisMap;
+    //cerr << "setvb2CF address " << vb2CFBMap_p.get() << endl;
     // uInt n=vb2CFBMap_p->vbRow2BLMap_p.size();
     // for(uInt i=0;i<n;i++)
     //   cerr << i << " " << vb2CFBMap_p->vbRow2BLMap_p[i]<< " " << thisMap->vbRow2BLMap_p[i] << endl;
@@ -110,7 +111,7 @@ namespace casa{
 
     if (dphase != 0.0)
       {
-	phase=-2.0*C::pi*dphase*freq/C::c;
+	phase=-2.0*M_PI*dphase*freq/C::c;
 	phasor=Complex(cos(phase), sin(phase));
       }
     else
@@ -228,6 +229,18 @@ namespace casa{
   //     }
   //   return statusCode;
   // }
+
+  std::shared_ptr<std::complex<double>> VisibilityResamplerBase::getGridPtr(size_t& size) const
+  {
+    size = 0;
+    return std::shared_ptr<std::complex<double>>();
+  }
+
+  std::shared_ptr<double> VisibilityResamplerBase::getSumWeightsPtr(size_t& size) const
+  {
+    size = 0;
+    return std::shared_ptr<double>();
+  }
 
 using namespace casacore;
 };// end namespace casa

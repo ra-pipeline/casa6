@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,41 +25,42 @@
 //#
 //# $Id$
 
-#include <casa/Exceptions/Error.h>
-#include <casa/iostream.h>
-#include <casa/sstream.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <iostream>
+#include <sstream>
 
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
 
-#include <casa/Logging.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
 
-#include <casa/OS/DirectoryIterator.h>
-#include <casa/OS/File.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/OS/DirectoryIterator.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/casa/OS/Path.h>
 
-#include <casa/OS/HostInfo.h>
-#include <images/Images/TempImage.h>
-#include <images/Images/PagedImage.h>
-#include <ms/MeasurementSets/MSHistoryHandler.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/ms/MeasurementSets/MSHistoryHandler.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <synthesis/TransformMachines/StokesImageUtil.h>
-#include <images/Images/TempImage.h>
-#include <images/Images/SubImage.h>
-#include <images/Regions/ImageRegion.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/images/Images/SubImage.h>
+#include <casacore/images/Regions/ImageRegion.h>
 
 #include <synthesis/ImagerObjects/SIImageStoreMultiTerm.h>
 
-#include <casa/Arrays/MatrixMath.h>
-#include <scimath/Mathematics/MatrixMathLA.h>
+#include <casacore/casa/Arrays/MatrixMath.h>
+#include <casacore/scimath/Mathematics/MatrixMathLA.h>
 
 #include <sys/types.h>
 #include <unistd.h>
+#include "SIImageStoreMultiTerm.h"
 using namespace std;
 
 using namespace casacore;
@@ -255,9 +256,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	/////redo this here as psf may have different coordinates
 	itsCoordSys = imptr->coordinates();
 	itsMiscInfo=imptr->miscInfo();
-	if( itsUseWeight && ! doesImageExist(itsImageName+String(".weight.tt0")) )
+	if(!ignoresumwt)
 	  {
-	    throw(AipsError("Internal error : MultiTerm Sumwt has a useweightimage=true but the weight image does not exist."));
+	    if( itsUseWeight && ! doesImageExist(itsImageName+String(".weight.tt0")) )
+	      {
+		throw(AipsError("Internal error : MultiTerm Sumwt has a useweightimage=true but the weight image does not exist."));
+	      }
 	  }
       }
     else
@@ -668,8 +672,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
 
     accessImage( itsModels[term], itsParentModels[term], imageExts(MODEL)+".tt"+String::toString(term) );
-
+    LatticeLocker lock1(*(itsModels[term]), FileLocker::Write);
     itsModels[term]->setUnits("Jy/pixel");
+    itsModels[term]->flush();
     return itsModels[term];
   }
 
@@ -850,13 +855,27 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	normPSF(tix);
 	
-	if ( itsUseWeight) {
-	  divideImageByWeightVal( *weight(tix) ); 
-	}
+	//if ( itsUseWeight) {
+	//  divideImageByWeightVal( *weight(tix) ); 
+	//}
 	
       }     
-   }
+  }
+  
+  void SIImageStoreMultiTerm::divideWeightBySumWt()
+  {
+    LogIO os(LogOrigin("SIImageStoreMultiTerm", "divideWeightByWeight", WHERE));
 
+    ////    for(uInt tix=0;tix<2*itsNTerms-1;tix++)
+    for (Int tix = 2 * itsNTerms - 1 - 1;tix > -1;tix--) // AAH go backwards so that zeroth term is normalized last..... sigh sigh sigh.
+    {
+
+      if ( itsUseWeight) {
+        divideImageByWeightVal( *weight(tix) ); 
+      }
+
+    }
+  }
  void SIImageStoreMultiTerm::normalizePrimaryBeam(const Float pblimit)
   {
     LogIO os( LogOrigin("SIImageStoreMultiTerm","normalizePrimaryBeam",WHERE) );
@@ -1156,32 +1175,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     LogIO os( LogOrigin("SIImageStoreMultiTerm","pbcorPlane",WHERE) );
 
-    /// Temp Code to prevent this approximate PBCOR from happening for EVLA data
-    if(1)
-      {
-	String telescope = itsCoordSys.obsInfo().telescope();
-	if ( telescope != "ALMA" )
-	  {
-	    os << LogIO::WARN << "Wideband (multi-term) PB correction is not yet available via tclean in the 4.7 release. Please use the widebandpbcor task instead. "<< LogIO::POST;
-	    return;
-	  }
-	else
-	  {
-	    os << LogIO::WARN << "Wideband (multi-term) PB Correction is currently only an approximation. It assumes no PB frequency dependence. This code has been added for the 4.7 release to support the current ALMA pipeline, which does not apply corrections for the frequency dependence of the primary beam across small fractional bandwidths. Please look at the help for the 'pbcor' parameter and use the widebandpbcor task if needed. " <<LogIO::POST;
-	  }
-
-	
-      }
-
-
-    // message saying that it's only stokes I for now...
+    os << "Multi-term PBcor : Dividing all Taylor coefficient images by the tt0 average PB. Please refer to documentation of the 'pbcor' parameter in tclean for information about accurate correction of wideband primary beam effects." << LogIO::POST;
 
     for(uInt tix=0; tix<itsNTerms; tix++)
       {
 	SIImageStore::pbcor(tix);
       }	
 
-    calculateAlphaBeta("pbcor");
+    //calculateAlphaBeta("pbcor");
 
   }
 

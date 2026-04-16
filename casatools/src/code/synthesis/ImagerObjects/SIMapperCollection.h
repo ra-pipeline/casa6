@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,13 +27,13 @@
 #ifndef SYNTHESIS_SIMAPPERCOLLECTION_H
 #define SYNTHESIS_SIMAPPERCOLLECTION_H
 
-#include <casa/aips.h>
-#include <casa/OS/Timer.h>
-#include <casa/Containers/Record.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <casa/Arrays/IPosition.h>
-#include <casa/Quanta/Quantum.h>
-#include <measures/Measures/MDirection.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MDirection.h>
 
 #include <synthesis/ImagerObjects/SIMapper.h>
 #include <synthesis/ImagerObjects/SIMapperImageMosaic.h>
@@ -70,6 +70,7 @@ class SIMapperCollection
   void initializeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf=false,const casacore::Int mapperid=-1);
   ///This version is for initializing BriggsCubeWeightor
   void initializeGrid(vi::VisibilityIterator2& vi, casacore::Bool dopsf=false, const casacore::Int mapperid=-1);
+  void handleNewMs(const casacore::MeasurementSet &ms, const casacore::Int mapperid=-1);
   void grid(vi::VisBuffer2& vb, casacore::Bool dopsf=false, refim::FTMachine::Type col=refim::FTMachine::CORRECTED,
 	    const casacore::Int mapperid=-1);
   void finalizeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf=false,const casacore::Int mapperid=-1);
@@ -109,7 +110,11 @@ class SIMapperCollection
     AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
     return itsMappers[which]->getFTM2(ift);
   };
-
+  ////Have to reset the ftmachine for the 1 shot FTM like AWPHPG
+  void setFTM2(const casacore::Int which, casacore::CountedPtr<refim::FTMachine>& ftm, const casacore::Bool ift=true){
+    AlwaysAssert(which>=0 && which<(casacore::Int)itsMappers.nelements(),casacore::AipsError);
+    itsMappers[which]->setFTM2(ftm, ift);
+  }
   
   void initPB();
 

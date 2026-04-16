@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,12 +29,12 @@
 #ifndef CALIBRATION_CALTABLE_H
 #define CALIBRATION_CALTABLE_H
 
-#include <casa/aips.h>
-#include <tables/Tables/Table.h>
-#include <tables/TaQL/ExprNode.h>
-#include <tables/Tables/TableRecord.h>
-#include <casa/Containers/Record.h>
-#include <casa/Utilities/Sort.h>
+#include <casacore/casa/aips.h>
+#include <casacore/tables/Tables/Table.h>
+#include <casacore/tables/TaQL/ExprNode.h>
+#include <casacore/tables/Tables/TableRecord.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Utilities/Sort.h>
 #include <synthesis/CalTables/CalTableDesc.h>
 #include <synthesis/CalTables/CalMainRecord.h>
 #include <synthesis/CalTables/CalDescRecord.h>

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,13 +27,13 @@
 #ifndef SYNTHESIS_SIMAPPER_H
 #define SYNTHESIS_SIMAPPER_H
 
-#include <casa/aips.h>
-#include <casa/OS/Timer.h>
-#include <casa/Containers/Record.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <casa/Arrays/IPosition.h>
-#include <casa/Quanta/Quantum.h>
-#include <measures/Measures/MDirection.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/Arrays/IPosition.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MDirection.h>
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffer2.h>
@@ -74,6 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   ///// Major Cycle Functions
   virtual void initializeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
+  virtual void handleNewMs(const casacore::MeasurementSet &ms);
   virtual void grid(vi::VisBuffer2& vb, casacore::Bool dopsf, refim::FTMachine::Type col, const casacore::Int whichFTM=-1);
   virtual void finalizeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf);
   virtual void initializeDegrid(vi::VisBuffer2& vb, casacore::Int row=-1);
@@ -99,7 +100,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   const casacore::CountedPtr<FTMachine>& getFTM(const casacore::Bool ift=true) {if (ift) return ift_p; else return ft_p;};
   const casacore::CountedPtr<refim::FTMachine>& getFTM2(const casacore::Bool ift=true) {if (ift) return ift2_p; else return ft2_p;};
-
+  void setFTM2(casacore::CountedPtr<refim::FTMachine>& ftmptr, const casacore::Bool ift=true){if(ift) ift2_p=ftmptr; else ft2_p=ftmptr;};
+  
   
   virtual void initPB();
   

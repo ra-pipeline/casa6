@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,21 +27,21 @@
 
 #include <components/ComponentModels/GaussianShape.h>
 #include <components/ComponentModels/Flux.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogOrigin.h>
-#include <casa/BasicSL/Constants.h>
-#include <casa/BasicMath/Math.h>
-#include <measures/Measures/MCDirection.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MeasConvert.h>
-#include <measures/Measures/MeasRef.h>
-#include <casa/Quanta/MVAngle.h>
-#include <casa/Quanta/MVDirection.h>
-#include <casa/Quanta/Quantum.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/BasicSL/String.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/measures/Measures/MCDirection.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MeasConvert.h>
+#include <casacore/measures/Measures/MeasRef.h>
+#include <casacore/casa/Quanta/MVAngle.h>
+#include <casacore/casa/Quanta/MVDirection.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/BasicSL/String.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -245,14 +245,14 @@ Bool GaussianShape::ok() const {
   // performance reasons. Both function static and file static variables
   // where considered and rejected for this purpose.
   if (!TwoSidedShape::ok()) return false;
-  if (!near(itsShape.flux(), Double(1.0), 2*C::dbl_epsilon)) {
+  if (!near(itsShape.flux(), Double(1.0), 2*DBL_EPSILON)) {
     LogIO logErr(LogOrigin("GaussianCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The internal Gaussian shape does not have"
 	   << " unit area"
            << LogIO::POST;
     return false;
   }
-  if (!near(itsFT.height(), 1.0, 2*C::dbl_epsilon)) {
+  if (!near(itsFT.height(), 1.0, 2*DBL_EPSILON)) {
     LogIO logErr(LogOrigin("GaussianCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The cached Fourier Transform of"
 	   << " the internal Gaussian shape does not have"
@@ -271,17 +271,17 @@ Quantity GaussianShape::getArea() const {
 	Double majorAxis = itsShape.majorAxis();
 	Double minorAxis = itsShape.minorAxis();
 
-	Quantity area(C::pi/(4*C::ln2) * majorAxis * minorAxis, "sr");
+	Quantity area(M_PI/(4*M_LN2) * majorAxis * minorAxis, "sr");
 	return area;
 }
 
 void GaussianShape::updateFT() {
-  const Double factor = 4.0*C::ln2/C::pi;
+  const Double factor = 4.0*M_LN2/M_PI;
   Vector<Double> width(2);
   width(0) = factor/itsShape.minorAxis();
   width(1) = factor/itsShape.majorAxis();
   itsFT.setWidth(width);
-  itsFT.setPA(itsShape.PA() + C::pi_2);
+  itsFT.setPA(itsShape.PA() + M_PI_2);
 }
 
 String GaussianShape::sizeToString() const {

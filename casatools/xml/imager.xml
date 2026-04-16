@@ -3971,11 +3971,25 @@ is multiplied by this factor.
      <value>0.</value>
      </param>
 
-	 <param name="clipminmax" type="bool">
-	 <description>Clip minimum and maximum values from each grid</description>
-	 <value>false</value>
-	 </param>
+     <param name="clipminmax" type="bool">
+     <description>Clip minimum and maximum values from each grid</description>
+     <value>false</value>
+     </param>
 
+     <param name="enablecache" type="bool">
+     <description>Cache spectra pixel coordinates for later re-use</description>
+     <value>false</value>
+     </param>
+
+     <param name="convertfirst" type="string">
+    <description>Interpolation-Conversion scheme to use: convert pointingcolumntouse before performing interpolation at data-taking time</description>
+    <value>NEVER</value>
+    <allowed kind="enum">
+        <value>NEVER</value>
+        <value>ALWAYS</value>
+        <value>AUTO</value>
+    </allowed>
+    </param>
 </input>
 <returns type="bool"/>
 <example>

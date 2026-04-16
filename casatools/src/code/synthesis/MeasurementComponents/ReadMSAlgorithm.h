@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,9 +28,9 @@
 #ifndef SYNTHESIS_READMSALGORITHM_H
 #define SYNTHESIS_READMSALGORITHM_H
 
-#include <casa/BasicSL/String.h>
-#include <casa/Arrays/Array.h>
-#include <lattices/Lattices/PagedArray.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/lattices/Lattices/PagedArray.h>
 #include <synthesis/Parallel/Algorithm.h>
 #include <msvis/MSVis/VisSet.h>
 #include <msvis/MSVis/VisSetUtil.h>

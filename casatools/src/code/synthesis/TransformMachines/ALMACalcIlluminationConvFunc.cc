@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,22 +29,22 @@
 
 #define USETABLES 1
 #include <synthesis/TransformMachines/ALMACalcIlluminationConvFunc.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/LinearCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/LinearCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
 #include <synthesis/TransformMachines/Utils.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <images/Images/ImageRegrid.h>
-#include <images/Images/PagedImage.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/OS/File.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/images/Images/ImageRegrid.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/OS/File.h>
 #include <fstream>
-#include <casa/sstream.h>
+#include <sstream>
 
 using namespace casacore;
 namespace casa{
@@ -333,7 +333,7 @@ namespace casa{
 	  }
 	tmpAperture += *(ap.aperture);
       }
-    *(ap.aperture) = tmpAperture;
+    (ap.aperture)->copyData( tmpAperture);
     tmpAperture.resize(IPosition(1,1));//Release temp. store.
 
     StokesCoordinate polnCoord(poln);
@@ -636,7 +636,7 @@ namespace casa{
       }
   }
   
-  void ALMACalcIlluminationConvFunc::ftAperture(TempImage<Complex>& uvgrid)
+  void ALMACalcIlluminationConvFunc::ftAperture(ImageInterface<Complex>& uvgrid)
   {
     //
     // Make SkyJones

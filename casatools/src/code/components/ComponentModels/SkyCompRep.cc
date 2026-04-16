@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,38 +29,38 @@
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/ConstantSpectrum.h>
 #include <components/ComponentModels/PointShape.h>
-#include <scimath/Mathematics/GaussianBeam.h>
+#include <casacore/scimath/Mathematics/GaussianBeam.h>
 #include <components/ComponentModels/GaussianShape.h>
 #include <components/ComponentModels/DiskShape.h>
 #include <components/ComponentModels/LimbDarkenedDiskShape.h>
 #include <components/ComponentModels/SkyCompRep.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Cube.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/MatrixIter.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Containers/Record.h>
-#include <casa/Containers/RecordFieldId.h>
-#include <casa/Containers/RecordInterface.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogOrigin.h>
-#include <casa/BasicMath/Math.h>
-#include <casa/BasicSL/Complex.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MFrequency.h>
-#include <measures/Measures/Stokes.h>
-#include <casa/Quanta/MVAngle.h>
-#include <casa/Quanta/Quantum.h>
-#include <casa/Quanta/Unit.h>
-#include <casa/Quanta/UnitMap.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/DataType.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/MatrixIter.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Containers/RecordFieldId.h>
+#include <casacore/casa/Containers/RecordInterface.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/casa/BasicSL/Complex.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MFrequency.h>
+#include <casacore/measures/Measures/Stokes.h>
+#include <casacore/casa/Quanta/MVAngle.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/casa/Quanta/Unit.h>
+#include <casacore/casa/Quanta/UnitMap.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/DataType.h>
 #include <components/ComponentModels/SpectralModel.h>
-#include <casa/iostream.h>
+#include <iostream>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -698,9 +698,9 @@ Vector<Double> SkyCompRep::toPixel (const Unit& brightnessUnitOut,
 
       Double fac;
       if (type==ComponentType::GAUSSIAN) { 
-         fac = C::pi / 4.0 / log(2.0);
+         fac = M_PI / 4.0 / log(2.0);
       } else if (type==ComponentType::DISK) {
-         fac = C::pi;
+         fac = M_PI;
       } else {
          fac = 1.0;
       }
@@ -743,7 +743,7 @@ Unit SkyCompRep::defineBrightnessUnits (
 	if (brightnessUnitIn.getName().contains("beam")) {
 		if (! restoringBeam.isNull()) {
 			// GaussianBeam rB = restoringBeam;
-			// Double fac = C::pi / 4.0 / log(2.0) * rB.getMajor().getValue(Unit("rad")) * rB.getMinor().getValue(Unit("rad"));
+			// Double fac = M_PI / 4.0 / log(2.0) * rB.getMajor().getValue(Unit("rad")) * rB.getMinor().getValue(Unit("rad"));
 			Double fac = restoringBeam.getArea("rad2");
             UnitMap::putUser("beam", UnitVal(fac,String("rad2")));
 		}
@@ -812,10 +812,10 @@ Quantity SkyCompRep::peakToIntegralFlux (
 
 	Quantity tmp(peakFlux.getValue(), brightnessUnit);
 	if (componentShape==ComponentType::GAUSSIAN) {
-		tmp.scale(C::pi / 4.0 / log(2.0));
+		tmp.scale(M_PI / 4.0 / log(2.0));
 	}
 	else if (componentShape==ComponentType::DISK) {
-		tmp.scale(C::pi);
+		tmp.scale(M_PI);
 	}
 	else {
 		SkyCompRep::undefineBrightnessUnits();
@@ -883,10 +883,10 @@ Quantity SkyCompRep::integralToPeakFlux (
 	// Now scale
 
 	if (componentShape==ComponentType::GAUSSIAN) {
-		tmp.scale(4.0 * log(2.0) / C::pi);
+		tmp.scale(4.0 * log(2.0) / M_PI);
 	}
 	else if (componentShape==ComponentType::DISK) {
-		tmp.scale(1.0 / C::pi);
+		tmp.scale(1.0 / M_PI);
 	}
 	else {
 		SkyCompRep::undefineBrightnessUnits();

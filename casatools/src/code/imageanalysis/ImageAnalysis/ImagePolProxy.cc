@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,38 +25,38 @@
 //#
 //# $Id: ImagePolProxy.cc 20615 2009-06-09 02:16:01Z Malte.Marquarding $
 #include <imageanalysis/ImageAnalysis/ImagePolProxy.h>
-#include <casa/aips.h>
-#include <casa/iostream.h>
-#include <casa/sstream.h>
+#include <casacore/casa/aips.h>
+#include <iostream>
+#include <sstream>
 #include <casacore/casa/IO/ArrayIO.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayUtil.h>
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Arrays/MaskArrMath.h>
-#include <casa/BasicMath/Random.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Containers/Record.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Logging/LogFilter.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogOrigin.h>
-#include <coordinates/Coordinates/CoordinateUtil.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <images/Images/ImageExpr.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Regions/ImageRegion.h>
-#include <images/Images/ImageUtilities.h>
-#include <images/Images/PagedImage.h>
-#include <images/Regions/RegionHandler.h>
-#include <images/Images/SubImage.h>
-#include <images/Images/TempImage.h>
-#include <lattices/Lattices/LatticeUtilities.h>
-#include <measures/Measures/Stokes.h>
-#include <tables/Tables/Table.h>
-#include <tables/LogTables/NewFile.h>
-#include <casa/namespace.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayUtil.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/MaskArrMath.h>
+#include <casacore/casa/BasicMath/Random.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Logging/LogFilter.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/coordinates/Coordinates/CoordinateUtil.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/images/Images/ImageExpr.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Regions/ImageRegion.h>
+#include <casacore/images/Images/ImageUtilities.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/images/Regions/RegionHandler.h>
+#include <casacore/images/Images/SubImage.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/lattices/Lattices/LatticeUtilities.h>
+#include <casacore/measures/Measures/Stokes.h>
+#include <casacore/tables/Tables/Table.h>
+#include <casacore/tables/LogTables/NewFile.h>
+#include <casacore/casa/namespace.h>
 
 #include <memory>
 
@@ -149,7 +149,7 @@ namespace casa { //# name space casa begins
       Double l1 = QC::c( ).getValue(Unit("m/s")) / f0;
       Double l2 = QC::c( ).getValue(Unit("m/s")) / (f0+df);
       rm2.resize(1);
-      rm2(0) = C::pi / 2 / (l1*l1 - l2*l2);
+      rm2(0) = M_PI / 2 / (l1*l1 - l2*l2);
     } else {
       for (uInt i = 0; i < rm.size(); i++) rm2[i] = rm[i];
     }
@@ -175,7 +175,7 @@ namespace casa { //# name space casa begins
     // Make image
     IPosition shape(4,nx,ny,4,nf);
     ImageInterface<Float>* pImOut = 0;
-    makeIQUVImage(pImOut, outFile, sigma, pa0*C::pi/180.0, rm2, shape, f0, df);
+    makeIQUVImage(pImOut, outFile, sigma, pa0*M_PI/180.0, rm2, shape, f0, df);
     try {
       itsImPol = new ImagePolarimetry(*pImOut);
       rstat = true;
@@ -204,7 +204,7 @@ namespace casa { //# name space casa begins
       return rstat;
     }
     auto im1=itsImPol->imageInterface();
-    PtrHolder<ImageInterface<Float> > im2;
+    std::unique_ptr<ImageInterface<Float> > im2;
     ImageUtilities::openImage(im2, infile);
     ImageExpr<Float> tmpim=itsImPol->depolarizationRatio(*im1, *im2, 
 							 debias, 
@@ -844,7 +844,7 @@ void ImagePol::rotationMeasure(
       Float fac = 1.0;
       String units = pp.units().getName();
       if (units.contains(String("deg"))) {
-	fac = C::pi / 180.0;
+	fac = M_PI / 180.0;
       } else if (units.contains(String("rad"))) {
       } else {
 	*itsLog << LogIO::WARN

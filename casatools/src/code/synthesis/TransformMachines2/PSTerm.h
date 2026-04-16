@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -31,12 +31,12 @@
 
 #include <synthesis/TransformMachines2/Utils.h>
 
-#include <casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Vector.h>
 #include <msvis/MSVis/VisBuffer2.h>
-#include <images/Images/ImageInterface.h>
-#include <images/Images/PagedImage.h>
-#include <images/Images/TempImage.h>
-#include <scimath/Mathematics/ConvolveGridder.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <synthesis/TransformMachines2/CFStore.h>
 #include <synthesis/TransformMachines2/CFTerms.h>
 
@@ -126,7 +126,7 @@ namespace casa{
     {return 0;};
 
     casacore::Int getConvSize() {return 0;};
-    casacore::Int getOversampling() {return 20;};
+    casacore::Int getOversampling() {return 4;};
     void setConvSize(const casacore::Int) {};
     casacore::Float getConvWeightSizeFactor() {return 1.0;};
 

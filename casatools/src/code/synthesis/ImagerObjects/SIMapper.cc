@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,28 +25,28 @@
 //#
 //# $Id$
 
-#include <casa/Exceptions/Error.h>
-#include <casa/iostream.h>
-#include <casa/sstream.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <iostream>
+#include <sstream>
 
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
 
-#include <casa/Logging.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
 
-#include <casa/OS/DirectoryIterator.h>
-#include <casa/OS/File.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/OS/DirectoryIterator.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/casa/OS/Path.h>
 
-#include <casa/OS/HostInfo.h>
-#include <lattices/Lattices/LatticeLocker.h>
-#include <ms/MeasurementSets/MSHistoryHandler.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <casacore/lattices/Lattices/LatticeLocker.h>
+#include <casacore/ms/MeasurementSets/MSHistoryHandler.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 #include <synthesis/TransformMachines/BeamSkyJones.h>
 #include <synthesis/TransformMachines/SkyJones.h>
@@ -157,6 +157,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
      }
 
+  void SIMapper::handleNewMs(const casacore::MeasurementSet &ms)
+  {
+    if (not ift2_p.null()) {
+        ift2_p->handleNewMs(ms, imageStore());
+    }
+  }
 
   void SIMapper::grid(vi::VisBuffer2& vb, Bool dopsf, refim::FTMachine::Type col,
 		      const Int whichFTM)
@@ -289,7 +295,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     StokesImageUtil::To(pbTemp, ctemp);
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
     itsImages->pb()->copyData(  (LatticeExpr<Float>)((*(itsImages->pb()))+pbTemp) );
-
+    itsImages->pb()->unlock();
   }//addPB
   
 
@@ -356,6 +362,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
     itsImages->pb()->set(0.0);
+    itsImages->pb()->unlock();
   }
 
   void SIMapper::addPB(VisBuffer& vb, PBMath& pbMath)
@@ -372,7 +379,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     StokesImageUtil::To(pbTemp, ctemp);
     LatticeLocker lock1(*(itsImages->pb()), FileLocker::Write);
     itsImages->pb()->copyData(  (LatticeExpr<Float>)((*(itsImages->pb()))+pbTemp) );
-
+    itsImages->pb()->unlock();
   }//addPB
   
 

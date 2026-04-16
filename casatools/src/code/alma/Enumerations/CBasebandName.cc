@@ -46,7 +46,7 @@ string CBasebandName::revision () {
 }
 
 unsigned int CBasebandName::size() {
-	return 16;
+	return 18;
 	}
 	
 	
@@ -82,6 +82,10 @@ const std::string& CBasebandName::sB2D2_3BIT = "B2D2_3BIT";
 	
 const std::string& CBasebandName::sBD_8BIT = "BD_8BIT";
 	
+const std::string& CBasebandName::sBB_LSB = "BB_LSB";
+	
+const std::string& CBasebandName::sBB_USB = "BB_USB";
+	
 const std::vector<std::string> CBasebandName::names() {
     std::vector<std::string> enumSet;
     
@@ -116,6 +120,10 @@ const std::vector<std::string> CBasebandName::names() {
     enumSet.insert(enumSet.end(), CBasebandName::sB2D2_3BIT);
     
     enumSet.insert(enumSet.end(), CBasebandName::sBD_8BIT);
+    
+    enumSet.insert(enumSet.end(), CBasebandName::sBB_LSB);
+    
+    enumSet.insert(enumSet.end(), CBasebandName::sBB_USB);
         
     return enumSet;
 }
@@ -170,6 +178,12 @@ std::string CBasebandName::name(const BasebandNameMod::BasebandName& f) {
     
     case BasebandNameMod::BD_8BIT:
       return CBasebandName::sBD_8BIT;
+    
+    case BasebandNameMod::BB_LSB:
+      return CBasebandName::sBB_LSB;
+    
+    case BasebandNameMod::BB_USB:
+      return CBasebandName::sBB_USB;
     	
     }
     // Impossible siutation but....who knows with C++ enums
@@ -241,6 +255,14 @@ BasebandNameMod::BasebandName CBasebandName::newBasebandName(const std::string& 
     if (name == CBasebandName::sBD_8BIT) {
         return BasebandNameMod::BD_8BIT;
     }
+    	
+    if (name == CBasebandName::sBB_LSB) {
+        return BasebandNameMod::BB_LSB;
+    }
+    	
+    if (name == CBasebandName::sBB_USB) {
+        return BasebandNameMod::BB_USB;
+    }
     
     throw badString(name);
 }
@@ -309,6 +331,14 @@ BasebandNameMod::BasebandName CBasebandName::literal(const std::string& name) {
     	
     if (name == CBasebandName::sBD_8BIT) {
         return BasebandNameMod::BD_8BIT;
+    }
+    	
+    if (name == CBasebandName::sBB_LSB) {
+        return BasebandNameMod::BB_LSB;
+    }
+    	
+    if (name == CBasebandName::sBB_USB) {
+        return BasebandNameMod::BB_USB;
     }
     
     throw badString(name);

@@ -1,5 +1,4 @@
 
-from __future__ import absolute_import
 import os, re
 import shutil
 import string
@@ -7,29 +6,13 @@ import copy
 import math
 import time
 
-# get is_CASA6 and is_python3
-from casatasks.private.casa_transition import *
-if is_CASA6:
-    from casatools import table, quanta, ms, mstransformer
-    from casatasks import casalog
-    from .parallel.parallel_data_helper import ParallelDataHelper
-    from . import flaghelper as fh
-    from .update_spw import update_spwchan
-    from .mstools import write_history
-    from .callibrary import callibrary
-else:
-    from taskinit import mttool, mstool, tbtool, casalog, qatool
-    from mstools import write_history
-    from parallel.parallel_data_helper import ParallelDataHelper
-    import flaghelper as fh
-    from update_spw import update_spwchan
-    from callibrary import callibrary
-
-    mstransformer = mttool
-    ms = mstool
-    table = tbtool
-    # not a local tool
-    quanta = qatool
+from casatools import table, quanta, ms, mstransformer
+from casatasks import casalog
+from .parallel.parallel_data_helper import ParallelDataHelper
+from . import flaghelper as fh
+from .update_spw import update_spwchan
+from .mstools import write_history
+from .callibrary import callibrary
 
 def mstransform(
              vis, 
@@ -288,14 +271,17 @@ def mstransform(
             
         if douvcontsub:
             casalog.post('Parse uvcontsub parameters')
+            casalog.post("The parameter douvcontsub of mstransform is deprecated and will "
+                         "be removed in an upcoming release. The task uvcontsub can be used "
+                         "as an alternative.", "WARN")
             config['uvcontsub'] = True
             uvcontsub_config = {}
             uvcontsub_config['fitspw'] = fitspw
             uvcontsub_config['fitorder'] = fitorder
             uvcontsub_config['want_cont'] = want_cont
-            uvcontsub_config['denoising_lib'] = denoising_lib   
-            uvcontsub_config['nthreads'] = nthreads            
-            uvcontsub_config['niter'] = niter                 
+            uvcontsub_config['denoising_lib'] = denoising_lib
+            uvcontsub_config['nthreads'] = nthreads
+            uvcontsub_config['niter'] = niter
             config['uvcontsublib'] = dict(uvcontsub_config)
         
         # Configure the tool and all the parameters
@@ -397,18 +383,15 @@ def mstransform(
         finally:
             if isopen:
                 mytb.close()
-            mslocal = None
             mytb = None
 
 
     # Write history to output MS, not the input ms.
     try:
         param_names = mstransform.__code__.co_varnames[:mstransform.__code__.co_argcount]
-        if is_python3:
-            vars = locals( )
-            param_vals = [vars[p] for p in param_names]
-        else:
-            param_vals = [eval(p) for p in param_names]
+        vars = locals( )
+        param_vals = [vars[p] for p in param_names]
+
         write_history(mslocal, outputvis, 'mstransform', param_names, param_vals, casalog)
     except Exception as instance:
         casalog.post("*** Error \'%s\' updating HISTORY" % (instance),'WARN')

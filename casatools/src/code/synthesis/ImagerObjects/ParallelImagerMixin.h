@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -31,7 +31,7 @@
 #include <vector>
 
 #include <synthesis/ImagerObjects/MPIGlue.h>
-#include <casa/Containers/Record.h>
+#include <casacore/casa/Containers/Record.h>
 #include <synthesis/ImagerObjects/ParallelImagerParams.h>
 #include <synthesis/ImagerObjects/ParamFieldIterator.h>
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>

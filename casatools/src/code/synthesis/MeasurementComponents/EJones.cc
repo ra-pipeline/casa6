@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -30,28 +30,29 @@
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
-#include <ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <synthesis/MeasurementEquations/VisEquation.h>
 
-#include <tables/Tables/Table.h>
-#include <tables/Tables/TableIter.h>
-#include <tables/Tables/TableUtil.h>
-#include <tables/TaQL/ExprNode.h>
+#include <casacore/tables/Tables/Table.h>
+#include <casacore/tables/Tables/TableIter.h>
+#include <casacore/tables/Tables/TableUtil.h>
+#include <casacore/tables/TaQL/ExprNode.h>
 
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/OS/Memory.h>
-#include <casa/System/Aipsrc.h>
-#include <scimath/Functionals/ScalarSampledFunctional.h>
-#include <scimath/Functionals/Interpolate1D.h>
-#include <scimath/Mathematics/Combinatorics.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/OS/Memory.h>
+#include <casacore/casa/System/Aipsrc.h>
+#include <casacore/scimath/Functionals/ScalarSampledFunctional.h>
+#include <casacore/scimath/Functionals/Interpolate1D.h>
+#include <casacore/scimath/Mathematics/Combinatorics.h>
+#include <casatools/Config/State.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -200,7 +201,7 @@ void EGainCurve::setSpecify(const Record& specify) {
   } 
   // If VLA, use standard file
   else if (telescope.contains("VLA")) {
-    gainCurveSrc_=Aipsrc::aipsRoot() + "/data/nrao/VLA/GainCurves";
+    gainCurveSrc_=casatools::get_state( ).resolve("nrao/VLA/GainCurves");
     if ( !Table::isReadable(gainCurveSrc_) )
       throw(AipsError("Standard VLA gain curve table "+gainCurveSrc_+" is unreadable or absent."));
 
@@ -470,7 +471,7 @@ void EGainCurve::syncMeta(const VisBuffer& vb) {
   Vector<MDirection> antazel(vb.azel(currTime()));
   Double* a=za().data();
   for (Int iant=0;iant<nAnt();++iant,++a) 
-    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/C::pi;
+    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/M_PI;
 
 }
 
@@ -485,7 +486,7 @@ void EGainCurve::syncMeta2(const vi::VisBuffer2& vb) {
   Vector<MDirection> antazel(vb.azel(currTime()));
   Double* a=za().data();
   for (Int iant=0;iant<nAnt();++iant,++a) 
-    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/C::pi;
+    (*a)=90.0 - antazel(iant).getAngle().getValue()(1)*180.0/M_PI;
 
 }
 
@@ -709,7 +710,9 @@ void EPowerCurve::specify(const Record& specify) {
       ncmc.antenna2().put(row, -1);
 
       // Params
-      ncmc.fparam().put(row,gain);
+      // Must add degenerate channel axis to be a conformant caltable
+      //  NB:  calcAllJones (below) is agnostic about chan axis, via pointer arithmetic
+      ncmc.fparam().put(row,gain.reform(IPosition(2,nPar(),1)));
 
       // Stats
       ncmc.paramerr().put(row,solveAllParErr().xyPlane(iant));

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,9 +27,9 @@
 #ifndef FLAGGING_RFCUBELATTICE_H
 #define FLAGGING_RFCUBELATTICE_H
     
-#include <casa/Arrays/Matrix.h> 
-#include <lattices/Lattices/TempLattice.h> 
-#include <lattices/Lattices/LatticeIterator.h> 
+#include <casacore/casa/Arrays/Matrix.h> 
+#include <casacore/lattices/Lattices/TempLattice.h> 
+#include <casacore/lattices/Lattices/LatticeIterator.h> 
 #include <vector>
 
 namespace casa { //# NAMESPACE CASA - BEGIN

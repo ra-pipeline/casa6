@@ -17,23 +17,23 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <components/ComponentModels/FluxStdSrcs.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/BasicSL/String.h>
-#include <casa/System/Aipsrc.h>
-#include <measures/Measures/MDirection.h>
-#include <tables/TaQL/TableParse.h>
-#include <tables/Tables/ScalarColumn.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/System/Aipsrc.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/tables/TaQL/TableParse.h>
+#include <casacore/tables/Tables/ScalarColumn.h>
 #include <casatools/Config/State.h>
 
 // Handy for passing anonymous arrays to functions.
-#include <scimath/Mathematics/RigidVector.h>
+#include <casacore/scimath/Mathematics/RigidVector.h>
 #include <map>
 
 
@@ -160,15 +160,16 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
       String resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+tabName);
       if (resolvepath != "nrao/VLA/standards/"+tabName) {
           fcaldatapath = resolvepath;
-      } else if(!Aipsrc::findDir(fcaldatapath,"./"+tabName)) {
-          if(!Aipsrc::findDir(fcaldatapath, Aipsrc::aipsRoot()+"/data/nrao/VLA/standards/"+tabName)) {
-              //LogIO os(LogOrigin("FluxStdSrcs", "srcNameToEnum", WHERE));
-               os << LogIO::NORMAL
-                  << "No flux calibrator table: " <<  tabName
-                  << " ./ or in ~/data/nrao/VLA/standards/. Skip a cone search "
-                  << LogIO::POST;
-               return srcEnum;
-          }
+      }
+      else {
+          fcaldatapath = "./"+tabName;
+      }
+      if (!Table::isReadable(fcaldatapath)) {
+          os << LogIO::NORMAL
+             << "No flux calibrator table: " <<  tabName
+             << " in the current directory or in datapath/measurespath. Skip a cone search "
+             << LogIO::POST;
+          return srcEnum;
       }
       // input source coordinates (input dir must be in J2000)
       Quantum<Vector<Double> > radec = dir.getAngle();
@@ -182,7 +183,7 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
       os << LogIO::NORMAL
 	 << "Trying to determine source match by position..."
 	 << LogIO::POST;
-      Table tmpsubtab = tableCommand(taql);
+      Table tmpsubtab = tableCommand(taql).table();
       if(tmpsubtab.nrow()) {
 	  ScalarColumn<String> srcNameCol(tmpsubtab,"Name");
 	  String srcNameInTable = srcNameCol.getColumnCells(RefRows(0,0))[0];

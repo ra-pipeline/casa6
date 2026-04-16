@@ -16,7 +16,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -398,7 +398,10 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
         }
     }
     ThrowCc(
-        "Unknown keyword " + c
+        "Unknown keyword " + key + ". If you are trying to use a key name from "
+        "the imhead summary dictionary, note that some keys in "
+        "mode='put'/'get' are different from mode='summary'. Please see imhead "
+        "description in the CASA online documentation for complete details."
     );
     return ValueHolder();
 }

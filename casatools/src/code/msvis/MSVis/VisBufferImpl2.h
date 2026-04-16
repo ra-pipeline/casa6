@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,15 +27,15 @@
 #ifndef MSVIS_VISBUFFERIMPL2_H
 #define MSVIS_VISBUFFERIMPL2_H
 
-#include <casa/aips.h>
+#include <casacore/casa/aips.h>
 
 //#warning "Remove next line later"
 //#    include <msvis/MSVis/VisBuffer.h>
 
-#include <casa/Arrays/Cube.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/BasicSL/Complex.h>
+#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/BasicSL/Complex.h>
 #include <msvis/MSVis/VisBufferComponents2.h>
 #include <msvis/MSVis/VisBuffer2.h>
 

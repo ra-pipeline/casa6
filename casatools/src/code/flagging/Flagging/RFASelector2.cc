@@ -18,25 +18,24 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
-#include <casa/Exceptions/Error.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Arrays/MaskArrMath.h>
-#include <casa/Quanta/Quantum.h>
-#include <casa/Quanta/MVTime.h>
-#include <casa/Logging/LogIO.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/MaskArrMath.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/casa/Quanta/MVTime.h>
+#include <casacore/casa/Logging/LogIO.h>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <flagging/Flagging/RFASelector.h>
-#include <casa/stdio.h>
 
 #include <iomanip>
 #include <ostream>
@@ -135,7 +134,7 @@ void RFASelector::addString( String &str,const String &s1,const char *sep )
 Bool RFASelector::parseMinMax( Float &vmin,Float &vmax,const RecordInterface &spec,uInt f0 )
 {
     
-  vmin = -C::flt_max; vmax=C::flt_max;
+  vmin = -FLT_MAX; vmax=FLT_MAX;
 // Option 1: fields named min/max exist... so use them
   Bool named = false;
   if( spec.isDefined(RF_MIN) )
@@ -263,7 +262,7 @@ void RFASelector::parseClipField( const RecordInterface &spec,Bool clip )
       for( uInt i=0; i<spec.nfields(); i++ )
       {
         Vector<String> expr(1,spec.name(i));
-        Float vmin=-C::flt_max,vmax=C::flt_max;
+        Float vmin=-FLT_MAX,vmax=FLT_MAX;
         if( spec.dataType(i) == TpRecord )
         {
           uInt f0=0;
@@ -322,10 +321,10 @@ void RFASelector::addClipInfoDesc ( const Block<ClipInfo> &clip)
       ss = "average=0 ";
     }
 
-    if( clip[i].vmin != -C::flt_max )
+    if( clip[i].vmin != -FLT_MAX )
       sprintf(s1,"%g",clip[i].vmin + clip[i].offset);
 
-    if( clip[i].vmax != C::flt_max )
+    if( clip[i].vmax != FLT_MAX )
       sprintf(s2,"%g",clip[i].vmax + clip[i].offset);
 
     if( clip[i].clip )

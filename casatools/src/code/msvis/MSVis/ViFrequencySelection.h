@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,10 +28,10 @@
 #if ! defined (MSVIS_ViFrequencySelection_H_121116_1101)
 #define MSVIS_ViFrequencySelection_H_121116_1101
 
-#include <casa/aips.h>
-#include <casa/BasicSL.h>
-#include <casa/Arrays/Slicer.h>
-#include <measures/Measures/MFrequency.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicSL.h>
+#include <casacore/casa/Arrays/Slicer.h>
+#include <casacore/measures/Measures/MFrequency.h>
 
 #include <memory>
 #include <set>

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -33,7 +33,8 @@
 #include <synthesis/TransformMachines2/VLAIlluminationConvFunc.h>
 #include <synthesis/TransformMachines2/AWVisResampler.h>
 //#include <synthesis/MeasurementComponents/ConvolutionFunction.h>
-#include <synthesis/TransformMachines2/EVLAConvFunc.h>
+//#include <synthesis/TransformMachines2/EVLAConvFunc.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 #include <synthesis/TransformMachines2/VPSkyJones.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
@@ -41,30 +42,30 @@
 //#include <synthesis/MeasurementComponents/CFCache.h>
 #include <synthesis/TransformMachines2/Utils.h>
 
-#include <scimath/Mathematics/FFTServer.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
 //#include <msvis/MSVis/VisBuffer.h>
 
-#include <casa/Containers/Block.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Matrix.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Matrix.h>
 
-#include <scimath/Mathematics/ConvolveGridder.h>
-#include <lattices/Lattices/LatticeCache.h>
-#include <lattices/Lattices/ArrayLattice.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <measures/Measures/Measure.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MPosition.h>
-#include <images/Images/ImageInterface.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/scimath/Mathematics/ConvolveGridder.h>
+#include <casacore/lattices/Lattices/LatticeCache.h>
+#include <casacore/lattices/Lattices/ArrayLattice.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/measures/Measures/Measure.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MPosition.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 #include <synthesis/TransformMachines2/ATerm.h>
 #include <synthesis/TransformMachines2/VB2CFBMap.h>
 #include <synthesis/TransformMachines2/PointingOffsets.h>
 
-#include <casa/OS/Timer.h>
+#include <casacore/casa/OS/Timer.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
   
@@ -292,7 +293,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false,
 	     FTMachine::Type type=FTMachine::OBSERVED);
-    
+
+    virtual std::shared_ptr<std::complex<double>> getGridPtr(size_t& size) const override;
+    virtual std::shared_ptr<double> getSumWeightsPtr(size_t& size) const override;
+
     // Make the entire image using a ROVisIter
     // virtual void makeImage(FTMachine::Type,
     // 			   ROVisibilityIterator&,
@@ -311,6 +315,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Get the final weights image
     void getWeightImage(casacore::ImageInterface<casacore::Float>&, casacore::Matrix<casacore::Float>&);
+    //Put the weights image so that it is not calculated again
+    virtual void setWeightImage(casacore::ImageInterface<casacore::Float>& weightImage);
+    
     
     // Save and restore the AWProjectFT to and from a record
     casacore::Bool toRecord(casacore::RecordInterface& outRec,  casacore::Bool withImage=false);
@@ -366,26 +373,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // of FTM pointer and not on inheretance and and specialization
     // via overloading.
 
-    // virtual void normalizeImage(casacore::Lattice<casacore::Complex>& skyImage,
-    // 				const casacore::Matrix<casacore::Double>& sumOfWts,
-    // 				casacore::Lattice<casacore::Float>& sensitivityImage,
-    // 				casacore::Bool fftNorm=true);
-    // virtual void normalizeImage(casacore::Lattice<casacore::Complex>& skyImage,
-    // 				const casacore::Matrix<casacore::Double>& sumOfWts,
-    // 				casacore::Lattice<casacore::Float>& sensitivityImage,
-    // 				casacore::Lattice<casacore::Complex>& sensitivitySqImage,
-    // 				casacore::Bool fftNorm=true);
-    
     virtual casacore::ImageInterface<casacore::Float>& getSensitivityImage() {return *avgPB_p;}
     virtual casacore::Matrix<casacore::Double>& getSumOfWeights() {return sumWeight;};
     virtual casacore::Matrix<casacore::Double>& getSumOfCFWeights() {return sumCFWeight;};
 
     void makeConjPolMap(const vi::VisBuffer2& vb, const casacore::Vector<casacore::Int> cfPolMap, 
 			casacore::Vector<casacore::Int>& conjPolMap);
-    //    casacore::Vector<casacore::Int> makeConjPolMap(const VisBuffer& vb);
+
     void makeCFPolMap(const vi::VisBuffer2& vb, const casacore::Vector<casacore::Int>& cfstokes, 
 		      casacore::Vector<casacore::Int>& polM);
-    //    void reset() {vpSJ->reset();}
+
     void reset() {paChangeDetector.reset();}
 
     void setPAIncrement(const casacore::Quantity &computePAIncr, const casacore::Quantity &rotateOTFPAIncr);
@@ -426,11 +423,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   protected:
     
     casacore::Int nint(casacore::Double val) {return casacore::Int(floor(val+0.5));};
-    // Locate convolution functions on the disk
-    //    casacore::Int locateConvFunction(const casacore::Int Nw, const casacore::Float pa);
-    //    void cacheConvFunction(casacore::Int which, casacore::Array<casacore::Complex>& cf, casacore::CoordinateSystem& coord);
+
     // Find the convolution function
-    void findConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
+    virtual void findConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 			  const vi::VisBuffer2& vb);
     
     // Get the appropriate data pointer
@@ -438,7 +433,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     void ok();
     
-    void init();
+    virtual void init(const vi::VisBuffer2& vb);
     //    virtual void initPolInfo(const vi::VisBuffer2& vb);
     // Is this record on Grid? check both ends. This assumes that the
     // ends bracket the middle
@@ -461,8 +456,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Is this tiled?
     casacore::Bool isTiled;
     
-    // casacore::Array lattice
-    casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
+    // // casacore::Array lattice
+    // casacore::CountedPtr<casacore::Lattice<casacore::Complex> > arrayLattice;
     
     // Lattice. For non-tiled gridding, this will point to arrayLattice,
     //  whereas for tiled gridding, this points to the image
@@ -473,19 +468,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Useful IPositions
     casacore::IPosition centerLoc, offsetLoc;
     
-    // // Image Scaling and offset
-    // casacore::Vector<casacore::Double> uvScale, uvOffset;
-    
-   
     //    casacore::DirectionCoordinate directionCoord;
     casacore::MDirection::Convert* pointingToImage;
     
     // Grid/degrid zero spacing points?
     casacore::Bool usezero_p;
     
-    //    casacore::CountedPtr<ConvolutionFunction> telescopeConvFunc_p;
-    //    CFStore cfs_p, cfwts_p;
-    // casacore::Array<casacore::Complex> convFunc_p, convWeights_p;
     //
     // casacore::Vector to hold the support size info. for the convolution
     // functions pointed to by the elements of convFunctions_p.  The
@@ -498,7 +486,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // The average PB for sky image normalization
     //
     casacore::CountedPtr<casacore::ImageInterface<casacore::Float> > avgPB_p;
-    casacore::CountedPtr<casacore::ImageInterface<casacore::Complex> > avgPBSq_p;
     //
     // No. of vis. polarization planes used in making the user defined
     // casacore::Stokes images
@@ -512,8 +499,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Double sigma;
     casacore::Int Nant_p, doPointing;
     casacore::Bool doPBCorrection, makingPSF, conjBeams_p;
-    
-    //    casacore::CountedPtr<CFCache> cfCache_p;
+
     ParAngleChangeDetector paChangeDetector;
     casacore::Double rotateOTFPAIncr_p, computePAIncr_p;
 
@@ -528,9 +514,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     //----------------------------------------------------------------------
     //
-    virtual void normalizeAvgPB();
-    virtual void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& inImage,
-				casacore::ImageInterface<casacore::Float>& outImage);
+    // virtual void normalizeAvgPB();
+    // virtual void normalizeAvgPB(casacore::ImageInterface<casacore::Complex>& inImage,
+    // 				casacore::ImageInterface<casacore::Float>& outImage);
     virtual void resampleDataToGrid(casacore::Array<casacore::Complex>& griddedData, VBStore& vbs, 
 				    const vi::VisBuffer2& vb, casacore::Bool& dopsf);
     virtual void resampleDataToGrid(casacore::Array<casacore::DComplex>& griddedData, VBStore& vbs, 
@@ -538,7 +524,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void resampleGridToData(VBStore& vbs, casacore::Array<casacore::Complex>& griddedData,
 				    const vi::VisBuffer2& vb);
 
-    virtual void makeThGridCoords(VBStore& vbs, const casacore::Vector<casacore::Int>& gridShape);
     virtual void setupVBStore(VBStore& vbs,
 			      const vi::VisBuffer2& vb,
 			      const casacore::Matrix<casacore::Float>& imagingweight,
@@ -567,7 +552,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::CountedPtr<refim::FTMachine> self_p;
     casacore::CountedPtr<refim::VB2CFBMap> vb2CFBMap_p;
     casacore::CountedPtr<refim::PointingOffsets> po_p;
-
+    Bool wbAWP_p;
+    casacore::Double timemass_p, timegrid_p, timedegrid_p;
 #include "AWProjectFT.FORTRANSTUFF.INC"
   };
 } //# NAMESPACE CASA - END

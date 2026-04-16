@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,11 +29,14 @@
 #ifndef SYNTHESIS_STOKESIMAGEUTIL_H
 #define SYNTHESIS_STOKESIMAGEUTIL_H
 
-#include <casa/aips.h>
-#include <casa/BasicSL/Complex.h>
-#include <images/Images/ImageInterface.h>
-#include <casa/Quanta/Quantum.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
+#include <array>
+
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicSL/Complex.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -72,6 +75,18 @@ public:
     LINEAR,
     UNKNOWN=-1
   };
+
+  static const casacore::String & toString(PolRep polRep) {
+      static const std::array<const casacore::String,3> polRepName {"CIRCULAR", "LINEAR", "UNKOWN"};
+      switch(polRep) {
+      case PolRep::CIRCULAR:
+      case PolRep::LINEAR:
+          return polRepName[polRep];
+          break;
+      default:
+          return polRepName.back();
+      }
+  }
   // Make a Gaussian PSF
   //<group>
   static void MakeGaussianPSF(casacore::ImageInterface<casacore::Float>& psf, casacore::Vector<casacore::Float>& beam,

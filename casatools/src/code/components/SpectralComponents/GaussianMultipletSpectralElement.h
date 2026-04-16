@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,7 +29,7 @@
 #ifndef COMPONENTS_GAUSSIANMULTIPLETSPECTRALELEMENT_H
 #define COMPONENTS_GAUSSIANMULTIPLETSPECTRALELEMENT_H
 
-#include <casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Matrix.h>
 #include <components/SpectralComponents/CompiledSpectralElement.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN

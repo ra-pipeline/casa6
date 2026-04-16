@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,17 +29,17 @@
 
 #define USETABLES 1
 #include <synthesis/TransformMachines2/VLAIlluminationConvFunc.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/LinearCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/LinearCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
 #include <synthesis/TransformMachines2/Utils.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <images/Images/ImageRegrid.h>
-#include <images/Images/PagedImage.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/OS/File.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/images/Images/ImageRegrid.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/OS/File.h>
 #include <fstream>
 
 using namespace casacore;
@@ -214,8 +214,8 @@ namespace casa{
     xform = 0.0; xform.diagonal() = 1.0;     
     DirectionCoordinate dirCoords(MDirection::J2000,
 				  Projection(Projection::SIN),  
-				  135*C::pi/180.0, 60*C::pi/180.0,
-				  -1*C::pi/180.0, 1*C::pi/180,    
+				  135*M_PI/180.0, 60*M_PI/180.0,
+				  -1*M_PI/180.0, 1*M_PI/180,    
 				  xform,                          
 				  128, 128); 
     Vector<Bool> diraxes(2); diraxes=true;

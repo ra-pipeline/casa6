@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,8 +26,8 @@
 
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 
 #define PRTLEV 3
 
@@ -697,10 +697,10 @@ void AtmosCorruptor::initialize(const Int rxtype) {
     // conversion to Jy when divided by D1D2 for an M,
     // extra sqrt(2) for application to real & imag is applied as
     // senscoeff()=1/sqrt(2) for interferometer, and 1 for single dish
-    //    amp() = 4 * C::sqrt2 * 1.38062e-16 * 1e23 * 1e-4 /
+    //    amp() = 4 * M_SQRT2 * 1.38062e-16 * 1e23 * 1e-4 /
     amp() = 8 * 1.38062e-16 * 1e23 * 1e-4 /
       ( simpar.asFloat("antefficiency") *
-	simpar.asFloat("correfficiency") * C::pi );
+	simpar.asFloat("correfficiency") * M_PI );
     // or divided by D for a T
     os << LogIO::DEBUG1 << " noise ~ " << amp()*1000 << "*Tsys/D^2/sqrt(dnu dt)/Nant" << LogIO::POST;
   }

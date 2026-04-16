@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,24 +26,24 @@
 //# $Id: TwoSidedShape.cc 21292 2012-11-28 14:58:19Z gervandiepen $
 
 #include <components/ComponentModels/TwoSidedShape.h>
-#include <casa/iomanip.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Containers/Record.h>
-#include <casa/Containers/RecordFieldId.h>
-#include <casa/Containers/RecordInterface.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogOrigin.h>
-#include <casa/BasicSL/Constants.h>
-#include <casa/BasicMath/Math.h>
-#include <casa/Quanta/Quantum.h>
-#include <casa/Quanta/QuantumHolder.h>
-#include <casa/Quanta/MVAngle.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/Precision.h>
-#include <casa/BasicSL/String.h>
+#include <iomanip>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Containers/RecordFieldId.h>
+#include <casacore/casa/Containers/RecordInterface.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/casa/Quanta/QuantumHolder.h>
+#include <casacore/casa/Quanta/MVAngle.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/Precision.h>
+#include <casacore/casa/BasicSL/String.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -179,7 +179,7 @@ uInt TwoSidedShape::nParameters() const {
 void TwoSidedShape::setParameters(const Vector<Double>& newParms) {
   DebugAssert(newParms.nelements() == nParameters(), AipsError);
   DebugAssert(newParms(0) >= newParms(1), AipsError);
-  DebugAssert(abs(newParms(2)) <= C::_2pi, AipsError);
+  DebugAssert(abs(newParms(2)) <= (2.0*M_PI), AipsError);
   setWidthInRad(newParms(0), newParms(1), newParms(2));
   DebugAssert(ok(), AipsError);
 }
@@ -246,7 +246,7 @@ Bool TwoSidedShape::fromRecord(String& errorMessage,
 //   // near function was added here and in the setMinorAxis function to fix
 //   // defect AOCso00071
   if (majorAxisInRad < minorAxisInRad && 
-      !near(minorAxisInRad, minorAxisInRad, 2*C::dbl_epsilon)) {
+      !near(minorAxisInRad, minorAxisInRad, 2*DBL_EPSILON)) {
     errorMessage += "The major axis cannot be smaller than the minor axis\n";
     return false;
   }
@@ -498,7 +498,7 @@ Vector<Double> TwoSidedShape::toPixel (const DirectionCoordinate& dirCoord)  con
 // below could be much smarter/faster with a binary search.
 
    Quantum<Double> minorWorld = minorAxis();
-   Quantum<Double> paMinor = paMajor + Quantum<Double>(C::pi/2.0, Unit("rad"));
+   Quantum<Double> paMinor = paMajor + Quantum<Double>(M_PI/2.0, Unit("rad"));
    minorWorld.scale(0.5);
 //
    Double dX = sin(pa.radian());
@@ -561,10 +561,10 @@ Bool TwoSidedShape::fromPixel (const Vector<Double>& parameters,
    ComponentShape::fromPixel (pixelCen, dirCoord);
 // Shape.  First put x/y p.a. into +y -> -x system
 
-   Double pa0 = parameters(4) - C::pi_2; 
+   Double pa0 = parameters(4) - M_PI_2; 
    MDirection tipMajor = directionFromCartesian (parameters(2), pa0, dirCoord, pixelCen);
 //
-   pa0 += C::pi_2;                      // minor axis position angle
+   pa0 += M_PI_2;                      // minor axis position angle
    MDirection tipMinor = directionFromCartesian (parameters(3), pa0, dirCoord, pixelCen);
 
 // Find tip directions
@@ -575,8 +575,8 @@ Bool TwoSidedShape::fromPixel (const Vector<Double>& parameters,
 
 // Separations
 
-   Double tmp1 = 2 * mvdRef.separation(mvdMajor) * 3600 * 180.0 / C::pi;
-   Double tmp2 = 2 * mvdRef.separation(mvdMinor) * 3600 * 180.0 / C::pi;
+   Double tmp1 = 2 * mvdRef.separation(mvdMajor) * 3600 * 180.0 / M_PI;
+   Double tmp2 = 2 * mvdRef.separation(mvdMinor) * 3600 * 180.0 / M_PI;
 
    Quantity majorAxis(max(tmp1,tmp2), Unit("arcsec"));
    Quantity minorAxis(min(tmp1,tmp2), Unit("arcsec"));
@@ -696,7 +696,7 @@ String TwoSidedShape::sizeToString(
 	uInt precision2 = precisionForValueErrorPairs(paVec, Vector<Double>(0));
 
 	ostringstream summary;
-	summary << std::fixed << setprecision(precision1);
+	summary << std::fixed << std::setprecision(precision1);
 	summary << "       --- major axis FWHM:     " << major.getValue();
 	if (includeUncertainties) {
 		if (majorErr.getValue() == 0) {
@@ -723,7 +723,7 @@ String TwoSidedShape::sizeToString(
 	else {
 		summary << " " << prefUnits << endl;
 	}
-	summary << setprecision(precision2);
+	summary << std::setprecision(precision2);
 	summary << "       --- position angle: " << pa;
 	if (includeUncertainties) {
 		if (dpa == 0) {

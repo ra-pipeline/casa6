@@ -3,7 +3,6 @@ import csv
 import json
 import os
 import re
-from socket import timeout as socket_timeout
 import ssl
 import string
 from time import sleep
@@ -115,7 +114,7 @@ class ASDMParamsGenerator():
         if re.match(pattern, basename):
             return basename.replace('___', '://').replace('_', '/').replace('.ms', '')
         else:
-            raise RuntimeError('MS name is not appropriate for DB query: {}'.format(basename))
+            raise RuntimeError(f'MS name is not appropriate for DB query: {basename}')
 
 
 class InterpolationParamsGenerator():
@@ -340,7 +339,7 @@ class MeanElevation():
         """Get elevations aveage."""
         stateid = cls._get_stateid(vis)
         science_dd = cls._get_science_dd(vis)
-        rows = cls._query_rows(vis, science_dd, stateid, antenna_id)
+        rows = cls._query_rows(vis, science_dd, stateid.tolist(), antenna_id)
 
         return cls._calc_elevation_mean(rows, vis)
 
@@ -499,18 +498,18 @@ class JyPerKDatabaseClient():
                 body = resp.read()
                 return {'status': 'Success', 'err_msg': None, 'body': body}
         except HTTPError as e:  # 4xx, 5xx
-            msg = 'Failed to load URL: {0}\n'.format(url) \
-                + 'Error Message: HTTPError(code={0}, Reason="{1}")\n'.format(e.code, e.reason)
+            msg = f'Failed to load URL: {url}\n' \
+                + f'Error Message: HTTPError(code={e.code}, Reason="{e.reason}")\n'
             casalog.post(msg)
             return {'status': 'HTTPError', 'err_msg': msg}
         except URLError as e:  # not connect
-            msg = 'Failed to load URL: {0}\n'.format(url) \
-                + 'Error Message: URLError(Reason="{0}")\n'.format(e.reason)
+            msg = f'Failed to load URL: {url}\n' \
+                + f'Error Message: URLError(Reason="{e.reason}")\n'
             casalog.post(msg)
             return {'status': 'URLError', 'err_msg': msg}
-        except socket_timeout as e:  # not connect
-            msg = 'Failed to load URL: {0}\n'.format(url) \
-                + 'Error Message: URLError(Reason="{0}")\n'.format(e)
+        except TimeoutError as e:  # not connect
+            msg = f'Failed to load URL: {url}\n' \
+                + f'Error Message: URLError(Reason="{e}")\n'
             casalog.post(msg)
             return {'status': 'URLError', 'err_msg': msg}
 
@@ -537,7 +536,7 @@ class JyPerKDatabaseClient():
             return json.loads(response)
 
         except json.JSONDecodeError as e:
-            msg = 'Failed to get a Jy/K factor from DB: JSON Syntax error. {}'.format(e)
+            msg = f'Failed to get Jy/K factors from DB: JSON Syntax error. {e}'
             casalog.post(msg)
             raise RuntimeError(msg)
 
@@ -545,13 +544,20 @@ class JyPerKDatabaseClient():
         """Check if 'success' of retval dict is True.
 
         This method only checks if the api was able to complete the process successfully or not.
-        It is expected that 'success' will be False as a response, so the mothod does not raise
-        RuntimeError. If the 'success' is False, the *Transelator classes will reject the factor
-        value.
+        It is expected that 'success' will be False as a response in case if query was successful
+        but response contains nothing due to any error in the server. In that case, this method
+        raises RuntimeError to propagate server side error to the user.
+
+        Arguments:
+            retval: dictionary translated from JSON response from the server
+
+        Raises:
+            RuntimeError: response contains nothing due to any error in the server
         """
         if not retval['success']:
-            msg = 'Failed to get a Jy/K factor from DB: {}'.format(retval['error'])
-            casalog.post(msg)
+            msg = f'Failed to get Jy/K factors from DB: {retval["error"]}'
+            casalog.post(msg, priority='ERROR')
+            raise RuntimeError(msg)
 
 
 class Translator():

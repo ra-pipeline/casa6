@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,22 +28,22 @@
 
 #include <msvis/MSVis/VisBuffer.h>
 
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/MaskArrMath.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Arrays/ArrayIter.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/MaskArrMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/ArrayIter.h>
 //#include <scimath/Mathematics/MatrixMathLA.h>
-#include <casa/BasicSL/String.h>
-#include <casa/BasicMath/Math.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/OS/Memory.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/OS/Memory.h>
+#include <casacore/casa/OS/Path.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 
 #define VCS2_PRTLEV 0
 
@@ -1027,7 +1027,7 @@ void VisCalSolver2::optStepSize2() {
        << optfactor << " "
        << x2 << " "
        << "(" << min(amplitude(lastPar())) << ") "
-       << max(amplitude(dpar())/amplitude(lastPar()))*180.0/C::pi << " ";
+       << max(amplitude(dpar())/amplitude(lastPar()))*180.0/M_PI << " ";
   */
 
 
@@ -1041,7 +1041,7 @@ void VisCalSolver2::optStepSize2() {
     dpar()*=Complex(optfactor);
 
   /*
-  cout << max(amplitude(dpar())/amplitude(lastPar()))*180.0/C::pi
+  cout << max(amplitude(dpar())/amplitude(lastPar()))*180.0/M_PI
        << endl;
   */
 }

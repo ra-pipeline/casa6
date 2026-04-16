@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,17 +26,17 @@
 //#
 //# $Id$
 
-#include <casa/Quanta/UnitMap.h>
-#include <casa/Quanta/MVTime.h>
-#include <casa/Quanta/UnitVal.h>
-#include <casa/Containers/Block.h>
-#include <casa/Containers/Record.h>
-#include <casa/Arrays/Array.h>
-#include <casa/OS/HostInfo.h>
-#include <casa/sstream.h>
+#include <casacore/casa/Quanta/UnitMap.h>
+#include <casacore/casa/Quanta/MVTime.h>
+#include <casacore/casa/Quanta/UnitVal.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <sstream>
 
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <images/Images/ImageInterface.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/images/Images/ImageInterface.h>
 
 #include <synthesis/TransformMachines/StokesImageUtil.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
@@ -48,11 +48,11 @@
 #include <synthesis/TransformMachines/AWVisResampler.h>
 #include <synthesis/TransformMachines/VBStore.h>
 
-#include <scimath/Mathematics/FFTServer.h>
-#include <scimath/Mathematics/MathFunc.h>
-#include <measures/Measures/MeasTable.h>
-#include <casa/iostream.h>
-#include <casa/OS/Timer.h>
+#include <casacore/scimath/Mathematics/FFTServer.h>
+#include <casacore/scimath/Mathematics/MathFunc.h>
+#include <casacore/measures/Measures/MeasTable.h>
+#include <iostream>
+#include <casacore/casa/OS/Timer.h>
 
 #include <synthesis/TransformMachines/ATerm.h>
 #include <synthesis/TransformMachines/NoOpATerm.h>
@@ -625,7 +625,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Double LST   = LAST.get(Day).getValue();
     Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*M_PI;// Convert to Raidan
     
     Double HA0;
     HA0 = LST - RA0;
@@ -751,7 +751,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Double LST   = LAST.get(Day).getValue();
     Double SDec0 = sin(Dec0), CDec0=cos(Dec0);
     LST -= floor(LST); // Extract the fractional day
-    LST *= 2*C::pi;// Convert to Raidan
+    LST *= 2*M_PI;// Convert to Raidan
     
     Double HA0;
     HA0 = LST - RA0;
@@ -1439,7 +1439,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Float centerX=nx/2;
     for (Int ix=0;ix<nx;ix++) 
       {
-	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+	Float x=M_PI*Float(ix-centerX)/(Float(nx)*Float(convSampling));
 	if(ix==centerX) sincConv(ix)=1.0;
 	else            sincConv(ix)=sin(x)/x;
       }
@@ -3030,7 +3030,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //   Float centerX=nx/2;
   //   for (Int ix=0;ix<nx;ix++) 
   //     {
-  // 	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+  // 	Float x=M_PI*Float(ix-centerX)/(Float(nx)*Float(convSampling));
   // 	if(ix==centerX) sincConv(ix)=1.0;
   // 	else 	    sincConv(ix)=sin(x)/x;
   //     }
@@ -3110,7 +3110,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //   Float centerX=nx/2;
   //   for (Int ix=0;ix<nx;ix++) 
   //     {
-  // 	Float x=C::pi*Float(ix-centerX)/(Float(nx)*Float(convSampling));
+  // 	Float x=M_PI*Float(ix-centerX)/(Float(nx)*Float(convSampling));
   // 	if(ix==centerX) sincConv(ix)=1.0;
   // 	else 	    sincConv(ix)=sin(x)/x;
   //     }

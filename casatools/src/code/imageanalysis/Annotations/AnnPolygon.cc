@@ -7,7 +7,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -16,10 +16,10 @@
 
 #include <imageanalysis/Annotations/AnnPolygon.h>
 
-#include <casa/Quanta/QMath.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <images/Regions/WCPolygon.h>
-#include <scimath/Mathematics/Geometry.h>
+#include <casacore/casa/Quanta/QMath.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/images/Regions/WCPolygon.h>
+#include <casacore/scimath/Mathematics/Geometry.h>
 
 using namespace casacore;
 namespace casa {
@@ -297,8 +297,8 @@ void AnnPolygon::_initCenterRectCorners(
 		widthx.getUnit() == "pix"
 		&& ! getCsys().directionCoordinate().hasSquarePixels()
 		&& (
-			! casacore::near(fmod(positionAngle.getValue("rad"), C::pi), 0.0)
-			&& ! casacore::near(fmod(fabs(positionAngle.getValue("rad")), C::pi), C::pi_2)
+			! casacore::near(fmod(positionAngle.getValue("rad"), M_PI), 0.0)
+			&& ! casacore::near(fmod(fabs(positionAngle.getValue("rad")), M_PI), M_PI_2)
 		),
 		"When pixels are not square and units are expressed in "
 		"pixels, position angle must be zero"

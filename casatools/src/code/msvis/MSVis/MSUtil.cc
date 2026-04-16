@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,14 +25,14 @@
 //#
 //#
 //# $Id$
-#include <casa/Utilities/Sort.h>
-#include <measures/Measures/MeasTable.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <ms/MSSel/MSSpwIndex.h>
-#include <ms/MSSel/MSDataDescIndex.h>
+#include <casacore/casa/Utilities/Sort.h>
+#include <casacore/measures/Measures/MeasTable.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MSSel/MSSpwIndex.h>
+#include <casacore/ms/MSSel/MSDataDescIndex.h>
 #include <msvis/MSVis/MSUtil.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/OS/Path.h>
 #include <casacore/casa/Utilities/GenSort.h>
 #include <iomanip>
 using namespace casacore;
@@ -99,7 +99,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Double freqStartMin=freqStart;
     if(freqframe != obsMFreqType){
       freqEndMax=0.0;
-      freqStartMin=C::dbl_max;
+      freqStartMin=DBL_MAX;
     }
     for (uInt j=0; j< nTimes; ++j){
       if(fldId(uniqIndx[j]) ==fieldId){
@@ -191,7 +191,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MDoppler toSource;
     setupSourceObsVelSystem(ephemtab, ms, fieldId, toSource, toObs,frame);
     Double  freqEndMax=0.0;
-    Double freqStartMin=C::dbl_max;
+    Double freqStartMin=DBL_MAX;
     
     for (uInt j=0; j< nTimes; ++j){
       if(fldId(uniqIndx[j]) ==fieldId){
@@ -446,7 +446,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Double freqStartMin=freqStart-0.5*fabs(freqStep);
     if(freqframe != obsMFreqType){
       freqEndMax=0.0;
-      freqStartMin=C::dbl_max;
+      freqStartMin=DBL_MAX;
     }
     for (uInt j=0; j< nTimes; ++j) {
         if(anyEQ(dataDescSel, ddId(elindx[uniqIndx[j]]))){
@@ -520,7 +520,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				  const Vector<Int>&  fieldIds, const Bool fromEdge, const Bool useFieldsInMS){
     
     Bool retval=False;
-    freqStart=C::dbl_max;
+    freqStart=DBL_MAX;
     freqEnd=0.0;
     Vector<Double> t;
     ScalarColumn<Double> (ms,MS::columnName(MS::TIME)).getColumn(t);
@@ -574,7 +574,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 						
     for (uInt ispw =0 ; ispw < spw.nelements() ; ++ispw){
 		if(nchan[ispw]>0 && start[ispw] >-1){
-      Double freqStartObs=C::dbl_max;
+      Double freqStartObs=DBL_MAX;
       Double freqEndObs=0.0;
       Vector<Double> chanfreq=spwCol.chanFreq()(spw[ispw]);
       Vector<Double> chanwid=spwCol.chanWidth()(spw[ispw]);
@@ -691,7 +691,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     
     Bool retval=False;
-    freqStart=C::dbl_max;
+    freqStart=DBL_MAX;
     freqEnd=0.0;
     Vector<Double> t;
     ScalarColumn<Double> (ms,MS::columnName(MS::TIME)).getColumn(t);
@@ -756,7 +756,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     for (uInt ispw =0 ; ispw < spw.nelements() ; ++ispw){
       if(nchan[ispw]>0 && start[ispw] >-1){
-	Double freqStartObs=C::dbl_max;
+	Double freqStartObs=DBL_MAX;
 	Double freqEndObs=0.0;
 	Vector<Double> chanfreq=spwCol.chanFreq()(spw[ispw]);
 	Vector<Double> chanwid=spwCol.chanWidth()(spw[ispw]);

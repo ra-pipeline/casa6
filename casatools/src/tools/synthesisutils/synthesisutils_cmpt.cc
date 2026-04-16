@@ -8,14 +8,14 @@
  ***/
 
 #include <iostream>
-#include <casa/Exceptions/Error.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Containers/Record.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Logging/LogIO.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Logging/LogIO.h>
 
-#include <casa/OS/Directory.h>
-#include <images/Images/PagedImage.h>
+#include <casacore/casa/OS/Directory.h>
+#include <casacore/images/Images/PagedImage.h>
 
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
 
@@ -332,6 +332,86 @@ synthesisutils::~synthesisutils()
   try
     {
       rstat = SynthesisUtilMethods::fitPsfBeam(imagename, nterms, psfcutoff);
+    }
+  catch  (AipsError x)
+    {
+      RETHROW(x);
+    }
+
+  return rstat;
+}
+
+
+  bool  synthesisutils::taylor_coeffs_to_cube(const string& cubename, 
+					      const string& mtname,
+					      const long nterms, 
+					      const string& reffreq)
+{
+   int rstat(false);
+
+  try
+    {
+      rstat = SynthesisUtilMethods::taylorCoeffsToCube(cubename, mtname, nterms, reffreq);
+    }
+  catch  (AipsError x)
+    {
+      RETHROW(x);
+    }
+
+  return rstat;
+}
+
+
+  bool  synthesisutils::cube_to_taylor_sum(const string& cubename, 
+					      const string& mtname,
+					      const long nterms, 
+					   const string& reffreq,
+					   const long imtype,
+					   const float pblimit)
+{
+   int rstat(false);
+
+  try
+    {
+      rstat = SynthesisUtilMethods::cubeToTaylorSum(cubename, mtname, nterms, reffreq,imtype,pblimit);
+    }
+  catch  (AipsError x)
+    {
+      RETHROW(x);
+    }
+
+  return rstat;
+}
+
+
+  bool  synthesisutils::remove_freq_dep_pb(const string& cubename, 
+					   const string& mtname,
+					   const float pblimit)
+{
+   int rstat(false);
+
+  try
+    {
+      rstat = SynthesisUtilMethods::removeFreqDepPB(cubename, mtname, pblimit);
+    }
+  catch  (AipsError x)
+    {
+      RETHROW(x);
+    }
+
+  return rstat;
+}
+
+
+  bool  synthesisutils::apply_freq_dep_pb(const string& cubename, 
+					   const string& mtname,
+					   const float pblimit)
+{
+   int rstat(false);
+
+  try
+    {
+      rstat = SynthesisUtilMethods::applyFreqDepPB(cubename, mtname, pblimit);
     }
   catch  (AipsError x)
     {

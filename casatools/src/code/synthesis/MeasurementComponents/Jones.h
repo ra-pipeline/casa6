@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,10 +28,10 @@
 #ifndef SYNTHESIS_JONES_H
 #define SYNTHESIS_JONES_H
 
-#include <casa/aips.h>
-#include <casa/BasicSL/Complex.h>
-#include <casa/iostream.h>
-#include <casa/Exceptions/Error.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicSL/Complex.h>
+#include <iostream>
+#include <casacore/casa/Exceptions/Error.h>
 //#include <synthesis/MeasurementComponents/Mueller.h>
 #include <synthesis/MeasurementComponents/VisVector.h>
 

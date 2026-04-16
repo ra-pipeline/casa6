@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -30,15 +30,15 @@
 
 #include <components/ComponentModels/FluxStandard.h>
 #include <components/ComponentModels/FluxStdSrcs.h>
-#include <casa/BasicSL/String.h>
-#include <casa/OS/Path.h>
-#include <measures/Measures/MDirection.h>
-#include <tables/Tables/Table.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/OS/Path.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/tables/Tables/Table.h>
 
 //# Handy for passing anonymous arrays to functions.
-#include <scimath/Mathematics/RigidVector.h>
+#include <casacore/scimath/Mathematics/RigidVector.h>
 
-#include <scimath/Functionals/Interpolate1D.h>
+#include <casacore/scimath/Functionals/Interpolate1D.h>
 #include <map>
 
 

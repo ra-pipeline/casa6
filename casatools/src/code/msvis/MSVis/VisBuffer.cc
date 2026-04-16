@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,19 +28,18 @@
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBufferAsyncWrapper.h>
-#include <msvis/MSVis/UtilJ.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Arrays/MaskArrMath.h>
-#include <casa/Arrays/ArrayUtil.h>
-#include <casa/OS/Path.h>
-#include <components/ComponentModels/ComponentList.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/GenSort.h>
-#include <casa/OS/Timer.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <ms/MeasurementSets/MSIter.h>
+#include <stdcasa/UtilJ.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/MaskArrMath.h>
+#include <casacore/casa/Arrays/ArrayUtil.h>
+#include <casacore/casa/OS/Path.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/GenSort.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <casacore/ms/MeasurementSets/MSIter.h>
 
 #define CheckVisIter() checkVisIter (__func__, __FILE__, __LINE__)
 #define CheckVisIter1(s) checkVisIter (__func__, __FILE__, __LINE__,s)
@@ -1455,7 +1454,7 @@ void VisBuffer::phaseCenterShift(const Vector<Double>& phase)
 
   for (Int irow = 0; irow < nRow(); ++irow){
 
-    udx = phase(irow) * -2.0 * C::pi/C::c; // in radian/Hz
+    udx = phase(irow) * -2.0 * M_PI/C::c; // in radian/Hz
 
     for (Int ichn = 0; ichn < nChannel(); ++ichn) {
       // Calculate the Complex factor for this row and channel
@@ -1493,8 +1492,8 @@ void VisBuffer::phaseCenterShift(Double dx, Double dy)
   }
 
   // Offsets in radians (input is arcsec)
-  dx *= (C::pi / 180.0 / 3600.0);
-  dy *= (C::pi / 180.0 / 3600.0);
+  dx *= (M_PI / 180.0 / 3600.0);
+  dy *= (M_PI / 180.0 / 3600.0);
 
   // Extra path as fraction of U and V
   Vector<Double> udx;

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,25 +27,25 @@
 
 #include <components/ComponentModels/DiskShape.h>
 #include <components/ComponentModels/Flux.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/VectorIter.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogOrigin.h>
-#include <casa/BasicSL/Constants.h>
-#include <casa/BasicMath/Math.h>
-#include <measures/Measures/MCDirection.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MeasConvert.h>
-#include <measures/Measures/MeasRef.h>
-#include <casa/Quanta/MVAngle.h>
-#include <casa/Quanta/MVDirection.h>
-#include <casa/Quanta/Quantum.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/BasicSL/String.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/VectorIter.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogOrigin.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/measures/Measures/MCDirection.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MeasConvert.h>
+#include <casacore/measures/Measures/MeasRef.h>
+#include <casacore/casa/Quanta/MVAngle.h>
+#include <casacore/casa/Quanta/MVDirection.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/BasicSL/String.h>
 #include <cmath>
 
 using namespace casacore;
@@ -212,7 +212,7 @@ DComplex DiskShape::visibility(const Vector<Double>& uvw,
   if (!nearAbs(_pa, 0.0)) {
     _rotateVis(u, v, cos(_pa), sin(_pa));
   }
-  return DComplex(_calcVis(u, v, C::pi * frequency/C::c), 0.0);
+  return DComplex(_calcVis(u, v, M_PI * frequency/C::c), 0.0);
 }
 
 void DiskShape::visibility(Matrix<DComplex>& scale,
@@ -245,7 +245,7 @@ void DiskShape::visibility(Vector<DComplex>& scale,
     spa = sin(_pa);
   }
 
-  const Double factor = C::pi * frequency/C::c;
+  const Double factor = M_PI * frequency/C::c;
   Double u, v;
   for (uInt i = 0; i < nSamples; i++) {
     u = uvw(0, i);
@@ -295,7 +295,7 @@ Bool DiskShape::ok() const {
            << LogIO::POST;
     return false;
   }
-  if (!near(_recipArea, 1.0/_area(), 2*C::dbl_epsilon)) {
+  if (!near(_recipArea, 1.0/_area(), 2*DBL_EPSILON)) {
     LogIO logErr(LogOrigin("DiskCompRep", "ok()"));
     logErr << LogIO::SEVERE << "The disk shape does not have"
        << " unit area"
@@ -324,7 +324,7 @@ void DiskShape::_rotateVis(Double& u, Double& v,
 }
 
 Double DiskShape::_area() const {
-    return C::pi_4 * _majorAxis * _minorAxis; 
+    return M_PI_4 * _majorAxis * _minorAxis; 
 }
 
 Double DiskShape::_calcSample(const MDirection::MVType& compDirValue, 

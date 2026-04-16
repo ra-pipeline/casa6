@@ -18,7 +18,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,31 +27,31 @@
 //# $Id$
 
 
-#include <casa/Containers/Record.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/iostream.h>
-#include <tables/Tables/ScalarColumn.h>
-#include <tables/Tables/ScaColDesc.h>
-#include <tables/Tables/ScaRecordColDesc.h>
-#include <tables/Tables/Table.h>
-#include <tables/Tables/SetupNewTab.h>
-#include <tables/TaQL/TableParse.h>
-#include <tables/Tables/TableDesc.h>
-#include <casa/Quanta/QuantumHolder.h>
-#include <casa/Quanta/Quantum.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MeasureHolder.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <iostream>
+#include <casacore/tables/Tables/ScalarColumn.h>
+#include <casacore/tables/Tables/ScaColDesc.h>
+#include <casacore/tables/Tables/ScaRecordColDesc.h>
+#include <casacore/tables/Tables/Table.h>
+#include <casacore/tables/Tables/SetupNewTab.h>
+#include <casacore/tables/TaQL/TableParse.h>
+#include <casacore/tables/Tables/TableDesc.h>
+#include <casacore/casa/Quanta/QuantumHolder.h>
+#include <casacore/casa/Quanta/Quantum.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MeasureHolder.h>
 #include <synthesis/MeasurementEquations/VPManager.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <synthesis/TransformMachines/PBMath.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
 #include <synthesis/TransformMachines/ALMACalcIlluminationConvFunc.h>
-#include <casa/Logging.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/OS/Directory.h>
-#include <images/Images/PagedImage.h>
+#include <casacore/casa/Logging.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/OS/Directory.h>
+#include <casacore/images/Images/PagedImage.h>
 #include <unistd.h>
 
 using namespace casacore;
@@ -1367,8 +1367,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  DirectionCoordinate dirCoords(MDirection::AZELGEO,                  
 						Projection(Projection::SIN),        
 						0.0, 0.0,
-						-0.5*C::pi/180.0/3600.0 * 5E11/refFreqHz, 
-						0.5*C::pi/180.0/3600.0 * 5E11/refFreqHz,        
+						-0.5*M_PI/180.0/3600.0 * 5E11/refFreqHz, 
+						0.5*M_PI/180.0/3600.0 * 5E11/refFreqHz,        
 						xform,                              
 						128., 128.);  // 256/2.
 		  Vector<String> units(2); 
@@ -1609,10 +1609,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     } // end for k
 
     if(rval){
-      unique_out_rec_list=recList;
+      unique_out_rec_list=Vector<Record>(recList);
       beam_index.resize(beamIndex.size());
       for(uInt i=0; i<beamIndex.size(); i++){
-	beam_index[i] = beamIndex[i];
+        beam_index[i] = Vector<uInt>(beamIndex[i]);
       }
     }
 

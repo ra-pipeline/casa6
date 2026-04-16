@@ -11,14 +11,14 @@
 //#include <casa/Arrays/ArrayUtil.h>
 //#include <casa/Arrays/MaskArrMath.h>
 //#include <casa/Arrays/MaskedArray.h>
-#include <casa/OS/Path.h>
-#include <casa/OS/Timer.h>
-#include <casa/Utilities.h>
-#include <casa/aipstype.h>
+#include <casacore/casa/OS/Path.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Utilities.h>
+#include <casacore/casa/aipstype.h>
 #include <typeinfo>
 #include <components/ComponentModels/ComponentList.h>
-#include <ms/MeasurementSets/MSColumns.h>
-#include <msvis/MSVis/UtilJ.h>
+#include <casacore/ms/MeasurementSets/MSColumns.h>
+#include <stdcasa/UtilJ.h>
 #include <msvis/MSVis/VisBufferAsyncWrapper2.h>
 #include <msvis/MSVis/VisBufferComponents2.h>
 #include <msvis/MSVis/VisBufferComponents2.h>
@@ -28,7 +28,6 @@
 #include <msvis/MSVis/Vbi2MsRow.h>
 #include <msvis/MSVis/VisModelDataI.h>
 #include <msvis/MSVis/VisBufferImpl2Internal.h>
-#include <msvis/MSVis/UtilJ.h>
 
 
 #define CheckVisIter() checkVisIter (__func__, __FILE__, __LINE__)
@@ -937,7 +936,7 @@ VisBufferImpl2::phaseCenterShift(const Vector<Double>& phase)
 	Double ph, udx;
 	for (rownr_t row_idx = 0; row_idx < nRows(); ++row_idx)
 	{
-		udx = phase(row_idx) * -2.0 * C::pi / C::c; // in radian/Hz
+		udx = phase(row_idx) * -2.0 * M_PI / C::c; // in radian/Hz
 
 		for (Int chan_idx = 0; chan_idx < nChannels(); ++chan_idx)
 		{
@@ -976,8 +975,8 @@ void
 VisBufferImpl2::phaseCenterShift(Double dx, Double dy)
 {
 	// Offsets in radians (input is arcsec)
-	dx *= (C::pi / 180.0 / 3600.0);
-	dy *= (C::pi / 180.0 / 3600.0);
+	dx *= (M_PI / 180.0 / 3600.0);
+	dy *= (M_PI / 180.0 / 3600.0);
 
 	// Extra path as fraction of U and V
 	Vector<Double> udx;

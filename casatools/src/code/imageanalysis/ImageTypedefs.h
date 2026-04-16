@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,9 +27,9 @@
 #ifndef IMAGETYPEDEFS_H_
 #define IMAGETYPEDEFS_H_
 
-#include <casa/aipstype.h>
-#include <casa/BasicSL/Complexfwd.h>
-#include <casa/Utilities/CountedPtr.h>
+#include <casacore/casa/aipstype.h>
+#include <casacore/casa/BasicSL/Complexfwd.h>
+#include <casacore/casa/Utilities/CountedPtr.h>
 
 #define SPIIT std::shared_ptr<casacore::ImageInterface<T>>
 #define SPCIIT std::shared_ptr<const casacore::ImageInterface<T>>

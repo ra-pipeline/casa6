@@ -17,7 +17,7 @@
 //# 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,41 +25,38 @@
 //#
 //# $Id$
 
-#include <casa/Exceptions/Error.h>
-#include <casa/iostream.h>
-#include <casa/sstream.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <iostream>
+#include <sstream>
 
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
 
 
-#include <casa/Logging.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
-#include <casa/System/ProgressMeter.h>
+#include <casacore/casa/Logging.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/System/ProgressMeter.h>
 
-#include <casa/OS/DirectoryIterator.h>
-#include <casa/OS/File.h>
-#include <casa/OS/HostInfo.h>
-#include <casa/OS/Path.h>
+#include <casacore/casa/OS/DirectoryIterator.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <casacore/casa/OS/Path.h>
 //#include <casa/OS/Memory.h>
 
-#include <lattices/LRegions/LCBox.h>
+#include <casacore/lattices/LRegions/LCBox.h>
 
-#include <measures/Measures/MeasTable.h>
+#include <casacore/measures/Measures/MeasTable.h>
 
-#include <ms/MeasurementSets/MSHistoryHandler.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <ms/MSSel/MSSelection.h>
+#include <casacore/ms/MeasurementSets/MSHistoryHandler.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MSSel/MSSelection.h>
 
-#include <tables/Tables/TableUtil.h>
+#include <casacore/tables/Tables/TableUtil.h>
 
-#if ! defined(CASATOOLS)
-#include <synthesis/ImagerObjects/SIIterBot.h>
-#endif
 #include <synthesis/ImagerObjects/SynthesisImager.h>
 
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
@@ -85,10 +82,6 @@
 #include <synthesis/TransformMachines/AWConvFuncEPJones.h>
 #include <synthesis/TransformMachines/NoOpATerm.h>
 
-#if ! defined(CASATOOLS)
-#include <casadbus/viewer/ViewerProxy.h>
-#include <casadbus/plotserver/PlotServerProxy.h>
-#endif
 #include <casacore/casa/Utilities/Regex.h>
 #include <casacore/casa/OS/Directory.h>
 
@@ -982,7 +975,7 @@ bool SynthesisImager::unlockImages()
     //else {cout << "No lastcycle" << endl;}
 
     os << "----------------------------------------------------------- Run ";
-    if (lastcycle) os << "(Last) " ;
+    //if (lastcycle) os << "(Last) " ;
     os << "Major Cycle " << nMajorCycles << " -------------------------------------" << LogIO::POST;
 
     try
@@ -1304,106 +1297,136 @@ bool SynthesisImager::unlockImages()
       }
     return true;
   }
-  
-  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  
-  
-  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  ////    Internal Functions start here.  These are not visible to the tool layer.
-  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  /////////////
-  ////////////This should be called  at each defineimage
-  CountedPtr<SIImageStore> SynthesisImager::createIMStore(String imageName, 
-							  CoordinateSystem& cSys,
-							  IPosition imShape, 
-							  const Bool overwrite,
-							  MSColumns& msc,
-							  String mappertype,
-							  uInt ntaylorterms,
-							  Quantity distance,
-							  const TcleanProcessingInfo& procInfo,
-							  uInt facets,
-							  Bool useweightimage,
-							  const Vector<String> &startmodel)
+
+  //////////////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////////////////////////////////////////
+
+
+  //////////////////////////////////////////////////////////////////////////////
+  ////   Internal Functions start here. These are not visible to the tool layer.
+  //////////////////////////////////////////////////////////////////////////////
+
+  // This should be called  at each defineimage
+  CountedPtr<SIImageStore> SynthesisImager::createIMStore(
+    String imageName,
+    CoordinateSystem& cSys,
+    IPosition imShape,
+    const Bool overwrite,
+    MSColumns& msc,
+    String mappertype,
+    uInt ntaylorterms,
+    Quantity distance,
+    const TcleanProcessingInfo& procInfo,
+    uInt facets,
+    Bool useweightimage,
+    const Vector<String> &startmodel,
+    const Bool makeSingleDishStore)
   {
     LogIO os( LogOrigin("SynthesisImager","createIMStore",WHERE) );
 
     CountedPtr<SIImageStore> imstor;
 
-    try
-      {
-	// Prepare miscellaneous image information
-	auto objectName = msc.field().name()(msc.fieldId()(0));
-	///// misc info for ImageStore. This will go to the 'miscinfo' table keyword
-	Record miscInfo;
-	auto telescop=msc.observation().telescopeName()(0);
-	miscInfo.define("INSTRUME", telescop);
-	miscInfo.define("distance", distance.get("m").getValue());
-        miscInfo.define("mpiprocs", procInfo.mpiprocs);
-        miscInfo.define("chnchnks", procInfo.chnchnks);
-        miscInfo.define("memreq", procInfo.memreq);
-        miscInfo.define("memavail", procInfo.memavail);
-	
-	if( mappertype=="default" || mappertype=="imagemosaic" )
-	  {
-            imstor = std::make_shared<SIImageStore>(imageName, cSys, imShape, objectName,
-                                                    miscInfo, overwrite,
-                                                    (useweightimage || (mappertype=="imagemosaic")
-                                                     ));
-	  }
-	else if (mappertype == "multiterm" )  // Currently does not support imagemosaic.
-	  {
-            // upcast with shared_ptr and then assign to CountedPtr<SIImageStore>
-            std::shared_ptr<SIImageStore> multiTermStore =
-                std::make_shared<SIImageStoreMultiTerm>(imageName, cSys, imShape,
-                                                        objectName, miscInfo, facets,
-                                                        overwrite, ntaylorterms, useweightimage);
+    try {
+      // Prepare miscellaneous image information
+      auto objectName = msc.field().name()(msc.fieldId()(0));
+      // Misc info for ImageStore. This will go to the 'miscinfo' table keyword
+      Record miscInfo;
+      auto telescop=msc.observation().telescopeName()(0);
+      miscInfo.define("INSTRUME", telescop);
+      miscInfo.define("distance", distance.get("m").getValue());
+      miscInfo.define("mpiprocs", procInfo.mpiprocs);
+      miscInfo.define("chnchnks", procInfo.chnchnks);
+      miscInfo.define("memreq", procInfo.memreq);
+      miscInfo.define("memavail", procInfo.memavail);
+
+      if (mappertype == "default" or mappertype == "imagemosaic") {
+            imstor = std::make_shared<SIImageStore>(
+              imageName, cSys, imShape, objectName,
+              miscInfo, overwrite,
+              (useweightimage or mappertype == "imagemosaic"),
+              makeSingleDishStore
+            );
+      }
+      else if (mappertype == "multiterm") {
+            // Upcast with shared_ptr and then ...
+            std::shared_ptr<SIImageStore>
+            multiTermStore = std::make_shared<SIImageStoreMultiTerm>(
+              imageName, cSys, imShape,
+              objectName, miscInfo, facets,
+              overwrite, ntaylorterms, useweightimage
+            );
+            // ... assign to CountedPtr<SIImageStore>
             imstor = multiTermStore;
-	  }
-	else
-	  {
-	    throw(AipsError("Internal Error : Invalid mapper type in SynthesisImager::createIMStore"));
-	  }
-
-	// Get polRep from 'msc' here, and send to imstore. 
-	StokesImageUtil::PolRep polRep(StokesImageUtil::CIRCULAR);
-	Vector<String> polType=msc.feed().polarizationType()(0);
-	if (polType(0)!="X" && polType(0)!="Y" &&  polType(0)!="R" && polType(0)!="L") {
-	  os << LogIO::WARN << "Unknown stokes types in feed table: ["
-	     << polType(0) << ", " << polType(1) << "]" << endl
-	     << "Results open to question!" << LogIO::POST;
-	}
-	
-	if (polType(0)=="X" || polType(0)=="Y") {
-	  polRep=StokesImageUtil::LINEAR;
-	  os << LogIO::DEBUG1 << "Preferred polarization representation is linear" << LogIO::POST;
-	}
-	else {
-	  polRep=StokesImageUtil::CIRCULAR;
-	  os << LogIO::DEBUG1 << "Preferred polarization representation is circular" << LogIO::POST;
-	}
-	/// end of reading polRep info
-	
-	///////// Send this info into ImageStore.
-	imstor->setDataPolFrame(polRep);
-
-	///////// Set Starting model if it exists.
-	//cout << "In SI, set starting model to : " << startmodel << endl;
-	if( startmodel.nelements()>0 ) 
-	  {
-	    imstor->setModelImage( startmodel );
-	  }
-
-	imstor->releaseLocks();
-
       }
-    catch(AipsError &x)
-      {
-	throw(AipsError("Error in createImStore : " + x.getMesg() ) );
+      else  { // imagemosaic currently not supported
+        throw(
+          AipsError(
+            "Internal Error : Invalid mapper type in"
+            " SynthesisImager::createIMStore"
+          )
+        );
       }
-    
-    
+
+      // Get polRep from 'msc' here, and send to imstore.
+      StokesImageUtil::PolRep polRep(StokesImageUtil::CIRCULAR);
+      Vector<String> polType=msc.feed().polarizationType()(0);
+      if (polType(0) != "X" and polType(0) != "Y" and
+          polType(0) != "R" and polType(0) != "L") {
+        os << LogIO::WARN << "Unknown stokes types in feed table: ["
+           << polType(0) << ", " << polType(1) << "]" << endl
+           << "Results open to question!" << LogIO::POST;
+      }
+
+      if (polType(0) == "X" or polType(0) == "Y") {
+        polRep=StokesImageUtil::LINEAR;
+        os << LogIO::DEBUG1
+           << "Preferred polarization representation is linear"
+           << LogIO::POST;
+      }
+      else {
+        polRep=StokesImageUtil::CIRCULAR;
+        os << LogIO::DEBUG1
+           << "Preferred polarization representation is circular"
+           << LogIO::POST;
+      }
+      // End of reading polRep info
+
+      // Send this info into ImageStore.
+      imstor->setDataPolFrame(polRep);
+
+      // Set Starting model if it exists.
+      // cout << "In SI, set starting model to : " << startmodel << endl;
+      
+      if (startmodel.nelements() > 0) {
+        for (uInt k=0; k < startmodel.nelements(); ++k){
+          if(startmodel[k] != ""){
+            //Not a condition required for single dish
+            if(Table::isReadable(startmodel[k]) && !makeSingleDishStore){
+              PagedImage<Float> googoo(startmodel[k]);
+              if(!(googoo.units().getName().contains("Jy/pixel"))){
+                throw(AipsError("Model image "+startmodel[k]+" is not in units of Jy/pixel"));
+
+              }
+            }
+            else{
+              throw(AipsError("Model image "+startmodel[k]+" is not a readable Table"));
+            }
+          }
+          imstor->setModelImage(startmodel);
+        }
+      }
+
+      imstor->releaseLocks();
+
+    }
+    catch (AipsError &x) {
+      throw(
+        AipsError(
+          "Error in createImStore : " + x.getMesg()
+        )
+      );
+    }
+
     return imstor;
   }
   

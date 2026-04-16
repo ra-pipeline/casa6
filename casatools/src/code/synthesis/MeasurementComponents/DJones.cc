@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -32,33 +32,33 @@
 #include <msvis/MSVis/VisBuffAccumulator.h>
 #include <synthesis/CalTables/CTIter.h>
 #include <synthesis/MeasurementEquations/VisEquation.h>
-#include <scimath/Fitting/LSQFit.h>
-#include <scimath/Fitting/LinearFit.h>
-#include <scimath/Functionals/CompiledFunction.h>
-#include <scimath/Functionals/Polynomial.h>
-#include <scimath/Mathematics/AutoDiff.h>
-#include <casa/BasicMath/Math.h>
-#include <tables/TaQL/ExprNode.h>
+#include <casacore/scimath/Fitting/LSQFit.h>
+#include <casacore/scimath/Fitting/LinearFit.h>
+#include <casacore/scimath/Functionals/CompiledFunction.h>
+#include <casacore/scimath/Functionals/Polynomial.h>
+#include <casacore/scimath/Mathematics/AutoDiff.h>
+#include <casacore/casa/BasicMath/Math.h>
+#include <casacore/tables/TaQL/ExprNode.h>
 
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/MaskArrMath.h>
-#include <casa/Arrays/MatrixMath.h>
-#include <casa/BasicSL/String.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/GenSort.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/OS/Memory.h>
-#include <casa/System/Aipsrc.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/MaskArrMath.h>
+#include <casacore/casa/Arrays/MatrixMath.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/GenSort.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/OS/Memory.h>
+#include <casacore/casa/System/Aipsrc.h>
 
-#include <casa/sstream.h>
+#include <sstream>
 
-#include <measures/Measures/MCBaseline.h>
-#include <measures/Measures/MDirection.h>
-#include <measures/Measures/MEpoch.h>
-#include <measures/Measures/MeasTable.h>
+#include <casacore/measures/Measures/MCBaseline.h>
+#include <casacore/measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MEpoch.h>
+#include <casacore/measures/Measures/MeasTable.h>
 
-#include <casa/Logging/LogMessage.h>
-#include <casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
+#include <casacore/casa/Logging/LogSink.h>
 // math.h ?
 
 using namespace casacore;
@@ -534,7 +534,7 @@ void DJones::logResults() {
 	logSink() << abs(sol(ipar));
 	logSink() << " P=";
 	logSink().output().width(8);
-	logSink() << arg(sol(ipar))*180.0/C::pi;
+	logSink() << arg(sol(ipar))*180.0/M_PI;
 	if (ipar==0) logSink() << " ; ";
       }
       else {
@@ -1315,7 +1315,7 @@ void XMueller::newselfSolve(VisSet& vs, VisEquation& ve) {
 	logSink() << "Position angle offset solution for " 
 		  << msmc().fieldName(currField())
 		  << " (spw = " << currSpw() << ") = "
-		  << arg(solveCPar()(0,0,0))*180.0/C::pi/2.0
+		  << arg(solveCPar()(0,0,0))*180.0/M_PI/2.0
 		  << " deg."
 		  << LogIO::POST;
       else
@@ -1428,8 +1428,8 @@ void XMueller::solveOneVB(const VisBuffer& vb) {
   
 
 //  cout << "spw = " << currSpw() << endl;
-//  cout << " rl = " << rl << " " << arg(rl)*180.0/C::pi << endl;
-//  cout << " lr = " << lr << " " << arg(lr)*180.0/C::pi << endl;
+//  cout << " rl = " << rl << " " << arg(rl)*180.0/M_PI << endl;
+//  cout << " lr = " << lr << " " << arg(lr)*180.0/M_PI << endl;
 
 
     // combine lr with rl
@@ -1621,7 +1621,7 @@ void XJones::newselfSolve(VisSet& vs, VisEquation& ve) {
       solveOneVB(svb);
 
       if (ntrue(solveParOK())>0) {
-	Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/C::pi;
+	Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/M_PI;
 
 
 	logSink() << "Mean position angle offset solution for " 
@@ -1755,8 +1755,8 @@ void XJones::solveOneVB(const VisBuffer& vb) {
   
 
   //  cout << "spw = " << currSpw() << endl;
-  //  cout << " rl = " << rl << " " << phase(rl)*180.0/C::pi << endl;
-  //  cout << " lr = " << lr << " " << phase(lr)*180.0/C::pi << endl;
+  //  cout << " rl = " << rl << " " << phase(rl)*180.0/M_PI << endl;
+  //  cout << " lr = " << lr << " " << phase(lr)*180.0/M_PI << endl;
 
   // Record results
   solveCPar()=Complex(1.0);
@@ -1781,7 +1781,7 @@ void XJones::solveOneVB(const VisBuffer& vb) {
 
   
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/C::pi;
+    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/M_PI;
     
     
     logSink() << "Mean position angle offset solution for " 
@@ -1863,8 +1863,8 @@ void XJones::solveOneSDB(SolveDataBuffer& sdb) {
   
 
   //  cout << "spw = " << currSpw() << endl;
-  //  cout << " rl = " << rl << " " << phase(rl)*180.0/C::pi << endl;
-  //  cout << " lr = " << lr << " " << phase(lr)*180.0/C::pi << endl;
+  //  cout << " rl = " << rl << " " << phase(rl)*180.0/M_PI << endl;
+  //  cout << " lr = " << lr << " " << phase(lr)*180.0/M_PI << endl;
 
   // Record results
   solveCPar()=Complex(1.0);
@@ -1889,7 +1889,7 @@ void XJones::solveOneSDB(SolveDataBuffer& sdb) {
 
   
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/C::pi;
+    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/M_PI;
     
     
     logSink() << "Mean position angle offset solution for " 
@@ -1978,8 +1978,8 @@ void XJones::solveOne(SDBList& sdbs) {
   } // isdb
 
   //  cout << "spw = " << currSpw() << endl;
-  //  cout << " rl = " << rl << " " << phase(rl)*180.0/C::pi << endl;
-  //  cout << " lr = " << lr << " " << phase(lr)*180.0/C::pi << endl;
+  //  cout << " rl = " << rl << " " << phase(rl)*180.0/M_PI << endl;
+  //  cout << " lr = " << lr << " " << phase(lr)*180.0/M_PI << endl;
 
   // Record results
   solveCPar()=Complex(1.0);
@@ -2004,7 +2004,7 @@ void XJones::solveOne(SDBList& sdbs) {
 
   
   if (ntrue(solveParOK())>0) {
-    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/C::pi;
+    Float ang=arg(sum(solveCPar()(solveParOK()))/Float(ntrue(solveParOK())))*90.0/M_PI;
     
     
     logSink() << "Mean position angle offset solution for " 
@@ -2380,7 +2380,7 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
       if (ich>0) {
 	// If Xph changes by more than pi/2, probably a ambig jump...
 	Float dang=abs(arg(Cph(ich)/Cph(ich-1)));
-	if (dang > (C::pi/2.)) {
+	if (dang > (M_PI/2.)) {
 	  Cph(ich)*=-1.0;   // fix this one
 	  currAmb*=-1.0;    // reverse currAmb, so curr amb is carried forward
 	  //	  cout << "  Found XY phase ambiguity jump at chan=" << ich << " in spw=" << currSpw();
@@ -2405,7 +2405,7 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
     cout << endl 
 	 << "Spw = " << thisSpw
 	 << " (ich=" << nChan/2 << "/" << nChan << "): " << endl
-	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/C::pi << " deg." << endl;
+	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << endl;
       
 
   // Now fit for the source polarization
@@ -2473,7 +2473,7 @@ void GlinXphJones::solveOneVB(const VisBuffer& vb) {
 	 << "Q = " << QU_(0,thisSpw) << ", "
 	 << "U = " << QU_(1,thisSpw) << "; "
 	 << "P = " << sqrt(soln(0)*soln(0)+soln(1)*soln(1)) << ", "
-	 << "X = " << atan2(soln(1),soln(0))*90.0/C::pi << "deg."
+	 << "X = " << atan2(soln(1),soln(0))*90.0/M_PI << "deg."
 	 << endl;
     cout << " Net (over baselines) instrumental polarization: " 
 	 << soln(2) << endl;
@@ -2597,7 +2597,7 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
       if (ich>0) {
 	// If Xph changes by more than pi/2, probably a ambig jump...
 	Float dang=abs(arg(Cph(ich)/Cph(ich-1)));
-	if (dang > (C::pi/2.)) {
+	if (dang > (M_PI/2.)) {
 	  Cph(ich)*=-1.0;   // fix this one
 	  currAmb*=-1.0;    // reverse currAmb, so curr amb is carried forward
 	  //	  cout << "  Found XY phase ambiguity jump at chan=" << ich << " in spw=" << currSpw();
@@ -2622,7 +2622,7 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
     cout << endl 
 	 << "Spw = " << thisSpw
 	 << " (ich=" << nChan/2 << "/" << nChan << "): " << endl
-	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/C::pi << " deg." << endl;
+	 << " X-Y phase = " << arg(Cph[nChan/2])*180.0/M_PI << " deg." << endl;
       
 
   // Now fit for the source polarization
@@ -2697,7 +2697,7 @@ void GlinXphJones::solveOne(SDBList& sdbs) {
 	 << "Q = " << QU_(0,thisSpw) << ", "
 	 << "U = " << QU_(1,thisSpw) << "; "
 	 << "P = " << sqrt(soln(0)*soln(0)+soln(1)*soln(1)) << ", "
-	 << "X = " << atan2(soln(1),soln(0))*90.0/C::pi << "deg."
+	 << "X = " << atan2(soln(1),soln(0))*90.0/M_PI << "deg."
 	 << endl;
     cout << " Net (over baselines) instrumental polarization: " 
 	 << soln(2) << endl;

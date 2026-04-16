@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,13 +29,13 @@
 #define COMPONENTS_FLUXCALC_SS_JPL_BUTLER_H
 
 //# include directives
-#include <casa/aips.h>
-#include <casa/BasicSL/String.h>
-#include <measures/Measures/MEpoch.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/measures/Measures/MEpoch.h>
 //#include <measures/Measures/MFrequency.h>
-#include <measures/Measures/MDirection.h>
+#include <casacore/measures/Measures/MDirection.h>
 #include <components/ComponentModels/Flux.h>
-#include <tables/Tables/ScalarColumn.h>
+#include <casacore/tables/Tables/ScalarColumn.h>
 
 namespace casacore{
 

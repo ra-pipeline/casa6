@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -25,39 +25,39 @@
 //#
 //#
 //# $Id$
-#include <casa/sstream.h>
-#include <casa/iostream.h>
-#include <casa/iomanip.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/Array.h>
-#include <casa/Arrays/MaskedArray.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Slice.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/Cube.h>
-#include <casa/OS/HostInfo.h>
-#include <casa/Utilities/Assert.h>
-#include <casa/Utilities/CompositeNumber.h>
-#include <coordinates/Coordinates/CoordinateSystem.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
+#include <sstream>
+#include <iostream>
+#include <iomanip>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/Array.h>
+#include <casacore/casa/Arrays/MaskedArray.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Slice.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/OS/HostInfo.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/casa/Utilities/CompositeNumber.h>
+#include <casacore/coordinates/Coordinates/CoordinateSystem.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 
-#include <images/Images/ImageInterface.h>
-#include <images/Images/PagedImage.h>
-#include <images/Images/TempImage.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogSink.h>
-#include <casa/Logging/LogMessage.h>
+#include <casacore/images/Images/ImageInterface.h>
+#include <casacore/images/Images/PagedImage.h>
+#include <casacore/images/Images/TempImage.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/casa/Logging/LogMessage.h>
 
-#include <lattices/Lattices/ArrayLattice.h>
-#include <lattices/Lattices/SubLattice.h>
-#include <lattices/LRegions/LCBox.h>
-#include <lattices/LEL/LatticeExpr.h>
-#include <lattices/Lattices/LatticeCache.h>
-#include <lattices/LatticeMath/LatticeFFT.h>
-#include <scimath/Mathematics/ConvolveGridder.h>
+#include <casacore/lattices/Lattices/ArrayLattice.h>
+#include <casacore/lattices/Lattices/SubLattice.h>
+#include <casacore/lattices/LRegions/LCBox.h>
+#include <casacore/lattices/LEL/LatticeExpr.h>
+#include <casacore/lattices/Lattices/LatticeCache.h>
+#include <casacore/lattices/LatticeMath/LatticeFFT.h>
+#include <casacore/scimath/Mathematics/ConvolveGridder.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
-#include <scimath/Mathematics/FFTPack.h>
+#include <casacore/scimath/Mathematics/FFTPack.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <synthesis/TransformMachines/SimplePBConvFunc.h> //por SINCOS
@@ -424,7 +424,7 @@ void WPConvFunc::findConvFunction(const ImageInterface<Complex>& image,
     screen.set(0.0);
      Bool cpscr;
      Complex *scr=screen.getStorage(cpscr);
-      Double twoPiW=2.0*C::pi*Double(iw*iw)/cpWscale;
+      Double twoPiW=2.0*M_PI*Double(iw*iw)/cpWscale;
 	 for (Int iy=-inner/2;iy<inner/2;iy++) {
 	   Double m=s1*Double(iy);
 	   Double msq=m*m;
@@ -474,7 +474,7 @@ Bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   //Images with same number of pixels and increments can have the same conv functions
   ostringstream oos;
-  oos << setprecision(6);
+  oos << std::setprecision(6);
 
   oos << nx_p << "_"<< fabs(incr(0)) << "_";
   oos << ny_p << "_"<< fabs(incr(1));
@@ -572,7 +572,116 @@ Bool WPConvFunc::toRecord(RecordInterface& rec){
   return true;
 
   }
-
+  Bool WPConvFunc::makeWConvFuncs(Cube<Complex>& wconv, Vector<Int>& supports,  CoordinateSystem& cs, const Int& npix, const Vector<Double>& wVals){
+    uInt nw=wVals.nelements();
+    supports.resize(nw);
+    //cerr << "wVals" << wVals << endl;
+    Double wVal=wVals(nw-1);
+    Matrix<Complex> screen;
+    makeSkyWFunc(screen, cs, npix, wVal);
+    FFT2D ft(True);
+    Bool isCopyScr;
+    Complex* scr=screen.getStorage(isCopyScr);
+    ft.c2cFFT(scr, npix, npix);
+    screen.putStorage(scr,isCopyScr);
+    Int sup=findSupport(screen);
+    ///TESTOO
+    //sup=256;
+    /////
+    if (sup < 1)
+      throw(AipsError("Could not find support for w term"));
+    Int convSize=2*(sup+2);
+    if (convSize > npix)
+      convSize=npix;
+    wconv.resize(convSize, convSize, nw);
+    IPosition blc(2, npix/2-convSize/2, npix/2-convSize/2);
+    IPosition trc(2, npix/2+convSize/2-1, npix/2+convSize/2-1);
+    wconv.xyPlane(nw-1).assign(screen(blc, trc));
+    supports(nw-1)=sup;
+    for(Int k=0; k < (nw-1); ++k){
+      wVal=wVals[k];
+      makeSkyWFunc(screen, cs, npix, wVal);
+      Complex* scr=screen.getStorage(isCopyScr);
+      ft.c2cFFT(scr, npix, npix);
+      screen.putStorage(scr,isCopyScr);
+      sup=findSupport(screen);
+      supports[k]=sup;
+      wconv.xyPlane(k)=screen(blc, trc);
+    }
+    
+    
+    
+    return True;
+  }
+  Int WPConvFunc::findSupport(Matrix<Complex>& arr){
+    Int shape=arr.shape()[0];
+    Float maxval=real(max((fabs(arr))));
+    Float minval=real(min((fabs(arr))));
+    Float maxshift=maxval-minval;
+    //cerr << "####maxval " << maxval << " shift " << maxshift << endl;
+    Int trial=0;
+    Bool found=False;
+    Float sqrt_2=1.0/sqrt(2);
+    while(!found && (trial < (shape/2))){
+      Float frac=(fabs( arr(shape/2, (shape/2+ trial) ) )-minval)/maxshift;
+      if( frac < 1e-2){
+        found=True;
+        //cerr << "found at trial " << trial << endl;
+        
+      }
+      ++trial;
+      
+    }
+    
+    if(!found)
+      return shape/2;
+      
+    return trial;
+    
+  }
+   Bool WPConvFunc::makeSkyWFunc(Matrix<Complex>& screen,
+       const CoordinateSystem& cs, const Int& npix, const Double& wVal){
+     
+    screen.resize(npix, npix);
+    //cerr << "SCR shape " << screen.shape() << endl;
+    screen.set(0.0);
+    //Assuming largest wVals is latest
+    Double scale1=cs.increment()(0); 
+    Double scale2=cs.increment()(1); 
+    Double uvoff=Double(npix)/2.0;
+    Bool isScrCopy;
+    Complex *scr=screen.getStorage(isScrCopy);
+    
+    Double twoPiW=2.0*M_PI* wVal;
+      for (uInt iy=0; iy < uInt(npix); ++iy){
+         Double m=scale2*(Double(iy)-uvoff);
+         Double msq=m*m;
+         for(uInt ix=0; ix < uInt(npix); ++ix){
+          Double l=scale1*(Double(ix)-uvoff);
+          Double rsq=l*l+msq;
+          if(rsq<1.0) {
+	       Double phase=twoPiW*(sqrt(1.0-rsq)-1.0);
+	       Double cval, sval;
+	       SINCOS(phase, sval, cval);
+           //cerr << "ix " << ix << " iy " << iy << " pix " << ix+ iy*npix << endl;
+	       scr[ix+iy*npix]=Complex(cval, sval);
+           //screen(ix, iy)=Complex(cval, sval);
+          }
+	     }
+           
+           
+      }
+      screen.putStorage(scr, isScrCopy);
+        
+        
+        
+    
+      
+    return True;
+    
+    
+     
+   }
 
 
 

@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,8 +28,8 @@
 #if ! defined (MSVIS_WritingVi2_H_121115_0950)
 #define MSVIS_WritingVi2_H_121115_0950
 
-#include <casa/aips.h>
-#include <ms/MeasurementSets.h>
+#include <casacore/casa/aips.h>
+#include <casacore/ms/MeasurementSets.h>
 #include <msvis/MSVis/TransformingVi2.h>
 #include <msvis/MSVis/ViColumns2.h>
 

@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -29,12 +29,12 @@
 #ifndef MSVIS_VISIBILITYITERATORIMPL2_H
 #define MSVIS_VISIBILITYITERATORIMPL2_H
 
-#include <casa/aips.h>
-#include <ms/MSOper/MSDerivedValues.h>
+#include <casacore/casa/aips.h>
+#include <casacore/ms/MSOper/MSDerivedValues.h>
 #include <msvis/MSVis/ViImplementation2.h>
 #include <msvis/MSVis/ViColumns2.h>
-#include <tables/Tables/ArrayColumn.h>
-#include <tables/Tables/ScalarColumn.h>
+#include <casacore/tables/Tables/ArrayColumn.h>
+#include <casacore/tables/Tables/ScalarColumn.h>
 #include <msvis/MSVis/VisImagingWeight.h>
 #include <msvis/MSVis/VisBuffer2.h>
 
@@ -218,6 +218,9 @@ public:
 	// Return false if no more 'Chunks' of data left
 	virtual casacore::Bool
 	moreChunks() const override;
+
+	virtual void
+	result(casacore::Record& res) const override;
 
 	// Check if ms has change since last iteration
 

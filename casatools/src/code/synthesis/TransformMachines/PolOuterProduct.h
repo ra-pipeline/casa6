@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be adressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -30,11 +30,11 @@
 #define SYNTHESIS_POLOUTERPRODUCT_H
 
 
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Matrix.h>
-#include <scimath/Mathematics/RigidVector.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
-#include <ms/MeasurementSets/MSIter.h> // Just to get MSIter::{Linear,Circular}!
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/scimath/Mathematics/RigidVector.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/ms/MeasurementSets/MSIter.h> // Just to get MSIter::{Linear,Circular}!
 #include <synthesis/TransformMachines/CFDefs.h>
 namespace casa{
   // <summary>  

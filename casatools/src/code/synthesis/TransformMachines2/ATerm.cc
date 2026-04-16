@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -28,9 +28,9 @@
 //
 #include <synthesis/TransformMachines2/ATerm.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
-#include <coordinates/Coordinates/DirectionCoordinate.h>
-#include <coordinates/Coordinates/SpectralCoordinate.h>
-#include <coordinates/Coordinates/StokesCoordinate.h>
+#include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
+#include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
+#include <casacore/coordinates/Coordinates/StokesCoordinate.h>
 //
 //---------------------------------------------------------------------
 //
@@ -46,7 +46,7 @@ namespace casa{
     if (userValue != cachedOverSampling_p)
       {
 	cachedOverSampling_p = userValue;
-	//	cerr << "Oversampling set to " << cachedOverSampling_p << endl;
+		cerr << "Oversampling set to " << cachedOverSampling_p << endl;
       }
 
 

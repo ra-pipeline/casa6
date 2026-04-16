@@ -17,22 +17,22 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 #include <components/ComponentModels/FluxCalcLogFreqPolynomial.h>
-#include <casa/BasicSL/String.h>
-#include <measures/Measures/MFrequency.h>
+#include <casacore/casa/BasicSL/String.h>
+#include <casacore/measures/Measures/MFrequency.h>
 
 // Handy for passing anonymous arrays to functions.
-#include <scimath/Mathematics/RigidVector.h>
+#include <casacore/scimath/Mathematics/RigidVector.h>
 
 #include <map>
 
-#include <casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogIO.h>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -76,7 +76,7 @@ Bool FluxCalcLogFreqPolynomial::operator()(Flux<Double>& value,
   }
 
   Double fluxDensity = pow(10.0, fluxCoeff);
-  Double fluxError = coeffErr > 0.0 ? C::ln10 * fluxDensity * sqrt(coeffErr) : 0.0;
+  Double fluxError = coeffErr > 0.0 ? M_LN10 * fluxDensity * sqrt(coeffErr) : 0.0;
 
   //cerr<<"FluxDensity=="<<fluxDensity<<endl;
   value.setValue(fluxDensity);
@@ -158,7 +158,7 @@ Bool FluxCalcLogFreqPolynomialSH :: operator()( Flux<Double>& value,
       for ( uInt order = coeffs_p( 1 ).nelements() - 1; order >= 1; --order)
         dS2 = ( dS2 + square( coeffs_p( 1 )[ order ] ) ) * square( logF );
       dS2 = square( S * coeffs_p( 1 )[ 0 ] / coeffs_p( 0 )[ 0 ] ) +
-            square( C::ln10 * S ) * dS2;
+            square( M_LN10 * S ) * dS2;
     }
   }
 

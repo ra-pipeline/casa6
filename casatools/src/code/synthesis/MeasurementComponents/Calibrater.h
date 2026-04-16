@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -27,19 +27,19 @@
 #ifndef SYNTHESIS_CALIBRATER_H
 #define SYNTHESIS_CALIBRATER_H
 
-#include <casa/aips.h>
-#include <casa/OS/Timer.h>
-#include <casa/Containers/Record.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <measures/Measures/MRadialVelocity.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/OS/Timer.h>
+#include <casacore/casa/Containers/Record.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/measures/Measures/MRadialVelocity.h>
 #include <synthesis/MeasurementEquations/VisEquation.h>
 #include <synthesis/MeasurementComponents/VisCal.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 #include <synthesis/MeasurementComponents/VisCalGlobals.h>
-#include <casa/Logging/LogIO.h>
-#include <casa/Logging/LogSink.h>
-#include <ms/MeasurementSets/MSHistoryHandler.h>
-#include <ms/MSSel/MSSelection.h>
+#include <casacore/casa/Logging/LogIO.h>
+#include <casacore/casa/Logging/LogSink.h>
+#include <casacore/ms/MeasurementSets/MSHistoryHandler.h>
+#include <casacore/ms/MSSel/MSSelection.h>
 #include <msvis/MSVis/VisibilityProcessing.h>
 #include <msvis/MSVis/ViFrequencySelection.h>
 #include <msvis/MSVis/SimpleSimVi2.h>
@@ -137,9 +137,11 @@ class Calibrater
                  const casacore::Bool zerorates=false,
        const casacore::Bool globalsolve=true,
        const casacore::Int niter=100,
+       const casacore::String& corrcomb="none",
        const casacore::Vector<casacore::Double>& delaywindow=casacore::Vector<casacore::Double>(), 
        const casacore::Vector<casacore::Double>& ratewindow=casacore::Vector<casacore::Double>(),
        const casacore::Vector<casacore::Bool>& paramactive=casacore::Vector<casacore::Bool>(),
+       const casacore::Bool concatspws=true,
 		 const casacore::String& solmode="",
 		 const casacore::Vector<casacore::Double>& rmsthresh=casacore::Vector<casacore::Double>()
 );
@@ -179,6 +181,8 @@ class Calibrater
   // Set corrDepFlags toggle
   casacore::Bool setCorrDepFlags(const casacore::Bool& corrDepFlags = false);
 
+  casacore::Bool setCorrcomb(const casacore::String& corrcomb = "none");
+  
   // Reset the VisCal lists in the Calibrator object
   casacore::Bool reset(const casacore::Bool& apply=true, 
 		       const casacore::Bool& solve=true);
@@ -271,7 +275,8 @@ class Calibrater
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
 				const casacore::Double& smoothtime,
-				const casacore::String& fields);
+				const casacore::String& fields,
+        const bool ratesmooth);
 
 
   // Apply new reference antenna to calibration
@@ -421,9 +426,14 @@ class Calibrater
   //  (if false, when one correlation is flagged, all will be treated as flagged, per-antenna, per-channel)
   //  (CASA tradition is false; use cases where some antennas may only have one polarization, e.g., VLBI need true)
   casacore::Bool corrDepFlags_;
+ 
+  casacore::String corrcomb_;
 
+ 
   // Activity record
   casacore::Record actRec_;
+  // Results record
+  casacore::Record resRec_;
 
  private:
   // Copy constructor and assignment operator are forbidden
@@ -439,6 +449,56 @@ class Calibrater
   void setCalFilterConfiguration(casacore::String const &type,
       casacore::Record const &config);
 
+};
+
+// CalCounting objects
+
+class CalCounts {
+    
+  public:
+    // Constructor
+    CalCounts();
+    
+    // Destructor
+    virtual ~CalCounts();
+    
+    // initialize the shapes
+    void initCounts(casacore::Int NSpw, casacore::Int NAnt, casacore::Int NPol);
+    
+    // Methods for incrementing counts, initializing structure, and converting to record
+    void addAntennaCounts(casacore::Int spw, casacore::Int NAnt, casacore::Int NPol, std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>>);
+    
+    void updateRefants(casacore::Int, casacore::Int, std::map<casacore::Int, std::map<casacore::Int, casacore::Int>>);
+    
+    void logRecordInfo(casacore::Int NSpw, casacore::Int NAnt, casacore::Int NPol);
+    
+    casacore::Vector<casacore::Int> antMapVal(casacore::Int spw, casacore::Int ant, casacore::String);
+    
+    casacore::Vector<casacore::Int> spwMapVal(casacore::Int spw, casacore::String gate);
+    
+    casacore::Vector<casacore::Int> totalMapVal(casacore::String);
+    
+    casacore::Record makeRecord(casacore::Int, casacore::Int);
+    
+  private:
+    
+    // Log functions and variables
+    casacore::LogIO sink_p;
+    casacore::LogIO& logSink();
+    
+    CalCounts(const CalCounts&) {};
+    
+    casacore::Int nSpw, nAnt, nPol;
+    
+    // Map by spw of maps by ant
+    //       SPW                     ANT                     KEY               COUNT
+    std::map<casacore::Int, std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>>> antennaMap_;
+    
+    // Map of keys for each spw
+    std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>> spwMap_;
+    // Map of the whole ms
+    std::map<casacore::String, casacore::Vector<casacore::Int>> totalMap_;
+    
 };
 
 // Preserve old-fashioned Calibrater here:
@@ -561,7 +621,8 @@ class OldCalibrater : public Calibrater
 				casacore::String& outfile, 
 				const casacore::String& smoothtype, 
 				const casacore::Double& smoothtime,
-				const casacore::String& fields);
+				const casacore::String& fields,
+        const bool ratesmooth);
 
   // casacore::List a calibration table
   virtual casacore::Bool listCal(const casacore::String& infile,

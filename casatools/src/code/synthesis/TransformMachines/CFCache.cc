@@ -18,7 +18,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -403,7 +403,9 @@ namespace casa{
 		//CFB::resize() below also sets the supplied value for all CFCells
 		Double wIncr=0;
 		if (miscInfo.isDefined("WIncr")) miscInfo.get("WIncr", wIncr);
-		cfb->resize(wIncr,0.0,wList,fList,
+        Vector<Double> const wListV(wList);
+        Vector<Double> const fListV(fList);
+		cfb->resize(wIncr,0.0,wListV,fListV,
 			    muellerElements,muellerElements,muellerElements,muellerElements);
 		cfb->setPA(paList_p[ipa]);
 		cfb->setDir(Dir);

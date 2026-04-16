@@ -17,7 +17,7 @@
 //# Inc., 675 Massachusetts Ave, Cambridge, MA 02139, USA.
 //#
 //# Correspondence concerning AIPS++ should be addressed as follows:
-//#        Internet email: aips2-request@nrao.edu.
+//#        Internet email: casa-feedback@nrao.edu.
 //#        Postal address: AIPS++ Project Office
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
@@ -26,20 +26,20 @@
 //# $Id$
 #include <assert.h>
 
-#include <casa/Containers/ValueHolder.h>
-#include <casa/Exceptions/Error.h>
-#include <casa/OS/Path.h>
-#include <measures/TableMeasures/TableMeasDesc.h>
-#include <measures/TableMeasures/TableMeasRefDesc.h>
-#include <measures/TableMeasures/TableMeasValueDesc.h>
+#include <casacore/casa/Containers/ValueHolder.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/OS/Path.h>
+#include <casacore/measures/TableMeasures/TableMeasDesc.h>
+#include <casacore/measures/TableMeasures/TableMeasRefDesc.h>
+#include <casacore/measures/TableMeasures/TableMeasValueDesc.h>
 #include <singledish/SingleDish/BaselineTable.h>
 #include <stdcasa/StdCasa/CasacSupport.h>
-#include <tables/Tables/TableDesc.h>
-#include <tables/Tables/SetupNewTab.h>
-#include <tables/Tables/ArrColDesc.h>
-#include <tables/Tables/ScaColDesc.h>
-#include <tables/Tables/TableRecord.h>
-#include <tables/Tables/TableProxy.h>
+#include <casacore/tables/Tables/TableDesc.h>
+#include <casacore/tables/Tables/SetupNewTab.h>
+#include <casacore/tables/Tables/ArrColDesc.h>
+#include <casacore/tables/Tables/ScaColDesc.h>
+#include <casacore/tables/Tables/TableRecord.h>
+#include <casacore/tables/Tables/TableProxy.h>
 
 using namespace casacore;
 using namespace casacore;
@@ -167,16 +167,56 @@ bool BaselineTable::getApply(uInt irow, uInt ipol) const
   return static_cast<bool>(apply[ipol]);
 }
 
+std::vector<bool> BaselineTable::getMask(uInt irow, uInt ipol)
+{
+  uInt nchan = nchanCol_.get(irow);
+  Matrix<uInt> masklist = maskCol_.get(irow);
+  return getMaskFromMaskList(nchan, masklist.row(ipol));
+}
+
 uint BaselineTable::getBaselineType(uInt irow, uInt ipol) const
 {
   Vector<uInt> ftype = ftypeCol_.get(irow);
   return static_cast<uint>(ftype[ipol]);
 }
 
-int BaselineTable::getFPar(uInt irow, uInt ipol) const
+int BaselineTable::getFPar(uInt irow, uInt ipol, uInt bltype) const
 {
-  Vector<Int> fpar = fparCol_.get(irow);
-  return static_cast<int>(fpar[ipol]);
+  auto fpar = fparCol_.get(irow);  // Get the stored data
+
+  assert(fpar.ndim() == 1 || fpar.ndim() == 2);
+  if (fpar.ndim() == 2) {  // If it is a matrix
+    Matrix<Int> fpar_data = fpar;
+
+    if (bltype == BaselineType_kSinusoid)
+      return static_cast<int>(max(fpar_data.row(ipol)));
+    
+    auto res = static_cast<int>(fpar_data.row(ipol)[0]);
+    return res;
+  } 
+  else {  // If it is a vector
+    Vector<Int> fpar_data = fpar;
+    return static_cast<int>(fpar_data[ipol]);
+  }
+}
+
+std::vector<size_t> BaselineTable::getFParSinusoid(uInt irow, uInt ipol) const
+{
+  // To retrieve number of waves array
+  Matrix<Int> fparsin = fparCol_.get(irow);
+  Vector<Int> vector_nwave = fparsin.row(ipol);
+  std::vector<size_t>preprocess(vector_nwave.begin(), vector_nwave.end());
+  // Due to the use of Matrix in bltable creation, the shape must be rectangular
+  // By the default initialized by 0s, therefore the following situation can occur
+  // 0,0 ->[0,1,3,5,12]  0,1 ->[0,1,3,0,0]
+  // Check all numbers except the first element which can be 0
+  auto it = std::find(preprocess.begin() + 1, preprocess.end(), 0);
+
+  // No 0s found return vector as it is
+  if (it == preprocess.end()) return preprocess;
+
+  // Return the subvector up to (but not including) the first 0
+  return std::vector<size_t>(preprocess.begin(), it);
 }
 
 void BaselineTable::setbasedata(uInt irow, uInt scanno, uInt beamno, uInt antno, 
@@ -285,20 +325,20 @@ uInt BaselineTable::nchan(uInt ifno)
   return tmp;
 }
 
-std::vector<bool> BaselineTable::getMaskFromMaskList(uInt const nchan, std::vector<int> const& masklist)
+std::vector<bool> BaselineTable::getMaskFromMaskList(uInt const nchan, Vector<uInt> const& masklist)
 {
   if (masklist.size() % 2 != 0) {
     throw(AipsError("masklist must have even number of elements."));
   }
 
-  std::vector<bool> res((int)nchan);
+  std::vector<bool> res((int)nchan, false);
 
-  for (int i = 0; i < (int)nchan; ++i) {
-    res[i] = false;
-  }
   for (uInt j = 0; j < masklist.size(); j += 2) {
     for (int i = masklist[j]; i <= min((Int)nchan-1, (Int)masklist[j+1]); ++i) {
       res[i] = true;
+    }
+    if (masklist[j+1] == nchan-1) {
+      break;
     }
   }
 

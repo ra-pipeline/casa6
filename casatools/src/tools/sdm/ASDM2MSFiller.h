@@ -26,54 +26,59 @@
 #define ALMA_ASDM2MSFILLER_H
 //# Includes
 
-#include <casa/aips.h>
-#include <casa/Utilities/Assert.h>
-#include <tables/Tables.h>
-#include <ms/MeasurementSets/MeasurementSet.h>
-#include <ms/MeasurementSets/MSAntennaColumns.h>
-#include <ms/MeasurementSets/MSDataDescColumns.h>
-#include <ms/MeasurementSets/MSFeedColumns.h>
-#include <ms/MeasurementSets/MSFieldColumns.h>
-#include <ms/MeasurementSets/MSFlagCmdColumns.h>
-#include <ms/MeasurementSets/MSHistoryColumns.h>
-#include <ms/MeasurementSets/MSMainColumns.h>
+#include <casacore/casa/aips.h>
+#include <casacore/casa/Utilities/Assert.h>
+#include <casacore/tables/Tables.h>
+#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <casacore/ms/MeasurementSets/MSAntennaColumns.h>
+#include <casacore/ms/MeasurementSets/MSDataDescColumns.h>
+#include <casacore/ms/MeasurementSets/MSFeedColumns.h>
+#include <casacore/ms/MeasurementSets/MSFieldColumns.h>
+#include <casacore/ms/MeasurementSets/MSFlagCmdColumns.h>
+#include <casacore/ms/MeasurementSets/MSHistoryColumns.h>
+#include <casacore/ms/MeasurementSets/MSMainColumns.h>
 
-#include <ms/MeasurementSets/MSObsColumns.h>
-#include <ms/MeasurementSets/MSPointingColumns.h>
-#include <ms/MeasurementSets/MSPolColumns.h>
-#include <ms/MeasurementSets/MSProcessorColumns.h>
-#include <ms/MeasurementSets/MSSourceColumns.h>
-#include <ms/MeasurementSets/MSStateColumns.h>
-#include <ms/MeasurementSets/MSSpWindowColumns.h>
-#include <ms/MeasurementSets/MSSysCalColumns.h>
-#include <ms/MeasurementSets/MSWeatherColumns.h>
+#include <casacore/ms/MeasurementSets/MSObsColumns.h>
+#include <casacore/ms/MeasurementSets/MSPointingColumns.h>
+#include <casacore/ms/MeasurementSets/MSPolColumns.h>
+#include <casacore/ms/MeasurementSets/MSProcessorColumns.h>
+#include <casacore/ms/MeasurementSets/MSSourceColumns.h>
+#include <casacore/ms/MeasurementSets/MSStateColumns.h>
+#include <casacore/ms/MeasurementSets/MSSpWindowColumns.h>
+#include <casacore/ms/MeasurementSets/MSSysCalColumns.h>
+#include <casacore/ms/MeasurementSets/MSWeatherColumns.h>
 
-#include <tables/DataMan/StandardStMan.h>
-#include <tables/DataMan/TiledShapeStMan.h>
-#include <tables/Tables/SetupNewTab.h>
-#include <tables/Tables/TableDesc.h>
-#include <tables/Tables/TableRecord.h>
-#include <casa/Arrays/Vector.h>
-#include <casa/Arrays/Cube.h>
-#include <casa/Arrays/Matrix.h>
-#include <casa/Arrays/ArrayMath.h>
-#include <casa/Arrays/ArrayUtil.h>
-#include <casa/Arrays/ArrayLogical.h>
-#include <casa/Containers/Block.h>
-#include <measures/Measures/MPosition.h>
-#include <measures/Measures/MBaseline.h>
-#include <measures/Measures/Muvw.h>
-#include <measures/Measures/MeasTable.h>
-#include <measures/Measures/Stokes.h>
-#include <measures/Measures/MeasConvert.h>
-#include <measures/TableMeasures/TableMeasValueDesc.h>
-#include <measures/TableMeasures/TableMeasOffsetDesc.h>
-#include <measures/TableMeasures/TableMeasRefDesc.h>
-#include <measures/TableMeasures/TableMeasDesc.h>
-#include <measures/Measures/MeasConvert.h>
-#include <casa/BasicSL/Constants.h>
-#include <casa/OS/File.h>
-#include <casa/OS/Path.h>
+#include <casacore/tables/DataMan/StandardStMan.h>
+#include <casacore/tables/DataMan/TiledShapeStMan.h>
+#include <casacore/tables/Tables/SetupNewTab.h>
+#include <casacore/tables/Tables/TableDesc.h>
+#include <casacore/tables/Tables/TableRecord.h>
+#include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Arrays/Cube.h>
+#include <casacore/casa/Arrays/Matrix.h>
+#include <casacore/casa/Arrays/ArrayMath.h>
+#include <casacore/casa/Arrays/ArrayUtil.h>
+#include <casacore/casa/Arrays/ArrayLogical.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/measures/Measures/MPosition.h>
+#include <casacore/measures/Measures/MBaseline.h>
+#include <casacore/measures/Measures/Muvw.h>
+#include <casacore/measures/Measures/MeasTable.h>
+#include <casacore/measures/Measures/Stokes.h>
+#include <casacore/measures/Measures/MeasConvert.h>
+#include <casacore/measures/TableMeasures/TableMeasValueDesc.h>
+#include <casacore/measures/TableMeasures/TableMeasOffsetDesc.h>
+#include <casacore/measures/TableMeasures/TableMeasRefDesc.h>
+#include <casacore/measures/TableMeasures/TableMeasDesc.h>
+#include <casacore/measures/Measures/MeasConvert.h>
+#include <casacore/casa/BasicSL/Constants.h>
+#include <casacore/casa/OS/File.h>
+#include <casacore/casa/OS/Path.h>
+
+#include <alma/ASDM/ASDM.h>
+#include <alma/ASDM/SpectralWindowTable.h>
+#include <alma/ASDM/SpectralWindowRow.h>
+
 #include <complex>
 
 #include <vector>
@@ -143,11 +148,24 @@ namespace casac {
         int            itsNumAntenna;
         casacore::MeasurementSet *itsMS;
         casacore::MSMainColumns  *itsMSCol;
+        
+        // SPECTRAL_WINDOW non-standard columns
         casacore::ScalarColumn<casacore::String> *itsWinFuncCol;
         casacore::ScalarColumn<casacore::Int> *itsNumBinCol;
         casacore::ScalarColumn<casacore::String> *itsCorrBitCol;
-        casacore::String     itsMSPath;
-        casacore::uInt     itsMSMainRow;
+        casacore::ArrayColumn<casacore::Int> *itsOrigFreqSlicesCol;
+        casacore::ArrayColumn<casacore::Int> *itsNumBinFactorsCol;
+        casacore::ScalarColumn<casacore::Bool> *itsQuantizationCol;
+        casacore::ScalarColumn<casacore::Int> *itsQuantizationBitsCol;
+        casacore::ArrayColumn<casacore::Bool> *itsRequantizationCol;
+        casacore::ArrayColumn<casacore::Int> *itsRequantizationBitsCol;
+        
+        // FEED non-standard columns
+        casacore::ScalarColumn<casacore::Int> *itsRcvrGenCol;
+        casacore::ArrayColumn<casacore::String> *itsFreqBandCol;
+        
+        casacore::String itsMSPath;
+        casacore::rownr_t itsMSMainRow;
         /*casacore::TiledDataStManAccessor itsImWgtAcc;*/
         casacore::Block<casacore::IPosition> itsDataShapes;
 
@@ -165,6 +183,7 @@ namespace casac {
                       const std::string& telName, 
                       int maxNumCorr,
                       int maxNumChan,
+                      const asdm::SpectralWindowTable &spwT, 
                       bool withCorrectedData=false,
                       bool useAsdmStMan4DATA=false );
 
@@ -181,6 +200,7 @@ namespace casac {
                         const std::string&  telName, 
                         int            intintmaxNumCorr,
                         int            maxNumChan,
+                        const asdm::SpectralWindowTable &spwT,
                         bool		withCorrectedData=false,
                         bool           useAsdmStMan4DATA=false );
   
@@ -189,15 +209,15 @@ namespace casac {
 
         const casacore::MeasurementSet* ms();
 
-        int addAntenna( const std::string&	 name_,
-                        const std::string&	 station_,
-                        double		 lx_,
-                        double		 ly_,
-                        double		 lz_,
-                        double		 offset_x_,
-                        double		 offset_y_,
-                        double		 offset_z_,
-                        float		 dish_diam_ );
+        casacore::rownr_t addAntenna( const std::string&	 name_,
+                                      const std::string&	 station_,
+                                      double		 lx_,
+                                      double		 ly_,
+                                      double		 lz_,
+                                      double		 offset_x_,
+                                      double		 offset_y_,
+                                      double		 offset_z_,
+                                      float		 dish_diam_ );
 
 
         void addData( bool                      complexData,
@@ -266,11 +286,11 @@ namespace casac {
                       std::vector<double>            &weight_,
                       std::vector<double>            &sigma_ );
   	       
-        int  addDataDescription( int spectral_window_id_,
-                                 int polarizarion_id_ );
+        casacore::rownr_t  addDataDescription( int spectral_window_id_,
+                                               int polarizarion_id_ );
 
-        int  addUniqueDataDescription( int spectral_window_id_,
-                                       int polarizarion_id_ );
+        casacore::rownr_t  addUniqueDataDescription( int spectral_window_id_,
+                                                     int polarizarion_id_ );
 
         int  exists(char *path);
         casacore::String msPath();
@@ -287,7 +307,9 @@ namespace casac {
                       std::vector<std::string> & pol_type_,
                       std::vector<std::complex<float> > & polarization_response_,
                       std::vector<double>&   position_,  // Must be a 3 elements vector !!!
-                      std::vector<double>&   receptor_angle_ );
+                      std::vector<double>&   receptor_angle_,
+                      int      receiver_generation_,
+                      std::vector<std::string> & frequency_band_ ); 
   
         void addField( const std::string&			name_,
                        const std::string&			code_,
@@ -330,7 +352,7 @@ namespace casac {
                              const std::string&		project_,
                              double			release_date_ );
 
-        void addPointingSlice( unsigned int                  n_row_,
+        void addPointingSlice( casacore::rownr_t                  n_row_,
                                std::vector<int>&                  antenna_id_,
                                std::vector<double>&               time_,
                                std::vector<double>&               interval_,
@@ -343,14 +365,14 @@ namespace casac {
                                std::vector<bool>&                 v_overTheTop_,
                                std::vector<s_overTheTop>&         v_s_overTheTop_ );
 
-        int  addPolarization( int num_corr_,
-                              std::vector<int>& corr_type_,
-                              std::vector<int>& corr_product_ );
+        casacore::rownr_t  addPolarization( int num_corr_,
+                                            std::vector<int>& corr_type_,
+                                            std::vector<int>& corr_product_ );
 
-        int addUniquePolarization( int num_corr_,
-                                   //			    const std::vector<casacore::Stokes::StokesTypes>& corr_type_,
-                                   const std::vector<int>& corr_type_,
-                                   const std::vector<int>& corr_product_ );
+        casacore:: rownr_t addUniquePolarization( int num_corr_,
+                                                  //			    const std::vector<casacore::Stokes::StokesTypes>& corr_type_,
+                                                  const std::vector<int>& corr_type_,
+                                                  const std::vector<int>& corr_product_ );
 
         void addProcessor( std::string& type_,
                            std::string& sub_type_,
@@ -373,34 +395,35 @@ namespace casac {
                         std::vector<double>& rest_frequency_,
                         std::vector<double>& sysvel_ );
 		 
-        int  addSpectralWindow( int			num_chan_,
-                                const std::string&          name_,
-                                double			ref_frequency_,
-                                const std::vector<double>&	chan_freq_,
-                                const std::vector<double>&	chan_width_,
-                                int			meas_freq_ref_,
-                                const std::vector<double>&	effective_bw_,
-                                const std::vector<double>&	resolution_,
-                                double			total_bandwidth_,
-                                int			net_sideband_,
-                                int			bbc_no_,
-                                int			if_conv_chain_,
-                                int			freq_group_,
-                                const std::string&		freq_group_name_,
-                                int			num_assoc_,
-                                const std::vector<int>&	assoc_sp_id_,
-                                const std::vector<std::string>&	assoc_nature_,
-                                const std::string & windowFunction_,
-                                int numBin_,
-				const std::string & corrBit_ );
+        casacore::rownr_t  addSpectralWindow( int			num_chan_,
+                                              const std::string&          name_,
+                                              double			ref_frequency_,
+                                              const std::vector<double>&	chan_freq_,
+                                              const std::vector<double>&	chan_width_,
+                                              int			meas_freq_ref_,
+                                              const std::vector<double>&	effective_bw_,
+                                              const std::vector<double>&	resolution_,
+                                              double			total_bandwidth_,
+                                              int			net_sideband_,
+                                              int			bbc_no_,
+                                              int			if_conv_chain_,
+                                              int			freq_group_,
+                                              const std::string&		freq_group_name_,
+                                              int			num_assoc_,
+                                              const std::vector<int>&	assoc_sp_id_,
+                                              const std::vector<std::string>&	assoc_nature_,
+                                              const std::string & windowFunction_,
+                                              int numBin_,
+                                              const std::string & corrBit_,
+                                              const asdm::SpectralWindowRow *spwRow_ );
 
-        int  addUniqueState( bool sig_,
-                             bool ref_,
-                             double cal_,
-                             double load_,
-                             unsigned int sub_scan_,
-                             std::string& obs_mode_,
-                             bool flag_row_ );
+        casacore::rownr_t  addUniqueState( bool sig_,
+                                           bool ref_,
+                                           double cal_,
+                                           double load_,
+                                           unsigned int sub_scan_,
+                                           std::string& obs_mode_,
+                                           bool flag_row_ );
   
   
         void addState( bool    sig_,
@@ -497,7 +520,7 @@ namespace casac {
                           std::vector<float>&	switchedPowerSum,
                           std::vector<float>&	requantizerGain ); 
 
-        void addSysPowerSlice( unsigned int	nRow,
+        void addSysPowerSlice( casacore::rownr_t	nRow,
                                std::vector<int>&    antennaId,
                                std::vector<int>&	spectralWindowId,
                                std::vector<int>&	feedId,
