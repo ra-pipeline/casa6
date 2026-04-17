@@ -8,7 +8,6 @@ from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 from casatools import table, msmetadata, quanta, calibrater
 from casatasks import casalog
 
-
 _qa = quanta()
 
 
@@ -129,7 +128,7 @@ def _prepare_data(vis, caltable, antennas=None, ncorr=2):
 
     el = _compute_el(vis, mbd_time, mbd_field)
 
-    # Organize data.
+    # Organize data into dictionaries.
     mbd = {}
     refants = {}
     time = {}
@@ -161,7 +160,9 @@ def _prepare_data(vis, caltable, antennas=None, ncorr=2):
                 elevation[lbl] = el[refmask, i][~flags]
                 elevation_ref[lbl] = el[refmask, refant][~flags]
 
-    _antennas = list(set([int(k[: k.index("r")]) for k in mbd.keys()]))
+    _antennas = list(
+        set([int(k[: k.index("r")]) for k in mbd.keys()]).union(set(mbd_ant2))
+    )
 
     output = {
         "antenna": _antennas,
@@ -389,6 +390,11 @@ def _mbd_cost(
             for refant in ref_ants[ant]:
                 lbl = _make_mbd_cost_key(ant, refant, c)
 
+                # If there's no entry for this ant1,ant2,corr combination,
+                # then there's no data for it.
+                if lbl not in ndata.keys():
+                    continue
+
                 mbd_i = _multi_band_delay(
                     time[lbl], clock_coeffs, atmos_coeffs, elevation[lbl], time0
                 )
@@ -398,7 +404,6 @@ def _mbd_cost(
                 else:
                     clock_coeffs_ref = [0]
                 atmos_coeffs_ref = fit_pars[pars_map[refant]["atmos"]]
-                # Force the clock to be zero for the reference antenna.
                 mbd_j = _multi_band_delay(
                     time[lbl],
                     clock_coeffs_ref,
@@ -429,6 +434,7 @@ def zenithdelaycal(
     loss="cauchy",
     f_scale=0.1,
     max_nfev=None,
+    ncorr=2,
 ):
     """
     Zenith delay and clock error calibration.
@@ -438,10 +444,11 @@ def zenithdelaycal(
     :param mbdtable: Calibration table with multi band delay solutions. If none is provided
     it will use fringefit to produce one.
     :param clock_poly_order: Degree of the polynomial used to describe the time dependency of the clock. -1 turns off the clock fitting.
-    :param atmos_poly_order: Degree of the polynomial used to describe the time dependency of the zenith delay. -1 turns off the zenith delay fitting.
+    :param atmos_poly_order: Degree of the polynomial used to describe the time dependency of the zenith delay.
     :param loss: Loss function used by the least squares solver. See `scipy.optimize_least_squares` for details and possible options.
     :param f_scale: Damping factor. See `scipy.optimize_least_squares` for details.
     :param max_nfev: Maximum number of function evaluations. See `scipy.optimize_least_squares` for details.
+    :param ncorr: Number of correlations.
 
     :return: Output dictionary containing polynomial coefficients for
     zenith delay and clock error as a function of time.
@@ -450,8 +457,6 @@ def zenithdelaycal(
 
     #    if mbdtable is None:
     #        fringefit()
-
-    ncorr = 2  # Assume two correlation products.
 
     mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
     time0 = _get_start_time(vis)
