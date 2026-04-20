@@ -16,20 +16,22 @@ _qa = quanta()
 #########################################################
 
 
-def _antenna_parameter_slices(antennas, clock_poly_order, atmos_poly_order, ncorr=2):
+def _antenna_parameter_slices(
+    antennas, clock_poly_order, atmos_poly_order, ncorr=2, force_clock_corr_offset=True
+):
     """
     Slices to map antenna parameters to the vector of zenith delay solutions.
     """
 
-    cpi = clock_poly_order + 1
+    cpi = [clock_poly_order + 1, 1 if force_clock_corr_offset else clock_poly_order + 1]
     api = atmos_poly_order + 1
     slices = {}
     for i, ant in enumerate(antennas):
         slices[ant] = {}
-        ant_start = i * (cpi * ncorr + api)
+        ant_start = i * (np.sum(cpi) + api)
         for nc in range(ncorr):
-            clock_start = ant_start + cpi * nc
-            clock_stop = ant_start + (nc + 1) * cpi
+            clock_start = ant_start + cpi[0] * nc
+            clock_stop = clock_start + cpi[nc]
             slices[ant][f"clock{nc}"] = slice(clock_start, clock_stop)
         slices[ant]["atmos"] = slice(clock_stop, clock_stop + api)
 
@@ -192,7 +194,7 @@ def _get_start_time(vis):
     return _qa.convert(time["begin"]["m0"], "s")["value"]
 
 
-def _parse_slices(x, parm_slices, time0, ncorr=2):
+def _parse_slices(x, parm_slices, time0, ncorr=2, force_clock_corr_offset=True):
     """
     Put the least squares solutions into a dictionary.
     """
@@ -215,7 +217,11 @@ def _parse_slices(x, parm_slices, time0, ncorr=2):
         for j, vv in enumerate(atmos_coeffs):
             table[f"Atmos{j}"][i] = vv
         for c in range(ncorr):
-            clock_coeffs = x[v[f"clock{c}"]]
+            if force_clock_corr_offset:
+                clock_coeffs = x[v["clock0"]]
+                clock_coeffs[0] += x[v["clock1"]][0]
+            else:
+                clock_coeffs = x[v[f"clock{c}"]]
             for j, vv in enumerate(clock_coeffs):
                 table[f"Clock{c}{j}"][i] = vv
 
@@ -332,6 +338,7 @@ def _mbd_cost(
     time0,
     clock_ref=False,
     ncorr=2,
+    force_clock_corr_offset=True,
 ):
     """
     Cost function for the multi band delay.
@@ -372,6 +379,8 @@ def _mbd_cost(
         Fit a clock term for the reference antenna.
     ncorr : int
         Number of correlation products.
+    force_clock_corr_offset : bool
+        Force the clock term for correlation 1 to be the same as that for correlation 0 with an offset.
     """
 
     # Residual value.
@@ -382,7 +391,11 @@ def _mbd_cost(
         atmos_coeffs = fit_pars[pars_map[ant]["atmos"]]
         for c in range(ncorr):
             this_clock = f"clock{c}"
-            clock_coeffs = fit_pars[pars_map[ant][this_clock]]
+            if not force_clock_corr_offset:
+                clock_coeffs = fit_pars[pars_map[ant][this_clock]]
+            else:
+                clock_coeffs = fit_pars[pars_map[ant]["clock0"]]
+                clock_coeffs[0] += fit_pars[pars_map[ant][this_clock]][0]
             # Turn off clock fitting.
             if clock_poly_order == -1:
                 clock_coeffs = [0]
@@ -435,6 +448,7 @@ def zenithdelaycal(
     f_scale=0.1,
     max_nfev=None,
     ncorr=2,
+    force_clock_corr_offset=True,
 ):
     """
     Zenith delay and clock error calibration.
@@ -449,6 +463,7 @@ def zenithdelaycal(
     :param f_scale: Damping factor. See `scipy.optimize_least_squares` for details.
     :param max_nfev: Maximum number of function evaluations. See `scipy.optimize_least_squares` for details.
     :param ncorr: Number of correlations.
+    :param force_clock_corr_offset: Force the clock term of correlation 1 to be the same as for correlation 0 with an offset.
 
     :return: Output dictionary containing polynomial coefficients for
     zenith delay and clock error as a function of time.
@@ -466,14 +481,22 @@ def zenithdelaycal(
         clock_poly_order,
         atmos_poly_order,
         ncorr=ncorr,
+        force_clock_corr_offset=force_clock_corr_offset,
     )
 
     # Starting point for the least squares solution.
     x0_template = [1e-9, 1e-13, 1e-15]
-    x0 = (
-        x0_template[: clock_poly_order + 1] * ncorr
-        + x0_template[: atmos_poly_order + 1]
-    ) * len(mbd_data["antenna"])
+    if not force_clock_corr_offset:
+        x0 = (
+            x0_template[: clock_poly_order + 1] * ncorr
+            + x0_template[: atmos_poly_order + 1]
+        ) * len(mbd_data["antenna"])
+    else:
+        x0 = (
+            x0_template[: clock_poly_order + 1]
+            + (ncorr - 1) * [0]
+            + x0_template[: atmos_poly_order + 1]
+        ) * len(mbd_data["antenna"])
 
     args = (
         mbd_data["antenna"],
@@ -488,7 +511,10 @@ def zenithdelaycal(
         parm_slices,
         time0,
     )
-    kwargs = {"ncorr": ncorr}
+    kwargs = {
+        "ncorr": ncorr,
+        "force_clock_corr_offset": force_clock_corr_offset,
+    }
 
     # Find solutions using least squares.
     res = least_squares(
@@ -502,7 +528,13 @@ def zenithdelaycal(
     )
 
     output_dict = {
-        "solution": _parse_slices(res.x, parm_slices, time0, ncorr=ncorr),
+        "solution": _parse_slices(
+            res.x,
+            parm_slices,
+            time0,
+            ncorr=ncorr,
+            force_clock_corr_offset=force_clock_corr_offset,
+        ),
         "least_squares_return": res,
     }
 
