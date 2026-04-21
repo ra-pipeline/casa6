@@ -1,6 +1,6 @@
 from __future__ import absolute_import
 __name__ = 'casatools'
-__all__ = [ "ctsys", "version", "version_string"
+__all__ = [ "ctsys", "version", "version_string", "casalog",
             'image',
             'logsink',
             'coordsys',
@@ -81,12 +81,16 @@ from .synthesisimager import synthesisimager
 from .componentlist import componentlist
 from .spectralline import spectralline
 from .utils import utils as __utils
+from .logsink import logsink as _logsink
 import os as __os
 import sys as __sys
 from casaconfig import get_data_info, do_auto_updates, config
 from casaconfig import UnsetMeasurespath, AutoUpdatesNotAllowed, BadLock, BadReadme, NoReadme, RemoteError, NoNetwork
 # useful to use here
 from casaconfig.private.print_log_messages import print_log_messages
+
+casalog = _logsink(config.logfile)
+casalog.setglobal(True)
 
 sakura( ).initialize_sakura( )    ## sakura requires explicit initialization
 
