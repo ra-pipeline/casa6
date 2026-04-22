@@ -531,6 +531,16 @@
             "comment":""
         },
         {
+            "testScript":"test_task_ft",
+            "testType":"casatasks",
+            "maintainer":"Enrique Garcia",
+            "maintainerEmail":"cgarcia@eso.org",
+            "testOptions":[],
+            "testGroup":["ft","Imaging"],
+            "timeout":0,
+            "comment":""
+        },
+        {
             "testScript":"test_task_gaincal",
             "testType":"casatasks",
             "maintainer":"George Moellenbrock",
@@ -577,6 +587,16 @@
             "maintainerEmail":"ttsutsum@nrao.edu",
             "testOptions":[],
             "testGroup":["Calibration","getephemtable"],
+            "timeout":0,
+            "comment":""
+        },
+        {
+            "testScript":"test_task_getjyperkalma",
+            "testType":"casatasks",
+            "maintainer":"Inna Muzychenko",
+            "maintainerEmail":"inna.muzychenko@nao.ac.jp",
+            "testOptions":[],
+            "testGroup":["Calibration","getjyperkalma"],
             "timeout":0,
             "comment":""
         },
