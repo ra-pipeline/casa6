@@ -932,6 +932,10 @@ def simobserve(
                 msg("Parameter 'leakage' is "+str(leakage)+". Simulating FULL-STOKES.",
                     origin='simobserve')
                 thestokes = ' '.join(thepol)
+            elif model_stokes == 'IQUV' and uvmode:
+                msg("Model Stokes is "+model_stokes+". Simulating FULL-STOKES.",
+                    origin='simobserve')
+                thestokes = ' '.join(thepol)
             else:
                 thestokes = thepol[0]+' '+thepol[3]
                 if leakage > 0.:
