@@ -7,6 +7,7 @@ from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 
 from casatools import table, msmetadata, quanta, calibrater
 from casatasks import casalog
+from yaml import scan
 
 _qa = quanta()
 
@@ -437,18 +438,20 @@ def _mbd_cost(
 # Main routine
 #########################################################
 def zenithdelaycal(
-    vis=None,
-    caltable=None,
-    mbdtable=None,
-    selectdata=None,
-    antenna=None,
-    clock_poly_order=None,
-    atmos_poly_order=None,
-    loss="cauchy",
-    f_scale=0.1,
-    max_nfev=None,
-    ncorr=2,
-    force_clock_corr_offset=True,
+    vis: str,
+    caltable: str,
+    mbdtable: str,
+    refant: str,
+    timerange: str,
+    antenna: str,
+    scan: str,
+    spw: str,
+    polarization: str,
+    clock_poly_order: int,
+    atmos_poly_order: int,
+    loss: str,
+    f_scale: float,
+    max_nfev: int,
 ):
     """
     Zenith delay and clock error calibration.
@@ -468,6 +471,12 @@ def zenithdelaycal(
     :return: Output dictionary containing polynomial coefficients for
     zenith delay and clock error as a function of time.
     """
+
+    loss = ("cauchy",)
+    f_scale = (0.1,)
+    max_nfev = (None,)
+    ncorr = (2,)
+    force_clock_corr_offset = (True,)
     casalog.origin("zenithdelaycal")
 
     #    if mbdtable is None:
