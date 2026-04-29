@@ -1,13 +1,12 @@
 import numpy as np
 from scipy.optimize import least_squares
 
-from astropy.time import Time
-from astropy import units as u
-from astropy.coordinates import SkyCoord, EarthLocation, AltAz
+# from astropy.time import Time
+# from astropy import units as u
+# from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 
 from casatools import table, msmetadata, quanta, calibrater
 from casatasks import casalog
-from yaml import scan
 
 _qa = quanta()
 
@@ -75,27 +74,27 @@ def _compute_el(vis, times, fields):
 
     # Create astropy SkyCoord and EarthLocation objects
     # to compute elevations.
-    sources = {}
-    for fn, fp in zip(field_name, field_phase.T[:, 0]):
-        sources[fn] = SkyCoord(fp[0] * u.rad, fp[1] * u.rad, frame="fk5")
-
-    stations = {}
-    for an, ap in zip(antenna_name, antenna_position.T):
-        stations[an] = EarthLocation.from_geocentric(*ap, unit="m")
-
-    # Make vector of station elevation for each solution.
-    el = np.zeros((len(times), len(stations)), dtype=float)
-
-    for i, field in enumerate(fields):
-        mask = fields == field
-        source_name = field_name[field]
-        time = Time(times[mask] / 24.0 / 3600.0, format="mjd")
-        source = sources[source_name]
-        for j, s in enumerate(stations):
-            altaz = source.transform_to(AltAz(obstime=time, location=stations[s]))
-            el[mask, j] = altaz.alt.rad
-
-    return el
+    # sources = {}
+    # for fn, fp in zip(field_name, field_phase.T[:, 0]):
+    #     sources[fn] = SkyCoord(fp[0] * u.rad, fp[1] * u.rad, frame="fk5")
+    #
+    # stations = {}
+    # for an, ap in zip(antenna_name, antenna_position.T):
+    #     stations[an] = EarthLocation.from_geocentric(*ap, unit="m")
+    #
+    # # Make vector of station elevation for each solution.
+    # el = np.zeros((len(times), len(stations)), dtype=float)
+    #
+    # for i, field in enumerate(fields):
+    #     mask = fields == field
+    #     source_name = field_name[field]
+    #     time = Time(times[mask] / 24.0 / 3600.0, format="mjd")
+    #     source = sources[source_name]
+    #     for j, s in enumerate(stations):
+    #         altaz = source.transform_to(AltAz(obstime=time, location=stations[s]))
+    #         el[mask, j] = altaz.alt.rad
+    #
+    # return el
 
 
 def _prepare_data(vis, caltable, antennas=None, ncorr=2):
@@ -440,16 +439,16 @@ def _mbd_cost(
 def zenithdelaycal(
     vis: str,
     caltable: str,
-    mbdtable: str,
     refant: str,
+    mbdtable: str,
     timerange: str,
     antenna: str,
     scan: str,
     spw: str,
-    polarization: str,
+    polarization_selection: str,
     clock_poly_order: int,
     atmos_poly_order: int,
-    loss: str,
+    fitting_loss: str,
     f_scale: float,
     max_nfev: int,
 ):

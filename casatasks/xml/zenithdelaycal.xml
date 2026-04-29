@@ -1,6 +1,6 @@
 <casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
-    <task type="function" name="pccor" category="calibration">
+    <task type="function" name="zenithdelaycal" category="calibration">
         <shortdescription>Zenith Delay Calibration</shortdescription>
         <input>
             <param type="path" name="vis" mustexist="true">
@@ -13,63 +13,63 @@
                 <description>Desc</description>
                 <value/>
             </param>
-            <param type="path" name="mbdtable" mustexist="false">
-                <shortdescription>short desc</shortdescription>
-                <description>Desc</description>
-                <value>none</value>
-            </param>
             <param type="string" name="refant" mustexist="true">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc1</shortdescription>
                 <description>Desc</description>
                 <value/>
             </param>
+            <param type="path" name="mbdtable" mustexist="false">
+                <shortdescription>short desc2</shortdescription>
+                <description>Desc</description>
+                <value>none</value>
+            </param>
             <param type="string" name="timerange" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc3</shortdescription>
                 <description>Desc</description>
                 <value>none</value>
             </param>
             <param type="string" name="antenna" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc4</shortdescription>
                 <description>Desc</description>
                 <value>none</value>
             </param>
             <param type="string" name="scan" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc5</shortdescription>
                 <description>Desc</description>
                 <value>none</value>
             </param>
             <param type="string" name="spw" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc6</shortdescription>
                 <description>Desc</description>
                 <value>none</value>
             </param>
-            <param type="str" name="polarization" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+            <param type="string" name="polarization" mustexist="false">
+                <shortdescription>short desc7</shortdescription>
                 <description>Desc</description>
                 <value>all</value>
             </param>
             <param type="int" name="clock_poly_order" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc8</shortdescription>
                 <description>Desc</description>
                 <value>0</value>
             </param>
             <param type="int" name="atmos_poly_order" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc9</shortdescription>
                 <description>Desc</description>
                 <value>1</value>
             </param>
-            <param type="str" name="loss" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+            <param type="string" name="loss" mustexist="false">
+                <shortdescription>short desc10</shortdescription>
                 <description>Desc</description>
                 <value>cauchy</value>
             </param>
             <param type="double" name="f_scale" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc11</shortdescription>
                 <description>Desc</description>
                 <value>0.1</value>
             </param>
             <param type="int" name="max_nfev" mustexist="false">
-                <shortdescription>short desc</shortdescription>
+                <shortdescription>short desc12</shortdescription>
                 <description>Desc</description>
                 <value>10000</value>
             </param>
