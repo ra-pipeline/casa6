@@ -916,7 +916,7 @@ namespace casac {
                 if (debug) cout << announcedFlagSize << "==" << calculatedFlagSize << " -> forcing SPW to be present." << endl;
             }
             else {
-                CorrelatorFlagsAxes::hasSPW(true);
+                CorrelatorFlagsAxes::hasSPW(false);
                 if (debug) cout << announcedFlagSize << "!=" << calculatedFlagSize << " -> considering SPW as absent." << endl;
             }
         }
