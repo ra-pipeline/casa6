@@ -8,7 +8,7 @@
                 <description>Name of input visibility file (MS)</description>
                 <value/>
             </param>
-            <param type="path" name="caltable" mustexist="true">
+            <param type="string" name="caltable" mustexist="true">
                 <shortdescription>Output calibration table</shortdescription>
                 <description>Desc</description>
                 <value/>
