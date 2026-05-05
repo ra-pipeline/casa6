@@ -5,7 +5,8 @@ from astropy.time import Time
 from astropy import units as u
 from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 
-from casatools import table, msmetadata, quanta, calibrater
+from casatools import msmetadata, quanta, calibrater
+from casatools import table as casa_table
 from casatasks import casalog
 
 _qa = quanta()
@@ -55,7 +56,7 @@ def _compute_el(vis, times, fields):
     :param fields: Array of field names used to compute multi band delays.
     """
 
-    mytb = table()
+    mytb = casa_table()
 
     # Extract field directions and names.
     mytb.open(f"{vis}/FIELD")
@@ -102,7 +103,7 @@ def _prepare_data(vis, caltable, antennas=None, ncorr=2):
     Extracts and formats the data required to find zenith delays.
     """
 
-    mytb = table()
+    mytb = casa_table()
 
     mytb.open(caltable)
     mbd_data = mytb.getcol("FPARAM")
@@ -113,8 +114,9 @@ def _prepare_data(vis, caltable, antennas=None, ncorr=2):
     mbd_ant2 = mytb.getcol("ANTENNA2")
     mytb.close()
 
+    print(mbd_data.shape)
     # Clean up.
-    mytb = None
+    del mytb
 
     # The current implementation of the fringefit caltable
     # contains (March 26, 2026, from George M.):
@@ -129,6 +131,7 @@ def _prepare_data(vis, caltable, antennas=None, ncorr=2):
     mbd_cols = [1, 5][:ncorr]
 
     el = _compute_el(vis, mbd_time, mbd_field)
+    print(el)
 
     # Organize data into dictionaries.
     mbd = {}
@@ -143,6 +146,8 @@ def _prepare_data(vis, caltable, antennas=None, ncorr=2):
     # E.g., if the user provides antenna names or antenna ids.
     if antennas is None:
         antennas = list(set(mbd_ant1))
+
+    print(antennas)
 
     for i, ant in enumerate(antennas):
         mask = mbd_ant1 == ant
@@ -178,6 +183,75 @@ def _prepare_data(vis, caltable, antennas=None, ncorr=2):
     }
 
     return output
+
+
+def _pull_columns_from_casa_table(path_to_table, columns):
+    output = {}
+    mytb = casa_table()
+    mytb.open(path_to_table)
+    for column in columns:
+        output[column] = mytb.getcol(column)
+    return output
+
+
+def _build_antenna_info_dict(vis):
+    raw_ant_info = _pull_columns_from_casa_table(
+        f"{vis}::ANTENNA", ["NAME", "POSITION"]
+    )
+    ant_name = raw_ant_info["NAME"]
+    ant_dict = {}
+    for ant_id, name in enumerate(ant_name):
+        this_ant = {
+            "id": ant_id,
+            "name": name,
+            "position": raw_ant_info["POSITION"][:, ant_id],
+        }
+        ant_dict[ant_id] = this_ant
+    return ant_dict
+
+
+def _build_field_info_dict(vis):
+    raw_field_info = _pull_columns_from_casa_table(
+        f"{vis}::FIELD", ["PHASE_DIR", "NAME"]
+    )
+    field_name = raw_field_info["NAME"]
+    field_dict = {}
+    for field_id, name in enumerate(field_name):
+        this_field = {
+            "id": field_id,
+            "name": name,
+            "phase_dir": raw_field_info["PHASE_DIR"][:, 0, field_id],
+        }
+        field_dict[field_id] = this_field
+    return field_dict
+
+
+def _build_mbd_data_dict(mbd_table, ant_dict):
+    raw_mbd_info = _pull_columns_from_casa_table(
+        mbd_table, ["TIME", "FPARAM", "FIELD_ID", "FLAG", "ANTENNA1", "ANTENNA2"]
+    )
+    ant_1 = raw_mbd_info["ANTENNA1"]
+
+    mbd_data_dict = {}
+    for ant_id, ant_info in ant_dict.items():
+        ant_sel = ant_1 == ant_id
+        this_time = raw_mbd_info["TIME"][ant_sel]
+        this_field_id = raw_mbd_info["FIELD_ID"][ant_sel]
+        this_refant = raw_mbd_info["ANTENNA2"][ant_sel]
+        this_mbd = raw_mbd_info["FPARAM"][0::4, 0, ant_sel]
+        this_flag = raw_mbd_info["FLAG"][0::4, 0, ant_sel]
+
+        this_ant_mbd = {
+            "ant_info": ant_info,
+            "time": this_time,
+            "field_id": this_field_id,
+            "refant": this_refant,
+            "delay": this_mbd,
+            "flag": this_flag,
+        }
+        mbd_data_dict[ant_id] = this_ant_mbd
+
+    return mbd_data_dict
 
 
 def _get_start_time(vis):
@@ -267,7 +341,7 @@ def _create_output_caltable(vis, caltable, solution):
     for r, k in enumerate(colnames):
         fparam[r, 0, :] = solution[k]
 
-    tb_obj = table()
+    tb_obj = casa_table()
     tb_obj.open(caltable, nomodify=False)
     tb_obj.addrows(n_ant)
     tb_obj.putcol("TIME", solution["Time"])
@@ -433,6 +507,28 @@ def _mbd_cost(
     return res
 
 
+def _print_dict_types(le_dict, ident=0, ident_size=3, label=None):
+    spc = " "
+    if label is not None:
+        print(f"Contents in {label}:")
+    for key, value in le_dict.items():
+        line = f"{ident*ident_size*spc}{str(key):15s} => {type(value).__name__}"
+        if isinstance(value, dict):
+            print(f"{line} [{len(value.keys())}]:")
+            _print_dict_types(value, ident + 1)
+        elif isinstance(value, (list, tuple)):
+            if len(value) > 1:
+                print(f"{line}: [{len(value)}] = [{value[0]}...{value[-1]}]")
+            elif len(value) == 1:
+                print(f"{line}= [{value[0]}]")
+            else:
+                print(f"{line}= []")
+        elif isinstance(value, np.ndarray):
+            print(f"{line}: {value.shape}")
+        else:
+            print(f"{line} = {value}")
+
+
 #########################################################
 # Main routine
 #########################################################
@@ -470,82 +566,86 @@ def zenithdelaycal(
     :return: Output dictionary containing polynomial coefficients for
     zenith delay and clock error as a function of time.
     """
-
-    loss = ("cauchy",)
-    f_scale = (0.1,)
-    max_nfev = (None,)
-    ncorr = (2,)
-    force_clock_corr_offset = (True,)
+    ncorr = 2
+    force_clock_corr_offset = True
     casalog.origin("zenithdelaycal")
 
     #    if mbdtable is None:
     #        fringefit()
 
-    mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
-    time0 = _get_start_time(vis)
+    ant_dict = _build_antenna_info_dict(vis)
+    field_dict = _build_field_info_dict(vis)
+    mbd_data_dict = _build_mbd_data_dict(mbdtable, ant_dict)
+    _print_dict_types(mbd_data_dict)
 
-    parm_slices = _antenna_parameter_slices(
-        mbd_data["antenna"],
-        clock_poly_order,
-        atmos_poly_order,
-        ncorr=ncorr,
-        force_clock_corr_offset=force_clock_corr_offset,
-    )
+    # mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
+    #
+    # _print_dict_types(mbd_data)
 
-    # Starting point for the least squares solution.
-    x0_template = [1e-9, 1e-13, 1e-15]
-    if not force_clock_corr_offset:
-        x0 = (
-            x0_template[: clock_poly_order + 1] * ncorr
-            + x0_template[: atmos_poly_order + 1]
-        ) * len(mbd_data["antenna"])
-    else:
-        x0 = (
-            x0_template[: clock_poly_order + 1]
-            + (ncorr - 1) * [0]
-            + x0_template[: atmos_poly_order + 1]
-        ) * len(mbd_data["antenna"])
-
-    args = (
-        mbd_data["antenna"],
-        mbd_data["mbd"],
-        mbd_data["time"],
-        mbd_data["elevation"],
-        mbd_data["elevation_ref"],
-        clock_poly_order,
-        atmos_poly_order,
-        mbd_data["ndata"],
-        mbd_data["refants"],
-        parm_slices,
-        time0,
-    )
-    kwargs = {
-        "ncorr": ncorr,
-        "force_clock_corr_offset": force_clock_corr_offset,
-    }
-
-    # Find solutions using least squares.
-    res = least_squares(
-        _mbd_cost,
-        x0,
-        args=args,
-        kwargs=kwargs,
-        loss=loss,
-        f_scale=f_scale,
-        max_nfev=max_nfev,
-    )
-
-    output_dict = {
-        "solution": _parse_slices(
-            res.x,
-            parm_slices,
-            time0,
-            ncorr=ncorr,
-            force_clock_corr_offset=force_clock_corr_offset,
-        ),
-        "least_squares_return": res,
-    }
-
-    _create_output_caltable(vis, caltable, output_dict["solution"])
-
+    # time0 = _get_start_time(vis)
+    #
+    # parm_slices = _antenna_parameter_slices(
+    #     mbd_data["antenna"],
+    #     clock_poly_order,
+    #     atmos_poly_order,
+    #     ncorr=ncorr,
+    #     force_clock_corr_offset=force_clock_corr_offset,
+    # )
+    #
+    # # Starting point for the least squares solution.
+    # x0_template = [1e-9, 1e-13, 1e-15]
+    # if not force_clock_corr_offset:
+    #     x0 = (
+    #         x0_template[: clock_poly_order + 1] * ncorr
+    #         + x0_template[: atmos_poly_order + 1]
+    #     ) * len(mbd_data["antenna"])
+    # else:
+    #     x0 = (
+    #         x0_template[: clock_poly_order + 1]
+    #         + (ncorr - 1) * [0]
+    #         + x0_template[: atmos_poly_order + 1]
+    #     ) * len(mbd_data["antenna"])
+    #
+    # args = (
+    #     mbd_data["antenna"],
+    #     mbd_data["mbd"],
+    #     mbd_data["time"],
+    #     mbd_data["elevation"],
+    #     mbd_data["elevation_ref"],
+    #     clock_poly_order,
+    #     atmos_poly_order,
+    #     mbd_data["ndata"],
+    #     mbd_data["refants"],
+    #     parm_slices,
+    #     time0,
+    # )
+    # kwargs = {
+    #     "ncorr": ncorr,
+    #     "force_clock_corr_offset": force_clock_corr_offset,
+    # }
+    #
+    # # Find solutions using least squares.
+    # res = least_squares(
+    #     _mbd_cost,
+    #     x0,
+    #     args=args,
+    #     kwargs=kwargs,
+    #     loss=fitting_loss,
+    #     f_scale=f_scale,
+    #     max_nfev=max_nfev,
+    # )
+    #
+    # output_dict = {
+    #     "solution": _parse_slices(
+    #         res.x,
+    #         parm_slices,
+    #         time0,
+    #         ncorr=ncorr,
+    #         force_clock_corr_offset=force_clock_corr_offset,
+    #     ),
+    #     "least_squares_return": res,
+    # }
+    #
+    # _create_output_caltable(vis, caltable, output_dict["solution"])
+    output_dict = {}
     return output_dict
