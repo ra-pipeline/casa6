@@ -32,7 +32,6 @@ def _build_antenna_info_dict(vis):
     raw_ant_info = _pull_columns_from_casa_table(
         f"{vis}::ANTENNA", ["NAME", "POSITION"]
     )
-    pol_axis = _get_polarization_info(vis)
 
     ant_name = raw_ant_info["NAME"]
     ant_dict = {}
@@ -41,7 +40,6 @@ def _build_antenna_info_dict(vis):
             "id": ant_id,
             "name": name,
             "position": raw_ant_info["POSITION"][:, ant_id],
-            "pol_axis": pol_axis,
         }
         ant_dict[ant_id] = this_ant
     return ant_dict
@@ -140,11 +138,20 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict):
     return mbd_data_dict
 
 
+def _build_linalg_solving_matrix(
+    full_mbd_data_dict, clock_poly_order, atmos_poly_order, pol_selection
+):
+    n_ant = len(full_mbd_data_dict.keys())
+    line_len = (atmos_poly_order + 1) * n_ant + (clock_poly_order + 1) * (n_ant - 1)
+
+    # First pass to get some basic info
+    for ant_id, ant_mbd in full_mbd_data_dict.items():
+        pass
+
+
 #########################################################
 # Helper functions
 #########################################################
-
-
 def _antenna_parameter_slices(
     antennas, clock_poly_order, atmos_poly_order, ncorr=2, force_clock_corr_offset=True
 ):
@@ -635,6 +642,8 @@ def zenithdelaycal(
     ant_dict = _build_antenna_info_dict(vis)
     field_dict = _build_field_info_dict(vis)
     mbd_data_dict = _build_mbd_data_dict(mbdtable, ant_dict)
+    pol_axis = _get_polarization_info(vis)
+
     full_mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict)
 
     # mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
