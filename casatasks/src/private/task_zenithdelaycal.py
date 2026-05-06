@@ -10,7 +10,10 @@ from casatools import table as casa_table
 from casatasks import casalog
 
 _qa = quanta()
-
+oneday = 86400
+pol_str = np.array(
+    ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
+)
 
 #########################################################
 # Helper functions
@@ -198,6 +201,8 @@ def _build_antenna_info_dict(vis):
     raw_ant_info = _pull_columns_from_casa_table(
         f"{vis}::ANTENNA", ["NAME", "POSITION"]
     )
+    pol_axis = _get_polarization_info(vis)
+
     ant_name = raw_ant_info["NAME"]
     ant_dict = {}
     for ant_id, name in enumerate(ant_name):
@@ -205,6 +210,7 @@ def _build_antenna_info_dict(vis):
             "id": ant_id,
             "name": name,
             "position": raw_ant_info["POSITION"][:, ant_id],
+            "pol_axis": pol_axis,
         }
         ant_dict[ant_id] = this_ant
     return ant_dict
@@ -226,6 +232,23 @@ def _build_field_info_dict(vis):
     return field_dict
 
 
+def _get_polarization_info(vis):
+    corr_codes = _pull_columns_from_casa_table(f"{vis}::POLARIZATION", ["CORR_TYPE"])
+    corr_str = pol_str[corr_codes]
+
+    if corr_str[0] == "RR" and corr_str[-1] == "LL":
+        pol_axis = np.array(["R", "L"])
+    elif corr_str[0] == "LL" and corr_str[-1] == "RR":
+        pol_axis = np.array(["L", "R"])
+    elif corr_str[0] == "XX" and corr_str[-1] == "YY":
+        pol_axis = np.array(["X", "Y"])
+    elif corr_str[0] == "YY" and corr_str[-1] == "XX":
+        pol_axis = np.array(["Y", "X"])
+    else:
+        raise ValueError(f"Unrecognized correlation types: {corr_str}")
+    return pol_axis
+
+
 def _build_mbd_data_dict(mbd_table, ant_dict):
     raw_mbd_info = _pull_columns_from_casa_table(
         mbd_table, ["TIME", "FPARAM", "FIELD_ID", "FLAG", "ANTENNA1", "ANTENNA2"]
@@ -243,13 +266,42 @@ def _build_mbd_data_dict(mbd_table, ant_dict):
 
         this_ant_mbd = {
             "ant_info": ant_info,
-            "time": this_time,
+            "time": this_time / oneday,
             "field_id": this_field_id,
             "refant": this_refant,
             "delay": this_mbd,
             "flag": this_flag,
         }
         mbd_data_dict[ant_id] = this_ant_mbd
+
+    return mbd_data_dict
+
+
+def _match_delays_to_elevation(mbd_data_dict, field_dict):
+    for ant_id, ant_mbd_info in mbd_data_dict.items():
+        # pull info out
+        ant_info = ant_mbd_info["ant_info"]
+        ant_pos = ant_info["position"]
+        field_ids = ant_mbd_info["field_id"]
+        n_values = field_ids.shape[0]
+        ra_dec = np.zeros((2, n_values))
+        for i_field, field_id in enumerate(field_ids):
+            ra_dec[:, i_field] = field_dict[field_id]["phase_dir"]
+
+        # Create appropriate Astropy objects
+        ap_times = Time(ant_mbd_info["time"], format="mjd")
+        ant_location = EarthLocation.from_geocentric(*ant_pos, unit="m")
+        phase_centers = SkyCoord(
+            ra_dec[0, :] * u.rad, ra_dec[1, :] * u.rad, frame="fk5"
+        )
+        altaz = phase_centers.transform_to(
+            AltAz(obstime=ap_times, location=ant_location)
+        )
+
+        # Add pointing info back to mbd_data_dict
+        ant_mbd_info["fk5_radec"] = ra_dec
+        ant_mbd_info["azimuth"] = altaz.az.rad
+        ant_mbd_info["elevation"] = altaz.alt.rad
 
     return mbd_data_dict
 
@@ -576,7 +628,7 @@ def zenithdelaycal(
     ant_dict = _build_antenna_info_dict(vis)
     field_dict = _build_field_info_dict(vis)
     mbd_data_dict = _build_mbd_data_dict(mbdtable, ant_dict)
-    _print_dict_types(mbd_data_dict)
+    full_mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict)
 
     # mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
     #
