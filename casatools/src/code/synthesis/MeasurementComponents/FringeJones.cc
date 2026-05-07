@@ -1097,7 +1097,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         //it should be the best choice to accommodate dispersive terms of O(f)
         params.scale = gsl_multilarge_nlinear_scale_more;
         params.trs = gsl_multilarge_nlinear_trs_lm;
-        params.solver = gsl_multilarge_nlinear_solver_cholesky;
+        params.solver = gsl_multilarge_nlinear_solver_mcholesky;
         gsl_multilarge_nlinear_workspace *w = gsl_multilarge_nlinear_alloc(T, &params, n, p);
         gsl_multilarge_nlinear_fdf f;
 
