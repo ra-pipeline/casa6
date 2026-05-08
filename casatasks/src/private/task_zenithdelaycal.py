@@ -22,12 +22,12 @@ pol_str = np.array(
 #########################################################
 # Zenith elevation models
 #########################################################
-def _secant_model(elevation):
-    return 1 / np.cos(elevation)
+def _cosecant_model(elevation):
+    return 1 / np.sin(elevation)
 
 
-def _secant_cube_model(elevation):
-    return _secant_model(elevation) ** 3
+def _cosecant_cube_model(elevation):
+    return _cosecant_model(elevation) ** 3
 
 
 #########################################################
@@ -325,11 +325,13 @@ def _compute_delays_from_fit(times, ant_el, atmos_poly, clock_poly, elevation_mo
 def _plot_fit_against_data(
     mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
 ):
-    plot_margin = 0.05
     from matplotlib import pyplot as plt
+    from mpl_toolkits.axes_grid1 import make_axes_locatable
 
+    plot_margin = 0.05
     xlabels = ["Time since reference time [h]", "Antenna Elevation [deg]"]
     ylabel = "Delay [ns]"
+    res_label = "Residuals [ns]"
     titles = ["Delays vs Time for ", "Delays vs Elevation for "]
     colors = ["red", "blue"]
     model_color = "black"
@@ -358,7 +360,7 @@ def _plot_fit_against_data(
 
     n_ant = full_delays.shape[1]
 
-    fig, axes = plt.subplots(n_ant, 2, figsize=(6, 2.5 * n_ant))
+    fig, axes = plt.subplots(n_ant, 2, figsize=(7, 3.5 * n_ant))
 
     for ant_id in range(n_ant):
         ant_name = result_dict[ant_id]["name"]
@@ -378,6 +380,19 @@ def _plot_fit_against_data(
             this_ax.set_title(f"{titles[i_ax]}{ant_name}")
             this_ax.set_ylim(y_lim)
             this_ax.set_xlim(x_lims[i_ax])
+
+            # Residuals box
+            divider = make_axes_locatable(this_ax)
+            ax_res = divider.append_axes("bottom", size="20%", pad=0)
+            this_ax.figure.add_axes(ax_res)
+
+            residuals = this_ant_delays - delay_model[:, np.newaxis]
+            min_res = float(np.min(residuals))
+            max_res = float(np.max(residuals))
+            res_range = max_res - min_res
+            ax_res.set_ylim(
+                [min_res - plot_margin * res_range, max_res + plot_margin * res_range]
+            )
             for i_pol in pol_selection:
                 this_ax.plot(
                     xdata[i_ax],
@@ -387,6 +402,19 @@ def _plot_fit_against_data(
                     marker="+",
                     color=colors[i_pol],
                 )
+                ax_res.plot(
+                    xdata[i_ax],
+                    residuals[:, i_pol],
+                    label=f"Pol = {pol_axis[i_pol]}",
+                    ls="",
+                    marker="+",
+                    color=colors[i_pol],
+                )
+                ax_res.set_ylabel(res_label)
+                ax_res.axhline(0, color=model_color, ls="--")
+                ax_res.set_ylabel("Residuals")
+                ax_res.set_xlabel(xlabels[i_ax])
+
             this_ax.plot(
                 xdata[i_ax],
                 delay_model,
@@ -907,7 +935,7 @@ def zenithdelaycal(
 
     # need to implement toggles for elevation minimum and elevation model.
     elevation_minimum = 10 / rad2deg
-    elevation_model = _secant_model
+    elevation_model = _cosecant_model
 
     ant_dict, user_refant_id = _build_antenna_info_dict(vis, refant)
     field_dict = _build_field_info_dict(vis)
