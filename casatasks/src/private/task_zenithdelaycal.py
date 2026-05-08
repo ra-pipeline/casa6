@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.optimize import least_squares
+from numpy.linalg import lstsq
 
 from astropy.time import Time
 from astropy import units as u
@@ -11,6 +12,7 @@ from casatasks import casalog
 
 _qa = quanta()
 oneday = 86400
+onehour = 3600
 rad2deg = 180 / np.pi
 pol_str = np.array(
     ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
@@ -163,7 +165,7 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
     for i_field, field_id in enumerate(field_ids):
         ra_dec[i_field, :] = field_dict[field_id]["phase_dir"]
 
-    ant_el = np.zeros_like(mbd_data_dict["refant_id"])
+    ant_el = np.zeros_like(mbd_data_dict["refant_id"], dtype=float)
     ap_times = Time(times / oneday, format="mjd")
     phase_centers = SkyCoord(ra_dec[:, 0] * u.rad, ra_dec[:, 1] * u.rad, frame="fk5")
 
@@ -211,6 +213,8 @@ def _build_linalg_solving_matrix(
     # Matrix is ordered as:
     # atm_0_a1 (atm_1_a1*t (atm_2_a1*t2)) ... atm_0_an (atm_1_an*t (atm_2_an*t2))
     # And then:
+    # clk_0_a1 (clk_1_a1*t (clk_2_a1*t2)) ... clk_0_an (clk_1_an*t (clk_2_an*t2))
+    # The clock polynomial however has no position for the user_refant as it has a 0 clock by default.
 
     delays = mbd_data_dict["delay"]
     flags = mbd_data_dict["flag"]
@@ -257,10 +261,145 @@ def _build_linalg_solving_matrix(
 
     system = np.array(system)
     vector = np.array(vector)
-    print(system.shape)
-    print(vector.shape)
 
-    return system, vector
+    return system, vector, ref_time
+
+
+#########################################################
+# Fitting
+#########################################################
+def _fit_delays_using_np_linalg(
+    system,
+    vector,
+    user_refant_id,
+    atmos_poly_order,
+    clock_poly_order,
+    ant_dict,
+    ref_time,
+):
+    poly_coeffs, _, _, _ = lstsq(system, vector)
+    n_ant = len(ant_dict)
+
+    estimates = system @ poly_coeffs
+    residual_rms = np.linalg.norm(estimates - vector) / system.shape[0]
+
+    result_dict = {
+        "residuals_rms": residual_rms,
+        "reference_time": ref_time,
+    }
+    for ant_id, ant_info in ant_dict.items():
+        atmos_poly = np.zeros(atmos_poly_order + 1)
+        clock_poly = np.zeros(clock_poly_order + 1)
+        ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indexes(
+            ant_id, atmos_poly_order, clock_poly_order, user_refant_id, n_ant
+        )
+        for i_order in range(atmos_poly_order + 1):
+            atmos_poly[i_order] = poly_coeffs[ant_atm_f_idx + i_order]
+        if ant_clk_f_idx is not None:
+            for i_order in range(clock_poly_order + 1):
+                clock_poly[i_order] = poly_coeffs[ant_clk_f_idx + i_order]
+
+        result_dict[ant_id] = {
+            "id": ant_id,
+            "name": ant_info["name"],
+            "atmos_poly": atmos_poly,
+            "clock_poly": clock_poly,
+        }
+
+    return result_dict
+
+
+#########################################################
+# Visualization
+#########################################################
+def _compute_delays_from_fit(times, ant_el, atmos_poly, clock_poly, elevation_model):
+    delay_model = np.zeros_like(times)
+    elevation_coeffs = elevation_model(ant_el)
+    for i_order, atm_coeff in enumerate(atmos_poly):
+        delay_model += atm_coeff * elevation_coeffs * times**i_order
+    for i_order, clock_coeff in enumerate(clock_poly):
+        delay_model += clock_coeff * times**i_order
+    return delay_model
+
+
+def _plot_fit_against_data(
+    mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
+):
+    plot_margin = 0.05
+    from matplotlib import pyplot as plt
+
+    xlabels = ["Time since reference time [h]", "Antenna Elevation [deg]"]
+    ylabel = "Delay [ns]"
+    titles = ["Delays vs Time for ", "Delays vs Elevation for "]
+    colors = ["red", "blue"]
+    model_color = "black"
+
+    full_delays = mbd_data_dict["delay"]
+    times = mbd_data_dict["time"]
+    time_in_hours = times / onehour
+    time_range = time_in_hours[-1] - time_in_hours[0]
+
+    x_lims = [
+        [
+            time_in_hours[0] - plot_margin * time_range,
+            time_in_hours[-1] + plot_margin * time_range,
+        ],
+        [-5, 95],
+    ]
+    delay_max = float(np.max(full_delays))
+    delay_min = float(np.min(full_delays))
+    delay_range = delay_max - delay_min
+    y_lim = [
+        delay_min - plot_margin * delay_range,
+        delay_max + plot_margin * delay_range,
+    ]
+
+    elevations = mbd_data_dict["antenna_elevations"]
+
+    n_ant = full_delays.shape[1]
+
+    fig, axes = plt.subplots(n_ant, 2, figsize=(6, 2.5 * n_ant))
+
+    for ant_id in range(n_ant):
+        ant_name = result_dict[ant_id]["name"]
+        this_ant_delays = full_delays[:, ant_id, :]
+        this_ant_el = elevations[:, ant_id]
+        atm_poly = result_dict[ant_id]["atmos_poly"]
+        clk_poly = result_dict[ant_id]["clock_poly"]
+        delay_model = _compute_delays_from_fit(
+            times, this_ant_el, atm_poly, clk_poly, elevation_model
+        )
+        xdata = [time_in_hours, this_ant_el * rad2deg]
+
+        for i_ax in range(2):
+            this_ax = axes[int(ant_id), i_ax]
+            this_ax.set_ylabel(ylabel)
+            this_ax.set_xlabel(xlabels[i_ax])
+            this_ax.set_title(f"{titles[i_ax]}{ant_name}")
+            this_ax.set_ylim(y_lim)
+            this_ax.set_xlim(x_lims[i_ax])
+            for i_pol in pol_selection:
+                this_ax.plot(
+                    xdata[i_ax],
+                    this_ant_delays[:, i_pol],
+                    label=f"Pol = {pol_axis[i_pol]}",
+                    ls="",
+                    marker="+",
+                    color=colors[i_pol],
+                )
+            this_ax.plot(
+                xdata[i_ax],
+                delay_model,
+                ls="",
+                marker="x",
+                color=model_color,
+                label="Delay model",
+            )
+            this_ax.legend(fontsize=5)
+
+    fig.tight_layout()
+    plt.savefig("zenithdelaycal_delay_plot.png", dpi=300)
+    plt.close(fig)
 
 
 #########################################################
@@ -687,7 +826,7 @@ def _mbd_cost(
     return res
 
 
-def _print_dict_types(le_dict, ident=0, ident_size=3, label=None):
+def _print_dict_types(le_dict, ident=0, ident_size=3, label=None, expand_arrays=False):
     spc = " "
     if label is not None:
         print(f"Contents in {label}:")
@@ -695,7 +834,13 @@ def _print_dict_types(le_dict, ident=0, ident_size=3, label=None):
         line = f"{ident*ident_size*spc}{str(key):15s} => {type(value).__name__}"
         if isinstance(value, dict):
             print(f"{line} [{len(value.keys())}]:")
-            _print_dict_types(value, ident + 1)
+            _print_dict_types(
+                value,
+                ident + 1,
+                expand_arrays=expand_arrays,
+                ident_size=ident_size,
+                label=None,
+            )
         elif isinstance(value, (list, tuple)):
             if len(value) > 1:
                 print(f"{line}: [{len(value)}] = [{value[0]}...{value[-1]}]")
@@ -704,7 +849,10 @@ def _print_dict_types(le_dict, ident=0, ident_size=3, label=None):
             else:
                 print(f"{line}= []")
         elif isinstance(value, np.ndarray):
-            print(f"{line}: {value.shape}")
+            this_line = f"{line}: {value.shape}"
+            if expand_arrays:
+                this_line += f" = {value}"
+            print(this_line)
         else:
             print(f"{line} = {value}")
 
@@ -767,7 +915,7 @@ def zenithdelaycal(
     mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
     # _print_dict_types(mbd_data_dict)
 
-    system, vector = _build_linalg_solving_matrix(
+    system, vector, ref_time = _build_linalg_solving_matrix(
         mbd_data_dict,
         clock_poly_order,
         atmos_poly_order,
@@ -775,6 +923,23 @@ def zenithdelaycal(
         elevation_model,
         elevation_minimum,
         user_refant_id,
+    )
+
+    result_dict = _fit_delays_using_np_linalg(
+        system,
+        vector,
+        user_refant_id,
+        atmos_poly_order,
+        clock_poly_order,
+        ant_dict,
+        ref_time,
+    )
+
+    print(system.shape)
+    _print_dict_types(result_dict, expand_arrays=True)
+
+    _plot_fit_against_data(
+        mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
     )
 
     # mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
@@ -846,5 +1011,6 @@ def zenithdelaycal(
     # }
     #
     # _create_output_caltable(vis, caltable, output_dict["solution"])
-    output_dict = {}
-    return output_dict
+    # return output_dict
+
+    return result_dict
