@@ -6595,7 +6595,8 @@ class test_mosaic_mtmfs(testref_base):
 ###########################################################
 class test_mosaic_cube(testref_base):
      
-     #@unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
+     
+     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. bwtaper as fracbw paramter causes other tests to fail down the line")
      def test_mosaic_briggsbwtaper(self):
           self.prepData('refim_alma_mosaic.ms')
           
