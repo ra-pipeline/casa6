@@ -591,7 +591,6 @@ class ImagerParameters:
                                 self.allselpars[selp][i] for i in newindex
                             ]
 
-                # msdiff = check_mslist(self.allselpars['msname'], ignore_tables=['SORTED_TABLE', 'ASDM*'])
                 msdiff = check_mslist(
                     self.allselpars["msname"],
                     ignore_tables=["SORTED_TABLE", "ASDM*"],
