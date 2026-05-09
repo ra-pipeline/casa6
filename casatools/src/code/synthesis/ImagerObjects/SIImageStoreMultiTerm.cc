@@ -672,8 +672,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
 
     accessImage( itsModels[term], itsParentModels[term], imageExts(MODEL)+".tt"+String::toString(term) );
-
+    LatticeLocker lock1(*(itsModels[term]), FileLocker::Write);
     itsModels[term]->setUnits("Jy/pixel");
+    itsModels[term]->flush();
     return itsModels[term];
   }
 
