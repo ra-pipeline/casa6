@@ -34,6 +34,7 @@
 //# Includes
 #include <asdmstman/AsdmStMan.h> 
 #include <casacore/tables/DataMan/StManColumn.h>
+#include <casacore/tables/Tables/RefRows.h>
 #include <casacore/casa/Arrays/IPosition.h>
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/OS/Conversion.h>
@@ -97,6 +98,9 @@ public:
   virtual void getArrayComplexV (casacore::uInt rowNr, casacore::Array<casacore::Complex>* dataPtr);
   virtual void getSliceComplexV (casacore::uInt rowNumber, const casacore::Slicer & slicer,
                                  casacore::Array<casacore::Complex> * destination);
+  // Bulk read: override to read each BDF block once for all requested rows.
+  virtual void getArrayColumnCellsComplexV (const casacore::RefRows& rownrs,
+                                            casacore::Array<casacore::Complex>* dataPtr);
 };
 
 // <summary>FLOAT_DATA column in the ASDM Storage Manager.</summary>
@@ -111,6 +115,9 @@ public:
   virtual void getArrayfloatV (casacore::uInt rowNr, casacore::Array<casacore::Float> * dataPtr);
   virtual void getSlicefloatV (casacore::uInt rowNumber, const casacore::Slicer & slicer,
 			       casacore::Array<casacore::Float> * destination);
+  // Bulk read: override to read each BDF block once for all requested rows.
+  virtual void getArrayColumnCellsfloatV (const casacore::RefRows& rownrs,
+                                          casacore::Array<casacore::Float>* dataPtr);
 };
 
 // <summary>FLAG column in the ASDM Storage Manager.</summary>

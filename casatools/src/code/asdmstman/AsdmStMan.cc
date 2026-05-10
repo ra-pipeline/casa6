@@ -620,6 +620,112 @@ namespace casa {
     getAuto (ix, buf, bl);
   }
 
+  void AsdmStMan::getDataBatch (const std::vector<uInt>& rownrs,
+                                Complex* buf, uInt cellSize)
+  {
+    if (rownrs.empty()) return;
+
+    // All rows in the batch must belong to the same index entry.
+    // Use the first row to load the BDF block.
+    const AsdmIndex& ix = findIndex (rownrs[0]);
+
+    // Set up the baseline transposition table if needed.
+    if (ix.dataType != 10)
+      if (ix.nBl != itsNBl)
+        setTransposeBLNum(ix.nBl);
+
+    // Open the BDF if needed.
+    if (Int(ix.fileNr) != itsOpenBDF) {
+      closeBDF();
+      itsFD  = FiledesIO::open (itsBDFNames[ix.fileNr].c_str(), false);
+      itsBDF = new FiledesIO (itsFD, itsBDFNames[ix.fileNr]);
+      itsOpenBDF = ix.fileNr;
+      itsFileOffset = ix.fileOffset;
+      itsData.resize(0);
+    } else if (itsFileOffset != ix.fileOffset) {
+      itsFileOffset = ix.fileOffset;
+      itsData.resize(0);
+    }
+
+    // Read the BDF block once.
+    if (itsData.empty()) {
+      itsData.resize (ix.dataSize());
+      itsBDF->seek (ix.fileOffset);
+      itsBDF->read (itsData.size(), &(itsData[0]));
+    }
+
+    uInt spw = ix.iSpw;
+
+    // Now extract data for each requested row from the already-loaded block.
+    for (uInt i = 0; i < rownrs.size(); ++i) {
+      uInt rownr = rownrs[i];
+      uInt bl;
+      if (ix.dataType != 10)
+        bl = itsTransposeBLNum_v[rownr - ix.row];
+      else
+        bl = (rownr - ix.row);
+
+      Complex* rowBuf = buf + i * cellSize;
+      switch (ix.dataType) {
+      case 0:
+        getShort (ix, rowBuf, bl, spw);
+        break;
+      case 1:
+        getInt (ix, rowBuf, bl, spw);
+        break;
+      case 3:
+        getFloat (ix, rowBuf, bl, spw);
+        break;
+      case 10:
+        getAuto (ix, rowBuf, bl);
+        break;
+      default:
+        throw DataManError ("AsdmStMan: Unknown data type");
+      }
+    }
+  }
+
+  void AsdmStMan::getDataBatch (const std::vector<uInt>& rownrs,
+                                Float* buf, uInt cellSize)
+  {
+    if (rownrs.empty()) return;
+
+    const AsdmIndex& ix = findIndex (rownrs[0]);
+
+    // float data can only be fetched for type 10
+    if (ix.dataType != 10) {
+      throw DataManError ("AsdmStMan: illegal data type for FLOAT_DATA column");
+    }
+
+    // Open the BDF if needed.
+    if (Int(ix.fileNr) != itsOpenBDF) {
+      closeBDF();
+      itsFD  = FiledesIO::open (itsBDFNames[ix.fileNr].c_str(), false);
+      itsBDF = new FiledesIO (itsFD, itsBDFNames[ix.fileNr]);
+      itsOpenBDF = ix.fileNr;
+      itsFileOffset = ix.fileOffset;
+      itsData.resize(0);
+    } else if (itsFileOffset != ix.fileOffset) {
+      itsFileOffset = ix.fileOffset;
+      itsData.resize(0);
+    }
+
+    // Read the BDF block once.
+    if (itsData.empty()) {
+      itsData.resize (ix.dataSize());
+      itsBDF->seek (ix.fileOffset);
+      itsBDF->read (itsData.size(), &(itsData[0]));
+    }
+
+    // Now extract data for each requested row from the already-loaded block.
+    for (uInt i = 0; i < rownrs.size(); ++i) {
+      uInt rownr = rownrs[i];
+      uInt bl = (rownr - ix.row);
+      Float* rowBuf = buf + i * cellSize;
+      getAuto (ix, rowBuf, bl);
+    }
+  }
+
   void AsdmStMan::getBDFNames(Block<String>& bDFNames)
   {
     bDFNames = itsBDFNames;

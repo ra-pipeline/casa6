@@ -29,6 +29,8 @@
 
 #include <asdmstman/AsdmColumn.h>
 #include <casacore/casa/Arrays/Array.h>
+#include <casacore/tables/Tables/RefRows.h>
+#include <vector>
 
 using namespace casacore;
 using namespace casa;
@@ -86,6 +88,57 @@ namespace casa {
     destination->assign (entireCell (slicer));
   }
 
+  void AsdmDataColumn::getArrayColumnCellsComplexV (
+      const RefRows& rownrs, Array<Complex>* dataPtr)
+  {
+    // Flatten the RefRows into a vector of row numbers.
+    std::vector<uInt> allRows;
+    RefRowsSliceIter rowIter(rownrs);
+    while (!rowIter.pastEnd()) {
+      for (uInt r = rowIter.sliceStart(); r <= rowIter.sliceEnd();
+           r += rowIter.sliceIncr()) {
+        allRows.push_back(r);
+      }
+      rowIter.next();
+    }
+
+    if (allRows.empty()) return;
+
+    // Determine cell shape from the first row.
+    IPosition cellShape = shape(allRows[0]);
+    uInt cellSize = cellShape.product();
+
+    // Get a flat pointer into the output array.
+    // dataPtr has shape [nPol, nChan, nRows].
+    Bool deleteIt;
+    Complex* outBase = dataPtr->getStorage(deleteIt);
+
+    // Group rows by their AsdmIndex entry (same BDF block).
+    // Rows from VisibilityIterator2 are typically contiguous within one
+    // time-slot, so most batches will contain all rows in one call.
+    uInt i = 0;
+    while (i < allRows.size()) {
+      // Find the index entry for this row.
+      uInt idxEntry = itsParent->searchIndex(allRows[i]);
+
+      // Collect all consecutive rows that map to the same index entry.
+      std::vector<uInt> batch;
+      batch.push_back(allRows[i]);
+      uInt j = i + 1;
+      while (j < allRows.size() &&
+             itsParent->searchIndex(allRows[j]) == idxEntry) {
+        batch.push_back(allRows[j]);
+        ++j;
+      }
+
+      // Dispatch bulk read for this batch.
+      itsParent->getDataBatch(batch, outBase + i * cellSize, cellSize);
+      i = j;
+    }
+
+    dataPtr->putStorage(outBase, deleteIt);
+  }
+
   AsdmFloatDataColumn::~AsdmFloatDataColumn()
   {}
   IPosition AsdmFloatDataColumn::shape (uInt rownr)
@@ -121,7 +174,50 @@ namespace casa {
     destination->assign (entireCell (slicer));
   }
 
+  void AsdmFloatDataColumn::getArrayColumnCellsfloatV (
+      const RefRows& rownrs, Array<Float>* dataPtr)
+  {
+    // Flatten the RefRows into a vector of row numbers.
+    std::vector<uInt> allRows;
+    RefRowsSliceIter rowIter(rownrs);
+    while (!rowIter.pastEnd()) {
+      for (uInt r = rowIter.sliceStart(); r <= rowIter.sliceEnd();
+           r += rowIter.sliceIncr()) {
+        allRows.push_back(r);
+      }
+      rowIter.next();
+    }
 
+    if (allRows.empty()) return;
+
+    // Determine cell shape from the first row.
+    IPosition cellShape = shape(allRows[0]);
+    uInt cellSize = cellShape.product();
+
+    // Get a flat pointer into the output array.
+    Bool deleteIt;
+    Float* outBase = dataPtr->getStorage(deleteIt);
+
+    // Group rows by their AsdmIndex entry.
+    uInt i = 0;
+    while (i < allRows.size()) {
+      uInt idxEntry = itsParent->searchIndex(allRows[i]);
+
+      std::vector<uInt> batch;
+      batch.push_back(allRows[i]);
+      uInt j = i + 1;
+      while (j < allRows.size() &&
+             itsParent->searchIndex(allRows[j]) == idxEntry) {
+        batch.push_back(allRows[j]);
+        ++j;
+      }
+
+      itsParent->getDataBatch(batch, outBase + i * cellSize, cellSize);
+      i = j;
+    }
+
+    dataPtr->putStorage(outBase, deleteIt);
+  }
 
 
   AsdmFlagColumn::~AsdmFlagColumn()

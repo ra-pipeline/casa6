@@ -181,6 +181,14 @@ public:
   // Get float data
   void getData (casacore::uInt rownr, casacore::Float* buf);
 
+  // Bulk read: get data for multiple rows that share the same BDF block.
+  // Each row's data is written into consecutive output buffers of cellSize elements.
+  // The rows must all belong to the same AsdmIndex entry (same time-slot/SPW block).
+  void getDataBatch (const std::vector<casacore::uInt>& rownrs,
+                     casacore::Complex* buf, casacore::uInt cellSize);
+  void getDataBatch (const std::vector<casacore::uInt>& rownrs,
+                     casacore::Float* buf, casacore::uInt cellSize);
+
   casacore::uInt getAsdmStManVersion() const
     { return itsVersion; }
 
@@ -194,6 +202,9 @@ public:
   // overwrite the index with the information presently stored in the
   // data manager
   void writeIndex();
+
+  // Return the entry number in the index containing the row.
+  casacore::uInt searchIndex (casacore::Int64 rownr);
 
 private:
   // Copy constructor cannot be used.
@@ -269,9 +280,6 @@ private:
 
   // Close the currently open BDF file.
   void closeBDF();
-
-  // Return the entry number in the index containing the row.
-  casacore::uInt searchIndex (casacore::Int64 rownr);
 
   // Return the index block containing the row.
   // It sets itsIndexEntry to that block.
