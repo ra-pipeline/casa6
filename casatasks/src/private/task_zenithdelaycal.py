@@ -931,6 +931,7 @@ def zenithdelaycal(
     fitting_loss: str,
     f_scale: float,
     max_nfev: int,
+    plot_delay_solution: bool,
 ):
     """
     Zenith delay and clock error calibration.
@@ -993,9 +994,10 @@ def zenithdelaycal(
     print(system.shape)
     _print_dict_types(result_dict, expand_arrays=True)
 
-    _plot_fit_against_data(
-        mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
-    )
+    if plot_delay_solution:
+        _plot_fit_against_data(
+            mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
+        )
 
     # mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
     #

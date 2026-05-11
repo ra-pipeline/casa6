@@ -73,6 +73,11 @@
                 <description>Desc</description>
                 <value>10000</value>
             </param>
+            <param type="bool" name="plot_delay_solution" mustexist="false">
+                <shortdescription>short desc13</shortdescription>
+                <description>Desc</description>
+                <value>False</value>
+            </param>
         </input>
     </task>
 </casaxml>
