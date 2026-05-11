@@ -127,9 +127,55 @@ def _parse_timerange(initial_time, user_timerange):
     return first_time, last_time
 
 
+def _parse_antennas(ant_names, user_antenna):
+    ant_ids = np.arange(ant_names.shape[0])
+
+    if user_antenna == "none":
+        selected_antenna_ids = ant_ids
+    else:
+        if "!" in user_antenna:
+            selected_antenna_ids = ant_ids.tolist()
+            user_ant_list = user_antenna.split(",")
+            for user_ant in user_ant_list:
+                stripped = user_ant.strip()
+                if stripped[0] == "!":
+                    rm_id = _get_ant_id_from_name(stripped[1:], ant_names, ant_ids)
+                    selected_antenna_ids.remove(rm_id)
+                else:
+                    raise ValueError(
+                        f"Mixing of antennas to include and antennas to exclude in the same list is not allowed"
+                    )
+        else:
+            user_ant_list = user_antenna.split(",")
+            selected_antenna_ids = []
+            for user_ant in user_ant_list:
+                selected_antenna_ids.append(
+                    _get_ant_id_from_name(user_ant.strip(), ant_names, ant_ids)
+                )
+
+    return selected_antenna_ids
+
+
 #########################################################
 # CASA table IO
 #########################################################
+def _get_ant_id_from_name(user_ant, ant_names, ant_ids=None):
+    """
+    Get antenna ID from name
+    :param user_ant: User provided antenna name
+    :param ant_names: List of antenna names
+    :param ant_ids: optional list of antenna IDs
+    :return: antenna ID for user antenna
+    """
+    if ant_ids is None:
+        ant_ids = np.arange(ant_names.shape[0])
+    try:
+        this_ant_id = ant_ids[ant_names == user_ant][0]
+    except IndexError:
+        raise ValueError(f"Antenna {user_ant} is not available in this dataset")
+    return this_ant_id
+
+
 def _pull_columns_from_casa_table(path_to_table, columns):
     output = {}
     mytb = casa_table()
@@ -139,7 +185,7 @@ def _pull_columns_from_casa_table(path_to_table, columns):
     return output
 
 
-def _build_antenna_info_dict(vis, user_refant):
+def _build_antenna_info_dict(vis, user_antenna, user_refant):
     raw_ant_info = _pull_columns_from_casa_table(
         f"{vis}::ANTENNA", ["NAME", "POSITION"]
     )
@@ -148,27 +194,35 @@ def _build_antenna_info_dict(vis, user_refant):
     except ValueError:
         user_refant_id = None
 
-    ant_name = raw_ant_info["NAME"]
+    ant_names = raw_ant_info["NAME"]
+    selected_antenna_ids = _parse_antennas(ant_names, user_antenna)
+
+    ant_idx = 0
     ant_dict = {}
-    for ant_id, name in enumerate(ant_name):
+    for ant_id, name in enumerate(ant_names):
         if name == user_refant:
             user_refant_id = ant_id
-        this_ant = {
-            "id": ant_id,
-            "name": name,
-            "position": raw_ant_info["POSITION"][:, ant_id],
-        }
-        ant_dict[ant_id] = this_ant
+        if ant_id in selected_antenna_ids:
+            this_ant = {
+                "id": ant_id,
+                "name": name,
+                "position": raw_ant_info["POSITION"][:, ant_id],
+                "index": ant_idx,
+            }
+            ant_dict[ant_id] = this_ant
+            ant_idx += 1
 
     if user_refant_id is None:
         raise ValueError(f"Refant: {user_refant} is not present in the dataset.")
-    elif user_refant_id < 0 or user_refant_id >= len(ant_name):
+    elif user_refant_id < 0 or user_refant_id >= len(ant_names):
         raise ValueError(f"Refant: {user_refant} is not a valid antenna ID.")
+    elif user_refant_id not in selected_antenna_ids:
+        raise ValueError(f"Refant: {user_refant} is not amongst the selected antennas.")
     else:
         # Else here means we are most probably safe with the refant ID.
         pass
 
-    return ant_dict, user_refant_id
+    return ant_dict, user_refant_id, selected_antenna_ids
 
 
 def _build_field_info_dict(vis):
@@ -206,7 +260,9 @@ def _get_polarization_info(vis):
     return pol_axis
 
 
-def _build_mbd_data_dict(mbd_table, ant_dict, pol_selection, first_time, last_time):
+def _build_mbd_data_dict(
+    mbd_table, ant_dict, pol_selection, selected_antenna_ids, first_time, last_time
+):
     raw_mbd_info = _pull_columns_from_casa_table(
         mbd_table, ["TIME", "FPARAM", "FIELD_ID", "FLAG", "ANTENNA1", "ANTENNA2"]
     )
@@ -243,14 +299,14 @@ def _build_mbd_data_dict(mbd_table, ant_dict, pol_selection, first_time, last_ti
         out_field_ids[i_cal] = unq_fields_in_cal[0]
         for i_datum in range(this_ant_ids.shape[0]):
             ant_id = this_ant_ids[i_datum]
-            out_refant_ids[i_cal, ant_id] = this_refant_ids[i_datum]
-            for ou_pol, in_pol in enumerate(pol_selection):
-                out_delays[
-                    i_cal,
-                    ant_id,
-                    ou_pol,
-                ] = this_delays[in_pol, i_datum]
-                out_flags[i_cal, ant_id, ou_pol] = this_flags[in_pol, i_datum]
+            if ant_id in selected_antenna_ids:
+                i_ant = ant_dict[ant_id]["index"]
+                out_refant_ids[i_cal, i_ant] = this_refant_ids[i_datum]
+                for ou_pol, in_pol in enumerate(pol_selection):
+                    out_delays[i_cal, i_ant, ou_pol] = this_delays[in_pol, i_datum]
+                    out_flags[i_cal, i_ant, ou_pol] = this_flags[in_pol, i_datum]
+            else:
+                pass
 
     mbd_data_dict = {
         "time": selected_times,
@@ -287,11 +343,11 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
 
     for ant_id, ant_info in ant_dict.items():
         ant_location = EarthLocation.from_geocentric(*ant_info["position"], unit="m")
-
+        i_ant = ant_info["index"]
         ant_altaz = phase_centers.transform_to(
             AltAz(obstime=ap_times, location=ant_location)
         )
-        ant_el[:, ant_id] = ant_altaz.alt.rad
+        ant_el[:, i_ant] = ant_altaz.alt.rad
 
     mbd_data_dict["antenna_elevations"] = ant_el
     mbd_data_dict["fk5_phase_centers"] = phase_centers
@@ -300,16 +356,16 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
 
 
 def _get_ant_first_indexes(
-    ant_id, atmos_poly_order, clock_poly_order, user_refant_id, n_ant
+    i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
 ):
-    ant_atm_f_idx = ant_id * (atmos_poly_order + 1)
-    if ant_id == user_refant_id:
+    ant_atm_f_idx = i_ant * (atmos_poly_order + 1)
+    if i_ant == i_user_refant:
         ant_clk_f_idx = None
     else:
-        if ant_id < user_refant_id:
-            clk_id = ant_id
+        if i_ant < i_user_refant:
+            clk_id = i_ant
         else:
-            clk_id = ant_id - 1
+            clk_id = i_ant - 1
         ant_clk_f_idx = n_ant * (atmos_poly_order + 1) + clk_id * (clock_poly_order + 1)
     return ant_atm_f_idx, ant_clk_f_idx
 
@@ -320,16 +376,9 @@ def _build_linalg_solving_matrix(
     atmos_poly_order,
     elevation_model,
     elevation_minimum,
+    ant_dict,
     user_refant_id,
 ):
-
-    n_ant = len(mbd_data_dict.keys())
-    line_len = (atmos_poly_order + 1) * n_ant + (clock_poly_order + 1) * (n_ant - 1)
-    # Matrix is ordered as:
-    # atm_0_a1 (atm_1_a1*t (atm_2_a1*t2)) ... atm_0_an (atm_1_an*t (atm_2_an*t2))
-    # And then:
-    # clk_0_a1 (clk_1_a1*t (clk_2_a1*t2)) ... clk_0_an (clk_1_an*t (clk_2_an*t2))
-    # The clock polynomial however has no position for the user_refant as it has a 0 clock by default.
 
     delays = mbd_data_dict["delay"]
     flags = mbd_data_dict["flag"]
@@ -340,29 +389,39 @@ def _build_linalg_solving_matrix(
     # Reference times to the first time
     times -= ref_time
     n_pol = delays.shape[2]
+    n_ant = delays.shape[1]
+    print(n_ant)
+
+    # Matrix is ordered as:
+    # atm_0_a1 (atm_1_a1*t (atm_2_a1*t2)) ... atm_0_an (atm_1_an*t (atm_2_an*t2))
+    # And then:
+    # clk_0_a1 (clk_1_a1*t (clk_2_a1*t2)) ... clk_0_an (clk_1_an*t (clk_2_an*t2))
+    # The clock polynomial however has no position for the user_refant as it has a 0 clock by default.
+    line_len = (atmos_poly_order + 1) * n_ant + (clock_poly_order + 1) * (n_ant - 1)
+    i_user_refant = ant_dict[user_refant_id]["index"]
 
     system = []
     vector = []
     for i_time, time in enumerate(times):
-        for ant_id in range(n_ant):
+        for i_ant in range(n_ant):
             # not worth going through if elevation is invalid
-            if ant_el[i_time, ant_id] > elevation_minimum:
+            if ant_el[i_time, i_ant] > elevation_minimum:
                 ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indexes(
-                    ant_id, atmos_poly_order, clock_poly_order, user_refant_id, n_ant
+                    i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
                 )
-                refant_id = refant_ids[i_time, ant_id]
+                i_refant = ant_dict[refant_ids[i_time, i_ant]]["index"]
                 refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indexes(
-                    refant_id, atmos_poly_order, clock_poly_order, user_refant_id, n_ant
+                    i_refant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
                 )
                 for i_pol in range(n_pol):
-                    if not flags[i_time, ant_id, i_pol]:
+                    if not flags[i_time, i_ant, i_pol]:
                         sys_line = np.zeros(line_len)
                         for i_order in range(atmos_poly_order + 1):
                             sys_line[ant_atm_f_idx + i_order] = +(
-                                elevation_model(ant_el[i_time, ant_id]) * time**i_order
+                                elevation_model(ant_el[i_time, i_ant]) * time**i_order
                             )
                             sys_line[refant_atm_f_idx + i_order] = -(
-                                elevation_model(ant_el[i_time, refant_id])
+                                elevation_model(ant_el[i_time, i_refant])
                                 * time**i_order
                             )
                         if ant_clk_f_idx is not None:
@@ -373,7 +432,7 @@ def _build_linalg_solving_matrix(
                                 sys_line[refant_clk_f_idx + i_order] = -(time**i_order)
 
                         system.append(sys_line)
-                        vector.append(delays[i_time, ant_id, i_pol])
+                        vector.append(delays[i_time, i_ant, i_pol])
 
     system = np.array(system)
     vector = np.array(vector)
@@ -403,11 +462,13 @@ def _fit_delays_using_np_linalg(
         "residuals_rms": residual_rms,
         "reference_time": ref_time,
     }
+    i_user_refant = ant_dict[user_refant_id]["index"]
     for ant_id, ant_info in ant_dict.items():
+        i_ant = ant_info["index"]
         atmos_poly = np.zeros(atmos_poly_order + 1)
         clock_poly = np.zeros(clock_poly_order + 1)
         ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indexes(
-            ant_id, atmos_poly_order, clock_poly_order, user_refant_id, n_ant
+            i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
         )
         for i_order in range(atmos_poly_order + 1):
             atmos_poly[i_order] = poly_coeffs[ant_atm_f_idx + i_order]
@@ -420,6 +481,7 @@ def _fit_delays_using_np_linalg(
             "name": ant_info["name"],
             "atmos_poly": atmos_poly,
             "clock_poly": clock_poly,
+            "index": i_ant,
         }
 
     return result_dict
@@ -454,6 +516,8 @@ def _plot_fit_against_data(
 
     full_delays = mbd_data_dict["delay"]
     times = mbd_data_dict["time"]
+    elevations = mbd_data_dict["antenna_elevations"]
+
     time_in_hours = times / onehour
     time_range = time_in_hours[-1] - time_in_hours[0]
 
@@ -472,16 +536,19 @@ def _plot_fit_against_data(
         delay_max + plot_margin * delay_range,
     ]
 
-    elevations = mbd_data_dict["antenna_elevations"]
-
     n_ant = full_delays.shape[1]
 
     fig, axes = plt.subplots(n_ant, 2, figsize=(7, 3.5 * n_ant))
 
-    for ant_id in range(n_ant):
+    for ant_id in result_dict.keys():
+        try:
+            int(ant_id)
+        except ValueError:
+            continue
         ant_name = result_dict[ant_id]["name"]
-        this_ant_delays = full_delays[:, ant_id, :]
-        this_ant_el = elevations[:, ant_id]
+        i_ant = result_dict[ant_id]["index"]
+        this_ant_delays = full_delays[:, i_ant, :]
+        this_ant_el = elevations[:, i_ant]
         atm_poly = result_dict[ant_id]["atmos_poly"]
         clk_poly = result_dict[ant_id]["clock_poly"]
         delay_model = _compute_delays_from_fit(
@@ -490,7 +557,7 @@ def _plot_fit_against_data(
         xdata = [time_in_hours, this_ant_el * rad2deg]
 
         for i_ax in range(2):
-            this_ax = axes[int(ant_id), i_ax]
+            this_ax = axes[i_ant, i_ax]
             this_ax.set_ylabel(ylabel)
             this_ax.set_xlabel(xlabels[i_ax])
             this_ax.set_title(f"{titles[i_ax]}{ant_name}")
@@ -1052,13 +1119,14 @@ def zenithdelaycal(
     prog_elevation_minimum = _parse_elevation_minimum(elevation_minimum)
     elevation_model = _parse_delay_elevation_models(atmospheric_delay_model)
     first_time, last_time = _parse_timerange(obs_start_time, timerange)
-    print(obs_start_time, first_time, last_time)
 
     # Data fetching
-    ant_dict, user_refant_id = _build_antenna_info_dict(vis, refant)
+    ant_dict, user_refant_id, selected_antenna_ids = _build_antenna_info_dict(
+        vis, antenna, refant
+    )
     field_dict = _build_field_info_dict(vis)
     mbd_data_dict = _build_mbd_data_dict(
-        mbdtable, ant_dict, pol_selection, first_time, last_time
+        mbdtable, ant_dict, pol_selection, selected_antenna_ids, first_time, last_time
     )
     mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
 
@@ -1069,6 +1137,7 @@ def zenithdelaycal(
         atmospheric_polynomial_order,
         elevation_model,
         prog_elevation_minimum,
+        ant_dict,
         user_refant_id,
     )
     result_dict = _fit_delays_using_np_linalg(
@@ -1083,7 +1152,7 @@ def zenithdelaycal(
 
     # Result visualization
     print(system.shape)
-    # _print_dict_types(result_dict, expand_arrays=True)
+    _print_dict_types(result_dict, expand_arrays=True)
 
     if plot_delay_solution:
         _plot_fit_against_data(
