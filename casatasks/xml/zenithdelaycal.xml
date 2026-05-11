@@ -48,6 +48,11 @@
                 <description>Desc</description>
                 <value>all</value>
             </param>
+            <param type="double" name="elevation_minimum" mustexist="false">
+                <shortdescription> short desc op</shortdescription>
+                <description>aaaa</description>
+                <value>10</value>
+            </param>
             <param type="int" name="clock_poly_order" mustexist="false">
                 <shortdescription>short desc8</shortdescription>
                 <description>Desc</description>

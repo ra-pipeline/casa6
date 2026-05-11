@@ -53,6 +53,21 @@ def _parse_polarization_selection(user_pol, pol_axis):
             return all_selected[pol_selection]
 
 
+def _parse_elevation_minimum(user_elevation_minimum):
+    if user_elevation_minimum < 0:
+        raise ValueError("Elevation minimum cannot be negative.")
+    elif user_elevation_minimum >= 90:
+        raise ValueError("Elevation minimum >= 90 degrees excludes all data.")
+    elif user_elevation_minimum < 10:
+        print("DID I COME HERE?")
+        casalog.post(
+            "WARNING: Using elevations below 10 degrees may bias results to higher zenith delay values."
+        )
+    else:  # elevation > 10 <= 90
+        pass
+    return user_elevation_minimum / rad2deg
+
+
 #########################################################
 # CASA table IO
 #########################################################
@@ -926,6 +941,7 @@ def zenithdelaycal(
     scan: str,
     spw: str,
     polarization: str,
+    elevation_minimum: float,
     clock_poly_order: int,
     atmos_poly_order: int,
     fitting_loss: str,
@@ -961,9 +977,9 @@ def zenithdelaycal(
     # Need to implement polarization parsing to actualy apply polarization selection
     pol_axis = _get_polarization_info(vis)
     pol_selection = _parse_polarization_selection(polarization, pol_axis)
+    prog_elevation_minimum = _parse_elevation_minimum(elevation_minimum)
 
     # need to implement toggles for elevation minimum and elevation model.
-    elevation_minimum = 10 / rad2deg
     elevation_model = _cosecant_model
 
     ant_dict, user_refant_id = _build_antenna_info_dict(vis, refant)
@@ -977,7 +993,7 @@ def zenithdelaycal(
         clock_poly_order,
         atmos_poly_order,
         elevation_model,
-        elevation_minimum,
+        prog_elevation_minimum,
         user_refant_id,
     )
 
