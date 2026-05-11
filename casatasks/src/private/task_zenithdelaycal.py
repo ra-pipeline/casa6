@@ -31,6 +31,29 @@ def _cosecant_cube_model(elevation):
 
 
 #########################################################
+# User input parsing
+#########################################################
+def _parse_polarization_selection(user_pol, pol_axis):
+    all_selected = np.arange(2, dtype=int)
+    user_pol = user_pol.upper()
+    possible_values = f", possible values are: {pol_axis[0]}, {pol_axis[1]} or all"
+    if user_pol == "ALL":
+        return all_selected
+    elif len(user_pol) > 1:
+        raise ValueError(
+            f"Unrecognized polarization selection '{user_pol}'{possible_values}"
+        )
+    else:  # if len(user_pol) == 1:
+        pol_selection = pol_axis == user_pol
+        if np.sum(pol_selection) == 0:
+            raise ValueError(
+                f"{user_pol} polarization is not present in fringe fit table{possible_values}"
+            )
+        else:
+            return all_selected[pol_selection]
+
+
+#########################################################
 # CASA table IO
 #########################################################
 def _pull_columns_from_casa_table(path_to_table, columns):
@@ -139,9 +162,14 @@ def _build_mbd_data_dict(mbd_table, ant_dict, pol_selection):
         out_field_ids[i_dump] = unq_fields_in_dump[0]
         for i_datum in range(this_ant_ids.shape[0]):
             ant_id = this_ant_ids[i_datum]
-            out_delays[i_dump, ant_id, :] = this_delays[:, i_datum]
-            out_flags[i_dump, ant_id, :] = this_flags[:, i_datum]
             out_refant_ids[i_dump, ant_id] = this_refant_ids[i_datum]
+            for ou_pol, in_pol in enumerate(pol_selection):
+                out_delays[
+                    i_dump,
+                    ant_id,
+                    ou_pol,
+                ] = this_delays[in_pol, i_datum]
+                out_flags[i_dump, ant_id, ou_pol] = this_flags[in_pol, i_datum]
 
     mbd_data_dict = {
         "time": unq_times,
@@ -202,7 +230,6 @@ def _build_linalg_solving_matrix(
     mbd_data_dict,
     clock_poly_order,
     atmos_poly_order,
-    pol_selection,
     elevation_model,
     elevation_minimum,
     user_refant_id,
@@ -224,6 +251,7 @@ def _build_linalg_solving_matrix(
     ref_time = times[0]
     # Reference times to the first time
     times -= ref_time
+    n_pol = delays.shape[2]
 
     system = []
     vector = []
@@ -238,7 +266,7 @@ def _build_linalg_solving_matrix(
                 refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indexes(
                     refant_id, atmos_poly_order, clock_poly_order, user_refant_id, n_ant
                 )
-                for i_pol in pol_selection:
+                for i_pol in range(n_pol):
                     if not flags[i_time, ant_id, i_pol]:
                         sys_line = np.zeros(line_len)
                         for i_order in range(atmos_poly_order + 1):
@@ -393,22 +421,22 @@ def _plot_fit_against_data(
             ax_res.set_ylim(
                 [min_res - plot_margin * res_range, max_res + plot_margin * res_range]
             )
-            for i_pol in pol_selection:
+            for i_pol, pol_idx in enumerate(pol_selection):
                 this_ax.plot(
                     xdata[i_ax],
                     this_ant_delays[:, i_pol],
-                    label=f"Pol = {pol_axis[i_pol]}",
+                    label=f"Pol = {pol_axis[pol_idx]}",
                     ls="",
                     marker="+",
-                    color=colors[i_pol],
+                    color=colors[pol_idx],
                 )
                 ax_res.plot(
                     xdata[i_ax],
                     residuals[:, i_pol],
-                    label=f"Pol = {pol_axis[i_pol]}",
+                    label=f"Pol = {pol_axis[pol_idx]}",
                     ls="",
                     marker="+",
-                    color=colors[i_pol],
+                    color=colors[pol_idx],
                 )
                 ax_res.set_ylabel(res_label)
                 ax_res.axhline(0, color=model_color, ls="--")
@@ -897,7 +925,7 @@ def zenithdelaycal(
     antenna: str,
     scan: str,
     spw: str,
-    polarization_selection: str,
+    polarization: str,
     clock_poly_order: int,
     atmos_poly_order: int,
     fitting_loss: str,
@@ -931,7 +959,7 @@ def zenithdelaycal(
 
     # Need to implement polarization parsing to actualy apply polarization selection
     pol_axis = _get_polarization_info(vis)
-    pol_selection = np.array([0, 1])
+    pol_selection = _parse_polarization_selection(polarization, pol_axis)
 
     # need to implement toggles for elevation minimum and elevation model.
     elevation_minimum = 10 / rad2deg
@@ -947,7 +975,6 @@ def zenithdelaycal(
         mbd_data_dict,
         clock_poly_order,
         atmos_poly_order,
-        pol_selection,
         elevation_model,
         elevation_minimum,
         user_refant_id,
