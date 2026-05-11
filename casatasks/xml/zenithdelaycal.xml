@@ -53,15 +53,20 @@
                 <description>aaaa</description>
                 <value>10</value>
             </param>
-            <param type="int" name="clock_poly_order" mustexist="false">
+            <param type="int" name="clock_polynomial_order" mustexist="false">
                 <shortdescription>short desc8</shortdescription>
                 <description>Desc</description>
                 <value>0</value>
             </param>
-            <param type="int" name="atmos_poly_order" mustexist="false">
+            <param type="int" name="atmospheric_polynomial_order" mustexist="false">
                 <shortdescription>short desc9</shortdescription>
                 <description>Desc</description>
                 <value>1</value>
+            </param>
+            <param type="string" name="atmospheric_delay_model" mustexist="false">
+                <shortdescription>short desc pq</shortdescription>
+                <description>DEsc</description>
+                <value>secant</value>
             </param>
             <param type="string" name="loss" mustexist="false">
                 <shortdescription>short desc10</shortdescription>

@@ -30,6 +30,12 @@ def _cosecant_cube_model(elevation):
     return _cosecant_model(elevation) ** 3
 
 
+delay_models = {
+    "secant": _cosecant_model,
+    "secant cubed": _cosecant_cube_model,
+}
+
+
 #########################################################
 # User input parsing
 #########################################################
@@ -59,13 +65,23 @@ def _parse_elevation_minimum(user_elevation_minimum):
     elif user_elevation_minimum >= 90:
         raise ValueError("Elevation minimum >= 90 degrees excludes all data.")
     elif user_elevation_minimum < 10:
-        print("DID I COME HERE?")
         casalog.post(
             "WARNING: Using elevations below 10 degrees may bias results to higher zenith delay values."
         )
     else:  # elevation > 10 <= 90
         pass
     return user_elevation_minimum / rad2deg
+
+
+def _parse_delay_elevation_models(user_delay_elevation_model):
+    delay_model_list = list(delay_models.keys())
+    if user_delay_elevation_model not in delay_model_list:
+        raise ValueError(
+            f"{user_delay_elevation_model} is not a valid atmospheric delay model, valid options are:\n"
+            f"{delay_model_list}"
+        )
+    else:
+        return delay_models[user_delay_elevation_model]
 
 
 #########################################################
@@ -942,8 +958,9 @@ def zenithdelaycal(
     spw: str,
     polarization: str,
     elevation_minimum: float,
-    clock_poly_order: int,
-    atmos_poly_order: int,
+    clock_polynomial_order: int,
+    atmospheric_polynomial_order: int,
+    atmospheric_delay_model: str,
     fitting_loss: str,
     f_scale: float,
     max_nfev: int,
@@ -956,8 +973,8 @@ def zenithdelaycal(
     :param caltable: Name of output calibration table.
     :param mbdtable: Calibration table with multi band delay solutions. If none is provided
     it will use fringefit to produce one.
-    :param clock_poly_order: Degree of the polynomial used to describe the time dependency of the clock. -1 turns off the clock fitting.
-    :param atmos_poly_order: Degree of the polynomial used to describe the time dependency of the zenith delay.
+    :param clock_polynomial_order: Degree of the polynomial used to describe the time dependency of the clock. -1 turns off the clock fitting.
+    :param atmospheric_polynomial_order: Degree of the polynomial used to describe the time dependency of the zenith delay.
     :param loss: Loss function used by the least squares solver. See `scipy.optimize_least_squares` for details and possible options.
     :param f_scale: Damping factor. See `scipy.optimize_least_squares` for details.
     :param max_nfev: Maximum number of function evaluations. See `scipy.optimize_least_squares` for details.
@@ -967,46 +984,42 @@ def zenithdelaycal(
     :return: Output dictionary containing polynomial coefficients for
     zenith delay and clock error as a function of time.
     """
-    ncorr = 2
-    force_clock_corr_offset = True
+
+    # Basic initialization
     casalog.origin("zenithdelaycal")
-
-    #    if mbdtable is None:
-    #        fringefit()
-
-    # Need to implement polarization parsing to actualy apply polarization selection
     pol_axis = _get_polarization_info(vis)
+
+    # Parsing
     pol_selection = _parse_polarization_selection(polarization, pol_axis)
     prog_elevation_minimum = _parse_elevation_minimum(elevation_minimum)
+    elevation_model = _parse_delay_elevation_models(atmospheric_delay_model)
 
-    # need to implement toggles for elevation minimum and elevation model.
-    elevation_model = _cosecant_model
-
+    # Data fetching
     ant_dict, user_refant_id = _build_antenna_info_dict(vis, refant)
     field_dict = _build_field_info_dict(vis)
     mbd_data_dict = _build_mbd_data_dict(mbdtable, ant_dict, pol_selection)
     mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
-    # _print_dict_types(mbd_data_dict)
 
+    # Data fitting
     system, vector, ref_time = _build_linalg_solving_matrix(
         mbd_data_dict,
-        clock_poly_order,
-        atmos_poly_order,
+        clock_polynomial_order,
+        atmospheric_polynomial_order,
         elevation_model,
         prog_elevation_minimum,
         user_refant_id,
     )
-
     result_dict = _fit_delays_using_np_linalg(
         system,
         vector,
         user_refant_id,
-        atmos_poly_order,
-        clock_poly_order,
+        atmospheric_polynomial_order,
+        clock_polynomial_order,
         ant_dict,
         ref_time,
     )
 
+    # Result visualization
     print(system.shape)
     _print_dict_types(result_dict, expand_arrays=True)
 
@@ -1015,6 +1028,8 @@ def zenithdelaycal(
             mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
         )
 
+    # ncorr = 2
+    # force_clock_corr_offset = True
     # mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
     #
     # _print_dict_types(mbd_data)
