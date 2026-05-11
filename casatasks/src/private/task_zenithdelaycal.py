@@ -6,9 +6,10 @@ from astropy.time import Time
 from astropy import units as u
 from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 
-from casatools import msmetadata, quanta, calibrater
+from casatools import msmetadata, quanta, calibrater, measures
 from casatools import table as casa_table
 from casatasks import casalog
+from time import time as now
 
 _qa = quanta()
 oneday = 86400
@@ -82,6 +83,48 @@ def _parse_delay_elevation_models(user_delay_elevation_model):
         )
     else:
         return delay_models[user_delay_elevation_model]
+
+
+def _parse_timerange(initial_time, user_timerange):
+    if user_timerange == "none":  # user has not typed anything
+        first_time = initial_time
+        last_time = np.inf
+    else:
+        me = measures()
+        split_user_range = user_timerange.split("~")
+        if len(split_user_range) != 2:
+            raise ValueError(
+                "timerange must contain one and only one <~> to separate start and finish times"
+            )
+
+        qa = quanta()
+        if "/" in split_user_range[0]:
+            first_date = "/".join(split_user_range[0].split("/")[0:3])
+            start_str = split_user_range[0]
+        else:
+            first_scan_time = [initial_time]
+            first_scan_time_ymd = qa.time(
+                qa.quantity(v=first_scan_time, unitname="s"), form="ymd"
+            )[0]
+            first_date = "/".join(first_scan_time_ymd.split("/")[0:3])
+            start_str = f"{first_date}/{split_user_range[0]}"
+
+        try:
+            first_time = me.epoch("UTC", start_str)["m0"]["value"] * oneday
+        except KeyError:
+            raise ValueError("Start time in timerange is invalid")
+
+        if "/" in split_user_range[1]:
+            stop_str = split_user_range[1]
+        else:
+            stop_str = f"{first_date}/{split_user_range[1]}"
+
+        try:
+            last_time = me.epoch("UTC", stop_str)["m0"]["value"] * oneday
+        except KeyError:
+            raise ValueError("Stop time in timerange is invalid")
+
+    return first_time, last_time
 
 
 #########################################################
@@ -163,53 +206,67 @@ def _get_polarization_info(vis):
     return pol_axis
 
 
-def _build_mbd_data_dict(mbd_table, ant_dict, pol_selection):
+def _build_mbd_data_dict(mbd_table, ant_dict, pol_selection, first_time, last_time):
     raw_mbd_info = _pull_columns_from_casa_table(
         mbd_table, ["TIME", "FPARAM", "FIELD_ID", "FLAG", "ANTENNA1", "ANTENNA2"]
     )
 
     unq_times = np.unique(raw_mbd_info["TIME"])
-    n_dumps = unq_times.shape[0]
+    # Time range selection
+    selected_times = unq_times[
+        np.logical_and(unq_times >= first_time, unq_times <= last_time)
+    ]
+    if selected_times.shape[0] == 0:
+        raise RuntimeError("Time range selection excludes all data.")
+
+    n_cals = selected_times.shape[0]
     n_ant = len(ant_dict.keys())
     n_pol = pol_selection.shape[0]
 
-    out_delays = np.full((n_dumps, n_ant, n_pol), np.nan)
-    out_flags = np.full((n_dumps, n_ant, n_pol), True)
-    out_refant_ids = np.full((n_dumps, n_ant), -1)
-    out_field_ids = np.full(n_dumps, -1)
+    out_delays = np.full((n_cals, n_ant, n_pol), np.nan)
+    out_flags = np.full((n_cals, n_ant, n_pol), True)
+    out_refant_ids = np.full((n_cals, n_ant), -1)
+    out_field_ids = np.full(n_cals, -1)
 
-    for i_dump, dump_time in enumerate(unq_times):
-        time_sel = raw_mbd_info["TIME"] == dump_time
+    for i_cal, cal_time in enumerate(selected_times):
+        time_sel = raw_mbd_info["TIME"] == cal_time
         this_field_ids = raw_mbd_info["FIELD_ID"][time_sel]
         this_ant_ids = raw_mbd_info["ANTENNA1"][time_sel]
         this_refant_ids = raw_mbd_info["ANTENNA2"][time_sel]
         this_delays = raw_mbd_info["FPARAM"][0::4, 0, time_sel]
         this_flags = raw_mbd_info["FLAG"][0::4, 0, time_sel]
 
-        unq_fields_in_dump = np.unique(this_field_ids)
-        if unq_fields_in_dump.shape[0] > 1:
-            raise RuntimeError(f"Dump at t={dump_time/oneday} has more than one field!")
+        unq_fields_in_cal = np.unique(this_field_ids)
+        if unq_fields_in_cal.shape[0] > 1:
+            raise RuntimeError(f"cal at t={cal_time/oneday} has more than one field!")
 
-        out_field_ids[i_dump] = unq_fields_in_dump[0]
+        out_field_ids[i_cal] = unq_fields_in_cal[0]
         for i_datum in range(this_ant_ids.shape[0]):
             ant_id = this_ant_ids[i_datum]
-            out_refant_ids[i_dump, ant_id] = this_refant_ids[i_datum]
+            out_refant_ids[i_cal, ant_id] = this_refant_ids[i_datum]
             for ou_pol, in_pol in enumerate(pol_selection):
                 out_delays[
-                    i_dump,
+                    i_cal,
                     ant_id,
                     ou_pol,
                 ] = this_delays[in_pol, i_datum]
-                out_flags[i_dump, ant_id, ou_pol] = this_flags[in_pol, i_datum]
+                out_flags[i_cal, ant_id, ou_pol] = this_flags[in_pol, i_datum]
 
     mbd_data_dict = {
-        "time": unq_times,
+        "time": selected_times,
         "field_id": out_field_ids,
         "refant_id": out_refant_ids,
         "delay": out_delays,
         "flag": out_flags,
     }
     return mbd_data_dict
+
+
+def _get_initial_time_vsm(vis):
+    mytb = casa_table()
+    mytb.open(vis)
+    initial_time = mytb.getcol("TIME", nrow=1)[0]
+    return initial_time
 
 
 #########################################################
@@ -219,8 +276,8 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
     times = mbd_data_dict["time"]
     field_ids = mbd_data_dict["field_id"]
 
-    n_dumps = times.shape[0]
-    ra_dec = np.zeros((n_dumps, 2))
+    n_cals = times.shape[0]
+    ra_dec = np.zeros((n_cals, 2))
     for i_field, field_id in enumerate(field_ids):
         ra_dec[i_field, :] = field_dict[field_id]["phase_dir"]
 
@@ -988,16 +1045,21 @@ def zenithdelaycal(
     # Basic initialization
     casalog.origin("zenithdelaycal")
     pol_axis = _get_polarization_info(vis)
+    obs_start_time = _get_initial_time_vsm(vis)
 
     # Parsing
     pol_selection = _parse_polarization_selection(polarization, pol_axis)
     prog_elevation_minimum = _parse_elevation_minimum(elevation_minimum)
     elevation_model = _parse_delay_elevation_models(atmospheric_delay_model)
+    first_time, last_time = _parse_timerange(obs_start_time, timerange)
+    print(obs_start_time, first_time, last_time)
 
     # Data fetching
     ant_dict, user_refant_id = _build_antenna_info_dict(vis, refant)
     field_dict = _build_field_info_dict(vis)
-    mbd_data_dict = _build_mbd_data_dict(mbdtable, ant_dict, pol_selection)
+    mbd_data_dict = _build_mbd_data_dict(
+        mbdtable, ant_dict, pol_selection, first_time, last_time
+    )
     mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
 
     # Data fitting
@@ -1021,7 +1083,7 @@ def zenithdelaycal(
 
     # Result visualization
     print(system.shape)
-    _print_dict_types(result_dict, expand_arrays=True)
+    # _print_dict_types(result_dict, expand_arrays=True)
 
     if plot_delay_solution:
         _plot_fit_against_data(
