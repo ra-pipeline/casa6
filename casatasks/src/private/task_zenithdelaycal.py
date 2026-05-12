@@ -289,8 +289,8 @@ def _build_mbd_data_dict(
         this_field_ids = raw_mbd_info["FIELD_ID"][time_sel]
         this_ant_ids = raw_mbd_info["ANTENNA1"][time_sel]
         this_refant_ids = raw_mbd_info["ANTENNA2"][time_sel]
-        this_delays = raw_mbd_info["FPARAM"][0::4, 0, time_sel]
-        this_flags = raw_mbd_info["FLAG"][0::4, 0, time_sel]
+        this_delays = raw_mbd_info["FPARAM"][1::4, 0, time_sel]
+        this_flags = raw_mbd_info["FLAG"][1::4, 0, time_sel]
 
         unq_fields_in_cal = np.unique(this_field_ids)
         if unq_fields_in_cal.shape[0] > 1:
