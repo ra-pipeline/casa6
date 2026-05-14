@@ -390,7 +390,6 @@ def _build_linalg_solving_matrix(
     times -= ref_time
     n_pol = delays.shape[2]
     n_ant = delays.shape[1]
-    print(n_ant)
 
     # Matrix is ordered as:
     # atm_0_a1 (atm_1_a1*t (atm_2_a1*t2)) ... atm_0_an (atm_1_an*t (atm_2_an*t2))
@@ -405,7 +404,11 @@ def _build_linalg_solving_matrix(
     for i_time, time in enumerate(times):
         for i_ant in range(n_ant):
             # not worth going through if elevation is invalid
-            if ant_el[i_time, i_ant] > elevation_minimum:
+            if (
+                ant_el[i_time, i_ant] > elevation_minimum
+                and refant_ids[i_time, i_ant]
+                >= 0  # This is a marker of holes in the data
+            ):
                 ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indexes(
                     i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
                 )
