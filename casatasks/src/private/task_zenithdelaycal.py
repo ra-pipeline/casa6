@@ -504,7 +504,7 @@ def _compute_delays_from_fit(times, ant_el, atmos_poly, clock_poly, elevation_mo
 
 
 def _plot_fit_against_data(
-    mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
+    mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection, refant_id
 ):
     from matplotlib import pyplot as plt
     from mpl_toolkits.axes_grid1 import make_axes_locatable
@@ -531,8 +531,8 @@ def _plot_fit_against_data(
         ],
         [-5, 95],
     ]
-    delay_max = float(np.max(full_delays))
-    delay_min = float(np.min(full_delays))
+    delay_max = float(np.nanmax(full_delays))
+    delay_min = float(np.nanmin(full_delays))
     delay_range = delay_max - delay_min
     y_lim = [
         delay_min - plot_margin * delay_range,
@@ -548,9 +548,13 @@ def _plot_fit_against_data(
             int(ant_id)
         except ValueError:
             continue
+
         ant_name = result_dict[ant_id]["name"]
         i_ant = result_dict[ant_id]["index"]
         this_ant_delays = full_delays[:, i_ant, :]
+        if ant_id == refant_id and np.all(np.isnan(this_ant_delays)):
+            continue
+
         this_ant_el = elevations[:, i_ant]
         atm_poly = result_dict[ant_id]["atmos_poly"]
         clk_poly = result_dict[ant_id]["clock_poly"]
@@ -573,8 +577,8 @@ def _plot_fit_against_data(
             this_ax.figure.add_axes(ax_res)
 
             residuals = this_ant_delays - delay_model[:, np.newaxis]
-            min_res = float(np.min(residuals))
-            max_res = float(np.max(residuals))
+            min_res = float(np.nanmin(residuals))
+            max_res = float(np.nanmax(residuals))
             res_range = max_res - min_res
             ax_res.set_ylim(
                 [min_res - plot_margin * res_range, max_res + plot_margin * res_range]
@@ -1159,7 +1163,12 @@ def zenithdelaycal(
 
     if plot_delay_solution:
         _plot_fit_against_data(
-            mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection
+            mbd_data_dict,
+            result_dict,
+            elevation_model,
+            pol_axis,
+            pol_selection,
+            refant_id=user_refant_id,
         )
 
     # ncorr = 2
