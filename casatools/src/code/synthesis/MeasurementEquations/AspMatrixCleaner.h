@@ -180,6 +180,7 @@ private:
   float itsLargestInitScale; // estimated largest initial scale
   float itsUserLargestScale; // user-specified largest initial scale
   casacore::IPosition blcDirty, trcDirty;
+  casacore::Bool itsdimensionsareeven;
 };
 
 } //# NAMESPACE CASA - END
