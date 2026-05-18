@@ -5248,7 +5248,7 @@ namespace casac {
             vector<MainRowCUStruct>::iterator iter;
             for (iter=mRCU_s_v.begin(), mainRowIndex=0; iter!=mRCU_s_v.end(); iter++, mainRowIndex++) {
                 MainRow* mR_p = iter->mR_p;
-
+                try {
                 sdosr.open(iter->bdfName);
                 LOG("Processing " + iter->bdfName);
                 unsigned int numberOfAntennas = sdosr.numAntenna();
@@ -5937,6 +5937,25 @@ namespace casac {
                     info(infostream.str());
                     lastMSNCrows = msFillers[AtmPhaseCorrectionMod::AP_CORRECTED]->ms()->nrow();	
                 }
+                } catch (SDMDataObjectStreamReaderException& e) {
+                    infostream.str("");
+                    infostream << "Could not read BDF '" << iter->bdfName
+                               << "' for ASDM Main row #" << iter->index
+                               << " (scan #" << mR_p->getScanNumber() << "): "
+                               << e.getMessage() << ". This main row will be skipped.";
+                    info(infostream.str());
+                    sdosr.close();
+                    continue;
+                } catch (SDMDataObjectException& e) {
+                    infostream.str("");
+                    infostream << "SDM data object error for BDF '" << iter->bdfName
+                               << "' ASDM Main row #" << iter->index
+                               << " (scan #" << mR_p->getScanNumber() << "): "
+                               << e.getMessage() << ". This main row will be skipped.";
+                    info(infostream.str());
+                    sdosr.close();
+                    continue;
+                }
             }
             infostream.str("");
             if (produceUncorrected) 
@@ -5947,12 +5966,6 @@ namespace casac {
 
 
             info(infostream.str());
-        }
-        catch (SDMDataObjectStreamReaderException& e) {
-            cout << e.getMessage() << endl;
-        }
-        catch (SDMDataObjectException& e) {
-            cout << e.getMessage() << endl;
         }
         catch (SDMMSTooLargeException& e) {
             // caught here so that these can be cleaned up and then rethrown so that further cleanup and the call to sdm::error happens upstream
