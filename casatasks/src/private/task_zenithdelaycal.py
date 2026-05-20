@@ -181,7 +181,14 @@ def _pull_columns_from_casa_table(path_to_table, columns):
     mytb = casa_table()
     mytb.open(path_to_table)
     for column in columns:
-        output[column] = mytb.getcol(column)
+        try:
+            output[column] = mytb.getcol(column)
+        except Exception as e:
+            str_e = str(e)
+            if "column" in str_e and "does not exist" in str_e:
+                print("Available columns are:")
+                print(mytb.colnames())
+            raise e
     return output
 
 
@@ -241,6 +248,22 @@ def _build_field_info_dict(vis):
     return field_dict
 
 
+def _get_mbd_spw_info(mbd_table):
+    raw_spw_info = _pull_columns_from_casa_table(
+        f"{mbd_table}::SPECTRAL_WINDOW",
+        ["CHAN_FREQ", "EFFECTIVE_BW", "REF_FREQUENCY"],
+    )
+    spw_dict = {}
+    for i_spw, freq in enumerate(raw_spw_info["CHAN_FREQ"][0, :]):
+        this_spw_dict = {
+            "frequency": freq,
+            "bandwidth": raw_spw_info["EFFECTIVE_BW"][0, i_spw],
+            "ref_frequency": raw_spw_info["REF_FREQUENCY"][i_spw],
+        }
+        spw_dict[i_spw] = this_spw_dict
+    return spw_dict
+
+
 def _get_polarization_info(vis):
     corr_codes = _pull_columns_from_casa_table(f"{vis}::POLARIZATION", ["CORR_TYPE"])[
         "CORR_TYPE"
@@ -261,13 +284,35 @@ def _get_polarization_info(vis):
 
 
 def _build_mbd_data_dict(
-    mbd_table, ant_dict, pol_selection, selected_antenna_ids, first_time, last_time
+    mbd_table,
+    ant_dict,
+    pol_selection,
+    selected_antenna_ids,
+    first_time,
+    last_time,
+    dispersion_fit,
 ):
     raw_mbd_info = _pull_columns_from_casa_table(
-        mbd_table, ["TIME", "FPARAM", "FIELD_ID", "FLAG", "ANTENNA1", "ANTENNA2"]
+        mbd_table,
+        [
+            "TIME",
+            "FPARAM",
+            "FIELD_ID",
+            "FLAG",
+            "ANTENNA1",
+            "ANTENNA2",
+            "SPECTRAL_WINDOW_ID",
+        ],
     )
+    # Add test here to check if tables have delays in seconds or in NanoSeconds
+    delays_in_nanoseconds = True
+    if delays_in_nanoseconds:
+        delay_factor = 1e-9
+    else:
+        delay_factor = 1.0
 
     unq_times = np.unique(raw_mbd_info["TIME"])
+    unq_spws = np.unique(raw_mbd_info["SPECTRAL_WINDOW_ID"])
     # Time range selection
     selected_times = unq_times[
         np.logical_and(unq_times >= first_time, unq_times <= last_time)
@@ -278,10 +323,17 @@ def _build_mbd_data_dict(
     n_cals = selected_times.shape[0]
     n_ant = len(ant_dict.keys())
     n_pol = pol_selection.shape[0]
+    n_spw = unq_spws.shape[0]
+    if dispersion_fit and n_spw == 1:
+        raise RuntimeError(
+            "It is not possible to fit for dispersively delay if only one spectral window is present."
+        )
 
-    out_delays = np.full((n_cals, n_ant, n_pol), np.nan)
-    out_flags = np.full((n_cals, n_ant, n_pol), True)
-    out_refant_ids = np.full((n_cals, n_ant), -1)
+    ### ADD SPW DIMENSION TO DATA DICT AND PROPAGATE LOOPING OVER IT
+
+    out_delays = np.full((n_cals, n_ant, n_spw, n_pol), np.nan)
+    out_flags = np.full((n_cals, n_ant, n_spw, n_pol), True)
+    out_refant_ids = np.full((n_cals, n_ant, n_spw), -1)
     out_field_ids = np.full(n_cals, -1)
 
     for i_cal, cal_time in enumerate(selected_times):
@@ -291,6 +343,7 @@ def _build_mbd_data_dict(
         this_refant_ids = raw_mbd_info["ANTENNA2"][time_sel]
         this_delays = raw_mbd_info["FPARAM"][1::4, 0, time_sel]
         this_flags = raw_mbd_info["FLAG"][1::4, 0, time_sel]
+        this_spw_ids = raw_mbd_info["SPECTRAL_WINDOW_ID"][time_sel]
 
         unq_fields_in_cal = np.unique(this_field_ids)
         if unq_fields_in_cal.shape[0] > 1:
@@ -301,10 +354,13 @@ def _build_mbd_data_dict(
             ant_id = this_ant_ids[i_datum]
             if ant_id in selected_antenna_ids:
                 i_ant = ant_dict[ant_id]["index"]
-                out_refant_ids[i_cal, i_ant] = this_refant_ids[i_datum]
+                i_spw = this_spw_ids[i_datum]
+                out_refant_ids[i_cal, i_ant, i_spw] = this_refant_ids[i_datum]
                 for ou_pol, in_pol in enumerate(pol_selection):
-                    out_delays[i_cal, i_ant, ou_pol] = this_delays[in_pol, i_datum]
-                    out_flags[i_cal, i_ant, ou_pol] = this_flags[in_pol, i_datum]
+                    out_delays[i_cal, i_ant, i_spw, ou_pol] = this_delays[
+                        in_pol, i_datum
+                    ]
+                    out_flags[i_cal, i_ant, i_spw, ou_pol] = this_flags[in_pol, i_datum]
             else:
                 pass
 
@@ -333,11 +389,12 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
     field_ids = mbd_data_dict["field_id"]
 
     n_cals = times.shape[0]
+
     ra_dec = np.zeros((n_cals, 2))
     for i_field, field_id in enumerate(field_ids):
         ra_dec[i_field, :] = field_dict[field_id]["phase_dir"]
 
-    ant_el = np.zeros_like(mbd_data_dict["refant_id"], dtype=float)
+    ant_el = np.zeros(mbd_data_dict["refant_id"].shape[0:2], dtype=float)
     ap_times = Time(times / oneday, format="mjd")
     phase_centers = SkyCoord(ra_dec[:, 0] * u.rad, ra_dec[:, 1] * u.rad, frame="fk5")
 
@@ -370,6 +427,32 @@ def _get_ant_first_indexes(
     return ant_atm_f_idx, ant_clk_f_idx
 
 
+def _fill_system_line_no_dispersion(
+    line_len: int,
+    line_time: float,
+    ant_atm_f_idx: int,
+    ant_clk_f_idx: int,
+    refant_atm_f_idx: int,
+    refant_clk_f_idx: int,
+    atmos_poly_order: int,
+    clock_poly_order: int,
+    ant_el_fac: float,
+    refant_el_fac: float,
+    _: float,  # Dummy parameter for interface compatibility
+):
+    sys_line = np.zeros(line_len)
+    for i_order in range(atmos_poly_order + 1):
+        sys_line[ant_atm_f_idx + i_order] = ant_el_fac * line_time**i_order
+        sys_line[refant_atm_f_idx + i_order] = -refant_el_fac * line_time**i_order
+    if ant_clk_f_idx is not None:
+        for i_order in range(clock_poly_order + 1):
+            sys_line[ant_clk_f_idx + i_order] = +(line_time**i_order)
+        if refant_clk_f_idx is not None:
+            for i_order in range(clock_poly_order + 1):
+                sys_line[refant_clk_f_idx + i_order] = -(line_time**i_order)
+    return sys_line
+
+
 def _build_linalg_solving_matrix(
     mbd_data_dict,
     clock_poly_order,
@@ -378,6 +461,8 @@ def _build_linalg_solving_matrix(
     elevation_minimum,
     ant_dict,
     user_refant_id,
+    spw_dict,
+    dispersion_fit,
 ):
 
     delays = mbd_data_dict["delay"]
@@ -388,7 +473,8 @@ def _build_linalg_solving_matrix(
     ref_time = times[0]
     # Reference times to the first time
     times -= ref_time
-    n_pol = delays.shape[2]
+    n_pol = delays.shape[3]
+    n_spw = delays.shape[2]
     n_ant = delays.shape[1]
 
     # Matrix is ordered as:
@@ -396,7 +482,11 @@ def _build_linalg_solving_matrix(
     # And then:
     # clk_0_a1 (clk_1_a1*t (clk_2_a1*t2)) ... clk_0_an (clk_1_an*t (clk_2_an*t2))
     # The clock polynomial however has no position for the user_refant as it has a 0 clock by default.
-    line_len = (atmos_poly_order + 1) * n_ant + (clock_poly_order + 1) * (n_ant - 1)
+    if dispersion_fit:
+        raise RuntimeError("Not yet implemented")
+    else:
+        line_len = (atmos_poly_order + 1) * n_ant + (clock_poly_order + 1) * (n_ant - 1)
+        line_builder = _fill_system_line_no_dispersion
     i_user_refant = ant_dict[user_refant_id]["index"]
 
     system = []
@@ -409,33 +499,39 @@ def _build_linalg_solving_matrix(
                 and refant_ids[i_time, i_ant]
                 >= 0  # This is a marker of holes in the data
             ):
+                ant_el_fac = elevation_model(ant_el[i_time, i_ant])
                 ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indexes(
                     i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
                 )
-                i_refant = ant_dict[refant_ids[i_time, i_ant]]["index"]
-                refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indexes(
-                    i_refant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
-                )
-                for i_pol in range(n_pol):
-                    if not flags[i_time, i_ant, i_pol]:
-                        sys_line = np.zeros(line_len)
-                        for i_order in range(atmos_poly_order + 1):
-                            sys_line[ant_atm_f_idx + i_order] = +(
-                                elevation_model(ant_el[i_time, i_ant]) * time**i_order
+                for i_spw in range(n_spw):
+                    i_refant = ant_dict[refant_ids[i_time, i_ant, i_spw]]["index"]
+                    refant_el_fac = elevation_model(ant_el[i_time, i_refant])
+                    refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indexes(
+                        i_refant,
+                        atmos_poly_order,
+                        clock_poly_order,
+                        i_user_refant,
+                        n_ant,
+                    )
+                    freq = spw_dict[i_spw]["frequency"]
+                    for i_pol in range(n_pol):
+                        if not flags[i_time, i_ant, i_spw, i_pol]:
+                            sys_line = line_builder(
+                                line_len,
+                                time,
+                                ant_atm_f_idx,
+                                ant_clk_f_idx,
+                                refant_atm_f_idx,
+                                refant_clk_f_idx,
+                                atmos_poly_order,
+                                clock_poly_order,
+                                ant_el_fac,
+                                refant_el_fac,
+                                freq,
                             )
-                            sys_line[refant_atm_f_idx + i_order] = -(
-                                elevation_model(ant_el[i_time, i_refant])
-                                * time**i_order
-                            )
-                        if ant_clk_f_idx is not None:
-                            for i_order in range(clock_poly_order + 1):
-                                sys_line[ant_clk_f_idx + i_order] = +(time**i_order)
-                        if refant_clk_f_idx is not None:
-                            for i_order in range(clock_poly_order + 1):
-                                sys_line[refant_clk_f_idx + i_order] = -(time**i_order)
 
-                        system.append(sys_line)
-                        vector.append(delays[i_time, i_ant, i_pol])
+                            system.append(sys_line)
+                            vector.append(delays[i_time, i_ant, i_spw, i_pol])
 
     system = np.array(system)
     vector = np.array(vector)
@@ -447,18 +543,19 @@ def _build_linalg_solving_matrix(
 # Fitting
 #########################################################
 def _fit_delays_using_np_linalg(
-    system,
-    vector,
-    user_refant_id,
-    atmos_poly_order,
-    clock_poly_order,
-    ant_dict,
-    ref_time,
+    system: np.ndarray,
+    vector: np.ndarray,
+    user_refant_id: int,
+    atmos_poly_order: int,
+    clock_poly_order: int,
+    ant_dict: dict,
+    ref_time: float,
+    dispersion_fit: bool,
 ):
-    poly_coeffs, _, _, _ = lstsq(system, vector)
+    system_coeffs, _, _, _ = lstsq(system, vector)
     n_ant = len(ant_dict)
 
-    estimates = system @ poly_coeffs
+    estimates = system @ system_coeffs
     residual_rms = np.linalg.norm(estimates - vector) / system.shape[0]
 
     result_dict = {
@@ -474,10 +571,15 @@ def _fit_delays_using_np_linalg(
             i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
         )
         for i_order in range(atmos_poly_order + 1):
-            atmos_poly[i_order] = poly_coeffs[ant_atm_f_idx + i_order]
+            atmos_poly[i_order] = system_coeffs[ant_atm_f_idx + i_order]
         if ant_clk_f_idx is not None:
             for i_order in range(clock_poly_order + 1):
-                clock_poly[i_order] = poly_coeffs[ant_clk_f_idx + i_order]
+                clock_poly[i_order] = system_coeffs[ant_clk_f_idx + i_order]
+
+        if dispersion_fit:
+            dispersion_coeff = system_coeffs[-1]
+        else:
+            dispersion_coeff = 0.0
 
         result_dict[ant_id] = {
             "id": ant_id,
@@ -485,6 +587,7 @@ def _fit_delays_using_np_linalg(
             "atmos_poly": atmos_poly,
             "clock_poly": clock_poly,
             "index": i_ant,
+            "dispersion_coeff": dispersion_coeff,
         }
 
     return result_dict
@@ -1115,6 +1218,7 @@ def zenithdelaycal(
     :return: Output dictionary containing polynomial coefficients for
     zenith delay and clock error as a function of time.
     """
+    dispersion_fit = False
 
     # Basic initialization
     casalog.origin("zenithdelaycal")
@@ -1132,8 +1236,15 @@ def zenithdelaycal(
         vis, antenna, refant
     )
     field_dict = _build_field_info_dict(vis)
+    spw_dict = _get_mbd_spw_info(mbdtable)
     mbd_data_dict = _build_mbd_data_dict(
-        mbdtable, ant_dict, pol_selection, selected_antenna_ids, first_time, last_time
+        mbdtable,
+        ant_dict,
+        pol_selection,
+        selected_antenna_ids,
+        first_time,
+        last_time,
+        dispersion_fit,
     )
     mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
 
@@ -1146,6 +1257,8 @@ def zenithdelaycal(
         prog_elevation_minimum,
         ant_dict,
         user_refant_id,
+        spw_dict,
+        dispersion_fit,
     )
     result_dict = _fit_delays_using_np_linalg(
         system,
@@ -1155,11 +1268,12 @@ def zenithdelaycal(
         clock_polynomial_order,
         ant_dict,
         ref_time,
+        dispersion_fit,
     )
 
     # Result visualization
     print(system.shape)
-    _print_dict_types(result_dict, expand_arrays=True)
+    # _print_dict_types(result_dict, expand_arrays=True)
 
     if plot_delay_solution:
         _plot_fit_against_data(
