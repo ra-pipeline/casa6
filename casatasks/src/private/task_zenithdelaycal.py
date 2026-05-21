@@ -127,53 +127,71 @@ def _parse_timerange(initial_time, user_timerange):
     return first_time, last_time
 
 
-def _parse_antennas(ant_names, user_antenna):
-    ant_ids = np.arange(ant_names.shape[0])
-
-    if user_antenna == "none":
-        selected_antenna_ids = ant_ids
+def _parse_user_list_selection_to_ids(
+    prog_names, prog_ids, user_selection, selection_type
+):
+    if user_selection == "none":
+        selected_ids = prog_ids
     else:
-        if "!" in user_antenna:
-            selected_antenna_ids = ant_ids.tolist()
-            user_ant_list = user_antenna.split(",")
+        if "!" in user_selection:
+            selected_ids = prog_ids.tolist()
+            user_ant_list = user_selection.split(",")
             for user_ant in user_ant_list:
                 stripped = user_ant.strip()
                 if stripped[0] == "!":
-                    rm_id = _get_ant_id_from_name(stripped[1:], ant_names, ant_ids)
-                    selected_antenna_ids.remove(rm_id)
+                    rm_id = _get_id_from_name(
+                        stripped[1:], prog_names, prog_ids, selection_type
+                    )
+                    selected_ids.remove(rm_id)
                 else:
                     raise ValueError(
-                        f"Mixing of antennas to include and antennas to exclude in the same list is not allowed"
+                        f"Mixing of {selection_type}s to include and {selection_type}s to exclude "
+                        "in the same list is not allowed"
                     )
         else:
-            user_ant_list = user_antenna.split(",")
-            selected_antenna_ids = []
+            user_ant_list = user_selection.split(",")
+            selected_ids = []
             for user_ant in user_ant_list:
-                selected_antenna_ids.append(
-                    _get_ant_id_from_name(user_ant.strip(), ant_names, ant_ids)
+                selected_ids.append(
+                    _get_id_from_name(
+                        user_ant.strip(), prog_names, prog_ids, selection_type
+                    )
                 )
 
-    return selected_antenna_ids
+    return selected_ids
+
+
+def _parse_antennas(ant_names, user_antenna):
+    ant_ids = np.arange(ant_names.shape[0])
+    return _parse_user_list_selection_to_ids(
+        ant_names, ant_ids, user_antenna, "antenna"
+    )
 
 
 #########################################################
 # CASA table IO
 #########################################################
-def _get_ant_id_from_name(user_ant, ant_names, ant_ids=None):
+def _get_id_from_name(user_item, prog_names, prog_ids, selection_type):
     """
-    Get antenna ID from name
-    :param user_ant: User provided antenna name
-    :param ant_names: List of antenna names
-    :param ant_ids: optional list of antenna IDs
-    :return: antenna ID for user antenna
+    Get  ID from name
+    :param user_item: User provided item name
+    :param prog_names: List of names
+    :param prog_ids: list of IDs
+    :return: ID for user item
     """
-    if ant_ids is None:
-        ant_ids = np.arange(ant_names.shape[0])
+    not_found_msg = (
+        f"{selection_type.capitalize()} {user_item} is not available in this dataset"
+    )
     try:
-        this_ant_id = ant_ids[ant_names == user_ant][0]
-    except IndexError:
-        raise ValueError(f"Antenna {user_ant} is not available in this dataset")
-    return this_ant_id
+        this_id = int(user_item)
+        if this_id not in prog_ids:
+            raise ValueError(not_found_msg)
+    except ValueError:
+        try:
+            this_id = prog_ids[prog_names == user_item][0]
+        except IndexError:
+            raise ValueError(not_found_msg)
+    return this_id
 
 
 def _pull_columns_from_casa_table(path_to_table, columns):
@@ -248,22 +266,6 @@ def _build_field_info_dict(vis):
     return field_dict
 
 
-def _get_mbd_spw_info(mbd_table):
-    raw_spw_info = _pull_columns_from_casa_table(
-        f"{mbd_table}::SPECTRAL_WINDOW",
-        ["CHAN_FREQ", "EFFECTIVE_BW", "REF_FREQUENCY"],
-    )
-    spw_dict = {}
-    for i_spw, freq in enumerate(raw_spw_info["CHAN_FREQ"][0, :]):
-        this_spw_dict = {
-            "frequency": freq,
-            "bandwidth": raw_spw_info["EFFECTIVE_BW"][0, i_spw],
-            "ref_frequency": raw_spw_info["REF_FREQUENCY"][i_spw],
-        }
-        spw_dict[i_spw] = this_spw_dict
-    return spw_dict
-
-
 def _get_polarization_info(vis):
     corr_codes = _pull_columns_from_casa_table(f"{vis}::POLARIZATION", ["CORR_TYPE"])[
         "CORR_TYPE"
@@ -291,7 +293,13 @@ def _build_mbd_data_dict(
     first_time,
     last_time,
     dispersion_fit,
+    user_spw,
 ):
+    raw_spw_info = _pull_columns_from_casa_table(
+        f"{mbd_table}::SPECTRAL_WINDOW",
+        ["CHAN_FREQ", "EFFECTIVE_BW", "REF_FREQUENCY", "NAME"],
+    )
+
     raw_mbd_info = _pull_columns_from_casa_table(
         mbd_table,
         [
@@ -312,7 +320,17 @@ def _build_mbd_data_dict(
         delay_factor = 1.0
 
     unq_times = np.unique(raw_mbd_info["TIME"])
-    unq_spws = np.unique(raw_mbd_info["SPECTRAL_WINDOW_ID"])
+    unq_spws = np.sort(np.unique(raw_mbd_info["SPECTRAL_WINDOW_ID"]))
+
+    # Down select spw info to what will be used
+    spw_selection = _parse_user_list_selection_to_ids(
+        raw_spw_info["NAME"], unq_spws, user_spw, "SPW"
+    )
+    ref_freqs = raw_spw_info["REF_FREQUENCY"][spw_selection]
+    rep_freqs = raw_spw_info["CHAN_FREQ"][0, spw_selection]
+    bandwidths = raw_spw_info["EFFECTIVE_BW"][spw_selection]
+    spw_names = raw_spw_info["NAME"][spw_selection]
+    spw_indices = np.arange(spw_names.shape[0])
     # Time range selection
     selected_times = unq_times[
         np.logical_and(unq_times >= first_time, unq_times <= last_time)
@@ -323,7 +341,19 @@ def _build_mbd_data_dict(
     n_cals = selected_times.shape[0]
     n_ant = len(ant_dict.keys())
     n_pol = pol_selection.shape[0]
-    n_spw = unq_spws.shape[0]
+    n_spw = len(spw_selection)
+
+    if n_cals == 0:
+        raise RuntimeError("Time selection excludes all data.")
+    elif n_ant == 0:
+        raise RuntimeError("Antenna selection excludes all data.")
+    elif n_pol == 0:
+        raise RuntimeError("Polarization selection excludes all data.")
+    elif n_spw == 0:
+        raise RuntimeError("Spectral window selection excludes all data.")
+    else:
+        pass
+
     if dispersion_fit and n_spw == 1:
         raise RuntimeError(
             "It is not possible to fit for dispersively delay if only one spectral window is present."
@@ -352,14 +382,15 @@ def _build_mbd_data_dict(
         out_field_ids[i_cal] = unq_fields_in_cal[0]
         for i_datum in range(this_ant_ids.shape[0]):
             ant_id = this_ant_ids[i_datum]
-            if ant_id in selected_antenna_ids:
+            spw_id = this_spw_ids[i_datum]
+            if ant_id in selected_antenna_ids and spw_id in spw_selection:
                 i_ant = ant_dict[ant_id]["index"]
-                i_spw = this_spw_ids[i_datum]
+                i_spw = spw_indices[spw_id]
                 out_refant_ids[i_cal, i_ant, i_spw] = this_refant_ids[i_datum]
                 for ou_pol, in_pol in enumerate(pol_selection):
-                    out_delays[i_cal, i_ant, i_spw, ou_pol] = this_delays[
-                        in_pol, i_datum
-                    ]
+                    out_delays[i_cal, i_ant, i_spw, ou_pol] = (
+                        delay_factor * this_delays[in_pol, i_datum]
+                    )
                     out_flags[i_cal, i_ant, i_spw, ou_pol] = this_flags[in_pol, i_datum]
             else:
                 pass
@@ -370,6 +401,13 @@ def _build_mbd_data_dict(
         "refant_id": out_refant_ids,
         "delay": out_delays,
         "flag": out_flags,
+        "spw_info": {
+            "rep_freqs": rep_freqs,
+            "ref_freqs": ref_freqs,
+            "bandwidths": bandwidths,
+            "spw_ids": spw_selection,
+            "spw_names": spw_names,
+        },
     }
     return mbd_data_dict
 
@@ -412,7 +450,7 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
     return mbd_data_dict
 
 
-def _get_ant_first_indexes(
+def _get_ant_first_indices(
     i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
 ):
     ant_atm_f_idx = i_ant * (atmos_poly_order + 1)
@@ -461,10 +499,10 @@ def _build_linalg_solving_matrix(
     elevation_minimum,
     ant_dict,
     user_refant_id,
-    spw_dict,
     dispersion_fit,
 ):
 
+    spw_info = mbd_data_dict["spw_info"]
     delays = mbd_data_dict["delay"]
     flags = mbd_data_dict["flag"]
     ant_el = mbd_data_dict["antenna_elevations"]
@@ -500,20 +538,20 @@ def _build_linalg_solving_matrix(
                 >= 0  # This is a marker of holes in the data
             ):
                 ant_el_fac = elevation_model(ant_el[i_time, i_ant])
-                ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indexes(
+                ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
                     i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
                 )
                 for i_spw in range(n_spw):
                     i_refant = ant_dict[refant_ids[i_time, i_ant, i_spw]]["index"]
                     refant_el_fac = elevation_model(ant_el[i_time, i_refant])
-                    refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indexes(
+                    refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indices(
                         i_refant,
                         atmos_poly_order,
                         clock_poly_order,
                         i_user_refant,
                         n_ant,
                     )
-                    freq = spw_dict[i_spw]["frequency"]
+                    freq = spw_info["rep_freqs"][i_spw]
                     for i_pol in range(n_pol):
                         if not flags[i_time, i_ant, i_spw, i_pol]:
                             sys_line = line_builder(
@@ -567,7 +605,7 @@ def _fit_delays_using_np_linalg(
         i_ant = ant_info["index"]
         atmos_poly = np.zeros(atmos_poly_order + 1)
         clock_poly = np.zeros(clock_poly_order + 1)
-        ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indexes(
+        ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
             i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
         )
         for i_order in range(atmos_poly_order + 1):
@@ -1236,7 +1274,6 @@ def zenithdelaycal(
         vis, antenna, refant
     )
     field_dict = _build_field_info_dict(vis)
-    spw_dict = _get_mbd_spw_info(mbdtable)
     mbd_data_dict = _build_mbd_data_dict(
         mbdtable,
         ant_dict,
@@ -1245,7 +1282,10 @@ def zenithdelaycal(
         first_time,
         last_time,
         dispersion_fit,
+        spw,
     )
+
+    # Data matching
     mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
 
     # Data fitting
@@ -1257,7 +1297,6 @@ def zenithdelaycal(
         prog_elevation_minimum,
         ant_dict,
         user_refant_id,
-        spw_dict,
         dispersion_fit,
     )
     result_dict = _fit_delays_using_np_linalg(
