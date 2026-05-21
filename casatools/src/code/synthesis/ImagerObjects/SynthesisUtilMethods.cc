@@ -508,7 +508,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    
 	    LatticeExpr<Float> eachterm;
 	    if (imtype < 2) {
-	      eachterm = LatticeExpr<Float>( iif( (*(mt_imstore->pb(0))) > pblimit , (*mt_subims[tt]) / wtsum/(*(mt_imstore->pb(0))),  0.0));
+              CountedPtr<ImageInterface<Float> > pb_mt_subims =
+                  mt_imstore->makeSubImage(0, 1, 0, cube_shp[3], pol,
+                                           cube_shp[2], *(mt_imstore->pb(0)));
+              eachterm = LatticeExpr<Float>( iif( (*(pb_mt_subims)) > pblimit , (*mt_subims[tt]) / wtsum/(*(pb_mt_subims)),  0.0));
 	    }
 	    else{
 	      eachterm  = LatticeExpr<Float>( (*mt_subims[tt]) / wtsum ) ;
