@@ -40,6 +40,44 @@ delay_models = {
 #########################################################
 # User input parsing
 #########################################################
+def _parse_and_build_input_dict(locals_dict: dict):
+    pol_axis = _get_polarization_info(locals_dict["vis"])
+    obs_start_time = _get_initial_time_vsm(locals_dict["vis"])
+    first_time, last_time = _parse_timerange(obs_start_time, locals_dict["timerange"])
+
+    clock_polynomial_order = locals_dict["clock_polynomial_order"]
+    atmospheric_polynomial_order = locals_dict["atmospheric_polynomial_order"]
+    if clock_polynomial_order == -1 and atmospheric_polynomial_order == -1:
+        raise ValueError(
+            "At least the clock or atmospheric polynomial is required for a fit"
+        )
+
+    input_dict = {
+        "ms_name": locals_dict["vis"],
+        "mbd_table": locals_dict["mbdtable"],
+        "clk_poly_order": clock_polynomial_order,
+        "atm_poly_order": atmospheric_polynomial_order,
+        "plot_delays": locals_dict["plot_delay_solution"],
+        "dispersion_fit": locals_dict["dispersion_fit"],
+        "pol_axis": pol_axis,
+        "pol_selection": _parse_polarization_selection(
+            locals_dict["polarization"], pol_axis
+        ),
+        "elevation_minimum": _parse_elevation_minimum(locals_dict["elevation_minimum"]),
+        "elevation_model": _parse_delay_elevation_models(
+            locals_dict["atmospheric_delay_model"]
+        ),
+        "first_time": first_time,
+        "last_time": last_time,
+        "to_parse": {
+            "refant": locals_dict["refant"],
+            "antenna": locals_dict["antenna"],
+            "spw": locals_dict["spw"],
+        },
+    }
+    return input_dict
+
+
 def _parse_polarization_selection(user_pol, pol_axis):
     all_selected = np.arange(2, dtype=int)
     user_pol = user_pol.upper()
@@ -158,7 +196,7 @@ def _parse_user_list_selection_to_ids(
                     )
                 )
 
-    return selected_ids
+    return np.sort(selected_ids)
 
 
 def _parse_antennas(ant_names, user_antenna):
@@ -194,7 +232,7 @@ def _get_id_from_name(user_item, prog_names, prog_ids, selection_type):
     return this_id
 
 
-def _pull_columns_from_casa_table(path_to_table, columns):
+def _pull_columns_from_casa_table(path_to_table, columns: list):
     output = {}
     mytb = casa_table()
     mytb.open(path_to_table)
@@ -210,7 +248,10 @@ def _pull_columns_from_casa_table(path_to_table, columns):
     return output
 
 
-def _build_antenna_info_dict(vis, user_antenna, user_refant):
+def _build_antenna_info_dict(input_dict: dict):
+    vis = input_dict["ms_name"]
+    user_refant = input_dict["to_parse"]["refant"]
+    user_antenna = input_dict["to_parse"]["antenna"]
     raw_ant_info = _pull_columns_from_casa_table(
         f"{vis}::ANTENNA", ["NAME", "POSITION"]
     )
@@ -236,6 +277,8 @@ def _build_antenna_info_dict(vis, user_antenna, user_refant):
             }
             ant_dict[ant_id] = this_ant
             ant_idx += 1
+    ant_dict["user_refant_id"] = user_refant_id
+    ant_dict["selected_antenna_ids"] = selected_antenna_ids
 
     if user_refant_id is None:
         raise ValueError(f"Refant: {user_refant} is not present in the dataset.")
@@ -247,7 +290,7 @@ def _build_antenna_info_dict(vis, user_antenna, user_refant):
         # Else here means we are most probably safe with the refant ID.
         pass
 
-    return ant_dict, user_refant_id, selected_antenna_ids
+    return ant_dict
 
 
 def _build_field_info_dict(vis):
@@ -286,15 +329,10 @@ def _get_polarization_info(vis):
 
 
 def _build_mbd_data_dict(
-    mbd_table,
-    ant_dict,
-    pol_selection,
-    selected_antenna_ids,
-    first_time,
-    last_time,
-    dispersion_fit,
-    user_spw,
+    input_dict: dict,
+    data_dict: dict,
 ):
+    mbd_table = input_dict["mbd_table"]
     raw_spw_info = _pull_columns_from_casa_table(
         f"{mbd_table}::SPECTRAL_WINDOW",
         ["CHAN_FREQ", "EFFECTIVE_BW", "REF_FREQUENCY", "NAME"],
@@ -324,20 +362,24 @@ def _build_mbd_data_dict(
 
     # Down select spw info to what will be used
     spw_selection = _parse_user_list_selection_to_ids(
-        raw_spw_info["NAME"], unq_spws, user_spw, "SPW"
+        raw_spw_info["NAME"], unq_spws, input_dict["to_parse"]["spw"], "SPW"
     )
     ref_freqs = raw_spw_info["REF_FREQUENCY"][spw_selection]
     rep_freqs = raw_spw_info["CHAN_FREQ"][0, spw_selection]
-    bandwidths = raw_spw_info["EFFECTIVE_BW"][spw_selection]
+    bandwidths = raw_spw_info["EFFECTIVE_BW"][0, spw_selection]
     spw_names = raw_spw_info["NAME"][spw_selection]
     spw_indices = np.arange(spw_names.shape[0])
     # Time range selection
     selected_times = unq_times[
-        np.logical_and(unq_times >= first_time, unq_times <= last_time)
+        np.logical_and(
+            unq_times >= input_dict["first_time"], unq_times <= input_dict["last_time"]
+        )
     ]
     if selected_times.shape[0] == 0:
         raise RuntimeError("Time range selection excludes all data.")
 
+    ant_dict = data_dict["ant_info"]
+    pol_selection = input_dict["pol_selection"]
     n_cals = selected_times.shape[0]
     n_ant = len(ant_dict.keys())
     n_pol = pol_selection.shape[0]
@@ -354,7 +396,7 @@ def _build_mbd_data_dict(
     else:
         pass
 
-    if dispersion_fit and n_spw == 1:
+    if input_dict["dispersion_fit"] and n_spw == 1:
         raise RuntimeError(
             "It is not possible to fit for dispersively delay if only one spectral window is present."
         )
@@ -383,7 +425,7 @@ def _build_mbd_data_dict(
         for i_datum in range(this_ant_ids.shape[0]):
             ant_id = this_ant_ids[i_datum]
             spw_id = this_spw_ids[i_datum]
-            if ant_id in selected_antenna_ids and spw_id in spw_selection:
+            if ant_id in ant_dict["selected_antenna_ids"] and spw_id in spw_selection:
                 i_ant = ant_dict[ant_id]["index"]
                 i_spw = spw_indices[spw_id]
                 out_refant_ids[i_cal, i_ant, i_spw] = this_refant_ids[i_datum]
@@ -395,21 +437,23 @@ def _build_mbd_data_dict(
             else:
                 pass
 
-    mbd_data_dict = {
-        "time": selected_times,
-        "field_id": out_field_ids,
-        "refant_id": out_refant_ids,
-        "delay": out_delays,
-        "flag": out_flags,
-        "spw_info": {
-            "rep_freqs": rep_freqs,
-            "ref_freqs": ref_freqs,
-            "bandwidths": bandwidths,
-            "spw_ids": spw_selection,
-            "spw_names": spw_names,
-        },
-    }
-    return mbd_data_dict
+    data_dict.update(
+        {
+            "time": selected_times,
+            "field_id": out_field_ids,
+            "refant_id": out_refant_ids,
+            "delay": out_delays,
+            "flag": out_flags,
+            "spw_info": {
+                "rep_freqs": rep_freqs,
+                "ref_freqs": ref_freqs,
+                "bandwidths": bandwidths,
+                "spw_ids": spw_selection,
+                "spw_names": spw_names,
+            },
+        }
+    )
+    return data_dict
 
 
 def _get_initial_time_vsm(vis):
@@ -417,6 +461,20 @@ def _get_initial_time_vsm(vis):
     mytb.open(vis)
     initial_time = mytb.getcol("TIME", nrow=1)[0]
     return initial_time
+
+
+def _build_master_data_dict(input_dict: dict):
+    data_dict = _build_mbd_data_dict(
+        input_dict,
+        {
+            "ant_info": _build_antenna_info_dict(input_dict),
+            "field_info": _build_field_info_dict(input_dict["ms_name"]),
+        },
+    )
+
+    # Remove remaining parsing as it has been done now
+    input_dict.pop("to_parse")
+    return input_dict, data_dict
 
 
 #########################################################
@@ -1260,69 +1318,55 @@ def zenithdelaycal(
 
     # Basic initialization
     casalog.origin("zenithdelaycal")
-    pol_axis = _get_polarization_info(vis)
-    obs_start_time = _get_initial_time_vsm(vis)
-
-    # Parsing
-    pol_selection = _parse_polarization_selection(polarization, pol_axis)
-    prog_elevation_minimum = _parse_elevation_minimum(elevation_minimum)
-    elevation_model = _parse_delay_elevation_models(atmospheric_delay_model)
-    first_time, last_time = _parse_timerange(obs_start_time, timerange)
+    input_parameters = _parse_and_build_input_dict(locals())
 
     # Data fetching
-    ant_dict, user_refant_id, selected_antenna_ids = _build_antenna_info_dict(
-        vis, antenna, refant
-    )
-    field_dict = _build_field_info_dict(vis)
-    mbd_data_dict = _build_mbd_data_dict(
-        mbdtable,
-        ant_dict,
-        pol_selection,
-        selected_antenna_ids,
-        first_time,
-        last_time,
-        dispersion_fit,
-        spw,
-    )
+    input_parameters, data_dict = _build_master_data_dict(input_parameters)
+    _print_dict_types(input_parameters)
+    print("\n", 80 * "-", "\n")
+    _print_dict_types(data_dict)
 
-    # Data matching
-    mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
-
-    # Data fitting
-    system, vector, ref_time = _build_linalg_solving_matrix(
-        mbd_data_dict,
-        clock_polynomial_order,
-        atmospheric_polynomial_order,
-        elevation_model,
-        prog_elevation_minimum,
-        ant_dict,
-        user_refant_id,
-        dispersion_fit,
-    )
-    result_dict = _fit_delays_using_np_linalg(
-        system,
-        vector,
-        user_refant_id,
-        atmospheric_polynomial_order,
-        clock_polynomial_order,
-        ant_dict,
-        ref_time,
-        dispersion_fit,
-    )
-
-    # Result visualization
-    print(system.shape)
-    # _print_dict_types(result_dict, expand_arrays=True)
-
-    if plot_delay_solution:
-        _plot_fit_against_data(
-            mbd_data_dict,
-            result_dict,
-            elevation_model,
-            pol_axis,
-            pol_selection,
-            refant_id=user_refant_id,
-        )
+    #
+    # # Data matching
+    # mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
+    #
+    # # Data fitting
+    # system, vector, ref_time = _build_linalg_solving_matrix(
+    #     mbd_data_dict,
+    #     clock_polynomial_order,
+    #     atmospheric_polynomial_order,
+    #     elevation_model,
+    #     prog_elevation_minimum,
+    #     ant_dict,
+    #     user_refant_id,
+    #     dispersion_fit,
+    # )
+    # result_dict = _fit_delays_using_np_linalg(
+    #     system,
+    #     vector,
+    #     user_refant_id,
+    #     atmospheric_polynomial_order,
+    #     clock_polynomial_order,
+    #     ant_dict,
+    #     ref_time,
+    #     dispersion_fit,
+    # )
+    #
+    # # Result visualization
+    # print(system.shape)
+    # # _print_dict_types(result_dict, expand_arrays=True)
+    #
+    # if plot_delay_solution:
+    #     _plot_fit_against_data(
+    #         mbd_data_dict,
+    #         result_dict,
+    #         elevation_model,
+    #         pol_axis,
+    #         pol_selection,
+    #         refant_id=user_refant_id,
+    #     )
+    result_dict = {}
+    return result_dict
 
     # ncorr = 2
     # force_clock_corr_offset = True
@@ -1396,5 +1440,3 @@ def zenithdelaycal(
     #
     # _create_output_caltable(vis, caltable, output_dict["solution"])
     # return output_dict
-
-    return result_dict
