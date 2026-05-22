@@ -18,6 +18,7 @@ rad2deg = 180 / np.pi
 pol_str = np.array(
     ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
 )
+max_poly_order = 3
 
 
 #########################################################
@@ -474,15 +475,17 @@ def _build_master_data_dict(input_dict: dict):
 
     # Remove remaining parsing as it has been done now
     input_dict.pop("to_parse")
-    return input_dict, data_dict
+    return input_dict, _match_delays_to_elevation(data_dict)
 
 
 #########################################################
 # Data transformation
 #########################################################
-def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
-    times = mbd_data_dict["time"]
-    field_ids = mbd_data_dict["field_id"]
+def _match_delays_to_elevation(data_dict: dict):
+    field_dict = data_dict["field_info"]
+    ant_dict = data_dict["ant_info"]
+    times = data_dict["time"]
+    field_ids = data_dict["field_id"]
 
     n_cals = times.shape[0]
 
@@ -490,11 +493,12 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
     for i_field, field_id in enumerate(field_ids):
         ra_dec[i_field, :] = field_dict[field_id]["phase_dir"]
 
-    ant_el = np.zeros(mbd_data_dict["refant_id"].shape[0:2], dtype=float)
+    ant_el = np.zeros(data_dict["refant_id"].shape[0:2], dtype=float)
     ap_times = Time(times / oneday, format="mjd")
     phase_centers = SkyCoord(ra_dec[:, 0] * u.rad, ra_dec[:, 1] * u.rad, frame="fk5")
 
-    for ant_id, ant_info in ant_dict.items():
+    for ant_id in ant_dict["selected_antenna_ids"]:
+        ant_info = ant_dict[ant_id]
         ant_location = EarthLocation.from_geocentric(*ant_info["position"], unit="m")
         i_ant = ant_info["index"]
         ant_altaz = phase_centers.transform_to(
@@ -502,14 +506,18 @@ def _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict):
         )
         ant_el[:, i_ant] = ant_altaz.alt.rad
 
-    mbd_data_dict["antenna_elevations"] = ant_el
-    mbd_data_dict["fk5_phase_centers"] = phase_centers
+    data_dict["antenna_elevations"] = ant_el
+    data_dict["fk5_phase_centers"] = phase_centers
 
-    return mbd_data_dict
+    return data_dict
 
 
 def _get_ant_first_indices(
-    i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
+    i_ant: int,
+    atmos_poly_order: int,
+    clock_poly_order: int,
+    i_user_refant: int,
+    n_ant: int,
 ):
     ant_atm_f_idx = i_ant * (atmos_poly_order + 1)
     if i_ant == i_user_refant:
@@ -549,23 +557,22 @@ def _fill_system_line_no_dispersion(
     return sys_line
 
 
-def _build_linalg_solving_matrix(
-    mbd_data_dict,
-    clock_poly_order,
-    atmos_poly_order,
-    elevation_model,
-    elevation_minimum,
-    ant_dict,
-    user_refant_id,
-    dispersion_fit,
-):
+def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
+    clk_poly_order = input_dict["clk_poly_order"]
+    atm_poly_order = input_dict["atm_poly_order"]
+    elevation_model = input_dict["elevation_model"]
+    elevation_minimum = input_dict["elevation_minimum"]
+    dispersion_fit = input_dict["dispersion_fit"]
 
-    spw_info = mbd_data_dict["spw_info"]
-    delays = mbd_data_dict["delay"]
-    flags = mbd_data_dict["flag"]
-    ant_el = mbd_data_dict["antenna_elevations"]
-    refant_ids = mbd_data_dict["refant_id"]
-    times = mbd_data_dict["time"]
+    ant_dict = data_dict["ant_info"]
+    user_refant_id = ant_dict["user_refant_id"]
+
+    spw_info = data_dict["spw_info"]
+    delays = data_dict["delay"]
+    flags = data_dict["flag"]
+    ant_el = data_dict["antenna_elevations"]
+    refant_ids = data_dict["refant_id"]
+    times = data_dict["time"]
     ref_time = times[0]
     # Reference times to the first time
     times -= ref_time
@@ -581,7 +588,7 @@ def _build_linalg_solving_matrix(
     if dispersion_fit:
         raise RuntimeError("Not yet implemented")
     else:
-        line_len = (atmos_poly_order + 1) * n_ant + (clock_poly_order + 1) * (n_ant - 1)
+        line_len = (atm_poly_order + 1) * n_ant + (clk_poly_order + 1) * (n_ant - 1)
         line_builder = _fill_system_line_no_dispersion
     i_user_refant = ant_dict[user_refant_id]["index"]
 
@@ -597,15 +604,15 @@ def _build_linalg_solving_matrix(
             ):
                 ant_el_fac = elevation_model(ant_el[i_time, i_ant])
                 ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
-                    i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
+                    i_ant, atm_poly_order, clk_poly_order, i_user_refant, n_ant
                 )
                 for i_spw in range(n_spw):
                     i_refant = ant_dict[refant_ids[i_time, i_ant, i_spw]]["index"]
                     refant_el_fac = elevation_model(ant_el[i_time, i_refant])
                     refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indices(
                         i_refant,
-                        atmos_poly_order,
-                        clock_poly_order,
+                        atm_poly_order,
+                        clk_poly_order,
                         i_user_refant,
                         n_ant,
                     )
@@ -619,8 +626,8 @@ def _build_linalg_solving_matrix(
                                 ant_clk_f_idx,
                                 refant_atm_f_idx,
                                 refant_clk_f_idx,
-                                atmos_poly_order,
-                                clock_poly_order,
+                                atm_poly_order,
+                                clk_poly_order,
                                 ant_el_fac,
                                 refant_el_fac,
                                 freq,
@@ -629,59 +636,64 @@ def _build_linalg_solving_matrix(
                             system.append(sys_line)
                             vector.append(delays[i_time, i_ant, i_spw, i_pol])
 
-    system = np.array(system)
-    vector = np.array(vector)
+    data_dict.update(
+        {"system": np.array(system), "vector": np.array(vector), "ref_time": ref_time}
+    )
 
-    return system, vector, ref_time
+    return data_dict
 
 
 #########################################################
 # Fitting
 #########################################################
 def _fit_delays_using_np_linalg(
-    system: np.ndarray,
-    vector: np.ndarray,
-    user_refant_id: int,
-    atmos_poly_order: int,
-    clock_poly_order: int,
-    ant_dict: dict,
-    ref_time: float,
-    dispersion_fit: bool,
+    input_dict: dict,
+    data_dict: dict,
 ):
+
+    system = data_dict["system"]
+    vector = data_dict["vector"]
+    ant_dict = data_dict["ant_info"]
     system_coeffs, _, _, _ = lstsq(system, vector)
     n_ant = len(ant_dict)
 
     estimates = system @ system_coeffs
     residual_rms = np.linalg.norm(estimates - vector) / system.shape[0]
+    clk_poly_order = input_dict["clk_poly_order"]
+    atm_poly_order = input_dict["atm_poly_order"]
 
     result_dict = {
         "residuals_rms": residual_rms,
-        "reference_time": ref_time,
+        "reference_time": data_dict["ref_time"],
     }
-    i_user_refant = ant_dict[user_refant_id]["index"]
-    for ant_id, ant_info in ant_dict.items():
+    i_user_refant = ant_dict[ant_dict["user_refant_id"]]["index"]
+    for ant_id in ant_dict["selected_antenna_ids"]:
+        ant_info = ant_dict[ant_id]
         i_ant = ant_info["index"]
-        atmos_poly = np.zeros(atmos_poly_order + 1)
-        clock_poly = np.zeros(clock_poly_order + 1)
+        atm_poly = np.zeros(max_poly_order)
+        clk_poly = np.zeros(max_poly_order)
         ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
-            i_ant, atmos_poly_order, clock_poly_order, i_user_refant, n_ant
+            i_ant, atm_poly_order, clk_poly_order, i_user_refant, n_ant
         )
-        for i_order in range(atmos_poly_order + 1):
-            atmos_poly[i_order] = system_coeffs[ant_atm_f_idx + i_order]
+        atm_poly[: atm_poly_order + 1] = system_coeffs[
+            ant_atm_f_idx : ant_atm_f_idx + atm_poly_order + 1
+        ]
         if ant_clk_f_idx is not None:
-            for i_order in range(clock_poly_order + 1):
-                clock_poly[i_order] = system_coeffs[ant_clk_f_idx + i_order]
+            clk_poly[: clk_poly_order + 1] = system_coeffs[
+                ant_clk_f_idx : ant_clk_f_idx + clk_poly_order + 1
+            ]
 
-        if dispersion_fit:
+        if input_dict["dispersion_fit"]:
             dispersion_coeff = system_coeffs[-1]
         else:
             dispersion_coeff = 0.0
 
-        result_dict[ant_id] = {
+        ant_key = f"ant_{ant_info['name']}"
+        result_dict[ant_key] = {
             "id": ant_id,
             "name": ant_info["name"],
-            "atmos_poly": atmos_poly,
-            "clock_poly": clock_poly,
+            "atmos_poly": atm_poly,
+            "clock_poly": clk_poly,
             "index": i_ant,
             "dispersion_coeff": dispersion_coeff,
         }
@@ -1322,39 +1334,13 @@ def zenithdelaycal(
 
     # Data fetching
     input_parameters, data_dict = _build_master_data_dict(input_parameters)
-    _print_dict_types(input_parameters)
-    print("\n", 80 * "-", "\n")
-    _print_dict_types(data_dict)
 
-    #
-    # # Data matching
-    # mbd_data_dict = _match_delays_to_elevation(mbd_data_dict, field_dict, ant_dict)
-    #
-    # # Data fitting
-    # system, vector, ref_time = _build_linalg_solving_matrix(
-    #     mbd_data_dict,
-    #     clock_polynomial_order,
-    #     atmospheric_polynomial_order,
-    #     elevation_model,
-    #     prog_elevation_minimum,
-    #     ant_dict,
-    #     user_refant_id,
-    #     dispersion_fit,
-    # )
-    # result_dict = _fit_delays_using_np_linalg(
-    #     system,
-    #     vector,
-    #     user_refant_id,
-    #     atmospheric_polynomial_order,
-    #     clock_polynomial_order,
-    #     ant_dict,
-    #     ref_time,
-    #     dispersion_fit,
-    # )
-    #
-    # # Result visualization
-    # print(system.shape)
-    # # _print_dict_types(result_dict, expand_arrays=True)
+    # Data fitting
+    data_dict = _build_linalg_solving_matrix(input_parameters, data_dict)
+    result_dict = _fit_delays_using_np_linalg(input_parameters, data_dict)
+
+    # Result visualization
+    _print_dict_types(result_dict, expand_arrays=True)
     #
     # if plot_delay_solution:
     #     _plot_fit_against_data(
@@ -1365,7 +1351,6 @@ def zenithdelaycal(
     #         pol_selection,
     #         refant_id=user_refant_id,
     #     )
-    result_dict = {}
     return result_dict
 
     # ncorr = 2
