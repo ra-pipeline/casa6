@@ -385,7 +385,7 @@ To install libsakura:
 
 To install casacore:
 
-Install measures data:
+Install measures data or make a link to an existing copy of the measures data:
 ```
     # install a local copy of the measures data
     $ mkdir -p $CASAINSTALL/data
