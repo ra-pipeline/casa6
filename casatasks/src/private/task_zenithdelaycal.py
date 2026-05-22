@@ -70,6 +70,7 @@ def _parse_and_build_input_dict(locals_dict: dict):
         ),
         "first_time": first_time,
         "last_time": last_time,
+        "plot_delay_solution": locals_dict["plot_delay_solution"],
         "to_parse": {
             "refant": locals_dict["refant"],
             "antenna": locals_dict["antenna"],
@@ -594,6 +595,7 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
 
     system = []
     vector = []
+    system_tags = []
     for i_time, time in enumerate(times):
         for i_ant in range(n_ant):
             # not worth going through if elevation is invalid
@@ -635,9 +637,15 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
 
                             system.append(sys_line)
                             vector.append(delays[i_time, i_ant, i_spw, i_pol])
+                            system_tags.append([i_time, i_ant, i_spw, i_pol])
 
     data_dict.update(
-        {"system": np.array(system), "vector": np.array(vector), "ref_time": ref_time}
+        {
+            "system": np.array(system),
+            "vector": np.array(vector),
+            "ref_time": ref_time,
+            "system_tags": np.array(system_tags),
+        }
     )
 
     return data_dict
@@ -665,6 +673,7 @@ def _fit_delays_using_np_linalg(
     result_dict = {
         "residuals_rms": residual_rms,
         "reference_time": data_dict["ref_time"],
+        "system_coeffs": system_coeffs,
     }
     i_user_refant = ant_dict[ant_dict["user_refant_id"]]["index"]
     for ant_id in ant_dict["selected_antenna_ids"]:
@@ -704,19 +713,36 @@ def _fit_delays_using_np_linalg(
 #########################################################
 # Visualization
 #########################################################
-def _compute_delays_from_fit(times, ant_el, atmos_poly, clock_poly, elevation_model):
+def _compute_delays_from_fit(
+    times, ant_el, atmos_poly, clock_poly, refant_atmos_poly, refant_el, elevation_model
+):
     delay_model = np.zeros_like(times)
     elevation_coeffs = elevation_model(ant_el)
+    refant_el_coeffs = elevation_model(refant_el)
     for i_order, atm_coeff in enumerate(atmos_poly):
-        delay_model += atm_coeff * elevation_coeffs * times**i_order
+        delay_model += (
+            atm_coeff * elevation_coeffs - refant_atmos_poly[i_order] * refant_el_coeffs
+        ) * times**i_order
     for i_order, clock_coeff in enumerate(clock_poly):
         delay_model += clock_coeff * times**i_order
     return delay_model
 
 
-def _plot_fit_against_data(
-    mbd_data_dict, result_dict, elevation_model, pol_axis, pol_selection, refant_id
-):
+def _compute_lims(data, margin=0.05):
+    dat_max = float(np.nanmax(data))
+    dat_min = float(np.nanmin(data))
+    dat_range = dat_max - dat_min
+    lims = [
+        dat_min - margin * dat_range,
+        dat_max + margin * dat_range,
+    ]
+    return lims
+
+
+def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict):
+    if not input_dict["plot_delay_solution"]:
+        return
+
     from matplotlib import pyplot as plt
     from mpl_toolkits.axes_grid1 import make_axes_locatable
 
@@ -728,107 +754,100 @@ def _plot_fit_against_data(
     colors = ["red", "blue"]
     model_color = "black"
 
-    full_delays = mbd_data_dict["delay"]
-    times = mbd_data_dict["time"]
-    elevations = mbd_data_dict["antenna_elevations"]
+    full_delays = 1e9 * data_dict["delay"]
+    full_flags = data_dict["flag"]
+    times = data_dict["time"]
+    elevations = data_dict["antenna_elevations"]
+    pol_axis = input_dict["pol_axis"]
 
     time_in_hours = times / onehour
-    time_range = time_in_hours[-1] - time_in_hours[0]
+    x_lims = [_compute_lims(time_in_hours, plot_margin), [-5, 95]]
 
-    x_lims = [
-        [
-            time_in_hours[0] - plot_margin * time_range,
-            time_in_hours[-1] + plot_margin * time_range,
-        ],
-        [-5, 95],
-    ]
-    delay_max = float(np.nanmax(full_delays))
-    delay_min = float(np.nanmin(full_delays))
-    delay_range = delay_max - delay_min
-    y_lim = [
-        delay_min - plot_margin * delay_range,
-        delay_max + plot_margin * delay_range,
-    ]
+    system_tags = data_dict["system_tags"]
+    full_modeled_delays = 1e9 * (data_dict["system"] @ result_dict["system_coeffs"])
+    n_spw = full_delays.shape[2]
+    ant_dict = data_dict["ant_info"]
+    spw_dict = data_dict["spw_info"]
 
-    n_ant = full_delays.shape[1]
-
-    fig, axes = plt.subplots(n_ant, 2, figsize=(7, 3.5 * n_ant))
-
-    for ant_id in result_dict.keys():
-        try:
-            int(ant_id)
-        except ValueError:
-            continue
-
-        ant_name = result_dict[ant_id]["name"]
-        i_ant = result_dict[ant_id]["index"]
-        this_ant_delays = full_delays[:, i_ant, :]
-        if ant_id == refant_id and np.all(np.isnan(this_ant_delays)):
-            continue
-
+    for ant_id in ant_dict["selected_antenna_ids"]:
+        ant_info = ant_dict[ant_id]
+        fig, axes = plt.subplots(n_spw, 2, figsize=(7, 3.5 * n_spw), squeeze=False)
+        ant_name = ant_info["name"]
+        ant_key = f"ant_{ant_name}"
+        i_ant = ant_info["index"]
         this_ant_el = elevations[:, i_ant]
-        atm_poly = result_dict[ant_id]["atmos_poly"]
-        clk_poly = result_dict[ant_id]["clock_poly"]
-        delay_model = _compute_delays_from_fit(
-            times, this_ant_el, atm_poly, clk_poly, elevation_model
-        )
-        xdata = [time_in_hours, this_ant_el * rad2deg]
 
-        for i_ax in range(2):
-            this_ax = axes[i_ant, i_ax]
-            this_ax.set_ylabel(ylabel)
-            this_ax.set_xlabel(xlabels[i_ax])
-            this_ax.set_title(f"{titles[i_ax]}{ant_name}")
-            this_ax.set_ylim(y_lim)
-            this_ax.set_xlim(x_lims[i_ax])
+        for i_spw, spw_id in enumerate(spw_dict["spw_ids"]):
+            this_meas_delays = full_delays[:, i_ant, i_spw, :]
+            valid_data_sel = ~full_flags[:, i_ant, i_spw, :]
+            this_mod_delays = np.zeros_like(this_meas_delays)
 
-            # Residuals box
-            divider = make_axes_locatable(this_ax)
-            ax_res = divider.append_axes("bottom", size="20%", pad=0)
-            this_ax.figure.add_axes(ax_res)
-
-            residuals = this_ant_delays - delay_model[:, np.newaxis]
-            min_res = float(np.nanmin(residuals))
-            max_res = float(np.nanmax(residuals))
-            res_range = max_res - min_res
-            ax_res.set_ylim(
-                [min_res - plot_margin * res_range, max_res + plot_margin * res_range]
+            ax_y_lim = _compute_lims(
+                this_meas_delays[valid_data_sel], margin=plot_margin
             )
-            for i_pol, pol_idx in enumerate(pol_selection):
-                this_ax.plot(
-                    xdata[i_ax],
-                    this_ant_delays[:, i_pol],
-                    label=f"Pol = {pol_axis[pol_idx]}",
-                    ls="",
-                    marker="+",
-                    color=colors[pol_idx],
-                )
-                ax_res.plot(
-                    xdata[i_ax],
-                    residuals[:, i_pol],
-                    label=f"Pol = {pol_axis[pol_idx]}",
-                    ls="",
-                    marker="+",
-                    color=colors[pol_idx],
-                )
-                ax_res.set_ylabel(res_label)
-                ax_res.axhline(0, color=model_color, ls="--")
-                ax_res.set_ylabel("Residuals")
-                ax_res.set_xlabel(xlabels[i_ax])
 
-            this_ax.plot(
-                xdata[i_ax],
-                delay_model,
-                ls="",
-                marker="x",
-                color=model_color,
-                label="Delay model",
+            mod_selec = np.logical_and(
+                system_tags[:, 1] == i_ant, system_tags[:, 2] == i_spw
             )
-            this_ax.legend(fontsize=5)
+            for i_datum, delay_val in enumerate(full_modeled_delays[mod_selec]):
+                i_time = system_tags[mod_selec, :][i_datum, 0]
+                i_pol = system_tags[mod_selec, :][i_datum, 3]
+                this_mod_delays[i_time, i_pol] += delay_val
 
-    fig.tight_layout()
-    plt.savefig("zenithdelaycal_delay_plot.png", dpi=300)
-    plt.close(fig)
+            residuals = this_meas_delays - this_mod_delays
+            res_ax_ylim = _compute_lims(residuals[valid_data_sel], margin=plot_margin)
+
+            xdata = [time_in_hours, this_ant_el * rad2deg]
+            for i_ax in range(2):
+                this_ax = axes[i_spw, i_ax]
+                this_ax.set_ylabel(ylabel)
+                # this_ax.set_xlabel(xlabels[i_ax])
+                this_ax.set_title(f"{titles[i_ax]} SPW = {spw_id}")
+                this_ax.set_ylim(ax_y_lim)
+                this_ax.set_xlim(x_lims[i_ax])
+
+                # Residuals box
+                divider = make_axes_locatable(this_ax)
+                ax_res = divider.append_axes("bottom", size="30%", pad=0)
+                this_ax.figure.add_axes(ax_res)
+
+                ax_res.set_ylim(res_ax_ylim)
+
+                for i_pol, pol_lbl in enumerate(pol_axis):
+                    this_ax.plot(
+                        xdata[i_ax][valid_data_sel[:, i_pol]],
+                        this_meas_delays[valid_data_sel[:, i_pol], i_pol],
+                        label=f"{pol_lbl} data",
+                        ls="",
+                        marker="x",
+                        color=colors[i_pol],
+                    )
+                    this_ax.plot(
+                        xdata[i_ax][valid_data_sel[:, i_pol]],
+                        this_mod_delays[valid_data_sel[:, i_pol], i_pol],
+                        label=f"{pol_lbl} model",
+                        ls="",
+                        marker="+",
+                        color=colors[i_pol],
+                    )
+                    ax_res.plot(
+                        xdata[i_ax][valid_data_sel[:, i_pol]],
+                        residuals[valid_data_sel[:, i_pol], i_pol],
+                        label=f"{pol_lbl} residuals",
+                        ls="",
+                        marker="+",
+                        color=colors[i_pol],
+                    )
+                    ax_res.set_ylabel(res_label)
+                    ax_res.axhline(0, color=model_color, ls="--")
+                    ax_res.set_ylabel("Res. [ns]")
+                    ax_res.set_xlabel(xlabels[i_ax])
+                    this_ax.legend(fontsize=5)
+
+        fig.suptitle(f"Zenith delay calibration solutions for {ant_name}")
+        fig.tight_layout()
+        plt.savefig(f"zenithdelaycal_delay_plot_{ant_key}.png", dpi=300)
+        plt.close(fig)
 
 
 def _print_dict_types(le_dict, ident=0, ident_size=3, label=None, expand_arrays=False):
@@ -860,6 +879,62 @@ def _print_dict_types(le_dict, ident=0, ident_size=3, label=None, expand_arrays=
             print(this_line)
         else:
             print(f"{line} = {value}")
+
+
+def zenithdelaycal(
+    vis: str,
+    caltable: str,
+    refant: str,
+    mbdtable: str,
+    timerange: str,
+    antenna: str,
+    scan: str,
+    spw: str,
+    polarization: str,
+    elevation_minimum: float,
+    clock_polynomial_order: int,
+    atmospheric_polynomial_order: int,
+    atmospheric_delay_model: str,
+    fitting_loss: str,
+    f_scale: float,
+    max_nfev: int,
+    plot_delay_solution: bool,
+):
+    """
+    Zenith delay and clock error calibration.
+
+    :param vis: Name of input visibility file.
+    :param caltable: Name of output calibration table.
+    :param mbdtable: Calibration table with multi band delay solutions. If none is provided
+    it will use fringefit to produce one.
+    :param clock_polynomial_order: Degree of the polynomial used to describe the time dependency of the clock. -1 turns off the clock fitting.
+    :param atmospheric_polynomial_order: Degree of the polynomial used to describe the time dependency of the zenith delay.
+    :param loss: Loss function used by the least squares solver. See `scipy.optimize_least_squares` for details and possible options.
+    :param f_scale: Damping factor. See `scipy.optimize_least_squares` for details.
+    :param max_nfev: Maximum number of function evaluations. See `scipy.optimize_least_squares` for details.
+    :param ncorr: Number of correlations.
+    :param force_clock_corr_offset: Force the clock term of correlation 1 to be the same as for correlation 0 with an offset.
+
+    :return: Output dictionary containing polynomial coefficients for
+    zenith delay and clock error as a function of time.
+    """
+    dispersion_fit = False
+
+    # Basic initialization
+    casalog.origin("zenithdelaycal")
+    input_parameters = _parse_and_build_input_dict(locals())
+
+    # Data fetching
+    input_parameters, data_dict = _build_master_data_dict(input_parameters)
+
+    # Data fitting
+    data_dict = _build_linalg_solving_matrix(input_parameters, data_dict)
+    result_dict = _fit_delays_using_np_linalg(input_parameters, data_dict)
+
+    # Result visualization
+    _print_dict_types(result_dict, expand_arrays=True)
+    _plot_fit_against_data(input_parameters, data_dict, result_dict)
+    return result_dict
 
 
 # #########################################################
@@ -1284,144 +1359,101 @@ def _print_dict_types(le_dict, ident=0, ident_size=3, label=None, expand_arrays=
 #                 s += ndata[lbl]
 #
 #     return res
+#
+#
+# def psalas_main(
+#     vis: str,
+#     caltable: str,
+#     refant: str,
+#     mbdtable: str,
+#     timerange: str,
+#     antenna: str,
+#     scan: str,
+#     spw: str,
+#     polarization: str,
+#     elevation_minimum: float,
+#     clock_poly_order: int,
+#     atmos_poly_order: int,
+#     atmospheric_delay_model: str,
+#     fitting_loss: str,
+#     f_scale: float,
+#     max_nfev: int,
+#     plot_delay_solution: bool,
+# ):
+#     ncorr = 2
+#     force_clock_corr_offset = True
+#     mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
+#
+#     _print_dict_types(mbd_data)
+#
+#     time0 = _get_start_time(vis)
+#
+#     parm_slices = _antenna_parameter_slices(
+#         mbd_data["antenna"],
+#         clock_poly_order,
+#         atmos_poly_order,
+#         ncorr=ncorr,
+#         force_clock_corr_offset=force_clock_corr_offset,
+#     )
+#
+#     # Starting point for the least squares solution.
+#     x0_template = [1e-9, 1e-13, 1e-15]
+#     if not force_clock_corr_offset:
+#         x0 = (
+#             x0_template[: clock_poly_order + 1] * ncorr
+#             + x0_template[: atmos_poly_order + 1]
+#         ) * len(mbd_data["antenna"])
+#     else:
+#         x0 = (
+#             x0_template[: clock_poly_order + 1]
+#             + (ncorr - 1) * [0]
+#             + x0_template[: atmos_poly_order + 1]
+#         ) * len(mbd_data["antenna"])
+#
+#     args = (
+#         mbd_data["antenna"],
+#         mbd_data["mbd"],
+#         mbd_data["time"],
+#         mbd_data["elevation"],
+#         mbd_data["elevation_ref"],
+#         clock_poly_order,
+#         atmos_poly_order,
+#         mbd_data["ndata"],
+#         mbd_data["refants"],
+#         parm_slices,
+#         time0,
+#     )
+#     kwargs = {
+#         "ncorr": ncorr,
+#         "force_clock_corr_offset": force_clock_corr_offset,
+#     }
+#
+#     # Find solutions using least squares.
+#     res = least_squares(
+#         _mbd_cost,
+#         x0,
+#         args=args,
+#         kwargs=kwargs,
+#         loss=fitting_loss,
+#         f_scale=f_scale,
+#         max_nfev=max_nfev,
+#     )
+#
+#     output_dict = {
+#         "solution": _parse_slices(
+#             res.x,
+#             parm_slices,
+#             time0,
+#             ncorr=ncorr,
+#             force_clock_corr_offset=force_clock_corr_offset,
+#         ),
+#         "least_squares_return": res,
+#     }
+#
+#     _create_output_caltable(vis, caltable, output_dict["solution"])
+#     return output_dict
 
 
 #########################################################
 # Main routine
 #########################################################
-def zenithdelaycal(
-    vis: str,
-    caltable: str,
-    refant: str,
-    mbdtable: str,
-    timerange: str,
-    antenna: str,
-    scan: str,
-    spw: str,
-    polarization: str,
-    elevation_minimum: float,
-    clock_polynomial_order: int,
-    atmospheric_polynomial_order: int,
-    atmospheric_delay_model: str,
-    fitting_loss: str,
-    f_scale: float,
-    max_nfev: int,
-    plot_delay_solution: bool,
-):
-    """
-    Zenith delay and clock error calibration.
-
-    :param vis: Name of input visibility file.
-    :param caltable: Name of output calibration table.
-    :param mbdtable: Calibration table with multi band delay solutions. If none is provided
-    it will use fringefit to produce one.
-    :param clock_polynomial_order: Degree of the polynomial used to describe the time dependency of the clock. -1 turns off the clock fitting.
-    :param atmospheric_polynomial_order: Degree of the polynomial used to describe the time dependency of the zenith delay.
-    :param loss: Loss function used by the least squares solver. See `scipy.optimize_least_squares` for details and possible options.
-    :param f_scale: Damping factor. See `scipy.optimize_least_squares` for details.
-    :param max_nfev: Maximum number of function evaluations. See `scipy.optimize_least_squares` for details.
-    :param ncorr: Number of correlations.
-    :param force_clock_corr_offset: Force the clock term of correlation 1 to be the same as for correlation 0 with an offset.
-
-    :return: Output dictionary containing polynomial coefficients for
-    zenith delay and clock error as a function of time.
-    """
-    dispersion_fit = False
-
-    # Basic initialization
-    casalog.origin("zenithdelaycal")
-    input_parameters = _parse_and_build_input_dict(locals())
-
-    # Data fetching
-    input_parameters, data_dict = _build_master_data_dict(input_parameters)
-
-    # Data fitting
-    data_dict = _build_linalg_solving_matrix(input_parameters, data_dict)
-    result_dict = _fit_delays_using_np_linalg(input_parameters, data_dict)
-
-    # Result visualization
-    _print_dict_types(result_dict, expand_arrays=True)
-    #
-    # if plot_delay_solution:
-    #     _plot_fit_against_data(
-    #         mbd_data_dict,
-    #         result_dict,
-    #         elevation_model,
-    #         pol_axis,
-    #         pol_selection,
-    #         refant_id=user_refant_id,
-    #     )
-    return result_dict
-
-    # ncorr = 2
-    # force_clock_corr_offset = True
-    # mbd_data = _prepare_data(vis, mbdtable, antennas=antenna, ncorr=ncorr)
-    #
-    # _print_dict_types(mbd_data)
-
-    # time0 = _get_start_time(vis)
-    #
-    # parm_slices = _antenna_parameter_slices(
-    #     mbd_data["antenna"],
-    #     clock_poly_order,
-    #     atmos_poly_order,
-    #     ncorr=ncorr,
-    #     force_clock_corr_offset=force_clock_corr_offset,
-    # )
-    #
-    # # Starting point for the least squares solution.
-    # x0_template = [1e-9, 1e-13, 1e-15]
-    # if not force_clock_corr_offset:
-    #     x0 = (
-    #         x0_template[: clock_poly_order + 1] * ncorr
-    #         + x0_template[: atmos_poly_order + 1]
-    #     ) * len(mbd_data["antenna"])
-    # else:
-    #     x0 = (
-    #         x0_template[: clock_poly_order + 1]
-    #         + (ncorr - 1) * [0]
-    #         + x0_template[: atmos_poly_order + 1]
-    #     ) * len(mbd_data["antenna"])
-    #
-    # args = (
-    #     mbd_data["antenna"],
-    #     mbd_data["mbd"],
-    #     mbd_data["time"],
-    #     mbd_data["elevation"],
-    #     mbd_data["elevation_ref"],
-    #     clock_poly_order,
-    #     atmos_poly_order,
-    #     mbd_data["ndata"],
-    #     mbd_data["refants"],
-    #     parm_slices,
-    #     time0,
-    # )
-    # kwargs = {
-    #     "ncorr": ncorr,
-    #     "force_clock_corr_offset": force_clock_corr_offset,
-    # }
-    #
-    # # Find solutions using least squares.
-    # res = least_squares(
-    #     _mbd_cost,
-    #     x0,
-    #     args=args,
-    #     kwargs=kwargs,
-    #     loss=fitting_loss,
-    #     f_scale=f_scale,
-    #     max_nfev=max_nfev,
-    # )
-    #
-    # output_dict = {
-    #     "solution": _parse_slices(
-    #         res.x,
-    #         parm_slices,
-    #         time0,
-    #         ncorr=ncorr,
-    #         force_clock_corr_offset=force_clock_corr_offset,
-    #     ),
-    #     "least_squares_return": res,
-    # }
-    #
-    # _create_output_caltable(vis, caltable, output_dict["solution"])
-    # return output_dict
