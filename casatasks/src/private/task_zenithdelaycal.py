@@ -18,7 +18,7 @@ rad2deg = 180 / np.pi
 pol_str = np.array(
     ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
 )
-max_poly_order = 3
+max_poly_order = 5
 
 
 #########################################################
@@ -46,18 +46,16 @@ def _parse_and_build_input_dict(locals_dict: dict):
     obs_start_time = _get_initial_time_vsm(locals_dict["vis"])
     first_time, last_time = _parse_timerange(obs_start_time, locals_dict["timerange"])
 
-    clock_polynomial_order = locals_dict["clock_polynomial_order"]
-    atmospheric_polynomial_order = locals_dict["atmospheric_polynomial_order"]
-    if clock_polynomial_order == -1 and atmospheric_polynomial_order == -1:
-        raise ValueError(
-            "At least the clock or atmospheric polynomial is required for a fit"
-        )
+    atm_poly_order, clk_poly_order = _parse_polynomial_orders(
+        locals_dict["atmospheric_polynomial_order"],
+        locals_dict["clock_polynomial_order"],
+    )
 
     input_dict = {
         "ms_name": locals_dict["vis"],
         "mbd_table": locals_dict["mbdtable"],
-        "clk_poly_order": clock_polynomial_order,
-        "atm_poly_order": atmospheric_polynomial_order,
+        "clk_poly_order": clk_poly_order,
+        "atm_poly_order": atm_poly_order,
         "plot_delays": locals_dict["plot_delay_solution"],
         "dispersion_fit": locals_dict["dispersion_fit"],
         "pol_axis": pol_axis,
@@ -78,6 +76,31 @@ def _parse_and_build_input_dict(locals_dict: dict):
         },
     }
     return input_dict
+
+
+def _parse_polynomial_orders(user_atm_poly_order: int, user_clk_poly_order: int):
+    error = False
+    error_msg = []
+    if user_atm_poly_order < -1 or user_atm_poly_order > max_poly_order:
+        error = True
+        error_msg.append(
+            f"Atmospheric polynomial order has to be between -1 and {max_poly_order}"
+        )
+    if user_clk_poly_order < -1 or user_clk_poly_order > max_poly_order:
+        error = True
+        error_msg.append(
+            f"Clock polynomial order has to be between -1 and {max_poly_order}"
+        )
+
+    if user_clk_poly_order == -1 and user_atm_poly_order == -1:
+        error = True
+        error_msg.append(
+            "At least the clock or atmospheric polynomial is required for a fit"
+        )
+    if error:
+        raise ValueError("\n".join(error_msg))
+    else:
+        return user_atm_poly_order, user_clk_poly_order
 
 
 def _parse_polarization_selection(user_pol, pol_axis):
@@ -680,8 +703,8 @@ def _fit_delays_using_np_linalg(
     for ant_id in ant_dict["selected_antenna_ids"]:
         ant_info = ant_dict[ant_id]
         i_ant = ant_info["index"]
-        atm_poly = np.zeros(max_poly_order)
-        clk_poly = np.zeros(max_poly_order)
+        atm_poly = np.zeros(max_poly_order + 1)
+        clk_poly = np.zeros(max_poly_order + 1)
         ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
             i_ant, atm_poly_order, clk_poly_order, i_user_refant, n_ant
         )
@@ -934,6 +957,11 @@ def zenithdelaycal(
 
     # Result visualization
     _print_dict_types(result_dict, expand_arrays=True)
+    # print(atmospheric_polynomial_order, clock_polynomial_order)
+    # print(
+    #     f"|{atmospheric_polynomial_order} | {clock_polynomial_order}| {result_dict['residuals_rms']:.3e}|"
+    # )
+    # print(f"FIT RMS: {result_dict['residuals_rms']:.3e} ns")
     _plot_fit_against_data(input_parameters, data_dict, result_dict)
     return result_dict
 
