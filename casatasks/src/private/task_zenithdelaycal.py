@@ -623,45 +623,45 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
     for i_time, time in enumerate(times):
         for i_ant in range(n_ant):
             # not worth going through if elevation is invalid
-            if (
-                ant_el[i_time, i_ant] > elevation_minimum
-                and refant_ids[i_time, i_ant]
-                >= 0  # This is a marker of holes in the data
-            ):
+            if ant_el[i_time, i_ant] > elevation_minimum:
+
                 ant_el_fac = elevation_model(ant_el[i_time, i_ant])
                 ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
                     i_ant, atm_poly_order, clk_poly_order, i_user_refant, n_ant
                 )
                 for i_spw in range(n_spw):
                     i_refant = ant_dict[refant_ids[i_time, i_ant, i_spw]]["index"]
-                    refant_el_fac = elevation_model(ant_el[i_time, i_refant])
-                    refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indices(
-                        i_refant,
-                        atm_poly_order,
-                        clk_poly_order,
-                        i_user_refant,
-                        n_ant,
-                    )
-                    freq = spw_info["rep_freqs"][i_spw]
-                    for i_pol in range(n_pol):
-                        if not flags[i_time, i_ant, i_spw, i_pol]:
-                            sys_line = line_builder(
-                                line_len,
-                                time,
-                                ant_atm_f_idx,
-                                ant_clk_f_idx,
-                                refant_atm_f_idx,
-                                refant_clk_f_idx,
-                                atm_poly_order,
-                                clk_poly_order,
-                                ant_el_fac,
-                                refant_el_fac,
-                                freq,
-                            )
+                    # negative refant marks missing data, i_ant == i_refant means antenna is its own refant
+                    # and hence this line does not add anything to the solve as 0 = 0 is not useful.
+                    if i_refant >= 0 and i_refant != i_ant:
+                        refant_el_fac = elevation_model(ant_el[i_time, i_refant])
+                        refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indices(
+                            i_refant,
+                            atm_poly_order,
+                            clk_poly_order,
+                            i_user_refant,
+                            n_ant,
+                        )
+                        freq = spw_info["rep_freqs"][i_spw]
+                        for i_pol in range(n_pol):
+                            if not flags[i_time, i_ant, i_spw, i_pol]:
+                                sys_line = line_builder(
+                                    line_len,
+                                    time,
+                                    ant_atm_f_idx,
+                                    ant_clk_f_idx,
+                                    refant_atm_f_idx,
+                                    refant_clk_f_idx,
+                                    atm_poly_order,
+                                    clk_poly_order,
+                                    ant_el_fac,
+                                    refant_el_fac,
+                                    freq,
+                                )
 
-                            system.append(sys_line)
-                            vector.append(delays[i_time, i_ant, i_spw, i_pol])
-                            system_tags.append([i_time, i_ant, i_spw, i_pol])
+                                system.append(sys_line)
+                                vector.append(delays[i_time, i_ant, i_spw, i_pol])
+                                system_tags.append([i_time, i_ant, i_spw, i_pol])
 
     data_dict.update(
         {
@@ -959,7 +959,7 @@ def zenithdelaycal(
     _print_dict_types(result_dict, expand_arrays=True)
     # print(atmospheric_polynomial_order, clock_polynomial_order)
     # print(
-    #     f"|{atmospheric_polynomial_order} | {clock_polynomial_order}| {result_dict['residuals_rms']:.3e}|"
+    #     f"| {atmospheric_polynomial_order} | {clock_polynomial_order}| {result_dict['residuals_rms']:.3e} |"
     # )
     # print(f"FIT RMS: {result_dict['residuals_rms']:.3e} ns")
     _plot_fit_against_data(input_parameters, data_dict, result_dict)
