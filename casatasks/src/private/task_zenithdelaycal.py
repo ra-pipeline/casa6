@@ -18,7 +18,7 @@ rad2deg = 180 / np.pi
 pol_str = np.array(
     ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
 )
-max_poly_order = 5
+max_poly_order = 2
 
 
 #########################################################
