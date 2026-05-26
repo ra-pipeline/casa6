@@ -281,6 +281,7 @@ def _build_antenna_info_dict(input_dict: dict):
             ant_idx += 1
     ant_dict["user_refant_id"] = user_refant_id
     ant_dict["selected_antenna_ids"] = selected_antenna_ids
+    ant_dict["n_ant"] = ant_idx
 
     if user_refant_id is None:
         raise ValueError(f"Refant: {user_refant} is not present in the dataset.")
@@ -383,7 +384,7 @@ def _build_mbd_data_dict(
     ant_dict = data_dict["ant_info"]
     pol_selection = input_dict["pol_selection"]
     n_cals = selected_times.shape[0]
-    n_ant = len(ant_dict.keys())
+    n_ant = ant_dict["n_ant"]
     n_pol = pol_selection.shape[0]
     n_spw = len(spw_selection)
 
@@ -663,7 +664,7 @@ def _fit_delays_using_np_linalg(
     vector = data_dict["vector"]
     ant_dict = data_dict["ant_info"]
     system_coeffs, _, _, _ = lstsq(system, vector)
-    n_ant = len(ant_dict)
+    n_ant = ant_dict["n_ant"]
 
     estimates = system @ system_coeffs
     residual_rms = np.linalg.norm(estimates - vector) / system.shape[0]
