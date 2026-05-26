@@ -752,9 +752,17 @@ def _compute_delays_from_fit(
     return delay_model
 
 
-def _compute_lims(data, margin=0.05):
+def _compute_lims(data, margin=0.05, symmetrical_lims=False):
     dat_max = float(np.nanmax(data))
     dat_min = float(np.nanmin(data))
+    if symmetrical_lims:
+        max_lim = float(np.max([np.abs(dat_max), np.abs(dat_min)]))
+        dat_min = -max_lim
+        dat_max = max_lim
+    if dat_min == dat_max:
+        dat_min -= margin
+        dat_max += margin
+
     dat_range = dat_max - dat_min
     lims = [
         dat_min - margin * dat_range,
@@ -770,6 +778,9 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
     from matplotlib import pyplot as plt
     from mpl_toolkits.axes_grid1 import make_axes_locatable
 
+    data_marker = "x"
+    model_marker = "."
+    residual_marker = "+"
     plot_margin = 0.05
     xlabels = ["Time since reference time [h]", "Antenna Elevation [deg]"]
     ylabel = "Delay [ns]"
@@ -819,7 +830,9 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
                 this_mod_delays[i_time, i_pol] += delay_val
 
             residuals = this_meas_delays - this_mod_delays
-            res_ax_ylim = _compute_lims(residuals[valid_data_sel], margin=plot_margin)
+            res_ax_ylim = _compute_lims(
+                2 * residuals[valid_data_sel], margin=plot_margin, symmetrical_lims=True
+            )
 
             xdata = [time_in_hours, this_ant_el * rad2deg]
             for i_ax in range(2):
@@ -836,6 +849,7 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
                 this_ax.figure.add_axes(ax_res)
 
                 ax_res.set_ylim(res_ax_ylim)
+                ax_res.set_xlim(x_lims[i_ax])
 
                 for i_pol, pol_lbl in enumerate(pol_axis):
                     this_ax.plot(
@@ -843,7 +857,7 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
                         this_meas_delays[valid_data_sel[:, i_pol], i_pol],
                         label=f"{pol_lbl} data",
                         ls="",
-                        marker="x",
+                        marker=data_marker,
                         color=colors[i_pol],
                     )
                     this_ax.plot(
@@ -851,7 +865,7 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
                         this_mod_delays[valid_data_sel[:, i_pol], i_pol],
                         label=f"{pol_lbl} model",
                         ls="",
-                        marker="+",
+                        marker=model_marker,
                         color=colors[i_pol],
                     )
                     ax_res.plot(
@@ -859,7 +873,7 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
                         residuals[valid_data_sel[:, i_pol], i_pol],
                         label=f"{pol_lbl} residuals",
                         ls="",
-                        marker="+",
+                        marker=residual_marker,
                         color=colors[i_pol],
                     )
                     ax_res.set_ylabel(res_label)
