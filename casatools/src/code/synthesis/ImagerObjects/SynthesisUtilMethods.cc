@@ -441,8 +441,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     cube_imstore->sumwt()->get(lsumwt, False);
 
     // Sum the weights ( or just use accumulate...) 
-    LatticeExprNode msum( sum( *cube_imstore->sumwt() ) );
-    Float wtsum = msum.getFloat();
+    Matrix<Float> sumwtVal=lsumwt.reform(IPosition(2,cube_shp[2],cube_shp[3]));
+    //LatticeExprNode msum( sum( *cube_imstore->sumwt() ) );
+    //Float wtsum = msum.getFloat();
 
     //cerr << "perchansumwt : shape "<< lsumwt.shape() << "  "  << lsumwt << " sumwt "<< wtsum << endl;
 
@@ -451,6 +452,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //For each pol, do the Cube-To-Taylor calculation.    
     for(Int pol=0; pol<cube_shp[2]; pol++)
       {
+      // per pol sumwt across channels
+      Float wtsum=sum(sumwtVal.row(pol));
+      if(wtsum > 0.0){
 	Vector< CountedPtr <ImageInterface<Float> > > mt_subims(out_nterms);
 	for(Int i=0;i<out_nterms;i++)
 	  {
@@ -521,7 +525,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             mt_subims[tt]->flush();
             // cerr << "aft div : " <<  max(mt_subims[tt]->get()) <<  endl;
           }
-	
+	}//if wtsum
       }// for pol
 
 
