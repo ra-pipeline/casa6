@@ -344,6 +344,32 @@ def _build_field_info_dict(input_dict: dict):
     return field_dict
 
 
+def _build_spw_info_dict(input_dict: dict, unq_spws_in_data: np.ndarray):
+    mbd_table = input_dict["mbd_table"]
+    raw_spw_info = _pull_columns_from_casa_table(
+        f"{mbd_table}::SPECTRAL_WINDOW",
+        ["CHAN_FREQ", "EFFECTIVE_BW", "REF_FREQUENCY", "NAME"],
+    )
+    # Down select spw info to what will be used
+    selected_spw_ids = _parse_user_list_selection_to_ids(
+        raw_spw_info["NAME"], unq_spws_in_data, input_dict["to_parse"]["spw"], "SPW"
+    )
+    ref_freqs = raw_spw_info["REF_FREQUENCY"][selected_spw_ids]
+    rep_freqs = raw_spw_info["CHAN_FREQ"][0, selected_spw_ids]
+    bandwidths = raw_spw_info["EFFECTIVE_BW"][0, selected_spw_ids]
+    spw_names = raw_spw_info["NAME"][selected_spw_ids]
+    spw_indices = np.arange(spw_names.shape[0])
+
+    return {
+        "rep_freqs": rep_freqs,
+        "ref_freqs": ref_freqs,
+        "bandwidths": bandwidths,
+        "selected_spw_ids": selected_spw_ids,
+        "spw_names": spw_names,
+        "indices": spw_indices,
+    }
+
+
 def _get_polarization_info(vis):
     corr_codes = _pull_columns_from_casa_table(f"{vis}::POLARIZATION", ["CORR_TYPE"])[
         "CORR_TYPE"
@@ -368,11 +394,6 @@ def _build_mbd_data_dict(
     data_dict: dict,
 ):
     mbd_table = input_dict["mbd_table"]
-    raw_spw_info = _pull_columns_from_casa_table(
-        f"{mbd_table}::SPECTRAL_WINDOW",
-        ["CHAN_FREQ", "EFFECTIVE_BW", "REF_FREQUENCY", "NAME"],
-    )
-
     raw_mbd_info = _pull_columns_from_casa_table(
         mbd_table,
         [
@@ -393,30 +414,25 @@ def _build_mbd_data_dict(
         delay_factor = 1.0
 
     unq_times = np.unique(raw_mbd_info["TIME"])
-    unq_spws = np.sort(np.unique(raw_mbd_info["SPECTRAL_WINDOW_ID"]))
-
-    # Down select spw info to what will be used
-    spw_selection = _parse_user_list_selection_to_ids(
-        raw_spw_info["NAME"], unq_spws, input_dict["to_parse"]["spw"], "SPW"
+    spw_dict = _build_spw_info_dict(
+        input_dict, np.sort(np.unique(raw_mbd_info["SPECTRAL_WINDOW_ID"]))
     )
-    ref_freqs = raw_spw_info["REF_FREQUENCY"][spw_selection]
-    rep_freqs = raw_spw_info["CHAN_FREQ"][0, spw_selection]
-    bandwidths = raw_spw_info["EFFECTIVE_BW"][0, spw_selection]
-    spw_names = raw_spw_info["NAME"][spw_selection]
-    spw_indices = np.arange(spw_names.shape[0])
-    # Time range selection
+
+    # Retrieve selections
+    selected_spw_ids = spw_dict["selected_spw_ids"]
     selected_times = unq_times[
         np.logical_and(
             unq_times >= input_dict["first_time"], unq_times <= input_dict["last_time"]
         )
     ]
+    selected_field_ids = data_dict["field_info"]["selected_field_ids"]
+
     ant_dict = data_dict["ant_info"]
     pol_selection = input_dict["pol_selection"]
     n_cals = selected_times.shape[0]
     n_ant = ant_dict["n_ant"]
     n_pol = pol_selection.shape[0]
-    n_spw = len(spw_selection)
-    selected_field_ids = data_dict["field_info"]["selected_field_ids"]
+    n_spw = len(selected_spw_ids)
 
     error = False
     err_msg = []
@@ -473,10 +489,10 @@ def _build_mbd_data_dict(
                 spw_id = this_spw_ids[i_datum]
                 if (
                     ant_id in ant_dict["selected_antenna_ids"]
-                    and spw_id in spw_selection
+                    and spw_id in selected_spw_ids
                 ):
                     i_ant = ant_dict[ant_id]["index"]
-                    i_spw = spw_indices[spw_id]
+                    i_spw = spw_dict["indices"][spw_id]
                     this_out_refant_ids[i_ant, i_spw] = this_refant_ids[i_datum]
                     for i_pol, pol_id in enumerate(pol_selection):
                         this_out_delays[i_ant, i_spw, i_pol] = (
@@ -505,13 +521,7 @@ def _build_mbd_data_dict(
             "refant_id": np.array(full_out_refant_ids),
             "delay": np.array(full_out_delays),
             "flag": np.array(full_out_flags),
-            "spw_info": {
-                "rep_freqs": rep_freqs,
-                "ref_freqs": ref_freqs,
-                "bandwidths": bandwidths,
-                "spw_ids": spw_selection,
-                "spw_names": spw_names,
-            },
+            "spw_info": spw_dict,
         }
     )
     _print_dict_types(data_dict)
