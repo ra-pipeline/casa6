@@ -73,6 +73,7 @@ def _parse_and_build_input_dict(locals_dict: dict):
             "refant": locals_dict["refant"],
             "antenna": locals_dict["antenna"],
             "spw": locals_dict["spw"],
+            "field": locals_dict["field"],
         },
     }
     return input_dict
@@ -319,19 +320,27 @@ def _build_antenna_info_dict(input_dict: dict):
     return ant_dict
 
 
-def _build_field_info_dict(vis):
+def _build_field_info_dict(input_dict: dict):
+    vis = input_dict["ms_name"]
     raw_field_info = _pull_columns_from_casa_table(
         f"{vis}::FIELD", ["PHASE_DIR", "NAME"]
     )
-    field_name = raw_field_info["NAME"]
-    field_dict = {}
-    for field_id, name in enumerate(field_name):
-        this_field = {
-            "id": field_id,
-            "name": name,
-            "phase_dir": raw_field_info["PHASE_DIR"][:, 0, field_id],
-        }
-        field_dict[field_id] = this_field
+    field_names = raw_field_info["NAME"]
+    field_ids = np.arange(field_names.shape[0])
+    selected_field_ids = _parse_user_list_selection_to_ids(
+        field_names, field_ids, input_dict["to_parse"]["field"], "field"
+    )
+    field_dict = {
+        "selected_field_ids": selected_field_ids,
+    }
+    for field_id, name in enumerate(field_names):
+        if field_id in selected_field_ids:
+            this_field = {
+                "id": field_id,
+                "name": name,
+                "phase_dir": raw_field_info["PHASE_DIR"][:, 0, field_id],
+            }
+            field_dict[str(field_id)] = this_field
     return field_dict
 
 
@@ -401,75 +410,101 @@ def _build_mbd_data_dict(
             unq_times >= input_dict["first_time"], unq_times <= input_dict["last_time"]
         )
     ]
-    if selected_times.shape[0] == 0:
-        raise RuntimeError("Time range selection excludes all data.")
-
     ant_dict = data_dict["ant_info"]
     pol_selection = input_dict["pol_selection"]
     n_cals = selected_times.shape[0]
     n_ant = ant_dict["n_ant"]
     n_pol = pol_selection.shape[0]
     n_spw = len(spw_selection)
+    selected_field_ids = data_dict["field_info"]["selected_field_ids"]
 
+    error = False
+    err_msg = []
+    if selected_times.shape[0] == 0:
+        error = True
+        err_msg.append("Time range selection excludes all data.")
     if n_cals == 0:
-        raise RuntimeError("Time selection excludes all data.")
-    elif n_ant == 0:
-        raise RuntimeError("Antenna selection excludes all data.")
-    elif n_pol == 0:
-        raise RuntimeError("Polarization selection excludes all data.")
-    elif n_spw == 0:
-        raise RuntimeError("Spectral window selection excludes all data.")
+        error = True
+        err_msg.append("Time selection excludes all data.")
+    if n_ant == 0:
+        error = True
+        err_msg.append("Antenna selection excludes all data.")
+    if n_pol == 0:
+        error = True
+        err_msg.append("Polarization selection excludes all data.")
+    if n_spw == 0:
+        error = True
+        err_msg.append("Spectral window selection excludes all data.")
+    if selected_field_ids.shape[0] == 0:
+        error = True
+        err_msg.append("Field selection excludes all data.")
+    if error:
+        raise RuntimeError("\n".join(err_msg))
     else:
         pass
 
-    if input_dict["dispersion_fit"] and n_spw == 1:
-        raise RuntimeError(
-            "It is not possible to fit for dispersively delay if only one spectral window is present."
-        )
-
-    ### ADD SPW DIMENSION TO DATA DICT AND PROPAGATE LOOPING OVER IT
-
-    out_delays = np.full((n_cals, n_ant, n_spw, n_pol), np.nan)
-    out_flags = np.full((n_cals, n_ant, n_spw, n_pol), True)
-    out_refant_ids = np.full((n_cals, n_ant, n_spw), -1)
-    out_field_ids = np.full(n_cals, -1)
+    full_out_delays = []
+    full_out_flags = []
+    full_out_refant_ids = []
+    full_out_field_ids = []
+    full_out_times = []
 
     for i_cal, cal_time in enumerate(selected_times):
         time_sel = raw_mbd_info["TIME"] == cal_time
         this_field_ids = raw_mbd_info["FIELD_ID"][time_sel]
-        this_ant_ids = raw_mbd_info["ANTENNA1"][time_sel]
-        this_refant_ids = raw_mbd_info["ANTENNA2"][time_sel]
-        this_delays = raw_mbd_info["FPARAM"][1::4, 0, time_sel]
-        this_flags = raw_mbd_info["FLAG"][1::4, 0, time_sel]
-        this_spw_ids = raw_mbd_info["SPECTRAL_WINDOW_ID"][time_sel]
 
         unq_fields_in_cal = np.unique(this_field_ids)
         if unq_fields_in_cal.shape[0] > 1:
             raise RuntimeError(f"cal at t={cal_time/oneday} has more than one field!")
+        this_field_id = unq_fields_in_cal[0]
+        if this_field_id in selected_field_ids:
+            this_ant_ids = raw_mbd_info["ANTENNA1"][time_sel]
+            this_refant_ids = raw_mbd_info["ANTENNA2"][time_sel]
+            this_delays = raw_mbd_info["FPARAM"][1::4, 0, time_sel]
+            this_flags = raw_mbd_info["FLAG"][1::4, 0, time_sel]
+            this_spw_ids = raw_mbd_info["SPECTRAL_WINDOW_ID"][time_sel]
 
-        out_field_ids[i_cal] = unq_fields_in_cal[0]
-        for i_datum in range(this_ant_ids.shape[0]):
-            ant_id = this_ant_ids[i_datum]
-            spw_id = this_spw_ids[i_datum]
-            if ant_id in ant_dict["selected_antenna_ids"] and spw_id in spw_selection:
-                i_ant = ant_dict[ant_id]["index"]
-                i_spw = spw_indices[spw_id]
-                out_refant_ids[i_cal, i_ant, i_spw] = this_refant_ids[i_datum]
-                for ou_pol, in_pol in enumerate(pol_selection):
-                    out_delays[i_cal, i_ant, i_spw, ou_pol] = (
-                        delay_factor * this_delays[in_pol, i_datum]
-                    )
-                    out_flags[i_cal, i_ant, i_spw, ou_pol] = this_flags[in_pol, i_datum]
-            else:
-                pass
+            this_out_delays = np.full((n_ant, n_spw, n_pol), np.nan)
+            this_out_flags = np.full((n_ant, n_spw, n_pol), True)
+            this_out_refant_ids = np.full((n_ant, n_spw), -1)
+
+            for i_datum in range(this_ant_ids.shape[0]):
+                ant_id = this_ant_ids[i_datum]
+                spw_id = this_spw_ids[i_datum]
+                if (
+                    ant_id in ant_dict["selected_antenna_ids"]
+                    and spw_id in spw_selection
+                ):
+                    i_ant = ant_dict[ant_id]["index"]
+                    i_spw = spw_indices[spw_id]
+                    this_out_refant_ids[i_ant, i_spw] = this_refant_ids[i_datum]
+                    for i_pol, pol_id in enumerate(pol_selection):
+                        this_out_delays[i_ant, i_spw, i_pol] = (
+                            delay_factor * this_delays[pol_id, i_datum]
+                        )
+                        this_out_flags[i_ant, i_spw, i_pol] = this_flags[
+                            pol_id, i_datum
+                        ]
+                else:
+                    pass
+            full_out_delays.append(this_out_delays)
+            full_out_flags.append(this_out_flags)
+            full_out_refant_ids.append(this_out_refant_ids)
+            full_out_field_ids.append(this_field_id)
+            full_out_times.append(cal_time)
+        else:
+            continue
+
+    if len(full_out_delays) == 0:  # or any of the other lists!
+        raise RuntimeError("Combination of selections excludes all data.")
 
     data_dict.update(
         {
-            "time": selected_times,
-            "field_id": out_field_ids,
-            "refant_id": out_refant_ids,
-            "delay": out_delays,
-            "flag": out_flags,
+            "time": np.array(full_out_times),
+            "field_id": np.array(full_out_field_ids),
+            "refant_id": np.array(full_out_refant_ids),
+            "delay": np.array(full_out_delays),
+            "flag": np.array(full_out_flags),
             "spw_info": {
                 "rep_freqs": rep_freqs,
                 "ref_freqs": ref_freqs,
@@ -479,6 +514,7 @@ def _build_mbd_data_dict(
             },
         }
     )
+    _print_dict_types(data_dict)
     return data_dict
 
 
@@ -494,7 +530,7 @@ def _build_master_data_dict(input_dict: dict):
         input_dict,
         {
             "ant_info": _build_antenna_info_dict(input_dict),
-            "field_info": _build_field_info_dict(input_dict["ms_name"]),
+            "field_info": _build_field_info_dict(input_dict),
         },
     )
 
@@ -516,7 +552,7 @@ def _match_delays_to_elevation(data_dict: dict):
 
     ra_dec = np.zeros((n_cals, 2))
     for i_field, field_id in enumerate(field_ids):
-        ra_dec[i_field, :] = field_dict[field_id]["phase_dir"]
+        ra_dec[i_field, :] = field_dict[str(field_id)]["phase_dir"]
 
     ant_el = np.zeros(data_dict["refant_id"].shape[0:2], dtype=float)
     ap_times = Time(times / oneday, format="mjd")
@@ -924,6 +960,7 @@ def zenithdelaycal(
     caltable: str,
     refant: str,
     mbdtable: str,
+    field: str,
     timerange: str,
     antenna: str,
     scan: str,

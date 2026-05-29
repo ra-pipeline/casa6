@@ -23,6 +23,11 @@
                 <description>Desc</description>
                 <value>none</value>
             </param>
+            <param type="string" name="field" mustexist="false">
+                <shortdescription>short desc3</shortdescription>
+                <description>Desc</description>
+                <value>none</value>
+            </param>
             <param type="string" name="timerange" mustexist="false">
                 <shortdescription>short desc3</shortdescription>
                 <description>Desc</description>
