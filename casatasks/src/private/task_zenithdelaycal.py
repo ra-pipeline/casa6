@@ -717,7 +717,7 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
                     i_refant = ant_dict[refant_ids[i_time, i_ant, i_spw]]["index"]
                     # negative refant marks missing data, i_ant == i_refant means antenna is its own refant
                     # and hence this line does not add anything to the solve as 0 = 0 is not useful.
-                    if i_refant >= 0 and i_refant != i_ant:
+                    if i_refant >= 0 and i_refant != i_ant and ant_el[i_time, i_refant] > elevation_minimum:
                         refant_el_fac = elevation_model(ant_el[i_time, i_refant])
                         refant_atm_f_idx, refant_clk_f_idx = _get_ant_first_indices(
                             i_refant,
@@ -747,6 +747,8 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
                                 vector.append(delays[i_time, i_ant, i_spw, i_pol])
                                 system_tags.append([i_time, i_ant, i_spw, i_pol])
 
+    if len(vector) == 0: # or any of the other lists
+        raise RuntimeError("Elevation limits or flags have excluded all possible data for a fit")
     data_dict.update(
         {
             "system": np.array(system),
