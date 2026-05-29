@@ -74,6 +74,7 @@ def _parse_and_build_input_dict(locals_dict: dict):
             "antenna": locals_dict["antenna"],
             "spw": locals_dict["spw"],
             "field": locals_dict["field"],
+            "scan": locals_dict["scan"],
         },
     }
     return input_dict
@@ -370,6 +371,17 @@ def _build_spw_info_dict(input_dict: dict, unq_spws_in_data: np.ndarray):
     }
 
 
+def _build_list_of_selected_scans(
+    input_dict: dict,
+    data_scans: np.ndarray,
+):
+    user_scan = input_dict["to_parse"]["scan"]
+    selected_scans = _parse_user_list_selection_to_ids(
+        data_scans, data_scans, user_scan, "scan"
+    )
+    return selected_scans
+
+
 def _get_polarization_info(vis):
     corr_codes = _pull_columns_from_casa_table(f"{vis}::POLARIZATION", ["CORR_TYPE"])[
         "CORR_TYPE"
@@ -389,6 +401,40 @@ def _get_polarization_info(vis):
     return pol_axis
 
 
+def _sanity_check_on_data_selection(
+    n_cals: int,
+    n_ant: int,
+    n_pol: int,
+    n_spw: int,
+    n_field_ids: int,
+    n_scans: int,
+):
+    error = False
+    err_msg = []
+    if n_cals == 0:
+        error = True
+        err_msg.append("Time range selection excludes all data.")
+    if n_ant == 0:
+        error = True
+        err_msg.append("Antenna selection excludes all data.")
+    if n_pol == 0:
+        error = True
+        err_msg.append("Polarization selection excludes all data.")
+    if n_spw == 0:
+        error = True
+        err_msg.append("Spectral window selection excludes all data.")
+    if n_field_ids == 0:
+        error = True
+        err_msg.append("Field selection excludes all data.")
+    if n_scans == 0:
+        error = True
+        err_msg.append("Scan selection excludes all data.")
+    if error:
+        raise RuntimeError("\n".join(err_msg))
+    else:
+        pass
+
+
 def _build_mbd_data_dict(
     input_dict: dict,
     data_dict: dict,
@@ -404,6 +450,7 @@ def _build_mbd_data_dict(
             "ANTENNA1",
             "ANTENNA2",
             "SPECTRAL_WINDOW_ID",
+            "SCAN_NUMBER",
         ],
     )
     # Add test here to check if tables have delays in seconds or in NanoSeconds
@@ -426,38 +473,24 @@ def _build_mbd_data_dict(
         )
     ]
     selected_field_ids = data_dict["field_info"]["selected_field_ids"]
+    selected_scans = _build_list_of_selected_scans(
+        input_dict, np.sort(np.unique(raw_mbd_info["SCAN_NUMBER"]))
+    )
 
     ant_dict = data_dict["ant_info"]
     pol_selection = input_dict["pol_selection"]
-    n_cals = selected_times.shape[0]
     n_ant = ant_dict["n_ant"]
     n_pol = pol_selection.shape[0]
     n_spw = len(selected_spw_ids)
 
-    error = False
-    err_msg = []
-    if selected_times.shape[0] == 0:
-        error = True
-        err_msg.append("Time range selection excludes all data.")
-    if n_cals == 0:
-        error = True
-        err_msg.append("Time selection excludes all data.")
-    if n_ant == 0:
-        error = True
-        err_msg.append("Antenna selection excludes all data.")
-    if n_pol == 0:
-        error = True
-        err_msg.append("Polarization selection excludes all data.")
-    if n_spw == 0:
-        error = True
-        err_msg.append("Spectral window selection excludes all data.")
-    if selected_field_ids.shape[0] == 0:
-        error = True
-        err_msg.append("Field selection excludes all data.")
-    if error:
-        raise RuntimeError("\n".join(err_msg))
-    else:
-        pass
+    _sanity_check_on_data_selection(
+        selected_times.shape[0],
+        n_ant,
+        n_pol,
+        n_spw,
+        selected_field_ids.shape[0],
+        selected_scans.shape[0],
+    )
 
     full_out_delays = []
     full_out_flags = []
@@ -468,12 +501,18 @@ def _build_mbd_data_dict(
     for i_cal, cal_time in enumerate(selected_times):
         time_sel = raw_mbd_info["TIME"] == cal_time
         this_field_ids = raw_mbd_info["FIELD_ID"][time_sel]
+        this_scans = raw_mbd_info["SCAN_NUMBER"][time_sel]
 
         unq_fields_in_cal = np.unique(this_field_ids)
-        if unq_fields_in_cal.shape[0] > 1:
-            raise RuntimeError(f"cal at t={cal_time/oneday} has more than one field!")
+        unq_scans_in_cal = np.unique(this_scans)
+        if unq_fields_in_cal.shape[0] > 1 or unq_scans_in_cal.shape[0] > 1:
+            raise RuntimeError(
+                f"Fringefit solution at MJD={cal_time/oneday} has more than one field or scan!"
+            )
+
         this_field_id = unq_fields_in_cal[0]
-        if this_field_id in selected_field_ids:
+        this_scan = unq_scans_in_cal[0]
+        if this_field_id in selected_field_ids and this_scan in selected_scans:
             this_ant_ids = raw_mbd_info["ANTENNA1"][time_sel]
             this_refant_ids = raw_mbd_info["ANTENNA2"][time_sel]
             this_delays = raw_mbd_info["FPARAM"][1::4, 0, time_sel]
@@ -524,7 +563,6 @@ def _build_mbd_data_dict(
             "spw_info": spw_dict,
         }
     )
-    _print_dict_types(data_dict)
     return data_dict
 
 
