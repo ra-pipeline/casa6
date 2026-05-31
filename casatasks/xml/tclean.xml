@@ -2168,7 +2168,21 @@ to use the correct direction in which the antenna is pointing with respect to th
     </param>
 
 
-    
+    <param type="string" name="majorcycle">
+           <shortdescription>Type of major loop algorithm: CS or CG</shortdescription>
+
+<description> Type of major loop algorithm.
+						CS: Cotton-Schwab cycles, that is regridding/fourier-transforming the current guess solution,
+						    subtracting it from the model visibilities and create next residual
+						CG: Orthogonalize update directions with Polak-Ribiere formula before performing a major loop step
+
+</description>
+      <value type="string">CS</value>
+      <allowed kind="enum">
+              <value>CS</value>
+              <value>CG</value>
+      </allowed>
+    </param>    
 
     <param type="string" name="usemask">
            <shortdescription>Type of mask(s) for deconvolution:  user, pb, or auto-multithresh</shortdescription>
