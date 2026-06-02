@@ -24,7 +24,8 @@ from casatools import msmetadata, quanta
 # Jy/K DB part
 def gen_factor_via_web_api(vis, spw='*',
                            endpoint='asdm',
-                           timeout=180, retry=3, retry_wait_time=5):
+                           timeout=180, retry=3, retry_wait_time=5,
+                           base_url=None):
     """Generate factors via Jy/K Web API.
 
     This function will be used task_gencal.
@@ -40,6 +41,7 @@ def gen_factor_via_web_api(vis, spw='*',
             times.
         retry_wait_time {int} -- Waiting time [sec] until next query when the Web API
             access fails, defaults to 5 sec.
+        base_url {str} -- An url used to access JyPerK Database.
     """
     if spw == '':
         spw = '*'
@@ -50,19 +52,22 @@ def gen_factor_via_web_api(vis, spw='*',
     return __factor_creator_via_jy_per_k_db(endpoint=endpoint, vis=vis, spw=spw,
                                             factory=__jyperk_factory[endpoint],
                                             timeout=timeout, retry=retry,
-                                            retry_wait_time=retry_wait_time)
+                                            retry_wait_time=retry_wait_time,
+                                            base_url=base_url)
 
 
 def __factor_creator_via_jy_per_k_db(endpoint='', vis=None, spw='*',
                                      factory=None,
-                                     timeout=180, retry=3, retry_wait_time=5):
+                                     timeout=180, retry=3, retry_wait_time=5,
+                                     base_url=None):
     params_generator = factory[0]
     response_translator = factory[1]
 
     params = params_generator.get_params(vis, spw=spw)
     client = JyPerKDatabaseClient(endpoint,
                                   timeout=timeout, retry=retry,
-                                  retry_wait_time=retry_wait_time)
+                                  retry_wait_time=retry_wait_time,
+                                  base_url=base_url)
     manager = RequestsManager(client)
     resps = manager.get(params)
     return response_translator.convert(resps, vis, spw=spw)
@@ -427,9 +432,12 @@ class JyPerKDatabaseClient():
     can be changed with the environment variable 'JYPERKDB_URL'.
     """
 
-    BASE_URL = os.getenv('JYPERKDB_URL', 'https://asa.alma.cl/science/jy-kelvins')
+    DEFAULT_BASE_URL = os.getenv(
+            'JYPERKDB_URL',
+            default='https://asa.alma.cl/science/jy-kelvins'
+    )
 
-    def __init__(self, endpoint, timeout=180, retry=3, retry_wait_time=5):
+    def __init__(self, endpoint, timeout=180, retry=3, retry_wait_time=5, base_url=None):
         """Set the parameters to be used when accessing the Web API.
 
         Arguments:
@@ -441,10 +449,12 @@ class JyPerKDatabaseClient():
                 times.
             retry_wait_time {int} -- Waiting time [sec] until next query when the Web API
                 access fails, defaults to 5 sec.
+            base_url {str} -- An url used to access JyPerK Database.
         """
         assert endpoint in ['asdm', 'model-fit', 'interpolation'], \
             'The JyPerKDatabaseClient class requires one of endpoint: ' \
             'asdm, model-fit or interpolation'
+        self.base_url = base_url or self.DEFAULT_BASE_URL
         self.web_api_url = self._generate_web_api_url(endpoint)
         self.timeout = timeout
         self.retry = retry
@@ -463,7 +473,7 @@ class JyPerKDatabaseClient():
         return retval
 
     def _generate_web_api_url(self, endpoint_type):
-        web_api_url = '/'.join([self.BASE_URL, endpoint_type])
+        web_api_url = f"{self.base_url}/{endpoint_type}" 
         if not web_api_url.endswith('/'):
             web_api_url += '/'
         return web_api_url
