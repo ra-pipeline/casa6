@@ -97,6 +97,7 @@ AspMatrixCleaner::AspMatrixCleaner():
   itsPrevPeakResidual(0.0),
   itsOrigDirty( ),
   itsFusedThreshold(0.0),
+  itsdimensionsareeven(true),
   itsNumNoChange(0),
   itsBinSizeForSumFlux(4),
   itsUserLargestScale(-1.0)
@@ -254,6 +255,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
   Float minMaximumResidual = 1000.0;
   Float initRMSResidual = 1000.0;
   float initModelFlux = 0.0;
+  
+  itsdimensionsareeven = (psfShape_p(0) == 2*(psfShape_p(0)/2));
 
   os <<LogIO::NORMAL3<< "Starting iteration"<< LogIO::POST;
   vector<Float> tempScaleSizes;
@@ -553,7 +556,7 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     scaleFactor = itsGain * itsStrengthOptimum;
     Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
     modelSub += scaleFactor * scaleSub;
-
+    
     // Now update the residual image
     // PSF * model
     Matrix<Complex> cWork;
@@ -561,6 +564,15 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     Matrix<Float> itsPsfConvScale = Matrix<Float>(psfShape_p);
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
+    //Avoid pixel shifting error for odd number of pixels
+    if (itsdimensionsareeven == false){
+	  IPosition nullnull(2,0);
+      Matrix<Float> shift(psfShape_p);
+      shift.assign_conforming(itsPsfConvScale);
+      Matrix<Float> sub = itsPsfConvScale(nullnull+2,support-1);
+      sub.assign_conforming(shift(nullnull,support-3));
+    }
+    
     Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
     Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
 
