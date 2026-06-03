@@ -68,6 +68,11 @@
                 <description>Desc</description>
                 <value>1</value>
             </param>
+            <param type="int" name="dispersive_polynomial_order" mustexist="false">
+                <shortdescription>short desc9</shortdescription>
+                <description>Desc</description>
+                <value>1</value>
+            </param>
             <param type="string" name="atmospheric_delay_model" mustexist="false">
                 <shortdescription>short desc pq</shortdescription>
                 <description>DEsc</description>

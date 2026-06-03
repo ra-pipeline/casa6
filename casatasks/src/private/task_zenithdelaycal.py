@@ -24,11 +24,11 @@ max_poly_order = 2
 #########################################################
 # Zenith elevation models
 #########################################################
-def _cosecant_model(elevation):
+def _cosecant_model(elevation: np.ndarray):
     return 1 / np.sin(elevation)
 
 
-def _cosecant_cube_model(elevation):
+def _cosecant_cube_model(elevation: np.ndarray):
     return _cosecant_model(elevation) ** 3
 
 
@@ -41,71 +41,76 @@ delay_models = {
 #########################################################
 # User input parsing
 #########################################################
-def _parse_and_build_input_dict(locals_dict: dict):
-    pol_axis = _get_polarization_info(locals_dict["vis"])
-    obs_start_time = _get_initial_time_vsm(locals_dict["vis"])
-    first_time, last_time = _parse_timerange(obs_start_time, locals_dict["timerange"])
+def _parse_and_build_input_dict(user_input_dict: dict):
+    pol_axis = _get_polarization_info(user_input_dict["vis"])
+    obs_start_time = _get_initial_time_vsm(user_input_dict["vis"])
+    first_time, last_time = _parse_timerange(
+        obs_start_time, user_input_dict["timerange"]
+    )
 
-    atm_poly_order, clk_poly_order = _parse_polynomial_orders(
-        locals_dict["atmospheric_polynomial_order"],
-        locals_dict["clock_polynomial_order"],
+    atm_poly_order, clk_poly_order, dis_poly_order = _parse_polynomial_orders(
+        user_input_dict["atmospheric_polynomial_order"],
+        user_input_dict["clock_polynomial_order"],
+        user_input_dict["dispersive_polynomial_order"],
     )
 
     input_dict = {
-        "ms_name": locals_dict["vis"],
-        "mbd_table": locals_dict["mbdtable"],
+        "ms_name": user_input_dict["vis"],
+        "mbd_table": user_input_dict["mbdtable"],
         "clk_poly_order": clk_poly_order,
         "atm_poly_order": atm_poly_order,
-        "plot_delays": locals_dict["plot_delay_solution"],
-        "dispersion_fit": locals_dict["dispersion_fit"],
+        "dis_poly_order": dis_poly_order,
+        "plot_delays": user_input_dict["plot_delay_solution"],
         "pol_axis": pol_axis,
         "pol_selection": _parse_polarization_selection(
-            locals_dict["polarization"], pol_axis
+            user_input_dict["polarization"], pol_axis
         ),
-        "elevation_minimum": _parse_elevation_minimum(locals_dict["elevation_minimum"]),
+        "elevation_minimum": _parse_elevation_minimum(
+            user_input_dict["elevation_minimum"]
+        ),
         "elevation_model": _parse_delay_elevation_models(
-            locals_dict["atmospheric_delay_model"]
+            user_input_dict["atmospheric_delay_model"]
         ),
         "first_time": first_time,
         "last_time": last_time,
-        "plot_delay_solution": locals_dict["plot_delay_solution"],
+        "plot_delay_solution": user_input_dict["plot_delay_solution"],
         "to_parse": {
-            "refant": locals_dict["refant"],
-            "antenna": locals_dict["antenna"],
-            "spw": locals_dict["spw"],
-            "field": locals_dict["field"],
-            "scan": locals_dict["scan"],
+            "refant": user_input_dict["refant"],
+            "antenna": user_input_dict["antenna"],
+            "spw": user_input_dict["spw"],
+            "field": user_input_dict["field"],
+            "scan": user_input_dict["scan"],
         },
     }
     return input_dict
 
 
-def _parse_polynomial_orders(user_atm_poly_order: int, user_clk_poly_order: int):
-    error = False
+def _parse_polynomial_orders(
+    user_atm_poly_order: int, user_clk_poly_order: int, user_dis_poly_order: int
+):
     error_msg = []
-    if user_atm_poly_order < -1 or user_atm_poly_order > max_poly_order:
-        error = True
-        error_msg.append(
-            f"Atmospheric polynomial order has to be between -1 and {max_poly_order}"
-        )
-    if user_clk_poly_order < -1 or user_clk_poly_order > max_poly_order:
-        error = True
-        error_msg.append(
-            f"Clock polynomial order has to be between -1 and {max_poly_order}"
-        )
+
+    def _check_poly_order(user_poly_order, label):
+        if user_poly_order < -1 or user_poly_order > max_poly_order:
+            error_msg.append(
+                f"{label.capitalize()} polynomial order has to be between -1 and {max_poly_order}"
+            )
+
+    _check_poly_order(user_atm_poly_order, "atmospheric")
+    _check_poly_order(user_clk_poly_order, "clock")
+    _check_poly_order(user_dis_poly_order, "dispersive delay")
 
     if user_clk_poly_order == -1 and user_atm_poly_order == -1:
-        error = True
         error_msg.append(
             "At least the clock or atmospheric polynomial is required for a fit"
         )
-    if error:
+    if len(error_msg) > 0:
         raise ValueError("\n".join(error_msg))
     else:
-        return user_atm_poly_order, user_clk_poly_order
+        return user_atm_poly_order, user_clk_poly_order, user_dis_poly_order
 
 
-def _parse_polarization_selection(user_pol, pol_axis):
+def _parse_polarization_selection(user_pol: str, pol_axis: np.ndarray):
     all_selected = np.arange(2, dtype=int)
     user_pol = user_pol.upper()
     possible_values = f", possible values are: {pol_axis[0]}, {pol_axis[1]} or all"
@@ -119,13 +124,13 @@ def _parse_polarization_selection(user_pol, pol_axis):
         pol_selection = pol_axis == user_pol
         if np.sum(pol_selection) == 0:
             raise ValueError(
-                f"{user_pol} polarization is not present in fringe fit table{possible_values}"
+                f"{user_pol} polarization is not present in fringe fit table, possible values: {possible_values}"
             )
         else:
             return all_selected[pol_selection]
 
 
-def _parse_elevation_minimum(user_elevation_minimum):
+def _parse_elevation_minimum(user_elevation_minimum: float):
     if user_elevation_minimum < 0:
         raise ValueError("Elevation minimum cannot be negative.")
     elif user_elevation_minimum >= 90:
@@ -139,7 +144,7 @@ def _parse_elevation_minimum(user_elevation_minimum):
     return user_elevation_minimum / rad2deg
 
 
-def _parse_delay_elevation_models(user_delay_elevation_model):
+def _parse_delay_elevation_models(user_delay_elevation_model: str):
     delay_model_list = list(delay_models.keys())
     if user_delay_elevation_model not in delay_model_list:
         raise ValueError(
@@ -150,7 +155,7 @@ def _parse_delay_elevation_models(user_delay_elevation_model):
         return delay_models[user_delay_elevation_model]
 
 
-def _parse_timerange(initial_time, user_timerange):
+def _parse_timerange(initial_time: float, user_timerange: str):
     if user_timerange == "none":  # user has not typed anything
         first_time = initial_time
         last_time = np.inf
@@ -193,7 +198,10 @@ def _parse_timerange(initial_time, user_timerange):
 
 
 def _parse_user_list_selection_to_ids(
-    prog_names, prog_ids, user_selection, selection_type
+    prog_names: np.ndarray,
+    prog_ids: np.ndarray,
+    user_selection: str,
+    selection_type: str,
 ):
     if user_selection == "none":
         selected_ids = prog_ids
@@ -226,7 +234,7 @@ def _parse_user_list_selection_to_ids(
     return np.sort(selected_ids)
 
 
-def _parse_antennas(ant_names, user_antenna):
+def _parse_antennas(ant_names: np.ndarray, user_antenna: str):
     ant_ids = np.arange(ant_names.shape[0])
     return _parse_user_list_selection_to_ids(
         ant_names, ant_ids, user_antenna, "antenna"
@@ -236,7 +244,9 @@ def _parse_antennas(ant_names, user_antenna):
 #########################################################
 # CASA table IO
 #########################################################
-def _get_id_from_name(user_item, prog_names, prog_ids, selection_type):
+def _get_id_from_name(
+    user_item: str, prog_names: np.ndarray, prog_ids: np.ndarray, selection_type: str
+):
     """
     Get  ID from name
     :param user_item: User provided item name
@@ -259,7 +269,7 @@ def _get_id_from_name(user_item, prog_names, prog_ids, selection_type):
     return this_id
 
 
-def _pull_columns_from_casa_table(path_to_table, columns: list):
+def _pull_columns_from_casa_table(path_to_table: str, columns: list):
     output = {}
     mytb = casa_table()
     mytb.open(path_to_table)
@@ -276,11 +286,11 @@ def _pull_columns_from_casa_table(path_to_table, columns: list):
 
 
 def _build_antenna_info_dict(input_dict: dict):
-    vis = input_dict["ms_name"]
+    ms_name = input_dict["ms_name"]
     user_refant = input_dict["to_parse"]["refant"]
     user_antenna = input_dict["to_parse"]["antenna"]
     raw_ant_info = _pull_columns_from_casa_table(
-        f"{vis}::ANTENNA", ["NAME", "POSITION"]
+        f"{ms_name}::ANTENNA", ["NAME", "POSITION"]
     )
     try:
         user_refant_id = int(user_refant)
@@ -322,9 +332,9 @@ def _build_antenna_info_dict(input_dict: dict):
 
 
 def _build_field_info_dict(input_dict: dict):
-    vis = input_dict["ms_name"]
+    ms_name = input_dict["ms_name"]
     raw_field_info = _pull_columns_from_casa_table(
-        f"{vis}::FIELD", ["PHASE_DIR", "NAME"]
+        f"{ms_name}::FIELD", ["PHASE_DIR", "NAME"]
     )
     field_names = raw_field_info["NAME"]
     field_ids = np.arange(field_names.shape[0])
@@ -382,8 +392,8 @@ def _build_list_of_selected_scans(
     return selected_scans
 
 
-def _get_polarization_info(vis):
-    corr_codes = _pull_columns_from_casa_table(f"{vis}::POLARIZATION", ["CORR_TYPE"])[
+def _get_polarization_info(ms_name: str):
+    corr_codes = _pull_columns_from_casa_table(f"{ms_name}::POLARIZATION", ["CORR_TYPE"])[
         "CORR_TYPE"
     ]
     corr_str = pol_str[corr_codes]
@@ -589,9 +599,9 @@ def _build_mbd_data_dict(
     return data_dict
 
 
-def _get_initial_time_vsm(vis):
+def _get_initial_time_vsm(ms_name: str):
     mytb = casa_table()
-    mytb.open(vis)
+    mytb.open(ms_name)
     initial_time = mytb.getcol("TIME", nrow=1)[0]
     return initial_time
 
@@ -694,7 +704,6 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
     atm_poly_order = input_dict["atm_poly_order"]
     elevation_model = input_dict["elevation_model"]
     elevation_minimum = input_dict["elevation_minimum"]
-    dispersion_fit = input_dict["dispersion_fit"]
 
     ant_dict = data_dict["ant_info"]
     user_refant_id = ant_dict["user_refant_id"]
@@ -717,6 +726,7 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
     # And then:
     # clk_0_a1 (clk_1_a1*t (clk_2_a1*t2)) ... clk_0_an (clk_1_an*t (clk_2_an*t2))
     # The clock polynomial however has no position for the user_refant as it has a 0 clock by default.
+    dispersion_fit = False
     if dispersion_fit:
         raise RuntimeError("Not yet implemented")
     else:
@@ -853,7 +863,13 @@ def _fit_delays_using_np_linalg(
 # Visualization
 #########################################################
 def _compute_delays_from_fit(
-    times, ant_el, atmos_poly, clock_poly, refant_atmos_poly, refant_el, elevation_model
+    times: np.ndarray,
+    ant_el: np.ndarray,
+    atmos_poly: np.ndarray,
+    clock_poly: np.ndarray,
+    refant_atmos_poly: np.ndarray,
+    refant_el: np.ndarray,
+    elevation_model,
 ):
     delay_model = np.zeros_like(times)
     elevation_coeffs = elevation_model(ant_el)
@@ -867,7 +883,9 @@ def _compute_delays_from_fit(
     return delay_model
 
 
-def _compute_lims(data, margin=0.05, symmetrical_lims=False):
+def _compute_lims(
+    data: np.ndarray, margin: float = 0.05, symmetrical_lims: bool = False
+):
     dat_max = float(np.nanmax(data))
     dat_min = float(np.nanmin(data))
     if symmetrical_lims:
@@ -1003,7 +1021,13 @@ def _plot_fit_against_data(input_dict: dict, data_dict: dict, result_dict: dict)
         plt.close(fig)
 
 
-def _print_dict_types(le_dict, ident=0, ident_size=3, label=None, expand_arrays=False):
+def _print_dict_types(
+    le_dict: dict,
+    ident: int = 0,
+    ident_size: int = 3,
+    label: str = None,
+    expand_arrays: bool = False,
+):
     spc = " "
     if label is not None:
         print(f"Contents in {label}:")
@@ -1048,6 +1072,7 @@ def zenithdelaycal(
     elevation_minimum: float,
     clock_polynomial_order: int,
     atmospheric_polynomial_order: int,
+    dispersive_polynomial_order: int,
     atmospheric_delay_model: str,
     fitting_loss: str,
     f_scale: float,
