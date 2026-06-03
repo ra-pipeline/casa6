@@ -1117,7 +1117,8 @@ Note : This function is called within the 'scale' omp/pragma loop. Needs to be t
       work = work +  coeffs1 * resid;
 
     }
-  findMaxAbsMask(vecWork_p[scale],vecScaleMasks_p[scale],maxScaleVal_p[scale],maxScalePos_p[scale]);
+  //findMaxAbsMask(vecWork_p[scale],vecScaleMasks_p[scale],maxScaleVal_p[scale],maxScalePos_p[scale]);
+  findMaxAbsMaskBox(vecWork_p[scale],vecScaleMasks_p[scale],blc_p,trc_p,maxScaleVal_p[scale],maxScalePos_p[scale]);
   
   /*
     
@@ -1247,12 +1248,13 @@ Int MultiTermMatrixCleaner::updateRHS(Int ntaylor, Int scale, Float loopgain, Ve
 {
     for(Int taylor1=0;taylor1<ntaylor;taylor1++)
     {
-      Matrix<Float> residSub = (matR_p[IND2(taylor1,scale)])(blc,trc);  
+      //Matrix<Float> residSub = (matR_p[IND2(taylor1,scale)])(blc,trc);  
 	   for(Int taylor2=0;taylor2<ntaylor;taylor2++)
 	   {
-	     Matrix<Float> smoothSub = (cubeA_p[IND4(taylor1,taylor2,scale,maxscaleindex_p)])(blcPsf,trcPsf);
-             residSub -= smoothSub * loopgain * coeffs[taylor2];
-	     //	     residSub = residSub - smoothSub * loopgain * (matCoeffs_p[IND2(taylor2,maxscaleindex_p)])(globalmaxpos_p);
+	     //Matrix<Float> smoothSub = (cubeA_p[IND4(taylor1,taylor2,scale,maxscaleindex_p)])(blcPsf,trcPsf);
+         //    residSub -= smoothSub * loopgain * coeffs[taylor2];
+	     ///	     residSub = residSub - smoothSub * loopgain * (matCoeffs_p[IND2(taylor2,maxscaleindex_p)])(globalmaxpos_p);
+	     subtractBeam(matR_p[IND2(taylor1,scale)], cubeA_p[IND4(taylor1,taylor2,scale,maxscaleindex_p)], blc, trc, blcPsf, trcPsf, loopgain * coeffs[taylor2], false); 
 	   }
     }
     //
@@ -1317,11 +1319,12 @@ Int MultiTermMatrixCleaner::updateModelAndRHS(Float loopgain)
    /* Update the model images */
    ///   Matrix<Float> scaleSub = (vecScales_p[maxscaleindex_p])(blcPsf,trcPsf);  // OLD
    /// Matrix<Float> scaleSub = (vecScales_p[maxscaleindex_p])(blcScale, trcScale);  // NEW
-   Matrix<Float> scaleSub = (vecScales_p[maxscaleindex_p])(blcPsf_p, trcPsf_p);  // NEWER (same size as psf)
+   //Matrix<Float> scaleSub = (vecScales_p[maxscaleindex_p])(blcPsf_p, trcPsf_p);  // NEWER (same size as psf)
    for(Int taylor=0;taylor<ntaylor_p;taylor++)
    {
-     Matrix<Float> modelSub = (vecModel_p[taylor])(blc_p,trc_p); 
-     modelSub += scaleSub * loopgain * (matCoeffs_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p);
+     //Matrix<Float> modelSub = (vecModel_p[taylor])(blc_p,trc_p); 
+     //modelSub += scaleSub * loopgain * (matCoeffs_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p);
+     subtractBeam(vecModel_p[taylor], vecScales_p[maxscaleindex_p], blc_p, trc_p, blcPsf_p, trcPsf_p, loopgain * (matCoeffs_p[IND2(taylor,maxscaleindex_p)])(globalmaxpos_p), true); 
    }
 
    /* Update the convolved residuals */

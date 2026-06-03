@@ -548,11 +548,13 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     //trcDirty = trc;
 
     // Update the model image
-    Matrix<Float> modelSub = model(blc, trc);
+    //Matrix<Float> modelSub = model(blc, trc);
     Float scaleFactor;
     scaleFactor = itsGain * itsStrengthOptimum;
-    Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
-    modelSub += scaleFactor * scaleSub;
+    //Matrix<Float> scaleSub = (itsScale)(blcPsf,trcPsf);
+    //modelSub += scaleFactor * scaleSub;
+    
+    subtractBeam(model, itsScale, blc, trc, blcPsf, trcPsf, scaleFactor, true); 
 
     // Now update the residual image
     // PSF * model
@@ -561,8 +563,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     Matrix<Float> itsPsfConvScale = Matrix<Float>(psfShape_p);
     fft.fft0(itsPsfConvScale, cWork, false);
     fft.flip(itsPsfConvScale, false, false); //need this if conv with 1 scale; don't need this if conv with 2 scales
-    Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
-    Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
+    //Matrix<Float> psfSub = (itsPsfConvScale)(blcPsf, trcPsf);
+    //Matrix<Float> dirtySub=(*itsDirty)(blc,trc);
 
     /* debug info
     float maxvalue;
@@ -582,7 +584,8 @@ Int AspMatrixCleaner::aspclean(Matrix<Float>& model,
     os <<LogIO::NORMAL3 << "itsStrengthOptimum " << itsStrengthOptimum << LogIO::POST;
 
     // subtract the peak that we found from the dirty image
-    dirtySub -= scaleFactor * psfSub;
+    //dirtySub -= scaleFactor * psfSub;
+    subtractBeam(*itsDirty, itsPsfConvScale, blc, trc, blcPsf, trcPsf, scaleFactor, false); 
 
     // further update the model and residual with the remaining aspen of the active-set
     // This is no longer needed since we found out using the last Aspen to update model/residual is good enough
@@ -1387,16 +1390,16 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
     const int nx = itsDirty->shape()[0];
     const int ny = itsDirty->shape()[1];
     gip = IPosition(2, nx, ny);
-    Block<casacore::Matrix<Float>> vecWork_p;
-    vecWork_p.resize(itsNInitScales);
+    //Block<casacore::Matrix<Float>> vecWork_p;
+    //vecWork_p.resize(itsNInitScales);
 
     for (int scale = 0; scale < itsNInitScales; ++scale)
     {
       // Find absolute maximum of each smoothed residual
-      vecWork_p[scale].resize(gip);
-      Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
-      work = 0.0;
-      work = work + (itsDirtyConvInitScales[scale])(blcDirty,trcDirty);
+      //vecWork_p[scale].resize(gip);
+      //Matrix<Float> work = (vecWork_p[scale])(blcDirty,trcDirty);
+      //work = 0.0;
+      //work = work + (itsDirtyConvInitScales[scale])(blcDirty,trcDirty);
 
       maxima(scale) = 0;
       posMaximum[scale] = IPosition(itsDirty->shape().nelements(), 0);
@@ -1414,11 +1417,11 @@ void AspMatrixCleaner::maxDirtyConvInitScales(float& strengthOptimum, int& optim
       // this is using patch already
       if (!itsMask.null())
       {
-        findMaxAbsMask(vecWork_p[scale], itsInitScaleMasks[scale],
-          maxima(scale), posMaximum[scale]);
+        findMaxAbsMaskBox(itsDirtyConvInitScales[scale], itsInitScaleMasks[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
       }
-      else
-        findMaxAbs(vecWork_p[scale], maxima(scale), posMaximum[scale]);
+      else{
+        findMaxAbsBox(itsDirtyConvInitScales[scale], blcDirty, trcDirty, maxima(scale), posMaximum[scale]);
+      }
 
       if (itsNormMethod == 2)
       {
