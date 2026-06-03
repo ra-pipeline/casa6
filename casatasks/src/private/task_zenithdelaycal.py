@@ -449,8 +449,6 @@ def _build_mbd_data_dict(
     input_dict: dict,
     data_dict: dict,
 ):
-    i_delay = 1
-    i_dispe = 3
     fparam_len = 4
     mbd_table = input_dict["mbd_table"]
     raw_mbd_info = _pull_columns_from_casa_table(
@@ -468,12 +466,6 @@ def _build_mbd_data_dict(
     )
     # Add test here to check if tables have delays in seconds or in NanoSeconds
     delays_in_nanoseconds = True
-    if delays_in_nanoseconds:
-        delay_factor = 1e-9
-        disp_delay_factor = 1.0
-    else:
-        delay_factor = 1.0
-        disp_delay_factor = 1.0
 
     unq_times = np.unique(raw_mbd_info["TIME"])
     spw_dict = _build_spw_info_dict(
@@ -507,13 +499,11 @@ def _build_mbd_data_dict(
         selected_scans.shape[0],
     )
 
-    full_out_delays = []
-    full_out_delay_flags = []
-    full_out_dispersives = []
-    full_out_dispersive_flags = []
-    full_out_refant_ids = []
-    full_out_field_ids = []
-    full_out_times = []
+    full_selected_fparam = []
+    full_selected_flags = []
+    full_selected_refant_ids = []
+    full_selected_field_ids = []
+    full_selected_times = []
 
     for i_cal, cal_time in enumerate(selected_times):
         time_sel = raw_mbd_info["TIME"] == cal_time
@@ -532,17 +522,13 @@ def _build_mbd_data_dict(
         if this_field_id in selected_field_ids and this_scan in selected_scans:
             this_ant_ids = raw_mbd_info["ANTENNA1"][time_sel]
             this_refant_ids = raw_mbd_info["ANTENNA2"][time_sel]
-            # this_delays = raw_mbd_info["FPARAM"][1::4, 0, time_sel]
             this_fparam = raw_mbd_info["FPARAM"][:, 0, time_sel]
-
             this_flags = raw_mbd_info["FLAG"][:, 0, time_sel]
             this_spw_ids = raw_mbd_info["SPECTRAL_WINDOW_ID"][time_sel]
 
-            this_out_delays = np.full((n_ant, n_spw, n_pol), np.nan)
-            this_out_flags = np.full((n_ant, n_spw, n_pol), True)
-            this_out_refant_ids = np.full((n_ant, n_spw), -1)
-            this_out_dispersives = np.full((n_ant, n_spw, n_pol), np.nan)
-            this_out_dispersive_flags = np.full((n_ant, n_spw, n_pol), True)
+            this_selected_fparam = np.full((n_ant, n_spw, fparam_len, n_pol), np.nan)
+            this_selected_flags = np.full((n_ant, n_spw, fparam_len, n_pol), False)
+            this_selected_refant_ids = np.full((n_ant, n_spw), -1)
 
             for i_datum in range(this_ant_ids.shape[0]):
                 ant_id = this_ant_ids[i_datum]
@@ -553,49 +539,49 @@ def _build_mbd_data_dict(
                 ):
                     i_ant = ant_dict[ant_id]["index"]
                     i_spw = spw_dict["indices"][spw_id]
-                    this_out_refant_ids[i_ant, i_spw] = this_refant_ids[i_datum]
+                    this_selected_refant_ids[i_ant, i_spw] = this_refant_ids[i_datum]
                     for i_pol, pol_id in enumerate(pol_selection):
-                        this_out_delays[i_ant, i_spw, i_pol] = (
-                            delay_factor
-                            * this_fparam[fparam_len * pol_id + i_delay, i_datum]
-                        )
-                        this_out_flags[i_ant, i_spw, i_pol] = this_flags[
-                            fparam_len * pol_id + i_delay, i_datum
+                        i_first = fparam_len * pol_id
+                        i_last = i_first + fparam_len
+                        this_selected_fparam[i_ant, i_spw, :, i_pol] = this_fparam[
+                            i_first:i_last, i_datum
                         ]
-                        this_out_dispersives[i_ant, i_spw, i_pol] = (
-                            disp_delay_factor
-                            * this_fparam[fparam_len * pol_id + i_dispe, i_datum]
-                        )
-                        this_out_dispersive_flags[i_ant, i_spw, i_pol] = this_flags[
-                            fparam_len * pol_id + i_dispe, i_datum
+                        this_selected_flags[i_ant, i_spw, :, i_pol] = this_flags[
+                            i_first:i_last, i_datum
                         ]
                 else:
                     pass
-            full_out_delays.append(this_out_delays)
-            full_out_delay_flags.append(this_out_flags)
-            full_out_dispersives.append(this_out_dispersives)
-            full_out_dispersive_flags.append(this_out_dispersive_flags)
-            full_out_refant_ids.append(this_out_refant_ids)
-            full_out_field_ids.append(this_field_id)
-            full_out_times.append(cal_time)
+            full_selected_fparam.append(this_selected_fparam)
+            full_selected_flags.append(this_selected_flags)
+            full_selected_refant_ids.append(this_selected_refant_ids)
+            full_selected_field_ids.append(this_field_id)
+            full_selected_times.append(cal_time)
         else:
             continue
 
-    if len(full_out_delays) == 0:  # or any of the other lists!
+    if len(full_selected_fparam) == 0:  # or any of the other lists!
         raise RuntimeError("Combination of selections excludes all data.")
 
     data_dict.update(
         {
-            "time": np.array(full_out_times),
-            "field_id": np.array(full_out_field_ids),
-            "refant_id": np.array(full_out_refant_ids),
-            "delay": np.array(full_out_delays),
-            "delay_flag": np.array(full_out_delay_flags),
-            "dispersive": np.array(full_out_dispersives),
-            "dispersive_flag": np.array(full_out_dispersive_flags),
+            "time": np.array(full_selected_times),
+            "field_id": np.array(full_selected_field_ids),
+            "refant_id": np.array(full_selected_refant_ids),
             "spw_info": spw_dict,
         }
     )
+
+    if delays_in_nanoseconds:
+        sel_dict = {"phase": [0, 1.0], "delay": [1, 1e-9], "dispersive": [3, 1.0]}
+    else:
+        sel_dict = {"phase": [0, 1.0], "delay": [1, 1.0], "dispersive": [3, 1.0]}
+
+    full_selected_fparam = np.array(full_selected_fparam)
+    full_selected_flags = np.array(full_selected_flags)
+    for label, params in sel_dict.items():
+        i_pos, unit_fac = params
+        data_dict[label] = unit_fac * full_selected_fparam[:, :, :, i_pos, :]
+        data_dict[f"{label}_flag"] = full_selected_flags[:, :, :, i_pos, :]
     return data_dict
 
 
@@ -710,6 +696,7 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
 
     spw_info = data_dict["spw_info"]
     delays = data_dict["delay"]
+    print(delays)
     flags = data_dict["delay_flag"]
     ant_el = data_dict["antenna_elevations"]
     refant_ids = data_dict["refant_id"]
