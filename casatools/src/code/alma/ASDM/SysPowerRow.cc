@@ -185,6 +185,130 @@ namespace asdm {
 	
 
 	
+  		
+		
+		x->numChannelsExists = numChannelsExists;
+		
+		
+			
+				
+		x->numChannels = numChannels;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x->numPolarizationTypeExists = numPolarizationTypeExists;
+		
+		
+			
+				
+		x->numPolarizationType = numPolarizationType;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x->chanFreqStartExists = chanFreqStartExists;
+		
+		
+			
+		x->chanFreqStart = chanFreqStart.toIDLFrequency();
+			
+		
+	
+
+	
+  		
+		
+		x->chanFreqStepExists = chanFreqStepExists;
+		
+		
+			
+		x->chanFreqStep = chanFreqStep.toIDLFrequency();
+			
+		
+	
+
+	
+  		
+		
+		x->switchedPowerDifferenceSpectrumExists = switchedPowerDifferenceSpectrumExists;
+		
+		
+			
+		x->switchedPowerDifferenceSpectrum.length(switchedPowerDifferenceSpectrum.size());
+		for (unsigned int i = 0; i < switchedPowerDifferenceSpectrum.size(); i++) {
+			x->switchedPowerDifferenceSpectrum[i].length(switchedPowerDifferenceSpectrum.at(i).size());			 		
+		}
+		
+		for (unsigned int i = 0; i < switchedPowerDifferenceSpectrum.size() ; i++)
+			for (unsigned int j = 0; j < switchedPowerDifferenceSpectrum.at(i).size(); j++)
+					
+						
+				x->switchedPowerDifferenceSpectrum[i][j] = switchedPowerDifferenceSpectrum.at(i).at(j);
+		 				
+			 						
+		
+			
+		
+	
+
+	
+  		
+		
+		x->switchedPowerSumSpectrumExists = switchedPowerSumSpectrumExists;
+		
+		
+			
+		x->switchedPowerSumSpectrum.length(switchedPowerSumSpectrum.size());
+		for (unsigned int i = 0; i < switchedPowerSumSpectrum.size(); i++) {
+			x->switchedPowerSumSpectrum[i].length(switchedPowerSumSpectrum.at(i).size());			 		
+		}
+		
+		for (unsigned int i = 0; i < switchedPowerSumSpectrum.size() ; i++)
+			for (unsigned int j = 0; j < switchedPowerSumSpectrum.at(i).size(); j++)
+					
+						
+				x->switchedPowerSumSpectrum[i][j] = switchedPowerSumSpectrum.at(i).at(j);
+		 				
+			 						
+		
+			
+		
+	
+
+	
+  		
+		
+		x->requantizerGainSpectrumExists = requantizerGainSpectrumExists;
+		
+		
+			
+		x->requantizerGainSpectrum.length(requantizerGainSpectrum.size());
+		for (unsigned int i = 0; i < requantizerGainSpectrum.size(); i++) {
+			x->requantizerGainSpectrum[i].length(requantizerGainSpectrum.at(i).size());			 		
+		}
+		
+		for (unsigned int i = 0; i < requantizerGainSpectrum.size() ; i++)
+			for (unsigned int j = 0; j < requantizerGainSpectrum.at(i).size(); j++)
+					
+						
+				x->requantizerGainSpectrum[i][j] = requantizerGainSpectrum.at(i).at(j);
+		 				
+			 						
+		
+			
+		
+	
+
+	
 	
 		
 	
@@ -314,6 +438,130 @@ namespace asdm {
 	 			
 	 		
 	 	}
+			
+		
+	
+
+	
+  		
+		
+		x.numChannelsExists = numChannelsExists;
+		
+		
+			
+				
+		x.numChannels = numChannels;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x.numPolarizationTypeExists = numPolarizationTypeExists;
+		
+		
+			
+				
+		x.numPolarizationType = numPolarizationType;
+ 				
+ 			
+		
+	
+
+	
+  		
+		
+		x.chanFreqStartExists = chanFreqStartExists;
+		
+		
+			
+		x.chanFreqStart = chanFreqStart.toIDLFrequency();
+			
+		
+	
+
+	
+  		
+		
+		x.chanFreqStepExists = chanFreqStepExists;
+		
+		
+			
+		x.chanFreqStep = chanFreqStep.toIDLFrequency();
+			
+		
+	
+
+	
+  		
+		
+		x.switchedPowerDifferenceSpectrumExists = switchedPowerDifferenceSpectrumExists;
+		
+		
+			
+		x.switchedPowerDifferenceSpectrum.length(switchedPowerDifferenceSpectrum.size());
+		for (unsigned int i = 0; i < switchedPowerDifferenceSpectrum.size(); i++) {
+			x.switchedPowerDifferenceSpectrum[i].length(switchedPowerDifferenceSpectrum.at(i).size());			 		
+		}
+		
+		for (unsigned int i = 0; i < switchedPowerDifferenceSpectrum.size() ; i++)
+			for (unsigned int j = 0; j < switchedPowerDifferenceSpectrum.at(i).size(); j++)
+					
+						
+				x.switchedPowerDifferenceSpectrum[i][j] = switchedPowerDifferenceSpectrum.at(i).at(j);
+		 				
+			 						
+		
+			
+		
+	
+
+	
+  		
+		
+		x.switchedPowerSumSpectrumExists = switchedPowerSumSpectrumExists;
+		
+		
+			
+		x.switchedPowerSumSpectrum.length(switchedPowerSumSpectrum.size());
+		for (unsigned int i = 0; i < switchedPowerSumSpectrum.size(); i++) {
+			x.switchedPowerSumSpectrum[i].length(switchedPowerSumSpectrum.at(i).size());			 		
+		}
+		
+		for (unsigned int i = 0; i < switchedPowerSumSpectrum.size() ; i++)
+			for (unsigned int j = 0; j < switchedPowerSumSpectrum.at(i).size(); j++)
+					
+						
+				x.switchedPowerSumSpectrum[i][j] = switchedPowerSumSpectrum.at(i).at(j);
+		 				
+			 						
+		
+			
+		
+	
+
+	
+  		
+		
+		x.requantizerGainSpectrumExists = requantizerGainSpectrumExists;
+		
+		
+			
+		x.requantizerGainSpectrum.length(requantizerGainSpectrum.size());
+		for (unsigned int i = 0; i < requantizerGainSpectrum.size(); i++) {
+			x.requantizerGainSpectrum[i].length(requantizerGainSpectrum.at(i).size());			 		
+		}
+		
+		for (unsigned int i = 0; i < requantizerGainSpectrum.size() ; i++)
+			for (unsigned int j = 0; j < requantizerGainSpectrum.at(i).size(); j++)
+					
+						
+				x.requantizerGainSpectrum[i][j] = requantizerGainSpectrum.at(i).at(j);
+		 				
+			 						
+		
 			
 		
 	
@@ -460,6 +708,147 @@ namespace asdm {
 	
 
 	
+		
+		numChannelsExists = x.numChannelsExists;
+		if (x.numChannelsExists) {
+		
+		
+			
+		setNumChannels(x.numChannels);
+  			
+ 		
+		
+		}
+		
+	
+
+	
+		
+		numPolarizationTypeExists = x.numPolarizationTypeExists;
+		if (x.numPolarizationTypeExists) {
+		
+		
+			
+		setNumPolarizationType(x.numPolarizationType);
+  			
+ 		
+		
+		}
+		
+	
+
+	
+		
+		chanFreqStartExists = x.chanFreqStartExists;
+		if (x.chanFreqStartExists) {
+		
+		
+			
+		setChanFreqStart(Frequency (x.chanFreqStart));
+			
+ 		
+		
+		}
+		
+	
+
+	
+		
+		chanFreqStepExists = x.chanFreqStepExists;
+		if (x.chanFreqStepExists) {
+		
+		
+			
+		setChanFreqStep(Frequency (x.chanFreqStep));
+			
+ 		
+		
+		}
+		
+	
+
+	
+		
+		switchedPowerDifferenceSpectrumExists = x.switchedPowerDifferenceSpectrumExists;
+		if (x.switchedPowerDifferenceSpectrumExists) {
+		
+		
+			
+		switchedPowerDifferenceSpectrum .clear();
+        
+        vector<float> v_aux_switchedPowerDifferenceSpectrum;
+        
+		for (unsigned int i = 0; i < x.switchedPowerDifferenceSpectrum.length(); ++i) {
+			v_aux_switchedPowerDifferenceSpectrum.clear();
+			for (unsigned int j = 0; j < x.switchedPowerDifferenceSpectrum[0].length(); ++j) {
+				
+				v_aux_switchedPowerDifferenceSpectrum.push_back(x.switchedPowerDifferenceSpectrum[i][j]);
+	  			
+  			}
+  			switchedPowerDifferenceSpectrum.push_back(v_aux_switchedPowerDifferenceSpectrum);			
+		}
+			
+  		
+		
+		}
+		
+	
+
+	
+		
+		switchedPowerSumSpectrumExists = x.switchedPowerSumSpectrumExists;
+		if (x.switchedPowerSumSpectrumExists) {
+		
+		
+			
+		switchedPowerSumSpectrum .clear();
+        
+        vector<float> v_aux_switchedPowerSumSpectrum;
+        
+		for (unsigned int i = 0; i < x.switchedPowerSumSpectrum.length(); ++i) {
+			v_aux_switchedPowerSumSpectrum.clear();
+			for (unsigned int j = 0; j < x.switchedPowerSumSpectrum[0].length(); ++j) {
+				
+				v_aux_switchedPowerSumSpectrum.push_back(x.switchedPowerSumSpectrum[i][j]);
+	  			
+  			}
+  			switchedPowerSumSpectrum.push_back(v_aux_switchedPowerSumSpectrum);			
+		}
+			
+  		
+		
+		}
+		
+	
+
+	
+		
+		requantizerGainSpectrumExists = x.requantizerGainSpectrumExists;
+		if (x.requantizerGainSpectrumExists) {
+		
+		
+			
+		requantizerGainSpectrum .clear();
+        
+        vector<float> v_aux_requantizerGainSpectrum;
+        
+		for (unsigned int i = 0; i < x.requantizerGainSpectrum.length(); ++i) {
+			v_aux_requantizerGainSpectrum.clear();
+			for (unsigned int j = 0; j < x.requantizerGainSpectrum[0].length(); ++j) {
+				
+				v_aux_requantizerGainSpectrum.push_back(x.requantizerGainSpectrum[i][j]);
+	  			
+  			}
+  			requantizerGainSpectrum.push_back(v_aux_requantizerGainSpectrum);			
+		}
+			
+  		
+		
+		}
+		
+	
+
+	
 	
 		
 	
@@ -568,6 +957,90 @@ namespace asdm {
 		
 	
 
+  	
+ 		
+		if (numChannelsExists) {
+		
+		
+		Parser::toXML(numChannels, "numChannels", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (numPolarizationTypeExists) {
+		
+		
+		Parser::toXML(numPolarizationType, "numPolarizationType", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (chanFreqStartExists) {
+		
+		
+		Parser::toXML(chanFreqStart, "chanFreqStart", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (chanFreqStepExists) {
+		
+		
+		Parser::toXML(chanFreqStep, "chanFreqStep", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (switchedPowerDifferenceSpectrumExists) {
+		
+		
+		Parser::toXML(switchedPowerDifferenceSpectrum, "switchedPowerDifferenceSpectrum", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (switchedPowerSumSpectrumExists) {
+		
+		
+		Parser::toXML(switchedPowerSumSpectrum, "switchedPowerSumSpectrum", buf);
+		
+		
+		}
+		
+	
+
+  	
+ 		
+		if (requantizerGainSpectrumExists) {
+		
+		
+		Parser::toXML(requantizerGainSpectrum, "requantizerGainSpectrum", buf);
+		
+		
+		}
+		
+	
+
 	
 	
 		
@@ -665,6 +1138,82 @@ namespace asdm {
 			
 								
 	  		setRequantizerGain(Parser::get1DFloat("requantizerGain","SysPower",rowDoc));
+	  			
+	  		
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<numChannels>")) {
+			
+	  		setNumChannels(Parser::getInteger("numChannels","SysPower",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<numPolarizationType>")) {
+			
+	  		setNumPolarizationType(Parser::getInteger("numPolarizationType","SysPower",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<chanFreqStart>")) {
+			
+	  		setChanFreqStart(Parser::getFrequency("chanFreqStart","SysPower",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<chanFreqStep>")) {
+			
+	  		setChanFreqStep(Parser::getFrequency("chanFreqStep","SysPower",rowDoc));
+			
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<switchedPowerDifferenceSpectrum>")) {
+			
+								
+	  		setSwitchedPowerDifferenceSpectrum(Parser::get2DFloat("switchedPowerDifferenceSpectrum","SysPower",rowDoc));
+	  			
+	  		
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<switchedPowerSumSpectrum>")) {
+			
+								
+	  		setSwitchedPowerSumSpectrum(Parser::get2DFloat("switchedPowerSumSpectrum","SysPower",rowDoc));
+	  			
+	  		
+		}
+ 		
+	
+
+	
+  		
+        if (row.isStr("<requantizerGainSpectrum>")) {
+			
+								
+	  		setRequantizerGainSpectrum(Parser::get2DFloat("requantizerGainSpectrum","SysPower",rowDoc));
 	  			
 	  		
 		}
@@ -816,6 +1365,124 @@ namespace asdm {
 
 	}
 
+	eoss.writeBoolean(numChannelsExists);
+	if (numChannelsExists) {
+	
+	
+	
+		
+						
+			eoss.writeInt(numChannels);
+				
+		
+	
+
+	}
+
+	eoss.writeBoolean(numPolarizationTypeExists);
+	if (numPolarizationTypeExists) {
+	
+	
+	
+		
+						
+			eoss.writeInt(numPolarizationType);
+				
+		
+	
+
+	}
+
+	eoss.writeBoolean(chanFreqStartExists);
+	if (chanFreqStartExists) {
+	
+	
+	
+		
+	chanFreqStart.toBin(eoss);
+		
+	
+
+	}
+
+	eoss.writeBoolean(chanFreqStepExists);
+	if (chanFreqStepExists) {
+	
+	
+	
+		
+	chanFreqStep.toBin(eoss);
+		
+	
+
+	}
+
+	eoss.writeBoolean(switchedPowerDifferenceSpectrumExists);
+	if (switchedPowerDifferenceSpectrumExists) {
+	
+	
+	
+		
+		
+			
+		eoss.writeInt((int) switchedPowerDifferenceSpectrum.size());
+		eoss.writeInt((int) switchedPowerDifferenceSpectrum.at(0).size());
+		for (unsigned int i = 0; i < switchedPowerDifferenceSpectrum.size(); i++) 
+			for (unsigned int j = 0;  j < switchedPowerDifferenceSpectrum.at(0).size(); j++) 
+							 
+				eoss.writeFloat(switchedPowerDifferenceSpectrum.at(i).at(j));
+				
+	
+						
+		
+	
+
+	}
+
+	eoss.writeBoolean(switchedPowerSumSpectrumExists);
+	if (switchedPowerSumSpectrumExists) {
+	
+	
+	
+		
+		
+			
+		eoss.writeInt((int) switchedPowerSumSpectrum.size());
+		eoss.writeInt((int) switchedPowerSumSpectrum.at(0).size());
+		for (unsigned int i = 0; i < switchedPowerSumSpectrum.size(); i++) 
+			for (unsigned int j = 0;  j < switchedPowerSumSpectrum.at(0).size(); j++) 
+							 
+				eoss.writeFloat(switchedPowerSumSpectrum.at(i).at(j));
+				
+	
+						
+		
+	
+
+	}
+
+	eoss.writeBoolean(requantizerGainSpectrumExists);
+	if (requantizerGainSpectrumExists) {
+	
+	
+	
+		
+		
+			
+		eoss.writeInt((int) requantizerGainSpectrum.size());
+		eoss.writeInt((int) requantizerGainSpectrum.at(0).size());
+		for (unsigned int i = 0; i < requantizerGainSpectrum.size(); i++) 
+			for (unsigned int j = 0;  j < requantizerGainSpectrum.at(0).size(); j++) 
+							 
+				eoss.writeFloat(requantizerGainSpectrum.at(i).at(j));
+				
+	
+						
+		
+	
+
+	}
+
 	}
 	
 void SysPowerRow::antennaIdFromBin(EndianIStream& eis) {
@@ -948,6 +1615,172 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 	}
 	
 }
+void SysPowerRow::numChannelsFromBin(EndianIStream& eis) {
+		
+	numChannelsExists = eis.readBoolean();
+	if (numChannelsExists) {
+		
+	
+	
+		
+			
+		numChannels =  eis.readInt();
+			
+		
+	
+
+	}
+	
+}
+void SysPowerRow::numPolarizationTypeFromBin(EndianIStream& eis) {
+		
+	numPolarizationTypeExists = eis.readBoolean();
+	if (numPolarizationTypeExists) {
+		
+	
+	
+		
+			
+		numPolarizationType =  eis.readInt();
+			
+		
+	
+
+	}
+	
+}
+void SysPowerRow::chanFreqStartFromBin(EndianIStream& eis) {
+		
+	chanFreqStartExists = eis.readBoolean();
+	if (chanFreqStartExists) {
+		
+	
+		
+		
+		chanFreqStart =  Frequency::fromBin(eis);
+		
+	
+
+	}
+	
+}
+void SysPowerRow::chanFreqStepFromBin(EndianIStream& eis) {
+		
+	chanFreqStepExists = eis.readBoolean();
+	if (chanFreqStepExists) {
+		
+	
+		
+		
+		chanFreqStep =  Frequency::fromBin(eis);
+		
+	
+
+	}
+	
+}
+void SysPowerRow::switchedPowerDifferenceSpectrumFromBin(EndianIStream& eis) {
+		
+	switchedPowerDifferenceSpectrumExists = eis.readBoolean();
+	if (switchedPowerDifferenceSpectrumExists) {
+		
+	
+	
+		
+			
+	
+		switchedPowerDifferenceSpectrum.clear();
+		
+		unsigned int switchedPowerDifferenceSpectrumDim1 = eis.readInt();
+		unsigned int switchedPowerDifferenceSpectrumDim2 = eis.readInt();
+        
+		vector <float> switchedPowerDifferenceSpectrumAux1;
+        
+		for (unsigned int i = 0; i < switchedPowerDifferenceSpectrumDim1; i++) {
+			switchedPowerDifferenceSpectrumAux1.clear();
+			for (unsigned int j = 0; j < switchedPowerDifferenceSpectrumDim2 ; j++)			
+			
+			switchedPowerDifferenceSpectrumAux1.push_back(eis.readFloat());
+			
+			switchedPowerDifferenceSpectrum.push_back(switchedPowerDifferenceSpectrumAux1);
+		}
+	
+	
+
+		
+	
+
+	}
+	
+}
+void SysPowerRow::switchedPowerSumSpectrumFromBin(EndianIStream& eis) {
+		
+	switchedPowerSumSpectrumExists = eis.readBoolean();
+	if (switchedPowerSumSpectrumExists) {
+		
+	
+	
+		
+			
+	
+		switchedPowerSumSpectrum.clear();
+		
+		unsigned int switchedPowerSumSpectrumDim1 = eis.readInt();
+		unsigned int switchedPowerSumSpectrumDim2 = eis.readInt();
+        
+		vector <float> switchedPowerSumSpectrumAux1;
+        
+		for (unsigned int i = 0; i < switchedPowerSumSpectrumDim1; i++) {
+			switchedPowerSumSpectrumAux1.clear();
+			for (unsigned int j = 0; j < switchedPowerSumSpectrumDim2 ; j++)			
+			
+			switchedPowerSumSpectrumAux1.push_back(eis.readFloat());
+			
+			switchedPowerSumSpectrum.push_back(switchedPowerSumSpectrumAux1);
+		}
+	
+	
+
+		
+	
+
+	}
+	
+}
+void SysPowerRow::requantizerGainSpectrumFromBin(EndianIStream& eis) {
+		
+	requantizerGainSpectrumExists = eis.readBoolean();
+	if (requantizerGainSpectrumExists) {
+		
+	
+	
+		
+			
+	
+		requantizerGainSpectrum.clear();
+		
+		unsigned int requantizerGainSpectrumDim1 = eis.readInt();
+		unsigned int requantizerGainSpectrumDim2 = eis.readInt();
+        
+		vector <float> requantizerGainSpectrumAux1;
+        
+		for (unsigned int i = 0; i < requantizerGainSpectrumDim1; i++) {
+			requantizerGainSpectrumAux1.clear();
+			for (unsigned int j = 0; j < requantizerGainSpectrumDim2 ; j++)			
+			
+			requantizerGainSpectrumAux1.push_back(eis.readFloat());
+			
+			requantizerGainSpectrum.push_back(requantizerGainSpectrumAux1);
+		}
+	
+	
+
+		
+	
+
+	}
+	
+}
 	
 	
 	SysPowerRow* SysPowerRow::fromBin(EndianIStream& eis, SysPowerTable& table, const vector<string>& attributesSeq) {
@@ -1055,6 +1888,83 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 		 
           
 		requantizerGain = ASDMValuesParser::parse1D<float>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void SysPowerRow::numChannelsFromText(const string & s) {
+		numChannelsExists = true;
+		 
+          
+		numChannels = ASDMValuesParser::parse<int>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an int 
+	void SysPowerRow::numPolarizationTypeFromText(const string & s) {
+		numPolarizationTypeExists = true;
+		 
+          
+		numPolarizationType = ASDMValuesParser::parse<int>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an Frequency 
+	void SysPowerRow::chanFreqStartFromText(const string & s) {
+		chanFreqStartExists = true;
+		 
+          
+		chanFreqStart = ASDMValuesParser::parse<Frequency>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an Frequency 
+	void SysPowerRow::chanFreqStepFromText(const string & s) {
+		chanFreqStepExists = true;
+		 
+          
+		chanFreqStep = ASDMValuesParser::parse<Frequency>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an float 
+	void SysPowerRow::switchedPowerDifferenceSpectrumFromText(const string & s) {
+		switchedPowerDifferenceSpectrumExists = true;
+		 
+          
+		switchedPowerDifferenceSpectrum = ASDMValuesParser::parse2D<float>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an float 
+	void SysPowerRow::switchedPowerSumSpectrumFromText(const string & s) {
+		switchedPowerSumSpectrumExists = true;
+		 
+          
+		switchedPowerSumSpectrum = ASDMValuesParser::parse2D<float>(s);
+          
+		
+	}
+	
+	
+	// Convert a string into an float 
+	void SysPowerRow::requantizerGainSpectrumFromText(const string & s) {
+		requantizerGainSpectrumExists = true;
+		 
+          
+		requantizerGainSpectrum = ASDMValuesParser::parse2D<float>(s);
           
 		
 	}
@@ -1282,6 +2192,335 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 	
 
 	
+	/**
+	 * The attribute numChannels is optional. Return true if this attribute exists.
+	 * @return true if and only if the numChannels attribute exists. 
+	 */
+	bool SysPowerRow::isNumChannelsExists() const {
+		return numChannelsExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get numChannels, which is optional.
+ 	 * @return numChannels as int
+ 	 * @throw IllegalAccessException If numChannels does not exist.
+ 	 */
+ 	int SysPowerRow::getNumChannels() const  {
+		if (!numChannelsExists) {
+			throw IllegalAccessException("numChannels", "SysPower");
+		}
+	
+  		return numChannels;
+ 	}
+
+ 	/**
+ 	 * Set numChannels with the specified int.
+ 	 * @param numChannels The int value to which numChannels is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SysPowerRow::setNumChannels (int numChannels) {
+	
+ 		this->numChannels = numChannels;
+	
+		numChannelsExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark numChannels, which is an optional field, as non-existent.
+	 */
+	void SysPowerRow::clearNumChannels () {
+		numChannelsExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute numPolarizationType is optional. Return true if this attribute exists.
+	 * @return true if and only if the numPolarizationType attribute exists. 
+	 */
+	bool SysPowerRow::isNumPolarizationTypeExists() const {
+		return numPolarizationTypeExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get numPolarizationType, which is optional.
+ 	 * @return numPolarizationType as int
+ 	 * @throw IllegalAccessException If numPolarizationType does not exist.
+ 	 */
+ 	int SysPowerRow::getNumPolarizationType() const  {
+		if (!numPolarizationTypeExists) {
+			throw IllegalAccessException("numPolarizationType", "SysPower");
+		}
+	
+  		return numPolarizationType;
+ 	}
+
+ 	/**
+ 	 * Set numPolarizationType with the specified int.
+ 	 * @param numPolarizationType The int value to which numPolarizationType is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SysPowerRow::setNumPolarizationType (int numPolarizationType) {
+	
+ 		this->numPolarizationType = numPolarizationType;
+	
+		numPolarizationTypeExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark numPolarizationType, which is an optional field, as non-existent.
+	 */
+	void SysPowerRow::clearNumPolarizationType () {
+		numPolarizationTypeExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute chanFreqStart is optional. Return true if this attribute exists.
+	 * @return true if and only if the chanFreqStart attribute exists. 
+	 */
+	bool SysPowerRow::isChanFreqStartExists() const {
+		return chanFreqStartExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get chanFreqStart, which is optional.
+ 	 * @return chanFreqStart as Frequency
+ 	 * @throw IllegalAccessException If chanFreqStart does not exist.
+ 	 */
+ 	Frequency SysPowerRow::getChanFreqStart() const  {
+		if (!chanFreqStartExists) {
+			throw IllegalAccessException("chanFreqStart", "SysPower");
+		}
+	
+  		return chanFreqStart;
+ 	}
+
+ 	/**
+ 	 * Set chanFreqStart with the specified Frequency.
+ 	 * @param chanFreqStart The Frequency value to which chanFreqStart is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SysPowerRow::setChanFreqStart (Frequency chanFreqStart) {
+	
+ 		this->chanFreqStart = chanFreqStart;
+	
+		chanFreqStartExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark chanFreqStart, which is an optional field, as non-existent.
+	 */
+	void SysPowerRow::clearChanFreqStart () {
+		chanFreqStartExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute chanFreqStep is optional. Return true if this attribute exists.
+	 * @return true if and only if the chanFreqStep attribute exists. 
+	 */
+	bool SysPowerRow::isChanFreqStepExists() const {
+		return chanFreqStepExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get chanFreqStep, which is optional.
+ 	 * @return chanFreqStep as Frequency
+ 	 * @throw IllegalAccessException If chanFreqStep does not exist.
+ 	 */
+ 	Frequency SysPowerRow::getChanFreqStep() const  {
+		if (!chanFreqStepExists) {
+			throw IllegalAccessException("chanFreqStep", "SysPower");
+		}
+	
+  		return chanFreqStep;
+ 	}
+
+ 	/**
+ 	 * Set chanFreqStep with the specified Frequency.
+ 	 * @param chanFreqStep The Frequency value to which chanFreqStep is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SysPowerRow::setChanFreqStep (Frequency chanFreqStep) {
+	
+ 		this->chanFreqStep = chanFreqStep;
+	
+		chanFreqStepExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark chanFreqStep, which is an optional field, as non-existent.
+	 */
+	void SysPowerRow::clearChanFreqStep () {
+		chanFreqStepExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute switchedPowerDifferenceSpectrum is optional. Return true if this attribute exists.
+	 * @return true if and only if the switchedPowerDifferenceSpectrum attribute exists. 
+	 */
+	bool SysPowerRow::isSwitchedPowerDifferenceSpectrumExists() const {
+		return switchedPowerDifferenceSpectrumExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get switchedPowerDifferenceSpectrum, which is optional.
+ 	 * @return switchedPowerDifferenceSpectrum as std::vector<std::vector<float > >
+ 	 * @throw IllegalAccessException If switchedPowerDifferenceSpectrum does not exist.
+ 	 */
+ 	std::vector<std::vector<float > > SysPowerRow::getSwitchedPowerDifferenceSpectrum() const  {
+		if (!switchedPowerDifferenceSpectrumExists) {
+			throw IllegalAccessException("switchedPowerDifferenceSpectrum", "SysPower");
+		}
+	
+  		return switchedPowerDifferenceSpectrum;
+ 	}
+
+ 	/**
+ 	 * Set switchedPowerDifferenceSpectrum with the specified std::vector<std::vector<float > >.
+ 	 * @param switchedPowerDifferenceSpectrum The std::vector<std::vector<float > > value to which switchedPowerDifferenceSpectrum is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SysPowerRow::setSwitchedPowerDifferenceSpectrum (std::vector<std::vector<float > > switchedPowerDifferenceSpectrum) {
+	
+ 		this->switchedPowerDifferenceSpectrum = switchedPowerDifferenceSpectrum;
+	
+		switchedPowerDifferenceSpectrumExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark switchedPowerDifferenceSpectrum, which is an optional field, as non-existent.
+	 */
+	void SysPowerRow::clearSwitchedPowerDifferenceSpectrum () {
+		switchedPowerDifferenceSpectrumExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute switchedPowerSumSpectrum is optional. Return true if this attribute exists.
+	 * @return true if and only if the switchedPowerSumSpectrum attribute exists. 
+	 */
+	bool SysPowerRow::isSwitchedPowerSumSpectrumExists() const {
+		return switchedPowerSumSpectrumExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get switchedPowerSumSpectrum, which is optional.
+ 	 * @return switchedPowerSumSpectrum as std::vector<std::vector<float > >
+ 	 * @throw IllegalAccessException If switchedPowerSumSpectrum does not exist.
+ 	 */
+ 	std::vector<std::vector<float > > SysPowerRow::getSwitchedPowerSumSpectrum() const  {
+		if (!switchedPowerSumSpectrumExists) {
+			throw IllegalAccessException("switchedPowerSumSpectrum", "SysPower");
+		}
+	
+  		return switchedPowerSumSpectrum;
+ 	}
+
+ 	/**
+ 	 * Set switchedPowerSumSpectrum with the specified std::vector<std::vector<float > >.
+ 	 * @param switchedPowerSumSpectrum The std::vector<std::vector<float > > value to which switchedPowerSumSpectrum is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SysPowerRow::setSwitchedPowerSumSpectrum (std::vector<std::vector<float > > switchedPowerSumSpectrum) {
+	
+ 		this->switchedPowerSumSpectrum = switchedPowerSumSpectrum;
+	
+		switchedPowerSumSpectrumExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark switchedPowerSumSpectrum, which is an optional field, as non-existent.
+	 */
+	void SysPowerRow::clearSwitchedPowerSumSpectrum () {
+		switchedPowerSumSpectrumExists = false;
+	}
+	
+
+	
+	/**
+	 * The attribute requantizerGainSpectrum is optional. Return true if this attribute exists.
+	 * @return true if and only if the requantizerGainSpectrum attribute exists. 
+	 */
+	bool SysPowerRow::isRequantizerGainSpectrumExists() const {
+		return requantizerGainSpectrumExists;
+	}
+	
+
+	
+ 	/**
+ 	 * Get requantizerGainSpectrum, which is optional.
+ 	 * @return requantizerGainSpectrum as std::vector<std::vector<float > >
+ 	 * @throw IllegalAccessException If requantizerGainSpectrum does not exist.
+ 	 */
+ 	std::vector<std::vector<float > > SysPowerRow::getRequantizerGainSpectrum() const  {
+		if (!requantizerGainSpectrumExists) {
+			throw IllegalAccessException("requantizerGainSpectrum", "SysPower");
+		}
+	
+  		return requantizerGainSpectrum;
+ 	}
+
+ 	/**
+ 	 * Set requantizerGainSpectrum with the specified std::vector<std::vector<float > >.
+ 	 * @param requantizerGainSpectrum The std::vector<std::vector<float > > value to which requantizerGainSpectrum is to be set.
+ 	 
+ 	
+ 	 */
+ 	void SysPowerRow::setRequantizerGainSpectrum (std::vector<std::vector<float > > requantizerGainSpectrum) {
+	
+ 		this->requantizerGainSpectrum = requantizerGainSpectrum;
+	
+		requantizerGainSpectrumExists = true;
+	
+ 	}
+	
+	
+	/**
+	 * Mark requantizerGainSpectrum, which is an optional field, as non-existent.
+	 */
+	void SysPowerRow::clearRequantizerGainSpectrum () {
+		requantizerGainSpectrumExists = false;
+	}
+	
+
+	
 	///////////////////////////////////////////////
 	// Extrinsic Table Attributes getters/setters//
 	///////////////////////////////////////////////
@@ -1486,6 +2725,34 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 	
 
 	
+		numChannelsExists = false;
+	
+
+	
+		numPolarizationTypeExists = false;
+	
+
+	
+		chanFreqStartExists = false;
+	
+
+	
+		chanFreqStepExists = false;
+	
+
+	
+		switchedPowerDifferenceSpectrumExists = false;
+	
+
+	
+		switchedPowerSumSpectrumExists = false;
+	
+
+	
+		requantizerGainSpectrumExists = false;
+	
+
+	
 	
 
 	
@@ -1495,6 +2762,20 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 	
 	
 	
+	
+
+	
+
+	
+
+	
+
+	
+
+	
+
+	
+
 	
 
 	
@@ -1517,6 +2798,13 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 	 fromBinMethods["switchedPowerDifference"] = &SysPowerRow::switchedPowerDifferenceFromBin; 
 	 fromBinMethods["switchedPowerSum"] = &SysPowerRow::switchedPowerSumFromBin; 
 	 fromBinMethods["requantizerGain"] = &SysPowerRow::requantizerGainFromBin; 
+	 fromBinMethods["numChannels"] = &SysPowerRow::numChannelsFromBin; 
+	 fromBinMethods["numPolarizationType"] = &SysPowerRow::numPolarizationTypeFromBin; 
+	 fromBinMethods["chanFreqStart"] = &SysPowerRow::chanFreqStartFromBin; 
+	 fromBinMethods["chanFreqStep"] = &SysPowerRow::chanFreqStepFromBin; 
+	 fromBinMethods["switchedPowerDifferenceSpectrum"] = &SysPowerRow::switchedPowerDifferenceSpectrumFromBin; 
+	 fromBinMethods["switchedPowerSumSpectrum"] = &SysPowerRow::switchedPowerSumSpectrumFromBin; 
+	 fromBinMethods["requantizerGainSpectrum"] = &SysPowerRow::requantizerGainSpectrumFromBin; 
 	
 	
 	
@@ -1554,6 +2842,34 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 				
 	fromTextMethods["requantizerGain"] = &SysPowerRow::requantizerGainFromText;
 		 	
+	 
+				
+	fromTextMethods["numChannels"] = &SysPowerRow::numChannelsFromText;
+		 	
+	 
+				
+	fromTextMethods["numPolarizationType"] = &SysPowerRow::numPolarizationTypeFromText;
+		 	
+	 
+				
+	fromTextMethods["chanFreqStart"] = &SysPowerRow::chanFreqStartFromText;
+		 	
+	 
+				
+	fromTextMethods["chanFreqStep"] = &SysPowerRow::chanFreqStepFromText;
+		 	
+	 
+				
+	fromTextMethods["switchedPowerDifferenceSpectrum"] = &SysPowerRow::switchedPowerDifferenceSpectrumFromText;
+		 	
+	 
+				
+	fromTextMethods["switchedPowerSumSpectrum"] = &SysPowerRow::switchedPowerSumSpectrumFromText;
+		 	
+	 
+				
+	fromTextMethods["requantizerGainSpectrum"] = &SysPowerRow::requantizerGainSpectrumFromText;
+		 	
 		
 	}
 	
@@ -1577,6 +2893,34 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 
 	
 		requantizerGainExists = false;
+	
+
+	
+		numChannelsExists = false;
+	
+
+	
+		numPolarizationTypeExists = false;
+	
+
+	
+		chanFreqStartExists = false;
+	
+
+	
+		chanFreqStepExists = false;
+	
+
+	
+		switchedPowerDifferenceSpectrumExists = false;
+	
+
+	
+		switchedPowerSumSpectrumExists = false;
+	
+
+	
+		requantizerGainSpectrumExists = false;
 	
 
 	
@@ -1627,6 +2971,55 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 		else
 			requantizerGainExists = false;
 		
+		if (row->numChannelsExists) {
+			numChannels = row->numChannels;		
+			numChannelsExists = true;
+		}
+		else
+			numChannelsExists = false;
+		
+		if (row->numPolarizationTypeExists) {
+			numPolarizationType = row->numPolarizationType;		
+			numPolarizationTypeExists = true;
+		}
+		else
+			numPolarizationTypeExists = false;
+		
+		if (row->chanFreqStartExists) {
+			chanFreqStart = row->chanFreqStart;		
+			chanFreqStartExists = true;
+		}
+		else
+			chanFreqStartExists = false;
+		
+		if (row->chanFreqStepExists) {
+			chanFreqStep = row->chanFreqStep;		
+			chanFreqStepExists = true;
+		}
+		else
+			chanFreqStepExists = false;
+		
+		if (row->switchedPowerDifferenceSpectrumExists) {
+			switchedPowerDifferenceSpectrum = row->switchedPowerDifferenceSpectrum;		
+			switchedPowerDifferenceSpectrumExists = true;
+		}
+		else
+			switchedPowerDifferenceSpectrumExists = false;
+		
+		if (row->switchedPowerSumSpectrumExists) {
+			switchedPowerSumSpectrum = row->switchedPowerSumSpectrum;		
+			switchedPowerSumSpectrumExists = true;
+		}
+		else
+			switchedPowerSumSpectrumExists = false;
+		
+		if (row->requantizerGainSpectrumExists) {
+			requantizerGainSpectrum = row->requantizerGainSpectrum;		
+			requantizerGainSpectrumExists = true;
+		}
+		else
+			requantizerGainSpectrumExists = false;
+		
 		}
 		
 		 fromBinMethods["antennaId"] = &SysPowerRow::antennaIdFromBin; 
@@ -1639,6 +3032,13 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 		 fromBinMethods["switchedPowerDifference"] = &SysPowerRow::switchedPowerDifferenceFromBin; 
 		 fromBinMethods["switchedPowerSum"] = &SysPowerRow::switchedPowerSumFromBin; 
 		 fromBinMethods["requantizerGain"] = &SysPowerRow::requantizerGainFromBin; 
+		 fromBinMethods["numChannels"] = &SysPowerRow::numChannelsFromBin; 
+		 fromBinMethods["numPolarizationType"] = &SysPowerRow::numPolarizationTypeFromBin; 
+		 fromBinMethods["chanFreqStart"] = &SysPowerRow::chanFreqStartFromBin; 
+		 fromBinMethods["chanFreqStep"] = &SysPowerRow::chanFreqStepFromBin; 
+		 fromBinMethods["switchedPowerDifferenceSpectrum"] = &SysPowerRow::switchedPowerDifferenceSpectrumFromBin; 
+		 fromBinMethods["switchedPowerSumSpectrum"] = &SysPowerRow::switchedPowerSumSpectrumFromBin; 
+		 fromBinMethods["requantizerGainSpectrum"] = &SysPowerRow::requantizerGainSpectrumFromBin; 
 			
 	}
 
@@ -1732,6 +3132,13 @@ void SysPowerRow::requantizerGainFromBin(EndianIStream& eis) {
 		result["switchedPowerDifference"] = &SysPowerRow::switchedPowerDifferenceFromBin;
 		result["switchedPowerSum"] = &SysPowerRow::switchedPowerSumFromBin;
 		result["requantizerGain"] = &SysPowerRow::requantizerGainFromBin;
+		result["numChannels"] = &SysPowerRow::numChannelsFromBin;
+		result["numPolarizationType"] = &SysPowerRow::numPolarizationTypeFromBin;
+		result["chanFreqStart"] = &SysPowerRow::chanFreqStartFromBin;
+		result["chanFreqStep"] = &SysPowerRow::chanFreqStepFromBin;
+		result["switchedPowerDifferenceSpectrum"] = &SysPowerRow::switchedPowerDifferenceSpectrumFromBin;
+		result["switchedPowerSumSpectrum"] = &SysPowerRow::switchedPowerSumSpectrumFromBin;
+		result["requantizerGainSpectrum"] = &SysPowerRow::requantizerGainSpectrumFromBin;
 			
 		
 		return result;	

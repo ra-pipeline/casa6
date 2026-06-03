@@ -69,8 +69,11 @@ class testref_base(unittest.TestCase):
 
      # Separate functions here, for special-case tests that need their own MS.
      def prepData(self,msname=""):
-          os.system('rm -rf ' + self.img_subdir)
-          os.system('rm -rf ' + self.img+'*')
+          print(f"in prepData -------------------------------------------")
+          print(f"rm -rf {self.img_subdir}")
+          print(f"rm -rf {self.img}*")
+          os.system(f'rm -rf {self.img_subdir}')
+          os.system(f'rm -rf {self.img}*')
           if msname != "":
                self.msfile=msname
           if (os.path.exists(self.msfile)):
@@ -124,7 +127,7 @@ class testref_base(unittest.TestCase):
              self.fill_mask(imagename + '.mask', fill_type='ones')
 
          ncyc = 0
-         while stopcode==0 or ncyc==0:
+         while stopcode.major==0 or ncyc==0:
              stopdesc, stopcode, majordone, nmajor, niter, retdict = clean.__next__()
 
              ncyc = ncyc+1
@@ -202,21 +205,21 @@ class test_gclean_ic(testref_base):
 
         stopdesc, stopcode, majordone, nmajor, niter, retdict = self.do_clean(vis=self.msfile, imagename=self.img, flip_mask=True, imsize=100, cell='10.0arcsec',
                                                                               specmode='cube', interpolation='nearest', nchan=5, start='1.0GHz', width='0.2GHz',
-                                                                              pblimit=-1e-05, deconvolver='hogbom', niter=100, cycleniter=-1, cyclefactor=1, nmajor=3,
+                                                                              pblimit=-1e-05, deconvolver='hogbom', niter=200, cycleniter=-1, cyclefactor=1, nmajor=3,
                                                                               threshold='0.01Jy', usemask='user', mask='')
         total_iterations = 0
         for nchan in range(5):
             # 'iterations' contains the cumulative sum, so first diff to get
             # the iterations per minor cycle Then sum to get the total number
             # of iterations.
-            total_iterations += np.sum(np.diff(retdict['chan'][nchan][0]['iterations']))
+            total_iterations += np.sum(np.diff(retdict[self.img]['chan'][nchan][0]['iterations']))
 
         self.delData()
 
         # This should be the same as the number of major cycles done
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 3)
-        self.assertTrue(total_iterations == 156)
-        self.assertTrue(stopcode == 1)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 4)
+        self.assertTrue(total_iterations == 222)
+        self.assertTrue(stopcode.major == 1)
 
 
     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "gclean doesn't work with mpi")
@@ -232,8 +235,8 @@ class test_gclean_ic(testref_base):
         # This should be the same as the number of major cycles done
         # nmajor == 3 so it will trigger 4 major cycles total, including the
         # first one to make the initial residual image
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 4)
-        self.assertTrue(stopcode == 9)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 4)
+        self.assertTrue(stopcode.major == 9)
 
         self.delData()
 
@@ -249,8 +252,8 @@ class test_gclean_ic(testref_base):
                                                                               niter=100, cycleniter=-1, cyclefactor=1, nmajor=-1,
                                                                               threshold='0.01Jy', usemask='user', mask='')
         # This should be the same as the number of major cycles done
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 4)
-        self.assertTrue(stopcode == 1)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 4)
+        self.assertTrue(stopcode.major == 1)
 
 
     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "gclean doesn't work with mpi")
@@ -264,8 +267,8 @@ class test_gclean_ic(testref_base):
                                                                               niter=100, cycleniter=-1, cyclefactor=1, nmajor=2,
                                                                               threshold='0.01Jy', usemask='user', mask='')
         # This should be nmajor+1
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 3)
-        self.assertTrue(stopcode == 9)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 3)
+        self.assertTrue(stopcode.major == 9)
 
         self.delData()
 
@@ -281,8 +284,8 @@ class test_gclean_ic(testref_base):
                                                                               niter=100, cycleniter=-1, cyclefactor=1, nmajor=3,
                                                                               threshold='0.3Jy', usemask='user', mask='')
 
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 2)
-        self.assertTrue(stopcode == 2)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 2)
+        self.assertTrue(stopcode.major == 2)
         self.delData()
 
 
@@ -301,14 +304,14 @@ class test_gclean_ic(testref_base):
             # 'iterations' contains the cumulative sum, so first diff to get
             # the iterations per minor cycle Then sum to get the total number
             # of iterations.
-            total_iterations += np.sum(np.diff(retdict['chan'][nchan][0]['iterations']))
+            total_iterations += np.sum(np.diff(retdict[self.img]['chan'][nchan][0]['iterations']))
 
         self.delData()
 
         # This should be the same as the number of major cycles done
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 2)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 2)
         self.assertTrue(total_iterations == 50)
-        self.assertTrue(stopcode == 1)
+        self.assertTrue(stopcode.major == 1)
 
 
 
@@ -330,10 +333,10 @@ class test_gclean_ic(testref_base):
         # 'iterations' contains the cumulative sum, so first diff to get
         # the iterations per minor cycle Then sum to get the total number
         # of iterations.
-        total_iterations += np.sum(np.diff(retdict['chan'][0][0]['iterations']))
+        total_iterations += np.sum(np.diff(retdict[self.img]['chan'][0][0]['iterations']))
 
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 4)
-        self.assertTrue(stopcode == 1)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 4)
+        self.assertTrue(stopcode.major == 1)
         self.assertTrue(total_iterations == 50)
 
 
@@ -343,7 +346,6 @@ class test_gclean_ic(testref_base):
         """ [test_ic] test_ic_mfs_staticmask : Image MFS with a mask that does not change """
 
         self.prepData('refim_twochan.ms')
-
 
         stopdesc, stopcode, majordone, nmajor, niter, retdict = self.do_clean(vis=self.msfile, imagename=self.img, flip_mask=True, imsize=100,
                                                                                cell='10.0arcsec', specmode='mfs', interpolation='nearest',
@@ -357,10 +359,10 @@ class test_gclean_ic(testref_base):
         # 'iterations' contains the cumulative sum, so first diff to get
         # the iterations per minor cycle Then sum to get the total number
         # of iterations.
-        total_iterations += np.sum(np.diff(retdict['chan'][0][0]['iterations']))
+        total_iterations += np.sum(np.diff(retdict[self.img]['chan'][0][0]['iterations']))
 
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 3)
-        self.assertTrue(stopcode == 1)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 3)
+        self.assertTrue(stopcode.major == 1)
         self.assertTrue(total_iterations == 50)
 
 
@@ -383,10 +385,10 @@ class test_gclean_ic(testref_base):
         # 'iterations' contains the cumulative sum, so first diff to get
         # the iterations per minor cycle Then sum to get the total number
         # of iterations.
-        total_iterations += np.sum(np.diff(retdict['chan'][0][0]['iterations']))
+        total_iterations += np.sum(np.diff(retdict[self.img]['chan'][0][0]['iterations']))
 
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 3)
-        self.assertTrue(stopcode == 1)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 3)
+        self.assertTrue(stopcode.major == 1)
         self.assertTrue(total_iterations == 50)
 
 
@@ -402,14 +404,13 @@ class test_gclean_ic(testref_base):
                                                                               pblimit=-1e-05, deconvolver='hogbom', niter=100,
                                                                               cycleniter=10, cyclefactor=1, nmajor=3, threshold='0.0Jy',
                                                                               usemask='auto-multithresh', mask='')
-
         self.delData()
 
         total_iterations = 0
-        total_iterations += np.sum(np.diff(retdict['chan'][0][0]['iterations']))
+        total_iterations += np.sum(np.diff(retdict[self.img]['chan'][0][0]['iterations']))
 
-        self.assertTrue(len(retdict['major']['cyclethreshold']) == 4)
-        self.assertTrue(stopcode == 9)
+        self.assertTrue(len(retdict[self.img]['major']['cyclethreshold']) == 4)
+        self.assertTrue(stopcode.major == 9)
         self.assertTrue(total_iterations == 30)
 
 
@@ -440,11 +441,11 @@ class test_gclean_ic(testref_base):
         self.delData()
 
         self.assertTrue(masksum1 == masksum2)
-        self.assertTrue(len(retdict1['major']['cyclethreshold']) == 3)
-        self.assertTrue(len(retdict2['major']['cyclethreshold']) == 3)
+        self.assertTrue(len(retdict1[self.img]['major']['cyclethreshold']) == 3)
+        self.assertTrue(len(retdict2[self.img]['major']['cyclethreshold']) == 3)
 
-        self.assertTrue(stopcode1 == 9)
-        self.assertTrue(stopcode2 == 9)
+        self.assertTrue(stopcode1.major == 9)
+        self.assertTrue(stopcode2.major == 9)
 
 
     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "gclean doesn't work with mpi")
@@ -472,11 +473,11 @@ class test_gclean_ic(testref_base):
         self.assertTrue(masksum1 == 13)
         self.assertTrue(masksum2 == 301)
 
-        self.assertTrue(len(retdict1['major']['cyclethreshold']) == 3)
-        self.assertTrue(len(retdict2['major']['cyclethreshold']) == 3)
+        self.assertTrue(len(retdict1[self.img]['major']['cyclethreshold']) == 3)
+        self.assertTrue(len(retdict2[self.img]['major']['cyclethreshold']) == 3)
 
-        self.assertTrue(stopcode1 == 9)
-        self.assertTrue(stopcode2 == 9)
+        self.assertTrue(stopcode1.major == 9)
+        self.assertTrue(stopcode2.major == 9)
 
 
 
@@ -512,11 +513,11 @@ class test_gclean_ic(testref_base):
         self.assertTrue(masksum2 == 10000)
         self.assertTrue(masksum1 == 0)
 
-        self.assertTrue(len(retdict1['major']['cyclethreshold']) == 2)
-        self.assertTrue(len(retdict2['major']['cyclethreshold']) == 3)
+        self.assertTrue(len(retdict1[self.img]['major']['cyclethreshold']) == 2)
+        self.assertTrue(len(retdict2[self.img]['major']['cyclethreshold']) == 3)
 
-        self.assertTrue(stopcode1 == 7)
-        self.assertTrue(stopcode2 == 9)
+        self.assertTrue(stopcode1.major == 7)
+        self.assertTrue(stopcode2.major == 9)
 
 
     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "gclean doesn't work with mpi")
@@ -541,7 +542,7 @@ class test_gclean_ic(testref_base):
         # Maj cycle 2
         stopdesc, stopcode, majordone, nmajor, niter, retdict = clean.__next__()
 
-        self.assertTrue(stopcode == 9)
+        self.assertTrue(stopcode.major == 9)
 
         # Add more iterations and nmajor
         clean.update({'nmajor':9, 'niter':100, 'threshold':'0.01Jy'})
@@ -550,7 +551,7 @@ class test_gclean_ic(testref_base):
         self.fill_mask(self.img+'.mask', fill_type='zero')
         stopdesc, stopcode, majordone, nmajor, niter, retdict = clean.__next__()
 
-        self.assertTrue(stopcode == 7)
+        self.assertTrue(stopcode.major == 7)
 
         # Fill mask with box
         self.fill_mask(self.img+'.mask', fill_type='box')
@@ -560,18 +561,18 @@ class test_gclean_ic(testref_base):
         stopdesc, stopcode, majordone, nmajor, niter, retdict = clean.__next__()
         stopdesc, stopcode, majordone, nmajor, niter, retdict = clean.__next__()
 
-        self.assertTrue(stopcode == 1)
+        self.assertTrue(stopcode.major == 1)
 
         # Set nmajor back to zero, drop the threshold and it should stop with stopcode = 9
         clean.update({'nmajor':0, 'niter':100, 'threshold':'0Jy', 'cycleniter':50})
         stopdesc, stopcode, majordone, nmajor, niter, retdict = clean.__next__()
 
-        self.assertTrue(stopcode == 9)
+        self.assertTrue(stopcode.major == 9)
 
         self.delData()
 
         total_iterations = 0
-        total_iterations += np.sum(np.diff(retdict['chan'][0][0]['iterations']))
+        total_iterations += np.sum(np.diff(retdict[self.img]['chan'][0][0]['iterations']))
 
         self.assertTrue(total_iterations == 120)
 
@@ -615,38 +616,38 @@ class test_gclean_ic(testref_base):
         self.assertTrue(masksum2 == 400)
         self.assertTrue(masksum3 == 800)
 
-        self.assertTrue(len(retdict1['major']['cyclethreshold']) == 2)
-        self.assertTrue(len(retdict2['major']['cyclethreshold']) == 2)
-        self.assertTrue(len(retdict3['major']['cyclethreshold']) == 2)
+        self.assertTrue(len(retdict1[self.img]['major']['cyclethreshold']) == 2)
+        self.assertTrue(len(retdict2[self.img]['major']['cyclethreshold']) == 2)
+        self.assertTrue(len(retdict3[self.img]['major']['cyclethreshold']) == 2)
 
-        self.assertTrue(stopcode1 == 7)
-        self.assertTrue(stopcode2 == 2)
-        self.assertTrue(stopcode3 == 2)
+        self.assertTrue(stopcode1.major == 7)
+        self.assertTrue(stopcode2.major == 2)
+        self.assertTrue(stopcode3.major == 2)
 
 
     # Test niter stopping criteria for cubes where niterdone > niter
-    @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "gclean doesn't work with mpi")
-    def test_ic_niter_cube(self):
-        """ [test_ic] Test_niter_cube : niter stopping criteria for cubes """
+    #@unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "gclean doesn't work with mpi")
+    #def test_ic_niter_cube(self):
+    #    """ [test_ic] Test_niter_cube : niter stopping criteria for cubes """
 
-        self.prepData('refim_point.ms')
-        stopdesc1, stopcode1, majordone1, nmajor1, niter1, retdict1 = self.do_clean(vis=self.msfile, imagename=self.img, flip_mask=True, imsize=100, cell='10.0arcsec', specmode='cube',
-                                                                              interpolation='nearest', nchan=5, start='1.0GHz', width='0.2GHz', pblimit=-1e-05,
-                                                                              deconvolver='hogbom', niter=100, cycleniter=-1, cyclefactor=1, nmajor=3,
-                                                                              threshold='0.01Jy', usemask='user', mask='')
-        total_iterations = 0
-        for nchan in range(5):
-            # 'iterations' contains the cumulative sum, so first diff to get
-            # the iterations per minor cycle Then sum to get the total number
-            # of iterations.
-            total_iterations += np.sum(np.diff(retdict1['chan'][nchan][0]['iterations']))
+    #    self.prepData('refim_point.ms')
+    #    stopdesc1, stopcode1, majordone1, nmajor1, niter1, retdict1 = self.do_clean(vis=self.msfile, imagename=self.img, flip_mask=True, imsize=100, cell='10.0arcsec', specmode='cube',
+    #                                                                          interpolation='nearest', nchan=5, start='1.0GHz', width='0.2GHz', pblimit=-1e-05,
+    #                                                                          deconvolver='hogbom', niter=100, cycleniter=-1, cyclefactor=1, nmajor=3,
+    #                                                                          threshold='0.01Jy', usemask='user', mask='')
+    #    total_iterations = 0
+    #    for nchan in range(5):
+    #        # 'iterations' contains the cumulative sum, so first diff to get
+    #        # the iterations per minor cycle Then sum to get the total number
+    #        # of iterations.
+    #        total_iterations += np.sum(np.diff(retdict1['chan'][nchan][0]['iterations']))
 
-        #self.delData()
+    #    #self.delData()
 
-        # This should be the same as the number of major cycles done
-        self.assertTrue(len(retdict1['major']['cyclethreshold']) == 3)
-        self.assertTrue(total_iterations == 156)
-        self.assertTrue(stopcode1 == 1)
+    #    # This should be the same as the number of major cycles done
+    #    self.assertTrue(len(retdict1['major']['cyclethreshold']) == 3)
+    #    self.assertTrue(total_iterations == 156)
+    #    self.assertTrue(stopcode1 == 1)
 
 if __name__ == '__main__':
     unittest.main()

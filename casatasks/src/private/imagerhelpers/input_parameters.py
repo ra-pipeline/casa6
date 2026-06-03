@@ -591,7 +591,6 @@ class ImagerParameters:
                                 self.allselpars[selp][i] for i in newindex
                             ]
 
-                # msdiff = check_mslist(self.allselpars['msname'], ignore_tables=['SORTED_TABLE', 'ASDM*'])
                 msdiff = check_mslist(
                     self.allselpars["msname"],
                     ignore_tables=["SORTED_TABLE", "ASDM*"],
@@ -1310,3 +1309,42 @@ def determineFreqRange(
         raise Exception(f"Failed to determine frequency range in ms {vis}")
     freqwidth = maxFreq - minFreq
     return (minFreq, freqwidth)
+
+
+
+def sanitize_tclean_inputs(inpparams):
+    """
+
+    Translate param names that are different between tclean input and the
+    layers underneath (pySynthesisImager etc.).
+
+    """
+    ###now deal with parameters which are not the same name
+    inpparams['msname']= inpparams.pop('vis')
+    inpparams['timestr']= inpparams.pop('timerange')
+    inpparams['uvdist']= inpparams.pop('uvrange')
+    inpparams['obs']= inpparams.pop('observation')
+    inpparams['state']= inpparams.pop('intent')
+    inpparams['loopgain']=inpparams.pop('gain')
+    inpparams['scalebias']=inpparams.pop('smallscalebias')
+    #
+    # Force chanchunks=1 always now (CAS-13400)
+    inpparams['chanchunks']=1
+
+
+    # Put all parameters into dictionaries and check them.
+    ##make a dictionary of parameters that ImagerParameters take
+
+    defparm = dict(
+        list(
+            zip(
+                ImagerParameters.__init__.__code__.co_varnames[1:],
+                ImagerParameters.__init__.__defaults__,
+            )
+        )
+    )
+
+    return inpparams, defparm
+
+
+

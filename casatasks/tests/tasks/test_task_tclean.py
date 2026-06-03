@@ -119,6 +119,7 @@ import inspect
 import numpy as np
 import subprocess
 import operator
+import glob
 
 from casatools import ctsys, quanta, measures, image, vpmanager, calibrater
 from casatasks import casalog, delmod, imsubimage, tclean, uvsub, imhead, imsmooth, immath, widebandpbcor, impbcor, flagdata, makemask
@@ -127,10 +128,7 @@ from casatasks.private.imagerhelpers.parallel_imager_helper import PyParallelIma
 from casatasks.private.imagerhelpers.summary_minor import SummaryMinor
 from casatasks import impbcor, split, concat
 
-
 from casatestutils.imagerhelpers import TestHelpers
-
-
 
 _ia = image( )
 _vp = vpmanager( )
@@ -165,6 +163,7 @@ class testref_base(unittest.TestCase):
      def tearDown(self):
           """ don't delete it all """
           #self.delData()
+          self.cleanup_test_files()
           if casalog.logfile() != defaultlogpath:
               casalog.setlogfile(defaultlogpath)
 
@@ -212,7 +211,78 @@ class testref_base(unittest.TestCase):
           if textfile!="":
               self.textfile=textfile
               shutil.copy(os.path.join(refdatapath,self.textfile), self.textfile)
-     
+
+     def cleanup_test_files(self):
+          """
+          Clean up files used and created during test execution.
+          Removes all generated test files but preserves files starting with 'casa' and log files.
+          """
+          try:
+               # Files and patterns to clean up
+               cleanup_patterns = [
+                    # Main image output files with all extensions
+                    f"{self.img}.*",
+                    f"{self.img}*",
+                    # f"{self.img}0.*",
+                    # f"{self.img}1.*",  # Used in test_mosaic_briggsbwtaper
+                    # f"{self.img}2.*",  # Used in test_mosaic_briggsbwtaper
+                    # f"{self.img}3.*",  # Used in test_mosaic_briggsbwtaper
+                    # f"{self.img}4.*",  # Used in test_mosaic_briggsbwtaper
+                    # f"{self.img}5.*",  # Used in test_mosaic_briggsbwtaper
+                    # f"{self.img}6.*",  # Used in test_mosaic_briggsbwtaper
+                    # f"{self.img}7.*",  # Used in test_mosaic_briggsbwtaper
+                    
+                    # Standard gridder temporary files (used in some tests)
+                    "std.*",
+
+                    # Model files
+                    "savemod.*.*",
+
+                    # Extra image files
+                    "try_*",
+
+                    # EVLA file
+                    "evlavp.tab",
+
+                    # Used in test_mask_long_region_specification
+                    "poly.rgn",
+                    
+                    # CF cache files if they exist
+                    f"{self.cfcache}",
+                    
+                    # Subdirectory with various extensions (if created)
+                    f"{self.img_subdir}",
+
+                    # Input data files
+                    f"{self.msfile}"
+               ]
+               
+               # Add CF cache pattern if cfcache attribute exists and is set
+               if hasattr(self, 'cfcache') and self.cfcache:
+                    cleanup_patterns.append(f"{self.cfcache}")
+               
+               # Specific files and directories to remove
+               for pattern in cleanup_patterns:
+                    matching_files = glob.glob(pattern)
+                    for filepath in matching_files:
+                         # Skip files that start with 'casa' or are log files
+                         basename = os.path.basename(filepath)
+                         if basename.startswith('casa') or '.log' in basename.lower():
+                              continue
+                              
+                         try:
+                              if os.path.isfile(filepath):
+                                   os.remove(filepath)
+                                   #print(f"Removed file: {filepath}")
+                              elif os.path.isdir(filepath):
+                                   shutil.rmtree(filepath)
+                                   #print(f"Removed directory: {filepath}")
+                         except (OSError, IOError) as e:
+                              print(f"Warning: Could not remove {filepath}: {e}")
+                              
+          except Exception as e:
+               print(f"Warning: Error during cleanup: {e}")     
+
 
      ###function to test correct gpu for awphpg
      @staticmethod
@@ -2346,8 +2416,11 @@ class test_cube(testref_base):
                     }
           
 #          self.test_cube_0.__func__.__doc__ %=self.testList[0]['desc']
-     
 
+     def tearDown(self):
+          shutil.rmtree("refim_point_first11chans.ms", ignore_errors=True)
+          super().tearDown()
+               
      def run_cubetclean(self, testid):
           """ core function to execute a cube tclean """
           if 'interpolation' in self.testList[testid]:
@@ -3402,7 +3475,7 @@ class test_cube(testref_base):
           self.prepData('refim_twochan.ms')
           if not ParallelTaskHelper.isMPIEnabled():
                logstart = self.th.get_log_length()
-          flagdata(self.msfile, spw='*:0')
+          flagdata(self.msfile, spw='*:0', flagbackup=False)
           ret = tclean(self.msfile, imagename=self.img, specmode='cube', imsize=20, cell='8.0arcsec', scales=[0,5,10], niter=10, cycleniter=10, threshold=0, nchan=2, spw='0', \
                        deconvolver='hogbom', gridder='mosaic')
           report=self.th.checkall(imgexist=[self.img+'.model'], imgval=[(self.img+'.model', 0.01324, [10,10,0,1])], \
@@ -3419,7 +3492,7 @@ class test_cube(testref_base):
           """CAS-12957: 0-value channels aren't skipped with gridder=mosaic and initial channels are flagged"""
           # These tests are mainly here as regression test. The bug related to CAS-12957 was only known to affect multiscale clean, and here we test for similar bugs in clark.
           self.prepData('refim_twochan.ms')
-          flagdata(self.msfile, spw='*:0')
+          flagdata(self.msfile, spw='*:0', flagbackup=False)
           ret = tclean(self.msfile, imagename=self.img, specmode='cube', imsize=20, cell='8.0arcsec', scales=[0,5,10], niter=10, cycleniter=10, threshold=0, nchan=2, spw='0', \
                        deconvolver='clark', gridder='mosaic')
           report=self.th.checkall(imgexist=[self.img+'.model'], imgval=[(self.img+'.model', 0.01252, [10,10,0,1])], \
@@ -3429,7 +3502,7 @@ class test_cube(testref_base):
      def test_cube_flagged_mosaic_multiscale(self):
           """CAS-12957: 0-value channels aren't skipped with gridder=mosaic and initial channels are flagged"""
           self.prepData('refim_twochan.ms')
-          flagdata(self.msfile, spw='*:0')
+          flagdata(self.msfile, spw='*:0', flagbackup=False)
           ret = tclean(self.msfile, imagename=self.img, specmode='cube', imsize=20, cell='8.0arcsec', scales=[0,5,10], niter=10, cycleniter=10, threshold=0, nchan=2, spw='0', \
                        deconvolver='multiscale', gridder='mosaic')
           report=self.th.checkall(imgexist=[self.img+'.model'], imgval=[(self.img+'.model', 0.01086, [10,10,0,1])], \
@@ -3441,7 +3514,7 @@ class test_cube(testref_base):
           """CAS-12957: 0-value channels aren't skipped with gridder=mosaic and initial channels are flagged"""
           # These tests are mainly here as regression test. The bug related to CAS-12957 was only known to affect multiscale clean, and here we test for similar bugs in mtmfs.
           self.prepData('refim_twochan.ms')
-          flagdata(self.msfile, spw='*:0')
+          flagdata(self.msfile, spw='*:0', flagbackup=False)
           ret = tclean(self.msfile, imagename=self.img, imsize=20, cell='8.0arcsec', scales=[0,5,10], niter=10, cycleniter=10, threshold=0, nchan=2, spw='0', \
                        deconvolver='mtmfs', nterms=1, gridder='mosaic')
           report=self.th.checkall(imgexist=[self.img+'.model.tt0'], imgval=[(self.img+'.model.tt0', 0.00530, [10,10,0,1])], \
@@ -3452,6 +3525,13 @@ class test_cube(testref_base):
 
 ##Task level tests : masks and clean boxes.
 class test_mask(testref_base):
+
+     def tearDown(self):
+          if hasattr(self, "maskname") and self.maskname:
+               for dirpath in glob.glob(self.maskname+"*"):
+                    if os.path.isdir(dirpath):
+                         shutil.rmtree(dirpath, ignore_errors=True)
+          super().tearDown()
 
      def test_mask_1(self):
           """ [mask] test_mask_1 : Input mask as file and string : mfs """
@@ -3720,6 +3800,7 @@ class test_mask(testref_base):
 #          report=self.th.checkall(ret=ret, imgexist=[self.img+'.mask'], imgval=[(self.img+'.model',0.0,[50,50,0,0]),(self.img+'.mask',0.0,[50,50,0,0])], stopcode=7)
 #
 #          self.assertTrue(self.check_final(report))
+
 
      def test_mask_expand_contstokesImask_to_cube(self):
           """ [mask] test_mask_expand_contstokesImask_to_cube : Test for
@@ -4031,6 +4112,7 @@ class test_mask(testref_base):
 
           self.assertTrue((init_sum == 10000) and (final_sum == 0))
           self.assertTrue(ret1['stopcode'] == 7)
+          shutil.rmtree("new_mask.mask", ignore_errors=True)
 
 ##############################################
 ##############################################
@@ -5008,7 +5090,7 @@ class test_startmodel(testref_base):
      ## Run this test only in parallel mode as it tests combinations of serial and parallel runs. 
      @unittest.skipIf(not ParallelTaskHelper.isMPIEnabled(), "Skip the test temporarily")
      def test_csys_startmodel_restart_mfs(self):
-          """ [startmodel] test_csys_startmodel_restart_cube
+          """ [startmodel] test_csys_startmodel_restart_mfs
 
           Run a sequence of tclean runs to trigger a complicated situation of restarts, mixing serial/parallel and model writes. 
           This sequence, coupled with the algorithm options listed below in tests #1 through #6 trigger three different errors that
@@ -5336,7 +5418,14 @@ class test_hetarray_imaging(testref_base):
      ######### Tests to add later : 
      test_het_pointing_offsets_mosaic_cube :   With CAS-11191  :  Test antenna-dependent and time-dependent pointing offset correct
      test_het_pointing_offsets_mosaic_mtmfs :    With CAS-11191  :  Test antenna-dependent and time-dependent pointing offset correct
-     '''     
+     '''    
+
+     def tearDown(self):
+          os.system("rm -rf try_mt_pcorr*")
+          shutil.rmtree("alma-sim.cycle10.1.ms", ignore_errors=True)
+          shutil.rmtree("aca-sim.cycle10.ms", ignore_errors=True)
+          super().tearDown()
+           
 #     @unittest.skipIf(True, "The awproject gridder does not currently work with specmode='cube'.")
      @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test till awproject works with CAS-9386")
      def test_het_pointing_offsets_awproject_cube(self):
@@ -5520,6 +5609,7 @@ class test_hetarray_imaging(testref_base):
           os.environ['ATerm_CONVSIZE'] = '2048'
 
           self.assertTrue(self.check_final(report1+report2))
+          
 
      ###########################
 
@@ -5892,6 +5982,7 @@ class test_hetarray_imaging(testref_base):
 
          report=self.th.checkall(imgexist=[self.img+'_listofms.residual'],imgval=[(self.img+'_listofms.residual' ,peak, peakpos)]) 
          self.assertTrue(self.check_final(pstr=report))
+
 
 #####################################################
 #####################################################
@@ -6504,7 +6595,8 @@ class test_mosaic_mtmfs(testref_base):
 ###########################################################
 class test_mosaic_cube(testref_base):
      
-     #@unittest.skip('Skip test.') #Skip until CAS-13420 is resolved
+     
+     @unittest.skipIf(ParallelTaskHelper.isMPIEnabled(), "Skip test. bwtaper as fracbw paramter causes other tests to fail down the line")
      def test_mosaic_briggsbwtaper(self):
           self.prepData('refim_alma_mosaic.ms')
           
