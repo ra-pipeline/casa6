@@ -393,9 +393,9 @@ def _build_list_of_selected_scans(
 
 
 def _get_polarization_info(ms_name: str):
-    corr_codes = _pull_columns_from_casa_table(f"{ms_name}::POLARIZATION", ["CORR_TYPE"])[
-        "CORR_TYPE"
-    ]
+    corr_codes = _pull_columns_from_casa_table(
+        f"{ms_name}::POLARIZATION", ["CORR_TYPE"]
+    )["CORR_TYPE"]
     corr_str = pol_str[corr_codes]
 
     if corr_str[0] == "RR" and corr_str[-1] == "LL":
@@ -830,6 +830,7 @@ def _fit_delays_using_np_linalg(
         i_ant = ant_info["index"]
         atm_poly = np.zeros(max_poly_order + 1)
         clk_poly = np.zeros(max_poly_order + 1)
+        dsp_poly = np.zeros(max_poly_order + 1)
         ant_atm_f_idx, ant_clk_f_idx = _get_ant_first_indices(
             i_ant, atm_poly_order, clk_poly_order, i_user_refant, n_ant
         )
@@ -841,19 +842,14 @@ def _fit_delays_using_np_linalg(
                 ant_clk_f_idx : ant_clk_f_idx + clk_poly_order + 1
             ]
 
-        if input_dict["dispersion_fit"]:
-            dispersion_coeff = system_coeffs[-1]
-        else:
-            dispersion_coeff = 0.0
-
         ant_key = f"ant_{ant_info['name']}"
         result_dict[ant_key] = {
             "id": ant_id,
             "name": ant_info["name"],
             "atmos_poly": atm_poly,
             "clock_poly": clk_poly,
+            "dispe_poly": dsp_poly,
             "index": i_ant,
-            "dispersion_coeff": dispersion_coeff,
         }
 
     return result_dict
