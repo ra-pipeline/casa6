@@ -1,4 +1,5 @@
 import numpy as np
+from pandas.tseries import frequencies
 from scipy.optimize import least_squares
 from numpy.linalg import lstsq
 
@@ -696,7 +697,6 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
 
     spw_info = data_dict["spw_info"]
     delays = data_dict["delay"]
-    print(delays)
     flags = data_dict["delay_flag"]
     ant_el = data_dict["antenna_elevations"]
     refant_ids = data_dict["refant_id"]
@@ -788,8 +788,64 @@ def _build_linalg_solving_matrix(input_dict: dict, data_dict: dict):
 
 
 #########################################################
-# Fitting
+# Fitting and output dict creation
 #########################################################
+def _compute_phase_at_ref_time(
+    input_dict: dict,
+    data_dict: dict,
+    i_ant: int,
+    atm_poly: np.ndarray,
+    clk_poly: np.ndarray,
+    dsp_poly: np.ndarray,
+):
+    twopi = 2 * np.pi
+    elevation_model = input_dict["elevation_model"]
+
+    spw_info = data_dict["spw_info"]
+    selected_spws = spw_info["selected_spw_ids"]
+    ant_el = data_dict["antenna_elevations"]
+    ref_time = data_dict["ref_time"]
+    full_times = data_dict["time"]
+    i_reftime = np.where(np.abs(full_times - 0) < 1e-16)[0][0]
+    ant_phases = data_dict["phase"][:, i_ant, :, :]
+    ant_phase_flags = data_dict["phase_flag"][:, i_ant, :, :]
+    n_spw = ant_phases.shape[1]
+    n_pol = ant_phases.shape[2]
+    out_phase = np.zeros([n_spw, n_pol])
+    for i_spw in range(n_spw):
+        frequency = spw_info["rep_freqs"][selected_spws[i_spw]]
+        # VVV when units are clear this factor should be corrected.
+        dsp_fac = 1.0
+        for i_pol in range(n_pol):
+            if ant_phase_flags[i_reftime, i_spw, i_pol]:
+                # phase at reftime is flagged
+                i_time = None
+                for j_time in range(full_times.shape[0]):
+                    if not ant_phase_flags[j_time, i_spw, i_pol]:
+                        i_time = j_time
+                        break
+                if i_time is None:
+                    out_phase[i_spw, i_pol] = np.nan
+                else:
+                    delta_t = full_times[i_time] - ref_time
+                    phase_at_ref = ant_phases[i_time, i_spw, i_pol]
+                    el_fac = elevation_model(ant_el[i_time, i_ant])
+                    for i_order in range(max_poly_order + 1):
+                        phase_at_ref += (
+                            clk_poly[i_order]
+                            + atm_poly[i_order] * el_fac
+                            + dsp_poly[i_order] * el_fac * dsp_fac
+                        ) * (delta_t**i_order * twopi * frequency)
+                    out_phase[i_spw, i_pol] = phase_at_ref
+
+            else:
+                out_phase[i_spw, i_pol] = ant_phases[i_reftime, i_spw, i_pol]
+
+    # Phase wrapping to within two pi
+    out_phase = (out_phase + np.pi) % twopi - np.pi
+    return out_phase
+
+
 def _fit_delays_using_np_linalg(
     input_dict: dict,
     data_dict: dict,
@@ -829,6 +885,9 @@ def _fit_delays_using_np_linalg(
                 ant_clk_f_idx : ant_clk_f_idx + clk_poly_order + 1
             ]
 
+        phase_at_ref_time = _compute_phase_at_ref_time(
+            input_dict, data_dict, i_ant, atm_poly, clk_poly, dsp_poly
+        )
         ant_key = f"ant_{ant_info['name']}"
         result_dict[ant_key] = {
             "id": ant_id,
@@ -837,6 +896,7 @@ def _fit_delays_using_np_linalg(
             "clock_poly": clk_poly,
             "dispe_poly": dsp_poly,
             "index": i_ant,
+            "phase": phase_at_ref_time,
         }
 
     return result_dict
