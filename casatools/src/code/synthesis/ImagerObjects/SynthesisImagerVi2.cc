@@ -897,12 +897,12 @@ Bool SynthesisImagerVi2::defineImage(CountedPtr<SIImageStore> imstor,
                   
                   if((maxFreq != 0.0) || (minFreq != 0.0)) fracBW = 2*(maxFreq - minFreq)/(maxFreq + minFreq);
                   
-                  os << LogIO::NORMAL << " Fractional bandwidth used by briggsbwtaper (determined from image)" << fracBW <<  LogIO::POST;
+                  os << LogIO::NORMAL << "Fractional bandwidth used by briggsbwtaper (determined from image) " << fracBW <<  LogIO::POST;
                   
               }
           }
           else{
-             os << LogIO::NORMAL << " Fractional bandwidth used by briggsbwtaper (user provided)" << fracBW << LogIO::POST;
+             os << LogIO::NORMAL << "Fractional bandwidth used by briggsbwtaper (user provided)  " << fracBW << LogIO::POST;
           }
       }
       
