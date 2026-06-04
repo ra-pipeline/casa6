@@ -1118,7 +1118,7 @@ Note : This function is called within the 'scale' omp/pragma loop. Needs to be t
 
     }
   //findMaxAbsMask(vecWork_p[scale],vecScaleMasks_p[scale],maxScaleVal_p[scale],maxScalePos_p[scale]);
-  findMaxAbsMaskBox(vecWork_p[scale],vecScaleMasks_p[scale],blc_p,trc_p,maxScaleVal_p[scale],maxScalePos_p[scale]);
+  findMaxAbsMaskBox(vecWork_p[scale],vecScaleMasks_p[scale],IPosition(2,0,0),IPosition(2,nx_p-1,ny_p-1),maxScaleVal_p[scale],maxScalePos_p[scale]);
   
   /*
     
