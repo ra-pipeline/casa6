@@ -4289,10 +4289,14 @@ class test_widefield(testref_base):
           msname = self.msfile
           #msname = '/home/heron2/kgolap/TEST/WFIELD/vla_wideband_2ptg_w_squint.ms'
 
-          ##Doing IV now after mvc for stokes bug CAS-14454 has been  fixed 
+          ##Doing IV now after mvc for stokes bug CAS-14454 has been  fixed
+          tclean(vis=msname, imagename=self.img+'.awp2.nosquint',  imsize=2000, cell='1.6arcsec',field='', 
+                 specmode='mvc', deconvolver='mtmfs', nchan=-1,
+                 niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
+                 computepastep=360, pblimit=-0.1, pbcor=True, parallel=self.parallel)
           tclean(vis=msname, imagename=self.img+'.awp2',  imsize=2000, cell='1.6arcsec',field='', 
                  specmode='mvc', deconvolver='mtmfs', nchan=-1,
-                 niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=4, 
+                 niter=20, weighting='uniform', stokes="IV", phasecenter='J2000 00h07m0.0 50d0m0.000', gridder='awp2', wprojplanes=2, 
                  computepastep=15, pblimit=-0.1, pbcor=True, parallel=self.parallel)
           ## source peak after pbcor
           report=self.th.checkall(imgexist=[self.img+'.awp2.image.tt0'],
@@ -4302,7 +4306,14 @@ class test_widefield(testref_base):
                                        ###re-add alpha once mtmfs produces these for IV 
                                         #(self.img+'.awp2.alpha',0.0,[723,1446,0,0])], epsilon=0.1 )
           print(report)
-          self.assertTrue(self.check_final(report))    
+          ###squint test V value is higher when no squint correction is done. 
+          report2=self.th.checkall(
+                                  imgval=[(self.img+'.awp2.image.tt0.pbcor',-0.0014,[723,1446,1,0]),
+                                        (self.img+'.awp2.nosquint.image.tt0.pbcor',-0.0099,[723,1446,1,0])],
+                                      epsilon=0.1)
+          print(report2)
+          self.assertTrue(self.check_final(report))
+          self.assertTrue(self.check_final(report2))
      
      @unittest.skipIf((not testref_base.isGPUEnabled()) or ParallelTaskHelper.isMPIEnabled(), "Not Correct GPU or MPI is not compatible with hpg ")
      def test_widefield_awphpg_mfs(self):
