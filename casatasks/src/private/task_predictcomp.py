@@ -6,7 +6,6 @@ from casatasks import casalog
 from .setjy_helper import testerrs
 from . import solar_system_setjy as SSSetjy
 from casatasks.private.predictcomp_helper import *
-from casatasks.private.predictcomp_helper import *
 from casatasks.private.plotcomp import plotcomp
 
 _qa = quanta( )
