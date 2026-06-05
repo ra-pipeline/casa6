@@ -121,8 +121,9 @@ public:
   // Update the dirty image only (equiv of setDirty + makeDirtyScales)
   void update(const casacore::Matrix<casacore::Float> & dirty);
   
-  //subtract the beam and add modek components
-  void subtractBeam(casacore::Matrix<casacore::Float> &map, casacore::Matrix<casacore::Float> &beam, casacore::IPosition blc, casacore::IPosition trc, casacore::IPosition blcbeam, casacore::IPosition trcbeam, casacore::Float factor, casacore::Bool add);
+  //helpers for adding and combining images
+  void addScaledBox(casacore::Matrix<casacore::Float> &target, const casacore::Matrix<casacore::Float> &source, casacore::IPosition blcTarget, casacore::IPosition trcTarget, casacore::IPosition blcSource, casacore::IPosition trcSource, casacore::Float factor);
+  void linearCombination(casacore::Matrix<casacore::Float> &out, const casacore::Matrix<casacore::Float> &a, casacore::Float alpha, const casacore::Matrix<casacore::Float> &b, casacore::Float beta);
 
   //change the psf
   //don't forget to redo the setscales or run makePsfScales,

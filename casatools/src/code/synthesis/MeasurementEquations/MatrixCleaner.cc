@@ -690,7 +690,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
     // Now do the addition of this scale to the model image....
     //modelSub += scaleFactor*scaleSub;
     
-    subtractBeam(model, itsScales[optimumScale], blc, trc, blcPsf, trcPsf, scaleFactor, true); 
+    addScaledBox(model, itsScales[optimumScale], blc, trc, blcPsf, trcPsf, scaleFactor);
 
     #pragma omp parallel default(shared) private(scale) num_threads(nth)
     {
@@ -702,7 +702,7 @@ Int MatrixCleaner::clean(Matrix<Float>& model,
 	//Matrix<Float> psfSub=(itsPsfConvScales[index(scale,optimumScale)])(blcPsf, trcPsf);
 	//dirtySub -= scaleFactor*psfSub;
 	
-	subtractBeam(itsDirtyConvScales[scale], itsPsfConvScales[index(scale,optimumScale)], blc, trc, blcPsf, trcPsf, scaleFactor, false);  
+	addScaledBox(itsDirtyConvScales[scale], itsPsfConvScales[index(scale,optimumScale)], blc, trc, blcPsf, trcPsf, -scaleFactor);
 	    
       }
     }//End parallel
@@ -880,41 +880,67 @@ Bool MatrixCleaner::findMaxAbsMaskBox(const Matrix<Float>& lattice,
   return true;
 }
 
-
-void MatrixCleaner::subtractBeam(Matrix<Float> &map, Matrix<Float> &beam, IPosition blc, IPosition trc, IPosition blcbeam, IPosition trcbeam, Float factor, Bool add)
+void MatrixCleaner::addScaledBox(Matrix<Float>& target,const Matrix<Float>& source,IPosition blcTarget,IPosition trcTarget,IPosition blcSource,IPosition trcSource,Float factor)
 {
-  const Int nxMap  = map.shape()(0);
-  const Int nxBeam = beam.shape()(0);
-  const Int nyBeam = beam.shape()(1);
+#ifndef NDEBUG
+  AlwaysAssert(
+      (trcTarget(0) - blcTarget(0)) ==
+      (trcSource(0) - blcSource(0)),
+      AipsError);
 
-  Float* mapData = map.data();
-  const Float* beamData = beam.data();
+  AlwaysAssert(
+      (trcTarget(1) - blcTarget(1)) ==
+      (trcSource(1) - blcSource(1)),
+      AipsError);
+#endif
 
-  const Float sgn = add ? factor : -factor;
+  const Int nxTarget = target.shape()(0);
+  const Int nxSource = source.shape()(0);
 
-  const Int x0 = blc(0);
-  const Int y0 = blc(1);
-  const Int x1 = trc(0);
-  const Int y1 = trc(1);
+  Float* targetData = target.data();
+  const Float* sourceData = source.data();
 
-  const Int bx0 = blcbeam(0);
-  const Int by0 = blcbeam(1);
+  const Int x0 = blcTarget(0);
+  const Int y0 = blcTarget(1);
+  const Int x1 = trcTarget(0);
+  const Int y1 = trcTarget(1);
+
+  const Int sx0 = blcSource(0);
+  const Int sy0 = blcSource(1);
 
   for (Int y = y0; y <= y1; ++y) {
     const Int dy = y - y0;
-    const Int mapOffset = y * nxMap;
 
-    Int by = by0 + dy;
-
-    const Int beamOffset = by * nxBeam;
+    const Int targetOffset = y * nxTarget;
+    const Int sourceOffset = (sy0 + dy) * nxSource;
 
     for (Int x = x0; x <= x1; ++x) {
       const Int dx = x - x0;
 
-      Int bx = bx0 + dx;
-
-      mapData[mapOffset + x] += sgn * beamData[beamOffset + bx];
+      targetData[targetOffset + x] +=
+          factor * sourceData[sourceOffset + sx0 + dx];
     }
+  }
+}
+
+void MatrixCleaner::linearCombination(Matrix<Float>& out,
+                                      const Matrix<Float>& a,
+                                      Float alpha,
+                                      const Matrix<Float>& b,
+                                      Float beta)
+{
+  AlwaysAssert(a.shape() == b.shape(), AipsError);
+
+  out.resize(a.shape());
+
+  const Int n = a.nelements();
+
+  Float* outData = out.data();
+  const Float* aData = a.data();
+  const Float* bData = b.data();
+
+  for (Int k = 0; k < n; ++k) {
+    outData[k] = alpha * aData[k] + beta * bData[k];
   }
 }
 

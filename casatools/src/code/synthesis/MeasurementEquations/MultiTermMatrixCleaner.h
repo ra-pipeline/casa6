@@ -112,8 +112,8 @@ private:
   using MatrixCleaner::findMaxAbsMask;
   using MatrixCleaner::findMaxAbsBox;
   using MatrixCleaner::findMaxAbsMaskBox;
-  using MatrixCleaner::subtractBeam;
-  using MatrixCleaner::makeScale;
+  using MatrixCleaner::addScaledBox;
+  using MatrixCleaner::linearCombination;
   //  using MatrixCleaner::addTo;
   using MatrixCleaner::makeBoxesSameSize;
   using MatrixCleaner::validatePsf;

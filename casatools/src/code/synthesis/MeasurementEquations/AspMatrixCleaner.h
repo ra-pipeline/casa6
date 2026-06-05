@@ -108,7 +108,7 @@ private:
   using MatrixCleaner::findMaxAbsMask;
   using MatrixCleaner::findMaxAbsBox;
   using MatrixCleaner::findMaxAbsMaskBox;
-  using MatrixCleaner::subtractBeam;
+  using MatrixCleaner::addScaledBox;
   using MatrixCleaner::itsGain;
   using MatrixCleaner::itsMaxNiter;
   using MatrixCleaner::itsThreshold;
