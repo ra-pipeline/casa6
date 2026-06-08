@@ -1,5 +1,4 @@
 import numpy as np
-from pandas.tseries import frequencies
 from scipy.optimize import least_squares
 from numpy.linalg import lstsq
 
