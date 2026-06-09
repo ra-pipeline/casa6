@@ -286,7 +286,7 @@ def _parse_antennas(ant_names: np.ndarray, user_antenna: str):
     """
     Parse user input for antenna selection
     :param ant_names: Antenna names
-    :param user_antenna: User antena selection
+    :param user_antenna: User antenna selection
     :return: Array with IDs of the selected antennas
     """
     ant_ids = np.arange(ant_names.shape[0])
@@ -798,7 +798,7 @@ def _fill_system_line_no_dispersion(
     _: float,  # Dummy parameter for interface compatibility
 ):
     """
-    Fill the elements in a row of the matrix used to solve for the atmospehic zenith delay and clock for an antenna
+    Fill the elements in a row of the matrix used to solve for the atmospheric zenith delay and clock for an antenna
     :param line_len: Number of elements in a row
     :param line_time: Row time
     :param ant_atm_f_idx: Index of the first element of the polynomial used to describe the time evolution of the atmospheric zenith delay for this antenna
