@@ -1,7 +1,11 @@
 <casaxml xsi:schemaLocation="http://casa.nrao.edu/schema/casa.xsd       file:///opt/casa/code/xmlcasa/xml/casa.xsd" xmlns="http://casa.nrao.edu/schema/psetTypes.html" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
     <task type="function" name="zenithdelaycal" category="calibration">
-        <shortdescription>Zenith Delay Calibration</shortdescription>
+	    <shortdescription>Estimate atmospheric zenith delay and clock error</shortdescription>
+	    <description>
+		Given a calibration table with delays, this task separates the contribution from the atmosphere and the clock using the model:
+		    Delay = Clock(t) + Atmo(t) * Airmass(elevation)
+	    </description>
         <input>
             <param type="path" name="vis" mustexist="true">
                 <shortdescription>Name of input visibility file (MS)</shortdescription>
@@ -10,92 +14,93 @@
             </param>
             <param type="string" name="caltable" mustexist="true">
                 <shortdescription>Output calibration table</shortdescription>
-                <description>Desc</description>
+                <description>Output calibration table</description>
                 <value/>
             </param>
             <param type="string" name="refant" mustexist="true">
-                <shortdescription>short desc1</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Reference antenna name</shortdescription>
+                <description>Reference antenna name</description>
                 <value/>
             </param>
             <param type="path" name="mbdtable" mustexist="false">
-                <shortdescription>short desc2</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Calibration table with multi band delays</shortdescription>
+                <description>Calibration table with multi band delays. Usually produced using fringefit with combine='spw'</description>
                 <value>none</value>
             </param>
             <param type="string" name="field" mustexist="false">
-                <shortdescription>short desc3</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Use multi band delays for these fields</shortdescription>
+                <description>Use multi band delays for these fields</description>
                 <value>none</value>
             </param>
             <param type="string" name="timerange" mustexist="false">
-                <shortdescription>short desc3</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Use multi band delays in this time range</shortdescription>
+                <description>Use multi band delays in this time range</description>
                 <value>none</value>
             </param>
             <param type="string" name="antenna" mustexist="false">
-                <shortdescription>short desc4</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Antenna selection</shortdescription>
+                <description>Antenna selection</description>
                 <value>none</value>
             </param>
             <param type="string" name="scan" mustexist="false">
-                <shortdescription>short desc5</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Use multi band delays for these scans</shortdescription>
+                <description>Use multi band delays for these scans</description>
                 <value>none</value>
             </param>
             <param type="string" name="spw" mustexist="false">
-                <shortdescription>short desc6</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Use multi band delays for these spectral windows</shortdescription>
+                <description>Use multi band delays for these spectral windows</description>
                 <value>none</value>
             </param>
             <param type="string" name="polarization" mustexist="false">
-                <shortdescription>short desc7</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Use multi band delays for these polarizations</shortdescription>
+                <description>Use multi band delays for these polarizations</description>
                 <value>all</value>
             </param>
             <param type="double" name="elevation_minimum" mustexist="false">
-                <shortdescription> short desc op</shortdescription>
-                <description>aaaa</description>
+                <shortdescription>Use multi band delays above this elevation (deg)</shortdescription>
+                <description>Use multi band delays above this elevation (deg)</description>
                 <value>10</value>
             </param>
             <param type="int" name="clock_polynomial_order" mustexist="false">
-                <shortdescription>short desc8</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Clock polynomial order</shortdescription>
+		<description>
+			Order of the polynomial used to describe the time evolution of the clock.
+			Must be between -1 and 2. -1 disables the clock fitting.
+		</description>
                 <value>0</value>
             </param>
             <param type="int" name="atmospheric_polynomial_order" mustexist="false">
-                <shortdescription>short desc9</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Atmospheric zenith delay polynomial order</shortdescription>
+		<description>
+			Order of the polynomial used to describe the time evolution of the athmospheric zenith delay.
+			Must be between -1 and 2. -1 disables the clock fitting.
+		</description>
                 <value>1</value>
             </param>
             <param type="int" name="dispersive_polynomial_order" mustexist="false">
-                <shortdescription>short desc9</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Dispersive delay polynomial order</shortdescription>
+		<description>
+			Order of the polynomial used to describe the time evolution of the dispersive delay.
+			Must be between -1 and 2. -1 disables the clock fitting.
+			Not yet implemented.
+		</description>
                 <value>-1</value>
             </param>
             <param type="string" name="atmospheric_delay_model" mustexist="false">
-                <shortdescription>short desc pq</shortdescription>
-                <description>DEsc</description>
+                <shortdescription>Airmass model</shortdescription>
+		<description>
+			Model used to describe the airmass.
+			Default: secant
+			Options: "secant"|"secant cubed"
+		</description>
                 <value>secant</value>
             </param>
-            <param type="string" name="loss" mustexist="false">
-                <shortdescription>short desc10</shortdescription>
-                <description>Desc</description>
-                <value>cauchy</value>
-            </param>
-            <param type="double" name="f_scale" mustexist="false">
-                <shortdescription>short desc11</shortdescription>
-                <description>Desc</description>
-                <value>0.1</value>
-            </param>
-            <param type="int" name="max_nfev" mustexist="false">
-                <shortdescription>short desc12</shortdescription>
-                <description>Desc</description>
-                <value>10000</value>
-            </param>
             <param type="bool" name="plot_delay_solution" mustexist="false">
-                <shortdescription>short desc13</shortdescription>
-                <description>Desc</description>
+                <shortdescription>Plot delay solutions</shortdescription>
+		<description>
+			Plot delay solutions to disk. It will generate one plot per antenna with the solutions as a function of time and elevation.
+		</description>
                 <value>False</value>
             </param>
         </input>
