@@ -80,7 +80,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     ntaylor_p(0),psfntaylor_p(0),nscales_p(0),nx_p(0),ny_p(0),totalIters_p(0),
     maxscaleindex_p(0), globalmaxpos_p(IPosition(0)),
     /*donePSF_p(false),*/donePSP_p(false),doneCONV_p(false),memoryMB_p(0),
-    adbg(false)
+    adbg(false),itsdimensionsareeven(true)
   { }
 
   /*
@@ -233,6 +233,17 @@ Bool MultiTermMatrixCleaner::buildImagePatches()
 
    /* Reconcile box sizes/locations with the image size */
    makeBoxesSameSize(blc_p,trc_p,blcPsf_p,trcPsf_p);
+   
+   if (itsdimensionsareeven == false){
+		blc_p = IPosition(globalmaxpos_p - psfsupport_p/2 + IPosition(2,1,1));
+	    trc_p = IPosition(globalmaxpos_p + psfsupport_p/2 - IPosition(2,1,1));
+	    LCBox::verify(blc_p, trc_p, inc, gip);
+	    
+	    blcPsf_p = IPosition(blc_p + psfpeak_p - globalmaxpos_p);
+		trcPsf_p = IPosition(trc_p + psfpeak_p - globalmaxpos_p - IPosition(2,2,2));
+		LCBox::verify(blcPsf_p, trcPsf_p, inc, psfsupport_p);
+		makeBoxesSameSize(blc_p,trc_p,blcPsf_p,trcPsf_p);
+    }
 
    //cout << "maxpos : " << globalmaxpos_p <<  "  blc : " << blc_p << " trc : " << trc_p << "  blcPsf : " << blcPsf_p << " trcPsf : " << trcPsf_p << endl;
 
@@ -327,6 +338,7 @@ Int MultiTermMatrixCleaner::mtclean(Int maxniter, Float stopfraction, Float inpu
 
   /* Initialize some variables */  
 
+ itsdimensionsareeven = (nx_p == 2*(nx_p/2));
  maxniter_p = maxniter;
  stopfraction_p=  stopfraction;
  inputgain_p=inputgain;
