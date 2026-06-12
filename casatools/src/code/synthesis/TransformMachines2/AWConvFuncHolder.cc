@@ -465,10 +465,11 @@ void AWConvFuncHolder::getConvFuncs(Vector<Int> &polMap, Vector<Int> &chanMap,
                                     Vector<Int> &rowMap,
                                     Array<Complex> &convFunc,
                                     Array<Complex> &wgtConvFunc,
+                                    Vector<Int> &planeSupports,
                                     const vi::VisBuffer2 &vb,
                                     const Matrix<Double> &rotuvw,
                                     const Vector<Double> & interpFreqs,
-                                    const Bool predictMode, 
+                                    const Bool predictMode,
                                     const bool ispsf) {
 
   Vector<Int> cmap;
@@ -510,6 +511,12 @@ void AWConvFuncHolder::getConvFuncs(Vector<Int> &polMap, Vector<Int> &chanMap,
     }
   }
   //cerr << "#####rmapused " << rmapused << endl;
+  // Per-plane supports of the compacted output cube, in the same order as
+  // its 5th axis.  convSupport_p is indexed by holder row (w x PA); the
+  // output planes are the subset abs(rmapused[r]).
+  planeSupports.resize(rmapused.size());
+  for (uint r = 0; r < rmapused.size(); ++r)
+    planeSupports[r] = convSupport_p[abs(rmapused[r])];
   IPosition shp(5, convFunc_p.shape()[0], convFunc_p.shape()[1],
                 pmapused.size(), cmapused.size(), rmapused.size());
   polMap.resize(pmap.shape());
