@@ -110,6 +110,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     //Makes the combination of wvals along A terms freqScale
     //return shapes of convFunc as [convSize, convSize, 4, len(freq), len(Wvals)]
+    //return shape of wtconv as [convSize, convSize, 4, len(freq)] (W-independent, CAS-14527)
     //returned matrix support is of shape [len(freq], len(wVals)]
     void makeAWConvFunc(casacore::Array<casacore::Complex>& convFunc, 
                        casacore::Array<casacore::Complex>& wtconv,

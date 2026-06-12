@@ -2528,20 +2528,18 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
         }
       }
     }
-	//For now we will copy the weightConvFunc to all W's just to keep indexing the same
-	wtconv.resize(convFunc.shape());
-	wtconv.set(0.0);
-	ArrayIterator<Complex>itw(wtconv, IPosition(4,0,1,2,3));
-	newNx=wtconv.shape()[0];
+	// Weight CF is W-independent: pbWFT is A*conj(A) with no W-term ever applied
+	// (the W-function multiply acts only on the data CF aPBplane).  Store it as a
+	// 4D array [newNx, newNx, 4, nfreq] instead of replicating it identically across
+	// all nw W-planes.  Saves a factor of nw in weight CF memory.  Downstream
+	// AWConvFuncHolder maps the W axis to a single per-PA slot (see CAS-14527).
+	newNx=convFunc.shape()[0];
 	Int nx=pbWFT.shape()[0];
-	itw.origin();
+	wtconv.resize(IPosition(4, newNx, newNx, 4, nfreq));
+	wtconv.set(0.0);
 	IPosition blcw(4, (newNx-nx)/2, (newNx-nx)/2, 0, 0);
 	IPosition trcw(4, (newNx+nx)/2-1, (newNx+nx)/2-1, 3, nfreq-1);
-	for (int k=0; k < nw; ++k){
-		//cerr <<  "@@@ w " <<  k <<  " shape " << itw.array()(blcw,trcw).shape() <<  "  " << pbWFT.shape() <<  endl; 
-		itw.array()(blcw,trcw)=pbWFT;
-		itw.next();
-	}
+	wtconv(blcw, trcw)=pbWFT;
 	//cerr << "AFTER convshape "<< convFunc.shape() << " support " << awsupport << endl;
 	//cerr <<  "wtconv " <<  max(wtconv) <<  "   " << min(wtconv) <<  endl;
 	////TESTOO
