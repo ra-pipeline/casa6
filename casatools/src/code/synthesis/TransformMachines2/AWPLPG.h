@@ -58,7 +58,11 @@ public:
 
 
   // Put coherence to grid by gridding.
-  //virtual void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false, FTMachine::Type type=FTMachine::OBSERVED);
+  // Overrides MosaicFT::put to use the per-plane-support gridder kernels
+  // (sectgmosd3/gmoswgtd2): each visibility row convolves only over the
+  // support of its own W/PA plane instead of max(support) over all planes
+  // (CAS-14527).
+  virtual void put(const vi::VisBuffer2& vb, casacore::Int row=-1, casacore::Bool dopsf=false, FTMachine::Type type=FTMachine::OBSERVED);
 
   //virtual void gridImgWeights(const vi::VisBuffer2& vb);
   

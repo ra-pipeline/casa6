@@ -89,12 +89,15 @@ class AWConvFuncHolder{
 
  
   // This function will return a subset of the convFuncs, i.e those used in this
-  // vb 
+  // vb.  planeSupports is filled with the support of each plane of the
+  // returned convFunc (same ordering as its 5th axis, i.e. as indexed by
+  // rowMap) so per-plane-support gridders (sectgmosd3/gmoswgtd2) can be used.
   void getConvFuncs(casacore::Vector<casacore::Int> &polMap,
                     casacore::Vector<casacore::Int> &chanMap,
                     casacore::Vector<casacore::Int> &rowMap,
                     casacore::Array<casacore::Complex>& convFunc,
                     casacore::Array<casacore::Complex>& wgtConvFunc,
+                    casacore::Vector<casacore::Int> &planeSupports,
                     const vi::VisBuffer2 &vb,
                     const casacore::Matrix<casacore::Double> &rotuvw,
                     const casacore::Vector<casacore::Double>& interpFreqs,

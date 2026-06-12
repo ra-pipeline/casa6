@@ -598,9 +598,8 @@ C same as gmoswgtd except with varying support
 
       real :: norm
       real ::  wt
-      complex :: cfunc(convsize, convsize)
       logical :: onmosgrid
-      
+
       integer :: iloc(2)
       integer :: iiloc(2)
       integer, intent(in) ::  rbeg, rend
@@ -643,14 +642,13 @@ C     at the phase center. We will want to normalize
 C     the final image by this term.
                            norm=0.0
 C     write(*,*)off
-               cfunc=convweight(:,:,aconvpol, aconvchan, aconvplane)
                            do iy=msupporty, psupporty
                                  do ix=msupportx, psupportx
-                                   
+
                                        xind2=sampling*ix+(convsize)/2+1
                                        yind2=sampling*iy+(convsize)/2+1
-                                       cwt=cfunc(xind2, 
-     $                                      yind2)
+                                       cwt=convweight(xind2, yind2,
+     $                                  aconvpol, aconvchan, aconvplane)
                                        
                                        iiloc(1)=nx/2+1+ix
                                        iiloc(2)=ny/2+1+iy
@@ -1065,7 +1063,6 @@ C   Same as sectgmosd2 except for varrying support across rows
      $     nconvchan,  nconvplane)
       integer, intent(in) :: supports(nconvplane)
       complex :: cwt
-      complex :: cfunc(convsize, convsize)
       integer :: support
       real :: norm
       real ::  wt
@@ -1112,10 +1109,9 @@ C     rotate but we do want to reproject uvw
                               nvalue=weight(ichan,irow)*
      $                  (values(ipol,ichan,irow)*phasor(ichan, irow))
                            end if
-                          
-                 cfunc=convfunc(:,:, aconvpol, aconvchan, aconvplane)
+
 C     norm will be the value we would get for the peak
-C     at the phase center. We will want to normalize 
+C     at the phase center. We will want to normalize
 C     the final image by this term.
                            norm=0.0
                            do iy=msupporty, psupporty
@@ -1126,7 +1122,8 @@ C     the final image by this term.
                                     iloc(1)=(sampling*ix)+
      $                                   off(1, ichan, irow)
                                     xind=iloc(1)+(convsize)/2+1
-                                    cwt=cfunc(xind, yind)
+                                    cwt=convfunc(xind, yind,
+     $                                aconvpol, aconvchan, aconvplane)
                                     if(doconj) cwt=conjg(cwt)
 C                          write(*,*) support, iloc
 C      write(*,*) loc(1, ichan, irow)+ix,loc(2, ichan, irow)+iy,xind,yind

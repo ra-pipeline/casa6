@@ -37,8 +37,12 @@
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
+#include <casacore/casa/Containers/Block.h>
+#include <casacore/casa/OS/Timer.h>
 
-
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 namespace refim {//# namespace for wstatimaging refactor
@@ -258,15 +262,18 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
     } */  
 
 
-    awConvs_p->getConvFuncs(convPolMap_p,  convChanMap_p,  convRowMap_p, convFunc,  
-                             weightConvFunc_p, vb, rotuvw, interpVisFreq_p, toVis_p, ispsf);
+    // convSupportPlanes_p is filled with the per-plane supports of the
+    // compacted convFunc returned here (ordered as its 5th axis, the axis
+    // convRowMap_p indexes) — required by the per-plane-support gridder
+    // kernels (sectgmosd3/gmoswgtd2) used in AWPLPG::put.
+    awConvs_p->getConvFuncs(convPolMap_p,  convChanMap_p,  convRowMap_p, convFunc,
+                             weightConvFunc_p, convSupportPlanes_p, vb, rotuvw,
+                             interpVisFreq_p, toVis_p, ispsf);
 
     //double time1=omp_get_wtime();
     //cerr << " assign time " << time1-time0 << endl;
     convSizePlanes_p.resize();
     convSizePlanes_p = awConvs_p->getConvSizes();
-    convSupportPlanes_p.resize();
-    convSupportPlanes_p = awConvs_p->getConvSupports();
 
     //awConvs_p->getConvIndices(convPolMap_p,  convChanMap_p,  convRowMap_p,  vb, rotuvw);
     //cerr <<  "min max convrowmap " <<  min(convRowMap_p) <<  "  " <<  max(convRowMap_p) <<  " supp " <<   max(convSupportPlanes_p) <<  " csize " << max(convSizePlanes_p) <<  " convchanmap "<< min(convChanMap_p) <<  "    " << max(convChanMap_p) << " convsamp " << convSampling << endl;
@@ -396,54 +403,56 @@ extern "C" {
 
 
   //===================================================
-/*  void AWPLPG::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
+  // Gridding with per-plane CF support (CAS-14527).
+  //
+  // This mirrors MosaicFT::put except that the Fortran kernels are
+  // sectgmosd3/gmoswgtd2, which take a support *per CF plane*
+  // (convSupportPlanes_p, aligned with convRowMap_p by findConvFunction)
+  // instead of a single scalar max(support) over all planes.  With
+  // quadratically-spaced w-values most rows use a low-w plane whose support
+  // is far smaller than the largest W-kernel's, so the scalar-support loop
+  // wastes the difference multiplying by negligible kernel tails.
+  void AWPLPG::put(const vi::VisBuffer2& vb, Int row, Bool dopsf,
 		   FTMachine::Type type)
 {
+  if(!useDoubleGrid_p){
+    // Per-plane-support kernels exist only for the double-precision grid;
+    // AWPLPG always sets useDoubleGrid_p=True in its constructor, so this is
+    // a safety net only.
+    MosaicFT::put(vb, row, dopsf, type);
+    return;
+  }
 
-
-  
-  
   Timer tim;
   tim.mark();
- 
-  matchChannel(vb);
- 
 
-  //cerr << "CHANMAP " << chanMap << endl;
+  matchChannel(vb);
+
   //No point in reading data if its not matching in frequency
   if(max(chanMap)==-1)
     return;
 
-  //const Matrix<Float> *imagingweight;
-  //imagingweight=&(vb.imagingWeight());
   Matrix<Float> imagingweight;
   getImagingWeight(imagingweight, vb);
 
   if(dopsf) type=FTMachine::PSF;
 
   Cube<Complex> data;
-  //Fortran gridder need the flag as ints 
+  //Fortran gridder need the flag as ints
   Cube<Int> flags;
   Matrix<Float> elWeight;
   interpolateFrequencyTogrid(vb, imagingweight,data, flags, elWeight, type);
-  
- 
 
   Bool iswgtCopy;
   const Float *wgtStorage;
   wgtStorage=elWeight.getStorage(iswgtCopy);
 
-
-  
-
   Bool isCopy;
   const Complex *datStorage=0;
 
-  // cerr << "dopsf " << dopsf << " isWeightCopy " << iswgtCopy << "  " << wgtStorage<< endl;
   if(!dopsf)
     datStorage=data.getStorage(isCopy);
-    
-  
+
   // If row is -1 then we pass through all rows
   Int startRow, endRow, nRow;
   if (row==-1) {
@@ -455,36 +464,28 @@ extern "C" {
     startRow=row;
     endRow=row;
   }
-  
+
   // Get the uvws in a form that Fortran can use and do that
-  // necessary phase rotation. 
+  // necessary phase rotation.
   Matrix<Double> uvw(negateUV(vb));
   Vector<Double> dphase(vb.nRows());
   dphase=0.0;
- 
+
   doUVWRotation_p=true;
   girarUVW(uvw, dphase, vb);
   refocus(uvw, vb.antenna1(), vb.antenna2(), dphase, vb);
   // This needs to be after the interp to get the interpolated channels
   //Also has to be after rotateuvw in case tracking is on
-  findConvFunction(*image, vb);
-  //cerr << "Put convsup " << convSupport << " max min convFunc " << max(convFunc) << "   " << min(convFunc) << "  "  << max(weightConvFunc_p) << min(weightConvFunc_p)  << "SHP " << convFunc.shape() << "   " << weightConvFunc_p.shape() << endl;
-  //cerr << "convRowMap " << convRowMap_p  << " " << convChanMap_p << "  " << convPolMap_p << endl; 
+  findConvFunction(*image, vb, uvw, dopsf);
+
   //nothing to grid here as the pointing resulted in a zero support convfunc
   if(convSupport <= 0)
     return;
-  
-  // Get the pointing positions. This can easily consume a lot 
-  // of time thus we are for now assuming a field per 
-  // vb chunk...need to change that accordingly if we start using
-  // multiple pointings per vb.
-  //Warning 
 
   // Take care of translation of Bools to Integer
   Int idopsf=0;
   if(dopsf) idopsf=1;
-  
-  
+
   Vector<Int> rowFlags(vb.nRows());
   rowFlags=0;
   rowFlags(vb.flagRow())=true;
@@ -493,28 +494,15 @@ extern "C" {
       if(vb.antenna1()(rownr)==vb.antenna2()(rownr)) rowFlags(rownr)=1;
     }
   }
-  
-  
 
-  //cerr << "convSamp " << convSampling << " convsupp " << convSupport << " consize " << convSize << " convFunc " << convFunc.shape() << endl;
-  //TESTOO
-
-  //TESTOO
-  
-  //Tell the gridder to grid the weights too ...need to do that once only
-  //Int doWeightGridding=1;
-  //if(doneWeightImage_p)
-  //  doWeightGridding=-1;
   Bool del;
-  //    IPosition s(flags.shape());
   const IPosition& fs=flags.shape();
-  //cerr << "flags shape " << fs << endl;
   std::vector<Int>s(fs.begin(), fs.end());
   Int nvp=s[0];
   Int nvc=s[1];
   Int nvisrow=s[2];
   Int csamp=convSampling;
-  Bool uvwcopy; 
+  Bool uvwcopy;
   const Double *uvwstor=uvw.getStorage(uvwcopy);
   Bool gridcopy;
   Bool convcopy;
@@ -543,40 +531,33 @@ extern "C" {
   if(numthreads_p >0){
     nth=min(numthreads_p, omp_get_max_threads());
   }
-  else{   
+  else{
     nth= omp_get_max_threads();
   }
-  //nth=min(4,nth);
 #endif
   Double cinv=Double(1.0)/C::c;
- 
+
   Int dow=0;
-#pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvc, scalestor, offsetstor, csamp, phasorstor, uvwstor, locstor, offstor, dpstor, dow, cinv) shared(startRow, endRow) num_threads(nth)  
+#pragma omp parallel default(none) private(irow) firstprivate(visfreqstor, nvc, scalestor, offsetstor, csamp, phasorstor, uvwstor, locstor, offstor, dpstor, dow, cinv) shared(startRow, endRow) num_threads(nth)
 {
 #pragma omp for
   for (irow=startRow; irow<=endRow;irow++){
- 
     locuvw(uvwstor, dpstor, visfreqstor, &nvc, scalestor, offsetstor, &csamp, locstor, offstor, phasorstor, &irow, &dow, &cinv);
-  }  
+  }
 
  }//end pragma parallel
 
-
- 
  timemass_p +=tim.real();
  Int  ixsub, iysub, icounter;
  ixsub=1;
  iysub=1;
-  //////@@@@@@@@@@@@@DEBUGGING
-  //nth=1;
-  ////////@@@@@@@@@@@@@
   if (nth >3){
     ixsub=8;
-    iysub=8; 
+    iysub=8;
   }
   else if(nth >1){
      ixsub=2;
-     iysub=2; 
+     iysub=2;
   }
   Int rbeg=startRow+1;
   Int rend=endRow+1;
@@ -588,8 +569,7 @@ extern "C" {
     sumwgt[icounter].set(0.0);
     swgtptr[icounter]=sumwgt[icounter].getStorage(swgtdel(icounter));
   }
-  //cerr << "done thread " << doneThreadPartition_p << "  " << ixsub*iysub << endl;
-   if(doneThreadPartition_p < 0){
+  if(doneThreadPartition_p < 0){
     xsect_p.resize(ixsub*iysub);
     ysect_p.resize(ixsub*iysub);
     nxsect_p.resize(ixsub*iysub);
@@ -598,12 +578,11 @@ extern "C" {
       findGridSector(nx, ny, ixsub, iysub, 0, 0, icounter, xsect_p(icounter), ysect_p(icounter), nxsect_p(icounter), nysect_p(icounter), true);
     }
   }
-   Vector<Int> xsect, ysect, nxsect, nysect;
-   xsect=xsect_p; ysect=ysect_p; nxsect=nxsect_p; nysect=nysect_p;
-   //cerr << xsect.shape() << "  " << xsect << endl;
+  Vector<Int> xsect, ysect, nxsect, nysect;
+  xsect=xsect_p; ysect=ysect_p; nxsect=nxsect_p; nysect=nysect_p;
   const Int* pmapstor=polMap.getStorage(del);
   const Int* cmapstor=chanMap.getStorage(del);
-// Dummy sumwt for gridweight part
+  // Dummy sumwt for gridweight part
   Matrix<Double> dumSumWeight(npol, nchan);
   dumSumWeight=sumWeight;
   Bool isDSWC;
@@ -615,29 +594,27 @@ extern "C" {
   Int csize=convSize;
   const Int * flagstor=flags.getStorage(del);
   const Int * rowflagstor=rowFlags.getStorage(del);
+  // Per-plane CF supports, aligned with the planes of convFunc (the array
+  // convRowMap_p indexes); filled by findConvFunction via getConvFuncs.
   const Int *convsupportstor=convSupportPlanes_p.getStorage(del);
   const Int *convrowmapstor=convRowMap_p.getStorage(del);
   const Int *convchanmapstor=convChanMap_p.getStorage(del);
   const Int *convpolmapstor=convPolMap_p.getStorage(del);
-  ///
 
-  
   ////////
-  tim.mark(); 
+  tim.mark();
 
-  //  if(useDoubleGrid_p) { //always using double prec here 
   {
     DComplex *gridstor=griddedData2.getStorage(gridcopy);
-    
-#pragma omp parallel default(none) private(icounter, del) firstprivate(idopsf,  datStorage, wgtStorage, flagstor, rowflagstor, convstor, wconvstor, pmapstor, cmapstor, gridstor,  convsupportstor, nxp, nyp, np, nc,ixsub, iysub, rend, rbeg, csamp, csize, nvp, nvc, nvisrow, phasorstor, locstor, offstor, convrowmapstor, convchanmapstor, convpolmapstor, nPolConv, nChanConv, nConvFunc,xsect, ysect, nxsect, nysect) shared(swgtptr) 
-    {   
-#pragma omp for schedule(dynamic)      
+
+#pragma omp parallel default(none) private(icounter, del) firstprivate(idopsf, datStorage, wgtStorage, flagstor, rowflagstor, convstor, wconvstor, pmapstor, cmapstor, gridstor, convsupportstor, nxp, nyp, np, nc,ixsub, iysub, rend, rbeg, csamp, csize, nvp, nvc, nvisrow, phasorstor, locstor, offstor, convrowmapstor, convchanmapstor, convpolmapstor, nPolConv, nChanConv, nConvFunc,xsect, ysect, nxsect, nysect) shared(swgtptr)
+    {
+#pragma omp for schedule(dynamic)
     for(icounter=0; icounter < ixsub*iysub; ++icounter){
       Int x0=xsect(icounter);
       Int y0=ysect(icounter);
       Int nxsub=nxsect(icounter);
       Int nysub=nysect(icounter);
-      
 
     sectgmosd3(datStorage,
 	   &nvp,
@@ -652,7 +629,7 @@ extern "C" {
 	   &nyp,
 	   &np,
 	   &nc,
-	   convsupportstor, 
+	   convsupportstor,
 	   &csize,
 	   &csamp,
 	   convstor,
@@ -671,46 +648,37 @@ extern "C" {
     for (icounter=0; icounter < ixsub*iysub; ++icounter){
       sumwgt[icounter].putStorage(swgtptr[icounter],swgtdel[icounter]);
       sumWeight=sumWeight+sumwgt[icounter];
-    }    
+    }
 
-    //cerr << "SUMWEIG " << sumWeight << endl;
     griddedData2.putStorage(gridstor, gridcopy);
     if(dopsf && (nth >4))
       tweakGridSector(nx, ny, ixsub, iysub);
     timegrid_p+=tim.real();
     tim.mark();
     if(!doneWeightImage_p){
-      //This can be parallelized by making copy of the central part of the griddedWeight
-      //and adding it after dooing the gridding
       DComplex *gridwgtstor=griddedWeight2.getStorage(weightcopy);
-      gmoswgtd2(&nvp, &nvc,flagstor, rowflagstor, wgtStorage, &nvisrow, 
-	       &nxp, &nyp, &np, &nc, convsupportstor, &csize, &csamp, 
+      gmoswgtd2(&nvp, &nvc,flagstor, rowflagstor, wgtStorage, &nvisrow,
+	       &nxp, &nyp, &np, &nc, convsupportstor, &csize, &csamp,
 	       cmapstor, pmapstor,
-	       gridwgtstor, dsumwtstor, wconvstor, convrowmapstor, 
-	       convchanmapstor,  convpolmapstor, 
-	       &nConvFunc, &nChanConv, &nPolConv, &rbeg, 
+	       gridwgtstor, dsumwtstor, wconvstor, convrowmapstor,
+	       convchanmapstor,  convpolmapstor,
+	       &nConvFunc, &nChanConv, &nPolConv, &rbeg,
 	       &rend, locstor, offstor, phasorstor);
       griddedWeight2.putStorage(gridwgtstor, weightcopy);
-    
+
     }
     timemass_p+=tim.real();
   }
-
   convFunc.freeStorage(convstor, convcopy);
   weightConvFunc_p.freeStorage(wconvstor, wconvcopy);
   dumSumWeight.putStorage(dsumwtstor, isDSWC);
-  //cerr << "dumSumwe " << dumSumWeight << endl;
   uvw.freeStorage(uvwstor, uvwcopy);
   if(!dopsf)
     data.freeStorage(datStorage, isCopy);
 
   elWeight.freeStorage(wgtStorage,iswgtCopy);
-  
-
-
 
 }
-*/
 
 
 /*
