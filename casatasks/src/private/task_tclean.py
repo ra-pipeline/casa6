@@ -128,6 +128,7 @@ def tclean(
     nmajor,#=-1,
     fullsummary,#=False,
     majorcycle,#='CS'
+    cgrelaxation,#=1.0
 
     ##### (new) Mask parameters
     usemask,  # ='user',
@@ -597,6 +598,26 @@ def tclean(
             ## Do deconvolution and iterations
             if niter > 0:
                 if majorcycle=='CG':
+					
+                    #Read and check the relaxation first
+                    CG_relaxation = 1.0
+                    if isinstance(cgrelaxation, (int,float)):
+                        if cgrelaxation <= 1.0 and cgrelaxation >=0:
+                            CG_relaxation = cgrelaxation
+                        else:	
+                            casalog.post(
+                                "Relaxation outside of allowed parameter range, use 1 instead",
+                                "INFO3",
+                                "task_tclean",
+                                )
+                    else:
+                        casalog.post(
+                            "Relaxation parameter invlaid, use 1 instead",
+                            "INFO3",
+                            "task_tclean",
+                            )
+					
+					
                     #We need to read and write some images from disk
                     _ia = image()
                     t0 = time.time()
@@ -666,7 +687,7 @@ def tclean(
                         CG_Bpk = CG_residual_old - CG_residual + CG_beta * CG_Bpk
                         #alpha = (r_k^T z_k) / (p_k^T B p_k)
                         CG_denominator = numpy.sum(CG_Bpk.conj() * CG_pk, axis=(0, 1))
-                        CG_alpha = numpy.nan_to_num( CG_nominator/CG_denominator )
+                        CG_alpha = CG_relaxation * ( numpy.nan_to_num( CG_nominator/CG_denominator ) - 1.0 ) + 1.0
                         
                         #update the final model theta_k
                         CG_thetak = CG_alpha * CG_pk + CG_thetak

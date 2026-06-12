@@ -2183,6 +2183,19 @@ to use the correct direction in which the antenna is pointing with respect to th
               <value>CG</value>
       </allowed>
     </param>    
+    
+    
+        <param type="float" name="cgrelaxation">
+           <shortdescription>Relaxation of CG acceleration</shortdescription>
+
+<description> Only relevant if majorcycle = 'CG':
+				The stepsize will be relaxed by this parameter when running CG major loops. 
+				A larger value will lead to faster convergence, a smaller value will be more robust.
+				Values between 0 and 1 are allowed.
+</description>
+      <value type="float">0.5</value>
+    </param>    
+    
 
     <param type="string" name="usemask">
            <shortdescription>Type of mask(s) for deconvolution:  user, pb, or auto-multithresh</shortdescription>
