@@ -39,6 +39,7 @@
 #include <synthesis/TransformMachines2/PSTerm.h>
 #include <synthesis/TransformMachines2/WTerm.h>
 #include <synthesis/TransformMachines2/ATerm.h>
+#include <synthesis/Utilities/FFT2D.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/TempImage.h>
 #include <casacore/casa/Logging/LogIO.h>
@@ -233,11 +234,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Bool supportAndNormalizeAFunc(casacore::Int& sup, 
                                        casacore::Array<casacore::Complex>& conv,
                                        casacore::Array<casacore::Complex>& wtconv, const bool widefield=false);
-    //support returned is row is freq axis, col is w axis
-    //It will reduce the array XY size to match largest support found 
-    // aTermsup is just to make sure any support found is not smaller than support for
-    // just a Aterm conv
-    casacore::Bool supportResizeAWConv(casacore::Matrix<casacore::Int>& sup, casacore::Array<casacore::Complex>& conv, const casacore::Vector<casacore::Int>& aTermSup);
+    // Helpers for makeAWConvFunc's trim-before-fill CF construction
+    // (CAS-14527).  They replace the former supportResizeAWConv(), which
+    // measured supports and trimmed only after the full-size cube had been
+    // filled.
+    //
+    // Compute the A*W CF plane for w-index k at full resolution
+    // [newNx, newNx, 4, nfreq]: embed the W screen and the A-term, FFT,
+    // multiply, FFT back.
+    static void makeAWPlane(const casacore::Int k,
+                            const casacore::Cube<casacore::Complex>& wCon,
+                            const casacore::Array<casacore::Complex>& pbFT,
+                            const casacore::Int newNx, FFT2D& ftm,
+                            casacore::Array<casacore::Complex>& plane);
+    // Per-channel support of one full-resolution plane: pol-0 diagonal
+    // search against 1% of the w=0 per-channel peak (maxAbs), sqrt(2)
+    // radial inflation, floors at 5 and the A-term support.
+    static void findPlaneSupports(const casacore::Array<casacore::Complex>& plane,
+                                  const casacore::Vector<casacore::Float>& maxAbs,
+                                  const casacore::Vector<casacore::Int>& aTermSup,
+                                  casacore::Vector<casacore::Int>& sups);
+    // Crop the central [size,size] of a full-resolution plane into w-slot k
+    // of the 5D CF cube (size = cube.shape()[0]).
+    static void placePlaneInCube(const casacore::Array<casacore::Complex>& plane,
+                                 const casacore::Int k,
+                                 casacore::Array<casacore::Complex>& cube);
 
 	
 	

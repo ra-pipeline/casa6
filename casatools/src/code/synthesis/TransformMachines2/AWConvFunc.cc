@@ -2377,19 +2377,20 @@ void AWConvFunc::makeSmallAConvFunc(Array<Complex> &convFunc,
   // cerr << "Post Slicing MAX arr "<< max(wtConvFunc) << " min "<<
   // min(wtConvFunc) << endl; cerr << "@@@support " << max(asupport) << endl;
 }
-void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc, 
+void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
                        Array<Complex>& wtconv,
                        CoordinateSystem& csys,
-                       Matrix<Int>& awsupport, Int& npix, const Vector<Double>& freqlist, 
+                       Matrix<Int>& awsupport, Int& npix, const Vector<Double>& freqlist,
                        const Vector<Double>& wVals, const Bool dosquint, const Double& pa,
 					   const bool isSingleField){
-
+    LogIO log_l(LogOrigin("AWConvFunc2", "makeAWConvFunc[R&D]"));
 
 	Array<Complex> pbFT;
 	Array<Complex> pbWFT;
 	Vector<Int> aTsup;
 	Int nfreq = freqlist.nelements();
     Int nw = wVals.nelements();
+    log_l << "[AWP2-MEM] makeAWConvFunc: nw=" << nw << " wVals=" << wVals << LogIO::POST;
 	if(dosquint && nw >1){
           makeSmallAConvFunc(pbFT, pbWFT, csys, aTsup, npix, freqlist, 
                              pa);
@@ -2408,67 +2409,125 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
     WPConvFunc wpc;
     Cube<Complex> wCon;
     Vector<int> wTsup;
-    
+
     wpc.makeWConvFuncs(wCon, wTsup, csys, npix, wVals);
     // cerr << "AWC wcon shape "<< wCon.shape() << " pbFT " << pbFT.shape() << endl;
     Int newNx = max(wCon.shape()[0], pbFT.shape()[0]);
-    // Let's start with this size..we can reduce this later
-    convFunc.resize(IPosition(5, newNx, newNx, 4, nfreq, nw));
-    IPosition blcW(2, (newNx - wCon.shape()[0]) / 2,
-                   (newNx - wCon.shape()[1]) / 2);
-    IPosition trcW(2, (newNx + wCon.shape()[0]) / 2 - 1,
-                   (newNx + wCon.shape()[1]) / 2 - 1);
-    IPosition blcA(4, (newNx - pbFT.shape()[0]) / 2,
-                   (newNx - pbFT.shape()[1]) / 2, 0, 0);
-    IPosition trcA(4, (newNx + pbFT.shape()[0]) / 2 - 1,
-                   (newNx + pbFT.shape()[1]) / 2 - 1, 3, nfreq - 1);
+    //
+    // CAS-14527 : Trim-before-fill. the final cube is cropped to
+    // 2*max(per-plane support), typically several times smaller in linear
+    // size than newNx.  The original code allocated the full
+    // [newNx,newNx,4,nfreq,nw] cube, filled all planes, then trimmed —
+    // making the oversized cube the memory peak (25.75 GB = 94% of peak at
+    // nw=256, imsize=2048).  Instead: compute the w=0 plane (defines the
+    // per-channel peak and normalization sums the support search depends on)
+    // and the largest-w plane (bounds the support, which grows with |w|)
+    // first, allocate the cube at the trimmed size, and stream the remaining
+    // planes through a single full-resolution scratch plane, cropping on
+    // placement.  Per-plane FFTs, support searches and normalization are
+    // identical to the original supportResizeAWConv() flow.
+    //
     FFT2D ftm;
-    // IPosition blcOut(5, 0, 0, 0, 0, 0);
-    // IPosition trcOut(5, newNx-1, newNx-1, 4, nfreq-1, 0);
-    ArrayIterator<Complex> itOut(convFunc, IPosition(4, 0, 1, 2, 3));
-    itOut.origin();
-    for (Int k = 0; k < nw; ++k) {
-      Matrix<Complex> w(newNx, newNx, 0);
-      w(blcW, trcW) = wCon.xyPlane(k);
-      Bool isCopy;
-      Complex *wptr = w.getStorage(isCopy);
-      ftm.c2cFFT(wptr, newNx, newNx, False);
-      w.putStorage(wptr, isCopy);
-      Array<Complex> pb(IPosition(4, newNx, newNx, 4, nfreq));
-      pb.set(0.0);
-      pb(blcA, trcA) = pbFT;
-      ArrayIterator<Complex> it(pb, IPosition(3, 0, 1, 2));
-      it.origin();
-      for (Int j = 0; j < nfreq; ++j) {
-        // IPosition blcf(4, 0, 0, 0, j);
-        // IPosition trcf(4, newNx-1, newNx-1, 3,j);
-        Cube<Complex> aPB(it.array());
-        for (Int pol = 0; pol < 4; ++pol) {
-          Matrix<Complex> aPBplane = aPB.xyPlane(pol);
-          Complex *pbptr = aPBplane.getStorage(isCopy);
-          ftm.c2cFFT(pbptr, newNx, newNx, False);
-          aPBplane.putStorage(pbptr, isCopy);
-          aPBplane *= w;
-          pbptr = aPBplane.getStorage(isCopy);
-          ftm.c2cFFT(pbptr, newNx, newNx, True);
-          aPBplane.putStorage(pbptr, isCopy);
-        }
-        it.next();
+
+    awsupport.resize(nfreq, nw);
+    awsupport.set(0);
+
+    // Pass 1: w=0 plane — per-channel peaks and normalization sums.
+    Array<Complex> scratch;
+    makeAWPlane(0, wCon, pbFT, newNx, ftm, scratch);
+    Vector<Float> maxAbsConvFunc(nfreq, -1e99);
+    Float minAbsConvFunc;
+    IPosition minpos, maxpos;
+    for (Int chan = 0; chan < nfreq; ++chan) {
+      IPosition pblc(4, 0, 0, 0, chan);
+      IPosition ptrc(4, newNx - 1, newNx - 1, 0, chan);
+      Matrix<Complex> convPlane(
+          scratch(pblc, ptrc).reform(IPosition(2, newNx, newNx)));
+      minMax(minAbsConvFunc, maxAbsConvFunc[chan], minpos, maxpos,
+             amplitude(convPlane));
+    }
+    Vector<Int> sup0;
+    findPlaneSupports(scratch, maxAbsConvFunc, aTsup, sup0);
+    Vector<Double> sumUnder(nfreq, 0.0);
+    for (Int chan = 0; chan < nfreq; ++chan) {
+      IPosition pblc(4, -sup0[chan] + newNx / 2, -sup0[chan] + newNx / 2, 0,
+                     chan);
+      IPosition ptrc(4, sup0[chan] + newNx / 2 - 1, sup0[chan] + newNx / 2 - 1,
+                     0, chan);
+      sumUnder(chan) = real(sum(scratch(pblc, ptrc)));
+    }
+    awsupport.column(0) = sup0;
+    Int boundSup = max(sup0);
+
+    // Pass 2: largest-w plane — bounds the cube size (support grows with |w|).
+    Array<Complex> lastPlane;
+    Vector<Int> supLast;
+    if (nw > 1) {
+      makeAWPlane(nw - 1, wCon, pbFT, newNx, ftm, lastPlane);
+      findPlaneSupports(lastPlane, maxAbsConvFunc, aTsup, supLast);
+      awsupport.column(nw - 1) = supLast;
+      boundSup = max(boundSup, max(supLast));
+    }
+
+    Int newConvSize = 2 * boundSup;
+    if (newConvSize > newNx)
+      newConvSize = newNx;
+    convFunc.resize(IPosition(5, newConvSize, newConvSize, 4, nfreq, nw));
+    log_l << "[AWP2-MEM] convFunc shape=[" << newConvSize << "," << newConvSize
+          << ",4," << nfreq << "," << nw << "] "
+          << Double(newConvSize)*newConvSize*4*nfreq*nw*sizeof(Complex)/(1024.0*1024.0*1024.0)
+          << " GB (pre-trim-before-fill would have been [" << newNx << "]^2 = "
+          << Double(newNx)*newNx*4*nfreq*nw*sizeof(Complex)/(1024.0*1024.0*1024.0)
+          << " GB)" << LogIO::POST;
+
+    placePlaneInCube(scratch, 0, convFunc);
+    if (nw > 1) {
+      placePlaneInCube(lastPlane, nw - 1, convFunc);
+      lastPlane.resize();
+    }
+
+    // Stream the remaining planes through the scratch buffer.  Guard: if an
+    // intermediate plane's support exceeds the largest-w bound (not expected
+    // physically, but the search is data-driven), grow the cube and recenter
+    // the planes already placed.
+    for (Int k = 1; k < nw - 1; ++k) {
+      makeAWPlane(k, wCon, pbFT, newNx, ftm, scratch);
+      Vector<Int> supK;
+      findPlaneSupports(scratch, maxAbsConvFunc, aTsup, supK);
+      awsupport.column(k) = supK;
+      Int needed = 2 * max(supK);
+      if (needed > newNx)
+        needed = newNx;
+      if (needed > newConvSize) {
+        log_l << "[AWP2-MEM] growing convFunc " << newConvSize << " -> "
+              << needed << " at w-plane " << k << LogIO::POST;
+        Array<Complex> grown(IPosition(5, needed, needed, 4, nfreq, nw),
+                             Complex(0.0));
+        IPosition gblc(5, (needed - newConvSize) / 2,
+                       (needed - newConvSize) / 2, 0, 0, 0);
+        IPosition gtrc(5, (needed + newConvSize) / 2 - 1,
+                       (needed + newConvSize) / 2 - 1, 3, nfreq - 1, nw - 1);
+        grown(gblc, gtrc) = convFunc;
+        convFunc.reference(grown);
+        newConvSize = needed;
       }
-      // blcOut[4]=k;
-      // trcOut[4]=k;
-      // convFunc(blcOut, trcOut)=pb;
-      itOut.array() = pb;
-      /////TESTOO
-      //{
-      // PagedImage<Complex> booltaq(pb.shape(), csys, "BOOLTAQ2");
-      // booltaq.put(pb);
-      //}
-      /////
-      itOut.next();
-	}
-	//cerr << "BEFORE convshape "<< convFunc.shape() << endl;
-	supportResizeAWConv(awsupport, convFunc,  aTsup);
+      placePlaneInCube(scratch, k, convFunc);
+    }
+    scratch.resize();
+
+    // Normalize every (chan,w) plane (all pols) by the w=0 sum — identical
+    // to the supportResizeAWConv() normalization.
+    for (Int k = 0; k < nw; ++k) {
+      for (Int chan = 0; chan < nfreq; ++chan) {
+        if (sumUnder(chan) > 0.0) {
+          Complex mult(1.0 / sumUnder(chan));
+          IPosition nblc(5, 0, 0, 0, chan, k);
+          IPosition ntrc(5, newConvSize - 1, newConvSize - 1, 3, chan, k);
+          Array<Complex> sl(convFunc(nblc, ntrc));
+          sl *= mult;
+        }
+      }
+    }
 	//For now we will copy the weightConvFunc to all W's just to keep indexing the same
 	wtconv.resize(convFunc.shape());
 	wtconv.set(0.0);
@@ -2503,90 +2562,89 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
 }
 //
 
-Bool AWConvFunc::supportResizeAWConv(Matrix<Int>& sup, Array<Complex>& conv, const Vector<Int>& ATsup){
-
-	Int convSize=conv.shape()[0];
-	sup.resize(conv.shape()[3], conv.shape()[4]);
-	sup.set(0);
-        Vector<Float> maxAbsConvFunc(conv.shape()[3], -1e99);
-        Float minAbsConvFunc;
-        IPosition minpos, maxpos;
-	ArrayIterator<Complex> it(conv, IPosition(2,0,1));
-	//The w=0 will determine the sum under conv func for normalization
-	Vector<Double> sumUnder(conv.shape()[3], 0.0);
+void AWConvFunc::makeAWPlane(const Int k, const Cube<Complex>& wCon,
+                             const Array<Complex>& pbFT, const Int newNx,
+                             FFT2D& ftm, Array<Complex>& plane) {
+	Int nfreq = pbFT.shape()[3];
+	IPosition blcW(2, (newNx - wCon.shape()[0]) / 2,
+	               (newNx - wCon.shape()[1]) / 2);
+	IPosition trcW(2, (newNx + wCon.shape()[0]) / 2 - 1,
+	               (newNx + wCon.shape()[1]) / 2 - 1);
+	IPosition blcA(4, (newNx - pbFT.shape()[0]) / 2,
+	               (newNx - pbFT.shape()[1]) / 2, 0, 0);
+	IPosition trcA(4, (newNx + pbFT.shape()[0]) / 2 - 1,
+	               (newNx + pbFT.shape()[1]) / 2 - 1, 3, nfreq - 1);
+	Matrix<Complex> w(newNx, newNx, 0);
+	w(blcW, trcW) = wCon.xyPlane(k);
+	Bool isCopy;
+	Complex *wptr = w.getStorage(isCopy);
+	ftm.c2cFFT(wptr, newNx, newNx, False);
+	w.putStorage(wptr, isCopy);
+	plane.resize(IPosition(4, newNx, newNx, 4, nfreq));
+	plane.set(0.0);
+	plane(blcA, trcA) = pbFT;
+	ArrayIterator<Complex> it(plane, IPosition(3, 0, 1, 2));
 	it.origin();
-	for (Int w=0; w < conv.shape()[4]; ++w){
-		for (Int chan=0; chan < conv.shape()[3]; ++chan){
-			Matrix<Complex> convPlane(it.array());
-			//need the peak for w=0 fall chans for subsequent w's
-			if(w==0){
-				minMax(minAbsConvFunc, maxAbsConvFunc[chan], minpos, maxpos, amplitude(convPlane));
-			}
-			Bool found=false;
-			Int trial=0;
-			for (trial=convSize/2-2; trial>0; --trial) {
-				//Searching down a diagonal
-					if(abs(convPlane(convSize/2-trial,convSize/2-trial)) >  (1.0e-2*maxAbsConvFunc[chan]) ) {
-					found=true;
-					trial=Int(sqrt(2.0*Float(trial*trial)));
-		
-					break;
-				}
-			}
-			if(trial < 5)
-				trial=5;
-			if(found){
-				sup(chan, w)=trial;
-			}
-			else{
-				sup(chan,w)=5;
-			}
-            if (sup(chan, w) < ATsup(chan)) {
-                // cerr << chan << " w " << w << "sup " << sup(chan,w)
-                // << " ATsup " << ATsup(chan) << endl;
-                          sup(chan, w) = ATsup(chan);
-            }
-            if(w==0){
-				IPosition blc(2,-sup(chan,0)+convSize/2, -sup(chan,0)+convSize/2);
-				IPosition trc(2, sup(chan,0)+convSize/2-1, sup(chan, 0)+convSize/2-1);
-				//cerr << "chan " << chan << " blc " << blc << " trc " << trc << "  sup "<< sup(chan,0) << endl;
-				sumUnder(chan)=real(sum(convPlane(blc,trc)));
-			
-			}
-			for (Int pol=0; pol < 4; ++pol) //skip to the next pol RR plane of next chan, w
-				it.next(); 
-			//cerr << "POSITION " << it.pos() << endl;	
+	for (Int j = 0; j < nfreq; ++j) {
+		Cube<Complex> aPB(it.array());
+		for (Int pol = 0; pol < 4; ++pol) {
+			Matrix<Complex> aPBplane = aPB.xyPlane(pol);
+			Complex *pbptr = aPBplane.getStorage(isCopy);
+			ftm.c2cFFT(pbptr, newNx, newNx, False);
+			aPBplane.putStorage(pbptr, isCopy);
+			aPBplane *= w;
+			pbptr = aPBplane.getStorage(isCopy);
+			ftm.c2cFFT(pbptr, newNx, newNx, True);
+			aPBplane.putStorage(pbptr, isCopy);
 		}
+		it.next();
 	}
-	//Some thing to expt here as we are limiting w's in a beam or slightly moer
-	Int newConvSize = 2*max(sup);
-	//Int newConvSize = 2*mean(sup);
-	if(newConvSize < convSize){
-		Array<Complex> newConv(IPosition(4, newConvSize, newConvSize, 4, conv.shape()[3], conv.shape()[4]));
-		IPosition blc(5,(-newConvSize+convSize)/2, (-newConvSize+convSize)/2, 0, 0, 0);
-		IPosition trc(2, (newConvSize+convSize)/2-1, (newConvSize+convSize)/2-1, 3, conv.shape()[3]-1, conv.shape()[4]-1);
-		newConv=conv(blc,trc);
-		conv.resize();
-		conv.assign(newConv);
-	}
-	else 
-		newConvSize=convSize;
-	ArrayIterator<Complex> it2(conv, IPosition(3, 0, 1, 2));
-	it2.origin();
-	for (Int w=0; w< conv.shape()[4]; ++w){
-		for (Int chan=0; chan < conv.shape()[3]; ++chan){
-			if(sumUnder(chan) >0.0){
-				Complex mult(1.0/sumUnder(chan));
-				it2.array() *= mult;
- 				//cerr << std::setprecision(12) << "it2.shape " << it2.array().shape() << " //pos " << it2.pos() << "chan " << chan << " sumUnder " << sumUnder(chan) << " w " << w << endl; 
-			}
-			it2.next();
-		}
-		
-	}
-	return True;	
-	
 }
+
+void AWConvFunc::findPlaneSupports(const Array<Complex>& plane,
+                                   const Vector<Float>& maxAbs,
+                                   const Vector<Int>& aTermSup,
+                                   Vector<Int>& sups) {
+	Int newNx = plane.shape()[0];
+	Int nfreq = plane.shape()[3];
+	sups.resize(nfreq);
+	for (Int chan = 0; chan < nfreq; ++chan) {
+		IPosition pblc(4, 0, 0, 0, chan);
+		IPosition ptrc(4, newNx - 1, newNx - 1, 0, chan);
+		Matrix<Complex> convPlane(
+		    plane(pblc, ptrc).reform(IPosition(2, newNx, newNx)));
+		Bool found = false;
+		Int trial = 0;
+		for (trial = newNx / 2 - 2; trial > 0; --trial) {
+			if (abs(convPlane(newNx / 2 - trial, newNx / 2 - trial)) >
+			    (1.0e-2 * maxAbs[chan])) {
+				found = true;
+				trial = Int(sqrt(2.0 * Float(trial * trial)));
+				break;
+			}
+		}
+		if (trial < 5)
+			trial = 5;
+		sups[chan] = found ? trial : 5;
+		if (sups[chan] < aTermSup(chan))
+			sups[chan] = aTermSup(chan);
+	}
+}
+
+void AWConvFunc::placePlaneInCube(const Array<Complex>& plane, const Int k,
+                                  Array<Complex>& cube) {
+	Int newNx = plane.shape()[0];
+	Int nfreq = plane.shape()[3];
+	Int size = cube.shape()[0];
+	IPosition sblc(4, (newNx - size) / 2, (newNx - size) / 2, 0, 0);
+	IPosition strc(4, (newNx + size) / 2 - 1, (newNx + size) / 2 - 1, 3,
+	               nfreq - 1);
+	IPosition cblc(5, 0, 0, 0, 0, k);
+	IPosition ctrc(5, size - 1, size - 1, 3, nfreq - 1, k);
+	cube(cblc, ctrc) =
+	    plane(sblc, strc).reform(IPosition(5, size, size, 4, nfreq, 1));
+}
+
 Bool AWConvFunc::supportAndNormalizeAFunc(Int& sup, Array<Complex>& conv, Array<Complex>& wtconv, const bool isLarge){
 	sup=-1;
 	IPosition begin(4, 0, 0, 0, 0);
