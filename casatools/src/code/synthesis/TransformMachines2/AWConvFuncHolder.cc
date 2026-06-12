@@ -186,7 +186,10 @@ bool AWConvFuncHolder::addConvFunc(const casacore::Vector<casacore::Double>& fre
             "Not enough memory to hold all AW with squint correction convolution functions "));
       }
       convFunc_p.resize(shp, true);
-      wgtConvFunc_p.resize(shp, true);
+      // weight CF has no W axis: nPA slots on axis 4 (not nW*nPA)
+      IPosition wtshp = wgtConvFunc_p.shape();
+      wtshp[4] = paVals_p.nelements();
+      wgtConvFunc_p.resize(wtshp, true);
     }
 
   }
@@ -294,17 +297,21 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
       elshp[0]=npix;
       elshp[1]=npix;
       convFunc_p=Array<Complex>(elshp,Complex(0.0));
-      wgtConvFunc_p=Array<Complex>(elshp,Complex(0.0));
       MathUtils::putMiddle(convFunc_p, newAWConv);
+      // weight CF has no W axis: 5D with a single nPA=1 slot on axis 4
+      IPosition wtelshp(5, npix, npix, 4, newWtConv.shape()[3], 1);
+      wgtConvFunc_p=Array<Complex>(wtelshp,Complex(0.0));
       MathUtils::putMiddle(wgtConvFunc_p, newWtConv);
-      
-      
+
+
     }
     else{
       npix=2*(max(awsupport)+1)*oversamp_p;
 
       convFunc_p = MathUtils::getMiddle(newAWConv,  npix,  npix);
-      wgtConvFunc_p = MathUtils::getMiddle(newWtConv,  npix,  npix);
+      // weight CF: collapse 4D getMiddle result to 5D with single nPA=1 slot
+      Array<Complex> wtCF4D = MathUtils::getMiddle(newWtConv,  npix,  npix);
+      wgtConvFunc_p = wtCF4D.reform(IPosition(5, npix, npix, 4, wtCF4D.shape()[3], 1));
 
     }
     convSizes_p.resize(trc[0] + 1);
@@ -323,47 +330,68 @@ void AWConvFuncHolder::appendConvFuncs(const Array<Complex>& awConv,  const Arra
       elshp[0] = (2 * (max(awsupport) + 1) * oversamp_p);
       elshp[1] = (2 * (max(awsupport) + 1) * oversamp_p);
       Array<Complex> tempC(elshp, Complex(0.0));
-      Array<Complex> tempW(elshp,Complex(0.0));
       MathUtils::putMiddle(tempC, convFunc_p);
-      MathUtils::putMiddle(tempW,wgtConvFunc_p);
       convFunc_p.reference(tempC);
+      // weight CF keeps its own (nPA) axis-4 size when growing spatially
+      IPosition wtelshp = wgtConvFunc_p.shape();
+      wtelshp[0] = elshp[0]; wtelshp[1] = elshp[1];
+      Array<Complex> tempW(wtelshp, Complex(0.0));
+      MathUtils::putMiddle(tempW, wgtConvFunc_p);
       wgtConvFunc_p.reference(tempW);
     }
       // asumming same freqs for now
       newshp(4) = startrow + awConv.shape()(4);
     Int npix = min(newAWConv.shape()[0],  newAWConv.shape()[1]);
     if (npix <= newshp[0]) {
+      Int paIdx = startrow / Int(wVals_p.nelements());
       IPosition blcadded(5, 0, 0, 0, 0, startrow);
       IPosition trcadded = newshp - 1;
-      
+
       if(convFunc_p.shape()(4)< newshp[4]){
-        convFunc_p.resize(newshp, True);  
-        wgtConvFunc_p.resize(newshp, True);
+        convFunc_p.resize(newshp, True);
+      }
+      if(wgtConvFunc_p.shape()[4] < (paIdx+1)){
+        IPosition wtshp = wgtConvFunc_p.shape();
+        wtshp[4] = paIdx + 1;
+        wgtConvFunc_p.resize(wtshp, True);
       }
       convFunc_p(blcadded, trcadded).set(0.0);
-      wgtConvFunc_p(blcadded, trcadded).set(0.0);
       Array<Complex> c = convFunc_p(blcadded, trcadded);
       MathUtils::putMiddle(c, newAWConv);
-      Array<Complex> d=wgtConvFunc_p(blcadded, trcadded);
-      MathUtils::putMiddle(d, newWtConv);
-      
+      // weight CF: single per-PA slot on axis 4 (build 4D plane, reform to 5D[...,1])
+      IPosition wtblc(5, 0, 0, 0, 0, paIdx);
+      IPosition wttrc = trcadded; wttrc[4] = paIdx;
+      Array<Complex> wtplane(IPosition(4, newshp[0], newshp[1], 4, newshp[3]), Complex(0.0));
+      MathUtils::putMiddle(wtplane, newWtConv);
+      wgtConvFunc_p(wtblc, wttrc) = wtplane.reform(
+          IPosition(5, newshp[0], newshp[1], 4, newshp[3], 1));
+
       convSizes_p.resize(trc[0]+1, true);
       convSizes_p(blc,  trc).set(newshp[0]);
       convSupport_p.resize(trc[0]+1, true);
       convSupport_p(blc, trc)= awsupport.row(nfreqs-1);
     } else {
+      Int paIdx = startrow / Int(wVals_p.nelements());
       IPosition blcadded(5, 0, 0, 0, 0, startrow);
       if(newshp.product()>0 && newshp[0] < npix)
         npix=newshp[0];
       IPosition trcadded = newshp-1;
       if (convFunc_p.shape()(4) < newshp[4]) {
         convFunc_p.resize(newshp, True);
-        wgtConvFunc_p.resize(newshp, True);
+      }
+      if(wgtConvFunc_p.shape()[4] < (paIdx+1)){
+        IPosition wtshp = wgtConvFunc_p.shape();
+        wtshp[4] = paIdx + 1;
+        wgtConvFunc_p.resize(wtshp, True);
       }
       convFunc_p(blcadded, trcadded) =
           MathUtils::getMiddle(newAWConv, npix, npix);
-      wgtConvFunc_p(blcadded, trcadded) =
-            MathUtils::getMiddle(newWtConv, npix, npix);
+      // weight CF: single per-PA slot on axis 4
+      IPosition wtblc(5, 0, 0, 0, 0, paIdx);
+      IPosition wttrc = trcadded; wttrc[4] = paIdx;
+      Array<Complex> wtCF4D = MathUtils::getMiddle(newWtConv, npix, npix);
+      wgtConvFunc_p(wtblc, wttrc) = wtCF4D.reform(
+          IPosition(5, npix, npix, 4, wtCF4D.shape()[3], 1));
       convSizes_p.resize(trc[0] + 1, true);
       convSizes_p(blc, trc).set(npix);
       convSupport_p.resize(trc[0] + 1, true);
@@ -452,7 +480,10 @@ void AWConvFuncHolder::resetHPGConvFuncs(const vi::VisBuffer2 &vb){
         trcin[4] = j;
         blcout[4] = j;
         trcout[4] = j;
-        wgtConvFuncHPG_p(blcout, trcout) = wgtConvFunc_p(blcin, trcin);
+        // weight CF has no W axis: read PA=0 slot for every W output plane
+        IPosition wblcin = blcin; wblcin[4] = 0;
+        IPosition wtrcin = trcin; wtrcin[4] = 0;
+        wgtConvFuncHPG_p(blcout, trcout) = wgtConvFunc_p(wblcin, wtrcin);
         convFuncHPG_p(blcout, trcout) = convFunc_p(blcin, trcin);
       }
       ++indx;
@@ -558,6 +589,8 @@ void AWConvFuncHolder::getConvFuncs(Vector<Int> &polMap, Vector<Int> &chanMap,
     intrc[4] = abs(rmapused[r]);
     outblc[4] = r;
     outtrc[4] = r;
+    // weight CF has no W axis: map combined row index to its PA index
+    Int wtPaIdx = rowAxisPAVals_p[abs(rmapused[r])];
     for (uint c = 0; c < cmapused.size(); ++c) {
       inblc[3] = cmapused[c];
       intrc[3] = cmapused[c];
@@ -572,7 +605,10 @@ void AWConvFuncHolder::getConvFuncs(Vector<Int> &polMap, Vector<Int> &chanMap,
         convFunc(outblc, outtrc) = rmapused[r] > 0
                                        ? convFunc_p(inblc, intrc)
                                        : conj(convFunc_p(inblc, intrc));
-        wgtConvFunc(outblc, outtrc) = wgtConvFunc_p(inblc, intrc);
+        // weight read: same pol/chan, W axis replaced by PA index
+        IPosition inblcWt = inblc; inblcWt[4] = wtPaIdx;
+        IPosition intrcWt = intrc; intrcWt[4] = wtPaIdx;
+        wgtConvFunc(outblc, outtrc) = wgtConvFunc_p(inblcWt, intrcWt);
       }
     }
   }
