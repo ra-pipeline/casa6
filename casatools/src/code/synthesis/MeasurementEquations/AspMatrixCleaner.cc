@@ -2001,8 +2001,8 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
 
   os << LogIO::NORMAL3 << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << LogIO::POST;
   //cout << "Peak among the smoothed residual image is " << strengthOptimum  << " and initial scale: " << optimumScale << endl;
-  // cout << " its itsDirty is " << (*itsDirty)(positionOptimum);
-  // cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2];
+  //cout << " its itsDirty is " << (*itsDirty)(positionOptimum) << endl;
+  //cout << " at location " << positionOptimum[0] << " " << positionOptimum[1] << " " << positionOptimum[2] << endl;
 
 
   itsStrengthOptimum = strengthOptimum;
@@ -2024,7 +2024,7 @@ vector<Float> AspMatrixCleaner::getActiveSetAspen()
     tempx.push_back(itsInitScaleSizes[optimumScale]);
     activeSetCenter.push_back(positionOptimum);
     
-     itsRescale = abs(strengthOptimum/itsInitScaleSizes[optimumScale]);  
+    itsRescale = abs(strengthOptimum / itsPsfWidth); 
 
     // initialize alglib option
 	  unsigned int length = tempx.size();
