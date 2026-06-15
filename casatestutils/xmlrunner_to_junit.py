@@ -28,7 +28,7 @@ Args:
     --outfile  Path to the output JUnit XML file.
 """
 
-import xml.etree.cElementTree as ET
+import xml.etree.ElementTree as ET
 import re
 import datetime
 import socket
@@ -36,7 +36,7 @@ import argparse
 import os
 
 
-def convert(filename, outfile):
+def convert(filename, outfile, xmlmod="xmlrunner"):
     """
     Converts a test result file to an XML format suitable for a test report.
 
@@ -60,6 +60,8 @@ def convert(filename, outfile):
                         a default XML file is generated.
         outfile (str): The path to the output XML file where the converted results will be
                        written.
+        xmlmod (str): The XML module used for parsing. Default is "xmlrunner". If set to
+                      "unittest-xml-reporting", the function will handle the XML format accordingly.
 
     Returns:
         None
@@ -74,8 +76,8 @@ def convert(filename, outfile):
     if not os.path.isfile(filename) or os.stat(filename).st_size == 0:
         if os.path.isfile(filename):
             os.remove(filename)
-        print("File {} does not exist. Generating:...".format(filename))
-        fMessage = "{} Not Generated. Check Log".format(filename)
+        print(f"File {filename} does not exist. Generating:...")
+        fmessage = f"{filename} Not Generated. Check Log"
         name = filename.split(".py")[0].split("/")[-1]
         e = datetime.datetime.now()
         timestamp = e.strftime("%Y-%m-%dT%H:%M:%S.%f")
@@ -97,8 +99,8 @@ def convert(filename, outfile):
         s_elem1.set("time", "0.01")
 
         ss_elem1 = ET.SubElement(s_elem1, "failure")
-        ss_elem1.set("message", fMessage)
-        ss_elem1.text = fMessage
+        ss_elem1.set("message", fmessage)
+        ss_elem1.text = fmessage
         b_xml = ET.tostring(data)
 
         with open(outfile, "wb") as f:
@@ -109,13 +111,17 @@ def convert(filename, outfile):
     with open(filename, "r") as f:
         data = f.read()
     print("Converting... ")
-    results = re.findall("(?s)(?<=\<testsuite).*?(?=\<\/testsuite\>)", data)
+    if xmlmod == 'unittest-xml-reporting':
+        data = data.replace("<testsuites>","").replace("</testsuites>","")
+        declaration = ""
+    else:
+        declaration="<?xml version='1.0' encoding='UTF-8'?>"
 
-    start = """<?xml version="1.0" ?>
+    results = re.findall('(?s)(?<=<testsuite).*?(?=</testsuite>)', data)
+    start="""{}
     <testsuite
-    """
-
-    end = """</testsuite>"""
+    """.format(declaration)
+    end="""</testsuite>"""
     name = filename.split(".py")[0].split("/")[-1]
 
     e = datetime.datetime.now()
@@ -139,49 +145,47 @@ def convert(filename, outfile):
         # if "skipped" in root.attrib.keys(): skipped = skipped + int(root.attrib['skipped'])
         runtime = runtime + float(root.attrib["time"])
 
-        for i in range(len(root)):
-            if not root[i].attrib:
-                continue
-            # print(root[i].attrib)
-            s_elem1 = ET.SubElement(element1, "testcase")
-            s_elem1.set("classname", "{}".format(name))
-            s_elem1.set(
-                "name",
-                "{}.{}".format(root[i].attrib["classname"], root[i].attrib["name"]),
-            )
-            s_elem1.set("time", root[i].attrib["time"])
+        for i,value in enumerate(root):
+            if not root[i].attrib: continue
+            #print(root[i].attrib)
+            s_elem1 = ET.SubElement(element1, 'testcase')
+            s_elem1.set('classname', "{}".format(name))
+            s_elem1.set('name', "{}.{}".format(root[i].attrib['classname'],root[i].attrib['name']))
+            s_elem1.set('time', root[i].attrib['time'])
+            if len(list(root[i])) != 0:
+                for child in list(root[i]):
+                    if child.attrib:
+                        if child.attrib['type'] == 'skip':
+                            ss_elem1 = ET.SubElement(s_elem1, 'skipped')
+                            skipped = skipped + 1
+                        else:
+                            ss_elem1 = ET.SubElement(s_elem1, 'failure')
+                        fmessage = child.attrib['message']
+                        ss_elem1.set('message', fmessage)
+                        ss_elem1.text = fmessage
 
-            if len(root[i].getchildren()) != 0:
-                for child in root[i].getchildren():
-                    if child.attrib["type"] == "skip":
-                        ss_elem1 = ET.SubElement(s_elem1, "skipped")
-                        skipped = skipped + 1
-                    else:
-                        ss_elem1 = ET.SubElement(s_elem1, "failure")
-                    fMessage = child.attrib["message"]
-                    ss_elem1.set("message", fMessage)
-                    ss_elem1.text = fMessage
-
-    element1.set("hostname", socket.gethostname())
-    element1.set("timestamp", timestamp)
-    element1.set("errors", "0")  # for Bamboo, Errors are treated as Failures
-    element1.set(
-        "failures", str(max(failures, errors))
-    )  # for Bamboo, Errors are treated as Failures
-    element1.set("skipped", str(skipped))
-    element1.set("tests", str(tests))
-    element1.set("time", str(round(runtime, 3)))
+    element1.set('hostname', socket.gethostname())
+    element1.set('timestamp', timestamp)
+    element1.set('errors', "0") # for Bamboo, Errors are treated as Failures
+    element1.set('failures', str(max(failures, errors))) # for Bamboo, Errors are treated as Failures
+    element1.set('skipped', str(skipped))
+    element1.set('tests', str(tests))
+    element1.set('time', str(round(runtime, 3)))
     b_xml = ET.tostring(data)
 
     with open(outfile, "wb") as f:
+        if xmlmod == 'unittest-xml-reporting':
+            f.write(b"<?xml version='1.0' encoding='UTF-8'?>")
         f.write(b_xml)
-    print("File Written To: ", outfile)
+    print("File Written To: ",outfile )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--infile", help="XMLRunner module File")
     parser.add_argument("--outfile", help="Converted XMLRunner Output File")
+    parser.add_argument("--xmlmod", help="PyUnit-based test runner installed",
+                         nargs='?', const="xmlrunner")
     args = parser.parse_args()
 
-    convert(args.infile, args.outfile)
+    convert(args.infile, args.outfile, args.xmlmod)
