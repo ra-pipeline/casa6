@@ -193,7 +193,7 @@ def predictcomp(objname=None, standard=None, epoch=None,
             
             if not bl0flux:
                 zeroblf=[0.0]
-            if showplot:
+            if showplot or savefig:
                 # GUIs only in CASA5, not CASA6 in this part
                 retval.update(
                     plotcomp( retval, showplot, wantdict=True, symb=symb,
