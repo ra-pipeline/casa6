@@ -105,7 +105,7 @@ void CubeMinorCycleAlgorithm::task(){
           SynthesisDeconvolver subDeconv;
 	  Bool writeBackAutomask=True;
           subDeconv.setupDeconvolution(decPars_p);
-          std::shared_ptr<SIImageStore> subimstor=subImageStore();
+          stl::CountedPtr<SIImageStore> subimstor=subImageStore();
           //ImageBeamSet bs=ImageBeamSet::fromRecord(beamsetRec_p);
           ImageBeamSet bs=(subimstor->psf()->imageInfo()).getBeamSet();
           subimstor->setBeamSet(bs);
@@ -217,13 +217,13 @@ String&	CubeMinorCycleAlgorithm::name(){
 	return myName_p;
 }
 
-std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
-  std::shared_ptr<ImageInterface<Float> >subpsf=nullptr;
-  std::shared_ptr<ImageInterface<Float> >subresid=nullptr;
-  std::shared_ptr<ImageInterface<Float> >submodel=nullptr;
-  std::shared_ptr<ImageInterface<Float> > submask=nullptr;
-  std::shared_ptr<ImageInterface<Float> > subpb=nullptr;
-  std::shared_ptr<ImageInterface<Float> > subposmask=nullptr;
+stl::CountedPtr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
+  stl::CountedPtr<ImageInterface<Float> >subpsf=nullptr;
+  stl::CountedPtr<ImageInterface<Float> >subresid=nullptr;
+  stl::CountedPtr<ImageInterface<Float> >submodel=nullptr;
+  stl::CountedPtr<ImageInterface<Float> > submask=nullptr;
+  stl::CountedPtr<ImageInterface<Float> > subpb=nullptr;
+  stl::CountedPtr<ImageInterface<Float> > subposmask=nullptr;
 	Int chanBeg=0;
 	Int chanEnd=0;
 	chanBeg=chanRange_p[0];
@@ -252,12 +252,12 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
               }
           }
 
-            std::shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(imageName, submodel, subresid, subpsf, nullptr, nullptr, submask, nullptr, nullptr, subpb, nullptr, subposmask));
+            stl::CountedPtr<SIImageStore> subimstor(new SimpleSIImageStore(imageName, submodel, subresid, subpsf, nullptr, nullptr, submask, nullptr, nullptr, subpb, nullptr, subposmask));
         
 	//cerr << "subimagestor TYPE" << subimstor->getType() << endl;
 	return subimstor;
 }
-  void CubeMinorCycleAlgorithm::makeTempImage(std::shared_ptr<ImageInterface<Float> >& outptr,  const String& imagename, const Int chanBeg, const Int chanEnd, const Bool writelock){
+  void CubeMinorCycleAlgorithm::makeTempImage(stl::CountedPtr<ImageInterface<Float> >& outptr,  const String& imagename, const Int chanBeg, const Int chanEnd, const Bool writelock){
     //For testing that locks are placed in the right places use userlocking
     PagedImage<Float> im(imagename, writelock ? TableLock::UserLocking : TableLock::UserNoReadLocking);
     //PagedImage<Float> im(imagename, writelock ? TableLock::AutoLocking : TableLock::AutoNoReadLocking);
@@ -320,7 +320,7 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
     
     im.unlock();
   }
- void CubeMinorCycleAlgorithm::writeBackToFullImage(const String imagename, const Int chanBeg, const Int chanEnd, std::shared_ptr<ImageInterface<Float> > subimptr){
+ void CubeMinorCycleAlgorithm::writeBackToFullImage(const String imagename, const Int chanBeg, const Int chanEnd, stl::CountedPtr<ImageInterface<Float> > subimptr){
    PagedImage<Float> im(imagename, TableLock::UserLocking);
    //PagedImage<Float> im(imagename, TableLock::AutoLocking);
     SubImage<Float> *tmpptr=nullptr; 

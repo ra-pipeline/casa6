@@ -28,6 +28,8 @@
 
 #ifndef SYNTHESIS_CUBEMAKEIMAGEALGORITHM_H
 #define SYNTHESIS_CUBEMAKEIMAGEALGORITHM_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
@@ -47,21 +49,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		void put();
 
 		// Return the name of the algorithm
-		casacore::String &name();
+		stl::String &name();
 	private:
 		void task();
 		
-		casacore::String myName_p;
-		casacore::Vector<SynthesisParamsSelect> dataSel_p;
+		stl::String myName_p;
+		stl::Vector<SynthesisParamsSelect> dataSel_p;
 		SynthesisParamsImage imSel_p;
 		SynthesisParamsGrid gridSel_p;
-		casacore::Record ftmRec_p;
-		casacore::Int polRep_p;
-		casacore::Int imageType_p;
-		casacore::Vector<casacore::Int> chanRange_p;
-		casacore::Record weightParams_p;
-		casacore::Bool status_p;
-		casacore::String cimageName_p;
+		stl::Record ftmRec_p;
+		stl::Int polRep_p;
+		stl::Int imageType_p;
+		stl::Vector<stl::Int> chanRange_p;
+		stl::Record weightParams_p;
+		stl::Bool status_p;
+		stl::String cimageName_p;
 	};
 	
 	

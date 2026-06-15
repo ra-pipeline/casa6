@@ -26,24 +26,15 @@
 
 #ifndef SYNTHESIS_SIMAPPER_H
 #define SYNTHESIS_SIMAPPER_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/aips.h>
+
 #include <casacore/casa/OS/Timer.h>
-#include <casacore/casa/Containers/Record.h>
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/IPosition.h>
-#include <casacore/casa/Quanta/Quantum.h>
-#include <casacore/measures/Measures/MDirection.h>
 
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <synthesis/TransformMachines2/FTMachine.h>
-
-namespace casacore{
-
-template<class T> class ImageInterface;
-}
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -59,48 +50,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  public:
   // Default constructor
 
-  SIMapper( casacore::CountedPtr<SIImageStore>& imagestore,
-            casacore::CountedPtr<FTMachine>& ftm, 
-	    casacore::CountedPtr<FTMachine>& iftm);
+  SIMapper( stl::CountedPtr<SIImageStore>& imagestore,
+            stl::CountedPtr<FTMachine>& ftm, 
+	    stl::CountedPtr<FTMachine>& iftm);
 
   ///Vi2/VisBuffer2 constructor
-   SIMapper( casacore::CountedPtr<SIImageStore>& imagestore,
-	     casacore::CountedPtr<refim::FTMachine>& ftm, 
-	     casacore::CountedPtr<refim::FTMachine>& iftm);
+   SIMapper( stl::CountedPtr<SIImageStore>& imagestore,
+	     stl::CountedPtr<refim::FTMachine>& ftm, 
+	     stl::CountedPtr<refim::FTMachine>& iftm);
 
   SIMapper(const ComponentList& cl, 
-	   casacore::String& whichMachine);
+	   stl::String& whichMachine);
   virtual ~SIMapper();
 
   ///// Major Cycle Functions
-  virtual void initializeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
-  virtual void handleNewMs(const casacore::MeasurementSet &ms);
-  virtual void grid(vi::VisBuffer2& vb, casacore::Bool dopsf, refim::FTMachine::Type col, const casacore::Int whichFTM=-1);
-  virtual void finalizeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf);
-  virtual void initializeDegrid(vi::VisBuffer2& vb, casacore::Int row=-1);
+  virtual void initializeGrid(vi::VisBuffer2& vb, stl::Bool dopsf, stl::Bool firstaccess=false);
+  virtual void handleNewMs(const stl::MeasurementSet &ms);
+  virtual void grid(vi::VisBuffer2& vb, stl::Bool dopsf, refim::FTMachine::Type col, const stl::Int whichFTM=-1);
+  virtual void finalizeGrid(vi::VisBuffer2& vb, stl::Bool dopsf);
+  virtual void initializeDegrid(vi::VisBuffer2& vb, stl::Int row=-1);
   virtual void degrid(vi::VisBuffer2& vb);
-  virtual void addPB(vi::VisBuffer2& vb, PBMath& pbMath, const casacore::MDirection& altDir=MDirection(), const casacore::Bool useAltDir=False);
+  virtual void addPB(vi::VisBuffer2& vb, PBMath& pbMath, const stl::MDirection& altDir=MDirection(), const stl::Bool useAltDir=False);
   /////////////////////// OLD VI/VB versions
-  virtual void initializeGrid(VisBuffer& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
-  virtual void grid(VisBuffer& vb, casacore::Bool dopsf, FTMachine::Type col, const casacore::Int whichFTM=-1);
-  virtual void finalizeGrid(VisBuffer& vb, casacore::Bool dopsf);
-  virtual void initializeDegrid(VisBuffer& vb, casacore::Int row=-1);
+  virtual void initializeGrid(VisBuffer& vb, stl::Bool dopsf, stl::Bool firstaccess=false);
+  virtual void grid(VisBuffer& vb, stl::Bool dopsf, FTMachine::Type col, const stl::Int whichFTM=-1);
+  virtual void finalizeGrid(VisBuffer& vb, stl::Bool dopsf);
+  virtual void initializeDegrid(VisBuffer& vb, stl::Int row=-1);
   virtual void degrid(VisBuffer& vb);
   virtual void addPB(VisBuffer& vb, PBMath& pbMath);
 
   virtual void finalizeDegrid();
 
   //////////////the return value is false if no valid record is being returned
-  casacore::Bool getCLRecord(casacore::Record& rec);
-  casacore::Bool getFTMRecord(casacore::Record& rec, const casacore::String diskimage="");
+  stl::Bool getCLRecord(stl::Record& rec);
+  stl::Bool getFTMRecord(stl::Record& rec, const stl::String diskimage="");
 
-  virtual casacore::String getImageName(){return itsImages->getName();};
-  virtual casacore::CountedPtr<SIImageStore> imageStore(){return itsImages;};
-  virtual casacore::Bool releaseImageLocks(){return itsImages->releaseLocks();};
+  virtual stl::String getImageName(){return itsImages->getName();};
+  virtual stl::CountedPtr<SIImageStore> imageStore(){return itsImages;};
+  virtual stl::Bool releaseImageLocks(){return itsImages->releaseLocks();};
 
-  const casacore::CountedPtr<FTMachine>& getFTM(const casacore::Bool ift=true) {if (ift) return ift_p; else return ft_p;};
-  const casacore::CountedPtr<refim::FTMachine>& getFTM2(const casacore::Bool ift=true) {if (ift) return ift2_p; else return ft2_p;};
-  void setFTM2(casacore::CountedPtr<refim::FTMachine>& ftmptr, const casacore::Bool ift=true){if(ift) ift2_p=ftmptr; else ft2_p=ftmptr;};
+  const stl::CountedPtr<FTMachine>& getFTM(const stl::Bool ift=true) {if (ift) return ift_p; else return ft_p;};
+  const stl::CountedPtr<refim::FTMachine>& getFTM2(const stl::Bool ift=true) {if (ift) return ift2_p; else return ft2_p;};
+  void setFTM2(stl::CountedPtr<refim::FTMachine>& ftmptr, const stl::Bool ift=true){if(ift) ift2_p=ftmptr; else ft2_p=ftmptr;};
   
   
   virtual void initPB();
@@ -108,13 +99,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 protected:
 
-  casacore::CountedPtr<FTMachine> ft_p, ift_p; 
-  casacore::CountedPtr<refim::FTMachine> ft2_p, ift2_p; 
-  casacore::CountedPtr<ComponentFTMachine> cft_p;
-  casacore::CountedPtr<refim::ComponentFTMachine> cft2_p;
+  stl::CountedPtr<FTMachine> ft_p, ift_p; 
+  stl::CountedPtr<refim::FTMachine> ft2_p, ift2_p; 
+  stl::CountedPtr<ComponentFTMachine> cft_p;
+  stl::CountedPtr<refim::ComponentFTMachine> cft2_p;
   ComponentList cl_p;
-  casacore::Bool useViVb2_p;
-  casacore::CountedPtr<SIImageStore> itsImages;
+  stl::Bool useViVb2_p;
+  stl::CountedPtr<SIImageStore> itsImages;
 
 };
 

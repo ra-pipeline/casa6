@@ -26,14 +26,10 @@
 
 #ifndef SYNTHESIS_SYNTHESISPARSYNC_H
 #define SYNTHESIS_SYNTHESISPARSYNC_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/aips.h>
+
 #include <casacore/casa/OS/Timer.h>
-#include <casacore/casa/Containers/Record.h>
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/IPosition.h>
-#include <casacore/casa/Quanta/Quantum.h>
-#include <casacore/measures/Measures/MDirection.h>
 
 #include <synthesis/ImagerObjects/SDAlgorithmBase.h>
 #include <synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
@@ -42,12 +38,6 @@
 
 #include <synthesis/ImagerObjects/SIImageStore.h>
 #include <synthesis/ImagerObjects/SIImageStoreMultiTerm.h>
-
-namespace casacore{
-
-class MeasurementSet;
-template<class T> class ImageInterface;
-}
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -66,10 +56,10 @@ class SynthesisNormalizer
   // Copy constructor and assignment operator
 
   // make all pure-inputs const
-  void setupNormalizer(casacore::Record normpars);
+  void setupNormalizer(stl::Record normpars);
 
   // Gather all part images to the 'full' one
-  void gatherImages(casacore::Bool dopsf, casacore::Bool doresidual, casacore::Bool dodensity);
+  void gatherImages(stl::Bool dopsf, stl::Bool doresidual, stl::Bool dodensity);
 
   // 'Gather' the pb ( just one node makes it.. )
   void gatherPB();
@@ -84,9 +74,9 @@ class SynthesisNormalizer
   // return the disk name if it exists of the sum gridded weights
   string scatterWeightDensity();
 
-  std::shared_ptr<SIImageStore> getImageStore();
+  stl::CountedPtr<SIImageStore> getImageStore();
   void setImageStore( SIImageStore* imstore );
-  void setImageStore( std::shared_ptr<SIImageStore>& imstore );
+  void setImageStore( stl::CountedPtr<SIImageStore>& imstore );
 
   void divideResidualByWeight();
   void divideResidualByWeightSD();
@@ -102,41 +92,41 @@ protected:
 
   // Normalize. This can later change to be more general, i.e. used for PB-correction too...
   // Check if images exist on disk and are all the same shape
-  casacore::Bool setupImagesOnDisk();
-  casacore::Bool doImagesExist( casacore::String imagename );
+  stl::Bool setupImagesOnDisk();
+  stl::Bool doImagesExist( stl::String imagename );
 
-  std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename, const bool useweightimage=true);
-  std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename,
-                                           const casacore::PagedImage<casacore::Float> &part,
-                                           casacore::Bool useweightimage );
+  stl::CountedPtr<SIImageStore> makeImageStore( const stl::String &imagename, const bool useweightimage=true);
+  stl::CountedPtr<SIImageStore> makeImageStore( const stl::String &imagename,
+                                           const stl::PagedImage<stl::Float> &part,
+                                           stl::Bool useweightimage );
 
   void setPsfFromOneFacet();
   //Merge the imageinfo from the part image weightdensities to the gathered weight density
-  void mergeWeightDensityInfo(casacore::Record &finalIminfo, const casacore::Record &partIminfo);
+  void mergeWeightDensityInfo(stl::Record &finalIminfo, const stl::Record &partIminfo);
 
   /////////////// Member Objects
 
-  std::shared_ptr<SIImageStore> itsImages;
-  casacore::Vector<std::shared_ptr<SIImageStore> > itsPartImages;
-  casacore::Block<std::shared_ptr<SIImageStore> > itsFacetImageStores;
+  stl::CountedPtr<SIImageStore> itsImages;
+  stl::Vector<stl::CountedPtr<SIImageStore> > itsPartImages;
+  stl::Block<stl::CountedPtr<SIImageStore> > itsFacetImageStores;
 
-  casacore::IPosition itsImageShape;
+  stl::IPosition itsImageShape;
 
-  casacore::String itsImageName;
-  casacore::Vector<casacore::String> itsPartImageNames;
-  casacore::String itsStartingModelName;
-  casacore::Float itsPBLimit;
+  stl::String itsImageName;
+  stl::Vector<stl::String> itsPartImageNames;
+  stl::String itsStartingModelName;
+  stl::Float itsPBLimit;
 
-  casacore::String itsMapperType;
-  casacore::uInt itsNTaylorTerms, itsNFacets;
+  stl::String itsMapperType;
+  stl::uInt itsNTaylorTerms, itsNFacets;
 
-  casacore::String itsNormType;
+  stl::String itsNormType;
 
-  casacore::String itsUseBeam;
+  stl::String itsUseBeam;
 
-  casacore::Float itsPsfcutoff;
+  stl::Float itsPsfcutoff;
 
-  casacore::Bool itsIsSingleDish;
+  stl::Bool itsIsSingleDish;
 
 };
 

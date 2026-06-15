@@ -195,11 +195,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	return false;
       }
 
-    std::shared_ptr<SIImageStore> imstore;
+    stl::CountedPtr<SIImageStore> imstore;
     if( nterms>1 )
-      { imstore = std::shared_ptr<SIImageStore>(new SIImageStoreMultiTerm( imagename, nterms, true, true ));   }
+      { imstore = stl::CountedPtr<SIImageStore>(new SIImageStoreMultiTerm( imagename, nterms, true, true ));   }
     else
-      { imstore = std::shared_ptr<SIImageStore>(new SIImageStore( imagename, true, true ));   }
+      { imstore = stl::CountedPtr<SIImageStore>(new SIImageStore( imagename, true, true ));   }
   
 
     os << "Fitting PSF beam for Imagestore : " << imstore->getName() << LogIO::POST;
@@ -4311,6 +4311,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         else if( maskType=="auto-onebox" ) 
           {
             autoMaskAlgorithm = "onebox";
+          }
+        else if( maskType=="auto-multithresh" )
+          {
+            autoMaskAlgorithm = "multithresh";
           }
         else if( maskType=="user" || maskType=="pb" )
           {

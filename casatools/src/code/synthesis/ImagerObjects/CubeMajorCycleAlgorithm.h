@@ -28,6 +28,8 @@
 
 #ifndef SYNTHESIS_CUBEMAJORCYCLEALGORITHM_H
 #define SYNTHESIS_CUBEMAJORCYCLEALGORITHM_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
@@ -56,40 +58,40 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		void put();
 
 		// Return the name of the algorithm
-		casacore::String &name();
+		stl::String &name();
 	private:
 		void task();
 		void reset();
-          void writeBackToFullImage(const casacore::String imagename, const casacore::Int chanBeg, const casacore::Int chanEnd, std::shared_ptr<casacore::ImageInterface<casacore::Float> > subimptr);
-          void getSubImage(std::shared_ptr<casacore::ImageInterface<casacore::Float> >& subimptr, const casacore::Int chanBeg, const casacore::Int chanEnd, const casacore::String imagename, const casacore::Bool lock=false);
-          void divideModelByWeight(casacore::String imageName, std::shared_ptr<casacore::ImageInterface<casacore::Float> >&submodel, const casacore::Int startchan, const casacore::Int endchan, const casacore::String weightname);
-          std::shared_ptr<SIImageStore> subImageStore(const int whichImageId=0);
-          std::shared_ptr<SIImageStore> multiTermImageStore(const casacore::Int imId);
+          void writeBackToFullImage(const stl::String imagename, const stl::Int chanBeg, const stl::Int chanEnd, stl::CountedPtr<stl::ImageInterface<stl::Float> > subimptr);
+          void getSubImage(stl::CountedPtr<stl::ImageInterface<stl::Float> >& subimptr, const stl::Int chanBeg, const stl::Int chanEnd, const stl::String imagename, const stl::Bool lock=false);
+          void divideModelByWeight(stl::String imageName, stl::CountedPtr<stl::ImageInterface<stl::Float> >&submodel, const stl::Int startchan, const stl::Int endchan, const stl::String weightname);
+          stl::CountedPtr<SIImageStore> subImageStore(const int whichImageId=0);
+          stl::CountedPtr<SIImageStore> multiTermImageStore(const stl::Int imId);
 	  
-	  void copyBeamSet(casacore::ImageInterface<casacore::Float>& subpsf, const casacore::Int imageid);
-	  casacore::String myName_p;
-		casacore::Vector<SynthesisParamsSelect> dataSel_p;
-		casacore::Vector<SynthesisParamsImage> imSel_p;
-		casacore::Vector<SynthesisParamsGrid> gridSel_p;
-		casacore::Vector<casacore::Record> ftmRec_p;
-		casacore::Vector<casacore::Record> iftmRec_p;
-		casacore::Vector<casacore::Int> polRep_p;
-		casacore::Vector<casacore::Int> chanRange_p;
-		casacore::Bool dopsf_p;
-		casacore::Record controlRecord_p;
-		casacore::Record weightParams_p;
-		casacore::Record returnRec_p;
-		casacore::Vector<casacore::Vector<casacore::String> > startmodel_p;
-          casacore::Vector<casacore::String> residualNames_p;
-          casacore::Vector<casacore::String> psfNames_p;
-          casacore::Vector<casacore::String> sumwtNames_p;
-	  casacore::Vector<casacore::String> weightNames_p;
-          casacore::Vector<casacore::String> pbNames_p;
-          casacore::String movingSource_p;
-		casacore::Bool status_p;
-		casacore::Bool retuning_p;
-          casacore::Bool doPB_p;
-          casacore::Vector<casacore::Int> nterms_p;
+	  void copyBeamSet(stl::ImageInterface<stl::Float>& subpsf, const stl::Int imageid);
+	  stl::String myName_p;
+		stl::Vector<SynthesisParamsSelect> dataSel_p;
+		stl::Vector<SynthesisParamsImage> imSel_p;
+		stl::Vector<SynthesisParamsGrid> gridSel_p;
+		stl::Vector<stl::Record> ftmRec_p;
+		stl::Vector<stl::Record> iftmRec_p;
+		stl::Vector<stl::Int> polRep_p;
+		stl::Vector<stl::Int> chanRange_p;
+		stl::Bool dopsf_p;
+		stl::Record controlRecord_p;
+		stl::Record weightParams_p;
+		stl::Record returnRec_p;
+		stl::Vector<stl::Vector<stl::String> > startmodel_p;
+          stl::Vector<stl::String> residualNames_p;
+          stl::Vector<stl::String> psfNames_p;
+          stl::Vector<stl::String> sumwtNames_p;
+	  stl::Vector<stl::String> weightNames_p;
+          stl::Vector<stl::String> pbNames_p;
+          stl::String movingSource_p;
+		stl::Bool status_p;
+		stl::Bool retuning_p;
+          stl::Bool doPB_p;
+          stl::Vector<stl::Int> nterms_p;
 	};
 	
 	

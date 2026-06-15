@@ -70,7 +70,6 @@
 #include <imageanalysis/Annotations/RegionTextList.h>
 #include <synthesis/ImagerObjects/SDMaskHandler.h>
 
-
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -96,14 +95,14 @@ itsTooLongForFname = false;
   {
   }
   
-  void SDMaskHandler::resetMask(std::shared_ptr<SIImageStore> imstore)
+  void SDMaskHandler::resetMask(stl::CountedPtr<SIImageStore> imstore)
   {
     imstore->mask()->set(1.0);
     imstore->mask()->unlock();
   }
 
 /***
-  void SDMaskHandler::fillMask(std::shared_ptr<SIImageStore> imstore, Vector<String> maskStrings)
+  void SDMaskHandler::fillMask(stl::CountedPtr<SIImageStore> imstore, Vector<String> maskStrings)
   {
       String maskString;
       if (maskStrings.nelements()) {
@@ -118,7 +117,7 @@ itsTooLongForFname = false;
   }
 ***/
 
-  void SDMaskHandler::fillMask(std::shared_ptr<SIImageStore> imstore, Vector<String> maskStrings)
+  void SDMaskHandler::fillMask(stl::CountedPtr<SIImageStore> imstore, Vector<String> maskStrings)
   {
     LogIO os( LogOrigin("SDMaskHandler","fillMask",WHERE) );
     String maskString;
@@ -158,7 +157,7 @@ itsTooLongForFname = false;
               if ( colnames[0]=="map" ) isCasaImage=true;
             }  
             if (isCasaImage) {
-	      std::shared_ptr<ImageInterface<Float> > inmaskptr;
+	      stl::CountedPtr<ImageInterface<Float> > inmaskptr;
               LatticeBase* latt =ImageOpener::openImage(maskString);
               inmaskptr.reset(dynamic_cast<ImageInterface<Float>* >(latt));
               IPosition inShape = inmaskptr->shape();
@@ -232,7 +231,7 @@ itsTooLongForFname = false;
 
 
   
-  void SDMaskHandler::fillMask(std::shared_ptr<SIImageStore> imstore, String maskString)
+  void SDMaskHandler::fillMask(stl::CountedPtr<SIImageStore> imstore, String maskString)
   {
 
     try {
@@ -298,7 +297,7 @@ itsTooLongForFname = false;
 	LCBox::verify(blc, trc, inc, imshp);
 	Slicer imslice(blc, trc, inc, Slicer::endIsLast);
 	
-	std::shared_ptr<ImageInterface<Float> >  referenceImage( new SubImage<Float>(*(imstore->mask()), imslice, true) );
+	stl::CountedPtr<ImageInterface<Float> >  referenceImage( new SubImage<Float>(*(imstore->mask()), imslice, true) );
 	referenceImage->set(1.0);
       }
 
@@ -311,7 +310,7 @@ itsTooLongForFname = false;
   }
   
   //void SDMaskHandler::makeMask()
-   std::shared_ptr<ImageInterface<Float> > SDMaskHandler::makeMask(const String& maskName, const Quantity threshold,
+   stl::CountedPtr<ImageInterface<Float> > SDMaskHandler::makeMask(const String& maskName, const Quantity threshold,
    //void SDMaskHandler::makeMask(const String& maskName, const Quantity threshold,
                                ImageInterface<Float>& tempim)
    //                             ImageInterface<Float>& tempim,
@@ -332,7 +331,7 @@ itsTooLongForFname = false;
     //newMaskImage = PagedImage<Float>(maskFileName, TableLock::AutoNoReadLocking);
     //PagedImage<Float>(maskFileName, TableLock::AutoNoReadLocking);
     StokesImageUtil::MaskFrom(*newMaskImage, tempim, threshold);
-    return std::shared_ptr<ImageInterface<Float> >(newMaskImage);
+    return stl::CountedPtr<ImageInterface<Float> >(newMaskImage);
   }
 
   //Bool SDMaskHandler::regionToImageMask(const String& maskName, Record* regionRec, Matrix<Quantity>& blctrcs,
@@ -344,7 +343,7 @@ itsTooLongForFname = false;
     try {
       //PagedImage<Float> tempmask(TiledShape(maskImage->shape(),
       //                                    maskImage->niceCursorShape()), maskImage->coordinates(), tempfname);
-      std::shared_ptr<ImageInterface<Float> > tempmask;
+      stl::CountedPtr<ImageInterface<Float> > tempmask;
       tempmask.reset( new TempImage<Float>(TiledShape(maskImage.shape(),maskImage.niceCursorShape()), maskImage.coordinates(), memoryToUse() ) );
       //tempmask = new PagedImage<Float>(maskImage.shape(), maskImage.coordinates(),"__tmp_rgmask");
       tempmask->copyData(maskImage);
@@ -537,7 +536,7 @@ itsTooLongForFname = false;
      }  
   }
 
-  void SDMaskHandler::copyAllMasks(const Vector< std::shared_ptr<ImageInterface<Float> > > inImageMasks, ImageInterface<Float>& outImageMask)
+  void SDMaskHandler::copyAllMasks(const Vector< stl::CountedPtr<ImageInterface<Float> > > inImageMasks, ImageInterface<Float>& outImageMask)
   {
      LogIO os( LogOrigin("SDMaskHandler", "copyAllMasks", WHERE) );
 
@@ -916,11 +915,11 @@ itsTooLongForFname = false;
   }
 
 
-  Int SDMaskHandler::makeInteractiveMask(std::shared_ptr<SIImageStore>& imstore,
+  Int SDMaskHandler::makeInteractiveMask(stl::CountedPtr<SIImageStore>& imstore,
 					 Int& niter, Int& cycleniter, 
 					 String& threshold, String& cyclethreshold)
   {
-    Int ret;
+    Int ret = 0;
     // Int niter=1000, ncycles=100;
     // String thresh="0.001mJy";
     String imageName = imstore->getName()+".residual"+(imstore->getNTaylorTerms()>1?".tt0":"");
@@ -932,7 +931,7 @@ itsTooLongForFname = false;
     return ret;
   }
 
-  void SDMaskHandler::makeAutoMask(std::shared_ptr<SIImageStore> imstore)
+  void SDMaskHandler::makeAutoMask(stl::CountedPtr<SIImageStore> imstore)
   {
     LogIO os( LogOrigin("SDMaskHandler","makeAutoMask",WHERE) );
 
@@ -993,7 +992,7 @@ itsTooLongForFname = false;
 
   }
 
-  void SDMaskHandler::autoMask(std::shared_ptr<SIImageStore> imstore, 
+  void SDMaskHandler::autoMask(stl::CountedPtr<SIImageStore> imstore, 
                                ImageInterface<Float>& posmask,
                                const Int iterdone,
                                Vector<Bool>& chanflag,
@@ -1140,9 +1139,9 @@ itsTooLongForFname = false;
     //resforstats->setImageInfo(imstore->residual()->imageInfo());
     //LatticeExpr<Bool> prevmask( iif(*tempmask > 0.0 , True, False) );
     //resforstats->attachMask(prevmask);
-    //std::shared_ptr<casacore::ImageInterface<float> > tempres_ptr(resforstats);
+    //stl::CountedPtr<casacore::ImageInterface<float> > tempres_ptr(resforstats);
     /**
-    std::shared_ptr<casacore::ImageInterface<float> > tempres_ptr(tempres);
+    stl::CountedPtr<casacore::ImageInterface<float> > tempres_ptr(tempres);
     //cerr<<" tempres->hasPixelMask? "<<tempres->hasPixelMask()<<endl;
     ImageStatsCalculator imcalc( tempres_ptr, 0, "", False); 
     Vector<Int> axes(2);
@@ -1301,7 +1300,7 @@ itsTooLongForFname = false;
     }
       
     tempres->setImageInfo(res.imageInfo());
-    std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr(tempres);
+    stl::CountedPtr<casacore::ImageInterface<Float> > tempres_ptr(tempres);
     
     // 2nd arg is regionRecord, 3rd is LELmask expression and those will be AND 
     // to define a region to be get statistics
@@ -1309,7 +1308,7 @@ itsTooLongForFname = false;
     //String lelstring = pbname+">0.92 && "+pbname+"<0.98";
     //cerr<<"lelstring = "<<lelstring<<endl;
     //cerr<<"LELMask="<<LELmask<<endl;
-    ImageStatsCalculator<Float> imcalc( tempres_ptr, regionPtr, LELmask, False); 
+    ImageStatsCalculator<Float> imcalc( stl::sharedFromCounted(tempres_ptr), regionPtr, LELmask, False); 
     Vector<Int> axes(2);
     axes[0] = 0;
     axes[1] = 1;
@@ -1466,12 +1465,12 @@ itsTooLongForFname = false;
         //  }
         //} //for debug
 
-        std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr(tempSubRes);
+        stl::CountedPtr<casacore::ImageInterface<Float> > tempres_ptr(tempSubRes);
     
         // 2nd arg is regionRecord, 3rd is LELmask expression and those will be AND 
         // to define a region to be get statistics
         //ImageStatsCalculator imcalc( tempres_ptr, 0, "", False); 
-        ImageStatsCalculator<Float> imcalc( tempres_ptr, regionPtr, LELmask, True); 
+        ImageStatsCalculator<Float> imcalc( stl::sharedFromCounted(tempres_ptr), regionPtr, LELmask, True); 
         Vector<Int> axes(2);
         axes[0] = 0;
         axes[1] = 1;
@@ -1677,8 +1676,8 @@ itsTooLongForFname = false;
     TempImage<Float>* tempRes = new TempImage<Float>(res.shape(), res.coordinates(), memoryToUse());
     tempRes->copyData(res);
     tempRes->attachMask(pbmask);
-    std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr(tempRes);
-    ImageStatsCalculator<Float> imcalc( tempres_ptr, regionPtr, LELmask, False); 
+    stl::CountedPtr<casacore::ImageInterface<Float> > tempres_ptr(tempRes);
+    ImageStatsCalculator<Float> imcalc( stl::sharedFromCounted(tempres_ptr), regionPtr, LELmask, False); 
     Vector<Int> axes(2);
     axes[0] = 0;
     axes[1] = 1;
@@ -1700,8 +1699,8 @@ itsTooLongForFname = false;
       // need this case? for no existance of pb mask? 
       //outsideMaskReg = LatticeExpr<Bool> (iif(prevmask == 1.0, False, True));
       tempRes2->attachMask(outsideMaskReg);
-      std::shared_ptr<casacore::ImageInterface<Float> > tempres_ptr2(tempRes2);
-      ImageStatsCalculator<Float> imcalc2( tempres_ptr2, regionPtr, LELmask, False);
+      stl::CountedPtr<casacore::ImageInterface<Float> > tempres_ptr2(tempRes2);
+      ImageStatsCalculator<Float> imcalc2( stl::sharedFromCounted(tempres_ptr2), regionPtr, LELmask, False);
       imcalc2.setAxes(axes);
       imcalc2.setRobust(robust);
       thestatsWithMask = imcalc2.statistics(); 
@@ -2013,7 +2012,7 @@ itsTooLongForFname = false;
     //
     //binning stage
     if (dobin) {
-      tempIm_ptr =  makeMaskFromBinnedImage(res, npix, npix, fracofpeak, sigma, nmask, autoadjust, rmsthresh);
+      tempIm_ptr = stl::sharedFromCountedOwning(makeMaskFromBinnedImage(res, npix, npix, fracofpeak, sigma, nmask, autoadjust, rmsthresh));
       //for debugging: save the mask at this stage
       if (debug) {
         PagedImage<Float> tempBinIm(TiledShape(tempIm_ptr.get()->shape()), tempIm_ptr.get()->coordinates(), "binnedThresh.Im");
@@ -2044,7 +2043,7 @@ itsTooLongForFname = false;
     }
     if (doconvolve) {
     //
-      SPIIF outmask = convolveMask(*(tempIm_ptr.get()), npix, npix);
+      SPIIF outmask = stl::sharedFromCountedOwning(convolveMask(*(tempIm_ptr.get()), npix, npix));
       tempIm_ptr = outmask;
       //
       //for debugging: save the mask at this stage
@@ -2177,7 +2176,7 @@ itsTooLongForFname = false;
     }
     os << LogIO::NORMAL2 <<" thresh="<<rmsthresh<<LogIO::POST;
 
-    std::shared_ptr<ImageInterface<Float> > tempIm_ptr = pruneRegions(res, rmsthresh, nmask, beampix);
+    stl::CountedPtr<ImageInterface<Float> > tempIm_ptr = pruneRegions(res, rmsthresh, nmask, beampix);
     LatticeExpr<Float> themask( iif( *(tempIm_ptr.get()) > rmsthresh, 1.0, 0.0 ));
 
     //for debug
@@ -2558,11 +2557,11 @@ itsTooLongForFname = false;
 
               os << LogIO::NORMAL3 << "Start pruning: the initial threshold mask" << LogIO::POST;
               timer.mark();
-              //std::shared_ptr<ImageInterface<Float> > tempIm_ptr = pruneRegions2(maskedRes, tempthresh,  -1, pruneSize);
+              //stl::CountedPtr<ImageInterface<Float> > tempIm_ptr = pruneRegions2(maskedRes, tempthresh,  -1, pruneSize);
               //temporary storage for single plane results
               Vector<uInt> nreg1elem, npruned1elem;
               Vector<Bool> allPruned1elem(1);
-              std::shared_ptr<ImageInterface<Float> > tempIm_ptr = YAPruneRegions(maskedRes, chanFlag1elem, allPruned1elem, nreg1elem, npruned1elem, pruneSize, false);
+              stl::CountedPtr<ImageInterface<Float> > tempIm_ptr = YAPruneRegions(maskedRes, chanFlag1elem, allPruned1elem, nreg1elem, npruned1elem, pruneSize, false);
               nreg(ipol,ich) = nreg1elem(0);
               npruned(ipol, ich) = npruned1elem(0);
               allPruned(ipol, ich) = allPruned1elem(0);
@@ -2613,7 +2612,9 @@ itsTooLongForFname = false;
             // ***** SMOOTHING *******
             os << LogIO::NORMAL3 << "Start smoothing: the initial threshold mask" << LogIO::POST;
             timer.mark();
-            SPIIF outmask = convolveMask(planeTempMask, modbeam );
+            stl::CountedPtr<ImageInterface<Float>> convolvedMask =
+                convolveMask(planeTempMask, modbeam);
+            SPIIF outmask = stl::sharedFromCounted(convolvedMask);
             if (debug2 ) {
                 String tmpfname3="tmp-postSmoothMask-"+String::toString(ich)+"pol"+String::toString(ipol)+"iter"+String::toString(iterdone)+".im";
                 PagedImage<Float> savedSmoothedMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname3);
@@ -2727,9 +2728,9 @@ itsTooLongForFname = false;
               //if (minBeamFrac > 0.0 ) {
               //  //Double thethresh=0.1;
               // os<<LogIO::NORMAL << "Pruning the constraint mask "<<LogIO::POST;
-              // //std::shared_ptr<ImageInterface<Float> > tempPrunedMask_ptr = pruneRegions2(constraintMaskImage, thethresh,  -1, pruneSize);
+              // //stl::CountedPtr<ImageInterface<Float> > tempPrunedMask_ptr = pruneRegions2(constraintMaskImage, thethresh,  -1, pruneSize);
               //  Vector<Bool> dummy(0);
-              //  std::shared_ptr<ImageInterface<Float> > tempPrunedMask_ptr = YAPruneRegions(constraintMaskImage, dummy, pruneSize);
+              //  stl::CountedPtr<ImageInterface<Float> > tempPrunedMask_ptr = YAPruneRegions(constraintMaskImage, dummy, pruneSize);
               //  constraintMaskImage.copyData( *(tempPrunedMask_ptr.get()) );
               //}
               //if(debug2) {
@@ -2786,9 +2787,9 @@ itsTooLongForFname = false;
                 timer.mark();
                 Vector<Bool> dummy(0);
                 Vector<uInt> ngrowreg1elem, ngrowpruned1elem;
-                //std::shared_ptr<ImageInterface<Float> > tempPrunedMask_ptr = YAPruneRegions(prevmask, chanFlag, dummy, ngrowreg, ngrowpruned, pruneSize);
+                //stl::CountedPtr<ImageInterface<Float> > tempPrunedMask_ptr = YAPruneRegions(prevmask, chanFlag, dummy, ngrowreg, ngrowpruned, pruneSize);
              
-                std::shared_ptr<ImageInterface<Float> > tempPrunedMask_ptr = YAPruneRegions(subprevmask, chanFlag1elem, dummy, ngrowreg1elem, ngrowpruned1elem, pruneSize, false);
+                stl::CountedPtr<ImageInterface<Float> > tempPrunedMask_ptr = YAPruneRegions(subprevmask, chanFlag1elem, dummy, ngrowreg1elem, ngrowpruned1elem, pruneSize, false);
                 ngrowreg(ipol,ich) = ngrowreg1elem(0);
                 ngrowpruned(ipol,ich) = ngrowpruned1elem(0);
                 //prevmask.copyData( *(tempPrunedMask_ptr.get()) );
@@ -2809,7 +2810,9 @@ itsTooLongForFname = false;
               os << LogIO::NORMAL3 << "Start smoothing: the grow mask " << LogIO::POST;
               timer.mark();
               ///SPIIF outprevmask = convolveMask( prevmask, modbeam);
-              SPIIF outprevmask = convolveMask( subprevmask, modbeam);
+              stl::CountedPtr<ImageInterface<Float>> growConvolvedMask =
+                  convolveMask(subprevmask, modbeam);
+              SPIIF outprevmask = stl::sharedFromCounted(growConvolvedMask);
               //if (debug) {
               //  PagedImage<Float> postSmoothGrowedMask(res.shape(), res.coordinates(),"tmpPostSmoothGrowMask-"+String::toString(iterdone)+".im");
               //  postSmoothGrowedMask.copyData(*outprevmask);
@@ -2894,7 +2897,9 @@ itsTooLongForFname = false;
               //makeMaskByPerChanThreshold(res, chanFlag, negativeMaskImage , negativeMaskThreshold, dummysizes);
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, negativeSubMaskImage, negativeMaskThreshold1elem, dummysizes);
               // SPIIF negmask = convolveMask( negativeMaskImage, modbeam);
-              SPIIF negmask = convolveMask( negativeSubMaskImage, modbeam);
+              stl::CountedPtr<ImageInterface<Float>> negConvolvedMask =
+                  convolveMask(negativeSubMaskImage, modbeam);
+              SPIIF negmask = stl::sharedFromCounted(negConvolvedMask);
               // determine the cutthreshold value for negative mask
               Record negmaskstats = calcImageStatistics(*negmask, lelmask, 0, false);
               Array<Double> negmaskmaxs;
@@ -3179,7 +3184,7 @@ itsTooLongForFname = false;
     } // for loop end
   }
 
-  std::shared_ptr<ImageInterface<Float> >  SDMaskHandler::makeMaskFromBinnedImage(const ImageInterface<Float>& image, 
+  stl::CountedPtr<ImageInterface<Float> >  SDMaskHandler::makeMaskFromBinnedImage(const ImageInterface<Float>& image, 
                                                                              const Int nx, 
                                                                              const Int ny,  
                                                                              const Float& fracofpeak,
@@ -3211,9 +3216,9 @@ itsTooLongForFname = false;
     IPosition minRmsPos, maxRmsPos, minMaxPos, maxMaxPos, minMinPos, maxMinPos;
     TempImage<Float>* tempImForStat = new TempImage<Float>(tempRebinnedIm.shape(), tempRebinnedIm.coordinates(), memoryToUse() );
     tempImForStat->copyData(tempRebinnedIm);
-    std::shared_ptr<casacore::ImageInterface<float> > temprebin_ptr(tempImForStat);
+    stl::CountedPtr<casacore::ImageInterface<float> > temprebin_ptr(tempImForStat);
     //os<<" temprebin_ptr.get()->hasPixelMask()="<<temprebin_ptr.get()->hasPixelMask()<<LogIO::POST;
-    ImageStatsCalculator<Float> imcalc( temprebin_ptr, 0, "", False);
+    ImageStatsCalculator<Float> imcalc( stl::sharedFromCounted(temprebin_ptr), 0, "", False);
     Vector<Int> stataxes(2);
     stataxes[0] = 0;
     stataxes[1] = 1;
@@ -3332,7 +3337,7 @@ itsTooLongForFname = false;
     
       // apply threshold to rebinned image to generate a temp image mask
       // first run pruning by limiting n masks (npix=1 as it is already binned)
-      std::shared_ptr<ImageInterface<Float> > dummyim = pruneRegions(tempRebinnedIm, thresh, nmask, 1);
+      stl::CountedPtr<ImageInterface<Float> > dummyim = pruneRegions(tempRebinnedIm, thresh, nmask, 1);
 
       os << LogIO::DEBUG1<<" threshold applied ="<<thresh<<LogIO::POST;
       //cerr<<"dummyim shape="<<dummyim.get()->shape()<<endl;
@@ -3343,15 +3348,15 @@ itsTooLongForFname = false;
       //os << LogIO::DEBUG1<<" copying the threshold image....."<<LogIO::POST;
       tempMask->copyData(tempthresh);
     }
-    return std::shared_ptr<ImageInterface<Float> >(tempMask);
+    return stl::CountedPtr<ImageInterface<Float> >(tempMask);
   }
 
-  std::shared_ptr<ImageInterface<Float> > SDMaskHandler::convolveMask(const ImageInterface<Float>& inmask, const GaussianBeam& beam)
+  stl::CountedPtr<ImageInterface<Float> > SDMaskHandler::convolveMask(const ImageInterface<Float>& inmask, const GaussianBeam& beam)
   {
     LogIO os( LogOrigin("SDMaskHandler","convolveMask",WHERE) );
     TempImage<Float>* tempIm = new TempImage<Float>(inmask.shape(), inmask.coordinates(), memoryToUse() );
     tempIm->copyData(inmask);
-    std::shared_ptr<casacore::ImageInterface<float> > tempIm2_ptr(tempIm);
+    stl::CountedPtr<casacore::ImageInterface<float> > tempIm2_ptr(tempIm);
     //DEBUG will be removed 
 
     Vector<Quantity> convbeam(3);
@@ -3361,7 +3366,7 @@ itsTooLongForFname = false;
     os << LogIO::DEBUG1<<"convolve with a gaussian: bmaj="<<convbeam[0]<<"bmin="<<convbeam[1]<<" pa="<<convbeam[2]<<LogIO::POST;
     Record dammyRec=Record();
     //String convimname("temp_convim");
-    Image2DConvolver<Float> convolver(tempIm2_ptr, &dammyRec, String(""), String(""), True);
+    Image2DConvolver<Float> convolver(stl::sharedFromCounted(tempIm2_ptr), &dammyRec, String(""), String(""), True);
     convolver.setKernel("GAUSSIAN", convbeam[0], convbeam[1], convbeam[2]);
     convolver.setAxes(std::make_pair(0,1));
     convolver.setScale(Double(-1.0));
@@ -3370,12 +3375,12 @@ itsTooLongForFname = false;
     return outmask;
   } 
 
-  std::shared_ptr<ImageInterface<Float> > SDMaskHandler::convolveMask(const ImageInterface<Float>& inmask, Int nxpix, Int nypix)
+  stl::CountedPtr<ImageInterface<Float> > SDMaskHandler::convolveMask(const ImageInterface<Float>& inmask, Int nxpix, Int nypix)
   {
     LogIO os( LogOrigin("SDMaskHandler","convolveMask",WHERE) );
     TempImage<Float>* tempIm = new TempImage<Float>(inmask.shape(), inmask.coordinates(), memoryToUse() );
     tempIm->copyData(inmask);
-    std::shared_ptr<casacore::ImageInterface<float> > tempIm2_ptr(tempIm);
+    stl::CountedPtr<casacore::ImageInterface<float> > tempIm2_ptr(tempIm);
     //DEBUG will be removed 
     os << LogIO::DEBUG1<<"convolve with "<<nxpix<<" pix x "<<nypix<<" pix gaussian"<<LogIO::POST;
 
@@ -3385,7 +3390,7 @@ itsTooLongForFname = false;
     convbeam[2] = Quantity(0.0, "deg");
     Record dammyRec=Record();
     //String convimname("temp_convim");
-    Image2DConvolver<Float> convolver(tempIm2_ptr, &dammyRec, String(""), String(""), True);
+    Image2DConvolver<Float> convolver(stl::sharedFromCounted(tempIm2_ptr), &dammyRec, String(""), String(""), True);
     convolver.setKernel("GAUSSIAN", convbeam[0], convbeam[1], convbeam[2]);
     convolver.setAxes(std::make_pair(0,1));
     convolver.setScale(Double(-1.0));
@@ -3394,7 +3399,7 @@ itsTooLongForFname = false;
     return outmask;
   } 
 
-  std::shared_ptr<casacore::ImageInterface<Float> >  SDMaskHandler::pruneRegions(const ImageInterface<Float>& image, Double& thresh, Int nmask, Int npix)
+  stl::CountedPtr<casacore::ImageInterface<Float> >  SDMaskHandler::pruneRegions(const ImageInterface<Float>& image, Double& thresh, Int nmask, Int npix)
   {
     LogIO os( LogOrigin("SDMaskHandler", "pruneRegions",WHERE) );
     Bool debug(False);
@@ -3406,7 +3411,7 @@ itsTooLongForFname = false;
       //No-op
       os<<LogIO::DEBUG1<<"Skip pruning of mask regions"<<LogIO::POST;
       fullIm->copyData(image);
-      return std::shared_ptr<ImageInterface<Float> >(fullIm);
+      return stl::CountedPtr<ImageInterface<Float> >(fullIm);
     }  
     os <<LogIO::DEBUG1<< "pruneRegions with nmask="<<nmask<<", size="<<npix<<" is applied"<<LogIO::POST;
     
@@ -3427,12 +3432,12 @@ itsTooLongForFname = false;
     //cerr<<"strReg="<<strReg<<endl;
     //RegionTextList CRTFList(cSys, strReg, shp);
     //Record regRec = CRTFList.regionAsRecord();
-    //std::shared_ptr<casacore::SubImage<Float> > subIm = SubImageFactory<Float>::createSubImageRW(image, regRec, "", &os, aspec, False, False);
+    //stl::CountedPtr<casacore::SubImage<Float> > subIm = SubImageFactory<Float>::createSubImageRW(image, regRec, "", &os, aspec, False, False);
 
     //cerr <<" subIm.shape="<<subIm->shape()<<endl;
     IPosition subimShape=subIm->shape();
     uInt ndim = subimShape.nelements();
-    //std::shared_ptr<casacore::ImageInterface<float> > tempIm_ptr(subIm);
+    //stl::CountedPtr<casacore::ImageInterface<float> > tempIm_ptr(subIm);
     TempImage<Float>* tempIm = new TempImage<Float> (TiledShape(subIm->shape(), subIm->niceCursorShape()), subIm->coordinates(), memoryToUse() );
     // to search for both positive and negative components
     tempIm->copyData(LatticeExpr<Float> (abs(*subIm)));
@@ -3580,11 +3585,11 @@ itsTooLongForFname = false;
     }
     delete subIm; subIm=0;
     delete tempIm; tempIm=0;
-    return std::shared_ptr<ImageInterface<Float> >(fullIm);
+    return stl::CountedPtr<ImageInterface<Float> >(fullIm);
   }
  
    
-  std::shared_ptr<casacore::ImageInterface<Float> >  SDMaskHandler::pruneRegions2(const ImageInterface<Float>& image, Double& thresh, Int nmask, Double prunesize)
+  stl::CountedPtr<casacore::ImageInterface<Float> >  SDMaskHandler::pruneRegions2(const ImageInterface<Float>& image, Double& thresh, Int nmask, Double prunesize)
   {
     LogIO os( LogOrigin("SDMaskHandler", "pruneRegions2",WHERE) );
     Bool debug(False);
@@ -3597,7 +3602,7 @@ itsTooLongForFname = false;
       //No-op
       os<<LogIO::DEBUG1<<"Skip pruning of mask regions"<<LogIO::POST;
       fullIm->copyData(image);
-      return std::shared_ptr<ImageInterface<Float> >(fullIm);
+      return stl::CountedPtr<ImageInterface<Float> >(fullIm);
     }
     os <<LogIO::NORMAL<< "pruneRegions with nmask="<<nmask<<", size="<<prunesize<<" is applied"<<LogIO::POST;
 
@@ -3777,11 +3782,11 @@ itsTooLongForFname = false;
       delete subIm; subIm=0;
       }// if(nRegion) end 
     }
-    return std::shared_ptr<ImageInterface<Float> >(fullIm);
+    return stl::CountedPtr<ImageInterface<Float> >(fullIm);
   }
 
   //yet another pruneRegions - using connect component labelling with depth first search alogirthm ..
-  std::shared_ptr<casacore::ImageInterface<Float> >  SDMaskHandler::YAPruneRegions(const ImageInterface<Float>& image, Vector<Bool>& chanflag, Vector<Bool>& allpruned, Vector<uInt>& nreg, Vector<uInt>& npruned, Double prunesize, Bool showchanlabel)
+  stl::CountedPtr<casacore::ImageInterface<Float> >  SDMaskHandler::YAPruneRegions(const ImageInterface<Float>& image, Vector<Bool>& chanflag, Vector<Bool>& allpruned, Vector<uInt>& nreg, Vector<uInt>& npruned, Double prunesize, Bool showchanlabel)
   {
     LogIO os( LogOrigin("SDMaskHandler", "YAPruneRegions",WHERE) );
     Timer timer;
@@ -3800,7 +3805,7 @@ itsTooLongForFname = false;
       //No-op
       os<<LogIO::DEBUG1<<"Skip pruning of mask regions"<<LogIO::POST;
       fullIm->copyData(image);
-      return std::shared_ptr<ImageInterface<Float> >(fullIm);
+      return stl::CountedPtr<ImageInterface<Float> >(fullIm);
     }
     os <<LogIO::DEBUG1<< "pruneRegions with size="<<prunesize<<" is applied"<<LogIO::POST;
 
@@ -3911,7 +3916,7 @@ itsTooLongForFname = false;
            
       }
     } 
-    return std::shared_ptr<ImageInterface<Float> >(fullIm);
+    return stl::CountedPtr<ImageInterface<Float> >(fullIm);
   }
 
 
@@ -3931,7 +3936,7 @@ itsTooLongForFname = false;
 
   }
 
-  void SDMaskHandler::makePBMask(std::shared_ptr<SIImageStore> imstore, Float pblimit, Bool combinemask)
+  void SDMaskHandler::makePBMask(stl::CountedPtr<SIImageStore> imstore, Float pblimit, Bool combinemask)
   {
     LogIO os( LogOrigin("SDMaskHandler","makePBMask",WHERE) );
 
@@ -4141,7 +4146,7 @@ itsTooLongForFname = false;
   }
 
  
-  void SDMaskHandler::autoMaskWithinPB(std::shared_ptr<SIImageStore> imstore, 
+  void SDMaskHandler::autoMaskWithinPB(stl::CountedPtr<SIImageStore> imstore, 
                                        ImageInterface<Float>& posmask,
                                        const Int iterdone,
                                        Vector<Bool>& chanflag,

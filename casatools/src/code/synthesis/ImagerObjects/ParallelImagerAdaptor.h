@@ -27,6 +27,8 @@
 //#
 #ifndef PARALLEL_IMAGER_ADAPTOR_H_
 #define PARALLEL_IMAGER_ADAPTOR_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 
 #include <synthesis/ImagerObjects/ParallelImager.h>
 #include <synthesis/ImagerObjects/ParallelImagerMixin.h>
@@ -45,7 +47,7 @@ class ParallelImagerAdaptor
 public:
 	using T::T;
 
-	virtual casacore::Record clean() {
+	virtual stl::Record clean() {
 		return T::clean();
 	};
 };

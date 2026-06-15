@@ -27,9 +27,9 @@
 //#
 #ifndef SYNTHESIS_IMAGER_MIXIN_H_
 #define SYNTHESIS_IMAGER_MIXIN_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/Containers/Record.h>
-#include <casacore/casa/Arrays/Array.h>
+
 #include <synthesis/ImagerObjects/MPIGlue.h>
 #include <synthesis/ImagerObjects/SynthesisImager.h>
 #include <sys/types.h>
@@ -56,9 +56,9 @@ class SynthesisImagerMixin
 private:
 	std::unique_ptr<SynthesisImager> si;
 
-	static casacore::Quantity asQuantity(const casacore::Record &rec, const char *field_name);
+	static stl::Quantity asQuantity(const stl::Record &rec, const char *field_name);
 
-	static casacore::Quantity asQuantity(const casacore::String &field_name);
+	static stl::Quantity asQuantity(const stl::String &field_name);
 
 	static bool haveCFCache(const std::string &dirname);
 
@@ -68,53 +68,53 @@ private:
 		const SynthesisParamsGrid &grid_pars, int size, int rank);
 
 	void
-	set_weighting(const casacore::Record &weight_pars, 
+	set_weighting(const stl::Record &weight_pars, 
 	              const std::vector<SynthesisParamsImage> &image_pars) {
-		casacore::String type =
+		stl::String type =
 			((weight_pars.fieldNumber("type") != -1)
 			 ? weight_pars.asString("type")
-			 : casacore::String("natural"));
-		casacore::String rmode =
+			 : stl::String("natural"));
+		stl::String rmode =
 			((weight_pars.fieldNumber("rmode") != -1)
 			 ? weight_pars.asString("rmode")
-			 : casacore::String("norm"));
-		casacore::Double robust =
+			 : stl::String("norm"));
+		stl::Double robust =
 			((weight_pars.fieldNumber("robust") != -1)
 			 ? weight_pars.asDouble("robust")
 			 : 0.0);
-		casacore::Int npixels =
+		stl::Int npixels =
 			((weight_pars.fieldNumber("npixels") != -1)
 			 ? weight_pars.asInt("npixels")
 			 : 0);
-		casacore::Bool multifield =
+		stl::Bool multifield =
 			((weight_pars.fieldNumber("multifield") != -1)
 			 ? weight_pars.asBool("multifield")
 			 : false);
-		casacore::Bool usecubebriggs =
+		stl::Bool usecubebriggs =
 			((weight_pars.fieldNumber("usecubebrigss") != -1)
 			 ? weight_pars.asBool("usecubebriggs")
 			 : false);
-		casacore::Quantity noise =
+		stl::Quantity noise =
 			((weight_pars.fieldNumber("noise") != -1)
 			 ? asQuantity(weight_pars, "noise")
-			 : casacore::Quantity(0.0, "Jy"));
-		casacore::Quantity field_of_view =
+			 : stl::Quantity(0.0, "Jy"));
+		stl::Quantity field_of_view =
 			((weight_pars.fieldNumber("fieldofview") != -1)
 			 ? asQuantity(weight_pars, "fieldofview")
-			 : casacore::Quantity(0.0, "arcsec"));
-		const casacore::Array<casacore::String> &uv_taper_pars =
+			 : stl::Quantity(0.0, "arcsec"));
+		const stl::Array<stl::String> &uv_taper_pars =
 			((weight_pars.fieldNumber("uvtaper") != -1)
 			 ? weight_pars.asArrayString("uvtaper")
-			 : casacore::Array<casacore::String>());
-		casacore::Quantity bmaj(0.0, "deg"), bmin(0.0, "deg"), bpa(0.0, "deg");
-		casacore::String filter_type("");
+			 : stl::Array<stl::String>());
+		stl::Quantity bmaj(0.0, "deg"), bmin(0.0, "deg"), bpa(0.0, "deg");
+		stl::String filter_type("");
 		if (uv_taper_pars.nelements() > 0) {
-			bmaj = asQuantity(uv_taper_pars(casacore::IPosition(1, 0)));
-			filter_type = casacore::String("gaussian");
+			bmaj = asQuantity(uv_taper_pars(stl::IPosition(1, 0)));
+			filter_type = stl::String("gaussian");
 			if (uv_taper_pars.nelements() > 1) {
-				bmin = asQuantity(uv_taper_pars(casacore::IPosition(1, 1)));
+				bmin = asQuantity(uv_taper_pars(stl::IPosition(1, 1)));
 				if (uv_taper_pars.nelements() > 2)
-					bpa = asQuantity(uv_taper_pars(casacore::IPosition(1, 2)));
+					bpa = asQuantity(uv_taper_pars(stl::IPosition(1, 2)));
 			} else /* uv_taper_pars.nelements() == 1 */ {
 				bmin = bmaj;
 			}
@@ -124,12 +124,12 @@ private:
 		// length is not required here
 		//
 		// if (uv_taper_pars.nelements() > 0 && uv_taper_pars[0].length() > 0)
-		//     filter_type = casacore::String("gaussian");
+		//     filter_type = stl::String("gaussian");
 		si->weight(type, rmode, noise, robust, field_of_view, npixels,
 		           multifield, usecubebriggs, filter_type, bmaj, bmin, bpa);
 		if (image_pars.size() == 1
-		    && image_pars[0].stokes == casacore::String("I")
-		    && weight_pars.asString("type") != casacore::String("natural")) {
+		    && image_pars[0].stokes == stl::String("I")
+		    && weight_pars.asString("type") != stl::String("natural")) {
 			si->getWeightDensity();
 			T::reduce_weight_density();
 			si->setWeightDensity();
@@ -142,7 +142,7 @@ protected:
 	             std::vector<SynthesisParamsSelect> &select_pars,
 	             std::vector<SynthesisParamsImage> &image_pars,
 	             std::vector<SynthesisParamsGrid> &grid_pars,
-	             casacore::Record &weight_pars) {
+	             stl::Record &weight_pars) {
 		// Create a single imager component for every rank in comm.
 
 		teardown_imager();
@@ -170,7 +170,7 @@ protected:
 					if (si == nullptr)
 						si = std::unique_ptr<SynthesisImager>(
 							new SynthesisImager());
-                    casacore::Vector<casacore::String> const cf_list_casavec(cf_list);
+                    stl::Vector<stl::String> const cf_list_casavec(cf_list);
 					si->fillCFCache(
 						cf_list_casavec, grid_pars0.ftmachine, grid_pars0.cfCache,
 						grid_pars0.psTermOn, grid_pars0.aTermOn,grid_pars0.conjBeams);
@@ -199,7 +199,7 @@ public:
 
 	void
 	execute_major_cycle() {
-		casacore::Record rec;
+		stl::Record rec;
 		rec.define("lastcycle", T::is_clean_complete());
 		// TODO: verify this is correct for all ranks
 		if (si != nullptr) si->executeMajorCycle(rec);
@@ -215,17 +215,17 @@ public:
 
 // TODO: this method is a utility function...move it into another module?
 template <class T>
-casacore::Quantity
+stl::Quantity
 SynthesisImagerMixin<T>::asQuantity(
-	const casacore::Record &rec, const char *field_name) {
-	casacore::Bool success = false;
-	casacore::QuantumHolder qh;
-	casacore::String err_str;
+	const stl::Record &rec, const char *field_name) {
+	stl::Bool success = false;
+	stl::QuantumHolder qh;
+	stl::String err_str;
 	switch (rec.dataType(field_name)) {
-	case casacore::DataType::TpRecord:
+	case stl::DataType::TpRecord:
 		success = qh.fromRecord(err_str, rec.subRecord(field_name));
 		break;
-	case casacore::DataType::TpString:
+	case stl::DataType::TpString:
 		success = qh.fromString(err_str, rec.asString(field_name));
 		break;
 	default:
@@ -234,22 +234,22 @@ SynthesisImagerMixin<T>::asQuantity(
 	if (!(success && qh.isQuantity())) {
 		ostringstream oss;
 		oss << "Error in converting quantity: " << err_str;
-		throw (casacore::AipsError(oss.str()));
+		throw (stl::AipsError(oss.str()));
 	}
 	return qh.asQuantity();
 };
 
 // TODO: this method is a utility function...move it into another module?
 template <class T>
-casacore::Quantity
-SynthesisImagerMixin<T>::asQuantity(const casacore::String &field_name) {
-	casacore::QuantumHolder qh;
-	casacore::String err_str;
-	casacore::Bool success = qh.fromString(err_str, field_name);
+stl::Quantity
+SynthesisImagerMixin<T>::asQuantity(const stl::String &field_name) {
+	stl::QuantumHolder qh;
+	stl::String err_str;
+	stl::Bool success = qh.fromString(err_str, field_name);
 	if (!(success && qh.isQuantity())) {
 		ostringstream oss;
 		oss << "Error in converting quantity: " << err_str;
-		throw (casacore::AipsError(oss.str()));
+		throw (stl::AipsError(oss.str()));
 	}
 	return qh.asQuantity();
 };
@@ -291,9 +291,9 @@ SynthesisImagerMixin<T>::getCFCacheList(
 	} else {
 		// errno == ENOMEM
 		std::error_condition ec(errno, std::generic_category());
-		throw casacore::AipsError(casacore::String("Failed to scan cf cache directory '")
-		                + grid_pars.cfCache + casacore::String("': ")
-		                + casacore::String(ec.message()));
+		throw stl::AipsError(stl::String("Failed to scan cf cache directory '")
+		                + grid_pars.cfCache + stl::String("': ")
+		                + stl::String(ec.message()));
 	}
 	return result;
 };

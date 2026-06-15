@@ -59,8 +59,8 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
   
   SynthesisNormalizer::SynthesisNormalizer() :
-      itsImages(std::shared_ptr<SIImageStore>()),
-      itsPartImages(Vector<std::shared_ptr<SIImageStore> >()),
+      itsImages(stl::CountedPtr<SIImageStore>()),
+      itsPartImages(Vector<stl::CountedPtr<SIImageStore> >()),
       itsImageName(""),
       itsPartImageNames(Vector<String>(0)),
       itsPBLimit(0.2),
@@ -535,7 +535,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
  }
 
 
-  std::shared_ptr<SIImageStore> SynthesisNormalizer::getImageStore()
+  stl::CountedPtr<SIImageStore> SynthesisNormalizer::getImageStore()
   {
     LogIO os( LogOrigin("SynthesisNormalizer", "getImageStore", WHERE) );
     return itsImages;
@@ -547,7 +547,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
     itsImages.reset( imstore );
   }
 
-  void SynthesisNormalizer::setImageStore( std::shared_ptr<SIImageStore>& imstore )
+  void SynthesisNormalizer::setImageStore( stl::CountedPtr<SIImageStore>& imstore )
   {
     LogIO os( LogOrigin("SynthesisNormalizer", "setImageStore", WHERE) );
     itsImages= imstore ;
@@ -776,13 +776,13 @@ void SynthesisNormalizer::gatherWeightDensity(){
   } // end of setupImagesOnDisk
 
 
-  std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(
+  stl::CountedPtr<SIImageStore> SynthesisNormalizer::makeImageStore(
     const String &imagename,
     const bool useweightimage)
   {
     // The constructors use ignoresumwt so use the !useweightimage
     if ( itsMapperType == "multiterm" ) {
-      return std::shared_ptr<SIImageStore>(
+      return stl::CountedPtr<SIImageStore>(
         new SIImageStoreMultiTerm(
           imagename,
           itsNTaylorTerms,
@@ -791,7 +791,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
         )
       );
     } else {
-      return std::shared_ptr<SIImageStore>(
+      return stl::CountedPtr<SIImageStore>(
         new SIImageStore(
           imagename,
           /* ignorefacets= */ true,
@@ -814,7 +814,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
   *
   * @return A new SIImageStore object for the image name given.
   */
-  std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(const String &imagename,
+  stl::CountedPtr<SIImageStore> SynthesisNormalizer::makeImageStore(const String &imagename,
                                                                const PagedImage<Float> &part,
                                                                Bool useweightimage)
   {
@@ -824,13 +824,11 @@ void SynthesisNormalizer::gatherWeightDensity(){
     auto objectname = part.imageInfo().objectName();
     auto miscinfo = part.miscInfo();
     if (itsMapperType == "multiterm") {
-      std::shared_ptr<SIImageStore> multiTermStore =
-          std::make_shared<SIImageStoreMultiTerm>(
+      return new SIImageStoreMultiTerm(
               imagename, csys, shape, objectname, miscinfo, itsNFacets, false,
               itsNTaylorTerms, useweightimage);
-      return multiTermStore;
     } else {
-      return std::make_shared<SIImageStore>(imagename, csys, shape, objectname,
+      return new SIImageStore(imagename, csys, shape, objectname,
                                             miscinfo, false, useweightimage);
     }
   }

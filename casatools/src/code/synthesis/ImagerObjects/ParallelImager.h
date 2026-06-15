@@ -26,8 +26,9 @@
 //#
 #ifndef PARALLEL_IMAGER_H_
 #define PARALLEL_IMAGER_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/Containers/Record.h>
+
 
 namespace casa {
 
@@ -35,7 +36,7 @@ namespace casa {
 // returned from ParallelImagerFactory::make.
 class ParallelImager {
 public:
-	virtual casacore::Record clean() = 0;
+	virtual stl::Record clean() = 0;
 };
 
 } // namespace casa

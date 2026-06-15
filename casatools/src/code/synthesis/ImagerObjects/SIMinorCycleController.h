@@ -23,164 +23,114 @@
 #ifndef SYNTHESIS_MINORCYCLECONTROLLER
 #define SYNTHESIS_MINORCYCLECONTROLLER
 
-// .casarc interface
-#include <casacore/casa/System/AipsrcValue.h>
-
-// System utilities (for profiling macros)
-#include <casacore/casa/OS/HostInfo.h>
 #include <sys/time.h>
 
+#include <stdcasa/CasaSTL/CasaArray.h>
+#include <stdcasa/CasaSTL/CasaRecord.h>
+#include <stdcasa/CasaSTL/CasaTypes.h>
 
-// Include files for the DBus Service
-//#include <casadbus/interfaces/SynthImager.adaptor.h>
-
-namespace casacore{
-
+namespace casacore {
   class Record;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
-  
 
   class SIMinorCycleController
  {
   public:
-    //   0           1          2            3              4           5       6      7                  8                9               10                11 "No Mask"      12           13         14          15         16        
-    // ["iterDone", "peakRes", "modelFlux", "cycleThresh", "mapperId", "chan", "pol", "cycleStartIters", "startIterDone", "startPeakRes", "startModelFlux", "startPeakResNM", "peakResNM", "masksum", "mpiServer", "immod", "stopCode"]
-    static const casacore::Int nSummaryFields = 17;
+    static const stl_native::Int nSummaryFields = 17;
 
-    // make noncopyable...
     SIMinorCycleController( const SIMinorCycleController& ) = delete;
     SIMinorCycleController &operator=( const SIMinorCycleController& ) = delete;
     SIMinorCycleController();
 
     virtual ~SIMinorCycleController();
 
-    /* Method to call to determine if a major cycle is required, true if
-         - exceeded number maxcycleniter
-         - exceeded cycle threshold
-    */
-    virtual casacore::Int majorCycleRequired(casacore::Float currentPeakResidual);
+    virtual stl_native::Int majorCycleRequired(stl_native::Float currentPeakResidual);
 
-    /* This method sets the following controls for the Minor Cycle Controller:
-       - niter
-       - cycleniter
-       - interactiveniter?
-       - threshold
-       - cyclethreshold
-       - interactive theshold?
-       - loop gain
-       - cycle factor
-    */
-    void setCycleControls(casacore::Record& );
+    void setCycleControls(stl_native::Record& recordIn);
+    void setCycleControls(casacore::Record& recordIn);
 
-    /* Get Cycle Execution casacore::Data:
-       Returns information about the set of cycles just executed:
-       - iterdone
-       - maxcycleiterdone
-       - updated model flag
-       - peak residual
-       - minor cycle summary
-    */
-    casacore::Record getCycleExecutionRecord();
+    stl_native::Record getCycleExecutionRecord();
+    casacore::Record getCycleExecutionRecordCasacore();
 
+    stl_native::Record getCycleInitializationRecord();
+    casacore::Record getCycleInitializationRecordCasacore();
 
-    /* Get Initialization Data
-       Returns information at the beginning of a cycle:
-       - peak residual
-       - maxPSFSidelobe
-    */
-    casacore::Record getCycleInitializationRecord();
+    stl_native::Float getLoopGain();
 
-    /* Getter Methods for the control variables */
-    casacore::Float getLoopGain(); 
+    void incrementMinorCycleCount(stl_native::Int itersDonePerStep=1);
 
-    void incrementMinorCycleCount(casacore::Int itersDonePerStep=1);
+    stl_native::Int getIterDone();
+    stl_native::Int getCycleNiter();
+    stl_native::Float getCycleThreshold();
+    stl_native::Bool isThresholdReached();
 
-    casacore::Int getIterDone();
-    casacore::Int getCycleNiter();
-    casacore::Float getCycleThreshold();
-    casacore::Bool isThresholdReached();
+    stl_native::Float getPBMask();
 
-    casacore::Float getPBMask();
-
-    /* This method resets the iteration counter for the cycle */
     void resetCycleIter();
 
-    /* Flag to note that the model has been updated */
-    void setUpdatedModelFlag(casacore::Bool updatedmodel);
+    void setUpdatedModelFlag(stl_native::Bool updatedmodel);
 
-   void addSummaryMinor(casacore::uInt deconvolverid, casacore::uInt channel, casacore::uInt polarity,
-                        casacore::Int cycleStartIter, casacore::Int startIterDone, casacore::Float startmodel, casacore::Float startpeakresidual, casacore::Float startpeakresidualnomask,
-                        casacore::Float model, casacore::Float peakresidual, casacore::Float peakresidualnomask, casacore::Float masksum, casacore::Int mpiRank, casacore::Int stopCode, bool fullsummary);
-    
-    /* Variables to track status inside each Deconvolver */
-    casacore::Float getPeakResidual();
-    casacore::Float getIntegratedFlux();
-    casacore::Float getMaxPsfSidelobe();
+   void addSummaryMinor(stl_native::uInt deconvolverid, stl_native::uInt channel, stl_native::uInt polarity,
+                        stl_native::Int cycleStartIter, stl_native::Int startIterDone, stl_native::Float startmodel, stl_native::Float startpeakresidual, stl_native::Float startpeakresidualnomask,
+                        stl_native::Float model, stl_native::Float peakresidual, stl_native::Float peakresidualnomask, stl_native::Float masksum, stl_native::Int mpiRank, stl_native::Int stopCode, bool fullsummary);
 
-    /* user input for n-sigma */
-    casacore::Float getNsigma();
-    
-    void setPeakResidual(casacore::Float peakResidual);
-    void setPeakResidualNoMask(casacore::Float peakResidual);
-    void addIntegratedFlux(casacore::Float integratedFlux);
-    void setMaxPsfSidelobe(casacore::Float maxPsfSidelobe);
-   void setMadRMS(casacore::Float madRMS);
-   void setNsigmaThreshold(casacore::Float nsigmaThreshold);
-   void setMaskSum(casacore::Float maskSum);
-   void setNsigma(casacore::Float nsigma);
+    stl_native::Float getPeakResidual();
+    stl_native::Float getIntegratedFlux();
+    stl_native::Float getMaxPsfSidelobe();
 
-   void setPBMask(casacore::Float pbMaskLevel);
+    stl_native::Float getNsigma();
+
+    void setPeakResidual(stl_native::Float peakResidual);
+    void setPeakResidualNoMask(stl_native::Float peakResidual);
+    void addIntegratedFlux(stl_native::Float integratedFlux);
+    void setMaxPsfSidelobe(stl_native::Float maxPsfSidelobe);
+   void setMadRMS(stl_native::Float madRMS);
+   void setNsigmaThreshold(stl_native::Float nsigmaThreshold);
+   void setMaskSum(stl_native::Float maskSum);
+   void setNsigma(stl_native::Float nsigma);
+
+   void setPBMask(stl_native::Float pbMaskLevel);
    void setFullSummary(bool fullSummary);
 
    void resetMinResidual();
 
-    // temporary CAS-13683 workaround
-    //static casacore::Bool useSmallSummaryminor();
-
  protected:
-    /* Control Variables */
-    casacore::Int    itsCycleNiter;
-    casacore::Float itsCycleThreshold;
-    casacore::Float itsNsigmaThreshold;
-    casacore::Float itsLoopGain;
-    casacore::Bool itsIsThresholdReached;    
- 
-    casacore::Bool  itsUpdatedModelFlag;
+    stl_native::Int    itsCycleNiter;
+    stl_native::Float itsCycleThreshold;
+    stl_native::Float itsNsigmaThreshold;
+    stl_native::Float itsLoopGain;
+    stl_native::Bool itsIsThresholdReached;
 
-    /* Status Reporting Variables */
-    casacore::Int   itsIterDone; // Iterations done during this set of cycles
-    casacore::Int   itsCycleIterDone; // Iterations done on this subimage
-   casacore::Int   itsIterDiff; // Difference between latest and previous count, to catch zero increments.
+    stl_native::Bool  itsUpdatedModelFlag;
 
-    /* Useful only for reporting */
-    casacore::Int   itsTotalIterDone; // Total iterations done by deconvolver
+    stl_native::Int   itsIterDone;
+    stl_native::Int   itsCycleIterDone;
+   stl_native::Int   itsIterDiff;
 
-    /* This variable keeps track of the maximum number of iterations done
-       during a major cycle */
-    casacore::Int   itsMaxCycleIterDone;
+    stl_native::Int   itsTotalIterDone;
+    stl_native::Int   itsMaxCycleIterDone;
 
-   casacore::Float itsPeakResidual;
-   casacore::Float itsIntegratedFlux;
-   casacore::Float itsMaxPsfSidelobe;
+   stl_native::Float itsPeakResidual;
+   stl_native::Float itsIntegratedFlux;
+   stl_native::Float itsMaxPsfSidelobe;
 
-   casacore::Float itsMinResidual;
-   casacore::Float itsMinResidualNoMask;
-   casacore::Float itsPeakResidualNoMask;
-   casacore::Float itsNsigma;
-   casacore::Float itsMadRMS;
-   casacore::Float itsMaskSum;
+   stl_native::Float itsMinResidual;
+   stl_native::Float itsMinResidualNoMask;
+   stl_native::Float itsPeakResidualNoMask;
+   stl_native::Float itsNsigma;
+   stl_native::Float itsMadRMS;
+   stl_native::Float itsMaskSum;
 
-   casacore::Float itsPBMaskLevel;
+   stl_native::Float itsPBMaskLevel;
 
-    /* Summary Variable */
-    casacore::Array<casacore::Double> itsSummaryMinor;
-    casacore::Int itsDeconvolverID;    /* An ID per Deconvolver. Used only for the summary */
-    bool itsFullSummary;    
+    stl_native::Array<stl_native::Double> itsSummaryMinor;
+    stl_native::Int itsDeconvolverID;
+    bool itsFullSummary;
   };
 
-    
+
 } //# NAMESPACE CASA - END
 
 #endif /* SISUBITERBOT_H_ */

@@ -154,7 +154,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     itsNTerms = ntaylorterms;
 
-    auto fltPtrReset = [](Block<shared_ptr<ImageInterface<Float> > >&a) {for(uInt i=0; i < a.nelements(); ++i) a[i].reset();  };
+    auto fltPtrReset = [](Block<stl::CountedPtr<ImageInterface<Float> > >&a) {for(uInt i=0; i < a.nelements(); ++i) a[i].reset();  };
     itsPsfs.resize(2 * itsNTerms - 1); fltPtrReset(itsPsfs);
     itsModels.resize(itsNTerms); fltPtrReset(itsModels);
     itsResiduals.resize(itsNTerms); fltPtrReset(itsResiduals);
@@ -169,7 +169,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     
     itsMiscInfo=Record();
-    auto cmplxPtrReset = [](Block<shared_ptr<ImageInterface<Complex> > >&a) {for(uInt i=0; i < a.nelements(); ++i) a[i].reset();  };
+    auto cmplxPtrReset = [](Block<stl::CountedPtr<ImageInterface<Complex> > >&a) {for(uInt i=0; i < a.nelements(); ++i) a[i].reset();  };
     itsForwardGrids.resize(itsNTerms); cmplxPtrReset(itsForwardGrids);
     itsBackwardGrids.resize(2 * itsNTerms - 1); cmplxPtrReset(itsBackwardGrids);
 
@@ -203,7 +203,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //  All this is just for the shape and coordinate system.
     if( exists || modelexists || doesImageExist(itsImageName+String(".gridwt")) )
       {
-	std::shared_ptr<ImageInterface<Float> > imptr;
+	stl::CountedPtr<ImageInterface<Float> > imptr;
 	if( doesImageExist(itsImageName+String(".psf.tt0")) )
 	  {
 	    buildImage( imptr, (itsImageName+String(".psf.tt0")) );
@@ -247,7 +247,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
     if( sumwtexists )
       {
-	std::shared_ptr<ImageInterface<Float> > imptr;
+	stl::CountedPtr<ImageInterface<Float> > imptr;
 	//	imptr.reset( new PagedImage<Float> (itsImageName+String(".sumwt.tt0")) );
 	buildImage( imptr, (itsImageName+String(".sumwt.tt0")) );
 	itsNFacets = imptr->shape()[0];
@@ -271,7 +271,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	else
 	  {
 	    os << "SumWt.ttx do not exist. Proceeding only with PSFs" << LogIO::POST;
-	    std::shared_ptr<ImageInterface<Float> > imptr;
+	    stl::CountedPtr<ImageInterface<Float> > imptr;
 	    //	imptr.reset( new PagedImage<Float> (itsImageName+String(".sumwt.tt0")) );
 	    if( doesImageExist(itsImageName+String(".residual.tt0")) )
 	      {buildImage( imptr, (itsImageName+String(".residual.tt0")) );}
@@ -296,15 +296,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   /*
   /////////////Constructor with pointers already created else where but taken over here
-  SIImageStoreMultiTerm::SIImageStoreMultiTerm(Block<std::shared_ptr<ImageInterface<Float> > > modelims, 
-					       Block<std::shared_ptr<ImageInterface<Float> > >residims,
-					       Block<std::shared_ptr<ImageInterface<Float> > >psfims, 
-					       Block<std::shared_ptr<ImageInterface<Float> > >weightims, 
-					       Block<std::shared_ptr<ImageInterface<Float> > >restoredims,
-					       Block<std::shared_ptr<ImageInterface<Float> > >sumwtims, 
-					       std::shared_ptr<ImageInterface<Float> > newmask,
-					       std::shared_ptr<ImageInterface<Float> > newalpha,
-					       std::shared_ptr<ImageInterface<Float> > newbeta)
+  SIImageStoreMultiTerm::SIImageStoreMultiTerm(Block<stl::CountedPtr<ImageInterface<Float> > > modelims, 
+					       Block<stl::CountedPtr<ImageInterface<Float> > >residims,
+					       Block<stl::CountedPtr<ImageInterface<Float> > >psfims, 
+					       Block<stl::CountedPtr<ImageInterface<Float> > >weightims, 
+					       Block<stl::CountedPtr<ImageInterface<Float> > >restoredims,
+					       Block<stl::CountedPtr<ImageInterface<Float> > >sumwtims, 
+					       stl::CountedPtr<ImageInterface<Float> > newmask,
+					       stl::CountedPtr<ImageInterface<Float> > newalpha,
+					       stl::CountedPtr<ImageInterface<Float> > newbeta)
   {
     
     itsPsfs=psfims;
@@ -347,20 +347,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // used from getSubImageStore(), for example when creating the facets list
   // this would be safer if it was refactored as a copy constructor of the generic stuff +
   // initialization of the facet related parameters
-  SIImageStoreMultiTerm::SIImageStoreMultiTerm(const Block<std::shared_ptr<ImageInterface<Float> > > &modelims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &residims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &psfims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &weightims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &restoredims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &sumwtims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &pbims,
-					       const Block<std::shared_ptr<ImageInterface<Float> > > &restoredpbcorims,
-					       const std::shared_ptr<ImageInterface<Float> > &newmask,
-					       const std::shared_ptr<ImageInterface<Float> > &newalpha,
-					       const std::shared_ptr<ImageInterface<Float> > &newbeta,
-					       const std::shared_ptr<ImageInterface<Float> > &newalphaerror,
-					       const std::shared_ptr<ImageInterface<Float> > &newalphapbcor,
-					       const std::shared_ptr<ImageInterface<Float> > &newbetapbcor,
+  SIImageStoreMultiTerm::SIImageStoreMultiTerm(const Block<stl::CountedPtr<ImageInterface<Float> > > &modelims,
+					       const Block<stl::CountedPtr<ImageInterface<Float> > > &residims,
+					       const Block<stl::CountedPtr<ImageInterface<Float> > > &psfims,
+					       const Block<stl::CountedPtr<ImageInterface<Float> > > &weightims,
+					       const Block<stl::CountedPtr<ImageInterface<Float> > > &restoredims,
+					       const Block<stl::CountedPtr<ImageInterface<Float> > > &sumwtims,
+					       const Block<stl::CountedPtr<ImageInterface<Float> > > &pbims,
+					       const Block<stl::CountedPtr<ImageInterface<Float> > > &restoredpbcorims,
+					       const stl::CountedPtr<ImageInterface<Float> > &newmask,
+					       const stl::CountedPtr<ImageInterface<Float> > &newalpha,
+					       const stl::CountedPtr<ImageInterface<Float> > &newbeta,
+					       const stl::CountedPtr<ImageInterface<Float> > &newalphaerror,
+					       const stl::CountedPtr<ImageInterface<Float> > &newalphapbcor,
+					       const stl::CountedPtr<ImageInterface<Float> > &newbetapbcor,
 					       const CoordinateSystem& csys,
 					       const IPosition &imshape,
 					       const String &imagename,
@@ -420,13 +420,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // Set these to null, to be set later upon first access.
     // Setting to null will hopefully set all elements of each array, to NULL.
-    itsPsfs=std::shared_ptr<ImageInterface<Float> >();  
-    itsModels=std::shared_ptr<ImageInterface<Float> >();
-    itsResiduals=std::shared_ptr<ImageInterface<Float> >();
-    itsWeights=std::shared_ptr<ImageInterface<Float> >();
-    itsImages=std::shared_ptr<ImageInterface<Float> >();
-    itsSumWts=std::shared_ptr<ImageInterface<Float> >();
-    itsPBs=std::shared_ptr<ImageInterface<Float> >();
+    itsPsfs=stl::CountedPtr<ImageInterface<Float> >();  
+    itsModels=stl::CountedPtr<ImageInterface<Float> >();
+    itsResiduals=stl::CountedPtr<ImageInterface<Float> >();
+    itsWeights=stl::CountedPtr<ImageInterface<Float> >();
+    itsImages=stl::CountedPtr<ImageInterface<Float> >();
+    itsSumWts=stl::CountedPtr<ImageInterface<Float> >();
+    itsPBs=stl::CountedPtr<ImageInterface<Float> >();
 
     itsMask.reset( );
 
@@ -613,7 +613,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	else
 	  {
-	    std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname+String(".model.tt")+String::toString(tix) ) );
+	    stl::CountedPtr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname+String(".model.tt")+String::toString(tix) ) );
 	    // Check shapes, coordsys with those of other images.  If different, try to re-grid here.
 	    
 	    if( newmodel->shape() != model(tix)->shape() )
@@ -639,25 +639,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::psf(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::psf(uInt term)
   {
     AlwaysAssert( itsPsfs.nelements() > term, AipsError );
     accessImage( itsPsfs[term], itsParentPsfs[term], imageExts(PSF)+".tt"+String::toString(term) );
     return itsPsfs[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::residual(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::residual(uInt term)
   {
     accessImage( itsResiduals[term], itsParentResiduals[term], imageExts(RESIDUAL)+".tt"+String::toString(term) );
     //    Record mi = itsResiduals[term]->miscInfo(); ostringstream oss;mi.print(oss);cout<<"MiscInfo(res) " << term << " : " << oss.str() << endl;
 
     return itsResiduals[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::weight(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::weight(uInt term)
   {
     accessImage( itsWeights[term], itsParentWeights[term], imageExts(WEIGHT)+".tt"+String::toString(term) );
     return itsWeights[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::sumwt(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::sumwt(uInt term)
   {
     accessImage( itsSumWts[term], itsParentSumWts[term], imageExts(SUMWT)+".tt"+String::toString(term) );
 
@@ -668,7 +668,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return itsSumWts[term];
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::model(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::model(uInt term)
   {
 
     accessImage( itsModels[term], itsParentModels[term], imageExts(MODEL)+".tt"+String::toString(term) );
@@ -678,7 +678,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsModels[term];
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::image(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::image(uInt term)
   {
 
     accessImage( itsImages[term], itsParentImages[term], imageExts(IMAGE)+".tt"+String::toString(term) );
@@ -686,14 +686,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsImages[term];
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::pb(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::pb(uInt term)
   {
 
     accessImage( itsPBs[term], itsParentPBs[term], imageExts(PB)+".tt"+String::toString(term) );
     return itsPBs[term];
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::imagepbcor(uInt term)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::imagepbcor(uInt term)
   {
 
     accessImage( itsImagePBcors[term], itsParentImagePBcors[term], imageExts(IMAGE)+".tt"+String::toString(term)+ ".pbcor" );
@@ -701,7 +701,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsImagePBcors[term];
   }
 
-    std::shared_ptr<ImageInterface<Complex> > SIImageStoreMultiTerm::forwardGrid(uInt term){
+    stl::CountedPtr<ImageInterface<Complex> > SIImageStoreMultiTerm::forwardGrid(uInt term){
     if( itsForwardGrids[term] )// && (itsForwardGrids[term]->shape() == itsImageShape))
       return itsForwardGrids[term];
     Vector<Int> whichStokes(0);
@@ -714,7 +714,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsForwardGrids[term].reset(new TempImage<Complex>(TiledShape(cimageShape, tileShape()), cimageCoord, memoryBeforeLattice()));
     return itsForwardGrids[term];
   }
-  std::shared_ptr<ImageInterface<Complex> > SIImageStoreMultiTerm::backwardGrid(uInt term){
+  stl::CountedPtr<ImageInterface<Complex> > SIImageStoreMultiTerm::backwardGrid(uInt term){
 
   	  if( itsBackwardGrids[term] && (itsBackwardGrids[term]->shape() == itsImageShape))
   		  return itsBackwardGrids[term];
@@ -730,7 +730,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsBackwardGrids[term];
     }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::alpha()
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::alpha()
   {
     if( itsAlpha && itsAlpha->shape() == itsImageShape ) { return itsAlpha; }
     //    checkRef( itsAlpha , "alpha" );
@@ -739,7 +739,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsAlpha;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::beta()
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::beta()
   {
     if( itsBeta && itsBeta->shape() == itsImageShape ) { return itsBeta; }
     //    checkRef( itsBeta , "beta" );
@@ -748,7 +748,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsBeta;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::alphaerror()
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::alphaerror()
   {
     if( itsAlphaError && itsAlphaError->shape() == itsImageShape ) { return itsAlphaError; }
     //    checkRef( itsAlpha , "alpha" );
@@ -757,7 +757,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsAlphaError;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::alphapbcor()
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::alphapbcor()
   {
     if( itsAlphaPBcor && itsAlphaPBcor->shape() == itsImageShape ) { return itsAlphaPBcor; }
     //    checkRef( itsAlphaPBcor , "alpha" );
@@ -766,7 +766,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsAlphaPBcor;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStoreMultiTerm::betapbcor()
+  stl::CountedPtr<ImageInterface<Float> > SIImageStoreMultiTerm::betapbcor()
   {
     if( itsBetaPBcor && itsBetaPBcor->shape() == itsImageShape ) { return itsBetaPBcor; }
     //    checkRef( itsBetaPBcor , "beta" );
@@ -803,7 +803,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }//nterms
   }
   
-  void SIImageStoreMultiTerm::addImages( std::shared_ptr<SIImageStore> imagestoadd,
+  void SIImageStoreMultiTerm::addImages( stl::CountedPtr<SIImageStore> imagestoadd,
 					 Bool addpsf, Bool addresidual, Bool addweight, Bool adddensity)
   {
     for(uInt tix=0;tix<2*itsNTerms-1;tix++)
@@ -1356,12 +1356,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  std::shared_ptr<SIImageStore> SIImageStoreMultiTerm::getSubImageStore(const Int facet, const Int nfacets, 
+  stl::CountedPtr<SIImageStore> SIImageStoreMultiTerm::getSubImageStore(const Int facet, const Int nfacets, 
 							  const Int chan, const Int nchanchunks, 
 							  const Int pol, const Int npolchunks)
   {
-      std::shared_ptr<SIImageStore> multiTermStore =
-          std::make_shared<SIImageStoreMultiTerm>(itsModels, itsResiduals, itsPsfs, itsWeights, itsImages, itsSumWts, itsPBs, itsImagePBcors, itsMask, itsAlpha, itsBeta, itsAlphaError,itsAlphaPBcor, itsBetaPBcor,  itsCoordSys, itsParentImageShape, itsImageName, itsObjectName, itsMiscInfo, facet, nfacets, chan, nchanchunks, pol, npolchunks);
+      stl::CountedPtr<SIImageStore> multiTermStore =
+          new SIImageStoreMultiTerm(itsModels, itsResiduals, itsPsfs, itsWeights, itsImages, itsSumWts, itsPBs, itsImagePBcors, itsMask, itsAlpha, itsBeta, itsAlphaError,itsAlphaPBcor, itsBetaPBcor,  itsCoordSys, itsParentImageShape, itsImageName, itsObjectName, itsMiscInfo, facet, nfacets, chan, nchanchunks, pol, npolchunks);
       return multiTermStore;
   }
 

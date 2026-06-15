@@ -26,6 +26,8 @@
 //#
 #ifndef PARALLEL_IMAGER_FACTORY_H_
 #define PARALLEL_IMAGER_FACTORY_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 
 #include <synthesis/ImagerObjects/MPIGlue.h>
 #include <synthesis/ImagerObjects/ParallelImager.h>
@@ -55,14 +57,14 @@ public:
 	 * allowing the caller to use 'task_comm' freely after this method returns.
 	 */
 	static ParallelImager *make(MPI_Comm task_comm,
-	                            casacore::Record clean_params,
-	                            casacore::Record selection_params,
-	                            casacore::Record image_params,
-	                            casacore::Record grid_params,
-	                            casacore::Record weight_params,
-	                            casacore::Record normalization_params,
-	                            casacore::Record deconvolution_params,
-	                            casacore::Record iteration_params);
+	                            stl::Record clean_params,
+	                            stl::Record selection_params,
+	                            stl::Record image_params,
+	                            stl::Record grid_params,
+	                            stl::Record weight_params,
+	                            stl::Record normalization_params,
+	                            stl::Record deconvolution_params,
+	                            stl::Record iteration_params);
 
 private:
 	// Convenience method for creating communicator for normalization

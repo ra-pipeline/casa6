@@ -506,7 +506,7 @@ void MultiTermFTNew::finalizeToSkyNew(Bool dopsf,
       {
 	Matrix<Float> sumWeights;
 	subftms_p[taylor]->finalizeToSky();
-        shared_ptr<ImageInterface<Float> > theim=dopsf ? imstore->psf(taylor) : imstore->residual(taylor);
+        shared_ptr<ImageInterface<Float> > theim=stl::sharedFromCounted(dopsf ? imstore->psf(taylor) : imstore->residual(taylor));
         { LatticeLocker lock1 (*theim, FileLocker::Write);
           correlationToStokes( subftms_p[taylor]->getImage(sumWeights, false) , *theim, dopsf);
         }

@@ -28,21 +28,13 @@
 
 #ifndef SYNTHESIS_SDALGORITHMBASE_H
 #define SYNTHESIS_SDALGORITHMBASE_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+
 //#include <synthesis/MeasurementComponents/SkyModel.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/System/PGPlotter.h>
 
-#include <casacore/casa/aips.h>
-#include <casacore/images/Images/ImageInterface.h>
 #include <components/ComponentModels/ComponentList.h>
-#include <casacore/casa/BasicSL/String.h>
 #include <synthesis/TransformMachines/StokesImageUtil.h>
 
 #include<synthesis/ImagerObjects/SDMaskHandler.h>
@@ -64,64 +56,64 @@ public:
 
   // Non virtual. Wrapper function implemented only in the base class. 
   void deconvolve( SIMinorCycleController& loopController,  
-		   std::shared_ptr<SIImageStore> &imagestore,
-		   casacore::Int deconvolverid, 
-                   casacore::Bool isautomasking=false, 
-                   //casacore::Bool fastnoise=true);
-                   casacore::Bool fastnoise=true,
-                   casacore::Record robuststats=casacore::Record(),
+		   stl::CountedPtr<SIImageStore> &imagestore,
+		   stl::Int deconvolverid, 
+                   stl::Bool isautomasking=false, 
+                   //stl::Bool fastnoise=true);
+                   stl::Bool fastnoise=true,
+                   stl::Record robuststats=stl::Record(),
                    bool fullsummary=false);
 
-  void setRestoringBeam( casacore::GaussianBeam restbeam, casacore::String usebeam );
-  //  void setMaskOptions( casacore::String maskstring );
+  void setRestoringBeam( stl::GaussianBeam restbeam, stl::String usebeam );
+  //  void setMaskOptions( stl::String maskstring );
 
   // Base Class contains standard restoration. Overload for more complex behaviour.
-  virtual void restore( std::shared_ptr<SIImageStore> imagestore );
-  virtual void pbcor( std::shared_ptr<SIImageStore> imagestore );
+  virtual void restore( stl::CountedPtr<SIImageStore> imagestore );
+  virtual void pbcor( stl::CountedPtr<SIImageStore> imagestore );
 
-  virtual casacore::String getAlgorithmName(){return itsAlgorithmName;};
+  virtual stl::String getAlgorithmName(){return itsAlgorithmName;};
 
-  virtual casacore::uInt getNTaylorTerms(){return 1;};
+  virtual stl::uInt getNTaylorTerms(){return 1;};
   ///returns the estimate of memory used in kilobytes (kB);
-  virtual casacore::Long estimateRAM(const std::vector<int>& imsize);
+  virtual stl::Long estimateRAM(const std::vector<int>& imsize);
 protected:
 
   // Pure virtual functions to be implemented by various algorithm deconvolvers.
-  virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, 
-			    casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int& iterdone )=0;
-  //  virtual void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux )=0;
+  virtual void takeOneStep( stl::Float loopgain, stl::Int cycleNiter, stl::Float cycleThreshold, 
+			    stl::Float &peakresidual, stl::Float &modelflux, stl::Int& iterdone )=0;
+  //  virtual void initializeDeconvolver( stl::Float &peakresidual, stl::Float &modelflux )=0;
   virtual void initializeDeconvolver()=0;
   virtual void finalizeDeconvolver()=0;
 
   // Base Class implements the option of single-plane images for the minor cycle.
-  virtual void queryDesiredShape(casacore::Int &nchanchunks, casacore::Int& npolchunks, casacore::IPosition imshape);
+  virtual void queryDesiredShape(stl::Int &nchanchunks, stl::Int& npolchunks, stl::IPosition imshape);
 
 
   // Non virtual. Implemented only in the base class.
-  casacore::Int checkStop( SIMinorCycleController &loopcontrols, casacore::Float currentresidual );
-  casacore::Bool findMaxAbs(const casacore::Array<casacore::Float>& lattice,casacore::Float& maxAbs,casacore::IPosition& posMaxAbs);
-  casacore::Bool findMaxAbsMask(const casacore::Array<casacore::Float>& lattice,const casacore::Array<casacore::Float>& mask,
-		      casacore::Float& maxAbs,casacore::IPosition& posMaxAbs);
+  stl::Int checkStop( SIMinorCycleController &loopcontrols, stl::Float currentresidual );
+  stl::Bool findMaxAbs(const stl::Array<stl::Float>& lattice,stl::Float& maxAbs,stl::IPosition& posMaxAbs);
+  stl::Bool findMaxAbsMask(const stl::Array<stl::Float>& lattice,const stl::Array<stl::Float>& mask,
+		      stl::Float& maxAbs,stl::IPosition& posMaxAbs);
 
   // Algorithm name
-  casacore::String itsAlgorithmName;
+  stl::String itsAlgorithmName;
 
-  std::shared_ptr<SIImageStore> itsImages; //sOriginalImages;
+  stl::CountedPtr<SIImageStore> itsImages; //sOriginalImages;
 
-  //    casacore::Vector<casacore::Slicer> itsDecSlices;
-  //   casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
+  //    stl::Vector<stl::Slicer> itsDecSlices;
+  //   stl::SubImage<stl::Float> itsResidual, itsPsf, itsModel, itsImage;
   
-  casacore::IPosition itsMaxPos;
-  casacore::Float itsPeakResidual;
-  casacore::Float itsModelFlux;
+  stl::IPosition itsMaxPos;
+  stl::Float itsPeakResidual;
+  stl::Float itsModelFlux;
 
   SDMaskHandler itsMaskHandler;
-  //casacore::Array<casacore::Float> itsMatMask;
+  //stl::Array<stl::Float> itsMatMask;
 
-  casacore::GaussianBeam itsRestoringBeam;
-  casacore::String itsUseBeam;
-  //  casacore::String itsMaskString;
-  //  casacore::Bool itsIsMaskLoaded; // Annoying state variable. Remove if possible. 
+  stl::GaussianBeam itsRestoringBeam;
+  stl::String itsUseBeam;
+  //  stl::String itsMaskString;
+  //  stl::Bool itsIsMaskLoaded; // Annoying state variable. Remove if possible. 
 
 };
 

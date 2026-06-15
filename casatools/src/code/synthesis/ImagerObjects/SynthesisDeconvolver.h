@@ -26,14 +26,10 @@
 
 #ifndef SYNTHESIS_SYNTHESISDECONVOLVER_H
 #define SYNTHESIS_SYNTHESISDECONVOLVER_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/aips.h>
+
 #include <casacore/casa/OS/Timer.h>
-#include <casacore/casa/Containers/Record.h>
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/IPosition.h>
-#include <casacore/casa/Quanta/Quantum.h>
-#include <casacore/measures/Measures/MDirection.h>
 
 #include<synthesis/ImagerObjects/SDAlgorithmBase.h>
 #include<synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
@@ -48,12 +44,6 @@
 #include <synthesis/ImagerObjects/SIMinorCycleController.h>
 
 #include<synthesis/ImagerObjects/SynthesisUtilMethods.h>
-
-namespace casacore{
-
-class MeasurementSet;
-template<class T> class ImageInterface;
-}
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -75,64 +65,64 @@ class SynthesisDeconvolver
 
   void setupDeconvolution(const SynthesisParamsDeconv& decpars);
 
-  //  void setupDeconvolution(casacore::Record recpars);
+  //  void setupDeconvolution(stl::Record recpars);
 
-  casacore::Record initMinorCycle();
-  casacore::Record initMinorCycle(std::shared_ptr<SIImageStore> imstor); 
-  casacore::Record executeMinorCycle(casacore::Record& subIterBot);
-  casacore::Record executeCoreMinorCycle(casacore::Record& subIterBot);
+  stl::Record initMinorCycle();
+  stl::Record initMinorCycle(stl::CountedPtr<SIImageStore> imstor); 
+  stl::Record executeMinorCycle(stl::Record& subIterBot);
+  stl::Record executeCoreMinorCycle(stl::Record& subIterBot);
   //minor cycle for cubes
   //doDeconvAndAutoMask=1 //do automask without deconv
   //doDeconvAndAutoMask=0 //do deconv no automask
   //doDeconvAndAutoMask=-1 //do automask then deconv
-  casacore::Record executeCubeMinorCycle(casacore::Record& minorCycleControlRec, const casacore::Int doDeconvAndAutomask=-1);
+  stl::Record executeCubeMinorCycle(stl::Record& minorCycleControlRec, const stl::Int doDeconvAndAutomask=-1);
 
-  casacore::Record interactiveGUI(casacore::Record& iterRec);
+  stl::Record interactiveGUI(stl::Record& iterRec);
 
   // Helpers
   /*
-  casacore::Float getPeakResidual();
-  casacore::Float getModelFlux();
-  casacore::Float getPSFSidelobeLevel();
+  stl::Float getPeakResidual();
+  stl::Float getModelFlux();
+  stl::Float getPSFSidelobeLevel();
   */
   // Restoration (and post-restoration PB-correction)
   void restore();
   void pbcor();// maybe add a way to take in arbitrary PBs here.
 
   // For interaction
-  void getCopyOfResidualAndMask( casacore::TempImage<casacore::Float> &/*residual*/, casacore::TempImage<casacore::Float>& /*mask*/ );
-  void setMask( casacore::TempImage<casacore::Float> &/*mask*/ );
+  void getCopyOfResidualAndMask( stl::TempImage<stl::Float> &/*residual*/, stl::TempImage<stl::Float>& /*mask*/ );
+  void setMask( stl::TempImage<stl::Float> &/*mask*/ );
 
   void setStartingModel();
-  casacore::Bool setupMask();
+  stl::Bool setupMask();
   void setAutoMask();
   void checkRestoringBeam();
   ///in case one wants this deconvolver object to start from where another deconvolver left.
-  void setIterDone(const casacore::Int iterdone);
+  void setIterDone(const stl::Int iterdone);
   ////set the posmask image that is used in automasking...needed for restarting deconvolver
-  void setPosMask(std::shared_ptr<casacore::ImageInterface<casacore::Float> > posmaskim);
+  void setPosMask(stl::CountedPtr<stl::ImageInterface<stl::Float> > posmaskim);
   ////return estimate of memory usage in kB
-  casacore::Long estimateRAM(const std::vector<int>& imsize);
+  stl::Long estimateRAM(const std::vector<int>& imsize);
   ///automask parameters that can be needed for cubes
-  void setChanFlag(const casacore::Vector<casacore::Bool>& chanflag);
-  casacore::Vector<casacore::Bool> getChanFlag();
-  void setRobustStats(const casacore::Record& rec);
-  casacore::Record getRobustStats();
-  void setMinorCycleControl(const casacore::Record& minorCycleControlRec);
+  void setChanFlag(const stl::Vector<stl::Bool>& chanflag);
+  stl::Vector<stl::Bool> getChanFlag();
+  void setRobustStats(const stl::Record& rec);
+  stl::Record getRobustStats();
+  void setMinorCycleControl(const stl::Record& minorCycleControlRec);
 protected:
 
-  std::shared_ptr<SIImageStore> makeImageStore( casacore::String imagename, casacore::Bool noRequireSumwt );
+  stl::CountedPtr<SIImageStore> makeImageStore( stl::String imagename, stl::Bool noRequireSumwt );
   //Merge the outputRecord from channels into one that looks like the cube one
-  void mergeReturnRecord(const casacore::Record& chanRec, casacore::Record& outRec, const casacore::Int chan);
-  casacore::Record getSubsetRobustStats(const casacore::Int chanBeg, const casacore::Int chanEnd);
-  void setSubsetRobustStats(const casacore::Record& inrec, const casacore::Int chanBeg, const casacore::Int chanEnd, const casacore::Int numchan);
+  void mergeReturnRecord(const stl::Record& chanRec, stl::Record& outRec, const stl::Int chan);
+  stl::Record getSubsetRobustStats(const stl::Int chanBeg, const stl::Int chanEnd);
+  void setSubsetRobustStats(const stl::Record& inrec, const stl::Int chanBeg, const stl::Int chanEnd, const stl::Int numchan);
   //for parallel cube partition in block of channels to reduce lock load on model image
-  casacore::Int numblockchans(casacore::Vector<casacore::Int>& startch, casacore::Vector<casacore::Int>& endch); 
+  stl::Int numblockchans(stl::Vector<stl::Int>& startch, stl::Vector<stl::Int>& endch); 
   /*
-  void findMinMax(const casacore::Array<casacore::Float>& lattice,
-					const casacore::Array<casacore::Float>& mask,
-					casacore::Float& minVal, casacore::Float& maxVal,
-					casacore::Float& minValMask, casacore::Float& maxValMask);
+  void findMinMax(const stl::Array<stl::Float>& lattice,
+					const stl::Array<stl::Float>& mask,
+					stl::Float& minVal, stl::Float& maxVal,
+					stl::Float& minValMask, stl::Float& maxValMask);
 
   void printImageStats();
   */
@@ -143,81 +133,81 @@ protected:
 
 
   // For the deconvolver, decide how many sliced deconvolution calls to make
-  //  casacore::Vector<casacore::Slicer> partitionImages();
+  //  stl::Vector<stl::Slicer> partitionImages();
 
   // Check if images exist on disk and are all the same shape
-  //casacore::Bool setupImagesOnDisk();
-  // casacore::Bool doImagesExist( casacore::String imagename );
+  //stl::Bool setupImagesOnDisk();
+  // stl::Bool doImagesExist( stl::String imagename );
 
   /////////////// Member Objects
 
-  std::shared_ptr<SDAlgorithmBase> itsDeconvolver;
-  std::shared_ptr<SDMaskHandler> itsMaskHandler;
+  stl::CountedPtr<SDAlgorithmBase> itsDeconvolver;
+  stl::CountedPtr<SDMaskHandler> itsMaskHandler;
 
-  std::shared_ptr<SIImageStore> itsImages;
+  stl::CountedPtr<SIImageStore> itsImages;
 
-  casacore::IPosition itsImageShape;
+  stl::IPosition itsImageShape;
   
-  casacore::String itsImageName;
-  casacore::Vector<casacore::String> itsStartingModelNames;
-  casacore::Bool itsAddedModel;
+  stl::String itsImageName;
+  stl::Vector<stl::String> itsStartingModelNames;
+  stl::Bool itsAddedModel;
 
 
-  casacore::Float itsBeam;
+  stl::Float itsBeam;
 
   SIMinorCycleController itsLoopController;
 
   /////////////// All input parameters
 
-  casacore::uInt itsDeconvolverId;
-  casacore::Vector<casacore::Float> itsScales;
+  stl::uInt itsDeconvolverId;
+  stl::Vector<stl::Float> itsScales;
 
-  casacore::String itsUseBeam;
+  stl::String itsUseBeam;
 
   ///// for mask
-  casacore::String itsMaskType;
-  casacore::Vector<casacore::String> itsMaskList;
-  casacore::String itsMaskString;
-  casacore::Float itsPBMask;
-  casacore::String itsAutoMaskAlgorithm;
-  casacore::String itsMaskThreshold;
-  casacore::Float itsFracOfPeak;
-  casacore::String itsMaskResolution;
-  casacore::Float itsMaskResByBeam;
-  casacore::Int itsNMask;
-  casacore::Bool itsAutoAdjust;
+  stl::String itsMaskType;
+  stl::Vector<stl::String> itsMaskList;
+  stl::String itsMaskString;
+  stl::Float itsPBMask;
+  stl::String itsAutoMaskAlgorithm;
+  stl::String itsMaskThreshold;
+  stl::Float itsFracOfPeak;
+  stl::String itsMaskResolution;
+  stl::Float itsMaskResByBeam;
+  stl::Int itsNMask;
+  stl::Bool itsAutoAdjust;
   
   //// for new automasking algorithm
-  casacore::Float itsSidelobeThreshold;
-  casacore::Float itsNoiseThreshold;
-  casacore::Float itsLowNoiseThreshold;
-  casacore::Float itsNegativeThreshold;
-  casacore::Float itsSmoothFactor;
-  casacore::Float itsMinBeamFrac;
-  casacore::Float itsCutThreshold;
-  casacore::Int itsIterDone;
-  casacore::Int itsGrowIterations;
-  casacore::Bool itsDoGrowPrune;
-  casacore::Float  itsMinPercentChange;
-  casacore::Bool itsVerbose;  
-  casacore::Bool itsFastNoise;  
-  casacore::Vector<casacore::Bool> itsChanFlag;
-  casacore::Record itsRobustStats;
-  casacore::Bool initializeChanMaskFlag; 
-  std::shared_ptr<casacore::ImageInterface<casacore::Float> > itsPosMask;
+  stl::Float itsSidelobeThreshold;
+  stl::Float itsNoiseThreshold;
+  stl::Float itsLowNoiseThreshold;
+  stl::Float itsNegativeThreshold;
+  stl::Float itsSmoothFactor;
+  stl::Float itsMinBeamFrac;
+  stl::Float itsCutThreshold;
+  stl::Int itsIterDone;
+  stl::Int itsGrowIterations;
+  stl::Bool itsDoGrowPrune;
+  stl::Float  itsMinPercentChange;
+  stl::Bool itsVerbose;  
+  stl::Bool itsFastNoise;  
+  stl::Vector<stl::Bool> itsChanFlag;
+  stl::Record itsRobustStats;
+  stl::Bool initializeChanMaskFlag; 
+  stl::CountedPtr<stl::ImageInterface<stl::Float> > itsPosMask;
   
-  casacore::Bool itsIsMaskLoaded; // Try to get rid of this state variable ! 
-  casacore::Bool itsIsInteractive;
+  stl::Bool itsIsMaskLoaded; // Try to get rid of this state variable ! 
+  stl::Bool itsIsInteractive;
   
-  casacore::Bool itsFullSummary;
+  stl::Bool itsFullSummary;
 
-  casacore::Float itsMaskSum;
+  stl::Float itsMaskSum;
 
-  casacore::Float itsNsigma;
-  casacore::Bool itsNoRequireSumwt;
+  stl::Float itsNsigma;
+  stl::Bool itsNoRequireSumwt;
   SynthesisParamsDeconv itsDecPars;
-  casacore::Float itsPreviousFutureRes;
-  casacore::Record itsPreviousIterBotRec_p;
+  stl::Float itsPreviousFutureRes;
+  stl::Record itsPreviousIterBotRec_p;
 };
 
 

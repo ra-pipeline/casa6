@@ -328,7 +328,7 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
                                       StokesImageUtil::CIRCULAR);
   }
   setFTMType(refim::FTMachine::RESIDUAL);
-  visResampler_p->setModelImage((imstore->forwardGrid()));
+  visResampler_p->setModelImage(stl::sharedFromCounted(imstore->forwardGrid()));
 }
 //-------------------------------------------------------------------------
   //  

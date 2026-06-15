@@ -26,17 +26,18 @@
 //#
 #ifndef PARAM_FIELD_ITERATOR_H_
 #define PARAM_FIELD_ITERATOR_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/Containers/Record.h>
+
 #include <iterator>
 
 namespace casa {
 
 class ParamFieldIterator
-	: public std::iterator<std::forward_iterator_tag, casacore::Record *, int> {
-	casacore::Record *record;
-	casacore::String prefix;
-	casacore::uInt field_index;
+	: public std::iterator<std::forward_iterator_tag, stl::Record *, int> {
+	stl::Record *record;
+	stl::String prefix;
+	stl::uInt field_index;
 
 public:
 	ParamFieldIterator()
@@ -44,9 +45,9 @@ public:
 		, prefix("")
 		, field_index(0) {};
 
-	ParamFieldIterator(casacore::Record *rec, const string &prefix = "")
+	ParamFieldIterator(stl::Record *rec, const string &prefix = "")
 		: record(rec)
-		, prefix(casacore::String(prefix))
+		, prefix(stl::String(prefix))
 		, field_index(0) {};
 
 	ParamFieldIterator(const ParamFieldIterator &fit)
@@ -75,15 +76,15 @@ public:
 		return !operator==(rhs);
 	};
 
-	casacore::Record & operator*() {
-		return record->rwSubRecord(prefix + casacore::String::toString(field_index));
+	stl::Record & operator*() {
+		return record->rwSubRecord(prefix + stl::String::toString(field_index));
 	};
 
-	static ParamFieldIterator begin(casacore::Record *rec, const string &prefix = "") {
+	static ParamFieldIterator begin(stl::Record *rec, const string &prefix = "") {
 		return ParamFieldIterator(rec, prefix);
 	};
 
-	static ParamFieldIterator end(casacore::Record *rec, const string &prefix = "") {
+	static ParamFieldIterator end(stl::Record *rec, const string &prefix = "") {
 		ParamFieldIterator result(rec, prefix);
 		result.field_index = rec->nfields();
 		return result;

@@ -26,12 +26,13 @@
 
 #ifndef SYNTHESIS_GRPCINTERACTIVEITERATION_H
 #define SYNTHESIS_GRPCINTERACTIVEITERATION_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 
 #include <list>
 #include <mutex>
 #include <thread>
 #include <stdcasa/record.h>
-#include <casacore/casa/Containers/Record.h>
 #include "img.grpc.pb.h"
 
 namespace casa {
@@ -76,8 +77,8 @@ namespace casa {
         float PeakResidual;
 
         //--- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
-        casacore::Array<double> SummaryMinor;
-        casacore::Array<int>    SummaryMajor;
+        stl::Array<double> SummaryMinor;
+        stl::Array<int>    SummaryMajor;
         bool FullSummary;
         //--- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
         float MinorCyclePeakResidual;
@@ -160,27 +161,27 @@ namespace casa {
         void pushDetails( );
         void updateCycleThreshold( grpcInteractiveCleanState & );
         void resetMinorCycleInitInfo( grpcInteractiveCleanState & );
-        void mergeMinorCycleSummary( const casacore::Array<casacore::Double>&, grpcInteractiveCleanState &, casacore::Int immod );
+        void mergeMinorCycleSummary( const stl::Array<stl::Double>&, grpcInteractiveCleanState &, stl::Int immod );
 
         /**********
-        casacore::Int interactivemask(const casacore::String& image, const casacore::String& mask, 
-			casacore::Int& niter, casacore::Int& cycleniter, casacore::String& thresh, casacore::String& cyclethresh, 
-			const casacore::Bool forceReload=false);
+        stl::Int interactivemask(const stl::String& image, const stl::String& mask, 
+			stl::Int& niter, stl::Int& cycleniter, stl::String& thresh, stl::String& cyclethresh, 
+			const stl::Bool forceReload=false);
         ******/
     public:
         grpcInteractiveCleanManager( ) : clean_panel_id(-1) { }
 
-        casacore::Record getMinorCycleControls( );
-        casacore::Record getDetailsRecord( bool includeSummary=true );
-        casacore::Record getSummaryRecord( ) { return getDetailsRecord(true); }
+        stl::Record getMinorCycleControls( );
+        stl::Record getDetailsRecord( bool includeSummary=true );
+        stl::Record getSummaryRecord( ) { return getDetailsRecord(true); }
         int cleanComplete( bool lastcyclecheck=false, bool reachedMajorLimit=false );
         /* Note:  Incrementing the Major cycle will reset the cycleIterDone */
         void incrementMajorCycleCount( );
         void resetMinorCycleInitInfo( );
         void addSummaryMajor( );
 
-        void mergeCycleInitializationRecord( casacore::Record &initRecord, casacore::Int immod );
-        void mergeCycleExecutionRecord( casacore::Record&, casacore::Int immod );
+        void mergeCycleInitializationRecord( stl::Record &initRecord, stl::Int immod );
+        void mergeCycleExecutionRecord( stl::Record&, stl::Int immod );
 
         void changeStopFlag( bool stopEnabled );
 
@@ -188,7 +189,7 @@ namespace casa {
         void setControls( int niter, int ncycle, float threshold );
 
         void setIterationDetails(const casac::record &);
-        casacore::Record pauseForUserInteraction( );
+        stl::Record pauseForUserInteraction( );
         void closePanel( );
 
     };

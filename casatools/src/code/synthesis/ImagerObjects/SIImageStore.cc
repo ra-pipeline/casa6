@@ -76,7 +76,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Global method that I (SB) could make work in SynthesisUtilsMethods.
   //
   template <class T>
-  void openImage(const String& imagenamefull,std::shared_ptr<ImageInterface<T> >& imPtr )
+  void openImage(const String& imagenamefull,stl::CountedPtr<ImageInterface<T> >& imPtr )
   {
     LogIO logIO ( LogOrigin("SynthesisImager","openImage(name)") );
     try
@@ -93,9 +93,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //--------------------------------------------------------------
   //
   template 
-  void openImage(const String& imagenamefull, std::shared_ptr<ImageInterface<Float> >& img );
+  void openImage(const String& imagenamefull, stl::CountedPtr<ImageInterface<Float> >& img );
   template 
-  void openImage(const String& imagenamefull, std::shared_ptr<ImageInterface<Complex> >& img );
+  void openImage(const String& imagenamefull, stl::CountedPtr<ImageInterface<Complex> >& img );
   //
   //===========================================================================
 
@@ -253,7 +253,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         SIImageStore::GRIDWT,
       };
   
-      std::shared_ptr<ImageInterface<Float> > imptr;
+      stl::CountedPtr<ImageInterface<Float> > imptr;
 
       auto haveImage = False;
       for (auto imageId : imageIds) {
@@ -294,7 +294,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (    doesImageExist( imageFullName(RESIDUAL) )
            or doesImageExist( imageFullName(PSF) ) ) {
         if ( doesImageExist( imageFullName(SUMWT)) ) {
-          std::shared_ptr<ImageInterface<Float> > imptr;
+          stl::CountedPtr<ImageInterface<Float> > imptr;
           buildImage(imptr, imageFullName(SUMWT) );
           itsNFacets = imptr->shape()[0];
           itsFacetId = 0;
@@ -321,7 +321,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           } else {
             os << "SumWt does not exist. Proceeding only with PSF"
               << LogIO::POST;
-            std::shared_ptr<ImageInterface<Float> > imptr;
+            stl::CountedPtr<ImageInterface<Float> > imptr;
             if ( doesImageExist( imageFullName(RESIDUAL) ) ) {
               buildImage(imptr, imageFullName(RESIDUAL) );
             }
@@ -351,17 +351,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // used from getSubImageStore(), for example when creating the facets list
   // this would be safer if it was refactored as a copy constructor of the generic stuff +
   // initialization of the facet related parameters
-  SIImageStore::SIImageStore(const std::shared_ptr<ImageInterface<Float> > &modelim,
-			     const std::shared_ptr<ImageInterface<Float> > &residim,
-			     const std::shared_ptr<ImageInterface<Float> > &psfim,
-			     const std::shared_ptr<ImageInterface<Float> > &weightim,
-			     const std::shared_ptr<ImageInterface<Float> > &restoredim,
-			     const std::shared_ptr<ImageInterface<Float> > &maskim,
-			     const std::shared_ptr<ImageInterface<Float> > &sumwtim,
-			     const std::shared_ptr<ImageInterface<Float> > &gridwtim,
-			     const std::shared_ptr<ImageInterface<Float> > &pbim,
-			     const std::shared_ptr<ImageInterface<Float> > &restoredpbcorim,
-                             const std::shared_ptr<ImageInterface<Float> > & tempworkimage,
+  SIImageStore::SIImageStore(const stl::CountedPtr<ImageInterface<Float> > &modelim,
+			     const stl::CountedPtr<ImageInterface<Float> > &residim,
+			     const stl::CountedPtr<ImageInterface<Float> > &psfim,
+			     const stl::CountedPtr<ImageInterface<Float> > &weightim,
+			     const stl::CountedPtr<ImageInterface<Float> > &restoredim,
+			     const stl::CountedPtr<ImageInterface<Float> > &maskim,
+			     const stl::CountedPtr<ImageInterface<Float> > &sumwtim,
+			     const stl::CountedPtr<ImageInterface<Float> > &gridwtim,
+			     const stl::CountedPtr<ImageInterface<Float> > &pbim,
+			     const stl::CountedPtr<ImageInterface<Float> > &restoredpbcorim,
+                             const stl::CountedPtr<ImageInterface<Float> > & tempworkimage,
 			     const CoordinateSystem &csys,
 			     const IPosition &imshape,
 			     const String &imagename,
@@ -507,24 +507,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<SIImageStore> SIImageStore::getSubImageStore(const Int facet, const Int nfacets, 
+  stl::CountedPtr<SIImageStore> SIImageStore::getSubImageStore(const Int facet, const Int nfacets, 
 							  const Int chan, const Int nchanchunks, 
 							  const Int pol, const Int npolchunks)
   {
    
-    return std::make_shared<SIImageStore>(itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm, itsCoordSys, itsImageShape, itsImageName, itsObjectName, itsMiscInfo, facet, nfacets, chan, nchanchunks, pol, npolchunks, itsUseWeight);
+    return new SIImageStore(itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm, itsCoordSys, itsImageShape, itsImageName, itsObjectName, itsMiscInfo, facet, nfacets, chan, nchanchunks, pol, npolchunks, itsUseWeight);
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   //// Either read an image from disk, or construct one. 
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::openImage(const String imagenamefull, 
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::openImage(const String imagenamefull, 
 							     const Bool overwrite, 
 							     const Bool dosumwt, const Int nfacetsperside, const Bool checkCoordSys)
   {
 
 
-    std::shared_ptr<ImageInterface<Float> > imPtr;
+    stl::CountedPtr<ImageInterface<Float> > imPtr;
     IPosition useShape( itsParentImageShape );
 
     if( dosumwt ) // change shape to sumwt image shape.
@@ -699,7 +699,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return imPtr;
   }
 
-  void SIImageStore::buildImage(std::shared_ptr<ImageInterface<Float> > &imptr, IPosition shape,
+  void SIImageStore::buildImage(stl::CountedPtr<ImageInterface<Float> > &imptr, IPosition shape,
                                 CoordinateSystem csys, const String name)
   {
     LogIO os( LogOrigin("SIImageStore", "Open non-existing image", WHERE) );
@@ -737,7 +737,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     */
   }
 
-  void SIImageStore::buildImage(std::shared_ptr<ImageInterface<Float> > &imptr, const String name)
+  void SIImageStore::buildImage(stl::CountedPtr<ImageInterface<Float> > &imptr, const String name)
   {
     LogIO os(LogOrigin("SIImageStore", "Open existing Images", WHERE));
     os  <<"Opening image, name: " << name << LogIO::DEBUG1;
@@ -781,13 +781,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     /*
-    std::shared_ptr<casacore::ImageInterface<Float> > fim;
-    std::shared_ptr<casacore::ImageInterface<Complex> > cim;
+    stl::CountedPtr<casacore::ImageInterface<Float> > fim;
+    stl::CountedPtr<casacore::ImageInterface<Complex> > cim;
 
     std::tie(fim , cim)=ImageFactory::fromFile(name);
     if (fim) {
       imptr.reset(
-        dynamic_cast<std::shared_ptr<casacore::ImageInterface<Float> > >(*fim)
+        dynamic_cast<stl::CountedPtr<casacore::ImageInterface<Float> > >(*fim)
       );
     } else {
       throw AipsError("Cannot open with ImageFactory : "+name);
@@ -810,7 +810,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    *
    * @param imptr image to initialize
    */
-  void SIImageStore::initMetaInfo(std::shared_ptr<ImageInterface<Float> > &imptr,
+  void SIImageStore::initMetaInfo(stl::CountedPtr<ImageInterface<Float> > &imptr,
                                   const String name)
   {
       // Check objectname, as one of the mandatory fields. What this is meant to check is -
@@ -845,7 +845,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::makeSubImage(const Int facet, const Int nfacets,
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::makeSubImage(const Int facet, const Int nfacets,
 								const Int chan, const Int nchanchunks,
 								const Int pol, const Int npolchunks,
 								ImageInterface<Float>& image)
@@ -859,7 +859,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Add checks for all dimensions..
     if((facet>(nfacets-1))||(facet<0)) {
       os << LogIO::SEVERE << "Illegal facet " << facet << LogIO::POST;
-      return std::shared_ptr<ImageInterface<Float> >();
+      return stl::CountedPtr<ImageInterface<Float> >();
     }
     IPosition imshp=image.shape();
     IPosition blc(imshp.nelements(), 0);
@@ -890,7 +890,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Slicer imslice(blc, trc, inc, Slicer::endIsLast);
 
     // Now create the sub image
-    std::shared_ptr<ImageInterface<Float> >  referenceImage( new SubImage<Float>(image, imslice, True) );
+    stl::CountedPtr<ImageInterface<Float> >  referenceImage( new SubImage<Float>(image, imslice, True) );
     {
       LatticeLocker lock1(*referenceImage, FileLocker::Write);
       referenceImage->setMiscInfo(image.miscInfo());
@@ -946,7 +946,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return True; // do something more intelligent here.
   }
 
-  void SIImageStore::releaseImage( std::shared_ptr<ImageInterface<Float> > &im )
+  void SIImageStore::releaseImage( stl::CountedPtr<ImageInterface<Float> > &im )
   {
     //cerr << this << " releaseimage " << im.get() << endl;
     //LogIO os( LogOrigin("SIImageStore","releaseLocks",WHERE) );
@@ -961,7 +961,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     im.reset();  // This was added to allow modification by modules independently
   }
   
-  void SIImageStore::releaseImage( std::shared_ptr<ImageInterface<Complex> > &im )
+  void SIImageStore::releaseImage( stl::CountedPtr<ImageInterface<Complex> > &im )
   {
     im->tempClose();
   }
@@ -975,9 +975,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return mods;
   }
 
-  Long SIImageStore::estimateRAM(){
+  stl::Long SIImageStore::estimateRAM(){
     //right now this is estimated at 2MB for the 2 complex lattices;
-    return Long(2000);
+    return stl::Long(2000);
   }
   void SIImageStore::setModelImage( const Vector<String> &modelnames)
   {
@@ -1013,10 +1013,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // master merge 2019.01.08 - leaving in the commnets for now but clean up after it is verified 
     //SHARED_PTR<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname ) ); //+String(".model") ) );
     //SHARED_PTR<ImageInterface<Float> > newmodel;
-    std::shared_ptr<ImageInterface<Float> > newmodel;
+    stl::CountedPtr<ImageInterface<Float> > newmodel;
     buildImage(newmodel, modelname);
     // in master
-    //std::shared_ptr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname ) ); //+String(".model") ) );
+    //stl::CountedPtr<PagedImage<Float> > newmodel( new PagedImage<Float>( modelname ) ); //+String(".model") ) );
     //if(!(newmodel->units()).getName().contains("Jy/pixel")){
     //  throw(AipsError("Model image "+modelname+" is not in units of Jy/pixel"));
 
@@ -1047,12 +1047,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      for(Int chan=0; chan<inshape[3]; chan++)
 		{
 		  IPosition pos(4,0,0,pol,chan);
-		  std::shared_ptr<ImageInterface<Float> > subim=makeSubImage(0,1, 
+		  stl::CountedPtr<ImageInterface<Float> > subim=makeSubImage(0,1, 
 									chan, inshape[3],
 									pol, inshape[2], 
 									(*newmodel) );
 		  
-		  std::shared_ptr<ImageInterface<Float> > submaskmodel=makeSubImage(0,1, 
+		  stl::CountedPtr<ImageInterface<Float> > submaskmodel=makeSubImage(0,1, 
 									       chan, inshape[3],
 									       pol, inshape[2], 
 									       maskmodel );
@@ -1124,15 +1124,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   /*
-  void SIImageStore::checkRef( std::shared_ptr<ImageInterface<Float> > ptr, const String label )
+  void SIImageStore::checkRef( stl::CountedPtr<ImageInterface<Float> > ptr, const String label )
   {
     if( ! ptr && itsImageName==String("reference") ) 
       {throw(AipsError("Internal Error : Attempt to access null subImageStore "+label + " by reference."));}
   }
   */
 
-  void SIImageStore::accessImage( std::shared_ptr<ImageInterface<Float> > &ptr, 
-		    std::shared_ptr<ImageInterface<Float> > &parentptr, 
+  void SIImageStore::accessImage( stl::CountedPtr<ImageInterface<Float> > &ptr, 
+		    stl::CountedPtr<ImageInterface<Float> > &parentptr, 
 		    const String label )
   {
     // if ptr is not null, assume it's OK. Perhaps add more checks.
@@ -1191,25 +1191,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::psf(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::psf(uInt /*nterm*/)
   {
     accessImage( itsPsf, itsParentPsf, imageExts(PSF) );
     
     return itsPsf;
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::residual(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::residual(uInt /*nterm*/)
   {
     accessImage( itsResidual, itsParentResidual, imageExts(RESIDUAL) );
     //    Record mi = itsResidual->miscInfo(); ostringstream oss;mi.print(oss);cout<<"MiscInfo(res) : " << oss.str() << endl;
     return itsResidual;
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::weight(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::weight(uInt /*nterm*/)
   {
     accessImage( itsWeight, itsParentWeight, imageExts(WEIGHT) );
     return itsWeight;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::sumwt(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::sumwt(uInt /*nterm*/)
   {
 
     accessImage( itsSumWt, itsParentSumWt, imageExts(SUMWT) );
@@ -1221,7 +1221,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsSumWt;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::model(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::model(uInt /*nterm*/)
   {
     accessImage( itsModel, itsParentModel, imageExts(MODEL) );
     LatticeLocker lock1(*itsModel, FileLocker::Write);
@@ -1231,7 +1231,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return itsModel;
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::image(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::image(uInt /*nterm*/)
   {
     accessImage( itsImage, itsParentImage, imageExts(IMAGE) );
     LatticeLocker lock1(*itsImage, FileLocker::Write);
@@ -1239,12 +1239,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsImage;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::mask(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::mask(uInt /*nterm*/)
   {
     accessImage( itsMask, itsParentMask, imageExts(MASK) );
     return itsMask;
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::gridwt(IPosition newshape)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::gridwt(IPosition newshape)
 
   {
     if(newshape.empty()){
@@ -1268,7 +1268,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsGridWt;
   }
 
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::tempworkimage(uInt /*term*/){
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::tempworkimage(uInt /*term*/){
     if(itsTempWorkIm) return itsTempWorkIm;
     itsTempWorkIm.reset(new PagedImage<Float>(itsImageShape, itsCoordSys, itsImageName+ ".work.temp"));
     static_cast<PagedImage<Float>* > (itsTempWorkIm.get())->set(0.0);
@@ -1277,12 +1277,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsTempWorkIm;
   }
   
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::pb(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::pb(uInt /*nterm*/)
   {
     accessImage( itsPB, itsParentPB, imageExts(PB) );
     return itsPB;
   }
-  std::shared_ptr<ImageInterface<Float> > SIImageStore::imagepbcor(uInt /*nterm*/)
+  stl::CountedPtr<ImageInterface<Float> > SIImageStore::imagepbcor(uInt /*nterm*/)
   {
     accessImage( itsImagePBcor, itsParentImagePBcor, imageExts(IMAGEPBCOR) );
     LatticeLocker lock1(*itsImagePBcor, FileLocker::Write);
@@ -1290,7 +1290,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsImagePBcor;
   }
 
-  std::shared_ptr<ImageInterface<Complex> > SIImageStore::forwardGrid(uInt /*nterm*/){
+  stl::CountedPtr<ImageInterface<Complex> > SIImageStore::forwardGrid(uInt /*nterm*/){
     if( itsForwardGrid ) // && (itsForwardGrid->shape() == itsImageShape))
       {
 	//	cout << "Forward grid has shape : " << itsForwardGrid->shape() << endl;
@@ -1318,7 +1318,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return itsForwardGrid;
   }
 
-  std::shared_ptr<ImageInterface<Complex> > SIImageStore::backwardGrid(uInt /*nterm*/){
+  stl::CountedPtr<ImageInterface<Complex> > SIImageStore::backwardGrid(uInt /*nterm*/){
     if( itsBackwardGrid ) //&& (itsBackwardGrid->shape() == itsImageShape))
       {
 	//	cout << "Backward grid has shape : " << itsBackwardGrid->shape() << endl;
@@ -1384,7 +1384,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  void SIImageStore::addImages( std::shared_ptr<SIImageStore> imagestoadd,
+  void SIImageStore::addImages( stl::CountedPtr<SIImageStore> imagestoadd,
 				Bool addpsf, Bool addresidual, Bool addweight, Bool adddensity)
   {
 
@@ -1426,7 +1426,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
+void SIImageStore::setWeightDensity( stl::CountedPtr<SIImageStore> imagetoset )
   {
     LogIO os( LogOrigin("SIImageStore","setWeightDensity",WHERE) );
     //gridwt()->copyData( LatticeExpr<Float> ( *(imagetoset->gridwt()) ) );
@@ -2896,7 +2896,7 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	    if( lsumwt(pos) != 1.0 )
 	      { 
 		//		SubImage<Float>* subim=makePlane(  chan, True ,pol, True, target );
-		std::shared_ptr<ImageInterface<Float> > subim=makeSubImage(0,1, 
+		stl::CountedPtr<ImageInterface<Float> > subim=makeSubImage(0,1, 
 								      chan, lsumwt.shape()[3],
 								      pol, lsumwt.shape()[2], 
 								      target );
@@ -2929,12 +2929,12 @@ Float SIImageStore :: calcStd(Vector<Float> &vect, Vector<Bool> &flag, Float mea
 	  {
 	    ///	    IPosition center(4,itsImageShape[0]/2,itsImageShape[1]/2,pol,chan);
 	    
-	    std::shared_ptr<ImageInterface<Float> > subim=makeSubImage(0,1, 
+	    stl::CountedPtr<ImageInterface<Float> > subim=makeSubImage(0,1, 
 								  chan, itsImageShape[3],
 								  pol, itsImageShape[2], 
 								  (*psf(term)) );
 
-	    std::shared_ptr<ImageInterface<Float> > subim0=makeSubImage(0,1, 
+	    stl::CountedPtr<ImageInterface<Float> > subim0=makeSubImage(0,1, 
 								  chan, itsImageShape[3],
 								  pol, itsImageShape[2], 
 								  (*psf(0)) );
@@ -3083,7 +3083,7 @@ void SIImageStore::setPSFSidelobeLevel(const Float level){
 	  {
 	    for(Int chan=0; chan<itsImageShape[3]; chan++)
 	      {
-		std::shared_ptr<ImageInterface<Float> > onepsf=makeSubImage(0,1, 
+		stl::CountedPtr<ImageInterface<Float> > onepsf=makeSubImage(0,1, 
 								       chan, itsImageShape[3],
 								       pol, itsImageShape[2], 
 								       (*psf()) );
@@ -3184,7 +3184,7 @@ Array<Double> SIImageStore::calcRobustRMS(Array<Double>& mdns, const Float pbmas
   if (fastcalc) { // older calculation 
     // need to apply pbmask if present to be consistent between fastcalc = true and false.
     //TempImage<Float>* tempRes = new TempImage<Float>(residual()->shape(), residual()->coordinates(), SDMaskHandler::memoryToUse());
-    auto tempRes = std::shared_ptr<TempImage<Float>>(new TempImage<Float>(residual()->shape(), residual()->coordinates(), SDMaskHandler::memoryToUse()));
+    auto tempRes = stl::CountedPtr<TempImage<Float>>(new TempImage<Float>(residual()->shape(), residual()->coordinates(), SDMaskHandler::memoryToUse()));
     tempRes->copyData(*residual());
     tempRes->attachMask(pbmask);
     //thestats = SDMaskHandler::calcImageStatistics(*residual(), LELmask, regionPtr, True);
@@ -3468,8 +3468,8 @@ void SIImageStore::regridToModelImage( ImageInterface<Float> &inputimage, Int te
     //    Record itsMiscInfo; 
     itsMiscInfo.print(outFile);
     
-    // std::shared_ptr<ImageInterface<Float> > itsMask, itsPsf, itsModel, itsResidual, itsWeight, itsImage, itsSumWt;
-    // std::shared_ptr<ImageInterface<Complex> > itsForwardGrid, itsBackwardGrid;
+    // stl::CountedPtr<ImageInterface<Float> > itsMask, itsPsf, itsModel, itsResidual, itsWeight, itsImage, itsSumWt;
+    // stl::CountedPtr<ImageInterface<Complex> > itsForwardGrid, itsBackwardGrid;
 
     Vector<Bool> ImageExists(MAX_IMAGE_IDS);
     if ( ! itsMask )     ImageExists(MASK)=False;

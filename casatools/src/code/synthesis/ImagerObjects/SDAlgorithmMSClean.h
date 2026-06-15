@@ -28,14 +28,9 @@
 
 #ifndef SYNTHESIS_SDALGORITHMMSCLEAN_H
 #define SYNTHESIS_SDALGORITHMMSCLEAN_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
+
 #include <casacore/casa/System/PGPlotter.h>
 
 #include<synthesis/ImagerObjects/SDAlgorithmBase.h>
@@ -52,33 +47,33 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmMSClean(casacore::Vector<casacore::Float> scalesizes,
-		       casacore::Float smallscalebias=0.6, 
-		       // casacore::Int stoplargenegatives=-2, 
-		       casacore::Int stoppointmode=-1 );
+    SDAlgorithmMSClean(stl::Vector<stl::Float> scalesizes,
+		       stl::Float smallscalebias=0.6, 
+		       // stl::Int stoplargenegatives=-2, 
+		       stl::Int stoppointmode=-1 );
     virtual  ~SDAlgorithmMSClean();
     
     //returns the estimate of memory used in kilobytes (kB);
-    virtual casacore::Long estimateRAM( const std::vector<int>& imsize);
+    virtual stl::Long estimateRAM( const std::vector<int>& imsize);
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, 
-		      casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    void takeOneStep( stl::Float loopgain, stl::Int cycleNiter, stl::Float cycleThreshold, 
+		      stl::Float &peakresidual, stl::Float &modelflux, stl::Int &iterdone );
     void initializeDeconvolver();
     void finalizeDeconvolver();
 
-    casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
-    casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
+    stl::Array<stl::Float> itsMatPsf, itsMatResidual, itsMatModel;
+    stl::Array<stl::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     MatrixCleaner itsCleaner;
-    casacore::Vector<casacore::Float> itsScaleSizes;
-    casacore::Float itsSmallScaleBias;
-    //casacore::Int itsStopLargeNegatives;
-    casacore::Int itsStopPointMode;
+    stl::Vector<stl::Float> itsScaleSizes;
+    stl::Float itsSmallScaleBias;
+    //stl::Int itsStopLargeNegatives;
+    stl::Int itsStopPointMode;
 
   private:
-    //casacore::Bool itsMCsetup; 
+    //stl::Bool itsMCsetup; 
 
   };
 

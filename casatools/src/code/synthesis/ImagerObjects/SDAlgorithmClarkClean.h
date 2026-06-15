@@ -28,15 +28,10 @@
 
 #ifndef SYNTHESIS_SDALGORITHMCLARKCLEAN_H
 #define SYNTHESIS_SDALGORITHMCLARKCLEAN_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+
 //#include <synthesis/MeasurementComponents/SkyModel.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/System/PGPlotter.h>
 
 #include<synthesis/ImagerObjects/SDAlgorithmBase.h>
@@ -52,23 +47,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmClarkClean(casacore::String clarktype);
+    SDAlgorithmClarkClean(stl::String clarktype);
     virtual  ~SDAlgorithmClarkClean();
      ///returns the estimate of memory used in kilobytes (kB);
-    virtual casacore::Long estimateRAM(const std::vector<int>& imstor);
+    virtual stl::Long estimateRAM(const std::vector<int>& imstor);
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
-    //    virtual void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux );
+    virtual void takeOneStep( stl::Float loopgain, stl::Int cycleNiter, stl::Float cycleThreshold, stl::Float &peakresidual, stl::Float &modelflux, stl::Int &iterdone );
+    //    virtual void initializeDeconvolver( stl::Float &peakresidual, stl::Float &modelflux );
     virtual void initializeDeconvolver();
     virtual void finalizeDeconvolver();
-    virtual void queryDesiredShape(casacore::Int &nchanchunks, casacore::Int& npolchunks, casacore::IPosition imshape);
+    virtual void queryDesiredShape(stl::Int &nchanchunks, stl::Int& npolchunks, stl::IPosition imshape);
 
-    casacore::Array<casacore::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
-    casacore::Array<casacore::Float> itsMatDeltaModel;
+    stl::Array<stl::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
+    stl::Array<stl::Float> itsMatDeltaModel;
 
-    casacore::Int psfpatch_p;
+    stl::Int psfpatch_p;
 
   };
 

@@ -26,6 +26,8 @@
 //#
 #ifndef CONTINUUM_PARTITION_MIXIN_H_
 #define CONTINUUM_PARTITION_MIXIN_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
 #include <synthesis/ImagerObjects/ParallelImagerParams.h>
@@ -85,7 +87,7 @@ protected:
 			((worker_rank >= 0)
 			 ? util.continuumDataPartition(initial.selection, num_workers).
 			 rwSubRecord(std::to_string(worker_rank))
-			 : casacore::Record());
+			 : stl::Record());
 
 		// image params
 		if (worker_rank >= 0) {
@@ -112,16 +114,16 @@ protected:
 		// normalization params
 		if (worker_rank == 0 && num_workers > 1) {
 			auto accumulate_part_names =
-				[&] (std::array<casacore::Record *,2> im_norm_par) {
-				std::vector<casacore::String> part_names;
+				[&] (std::array<stl::Record *,2> im_norm_par) {
+				std::vector<stl::String> part_names;
 				std::string image_path =
 				cwd + "/" + im_norm_par[0]->asString("imagename").c_str();
 				for (auto s : all_worker_suffixes) {
-					part_names.push_back(casacore::String(image_path + s));
+					part_names.push_back(stl::String(image_path + s));
 				}
-				im_norm_par[1]->define("partimagenames", casacore::Vector<casacore::String>(part_names));
+				im_norm_par[1]->define("partimagenames", stl::Vector<stl::String>(part_names));
 			};
-			std::array<casacore::Record *,2> im_norm_params =
+			std::array<stl::Record *,2> im_norm_params =
 				{ &initial.image, &initial.normalization };
 			std::for_each(MultiParamFieldIterator<2>::begin(im_norm_params),
 			              MultiParamFieldIterator<2>::end(im_norm_params),
@@ -134,10 +136,10 @@ protected:
 
 		// deconvolution params
 		result.deconvolution =
-			((worker_rank == 0) ? initial.deconvolution : casacore::Record());
+			((worker_rank == 0) ? initial.deconvolution : stl::Record());
 
 		// weight params
-		result.weight = ((worker_rank >= 0) ? initial.weight : casacore::Record());
+		result.weight = ((worker_rank >= 0) ? initial.weight : stl::Record());
 
 		// iteration params
 		result.iteration = initial.iteration;
@@ -148,12 +150,12 @@ protected:
 private:
 
 	// Convenience method to transform certain record fields
-	casacore::Record convert_fields(casacore::Record &rec, const char *field,
+	stl::Record convert_fields(stl::Record &rec, const char *field,
 	                      std::function<std::string(const char *)> fn) {
-		auto modify_field_val = [&](casacore::Record &msRec) {
+		auto modify_field_val = [&](stl::Record &msRec) {
 			msRec.define(field, fn(msRec.asString(field).c_str()));
 		};
-		casacore::Record result(rec);
+		stl::Record result(rec);
 		std::for_each(ParamFieldIterator::begin(&result),
 		              ParamFieldIterator::end(&result),
 		              modify_field_val);
@@ -161,11 +163,11 @@ private:
 	}
 
 	// Convenience method to clear certain record fields
-	casacore::Record empty_fields(casacore::Record &rec, const char *field) {
-		auto modify_field_val = [&](casacore::Record &msRec) {
-			msRec.defineRecord(field, casacore::Record());
+	stl::Record empty_fields(stl::Record &rec, const char *field) {
+		auto modify_field_val = [&](stl::Record &msRec) {
+			msRec.defineRecord(field, stl::Record());
 		};
-		casacore::Record result(rec);
+		stl::Record result(rec);
 		std::for_each(ParamFieldIterator::begin(&result),
 		              ParamFieldIterator::end(&result),
 		              modify_field_val);

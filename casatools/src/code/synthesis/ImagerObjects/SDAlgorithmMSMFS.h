@@ -28,15 +28,10 @@
 
 #ifndef SYNTHESIS_SDALGORITHMMSMFS_H
 #define SYNTHESIS_SDALGORITHMMSMFS_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+
 #include <synthesis/MeasurementComponents/SkyModel.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
 #include <casacore/casa/System/PGPlotter.h>
 
 #include<synthesis/ImagerObjects/SDAlgorithmBase.h>
@@ -53,48 +48,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmMSMFS(casacore::uInt nTaylorTerms, casacore::Vector<casacore::Float> scalesizes, casacore::Float smallscalebias);
+    SDAlgorithmMSMFS(stl::uInt nTaylorTerms, stl::Vector<stl::Float> scalesizes, stl::Float smallscalebias);
     virtual  ~SDAlgorithmMSMFS();
     
-    void restore( std::shared_ptr<SIImageStore> imagestore );
+    void restore( stl::CountedPtr<SIImageStore> imagestore );
      ///returns the estimate of memory used in kilobytes (kB);
-    virtual casacore::Long estimateRAM(const std::vector<int>& imsize);
+    virtual stl::Long estimateRAM(const std::vector<int>& imsize);
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
-    //    void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux );
+    void takeOneStep( stl::Float loopgain, stl::Int cycleNiter, stl::Float cycleThreshold, stl::Float &peakresidual, stl::Float &modelflux, stl::Int &iterdone );
+    //    void initializeDeconvolver( stl::Float &peakresidual, stl::Float &modelflux );
     void initializeDeconvolver();
     void finalizeDeconvolver();
     //    void queryDesiredShape(Bool &onechan, Bool &onepol, IPosition imshape); // , nImageFacets.
 
-    casacore::uInt getNTaylorTerms(){ return itsNTerms; };
+    stl::uInt getNTaylorTerms(){ return itsNTerms; };
     
-    //    void initializeSubImages( std::shared_ptr<SIImageStore> &imagestore, casacore::uInt subim);
+    //    void initializeSubImages( stl::CountedPtr<SIImageStore> &imagestore, stl::uInt subim);
 
-    casacore::Bool createMask(casacore::LatticeExpr<casacore::Bool> &lemask, casacore::ImageInterface<casacore::Float> &outimage);
+    stl::Bool createMask(stl::LatticeExpr<stl::Bool> &lemask, stl::ImageInterface<stl::Float> &outimage);
 
-    //    std::shared_ptr<SIImageStore> itsImages;
+    //    stl::CountedPtr<SIImageStore> itsImages;
 
-    casacore::Vector< casacore::Array<casacore::Float> > itsMatPsfs, itsMatResiduals, itsMatModels;
-    casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
+    stl::Vector< stl::Array<stl::Float> > itsMatPsfs, itsMatResiduals, itsMatModels;
+    stl::Array<stl::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     /*    
-    casacore::IPosition itsMaxPos;
-    casacore::Float itsPeakResidual;
-    casacore::Float itsModelFlux;
+    stl::IPosition itsMaxPos;
+    stl::Float itsPeakResidual;
+    stl::Float itsModelFlux;
 
-    casacore::Matrix<casacore::Float> itsMatMask;
+    stl::Matrix<stl::Float> itsMatMask;
     */
 
-    casacore::uInt itsNTerms;
-    casacore::Vector<casacore::Float> itsScaleSizes;
-    casacore::Float itsSmallScaleBias;
+    stl::uInt itsNTerms;
+    stl::Vector<stl::Float> itsScaleSizes;
+    stl::Float itsSmallScaleBias;
 
     MultiTermMatrixCleaner itsMTCleaner;
 
   private:
-    casacore::Bool itsMTCsetup; 
+    stl::Bool itsMTCsetup; 
 
   };
 

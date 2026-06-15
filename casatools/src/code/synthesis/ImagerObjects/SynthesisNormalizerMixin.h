@@ -27,6 +27,8 @@
 //#
 #ifndef SYNTHESIS_NORMALIZER_MIXIN_H_
 #define SYNTHESIS_NORMALIZER_MIXIN_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 
 #include <synthesis/ImagerObjects/MPIGlue.h>
 #include <synthesis/ImagerObjects/SynthesisNormalizer.h>
@@ -48,11 +50,11 @@ class SynthesisNormalizerMixin
 	: public T {
 
 private:
-	std::vector< std::shared_ptr<SynthesisNormalizer> > normalizers;
+	std::vector< stl::CountedPtr<SynthesisNormalizer> > normalizers;
 
 protected:
 	void
-	setup_normalizer(MPI_Comm comm, std::vector<casacore::Record> &norm_pars) {
+	setup_normalizer(MPI_Comm comm, std::vector<stl::Record> &norm_pars) {
 		// Create all normalizer components on rank 0 of comm. TODO: Could we
 		// distribute normalizers in a round-robin fashion across processes in
 		// comm?
@@ -62,21 +64,21 @@ protected:
 			for (auto pars : norm_pars) {
 				SynthesisNormalizer *sn = new SynthesisNormalizer();
 				sn->setupNormalizer(pars);
-				normalizers.push_back(std::shared_ptr<SynthesisNormalizer>(sn));
+				normalizers.push_back(stl::CountedPtr<SynthesisNormalizer>(sn));
 				// FIXME: check whether we're to remove any files or directories
 				// in addition to those provided in "partimagenames", i.e, those
 				// with file name extensions
 				//
 				// To ensure restarts work correctly, remove existing files.
 				if (pars.isDefined("partimagenames")) {
-					const std::vector<casacore::String> &part_names =
+					const std::vector<stl::String> &part_names =
 						pars.asArrayString("partimagenames").tovector();
 					for (size_t p = 0; p < part_names.size(); ++p) {
-						casacore::File f(part_names[p]);
+						stl::File f(part_names[p]);
 						if (f.isDirectory(false))
-							casacore::Directory(f).removeRecursive();
+							stl::Directory(f).removeRecursive();
 						else
-							casacore::RegularFile(f).remove();
+							stl::RegularFile(f).remove();
 					}
 				}
 			}

@@ -26,21 +26,12 @@
 
 #ifndef SYNTHESIS_SIMAPPERMOSAIC_H
 #define SYNTHESIS_SIMAPPERMOSAIC_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/aips.h>
+
 #include <casacore/casa/OS/Timer.h>
-#include <casacore/casa/Containers/Record.h>
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/IPosition.h>
-#include <casacore/casa/Quanta/Quantum.h>
-#include <casacore/measures/Measures/MDirection.h>
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <synthesis/ImagerObjects/SIMapper.h>
-
-namespace casacore{
-
-template<class T> class ImageInterface;
-}
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -56,51 +47,51 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  public:
   // Default constructor
 
-  SIMapperImageMosaic( casacore::CountedPtr<SIImageStore>& imagestore,
-            casacore::CountedPtr<FTMachine>& ftm, 
-		       casacore::CountedPtr<FTMachine>& iftm);
-  //	    casacore::CountedPtr<VPSkyJones>& vp);
-   SIMapperImageMosaic( casacore::CountedPtr<SIImageStore>& imagestore,
-			casacore::CountedPtr<refim::FTMachine>& ftm, 
-			casacore::CountedPtr<refim::FTMachine>& iftm);
+  SIMapperImageMosaic( stl::CountedPtr<SIImageStore>& imagestore,
+            stl::CountedPtr<FTMachine>& ftm, 
+		       stl::CountedPtr<FTMachine>& iftm);
+  //	    stl::CountedPtr<VPSkyJones>& vp);
+   SIMapperImageMosaic( stl::CountedPtr<SIImageStore>& imagestore,
+			stl::CountedPtr<refim::FTMachine>& ftm, 
+			stl::CountedPtr<refim::FTMachine>& iftm);
   SIMapperImageMosaic(const ComponentList& cl, 
-		      casacore::String& whichMachine);
-  //	   casacore::CountedPtr<VPSkyJones>& vp);
+		      stl::String& whichMachine);
+  //	   stl::CountedPtr<VPSkyJones>& vp);
   virtual ~SIMapperImageMosaic();
 
   ///// Major Cycle Functions
-  void initializeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
-  void grid(vi::VisBuffer2& vb, casacore::Bool dopsf, refim::FTMachine::Type col);
-  void finalizeGrid(vi::VisBuffer2& vb, casacore::Bool dopsf);
-  void initializeDegrid(vi::VisBuffer2& vb, casacore::Int row=-1);
+  void initializeGrid(vi::VisBuffer2& vb, stl::Bool dopsf, stl::Bool firstaccess=false);
+  void grid(vi::VisBuffer2& vb, stl::Bool dopsf, refim::FTMachine::Type col);
+  void finalizeGrid(vi::VisBuffer2& vb, stl::Bool dopsf);
+  void initializeDegrid(vi::VisBuffer2& vb, stl::Int row=-1);
   void degrid(vi::VisBuffer2& vb);
   /////////////////////// OLD VI/VB versions
-  void initializeGrid(VisBuffer& vb, casacore::Bool dopsf, casacore::Bool firstaccess=false);
-  void grid(VisBuffer& vb, casacore::Bool dopsf, FTMachine::Type col);
-  void finalizeGrid(VisBuffer& vb, casacore::Bool dopsf);
-  void initializeDegrid(VisBuffer& vb, casacore::Int row=-1);
+  void initializeGrid(VisBuffer& vb, stl::Bool dopsf, stl::Bool firstaccess=false);
+  void grid(VisBuffer& vb, stl::Bool dopsf, FTMachine::Type col);
+  void finalizeGrid(VisBuffer& vb, stl::Bool dopsf);
+  void initializeDegrid(VisBuffer& vb, stl::Int row=-1);
   void degrid(VisBuffer& vb);
 
   //////////////the return value is false if no valid record is being returned
-  //  casacore::Bool getCLRecord(casacore::Record& rec);
-  //  casacore::Bool getFTMRecord(casacore::Record& rec);
+  //  stl::Bool getCLRecord(stl::Record& rec);
+  //  stl::Bool getFTMRecord(stl::Record& rec);
 
-  virtual casacore::String getImageName(){return itsImages->getName();};
-  virtual casacore::CountedPtr<SIImageStore> imageStore(){return itsImages;};
-  virtual casacore::Bool releaseImageLocks(){return itsImages->releaseLocks();};
+  virtual stl::String getImageName(){return itsImages->getName();};
+  virtual stl::CountedPtr<SIImageStore> imageStore(){return itsImages;};
+  virtual stl::Bool releaseImageLocks(){return itsImages->releaseLocks();};
 
 protected:
-  //  casacore::Bool changedSkyJonesLogic(const vi::VisBuffer2& vb, casacore::Bool& firstRow, casacore::Bool& internalRow, const casacore::Bool grid=true);
+  //  stl::Bool changedSkyJonesLogic(const vi::VisBuffer2& vb, stl::Bool& firstRow, stl::Bool& internalRow, const stl::Bool grid=true);
   //////////////OLD vb version
-  //  casacore::Bool changedSkyJonesLogic(const VisBuffer& vb, casacore::Bool& firstRow, casacore::Bool& internalRow, const casacore::Bool grid=true);
+  //  stl::Bool changedSkyJonesLogic(const VisBuffer& vb, stl::Bool& firstRow, stl::Bool& internalRow, const stl::Bool grid=true);
   ////////////////////////////////////////////
 
   ComponentList clCorrupted_p;
-  //  casacore::CountedPtr<VPSkyJones>  ejgrid_p, ejdegrid_p;
+  //  stl::CountedPtr<VPSkyJones>  ejgrid_p, ejdegrid_p;
   VisBuffer ovb_p;
   vi::VisBuffer2* vb_p;
 
-  casacore::Bool firstaccess_p;
+  stl::Bool firstaccess_p;
 
 };
 

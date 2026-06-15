@@ -176,7 +176,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsImages->calcFractionalBandwidth();
     }
 
-    Long SDAlgorithmMSMFS::estimateRAM(const vector<int>& imsize){
+    stl::Long SDAlgorithmMSMFS::estimateRAM(const vector<int>& imsize){
         ///taken from imager_resource_predictor.py
 
         Long mem=0;
@@ -258,7 +258,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }
     }
 
-    void SDAlgorithmMSMFS::restore(std::shared_ptr<SIImageStore> imagestore)
+    void SDAlgorithmMSMFS::restore(stl::CountedPtr<SIImageStore> imagestore)
     {
 
         LogIO os( LogOrigin("SDAlgorithmMSMFS","restore",WHERE) );

@@ -2552,7 +2552,7 @@ using namespace casa::vi;
     if(sj_p.nelements() == 0 )
       {
         // cerr << "TYPEID " << typeid( *(imstore->psf())).name() << "     " << typeid(typeid( *(imstore->psf())).name()).name() << endl;
-        shared_ptr<ImageInterface<Float> > theim=dopsf ? imstore->psf() : imstore->residual();
+        shared_ptr<ImageInterface<Float> > theim=stl::sharedFromCounted(dopsf ? imstore->psf() : imstore->residual());
         //static_cast<decltype(imstore->residual())>(theim)->lock();
         { LatticeLocker lock1 (*theim, FileLocker::Write);
           correlationToStokes( getImage(sumWeights, false) , *theim, dopsf);

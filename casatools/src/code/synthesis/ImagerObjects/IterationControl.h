@@ -27,8 +27,9 @@
 //#
 #ifndef ITERATION_CONTROL_H_
 #define ITERATION_CONTROL_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/Containers/Record.h>
+
 #include <synthesis/ImagerObjects/MPIGlue.h>
 #include <synthesis/ImagerObjects/ParallelImager.h>
 
@@ -40,7 +41,7 @@ class IterationControl {
 
 protected:
 	void
-	setup_iteration_controller(MPI_Comm comm, casacore::Record &iter_pars) {
+	setup_iteration_controller(MPI_Comm comm, stl::Record &iter_pars) {
 		teardown_iteration_controller();
 		// Instantiate an iterbot. Use DistributedSynthesisIterBot when
 		// interaction with new GUI works; for now,
@@ -56,17 +57,17 @@ public:
 	end_major_cycle() {
 	};
 
-	casacore::Record
+	stl::Record
 	get_minor_cycle_controls() {
-            return casacore::Record( );
+            return stl::Record( );
 	};
 
 	void
-	merge_execution_records(const casacore::Vector<casacore::Record> &recs) {
+	merge_execution_records(const stl::Vector<stl::Record> &recs) {
 	};
 
 	void
-	merge_initialization_records(const casacore::Vector<casacore::Record> &recs) {
+	merge_initialization_records(const stl::Vector<stl::Record> &recs) {
 	};
 
 	bool
@@ -74,9 +75,9 @@ public:
             return false;
 	};
 
-	casacore::Record
+	stl::Record
 	get_summary() {
-            return casacore::Record( );
+            return stl::Record( );
 	};
 
 	static int effective_rank(MPI_Comm comm) {

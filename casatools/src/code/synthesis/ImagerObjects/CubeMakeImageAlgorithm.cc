@@ -101,7 +101,7 @@ void CubeMakeImageAlgorithm::task(){
 	//CountedPtr<SIImageStore> imstor =imgr.imageStore(0);
 	//CountedPtr<ImageInterface<Float> > resid=imstor->residual();
 	//Int nchan = resid->shape()(3);
-	//std::shared_ptr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
+	//stl::CountedPtr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
 	
 	SynthesisImagerVi2 subImgr;
 	for (Int k=0; k < Int(dataSel_p.nelements()); ++k){
@@ -124,7 +124,7 @@ void CubeMakeImageAlgorithm::task(){
 	if(seType >= refim::FTMachine::N_types || seType < refim::FTMachine::OBSERVED)
 		throw(AipsError("CubeMakeImage error: Donot know how to make type of image requested"));
 	PagedImage<Complex> origCImage(cimageName_p, TableLock::UserNoReadLocking);
-	shared_ptr<ImageInterface<Complex> > subCimage;
+	stl::CountedPtr<ImageInterface<Complex> > subCimage;
 	subCimage.reset(SpectralImageUtil::getChannel(origCImage, chanRange_p[0], chanRange_p[1], true));
 	Matrix<Float> weight;
 	ift->makeImage(seType, *vi, *subCimage, weight);

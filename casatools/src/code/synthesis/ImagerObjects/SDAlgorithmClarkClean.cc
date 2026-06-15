@@ -80,7 +80,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  }
 
   //  void SDAlgorithmClarkClean::initializeDeconvolver( Float &peakresidual, Float &modelflux )
-  Long SDAlgorithmClarkClean::estimateRAM(const vector<int>& imsize){
+  stl::Long SDAlgorithmClarkClean::estimateRAM(const vector<int>& imsize){
     Long mem=0;
     if(itsImages)
     //Clark deconvolvers will have psf + residual + model + mask (1 plane at a time)

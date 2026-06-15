@@ -34,18 +34,18 @@ using namespace casacore;
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 	
-	SimpleSIImageStore::SimpleSIImageStore  (casacore::String &imageName, const shared_ptr<ImageInterface<Float> > &modelim,
-	       const shared_ptr<ImageInterface<Float> > &residim, const shared_ptr<ImageInterface<Float> > &psfim,
-	       const shared_ptr<ImageInterface<Float> > &weightim,const shared_ptr<ImageInterface<Float> > &restoredim,
-	       const shared_ptr<ImageInterface<Float> > &maskim,const shared_ptr<ImageInterface<Float> > &sumwtim,
-	       const shared_ptr<ImageInterface<Float> > &gridwtim, const shared_ptr<ImageInterface<Float> > &pbim,
-               const shared_ptr<ImageInterface<Float> > &restoredpbcorim,
-               const  shared_ptr<ImageInterface<Float> > & tempworkimage, const Bool useweightimage) : SIImageStore() {
+	SimpleSIImageStore::SimpleSIImageStore  (casacore::String &imageName, const stl::CountedPtr<ImageInterface<Float> > &modelim,
+	       const stl::CountedPtr<ImageInterface<Float> > &residim, const stl::CountedPtr<ImageInterface<Float> > &psfim,
+	       const stl::CountedPtr<ImageInterface<Float> > &weightim,const stl::CountedPtr<ImageInterface<Float> > &restoredim,
+	       const stl::CountedPtr<ImageInterface<Float> > &maskim,const stl::CountedPtr<ImageInterface<Float> > &sumwtim,
+	       const stl::CountedPtr<ImageInterface<Float> > &gridwtim, const stl::CountedPtr<ImageInterface<Float> > &pbim,
+               const stl::CountedPtr<ImageInterface<Float> > &restoredpbcorim,
+               const  stl::CountedPtr<ImageInterface<Float> > & tempworkimage, const Bool useweightimage) : SIImageStore() {
 			if(!psfim && !residim && !modelim)  {
 				throw(AipsError("SimpleSIImagestore has to have a valid residual or psf image"));
 			}
 			else{
-                          shared_ptr<ImageInterface<Float> >theim=psfim ? psfim : residim;
+                          stl::CountedPtr<ImageInterface<Float> >theim=psfim ? psfim : residim;
                           ///this is constructed for divide/mult modelbyweight
                           if(!theim)
                             theim=modelim;
@@ -73,56 +73,56 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::psf(uInt){
+	stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::psf(uInt){
 		if(!itsPsf)
 			throw(AipsError("Programmer's error: calling for psf without setting it"));
 		return itsPsf;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::residual(uInt){
+	stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::residual(uInt){
 		if(!itsResidual)
 			throw(AipsError("Programmer's error: calling for residual without setting it"));
 		return itsResidual;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::weight(uInt){
+	stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::weight(uInt){
 		if(!itsWeight)
 			throw(AipsError("Programmer's error: calling for weight without setting it"));
 		return itsWeight;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::model(uInt){
+	stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::model(uInt){
 		if(!itsModel)
 			throw(AipsError("Programmer's error: calling for model without setting it"));
 		return itsModel;
 		
 	}
-       shared_ptr<ImageInterface<Float> > SimpleSIImageStore::mask(uInt){
+       stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::mask(uInt){
 		if(!itsMask)
 			throw(AipsError("Programmer's error: calling for model without setting it"));
 		return itsMask;
 		
 	}
-        shared_ptr<ImageInterface<Float> > SimpleSIImageStore::pb(uInt){
+        stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::pb(uInt){
 		if(!itsPB)
 			throw(AipsError("Programmer's error: calling for pb without setting it"));
 		return itsPB;
 		
 	}
-  shared_ptr<ImageInterface<Float> > SimpleSIImageStore::tempworkimage(uInt){
+  stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::tempworkimage(uInt){
 		if(!itsTempWorkIm)
 			throw(AipsError("Programmer's error: calling for temporary image without setting it"));
 		return itsTempWorkIm;
 		
 	}
-	shared_ptr<ImageInterface<Float> > SimpleSIImageStore::sumwt(uInt){
+	stl::CountedPtr<ImageInterface<Float> > SimpleSIImageStore::sumwt(uInt){
 		if(!itsSumWt)
 			throw(AipsError("Programmer's error: calling for sumweight without setting it"));
 		return itsSumWt;
 		
 	}
 	
-	shared_ptr<ImageInterface<Complex> > SimpleSIImageStore::forwardGrid(uInt){
+	stl::CountedPtr<ImageInterface<Complex> > SimpleSIImageStore::forwardGrid(uInt){
 		if ( !itsForwardGrid ) {
 			Vector<Int> whichStokes ( 0 );
 			IPosition cimageShape;
@@ -148,7 +148,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		return itsForwardGrid;
 		
 	}
-	shared_ptr<ImageInterface<Complex> > SimpleSIImageStore::backwardGrid(uInt){
+	stl::CountedPtr<ImageInterface<Complex> > SimpleSIImageStore::backwardGrid(uInt){
 		if(!itsBackwardGrid){
 			Vector<Int> whichStokes(0);
 			IPosition cimageShape;
@@ -168,28 +168,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		return itsBackwardGrid;
 		
 	}
-	shared_ptr<SIImageStore> SimpleSIImageStore::getSubImageStore(const Int facet, const Int nfacets, const Int chan, const Int nchanchunks, const Int pol, const Int npolchunks){
-          vector<shared_ptr<ImageInterface<Float> > >myImages={itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm};
+	stl::CountedPtr<SIImageStore> SimpleSIImageStore::getSubImageStore(const Int facet, const Int nfacets, const Int chan, const Int nchanchunks, const Int pol, const Int npolchunks){
+          vector<stl::CountedPtr<ImageInterface<Float> > >myImages={itsModel, itsResidual, itsPsf, itsWeight, itsImage, itsMask, itsSumWt, itsGridWt, itsPB, itsImagePBcor, itsTempWorkIm};
 		if(itsSumWt){
 			setUseWeightImage(*itsSumWt, itsUseWeight);
 		}
-		vector<shared_ptr<ImageInterface<Float> >  > subimPtrs(myImages.size(), nullptr);
+		vector<stl::CountedPtr<ImageInterface<Float> >  > subimPtrs(myImages.size(), nullptr);
 		for (auto it=myImages.begin(); it != myImages.end() ; ++it){
 			if((*it))
 				subimPtrs[it-myImages.begin()]=makeSubImage(facet, nfacets, chan, nchanchunks, pol, npolchunks, *(*it));
 		}
-		shared_ptr<SIImageStore> retval(new SimpleSIImageStore(itsImageName, subimPtrs[0], subimPtrs[1], subimPtrs[2], subimPtrs[3], subimPtrs[4], subimPtrs[5], subimPtrs[6], subimPtrs[7], subimPtrs[8], subimPtrs[9], subimPtrs[10], itsUseWeight));
+		stl::CountedPtr<SIImageStore> retval(new SimpleSIImageStore(itsImageName, subimPtrs[0], subimPtrs[1], subimPtrs[2], subimPtrs[3], subimPtrs[4], subimPtrs[5], subimPtrs[6], subimPtrs[7], subimPtrs[8], subimPtrs[9], subimPtrs[10], itsUseWeight));
 		
 		
 		return retval;
 		/*
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &weightim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &restoredim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &maskim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &sumwtim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &gridwtim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &pbim,
-	       const std::shared_ptr<casacore::ImageInterface<casacore::Float> > &restoredpbcorim,
+	       const stl::CountedPtr<casacore::ImageInterface<casacore::Float> > &weightim,
+	       const stl::CountedPtr<casacore::ImageInterface<casacore::Float> > &restoredim,
+	       const stl::CountedPtr<casacore::ImageInterface<casacore::Float> > &maskim,
+	       const stl::CountedPtr<casacore::ImageInterface<casacore::Float> > &sumwtim,
+	       const stl::CountedPtr<casacore::ImageInterface<casacore::Float> > &gridwtim,
+	       const stl::CountedPtr<casacore::ImageInterface<casacore::Float> > &pbim,
+	       const stl::CountedPtr<casacore::ImageInterface<casacore::Float> > &restoredpbcorim,
 		*/
 	}
 	Bool SimpleSIImageStore::releaseLocks(){

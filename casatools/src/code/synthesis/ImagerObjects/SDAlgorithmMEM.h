@@ -28,15 +28,10 @@
 
 #ifndef SYNTHESIS_SDALGORITHMMEM_H
 #define SYNTHESIS_SDALGORITHMMEM_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+
 //#include <synthesis/MeasurementComponents/SkyModel.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
 
 #include<synthesis/ImagerObjects/SDAlgorithmBase.h>
 
@@ -53,21 +48,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmMEM(casacore::String entropy);
+    SDAlgorithmMEM(stl::String entropy);
     virtual  ~SDAlgorithmMEM();
     
   protected:
     
     // Local functions to be overloaded by various algorithm deconvolvers.
-    void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
-    //    virtual void initializeDeconvolver( casacore::Float &peakresidual, casacore::Float &modelflux );
+    void takeOneStep( stl::Float loopgain, stl::Int cycleNiter, stl::Float cycleThreshold, stl::Float &peakresidual, stl::Float &modelflux, stl::Int &iterdone );
+    //    virtual void initializeDeconvolver( stl::Float &peakresidual, stl::Float &modelflux );
     void initializeDeconvolver();
     void finalizeDeconvolver();
 
-    casacore::Array<casacore::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
-    casacore::Array<casacore::Float> itsMatDeltaModel;
+    stl::Array<stl::Float> itsMatResidual, itsMatModel, itsMatPsf, itsMatMask;
+    stl::Array<stl::Float> itsMatDeltaModel;
 
-    casacore::CountedPtr<Entropy> itsEnt;
+    stl::CountedPtr<Entropy> itsEnt;
 
 
   };

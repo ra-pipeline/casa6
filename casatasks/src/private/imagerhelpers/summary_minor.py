@@ -196,7 +196,13 @@ class SummaryMinor:
         stokes = [int(x) for x in stokes]
         ncycles = 0
         if len(chans) > 0 and len(stokes) > 0:
-            ncycles = int( ncols / (len(chans)*len(stokes)) )
+            chanslist = matrix[oldChanIdx].tolist()
+            stokeslist = matrix[oldStokeIdx].tolist()
+            for chan in chans:
+                for stoke in stokes:
+                    count = sum(1 for c, s in zip(chanslist, stokeslist)
+                                if int(c) == chan and int(s) == stoke)
+                    ncycles = max(ncycles, count)
             #if uss:
             if not fullsummary:
                 try:
@@ -212,10 +218,6 @@ class SummaryMinor:
                         #     Each of them assigns channel id = chan + stoke * nsubstokes
                         #     Process 1 assigns channel ids [0,2], Process 2 assigns channel id 0.
                         # This hack is not needed when not using a small summary minor because we have the extra knowledge of the stokes, instead of mapping stokes + channels onto chunks.
-                    #chanslist = matrix[oldChanIdx].tolist()
-                    #for chan in chans:
-                    #    singlechan_occurances = list(filter(lambda x: x == chan, chanslist))
-                    #    ncycles = max(ncycles, len(singlechan_occurances))
                     pass
 
         # ret is the return dictionary[chans][stokes][rows][cycles]

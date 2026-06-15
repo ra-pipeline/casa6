@@ -150,7 +150,7 @@ void CubeMajorCycleAlgorithm::task(){
           //CountedPtr<SIImageStore> imstor =imgr.imageStore(0);
           //CountedPtr<ImageInterface<Float> > resid=imstor->residual();
           //Int nchan = resid->shape()(3);
-          //std::shared_ptr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
+          //stl::CountedPtr<SIImageStore> subImStor=imstor->getSubImageStore(0, 1, chanId_p, nchan, 0,1);
           
           SynthesisImagerVi2 subImgr;
 	  subImgr.setCubeGridding(False);
@@ -165,7 +165,7 @@ void CubeMajorCycleAlgorithm::task(){
           subImgr.setMovingSource(movingSource_p);
           Vector<CountedPtr<SIImageStore> > subImStor(imSel_p.nelements());
           //copy as shared_ptr as we mix the usage of countedptr and sharedptr
-          Vector<std::shared_ptr<SIImageStore> > subImStorShared(imSel_p.nelements());
+          Vector<stl::CountedPtr<SIImageStore> > subImStorShared(imSel_p.nelements());
           Vector<SIImageStore *> p(imSel_p.nelements());
           //Do multifield in one process only for now 
           //TODO if all fields have same nchan then partition all on all subcalls
@@ -380,7 +380,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 	return myName_p;
 }
 
-  shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::subImageStore(const int imId){
+  stl::CountedPtr<SIImageStore> CubeMajorCycleAlgorithm::subImageStore(const int imId){
 	//For some reason multiterm deconvolver is allowed with cubes !
 	String isMTdeconv="";
         nterms_p.resize(imId+1, True);
@@ -396,11 +396,11 @@ String&	CubeMajorCycleAlgorithm::name(){
 	if(imId > 0 && !Table::isReadable(sumwgtname)){
 		return multiTermImageStore(imId);
 	}
-	shared_ptr<ImageInterface<Float> >subpsf=nullptr;
-	shared_ptr<ImageInterface<Float> >subresid=nullptr;
-	shared_ptr<ImageInterface<Float> >submodel=nullptr;
-	shared_ptr<ImageInterface<Float> > subweight=nullptr;
-        shared_ptr<ImageInterface<Float> > subpb=nullptr;
+	stl::CountedPtr<ImageInterface<Float> >subpsf=nullptr;
+	stl::CountedPtr<ImageInterface<Float> >subresid=nullptr;
+	stl::CountedPtr<ImageInterface<Float> >submodel=nullptr;
+	stl::CountedPtr<ImageInterface<Float> > subweight=nullptr;
+        stl::CountedPtr<ImageInterface<Float> > subpb=nullptr;
 	//cerr << imId << " sumwt name " << sumwgtname << endl;
 	String workingdir="";
 	if(controlRecord_p.isDefined("workingdirectory"))
@@ -531,11 +531,11 @@ String&	CubeMajorCycleAlgorithm::name(){
 	  //subweight.reset(SpectralImageUtil::getChannel(weight, chanBeg, chanEnd, true));
 	  getSubImage(subweight, chanBeg, chanEnd, weightNames_p[imId], True); 
 	}
-	shared_ptr<ImageInterface<Float> >subsumwt=nullptr;
+	stl::CountedPtr<ImageInterface<Float> >subsumwt=nullptr;
         //	subsumwt.reset(SpectralImageUtil::getChannel(sumwt, chanBeg, chanEnd, true));
         getSubImage(subsumwt, chanBeg, chanEnd, sumwgtname, True);
 	bool useweightimage=(subweight) ? true : false;
-        shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(imSel_p[imId].imageName, submodel, subresid, subpsf, subweight, nullptr, nullptr, subsumwt, nullptr, subpb, nullptr, nullptr, useweightimage));
+        stl::CountedPtr<SIImageStore> subimstor(new SimpleSIImageStore(imSel_p[imId].imageName, submodel, subresid, subpsf, subweight, nullptr, nullptr, subsumwt, nullptr, subpb, nullptr, nullptr, useweightimage));
 	if(polRep_p[imId]< 0)
 		throw(AipsError("data polarization type is not defined"));
 	StokesImageUtil::PolRep polrep=(StokesImageUtil::PolRep)polRep_p[imId];
@@ -549,7 +549,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 }
 
   
-  std::shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::multiTermImageStore(const Int imId){
+  stl::CountedPtr<SIImageStore> CubeMajorCycleAlgorithm::multiTermImageStore(const Int imId){
 	uInt nterms=0;
 	String sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+String::toString(nterms);
 	while (Table::isReadable(sumwgtname)){
@@ -561,24 +561,24 @@ String&	CubeMajorCycleAlgorithm::name(){
 	}
 	nterms=(nterms+1)/2;
         nterms_p[imId]=nterms;
-        shared_ptr<SIImageStore> subimstor(new SIImageStoreMultiTerm(imSel_p[imId].imageName, nterms, True));
+        stl::CountedPtr<SIImageStore> subimstor(new SIImageStoreMultiTerm(imSel_p[imId].imageName, nterms, True));
 	if(polRep_p[imId]< 0)
 		throw(AipsError("data polarization type is not defined"));
 	StokesImageUtil::PolRep polrep=(StokesImageUtil::PolRep)polRep_p[imId];
 	subimstor->setDataPolFrame(polrep);
 	return subimstor;
 }
-  void CubeMajorCycleAlgorithm::divideModelByWeight(casacore::String imageName, shared_ptr<ImageInterface<Float> >&submodel, const Int startchan, const Int endchan, const String weightname){
+  void CubeMajorCycleAlgorithm::divideModelByWeight(casacore::String imageName, stl::CountedPtr<ImageInterface<Float> >&submodel, const Int startchan, const Int endchan, const String weightname){
     if(controlRecord_p.isDefined("dividebyweight") && controlRecord_p.asBool("dividebyweight")){
       if(controlRecord_p.isDefined("normpars")){
                         Record normpars=controlRecord_p.asRecord("normpars");
                         SynthesisNormalizer norm;
                         norm.setupNormalizer(normpars);
-                        shared_ptr<ImageInterface<Float> > subweight=nullptr;
+                        stl::CountedPtr<ImageInterface<Float> > subweight=nullptr;
                         getSubImage(subweight, startchan, endchan, weightname, True);
 			LatticeLocker lock1(*(subweight), FileLocker::Read);
 			LatticeLocker lock2(*(submodel), FileLocker::Read);
-                        std::shared_ptr<SIImageStore> subimstor(new SimpleSIImageStore(imageName, submodel, nullptr, nullptr, subweight, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, True));
+                        stl::CountedPtr<SIImageStore> subimstor(new SimpleSIImageStore(imageName, submodel, nullptr, nullptr, subweight, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, True));
                         norm.setImageStore(subimstor);
                         norm.divideModelByWeight();
                         
@@ -618,7 +618,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	
 }
 	
-  void CubeMajorCycleAlgorithm::getSubImage(std::shared_ptr<ImageInterface<Float> >& subimptr, const Int chanBeg, const Int chanEnd, const String imagename, const Bool copy){
+  void CubeMajorCycleAlgorithm::getSubImage(stl::CountedPtr<ImageInterface<Float> >& subimptr, const Int chanBeg, const Int chanEnd, const String imagename, const Bool copy){
     LogIO os( LogOrigin("CubeMajorCycle","getSubImage",WHERE) );
     CountedPtr<PagedImage<Float> > im=nullptr;
     {///work around
@@ -661,7 +661,7 @@ void CubeMajorCycleAlgorithm::reset(){
 
   }
 
-  void CubeMajorCycleAlgorithm::writeBackToFullImage(const String imagename, const Int chanBeg, const Int chanEnd, std::shared_ptr<ImageInterface<Float> > subimptr){
+  void CubeMajorCycleAlgorithm::writeBackToFullImage(const String imagename, const Int chanBeg, const Int chanEnd, stl::CountedPtr<ImageInterface<Float> > subimptr){
     LogIO os( LogOrigin("CubeMajorCycle","writebacktofullimage",WHERE) );
     CountedPtr<PagedImage<Float> > im=nullptr;
     {///work around

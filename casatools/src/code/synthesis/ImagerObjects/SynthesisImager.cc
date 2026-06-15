@@ -781,7 +781,7 @@ bool SynthesisImager::unlockImages()
     return true;
   }
 
-  Long SynthesisImager::estimateRAM(){
+  stl::Long SynthesisImager::estimateRAM(){
     Long mem=0;
     LogIO os( LogOrigin("SynthesisImager","estimateRAM",WHERE) );
     if(itsMappers.nMappers()==0)
@@ -1340,7 +1340,7 @@ bool SynthesisImager::unlockImages()
       miscInfo.define("memavail", procInfo.memavail);
 
       if (mappertype == "default" or mappertype == "imagemosaic") {
-            imstor = std::make_shared<SIImageStore>(
+            imstor = new SIImageStore(
               imageName, cSys, imShape, objectName,
               miscInfo, overwrite,
               (useweightimage or mappertype == "imagemosaic"),
@@ -1349,8 +1349,8 @@ bool SynthesisImager::unlockImages()
       }
       else if (mappertype == "multiterm") {
             // Upcast with shared_ptr and then ...
-            std::shared_ptr<SIImageStore>
-            multiTermStore = std::make_shared<SIImageStoreMultiTerm>(
+            stl::CountedPtr<SIImageStore>
+            multiTermStore = new SIImageStoreMultiTerm(
               imageName, cSys, imShape,
               objectName, miscInfo, facets,
               overwrite, ntaylorterms, useweightimage

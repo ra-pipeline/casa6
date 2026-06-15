@@ -26,8 +26,9 @@
 //#
 #ifndef PARALLEL_IMAGER_PARAMS_H_
 #define PARALLEL_IMAGER_PARAMS_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/Containers/Record.h>
+
 
 namespace casa {
 
@@ -36,8 +37,8 @@ namespace casa {
  * component.
  */
 struct ParallelImagerParams {
-	ParallelImagerParams(casacore::Record sl, casacore::Record im, casacore::Record gr, casacore::Record wt, casacore::Record nm,
-	                     casacore::Record dc, casacore::Record it)
+	ParallelImagerParams(stl::Record sl, stl::Record im, stl::Record gr, stl::Record wt, stl::Record nm,
+	                     stl::Record dc, stl::Record it)
 		: selection(sl)
 		, image(im)
 		, grid(gr)
@@ -47,21 +48,21 @@ struct ParallelImagerParams {
 		, iteration(it) {};
 
 	ParallelImagerParams()
-		: selection(casacore::Record())
-		, image(casacore::Record())
-		, grid(casacore::Record())
-		, weight(casacore::Record())
-		, normalization(casacore::Record())
-		, deconvolution(casacore::Record())
-		, iteration(casacore::Record()) {};
+		: selection(stl::Record())
+		, image(stl::Record())
+		, grid(stl::Record())
+		, weight(stl::Record())
+		, normalization(stl::Record())
+		, deconvolution(stl::Record())
+		, iteration(stl::Record()) {};
 
-	casacore::Record selection;
-	casacore::Record image;
-	casacore::Record grid;
-	casacore::Record weight;
-	casacore::Record normalization;
-	casacore::Record deconvolution;
-	casacore::Record iteration;
+	stl::Record selection;
+	stl::Record image;
+	stl::Record grid;
+	stl::Record weight;
+	stl::Record normalization;
+	stl::Record deconvolution;
+	stl::Record iteration;
 };
 
 } // namespace casa

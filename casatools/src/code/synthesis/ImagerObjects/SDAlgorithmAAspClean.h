@@ -28,14 +28,9 @@
 
 #ifndef SYNTHESIS_SDALGORITHMAASPCLEAN_H
 #define SYNTHESIS_SDALGORITHMAASPCLEAN_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/ms/MeasurementSets/MeasurementSet.h>
-#include <casacore/casa/Arrays/Matrix.h>
-#include <casacore/images/Images/ImageInterface.h>
-#include <casacore/images/Images/PagedImage.h>
-#include <casacore/images/Images/TempImage.h>
-#include <casacore/casa/Logging/LogMessage.h>
-#include <casacore/casa/Logging/LogSink.h>
+
 #include <casacore/casa/System/PGPlotter.h>
 
 #include <synthesis/ImagerObjects/SDAlgorithmBase.h>
@@ -52,46 +47,46 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
 
     // Empty constructor
-    SDAlgorithmAAspClean(casacore::Float fusedThreshold = 0.0, bool isSingle = true, casacore::Int largestScale = -1, casacore::Int stoppointmode = -1);
+    SDAlgorithmAAspClean(stl::Float fusedThreshold = 0.0, bool isSingle = true, stl::Int largestScale = -1, stl::Int stoppointmode = -1);
     virtual  ~SDAlgorithmAAspClean();
 
   protected:
 
     // Local functions to be overloaded by various algorithm deconvolvers.
-    virtual void takeOneStep( casacore::Float loopgain, casacore::Int cycleNiter, casacore::Float cycleThreshold, casacore::Float &peakresidual, casacore::Float &modelflux, casacore::Int &iterdone );
+    virtual void takeOneStep( stl::Float loopgain, stl::Int cycleNiter, stl::Float cycleThreshold, stl::Float &peakresidual, stl::Float &modelflux, stl::Int &iterdone );
     virtual void initializeDeconvolver();
     virtual void finalizeDeconvolver();
 
 
     /*
-    void findNextComponent( casacore::Float loopgain );
+    void findNextComponent( stl::Float loopgain );
     void updateModel();
     void updateResidual();
     */
 
     /*
-    casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
-    casacore::Float itsComp;
+    stl::SubImage<stl::Float> itsResidual, itsPsf, itsModel, itsImage;
+    stl::Float itsComp;
     */
-    //casacore::SubImage<casacore::Float> itsResidual, itsPsf, itsModel, itsImage;
+    //stl::SubImage<stl::Float> itsResidual, itsPsf, itsModel, itsImage;
 
-    casacore::Array<casacore::Float> itsMatPsf, itsMatResidual, itsMatModel;
-    casacore::Array<casacore::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
+    stl::Array<stl::Float> itsMatPsf, itsMatResidual, itsMatModel;
+    stl::Array<stl::Float> itsMatMask;  // Make an array if we eventually use multi-term masks...
 
     AspMatrixCleaner itsCleaner;
-    std::vector<casacore::Float> itsScaleSizes;
-    casacore::Int itsStopPointMode;
-    casacore::Float itsFusedThreshold;
-    casacore::Int itsUserLargestScale;
+    std::vector<stl::Float> itsScaleSizes;
+    stl::Int itsStopPointMode;
+    stl::Float itsFusedThreshold;
+    stl::Int itsUserLargestScale;
 
     /*
-    casacore::IPosition itsMaxPos;
-    casacore::Float itsPeakResidual;
-    casacore::Float itsModelFlux;
+    stl::IPosition itsMaxPos;
+    stl::Float itsPeakResidual;
+    stl::Float itsModelFlux;
     */
     private:
-    casacore::Bool itsMCsetup; // if we should do setup or not   
-    casacore::Float itsPrevPsfWidth;
+    stl::Bool itsMCsetup; // if we should do setup or not   
+    stl::Float itsPrevPsfWidth;
     bool itsIsSingle;
 
   };

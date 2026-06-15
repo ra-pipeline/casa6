@@ -77,7 +77,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  {
    
  }
-  Long SDAlgorithmClarkClean2::estimateRAM(const vector<int>& imsize){
+  stl::Long SDAlgorithmClarkClean2::estimateRAM(const vector<int>& imsize){
     Long mem=0;
     if(itsImages)
     //Clark deconvolvers will have psf + residual + model + mask (1 plane at a time)

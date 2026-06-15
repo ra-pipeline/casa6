@@ -74,7 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   void SDAlgorithmBase::deconvolve( SIMinorCycleController &loopcontrols, 
-				    std::shared_ptr<SIImageStore> &imagestore,
+				    stl::CountedPtr<SIImageStore> &imagestore,
 				    Int deconvolverid,
                                     Bool isautomasking, Bool fastnoise, Record robuststats, bool fullsummary)
   {
@@ -375,7 +375,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return loopcontrols.majorCycleRequired(currentresidual);
   }
 
-  Long SDAlgorithmBase::estimateRAM(const vector<int>& imsize){
+  stl::Long SDAlgorithmBase::estimateRAM(const vector<int>& imsize){
     Long mem=0;
     if(itsImages)
     //Simple deconvolvers will have psf + residual + model + mask (1 plane at a time)
@@ -416,7 +416,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   */
 
-   void SDAlgorithmBase::restore(std::shared_ptr<SIImageStore> imagestore )
+   void SDAlgorithmBase::restore(stl::CountedPtr<SIImageStore> imagestore )
   {
 
     LogIO os( LogOrigin("SDAlgorithmBase","restore",WHERE) );
@@ -431,7 +431,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
  
-  void SDAlgorithmBase::pbcor(std::shared_ptr<SIImageStore> imagestore )
+  void SDAlgorithmBase::pbcor(stl::CountedPtr<SIImageStore> imagestore )
   {
 
     LogIO os( LogOrigin("SDAlgorithmBase","pbcor",WHERE) );
@@ -496,7 +496,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ///    - stokes cube clean
   ///    - partitioned-image clean (facets ?)
   ///    - 3D deconvolver
-  void SDAlgorithmBase::partitionImages( std::shared_ptr<SIImageStore> &imagestore )
+  void SDAlgorithmBase::partitionImages( stl::CountedPtr<SIImageStore> &imagestore )
   {
     LogIO os( LogOrigin("SDAlgorithmBase","partitionImages",WHERE) );
 
@@ -541,7 +541,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   */
 
   /*
-  void SDAlgorithmBase::initializeSubImages( std::shared_ptr<SIImageStore> &imagestore, uInt subim)
+  void SDAlgorithmBase::initializeSubImages( stl::CountedPtr<SIImageStore> &imagestore, uInt subim)
   {
     itsResidual = SubImage<Float>( *(imagestore->residual()), itsDecSlices[subim], true );
     itsPsf = SubImage<Float>( *(imagestore->psf()), itsDecSlices[subim], true );

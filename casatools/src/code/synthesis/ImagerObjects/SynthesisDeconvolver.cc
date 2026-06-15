@@ -56,6 +56,7 @@
 
 #include <sys/types.h>
 #include <unistd.h>
+
 using namespace std;
 
 using namespace casacore;
@@ -239,7 +240,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsAddedModel=false;
   }
 
-  Long SynthesisDeconvolver::estimateRAM(const vector<int>& imsize){
+  stl::Long SynthesisDeconvolver::estimateRAM(const vector<int>& imsize){
 
     Long mem=0;
     /* This does not work
@@ -295,7 +296,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return retval;
   }
-  Record SynthesisDeconvolver::initMinorCycle(std::shared_ptr<SIImageStore> imstor )
+  Record SynthesisDeconvolver::initMinorCycle(stl::CountedPtr<SIImageStore> imstor )
   {
     LogIO os( LogOrigin("SynthesisDeconvolver","initMinorCycle",WHERE) );
     Record returnRecord;
@@ -468,7 +469,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
       float psfsidelobelevel = itsImages->getPSFSidelobeLevel();
 
-      returnRecord = itsLoopController.getCycleInitializationRecord();
+      returnRecord = itsLoopController.getCycleInitializationRecordCasacore();
 
       // cerr << "INIT record " << returnRecord << endl;
 
@@ -606,7 +607,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // include robust stats rec
       itsDeconvolver->deconvolve( itsLoopController, itsImages, itsDeconvolverId, automaskon, itsFastNoise, itsRobustStats, itsFullSummary );
 
-      returnRecord = itsLoopController.getCycleExecutionRecord();
+      returnRecord = itsLoopController.getCycleExecutionRecordCasacore();
 
       //scatterModel(); // This is a no-op for the single-node case.
 
@@ -970,9 +971,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ////    Internal Functions start here.  These are not visible to the tool layer.
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename, Bool noRequireSumwt )
+  stl::CountedPtr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename, Bool noRequireSumwt )
   {
-    std::shared_ptr<SIImageStore> imstore;
+    stl::CountedPtr<SIImageStore> imstore;
     if( itsDeconvolver->getAlgorithmName() == "mtmfs" )
       {  imstore.reset( new SIImageStoreMultiTerm( imagename, itsDeconvolver->getNTaylorTerms(), true, noRequireSumwt ) ); }
     else
@@ -1034,7 +1035,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           ////For Cubes this is done in CubeMinorCycle
 	  //cerr << this << "SETUP mask " << itsRobustStats << endl;
           if(itsImages->residual()->shape()[3] ==1)
+            {
             setAutoMask();
+            }
 	  else if((itsImages->residual()->shape()[3] >1)){
 	    Record dummy;
 	    executeCubeMinorCycle(dummy, 1);
@@ -1129,6 +1132,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
        //os << "itsMinPercentChnage = " << itsMinPercentChange<< LogIO::POST;
        //cerr << "SUMa of chanFlag before " << ntrue(itsChanFlag) << endl;
+       if (!itsPosMask) {
+         throw AipsError("posmask not initialized before automasking");
+       }
        if ( itsPBMask > 0.0 ) {
          //itsMaskHandler->autoMaskWithinPB( itsImages, itsPosMask, itsIterDone, itsChanFlag, itsAutoMaskAlgorithm, itsMaskThreshold, itsFracOfPeak, itsMaskResolution, itsMaskResByBeam, itsNMask, itsAutoAdjust,  itsSidelobeThreshold, itsNoiseThreshold, itsLowNoiseThreshold, itsNegativeThreshold,itsCutThreshold, itsSmoothFactor, itsMinBeamFrac, itsGrowIterations, itsDoGrowPrune, itsMinPercentChange, itsVerbose, itsFastNoise, isThresholdReached, itsPBMask);
          //pass robust stats
@@ -1192,7 +1198,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIterDone=iterdone;
 
   }
-  void SynthesisDeconvolver::setPosMask(std::shared_ptr<ImageInterface<Float> > posmask){
+  void SynthesisDeconvolver::setPosMask(stl::CountedPtr<ImageInterface<Float> > posmask){
     itsPosMask=posmask;
 
   }
@@ -1250,7 +1256,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
-    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    stl::CountedPtr<ImageInterface<Float> > resimg = itsImages->residual();
     itsImages->releaseImage( resimg );
 
     //cerr <<"chanbeg " << chanBeg << " chanend " << chanEnd << endl;
@@ -1284,7 +1290,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
     // When itsImages->residual() is called, it (sometimes) creates a read-lock. Release that lock.
-    shared_ptr<ImageInterface<Float> > resimg = itsImages->residual();
+    stl::CountedPtr<ImageInterface<Float> > resimg = itsImages->residual();
     itsImages->releaseImage( resimg );
 
     //cerr << "SETT " << itsRobustStats << endl;

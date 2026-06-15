@@ -28,8 +28,9 @@
 //#
 #ifndef SYNTHESIS_DECONVOLVER_MIXIN_H_
 #define SYNTHESIS_DECONVOLVER_MIXIN_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
 
-#include <casacore/casa/Containers/Record.h>
+
 #include <synthesis/ImagerObjects/MPIGlue.h>
 #include <synthesis/ImagerObjects/SynthesisDeconvolver.h>
 #include <memory>
@@ -47,9 +48,9 @@ class SynthesisDeconvolverMixin
 	: public T {
 
 private:
-	std::vector< std::shared_ptr<SynthesisDeconvolver> > deconvolvers;
+	std::vector< stl::CountedPtr<SynthesisDeconvolver> > deconvolvers;
 
-	casacore::Record controls;
+	stl::Record controls;
 
 protected:
 	void
@@ -66,7 +67,7 @@ protected:
 				SynthesisDeconvolver *sd = new SynthesisDeconvolver();
 				sd->setupDeconvolution(deconv_pars[i]);
 				deconvolvers.push_back(
-					std::shared_ptr<SynthesisDeconvolver>(sd));
+					stl::CountedPtr<SynthesisDeconvolver>(sd));
 			}
 		}
 	};
@@ -79,20 +80,20 @@ protected:
 public:
 	void
 	initialize_minor_cycle() {
-		std::vector<casacore::Record> init_records;
+		std::vector<stl::Record> init_records;
 		for (auto sd : deconvolvers)
 			init_records.push_back(sd->initMinorCycle());
-        casacore::Vector<casacore::Record> const init_records_casavec(init_records);
+        stl::Vector<stl::Record> const init_records_casavec(init_records);
 		T::merge_initialization_records(init_records_casavec);
 		controls = T::get_minor_cycle_controls();
 	};
 
 	void
 	execute_minor_cycle() {
-		std::vector<casacore::Record> exec_records;
+		std::vector<stl::Record> exec_records;
 		for (auto sd : deconvolvers)
 			exec_records.push_back(sd->executeMinorCycle(controls));
-        casacore::Vector<casacore::Record> const exec_records_casavec(exec_records);
+        stl::Vector<stl::Record> const exec_records_casavec(exec_records);
 		T::merge_execution_records(exec_records_casavec);
 	};
 

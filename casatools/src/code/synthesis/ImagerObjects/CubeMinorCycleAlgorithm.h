@@ -28,6 +28,8 @@
 
 #ifndef SYNTHESIS_CUBEMINORCYCLEALGORITHM_H
 #define SYNTHESIS_CUBEMINORCYCLEALGORITHM_H
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
@@ -47,31 +49,31 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		void put();
 
 		// Return the name of the algorithm
-		casacore::String &name();
+		stl::String &name();
 	private:
 	  void task();
-	  std::shared_ptr<SIImageStore> subImageStore();
+	  stl::CountedPtr<SIImageStore> subImageStore();
           void reset();
-          void makeTempImage(std::shared_ptr<casacore::ImageInterface<casacore::Float> >& outptr,  const casacore::String& imagename, const casacore::Int chanBeg, const casacore::Int chanEnd, const casacore::Bool writelock=false);
-          void writeBackToFullImage(const casacore::String imagename, const casacore::Int chanBeg, const casacore::Int chanEnd, std::shared_ptr<casacore::ImageInterface<casacore::Float> > subimptr);
-	  casacore::String myName_p;
+          void makeTempImage(stl::CountedPtr<stl::ImageInterface<stl::Float> >& outptr,  const stl::String& imagename, const stl::Int chanBeg, const stl::Int chanEnd, const stl::Bool writelock=false);
+          void writeBackToFullImage(const stl::String imagename, const stl::Int chanBeg, const stl::Int chanEnd, stl::CountedPtr<stl::ImageInterface<stl::Float> > subimptr);
+	  stl::String myName_p;
 	  SynthesisParamsDeconv decPars_p;
-	  casacore::Record iterBotRec_p;
-	  casacore::String modelName_p;
-	  casacore::String residualName_p;
-	  casacore::String psfName_p;
-	  casacore::String maskName_p;
-          casacore::String pbName_p;
-          casacore::String posMaskName_p;
-	  casacore::Vector<casacore::Int> chanRange_p;
-	  casacore::Record returnRec_p;
-          casacore::Record beamsetRec_p;
-          casacore::Float psfSidelobeLevel_p;
-          casacore::Bool autoMaskOn_p;
-          casacore::Vector<casacore::Bool> chanFlag_p;
-	  casacore::Record statsRec_p;
-	  casacore::Record chanFlagRec_p;
-	  casacore::Bool status_p;
+	  stl::Record iterBotRec_p;
+	  stl::String modelName_p;
+	  stl::String residualName_p;
+	  stl::String psfName_p;
+	  stl::String maskName_p;
+          stl::String pbName_p;
+          stl::String posMaskName_p;
+	  stl::Vector<stl::Int> chanRange_p;
+	  stl::Record returnRec_p;
+          stl::Record beamsetRec_p;
+          stl::Float psfSidelobeLevel_p;
+          stl::Bool autoMaskOn_p;
+          stl::Vector<stl::Bool> chanFlag_p;
+	  stl::Record statsRec_p;
+	  stl::Record chanFlagRec_p;
+	  stl::Bool status_p;
 	};
 	
 	

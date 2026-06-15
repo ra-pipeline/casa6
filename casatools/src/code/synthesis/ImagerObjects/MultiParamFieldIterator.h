@@ -26,9 +26,10 @@
 //#
 #ifndef MULTI_PARAM_FIELD_ITERATOR_H_
 #define MULTI_PARAM_FIELD_ITERATOR_H_
+#include <stdcasa/CasaSTL/CasaImagerTypes.h>
+
 
 #include <synthesis/ImagerObjects/ParamFieldIterator.h>
-#include <casacore/casa/Containers/Record.h>
 #include <iterator>
 #include <array>
 
@@ -36,22 +37,22 @@ namespace casa {
 
 template<size_t N>
 class MultiParamFieldIterator
-	: public std::iterator<std::forward_iterator_tag, std::array<casacore::Record *,N>,
+	: public std::iterator<std::forward_iterator_tag, std::array<stl::Record *,N>,
 	                       int> {
-	std::array<casacore::Record *,N> records;
-	casacore::String prefix;
-	casacore::uInt field_index;
+	std::array<stl::Record *,N> records;
+	stl::String prefix;
+	stl::uInt field_index;
 
 public:
 	MultiParamFieldIterator()
-		: records(std::array<casacore::Record *,N> {})
-		, prefix(casacore::String(""))
+		: records(std::array<stl::Record *,N> {})
+		, prefix(stl::String(""))
 		, field_index(0) {};
 
 	MultiParamFieldIterator(
-		std::array<casacore::Record *,N> &recs, const string prefix = "")
+		std::array<stl::Record *,N> &recs, const string prefix = "")
 		: records(recs)
-		, prefix(casacore::String(prefix))
+		, prefix(stl::String(prefix))
 		, field_index(0) {};
 
 	MultiParamFieldIterator(const MultiParamFieldIterator &fit)
@@ -80,20 +81,20 @@ public:
 		return !operator==(rhs);
 	};
 
-	std::array<casacore::Record *,N> operator*() {
-		std::array<casacore::Record *,N> result;
-		casacore::String field_name = prefix + casacore::String::toString(field_index);
+	std::array<stl::Record *,N> operator*() {
+		std::array<stl::Record *,N> result;
+		stl::String field_name = prefix + stl::String::toString(field_index);
 		for (size_t i = 0; i < N; ++i)
 			result[i] = &records[i]->rwSubRecord(field_name);
 		return result;
 	};
 
-	static MultiParamFieldIterator<N> begin(std::array<casacore::Record *,N> &recs,
+	static MultiParamFieldIterator<N> begin(std::array<stl::Record *,N> &recs,
 	                                        const string &prefix = "") {
 		return MultiParamFieldIterator(recs, prefix);
 	};
 
-	static MultiParamFieldIterator<N> end(std::array<casacore::Record *,N> &recs,
+	static MultiParamFieldIterator<N> end(std::array<stl::Record *,N> &recs,
 	                                      const string &prefix = "") {
 		MultiParamFieldIterator result(recs, prefix);
 		result.field_index = recs[0]->nfields();
