@@ -1062,6 +1062,143 @@ bool SynthesisImager::unlockImages()
     }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  
+ Double SynthesisImager::computeVisibilityChi2(const Bool useCorrected,
+                                              const Bool usezero,
+                                              const Bool useweighting)
+{
+  LogIO os(LogOrigin("SynthesisImager", "computeVisibilityChi2", WHERE));
+
+  Double chi2 = 0.0;
+  Double nvis = 0.0;
+
+  itsMappers.checkOverlappingModels("blank");
+
+  {
+    VisBufferAutoPtr vb(rvi_p);
+
+    rvi_p->originChunks();
+    rvi_p->origin();
+
+    // Prepare prediction machinery.
+    itsMappers.initializeDegrid(*vb);
+
+    for (rvi_p->originChunks(); rvi_p->moreChunks(); rvi_p->nextChunk())
+    {
+      for (rvi_p->origin(); rvi_p->more(); (*rvi_p)++)
+      {
+        if (SynthesisUtilMethods::validate(*vb)
+            == SynthesisUtilMethods::NOVALIDROWS)
+        {
+          continue;
+        }
+
+        // Predict model visibilities into this same VisBuffer.
+        vb->setModelVisCube(Complex(0.0, 0.0));
+        itsMappers.degrid(*vb, false);
+
+        const Cube<Complex>& modelCube = vb->modelVisCube();
+
+        const Cube<Complex>& dataCube =
+            useCorrected ? vb->correctedVisCube()
+                         : vb->visCube();
+
+        const Cube<Bool>& flagCube = vb->flagCube();
+
+        const Cube<Float>& weightSpectrum = vb->weightSpectrum();
+        const Matrix<Float>& weightMat    = vb->weight();
+        const Matrix<Float>& imagingWgt   = vb->imagingWeight();
+
+        const IPosition shp = modelCube.shape();
+
+        const uInt nChan = shp(0);
+        const uInt nPol  = shp(1);
+        const uInt nRow  = shp(2);
+
+        const Bool useWeightSpectrum =
+            !useweighting &&
+            weightSpectrum.nelements() > 0 &&
+            weightSpectrum.shape().isEqual(modelCube.shape());
+
+        // Build row flags, following GridFT::put.
+        Vector<Int> rowFlags(vb->nRow());
+        rowFlags = 0;
+        rowFlags(vb->flagRow()) = true;
+
+        if (!usezero)
+        {
+          for (Int rownr = 0; rownr < vb->nRow(); ++rownr)
+          {
+            if (vb->antenna1()(rownr) == vb->antenna2()(rownr))
+            {
+              rowFlags(rownr) = 1;
+            }
+          }
+        }
+
+        for (uInt ichan = 0; ichan < nChan; ++ichan)
+        {
+          for (uInt ipol = 0; ipol < nPol; ++ipol)
+          {
+            for (uInt irow = 0; irow < nRow; ++irow)
+            {
+              if (rowFlags(irow))
+              {
+                continue;
+              }
+
+              if (flagCube(ichan, ipol, irow))
+              {
+                continue;
+              }
+
+              Double w = 0.0;
+
+              if (useweighting)
+              {
+                w = Double(imagingWgt(ichan, irow));
+              }
+              else if (useWeightSpectrum)
+              {
+                w = Double(weightSpectrum(ichan, ipol, irow));
+              }
+              else
+              {
+                w = Double(weightMat(ipol, irow));
+              }
+
+              if (w <= 0.0)
+              {
+                continue;
+              }
+
+              const Complex r =
+                  modelCube(ichan, ipol, irow)
+                - dataCube(ichan, ipol, irow);
+
+              chi2 += w * Double(real(r * conj(r)));
+              nvis += 1.0;
+            }
+          }
+        }
+      }
+    }
+
+    itsMappers.finalizeDegrid(*vb);
+  }
+
+  itsMappers.checkOverlappingModels("restore");
+  unlockMSs();
+
+  os << "Visibility chi2 = " << chi2
+     << " using " << nvis << " unflagged weighted samples"
+     << LogIO::POST;
+
+  return chi2;
+}
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   Record SynthesisImager::apparentSensitivity() 
   {

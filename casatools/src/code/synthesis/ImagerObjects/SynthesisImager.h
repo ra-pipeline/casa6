@@ -197,6 +197,8 @@ class SynthesisImager
 
   //casacore::Record getMajorCycleControls();
   Record executeMajorCycle(const casacore::Record& controls);
+  
+  casacore::Double computeVisibilityChi2(const casacore::Bool useCorrected, const casacore::Bool usezero, const casacore::Bool useweighting);
 
   // make the psf images  i.e grid weight rather than data
   // Returns a record which may contains names of temporary files to be deleted

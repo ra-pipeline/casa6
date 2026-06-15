@@ -644,6 +644,31 @@ Define the image coordinate systems and shapes.
 </method>
 
 
+   <method name="computevisibilitychi2" type="function">
+   <shortdescription>Calculate Visibility Space chi2</shortdescription>
+
+<description>
+</description>
+<input>
+     <param name="useCorrected" type="bool">
+     <description>Use corrected data</description>
+     <value>false</value>
+     </param>
+     
+     <param name="usezero" type="bool">
+     <description>Use flagged data</description>
+     <value>false</value>
+     </param>
+
+     <param name="useweighting" type="bool">
+     <description>use weigthing</description>
+	 <value>false</value>
+     </param>
+</input>
+<returns type="double"/>
+</method>
+
+
    <method name="makepb" type="function">
    <shortdescription>Make the primary beam</shortdescription>
 
