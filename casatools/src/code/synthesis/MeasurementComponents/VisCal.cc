@@ -74,6 +74,7 @@ VisCal::VisCal(VisSet& vs) :
   currField_(vs.numberSpw(),-1),
   currIntent_(vs.numberSpw(),-1),
   currFreq_(vs.numberSpw(),-1),
+  currFreqHz_(vs.numberSpw(),-1),
   lastTime_(vs.numberSpw(),0.0),
   refTime_(0.0),
   refFreq_(0.0),
@@ -112,6 +113,7 @@ VisCal::VisCal(String msname,Int MSnAnt,Int MSnSpw) :
   currField_(MSnSpw,-1),
   currIntent_(MSnSpw,-1),
   currFreq_(MSnSpw,-1),
+  currFreqHz_(MSnSpw,-1),
   lastTime_(MSnSpw,0.0),
   refTime_(0.0),
   refFreq_(0.0),
@@ -150,6 +152,7 @@ VisCal::VisCal(const MSMetaInfoForCal& msmc) :
   currField_(nSpw_,-1),
   currIntent_(nSpw_,-1),
   currFreq_(nSpw_,-1),
+  currFreqHz_(nSpw_,-1),
   lastTime_(nSpw_,0.0),
   refTime_(0.0),
   refFreq_(0.0),
@@ -186,6 +189,7 @@ VisCal::VisCal(const Int& nAnt) :
   currField_(1,-1),
   currIntent_(1,-1),
   currFreq_(1,-1),
+  currFreqHz_(1,-1),
   lastTime_(1,0.0),
   refTime_(0.0),
   refFreq_(0.0),
@@ -774,7 +778,7 @@ void VisCal::syncMeta(VisCal& vc) {
   syncMeta(vc.currSpw(),
 	   vc.currTime(),
 	   vc.currField(),
-	   vc.currFreq(),
+	   vc.currFreqHz(),
 	   vc.nChanMat());  // the number of channels to be applied to
 
   currObs()=vc.currObs();
@@ -799,9 +803,10 @@ void VisCal::syncMeta(const Int& spw,
   currTime()=time;
   currField()=field;
 
-  currFreq().resize(); 
-  currFreq()=freq;
-  currFreq()/=1.0e9;  // In GHz
+  currFreqHz().resize(); 
+  currFreqHz()=freq;
+  currFreq().resize();
+  currFreq()=currFreqHz()/1.0e9;  // In GHz
 
   // Use center channel for now
   refFreq()=currFreq()(nchan/2);
