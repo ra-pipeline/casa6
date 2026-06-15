@@ -79,10 +79,6 @@ void ZenithDelayJones::setApply(const Record& applypar) {
   za().resize(nAnt());
   za().set(0.0);
 
-  String table("");
-  if (applypar.isDefined("table"))
-    table=applypar.asString("table");
-
   //  *****THE FOLLOWING ASSUMES nPar() IS CORRECT?
   //  *****PROBABLY ADD SPECIALIZATION TO LOAD LOCAL COPY OF COEFFICIENTS
   //       TO SUPPORT POLYNOMIAL EVALUATION IN calcPar()....
