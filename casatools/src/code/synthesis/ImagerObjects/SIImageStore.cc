@@ -614,12 +614,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			      
 			      DirectionCoordinate dcord2 = imPtr->coordinates().directionCoordinate();
 			      //cout << "Latpole from imPtr : " << dcord2.longLatPoles() << endl;
+			     
 		      
 			    LogIO os( LogOrigin("SIImageStore","Open existing Images",WHERE) );
 			    os  << " Mismatch in Csys latpoles between existing image on disk (" << dcord2.longLatPoles() <<  ") and current imaging run (" << dcord.longLatPoles() << ") : " << itsParentCoordSys.errorMessage() << " -- Resetting to match image on disk" << LogIO::WARN << LogIO::POST;
 			    //			     cout << "Set the coordinate from the Parent value" << endl;
 			    //imPtr->setCoordinateInfo( itsParentCoordSys );
 			    itsParentCoordSys = imPtr->coordinates();
+			    itsCoordSys=itsParentCoordSys;
 			    }
 			  
 			  // Check again. 
