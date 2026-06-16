@@ -60,7 +60,7 @@ public:
 
   // Return type name as string
   virtual casacore::String typeName()     { return "ZenithDelayJones"; };
-  virtual casacore::String longTypeName() { return "ZenithDelayJones (Opacity corrections in amplitude)"; };
+  virtual casacore::String longTypeName() { return "ZenithDelayJones (DELZN corrections)";};
   
 
   // Type of Jones matrix according to nPar()
@@ -79,8 +79,9 @@ public:
 protected:
 
   // ZenithDelayJones has ??? casacore::Float par per ant
-  //  *****NEED TO DECIDE HOW TO SET THIS!  ( '1' is not correct!)
-  virtual casacore::Int nPar() { return 1; };
+  //  *****'6' --> UP TO 2ND ORDER FOR POL-INDEP CLOCK AND ZENITH TROP DELAY
+  //       IF POL-DEP CLOCK, CHANGE TO 9.
+  virtual casacore::Int nPar() { return 6; };   // poln indep clock + zenith trop
 
   // Jones matrix elements are NOT trivial
   virtual casacore::Bool trivialJonesElem() { return false; };
@@ -107,7 +108,7 @@ private:
   casacore::Vector<casacore::Double> za_;   // [nAnt]
 
   // delay info
-  //  *****PROBABLY ALSO NEED COEFF VERSIONS (THESE ARE EVAL'D POLY)
+  //  *****THESE ARE EVAL'D POLY VALUES
   casacore::Vector<casacore::Double> clockdelay_, zenithdelay_; // [nAnt]
 
   

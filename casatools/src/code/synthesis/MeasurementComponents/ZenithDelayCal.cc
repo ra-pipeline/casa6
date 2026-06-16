@@ -73,7 +73,9 @@ ZenithDelayJones::~ZenithDelayJones() {
 
 void ZenithDelayJones::setApply(const Record& applypar) {
 
-  // ***HANDLE spwmap? 
+  // ***HANDLE spwmap?  Probably handled by generic?
+
+  // ENFORCE interp='nearest' 
 
   // Prepare zenith angle storage
   za().resize(nAnt());
@@ -126,6 +128,12 @@ void ZenithDelayJones::syncMeta2(const vi::VisBuffer2& vb) {
   // Call parent (sets currTime(),currFreq())
   TJones::syncMeta2(vb);
 
+  // At this point, the following meta-info accessors are properly set
+  // currSpw()  (Int)     current spw
+  // currTime() (Double)  value of the current time in the current spw
+  // currFreq() [nChan]   channel frequencies in current spw (implicitly at currTime())
+
+  
   // Current time's zenith angle...
   za().resize(nAnt());
   Vector<MDirection> antazel(vb.azel(currTime()));
@@ -140,14 +148,23 @@ void ZenithDelayJones::calcPar() {
 
   if (prtlev()>6) cout << "      ZenithDelayJones::calcPar()" << endl;
 
-  // *****PROBABLY SPECIALIZE TO EVALUATE POLYNOMIALS FOR THE CURRENT TIME
+  // *****PROBABLY SPECIALIZE TO EVALUATE POLYNOMIALS FOR THE CURRENT TIME?
 
-  // Generic comprehension of current parameters
+  // Generic comprehension of current parameters (DON'T REMOVE)
   if (ci_ || cpp_)
-    SolvableVisCal::calcPar();
+    SolvableVisCal::calcPar(); 
   else
     throw(AipsError("Error in ZenithDelayJones::calcPar()"));
 
+  // At this point
+  // currRPar() [nPar,1,nAnt] CONTAINS COEFFS FROM CALTABLE
+  
+  // CALCULATE current (at currTime()) clockdelay_, zenithdelay_ from coeffs
+  
+  //  (COULD MOVE THIS CALCULATION DOWN TO calcAllJones, I SUPPOSE, AND JUST RELY ON
+  //   THIS FUNCTION TO ENSURE currRPar() IS (TRIVIALLY) SYNC'D;  THEN, clockdelay_ and
+  //   zenithdelay_ COULD BE LOCAL VARIABLES IN calcAllJones)
+  
   // Pars now valid, matrices not yet
   validateP();
   invalidateJ();  // Force new calculation of za-dep matrix elements
@@ -161,12 +178,32 @@ void ZenithDelayJones::calcAllJones() {
 
   // *****CALCULATE PHASE(currTime(),currFreq())
   //      AND THEN COMPLEX MATRIX ELEMENT(S) FROM ZA AND DELAY INFO
+
+  // currRPar()  [nPar,nChan=1,nAnt]  (==FPARAM column in caltable)
+  // currParOK()    "
+
+  // currJElem()  [nPol,nChan!=1,nAnt]
+  // cuurJElemOK()    "
+
   
   // Nominally no non-trivial cal
   currJElem()=Complex(1.0);
-  currJElemOK()=currParOK();
+  currJElemOK()=currParOK();  // WRONG FOR DELZN; CALC'd in the loop below
 
-  // BE CAREFUL WITH POINTER ITERATION HERE...
+  // BE CAREFUL WITH POINTER ITERATION HERE...  --> PROBABLY JUST REPLACE COMPLETELY
+  // something like this (pseudocode):
+  //
+  //   foreach iant:
+  //      netdelay = clockdelay_[iant]+exp(zenithdelay_[iant]*sec(za()[iant]))
+  //      foreach ichan:
+  //         phase[ichan,iant] = 2*pi*currFreq()[ichan]*netdelay
+  //         currJElem()[0,ichan,iant]=Complex(cos(phase),sin(phase))
+  //
+  //  (written here for unpol'd clocks)
+  //  (also set currJElemOK() etc.
+  //
+
+  // REPLACE THIS:
   Complex* J=currJElem().data();
   Float*  op=currRPar().data();
   Bool*   opok=currParOK().data();
