@@ -494,7 +494,7 @@ class PySynthesisImager:
     #############################################
     # Calculate chi2
     def computevisibilitychi2(self, useCorrected=False, usezero=False, useweighting=False):
-        self.SItool.computevisibilitychi2(useCorrected, usezero, useweighting)
+        return self.SItool.computevisibilitychi2(useCorrected, usezero, useweighting)
 
     #############################################
     def predictModel(self):

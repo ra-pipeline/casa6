@@ -81,6 +81,8 @@ public:
   //share one grid to all children process
   casacore::Bool setWeightDensity(const casacore::String& imagename=casacore::String(""));
   
+  virtual casacore::Double computeVisibilityChi2(const casacore::Bool useCorrected, const casacore::Bool usezero, const casacore::Bool useweighting);
+  
   void predictModel();
   //make primary beam for standard gridder
   bool makePB();

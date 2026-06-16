@@ -1389,11 +1389,169 @@ SynthesisImagerVi2::nSubCubeFitInMemory(const Int fudge_factor,
 			  
 			  
 	}
+	
+	
+ Double SynthesisImagerVi2::computeVisibilityChi2(const Bool useCorrected,const Bool usezero,const Bool useweighting)
+{
+  LogIO os(LogOrigin("SynthesisImagerVi2", "computeVisibilityChi2", WHERE));
+
+  Double chi2 = 0.0;
+  Double nvis = 0.0;
+
+  SynthesisUtilMethods::getResource("Start Visibility Chi2");
+
+  itsMappers.checkOverlappingModels("blank");
+
+  {
+    vi::VisBuffer2* vb = vi_p->getVisBuffer();
+
+    vi_p->originChunks();
+    vi_p->origin();
+
+    if (gridparsVec_p[0].ftmachine == "awphpg")
+    {
+      resetAWPHPG();
+    }
+
+    itsMappers.initializeDegrid(*vb);
+	
+    for (vi_p->originChunks(); vi_p->moreChunks(); vi_p->nextChunk())
+    {
+      for (vi_p->origin(); vi_p->more(); vi_p->next())
+      {
+        if (SynthesisUtilMethods::validate(*vb)
+            == SynthesisUtilMethods::NOVALIDROWS)
+        {
+          continue;
+        }
+
+        // ------------------------------------------------------------
+        // 1. Predict model visibilities into this same VisBuffer2.
+        // ------------------------------------------------------------
+          Cube<Complex> mod(vb->nCorrelations(),vb->nChannels(),vb->nRows(),Complex(0.0));
+          vb->setVisCubeModel(mod);
+
+        if (gridparsVec_p[0].ftmachine != "awphpg")
+        {
+          itsMappers.degrid(*vb, false);
+        }
+
+        // ------------------------------------------------------------
+        // 2. Access model/data/flags/weights from the SAME vb.
+        //    VI2 cube order here is: (corr, chan, row).
+        // ------------------------------------------------------------
+        const Cube<Complex>& modelCube = vb->visCubeModel();
+
+        const Cube<Complex>& dataCube = useCorrected ? vb->visCubeCorrected() : vb->visCube();
+
+        const Cube<Bool>& flagCube = vb->flagCube();
+
+        const Cube<Float>& weightSpectrum = vb->weightSpectrum();
+        const Matrix<Float>& weightMat    = vb->weight();
+        const Matrix<Float>& imagingWgt   = vb->imagingWeight();
+
+        const uInt nCorr = vb->nCorrelations();
+        const uInt nChan = vb->nChannels();
+        const uInt nRow  = vb->nRows();
+
+        const Bool useWeightSpectrum = !useweighting && weightSpectrum.nelements() > 0 && weightSpectrum.shape().isEqual(modelCube.shape());
+
+        // ------------------------------------------------------------
+        // 3. Build row flags, following GridFT-style logic.
+        // ------------------------------------------------------------
+        Vector<Int> rowFlags(nRow);
+        rowFlags = 0;
+        rowFlags(vb->flagRow()) = true;
+
+        if (!usezero)
+        {
+          for (uInt rownr = 0; rownr < nRow; ++rownr)
+          {
+            if (vb->antenna1()(rownr) == vb->antenna2()(rownr))
+            {
+              rowFlags(rownr) = 1;
+            }
+          }
+        }
+
+        // ------------------------------------------------------------
+        // 4. Accumulate visibility-space chi2.
+        // ------------------------------------------------------------
+        for (uInt icorr = 0; icorr < nCorr; ++icorr)
+        {
+          for (uInt ichan = 0; ichan < nChan; ++ichan)
+          {
+            for (uInt irow = 0; irow < nRow; ++irow)
+            {
+              if (rowFlags(irow)) continue;
+              if (flagCube(icorr, ichan, irow)) continue;
+
+              Double w = 0.0;
+
+              if (useweighting)
+              {
+                // Imaging weights are commonly [chan,row].
+                if (imagingWgt.nelements() == 0) continue;
+
+                if (imagingWgt.nrow() == Int(nChan) && imagingWgt.ncolumn() == Int(nRow))
+                {
+                  w = Double(imagingWgt(ichan, irow));
+                }
+                else if (imagingWgt.nrow() == Int(nCorr) && imagingWgt.ncolumn() == Int(nRow))
+                {
+                  w = Double(imagingWgt(icorr, irow));
+                }
+                else
+                {
+                  continue;
+                }
+              }
+              else if (useWeightSpectrum)
+              {
+                w = Double(weightSpectrum(icorr, ichan, irow));
+              }
+              else
+              {
+                w = Double(weightMat(icorr, irow));
+              }
+
+              if (w <= 0.0) continue;
+
+              const Complex r =
+                modelCube(icorr, ichan, irow)
+                - dataCube(icorr, ichan, irow);
+
+              chi2 += w * Double(real(r * conj(r)));
+              nvis += 1.0;
+            }
+          }
+        }
+      }
+    }
+
+    itsMappers.finalizeDegrid(*vb);
+  }
+
+  itsMappers.checkOverlappingModels("restore");
+
+  unlockMSs();
+
+  os << "Visibility chi2 = " << chi2
+     << " using " << nvis << " unflagged weighted samples"
+     << LogIO::POST;
+
+  SynthesisUtilMethods::getResource("End Visibility Chi2");
+
+  return chi2 / nvis;
+}
+
+	
+	
  void SynthesisImagerVi2::runMajorCycle(const Bool dopsf, 
 				      const Bool savemodel)
   {
     LogIO os( LogOrigin("SynthesisImagerVi2","runMajorCycle",WHERE) );
-
+    
     //    cout << "Savemodel : " << savemodel << "   readonly : " << readOnly_p << "   usescratch : " << useScratch_p << endl;
     Bool savemodelcolumn = savemodel && !readOnly_p && useScratch_p;
     Bool savevirtualmodel = savemodel && !readOnly_p && !useScratch_p;

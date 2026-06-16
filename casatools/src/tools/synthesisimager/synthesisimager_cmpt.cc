@@ -626,11 +626,11 @@ bool synthesisimager::executemajorcycle(const casac::record& controls)
 
 double synthesisimager::computevisibilitychi2(const bool useCorrected, const bool usezero, const bool useweighting)
 {
-  double chi2 = 0;
+  double chi2 = 0.0;
   try 
     {
       itsImager = makeSI();
-      chi2 = itsImager->computeVisibilityChi2( useCorrected, usezero, useweighting );
+      chi2 = itsImager->computeVisibilityChi2( useCorrected, usezero, useweighting);
     } 
   catch  (AipsError x) 
     {
