@@ -492,6 +492,11 @@ class PySynthesisImager:
             self.PStools[immod].multiplymodelbyweight()
 
     #############################################
+    # Calculate chi2
+    def computevisibilitychi2(self, useCorrected=False, usezero=False, useweighting=False):
+        self.SItool.computevisibilitychi2(useCorrected, usezero, useweighting)
+
+    #############################################
     def predictModel(self):
         for immod in range(0, self.NF):
             self.PStools[immod].dividemodelbyweight()
@@ -647,7 +652,7 @@ class PySynthesisImager:
         if ("0" in self.alldecpars) and ("usemask" in self.alldecpars["0"]):
             controldict["usemask"] = self.alldecpars["0"]["usemask"]
         self.SItool.executemajorcycle(controls=controldict)
-
+       
     #############################################
     ## Overloaded for parallel runs
     def predictModelCore(self):

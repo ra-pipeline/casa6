@@ -985,7 +985,8 @@ bool SynthesisImager::unlockImages()
 	}
 	else{
 	 if( itsDataLoopPerMapper == false )
-		{	runMajorCycle(false, lastcycle);}
+	    {computeVisibilityChi2(false, false, false);}
+		//{	runMajorCycle(false, lastcycle);}
 	 else
 		{	runMajorCycle2(false, lastcycle);}
 	
@@ -1068,20 +1069,39 @@ bool SynthesisImager::unlockImages()
                                               const Bool useweighting)
 {
   LogIO os(LogOrigin("SynthesisImager", "computeVisibilityChi2", WHERE));
-
-  Double chi2 = 0.0;
-  Double nvis = 0.0;
+  
+  SynthesisUtilMethods::getResource("Start Major Cycle");
 
   itsMappers.checkOverlappingModels("blank");
 
+  VisBufferAutoPtr vb(rvi_p);
+  rvi_p->originChunks();
+  rvi_p->origin();
+  
+  cerr << "entering" << endl;
+  Double chi2 = 0.0;
+  Double nvis = 0.0;
+
+  /*itsMappers.checkOverlappingModels("blank");
+  
+  cerr << "overlap checked" << endl;
+  //rvi_p=NULL;
+  //cerr << "rvi_p set to zero" << endl;
+
   {
     VisBufferAutoPtr vb(rvi_p);
+    
+    cerr << "buffer created" << endl;
 
     rvi_p->originChunks();
     rvi_p->origin();
+    
+    cerr << "origin" << endl;
 
     // Prepare prediction machinery.
     itsMappers.initializeDegrid(*vb);
+    
+    cerr << "initialized" << endl;
 
     for (rvi_p->originChunks(); rvi_p->moreChunks(); rvi_p->nextChunk())
     {
@@ -1092,7 +1112,7 @@ bool SynthesisImager::unlockImages()
         {
           continue;
         }
-
+		
         // Predict model visibilities into this same VisBuffer.
         vb->setModelVisCube(Complex(0.0, 0.0));
         itsMappers.degrid(*vb, false);
@@ -1183,7 +1203,7 @@ bool SynthesisImager::unlockImages()
         }
       }
     }
-
+    
     itsMappers.finalizeDegrid(*vb);
   }
 
@@ -1193,7 +1213,7 @@ bool SynthesisImager::unlockImages()
   os << "Visibility chi2 = " << chi2
      << " using " << nvis << " unflagged weighted samples"
      << LogIO::POST;
-
+  */	
   return chi2;
 }
 
