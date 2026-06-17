@@ -254,6 +254,7 @@ protected:
   inline casacore::Int&    currField()               { return currField_(currSpw()); };
   inline casacore::Int&    currIntent()              { return currIntent_(currSpw()); };
   inline casacore::Vector<casacore::Double>& currFreq()        { return currFreq_; };
+  inline casacore::Vector<casacore::Double>& currFreqHz()        { return currFreqHz_; };
 
   inline casacore::Double& refTime()                 { return refTime_; };
   inline casacore::Double& refFreq()                 { return refFreq_; };
@@ -378,6 +379,7 @@ private:
   casacore::Vector<casacore::Int> currField_;
   casacore::Vector<casacore::Int> currIntent_;
   casacore::Vector<casacore::Double> currFreq_;
+  casacore::Vector<casacore::Double> currFreqHz_;
   casacore::Vector<casacore::Double> lastTime_;
   casacore::Double refTime_;
   casacore::Double refFreq_;
