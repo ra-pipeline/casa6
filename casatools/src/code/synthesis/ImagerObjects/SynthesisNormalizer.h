@@ -97,6 +97,8 @@ class SynthesisNormalizer
   void divideWeightBySumWt();
 
   void normalizePrimaryBeam();
+  void normalizePBImage();
+  void applyPBMask();
 
 protected:
 

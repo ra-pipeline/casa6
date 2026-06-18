@@ -191,6 +191,30 @@ bool synthesisnormalizer::makepsfbeamset() {
   return rstat;
 }
 
+  bool synthesisnormalizer::applypbmask()
+{
+  Bool rstat(false);
+  try {
+	itsNormalizer->applyPBMask();
+	rstat=true;
+  } catch  (AipsError x) {
+    RETHROW(x);
+  }
+  return rstat;
+}
+
+  bool synthesisnormalizer::normalizepbimage()
+{
+  Bool rstat(false);
+  try {
+	itsNormalizer->normalizePBImage();
+	rstat=true;
+  } catch  (AipsError x) {
+    RETHROW(x);
+  }
+  return rstat;
+}
+
   bool synthesisnormalizer::divideresidualbyweight(bool singledish)
 {
   Bool rstat(false);

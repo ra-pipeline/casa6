@@ -495,6 +495,17 @@ void SynthesisNormalizer::gatherWeightDensity(){
     itsImages->normalizePrimaryBeam(itsPBLimit);
   }
 
+  void SynthesisNormalizer::applyPBMask()
+  {
+    if (!itsImages) itsImages = makeImageStore(itsImageName);
+    itsImages->applyPBMask(itsPBLimit);
+  }
+
+  void SynthesisNormalizer::normalizePBImage()
+  {
+    if (!itsImages) itsImages = makeImageStore(itsImageName);
+    itsImages->makePBImage(itsPBLimit);
+  }
 
   void SynthesisNormalizer::divideModelByWeight()
   {

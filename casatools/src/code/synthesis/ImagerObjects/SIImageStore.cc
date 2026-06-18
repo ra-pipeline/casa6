@@ -1503,23 +1503,8 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	      }
 	  }
 
-        if((pb()->getDefaultMask()==""))
-	  {
-	    //Remove the old mask as it is no longer valid
-	    //removeMask( pb() );
-
-	    //	    if( pblimit >= 0.0 )
-	      {
-		//MSK//	
-		LatticeExpr<Bool> pbmask( iif( *pb() > fabs(pblimit) , True , False ) );
-		//MSK// 
-		createMask( pbmask, pb() );
-                pb()->pixelMask().unlock();
-	      }
-
-	  }
+	applyPBMask(pblimit);
 	weight()->unlock();
-	pb()->unlock();
   }
 
   void  SIImageStore::makePBImage(const Float pblimit)
@@ -1558,18 +1543,20 @@ void SIImageStore::setWeightDensity( std::shared_ptr<SIImageStore> imagetoset )
 	      }
 	  }
 
-	if((pb()->getDefaultMask()==""))// && pblimit >= 0.0)
-	  {
-	    //	    removeMask( pb() );
-	    LatticeExpr<Bool> pbmask( iif( *pb() > fabs(pblimit) , True , False ) );
-	    //MSK// 
-	    createMask( pbmask, pb() );
-            pb()->pixelMask().unlock();
-	  }
-
+	applyPBMask(pblimit);
      }// if hasPB
-   pb()->unlock();
+  }
 
+  void SIImageStore::applyPBMask(const Float pblimit, Bool overwrite)
+  {
+    if (!hasPB()) { pb()->unlock(); return; }
+    if (overwrite) removeMask(pb());
+    if (overwrite || pb()->getDefaultMask() == "") {
+      LatticeExpr<Bool> pbmask(iif(*pb() > fabs(pblimit), True, False));
+      createMask(pbmask, pb());
+      pb()->pixelMask().unlock();
+    }
+    pb()->unlock();
   }
 
   Bool SIImageStore::createMask(LatticeExpr<Bool> &lemask, 

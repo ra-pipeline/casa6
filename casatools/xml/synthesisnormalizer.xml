@@ -150,6 +150,26 @@ This is used to construct {\tt synthesisnormalizer} tool.
 <returns type="bool"/>
 </method>
 
+   <method name="applypbmask" type="function">
+   <shortdescription>Apply PB mask based on pblimit</shortdescription>
+
+<description>
+</description>
+<input/>
+
+<returns type="bool"/>
+</method>
+
+   <method name="normalizepbimage" type="function">
+   <shortdescription>Normalize PB image (divide by max per plane), apply pblimit threshold and mask</shortdescription>
+
+<description>
+</description>
+<input/>
+
+<returns type="bool"/>
+</method>
+
 
 
    <method name="divideresidualbyweight" type="function">
