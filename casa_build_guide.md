@@ -6,8 +6,7 @@
 ## Contents
 
 1. [Path Variables](#path-variables)
-2. [Quick User Installation](#quick-user-installation)
-3. [Platform Prerequisites](#platform-prerequisites)
+1. [Platform Prerequisites](#platform-prerequisites)
    - [RHEL 8 / Rocky Linux 8](#rhel8)
    - [Fedora 36](#fedora36)
    - [Ubuntu 22.04](#ubuntu2204)
@@ -15,32 +14,21 @@
    - [macOS Intel 11/12 — MacPorts](#macos-intel)
    - [macOS ARM64 13/14 — MacPorts + Qt6](#macos-arm64-1314)
    - [macOS ARM64 26 — MacPorts + Qt6](#macos-arm64-26)
-4. [Common Build Steps](#common-build-steps)
+1. [Common Build Steps](#common-build-steps)
    - [Step 2 — ccache](#step2-ccache)
    - [Step 3a — libsakura](#step3a-libsakura)
    - [Step 3b — casacore](#step3b-casacore)
    - [Step 4 — casacpp](#step4-casacpp)
    - [Step 5a — casatools wheel](#step5a-casatools)
    - [Step 5b — casatasks wheel](#step5b-casatasks)
-5. [Makefile Shortcut](#makefile-shortcut)
-6. [Incremental Builds](#incremental-builds)
-7. [Debug Builds](#debug-builds)
+1. [Makefile Shortcut](#makefile-shortcut)
+1. [Incremental Builds](#incremental-builds)
+1. [Debug Builds](#debug-builds)
+1. [Code Coverage Builds](#codecov-builds)
 
 ---
 
 <a name="path-variables"></a>
-
-## Source code
-
-Clone the casa6 repository either using https:
-
-```bash
-git clone --recursive https://open-bitbucket.nrao.edu/scm/casa/casa6.git
-```
-or ssh:
-```bash
-git clone --recursive ssh://git@open-bitbucket.nrao.edu:7999/casa/casa6.git
-```
 
 ## Path Variables
 
@@ -59,7 +47,9 @@ export CASAINSTALL=/installation/path/
 export CASASRC=/path/to/cloned/casa6/
 export CASABUILD=/temporary/build/path/
 export CASATESTDIR=/testdir/path/
+```
 
+```bash
 # csh / tcsh
 setenv CASAINSTALL /installation/path/
 setenv CASASRC /path/to/cloned/casa6/
@@ -68,24 +58,6 @@ setenv CASATESTDIR /testdir/path/
 ```
 
 > **Note:** Run `git submodule update --init --recursive` inside `$CASASRC` before building casacore.
-
----
-
-<a name="quick-user-installation"></a>
-## Quick User Installation
-
-If you only need to *use* CASA (not build it from source), install via pip:
-
-```bash
-python3 -m venv myvenv
-source myvenv/bin/activate
-pip install --upgrade pip wheel
-pip install casatasks
-```
-
-This installs:
-- **casatools** — C++ tools with a minimal Python layer
-- **casatasks** — Pure Python high-level interface
 
 ---
 
@@ -102,8 +74,7 @@ Each section below covers **Step 1 only** — installing system packages for you
 #### Enable Additional Repositories
 
 ```bash
-dnf -y install epel-release
-dnf install -y dnf-plugins-core
+dnf -y install epel-release dnf-plugins-core
 dnf config-manager --set-enabled powertools
 ```
 
@@ -114,7 +85,7 @@ dnf config-manager --set-enabled powertools
 ```bash
 sudo dnf -y install git cmake gcc-c++ gcc-gfortran gtest-devel ccache \
     readline-devel ncurses-devel blas-devel lapack-devel cfitsio-devel \
-    fftw-devel wcslib-devel python38 python38-devel python38-numpy \
+    fftw-devel wcslib-devel python3.12 python3.12-devel python3.12-numpy \
     flex bison tar curl
 ```
 
@@ -127,17 +98,17 @@ sudo dnf -y install eigen3-devel fftw-devel
 #### CASA Build Dependencies
 
 ```bash
-dnf -y install java-1.?.0-openjdk-devel chrpath python38-wheel \
-    python38-numpy swig pkgconf-pkg-config xerces-c-devel \
+sudo dnf -y install java-11-openjdk-devel chrpath python3.12-wheel \
+    python3.12-numpy swig pkgconf-pkg-config xerces-c-devel \
     libxml2-devel libxslt-devel gsl-devel sqlite-devel wcslib-devel \
     openmpi-devel xorg-x11-server-Xvfb
 ```
 
-#### Set Python 3.8 as Default
+#### Set Python 3.12 as Default
 
 ```bash
-sudo alternatives --set python /usr/bin/python3.8
-sudo alternatives --set python3 /usr/bin/python3.8
+sudo alternatives --set python /usr/bin/python3.12
+sudo alternatives --set python3 /usr/bin/python3.12
 ```
 
 #### Install gRPC / Protobuf
@@ -358,7 +329,7 @@ Download the Qwt 6.3.0 source tarball from https://sourceforge.net/projects/qwt/
 ```bash
 cd qwt-6.3.0
 
-# Edit qtconfig.pri — change QWT_INSTALL_PREFIX to /opt/local:
+# Edit qwtconfig.pri — change QWT_INSTALL_PREFIX to /opt/local:
 #   unix { QWT_INSTALL_PREFIX = /opt/local }
 
 qmake
@@ -367,7 +338,7 @@ make install
 qmake -set CASA_QWT_INSTALL_DATA /opt/local/qwt-6.3.0
 ```
 
-> **Note:** On macOS 13 Ventura, add `-DCMAKE_CXX_FLAGS="-Qunused-arguments -flat_namespace"` to **all** cmake commands in the steps below.
+> **Note:** On macOS 13 Ventura and later, add `-DCMAKE_CXX_FLAGS="-Qunused-arguments -flat_namespace"` to **all** cmake commands in the steps below.
 
 ➡ **Next:** [Common Build Steps](#common-build-steps) — note all macOS-specific cmake flags.
 
@@ -489,8 +460,7 @@ export PATH=/usr/lib/ccache:$PATH     # Debian / Ubuntu
 
 ```bash
 cd $CASABUILD
-curl -L https://github.com/tnakazato/sakura/archive/refs/tags/libsakura-5.2.1.tar.gz \
-    | gunzip | tar -xvf -
+curl -L https://github.com/tnakazato/sakura/archive/refs/tags/libsakura-5.2.1.tar.gz | tar -xzf -
 
 cd sakura-libsakura*/libsakura
 mkdir -p build && cd $_
@@ -518,11 +488,26 @@ Installs libraries to `$CASAINSTALL/lib` and headers to `$CASAINSTALL/include`.
 
 ```bash
 mkdir -p $CASAINSTALL/data
-curl ftp://ftp.astron.nl/outgoing/Measures/WSRT_Measures.ztar \
-    | tar -C $CASAINSTALL/data -xzf -
+curl https://www.astron.nl/iers/WSRT_Measures.ztar | tar -C $CASAINSTALL/data -xzf -
+
+# OR link to an existing copy of the measures data, e.g. in your home ~/.casa directory
+rm -rf $CASAINSTALL/data
+ln -s ~/.casa/data $CASAINSTALL/data
 ```
 
 #### Compile — Linux
+
+1. This will install libraries under ` $CASAINSTALL/lib ` which are named like `libcasa_*` and header files under ` $CASAINSTALL/include `
+
+>    NOTE: here we use a build of type "RelWithDebInfo" (with code optimization and debug line info. Other alternatives include Debug, Release, etc.
+
+>    NOTE: The modular system allows to install casacore from other repository which is not the git submodule configured in casatools. This adds flexibility to get a customized casacore if needed. However, it is up to the developer to ensure that the version installed is the one that needs to be used for the subsequent casa C++ build. For instance, one could use a single casacore installation for several casa branches if that's practical or desired.
+
+>    NOTE (macOS): In the macOS cmake command line we have to add '-DPRIVATE_LIBS="-framework Accelerate -lm -ldl"' as a temporary workaround until a fix can be added in casacore and used from casa. The problem is explained in [CAS-13921](https://open-jira.nrao.edu/browse/CAS-13921?focusedCommentId=199695&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-199695) (first comment, temporary workaround for an issue with LAPACK).
+
+>    The additional linker rpath to lib/libgcc is needed for gcc 11 and 12, but not for older gcc versions (9). For gcc 9, The "-DPRIVATE_LIBS" can be set to simply -DPRIVATE_LIBS="-framework Accelerate -lm -ldl". The -rpath flag is needed in more modern versions of gcc to load libgfortran, or otherwise one would have to add that path to libgfortran in the DYLD_FALLBACK_LIBRARY_PATH environment variable.
+
+> - macOS 13+ users: add `-DCMAKE_CXX_FLAGS="-Qunused-arguments -flat_namespace"` to the cmake command.
 
 ```bash
 mkdir -p $CASABUILD/casacore && cd $_
@@ -552,6 +537,7 @@ export FC=/opt/local/bin/gfortran-mp-12   # adjust version to match your gcc por
 
 mkdir -p $CASABUILD/casacore && cd $_
 
+# Note: we use '/opt/local/' as location where gcc is installed (MacPorts install prefix)
 cmake \
     -DCMAKE_INSTALL_PREFIX=$CASAINSTALL \
     -DDATA_DIR=$CASAINSTALL/data \
@@ -570,11 +556,6 @@ cmake \
 
 make install -j `getconf _NPROCESSORS_ONLN`
 ```
-
-> **macOS notes:**
-> - `-DPRIVATE_LIBS` is a temporary workaround for a LAPACK linking issue ([CAS-13921](https://open-jira.nrao.edu/browse/CAS-13921)).
-> - The `-rpath` to `lib/libgcc` is needed for gcc 11+. For gcc 9, simplify to: `-DPRIVATE_LIBS="-framework Accelerate -lm -ldl"`
-> - Ventura users: add `-DCMAKE_CXX_FLAGS="-Qunused-arguments -flat_namespace"` to the cmake command.
 
 ---
 
@@ -599,9 +580,12 @@ make install -j `getconf _NPROCESSORS_ONLN`
 
 #### macOS
 
+> - macOS 13+ users: add `-Qunused-arguments -flat_namespace` to `-DCMAKE_CXX_FLAGS` in the cmake command.
+
 ```bash
 mkdir $CASABUILD/casacpp && cd $_
 
+# Note: we use '/opt/local/include' as location where to find the WCSLIB includes.
 PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig cmake \
     -DCMAKE_CXX_FLAGS="-ffp-contract=off -isystem /opt/local/include" \
     -DCMAKE_INSTALL_PREFIX=$CASAINSTALL \
@@ -610,24 +594,39 @@ PKG_CONFIG_PATH=$CASAINSTALL/lib/pkgconfig cmake \
 
 make install -j `getconf _NPROCESSORS_ONLN`
 ```
-
-> **macOS note:** `-isystem /opt/local/include` is a temporary workaround to provide the wcslib include path ([CAS-14246](https://open-jira.nrao.edu/browse/CAS-14246)).
+>    NOTE: In the macOS cmake command line we have to add '-DCMAKE_CXX_FLAGS="-isystem /opt/local/include"' as a temporary workaround to give the include path of wcslib, until a fix can be used from casacore. This will no longer be needed once the pointer to casacore is updated to include the fix in casa (see [CAS-14246](https://open-jira.nrao.edu/browse/CAS-14246) and prior linked issues). Alternatively, before running the casacore cmake one would need to  modify the following line inside $CASASRC/casatools/casacore/casacore.pc.in.
 
 Installs libraries named `libcasacpp_*` to `$CASAINSTALL/lib` and headers to `$CASAINSTALL/include`.
 
 #### Run casacpp Unit Tests (Optional)
 
+1. Go to the build directory.
 ```bash
 cd $CASABUILD/casacpp
+```
+2. Export the variable CASADATA to point to the contents of the [casatestdata repository](https://open-bitbucket.nrao.edu/projects/CASA/repos/casatestdata/browse)
+```bash
 export CASADATA=/path/to/casatestdata
-
+```
+3. Run the tests
+```bash
 ctest -T test --output-on-failure    # run all tests
-ctest -N                             # list all available tests
-ctest -T test -R nameOfTest          # run a single test by name
-ctest -T memcheck -R nameOfTest      # run valgrind on a test
-
-# Run a test under gdb
-gdb `ctest -V -N -R nameOfTest | grep "Test command" | sed -r 's/.*Test command:(.*)/\1/g'`
+```
+4. It is also possible to list all available tests. This command can be run from `$CASABUILD/casacpp` and will list all available tests. If it is run from within a subdirectory of it (for instance `$CASABUILD/casacpp/singledish`), then it will list the unit tests associated to that module:
+```bash
+ctest -N
+```
+5. To run an individual test:
+```bash
+ctest -T test -R nameOfTest
+```
+6. To run valgrind on a given test:
+```bash
+ctest -T memcheck -R nameOfTest
+```
+7.To run the debugger on a given test you can use the following one-liner:
+```bash
+gdb `ctest -V -N -R nameOfTest | grep "Test command" | sed -r 's/.*Test command:(.*)/\1/g' `
 ```
 
 ---
@@ -644,14 +643,20 @@ Required on **Rocky Linux 8, Ubuntu 22.04, and macOS**. Recommended everywhere.
 ```bash
 mkdir $CASABUILD/casatools && cd $_
 python3 -m venv build_env
-if [ `command -v deactivate` ]; then deactivate; fi
+
+# This ensures that no previous Python environment is still active
+if [ "$(command -v deactivate)" ]; then deactivate; fi
+
 . $CASABUILD/casatools/build_env/bin/activate
+
+pip install --upgrade pip
 pip install build setuptools wheel
 ```
 
 #### Build the Wheel
 
 ```bash
+# Remove the output directory to avoid confusion with old created wheels
 rm -rf $CASAINSTALL/dist
 
 # Rocky Linux 8, Ubuntu 22.04, macOS (with venv)
@@ -694,7 +699,7 @@ auditwheel repair \
 
 ```bash
 python3 -m venv $CASATESTDIR/test_env
-if [ `command -v deactivate` ]; then deactivate; fi
+if [ "$(command -v deactivate)" ]; then deactivate; fi
 . $CASATESTDIR/test_env/bin/activate
 
 pip uninstall casatools
@@ -707,7 +712,10 @@ python -m pytest $CASASRC/casatools/tests/tools/
 ---
 
 <a name="step5b-casatasks"></a>
+
 ### Step 5b — Create casatasks Wheel
+
+> **Note:** casatasks is not yet fully PEP-517 compatible, which is why it builds in-source rather than outputting to `$CASAINSTALL/dist` like casatools.
 
 ```bash
 cd $CASASRC/casatasks
@@ -715,7 +723,7 @@ rm -rf dist
 mkdir -p $HOME/.casa/data
 
 # Switch back to the build environment (deactivate test_env if active)
-if [ `command -v deactivate` ]; then deactivate; fi
+if [ "$(command -v deactivate)" ]; then deactivate; fi
 . $CASABUILD/casatools/build_env/bin/activate
 
 ./setup.py bdist_wheel
@@ -723,13 +731,11 @@ if [ `command -v deactivate` ]; then deactivate; fi
 
 The wheel is created at `$CASASRC/casatasks/dist/`.
 
-> **Note:** casatasks is not yet fully PEP-517 compatible, which is why it builds in-source rather than outputting to `$CASAINSTALL/dist` like casatools.
-
 #### Test casatasks (Optional)
 
 ```bash
 # Switch to the test environment
-if [ `command -v deactivate` ]; then deactivate; fi
+if [ "$(command -v deactivate)" ]; then deactivate; fi
 . $CASATESTDIR/test_env/bin/activate
 
 cd $CASASRC/casatasks
@@ -743,24 +749,38 @@ python $CASASRC/casatasks/tests/run.py
 ---
 
 <a name="makefile-shortcut"></a>
+
 ## Makefile Shortcut
 
-A Makefile automates all build steps after prerequisites are installed.
+To streamline the installation of the different CASA modules a Makefile has been created that does everything in one go. If you use this Makefile you don't need to follow the different steps mentioned above, since they are basically encoded in the Makefile. However you still need to install the software prerequisites steps before attempting this, following the instructions outlines above.
+
+The Makefile allows to have a first installation of a branch of CASA with the following steps:
+
+1. Choose a root directory where the Makefile will be downloaded. If you don't modify the Makefile (see below), this directory will also be the root directory for cloning the git code, building and installing everything.
+```bash
+mkdir my_casa_build
+cd my_casa_build
+```
+1. Download the Makefile script. This script is actually of the CASA6 repository and lies at the top level. You can get the latest version with this command:
+```bash
+wget "https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/raw/Makefile?at=refs%2Fheads%2Fmaster" -O Makefile
+```
+1. Edit the Makefile to suit your needs. In particular, the most important variable is the first one: `CASA_BRANCH`. The rest have reasonable defaults that can be however modified to suite your needs. Note that the Makefile variables CASASRC, CASAINSTALL, CASABUILD, CASATESTDIR play the same role as the environmental variables mentioned in the manual steps above. They do not need to be redefined as, just modify in the Makefile if so needed. Please refer to sections above for a description of those variables.
+
+1. Clone the git repository and build all CASA components casacore, casacpp, casatools, casatasks and casashell:
 
 ```bash
-# 1. Create a root build directory and download the Makefile
-mkdir my_casa_build && cd my_casa_build
-wget "https://open-bitbucket.nrao.edu/projects/CASA/repos/casa6/raw/Makefile?at=refs%2Fheads%2Fmaster" -O Makefile
-
-# 2. Edit the Makefile — set CASA_BRANCH and adjust path variables as needed
-
-# 3. Run the full build
 make firstcasa
-
-# 4. Install the resulting wheels
+```
+1. Use the venv under CASAVENVDIR dir to test the installation _or_ install the wheels under `CASAINSTALL/dist` (Substitute CASAINSTALL with the value in your Makefile):
+```bash
 pip uninstall -y casatools casatasks
 pip install CASAINSTALL/dist
 ```
+
+ It is also possible to run individual steps with the `make` targets `libsakura, casacore, casacpp, casatools, casatasks, casashell`. Those steps will depend on each other, so running `make casashell` will actually run all the other ones, which might be suboptimal. There are also individual make targets that do not depend on each other: `libsakura, casacore-configure, casacore-build, casacpp-configure, casacpp-build, casatools-wheel, casatasks-wheel, casashell-wheel`, Note that all these targets are there for convenience and they basically run the different modular steps, so sometimes it might be more convenient to use the standard commands used by the build system like `cmake`, `make` and `python -m build` tools. Note that once you have build everything with the `Makefile` you can use the individual steps mentioned in previous sections to rebuild casacpp, casatools, etc, as long as you set the environmental variables to the same values in the `Makefile`.
+
+ The target `make clean` will clean all the working and output directories and can be used to start clean from scratch.
 
 ### Available Targets
 
@@ -780,18 +800,23 @@ Individual targets do not depend on each other, so `make casashell` will run all
 ---
 
 <a name="incremental-builds"></a>
+
 ## Incremental Builds
 
-After the initial build, recompile only what changed:
-
-### Recompile casacore or casacpp
-
+The modular builds system uses standard cmake/make for building the casacore and casacpp modules. That means that if a change in the source code is done in any of those libraries, to recompile it is enough to do:
 ```bash
 cd $CASABUILD/casacore   # or $CASABUILD/casacpp
 make install -j `getconf _NPROCESSORS_ONLN`
-```
+```     
+However, if the changes involve adding new files or directories then the cmake step needs to be re-run, using the cmake commands explained in the casacore or casaccpp section.
 
-> If you added new source files or directories, re-run the cmake configure step before `make`.
+If the change is in casacore, then it is recommended to also run `make` in casacpp and create a new casatools wheel. If the change is in casacpp it is enough to create a new casatools wheel. Strictly speaking, creating a new casatools is not necessary if the change involves _only_ modifications of the C++ .cc files. However it is required if interface with casatools is changed, either due to changes in .h header files or template .tcc files.
+
+If the casatools is created in a _portable_ way using the option `-C="--build-option=--mod-closure"` then the wheel itself contains a copy of the casacpp libraries and therefore the wheel needs to be recreated _always_ that there is a change in casacore or casacpp, even if the change involves only .cc files.
+
+A new casatools wheel needs to be obviously recreated if there is a change in the tools directories, namely those under `casatools/xml, casatools/src/tools`.
+
+Similarly, a new casatasks wheel would need to be created if there is any change under casatasks. 
 
 ### When to Rebuild the casatools Wheel
 
@@ -806,7 +831,7 @@ make install -j `getconf _NPROCESSORS_ONLN`
 
 ### Reinstall After Rebuilding
 
-Since the version number does not change between local rebuilds, uninstall first:
+If a new casatools wheel is created and needs to be tested using casatasks then the newly created casatools wheel needs to be reinstalled in the testing environment. The same is true if a new casatasks wheel is created. Since the newly generated wheel has the same version, you need to uninstall before:
 
 ```bash
 pip uninstall -y casatools
@@ -820,14 +845,17 @@ pip install $CASAINSTALL/dist/casatools*whl
 
 ### Verbose cmake Output
 
+There are several options to help debug the builds. `cmake` offers a number of settings to help debugging compilation issues. The following variable influence the output of cmake:
 ```bash
 export VERBOSE=true
-export CMAKE_BUILD_PARALLEL_LEVEL=1   # sequential output, easier to read errors
+```
+That works both in the compilation of `casacore` and `casacpp` as well as in the creation of the `casatools` wheel (which uses `cmake` under the hood). In the case of `casacore` and `casacpp` it might be useful to build without parallelization to avoid intermingled output using simply `make install` (without `-j`), whereas in the case of `casatools` the same effect can be achieved by setting other environmental variable:
+```bash
+export CMAKE_BUILD_PARALLEL_LEVEL=1
 ```
 
-Both variables work for casacore, casacpp, and the casatools wheel build (which uses cmake internally).
-
-### Code Coverage Build
+<a name="codecov-builds"></a>
+## Code Coverage Build
 
 Enable gcov instrumentation by adding to `casatools/src/code/CMakeLists.txt`:
 
