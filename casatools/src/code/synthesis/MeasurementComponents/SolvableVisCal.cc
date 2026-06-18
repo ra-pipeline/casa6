@@ -72,6 +72,8 @@
 
 #include <fstream>
 
+#include <set>
+
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -1101,6 +1103,19 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
   
   // Arrange for iteration over data
   Block<Int> columns;
+  if (this->type()==VisCal::D) {
+    // Cater for scan-INdependent instr. pol
+    // NB: should also be field INdependent (but FIELD_ID a req'd sort column...)
+    //   (we handle field-dep by avoiding multiple sims per spw below)
+    columns.resize(4);
+    columns[0]=MS::ARRAY_ID;
+    columns[1]=MS::FIELD_ID;
+    columns[2]=MS::DATA_DESC_ID;
+    columns[3]=MS::TIME;
+    interval()=DBL_MAX;
+  }
+  else {
+
   // include scan iteration
   columns.resize(5);
   columns[0]=MS::ARRAY_ID;
@@ -1113,6 +1128,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
   columns[4]=MS::DATA_DESC_ID;
   columns[3]=MS::TIME;
   
+  }
 
   // drop chunking time interval down to the simulation interval, else will 
   // chunk by entire scans.
@@ -1209,14 +1225,18 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
      knownACtype = true;
     else if (type()==VisCal::T && (mode=="tsys-manual" || mode=="tsys-atm"))
       knownACtype = true;
-    
+
+    // Keep track of spws that have been simulated  (used only for VisCal::D)
+    std::set<Int> simedspw;
+    simedspw.clear();    // ensure start empty
+      
     for (Int isim=0;isim<nSim && vi.moreChunks();++isim) {      
-    
+
       Int thisSpw=spwMap()(vi.spectralWindow());
       currSpw()=thisSpw;
       corruptor_p->currSpw()=thisSpw;
       slotidx(thisSpw)++;
-    
+
       IPosition cparshape=solveCPar().shape();
 
       Vector<Double> timevec;
@@ -1231,12 +1251,22 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
       
       Bool useBase(false);
       if (nElem()==nBln()) useBase=true;
-    
+
       for (Int ichunk=0;ichunk<nChunkPerSol[isim];++ichunk) {
         // RI todo: SVC:setSim deal with spwmap and spwcomb() here
-    
+
+	
+	// For time-constant type VisCal::D, don't simulate thisSpw again, if already done
+	if (this->type()==VisCal::D) {
+	  if (simedspw.count(thisSpw>0)) {
+	    if (vi.moreChunks()) vi.nextChunk();  // Advance iterator, as if not escaping this chunk
+	    continue;  // jump to next chunk, skipping simulation for this one
+	  }
+	  simedspw.insert(thisSpw);  // remember that we sim'd this spw; won't do it again
+	}
+	
         for (vi.origin(); vi.more(); vi++) {
-    
+
     	if (prtlev()>5) cout << "  vi++"<<endl;
     	vi.antenna1(a1);
           vi.antenna2(a2);
@@ -1244,7 +1274,7 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
           vi.time(timevec);
     	// assume that the corruptor slot i.e. time is the same for all rows.
     	// (to the accuracy of simint())
-    	
+
     	// set things for SVC::keep:
     	Int tvsize;
     	timevec.shape(tvsize);
@@ -1359,6 +1389,10 @@ void SolvableVisCal::setSimulate(VisSet& vs, Record& simpar, Vector<Double>& sol
 	currObs()=0;
 
 	keepNCT();
+
+	// If type D (leakage) don't need to continue iteration on time
+	if (this->type()==VisCal::D) 
+	  break;
 
         }// vi
         if (vi.moreChunks()) vi.nextChunk();
