@@ -2700,7 +2700,7 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
       /////
       itOut.next();
 	}
-	//cerr << "BEFORE convshape "<< convFunc.shape() << endl;
+	cerr << "BEFORE convshape "<< convFunc.shape() << endl;
 	supportResizeAWConv(awsupport, convFunc,  aTsup);
 	//For now we will copy the weightConvFunc to all W's just to keep indexing the same
 	wtconv.resize(convFunc.shape());
@@ -2709,11 +2709,23 @@ void AWConvFunc::makeAWConvFunc(Array<Complex>& convFunc,
 	newNx=wtconv.shape()[0];
 	Int nx=pbWFT.shape()[0];
 	itw.origin();
-	IPosition blcw(4, (newNx-nx)/2, (newNx-nx)/2, 0, 0);
-	IPosition trcw(4, (newNx+nx)/2-1, (newNx+nx)/2-1, 3, nfreq-1);
-	for (int k=0; k < nw; ++k){
-		//cerr <<  "@@@ w " <<  k <<  " shape " << itw.array()(blcw,trcw).shape() <<  "  " << pbWFT.shape() <<  endl; 
-		itw.array()(blcw,trcw)=pbWFT;
+  IPosition blcin(4, 0, 0, 0, 0);
+  IPosition trcin(4, nx - 1, nx - 1, 3, nfreq - 1);
+  IPosition blcw(4, (newNx - nx) / 2, (newNx - nx) / 2, 0, 0);
+  IPosition trcw(4, (newNx+nx)/2-1, (newNx+nx)/2-1, 3, nfreq-1);
+  if(nx> newNx){
+    blcin[0] = (nx - newNx) / 2;
+    blcin[1] = (nx - newNx) / 2;
+    trcin[0]=(nx + newNx) / 2-1;
+    trcin[1] = (nx + newNx) / 2 - 1;
+    blcw[0] = 0;
+    blcw[1] = 0;
+    trcw[0] = newNx - 1;
+    trcw[1] = newNx - 1;
+  }
+  for (int k=0; k < nw; ++k){
+		//cerr <<  "@@@ w " <<  k <<  " shape " << itw.array()(blcw,trcw).shape() <<  "  " << pbWFT(blcin, trcin).shape() <<  endl; 
+		itw.array()(blcw,trcw)=pbWFT(blcin, trcin);
 		itw.next();
 	}
 	//cerr << "AFTER convshape "<< convFunc.shape() << " support " << awsupport << endl;
@@ -2791,8 +2803,8 @@ Bool AWConvFunc::supportResizeAWConv(Matrix<Int>& sup, Array<Complex>& conv, con
               }
               IPosition blc(2, begpix, begpix);
               IPosition trc(2, endpix, endpix);
-              // cerr << "chan " << chan << " blc " << blc << " trc " << trc <<
-              // "  sup "<< sup(chan,0) << endl;
+               cerr << "chan " << chan << " blc " << blc << " trc " << trc <<
+               "  sup "<< sup(chan,0) << endl;
               sumUnder(chan) = real(sum(convPlane(blc, trc)));
 			
 			}
@@ -2802,14 +2814,13 @@ Bool AWConvFunc::supportResizeAWConv(Matrix<Int>& sup, Array<Complex>& conv, con
 		}
 	}
 	//Some thing to expt here as we are limiting w's in a beam or slightly moer
-	Int newConvSize = 2*max(sup);
-	//Int newConvSize = 2*mean(sup);
-	if(newConvSize < convSize){
+        Int newConvSize = 2 * max(sup);
+        if(newConvSize < convSize){
 		Array<Complex> newConv(IPosition(4, newConvSize, newConvSize, 4, conv.shape()[3], conv.shape()[4]));
 		IPosition blc(5,(-newConvSize+convSize)/2, (-newConvSize+convSize)/2, 0, 0, 0);
 		IPosition trc(2, (newConvSize+convSize)/2-1, (newConvSize+convSize)/2-1, 3, conv.shape()[3]-1, conv.shape()[4]-1);
-		newConv=conv(blc,trc);
-		conv.resize();
+                newConv = conv(blc, trc);
+                conv.resize();
 		conv.assign(newConv);
 	}
 	else 
